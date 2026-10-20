@@ -3,9 +3,11 @@
 use core::ops::{Add, Div, Mul, Neg, Sub};
 
 /// A real number as evaluators use it: `f32` and `f64` now, a dual number when
-/// sensitivities come (ADR-0015). It holds only the operations evaluators use.
+/// sensitivities come (ADR-0015). It holds only the operations evaluators use; a dual
+/// number compares by its real part.
 pub trait Scalar:
     Copy
+    + PartialOrd
     + Add<Output = Self>
     + Sub<Output = Self>
     + Mul<Output = Self>
@@ -28,6 +30,9 @@ pub trait Scalar:
     /// √(self² + other²), without overflow in the squares.
     #[must_use]
     fn hypotenuse(self, other: Self) -> Self;
+    /// The square root.
+    #[must_use]
+    fn square_root(self) -> Self;
 }
 
 impl Scalar for f64 {
@@ -48,6 +53,9 @@ impl Scalar for f64 {
     }
     fn hypotenuse(self, other: Self) -> Self {
         Self::hypot(self, other)
+    }
+    fn square_root(self) -> Self {
+        Self::sqrt(self)
     }
 }
 
@@ -73,5 +81,8 @@ impl Scalar for f32 {
     }
     fn hypotenuse(self, other: Self) -> Self {
         Self::hypot(self, other)
+    }
+    fn square_root(self) -> Self {
+        Self::sqrt(self)
     }
 }

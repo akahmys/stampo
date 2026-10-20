@@ -99,6 +99,13 @@ Until the scalar nodes exist, a node's dimensions are `f64` literals. The cylind
 the z axis, given by its radius and its range in z; placing a node anywhere else is a
 frame's work, when frames exist.
 
+An extrusion holds its profile, a closed polygon in the xy plane, until curve nodes exist,
+when it refers to one. Inside is decided by the even-odd rule and the distance is to the
+nearest edge: exact for a polygon that does not cross itself, which is not checked, and
+still changing no faster than the distance for one that does (ADR-0016). The cylinder is
+the extrusion of a disc, and both share one form: the signed distance in the plane and the
+axial excess joined by max where both are negative, and by length elsewhere.
+
 A node's operands are nodes added before it, listed by `Node::operands`. A union takes two
 operands or more; one id may appear more than once.
 

@@ -7,18 +7,18 @@ the design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Overwritten at the end of every unit of work (PLANNING.md §1). History is in git.
 
-- **Done**: the union node: `Node::Union` with two operands or more in `stampo-param`;
-  `stampo` evaluates the nodes a root reaches in id order and joins grids by min, checked
-  against the smaller reference distance with every pairing of leaf, tile and background,
-  and in the determinism test.
-- **Next**: M0's next node, the circular pattern or the revolution, planned first
-  (PLANNING.md §5). The extrusion needs a profile, which M0's node list does not hold:
-  a question for the human before it is planned.
+- **Done**: the extrusion node: a closed polygon in the xy plane, held by the node and
+  checked for three vertices, finite coordinates and no edge of length zero, extruded
+  along z (ADR-0012 amended); the cylinder rewritten as an extruded disc. Checked against
+  a box and an L by references worked out another way, and in the determinism test.
+- **Next**: the circular pattern, planned first (PLANNING.md §5): it evaluates its
+  operand in rotated coordinates, a question for the human.
 - **Unresolved problems**: the number of regions an evaluation considers has no limit: a
   large node at a small voxel size allocates without bound, before any error. A limit in
   `Settings` is a decision for the human, needed before `stampo-param` reads untrusted
   graphs. `evaluate` returns no `GridMeta`, since that needs a unit the graph does not
-  carry; `Settings::voxel_to_world` gives its transform.
+  carry; `Settings::voxel_to_world` gives its transform. A profile that crosses itself is
+  not refused, and its distances are then not exact.
 
 ## 2. Milestones
 

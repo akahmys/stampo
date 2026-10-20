@@ -4,26 +4,62 @@
 use crate::scalar::Scalar;
 
 /// The signed distance from `p` to the solid cylinder of `radius` on the z axis, from
-/// `z_min` to `z_max`.
-///
-/// In the half-plane of (ρ, z), ρ the distance from the axis, the cylinder is a rectangle.
-/// With the radial excess dr = ρ − radius and the axial excess dz = |z − mid| − half its
-/// height, the distance is max(dr, dz) where both are negative, and the length of
-/// (max(dr, 0), max(dz, 0)) elsewhere.
+/// `z_min` to `z_max`: the extrusion of a disc.
 pub fn cylinder<T: Scalar>(p: [T; 3], radius: T, z_min: T, z_max: T) -> T {
     let [x, y, z] = p;
+    extrude(x.hypotenuse(y) - radius, axial(z, z_min, z_max))
+}
+
+/// The signed distance from `p` to the extrusion along z, from `z_min` to `z_max`, of the
+/// closed polygon `profile` (ARCHITECTURE.md §4.1).
+pub fn extrusion<T: Scalar>(p: [T; 3], profile: &[[f64; 2]], z_min: T, z_max: T) -> T {
+    let [x, y, z] = p;
+    extrude(polygon([x, y], profile), axial(z, z_min, z_max))
+}
+
+/// The signed distance in the plane from `p` to the closed polygon `profile`, its last
+/// vertex joined to its first: to the nearest edge, negative inside by the even-odd rule.
+/// Exact for a polygon that does not cross itself.
+pub fn polygon<T: Scalar>(p: [T; 2], profile: &[[f64; 2]]) -> T {
+    let [x, y] = p;
+    let (zero, one) = (T::zero(), T::from_f64(1.0));
+    let mut nearest: Option<T> = None;
+    let mut inside = false;
+    for (a, b) in profile.iter().zip(profile.iter().cycle().skip(1)) {
+        let [ax, ay] = a.map(T::from_f64);
+        let [bx, by] = b.map(T::from_f64);
+        let (ex, ey, wx, wy) = (bx - ax, by - ay, x - ax, y - ay);
+        // The nearest point of the edge: the projection, clamped to the edge's ends.
+        let t = ((wx * ex + wy * ey) / (ex * ex + ey * ey)).larger(zero).smaller(one);
+        let (dx, dy) = (wx - ex * t, wy - ey * t);
+        let squared = dx * dx + dy * dy;
+        nearest = Some(nearest.map_or(squared, |n| n.smaller(squared)));
+        // A ray from p towards +x crosses the edge: once per crossing, the even-odd rule.
+        if (ay > y) != (by > y) && x < ax + (y - ay) * ex / ey {
+            inside = !inside;
+        }
+    }
+    let distance = nearest.map_or(zero, Scalar::square_root);
+    if inside { -distance } else { distance }
+}
+
+/// The axial excess of `z` over the range from `z_min` to `z_max`: negative inside it.
+fn axial<T: Scalar>(z: T, z_min: T, z_max: T) -> T {
     let half = T::from_f64(0.5);
-    let mid = (z_min + z_max) * half;
-    let half_height = (z_max - z_min) * half;
-    let dr = x.hypotenuse(y) - radius;
-    let dz = (z - mid).absolute() - half_height;
+    (z - (z_min + z_max) * half).absolute() - (z_max - z_min) * half
+}
+
+/// The signed distance to the extrusion of a plane region, from the signed distance `d`
+/// to the region in the plane and the axial excess `dz`: max(d, dz) where both are
+/// negative, the length of (max(d, 0), max(dz, 0)) elsewhere.
+fn extrude<T: Scalar>(d: T, dz: T) -> T {
     let zero = T::zero();
-    dr.larger(dz).smaller(zero) + dr.larger(zero).hypotenuse(dz.larger(zero))
+    d.larger(dz).smaller(zero) + d.larger(zero).hypotenuse(dz.larger(zero))
 }
 
 #[cfg(test)]
 mod tests {
-    use super::cylinder;
+    use super::{cylinder, polygon};
 
     /// The hand-worked distances are exact in f64 but for the rounding of a few operations.
     const TOLERANCE: f64 = 1e-12;
@@ -42,6 +78,24 @@ mod tests {
         ];
         for (p, want) in cases {
             let got = cylinder(p, 2.0, 1.0, 5.0);
+            assert!((got - want).abs() < TOLERANCE, "{p:?}: {got} instead of {want}");
+        }
+    }
+
+    /// Points whose distance to the unit square is worked out by hand: inside to an edge,
+    /// outside to an edge or a corner, and on a horizontal edge's line.
+    #[test]
+    fn square_distances_worked_out_by_hand() {
+        let square = [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]];
+        let cases: [([f64; 2], f64); 5] = [
+            ([0.5, 0.25], -0.25),
+            ([0.5, 2.0], 1.0),
+            ([4.0, 5.0], 5.0),
+            ([3.0, 0.0], 2.0),
+            ([-1.0, 1.0], 1.0),
+        ];
+        for (p, want) in cases {
+            let got = polygon(p, &square);
             assert!((got - want).abs() < TOLERANCE, "{p:?}: {got} instead of {want}");
         }
     }

@@ -54,6 +54,25 @@ pub enum GraphError {
         /// How many it takes at least.
         minimum: usize,
     },
+    /// A profile has fewer vertices than it takes.
+    #[error("node {node}: {count} vertices, fewer than {minimum}")]
+    TooFewVertices {
+        /// The node.
+        node: NodeId,
+        /// How many vertices it has.
+        count: usize,
+        /// How many it takes at least.
+        minimum: usize,
+    },
+    /// An edge of a profile joins a vertex to an equal one.
+    #[error("node {node}: edge {edge} has length zero")]
+    ZeroLengthEdge {
+        /// The node.
+        node: NodeId,
+        /// The edge, numbered by the vertex it starts from; the last joins the last vertex
+        /// to the first.
+        edge: usize,
+    },
     /// A node refers to an operand the graph does not hold before it.
     #[error("node {node}: operand {operand} is not in the graph before it")]
     UnknownOperand {

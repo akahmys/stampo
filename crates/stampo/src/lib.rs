@@ -15,7 +15,7 @@ pub use settings::Settings;
 use std::collections::{BTreeMap, BTreeSet};
 
 use brodo::grid::Grid;
-use stampo_param::{Cylinder, Graph, GraphError, Node, NodeId};
+use stampo_param::{Cylinder, Extrusion, Graph, GraphError, Node, NodeId};
 
 /// Evaluates the node `root` of `graph` into a narrow-band SDF (ARCHITECTURE.md §5.1,
 /// ADR-0016): leaves within the band, tiles inside it, the background outside.
@@ -35,6 +35,7 @@ pub fn evaluate(graph: &Graph, root: NodeId, settings: &Settings) -> Result<Grid
     for id in order {
         let grid = match graph.get(id)? {
             Node::Cylinder(cylinder) => rasterize_cylinder(id, cylinder, settings)?,
+            Node::Extrusion(extrusion) => rasterize_extrusion(id, extrusion, settings)?,
             Node::Union(union) => {
                 let mut operands = union.operands().iter();
                 let first = operands.next().ok_or(GraphError::UnknownNode(id))?;
@@ -91,4 +92,26 @@ fn rasterize_cylinder(
     let bounds =
         raster::Bounds { lo: [-reach, -reach, z_min - band], hi: [reach, reach, z_max + band] };
     raster::rasterize(id, &bounds, settings, |p| sdf::cylinder(p, r, z_min, z_max))
+}
+
+/// An extrusion rasterized into its band: its box is the profile's, grown by the band.
+fn rasterize_extrusion(
+    id: NodeId,
+    extrusion: &Extrusion,
+    settings: &Settings,
+) -> Result<Grid<f32>, EvalError> {
+    let band = settings.band_width();
+    let (profile, z_min, z_max) = (extrusion.profile(), extrusion.z_min(), extrusion.z_max());
+    let (mut lo, mut hi) = ([f64::INFINITY; 2], [f64::NEG_INFINITY; 2]);
+    for vertex in profile {
+        for ((l, h), c) in lo.iter_mut().zip(hi.iter_mut()).zip(vertex) {
+            *l = l.min(*c);
+            *h = h.max(*c);
+        }
+    }
+    let bounds = raster::Bounds {
+        lo: [lo[0] - band, lo[1] - band, z_min - band],
+        hi: [hi[0] + band, hi[1] + band, z_max + band],
+    };
+    raster::rasterize(id, &bounds, settings, |p| sdf::extrusion(p, profile, z_min, z_max))
 }

@@ -69,7 +69,7 @@ impl Graph {
 mod tests {
     use super::{Graph, GraphError, NodeId};
     use crate::error::Requirement;
-    use crate::node::{Cylinder, Node, Union};
+    use crate::node::{Cylinder, Extrusion, Node, Union};
 
     fn cylinder(radius: f64, z_min: f64, z_max: f64) -> Node {
         Node::Cylinder(Cylinder::new(radius, z_min, z_max))
@@ -162,5 +162,39 @@ mod tests {
             );
         }
         Ok(())
+    }
+
+    fn extrusion(profile: &[[f64; 2]]) -> Node {
+        Node::Extrusion(Extrusion::new(profile.to_vec(), 0.0, 1.0))
+    }
+
+    #[test]
+    fn a_profile_takes_three_finite_vertices_and_no_edge_of_length_zero() {
+        let [a, b, c] = [[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]];
+        let node = NodeId(0);
+        let not_finite = GraphError::InvalidParameter {
+            node,
+            parameter: "profile",
+            requirement: Requirement::Finite,
+        };
+        let cases = [
+            (vec![a, b], GraphError::TooFewVertices { node, count: 2, minimum: 3 }),
+            (vec![a, b, [f64::NAN, 1.0]], not_finite),
+            (vec![a, b, b, c], GraphError::ZeroLengthEdge { node, edge: 1 }),
+            (vec![a, b, c, a], GraphError::ZeroLengthEdge { node, edge: 3 }),
+        ];
+        for (profile, error) in cases {
+            assert_eq!(Graph::new().add(extrusion(&profile)), Err(error), "{profile:?}");
+        }
+        assert_eq!(Graph::new().add(extrusion(&[a, b, c])), Ok(node));
+    }
+
+    #[test]
+    fn an_extrusion_names_an_empty_z_range() {
+        let profile = vec![[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]];
+        assert_eq!(
+            Graph::new().add(Node::Extrusion(Extrusion::new(profile, 2.0, 2.0))),
+            Err(GraphError::EmptyRange { node: NodeId(0), lower: "z_min", upper: "z_max" }),
+        );
     }
 }

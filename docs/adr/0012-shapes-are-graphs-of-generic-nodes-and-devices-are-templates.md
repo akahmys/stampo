@@ -34,3 +34,15 @@ The first node needed a representation of nodes and graphs. The human decided:
 - The cylinder lies on the z axis, given by its radius and its range in z, since M0 has no
   frame node. Dimensions are `f64` literals until scalar nodes exist, when they gain
   references to parameters.
+
+## Amendment (2026-10-21, extrusion)
+
+The extrusion needed a profile, and M0's node list holds no curve. The human decided:
+
+- An extrusion holds its profile, a closed polygon in the xy plane, as dimensions are held
+  as literals until scalar nodes exist; it refers to a curve node when curves exist. A
+  profile node of its own, with a check of operand kinds, and dedicated plane shapes were
+  rejected for M0.
+- Inside is the even-odd rule. A profile is checked for three vertices or more, finite
+  coordinates and no edge of length zero, but not for crossing itself: that check is
+  quadratic in the vertices, a way to exhaust an evaluation once graphs are untrusted.

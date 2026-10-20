@@ -11,6 +11,8 @@ pub enum Node {
     Cylinder(Cylinder),
     /// The union of other nodes' solids.
     Union(Union),
+    /// A closed polygon in the xy plane, extruded along z.
+    Extrusion(Extrusion),
 }
 
 impl Node {
@@ -19,6 +21,7 @@ impl Node {
         match self {
             Self::Cylinder(cylinder) => cylinder.check(id),
             Self::Union(union) => union.check(id),
+            Self::Extrusion(extrusion) => extrusion.check(id),
         }
     }
 
@@ -26,7 +29,7 @@ impl Node {
     #[must_use]
     pub fn operands(&self) -> &[NodeId] {
         match self {
-            Self::Cylinder(_) => &[],
+            Self::Cylinder(_) | Self::Extrusion(_) => &[],
             Self::Union(union) => union.operands(),
         }
     }
@@ -81,11 +84,16 @@ impl Cylinder {
         if self.radius <= 0.0 {
             return Err(invalid("radius", Requirement::Positive));
         }
-        if self.z_min >= self.z_max {
-            return Err(GraphError::EmptyRange { node, lower: "z_min", upper: "z_max" });
-        }
-        Ok(())
+        check_z_range(node, self.z_min, self.z_max)
     }
+}
+
+/// Refuses an empty range in z.
+fn check_z_range(node: NodeId, z_min: f64, z_max: f64) -> Result<(), GraphError> {
+    if z_min >= z_max {
+        return Err(GraphError::EmptyRange { node, lower: "z_min", upper: "z_max" });
+    }
+    Ok(())
 }
 
 /// The union of the solids of its operands, two or more nodes added before it.
@@ -120,5 +128,74 @@ impl Union {
             Some(operand) => Err(GraphError::UnknownOperand { node, operand: *operand }),
             None => Ok(()),
         }
+    }
+}
+
+/// A closed polygon in the xy plane, its last vertex joined to its first, extruded along z
+/// from `z_min` to `z_max`.
+///
+/// Inside is decided by the even-odd rule, and the distance is to the nearest edge: the
+/// signed distance is exact for a polygon that does not cross itself, which is not
+/// checked (ARCHITECTURE.md §4.1).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Extrusion {
+    profile: Vec<[f64; 2]>,
+    z_min: f64,
+    z_max: f64,
+}
+
+impl Extrusion {
+    /// The fewest vertices a profile takes.
+    pub const MIN_VERTICES: usize = 3;
+
+    /// The extrusion of `profile` from `z_min` to `z_max`, not yet checked.
+    #[must_use]
+    pub const fn new(profile: Vec<[f64; 2]>, z_min: f64, z_max: f64) -> Self {
+        Self { profile, z_min, z_max }
+    }
+
+    /// The profile's vertices, in order.
+    #[must_use]
+    pub fn profile(&self) -> &[[f64; 2]] {
+        &self.profile
+    }
+
+    /// The lower end in z.
+    #[must_use]
+    pub const fn z_min(&self) -> f64 {
+        self.z_min
+    }
+
+    /// The upper end in z.
+    #[must_use]
+    pub const fn z_max(&self) -> f64 {
+        self.z_max
+    }
+
+    fn check(&self, node: NodeId) -> Result<(), GraphError> {
+        let count = self.profile.len();
+        if count < Self::MIN_VERTICES {
+            return Err(GraphError::TooFewVertices { node, count, minimum: Self::MIN_VERTICES });
+        }
+        let invalid = |parameter| GraphError::InvalidParameter {
+            node,
+            parameter,
+            requirement: Requirement::Finite,
+        };
+        if !self.profile.iter().flatten().all(|c| c.is_finite()) {
+            return Err(invalid("profile"));
+        }
+        for (parameter, value) in [("z_min", self.z_min), ("z_max", self.z_max)] {
+            if !value.is_finite() {
+                return Err(invalid(parameter));
+            }
+        }
+        let next = self.profile.iter().cycle().skip(1);
+        for (edge, (a, b)) in self.profile.iter().zip(next).enumerate() {
+            if (b[0] - a[0]).abs() + (b[1] - a[1]).abs() <= 0.0 {
+                return Err(GraphError::ZeroLengthEdge { node, edge });
+            }
+        }
+        check_z_range(node, self.z_min, self.z_max)
     }
 }
