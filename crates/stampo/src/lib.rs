@@ -7,6 +7,7 @@ mod raster;
 pub mod scalar;
 pub mod sdf;
 pub mod settings;
+mod transform;
 
 pub use error::EvalError;
 pub use scalar::Scalar;
@@ -17,11 +18,18 @@ use std::collections::{BTreeMap, BTreeSet};
 use brodo::grid::Grid;
 use stampo_param::{Cylinder, Extrusion, Graph, GraphError, Node, NodeId};
 
+use crate::transform::Rotation;
+
+/// A node to evaluate, turned about the z axis by an angle: the node, and the angle's bits.
+type Instance = (NodeId, u64);
+
 /// Evaluates the node `root` of `graph` into a narrow-band SDF (ARCHITECTURE.md §5.1,
 /// ADR-0016): leaves within the band, tiles inside it, the background outside.
 ///
-/// The nodes `root` reaches are evaluated in the order of their ids, each before every node
-/// that refers to it; a node's grid is handed to its last user and copied for the others.
+/// What is evaluated is a node turned by an angle: a pattern turns its operand once per
+/// copy, a union passes its angle to its operands (ADR-0017). The instances `root` reaches
+/// are evaluated in the order of their ids, each before every one that uses it; an
+/// instance's grid is handed to its last user and copied for the others.
 ///
 /// # Errors
 ///
@@ -29,61 +37,93 @@ use stampo_param::{Cylinder, Extrusion, Graph, GraphError, Node, NodeId};
 /// node's band reaches beyond brodo's voxel coordinates; brodo's errors from building the
 /// grids.
 pub fn evaluate(graph: &Graph, root: NodeId, settings: &Settings) -> Result<Grid<f32>, EvalError> {
+    let root = (root, 0.0_f64.to_bits());
     let mut uses = uses(graph, root)?;
     let mut grids = BTreeMap::new();
-    let order: Vec<NodeId> = uses.keys().copied().collect();
-    for id in order {
-        let grid = match graph.get(id)? {
-            Node::Cylinder(cylinder) => rasterize_cylinder(id, cylinder, settings)?,
-            Node::Extrusion(extrusion) => rasterize_extrusion(id, extrusion, settings)?,
-            Node::Union(union) => {
-                let mut operands = union.operands().iter();
-                let first = operands.next().ok_or(GraphError::UnknownNode(id))?;
-                let mut grid = take(&mut grids, &mut uses, *first)?;
-                for operand in operands {
-                    grid = csg::union(grid, &take(&mut grids, &mut uses, *operand)?)?;
+    let order: Vec<Instance> = uses.keys().copied().collect();
+    for (id, bits) in order {
+        let angle = f64::from_bits(bits);
+        let node = graph.get(id)?;
+        let grid = match node {
+            Node::Cylinder(cylinder) => rasterize_cylinder(id, cylinder, angle, settings)?,
+            Node::Extrusion(extrusion) => rasterize_extrusion(id, extrusion, angle, settings)?,
+            Node::Union(_) | Node::CircularPattern(_) => {
+                let mut parts = parts(node, angle).into_iter();
+                let first = parts.next().ok_or(GraphError::UnknownNode(id))?;
+                let mut grid = take(&mut grids, &mut uses, first)?;
+                for part in parts {
+                    grid = csg::union(grid, &take(&mut grids, &mut uses, part)?)?;
                 }
                 grid
             }
         };
-        grids.insert(id, grid);
+        grids.insert((id, bits), grid);
     }
     take(&mut grids, &mut uses, root)
 }
 
-/// How many times each node `root` reaches is used: once by `root`'s caller, and once per
-/// place it appears among the operands of a node reached. Walked with a stack.
-fn uses(graph: &Graph, root: NodeId) -> Result<BTreeMap<NodeId, usize>, EvalError> {
+/// The instances a node turned by `angle` is the union of: its operands at the same angle,
+/// or a pattern's copies of its operand.
+fn parts(node: &Node, angle: f64) -> Vec<Instance> {
+    match node {
+        Node::Cylinder(_) | Node::Extrusion(_) => Vec::new(),
+        Node::Union(union) => union.operands().iter().map(|id| (*id, angle.to_bits())).collect(),
+        Node::CircularPattern(pattern) => (0..pattern.count())
+            .map(|k| {
+                (pattern.operand(), transform::copy_angle(angle, k, pattern.count()).to_bits())
+            })
+            .collect(),
+    }
+}
+
+/// How many times each instance `root` reaches is used: once by `root`'s caller, and once
+/// per place it appears among the parts of an instance reached. Walked with a stack.
+fn uses(graph: &Graph, root: Instance) -> Result<BTreeMap<Instance, usize>, EvalError> {
     let mut uses = BTreeMap::from([(root, 1)]);
     let mut seen = BTreeSet::from([root]);
     let mut stack = vec![root];
-    while let Some(id) = stack.pop() {
-        for operand in graph.get(id)?.operands() {
-            *uses.entry(*operand).or_insert(0) += 1;
-            if seen.insert(*operand) {
-                stack.push(*operand);
+    while let Some((id, bits)) = stack.pop() {
+        for part in parts(graph.get(id)?, f64::from_bits(bits)) {
+            *uses.entry(part).or_insert(0) += 1;
+            if seen.insert(part) {
+                stack.push(part);
             }
         }
     }
     Ok(uses)
 }
 
-/// The grid of `id` for one of its uses: moved out at its last use, copied before.
+/// The grid of `instance` for one of its uses: moved out at its last use, copied before.
 fn take(
-    grids: &mut BTreeMap<NodeId, Grid<f32>>,
-    uses: &mut BTreeMap<NodeId, usize>,
-    id: NodeId,
+    grids: &mut BTreeMap<Instance, Grid<f32>>,
+    uses: &mut BTreeMap<Instance, usize>,
+    instance: Instance,
 ) -> Result<Grid<f32>, EvalError> {
-    let left = uses.get_mut(&id).ok_or(GraphError::UnknownNode(id))?;
+    let missing = GraphError::UnknownNode(instance.0);
+    let left = uses.get_mut(&instance).ok_or(missing.clone())?;
     *left = left.saturating_sub(1);
-    let grid = if *left == 0 { grids.remove(&id) } else { grids.get(&id).cloned() };
-    Ok(grid.ok_or(GraphError::UnknownNode(id))?)
+    let grid = if *left == 0 { grids.remove(&instance) } else { grids.get(&instance).cloned() };
+    Ok(grid.ok_or(missing)?)
 }
 
-/// A cylinder rasterized into its band.
+/// Rasterizes `phi`, a node's signed distance, with its box `bounds`, both turned by
+/// `angle`.
+fn rasterize_turned(
+    id: NodeId,
+    bounds: &raster::Bounds,
+    angle: f64,
+    settings: &Settings,
+    phi: impl Fn([f64; 3]) -> f64 + Sync,
+) -> Result<Grid<f32>, EvalError> {
+    let rotation = Rotation::about_z(angle);
+    raster::rasterize(id, &rotation.bounds(bounds), settings, |p| phi(rotation.invert(p)))
+}
+
+/// A cylinder turned by `angle`, rasterized into its band.
 fn rasterize_cylinder(
     id: NodeId,
     cylinder: &Cylinder,
+    angle: f64,
     settings: &Settings,
 ) -> Result<Grid<f32>, EvalError> {
     let band = settings.band_width();
@@ -91,13 +131,15 @@ fn rasterize_cylinder(
     let reach = r + band;
     let bounds =
         raster::Bounds { lo: [-reach, -reach, z_min - band], hi: [reach, reach, z_max + band] };
-    raster::rasterize(id, &bounds, settings, |p| sdf::cylinder(p, r, z_min, z_max))
+    rasterize_turned(id, &bounds, angle, settings, |p| sdf::cylinder(p, r, z_min, z_max))
 }
 
-/// An extrusion rasterized into its band: its box is the profile's, grown by the band.
+/// An extrusion turned by `angle`, rasterized into its band: its box is the profile's,
+/// grown by the band.
 fn rasterize_extrusion(
     id: NodeId,
     extrusion: &Extrusion,
+    angle: f64,
     settings: &Settings,
 ) -> Result<Grid<f32>, EvalError> {
     let band = settings.band_width();
@@ -113,5 +155,5 @@ fn rasterize_extrusion(
         lo: [lo[0] - band, lo[1] - band, z_min - band],
         hi: [hi[0] + band, hi[1] + band, z_max + band],
     };
-    raster::rasterize(id, &bounds, settings, |p| sdf::extrusion(p, profile, z_min, z_max))
+    rasterize_turned(id, &bounds, angle, settings, |p| sdf::extrusion(p, profile, z_min, z_max))
 }

@@ -107,11 +107,15 @@ the extrusion of a disc, and both share one form: the signed distance in the pla
 axial excess joined by max where both are negative, and by length elsewhere.
 
 A node's operands are nodes added before it, listed by `Node::operands`. A union takes two
-operands or more; one id may appear more than once.
+operands or more; one id may appear more than once. A circular pattern takes one operand
+and a count of copies, one or more, copy k turned about z by 2πk/count, anticlockwise seen
+from +z.
 
-Evaluation walks the nodes the root reaches with a stack, and evaluates them in the order
-of their ids, each before every node that uses it. A node's grid is moved to its last
-user and copied for the others.
+Evaluation walks with a stack the instances the root reaches, a node and an angle about z
+each, and evaluates them in the order of their ids, each before every one that uses it. A
+pattern's copies are its operand at their angles, a union's operands take its angle, and a
+cylinder or an extrusion is rasterized turned (ADR-0017). An instance's grid is moved to
+its last user and copied for the others.
 
 ### 4.2 Templates
 

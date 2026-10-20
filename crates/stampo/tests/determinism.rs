@@ -5,12 +5,13 @@ use std::error::Error;
 
 use brodo::frozen::freeze;
 use stampo::{Settings, evaluate};
-use stampo_param::{Cylinder, Extrusion, Graph, Node, Union};
+use stampo_param::{CircularPattern, Cylinder, Extrusion, Graph, Node, Union};
 
 type BoxError = Box<dyn Error + Send + Sync>;
 
-/// The bytes of the frozen grids of a cylinder, of its union with another, and of an
-/// extruded L, evaluated in a pool of `threads` threads.
+/// The bytes of the frozen grids of a cylinder, of its union with another, of an extruded
+/// L, and of five copies of the L's union with the cylinder, evaluated in a pool of
+/// `threads` threads.
 fn frozen_bytes(threads: usize) -> Result<Vec<Vec<u8>>, BoxError> {
     let pool = rayon::ThreadPoolBuilder::new().num_threads(threads).build()?;
     pool.install(|| -> Result<Vec<Vec<u8>>, BoxError> {
@@ -23,7 +24,9 @@ fn frozen_bytes(threads: usize) -> Result<Vec<Vec<u8>>, BoxError> {
         let l = graph.add(Node::Extrusion(Extrusion::new(profile, 0.0, 12.0)))?;
         let settings = Settings::new(0.5, Settings::DEFAULT_BAND)?;
         let mut bytes = Vec::new();
-        for root in [a, union, l] {
+        let part = graph.add(Node::Union(Union::new(vec![l, a])))?;
+        let pattern = graph.add(Node::CircularPattern(CircularPattern::new(part, 5)))?;
+        for root in [a, union, l, pattern] {
             let grid = evaluate(&graph, root, &settings)?;
             bytes.push(freeze(grid.topology(), grid.field())?.as_bytes().to_vec());
         }

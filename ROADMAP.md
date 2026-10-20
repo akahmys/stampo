@@ -7,14 +7,16 @@ the design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Overwritten at the end of every unit of work (PLANNING.md §1). History is in git.
 
-- **Done**: the extrusion node: a closed polygon in the xy plane, held by the node and
-  checked for three vertices, finite coordinates and no edge of length zero, extruded
-  along z (ADR-0012 amended); the cylinder rewritten as an extruded disc. Checked against
-  a box and an L by references worked out another way, and in the determinism test.
-- **Next**: the circular pattern, planned first (PLANNING.md §5): it evaluates its
-  operand in rotated coordinates, a question for the human.
-- **Unresolved problems**: the number of regions an evaluation considers has no limit: a
-  large node at a small voxel size allocates without bound, before any error. A limit in
+- **Done**: the circular pattern: `Node::CircularPattern` (one operand, one copy or more)
+  in `stampo-param`; `stampo` evaluates instances, a node and an angle about z, turning the
+  shapes it rasterizes and joining copies by the union of grids (ADR-0017). Checked against
+  five non-overlapping blades and three copies of a blade's union with a hub, by the
+  test's own turns, and in the determinism test.
+- **Next**: the revolution, planned first (PLANNING.md §5): a profile in the (ρ, z)
+  half-plane turned about z, for a hub and a shroud.
+- **Unresolved problems**: the number of regions an evaluation considers, and the copies of
+  a pattern, have no limit: a large node at a small voxel size, or a large count,
+  allocates without bound, before any error. A limit in
   `Settings` is a decision for the human, needed before `stampo-param` reads untrusted
   graphs. `evaluate` returns no `GridMeta`, since that needs a unit the graph does not
   carry; `Settings::voxel_to_world` gives its transform. A profile that crosses itself is

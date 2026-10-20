@@ -69,7 +69,7 @@ impl Graph {
 mod tests {
     use super::{Graph, GraphError, NodeId};
     use crate::error::Requirement;
-    use crate::node::{Cylinder, Extrusion, Node, Union};
+    use crate::node::{CircularPattern, Cylinder, Extrusion, Node, Union};
 
     fn cylinder(radius: f64, z_min: f64, z_max: f64) -> Node {
         Node::Cylinder(Cylinder::new(radius, z_min, z_max))
@@ -196,5 +196,26 @@ mod tests {
             Graph::new().add(Node::Extrusion(Extrusion::new(profile, 2.0, 2.0))),
             Err(GraphError::EmptyRange { node: NodeId(0), lower: "z_min", upper: "z_max" }),
         );
+    }
+
+    #[test]
+    fn a_pattern_takes_one_copy_or_more_of_a_node_added_before_it() -> Result<(), GraphError> {
+        let mut graph = Graph::new();
+        let a = graph.add(cylinder(1.0, 0.0, 1.0))?;
+        assert_eq!(
+            graph.add(Node::CircularPattern(CircularPattern::new(a, 0))),
+            Err(GraphError::InvalidParameter {
+                node: NodeId(1),
+                parameter: "count",
+                requirement: Requirement::Positive,
+            }),
+        );
+        assert_eq!(
+            graph.add(Node::CircularPattern(CircularPattern::new(NodeId(1), 3))),
+            Err(GraphError::UnknownOperand { node: NodeId(1), operand: NodeId(1) }),
+        );
+        let pattern = graph.add(Node::CircularPattern(CircularPattern::new(a, 1)))?;
+        assert_eq!(graph.get(pattern)?.operands(), &[a]);
+        Ok(())
     }
 }

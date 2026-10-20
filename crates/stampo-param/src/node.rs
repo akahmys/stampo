@@ -13,6 +13,8 @@ pub enum Node {
     Union(Union),
     /// A closed polygon in the xy plane, extruded along z.
     Extrusion(Extrusion),
+    /// Copies of another node's solid, turned about the z axis.
+    CircularPattern(CircularPattern),
 }
 
 impl Node {
@@ -22,6 +24,7 @@ impl Node {
             Self::Cylinder(cylinder) => cylinder.check(id),
             Self::Union(union) => union.check(id),
             Self::Extrusion(extrusion) => extrusion.check(id),
+            Self::CircularPattern(pattern) => pattern.check(id),
         }
     }
 
@@ -31,6 +34,7 @@ impl Node {
         match self {
             Self::Cylinder(_) | Self::Extrusion(_) => &[],
             Self::Union(union) => union.operands(),
+            Self::CircularPattern(pattern) => &pattern.operand,
         }
     }
 }
@@ -123,11 +127,16 @@ impl Union {
         if count < Self::MIN_OPERANDS {
             return Err(GraphError::TooFewOperands { node, count, minimum: Self::MIN_OPERANDS });
         }
-        // Ids are given in the order nodes are added: one below `node` is in the graph.
-        match self.operands.iter().find(|operand| **operand >= node) {
-            Some(operand) => Err(GraphError::UnknownOperand { node, operand: *operand }),
-            None => Ok(()),
-        }
+        check_operands(node, &self.operands)
+    }
+}
+
+/// Refuses an operand not added before `node`: ids are given in the order nodes are added,
+/// so one below `node` is in the graph.
+fn check_operands(node: NodeId, operands: &[NodeId]) -> Result<(), GraphError> {
+    match operands.iter().find(|operand| **operand >= node) {
+        Some(operand) => Err(GraphError::UnknownOperand { node, operand: *operand }),
+        None => Ok(()),
     }
 }
 
@@ -197,5 +206,45 @@ impl Extrusion {
             }
         }
         check_z_range(node, self.z_min, self.z_max)
+    }
+}
+
+/// `count` copies of its operand's solid, the k-th turned about the z axis by 2πk/`count`,
+/// anticlockwise seen from +z. One copy is the operand itself.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CircularPattern {
+    operand: [NodeId; 1],
+    count: u32,
+}
+
+impl CircularPattern {
+    /// `count` copies of `operand`, not yet checked.
+    #[must_use]
+    pub const fn new(operand: NodeId, count: u32) -> Self {
+        Self { operand: [operand], count }
+    }
+
+    /// The node copied.
+    #[must_use]
+    pub const fn operand(&self) -> NodeId {
+        let [operand] = self.operand;
+        operand
+    }
+
+    /// How many copies.
+    #[must_use]
+    pub const fn count(&self) -> u32 {
+        self.count
+    }
+
+    fn check(&self, node: NodeId) -> Result<(), GraphError> {
+        if self.count == 0 {
+            return Err(GraphError::InvalidParameter {
+                node,
+                parameter: "count",
+                requirement: Requirement::Positive,
+            });
+        }
+        check_operands(node, &self.operand)
     }
 }
