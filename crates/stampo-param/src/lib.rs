@@ -1,2 +1,10 @@
 //! Shape graphs: the declarative description of a shape that `stampo` evaluates
 //! (ARCHITECTURE.md §4).
+
+pub mod error;
+pub mod graph;
+pub mod node;
+
+pub use error::{GraphError, Requirement};
+pub use graph::{Graph, NodeId};
+pub use node::{Cylinder, Node};

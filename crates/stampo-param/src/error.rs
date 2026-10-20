@@ -1,0 +1,53 @@
+//! Errors in building a shape graph, each naming the node that caused it
+//! (ARCHITECTURE.md §7).
+
+use crate::graph::NodeId;
+
+/// What a parameter failed to be.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Requirement {
+    /// Neither infinite nor NaN.
+    Finite,
+    /// Greater than zero.
+    Positive,
+}
+
+impl core::fmt::Display for Requirement {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        match self {
+            Self::Finite => f.write_str("finite"),
+            Self::Positive => f.write_str("positive"),
+        }
+    }
+}
+
+/// A failure to build a shape graph.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum GraphError {
+    /// A parameter of a node is not what the node requires.
+    #[error("node {node}: `{parameter}` must be {requirement}")]
+    InvalidParameter {
+        /// The node.
+        node: NodeId,
+        /// The parameter's name.
+        parameter: &'static str,
+        /// What the parameter must be.
+        requirement: Requirement,
+    },
+    /// A range of a node is empty: its lower bound is not below its upper bound.
+    #[error("node {node}: `{lower}` must be less than `{upper}`")]
+    EmptyRange {
+        /// The node.
+        node: NodeId,
+        /// The lower bound's name.
+        lower: &'static str,
+        /// The upper bound's name.
+        upper: &'static str,
+    },
+    /// The graph holds no node with this id.
+    #[error("node {0} is not in the graph")]
+    UnknownNode(NodeId),
+    /// The graph already holds as many nodes as a `NodeId` can name.
+    #[error("the graph is full: a node id cannot name another node")]
+    Full,
+}

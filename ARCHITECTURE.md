@@ -32,7 +32,7 @@ data for making the part: a mesh, and a B-rep.
 
 | Crate | Contents | May depend on |
 | :--- | :--- | :--- |
-| `stampo-param` | Shape graphs: node definitions, canonicalization and serialization, representability flags, templates (§4) | nothing but `serde` |
+| `stampo-param` | Shape graphs: node definitions, canonicalization and serialization, representability flags, templates (§4) | nothing but `serde` and `thiserror` |
 | `stampo` | Evaluating shape graphs: SDFs, Booleans, meshing, slicing, manufacturability checks, the source-node field (§5) | `stampo-param`, brodo |
 | `stampo-brep` | Shape graph → B-rep → STEP (§6). Made in M2 (ROADMAP.md) | `stampo-param` |
 
@@ -86,6 +86,18 @@ A shape is a declarative graph of nodes, all of them generic (ADR-0012).
 | Solids | thickening a surface, solids of revolution, extrusions, CSG |
 | Patterns | circular (blade count), linear |
 | SDF-only | TPMS, lattices, arbitrary implicit functions |
+
+The node kinds are one closed `enum Node`, so that a new kind breaks every `match` that
+does not handle it (CODING.md Rule 7). A `Graph` holds its nodes in one `Vec`, appended
+only, each named by a `NodeId(u32)`, its place in that `Vec`; a node refers only to nodes
+added before it. A graph is so acyclic by construction, and the order of its ids is a
+topological order, walked without recursion (CODING.md Rule 15). A node is checked when it
+is added, and a lookup by an id the graph does not hold is an error, not an index
+(ADR-0012).
+
+Until the scalar nodes exist, a node's dimensions are `f64` literals. The cylinder lies on
+the z axis, given by its radius and its range in z; placing a node anywhere else is a
+frame's work, when frames exist.
 
 ### 4.2 Templates
 

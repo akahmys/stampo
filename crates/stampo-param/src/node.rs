@@ -1,0 +1,77 @@
+//! The node kinds of a shape graph (ARCHITECTURE.md §4.1).
+
+use crate::error::{GraphError, Requirement};
+use crate::graph::NodeId;
+
+/// A node of a shape graph. The set of kinds is closed, so that a new kind breaks every
+/// `match` that does not handle it (ADR-0012).
+#[derive(Debug, Clone, PartialEq)]
+pub enum Node {
+    /// A solid cylinder on the z axis.
+    Cylinder(Cylinder),
+}
+
+impl Node {
+    /// Checks the node's parameters, naming it by `id` in the error.
+    pub(crate) fn check(&self, id: NodeId) -> Result<(), GraphError> {
+        match self {
+            Self::Cylinder(cylinder) => cylinder.check(id),
+        }
+    }
+}
+
+/// A solid cylinder whose axis is the z axis, from `z_min` to `z_max`.
+///
+/// Its parameters are checked when it is added to a [`Graph`](crate::Graph): all finite,
+/// the radius positive and `z_min < z_max`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Cylinder {
+    radius: f64,
+    z_min: f64,
+    z_max: f64,
+}
+
+impl Cylinder {
+    /// A cylinder of `radius` from `z_min` to `z_max`, not yet checked.
+    #[must_use]
+    pub const fn new(radius: f64, z_min: f64, z_max: f64) -> Self {
+        Self { radius, z_min, z_max }
+    }
+
+    /// The radius.
+    #[must_use]
+    pub const fn radius(&self) -> f64 {
+        self.radius
+    }
+
+    /// The lower end in z.
+    #[must_use]
+    pub const fn z_min(&self) -> f64 {
+        self.z_min
+    }
+
+    /// The upper end in z.
+    #[must_use]
+    pub const fn z_max(&self) -> f64 {
+        self.z_max
+    }
+
+    fn check(&self, node: NodeId) -> Result<(), GraphError> {
+        let invalid =
+            |parameter, requirement| GraphError::InvalidParameter { node, parameter, requirement };
+        for (parameter, value) in
+            [("radius", self.radius), ("z_min", self.z_min), ("z_max", self.z_max)]
+        {
+            if !value.is_finite() {
+                return Err(invalid(parameter, Requirement::Finite));
+            }
+        }
+        if self.radius <= 0.0 {
+            return Err(invalid("radius", Requirement::Positive));
+        }
+        if self.z_min >= self.z_max {
+            return Err(GraphError::EmptyRange { node, lower: "z_min", upper: "z_max" });
+        }
+        Ok(())
+    }
+}

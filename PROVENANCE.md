@@ -15,3 +15,6 @@ here (S1), and code with its version and file.
 | :--- | :--- | :--- |
 | `crates/stampo-param/src/lib.rs` | none | crate root |
 | `crates/stampo/src/lib.rs` | none | crate root |
+| `crates/stampo-param/src/error.rs` | none | errors in building a graph |
+| `crates/stampo-param/src/graph.rs` | none | the graph and its node ids |
+| `crates/stampo-param/src/node.rs` | none | node kinds and their checks |

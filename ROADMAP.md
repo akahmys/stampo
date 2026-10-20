@@ -7,9 +7,11 @@ the design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Overwritten at the end of every unit of work (PLANNING.md §1). History is in git.
 
-- **Done**: converting a mesh to an SDF is `colino`'s, not stampo's: removed from
-  ARCHITECTURE.md §5.1, and ADR-0011 amended.
-- **Next**: M0, starting with the smallest node set in `stampo-param`.
+- **Done**: M0's first node: `Graph`, `NodeId` and `enum Node` with the cylinder in
+  `stampo-param`, its parameters checked when added, each error naming the node (ADR-0012
+  amended).
+- **Next**: the cylinder's SDF in `stampo`, narrow-band into a brodo `Grid<f32>`, checked
+  against the analytic distance and |∇φ| ≈ 1.
 - **Unresolved problems**: none.
 
 ## 2. Milestones
