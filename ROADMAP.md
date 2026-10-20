@@ -7,12 +7,10 @@ the design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Overwritten at the end of every unit of work (PLANNING.md §1). History is in git.
 
-- **Done**: the cylinder's SDF in `stampo`: `evaluate` rasterizes a graph's node into a
-  narrow band on a brodo `Grid<f32>`, regions classified by their centre (ADR-0016), over
-  stampo's own `Scalar` (ADR-0015 amended); checked against a reference distance and
-  |∇φ| ≈ 1.
-- **Next**: the determinism test, serial against parallel by bits (TESTING.md §1), which
-  needs `rayon` as a dev-dependency, approved first (CODING.md Rule 20).
+- **Done**: the determinism test: a cylinder evaluated in pools of 1, 2 and 8 threads,
+  twice each, freezes to the same bytes; `rayon` is a dev-dependency of `stampo`.
+- **Next**: M0's next node: extrusion, union, revolution or circular pattern, planned
+  first (PLANNING.md §5).
 - **Unresolved problems**: the number of regions an evaluation considers has no limit: a
   large node at a small voxel size allocates without bound, before any error. A limit in
   `Settings` is a decision for the human, needed before `stampo-param` reads untrusted

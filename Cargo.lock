@@ -189,6 +189,7 @@ name = "stampo"
 version = "0.0.0"
 dependencies = [
  "brodo",
+ "rayon",
  "stampo-param",
  "thiserror",
 ]

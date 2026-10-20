@@ -21,6 +21,7 @@ stampo = { path = "crates/stampo" }
 # Pinned by `rev`; moving the pin is a change of its own.
 brodo = { git = "https://github.com/akahmys/brodo", rev = "f27b1f26fd0522bbfc166bd9be697b66a7dbbc28" }
 thiserror = "2.0.21"
+rayon = "1.12.0"
 
 # Every member declares `[lints] workspace = true`; the audit fails one that does not.
 # Changing a level here is changing a rule (AGENTS.md, "Changing the rules").
