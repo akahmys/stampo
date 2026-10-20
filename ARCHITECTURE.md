@@ -1,0 +1,182 @@
+# Architecture
+
+The design as it is now. Why each part is this shape is in [docs/adr/](docs/adr/README.md);
+a change to it goes through an ADR first (PLANNING.md §2).
+
+## 1. Purpose and scope
+
+stampo is a general-purpose shape engine in pure Rust, a kernel of the kind PicoGK is
+(ADR-0011). It evaluates a parametric **shape graph** into an SDF for analysis and into
+data for making the part: a mesh, and a B-rep.
+
+- It is a library. Shapes are written in code and viewed in `piatto` (§2); there is no
+  editing GUI.
+- It knows no device. How a device's shape follows from its specification (an impeller's,
+  a pump's) is the user's, written as a template of generic nodes (§4.2).
+- It knows nothing of who uses it, and depends on no integration platform. A user who wants
+  stampo as the engine of one writes the adapter, on stampo's public API only.
+
+**Not in scope**
+
+| What | Whose |
+| :--- | :--- |
+| Device-specific design procedures and rules of thumb | the user's |
+| Importing external meshes | `colino` (§2) |
+| The sparse volume data structure itself | brodo (§2) |
+| Numerical analysis | the user's |
+| Device-specific nodes (an "impeller" node) | never: a template instead (§4.2) |
+| SDF or mesh back to B-rep | never |
+| An editing GUI | never |
+
+## 2. Crates, layers and dependencies
+
+| Crate | Contents | May depend on |
+| :--- | :--- | :--- |
+| `stampo-param` | Shape graphs: node definitions, canonicalization and serialization, representability flags, templates (§4) | nothing but `serde` |
+| `stampo` | Evaluating shape graphs: SDFs, Booleans, meshing, slicing, manufacturability checks, the source-node field (§5) | `stampo-param`, brodo |
+| `stampo-brep` | Shape graph → B-rep → STEP (§6). Made in M2 (ROADMAP.md) | `stampo-param` |
+
+The dependency order between crates is CODING.md Rule 11, listed in
+`scripts/audit/project.py`.
+
+**The one other project of the owner's that the repository names** (AGENTS.md S2) is
+brodo, a git dependency pinned by `rev` (CODING.md Rule 13), with its crates and tools:
+
+| From brodo | Used for |
+| :--- | :--- |
+| `brodo` | the sparse volume: `Topology`, `Field`, `Grid`; `GridView` and its file format; cross-section PNG output |
+| `colino` | importing external meshes (the user's, not stampo's) |
+| `piatto` | brodo's viewer, which shows a `GridView` file (§5.3) |
+
+## 3. Repository layout
+
+```
+./
+├── AGENTS.md, ARCHITECTURE.md, ROADMAP.md, README.md, PROVENANCE.md
+├── PLANNING.md, CODING.md, TESTING.md, AUDITING.md
+├── LICENSE-MIT, LICENSE-APACHE
+├── Cargo.toml, Cargo.lock, rust-toolchain.toml, clippy.toml, rustfmt.toml,
+│   deny.toml, .betterleaks.toml
+├── .cargo/config.toml           # fetches the private git dependency with git's credentials
+├── .claude/settings.json        # Claude Code: the guard hooks
+├── docs/adr/                    # decision records
+├── scripts/audit/               # the audit, and project.py, its settings
+├── scripts/hooks/               # git and Claude Code hooks
+├── crates/                      # every workspace member but xtask
+│   └── */tests/golden/          # accepted cross-section images (TESTING.md §1)
+├── xtask/                       # project tooling, when there is any
+├── spikes/                      # throwaway prototypes, never in the build
+├── fuzz/                        # cargo-fuzz targets, outside the workspace (ADR-0006)
+├── target/, out/                # build and run output, git-ignored
+```
+
+## 4. Shape graphs (`stampo-param`)
+
+### 4.1 Nodes
+
+A shape is a declarative graph of nodes, all of them generic (ADR-0012).
+
+| Kind | Examples |
+| :--- | :--- |
+| Scalars and parameters | design variables, constants, expressions in a small language (Q4) |
+| Curves | B-splines, Béziers, arcs, polylines |
+| Distributions (laws) | a value along a curve's parameter: thickness, angle |
+| Frames and maps | cylindrical coordinates, the conformal map from meridional coordinates (m', θ) to 3D, local frames |
+| Surfaces | sweeps, lofts, surfaces of revolution, mapped surfaces |
+| Solids | thickening a surface, solids of revolution, extrusions, CSG |
+| Patterns | circular (blade count), linear |
+| SDF-only | TPMS, lattices, arbitrary implicit functions |
+
+### 4.2 Templates
+
+A device part (an impeller) is a template: a composite node whose subgraph is built from
+generic nodes, and which behaves as one node from outside. The procedure that builds the
+subgraph from parameters is the user's; stampo provides the mechanism only: defining a
+composite node, expanding it, and passing parameters in. A new device is a new template; a
+new generic node is added only when a template cannot express the shape.
+
+### 4.3 Representability
+
+Every node implements both SDF evaluation and B-rep evaluation, or carries a flag saying it
+cannot (TPMS and the other SDF-only nodes). The flag propagates through the graph, and a
+graph containing an SDF-only node is a different type, "additive manufacturing only, no
+STEP", which `stampo-brep` does not accept (ADR-0013). A shape starts castable, and its
+constraints are lifted later, as the type allows.
+
+### 4.4 Canonical form and hashing
+
+A graph is canonicalized, then serialized with a fixed notation for floating-point numbers,
+so that its hash is stable (ADR-0014). The serialized graph is input stampo did not write
+(CODING.md Rule 3, TESTING.md T6).
+
+### 4.5 Differentiability
+
+Evaluators are generic over the scalar type (`T: Float`). Given dual numbers, forward-mode
+automatic differentiation yields the shape sensitivity ∂φ/∂p with respect to a parameter,
+which converts an adjoint sensitivity (a normal velocity) into a gradient in the design
+parameters (ADR-0015).
+
+### 4.6 Scripts
+
+An embedded script (`rhai`) is an escape hatch (Q5). A graph that uses one is excluded from
+caching, comparison and differentiation.
+
+## 5. Evaluation (`stampo`)
+
+### 5.1 Operations
+
+| Operation | Method |
+| :--- | :--- |
+| Voxels | an f32 narrow-band SDF, the band ±3 voxels, with tiles |
+| Booleans | min / max per leaf; the operation consumes `self` and reuses the other operand's leaves |
+| Offset and smoothing | dilate the topology, then redistance by fast sweeping; after which operations to redistance is a stated policy (Q3) |
+| Implicit functions and lattices | rasterized into the narrow band; a lattice's beams are binned per leaf first, then processed leaf by leaf |
+| Parametric surface → SDF | the closest point found numerically, then the thickness distribution applied |
+| Mesh → SDF | the nearest triangle, and the sign from the generalized winding number |
+| SDF → mesh | Surface Nets; Dual Contouring with a QEF replaces it in M3 (ROADMAP.md) |
+| Slicing | contours of a cross-section on any axis, written in the CLI format |
+| Mesh output | STL, meshed from the SDF |
+| Manufacturability | minimum wall thickness (what vanishes under erosion then dilation), overhang (the direction of ∇φ), casting constraints (draft angle, whether a core can be removed) |
+
+An implicit function whose Lipschitz constant exceeds 1 (not a true SDF) is handled either by
+narrowing the region with interval arithmetic or by a Lipschitz constant the user declares.
+
+### 5.2 The source-node field
+
+Beside the SDF, stampo outputs a field naming, at each point, the node that decides the
+shape there. It is recorded when a CSG min / max chooses between its operands. A user picks
+a surface in 3D with it and finds the node that made it.
+
+### 5.3 Viewing
+
+`show(&grid)` writes a `GridView` file and has `piatto` show it, reloading it if `piatto` is
+already running.
+
+## 6. B-rep and STEP (`stampo-brep`)
+
+A B-rep is built from the parametric definition by NURBS lofts and written as STEP. Whether
+truck (a pure-Rust CAD kernel) lofts blade surfaces and writes STEP well enough is open
+(Q2); the fallback is a B-rep built by an external process and exchanged by file.
+
+## 7. Interface to users
+
+| | |
+| :--- | :--- |
+| **Input** | a shape graph (`stampo-param`'s types, or their serialization) and evaluation settings: voxel size, band width, which outputs |
+| **Output** | the SDF (a brodo `Grid`, or a `GridView` file), a mesh (STL), the manufacturability report, the source-node field, STEP (`stampo-brep`) |
+| **Determinism** | the same graph and settings give bit-identical output, in parallel as well (ADR-0014, CODING.md Rule 22), so a user can cache and reproduce results |
+| **Graph hash** | a function giving the stable hash of the canonical serialization (§4.4) |
+| **Errors** | a failure to build a shape is a structured error naming the node that caused it |
+
+## 8. What the tests show
+
+The tiers and rules are TESTING.md's; these are the properties they establish.
+
+| Property | Shown by |
+| :--- | :--- |
+| SDF | \|∇φ\| ≈ 1 within the band, and φ = 0 where the analytic shape's surface is: sphere, cylinder, torus |
+| Booleans | agreement with a reference implementation on a dense grid |
+| Determinism | the same graph gives the same bytes; canonicalization and the hash are stable |
+| Cross-sections | golden images of representative shapes (an example impeller), which the agent also reads and inspects |
+| Manufacturability | a shape with a known thin wall reports the minimum-thickness violation where it is |
+| Representability | a graph with an SDF-only node is refused by `stampo-brep` at compile time |

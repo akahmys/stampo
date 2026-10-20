@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""The provenance guard, run against cases with a known answer (ADR-0007).
+
+A guard that matches nothing passes every call and every audit silently, so
+`scripts/hooks/provenance_guard.py` (AGENTS.md S1, S2) is fed hook calls for Read, Grep,
+Glob, WebFetch and Bash that it must block and that it must let through, with a made-up
+name in a temporary local list; the exit code is checked, and for a block the rule its
+message names. Each name in the guard's `COPYLEFT` adds its own cases. Then `--check`,
+with no list, an empty one, and one, and the scan for listed names in a temporary tree.
+
+The probes are built at run time. Written out, a path outside the project would fail
+`paths.py` or betterleaks on this file, and the made-up name would be found by `--check`.
+"""
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+HOOKS = ROOT / "scripts" / "hooks"
+GUARD = HOOKS / "provenance_guard.py"
+sys.path.insert(0, str(HOOKS))
+import provenance_guard  # noqa: E402
+
+BLOCKED, PASSED = 2, 0
+
+# Pieces the probes are assembled from.
+SIBLING = ROOT.parent  # where another of the owner's repositories would sit
+LISTED = "listed" + "project"  # a made-up name for the temporary local list
+LIST_VARIABLE = provenance_guard.list_variable()
+UP = ".." + "/"
+HOME = "~" + "/"
+
+
+def hook(call: dict, env: dict) -> tuple:
+    result = subprocess.run([sys.executable, str(GUARD)], input=json.dumps(call),
+                            capture_output=True, text=True, cwd=ROOT,
+                            env={**os.environ, **env})
+    return result.returncode, result.stderr
+
+
+def local_cases() -> list:
+    """(label, tool, tool_input, expected exit code, rule the message names), with `LISTED`
+    in the local list."""
+    listed = SIBLING / LISTED
+    return [
+        ("Read a listed project's source", "Read",
+         {"file_path": str(listed / "src" / "x.rs")}, BLOCKED, "S2"),
+        ("Read a listed project's design document", "Read",
+         {"file_path": str(SIBLING / (LISTED + "-design.md"))}, BLOCKED, "S2"),
+        ("Read a listed project's documentation", "Read",
+         {"file_path": str(listed / "docs" / "other.md")}, BLOCKED, "S2"),
+        ("Read a path inside the repository", "Read",
+         {"file_path": str(ROOT / "crates" / LISTED / "src" / "lib.rs")}, PASSED, ""),
+        ("Grep into a listed project", "Grep", {"pattern": "x", "path": str(listed)}, BLOCKED, "S2"),
+        ("Grep the repository for a listed name", "Grep", {"pattern": LISTED, "path": str(ROOT)},
+         PASSED, ""),
+        ("Glob into a listed project", "Glob", {"pattern": "*.rs", "path": str(listed)},
+         BLOCKED, "S2"),
+        ("Glob pattern naming a listed project, no path", "Glob",
+         {"pattern": "**/" + LISTED + "*/**"}, PASSED, ""),
+        ("NotebookEdit in a listed project", "NotebookEdit",
+         {"notebook_path": str(listed / "x.ipynb")}, BLOCKED, "S2"),
+        ("WebFetch a listed project's source", "WebFetch",
+         {"url": "https://github.com/someone/" + LISTED + "/blob/main/src/x.rs"}, BLOCKED, "S2"),
+        ("Bash cat a listed project via the home directory", "Bash",
+         {"command": "cat " + HOME + "projects/" + LISTED + "/src/x.rs"}, BLOCKED, "S2"),
+        ("Bash cat a listed project via a relative path", "Bash",
+         {"command": "cat " + UP + LISTED + "/src/x.rs"}, BLOCKED, "S2"),
+        ("Bash grep inside the repository", "Bash",
+         {"command": "grep -rn " + LISTED + " crates/" + LISTED + "/src"}, PASSED, ""),
+        ("Bash ls a listed name", "Bash", {"command": "ls " + LISTED}, PASSED, ""),
+    ]
+
+
+def copyleft_cases() -> list:
+    """The same shape, for each name in the guard's `COPYLEFT`."""
+    out = []
+    for name in provenance_guard.COPYLEFT:
+        out += [
+            (f"Read {name} source", "Read",
+             {"file_path": "/usr/lib/" + name + "/src/x.c"}, BLOCKED, "S1"),
+            (f"WebFetch {name} source", "WebFetch",
+             {"url": "https://github.com/someone/" + name + "/blob/main/x.c"}, BLOCKED, "S1"),
+            (f"WebFetch {name} documentation", "WebFetch",
+             {"url": "https://www." + name + ".org/documentation"}, PASSED, ""),
+            (f"Bash run {name}", "Bash", {"command": name + " --version"}, PASSED, ""),
+        ]
+    return out
+
+
+def guard_cases(listing: Path) -> list:
+    out = []
+    env = {LIST_VARIABLE: str(listing)}
+    for label, tool, tool_input, expected, rule in local_cases() + copyleft_cases():
+        call = {"tool_name": tool, "tool_input": tool_input, "cwd": str(ROOT)}
+        code, stderr = hook(call, env)
+        if code != expected:
+            out.append(f"{label}: exit {code}, expected {expected}")
+        elif rule and f"(AGENTS.md {rule})" not in stderr:
+            out.append(f"{label}: the message does not name {rule}")
+    return out
+
+
+def list_cases(listing: Path, tmp: Path) -> list:
+    """Without the list a listed name passes, and `--check` fails; with it, `--check` passes."""
+    out = []
+    empty = tmp / "empty"
+    empty.write_text("# nothing\n")
+    call = {"tool_name": "Read", "cwd": str(ROOT),
+            "tool_input": {"file_path": str(SIBLING / LISTED / "src" / "x.rs")}}
+    code, _ = hook(call, {LIST_VARIABLE: str(tmp / "missing")})
+    if code != PASSED:
+        out.append(f"a listed name with no list: exit {code}, expected {PASSED}")
+    for label, path, expected in (("no list", tmp / "missing", 1), ("an empty list", empty, 1),
+                                  ("a list", listing, 0)):
+        result = subprocess.run([sys.executable, str(GUARD), "--check"],
+                                capture_output=True, text=True, cwd=ROOT,
+                                env={**os.environ, LIST_VARIABLE: str(path)})
+        if result.returncode != expected:
+            out.append(f"--check with {label}: exit {result.returncode}, expected {expected}")
+    return out
+
+
+def scan_cases(tmp: Path) -> list:
+    """The scan `--check` runs finds a listed name as a word in any case, and only as a word."""
+    out = []
+    tree = tmp / "tree"
+    (tree / "docs").mkdir(parents=True)
+    (tree / "docs" / "a.md").write_text("Built on " + LISTED.upper() + ".\n")
+    (tree / "docs" / "b.md").write_text("Not a" + LISTED + "word.\n")
+    (tree / "target").mkdir()
+    (tree / "target" / "c.md").write_text(LISTED + "\n")
+    found = provenance_guard.named_in(tree, [LISTED])
+    if found != ["docs/a.md:1"]:
+        out.append(f"the scan for listed names found {found}, expected ['docs/a.md:1']")
+    return out
+
+
+LIST_CASES = 5
+
+
+def main() -> int:
+    with tempfile.TemporaryDirectory() as tmp:
+        listing = Path(tmp) / "forbidden-sources"
+        listing.write_text("# a comment\n" + LISTED + "\n")
+        failures = guard_cases(listing) + list_cases(listing, Path(tmp)) + scan_cases(Path(tmp))
+    if failures:
+        print("\n".join(f"  FAIL: provenance_guard: {f}" for f in failures))
+        return 1
+    total = len(local_cases()) + len(copyleft_cases()) + LIST_CASES
+    print(f"  PASS ({total} cases)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

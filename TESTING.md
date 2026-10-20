@@ -1,0 +1,96 @@
+# Testing
+
+> **Phase: verification.** What must pass before a change lands. The mechanical checks are
+> in [AUDITING.md](AUDITING.md).
+
+## 1. Tiers
+
+| Tier | What | Where | Tolerance |
+| :--- | :--- | :--- | :--- |
+| **Unit** | One function or type, on input small enough to work out by hand | `#[cfg(test)] mod tests` at the end of the file | exact, or stated in the test |
+| **Integration** | A crate's public API, or several crates together, on realistic input | `crates/*/tests/` | stated per test (T4) |
+| **Golden** | A cross-section image of a representative shape, against the image accepted for it (ADR-0010) | test in `crates/*/tests/`, image in `crates/*/tests/golden/<name>.png` | exact, by decoded pixels; the PNG bytes are not compared |
+
+Determinism (the same graph and settings give the same bytes, ARCHITECTURE.md §7) is
+tested at the Integration tier, by running the same evaluation twice, serially and in
+parallel, and comparing the outputs by bits.
+
+A further tier against a reference implementation or reference data is added here, with
+its tolerance and where the reference comes from, by ADR.
+
+## 2. Rules
+
+| Rule | Requirement | Enforced by |
+| :--- | :--- | :--- |
+| **T1** | No standalone test file in `src/`. A test is `#[ignore]`d only as `#[ignore = "needs …"]`, naming something the repository does not hold | the audit |
+| **T2** | A tolerance is never loosened, and a test never deleted or disabled, without an ADR (PLANNING.md §2) | nothing; review the diff of every test and tolerance |
+| **T3** | A new test is shown to fail against the defect it guards: break the code, watch it fail, restore. The break is larger than any tolerance the test applies, or it cannot fail | nothing |
+| **T4** | A tolerance is a named constant defined once (per tier, or per test data set), never a literal at the comparison, so that T2's review reads one line | nothing |
+| **T5** | A performance comparison takes the fastest of many runs of each variant, the variants run in turn, each run from evicted caches, each comparison in a fresh process; it is run twice and states how far the runs agree | nothing |
+| **T6** | Every crate that reads untrusted input (`UNTRUSTED_INPUT`) has a fuzz target in `fuzz/` for each way in which it reads it (ADR-0006). Before a milestone closes, every target runs 900 s with no finding (§3); a finding becomes a test that fails without its fix (T3), then is fixed | `scripts/audit/workspace.py`: `fuzz/` exists, stays outside the workspace, and depends on each such crate; a target per way in, and the run, **nothing**; the milestone's checklist in ROADMAP.md lists the run |
+| **T7** | A golden image is added or replaced only with the human's approval. The agent first reads the new image and the old one (the Read tool shows an image) and says what changed; a failing golden test is never fixed by replacing its image alone | nothing; review the diff of `tests/golden/` |
+
+## 3. Running
+
+```bash
+cargo test --workspace                       # the tests alone, while working
+cargo test --workspace -- --include-ignored  # also what needs local files
+```
+
+The fuzzer (T6) needs a nightly toolchain and `cargo install cargo-fuzz`. Its manifest,
+`fuzz/Cargo.toml`, is written by hand rather than by `cargo fuzz init`, which at a virtual
+workspace's root points the dependency at the root and leaves out `[workspace]`:
+
+```toml
+[package]
+name = "fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "<the current version, looked up>"
+<crate> = { path = "<crates/<crate>, relative to fuzz/>" }
+
+# Its own workspace, so cargo does not look for it in the one above.
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "<target>"
+path = "fuzz_targets/<target>.rs"
+test = false
+doc = false
+bench = false
+```
+
+Each target, from the root:
+
+```bash
+cargo +nightly fuzz run --fuzz-dir fuzz -a -O <target> -- -max_total_time=900 -timeout=60 -rss_limit_mb=2048
+```
+
+`-a` keeps debug assertions on, so an overflow is a finding rather than a wrapped value. A
+finding is a non-zero exit and an input written under `fuzz/artifacts/<target>/`.
+
+## 4. Before a change lands
+
+| Check | Requirement |
+| :--- | :--- |
+| `./scripts/audit/verify_compliance.sh` | ends `=== AUDIT PASSED ===`. It runs the tests as its last step. Run it with no edit in flight |
+| ROADMAP.md §1 | updated (PLANNING.md §1) |
+
+There is no hosted CI; this gate, run locally, is the CI.
+
+## 5. Versions
+
+| Rule | Requirement | Enforced by |
+| :--- | :--- | :--- |
+| **V1** | The version is `0.MINOR.PATCH`, written once, in the workspace `Cargo.toml`; every crate takes `version.workspace = true` | `scripts/audit/workspace.py` |
+| **V2** | Closing a milestone (ROADMAP.md §2) raises MINOR: M0 gives 0.1.0, M1 0.2.0. A change that only fixes the last version raises PATCH | nothing |
+| **V3** | ROADMAP.md §5 lists each version with its date and the milestones it closed, and its last row is the version `Cargo.toml` states (0.0.0 while it is empty) | `scripts/audit/workspace.py` |
+| **V4** | The commit that sets a version passes the gate (§4) and carries the local tag `v` + the version | nothing |
+| **V5** | 1.0 is the human's decision, recorded in an ADR | nothing |

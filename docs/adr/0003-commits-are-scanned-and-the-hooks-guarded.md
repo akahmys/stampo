@@ -1,0 +1,51 @@
+# ADR-0003: Commits are scanned for secrets, personal data and outside paths, and the hooks are guarded
+
+- **Status**: Amended
+- **Date**: 2026-10-16
+
+## Context
+
+A secret, the owner's name or an absolute path into a home directory, once committed,
+stays in the history. Commit hooks are skipped with one flag, and an agent skips them
+readily when they fail.
+
+## Decision
+
+- betterleaks scans the staged change (`pre-commit`), the message (`commit-msg`), and in
+  the audit the working tree and the whole history. Its default rules are extended, not
+  replaced, and the audit fails when fewer than 100 load.
+- The owner's name is matched by rules kept outside the repository, since a committed
+  rule naming a person leaks the name.
+- A relative path is resolved against the file holding it and fails when it leads outside
+  the project (`scripts/audit/paths.py`).
+- Everything fails closed: a missing scanner or rule file stops the commit.
+- The audit fails while the hooks are not installed, and a Claude Code hook blocks
+  `--no-verify`, a change to `core.hooksPath`, and `git push`.
+
+## Consequences
+
+A command written to evade the Claude Code hook can pass it; the history scan in the
+audit is the backstop.
+
+## Amendment (2026-10-20)
+
+When stampo started from the project template, the human asked that no directory outside the
+project and not the owner's name reach any file.
+
+- A second betterleaks rule, `home-path-outside-project`, catches `~/<dir>`, which showed
+  the owner's layout where the absolute-path rule saw nothing. A tool's configuration
+  directory (`~/.config`, `~/.cargo`, `~/.rustup`) is allowed, since the rules name the
+  files kept there.
+- The `commit-msg` hook also scans the author and committer with the personal rules, so a
+  wrong identity stops the commit instead of reaching the history and failing the audit.
+- File names, branches and tags are scanned too (staged names in `pre-commit`, all of them in
+  the audit), since a content scan never reads a name.
+- betterleaks does not read binary files, so `paths.py` fails a PNG with a text chunk: golden
+  images are committed, and an encoder can write a path or a name into one.
+- `out/` and the fuzzer's corpus, findings and coverage are skipped by the scan, as CODING.md
+  L2 already said of the audit.
+
+Shown to fire: the new rule found a path from the home directory to a projects folder in a
+test file, and passed `~/.config`; the hook refused a commit with the owner's name as author
+and passed one without; a file named after the owner and a PNG with a text chunk both
+failed.

@@ -1,0 +1,40 @@
+"""The project's own settings for the audit: the one file to edit when the crates change.
+
+A crate is named by its package name, and its directory under `crates/` has the same name.
+Changing this file is changing a rule (AGENTS.md, "Changing the rules").
+"""
+
+# The project's name. It names the local list of forbidden sources (AGENTS.md S2):
+# `$<NAME>_FORBIDDEN_SOURCES`, upper-cased with `-` as `_`, or
+# `~/.config/<NAME>/forbidden-sources`.
+NAME = "stampo"
+
+# CODING.md Rule 11. A crate may depend only on crates earlier in this list. `stampo-brep`
+# joins after `stampo-param` when it is made (ROADMAP.md, M2); it does not depend on `stampo`.
+LAYERS = [
+    "stampo-param",
+    "stampo",
+]
+
+# Tooling may depend on anything, and nothing may depend on it (Rule 11).
+TOOLS = ["xtask"]
+
+# Application crates: they may print (Rule 18) and use `anyhow` or `String` errors (Rule 8).
+# `xtask` is always one.
+APPLICATIONS = []
+
+# Crates that read untrusted input, where indexing and slicing are banned (Rule 3).
+# `stampo-param` joins with its fuzz target in the change that makes it read a serialized
+# graph (ROADMAP.md, M0).
+UNTRUSTED_INPUT = []
+
+# The targets the project is built for (Rule 12). Adding one is a claim that it is.
+TARGETS = ["aarch64-apple-darwin", "x86_64-unknown-linux-gnu"]
+
+
+if __name__ == "__main__":
+    import sys
+
+    # `python3 scripts/audit/project.py LAYERS` prints a setting space-separated, for the shell.
+    value = globals()[sys.argv[1]]
+    print(value if isinstance(value, str) else " ".join(value))

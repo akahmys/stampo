@@ -1,0 +1,3 @@
+* text=auto eol=lf
+# Golden images are compared by their decoded pixels (TESTING.md T7).
+*.png binary
