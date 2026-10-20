@@ -7,20 +7,20 @@ the design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Overwritten at the end of every unit of work (PLANNING.md §1). History is in git.
 
-- **Done**: the circular pattern: `Node::CircularPattern` (one operand, one copy or more)
-  in `stampo-param`; `stampo` evaluates instances, a node and an angle about z, turning the
-  shapes it rasterizes and joining copies by the union of grids (ADR-0017). Checked against
-  five non-overlapping blades and three copies of a blade's union with a hub, by the
-  test's own turns, and in the determinism test.
-- **Next**: the revolution, planned first (PLANNING.md §5): a profile in the (ρ, z)
-  half-plane turned about z, for a hub and a shroud.
+- **Done**: the revolution: `Node::Revolution`, a profile in the (ρ, z) half-plane with
+  ρ ≥ 0, its checks shared with the extrusion's; its distance is the profile's in the
+  half-plane through the point, edges on the axis left out, which the cylinder's reference
+  showed. Checked as a cylinder and as a ring, and in the determinism test.
+- **Next**: M0's example impeller from a shape graph, and its first golden cross-section
+  (TESTING.md T7), planned first (PLANNING.md §5); then M0's retrospective.
 - **Unresolved problems**: the number of regions an evaluation considers, and the copies of
   a pattern, have no limit: a large node at a small voxel size, or a large count,
   allocates without bound, before any error. A limit in
   `Settings` is a decision for the human, needed before `stampo-param` reads untrusted
   graphs. `evaluate` returns no `GridMeta`, since that needs a unit the graph does not
   carry; `Settings::voxel_to_world` gives its transform. A profile that crosses itself is
-  not refused, and its distances are then not exact.
+  not refused, and its distances are then not exact. The determinism test takes 8 s in
+  debug (2026-10-21), and grows with each node added to it.
 
 ## 2. Milestones
 

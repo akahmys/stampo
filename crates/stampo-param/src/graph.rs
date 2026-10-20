@@ -69,7 +69,7 @@ impl Graph {
 mod tests {
     use super::{Graph, GraphError, NodeId};
     use crate::error::Requirement;
-    use crate::node::{CircularPattern, Cylinder, Extrusion, Node, Union};
+    use crate::node::{CircularPattern, Cylinder, Extrusion, Node, Revolution, Union};
 
     fn cylinder(radius: f64, z_min: f64, z_max: f64) -> Node {
         Node::Cylinder(Cylinder::new(radius, z_min, z_max))
@@ -217,5 +217,30 @@ mod tests {
         let pattern = graph.add(Node::CircularPattern(CircularPattern::new(a, 1)))?;
         assert_eq!(graph.get(pattern)?.operands(), &[a]);
         Ok(())
+    }
+
+    #[test]
+    fn a_revolution_checks_its_profile_and_refuses_a_negative_radius() {
+        let node = NodeId(0);
+        let invalid =
+            |requirement| GraphError::InvalidParameter { node, parameter: "profile", requirement };
+        let cases = [
+            (
+                vec![[0.0, 0.0], [1.0, 0.0]],
+                GraphError::TooFewVertices { node, count: 2, minimum: 3 },
+            ),
+            (vec![[0.0, 0.0], [1.0, 0.0], [1.0, f64::NAN]], invalid(Requirement::Finite)),
+            (
+                vec![[0.0, 0.0], [1.0, 0.0], [1.0, 0.0]],
+                GraphError::ZeroLengthEdge { node, edge: 1 },
+            ),
+            (vec![[0.0, 0.0], [1.0, 0.0], [-0.5, 1.0]], invalid(Requirement::NonNegative)),
+        ];
+        for (profile, error) in cases {
+            let refused = Graph::new().add(Node::Revolution(Revolution::new(profile.clone())));
+            assert_eq!(refused, Err(error), "{profile:?}");
+        }
+        let on_the_axis = vec![[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]];
+        assert_eq!(Graph::new().add(Node::Revolution(Revolution::new(on_the_axis))), Ok(node));
     }
 }

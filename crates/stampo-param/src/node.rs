@@ -13,6 +13,8 @@ pub enum Node {
     Union(Union),
     /// A closed polygon in the xy plane, extruded along z.
     Extrusion(Extrusion),
+    /// A closed polygon in the (ρ, z) half-plane, turned a full turn about the z axis.
+    Revolution(Revolution),
     /// Copies of another node's solid, turned about the z axis.
     CircularPattern(CircularPattern),
 }
@@ -24,6 +26,7 @@ impl Node {
             Self::Cylinder(cylinder) => cylinder.check(id),
             Self::Union(union) => union.check(id),
             Self::Extrusion(extrusion) => extrusion.check(id),
+            Self::Revolution(revolution) => revolution.check(id),
             Self::CircularPattern(pattern) => pattern.check(id),
         }
     }
@@ -32,7 +35,7 @@ impl Node {
     #[must_use]
     pub fn operands(&self) -> &[NodeId] {
         match self {
-            Self::Cylinder(_) | Self::Extrusion(_) => &[],
+            Self::Cylinder(_) | Self::Extrusion(_) | Self::Revolution(_) => &[],
             Self::Union(union) => union.operands(),
             Self::CircularPattern(pattern) => &pattern.operand,
         }
@@ -154,9 +157,6 @@ pub struct Extrusion {
 }
 
 impl Extrusion {
-    /// The fewest vertices a profile takes.
-    pub const MIN_VERTICES: usize = 3;
-
     /// The extrusion of `profile` from `z_min` to `z_max`, not yet checked.
     #[must_use]
     pub const fn new(profile: Vec<[f64; 2]>, z_min: f64, z_max: f64) -> Self {
@@ -182,31 +182,43 @@ impl Extrusion {
     }
 
     fn check(&self, node: NodeId) -> Result<(), GraphError> {
-        let count = self.profile.len();
-        if count < Self::MIN_VERTICES {
-            return Err(GraphError::TooFewVertices { node, count, minimum: Self::MIN_VERTICES });
-        }
-        let invalid = |parameter| GraphError::InvalidParameter {
-            node,
-            parameter,
-            requirement: Requirement::Finite,
-        };
-        if !self.profile.iter().flatten().all(|c| c.is_finite()) {
-            return Err(invalid("profile"));
-        }
+        check_profile(node, &self.profile)?;
         for (parameter, value) in [("z_min", self.z_min), ("z_max", self.z_max)] {
             if !value.is_finite() {
-                return Err(invalid(parameter));
-            }
-        }
-        let next = self.profile.iter().cycle().skip(1);
-        for (edge, (a, b)) in self.profile.iter().zip(next).enumerate() {
-            if (b[0] - a[0]).abs() + (b[1] - a[1]).abs() <= 0.0 {
-                return Err(GraphError::ZeroLengthEdge { node, edge });
+                return Err(GraphError::InvalidParameter {
+                    node,
+                    parameter,
+                    requirement: Requirement::Finite,
+                });
             }
         }
         check_z_range(node, self.z_min, self.z_max)
     }
+}
+
+/// The fewest vertices a profile takes.
+pub const MIN_PROFILE_VERTICES: usize = 3;
+
+/// Refuses a profile of fewer than three vertices, with a coordinate not finite, or with
+/// an edge of length zero, the last edge joining the last vertex to the first.
+fn check_profile(node: NodeId, profile: &[[f64; 2]]) -> Result<(), GraphError> {
+    let count = profile.len();
+    if count < MIN_PROFILE_VERTICES {
+        return Err(GraphError::TooFewVertices { node, count, minimum: MIN_PROFILE_VERTICES });
+    }
+    if !profile.iter().flatten().all(|c| c.is_finite()) {
+        return Err(GraphError::InvalidParameter {
+            node,
+            parameter: "profile",
+            requirement: Requirement::Finite,
+        });
+    }
+    for (edge, (a, b)) in profile.iter().zip(profile.iter().cycle().skip(1)).enumerate() {
+        if (b[0] - a[0]).abs() + (b[1] - a[1]).abs() <= 0.0 {
+            return Err(GraphError::ZeroLengthEdge { node, edge });
+        }
+    }
+    Ok(())
 }
 
 /// `count` copies of its operand's solid, the k-th turned about the z axis by 2πk/`count`,
@@ -246,5 +258,39 @@ impl CircularPattern {
             });
         }
         check_operands(node, &self.operand)
+    }
+}
+
+/// A closed polygon in the (ρ, z) half-plane, ρ the distance from the z axis, turned a full
+/// turn about the z axis. Its profile is checked as an extrusion's, and every vertex's ρ is
+/// at least zero.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Revolution {
+    profile: Vec<[f64; 2]>,
+}
+
+impl Revolution {
+    /// The revolution of `profile`, its vertices (ρ, z), not yet checked.
+    #[must_use]
+    pub const fn new(profile: Vec<[f64; 2]>) -> Self {
+        Self { profile }
+    }
+
+    /// The profile's vertices (ρ, z), in order.
+    #[must_use]
+    pub fn profile(&self) -> &[[f64; 2]] {
+        &self.profile
+    }
+
+    fn check(&self, node: NodeId) -> Result<(), GraphError> {
+        check_profile(node, &self.profile)?;
+        if self.profile.iter().any(|[rho, _]| *rho < 0.0) {
+            return Err(GraphError::InvalidParameter {
+                node,
+                parameter: "profile",
+                requirement: Requirement::NonNegative,
+            });
+        }
+        Ok(())
     }
 }

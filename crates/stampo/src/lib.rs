@@ -16,7 +16,7 @@ pub use settings::Settings;
 use std::collections::{BTreeMap, BTreeSet};
 
 use brodo::grid::Grid;
-use stampo_param::{Cylinder, Extrusion, Graph, GraphError, Node, NodeId};
+use stampo_param::{Cylinder, Extrusion, Graph, GraphError, Node, NodeId, Revolution};
 
 use crate::transform::Rotation;
 
@@ -47,6 +47,7 @@ pub fn evaluate(graph: &Graph, root: NodeId, settings: &Settings) -> Result<Grid
         let grid = match node {
             Node::Cylinder(cylinder) => rasterize_cylinder(id, cylinder, angle, settings)?,
             Node::Extrusion(extrusion) => rasterize_extrusion(id, extrusion, angle, settings)?,
+            Node::Revolution(revolution) => rasterize_revolution(id, revolution, angle, settings)?,
             Node::Union(_) | Node::CircularPattern(_) => {
                 let mut parts = parts(node, angle).into_iter();
                 let first = parts.next().ok_or(GraphError::UnknownNode(id))?;
@@ -66,7 +67,7 @@ pub fn evaluate(graph: &Graph, root: NodeId, settings: &Settings) -> Result<Grid
 /// or a pattern's copies of its operand.
 fn parts(node: &Node, angle: f64) -> Vec<Instance> {
     match node {
-        Node::Cylinder(_) | Node::Extrusion(_) => Vec::new(),
+        Node::Cylinder(_) | Node::Extrusion(_) | Node::Revolution(_) => Vec::new(),
         Node::Union(union) => union.operands().iter().map(|id| (*id, angle.to_bits())).collect(),
         Node::CircularPattern(pattern) => (0..pattern.count())
             .map(|k| {
@@ -156,4 +157,26 @@ fn rasterize_extrusion(
         hi: [hi[0] + band, hi[1] + band, z_max + band],
     };
     rasterize_turned(id, &bounds, angle, settings, |p| sdf::extrusion(p, profile, z_min, z_max))
+}
+
+/// A revolution turned by `angle`, rasterized into its band: its box reaches the profile's
+/// largest ρ about the axis, and its range in z, grown by the band.
+fn rasterize_revolution(
+    id: NodeId,
+    revolution: &Revolution,
+    angle: f64,
+    settings: &Settings,
+) -> Result<Grid<f32>, EvalError> {
+    let band = settings.band_width();
+    let profile = revolution.profile();
+    let (mut rho, mut z_min, mut z_max) = (0.0_f64, f64::INFINITY, f64::NEG_INFINITY);
+    for [r, z] in profile {
+        rho = rho.max(*r);
+        z_min = z_min.min(*z);
+        z_max = z_max.max(*z);
+    }
+    let reach = rho + band;
+    let bounds =
+        raster::Bounds { lo: [-reach, -reach, z_min - band], hi: [reach, reach, z_max + band] };
+    rasterize_turned(id, &bounds, angle, settings, |p| sdf::revolution(p, profile))
 }

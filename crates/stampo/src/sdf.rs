@@ -17,10 +17,31 @@ pub fn extrusion<T: Scalar>(p: [T; 3], profile: &[[f64; 2]], z_min: T, z_max: T)
     extrude(polygon([x, y], profile), axial(z, z_min, z_max))
 }
 
+/// The signed distance from `p` to the full turn about z of the closed polygon `profile`
+/// in the (ρ, z) half-plane: the distance in the half-plane through `p`, which holds the
+/// solid's nearest point (ARCHITECTURE.md §4.1). An edge on the axis lies inside the solid,
+/// not on its surface: it bounds the half-plane's region, but no distance is taken to it.
+pub fn revolution<T: Scalar>(p: [T; 3], profile: &[[f64; 2]]) -> T {
+    let [x, y, z] = p;
+    let off_axis = |a: &[f64; 2], b: &[f64; 2]| a[0] > 0.0 || b[0] > 0.0;
+    polygon_to([x.hypotenuse(y), z], profile, off_axis)
+}
+
 /// The signed distance in the plane from `p` to the closed polygon `profile`, its last
 /// vertex joined to its first: to the nearest edge, negative inside by the even-odd rule.
 /// Exact for a polygon that does not cross itself.
 pub fn polygon<T: Scalar>(p: [T; 2], profile: &[[f64; 2]]) -> T {
+    polygon_to(p, profile, |_, _| true)
+}
+
+/// The signed distance in the plane from `p` to the closed polygon `profile`, taken only to
+/// the edges `surface` accepts, every edge deciding inside: infinite if `surface` accepts
+/// none, a region with no surface being empty.
+fn polygon_to<T: Scalar>(
+    p: [T; 2],
+    profile: &[[f64; 2]],
+    surface: impl Fn(&[f64; 2], &[f64; 2]) -> bool,
+) -> T {
     let [x, y] = p;
     let (zero, one) = (T::zero(), T::from_f64(1.0));
     let mut nearest: Option<T> = None;
@@ -29,17 +50,19 @@ pub fn polygon<T: Scalar>(p: [T; 2], profile: &[[f64; 2]]) -> T {
         let [ax, ay] = a.map(T::from_f64);
         let [bx, by] = b.map(T::from_f64);
         let (ex, ey, wx, wy) = (bx - ax, by - ay, x - ax, y - ay);
-        // The nearest point of the edge: the projection, clamped to the edge's ends.
-        let t = ((wx * ex + wy * ey) / (ex * ex + ey * ey)).larger(zero).smaller(one);
-        let (dx, dy) = (wx - ex * t, wy - ey * t);
-        let squared = dx * dx + dy * dy;
-        nearest = Some(nearest.map_or(squared, |n| n.smaller(squared)));
+        if surface(a, b) {
+            // The nearest point of the edge: the projection, clamped to the edge's ends.
+            let t = ((wx * ex + wy * ey) / (ex * ex + ey * ey)).larger(zero).smaller(one);
+            let (dx, dy) = (wx - ex * t, wy - ey * t);
+            let squared = dx * dx + dy * dy;
+            nearest = Some(nearest.map_or(squared, |n| n.smaller(squared)));
+        }
         // A ray from p towards +x crosses the edge: once per crossing, the even-odd rule.
         if (ay > y) != (by > y) && x < ax + (y - ay) * ex / ey {
             inside = !inside;
         }
     }
-    let distance = nearest.map_or(zero, Scalar::square_root);
+    let distance = nearest.map_or(T::from_f64(f64::INFINITY), Scalar::square_root);
     if inside { -distance } else { distance }
 }
 
@@ -59,7 +82,7 @@ fn extrude<T: Scalar>(d: T, dz: T) -> T {
 
 #[cfg(test)]
 mod tests {
-    use super::{cylinder, polygon};
+    use super::{cylinder, polygon, revolution};
 
     /// The hand-worked distances are exact in f64 but for the rounding of a few operations.
     const TOLERANCE: f64 = 1e-12;
@@ -98,5 +121,12 @@ mod tests {
             let got = polygon(p, &square);
             assert!((got - want).abs() < TOLERANCE, "{p:?}: {got} instead of {want}");
         }
+    }
+
+    /// A profile on the axis alone turns into nothing: no surface, so no distance.
+    #[test]
+    fn a_profile_on_the_axis_alone_is_empty() {
+        let on_the_axis = [[0.0, 0.0], [0.0, 1.0], [0.0, 3.0]];
+        assert!(revolution([0.5, 0.0, 1.0], &on_the_axis) == f64::INFINITY);
     }
 }

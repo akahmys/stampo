@@ -10,6 +10,8 @@ pub enum Requirement {
     Finite,
     /// Greater than zero.
     Positive,
+    /// Zero or greater.
+    NonNegative,
 }
 
 impl core::fmt::Display for Requirement {
@@ -17,6 +19,7 @@ impl core::fmt::Display for Requirement {
         match self {
             Self::Finite => f.write_str("finite"),
             Self::Positive => f.write_str("positive"),
+            Self::NonNegative => f.write_str("non-negative"),
         }
     }
 }
