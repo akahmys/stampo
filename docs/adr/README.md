@@ -43,3 +43,4 @@ A record is `Proposed` until the human accepts it.
 | [0013](0013-representability-is-a-type.md) | Representability is a type |
 | [0014](0014-output-is-bit-identical-and-graphs-hash-canonically.md) | Output is bit-identical, and graphs hash canonically |
 | [0015](0015-evaluators-are-generic-over-the-scalar.md) | Evaluators are generic over the scalar |
+| [0016](0016-graphs-are-rasterized-into-a-narrow-band-bounded-by-region-centres.md) | Graphs are rasterized into a narrow band bounded by region centres |

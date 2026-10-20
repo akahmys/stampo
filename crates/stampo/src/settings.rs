@@ -1,0 +1,106 @@
+//! Evaluation settings, and where a voxel lies in the world (ARCHITECTURE.md §5.1,
+//! ADR-0016).
+
+use brodo::tree::Coord;
+use stampo_param::Requirement;
+
+use crate::error::EvalError;
+use crate::scalar::Scalar;
+
+/// The settings of an evaluation: the voxel size and the band's half-width.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Settings {
+    voxel_size: f64,
+    band: u32,
+}
+
+impl Settings {
+    /// The band's half-width when none is chosen, in voxels.
+    pub const DEFAULT_BAND: u32 = 3;
+
+    /// Settings of voxels `voxel_size` wide and a band `band` voxels each side of the
+    /// surface.
+    ///
+    /// # Errors
+    ///
+    /// [`EvalError::InvalidSetting`] if `voxel_size` is not finite and positive or `band`
+    /// is zero; [`EvalError::BandNotFinite`] if `band` voxels overflow an `f32`.
+    pub fn new(voxel_size: f64, band: u32) -> Result<Self, EvalError> {
+        let invalid = |setting, requirement| EvalError::InvalidSetting { setting, requirement };
+        if !voxel_size.is_finite() {
+            return Err(invalid("voxel_size", Requirement::Finite));
+        }
+        if voxel_size <= 0.0 {
+            return Err(invalid("voxel_size", Requirement::Positive));
+        }
+        if band == 0 {
+            return Err(invalid("band", Requirement::Positive));
+        }
+        let settings = Self { voxel_size, band };
+        if !<f32 as Scalar>::from_f64(settings.band_width()).is_finite() {
+            return Err(EvalError::BandNotFinite);
+        }
+        Ok(settings)
+    }
+
+    /// The voxel size h, in world units.
+    #[must_use]
+    pub const fn voxel_size(&self) -> f64 {
+        self.voxel_size
+    }
+
+    /// The band's half-width, in voxels.
+    #[must_use]
+    pub const fn band(&self) -> u32 {
+        self.band
+    }
+
+    /// The band's half-width in world units, `band`·h: the value of the background, and,
+    /// negated, of the tiles inside.
+    #[must_use]
+    pub fn band_width(&self) -> f64 {
+        f64::from(self.band) * self.voxel_size
+    }
+
+    /// The rows of the affine map from voxel index to world coordinates, voxel `i` at its
+    /// centre (i + ½)·h: brodo's `GridMeta::transform` for the grid evaluated.
+    #[must_use]
+    pub fn voxel_to_world(&self) -> [[f64; 4]; 3] {
+        let (h, half) = (self.voxel_size, self.voxel_size * 0.5);
+        [[h, 0.0, 0.0, half], [0.0, h, 0.0, half], [0.0, 0.0, h, half]]
+    }
+
+    /// The centre of voxel `v`, in world coordinates.
+    pub(crate) fn centre(&self, v: Coord) -> [f64; 3] {
+        v.map(|i| (f64::from(i) + 0.5) * self.voxel_size)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{EvalError, Requirement, Settings};
+
+    #[test]
+    fn an_invalid_setting_is_named() {
+        let invalid =
+            |setting, requirement| Err(EvalError::InvalidSetting { setting, requirement });
+        assert_eq!(Settings::new(0.0, 3), invalid("voxel_size", Requirement::Positive));
+        assert_eq!(Settings::new(-1.0, 3), invalid("voxel_size", Requirement::Positive));
+        assert_eq!(Settings::new(f64::NAN, 3), invalid("voxel_size", Requirement::Finite));
+        assert_eq!(Settings::new(f64::INFINITY, 3), invalid("voxel_size", Requirement::Finite));
+        assert_eq!(Settings::new(1.0, 0), invalid("band", Requirement::Positive));
+        assert_eq!(Settings::new(1e300, 3), Err(EvalError::BandNotFinite));
+    }
+
+    #[test]
+    fn a_voxel_lies_at_its_centre() -> Result<(), EvalError> {
+        let settings = Settings::new(0.5, Settings::DEFAULT_BAND)?;
+        let want = [0.25, -0.25, 1.75].map(f64::to_bits);
+        assert_eq!(settings.centre([0, -1, 3]).map(f64::to_bits), want);
+        let rows = settings.voxel_to_world();
+        let [x, y, z] = [0.0, -1.0, 3.0];
+        let mapped = rows.map(|[a, b, c, t]| a * x + b * y + c * z + t);
+        assert_eq!(mapped.map(f64::to_bits), want);
+        Ok(())
+    }
+}

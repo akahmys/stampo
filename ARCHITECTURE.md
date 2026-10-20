@@ -123,7 +123,8 @@ so that its hash is stable (ADR-0014). The serialized graph is input stampo did 
 
 ### 4.5 Differentiability
 
-Evaluators are generic over the scalar type (`T: Float`). Given dual numbers, forward-mode
+Evaluators are generic over the scalar type (`T: Scalar`, stampo's own trait, holding only
+the operations evaluators use). Given dual numbers, forward-mode
 automatic differentiation yields the shape sensitivity ∂φ/∂p with respect to a parameter,
 which converts an adjoint sensitivity (a normal velocity) into a gradient in the design
 parameters (ADR-0015).
@@ -139,7 +140,8 @@ caching, comparison and differentiation.
 
 | Operation | Method |
 | :--- | :--- |
-| Voxels | an f32 narrow-band SDF, the band ±3 voxels, with tiles |
+| Voxels | an f32 narrow-band SDF, the band ±`band` voxels (3 by default), with tiles; voxel `i` sampled at its centre, (i + ½)·h in world coordinates, as `colino` samples; values are world distances clamped to ±`band`·h |
+| Narrow band | each leaf-sized region is classified by the distance φ(c) at its centre c and the distance R from c to its farthest sample: φ(c) ≤ −(band·h + R) is a tile inside, φ(c) ≥ band·h + R the background, anything else a leaf. It holds for any φ that changes no faster than the distance (a true SDF) (ADR-0016) |
 | Booleans | min / max per leaf; the operation consumes `self` and reuses the other operand's leaves |
 | Offset and smoothing | dilate the topology, then redistance by fast sweeping; after which operations to redistance is a stated policy (Q3) |
 | Implicit functions and lattices | rasterized into the narrow band; a lattice's beams are binned per leaf first, then processed leaf by leaf |

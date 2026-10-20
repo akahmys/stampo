@@ -7,12 +7,17 @@ the design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Overwritten at the end of every unit of work (PLANNING.md §1). History is in git.
 
-- **Done**: M0's first node: `Graph`, `NodeId` and `enum Node` with the cylinder in
-  `stampo-param`, its parameters checked when added, each error naming the node (ADR-0012
-  amended).
-- **Next**: the cylinder's SDF in `stampo`, narrow-band into a brodo `Grid<f32>`, checked
-  against the analytic distance and |∇φ| ≈ 1.
-- **Unresolved problems**: none.
+- **Done**: the cylinder's SDF in `stampo`: `evaluate` rasterizes a graph's node into a
+  narrow band on a brodo `Grid<f32>`, regions classified by their centre (ADR-0016), over
+  stampo's own `Scalar` (ADR-0015 amended); checked against a reference distance and
+  |∇φ| ≈ 1.
+- **Next**: the determinism test, serial against parallel by bits (TESTING.md §1), which
+  needs `rayon` as a dev-dependency, approved first (CODING.md Rule 20).
+- **Unresolved problems**: the number of regions an evaluation considers has no limit: a
+  large node at a small voxel size allocates without bound, before any error. A limit in
+  `Settings` is a decision for the human, needed before `stampo-param` reads untrusted
+  graphs. `evaluate` returns no `GridMeta`, since that needs a unit the graph does not
+  carry; `Settings::voxel_to_world` gives its transform.
 
 ## 2. Milestones
 

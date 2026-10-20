@@ -1,0 +1,128 @@
+//! Rasterizing a signed distance into a narrow band on a brodo grid (ARCHITECTURE.md §5.1,
+//! ADR-0016).
+
+use brodo::grid::Grid;
+use brodo::parallel::par_update;
+use brodo::tree::{Coord, TileLevel};
+use stampo_param::NodeId;
+
+use crate::error::EvalError;
+use crate::scalar::Scalar;
+use crate::settings::Settings;
+
+/// A leaf's edge, in voxels.
+const LEAF_EDGE: i64 = 8;
+
+/// The distance from a leaf-sized region's centre to its farthest sample, in voxels:
+/// 3.5 voxels along each axis.
+const REACH_VOXELS: f64 = 3.5 * 1.732_050_807_568_877_2;
+
+/// A box in world coordinates outside which the distance is at least the band's
+/// half-width: the node's own bounding box, grown by it.
+pub(crate) struct Bounds {
+    /// The lower corner.
+    pub(crate) lo: [f64; 3],
+    /// The upper corner.
+    pub(crate) hi: [f64; 3],
+}
+
+/// Rasterizes `phi`, the signed distance of `node`, into a narrow band: each leaf-sized
+/// region that holds a voxel centre in `bounds` is a leaf, a tile inside, or left to the
+/// background, by `phi` at its centre (ADR-0016).
+pub(crate) fn rasterize<F>(
+    node: NodeId,
+    bounds: &Bounds,
+    settings: &Settings,
+    phi: F,
+) -> Result<Grid<f32>, EvalError>
+where
+    F: Fn([f64; 3]) -> f64 + Sync,
+{
+    let band = settings.band_width();
+    let limit = band + REACH_VOXELS * settings.voxel_size();
+    let (mut leaves, mut tiles) = (Vec::new(), Vec::new());
+    for origin in regions(node, bounds, settings)? {
+        let d = phi(region_centre(settings, origin));
+        if d <= -limit {
+            tiles.push(origin);
+        } else if d < limit {
+            leaves.push(origin);
+        }
+    }
+    let mut grid = Grid::new(to_f32(band));
+    grid.edit(|e| {
+        for origin in &leaves {
+            e.activate(*origin)?;
+        }
+        tiles.iter().try_for_each(|origin| e.add_tile(TileLevel::Lower, *origin))
+    })?;
+    let (t, f) = grid.parts_mut();
+    par_update(t, f, |n, out| -> Result<(), EvalError> {
+        for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
+            *value = to_f32(phi(settings.centre(v)).clamp(-band, band));
+        }
+        Ok(())
+    })?;
+    let inside = to_f32(-band);
+    for n in t.tile_numbers() {
+        f.set_tile(t, n, inside)?;
+    }
+    Ok(grid)
+}
+
+fn to_f32(value: f64) -> f32 {
+    <f32 as Scalar>::from_f64(value)
+}
+
+/// The centre of the leaf-sized region at `origin`, in world coordinates: the mean of its
+/// voxels' centres, (origin + 4)·h.
+fn region_centre(settings: &Settings, origin: Coord) -> [f64; 3] {
+    origin.map(|o| (f64::from(o) + 4.0) * settings.voxel_size())
+}
+
+/// The origins of the leaf-sized regions holding a voxel centre in `bounds`, z slowest.
+fn regions(node: NodeId, bounds: &Bounds, settings: &Settings) -> Result<Vec<Coord>, EvalError> {
+    let mut axes = [(0, -1); 3];
+    for (axis, (lo, hi)) in axes.iter_mut().zip(bounds.lo.into_iter().zip(bounds.hi)) {
+        // Voxel i's centre is (i + ½)·h: the first and last whose centre lies in [lo, hi].
+        let h = settings.voxel_size();
+        let first = index(node, (lo / h - 0.5).ceil())?;
+        let last = index(node, (hi / h - 0.5).floor())?;
+        *axis = (first.div_euclid(LEAF_EDGE), last.div_euclid(LEAF_EDGE));
+    }
+    let [(x0, x1), (y0, y1), (z0, z1)] = axes;
+    let mut origins = Vec::new();
+    for z in z0..=z1 {
+        for y in y0..=y1 {
+            for x in x0..=x1 {
+                origins.push([x, y, z].map(|r| r * LEAF_EDGE));
+            }
+        }
+    }
+    origins.into_iter().map(|o| origin(node, o)).collect()
+}
+
+/// A voxel index, if `value` is one brodo can hold.
+fn index(node: NodeId, value: f64) -> Result<i64, EvalError> {
+    if value >= f64::from(i32::MIN) && value <= f64::from(i32::MAX) {
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "an integral value checked to lie in the i32 range"
+        )]
+        Ok(value as i64)
+    } else {
+        Err(EvalError::OutOfRange { node })
+    }
+}
+
+/// A region's origin, if all of its voxels lie in brodo's coordinates.
+fn origin(node: NodeId, o: [i64; 3]) -> Result<Coord, EvalError> {
+    let mut out = [0; 3];
+    for (c, o) in out.iter_mut().zip(o) {
+        *c = i32::try_from(o)
+            .ok()
+            .filter(|c| c.checked_add(7).is_some())
+            .ok_or(EvalError::OutOfRange { node })?;
+    }
+    Ok(out)
+}

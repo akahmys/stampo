@@ -18,3 +18,8 @@ here (S1), and code with its version and file.
 | `crates/stampo-param/src/error.rs` | none | errors in building a graph |
 | `crates/stampo-param/src/graph.rs` | none | the graph and its node ids |
 | `crates/stampo-param/src/node.rs` | none | node kinds and their checks |
+| `crates/stampo/src/error.rs` | none | errors in evaluating a graph |
+| `crates/stampo/src/raster.rs` | brodo's `Grid::edit`, `par_update` and `Field::set_tile`, read in its source at the pinned `rev`; the classification by a region's centre derived from the Lipschitz bound of an SDF | the narrow band |
+| `crates/stampo/src/scalar.rs` | none | the scalar trait |
+| `crates/stampo/src/sdf.rs` | textbook geometry: the distance to a rectangle in the (ρ, z) half-plane | the cylinder's signed distance |
+| `crates/stampo/src/settings.rs` | colino's sampling at voxel centres (`crates/colino/src/convert.rs` at brodo's pinned `rev`), as a convention only | settings and voxel centres |
