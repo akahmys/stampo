@@ -23,3 +23,4 @@ here (S1), and code with its version and file.
 | `crates/stampo/src/scalar.rs` | none | the scalar trait |
 | `crates/stampo/src/sdf.rs` | textbook geometry: the distance to a rectangle in the (ρ, z) half-plane | the cylinder's signed distance |
 | `crates/stampo/src/settings.rs` | colino's sampling at voxel centres (`crates/colino/src/convert.rs` at brodo's pinned `rev`), as a convention only | settings and voxel centres |
+| `crates/stampo/src/csg.rs` | brodo's `Topology::locate`, `TopologyEditor` and `par_update`, read in its source at the pinned `rev`; its example `spheres.rs`, for the edits a union makes | the union of grids |

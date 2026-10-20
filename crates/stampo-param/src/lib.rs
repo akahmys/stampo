@@ -7,4 +7,4 @@ pub mod node;
 
 pub use error::{GraphError, Requirement};
 pub use graph::{Graph, NodeId};
-pub use node::{Cylinder, Node};
+pub use node::{Cylinder, Node, Union};

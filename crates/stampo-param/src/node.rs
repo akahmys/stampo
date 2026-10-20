@@ -9,6 +9,8 @@ use crate::graph::NodeId;
 pub enum Node {
     /// A solid cylinder on the z axis.
     Cylinder(Cylinder),
+    /// The union of other nodes' solids.
+    Union(Union),
 }
 
 impl Node {
@@ -16,6 +18,16 @@ impl Node {
     pub(crate) fn check(&self, id: NodeId) -> Result<(), GraphError> {
         match self {
             Self::Cylinder(cylinder) => cylinder.check(id),
+            Self::Union(union) => union.check(id),
+        }
+    }
+
+    /// The nodes this node refers to, in its order.
+    #[must_use]
+    pub fn operands(&self) -> &[NodeId] {
+        match self {
+            Self::Cylinder(_) => &[],
+            Self::Union(union) => union.operands(),
         }
     }
 }
@@ -73,5 +85,40 @@ impl Cylinder {
             return Err(GraphError::EmptyRange { node, lower: "z_min", upper: "z_max" });
         }
         Ok(())
+    }
+}
+
+/// The union of the solids of its operands, two or more nodes added before it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Union {
+    operands: Vec<NodeId>,
+}
+
+impl Union {
+    /// The fewest operands a union takes.
+    pub const MIN_OPERANDS: usize = 2;
+
+    /// The union of `operands`, not yet checked.
+    #[must_use]
+    pub const fn new(operands: Vec<NodeId>) -> Self {
+        Self { operands }
+    }
+
+    /// Its operands, in order.
+    #[must_use]
+    pub fn operands(&self) -> &[NodeId] {
+        &self.operands
+    }
+
+    fn check(&self, node: NodeId) -> Result<(), GraphError> {
+        let count = self.operands.len();
+        if count < Self::MIN_OPERANDS {
+            return Err(GraphError::TooFewOperands { node, count, minimum: Self::MIN_OPERANDS });
+        }
+        // Ids are given in the order nodes are added: one below `node` is in the graph.
+        match self.operands.iter().find(|operand| **operand >= node) {
+            Some(operand) => Err(GraphError::UnknownOperand { node, operand: *operand }),
+            None => Ok(()),
+        }
     }
 }

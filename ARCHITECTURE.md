@@ -99,6 +99,13 @@ Until the scalar nodes exist, a node's dimensions are `f64` literals. The cylind
 the z axis, given by its radius and its range in z; placing a node anywhere else is a
 frame's work, when frames exist.
 
+A node's operands are nodes added before it, listed by `Node::operands`. A union takes two
+operands or more; one id may appear more than once.
+
+Evaluation walks the nodes the root reaches with a stack, and evaluates them in the order
+of their ids, each before every node that uses it. A node's grid is moved to its last
+user and copied for the others.
+
 ### 4.2 Templates
 
 A device part (an impeller) is a template: a composite node whose subgraph is built from
@@ -142,7 +149,7 @@ caching, comparison and differentiation.
 | :--- | :--- |
 | Voxels | an f32 narrow-band SDF, the band ±`band` voxels (3 by default), with tiles; voxel `i` sampled at its centre, (i + ½)·h in world coordinates, as `colino` samples; values are world distances clamped to ±`band`·h |
 | Narrow band | each leaf-sized region is classified by the distance φ(c) at its centre c and the distance R from c to its farthest sample: φ(c) ≤ −(band·h + R) is a tile inside, φ(c) ≥ band·h + R the background, anything else a leaf. It holds for any φ that changes no faster than the distance (a true SDF) (ADR-0016) |
-| Booleans | min / max per leaf; the operation consumes `self` and reuses the other operand's leaves |
+| Booleans | min / max per leaf; the operation consumes its first operand and joins the other's leaves and tiles into it: a leaf where the first holds the background, its tile split where the other has a leaf, a tile where it holds the background. Operands hold leaves and leaf-sized tiles only; a larger tile is a typed error naming it |
 | Offset and smoothing | dilate the topology, then redistance by fast sweeping; after which operations to redistance is a stated policy (Q3) |
 | Implicit functions and lattices | rasterized into the narrow band; a lattice's beams are binned per leaf first, then processed leaf by leaf |
 | Parametric surface → SDF | the closest point found numerically, then the thickness distribution applied |

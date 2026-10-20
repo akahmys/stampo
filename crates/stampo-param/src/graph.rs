@@ -69,7 +69,7 @@ impl Graph {
 mod tests {
     use super::{Graph, GraphError, NodeId};
     use crate::error::Requirement;
-    use crate::node::{Cylinder, Node};
+    use crate::node::{Cylinder, Node, Union};
 
     fn cylinder(radius: f64, z_min: f64, z_max: f64) -> Node {
         Node::Cylinder(Cylinder::new(radius, z_min, z_max))
@@ -80,7 +80,9 @@ mod tests {
         let mut graph = Graph::new();
         let id = graph.add(cylinder(0.3, -1.25, 2.5))?;
         assert_eq!(id, NodeId(0));
-        let Node::Cylinder(read) = graph.get(id)?;
+        let Node::Cylinder(read) = graph.get(id)? else {
+            panic!("node {id} was added as a cylinder");
+        };
         let bits = [read.radius(), read.z_min(), read.z_max()].map(f64::to_bits);
         assert_eq!(bits, [0.3, -1.25, 2.5].map(f64::to_bits));
         Ok(())
@@ -133,6 +135,32 @@ mod tests {
             }),
         );
         assert_eq!(graph.get(NodeId(1)), Err(GraphError::UnknownNode(NodeId(1))));
+        Ok(())
+    }
+
+    #[test]
+    fn a_union_takes_two_operands_or_more() -> Result<(), GraphError> {
+        let mut graph = Graph::new();
+        let a = graph.add(cylinder(1.0, 0.0, 1.0))?;
+        assert_eq!(
+            graph.add(Node::Union(Union::new(vec![a]))),
+            Err(GraphError::TooFewOperands { node: NodeId(1), count: 1, minimum: 2 }),
+        );
+        assert_eq!(graph.add(Node::Union(Union::new(vec![a, a])))?, NodeId(1));
+        Ok(())
+    }
+
+    #[test]
+    fn a_union_names_an_operand_not_added_before_it() -> Result<(), GraphError> {
+        let mut graph = Graph::new();
+        let a = graph.add(cylinder(1.0, 0.0, 1.0))?;
+        for operand in [NodeId(1), NodeId(7)] {
+            assert_eq!(
+                graph.add(Node::Union(Union::new(vec![a, operand]))),
+                Err(GraphError::UnknownOperand { node: NodeId(1), operand }),
+                "operand {operand}",
+            );
+        }
         Ok(())
     }
 }

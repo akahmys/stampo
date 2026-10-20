@@ -2,6 +2,7 @@
 
 use brodo::error::{FieldError, TreeError};
 use brodo::grid::GridError;
+use brodo::tree::{Coord, TileLevel};
 use stampo_param::{GraphError, NodeId, Requirement};
 
 /// A failure to evaluate a shape graph.
@@ -26,6 +27,14 @@ pub enum EvalError {
     OutOfRange {
         /// The node.
         node: NodeId,
+    },
+    /// A grid holds a tile larger than a leaf, which Booleans do not take.
+    #[error("a tile at level {level:?} at {origin:?}: Booleans take leaf-sized tiles only")]
+    UnsupportedTile {
+        /// The tile's level.
+        level: TileLevel,
+        /// The tile's origin.
+        origin: Coord,
     },
     /// brodo refused an edit of the grid.
     #[error(transparent)]

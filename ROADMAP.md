@@ -7,10 +7,13 @@ the design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Overwritten at the end of every unit of work (PLANNING.md §1). History is in git.
 
-- **Done**: the determinism test: a cylinder evaluated in pools of 1, 2 and 8 threads,
-  twice each, freezes to the same bytes; `rayon` is a dev-dependency of `stampo`.
-- **Next**: M0's next node: extrusion, union, revolution or circular pattern, planned
-  first (PLANNING.md §5).
+- **Done**: the union node: `Node::Union` with two operands or more in `stampo-param`;
+  `stampo` evaluates the nodes a root reaches in id order and joins grids by min, checked
+  against the smaller reference distance with every pairing of leaf, tile and background,
+  and in the determinism test.
+- **Next**: M0's next node, the circular pattern or the revolution, planned first
+  (PLANNING.md §5). The extrusion needs a profile, which M0's node list does not hold:
+  a question for the human before it is planned.
 - **Unresolved problems**: the number of regions an evaluation considers has no limit: a
   large node at a small voxel size allocates without bound, before any error. A limit in
   `Settings` is a decision for the human, needed before `stampo-param` reads untrusted

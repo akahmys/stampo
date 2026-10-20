@@ -1,6 +1,8 @@
 //! The cylinder's narrow-band SDF against a reference distance worked out another way, and
 //! the length of its gradient (ARCHITECTURE.md §8).
 
+mod common;
+
 use brodo::grid::Grid;
 use stampo::{EvalError, Settings, evaluate};
 use stampo_param::{Cylinder, Graph, GraphError, Node};
@@ -30,22 +32,12 @@ fn grid() -> Result<Grid<f32>, EvalError> {
     evaluate(&graph, root, &settings()?)
 }
 
-/// The signed distance by the nearest point of the rectangle [0, R] × [z_min, z_max] in
-/// the (ρ, z) half-plane, and inside by the nearest of its three faces: not the max / min
-/// form the evaluator uses.
 fn reference(p: [f64; 3]) -> f64 {
-    let rho = p[0].hypot(p[1]);
-    let z = p[2];
-    if rho <= RADIUS && (Z_MIN..=Z_MAX).contains(&z) {
-        -(RADIUS - rho).min(z - Z_MIN).min(Z_MAX - z)
-    } else {
-        let nearest = (rho.min(RADIUS), z.clamp(Z_MIN, Z_MAX));
-        (rho - nearest.0).hypot(z - nearest.1)
-    }
+    common::cylinder_distance(p, RADIUS, Z_MIN, Z_MAX)
 }
 
 fn centre(v: [i32; 3]) -> [f64; 3] {
-    v.map(|i| (f64::from(i) + 0.5) * H)
+    common::centre(v, H)
 }
 
 /// Every voxel of a box at least 8 voxels larger than the band's, each side.

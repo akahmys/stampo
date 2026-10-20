@@ -1,0 +1,91 @@
+//! The union of two cylinders against the smaller of their reference distances, and a union
+//! that uses one node twice (ARCHITECTURE.md §5.1).
+
+mod common;
+
+use std::collections::BTreeSet;
+use std::error::Error;
+
+use brodo::grid::Grid;
+use brodo::topology::Location;
+use stampo::{Settings, evaluate};
+use stampo_param::{Cylinder, Graph, Node, NodeId, Union};
+
+type BoxError = Box<dyn Error + Send + Sync>;
+
+const H: f64 = 0.5;
+
+/// The first operand: radius 10, z from −14 to 14.
+const A: (f64, f64, f64) = (10.0, -14.0, 14.0);
+/// The second: radius 8, z from 0 to 34. Chosen with the first so that, region by region,
+/// every pairing of leaf, tile and background between the two occurs: a tile of one in a
+/// tile of the other near z = 6, the other's bottom band in the first's tile near z = 2,
+/// the other's tiles above the first near z = 22.
+const B: (f64, f64, f64) = (8.0, 0.0, 34.0);
+
+/// Between a value and the reference, both clamped and rounded to f32: a few f32 ulps at
+/// the band's largest value, 1.5.
+const VALUE_TOLERANCE: f32 = 1e-6;
+
+fn settings() -> Result<Settings, BoxError> {
+    Ok(Settings::new(H, Settings::DEFAULT_BAND)?)
+}
+
+fn add_cylinder(graph: &mut Graph, (r, z_min, z_max): (f64, f64, f64)) -> Result<NodeId, BoxError> {
+    Ok(graph.add(Node::Cylinder(Cylinder::new(r, z_min, z_max)))?)
+}
+
+/// Every voxel of a box at least 8 voxels larger than both bands, each side.
+fn voxels() -> impl Iterator<Item = [i32; 3]> {
+    (-40..80).flat_map(|z| (-32..32).flat_map(move |y| (-32..32).map(move |x| [x, y, z])))
+}
+
+/// What holds a voxel, as a number to collect: 0 a leaf, 1 a tile, 2 the background.
+fn kind(grid: &Grid<f32>, v: [i32; 3]) -> u8 {
+    match grid.topology().locate(v) {
+        Location::Leaf(_) => 0,
+        Location::Tile(..) => 1,
+        Location::Background => 2,
+    }
+}
+
+#[test]
+fn every_voxel_is_the_smaller_reference_distance() -> Result<(), BoxError> {
+    let mut graph = Graph::new();
+    let a = add_cylinder(&mut graph, A)?;
+    let b = add_cylinder(&mut graph, B)?;
+    let union = graph.add(Node::Union(Union::new(vec![a, b])))?;
+    let settings = settings()?;
+    let (grid_a, grid_b) = (evaluate(&graph, a, &settings)?, evaluate(&graph, b, &settings)?);
+    let pairings: BTreeSet<(u8, u8)> = voxels()
+        .filter(|v| v.iter().all(|c| c.rem_euclid(8) == 0))
+        .map(|v| (kind(&grid_a, v), kind(&grid_b, v)))
+        .collect();
+    assert_eq!(pairings.len(), 9, "every pairing of the operands occurs: {pairings:?}");
+
+    let grid = evaluate(&graph, union, &settings)?;
+    let band = f64::from(Settings::DEFAULT_BAND) * H;
+    for v in voxels() {
+        let p = common::centre(v, H);
+        let d = common::cylinder_distance(p, A.0, A.1, A.2)
+            .min(common::cylinder_distance(p, B.0, B.1, B.2));
+        #[expect(clippy::cast_possible_truncation, reason = "the reference, rounded to f32")]
+        let want = d.clamp(-band, band) as f32;
+        let got = grid.value_at(v)?;
+        assert!((got - want).abs() <= VALUE_TOLERANCE, "{v:?}: {got} instead of {want}");
+    }
+    Ok(())
+}
+
+#[test]
+fn a_node_used_twice_is_the_node_itself() -> Result<(), BoxError> {
+    let mut graph = Graph::new();
+    let a = add_cylinder(&mut graph, A)?;
+    let twice = graph.add(Node::Union(Union::new(vec![a, a])))?;
+    let settings = settings()?;
+    let (alone, union) = (evaluate(&graph, a, &settings)?, evaluate(&graph, twice, &settings)?);
+    for v in voxels() {
+        assert_eq!(union.value_at(v)?.to_bits(), alone.value_at(v)?.to_bits(), "{v:?}");
+    }
+    Ok(())
+}

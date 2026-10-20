@@ -44,6 +44,24 @@ pub enum GraphError {
         /// The upper bound's name.
         upper: &'static str,
     },
+    /// A node has fewer operands than it takes.
+    #[error("node {node}: {count} operands, fewer than {minimum}")]
+    TooFewOperands {
+        /// The node.
+        node: NodeId,
+        /// How many operands it has.
+        count: usize,
+        /// How many it takes at least.
+        minimum: usize,
+    },
+    /// A node refers to an operand the graph does not hold before it.
+    #[error("node {node}: operand {operand} is not in the graph before it")]
+    UnknownOperand {
+        /// The node.
+        node: NodeId,
+        /// The operand.
+        operand: NodeId,
+    },
     /// The graph holds no node with this id.
     #[error("node {0} is not in the graph")]
     UnknownNode(NodeId),
