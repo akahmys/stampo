@@ -1,6 +1,6 @@
 # ADR-0011: stampo is a generic shape engine in its own repository
 
-- **Status**: Accepted
+- **Status**: Amended
 - **Date**: 2026-10-20
 
 ## Context
@@ -26,3 +26,11 @@ leak into the engine.
 
 Anything a device needs is a template (ADR-0012) or the user's. Importing meshes and the
 volume data structure stay brodo's.
+
+## Amendment (2026-10-20)
+
+ARCHITECTURE.md listed Mesh → SDF (the nearest triangle, the sign by the generalized
+winding number) among stampo's operations, while its scope gave importing meshes to
+`colino`, which already converts meshes to narrow-band SDFs on brodo's tree. The human
+decided that converting a mesh to an SDF is `colino`'s alone: stampo does not implement it
+and does not depend on `colino`.

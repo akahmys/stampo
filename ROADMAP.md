@@ -7,8 +7,8 @@ the design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Overwritten at the end of every unit of work (PLANNING.md §1). History is in git.
 
-- **Done**: the harness: the project template adapted to stampo, and the design written into
-  ARCHITECTURE.md, this file and docs/adr/.
+- **Done**: converting a mesh to an SDF is `colino`'s, not stampo's: removed from
+  ARCHITECTURE.md §5.1, and ADR-0011 amended.
 - **Next**: M0, starting with the smallest node set in `stampo-param`.
 - **Unresolved problems**: none.
 

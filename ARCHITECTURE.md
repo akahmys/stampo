@@ -21,7 +21,7 @@ data for making the part: a mesh, and a B-rep.
 | What | Whose |
 | :--- | :--- |
 | Device-specific design procedures and rules of thumb | the user's |
-| Importing external meshes | `colino` (§2) |
+| Importing external meshes, and converting them to SDFs | `colino` (§2, ADR-0011) |
 | The sparse volume data structure itself | brodo (§2) |
 | Numerical analysis | the user's |
 | Device-specific nodes (an "impeller" node) | never: a template instead (§4.2) |
@@ -45,7 +45,7 @@ brodo, a git dependency pinned by `rev` (CODING.md Rule 13), with its crates and
 | From brodo | Used for |
 | :--- | :--- |
 | `brodo` | the sparse volume: `Topology`, `Field`, `Grid`; `GridView` and its file format; cross-section PNG output |
-| `colino` | importing external meshes (the user's, not stampo's) |
+| `colino` | importing external meshes and converting them to SDFs (the user's, not stampo's) |
 | `piatto` | brodo's viewer, which shows a `GridView` file (§5.3) |
 
 ## 3. Repository layout
@@ -132,7 +132,6 @@ caching, comparison and differentiation.
 | Offset and smoothing | dilate the topology, then redistance by fast sweeping; after which operations to redistance is a stated policy (Q3) |
 | Implicit functions and lattices | rasterized into the narrow band; a lattice's beams are binned per leaf first, then processed leaf by leaf |
 | Parametric surface → SDF | the closest point found numerically, then the thickness distribution applied |
-| Mesh → SDF | the nearest triangle, and the sign from the generalized winding number |
 | SDF → mesh | Surface Nets; Dual Contouring with a QEF replaces it in M3 (ROADMAP.md) |
 | Slicing | contours of a cross-section on any axis, written in the CLI format |
 | Mesh output | STL, meshed from the SDF |
