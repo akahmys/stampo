@@ -6,7 +6,7 @@ pub mod error;
 pub mod graph;
 pub mod node;
 
-pub use canonical::{FORMAT, canonical, graph_hash};
+pub use canonical::{FORMAT, canonical, graph_hash, read};
 pub use error::{GraphError, Requirement};
 pub use graph::{Graph, NodeId};
 pub use node::{

@@ -148,6 +148,10 @@ so that its hash is stable (ADR-0014). The serialized graph is input stampo did 
 - A float is written as the hex of its bits, −0 as +0, which gives the same SDF.
 - The format is JSON carrying its version, `stampo_param::FORMAT`; the hash is the SHA-256
   of the serialization.
+- `stampo_param::read` reads the format, untrusted: another version, an unknown field or
+  kind, or a float not written as 0x and sixteen lower-case hex digits is refused by name,
+  and every node is checked as `Graph::add` checks it. A serialization need not be
+  canonical to be read; written again, it is.
 
 ### 4.5 Differentiability
 

@@ -93,6 +93,23 @@ pub enum GraphError {
         /// The writer's message.
         message: String,
     },
+    /// The bytes read are not a graph in the canonical format.
+    #[error("reading the graph failed: {message}")]
+    Deserialization {
+        /// The reader's message.
+        message: String,
+    },
+    /// The bytes read are another version of the canonical format.
+    #[error("format version {found} is not the one read, {supported}")]
+    UnsupportedFormat {
+        /// The version found.
+        found: u32,
+        /// The version read.
+        supported: u32,
+    },
+    /// The bytes read hold no node, so no root.
+    #[error("the graph read holds no node")]
+    NoNodes,
     /// The graph already holds as many nodes as a `NodeId` can name.
     #[error("the graph is full: a node id cannot name another node")]
     Full,

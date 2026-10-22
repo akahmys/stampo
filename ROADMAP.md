@@ -9,10 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1). History is in gi
 
 - **Done**: the owner chose the options of ADR-0018, ADR-0019 and ADR-0020, now Accepted,
   and the design carries them (ARCHITECTURE.md §2, §5.4, §6, §7); ADR-0017 amended for
-  ADR-0020's pointwise evaluator.
-- **Next**: reading a serialized graph: `stampo-param` joins `UNTRUSTED_INPUT` (a change
-  of rule, by ADR) with its fuzz target, `libfuzzer-sys` approved. Then the smallest
-  interface (ARCHITECTURE.md §7) with ADR-0019's unit, the retrospective and the fuzz round.
+  ADR-0020's pointwise evaluator. `stampo_param::read` reads the canonical format,
+  refusing by name what is not it, every node checked as added.
+- **Next**: `stampo-param` into `UNTRUSTED_INPUT` with its fuzz target, waiting on the
+  owner: `libfuzzer-sys` 0.4.13 is under `(MIT OR Apache-2.0) AND NCSA`, and NCSA is not on
+  `deny.toml`'s allow-list. Then the smallest interface (ARCHITECTURE.md §7) with ADR-0019's
+  unit, the retrospective and the fuzz round.
 - **Unresolved problems**: the number of regions an evaluation considers, and the copies of
   a pattern, have no limit: a large node at a small voxel size, or a large count,
   allocates without bound, before any error. A limit in
