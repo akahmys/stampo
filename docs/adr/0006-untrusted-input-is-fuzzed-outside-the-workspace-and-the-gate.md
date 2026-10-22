@@ -38,3 +38,8 @@ records it by amending this record. The corpus and findings are not committed.
   read back, and written again to the same bytes.
 - `fuzz/`'s licences are checked after all (ADR-0005's amendment): libFuzzer stays out of
   what the project builds, but its licence is judged like any dependency's.
+- A target whose input has a grammar keeps a dictionary of its tokens at
+  `fuzz/<target>.dict`, committed and passed by `-dict` (TESTING.md §3). From an empty
+  corpus, `read_graph` reached no node in 60 s; with the dictionary, coverage rose from 998
+  to 1667 and it reached nodes. `fuzz/Cargo.lock` is committed, so that a run is
+  reproducible.

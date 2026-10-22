@@ -70,8 +70,13 @@ bench = false
 Each target, from the root:
 
 ```bash
-cargo +nightly fuzz run --fuzz-dir fuzz -a -O <target> -- -max_total_time=900 -timeout=60 -rss_limit_mb=2048
+cargo +nightly fuzz run --fuzz-dir fuzz -a -O <target> -- -dict=fuzz/<target>.dict -max_total_time=900 -timeout=60 -rss_limit_mb=2048
 ```
+
+A target whose input has a grammar keeps a dictionary of its tokens at
+`fuzz/<target>.dict`, passed by `-dict`, and committed; a target without one leaves
+`-dict` out. Without its dictionary `read_graph` reached no node in 60 s (2026-10-22).
+Enforced by **nothing**.
 
 `-a` keeps debug assertions on, so an overflow is a finding rather than a wrapped value. A
 finding is a non-zero exit and an input written under `fuzz/artifacts/<target>/`.

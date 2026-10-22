@@ -7,9 +7,8 @@ the design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Overwritten at the end of every unit of work (PLANNING.md §1). History is in git.
 
-- **Done**: `stampo-param` joined `UNTRUSTED_INPUT`, fuzzed by `read_graph`; NCSA joined
-  `deny.toml`'s allow-list for `libfuzzer-sys`, and the audit checks `fuzz/`'s licences
-  (ADR-0005, ADR-0006 amended). Each rule was broken once and its check failed.
+- **Done**: `fuzz/read_graph.dict`, the format's tokens, committed and passed by `-dict`
+  (TESTING.md §3, ADR-0006 amended); `fuzz/Cargo.lock` committed.
 - **Next**: the smallest interface (ARCHITECTURE.md §7) with ADR-0019's unit; then M0's
   retrospective and the fuzz round.
 - **Unresolved problems**: the number of regions an evaluation considers, and the copies of
@@ -21,9 +20,8 @@ Overwritten at the end of every unit of work (PLANNING.md §1). History is in gi
   not refused, and its distances are then not exact. The determinism test takes 8 s in
   debug (2026-10-21), and grows with each node added to it. The golden images were made on
   aarch64-apple-darwin; std's sine and cosine may round otherwise on x86_64-unknown-linux-gnu
-  and change a pixel there (ADR-0017). From an empty corpus, `read_graph` reached no node
-  in 60 s; with a dictionary of the format's tokens it did (coverage 998 to 1667,
-  2026-10-22). Its memory reached about 1 GB in 60 s, half the 2 GB limit of a 900 s run.
+  and change a pixel there (ADR-0017). `read_graph` runs with its dictionary (TESTING.md
+  §3). Its memory reached about 1 GB in 60 s, half the 2 GB limit of a 900 s run.
 
 ## 2. Milestones
 
