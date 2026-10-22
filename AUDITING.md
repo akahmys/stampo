@@ -38,6 +38,7 @@ grep -E '^echo "\[' scripts/audit/verify_compliance.sh
 | test files in `src/` and `#[ignore]` reasons | T1 |
 | `scripts/audit/documents.py`, and `cargo doc` with warnings denied | AGENTS.md writing rules 1, 2, 6, and no `CLAUDE.md`; Rule 10 |
 | `cargo deny check` | 13 |
+| `cargo deny check licenses` on `fuzz/`, its own workspace | 13 |
 | `scripts/hooks/provenance_guard.py --check`: the local list of forbidden sources exists and names a project, and no text file or commit message names one | S2 |
 | `scripts/audit/provenance.py`: every source file has its row in PROVENANCE.md | S3 |
 | hooks installed; betterleaks over the tree and the history, personal rules, `scripts/audit/paths.py` | 14 |

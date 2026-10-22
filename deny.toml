@@ -25,6 +25,8 @@ allow = [
     "Unlicense",
     "BSL-1.0",
     "Unicode-3.0",
+    # libFuzzer's, through libfuzzer-sys in fuzz/ (ADR-0005).
+    "NCSA",
 ]
 confidence-threshold = 0.9
 

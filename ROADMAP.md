@@ -7,14 +7,11 @@ the design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Overwritten at the end of every unit of work (PLANNING.md §1). History is in git.
 
-- **Done**: the owner chose the options of ADR-0018, ADR-0019 and ADR-0020, now Accepted,
-  and the design carries them (ARCHITECTURE.md §2, §5.4, §6, §7); ADR-0017 amended for
-  ADR-0020's pointwise evaluator. `stampo_param::read` reads the canonical format,
-  refusing by name what is not it, every node checked as added.
-- **Next**: `stampo-param` into `UNTRUSTED_INPUT` with its fuzz target, waiting on the
-  owner: `libfuzzer-sys` 0.4.13 is under `(MIT OR Apache-2.0) AND NCSA`, and NCSA is not on
-  `deny.toml`'s allow-list. Then the smallest interface (ARCHITECTURE.md §7) with ADR-0019's
-  unit, the retrospective and the fuzz round.
+- **Done**: `stampo-param` joined `UNTRUSTED_INPUT`, fuzzed by `read_graph`; NCSA joined
+  `deny.toml`'s allow-list for `libfuzzer-sys`, and the audit checks `fuzz/`'s licences
+  (ADR-0005, ADR-0006 amended). Each rule was broken once and its check failed.
+- **Next**: the smallest interface (ARCHITECTURE.md §7) with ADR-0019's unit; then M0's
+  retrospective and the fuzz round.
 - **Unresolved problems**: the number of regions an evaluation considers, and the copies of
   a pattern, have no limit: a large node at a small voxel size, or a large count,
   allocates without bound, before any error. A limit in
@@ -24,7 +21,9 @@ Overwritten at the end of every unit of work (PLANNING.md §1). History is in gi
   not refused, and its distances are then not exact. The determinism test takes 8 s in
   debug (2026-10-21), and grows with each node added to it. The golden images were made on
   aarch64-apple-darwin; std's sine and cosine may round otherwise on x86_64-unknown-linux-gnu
-  and change a pixel there (ADR-0017).
+  and change a pixel there (ADR-0017). From an empty corpus, `read_graph` reached no node
+  in 60 s; with a dictionary of the format's tokens it did (coverage 998 to 1667,
+  2026-10-22). Its memory reached about 1 GB in 60 s, half the 2 GB limit of a 900 s run.
 
 ## 2. Milestones
 
@@ -34,7 +33,7 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
 ### M0 — The smallest graph to an SDF
 
 - [x] Nodes: cylinder, extrusion, revolution, circular pattern, union
-- [ ] Canonical serialization and the graph hash (ARCHITECTURE.md §4.4); with the first
+- [x] Canonical serialization and the graph hash (ARCHITECTURE.md §4.4); with the first
       reading of a serialized graph, `stampo-param` joins `UNTRUSTED_INPUT` in
       `scripts/audit/project.py`, with its fuzz target (TESTING.md T6)
 - [x] SDF evaluation of the graph into a brodo `Grid`

@@ -24,9 +24,8 @@ TOOLS = ["xtask"]
 APPLICATIONS = []
 
 # Crates that read untrusted input, where indexing and slicing are banned (Rule 3).
-# `stampo-param` joins with its fuzz target in the change that makes it read a serialized
-# graph (ROADMAP.md, M0).
-UNTRUSTED_INPUT = []
+# `stampo-param` reads serialized graphs (`stampo_param::read`), fuzzed by `read_graph`.
+UNTRUSTED_INPUT = ["stampo-param"]
 
 # The targets the project is built for (Rule 12). Adding one is a claim that it is.
 TARGETS = ["aarch64-apple-darwin", "x86_64-unknown-linux-gnu"]

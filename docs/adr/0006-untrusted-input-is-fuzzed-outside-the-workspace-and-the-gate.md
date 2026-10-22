@@ -1,6 +1,6 @@
 # ADR-0006: Untrusted input is fuzzed, outside the workspace and the gate
 
-- **Status**: Accepted
+- **Status**: Amended
 - **Date**: 2026-10-16
 
 ## Context
@@ -30,3 +30,11 @@ keeps C and C++ out of what the project builds.
 Running the fuzzer needs nightly and `cargo install cargo-fuzz`; the gate does not. A
 project that grows a runner (an `xtask fuzz` that seeds corpora and counts findings)
 records it by amending this record. The corpus and findings are not committed.
+
+## Amendment (2026-10-22)
+
+- `stampo-param` joined `UNTRUSTED_INPUT` when it began reading serialized graphs
+  (`stampo_param::read`), with the fuzz target `read_graph`: a graph read must be written,
+  read back, and written again to the same bytes.
+- `fuzz/`'s licences are checked after all (ADR-0005's amendment): libFuzzer stays out of
+  what the project builds, but its licence is judged like any dependency's.

@@ -1,0 +1,25 @@
+[package]
+name = "fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+# Pinned exactly: the newest version at least two weeks old (2026-10-22). Its licence,
+# (MIT OR Apache-2.0) AND NCSA, is on deny.toml's allow-list (ADR-0005).
+libfuzzer-sys = "=0.4.13"
+stampo-param = { path = "../crates/stampo-param" }
+
+# Its own workspace, so cargo does not look for it in the one above (ADR-0006).
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "read_graph"
+path = "fuzz_targets/read_graph.rs"
+test = false
+doc = false
+bench = false

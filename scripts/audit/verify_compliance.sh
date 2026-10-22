@@ -130,6 +130,11 @@ echo "[Rule 13] cargo deny check (licences, advisories, bans, sources)..."
 if out=$(cargo deny check 2>&1); then echo "  PASS"
 else echo "$out" | grep -E "^error" | head -20; fail "cargo deny"; fi
 
+echo "[Rule 13] cargo deny check licenses, on fuzz/, outside the workspace (ADR-0006)..."
+if [ ! -f fuzz/Cargo.toml ]; then echo "  PASS (no fuzz/)"
+elif out=$(cargo deny --manifest-path fuzz/Cargo.toml check licenses 2>&1); then echo "  PASS"
+else echo "$out" | grep -E "^error|rejected" | head -20; fail "cargo deny on fuzz/"; fi
+
 echo "[S2] The local list of forbidden sources exists, and the repository names none of them..."
 python3 scripts/hooks/provenance_guard.py --check || ERROR=1
 

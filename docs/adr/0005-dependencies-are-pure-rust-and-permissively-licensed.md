@@ -35,3 +35,13 @@ stampo depends on brodo, a private repository of the owner's that is not on crat
 
 A path dependency on a checkout beside the repository was rejected: it writes a directory
 outside the project into the manifest (CODING.md Rule 14).
+
+## Amendment (2026-10-22)
+
+The fuzz target for `stampo-param` needs `libfuzzer-sys`, under `(MIT OR Apache-2.0) AND
+NCSA`; NCSA, the University of Illinois/NCSA Open Source License, is LLVM's for libFuzzer.
+The human decided:
+
+- NCSA, a permissive licence, joined `deny.toml`'s allow-list.
+- The audit runs `cargo deny check licenses` on `fuzz/` as well, its own workspace, which
+  `cargo deny check` on the workspace never reached; before NCSA joined, it failed there.
