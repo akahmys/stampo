@@ -1,0 +1,93 @@
+# ADR-0020: Hermite data beside the SDF
+
+- **Status**: Proposed
+- **Date**: 2026-10-22
+
+## Context
+
+The owner asked for Hermite data beside the SDF: on the lattice's edges, where the surface
+crosses them, with a normal and a group naming the node that makes the surface there.
+brodo is making Hermite data a public format with a checking API, apart from `colino`; at the
+pinned `rev` its records end at its ADR-0029, so the format is not yet readable here. The
+size, about 61 bytes a voxel, is the owner's figure, not measured.
+
+Measured for this record (2026-10-22): evaluation joins unions and pattern copies as grids
+(ADR-0016, ADR-0017). A signed distance at any point exists for the shapes rasterized
+(cylinder, extrusion, revolution), not for a union or a pattern; ADR-0017 rejected
+evaluating beneath a pattern point by point, as a second way of joining (PLANNING.md §2,
+item 4). No node turns a shape about any axis but z.
+
+## Decision
+
+The owner's:
+
+- stampo writes brodo's public format and makes none of its own. It reads brodo's documents
+  and public API only. This record fixes the design; the implementation waits until brodo
+  has accepted and released the format and stampo's pin on brodo is raised.
+- The output is optional: `Settings` chooses whether Hermite data is made beside the SDF.
+- It is made from the shapes exactly, never through a mesh:
+  - Signs at the lattice's vertices, the SDF's samples shifted by −h/2, from φ.
+  - Crossings on each edge whose ends differ in sign, found numerically on the edge, φ
+    being defined everywhere.
+  - Normals at a crossing: the gradient of the term the CSG's min or max chose there, so
+    that each side of a corner has its own face's normal.
+  - Groups: the node that decides the shape at the point, as the source-node field
+    (ARCHITECTURE.md §5.2); a group's name comes from its node.
+- Deterministic: the same bytes at any thread count, as the SDF (ADR-0014).
+- The unit of length is ADR-0019's.
+
+Open, for the owner to choose:
+
+**a. A group's grain.** a1. A node. a2. A face of a node: a cylinder's side and two ends, an
+extrusion's side per profile edge and two ends, a revolution's surface per profile edge
+off the axis; each kind of node then defines how its faces are numbered.
+
+**b. Groups within a template** (ARCHITECTURE.md §4.2). b1. The node the expansion made.
+b2. The composite node, as one group. b3. The path, composite then inner node.
+
+**c. Finding a crossing.** c1. Bisection, a count of steps set by the configuration
+(CODING.md Rule 16), until the bracket is below the spacing of an f32 at the crossing.
+c2. A bracketing method faster than bisection (regula falsi with a correction, or the
+like), falling back to bisection, under the same bound and count. The tolerance is the
+f32 the format stores, whatever it stores the crossing as.
+
+**d. Pattern copies.** d1. One group for all copies. d2. A group per copy, named by its
+node and its angle, as evaluation's instances are (ADR-0017).
+
+**e. How φ is had at any point**, which crossings, normals and groups need.
+- e1. A pointwise evaluator of the whole graph beside the grid joins, kept as a second
+  mechanism by this record's exception to PLANNING.md §2, item 4.
+- e2. Evaluation made pointwise throughout, the grids built from it, the grid joins
+  removed: ADR-0016 and ADR-0017 are revised.
+- e3. Hermite data made per shape rasterized and joined at unions and patterns, edge by
+  edge choosing the operand whose crossing bounds the union; choosing still needs the
+  other operands' φ at that point, so it narrows e1 without removing it.
+
+**f. What "consistent with the SDF's signs" means**, signs being taken at vertices and the
+SDF at cell centres.
+- f1. Both from the same φ, so that they share one zero set: testable exactly.
+- f2. A cell whose centre is negative has a negative vertex: false for a shape thinner
+  than a cell, so it needs a bound on thickness.
+- f3. A definition the owner gives.
+
+**g. Normals.** g1. Each node's gradient written by hand. g2. Forward-mode differentiation
+by a dual number implementing `Scalar` (ADR-0015), written in stampo. g3. Finite
+differences, their step and error stated. Within one node's corner the gradient is not
+unique; under a1 that is left to the node, under a2 each face has its own.
+
+**h. The tests the owner proposed**, and what each needs:
+- h1. A cube turned about two axes needs a node turning shapes about any axis, which does
+  not exist: such a node made first, or a cube turned about z alone, by extruding a turned
+  square, in its place.
+- h2. A torus: a revolution's profile is a polygon, so the torus is one of polygonal
+  section; its exact reference is the polygon's.
+- h3. A comparison with `colino` through STL needs STL output (M1) and `colino` as a
+  dev-dependency (CODING.md Rule 20), and ADR-0011's amendment ("stampo does not depend on
+  `colino`") to say whether it covers dev-dependencies; or the comparison dropped.
+- The others stand: the same bytes at two thread counts, and brodo's format check passing.
+
+## Consequences
+
+Once accepted: `Settings` gains the choice, ARCHITECTURE.md §5 the output, and ROADMAP.md a
+milestone item for after brodo's release; option e decides whether ADR-0016 and ADR-0017
+change.

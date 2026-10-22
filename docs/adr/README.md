@@ -46,3 +46,5 @@ A record is `Proposed` until the human accepts it.
 | [0016](0016-graphs-are-rasterized-into-a-narrow-band-bounded-by-region-centres.md) | Graphs are rasterized into a narrow band bounded by region centres |
 | [0017](0017-patterns-turn-their-operands-down-to-the-shapes-rasterized.md) | Patterns turn their operands down to the shapes rasterized |
 | [0018](0018-step-is-read-and-written-by-stampo-brep-alone.md) | STEP is read and written by stampo-brep alone (proposed) |
+| [0019](0019-the-unit-of-length.md) | The unit of length (proposed) |
+| [0020](0020-hermite-data-beside-the-sdf.md) | Hermite data beside the SDF (proposed) |

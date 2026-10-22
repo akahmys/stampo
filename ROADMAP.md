@@ -7,20 +7,19 @@ the design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Overwritten at the end of every unit of work (PLANNING.md §1). History is in git.
 
-- **Done**: the canonical serialization and the graph hash: JSON carrying its version,
-  floats as the hex of their bits, the nodes the root reaches renumbered and written once,
-  SHA-256 (ADR-0014 amended); `serde`, `serde_json` and `sha2` added, the last two pinned.
-  The impeller's hash is pinned in its test.
+- **Done**: ADR-0019 (the unit of length) and ADR-0020 (Hermite data beside the SDF)
+  drafted as Proposed, their open points laid out for the owner. ADR-0020's
+  implementation waits on brodo's public format.
 - **Next**: reading a serialized graph: `stampo-param` joins `UNTRUSTED_INPUT` (a change
   of rule, by ADR) with its fuzz target, which needs `libfuzzer-sys` approved. Then the
-  smallest interface (ARCHITECTURE.md §7), the retrospective and the fuzz round. ADR-0018
-  awaits the owner's choices.
+  smallest interface (ARCHITECTURE.md §7), the retrospective and the fuzz round.
+  ADR-0018, ADR-0019 and ADR-0020 await the owner's choices.
 - **Unresolved problems**: the number of regions an evaluation considers, and the copies of
   a pattern, have no limit: a large node at a small voxel size, or a large count,
   allocates without bound, before any error. A limit in
   `Settings` is a decision for the human, needed before `stampo-param` reads untrusted
   graphs. `evaluate` returns no `GridMeta`, since that needs a unit the graph does not
-  carry; `Settings::voxel_to_world` gives its transform. A profile that crosses itself is
+  carry (ADR-0019, proposed); `Settings::voxel_to_world` gives its transform. A profile that crosses itself is
   not refused, and its distances are then not exact. The determinism test takes 8 s in
   debug (2026-10-21), and grows with each node added to it. The golden images were made on
   aarch64-apple-darwin; std's sine and cosine may round otherwise on x86_64-unknown-linux-gnu
@@ -87,6 +86,8 @@ Prioritized by what users ask for; each becomes a milestone of its own when chos
 - Dual Contouring with a QEF
 - Shape sensitivities by dual numbers (ARCHITECTURE.md §4.5)
 - `show()` (ARCHITECTURE.md §5.3); needs `piatto` in brodo
+- Hermite data beside the SDF (ADR-0020, proposed); waits on brodo's public format and a raised
+  pin
 
 ## 3. Open questions and spikes
 
