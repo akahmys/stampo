@@ -32,7 +32,7 @@ data for making the part: a mesh, and a B-rep.
 
 | Crate | Contents | May depend on |
 | :--- | :--- | :--- |
-| `stampo-param` | Shape graphs: node definitions, canonicalization and serialization, representability flags, templates (§4) | nothing but `serde` and `thiserror` |
+| `stampo-param` | Shape graphs: node definitions, canonicalization and serialization, representability flags, templates (§4) | nothing but `serde`, `serde_json`, `sha2` and `thiserror` |
 | `stampo` | Evaluating shape graphs: SDFs, Booleans, meshing, slicing, manufacturability checks, the source-node field (§5) | `stampo-param`, brodo |
 | `stampo-brep` | Shape graph → B-rep → STEP (§6). Made in M2 (ROADMAP.md) | `stampo-param` |
 
@@ -141,6 +141,13 @@ constraints are lifted later, as the type allows.
 A graph is canonicalized, then serialized with a fixed notation for floating-point numbers,
 so that its hash is stable (ADR-0014). The serialized graph is input stampo did not write
 (CODING.md Rule 3, TESTING.md T6).
+
+- Only the nodes the root reaches are written, numbered afresh in the order a depth-first
+  walk finishes them, operands in their order, so the root is last. Nodes alike in kind,
+  parameters and canonical operands are written once. A union's operands keep their order.
+- A float is written as the hex of its bits, −0 as +0, which gives the same SDF.
+- The format is JSON carrying its version, `stampo_param::FORMAT`; the hash is the SHA-256
+  of the serialization.
 
 ### 4.5 Differentiability
 

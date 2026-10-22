@@ -87,6 +87,12 @@ pub enum GraphError {
     /// The graph holds no node with this id.
     #[error("node {0} is not in the graph")]
     UnknownNode(NodeId),
+    /// The JSON writer failed while writing the canonical serialization.
+    #[error("serializing the graph failed: {message}")]
+    Serialization {
+        /// The writer's message.
+        message: String,
+    },
     /// The graph already holds as many nodes as a `NodeId` can name.
     #[error("the graph is full: a node id cannot name another node")]
     Full,

@@ -11,7 +11,9 @@ use std::f64::consts::{PI, TAU};
 use brodo::grid::Grid;
 use brodo::slice::{Axis, ColorMap, Image, Slice, encode_png, render};
 use stampo::{Settings, evaluate};
-use stampo_param::{CircularPattern, Extrusion, Graph, Node, Revolution, Union};
+use stampo_param::{
+    CircularPattern, Extrusion, Graph, Node, NodeId, Revolution, Union, graph_hash,
+};
 
 type BoxError = Box<dyn Error + Send + Sync>;
 
@@ -66,12 +68,18 @@ fn blade() -> Vec<[f64; 2]> {
     profile
 }
 
-fn impeller() -> Result<Grid<f32>, BoxError> {
+/// The impeller's graph, and its root.
+fn graph() -> Result<(Graph, NodeId), BoxError> {
     let mut graph = Graph::new();
     let hub = graph.add(Node::Revolution(Revolution::new(HUB.to_vec())))?;
     let blade = graph.add(Node::Extrusion(Extrusion::new(blade(), BLADE_Z.0, BLADE_Z.1)))?;
     let blades = graph.add(Node::CircularPattern(CircularPattern::new(blade, BLADES)))?;
     let root = graph.add(Node::Union(Union::new(vec![hub, blades])))?;
+    Ok((graph, root))
+}
+
+fn impeller() -> Result<Grid<f32>, BoxError> {
+    let (graph, root) = graph()?;
     Ok(evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND)?)?)
 }
 
@@ -95,6 +103,18 @@ fn decode(bytes: &[u8]) -> Result<Image, BoxError> {
     let info = reader.next_frame(&mut rgba)?;
     rgba.truncate(info.buffer_size());
     Ok(Image { width: info.width, height: info.height, rgba })
+}
+
+/// The impeller graph's hash, as first written (2026-10-22). It changes only with the
+/// canonical format or the graph, and is changed like a tolerance: by ADR (TESTING.md T2).
+const IMPELLER_HASH: &str = "8f49c0c7264200518583761874e27a9cefbd8c4140b3bcdc230883be304ba53a";
+
+#[test]
+fn the_impeller_keeps_its_hash() -> Result<(), BoxError> {
+    let (graph, root) = graph()?;
+    let hex: String = graph_hash(&graph, root)?.iter().map(|b| format!("{b:02x}")).collect();
+    assert_eq!(hex, IMPELLER_HASH);
+    Ok(())
 }
 
 #[test]

@@ -7,13 +7,14 @@ the design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Overwritten at the end of every unit of work (PLANNING.md §1). History is in git.
 
-- **Done**: ADR-0018 drafted as Proposed: STEP read and written by `stampo-brep` alone,
-  its open points (a to g) laid out for the owner; M2 and Q2 carry reading, once it is
-  accepted.
-- **Next**: the owner's choices in ADR-0018. Then the rest of M0: canonical serialization
-  and the graph hash, which needs `serde` approved (CODING.md Rule 20) and brings
-  `stampo-param` into `UNTRUSTED_INPUT` with its fuzz target; the smallest interface
-  (ARCHITECTURE.md §7); then the retrospective and the fuzz round.
+- **Done**: the canonical serialization and the graph hash: JSON carrying its version,
+  floats as the hex of their bits, the nodes the root reaches renumbered and written once,
+  SHA-256 (ADR-0014 amended); `serde`, `serde_json` and `sha2` added, the last two pinned.
+  The impeller's hash is pinned in its test.
+- **Next**: reading a serialized graph: `stampo-param` joins `UNTRUSTED_INPUT` (a change
+  of rule, by ADR) with its fuzz target, which needs `libfuzzer-sys` approved. Then the
+  smallest interface (ARCHITECTURE.md §7), the retrospective and the fuzz round. ADR-0018
+  awaits the owner's choices.
 - **Unresolved problems**: the number of regions an evaluation considers, and the copies of
   a pattern, have no limit: a large node at a small voxel size, or a large count,
   allocates without bound, before any error. A limit in

@@ -1,6 +1,6 @@
 # ADR-0014: Output is bit-identical, and graphs hash canonically
 
-- **Status**: Accepted
+- **Status**: Amended
 - **Date**: 2026-10-20
 
 ## Context
@@ -20,3 +20,21 @@ threads finish, and floating-point addition is not associative.
 
 Golden images can be compared exactly (ADR-0010). Rule 22 is held by the determinism tests,
 not by a lint.
+
+## Amendment (2026-10-22)
+
+The first serialization needed a format, a notation for floats, a canonical form and a
+hash. The human decided:
+
+- JSON, by `serde_json`, carrying the format's version. A format written by hand was
+  rejected.
+- A float as the hex of its bits, −0 as +0: a decimal notation would follow the JSON
+  writer's version, and a change of it would change every hash. −0 and +0 were shown to
+  give the same SDF.
+- Canonical form: the nodes the root reaches, numbered afresh in depth-first finishing
+  order, nodes alike written once. A union's operands keep their order: min is
+  commutative, but not between −0 and +0, and the order is the user's.
+- The hash is SHA-256, by `sha2`. FNV-1a, with no dependency, was rejected: it does not
+  resist collisions.
+- `serde_json` and `sha2` are pinned exactly, at the newest versions at least two weeks
+  old (2026-10-22).
