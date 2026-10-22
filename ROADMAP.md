@@ -7,19 +7,18 @@ the design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Overwritten at the end of every unit of work (PLANNING.md §1). History is in git.
 
-- **Done**: ADR-0019 (the unit of length) and ADR-0020 (Hermite data beside the SDF)
-  drafted as Proposed, their open points laid out for the owner. ADR-0020's
-  implementation waits on brodo's public format.
+- **Done**: the owner chose the options of ADR-0018, ADR-0019 and ADR-0020, now Accepted,
+  and the design carries them (ARCHITECTURE.md §2, §5.4, §6, §7); ADR-0017 amended for
+  ADR-0020's pointwise evaluator.
 - **Next**: reading a serialized graph: `stampo-param` joins `UNTRUSTED_INPUT` (a change
-  of rule, by ADR) with its fuzz target, which needs `libfuzzer-sys` approved. Then the
-  smallest interface (ARCHITECTURE.md §7), the retrospective and the fuzz round.
-  ADR-0018, ADR-0019 and ADR-0020 await the owner's choices.
+  of rule, by ADR) with its fuzz target, `libfuzzer-sys` approved. Then the smallest
+  interface (ARCHITECTURE.md §7) with ADR-0019's unit, the retrospective and the fuzz round.
 - **Unresolved problems**: the number of regions an evaluation considers, and the copies of
   a pattern, have no limit: a large node at a small voxel size, or a large count,
   allocates without bound, before any error. A limit in
   `Settings` is a decision for the human, needed before `stampo-param` reads untrusted
-  graphs. `evaluate` returns no `GridMeta`, since that needs a unit the graph does not
-  carry (ADR-0019, proposed); `Settings::voxel_to_world` gives its transform. A profile that crosses itself is
+  graphs. `evaluate` returns no `GridMeta` yet: ADR-0019 puts the unit in `Settings`, to be
+  built with the smallest interface. A profile that crosses itself is
   not refused, and its distances are then not exact. The determinism test takes 8 s in
   debug (2026-10-21), and grows with each node added to it. The golden images were made on
   aarch64-apple-darwin; std's sine and cosine may round otherwise on x86_64-unknown-linux-gnu
@@ -62,18 +61,17 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
 
 - [ ] Spike: truck's loft of blade surfaces and its STEP output, time-boxed to about two
       weeks (answers Q2)
-- [ ] Spike, once ADR-0018 is accepted: truck's reading of STEP, in the time box ADR-0018's
-      option g sets. It measures whether representative files, under licences S1 allows,
+- [ ] Spike: truck's reading of STEP, in a time box of its own after writing's two weeks
+      (ADR-0018). It measures whether representative files, under licences S1 allows,
       are read; whether their triangulation is closed (no holes, one orientation); and
       whether each face's name is kept
 - [ ] `stampo-brep`, by whichever means Q2's ADR chose; it joins `LAYERS` in
       `scripts/audit/project.py`
 - [ ] Retrospective and refactoring (PLANNING.md §7)
 - [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
-- [ ] STEP reading in `stampo-brep`, once ADR-0018 is accepted: a B-rep, and its
-      triangulation grouped by face; the crate ADR-0018's option e names joins
-      `UNTRUSTED_INPUT`, with a fuzz target per way it reads (TESTING.md T6)
-- [ ] **Accepted when** STEP is written and, once ADR-0018 is accepted, read, by truck or by
+- [ ] STEP reading in `stampo-brep` (ADR-0018): a B-rep, and its triangulation grouped by
+      face, in `stampo-brep`'s own mesh type; `stampo-brep` joins `UNTRUSTED_INPUT`, with a fuzz target per way it reads (TESTING.md T6)
+- [ ] **Accepted when** STEP is written and read, by truck or by
       the external process an ADR switches both to
 
 ### M3 and later — By users' requests
@@ -86,8 +84,7 @@ Prioritized by what users ask for; each becomes a milestone of its own when chos
 - Dual Contouring with a QEF
 - Shape sensitivities by dual numbers (ARCHITECTURE.md §4.5)
 - `show()` (ARCHITECTURE.md §5.3); needs `piatto` in brodo
-- Hermite data beside the SDF (ADR-0020, proposed); waits on brodo's public format and a raised
-  pin
+- Hermite data beside the SDF (ADR-0020); waits on brodo's public format and a raised pin
 
 ## 3. Open questions and spikes
 
@@ -96,7 +93,7 @@ implementation (PLANNING.md §2).
 
 | # | Question | Current proposal | Answered by |
 | :--- | :--- | :--- | :--- |
-| Q2 | How is the B-rep built, and STEP written and read? | truck, if the spike passes; otherwise an external process (such as OpenCASCADE) exchanging files, reading as well as writing (ADR-0018, proposed) | the truck spikes (M2) |
+| Q2 | How is the B-rep built, and STEP written and read? | truck, if the spike passes; otherwise an external process (such as OpenCASCADE) exchanging files, reading as well as writing (ADR-0018) | the truck spikes (M2) |
 | Q3 | After which operations is the SDF redistanced? | a policy per kind of operation | a spike, before offset and smoothing |
 
 Q1 (where stampo lives) is answered: its own repository (ADR-0011). Q4 and Q5 are questions

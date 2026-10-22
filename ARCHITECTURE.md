@@ -34,7 +34,7 @@ data for making the part: a mesh, and a B-rep.
 | :--- | :--- | :--- |
 | `stampo-param` | Shape graphs: node definitions, canonicalization and serialization, representability flags, templates (§4) | nothing but `serde`, `serde_json`, `sha2` and `thiserror` |
 | `stampo` | Evaluating shape graphs: SDFs, Booleans, meshing, slicing, manufacturability checks, the source-node field (§5) | `stampo-param`, brodo |
-| `stampo-brep` | Shape graph → B-rep → STEP (§6). Made in M2 (ROADMAP.md) | `stampo-param` |
+| `stampo-brep` | Shape graph → B-rep → STEP, and STEP → B-rep and its triangulation grouped by face (§6). Made in M2 (ROADMAP.md) | `stampo-param` |
 
 The dependency order between crates is CODING.md Rule 11, listed in
 `scripts/audit/project.py`.
@@ -193,18 +193,44 @@ a surface in 3D with it and finds the node that made it.
 `show(&grid)` writes a `GridView` file and has `piatto` show it, reloading it if `piatto` is
 already running.
 
+### 5.4 Hermite data
+
+When the settings ask, evaluation writes Hermite data beside the SDF, in brodo's public
+format; stampo makes no format of its own (ADR-0020). It is made from the shapes exactly:
+
+- Signs at the lattice's vertices, the SDF's samples shifted by −h/2, from the same φ as
+  the SDF, so that both share one zero set.
+- On each edge whose ends differ in sign, the crossing by bisection, its steps bounded by
+  the configuration, to the f32 the format stores.
+- At a crossing, the normal is the gradient of the term the CSG's min or max chose, by a
+  dual number implementing `Scalar`; the group is the face of the node that decides the
+  shape there, named by its path through templates, a pattern's copies apart.
+- φ at any point comes from a pointwise evaluator of the whole graph, beside the grid joins
+  of §5.1: an exception, for Hermite data alone, that ADR-0020 states.
+
+It waits on brodo's release of the format and a raised pin.
+
 ## 6. B-rep and STEP (`stampo-brep`)
 
 A B-rep is built from the parametric definition by NURBS lofts and written as STEP. Whether
 truck (a pure-Rust CAD kernel) lofts blade surfaces and writes STEP well enough is open
 (Q2); the fallback is a B-rep built by an external process and exchanged by file.
 
+`stampo-brep` also reads STEP, and is the only crate that reads or writes it (ADR-0018). A
+file read gives `stampo-brep`'s B-rep and that B-rep triangulated, in `stampo-brep`'s own
+mesh type, each triangle carrying a group naming the face or shell it came from; its
+values are converted to the unit the caller states (ADR-0019). Turning the mesh into an SDF
+is `colino`'s, on the user's side. A B-rep read is not a node of a graph. A file is
+untrusted input: `stampo-brep` joins `UNTRUSTED_INPUT`, and what it cannot read is refused
+by a structured error naming the entity and its instance number. Booleans of B-reps, and
+writing a B-rep read back with generated shapes, are not in it.
+
 ## 7. Interface to users
 
 | | |
 | :--- | :--- |
-| **Input** | a shape graph (`stampo-param`'s types, or their serialization) and evaluation settings: voxel size, band width, which outputs |
-| **Output** | the SDF (a brodo `Grid`, or a `GridView` file), a mesh (STL), the manufacturability report, the source-node field, STEP (`stampo-brep`) |
+| **Input** | a shape graph (`stampo-param`'s types, or their serialization) and evaluation settings: voxel size, band width, the unit of length (a closed set of units, ADR-0019), which outputs |
+| **Output** | the SDF (a brodo `Grid` with its `GridMeta`, in the settings' unit, or a `GridView` file), Hermite data when the settings ask for it (§5.4), a mesh (STL), the manufacturability report, the source-node field, STEP (`stampo-brep`) |
 | **Determinism** | the same graph and settings give bit-identical output, in parallel as well (ADR-0014, CODING.md Rule 22), so a user can cache and reproduce results |
 | **Graph hash** | a function giving the stable hash of the canonical serialization (§4.4) |
 | **Errors** | a failure to build a shape is a structured error naming the node that caused it |

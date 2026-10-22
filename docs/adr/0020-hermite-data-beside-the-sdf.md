@@ -1,6 +1,6 @@
 # ADR-0020: Hermite data beside the SDF
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-10-22
 
 ## Context
@@ -36,7 +36,7 @@ The owner's:
 - Deterministic: the same bytes at any thread count, as the SDF (ADR-0014).
 - The unit of length is ADR-0019's.
 
-Open, for the owner to choose:
+Open, for the owner to choose (chosen below, 2026-10-22):
 
 **a. A group's grain.** a1. A node. a2. A face of a node: a cylinder's side and two ends, an
 extrusion's side per profile edge and two ends, a revolution's surface per profile edge
@@ -85,6 +85,14 @@ unique; under a1 that is left to the node, under a2 each face has its own.
   dev-dependency (CODING.md Rule 20), and ADR-0011's amendment ("stampo does not depend on
   `colino`") to say whether it covers dev-dependencies; or the comparison dropped.
 - The others stand: the same bytes at two thread counts, and brodo's format check passing.
+
+**Chosen** by the owner (2026-10-22): a2, a group per face of a node; b3, a group named by
+its path, composite then inner node; c1, bisection; d2, a group per pattern copy; e1, a
+pointwise evaluator of the whole graph beside the grid joins, an exception to PLANNING.md §2,
+item 4, this record states: Hermite data needs φ, its chosen term and its gradient at points
+no grid holds; f1, signs and SDF from one φ, sharing its zero set; g2, a dual number
+implementing `Scalar`, written in stampo; h1, a cube turned about z alone, by extruding a
+turned square; h2, a torus of polygonal section; h3, the comparison with `colino` put off.
 
 ## Consequences
 

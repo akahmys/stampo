@@ -1,6 +1,6 @@
 # ADR-0018: STEP is read and written by stampo-brep alone
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-10-22
 
 ## Context
@@ -41,7 +41,7 @@ The owner's:
 - Q2's spike measures reading as well as writing. If writing moves to an external process,
   reading moves to the same one.
 
-Open, for the owner to choose:
+Open, for the owner to choose (chosen below, 2026-10-22):
 
 **a. The mesh's type.**
 - a1. `stampo-brep`'s own: vertices, triangles, and a group per triangle with the groups'
@@ -89,6 +89,12 @@ Open, for the owner to choose:
 **g. The spike's time box**, about two weeks for writing alone.
 - g1. Extended to hold reading.
 - g2. Two weeks for writing, then a time box of its own for reading.
+
+**Chosen** by the owner (2026-10-22): a1, `stampo-brep`'s own mesh type; b1, no node for
+now; c1, the subset the spike measures truck to read; d1, values converted to the unit the
+caller states (ADR-0019's r1); e1, `stampo-brep` whole joins `UNTRUSTED_INPUT`; f1 and f2,
+sample files under allow-listed licences or made by hand; g2, writing's two weeks first,
+then reading in a time box of its own.
 
 ## Consequences
 

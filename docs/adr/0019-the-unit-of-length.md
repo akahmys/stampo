@@ -1,6 +1,6 @@
 # ADR-0019: The unit of length
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-10-22
 
 ## Context
@@ -16,7 +16,7 @@ A shape graph carries no unit of length; its dimensions are numbers. Three needs
 
 ## Decision
 
-Open, for the owner to choose:
+Open, for the owner to choose (chosen below, 2026-10-22):
 
 **u. Where the unit lives.**
 - u1. In the graph: a field of `Graph`, written in its canonical serialization, so that the
@@ -35,6 +35,10 @@ Open, for the owner to choose:
 
 Under r1, ADR-0018's option d1 (convert to the unit the caller states) has its factors; under
 r2 only d2 (values as the file has them, with its unit) is possible.
+
+**Chosen** by the owner (2026-10-22): u2, the unit in the evaluation settings, written into
+the `GridMeta` `evaluate` returns, the graph and its hash unitless; r1, a closed `enum` of
+units with their factors to the metre, a unit not in it a typed error.
 
 ## Consequences
 

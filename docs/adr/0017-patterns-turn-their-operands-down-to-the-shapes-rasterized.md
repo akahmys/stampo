@@ -1,6 +1,6 @@
 # ADR-0017: Patterns turn their operands down to the shapes rasterized
 
-- **Status**: Accepted
+- **Status**: Amended
 - **Date**: 2026-10-21
 
 ## Context
@@ -29,3 +29,9 @@ operand may itself be a union, evaluated by joining grids (ADR-0016, ARCHITECTUR
 
 Turning is exact, and each copy is evaluated only within its own band. A copy count has no
 upper bound yet, as the number of regions has none (ROADMAP.md §1).
+
+## Amendment (2026-10-22)
+
+ADR-0020 adds a pointwise evaluator of the whole graph, for Hermite data alone, by an
+exception to PLANNING.md §2, item 4 that it states. The SDF is still joined as grids, as
+here.
