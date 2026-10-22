@@ -7,14 +7,13 @@ the design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Overwritten at the end of every unit of work (PLANNING.md §1). History is in git.
 
-- **Done**: M0's example impeller, an open impeller of a hub turned from an L and six
-  curved blades in a circular pattern, built as a graph in `crates/stampo/tests/impeller.rs`;
-  its axial and meridional cross-sections are the first golden images, approved
-  (2026-10-21). M0's acceptance is met; the milestone is not closed.
-- **Next**: the rest of M0: canonical serialization and the graph hash, which needs
-  `serde` approved (CODING.md Rule 20) and brings `stampo-param` into `UNTRUSTED_INPUT`
-  with its fuzz target; the smallest interface (ARCHITECTURE.md §7); then the
-  retrospective and the fuzz round.
+- **Done**: ADR-0018 drafted as Proposed: STEP read and written by `stampo-brep` alone,
+  its open points (a to g) laid out for the owner; M2 and Q2 carry reading, once it is
+  accepted.
+- **Next**: the owner's choices in ADR-0018. Then the rest of M0: canonical serialization
+  and the graph hash, which needs `serde` approved (CODING.md Rule 20) and brings
+  `stampo-param` into `UNTRUSTED_INPUT` with its fuzz target; the smallest interface
+  (ARCHITECTURE.md §7); then the retrospective and the fuzz round.
 - **Unresolved problems**: the number of regions an evaluation considers, and the copies of
   a pattern, have no limit: a large node at a small voxel size, or a large count,
   allocates without bound, before any error. A limit in
@@ -63,12 +62,19 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
 
 - [ ] Spike: truck's loft of blade surfaces and its STEP output, time-boxed to about two
       weeks (answers Q2)
+- [ ] Spike, once ADR-0018 is accepted: truck's reading of STEP, in the time box ADR-0018's
+      option g sets. It measures whether representative files, under licences S1 allows,
+      are read; whether their triangulation is closed (no holes, one orientation); and
+      whether each face's name is kept
 - [ ] `stampo-brep`, by whichever means Q2's ADR chose; it joins `LAYERS` in
       `scripts/audit/project.py`
 - [ ] Retrospective and refactoring (PLANNING.md §7)
 - [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
-- [ ] **Accepted when** STEP is written, or the decision to switch to an external process
-      is recorded in an ADR
+- [ ] STEP reading in `stampo-brep`, once ADR-0018 is accepted: a B-rep, and its
+      triangulation grouped by face; the crate ADR-0018's option e names joins
+      `UNTRUSTED_INPUT`, with a fuzz target per way it reads (TESTING.md T6)
+- [ ] **Accepted when** STEP is written and, once ADR-0018 is accepted, read, by truck or by
+      the external process an ADR switches both to
 
 ### M3 and later — By users' requests
 
@@ -88,7 +94,7 @@ implementation (PLANNING.md §2).
 
 | # | Question | Current proposal | Answered by |
 | :--- | :--- | :--- | :--- |
-| Q2 | How is the B-rep built? | truck, if the spike passes; otherwise an external process (such as OpenCASCADE) exchanging files | the truck spike (M2) |
+| Q2 | How is the B-rep built, and STEP written and read? | truck, if the spike passes; otherwise an external process (such as OpenCASCADE) exchanging files, reading as well as writing (ADR-0018, proposed) | the truck spikes (M2) |
 | Q3 | After which operations is the SDF redistanced? | a policy per kind of operation | a spike, before offset and smoothing |
 
 Q1 (where stampo lives) is answered: its own repository (ADR-0011). Q4 and Q5 are questions
