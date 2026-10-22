@@ -7,12 +7,14 @@ the design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Overwritten at the end of every unit of work (PLANNING.md §1). History is in git.
 
-- **Done**: the revolution: `Node::Revolution`, a profile in the (ρ, z) half-plane with
-  ρ ≥ 0, its checks shared with the extrusion's; its distance is the profile's in the
-  half-plane through the point, edges on the axis left out, which the cylinder's reference
-  showed. Checked as a cylinder and as a ring, and in the determinism test.
-- **Next**: M0's example impeller from a shape graph, and its first golden cross-section
-  (TESTING.md T7), planned first (PLANNING.md §5); then M0's retrospective.
+- **Done**: M0's example impeller, an open impeller of a hub turned from an L and six
+  curved blades in a circular pattern, built as a graph in `crates/stampo/tests/impeller.rs`;
+  its axial and meridional cross-sections are the first golden images, approved
+  (2026-10-21). M0's acceptance is met; the milestone is not closed.
+- **Next**: the rest of M0: canonical serialization and the graph hash, which needs
+  `serde` approved (CODING.md Rule 20) and brings `stampo-param` into `UNTRUSTED_INPUT`
+  with its fuzz target; the smallest interface (ARCHITECTURE.md §7); then the
+  retrospective and the fuzz round.
 - **Unresolved problems**: the number of regions an evaluation considers, and the copies of
   a pattern, have no limit: a large node at a small voxel size, or a large count,
   allocates without bound, before any error. A limit in
@@ -20,7 +22,9 @@ Overwritten at the end of every unit of work (PLANNING.md §1). History is in gi
   graphs. `evaluate` returns no `GridMeta`, since that needs a unit the graph does not
   carry; `Settings::voxel_to_world` gives its transform. A profile that crosses itself is
   not refused, and its distances are then not exact. The determinism test takes 8 s in
-  debug (2026-10-21), and grows with each node added to it.
+  debug (2026-10-21), and grows with each node added to it. The golden images were made on
+  aarch64-apple-darwin; std's sine and cosine may round otherwise on x86_64-unknown-linux-gnu
+  and change a pixel there (ADR-0017).
 
 ## 2. Milestones
 
@@ -29,16 +33,16 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
 
 ### M0 — The smallest graph to an SDF
 
-- [ ] Nodes: cylinder, extrusion, revolution, circular pattern, union
+- [x] Nodes: cylinder, extrusion, revolution, circular pattern, union
 - [ ] Canonical serialization and the graph hash (ARCHITECTURE.md §4.4); with the first
       reading of a serialized graph, `stampo-param` joins `UNTRUSTED_INPUT` in
       `scripts/audit/project.py`, with its fuzz target (TESTING.md T6)
-- [ ] SDF evaluation of the graph into a brodo `Grid`
+- [x] SDF evaluation of the graph into a brodo `Grid`
 - [ ] The smallest version of the interface (ARCHITECTURE.md §7)
-- [ ] The first golden image (TESTING.md §1, T7)
+- [x] The first golden image (TESTING.md §1, T7)
 - [ ] Retrospective and refactoring (PLANNING.md §7)
 - [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
-- [ ] **Accepted when** the SDF of the example impeller (cylindrical blades in a circular
+- [x] **Accepted when** the SDF of the example impeller (cylindrical blades in a circular
       pattern) is generated from a shape graph, and checked in a cross-section PNG
 
 ### M1 — Templates, curved blades, STL
