@@ -53,3 +53,4 @@ A record is `Proposed` until the human accepts it.
 | [0023](0023-plans-mark-their-claims-and-work-out-their-preconditions.md) | Plans mark their claims and work out their preconditions |
 | [0024](0024-the-input-boundary-is-reviewed-before-each-version.md) | The input boundary is reviewed before each version |
 | [0025](0025-wall-thickness-is-the-depth-on-the-medial-axis.md) | Wall thickness is the depth on the medial axis |
+| [0026](0026-sources-name-shape-instances-in-a-grid-of-their-own.md) | Sources name shape instances, in a grid of their own |

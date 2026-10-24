@@ -3,10 +3,11 @@
 
 use brodo::grid::Grid;
 use brodo::parallel::par_update;
-use brodo::tree::{Coord, TileLevel};
+use brodo::tree::Coord;
 use stampo_param::NodeId;
 
 use crate::error::EvalError;
+use crate::layers::{Edit, Layers, Sources, Tag};
 use crate::scalar::Scalar;
 use crate::settings::Settings;
 
@@ -28,13 +29,15 @@ pub(crate) struct Bounds {
 
 /// Rasterizes `phi`, the signed distance of `node`, into a narrow band: each leaf-sized
 /// region that holds a voxel centre in `bounds` is a leaf, a tile inside, or left to the
-/// background, by `phi` at its centre (ADR-0016).
+/// background, by `phi` at its centre (ADR-0016). Its sources, if `tag` keeps them, are
+/// its number throughout the leaves and tiles.
 pub(crate) fn rasterize<F>(
     node: NodeId,
     bounds: &Bounds,
     settings: &Settings,
     phi: F,
-) -> Result<Grid<f32>, EvalError>
+    tag: Tag,
+) -> Result<Layers, EvalError>
 where
     F: Fn([f64; 3]) -> f64 + Sync,
 {
@@ -44,19 +47,18 @@ where
     for origin in regions(node, bounds, settings)? {
         let d = phi(region_centre(settings, origin));
         if d <= -limit {
-            tiles.push(origin);
+            tiles.push(Edit::AddTile(origin));
         } else if d < limit {
-            leaves.push(origin);
+            leaves.push(Edit::Activate(origin));
         }
     }
-    let mut grid = Grid::new(to_f32(band));
-    grid.edit(|e| {
-        for origin in &leaves {
-            e.activate(*origin)?;
-        }
-        tiles.iter().try_for_each(|origin| e.add_tile(TileLevel::Lower, *origin))
-    })?;
-    let (t, f) = grid.parts_mut();
+    leaves.append(&mut tiles);
+    let mut layers = Layers::new(to_f32(band), tag);
+    layers.edit(&leaves)?;
+    if let (Sources::On(sources), Tag::On(number)) = (&mut layers.sources, tag) {
+        fill(sources, number)?;
+    }
+    let (t, f) = layers.sdf.parts_mut();
     par_update(t, f, |n, out| -> Result<(), EvalError> {
         for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
             *value = to_f32(phi(settings.centre(v)).clamp(-band, band));
@@ -67,7 +69,20 @@ where
     for n in t.tile_numbers() {
         f.set_tile(t, n, inside)?;
     }
-    Ok(grid)
+    Ok(layers)
+}
+
+/// Every leaf voxel and tile of `grid` set to `value`.
+fn fill(grid: &mut Grid<u32>, value: u32) -> Result<(), EvalError> {
+    let (t, f) = grid.parts_mut();
+    par_update(t, f, |_, out| -> Result<(), EvalError> {
+        out.fill(value);
+        Ok(())
+    })?;
+    for n in t.tile_numbers() {
+        f.set_tile(t, n, value)?;
+    }
+    Ok(())
 }
 
 fn to_f32(value: f64) -> f32 {

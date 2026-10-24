@@ -25,11 +25,13 @@ pub use brodo;
 
 mod csg;
 pub mod error;
+mod layers;
 pub mod mesh;
 mod raster;
 pub mod scalar;
 pub mod sdf;
 pub mod settings;
+pub mod source;
 pub mod stl;
 pub mod thickness;
 mod transform;
@@ -39,6 +41,7 @@ pub use error::EvalError;
 pub use mesh::{Mesh, surface_nets};
 pub use scalar::Scalar;
 pub use settings::Settings;
+pub use source::{Source, Sourced, evaluate_with_sources};
 pub use stl::write_stl;
 pub use thickness::thin_walls;
 pub use unit::Unit;
@@ -49,10 +52,11 @@ use brodo::grid::Grid;
 use brodo::meta::GridMeta;
 use stampo_param::{FORMAT, Graph, GraphError, Node, NodeId, graph_hash};
 
+use crate::layers::{Layers, Tag};
 use crate::transform::Rotation;
 
 /// A node to evaluate, turned about the z axis by an angle: the node, and the angle's bits.
-type Instance = (NodeId, u64);
+pub(crate) type Instance = (NodeId, u64);
 
 /// An SDF evaluated, and its metadata.
 #[derive(Debug, Clone)]
@@ -74,13 +78,18 @@ pub struct Sdf {
 /// node's band reaches beyond brodo's voxel coordinates; brodo's errors from building the
 /// grids and their metadata.
 pub fn evaluate(graph: &Graph, root: NodeId, settings: &Settings) -> Result<Sdf, EvalError> {
+    let meta = meta(graph, root, settings)?;
+    Ok(Sdf { grid: layers(graph, root, settings, false)?.0.sdf, meta })
+}
+
+/// The metadata of the SDF of `root`: the settings', with the graph's hash and format.
+fn meta(graph: &Graph, root: NodeId, settings: &Settings) -> Result<GridMeta, EvalError> {
     let hash: String = graph_hash(graph, root)?.iter().map(|b| format!("{b:02x}")).collect();
     let extra = BTreeMap::from([
         ("stampo.format".to_owned(), FORMAT.to_string()),
         ("stampo.graph_hash".to_owned(), hash),
     ]);
-    let meta = settings.meta(extra)?;
-    Ok(Sdf { grid: sdf_grid(graph, root, settings)?, meta })
+    settings.meta(extra)
 }
 
 /// The narrow-band SDF of the node `root` of `graph`.
@@ -91,28 +100,36 @@ pub fn evaluate(graph: &Graph, root: NodeId, settings: &Settings) -> Result<Sdf,
 /// instance's grid is handed to its last user and copied for the others.
 ///
 /// It fails as [`evaluate`] does, but for the metadata.
-fn sdf_grid(graph: &Graph, root: NodeId, settings: &Settings) -> Result<Grid<f32>, EvalError> {
+pub(crate) fn layers(
+    graph: &Graph,
+    root: NodeId,
+    settings: &Settings,
+    sourced: bool,
+) -> Result<(Layers, Vec<Instance>), EvalError> {
     let root = (root, 0.0_f64.to_bits());
     let mut uses = uses(graph, root, settings)?;
     within_budget(graph, &uses, settings)?;
-    let mut grids = BTreeMap::new();
+    let (mut grids, mut table) = (BTreeMap::new(), Vec::new());
     let order: Vec<Instance> = uses.keys().copied().collect();
     for (id, bits) in order {
         let angle = f64::from_bits(bits);
         let node = graph.get(id)?;
+        let tag = tag(node, (id, bits), sourced, &mut table)?;
         let grid = match node {
             Node::Cylinder(c) => {
                 let (r, z_min, z_max) = (c.radius(), c.z_min(), c.z_max());
-                rasterize_turned(id, node, angle, settings, |p| sdf::cylinder(p, r, z_min, z_max))?
+                rasterize_turned(id, node, angle, settings, tag, |p| {
+                    sdf::cylinder(p, r, z_min, z_max)
+                })?
             }
             Node::Extrusion(e) => {
                 let (profile, z_min, z_max) = (e.profile(), e.z_min(), e.z_max());
                 let phi = |p| sdf::extrusion(p, profile, z_min, z_max);
-                rasterize_turned(id, node, angle, settings, phi)?
+                rasterize_turned(id, node, angle, settings, tag, phi)?
             }
             Node::Revolution(r) => {
                 let profile = r.profile();
-                rasterize_turned(id, node, angle, settings, |p| sdf::revolution(p, profile))?
+                rasterize_turned(id, node, angle, settings, tag, |p| sdf::revolution(p, profile))?
             }
             Node::Union(_) | Node::CircularPattern(_) => {
                 let mut parts = parts(node, angle).into_iter();
@@ -126,7 +143,25 @@ fn sdf_grid(graph: &Graph, root: NodeId, settings: &Settings) -> Result<Grid<f32
         };
         grids.insert((id, bits), grid);
     }
-    take(&mut grids, &mut uses, root)
+    Ok((take(&mut grids, &mut uses, root)?, table))
+}
+
+/// Whether the shape `node`, as `instance`, keeps its source, and under which number: its
+/// place in `table`, from 1. Unions and patterns rasterize nothing of their own.
+fn tag(
+    node: &Node,
+    instance: Instance,
+    sourced: bool,
+    table: &mut Vec<Instance>,
+) -> Result<Tag, EvalError> {
+    match node {
+        Node::Union(_) | Node::CircularPattern(_) => Ok(Tag::Off),
+        Node::Cylinder(_) | Node::Extrusion(_) | Node::Revolution(_) if sourced => {
+            table.push(instance);
+            Ok(Tag::On(u32::try_from(table.len()).map_err(|_| EvalError::MeshTooLarge)?))
+        }
+        Node::Cylinder(_) | Node::Extrusion(_) | Node::Revolution(_) => Ok(Tag::Off),
+    }
 }
 
 /// The instances a node turned by `angle` is the union of: its operands at the same angle,
@@ -175,10 +210,10 @@ fn uses(
 
 /// The grid of `instance` for one of its uses: moved out at its last use, copied before.
 fn take(
-    grids: &mut BTreeMap<Instance, Grid<f32>>,
+    grids: &mut BTreeMap<Instance, Layers>,
     uses: &mut BTreeMap<Instance, usize>,
     instance: Instance,
-) -> Result<Grid<f32>, EvalError> {
+) -> Result<Layers, EvalError> {
     let missing = GraphError::UnknownNode(instance.0);
     let left = uses.get_mut(&instance).ok_or(missing.clone())?;
     *left = left.saturating_sub(1);
@@ -250,9 +285,10 @@ fn rasterize_turned(
     node: &Node,
     angle: f64,
     settings: &Settings,
+    tag: Tag,
     phi: impl Fn([f64; 3]) -> f64 + Sync,
-) -> Result<Grid<f32>, EvalError> {
+) -> Result<Layers, EvalError> {
     let bounds = shape_bounds(node, settings).ok_or(GraphError::UnknownNode(id))?;
     let rotation = Rotation::about_z(angle);
-    raster::rasterize(id, &rotation.bounds(&bounds), settings, |p| phi(rotation.invert(p)))
+    raster::rasterize(id, &rotation.bounds(&bounds), settings, |p| phi(rotation.invert(p)), tag)
 }

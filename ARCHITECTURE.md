@@ -196,6 +196,18 @@ Beside the SDF, stampo outputs a field naming, at each point, the node that deci
 shape there. It is recorded when a CSG min / max chooses between its operands. A user picks
 a surface in 3D with it and finds the node that made it.
 
+- `evaluate_with_sources` gives a `Sourced`: the same SDF, bit for bit, and `source_at`,
+  which names a shape instance, its node and its turn about z, so a pattern's copies apart.
+  Where the SDF's value is clamped to the band's, no shape's surface is near, and the
+  source is `Source::Beyond`.
+- A union takes the source of the operand whose value is strictly smaller; on a tie, the
+  earlier operand's. Shapes rasterized carry their own number in their leaves and tiles.
+- brodo's `Grid` holds one field and does not hand out the remap of its edits, so the
+  sources are a grid of their own (`u32`, a shape's number from 1), edited with the same
+  edits as the SDF's; two topologies given the same edits number their leaves alike, and a
+  mismatch is `EvalError::SourcesApart`. Keeping sources doubles the edits; `evaluate`
+  keeps none (ADR-0026).
+
 ### 5.3 Viewing
 
 `show(&grid)` writes a `GridView` file and has `piatto` show it, reloading it if `piatto` is
@@ -241,7 +253,7 @@ writing a B-rep read back with generated shapes, are not in it.
 | **Output** | the SDF (a brodo `Grid` with its `GridMeta`, in the settings' unit, or a `GridView` file), Hermite data when the settings ask for it (§5.4), a mesh (STL), the manufacturability report, the source-node field, STEP (`stampo-brep`) |
 | **Determinism** | the same graph and settings give bit-identical output, in parallel as well (ADR-0014, CODING.md Rule 22), so a user can cache and reproduce results |
 | **Graph hash** | a function giving the stable hash of the canonical serialization (§4.4) |
-| **The call** | `evaluate(&graph, root, &settings)` gives an `Sdf`: the `Grid<f32>`, and its `GridMeta`, named `sdf`, in the settings' unit (`Unit`: µm, mm, cm, m, in) and voxel size, voxel `i` mapped to its centre, its free pairs `stampo.graph_hash` and `stampo.format`. `Settings::new(voxel_size, band, unit)` takes all three; `with_max_regions` sets the budget of leaf-sized regions all the shapes may consider together (2²² by default), which `evaluate` counts from each shape instance's turned box before allocating anything, refusing past it by `EvalError::OverBudget` naming the node; since patterns nest and multiply instances, each costing at least a region, enumerating the instances stops as soon as they pass the budget. `stampo` re-exports brodo, so that a user names brodo's types at the revision stampo is built with |
+| **The call** | `evaluate(&graph, root, &settings)` gives an `Sdf`: the `Grid<f32>`, and its `GridMeta`, named `sdf`, in the settings' unit (`Unit`: µm, mm, cm, m, in) and voxel size, voxel `i` mapped to its centre, its free pairs `stampo.graph_hash` and `stampo.format`. `Settings::new(voxel_size, band, unit)` takes all three; `with_max_regions` sets the budget of leaf-sized regions all the shapes may consider together (2²² by default), which `evaluate` (and `evaluate_with_sources`, §5.2) counts from each shape instance's turned box before allocating anything, refusing past it by `EvalError::OverBudget` naming the node; since patterns nest and multiply instances, each costing at least a region, enumerating the instances stops as soon as they pass the budget. `stampo` re-exports brodo, so that a user names brodo's types at the revision stampo is built with |
 | **Errors** | a failure to build a shape is a structured error naming the node that caused it |
 
 ## 8. What the tests show

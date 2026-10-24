@@ -9,11 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the minimum wall thickness check, `thin_walls`: the medial axis's voxels
-  shallower than half the minimum. A thin plate reports all its 512 voxels, a thick plate
-  and a cylinder none, a thin fin on a thick block its 128 and nothing else, as worked out
-  first.
-- **Next**: M1's source-node field (ARCHITECTURE.md §5.2), planned first.
+- **Done**: the source-node field: `evaluate_with_sources` and `source_at`, a shape
+  instance per voxel, the earlier operand on a tie, nothing where the value is clamped to
+  the band's; the SDF unchanged bit for bit. Checked over 135 556 decided voxels of a union
+  and five copies of a pattern, against distances worked out another way.
+- **Next**: M1's curves and distributions, planned first; Q4 (the expression language)
+  is the owner's before templates.
 - **brodo** (checked 2026-10-24): pinned at `f27b1f2`, between v0.2.0 and v0.3.0; its
   `HEAD` is `7b3d5ec`, v0.3.0 tagged 2026-10-22. Hermite data as a brodo format (its
   ADR-0032) is in, unreleased, for its 0.4.0, which ADR-0020's implementation waits on.
@@ -38,7 +39,11 @@ History is in git.
     out the test's precondition first (ADR-0023) found it before any code.
   - That change of method was written into ARCHITECTURE.md and committed without its ADR
     (PLANNING.md §2); ADR-0025 followed in the next commit.
-- **Units since the last retrospective**: 2 (at most 5)
+  - The source field's plan put the sources on the SDF's topology; brodo's `Grid` gives no
+    remap of its edits, found by reading its API before code: a grid of its own instead.
+  - What `Source::Beyond` meant was left open: a voxel in a leaf but clamped to the band
+    named a shape in one path and nothing in another, until the test showed it.
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
@@ -67,7 +72,7 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
 - [x] STL output
 - [x] Minimum wall thickness check
 - [ ] Representability flags (ARCHITECTURE.md §4.3)
-- [ ] The source-node field (ARCHITECTURE.md §5.2)
+- [x] The source-node field (ARCHITECTURE.md §5.2)
 - [ ] Templates (ARCHITECTURE.md §4.2)
 - [ ] Retrospective and refactoring (PLANNING.md §7)
 - [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)

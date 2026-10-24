@@ -51,6 +51,10 @@ pub enum EvalError {
     /// are clamped; a wider band is needed.
     #[error("the minimum thickness is past twice the band's half-width")]
     ThicknessPastBand,
+    /// An SDF's grid and its sources' no longer match leaf for leaf, or one operand of a
+    /// union keeps sources and the other not.
+    #[error("an SDF's grid and its sources' grid no longer match")]
+    SourcesApart,
     /// A mesh outgrows `u32` indices, or reaches past brodo's coordinates.
     #[error("the mesh outgrows its u32 indices or brodo's coordinates")]
     MeshTooLarge,

@@ -23,7 +23,9 @@ here (S1), and code with its version and file.
 | `crates/stampo/src/raster.rs` | brodo's `Grid::edit`, `par_update` and `Field::set_tile`, read in its source at the pinned `rev`; the classification by a region's centre derived from the Lipschitz bound of an SDF | the narrow band |
 | `crates/stampo/src/scalar.rs` | none | the scalar trait |
 | `crates/stampo/src/sdf.rs` | textbook geometry: the distance to a rectangle in the (ρ, z) half-plane, the distance to a segment by clamped projection, and the even-odd rule by crossings of a ray | the signed distances of the cylinder, the extrusion, the revolution and the polygon |
+| `crates/stampo/src/layers.rs` | brodo's documented `Grid` and leaf numbering (its ARCHITECTURE.md §4.2, at the pinned `rev`) | the SDF and its sources, edited alike |
 | `crates/stampo/src/mesh.rs` | surface nets as the method is named (Gibson, 1998, not read); the vertex and quad rules derived here, and the sign argument from the narrow band's construction (ADR-0016) | SDF to mesh |
+| `crates/stampo/src/source.rs` | none | the source-node field's API |
 | `crates/stampo/src/stl.rs` | Wikipedia, "STL (file format)", read 2026-10-24: the binary layout, the header not beginning `solid`, the normal and the vertex order | binary STL |
 | `crates/stampo/src/thickness.rs` | none: thickness as twice the depth on the medial axis, the medial axis as the discrete local maxima of the depth, derived here | the minimum wall thickness check |
 | `crates/stampo/src/unit.rs` | the definitions of the units (the inch as exactly 0.0254 m) | units of length |
