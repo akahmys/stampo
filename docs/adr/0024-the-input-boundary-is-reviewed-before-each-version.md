@@ -1,6 +1,6 @@
 # ADR-0024: The input boundary is reviewed before each version
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-10-24
 
 ## Context
@@ -21,7 +21,7 @@ written in millimetres and evaluated in metres is a thousand times larger with n
 
 ## Decision
 
-Open, for the owner to choose:
+Open, for the owner to choose (chosen below, 2026-10-24):
 
 **a. When.** a1. Before each version (TESTING.md V2), as an item of every milestone's
 checklist. a2. Also when a way of reading untrusted input is added.
@@ -34,6 +34,10 @@ as the account confirms each by running it.
 **c. A check on dependency features.** c1. The audit fails when stampo's normal build
 reaches `png` (`cargo tree -e normal -i png`), so that brodo's default features stay out.
 c2. Nothing; review only.
+
+**Chosen** by the owner (2026-10-24): a1 and a2, before each version and when a way of
+reading untrusted input is added; b, as written (TESTING.md T10); c1, the audit fails when
+stampo's normal build reaches `png`.
 
 ## Consequences
 

@@ -179,6 +179,11 @@ fi
 echo "[S1, S2] The provenance guard, on cases with a known answer..."
 python3 scripts/audit/selftest.py || ERROR=1
 
+echo "[T10] brodo's optional output stays out of the normal build (no png reached)..."
+if cargo tree --workspace -e normal -i png 2>&1 | grep -q "^png v"; then
+    fail "the workspace's normal build reaches png (TESTING.md T10, ADR-0024)"
+else echo "  PASS"; fi
+
 echo "[PLANNING §7] A retrospective is not overdue..."
 python3 scripts/audit/retrospective.py || ERROR=1
 

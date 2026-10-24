@@ -9,10 +9,10 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: each unit starts by checking brodo's progress, its documents only (ADR-0011
-  amended, PLANNING.md §1); checked once.
-- **Next**: ADR-0024 accepted as the owner chose (a1, a2, b, c1) with its check; seeds for
-  `read_graph` (ADR-0006); then M0's fuzz round and version 0.1.0.
+- **Done**: ADR-0024 accepted (a1, a2, b, c1): TESTING.md T10, an item in every
+  milestone's checklist, and the audit failing when the normal build reaches `png`.
+- **Next**: seeds for `read_graph`, committed (ADR-0006); then M0's input boundary review,
+  fuzz round and version 0.1.0.
 - **brodo** (checked 2026-10-24): pinned at `f27b1f2`, between v0.2.0 and v0.3.0; its
   `HEAD` is `7b3d5ec`, v0.3.0 tagged 2026-10-22. Hermite data as a brodo format (its
   ADR-0032) is in, unreleased, for its 0.4.0, which ADR-0020's implementation waits on.
@@ -33,7 +33,7 @@ History is in git.
   - `read_graph`'s memory reached about 0.9 GB in 60 s, half the 2 GB limit of a 900 s
     run; its inputs are at most 4096 bytes, so the reader's limits do not bound it.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 
@@ -50,6 +50,7 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
 - [x] The smallest version of the interface (ARCHITECTURE.md §7)
 - [x] The first golden image (TESTING.md §1, T7)
 - [ ] Retrospective and refactoring (PLANNING.md §7)
+- [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
 - [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
 - [x] **Accepted when** the SDF of the example impeller (cylindrical blades in a circular
       pattern) is generated from a shape graph, and checked in a cross-section PNG
@@ -64,6 +65,7 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
 - [ ] The source-node field (ARCHITECTURE.md §5.2)
 - [ ] Templates (ARCHITECTURE.md §4.2)
 - [ ] Retrospective and refactoring (PLANNING.md §7)
+- [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
 - [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
 - [ ] **Accepted when** the example impeller with curved blades and a volute casing are
       written as templates, and output as SDF and STL
@@ -79,6 +81,7 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
 - [ ] `stampo-brep`, by whichever means Q2's ADR chose; it joins `LAYERS` in
       `scripts/audit/project.py`
 - [ ] Retrospective and refactoring (PLANNING.md §7)
+- [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
 - [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
 - [ ] STEP reading in `stampo-brep` (ADR-0018): a B-rep, and its triangulation grouped by
       face, in `stampo-brep`'s own mesh type; `stampo-brep` joins `UNTRUSTED_INPUT`, with a fuzz target per way it reads (TESTING.md T6)
