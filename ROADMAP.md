@@ -9,11 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: brodo's default features (PNG slices, VTK) left out of stampo's build; the
-  tests that draw a slice ask for `slice-png` as a dev-dependency. Measured by
-  `cargo tree`: `png` is not reached from stampo's normal build.
-- **Next**: limits on reading a serialized graph; an evaluation budget; then the review of
-  the input boundary (ADR), which also asks what keeps brodo's default features out.
+- **Done**: limits on reading a serialized graph (`ReadLimits`): bytes before parsing,
+  nodes, a profile's vertices and a pattern's copies before building; nesting a million
+  deep is refused without overflowing the stack. Each limit broken through `break_once.py`.
+- **Next**: the evaluation budget (`Settings`, 2^22 regions by default); then the review of
+  the input boundary (ADR); and the owner's choice on seeding `read_graph`.
 - **Unresolved problems**:
   - The number of regions an evaluation considers, and the copies of a pattern, have no
     limit: a large node at a small voxel size, or a large count, allocates without bound,
@@ -23,14 +23,21 @@ History is in git.
   - A profile that crosses itself is not refused, and its distances are then not exact.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
-  - `read_graph`'s memory reached about 1 GB in 60 s, half the 2 GB limit of a 900 s run.
+  - `read_graph` accepted none of its corpus (1956 inputs after 60 s, 2026-10-24): it
+    checks nothing past refusals, a finding by TESTING.md T6. Seeding it with graphs
+    written by `canonical` would reach the rest; committing seeds is the owner's choice
+    (ADR-0006 keeps the corpus out of the repository).
+  - `read_graph`'s memory reached about 0.9 GB in 60 s, half the 2 GB limit of a 900 s
+    run; its inputs are at most 4096 bytes, so the reader's limits do not bound it.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - The 10 s check on a test binary passed once and failed in the pre-push run on the same
     code: the time varies with the machine's load (load averages 27 to 35, 2026-10-24).
   - A planned break (the arc's end left as atan2 gives it) did not make the defect it was
     meant to: with the centre on this side the angle does not wrap. `break_once.py`
     reported the test that passed.
-- **Units since the last retrospective**: 3 (at most 5)
+  - A scripted edit stopped halfway twice: its text occurred also in the tests, then
+    `cargo fmt` had reformatted it; done with the Edit tool instead.
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 

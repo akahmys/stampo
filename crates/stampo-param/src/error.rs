@@ -24,6 +24,19 @@ impl core::fmt::Display for Requirement {
     }
 }
 
+/// What a reader's limit bounds (`ReadLimits`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Limit {
+    /// The bytes read.
+    Bytes,
+    /// The nodes.
+    Nodes,
+    /// The vertices of one profile.
+    ProfileVertices,
+    /// The copies of one circular pattern.
+    PatternCopies,
+}
+
 /// A failure to build a shape graph.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum GraphError {
@@ -106,6 +119,16 @@ pub enum GraphError {
         found: u32,
         /// The version read.
         supported: u32,
+    },
+    /// The bytes read go past one of the reader's limits.
+    #[error("{found} is past the reader's limit of {most} for {limit:?}")]
+    OverLimit {
+        /// What the limit bounds.
+        limit: Limit,
+        /// How much was found.
+        found: u64,
+        /// The most taken.
+        most: u64,
     },
     /// The bytes read hold no node, so no root.
     #[error("the graph read holds no node")]

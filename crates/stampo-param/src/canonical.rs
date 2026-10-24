@@ -12,7 +12,7 @@ use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use sha2::{Digest, Sha256};
 
-use crate::error::GraphError;
+use crate::error::{GraphError, Limit};
 use crate::graph::{Graph, NodeId};
 use crate::node::{CircularPattern, Cylinder, Extrusion, Node, Revolution, Union};
 
@@ -49,10 +49,59 @@ pub fn graph_hash(graph: &Graph, root: NodeId) -> Result<[u8; 32], GraphError> {
 /// unknown or a float is not the hex of 64 bits; [`GraphError::UnsupportedFormat`] for
 /// another version; [`GraphError::NoNodes`] for no node; any error of [`Graph::add`].
 pub fn read(bytes: &[u8]) -> Result<(Graph, NodeId), GraphError> {
+    read_with(bytes, &ReadLimits::DEFAULT)
+}
+
+/// The most [`read_with`] takes from untrusted bytes; past one it refuses, the bytes before
+/// they are parsed and the rest before a node is built.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ReadLimits {
+    /// The most bytes.
+    pub bytes: usize,
+    /// The most nodes.
+    pub nodes: usize,
+    /// The most vertices in one profile.
+    pub profile_vertices: usize,
+    /// The most copies in one circular pattern.
+    pub pattern_copies: u32,
+}
+
+impl ReadLimits {
+    /// What [`read`] takes: 16 MiB, 100 000 nodes, 100 000 vertices a profile, 10 000
+    /// copies a pattern.
+    pub const DEFAULT: Self =
+        Self { bytes: 16 << 20, nodes: 100_000, profile_vertices: 100_000, pattern_copies: 10_000 };
+}
+
+impl Default for ReadLimits {
+    fn default() -> Self {
+        Self::DEFAULT
+    }
+}
+
+/// [`read`], under `limits`.
+///
+/// # Errors
+///
+/// Those of [`read`], and [`GraphError::OverLimit`] past one of `limits`.
+pub fn read_with(bytes: &[u8], limits: &ReadLimits) -> Result<(Graph, NodeId), GraphError> {
+    over(Limit::Bytes, bytes.len(), limits.bytes)?;
     let document: Document = serde_json::from_slice(bytes)
         .map_err(|e| GraphError::Deserialization { message: e.to_string() })?;
     if document.format != FORMAT {
         return Err(GraphError::UnsupportedFormat { found: document.format, supported: FORMAT });
+    }
+    over(Limit::Nodes, document.nodes.len(), limits.nodes)?;
+    for entry in &document.nodes {
+        match entry {
+            Entry::Extrusion { profile, .. } | Entry::Revolution { profile } => {
+                over(Limit::ProfileVertices, profile.len(), limits.profile_vertices)?;
+            }
+            Entry::CircularPattern { count, .. } => {
+                over(Limit::PatternCopies, *count, limits.pattern_copies)?;
+            }
+            Entry::Cylinder { .. } | Entry::Union { .. } => {}
+        }
     }
     let mut graph = Graph::new();
     let mut root = Err(GraphError::NoNodes);
@@ -60,6 +109,15 @@ pub fn read(bytes: &[u8]) -> Result<(Graph, NodeId), GraphError> {
         root = Ok(graph.add(node(entry))?);
     }
     Ok((graph, root?))
+}
+
+/// Refuses `found` past `most`.
+fn over(limit: Limit, found: impl TryInto<u64>, most: impl TryInto<u64>) -> Result<(), GraphError> {
+    let (found, most) = (found.try_into().unwrap_or(u64::MAX), most.try_into().unwrap_or(u64::MAX));
+    if found > most {
+        return Err(GraphError::OverLimit { limit, found, most });
+    }
+    Ok(())
 }
 
 /// The node an entry describes, its operands' numbers taken as ids: nodes are added in the
@@ -187,8 +245,9 @@ fn entry(node: &Node, number: &BTreeMap<NodeId, u32>) -> Result<Entry, GraphErro
 
 #[cfg(test)]
 mod tests {
-    use super::{FORMAT, canonical, graph_hash, read};
+    use super::{FORMAT, ReadLimits, canonical, graph_hash, read, read_with};
     use crate::error::GraphError;
+    use crate::error::Limit;
     use crate::error::Requirement;
     use crate::graph::Graph;
     use crate::graph::NodeId;
@@ -370,5 +429,61 @@ mod tests {
                 operand: NodeId::from_index(0)
             }),
         );
+    }
+
+    /// A graph of three nodes: an extrusion of four vertices, a pattern of seven, a union.
+    fn three_nodes() -> Result<Vec<u8>, GraphError> {
+        let mut graph = Graph::new();
+        let square = vec![[1.0, 0.0], [2.0, 0.0], [2.0, 1.0], [1.0, 1.0]];
+        let e = graph.add(Node::Extrusion(Extrusion::new(square, 0.0, 1.0)))?;
+        let p = graph.add(Node::CircularPattern(CircularPattern::new(e, 7)))?;
+        let root = graph.add(Node::Union(Union::new(vec![e, p])))?;
+        canonical(&graph, root)
+    }
+
+    #[test]
+    fn each_limit_takes_its_most_and_refuses_one_more() -> Result<(), GraphError> {
+        let bytes = three_nodes()?;
+        let size = u64::try_from(bytes.len()).unwrap_or(u64::MAX);
+        let at =
+            ReadLimits { bytes: bytes.len(), nodes: 3, profile_vertices: 4, pattern_copies: 7 };
+        read_with(&bytes, &at)?;
+        let cases = [
+            (ReadLimits { bytes: bytes.len() - 1, ..at }, Limit::Bytes, size, size - 1),
+            (ReadLimits { nodes: 2, ..at }, Limit::Nodes, 3, 2),
+            (ReadLimits { profile_vertices: 3, ..at }, Limit::ProfileVertices, 4, 3),
+            (ReadLimits { pattern_copies: 6, ..at }, Limit::PatternCopies, 7, 6),
+        ];
+        for (limits, limit, found, most) in cases {
+            assert_eq!(
+                read_with(&bytes, &limits).err(),
+                Some(GraphError::OverLimit { limit, found, most }),
+                "{limit:?}",
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn read_takes_the_default_limits() {
+        let mut big = vec![b' '; ReadLimits::DEFAULT.bytes + 1];
+        big.splice(0..2, *b"{}");
+        let most = u64::try_from(ReadLimits::DEFAULT.bytes).unwrap_or(u64::MAX);
+        assert_eq!(
+            read(&big).err(),
+            Some(GraphError::OverLimit { limit: Limit::Bytes, found: most + 1, most }),
+        );
+    }
+
+    /// Nesting a parser descends into, deeper than any graph's: refused, not overflowing the
+    /// stack.
+    #[test]
+    fn deep_nesting_is_refused() {
+        for open in [b"[", b"{"] {
+            let deep = open.repeat(1_000_000);
+            assert!(matches!(read(&deep), Err(GraphError::Deserialization { .. })));
+        }
+        let nested = format!(r#"{{"format":1,"nodes":{}"#, "[".repeat(100_000));
+        assert!(matches!(read(nested.as_bytes()), Err(GraphError::Deserialization { .. })));
     }
 }
