@@ -140,3 +140,21 @@ nearest point took 0.18 ms, from 10 ms; building a ruled surface's two maps, 84 
   none. Requiring the knot to be no farther keeps a point whose nearest lies on an edge
   off the corner: without it, a search of tolerance 10⁻² gave 37 wrong signs about a
   triangle, with it 2, both from the coarse nearest point itself.
+
+## Amendment (2026-10-24, scalars and templates)
+
+The human decided, of three forms proposed:
+
+- Scalars are nodes of a kind of their own: a parameter, named, with its value, and an
+  expression in the language of ADR-0027 whose names are its operand parameters'. Every
+  number a node holds is a value: a number, or a scalar node it refers to, resolved before
+  evaluation. The canonical format's version becomes 3, and pinned hashes change.
+- A template is the user's code, a `Template` trait whose procedure builds a subgraph from
+  parameters. stampo provides a composite node naming the template and the subgraph's
+  root, so that the subgraph is one node from outside, for sources, hashing and
+  representability; expanding a template is building it again with other parameters.
+- Not taken: templates written as data, numbers in them expressions, expanded into graphs
+  of numbers, which would make every node generic over its number; and templates as code
+  with no expressions, which would leave no parameters in a graph.
+
+Scalars flowing through the graph is also how sensitivities will (ADR-0015).

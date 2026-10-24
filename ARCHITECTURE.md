@@ -170,8 +170,10 @@ its last user and copied for the others.
 
 A device part (an impeller) is a template: a composite node whose subgraph is built from
 generic nodes, and which behaves as one node from outside. The procedure that builds the
-subgraph from parameters is the user's; stampo provides the mechanism only: defining a
-composite node, expanding it, and passing parameters in. A new device is a new template; a
+subgraph from parameters is the user's, code implementing the `Template` trait; stampo
+provides the mechanism only: the composite node, naming the template and its subgraph's
+root, building the subgraph again with other parameters, and passing parameters in as
+scalar nodes, to which every number a node holds may refer (ADR-0012). A new device is a new template; a
 new generic node is added only when a template cannot express the shape.
 
 ### 4.3 Representability
