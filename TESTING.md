@@ -79,7 +79,10 @@ cargo +nightly fuzz run --fuzz-dir fuzz -a -O <target> fuzz/corpus/<target> fuzz
 A target whose input has a grammar keeps a dictionary of its tokens at
 `fuzz/<target>.dict`, passed by `-dict`, and committed; a target without one leaves
 `-dict` out. Without its dictionary `read_graph` reached no node in 60 s (2026-10-22).
-Enforced by **nothing**.
+`read_graph`'s dictionary keeps step with the format: a test in
+`crates/stampo-param/tests/seeds.rs` checks that it opens a document of the current
+`FORMAT` and names every kind of node, and that the seeds hold every kind (ADR-0006); a
+new kind breaks the test's `match` until it is listed. Other dictionaries, **nothing**.
 
 A target whose accepted inputs are rare also keeps seeds at `fuzz/seeds/<target>/`,
 committed, and passed after the corpus, so that libFuzzer starts from them and writes only

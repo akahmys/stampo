@@ -58,3 +58,12 @@ graphs written by `canonical`, committed at `fuzz/seeds/<target>/` and passed af
 corpus, so that libFuzzer writes only into the corpus. A test in `stampo-param` checks
 that each seed is read as accepted and is canonical. With six seeds, 21 of 1919 inputs
 were accepted in 60 s, and the seeds' directory was left as it was.
+
+## Amendment (2026-10-24, the dictionary keeps step)
+
+The fourth retrospective found `read_graph`'s dictionary still opening a document of
+format 1, with no token for curves, after format 2 came. The human decided that a test in
+`crates/stampo-param/tests/seeds.rs` checks it: a token opens a document of the current
+`FORMAT`, a token starts each kind of node, and the seeds hold every kind; the kinds are
+listed beside an exhaustive `match`, which a new kind breaks. The format's token set back
+to 1, the law's token removed, and the law's seed replaced by a cylinder's each failed it.
