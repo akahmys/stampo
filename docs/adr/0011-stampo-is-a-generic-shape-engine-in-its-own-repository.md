@@ -34,3 +34,11 @@ winding number) among stampo's operations, while its scope gave importing meshes
 `colino`, which already converts meshes to narrow-band SDFs on brodo's tree. The human
 decided that converting a mesh to an SDF is `colino`'s alone: stampo does not implement it
 and does not depend on `colino`.
+
+## Amendment (2026-10-24)
+
+The owner asked that brodo's progress be checked from time to time. Each unit of work
+starts by comparing brodo's remote `HEAD` with the pinned `rev`; if it moved, brodo's
+ROADMAP.md §1, CHANGELOG.md and ADR index are read, its documents only, and what bears on
+stampo is recorded in ROADMAP.md §1 (PLANNING.md §1). The pin is raised by a change of its
+own (ADR-0005).

@@ -13,7 +13,9 @@ side, `colino` takes no STEP.
 Measured for this record (2026-10-22):
 
 - `colino`'s public `Mesh` (brodo at the pinned `rev`, `crates/colino/src/mesh.rs`) holds
-  vertices, triangles and the file's unit; no group per triangle.
+  vertices, triangles and the file's unit; no group per triangle. Since then (brodo's
+  CHANGELOG, Unreleased, read 2026-10-24) it gains a group per triangle; option a1 was not
+  revisited.
 - crates.io lists `truck-stepio` 0.3.0 under Apache-2.0, described as reading and writing
   STEP. How well it reads is not measured; its source is not read yet.
 - `UNTRUSTED_INPUT` in `scripts/audit/project.py` names crates, not modules.

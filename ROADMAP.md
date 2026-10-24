@@ -9,11 +9,15 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the second retrospective: `scripts/audit/edit_all.py` for edits of several
-  replacements (ADR-0022), and `claude_guard.py` blocking writes under cargo's copies of
-  other projects (ADR-0003); ADR-0004 amended.
+- **Done**: each unit starts by checking brodo's progress, its documents only (ADR-0011
+  amended, PLANNING.md §1); checked once.
 - **Next**: ADR-0024 accepted as the owner chose (a1, a2, b, c1) with its check; seeds for
   `read_graph` (ADR-0006); then M0's fuzz round and version 0.1.0.
+- **brodo** (checked 2026-10-24): pinned at `f27b1f2`, between v0.2.0 and v0.3.0; its
+  `HEAD` is `7b3d5ec`, v0.3.0 tagged 2026-10-22. Hermite data as a brodo format (its
+  ADR-0032) is in, unreleased, for its 0.4.0, which ADR-0020's implementation waits on.
+  `colino`'s `Mesh` gains a group per triangle (its ADR-0030); `colino` takes no STEP (its
+  ADR-0031).
 - **Unresolved problems**:
   - An error brodo raises while a node's grid is built does not name the node
     (ARCHITECTURE.md §7): no test makes brodo fail there yet.
