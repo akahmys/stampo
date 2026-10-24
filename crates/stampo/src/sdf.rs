@@ -44,25 +44,30 @@ fn polygon_to<T: Scalar>(
 ) -> T {
     let [x, y] = p;
     let (zero, one) = (T::zero(), T::from_f64(1.0));
-    let mut nearest: Option<T> = None;
+    let mut nearest = T::from_f64(f64::INFINITY);
     let mut inside = false;
-    for (a, b) in profile.iter().zip(profile.iter().cycle().skip(1)) {
-        let [ax, ay] = a.map(T::from_f64);
-        let [bx, by] = b.map(T::from_f64);
+    // The edges from the last vertex round to it, each vertex converted once: their order
+    // changes neither the least squared distance nor the parity of the crossings.
+    let Some(mut a) = profile.last() else {
+        return nearest;
+    };
+    let (mut ax, mut ay) = (T::from_f64(a[0]), T::from_f64(a[1]));
+    for b in profile {
+        let (bx, by) = (T::from_f64(b[0]), T::from_f64(b[1]));
         let (ex, ey, wx, wy) = (bx - ax, by - ay, x - ax, y - ay);
         if surface(a, b) {
             // The nearest point of the edge: the projection, clamped to the edge's ends.
             let t = ((wx * ex + wy * ey) / (ex * ex + ey * ey)).larger(zero).smaller(one);
             let (dx, dy) = (wx - ex * t, wy - ey * t);
-            let squared = dx * dx + dy * dy;
-            nearest = Some(nearest.map_or(squared, |n| n.smaller(squared)));
+            nearest = nearest.smaller(dx * dx + dy * dy);
         }
         // A ray from p towards +x crosses the edge: once per crossing, the even-odd rule.
         if (ay > y) != (by > y) && x < ax + (y - ay) * ex / ey {
             inside = !inside;
         }
+        (a, ax, ay) = (b, bx, by);
     }
-    let distance = nearest.map_or(T::from_f64(f64::INFINITY), Scalar::square_root);
+    let distance = nearest.square_root();
     if inside { -distance } else { distance }
 }
 
