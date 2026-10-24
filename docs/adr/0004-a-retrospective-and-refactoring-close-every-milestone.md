@@ -55,6 +55,14 @@ profile; a planned break that did not make its defect, which `break_once.py` rep
 meant; scripted edits stopping halfway, answered by `edit_all.py` (ADR-0022); and a write
 in cargo's copy of brodo, answered by `claude_guard.py` (ADR-0003).
 
+## Amendment (2026-10-24, the third retrospective)
+
+Its five lines: the wall thickness's opening, found by working out a precondition first,
+and a test-found ambiguity (`Source::Beyond`) and bracket (the nearest point), each caught
+as the rules mean; a change of design committed without its ADR, answered by the
+commit-msg hook (ADR-0003); and a plan approved on an unmarked claim about an outside API,
+answered by listing such APIs in plans (ADR-0023).
+
 ## Amendment (2026-10-24, the dev profile)
 
 The determinism test took 5 to 12 s on the same code, with the machine's load averages at

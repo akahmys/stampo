@@ -20,6 +20,12 @@ The human decided (PLANNING.md §5):
 - A plan's check states, worked out, what makes each test's property hold, and the test
   each break is expected to fail.
 
+## Amendment (2026-10-24)
+
+The third retrospective found a plan approved on an unmarked claim about brodo's API (that
+a second field could follow a grid's edits). The human decided that a plan lists each
+outside API it relies on, its signature quoted as read before the plan goes to the human.
+
 ## Consequences
 
 Enforced by nothing; the next retrospective counts what slips through.

@@ -4,6 +4,8 @@
 1. The message is in English (AGENTS.md writing rule 6).
 2. A change to a rule carries its record (AGENTS.md, "Changing the rules"): when a staged
    file states or enforces a rule, the message names an ADR and an ADR is staged too.
+3. A change to the design does as well (PLANNING.md §2): when ARCHITECTURE.md is staged,
+   the message names an ADR and an ADR is staged (ADR-0004, the third retrospective).
 """
 
 import re
@@ -17,6 +19,8 @@ RULE_FILES = re.compile(
     r"|^(clippy|rustfmt|rust-toolchain|deny)\.toml$|^\.betterleaks\.toml$"
     r"|^scripts/(audit|hooks)/|^\.claude/settings\.json$|^\.cargo/config\.toml$"
 )
+# The design, which changes through an ADR first (PLANNING.md §2).
+DESIGN_FILES = re.compile(r"^ARCHITECTURE\.md$")
 # A lint level in Cargo.toml is a rule too.
 LINT_LEVEL = re.compile(r'^[+-]\s*[\w:]+\s*=\s*"(allow|warn|deny|forbid)"', re.MULTILINE)
 
@@ -35,13 +39,15 @@ def main() -> int:
     rules = [f for f in staged if RULE_FILES.search(f)]
     if LINT_LEVEL.search(git("diff", "--cached", "-U0", "--", "Cargo.toml")):
         rules.append("Cargo.toml (a lint level)")
-    if not rules:
+    design = [f for f in staged if DESIGN_FILES.search(f)]
+    if not rules and not design:
         return 0
     adr_staged = any(f.startswith("docs/adr/0") for f in staged)
     if not ADR_NAME.search(message) or not adr_staged:
+        what = "a rule (" + ", ".join(rules) + ")" if rules else "the design (ARCHITECTURE.md)"
         print(
-            "commit-msg: this changes a rule (" + ", ".join(rules) + "), so the message must "
-            "name an ADR and an ADR must be staged (AGENTS.md, \"Changing the rules\").",
+            "commit-msg: this changes " + what + ", so the message must name an ADR and an "
+            "ADR must be staged (AGENTS.md, \"Changing the rules\"; PLANNING.md §2).",
             file=sys.stderr,
         )
         return 1

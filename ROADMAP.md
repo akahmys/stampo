@@ -9,12 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: a curve's point nearest a given one, `stampo::curve::nearest`: samples, every
-  local minimum bracketed by its neighbours and narrowed by golden-section search (no
-  derivative; the plan's Newton step left out), within a bound of steps. A circle's and a
-  polyline's nearest points match their references within 10^-9.
-- **Next**: the retrospective, due (five units); then profiles referring to curves (unit
-  C, a new format version); Q4 is the owner's before templates.
+- **Done**: the third retrospective: ARCHITECTURE.md's changes name and stage an ADR,
+  checked by the commit-msg hook (ADR-0003); plans list the outside APIs they rely on
+  (ADR-0023); ADR-0004 amended.
+- **Next**: profiles referring to curves (unit C, a new format version, the impeller's
+  hash changed by ADR); Q4 is the owner's before templates.
 - **brodo** (checked 2026-10-24): pinned at `f27b1f2`, between v0.2.0 and v0.3.0; its
   `HEAD` is `7b3d5ec`, v0.3.0 tagged 2026-10-22. Hermite data as a brodo format (its
   ADR-0032) is in, unreleased, for its 0.4.0, which ADR-0020's implementation waits on.
@@ -34,19 +33,7 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - The plan's method for the minimum wall thickness, a ball's opening, would have
-    reported every convex edge of a thick shape (392 voxels on an 8 × 8 × 4 box); working
-    out the test's precondition first (ADR-0023) found it before any code.
-  - That change of method was written into ARCHITECTURE.md and committed without its ADR
-    (PLANNING.md §2); ADR-0025 followed in the next commit.
-  - The source field's plan put the sources on the SDF's topology; brodo's `Grid` gives no
-    remap of its edits, found by reading its API before code: a grid of its own instead.
-  - What `Source::Beyond` meant was left open: a voxel in a leaf but clamped to the band
-    named a shape in one path and nothing in another, until the test showed it.
-  - The nearest point's first version bracketed only the best sample, within its span:
-    a minimum across a span's end or a closed curve's seam was missed, as the circle's and
-    the polyline's tests showed.
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 

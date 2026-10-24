@@ -147,6 +147,37 @@ CLAUDE_GUARD = HOOKS / "claude_guard.py"
 
 
 CLAUDE_GUARD_CASES = 23
+COMMIT_MSG_CASES = 4
+
+
+def commit_msg_cases() -> list:
+    """`commit_msg_check.py` on staged changes with a known answer, in a scratch repository:
+    a change to ARCHITECTURE.md without an ADR named and staged is refused (PLANNING.md §2)."""
+    failures = []
+    with tempfile.TemporaryDirectory() as tmp:
+        repo = Path(tmp)
+        run = lambda *args: subprocess.run(args, cwd=repo, capture_output=True, text=True)
+        run("git", "init", "-q")
+        (repo / "ARCHITECTURE.md").write_text("design\n")
+        (repo / "notes.md").write_text("notes\n")
+        (repo / "docs" / "adr").mkdir(parents=True)
+        (repo / "docs" / "adr" / "0001-x.md").write_text("record\n")
+        message = repo / "message"
+        cases = [
+            (["notes.md"], "Change notes", PASSED),
+            (["ARCHITECTURE.md"], "Change the design", 1),
+            (["ARCHITECTURE.md"], "Change the design (ADR-0001)", 1),
+            (["ARCHITECTURE.md", "docs/adr/0001-x.md"], "Change the design (ADR-0001)", PASSED),
+        ]
+        for staged, text, expected in cases:
+            run("git", "reset", "-q")
+            run("git", "add", *staged)
+            message.write_text(text + "\n")
+            got = subprocess.run([sys.executable, str(HOOKS / "commit_msg_check.py"), str(message)],
+                                 cwd=repo, capture_output=True, text=True).returncode
+            if got != expected:
+                failures.append(f"commit_msg_check: {staged} with {text!r} gave {got}, not {expected}")
+    return failures
 
 
 def claude_guard_cases() -> list:
@@ -186,13 +217,13 @@ def main() -> int:
         listing = Path(tmp) / "forbidden-sources"
         listing.write_text("# a comment\n" + LISTED + "\n")
         failures = guard_cases(listing) + list_cases(listing, Path(tmp)) + scan_cases(Path(tmp))
-    pushes = claude_guard_cases()
+    pushes = claude_guard_cases() + commit_msg_cases()
     if failures or pushes:
         print("\n".join(f"  FAIL: provenance_guard: {f}" for f in failures))
         print("\n".join(f"  FAIL: {f}" for f in pushes))
         return 1
     total = len(local_cases()) + len(copyleft_cases()) + LIST_CASES
-    print(f"  PASS ({total} cases, and {CLAUDE_GUARD_CASES} for claude_guard)")
+    print(f"  PASS ({total} cases, {CLAUDE_GUARD_CASES} for claude_guard, {COMMIT_MSG_CASES} for commit_msg_check)")
     return 0
 
 

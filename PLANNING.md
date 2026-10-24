@@ -60,6 +60,8 @@ Before a structural change, state:
 
 Every claim the plan makes about anything outside the repository (a library, a format, a
 file, a standard) is marked **verified**, with where it was looked up, or **unverified**.
+The plan lists each outside API it relies on, with its signature quoted as read before the
+plan is put to the human: a type's constructors, the method used, what it returns.
 No decision rests on an unverified claim; it is verified first, or the decision waits
 (ADR-0023). Enforced by **nothing**.
 

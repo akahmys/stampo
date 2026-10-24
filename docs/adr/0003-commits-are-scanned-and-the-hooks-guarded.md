@@ -62,3 +62,10 @@ The second retrospective found a `touch` on a file in cargo's copy of brodo, mad
 measuring. The human decided that `claude_guard.py` blocks a shell command writing under
 `.cargo/git/checkouts` or `.cargo/registry` (touch, rm, mv, cp, sed -i, a redirection and
 the like), with cases in the self-test; a command written another way can pass.
+
+## Amendment (2026-10-24, the design)
+
+The third retrospective found a change to ARCHITECTURE.md committed without its ADR. The
+human decided that `commit_msg_check.py` treats ARCHITECTURE.md as it treats a rule file:
+its change names an ADR and stages one. The self-test runs it on four staged changes in a
+scratch repository; with the check removed, two of them failed.
