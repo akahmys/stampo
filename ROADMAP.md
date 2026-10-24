@@ -9,10 +9,10 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: ADR-0024 accepted (a1, a2, b, c1): TESTING.md T10, an item in every
-  milestone's checklist, and the audit failing when the normal build reaches `png`.
-- **Next**: seeds for `read_graph`, committed (ADR-0006); then M0's input boundary review,
-  fuzz round and version 0.1.0.
+- **Done**: six seeds for `read_graph` committed at `fuzz/seeds/read_graph/`, passed after
+  the corpus (TESTING.md §3, ADR-0006 amended); a test keeps each read and canonical.
+- **Next**: M0's input boundary review (TESTING.md T10), its fuzz round (900 s) and
+  version 0.1.0.
 - **brodo** (checked 2026-10-24): pinned at `f27b1f2`, between v0.2.0 and v0.3.0; its
   `HEAD` is `7b3d5ec`, v0.3.0 tagged 2026-10-22. Hermite data as a brodo format (its
   ADR-0032) is in, unreleased, for its 0.4.0, which ADR-0020's implementation waits on.
@@ -26,14 +26,12 @@ History is in git.
     metres is a thousand times larger, with no error.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
-  - `read_graph` accepted none of its corpus (1956 inputs after 60 s, 2026-10-24): it
-    checks nothing past refusals, a finding by TESTING.md T6. Seeding it with graphs
-    written by `canonical` would reach the rest; committing seeds is the owner's choice
-    (ADR-0006 keeps the corpus out of the repository).
+  - `read_graph` accepted 21 of 1919 inputs in 60 s from its six seeds (2026-10-24): few,
+    though no longer none.
   - `read_graph`'s memory reached about 0.9 GB in 60 s, half the 2 GB limit of a 900 s
     run; its inputs are at most 4096 bytes, so the reader's limits do not bound it.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 1 (at most 5)
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 

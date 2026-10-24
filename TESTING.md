@@ -73,13 +73,19 @@ bench = false
 Each target, from the root:
 
 ```bash
-cargo +nightly fuzz run --fuzz-dir fuzz -a -O <target> -- -dict=fuzz/<target>.dict -max_total_time=900 -timeout=60 -rss_limit_mb=2048
+cargo +nightly fuzz run --fuzz-dir fuzz -a -O <target> fuzz/corpus/<target> fuzz/seeds/<target> -- -dict=fuzz/<target>.dict -max_total_time=900 -timeout=60 -rss_limit_mb=2048
 ```
 
 A target whose input has a grammar keeps a dictionary of its tokens at
 `fuzz/<target>.dict`, passed by `-dict`, and committed; a target without one leaves
 `-dict` out. Without its dictionary `read_graph` reached no node in 60 s (2026-10-22).
 Enforced by **nothing**.
+
+A target whose accepted inputs are rare also keeps seeds at `fuzz/seeds/<target>/`,
+committed, and passed after the corpus, so that libFuzzer starts from them and writes only
+into the corpus; a test checks that each seed is still read as accepted (ADR-0006).
+`read_graph`'s six seeds raised its coverage from 1642 to 2087 and its accepted inputs from
+none to 21 in 60 s (2026-10-24).
 
 `-a` keeps debug assertions on, so an overflow is a finding rather than a wrapped value. A
 finding is a non-zero exit and an input written under `fuzz/artifacts/<target>/`.

@@ -49,3 +49,12 @@ records it by amending this record. The corpus and findings are not committed.
 The first retrospective found that `read_graph`'s first run reached no node, so it had
 checked nothing past refusals. A run's report states how many inputs of its corpus are
 read as accepted; none is a finding (TESTING.md T6).
+
+## Amendment (2026-10-24, seeds)
+
+`read_graph` accepted none of its corpus in 60 s, even with its dictionary. The human
+decided that a target whose accepted inputs are rare keeps seeds, apart from the corpus:
+graphs written by `canonical`, committed at `fuzz/seeds/<target>/` and passed after the
+corpus, so that libFuzzer writes only into the corpus. A test in `stampo-param` checks
+that each seed is read as accepted and is canonical. With six seeds, 21 of 1919 inputs
+were accepted in 60 s, and the seeds' directory was left as it was.
