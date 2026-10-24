@@ -80,17 +80,23 @@ fn region_centre(settings: &Settings, origin: Coord) -> [f64; 3] {
     origin.map(|o| (f64::from(o) + 4.0) * settings.voxel_size())
 }
 
+/// How many leaf-sized regions hold a voxel centre in `bounds`: what rasterizing `bounds`
+/// considers, counted without allocating; at most `u64::MAX`.
+pub(crate) fn region_count(
+    node: NodeId,
+    bounds: &Bounds,
+    settings: &Settings,
+) -> Result<u64, EvalError> {
+    let axes = region_ranges(node, bounds, settings)?;
+    Ok(axes.iter().fold(1_u64, |n, (lo, hi)| {
+        let along = u64::try_from(hi - lo + 1).unwrap_or(0);
+        n.saturating_mul(along)
+    }))
+}
+
 /// The origins of the leaf-sized regions holding a voxel centre in `bounds`, z slowest.
 fn regions(node: NodeId, bounds: &Bounds, settings: &Settings) -> Result<Vec<Coord>, EvalError> {
-    let mut axes = [(0, -1); 3];
-    for (axis, (lo, hi)) in axes.iter_mut().zip(bounds.lo.into_iter().zip(bounds.hi)) {
-        // Voxel i's centre is (i + ½)·h: the first and last whose centre lies in [lo, hi].
-        let h = settings.voxel_size();
-        let first = index(node, (lo / h - 0.5).ceil())?;
-        let last = index(node, (hi / h - 0.5).floor())?;
-        *axis = (first.div_euclid(LEAF_EDGE), last.div_euclid(LEAF_EDGE));
-    }
-    let [(x0, x1), (y0, y1), (z0, z1)] = axes;
+    let [(x0, x1), (y0, y1), (z0, z1)] = region_ranges(node, bounds, settings)?;
     let mut origins = Vec::new();
     for z in z0..=z1 {
         for y in y0..=y1 {
@@ -100,6 +106,24 @@ fn regions(node: NodeId, bounds: &Bounds, settings: &Settings) -> Result<Vec<Coo
         }
     }
     origins.into_iter().map(|o| origin(node, o)).collect()
+}
+
+/// Along each axis, the first and last region holding a voxel centre in `bounds`, in
+/// leaf-sized steps; the last before the first where none does.
+fn region_ranges(
+    node: NodeId,
+    bounds: &Bounds,
+    settings: &Settings,
+) -> Result<[(i64, i64); 3], EvalError> {
+    let mut axes = [(0, -1); 3];
+    for (axis, (lo, hi)) in axes.iter_mut().zip(bounds.lo.into_iter().zip(bounds.hi)) {
+        // Voxel i's centre is (i + ½)·h: the first and last whose centre lies in [lo, hi].
+        let h = settings.voxel_size();
+        let first = index(node, (lo / h - 0.5).ceil())?;
+        let last = index(node, (hi / h - 0.5).floor())?;
+        *axis = (first.div_euclid(LEAF_EDGE), last.div_euclid(LEAF_EDGE));
+    }
+    Ok(axes)
 }
 
 /// A voxel index, if `value` is one brodo can hold.

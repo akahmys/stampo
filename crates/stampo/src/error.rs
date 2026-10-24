@@ -36,6 +36,17 @@ pub enum EvalError {
         /// The tile's origin.
         origin: Coord,
     },
+    /// The shapes would consider more leaf-sized regions than the settings allow; found
+    /// before anything is allocated.
+    #[error("node {node}: {regions} regions, past the settings' {most}")]
+    OverBudget {
+        /// The node whose regions passed the budget.
+        node: NodeId,
+        /// The regions counted up to it.
+        regions: u64,
+        /// The most the settings allow.
+        most: u64,
+    },
     /// brodo refused an edit of the grid.
     #[error(transparent)]
     Grid(#[from] GridError),

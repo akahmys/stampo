@@ -18,11 +18,16 @@ pub struct Settings {
     voxel_size: f64,
     band: u32,
     unit: Unit,
+    max_regions: u64,
 }
 
 impl Settings {
     /// The band's half-width when none is chosen, in voxels.
     pub const DEFAULT_BAND: u32 = 3;
+
+    /// The most leaf-sized regions an evaluation considers, all its shapes together, when
+    /// none is chosen: 2²², about 48 MB of their origins alone.
+    pub const DEFAULT_MAX_REGIONS: u64 = 1 << 22;
 
     /// Settings of voxels `voxel_size` wide and a band `band` voxels each side of the
     /// surface, lengths in `unit`.
@@ -42,7 +47,7 @@ impl Settings {
         if band == 0 {
             return Err(invalid("band", Requirement::Positive));
         }
-        let settings = Self { voxel_size, band, unit };
+        let settings = Self { voxel_size, band, unit, max_regions: Self::DEFAULT_MAX_REGIONS };
         if !<f32 as Scalar>::from_f64(settings.band_width()).is_finite() {
             return Err(EvalError::BandNotFinite);
         }
@@ -53,6 +58,27 @@ impl Settings {
     #[must_use]
     pub const fn voxel_size(&self) -> f64 {
         self.voxel_size
+    }
+
+    /// These settings, allowing at most `most` leaf-sized regions to an evaluation.
+    ///
+    /// # Errors
+    ///
+    /// [`EvalError::InvalidSetting`] if `most` is zero.
+    pub const fn with_max_regions(self, most: u64) -> Result<Self, EvalError> {
+        if most == 0 {
+            return Err(EvalError::InvalidSetting {
+                setting: "max_regions",
+                requirement: Requirement::Positive,
+            });
+        }
+        Ok(Self { max_regions: most, ..self })
+    }
+
+    /// The most leaf-sized regions an evaluation considers, all its shapes together.
+    #[must_use]
+    pub const fn max_regions(&self) -> u64 {
+        self.max_regions
     }
 
     /// The unit of length.

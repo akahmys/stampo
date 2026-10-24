@@ -41,9 +41,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use brodo::grid::Grid;
 use brodo::meta::GridMeta;
-use stampo_param::{
-    Cylinder, Extrusion, FORMAT, Graph, GraphError, Node, NodeId, Revolution, graph_hash,
-};
+use stampo_param::{FORMAT, Graph, GraphError, Node, NodeId, graph_hash};
 
 use crate::transform::Rotation;
 
@@ -90,15 +88,26 @@ pub fn evaluate(graph: &Graph, root: NodeId, settings: &Settings) -> Result<Sdf,
 fn sdf_grid(graph: &Graph, root: NodeId, settings: &Settings) -> Result<Grid<f32>, EvalError> {
     let root = (root, 0.0_f64.to_bits());
     let mut uses = uses(graph, root)?;
+    within_budget(graph, &uses, settings)?;
     let mut grids = BTreeMap::new();
     let order: Vec<Instance> = uses.keys().copied().collect();
     for (id, bits) in order {
         let angle = f64::from_bits(bits);
         let node = graph.get(id)?;
         let grid = match node {
-            Node::Cylinder(cylinder) => rasterize_cylinder(id, cylinder, angle, settings)?,
-            Node::Extrusion(extrusion) => rasterize_extrusion(id, extrusion, angle, settings)?,
-            Node::Revolution(revolution) => rasterize_revolution(id, revolution, angle, settings)?,
+            Node::Cylinder(c) => {
+                let (r, z_min, z_max) = (c.radius(), c.z_min(), c.z_max());
+                rasterize_turned(id, node, angle, settings, |p| sdf::cylinder(p, r, z_min, z_max))?
+            }
+            Node::Extrusion(e) => {
+                let (profile, z_min, z_max) = (e.profile(), e.z_min(), e.z_max());
+                let phi = |p| sdf::extrusion(p, profile, z_min, z_max);
+                rasterize_turned(id, node, angle, settings, phi)?
+            }
+            Node::Revolution(r) => {
+                let profile = r.profile();
+                rasterize_turned(id, node, angle, settings, |p| sdf::revolution(p, profile))?
+            }
             Node::Union(_) | Node::CircularPattern(_) => {
                 let mut parts = parts(node, angle).into_iter();
                 let first = parts.next().ok_or(GraphError::UnknownNode(id))?;
@@ -158,44 +167,53 @@ fn take(
     Ok(grid.ok_or(missing)?)
 }
 
-/// Rasterizes `phi`, a node's signed distance, with its box `bounds`, both turned by
-/// `angle`.
-fn rasterize_turned(
-    id: NodeId,
-    bounds: &raster::Bounds,
-    angle: f64,
+/// Refuses, before anything is allocated, an evaluation whose shapes would consider more
+/// leaf-sized regions in all than the settings allow: each shape instance counted once, in
+/// its turned box, as rasterizing it would.
+fn within_budget(
+    graph: &Graph,
+    uses: &BTreeMap<Instance, usize>,
     settings: &Settings,
-    phi: impl Fn([f64; 3]) -> f64 + Sync,
-) -> Result<Grid<f32>, EvalError> {
-    let rotation = Rotation::about_z(angle);
-    raster::rasterize(id, &rotation.bounds(bounds), settings, |p| phi(rotation.invert(p)))
+) -> Result<(), EvalError> {
+    let mut regions = 0_u64;
+    for (id, bits) in uses.keys() {
+        let Some(bounds) = shape_bounds(graph.get(*id)?, settings) else {
+            continue;
+        };
+        let turned = Rotation::about_z(f64::from_bits(*bits)).bounds(&bounds);
+        regions = regions.saturating_add(raster::region_count(*id, &turned, settings)?);
+        if regions > settings.max_regions() {
+            return Err(EvalError::OverBudget { node: *id, regions, most: settings.max_regions() });
+        }
+    }
+    Ok(())
 }
 
-/// A cylinder turned by `angle`, rasterized into its band.
-fn rasterize_cylinder(
-    id: NodeId,
-    cylinder: &Cylinder,
-    angle: f64,
-    settings: &Settings,
-) -> Result<Grid<f32>, EvalError> {
+/// The box outside which a shape's distance is at least the band's half-width, unturned;
+/// none for a union or a pattern, which rasterize nothing of their own.
+fn shape_bounds(node: &Node, settings: &Settings) -> Option<raster::Bounds> {
     let band = settings.band_width();
-    let (r, z_min, z_max) = (cylinder.radius(), cylinder.z_min(), cylinder.z_max());
-    let reach = r + band;
-    let bounds =
-        raster::Bounds { lo: [-reach, -reach, z_min - band], hi: [reach, reach, z_max + band] };
-    rasterize_turned(id, &bounds, angle, settings, |p| sdf::cylinder(p, r, z_min, z_max))
+    let (lo, hi, z_min, z_max) = match node {
+        Node::Cylinder(c) => ([-c.radius(); 2], [c.radius(); 2], c.z_min(), c.z_max()),
+        Node::Extrusion(e) => {
+            let (lo, hi) = profile_box(e.profile());
+            (lo, hi, e.z_min(), e.z_max())
+        }
+        Node::Revolution(r) => {
+            let ([_, z_min], [rho, z_max]) = profile_box(r.profile());
+            let rho = rho.max(0.0);
+            ([-rho; 2], [rho; 2], z_min, z_max)
+        }
+        Node::Union(_) | Node::CircularPattern(_) => return None,
+    };
+    Some(raster::Bounds {
+        lo: [lo[0] - band, lo[1] - band, z_min - band],
+        hi: [hi[0] + band, hi[1] + band, z_max + band],
+    })
 }
 
-/// An extrusion turned by `angle`, rasterized into its band: its box is the profile's,
-/// grown by the band.
-fn rasterize_extrusion(
-    id: NodeId,
-    extrusion: &Extrusion,
-    angle: f64,
-    settings: &Settings,
-) -> Result<Grid<f32>, EvalError> {
-    let band = settings.band_width();
-    let (profile, z_min, z_max) = (extrusion.profile(), extrusion.z_min(), extrusion.z_max());
+/// The smallest and largest of a profile's coordinates, each axis apart.
+fn profile_box(profile: &[[f64; 2]]) -> ([f64; 2], [f64; 2]) {
     let (mut lo, mut hi) = ([f64::INFINITY; 2], [f64::NEG_INFINITY; 2]);
     for vertex in profile {
         for ((l, h), c) in lo.iter_mut().zip(hi.iter_mut()).zip(vertex) {
@@ -203,31 +221,19 @@ fn rasterize_extrusion(
             *h = h.max(*c);
         }
     }
-    let bounds = raster::Bounds {
-        lo: [lo[0] - band, lo[1] - band, z_min - band],
-        hi: [hi[0] + band, hi[1] + band, z_max + band],
-    };
-    rasterize_turned(id, &bounds, angle, settings, |p| sdf::extrusion(p, profile, z_min, z_max))
+    (lo, hi)
 }
 
-/// A revolution turned by `angle`, rasterized into its band: its box reaches the profile's
-/// largest ρ about the axis, and its range in z, grown by the band.
-fn rasterize_revolution(
+/// Rasterizes `phi`, the signed distance of the shape `node`, in its box, both turned by
+/// `angle`.
+fn rasterize_turned(
     id: NodeId,
-    revolution: &Revolution,
+    node: &Node,
     angle: f64,
     settings: &Settings,
+    phi: impl Fn([f64; 3]) -> f64 + Sync,
 ) -> Result<Grid<f32>, EvalError> {
-    let band = settings.band_width();
-    let profile = revolution.profile();
-    let (mut rho, mut z_min, mut z_max) = (0.0_f64, f64::INFINITY, f64::NEG_INFINITY);
-    for [r, z] in profile {
-        rho = rho.max(*r);
-        z_min = z_min.min(*z);
-        z_max = z_max.max(*z);
-    }
-    let reach = rho + band;
-    let bounds =
-        raster::Bounds { lo: [-reach, -reach, z_min - band], hi: [reach, reach, z_max + band] };
-    rasterize_turned(id, &bounds, angle, settings, |p| sdf::revolution(p, profile))
+    let bounds = shape_bounds(node, settings).ok_or(GraphError::UnknownNode(id))?;
+    let rotation = Rotation::about_z(angle);
+    raster::rasterize(id, &rotation.bounds(&bounds), settings, |p| phi(rotation.invert(p)))
 }

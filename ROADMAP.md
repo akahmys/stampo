@@ -9,15 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: limits on reading a serialized graph (`ReadLimits`): bytes before parsing,
-  nodes, a profile's vertices and a pattern's copies before building; nesting a million
-  deep is refused without overflowing the stack. Each limit broken through `break_once.py`.
-- **Next**: the evaluation budget (`Settings`, 2^22 regions by default); then the review of
-  the input boundary (ADR); and the owner's choice on seeding `read_graph`.
+- **Done**: the evaluation's budget: `Settings::with_max_regions` (2^22 by default);
+  `evaluate` counts each shape instance's regions in its turned box before allocating,
+  refusing past the budget with the node named. Rasterizing and counting share one box per
+  shape. A cylinder of radius 10^6 is refused at once.
+- **Next**: the review of the input boundary (ADR), and the owner's choice on seeding
+  `read_graph`; a retrospective falls due with the next unit.
 - **Unresolved problems**:
-  - The number of regions an evaluation considers, and the copies of a pattern, have no
-    limit: a large node at a small voxel size, or a large count, allocates without bound,
-    before any error. A limit in `Settings` is a decision for the human.
   - An error brodo raises while a node's grid is built does not name the node
     (ARCHITECTURE.md §7): no test makes brodo fail there yet.
   - A profile that crosses itself is not refused, and its distances are then not exact.
@@ -37,7 +35,7 @@ History is in git.
     reported the test that passed.
   - A scripted edit stopped halfway twice: its text occurred also in the tests, then
     `cargo fmt` had reformatted it; done with the Edit tool instead.
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 
