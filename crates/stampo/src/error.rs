@@ -3,7 +3,7 @@
 use brodo::error::{FieldError, MetaError, TreeError};
 use brodo::grid::GridError;
 use brodo::tree::{Coord, TileLevel};
-use stampo_param::{GraphError, NodeId, Requirement};
+use stampo_param::{GraphError, Kind, NodeId, Requirement};
 
 /// A failure to evaluate a shape graph.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -66,6 +66,14 @@ pub enum EvalError {
     NotASolid {
         /// The node.
         node: NodeId,
+    },
+    /// A node is not of the kind asked for.
+    #[error("node {node} is not a {expected:?}")]
+    WrongKind {
+        /// The node.
+        node: NodeId,
+        /// The kind asked for.
+        expected: Kind,
     },
     /// An SDF's grid and its sources' no longer match leaf for leaf, or one operand of a
     /// union keeps sources and the other not.

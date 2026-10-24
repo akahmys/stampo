@@ -96,7 +96,7 @@ is added, and a lookup by an id the graph does not hold is an error, not an inde
 (ADR-0012).
 
 Each node makes one kind of thing (`Kind`): a solid, with a signed distance, a plane
-curve, a law, or a map; `Graph::add` refuses an operand of a kind its node does not take
+curve, a law, a map, or a path, a curve in space; `Graph::add` refuses an operand of a kind its node does not take
 (`GraphError::WrongKind`). A curve is a NURBS: a degree, knots, control points and their
 weights, checked when added (degree at least 1, as many knots as points and degree plus
 one, knots finite and never decreasing over a domain of some length, weights finite and
@@ -109,8 +109,11 @@ point's ρ above zero (`GraphError::InvalidParameter` otherwise), and maps (m′
 meridian's point at m′ turned by θ about z, where dm′ = dm/ρ from the meridian's start: it
 keeps angles, since ds² = dm² + ρ²dθ² = ρ²(dm′² + dθ²). `stampo::map::Meridional` integrates
 m′ span by span by Gauss–Legendre quadrature of 8 points, each interval halved until its
-halves agree with it within 10⁻¹⁴, and inverts it by Newton's method kept in a bracket. A
-curve, a law or a map is evaluated as part of a solid, never as one
+halves agree with it within 10⁻¹⁴, and inverts it by Newton's method kept in a bracket. A path
+(`OnMap`) takes a map, then a plane curve it reads as (m′, θ), and carries the curve into
+space; `stampo::path::Path` gives its points and, by the chain rule through
+du/dm′ = ρ/|C′|, its one-sided derivative. A
+curve, a law, a map or a path is evaluated as part of a solid, never as one
 (`EvalError::NotASolid`); `stampo::curve::point` evaluates a curve by de Boor's algorithm
 on homogeneous points, and
 `stampo::curve::nearest` finds its point nearest a given one: each span sampled evenly,

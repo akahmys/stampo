@@ -30,6 +30,7 @@ pub mod law;
 mod layers;
 pub mod map;
 pub mod mesh;
+pub mod path;
 mod raster;
 pub mod scalar;
 pub mod sdf;
@@ -119,7 +120,7 @@ pub(crate) fn layers(
         let node = graph.get(id)?;
         let tag = tag(node, (id, bits), sourced, &mut table)?;
         let grid = match node {
-            Node::Curve(_) | Node::Law(_) | Node::MeridionalMap(_) => {
+            Node::Curve(_) | Node::Law(_) | Node::MeridionalMap(_) | Node::OnMap(_) => {
                 return Err(EvalError::NotASolid { node: id });
             }
             Node::Cylinder(_) | Node::Extrusion(_) | Node::Revolution(_) => {
@@ -153,7 +154,8 @@ fn tag(
         | Node::CircularPattern(_)
         | Node::Curve(_)
         | Node::Law(_)
-        | Node::MeridionalMap(_) => Ok(Tag::Off),
+        | Node::MeridionalMap(_)
+        | Node::OnMap(_) => Ok(Tag::Off),
         Node::Cylinder(_) | Node::Extrusion(_) | Node::Revolution(_) if sourced => {
             table.push(instance);
             Ok(Tag::On(u32::try_from(table.len()).map_err(|_| EvalError::MeshTooLarge)?))
@@ -171,7 +173,8 @@ fn parts(node: &Node, angle: f64) -> Vec<Instance> {
         | Node::Revolution(_)
         | Node::Curve(_)
         | Node::Law(_)
-        | Node::MeridionalMap(_) => Vec::new(),
+        | Node::MeridionalMap(_)
+        | Node::OnMap(_) => Vec::new(),
         Node::Union(union) => union.operands().iter().map(|id| (*id, angle.to_bits())).collect(),
         Node::CircularPattern(pattern) => (0..pattern.count())
             .map(|k| {
@@ -276,7 +279,8 @@ fn shape_bounds(
         | Node::CircularPattern(_)
         | Node::Curve(_)
         | Node::Law(_)
-        | Node::MeridionalMap(_) => return Ok(None),
+        | Node::MeridionalMap(_)
+        | Node::OnMap(_) => return Ok(None),
     };
     Ok(Some(raster::Bounds {
         lo: [lo[0] - band, lo[1] - band, z_min - band],
@@ -346,7 +350,8 @@ fn rasterize_shape(
         | Node::CircularPattern(_)
         | Node::Curve(_)
         | Node::Law(_)
-        | Node::MeridionalMap(_) => Err(EvalError::NotASolid { node: id }),
+        | Node::MeridionalMap(_)
+        | Node::OnMap(_) => Err(EvalError::NotASolid { node: id }),
     }
 }
 

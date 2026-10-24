@@ -17,7 +17,7 @@ use crate::error::{GraphError, Limit};
 use crate::graph::{Graph, NodeId};
 use crate::law::Law;
 use crate::node::{
-    CircularPattern, Cylinder, Extrusion, MeridionalMap, Node, Profile, Revolution, Union,
+    CircularPattern, Cylinder, Extrusion, MeridionalMap, Node, OnMap, Profile, Revolution, Union,
 };
 
 /// The version of the canonical format. A change of the format raises it.
@@ -117,7 +117,10 @@ pub fn read_with(bytes: &[u8], limits: &ReadLimits) -> Result<(Graph, NodeId), G
                     over(Limit::ProfileVertices, count, limits.profile_vertices)?;
                 }
             }
-            Entry::Cylinder { .. } | Entry::Union { .. } | Entry::MeridionalMap { .. } => {}
+            Entry::Cylinder { .. }
+            | Entry::Union { .. }
+            | Entry::MeridionalMap { .. }
+            | Entry::OnMap { .. } => {}
         }
     }
     let mut graph = Graph::new();
@@ -159,6 +162,9 @@ fn node(entry: Entry) -> Node {
         Entry::MeridionalMap { meridian } => {
             Node::MeridionalMap(MeridionalMap::new(NodeId::from_index(meridian)))
         }
+        Entry::OnMap { map, curve } => {
+            Node::OnMap(OnMap::new(NodeId::from_index(map), NodeId::from_index(curve)))
+        }
         Entry::Law { degree, knots, values: v, weights } => {
             let values = |v: Vec<Bits>| v.into_iter().map(|b| b.0).collect();
             Node::Law(Law::new(degree, values(knots), values(v), values(weights)))
@@ -189,6 +195,7 @@ enum Entry {
     CircularPattern { operand: u32, count: u32 },
     Law { degree: u32, knots: Vec<Bits>, values: Vec<Bits>, weights: Vec<Bits> },
     MeridionalMap { meridian: u32 },
+    OnMap { map: u32, curve: u32 },
 }
 
 /// A profile as written: its polygon, or its curve's canonical number.
@@ -308,6 +315,7 @@ fn entry(node: &Node, number: &BTreeMap<NodeId, u32>) -> Result<Entry, GraphErro
             weights: l.weights().iter().map(|w| Bits(*w)).collect(),
         },
         Node::MeridionalMap(m) => Entry::MeridionalMap { meridian: numbered(&m.meridian())? },
+        Node::OnMap(o) => Entry::OnMap { map: numbered(&o.map())?, curve: numbered(&o.curve())? },
     })
 }
 

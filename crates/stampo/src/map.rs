@@ -58,6 +58,12 @@ impl<'a> Meridional<'a> {
         Ok(map)
     }
 
+    /// The meridian, in (ρ, z).
+    #[must_use]
+    pub const fn meridian(&self) -> &'a Curve {
+        self.curve
+    }
+
     /// m′ at the meridian's end.
     #[must_use]
     pub const fn length(&self) -> f64 {
@@ -96,7 +102,7 @@ impl<'a> Meridional<'a> {
             } else {
                 lo = u;
             }
-            let slope = self.integrand(u)?;
+            let slope = self.rate(u)?;
             let step = u - g / slope;
             let next = if slope > 0.0 && lo < step && step < hi { step } else { 0.5 * (lo + hi) };
             if (next - u).abs() <= f64::EPSILON * u.abs().max(1.0) {
@@ -128,8 +134,12 @@ impl<'a> Meridional<'a> {
         Ok(self.spans.iter().copied().filter(|s| keep(*s)).last().unwrap_or(first))
     }
 
-    /// dm′/du = |C′(u)|/ρ(u).
-    fn integrand(&self, u: f64) -> Result<f64, EvalError> {
+    /// dm′/du = |C′(u)|/ρ(u), at the meridian's parameter `u`.
+    ///
+    /// # Errors
+    ///
+    /// [`EvalError::InvalidCurve`] as [`curve::point`].
+    pub fn rate(&self, u: f64) -> Result<f64, EvalError> {
         let [drho, dz]: [f64; 2] = curve::tangent(self.curve, u, Side::After)?;
         let [rho, _]: [f64; 2] = curve::point(self.curve, u)?;
         Ok(drho.hypot(dz) / rho)
@@ -167,7 +177,7 @@ impl<'a> Meridional<'a> {
         let (half, centre) = (0.5 * (b - a), 0.5 * (a + b));
         let mut sum = 0.0;
         for (x, w) in self.rule {
-            sum += w * self.integrand(centre + half * x)?;
+            sum += w * self.rate(centre + half * x)?;
         }
         Ok(half * sum)
     }

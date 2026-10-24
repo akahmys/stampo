@@ -9,11 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the meridional map as a node (ADR-0012 amended): m′ by halved Gauss–Legendre
-  quadrature and its inverse, against closed forms for a cylinder, a disc, a cone and two
-  circles, and its angles kept; a seed with a map.
-- **Next**: plan the blade: a surface over the meridional map, thickened by a law, as a
-  solid (M1's thickening and sweeps); then templates with scalar expressions (ADR-0027).
+- **Done**: paths, curves in space on a meridional map (`OnMap`, ADR-0012 amended), with
+  their derivatives, against a logarithmic spiral and a helix; operand kinds by place.
+- **Next**: the blade as planned and approved: G2, the ruled surface and its nearest
+  point; then spike S (Q6, how fast a thickening's φ changes); then G3, the thickening;
+  then templates with scalar expressions (ADR-0027).
 - **brodo** (checked 2026-10-24): pinned at `f27b1f2`, between v0.2.0 and v0.3.0; its
   `HEAD` is `7b3d5ec`, v0.3.0 tagged 2026-10-22. Hermite data as a brodo format (its
   ADR-0032) is in, unreleased, for its 0.4.0, which ADR-0020's implementation waits on.
@@ -35,7 +35,7 @@ History is in git.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - The plan claimed a Gauss–Legendre rule of one point fewer would miss 10⁻¹⁰; the
     halving makes up for it, so that break could not fail: replaced by one without halving.
-- **Units since the last retrospective**: 1 (at most 5)
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 
@@ -111,6 +111,7 @@ implementation (PLANNING.md §2).
 | :--- | :--- | :--- | :--- |
 | Q2 | How is the B-rep built, and STEP written and read? | truck, if the spike passes; otherwise an external process (such as OpenCASCADE) exchanging files, reading as well as writing (ADR-0018) | the truck spikes (M2) |
 | Q3 | After which operations is the SDF redistanced? | a policy per kind of operation | a spike, before offset and smoothing |
+| Q6 | Does a thickening's φ = d − τ(t*)/2 change faster than the distance, so that the narrow band's classification (ADR-0016) needs a declared Lipschitz constant? | measure first | spike S, before the thickening |
 
 Q1 (where stampo lives) is answered: its own repository (ADR-0011); Q4 (the expression
 language) too: arithmetic and basic functions (ADR-0027). Q5 is a question

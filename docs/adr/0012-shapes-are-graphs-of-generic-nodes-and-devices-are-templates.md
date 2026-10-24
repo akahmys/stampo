@@ -98,7 +98,18 @@ The human decided:
   still met closed forms within 10⁻¹⁰, and the same rule without halving missed a circle
   meridian near the axis. Against closed forms (a cylinder, a disc, a cone, two circles)
   within 10⁻¹⁰; the line θ = k·m′ meets meridians at atan k within 10⁻⁶ by differences.
-- Neither is a solid; evaluated as one, each is refused. Adding them leaves the canonical
+- Neither is a solid; evaluated as one, each is refused.
+
+## Amendment (2026-10-24, paths, surfaces and thickening)
+
+The human decided that a blade is built of generic nodes, a template assembling them:
+a path, a curve in space, is a plane curve read as (m′, θ) on a meridional map (`OnMap`);
+a ruled surface spans two paths; a thickening makes a solid of a surface and a law. Curves
+are no longer only plane: paths are the first in space. A node may take operands of
+different kinds, so the kind a node takes is given for each operand's place
+(`Node::operand_kind(place)`): `OnMap` takes a map, then a curve. Measured (2026-10-24):
+a line on a disc's map is a logarithmic spiral, on a cylinder's a helix, points and
+derivatives within 10⁻⁹ of their closed forms. Adding them leaves the canonical
   format's version at 2, as adding curves did: no graph written before changes, and the
   impeller's hash stays.
 - A curve's derivative is exact: from de Boor's last level but one and the quotient rule,

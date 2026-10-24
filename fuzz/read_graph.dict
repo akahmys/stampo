@@ -10,6 +10,8 @@
 "{\"Curve\":{\"degree\":"
 "{\"Law\":{\"degree\":"
 "{\"MeridionalMap\":{\"meridian\":"
+"{\"OnMap\":{\"map\":"
+",\"curve\":"
 ",\"knots\":["
 ",\"points\":["
 ",\"values\":["

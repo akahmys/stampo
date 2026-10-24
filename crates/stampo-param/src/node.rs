@@ -16,6 +16,8 @@ pub enum Kind {
     Law,
     /// A map from a surface's coordinates into space.
     Map,
+    /// A curve in space.
+    Path,
 }
 
 /// A node of a shape graph. The set of kinds is closed, so that a new kind breaks every
@@ -38,6 +40,8 @@ pub enum Node {
     Law(Law),
     /// The conformal map of meridional coordinates (m′, θ) about a meridian curve.
     MeridionalMap(MeridionalMap),
+    /// A plane curve read as (m′, θ) and carried into space by a meridional map.
+    OnMap(OnMap),
 }
 
 impl Node {
@@ -52,6 +56,7 @@ impl Node {
             Self::Curve(curve) => curve.check(id),
             Self::Law(law) => law.check(id),
             Self::MeridionalMap(map) => check_operands(id, &map.meridian),
+            Self::OnMap(on) => check_operands(id, &on.operands),
         }
     }
 
@@ -67,14 +72,22 @@ impl Node {
             Self::Curve(_) => Kind::Curve,
             Self::Law(_) => Kind::Law,
             Self::MeridionalMap(_) => Kind::Map,
+            Self::OnMap(_) => Kind::Path,
         }
     }
 
-    /// What each of the node's operands must make.
+    /// What the node's operand at `place`, in [`Node::operands`]' order, must make.
     #[must_use]
-    pub const fn operand_kind(&self) -> Kind {
+    pub const fn operand_kind(&self, place: usize) -> Kind {
         match self {
             Self::Extrusion(_) | Self::Revolution(_) | Self::MeridionalMap(_) => Kind::Curve,
+            Self::OnMap(_) => {
+                if place == 0 {
+                    Kind::Map
+                } else {
+                    Kind::Curve
+                }
+            }
             Self::Cylinder(_)
             | Self::Union(_)
             | Self::CircularPattern(_)
@@ -101,7 +114,8 @@ impl Node {
             | Self::Revolution(_)
             | Self::CircularPattern(_)
             | Self::Curve(_)
-            | Self::Law(_) => return Ok(()),
+            | Self::Law(_)
+            | Self::OnMap(_) => return Ok(()),
         };
         let Some(Self::Curve(c)) = get(curve) else {
             return Err(GraphError::UnknownOperand { node: id, operand: curve });
@@ -133,7 +147,38 @@ impl Node {
             Self::Union(union) => union.operands(),
             Self::CircularPattern(pattern) => &pattern.operand,
             Self::MeridionalMap(map) => &map.meridian,
+            Self::OnMap(on) => &on.operands,
         }
+    }
+}
+
+/// A plane curve read as meridional coordinates (m′, θ), carried into space by a
+/// meridional map: its point at t goes where the map sends (m′, θ), m′ clamped to the
+/// meridian's.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OnMap {
+    operands: [NodeId; 2],
+}
+
+impl OnMap {
+    /// The curve node `curve` on the map node `map`, not yet checked.
+    #[must_use]
+    pub const fn new(map: NodeId, curve: NodeId) -> Self {
+        Self { operands: [map, curve] }
+    }
+
+    /// The map's node.
+    #[must_use]
+    pub const fn map(&self) -> NodeId {
+        let [map, _] = self.operands;
+        map
+    }
+
+    /// The curve's node, in (m′, θ).
+    #[must_use]
+    pub const fn curve(&self) -> NodeId {
+        let [_, curve] = self.operands;
+        curve
     }
 }
 
