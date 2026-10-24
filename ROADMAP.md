@@ -9,12 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M0's input boundary review (TESTING.md T10), of `read` and of `evaluate` on a
-  graph read: nothing reached by default unneeded, and no setting weakening a check but
-  by the caller's own choice; one costly piece before its limit, the enumeration of
-  instances, which nested patterns multiply (three of 1000 copies: 10^9), now stopped as
-  soon as it passes the budget, shown by a test that failed at its 1 s deadline before.
-- **Next**: M0's fuzz round (900 s), the retrospective that closes it, and version 0.1.0.
+- **Done**: M0's fuzz round: `read_graph`, 900 s from its seeds and dictionary, 69.7
+  million runs, no finding; at most 1104 MB of its 2048 MB; 68 of 2149 corpus inputs
+  accepted (2026-10-24). M0's closing retrospective: two lines since the last, a command
+  missing on macOS and an edit spec written from memory that `edit_all.py` refused,
+  neither calling for a rule.
+- **Next**: version 0.1.0, closing M0 (TESTING.md V2 to V4).
 - **brodo** (checked 2026-10-24): pinned at `f27b1f2`, between v0.2.0 and v0.3.0; its
   `HEAD` is `7b3d5ec`, v0.3.0 tagged 2026-10-22. Hermite data as a brodo format (its
   ADR-0032) is in, unreleased, for its 0.4.0, which ADR-0020's implementation waits on.
@@ -28,12 +28,8 @@ History is in git.
     metres is a thousand times larger, with no error.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
-  - `read_graph` accepted 21 of 1919 inputs in 60 s from its six seeds (2026-10-24): few,
-    though no longer none.
-  - `read_graph`'s memory reached about 0.9 GB in 60 s, half the 2 GB limit of a 900 s
-    run; its inputs are at most 4096 bytes, so the reader's limits do not bound it.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
@@ -49,9 +45,9 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
 - [x] SDF evaluation of the graph into a brodo `Grid`
 - [x] The smallest version of the interface (ARCHITECTURE.md §7)
 - [x] The first golden image (TESTING.md §1, T7)
-- [ ] Retrospective and refactoring (PLANNING.md §7)
+- [x] Retrospective and refactoring (PLANNING.md §7)
 - [x] The input boundary reviewed (TESTING.md T10, ADR-0024)
-- [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
+- [x] Every fuzz target 900 s with no finding (TESTING.md T6)
 - [x] **Accepted when** the SDF of the example impeller (cylindrical blades in a circular
       pattern) is generated from a shape graph, and checked in a cross-section PNG
 
