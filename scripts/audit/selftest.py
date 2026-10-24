@@ -212,18 +212,51 @@ def claude_guard_cases() -> list:
     return failures
 
 
+EDIT_ALL_CASES = 4
+
+
+def edit_all_cases() -> list:
+    """`edit_all.py` (ADR-0022) in a scratch tree: a spec on stdin applies whole, one
+    replacement that does not apply leaves every file as it was, and a literal with code in
+    it is refused, not run."""
+    sys.path.insert(0, str(ROOT / "scripts" / "audit"))
+    import edit_all  # noqa: E402
+
+    failures = []
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "a.md").write_text("one\ntwo\n")
+        (root / "b.md").write_text("three\n")
+        # Text across lines in triple quotes, and an escaped line end in plain ones.
+        spec = edit_all.parse_literal('[("a.md", """one\ntwo""", "1\\n2"), ("b.md", "three", "3")]')
+        if edit_all.apply(spec, root) or (root / "a.md").read_text() != "1\n2\n" \
+                or (root / "b.md").read_text() != "3\n":
+            failures.append("edit_all: a spec that applies was not written whole")
+        spec = edit_all.parse_literal('[("a.md", "1", "one"), ("b.md", "absent", "x")]')
+        if not edit_all.apply(spec, root) or (root / "a.md").read_text() != "1\n2\n":
+            failures.append("edit_all: a spec with one failing replacement wrote something")
+        for text in ['[(__import__("os").getcwd(), "a", "b")]', '[("a.md", "1")]']:
+            try:
+                edit_all.parse_literal(text)
+                failures.append(f"edit_all: {text!r} was taken as a spec")
+            except (ValueError, SyntaxError):
+                pass
+    return failures
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         listing = Path(tmp) / "forbidden-sources"
         listing.write_text("# a comment\n" + LISTED + "\n")
         failures = guard_cases(listing) + list_cases(listing, Path(tmp)) + scan_cases(Path(tmp))
-    pushes = claude_guard_cases() + commit_msg_cases()
+    pushes = claude_guard_cases() + commit_msg_cases() + edit_all_cases()
     if failures or pushes:
         print("\n".join(f"  FAIL: provenance_guard: {f}" for f in failures))
         print("\n".join(f"  FAIL: {f}" for f in pushes))
         return 1
     total = len(local_cases()) + len(copyleft_cases()) + LIST_CASES
-    print(f"  PASS ({total} cases, {CLAUDE_GUARD_CASES} for claude_guard, {COMMIT_MSG_CASES} for commit_msg_check)")
+    print(f"  PASS ({total} cases, {CLAUDE_GUARD_CASES} for claude_guard, {COMMIT_MSG_CASES} for commit_msg_check, "
+          f"{EDIT_ALL_CASES} for edit_all)")
     return 0
 
 

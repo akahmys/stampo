@@ -31,6 +31,17 @@ The second retrospective found scripted edits that stopped halfway, some replace
 written and the next refused. The human decided that an edit of several replacements runs
 through `scripts/audit/edit_all.py`, which writes nothing unless every one applies.
 
+## Amendment (2026-10-24, a spec on standard input)
+
+The fourth retrospective found edits of several replacements made twice by a script of the
+agent's own, since a JSON spec holds text of many lines only escaped. The human decided
+that `edit_all.py -` reads its spec from standard input as a Python literal, a list of
+(file, old, new) tuples, so that a heredoc holds the text as it is; `ast.literal_eval`
+reads it, so no code in it runs. `scripts/audit/selftest.py` runs it in a scratch tree: a
+spec applies whole, one that fails once writes nothing, and a literal with a call in it is
+refused. Breaking each (`eval` for `ast.literal_eval`, writing despite a failure) failed
+the self-test.
+
 ## Consequences
 
 A break is described before it is run, so one its test cannot catch shows as a mismatch

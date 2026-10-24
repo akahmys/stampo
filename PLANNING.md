@@ -69,7 +69,8 @@ Decisions go to `docs/adr/`, sequencing to ROADMAP.md. There is no standing plan
 
 An edit made of several replacements runs through `scripts/audit/edit_all.py`, which
 writes nothing unless every replacement occurs exactly once at its turn (ADR-0022), so
-that no edit stops halfway. Enforced by the tool; that it is used, by **nothing**.
+that no edit stops halfway; `edit_all.py -` takes the spec from standard input, a Python
+literal of (file, old, new) tuples that a heredoc holds unescaped. Enforced by the tool; that it is used, by **nothing**.
 
 ## 6. Finding out how something works
 

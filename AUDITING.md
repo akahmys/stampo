@@ -43,7 +43,7 @@ grep -E '^echo "\[' scripts/audit/verify_compliance.sh
 | `scripts/hooks/provenance_guard.py --check`: the local list of forbidden sources exists and names a project, and no text file or commit message names one | S2 |
 | `scripts/audit/provenance.py`: every source file has its row in PROVENANCE.md | S3 |
 | hooks installed; betterleaks over the tree and the history, personal rules, `scripts/audit/paths.py` | 14 |
-| `scripts/audit/selftest.py`: the provenance guard fed cases it must block and cases it must pass, and the rule its message names; the scan for listed names; `claude_guard.py`'s cases | S1, S2, ADR-0021 |
+| `scripts/audit/selftest.py`: the provenance guard fed cases it must block and cases it must pass, and the rule its message names; the scan for listed names; `claude_guard.py`'s cases; `edit_all.py`'s, in a scratch tree | S1, S2, ADR-0021, ADR-0022 |
 | `scripts/audit/retrospective.py`: ROADMAP.md §1's lines and units since the last retrospective, at most 5 each | PLANNING.md §7 |
 | `cargo test --workspace`, and no test binary over 10 s | TESTING.md §4, PLANNING.md §7 |
 
