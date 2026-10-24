@@ -109,7 +109,16 @@ are no longer only plane: paths are the first in space. A node may take operands
 different kinds, so the kind a node takes is given for each operand's place
 (`Node::operand_kind(place)`): `OnMap` takes a map, then a curve. Measured (2026-10-24):
 a line on a disc's map is a logarithmic spiral, on a cylinder's a helix, points and
-derivatives within 10⁻⁹ of their closed forms. Adding them leaves the canonical
+derivatives within 10⁻⁹ of their closed forms.
+
+The human then decided, as proposed after the plan, that a ruled surface's nearest point
+is found by the nearest s in closed form for each t, since the surface is linear in s, and
+t by the search curves use, in place of the planned Gauss–Newton in (s, t); and that the
+map keeps m′ at 32 pieces a span, so that an inversion integrates within one piece.
+Measured (2026-10-24), in the dev profile: a ruled surface's nearest point took 22 to
+74 ms with m′ integrated from each span's start, 8 to 12 ms with the pieces; one inversion
+0.41 ms, then 0.08 ms. Against a rectangle's clamped point and a logarithmic spiral sheet's
+nearest point found on its closed form, within 10⁻⁹. Adding them leaves the canonical
   format's version at 2, as adding curves did: no graph written before changes, and the
   impeller's hash stays.
 - A curve's derivative is exact: from de Boor's last level but one and the quotient rule,

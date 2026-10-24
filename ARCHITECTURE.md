@@ -96,7 +96,7 @@ is added, and a lookup by an id the graph does not hold is an error, not an inde
 (ADR-0012).
 
 Each node makes one kind of thing (`Kind`): a solid, with a signed distance, a plane
-curve, a law, a map, or a path, a curve in space; `Graph::add` refuses an operand of a kind its node does not take
+curve, a law, a map, a path, a curve in space, or a surface; `Graph::add` refuses an operand of a kind its node does not take
 (`GraphError::WrongKind`). A curve is a NURBS: a degree, knots, control points and their
 weights, checked when added (degree at least 1, as many knots as points and degree plus
 one, knots finite and never decreasing over a domain of some length, weights finite and
@@ -108,12 +108,16 @@ in place of points; `Law::linear` and `Law::constant` build the usual ones, on 0
 point's ρ above zero (`GraphError::InvalidParameter` otherwise), and maps (m′, θ) to the
 meridian's point at m′ turned by θ about z, where dm′ = dm/ρ from the meridian's start: it
 keeps angles, since ds² = dm² + ρ²dθ² = ρ²(dm′² + dθ²). `stampo::map::Meridional` integrates
-m′ span by span by Gauss–Legendre quadrature of 8 points, each interval halved until its
-halves agree with it within 10⁻¹⁴, and inverts it by Newton's method kept in a bracket. A path
+m′ over each span cut into 32 pieces, by Gauss–Legendre quadrature of 8 points, each
+interval halved until its halves agree with it within 10⁻¹⁴, keeps m′ at each piece's
+start, and inverts it within one piece by Newton's method kept in a bracket. A path
 (`OnMap`) takes a map, then a plane curve it reads as (m′, θ), and carries the curve into
 space; `stampo::path::Path` gives its points and, by the chain rule through
-du/dm′ = ρ/|C′|, its one-sided derivative. A
-curve, a law, a map or a path is evaluated as part of a solid, never as one
+du/dm′ = ρ/|C′|, its one-sided derivative. A ruled surface (`Ruled`) spans two paths,
+(1 − s)·A(t) + s·B(t) with s and t in [0, 1]; `stampo::surface::Ruled` finds its point
+nearest p by the nearest s in closed form for each t, the foot on the segment from A(t) to
+B(t), and t by the curves' sampled brackets and golden-section search over the spans both
+paths' knots make. A curve, a law, a map, a path or a surface is evaluated as part of a solid, never as one
 (`EvalError::NotASolid`); `stampo::curve::point` evaluates a curve by de Boor's algorithm
 on homogeneous points, and
 `stampo::curve::nearest` finds its point nearest a given one: each span sampled evenly,

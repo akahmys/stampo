@@ -194,16 +194,32 @@ pub fn nearest(curve: &Curve, p: [f64; 2], search: &Search) -> Result<Nearest, E
         let [x, y] = at?;
         Ok((x - p[0]).powi(2) + (y - p[1]).powi(2))
     };
-    let (samples, spans) = samples(curve, search, &squared)?;
+    let (at, best) = minimum(curve.knots(), search, &squared)?;
+    Ok(Nearest { u: at, point: point(curve, at)?, distance: best.sqrt() })
+}
+
+/// The least value of `f` over the parameter that `breaks`, in order, divide into spans, and
+/// where it is: the spans sampled evenly, each minimum the samples show bracketed and
+/// narrowed by golden-section search ([`Search`]).
+///
+/// # Errors
+///
+/// Those of `f`; [`EvalError::NotConverged`] as [`nearest`].
+pub(crate) fn minimum(
+    breaks: &[f64],
+    search: &Search,
+    f: &impl Fn(f64) -> Result<f64, EvalError>,
+) -> Result<(f64, f64), EvalError> {
+    let (samples, spans) = samples(breaks, search, f)?;
     let (mut best, mut at) = (f64::INFINITY, 0.0);
     for (lo, hi) in brackets(&samples, &spans) {
-        let v = golden(&squared, lo, hi, search)?;
-        let e = squared(v)?;
+        let v = golden(f, lo, hi, search)?;
+        let e = f(v)?;
         if e < best {
             (best, at) = (e, v);
         }
     }
-    Ok(Nearest { u: at, point: point(curve, at)?, distance: best.sqrt() })
+    Ok((at, best))
 }
 
 /// Samples, (parameter, squared distance) in the parameter's order, and each span's first
@@ -242,17 +258,17 @@ fn brackets(samples: &[(f64, f64)], spans: &[(usize, usize)]) -> Vec<(f64, f64)>
     out.into_iter().map(|(lo, hi)| (f64::from_bits(lo), f64::from_bits(hi))).collect()
 }
 
-/// The squared distance at each knot span's evenly spaced samples, their ends included, in
-/// the order of the parameter, a span's start shared with the last span's end; and each
-/// span's first and last sample, by their places.
+/// The function's value at each span's evenly spaced samples, a span lying between two
+/// breaks, its ends included, in the order of the parameter, a span's start shared with the
+/// last span's end; and each span's first and last sample, by their places.
 fn samples(
-    curve: &Curve,
+    breaks: &[f64],
     search: &Search,
     squared: &impl Fn(f64) -> Result<f64, EvalError>,
 ) -> Result<Samples, EvalError> {
     let per_span = search.samples_per_span.max(1);
     let (mut out, mut spans) = (Vec::new(), Vec::new());
-    for pair in curve.knots().windows(2) {
+    for pair in breaks.windows(2) {
         let [a, b] = [pair.first().copied().unwrap_or(0.0), pair.last().copied().unwrap_or(0.0)];
         if b <= a {
             continue;
@@ -281,7 +297,7 @@ fn samples(
 /// [`EvalError::InvalidCurve`] as [`point`].
 pub fn orientation(curve: &Curve) -> Result<f64, EvalError> {
     let mut points = Vec::new();
-    for (u, _) in samples(curve, &Search::DEFAULT, &|_| Ok(0.0))?.0 {
+    for (u, _) in samples(curve.knots(), &Search::DEFAULT, &|_| Ok(0.0))?.0 {
         points.push(point::<f64>(curve, u)?);
     }
     let area: f64 = points

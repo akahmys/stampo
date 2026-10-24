@@ -18,6 +18,8 @@ pub enum Kind {
     Map,
     /// A curve in space.
     Path,
+    /// A surface in space.
+    Surface,
 }
 
 /// A node of a shape graph. The set of kinds is closed, so that a new kind breaks every
@@ -42,6 +44,8 @@ pub enum Node {
     MeridionalMap(MeridionalMap),
     /// A plane curve read as (m′, θ) and carried into space by a meridional map.
     OnMap(OnMap),
+    /// The ruled surface between two paths.
+    Ruled(Ruled),
 }
 
 impl Node {
@@ -57,6 +61,7 @@ impl Node {
             Self::Law(law) => law.check(id),
             Self::MeridionalMap(map) => check_operands(id, &map.meridian),
             Self::OnMap(on) => check_operands(id, &on.operands),
+            Self::Ruled(ruled) => check_operands(id, &ruled.operands),
         }
     }
 
@@ -73,6 +78,7 @@ impl Node {
             Self::Law(_) => Kind::Law,
             Self::MeridionalMap(_) => Kind::Map,
             Self::OnMap(_) => Kind::Path,
+            Self::Ruled(_) => Kind::Surface,
         }
     }
 
@@ -81,6 +87,7 @@ impl Node {
     pub const fn operand_kind(&self, place: usize) -> Kind {
         match self {
             Self::Extrusion(_) | Self::Revolution(_) | Self::MeridionalMap(_) => Kind::Curve,
+            Self::Ruled(_) => Kind::Path,
             Self::OnMap(_) => {
                 if place == 0 {
                     Kind::Map
@@ -115,7 +122,8 @@ impl Node {
             | Self::CircularPattern(_)
             | Self::Curve(_)
             | Self::Law(_)
-            | Self::OnMap(_) => return Ok(()),
+            | Self::OnMap(_)
+            | Self::Ruled(_) => return Ok(()),
         };
         let Some(Self::Curve(c)) = get(curve) else {
             return Err(GraphError::UnknownOperand { node: id, operand: curve });
@@ -148,7 +156,38 @@ impl Node {
             Self::CircularPattern(pattern) => &pattern.operand,
             Self::MeridionalMap(map) => &map.meridian,
             Self::OnMap(on) => &on.operands,
+            Self::Ruled(ruled) => &ruled.operands,
         }
+    }
+}
+
+/// The ruled surface between two paths: its point at (s, t), both in [0, 1], is
+/// (1 − s)·A(t) + s·B(t), each path's parameter running over its domain as t runs from 0 to
+/// 1.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Ruled {
+    operands: [NodeId; 2],
+}
+
+impl Ruled {
+    /// The surface from the path node `from` to the path node `to`, not yet checked.
+    #[must_use]
+    pub const fn new(from: NodeId, to: NodeId) -> Self {
+        Self { operands: [from, to] }
+    }
+
+    /// The path at s = 0.
+    #[must_use]
+    pub const fn from(&self) -> NodeId {
+        let [from, _] = self.operands;
+        from
+    }
+
+    /// The path at s = 1.
+    #[must_use]
+    pub const fn to(&self) -> NodeId {
+        let [_, to] = self.operands;
+        to
     }
 }
 

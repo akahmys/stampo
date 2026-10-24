@@ -24,13 +24,17 @@ const TOLERANCE: f64 = 1e-14;
 const MAX_INTERVALS: u32 = 1 << 14;
 /// The most steps of the inversion.
 const MAX_STEPS: u32 = 200;
+/// The pieces each span is cut into, evenly, so that an integral or an inversion starts at
+/// most one piece away.
+const PIECES: u32 = 32;
 
-/// A meridian ready for the map: its spans, each with m′ at its start.
+/// A meridian ready for the map: its spans' pieces, each with m′ at its start.
 #[derive(Debug, Clone)]
 pub struct Meridional<'a> {
     curve: &'a Curve,
     rule: [(f64, f64); ORDER],
-    /// Each span of positive length: its first and last parameter, and m′ at its first.
+    /// Each piece of a span of positive length, in order: its first and last parameter, and
+    /// m′ at its first.
     spans: Vec<(f64, f64, f64)>,
     length: f64,
 }
@@ -50,8 +54,13 @@ impl<'a> Meridional<'a> {
             if let [a, b] = *pair
                 && b > a
             {
-                map.spans.push((a, b, m));
-                m += map.integral(a, b)?;
+                let step = (b - a) / f64::from(PIECES);
+                for k in 0..PIECES {
+                    let lo = a + step * f64::from(k);
+                    let hi = if k + 1 == PIECES { b } else { lo + step };
+                    map.spans.push((lo, hi, m));
+                    m += map.integral(lo, hi)?;
+                }
             }
         }
         map.length = m;
@@ -76,7 +85,7 @@ impl<'a> Meridional<'a> {
     ///
     /// Those of [`Meridional::new`].
     pub fn coordinate(&self, u: f64) -> Result<f64, EvalError> {
-        let (a, b, m) = self.span_by(|(a, _, _)| a <= u)?;
+        let (a, b, m) = self.piece(self.spans.partition_point(|(a, _, _)| *a <= u))?;
         Ok(m + self.integral(a, u.clamp(a, b))?)
     }
 
@@ -88,8 +97,9 @@ impl<'a> Meridional<'a> {
     /// not settle within its steps.
     pub fn parameter(&self, m: f64) -> Result<f64, EvalError> {
         let m = m.clamp(0.0, self.length);
-        let (a, b, m0) = self.span_by(|(_, _, start)| start <= m)?;
-        let m1 = self.spans.iter().find(|(s, _, _)| *s > a).map_or(self.length, |(_, _, s)| *s);
+        let after = self.spans.partition_point(|(_, _, start)| *start <= m);
+        let (a, b, m0) = self.piece(after)?;
+        let m1 = self.spans.get(after).map_or(self.length, |(_, _, start)| *start);
         let (mut lo, mut hi) = (a, b);
         let mut u = if m1 > m0 { a + (b - a) * (m - m0) / (m1 - m0) } else { a };
         for _ in 0..MAX_STEPS {
@@ -126,12 +136,9 @@ impl<'a> Meridional<'a> {
     }
 
     /// The last span `keep` holds, or the first.
-    fn span_by(
-        &self,
-        keep: impl Fn((f64, f64, f64)) -> bool,
-    ) -> Result<(f64, f64, f64), EvalError> {
+    fn piece(&self, after: usize) -> Result<(f64, f64, f64), EvalError> {
         let first = self.spans.first().copied().ok_or(EvalError::InvalidCurve)?;
-        Ok(self.spans.iter().copied().filter(|s| keep(*s)).last().unwrap_or(first))
+        Ok(after.checked_sub(1).and_then(|k| self.spans.get(k)).copied().unwrap_or(first))
     }
 
     /// dm′/du = |C′(u)|/ρ(u), at the meridian's parameter `u`.

@@ -52,6 +52,12 @@ impl<'a> Path<'a> {
         Self::new(meridian, curve)
     }
 
+    /// The curve's knots, which break its parameter into spans.
+    #[must_use]
+    pub fn knots(&self) -> &[f64] {
+        self.curve.knots()
+    }
+
     /// The curve's first and last parameter.
     #[must_use]
     pub fn domain(&self) -> [f64; 2] {

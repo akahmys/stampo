@@ -15,5 +15,5 @@ pub use graph::{Graph, NodeId};
 pub use law::Law;
 pub use node::{
     CircularPattern, Cylinder, Extrusion, Kind, MIN_PROFILE_VERTICES, MeridionalMap, Node, OnMap,
-    Profile, Revolution, Union,
+    Profile, Revolution, Ruled, Union,
 };
