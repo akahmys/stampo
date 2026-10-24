@@ -16,7 +16,8 @@
    measurement corrected, each check found passing without checking, and each procedure
    redone, and raise the count of units (§7).
 4. **Commit and push** once the gate passes, for a unit whose plan the human approved:
-   approving the plan approves its commit. The message ends with the gate's last line. A
+   approving the plan approves its commit, and only what the plan holds: a change outside
+   it is put to the human before the commit (ADR-0023). The message ends with the gate's last line. A
    change of rule, an ADR's acceptance and golden images go in commits of their own. Push
    each such commit; the pre-push hook runs the gate (ADR-0021).
 5. **Stop when stuck.** After three attempts that fail to explain a failure or a mismatch,
@@ -56,14 +57,16 @@ Before a structural change, state:
 4. **The check that would fail if the change were wrong.** A verification plan that
    cannot fail is a list of commands. It states, worked out, what makes each test's
    property hold (that a shape is deep enough for a tile, that a plane cuts a blade), and
-   for each break the test expected to fail.
+   for each break the test expected to fail. A change that replaces a mechanism with
+   another names the property the old one held and a break of the new one, undoing that
+   property, that a test must fail (ADR-0023).
 
 Every claim the plan makes about anything outside the repository (a library, a format, a
 file, a standard) is marked **verified**, with where it was looked up, or **unverified**.
 The plan lists each outside API it relies on, with its signature quoted as read before the
 plan is put to the human: a type's constructors, the method used, what it returns.
 No decision rests on an unverified claim; it is verified first, or the decision waits
-(ADR-0023). Enforced by **nothing**.
+(ADR-0023). This section and the plan's bounds on a commit are enforced by **nothing**.
 
 Decisions go to `docs/adr/`, sequencing to ROADMAP.md. There is no standing plan file.
 

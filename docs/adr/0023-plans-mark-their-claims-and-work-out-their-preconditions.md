@@ -26,6 +26,18 @@ The third retrospective found a plan approved on an unmarked claim about brodo's
 a second field could follow a grid's edits). The human decided that a plan lists each
 outside API it relies on, its signature quoted as read before the plan goes to the human.
 
+## Amendment (2026-10-24, replaced mechanisms and the plan's bounds)
+
+The fourth retrospective found the signed distance's chords replaced by exact tangents,
+outside the approved plan, and the sign at a corner made one-sided with every test
+passing; a T3 break showed the voxel test could not tell. The human decided:
+
+- A change that replaces a mechanism names the property the old one held (here, that the
+  tangents straddle a corner) and a break of the new one, undoing that property, that a
+  test must fail.
+- Approving a plan approves its commit only for what the plan holds; a change outside it
+  is put to the human before the commit.
+
 ## Consequences
 
 Enforced by nothing; the next retrospective counts what slips through.
