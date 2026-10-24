@@ -5,25 +5,43 @@ the design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## 1. Status
 
-Overwritten at the end of every unit of work (PLANNING.md §1). History is in git.
+Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
+retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
+History is in git.
 
-- **Done**: the smallest interface: `Settings` takes a `Unit` (ADR-0019), and `evaluate`
-  returns an `Sdf`, the grid and its `GridMeta` (unit, voxel size, the half-voxel
-  translation, the graph's hash and format); `stampo` re-exports brodo; the crate's first
-  doctest is its first use.
-- **Next**: M0's retrospective and refactoring (PLANNING.md §7), then the fuzz round
-  (TESTING.md T6) and version 0.1.0 (TESTING.md V2).
-- **Unresolved problems**: the number of regions an evaluation considers, and the copies of
-  a pattern, have no limit: a large node at a small voxel size, or a large count,
-  allocates without bound, before any error. A limit in
-  `Settings` is a decision for the human, needed before `stampo-param` reads untrusted
-  graphs. An error brodo raises while a node's grid is built
-  does not name the node (ARCHITECTURE.md §7): no test makes brodo fail there yet. A profile that crosses itself is
-  not refused, and its distances are then not exact. The determinism test takes 8 s in
-  debug (2026-10-21), and grows with each node added to it. The golden images were made on
-  aarch64-apple-darwin; std's sine and cosine may round otherwise on x86_64-unknown-linux-gnu
-  and change a pixel there (ADR-0017). `read_graph` runs with its dictionary (TESTING.md
-  §3). Its memory reached about 1 GB in 60 s, half the 2 GB limit of a 900 s run.
+- **Done**: the rules for commits and pushes (ADR-0021) and for when a retrospective and a
+  refactoring are due (ADR-0004 amended), with their checks.
+- **Next**: M0's retrospective and refactoring (PLANNING.md §7), which the gate now calls
+  for; then the fuzz round (TESTING.md T6) and version 0.1.0 (TESTING.md V2).
+- **Unresolved problems**:
+  - The number of regions an evaluation considers, and the copies of a pattern, have no
+    limit: a large node at a small voxel size, or a large count, allocates without bound,
+    before any error. A limit in `Settings` is a decision for the human.
+  - An error brodo raises while a node's grid is built does not name the node
+    (ARCHITECTURE.md §7): no test makes brodo fail there yet.
+  - A profile that crosses itself is not refused, and its distances are then not exact.
+  - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
+    otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
+  - `read_graph`'s memory reached about 1 GB in 60 s, half the 2 GB limit of a 900 s run.
+- **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
+  - num-dual's `Dual` was claimed to implement `num_traits::Float`; its documentation
+    showed it did not (ADR-0015).
+  - A test's shape was too small to hold a tile three times (cylinder, rectangle, ring):
+    a tile's depth was not worked out before the test was written.
+  - A revolution's distance was claimed exact as its profile's; edges on the axis had to
+    be left out, which the cylinder's reference showed.
+  - A T3 backup failed silently (zsh did not split `$F`), and breaks piled up unseen.
+  - Planned T3 breaks that their tests could not catch: an empty grid joined with a node,
+    the root's angle in the one-copy test, the kind's tag in the serialization.
+  - The impeller's blades were built along the long arc, then bent the wrong way; only
+    the image showed it.
+  - A Rule 3 break did not apply (its text did not match) and the next one tripped
+    ordinary clippy: redone twice.
+  - The fuzzer reached no node without a dictionary: its first run checked nothing.
+  - A replacement across the tests was too broad and changed `f64::from(...)` calls.
+  - The plan said the meridional section would show blades; it did not.
+  - The determinism test grew to 10.5 s in debug.
+- **Units since the last retrospective**: 13 (at most 5)
 
 ## 2. Milestones
 

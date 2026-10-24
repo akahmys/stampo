@@ -1,6 +1,6 @@
 # ADR-0004: A retrospective and refactoring close every milestone
 
-- **Status**: Accepted
+- **Status**: Amended
 - **Date**: 2026-10-16
 
 ## Context
@@ -22,3 +22,20 @@ procedures redone. Duplication also builds up across units of work.
 
 Each milestone's checklist in ROADMAP.md carries the item; nothing else enforces it.
 Lessons that are not decided into a rule or a check leave no record beyond git.
+
+## Amendment (2026-10-24)
+
+No retrospective had been held, though eleven corrected claims and redone procedures had
+gathered since the start. The human decided that retrospectives and refactoring are due by
+measure, not only at milestones:
+
+- **R1.** ROADMAP.md §1 keeps, between retrospectives, a line for each corrected claim,
+  vacuous check and redone procedure, written when the unit ends, and the count of units.
+- **R2.** A retrospective is due past 5 lines or 5 units, or before a milestone closes;
+  `scripts/audit/retrospective.py` fails the audit past either count. That a unit adds
+  its lines and raises the count is held by review.
+- **R3.** A retrospective turns each line into a proposal the human decides, records what
+  is decided in the ADR on its topic, and empties the list and the count.
+- **R4.** Refactoring is a unit of its own that changes no behaviour (PLANNING.md §7).
+- **R5.** Refactoring is also due when a unit leaves duplication behind, or a test binary
+  takes over 10 s in debug; the audit fails on the second.

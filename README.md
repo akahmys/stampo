@@ -16,6 +16,9 @@ Licensed under either of [Apache-2.0](LICENSE-APACHE) or [MIT](LICENSE-MIT), at 
    git config core.hooksPath scripts/hooks
    ```
 
+   They scan each commit, check its message, and run the gate before each push
+   (ADR-0021).
+
 2. Install what the gate needs: `rustup` (it selects the toolchain pinned in
    `rust-toolchain.toml`), `cargo-deny`, `betterleaks` and `python3`; for the fuzzer, a
    nightly toolchain and `cargo-fuzz` (TESTING.md T6). git needs credentials for the

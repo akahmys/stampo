@@ -3,7 +3,9 @@
 
 It stops what would get round the commit hooks or leave the machine (AUDITING.md §2):
 `--no-verify` or `-n` on a commit, any change to `core.hooksPath` other than installing
-the hooks, and `git push`, until the human decides the repository has a remote.
+the hooks, and a push that rewrites or deletes the remote's history: forced, mirrored,
+deleting, or with a refspec starting `+` or `:` (ADR-0021). A plain push passes; the
+pre-push hook runs the gate on it.
 
 Only a git invocation is read: once heredoc bodies and quoted strings are removed, a
 segment of the command, split at `;`, `&`, `|` and line ends, whose first word is `git`.
@@ -23,8 +25,9 @@ BLOCKED = [
      "skipping the commit hooks"),
     (re.compile(r"core\.hookspath(?!\s+scripts/hooks\s*$)", re.IGNORECASE),
      "changing core.hooksPath"),
-    (re.compile(r"^(\s+(-C\s+\S+|-c\s+\S+|--\S+))*\s+push\b"),
-     "git push: pushing is the human's to do"),
+    (re.compile(r"^(\s+(-C\s+\S+|-c\s+\S+|--\S+))*\s+push\b.*?"
+                r"\s(--force\S*|--mirror|--delete|--prune|-[A-Za-z]*[fd][A-Za-z]*|[+:]\S*)(\s|$)"),
+     "a push that rewrites or deletes the remote's history (ADR-0021)"),
 ]
 
 

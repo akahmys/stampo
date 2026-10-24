@@ -48,3 +48,4 @@ A record is `Proposed` until the human accepts it.
 | [0018](0018-step-is-read-and-written-by-stampo-brep-alone.md) | STEP is read and written by stampo-brep alone |
 | [0019](0019-the-unit-of-length.md) | The unit of length |
 | [0020](0020-hermite-data-beside-the-sdf.md) | Hermite data beside the SDF |
+| [0021](0021-a-unit-ends-in-a-commit-pushed-through-the-gate.md) | A unit ends in a commit, pushed through the gate |

@@ -179,10 +179,18 @@ fi
 echo "[S1, S2] The provenance guard, on cases with a known answer..."
 python3 scripts/audit/selftest.py || ERROR=1
 
+echo "[PLANNING §7] A retrospective is not overdue..."
+python3 scripts/audit/retrospective.py || ERROR=1
+
 echo "[Gate] cargo test --workspace..."
 if out=$(cargo test --workspace --quiet 2>&1); then
     echo "  PASS ($(grep -oE 'test result: ok\. [0-9]+ passed' <<<"$out" \
         | awk '{s += $4} END {print s + 0}') tests)"
+    # PLANNING.md §7: a test binary slower than this, in debug, calls for refactoring.
+    slow=$(grep -oE 'finished in [0-9.]+s' <<<"$out" | awk '$3 + 0 > 10 {print $3}')
+    if [ -n "$slow" ]; then
+        echo "  test binaries over 10 s: $(echo $slow)"; fail "a test binary over 10 s (PLANNING.md §7)"
+    fi
 else echo "$out" | grep -E "^test .* FAILED|^error|panicked" | head -20; fail "cargo test"; fi
 
 if [ $ERROR -ne 0 ]; then echo "=== AUDIT FAILED ==="; exit 1; fi

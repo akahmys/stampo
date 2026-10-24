@@ -1,0 +1,14 @@
+#!/bin/sh
+# Runs the gate before a push (ADR-0021), so that nothing reaches the remote that has not
+# passed it. Installed with `git config core.hooksPath scripts/hooks`.
+# The gate checks the working tree, so a tree with changes not committed is refused: what
+# is checked must be what is pushed.
+if [ -n "$(git status --porcelain)" ]; then
+    echo "pre-push: the working tree has changes not committed; commit or stash them first." >&2
+    exit 1
+fi
+last=$(./scripts/audit/verify_compliance.sh 2>&1 | tail -n 1)
+if [ "$last" != "=== AUDIT PASSED ===" ]; then
+    echo "pre-push: the gate did not pass (its last line: $last); nothing is pushed." >&2
+    exit 1
+fi

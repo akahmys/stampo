@@ -8,8 +8,15 @@
 1. **Start** by reading [ROADMAP.md](ROADMAP.md) §1 (status). `AGENTS.md` is already loaded.
 2. **Size** a unit as about one test made to pass.
 3. **End** by overwriting ROADMAP.md §1: what was done, the next step, and every
-   unresolved problem. It is a snapshot, not a log; history is in git.
-4. **Stop when stuck.** After three attempts that fail to explain a failure or a mismatch,
+   unresolved problem. It is a snapshot, not a log; history is in git. The two
+   retrospective entries are kept, not overwritten: add a line for each claim a
+   measurement corrected, each check found passing without checking, and each procedure
+   redone, and raise the count of units (§7).
+4. **Commit and push** once the gate passes, for a unit whose plan the human approved:
+   approving the plan approves its commit. The message ends with the gate's last line. A
+   change of rule, an ADR's acceptance and golden images go in commits of their own. Push
+   each such commit; the pre-push hook runs the gate (ADR-0021).
+5. **Stop when stuck.** After three attempts that fail to explain a failure or a mismatch,
    stop. Record in ROADMAP.md §1 what fails, where, by how much, what was tried, and the
    hypothesis. Do not loosen the tolerance or the test.
 
@@ -68,17 +75,25 @@ Never guess at an implementation, a schema, an API, or a library's behaviour.
 
 ## 7. Retrospective and refactoring
 
-A unit of work that looks back, then tidies up, held before a milestone closes and
-whenever a unit leaves duplication behind (ADR-0004).
+A unit of work that looks back, then tidies up (ADR-0004). It is due:
+
+- before a milestone closes;
+- when ROADMAP.md §1 holds more than 5 lines since the last retrospective, or more than 5
+  units: `scripts/audit/retrospective.py` fails the audit, so the next unit is the
+  retrospective;
+- for refactoring alone, when a unit leaves duplication behind, or a test binary takes
+  more than 10 s in debug, on which the audit fails.
 
 1. **The retrospective** sets what happened since the last one against the rules: every
    claim a measurement later corrected, every check found passing without checking, every
    procedure that had to be redone. Each becomes a proposal for a rule, a check or a
    procedure, and the human decides it (AGENTS.md, "Changing the rules"). What is
    decided lands in the ADR on its topic; the rest is not recorded, since history is in
-   git.
+   git. The retrospective empties ROADMAP.md §1's list and sets its count of units to 0.
 2. **Refactoring changes no behaviour.** Tests are not changed (TESTING.md T2) and the
    gate passes before and after. A change that alters an output is not refactoring and
    is planned as its own unit.
 
-Enforced by **nothing**; each milestone's checklist in ROADMAP.md lists it.
+Enforced by `scripts/audit/retrospective.py` and the gate's test timing, past the counts
+and the time above; that each unit records its lines and units, by **nothing**. Each
+milestone's checklist in ROADMAP.md lists it.

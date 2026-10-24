@@ -49,3 +49,9 @@ Shown to fire: the new rule found a path from the home directory to a projects f
 test file, and passed `~/.config`; the hook refused a commit with the owner's name as author
 and passed one without; a file named after the owner and a PNG with a text chunk both
 failed.
+
+## Amendment (2026-10-24)
+
+The repository gained a remote, so `claude_guard.py` no longer blocks a push; it blocks a
+push that rewrites or deletes the remote's history (ADR-0021). A pre-push hook runs the
+gate. The guard's cases joined the audit's self-test.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The provenance guard, run against cases with a known answer (ADR-0007).
+"""The guards, run against cases with a known answer (ADR-0007, ADR-0021).
 
 A guard that matches nothing passes every call and every audit silently, so
 `scripts/hooks/provenance_guard.py` (AGENTS.md S1, S2) is fed hook calls for Read, Grep,
@@ -143,16 +143,47 @@ def scan_cases(tmp: Path) -> list:
 LIST_CASES = 5
 
 
+CLAUDE_GUARD = HOOKS / "claude_guard.py"
+
+
+CLAUDE_GUARD_CASES = 15
+
+
+def claude_guard_cases() -> list:
+    """`claude_guard.py` (ADR-0003, ADR-0021) on commands with a known answer: a failure
+    for each that it blocks or lets through wrongly."""
+    cases = [
+        ("git push origin main", PASSED), ("git push -u origin main", PASSED),
+        ("git push origin v0.1.0", PASSED), ("echo git push --force", PASSED),
+        ("git push --force origin main", BLOCKED), ("git push -f", BLOCKED),
+        ("git push -uf origin main", BLOCKED), ("git push --force-with-lease", BLOCKED),
+        ("git push origin +main", BLOCKED), ("git push origin :main", BLOCKED),
+        ("git push --delete origin v1", BLOCKED), ("git push -d origin v1", BLOCKED),
+        ("git push --mirror", BLOCKED), ("git -C x push --force", BLOCKED),
+        ("git commit --no-verify -m x", BLOCKED),
+    ]
+    failures = []
+    for command, expected in cases:
+        call = json.dumps({"tool_input": {"command": command}})
+        got = subprocess.run([sys.executable, str(CLAUDE_GUARD)], input=call,
+                             capture_output=True, text=True, cwd=ROOT).returncode
+        if got != expected:
+            failures.append(f"claude_guard: {command!r} gave {got}, not {expected}")
+    return failures
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         listing = Path(tmp) / "forbidden-sources"
         listing.write_text("# a comment\n" + LISTED + "\n")
         failures = guard_cases(listing) + list_cases(listing, Path(tmp)) + scan_cases(Path(tmp))
-    if failures:
+    pushes = claude_guard_cases()
+    if failures or pushes:
         print("\n".join(f"  FAIL: provenance_guard: {f}" for f in failures))
+        print("\n".join(f"  FAIL: {f}" for f in pushes))
         return 1
     total = len(local_cases()) + len(copyleft_cases()) + LIST_CASES
-    print(f"  PASS ({total} cases)")
+    print(f"  PASS ({total} cases, and {CLAUDE_GUARD_CASES} for claude_guard)")
     return 0
 
 

@@ -42,8 +42,9 @@ grep -E '^echo "\[' scripts/audit/verify_compliance.sh
 | `scripts/hooks/provenance_guard.py --check`: the local list of forbidden sources exists and names a project, and no text file or commit message names one | S2 |
 | `scripts/audit/provenance.py`: every source file has its row in PROVENANCE.md | S3 |
 | hooks installed; betterleaks over the tree and the history, personal rules, `scripts/audit/paths.py` | 14 |
-| `scripts/audit/selftest.py`: the provenance guard fed cases it must block and cases it must pass, and the rule its message names; the scan for listed names | S1, S2 |
-| `cargo test --workspace` | TESTING.md §4 |
+| `scripts/audit/selftest.py`: the provenance guard fed cases it must block and cases it must pass, and the rule its message names; the scan for listed names; `claude_guard.py`'s cases | S1, S2, ADR-0021 |
+| `scripts/audit/retrospective.py`: ROADMAP.md §1's lines and units since the last retrospective, at most 5 each | PLANNING.md §7 |
+| `cargo test --workspace`, and no test binary over 10 s | TESTING.md §4, PLANNING.md §7 |
 
 **Two traps the script guards against.** A path in `clippy.toml` that resolves to nothing
 is a warning `-D warnings` does not promote, so the ban silently does nothing; the script
@@ -66,8 +67,9 @@ break the rule once and watch the step fail (TESTING.md T3).
 **Getting round the hooks.** The audit fails while `core.hooksPath` is not `scripts/hooks`.
 In Claude Code, [`.claude/settings.json`](.claude/settings.json) runs
 `scripts/hooks/claude_guard.py` before every shell command, which blocks skipping the
-hooks, a change to `core.hooksPath`, and pushing. A command written another way can pass
-the guard; the history scan is the backstop.
+hooks, a change to `core.hooksPath`, and a push that rewrites or deletes the remote's
+history (ADR-0021). A command written another way can pass the guard; the history scan is
+the backstop. `scripts/hooks/pre-push` runs the gate before every push.
 
 **Forbidden sources.** The same file runs `scripts/hooks/provenance_guard.py` before every
 read, search and fetch, and every shell command. It blocks a path or URL naming a source
