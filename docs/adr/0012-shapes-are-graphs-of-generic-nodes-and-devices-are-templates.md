@@ -118,7 +118,15 @@ map keeps m′ at 32 pieces a span, so that an inversion integrates within one p
 Measured (2026-10-24), in the dev profile: a ruled surface's nearest point took 22 to
 74 ms with m′ integrated from each span's start, 8 to 12 ms with the pieces; one inversion
 0.41 ms, then 0.08 ms. Against a rectangle's clamped point and a logarithmic spiral sheet's
-nearest point found on its closed form, within 10⁻⁹. Adding them leaves the canonical
+nearest point found on its closed form, within 10⁻⁹.
+
+Spike S measured a nearest point at some 2 ms in the release profile, too slow for a
+thickening's thousands of voxels. The human decided that the inversion m′ ↦ u is
+interpolated: solved exactly at 16 Chebyshev nodes of each piece when the map is built,
+and between them the Chebyshev interpolant, evaluated by Clenshaw's recurrence. Measured
+(2026-10-24), in the dev profile: carried back by the integral, the interpolated parameter
+gave its m′ within 4.6·10⁻¹⁴ about a circle near the axis and a weighted quadratic; a
+nearest point took 0.18 ms, from 10 ms; building a ruled surface's two maps, 84 ms. Adding them leaves the canonical
   format's version at 2, as adding curves did: no graph written before changes, and the
   impeller's hash stays.
 - A curve's derivative is exact: from de Boor's last level but one and the quotient rule,

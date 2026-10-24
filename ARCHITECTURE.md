@@ -109,8 +109,9 @@ point's ρ above zero (`GraphError::InvalidParameter` otherwise), and maps (m′
 meridian's point at m′ turned by θ about z, where dm′ = dm/ρ from the meridian's start: it
 keeps angles, since ds² = dm² + ρ²dθ² = ρ²(dm′² + dθ²). `stampo::map::Meridional` integrates
 m′ over each span cut into 32 pieces, by Gauss–Legendre quadrature of 8 points, each
-interval halved until its halves agree with it within 10⁻¹⁴, keeps m′ at each piece's
-start, and inverts it within one piece by Newton's method kept in a bracket. A path
+interval halved until its halves agree with it within 10⁻¹⁴, and keeps m′ at each piece's
+start. It inverts m′ by Newton's method kept in a bracket at each piece's 16 Chebyshev
+nodes, once, and between them by the Chebyshev interpolant through them. A path
 (`OnMap`) takes a map, then a plane curve it reads as (m′, θ), and carries the curve into
 space; `stampo::path::Path` gives its points and, by the chain rule through
 du/dm′ = ρ/|C′|, its one-sided derivative. A ruled surface (`Ruled`) spans two paths,

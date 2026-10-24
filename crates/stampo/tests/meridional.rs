@@ -89,6 +89,28 @@ fn a_circle_s_coordinate_is_its_closed_form() -> Result<(), BoxError> {
     Ok(())
 }
 
+/// The parameter is interpolated between exact inversions: carried back by the integral,
+/// it gives the m′ it was asked for, about a circle near the axis and a weighted quadratic.
+#[test]
+fn the_interpolated_parameter_gives_back_its_coordinate() -> Result<(), BoxError> {
+    let quadratic = Curve::new(
+        2,
+        vec![0.0, 0.0, 0.0, 0.4, 1.0, 1.0, 1.0],
+        vec![[1.0, 0.0], [4.0, 1.0], [0.3, 4.0], [5.0, 5.0]],
+        vec![1.0, 2.0, 0.5, 1.0],
+    );
+    let mut worst = 0.0_f64;
+    for meridian in [Curve::circle([2.2, 0.0], 2.0), quadratic] {
+        let map = Meridional::new(&meridian)?;
+        for k in 0..=2000_u32 {
+            let m = map.length() * f64::from(k) / 2000.0;
+            worst = worst.max((map.coordinate(map.parameter(m)?)? - m).abs());
+        }
+    }
+    assert!(worst <= 1e-12, "the worst error in m′ is {worst:e}");
+    Ok(())
+}
+
 #[test]
 fn the_map_keeps_angles() -> Result<(), BoxError> {
     let meridian = Curve::new(

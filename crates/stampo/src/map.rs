@@ -7,9 +7,10 @@
 //!
 //! m′ is integrated span by span, by Gauss–Legendre quadrature of `ORDER` points, each
 //! interval halved until its halves agree with it; the points and weights are found by
-//! Newton's method on the Legendre polynomial. m′ ↦ u is inverted by Newton's method kept
-//! in a bracket, bisecting where a step would leave it. Both are iterative and bounded
-//! (CODING.md Rules 15, 16).
+//! Newton's method on the Legendre polynomial. m′ ↦ u is solved by Newton's method kept in
+//! a bracket, bisecting where a step would leave it, at the Chebyshev nodes of each piece,
+//! once; between them it is the Chebyshev interpolant through them, evaluated by Clenshaw's
+//! recurrence. All are iterative and bounded (CODING.md Rules 15, 16).
 
 use stampo_param::Curve;
 
@@ -27,6 +28,8 @@ const MAX_STEPS: u32 = 200;
 /// The pieces each span is cut into, evenly, so that an integral or an inversion starts at
 /// most one piece away.
 const PIECES: u32 = 32;
+/// The Chebyshev nodes of each piece's interpolant of m′ ↦ u, so its degree plus one.
+const NODES: usize = 16;
 
 /// A meridian ready for the map: its spans' pieces, each with m′ at its start.
 #[derive(Debug, Clone)]
@@ -36,6 +39,8 @@ pub struct Meridional<'a> {
     /// Each piece of a span of positive length, in order: its first and last parameter, and
     /// m′ at its first.
     spans: Vec<(f64, f64, f64)>,
+    /// Each piece's Chebyshev coefficients of m′ ↦ u over its range of m′.
+    inverse: Vec<[f64; NODES]>,
     length: f64,
 }
 
@@ -48,7 +53,13 @@ impl<'a> Meridional<'a> {
     /// [`EvalError::InvalidCurve`] as [`curve::point`]; [`EvalError::NotConverged`] if a span's
     /// integral does not settle within its intervals.
     pub fn new(curve: &'a Curve) -> Result<Self, EvalError> {
-        let mut map = Self { curve, rule: gauss_legendre(), spans: Vec::new(), length: 0.0 };
+        let mut map = Self {
+            curve,
+            rule: gauss_legendre(),
+            spans: Vec::new(),
+            inverse: Vec::new(),
+            length: 0.0,
+        };
         let mut m = 0.0;
         for pair in curve.knots().windows(2) {
             if let [a, b] = *pair
@@ -64,7 +75,31 @@ impl<'a> Meridional<'a> {
             }
         }
         map.length = m;
+        for place in 0..map.spans.len() {
+            let (m0, m1) = map.range(place)?;
+            let (half, mid) = (0.5 * (m1 - m0), 0.5 * (m0 + m1));
+            let angle = |j: usize, k: usize| {
+                std::f64::consts::PI * (k as f64) * (j as f64 + 0.5) / NODES as f64
+            };
+            let mut values = [0.0; NODES];
+            for (j, value) in values.iter_mut().enumerate() {
+                *value = map.solve(mid + half * angle(j, 1).cos())?;
+            }
+            let mut coefficients = [0.0; NODES];
+            for (k, c) in coefficients.iter_mut().enumerate() {
+                let sum: f64 = values.iter().enumerate().map(|(j, v)| v * angle(j, k).cos()).sum();
+                *c = 2.0 * sum / NODES as f64;
+            }
+            map.inverse.push(coefficients);
+        }
         Ok(map)
+    }
+
+    /// The range of m′ the piece at `place` covers.
+    fn range(&self, place: usize) -> Result<(f64, f64), EvalError> {
+        let (_, _, m0) = *self.spans.get(place).ok_or(EvalError::InvalidCurve)?;
+        let m1 = self.spans.get(place + 1).map_or(self.length, |(_, _, start)| *start);
+        Ok((m0, m1))
     }
 
     /// The meridian, in (ρ, z).
@@ -89,13 +124,34 @@ impl<'a> Meridional<'a> {
         Ok(m + self.integral(a, u.clamp(a, b))?)
     }
 
-    /// The parameter at which m′ is `m`, clamped to the meridian's.
+    /// The parameter at which m′ is `m`, clamped to the meridian's: the interpolant of its
+    /// piece, within the piece's parameters.
     ///
     /// # Errors
     ///
-    /// Those of [`Meridional::new`], and [`EvalError::NotConverged`] if the inversion does
-    /// not settle within its steps.
+    /// [`EvalError::InvalidCurve`] if the map holds no piece.
     pub fn parameter(&self, m: f64) -> Result<f64, EvalError> {
+        let m = m.clamp(0.0, self.length);
+        let place = self.spans.partition_point(|(_, _, start)| *start <= m).saturating_sub(1);
+        let (a, b, _) = *self.spans.get(place).ok_or(EvalError::InvalidCurve)?;
+        let coefficients = self.inverse.get(place).ok_or(EvalError::InvalidCurve)?;
+        let (m0, m1) = self.range(place)?;
+        if m1 <= m0 {
+            return Ok(a);
+        }
+        let x = ((2.0 * m - m0 - m1) / (m1 - m0)).clamp(-1.0, 1.0);
+        // Clenshaw, for c₀/2 + Σ c_k·T_k(x): b_k = c_k + 2x·b_{k+1} − b_{k+2} from the last
+        // k down to 1, then the sum is c₀/2 + x·b₁ − b₂.
+        let (mut b1, mut b2) = (0.0, 0.0);
+        for c in coefficients.iter().skip(1).rev() {
+            (b1, b2) = (c + 2.0 * x * b1 - b2, b1);
+        }
+        let first = coefficients.first().copied().unwrap_or(0.0);
+        Ok((0.5 * first + x * b1 - b2).clamp(a, b))
+    }
+
+    /// The parameter at which m′ is `m`, solved by Newton's method kept in a bracket.
+    fn solve(&self, m: f64) -> Result<f64, EvalError> {
         let m = m.clamp(0.0, self.length);
         let after = self.spans.partition_point(|(_, _, start)| *start <= m);
         let (a, b, m0) = self.piece(after)?;

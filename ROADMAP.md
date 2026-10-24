@@ -9,14 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: ruled surfaces between two paths (`Ruled`, ADR-0012 amended) and their
-  nearest points, against a rectangle and a logarithmic spiral sheet; the map's m′ kept at
-  pieces of its spans, an inversion five times faster.
-- **Next**: the map's inversion tabulated by Chebyshev interpolation per piece (P4, as
-  approved), then G3, the thickening with its declared Lipschitz constant (ADR-0028); then
+- **Done**: spike S and Q6 answered (ADR-0028); the map's inversion interpolated by
+  Chebyshev polynomials per piece (ADR-0012 amended), within 4.6·10⁻¹⁴ of m′, a nearest
+  point 55 times faster.
+- **Next**: G3, the thickening with its declared Lipschitz constant (ADR-0028); then
   templates with scalar expressions (ADR-0027).
-  - A risk: a ruled surface's nearest point takes about 10 ms in the dev profile, so a
-    thickening of some thousand voxels would pass the 10 s a test may take.
 - **brodo** (checked 2026-10-24): pinned at `f27b1f2`, between v0.2.0 and v0.3.0; its
   `HEAD` is `7b3d5ec`, v0.3.0 tagged 2026-10-22. Hermite data as a brodo format (its
   ADR-0032) is in, unreleased, for its 0.4.0, which ADR-0020's implementation waits on.
@@ -38,7 +35,7 @@ History is in git.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - The plan claimed a Gauss–Legendre rule of one point fewer would miss 10⁻¹⁰; the
     halving makes up for it, so that break could not fail: replaced by one without halving.
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 
