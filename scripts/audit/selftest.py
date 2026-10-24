@@ -146,7 +146,7 @@ LIST_CASES = 5
 CLAUDE_GUARD = HOOKS / "claude_guard.py"
 
 
-CLAUDE_GUARD_CASES = 15
+CLAUDE_GUARD_CASES = 23
 
 
 def claude_guard_cases() -> list:
@@ -161,6 +161,15 @@ def claude_guard_cases() -> list:
         ("git push --delete origin v1", BLOCKED), ("git push -d origin v1", BLOCKED),
         ("git push --mirror", BLOCKED), ("git -C x push --force", BLOCKED),
         ("git commit --no-verify -m x", BLOCKED),
+    ]
+    # Writes under cargo's copies of other projects, built at run time (`HOME` + path).
+    checkout = HOME + ".cargo/git/checkouts/x/src/lib.rs"
+    registry = HOME + ".cargo/registry/src/x/lib.rs"
+    cases += [
+        ("touch " + checkout, BLOCKED), ("rm -rf " + HOME + ".cargo/registry/cache", BLOCKED),
+        ("sed -i '' 's/a/b/' " + registry, BLOCKED), ("echo x > " + checkout, BLOCKED),
+        ("ls " + HOME + ".cargo/git/checkouts", PASSED), ("grep -n pub " + checkout, PASSED),
+        ("sed -n 1,9p " + registry, PASSED), ("cargo clean -p brodo", PASSED),
     ]
     failures = []
     for command, expected in cases:

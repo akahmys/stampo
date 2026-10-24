@@ -9,10 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: ADR-0024 drafted as Proposed: reviewing the input boundary before each
-  version, with its open points for the owner.
-- **Next**: the owner's choices in ADR-0024 and on seeding `read_graph`; the retrospective,
-  due with the next unit; then M0's fuzz round and version 0.1.0.
+- **Done**: the second retrospective: `scripts/audit/edit_all.py` for edits of several
+  replacements (ADR-0022), and `claude_guard.py` blocking writes under cargo's copies of
+  other projects (ADR-0003); ADR-0004 amended.
+- **Next**: ADR-0024 accepted as the owner chose (a1, a2, b, c1) with its check; seeds for
+  `read_graph` (ADR-0006); then M0's fuzz round and version 0.1.0.
 - **Unresolved problems**:
   - An error brodo raises while a node's grid is built does not name the node
     (ARCHITECTURE.md §7): no test makes brodo fail there yet.
@@ -28,14 +29,7 @@ History is in git.
   - `read_graph`'s memory reached about 0.9 GB in 60 s, half the 2 GB limit of a 900 s
     run; its inputs are at most 4096 bytes, so the reader's limits do not bound it.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - The 10 s check on a test binary passed once and failed in the pre-push run on the same
-    code: the time varies with the machine's load (load averages 27 to 35, 2026-10-24).
-  - A planned break (the arc's end left as atan2 gives it) did not make the defect it was
-    meant to: with the centre on this side the angle does not wrap. `break_once.py`
-    reported the test that passed.
-  - A scripted edit stopped halfway twice: its text occurred also in the tests, then
-    `cargo fmt` had reformatted it; done with the Edit tool instead.
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 

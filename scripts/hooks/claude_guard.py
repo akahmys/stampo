@@ -7,6 +7,10 @@ the hooks, and a push that rewrites or deletes the remote's history: forced, mir
 deleting, or with a refspec starting `+` or `:` (ADR-0021). A plain push passes; the
 pre-push hook runs the gate on it.
 
+It also stops a shell command that writes under cargo's copies of other projects,
+`.cargo/git/checkouts` and `.cargo/registry` (touch, rm, mv, cp, sed -i, a redirection and
+the like): those are other projects' files (ADR-0003).
+
 Only a git invocation is read: once heredoc bodies and quoted strings are removed, a
 segment of the command, split at `;`, `&`, `|` and line ends, whose first word is `git`.
 Text that merely mentions git is not one. A command written another way (`sh -c`, a variable) can pass; the audit's history
@@ -18,6 +22,10 @@ import re
 import sys
 
 SEGMENT = re.compile(r"[^;&|\n]+")
+# Cargo's copies of other projects, and the commands that write a file they name.
+CHECKOUTS = re.compile(r"\.cargo/(git/checkouts|registry)\b")
+WRITES = re.compile(r"^\s*(touch|rm|mv|cp|chmod|chown|ln|tee|truncate|install|mkdir)\b"
+                    r"|\bsed\s+(-[A-Za-z]*i|--in-place)|>")
 GIT = re.compile(r"^\s*(?:\w+=\S*\s+)*git\b(.*)$", re.DOTALL)
 BLOCKED = [
     (re.compile(r"\b(commit|merge|rebase|cherry-pick|am|revert)\b.*"
@@ -43,6 +51,10 @@ def code_only(command: str) -> str:
 def main() -> int:
     command = json.load(sys.stdin).get("tool_input", {}).get("command", "")
     for segment in SEGMENT.findall(code_only(command)):
+        if CHECKOUTS.search(segment) and WRITES.search(segment):
+            print("Blocked by scripts/hooks/claude_guard.py: a write under cargo's copies of "
+                  "other projects (ADR-0003). Ask the human.", file=sys.stderr)
+            return 2
         invocation = GIT.match(segment)
         if not invocation:
             continue

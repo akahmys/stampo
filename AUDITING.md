@@ -71,7 +71,9 @@ In Claude Code, [`.claude/settings.json`](.claude/settings.json) runs
 `scripts/hooks/claude_guard.py` before every shell command, which blocks skipping the
 hooks, a change to `core.hooksPath`, and a push that rewrites or deletes the remote's
 history (ADR-0021). A command written another way can pass the guard; the history scan is
-the backstop. `scripts/hooks/pre-push` runs the gate before every push.
+the backstop. `scripts/hooks/pre-push` runs the gate before every push. The guard also
+blocks a shell command that writes under `.cargo/git/checkouts` or `.cargo/registry`,
+cargo's copies of other projects (ADR-0003).
 
 **Forbidden sources.** The same file runs `scripts/hooks/provenance_guard.py` before every
 read, search and fetch, and every shell command. It blocks a path or URL naming a source

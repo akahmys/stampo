@@ -48,6 +48,13 @@ ADR-0023 (plans mark claims and work out preconditions), ADR-0006's amendment (a
 reports what it reached), and a refactoring to bring the determinism test under 10 s by
 measuring and speeding up the code, the test unchanged.
 
+## Amendment (2026-10-24, the second retrospective)
+
+Its four lines: the 10 s check flaking with the load, already answered by the dev
+profile; a planned break that did not make its defect, which `break_once.py` reported as
+meant; scripted edits stopping halfway, answered by `edit_all.py` (ADR-0022); and a write
+in cargo's copy of brodo, answered by `claude_guard.py` (ADR-0003).
+
 ## Amendment (2026-10-24, the dev profile)
 
 The determinism test took 5 to 12 s on the same code, with the machine's load averages at

@@ -62,6 +62,10 @@ No decision rests on an unverified claim; it is verified first, or the decision 
 
 Decisions go to `docs/adr/`, sequencing to ROADMAP.md. There is no standing plan file.
 
+An edit made of several replacements runs through `scripts/audit/edit_all.py`, which
+writes nothing unless every replacement occurs exactly once at its turn (ADR-0022), so
+that no edit stops halfway. Enforced by the tool; that it is used, by **nothing**.
+
 ## 6. Finding out how something works
 
 Never guess at an implementation, a schema, an API, or a library's behaviour.

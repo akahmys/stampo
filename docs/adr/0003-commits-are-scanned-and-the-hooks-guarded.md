@@ -55,3 +55,10 @@ failed.
 The repository gained a remote, so `claude_guard.py` no longer blocks a push; it blocks a
 push that rewrites or deletes the remote's history (ADR-0021). A pre-push hook runs the
 gate. The guard's cases joined the audit's self-test.
+
+## Amendment (2026-10-24, other projects' copies)
+
+The second retrospective found a `touch` on a file in cargo's copy of brodo, made while
+measuring. The human decided that `claude_guard.py` blocks a shell command writing under
+`.cargo/git/checkouts` or `.cargo/registry` (touch, rm, mv, cp, sed -i, a redirection and
+the like), with cases in the self-test; a command written another way can pass.

@@ -25,6 +25,12 @@ The human decided:
 - T9: code that builds a test's input asserts numerically the properties it is meant to
   have, before its output is compared or an image read.
 
+## Amendment (2026-10-24)
+
+The second retrospective found scripted edits that stopped halfway, some replacements
+written and the next refused. The human decided that an edit of several replacements runs
+through `scripts/audit/edit_all.py`, which writes nothing unless every one applies.
+
 ## Consequences
 
 A break is described before it is run, so one its test cannot catch shows as a mismatch
