@@ -4,7 +4,7 @@
 use std::error::Error;
 
 use brodo::grid::Grid;
-use stampo::{Settings, evaluate};
+use stampo::{Settings, Unit, evaluate};
 use stampo_param::{Extrusion, Graph, Node};
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -41,7 +41,7 @@ const L_EDGES: [(bool, f64, f64, f64); 6] = [
 fn extruded(profile: &[[f64; 2]], (z_min, z_max): (f64, f64)) -> Result<Grid<f32>, BoxError> {
     let mut graph = Graph::new();
     let root = graph.add(Node::Extrusion(Extrusion::new(profile.to_vec(), z_min, z_max)))?;
-    Ok(evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND)?)?)
+    Ok(evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)?.grid)
 }
 
 /// The centre of voxel `v`: (v + ½)·h.

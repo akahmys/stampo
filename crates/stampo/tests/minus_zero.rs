@@ -4,13 +4,14 @@
 use std::error::Error;
 
 use brodo::frozen::freeze;
-use stampo::{Settings, evaluate};
+use stampo::{Settings, Unit, evaluate};
 use stampo_param::{Cylinder, Extrusion, Graph, Node, NodeId};
 
 type BoxError = Box<dyn Error + Send + Sync>;
 
 fn frozen(graph: &Graph, root: NodeId) -> Result<Vec<u8>, BoxError> {
-    let grid = evaluate(graph, root, &Settings::new(0.5, Settings::DEFAULT_BAND)?)?;
+    let grid =
+        evaluate(graph, root, &Settings::new(0.5, Settings::DEFAULT_BAND, Unit::Millimetre)?)?.grid;
     Ok(freeze(grid.topology(), grid.field())?.as_bytes().to_vec())
 }
 

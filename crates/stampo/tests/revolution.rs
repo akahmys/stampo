@@ -6,7 +6,7 @@ mod common;
 use std::error::Error;
 
 use brodo::grid::Grid;
-use stampo::{Settings, evaluate};
+use stampo::{Settings, Unit, evaluate};
 use stampo_param::{Graph, Node, Revolution};
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -27,7 +27,7 @@ const RING_HI: [f64; 2] = [14.0, 12.0];
 fn revolved(profile: Vec<[f64; 2]>) -> Result<Grid<f32>, BoxError> {
     let mut graph = Graph::new();
     let root = graph.add(Node::Revolution(Revolution::new(profile)))?;
-    Ok(evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND)?)?)
+    Ok(evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)?.grid)
 }
 
 /// Every voxel of a box at least 8 voxels larger than either band, each side.

@@ -7,16 +7,18 @@ the design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Overwritten at the end of every unit of work (PLANNING.md §1). History is in git.
 
-- **Done**: `fuzz/read_graph.dict`, the format's tokens, committed and passed by `-dict`
-  (TESTING.md §3, ADR-0006 amended); `fuzz/Cargo.lock` committed.
-- **Next**: the smallest interface (ARCHITECTURE.md §7) with ADR-0019's unit; then M0's
-  retrospective and the fuzz round.
+- **Done**: the smallest interface: `Settings` takes a `Unit` (ADR-0019), and `evaluate`
+  returns an `Sdf`, the grid and its `GridMeta` (unit, voxel size, the half-voxel
+  translation, the graph's hash and format); `stampo` re-exports brodo; the crate's first
+  doctest is its first use.
+- **Next**: M0's retrospective and refactoring (PLANNING.md §7), then the fuzz round
+  (TESTING.md T6) and version 0.1.0 (TESTING.md V2).
 - **Unresolved problems**: the number of regions an evaluation considers, and the copies of
   a pattern, have no limit: a large node at a small voxel size, or a large count,
   allocates without bound, before any error. A limit in
   `Settings` is a decision for the human, needed before `stampo-param` reads untrusted
-  graphs. `evaluate` returns no `GridMeta` yet: ADR-0019 puts the unit in `Settings`, to be
-  built with the smallest interface. A profile that crosses itself is
+  graphs. An error brodo raises while a node's grid is built
+  does not name the node (ARCHITECTURE.md §7): no test makes brodo fail there yet. A profile that crosses itself is
   not refused, and its distances are then not exact. The determinism test takes 8 s in
   debug (2026-10-21), and grows with each node added to it. The golden images were made on
   aarch64-apple-darwin; std's sine and cosine may round otherwise on x86_64-unknown-linux-gnu
@@ -35,7 +37,7 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
       reading of a serialized graph, `stampo-param` joins `UNTRUSTED_INPUT` in
       `scripts/audit/project.py`, with its fuzz target (TESTING.md T6)
 - [x] SDF evaluation of the graph into a brodo `Grid`
-- [ ] The smallest version of the interface (ARCHITECTURE.md §7)
+- [x] The smallest version of the interface (ARCHITECTURE.md §7)
 - [x] The first golden image (TESTING.md §1, T7)
 - [ ] Retrospective and refactoring (PLANNING.md §7)
 - [ ] Every fuzz target 900 s with no finding (TESTING.md T6)

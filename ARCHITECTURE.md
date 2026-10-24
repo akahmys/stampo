@@ -237,6 +237,7 @@ writing a B-rep read back with generated shapes, are not in it.
 | **Output** | the SDF (a brodo `Grid` with its `GridMeta`, in the settings' unit, or a `GridView` file), Hermite data when the settings ask for it (§5.4), a mesh (STL), the manufacturability report, the source-node field, STEP (`stampo-brep`) |
 | **Determinism** | the same graph and settings give bit-identical output, in parallel as well (ADR-0014, CODING.md Rule 22), so a user can cache and reproduce results |
 | **Graph hash** | a function giving the stable hash of the canonical serialization (§4.4) |
+| **The call** | `evaluate(&graph, root, &settings)` gives an `Sdf`: the `Grid<f32>`, and its `GridMeta`, named `sdf`, in the settings' unit (`Unit`: µm, mm, cm, m, in) and voxel size, voxel `i` mapped to its centre, its free pairs `stampo.graph_hash` and `stampo.format`. `Settings::new(voxel_size, band, unit)` takes all three. `stampo` re-exports brodo, so that a user names brodo's types at the revision stampo is built with |
 | **Errors** | a failure to build a shape is a structured error naming the node that caused it |
 
 ## 8. What the tests show

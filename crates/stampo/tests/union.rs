@@ -8,7 +8,7 @@ use std::error::Error;
 
 use brodo::grid::Grid;
 use brodo::topology::Location;
-use stampo::{Settings, evaluate};
+use stampo::{Settings, Unit, evaluate};
 use stampo_param::{Cylinder, Graph, Node, NodeId, Union};
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -28,7 +28,7 @@ const B: (f64, f64, f64) = (8.0, 0.0, 34.0);
 const VALUE_TOLERANCE: f32 = 1e-6;
 
 fn settings() -> Result<Settings, BoxError> {
-    Ok(Settings::new(H, Settings::DEFAULT_BAND)?)
+    Ok(Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)
 }
 
 fn add_cylinder(graph: &mut Graph, (r, z_min, z_max): (f64, f64, f64)) -> Result<NodeId, BoxError> {
@@ -56,14 +56,15 @@ fn every_voxel_is_the_smaller_reference_distance() -> Result<(), BoxError> {
     let b = add_cylinder(&mut graph, B)?;
     let union = graph.add(Node::Union(Union::new(vec![a, b])))?;
     let settings = settings()?;
-    let (grid_a, grid_b) = (evaluate(&graph, a, &settings)?, evaluate(&graph, b, &settings)?);
+    let (grid_a, grid_b) =
+        (evaluate(&graph, a, &settings)?.grid, evaluate(&graph, b, &settings)?.grid);
     let pairings: BTreeSet<(u8, u8)> = voxels()
         .filter(|v| v.iter().all(|c| c.rem_euclid(8) == 0))
         .map(|v| (kind(&grid_a, v), kind(&grid_b, v)))
         .collect();
     assert_eq!(pairings.len(), 9, "every pairing of the operands occurs: {pairings:?}");
 
-    let grid = evaluate(&graph, union, &settings)?;
+    let grid = evaluate(&graph, union, &settings)?.grid;
     let band = f64::from(Settings::DEFAULT_BAND) * H;
     for v in voxels() {
         let p = common::centre(v, H);
@@ -83,7 +84,8 @@ fn a_node_used_twice_is_the_node_itself() -> Result<(), BoxError> {
     let a = add_cylinder(&mut graph, A)?;
     let twice = graph.add(Node::Union(Union::new(vec![a, a])))?;
     let settings = settings()?;
-    let (alone, union) = (evaluate(&graph, a, &settings)?, evaluate(&graph, twice, &settings)?);
+    let (alone, union) =
+        (evaluate(&graph, a, &settings)?.grid, evaluate(&graph, twice, &settings)?.grid);
     for v in voxels() {
         assert_eq!(union.value_at(v)?.to_bits(), alone.value_at(v)?.to_bits(), "{v:?}");
     }

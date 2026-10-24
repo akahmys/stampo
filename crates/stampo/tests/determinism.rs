@@ -4,7 +4,7 @@
 use std::error::Error;
 
 use brodo::frozen::freeze;
-use stampo::{Settings, evaluate};
+use stampo::{Settings, Unit, evaluate};
 use stampo_param::{CircularPattern, Cylinder, Extrusion, Graph, Node, Revolution, Union};
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -22,14 +22,14 @@ fn frozen_bytes(threads: usize) -> Result<Vec<Vec<u8>>, BoxError> {
         let profile =
             vec![[-8.0, -8.0], [10.0, -8.0], [10.0, 2.0], [2.0, 2.0], [2.0, 10.0], [-8.0, 10.0]];
         let l = graph.add(Node::Extrusion(Extrusion::new(profile, 0.0, 12.0)))?;
-        let settings = Settings::new(0.5, Settings::DEFAULT_BAND)?;
+        let settings = Settings::new(0.5, Settings::DEFAULT_BAND, Unit::Millimetre)?;
         let mut bytes = Vec::new();
         let part = graph.add(Node::Union(Union::new(vec![l, a])))?;
         let pattern = graph.add(Node::CircularPattern(CircularPattern::new(part, 5)))?;
         let ring = vec![[2.0, 0.0], [14.0, 0.0], [14.0, 12.0], [2.0, 12.0]];
         let ring = graph.add(Node::Revolution(Revolution::new(ring)))?;
         for root in [a, union, l, pattern, ring] {
-            let grid = evaluate(&graph, root, &settings)?;
+            let grid = evaluate(&graph, root, &settings)?.grid;
             bytes.push(freeze(grid.topology(), grid.field())?.as_bytes().to_vec());
         }
         Ok(bytes)

@@ -10,7 +10,7 @@ use std::f64::consts::{PI, TAU};
 
 use brodo::grid::Grid;
 use brodo::slice::{Axis, ColorMap, Image, Slice, encode_png, render};
-use stampo::{Settings, evaluate};
+use stampo::{Settings, Unit, evaluate};
 use stampo_param::{
     CircularPattern, Extrusion, Graph, Node, NodeId, Revolution, Union, graph_hash,
 };
@@ -80,7 +80,7 @@ fn graph() -> Result<(Graph, NodeId), BoxError> {
 
 fn impeller() -> Result<Grid<f32>, BoxError> {
     let (graph, root) = graph()?;
-    Ok(evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND)?)?)
+    Ok(evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)?.grid)
 }
 
 /// The cross-sections kept: across the axis at z = 8.75, halfway up the blades, and along

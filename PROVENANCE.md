@@ -23,6 +23,7 @@ here (S1), and code with its version and file.
 | `crates/stampo/src/raster.rs` | brodo's `Grid::edit`, `par_update` and `Field::set_tile`, read in its source at the pinned `rev`; the classification by a region's centre derived from the Lipschitz bound of an SDF | the narrow band |
 | `crates/stampo/src/scalar.rs` | none | the scalar trait |
 | `crates/stampo/src/sdf.rs` | textbook geometry: the distance to a rectangle in the (ρ, z) half-plane, the distance to a segment by clamped projection, and the even-odd rule by crossings of a ray | the signed distances of the cylinder, the extrusion, the revolution and the polygon |
+| `crates/stampo/src/unit.rs` | the definitions of the units (the inch as exactly 0.0254 m) | units of length |
 | `crates/stampo/src/transform.rs` | textbook geometry: a turn about an axis by its sine and cosine | turns, and turned boxes |
 | `crates/stampo/src/settings.rs` | colino's sampling at voxel centres (`crates/colino/src/convert.rs` at brodo's pinned `rev`), as a convention only | settings and voxel centres |
 | `crates/stampo/src/csg.rs` | brodo's `Topology::locate`, `TopologyEditor` and `par_update`, read in its source at the pinned `rev`; its example `spheres.rs`, for the edits a union makes | the union of grids |

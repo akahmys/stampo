@@ -1,6 +1,6 @@
 //! Errors in evaluating a shape graph.
 
-use brodo::error::{FieldError, TreeError};
+use brodo::error::{FieldError, MetaError, TreeError};
 use brodo::grid::GridError;
 use brodo::tree::{Coord, TileLevel};
 use stampo_param::{GraphError, NodeId, Requirement};
@@ -42,6 +42,9 @@ pub enum EvalError {
     /// brodo refused an access to the field.
     #[error(transparent)]
     Field(#[from] FieldError),
+    /// brodo refused the grid's metadata.
+    #[error(transparent)]
+    Meta(#[from] MetaError),
     /// brodo refused an access to the topology.
     #[error(transparent)]
     Tree(#[from] TreeError),

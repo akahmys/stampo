@@ -4,7 +4,7 @@
 mod common;
 
 use brodo::grid::Grid;
-use stampo::{EvalError, Settings, evaluate};
+use stampo::{EvalError, Settings, Unit, evaluate};
 use stampo_param::{Cylinder, Graph, GraphError, Node};
 
 /// A voxel size other than 1, so that world and voxel units differ.
@@ -23,13 +23,13 @@ const VALUE_TOLERANCE: f32 = 1e-6;
 const GRADIENT_TOLERANCE: f64 = 1.0 / 324.0;
 
 fn settings() -> Result<Settings, EvalError> {
-    Settings::new(H, Settings::DEFAULT_BAND)
+    Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)
 }
 
 fn grid() -> Result<Grid<f32>, EvalError> {
     let mut graph = Graph::new();
     let root = graph.add(Node::Cylinder(Cylinder::new(RADIUS, Z_MIN, Z_MAX)))?;
-    evaluate(&graph, root, &settings()?)
+    Ok(evaluate(&graph, root, &settings()?)?.grid)
 }
 
 fn reference(p: [f64; 3]) -> f64 {
