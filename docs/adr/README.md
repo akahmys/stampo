@@ -55,3 +55,4 @@ A record is `Proposed` until the human accepts it.
 | [0025](0025-wall-thickness-is-the-depth-on-the-medial-axis.md) | Wall thickness is the depth on the medial axis |
 | [0026](0026-sources-name-shape-instances-in-a-grid-of-their-own.md) | Sources name shape instances, in a grid of their own |
 | [0027](0027-expressions-are-arithmetic-and-basic-functions.md) | Expressions are arithmetic and basic functions |
+| [0028](0028-a-thickening-declares-how-fast-its-field-changes.md) | A thickening declares how fast its field changes |

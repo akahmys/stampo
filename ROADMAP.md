@@ -12,8 +12,9 @@ History is in git.
 - **Done**: ruled surfaces between two paths (`Ruled`, ADR-0012 amended) and their
   nearest points, against a rectangle and a logarithmic spiral sheet; the map's m′ kept at
   pieces of its spans, an inversion five times faster.
-- **Next**: spike S (Q6, how fast a thickening's φ changes); then G3, the thickening;
-  then templates with scalar expressions (ADR-0027).
+- **Next**: the map's inversion tabulated by Chebyshev interpolation per piece (P4, as
+  approved), then G3, the thickening with its declared Lipschitz constant (ADR-0028); then
+  templates with scalar expressions (ADR-0027).
   - A risk: a ruled surface's nearest point takes about 10 ms in the dev profile, so a
     thickening of some thousand voxels would pass the 10 s a test may take.
 - **brodo** (checked 2026-10-24): pinned at `f27b1f2`, between v0.2.0 and v0.3.0; its
@@ -113,10 +114,11 @@ implementation (PLANNING.md §2).
 | :--- | :--- | :--- | :--- |
 | Q2 | How is the B-rep built, and STEP written and read? | truck, if the spike passes; otherwise an external process (such as OpenCASCADE) exchanging files, reading as well as writing (ADR-0018) | the truck spikes (M2) |
 | Q3 | After which operations is the SDF redistanced? | a policy per kind of operation | a spike, before offset and smoothing |
-| Q6 | Does a thickening's φ = d − τ(t*)/2 change faster than the distance, so that the narrow band's classification (ADR-0016) needs a declared Lipschitz constant? | measure first | spike S, before the thickening |
 
 Q1 (where stampo lives) is answered: its own repository (ADR-0011); Q4 (the expression
-language) too: arithmetic and basic functions (ADR-0027). Q5 is a question
+language) too: arithmetic and basic functions (ADR-0027); and Q6 (how fast a thickening's
+field changes): faster than the distance, so it declares a Lipschitz constant (ADR-0028,
+spike S). Q5 is a question
 of scope, not measurement, and are in §4.
 
 | Spike | What | Answers |
