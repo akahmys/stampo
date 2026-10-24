@@ -9,14 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: thickenings of a surface by a law (`Thickening`, ADR-0028), against a plate
-  grown by a ball and spiral blades thickened linearly and with a thin leading edge, at
-  every voxel of a box holding the band; a seed with a thickening. M1's thickening and
-  sweeps are in, as a ruled surface.
-- **Next**: templates as approved: scalars as nodes and templates as the user's code
-  (ADR-0012 amended); T1, the expression language; T2, scalar nodes and values, format 3;
-  T3, composite nodes and the `Template` trait; then representability flags, and the
-  impeller with curved blades and a volute.
+- **Done**: T1, the expression language (`stampo_param::Expression`, ADR-0027 amended):
+  values against hand-worked ones, refusals by kind and byte, limits, written back as
+  read; fuzzed by `parse_expression`.
+- **Next**: T2, scalar nodes and values, format 3; T3, composite nodes and the `Template`
+  trait (ADR-0012 amended); then representability flags, and the impeller with curved
+  blades and a volute.
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
 - **brodo** (checked 2026-10-24): pinned at `f27b1f2`, between v0.2.0 and v0.3.0; its
@@ -38,8 +36,9 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - none
-- **Units since the last retrospective**: 0 (at most 5)
+  - The expression plan wrote expressions back fully parenthesized, which nests past the
+    reader's own limits: the fuzzer found it in seconds. Now written back as read.
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 

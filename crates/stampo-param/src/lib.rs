@@ -4,6 +4,7 @@
 pub mod canonical;
 pub mod curve;
 pub mod error;
+pub mod expr;
 pub mod graph;
 pub mod law;
 pub mod node;
@@ -11,6 +12,7 @@ pub mod node;
 pub use canonical::{FORMAT, ReadLimits, canonical, graph_hash, read, read_with};
 pub use curve::Curve;
 pub use error::{GraphError, Limit, Requirement};
+pub use expr::{ExprError, ExprErrorKind, Expression};
 pub use graph::{Graph, NodeId};
 pub use law::Law;
 pub use node::{

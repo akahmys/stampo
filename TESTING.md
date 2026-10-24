@@ -82,7 +82,8 @@ A target whose input has a grammar keeps a dictionary of its tokens at
 `read_graph`'s dictionary keeps step with the format: a test in
 `crates/stampo-param/tests/seeds.rs` checks that it opens a document of the current
 `FORMAT` and names every kind of node, and that the seeds hold every kind (ADR-0006); a
-new kind breaks the test's `match` until it is listed. Other dictionaries, **nothing**.
+new kind breaks the test's `match` until it is listed. Other dictionaries, such as
+`parse_expression`'s, **nothing**.
 
 A target whose accepted inputs are rare also keeps seeds at `fuzz/seeds/<target>/`,
 committed, and passed after the corpus, so that libFuzzer starts from them and writes only

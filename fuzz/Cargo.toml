@@ -23,3 +23,10 @@ path = "fuzz_targets/read_graph.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "parse_expression"
+path = "fuzz_targets/parse_expression.rs"
+test = false
+doc = false
+bench = false

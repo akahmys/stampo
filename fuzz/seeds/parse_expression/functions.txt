@@ -1,0 +1,1 @@
+atan2(sin(-x), max(1.5e-3, sqrt(abs(y / 4))))
