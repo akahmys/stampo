@@ -51,7 +51,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use brodo::grid::Grid;
 use brodo::meta::GridMeta;
-use stampo_param::{FORMAT, Graph, GraphError, Node, NodeId, graph_hash};
+use stampo_param::{Curve, FORMAT, Graph, GraphError, Node, NodeId, Profile, graph_hash};
 
 use crate::layers::{Layers, Tag};
 use crate::transform::Rotation;
@@ -118,20 +118,8 @@ pub(crate) fn layers(
         let tag = tag(node, (id, bits), sourced, &mut table)?;
         let grid = match node {
             Node::Curve(_) => return Err(EvalError::NotASolid { node: id }),
-            Node::Cylinder(c) => {
-                let (r, z_min, z_max) = (c.radius(), c.z_min(), c.z_max());
-                rasterize_turned(id, node, angle, settings, tag, |p| {
-                    sdf::cylinder(p, r, z_min, z_max)
-                })?
-            }
-            Node::Extrusion(e) => {
-                let (profile, z_min, z_max) = (e.profile(), e.z_min(), e.z_max());
-                let phi = |p| sdf::extrusion(p, profile, z_min, z_max);
-                rasterize_turned(id, node, angle, settings, tag, phi)?
-            }
-            Node::Revolution(r) => {
-                let profile = r.profile();
-                rasterize_turned(id, node, angle, settings, tag, |p| sdf::revolution(p, profile))?
+            Node::Cylinder(_) | Node::Extrusion(_) | Node::Revolution(_) => {
+                rasterize_shape(graph, id, node, angle, settings, tag)?
             }
             Node::Union(_) | Node::CircularPattern(_) => {
                 let mut parts = parts(node, angle).into_iter();
@@ -233,7 +221,7 @@ fn within_budget(
 ) -> Result<(), EvalError> {
     let mut regions = 0_u64;
     for (id, bits) in uses.keys() {
-        let Some(bounds) = shape_bounds(graph.get(*id)?, settings) else {
+        let Some(bounds) = shape_bounds(graph.get(*id)?, graph, settings)? else {
             continue;
         };
         let turned = Rotation::about_z(f64::from_bits(*bits)).bounds(&bounds);
@@ -247,25 +235,36 @@ fn within_budget(
 
 /// The box outside which a shape's distance is at least the band's half-width, unturned;
 /// none for a union or a pattern, which rasterize nothing of their own.
-fn shape_bounds(node: &Node, settings: &Settings) -> Option<raster::Bounds> {
+fn shape_bounds(
+    node: &Node,
+    graph: &Graph,
+    settings: &Settings,
+) -> Result<Option<raster::Bounds>, EvalError> {
     let band = settings.band_width();
+    // A curve lies within its control points' hull, its weights being positive.
+    let points = |profile: &Profile| -> Result<Vec<[f64; 2]>, EvalError> {
+        match profile {
+            Profile::Polygon(polygon) => Ok(polygon.clone()),
+            Profile::Curve(c) => Ok(closed_curve(graph, *c)?.0.points().to_vec()),
+        }
+    };
     let (lo, hi, z_min, z_max) = match node {
         Node::Cylinder(c) => ([-c.radius(); 2], [c.radius(); 2], c.z_min(), c.z_max()),
         Node::Extrusion(e) => {
-            let (lo, hi) = profile_box(e.profile());
+            let (lo, hi) = profile_box(&points(e.profile())?);
             (lo, hi, e.z_min(), e.z_max())
         }
         Node::Revolution(r) => {
-            let ([_, z_min], [rho, z_max]) = profile_box(r.profile());
+            let ([_, z_min], [rho, z_max]) = profile_box(&points(r.profile())?);
             let rho = rho.max(0.0);
             ([-rho; 2], [rho; 2], z_min, z_max)
         }
-        Node::Union(_) | Node::CircularPattern(_) | Node::Curve(_) => return None,
+        Node::Union(_) | Node::CircularPattern(_) | Node::Curve(_) => return Ok(None),
     };
-    Some(raster::Bounds {
+    Ok(Some(raster::Bounds {
         lo: [lo[0] - band, lo[1] - band, z_min - band],
         hi: [hi[0] + band, hi[1] + band, z_max + band],
-    })
+    }))
 }
 
 /// The smallest and largest of a profile's coordinates, each axis apart.
@@ -280,17 +279,109 @@ fn profile_box(profile: &[[f64; 2]]) -> ([f64; 2], [f64; 2]) {
     (lo, hi)
 }
 
-/// Rasterizes `phi`, the signed distance of the shape `node`, in its box, both turned by
-/// `angle`.
-fn rasterize_turned(
+/// The shape `node`, turned by `angle`, rasterized into its band.
+fn rasterize_shape(
+    graph: &Graph,
     id: NodeId,
     node: &Node,
     angle: f64,
     settings: &Settings,
     tag: Tag,
-    phi: impl Fn([f64; 3]) -> f64 + Sync,
 ) -> Result<Layers, EvalError> {
-    let bounds = shape_bounds(node, settings).ok_or(GraphError::UnknownNode(id))?;
-    let rotation = Rotation::about_z(angle);
-    raster::rasterize(id, &rotation.bounds(&bounds), settings, |p| phi(rotation.invert(p)), tag)
+    let search = curve::Search::DEFAULT;
+    let shape = Shape { graph, id, node, angle, settings, tag };
+    match node {
+        Node::Cylinder(c) => {
+            let (r, z_min, z_max) = (c.radius(), c.z_min(), c.z_max());
+            shape.rasterize(|p| Ok(sdf::cylinder(p, r, z_min, z_max)))
+        }
+        Node::Extrusion(e) => {
+            let (z_min, z_max) = (e.z_min(), e.z_max());
+            match e.profile() {
+                Profile::Polygon(polygon) => {
+                    shape.rasterize(|p| Ok(sdf::extrusion(p, polygon, z_min, z_max)))
+                }
+                Profile::Curve(c) => {
+                    let (curve, turn) = closed_curve(graph, *c)?;
+                    // The distance in the plane is the same all along a column of voxels.
+                    let plane = Memo::default();
+                    shape.rasterize(|[x, y, z]| {
+                        let d = plane
+                            .get([x, y], || curve::signed_distance(curve, [x, y], turn, &search))?;
+                        Ok(sdf::extruded(d, z, z_min, z_max))
+                    })
+                }
+            }
+        }
+        Node::Revolution(r) => match r.profile() {
+            Profile::Polygon(polygon) => shape.rasterize(|p| Ok(sdf::revolution(p, polygon))),
+            Profile::Curve(c) => {
+                let (curve, turn) = closed_curve(graph, *c)?;
+                // Voxels at one (ρ, z), by the lattice's symmetries, share one distance.
+                let section = Memo::default();
+                shape.rasterize(|[x, y, z]| {
+                    let at = [x.hypot(y), z];
+                    section.get(at, || curve::signed_distance(curve, at, turn, &search))
+                })
+            }
+        },
+        Node::Union(_) | Node::CircularPattern(_) | Node::Curve(_) => {
+            Err(EvalError::NotASolid { node: id })
+        }
+    }
+}
+
+/// Distances already found, by the bits of the plane point they were found at, shared by
+/// the threads rasterizing: a value is the same whichever thread finds it first.
+#[derive(Default)]
+struct Memo(std::sync::Mutex<BTreeMap<[u64; 2], f64>>);
+
+impl Memo {
+    /// The distance at `at`, found by `find` unless already known.
+    fn get(
+        &self,
+        at: [f64; 2],
+        find: impl FnOnce() -> Result<f64, EvalError>,
+    ) -> Result<f64, EvalError> {
+        let key = at.map(f64::to_bits);
+        let lock = || self.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Some(d) = lock().get(&key) {
+            return Ok(*d);
+        }
+        let d = find()?;
+        lock().insert(key, d);
+        Ok(d)
+    }
+}
+
+/// The curve node `id`, and its turn: +1 anticlockwise, −1 clockwise.
+fn closed_curve(graph: &Graph, id: NodeId) -> Result<(&Curve, f64), EvalError> {
+    let Node::Curve(c) = graph.get(id)? else {
+        return Err(EvalError::NotASolid { node: id });
+    };
+    Ok((c, curve::orientation(c)?))
+}
+
+/// A shape to rasterize, and what rasterizing it needs.
+struct Shape<'a> {
+    graph: &'a Graph,
+    id: NodeId,
+    node: &'a Node,
+    angle: f64,
+    settings: &'a Settings,
+    tag: Tag,
+}
+
+impl Shape<'_> {
+    /// Rasterizes `phi`, the shape's signed distance, in its box, both turned by its angle.
+    fn rasterize(
+        &self,
+        phi: impl Fn([f64; 3]) -> Result<f64, EvalError> + Sync,
+    ) -> Result<Layers, EvalError> {
+        let bounds = shape_bounds(self.node, self.graph, self.settings)?
+            .ok_or(GraphError::UnknownNode(self.id))?;
+        let rotation = Rotation::about_z(self.angle);
+        let turned = rotation.bounds(&bounds);
+        raster::rasterize(self.id, &turned, self.settings, |p| phi(rotation.invert(p)), self.tag)
+    }
 }

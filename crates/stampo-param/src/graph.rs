@@ -50,6 +50,7 @@ impl Graph {
                 return Err(GraphError::WrongKind { node: id, operand: *operand, expected, found });
             }
         }
+        node.check_operands(id, |operand| self.get(operand).ok())?;
         self.nodes.push(node);
         Ok(id)
     }

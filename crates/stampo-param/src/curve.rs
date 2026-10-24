@@ -84,6 +84,21 @@ impl Curve {
         &self.weights
     }
 
+    /// Whether the curve is closed: its knots clamped at both ends, the degree's order of
+    /// them alike, and its first and last control points equal, −0 as +0.
+    #[must_use]
+    pub fn is_closed(&self) -> bool {
+        let order = usize::try_from(self.degree).unwrap_or(usize::MAX).saturating_add(1);
+        let alike = |knots: &mut dyn Iterator<Item = &f64>| {
+            let first = knots.next().map(|k| (k + 0.0).to_bits());
+            knots.take(order.saturating_sub(1)).all(|k| Some((k + 0.0).to_bits()) == first)
+        };
+        let bits = |p: &[f64; 2]| p.map(|c| (c + 0.0).to_bits());
+        alike(&mut self.knots.iter())
+            && alike(&mut self.knots.iter().rev())
+            && self.points.first().map(bits) == self.points.last().map(bits)
+    }
+
     pub(crate) fn check(&self, node: NodeId) -> Result<(), GraphError> {
         let invalid =
             |parameter, requirement| GraphError::InvalidParameter { node, parameter, requirement };

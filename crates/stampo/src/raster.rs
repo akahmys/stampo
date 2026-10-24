@@ -39,13 +39,13 @@ pub(crate) fn rasterize<F>(
     tag: Tag,
 ) -> Result<Layers, EvalError>
 where
-    F: Fn([f64; 3]) -> f64 + Sync,
+    F: Fn([f64; 3]) -> Result<f64, EvalError> + Sync,
 {
     let band = settings.band_width();
     let limit = band + REACH_VOXELS * settings.voxel_size();
     let (mut leaves, mut tiles) = (Vec::new(), Vec::new());
     for origin in regions(node, bounds, settings)? {
-        let d = phi(region_centre(settings, origin));
+        let d = phi(region_centre(settings, origin))?;
         if d <= -limit {
             tiles.push(Edit::AddTile(origin));
         } else if d < limit {
@@ -61,7 +61,7 @@ where
     let (t, f) = layers.sdf.parts_mut();
     par_update(t, f, |n, out| -> Result<(), EvalError> {
         for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
-            *value = to_f32(phi(settings.centre(v)).clamp(-band, band));
+            *value = to_f32(phi(settings.centre(v))?.clamp(-band, band));
         }
         Ok(())
     })?;

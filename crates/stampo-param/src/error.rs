@@ -122,6 +122,14 @@ pub enum GraphError {
         /// What the operand makes.
         found: Kind,
     },
+    /// A profile refers to a curve that is not closed.
+    #[error("node {node}: its profile, curve {operand}, is not closed")]
+    OpenProfile {
+        /// The node.
+        node: NodeId,
+        /// The curve.
+        operand: NodeId,
+    },
     /// A node refers to an operand the graph does not hold before it.
     #[error("node {node}: operand {operand} is not in the graph before it")]
     UnknownOperand {

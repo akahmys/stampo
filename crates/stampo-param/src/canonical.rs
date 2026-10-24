@@ -15,10 +15,10 @@ use sha2::{Digest, Sha256};
 use crate::curve::Curve;
 use crate::error::{GraphError, Limit};
 use crate::graph::{Graph, NodeId};
-use crate::node::{CircularPattern, Cylinder, Extrusion, Node, Revolution, Union};
+use crate::node::{CircularPattern, Cylinder, Extrusion, Node, Profile, Revolution, Union};
 
 /// The version of the canonical format. A change of the format raises it.
-pub const FORMAT: u32 = 1;
+pub const FORMAT: u32 = 2;
 
 /// The canonical serialization of the nodes `root` reaches in `graph`.
 ///
@@ -95,9 +95,12 @@ pub fn read_with(bytes: &[u8], limits: &ReadLimits) -> Result<(Graph, NodeId), G
     over(Limit::Nodes, document.nodes.len(), limits.nodes)?;
     for entry in &document.nodes {
         match entry {
-            Entry::Extrusion { profile, .. } | Entry::Revolution { profile } => {
+            Entry::Extrusion { profile: ProfileEntry::Polygon(profile), .. }
+            | Entry::Revolution { profile: ProfileEntry::Polygon(profile) } => {
                 over(Limit::ProfileVertices, profile.len(), limits.profile_vertices)?;
             }
+            Entry::Extrusion { profile: ProfileEntry::Curve(_), .. }
+            | Entry::Revolution { profile: ProfileEntry::Curve(_) } => {}
             Entry::CircularPattern { count, .. } => {
                 over(Limit::PatternCopies, *count, limits.pattern_copies)?;
             }
@@ -138,9 +141,9 @@ fn node(entry: Entry) -> Node {
             Node::Union(Union::new(operands.into_iter().map(NodeId::from_index).collect()))
         }
         Entry::Extrusion { profile: p, z_min, z_max } => {
-            Node::Extrusion(Extrusion::new(profile(p), z_min.0, z_max.0))
+            Node::Extrusion(Extrusion::of(read_profile(p), z_min.0, z_max.0))
         }
-        Entry::Revolution { profile: p } => Node::Revolution(Revolution::new(profile(p))),
+        Entry::Revolution { profile: p } => Node::Revolution(Revolution::of(read_profile(p))),
         Entry::Curve { degree, knots, points, weights } => {
             let values = |v: Vec<Bits>| v.into_iter().map(|b| b.0).collect();
             Node::Curve(Curve::new(degree, values(knots), profile(points), values(weights)))
@@ -165,10 +168,28 @@ struct Document {
 enum Entry {
     Cylinder { radius: Bits, z_min: Bits, z_max: Bits },
     Union { operands: Vec<u32> },
-    Extrusion { profile: Vec<[Bits; 2]>, z_min: Bits, z_max: Bits },
-    Revolution { profile: Vec<[Bits; 2]> },
+    Extrusion { profile: ProfileEntry, z_min: Bits, z_max: Bits },
+    Revolution { profile: ProfileEntry },
     Curve { degree: u32, knots: Vec<Bits>, points: Vec<[Bits; 2]>, weights: Vec<Bits> },
     CircularPattern { operand: u32, count: u32 },
+}
+
+/// A profile as written: its polygon, or its curve's canonical number.
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+enum ProfileEntry {
+    Polygon(Vec<[Bits; 2]>),
+    Curve(u32),
+}
+
+/// A profile read, its curve's number taken as an id.
+fn read_profile(entry: ProfileEntry) -> Profile {
+    match entry {
+        ProfileEntry::Polygon(p) => {
+            Profile::Polygon(p.into_iter().map(|v| v.map(|b| b.0)).collect())
+        }
+        ProfileEntry::Curve(k) => Profile::Curve(NodeId::from_index(k)),
+    }
 }
 
 /// A float written as the hex of its bits, −0 as +0.
@@ -233,6 +254,12 @@ fn canonical_nodes(graph: &Graph, root: NodeId) -> Result<Vec<Entry>, GraphError
 fn entry(node: &Node, number: &BTreeMap<NodeId, u32>) -> Result<Entry, GraphError> {
     let numbered = |id: &NodeId| number.get(id).copied().ok_or(GraphError::UnknownNode(*id));
     let profile = |p: &[[f64; 2]]| p.iter().map(|v| v.map(Bits)).collect();
+    let written = |p: &Profile| -> Result<ProfileEntry, GraphError> {
+        Ok(match p {
+            Profile::Polygon(polygon) => ProfileEntry::Polygon(profile(polygon)),
+            Profile::Curve(id) => ProfileEntry::Curve(numbered(id)?),
+        })
+    };
     Ok(match node {
         Node::Cylinder(c) => Entry::Cylinder {
             radius: Bits(c.radius()),
@@ -243,11 +270,11 @@ fn entry(node: &Node, number: &BTreeMap<NodeId, u32>) -> Result<Entry, GraphErro
             Entry::Union { operands: u.operands().iter().map(numbered).collect::<Result<_, _>>()? }
         }
         Node::Extrusion(e) => Entry::Extrusion {
-            profile: profile(e.profile()),
+            profile: written(e.profile())?,
             z_min: Bits(e.z_min()),
             z_max: Bits(e.z_max()),
         },
-        Node::Revolution(r) => Entry::Revolution { profile: profile(r.profile()) },
+        Node::Revolution(r) => Entry::Revolution { profile: written(r.profile())? },
         Node::Curve(c) => Entry::Curve {
             degree: c.degree(),
             knots: c.knots().iter().map(|k| Bits(*k)).collect(),
@@ -334,7 +361,7 @@ mod tests {
         let mut graph = Graph::new();
         let a = graph.add(cylinder(1.0, -0.0, 2.0))?;
         let want = concat!(
-            r#"{"format":1,"nodes":[{"Cylinder":{"radius":"0x3ff0000000000000","#,
+            r#"{"format":2,"nodes":[{"Cylinder":{"radius":"0x3ff0000000000000","#,
             r#""z_min":"0x0000000000000000","z_max":"0x4000000000000000"}}]}"#,
         );
         assert_eq!(String::from_utf8_lossy(&canonical(&graph, a)?), want);
@@ -416,12 +443,12 @@ mod tests {
             "an unknown kind"
         );
         assert!(
-            deserialization(read(&as_bytes(r#"{"format":1,"nodes":[],"root":0}"#))),
+            deserialization(read(&as_bytes(r#"{"format":2,"nodes":[],"root":0}"#))),
             "an unknown top field"
         );
         assert_eq!(
-            read(&as_bytes(r#"{"format":2,"nodes":[]}"#)).err(),
-            Some(GraphError::UnsupportedFormat { found: 2, supported: FORMAT }),
+            read(&as_bytes(r#"{"format":1,"nodes":[]}"#)).err(),
+            Some(GraphError::UnsupportedFormat { found: 1, supported: FORMAT }),
         );
         assert_eq!(read(&doc("")).err(), Some(GraphError::NoNodes));
     }
@@ -500,7 +527,7 @@ mod tests {
             let deep = open.repeat(1_000_000);
             assert!(matches!(read(&deep), Err(GraphError::Deserialization { .. })));
         }
-        let nested = format!(r#"{{"format":1,"nodes":{}"#, "[".repeat(100_000));
+        let nested = format!(r#"{{"format":2,"nodes":{}"#, "[".repeat(100_000));
         assert!(matches!(read(nested.as_bytes()), Err(GraphError::Deserialization { .. })));
     }
 }

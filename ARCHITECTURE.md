@@ -112,8 +112,15 @@ Until the scalar nodes exist, a node's dimensions are `f64` literals. The cylind
 the z axis, given by its radius and its range in z; placing a node anywhere else is a
 frame's work, when frames exist.
 
-An extrusion holds its profile, a closed polygon in the xy plane, until curve nodes exist,
-when it refers to one. Inside is decided by the even-odd rule and the distance is to the
+An extrusion's and a revolution's profile (`Profile`) is a closed polygon held by the node,
+or a closed curve node it refers to: its knots clamped at both ends, its first and last
+control points equal (`GraphError::OpenProfile` otherwise); a revolution's curve keeps every
+control point's ρ above zero, so that, within their hull, it never meets the axis. A curve
+profile's signed distance is its nearest point's distance, its sign the side of the point
+against the pseudo-normal, the sum of the unit normals of the one-sided tangents there, the
+curve's turn found by the sign of the area its samples enclose; it is found once per column
+of voxels for an extrusion, once per (ρ, z) for a revolution, and shared. For a polygon,
+inside is decided by the even-odd rule and the distance is to the
 nearest edge: exact for a polygon that does not cross itself, which is not checked, and
 still changing no faster than the distance for one that does (ADR-0016). A revolution
 holds its profile in the (ρ, z) half-plane, every vertex's ρ at least zero, and turns it a
@@ -159,7 +166,8 @@ so that its hash is stable (ADR-0014). The serialized graph is input stampo did 
   walk finishes them, operands in their order, so the root is last. Nodes alike in kind,
   parameters and canonical operands are written once. A union's operands keep their order.
 - A float is written as the hex of its bits, −0 as +0, which gives the same SDF.
-- The format is JSON carrying its version, `stampo_param::FORMAT`; the hash is the SHA-256
+- The format is JSON carrying its version, `stampo_param::FORMAT`, 2 since profiles may
+  refer to curves; another version is refused. The hash is the SHA-256
   of the serialization.
 - `stampo_param::read` reads the format, untrusted: another version, an unknown field or
   kind, or a float not written as 0x and sixteen lower-case hex digits is refused by name,

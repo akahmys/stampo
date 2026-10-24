@@ -71,6 +71,12 @@ fn polygon_to<T: Scalar>(
     if inside { -distance } else { distance }
 }
 
+/// The signed distance to the extrusion along z, from `z_min` to `z_max`, of a plane region
+/// whose signed distance at the point's (x, y) is `d`.
+pub fn extruded<T: Scalar>(d: T, z: T, z_min: T, z_max: T) -> T {
+    extrude(d, axial(z, z_min, z_max))
+}
+
 /// The axial excess of `z` over the range from `z_min` to `z_max`: negative inside it.
 fn axial<T: Scalar>(z: T, z_min: T, z_max: T) -> T {
     let half = T::from_f64(0.5);

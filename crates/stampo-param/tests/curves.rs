@@ -87,3 +87,52 @@ fn a_curve_is_written_and_read_back() -> Result<(), BoxError> {
     assert_eq!(back.get(root)?, graph.get(circle)?);
     Ok(())
 }
+
+#[test]
+fn a_profile_s_curve_is_closed_and_turned_keeps_off_the_axis() -> Result<(), BoxError> {
+    use stampo_param::{Extrusion, Profile, Revolution};
+    let mut graph = Graph::new();
+    let open = graph.add(Node::Curve(Curve::polyline(vec![[1.0, 0.0], [2.0, 0.0], [2.0, 1.0]])))?;
+    let refused = graph.add(Node::Extrusion(Extrusion::of(Profile::Curve(open), 0.0, 1.0)));
+    assert!(
+        matches!(refused, Err(GraphError::OpenProfile { operand, .. }) if operand == open),
+        "{refused:?}"
+    );
+    let on_axis = graph.add(Node::Curve(Curve::circle([3.0, 0.0], 3.0)))?;
+    let refused = graph.add(Node::Revolution(Revolution::of(Profile::Curve(on_axis))));
+    assert!(
+        matches!(
+            refused,
+            Err(GraphError::InvalidParameter {
+                parameter: "profile",
+                requirement: Requirement::Positive,
+                ..
+            })
+        ),
+        "{refused:?}"
+    );
+    let off_axis = graph.add(Node::Curve(Curve::circle([8.0, 5.0], 3.0)))?;
+    graph.add(Node::Revolution(Revolution::of(Profile::Curve(off_axis))))?;
+    let solid = graph.add(Node::Cylinder(stampo_param::Cylinder::new(1.0, 0.0, 1.0)))?;
+    let refused = graph.add(Node::Extrusion(Extrusion::of(Profile::Curve(solid), 0.0, 1.0)));
+    assert!(
+        matches!(
+            refused,
+            Err(GraphError::WrongKind { expected: Kind::Curve, found: Kind::Solid, .. })
+        ),
+        "{refused:?}"
+    );
+    Ok(())
+}
+
+#[test]
+fn a_profile_s_curve_is_written_and_read_back() -> Result<(), BoxError> {
+    use stampo_param::{Profile, Revolution};
+    let mut graph = Graph::new();
+    let circle = graph.add(Node::Curve(Curve::circle([8.0, 5.0], 3.0)))?;
+    let torus = graph.add(Node::Revolution(Revolution::of(Profile::Curve(circle))))?;
+    let bytes = canonical(&graph, torus)?;
+    let (back, root) = read(&bytes)?;
+    assert_eq!(canonical(&back, root)?, bytes);
+    Ok(())
+}

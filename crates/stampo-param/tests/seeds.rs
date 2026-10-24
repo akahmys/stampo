@@ -10,7 +10,7 @@ use stampo_param::{canonical, read};
 type BoxError = Box<dyn Error + Send + Sync>;
 
 /// The seeds the repository holds; a count, so that losing them fails too.
-const SEEDS: usize = 6;
+const SEEDS: usize = 7;
 
 #[test]
 fn every_seed_is_read_and_is_canonical() -> Result<(), BoxError> {

@@ -12,5 +12,6 @@ pub use curve::Curve;
 pub use error::{GraphError, Limit, Requirement};
 pub use graph::{Graph, NodeId};
 pub use node::{
-    CircularPattern, Cylinder, Extrusion, Kind, MIN_PROFILE_VERTICES, Node, Revolution, Union,
+    CircularPattern, Cylinder, Extrusion, Kind, MIN_PROFILE_VERTICES, Node, Profile, Revolution,
+    Union,
 };

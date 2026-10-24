@@ -21,6 +21,11 @@ use crate::scalar::Scalar;
 /// [`EvalError::InvalidCurve`] if the curve's degree, knots, points and weights do not fit
 /// together, as one a graph has checked always does.
 pub fn point<T: Scalar>(curve: &Curve, u: f64) -> Result<[T; 2], EvalError> {
+    point_into(curve, u, &mut Vec::new())
+}
+
+/// [`point`], its homogeneous blends kept in `d`, so that a search reuses one buffer.
+fn point_into<T: Scalar>(curve: &Curve, u: f64, d: &mut Vec<[T; 3]>) -> Result<[T; 2], EvalError> {
     let knots = curve.knots();
     let knot = |i: usize| knots.get(i).copied().ok_or(EvalError::InvalidCurve);
     let p = usize::try_from(curve.degree()).map_err(|_| EvalError::InvalidCurve)?;
@@ -36,7 +41,7 @@ pub fn point<T: Scalar>(curve: &Curve, u: f64) -> Result<[T; 2], EvalError> {
             k = j;
         }
     }
-    let mut d = Vec::with_capacity(p + 1);
+    d.clear();
     for j in 0..=p {
         let at = j + k - p;
         let [x, y] = *curve.points().get(at).ok_or(EvalError::InvalidCurve)?;
@@ -70,8 +75,9 @@ pub struct Search {
 }
 
 impl Search {
-    /// 16 samples a span, at most 200 steps, a bracket of 10⁻¹² of the parameter.
-    pub const DEFAULT: Self = Self { samples_per_span: 16, max_steps: 200, tolerance: 1e-12 };
+    /// 16 samples a span, at most 200 steps, a bracket of 10⁻¹⁰ of the parameter: near a
+    /// minimum the distance's error is of the second order in it, far below an f32's.
+    pub const DEFAULT: Self = Self { samples_per_span: 16, max_steps: 200, tolerance: 1e-10 };
 }
 
 /// The point of a curve nearest a given point.
@@ -92,22 +98,18 @@ pub struct Nearest {
 /// [`EvalError::InvalidCurve`] as [`point`]; [`EvalError::NotConverged`] if the bracket
 /// is still wider than the search's tolerance after its steps.
 pub fn nearest(curve: &Curve, p: [f64; 2], search: &Search) -> Result<Nearest, EvalError> {
+    // One buffer for every point the search takes, lent to each in turn.
+    let buffer = std::cell::Cell::new(Vec::new());
     let squared = |u: f64| -> Result<f64, EvalError> {
-        let [x, y]: [f64; 2] = point(curve, u)?;
+        let mut d = buffer.take();
+        let at: Result<[f64; 2], EvalError> = point_into(curve, u, &mut d);
+        buffer.set(d);
+        let [x, y] = at?;
         Ok((x - p[0]).powi(2) + (y - p[1]).powi(2))
     };
-    let samples = samples(curve, search, &squared)?;
+    let (samples, spans) = samples(curve, search, &squared)?;
     let (mut best, mut at) = (f64::INFINITY, 0.0);
-    // Each sample no farther than its neighbours brackets a minimum between them, across
-    // a span's end or a closed curve's seam alike; each is narrowed, the nearest kept.
-    for (k, (u, d)) in samples.iter().enumerate() {
-        let before = k.checked_sub(1).and_then(|i| samples.get(i)).copied();
-        let after = samples.get(k + 1).copied();
-        let is_minimum = [before, after].iter().all(|n| n.is_none_or(|(_, e)| *d <= e));
-        if !is_minimum {
-            continue;
-        }
-        let (lo, hi) = (before.map_or(*u, |(v, _)| v), after.map_or(*u, |(v, _)| v));
+    for (lo, hi) in brackets(&samples, &spans) {
         let v = golden(&squared, lo, hi, search)?;
         let e = squared(v)?;
         if e < best {
@@ -117,27 +119,138 @@ pub fn nearest(curve: &Curve, p: [f64; 2], search: &Search) -> Result<Nearest, E
     Ok(Nearest { u: at, point: point(curve, at)?, distance: best.sqrt() })
 }
 
+/// Samples, (parameter, squared distance) in the parameter's order, and each span's first
+/// and last, by their places.
+type Samples = (Vec<(f64, f64)>, Vec<(usize, usize)>);
+
+/// The brackets that hold the minima the samples show: each sample no farther than its
+/// neighbours, between them, across a span's end or a closed curve's seam alike; and each
+/// span's end no farther than its neighbour within the span, between the two, since at a
+/// corner a minimum inside one span can lie past samples that only fall.
+fn brackets(samples: &[(f64, f64)], spans: &[(usize, usize)]) -> Vec<(f64, f64)> {
+    let mut out = std::collections::BTreeSet::new();
+    let mut add = |lo: f64, hi: f64| {
+        out.insert((lo.to_bits(), hi.to_bits()));
+    };
+    for (k, (u, d)) in samples.iter().enumerate() {
+        let before = k.checked_sub(1).and_then(|i| samples.get(i)).copied();
+        let after = samples.get(k + 1).copied();
+        if [before, after].iter().all(|n| n.is_none_or(|(_, e)| *d <= e)) {
+            add(before.map_or(*u, |(v, _)| v), after.map_or(*u, |(v, _)| v));
+        }
+    }
+    for (first, last) in spans {
+        let at = |i: usize| samples.get(i).copied();
+        if let (Some((u0, d0)), Some((u1, d1))) = (at(*first), at(first + 1))
+            && d0 <= d1
+        {
+            add(u0, u1);
+        }
+        if let (Some((u0, d0)), Some((u1, d1))) = (last.checked_sub(1).and_then(at), at(*last))
+            && d1 <= d0
+        {
+            add(u0, u1);
+        }
+    }
+    out.into_iter().map(|(lo, hi)| (f64::from_bits(lo), f64::from_bits(hi))).collect()
+}
+
 /// The squared distance at each knot span's evenly spaced samples, their ends included, in
-/// the order of the parameter.
+/// the order of the parameter, a span's start shared with the last span's end; and each
+/// span's first and last sample, by their places.
 fn samples(
     curve: &Curve,
     search: &Search,
     squared: &impl Fn(f64) -> Result<f64, EvalError>,
-) -> Result<Vec<(f64, f64)>, EvalError> {
+) -> Result<Samples, EvalError> {
     let per_span = search.samples_per_span.max(1);
-    let mut out = Vec::new();
+    let (mut out, mut spans) = (Vec::new(), Vec::new());
     for pair in curve.knots().windows(2) {
         let [a, b] = [pair.first().copied().unwrap_or(0.0), pair.last().copied().unwrap_or(0.0)];
         if b <= a {
             continue;
         }
         let step = (b - a) / f64::from(per_span);
+        let mut first = out.len();
         for k in 0..=per_span {
             let u = a + step * f64::from(k);
+            // A span's start is the last span's end: sampled once.
+            if out.last().is_some_and(|(last, _): &(f64, f64)| last.to_bits() == u.to_bits()) {
+                first = out.len() - 1;
+                continue;
+            }
             out.push((u, squared(u)?));
         }
+        spans.push((first, out.len() - 1));
     }
-    Ok(out)
+    Ok((out, spans))
+}
+
+/// The turn of a closed curve: +1 if anticlockwise, −1 if clockwise, by the sign of the
+/// area its samples enclose.
+///
+/// # Errors
+///
+/// [`EvalError::InvalidCurve`] as [`point`].
+pub fn orientation(curve: &Curve) -> Result<f64, EvalError> {
+    let mut points = Vec::new();
+    for (u, _) in samples(curve, &Search::DEFAULT, &|_| Ok(0.0))?.0 {
+        points.push(point::<f64>(curve, u)?);
+    }
+    let area: f64 = points
+        .iter()
+        .zip(points.iter().cycle().skip(1))
+        .map(|([x0, y0], [x1, y1])| x0 * y1 - x1 * y0)
+        .sum();
+    Ok(if area < 0.0 { -1.0 } else { 1.0 })
+}
+
+/// The signed distance from `p` to the region a closed curve bounds, negative inside, for a
+/// curve of `turn` ([`orientation`]).
+///
+/// Its size is the distance to the nearest point. Its sign is the side of `p` against the
+/// sum of the unit normals of the curve's one-sided tangents at that point, a pseudo-normal
+/// that is right at a corner as on a smooth arc; the normal of a tangent is its right-hand
+/// side, the outside of an anticlockwise curve.
+///
+/// # Errors
+///
+/// Those of [`nearest`].
+pub fn signed_distance(
+    curve: &Curve,
+    p: [f64; 2],
+    turn: f64,
+    search: &Search,
+) -> Result<f64, EvalError> {
+    let near = nearest(curve, p, search)?;
+    if near.distance <= 0.0 {
+        return Ok(0.0);
+    }
+    let knots = curve.knots();
+    let (first, last) =
+        (knots.first().copied().unwrap_or(0.0), knots.last().copied().unwrap_or(0.0));
+    let period = last - first;
+    let delta = 1e-7 * period;
+    // A closed curve's parameter wraps at its seam.
+    let wrap = |u: f64| {
+        if u < first {
+            u + period
+        } else if u > last {
+            u - period
+        } else {
+            u
+        }
+    };
+    let [cx, cy] = near.point;
+    let [bx, by]: [f64; 2] = point(curve, wrap(near.u - delta))?;
+    let [ax, ay]: [f64; 2] = point(curve, wrap(near.u + delta))?;
+    let normal = |tx: f64, ty: f64| {
+        let length = tx.hypot(ty);
+        if length > 0.0 { [ty / length, -tx / length] } else { [0.0, 0.0] }
+    };
+    let (n_in, n_out) = (normal(cx - bx, cy - by), normal(ax - cx, ay - cy));
+    let side = (n_in[0] + n_out[0]) * (p[0] - cx) + (n_in[1] + n_out[1]) * (p[1] - cy);
+    Ok(if turn * side > 0.0 { near.distance } else { -near.distance })
 }
 
 /// The minimum of `f` on `[lo, hi]` by golden-section search.

@@ -20,7 +20,7 @@ here (S1), and code with its version and file.
 | `crates/stampo-param/src/error.rs` | none | errors in building a graph |
 | `crates/stampo-param/src/graph.rs` | none | the graph and its node ids |
 | `crates/stampo-param/src/node.rs` | none | node kinds and their checks |
-| `crates/stampo/src/curve.rs` | de Boor's algorithm as textbooks state it, on homogeneous points, iterative; golden-section search as textbooks state it | a curve's points, and its point nearest another |
+| `crates/stampo/src/curve.rs` | de Boor's algorithm as textbooks state it, on homogeneous points, iterative; golden-section search as textbooks state it; the sign by a pseudo-normal of the one-sided tangents, derived here and checked by computation (2026-10-24) | a curve's points, its point nearest another, and a closed curve's signed distance |
 | `crates/stampo/src/error.rs` | none | errors in evaluating a graph |
 | `crates/stampo/src/raster.rs` | brodo's `Grid::edit`, `par_update` and `Field::set_tile`, read in its source at the pinned `rev`; the classification by a region's centre derived from the Lipschitz bound of an SDF | the narrow band |
 | `crates/stampo/src/scalar.rs` | none | the scalar trait |

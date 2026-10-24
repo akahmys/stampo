@@ -61,19 +61,55 @@ impl Node {
     #[must_use]
     pub const fn operand_kind(&self) -> Kind {
         match self {
+            Self::Extrusion(_) | Self::Revolution(_) => Kind::Curve,
+            Self::Cylinder(_) | Self::Union(_) | Self::CircularPattern(_) | Self::Curve(_) => {
+                Kind::Solid
+            }
+        }
+    }
+
+    /// Checks what the node asks of its operands beyond their kind: a profile's curve is
+    /// closed, and, turned about z, keeps off the axis, every control point's ρ above zero.
+    pub(crate) fn check_operands<'g>(
+        &self,
+        id: NodeId,
+        get: impl Fn(NodeId) -> Option<&'g Node>,
+    ) -> Result<(), GraphError> {
+        let (curve, turned) = match self {
+            Self::Extrusion(Extrusion { profile: Profile::Curve(c), .. }) => (*c, false),
+            Self::Revolution(Revolution { profile: Profile::Curve(c) }) => (*c, true),
             Self::Cylinder(_)
             | Self::Union(_)
             | Self::Extrusion(_)
             | Self::Revolution(_)
             | Self::CircularPattern(_)
-            | Self::Curve(_) => Kind::Solid,
+            | Self::Curve(_) => return Ok(()),
+        };
+        let Some(Self::Curve(c)) = get(curve) else {
+            return Err(GraphError::UnknownOperand { node: id, operand: curve });
+        };
+        if !c.is_closed() {
+            return Err(GraphError::OpenProfile { node: id, operand: curve });
         }
+        if turned && c.points().iter().any(|[rho, _]| *rho <= 0.0) {
+            let requirement = Requirement::Positive;
+            return Err(GraphError::InvalidParameter {
+                node: id,
+                parameter: "profile",
+                requirement,
+            });
+        }
+        Ok(())
     }
 
     /// The nodes this node refers to, in its order.
     #[must_use]
     pub fn operands(&self) -> &[NodeId] {
         match self {
+            Self::Extrusion(Extrusion { profile: Profile::Curve(curve), .. })
+            | Self::Revolution(Revolution { profile: Profile::Curve(curve) }) => {
+                std::slice::from_ref(curve)
+            }
             Self::Cylinder(_) | Self::Extrusion(_) | Self::Revolution(_) | Self::Curve(_) => &[],
             Self::Union(union) => union.operands(),
             Self::CircularPattern(pattern) => &pattern.operand,
@@ -190,21 +226,37 @@ fn check_operands(node: NodeId, operands: &[NodeId]) -> Result<(), GraphError> {
 /// checked (ARCHITECTURE.md §4.1).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Extrusion {
-    profile: Vec<[f64; 2]>,
+    profile: Profile,
     z_min: f64,
     z_max: f64,
 }
 
+/// A profile: a closed polygon held by its node, or a closed curve node it refers to.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Profile {
+    /// A closed polygon, its last vertex joined to its first.
+    Polygon(Vec<[f64; 2]>),
+    /// A curve node, closed: its knots clamped at both ends, its first and last control
+    /// points equal.
+    Curve(NodeId),
+}
+
 impl Extrusion {
-    /// The extrusion of `profile` from `z_min` to `z_max`, not yet checked.
+    /// The extrusion of the polygon `profile` from `z_min` to `z_max`, not yet checked.
     #[must_use]
     pub const fn new(profile: Vec<[f64; 2]>, z_min: f64, z_max: f64) -> Self {
+        Self { profile: Profile::Polygon(profile), z_min, z_max }
+    }
+
+    /// The extrusion of `profile` from `z_min` to `z_max`, not yet checked.
+    #[must_use]
+    pub const fn of(profile: Profile, z_min: f64, z_max: f64) -> Self {
         Self { profile, z_min, z_max }
     }
 
-    /// The profile's vertices, in order.
+    /// The profile.
     #[must_use]
-    pub fn profile(&self) -> &[[f64; 2]] {
+    pub const fn profile(&self) -> &Profile {
         &self.profile
     }
 
@@ -221,7 +273,9 @@ impl Extrusion {
     }
 
     fn check(&self, node: NodeId) -> Result<(), GraphError> {
-        check_profile(node, &self.profile)?;
+        if let Profile::Polygon(polygon) = &self.profile {
+            check_profile(node, polygon)?;
+        }
         for (parameter, value) in [("z_min", self.z_min), ("z_max", self.z_max)] {
             if !value.is_finite() {
                 return Err(GraphError::InvalidParameter {
@@ -305,25 +359,34 @@ impl CircularPattern {
 /// at least zero.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Revolution {
-    profile: Vec<[f64; 2]>,
+    profile: Profile,
 }
 
 impl Revolution {
-    /// The revolution of `profile`, its vertices (ρ, z), not yet checked.
+    /// The revolution of the polygon `profile`, its vertices (ρ, z), not yet checked.
     #[must_use]
     pub const fn new(profile: Vec<[f64; 2]>) -> Self {
+        Self { profile: Profile::Polygon(profile) }
+    }
+
+    /// The revolution of `profile`, in (ρ, z), not yet checked.
+    #[must_use]
+    pub const fn of(profile: Profile) -> Self {
         Self { profile }
     }
 
-    /// The profile's vertices (ρ, z), in order.
+    /// The profile, in (ρ, z).
     #[must_use]
-    pub fn profile(&self) -> &[[f64; 2]] {
+    pub const fn profile(&self) -> &Profile {
         &self.profile
     }
 
     fn check(&self, node: NodeId) -> Result<(), GraphError> {
-        check_profile(node, &self.profile)?;
-        if self.profile.iter().any(|[rho, _]| *rho < 0.0) {
+        let Profile::Polygon(polygon) = &self.profile else {
+            return Ok(());
+        };
+        check_profile(node, polygon)?;
+        if polygon.iter().any(|[rho, _]| *rho < 0.0) {
             return Err(GraphError::InvalidParameter {
                 node,
                 parameter: "profile",

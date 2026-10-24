@@ -61,3 +61,24 @@ Curved blades need curves as nodes, so nodes have kinds. The human decided:
 - Profiles will refer to curve nodes, raising the canonical format's version and changing
   the pinned hashes, by ADR when it is done.
 
+## Amendment (2026-10-24, profiles of curves)
+
+The human decided, and measurement settled the rest:
+
+- A profile is a closed polygon held by its node or a closed curve node it refers to: its
+  knots clamped at both ends and its first and last control points equal.
+- A curve profile's sign is the side of the point against the pseudo-normal of the
+  one-sided tangents at its nearest point, the curve's turn taken from the area of its
+  samples. Worked out first: 0 wrong signs in 20 000 points about a square either way round
+  and an L; about an acute corner of some 17°, a one-sided tangent gave 1 587 wrong in
+  40 000 and the pseudo-normal none.
+- A revolution's curve keeps every control point's ρ above zero, not at zero as a polygon
+  may: leaving out the part of a curve on the axis, as a polygon's edges on it are left
+  out, has no simple form. A profile that meets the axis is a polygon for now.
+- The canonical format's version became 2, which tags a profile as a polygon or a curve;
+  version 1 is refused. The impeller's pinned hash changed from 8f49c0c7… to 2b285aaa…, and
+  `read_graph`'s seeds were rewritten, one more added with curve profiles.
+- Each voxel's nearest point is found once per column of voxels for an extrusion, once per
+  (ρ, z) for a revolution, and shared: the test of curve profiles took 8 to 13 s under a
+  load of about 18, then 1.0 to 1.3 s.
+

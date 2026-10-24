@@ -9,11 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the third retrospective: ARCHITECTURE.md's changes name and stage an ADR,
-  checked by the commit-msg hook (ADR-0003); plans list the outside APIs they rely on
-  (ADR-0023); ADR-0004 amended.
-- **Next**: profiles referring to curves (unit C, a new format version, the impeller's
-  hash changed by ADR); Q4 is the owner's before templates.
+- **Done**: profiles that refer to closed curve nodes (ADR-0012 amended): a circle
+  extruded and turned, closed polylines with convex, concave and acute corners, either way
+  round, against distances worked out another way; format 2, the impeller's hash and the
+  seeds rewritten; nearest points shared along columns of voxels.
+- **Next**: Q4 (the expression language), the owner's, before templates; meanwhile
+  distributions (laws along a curve) and the meridional map, planned first.
 - **brodo** (checked 2026-10-24): pinned at `f27b1f2`, between v0.2.0 and v0.3.0; its
   `HEAD` is `7b3d5ec`, v0.3.0 tagged 2026-10-22. Hermite data as a brodo format (its
   ADR-0032) is in, unreleased, for its 0.4.0, which ADR-0020's implementation waits on.
@@ -33,7 +34,11 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+  - The nearest point missed a minimum inside a span ending at a corner, where the samples
+    only fell: the acute triangle's test against the polygon's path showed it.
+  - A scripted edit of several replacements was made without `edit_all.py` and stopped
+    halfway (PLANNING.md §5, ADR-0022): redone through it.
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 
