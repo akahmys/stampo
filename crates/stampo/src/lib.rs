@@ -87,7 +87,7 @@ pub fn evaluate(graph: &Graph, root: NodeId, settings: &Settings) -> Result<Sdf,
 /// It fails as [`evaluate`] does, but for the metadata.
 fn sdf_grid(graph: &Graph, root: NodeId, settings: &Settings) -> Result<Grid<f32>, EvalError> {
     let root = (root, 0.0_f64.to_bits());
-    let mut uses = uses(graph, root)?;
+    let mut uses = uses(graph, root, settings)?;
     within_budget(graph, &uses, settings)?;
     let mut grids = BTreeMap::new();
     let order: Vec<Instance> = uses.keys().copied().collect();
@@ -139,7 +139,15 @@ fn parts(node: &Node, angle: f64) -> Vec<Instance> {
 
 /// How many times each instance `root` reaches is used: once by `root`'s caller, and once
 /// per place it appears among the parts of an instance reached. Walked with a stack.
-fn uses(graph: &Graph, root: Instance) -> Result<BTreeMap<Instance, usize>, EvalError> {
+///
+/// Patterns nest, so instances multiply; each costs at least one region, so the walk stops
+/// as soon as there are more than the settings' budget, before it is finished (TESTING.md
+/// T10).
+fn uses(
+    graph: &Graph,
+    root: Instance,
+    settings: &Settings,
+) -> Result<BTreeMap<Instance, usize>, EvalError> {
     let mut uses = BTreeMap::from([(root, 1)]);
     let mut seen = BTreeSet::from([root]);
     let mut stack = vec![root];
@@ -149,6 +157,11 @@ fn uses(graph: &Graph, root: Instance) -> Result<BTreeMap<Instance, usize>, Eval
             if seen.insert(part) {
                 stack.push(part);
             }
+        }
+        let instances = u64::try_from(seen.len()).unwrap_or(u64::MAX);
+        if instances > settings.max_regions() {
+            let most = settings.max_regions();
+            return Err(EvalError::OverBudget { node: id, regions: instances, most });
         }
     }
     Ok(uses)
