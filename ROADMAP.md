@@ -13,8 +13,8 @@ History is in git.
   extruded and turned, closed polylines with convex, concave and acute corners, either way
   round, against distances worked out another way; format 2, the impeller's hash and the
   seeds rewritten; nearest points shared along columns of voxels.
-- **Next**: Q4 (the expression language), the owner's, before templates; meanwhile
-  distributions (laws along a curve) and the meridional map, planned first.
+- **Next**: distributions (laws along a curve) and the meridional map, planned first; then
+  templates with scalar expressions (ADR-0027).
 - **brodo** (checked 2026-10-24): pinned at `f27b1f2`, between v0.2.0 and v0.3.0; its
   `HEAD` is `7b3d5ec`, v0.3.0 tagged 2026-10-22. Hermite data as a brodo format (its
   ADR-0032) is in, unreleased, for its 0.4.0, which ADR-0020's implementation waits on.
@@ -115,7 +115,8 @@ implementation (PLANNING.md §2).
 | Q2 | How is the B-rep built, and STEP written and read? | truck, if the spike passes; otherwise an external process (such as OpenCASCADE) exchanging files, reading as well as writing (ADR-0018) | the truck spikes (M2) |
 | Q3 | After which operations is the SDF redistanced? | a policy per kind of operation | a spike, before offset and smoothing |
 
-Q1 (where stampo lives) is answered: its own repository (ADR-0011). Q4 and Q5 are questions
+Q1 (where stampo lives) is answered: its own repository (ADR-0011); Q4 (the expression
+language) too: arithmetic and basic functions (ADR-0027). Q5 is a question
 of scope, not measurement, and are in §4.
 
 | Spike | What | Answers |
@@ -125,8 +126,6 @@ of scope, not measurement, and are in §4.
 
 Decisions of scope for the human, each recorded in an ADR when made.
 
-- **Q4**: what the expression language of scalar nodes covers. Proposed: arithmetic and
-  basic functions only. Needed before the expression node.
 - **Q5**: when the `rhai` escape hatch (ARCHITECTURE.md §4.6) arrives. Proposed: after 1.0.
 
 ## 5. Releases

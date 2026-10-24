@@ -78,7 +78,7 @@ A shape is a declarative graph of nodes, all of them generic (ADR-0012).
 
 | Kind | Examples |
 | :--- | :--- |
-| Scalars and parameters | design variables, constants, expressions in a small language (Q4) |
+| Scalars and parameters | design variables, constants, expressions in a small language: arithmetic and basic functions (ADR-0027) |
 | Curves | B-splines, Béziers, arcs, polylines |
 | Distributions (laws) | a value along a curve's parameter: thickness, angle |
 | Frames and maps | cylindrical coordinates, the conformal map from meridional coordinates (m', θ) to 3D, local frames |
