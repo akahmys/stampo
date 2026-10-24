@@ -47,3 +47,14 @@ them: ADR-0022 (breaks run mechanically, references independent, fixtures checke
 ADR-0023 (plans mark claims and work out preconditions), ADR-0006's amendment (a fuzz run
 reports what it reached), and a refactoring to bring the determinism test under 10 s by
 measuring and speeding up the code, the test unchanged.
+
+## Amendment (2026-10-24, the dev profile)
+
+The determinism test took 5 to 12 s on the same code, with the machine's load averages at
+21 to 35, so the 10 s check failed or passed by the load. Most of its time was spent in
+brodo's code built unoptimized. The human decided that the dev profile optimizes the
+dependencies (`[profile.dev.package."*"] opt-level = 2`) and leaves stampo's crates
+unoptimized, with overflow checks and debug assertions; R5's 10 s are measured there. The
+test then took 1.9 s; the frozen bytes of an L, a revolution and a pattern of seven were
+the same with the dependencies unoptimized and optimized, and the build commands showed
+`opt-level=2` for brodo and none for stampo's crates.
