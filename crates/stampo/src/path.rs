@@ -12,6 +12,29 @@ use crate::curve::{self, Side};
 use crate::error::EvalError;
 use crate::map::Meridional;
 
+/// The meridian and the curve of the `OnMap` node `id`, without building its map.
+///
+/// # Errors
+///
+/// [`EvalError::WrongKind`] if `id` or its operands are not what an `OnMap` node and its map
+/// take.
+pub(crate) fn parts(graph: &Graph, id: NodeId) -> Result<(&Curve, &Curve), EvalError> {
+    let wrong = |node, expected| EvalError::WrongKind { node, expected };
+    let Node::OnMap(on) = graph.get(id)? else {
+        return Err(wrong(id, Kind::Path));
+    };
+    let Node::MeridionalMap(map) = graph.get(on.map())? else {
+        return Err(wrong(on.map(), Kind::Map));
+    };
+    let Node::Curve(meridian) = graph.get(map.meridian())? else {
+        return Err(wrong(map.meridian(), Kind::Curve));
+    };
+    let Node::Curve(curve) = graph.get(on.curve())? else {
+        return Err(wrong(on.curve(), Kind::Curve));
+    };
+    Ok((meridian, curve))
+}
+
 /// A plane curve on a meridional map.
 #[derive(Debug, Clone)]
 pub struct Path<'a> {
@@ -36,19 +59,7 @@ impl<'a> Path<'a> {
     /// [`EvalError::WrongKind`] if `id` or its operands are not what an `OnMap` node and
     /// its map take; those of [`Path::new`].
     pub fn of(graph: &'a Graph, id: NodeId) -> Result<Self, EvalError> {
-        let wrong = |node, expected| EvalError::WrongKind { node, expected };
-        let Node::OnMap(on) = graph.get(id)? else {
-            return Err(wrong(id, Kind::Path));
-        };
-        let Node::MeridionalMap(map) = graph.get(on.map())? else {
-            return Err(wrong(on.map(), Kind::Map));
-        };
-        let Node::Curve(meridian) = graph.get(map.meridian())? else {
-            return Err(wrong(map.meridian(), Kind::Curve));
-        };
-        let Node::Curve(curve) = graph.get(on.curve())? else {
-            return Err(wrong(on.curve(), Kind::Curve));
-        };
+        let (meridian, curve) = parts(graph, id)?;
         Self::new(meridian, curve)
     }
 

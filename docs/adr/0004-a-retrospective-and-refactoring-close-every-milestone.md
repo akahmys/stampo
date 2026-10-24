@@ -84,3 +84,12 @@ answered by a test (ADR-0006); and a mechanism replaced outside the plan with a 
 lost, answered by naming the property and bounding commits by their plans (ADR-0023).
 Refactoring found no duplication left: curves and laws share one check and one de Boor's
 algorithm.
+
+## Amendment (2026-10-24, the fifth retrospective)
+
+Its three lines: two planned breaks that could not fail, the Gauss–Legendre rule's order,
+which the halving makes up for, and the thickening's Lipschitz constant, which no blade
+showed needed; and a box that lost the thickness hidden by leaves rounded up. The first
+and the last are what ADR-0023 already asks to work out first; the second is answered by
+spikes measuring the failure their decision prevents (ADR-0023). Refactoring shared the
+walk from a path node to its meridian, which the thickening's box repeated.

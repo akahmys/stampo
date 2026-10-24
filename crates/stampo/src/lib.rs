@@ -486,14 +486,7 @@ fn meridians(graph: &Graph, surface: NodeId) -> Result<Vec<&Curve>, EvalError> {
     };
     let mut out = Vec::new();
     for path in [ruled.from(), ruled.to()] {
-        let Node::OnMap(on) = graph.get(path)? else { return Err(wrong(path, Kind::Path)) };
-        let Node::MeridionalMap(map) = graph.get(on.map())? else {
-            return Err(wrong(on.map(), Kind::Map));
-        };
-        let Node::Curve(meridian) = graph.get(map.meridian())? else {
-            return Err(wrong(map.meridian(), Kind::Curve));
-        };
-        out.push(meridian);
+        out.push(path::parts(graph, path)?.0);
     }
     Ok(out)
 }

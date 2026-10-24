@@ -13,8 +13,10 @@ History is in git.
   grown by a ball and spiral blades thickened linearly and with a thin leading edge, at
   every voxel of a box holding the band; a seed with a thickening. M1's thickening and
   sweeps are in, as a ruled surface.
-- **Next**: templates with scalar expressions (ARCHITECTURE.md §4.2, ADR-0027), planned
-  first; then representability flags, and the impeller with curved blades and a volute.
+- **Next**: templates as approved: scalars as nodes and templates as the user's code
+  (ADR-0012 amended); T1, the expression language; T2, scalar nodes and values, format 3;
+  T3, composite nodes and the `Template` trait; then representability flags, and the
+  impeller with curved blades and a volute.
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
 - **brodo** (checked 2026-10-24): pinned at `f27b1f2`, between v0.2.0 and v0.3.0; its
@@ -36,13 +38,8 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - The plan claimed a Gauss–Legendre rule of one point fewer would miss 10⁻¹⁰; the
-    halving makes up for it, so that break could not fail: replaced by one without halving.
-  - The thickening's plan held that ignoring its Lipschitz constant would misclassify a
-    region; at L = 1 nine blades misclassified none, so that break could not fail.
-  - The thickening's first tests let its box lose the thickness: leaves rounded the box
-    up past it. A plate thick enough to reach a further leaf was added.
-- **Units since the last retrospective**: 5 (at most 5)
+  - none
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
