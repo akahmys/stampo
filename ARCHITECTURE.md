@@ -102,7 +102,11 @@ weights, checked when added (degree at least 1, as many knots as points and degr
 one, knots finite and never decreasing over a domain of some length, weights finite and
 positive). Weights make conics exact; `Curve::circle` and `Curve::polyline` build the
 usual ones. A curve is evaluated as part of a solid, never as one (`EvalError::NotASolid`);
-`stampo::curve::point` evaluates it by de Boor's algorithm on homogeneous points.
+`stampo::curve::point` evaluates it by de Boor's algorithm on homogeneous points, and
+`stampo::curve::nearest` finds its point nearest a given one: each span sampled evenly,
+every sample no farther than its neighbours bracketed between them, across a span's end or a
+closed curve's seam alike, each bracket narrowed by golden-section search within the
+search's steps (`EvalError::NotConverged` past them), the nearest kept.
 
 Until the scalar nodes exist, a node's dimensions are `f64` literals. The cylinder lies on
 the z axis, given by its radius and its range in z; placing a node anywhere else is a

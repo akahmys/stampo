@@ -51,6 +51,12 @@ pub enum EvalError {
     /// are clamped; a wider band is needed.
     #[error("the minimum thickness is past twice the band's half-width")]
     ThicknessPastBand,
+    /// A search did not narrow to its tolerance within its steps.
+    #[error("not converged within {steps} steps")]
+    NotConverged {
+        /// The steps taken.
+        steps: u32,
+    },
     /// A curve's degree, knots, points and weights do not fit together: one a graph has not
     /// checked.
     #[error("a curve whose parts do not fit together")]

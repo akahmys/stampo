@@ -9,11 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: curves as nodes (ADR-0012 amended): kinds of node, solid or curve, checked
-  for each operand; plane NURBS curves, checked when added, written and read; their points
-  by de Boor's algorithm, a circle's 1001 within 10^-12 of it.
-- **Next**: the nearest point on a curve (unit B), then profiles referring to curves
-  (unit C, a new format version); Q4 is the owner's before templates.
+- **Done**: a curve's point nearest a given one, `stampo::curve::nearest`: samples, every
+  local minimum bracketed by its neighbours and narrowed by golden-section search (no
+  derivative; the plan's Newton step left out), within a bound of steps. A circle's and a
+  polyline's nearest points match their references within 10^-9.
+- **Next**: the retrospective, due (five units); then profiles referring to curves (unit
+  C, a new format version); Q4 is the owner's before templates.
 - **brodo** (checked 2026-10-24): pinned at `f27b1f2`, between v0.2.0 and v0.3.0; its
   `HEAD` is `7b3d5ec`, v0.3.0 tagged 2026-10-22. Hermite data as a brodo format (its
   ADR-0032) is in, unreleased, for its 0.4.0, which ADR-0020's implementation waits on.
@@ -42,7 +43,10 @@ History is in git.
     remap of its edits, found by reading its API before code: a grid of its own instead.
   - What `Source::Beyond` meant was left open: a voxel in a leaf but clamped to the band
     named a shape in one path and nothing in another, until the test showed it.
-- **Units since the last retrospective**: 4 (at most 5)
+  - The nearest point's first version bracketed only the best sample, within its span:
+    a minimum across a span's end or a closed curve's seam was missed, as the circle's and
+    the polyline's tests showed.
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 
