@@ -19,7 +19,9 @@ stampo-param = { path = "crates/stampo-param" }
 stampo = { path = "crates/stampo" }
 # A private repository of the owner's, the one git source deny.toml allows (CODING.md Rule 13).
 # Pinned by `rev`; moving the pin is a change of its own.
-brodo = { git = "https://github.com/akahmys/brodo", rev = "f27b1f26fd0522bbfc166bd9be697b66a7dbbc28" }
+# Its default features (PNG slices, VTK) are left out of the build; a test that draws a slice
+# asks for `slice-png` as a dev-dependency.
+brodo = { git = "https://github.com/akahmys/brodo", rev = "f27b1f26fd0522bbfc166bd9be697b66a7dbbc28", default-features = false }
 thiserror = "2.0.21"
 serde = { version = "1.0.229", features = ["derive"] }
 # Pinned exactly: the versions chosen were the newest at least two weeks old (2026-10-22).

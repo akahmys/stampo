@@ -44,7 +44,7 @@ brodo, a git dependency pinned by `rev` (CODING.md Rule 13), with its crates and
 
 | From brodo | Used for |
 | :--- | :--- |
-| `brodo` | the sparse volume: `Topology`, `Field`, `Grid`; `GridView` and its file format; cross-section PNG output |
+| `brodo` | the sparse volume: `Topology`, `Field`, `Grid`; `GridView` and its file format; cross-section PNG output, in tests only: stampo's build leaves brodo's default features (PNG, VTK) out |
 | `colino` | importing external meshes and converting them to SDFs (the user's, not stampo's) |
 | `piatto` | brodo's viewer, which shows a `GridView` file (§5.3) |
 

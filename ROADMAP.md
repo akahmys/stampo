@@ -9,11 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: T9 for the impeller's blade: a test that each side's radius grows and its angle
-  falls, between ends worked out first; broken through `break_once.py` by the centre on
-  the wrong side and by the long arc.
-- **Next**: the review's items: brodo's default features off in stampo's build; limits on
-  reading; an evaluation budget; then the review of the input boundary (ADR).
+- **Done**: brodo's default features (PNG slices, VTK) left out of stampo's build; the
+  tests that draw a slice ask for `slice-png` as a dev-dependency. Measured by
+  `cargo tree`: `png` is not reached from stampo's normal build.
+- **Next**: limits on reading a serialized graph; an evaluation budget; then the review of
+  the input boundary (ADR), which also asks what keeps brodo's default features out.
 - **Unresolved problems**:
   - The number of regions an evaluation considers, and the copies of a pattern, have no
     limit: a large node at a small voxel size, or a large count, allocates without bound,
@@ -30,7 +30,7 @@ History is in git.
   - A planned break (the arc's end left as atan2 gives it) did not make the defect it was
     meant to: with the centre on this side the angle does not wrap. `break_once.py`
     reported the test that passed.
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
