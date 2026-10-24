@@ -51,3 +51,4 @@ A record is `Proposed` until the human accepts it.
 | [0021](0021-a-unit-ends-in-a-commit-pushed-through-the-gate.md) | A unit ends in a commit, pushed through the gate |
 | [0022](0022-tests-are-broken-mechanically-and-checked-independently.md) | Tests are broken mechanically and checked independently |
 | [0023](0023-plans-mark-their-claims-and-work-out-their-preconditions.md) | Plans mark their claims and work out their preconditions |
+| [0024](0024-the-input-boundary-is-reviewed-before-each-version.md) | The input boundary is reviewed before each version (proposed) |

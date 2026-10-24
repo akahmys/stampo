@@ -9,16 +9,16 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the evaluation's budget: `Settings::with_max_regions` (2^22 by default);
-  `evaluate` counts each shape instance's regions in its turned box before allocating,
-  refusing past the budget with the node named. Rasterizing and counting share one box per
-  shape. A cylinder of radius 10^6 is refused at once.
-- **Next**: the review of the input boundary (ADR), and the owner's choice on seeding
-  `read_graph`; a retrospective falls due with the next unit.
+- **Done**: ADR-0024 drafted as Proposed: reviewing the input boundary before each
+  version, with its open points for the owner.
+- **Next**: the owner's choices in ADR-0024 and on seeding `read_graph`; the retrospective,
+  due with the next unit; then M0's fuzz round and version 0.1.0.
 - **Unresolved problems**:
   - An error brodo raises while a node's grid is built does not name the node
     (ARCHITECTURE.md §7): no test makes brodo fail there yet.
   - A profile that crosses itself is not refused, and its distances are then not exact.
+  - A graph carries no unit (ADR-0019, u2): one written in millimetres and evaluated in
+    metres is a thousand times larger, with no error.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
   - `read_graph` accepted none of its corpus (1956 inputs after 60 s, 2026-10-24): it
