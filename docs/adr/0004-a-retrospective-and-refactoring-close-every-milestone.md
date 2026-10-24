@@ -39,3 +39,11 @@ measure, not only at milestones:
 - **R4.** Refactoring is a unit of its own that changes no behaviour (PLANNING.md §7).
 - **R5.** Refactoring is also due when a unit leaves duplication behind, or a test binary
   takes over 10 s in debug; the audit fails on the second.
+
+## Amendment (2026-10-24, the first retrospective)
+
+The first retrospective turned its eleven lines into proposals, and the human decided
+them: ADR-0022 (breaks run mechanically, references independent, fixtures checked),
+ADR-0023 (plans mark claims and work out preconditions), ADR-0006's amendment (a fuzz run
+reports what it reached), and a refactoring to bring the determinism test under 10 s by
+measuring and speeding up the code, the test unchanged.

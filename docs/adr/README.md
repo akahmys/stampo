@@ -49,3 +49,5 @@ A record is `Proposed` until the human accepts it.
 | [0019](0019-the-unit-of-length.md) | The unit of length |
 | [0020](0020-hermite-data-beside-the-sdf.md) | Hermite data beside the SDF |
 | [0021](0021-a-unit-ends-in-a-commit-pushed-through-the-gate.md) | A unit ends in a commit, pushed through the gate |
+| [0022](0022-tests-are-broken-mechanically-and-checked-independently.md) | Tests are broken mechanically and checked independently |
+| [0023](0023-plans-mark-their-claims-and-work-out-their-preconditions.md) | Plans mark their claims and work out their preconditions |

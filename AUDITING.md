@@ -52,7 +52,9 @@ fails on it. A crate without `[lints] workspace = true` escapes every lint, `for
 included; `workspace.py` fails on it.
 
 **A step that finds nothing must be shown to find something.** After changing a check,
-break the rule once and watch the step fail (TESTING.md T3).
+break the rule once and watch the step fail (TESTING.md T3). A test's breaks run through
+`scripts/audit/break_once.py`, which refuses a break that does not apply and checks that
+each file is restored.
 
 ## 2. Secrets, personal data, paths outside the project, and forbidden sources
 

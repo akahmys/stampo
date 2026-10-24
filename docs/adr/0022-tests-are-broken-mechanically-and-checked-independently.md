@@ -1,0 +1,31 @@
+# ADR-0022: Tests are broken mechanically and checked independently
+
+- **Status**: Accepted
+- **Date**: 2026-10-24
+
+## Context
+
+The first retrospective (ADR-0004) found, since the start: a T3 backup that failed
+silently in zsh and let breaks pile up unseen; a break that did not apply because its text
+did not match; one that tripped another lint; planned breaks their tests could not catch;
+a replacement across tests that was too broad; a revolution's distance wrong at its axis,
+caught only because the test's reference was worked out another way; and the impeller's
+blades built wrong twice, seen only in its image.
+
+## Decision
+
+The human decided:
+
+- T3's breaks run through `scripts/audit/break_once.py`: a spec names each break, its
+  exact text and the tests it must fail. The tool refuses a text that does not occur
+  exactly once, keeps the file in memory with its SHA-256, restores and compares it
+  whatever happens, and reports an expected test that passed.
+- T8: an integration test's reference is worked out by a method independent of the code
+  under test.
+- T9: code that builds a test's input asserts numerically the properties it is meant to
+  have, before its output is compared or an image read.
+
+## Consequences
+
+A break is described before it is run, so one its test cannot catch shows as a mismatch
+instead of a pass. T8 and T9 are held by review.

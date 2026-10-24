@@ -51,7 +51,14 @@ Before a structural change, state:
 2. **What needs a decision** (§2), as a question for the human.
 3. **The changes**, by crate, marked `[NEW]`, `[MODIFY]` or `[DELETE]`.
 4. **The check that would fail if the change were wrong.** A verification plan that
-   cannot fail is a list of commands.
+   cannot fail is a list of commands. It states, worked out, what makes each test's
+   property hold (that a shape is deep enough for a tile, that a plane cuts a blade), and
+   for each break the test expected to fail.
+
+Every claim the plan makes about anything outside the repository (a library, a format, a
+file, a standard) is marked **verified**, with where it was looked up, or **unverified**.
+No decision rests on an unverified claim; it is verified first, or the decision waits
+(ADR-0023). Enforced by **nothing**.
 
 Decisions go to `docs/adr/`, sequencing to ROADMAP.md. There is no standing plan file.
 

@@ -43,3 +43,9 @@ records it by amending this record. The corpus and findings are not committed.
   corpus, `read_graph` reached no node in 60 s; with the dictionary, coverage rose from 998
   to 1667 and it reached nodes. `fuzz/Cargo.lock` is committed, so that a run is
   reproducible.
+
+## Amendment (2026-10-24)
+
+The first retrospective found that `read_graph`'s first run reached no node, so it had
+checked nothing past refusals. A run's report states how many inputs of its corpus are
+read as accepted; none is a finding (TESTING.md T6).
