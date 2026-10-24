@@ -27,22 +27,23 @@ pub(crate) struct Bounds {
     pub(crate) hi: [f64; 3],
 }
 
-/// Rasterizes `phi`, the signed distance of `node`, into a narrow band: each leaf-sized
-/// region that holds a voxel centre in `bounds` is a leaf, a tile inside, or left to the
-/// background, by `phi` at its centre (ADR-0016). Its sources, if `tag` keeps them, are
-/// its number throughout the leaves and tiles.
+/// Rasterizes `phi`, the field of `node`, changing at most `lipschitz` times as fast as
+/// the distance, into a narrow band: each leaf-sized region that holds a voxel centre in
+/// `bounds` is a leaf, a tile inside, or left to the background, by `phi` at its centre and
+/// the reach to its farthest sample scaled by `lipschitz` (ADR-0016, ADR-0028). Its
+/// sources, if `tag` keeps them, are its number throughout the leaves and tiles.
 pub(crate) fn rasterize<F>(
     node: NodeId,
     bounds: &Bounds,
     settings: &Settings,
-    phi: F,
+    (phi, lipschitz): (F, f64),
     tag: Tag,
 ) -> Result<Layers, EvalError>
 where
     F: Fn([f64; 3]) -> Result<f64, EvalError> + Sync,
 {
     let band = settings.band_width();
-    let limit = band + REACH_VOXELS * settings.voxel_size();
+    let limit = band + lipschitz * REACH_VOXELS * settings.voxel_size();
     let (mut leaves, mut tiles) = (Vec::new(), Vec::new());
     for origin in regions(node, bounds, settings)? {
         let d = phi(region_centre(settings, origin))?;

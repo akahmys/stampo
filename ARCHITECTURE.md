@@ -118,7 +118,11 @@ du/dm′ = ρ/|C′|, its one-sided derivative. A ruled surface (`Ruled`) spans 
 (1 − s)·A(t) + s·B(t) with s and t in [0, 1]; `stampo::surface::Ruled` finds its point
 nearest p by the nearest s in closed form for each t, the foot on the segment from A(t) to
 B(t), and t by the curves' sampled brackets and golden-section search over the spans both
-paths' knots make. A curve, a law, a map, a path or a surface is evaluated as part of a solid, never as one
+paths' knots make. A thickening (`Thickening`) takes a surface, then a law, and a
+Lipschitz constant L ≥ 1: its field is φ = d − τ(t*)/2, d the distance to the surface and
+t* its nearest point's t, so the solid is τ thick about the surface, its edges rounded by
+a ball; its box is the solid of revolution of its meridians' control points, grown by half
+the law's largest control value. A curve, a law, a map, a path or a surface is evaluated as part of a solid, never as one
 (`EvalError::NotASolid`); `stampo::curve::point` evaluates a curve by de Boor's algorithm
 on homogeneous points, and
 `stampo::curve::nearest` finds its point nearest a given one: each span sampled evenly,
@@ -220,7 +224,7 @@ caching, comparison and differentiation.
 | Operation | Method |
 | :--- | :--- |
 | Voxels | an f32 narrow-band SDF, the band ±`band` voxels (3 by default), with tiles; voxel `i` sampled at its centre, (i + ½)·h in world coordinates, as `colino` samples; values are world distances clamped to ±`band`·h |
-| Narrow band | each leaf-sized region is classified by the distance φ(c) at its centre c and the distance R from c to its farthest sample: φ(c) ≤ −(band·h + R) is a tile inside, φ(c) ≥ band·h + R the background, anything else a leaf. It holds for any φ that changes no faster than the distance (a true SDF) (ADR-0016) |
+| Narrow band | each leaf-sized region is classified by the distance φ(c) at its centre c and the distance R from c to its farthest sample: φ(c) ≤ −(band·h + R) is a tile inside, φ(c) ≥ band·h + R the background, anything else a leaf. It holds for any φ that changes no faster than the distance (a true SDF) (ADR-0016); a thickening's φ, which may change up to its declared Lipschitz constant L times as fast, is classified with L·R in place of R (ADR-0028) |
 | Booleans | min / max per leaf; the operation consumes its first operand and joins the other's leaves and tiles into it: a leaf where the first holds the background, its tile split where the other has a leaf, a tile where it holds the background. Operands hold leaves and leaf-sized tiles only; a larger tile is a typed error naming it |
 | Offset and smoothing | dilate the topology, then redistance by fast sweeping; after which operations to redistance is a stated policy (Q3) |
 | Implicit functions and lattices | rasterized into the narrow band; a lattice's beams are binned per leaf first, then processed leaf by leaf |

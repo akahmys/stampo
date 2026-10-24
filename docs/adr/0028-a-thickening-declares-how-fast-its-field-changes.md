@@ -24,4 +24,12 @@ from τ′ and the surface's curvature was not taken, nor waiting for redistanci
 ## Consequences
 
 An L declared too small misclassifies silently; the thickening's tests compare every
-region with a dense evaluation. Q6 is closed.
+voxel of a box holding the band, background and tiles included, with a field worked out
+another way. Q6 is closed.
+
+Measured (2026-10-24) once the thickening was built: with L = 1, nine blades (k of 0.7,
+1.5 and 2.5, quadratic laws peaking at 1.0, 1.55 and 2.0 from ends of 0.2, 0.1 and 0.05)
+misclassified no voxel. φ changes faster than the distance only near the surface, while a
+region left to the background or made a tile has its centre at least band·h + R away,
+where φ changes about as fast as the distance. No test fails when L is ignored, so the
+scaling is a margin no measurement has yet shown needed.

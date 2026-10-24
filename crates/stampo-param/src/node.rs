@@ -46,6 +46,8 @@ pub enum Node {
     OnMap(OnMap),
     /// The ruled surface between two paths.
     Ruled(Ruled),
+    /// A surface thickened by a law into a solid.
+    Thickening(Thickening),
 }
 
 impl Node {
@@ -62,6 +64,7 @@ impl Node {
             Self::MeridionalMap(map) => check_operands(id, &map.meridian),
             Self::OnMap(on) => check_operands(id, &on.operands),
             Self::Ruled(ruled) => check_operands(id, &ruled.operands),
+            Self::Thickening(thickening) => thickening.check(id),
         }
     }
 
@@ -73,7 +76,8 @@ impl Node {
             | Self::Union(_)
             | Self::Extrusion(_)
             | Self::Revolution(_)
-            | Self::CircularPattern(_) => Kind::Solid,
+            | Self::CircularPattern(_)
+            | Self::Thickening(_) => Kind::Solid,
             Self::Curve(_) => Kind::Curve,
             Self::Law(_) => Kind::Law,
             Self::MeridionalMap(_) => Kind::Map,
@@ -88,6 +92,13 @@ impl Node {
         match self {
             Self::Extrusion(_) | Self::Revolution(_) | Self::MeridionalMap(_) => Kind::Curve,
             Self::Ruled(_) => Kind::Path,
+            Self::Thickening(_) => {
+                if place == 0 {
+                    Kind::Surface
+                } else {
+                    Kind::Law
+                }
+            }
             Self::OnMap(_) => {
                 if place == 0 {
                     Kind::Map
@@ -123,7 +134,8 @@ impl Node {
             | Self::Curve(_)
             | Self::Law(_)
             | Self::OnMap(_)
-            | Self::Ruled(_) => return Ok(()),
+            | Self::Ruled(_)
+            | Self::Thickening(_) => return Ok(()),
         };
         let Some(Self::Curve(c)) = get(curve) else {
             return Err(GraphError::UnknownOperand { node: id, operand: curve });
@@ -157,7 +169,62 @@ impl Node {
             Self::MeridionalMap(map) => &map.meridian,
             Self::OnMap(on) => &on.operands,
             Self::Ruled(ruled) => &ruled.operands,
+            Self::Thickening(thickening) => &thickening.operands,
         }
+    }
+}
+
+/// A surface thickened into a solid: its field is φ = d − τ(t*)/2, d the distance to the
+/// surface, t* its nearest point's t and τ the law, so the solid is τ thick about the
+/// surface. φ may change faster than the distance (ADR-0028): the thickening declares how
+/// much faster at most, its Lipschitz constant, at least 1.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Thickening {
+    operands: [NodeId; 2],
+    lipschitz: f64,
+}
+
+impl Thickening {
+    /// The surface node `surface` thickened by the law node `law`, its field changing at
+    /// most `lipschitz` times as fast as the distance, not yet checked.
+    #[must_use]
+    pub const fn new(surface: NodeId, law: NodeId, lipschitz: f64) -> Self {
+        Self { operands: [surface, law], lipschitz }
+    }
+
+    /// The surface's node.
+    #[must_use]
+    pub const fn surface(&self) -> NodeId {
+        let [surface, _] = self.operands;
+        surface
+    }
+
+    /// The law's node, the thickness along the surface's t.
+    #[must_use]
+    pub const fn law(&self) -> NodeId {
+        let [_, law] = self.operands;
+        law
+    }
+
+    /// The declared Lipschitz constant.
+    #[must_use]
+    pub const fn lipschitz(&self) -> f64 {
+        self.lipschitz
+    }
+
+    fn check(&self, node: NodeId) -> Result<(), GraphError> {
+        let invalid = |requirement| GraphError::InvalidParameter {
+            node,
+            parameter: "lipschitz",
+            requirement,
+        };
+        if !self.lipschitz.is_finite() {
+            return Err(invalid(Requirement::Finite));
+        }
+        if self.lipschitz < 1.0 {
+            return Err(invalid(Requirement::AtLeastOne));
+        }
+        check_operands(node, &self.operands)
     }
 }
 

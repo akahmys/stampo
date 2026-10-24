@@ -55,9 +55,12 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use brodo::grid::Grid;
 use brodo::meta::GridMeta;
-use stampo_param::{Curve, FORMAT, Graph, GraphError, Node, NodeId, Profile, graph_hash};
+use stampo_param::{
+    Curve, FORMAT, Graph, GraphError, Kind, Law, Node, NodeId, Profile, Thickening, graph_hash,
+};
 
 use crate::layers::{Layers, Tag};
+use crate::surface::Ruled;
 use crate::transform::Rotation;
 
 /// A node to evaluate, turned about the z axis by an angle: the node, and the angle's bits.
@@ -128,7 +131,7 @@ pub(crate) fn layers(
             | Node::Ruled(_) => {
                 return Err(EvalError::NotASolid { node: id });
             }
-            Node::Cylinder(_) | Node::Extrusion(_) | Node::Revolution(_) => {
+            Node::Cylinder(_) | Node::Extrusion(_) | Node::Revolution(_) | Node::Thickening(_) => {
                 rasterize_shape(graph, id, node, angle, settings, tag)?
             }
             Node::Union(_) | Node::CircularPattern(_) => {
@@ -162,11 +165,15 @@ fn tag(
         | Node::MeridionalMap(_)
         | Node::OnMap(_)
         | Node::Ruled(_) => Ok(Tag::Off),
-        Node::Cylinder(_) | Node::Extrusion(_) | Node::Revolution(_) if sourced => {
+        Node::Cylinder(_) | Node::Extrusion(_) | Node::Revolution(_) | Node::Thickening(_)
+            if sourced =>
+        {
             table.push(instance);
             Ok(Tag::On(u32::try_from(table.len()).map_err(|_| EvalError::MeshTooLarge)?))
         }
-        Node::Cylinder(_) | Node::Extrusion(_) | Node::Revolution(_) => Ok(Tag::Off),
+        Node::Cylinder(_) | Node::Extrusion(_) | Node::Revolution(_) | Node::Thickening(_) => {
+            Ok(Tag::Off)
+        }
     }
 }
 
@@ -181,7 +188,8 @@ fn parts(node: &Node, angle: f64) -> Vec<Instance> {
         | Node::Law(_)
         | Node::MeridionalMap(_)
         | Node::OnMap(_)
-        | Node::Ruled(_) => Vec::new(),
+        | Node::Ruled(_)
+        | Node::Thickening(_) => Vec::new(),
         Node::Union(union) => union.operands().iter().map(|id| (*id, angle.to_bits())).collect(),
         Node::CircularPattern(pattern) => (0..pattern.count())
             .map(|k| {
@@ -282,6 +290,20 @@ fn shape_bounds(
             let rho = rho.max(0.0);
             ([-rho; 2], [rho; 2], z_min, z_max)
         }
+        // The surface lies within the solid of revolution of its meridians' control points,
+        // and the solid within half the largest thickness of it, the law within its control
+        // values' hull.
+        Node::Thickening(t) => {
+            let (_, law) = thickening(graph, t)?;
+            let half = 0.5 * law.values().iter().copied().fold(0.0, f64::max);
+            let mut hull = Vec::new();
+            for meridian in meridians(graph, t.surface())? {
+                hull.extend_from_slice(meridian.points());
+            }
+            let ([_, z_min], [rho, z_max]) = profile_box(&hull);
+            let rho = rho.max(0.0) + half;
+            ([-rho; 2], [rho; 2], z_min - half, z_max + half)
+        }
         Node::Union(_)
         | Node::CircularPattern(_)
         | Node::Curve(_)
@@ -342,6 +364,7 @@ fn rasterize_shape(
                 }
             }
         }
+        Node::Thickening(t) => thickened(&shape, t, &search),
         Node::Revolution(r) => match r.profile() {
             Profile::Polygon(polygon) => shape.rasterize(|p| Ok(sdf::revolution(p, polygon))),
             Profile::Curve(c) => {
@@ -411,10 +434,66 @@ impl Shape<'_> {
         &self,
         phi: impl Fn([f64; 3]) -> Result<f64, EvalError> + Sync,
     ) -> Result<Layers, EvalError> {
+        self.rasterize_field(phi, 1.0)
+    }
+
+    /// Rasterizes `phi`, the shape's field, changing at most `lipschitz` times as fast as
+    /// the distance, in its box, both turned by its angle.
+    fn rasterize_field(
+        &self,
+        phi: impl Fn([f64; 3]) -> Result<f64, EvalError> + Sync,
+        lipschitz: f64,
+    ) -> Result<Layers, EvalError> {
         let bounds = shape_bounds(self.node, self.graph, self.settings)?
             .ok_or(GraphError::UnknownNode(self.id))?;
         let rotation = Rotation::about_z(self.angle);
         let turned = rotation.bounds(&bounds);
-        raster::rasterize(self.id, &turned, self.settings, |p| phi(rotation.invert(p)), self.tag)
+        let field = (|p| phi(rotation.invert(p)), lipschitz);
+        raster::rasterize(self.id, &turned, self.settings, field, self.tag)
     }
+}
+
+/// The thickening `t` rasterized as `shape`: its field d − τ(t*)/2, classified with its
+/// Lipschitz constant (ADR-0028).
+fn thickened(
+    shape: &Shape<'_>,
+    t: &Thickening,
+    search: &curve::Search,
+) -> Result<Layers, EvalError> {
+    let (surface, law) = thickening(shape.graph, t)?;
+    shape.rasterize_field(
+        |p| {
+            let near = surface.nearest(p, search)?;
+            Ok(near.distance - 0.5 * law::value::<f64>(law, near.t)?)
+        },
+        t.lipschitz(),
+    )
+}
+
+/// The thickening node `t`'s surface and law.
+fn thickening<'g>(graph: &'g Graph, t: &Thickening) -> Result<(Ruled<'g>, &'g Law), EvalError> {
+    let Node::Law(law) = graph.get(t.law())? else {
+        return Err(EvalError::WrongKind { node: t.law(), expected: Kind::Law });
+    };
+    Ok((Ruled::of(graph, t.surface())?, law))
+}
+
+/// The meridians of a ruled surface node's two paths.
+fn meridians(graph: &Graph, surface: NodeId) -> Result<Vec<&Curve>, EvalError> {
+    let wrong = |node, expected| EvalError::WrongKind { node, expected };
+    let Node::Ruled(ruled) = graph.get(surface)? else {
+        return Err(wrong(surface, Kind::Surface));
+    };
+    let mut out = Vec::new();
+    for path in [ruled.from(), ruled.to()] {
+        let Node::OnMap(on) = graph.get(path)? else { return Err(wrong(path, Kind::Path)) };
+        let Node::MeridionalMap(map) = graph.get(on.map())? else {
+            return Err(wrong(on.map(), Kind::Map));
+        };
+        let Node::Curve(meridian) = graph.get(map.meridian())? else {
+            return Err(wrong(map.meridian(), Kind::Curve));
+        };
+        out.push(meridian);
+    }
+    Ok(out)
 }

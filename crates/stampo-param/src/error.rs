@@ -13,6 +13,8 @@ pub enum Requirement {
     Positive,
     /// Zero or greater.
     NonNegative,
+    /// One or greater.
+    AtLeastOne,
 }
 
 impl core::fmt::Display for Requirement {
@@ -21,6 +23,7 @@ impl core::fmt::Display for Requirement {
             Self::Finite => f.write_str("finite"),
             Self::Positive => f.write_str("positive"),
             Self::NonNegative => f.write_str("non-negative"),
+            Self::AtLeastOne => f.write_str("at least one"),
         }
     }
 }

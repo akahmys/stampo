@@ -18,7 +18,7 @@ use crate::graph::{Graph, NodeId};
 use crate::law::Law;
 use crate::node::{
     CircularPattern, Cylinder, Extrusion, MeridionalMap, Node, OnMap, Profile, Revolution, Ruled,
-    Union,
+    Thickening, Union,
 };
 
 /// The version of the canonical format. A change of the format raises it.
@@ -122,7 +122,8 @@ pub fn read_with(bytes: &[u8], limits: &ReadLimits) -> Result<(Graph, NodeId), G
             | Entry::Union { .. }
             | Entry::MeridionalMap { .. }
             | Entry::OnMap { .. }
-            | Entry::Ruled { .. } => {}
+            | Entry::Ruled { .. }
+            | Entry::Thickening { .. } => {}
         }
     }
     let mut graph = Graph::new();
@@ -164,6 +165,11 @@ fn node(entry: Entry) -> Node {
         Entry::MeridionalMap { meridian } => {
             Node::MeridionalMap(MeridionalMap::new(NodeId::from_index(meridian)))
         }
+        Entry::Thickening { surface, law, lipschitz } => Node::Thickening(Thickening::new(
+            NodeId::from_index(surface),
+            NodeId::from_index(law),
+            lipschitz.0,
+        )),
         Entry::Ruled { from, to } => {
             Node::Ruled(Ruled::new(NodeId::from_index(from), NodeId::from_index(to)))
         }
@@ -202,6 +208,7 @@ enum Entry {
     MeridionalMap { meridian: u32 },
     OnMap { map: u32, curve: u32 },
     Ruled { from: u32, to: u32 },
+    Thickening { surface: u32, law: u32, lipschitz: Bits },
 }
 
 /// A profile as written: its polygon, or its curve's canonical number.
@@ -323,6 +330,11 @@ fn entry(node: &Node, number: &BTreeMap<NodeId, u32>) -> Result<Entry, GraphErro
         Node::MeridionalMap(m) => Entry::MeridionalMap { meridian: numbered(&m.meridian())? },
         Node::OnMap(o) => Entry::OnMap { map: numbered(&o.map())?, curve: numbered(&o.curve())? },
         Node::Ruled(r) => Entry::Ruled { from: numbered(&r.from())?, to: numbered(&r.to())? },
+        Node::Thickening(t) => Entry::Thickening {
+            surface: numbered(&t.surface())?,
+            law: numbered(&t.law())?,
+            lipschitz: Bits(t.lipschitz()),
+        },
     })
 }
 
