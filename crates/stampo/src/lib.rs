@@ -31,6 +31,7 @@ pub mod scalar;
 pub mod sdf;
 pub mod settings;
 pub mod stl;
+pub mod thickness;
 mod transform;
 pub mod unit;
 
@@ -39,6 +40,7 @@ pub use mesh::{Mesh, surface_nets};
 pub use scalar::Scalar;
 pub use settings::Settings;
 pub use stl::write_stl;
+pub use thickness::thin_walls;
 pub use unit::Unit;
 
 use std::collections::{BTreeMap, BTreeSet};

@@ -47,6 +47,10 @@ pub enum EvalError {
         /// The most the settings allow.
         most: u64,
     },
+    /// A minimum wall thickness past twice the band's half-width, where the SDF's values
+    /// are clamped; a wider band is needed.
+    #[error("the minimum thickness is past twice the band's half-width")]
+    ThicknessPastBand,
     /// A mesh outgrows `u32` indices, or reaches past brodo's coordinates.
     #[error("the mesh outgrows its u32 indices or brodo's coordinates")]
     MeshTooLarge,

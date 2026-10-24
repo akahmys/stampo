@@ -9,11 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: STL output: `surface_nets`, a closed mesh of the SDF's zero set, and
-  `write_stl`, binary STL. A cylinder's mesh has V − E + F = 2, a ring's 0, each edge
-  met once each way, every face outward, every vertex within (1 + √3)·h; a plane face
-  is met within 10^-5.
-- **Next**: M1's minimum wall thickness check, planned first (PLANNING.md §5).
+- **Done**: the minimum wall thickness check, `thin_walls`: the medial axis's voxels
+  shallower than half the minimum. A thin plate reports all its 512 voxels, a thick plate
+  and a cylinder none, a thin fin on a thick block its 128 and nothing else, as worked out
+  first.
+- **Next**: M1's source-node field (ARCHITECTURE.md §5.2), planned first.
 - **brodo** (checked 2026-10-24): pinned at `f27b1f2`, between v0.2.0 and v0.3.0; its
   `HEAD` is `7b3d5ec`, v0.3.0 tagged 2026-10-22. Hermite data as a brodo format (its
   ADR-0032) is in, unreleased, for its 0.4.0, which ADR-0020's implementation waits on.
@@ -33,7 +33,10 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 1 (at most 5)
+  - The plan's method for the minimum wall thickness, a ball's opening, would have
+    reported every convex edge of a thick shape (392 voxels on an 8 × 8 × 4 box); working
+    out the test's precondition first (ADR-0023) found it before any code.
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 
@@ -60,7 +63,7 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
 - [ ] Nodes: curves, distributions, the meridional map, thickening, solids of revolution,
       sweeps
 - [x] STL output
-- [ ] Minimum wall thickness check
+- [x] Minimum wall thickness check
 - [ ] Representability flags (ARCHITECTURE.md §4.3)
 - [ ] The source-node field (ARCHITECTURE.md §5.2)
 - [ ] Templates (ARCHITECTURE.md §4.2)

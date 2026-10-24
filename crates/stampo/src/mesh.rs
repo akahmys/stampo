@@ -140,7 +140,7 @@ fn corner(k: usize) -> [f64; 3] {
 }
 
 /// Voxel `v` moved by `offset`, if brodo's coordinates hold it.
-fn step(v: Coord, offset: Coord) -> Result<Coord, EvalError> {
+pub(crate) fn step(v: Coord, offset: Coord) -> Result<Coord, EvalError> {
     let mut out = v;
     for (c, d) in out.iter_mut().zip(offset) {
         *c = c.checked_add(d).ok_or(EvalError::MeshTooLarge)?;
@@ -149,7 +149,7 @@ fn step(v: Coord, offset: Coord) -> Result<Coord, EvalError> {
 }
 
 /// A point in voxel indices, in world coordinates by the grid's transform.
-fn world(meta: &GridMeta, index: [f64; 3]) -> [f64; 3] {
+pub(crate) fn world(meta: &GridMeta, index: [f64; 3]) -> [f64; 3] {
     let [x, y, z] = index;
     meta.transform.map(|[a, b, c, t]| a * x + b * y + c * z + t)
 }
