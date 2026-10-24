@@ -158,3 +158,12 @@ The human decided, of three forms proposed:
   with no expressions, which would leave no parameters in a graph.
 
 Scalars flowing through the graph is also how sensitivities will (ADR-0015).
+
+Then, as planned and approved: only a node's single numbers are values; lists of numbers
+stay numbers, since a template's code computes them from its parameters. A formula's names
+are its operands' only, with no name space across the graph. A scalar's value is found
+when it is added, and checks apply to values as found. The canonical format's version
+became 3; the impeller's pinned hash changed from 2b285aaa… to 494054b4…, and the seeds
+were rewritten, one with scalars added. Measured (2026-10-25): a cylinder of radius 2·r,
+r = 5, and a pattern of 360/72·n/5 copies, n = 5, froze to the bytes of the same shapes
+written with 10 and 5.

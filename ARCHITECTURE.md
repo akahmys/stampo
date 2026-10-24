@@ -133,9 +133,18 @@ search's steps (`EvalError::NotConverged` past them), the nearest kept.
 or `Side::After`, which differ at a corner), from the last level but one of de Boor's
 blends of the homogeneous curve and the quotient rule.
 
-Until the scalar nodes exist, a node's dimensions are `f64` literals. The cylinder lies on
-the z axis, given by its radius and its range in z; placing a node anywhere else is a
-frame's work, when frames exist.
+A node's single numbers (a cylinder's radius and range in z, an extrusion's range in z, a
+pattern's count, a thickening's Lipschitz constant) are values (`Value`): a number, or a
+scalar node added before, which `Node::operands` lists after its other operands. A scalar
+is a parameter (`Parameter`, a name and its value) or a formula (`Formula`, a name and an
+expression of ADR-0027 whose names are its operand scalars'); names are a letter or `_`
+then letters, digits and `_`, at most 64 bytes, never `pi` or a function's. The graph finds
+a scalar's value when it is added, and a node's checks apply to its values as found, so
+that a refusal names the node using the value (`Graph::number`, `Graph::copies`). Lists of
+numbers (profiles, control points, knots, weights, a law's values) stay numbers: a
+template, being code, computes them from its parameters. The cylinder lies on the z axis,
+given by its radius and its range in z; placing a node anywhere else is a frame's work,
+when frames exist.
 
 An extrusion's and a revolution's profile (`Profile`) is a closed polygon held by the node,
 or a closed curve node it refers to: its knots clamped at both ends, its first and last
@@ -194,8 +203,9 @@ so that its hash is stable (ADR-0014). The serialized graph is input stampo did 
   walk finishes them, operands in their order, so the root is last. Nodes alike in kind,
   parameters and canonical operands are written once. A union's operands keep their order.
 - A float is written as the hex of its bits, −0 as +0, which gives the same SDF.
-- The format is JSON carrying its version, `stampo_param::FORMAT`, 2 since profiles may
-  refer to curves; another version is refused. The hash is the SHA-256
+- The format is JSON carrying its version, `stampo_param::FORMAT`, 3 since values may be
+  scalars; another version is refused. A value is written `{"Number": bits}` or
+  `{"Scalar": number}`, a formula's expression as the text it was read from. The hash is the SHA-256
   of the serialization.
 - `stampo_param::read` reads the format, untrusted: another version, an unknown field or
   kind, or a float not written as 0x and sixteen lower-case hex digits is refused by name,

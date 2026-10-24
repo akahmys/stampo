@@ -128,14 +128,16 @@ pub(crate) fn layers(
             | Node::Law(_)
             | Node::MeridionalMap(_)
             | Node::OnMap(_)
-            | Node::Ruled(_) => {
+            | Node::Ruled(_)
+            | Node::Parameter(_)
+            | Node::Formula(_) => {
                 return Err(EvalError::NotASolid { node: id });
             }
             Node::Cylinder(_) | Node::Extrusion(_) | Node::Revolution(_) | Node::Thickening(_) => {
                 rasterize_shape(graph, id, node, angle, settings, tag)?
             }
             Node::Union(_) | Node::CircularPattern(_) => {
-                let mut parts = parts(node, angle).into_iter();
+                let mut parts = parts(graph, id, node, angle)?.into_iter();
                 let first = parts.next().ok_or(GraphError::UnknownNode(id))?;
                 let mut grid = take(&mut grids, &mut uses, first)?;
                 for part in parts {
@@ -164,7 +166,9 @@ fn tag(
         | Node::Law(_)
         | Node::MeridionalMap(_)
         | Node::OnMap(_)
-        | Node::Ruled(_) => Ok(Tag::Off),
+        | Node::Ruled(_)
+        | Node::Parameter(_)
+        | Node::Formula(_) => Ok(Tag::Off),
         Node::Cylinder(_) | Node::Extrusion(_) | Node::Revolution(_) | Node::Thickening(_)
             if sourced =>
         {
@@ -179,8 +183,8 @@ fn tag(
 
 /// The instances a node turned by `angle` is the union of: its operands at the same angle,
 /// or a pattern's copies of its operand.
-fn parts(node: &Node, angle: f64) -> Vec<Instance> {
-    match node {
+fn parts(graph: &Graph, id: NodeId, node: &Node, angle: f64) -> Result<Vec<Instance>, EvalError> {
+    Ok(match node {
         Node::Cylinder(_)
         | Node::Extrusion(_)
         | Node::Revolution(_)
@@ -189,14 +193,17 @@ fn parts(node: &Node, angle: f64) -> Vec<Instance> {
         | Node::MeridionalMap(_)
         | Node::OnMap(_)
         | Node::Ruled(_)
+        | Node::Parameter(_)
+        | Node::Formula(_)
         | Node::Thickening(_) => Vec::new(),
         Node::Union(union) => union.operands().iter().map(|id| (*id, angle.to_bits())).collect(),
-        Node::CircularPattern(pattern) => (0..pattern.count())
-            .map(|k| {
-                (pattern.operand(), transform::copy_angle(angle, k, pattern.count()).to_bits())
-            })
-            .collect(),
-    }
+        Node::CircularPattern(pattern) => {
+            let count = graph.copies(id, pattern.count())?;
+            (0..count)
+                .map(|k| (pattern.operand(), transform::copy_angle(angle, k, count).to_bits()))
+                .collect()
+        }
+    })
 }
 
 /// How many times each instance `root` reaches is used: once by `root`'s caller, and once
@@ -214,7 +221,7 @@ fn uses(
     let mut seen = BTreeSet::from([root]);
     let mut stack = vec![root];
     while let Some((id, bits)) = stack.pop() {
-        for part in parts(graph.get(id)?, f64::from_bits(bits)) {
+        for part in parts(graph, id, graph.get(id)?, f64::from_bits(bits))? {
             *uses.entry(part).or_insert(0) += 1;
             if seen.insert(part) {
                 stack.push(part);
@@ -280,10 +287,13 @@ fn shape_bounds(
         }
     };
     let (lo, hi, z_min, z_max) = match node {
-        Node::Cylinder(c) => ([-c.radius(); 2], [c.radius(); 2], c.z_min(), c.z_max()),
+        Node::Cylinder(c) => {
+            let r = graph.number(c.radius())?;
+            ([-r; 2], [r; 2], graph.number(c.z_min())?, graph.number(c.z_max())?)
+        }
         Node::Extrusion(e) => {
             let (lo, hi) = profile_box(&points(e.profile())?);
-            (lo, hi, e.z_min(), e.z_max())
+            (lo, hi, graph.number(e.z_min())?, graph.number(e.z_max())?)
         }
         Node::Revolution(r) => {
             let ([_, z_min], [rho, z_max]) = profile_box(&points(r.profile())?);
@@ -310,7 +320,9 @@ fn shape_bounds(
         | Node::Law(_)
         | Node::MeridionalMap(_)
         | Node::OnMap(_)
-        | Node::Ruled(_) => return Ok(None),
+        | Node::Ruled(_)
+        | Node::Parameter(_)
+        | Node::Formula(_) => return Ok(None),
     };
     Ok(Some(raster::Bounds {
         lo: [lo[0] - band, lo[1] - band, z_min - band],
@@ -343,11 +355,12 @@ fn rasterize_shape(
     let shape = Shape { graph, id, node, angle, settings, tag };
     match node {
         Node::Cylinder(c) => {
-            let (r, z_min, z_max) = (c.radius(), c.z_min(), c.z_max());
+            let [r, z_min, z_max] = [c.radius(), c.z_min(), c.z_max()].map(|v| graph.number(v));
+            let (r, z_min, z_max) = (r?, z_min?, z_max?);
             shape.rasterize(|p| Ok(sdf::cylinder(p, r, z_min, z_max)))
         }
         Node::Extrusion(e) => {
-            let (z_min, z_max) = (e.z_min(), e.z_max());
+            let (z_min, z_max) = (graph.number(e.z_min())?, graph.number(e.z_max())?);
             match e.profile() {
                 Profile::Polygon(polygon) => {
                     shape.rasterize(|p| Ok(sdf::extrusion(p, polygon, z_min, z_max)))
@@ -383,7 +396,9 @@ fn rasterize_shape(
         | Node::Law(_)
         | Node::MeridionalMap(_)
         | Node::OnMap(_)
-        | Node::Ruled(_) => Err(EvalError::NotASolid { node: id }),
+        | Node::Ruled(_)
+        | Node::Parameter(_)
+        | Node::Formula(_) => Err(EvalError::NotASolid { node: id }),
     }
 }
 
@@ -466,7 +481,7 @@ fn thickened(
             let near = surface.nearest(p, search)?;
             Ok(near.distance - 0.5 * law::value::<f64>(law, near.t)?)
         },
-        t.lipschitz(),
+        shape.graph.number(t.lipschitz())?,
     )
 }
 

@@ -1,7 +1,8 @@
 //! A shape graph and the ids of its nodes (ARCHITECTURE.md §4.1).
 
 use crate::error::GraphError;
-use crate::node::Node;
+use crate::node::{self, Node};
+use crate::scalar::Value;
 
 /// The id of a node: its place in its graph, in the order nodes were added.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -21,17 +22,46 @@ impl core::fmt::Display for NodeId {
 }
 
 /// A shape graph. Nodes are appended only, and each refers only to nodes added before it,
-/// so the graph is acyclic and the order of its ids is a topological order (ADR-0012).
+/// so the graph is acyclic and the order of its ids is a topological order (ADR-0012). A
+/// scalar node's value is found when it is added, and never changes.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Graph {
     nodes: Vec<Node>,
+    /// Each node's value, a scalar's; none for another kind.
+    values: Vec<Option<f64>>,
 }
 
 impl Graph {
     /// An empty graph.
     #[must_use]
     pub const fn new() -> Self {
-        Self { nodes: Vec::new() }
+        Self { nodes: Vec::new(), values: Vec::new() }
+    }
+
+    /// What `value` comes to: the number, or the scalar node's value.
+    ///
+    /// # Errors
+    ///
+    /// [`GraphError::UnknownNode`] if it refers to a node the graph does not hold, or one
+    /// that is no scalar.
+    pub fn number(&self, value: Value) -> Result<f64, GraphError> {
+        match value {
+            Value::Number(n) => Ok(n),
+            Value::Scalar(id) => usize::try_from(id.0)
+                .ok()
+                .and_then(|place| self.values.get(place).copied().flatten())
+                .ok_or(GraphError::UnknownNode(id)),
+        }
+    }
+
+    /// How many copies `count` comes to, for the node `node`.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`Graph::number`], and [`GraphError::InvalidParameter`] if it is not a
+    /// whole number, one or more, within `u32`.
+    pub fn copies(&self, node: NodeId, count: Value) -> Result<u32, GraphError> {
+        node::copies(node, self.number(count)?)
     }
 
     /// Checks `node` and appends it, returning its id.
@@ -42,7 +72,12 @@ impl Graph {
     /// [`GraphError::Full`] if no id is left.
     pub fn add(&mut self, node: Node) -> Result<NodeId, GraphError> {
         let id = NodeId(u32::try_from(self.nodes.len()).map_err(|_| GraphError::Full)?);
-        node.check(id)?;
+        let number = |value: Value| {
+            self.number(value).map_err(|_| match value {
+                Value::Scalar(operand) => GraphError::UnknownOperand { node: id, operand },
+                Value::Number(_) => GraphError::UnknownNode(id),
+            })
+        };
         for (place, operand) in node.operands().iter().enumerate() {
             let expected = node.operand_kind(place);
             let found = self.get(*operand).map(Node::kind).unwrap_or(expected);
@@ -50,8 +85,24 @@ impl Graph {
                 return Err(GraphError::WrongKind { node: id, operand: *operand, expected, found });
             }
         }
+        node.check(id, &number)?;
         node.check_operands(id, |operand| self.get(operand).ok())?;
+        let value = if let Node::Parameter(parameter) = &node {
+            Some(parameter.value())
+        } else if let Node::Formula(formula) = &node {
+            let mut operands = Vec::new();
+            for operand in formula.operands() {
+                let name = self.get(*operand)?.scalar_name();
+                let name =
+                    name.ok_or(GraphError::UnknownOperand { node: id, operand: *operand })?;
+                operands.push((name, number(Value::Scalar(*operand))?));
+            }
+            Some(formula.evaluate(id, &operands)?)
+        } else {
+            None
+        };
         self.nodes.push(node);
+        self.values.push(value);
         Ok(id)
     }
 
@@ -98,7 +149,10 @@ mod tests {
         let Node::Cylinder(read) = graph.get(id)? else {
             panic!("node {id} was added as a cylinder");
         };
-        let bits = [read.radius(), read.z_min(), read.z_max()].map(f64::to_bits);
+        let numbers = [read.radius(), read.z_min(), read.z_max()].map(|v| graph.number(v));
+        let bits = numbers.map(|n| n.map(f64::to_bits));
+        let [a, b, c] = bits;
+        let bits = [a?, b?, c?];
         assert_eq!(bits, [0.3, -1.25, 2.5].map(f64::to_bits));
         Ok(())
     }
@@ -230,7 +284,7 @@ mod tests {
             Err(GraphError::UnknownOperand { node: NodeId(1), operand: NodeId(1) }),
         );
         let pattern = graph.add(Node::CircularPattern(CircularPattern::new(a, 1)))?;
-        assert_eq!(graph.get(pattern)?.operands(), &[a]);
+        assert_eq!(graph.get(pattern)?.operands(), [a]);
         Ok(())
     }
 

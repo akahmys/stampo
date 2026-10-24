@@ -1,6 +1,6 @@
 # The canonical format's tokens for read_graph (TESTING.md §3): without them libFuzzer
 # rarely builds a graph with a node (ADR-0006).
-"{\"format\":2,\"nodes\":["
+"{\"format\":3,\"nodes\":["
 "]}"
 "{\"Cylinder\":{\"radius\":"
 "{\"Union\":{\"operands\":["
@@ -13,6 +13,14 @@
 "{\"OnMap\":{\"map\":"
 "{\"Ruled\":{\"from\":"
 "{\"Thickening\":{\"surface\":"
+"{\"Parameter\":{\"name\":"
+"{\"Formula\":{\"name\":"
+",\"text\":"
+",\"value\":"
+",\"operands\":["
+"{\"Number\":"
+"{\"Scalar\":"
+"\"2 * r\""
 ",\"law\":"
 ",\"lipschitz\":"
 ",\"to\":"

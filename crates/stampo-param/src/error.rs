@@ -1,6 +1,7 @@
 //! Errors in building a shape graph, each naming the node that caused it
 //! (ARCHITECTURE.md §7).
 
+use crate::expr::ExprError;
 use crate::graph::NodeId;
 use crate::node::Kind;
 
@@ -15,6 +16,8 @@ pub enum Requirement {
     NonNegative,
     /// One or greater.
     AtLeastOne,
+    /// A whole number within its type.
+    Whole,
 }
 
 impl core::fmt::Display for Requirement {
@@ -24,6 +27,7 @@ impl core::fmt::Display for Requirement {
             Self::Positive => f.write_str("positive"),
             Self::NonNegative => f.write_str("non-negative"),
             Self::AtLeastOne => f.write_str("at least one"),
+            Self::Whole => f.write_str("a whole number within its type"),
         }
     }
 }
@@ -177,6 +181,31 @@ pub enum GraphError {
     /// The bytes read hold no node, so no root.
     #[error("the graph read holds no node")]
     NoNodes,
+    /// A scalar's name is not a letter or `_` then letters, digits and `_`, at most 64
+    /// bytes, or is `pi` or a function's.
+    #[error("node {node}: {name:?} is no name for a scalar")]
+    InvalidName {
+        /// The node.
+        node: NodeId,
+        /// The name, to its first 64 characters.
+        name: String,
+    },
+    /// Two operands of a formula share a name.
+    #[error("node {node}: two operands are named {name:?}")]
+    DuplicateName {
+        /// The node.
+        node: NodeId,
+        /// The name.
+        name: String,
+    },
+    /// A formula's expression is not read, or not evaluated, as the language allows.
+    #[error("node {node}: {error}")]
+    Expression {
+        /// The node.
+        node: NodeId,
+        /// What went wrong.
+        error: ExprError,
+    },
     /// The graph already holds as many nodes as a `NodeId` can name.
     #[error("the graph is full: a node id cannot name another node")]
     Full,

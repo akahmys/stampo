@@ -132,10 +132,11 @@ fn the_blade_is_built_as_meant() {
     }
 }
 
-/// The impeller graph's hash, as written in format 2 (2026-10-24; format 1's was 8f49c0c7…,
-/// changed by ADR-0012's amendment on profiles). It changes only with the
+/// The impeller graph's hash, as written in format 3 (2026-10-25; format 1's was 8f49c0c7…,
+/// changed by ADR-0012's amendment on profiles, format 2's 2b285aaa…, changed by its
+/// amendment on scalars and templates). It changes only with the
 /// canonical format or the graph, and is changed like a tolerance: by ADR (TESTING.md T2).
-const IMPELLER_HASH: &str = "2b285aaad4f74aaa92b4cafc2db7629a7dda5f0dbf5f1305ccbbb3585a64fb65";
+const IMPELLER_HASH: &str = "494054b48843b0bf3b6a304acab474e653f7140deb584f52ca39005bd65f7a73";
 
 #[test]
 fn the_impeller_keeps_its_hash() -> Result<(), BoxError> {

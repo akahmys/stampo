@@ -9,12 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: T1, the expression language (`stampo_param::Expression`, ADR-0027 amended):
-  values against hand-worked ones, refusals by kind and byte, limits, written back as
-  read; fuzzed by `parse_expression`.
-- **Next**: T2, scalar nodes and values, format 3; T3, composite nodes and the `Template`
-  trait (ADR-0012 amended); then representability flags, and the impeller with curved
-  blades and a volute.
+- **Done**: T2, scalar nodes and values (ADR-0012 amended), format 3: shapes given by
+  parameters and formulas freeze to the bytes of the same shapes given by numbers;
+  refusals name the node using the value; the impeller's hash and the seeds rewritten.
+- **Next**: T3, composite nodes and the `Template` trait, planned first; then
+  representability flags, and the impeller with curved blades and a volute.
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
 - **brodo** (checked 2026-10-24): pinned at `f27b1f2`, between v0.2.0 and v0.3.0; its
@@ -38,7 +37,9 @@ History is in git.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - The expression plan wrote expressions back fully parenthesized, which nests past the
     reader's own limits: the fuzzer found it in seconds. Now written back as read.
-- **Units since the last retrospective**: 1 (at most 5)
+  - A planned break of the evaluator scaled both shapes it compared alike, so could not
+    fail: replaced by one reading only scalars wrongly.
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 

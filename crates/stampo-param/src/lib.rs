@@ -8,6 +8,7 @@ pub mod expr;
 pub mod graph;
 pub mod law;
 pub mod node;
+pub mod scalar;
 
 pub use canonical::{FORMAT, ReadLimits, canonical, graph_hash, read, read_with};
 pub use curve::Curve;
@@ -19,3 +20,4 @@ pub use node::{
     CircularPattern, Cylinder, Extrusion, Kind, MIN_PROFILE_VERTICES, MeridionalMap, Node, OnMap,
     Profile, Revolution, Ruled, Thickening, Union,
 };
+pub use scalar::{Formula, Parameter, Value};

@@ -3,8 +3,9 @@
 //! Only the nodes the root reaches are written, numbered afresh in the order a depth-first
 //! walk finishes them, operands in their order, so the root is last. Nodes alike in kind,
 //! parameters and canonical operands are written once. A float is written as the hex of its
-//! bits, −0 as +0, so that its notation is stampo's own. The format is JSON, carrying its
-//! version.
+//! bits, −0 as +0, so that its notation is stampo's own. A value is written as its number or
+//! its scalar's canonical number, an expression as the text it was read from. The format is
+//! JSON, carrying its version.
 
 use std::collections::BTreeMap;
 
@@ -20,9 +21,10 @@ use crate::node::{
     CircularPattern, Cylinder, Extrusion, MeridionalMap, Node, OnMap, Profile, Revolution, Ruled,
     Thickening, Union,
 };
+use crate::scalar::{Formula, Parameter, Value};
 
 /// The version of the canonical format. A change of the format raises it.
-pub const FORMAT: u32 = 2;
+pub const FORMAT: u32 = 3;
 
 /// The canonical serialization of the nodes `root` reaches in `graph`.
 ///
@@ -96,6 +98,25 @@ pub fn read_with(bytes: &[u8], limits: &ReadLimits) -> Result<(Graph, NodeId), G
     if document.format != FORMAT {
         return Err(GraphError::UnsupportedFormat { found: document.format, supported: FORMAT });
     }
+    within(&document, limits)?;
+    let mut graph = Graph::new();
+    let mut root = Err(GraphError::NoNodes);
+    for entry in document.nodes {
+        let id = NodeId::from_index(u32::try_from(graph.len()).map_err(|_| GraphError::Full)?);
+        let added = graph.add(node(entry, id)?)?;
+        // A pattern's copies cost nothing until it is evaluated, so its count, a value,
+        // is held to the limit once the graph has found it.
+        if let Node::CircularPattern(pattern) = graph.get(added)? {
+            let copies = graph.copies(added, pattern.count())?;
+            over(Limit::PatternCopies, copies, limits.pattern_copies)?;
+        }
+        root = Ok(added);
+    }
+    Ok((graph, root?))
+}
+
+/// Refuses a document past `limits` in its nodes or a list's length, before a node is built.
+fn within(document: &Document, limits: &ReadLimits) -> Result<(), GraphError> {
     over(Limit::Nodes, document.nodes.len(), limits.nodes)?;
     for entry in &document.nodes {
         match entry {
@@ -105,9 +126,6 @@ pub fn read_with(bytes: &[u8], limits: &ReadLimits) -> Result<(Graph, NodeId), G
             }
             Entry::Extrusion { profile: ProfileEntry::Curve(_), .. }
             | Entry::Revolution { profile: ProfileEntry::Curve(_) } => {}
-            Entry::CircularPattern { count, .. } => {
-                over(Limit::PatternCopies, *count, limits.pattern_copies)?;
-            }
             Entry::Curve { knots, points, weights, .. } => {
                 for count in [knots.len(), points.len(), weights.len()] {
                     over(Limit::ProfileVertices, count, limits.profile_vertices)?;
@@ -123,15 +141,13 @@ pub fn read_with(bytes: &[u8], limits: &ReadLimits) -> Result<(Graph, NodeId), G
             | Entry::MeridionalMap { .. }
             | Entry::OnMap { .. }
             | Entry::Ruled { .. }
-            | Entry::Thickening { .. } => {}
+            | Entry::Thickening { .. }
+            | Entry::CircularPattern { .. }
+            | Entry::Parameter { .. }
+            | Entry::Formula { .. } => {}
         }
     }
-    let mut graph = Graph::new();
-    let mut root = Err(GraphError::NoNodes);
-    for entry in document.nodes {
-        root = Ok(graph.add(node(entry))?);
-    }
-    Ok((graph, root?))
+    Ok(())
 }
 
 /// Refuses `found` past `most`.
@@ -144,18 +160,27 @@ fn over(limit: Limit, found: impl TryInto<u64>, most: impl TryInto<u64>) -> Resu
 }
 
 /// The node an entry describes, its operands' numbers taken as ids: nodes are added in the
-/// entries' order, so number k is the k-th node added.
-fn node(entry: Entry) -> Node {
+/// entries' order, so number k is the k-th node added; `id` is the one it is to have.
+fn node(entry: Entry, id: NodeId) -> Result<Node, GraphError> {
     let profile = |p: Vec<[Bits; 2]>| p.into_iter().map(|v| v.map(|b| b.0)).collect();
-    match entry {
+    let value = |v: ValueEntry| match v {
+        ValueEntry::Number(b) => Value::Number(b.0),
+        ValueEntry::Scalar(k) => Value::Scalar(NodeId::from_index(k)),
+    };
+    Ok(match entry {
         Entry::Cylinder { radius, z_min, z_max } => {
-            Node::Cylinder(Cylinder::new(radius.0, z_min.0, z_max.0))
+            Node::Cylinder(Cylinder::new(value(radius), value(z_min), value(z_max)))
         }
+        Entry::Parameter { name, value: v } => Node::Parameter(Parameter::new(&name, v.0)),
+        Entry::Formula { name, text, operands } => Node::Formula(
+            Formula::new(&name, &text, operands.into_iter().map(NodeId::from_index).collect())
+                .map_err(|error| GraphError::Expression { node: id, error })?,
+        ),
         Entry::Union { operands } => {
             Node::Union(Union::new(operands.into_iter().map(NodeId::from_index).collect()))
         }
         Entry::Extrusion { profile: p, z_min, z_max } => {
-            Node::Extrusion(Extrusion::of(read_profile(p), z_min.0, z_max.0))
+            Node::Extrusion(Extrusion::of(read_profile(p), value(z_min), value(z_max)))
         }
         Entry::Revolution { profile: p } => Node::Revolution(Revolution::of(read_profile(p))),
         Entry::Curve { degree, knots, points, weights } => {
@@ -168,7 +193,7 @@ fn node(entry: Entry) -> Node {
         Entry::Thickening { surface, law, lipschitz } => Node::Thickening(Thickening::new(
             NodeId::from_index(surface),
             NodeId::from_index(law),
-            lipschitz.0,
+            value(lipschitz),
         )),
         Entry::Ruled { from, to } => {
             Node::Ruled(Ruled::new(NodeId::from_index(from), NodeId::from_index(to)))
@@ -181,9 +206,17 @@ fn node(entry: Entry) -> Node {
             Node::Law(Law::new(degree, values(knots), values(v), values(weights)))
         }
         Entry::CircularPattern { operand, count } => {
-            Node::CircularPattern(CircularPattern::new(NodeId::from_index(operand), count))
+            Node::CircularPattern(CircularPattern::of(NodeId::from_index(operand), value(count)))
         }
-    }
+    })
+}
+
+/// A value as written: its number, or its scalar's canonical number.
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+enum ValueEntry {
+    Number(Bits),
+    Scalar(u32),
 }
 
 /// The whole serialization: the format's version, then the nodes, the root last.
@@ -198,17 +231,19 @@ struct Document {
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 enum Entry {
-    Cylinder { radius: Bits, z_min: Bits, z_max: Bits },
+    Cylinder { radius: ValueEntry, z_min: ValueEntry, z_max: ValueEntry },
     Union { operands: Vec<u32> },
-    Extrusion { profile: ProfileEntry, z_min: Bits, z_max: Bits },
+    Extrusion { profile: ProfileEntry, z_min: ValueEntry, z_max: ValueEntry },
     Revolution { profile: ProfileEntry },
     Curve { degree: u32, knots: Vec<Bits>, points: Vec<[Bits; 2]>, weights: Vec<Bits> },
-    CircularPattern { operand: u32, count: u32 },
+    CircularPattern { operand: u32, count: ValueEntry },
     Law { degree: u32, knots: Vec<Bits>, values: Vec<Bits>, weights: Vec<Bits> },
     MeridionalMap { meridian: u32 },
     OnMap { map: u32, curve: u32 },
     Ruled { from: u32, to: u32 },
-    Thickening { surface: u32, law: u32, lipschitz: Bits },
+    Thickening { surface: u32, law: u32, lipschitz: ValueEntry },
+    Parameter { name: String, value: Bits },
+    Formula { name: String, text: String, operands: Vec<u32> },
 }
 
 /// A profile as written: its polygon, or its curve's canonical number.
@@ -287,53 +322,89 @@ fn canonical_nodes(graph: &Graph, root: NodeId) -> Result<Vec<Entry>, GraphError
     Ok(entries)
 }
 
+/// Floats as written.
+fn bits(values: &[f64]) -> Vec<Bits> {
+    values.iter().map(|v| Bits(*v)).collect()
+}
+
+/// Canonical numbers, by which a node's operands are written.
+struct Numbering<'a>(&'a BTreeMap<NodeId, u32>);
+
+impl Numbering<'_> {
+    fn id(&self, id: &NodeId) -> Result<u32, GraphError> {
+        self.0.get(id).copied().ok_or(GraphError::UnknownNode(*id))
+    }
+
+    fn ids(&self, ids: &[NodeId]) -> Result<Vec<u32>, GraphError> {
+        ids.iter().map(|id| self.id(id)).collect()
+    }
+
+    fn value(&self, v: Value) -> Result<ValueEntry, GraphError> {
+        Ok(match v {
+            Value::Number(n) => ValueEntry::Number(Bits(n)),
+            Value::Scalar(id) => ValueEntry::Scalar(self.id(&id)?),
+        })
+    }
+
+    fn profile(&self, p: &Profile) -> Result<ProfileEntry, GraphError> {
+        Ok(match p {
+            Profile::Polygon(polygon) => ProfileEntry::Polygon(points(polygon)),
+            Profile::Curve(id) => ProfileEntry::Curve(self.id(id)?),
+        })
+    }
+}
+
+/// Plane points as written.
+fn points(p: &[[f64; 2]]) -> Vec<[Bits; 2]> {
+    p.iter().map(|v| v.map(Bits)).collect()
+}
+
 /// `node` as written, its operands numbered by `number`.
 fn entry(node: &Node, number: &BTreeMap<NodeId, u32>) -> Result<Entry, GraphError> {
-    let numbered = |id: &NodeId| number.get(id).copied().ok_or(GraphError::UnknownNode(*id));
-    let profile = |p: &[[f64; 2]]| p.iter().map(|v| v.map(Bits)).collect();
-    let written = |p: &Profile| -> Result<ProfileEntry, GraphError> {
-        Ok(match p {
-            Profile::Polygon(polygon) => ProfileEntry::Polygon(profile(polygon)),
-            Profile::Curve(id) => ProfileEntry::Curve(numbered(id)?),
-        })
-    };
+    let n = Numbering(number);
     Ok(match node {
         Node::Cylinder(c) => Entry::Cylinder {
-            radius: Bits(c.radius()),
-            z_min: Bits(c.z_min()),
-            z_max: Bits(c.z_max()),
+            radius: n.value(c.radius())?,
+            z_min: n.value(c.z_min())?,
+            z_max: n.value(c.z_max())?,
         },
-        Node::Union(u) => {
-            Entry::Union { operands: u.operands().iter().map(numbered).collect::<Result<_, _>>()? }
+        Node::Parameter(p) => {
+            Entry::Parameter { name: p.name().to_owned(), value: Bits(p.value()) }
         }
-        Node::Extrusion(e) => Entry::Extrusion {
-            profile: written(e.profile())?,
-            z_min: Bits(e.z_min()),
-            z_max: Bits(e.z_max()),
+        Node::Formula(f) => Entry::Formula {
+            name: f.name().to_owned(),
+            text: f.expression().to_string(),
+            operands: n.ids(f.operands())?,
         },
-        Node::Revolution(r) => Entry::Revolution { profile: written(r.profile())? },
+        Node::Union(u) => Entry::Union { operands: n.ids(u.operands())? },
+        Node::Extrusion(e) => Entry::Extrusion {
+            profile: n.profile(e.profile())?,
+            z_min: n.value(e.z_min())?,
+            z_max: n.value(e.z_max())?,
+        },
+        Node::Revolution(r) => Entry::Revolution { profile: n.profile(r.profile())? },
         Node::Curve(c) => Entry::Curve {
             degree: c.degree(),
-            knots: c.knots().iter().map(|k| Bits(*k)).collect(),
-            points: profile(c.points()),
-            weights: c.weights().iter().map(|w| Bits(*w)).collect(),
+            knots: bits(c.knots()),
+            points: points(c.points()),
+            weights: bits(c.weights()),
         },
         Node::CircularPattern(p) => {
-            Entry::CircularPattern { operand: numbered(&p.operand())?, count: p.count() }
+            Entry::CircularPattern { operand: n.id(&p.operand())?, count: n.value(p.count())? }
         }
         Node::Law(l) => Entry::Law {
             degree: l.degree(),
-            knots: l.knots().iter().map(|k| Bits(*k)).collect(),
-            values: l.values().iter().map(|v| Bits(*v)).collect(),
-            weights: l.weights().iter().map(|w| Bits(*w)).collect(),
+            knots: bits(l.knots()),
+            values: bits(l.values()),
+            weights: bits(l.weights()),
         },
-        Node::MeridionalMap(m) => Entry::MeridionalMap { meridian: numbered(&m.meridian())? },
-        Node::OnMap(o) => Entry::OnMap { map: numbered(&o.map())?, curve: numbered(&o.curve())? },
-        Node::Ruled(r) => Entry::Ruled { from: numbered(&r.from())?, to: numbered(&r.to())? },
+        Node::MeridionalMap(m) => Entry::MeridionalMap { meridian: n.id(&m.meridian())? },
+        Node::OnMap(o) => Entry::OnMap { map: n.id(&o.map())?, curve: n.id(&o.curve())? },
+        Node::Ruled(r) => Entry::Ruled { from: n.id(&r.from())?, to: n.id(&r.to())? },
         Node::Thickening(t) => Entry::Thickening {
-            surface: numbered(&t.surface())?,
-            law: numbered(&t.law())?,
-            lipschitz: Bits(t.lipschitz()),
+            surface: n.id(&t.surface())?,
+            law: n.id(&t.law())?,
+            lipschitz: n.value(t.lipschitz())?,
         },
     })
 }
@@ -412,8 +483,8 @@ mod tests {
         let mut graph = Graph::new();
         let a = graph.add(cylinder(1.0, -0.0, 2.0))?;
         let want = concat!(
-            r#"{"format":2,"nodes":[{"Cylinder":{"radius":"0x3ff0000000000000","#,
-            r#""z_min":"0x0000000000000000","z_max":"0x4000000000000000"}}]}"#,
+            r#"{"format":3,"nodes":[{"Cylinder":{"radius":{"Number":"0x3ff0000000000000"},"#,
+            r#""z_min":{"Number":"0x0000000000000000"},"z_max":{"Number":"0x4000000000000000"}}}]}"#,
         );
         assert_eq!(String::from_utf8_lossy(&canonical(&graph, a)?), want);
         Ok(())
@@ -457,7 +528,7 @@ mod tests {
         let z = "0x0000000000000000";
         let one = "0x3ff0000000000000";
         let json = format!(
-            r#"{{"format":{FORMAT},"nodes":[{{"Cylinder":{{"radius":"{one}","z_min":"0x8000000000000000","z_max":"{one}"}}}},{{"Cylinder":{{"radius":"{one}","z_min":"{z}","z_max":"{one}"}}}},{{"Union":{{"operands":[0,1]}}}}]}}"#
+            r#"{{"format":{FORMAT},"nodes":[{{"Cylinder":{{"radius":{{"Number":"{one}"}},"z_min":{{"Number":"0x8000000000000000"}},"z_max":{{"Number":"{one}"}}}}}},{{"Cylinder":{{"radius":{{"Number":"{one}"}},"z_min":{{"Number":"{z}"}},"z_max":{{"Number":"{one}"}}}}}},{{"Union":{{"operands":[0,1]}}}}]}}"#
         );
         let (graph, root) = read(json.as_bytes())?;
         let mut alike = Graph::new();
@@ -472,7 +543,7 @@ mod tests {
         let one = "0x3ff0000000000000";
         let cylinder = |radius: &str| {
             format!(
-                r#"{{"Cylinder":{{"radius":"{radius}","z_min":"0x0000000000000000","z_max":"{one}"}}}}"#
+                r#"{{"Cylinder":{{"radius":{{"Number":"{radius}"}},"z_min":{{"Number":"0x0000000000000000"}},"z_max":{{"Number":"{one}"}}}}}}"#
             )
         };
         let doc = |nodes: &str| as_bytes(&format!(r#"{{"format":{FORMAT},"nodes":[{nodes}]}}"#));
@@ -498,8 +569,8 @@ mod tests {
             "an unknown top field"
         );
         assert_eq!(
-            read(&as_bytes(r#"{"format":1,"nodes":[]}"#)).err(),
-            Some(GraphError::UnsupportedFormat { found: 1, supported: FORMAT }),
+            read(&as_bytes(r#"{"format":2,"nodes":[]}"#)).err(),
+            Some(GraphError::UnsupportedFormat { found: 2, supported: FORMAT }),
         );
         assert_eq!(read(&doc("")).err(), Some(GraphError::NoNodes));
     }
@@ -507,7 +578,7 @@ mod tests {
     #[test]
     fn every_node_read_is_checked_as_when_added() {
         let doc = |nodes: &str| format!(r#"{{"format":{FORMAT},"nodes":[{nodes}]}}"#);
-        let negative = r#"{"Cylinder":{"radius":"0xbff0000000000000","z_min":"0x0000000000000000","z_max":"0x3ff0000000000000"}}"#;
+        let negative = r#"{"Cylinder":{"radius":{"Number":"0xbff0000000000000"},"z_min":{"Number":"0x0000000000000000"},"z_max":{"Number":"0x3ff0000000000000"}}}"#;
         assert_eq!(
             read(doc(negative).as_bytes()).err(),
             Some(GraphError::InvalidParameter {
@@ -516,7 +587,8 @@ mod tests {
                 requirement: Requirement::Positive,
             }),
         );
-        let forward = r#"{"CircularPattern":{"operand":0,"count":3}}"#;
+        let forward =
+            r#"{"CircularPattern":{"operand":0,"count":{"Number":"0x4008000000000000"}}}"#;
         assert_eq!(
             read(doc(forward).as_bytes()).err(),
             Some(GraphError::UnknownOperand {

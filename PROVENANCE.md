@@ -18,6 +18,7 @@ here (S1), and code with its version and file.
 | `crates/stampo-param/src/canonical.rs` | `serde`'s and `sha2`'s documented APIs; depth-first numbering and hash-consing, textbook | the canonical serialization, the graph hash, and reading the serialization |
 | `crates/stampo-param/src/curve.rs` | NURBS as textbooks define them; the circle's quarters with middle weight √2/2, checked by computation (2026-10-24) | plane curves |
 | `crates/stampo-param/src/expr.rs` | the shunting-yard algorithm and stack evaluation of postfix programs, as textbooks state them | the expression language |
+| `crates/stampo-param/src/scalar.rs` | none | parameters, formulas and values |
 | `crates/stampo-param/src/law.rs` | NURBS as textbooks define them, of one dimension | laws, a value along a parameter |
 | `crates/stampo-param/src/error.rs` | none | errors in building a graph |
 | `crates/stampo-param/src/graph.rs` | none | the graph and its node ids |

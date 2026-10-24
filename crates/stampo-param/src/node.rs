@@ -4,6 +4,10 @@ use crate::curve::Curve;
 use crate::error::{GraphError, Requirement};
 use crate::graph::NodeId;
 use crate::law::Law;
+use crate::scalar::{Formula, Parameter, Value};
+
+/// What a node's values come to: a number as it is, a scalar node as the graph found it.
+pub(crate) type Numbers<'a> = &'a dyn Fn(Value) -> Result<f64, GraphError>;
 
 /// What a node makes, so what may refer to it (ADR-0012).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -18,6 +22,8 @@ pub enum Kind {
     Map,
     /// A curve in space.
     Path,
+    /// A number: a parameter or a formula.
+    Scalar,
     /// A surface in space.
     Surface,
 }
@@ -48,23 +54,51 @@ pub enum Node {
     Ruled(Ruled),
     /// A surface thickened by a law into a solid.
     Thickening(Thickening),
+    /// A design variable.
+    Parameter(Parameter),
+    /// A named expression of other scalars.
+    Formula(Formula),
 }
 
 impl Node {
     /// Checks the node's parameters, naming it by `id` in the error.
-    pub(crate) fn check(&self, id: NodeId) -> Result<(), GraphError> {
+    /// Its values are checked as `number` finds them.
+    pub(crate) fn check(&self, id: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
+        check_operands(id, &self.operands())?;
         match self {
-            Self::Cylinder(cylinder) => cylinder.check(id),
+            Self::Cylinder(cylinder) => cylinder.check(id, number),
             Self::Union(union) => union.check(id),
-            Self::Extrusion(extrusion) => extrusion.check(id),
+            Self::Extrusion(extrusion) => extrusion.check(id, number),
             Self::Revolution(revolution) => revolution.check(id),
-            Self::CircularPattern(pattern) => pattern.check(id),
+            Self::CircularPattern(pattern) => pattern.check(id, number),
+            Self::Parameter(parameter) => parameter.check(id),
+            Self::Formula(_) => Ok(()),
             Self::Curve(curve) => curve.check(id),
             Self::Law(law) => law.check(id),
             Self::MeridionalMap(map) => check_operands(id, &map.meridian),
             Self::OnMap(on) => check_operands(id, &on.operands),
             Self::Ruled(ruled) => check_operands(id, &ruled.operands),
-            Self::Thickening(thickening) => thickening.check(id),
+            Self::Thickening(thickening) => thickening.check(id, number),
+        }
+    }
+
+    /// A scalar's name; none for another kind.
+    #[must_use]
+    pub fn scalar_name(&self) -> Option<&str> {
+        match self {
+            Self::Parameter(parameter) => Some(parameter.name()),
+            Self::Formula(formula) => Some(formula.name()),
+            Self::Cylinder(_)
+            | Self::Union(_)
+            | Self::Extrusion(_)
+            | Self::Revolution(_)
+            | Self::CircularPattern(_)
+            | Self::Curve(_)
+            | Self::Law(_)
+            | Self::MeridionalMap(_)
+            | Self::OnMap(_)
+            | Self::Ruled(_)
+            | Self::Thickening(_) => None,
         }
     }
 
@@ -83,14 +117,26 @@ impl Node {
             Self::MeridionalMap(_) => Kind::Map,
             Self::OnMap(_) => Kind::Path,
             Self::Ruled(_) => Kind::Surface,
+            Self::Parameter(_) | Self::Formula(_) => Kind::Scalar,
         }
     }
 
-    /// What the node's operand at `place`, in [`Node::operands`]' order, must make.
+    /// What the node's operand at `place`, in [`Node::operands`]' order, must make: its
+    /// structural operands come first, then the scalars its values refer to.
     #[must_use]
     pub const fn operand_kind(&self, place: usize) -> Kind {
         match self {
-            Self::Extrusion(_) | Self::Revolution(_) | Self::MeridionalMap(_) => Kind::Curve,
+            Self::Extrusion(Extrusion { profile: Profile::Curve(_), .. }) if place == 0 => {
+                Kind::Curve
+            }
+            Self::CircularPattern(_) if place == 0 => Kind::Solid,
+            Self::Thickening(_) if place >= 2 => Kind::Scalar,
+            Self::Cylinder(_)
+            | Self::Extrusion(_)
+            | Self::CircularPattern(_)
+            | Self::Formula(_)
+            | Self::Parameter(_) => Kind::Scalar,
+            Self::Revolution(_) | Self::MeridionalMap(_) => Kind::Curve,
             Self::Ruled(_) => Kind::Path,
             Self::Thickening(_) => {
                 if place == 0 {
@@ -106,11 +152,7 @@ impl Node {
                     Kind::Curve
                 }
             }
-            Self::Cylinder(_)
-            | Self::Union(_)
-            | Self::CircularPattern(_)
-            | Self::Curve(_)
-            | Self::Law(_) => Kind::Solid,
+            Self::Union(_) | Self::Curve(_) | Self::Law(_) => Kind::Solid,
         }
     }
 
@@ -135,7 +177,9 @@ impl Node {
             | Self::Law(_)
             | Self::OnMap(_)
             | Self::Ruled(_)
-            | Self::Thickening(_) => return Ok(()),
+            | Self::Thickening(_)
+            | Self::Parameter(_)
+            | Self::Formula(_) => return Ok(()),
         };
         let Some(Self::Curve(c)) = get(curve) else {
             return Err(GraphError::UnknownOperand { node: id, operand: curve });
@@ -153,24 +197,42 @@ impl Node {
 
     /// The nodes this node refers to, in its order.
     #[must_use]
-    pub fn operands(&self) -> &[NodeId] {
-        match self {
+    pub fn operands(&self) -> Vec<NodeId> {
+        let scalars = |values: &[Value]| values.iter().filter_map(|v| v.scalar()).collect();
+        let mut out: Vec<NodeId> = match self {
             Self::Extrusion(Extrusion { profile: Profile::Curve(curve), .. })
-            | Self::Revolution(Revolution { profile: Profile::Curve(curve) }) => {
-                std::slice::from_ref(curve)
-            }
+            | Self::Revolution(Revolution { profile: Profile::Curve(curve) }) => vec![*curve],
             Self::Cylinder(_)
             | Self::Extrusion(_)
             | Self::Revolution(_)
             | Self::Curve(_)
-            | Self::Law(_) => &[],
-            Self::Union(union) => union.operands(),
-            Self::CircularPattern(pattern) => &pattern.operand,
-            Self::MeridionalMap(map) => &map.meridian,
-            Self::OnMap(on) => &on.operands,
-            Self::Ruled(ruled) => &ruled.operands,
-            Self::Thickening(thickening) => &thickening.operands,
-        }
+            | Self::Law(_)
+            | Self::Parameter(_) => Vec::new(),
+            Self::Union(union) => union.operands().to_vec(),
+            Self::CircularPattern(pattern) => pattern.operand.to_vec(),
+            Self::MeridionalMap(map) => map.meridian.to_vec(),
+            Self::OnMap(on) => on.operands.to_vec(),
+            Self::Ruled(ruled) => ruled.operands.to_vec(),
+            Self::Thickening(thickening) => thickening.operands.to_vec(),
+            Self::Formula(formula) => formula.operands().to_vec(),
+        };
+        let values: Vec<NodeId> = match self {
+            Self::Cylinder(c) => scalars(&[c.radius, c.z_min, c.z_max]),
+            Self::Extrusion(e) => scalars(&[e.z_min, e.z_max]),
+            Self::CircularPattern(p) => scalars(&[p.count]),
+            Self::Thickening(t) => scalars(&[t.lipschitz]),
+            Self::Union(_)
+            | Self::Revolution(_)
+            | Self::Curve(_)
+            | Self::Law(_)
+            | Self::MeridionalMap(_)
+            | Self::OnMap(_)
+            | Self::Ruled(_)
+            | Self::Parameter(_)
+            | Self::Formula(_) => Vec::new(),
+        };
+        out.extend(values);
+        out
     }
 }
 
@@ -181,15 +243,15 @@ impl Node {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Thickening {
     operands: [NodeId; 2],
-    lipschitz: f64,
+    lipschitz: Value,
 }
 
 impl Thickening {
     /// The surface node `surface` thickened by the law node `law`, its field changing at
     /// most `lipschitz` times as fast as the distance, not yet checked.
     #[must_use]
-    pub const fn new(surface: NodeId, law: NodeId, lipschitz: f64) -> Self {
-        Self { operands: [surface, law], lipschitz }
+    pub fn new(surface: NodeId, law: NodeId, lipschitz: impl Into<Value>) -> Self {
+        Self { operands: [surface, law], lipschitz: lipschitz.into() }
     }
 
     /// The surface's node.
@@ -208,20 +270,21 @@ impl Thickening {
 
     /// The declared Lipschitz constant.
     #[must_use]
-    pub const fn lipschitz(&self) -> f64 {
+    pub const fn lipschitz(&self) -> Value {
         self.lipschitz
     }
 
-    fn check(&self, node: NodeId) -> Result<(), GraphError> {
+    fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
         let invalid = |requirement| GraphError::InvalidParameter {
             node,
             parameter: "lipschitz",
             requirement,
         };
-        if !self.lipschitz.is_finite() {
+        let lipschitz = number(self.lipschitz)?;
+        if !lipschitz.is_finite() {
             return Err(invalid(Requirement::Finite));
         }
-        if self.lipschitz < 1.0 {
+        if lipschitz < 1.0 {
             return Err(invalid(Requirement::AtLeastOne));
         }
         check_operands(node, &self.operands)
@@ -314,54 +377,54 @@ impl MeridionalMap {
 
 /// A solid cylinder whose axis is the z axis, from `z_min` to `z_max`.
 ///
-/// Its parameters are checked when it is added to a [`Graph`](crate::Graph): all finite,
-/// the radius positive and `z_min < z_max`.
+/// Its parameters are checked, as their values come to, when it is added to a
+/// [`Graph`](crate::Graph): all finite, the radius positive and `z_min < z_max`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Cylinder {
-    radius: f64,
-    z_min: f64,
-    z_max: f64,
+    radius: Value,
+    z_min: Value,
+    z_max: Value,
 }
 
 impl Cylinder {
     /// A cylinder of `radius` from `z_min` to `z_max`, not yet checked.
     #[must_use]
-    pub const fn new(radius: f64, z_min: f64, z_max: f64) -> Self {
-        Self { radius, z_min, z_max }
+    pub fn new(radius: impl Into<Value>, z_min: impl Into<Value>, z_max: impl Into<Value>) -> Self {
+        Self { radius: radius.into(), z_min: z_min.into(), z_max: z_max.into() }
     }
 
     /// The radius.
     #[must_use]
-    pub const fn radius(&self) -> f64 {
+    pub const fn radius(&self) -> Value {
         self.radius
     }
 
     /// The lower end in z.
     #[must_use]
-    pub const fn z_min(&self) -> f64 {
+    pub const fn z_min(&self) -> Value {
         self.z_min
     }
 
     /// The upper end in z.
     #[must_use]
-    pub const fn z_max(&self) -> f64 {
+    pub const fn z_max(&self) -> Value {
         self.z_max
     }
 
-    fn check(&self, node: NodeId) -> Result<(), GraphError> {
+    fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
         let invalid =
             |parameter, requirement| GraphError::InvalidParameter { node, parameter, requirement };
-        for (parameter, value) in
-            [("radius", self.radius), ("z_min", self.z_min), ("z_max", self.z_max)]
-        {
+        let (radius, z_min, z_max) =
+            (number(self.radius)?, number(self.z_min)?, number(self.z_max)?);
+        for (parameter, value) in [("radius", radius), ("z_min", z_min), ("z_max", z_max)] {
             if !value.is_finite() {
                 return Err(invalid(parameter, Requirement::Finite));
             }
         }
-        if self.radius <= 0.0 {
+        if radius <= 0.0 {
             return Err(invalid("radius", Requirement::Positive));
         }
-        check_z_range(node, self.z_min, self.z_max)
+        check_z_range(node, z_min, z_max)
     }
 }
 
@@ -422,8 +485,8 @@ fn check_operands(node: NodeId, operands: &[NodeId]) -> Result<(), GraphError> {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Extrusion {
     profile: Profile,
-    z_min: f64,
-    z_max: f64,
+    z_min: Value,
+    z_max: Value,
 }
 
 /// A profile: a closed polygon held by its node, or a closed curve node it refers to.
@@ -439,14 +502,14 @@ pub enum Profile {
 impl Extrusion {
     /// The extrusion of the polygon `profile` from `z_min` to `z_max`, not yet checked.
     #[must_use]
-    pub const fn new(profile: Vec<[f64; 2]>, z_min: f64, z_max: f64) -> Self {
-        Self { profile: Profile::Polygon(profile), z_min, z_max }
+    pub fn new(profile: Vec<[f64; 2]>, z_min: impl Into<Value>, z_max: impl Into<Value>) -> Self {
+        Self { profile: Profile::Polygon(profile), z_min: z_min.into(), z_max: z_max.into() }
     }
 
     /// The extrusion of `profile` from `z_min` to `z_max`, not yet checked.
     #[must_use]
-    pub const fn of(profile: Profile, z_min: f64, z_max: f64) -> Self {
-        Self { profile, z_min, z_max }
+    pub fn of(profile: Profile, z_min: impl Into<Value>, z_max: impl Into<Value>) -> Self {
+        Self { profile, z_min: z_min.into(), z_max: z_max.into() }
     }
 
     /// The profile.
@@ -457,21 +520,22 @@ impl Extrusion {
 
     /// The lower end in z.
     #[must_use]
-    pub const fn z_min(&self) -> f64 {
+    pub const fn z_min(&self) -> Value {
         self.z_min
     }
 
     /// The upper end in z.
     #[must_use]
-    pub const fn z_max(&self) -> f64 {
+    pub const fn z_max(&self) -> Value {
         self.z_max
     }
 
-    fn check(&self, node: NodeId) -> Result<(), GraphError> {
+    fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
         if let Profile::Polygon(polygon) = &self.profile {
             check_profile(node, polygon)?;
         }
-        for (parameter, value) in [("z_min", self.z_min), ("z_max", self.z_max)] {
+        let (z_min, z_max) = (number(self.z_min)?, number(self.z_max)?);
+        for (parameter, value) in [("z_min", z_min), ("z_max", z_max)] {
             if !value.is_finite() {
                 return Err(GraphError::InvalidParameter {
                     node,
@@ -480,7 +544,7 @@ impl Extrusion {
                 });
             }
         }
-        check_z_range(node, self.z_min, self.z_max)
+        check_z_range(node, z_min, z_max)
     }
 }
 
@@ -511,17 +575,24 @@ fn check_profile(node: NodeId, profile: &[[f64; 2]]) -> Result<(), GraphError> {
 
 /// `count` copies of its operand's solid, the k-th turned about the z axis by 2πk/`count`,
 /// anticlockwise seen from +z. One copy is the operand itself.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct CircularPattern {
     operand: [NodeId; 1],
-    count: u32,
+    count: Value,
 }
 
 impl CircularPattern {
     /// `count` copies of `operand`, not yet checked.
     #[must_use]
-    pub const fn new(operand: NodeId, count: u32) -> Self {
-        Self { operand: [operand], count }
+    pub fn new(operand: NodeId, count: u32) -> Self {
+        Self::of(operand, f64::from(count))
+    }
+
+    /// As many copies of `operand` as `count` comes to, not yet checked: a whole number, one
+    /// or more.
+    #[must_use]
+    pub fn of(operand: NodeId, count: impl Into<Value>) -> Self {
+        Self { operand: [operand], count: count.into() }
     }
 
     /// The node copied.
@@ -531,22 +602,34 @@ impl CircularPattern {
         operand
     }
 
-    /// How many copies.
+    /// How many copies, as a value.
     #[must_use]
-    pub const fn count(&self) -> u32 {
+    pub const fn count(&self) -> Value {
         self.count
     }
 
-    fn check(&self, node: NodeId) -> Result<(), GraphError> {
-        if self.count == 0 {
-            return Err(GraphError::InvalidParameter {
-                node,
-                parameter: "count",
-                requirement: Requirement::Positive,
-            });
-        }
+    fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
+        copies(node, number(self.count)?)?;
         check_operands(node, &self.operand)
     }
+}
+
+/// A count of copies, `count` as a whole number, one or more, within `u32`.
+pub(crate) fn copies(node: NodeId, count: f64) -> Result<u32, GraphError> {
+    let invalid =
+        |requirement| GraphError::InvalidParameter { node, parameter: "count", requirement };
+    if !count.is_finite() {
+        return Err(invalid(Requirement::Finite));
+    }
+    if count < 1.0 {
+        return Err(invalid(Requirement::Positive));
+    }
+    if count.fract() != 0.0 || count > f64::from(u32::MAX) {
+        return Err(invalid(Requirement::Whole));
+    }
+    // A whole number in 1..=u32::MAX, so exactly a u32.
+    #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "checked above")]
+    Ok(count as u32)
 }
 
 /// A closed polygon in the (ρ, z) half-plane, ρ the distance from the z axis, turned a full
