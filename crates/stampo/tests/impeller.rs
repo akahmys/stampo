@@ -105,6 +105,33 @@ fn decode(bytes: &[u8]) -> Result<Image, BoxError> {
     Ok(Image { width: info.width, height: info.height, rgba })
 }
 
+/// The blade's profile is what it is meant to be (TESTING.md T9): along each side, out from
+/// the boss, the distance from the axis grows and the angle falls, from about radius 11 at
+/// 0° to about 38 at −50°. Worked out for this blade (2026-10-24): each side's radius grows
+/// by at least 1.29 a step, from 10.6 or 11.4 to 37.2 or 38.8, its angle from +4.6° or −5.0°
+/// to −49.2° or −50.8°.
+#[test]
+fn the_blade_is_built_as_meant() {
+    let profile = blade();
+    let points = usize::try_from(BLADE_POINTS).unwrap_or(usize::MAX);
+    assert_eq!(profile.len(), 2 * points);
+    let (outer, inner) = profile.split_at(points);
+    let inner: Vec<[f64; 2]> = inner.iter().rev().copied().collect();
+    for (name, side) in [("outer", outer), ("inner", &inner[..])] {
+        let radius: Vec<f64> = side.iter().map(|[x, y]| x.hypot(*y)).collect();
+        let degrees: Vec<f64> = side.iter().map(|[x, y]| y.atan2(*x).to_degrees()).collect();
+        assert!(radius.windows(2).all(|w| w[1] > w[0]), "{name}: radius grows {radius:?}");
+        assert!(degrees.windows(2).all(|w| w[1] < w[0]), "{name}: angle falls {degrees:?}");
+        let (r0, r1) = (radius[0], radius[points - 1]);
+        let (a0, a1) = (degrees[0], degrees[points - 1]);
+        assert!((10.0..12.0).contains(&r0) && (37.0..40.0).contains(&r1), "{name}: {r0} to {r1}");
+        assert!(
+            (-6.0..6.0).contains(&a0) && (-52.0..-48.0).contains(&a1),
+            "{name}: {a0}° to {a1}°"
+        );
+    }
+}
+
 /// The impeller graph's hash, as first written (2026-10-22). It changes only with the
 /// canonical format or the graph, and is changed like a tolerance: by ADR (TESTING.md T2).
 const IMPELLER_HASH: &str = "8f49c0c7264200518583761874e27a9cefbd8c4140b3bcdc230883be304ba53a";

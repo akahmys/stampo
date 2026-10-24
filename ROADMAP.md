@@ -9,13 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the determinism test brought under 10 s by refactoring: the polygon's distance
-  walks its edges from the last vertex round, converting each vertex once (2.7 times
-  faster in debug); its frozen bytes are unchanged, compared before and after on an L, a
-  revolution with edges on its axis and a pattern of seven. The dev profile optimizes the
-  dependencies (ADR-0004): the test takes 1.9 s.
-- **Next**: T9 for the impeller's blade; then the review's limits on reading and
-  evaluation, brodo's default features, and the review of the input boundary (ADR).
+- **Done**: T9 for the impeller's blade: a test that each side's radius grows and its angle
+  falls, between ends worked out first; broken through `break_once.py` by the centre on
+  the wrong side and by the long arc.
+- **Next**: the review's items: brodo's default features off in stampo's build; limits on
+  reading; an evaluation budget; then the review of the input boundary (ADR).
 - **Unresolved problems**:
   - The number of regions an evaluation considers, and the copies of a pattern, have no
     limit: a large node at a small voxel size, or a large count, allocates without bound,
@@ -29,7 +27,10 @@ History is in git.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - The 10 s check on a test binary passed once and failed in the pre-push run on the same
     code: the time varies with the machine's load (load averages 27 to 35, 2026-10-24).
-- **Units since the last retrospective**: 1 (at most 5)
+  - A planned break (the arc's end left as atan2 gives it) did not make the defect it was
+    meant to: with the centre on this side the angle does not wrap. `break_once.py`
+    reported the test that passed.
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 
