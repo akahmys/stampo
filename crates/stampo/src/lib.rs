@@ -24,6 +24,7 @@
 pub use brodo;
 
 mod csg;
+pub mod curve;
 pub mod error;
 mod layers;
 pub mod mesh;
@@ -116,6 +117,7 @@ pub(crate) fn layers(
         let node = graph.get(id)?;
         let tag = tag(node, (id, bits), sourced, &mut table)?;
         let grid = match node {
+            Node::Curve(_) => return Err(EvalError::NotASolid { node: id }),
             Node::Cylinder(c) => {
                 let (r, z_min, z_max) = (c.radius(), c.z_min(), c.z_max());
                 rasterize_turned(id, node, angle, settings, tag, |p| {
@@ -155,7 +157,7 @@ fn tag(
     table: &mut Vec<Instance>,
 ) -> Result<Tag, EvalError> {
     match node {
-        Node::Union(_) | Node::CircularPattern(_) => Ok(Tag::Off),
+        Node::Union(_) | Node::CircularPattern(_) | Node::Curve(_) => Ok(Tag::Off),
         Node::Cylinder(_) | Node::Extrusion(_) | Node::Revolution(_) if sourced => {
             table.push(instance);
             Ok(Tag::On(u32::try_from(table.len()).map_err(|_| EvalError::MeshTooLarge)?))
@@ -168,7 +170,7 @@ fn tag(
 /// or a pattern's copies of its operand.
 fn parts(node: &Node, angle: f64) -> Vec<Instance> {
     match node {
-        Node::Cylinder(_) | Node::Extrusion(_) | Node::Revolution(_) => Vec::new(),
+        Node::Cylinder(_) | Node::Extrusion(_) | Node::Revolution(_) | Node::Curve(_) => Vec::new(),
         Node::Union(union) => union.operands().iter().map(|id| (*id, angle.to_bits())).collect(),
         Node::CircularPattern(pattern) => (0..pattern.count())
             .map(|k| {
@@ -258,7 +260,7 @@ fn shape_bounds(node: &Node, settings: &Settings) -> Option<raster::Bounds> {
             let rho = rho.max(0.0);
             ([-rho; 2], [rho; 2], z_min, z_max)
         }
-        Node::Union(_) | Node::CircularPattern(_) => return None,
+        Node::Union(_) | Node::CircularPattern(_) | Node::Curve(_) => return None,
     };
     Some(raster::Bounds {
         lo: [lo[0] - band, lo[1] - band, z_min - band],

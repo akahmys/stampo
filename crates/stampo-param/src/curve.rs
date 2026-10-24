@@ -1,0 +1,125 @@
+//! Plane curves as NURBS (ARCHITECTURE.md §4.1, ADR-0012): a degree, a knot vector, control
+//! points and their weights. Weights make conics exact: a quarter circle is a quadratic
+//! whose middle weight is √2/2.
+
+use crate::error::{GraphError, Requirement};
+use crate::graph::NodeId;
+
+/// A plane NURBS curve. Its parameter runs from its first knot to its last.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Curve {
+    degree: u32,
+    knots: Vec<f64>,
+    points: Vec<[f64; 2]>,
+    weights: Vec<f64>,
+}
+
+impl Curve {
+    /// A curve of `degree` on `knots`, through the weighted `points`, not yet checked.
+    #[must_use]
+    pub const fn new(
+        degree: u32,
+        knots: Vec<f64>,
+        points: Vec<[f64; 2]>,
+        weights: Vec<f64>,
+    ) -> Self {
+        Self { degree, knots, points, weights }
+    }
+
+    /// The polyline through `points`, in order: degree 1, its knots clamped and uniform, its
+    /// weights 1.
+    #[must_use]
+    pub fn polyline(points: Vec<[f64; 2]>) -> Self {
+        let n = points.len();
+        let mut knots = vec![0.0];
+        knots.extend((0..n).map(|k| f64::from(u32::try_from(k).unwrap_or(u32::MAX))));
+        knots.push(knots.last().copied().unwrap_or(0.0));
+        Self { degree: 1, weights: vec![1.0; n], knots, points }
+    }
+
+    /// The circle of `radius` about `centre`, anticlockwise from its point at angle 0: four
+    /// quadratic quarters, their middle weights √2/2, its parameter running from 0 to 1.
+    #[must_use]
+    pub fn circle(centre: [f64; 2], radius: f64) -> Self {
+        let [cx, cy] = centre;
+        let corners = [
+            [1.0, 0.0],
+            [1.0, 1.0],
+            [0.0, 1.0],
+            [-1.0, 1.0],
+            [-1.0, 0.0],
+            [-1.0, -1.0],
+            [0.0, -1.0],
+            [1.0, -1.0],
+            [1.0, 0.0],
+        ];
+        let points = corners.iter().map(|[x, y]| [cx + radius * x, cy + radius * y]).collect();
+        let w = std::f64::consts::FRAC_1_SQRT_2;
+        let weights = vec![1.0, w, 1.0, w, 1.0, w, 1.0, w, 1.0];
+        let knots = vec![0.0, 0.0, 0.0, 0.25, 0.25, 0.5, 0.5, 0.75, 0.75, 1.0, 1.0, 1.0];
+        Self { degree: 2, knots, points, weights }
+    }
+
+    /// The degree.
+    #[must_use]
+    pub const fn degree(&self) -> u32 {
+        self.degree
+    }
+
+    /// The knots, in order.
+    #[must_use]
+    pub fn knots(&self) -> &[f64] {
+        &self.knots
+    }
+
+    /// The control points, in order.
+    #[must_use]
+    pub fn points(&self) -> &[[f64; 2]] {
+        &self.points
+    }
+
+    /// The weights, one a control point.
+    #[must_use]
+    pub fn weights(&self) -> &[f64] {
+        &self.weights
+    }
+
+    pub(crate) fn check(&self, node: NodeId) -> Result<(), GraphError> {
+        let invalid =
+            |parameter, requirement| GraphError::InvalidParameter { node, parameter, requirement };
+        if self.degree == 0 {
+            return Err(invalid("degree", Requirement::Positive));
+        }
+        let order = usize::try_from(self.degree).unwrap_or(usize::MAX).saturating_add(1);
+        let count = self.points.len();
+        if count < order {
+            return Err(GraphError::TooFewVertices { node, count, minimum: order });
+        }
+        let knots = count.saturating_add(order);
+        for (what, found, expected) in
+            [("knots", self.knots.len(), knots), ("weights", self.weights.len(), count)]
+        {
+            if found != expected {
+                return Err(GraphError::Mismatch { node, what, found, expected });
+            }
+        }
+        for (parameter, values) in [("knots", &self.knots), ("weights", &self.weights)] {
+            if !values.iter().all(|v| v.is_finite()) {
+                return Err(invalid(parameter, Requirement::Finite));
+            }
+        }
+        if !self.points.iter().flatten().all(|c| c.is_finite()) {
+            return Err(invalid("points", Requirement::Finite));
+        }
+        if !self.weights.iter().all(|w| *w > 0.0) {
+            return Err(invalid("weights", Requirement::Positive));
+        }
+        if let Some(at) = self.knots.windows(2).position(|pair| matches!(pair, [a, b] if b < a)) {
+            return Err(GraphError::DecreasingKnots { node, at: at + 1 });
+        }
+        match (self.knots.first(), self.knots.last()) {
+            (Some(first), Some(last)) if first < last => Ok(()),
+            _ => Err(GraphError::EmptyRange { node, lower: "first knot", upper: "last knot" }),
+        }
+    }
+}

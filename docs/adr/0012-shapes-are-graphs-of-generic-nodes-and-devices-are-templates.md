@@ -46,3 +46,18 @@ The extrusion needed a profile, and M0's node list holds no curve. The human dec
 - Inside is the even-odd rule. A profile is checked for three vertices or more, finite
   coordinates and no edge of length zero, but not for crossing itself: that check is
   quadratic in the vertices, a way to exhaust an evaluation once graphs are untrusted.
+
+## Amendment (2026-10-24, curves)
+
+Curved blades need curves as nodes, so nodes have kinds. The human decided:
+
+- Each node makes one kind of thing, a solid or a curve for now, and `Graph::add` refuses
+  an operand of a kind its node does not take. M0 had held profiles in their nodes to
+  avoid this check; ARCHITECTURE.md §4.1's list of kinds cannot be built without it.
+- A curve is a plane NURBS. Measured (2026-10-24): a rational quadratic with weights
+  1, √2/2, 1 lies on its circle within 2·10⁻¹⁶, the same curve unweighted strays by 6 %;
+  STEP's B-reps are NURBS too (M2). Lines, arcs and Béziers are built as NURBS, not kinds
+  of their own. Curves are plane until sweeps need them in space.
+- Profiles will refer to curve nodes, raising the canonical format's version and changing
+  the pinned hashes, by ADR when it is done.
+

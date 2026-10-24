@@ -43,6 +43,13 @@ impl Graph {
     pub fn add(&mut self, node: Node) -> Result<NodeId, GraphError> {
         let id = NodeId(u32::try_from(self.nodes.len()).map_err(|_| GraphError::Full)?);
         node.check(id)?;
+        let expected = node.operand_kind();
+        for operand in node.operands() {
+            let found = self.get(*operand).map(Node::kind).unwrap_or(expected);
+            if found != expected {
+                return Err(GraphError::WrongKind { node: id, operand: *operand, expected, found });
+            }
+        }
         self.nodes.push(node);
         Ok(id)
     }

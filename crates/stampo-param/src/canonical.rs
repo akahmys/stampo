@@ -12,6 +12,7 @@ use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use sha2::{Digest, Sha256};
 
+use crate::curve::Curve;
 use crate::error::{GraphError, Limit};
 use crate::graph::{Graph, NodeId};
 use crate::node::{CircularPattern, Cylinder, Extrusion, Node, Revolution, Union};
@@ -100,6 +101,11 @@ pub fn read_with(bytes: &[u8], limits: &ReadLimits) -> Result<(Graph, NodeId), G
             Entry::CircularPattern { count, .. } => {
                 over(Limit::PatternCopies, *count, limits.pattern_copies)?;
             }
+            Entry::Curve { knots, points, weights, .. } => {
+                for count in [knots.len(), points.len(), weights.len()] {
+                    over(Limit::ProfileVertices, count, limits.profile_vertices)?;
+                }
+            }
             Entry::Cylinder { .. } | Entry::Union { .. } => {}
         }
     }
@@ -135,6 +141,10 @@ fn node(entry: Entry) -> Node {
             Node::Extrusion(Extrusion::new(profile(p), z_min.0, z_max.0))
         }
         Entry::Revolution { profile: p } => Node::Revolution(Revolution::new(profile(p))),
+        Entry::Curve { degree, knots, points, weights } => {
+            let values = |v: Vec<Bits>| v.into_iter().map(|b| b.0).collect();
+            Node::Curve(Curve::new(degree, values(knots), profile(points), values(weights)))
+        }
         Entry::CircularPattern { operand, count } => {
             Node::CircularPattern(CircularPattern::new(NodeId::from_index(operand), count))
         }
@@ -157,6 +167,7 @@ enum Entry {
     Union { operands: Vec<u32> },
     Extrusion { profile: Vec<[Bits; 2]>, z_min: Bits, z_max: Bits },
     Revolution { profile: Vec<[Bits; 2]> },
+    Curve { degree: u32, knots: Vec<Bits>, points: Vec<[Bits; 2]>, weights: Vec<Bits> },
     CircularPattern { operand: u32, count: u32 },
 }
 
@@ -237,6 +248,12 @@ fn entry(node: &Node, number: &BTreeMap<NodeId, u32>) -> Result<Entry, GraphErro
             z_max: Bits(e.z_max()),
         },
         Node::Revolution(r) => Entry::Revolution { profile: profile(r.profile()) },
+        Node::Curve(c) => Entry::Curve {
+            degree: c.degree(),
+            knots: c.knots().iter().map(|k| Bits(*k)).collect(),
+            points: profile(c.points()),
+            weights: c.weights().iter().map(|w| Bits(*w)).collect(),
+        },
         Node::CircularPattern(p) => {
             Entry::CircularPattern { operand: numbered(&p.operand())?, count: p.count() }
         }

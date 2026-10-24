@@ -16,9 +16,11 @@ here (S1), and code with its version and file.
 | `crates/stampo-param/src/lib.rs` | none | crate root |
 | `crates/stampo/src/lib.rs` | none | crate root |
 | `crates/stampo-param/src/canonical.rs` | `serde`'s and `sha2`'s documented APIs; depth-first numbering and hash-consing, textbook | the canonical serialization, the graph hash, and reading the serialization |
+| `crates/stampo-param/src/curve.rs` | NURBS as textbooks define them; the circle's quarters with middle weight √2/2, checked by computation (2026-10-24) | plane curves |
 | `crates/stampo-param/src/error.rs` | none | errors in building a graph |
 | `crates/stampo-param/src/graph.rs` | none | the graph and its node ids |
 | `crates/stampo-param/src/node.rs` | none | node kinds and their checks |
+| `crates/stampo/src/curve.rs` | de Boor's algorithm as textbooks state it, on homogeneous points, iterative | a curve's points |
 | `crates/stampo/src/error.rs` | none | errors in evaluating a graph |
 | `crates/stampo/src/raster.rs` | brodo's `Grid::edit`, `par_update` and `Field::set_tile`, read in its source at the pinned `rev`; the classification by a region's centre derived from the Lipschitz bound of an SDF | the narrow band |
 | `crates/stampo/src/scalar.rs` | none | the scalar trait |

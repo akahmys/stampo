@@ -2,6 +2,7 @@
 //! (ARCHITECTURE.md §7).
 
 use crate::graph::NodeId;
+use crate::node::Kind;
 
 /// What a parameter failed to be.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -88,6 +89,38 @@ pub enum GraphError {
         /// The edge, numbered by the vertex it starts from; the last joins the last vertex
         /// to the first.
         edge: usize,
+    },
+    /// A node's count of something is not the one its other parts call for.
+    #[error("node {node}: {found} {what}, not {expected}")]
+    Mismatch {
+        /// The node.
+        node: NodeId,
+        /// What is counted.
+        what: &'static str,
+        /// How many there are.
+        found: usize,
+        /// How many there should be.
+        expected: usize,
+    },
+    /// A curve's knot is less than the one before it.
+    #[error("node {node}: knot {at} is less than the one before it")]
+    DecreasingKnots {
+        /// The node.
+        node: NodeId,
+        /// The knot, by its place.
+        at: usize,
+    },
+    /// An operand makes another kind of thing than the node takes.
+    #[error("node {node}: operand {operand} is a {found:?}, not a {expected:?}")]
+    WrongKind {
+        /// The node.
+        node: NodeId,
+        /// The operand.
+        operand: NodeId,
+        /// What the node takes.
+        expected: Kind,
+        /// What the operand makes.
+        found: Kind,
     },
     /// A node refers to an operand the graph does not hold before it.
     #[error("node {node}: operand {operand} is not in the graph before it")]

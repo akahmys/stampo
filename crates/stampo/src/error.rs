@@ -51,6 +51,16 @@ pub enum EvalError {
     /// are clamped; a wider band is needed.
     #[error("the minimum thickness is past twice the band's half-width")]
     ThicknessPastBand,
+    /// A curve's degree, knots, points and weights do not fit together: one a graph has not
+    /// checked.
+    #[error("a curve whose parts do not fit together")]
+    InvalidCurve,
+    /// The node evaluated makes no solid, so has no signed distance.
+    #[error("node {node} is not a solid")]
+    NotASolid {
+        /// The node.
+        node: NodeId,
+    },
     /// An SDF's grid and its sources' no longer match leaf for leaf, or one operand of a
     /// union keeps sources and the other not.
     #[error("an SDF's grid and its sources' grid no longer match")]

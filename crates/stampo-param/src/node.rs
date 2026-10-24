@@ -1,7 +1,17 @@
 //! The node kinds of a shape graph (ARCHITECTURE.md §4.1).
 
+use crate::curve::Curve;
 use crate::error::{GraphError, Requirement};
 use crate::graph::NodeId;
+
+/// What a node makes, so what may refer to it (ADR-0012).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    /// A solid, with a signed distance.
+    Solid,
+    /// A plane curve.
+    Curve,
+}
 
 /// A node of a shape graph. The set of kinds is closed, so that a new kind breaks every
 /// `match` that does not handle it (ADR-0012).
@@ -17,6 +27,8 @@ pub enum Node {
     Revolution(Revolution),
     /// Copies of another node's solid, turned about the z axis.
     CircularPattern(CircularPattern),
+    /// A plane NURBS curve.
+    Curve(Curve),
 }
 
 impl Node {
@@ -28,6 +40,33 @@ impl Node {
             Self::Extrusion(extrusion) => extrusion.check(id),
             Self::Revolution(revolution) => revolution.check(id),
             Self::CircularPattern(pattern) => pattern.check(id),
+            Self::Curve(curve) => curve.check(id),
+        }
+    }
+
+    /// What the node makes.
+    #[must_use]
+    pub const fn kind(&self) -> Kind {
+        match self {
+            Self::Cylinder(_)
+            | Self::Union(_)
+            | Self::Extrusion(_)
+            | Self::Revolution(_)
+            | Self::CircularPattern(_) => Kind::Solid,
+            Self::Curve(_) => Kind::Curve,
+        }
+    }
+
+    /// What each of the node's operands must make.
+    #[must_use]
+    pub const fn operand_kind(&self) -> Kind {
+        match self {
+            Self::Cylinder(_)
+            | Self::Union(_)
+            | Self::Extrusion(_)
+            | Self::Revolution(_)
+            | Self::CircularPattern(_)
+            | Self::Curve(_) => Kind::Solid,
         }
     }
 
@@ -35,7 +74,7 @@ impl Node {
     #[must_use]
     pub fn operands(&self) -> &[NodeId] {
         match self {
-            Self::Cylinder(_) | Self::Extrusion(_) | Self::Revolution(_) => &[],
+            Self::Cylinder(_) | Self::Extrusion(_) | Self::Revolution(_) | Self::Curve(_) => &[],
             Self::Union(union) => union.operands(),
             Self::CircularPattern(pattern) => &pattern.operand,
         }

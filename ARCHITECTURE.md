@@ -95,6 +95,15 @@ topological order, walked without recursion (CODING.md Rule 15). A node is check
 is added, and a lookup by an id the graph does not hold is an error, not an index
 (ADR-0012).
 
+Each node makes one kind of thing (`Kind`): a solid, with a signed distance, or a plane
+curve; `Graph::add` refuses an operand of a kind its node does not take
+(`GraphError::WrongKind`). A curve is a NURBS: a degree, knots, control points and their
+weights, checked when added (degree at least 1, as many knots as points and degree plus
+one, knots finite and never decreasing over a domain of some length, weights finite and
+positive). Weights make conics exact; `Curve::circle` and `Curve::polyline` build the
+usual ones. A curve is evaluated as part of a solid, never as one (`EvalError::NotASolid`);
+`stampo::curve::point` evaluates it by de Boor's algorithm on homogeneous points.
+
 Until the scalar nodes exist, a node's dimensions are `f64` literals. The cylinder lies on
 the z axis, given by its radius and its range in z; placing a node anywhere else is a
 frame's work, when frames exist.

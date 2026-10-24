@@ -9,12 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the source-node field: `evaluate_with_sources` and `source_at`, a shape
-  instance per voxel, the earlier operand on a tie, nothing where the value is clamped to
-  the band's; the SDF unchanged bit for bit. Checked over 135 556 decided voxels of a union
-  and five copies of a pattern, against distances worked out another way.
-- **Next**: M1's curves and distributions, planned first; Q4 (the expression language)
-  is the owner's before templates.
+- **Done**: curves as nodes (ADR-0012 amended): kinds of node, solid or curve, checked
+  for each operand; plane NURBS curves, checked when added, written and read; their points
+  by de Boor's algorithm, a circle's 1001 within 10^-12 of it.
+- **Next**: the nearest point on a curve (unit B), then profiles referring to curves
+  (unit C, a new format version); Q4 is the owner's before templates.
 - **brodo** (checked 2026-10-24): pinned at `f27b1f2`, between v0.2.0 and v0.3.0; its
   `HEAD` is `7b3d5ec`, v0.3.0 tagged 2026-10-22. Hermite data as a brodo format (its
   ADR-0032) is in, unreleased, for its 0.4.0, which ADR-0020's implementation waits on.
@@ -43,7 +42,7 @@ History is in git.
     remap of its edits, found by reading its API before code: a grid of its own instead.
   - What `Source::Beyond` meant was left open: a voxel in a leaf but clamped to the band
     named a shape in one path and nothing in another, until the test showed it.
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 
