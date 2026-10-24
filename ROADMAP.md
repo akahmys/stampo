@@ -19,6 +19,11 @@ History is in git.
   ADR-0032) is in, unreleased, for its 0.4.0, which ADR-0020's implementation waits on.
   `colino`'s `Mesh` gains a group per triangle (its ADR-0030); `colino` takes no STEP (its
   ADR-0031).
+  - Waiting: the SDF's sampling convention (ADR-0016, ARCHITECTURE.md §5.1) follows
+    `colino`'s ADR-0027. In its P4, brodo decides whether the convention stays
+    `colino`'s implementation or becomes brodo's public convention, whoever produces the
+    SDF. If it becomes public, raising brodo's `rev` repoints the reference to it, and a
+    test shows that stampo's SDF meets the convention.
 - **Unresolved problems**:
   - An error brodo raises while a node's grid is built does not name the node
     (ARCHITECTURE.md §7): no test makes brodo fail there yet.
