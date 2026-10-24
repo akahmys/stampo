@@ -38,6 +38,15 @@ passing; a T3 break showed the voxel test could not tell. The human decided:
 - Approving a plan approves its commit only for what the plan holds; a change outside it
   is put to the human before the commit.
 
+## Amendment (2026-10-24, spikes measure the failure)
+
+The fifth retrospective found spike S answering Q6 by how fast a thickening's field
+changes, while the failure the answer guards against, a region classified wrongly, was not
+measured; once the thickening was built, nine blades misclassified nothing with the
+declared constant ignored, and no test could show it needed (ADR-0028). The human decided
+that a spike measures the failure its decision would prevent, not only a quantity that
+stands for it.
+
 ## Consequences
 
 Enforced by nothing; the next retrospective counts what slips through.

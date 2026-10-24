@@ -40,7 +40,9 @@ before any of these:
 
 A spike is a throwaway prototype that answers an open question by measurement. It is run
 only when the human asks, lives in `spikes/`, and is never imported by `crates/`. Its
-deliverables are a measurement report and the ADR built on it.
+deliverables are a measurement report and the ADR built on it. It measures the failure
+the decision would prevent, not only a quantity that stands for it (ADR-0023). Enforced by
+**nothing**.
 
 ## 4. Keeping it small
 
