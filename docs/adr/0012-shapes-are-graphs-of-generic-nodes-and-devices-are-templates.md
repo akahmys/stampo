@@ -96,3 +96,14 @@ The human decided:
 - Neither is a solid; evaluated as one, each is refused. Adding them leaves the canonical
   format's version at 2, as adding curves did: no graph written before changes, and the
   impeller's hash stays.
+- A curve's derivative is exact: from de Boor's last level but one and the quotient rule,
+  one-sided at a knot. Measured (2026-10-24): about a circle, within 8.3·10⁻¹⁶ of the
+  derivative worked out from its angle. The signed distance's one-sided tangents, chords
+  10⁻⁷ of the parameter either side of the nearest point until then, are now these: two
+  mechanisms for one purpose would be one too many (PLANNING.md §2). The search finds a
+  corner only within its tolerance, on either side of its knot, so the tangents are taken
+  at a knot that close and no farther from the point. Measured (2026-10-24) about corners
+  of 4° to 156°: at the parameter found, 4 528 wrong signs in 40 560 points; at the knot,
+  none. Requiring the knot to be no farther keeps a point whose nearest lies on an edge
+  off the corner: without it, a search of tolerance 10⁻² gave 37 wrong signs about a
+  triangle, with it 2, both from the coarse nearest point itself.

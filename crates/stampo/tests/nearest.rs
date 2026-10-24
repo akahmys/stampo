@@ -9,7 +9,7 @@
 use std::error::Error;
 
 use stampo::EvalError;
-use stampo::curve::{Search, nearest};
+use stampo::curve::{Search, nearest, orientation, signed_distance};
 use stampo_param::Curve;
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -79,6 +79,39 @@ fn past_an_open_curve_s_end_its_end_is_nearest() -> Result<(), BoxError> {
     let found = nearest(&line, [-3.0, -1.0], &Search::DEFAULT)?;
     assert!(found.u.abs() <= Search::DEFAULT.tolerance, "u = {}", found.u);
     assert!(found.point[0].hypot(found.point[1]) <= POINT_TOLERANCE);
+    Ok(())
+}
+
+/// About a corner of 4°, the search finds the corner only within its tolerance, as often
+/// on one side of its knot as on the other. Worked out first (2026-10-24): taking both
+/// tangents at the parameter found gave 4 528 wrong signs in 40 560 points whose nearest
+/// point is a corner of 4° to 156°; taking them at the knot, none.
+#[test]
+fn at_a_sharp_corner_the_sign_takes_the_corner_s_two_tangents() -> Result<(), BoxError> {
+    let apex = [10.0 - 6.0 * 4.0_f64.to_radians().cos(), 6.0 * 4.0_f64.to_radians().sin()];
+    let triangle = Curve::polyline(vec![[0.0, 0.0], [10.0, 0.0], apex, [0.0, 0.0]]);
+    let turn = orientation(&triangle)?;
+    // Inside: left of each edge, the triangle being anticlockwise.
+    let left = |a: [f64; 2], b: [f64; 2], p: [f64; 2]| {
+        (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) > 0.0
+    };
+    let (mut checked, mut wrong) = (0, 0);
+    for i in 0..60 {
+        for j in 0..60 {
+            let r = 0.05 + 2.0 * f64::from(i) / 59.0;
+            let t = std::f64::consts::TAU * f64::from(j) / 60.0;
+            let p = [10.0 + r * t.cos(), r * t.sin()];
+            let inside = left([0.0, 0.0], [10.0, 0.0], p)
+                && left([10.0, 0.0], apex, p)
+                && left(apex, [0.0, 0.0], p);
+            let d = signed_distance(&triangle, p, turn, &Search::DEFAULT)?;
+            checked += 1;
+            if (d < 0.0) != inside {
+                wrong += 1;
+            }
+        }
+    }
+    assert_eq!((wrong, checked), (0, 3600));
     Ok(())
 }
 

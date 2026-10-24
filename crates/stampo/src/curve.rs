@@ -1,5 +1,5 @@
-//! Points of a plane NURBS curve (ARCHITECTURE.md §4.1), generic over the scalar (§4.5),
-//! and the point of a curve nearest a given one (§5.1).
+//! Points of a plane NURBS curve and its derivative (ARCHITECTURE.md §4.1), generic over
+//! the scalar (§4.5), and the point of a curve nearest a given one (§5.1).
 //!
 //! De Boor's algorithm on homogeneous points, (w·x, w·y, w): on the span holding the
 //! parameter, the degree's affine blends of the control points it reaches, then the
@@ -26,46 +26,117 @@ pub fn point<T: Scalar>(curve: &Curve, u: f64) -> Result<[T; 2], EvalError> {
 
 /// [`point`], its homogeneous blends kept in `d`, so that a search reuses one buffer.
 fn point_into<T: Scalar>(curve: &Curve, u: f64, d: &mut Vec<[T; 3]>) -> Result<[T; 2], EvalError> {
+    let [x, y, w] = de_boor(&rows(curve), u, d)?;
+    Ok([x / w, y / w])
+}
+
+/// The derivative of `curve` by its parameter at `u`, clamped to its first and last knot,
+/// one-sided: from the span before `u` or the one after it, which differ at a knot where
+/// the curve has a corner. Before the first knot and after the last there is no span: the
+/// one there is taken.
+///
+/// The homogeneous curve A = (w·x, w·y, w) is blended to the degree's last level but one,
+/// whose two rows give A′ = p·(d₁ − d₀)/(u_{k+1} − u_k) on span k; then
+/// C′ = (A′_xy − w′·C)/w.
+///
+/// # Errors
+///
+/// [`EvalError::InvalidCurve`] as [`point`].
+pub fn tangent<T: Scalar>(curve: &Curve, u: f64, side: Side) -> Result<[T; 2], EvalError> {
+    let spline = rows(curve);
+    let d = &mut Vec::new();
+    let (k, u) = blend(&spline, u, side, spline.degree.saturating_sub(1), d)?;
+    let knot = |i: usize| curve.knots().get(i).copied().ok_or(EvalError::InvalidCurve);
+    let p = usize::try_from(curve.degree()).map_err(|_| EvalError::InvalidCurve)?;
+    let (lo, hi) = (knot(k)?, knot(k + 1)?);
+    let (a, b) =
+        (*d.get(p - 1).ok_or(EvalError::InvalidCurve)?, *d.get(p).ok_or(EvalError::InvalidCurve)?);
+    let alpha = T::from_f64((u - lo) / (hi - lo));
+    let [x, y, w] = [0, 1, 2].map(|c| (T::from_f64(1.0) - alpha) * a[c] + alpha * b[c]);
+    let scale = T::from_f64(f64::from(curve.degree()) / (hi - lo));
+    let [dx, dy, dw] = [0, 1, 2].map(|c| scale * (b[c] - a[c]));
+    Ok([(dx - dw * (x / w)) / w, (dy - dw * (y / w)) / w])
+}
+
+/// Which side of a parameter a one-sided derivative is taken from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Side {
+    /// From the span that ends at or after the parameter, coming to it.
+    Before,
+    /// From the span that starts at or before the parameter, leaving it.
+    After,
+}
+
+/// A spline as de Boor's algorithm takes it: its degree, its knots, and its `count`
+/// homogeneous control rows, as `row` gives them. A curve's rows are (w·x, w·y, w); a
+/// law's, (w·v, 0, w).
+pub(crate) struct Spline<'a, R> {
+    pub(crate) degree: u32,
+    pub(crate) knots: &'a [f64],
+    pub(crate) count: usize,
+    pub(crate) row: R,
+}
+
+/// A curve's homogeneous rows.
+fn rows(curve: &Curve) -> Spline<'_, impl Fn(usize) -> Option<[f64; 3]> + '_> {
     let row = |at: usize| {
         let [x, y] = *curve.points().get(at)?;
         let w = *curve.weights().get(at)?;
         Some([w * x, w * y, w])
     };
-    let [x, y, w] = de_boor(curve.degree(), curve.knots(), curve.points().len(), row, u, d)?;
-    Ok([x / w, y / w])
+    Spline { degree: curve.degree(), knots: curve.knots(), count: curve.points().len(), row }
 }
 
-/// De Boor's algorithm on the `count` homogeneous control rows `row` gives, of `degree` on
-/// `knots`, at `u` clamped to the domain: the blended row, not yet divided by its weight.
-/// A curve's rows are (w·x, w·y, w); a law's, (w·v, 0, w).
+/// De Boor's algorithm on `spline` at `u` clamped to the domain: the blended row, not yet
+/// divided by its weight.
 pub(crate) fn de_boor<T: Scalar>(
-    degree: u32,
-    knots: &[f64],
-    count: usize,
-    row: impl Fn(usize) -> Option<[f64; 3]>,
+    spline: &Spline<'_, impl Fn(usize) -> Option<[f64; 3]>>,
     u: f64,
     d: &mut Vec<[T; 3]>,
 ) -> Result<[T; 3], EvalError> {
-    let knot = |i: usize| knots.get(i).copied().ok_or(EvalError::InvalidCurve);
-    let p = usize::try_from(degree).map_err(|_| EvalError::InvalidCurve)?;
-    let n = count.checked_sub(1).ok_or(EvalError::InvalidCurve)?;
+    blend(spline, u, Side::After, spline.degree, d)?;
+    let p = usize::try_from(spline.degree).map_err(|_| EvalError::InvalidCurve)?;
+    d.get(p).copied().ok_or(EvalError::InvalidCurve)
+}
+
+/// De Boor's blends of `spline` at `u` clamped to the domain, to the level `levels`, kept in
+/// `d`, on the span `side` takes: the span's place and the clamped `u`.
+fn blend<T: Scalar>(
+    spline: &Spline<'_, impl Fn(usize) -> Option<[f64; 3]>>,
+    u: f64,
+    side: Side,
+    levels: u32,
+    d: &mut Vec<[T; 3]>,
+) -> Result<(usize, f64), EvalError> {
+    let knot = |i: usize| spline.knots.get(i).copied().ok_or(EvalError::InvalidCurve);
+    let p = usize::try_from(spline.degree).map_err(|_| EvalError::InvalidCurve)?;
+    let levels = usize::try_from(levels).map_err(|_| EvalError::InvalidCurve)?.min(p);
+    let n = spline.count.checked_sub(1).ok_or(EvalError::InvalidCurve)?;
     if n < p {
         return Err(EvalError::InvalidCurve);
     }
     let u = u.clamp(knot(p)?, knot(n + 1)?.max(knot(p)?));
-    // The span: the last k in p..=n with knots[k] ≤ u and knots[k] < knots[k + 1].
+    // After: the last span k in p..=n, knots[k] < knots[k + 1], with knots[k] ≤ u. Before:
+    // the first with u ≤ knots[k + 1].
     let mut k = p;
     for j in p..=n {
-        if knot(j)? <= u && knot(j)? < knot(j + 1)? {
-            k = j;
+        if knot(j)? < knot(j + 1)? {
+            match side {
+                Side::After if knot(j)? <= u => k = j,
+                Side::Before if u <= knot(j + 1)? => {
+                    k = j;
+                    break;
+                }
+                Side::After | Side::Before => {}
+            }
         }
     }
     d.clear();
     for j in 0..=p {
-        let r = row(j + k - p).ok_or(EvalError::InvalidCurve)?;
+        let r = (spline.row)(j + k - p).ok_or(EvalError::InvalidCurve)?;
         d.push(r.map(T::from_f64));
     }
-    for r in 1..=p {
+    for r in 1..=levels {
         for j in (r..=p).rev() {
             let (lo, hi) = (knot(j + k - p)?, knot(j + 1 + k - r)?);
             let alpha = T::from_f64((u - lo) / (hi - lo));
@@ -76,7 +147,7 @@ pub(crate) fn de_boor<T: Scalar>(
                 [0, 1, 2].map(|c| one_less * a[c] + alpha * b[c]);
         }
     }
-    d.get(p).copied().ok_or(EvalError::InvalidCurve)
+    Ok((k, u))
 }
 
 /// How the nearest point is searched for.
@@ -245,26 +316,27 @@ pub fn signed_distance(
     let knots = curve.knots();
     let (first, last) =
         (knots.first().copied().unwrap_or(0.0), knots.last().copied().unwrap_or(0.0));
-    let period = last - first;
-    let delta = 1e-7 * period;
-    // A closed curve's parameter wraps at its seam.
-    let wrap = |u: f64| {
-        if u < first {
-            u + period
-        } else if u > last {
-            u - period
-        } else {
-            u
+    // At a corner the nearest point is the knot, which the search finds only within its
+    // tolerance, on either side: a knot that close, and no farther from `p`, is taken, so
+    // that the two tangents are the corner's two.
+    let mut u = near.u;
+    for k in knots.iter().copied().filter(|k| (k - near.u).abs() <= search.tolerance) {
+        let [x, y]: [f64; 2] = point(curve, k)?;
+        if (x - p[0]).hypot(y - p[1]) <= near.distance {
+            u = k;
         }
-    };
-    let [cx, cy] = near.point;
-    let [bx, by]: [f64; 2] = point(curve, wrap(near.u - delta))?;
-    let [ax, ay]: [f64; 2] = point(curve, wrap(near.u + delta))?;
-    let normal = |tx: f64, ty: f64| {
+    }
+    // A closed curve's parameter wraps at its seam: coming to its first point is coming to
+    // its last, leaving its last is leaving its first.
+    let before = if u <= first { last } else { u };
+    let after = if u >= last { first } else { u };
+    let [cx, cy]: [f64; 2] = point(curve, u)?;
+    let normal = |[tx, ty]: [f64; 2]| {
         let length = tx.hypot(ty);
         if length > 0.0 { [ty / length, -tx / length] } else { [0.0, 0.0] }
     };
-    let (n_in, n_out) = (normal(cx - bx, cy - by), normal(ax - cx, ay - cy));
+    let n_in = normal(tangent(curve, before, Side::Before)?);
+    let n_out = normal(tangent(curve, after, Side::After)?);
     let side = (n_in[0] + n_out[0]) * (p[0] - cx) + (n_in[1] + n_out[1]) * (p[1] - cy);
     Ok(if turn * side > 0.0 { near.distance } else { -near.distance })
 }

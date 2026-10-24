@@ -4,7 +4,7 @@
 
 use stampo_param::Law;
 
-use crate::curve::de_boor;
+use crate::curve::{Spline, de_boor};
 use crate::error::EvalError;
 use crate::scalar::Scalar;
 
@@ -18,7 +18,8 @@ pub fn value<T: Scalar>(law: &Law, t: f64) -> Result<T, EvalError> {
     let row = |at: usize| {
         Some([law.weights().get(at)? * law.values().get(at)?, 0.0, *law.weights().get(at)?])
     };
-    let [v, _, w]: [T; 3] =
-        de_boor(law.degree(), law.knots(), law.values().len(), row, t, &mut Vec::new())?;
+    let spline =
+        Spline { degree: law.degree(), knots: law.knots(), count: law.values().len(), row };
+    let [v, _, w]: [T; 3] = de_boor(&spline, t, &mut Vec::new())?;
     Ok(v / w)
 }

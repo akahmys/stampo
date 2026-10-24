@@ -109,6 +109,9 @@ evaluated as part of a solid, never as one (`EvalError::NotASolid`); `stampo::cu
 every sample no farther than its neighbours bracketed between them, across a span's end or a
 closed curve's seam alike, each bracket narrowed by golden-section search within the
 search's steps (`EvalError::NotConverged` past them), the nearest kept.
+`stampo::curve::tangent` gives its derivative by its parameter, one-sided (`Side::Before`
+or `Side::After`, which differ at a corner), from the last level but one of de Boor's
+blends of the homogeneous curve and the quotient rule.
 
 Until the scalar nodes exist, a node's dimensions are `f64` literals. The cylinder lies on
 the z axis, given by its radius and its range in z; placing a node anywhere else is a
@@ -119,7 +122,8 @@ or a closed curve node it refers to: its knots clamped at both ends, its first a
 control points equal (`GraphError::OpenProfile` otherwise); a revolution's curve keeps every
 control point's ρ above zero, so that, within their hull, it never meets the axis. A curve
 profile's signed distance is its nearest point's distance, its sign the side of the point
-against the pseudo-normal, the sum of the unit normals of the one-sided tangents there, the
+against the pseudo-normal, the sum of the unit normals of the one-sided tangents there,
+taken at a knot within the search's tolerance and no farther from the point, the
 curve's turn found by the sign of the area its samples enclose; it is found once per column
 of voxels for an extrusion, once per (ρ, z) for a revolution, and shared. For a polygon,
 inside is decided by the even-odd rule and the distance is to the
