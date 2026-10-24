@@ -19,6 +19,10 @@ others. For each break, in order:
    that failed as `<build>`), and set against `expect`: every expected test must be among
    them. A failure not expected is reported, not refused.
 
+A command with `-q` or `--quiet` is refused before it runs: cargo then prints no test's
+name, and every break would read as passing. An output that names no test, run or failed,
+and shows no failed build, is unreadable, and its break fails.
+
 The exit code is 0 only if every break applied, every expected test failed, and every file
 was restored.
 """
@@ -33,6 +37,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT = ["cargo", "test", "--workspace", "--no-fail-fast"]
 FAILED = re.compile(r"^test (.+?) \.\.\. FAILED$", re.MULTILINE)
+NAMED = re.compile(r"^test .+ \.\.\. (ok|FAILED|ignored)", re.MULTILINE)
+QUIET = {"-q", "--quiet"}
 BUILD = re.compile(r"^error\[E\d+\]|^error: could not compile", re.MULTILINE)
 
 
@@ -45,6 +51,9 @@ def failures(output: str) -> set[str]:
 
 def run(spec: dict) -> list[str]:
     """One break: the problems found, none if it went as expected."""
+    command = spec.get("command", DEFAULT)
+    if QUIET & set(command):
+        return ["the command is quiet, so names no test: refused, nothing was run"]
     path = ROOT / spec["file"]
     original = path.read_bytes()
     digest = hashlib.sha256(original).hexdigest()
@@ -54,14 +63,16 @@ def run(spec: dict) -> list[str]:
         return [f"`old` occurs {count} times in {spec['file']}, not once: nothing was run"]
     try:
         path.write_text(text.replace(spec["old"], spec["new"]))
-        result = subprocess.run(spec.get("command", DEFAULT), cwd=ROOT,
-                                capture_output=True, text=True)
+        result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
     finally:
         path.write_bytes(original)
     if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
         print(f"  RESTORE FAILED: {spec['file']} differs from its original", file=sys.stderr)
         sys.exit(3)
-    failed = failures(result.stdout + result.stderr)
+    output = result.stdout + result.stderr
+    if not NAMED.search(output) and not BUILD.search(output):
+        return ["the output names no test and shows no failed build: unreadable"]
+    failed = failures(output)
     problems = [f"expected to fail, but passed: {t}" for t in spec["expect"] if t not in failed]
     extra = sorted(failed - set(spec["expect"]))
     if extra:

@@ -52,6 +52,14 @@ command written another way. Six cases in `scripts/audit/selftest.py`, three blo
 three passed; with the check made to find no file, the three blocked ones passed and the
 self-test failed.
 
+## Amendment (2026-10-24, output that names no test)
+
+The same retrospective found `break_once.py` run with `cargo test -q`, which names no test,
+reporting every break as passing. The human decided that `break_once.py` refuses a command
+with `-q` or `--quiet` before it runs, and fails a break whose output names no test and
+shows no failed build, as unreadable. Four cases in `scripts/audit/selftest.py`, on a
+scratch file; with either check removed, the self-test failed.
+
 ## Consequences
 
 A break is described before it is run, so one its test cannot catch shows as a mismatch

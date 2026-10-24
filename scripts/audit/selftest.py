@@ -253,19 +253,50 @@ def edit_all_cases() -> list:
     return failures
 
 
+BREAK_ONCE_CASES = 4
+
+
+def break_once_cases() -> list:
+    """`break_once.py` (ADR-0022) on a scratch file, with commands whose output is known: a
+    quiet command is refused unrun, an output naming no test is unreadable, a named failure
+    is read, and an expected test that passed is a mismatch."""
+    sys.path.insert(0, str(ROOT / "scripts" / "audit"))
+    import break_once  # noqa: E402
+
+    failures = []
+    with tempfile.TemporaryDirectory() as tmp:
+        break_once.ROOT = Path(tmp)
+        (Path(tmp) / "f.rs").write_text("good\n")
+        spec = lambda command: {"file": "f.rs", "old": "good", "new": "bad", "expect": ["t"],
+                                "command": command}
+        cases = [
+            (["touch", "ran", "-q"], "quiet"),
+            (["true"], "unreadable"),
+            (["printf", "test t ... FAILED\n"], None),
+            (["printf", "test t ... ok\n"], "passed"),
+        ]
+        for command, problem in cases:
+            got = break_once.run(spec(command))
+            if (problem is None) != (got == []) or (problem and not any(problem in g for g in got)):
+                failures.append(f"break_once: {command} gave {got}, not {problem or 'no problem'}")
+        if (Path(tmp) / "ran").exists() or (Path(tmp) / "f.rs").read_text() != "good\n":
+            failures.append("break_once: a quiet command ran, or the file was not restored")
+    return failures
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         listing = Path(tmp) / "forbidden-sources"
         listing.write_text("# a comment\n" + LISTED + "\n")
         failures = guard_cases(listing) + list_cases(listing, Path(tmp)) + scan_cases(Path(tmp))
-    pushes = claude_guard_cases() + commit_msg_cases() + edit_all_cases()
+    pushes = claude_guard_cases() + commit_msg_cases() + edit_all_cases() + break_once_cases()
     if failures or pushes:
         print("\n".join(f"  FAIL: provenance_guard: {f}" for f in failures))
         print("\n".join(f"  FAIL: {f}" for f in pushes))
         return 1
     total = len(local_cases()) + len(copyleft_cases()) + LIST_CASES
     print(f"  PASS ({total} cases, {CLAUDE_GUARD_CASES} for claude_guard, {COMMIT_MSG_CASES} for commit_msg_check, "
-          f"{EDIT_ALL_CASES} for edit_all)")
+          f"{EDIT_ALL_CASES} for edit_all, {BREAK_ONCE_CASES} for break_once)")
     return 0
 
 
