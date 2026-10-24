@@ -9,12 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: laws as nodes (ADR-0012 amended): a scalar NURBS, checked by the check it
-  shares with curves, evaluated by the de Boor's algorithm it shares with them, against
-  Bernstein polynomials and the Cox–de Boor recursion; a seed with a law; `read_graph`'s
-  dictionary brought to format 2.
-- **Next**: a curve's tangent (`stampo::curve::tangent`), then the meridional map, as
-  planned and approved; then templates with scalar expressions (ADR-0027).
+- **Done**: a curve's exact one-sided derivative (`stampo::curve::tangent`, ADR-0012
+  amended), the signed distance's chords replaced by it, taken at a corner's knot; the
+  fourth retrospective (ADR-0004), whose rules are in ADR-0022, ADR-0006 and ADR-0023.
+- **Next**: the meridional map, as planned and approved; then templates with scalar
+  expressions (ADR-0027).
 - **brodo** (checked 2026-10-24): pinned at `f27b1f2`, between v0.2.0 and v0.3.0; its
   `HEAD` is `7b3d5ec`, v0.3.0 tagged 2026-10-22. Hermite data as a brodo format (its
   ADR-0032) is in, unreleased, for its 0.4.0, which ADR-0020's implementation waits on.
@@ -34,17 +33,8 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - The nearest point missed a minimum inside a span ending at a corner, where the samples
-    only fell: the acute triangle's test against the polygon's path showed it.
-  - A scripted edit of several replacements was made without `edit_all.py` and stopped
-    halfway (PLANNING.md §5, ADR-0022): redone through it.
-  - Again, the edits wiring laws in were made by a script of my own, not `edit_all.py`;
-    they applied whole, which nothing but luck ensured.
-  - `break_once.py` run with `cargo test -q` reported every break as passing: `-q` prints
-    no test's name. Redone without it.
-  - `read_graph`'s dictionary was left at format 1, with no curve's tokens, when format 2
-    came: found while adding the law's seed.
-- **Units since the last retrospective**: 2 (at most 5)
+  - none
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 

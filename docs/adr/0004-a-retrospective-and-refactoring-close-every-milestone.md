@@ -73,3 +73,14 @@ unoptimized, with overflow checks and debug assertions; R5's 10 s are measured t
 test then took 1.9 s; the frozen bytes of an L, a revolution and a pattern of seven were
 the same with the dependencies unoptimized and optimized, and the build commands showed
 `opt-level=2` for brodo and none for stampo's crates.
+
+## Amendment (2026-10-24, the fourth retrospective)
+
+Its six lines: the nearest point's missed minimum at a corner, caught by a test as the
+rules mean; edits made twice outside `edit_all.py`, answered by its spec on standard input
+and the guard's block on in-place edits (ADR-0022); `break_once.py` reading quiet output as
+passes, answered by refusing it (ADR-0022); the fuzz dictionary left at format 1,
+answered by a test (ADR-0006); and a mechanism replaced outside the plan with a property
+lost, answered by naming the property and bounding commits by their plans (ADR-0023).
+Refactoring found no duplication left: curves and laws share one check and one de Boor's
+algorithm.
