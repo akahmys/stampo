@@ -95,14 +95,16 @@ topological order, walked without recursion (CODING.md Rule 15). A node is check
 is added, and a lookup by an id the graph does not hold is an error, not an index
 (ADR-0012).
 
-Each node makes one kind of thing (`Kind`): a solid, with a signed distance, or a plane
-curve; `Graph::add` refuses an operand of a kind its node does not take
+Each node makes one kind of thing (`Kind`): a solid, with a signed distance, a plane
+curve, or a law; `Graph::add` refuses an operand of a kind its node does not take
 (`GraphError::WrongKind`). A curve is a NURBS: a degree, knots, control points and their
 weights, checked when added (degree at least 1, as many knots as points and degree plus
 one, knots finite and never decreasing over a domain of some length, weights finite and
 positive). Weights make conics exact; `Curve::circle` and `Curve::polyline` build the
-usual ones. A curve is evaluated as part of a solid, never as one (`EvalError::NotASolid`);
-`stampo::curve::point` evaluates it by de Boor's algorithm on homogeneous points, and
+usual ones. A law is a scalar NURBS of its parameter, checked as a curve is, its values
+in place of points; `Law::linear` and `Law::constant` build the usual ones, on 0 to 1, and
+`stampo::law::value` evaluates one by the same de Boor's algorithm. A curve or a law is
+evaluated as part of a solid, never as one (`EvalError::NotASolid`); `stampo::curve::point` evaluates it by de Boor's algorithm on homogeneous points, and
 `stampo::curve::nearest` finds its point nearest a given one: each span sampled evenly,
 every sample no farther than its neighbours bracketed between them, across a span's end or a
 closed curve's seam alike, each bracket narrowed by golden-section search within the

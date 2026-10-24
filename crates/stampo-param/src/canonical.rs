@@ -15,6 +15,7 @@ use sha2::{Digest, Sha256};
 use crate::curve::Curve;
 use crate::error::{GraphError, Limit};
 use crate::graph::{Graph, NodeId};
+use crate::law::Law;
 use crate::node::{CircularPattern, Cylinder, Extrusion, Node, Profile, Revolution, Union};
 
 /// The version of the canonical format. A change of the format raises it.
@@ -109,6 +110,11 @@ pub fn read_with(bytes: &[u8], limits: &ReadLimits) -> Result<(Graph, NodeId), G
                     over(Limit::ProfileVertices, count, limits.profile_vertices)?;
                 }
             }
+            Entry::Law { knots, values, weights, .. } => {
+                for count in [knots.len(), values.len(), weights.len()] {
+                    over(Limit::ProfileVertices, count, limits.profile_vertices)?;
+                }
+            }
             Entry::Cylinder { .. } | Entry::Union { .. } => {}
         }
     }
@@ -148,6 +154,10 @@ fn node(entry: Entry) -> Node {
             let values = |v: Vec<Bits>| v.into_iter().map(|b| b.0).collect();
             Node::Curve(Curve::new(degree, values(knots), profile(points), values(weights)))
         }
+        Entry::Law { degree, knots, values: v, weights } => {
+            let values = |v: Vec<Bits>| v.into_iter().map(|b| b.0).collect();
+            Node::Law(Law::new(degree, values(knots), values(v), values(weights)))
+        }
         Entry::CircularPattern { operand, count } => {
             Node::CircularPattern(CircularPattern::new(NodeId::from_index(operand), count))
         }
@@ -172,6 +182,7 @@ enum Entry {
     Revolution { profile: ProfileEntry },
     Curve { degree: u32, knots: Vec<Bits>, points: Vec<[Bits; 2]>, weights: Vec<Bits> },
     CircularPattern { operand: u32, count: u32 },
+    Law { degree: u32, knots: Vec<Bits>, values: Vec<Bits>, weights: Vec<Bits> },
 }
 
 /// A profile as written: its polygon, or its curve's canonical number.
@@ -284,6 +295,12 @@ fn entry(node: &Node, number: &BTreeMap<NodeId, u32>) -> Result<Entry, GraphErro
         Node::CircularPattern(p) => {
             Entry::CircularPattern { operand: numbered(&p.operand())?, count: p.count() }
         }
+        Node::Law(l) => Entry::Law {
+            degree: l.degree(),
+            knots: l.knots().iter().map(|k| Bits(*k)).collect(),
+            values: l.values().iter().map(|v| Bits(*v)).collect(),
+            weights: l.weights().iter().map(|w| Bits(*w)).collect(),
+        },
     })
 }
 

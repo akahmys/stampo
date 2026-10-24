@@ -57,9 +57,9 @@ pub enum EvalError {
         /// The steps taken.
         steps: u32,
     },
-    /// A curve's degree, knots, points and weights do not fit together: one a graph has not
-    /// checked.
-    #[error("a curve whose parts do not fit together")]
+    /// A curve's or a law's degree, knots, control points and weights do not fit together:
+    /// one a graph has not checked.
+    #[error("a curve or a law whose parts do not fit together")]
     InvalidCurve,
     /// The node evaluated makes no solid, so has no signed distance.
     #[error("node {node} is not a solid")]

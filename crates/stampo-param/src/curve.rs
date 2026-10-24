@@ -100,41 +100,59 @@ impl Curve {
     }
 
     pub(crate) fn check(&self, node: NodeId) -> Result<(), GraphError> {
-        let invalid =
-            |parameter, requirement| GraphError::InvalidParameter { node, parameter, requirement };
-        if self.degree == 0 {
-            return Err(invalid("degree", Requirement::Positive));
-        }
-        let order = usize::try_from(self.degree).unwrap_or(usize::MAX).saturating_add(1);
-        let count = self.points.len();
-        if count < order {
-            return Err(GraphError::TooFewVertices { node, count, minimum: order });
-        }
-        let knots = count.saturating_add(order);
-        for (what, found, expected) in
-            [("knots", self.knots.len(), knots), ("weights", self.weights.len(), count)]
-        {
-            if found != expected {
-                return Err(GraphError::Mismatch { node, what, found, expected });
-            }
-        }
-        for (parameter, values) in [("knots", &self.knots), ("weights", &self.weights)] {
-            if !values.iter().all(|v| v.is_finite()) {
-                return Err(invalid(parameter, Requirement::Finite));
-            }
-        }
+        check_spline(node, self.degree, &self.knots, self.points.len(), &self.weights)?;
         if !self.points.iter().flatten().all(|c| c.is_finite()) {
-            return Err(invalid("points", Requirement::Finite));
+            return Err(GraphError::InvalidParameter {
+                node,
+                parameter: "points",
+                requirement: Requirement::Finite,
+            });
         }
-        if !self.weights.iter().all(|w| *w > 0.0) {
-            return Err(invalid("weights", Requirement::Positive));
+        Ok(())
+    }
+}
+
+/// Checks what a curve and a law share: the degree at least 1, at least its order of
+/// control points, `count`, as many knots as points and order, as many weights as points,
+/// knots and weights finite, weights positive, knots never decreasing over a domain of
+/// some length.
+pub(crate) fn check_spline(
+    node: NodeId,
+    degree: u32,
+    knots: &[f64],
+    count: usize,
+    weights: &[f64],
+) -> Result<(), GraphError> {
+    let invalid =
+        |parameter, requirement| GraphError::InvalidParameter { node, parameter, requirement };
+    if degree == 0 {
+        return Err(invalid("degree", Requirement::Positive));
+    }
+    let order = usize::try_from(degree).unwrap_or(usize::MAX).saturating_add(1);
+    if count < order {
+        return Err(GraphError::TooFewVertices { node, count, minimum: order });
+    }
+    let expected = count.saturating_add(order);
+    for (what, found, expected) in
+        [("knots", knots.len(), expected), ("weights", weights.len(), count)]
+    {
+        if found != expected {
+            return Err(GraphError::Mismatch { node, what, found, expected });
         }
-        if let Some(at) = self.knots.windows(2).position(|pair| matches!(pair, [a, b] if b < a)) {
-            return Err(GraphError::DecreasingKnots { node, at: at + 1 });
+    }
+    for (parameter, values) in [("knots", knots), ("weights", weights)] {
+        if !values.iter().all(|v| v.is_finite()) {
+            return Err(invalid(parameter, Requirement::Finite));
         }
-        match (self.knots.first(), self.knots.last()) {
-            (Some(first), Some(last)) if first < last => Ok(()),
-            _ => Err(GraphError::EmptyRange { node, lower: "first knot", upper: "last knot" }),
-        }
+    }
+    if !weights.iter().all(|w| *w > 0.0) {
+        return Err(invalid("weights", Requirement::Positive));
+    }
+    if let Some(at) = knots.windows(2).position(|pair| matches!(pair, [a, b] if b < a)) {
+        return Err(GraphError::DecreasingKnots { node, at: at + 1 });
+    }
+    match (knots.first(), knots.last()) {
+        (Some(first), Some(last)) if first < last => Ok(()),
+        _ => Err(GraphError::EmptyRange { node, lower: "first knot", upper: "last knot" }),
     }
 }

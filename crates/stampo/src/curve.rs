@@ -26,10 +26,29 @@ pub fn point<T: Scalar>(curve: &Curve, u: f64) -> Result<[T; 2], EvalError> {
 
 /// [`point`], its homogeneous blends kept in `d`, so that a search reuses one buffer.
 fn point_into<T: Scalar>(curve: &Curve, u: f64, d: &mut Vec<[T; 3]>) -> Result<[T; 2], EvalError> {
-    let knots = curve.knots();
+    let row = |at: usize| {
+        let [x, y] = *curve.points().get(at)?;
+        let w = *curve.weights().get(at)?;
+        Some([w * x, w * y, w])
+    };
+    let [x, y, w] = de_boor(curve.degree(), curve.knots(), curve.points().len(), row, u, d)?;
+    Ok([x / w, y / w])
+}
+
+/// De Boor's algorithm on the `count` homogeneous control rows `row` gives, of `degree` on
+/// `knots`, at `u` clamped to the domain: the blended row, not yet divided by its weight.
+/// A curve's rows are (w·x, w·y, w); a law's, (w·v, 0, w).
+pub(crate) fn de_boor<T: Scalar>(
+    degree: u32,
+    knots: &[f64],
+    count: usize,
+    row: impl Fn(usize) -> Option<[f64; 3]>,
+    u: f64,
+    d: &mut Vec<[T; 3]>,
+) -> Result<[T; 3], EvalError> {
     let knot = |i: usize| knots.get(i).copied().ok_or(EvalError::InvalidCurve);
-    let p = usize::try_from(curve.degree()).map_err(|_| EvalError::InvalidCurve)?;
-    let n = curve.points().len().checked_sub(1).ok_or(EvalError::InvalidCurve)?;
+    let p = usize::try_from(degree).map_err(|_| EvalError::InvalidCurve)?;
+    let n = count.checked_sub(1).ok_or(EvalError::InvalidCurve)?;
     if n < p {
         return Err(EvalError::InvalidCurve);
     }
@@ -43,10 +62,8 @@ fn point_into<T: Scalar>(curve: &Curve, u: f64, d: &mut Vec<[T; 3]>) -> Result<[
     }
     d.clear();
     for j in 0..=p {
-        let at = j + k - p;
-        let [x, y] = *curve.points().get(at).ok_or(EvalError::InvalidCurve)?;
-        let w = *curve.weights().get(at).ok_or(EvalError::InvalidCurve)?;
-        d.push([T::from_f64(w * x), T::from_f64(w * y), T::from_f64(w)]);
+        let r = row(j + k - p).ok_or(EvalError::InvalidCurve)?;
+        d.push(r.map(T::from_f64));
     }
     for r in 1..=p {
         for j in (r..=p).rev() {
@@ -59,8 +76,7 @@ fn point_into<T: Scalar>(curve: &Curve, u: f64, d: &mut Vec<[T; 3]>) -> Result<[
                 [0, 1, 2].map(|c| one_less * a[c] + alpha * b[c]);
         }
     }
-    let [x, y, w] = *d.get(p).ok_or(EvalError::InvalidCurve)?;
-    Ok([x / w, y / w])
+    d.get(p).copied().ok_or(EvalError::InvalidCurve)
 }
 
 /// How the nearest point is searched for.

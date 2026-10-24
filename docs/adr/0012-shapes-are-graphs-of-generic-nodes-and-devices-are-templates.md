@@ -82,3 +82,17 @@ The human decided, and measurement settled the rest:
   (ρ, z) for a revolution, and shared: the test of curve profiles took 8 to 13 s under a
   load of about 18, then 1.0 to 1.3 s.
 
+
+## Amendment (2026-10-24, laws and the meridional map)
+
+The human decided:
+
+- A law (a distribution) is a node of a kind of its own: a scalar NURBS of its parameter,
+  its degree, knots and weights checked as a curve's, by one shared check. It holds no
+  curve; what runs it along a curve's parameter is the node that takes both. Its values are
+  generic over the scalar, by the de Boor's algorithm curves use, on rows (w·v, 0, w).
+- The meridional map is a node of a kind of its own, referring to an open curve in the
+  (ρ, z) half-plane, every control point's ρ above zero.
+- Neither is a solid; evaluated as one, each is refused. Adding them leaves the canonical
+  format's version at 2, as adding curves did: no graph written before changes, and the
+  impeller's hash stays.

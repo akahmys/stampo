@@ -3,6 +3,7 @@
 use crate::curve::Curve;
 use crate::error::{GraphError, Requirement};
 use crate::graph::NodeId;
+use crate::law::Law;
 
 /// What a node makes, so what may refer to it (ADR-0012).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -11,6 +12,8 @@ pub enum Kind {
     Solid,
     /// A plane curve.
     Curve,
+    /// A law: a value along a parameter.
+    Law,
 }
 
 /// A node of a shape graph. The set of kinds is closed, so that a new kind breaks every
@@ -29,6 +32,8 @@ pub enum Node {
     CircularPattern(CircularPattern),
     /// A plane NURBS curve.
     Curve(Curve),
+    /// A scalar NURBS of a parameter, a law.
+    Law(Law),
 }
 
 impl Node {
@@ -41,6 +46,7 @@ impl Node {
             Self::Revolution(revolution) => revolution.check(id),
             Self::CircularPattern(pattern) => pattern.check(id),
             Self::Curve(curve) => curve.check(id),
+            Self::Law(law) => law.check(id),
         }
     }
 
@@ -54,6 +60,7 @@ impl Node {
             | Self::Revolution(_)
             | Self::CircularPattern(_) => Kind::Solid,
             Self::Curve(_) => Kind::Curve,
+            Self::Law(_) => Kind::Law,
         }
     }
 
@@ -62,9 +69,11 @@ impl Node {
     pub const fn operand_kind(&self) -> Kind {
         match self {
             Self::Extrusion(_) | Self::Revolution(_) => Kind::Curve,
-            Self::Cylinder(_) | Self::Union(_) | Self::CircularPattern(_) | Self::Curve(_) => {
-                Kind::Solid
-            }
+            Self::Cylinder(_)
+            | Self::Union(_)
+            | Self::CircularPattern(_)
+            | Self::Curve(_)
+            | Self::Law(_) => Kind::Solid,
         }
     }
 
@@ -83,7 +92,8 @@ impl Node {
             | Self::Extrusion(_)
             | Self::Revolution(_)
             | Self::CircularPattern(_)
-            | Self::Curve(_) => return Ok(()),
+            | Self::Curve(_)
+            | Self::Law(_) => return Ok(()),
         };
         let Some(Self::Curve(c)) = get(curve) else {
             return Err(GraphError::UnknownOperand { node: id, operand: curve });
@@ -110,7 +120,11 @@ impl Node {
             | Self::Revolution(Revolution { profile: Profile::Curve(curve) }) => {
                 std::slice::from_ref(curve)
             }
-            Self::Cylinder(_) | Self::Extrusion(_) | Self::Revolution(_) | Self::Curve(_) => &[],
+            Self::Cylinder(_)
+            | Self::Extrusion(_)
+            | Self::Revolution(_)
+            | Self::Curve(_)
+            | Self::Law(_) => &[],
             Self::Union(union) => union.operands(),
             Self::CircularPattern(pattern) => &pattern.operand,
         }
