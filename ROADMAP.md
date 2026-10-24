@@ -9,12 +9,10 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M0's fuzz round: `read_graph`, 900 s from its seeds and dictionary, 69.7
-  million runs, no finding; at most 1104 MB of its 2048 MB; 68 of 2149 corpus inputs
-  accepted (2026-10-24). M0's closing retrospective: two lines since the last, a command
-  missing on macOS and an edit spec written from memory that `edit_all.py` refused,
-  neither calling for a rule.
-- **Next**: version 0.1.0, closing M0 (TESTING.md V2 to V4).
+- **Done**: version 0.1.0, closing M0: the smallest graph to an SDF, its example impeller
+  checked against its golden cross-sections (TESTING.md V2).
+- **Next**: M1, planned first (PLANNING.md §5): templates, curved blades, STL output, the
+  minimum wall thickness check, representability flags and the source-node field.
 - **brodo** (checked 2026-10-24): pinned at `f27b1f2`, between v0.2.0 and v0.3.0; its
   `HEAD` is `7b3d5ec`, v0.3.0 tagged 2026-10-22. Hermite data as a brodo format (its
   ADR-0032) is in, unreleased, for its 0.4.0, which ADR-0020's implementation waits on.
@@ -126,3 +124,4 @@ Each version, per TESTING.md V2 and V3.
 
 | Version | Date | Milestones closed |
 | :--- | :--- | :--- |
+| 0.1.0 | 2026-10-24 | M0 |
