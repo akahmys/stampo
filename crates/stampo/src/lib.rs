@@ -28,6 +28,7 @@ pub mod curve;
 pub mod error;
 pub mod law;
 mod layers;
+pub mod map;
 pub mod mesh;
 mod raster;
 pub mod scalar;
@@ -118,7 +119,9 @@ pub(crate) fn layers(
         let node = graph.get(id)?;
         let tag = tag(node, (id, bits), sourced, &mut table)?;
         let grid = match node {
-            Node::Curve(_) | Node::Law(_) => return Err(EvalError::NotASolid { node: id }),
+            Node::Curve(_) | Node::Law(_) | Node::MeridionalMap(_) => {
+                return Err(EvalError::NotASolid { node: id });
+            }
             Node::Cylinder(_) | Node::Extrusion(_) | Node::Revolution(_) => {
                 rasterize_shape(graph, id, node, angle, settings, tag)?
             }
@@ -146,7 +149,11 @@ fn tag(
     table: &mut Vec<Instance>,
 ) -> Result<Tag, EvalError> {
     match node {
-        Node::Union(_) | Node::CircularPattern(_) | Node::Curve(_) | Node::Law(_) => Ok(Tag::Off),
+        Node::Union(_)
+        | Node::CircularPattern(_)
+        | Node::Curve(_)
+        | Node::Law(_)
+        | Node::MeridionalMap(_) => Ok(Tag::Off),
         Node::Cylinder(_) | Node::Extrusion(_) | Node::Revolution(_) if sourced => {
             table.push(instance);
             Ok(Tag::On(u32::try_from(table.len()).map_err(|_| EvalError::MeshTooLarge)?))
@@ -163,7 +170,8 @@ fn parts(node: &Node, angle: f64) -> Vec<Instance> {
         | Node::Extrusion(_)
         | Node::Revolution(_)
         | Node::Curve(_)
-        | Node::Law(_) => Vec::new(),
+        | Node::Law(_)
+        | Node::MeridionalMap(_) => Vec::new(),
         Node::Union(union) => union.operands().iter().map(|id| (*id, angle.to_bits())).collect(),
         Node::CircularPattern(pattern) => (0..pattern.count())
             .map(|k| {
@@ -264,9 +272,11 @@ fn shape_bounds(
             let rho = rho.max(0.0);
             ([-rho; 2], [rho; 2], z_min, z_max)
         }
-        Node::Union(_) | Node::CircularPattern(_) | Node::Curve(_) | Node::Law(_) => {
-            return Ok(None);
-        }
+        Node::Union(_)
+        | Node::CircularPattern(_)
+        | Node::Curve(_)
+        | Node::Law(_)
+        | Node::MeridionalMap(_) => return Ok(None),
     };
     Ok(Some(raster::Bounds {
         lo: [lo[0] - band, lo[1] - band, z_min - band],
@@ -332,9 +342,11 @@ fn rasterize_shape(
                 })
             }
         },
-        Node::Union(_) | Node::CircularPattern(_) | Node::Curve(_) | Node::Law(_) => {
-            Err(EvalError::NotASolid { node: id })
-        }
+        Node::Union(_)
+        | Node::CircularPattern(_)
+        | Node::Curve(_)
+        | Node::Law(_)
+        | Node::MeridionalMap(_) => Err(EvalError::NotASolid { node: id }),
     }
 }
 

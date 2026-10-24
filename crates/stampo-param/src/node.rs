@@ -14,6 +14,8 @@ pub enum Kind {
     Curve,
     /// A law: a value along a parameter.
     Law,
+    /// A map from a surface's coordinates into space.
+    Map,
 }
 
 /// A node of a shape graph. The set of kinds is closed, so that a new kind breaks every
@@ -34,6 +36,8 @@ pub enum Node {
     Curve(Curve),
     /// A scalar NURBS of a parameter, a law.
     Law(Law),
+    /// The conformal map of meridional coordinates (m′, θ) about a meridian curve.
+    MeridionalMap(MeridionalMap),
 }
 
 impl Node {
@@ -47,6 +51,7 @@ impl Node {
             Self::CircularPattern(pattern) => pattern.check(id),
             Self::Curve(curve) => curve.check(id),
             Self::Law(law) => law.check(id),
+            Self::MeridionalMap(map) => check_operands(id, &map.meridian),
         }
     }
 
@@ -61,6 +66,7 @@ impl Node {
             | Self::CircularPattern(_) => Kind::Solid,
             Self::Curve(_) => Kind::Curve,
             Self::Law(_) => Kind::Law,
+            Self::MeridionalMap(_) => Kind::Map,
         }
     }
 
@@ -68,7 +74,7 @@ impl Node {
     #[must_use]
     pub const fn operand_kind(&self) -> Kind {
         match self {
-            Self::Extrusion(_) | Self::Revolution(_) => Kind::Curve,
+            Self::Extrusion(_) | Self::Revolution(_) | Self::MeridionalMap(_) => Kind::Curve,
             Self::Cylinder(_)
             | Self::Union(_)
             | Self::CircularPattern(_)
@@ -78,15 +84,17 @@ impl Node {
     }
 
     /// Checks what the node asks of its operands beyond their kind: a profile's curve is
-    /// closed, and, turned about z, keeps off the axis, every control point's ρ above zero.
+    /// closed, and, turned about z, keeps off the axis, every control point's ρ above zero;
+    /// a meridian keeps off the axis too.
     pub(crate) fn check_operands<'g>(
         &self,
         id: NodeId,
         get: impl Fn(NodeId) -> Option<&'g Node>,
     ) -> Result<(), GraphError> {
-        let (curve, turned) = match self {
-            Self::Extrusion(Extrusion { profile: Profile::Curve(c), .. }) => (*c, false),
-            Self::Revolution(Revolution { profile: Profile::Curve(c) }) => (*c, true),
+        let (curve, turned, closed) = match self {
+            Self::Extrusion(Extrusion { profile: Profile::Curve(c), .. }) => (*c, false, true),
+            Self::Revolution(Revolution { profile: Profile::Curve(c) }) => (*c, true, true),
+            Self::MeridionalMap(MeridionalMap { meridian: [c] }) => (*c, true, false),
             Self::Cylinder(_)
             | Self::Union(_)
             | Self::Extrusion(_)
@@ -98,16 +106,13 @@ impl Node {
         let Some(Self::Curve(c)) = get(curve) else {
             return Err(GraphError::UnknownOperand { node: id, operand: curve });
         };
-        if !c.is_closed() {
+        if closed && !c.is_closed() {
             return Err(GraphError::OpenProfile { node: id, operand: curve });
         }
         if turned && c.points().iter().any(|[rho, _]| *rho <= 0.0) {
             let requirement = Requirement::Positive;
-            return Err(GraphError::InvalidParameter {
-                node: id,
-                parameter: "profile",
-                requirement,
-            });
+            let parameter = if closed { "profile" } else { "meridian" };
+            return Err(GraphError::InvalidParameter { node: id, parameter, requirement });
         }
         Ok(())
     }
@@ -127,7 +132,32 @@ impl Node {
             | Self::Law(_) => &[],
             Self::Union(union) => union.operands(),
             Self::CircularPattern(pattern) => &pattern.operand,
+            Self::MeridionalMap(map) => &map.meridian,
         }
+    }
+}
+
+/// The conformal map of meridional coordinates (m′, θ) into space about a meridian, a
+/// curve in the (ρ, z) half-plane, every control point's ρ above zero: m′ is the meridian's
+/// length divided by ρ, dm′ = dm/ρ, from its start, and θ the angle about z. A point
+/// (m′, θ) goes to the meridian's point at m′ turned by θ about z.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MeridionalMap {
+    meridian: [NodeId; 1],
+}
+
+impl MeridionalMap {
+    /// The map about the curve node `meridian`, not yet checked.
+    #[must_use]
+    pub const fn new(meridian: NodeId) -> Self {
+        Self { meridian: [meridian] }
+    }
+
+    /// The meridian's node.
+    #[must_use]
+    pub const fn meridian(&self) -> NodeId {
+        let [meridian] = self.meridian;
+        meridian
     }
 }
 

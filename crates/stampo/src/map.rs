@@ -1,0 +1,202 @@
+//! The conformal map of meridional coordinates (ARCHITECTURE.md §4.1): a point (m′, θ) goes
+//! to the meridian's point at m′, in the (ρ, z) half-plane, turned by θ about z, where
+//! dm′ = dm/ρ, m the meridian's length from its start.
+//!
+//! On the surface the meridian sweeps, ds² = dm² + ρ²dθ² = ρ²(dm′² + dθ²): the map scales
+//! both directions alike, so it keeps angles.
+//!
+//! m′ is integrated span by span, by Gauss–Legendre quadrature of `ORDER` points, each
+//! interval halved until its halves agree with it; the points and weights are found by
+//! Newton's method on the Legendre polynomial. m′ ↦ u is inverted by Newton's method kept
+//! in a bracket, bisecting where a step would leave it. Both are iterative and bounded
+//! (CODING.md Rules 15, 16).
+
+use stampo_param::Curve;
+
+use crate::curve::{self, Side};
+use crate::error::EvalError;
+
+/// The points of each Gauss–Legendre rule.
+const ORDER: usize = 8;
+/// An interval is kept when its halves' sum is within this of it, relatively.
+const TOLERANCE: f64 = 1e-14;
+/// The most intervals one integral looks at.
+const MAX_INTERVALS: u32 = 1 << 14;
+/// The most steps of the inversion.
+const MAX_STEPS: u32 = 200;
+
+/// A meridian ready for the map: its spans, each with m′ at its start.
+#[derive(Debug, Clone)]
+pub struct Meridional<'a> {
+    curve: &'a Curve,
+    rule: [(f64, f64); ORDER],
+    /// Each span of positive length: its first and last parameter, and m′ at its first.
+    spans: Vec<(f64, f64, f64)>,
+    length: f64,
+}
+
+impl<'a> Meridional<'a> {
+    /// The map about `curve`, read as (ρ, z), every point's ρ above zero as a graph checks
+    /// its control points' to be.
+    ///
+    /// # Errors
+    ///
+    /// [`EvalError::InvalidCurve`] as [`curve::point`]; [`EvalError::NotConverged`] if a span's
+    /// integral does not settle within its intervals.
+    pub fn new(curve: &'a Curve) -> Result<Self, EvalError> {
+        let mut map = Self { curve, rule: gauss_legendre(), spans: Vec::new(), length: 0.0 };
+        let mut m = 0.0;
+        for pair in curve.knots().windows(2) {
+            if let [a, b] = *pair
+                && b > a
+            {
+                map.spans.push((a, b, m));
+                m += map.integral(a, b)?;
+            }
+        }
+        map.length = m;
+        Ok(map)
+    }
+
+    /// m′ at the meridian's end.
+    #[must_use]
+    pub const fn length(&self) -> f64 {
+        self.length
+    }
+
+    /// m′ at parameter `u`, clamped to the meridian's.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`Meridional::new`].
+    pub fn coordinate(&self, u: f64) -> Result<f64, EvalError> {
+        let (a, b, m) = self.span_by(|(a, _, _)| a <= u)?;
+        Ok(m + self.integral(a, u.clamp(a, b))?)
+    }
+
+    /// The parameter at which m′ is `m`, clamped to the meridian's.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`Meridional::new`], and [`EvalError::NotConverged`] if the inversion does
+    /// not settle within its steps.
+    pub fn parameter(&self, m: f64) -> Result<f64, EvalError> {
+        let m = m.clamp(0.0, self.length);
+        let (a, b, m0) = self.span_by(|(_, _, start)| start <= m)?;
+        let m1 = self.spans.iter().find(|(s, _, _)| *s > a).map_or(self.length, |(_, _, s)| *s);
+        let (mut lo, mut hi) = (a, b);
+        let mut u = if m1 > m0 { a + (b - a) * (m - m0) / (m1 - m0) } else { a };
+        for _ in 0..MAX_STEPS {
+            let g = m0 + self.integral(a, u)? - m;
+            if g.abs() <= f64::EPSILON * m.abs().max(1.0) {
+                return Ok(u);
+            }
+            if g > 0.0 {
+                hi = u;
+            } else {
+                lo = u;
+            }
+            let slope = self.integrand(u)?;
+            let step = u - g / slope;
+            let next = if slope > 0.0 && lo < step && step < hi { step } else { 0.5 * (lo + hi) };
+            if (next - u).abs() <= f64::EPSILON * u.abs().max(1.0) {
+                return Ok(next);
+            }
+            u = next;
+        }
+        Err(EvalError::NotConverged { steps: MAX_STEPS })
+    }
+
+    /// The point (m′, θ) maps to: the meridian's point at m′, (ρ, z), turned by `theta`
+    /// about z, (ρ cos θ, ρ sin θ, z).
+    ///
+    /// # Errors
+    ///
+    /// Those of [`Meridional::parameter`].
+    pub fn point(&self, m: f64, theta: f64) -> Result<[f64; 3], EvalError> {
+        let [rho, z]: [f64; 2] = curve::point(self.curve, self.parameter(m)?)?;
+        let (sin, cos) = theta.sin_cos();
+        Ok([rho * cos, rho * sin, z])
+    }
+
+    /// The last span `keep` holds, or the first.
+    fn span_by(
+        &self,
+        keep: impl Fn((f64, f64, f64)) -> bool,
+    ) -> Result<(f64, f64, f64), EvalError> {
+        let first = self.spans.first().copied().ok_or(EvalError::InvalidCurve)?;
+        Ok(self.spans.iter().copied().filter(|s| keep(*s)).last().unwrap_or(first))
+    }
+
+    /// dm′/du = |C′(u)|/ρ(u).
+    fn integrand(&self, u: f64) -> Result<f64, EvalError> {
+        let [drho, dz]: [f64; 2] = curve::tangent(self.curve, u, Side::After)?;
+        let [rho, _]: [f64; 2] = curve::point(self.curve, u)?;
+        Ok(drho.hypot(dz) / rho)
+    }
+
+    /// ∫ dm′ from `a` to `b`, within one span.
+    fn integral(&self, a: f64, b: f64) -> Result<f64, EvalError> {
+        if b <= a {
+            return Ok(0.0);
+        }
+        let mut total = 0.0;
+        let mut stack = vec![(a, b, self.rule(a, b)?)];
+        let mut intervals = 0;
+        while let Some((lo, hi, whole)) = stack.pop() {
+            intervals += 1;
+            if intervals > MAX_INTERVALS {
+                return Err(EvalError::NotConverged { steps: MAX_INTERVALS });
+            }
+            let mid = 0.5 * (lo + hi);
+            let (left, right) = (self.rule(lo, mid)?, self.rule(mid, hi)?);
+            let halves = left + right;
+            let settled = (halves - whole).abs() <= TOLERANCE * halves.abs();
+            if settled || mid <= lo || mid >= hi {
+                total += halves;
+            } else {
+                stack.push((mid, hi, right));
+                stack.push((lo, mid, left));
+            }
+        }
+        Ok(total)
+    }
+
+    /// The Gauss–Legendre rule's integral from `a` to `b`.
+    fn rule(&self, a: f64, b: f64) -> Result<f64, EvalError> {
+        let (half, centre) = (0.5 * (b - a), 0.5 * (a + b));
+        let mut sum = 0.0;
+        for (x, w) in self.rule {
+            sum += w * self.integrand(centre + half * x)?;
+        }
+        Ok(half * sum)
+    }
+}
+
+/// The `ORDER` points and weights of Gauss–Legendre quadrature on [−1, 1]: each point a root
+/// of the Legendre polynomial Pₙ, found by Newton's method from cos(π(i + ¾)/(n + ½)); its
+/// weight 2/((1 − x²)·Pₙ′(x)²).
+fn gauss_legendre() -> [(f64, f64); ORDER] {
+    let n = ORDER as f64;
+    let mut out = [(0.0, 0.0); ORDER];
+    for (i, slot) in out.iter_mut().enumerate() {
+        let mut x = (std::f64::consts::PI * (i as f64 + 0.75) / (n + 0.5)).cos();
+        let mut derivative = 1.0;
+        for _ in 0..100 {
+            // P₀ = 1, P₁ = x, (k + 1)·Pₖ₊₁ = (2k + 1)·x·Pₖ − k·Pₖ₋₁.
+            let (mut p0, mut p1) = (1.0, x);
+            for k in 1..ORDER {
+                let k = k as f64;
+                (p0, p1) = (p1, ((2.0 * k + 1.0) * x * p1 - k * p0) / (k + 1.0));
+            }
+            derivative = n * (x * p1 - p0) / (x * x - 1.0);
+            let step = p1 / derivative;
+            x -= step;
+            if step.abs() <= f64::EPSILON {
+                break;
+            }
+        }
+        *slot = (x, 2.0 / ((1.0 - x * x) * derivative * derivative));
+    }
+    out
+}

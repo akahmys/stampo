@@ -93,6 +93,11 @@ The human decided:
   generic over the scalar, by the de Boor's algorithm curves use, on rows (w·v, 0, w).
 - The meridional map is a node of a kind of its own, referring to an open curve in the
   (ρ, z) half-plane, every control point's ρ above zero.
+- The map's m′ is integrated by quadrature halved until it settles, so its accuracy is the
+  halving's, not the rule's: measured (2026-10-24), a rule of 4 points in place of 8
+  still met closed forms within 10⁻¹⁰, and the same rule without halving missed a circle
+  meridian near the axis. Against closed forms (a cylinder, a disc, a cone, two circles)
+  within 10⁻¹⁰; the line θ = k·m′ meets meridians at atan k within 10⁻⁶ by differences.
 - Neither is a solid; evaluated as one, each is refused. Adding them leaves the canonical
   format's version at 2, as adding curves did: no graph written before changes, and the
   impeller's hash stays.

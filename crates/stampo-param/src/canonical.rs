@@ -16,7 +16,9 @@ use crate::curve::Curve;
 use crate::error::{GraphError, Limit};
 use crate::graph::{Graph, NodeId};
 use crate::law::Law;
-use crate::node::{CircularPattern, Cylinder, Extrusion, Node, Profile, Revolution, Union};
+use crate::node::{
+    CircularPattern, Cylinder, Extrusion, MeridionalMap, Node, Profile, Revolution, Union,
+};
 
 /// The version of the canonical format. A change of the format raises it.
 pub const FORMAT: u32 = 2;
@@ -115,7 +117,7 @@ pub fn read_with(bytes: &[u8], limits: &ReadLimits) -> Result<(Graph, NodeId), G
                     over(Limit::ProfileVertices, count, limits.profile_vertices)?;
                 }
             }
-            Entry::Cylinder { .. } | Entry::Union { .. } => {}
+            Entry::Cylinder { .. } | Entry::Union { .. } | Entry::MeridionalMap { .. } => {}
         }
     }
     let mut graph = Graph::new();
@@ -154,6 +156,9 @@ fn node(entry: Entry) -> Node {
             let values = |v: Vec<Bits>| v.into_iter().map(|b| b.0).collect();
             Node::Curve(Curve::new(degree, values(knots), profile(points), values(weights)))
         }
+        Entry::MeridionalMap { meridian } => {
+            Node::MeridionalMap(MeridionalMap::new(NodeId::from_index(meridian)))
+        }
         Entry::Law { degree, knots, values: v, weights } => {
             let values = |v: Vec<Bits>| v.into_iter().map(|b| b.0).collect();
             Node::Law(Law::new(degree, values(knots), values(v), values(weights)))
@@ -183,6 +188,7 @@ enum Entry {
     Curve { degree: u32, knots: Vec<Bits>, points: Vec<[Bits; 2]>, weights: Vec<Bits> },
     CircularPattern { operand: u32, count: u32 },
     Law { degree: u32, knots: Vec<Bits>, values: Vec<Bits>, weights: Vec<Bits> },
+    MeridionalMap { meridian: u32 },
 }
 
 /// A profile as written: its polygon, or its curve's canonical number.
@@ -301,6 +307,7 @@ fn entry(node: &Node, number: &BTreeMap<NodeId, u32>) -> Result<Entry, GraphErro
             values: l.values().iter().map(|v| Bits(*v)).collect(),
             weights: l.weights().iter().map(|w| Bits(*w)).collect(),
         },
+        Node::MeridionalMap(m) => Entry::MeridionalMap { meridian: numbered(&m.meridian())? },
     })
 }
 
