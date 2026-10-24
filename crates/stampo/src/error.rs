@@ -47,6 +47,9 @@ pub enum EvalError {
         /// The most the settings allow.
         most: u64,
     },
+    /// A mesh outgrows `u32` indices, or reaches past brodo's coordinates.
+    #[error("the mesh outgrows its u32 indices or brodo's coordinates")]
+    MeshTooLarge,
     /// brodo refused an edit of the grid.
     #[error(transparent)]
     Grid(#[from] GridError),

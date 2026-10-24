@@ -182,9 +182,9 @@ caching, comparison and differentiation.
 | Offset and smoothing | dilate the topology, then redistance by fast sweeping; after which operations to redistance is a stated policy (Q3) |
 | Implicit functions and lattices | rasterized into the narrow band; a lattice's beams are binned per leaf first, then processed leaf by leaf |
 | Parametric surface → SDF | the closest point found numerically, then the thickness distribution applied |
-| SDF → mesh | Surface Nets; Dual Contouring with a QEF replaces it in M3 (ROADMAP.md) |
+| SDF → mesh | Surface Nets (`surface_nets`): a vertex in each cell of eight voxel centres where φ changes sign, the mean of its edges' linear crossings; a quad of the four cells around each edge where φ changes sign, counter-clockwise seen from outside. Only cells whose lowest corner is in a leaf are looked at, since φ keeps its sign over any cell a tile or the background touches. Serial; Dual Contouring with a QEF replaces it in M3 (ROADMAP.md) |
 | Slicing | contours of a cross-section on any axis, written in the CLI format |
-| Mesh output | STL, meshed from the SDF |
+| Mesh output | binary STL (`write_stl`), meshed from the SDF: a fixed header not beginning `solid`, unit normals, coordinates in the settings' unit, which STL does not carry |
 | Manufacturability | minimum wall thickness (what vanishes under erosion then dilation), overhang (the direction of ∇φ), casting constraints (draft angle, whether a core can be removed) |
 
 An implicit function whose Lipschitz constant exceeds 1 (not a true SDF) is handled either by

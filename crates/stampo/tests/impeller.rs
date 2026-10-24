@@ -10,7 +10,7 @@ use std::f64::consts::{PI, TAU};
 
 use brodo::grid::Grid;
 use brodo::slice::{Axis, ColorMap, Image, Slice, encode_png, render};
-use stampo::{Settings, Unit, evaluate};
+use stampo::{Settings, Unit, evaluate, surface_nets, write_stl};
 use stampo_param::{
     CircularPattern, Extrusion, Graph, Node, NodeId, Revolution, Union, graph_hash,
 };
@@ -165,15 +165,19 @@ fn the_same_image_encodes_to_the_same_bytes_and_decodes_back() -> Result<(), Box
     Ok(())
 }
 
-/// Writes the cross-sections to `out/slices/` for a look (TESTING.md T7). Ignored: it
-/// writes files.
+/// Writes the cross-sections to `out/slices/`, and the impeller as STL to `out/`, for a
+/// look (TESTING.md T7). Ignored: it writes files.
 #[test]
-#[ignore = "needs a person or agent to look at out/slices/impeller_*.png"]
+#[ignore = "needs a person or agent to look at out/slices/impeller_*.png and out/impeller.stl"]
 fn write_cross_sections_for_a_look() -> Result<(), BoxError> {
     let dir = format!("{}/../../out/slices", env!("CARGO_MANIFEST_DIR"));
     std::fs::create_dir_all(&dir)?;
     for (name, image) in slices()? {
         std::fs::write(format!("{dir}/{name}.png"), encode_png(&image)?)?;
     }
+    let (graph, root) = graph()?;
+    let sdf = evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)?;
+    let stl = format!("{}/../../out/impeller.stl", env!("CARGO_MANIFEST_DIR"));
+    std::fs::write(stl, write_stl(&surface_nets(&sdf)?)?)?;
     Ok(())
 }

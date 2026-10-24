@@ -25,16 +25,20 @@ pub use brodo;
 
 mod csg;
 pub mod error;
+pub mod mesh;
 mod raster;
 pub mod scalar;
 pub mod sdf;
 pub mod settings;
+pub mod stl;
 mod transform;
 pub mod unit;
 
 pub use error::EvalError;
+pub use mesh::{Mesh, surface_nets};
 pub use scalar::Scalar;
 pub use settings::Settings;
+pub use stl::write_stl;
 pub use unit::Unit;
 
 use std::collections::{BTreeMap, BTreeSet};
