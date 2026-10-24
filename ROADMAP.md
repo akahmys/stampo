@@ -36,6 +36,8 @@ History is in git.
   - The plan's method for the minimum wall thickness, a ball's opening, would have
     reported every convex edge of a thick shape (392 voxels on an 8 × 8 × 4 box); working
     out the test's precondition first (ADR-0023) found it before any code.
+  - That change of method was written into ARCHITECTURE.md and committed without its ADR
+    (PLANNING.md §2); ADR-0025 followed in the next commit.
 - **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
