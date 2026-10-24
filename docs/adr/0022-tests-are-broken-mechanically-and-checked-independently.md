@@ -42,6 +42,16 @@ spec applies whole, one that fails once writes nothing, and a literal with a cal
 refused. Breaking each (`eval` for `ast.literal_eval`, writing despite a failure) failed
 the self-test.
 
+## Amendment (2026-10-24, in-place edits blocked)
+
+The same retrospective decided that `scripts/hooks/claude_guard.py` blocks an in-place
+edit, `sed -i` or `perl -i`, of a file in the repository, a word of the command naming,
+from its working directory, a file under the root: such an edit goes through
+`edit_all.py`. A script that writes a file (Python's `write_text`) still passes, as does a
+command written another way. Six cases in `scripts/audit/selftest.py`, three blocked and
+three passed; with the check made to find no file, the three blocked ones passed and the
+self-test failed.
+
 ## Consequences
 
 A break is described before it is run, so one its test cannot catch shows as a mismatch

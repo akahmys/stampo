@@ -146,7 +146,7 @@ LIST_CASES = 5
 CLAUDE_GUARD = HOOKS / "claude_guard.py"
 
 
-CLAUDE_GUARD_CASES = 23
+CLAUDE_GUARD_CASES = 29
 COMMIT_MSG_CASES = 4
 
 
@@ -201,6 +201,15 @@ def claude_guard_cases() -> list:
         ("sed -i '' 's/a/b/' " + registry, BLOCKED), ("echo x > " + checkout, BLOCKED),
         ("ls " + HOME + ".cargo/git/checkouts", PASSED), ("grep -n pub " + checkout, PASSED),
         ("sed -n 1,9p " + registry, PASSED), ("cargo clean -p brodo", PASSED),
+    ]
+    # In-place edits of the repository's files (ADR-0022), from its root; a scratch file
+    # outside it, built at run time.
+    outside = tempfile.gettempdir() + "/spec.json"
+    cases += [
+        ("sed -i '' 's/a/b/' ROADMAP.md", BLOCKED), ("perl -pi -e 's/a/b/' AGENTS.md", BLOCKED),
+        ("cat x | sed -i.bak -e 's/a/b/' scripts/../ROADMAP.md", BLOCKED),
+        ("sed -n 1,5p ROADMAP.md", PASSED), ("sed -i '' 's/a/b/' " + outside, PASSED),
+        ("perl -ne 'print' ROADMAP.md", PASSED),
     ]
     failures = []
     for command, expected in cases:
