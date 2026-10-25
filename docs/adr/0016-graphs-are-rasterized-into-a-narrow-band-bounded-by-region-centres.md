@@ -1,6 +1,6 @@
 # ADR-0016: Graphs are rasterized into a narrow band bounded by region centres
 
-- **Status**: Accepted
+- **Status**: Amended
 - **Date**: 2026-10-21
 
 ## Context
@@ -36,6 +36,16 @@ decided that stampo meets the convention: its transform takes v to its corner, a
 voxel indices, move by ½ before the transform. Values, frozen bytes and golden images did
 not change. A test reads a cylinder's SDF by the convention alone, from its metadata and
 grid: removing the key, or the translation brought back, failed it.
+
+## Amendment (2026-10-26, formats read by their specification)
+
+The h/2 had held since this record's first decision, which said the transform matched how
+brodo's tools sample, a claim checked against stampo's own reading of a grid rather than
+against a published convention. The human decided that each file format stampo writes for
+another program has a test reading stampo's output by the format's published specification
+alone, its comment naming the document, the section and the version or the date it was
+read (TESTING.md T12): the SDF's in `tests/convention.rs`, binary STL's in `tests/mesh.rs`.
+Enforced by nothing.
 
 ## Consequences
 

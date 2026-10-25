@@ -33,6 +33,7 @@ its tolerance and where the reference comes from, by ADR.
 | **T9** | Code that builds a test's input (a fixture: a profile, a shape, a graph) asserts numerically the properties it is meant to have (monotone, within a range, a count) before its output is compared or an image is read (ADR-0022) | nothing; review |
 | **T7** | A golden image is added or replaced only with the human's approval. The agent first reads the new image and the old one (the Read tool shows an image) and says what changed; a failing golden test is never fixed by replacing its image alone | nothing; review the diff of `tests/golden/` |
 | **T11** | A test that writes a part built from a `Template` as STL checks, for each part that declares a minimum wall thickness (a casing, a shell), that `thin_walls` at that thickness reports nothing; a part that declares none, being thin at its edges by design (a blade), says so in the test (ADR-0025) | the audit: a file in `crates/*/tests/` that calls `instantiate(` and `write_stl(` calls `thin_walls(`; that each such part is checked, **nothing**; review |
+| **T12** | Each file format stampo writes for another program (the SDF for brodo's readers, binary STL) has a test reading stampo's output by the format's published specification alone, its comment naming the document, the section and the version, or the date it was read (ADR-0016) | nothing; review |
 
 ## 3. Running
 

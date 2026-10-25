@@ -104,6 +104,9 @@ fn a_plane_face_is_met_exactly() -> Result<(), BoxError> {
     Ok(())
 }
 
+/// Read by the binary layout Wikipedia's "STL (file format)" states, read 2026-10-24
+/// (TESTING.md T12): an 80-byte header not beginning `solid`, a little-endian `u32` count,
+/// then per triangle a normal and three vertices as `f32` and two bytes of attributes.
 #[test]
 fn stl_holds_the_mesh_record_by_record() -> Result<(), BoxError> {
     let mesh = surface_nets(&sdf(Node::Cylinder(Cylinder::new(5.0, 0.0, 10.0)))?)?;
