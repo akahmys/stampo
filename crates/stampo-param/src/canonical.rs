@@ -19,7 +19,7 @@ use crate::graph::{Graph, NodeId};
 use crate::law::Law;
 use crate::node::{
     CircularPattern, Cylinder, Difference, Extrusion, MeridionalMap, Node, OnMap, Profile,
-    Revolution, Ruled, Thickening, Union,
+    Revolution, Ruled, Scroll, Thickening, Union,
 };
 use crate::scalar::{Formula, Parameter, Value};
 use crate::template::Composite;
@@ -122,10 +122,12 @@ fn within(document: &Document, limits: &ReadLimits) -> Result<(), GraphError> {
     for entry in &document.nodes {
         match entry {
             Entry::Extrusion { profile: ProfileEntry::Polygon(profile), .. }
+            | Entry::Scroll { profile: ProfileEntry::Polygon(profile), .. }
             | Entry::Revolution { profile: ProfileEntry::Polygon(profile) } => {
                 over(Limit::ProfileVertices, profile.len(), limits.profile_vertices)?;
             }
             Entry::Extrusion { profile: ProfileEntry::Curve(_), .. }
+            | Entry::Scroll { profile: ProfileEntry::Curve(_), .. }
             | Entry::Revolution { profile: ProfileEntry::Curve(_) } => {}
             Entry::Curve { knots, points, weights, .. } => {
                 for count in [knots.len(), points.len(), weights.len()] {
@@ -199,6 +201,15 @@ fn node(entry: Entry, id: NodeId) -> Result<Node, GraphError> {
                 .map_err(|error| GraphError::Expression { node: id, error })?,
         ),
         Entry::Union { operands } => Node::Union(Union::new(ids(operands))),
+        Entry::Scroll { profile, centre_rho, scale, centre_z, from, to, lipschitz } => {
+            Node::Scroll(Scroll::new(
+                read_profile(profile),
+                [at(centre_rho), at(scale)],
+                value(centre_z),
+                [value(from), value(to)],
+                value(lipschitz),
+            ))
+        }
         Entry::Difference { from, minus } => Node::Difference(Difference::new(at(from), at(minus))),
         Entry::Extrusion { profile: p, z_min, z_max } => {
             Node::Extrusion(Extrusion::of(read_profile(p), value(z_min), value(z_max)))
@@ -243,21 +254,81 @@ struct Document {
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 enum Entry {
-    Cylinder { radius: ValueEntry, z_min: ValueEntry, z_max: ValueEntry },
-    Union { operands: Vec<u32> },
-    Extrusion { profile: ProfileEntry, z_min: ValueEntry, z_max: ValueEntry },
-    Revolution { profile: ProfileEntry },
-    Curve { degree: u32, knots: Vec<Bits>, points: Vec<[Bits; 2]>, weights: Vec<Bits> },
-    CircularPattern { operand: u32, count: ValueEntry },
-    Law { degree: u32, knots: Vec<Bits>, values: Vec<Bits>, weights: Vec<Bits> },
-    MeridionalMap { meridian: u32 },
-    OnMap { map: u32, curve: u32 },
-    Ruled { from: u32, to: u32 },
-    Thickening { surface: u32, law: u32, lipschitz: ValueEntry },
-    Parameter { name: String, value: Bits },
-    Formula { name: String, text: String, operands: Vec<u32> },
-    Composite { template: String, parameters: Vec<u32>, root: u32 },
-    Difference { from: u32, minus: u32 },
+    Cylinder {
+        radius: ValueEntry,
+        z_min: ValueEntry,
+        z_max: ValueEntry,
+    },
+    Union {
+        operands: Vec<u32>,
+    },
+    Extrusion {
+        profile: ProfileEntry,
+        z_min: ValueEntry,
+        z_max: ValueEntry,
+    },
+    Revolution {
+        profile: ProfileEntry,
+    },
+    Curve {
+        degree: u32,
+        knots: Vec<Bits>,
+        points: Vec<[Bits; 2]>,
+        weights: Vec<Bits>,
+    },
+    CircularPattern {
+        operand: u32,
+        count: ValueEntry,
+    },
+    Law {
+        degree: u32,
+        knots: Vec<Bits>,
+        values: Vec<Bits>,
+        weights: Vec<Bits>,
+    },
+    MeridionalMap {
+        meridian: u32,
+    },
+    OnMap {
+        map: u32,
+        curve: u32,
+    },
+    Ruled {
+        from: u32,
+        to: u32,
+    },
+    Thickening {
+        surface: u32,
+        law: u32,
+        lipschitz: ValueEntry,
+    },
+    Parameter {
+        name: String,
+        value: Bits,
+    },
+    Formula {
+        name: String,
+        text: String,
+        operands: Vec<u32>,
+    },
+    Composite {
+        template: String,
+        parameters: Vec<u32>,
+        root: u32,
+    },
+    Difference {
+        from: u32,
+        minus: u32,
+    },
+    Scroll {
+        profile: ProfileEntry,
+        centre_rho: u32,
+        scale: u32,
+        centre_z: ValueEntry,
+        from: ValueEntry,
+        to: ValueEntry,
+        lipschitz: ValueEntry,
+    },
 }
 
 /// A profile as written: its polygon, or its curve's canonical number.
@@ -336,6 +407,26 @@ fn canonical_nodes(graph: &Graph, root: NodeId) -> Result<Vec<Entry>, GraphError
     Ok(entries)
 }
 
+/// A curve as written.
+fn curve_entry(c: &Curve) -> Entry {
+    Entry::Curve {
+        degree: c.degree(),
+        knots: bits(c.knots()),
+        points: points(c.points()),
+        weights: bits(c.weights()),
+    }
+}
+
+/// A law as written.
+fn law_entry(l: &Law) -> Entry {
+    Entry::Law {
+        degree: l.degree(),
+        knots: bits(l.knots()),
+        values: bits(l.values()),
+        weights: bits(l.weights()),
+    }
+}
+
 /// Floats as written.
 fn bits(values: &[f64]) -> Vec<Bits> {
     values.iter().map(|v| Bits(*v)).collect()
@@ -357,6 +448,19 @@ impl Numbering<'_> {
         Ok(match v {
             Value::Number(n) => ValueEntry::Number(Bits(n)),
             Value::Scalar(id) => ValueEntry::Scalar(self.id(&id)?),
+        })
+    }
+
+    fn scroll(&self, s: &Scroll) -> Result<Entry, GraphError> {
+        let [from, to] = s.angles();
+        Ok(Entry::Scroll {
+            profile: self.profile(s.profile())?,
+            centre_rho: self.id(&s.centre_rho())?,
+            scale: self.id(&s.scale())?,
+            centre_z: self.value(s.centre_z())?,
+            from: self.value(from)?,
+            to: self.value(to)?,
+            lipschitz: self.value(s.lipschitz())?,
         })
     }
 
@@ -400,6 +504,7 @@ fn entry(node: &Node, number: &BTreeMap<NodeId, u32>) -> Result<Entry, GraphErro
         },
         Node::Union(u) => Entry::Union { operands: n.ids(u.operands())? },
         Node::Composite(c) => n.composite(c)?,
+        Node::Scroll(s) => n.scroll(s)?,
         Node::Difference(d) => {
             Entry::Difference { from: n.id(&d.from())?, minus: n.id(&d.minus())? }
         }
@@ -409,21 +514,11 @@ fn entry(node: &Node, number: &BTreeMap<NodeId, u32>) -> Result<Entry, GraphErro
             z_max: n.value(e.z_max())?,
         },
         Node::Revolution(r) => Entry::Revolution { profile: n.profile(r.profile())? },
-        Node::Curve(c) => Entry::Curve {
-            degree: c.degree(),
-            knots: bits(c.knots()),
-            points: points(c.points()),
-            weights: bits(c.weights()),
-        },
+        Node::Curve(c) => curve_entry(c),
         Node::CircularPattern(p) => {
             Entry::CircularPattern { operand: n.id(&p.operand())?, count: n.value(p.count())? }
         }
-        Node::Law(l) => Entry::Law {
-            degree: l.degree(),
-            knots: bits(l.knots()),
-            values: bits(l.values()),
-            weights: bits(l.weights()),
-        },
+        Node::Law(l) => law_entry(l),
         Node::MeridionalMap(m) => Entry::MeridionalMap { meridian: n.id(&m.meridian())? },
         Node::OnMap(o) => Entry::OnMap { map: n.id(&o.map())?, curve: n.id(&o.curve())? },
         Node::Ruled(r) => Entry::Ruled { from: n.id(&r.from())?, to: n.id(&r.to())? },

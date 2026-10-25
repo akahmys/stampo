@@ -86,7 +86,7 @@ fn axial<T: Scalar>(z: T, z_min: T, z_max: T) -> T {
 /// The signed distance to the extrusion of a plane region, from the signed distance `d`
 /// to the region in the plane and the axial excess `dz`: max(d, dz) where both are
 /// negative, the length of (max(d, 0), max(dz, 0)) elsewhere.
-fn extrude<T: Scalar>(d: T, dz: T) -> T {
+pub(crate) fn extrude<T: Scalar>(d: T, dz: T) -> T {
     let zero = T::zero();
     d.larger(dz).smaller(zero) + d.larger(zero).hypotenuse(dz.larger(zero))
 }

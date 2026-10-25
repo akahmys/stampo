@@ -32,4 +32,5 @@ Measured (2026-10-24) once the thickening was built: with L = 1, nine blades (k 
 misclassified no voxel. φ changes faster than the distance only near the surface, while a
 region left to the background or made a tile has its centre at least band·h + R away,
 where φ changes about as fast as the distance. No test fails when L is ignored, so the
-scaling is a margin no measurement has yet shown needed.
+scaling is a margin no measurement has yet shown needed. A scroll declares one too
+(ADR-0012); with it ignored, its growing circle's test passed as well (2026-10-25).

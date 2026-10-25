@@ -19,7 +19,7 @@ pub use graph::{Graph, NodeId};
 pub use law::Law;
 pub use node::{
     CircularPattern, Cylinder, Difference, Extrusion, Kind, MIN_PROFILE_VERTICES, MeridionalMap,
-    Node, OnMap, Profile, Revolution, Ruled, Thickening, Union,
+    Node, OnMap, Profile, Revolution, Ruled, Scroll, Thickening, Union,
 };
 pub use scalar::{Formula, Parameter, Value};
 pub use template::{Composite, Template, instantiate};

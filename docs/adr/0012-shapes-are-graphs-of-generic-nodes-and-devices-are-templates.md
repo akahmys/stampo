@@ -182,3 +182,13 @@ grids are joined as a union's are, by one function for both. Measured (2026-10-2
 less a cylinder through it equalled max(box, −cylinder) of their closed forms at every
 voxel of a box holding both, where the box's tiles met the cylinder's and were left to
 the background, and its sources were the operand deciding each voxel.
+
+## Amendment (2026-10-25, scroll)
+
+For the volute, the human decided as planned on a scroll: a profile turned about z
+through an angle, moved and scaled by laws as it turns, a generalized revolution, not a
+sweep along any path, which would need frames. Measured (2026-10-25): turned a full turn
+unscaled, a square gave its revolution's SDF within 2·10⁻⁶ (not bit for bit, as planned:
+the profile is moved to its centre and back, which may round); a unit circle turned three
+quarters, growing from radius 1 to 2.5 as its centre moved from ρ = 10 to 12.5, gave the
+field of its closed form within 2·10⁻⁶ at every voxel of a box holding the band.

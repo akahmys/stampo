@@ -167,7 +167,13 @@ axial excess joined by max where both are negative, and by length elsewhere.
 A node's operands are nodes added before it, listed by `Node::operands`. A union takes two
 operands or more; one id may appear more than once. A difference (`Difference`) takes a
 solid and a solid taken out of it, its field the larger of the first's and the negation of
-the second's. A circular pattern takes one operand
+the second's. A scroll (`Scroll`) turns a closed profile, a polygon or a closed curve in a
+local plane, about z from one angle to another, at most a full turn, placing it at the
+angle's fraction t at (ρc(t), zc) scaled by s(t), ρc and s laws: within the turn its field
+is the profile's distance there joined, as an extrusion's, with the excess over the ends
+(−ρ·sin of the angle to the nearer, at most a right angle), and past it the nearer end's
+profile at the point turned into its half-plane. It declares a Lipschitz constant, as a
+thickening does (ADR-0028); that its profile keeps off the axis is not checked. A circular pattern takes one operand
 and a count of copies, one or more, copy k turned about z by 2πk/count, anticlockwise seen
 from +z.
 

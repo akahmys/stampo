@@ -24,6 +24,7 @@ here (S1), and code with its version and file.
 | `crates/stampo-param/src/error.rs` | none | errors in building a graph |
 | `crates/stampo-param/src/graph.rs` | none | the graph and its node ids |
 | `crates/stampo-param/src/node.rs` | none | node kinds and their checks |
+| `crates/stampo/src/scroll.rs` | none: the field derived here | scrolls' fields and boxes |
 | `crates/stampo/src/surface.rs` | a segment's nearest point, textbook; the reduction to a search in t, derived here | ruled surfaces and their nearest points |
 | `crates/stampo/src/path.rs` | the chain rule through the map, derived here | curves on a meridional map, in space |
 | `crates/stampo/src/map.rs` | dm′ = dm/ρ and its conformality, derived here; Gauss–Legendre quadrature, its points by Newton's method on the Legendre recurrence, as textbooks state it; Newton's method kept in a bracket, as textbooks state it; Chebyshev interpolation at its nodes and Clenshaw's recurrence, as textbooks state them | the meridional map |

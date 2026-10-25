@@ -33,6 +33,7 @@ pub mod mesh;
 pub mod path;
 mod raster;
 pub mod scalar;
+mod scroll;
 pub mod sdf;
 pub mod settings;
 pub mod source;
@@ -56,7 +57,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use brodo::grid::Grid;
 use brodo::meta::GridMeta;
 use stampo_param::{
-    Curve, FORMAT, Graph, GraphError, Kind, Law, Node, NodeId, Profile, Thickening, graph_hash,
+    Curve, FORMAT, Graph, GraphError, Kind, Law, Node, NodeId, Profile, Revolution, Thickening,
+    graph_hash,
 };
 
 use crate::layers::{Layers, Tag};
@@ -133,9 +135,11 @@ pub(crate) fn layers(
             | Node::Formula(_) => {
                 return Err(EvalError::NotASolid { node: id });
             }
-            Node::Cylinder(_) | Node::Extrusion(_) | Node::Revolution(_) | Node::Thickening(_) => {
-                rasterize_shape(graph, id, node, angle, settings, tag)?
-            }
+            Node::Cylinder(_)
+            | Node::Extrusion(_)
+            | Node::Revolution(_)
+            | Node::Thickening(_)
+            | Node::Scroll(_) => rasterize_shape(graph, id, node, angle, settings, tag)?,
             Node::Union(_) | Node::CircularPattern(_) | Node::Composite(_) => {
                 let mut parts = parts(graph, id, node, angle)?.into_iter();
                 let first = parts.next().ok_or(GraphError::UnknownNode(id))?;
@@ -175,15 +179,21 @@ fn tag(
         | Node::Formula(_)
         | Node::Composite(_)
         | Node::Difference(_) => Ok(Tag::Off),
-        Node::Cylinder(_) | Node::Extrusion(_) | Node::Revolution(_) | Node::Thickening(_)
+        Node::Cylinder(_)
+        | Node::Extrusion(_)
+        | Node::Revolution(_)
+        | Node::Thickening(_)
+        | Node::Scroll(_)
             if sourced =>
         {
             table.push(instance);
             Ok(Tag::On(u32::try_from(table.len()).map_err(|_| EvalError::MeshTooLarge)?))
         }
-        Node::Cylinder(_) | Node::Extrusion(_) | Node::Revolution(_) | Node::Thickening(_) => {
-            Ok(Tag::Off)
-        }
+        Node::Cylinder(_)
+        | Node::Extrusion(_)
+        | Node::Revolution(_)
+        | Node::Thickening(_)
+        | Node::Scroll(_) => Ok(Tag::Off),
     }
 }
 
@@ -201,7 +211,8 @@ fn parts(graph: &Graph, id: NodeId, node: &Node, angle: f64) -> Result<Vec<Insta
         | Node::Ruled(_)
         | Node::Parameter(_)
         | Node::Formula(_)
-        | Node::Thickening(_) => Vec::new(),
+        | Node::Thickening(_)
+        | Node::Scroll(_) => Vec::new(),
         Node::Union(union) => union.operands().iter().map(|id| (*id, angle.to_bits())).collect(),
         Node::Difference(d) => vec![(d.from(), angle.to_bits()), (d.minus(), angle.to_bits())],
         Node::Composite(composite) => {
@@ -313,17 +324,11 @@ fn shape_bounds(
         // The surface lies within the solid of revolution of its meridians' control points,
         // and the solid within half the largest thickness of it, the law within its control
         // values' hull.
-        Node::Thickening(t) => {
-            let (_, law) = thickening(graph, t)?;
-            let half = 0.5 * law.values().iter().copied().fold(0.0, f64::max);
-            let mut hull = Vec::new();
-            for meridian in meridians(graph, t.surface())? {
-                hull.extend_from_slice(meridian.points());
-            }
-            let ([_, z_min], [rho, z_max]) = profile_box(&hull);
-            let rho = rho.max(0.0) + half;
-            ([-rho; 2], [rho; 2], z_min - half, z_max + half)
+        Node::Scroll(s) => {
+            let (rho, [z_min, z_max]) = scroll::Scrolled::new(graph, s)?.reach();
+            ([-rho; 2], [rho; 2], z_min, z_max)
         }
+        Node::Thickening(t) => thickening_box(graph, t)?,
         Node::Union(_)
         | Node::CircularPattern(_)
         | Node::Curve(_)
@@ -390,18 +395,11 @@ fn rasterize_shape(
             }
         }
         Node::Thickening(t) => thickened(&shape, t, &search),
-        Node::Revolution(r) => match r.profile() {
-            Profile::Polygon(polygon) => shape.rasterize(|p| Ok(sdf::revolution(p, polygon))),
-            Profile::Curve(c) => {
-                let (curve, turn) = closed_curve(graph, *c)?;
-                // Voxels at one (ρ, z), by the lattice's symmetries, share one distance.
-                let section = Memo::default();
-                shape.rasterize(|[x, y, z]| {
-                    let at = [x.hypot(y), z];
-                    section.get(at, || curve::signed_distance(curve, at, turn, &search))
-                })
-            }
-        },
+        Node::Scroll(s) => {
+            let scrolled = scroll::Scrolled::new(graph, s)?;
+            shape.rasterize_field(|p| scrolled.field(p, &search), scrolled.lipschitz)
+        }
+        Node::Revolution(r) => revolved(&shape, r, &search),
         Node::Union(_)
         | Node::CircularPattern(_)
         | Node::Curve(_)
@@ -497,6 +495,43 @@ fn thickened(
         },
         shape.graph.number(t.lipschitz())?,
     )
+}
+
+/// The revolution `r` rasterized as `shape`.
+fn revolved(
+    shape: &Shape<'_>,
+    r: &Revolution,
+    search: &curve::Search,
+) -> Result<Layers, EvalError> {
+    match r.profile() {
+        Profile::Polygon(polygon) => shape.rasterize(|p| Ok(sdf::revolution(p, polygon))),
+        Profile::Curve(c) => {
+            let (curve, turn) = closed_curve(shape.graph, *c)?;
+            // Voxels at one (ρ, z), by the lattice's symmetries, share one distance.
+            let section = Memo::default();
+            shape.rasterize(|[x, y, z]| {
+                let at = [x.hypot(y), z];
+                section.get(at, || curve::signed_distance(curve, at, turn, search))
+            })
+        }
+    }
+}
+
+/// A box as its lowest and highest x and y, then its lowest and highest z.
+type Box2 = ([f64; 2], [f64; 2], f64, f64);
+
+/// A thickening's box: the solid of revolution of its meridians' control points, grown by
+/// half the law's largest control value.
+fn thickening_box(graph: &Graph, t: &Thickening) -> Result<Box2, EvalError> {
+    let (_, law) = thickening(graph, t)?;
+    let half = 0.5 * law.values().iter().copied().fold(0.0, f64::max);
+    let mut hull = Vec::new();
+    for meridian in meridians(graph, t.surface())? {
+        hull.extend_from_slice(meridian.points());
+    }
+    let ([_, z_min], [rho, z_max]) = profile_box(&hull);
+    let rho = rho.max(0.0) + half;
+    Ok(([-rho; 2], [rho; 2], z_min - half, z_max + half))
 }
 
 /// The thickening node `t`'s surface and law.

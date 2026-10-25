@@ -63,6 +63,8 @@ pub enum Node {
     Composite(Composite),
     /// One solid with another taken out.
     Difference(Difference),
+    /// A plane profile turned about z through an angle, moved and scaled as it turns.
+    Scroll(Scroll),
 }
 
 impl Node {
@@ -80,6 +82,7 @@ impl Node {
             Self::Formula(_) => Ok(()),
             Self::Composite(composite) => composite.check(id),
             Self::Difference(_) => Ok(()),
+            Self::Scroll(scroll) => scroll.check(id, number),
             Self::Curve(curve) => curve.check(id),
             Self::Law(law) => law.check(id),
             Self::MeridionalMap(map) => check_operands(id, &map.meridian),
@@ -107,7 +110,8 @@ impl Node {
             | Self::Ruled(_)
             | Self::Thickening(_)
             | Self::Composite(_)
-            | Self::Difference(_) => None,
+            | Self::Difference(_)
+            | Self::Scroll(_) => None,
         }
     }
 
@@ -122,7 +126,8 @@ impl Node {
             | Self::CircularPattern(_)
             | Self::Thickening(_)
             | Self::Composite(_)
-            | Self::Difference(_) => Kind::Solid,
+            | Self::Difference(_)
+            | Self::Scroll(_) => Kind::Solid,
             Self::Curve(_) => Kind::Curve,
             Self::Law(_) => Kind::Law,
             Self::MeridionalMap(_) => Kind::Map,
@@ -141,6 +146,7 @@ impl Node {
                 Kind::Curve
             }
             Self::CircularPattern(_) if place == 0 => Kind::Solid,
+            Self::Scroll(s) => s.operand_kind(place),
             Self::Composite(c) if place + 1 == c.operands().len() => Kind::Solid,
             Self::Thickening(_) if place >= 2 => Kind::Scalar,
             Self::Cylinder(_)
@@ -178,7 +184,8 @@ impl Node {
         get: impl Fn(NodeId) -> Option<&'g Node>,
     ) -> Result<(), GraphError> {
         let (curve, turned, closed) = match self {
-            Self::Extrusion(Extrusion { profile: Profile::Curve(c), .. }) => (*c, false, true),
+            Self::Extrusion(Extrusion { profile: Profile::Curve(c), .. })
+            | Self::Scroll(Scroll { profile: Profile::Curve(c), .. }) => (*c, false, true),
             Self::Revolution(Revolution { profile: Profile::Curve(c) }) => (*c, true, true),
             Self::MeridionalMap(MeridionalMap { meridian: [c] }) => (*c, true, false),
             Self::Cylinder(_)
@@ -193,7 +200,8 @@ impl Node {
             | Self::Thickening(_)
             | Self::Parameter(_)
             | Self::Formula(_)
-            | Self::Difference(_) => return Ok(()),
+            | Self::Difference(_)
+            | Self::Scroll(_) => return Ok(()),
             Self::Composite(composite) => {
                 for operand in composite.parameters() {
                     if !matches!(get(*operand), Some(Self::Parameter(_))) {
@@ -239,12 +247,21 @@ impl Node {
             Self::Formula(formula) => formula.operands().to_vec(),
             Self::Composite(composite) => composite.operands().to_vec(),
             Self::Difference(difference) => difference.operands.to_vec(),
+            Self::Scroll(scroll) => {
+                let mut out = match scroll.profile {
+                    Profile::Curve(c) => vec![c],
+                    Profile::Polygon(_) => Vec::new(),
+                };
+                out.extend(scroll.laws);
+                out
+            }
         };
         let values: Vec<NodeId> = match self {
             Self::Cylinder(c) => scalars(&[c.radius, c.z_min, c.z_max]),
             Self::Extrusion(e) => scalars(&[e.z_min, e.z_max]),
             Self::CircularPattern(p) => scalars(&[p.count]),
             Self::Thickening(t) => scalars(&[t.lipschitz]),
+            Self::Scroll(s) => scalars(&[s.centre_z, s.from, s.to, s.lipschitz]),
             Self::Union(_)
             | Self::Revolution(_)
             | Self::Curve(_)
@@ -398,6 +415,124 @@ impl MeridionalMap {
     pub const fn meridian(&self) -> NodeId {
         let [meridian] = self.meridian;
         meridian
+    }
+}
+
+/// A closed profile in a local plane, turned about the z axis from the angle `from` to `to`,
+/// anticlockwise seen from +z, at most a full turn, moved and scaled as it turns: at the
+/// angle's fraction t of the way, the profile's point p lies in the (ρ, z) half-plane at
+/// (ρc(t), zc) + s(t)·p, ρc and s laws over t (each law's domain taken as t's [0, 1]).
+/// Its field (ARCHITECTURE.md §4.1) may change faster than the distance, so it declares a
+/// Lipschitz constant, at least 1 (ADR-0028). That the profile keeps off the axis is not
+/// checked.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Scroll {
+    profile: Profile,
+    /// The laws of ρc and of s.
+    laws: [NodeId; 2],
+    centre_z: Value,
+    from: Value,
+    to: Value,
+    lipschitz: Value,
+}
+
+impl Scroll {
+    /// The scroll of `profile`, its centre's ρ by the law node `centre_rho` and its scale by
+    /// the law node `scale`, its centre at `centre_z`, from the angle `from` to `to`, its
+    /// field changing at most `lipschitz` times as fast as the distance; not yet checked.
+    #[must_use]
+    pub fn new(
+        profile: Profile,
+        [centre_rho, scale]: [NodeId; 2],
+        centre_z: impl Into<Value>,
+        [from, to]: [Value; 2],
+        lipschitz: impl Into<Value>,
+    ) -> Self {
+        Self {
+            profile,
+            laws: [centre_rho, scale],
+            centre_z: centre_z.into(),
+            from,
+            to,
+            lipschitz: lipschitz.into(),
+        }
+    }
+
+    /// The profile, in its local plane.
+    #[must_use]
+    pub const fn profile(&self) -> &Profile {
+        &self.profile
+    }
+
+    /// The law of the centre's ρ.
+    #[must_use]
+    pub const fn centre_rho(&self) -> NodeId {
+        let [rho, _] = self.laws;
+        rho
+    }
+
+    /// The law of the scale.
+    #[must_use]
+    pub const fn scale(&self) -> NodeId {
+        let [_, scale] = self.laws;
+        scale
+    }
+
+    /// The centre's z.
+    #[must_use]
+    pub const fn centre_z(&self) -> Value {
+        self.centre_z
+    }
+
+    /// The angles it turns from and to.
+    #[must_use]
+    pub const fn angles(&self) -> [Value; 2] {
+        [self.from, self.to]
+    }
+
+    /// The declared Lipschitz constant.
+    #[must_use]
+    pub const fn lipschitz(&self) -> Value {
+        self.lipschitz
+    }
+
+    const fn operand_kind(&self, place: usize) -> Kind {
+        let curves = if matches!(self.profile, Profile::Curve(_)) { 1 } else { 0 };
+        if place < curves {
+            Kind::Curve
+        } else if place < curves + 2 {
+            Kind::Law
+        } else {
+            Kind::Scalar
+        }
+    }
+
+    fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
+        if let Profile::Polygon(polygon) = &self.profile {
+            check_profile(node, polygon)?;
+        }
+        let invalid =
+            |parameter, requirement| GraphError::InvalidParameter { node, parameter, requirement };
+        let [z, from, to, lipschitz] =
+            [self.centre_z, self.from, self.to, self.lipschitz].map(number);
+        let (z, from, to, lipschitz) = (z?, from?, to?, lipschitz?);
+        for (parameter, value) in
+            [("centre_z", z), ("from", from), ("to", to), ("lipschitz", lipschitz)]
+        {
+            if !value.is_finite() {
+                return Err(invalid(parameter, Requirement::Finite));
+            }
+        }
+        if from >= to {
+            return Err(GraphError::EmptyRange { node, lower: "from", upper: "to" });
+        }
+        if to - from > core::f64::consts::TAU {
+            return Err(invalid("to", Requirement::AtMostATurn));
+        }
+        if lipschitz < 1.0 {
+            return Err(invalid("lipschitz", Requirement::AtLeastOne));
+        }
+        Ok(())
     }
 }
 

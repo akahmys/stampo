@@ -9,11 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: A1, differences (`Difference`, ADR-0012 amended), against max(box, −cylinder)
-  of their closed forms at every voxel, tiles met by tiles left to the background, and
-  sources by the operand deciding.
-- **Next**: M1's acceptance as planned and approved: A2, the scroll node for the volute;
-  A3, the impeller with curved blades and the volute, as templates, output as SDF and STL. The
+- **Done**: A2, scrolls (`Scroll`, ADR-0012 amended): a full turn unscaled is its
+  revolution, and a growing circle turned three quarters its closed form's field, at every
+  voxel of a box holding the band. M1's sweeps are in, as ruled surfaces and scrolls.
+- **Next**: M1's acceptance as planned and approved: A3, the impeller with curved blades
+  and the volute, as templates, output as SDF and STL. The
   representability flags moved to M3, with the first SDF-only node (ADR-0013). After M1:
   the pin moved to brodo's v0.4.0 tag, a small release with `SDF_KEY` asked of brodo by
   the owner, stampo's SDF shown to meet brodo's convention, and Hermite output
@@ -47,7 +47,7 @@ History is in git.
     fail: replaced by one reading only scalars wrongly.
   - The difference's plan worked out that a box of ±12 less a cylinder of radius 6 had
     tiles meeting tiles; the test's count of them, 0, showed neither had: enlarged.
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 
