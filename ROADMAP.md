@@ -41,13 +41,8 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - The expression plan wrote expressions back fully parenthesized, which nests past the
-    reader's own limits: the fuzzer found it in seconds. Now written back as read.
-  - A planned break of the evaluator scaled both shapes it compared alike, so could not
-    fail: replaced by one reading only scalars wrongly.
-  - The difference's plan worked out that a box of ±12 less a cylinder of radius 6 had
-    tiles meeting tiles; the test's count of them, 0, showed neither had: enlarged.
-- **Units since the last retrospective**: 5 (at most 5)
+  - none
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 

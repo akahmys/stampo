@@ -93,3 +93,10 @@ showed needed; and a box that lost the thickness hidden by leaves rounded up. Th
 and the last are what ADR-0023 already asks to work out first; the second is answered by
 spikes measuring the failure their decision prevents (ADR-0023). Refactoring shared the
 walk from a path node to its meridian, which the thickening's box repeated.
+
+## Amendment (2026-10-25, the sixth retrospective)
+
+Its three lines: the expression language written back fully parenthesized, past its own
+limits, which the fuzzer found as T6 means; a break both sides of a comparison shared,
+answered by breaking one side only (ADR-0022); and a precondition worked out wrongly,
+which the test's own count caught as T9 means. Refactoring shared the lookup of a law node.
