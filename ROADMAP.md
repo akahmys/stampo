@@ -15,13 +15,15 @@ History is in git.
   format written for another program is read by its published specification (TESTING.md
   T12, ADR-0016). No refactoring: the duplication found is `decode`, the same in two test
   binaries, which refactoring leaves alone (PLANNING.md §7); production code was not
-  searched for it by any tool.
-- **Next**: M1's closing: the input boundary reviewed, every fuzz target 900 s, version
-  0.2.0, and the owner's acceptance. The
+  searched for it by any tool. M1's input boundary reviewed (TESTING.md T10, ADR-0024): a
+  formula takes at most 1024 operands, a curve or a law degree 25 at most, and the region
+  budget counts a shape once per path from the root, a union's repeat once; each shown by
+  a test that failed without its fix. Each fuzz target ran 900 s with no finding
+  (2026-10-26): `read_graph` 91.6 million runs, 99 of its corpus's 6695 inputs read as
+  accepted; `parse_expression` 79.7 million runs, 2888 of 5060 accepted.
+- **Next**: M1's closing: the owner's acceptance, then version 0.2.0. The
   representability flags moved to M3, with the first SDF-only node (ADR-0013). After M1:
-  the pin moved to brodo's v0.4.0 tag, a small release with `SDF_KEY` asked of brodo by
-  the owner, stampo's SDF shown to meet brodo's convention, and Hermite output
-  (ADR-0020).
+  Hermite output (ADR-0020).
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
 - **brodo** (checked 2026-10-26): pinned at its tag v0.5.0, commit `67a037c`, closing its
@@ -47,7 +49,11 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+  - T11 was approved as every written part checked at its minimum; the impeller, its
+    blades thin at their edges by design, reported them: narrowed to parts declaring a wall.
+  - The budget's chain test was worked out as nine links reaching the cylinder by ten
+    paths; measured nine, the first union's repeat counting once: ten links.
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 
@@ -78,8 +84,8 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
 - [x] The source-node field (ARCHITECTURE.md §5.2)
 - [x] Templates (ARCHITECTURE.md §4.2)
 - [x] Retrospective and refactoring (PLANNING.md §7)
-- [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
-- [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
+- [x] The input boundary reviewed (TESTING.md T10, ADR-0024)
+- [x] Every fuzz target 900 s with no finding (TESTING.md T6)
 - [ ] **Accepted when** the example impeller with curved blades and a volute casing are
       written as templates, and output as SDF and STL
 
