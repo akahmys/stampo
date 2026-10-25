@@ -8,6 +8,10 @@ use crate::graph::NodeId;
 
 /// The longest name a scalar may have, in bytes.
 pub const MAX_NAME: usize = 64;
+/// The most operands a formula may have: each it uses is a name, one of its expression's
+/// tokens, so more could not all be used. It bounds the check that no two share a name,
+/// which compares each pair (TESTING.md T10).
+pub const MAX_OPERANDS: usize = crate::expr::MAX_TOKENS;
 
 /// A single number a node holds: written out, or the value of a scalar node added before.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -115,6 +119,14 @@ impl Formula {
     #[must_use]
     pub fn operands(&self) -> &[NodeId] {
         &self.operands
+    }
+
+    pub(crate) const fn check(&self, node: NodeId) -> Result<(), GraphError> {
+        let count = self.operands.len();
+        if count > MAX_OPERANDS {
+            return Err(GraphError::TooManyOperands { node, count, most: MAX_OPERANDS });
+        }
+        Ok(())
     }
 
     /// Its value, given each operand's name and value: every name the expression uses must

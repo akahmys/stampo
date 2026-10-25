@@ -81,6 +81,16 @@ pub enum GraphError {
         /// How many it takes at least.
         minimum: usize,
     },
+    /// A node has more operands than it takes.
+    #[error("node {node}: {count} operands, more than {most}")]
+    TooManyOperands {
+        /// The node.
+        node: NodeId,
+        /// How many operands it has.
+        count: usize,
+        /// How many it takes at most.
+        most: usize,
+    },
     /// A profile has fewer vertices than it takes.
     #[error("node {node}: {count} vertices, fewer than {minimum}")]
     TooFewVertices {
@@ -111,6 +121,16 @@ pub enum GraphError {
         found: usize,
         /// How many there should be.
         expected: usize,
+    },
+    /// A curve's or a law's degree is above the highest taken.
+    #[error("node {node}: degree {degree}, more than {most}")]
+    DegreeTooHigh {
+        /// The node.
+        node: NodeId,
+        /// Its degree.
+        degree: u32,
+        /// The highest taken.
+        most: u32,
     },
     /// A curve's knot is less than the one before it.
     #[error("node {node}: knot {at} is less than the one before it")]

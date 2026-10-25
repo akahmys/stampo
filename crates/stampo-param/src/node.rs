@@ -79,7 +79,7 @@ impl Node {
             Self::Revolution(revolution) => revolution.check(id),
             Self::CircularPattern(pattern) => pattern.check(id, number),
             Self::Parameter(parameter) => parameter.check(id),
-            Self::Formula(_) => Ok(()),
+            Self::Formula(formula) => formula.check(id),
             Self::Composite(composite) => composite.check(id),
             Self::Difference(_) => Ok(()),
             Self::Scroll(scroll) => scroll.check(id, number),

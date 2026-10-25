@@ -1,6 +1,6 @@
 # ADR-0024: The input boundary is reviewed before each version
 
-- **Status**: Accepted
+- **Status**: Amended
 - **Date**: 2026-10-24
 
 ## Context
@@ -38,6 +38,24 @@ c2. Nothing; review only.
 **Chosen** by the owner (2026-10-24): a1 and a2, before each version and when a way of
 reading untrusted input is added; b, as written (TESTING.md T10); c1, the audit fails when
 stampo's normal build reaches `png`.
+
+## Amendment (2026-10-26, M1's review)
+
+Before 0.2.0 the passes were applied to what M1 added: expressions, scalars, composites,
+the new kinds of node and `read`. Each finding was measured in the dev profile, and the
+human decided its fix as proposed:
+
+- A formula's operands had no bound, and the check that no two share a name compares each
+  pair: 99 999 of them, 6.7 MB, took 9.8 s to read. A formula takes at most
+  `MAX_OPERANDS`, its expression's most tokens, 1024, since each name it uses is a token.
+- A curve's and a law's degree was bounded only by their points, and a point costs the
+  degree squared: 20 ms at degree 3000, so about 20 s a point near the reader's 100 000.
+  The degree is at most `MAX_DEGREE`, 25.
+
+A thickening's or a scroll's Lipschitz constant has no upper bound; a large one makes
+every region of its box a leaf (at 1 mm, a scroll's 509 leaves became 972 at L = 100 and
+at 10⁶), which the region budget still bounds. Recorded, not prevented: that budget allows
+2²² leaves, about 8 GiB, whatever L is.
 
 ## Consequences
 

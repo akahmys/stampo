@@ -4,8 +4,8 @@
 use std::error::Error;
 
 use stampo_param::{
-    CircularPattern, Cylinder, ExprErrorKind, Formula, Graph, GraphError, Kind, Node, Parameter,
-    Requirement, Value, canonical, read,
+    CircularPattern, Cylinder, ExprErrorKind, Formula, Graph, GraphError, Kind, MAX_OPERANDS, Node,
+    Parameter, Requirement, Value, canonical, read,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -71,6 +71,29 @@ fn each_refusal_names_the_node_and_what_is_wrong() -> Result<(), BoxError> {
         let refused = graph.add(Node::Parameter(Parameter::new(name, 1.0)));
         assert!(matches!(refused, Err(GraphError::InvalidName { .. })), "{name:?}: {refused:?}");
     }
+    Ok(())
+}
+
+/// A formula takes as many operands as its expression has tokens, and refuses one more
+/// before their names are compared pairwise (TESTING.md T10): 99 999 of them took 9.8 s to
+/// read (2026-10-26).
+#[test]
+fn a_formula_takes_at_most_its_tokens_in_operands() -> Result<(), BoxError> {
+    let mut graph = Graph::new();
+    let mut operands = Vec::new();
+    for k in 0..=MAX_OPERANDS {
+        operands.push(graph.add(Node::Parameter(Parameter::new(&format!("a{k}"), 1.0)))?);
+    }
+    let most = operands.iter().skip(1).copied().collect();
+    let one_more = operands;
+    let at = graph.len();
+    let refused = graph.add(Node::Formula(Formula::new("f", "a0", one_more)?));
+    assert!(
+        matches!(&refused, Err(GraphError::TooManyOperands { node, count, most }) if node.to_string() == format!("#{at}") && *count == MAX_OPERANDS + 1 && *most == MAX_OPERANDS),
+        "{refused:?}"
+    );
+    let taken = graph.add(Node::Formula(Formula::new("f", "a1", most)?))?;
+    assert_eq!(graph.number(Value::Scalar(taken))?.to_bits(), 1.0_f64.to_bits());
     Ok(())
 }
 

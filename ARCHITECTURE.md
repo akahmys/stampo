@@ -98,7 +98,7 @@ is added, and a lookup by an id the graph does not hold is an error, not an inde
 Each node makes one kind of thing (`Kind`): a solid, with a signed distance, a plane
 curve, a law, a map, a path, a curve in space, or a surface; `Graph::add` refuses an operand of a kind its node does not take
 (`GraphError::WrongKind`). A curve is a NURBS: a degree, knots, control points and their
-weights, checked when added (degree at least 1, as many knots as points and degree plus
+weights, checked when added (degree from 1 to 25, as many knots as points and degree plus
 one, knots finite and never decreasing over a domain of some length, weights finite and
 positive). Weights make conics exact; `Curve::circle` and `Curve::polyline` build the
 usual ones. A law is a scalar NURBS of its parameter, checked as a curve is, its values
@@ -137,7 +137,8 @@ A node's single numbers (a cylinder's radius and range in z, an extrusion's rang
 pattern's count, a thickening's Lipschitz constant) are values (`Value`): a number, or a
 scalar node added before, which `Node::operands` lists after its other operands. A scalar
 is a parameter (`Parameter`, a name and its value) or a formula (`Formula`, a name and an
-expression of ADR-0027 whose names are its operand scalars'); names are a letter or `_`
+expression of ADR-0027 whose names are its operand scalars', at most 1024 of them, as
+many as its tokens, ADR-0024); names are a letter or `_`
 then letters, digits and `_`, at most 64 bytes, never `pi` or a function's. The graph finds
 a scalar's value when it is added, and a node's checks apply to its values as found, so
 that a refusal names the node using the value (`Graph::number`, `Graph::copies`). Lists of

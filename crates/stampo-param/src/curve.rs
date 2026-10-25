@@ -5,6 +5,10 @@
 use crate::error::{GraphError, Requirement};
 use crate::graph::NodeId;
 
+/// The highest degree a curve or a law may have: evaluating a point blends the degree
+/// squared, so an untrusted degree is bounded before any point is found (TESTING.md T10).
+pub const MAX_DEGREE: u32 = 25;
+
 /// A plane NURBS curve. Its parameter runs from its first knot to its last.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Curve {
@@ -112,7 +116,7 @@ impl Curve {
     }
 }
 
-/// Checks what a curve and a law share: the degree at least 1, at least its order of
+/// Checks what a curve and a law share: the degree from 1 to [`MAX_DEGREE`], at least its order of
 /// control points, `count`, as many knots as points and order, as many weights as points,
 /// knots and weights finite, weights positive, knots never decreasing over a domain of
 /// some length.
@@ -127,6 +131,9 @@ pub(crate) fn check_spline(
         |parameter, requirement| GraphError::InvalidParameter { node, parameter, requirement };
     if degree == 0 {
         return Err(invalid("degree", Requirement::Positive));
+    }
+    if degree > MAX_DEGREE {
+        return Err(GraphError::DegreeTooHigh { node, degree, most: MAX_DEGREE });
     }
     let order = usize::try_from(degree).unwrap_or(usize::MAX).saturating_add(1);
     if count < order {

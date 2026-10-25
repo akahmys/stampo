@@ -4,7 +4,8 @@
 use std::error::Error;
 
 use stampo_param::{
-    Curve, Graph, GraphError, Kind, Node, NodeId, Requirement, Union, canonical, read,
+    Curve, Graph, GraphError, Kind, Law, MAX_DEGREE, Node, NodeId, Requirement, Union, canonical,
+    read,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -63,6 +64,36 @@ fn each_refusal_names_what_is_wrong() {
         refused(line(vec![1.0; 5], vec![1.0; 3])),
         Some(GraphError::EmptyRange { node, lower: "first knot", upper: "last knot" })
     );
+}
+
+/// A clamped spline of `degree`, as few points as it takes.
+fn of_degree(degree: u32) -> (Vec<f64>, usize) {
+    let n = usize::try_from(degree).unwrap_or(usize::MAX) + 1;
+    let mut knots = vec![0.0; n];
+    knots.extend(vec![1.0; n]);
+    (knots, n)
+}
+
+/// A curve and a law take degree [`MAX_DEGREE`] and refuse one more before a point is
+/// blended (TESTING.md T10): a point at degree 3000 took 20 ms (2026-10-26).
+#[test]
+fn a_curve_and_a_law_take_at_most_the_highest_degree() -> Result<(), BoxError> {
+    for degree in [MAX_DEGREE, MAX_DEGREE + 1] {
+        let (knots, n) = of_degree(degree);
+        let points = (0..=degree).map(|k| [f64::from(k), 0.0]).collect();
+        let curve = add(Curve::new(degree, knots.clone(), points, vec![1.0; n]));
+        let law = Graph::new().add(Node::Law(Law::new(degree, knots, vec![1.0; n], vec![1.0; n])));
+        if degree == MAX_DEGREE {
+            curve?;
+            law?;
+        } else {
+            let node = Graph::new().add(Node::Law(Law::constant(1.0)))?;
+            let error = Some(GraphError::DegreeTooHigh { node, degree, most: MAX_DEGREE });
+            assert_eq!(curve.err(), error);
+            assert_eq!(law.err(), error);
+        }
+    }
+    Ok(())
 }
 
 #[test]
