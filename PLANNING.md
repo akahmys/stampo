@@ -106,7 +106,7 @@ A unit of work that looks back, then tidies up (ADR-0004). It is due:
   units: `scripts/audit/retrospective.py` fails the audit, so the next unit is the
   retrospective;
 - for refactoring alone, when a unit leaves duplication behind, or a test binary takes
-  more than 10 s in the dev profile (stampo's crates unoptimized, its dependencies
+  more than 10 s in the dev profile (stampo's crates at opt-level 1, its dependencies
   optimized), on which the audit fails.
 
 1. **The retrospective** sets what happened since the last one against the rules: every

@@ -100,3 +100,14 @@ Its three lines: the expression language written back fully parenthesized, past 
 limits, which the fuzzer found as T6 means; a break both sides of a comparison shared,
 answered by breaking one side only (ADR-0022); and a precondition worked out wrongly,
 which the test's own count caught as T9 means. Refactoring shared the lookup of a law node.
+
+## Amendment (2026-10-25, stampo's crates at opt-level 1)
+
+M1's acceptance, an impeller of seven thickened blades evaluated at 1 mm, took 16.4 s in
+the dev profile with stampo's crates unoptimized, past R5's 10 s; 2.0 s at opt-level 1,
+1.5 s at 2, 0.78 s in release (2026-10-25, load averages near 20). The human decided that
+the dev profile builds stampo and stampo-param at opt-level 1. Debug assertions stay on,
+the profile's own, and with them overflow checks: the build commands showed
+`opt-level=1` and `debug-assertions=on` for both crates, and an addition of 1 to 255 as
+a `u8` panicked with "overflow" in a test of stampo. Not taken: a coarser acceptance, too
+coarse for 2 mm blades, or a test ignored in debug, which TESTING.md T1 does not allow.

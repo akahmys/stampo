@@ -54,7 +54,13 @@ dbg_macro = "deny"                      # Rule 18
 print_stdout = "deny"                   # Rule 18
 print_stderr = "deny"                   # Rule 18
 
-# Dependencies are optimized in the dev profile, stampo's own crates not: their tests stay
-# in debug, with overflow checks and debug assertions (ADR-0004).
+# Dependencies are optimized in the dev profile, stampo's own crates lightly: their tests
+# keep overflow checks and debug assertions, the profile's own (ADR-0004).
 [profile.dev.package."*"]
 opt-level = 2
+
+[profile.dev.package.stampo]
+opt-level = 1
+
+[profile.dev.package.stampo-param]
+opt-level = 1
