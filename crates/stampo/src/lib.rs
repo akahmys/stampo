@@ -536,10 +536,7 @@ fn thickening_box(graph: &Graph, t: &Thickening) -> Result<Box2, EvalError> {
 
 /// The thickening node `t`'s surface and law.
 fn thickening<'g>(graph: &'g Graph, t: &Thickening) -> Result<(Ruled<'g>, &'g Law), EvalError> {
-    let Node::Law(law) = graph.get(t.law())? else {
-        return Err(EvalError::WrongKind { node: t.law(), expected: Kind::Law });
-    };
-    Ok((Ruled::of(graph, t.surface())?, law))
+    Ok((Ruled::of(graph, t.surface())?, law::of(graph, t.law())?))
 }
 
 /// The meridians of a ruled surface node's two paths.

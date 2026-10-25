@@ -37,14 +37,6 @@ enum Shape<'g> {
     Curve(&'g Curve, f64),
 }
 
-/// The law node `id`.
-fn law_of(graph: &Graph, id: stampo_param::NodeId) -> Result<&Law, EvalError> {
-    let Node::Law(law) = graph.get(id)? else {
-        return Err(EvalError::WrongKind { node: id, expected: Kind::Law });
-    };
-    Ok(law)
-}
-
 impl<'g> Scrolled<'g> {
     pub(crate) fn new(graph: &'g Graph, s: &'g Scroll) -> Result<Self, EvalError> {
         let profile = match s.profile() {
@@ -60,8 +52,8 @@ impl<'g> Scrolled<'g> {
         let (from, to) = (from?, to?);
         Ok(Self {
             profile,
-            centre_rho: law_of(graph, s.centre_rho())?,
-            scale: law_of(graph, s.scale())?,
+            centre_rho: law::of(graph, s.centre_rho())?,
+            scale: law::of(graph, s.scale())?,
             centre_z: graph.number(s.centre_z())?,
             from,
             range: to - from,

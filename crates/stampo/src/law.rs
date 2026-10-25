@@ -2,11 +2,23 @@
 //! algorithm on homogeneous values, (w·v, w), shared with curves, then the division by the
 //! weight.
 
-use stampo_param::Law;
+use stampo_param::{Graph, Kind, Law, Node, NodeId};
 
 use crate::curve::{Spline, de_boor};
 use crate::error::EvalError;
 use crate::scalar::Scalar;
+
+/// The law node `id` of `graph`.
+///
+/// # Errors
+///
+/// [`EvalError::WrongKind`] if `id` is not a law.
+pub(crate) fn of(graph: &Graph, id: NodeId) -> Result<&Law, EvalError> {
+    let Node::Law(law) = graph.get(id)? else {
+        return Err(EvalError::WrongKind { node: id, expected: Kind::Law });
+    };
+    Ok(law)
+}
 
 /// The value of `law` at parameter `t`, clamped to its first and last knot.
 ///
