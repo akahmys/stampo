@@ -27,6 +27,12 @@ APPLICATIONS = []
 # `stampo-param` reads serialized graphs (`stampo_param::read`), fuzzed by `read_graph`.
 UNTRUSTED_INPUT = ["stampo-param"]
 
+# Git dependencies pinned by a release tag, `vX.Y.Z`, not a rev (Rule 13, ADR-0005): each
+# asks its users to, so that crates in one process share one copy of its types; cargo tells
+# a tag from a rev of the same commit apart (measured 2026-10-25).
+# - brodo: its ADR-0040.
+TAG_PINNED = ["brodo"]
+
 # The targets the project is built for (Rule 12). Adding one is a claim that it is.
 TARGETS = ["aarch64-apple-darwin", "x86_64-unknown-linux-gnu"]
 

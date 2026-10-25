@@ -6,7 +6,7 @@
 ## 1. A unit of work
 
 1. **Start** by reading [ROADMAP.md](ROADMAP.md) §1 (status). `AGENTS.md` is already loaded.
-   Then compare brodo's remote `HEAD` with the pinned `rev`; if it moved, read its
+   Then compare brodo's remote `HEAD` with the pinned commit; if it moved, read its
    ROADMAP.md §1, CHANGELOG.md and ADR index, its documents only, and record in ROADMAP.md
    §1 what bears on stampo (ADR-0011).
 2. **Size** a unit as about one test made to pass.

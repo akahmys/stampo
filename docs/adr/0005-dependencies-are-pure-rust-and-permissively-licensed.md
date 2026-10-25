@@ -45,3 +45,15 @@ The human decided:
 - NCSA, a permissive licence, joined `deny.toml`'s allow-list.
 - The audit runs `cargo deny check licenses` on `fuzz/` as well, its own workspace, which
   `cargo deny check` on the workspace never reached; before NCSA joined, it failed there.
+
+## Amendment (2026-10-25, release tags)
+
+brodo asks its users to pin a release tag (its ADR-0040). Measured (2026-10-25): cargo
+takes brodo pinned by `tag = "v0.5.0"` and by the full `rev` of the commit that tag names
+as two crates, `cargo tree -d` listing both, and a `GridMeta` from one is refused where the
+other's is expected (E0308, Rust 1.98.1); so a user pinning the tag could not use stampo's
+grids. The human decided that a git dependency whose project asks its users to pin a
+release tag, named in `scripts/audit/project.py`'s `TAG_PINNED`, is pinned by `vX.Y.Z`
+alone; `Cargo.lock` keeps the full commit the tag resolved to, so the same lock file is
+still the same source. `scripts/audit/workspace.py` checks the form and the lock: with
+brodo pinned by a tag the lock did not hold, by `main`, or by a branch, it failed.
