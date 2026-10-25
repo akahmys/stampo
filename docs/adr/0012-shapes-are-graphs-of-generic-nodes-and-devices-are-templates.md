@@ -173,3 +173,12 @@ its parameter nodes then its root, evaluating as its root; overrides by name ove
 defaults. Reporting which composite a source lies in waits until M1's acceptance needs it.
 Measured (2026-10-25): a ring of pins expanded with its defaults, and with two overridden,
 froze to the bytes of the rings built by hand with those values.
+
+## Amendment (2026-10-25, difference)
+
+For M1's volute casing, a wall, the human decided as planned on a difference node, a solid
+less another, its field max(a, −b), the booleans' min / max of ARCHITECTURE.md §5.1. Its
+grids are joined as a union's are, by one function for both. Measured (2026-10-25): a box
+less a cylinder through it equalled max(box, −cylinder) of their closed forms at every
+voxel of a box holding both, where the box's tiles met the cylinder's and were left to
+the background, and its sources were the operand deciding each voxel.

@@ -165,7 +165,9 @@ inside the solid. The cylinder is the extrusion of a disc, and both share one fo
 axial excess joined by max where both are negative, and by length elsewhere.
 
 A node's operands are nodes added before it, listed by `Node::operands`. A union takes two
-operands or more; one id may appear more than once. A circular pattern takes one operand
+operands or more; one id may appear more than once. A difference (`Difference`) takes a
+solid and a solid taken out of it, its field the larger of the first's and the negation of
+the second's. A circular pattern takes one operand
 and a count of copies, one or more, copy k turned about z by 2πk/count, anticlockwise seen
 from +z.
 
@@ -246,7 +248,7 @@ caching, comparison and differentiation.
 | :--- | :--- |
 | Voxels | an f32 narrow-band SDF, the band ±`band` voxels (3 by default), with tiles; voxel `i` sampled at its centre, (i + ½)·h in world coordinates, as `colino` samples; values are world distances clamped to ±`band`·h |
 | Narrow band | each leaf-sized region is classified by the distance φ(c) at its centre c and the distance R from c to its farthest sample: φ(c) ≤ −(band·h + R) is a tile inside, φ(c) ≥ band·h + R the background, anything else a leaf. It holds for any φ that changes no faster than the distance (a true SDF) (ADR-0016); a thickening's φ, which may change up to its declared Lipschitz constant L times as fast, is classified with L·R in place of R (ADR-0028) |
-| Booleans | min / max per leaf; the operation consumes its first operand and joins the other's leaves and tiles into it: a leaf where the first holds the background, its tile split where the other has a leaf, a tile where it holds the background. Operands hold leaves and leaf-sized tiles only; a larger tile is a typed error naming it |
+| Booleans | min / max per leaf; the operation consumes its first operand and joins the other's leaves and tiles into it. A union makes a leaf where the first holds the background, splits its tile where the other has a leaf, and makes a tile where it holds the background. A difference, max(a, −b), leaves the first's background as it is, splits its tile where the other has a leaf, and leaves to the background a tile of it where the other has a tile (split, then the leaf removed). A voxel's source is the operand whose value decides it, the first on a tie. Operands hold leaves and leaf-sized tiles only; a larger tile is a typed error naming it |
 | Offset and smoothing | dilate the topology, then redistance by fast sweeping; after which operations to redistance is a stated policy (Q3) |
 | Implicit functions and lattices | rasterized into the narrow band; a lattice's beams are binned per leaf first, then processed leaf by leaf |
 | Parametric surface → SDF | the closest point found numerically, then the thickness distribution applied |

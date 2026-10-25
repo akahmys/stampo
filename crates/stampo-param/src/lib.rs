@@ -18,8 +18,8 @@ pub use expr::{ExprError, ExprErrorKind, Expression};
 pub use graph::{Graph, NodeId};
 pub use law::Law;
 pub use node::{
-    CircularPattern, Cylinder, Extrusion, Kind, MIN_PROFILE_VERTICES, MeridionalMap, Node, OnMap,
-    Profile, Revolution, Ruled, Thickening, Union,
+    CircularPattern, Cylinder, Difference, Extrusion, Kind, MIN_PROFILE_VERTICES, MeridionalMap,
+    Node, OnMap, Profile, Revolution, Ruled, Thickening, Union,
 };
 pub use scalar::{Formula, Parameter, Value};
 pub use template::{Composite, Template, instantiate};

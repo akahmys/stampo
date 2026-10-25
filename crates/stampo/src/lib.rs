@@ -145,6 +145,10 @@ pub(crate) fn layers(
                 }
                 grid
             }
+            Node::Difference(d) => {
+                let from = take(&mut grids, &mut uses, (d.from(), bits))?;
+                csg::difference(from, &take(&mut grids, &mut uses, (d.minus(), bits))?)?
+            }
         };
         grids.insert((id, bits), grid);
     }
@@ -169,7 +173,8 @@ fn tag(
         | Node::Ruled(_)
         | Node::Parameter(_)
         | Node::Formula(_)
-        | Node::Composite(_) => Ok(Tag::Off),
+        | Node::Composite(_)
+        | Node::Difference(_) => Ok(Tag::Off),
         Node::Cylinder(_) | Node::Extrusion(_) | Node::Revolution(_) | Node::Thickening(_)
             if sourced =>
         {
@@ -198,6 +203,7 @@ fn parts(graph: &Graph, id: NodeId, node: &Node, angle: f64) -> Result<Vec<Insta
         | Node::Formula(_)
         | Node::Thickening(_) => Vec::new(),
         Node::Union(union) => union.operands().iter().map(|id| (*id, angle.to_bits())).collect(),
+        Node::Difference(d) => vec![(d.from(), angle.to_bits()), (d.minus(), angle.to_bits())],
         Node::Composite(composite) => {
             vec![(composite.root().ok_or(GraphError::UnknownNode(id))?, angle.to_bits())]
         }
@@ -327,7 +333,8 @@ fn shape_bounds(
         | Node::Ruled(_)
         | Node::Parameter(_)
         | Node::Formula(_)
-        | Node::Composite(_) => return Ok(None),
+        | Node::Composite(_)
+        | Node::Difference(_) => return Ok(None),
     };
     Ok(Some(raster::Bounds {
         lo: [lo[0] - band, lo[1] - band, z_min - band],
@@ -404,7 +411,8 @@ fn rasterize_shape(
         | Node::Ruled(_)
         | Node::Parameter(_)
         | Node::Formula(_)
-        | Node::Composite(_) => Err(EvalError::NotASolid { node: id }),
+        | Node::Composite(_)
+        | Node::Difference(_) => Err(EvalError::NotASolid { node: id }),
     }
 }
 

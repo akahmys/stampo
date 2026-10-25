@@ -26,6 +26,8 @@ pub(crate) enum Edit {
     Split(Coord),
     /// A leaf-sized tile where there was the background.
     AddTile(Coord),
+    /// The leaf holding the voxel removed, the background left.
+    Deactivate(Coord),
 }
 
 /// Applies `edits` in order.
@@ -34,6 +36,7 @@ pub(crate) fn apply(e: &mut TopologyEditor<'_>, edits: &[Edit]) -> Result<(), Tr
         Edit::Activate(o) => e.activate(o).map(|_| ()),
         Edit::Split(o) => e.split_tile(o),
         Edit::AddTile(o) => e.add_tile(TileLevel::Lower, o),
+        Edit::Deactivate(o) => e.deactivate(o).map(|_| ()),
     })
 }
 

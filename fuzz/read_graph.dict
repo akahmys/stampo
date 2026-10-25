@@ -16,6 +16,8 @@
 "{\"Parameter\":{\"name\":"
 "{\"Formula\":{\"name\":"
 "{\"Composite\":{\"template\":"
+"{\"Difference\":{\"from\":"
+",\"minus\":"
 ",\"parameters\":["
 ",\"root\":"
 ",\"text\":"

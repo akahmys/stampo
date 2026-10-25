@@ -61,6 +61,8 @@ pub enum Node {
     Formula(Formula),
     /// A template's subgraph, as one node.
     Composite(Composite),
+    /// One solid with another taken out.
+    Difference(Difference),
 }
 
 impl Node {
@@ -77,6 +79,7 @@ impl Node {
             Self::Parameter(parameter) => parameter.check(id),
             Self::Formula(_) => Ok(()),
             Self::Composite(composite) => composite.check(id),
+            Self::Difference(_) => Ok(()),
             Self::Curve(curve) => curve.check(id),
             Self::Law(law) => law.check(id),
             Self::MeridionalMap(map) => check_operands(id, &map.meridian),
@@ -103,7 +106,8 @@ impl Node {
             | Self::OnMap(_)
             | Self::Ruled(_)
             | Self::Thickening(_)
-            | Self::Composite(_) => None,
+            | Self::Composite(_)
+            | Self::Difference(_) => None,
         }
     }
 
@@ -117,7 +121,8 @@ impl Node {
             | Self::Revolution(_)
             | Self::CircularPattern(_)
             | Self::Thickening(_)
-            | Self::Composite(_) => Kind::Solid,
+            | Self::Composite(_)
+            | Self::Difference(_) => Kind::Solid,
             Self::Curve(_) => Kind::Curve,
             Self::Law(_) => Kind::Law,
             Self::MeridionalMap(_) => Kind::Map,
@@ -160,7 +165,7 @@ impl Node {
                     Kind::Curve
                 }
             }
-            Self::Union(_) | Self::Curve(_) | Self::Law(_) => Kind::Solid,
+            Self::Union(_) | Self::Curve(_) | Self::Law(_) | Self::Difference(_) => Kind::Solid,
         }
     }
 
@@ -187,7 +192,8 @@ impl Node {
             | Self::Ruled(_)
             | Self::Thickening(_)
             | Self::Parameter(_)
-            | Self::Formula(_) => return Ok(()),
+            | Self::Formula(_)
+            | Self::Difference(_) => return Ok(()),
             Self::Composite(composite) => {
                 for operand in composite.parameters() {
                     if !matches!(get(*operand), Some(Self::Parameter(_))) {
@@ -232,6 +238,7 @@ impl Node {
             Self::Thickening(thickening) => thickening.operands.to_vec(),
             Self::Formula(formula) => formula.operands().to_vec(),
             Self::Composite(composite) => composite.operands().to_vec(),
+            Self::Difference(difference) => difference.operands.to_vec(),
         };
         let values: Vec<NodeId> = match self {
             Self::Cylinder(c) => scalars(&[c.radius, c.z_min, c.z_max]),
@@ -247,7 +254,8 @@ impl Node {
             | Self::Ruled(_)
             | Self::Parameter(_)
             | Self::Formula(_)
-            | Self::Composite(_) => Vec::new(),
+            | Self::Composite(_)
+            | Self::Difference(_) => Vec::new(),
         };
         out.extend(values);
         out
@@ -390,6 +398,35 @@ impl MeridionalMap {
     pub const fn meridian(&self) -> NodeId {
         let [meridian] = self.meridian;
         meridian
+    }
+}
+
+/// The solid `from` with the solid `minus` taken out: its signed distance the larger of
+/// `from`'s and the negation of `minus`'s.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Difference {
+    operands: [NodeId; 2],
+}
+
+impl Difference {
+    /// `from` less `minus`, not yet checked.
+    #[must_use]
+    pub const fn new(from: NodeId, minus: NodeId) -> Self {
+        Self { operands: [from, minus] }
+    }
+
+    /// The solid taken from.
+    #[must_use]
+    pub const fn from(&self) -> NodeId {
+        let [from, _] = self.operands;
+        from
+    }
+
+    /// The solid taken out.
+    #[must_use]
+    pub const fn minus(&self) -> NodeId {
+        let [_, minus] = self.operands;
+        minus
     }
 }
 

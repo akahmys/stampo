@@ -9,11 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: T3, templates (`Template`, `instantiate`, `Composite`, ADR-0012 amended): a
-  ring of pins expanded, with its defaults and overridden, freezes to the bytes of the
-  ring built by hand; composites hash by their parameters and read back.
-- **Next**: M1's acceptance, planned first: the impeller with curved blades and a volute,
-  as templates, output as SDF and STL; the volute likely needs a generic sweep. The
+- **Done**: A1, differences (`Difference`, ADR-0012 amended), against max(box, −cylinder)
+  of their closed forms at every voxel, tiles met by tiles left to the background, and
+  sources by the operand deciding.
+- **Next**: M1's acceptance as planned and approved: A2, the scroll node for the volute;
+  A3, the impeller with curved blades and the volute, as templates, output as SDF and STL. The
   representability flags moved to M3, with the first SDF-only node (ADR-0013). After M1:
   the pin moved to brodo's v0.4.0 tag, a small release with `SDF_KEY` asked of brodo by
   the owner, stampo's SDF shown to meet brodo's convention, and Hermite output
@@ -45,7 +45,9 @@ History is in git.
     reader's own limits: the fuzzer found it in seconds. Now written back as read.
   - A planned break of the evaluator scaled both shapes it compared alike, so could not
     fail: replaced by one reading only scalars wrongly.
-- **Units since the last retrospective**: 3 (at most 5)
+  - The difference's plan worked out that a box of ±12 less a cylinder of radius 6 had
+    tiles meeting tiles; the test's count of them, 0, showed neither had: enlarged.
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 

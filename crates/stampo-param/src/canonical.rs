@@ -18,8 +18,8 @@ use crate::error::{GraphError, Limit};
 use crate::graph::{Graph, NodeId};
 use crate::law::Law;
 use crate::node::{
-    CircularPattern, Cylinder, Extrusion, MeridionalMap, Node, OnMap, Profile, Revolution, Ruled,
-    Thickening, Union,
+    CircularPattern, Cylinder, Difference, Extrusion, MeridionalMap, Node, OnMap, Profile,
+    Revolution, Ruled, Thickening, Union,
 };
 use crate::scalar::{Formula, Parameter, Value};
 use crate::template::Composite;
@@ -146,7 +146,8 @@ fn within(document: &Document, limits: &ReadLimits) -> Result<(), GraphError> {
             | Entry::CircularPattern { .. }
             | Entry::Parameter { .. }
             | Entry::Formula { .. }
-            | Entry::Composite { .. } => {}
+            | Entry::Composite { .. }
+            | Entry::Difference { .. } => {}
         }
     }
     Ok(())
@@ -198,6 +199,7 @@ fn node(entry: Entry, id: NodeId) -> Result<Node, GraphError> {
                 .map_err(|error| GraphError::Expression { node: id, error })?,
         ),
         Entry::Union { operands } => Node::Union(Union::new(ids(operands))),
+        Entry::Difference { from, minus } => Node::Difference(Difference::new(at(from), at(minus))),
         Entry::Extrusion { profile: p, z_min, z_max } => {
             Node::Extrusion(Extrusion::of(read_profile(p), value(z_min), value(z_max)))
         }
@@ -255,6 +257,7 @@ enum Entry {
     Parameter { name: String, value: Bits },
     Formula { name: String, text: String, operands: Vec<u32> },
     Composite { template: String, parameters: Vec<u32>, root: u32 },
+    Difference { from: u32, minus: u32 },
 }
 
 /// A profile as written: its polygon, or its curve's canonical number.
@@ -397,6 +400,9 @@ fn entry(node: &Node, number: &BTreeMap<NodeId, u32>) -> Result<Entry, GraphErro
         },
         Node::Union(u) => Entry::Union { operands: n.ids(u.operands())? },
         Node::Composite(c) => n.composite(c)?,
+        Node::Difference(d) => {
+            Entry::Difference { from: n.id(&d.from())?, minus: n.id(&d.minus())? }
+        }
         Node::Extrusion(e) => Entry::Extrusion {
             profile: n.profile(e.profile())?,
             z_min: n.value(e.z_min())?,
