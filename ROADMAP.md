@@ -9,26 +9,24 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: A3, M1's acceptance test (`crates/stampo/tests/acceptance.rs`): a radial
-  impeller of seven backswept thickened blades and a volute casing, each a `Template`,
-  evaluated at 1 mm and written as SDF and STL to `out/m1/` by its ignored test; seven
-  blades counted, the casing's walls none thinner than 1.5, both meshes without a hole,
-  their hashes pinned and three cross-sections accepted as golden images by the owner.
-  Approved deviations from the plan: the impeller's room a slot through the passage's
-  upright inner wall, a full-height cut having left slivers; meshes checked for holes, an
-  edge of four triangles allowed where Surface Nets pinches, under 1 %; three sections in
-  place of one through both parts, which evaluated the impeller twice past 10 s.
-- **Next**: M1's closing:
-  retrospective, the input boundary reviewed, every fuzz target 900 s, version 0.2.0, and
-  the owner's acceptance. The
+- **Done**: M1's retrospective, the seventh: a template's part declaring a minimum wall is
+  checked by `thin_walls` when written as STL (TESTING.md T11, ADR-0025); a dependency's
+  output a plan relies on is verified before the plan (PLANNING.md §5, ADR-0023); each
+  format written for another program is read by its published specification (TESTING.md
+  T12, ADR-0016). No refactoring: the duplication found is `decode`, the same in two test
+  binaries, which refactoring leaves alone (PLANNING.md §7); production code was not
+  searched for it by any tool.
+- **Next**: M1's closing: the input boundary reviewed, every fuzz target 900 s, version
+  0.2.0, and the owner's acceptance. The
   representability flags moved to M3, with the first SDF-only node (ADR-0013). After M1:
   the pin moved to brodo's v0.4.0 tag, a small release with `SDF_KEY` asked of brodo by
   the owner, stampo's SDF shown to meet brodo's convention, and Hermite output
   (ADR-0020).
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
-- **brodo** (checked 2026-10-25): pinned at its tag v0.5.0, commit `67a037c`, its `HEAD`,
-  closing its P4, as it asks its users (its ADR-0040, ADR-0005). v0.4.0 brought Hermite
+- **brodo** (checked 2026-10-26): pinned at its tag v0.5.0, commit `67a037c`, closing its
+  P4, as it asks its users (its ADR-0040, ADR-0005); its `HEAD`, `3e4e08b`, changes only
+  its documents, splitting its P5 into colino's milestone and the formats' (P6). v0.4.0 brought Hermite
   data as a brodo format (its ADR-0032), which ADR-0020's implementation waited on; a small
   release is cut on a user's request.
   - stampo's SDF meets brodo's public SDF convention, version 1 (its ADR-0039,
@@ -49,13 +47,7 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - The acceptance's plan cut the impeller's room where it grazed the casing's shell and
-    left slivers 0.2 thick; `thin_walls` found them: a slot cut across the wall instead.
-  - The plan held each mesh edge shared by exactly two triangles; Surface Nets pinches
-    thin parts into edges of four: the check is for holes, odd counts.
-  - ADR-0016 held that stampo's transform, carrying h/2, matched colino's sampling; read
-    against brodo's public convention, the transform takes a voxel to its corner: fixed.
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
@@ -85,7 +77,7 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
 - [x] Minimum wall thickness check
 - [x] The source-node field (ARCHITECTURE.md §5.2)
 - [x] Templates (ARCHITECTURE.md §4.2)
-- [ ] Retrospective and refactoring (PLANNING.md §7)
+- [x] Retrospective and refactoring (PLANNING.md §7)
 - [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
 - [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
 - [ ] **Accepted when** the example impeller with curved blades and a volute casing are
