@@ -51,6 +51,12 @@ human decided its fix as proposed:
 - A curve's and a law's degree was bounded only by their points, and a point costs the
   degree squared: 20 ms at degree 3000, so about 20 s a point near the reader's 100 000.
   The degree is at most `MAX_DEGREE`, 25.
+- The region budget counted each shape instance once, but its grid is copied and combined
+  at each use: a union repeating one cylinder 10 000 times took 3.3 s, which 16 MiB of
+  repeats would make about 45 minutes, within any budget the cylinder fitted. A union now
+  evaluates a repeated operand once, and the budget counts each shape instance once per
+  path from the root to it, so a tree counts as before and a shape shared along a chain of
+  unions once per link.
 
 A thickening's or a scroll's Lipschitz constant has no upper bound; a large one makes
 every region of its box a leaf (at 1 mm, a scroll's 509 leaves became 972 at L = 100 and

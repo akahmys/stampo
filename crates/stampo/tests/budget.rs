@@ -1,5 +1,5 @@
 //! The evaluation's budget of leaf-sized regions (ARCHITECTURE.md §7): counted before
-//! anything is allocated, each shape instance once.
+//! anything is allocated, each shape instance once per path from the root to it.
 //!
 //! Worked out by hand for a cylinder of radius 10 from z = −6 to 14 at h = 0.5, its band
 //! 1.5: voxels −23 to 22 across, regions −3 to 2, six; −15 to 30 along z, regions −2 to 3,
@@ -43,6 +43,27 @@ fn a_shape_used_twice_is_counted_once() -> Result<(), BoxError> {
     let (mut graph, a) = cylinder(10.0)?;
     let twice = graph.add(Node::Union(Union::new(vec![a, a])))?;
     evaluate(&graph, twice, &settings(216)?)?;
+    Ok(())
+}
+
+/// A chain of unions, each of the cylinder and the union before it, copies and combines the
+/// cylinder's grid at every link (TESTING.md T10): ten links reach it by ten paths, the
+/// first union's two operands, both the cylinder, being one, so it counts 2160 regions. Counted once, ten thousand links took 3.3 s (2026-10-26) within any
+/// budget the cylinder fitted.
+#[test]
+fn a_shape_is_counted_once_per_path_to_it() -> Result<(), BoxError> {
+    let (mut graph, a) = cylinder(10.0)?;
+    let mut chain = a;
+    for _ in 0..10 {
+        chain = graph.add(Node::Union(Union::new(vec![a, chain])))?;
+    }
+    evaluate(&graph, chain, &settings(2160)?)?;
+    let refused = evaluate(&graph, chain, &settings(2159)?);
+    assert!(
+        matches!(refused, Err(EvalError::OverBudget { node, regions: 2160, most: 2159 }) if node == a),
+        "{:?}",
+        refused.err()
+    );
     Ok(())
 }
 

@@ -118,7 +118,7 @@ pub(crate) fn layers(
 ) -> Result<(Layers, Vec<Instance>), EvalError> {
     let root = (root, 0.0_f64.to_bits());
     let mut uses = uses(graph, root, settings)?;
-    within_budget(graph, &uses, settings)?;
+    within_budget(graph, root, &uses, settings)?;
     let (mut grids, mut table) = (BTreeMap::new(), Vec::new());
     let order: Vec<Instance> = uses.keys().copied().collect();
     for (id, bits) in order {
@@ -198,7 +198,7 @@ fn tag(
 }
 
 /// The instances a node turned by `angle` is the union of: its operands at the same angle,
-/// or a pattern's copies of its operand.
+/// each once however often a union repeats it, or a pattern's copies of its operand.
 fn parts(graph: &Graph, id: NodeId, node: &Node, angle: f64) -> Result<Vec<Instance>, EvalError> {
     Ok(match node {
         Node::Cylinder(_)
@@ -213,7 +213,11 @@ fn parts(graph: &Graph, id: NodeId, node: &Node, angle: f64) -> Result<Vec<Insta
         | Node::Formula(_)
         | Node::Thickening(_)
         | Node::Scroll(_) => Vec::new(),
-        Node::Union(union) => union.operands().iter().map(|id| (*id, angle.to_bits())).collect(),
+        Node::Union(union) => {
+            let mut seen = BTreeSet::new();
+            let operands = union.operands().iter().map(|id| (*id, angle.to_bits()));
+            operands.filter(|part| seen.insert(*part)).collect()
+        }
         Node::Difference(d) => vec![(d.from(), angle.to_bits()), (d.minus(), angle.to_bits())],
         Node::Composite(composite) => {
             vec![(composite.root().ok_or(GraphError::UnknownNode(id))?, angle.to_bits())]
@@ -271,22 +275,32 @@ fn take(
 }
 
 /// Refuses, before anything is allocated, an evaluation whose shapes would consider more
-/// leaf-sized regions in all than the settings allow: each shape instance counted once, in
-/// its turned box, as rasterizing it would.
+/// leaf-sized regions in all than the settings allow: each shape instance counted in its
+/// turned box, as rasterizing it would, once per path from `root` to it, since its grid is
+/// copied and combined along each (TESTING.md T10). An instance's users have higher ids,
+/// so walking the instances down from the highest finds each one's paths before its own.
 fn within_budget(
     graph: &Graph,
+    root: Instance,
     uses: &BTreeMap<Instance, usize>,
     settings: &Settings,
 ) -> Result<(), EvalError> {
-    let mut regions = 0_u64;
-    for (id, bits) in uses.keys() {
-        let Some(bounds) = shape_bounds(graph.get(*id)?, graph, settings)? else {
+    let (mut regions, mut paths) = (0_u64, BTreeMap::from([(root, 1_u64)]));
+    for &(id, bits) in uses.keys().rev() {
+        let through = paths.get(&(id, bits)).copied().unwrap_or(0);
+        let node = graph.get(id)?;
+        for part in parts(graph, id, node, f64::from_bits(bits))? {
+            let count = paths.entry(part).or_insert(0);
+            *count = count.saturating_add(through);
+        }
+        let Some(bounds) = shape_bounds(node, graph, settings)? else {
             continue;
         };
-        let turned = Rotation::about_z(f64::from_bits(*bits)).bounds(&bounds);
-        regions = regions.saturating_add(raster::region_count(*id, &turned, settings)?);
+        let turned = Rotation::about_z(f64::from_bits(bits)).bounds(&bounds);
+        let shape = raster::region_count(id, &turned, settings)?;
+        regions = regions.saturating_add(shape.saturating_mul(through));
         if regions > settings.max_regions() {
-            return Err(EvalError::OverBudget { node: *id, regions, most: settings.max_regions() });
+            return Err(EvalError::OverBudget { node: id, regions, most: settings.max_regions() });
         }
     }
     Ok(())
