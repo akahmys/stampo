@@ -16,16 +16,18 @@ History is in git.
   impeller with curved blades and a volute, as templates, for M1's acceptance.
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
-- **brodo** (checked 2026-10-24): pinned at `f27b1f2`, between v0.2.0 and v0.3.0; its
-  `HEAD` is `7b3d5ec`, v0.3.0 tagged 2026-10-22. Hermite data as a brodo format (its
-  ADR-0032) is in, unreleased, for its 0.4.0, which ADR-0020's implementation waits on.
-  `colino`'s `Mesh` gains a group per triangle (its ADR-0030); `colino` takes no STEP (its
-  ADR-0031).
-  - Waiting: the SDF's sampling convention (ADR-0016, ARCHITECTURE.md §5.1) follows
-    `colino`'s ADR-0027. In its P4, brodo decides whether the convention stays
-    `colino`'s implementation or becomes brodo's public convention, whoever produces the
-    SDF. If it becomes public, raising brodo's `rev` repoints the reference to it, and a
-    test shows that stampo's SDF meets the convention.
+- **brodo** (checked 2026-10-25): pinned at `f27b1f2`, between v0.2.0 and v0.3.0; its
+  `HEAD` is `a148f19`, v0.4.0 tagged 2026-10-25, closing its P3 with Hermite data as a
+  brodo format (its ADR-0032), which ADR-0020's implementation waited on. Its users now pin
+  a release tag, and a small release is cut on a user's request (its ADR-0040).
+  - The SDF's sampling convention (ADR-0016, ARCHITECTURE.md §5.1) is now brodo's public
+    convention, version 1, stated in its `docs/formats.md` §5, an SDF written to it
+    carrying `sdf.version` = `1` in `GridMeta::extra` (its ADR-0039). The key's constant,
+    `brodo::meta::SDF_KEY`, is unreleased, after v0.4.0. Moving the pin repoints the
+    reference to the convention, and a test shows stampo's SDF meets it.
+  - Unreleased too, and breaking for stampo when the pin passes it: `GridMeta` and
+    brodo's error enums become `#[non_exhaustive]`, `GridMeta` built by `GridMeta::new`;
+    `slice-png` off by default (its ADR-0035, ADR-0036).
 - **Unresolved problems**:
   - An error brodo raises while a node's grid is built does not name the node
     (ARCHITECTURE.md §7): no test makes brodo fail there yet.
