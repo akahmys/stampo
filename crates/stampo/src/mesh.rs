@@ -148,8 +148,10 @@ pub(crate) fn step(v: Coord, offset: Coord) -> Result<Coord, EvalError> {
     Ok(out)
 }
 
-/// A point in voxel indices, in world coordinates by the grid's transform.
+/// A point in voxel indices, voxel `i`'s sample at `i`, in world coordinates: the image of
+/// the point moved by ½ under the grid's transform, which takes a voxel's corner (brodo's
+/// SDF convention).
 pub(crate) fn world(meta: &GridMeta, index: [f64; 3]) -> [f64; 3] {
-    let [x, y, z] = index;
+    let [x, y, z] = index.map(|i| i + 0.5);
     meta.transform.map(|[a, b, c, t]| a * x + b * y + c * z + t)
 }

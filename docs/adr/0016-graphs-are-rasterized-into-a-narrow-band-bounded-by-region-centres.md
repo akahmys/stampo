@@ -24,6 +24,19 @@ kind of node.
   every sample of a tile or of the background is then clamped to the tile's or the
   background's value. A per-node classification was rejected: every node would need one.
 
+## Amendment (2026-10-26, brodo's convention)
+
+brodo made the narrow-band SDF's conventions public, version 1, in its `docs/formats.md`
+§5 (its ADR-0039, v0.5.0): the transform takes voxel v to its corner, and v is sampled at
+the image of v + ½, its centre. stampo's transform had carried the translation h/2, taking
+v to its centre, so a reader of the convention would have seen stampo's shapes h/2 off
+along each axis, though its values were sampled where the convention has them. The human
+decided that stampo meets the convention: its transform takes v to its corner, as
+`GridMeta::new` does, its grids carry `sdf.version` = `1`, and a mesh's vertices, found in
+voxel indices, move by ½ before the transform. Values, frozen bytes and golden images did
+not change. A test reads a cylinder's SDF by the convention alone, from its metadata and
+grid: removing the key, or the translation brought back, failed it.
+
 ## Consequences
 
 Any node whose φ is a true SDF is rasterized by the same code. A node whose φ is not (an

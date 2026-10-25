@@ -41,5 +41,5 @@ here (S1), and code with its version and file.
 | `crates/stampo/src/thickness.rs` | none: thickness as twice the depth on the medial axis, the medial axis as the discrete local maxima of the depth, derived here | the minimum wall thickness check |
 | `crates/stampo/src/unit.rs` | the definitions of the units (the inch as exactly 0.0254 m) | units of length |
 | `crates/stampo/src/transform.rs` | textbook geometry: a turn about an axis by its sine and cosine | turns, and turned boxes |
-| `crates/stampo/src/settings.rs` | colino's sampling at voxel centres (`crates/colino/src/convert.rs` at brodo's pinned version), as a convention only | settings and voxel centres |
+| `crates/stampo/src/settings.rs` | brodo's narrow-band SDF convention, version 1 (its `docs/formats.md` §5 at the pinned version, v0.5.0) | settings, voxel centres and the grid's metadata |
 | `crates/stampo/src/csg.rs` | brodo's `Topology::locate`, `TopologyEditor` and `par_update`, read in its source at the pinned version; its example `spheres.rs`, for the edits a union makes | the union of grids |

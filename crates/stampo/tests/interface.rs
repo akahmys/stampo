@@ -27,13 +27,16 @@ fn the_metadata_is_brodos_in_the_settings_unit_and_size() -> Result<(), BoxError
     Ok(())
 }
 
+/// By brodo's SDF convention the transform takes voxel v to its corner, v·h, and v + ½ to
+/// its centre, where it is sampled.
 #[test]
-fn the_transform_takes_a_voxel_to_its_centre() -> Result<(), BoxError> {
+fn the_transform_takes_a_voxel_to_its_corner_and_its_middle_to_its_centre() -> Result<(), BoxError>
+{
     let (graph, root) = graph()?;
     let meta = evaluate(&graph, root, &Settings::new(0.5, 3, Unit::Millimetre)?)?.meta;
-    let [x, y, z] = [0.0, -1.0, 3.0];
-    let centre = meta.transform.map(|[a, b, c, t]| a * x + b * y + c * z + t);
-    assert_eq!(centre.map(f64::to_bits), [0.25, -0.25, 1.75].map(f64::to_bits));
+    let map = |[x, y, z]: [f64; 3]| meta.transform.map(|[a, b, c, t]| a * x + b * y + c * z + t);
+    assert_eq!(map([0.0, -1.0, 3.0]).map(f64::to_bits), [0.0, -0.5, 1.5].map(f64::to_bits));
+    assert_eq!(map([0.5, -0.5, 3.5]).map(f64::to_bits), [0.25, -0.25, 1.75].map(f64::to_bits));
     Ok(())
 }
 
@@ -44,6 +47,7 @@ fn the_metadata_carries_the_graphs_hash_and_format() -> Result<(), BoxError> {
     let hash: String = graph_hash(&graph, root)?.iter().map(|b| format!("{b:02x}")).collect();
     assert_eq!(meta.extra.get("stampo.graph_hash"), Some(&hash));
     assert_eq!(meta.extra.get("stampo.format"), Some(&FORMAT.to_string()));
-    assert_eq!(meta.extra.len(), 2);
+    assert_eq!(meta.extra.get("sdf.version").map(String::as_str), Some("1"));
+    assert_eq!(meta.extra.len(), 3);
     Ok(())
 }

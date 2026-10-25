@@ -100,20 +100,24 @@ impl Settings {
         f64::from(self.band) * self.voxel_size
     }
 
-    /// The rows of the affine map from voxel index to world coordinates, voxel `i` at its
-    /// centre (i + ½)·h: brodo's `GridMeta::transform` for the grid evaluated.
+    /// The rows of the affine map from voxel index to world coordinates, brodo's
+    /// `GridMeta::transform` for the grid evaluated: voxel `i`'s corner at i·h, so that its
+    /// sample, at its centre, is the image of i + ½, (i + ½)·h, by brodo's SDF convention
+    /// (its `docs/formats.md` §5, ADR-0016).
     #[must_use]
     pub fn voxel_to_world(&self) -> [[f64; 4]; 3] {
-        let (h, half) = (self.voxel_size, self.voxel_size * 0.5);
-        [[h, 0.0, 0.0, half], [0.0, h, 0.0, half], [0.0, 0.0, h, half]]
+        let h = self.voxel_size;
+        [[h, 0.0, 0.0, 0.0], [0.0, h, 0.0, 0.0], [0.0, 0.0, h, 0.0]]
     }
 
     /// The metadata of a grid evaluated with these settings: named `sdf`, in their unit and
-    /// voxel size, voxel `i` at its centre, `extra` its free pairs.
-    pub(crate) fn meta(&self, extra: BTreeMap<String, String>) -> Result<GridMeta, EvalError> {
+    /// voxel size, voxel `i`'s corner at i·h, `extra` its free pairs and the key naming
+    /// brodo's SDF convention, `sdf.version`, at the version this brodo states.
+    pub(crate) fn meta(&self, mut extra: BTreeMap<String, String>) -> Result<GridMeta, EvalError> {
         let h = self.voxel_size;
         let mut meta = GridMeta::new("sdf", [h; 3], self.unit.symbol())?;
         meta.transform = self.voxel_to_world();
+        extra.insert(brodo::meta::SDF_KEY.to_owned(), brodo::meta::SDF_VERSION.to_owned());
         meta.extra = extra;
         meta.check()?;
         Ok(meta)
@@ -149,7 +153,7 @@ mod tests {
         let want = [0.25, -0.25, 1.75].map(f64::to_bits);
         assert_eq!(settings.centre([0, -1, 3]).map(f64::to_bits), want);
         let rows = settings.voxel_to_world();
-        let [x, y, z] = [0.0, -1.0, 3.0];
+        let [x, y, z] = [0.5, -0.5, 3.5];
         let mapped = rows.map(|[a, b, c, t]| a * x + b * y + c * z + t);
         assert_eq!(mapped.map(f64::to_bits), want);
         Ok(())

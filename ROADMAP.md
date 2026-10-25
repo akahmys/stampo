@@ -18,8 +18,7 @@ History is in git.
   upright inner wall, a full-height cut having left slivers; meshes checked for holes, an
   edge of four triangles allowed where Surface Nets pinches, under 1 %; three sections in
   place of one through both parts, which evaluated the impeller twice past 10 s.
-- **Next**: `sdf.version` written and stampo's SDF shown to meet brodo's convention; then
-  M1's closing:
+- **Next**: M1's closing:
   retrospective, the input boundary reviewed, every fuzz target 900 s, version 0.2.0, and
   the owner's acceptance. The
   representability flags moved to M3, with the first SDF-only node (ADR-0013). After M1:
@@ -32,11 +31,9 @@ History is in git.
   closing its P4, as it asks its users (its ADR-0040, ADR-0005). v0.4.0 brought Hermite
   data as a brodo format (its ADR-0032), which ADR-0020's implementation waited on; a small
   release is cut on a user's request.
-  - The SDF's sampling convention (ADR-0016, ARCHITECTURE.md §5.1) is brodo's public
-    convention, version 1, in its `docs/formats.md` §5: an SDF written to it carries
-    `sdf.version` = `1` in `GridMeta::extra`, the key `brodo::meta::SDF_KEY`, released in
-    v0.5.0 (its ADR-0039). Moving the pin repoints the reference to the convention, and a
-    test shows stampo's SDF meets it.
+  - stampo's SDF meets brodo's public SDF convention, version 1 (its ADR-0039,
+    `docs/formats.md` §5), carrying `sdf.version` = `1`; its transform now takes a voxel to
+    its corner (ADR-0016 amended), a test reading the SDF by the convention alone.
   - Moving to v0.5.0 broke only stampo's tests building `Slice` and `Image`, now by
     `Slice::new` and `Image::new` (its ADR-0035); every test, golden images included,
     passed unchanged otherwise.
@@ -53,7 +50,9 @@ History is in git.
     left slivers 0.2 thick; `thin_walls` found them: a slot cut across the wall instead.
   - The plan held each mesh edge shared by exactly two triangles; Surface Nets pinches
     thin parts into edges of four: the check is for holes, odd counts.
-- **Units since the last retrospective**: 1 (at most 5)
+  - ADR-0016 held that stampo's transform, carrying h/2, matched colino's sampling; read
+    against brodo's public convention, the transform takes a voxel to its corner: fixed.
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
