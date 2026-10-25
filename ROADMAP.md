@@ -9,11 +9,19 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: A2, scrolls (`Scroll`, ADR-0012 amended): a full turn unscaled is its
-  revolution, and a growing circle turned three quarters its closed form's field, at every
-  voxel of a box holding the band. M1's sweeps are in, as ruled surfaces and scrolls.
-- **Next**: M1's acceptance as planned and approved: A3, the impeller with curved blades
-  and the volute, as templates, output as SDF and STL. The
+- **Done**: A3, M1's acceptance test (`crates/stampo/tests/acceptance.rs`): a radial
+  impeller of seven backswept thickened blades and a volute casing, each a `Template`,
+  evaluated at 1 mm and written as SDF and STL to `out/m1/` by its ignored test; seven
+  blades counted, the casing's walls none thinner than 1.5, both meshes without a hole,
+  their hashes pinned and three cross-sections accepted as golden images by the owner.
+  Approved deviations from the plan: the impeller's room a slot through the passage's
+  upright inner wall, a full-height cut having left slivers; meshes checked for holes, an
+  edge of four triangles allowed where Surface Nets pinches, under 1 %; three sections in
+  place of one through both parts, which evaluated the impeller twice past 10 s.
+- **Next**: the brodo pin moved to v0.5.0's commit by its full rev (Rule 13), after
+  measuring whether cargo tells a rev from a tag of one commit apart; then M1's closing:
+  retrospective, the input boundary reviewed, every fuzz target 900 s, version 0.2.0, and
+  the owner's acceptance. The
   representability flags moved to M3, with the first SDF-only node (ADR-0013). After M1:
   the pin moved to brodo's v0.4.0 tag, a small release with `SDF_KEY` asked of brodo by
   the owner, stampo's SDF shown to meet brodo's convention, and Hermite output
@@ -44,8 +52,11 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - none
-- **Units since the last retrospective**: 0 (at most 5)
+  - The acceptance's plan cut the impeller's room where it grazed the casing's shell and
+    left slivers 0.2 thick; `thin_walls` found them: a slot cut across the wall instead.
+  - The plan held each mesh edge shared by exactly two triangles; Surface Nets pinches
+    thin parts into edges of four: the check is for holes, odd counts.
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 
@@ -69,7 +80,7 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
 
 ### M1 — Templates, curved blades, STL
 
-- [ ] Nodes: curves, distributions, the meridional map, thickening, solids of revolution,
+- [x] Nodes: curves, distributions, the meridional map, thickening, solids of revolution,
       sweeps
 - [x] STL output
 - [x] Minimum wall thickness check
