@@ -36,6 +36,7 @@ grep -E '^echo "\[' scripts/audit/verify_compliance.sh
 | `cargo fmt --all --check` | 10 |
 | `cargo tree … -i cc` per member and target | 12 |
 | test files in `src/` and `#[ignore]` reasons | T1 |
+| a test file that instantiates a template and writes STL calls `thin_walls` | T11 |
 | `scripts/audit/documents.py`, and `cargo doc` with warnings denied | AGENTS.md writing rules 1, 2, 6, and no `CLAUDE.md`; Rule 10 |
 | `cargo deny check` | 13 |
 | `cargo deny check licenses` on `fuzz/`, its own workspace | 13 |

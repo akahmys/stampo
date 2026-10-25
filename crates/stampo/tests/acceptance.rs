@@ -207,7 +207,9 @@ fn the_impeller_has_its_blades() -> Result<(), BoxError> {
     Ok(())
 }
 
-/// The casing's walls, 3 thick, have no medial voxel shallower than 1.5 / 2.
+/// The casing's walls, 3 thick, have no medial voxel shallower than 1.5 / 2 (TESTING.md T11).
+/// The impeller declares no minimum wall: its blades thin to 0.6 at their leading edges by
+/// design, under a voxel at 1 mm, so the check would report their edges.
 #[test]
 fn the_casing_s_walls_are_thick_enough() -> Result<(), BoxError> {
     let thin = thin_walls(volute()?, 1.5)?;

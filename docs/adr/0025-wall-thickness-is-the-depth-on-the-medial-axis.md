@@ -1,6 +1,6 @@
 # ADR-0025: Wall thickness is the depth on the medial axis
 
-- **Status**: Accepted
+- **Status**: Amended
 - **Date**: 2026-10-24
 
 ## Context
@@ -26,3 +26,14 @@ and a cylinder none, and a thin fin on a thick block the fin alone.
 The minimum is at most twice the band, past which φ is clamped. Inside a union φ is
 shallower than the true depth, so a seam may be reported too: the report errs towards
 too much.
+
+## Amendment (2026-10-26, parts are checked)
+
+M1's acceptance had planned the volute's room as a cut grazing the shell; `thin_walls` found
+the slivers 0.2 thick it left, a claim of the plan the check corrected. The human decided
+that a test writing a template's part as STL checks, for each part declaring a minimum wall
+thickness, that `thin_walls` at it reports nothing (TESTING.md T11). A part thin at its
+edges by design declares none and says so: measured at 1 mm (2026-10-26), the impeller's
+blades, 0.6 at their leading edges, reported 7 voxels at 0.6, on one blade's trailing edge, 1.0 thick by design and not yet
+explained (ROADMAP.md §1), and 56 at 1.0. The audit
+holds only that such a test file calls `thin_walls`; which parts it checks, review.

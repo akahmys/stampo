@@ -41,6 +41,9 @@ History is in git.
   - An error brodo raises while a node's grid is built does not name the node
     (ARCHITECTURE.md §7): no test makes brodo fail there yet.
   - A profile that crosses itself is not refused, and its distances are then not exact.
+  - `thin_walls` at 0.6 reports 7 voxels on one of the M1 impeller's trailing edges, 1.0
+    thick by design (measured 2026-10-26, ADR-0025): the cause, voxel sampling at the
+    blade's end or the thickening's inexact distance (ADR-0028), is not shown.
   - A graph carries no unit (ADR-0019, u2): one written in millimetres and evaluated in
     metres is a thousand times larger, with no error.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round

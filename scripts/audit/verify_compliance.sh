@@ -120,6 +120,17 @@ ignores=$(grep -rn --include='*.rs' '#\[ignore' $SRC_DIRS crates/*/tests 2>/dev/
 [ -z "$ignores" ] || { echo "$ignores"; fail "a test is switched off"; }
 [ -n "$stray$ignores" ] || echo "  PASS"
 
+echo "[T11] A test that writes a template's part as STL checks its walls..."
+unchecked=""
+for f in crates/*/tests/*.rs; do
+    if grep -q 'instantiate(' "$f" && grep -q 'write_stl(' "$f" && ! grep -q 'thin_walls(' "$f"; then
+        unchecked="$unchecked $f"
+    fi
+done
+if [ -n "$unchecked" ]; then
+    fail "these write a template's part as STL and never call thin_walls:$unchecked (TESTING.md T11)"
+else echo "  PASS"; fi
+
 echo "[Docs] Language, tense, links, ADR index, rustdoc..."
 python3 scripts/audit/documents.py || ERROR=1
 if ! out=$(RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --quiet 2>&1); then
