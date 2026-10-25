@@ -60,6 +60,13 @@ with `-q` or `--quiet` before it runs, and fails a break whose output names no t
 shows no failed build, as unreadable. Four cases in `scripts/audit/selftest.py`, on a
 scratch file; with either check removed, the self-test failed.
 
+## Amendment (2026-10-25, one side of a comparison)
+
+The sixth retrospective found a planned break of the evaluator halving a radius in a test
+that compared a shape given by scalars with the same shape given by numbers: both were
+evaluated by the code broken, so both changed alike and the test passed. The human decided
+that a test comparing two results is broken on one side only. Enforced by nothing.
+
 ## Consequences
 
 A break is described before it is run, so one its test cannot catch shows as a mismatch
