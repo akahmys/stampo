@@ -67,6 +67,9 @@ Every claim the plan makes about anything outside the repository (a library, a f
 file, a standard) is marked **verified**, with where it was looked up, or **unverified**.
 The plan lists each outside API it relies on, with its signature quoted as read before the
 plan is put to the human: a type's constructors, the method used, what it returns.
+A property of a dependency's output that the plan's checks rely on (how a mesh's edges
+are shared, an order, a range) is such a claim, verified by running the dependency on a
+small case before the plan goes to the human.
 No decision rests on an unverified claim; it is verified first, or the decision waits
 (ADR-0023). This section and the plan's bounds on a commit are enforced by **nothing**.
 

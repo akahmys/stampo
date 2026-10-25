@@ -1,6 +1,6 @@
 # ADR-0023: Plans mark their claims and work out their preconditions
 
-- **Status**: Accepted
+- **Status**: Amended
 - **Date**: 2026-10-24
 
 ## Context
@@ -46,6 +46,15 @@ measured; once the thickening was built, nine blades misclassified nothing with 
 declared constant ignored, and no test could show it needed (ADR-0028). The human decided
 that a spike measures the failure its decision would prevent, not only a quantity that
 stands for it.
+
+## Amendment (2026-10-26, a dependency's output)
+
+M1's acceptance plan held that each edge of a part's mesh is shared by exactly two
+triangles, a property of brodo's Surface Nets taken as given, not marked unverified; at
+1 mm the mesher pinched thin parts into edges of four triangles, and the check became one
+for holes, odd counts. The human decided that a property of a dependency's output that a
+plan's checks rely on is a claim about the outside, verified by running the dependency on
+a small case before the plan goes to the human (PLANNING.md §5). Enforced by nothing.
 
 ## Consequences
 
