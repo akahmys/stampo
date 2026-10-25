@@ -245,8 +245,8 @@ fn the_parts_meshes_are_closed() -> Result<(), BoxError> {
 fn slices() -> Result<[(&'static str, Image); 3], BoxError> {
     let map = ColorMap::Diverging { limit: f64::from(Settings::DEFAULT_BAND) * H };
     let (impeller, volute) = (&impeller()?.grid, &volute()?.grid);
-    let axial = Slice { axis: Axis::Z, position: 4, min: [-45, -45], max: [45, 45] };
-    let meridional = Slice { axis: Axis::Y, position: 0, min: [-70, -10], max: [70, 20] };
+    let axial = Slice::new(Axis::Z, 4, [-45, -45], [45, 45]);
+    let meridional = Slice::new(Axis::Y, 0, [-70, -10], [70, 20]);
     Ok([
         ("m1_impeller_axial", render(impeller.topology(), impeller.field(), axial, map)?),
         ("m1_impeller_meridional", render(impeller.topology(), impeller.field(), meridional, map)?),
@@ -259,7 +259,7 @@ fn decode(bytes: &[u8]) -> Result<Image, BoxError> {
     let mut rgba = vec![0; reader.output_buffer_size().ok_or("no buffer size")?];
     let info = reader.next_frame(&mut rgba)?;
     rgba.truncate(info.buffer_size());
-    Ok(Image { width: info.width, height: info.height, rgba })
+    Ok(Image::new(info.width, info.height, rgba))
 }
 
 #[test]

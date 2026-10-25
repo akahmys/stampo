@@ -88,8 +88,8 @@ fn impeller() -> Result<Grid<f32>, BoxError> {
 fn slices() -> Result<[(&'static str, Image); 2], BoxError> {
     let grid = impeller()?;
     let map = ColorMap::Diverging { limit: f64::from(Settings::DEFAULT_BAND) * H };
-    let axial = Slice { axis: Axis::Z, position: 17, min: [-88, -88], max: [88, 88] };
-    let meridional = Slice { axis: Axis::Y, position: 0, min: [-88, -6], max: [88, 34] };
+    let axial = Slice::new(Axis::Z, 17, [-88, -88], [88, 88]);
+    let meridional = Slice::new(Axis::Y, 0, [-88, -6], [88, 34]);
     let (t, f) = (grid.topology(), grid.field());
     Ok([
         ("impeller_axial", render(t, f, axial, map)?),
@@ -102,7 +102,7 @@ fn decode(bytes: &[u8]) -> Result<Image, BoxError> {
     let mut rgba = vec![0; reader.output_buffer_size().ok_or("no buffer size")?];
     let info = reader.next_frame(&mut rgba)?;
     rgba.truncate(info.buffer_size());
-    Ok(Image { width: info.width, height: info.height, rgba })
+    Ok(Image::new(info.width, info.height, rgba))
 }
 
 /// The blade's profile is what it is meant to be (TESTING.md T9): along each side, out from

@@ -18,8 +18,8 @@ History is in git.
   upright inner wall, a full-height cut having left slivers; meshes checked for holes, an
   edge of four triangles allowed where Surface Nets pinches, under 1 %; three sections in
   place of one through both parts, which evaluated the impeller twice past 10 s.
-- **Next**: the brodo pin moved to v0.5.0's commit by its full rev (Rule 13), after
-  measuring whether cargo tells a rev from a tag of one commit apart; then M1's closing:
+- **Next**: `sdf.version` written and stampo's SDF shown to meet brodo's convention; then
+  M1's closing:
   retrospective, the input boundary reviewed, every fuzz target 900 s, version 0.2.0, and
   the owner's acceptance. The
   representability flags moved to M3, with the first SDF-only node (ADR-0013). After M1:
@@ -28,21 +28,18 @@ History is in git.
   (ADR-0020).
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
-- **brodo** (checked 2026-10-25): pinned at `f27b1f2`, between v0.2.0 and v0.3.0; its
-  `HEAD` is `67a037c`, v0.5.0 tagged 2026-10-25, closing its P4. v0.4.0 brought Hermite
-  data as a brodo format (its ADR-0032), which ADR-0020's implementation waited on. Its
-  users pin a release tag, and a small release is cut on a user's request (its ADR-0040);
-  stampo's Rule 13 pins a full commit rev, never a tag.
+- **brodo** (checked 2026-10-25): pinned at its tag v0.5.0, commit `67a037c`, its `HEAD`,
+  closing its P4, as it asks its users (its ADR-0040, ADR-0005). v0.4.0 brought Hermite
+  data as a brodo format (its ADR-0032), which ADR-0020's implementation waited on; a small
+  release is cut on a user's request.
   - The SDF's sampling convention (ADR-0016, ARCHITECTURE.md §5.1) is brodo's public
     convention, version 1, in its `docs/formats.md` §5: an SDF written to it carries
     `sdf.version` = `1` in `GridMeta::extra`, the key `brodo::meta::SDF_KEY`, released in
     v0.5.0 (its ADR-0039). Moving the pin repoints the reference to the convention, and a
     test shows stampo's SDF meets it.
-  - Breaking for stampo in v0.5.0: `Slice` and `Image`, which stampo's tests build by
-    struct expressions, are `#[non_exhaustive]`, built by `Slice::new` and `Image::new`;
-    so are `GridMeta`, which stampo builds by `GridMeta::new` already, and brodo's error
-    enums; `slice-png` is off by default, which stampo's tests name already (its
-    ADR-0035, ADR-0036).
+  - Moving to v0.5.0 broke only stampo's tests building `Slice` and `Image`, now by
+    `Slice::new` and `Image::new` (its ADR-0035); every test, golden images included,
+    passed unchanged otherwise.
 - **Unresolved problems**:
   - An error brodo raises while a node's grid is built does not name the node
     (ARCHITECTURE.md §7): no test makes brodo fail there yet.
