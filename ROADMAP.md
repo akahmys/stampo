@@ -12,8 +12,12 @@ History is in git.
 - **Done**: T3, templates (`Template`, `instantiate`, `Composite`, ADR-0012 amended): a
   ring of pins expanded, with its defaults and overridden, freezes to the bytes of the
   ring built by hand; composites hash by their parameters and read back.
-- **Next**: representability flags (ARCHITECTURE.md §4.3), planned first; then the
-  impeller with curved blades and a volute, as templates, for M1's acceptance.
+- **Next**: M1's acceptance, planned first: the impeller with curved blades and a volute,
+  as templates, output as SDF and STL; the volute likely needs a generic sweep. The
+  representability flags moved to M3, with the first SDF-only node (ADR-0013). After M1:
+  the pin moved to brodo's v0.4.0 tag, a small release with `SDF_KEY` asked of brodo by
+  the owner, stampo's SDF shown to meet brodo's convention, and Hermite output
+  (ADR-0020).
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
 - **brodo** (checked 2026-10-25): pinned at `f27b1f2`, between v0.2.0 and v0.3.0; its
@@ -69,7 +73,6 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
       sweeps
 - [x] STL output
 - [x] Minimum wall thickness check
-- [ ] Representability flags (ARCHITECTURE.md §4.3)
 - [x] The source-node field (ARCHITECTURE.md §5.2)
 - [x] Templates (ARCHITECTURE.md §4.2)
 - [ ] Retrospective and refactoring (PLANNING.md §7)
@@ -101,7 +104,7 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
 Prioritized by what users ask for; each becomes a milestone of its own when chosen.
 
 - Offset and smoothing (redistancing, Q3)
-- TPMS and lattices
+- TPMS and lattices, with the representability flags (ARCHITECTURE.md §4.3, ADR-0013)
 - Casting constraints: draft angle, cores
 - Dual Contouring with a QEF
 - Shape sensitivities by dual numbers (ARCHITECTURE.md §4.5)
