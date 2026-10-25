@@ -198,6 +198,22 @@ pub enum GraphError {
         /// The name.
         name: String,
     },
+    /// An override names no parameter its template declares.
+    #[error("template {template:?} declares no parameter {name:?}")]
+    UnknownParameter {
+        /// The template.
+        template: String,
+        /// The name.
+        name: String,
+    },
+    /// A composite's parameter operand is no parameter node.
+    #[error("node {node}: operand {operand} is no parameter")]
+    NotAParameter {
+        /// The node.
+        node: NodeId,
+        /// The operand.
+        operand: NodeId,
+    },
     /// A formula's expression is not read, or not evaluated, as the language allows.
     #[error("node {node}: {error}")]
     Expression {

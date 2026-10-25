@@ -167,3 +167,9 @@ became 3; the impeller's pinned hash changed from 2b285aaa… to 494054b4…, an
 were rewritten, one with scalars added. Measured (2026-10-25): a cylinder of radius 2·r,
 r = 5, and a pattern of 360/72·n/5 copies, n = 5, froze to the bytes of the same shapes
 written with 10 and 5.
+
+The composite node came as planned and approved: a solid, its root a solid, its operands
+its parameter nodes then its root, evaluating as its root; overrides by name over declared
+defaults. Reporting which composite a source lies in waits until M1's acceptance needs it.
+Measured (2026-10-25): a ring of pins expanded with its defaults, and with two overridden,
+froze to the bytes of the rings built by hand with those values.

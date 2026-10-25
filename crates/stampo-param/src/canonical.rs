@@ -22,6 +22,7 @@ use crate::node::{
     Thickening, Union,
 };
 use crate::scalar::{Formula, Parameter, Value};
+use crate::template::Composite;
 
 /// The version of the canonical format. A change of the format raises it.
 pub const FORMAT: u32 = 3;
@@ -144,7 +145,8 @@ fn within(document: &Document, limits: &ReadLimits) -> Result<(), GraphError> {
             | Entry::Thickening { .. }
             | Entry::CircularPattern { .. }
             | Entry::Parameter { .. }
-            | Entry::Formula { .. } => {}
+            | Entry::Formula { .. }
+            | Entry::Composite { .. } => {}
         }
     }
     Ok(())
@@ -159,54 +161,62 @@ fn over(limit: Limit, found: impl TryInto<u64>, most: impl TryInto<u64>) -> Resu
     Ok(())
 }
 
+/// Canonical numbers read as ids.
+fn ids(numbers: Vec<u32>) -> Vec<NodeId> {
+    numbers.into_iter().map(NodeId::from_index).collect()
+}
+
+/// Floats read.
+fn floats(bits: Vec<Bits>) -> Vec<f64> {
+    bits.into_iter().map(|b| b.0).collect()
+}
+
+/// A value read.
+const fn value(v: ValueEntry) -> Value {
+    match v {
+        ValueEntry::Number(b) => Value::Number(b.0),
+        ValueEntry::Scalar(k) => Value::Scalar(NodeId::from_index(k)),
+    }
+}
+
 /// The node an entry describes, its operands' numbers taken as ids: nodes are added in the
 /// entries' order, so number k is the k-th node added; `id` is the one it is to have.
 fn node(entry: Entry, id: NodeId) -> Result<Node, GraphError> {
-    let profile = |p: Vec<[Bits; 2]>| p.into_iter().map(|v| v.map(|b| b.0)).collect();
-    let value = |v: ValueEntry| match v {
-        ValueEntry::Number(b) => Value::Number(b.0),
-        ValueEntry::Scalar(k) => Value::Scalar(NodeId::from_index(k)),
-    };
+    let at = NodeId::from_index;
     Ok(match entry {
         Entry::Cylinder { radius, z_min, z_max } => {
             Node::Cylinder(Cylinder::new(value(radius), value(z_min), value(z_max)))
         }
         Entry::Parameter { name, value: v } => Node::Parameter(Parameter::new(&name, v.0)),
+        Entry::Composite { template, parameters, root } => {
+            let mut operands = ids(parameters);
+            operands.push(at(root));
+            Node::Composite(Composite::new(&template, operands))
+        }
         Entry::Formula { name, text, operands } => Node::Formula(
-            Formula::new(&name, &text, operands.into_iter().map(NodeId::from_index).collect())
+            Formula::new(&name, &text, ids(operands))
                 .map_err(|error| GraphError::Expression { node: id, error })?,
         ),
-        Entry::Union { operands } => {
-            Node::Union(Union::new(operands.into_iter().map(NodeId::from_index).collect()))
-        }
+        Entry::Union { operands } => Node::Union(Union::new(ids(operands))),
         Entry::Extrusion { profile: p, z_min, z_max } => {
             Node::Extrusion(Extrusion::of(read_profile(p), value(z_min), value(z_max)))
         }
         Entry::Revolution { profile: p } => Node::Revolution(Revolution::of(read_profile(p))),
         Entry::Curve { degree, knots, points, weights } => {
-            let values = |v: Vec<Bits>| v.into_iter().map(|b| b.0).collect();
-            Node::Curve(Curve::new(degree, values(knots), profile(points), values(weights)))
+            let points = points.into_iter().map(|v| v.map(|b| b.0)).collect();
+            Node::Curve(Curve::new(degree, floats(knots), points, floats(weights)))
         }
-        Entry::MeridionalMap { meridian } => {
-            Node::MeridionalMap(MeridionalMap::new(NodeId::from_index(meridian)))
+        Entry::MeridionalMap { meridian } => Node::MeridionalMap(MeridionalMap::new(at(meridian))),
+        Entry::Thickening { surface, law, lipschitz } => {
+            Node::Thickening(Thickening::new(at(surface), at(law), value(lipschitz)))
         }
-        Entry::Thickening { surface, law, lipschitz } => Node::Thickening(Thickening::new(
-            NodeId::from_index(surface),
-            NodeId::from_index(law),
-            value(lipschitz),
-        )),
-        Entry::Ruled { from, to } => {
-            Node::Ruled(Ruled::new(NodeId::from_index(from), NodeId::from_index(to)))
-        }
-        Entry::OnMap { map, curve } => {
-            Node::OnMap(OnMap::new(NodeId::from_index(map), NodeId::from_index(curve)))
-        }
-        Entry::Law { degree, knots, values: v, weights } => {
-            let values = |v: Vec<Bits>| v.into_iter().map(|b| b.0).collect();
-            Node::Law(Law::new(degree, values(knots), values(v), values(weights)))
+        Entry::Ruled { from, to } => Node::Ruled(Ruled::new(at(from), at(to))),
+        Entry::OnMap { map, curve } => Node::OnMap(OnMap::new(at(map), at(curve))),
+        Entry::Law { degree, knots, values, weights } => {
+            Node::Law(Law::new(degree, floats(knots), floats(values), floats(weights)))
         }
         Entry::CircularPattern { operand, count } => {
-            Node::CircularPattern(CircularPattern::of(NodeId::from_index(operand), value(count)))
+            Node::CircularPattern(CircularPattern::of(at(operand), value(count)))
         }
     })
 }
@@ -244,6 +254,7 @@ enum Entry {
     Thickening { surface: u32, law: u32, lipschitz: ValueEntry },
     Parameter { name: String, value: Bits },
     Formula { name: String, text: String, operands: Vec<u32> },
+    Composite { template: String, parameters: Vec<u32>, root: u32 },
 }
 
 /// A profile as written: its polygon, or its curve's canonical number.
@@ -346,6 +357,14 @@ impl Numbering<'_> {
         })
     }
 
+    fn composite(&self, c: &Composite) -> Result<Entry, GraphError> {
+        Ok(Entry::Composite {
+            template: c.template().to_owned(),
+            parameters: self.ids(c.parameters())?,
+            root: self.id(&c.root().ok_or(GraphError::NoNodes)?)?,
+        })
+    }
+
     fn profile(&self, p: &Profile) -> Result<ProfileEntry, GraphError> {
         Ok(match p {
             Profile::Polygon(polygon) => ProfileEntry::Polygon(points(polygon)),
@@ -377,6 +396,7 @@ fn entry(node: &Node, number: &BTreeMap<NodeId, u32>) -> Result<Entry, GraphErro
             operands: n.ids(f.operands())?,
         },
         Node::Union(u) => Entry::Union { operands: n.ids(u.operands())? },
+        Node::Composite(c) => n.composite(c)?,
         Node::Extrusion(e) => Entry::Extrusion {
             profile: n.profile(e.profile())?,
             z_min: n.value(e.z_min())?,

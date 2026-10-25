@@ -9,11 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: T2, scalar nodes and values (ADR-0012 amended), format 3: shapes given by
-  parameters and formulas freeze to the bytes of the same shapes given by numbers;
-  refusals name the node using the value; the impeller's hash and the seeds rewritten.
-- **Next**: T3, composite nodes and the `Template` trait, planned first; then
-  representability flags, and the impeller with curved blades and a volute.
+- **Done**: T3, templates (`Template`, `instantiate`, `Composite`, ADR-0012 amended): a
+  ring of pins expanded, with its defaults and overridden, freezes to the bytes of the
+  ring built by hand; composites hash by their parameters and read back.
+- **Next**: representability flags (ARCHITECTURE.md §4.3), planned first; then the
+  impeller with curved blades and a volute, as templates, for M1's acceptance.
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
 - **brodo** (checked 2026-10-24): pinned at `f27b1f2`, between v0.2.0 and v0.3.0; its
@@ -39,7 +39,7 @@ History is in git.
     reader's own limits: the fuzzer found it in seconds. Now written back as read.
   - A planned break of the evaluator scaled both shapes it compared alike, so could not
     fail: replaced by one reading only scalars wrongly.
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
@@ -69,7 +69,7 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
 - [x] Minimum wall thickness check
 - [ ] Representability flags (ARCHITECTURE.md §4.3)
 - [x] The source-node field (ARCHITECTURE.md §5.2)
-- [ ] Templates (ARCHITECTURE.md §4.2)
+- [x] Templates (ARCHITECTURE.md §4.2)
 - [ ] Retrospective and refactoring (PLANNING.md §7)
 - [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
 - [ ] Every fuzz target 900 s with no finding (TESTING.md T6)

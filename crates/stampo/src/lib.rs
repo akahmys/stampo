@@ -136,7 +136,7 @@ pub(crate) fn layers(
             Node::Cylinder(_) | Node::Extrusion(_) | Node::Revolution(_) | Node::Thickening(_) => {
                 rasterize_shape(graph, id, node, angle, settings, tag)?
             }
-            Node::Union(_) | Node::CircularPattern(_) => {
+            Node::Union(_) | Node::CircularPattern(_) | Node::Composite(_) => {
                 let mut parts = parts(graph, id, node, angle)?.into_iter();
                 let first = parts.next().ok_or(GraphError::UnknownNode(id))?;
                 let mut grid = take(&mut grids, &mut uses, first)?;
@@ -168,7 +168,8 @@ fn tag(
         | Node::OnMap(_)
         | Node::Ruled(_)
         | Node::Parameter(_)
-        | Node::Formula(_) => Ok(Tag::Off),
+        | Node::Formula(_)
+        | Node::Composite(_) => Ok(Tag::Off),
         Node::Cylinder(_) | Node::Extrusion(_) | Node::Revolution(_) | Node::Thickening(_)
             if sourced =>
         {
@@ -197,6 +198,9 @@ fn parts(graph: &Graph, id: NodeId, node: &Node, angle: f64) -> Result<Vec<Insta
         | Node::Formula(_)
         | Node::Thickening(_) => Vec::new(),
         Node::Union(union) => union.operands().iter().map(|id| (*id, angle.to_bits())).collect(),
+        Node::Composite(composite) => {
+            vec![(composite.root().ok_or(GraphError::UnknownNode(id))?, angle.to_bits())]
+        }
         Node::CircularPattern(pattern) => {
             let count = graph.copies(id, pattern.count())?;
             (0..count)
@@ -322,7 +326,8 @@ fn shape_bounds(
         | Node::OnMap(_)
         | Node::Ruled(_)
         | Node::Parameter(_)
-        | Node::Formula(_) => return Ok(None),
+        | Node::Formula(_)
+        | Node::Composite(_) => return Ok(None),
     };
     Ok(Some(raster::Bounds {
         lo: [lo[0] - band, lo[1] - band, z_min - band],
@@ -398,7 +403,8 @@ fn rasterize_shape(
         | Node::OnMap(_)
         | Node::Ruled(_)
         | Node::Parameter(_)
-        | Node::Formula(_) => Err(EvalError::NotASolid { node: id }),
+        | Node::Formula(_)
+        | Node::Composite(_) => Err(EvalError::NotASolid { node: id }),
     }
 }
 

@@ -5,6 +5,7 @@ use crate::error::{GraphError, Requirement};
 use crate::graph::NodeId;
 use crate::law::Law;
 use crate::scalar::{Formula, Parameter, Value};
+use crate::template::Composite;
 
 /// What a node's values come to: a number as it is, a scalar node as the graph found it.
 pub(crate) type Numbers<'a> = &'a dyn Fn(Value) -> Result<f64, GraphError>;
@@ -58,6 +59,8 @@ pub enum Node {
     Parameter(Parameter),
     /// A named expression of other scalars.
     Formula(Formula),
+    /// A template's subgraph, as one node.
+    Composite(Composite),
 }
 
 impl Node {
@@ -73,6 +76,7 @@ impl Node {
             Self::CircularPattern(pattern) => pattern.check(id, number),
             Self::Parameter(parameter) => parameter.check(id),
             Self::Formula(_) => Ok(()),
+            Self::Composite(composite) => composite.check(id),
             Self::Curve(curve) => curve.check(id),
             Self::Law(law) => law.check(id),
             Self::MeridionalMap(map) => check_operands(id, &map.meridian),
@@ -98,7 +102,8 @@ impl Node {
             | Self::MeridionalMap(_)
             | Self::OnMap(_)
             | Self::Ruled(_)
-            | Self::Thickening(_) => None,
+            | Self::Thickening(_)
+            | Self::Composite(_) => None,
         }
     }
 
@@ -111,7 +116,8 @@ impl Node {
             | Self::Extrusion(_)
             | Self::Revolution(_)
             | Self::CircularPattern(_)
-            | Self::Thickening(_) => Kind::Solid,
+            | Self::Thickening(_)
+            | Self::Composite(_) => Kind::Solid,
             Self::Curve(_) => Kind::Curve,
             Self::Law(_) => Kind::Law,
             Self::MeridionalMap(_) => Kind::Map,
@@ -130,12 +136,14 @@ impl Node {
                 Kind::Curve
             }
             Self::CircularPattern(_) if place == 0 => Kind::Solid,
+            Self::Composite(c) if place + 1 == c.operands().len() => Kind::Solid,
             Self::Thickening(_) if place >= 2 => Kind::Scalar,
             Self::Cylinder(_)
             | Self::Extrusion(_)
             | Self::CircularPattern(_)
             | Self::Formula(_)
-            | Self::Parameter(_) => Kind::Scalar,
+            | Self::Parameter(_)
+            | Self::Composite(_) => Kind::Scalar,
             Self::Revolution(_) | Self::MeridionalMap(_) => Kind::Curve,
             Self::Ruled(_) => Kind::Path,
             Self::Thickening(_) => {
@@ -180,6 +188,14 @@ impl Node {
             | Self::Thickening(_)
             | Self::Parameter(_)
             | Self::Formula(_) => return Ok(()),
+            Self::Composite(composite) => {
+                for operand in composite.parameters() {
+                    if !matches!(get(*operand), Some(Self::Parameter(_))) {
+                        return Err(GraphError::NotAParameter { node: id, operand: *operand });
+                    }
+                }
+                return Ok(());
+            }
         };
         let Some(Self::Curve(c)) = get(curve) else {
             return Err(GraphError::UnknownOperand { node: id, operand: curve });
@@ -215,6 +231,7 @@ impl Node {
             Self::Ruled(ruled) => ruled.operands.to_vec(),
             Self::Thickening(thickening) => thickening.operands.to_vec(),
             Self::Formula(formula) => formula.operands().to_vec(),
+            Self::Composite(composite) => composite.operands().to_vec(),
         };
         let values: Vec<NodeId> = match self {
             Self::Cylinder(c) => scalars(&[c.radius, c.z_min, c.z_max]),
@@ -229,7 +246,8 @@ impl Node {
             | Self::OnMap(_)
             | Self::Ruled(_)
             | Self::Parameter(_)
-            | Self::Formula(_) => Vec::new(),
+            | Self::Formula(_)
+            | Self::Composite(_) => Vec::new(),
         };
         out.extend(values);
         out

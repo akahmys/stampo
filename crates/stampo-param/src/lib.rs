@@ -9,6 +9,7 @@ pub mod graph;
 pub mod law;
 pub mod node;
 pub mod scalar;
+pub mod template;
 
 pub use canonical::{FORMAT, ReadLimits, canonical, graph_hash, read, read_with};
 pub use curve::Curve;
@@ -21,3 +22,4 @@ pub use node::{
     Profile, Revolution, Ruled, Thickening, Union,
 };
 pub use scalar::{Formula, Parameter, Value};
+pub use template::{Composite, Template, instantiate};

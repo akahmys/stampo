@@ -137,7 +137,7 @@ impl Formula {
 
 /// Refuses a name that is not a letter or `_` then letters, digits and `_`, at most
 /// [`MAX_NAME`] bytes, or that is `pi` or a function's.
-fn check_name(node: NodeId, name: &str) -> Result<(), GraphError> {
+pub(crate) fn check_name(node: NodeId, name: &str) -> Result<(), GraphError> {
     let mut chars = name.chars();
     let first = chars.next().is_some_and(|c| c.is_ascii_alphabetic() || c == '_');
     let rest = chars.all(|c| c.is_ascii_alphanumeric() || c == '_');

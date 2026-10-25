@@ -182,7 +182,16 @@ generic nodes, and which behaves as one node from outside. The procedure that bu
 subgraph from parameters is the user's, code implementing the `Template` trait; stampo
 provides the mechanism only: the composite node, naming the template and its subgraph's
 root, building the subgraph again with other parameters, and passing parameters in as
-scalar nodes, to which every number a node holds may refer (ADR-0012). A new device is a new template; a
+scalar nodes, to which every number a node holds may refer (ADR-0012).
+
+A `Template` declares its parameters, names and defaults, and builds its subgraph from
+their nodes, returning its root, a solid. `stampo_param::instantiate` adds the parameters,
+each its default or an override given by name (`GraphError::UnknownParameter` for a name
+not declared), builds the subgraph, and adds the `Composite` node: the template's name, its
+parameter nodes (parameters only, `GraphError::NotAParameter` otherwise) and the root,
+last. A composite is a solid that evaluates as its root at its angle. It is written with
+its subgraph expanded, so a graph read needs no template's code. Which composite a voxel's
+source lies in is not reported yet (§5.2). A new device is a new template; a
 new generic node is added only when a template cannot express the shape.
 
 ### 4.3 Representability
