@@ -57,3 +57,10 @@ release tag, named in `scripts/audit/project.py`'s `TAG_PINNED`, is pinned by `v
 alone; `Cargo.lock` keeps the full commit the tag resolved to, so the same lock file is
 still the same source. `scripts/audit/workspace.py` checks the form and the lock: with
 brodo pinned by a tag the lock did not hold, by `main`, or by a branch, it failed.
+
+## Amendment (2026-10-26, lockfiles)
+
+Regenerating the fuzzer's and the spike's lockfiles while renaming the project moved
+dependencies the rename did not touch; redone, the old lockfiles had their names replaced
+and cargo resolved only what it had to. The human decided that a lockfile is never
+regenerated (CODING.md Rule 20). Enforced by nothing.
