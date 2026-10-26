@@ -33,12 +33,11 @@ pub(crate) struct Asked<'g> {
 }
 
 /// The Hermite data the settings ask for, ready to make once the SDF is: none if they ask
-/// for none. Checked before anything is rasterized.
+/// for none.
 ///
 /// # Errors
 ///
-/// [`EvalError::HermiteUnsupported`] naming the first shape whose field is found
-/// numerically; those of [`Pointwise::new`].
+/// Those of [`Pointwise::new`].
 pub(crate) fn asked<'g>(
     graph: &'g Graph,
     root: NodeId,
@@ -47,11 +46,7 @@ pub(crate) fn asked<'g>(
     let Some(steps) = settings.hermite_steps() else {
         return Ok(None);
     };
-    let field = Pointwise::new(graph, root, settings)?;
-    if let Some(node) = field.numeric() {
-        return Err(EvalError::HermiteUnsupported { node });
-    }
-    Ok(Some(Asked { field, steps, root }))
+    Ok(Some(Asked { field: Pointwise::new(graph, root, settings)?, steps, root }))
 }
 
 /// A crossing found on an edge: its fraction, its normal, and its group's key, the deciding
@@ -190,18 +185,41 @@ impl Asked<'_> {
         let mid = 0.5 * (lo + hi);
         let (value, decider) = self.field.decided(at(mid))?;
         let no_normal = EvalError::NoNormal { node: decider.node, at: v, axis };
-        if let ShapeField::Numeric { .. } = decider.field {
-            return Err(EvalError::HermiteUnsupported { node: decider.node });
+        let local = decider.rotation.invert(at(mid));
+        let (kind, face) = decider.field.face(local)?.ok_or(no_normal.clone())?;
+        let mut normal = unit_along(value.gradient, axis, inside)
+            .or_else(|| unit_along(decider.rotation.apply(face.normal), axis, inside));
+        // A field found numerically has its gradient by central differences (ADR-0020).
+        for step in DIFFERENCE_STEPS.iter().filter(|_| decider.field.numeric()) {
+            if normal.is_none() {
+                let g = differences(decider.field, local, step * h)?;
+                normal = pointing(decider.rotation.apply(g), axis, inside);
+            }
         }
-        let found = decider.field.face(decider.rotation.invert(at(mid)))?;
-        let (kind, face) = found.ok_or(no_normal.clone())?;
-        let normal = unit_along(value.gradient, axis, inside)
-            .or_else(|| unit_along(decider.rotation.apply(face.normal), axis, inside))
-            .ok_or(no_normal)?;
+        let normal = normal.ok_or(no_normal)?;
         let name = format!("{}{kind}{}:{}", decider.path, decider.node, face.name);
         let (fraction, group) = (<f32 as Scalar>::from_f64(mid), (decider.place, face.ordinal));
         Ok(Found { fraction, normal, group, name })
     }
+}
+
+/// The steps of the central differences giving a numerical field's gradient, in voxels, the
+/// second where the first's points the wrong way: measured on a plate and a scroll, the first
+/// errs by at most 10⁻⁵ rad where the field is smooth (ADR-0020).
+const DIFFERENCE_STEPS: [f64; 2] = [1e-3, 1e-2];
+
+/// The gradient of `field` at `p` by central differences of step `step`.
+fn differences(field: &ShapeField<'_>, p: [f64; 3], step: f64) -> Result<[f64; 3], EvalError> {
+    let mut g = [0.0; 3];
+    for (axis, c) in g.iter_mut().enumerate() {
+        let (mut ahead, mut behind) = (p, p);
+        if let (Some(a), Some(b)) = (ahead.get_mut(axis), behind.get_mut(axis)) {
+            *a += step;
+            *b -= step;
+        }
+        *c = (field.at(ahead)? - field.at(behind)?) / (2.0 * step);
+    }
+    Ok(g)
 }
 
 /// `g` made a unit `f32` normal, if its length is within brodo's tolerance of 1 and it
@@ -211,6 +229,15 @@ fn unit_along(g: [f64; 3], axis: usize, inside: bool) -> Option<[f32; 3]> {
     let length = g.iter().map(|c| c * c).sum::<f64>().sqrt();
     // A NaN length fails the comparison, so is refused too.
     ((length - 1.0).abs() <= NORMAL_TOLERANCE).then_some(())?;
+    pointing(g, axis, inside)
+}
+
+/// `g` made a unit `f32` normal, if it has a length and points as [`unit_along`] asks: a
+/// numerical field's gradient, which changes faster than the distance, so is longer than 1
+/// (ADR-0028).
+fn pointing(g: [f64; 3], axis: usize, inside: bool) -> Option<[f32; 3]> {
+    let length = g.iter().map(|c| c * c).sum::<f64>().sqrt();
+    (length.is_finite() && length > 0.0).then_some(())?;
     let along = g.get(axis).copied()?;
     if (inside && along < 0.0) || (!inside && along > 0.0) {
         return None;

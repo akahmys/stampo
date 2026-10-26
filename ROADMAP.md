@@ -9,13 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: H3 of Hermite data (ADR-0020, amended): a closed curve's extrusion and
-  revolution give Hermite data, the curve's distance taking as its gradient the curve's
-  outward normal at its nearest point, measured right where the derivative through the
-  moving point is a right angle off; its faces are its knot spans. An extruded circle and a
-  torus cross within 10⁻⁶ of their closed forms, with their normals; a polyline square
-  gives what the polygon gives. Before it, H2: the set for shapes in closed form and joins.
-- **Next**: H4, thickenings and scrolls, then M2. The
+- **Done**: H4 of Hermite data (ADR-0020, amended), which closes it: thickenings and
+  scrolls give Hermite data, their normals by central differences of a thousandth of a
+  voxel, measured within 10⁻⁵ rad where smooth; a thickening's faces are its sides and
+  edges, a scroll's its profile's and its ends. Every node is covered, so the refusal of
+  unsupported ones is gone. A plate's and a scroll's normals are their closed forms' within
+  10⁻⁴ rad; an uneven blade's keep its thickness's change.
+- **Next**: M2, from the truck spike (ROADMAP.md §2). The
   representability flags moved to M3, with the first SDF-only node (ADR-0013).
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
@@ -37,9 +37,9 @@ History is in git.
     `Slice::new` and `Image::new` (its ADR-0035); every test, golden images included,
     passed unchanged otherwise.
 - **Unresolved problems**:
-  - A field of Lipschitz constant L keeps a tile's sign at a neighbouring corner, by the
-    bound worked out, only for L below the band over √3/2, 3.46 at a band of 3: not
-    measured; brodo's Hermite rule 10 would refuse it past that (H4).
+  - A field changing more than the band over √3/2 times as fast as the distance, 3.46 at a
+    band of 3, may give a tile's neighbouring corner the other sign, by the bound worked
+    out, which brodo's Hermite rule 10 refuses: none built; H4's three changed no sign.
   - An error brodo raises while a node's grid is built does not name the node
     (ARCHITECTURE.md §7): no test makes brodo fail there yet.
   - A profile that crosses itself is not refused, and its distances are then not exact.
@@ -59,7 +59,11 @@ History is in git.
     the first names found doubled.
   - H3's planned break, a curve's normal by the moving point, could not fail: the face's
     normal, the same curve's, replaced it; redone as that normal itself turned.
-- **Units since the last retrospective**: 2 (at most 5)
+  - H4's plan held its differences to brodo's tolerance on a normal's length; a field faster
+    than the distance has a longer gradient, and every one was refused: direction alone.
+  - H4's break of a voxel's step passed the plate, whose faces are planes, exact at any
+    step; the scroll failed it.
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
@@ -127,7 +131,7 @@ Prioritized by what users ask for; each becomes a milestone of its own when chos
   - [x] H1: φ at any point, sharing each shape's field with rasterizing, and a dual number
   - [x] H2: the cylinder, a polygon's extrusion and revolution, and the joins
   - [x] H3: curve profiles
-  - [ ] H4: thickenings and scrolls
+  - [x] H4: thickenings and scrolls
 
 ## 3. Open questions and spikes
 

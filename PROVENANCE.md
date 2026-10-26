@@ -24,15 +24,15 @@ here (S1), and code with its version and file.
 | `crates/stampino-param/src/error.rs` | none | errors in building a graph |
 | `crates/stampino-param/src/graph.rs` | none | the graph and its node ids |
 | `crates/stampino-param/src/node.rs` | none | node kinds and their checks |
-| `crates/stampino/src/scroll.rs` | none: the field derived here | scrolls' fields and boxes |
-| `crates/stampino/src/surface.rs` | a segment's nearest point, textbook; the reduction to a search in t, derived here | ruled surfaces and their nearest points |
+| `crates/stampino/src/scroll.rs` | none: the field derived here | scrolls' fields, boxes and faces |
+| `crates/stampino/src/surface.rs` | a segment's nearest point, textbook; the reduction to a search in t, derived here; the normal S_s × S_t, textbook | ruled surfaces, their nearest points and normals |
 | `crates/stampino/src/path.rs` | the chain rule through the map, derived here | curves on a meridional map, in space |
 | `crates/stampino/src/map.rs` | dm′ = dm/ρ and its conformality, derived here; Gauss–Legendre quadrature, its points by Newton's method on the Legendre recurrence, as textbooks state it; Newton's method kept in a bracket, as textbooks state it; Chebyshev interpolation at its nodes and Clenshaw's recurrence, as textbooks state them | the meridional map |
 | `crates/stampino/src/law.rs` | de Boor's algorithm as textbooks state it, shared with curves | a law's values |
 | `crates/stampino/src/curve.rs` | de Boor's algorithm as textbooks state it, on homogeneous points, iterative, and the derivative from its last level but one; golden-section search as textbooks state it; the sign by a pseudo-normal of the one-sided tangents, derived here and checked by computation (2026-10-24), and that pseudo-normal made a unit as the outward normal | a curve's points and derivative, its point nearest another, and a closed curve's signed distance, outward normal and span |
 | `crates/stampino/src/error.rs` | none | errors in evaluating a graph |
 | `crates/stampino/src/raster.rs` | brodo's `Grid::edit`, `par_update` and `Field::set_tile`, read in its source at the pinned version; the classification by a region's centre derived from the Lipschitz bound of an SDF | the narrow band |
-| `crates/stampino/src/hermite.rs` | brodo's `docs/formats.md` §4, version 1, and its `brodo::hermite` API, read at the pinned version; bisection, textbook | Hermite data beside the SDF |
+| `crates/stampino/src/hermite.rs` | brodo's `docs/formats.md` §4, version 1, and its `brodo::hermite` API, read at the pinned version; bisection and central differences, textbook | Hermite data beside the SDF |
 | `crates/stampino/src/point.rs` | none | the field at any point, its gradient, and the shape and path deciding it |
 | `crates/stampino/src/scalar.rs` | forward-mode differentiation by dual numbers, as textbooks state it | the scalar trait, and a dual number for gradients |
 | `crates/stampino/src/sdf.rs` | textbook geometry: the distance to a rectangle in the (ρ, z) half-plane, the distance to a segment by clamped projection, and the even-odd rule by crossings of a ray; a polygon's outward normals by the sign of its area | the signed distances of the cylinder, the extrusion, the revolution and the polygon, and a polygon's nearest edge and normal |

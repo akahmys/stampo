@@ -94,12 +94,6 @@ pub enum EvalError {
     /// brodo refused an access to the topology.
     #[error(transparent)]
     Tree(#[from] TreeError),
-    /// Hermite data was asked of a node it is not made for yet (ADR-0020).
-    #[error("node {node}: Hermite data is not made for its kind yet")]
-    HermiteUnsupported {
-        /// The node.
-        node: NodeId,
-    },
     /// At a crossing, neither the gradient nor the face's own normal points from the
     /// inside end of the edge to the outside end (ADR-0020).
     #[error("node {node}: no normal at the crossing on axis {axis} from {at:?}")]

@@ -14,6 +14,7 @@ use core::f64::consts::{FRAC_PI_2, TAU};
 
 use stampino_param::{Curve, Graph, Kind, Law, Node, Profile, Scroll};
 
+use crate::Face;
 use crate::curve::{self, Search};
 use crate::error::EvalError;
 use crate::law;
@@ -29,6 +30,18 @@ pub(crate) struct Scrolled<'g> {
     range: f64,
     /// The declared Lipschitz constant.
     pub(crate) lipschitz: f64,
+}
+
+/// Where a point lies against a scroll.
+struct Place {
+    /// The point in the profile's local plane.
+    local: [f64; 2],
+    /// The profile's scale there.
+    scale: f64,
+    /// The excess over the ends: negative within the turn, −∞ for a full turn.
+    excess: f64,
+    /// Whether the end nearer is the start.
+    start: bool,
 }
 
 /// A profile and how its local distance is found.
@@ -69,28 +82,60 @@ impl<'g> Scrolled<'g> {
     }
 
     /// The field at `p`.
-    pub(crate) fn field(&self, [x, y, z]: [f64; 3], search: &Search) -> Result<f64, EvalError> {
+    pub(crate) fn field(&self, p: [f64; 3], search: &Search) -> Result<f64, EvalError> {
+        let place = self.place(p)?;
+        let d = match self.profile {
+            Shape::Polygon(polygon) => sdf::polygon(place.local, polygon),
+            Shape::Curve(curve, turn) => curve::signed_distance(curve, place.local, turn, search)?,
+        };
+        Ok(sdf::extrude(place.scale * d, place.excess))
+    }
+
+    /// Where `p` lies against the scroll: the profile's local point, its scale, the excess
+    /// over the ends, and whether the end nearer is the start.
+    fn place(&self, [x, y, z]: [f64; 3]) -> Result<Place, EvalError> {
         let rho = x.hypot(y);
         let alpha = (y.atan2(x) - self.from).rem_euclid(TAU);
         let full = self.range >= TAU;
-        let (t, plane_rho, excess) = if full || alpha <= self.range {
+        let (t, plane_rho, excess, start) = if full || alpha <= self.range {
             let near = alpha.min(self.range - alpha).min(FRAC_PI_2);
             let excess = if full { f64::NEG_INFINITY } else { -rho * near.sin() };
-            (alpha / self.range, rho, excess)
+            (alpha / self.range, rho, excess, alpha <= self.range - alpha)
         } else {
             let (past_end, before_start) = (alpha - self.range, TAU - alpha);
             let (t, beta) =
                 if past_end <= before_start { (1.0, past_end) } else { (0.0, before_start) };
             let beta = beta.min(FRAC_PI_2);
-            (t, rho * beta.cos(), rho * beta.sin())
+            (t, rho * beta.cos(), rho * beta.sin(), past_end > before_start)
         };
-        let (c, s) = (Self::at(self.centre_rho, t)?, Self::at(self.scale, t)?);
-        let local = [(plane_rho - c) / s, (z - self.centre_z) / s];
-        let d = match self.profile {
-            Shape::Polygon(polygon) => sdf::polygon(local, polygon),
-            Shape::Curve(curve, turn) => curve::signed_distance(curve, local, turn, search)?,
+        let (c, scale) = (Self::at(self.centre_rho, t)?, Self::at(self.scale, t)?);
+        let local = [(plane_rho - c) / scale, (z - self.centre_z) / scale];
+        Ok(Place { local, scale, excess, start })
+    }
+
+    /// The face deciding at `p`: the profile's edge or span as an extrusion's side, or the
+    /// nearer end, `start` or `end`, where its excess is the larger, as an extrusion's ends
+    /// are (ADR-0020). Its normal is not had here: NaN.
+    pub(crate) fn face(&self, p: [f64; 3], search: &Search) -> Result<Face, EvalError> {
+        let place = self.place(p)?;
+        let (d, k, sides) = match self.profile {
+            Shape::Polygon(polygon) => {
+                let k = sdf::nearest_edge(place.local, polygon, |_, _| true).map_or(0, |(k, _)| k);
+                (sdf::polygon(place.local, polygon), k, polygon.len())
+            }
+            Shape::Curve(curve, turn) => {
+                let foot = curve::outward(curve, place.local, turn, search)?;
+                (foot.distance, foot.span, curve::spans(curve))
+            }
         };
-        Ok(sdf::extrude(s * d, excess))
+        let normal = [f64::NAN; 3];
+        Ok(if place.scale * d >= place.excess {
+            Face { ordinal: k, name: format!("side {k}"), normal }
+        } else if place.start {
+            Face { ordinal: sides, name: "start".to_owned(), normal }
+        } else {
+            Face { ordinal: sides + 1, name: "end".to_owned(), normal }
+        })
     }
 
     /// The box the solid lies in, as (ρ, z) bounds: the centre's largest ρ plus the largest

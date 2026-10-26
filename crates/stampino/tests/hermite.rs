@@ -10,13 +10,15 @@
 //! cylinder or the box by their own inequalities.
 
 use std::error::Error;
+use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
 use brodo::cache::{CacheFile, to_bytes};
 use brodo::hermite::{Hermite, HermiteView};
 use stampino::{EvalError, Settings, Unit, evaluate};
 use stampino_param::{
     CircularPattern, Composite, Curve, Cylinder, Difference, Extrusion, Graph, Law, MeridionalMap,
-    Node, NodeId, OnMap, Parameter, Profile, Requirement, Revolution, Ruled, Thickening, Union,
+    Node, NodeId, OnMap, Parameter, Profile, Requirement, Revolution, Ruled, Scroll, Thickening,
+    Union, Value,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -281,33 +283,11 @@ fn groups_are_named_by_their_paths() -> Result<(), BoxError> {
     Ok(())
 }
 
-/// A node Hermite data is not made for yet is named before anything is rasterized; the
-/// bisection's steps are a setting, and too few is an error, not a crossing.
+/// The bisection's steps are a setting, and too few is an error, not a crossing.
 #[test]
-fn what_is_not_made_yet_and_too_few_steps_are_refused() -> Result<(), BoxError> {
+fn too_few_steps_are_refused() -> Result<(), BoxError> {
     let mut graph = Graph::new();
-    let line = graph.add(Node::Curve(Curve::polyline(vec![[0.0, 0.0], [1.4, 1.0]])))?;
-    let mut paths = Vec::new();
-    for z in [0.0, 3.0] {
-        let disc = graph.add(Node::Curve(Curve::polyline(vec![[1.5, z], [6.0, z]])))?;
-        let map = graph.add(Node::MeridionalMap(MeridionalMap::new(disc)))?;
-        paths.push(graph.add(Node::OnMap(OnMap::new(map, line)))?);
-    }
-    let surface = graph.add(Node::Ruled(Ruled::new(paths[0], paths[1])))?;
-    let law = graph.add(Node::Law(Law::constant(0.5)))?;
-    let blade = graph.add(Node::Thickening(Thickening::new(surface, law, 1.0)))?;
     let cylinder = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0)))?;
-    let both = graph.add(Node::Union(Union::new(vec![cylinder, blade])))?;
-    // A blade inside a cylinder, ρ at most 6.25 and z from −0.25 to 3.25 against 7 and −1
-    // to 4: no crossing of its, refused all the same.
-    let outer = graph.add(Node::Cylinder(Cylinder::new(7.0, -1.0, 4.0)))?;
-    let hidden = graph.add(Node::Union(Union::new(vec![outer, blade])))?;
-    for (root, node) in [(both, blade), (hidden, blade)] {
-        assert_eq!(
-            evaluate(&graph, root, &settings()?).err(),
-            Some(EvalError::HermiteUnsupported { node })
-        );
-    }
     let plain = Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?;
     assert!(evaluate(&graph, cylinder, &plain)?.hermite.is_none());
     let invalid =
@@ -315,6 +295,199 @@ fn what_is_not_made_yet_and_too_few_steps_are_refused() -> Result<(), BoxError> 
     assert_eq!(plain.with_hermite(0), Err(invalid));
     let one = plain.with_hermite(1)?;
     assert_eq!(evaluate(&graph, cylinder, &one).err(), Some(EvalError::NotConverged { steps: 1 }));
+    Ok(())
+}
+
+/// The ln 4 of the blades' m′: ρ from 1.5 to 6 on discs, ρ = 1.5·e^{m′}.
+const LENGTH: f64 = 1.386_294_361_119_890_6;
+
+/// The thickening by `law` of the surface between the lines θ = k·m′ on the discs at z = 0
+/// and 3, ρ from 1.5 to 6, its paths from z = 0 (s = 0) to z = 3 (s = 1): the surface node too.
+fn blade(
+    graph: &mut Graph,
+    k: f64,
+    law: Law,
+    lipschitz: f64,
+) -> Result<(NodeId, NodeId), BoxError> {
+    let line = graph.add(Node::Curve(Curve::polyline(vec![[0.0, 0.0], [LENGTH, k * LENGTH]])))?;
+    let mut paths = Vec::new();
+    for z in [0.0, 3.0] {
+        let disc = graph.add(Node::Curve(Curve::polyline(vec![[1.5, z], [6.0, z]])))?;
+        let map = graph.add(Node::MeridionalMap(MeridionalMap::new(disc)))?;
+        paths.push(graph.add(Node::OnMap(OnMap::new(map, line)))?);
+    }
+    let surface = graph.add(Node::Ruled(Ruled::new(paths[0], paths[1])))?;
+    let law = graph.add(Node::Law(law))?;
+    Ok((graph.add(Node::Thickening(Thickening::new(surface, law, lipschitz)))?, surface))
+}
+
+/// Hermite data at voxels of `h`.
+fn hermite_at(graph: &Graph, root: NodeId, h: f64) -> Result<Hermite, BoxError> {
+    let settings = Settings::new(h, Settings::DEFAULT_BAND, Unit::Millimetre)?
+        .with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;
+    Ok(evaluate(graph, root, &settings)?.hermite.ok_or("no Hermite data")?)
+}
+
+/// A crossing's point at voxels of `h`.
+fn crossing_at(x: &Crossing, h: f64) -> [f64; 3] {
+    let mut p = x.v.map(|c| f64::from(c) * h);
+    p[x.axis] += x.fraction * h;
+    p
+}
+
+/// The angle between two vectors.
+fn angle(a: [f64; 3], b: [f64; 3]) -> f64 {
+    let dot: f64 = a.iter().zip(b).map(|(x, y)| x * y).sum();
+    let length = |v: [f64; 3]| v.iter().map(|c| c * c).sum::<f64>().sqrt();
+    (dot / (length(a) * length(b))).clamp(-1.0, 1.0).acos()
+}
+
+/// The gradient of `f` at `p` by central differences of step `step`, for a reference.
+fn gradient(f: &dyn Fn([f64; 3]) -> f64, p: [f64; 3], step: f64) -> [f64; 3] {
+    [0, 1, 2].map(|a| {
+        let (mut ahead, mut behind) = (p, p);
+        ahead[a] += step;
+        behind[a] -= step;
+        (f(ahead) - f(behind)) / (2.0 * step)
+    })
+}
+
+/// The gradient of a closed-form reference `f`, where steps of 10⁻⁷ and 10⁻⁵ agree within
+/// 10⁻⁶ rad: where it is smooth, away from its edges' and ends' kinks.
+fn smooth_gradient(f: &dyn Fn([f64; 3]) -> f64, p: [f64; 3]) -> Option<[f64; 3]> {
+    let fine = gradient(f, p, 1e-7);
+    (angle(fine, gradient(f, p, 1e-5)) < 1e-6).then_some(fine)
+}
+
+/// How far a numerical field's normal, by central differences, may be from its reference:
+/// measured at most 10⁻⁵ rad on these shapes where they are smooth (ADR-0020).
+const DIFFERENCED: f64 = 1e-4;
+
+/// A plate thickened evenly by 1: the rectangle x from 1.5 to 6, y = 0, z from 0 to 3, grown
+/// by a ball of 0.5. Each normal is the grown rectangle's where that is smooth; each group
+/// the surface's side, S_s × S_t along +y, or the edge its nearest point lies on.
+#[test]
+fn a_thickened_plate_has_its_sides_and_edges() -> Result<(), BoxError> {
+    let h = 0.5;
+    let mut graph = Graph::new();
+    let (root, _) = blade(&mut graph, 0.0, Law::constant(1.0), 1.0)?;
+    let field = |[x, y, z]: [f64; 3]| {
+        let q = [x.clamp(1.5, 6.0), 0.0, z.clamp(0.0, 3.0)];
+        ((x - q[0]).powi(2) + (y - q[1]).powi(2) + (z - q[2]).powi(2)).sqrt() - 0.5
+    };
+    let (mut normals, mut groups) = (0, 0);
+    for x in crossings(&hermite_at(&graph, root, h)?)? {
+        let p = crossing_at(&x, h);
+        if let Some(want) = smooth_gradient(&field, p) {
+            assert!(angle(x.normal, want) <= DIFFERENCED, "{p:?}: {:?} against {want:?}", x.normal);
+            normals += 1;
+        }
+        let [px, py, pz] = p;
+        let margins = [px - 1.5, px - 6.0, pz, pz - 3.0, py];
+        if margins.iter().all(|m| m.abs() > 1e-3) {
+            let face = match () {
+                () if pz < 0.0 => "edge s0",
+                () if pz > 3.0 => "edge s1",
+                () if px < 1.5 => "edge t0",
+                () if px > 6.0 => "edge t1",
+                () if py > 0.0 => "side +",
+                () => "side −",
+            };
+            assert_eq!(x.group, format!("thickening{root}:{face}"), "{p:?}");
+            groups += 1;
+        }
+    }
+    assert!(normals > 100 && groups > 50, "{normals} normals, {groups} groups checked");
+    Ok(())
+}
+
+/// A blade thickened from 0.4 to 1.2 along t: its normal is not the direction from the
+/// surface's nearest point, (p − S)/d, by the part of the thickness's change, τ′(t*)/2 ∇t*,
+/// which central differences keep. And within a cylinder, it gives no crossing of its own.
+#[test]
+fn a_blade_thickened_unevenly_keeps_its_thickness_s_change() -> Result<(), BoxError> {
+    let h = 0.5;
+    let mut graph = Graph::new();
+    let (root, surface) = blade(&mut graph, 0.7, Law::linear(0.4, 1.2), 1.3)?;
+    let ruled = stampino::surface::Ruled::of(&graph, surface)?;
+    let mut most: f64 = 0.0;
+    for x in crossings(&hermite_at(&graph, root, h)?)? {
+        let p = crossing_at(&x, h);
+        let near = ruled.nearest(p, &stampino::curve::Search::DEFAULT)?;
+        if near.s > 0.0 && near.s < 1.0 && near.t > 0.0 && near.t < 1.0 {
+            most = most.max(angle(x.normal, [0, 1, 2].map(|i| p[i] - near.point[i])));
+        }
+    }
+    assert!(most > 0.01, "the normal is at most {most} rad from (p − S)/d");
+    let outer = graph.add(Node::Cylinder(Cylinder::new(7.0, -1.0, 4.0)))?;
+    let hidden = graph.add(Node::Union(Union::new(vec![outer, root])))?;
+    let names = hermite_at(&graph, hidden, h)?.group_names().to_vec();
+    assert!(names[1..].iter().all(|n| n.starts_with(&format!("cylinder{outer}:"))), "{names:?}");
+    Ok(())
+}
+
+/// The scroll of a circle growing from radius 1 to 2.5, its centre from ρ = 10 to 12.5, three
+/// quarters of a turn from θ = 0: its field in closed form, the profile's distance there
+/// joined with the excess over the nearer end, and the face that decides, by the circle's
+/// quarter in the profile's plane, or the end.
+fn scroll_field([x, y, z]: [f64; 3], range: f64) -> (f64, String) {
+    let rho = x.hypot(y);
+    let alpha = y.atan2(x).rem_euclid(TAU);
+    let (t, plane, excess, start) = if alpha <= range {
+        let near = alpha.min(range - alpha).min(FRAC_PI_2);
+        (alpha / range, rho, -rho * near.sin(), alpha <= range - alpha)
+    } else {
+        let (end, start) = (alpha - range, TAU - alpha);
+        let (t, beta) = if end <= start { (1.0, end) } else { (0.0, start) };
+        let beta = beta.min(FRAC_PI_2);
+        (t, rho * beta.cos(), rho * beta.sin(), end > start)
+    };
+    let (u, w) = (plane - (10.0 + 2.5 * t), z);
+    let d = u.hypot(w) - (1.0 + 1.5 * t);
+    let value = if d > 0.0 && excess > 0.0 { d.hypot(excess) } else { d.max(excess) };
+    let quarter = w.atan2(u).rem_euclid(TAU) / FRAC_PI_2;
+    let face = match () {
+        () if (d - excess).abs() < 1e-3 => String::new(),
+        () if d >= excess && (quarter - quarter.round()).abs() < 1e-6 => String::new(),
+        () if d >= excess => format!("side {}", quarter.floor()),
+        () if start => "start".to_owned(),
+        () => "end".to_owned(),
+    };
+    (value, face)
+}
+
+/// A scroll's normals are its closed form's where that is smooth, and its groups the
+/// face deciding there.
+#[test]
+fn a_scroll_has_its_sides_and_ends() -> Result<(), BoxError> {
+    let (h, range) = (1.0, 1.5 * PI);
+    let mut graph = Graph::new();
+    let circle = graph.add(Node::Curve(Curve::circle([0.0, 0.0], 1.0)))?;
+    let [rho, scale] =
+        [Law::linear(10.0, 12.5), Law::linear(1.0, 2.5)].map(|l| graph.add(Node::Law(l)));
+    let root = graph.add(Node::Scroll(Scroll::new(
+        Profile::Curve(circle),
+        [rho?, scale?],
+        0.0,
+        [Value::Number(0.0), Value::Number(range)],
+        1.5,
+    )))?;
+    let field = |p: [f64; 3]| scroll_field(p, range).0;
+    let (mut normals, mut faces) = (0, std::collections::BTreeSet::new());
+    for x in crossings(&hermite_at(&graph, root, h)?)? {
+        let p = crossing_at(&x, h);
+        if let Some(want) = smooth_gradient(&field, p) {
+            assert!(angle(x.normal, want) <= DIFFERENCED, "{p:?}: {:?} against {want:?}", x.normal);
+            normals += 1;
+        }
+        let face = scroll_field(p, range).1;
+        if !face.is_empty() {
+            assert_eq!(x.group, format!("scroll{root}:{face}"), "{p:?}");
+            faces.insert(face);
+        }
+    }
+    assert!(normals > 500, "{normals} normals checked");
+    assert!(faces.contains("start") && faces.contains("end") && faces.len() == 6, "{faces:?}");
     Ok(())
 }
 

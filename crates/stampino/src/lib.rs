@@ -398,9 +398,6 @@ fn rasterize_shape(
     raster::rasterize(id, &turned, settings, phi, tag)
 }
 
-/// A field found numerically, in `f64`.
-type NumericField<'g> = Box<dyn Fn([f64; 3]) -> Result<f64, EvalError> + Sync + 'g>;
-
 /// A shape's field in its own frame, unturned: the one both rasterizing and evaluating at a
 /// point use (ADR-0020).
 pub(crate) enum ShapeField<'g> {
@@ -408,9 +405,48 @@ pub(crate) enum ShapeField<'g> {
     Closed(Closed<'g>),
     /// A closed curve extruded or turned, its distance by the curve's nearest point.
     Profiled(Profiled<'g>),
-    /// A field found by searching for a nearest point, changing at most `lipschitz` times
-    /// as fast as the distance (ADR-0028).
-    Numeric { phi: NumericField<'g>, lipschitz: f64 },
+    /// A thickening's field, changing faster than the distance (ADR-0028).
+    Thickened(Box<Thickened<'g>>),
+    /// A scroll's field, changing faster than the distance (ADR-0028).
+    Scrolled(Box<scroll::Scrolled<'g>>),
+}
+
+/// A thickening ready to evaluate: its field d − τ(t*)/2, d the distance to the surface and
+/// t* its nearest point's t, and its declared Lipschitz constant (ADR-0028).
+pub(crate) struct Thickened<'g> {
+    surface: Ruled<'g>,
+    law: &'g Law,
+    lipschitz: f64,
+}
+
+impl Thickened<'_> {
+    const SEARCH: curve::Search = curve::Search::DEFAULT;
+
+    /// The field at `p`.
+    fn at(&self, p: [f64; 3]) -> Result<f64, EvalError> {
+        let near = self.surface.nearest(p, &Self::SEARCH)?;
+        Ok(near.distance - 0.5 * law::value::<f64>(self.law, near.t)?)
+    }
+
+    /// The face deciding at `p` (ADR-0020): the surface's side `p` lies on, `side +` along
+    /// S_s × S_t, `side −` against it, where its nearest point is within the surface; where
+    /// that point is on its edge, the edge, `edge s0`, `edge s1`, `edge t0` or `edge t1`.
+    /// Its normal is not had here: NaN.
+    fn face(&self, p: [f64; 3]) -> Result<Face, EvalError> {
+        let near = self.surface.nearest(p, &Self::SEARCH)?;
+        let (ordinal, name) = match (near.s, near.t) {
+            (s, _) if s <= 0.0 => (2, "edge s0"),
+            (s, _) if s >= 1.0 => (3, "edge s1"),
+            (_, t) if t <= 0.0 => (4, "edge t0"),
+            (_, t) if t >= 1.0 => (5, "edge t1"),
+            (s, t) => {
+                let n = self.surface.normal(s, t)?;
+                let side: f64 = (0..3).map(|i| (p[i] - near.point[i]) * n[i]).sum();
+                if side >= 0.0 { (0, "side +") } else { (1, "side −") }
+            }
+        };
+        Ok(Face { ordinal, name: name.to_owned(), normal: [f64::NAN; 3] })
+    }
 }
 
 /// A signed distance in closed form, generic over the scalar (ARCHITECTURE.md §4.5).
@@ -584,7 +620,17 @@ impl ShapeField<'_> {
         match self {
             Self::Closed(closed) => Ok(closed.at(p)),
             Self::Profiled(profiled) => profiled.at(p),
-            Self::Numeric { phi, .. } => phi(p),
+            Self::Thickened(thickened) => thickened.at(p),
+            Self::Scrolled(scrolled) => scrolled.field(p, &curve::Search::DEFAULT),
+        }
+    }
+
+    /// Whether the field is found numerically, changing faster than the distance, its
+    /// gradient not had in closed form (ADR-0020).
+    pub(crate) const fn numeric(&self) -> bool {
+        match self {
+            Self::Closed(_) | Self::Profiled(_) => false,
+            Self::Thickened(_) | Self::Scrolled(_) => true,
         }
     }
 
@@ -592,7 +638,8 @@ impl ShapeField<'_> {
     pub(crate) const fn lipschitz(&self) -> f64 {
         match self {
             Self::Closed(_) | Self::Profiled(_) => 1.0,
-            Self::Numeric { lipschitz, .. } => *lipschitz,
+            Self::Thickened(thickened) => thickened.lipschitz,
+            Self::Scrolled(scrolled) => scrolled.lipschitz,
         }
     }
 
@@ -605,17 +652,22 @@ impl ShapeField<'_> {
                 closed.at([Dual::variable(x, 0), Dual::variable(y, 1), Dual::variable(z, 2)])
             }
             Self::Profiled(profiled) => profiled.dual(p)?,
-            Self::Numeric { phi, .. } => Dual { value: phi(p)?, gradient: [f64::NAN; 3] },
+            Self::Thickened(_) | Self::Scrolled(_) => {
+                Dual { value: self.at(p)?, gradient: [f64::NAN; 3] }
+            }
         })
     }
 
     /// The kind of shape and its face deciding at `p`, in the shape's frame; none for a
-    /// field found numerically, or a revolution with no edge off the axis.
+    /// revolution with no edge off the axis.
     pub(crate) fn face(&self, p: [f64; 3]) -> Result<Option<(&'static str, Face)>, EvalError> {
         Ok(match self {
             Self::Closed(closed) => closed.face(p).map(|face| (closed.kind(), face)),
             Self::Profiled(profiled) => Some((profiled.kind(), profiled.face(p)?)),
-            Self::Numeric { .. } => None,
+            Self::Thickened(thickened) => Some(("thickening", thickened.face(p)?)),
+            Self::Scrolled(scrolled) => {
+                Some(("scroll", scrolled.face(p, &curve::Search::DEFAULT)?))
+            }
         })
     }
 }
@@ -626,7 +678,6 @@ pub(crate) fn shape_field<'g>(
     id: NodeId,
     node: &'g Node,
 ) -> Result<ShapeField<'g>, EvalError> {
-    let search = curve::Search::DEFAULT;
     Ok(match node {
         Node::Cylinder(c) => {
             let [r, z_min, z_max] = [c.radius(), c.z_min(), c.z_max()].map(|v| graph.number(v));
@@ -645,12 +696,12 @@ pub(crate) fn shape_field<'g>(
                 }
             }
         }
-        Node::Thickening(t) => thickened(graph, t, search)?,
-        Node::Scroll(s) => {
-            let scrolled = scroll::Scrolled::new(graph, s)?;
-            let lipschitz = scrolled.lipschitz;
-            ShapeField::Numeric { phi: Box::new(move |p| scrolled.field(p, &search)), lipschitz }
+        Node::Thickening(t) => {
+            let (surface, law) = thickening(graph, t)?;
+            let lipschitz = graph.number(t.lipschitz())?;
+            ShapeField::Thickened(Box::new(Thickened { surface, law, lipschitz }))
         }
+        Node::Scroll(s) => ShapeField::Scrolled(Box::new(scroll::Scrolled::new(graph, s)?)),
         Node::Revolution(r) => match r.profile() {
             Profile::Polygon(polygon) => ShapeField::Closed(Closed::Revolution { polygon }),
             Profile::Curve(c) => {
@@ -701,20 +752,6 @@ fn closed_curve(graph: &Graph, id: NodeId) -> Result<(&Curve, f64), EvalError> {
         return Err(EvalError::NotASolid { node: id });
     };
     Ok((c, curve::orientation(c)?))
-}
-
-/// The thickening `t`'s field, d − τ(t*)/2, and its Lipschitz constant (ADR-0028).
-fn thickened<'g>(
-    graph: &'g Graph,
-    t: &Thickening,
-    search: curve::Search,
-) -> Result<ShapeField<'g>, EvalError> {
-    let (surface, law) = thickening(graph, t)?;
-    let phi = move |p| {
-        let near = surface.nearest(p, &search)?;
-        Ok(near.distance - 0.5 * law::value::<f64>(law, near.t)?)
-    };
-    Ok(ShapeField::Numeric { phi: Box::new(phi), lipschitz: graph.number(t.lipschitz())? })
 }
 
 /// A box as its lowest and highest x and y, then its lowest and highest z.

@@ -178,3 +178,28 @@ within 10⁻⁶ of where they meet it, its normals radial and its groups its qua
 revolved circle, a torus, crosses its z edges within 10⁻⁶ and has the torus's normal at
 every crossing; a square as a closed polyline gives the crossings, normals and faces the
 same square as a polygon does, anticlockwise and clockwise.
+
+## Amendment (2026-10-27, the fourth unit)
+
+Measured for H4 (2026-10-26), central differences of a thickening's and a scroll's fields
+at their crossings, against closed-form references where those are smooth: a plate
+thickened evenly erred by 2.7 × 10⁻⁶, 3.0 × 10⁻⁸ and 0 rad at steps of 10⁻², 10⁻³ and 10⁻⁴
+of a voxel, a scroll of a growing circle by 1.1 × 10⁻⁴, 1.0 × 10⁻⁵ and 1.0 × 10⁻⁶; at 10⁻⁴
+one normal of the plate pointed against its edge's change of sign. No tile's or background's
+stored sign differed from φ at a corner, on these and on a blade thickened unevenly. The owner
+chose, for these two fields alone, the gradient by the deciding shape's central differences
+of 10⁻³ of a voxel, then 10⁻² where that points the wrong way, then `EvalError::NoNormal`: the
+exception to g2 that g3 was. Not taken: the gradient in closed form, d's by its nearest point
+and τ′(t*)/2 ∇t* by that point's implicit derivative, which needs the paths' second
+derivatives, left for a user who needs it. A thickening's faces are its surface's two sides,
+by S_s × S_t, and its four edges; a scroll's its profile's, as an extrusion's sides, and its
+start and end. With every node covered, `EvalError::HermiteUnsupported` and the refusal
+before rasterizing were removed; the first SDF-only node, in M3, adds what it needs.
+
+Found once made: a field changing faster than the distance has a gradient longer than 1, so
+brodo's tolerance on a normal's length, which the dual number's gradient is held to, refused
+every central difference; their direction alone is checked, then made a unit. Measured once
+made (2026-10-27): the plate's normals are its grown rectangle's within 10⁻⁴ rad where that is
+smooth, and its groups its sides and edges; the scroll's normals its closed form's, its groups
+its four sides, its start and its end; the uneven blade's normals depart from the direction to
+its surface's nearest point, by the thickness's change.

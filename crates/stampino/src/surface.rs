@@ -8,7 +8,7 @@
 
 use stampino_param::{Graph, Kind, Node, NodeId};
 
-use crate::curve::{Search, minimum};
+use crate::curve::{Search, Side, minimum};
 use crate::error::EvalError;
 use crate::path::Path;
 
@@ -79,6 +79,25 @@ impl<'a> Ruled<'a> {
     pub fn point(&self, s: f64, t: f64) -> Result<[f64; 3], EvalError> {
         let [a, b] = self.ends(t)?;
         Ok([0, 1, 2].map(|i| (1.0 - s) * a[i] + s * b[i]))
+    }
+
+    /// The surface's normal at (`s`, `t`), S_s × S_t, of no set length: S_s = B(t) − A(t), and
+    /// S_t the paths' derivatives by t blended, from the side within the domain at its end.
+    pub(crate) fn normal(&self, s: f64, t: f64) -> Result<[f64; 3], EvalError> {
+        let [a, b] = self.ends(t)?;
+        let side = if t >= 1.0 { Side::Before } else { Side::After };
+        let rate = |path: &Path<'_>| -> Result<[f64; 3], EvalError> {
+            let [lo, hi] = path.domain();
+            Ok(path.tangent(lo + t * (hi - lo), side)?.map(|d| d * (hi - lo)))
+        };
+        let (da, db) = (rate(&self.from)?, rate(&self.to)?);
+        let across = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+        let along = [0, 1, 2].map(|i| (1.0 - s) * da[i] + s * db[i]);
+        Ok([
+            across[1] * along[2] - across[2] * along[1],
+            across[2] * along[0] - across[0] * along[2],
+            across[0] * along[1] - across[1] * along[0],
+        ])
     }
 
     /// The point of the surface nearest `p`, by `search`.

@@ -107,17 +107,6 @@ impl<'g> Pointwise<'g> {
         Ok(Self { steps, root })
     }
 
-    /// The first shape, in the steps' order, whose field is found numerically: one whose
-    /// gradient is not had here.
-    pub(crate) fn numeric(&self) -> Option<NodeId> {
-        self.steps.iter().find_map(|(id, step)| match step {
-            Step::Shape(ShapeField::Numeric { .. }, ..) => Some(*id),
-            Step::Shape(ShapeField::Closed(_) | ShapeField::Profiled(_), ..)
-            | Step::Union(_)
-            | Step::Difference(_) => None,
-        })
-    }
-
     /// The field at `p`, each shape's value clamped to `band` and rounded to `f32`, as the
     /// grids hold it: the SDF's value where `p` is a voxel's centre.
     #[cfg(test)]
