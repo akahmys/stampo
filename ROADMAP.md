@@ -9,7 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: H4 of Hermite data (ADR-0020, amended), which closes it: thickenings and
+- **Done**: the ninth retrospective: a plan names, for each break, the other routes that
+  could give its test's result and why it fails anyway (PLANNING.md §5, ADR-0023); the
+  other three lines change nothing, a fixture T9 covers, a name read before the tests and a
+  tolerance a test caught. No refactoring. Before it, H4 of Hermite data (ADR-0020,
+  amended), which closes it: thickenings and
   scrolls give Hermite data, their normals by central differences of a thousandth of a
   voxel, measured within 10⁻⁵ rad where smooth; a thickening's faces are its sides and
   edges, a scroll's its profile's and its ends. Every node is covered, so the refusal of
@@ -51,19 +55,7 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - H2's plan broke the refusal before rasterizing by removing it; the crossings' own
-    refusal named the same node, and it passed: a blade hidden inside a cylinder fails it.
-  - A test's difference cut a pin by a cylinder of radius 3, its corner 3.04 away: no cut;
-    the groups' check, not the fixture, found it, and the radius became 4.
-  - Group names were planned as `kind#node`; a `NodeId` prints its own `#`, which reading
-    the first names found doubled.
-  - H3's planned break, a curve's normal by the moving point, could not fail: the face's
-    normal, the same curve's, replaced it; redone as that normal itself turned.
-  - H4's plan held its differences to brodo's tolerance on a normal's length; a field faster
-    than the distance has a longer gradient, and every one was refused: direction alone.
-  - H4's break of a voxel's step passed the plate, whose faces are planes, exact at any
-    step; the scroll failed it.
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
