@@ -21,7 +21,8 @@ History is in git.
   a test that failed without its fix. Each fuzz target ran 900 s with no finding
   (2026-10-26): `read_graph` 91.6 million runs, 99 of its corpus's 6695 inputs read as
   accepted; `parse_expression` 79.7 million runs, 2888 of 5060 accepted.
-- **Next**: M1's closing: the owner's acceptance, then version 0.2.0. The
+  M1 accepted by the owner (2026-10-26) and closed by version 0.2.0.
+- **Next**: chosen by the owner; proposed, Hermite output (ADR-0020), then M2. The
   representability flags moved to M3, with the first SDF-only node (ADR-0013). After M1:
   Hermite output (ADR-0020).
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
@@ -86,7 +87,7 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
 - [x] Retrospective and refactoring (PLANNING.md §7)
 - [x] The input boundary reviewed (TESTING.md T10, ADR-0024)
 - [x] Every fuzz target 900 s with no finding (TESTING.md T6)
-- [ ] **Accepted when** the example impeller with curved blades and a volute casing are
+- [x] **Accepted when** the example impeller with curved blades and a volute casing are
       written as templates, and output as SDF and STL
 
 ### M2 — B-rep and STEP
@@ -151,3 +152,4 @@ Each version, per TESTING.md V2 and V3.
 | Version | Date | Milestones closed |
 | :--- | :--- | :--- |
 | 0.1.0 | 2026-10-24 | M0 |
+| 0.2.0 | 2026-10-26 | M1 |
