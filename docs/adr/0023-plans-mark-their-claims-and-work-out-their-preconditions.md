@@ -56,6 +56,13 @@ for holes, odd counts. The human decided that a property of a dependency's outpu
 plan's checks rely on is a claim about the outside, verified by running the dependency on
 a small case before the plan goes to the human (PLANNING.md §5). Enforced by nothing.
 
+## Amendment (2026-10-26, an ADR's claims)
+
+ADR-0029 held that renaming the SDF's free keys changes the SDF M1 writes; measured once
+made, those files hold none of the free pairs and were unchanged. The human decided that
+an ADR marks each claim it makes about what its decision changes in an output, verified
+with where or unverified, as a plan marks its claims (PLANNING.md §5). Enforced by nothing.
+
 ## Consequences
 
 Enforced by nothing; the next retrospective counts what slips through.

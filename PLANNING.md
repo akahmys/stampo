@@ -71,7 +71,8 @@ A property of a dependency's output that the plan's checks rely on (how a mesh's
 are shared, an order, a range) is such a claim, verified by running the dependency on a
 small case before the plan goes to the human.
 No decision rests on an unverified claim; it is verified first, or the decision waits
-(ADR-0023). This section and the plan's bounds on a commit are enforced by **nothing**.
+(ADR-0023). An ADR marks so too each claim it makes about what its decision changes in an
+output (a file's bytes, an image, a hash). This section and the plan's bounds on a commit are enforced by **nothing**.
 
 Decisions go to `docs/adr/`, sequencing to ROADMAP.md. There is no standing plan file.
 
