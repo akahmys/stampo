@@ -92,7 +92,9 @@ A rule is anything that states or enforces one: the phase documents, the lint le
 included.
 
 1. **The human decides.** An agent proposes a change, tightening or loosening, and makes
-   it only once the human approves it in the session.
+   it only once the human approves it in the session. The proposal states what the rule
+   finds when run on the present code and tests, measured, so that the human approves what
+   it does, not what it was meant to do (ADR-0004).
 2. **It is recorded** in the ADR on its topic, amended or new.
 3. **It lands whole**, in one commit: the rule's text, its enforcement, the AUDITING.md
    table, and the ADR. The check is shown to fire by breaking the rule once (TESTING.md T3).

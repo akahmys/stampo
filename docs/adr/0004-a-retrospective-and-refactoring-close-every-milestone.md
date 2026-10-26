@@ -111,3 +111,11 @@ the profile's own, and with them overflow checks: the build commands showed
 `opt-level=1` and `debug-assertions=on` for both crates, and an addition of 1 to 255 as
 a `u8` panicked with "overflow" in a test of stampo. Not taken: a coarser acceptance, too
 coarse for 2 mm blades, or a test ignored in debug, which TESTING.md T1 does not allow.
+
+## Amendment (2026-10-26, a rule's proposal)
+
+TESTING.md T11 was approved as every part written as STL checked at its minimum wall; run,
+it reported M1's impeller, whose blades are thin at their edges by design, and was
+narrowed after its approval to parts declaring a wall. The human decided that a proposal
+to change a rule states what the rule finds when run on the present code and tests,
+measured (AGENTS.md, "Changing the rules"). Enforced by nothing.
