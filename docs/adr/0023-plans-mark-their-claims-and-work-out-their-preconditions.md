@@ -63,6 +63,18 @@ made, those files hold none of the free pairs and were unchanged. The human deci
 an ADR marks each claim it makes about what its decision changes in an output, verified
 with where or unverified, as a plan marks its claims (PLANNING.md §5). Enforced by nothing.
 
+## Amendment (2026-10-27, a break's other routes)
+
+Four planned breaks could not fail, another route giving the tested result all the same:
+H1's copy turned to the next, which a union of all the copies joins anyway; H2's refusal
+before rasterizing removed, which the crossings' own refusal repeated; H3's curve normal
+turned, which the face's normal, the same curve's, replaced; H4's difference step of a
+voxel, exact on a plate whose faces are planes. `break_once.py` reported each. The human
+decided that a plan names, for each break, the other routes that could give the result its
+test looks for, a later check, a fallback taking the same input, a symmetry or a flatness of
+the fixture, and why the test fails anyway (PLANNING.md §5). Applied to H1's to H4's plans,
+it finds all four. Enforced by nothing.
+
 ## Consequences
 
 Enforced by nothing; the next retrospective counts what slips through.

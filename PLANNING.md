@@ -61,7 +61,10 @@ Before a structural change, state:
 4. **The check that would fail if the change were wrong.** A verification plan that
    cannot fail is a list of commands. It states, worked out, what makes each test's
    property hold (that a shape is deep enough for a tile, that a plane cuts a blade), and
-   for each break the test expected to fail. A change that replaces a mechanism with
+   for each break the test expected to fail, and the other routes that could give the
+   result the test looks for all the same (a later check, a fallback taking the same input,
+   a symmetry or a flatness of the fixture), and why the test fails anyway (ADR-0023). A
+   change that replaces a mechanism with
    another names the property the old one held and a break of the new one, undoing that
    property, that a test must fail (ADR-0023).
 
