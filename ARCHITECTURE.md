@@ -305,7 +305,12 @@ format; stampino makes no format of its own (ADR-0020). It is made from the shap
 - φ at any point comes from a pointwise evaluator of the whole graph, beside the grid joins
   of §5.1: an exception, for Hermite data alone, that ADR-0020 states.
 
-It waits on brodo's release of the format and a raised pin.
+Each shape's field is one function, which rasterizing and the pointwise evaluator share.
+The evaluator walks the instances as evaluation does and joins their fields as `csg`
+joins grids, so that each shape's value clamped to the band and rounded to `f32` gives the
+SDF's value at a voxel's centre, bit for bit; its dual number gives the gradient of the
+term the joins chose, in closed form for the cylinder and a polygon's extrusion and
+revolution. Both are built for the tests until Hermite data is written (ADR-0020).
 
 ## 6. B-rep and STEP (`stampino-brep`)
 

@@ -32,7 +32,8 @@ here (S1), and code with its version and file.
 | `crates/stampino/src/curve.rs` | de Boor's algorithm as textbooks state it, on homogeneous points, iterative, and the derivative from its last level but one; golden-section search as textbooks state it; the sign by a pseudo-normal of the one-sided tangents, derived here and checked by computation (2026-10-24) | a curve's points and derivative, its point nearest another, and a closed curve's signed distance |
 | `crates/stampino/src/error.rs` | none | errors in evaluating a graph |
 | `crates/stampino/src/raster.rs` | brodo's `Grid::edit`, `par_update` and `Field::set_tile`, read in its source at the pinned version; the classification by a region's centre derived from the Lipschitz bound of an SDF | the narrow band |
-| `crates/stampino/src/scalar.rs` | none | the scalar trait |
+| `crates/stampino/src/point.rs` | none | the field at any point, and its gradient |
+| `crates/stampino/src/scalar.rs` | forward-mode differentiation by dual numbers, as textbooks state it | the scalar trait, and a dual number for gradients |
 | `crates/stampino/src/sdf.rs` | textbook geometry: the distance to a rectangle in the (ρ, z) half-plane, the distance to a segment by clamped projection, and the even-odd rule by crossings of a ray | the signed distances of the cylinder, the extrusion, the revolution and the polygon |
 | `crates/stampino/src/layers.rs` | brodo's documented `Grid` and leaf numbering (its ARCHITECTURE.md §4.2, at the pinned version) | the SDF and its sources, edited alike |
 | `crates/stampino/src/mesh.rs` | surface nets as the method is named (Gibson, 1998, not read); the vertex and quad rules derived here, and the sign argument from the narrow band's construction (ADR-0016) | SDF to mesh |

@@ -9,20 +9,25 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the project renamed from stampo to stampino (ADR-0029): crates `stampino` and
-  `stampino-param`, their directories, paths, documents, the fuzzer, the spike, the
-  audit's `NAME` and the SDF's keys `stampino.format` and `stampino.graph_hash`; the
-  owner's list of forbidden sources copied to `~/.config/stampino/`. Graph hashes, golden
-  images and M1's written SDFs are byte for byte as before; 146 tests and 60 s of each
-  fuzz target passed. M1 closed before it as 0.2.0, accepted by the owner (2026-10-26).
-- **Next**: the owner renames the GitHub repository, its remote and the local folder;
-  then a unit the owner chooses, proposed Hermite output (ADR-0020), then M2. The
+- **Done**: H1 of Hermite data (ADR-0020, amended): each shape's field is one function
+  that rasterizing and the pointwise evaluator (`point`) share; the evaluator gives φ, the
+  value the grids hold, bit for bit at every leaf voxel of eleven graphs, numeric fields
+  and every join among them, and by a dual number (`scalar::Dual`) the gradient of the term
+  the joins chose; both test-only until H2. Normals at crossings measured: exact on two
+  cubes, 4 of 2536 reversed within rounding of a 16-gon torus's vertex (ADR-0020).
+- **Next**: H2, once the owner decides how a normal is taken within rounding of a
+  polygon's surface (ADR-0020), with H2's face numbers, group names, output and bisection's
+  bound; then H3, H4 and M2. The
   representability flags moved to M3, with the first SDF-only node (ADR-0013).
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
 - **brodo** (checked 2026-10-26): pinned at its tag v0.5.0, commit `67a037c`, closing its
-  P4, as it asks its users (its ADR-0040, ADR-0005); its `HEAD`, `3e4e08b`, changes only
-  its documents, splitting its P5 into colino's milestone and the formats' (P6). v0.4.0 brought Hermite
+  P4, as it asks its users (its ADR-0040, ADR-0005); its `HEAD`, `16dce06`, untagged, builds
+  its P5, colino's milestone: a third layer of colino's topology report finding thin walls
+  and narrow gaps from a mesh (`Report::thin`), a sign by parity beside the winding number,
+  faster Hermite data and labelling, and, breaking, `Value` split from a sealed `Stored`
+  that `freeze` and the cache take (its ADR-0029; its CHANGELOG, Unreleased). stampino
+  freezes only brodo's own value types, so is likely unbroken: not measured. v0.4.0 brought Hermite
   data as a brodo format (its ADR-0032), which ADR-0020's implementation waited on; a small
   release is cut on a user's request.
   - stampino's SDF meets brodo's public SDF convention, version 1 (its ADR-0039,
@@ -32,6 +37,11 @@ History is in git.
     `Slice::new` and `Image::new` (its ADR-0035); every test, golden images included,
     passed unchanged otherwise.
 - **Unresolved problems**:
+  - A polygon's distance has, within rounding of its surface, a gradient the rounding
+    points: 4 of 2536 normals reversed on a 16-gon torus (2026-10-26, ADR-0020).
+  - A field of Lipschitz constant L keeps a tile's sign at a neighbouring corner, by the
+    bound worked out, only for L below the band over √3/2, 3.46 at a band of 3: not
+    measured; brodo's Hermite rule 10 would refuse it past that (H4).
   - An error brodo raises while a node's grid is built does not name the node
     (ARCHITECTURE.md §7): no test makes brodo fail there yet.
   - A profile that crosses itself is not refused, and its distances are then not exact.
@@ -51,7 +61,11 @@ History is in git.
     M1 writes hold no key and are unchanged.
   - Regenerating the fuzzer's and the spike's lockfiles moved unrelated dependencies:
     redone as the old lockfiles renamed, cargo then resolving only what it must.
-- **Units since the last retrospective**: 2 (at most 5)
+  - H1's planned break, a pattern's copy turned to the next, only permutes the copies a
+    union of all of them joins, and passed: redone as each copy turned by half its angle.
+  - H1's plan held that a face on a lattice plane puts a crossing on it, its gradient 0/0;
+    measured, that cube's 1350 normals were exact, the 4 reversed by a torus's vertex.
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
@@ -115,7 +129,11 @@ Prioritized by what users ask for; each becomes a milestone of its own when chos
 - Dual Contouring with a QEF
 - Shape sensitivities by dual numbers (ARCHITECTURE.md §4.5)
 - `show()` (ARCHITECTURE.md §5.3); needs `piatto` in brodo
-- Hermite data beside the SDF (ADR-0020); waits on brodo's public format and a raised pin
+- Hermite data beside the SDF (ADR-0020), chosen 2026-10-26, in four units:
+  - [x] H1: φ at any point, sharing each shape's field with rasterizing, and a dual number
+  - [ ] H2: the cylinder, a polygon's extrusion and revolution, and the joins
+  - [ ] H3: curve profiles
+  - [ ] H4: thickenings and scrolls
 
 ## 3. Open questions and spikes
 

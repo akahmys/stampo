@@ -1,6 +1,6 @@
 # ADR-0020: Hermite data beside the SDF
 
-- **Status**: Accepted
+- **Status**: Amended
 - **Date**: 2026-10-22
 
 ## Context
@@ -99,3 +99,32 @@ turned square; h2, a torus of polygonal section; h3, the comparison with `colino
 Once accepted: `Settings` gains the choice, ARCHITECTURE.md §5 the output, and ROADMAP.md a
 milestone item for after brodo's release; option e decides whether ADR-0016 and ADR-0017
 change.
+
+## Amendment (2026-10-26, the first unit)
+
+brodo released the format in its v0.4.0, and stampino is pinned at its v0.5.0. The owner
+chose to build the output in four units: H1, φ at any point and a dual number; H2, Hermite
+data for the cylinder, a polygon's extrusion and revolution, and the joins; H3, curve
+profiles; H4, thickenings and scrolls. Until a unit covers a node, Hermite data asked of
+it is refused by a typed error naming it (CODING.md Rule 21). H1 made each shape's field one
+function that rasterizing and the pointwise evaluator share, so that the exception above
+adds a walk and its joins, not a second field per shape; both are built for the tests
+until H2 writes the data.
+
+Measured for H2 (2026-10-26), h = 0.25, signs at corners by φ, crossings by bisection
+until the bracket is below the f32 spacing of its fraction (at most 75 steps), normals the
+dual number's gradient at the bracket's midpoint:
+
+- A cube 4 wide, its faces on lattice planes: 1350 crossings, no NaN or zero gradient,
+  worst angle to the face's normal 0.
+- The same turned by 0.3 rad about z: 1722 crossings, worst 1.5 × 10⁻⁸ rad.
+- A revolution of a 16-gon of radius 1 at ρ = 3: 2536 crossings; 90 at the section's
+  vertices, π/16 from either face, within the vertex's normals; 4 reversed, at its inner
+  vertex, whose z is 1.2 × 10⁻¹⁶ by the rounding of sin π, the crossings within 2 × 10⁻¹⁶ of
+  it.
+
+A polygon's distance is the square root of the least squared distance, so within rounding
+of the surface its gradient points where the rounding does. How H2 takes a normal there is
+the owner's to decide. The stored signs of tiles and the background matched φ at every
+corner of the three; brodo's `Hermite::new` accepted a set on a stampino SDF's topology,
+67.3 bytes a leaf voxel, against the 61 the owner estimated.

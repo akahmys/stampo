@@ -31,6 +31,9 @@ mod layers;
 pub mod map;
 pub mod mesh;
 pub mod path;
+// The field at any point, built for the tests until Hermite data uses it (ADR-0020).
+#[cfg(test)]
+mod point;
 mod raster;
 pub mod scalar;
 mod scroll;
@@ -382,38 +385,108 @@ fn rasterize_shape(
     settings: &Settings,
     tag: Tag,
 ) -> Result<Layers, EvalError> {
+    let field = shape_field(graph, id, node)?;
+    let bounds = shape_bounds(node, graph, settings)?.ok_or(GraphError::UnknownNode(id))?;
+    let rotation = Rotation::about_z(angle);
+    let turned = rotation.bounds(&bounds);
+    let phi = (|p| field.at(rotation.invert(p)), field.lipschitz());
+    raster::rasterize(id, &turned, settings, phi, tag)
+}
+
+/// A field found numerically, in `f64`.
+type NumericField<'g> = Box<dyn Fn([f64; 3]) -> Result<f64, EvalError> + Sync + 'g>;
+
+/// A shape's field in its own frame, unturned: the one both rasterizing and evaluating at a
+/// point use (ADR-0020).
+pub(crate) enum ShapeField<'g> {
+    /// A signed distance in closed form.
+    Closed(Closed<'g>),
+    /// A field found by searching for a nearest point, changing at most `lipschitz` times
+    /// as fast as the distance (ADR-0028).
+    Numeric { phi: NumericField<'g>, lipschitz: f64 },
+}
+
+/// A signed distance in closed form, generic over the scalar (ARCHITECTURE.md §4.5).
+pub(crate) enum Closed<'g> {
+    /// The cylinder of `radius` on the z axis, z in `z`.
+    Cylinder { radius: f64, z: [f64; 2] },
+    /// The extrusion of `polygon`, z in `z`.
+    Extrusion { polygon: &'g [[f64; 2]], z: [f64; 2] },
+    /// The full turn about z of `polygon`, in the (ρ, z) half-plane.
+    Revolution { polygon: &'g [[f64; 2]] },
+}
+
+impl Closed<'_> {
+    /// The signed distance at `p`.
+    pub(crate) fn at<T: Scalar>(&self, p: [T; 3]) -> T {
+        match *self {
+            Self::Cylinder { radius, z: [lo, hi] } => {
+                sdf::cylinder(p, T::from_f64(radius), T::from_f64(lo), T::from_f64(hi))
+            }
+            Self::Extrusion { polygon, z: [lo, hi] } => {
+                sdf::extrusion(p, polygon, T::from_f64(lo), T::from_f64(hi))
+            }
+            Self::Revolution { polygon } => sdf::revolution(p, polygon),
+        }
+    }
+}
+
+impl ShapeField<'_> {
+    /// The field at `p`, in the shape's frame.
+    pub(crate) fn at(&self, p: [f64; 3]) -> Result<f64, EvalError> {
+        match self {
+            Self::Closed(closed) => Ok(closed.at(p)),
+            Self::Numeric { phi, .. } => phi(p),
+        }
+    }
+
+    /// How many times as fast as the distance the field changes at most.
+    pub(crate) const fn lipschitz(&self) -> f64 {
+        match self {
+            Self::Closed(_) => 1.0,
+            Self::Numeric { lipschitz, .. } => *lipschitz,
+        }
+    }
+}
+
+/// The field of the shape `node`, the node `id` of `graph`.
+pub(crate) fn shape_field<'g>(
+    graph: &'g Graph,
+    id: NodeId,
+    node: &'g Node,
+) -> Result<ShapeField<'g>, EvalError> {
     let search = curve::Search::DEFAULT;
-    let shape = Shape { graph, id, node, angle, settings, tag };
-    match node {
+    Ok(match node {
         Node::Cylinder(c) => {
             let [r, z_min, z_max] = [c.radius(), c.z_min(), c.z_max()].map(|v| graph.number(v));
-            let (r, z_min, z_max) = (r?, z_min?, z_max?);
-            shape.rasterize(|p| Ok(sdf::cylinder(p, r, z_min, z_max)))
+            ShapeField::Closed(Closed::Cylinder { radius: r?, z: [z_min?, z_max?] })
         }
         Node::Extrusion(e) => {
             let (z_min, z_max) = (graph.number(e.z_min())?, graph.number(e.z_max())?);
             match e.profile() {
                 Profile::Polygon(polygon) => {
-                    shape.rasterize(|p| Ok(sdf::extrusion(p, polygon, z_min, z_max)))
+                    ShapeField::Closed(Closed::Extrusion { polygon, z: [z_min, z_max] })
                 }
                 Profile::Curve(c) => {
                     let (curve, turn) = closed_curve(graph, *c)?;
                     // The distance in the plane is the same all along a column of voxels.
                     let plane = Memo::default();
-                    shape.rasterize(|[x, y, z]| {
+                    let phi = move |[x, y, z]: [f64; 3]| {
                         let d = plane
                             .get([x, y], || curve::signed_distance(curve, [x, y], turn, &search))?;
                         Ok(sdf::extruded(d, z, z_min, z_max))
-                    })
+                    };
+                    ShapeField::Numeric { phi: Box::new(phi), lipschitz: 1.0 }
                 }
             }
         }
-        Node::Thickening(t) => thickened(&shape, t, &search),
+        Node::Thickening(t) => thickened(graph, t, search)?,
         Node::Scroll(s) => {
             let scrolled = scroll::Scrolled::new(graph, s)?;
-            shape.rasterize_field(|p| scrolled.field(p, &search), scrolled.lipschitz)
+            let lipschitz = scrolled.lipschitz;
+            ShapeField::Numeric { phi: Box::new(move |p| scrolled.field(p, &search)), lipschitz }
         }
-        Node::Revolution(r) => revolved(&shape, r, &search),
+        Node::Revolution(r) => revolved(graph, r, search)?,
         Node::Union(_)
         | Node::CircularPattern(_)
         | Node::Curve(_)
@@ -424,8 +497,8 @@ fn rasterize_shape(
         | Node::Parameter(_)
         | Node::Formula(_)
         | Node::Composite(_)
-        | Node::Difference(_) => Err(EvalError::NotASolid { node: id }),
-    }
+        | Node::Difference(_) => return Err(EvalError::NotASolid { node: id }),
+    })
 }
 
 /// Distances already found, by the bits of the plane point they were found at, shared by
@@ -459,76 +532,39 @@ fn closed_curve(graph: &Graph, id: NodeId) -> Result<(&Curve, f64), EvalError> {
     Ok((c, curve::orientation(c)?))
 }
 
-/// A shape to rasterize, and what rasterizing it needs.
-struct Shape<'a> {
-    graph: &'a Graph,
-    id: NodeId,
-    node: &'a Node,
-    angle: f64,
-    settings: &'a Settings,
-    tag: Tag,
-}
-
-impl Shape<'_> {
-    /// Rasterizes `phi`, the shape's signed distance, in its box, both turned by its angle.
-    fn rasterize(
-        &self,
-        phi: impl Fn([f64; 3]) -> Result<f64, EvalError> + Sync,
-    ) -> Result<Layers, EvalError> {
-        self.rasterize_field(phi, 1.0)
-    }
-
-    /// Rasterizes `phi`, the shape's field, changing at most `lipschitz` times as fast as
-    /// the distance, in its box, both turned by its angle.
-    fn rasterize_field(
-        &self,
-        phi: impl Fn([f64; 3]) -> Result<f64, EvalError> + Sync,
-        lipschitz: f64,
-    ) -> Result<Layers, EvalError> {
-        let bounds = shape_bounds(self.node, self.graph, self.settings)?
-            .ok_or(GraphError::UnknownNode(self.id))?;
-        let rotation = Rotation::about_z(self.angle);
-        let turned = rotation.bounds(&bounds);
-        let field = (|p| phi(rotation.invert(p)), lipschitz);
-        raster::rasterize(self.id, &turned, self.settings, field, self.tag)
-    }
-}
-
-/// The thickening `t` rasterized as `shape`: its field d − τ(t*)/2, classified with its
-/// Lipschitz constant (ADR-0028).
-fn thickened(
-    shape: &Shape<'_>,
+/// The thickening `t`'s field, d − τ(t*)/2, and its Lipschitz constant (ADR-0028).
+fn thickened<'g>(
+    graph: &'g Graph,
     t: &Thickening,
-    search: &curve::Search,
-) -> Result<Layers, EvalError> {
-    let (surface, law) = thickening(shape.graph, t)?;
-    shape.rasterize_field(
-        |p| {
-            let near = surface.nearest(p, search)?;
-            Ok(near.distance - 0.5 * law::value::<f64>(law, near.t)?)
-        },
-        shape.graph.number(t.lipschitz())?,
-    )
+    search: curve::Search,
+) -> Result<ShapeField<'g>, EvalError> {
+    let (surface, law) = thickening(graph, t)?;
+    let phi = move |p| {
+        let near = surface.nearest(p, &search)?;
+        Ok(near.distance - 0.5 * law::value::<f64>(law, near.t)?)
+    };
+    Ok(ShapeField::Numeric { phi: Box::new(phi), lipschitz: graph.number(t.lipschitz())? })
 }
 
-/// The revolution `r` rasterized as `shape`.
-fn revolved(
-    shape: &Shape<'_>,
-    r: &Revolution,
-    search: &curve::Search,
-) -> Result<Layers, EvalError> {
-    match r.profile() {
-        Profile::Polygon(polygon) => shape.rasterize(|p| Ok(sdf::revolution(p, polygon))),
+/// The revolution `r`'s signed distance.
+fn revolved<'g>(
+    graph: &'g Graph,
+    r: &'g Revolution,
+    search: curve::Search,
+) -> Result<ShapeField<'g>, EvalError> {
+    Ok(match r.profile() {
+        Profile::Polygon(polygon) => ShapeField::Closed(Closed::Revolution { polygon }),
         Profile::Curve(c) => {
-            let (curve, turn) = closed_curve(shape.graph, *c)?;
+            let (curve, turn) = closed_curve(graph, *c)?;
             // Voxels at one (ρ, z), by the lattice's symmetries, share one distance.
             let section = Memo::default();
-            shape.rasterize(|[x, y, z]| {
+            let phi = move |[x, y, z]: [f64; 3]| {
                 let at = [x.hypot(y), z];
-                section.get(at, || curve::signed_distance(curve, at, turn, search))
-            })
+                section.get(at, || curve::signed_distance(curve, at, turn, &search))
+            };
+            ShapeField::Numeric { phi: Box::new(phi), lipschitz: 1.0 }
         }
-    }
+    })
 }
 
 /// A box as its lowest and highest x and y, then its lowest and highest z.

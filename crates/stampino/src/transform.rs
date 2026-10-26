@@ -26,7 +26,7 @@ impl Rotation {
     }
 
     /// `p` turned.
-    fn apply(self, [x, y, z]: [f64; 3]) -> [f64; 3] {
+    pub(crate) fn apply(self, [x, y, z]: [f64; 3]) -> [f64; 3] {
         [self.cos * x - self.sin * y, self.sin * x + self.cos * y, z]
     }
 
