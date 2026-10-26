@@ -9,7 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: H1 of Hermite data (ADR-0020, amended): each shape's field is one function
+- **Done**: the eighth retrospective: a rule's proposal states what it finds on the present
+  code (AGENTS.md, ADR-0004); an ADR marks its claims about outputs (PLANNING.md §5,
+  ADR-0023); a lockfile is never regenerated (CODING.md Rule 20, ADR-0005); the other three
+  lines were caught by a test's own count, `break_once.py` and a planned measurement, and
+  change nothing. No refactoring: H1 left no duplication. Before it, H1 of Hermite data
+  (ADR-0020, amended): each shape's field is one function
   that rasterizing and the pointwise evaluator (`point`) share; the evaluator gives φ, the
   value the grids hold, bit for bit at every leaf voxel of eleven graphs, numeric fields
   and every join among them, and by a dual number (`scalar::Dual`) the gradient of the term
@@ -53,19 +58,7 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - T11 was approved as every written part checked at its minimum; the impeller, its
-    blades thin at their edges by design, reported them: narrowed to parts declaring a wall.
-  - The budget's chain test was worked out as nine links reaching the cylinder by ten
-    paths; measured nine, the first union's repeat counting once: ten links.
-  - ADR-0029 held that renaming the SDF's keys changes the written SDF; measured, the files
-    M1 writes hold no key and are unchanged.
-  - Regenerating the fuzzer's and the spike's lockfiles moved unrelated dependencies:
-    redone as the old lockfiles renamed, cargo then resolving only what it must.
-  - H1's planned break, a pattern's copy turned to the next, only permutes the copies a
-    union of all of them joins, and passed: redone as each copy turned by half its angle.
-  - H1's plan held that a face on a lattice plane puts a crossing on it, its gradient 0/0;
-    measured, that cube's 1350 normals were exact, the 4 reversed by a torus's vertex.
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 

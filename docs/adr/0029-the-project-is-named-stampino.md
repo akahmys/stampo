@@ -1,6 +1,6 @@
 # ADR-0029: The project is named stampino
 
-- **Status**: Accepted
+- **Status**: Amended
 - **Date**: 2026-10-26
 
 ## Context
@@ -60,3 +60,9 @@ URL and the local folder are renamed by the owner afterwards.
 Measured once made (2026-10-26): the graph hashes, the golden images' bytes and the SDFs
 M1's acceptance writes are unchanged, those files holding none of the free pairs; the
 keys are in the `GridMeta` an evaluation returns.
+
+## Amendment (2026-10-26, the folder moved)
+
+After the local folder was renamed, a test reading its seeds through
+`env!("CARGO_MANIFEST_DIR")` failed: its binary, not rebuilt, held the old folder's path.
+`cargo clean -p` of both crates rebuilt them, and the gate passed.
