@@ -27,12 +27,14 @@ History is in git.
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
 - **brodo** (checked 2026-10-26): pinned at its tag v0.5.0, commit `67a037c`, closing its
-  P4, as it asks its users (its ADR-0040, ADR-0005); its `HEAD`, `16dce06`, untagged, builds
+  P4, as it asks its users (its ADR-0040, ADR-0005); its `HEAD`, `3926e02`, untagged, builds
   its P5, colino's milestone: a third layer of colino's topology report finding thin walls
   and narrow gaps from a mesh (`Report::thin`), a sign by parity beside the winding number,
   faster Hermite data and labelling, and, breaking, `Value` split from a sealed `Stored`
   that `freeze` and the cache take (its ADR-0029; its CHANGELOG, Unreleased). stampino
-  freezes only brodo's own value types, so is likely unbroken: not measured. v0.4.0 brought Hermite
+  freezes only brodo's own value types, so is likely unbroken: not measured. Its next
+  version, 0.6.0, closing P5, brings `GridView::thaw` (its ADR-0042) after its review's
+  fixes to the Hermite reader. v0.4.0 brought Hermite
   data as a brodo format (its ADR-0032), which ADR-0020's implementation waited on; a small
   release is cut on a user's request.
   - stampino's SDF meets brodo's public SDF convention, version 1 (its ADR-0039,

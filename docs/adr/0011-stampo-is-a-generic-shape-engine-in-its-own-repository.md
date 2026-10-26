@@ -42,3 +42,16 @@ starts by comparing brodo's remote `HEAD` with the pinned `rev`; if it moved, br
 ROADMAP.md §1, CHANGELOG.md and ADR index are read, its documents only, and what bears on
 stampo is recorded in ROADMAP.md §1 (PLANNING.md §1). The pin is raised by a change of its
 own (ADR-0005).
+
+## Amendment (2026-10-26, against the last `HEAD` checked)
+
+With brodo pinned by a release tag (ADR-0005, amended 2026-10-25), its remote `HEAD`
+differs from the pin whenever brodo has worked since its last release, so comparing the
+two had every unit read brodo's documents again though nothing had moved since the last
+check: on 2026-10-26, `HEAD` `3926e02` against the pin's `67a037c`. The human decided that
+a unit compares brodo's remote `HEAD` with the `HEAD` ROADMAP.md §1 records as last
+checked, and reads brodo's documents only when it moved. That `HEAD` is notice of what is
+coming, read and recorded; the pin is raised only to a release tag, and no plan relies on
+a feature brodo has not released (PLANNING.md §1). Measured when made (2026-10-26):
+`HEAD` `3926e02` equals the one last recorded, so the check reads nothing; H2's plan
+relies on v0.5.0's API alone. Enforced by nothing.
