@@ -8,7 +8,7 @@ use stampino_param::{Graph, NodeId};
 use crate::error::EvalError;
 use crate::layers::Sources;
 use crate::settings::Settings;
-use crate::{Instance, Sdf, layers, meta};
+use crate::{Instance, Sdf, hermite, layers, meta};
 
 /// What decides the SDF at a voxel.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -66,9 +66,11 @@ pub fn evaluate_with_sources(
     settings: &Settings,
 ) -> Result<Sourced, EvalError> {
     let meta = meta(graph, root, settings)?;
+    let asked = hermite::asked(graph, root, settings)?;
     let (layers, table) = layers(graph, root, settings, true)?;
     let Sources::On(sources) = layers.sources else {
         return Err(EvalError::SourcesApart);
     };
-    Ok(Sourced { sdf: Sdf { grid: layers.sdf, meta }, sources: *sources, table })
+    let hermite = asked.map(|asked| asked.make(&layers.sdf, settings)).transpose()?;
+    Ok(Sourced { sdf: Sdf { grid: layers.sdf, meta, hermite }, sources: *sources, table })
 }

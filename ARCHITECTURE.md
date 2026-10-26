@@ -292,25 +292,41 @@ already running.
 
 ### 5.4 Hermite data
 
-When the settings ask, evaluation writes Hermite data beside the SDF, in brodo's public
-format; stampino makes no format of its own (ADR-0020). It is made from the shapes exactly:
+When the settings ask (`Settings::with_hermite`, its bisection's most steps, 160 by
+default), evaluation makes Hermite data beside the SDF, on its topology, in brodo's public
+format, `brodo::hermite::Hermite`, in the `Sdf`'s `hermite`; stampino makes no format of its
+own, and a user writes it by `Hermite::entries` and brodo's cache file (ADR-0020). It is made
+from the shapes exactly, for the cylinder and a polygon's extrusion and revolution and their
+joins; a graph holding another shape is refused by `EvalError::HermiteUnsupported` naming
+it, before anything is rasterized.
 
-- Signs at the lattice's vertices, the SDF's samples shifted by −h/2, from the same φ as
-  the SDF, so that both share one zero set.
-- On each edge whose ends differ in sign, the crossing by bisection, its steps bounded by
-  the configuration, to the f32 the format stores.
-- At a crossing, the normal is the gradient of the term the CSG's min or max chose, by a
-  dual number implementing `Scalar`; the group is the face of the node that decides the
-  shape there, named by its path through templates, a pattern's copies apart.
 - φ at any point comes from a pointwise evaluator of the whole graph, beside the grid joins
-  of §5.1: an exception, for Hermite data alone, that ADR-0020 states.
-
-Each shape's field is one function, which rasterizing and the pointwise evaluator share.
-The evaluator walks the instances as evaluation does and joins their fields as `csg`
-joins grids, so that each shape's value clamped to the band and rounded to `f32` gives the
-SDF's value at a voxel's centre, bit for bit; its dual number gives the gradient of the
-term the joins chose, in closed form for the cylinder and a polygon's extrusion and
-revolution. Both are built for the tests until Hermite data is written (ADR-0020).
+  of §5.1: an exception, for Hermite data alone, that ADR-0020 states. Each shape's field is
+  one function, which rasterizing and the evaluator share; the evaluator walks the
+  instances as evaluation does and joins their fields as `csg` joins grids, so that each
+  shape's value clamped to the band and rounded to `f32` gives the SDF's value at a voxel's
+  centre, bit for bit.
+- Point v lies at the corner of voxel v, v·h. A leaf point is inside where φ < 0 there; a
+  tile's sign is its value's, the background's outside.
+- On each edge a leaf point owns whose ends' signs differ, the crossing is found by
+  bisection until its bracket is below the spacing of an `f32` at its fraction, past the
+  steps `EvalError::NotConverged`; its fraction, normal and group are taken at the
+  bracket's middle.
+- The normal is the gradient of the term the joins chose, by a dual number implementing
+  `Scalar`. Where that is not of unit length within brodo's 10⁻⁶, or points against the
+  edge's change of sign, as within rounding of a polygon's surface, it is the deciding
+  face's own outward normal, at a polygon's vertex the sum of its two edges' made a unit;
+  where neither points the right way, `EvalError::NoNormal`.
+- The group is the deciding face, named by the path to its shape and the face: a
+  composite as its template and node, a pattern's copy as `copy k of` its node, then the
+  shape's kind and node, and the face: a cylinder's `side`, `bottom` or `top`, whichever of
+  the distances in the plane and along z is the larger, the side on a tie; an extrusion's
+  `side k`, its profile's nearest edge from vertex k, or its `bottom` or `top`; a
+  revolution's `edge k`, its nearest edge off the axis. A shape reached by several paths
+  takes the first a depth-first walk finds, operands in order. Groups are numbered from 1
+  in the order of their shapes' steps, then of their faces, those crossed only.
+- The set is made serially, so the same at any thread count; brodo checks it whole, and a
+  refusal is `EvalError::HermiteRefused`.
 
 ## 6. B-rep and STEP (`stampino-brep`)
 
@@ -335,7 +351,7 @@ writing a B-rep read back with generated shapes, are not in it.
 | **Output** | the SDF (a brodo `Grid` with its `GridMeta`, in the settings' unit, or a `GridView` file), Hermite data when the settings ask for it (§5.4), a mesh (STL), the manufacturability report, the source-node field, STEP (`stampino-brep`) |
 | **Determinism** | the same graph and settings give bit-identical output, in parallel as well (ADR-0014, CODING.md Rule 22), so a user can cache and reproduce results |
 | **Graph hash** | a function giving the stable hash of the canonical serialization (§4.4) |
-| **The call** | `evaluate(&graph, root, &settings)` gives an `Sdf`: the `Grid<f32>`, and its `GridMeta`, named `sdf`, in the settings' unit (`Unit`: µm, mm, cm, m, in) and voxel size, voxel `i` mapped to its corner as brodo's SDF convention has it, its free pairs `sdf.version`, `stampino.graph_hash` and `stampino.format`. `Settings::new(voxel_size, band, unit)` takes all three; `with_max_regions` sets the budget of leaf-sized regions all the shapes may consider together (2²² by default), which `evaluate` (and `evaluate_with_sources`, §5.2) counts from each shape instance's turned box, once per path from the root to it, a union's repeated operand being one, before allocating anything, refusing past it by `EvalError::OverBudget` naming the node; since patterns nest and multiply instances, each costing at least a region, enumerating the instances stops as soon as they pass the budget. `stampino` re-exports brodo, so that a user names brodo's types at the revision stampino is built with |
+| **The call** | `evaluate(&graph, root, &settings)` gives an `Sdf`: the `Grid<f32>`, and its `GridMeta`, named `sdf`, in the settings' unit (`Unit`: µm, mm, cm, m, in) and voxel size, voxel `i` mapped to its corner as brodo's SDF convention has it, its free pairs `sdf.version`, `stampino.graph_hash` and `stampino.format`. `Settings::new(voxel_size, band, unit)` takes all three; `with_max_regions` sets the budget of leaf-sized regions all the shapes may consider together (2²² by default), which `evaluate` (and `evaluate_with_sources`, §5.2) counts from each shape instance's turned box, once per path from the root to it, a union's repeated operand being one, before allocating anything, refusing past it by `EvalError::OverBudget` naming the node; since patterns nest and multiply instances, each costing at least a region, enumerating the instances stops as soon as they pass the budget. `with_hermite` asks for Hermite data beside the SDF (§5.4). `stampino` re-exports brodo, so that a user names brodo's types at the revision stampino is built with |
 | **Errors** | a failure to build a shape is a structured error naming the node that caused it |
 
 ## 8. What the tests show

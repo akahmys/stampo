@@ -26,13 +26,12 @@ pub use brodo;
 mod csg;
 pub mod curve;
 pub mod error;
+mod hermite;
 pub mod law;
 mod layers;
 pub mod map;
 pub mod mesh;
 pub mod path;
-// The field at any point, built for the tests until Hermite data uses it (ADR-0020).
-#[cfg(test)]
 mod point;
 mod raster;
 pub mod scalar;
@@ -80,6 +79,9 @@ pub struct Sdf {
     /// centre, and in its free pairs the graph's hash (`stampino.graph_hash`, hex) and the
     /// canonical format's version (`stampino.format`).
     pub meta: GridMeta,
+    /// Hermite data on the SDF's topology, if the settings ask for it (ADR-0020): to write,
+    /// `Hermite::entries` with `meta` and `brodo::cache::write`.
+    pub hermite: Option<brodo::hermite::Hermite>,
 }
 
 /// Evaluates the node `root` of `graph` into a narrow-band SDF and its metadata
@@ -92,7 +94,10 @@ pub struct Sdf {
 /// grids and their metadata.
 pub fn evaluate(graph: &Graph, root: NodeId, settings: &Settings) -> Result<Sdf, EvalError> {
     let meta = meta(graph, root, settings)?;
-    Ok(Sdf { grid: layers(graph, root, settings, false)?.0.sdf, meta })
+    let asked = hermite::asked(graph, root, settings)?;
+    let grid = layers(graph, root, settings, false)?.0.sdf;
+    let hermite = asked.map(|asked| asked.make(&grid, settings)).transpose()?;
+    Ok(Sdf { grid, meta, hermite })
 }
 
 /// The metadata of the SDF of `root`: the settings', with the graph's hash and format.
@@ -429,6 +434,69 @@ impl Closed<'_> {
             Self::Revolution { polygon } => sdf::revolution(p, polygon),
         }
     }
+
+    /// The face that decides the distance at `p`, and its outward normal there, by hand
+    /// (ADR-0020): the side or an end of a cylinder or an extrusion, whichever of the
+    /// distances in the plane and along z is the larger, the side on a tie; the polygon's
+    /// nearest edge, or a revolution's nearest edge off the axis. None for a revolution
+    /// with no edge off the axis.
+    pub(crate) fn face(&self, [x, y, z]: [f64; 3]) -> Option<Face> {
+        let end = |count: usize, z_range: [f64; 2]| {
+            let [lo, hi] = z_range;
+            let top = z >= 0.5 * (lo + hi);
+            let ordinal = if top { count + 1 } else { count };
+            let (name, normal) = if top { ("top", 1.0) } else { ("bottom", -1.0) };
+            Face { ordinal, name: name.to_owned(), normal: [0.0, 0.0, normal] }
+        };
+        Some(match *self {
+            Self::Cylinder { radius, z: range } => {
+                let rho = x.hypot(y);
+                if rho - radius >= sdf::axial(z, range[0], range[1]) {
+                    let normal = if rho > 0.0 { [x / rho, y / rho, 0.0] } else { [1.0, 0.0, 0.0] };
+                    Face { ordinal: 0, name: "side".to_owned(), normal }
+                } else {
+                    end(1, range)
+                }
+            }
+            Self::Extrusion { polygon, z: range } => {
+                if sdf::polygon([x, y], polygon) >= sdf::axial(z, range[0], range[1]) {
+                    let (k, t) = sdf::nearest_edge([x, y], polygon, |_, _| true)?;
+                    let [nx, ny] = sdf::outward_normal(polygon, k, t);
+                    Face { ordinal: k, name: format!("side {k}"), normal: [nx, ny, 0.0] }
+                } else {
+                    end(polygon.len(), range)
+                }
+            }
+            Self::Revolution { polygon } => {
+                let rho = x.hypot(y);
+                let (k, t) = sdf::nearest_edge([rho, z], polygon, sdf::off_axis)?;
+                let [n_rho, nz] = sdf::outward_normal(polygon, k, t);
+                let [cx, cy] = if rho > 0.0 { [x / rho, y / rho] } else { [1.0, 0.0] };
+                Face { ordinal: k, name: format!("edge {k}"), normal: [n_rho * cx, n_rho * cy, nz] }
+            }
+        })
+    }
+
+    /// The kind of node, as a group's name gives it.
+    pub(crate) const fn kind(&self) -> &'static str {
+        match self {
+            Self::Cylinder { .. } => "cylinder",
+            Self::Extrusion { .. } => "extrusion",
+            Self::Revolution { .. } => "revolution",
+        }
+    }
+}
+
+/// A face of a shape in closed form: its number among the shape's faces, its name, and
+/// its outward unit normal at a point, in the shape's frame.
+pub(crate) struct Face {
+    /// Its number: a cylinder's side 0, bottom 1, top 2; an extrusion's sides by their
+    /// edges, then its bottom and top; a revolution's edges.
+    pub(crate) ordinal: usize,
+    /// Its name within its shape.
+    pub(crate) name: String,
+    /// Its outward unit normal.
+    pub(crate) normal: [f64; 3],
 }
 
 impl ShapeField<'_> {

@@ -19,6 +19,7 @@ pub struct Settings {
     band: u32,
     unit: Unit,
     max_regions: u64,
+    hermite: Option<u32>,
 }
 
 impl Settings {
@@ -28,6 +29,10 @@ impl Settings {
     /// The most leaf-sized regions an evaluation considers, all its shapes together, when
     /// none is chosen: 2²², about 48 MB of their origins alone.
     pub const DEFAULT_MAX_REGIONS: u64 = 1 << 22;
+
+    /// The most bisection steps finding a Hermite crossing, when none is chosen: an edge's
+    /// fraction reaches the spacing of an `f32` at it, at worst 2⁻¹⁴⁹ by zero, within 149.
+    pub const DEFAULT_HERMITE_STEPS: u32 = 160;
 
     /// Settings of voxels `voxel_size` wide and a band `band` voxels each side of the
     /// surface, lengths in `unit`.
@@ -47,7 +52,8 @@ impl Settings {
         if band == 0 {
             return Err(invalid("band", Requirement::Positive));
         }
-        let settings = Self { voxel_size, band, unit, max_regions: Self::DEFAULT_MAX_REGIONS };
+        let max_regions = Self::DEFAULT_MAX_REGIONS;
+        let settings = Self { voxel_size, band, unit, max_regions, hermite: None };
         if !<f32 as Scalar>::from_f64(settings.band_width()).is_finite() {
             return Err(EvalError::BandNotFinite);
         }
@@ -73,6 +79,28 @@ impl Settings {
             });
         }
         Ok(Self { max_regions: most, ..self })
+    }
+
+    /// These settings, asking for Hermite data beside the SDF (ADR-0020), each crossing
+    /// found by at most `max_steps` steps of bisection.
+    ///
+    /// # Errors
+    ///
+    /// [`EvalError::InvalidSetting`] if `max_steps` is zero.
+    pub const fn with_hermite(self, max_steps: u32) -> Result<Self, EvalError> {
+        if max_steps == 0 {
+            return Err(EvalError::InvalidSetting {
+                setting: "hermite_steps",
+                requirement: Requirement::Positive,
+            });
+        }
+        Ok(Self { hermite: Some(max_steps), ..self })
+    }
+
+    /// The most bisection steps a Hermite crossing takes, if Hermite data is asked for.
+    #[must_use]
+    pub const fn hermite_steps(&self) -> Option<u32> {
+        self.hermite
     }
 
     /// The most leaf-sized regions an evaluation considers, all its shapes together.
@@ -121,6 +149,11 @@ impl Settings {
         meta.extra = extra;
         meta.check()?;
         Ok(meta)
+    }
+
+    /// The corner of voxel `v`, in world coordinates: Hermite data's point v (ADR-0020).
+    pub(crate) fn corner(&self, v: Coord) -> [f64; 3] {
+        v.map(|i| f64::from(i) * self.voxel_size)
     }
 
     /// The centre of voxel `v`, in world coordinates.

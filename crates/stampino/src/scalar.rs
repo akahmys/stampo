@@ -87,11 +87,9 @@ impl Scalar for f32 {
     }
 }
 
-#[cfg(test)]
 /// A dual number for forward-mode differentiation by a point (ADR-0015, ADR-0020): a value
 /// and its gradient with respect to the point's three coordinates. It compares by its value
 /// alone; where two are equal, `larger` and `smaller` keep `self`, the earlier operand.
-/// Built for the tests until Hermite data uses it (ADR-0020).
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Dual {
     /// The value.
@@ -100,7 +98,6 @@ pub(crate) struct Dual {
     pub(crate) gradient: [f64; 3],
 }
 
-#[cfg(test)]
 impl Dual {
     /// The coordinate `axis` of a point, at `value`: its derivative by itself is 1.
     pub(crate) fn variable(value: f64, axis: usize) -> Self {
@@ -136,21 +133,18 @@ impl Dual {
     }
 }
 
-#[cfg(test)]
 impl PartialEq for Dual {
     fn eq(&self, other: &Self) -> bool {
         self.value.partial_cmp(&other.value) == Some(core::cmp::Ordering::Equal)
     }
 }
 
-#[cfg(test)]
 impl PartialOrd for Dual {
     fn partial_cmp(&self, other: &Self) -> Option<core::cmp::Ordering> {
         self.value.partial_cmp(&other.value)
     }
 }
 
-#[cfg(test)]
 impl Add for Dual {
     type Output = Self;
     fn add(self, other: Self) -> Self {
@@ -158,7 +152,6 @@ impl Add for Dual {
     }
 }
 
-#[cfg(test)]
 impl Sub for Dual {
     type Output = Self;
     fn sub(self, other: Self) -> Self {
@@ -166,7 +159,6 @@ impl Sub for Dual {
     }
 }
 
-#[cfg(test)]
 impl Mul for Dual {
     type Output = Self;
     fn mul(self, other: Self) -> Self {
@@ -174,7 +166,6 @@ impl Mul for Dual {
     }
 }
 
-#[cfg(test)]
 impl Div for Dual {
     type Output = Self;
     fn div(self, other: Self) -> Self {
@@ -182,7 +173,6 @@ impl Div for Dual {
     }
 }
 
-#[cfg(test)]
 impl Neg for Dual {
     type Output = Self;
     fn neg(self) -> Self {
@@ -190,7 +180,6 @@ impl Neg for Dual {
     }
 }
 
-#[cfg(test)]
 impl Scalar for Dual {
     fn zero() -> Self {
         Self::from_f64(0.0)

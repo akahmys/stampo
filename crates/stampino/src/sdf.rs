@@ -23,8 +23,12 @@ pub fn extrusion<T: Scalar>(p: [T; 3], profile: &[[f64; 2]], z_min: T, z_max: T)
 /// not on its surface: it bounds the half-plane's region, but no distance is taken to it.
 pub fn revolution<T: Scalar>(p: [T; 3], profile: &[[f64; 2]]) -> T {
     let [x, y, z] = p;
-    let off_axis = |a: &[f64; 2], b: &[f64; 2]| a[0] > 0.0 || b[0] > 0.0;
     polygon_to([x.hypotenuse(y), z], profile, off_axis)
+}
+
+/// Whether a revolution's profile edge from `a` to `b` lies off the axis, so on its surface.
+pub(crate) fn off_axis(a: &[f64; 2], b: &[f64; 2]) -> bool {
+    a[0] > 0.0 || b[0] > 0.0
 }
 
 /// The signed distance in the plane from `p` to the closed polygon `profile`, its last
@@ -78,7 +82,7 @@ pub fn extruded<T: Scalar>(d: T, z: T, z_min: T, z_max: T) -> T {
 }
 
 /// The axial excess of `z` over the range from `z_min` to `z_max`: negative inside it.
-fn axial<T: Scalar>(z: T, z_min: T, z_max: T) -> T {
+pub(crate) fn axial<T: Scalar>(z: T, z_min: T, z_max: T) -> T {
     let half = T::from_f64(0.5);
     (z - (z_min + z_max) * half).absolute() - (z_max - z_min) * half
 }
@@ -89,6 +93,59 @@ fn axial<T: Scalar>(z: T, z_min: T, z_max: T) -> T {
 pub(crate) fn extrude<T: Scalar>(d: T, dz: T) -> T {
     let zero = T::zero();
     d.larger(dz).smaller(zero) + d.larger(zero).hypotenuse(dz.larger(zero))
+}
+
+/// The edge of the closed polygon `profile` nearest `p` among those `surface` accepts, the
+/// first on a tie, edge k running from vertex k to the next: its number and the parameter
+/// of its nearest point, 0 or 1 at a vertex; none if `surface` accepts no edge.
+pub(crate) fn nearest_edge(
+    p: [f64; 2],
+    profile: &[[f64; 2]],
+    surface: impl Fn(&[f64; 2], &[f64; 2]) -> bool,
+) -> Option<(usize, f64)> {
+    let mut best: Option<(f64, usize, f64)> = None;
+    for (k, (a, b)) in profile.iter().zip(profile.iter().cycle().skip(1)).enumerate() {
+        if !surface(a, b) {
+            continue;
+        }
+        let (ex, ey, wx, wy) = (b[0] - a[0], b[1] - a[1], p[0] - a[0], p[1] - a[1]);
+        let t = ((wx * ex + wy * ey) / (ex * ex + ey * ey)).clamp(0.0, 1.0);
+        let squared = (wx - ex * t).powi(2) + (wy - ey * t).powi(2);
+        if best.is_none_or(|(least, _, _)| squared < least) {
+            best = Some((squared, k, t));
+        }
+    }
+    best.map(|(_, k, t)| (k, t))
+}
+
+/// The outward unit normal of the closed polygon `profile` at the nearest point of its edge
+/// `k`, at parameter `t`: the edge's own, or at a vertex the sum of its two edges' made a
+/// unit. Outward is to the right of an anticlockwise polygon, its turn by its area.
+pub(crate) fn outward_normal(profile: &[[f64; 2]], k: usize, t: f64) -> [f64; 2] {
+    let n = profile.len();
+    let area: f64 = profile
+        .iter()
+        .zip(profile.iter().cycle().skip(1))
+        .map(|(a, b)| a[0] * b[1] - b[0] * a[1])
+        .sum();
+    let turn = if area < 0.0 { -1.0 } else { 1.0 };
+    let edge = |k: usize| {
+        let (a, b) = (profile.get(k % n), profile.get((k + 1) % n));
+        let ([ax, ay], [bx, by]) = (a.copied().unwrap_or_default(), b.copied().unwrap_or_default());
+        let (ex, ey) = (bx - ax, by - ay);
+        let length = ex.hypot(ey);
+        [turn * ey / length, -turn * ex / length]
+    };
+    let unit = |[x, y]: [f64; 2]| {
+        let length = x.hypot(y);
+        [x / length, y / length]
+    };
+    let ([x0, y0], [x1, y1]) = match t {
+        t if t <= 0.0 => (edge(k + n - 1), edge(k)),
+        t if t >= 1.0 => (edge(k), edge(k + 1)),
+        _ => return edge(k),
+    };
+    unit([x0 + x1, y0 + y1])
 }
 
 #[cfg(test)]

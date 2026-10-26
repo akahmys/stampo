@@ -1,0 +1,218 @@
+//! Hermite data beside the SDF (ARCHITECTURE.md §5.4, ADR-0020), in brodo's format, its
+//! `docs/formats.md` §4, version 1.
+//!
+//! On the SDF's topology, point v at the corner of voxel v, v·h. A leaf point's sign is φ's
+//! there, inside where φ < 0, from the pointwise evaluator, the SDF's own φ; a tile's is its
+//! value's, the background's outside. On each edge a leaf point owns whose ends' signs differ,
+//! the crossing is found by bisection until its bracket is below the spacing of an `f32` at
+//! its fraction; the fraction, the normal and the group are taken at the bracket's middle.
+//! The normal is the gradient of the term the joins chose; where it is not of unit length or
+//! points against the edge's change of sign, as within rounding of a polygon's surface, it is
+//! the deciding face's own normal (ADR-0020). The group is that face, named by its path.
+
+use std::collections::BTreeMap;
+
+use brodo::field::Field;
+use brodo::grid::Grid;
+use brodo::hermite::{Crossings, Hermite, NO_CROSSING, NORMAL_TOLERANCE};
+use brodo::topology::{LeafNumber, Topology};
+use brodo::tree::Coord;
+use stampino_param::{Graph, NodeId};
+
+use crate::ShapeField;
+use crate::error::EvalError;
+use crate::point::Pointwise;
+use crate::scalar::Scalar;
+use crate::settings::Settings;
+
+/// Hermite data asked for: the root's field at any point, and the bisection's steps.
+pub(crate) struct Asked<'g> {
+    field: Pointwise<'g>,
+    steps: u32,
+    root: NodeId,
+}
+
+/// The Hermite data the settings ask for, ready to make once the SDF is: none if they ask
+/// for none. Checked before anything is rasterized.
+///
+/// # Errors
+///
+/// [`EvalError::HermiteUnsupported`] naming the first shape whose field is found
+/// numerically; those of [`Pointwise::new`].
+pub(crate) fn asked<'g>(
+    graph: &'g Graph,
+    root: NodeId,
+    settings: &Settings,
+) -> Result<Option<Asked<'g>>, EvalError> {
+    let Some(steps) = settings.hermite_steps() else {
+        return Ok(None);
+    };
+    let field = Pointwise::new(graph, root, settings)?;
+    if let Some(node) = field.numeric() {
+        return Err(EvalError::HermiteUnsupported { node });
+    }
+    Ok(Some(Asked { field, steps, root }))
+}
+
+/// A crossing found on an edge: its fraction, its normal, and its group's key, the deciding
+/// shape's place and its face's number, and name.
+struct Found {
+    fraction: f32,
+    normal: [f32; 3],
+    group: (usize, usize),
+    name: String,
+}
+
+/// A crossing found, its group by the deciding shape's place and its face's number.
+struct Crossing {
+    leaf: LeafNumber,
+    index: usize,
+    axis: usize,
+    fraction: f32,
+    normal: [f32; 3],
+    group: (usize, usize),
+}
+
+impl Asked<'_> {
+    /// The Hermite data on `sdf`'s topology.
+    ///
+    /// # Errors
+    ///
+    /// [`EvalError::NotConverged`] past the bisection's steps; [`EvalError::NoNormal`] where
+    /// no normal points the way the edge's signs change; [`EvalError::HermiteRefused`] if
+    /// brodo refuses the set; brodo's errors from reading the grid.
+    pub(crate) fn make(&self, sdf: &Grid<f32>, settings: &Settings) -> Result<Hermite, EvalError> {
+        let t = sdf.topology().clone();
+        let signs = self.signs(sdf, &t, settings)?;
+        let (mut found, mut names) = (Vec::new(), BTreeMap::new());
+        for leaf in t.leaf_numbers() {
+            for (index, v) in t.leaf_voxels(leaf)?.enumerate() {
+                let inside = signs.value_at(&t, v)? == 1;
+                for axis in 0..3 {
+                    let w = self.next(v, axis)?;
+                    if (signs.value_at(&t, w)? == 1) == inside {
+                        continue;
+                    }
+                    let Found { fraction, normal, group, name } =
+                        self.cross(settings, v, axis, inside)?;
+                    names.entry(group).or_insert(name);
+                    found.push(Crossing { leaf, index, axis, fraction, normal, group });
+                }
+            }
+        }
+        // Groups numbered from 1 in the order of the shapes' steps, then of their faces.
+        let ids: BTreeMap<(usize, usize), u32> = names.keys().copied().zip(1..).collect();
+        let empty = || Crossings {
+            fraction: Field::new(&t, NO_CROSSING.0),
+            normal: Field::new(&t, NO_CROSSING.1),
+            group: Field::new(&t, NO_CROSSING.2),
+        };
+        let mut axes = [empty(), empty(), empty()];
+        for c in found {
+            let missing = EvalError::NoNormal { node: self.root, at: [0; 3], axis: c.axis };
+            let axis = axes.get_mut(c.axis).ok_or(missing.clone())?;
+            let id = ids.get(&c.group).copied().ok_or(missing.clone())?;
+            let slot = |values: &mut [f32; 512]| values.get_mut(c.index).map(|s| *s = c.fraction);
+            slot(axis.fraction.leaf_mut(&t, c.leaf)?).ok_or(missing.clone())?;
+            let normal = axis.normal.leaf_mut(&t, c.leaf)?.get_mut(c.index);
+            *normal.ok_or(missing.clone())? = c.normal;
+            *axis.group.leaf_mut(&t, c.leaf)?.get_mut(c.index).ok_or(missing)? = id;
+        }
+        let table = std::iter::once(String::new()).chain(names.into_values()).collect();
+        Ok(Hermite::new(t, signs, axes, table)?)
+    }
+
+    /// The signs: a leaf point's φ's at its corner, a tile's its value's, the background's
+    /// outside.
+    fn signs(
+        &self,
+        sdf: &Grid<f32>,
+        t: &Topology,
+        settings: &Settings,
+    ) -> Result<Field<u8>, EvalError> {
+        let mut signs = Field::new(t, 0);
+        for n in t.tile_numbers() {
+            signs.set_tile(t, n, u8::from(sdf.field().tile(t, n)? < 0.0))?;
+        }
+        for n in t.leaf_numbers() {
+            let voxels: Vec<Coord> = t.leaf_voxels(n)?.collect();
+            for (v, sign) in voxels.into_iter().zip(signs.leaf_mut(t, n)?.iter_mut()) {
+                *sign = u8::from(self.field.phi(settings.corner(v))? < 0.0);
+            }
+        }
+        Ok(signs)
+    }
+
+    /// The point after `v` along `axis`.
+    fn next(&self, v: Coord, axis: usize) -> Result<Coord, EvalError> {
+        let mut w = v;
+        let c = w.get_mut(axis).ok_or(EvalError::OutOfRange { node: self.root })?;
+        *c = c.checked_add(1).ok_or(EvalError::OutOfRange { node: self.root })?;
+        Ok(w)
+    }
+
+    /// The crossing on the edge from `v` along `axis`, `v` inside or not: its fraction, its
+    /// normal, its group's key and name.
+    fn cross(
+        &self,
+        settings: &Settings,
+        v: Coord,
+        axis: usize,
+        inside: bool,
+    ) -> Result<Found, EvalError> {
+        let (h, p) = (settings.voxel_size(), settings.corner(v));
+        let at = |f: f64| {
+            let mut m = p;
+            if let Some(c) = m.get_mut(axis) {
+                *c += f * h;
+            }
+            m
+        };
+        let narrow = |lo: f64, hi: f64| {
+            let f = <f32 as Scalar>::from_f64(lo);
+            hi - lo <= f64::from(f.next_up() - f)
+        };
+        let (mut lo, mut hi) = (0.0_f64, 1.0_f64);
+        for _ in 0..self.steps {
+            if narrow(lo, hi) {
+                break;
+            }
+            let mid = 0.5 * (lo + hi);
+            if (self.field.phi(at(mid))? < 0.0) == inside {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        if !narrow(lo, hi) {
+            return Err(EvalError::NotConverged { steps: self.steps });
+        }
+        let mid = 0.5 * (lo + hi);
+        let (value, decider) = self.field.decided(at(mid))?;
+        let no_normal = EvalError::NoNormal { node: decider.node, at: v, axis };
+        let ShapeField::Closed(closed) = decider.field else {
+            return Err(EvalError::HermiteUnsupported { node: decider.node });
+        };
+        let face = closed.face(decider.rotation.invert(at(mid))).ok_or(no_normal.clone())?;
+        let normal = unit_along(value.gradient, axis, inside)
+            .or_else(|| unit_along(decider.rotation.apply(face.normal), axis, inside))
+            .ok_or(no_normal)?;
+        let name = format!("{}{}{}:{}", decider.path, closed.kind(), decider.node, face.name);
+        let (fraction, group) = (<f32 as Scalar>::from_f64(mid), (decider.place, face.ordinal));
+        Ok(Found { fraction, normal, group, name })
+    }
+}
+
+/// `g` made a unit `f32` normal, if its length is within brodo's tolerance of 1 and it
+/// points from the inside end of an edge along `axis` to the outside end: along the axis
+/// where the lower end is inside, against it where outside.
+fn unit_along(g: [f64; 3], axis: usize, inside: bool) -> Option<[f32; 3]> {
+    let length = g.iter().map(|c| c * c).sum::<f64>().sqrt();
+    // A NaN length fails the comparison, so is refused too.
+    ((length - 1.0).abs() <= NORMAL_TOLERANCE).then_some(())?;
+    let along = g.get(axis).copied()?;
+    if (inside && along < 0.0) || (!inside && along > 0.0) {
+        return None;
+    }
+    Some(g.map(|c| <f32 as Scalar>::from_f64(c / length)))
+}

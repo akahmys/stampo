@@ -128,3 +128,34 @@ of the surface its gradient points where the rounding does. How H2 takes a norma
 the owner's to decide. The stored signs of tiles and the background matched φ at every
 corner of the three; brodo's `Hermite::new` accepted a set on a stampino SDF's topology,
 67.3 bytes a leaf voxel, against the 61 the owner estimated.
+
+## Amendment (2026-10-26, the second unit)
+
+The owner's choices for H2:
+
+- A normal is the dual number's gradient; where it is not of unit length within brodo's
+  10⁻⁶ or points against the edge's change of sign, the deciding face's own outward
+  normal, at a polygon's vertex the sum of its two edges' made a unit; where neither
+  points the right way, an error naming the node, the point and the axis. Not taken: a
+  polygon's distance made smooth through its surface, which would change ADR-0016's field,
+  and differences off the surface, which g3 was.
+- A face is a cylinder's `side`, `bottom` or `top`; an extrusion's `side k`, from vertex k,
+  or its `bottom` or `top`; a revolution's `edge k`, off the axis; the side where the
+  distances in the plane and along z are equal, the first edge where two are as near.
+- A group is named by its path, `<template><node>/` for a composite and `copy k of
+  <node>/` for a pattern's copy, then `<kind><node>:<face>`, nodes as the graph numbers
+  them; a shape reached by several paths takes the first a depth-first walk finds; groups
+  are numbered from 1 in the order of their shapes' steps and faces, those crossed only.
+- `Settings::with_hermite(max_steps)` asks for the data, 160 steps by default, zero
+  refused; the `Sdf` holds it; the user writes it.
+- Signs inside where φ < 0; a crossing bisected until its bracket is below an `f32`'s
+  spacing at its fraction; made serially.
+- TESTING.md T12 is met by reading the set written back through brodo's reader and checking
+  its values by `docs/formats.md` §4's definitions; brodo's own reader holds the bytes.
+
+Measured once made (2026-10-26), h = 0.25: the set of every graph the tests make is
+accepted by brodo; a cube turned by 0.3 rad crosses within 10⁻⁶ of where its edges leave its
+slabs, its normals and groups its faces' away from its edges; a revolved 16-gon crosses its
+z edges within 10⁻⁶, the face's own normal taken at its inner vertex; the SDF is the same
+bytes with Hermite data asked for and without, and the set's bytes the same at one thread
+and four.

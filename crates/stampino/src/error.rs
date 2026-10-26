@@ -1,6 +1,6 @@
 //! Errors in evaluating a shape graph.
 
-use brodo::error::{FieldError, MetaError, TreeError};
+use brodo::error::{FieldError, HermiteError, MetaError, Rule, TreeError};
 use brodo::grid::GridError;
 use brodo::tree::{Coord, TileLevel};
 use stampino_param::{GraphError, Kind, NodeId, Requirement};
@@ -94,4 +94,43 @@ pub enum EvalError {
     /// brodo refused an access to the topology.
     #[error(transparent)]
     Tree(#[from] TreeError),
+    /// Hermite data was asked of a node it is not made for yet (ADR-0020).
+    #[error("node {node}: Hermite data is not made for its kind yet")]
+    HermiteUnsupported {
+        /// The node.
+        node: NodeId,
+    },
+    /// At a crossing, neither the gradient nor the face's own normal points from the
+    /// inside end of the edge to the outside end (ADR-0020).
+    #[error("node {node}: no normal at the crossing on axis {axis} from {at:?}")]
+    NoNormal {
+        /// The node whose face decides the crossing.
+        node: NodeId,
+        /// The edge's lower end.
+        at: Coord,
+        /// The edge's axis.
+        axis: usize,
+    },
+    /// brodo refused the Hermite data made: a rule it breaks, where, and brodo's words.
+    #[error("brodo refused the Hermite data: {reason}")]
+    HermiteRefused {
+        /// The format's rule broken, if that is why.
+        rule: Option<Rule>,
+        /// The point, if one is named.
+        at: Option<Coord>,
+        /// The edge's axis, if one is named.
+        axis: Option<usize>,
+        /// brodo's error, as it prints it.
+        reason: String,
+    },
+}
+
+impl From<HermiteError> for EvalError {
+    fn from(error: HermiteError) -> Self {
+        let reason = error.to_string();
+        let HermiteError::Violation { at, axis, rule } = error else {
+            return Self::HermiteRefused { rule: None, at: None, axis: None, reason };
+        };
+        Self::HermiteRefused { rule: Some(rule), at, axis, reason }
+    }
 }

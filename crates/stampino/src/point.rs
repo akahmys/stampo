@@ -20,8 +20,8 @@ use crate::{Instance, ShapeField, parts, shape_field, uses};
 
 /// One instance's part in the field, its parts by their places among the steps.
 enum Step<'g> {
-    /// A shape's field, turned by its angle.
-    Shape(ShapeField<'g>, Rotation),
+    /// A shape's field, turned by its angle, and its path from the root.
+    Shape(ShapeField<'g>, Rotation, String),
     /// The smaller of the parts, in their order.
     Union(Vec<usize>),
     /// The larger of the first and the negation of the second.
@@ -32,10 +32,23 @@ enum Step<'g> {
 pub(crate) struct Pointwise<'g> {
     /// The steps, each after those it joins, the root's last, each with its node.
     steps: Vec<(NodeId, Step<'g>)>,
-    /// The band's half-width, in world units.
-    band: f64,
     /// The root.
     root: NodeId,
+}
+
+/// The shape whose term decides the field at a point.
+pub(crate) struct Decider<'p, 'g> {
+    /// Its place among the steps, the order its groups are numbered in.
+    pub(crate) place: usize,
+    /// Its node.
+    pub(crate) node: NodeId,
+    /// Its field.
+    pub(crate) field: &'p ShapeField<'g>,
+    /// Its turn.
+    pub(crate) rotation: Rotation,
+    /// Its path from the root: a composite as its template and node, a pattern's copy as
+    /// its number and node, each followed by `/` (ADR-0020).
+    pub(crate) path: &'p str,
 }
 
 impl<'g> Pointwise<'g> {
@@ -50,6 +63,7 @@ impl<'g> Pointwise<'g> {
         settings: &Settings,
     ) -> Result<Self, EvalError> {
         let order = uses(graph, (root, 0.0_f64.to_bits()), settings)?;
+        let mut paths = paths(graph, (root, 0.0_f64.to_bits()))?;
         let mut places: BTreeMap<Instance, usize> = BTreeMap::new();
         let mut steps = Vec::with_capacity(order.len());
         for (k, (id, bits)) in order.into_keys().enumerate() {
@@ -83,33 +97,45 @@ impl<'g> Pointwise<'g> {
                 | Node::Ruled(_)
                 | Node::Parameter(_)
                 | Node::Formula(_) => {
-                    Step::Shape(shape_field(graph, id, node)?, Rotation::about_z(angle))
+                    let path = paths.remove(&(id, bits)).unwrap_or_default();
+                    Step::Shape(shape_field(graph, id, node)?, Rotation::about_z(angle), path)
                 }
             };
             places.insert((id, bits), k);
             steps.push((id, step));
         }
-        Ok(Self { steps, band: settings.band_width(), root })
+        Ok(Self { steps, root })
     }
 
-    /// The field at `p`, each shape's value clamped to the band and rounded to `f32`, as the
-    /// grids hold it: the SDF's value where `p` is a voxel's centre.
-    pub(crate) fn sampled(&self, p: [f64; 3]) -> Result<f32, EvalError> {
-        let band = self.band;
-        self.join(|field, rotation| {
-            Ok(<f32 as Scalar>::from_f64(field.at(rotation.invert(p))?.clamp(-band, band)))
+    /// The first shape, in the steps' order, whose field is found numerically: one whose
+    /// gradient is not had here.
+    pub(crate) fn numeric(&self) -> Option<NodeId> {
+        self.steps.iter().find_map(|(id, step)| match step {
+            Step::Shape(ShapeField::Numeric { .. }, ..) => Some(*id),
+            Step::Shape(ShapeField::Closed(_), ..) | Step::Union(_) | Step::Difference(_) => None,
         })
+    }
+
+    /// The field at `p`, each shape's value clamped to `band` and rounded to `f32`, as the
+    /// grids hold it: the SDF's value where `p` is a voxel's centre.
+    #[cfg(test)]
+    pub(crate) fn sampled(&self, p: [f64; 3], band: f64) -> Result<f32, EvalError> {
+        let clamped = |field: &ShapeField<'g>, rotation: Rotation| {
+            Ok(<f32 as Scalar>::from_f64(field.at(rotation.invert(p))?.clamp(-band, band)))
+        };
+        Ok(self.join(clamped)?.0)
     }
 
     /// The field at `p`, unclamped.
     pub(crate) fn phi(&self, p: [f64; 3]) -> Result<f64, EvalError> {
-        self.join(|field, rotation| field.at(rotation.invert(p)))
+        Ok(self.join(|field, rotation| field.at(rotation.invert(p)))?.0)
     }
 
-    /// The field at `p` and its gradient, of the term the joins chose. A field found
-    /// numerically has no gradient here: NaN, so that it is never taken for one.
-    pub(crate) fn gradient(&self, p: [f64; 3]) -> Result<Dual, EvalError> {
-        self.join(|field, rotation| {
+    /// The field at `p` with its gradient, of the term the joins chose, and the shape whose
+    /// term it is. A field found numerically has no gradient here: NaN, so that it is never
+    /// taken for one.
+    pub(crate) fn decided(&self, p: [f64; 3]) -> Result<(Dual, Decider<'_, 'g>), EvalError> {
+        let (value, place) = self.join(|field, rotation| {
             let q = rotation.invert(p);
             Ok(match field {
                 ShapeField::Closed(closed) => {
@@ -124,32 +150,84 @@ impl<'g> Pointwise<'g> {
                 }
                 ShapeField::Numeric { .. } => Dual { value: field.at(q)?, gradient: [f64::NAN; 3] },
             })
-        })
+        })?;
+        let Some((node, Step::Shape(field, rotation, path))) = self.steps.get(place) else {
+            return Err(GraphError::UnknownNode(self.root).into());
+        };
+        Ok((value, Decider { place, node: *node, field, rotation: *rotation, path }))
     }
 
-    /// The root's value, each shape's by `shape`, joined step by step.
+    /// The root's value, each shape's by `shape`, joined step by step, and the place of the
+    /// shape that decides it: a union's operand strictly smaller than those before it, a
+    /// difference's second where its negation is strictly larger, as `csg` takes sources.
     fn join<T: Scalar>(
         &self,
         shape: impl Fn(&ShapeField<'g>, Rotation) -> Result<T, EvalError>,
-    ) -> Result<T, EvalError> {
-        let mut values: Vec<T> = Vec::with_capacity(self.steps.len());
-        let mut root = None;
-        for (id, step) in &self.steps {
+    ) -> Result<(T, usize), EvalError> {
+        let mut values: Vec<(T, usize)> = Vec::with_capacity(self.steps.len());
+        for (k, (id, step)) in self.steps.iter().enumerate() {
             let at = |k: &usize| values.get(*k).copied().ok_or(GraphError::UnknownNode(*id));
             let value = match step {
-                Step::Shape(field, rotation) => shape(field, *rotation)?,
+                Step::Shape(field, rotation, _) => (shape(field, *rotation)?, k),
                 Step::Union(parts) => {
                     let mut parts = parts.iter();
                     let first = at(parts.next().ok_or(GraphError::UnknownNode(*id))?)?;
-                    parts.try_fold(first, |joined, k| at(k).map(|v| joined.smaller(v)))?
+                    parts.try_fold(first, |(joined, by), k| {
+                        at(k).map(|(v, from)| {
+                            (joined.smaller(v), if v < joined { from } else { by })
+                        })
+                    })?
                 }
-                Step::Difference([from, minus]) => at(from)?.larger(-at(minus)?),
+                Step::Difference([from, minus]) => {
+                    let ((a, by), (b, other)) = (at(from)?, at(minus)?);
+                    (a.larger(-b), if -b > a { other } else { by })
+                }
             };
             values.push(value);
-            root = Some(value);
         }
-        Ok(root.ok_or(GraphError::UnknownNode(self.root))?)
+        Ok(values.last().copied().ok_or(GraphError::UnknownNode(self.root))?)
     }
+}
+
+/// Each instance's path from the root, by the instance.
+type Paths = BTreeMap<Instance, String>;
+
+/// Each shape instance's path from `root`, the first a depth-first walk finds, operands in
+/// their order (ADR-0020): a composite adds its template and node, a pattern's copy its
+/// number and node.
+fn paths(graph: &Graph, root: Instance) -> Result<Paths, EvalError> {
+    let mut paths = BTreeMap::new();
+    let mut stack = vec![(root, String::new())];
+    while let Some(((id, bits), path)) = stack.pop() {
+        if paths.contains_key(&(id, bits)) {
+            continue;
+        }
+        let node = graph.get(id)?;
+        let below = parts(graph, id, node, f64::from_bits(bits))?;
+        for (k, part) in below.into_iter().enumerate().rev() {
+            let step = match node {
+                Node::Composite(c) => format!("{path}{}{id}/", c.template()),
+                Node::CircularPattern(_) => format!("{path}copy {k} of {id}/"),
+                Node::Union(_)
+                | Node::Difference(_)
+                | Node::Cylinder(_)
+                | Node::Extrusion(_)
+                | Node::Revolution(_)
+                | Node::Thickening(_)
+                | Node::Scroll(_)
+                | Node::Curve(_)
+                | Node::Law(_)
+                | Node::MeridionalMap(_)
+                | Node::OnMap(_)
+                | Node::Ruled(_)
+                | Node::Parameter(_)
+                | Node::Formula(_) => path.clone(),
+            };
+            stack.push((part, step));
+        }
+        paths.insert((id, bits), path);
+    }
+    Ok(paths)
 }
 
 #[cfg(test)]
@@ -177,7 +255,7 @@ mod tests {
         let mut voxels = 0;
         for n in t.leaf_numbers() {
             for (v, want) in t.leaf_voxels(n)?.zip(f.leaf(t, n)?) {
-                let got = field.sampled(settings.centre(v))?;
+                let got = field.sampled(settings.centre(v), settings.band_width())?;
                 assert_eq!(got.to_bits(), want.to_bits(), "{v:?}: {got} instead of {want}");
                 voxels += 1;
             }
@@ -270,7 +348,7 @@ mod tests {
         let mut compared = 0;
         for k in 0..(40 * 40 * 20) {
             let p = [k % 40, k / 40 % 40, k / 1600].map(|i| -5.0 + 0.27 * f64::from(i) + 0.013);
-            let got = field.gradient(p)?;
+            let got = field.decided(p)?.0;
             assert_eq!(got.value.to_bits(), field.phi(p)?.to_bits(), "{p:?}");
             let mut smooth = true;
             let mut central = [0.0; 3];
@@ -330,13 +408,12 @@ mod tests {
         let pin = graph.add(Node::Extrusion(Extrusion::new(square([4.0, 0.5], 1.0), 0.0, 3.0)))?;
         let pattern = graph.add(Node::CircularPattern(CircularPattern::new(pin, 3)))?;
         let (s, c) = 0.7_f64.sin_cos();
-        let side =
-            Pointwise::new(&graph, cylinder, &settings)?.gradient([3.5 * c, 3.5 * s, 2.0])?;
+        let side = Pointwise::new(&graph, cylinder, &settings)?.decided([3.5 * c, 3.5 * s, 2.0])?.0;
         let near = |a: [f64; 3], b: [f64; 3]| a.iter().zip(b).all(|(x, y)| (x - y).abs() < 1e-12);
         assert!(near(side.gradient, [c, s, 0.0]), "{:?}", side.gradient);
         let (s, c) = (std::f64::consts::TAU / 3.0).sin_cos();
         let turn = |[x, y, z]: [f64; 3]| [c * x - s * y, s * x + c * y, z];
-        let face = Pointwise::new(&graph, pattern, &settings)?.gradient(turn([5.5, 0.5, 1.5]))?;
+        let face = Pointwise::new(&graph, pattern, &settings)?.decided(turn([5.5, 0.5, 1.5]))?.0;
         assert!(near(face.gradient, turn([1.0, 0.0, 0.0])), "{:?}", face.gradient);
         assert!((face.value - 0.5).abs() < 1e-12, "{}", face.value);
         Ok(())
