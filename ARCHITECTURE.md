@@ -296,8 +296,8 @@ When the settings ask (`Settings::with_hermite`, its bisection's most steps, 160
 default), evaluation makes Hermite data beside the SDF, on its topology, in brodo's public
 format, `brodo::hermite::Hermite`, in the `Sdf`'s `hermite`; stampino makes no format of its
 own, and a user writes it by `Hermite::entries` and brodo's cache file (ADR-0020). It is made
-from the shapes exactly, for the cylinder and a polygon's extrusion and revolution and their
-joins; a graph holding another shape is refused by `EvalError::HermiteUnsupported` naming
+from the shapes exactly, for the cylinder and the extrusion and the revolution of a polygon
+or a closed curve, and their joins; a graph holding another shape is refused by `EvalError::HermiteUnsupported` naming
 it, before anything is rasterized.
 
 - φ at any point comes from a pointwise evaluator of the whole graph, beside the grid joins
@@ -316,13 +316,17 @@ it, before anything is rasterized.
   `Scalar`. Where that is not of unit length within brodo's 10⁻⁶, or points against the
   edge's change of sign, as within rounding of a polygon's surface, it is the deciding
   face's own outward normal, at a polygon's vertex the sum of its two edges' made a unit;
-  where neither points the right way, `EvalError::NoNormal`.
+  where neither points the right way, `EvalError::NoNormal`. A closed curve's distance
+  takes as its gradient in the plane the curve's outward normal at its nearest point, the
+  pseudo-normal made a unit at a corner: the derivative through the moving nearest point,
+  which the search finds only within its tolerance, points nowhere at a crossing.
 - The group is the deciding face, named by the path to its shape and the face: a
   composite as its template and node, a pattern's copy as `copy k of` its node, then the
   shape's kind and node, and the face: a cylinder's `side`, `bottom` or `top`, whichever of
   the distances in the plane and along z is the larger, the side on a tie; an extrusion's
   `side k`, its profile's nearest edge from vertex k, or its `bottom` or `top`; a
-  revolution's `edge k`, its nearest edge off the axis. A shape reached by several paths
+  revolution's `edge k`, its nearest edge off the axis; a closed curve's edges are its knot
+  spans of positive length, numbered from 0 in the knots' order. A shape reached by several paths
   takes the first a depth-first walk finds, operands in order. Groups are numbered from 1
   in the order of their shapes' steps, then of their faces, those crossed only.
 - The set is made serially, so the same at any thread count; brodo checks it whole, and a

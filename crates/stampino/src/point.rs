@@ -112,7 +112,9 @@ impl<'g> Pointwise<'g> {
     pub(crate) fn numeric(&self) -> Option<NodeId> {
         self.steps.iter().find_map(|(id, step)| match step {
             Step::Shape(ShapeField::Numeric { .. }, ..) => Some(*id),
-            Step::Shape(ShapeField::Closed(_), ..) | Step::Union(_) | Step::Difference(_) => None,
+            Step::Shape(ShapeField::Closed(_) | ShapeField::Profiled(_), ..)
+            | Step::Union(_)
+            | Step::Difference(_) => None,
         })
     }
 
@@ -136,20 +138,9 @@ impl<'g> Pointwise<'g> {
     /// taken for one.
     pub(crate) fn decided(&self, p: [f64; 3]) -> Result<(Dual, Decider<'_, 'g>), EvalError> {
         let (value, place) = self.join(|field, rotation| {
-            let q = rotation.invert(p);
-            Ok(match field {
-                ShapeField::Closed(closed) => {
-                    let [x, y, z] = [0, 1, 2].map(|axis| q.get(axis).copied().unwrap_or(0.0));
-                    let local = closed.at([
-                        Dual::variable(x, 0),
-                        Dual::variable(y, 1),
-                        Dual::variable(z, 2),
-                    ]);
-                    // ∇(φ ∘ R⁻¹) = R ∇φ, R a turn.
-                    Dual { value: local.value, gradient: rotation.apply(local.gradient) }
-                }
-                ShapeField::Numeric { .. } => Dual { value: field.at(q)?, gradient: [f64::NAN; 3] },
-            })
+            let local = field.dual(rotation.invert(p))?;
+            // ∇(φ ∘ R⁻¹) = R ∇φ, R a turn.
+            Ok(Dual { value: local.value, gradient: rotation.apply(local.gradient) })
         })?;
         let Some((node, Step::Shape(field, rotation, path))) = self.steps.get(place) else {
             return Err(GraphError::UnknownNode(self.root).into());

@@ -286,8 +286,6 @@ fn groups_are_named_by_their_paths() -> Result<(), BoxError> {
 #[test]
 fn what_is_not_made_yet_and_too_few_steps_are_refused() -> Result<(), BoxError> {
     let mut graph = Graph::new();
-    let circle = graph.add(Node::Curve(Curve::circle([0.0, 0.0], 2.0)))?;
-    let curved = graph.add(Node::Extrusion(Extrusion::of(Profile::Curve(circle), 0.0, 2.0)))?;
     let line = graph.add(Node::Curve(Curve::polyline(vec![[0.0, 0.0], [1.4, 1.0]])))?;
     let mut paths = Vec::new();
     for z in [0.0, 3.0] {
@@ -304,7 +302,7 @@ fn what_is_not_made_yet_and_too_few_steps_are_refused() -> Result<(), BoxError> 
     // to 4: no crossing of its, refused all the same.
     let outer = graph.add(Node::Cylinder(Cylinder::new(7.0, -1.0, 4.0)))?;
     let hidden = graph.add(Node::Union(Union::new(vec![outer, blade])))?;
-    for (root, node) in [(curved, curved), (both, blade), (hidden, blade)] {
+    for (root, node) in [(both, blade), (hidden, blade)] {
         assert_eq!(
             evaluate(&graph, root, &settings()?).err(),
             Some(EvalError::HermiteUnsupported { node })
@@ -366,5 +364,163 @@ fn a_set_read_back_is_the_one_made_at_any_thread_count() -> Result<(), BoxError>
         }
     }
     assert_eq!(on_top, 9);
+    Ok(())
+}
+
+/// The parameters in [0, 1] where the edge from `v` along `axis`, as p + t·h, meets the circle
+/// of `radius` about `centre` in its plane: the roots of a quadratic in t.
+fn circle_crossings(v: [i32; 3], axis: usize, centre: [f64; 2], radius: f64) -> Vec<f64> {
+    let p = corner(v);
+    let (w, d) = (
+        [p[0] - centre[0], p[1] - centre[1]],
+        [f64::from(u8::from(axis == 0)), f64::from(u8::from(axis == 1))],
+    );
+    let (a, b, c) =
+        (H * H, 2.0 * H * (w[0] * d[0] + w[1] * d[1]), w[0] * w[0] + w[1] * w[1] - radius * radius);
+    let disc = b * b - 4.0 * a * c;
+    if disc < 0.0 {
+        return Vec::new();
+    }
+    [(-b - disc.sqrt()) / (2.0 * a), (-b + disc.sqrt()) / (2.0 * a)]
+        .into_iter()
+        .filter(|t| (0.0..=1.0).contains(t))
+        .collect()
+}
+
+/// A circle of radius 2 about (0.3, 0.1) extruded from z = 0 to 2: on the x and y edges, each
+/// crossing where the edge's line meets the circle, its normal radial and its group the
+/// quarter, the circle's span, its angle lies in, away from the rims and the spans' ends.
+#[test]
+fn an_extruded_circle_crosses_where_the_circle_is() -> Result<(), BoxError> {
+    let (centre, radius) = ([0.3, 0.1], 2.0);
+    let mut graph = Graph::new();
+    let circle = graph.add(Node::Curve(Curve::circle(centre, radius)))?;
+    let root = graph.add(Node::Extrusion(Extrusion::of(Profile::Curve(circle), 0.0, 2.0)))?;
+    let mut checked = 0;
+    for x in crossings(&hermite(&graph, root)?)?.iter().filter(|x| x.axis < 2) {
+        let z = corner(x.v)[2];
+        let [t] = circle_crossings(x.v, x.axis, centre, radius)[..] else {
+            continue;
+        };
+        if z < 1e-3 || z > 2.0 - 1e-3 {
+            continue;
+        }
+        assert!(
+            (x.fraction - t).abs() <= FRACTION,
+            "{:?} {}: {} against {t}",
+            x.v,
+            x.axis,
+            x.fraction
+        );
+        let mut p = corner(x.v);
+        p[x.axis] += t * H;
+        let radial = [(p[0] - centre[0]) / radius, (p[1] - centre[1]) / radius, 0.0];
+        assert!(close(x.normal, radial, NORMAL), "{:?}: {:?} against {radial:?}", x.v, x.normal);
+        let quarters = radial[1].atan2(radial[0]).rem_euclid(std::f64::consts::TAU)
+            / std::f64::consts::FRAC_PI_2;
+        if (quarters - quarters.round()).abs() > 1e-6 {
+            #[expect(
+                clippy::cast_possible_truncation,
+                clippy::cast_sign_loss,
+                reason = "a quarter, 0 to 3"
+            )]
+            let k = quarters.floor() as u32;
+            assert_eq!(x.group, format!("extrusion{root}:side {k}"), "{:?}", x.v);
+        }
+        checked += 1;
+    }
+    assert!(checked > 100, "{checked} crossings checked");
+    Ok(())
+}
+
+/// A circle of radius 1 about ρ = 3, z = 0, turned about z: a torus. On its z edges the
+/// crossing at z = ±√(1 − (ρ − 3)²); at every crossing the torus's normal, along
+/// (ρ − 3, z) in its half-plane.
+#[test]
+fn a_revolved_circle_is_a_torus() -> Result<(), BoxError> {
+    let mut graph = Graph::new();
+    let section = graph.add(Node::Curve(Curve::circle([3.0, 0.0], 1.0)))?;
+    let root = graph.add(Node::Revolution(Revolution::of(Profile::Curve(section))))?;
+    let (mut on_z, mut normals) = (0, 0);
+    for x in crossings(&hermite(&graph, root)?)? {
+        let mut p = corner(x.v);
+        let rho = p[0].hypot(p[1]);
+        if x.axis == 2 && (rho - 3.0).abs() < 1.0 {
+            let half = (1.0 - (rho - 3.0).powi(2)).sqrt();
+            let within: Vec<f64> =
+                [-half, half].into_iter().filter(|z| *z >= p[2] && *z <= p[2] + H).collect();
+            if let [z] = within[..] {
+                let exact = (z - p[2]) / H;
+                assert!(
+                    (x.fraction - exact).abs() <= FRACTION,
+                    "{:?}: {} against {exact}",
+                    x.v,
+                    x.fraction
+                );
+                on_z += 1;
+            }
+        }
+        p[x.axis] += x.fraction * H;
+        let rho = p[0].hypot(p[1]);
+        let (a, b) = (rho - 3.0, p[2]);
+        let length = a.hypot(b);
+        let want = [a * p[0] / rho / length, a * p[1] / rho / length, b / length];
+        assert!(
+            close(x.normal, want, NORMAL),
+            "{:?} {}: {:?} against {want:?}",
+            x.v,
+            x.axis,
+            x.normal
+        );
+        normals += 1;
+    }
+    assert!(on_z > 100 && normals > 1000, "{on_z} z crossings, {normals} normals");
+    Ok(())
+}
+
+/// The crossings of a set, by edge.
+fn by_edge(
+    set: &Hermite,
+) -> Result<std::collections::BTreeMap<([i32; 3], usize), Crossing>, BoxError> {
+    Ok(crossings(set)?.into_iter().map(|x| ((x.v, x.axis), x)).collect())
+}
+
+/// A square as a closed polyline curve and as a polygon, extruded, anticlockwise and
+/// clockwise: the same crossings, the same normals, corners included, and the same faces,
+/// the curve's spans being the polygon's edges.
+#[test]
+fn a_polyline_profile_crosses_as_its_polygon_does() -> Result<(), BoxError> {
+    for clockwise in [false, true] {
+        let mut corners = square([0.2, 0.1], 1.5, 0.25);
+        if clockwise {
+            corners.reverse();
+        }
+        let mut closed = corners.clone();
+        closed.push(corners[0]);
+        let mut graph = Graph::new();
+        let polygon = graph.add(Node::Extrusion(Extrusion::new(corners, 0.0, 2.0)))?;
+        let line = graph.add(Node::Curve(Curve::polyline(closed)))?;
+        let curve = graph.add(Node::Extrusion(Extrusion::of(Profile::Curve(line), 0.0, 2.0)))?;
+        let (want, got) =
+            (by_edge(&hermite(&graph, polygon)?)?, by_edge(&hermite(&graph, curve)?)?);
+        assert_eq!(want.len(), got.len(), "clockwise {clockwise}");
+        for (edge, w) in &want {
+            let g = got.get(edge).ok_or("an edge crossed by one only")?;
+            assert!(
+                (g.fraction - w.fraction).abs() <= FRACTION,
+                "{edge:?}: {} against {}",
+                g.fraction,
+                w.fraction
+            );
+            assert!(
+                close(g.normal, w.normal, NORMAL),
+                "{edge:?}: {:?} against {:?}",
+                g.normal,
+                w.normal
+            );
+            let face = |name: &str| name.split(':').nth(1).map(str::to_owned);
+            assert_eq!(face(&g.group), face(&w.group), "{edge:?}");
+        }
+    }
     Ok(())
 }

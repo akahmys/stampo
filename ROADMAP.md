@@ -9,14 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: H2 of Hermite data (ADR-0020, amended): `Settings::with_hermite` asks for a set
-  in brodo's format on the SDF's topology, in `Sdf::hermite`, for the cylinder, a
-  polygon's extrusion and revolution and their joins; other shapes refused by name before
-  rasterizing. Crossings by bisection to an `f32`'s spacing, normals by the dual number or,
-  where it points wrong, the face's own, groups named by path. brodo accepts every set the
-  tests make; a turned cube and a revolved 16-gon cross within 10⁻⁶ of references worked
-  out apart; the SDF's bytes are unchanged, the set's the same at one thread and four.
-- **Next**: H3, curve profiles, then H4, thickenings and scrolls, then M2. The
+- **Done**: H3 of Hermite data (ADR-0020, amended): a closed curve's extrusion and
+  revolution give Hermite data, the curve's distance taking as its gradient the curve's
+  outward normal at its nearest point, measured right where the derivative through the
+  moving point is a right angle off; its faces are its knot spans. An extruded circle and a
+  torus cross within 10⁻⁶ of their closed forms, with their normals; a polyline square
+  gives what the polygon gives. Before it, H2: the set for shapes in closed form and joins.
+- **Next**: H4, thickenings and scrolls, then M2. The
   representability flags moved to M3, with the first SDF-only node (ADR-0013).
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
@@ -58,7 +57,9 @@ History is in git.
     the groups' check, not the fixture, found it, and the radius became 4.
   - Group names were planned as `kind#node`; a `NodeId` prints its own `#`, which reading
     the first names found doubled.
-- **Units since the last retrospective**: 1 (at most 5)
+  - H3's planned break, a curve's normal by the moving point, could not fail: the face's
+    normal, the same curve's, replaced it; redone as that normal itself turned.
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 
@@ -125,7 +126,7 @@ Prioritized by what users ask for; each becomes a milestone of its own when chos
 - Hermite data beside the SDF (ADR-0020), chosen 2026-10-26, in four units:
   - [x] H1: φ at any point, sharing each shape's field with rasterizing, and a dual number
   - [x] H2: the cylinder, a polygon's extrusion and revolution, and the joins
-  - [ ] H3: curve profiles
+  - [x] H3: curve profiles
   - [ ] H4: thickenings and scrolls
 
 ## 3. Open questions and spikes

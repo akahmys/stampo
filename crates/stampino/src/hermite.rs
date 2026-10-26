@@ -190,14 +190,15 @@ impl Asked<'_> {
         let mid = 0.5 * (lo + hi);
         let (value, decider) = self.field.decided(at(mid))?;
         let no_normal = EvalError::NoNormal { node: decider.node, at: v, axis };
-        let ShapeField::Closed(closed) = decider.field else {
+        if let ShapeField::Numeric { .. } = decider.field {
             return Err(EvalError::HermiteUnsupported { node: decider.node });
-        };
-        let face = closed.face(decider.rotation.invert(at(mid))).ok_or(no_normal.clone())?;
+        }
+        let found = decider.field.face(decider.rotation.invert(at(mid)))?;
+        let (kind, face) = found.ok_or(no_normal.clone())?;
         let normal = unit_along(value.gradient, axis, inside)
             .or_else(|| unit_along(decider.rotation.apply(face.normal), axis, inside))
             .ok_or(no_normal)?;
-        let name = format!("{}{}{}:{}", decider.path, closed.kind(), decider.node, face.name);
+        let name = format!("{}{kind}{}:{}", decider.path, decider.node, face.name);
         let (fraction, group) = (<f32 as Scalar>::from_f64(mid), (decider.place, face.ordinal));
         Ok(Found { fraction, normal, group, name })
     }

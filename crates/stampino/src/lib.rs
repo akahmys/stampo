@@ -59,11 +59,11 @@ use std::collections::{BTreeMap, BTreeSet};
 use brodo::grid::Grid;
 use brodo::meta::GridMeta;
 use stampino_param::{
-    Curve, FORMAT, Graph, GraphError, Kind, Law, Node, NodeId, Profile, Revolution, Thickening,
-    graph_hash,
+    Curve, FORMAT, Graph, GraphError, Kind, Law, Node, NodeId, Profile, Thickening, graph_hash,
 };
 
 use crate::layers::{Layers, Tag};
+use crate::scalar::Dual;
 use crate::surface::Ruled;
 use crate::transform::Rotation;
 
@@ -406,6 +406,8 @@ type NumericField<'g> = Box<dyn Fn([f64; 3]) -> Result<f64, EvalError> + Sync + 
 pub(crate) enum ShapeField<'g> {
     /// A signed distance in closed form.
     Closed(Closed<'g>),
+    /// A closed curve extruded or turned, its distance by the curve's nearest point.
+    Profiled(Profiled<'g>),
     /// A field found by searching for a nearest point, changing at most `lipschitz` times
     /// as fast as the distance (ADR-0028).
     Numeric { phi: NumericField<'g>, lipschitz: f64 },
@@ -441,13 +443,7 @@ impl Closed<'_> {
     /// nearest edge, or a revolution's nearest edge off the axis. None for a revolution
     /// with no edge off the axis.
     pub(crate) fn face(&self, [x, y, z]: [f64; 3]) -> Option<Face> {
-        let end = |count: usize, z_range: [f64; 2]| {
-            let [lo, hi] = z_range;
-            let top = z >= 0.5 * (lo + hi);
-            let ordinal = if top { count + 1 } else { count };
-            let (name, normal) = if top { ("top", 1.0) } else { ("bottom", -1.0) };
-            Face { ordinal, name: name.to_owned(), normal: [0.0, 0.0, normal] }
-        };
+        let end = |count: usize, range: [f64; 2]| end_face(count, range, z);
         Some(match *self {
             Self::Cylinder { radius, z: range } => {
                 let rho = x.hypot(y);
@@ -487,6 +483,89 @@ impl Closed<'_> {
     }
 }
 
+/// An extrusion's end nearer `z` in `range`, numbered after its `count` sides: its bottom,
+/// then its top.
+fn end_face(count: usize, [lo, hi]: [f64; 2], z: f64) -> Face {
+    let top = z >= 0.5 * (lo + hi);
+    let ordinal = if top { count + 1 } else { count };
+    let (name, normal) = if top { ("top", 1.0) } else { ("bottom", -1.0) };
+    Face { ordinal, name: name.to_owned(), normal: [0.0, 0.0, normal] }
+}
+
+/// A closed curve extruded along z, from `z`'s first to its second, or turned about z in the
+/// (ρ, z) half-plane where `z` is none: its distance in the plane by the curve's nearest
+/// point, the sign by its pseudo-normal (`curve::signed_distance`).
+pub(crate) struct Profiled<'g> {
+    curve: &'g Curve,
+    turn: f64,
+    z: Option<[f64; 2]>,
+    /// Distances in the plane already found: a column of voxels, or voxels at one (ρ, z) by
+    /// the lattice's symmetries, share one.
+    memo: Memo,
+}
+
+impl Profiled<'_> {
+    const SEARCH: curve::Search = curve::Search::DEFAULT;
+
+    /// The point of the curve's plane `p` lies on: (x, y) for an extrusion, (ρ, z) for a
+    /// revolution.
+    fn plane(&self, [x, y, z]: [f64; 3]) -> [f64; 2] {
+        if self.z.is_some() { [x, y] } else { [x.hypot(y), z] }
+    }
+
+    /// A vector of the curve's plane at `p`, in space: as it is for an extrusion, turned
+    /// into `p`'s half-plane for a revolution.
+    fn lift(&self, [a, b]: [f64; 2], [x, y, _]: [f64; 3]) -> [f64; 3] {
+        if self.z.is_some() {
+            return [a, b, 0.0];
+        }
+        let rho = x.hypot(y);
+        if rho > 0.0 { [a * x / rho, a * y / rho, b] } else { [a, 0.0, b] }
+    }
+
+    /// The signed distance at `p`.
+    fn at(&self, p: [f64; 3]) -> Result<f64, EvalError> {
+        let q = self.plane(p);
+        let find = || curve::signed_distance(self.curve, q, self.turn, &Self::SEARCH);
+        let d = self.memo.get(q, find)?;
+        Ok(self.z.map_or(d, |[lo, hi]| sdf::extruded(d, p[2], lo, hi)))
+    }
+
+    /// The signed distance at `p` and its gradient: in the plane the curve's outward normal
+    /// at its nearest point, the distance's gradient where that point is smooth; the
+    /// derivative through the moving point, which the search finds only within its
+    /// tolerance, points nowhere at a crossing (ADR-0020).
+    fn dual(&self, p: [f64; 3]) -> Result<Dual, EvalError> {
+        let foot = curve::outward(self.curve, self.plane(p), self.turn, &Self::SEARCH)?;
+        let d = Dual { value: foot.distance, gradient: self.lift(foot.normal, p) };
+        Ok(self.z.map_or(d, |[lo, hi]| {
+            let z = Dual::variable(p[2], 2);
+            sdf::extruded(d, z, Dual::from_f64(lo), Dual::from_f64(hi))
+        }))
+    }
+
+    /// The face deciding at `p`: an extrusion's side by the span of the curve's nearest
+    /// point, or its end, as a polygon's; a revolution's edge by that span.
+    fn face(&self, p: [f64; 3]) -> Result<Face, EvalError> {
+        let foot = curve::outward(self.curve, self.plane(p), self.turn, &Self::SEARCH)?;
+        let k = foot.span;
+        let normal = self.lift(foot.normal, p);
+        let side = |name: &str| Face { ordinal: k, name: format!("{name} {k}"), normal };
+        Ok(match self.z {
+            Some([lo, hi]) if foot.distance < sdf::axial(p[2], lo, hi) => {
+                end_face(curve::spans(self.curve), [lo, hi], p[2])
+            }
+            Some(_) => side("side"),
+            None => side("edge"),
+        })
+    }
+
+    /// The kind of node, as a group's name gives it.
+    const fn kind(&self) -> &'static str {
+        if self.z.is_some() { "extrusion" } else { "revolution" }
+    }
+}
+
 /// A face of a shape in closed form: its number among the shape's faces, its name, and
 /// its outward unit normal at a point, in the shape's frame.
 pub(crate) struct Face {
@@ -504,6 +583,7 @@ impl ShapeField<'_> {
     pub(crate) fn at(&self, p: [f64; 3]) -> Result<f64, EvalError> {
         match self {
             Self::Closed(closed) => Ok(closed.at(p)),
+            Self::Profiled(profiled) => profiled.at(p),
             Self::Numeric { phi, .. } => phi(p),
         }
     }
@@ -511,9 +591,32 @@ impl ShapeField<'_> {
     /// How many times as fast as the distance the field changes at most.
     pub(crate) const fn lipschitz(&self) -> f64 {
         match self {
-            Self::Closed(_) => 1.0,
+            Self::Closed(_) | Self::Profiled(_) => 1.0,
             Self::Numeric { lipschitz, .. } => *lipschitz,
         }
+    }
+
+    /// The field at `p` and its gradient, in the shape's frame; NaN for a field found
+    /// numerically, so that it is never taken for one.
+    pub(crate) fn dual(&self, p: [f64; 3]) -> Result<Dual, EvalError> {
+        Ok(match self {
+            Self::Closed(closed) => {
+                let [x, y, z] = p;
+                closed.at([Dual::variable(x, 0), Dual::variable(y, 1), Dual::variable(z, 2)])
+            }
+            Self::Profiled(profiled) => profiled.dual(p)?,
+            Self::Numeric { phi, .. } => Dual { value: phi(p)?, gradient: [f64::NAN; 3] },
+        })
+    }
+
+    /// The kind of shape and its face deciding at `p`, in the shape's frame; none for a
+    /// field found numerically, or a revolution with no edge off the axis.
+    pub(crate) fn face(&self, p: [f64; 3]) -> Result<Option<(&'static str, Face)>, EvalError> {
+        Ok(match self {
+            Self::Closed(closed) => closed.face(p).map(|face| (closed.kind(), face)),
+            Self::Profiled(profiled) => Some((profiled.kind(), profiled.face(p)?)),
+            Self::Numeric { .. } => None,
+        })
     }
 }
 
@@ -537,14 +640,8 @@ pub(crate) fn shape_field<'g>(
                 }
                 Profile::Curve(c) => {
                     let (curve, turn) = closed_curve(graph, *c)?;
-                    // The distance in the plane is the same all along a column of voxels.
-                    let plane = Memo::default();
-                    let phi = move |[x, y, z]: [f64; 3]| {
-                        let d = plane
-                            .get([x, y], || curve::signed_distance(curve, [x, y], turn, &search))?;
-                        Ok(sdf::extruded(d, z, z_min, z_max))
-                    };
-                    ShapeField::Numeric { phi: Box::new(phi), lipschitz: 1.0 }
+                    let z = Some([z_min, z_max]);
+                    ShapeField::Profiled(Profiled { curve, turn, z, memo: Memo::default() })
                 }
             }
         }
@@ -554,7 +651,13 @@ pub(crate) fn shape_field<'g>(
             let lipschitz = scrolled.lipschitz;
             ShapeField::Numeric { phi: Box::new(move |p| scrolled.field(p, &search)), lipschitz }
         }
-        Node::Revolution(r) => revolved(graph, r, search)?,
+        Node::Revolution(r) => match r.profile() {
+            Profile::Polygon(polygon) => ShapeField::Closed(Closed::Revolution { polygon }),
+            Profile::Curve(c) => {
+                let (curve, turn) = closed_curve(graph, *c)?;
+                ShapeField::Profiled(Profiled { curve, turn, z: None, memo: Memo::default() })
+            }
+        },
         Node::Union(_)
         | Node::CircularPattern(_)
         | Node::Curve(_)
@@ -612,27 +715,6 @@ fn thickened<'g>(
         Ok(near.distance - 0.5 * law::value::<f64>(law, near.t)?)
     };
     Ok(ShapeField::Numeric { phi: Box::new(phi), lipschitz: graph.number(t.lipschitz())? })
-}
-
-/// The revolution `r`'s signed distance.
-fn revolved<'g>(
-    graph: &'g Graph,
-    r: &'g Revolution,
-    search: curve::Search,
-) -> Result<ShapeField<'g>, EvalError> {
-    Ok(match r.profile() {
-        Profile::Polygon(polygon) => ShapeField::Closed(Closed::Revolution { polygon }),
-        Profile::Curve(c) => {
-            let (curve, turn) = closed_curve(graph, *c)?;
-            // Voxels at one (ρ, z), by the lattice's symmetries, share one distance.
-            let section = Memo::default();
-            let phi = move |[x, y, z]: [f64; 3]| {
-                let at = [x.hypot(y), z];
-                section.get(at, || curve::signed_distance(curve, at, turn, &search))
-            };
-            ShapeField::Numeric { phi: Box::new(phi), lipschitz: 1.0 }
-        }
-    })
 }
 
 /// A box as its lowest and highest x and y, then its lowest and highest z.

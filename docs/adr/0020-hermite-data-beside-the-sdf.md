@@ -159,3 +159,22 @@ slabs, its normals and groups its faces' away from its edges; a revolved 16-gon 
 z edges within 10⁻⁶, the face's own normal taken at its inner vertex; the SDF is the same
 bytes with Hermite data asked for and without, and the set's bytes the same at one thread
 and four.
+
+## Amendment (2026-10-26, the third unit)
+
+Measured for H3 (2026-10-26), a circle of radius 2 crossed by 30 lattice lines exactly
+where they meet it: the direction from the curve's nearest point to the point, which the
+dual number through the moving nearest point gives, was a right angle off at every one,
+the search finding that point only within its tolerance, up to 1.3 × 10⁻⁹ along the curve,
+farther than the crossing lies from the curve; the curve's normal from its tangent there
+was within 1.5 × 10⁻⁸ rad. The owner chose that a closed curve's distance takes as its
+gradient in the plane the curve's outward normal at its nearest point, the pseudo-normal
+made a unit at a corner, joined with the axial term by the dual number; and that a curve
+profile's faces are its knot spans of positive length, numbered from 0 in the knots'
+order, as a polygon's edges are.
+
+Measured once made (2026-10-26), h = 0.25: an extruded circle crosses its x and y edges
+within 10⁻⁶ of where they meet it, its normals radial and its groups its quarters; a
+revolved circle, a torus, crosses its z edges within 10⁻⁶ and has the torus's normal at
+every crossing; a square as a closed polyline gives the crossings, normals and faces the
+same square as a polygon does, anticlockwise and clockwise.

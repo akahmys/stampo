@@ -325,10 +325,34 @@ pub fn signed_distance(
     turn: f64,
     search: &Search,
 ) -> Result<f64, EvalError> {
+    Ok(outward(curve, p, turn, search)?.distance)
+}
+
+/// A closed curve's point nearest a given one, as [`signed_distance`] finds it.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Foot {
+    /// The signed distance, negative inside.
+    pub(crate) distance: f64,
+    /// The outward unit normal there: the pseudo-normal made a unit, so at a corner the sum
+    /// of its two sides' normals (ADR-0020).
+    pub(crate) normal: [f64; 2],
+    /// The knot span of positive length holding it, from 0 in the knots' order ([`span`]).
+    pub(crate) span: usize,
+}
+
+/// The point of a closed curve of `turn` nearest `p`: its signed distance, as
+/// [`signed_distance`] gives it, its outward normal and its span.
+///
+/// # Errors
+///
+/// Those of [`nearest`].
+pub(crate) fn outward(
+    curve: &Curve,
+    p: [f64; 2],
+    turn: f64,
+    search: &Search,
+) -> Result<Foot, EvalError> {
     let near = nearest(curve, p, search)?;
-    if near.distance <= 0.0 {
-        return Ok(0.0);
-    }
     let knots = curve.knots();
     let (first, last) =
         (knots.first().copied().unwrap_or(0.0), knots.last().copied().unwrap_or(0.0));
@@ -353,8 +377,42 @@ pub fn signed_distance(
     };
     let n_in = normal(tangent(curve, before, Side::Before)?);
     let n_out = normal(tangent(curve, after, Side::After)?);
-    let side = (n_in[0] + n_out[0]) * (p[0] - cx) + (n_in[1] + n_out[1]) * (p[1] - cy);
-    Ok(if turn * side > 0.0 { near.distance } else { -near.distance })
+    let (sx, sy) = (n_in[0] + n_out[0], n_in[1] + n_out[1]);
+    let side = sx * (p[0] - cx) + sy * (p[1] - cy);
+    let distance = match near.distance {
+        d if d <= 0.0 => 0.0,
+        d if turn * side > 0.0 => d,
+        d => -d,
+    };
+    let length = sx.hypot(sy);
+    let normal = if length > 0.0 {
+        [turn * sx / length, turn * sy / length]
+    } else {
+        [turn * n_out[0], turn * n_out[1]]
+    };
+    Ok(Foot { distance, normal, span: span(knots, u) })
+}
+
+/// The number of the knot span of positive length holding `u`, from 0 in the knots' order:
+/// at a knot, the span starting there; at the last knot, a closed curve's seam, the first.
+pub(crate) fn span(knots: &[f64], u: f64) -> usize {
+    let mut k = 0;
+    for pair in knots.windows(2) {
+        let [a, b] = [pair.first().copied().unwrap_or(0.0), pair.last().copied().unwrap_or(0.0)];
+        if b <= a {
+            continue;
+        }
+        if u < b {
+            return k;
+        }
+        k += 1;
+    }
+    0
+}
+
+/// How many knot spans of positive length `curve` has.
+pub(crate) fn spans(curve: &Curve) -> usize {
+    curve.knots().windows(2).filter(|pair| pair.first() < pair.last()).count()
 }
 
 /// The minimum of `f` on `[lo, hi]` by golden-section search.
