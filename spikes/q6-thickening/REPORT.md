@@ -1,10 +1,10 @@
 # Q6: does a thickening's φ change faster than the distance?
 
-Measured 2026-10-24 by `cargo run --release` in this directory, against stampo at
+Measured 2026-10-24 by `cargo run --release` in this directory, against stampino at
 775da51.
 
 φ(p) = d(p) − τ(t*)/2, d the distance to a ruled surface and t* its nearest point's t,
-taken from `stampo::surface::Ruled` and `stampo::law::value`. The surfaces span paths on
+taken from `stampino::surface::Ruled` and `stampino::law::value`. The surfaces span paths on
 discs' maps at z = 0 and z = 3, ρ from 1.5 to 6, each path the line θ = k·m′. Points on a
 grid 0.4 apart in x and y, 0.5 in z, kept where |φ| ≤ 1.5 (a band of 3 voxels of 0.5).
 |∇φ| by central differences of 10⁻⁵; the pair ratio is |φ(p + h·eᵢ) − φ(p)|/h, h = 0.5.

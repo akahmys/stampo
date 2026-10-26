@@ -15,8 +15,8 @@ publish = false
 # Every dependency, internal or external, is declared here once and inherited by
 # `name.workspace = true` (CODING.md Rule 20).
 [workspace.dependencies]
-stampo-param = { path = "crates/stampo-param" }
-stampo = { path = "crates/stampo" }
+stampino-param = { path = "crates/stampino-param" }
+stampino = { path = "crates/stampino" }
 # A private repository of the owner's, the one git source deny.toml allows (CODING.md Rule 13).
 # Pinned by `rev`; moving the pin is a change of its own.
 # Its default features (PNG slices, VTK) are left out of the build; a test that draws a slice
@@ -54,13 +54,13 @@ dbg_macro = "deny"                      # Rule 18
 print_stdout = "deny"                   # Rule 18
 print_stderr = "deny"                   # Rule 18
 
-# Dependencies are optimized in the dev profile, stampo's own crates lightly: their tests
+# Dependencies are optimized in the dev profile, stampino's own crates lightly: their tests
 # keep overflow checks and debug assertions, the profile's own (ADR-0004).
 [profile.dev.package."*"]
 opt-level = 2
 
-[profile.dev.package.stampo]
+[profile.dev.package.stampino]
 opt-level = 1
 
-[profile.dev.package.stampo-param]
+[profile.dev.package.stampino-param]
 opt-level = 1

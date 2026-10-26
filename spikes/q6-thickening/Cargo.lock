@@ -13,10 +13,9 @@ dependencies = [
 
 [[package]]
 name = "brodo"
-version = "0.2.0"
-source = "git+https://github.com/akahmys/brodo?rev=f27b1f26fd0522bbfc166bd9be697b66a7dbbc28#f27b1f26fd0522bbfc166bd9be697b66a7dbbc28"
+version = "0.5.0"
+source = "git+https://github.com/akahmys/brodo?tag=v0.5.0#67a037c25ee87c29cfa5454bd6c332ed2d3adaf7"
 dependencies = [
- "memmap2",
  "rayon",
  "thiserror",
  "zerocopy",
@@ -122,15 +121,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
-name = "memmap2"
-version = "0.9.12"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6b0ca1155a9ecc25aa12e8313a119f32edf0255fea2f44839c4ac0a12b2ac157"
-dependencies = [
- "libc",
-]
-
-[[package]]
 name = "proc-macro2"
 version = "1.0.107"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -143,8 +133,8 @@ dependencies = [
 name = "q6-thickening"
 version = "0.0.0"
 dependencies = [
- "stampo",
- "stampo-param",
+ "stampino",
+ "stampino-param",
 ]
 
 [[package]]
@@ -231,17 +221,17 @@ dependencies = [
 ]
 
 [[package]]
-name = "stampo"
-version = "0.1.0"
+name = "stampino"
+version = "0.2.0"
 dependencies = [
  "brodo",
- "stampo-param",
+ "stampino-param",
  "thiserror",
 ]
 
 [[package]]
-name = "stampo-param"
-version = "0.1.0"
+name = "stampino-param"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",

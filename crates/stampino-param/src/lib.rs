@@ -1,0 +1,25 @@
+//! Shape graphs: the declarative description of a shape that `stampino` evaluates
+//! (ARCHITECTURE.md §4).
+
+pub mod canonical;
+pub mod curve;
+pub mod error;
+pub mod expr;
+pub mod graph;
+pub mod law;
+pub mod node;
+pub mod scalar;
+pub mod template;
+
+pub use canonical::{FORMAT, ReadLimits, canonical, graph_hash, read, read_with};
+pub use curve::{Curve, MAX_DEGREE};
+pub use error::{GraphError, Limit, Requirement};
+pub use expr::{ExprError, ExprErrorKind, Expression};
+pub use graph::{Graph, NodeId};
+pub use law::Law;
+pub use node::{
+    CircularPattern, Cylinder, Difference, Extrusion, Kind, MIN_PROFILE_VERTICES, MeridionalMap,
+    Node, OnMap, Profile, Revolution, Ruled, Scroll, Thickening, Union,
+};
+pub use scalar::{Formula, MAX_OPERANDS, Parameter, Value};
+pub use template::{Composite, Template, instantiate};

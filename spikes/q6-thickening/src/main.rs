@@ -1,12 +1,12 @@
 //! Q6: does a thickening's φ = d − τ(t*)/2 change faster than the distance? φ is computed
-//! from stampo's ruled surface and law, then |∇φ| by central differences and |Δφ|/|Δp| over
+//! from stampino's ruled surface and law, then |∇φ| by central differences and |Δφ|/|Δp| over
 //! pairs a voxel apart, at points within the band, |φ| ≤ 1.5.
 
-use stampo::curve::Search;
-use stampo::law::value;
-use stampo::path::Path;
-use stampo::surface::Ruled;
-use stampo_param::{Curve, Law};
+use stampino::curve::Search;
+use stampino::law::value;
+use stampino::path::Path;
+use stampino::surface::Ruled;
+use stampino_param::{Curve, Law};
 
 fn main() {
     let hub = Curve::polyline(vec![[1.5, 0.0], [6.0, 0.0]]);

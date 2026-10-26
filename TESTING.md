@@ -29,11 +29,11 @@ its tolerance and where the reference comes from, by ADR.
 | **T5** | A performance comparison takes the fastest of many runs of each variant, the variants run in turn, each run from evicted caches, each comparison in a fresh process; it is run twice and states how far the runs agree | nothing |
 | **T6** | Every crate that reads untrusted input (`UNTRUSTED_INPUT`) has a fuzz target in `fuzz/` for each way in which it reads it (ADR-0006). Before a milestone closes, every target runs 900 s with no finding (§3); a finding becomes a test that fails without its fix (T3), then is fixed. A run's report states how many inputs of its corpus were read as accepted; none is a finding, since the target then checks nothing past its refusals (ADR-0006) | `scripts/audit/workspace.py`: `fuzz/` exists, stays outside the workspace, and depends on each such crate; a target per way in, and the run, **nothing**; the milestone's checklist in ROADMAP.md lists the run |
 | **T8** | An integration test's reference is worked out by a method independent of the code under test (another formula, another construction), so that an error shared by both cannot pass (ADR-0022) | nothing; review |
-| **T10** | Before a version is set (V2), and when a way of reading untrusted input is added, the input boundary is reviewed: for each way untrusted input enters, what it reaches by default that nothing needs, what costly work runs before its limits, and which settings weaken a check together. Each finding is shown by a test or a fuzz input that fails before its fix (T3) (ADR-0024) | the milestone's checklist in ROADMAP.md; that brodo's optional output stays out of stampo's build, the audit (`png` not reached); the review itself, **nothing** |
+| **T10** | Before a version is set (V2), and when a way of reading untrusted input is added, the input boundary is reviewed: for each way untrusted input enters, what it reaches by default that nothing needs, what costly work runs before its limits, and which settings weaken a check together. Each finding is shown by a test or a fuzz input that fails before its fix (T3) (ADR-0024) | the milestone's checklist in ROADMAP.md; that brodo's optional output stays out of stampino's build, the audit (`png` not reached); the review itself, **nothing** |
 | **T9** | Code that builds a test's input (a fixture: a profile, a shape, a graph) asserts numerically the properties it is meant to have (monotone, within a range, a count) before its output is compared or an image is read (ADR-0022) | nothing; review |
 | **T7** | A golden image is added or replaced only with the human's approval. The agent first reads the new image and the old one (the Read tool shows an image) and says what changed; a failing golden test is never fixed by replacing its image alone | nothing; review the diff of `tests/golden/` |
 | **T11** | A test that writes a part built from a `Template` as STL checks, for each part that declares a minimum wall thickness (a casing, a shell), that `thin_walls` at that thickness reports nothing; a part that declares none, being thin at its edges by design (a blade), says so in the test (ADR-0025) | the audit: a file in `crates/*/tests/` that calls `instantiate(` and `write_stl(` calls `thin_walls(`; that each such part is checked, **nothing**; review |
-| **T12** | Each file format stampo writes for another program (the SDF for brodo's readers, binary STL) has a test reading stampo's output by the format's published specification alone, its comment naming the document, the section and the version, or the date it was read (ADR-0016) | nothing; review |
+| **T12** | Each file format stampino writes for another program (the SDF for brodo's readers, binary STL) has a test reading stampino's output by the format's published specification alone, its comment naming the document, the section and the version, or the date it was read (ADR-0016) | nothing; review |
 
 ## 3. Running
 
@@ -82,7 +82,7 @@ A target whose input has a grammar keeps a dictionary of its tokens at
 `fuzz/<target>.dict`, passed by `-dict`, and committed; a target without one leaves
 `-dict` out. Without its dictionary `read_graph` reached no node in 60 s (2026-10-22).
 `read_graph`'s dictionary keeps step with the format: a test in
-`crates/stampo-param/tests/seeds.rs` checks that it opens a document of the current
+`crates/stampino-param/tests/seeds.rs` checks that it opens a document of the current
 `FORMAT` and names every kind of node, and that the seeds hold every kind (ADR-0006); a
 new kind breaks the test's `match` until it is listed. Other dictionaries, such as
 `parse_expression`'s, **nothing**.
@@ -102,7 +102,7 @@ finding is a non-zero exit and an input written under `fuzz/artifacts/<target>/`
 | :--- | :--- |
 | `./scripts/audit/verify_compliance.sh` | ends `=== AUDIT PASSED ===`. It runs the tests as its last step. Run it with no edit in flight |
 | ROADMAP.md §1 | updated (PLANNING.md §1) |
-| no test binary over 10 s in the dev profile | the gate fails past it (PLANNING.md §7); stampo's crates are built there at opt-level 1, with overflow checks and debug assertions, its dependencies at 2 (`Cargo.toml`, ADR-0004) |
+| no test binary over 10 s in the dev profile | the gate fails past it (PLANNING.md §7); stampino's crates are built there at opt-level 1, with overflow checks and debug assertions, its dependencies at 2 (`Cargo.toml`, ADR-0004) |
 | the push | the pre-push hook runs the gate on a tree with nothing uncommitted, and refuses the push unless it passes (ADR-0021) |
 
 There is no hosted CI; this gate, run locally, is the CI.

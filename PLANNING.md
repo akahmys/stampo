@@ -8,7 +8,7 @@
 1. **Start** by reading [ROADMAP.md](ROADMAP.md) §1 (status). `AGENTS.md` is already loaded.
    Then compare brodo's remote `HEAD` with the pinned commit; if it moved, read its
    ROADMAP.md §1, CHANGELOG.md and ADR index, its documents only, and record in ROADMAP.md
-   §1 what bears on stampo (ADR-0011).
+   §1 what bears on stampino (ADR-0011).
 2. **Size** a unit as about one test made to pass.
 3. **End** by overwriting ROADMAP.md §1: what was done, the next step, and every
    unresolved problem. It is a snapshot, not a log; history is in git. The two
@@ -109,7 +109,7 @@ A unit of work that looks back, then tidies up (ADR-0004). It is due:
   units: `scripts/audit/retrospective.py` fails the audit, so the next unit is the
   retrospective;
 - for refactoring alone, when a unit leaves duplication behind, or a test binary takes
-  more than 10 s in the dev profile (stampo's crates at opt-level 1, its dependencies
+  more than 10 s in the dev profile (stampino's crates at opt-level 1, its dependencies
   optimized), on which the audit fails.
 
 1. **The retrospective** sets what happened since the last one against the rules: every

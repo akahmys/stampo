@@ -9,22 +9,15 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M1's retrospective, the seventh: a template's part declaring a minimum wall is
-  checked by `thin_walls` when written as STL (TESTING.md T11, ADR-0025); a dependency's
-  output a plan relies on is verified before the plan (PLANNING.md §5, ADR-0023); each
-  format written for another program is read by its published specification (TESTING.md
-  T12, ADR-0016). No refactoring: the duplication found is `decode`, the same in two test
-  binaries, which refactoring leaves alone (PLANNING.md §7); production code was not
-  searched for it by any tool. M1's input boundary reviewed (TESTING.md T10, ADR-0024): a
-  formula takes at most 1024 operands, a curve or a law degree 25 at most, and the region
-  budget counts a shape once per path from the root, a union's repeat once; each shown by
-  a test that failed without its fix. Each fuzz target ran 900 s with no finding
-  (2026-10-26): `read_graph` 91.6 million runs, 99 of its corpus's 6695 inputs read as
-  accepted; `parse_expression` 79.7 million runs, 2888 of 5060 accepted.
-  M1 accepted by the owner (2026-10-26) and closed by version 0.2.0.
-- **Next**: chosen by the owner; proposed, Hermite output (ADR-0020), then M2. The
-  representability flags moved to M3, with the first SDF-only node (ADR-0013). After M1:
-  Hermite output (ADR-0020).
+- **Done**: the project renamed from stampo to stampino (ADR-0029): crates `stampino` and
+  `stampino-param`, their directories, paths, documents, the fuzzer, the spike, the
+  audit's `NAME` and the SDF's keys `stampino.format` and `stampino.graph_hash`; the
+  owner's list of forbidden sources copied to `~/.config/stampino/`. Graph hashes, golden
+  images and M1's written SDFs are byte for byte as before; 146 tests and 60 s of each
+  fuzz target passed. M1 closed before it as 0.2.0, accepted by the owner (2026-10-26).
+- **Next**: the owner renames the GitHub repository, its remote and the local folder;
+  then a unit the owner chooses, proposed Hermite output (ADR-0020), then M2. The
+  representability flags moved to M3, with the first SDF-only node (ADR-0013).
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
 - **brodo** (checked 2026-10-26): pinned at its tag v0.5.0, commit `67a037c`, closing its
@@ -32,10 +25,10 @@ History is in git.
   its documents, splitting its P5 into colino's milestone and the formats' (P6). v0.4.0 brought Hermite
   data as a brodo format (its ADR-0032), which ADR-0020's implementation waited on; a small
   release is cut on a user's request.
-  - stampo's SDF meets brodo's public SDF convention, version 1 (its ADR-0039,
+  - stampino's SDF meets brodo's public SDF convention, version 1 (its ADR-0039,
     `docs/formats.md` §5), carrying `sdf.version` = `1`; its transform now takes a voxel to
     its corner (ADR-0016 amended), a test reading the SDF by the convention alone.
-  - Moving to v0.5.0 broke only stampo's tests building `Slice` and `Image`, now by
+  - Moving to v0.5.0 broke only stampino's tests building `Slice` and `Image`, now by
     `Slice::new` and `Image::new` (its ADR-0035); every test, golden images included,
     passed unchanged otherwise.
 - **Unresolved problems**:
@@ -54,7 +47,11 @@ History is in git.
     blades thin at their edges by design, reported them: narrowed to parts declaring a wall.
   - The budget's chain test was worked out as nine links reaching the cylinder by ten
     paths; measured nine, the first union's repeat counting once: ten links.
-- **Units since the last retrospective**: 1 (at most 5)
+  - ADR-0029 held that renaming the SDF's keys changes the written SDF; measured, the files
+    M1 writes hold no key and are unchanged.
+  - Regenerating the fuzzer's and the spike's lockfiles moved unrelated dependencies:
+    redone as the old lockfiles renamed, cargo then resolving only what it must.
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 
@@ -65,7 +62,7 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
 
 - [x] Nodes: cylinder, extrusion, revolution, circular pattern, union
 - [x] Canonical serialization and the graph hash (ARCHITECTURE.md §4.4); with the first
-      reading of a serialized graph, `stampo-param` joins `UNTRUSTED_INPUT` in
+      reading of a serialized graph, `stampino-param` joins `UNTRUSTED_INPUT` in
       `scripts/audit/project.py`, with its fuzz target (TESTING.md T6)
 - [x] SDF evaluation of the graph into a brodo `Grid`
 - [x] The smallest version of the interface (ARCHITECTURE.md §7)
@@ -98,13 +95,13 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
       (ADR-0018). It measures whether representative files, under licences S1 allows,
       are read; whether their triangulation is closed (no holes, one orientation); and
       whether each face's name is kept
-- [ ] `stampo-brep`, by whichever means Q2's ADR chose; it joins `LAYERS` in
+- [ ] `stampino-brep`, by whichever means Q2's ADR chose; it joins `LAYERS` in
       `scripts/audit/project.py`
 - [ ] Retrospective and refactoring (PLANNING.md §7)
 - [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
 - [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
-- [ ] STEP reading in `stampo-brep` (ADR-0018): a B-rep, and its triangulation grouped by
-      face, in `stampo-brep`'s own mesh type; `stampo-brep` joins `UNTRUSTED_INPUT`, with a fuzz target per way it reads (TESTING.md T6)
+- [ ] STEP reading in `stampino-brep` (ADR-0018): a B-rep, and its triangulation grouped by
+      face, in `stampino-brep`'s own mesh type; `stampino-brep` joins `UNTRUSTED_INPUT`, with a fuzz target per way it reads (TESTING.md T6)
 - [ ] **Accepted when** STEP is written and read, by truck or by
       the external process an ADR switches both to
 
@@ -130,7 +127,7 @@ implementation (PLANNING.md §2).
 | Q2 | How is the B-rep built, and STEP written and read? | truck, if the spike passes; otherwise an external process (such as OpenCASCADE) exchanging files, reading as well as writing (ADR-0018) | the truck spikes (M2) |
 | Q3 | After which operations is the SDF redistanced? | a policy per kind of operation | a spike, before offset and smoothing |
 
-Q1 (where stampo lives) is answered: its own repository (ADR-0011); Q4 (the expression
+Q1 (where stampino lives) is answered: its own repository (ADR-0011); Q4 (the expression
 language) too: arithmetic and basic functions (ADR-0027); and Q6 (how fast a thickening's
 field changes): faster than the distance, so it declares a Lipschitz constant (ADR-0028,
 spike S). Q5 is a question

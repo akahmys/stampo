@@ -11,7 +11,7 @@ cargo-fuzz = true
 # Pinned exactly: the newest version at least two weeks old (2026-10-22). Its licence,
 # (MIT OR Apache-2.0) AND NCSA, is on deny.toml's allow-list (ADR-0005).
 libfuzzer-sys = "=0.4.13"
-stampo-param = { path = "../crates/stampo-param" }
+stampino-param = { path = "../crates/stampino-param" }
 
 # Its own workspace, so cargo does not look for it in the one above (ADR-0006).
 [workspace]

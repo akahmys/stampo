@@ -1,0 +1,21 @@
+[package]
+name = "stampino"
+description = "Evaluation of shape graphs: SDFs, Booleans, meshing, slicing, manufacturability"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+stampino-param.workspace = true
+brodo.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+brodo = { workspace = true, features = ["slice-png"] }
+rayon.workspace = true
+png.workspace = true
+
+[lints]
+workspace = true

@@ -8,8 +8,8 @@ publish = false
 [workspace]
 
 [dependencies]
-stampo = { path = "../../crates/stampo" }
-stampo-param = { path = "../../crates/stampo-param" }
+stampino = { path = "../../crates/stampino" }
+stampino-param = { path = "../../crates/stampino-param" }
 
 [profile.release]
 debug = false

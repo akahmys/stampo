@@ -5,7 +5,7 @@ a change to it goes through an ADR first (PLANNING.md §2).
 
 ## 1. Purpose and scope
 
-stampo is a general-purpose shape engine in pure Rust, a kernel of the kind PicoGK is
+stampino is a general-purpose shape engine in pure Rust, a kernel of the kind PicoGK is
 (ADR-0011). It evaluates a parametric **shape graph** into an SDF for analysis and into
 data for making the part: a mesh, and a B-rep.
 
@@ -14,7 +14,7 @@ data for making the part: a mesh, and a B-rep.
 - It knows no device. How a device's shape follows from its specification (an impeller's,
   a pump's) is the user's, written as a template of generic nodes (§4.2).
 - It knows nothing of who uses it, and depends on no integration platform. A user who wants
-  stampo as the engine of one writes the adapter, on stampo's public API only.
+  stampino as the engine of one writes the adapter, on stampino's public API only.
 
 **Not in scope**
 
@@ -32,9 +32,9 @@ data for making the part: a mesh, and a B-rep.
 
 | Crate | Contents | May depend on |
 | :--- | :--- | :--- |
-| `stampo-param` | Shape graphs: node definitions, canonicalization and serialization, representability flags, templates (§4) | nothing but `serde`, `serde_json`, `sha2` and `thiserror` |
-| `stampo` | Evaluating shape graphs: SDFs, Booleans, meshing, slicing, manufacturability checks, the source-node field (§5) | `stampo-param`, brodo |
-| `stampo-brep` | Shape graph → B-rep → STEP, and STEP → B-rep and its triangulation grouped by face (§6). Made in M2 (ROADMAP.md) | `stampo-param` |
+| `stampino-param` | Shape graphs: node definitions, canonicalization and serialization, representability flags, templates (§4) | nothing but `serde`, `serde_json`, `sha2` and `thiserror` |
+| `stampino` | Evaluating shape graphs: SDFs, Booleans, meshing, slicing, manufacturability checks, the source-node field (§5) | `stampino-param`, brodo |
+| `stampino-brep` | Shape graph → B-rep → STEP, and STEP → B-rep and its triangulation grouped by face (§6). Made in M2 (ROADMAP.md) | `stampino-param` |
 
 The dependency order between crates is CODING.md Rule 11, listed in
 `scripts/audit/project.py`.
@@ -44,8 +44,8 @@ brodo, a git dependency pinned by `rev` (CODING.md Rule 13), with its crates and
 
 | From brodo | Used for |
 | :--- | :--- |
-| `brodo` | the sparse volume: `Topology`, `Field`, `Grid`; `GridView` and its file format; cross-section PNG output, in tests only: stampo's build leaves brodo's default features (PNG, VTK) out |
-| `colino` | importing external meshes and converting them to SDFs (the user's, not stampo's) |
+| `brodo` | the sparse volume: `Topology`, `Field`, `Grid`; `GridView` and its file format; cross-section PNG output, in tests only: stampino's build leaves brodo's default features (PNG, VTK) out |
+| `colino` | importing external meshes and converting them to SDFs (the user's, not stampino's) |
 | `piatto` | brodo's viewer, which shows a `GridView` file (§5.3) |
 
 ## 3. Repository layout
@@ -70,7 +70,7 @@ brodo, a git dependency pinned by `rev` (CODING.md Rule 13), with its crates and
 ├── target/, out/                # build and run output, git-ignored
 ```
 
-## 4. Shape graphs (`stampo-param`)
+## 4. Shape graphs (`stampino-param`)
 
 ### 4.1 Nodes
 
@@ -103,19 +103,19 @@ one, knots finite and never decreasing over a domain of some length, weights fin
 positive). Weights make conics exact; `Curve::circle` and `Curve::polyline` build the
 usual ones. A law is a scalar NURBS of its parameter, checked as a curve is, its values
 in place of points; `Law::linear` and `Law::constant` build the usual ones, on 0 to 1, and
-`stampo::law::value` evaluates one by the same de Boor's algorithm. A meridional map
+`stampino::law::value` evaluates one by the same de Boor's algorithm. A meridional map
 (`MeridionalMap`) refers to a curve in the (ρ, z) half-plane, its meridian, every control
 point's ρ above zero (`GraphError::InvalidParameter` otherwise), and maps (m′, θ) to the
 meridian's point at m′ turned by θ about z, where dm′ = dm/ρ from the meridian's start: it
-keeps angles, since ds² = dm² + ρ²dθ² = ρ²(dm′² + dθ²). `stampo::map::Meridional` integrates
+keeps angles, since ds² = dm² + ρ²dθ² = ρ²(dm′² + dθ²). `stampino::map::Meridional` integrates
 m′ over each span cut into 32 pieces, by Gauss–Legendre quadrature of 8 points, each
 interval halved until its halves agree with it within 10⁻¹⁴, and keeps m′ at each piece's
 start. It inverts m′ by Newton's method kept in a bracket at each piece's 16 Chebyshev
 nodes, once, and between them by the Chebyshev interpolant through them. A path
 (`OnMap`) takes a map, then a plane curve it reads as (m′, θ), and carries the curve into
-space; `stampo::path::Path` gives its points and, by the chain rule through
+space; `stampino::path::Path` gives its points and, by the chain rule through
 du/dm′ = ρ/|C′|, its one-sided derivative. A ruled surface (`Ruled`) spans two paths,
-(1 − s)·A(t) + s·B(t) with s and t in [0, 1]; `stampo::surface::Ruled` finds its point
+(1 − s)·A(t) + s·B(t) with s and t in [0, 1]; `stampino::surface::Ruled` finds its point
 nearest p by the nearest s in closed form for each t, the foot on the segment from A(t) to
 B(t), and t by the curves' sampled brackets and golden-section search over the spans both
 paths' knots make. A thickening (`Thickening`) takes a surface, then a law, and a
@@ -123,13 +123,13 @@ Lipschitz constant L ≥ 1: its field is φ = d − τ(t*)/2, d the distance to 
 t* its nearest point's t, so the solid is τ thick about the surface, its edges rounded by
 a ball; its box is the solid of revolution of its meridians' control points, grown by half
 the law's largest control value. A curve, a law, a map, a path or a surface is evaluated as part of a solid, never as one
-(`EvalError::NotASolid`); `stampo::curve::point` evaluates a curve by de Boor's algorithm
+(`EvalError::NotASolid`); `stampino::curve::point` evaluates a curve by de Boor's algorithm
 on homogeneous points, and
-`stampo::curve::nearest` finds its point nearest a given one: each span sampled evenly,
+`stampino::curve::nearest` finds its point nearest a given one: each span sampled evenly,
 every sample no farther than its neighbours bracketed between them, across a span's end or a
 closed curve's seam alike, each bracket narrowed by golden-section search within the
 search's steps (`EvalError::NotConverged` past them), the nearest kept.
-`stampo::curve::tangent` gives its derivative by its parameter, one-sided (`Side::Before`
+`stampino::curve::tangent` gives its derivative by its parameter, one-sided (`Side::Before`
 or `Side::After`, which differ at a corner), from the last level but one of de Boor's
 blends of the homogeneous curve and the quotient rule.
 
@@ -188,13 +188,13 @@ its last user and copied for the others.
 
 A device part (an impeller) is a template: a composite node whose subgraph is built from
 generic nodes, and which behaves as one node from outside. The procedure that builds the
-subgraph from parameters is the user's, code implementing the `Template` trait; stampo
+subgraph from parameters is the user's, code implementing the `Template` trait; stampino
 provides the mechanism only: the composite node, naming the template and its subgraph's
 root, building the subgraph again with other parameters, and passing parameters in as
 scalar nodes, to which every number a node holds may refer (ADR-0012).
 
 A `Template` declares its parameters, names and defaults, and builds its subgraph from
-their nodes, returning its root, a solid. `stampo_param::instantiate` adds the parameters,
+their nodes, returning its root, a solid. `stampino_param::instantiate` adds the parameters,
 each its default or an override given by name (`GraphError::UnknownParameter` for a name
 not declared), builds the subgraph, and adds the `Composite` node: the template's name, its
 parameter nodes (parameters only, `GraphError::NotAParameter` otherwise) and the root,
@@ -208,24 +208,24 @@ new generic node is added only when a template cannot express the shape.
 Every node implements both SDF evaluation and B-rep evaluation, or carries a flag saying it
 cannot (TPMS and the other SDF-only nodes). The flag propagates through the graph, and a
 graph containing an SDF-only node is a different type, "additive manufacturing only, no
-STEP", which `stampo-brep` does not accept (ADR-0013). A shape starts castable, and its
+STEP", which `stampino-brep` does not accept (ADR-0013). A shape starts castable, and its
 constraints are lifted later, as the type allows.
 
 ### 4.4 Canonical form and hashing
 
 A graph is canonicalized, then serialized with a fixed notation for floating-point numbers,
-so that its hash is stable (ADR-0014). The serialized graph is input stampo did not write
+so that its hash is stable (ADR-0014). The serialized graph is input stampino did not write
 (CODING.md Rule 3, TESTING.md T6).
 
 - Only the nodes the root reaches are written, numbered afresh in the order a depth-first
   walk finishes them, operands in their order, so the root is last. Nodes alike in kind,
   parameters and canonical operands are written once. A union's operands keep their order.
 - A float is written as the hex of its bits, −0 as +0, which gives the same SDF.
-- The format is JSON carrying its version, `stampo_param::FORMAT`, 3 since values may be
+- The format is JSON carrying its version, `stampino_param::FORMAT`, 3 since values may be
   scalars; another version is refused. A value is written `{"Number": bits}` or
   `{"Scalar": number}`, a formula's expression as the text it was read from. The hash is the SHA-256
   of the serialization.
-- `stampo_param::read` reads the format, untrusted: another version, an unknown field or
+- `stampino_param::read` reads the format, untrusted: another version, an unknown field or
   kind, or a float not written as 0x and sixteen lower-case hex digits is refused by name,
   and every node is checked as `Graph::add` checks it. A serialization need not be
   canonical to be read; written again, it is.
@@ -236,7 +236,7 @@ so that its hash is stable (ADR-0014). The serialized graph is input stampo did 
 
 ### 4.5 Differentiability
 
-Evaluators are generic over the scalar type (`T: Scalar`, stampo's own trait, holding only
+Evaluators are generic over the scalar type (`T: Scalar`, stampino's own trait, holding only
 the operations evaluators use). Given dual numbers, forward-mode
 automatic differentiation yields the shape sensitivity ∂φ/∂p with respect to a parameter,
 which converts an adjoint sensitivity (a normal velocity) into a gradient in the design
@@ -247,7 +247,7 @@ parameters (ADR-0015).
 An embedded script (`rhai`) is an escape hatch (Q5). A graph that uses one is excluded from
 caching, comparison and differentiation.
 
-## 5. Evaluation (`stampo`)
+## 5. Evaluation (`stampino`)
 
 ### 5.1 Operations
 
@@ -269,7 +269,7 @@ narrowing the region with interval arithmetic or by a Lipschitz constant the use
 
 ### 5.2 The source-node field
 
-Beside the SDF, stampo outputs a field naming, at each point, the node that decides the
+Beside the SDF, stampino outputs a field naming, at each point, the node that decides the
 shape there. It is recorded when a CSG min / max chooses between its operands. A user picks
 a surface in 3D with it and finds the node that made it.
 
@@ -293,7 +293,7 @@ already running.
 ### 5.4 Hermite data
 
 When the settings ask, evaluation writes Hermite data beside the SDF, in brodo's public
-format; stampo makes no format of its own (ADR-0020). It is made from the shapes exactly:
+format; stampino makes no format of its own (ADR-0020). It is made from the shapes exactly:
 
 - Signs at the lattice's vertices, the SDF's samples shifted by −h/2, from the same φ as
   the SDF, so that both share one zero set.
@@ -307,18 +307,18 @@ format; stampo makes no format of its own (ADR-0020). It is made from the shapes
 
 It waits on brodo's release of the format and a raised pin.
 
-## 6. B-rep and STEP (`stampo-brep`)
+## 6. B-rep and STEP (`stampino-brep`)
 
 A B-rep is built from the parametric definition by NURBS lofts and written as STEP. Whether
 truck (a pure-Rust CAD kernel) lofts blade surfaces and writes STEP well enough is open
 (Q2); the fallback is a B-rep built by an external process and exchanged by file.
 
-`stampo-brep` also reads STEP, and is the only crate that reads or writes it (ADR-0018). A
-file read gives `stampo-brep`'s B-rep and that B-rep triangulated, in `stampo-brep`'s own
+`stampino-brep` also reads STEP, and is the only crate that reads or writes it (ADR-0018). A
+file read gives `stampino-brep`'s B-rep and that B-rep triangulated, in `stampino-brep`'s own
 mesh type, each triangle carrying a group naming the face or shell it came from; its
 values are converted to the unit the caller states (ADR-0019). Turning the mesh into an SDF
 is `colino`'s, on the user's side. A B-rep read is not a node of a graph. A file is
-untrusted input: `stampo-brep` joins `UNTRUSTED_INPUT`, and what it cannot read is refused
+untrusted input: `stampino-brep` joins `UNTRUSTED_INPUT`, and what it cannot read is refused
 by a structured error naming the entity and its instance number. Booleans of B-reps, and
 writing a B-rep read back with generated shapes, are not in it.
 
@@ -326,11 +326,11 @@ writing a B-rep read back with generated shapes, are not in it.
 
 | | |
 | :--- | :--- |
-| **Input** | a shape graph (`stampo-param`'s types, or their serialization) and evaluation settings: voxel size, band width, the unit of length (a closed set of units, ADR-0019), which outputs |
-| **Output** | the SDF (a brodo `Grid` with its `GridMeta`, in the settings' unit, or a `GridView` file), Hermite data when the settings ask for it (§5.4), a mesh (STL), the manufacturability report, the source-node field, STEP (`stampo-brep`) |
+| **Input** | a shape graph (`stampino-param`'s types, or their serialization) and evaluation settings: voxel size, band width, the unit of length (a closed set of units, ADR-0019), which outputs |
+| **Output** | the SDF (a brodo `Grid` with its `GridMeta`, in the settings' unit, or a `GridView` file), Hermite data when the settings ask for it (§5.4), a mesh (STL), the manufacturability report, the source-node field, STEP (`stampino-brep`) |
 | **Determinism** | the same graph and settings give bit-identical output, in parallel as well (ADR-0014, CODING.md Rule 22), so a user can cache and reproduce results |
 | **Graph hash** | a function giving the stable hash of the canonical serialization (§4.4) |
-| **The call** | `evaluate(&graph, root, &settings)` gives an `Sdf`: the `Grid<f32>`, and its `GridMeta`, named `sdf`, in the settings' unit (`Unit`: µm, mm, cm, m, in) and voxel size, voxel `i` mapped to its corner as brodo's SDF convention has it, its free pairs `sdf.version`, `stampo.graph_hash` and `stampo.format`. `Settings::new(voxel_size, band, unit)` takes all three; `with_max_regions` sets the budget of leaf-sized regions all the shapes may consider together (2²² by default), which `evaluate` (and `evaluate_with_sources`, §5.2) counts from each shape instance's turned box, once per path from the root to it, a union's repeated operand being one, before allocating anything, refusing past it by `EvalError::OverBudget` naming the node; since patterns nest and multiply instances, each costing at least a region, enumerating the instances stops as soon as they pass the budget. `stampo` re-exports brodo, so that a user names brodo's types at the revision stampo is built with |
+| **The call** | `evaluate(&graph, root, &settings)` gives an `Sdf`: the `Grid<f32>`, and its `GridMeta`, named `sdf`, in the settings' unit (`Unit`: µm, mm, cm, m, in) and voxel size, voxel `i` mapped to its corner as brodo's SDF convention has it, its free pairs `sdf.version`, `stampino.graph_hash` and `stampino.format`. `Settings::new(voxel_size, band, unit)` takes all three; `with_max_regions` sets the budget of leaf-sized regions all the shapes may consider together (2²² by default), which `evaluate` (and `evaluate_with_sources`, §5.2) counts from each shape instance's turned box, once per path from the root to it, a union's repeated operand being one, before allocating anything, refusing past it by `EvalError::OverBudget` naming the node; since patterns nest and multiply instances, each costing at least a region, enumerating the instances stops as soon as they pass the budget. `stampino` re-exports brodo, so that a user names brodo's types at the revision stampino is built with |
 | **Errors** | a failure to build a shape is a structured error naming the node that caused it |
 
 ## 8. What the tests show
@@ -344,4 +344,4 @@ The tiers and rules are TESTING.md's; these are the properties they establish.
 | Determinism | the same graph gives the same bytes; canonicalization and the hash are stable |
 | Cross-sections | golden images of representative shapes (an example impeller), which the agent also reads and inspects |
 | Manufacturability | a shape with a known thin wall reports the minimum-thickness violation where it is |
-| Representability | a graph with an SDF-only node is refused by `stampo-brep` at compile time |
+| Representability | a graph with an SDF-only node is refused by `stampino-brep` at compile time |

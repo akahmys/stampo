@@ -1,0 +1,97 @@
+//! Errors in evaluating a shape graph.
+
+use brodo::error::{FieldError, MetaError, TreeError};
+use brodo::grid::GridError;
+use brodo::tree::{Coord, TileLevel};
+use stampino_param::{GraphError, Kind, NodeId, Requirement};
+
+/// A failure to evaluate a shape graph.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum EvalError {
+    /// A setting is not what evaluation requires.
+    #[error("setting `{setting}` must be {requirement}")]
+    InvalidSetting {
+        /// The setting's name.
+        setting: &'static str,
+        /// What the setting must be.
+        requirement: Requirement,
+    },
+    /// The band's half-width, `band` voxels of the voxel size, is not a finite `f32`.
+    #[error("the band's half-width is not a finite f32")]
+    BandNotFinite,
+    /// The graph refused a lookup.
+    #[error(transparent)]
+    Graph(#[from] GraphError),
+    /// A node's band reaches beyond the voxel coordinates brodo holds (`i32`).
+    #[error("node {node}: its band reaches beyond brodo's voxel coordinates")]
+    OutOfRange {
+        /// The node.
+        node: NodeId,
+    },
+    /// A grid holds a tile larger than a leaf, which Booleans do not take.
+    #[error("a tile at level {level:?} at {origin:?}: Booleans take leaf-sized tiles only")]
+    UnsupportedTile {
+        /// The tile's level.
+        level: TileLevel,
+        /// The tile's origin.
+        origin: Coord,
+    },
+    /// The shapes would consider more leaf-sized regions than the settings allow; found
+    /// before anything is allocated.
+    #[error("node {node}: {regions} regions, past the settings' {most}")]
+    OverBudget {
+        /// The node whose regions passed the budget.
+        node: NodeId,
+        /// The regions counted up to it.
+        regions: u64,
+        /// The most the settings allow.
+        most: u64,
+    },
+    /// A minimum wall thickness past twice the band's half-width, where the SDF's values
+    /// are clamped; a wider band is needed.
+    #[error("the minimum thickness is past twice the band's half-width")]
+    ThicknessPastBand,
+    /// A search did not narrow to its tolerance within its steps.
+    #[error("not converged within {steps} steps")]
+    NotConverged {
+        /// The steps taken.
+        steps: u32,
+    },
+    /// A curve's or a law's degree, knots, control points and weights do not fit together:
+    /// one a graph has not checked.
+    #[error("a curve or a law whose parts do not fit together")]
+    InvalidCurve,
+    /// The node evaluated makes no solid, so has no signed distance.
+    #[error("node {node} is not a solid")]
+    NotASolid {
+        /// The node.
+        node: NodeId,
+    },
+    /// A node is not of the kind asked for.
+    #[error("node {node} is not a {expected:?}")]
+    WrongKind {
+        /// The node.
+        node: NodeId,
+        /// The kind asked for.
+        expected: Kind,
+    },
+    /// An SDF's grid and its sources' no longer match leaf for leaf, or one operand of a
+    /// union keeps sources and the other not.
+    #[error("an SDF's grid and its sources' grid no longer match")]
+    SourcesApart,
+    /// A mesh outgrows `u32` indices, or reaches past brodo's coordinates.
+    #[error("the mesh outgrows its u32 indices or brodo's coordinates")]
+    MeshTooLarge,
+    /// brodo refused an edit of the grid.
+    #[error(transparent)]
+    Grid(#[from] GridError),
+    /// brodo refused an access to the field.
+    #[error(transparent)]
+    Field(#[from] FieldError),
+    /// brodo refused the grid's metadata.
+    #[error(transparent)]
+    Meta(#[from] MetaError),
+    /// brodo refused an access to the topology.
+    #[error(transparent)]
+    Tree(#[from] TreeError),
+}

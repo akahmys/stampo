@@ -7,13 +7,13 @@ Changing this file is changing a rule (AGENTS.md, "Changing the rules").
 # The project's name. It names the local list of forbidden sources (AGENTS.md S2):
 # `$<NAME>_FORBIDDEN_SOURCES`, upper-cased with `-` as `_`, or
 # `~/.config/<NAME>/forbidden-sources`.
-NAME = "stampo"
+NAME = "stampino"
 
-# CODING.md Rule 11. A crate may depend only on crates earlier in this list. `stampo-brep`
-# joins after `stampo-param` when it is made (ROADMAP.md, M2); it does not depend on `stampo`.
+# CODING.md Rule 11. A crate may depend only on crates earlier in this list. `stampino-brep`
+# joins after `stampino-param` when it is made (ROADMAP.md, M2); it does not depend on `stampino`.
 LAYERS = [
-    "stampo-param",
-    "stampo",
+    "stampino-param",
+    "stampino",
 ]
 
 # Tooling may depend on anything, and nothing may depend on it (Rule 11).
@@ -24,8 +24,8 @@ TOOLS = ["xtask"]
 APPLICATIONS = []
 
 # Crates that read untrusted input, where indexing and slicing are banned (Rule 3).
-# `stampo-param` reads serialized graphs (`stampo_param::read`), fuzzed by `read_graph`.
-UNTRUSTED_INPUT = ["stampo-param"]
+# `stampino-param` reads serialized graphs (`stampino_param::read`), fuzzed by `read_graph`.
+UNTRUSTED_INPUT = ["stampino-param"]
 
 # Git dependencies pinned by a release tag, `vX.Y.Z`, not a rev (Rule 13, ADR-0005): each
 # asks its users to, so that crates in one process share one copy of its types; cargo tells

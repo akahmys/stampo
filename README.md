@@ -1,4 +1,4 @@
-# stampo
+# stampino
 
 A general-purpose shape engine in pure Rust. It evaluates parametric shape graphs into an
 SDF for analysis, and into a mesh and a B-rep for making the part.
@@ -26,7 +26,7 @@ Licensed under either of [Apache-2.0](LICENSE-APACHE) or [MIT](LICENSE-MIT), at 
 3. Write the personal rules, which match the owner's name and stay outside the repository
    (AUDITING.md §2), at `~/.config/betterleaks/personal.toml` or `$PERSONAL_LEAKS`.
 4. Write the local list of forbidden sources, one name a line, at
-   `~/.config/stampo/forbidden-sources` or `$STAMPO_FORBIDDEN_SOURCES` (AGENTS.md S2).
+   `~/.config/stampino/forbidden-sources` or `$STAMPINO_FORBIDDEN_SOURCES` (AGENTS.md S2).
 5. Run the gate:
 
    ```bash

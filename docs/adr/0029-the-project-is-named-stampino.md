@@ -56,3 +56,7 @@ version kept at 0.2.0.
 Once accepted, one unit renames everything in one commit, after this record's own, and
 the gate, the tests and a short fuzz run pass on it. The repository on GitHub, its remote
 URL and the local folder are renamed by the owner afterwards.
+
+Measured once made (2026-10-26): the graph hashes, the golden images' bytes and the SDFs
+M1's acceptance writes are unchanged, those files holding none of the free pairs; the
+keys are in the `GridMeta` an evaluation returns.
