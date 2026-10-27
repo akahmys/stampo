@@ -9,15 +9,21 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q2's writing spike measured in full (`spikes/q2-truck-write`, its REPORT.md).
+- **Done**: the tenth retrospective: a plan adding a dependency measures cargo deny and the
+  default features first (PLANNING.md §5), and a spike's or probe's run its memory (§6),
+  both ADR-0023; a commit touching crates/, spikes/ or ROADMAP.md holds a `Plan:` line
+  (§1, ADR-0023, commit-msg); the guard blocks inline interpreter code that writes a file
+  (ADR-0022). The corner patch and the reader's repair change nothing. No refactoring.
+  Before it, Q2's writing spike measured in full (`spikes/q2-truck-write`, its REPORT.md).
   Its last step, the dependency tree: truck's writer alone adds 45 crates to stampino's
   35, compiles no C and links CoreFoundation on macOS through chrono; the project's
   cargo deny fails it on two unmaintained crates under truck's base, cgmath and
   proc-macro-error. Before it, truck wrote a blade as a solid of 42 bicubic patches within
   3.3 × 10⁻⁶ of its zero set, and an impeller as eight solids apart, which OpenCASCADE's
   DRAWEXE reads as valid and fuses; truck-shapeops, its union, is left unmeasured.
-- **Next**: the tenth retrospective, due; then the spike's summary and an ADR on Q2, the
-  owner deciding. The
+- **Next**: `serde_json` and `sha2` asked by ranges, Cargo.lock holding the versions
+  (ADR-0014, approved), and the audit refusing an exact pin (ADR-0005, approved); then the
+  spike's summary and an ADR on Q2, the owner deciding. The
   representability flags moved to M3, with the first SDF-only node (ADR-0013).
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
@@ -57,17 +63,7 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - M2's spike was planned as truck's loft of blade surfaces; truck fits no curve or
-    surface through points: the spike fits its own, by global interpolation.
-  - Each end's corner was planned as one patch; its flat corners folded a triangle inward:
-    each corner became six patches, none with a flat corner.
-  - The independent reader was planned to be checked with its repair off; it needs the
-    repair, truck writing no curve on a surface: its warnings are read instead.
-  - No run's memory was watched: the spike's triangulation at 10⁻³ held 6.5 GB, found
-    only when a crash elsewhere prompted a look.
-  - truck's tree was not run through cargo deny before the spike was planned: two
-    unmaintained crates under its base fail the project's advisories.
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
