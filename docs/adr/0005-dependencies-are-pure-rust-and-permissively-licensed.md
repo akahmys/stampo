@@ -75,3 +75,23 @@ exact `=` version, `Cargo.lock` holding the versions (CODING.md Rule 20).
 two pinned exactly again, as before that change, one of them in a table, it found both and
 failed; on the manifest since, none. `fuzz/` and
 `spikes/`, which no user builds, are not checked, and keep their exact pins.
+
+## Amendment (2026-10-27, truck)
+
+`stampino-brep` builds B-reps with truck (ADR-0030): truck-modeling 0.6.0, and
+truck-stepio 0.3.0 without its default features, its reading and derive macros. Measured
+(2026-10-27, cargo-deny 0.20.2): `cargo deny check` fails its advisories on two crates
+under truck's base, unmaintained, with no vulnerability: `cgmath` 0.18.0
+(RUSTSEC-2026-0196), under truck-base, and `proc-macro-error` 1.0.4 (RUSTSEC-2024-0370),
+under truck-derivers through truck-geotrait, which truck-geometry needs whatever
+truck-stepio's features. Bans, licences and sources pass; no crate pulls `cc` for either
+target. truck-stepio needs chrono, not as an option, and chrono's `clock` reaches
+`core-foundation-sys` through `iana-time-zone` on macOS, which links Apple's CoreFoundation,
+a system library. The human decided:
+
+- The two advisories are exceptions in `deny.toml`'s `ignore`, each with its reason;
+  CODING.md Rule 13 allows an advisory so listed, by an amendment of this record.
+  `cargo deny check` checks them: with `proc-macro-error`'s removed, it failed; with both,
+  it passed.
+- CoreFoundation, through `core-foundation-sys`, is this record's exception for a system
+  library. Enforced by **nothing**: no check lists the libraries a build links.

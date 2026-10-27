@@ -4,8 +4,14 @@
 all-features = true
 
 [advisories]
-# A known vulnerability fails the audit; an exception is listed here with its reason.
-ignore = []
+# A known vulnerability fails the audit; an exception is listed here with its reason, by an
+# amendment of ADR-0005.
+ignore = [
+    # Under truck's base, which stampino-brep builds B-reps with (ADR-0030): unmaintained,
+    # no vulnerability; truck has no release without it.
+    { id = "RUSTSEC-2026-0196", reason = "cgmath, unmaintained, under truck-base (ADR-0030)" },
+    { id = "RUSTSEC-2024-0370", reason = "proc-macro-error, unmaintained, under truck-derivers through truck-geotrait (ADR-0030)" },
+]
 
 [licenses]
 # Permissive licences only, so that no dependency imposes copyleft terms on the project

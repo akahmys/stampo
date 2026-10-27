@@ -10,10 +10,11 @@ Changing this file is changing a rule (AGENTS.md, "Changing the rules").
 NAME = "stampino"
 
 # CODING.md Rule 11. A crate may depend only on crates earlier in this list. `stampino-brep`
-# joins after `stampino-param` when it is made (ROADMAP.md, M2); it does not depend on `stampino`.
+# evaluates the shapes it builds with `stampino` (ADR-0030).
 LAYERS = [
     "stampino-param",
     "stampino",
+    "stampino-brep",
 ]
 
 # Tooling may depend on anything, and nothing may depend on it (Rule 11).
