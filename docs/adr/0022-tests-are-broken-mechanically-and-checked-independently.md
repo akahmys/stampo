@@ -81,6 +81,20 @@ blocked as well, the guard reading the whole command, and is written to a file a
 it. Eight cases in `scripts/audit/selftest.py`, five blocked and three
 passed; on the 49 commands, the guard blocks every one.
 
+## Amendment (2026-10-28, where a test fails)
+
+The eleventh retrospective reran the nine breaks of `stampino-brep`'s first writing unit,
+reading where each expected test panicked: three failed before the check they were aimed
+at, two at an `unwrap` of truck's refusal to join the faces, one at the closure check
+instead of the distance to the zero set, and `break_once.py`, reading only that they
+failed, reported all three as expected. The human decided that a spec's `expect` maps each
+test to the text its failure shows where the check it guards fails, the output from
+`---- <test> stdout ----` to the next such line holding it, and that `break_once.py`
+refuses a spec that names none and reports a test failing without it. On the nine breaks,
+each given the text of the check it was aimed at, `break_once.py` reports the three and
+passes the six (2026-10-28). Seven cases in `scripts/audit/selftest.py`, three new; with
+either new check removed, the self-test failed.
+
 ## Consequences
 
 A break is described before it is run, so one its test cannot catch shows as a mismatch
