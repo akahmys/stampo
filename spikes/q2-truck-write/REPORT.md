@@ -4,7 +4,7 @@ The spike of ROADMAP.md M2, time-boxed to about two weeks from 2026-10-27, again
 stampino at da2f127 and truck's released crates: truck-modeling 0.6.0, truck-stepio 0.3.0,
 truck-meshalgo 0.4.0 without `vtk`, ruststep 0.4.0, all published 2024-09-20, Apache-2.0
 (checked on crates.io and in the repository's LICENSE before any was read, AGENTS.md S1).
-**In progress**: steps 1 to 3 of the plan's five.
+**In progress**: steps 1 to 4 of the plan's five.
 
 ## What truck has, read in its released sources
 
@@ -84,7 +84,11 @@ deviation falls about sixteenfold as the points double. The plate's volume is kn
 4.5 × 3 × 1, the tubes' and half-cylinders' πr² over 7.5, and a sphere, 13.5 + 7.5π/4 + π/6
 = 19.914 085. Its mesh at 0.01 holds 0.40 % less, its chords inside the arcs; at 10⁻³,
 61 056 triangles with no holes, 19.909 322, 0.024 % less. The blade at 10⁻³: 70 082
-triangles, no holes, 20.631 069. truck's own mesh analyser says closed whenever the count
+triangles, no holes, 20.631 069. Triangulating at 10⁻³ took truck about 6.5 GB, on the
+plate at 17 × 33 0.14 to 6.76 GB resident (61 650 triangles), whatever the fit's points,
+measured with temporary marks reading `ps` (2026-10-27); 10⁻⁴ ran ten minutes without
+ending and was stopped. So the run triangulates at 0.01 only since step 4, and the
+volume on the surfaces themselves is step 3's. truck's own mesh analyser says closed whenever the count
 finds no holes.
 
 The check fails as it should, at 17 × 33: with the first face left out, 28 directed edges
@@ -142,8 +146,29 @@ free edges, and turns the face back with a warning.
   and a tube's quarter, on the plate 13.5, 13.5 and 1.767 16 (π · 0.5 · 4.5/4 = 1.767 146),
   so the names are on the faces written in that order. truck itself writes no name.
 
+## Step 4: an impeller, as solids apart
+
+`cargo run --release` (2026-10-27): the blade at 17 × 33 turned by `builder::rotated` to
+seven places 2π/7 apart, and a hub, the cylinder of radius 1.6 from z = −1 to 4 made by
+`rsweep`, `try_attach_plane` and `tsweep`, which the blades' roots (from ρ = 1.3) enter.
+truck-stepio's `StepModels` writes the eight solids apart in one file.
+
+| | solids | triangulation at 0.01 | STEP bytes | read back by truck | time | resident at most |
+| :--- | ---: | :--- | ---: | :--- | ---: | ---: |
+| impeller | 8 | each closed; blades 20.5933, hub 40.0952 | 3 425 179 | 8 shells | 0.75 s, 0.27 s of it fitting the blade | 0.27 GB, the whole run |
+
+`DRAWEXE -b -f check.tcl` reads it as one compound of 8 valid solids, 299 faces, volume
+184.673: seven blades' 20.6373 and the hub's π · 1.6² · 5 = 40.2124, 184.6735. Fused by the
+reader (`bfuse`, the hub and each blade in turn, 13 s, 0.15 GB), it is one valid solid of
+208 faces, volume 182.046, the roots inside the hub, 0.375 a blade, counted once.
+
+So truck writes an impeller whose parts overlap, which a CAD reading it can join; a file
+of one solid needs the union made before writing. truck's union is truck-shapeops 0.4.0
+(Apache-2.0, 2024-09-20), not measured: it asks truck-meshalgo with its default features,
+so `vtk` and `lzma-sys`, which compiles C (ADR-0005), return with it (crates.io's
+dependency list, 2026-10-27); and truck-stepio's crate says such shapes cannot be written
+yet.
+
 ## Still to measure
 
-1. An impeller: seven blades and a hub, joined by truck-shapeops or written as solids
-   apart; size and time.
-2. The dependency tree under the features chosen.
+1. The dependency tree under the features chosen.

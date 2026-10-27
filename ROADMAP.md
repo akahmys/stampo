@@ -9,25 +9,26 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q2's writing spike's third step (`spikes/q2-truck-write`, its REPORT.md):
-  OpenCASCADE's DRAWEXE, installed with the owner's approval and run as a program, reads
-  truck's STEP of the plate and the blade as valid solids of 42 faces, the plate's volume
-  19.9142 against the known 19.914 085; it makes no solid of a file missing a face and
-  warns of one turned over. Face names put into the STEP text survive it. truck's header
-  writes `FILE_NAME`'s author as a list of lists, which the reader flags. The steps before
-  closed the blade into a truck solid of 42 bicubic patches, within 3.3 × 10⁻⁶ of its zero
-  set, its triangulation checked closed.
-- **Next**: an impeller, seven blades and a hub; the dependency tree; then the spike's
-  report and an ADR on Q2, the owner deciding. The
+- **Done**: Q2's writing spike's fourth step (`spikes/q2-truck-write`, its REPORT.md): an
+  impeller, seven blades and a hub, written by truck as eight solids apart in 3.4 MB in
+  0.75 s, which OpenCASCADE reads as valid and fuses into one valid solid; truck's own
+  union, truck-shapeops, brings back C through `vtk` and is not measured. truck's
+  triangulation at 10⁻³ held 6.5 GB and left the run. The steps before closed the blade
+  into a solid of 42 bicubic patches within 3.3 × 10⁻⁶ of its zero set, which
+  OpenCASCADE's DRAWEXE reads as valid, its volume the known one, faults found.
+- **Next**: whether to measure truck-shapeops, the owner deciding; the dependency tree;
+  then the spike's report and an ADR on Q2, the owner deciding. The
   representability flags moved to M3, with the first SDF-only node (ADR-0013).
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
 - **brodo** (checked 2026-10-27): pinned at its tag v0.5.0, commit `67a037c`, closing its
-  P4, as it asks its users (its ADR-0040, ADR-0005); its `HEAD`, `3b7f07a`, untagged, holds
+  P4, as it asks its users (its ADR-0040, ADR-0005); its `HEAD`, `b733173`, untagged, holds
   `GridView::thaw` (its ADR-0042) and its review's fixes, among them Hermite sets refused
   whose fields hold more leaves or tiles than their signs, or whose nodes are shared (its
-  formats §4.2, rules 3 and 11; its ADR-0038): stampino's are likely unrefused, not
-  measured. It builds its P5, colino's milestone: a third layer of colino's topology report finding thin walls
+  formats §4.2, rules 3 and 11; its ADR-0038), and, breaking, `Hermite::entries` refusing
+  metadata that states the SDF convention (`HermiteError::ClaimsSdf`): the test writing
+  stampino's Hermite set with the SDF's metadata (tests/hermite.rs) would fail on it, read
+  from its CHANGELOG, not measured. It builds its P5, colino's milestone: a third layer of colino's topology report finding thin walls
   and narrow gaps from a mesh (`Report::thin`), a sign by parity beside the winding number,
   faster Hermite data and labelling, and, breaking, `Value` split from a sealed `Stored`
   that `freeze` and the cache take (its ADR-0029; its CHANGELOG, Unreleased). stampino
@@ -62,7 +63,9 @@ History is in git.
     each corner became six patches, none with a flat corner.
   - The independent reader was planned to be checked with its repair off; it needs the
     repair, truck writing no curve on a surface: its warnings are read instead.
-- **Units since the last retrospective**: 3 (at most 5)
+  - No run's memory was watched: the spike's triangulation at 10⁻³ held 6.5 GB, found
+    only when a crash elsewhere prompted a look.
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 

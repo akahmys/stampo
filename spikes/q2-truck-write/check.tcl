@@ -56,3 +56,20 @@ foreach file [lsort [glob target/step/*-named.stp]] {
     puts [format "%-26s distinct face names %d, areas of the faces at 0:1:1:1:1-3: %s" \
         [file tail $file] [llength $names] $areas]
 }
+
+# The impeller, eight solids apart in one file: read, then fused by this reader, to show
+# that what truck writes apart a CAD can join.
+stepread target/step/impeller.stp s *
+set shapes [nbshapes s_1]
+regexp {Mass\s*:\s*(\S+)} [vprops s_1 1.e-9] -> volume
+puts [format "impeller, read: %s, faces %s, solids %s, volume %s" \
+    [expr {[string match "*seems to be valid*" [checkshape s_1]] ? "valid" : "INVALID"}] \
+    [count $shapes FACE] [count $shapes SOLID] $volume]
+explode s_1 so
+copy s_1_8 u
+for {set i 1} {$i <= 7} {incr i} { bfuse u u s_1_$i }
+set shapes [nbshapes u]
+regexp {Mass\s*:\s*(\S+)} [vprops u 1.e-9] -> volume
+puts [format "impeller, fused: %s, faces %s, shells %s, solids %s, volume %s" \
+    [expr {[string match "*seems to be valid*" [checkshape u]] ? "valid" : "INVALID"}] \
+    [count $shapes FACE] [count $shapes SHELL] [count $shapes SOLID] $volume]

@@ -4,9 +4,10 @@
 //! Steps 1 and 2: the blade's zero set as forty-two bicubic patches fitted through its
 //! points, joined at shared edges into a closed shell and a solid: its two sheets
 //! S ± (τ/2)·n, the half-tubes rounding its edges s = 0 and 1, and at each end t = 0 and 1
-//! a half-cylinder about the end's ruling and a quarter sphere about each corner. Measured: |φ| on the patches between the fitted points; the
-//! solid's triangulation closed and oriented, by the spike's own check; the solid written
-//! and read back.
+//! a half-cylinder about the end's ruling and a quarter sphere about each corner.
+//! Measured: |φ| on the patches between the fitted points; the solid's triangulation
+//! closed and oriented, by the spike's own check; the solid written and read back. The
+//! STEP files go to `target/step/`, for `check.tcl` (step 3). Step 4: an impeller.
 
 mod fit;
 
@@ -485,15 +486,6 @@ fn main() -> Result<(), BoxError> {
                 step.len(),
                 started.elapsed().as_secs_f64()
             );
-            if (na, nt) == (33, 65) {
-                let fine = mesh(&shell, 1e-3);
-                println!(
-                    "  at mesh tolerance 1e-3: {} triangles {:?} volume {:.6}",
-                    fine.tri_faces().len(),
-                    holes(&fine),
-                    volume(&fine)
-                );
-            }
             if (na, nt) == (17, 33) {
                 // The check shown to fail: a face left out, and a face turned over.
                 keep(&format!("{name}-{na}x{nt}-named"), &named(&step))?;
@@ -523,5 +515,57 @@ fn main() -> Result<(), BoxError> {
             }
         }
     }
+    impeller()
+}
+
+/// Step 4: an impeller, the blade at 17 × 33 turned to seven places about the axis and a
+/// hub, the cylinder of radius 1.6 from z = −1 to 4 that the blades' roots enter, written as
+/// eight solids apart in one STEP file. Measured: each solid's triangulation, the file's
+/// size, and the time.
+fn impeller() -> Result<(), BoxError> {
+    use truck_modeling::{Rad, Vector3, builder};
+    let started = std::time::Instant::now();
+    let (graph, surface) = blade(0.7)?;
+    let blade = Blade { surface: Ruled::of(&graph, surface)?, law: Law::linear(0.4, 1.2) };
+    let (faces, _) = shell(&blade, &patches(&blade, 17, 33))?;
+    let one = Solid::try_new(vec![faces.into()])?;
+    let fitted = started.elapsed().as_secs_f64();
+    let mut solids: Vec<Solid> = (0..7)
+        .map(|j| {
+            builder::rotated(
+                &one,
+                Point3::new(0.0, 0.0, 0.0),
+                Vector3::unit_z(),
+                Rad(2.0 * PI * j as f64 / 7.0),
+            )
+        })
+        .collect();
+    let rim = builder::vertex(Point3::new(1.6, 0.0, -1.0));
+    let circle =
+        builder::rsweep(&rim, Point3::new(0.0, 0.0, -1.0), Vector3::unit_z(), Rad(2.0 * PI));
+    let disc = builder::try_attach_plane(&[circle])?;
+    solids.push(builder::tsweep(&disc, Vector3::new(0.0, 0.0, 5.0)));
+    let mut volumes = Vec::new();
+    for solid in &solids {
+        let triangles = mesh(&solid.boundaries()[0], MESH_TOLERANCE);
+        volumes.push((
+            holes(&triangles) == Holes { unmatched: 0, repeated: 0, degenerate: 0 },
+            volume(&triangles),
+        ));
+    }
+    let compressed: Vec<_> = solids.iter().map(Solid::compress).collect();
+    let models: truck_stepio::out::StepModels<'_, _, _, _> = compressed.iter().collect();
+    let step = truck_stepio::out::CompleteStepDisplay::new(models, Default::default()).to_string();
+    keep("impeller", &step)?;
+    let exchange = ruststep::parser::parse(&step)?;
+    let table = truck_stepio::r#in::Table::from_data_section(&exchange.data[0]);
+    println!(
+        "impeller: {} solids, closed and their volumes {volumes:.4?}, {} bytes, read back {} shells, \
+         {:.2} s ({fitted:.2} s fitting the blade)",
+        solids.len(),
+        step.len(),
+        table.shell.len(),
+        started.elapsed().as_secs_f64()
+    );
     Ok(())
 }
