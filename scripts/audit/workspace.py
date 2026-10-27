@@ -22,6 +22,10 @@
    `TAG_PINNED` names it, by a release tag `vX.Y.Z` alone, `Cargo.lock` holding the full
    commit the tag resolved to (ADR-0005). Which repository is allowed is `deny.toml`'s to
    check.
+9. No dependency in `[workspace.dependencies]` is asked by an exact version, `=`: a user's
+   build could not resolve it beside another library asking the same crate by a range;
+   `Cargo.lock` holds the versions (Rule 20, ADR-0005). `fuzz/` and `spikes/`, which no
+   user builds, are not read.
 """
 
 import json
@@ -179,8 +183,19 @@ def git_pins() -> list[str]:
     return out
 
 
+EXACT = re.compile(r'^([\w-]+)\s*=\s*(?:"=|\{[^}\n]*\bversion\s*=\s*"=)', re.MULTILINE)
+
+
+def exact_pins() -> list[str]:
+    text = (ROOT / "Cargo.toml").read_text()
+    section = re.search(r"^\[workspace\.dependencies\]\s*$(.*?)(?=^\[|\Z)", text, re.MULTILINE | re.DOTALL)
+    names = EXACT.findall(section.group(1)) if section else []
+    return [f"  {name}: a workspace dependency is asked by a range, not an exact `=` version; "
+            "Cargo.lock holds the version (Rule 20)" for name in names]
+
+
 def main() -> int:
-    failures = release_table() + cargo_config() + fuzzer() + git_pins()
+    failures = release_table() + cargo_config() + fuzzer() + git_pins() + exact_pins()
     for pkg in metadata()["packages"]:
         failures += check_package(pkg)
     if failures:

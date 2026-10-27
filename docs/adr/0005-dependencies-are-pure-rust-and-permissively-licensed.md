@@ -64,3 +64,14 @@ Regenerating the fuzzer's and the spike's lockfiles while renaming the project m
 dependencies the rename did not touch; redone, the old lockfiles had their names replaced
 and cargo resolved only what it had to. The human decided that a lockfile is never
 regenerated (CODING.md Rule 20). Enforced by nothing.
+
+## Amendment (2026-10-27, no exact versions)
+
+stampino-param's exact pins, `serde_json = "=1.0.151"` and `sha2 = "=0.11.0"`, failed a
+user's build beside a library asking `sha2` 0.11.1 or later; they became ranges (ADR-0014,
+amended). The human decided that no dependency in `[workspace.dependencies]` is asked by an
+exact `=` version, `Cargo.lock` holding the versions (CODING.md Rule 20).
+`scripts/audit/workspace.py` checks it, in a version written alone or in a table: with the
+two pinned exactly again, as before that change, one of them in a table, it found both and
+failed; on the manifest since, none. `fuzz/` and
+`spikes/`, which no user builds, are not checked, and keep their exact pins.
