@@ -9,7 +9,10 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: `serde_json` and `sha2` asked by ranges, `1.0.151` and `0.11.0`, where exact
+- **Done**: Q2's writing spike summed up (`spikes/q2-truck-write/REPORT.md`, its Summary):
+  truck holds and writes the blade as a valid solid, with ten costs besides it, among them
+  a fit of its own, face names written into the text, two unmaintained crates needing an
+  advisory exception and no release since 2024-09-20. Before it, `serde_json` and `sha2` asked by ranges, `1.0.151` and `0.11.0`, where exact
   pins failed a user's build beside a library asking `sha2` 0.11.1 or later (ADR-0014,
   amended); Cargo.lock, unchanged, holds the versions. The ten files the parts' writing
   tests make keep their SHA-256, with the locked versions and with `sha2` 0.11.1 and
@@ -27,12 +30,13 @@ History is in git.
   proc-macro-error. Before it, truck wrote a blade as a solid of 42 bicubic patches within
   3.3 × 10⁻⁶ of its zero set, and an impeller as eight solids apart, which OpenCASCADE's
   DRAWEXE reads as valid and fuses; truck-shapeops, its union, is left unmeasured.
-- **Next**: the spike's summary and an ADR on Q2, the owner deciding. The
+- **Next**: the plan of Q2's reading spike, in a time box of its own (ADR-0018); then Q2's
+  ADR on writing and reading together, the owner deciding. The
   representability flags moved to M3, with the first SDF-only node (ADR-0013).
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
 - **brodo** (checked 2026-10-27): pinned at its tag v0.5.0, commit `67a037c`, closing its
-  P4, as it asks its users (its ADR-0040, ADR-0005); its `HEAD`, `b733173`, untagged, holds
+  P4, as it asks its users (its ADR-0040, ADR-0005); its `HEAD`, `b2cf92c`, untagged, holds
   `GridView::thaw` (its ADR-0042) and its review's fixes, among them Hermite sets refused
   whose fields hold more leaves or tiles than their signs, or whose nodes are shared (its
   formats §4.2, rules 3 and 11; its ADR-0038), and, breaking, `Hermite::entries` refusing
@@ -69,7 +73,7 @@ History is in git.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - The workspace's copy for the newest versions left out fuzz/; two tests read its seeds
     and dictionary there and failed, passing once it was copied.
-- **Units since the last retrospective**: 1 (at most 5)
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 

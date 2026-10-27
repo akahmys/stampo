@@ -4,7 +4,41 @@ The spike of ROADMAP.md M2, time-boxed to about two weeks from 2026-10-27, again
 stampino at da2f127 and truck's released crates: truck-modeling 0.6.0, truck-stepio 0.3.0,
 truck-meshalgo 0.4.0 without `vtk`, ruststep 0.4.0, all published 2024-09-20, Apache-2.0
 (checked on crates.io and in the repository's LICENSE before any was read, AGENTS.md S1).
-**Measured**: the plan's five steps; the summary and the ADR on Q2 are to come.
+**Measured**: the plan's five steps, summed up below; Q2's ADR waits for the reading
+spike (ADR-0018: reading goes where writing goes).
+
+## Summary
+
+truck can hold a thickened blade as a B-rep and write it as STEP that an independent
+reader takes as valid; what it takes besides truck is listed after.
+
+- **Geometry.** A blade is 42 bicubic patches through points of its zero set, within
+  3.3 × 10⁻⁶ of it at 33 × 65 points, falling about sixteenfold as the points double (steps
+  1 and 2). No patch may have a flat corner: one did, and its triangulation folded.
+- **The solid.** truck's shell is closed and its solid valid; its triangulation at 0.01 is
+  closed and outward, by a count that fails with a face left out or turned over (step 2).
+- **STEP.** OpenCASCADE 7.9.3 reads the plate and the blade as valid solids of 42 faces, the
+  plate's volume 19.9142 against the known 19.914 085, and finds a missing face and a face
+  turned over (step 3). An impeller, seven blades and a hub, is written as eight solids
+  apart in 3.4 MB in 0.75 s; the reader fuses them into one valid solid (step 4).
+- **Time and memory.** A blade fits and writes in under a second and 0.3 GB; truck's
+  triangulation at 10⁻³ takes about 6.5 GB (step 2), which reading's triangulation would
+  meet.
+
+What it takes besides truck, each found by measurement:
+
+| | what | the cost |
+| :--- | :--- | :--- |
+| 1 | a fit through points: truck has none | the spike's own, 111 lines (`fit.rs`, Piegl and Tiller §9.2.1) |
+| 2 | face names: truck writes `FACE_SURFACE('')` | written into the STEP text after truck; OpenCASCADE keeps all 42 |
+| 3 | a header truck writes wrong: `FILE_NAME`'s author and organization as lists of lists | flagged by the reader on every file, harmless; mended in the text, or left |
+| 4 | no curve of an edge on its surface | the reader must repair on reading; OpenCASCADE does by default |
+| 5 | a union of parts: truck-shapeops brings back C through `vtk` | not measured; parts written apart, joined by the user's CAD |
+| 6 | two unmaintained crates under truck's base, `cgmath` and `proc-macro-error` | an exception in `deny.toml`'s advisories, a rule change (ADR-0005) |
+| 7 | CoreFoundation linked on macOS, through chrono, for the header's date | ADR-0005's exception, open |
+| 8 | the millimetre fixed, an uncertainty of 10⁻⁶ mm | a graph in another unit converted before writing (ADR-0019) |
+| 9 | 45 crates added to stampino's 35 | no C compiled |
+| 10 | truck's last release, 2024-09-20 (crates.io, 2026-10-27); its repository's last commit 2026-10-26 | a fix in truck waits for a release, or is worked round |
 
 ## What truck has, read in its released sources
 
