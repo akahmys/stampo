@@ -9,15 +9,15 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q2's writing spike's fourth step (`spikes/q2-truck-write`, its REPORT.md): an
-  impeller, seven blades and a hub, written by truck as eight solids apart in 3.4 MB in
-  0.75 s, which OpenCASCADE reads as valid and fuses into one valid solid; truck's own
-  union, truck-shapeops, brings back C through `vtk` and is not measured. truck's
-  triangulation at 10⁻³ held 6.5 GB and left the run. The steps before closed the blade
-  into a solid of 42 bicubic patches within 3.3 × 10⁻⁶ of its zero set, which
-  OpenCASCADE's DRAWEXE reads as valid, its volume the known one, faults found.
-- **Next**: whether to measure truck-shapeops, the owner deciding; the dependency tree;
-  then the spike's report and an ADR on Q2, the owner deciding. The
+- **Done**: Q2's writing spike measured in full (`spikes/q2-truck-write`, its REPORT.md).
+  Its last step, the dependency tree: truck's writer alone adds 45 crates to stampino's
+  35, compiles no C and links CoreFoundation on macOS through chrono; the project's
+  cargo deny fails it on two unmaintained crates under truck's base, cgmath and
+  proc-macro-error. Before it, truck wrote a blade as a solid of 42 bicubic patches within
+  3.3 × 10⁻⁶ of its zero set, and an impeller as eight solids apart, which OpenCASCADE's
+  DRAWEXE reads as valid and fuses; truck-shapeops, its union, is left unmeasured.
+- **Next**: the tenth retrospective, due; then the spike's summary and an ADR on Q2, the
+  owner deciding. The
   representability flags moved to M3, with the first SDF-only node (ADR-0013).
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
@@ -65,7 +65,9 @@ History is in git.
     repair, truck writing no curve on a surface: its warnings are read instead.
   - No run's memory was watched: the spike's triangulation at 10⁻³ held 6.5 GB, found
     only when a crash elsewhere prompted a look.
-- **Units since the last retrospective**: 4 (at most 5)
+  - truck's tree was not run through cargo deny before the spike was planned: two
+    unmaintained crates under its base fail the project's advisories.
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 

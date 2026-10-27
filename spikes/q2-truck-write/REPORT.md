@@ -4,7 +4,7 @@ The spike of ROADMAP.md M2, time-boxed to about two weeks from 2026-10-27, again
 stampino at da2f127 and truck's released crates: truck-modeling 0.6.0, truck-stepio 0.3.0,
 truck-meshalgo 0.4.0 without `vtk`, ruststep 0.4.0, all published 2024-09-20, Apache-2.0
 (checked on crates.io and in the repository's LICENSE before any was read, AGENTS.md S1).
-**In progress**: steps 1 to 4 of the plan's five.
+**Measured**: the plan's five steps; the summary and the ADR on Q2 are to come.
 
 ## What truck has, read in its released sources
 
@@ -169,6 +169,30 @@ so `vtk` and `lzma-sys`, which compiles C (ADR-0005), return with it (crates.io'
 dependency list, 2026-10-27); and truck-stepio's crate says such shapes cannot be written
 yet.
 
-## Still to measure
+## Step 5: the dependency tree
 
-1. The dependency tree under the features chosen.
+On aarch64-apple-darwin, normal and build edges (`cargo tree -e normal,build --target
+aarch64-apple-darwin`, 2026-10-27), against stampino's own tree, `cargo tree -p stampino`,
+35 crates with stampino and stampino-param:
+
+| tree | crates | new to stampino | C compiled | system library linked | cargo deny, the project's deny.toml |
+| :--- | ---: | ---: | :--- | :--- | :--- |
+| the spike: truck-modeling, truck-stepio, truck-meshalgo without `vtk`, ruststep, truck-topology | 106 | 71 | none | `core-foundation-sys` | licences, bans, sources pass; advisories fail |
+| a writer alone: truck-modeling, truck-stepio without its default `in` (a scratch crate, not kept) | 62 | 45 | none | `core-foundation-sys` | licences pass; advisories fail |
+
+No crate in either has a `cc`, `cmake`, `pkg-config` or `bindgen` build dependency or a
+`links` naming a native library (`cargo metadata`; rayon-core's `links` only keeps it
+unique). `core-foundation-sys` comes through chrono and iana-time-zone, from truck-stepio,
+which dates the file's header; it links macOS's CoreFoundation (ADR-0005's exception,
+open). On x86_64-unknown-linux-gnu the spike's tree has 70 crates new to stampino.
+
+The advisories that fail are two crates no longer maintained, both under truck's base:
+`cgmath` 0.18.0 (RUSTSEC-2026-0196), truck-base's vectors and matrices through
+matext4cgmath, and `proc-macro-error` 1.0.4 (RUSTSEC-2024-0370), through truck-derivers
+and ruststep-derive. Neither is a vulnerability; the project's policy fails the audit on
+either, so adding truck would need an exception in deny.toml, a rule change (ADR-0005).
+cargo deny also warns of five crates in two versions: syn, thiserror, thiserror-impl,
+itertools and hashbrown.
+
+The writer alone builds from clean in 14 s on this machine (`cargo build --release`,
+36 s of CPU).
