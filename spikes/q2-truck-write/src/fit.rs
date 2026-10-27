@@ -1,19 +1,25 @@
-//! Cubic B-spline interpolation through points at uniform parameters, its knots by
-//! averaging, solved densely: the global interpolation textbooks state (Piegl and Tiller,
+//! Cubic B-spline interpolation through points at uniform parameters (of degree n − 1 for
+//! n below four), its knots by averaging, solved densely: the global interpolation textbooks state (Piegl and Tiller,
 //! The NURBS Book, §9.2.1). truck has none.
 
 use truck_modeling::{BSplineCurve, BSplineSurface, KnotVec, Point3};
 
 const DEGREE: usize = 3;
 
-/// The clamped cubic knots for `n` points at parameters i/(n − 1), by averaging.
+/// The degree for `n` points.
+fn degree(n: usize) -> usize {
+    DEGREE.min(n - 1)
+}
+
+/// The clamped knots for `n` points at parameters i/(n − 1), by averaging.
 pub fn knots(n: usize) -> Vec<f64> {
+    let p = degree(n);
     let u: Vec<f64> = (0..n).map(|i| i as f64 / (n - 1) as f64).collect();
-    let mut k = vec![0.0; DEGREE + 1];
-    for j in 1..n - DEGREE {
-        k.push(u[j..j + DEGREE].iter().sum::<f64>() / DEGREE as f64);
+    let mut k = vec![0.0; p + 1];
+    for j in 1..n - p {
+        k.push(u[j..j + p].iter().sum::<f64>() / p as f64);
     }
-    k.extend([1.0; DEGREE + 1]);
+    k.extend(vec![1.0; p + 1]);
     k
 }
 
@@ -37,12 +43,12 @@ fn basis(knots: &[f64], i: usize, p: usize, u: f64) -> f64 {
     left + right
 }
 
-/// The control points of the cubic interpolating `points`, each a vector of `dim` numbers.
+/// The control points of the spline interpolating `points`, each a vector of `dim` numbers.
 pub fn control(points: &[Vec<f64>]) -> Vec<Vec<f64>> {
     let n = points.len();
     let k = knots(n);
     let mut a: Vec<Vec<f64>> = (0..n)
-        .map(|r| (0..n).map(|c| basis(&k, c, DEGREE, r as f64 / (n - 1) as f64)).collect())
+        .map(|r| (0..n).map(|c| basis(&k, c, degree(n), r as f64 / (n - 1) as f64)).collect())
         .collect();
     let mut b: Vec<Vec<f64>> = points.to_vec();
     // Gaussian elimination with partial pivoting.
@@ -50,10 +56,11 @@ pub fn control(points: &[Vec<f64>]) -> Vec<Vec<f64>> {
         let pivot = (col..n).max_by(|x, y| a[*x][col].abs().total_cmp(&a[*y][col].abs())).unwrap();
         a.swap(col, pivot);
         b.swap(col, pivot);
+        let top = a[col].clone();
         for row in col + 1..n {
-            let f = a[row][col] / a[col][col];
-            for c in col..n {
-                a[row][c] -= f * a[col][c];
+            let f = a[row][col] / top[col];
+            for (x, y) in a[row][col..].iter_mut().zip(&top[col..]) {
+                *x -= f * y;
             }
             for d in 0..b[row].len() {
                 b[row][d] -= f * b[col][d];
@@ -77,14 +84,14 @@ fn to_point(v: &[f64]) -> Point3 {
     Point3::new(v[0], v[1], v[2])
 }
 
-/// The cubic curve through `points`.
+/// The spline through `points`.
 pub fn curve(points: &[Point3]) -> BSplineCurve<Point3> {
     let rows: Vec<Vec<f64>> = points.iter().map(|p| vec![p.x, p.y, p.z]).collect();
     let c = control(&rows);
     BSplineCurve::new(KnotVec::from(knots(points.len())), c.iter().map(|v| to_point(v)).collect())
 }
 
-/// The bicubic surface through `grid[i][j]`, i along u, j along v: each row interpolated
+/// The tensor-product spline through `grid[i][j]`, i along u, j along v: each row interpolated
 /// along v, then each column of the rows' controls along u, so that its boundaries are the
 /// curves through the grid's boundary rows and columns.
 pub fn surface(grid: &[Vec<Point3>]) -> BSplineSurface<Point3> {

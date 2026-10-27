@@ -14,6 +14,7 @@ stampino = { path = "../../crates/stampino" }
 stampino-param = { path = "../../crates/stampino-param" }
 truck-modeling = "=0.6.0"
 truck-stepio = "=0.3.0"
+truck-topology = "=0.6.0"
 truck-meshalgo = { version = "=0.4.0", default-features = false, features = ["tessellation", "analyzers"] }
 ruststep = "=0.4.0"
 

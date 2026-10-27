@@ -9,27 +9,29 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q2's writing spike begun (`spikes/q2-truck-write`, its REPORT.md), on truck's
-  released crates, Apache-2.0, checked before reading: a blade's four sides fitted as
-  bicubic patches through its zero set lie within 2.4 × 10⁻⁵ of it at 17 × 33 points, a
-  fourth-order fall; written as STEP, the open shell reads back as four faces through
-  truck's own reader. truck fits no surface through points, writes no face's name, and fixes
-  the millimetre. Hermite data (ADR-0020) closed before it, the ninth retrospective after.
-- **Next**: the spike's caps and solid, its triangulation checked closed; an independent
-  reader, OpenCASCADE or FreeCAD, once the owner approves installing one; an impeller; the
-  dependency tree. The
+- **Done**: Q2's writing spike's second step (`spikes/q2-truck-write`, its REPORT.md): a
+  blade closed by its rounded ends is a truck solid of 42 bicubic patches, within
+  3.3 × 10⁻⁶ of its zero set at 33 × 65 points; its triangulation is closed and outward by
+  the spike's own count, which fails with a face left out or turned over, and the plate's
+  volume meets its known value to 0.024 % at a mesh tolerance of 10⁻³. Written as STEP, it
+  reads back closed through truck's own reader. The first step fitted the sides; truck fits
+  no surface through points, writes no face's name, and fixes the millimetre.
+- **Next**: an independent STEP reader, OpenCASCADE or FreeCAD, once the owner approves
+  installing one; an impeller; the dependency tree. The
   representability flags moved to M3, with the first SDF-only node (ADR-0013).
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
-- **brodo** (checked 2026-10-26): pinned at its tag v0.5.0, commit `67a037c`, closing its
-  P4, as it asks its users (its ADR-0040, ADR-0005); its `HEAD`, `3926e02`, untagged, builds
-  its P5, colino's milestone: a third layer of colino's topology report finding thin walls
+- **brodo** (checked 2026-10-27): pinned at its tag v0.5.0, commit `67a037c`, closing its
+  P4, as it asks its users (its ADR-0040, ADR-0005); its `HEAD`, `3b7f07a`, untagged, holds
+  `GridView::thaw` (its ADR-0042) and its review's fixes, among them Hermite sets refused
+  whose fields hold more leaves or tiles than their signs, or whose nodes are shared (its
+  formats §4.2, rules 3 and 11; its ADR-0038): stampino's are likely unrefused, not
+  measured. It builds its P5, colino's milestone: a third layer of colino's topology report finding thin walls
   and narrow gaps from a mesh (`Report::thin`), a sign by parity beside the winding number,
   faster Hermite data and labelling, and, breaking, `Value` split from a sealed `Stored`
   that `freeze` and the cache take (its ADR-0029; its CHANGELOG, Unreleased). stampino
   freezes only brodo's own value types, so is likely unbroken: not measured. Its next
-  version, 0.6.0, closing P5, brings `GridView::thaw` (its ADR-0042) after its review's
-  fixes to the Hermite reader. v0.4.0 brought Hermite
+  version, 0.6.0, closes P5. v0.4.0 brought Hermite
   data as a brodo format (its ADR-0032), which ADR-0020's implementation waited on; a small
   release is cut on a user's request.
   - stampino's SDF meets brodo's public SDF convention, version 1 (its ADR-0039,
@@ -55,7 +57,9 @@ History is in git.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - M2's spike was planned as truck's loft of blade surfaces; truck fits no curve or
     surface through points: the spike fits its own, by global interpolation.
-- **Units since the last retrospective**: 1 (at most 5)
+  - Each end's corner was planned as one patch; its flat corners folded a triangle inward:
+    each corner became six patches, none with a flat corner.
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 

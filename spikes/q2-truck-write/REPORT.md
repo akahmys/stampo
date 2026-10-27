@@ -4,7 +4,7 @@ The spike of ROADMAP.md M2, time-boxed to about two weeks from 2026-10-27, again
 stampino at da2f127 and truck's released crates: truck-modeling 0.6.0, truck-stepio 0.3.0,
 truck-meshalgo 0.4.0 without `vtk`, ruststep 0.4.0, all published 2024-09-20, Apache-2.0
 (checked on crates.io and in the repository's LICENSE before any was read, AGENTS.md S1).
-**In progress**: step 1 of the plan's four.
+**In progress**: steps 1 and 2 of the plan's four.
 
 ## What truck has, read in its released sources
 
@@ -17,7 +17,13 @@ truck-meshalgo 0.4.0 without `vtk`, ruststep 0.4.0, all published 2024-09-20, Ap
   unit fixed at the millimetre and its uncertainty 10⁻⁶ mm; every face written
   `FACE_SURFACE('')`, its name empty, `CompressedFace` holding none. Its crate says that
   shapes made by set operations cannot be written yet.
-- STEP in: `Table::to_compressed_shell`, behind the default feature `in`.
+- STEP in: `Table::to_compressed_shell`, behind the default feature `in`; the shell is
+  rebuilt by `truck_topology::Shell::extract`, truck-topology 0.6.0 named directly since
+  truck-modeling re-exports only its aliases.
+- Solids: `Solid::try_new` refuses a shell not closed, not connected or not manifold.
+  Triangulation: `MeshableShape::triangulation(tol)` then `to_polygon`, its faces' meshes
+  apart until `put_together_same_attrs` joins their equal points; its triangle count
+  follows `tol`, not the surfaces' control points.
 - Dependencies: truck-meshalgo's default `vtk` brings `lzma-sys`, which compiles C
   (ADR-0005); without it no crate builds C. On macOS chrono, through truck-stepio, brings
   `core-foundation-sys`, a system library linked (ADR-0005's exception, open).
@@ -48,13 +54,56 @@ coarse. The shell is oriented and, its ends open, not closed. Written and parsed
 ruststep and truck's reader, it is one shell of four faces. That reader is truck's own, so
 not an independent check (TESTING.md T8): the plan's independent reader is to come.
 
+Step 1 was measured at 0b3ef64; step 2 below divides the same sides more finely.
+
+## Step 2: the ends, and the solid
+
+`cargo run --release` (2026-10-27). Beyond t = 0 and 1 the nearest point of the surface
+is on its end ruling, or at a corner, so the zero set's ends are a half-cylinder of radius
+τ/2 about each end ruling and a quarter sphere about each corner. The solid is 42 patches,
+each four-sided and bicubic (quadratic at three points a side): the two sheets; the tubes
+and the half-cylinders each in quarters; and each corner's quarter sphere as its two
+octants, each three quadrilaterals about its middle, the Coons patch of four great arcs
+made a unit. Neighbours share their edges, found by their points, so that both are fitted
+through the same points; each face is turned outward by φ's gradient at its middle. The
+triangulation is checked by the spike's own count (`holes`): every directed edge of its
+triangles has its reverse, none comes twice, none runs from a point to itself; and its
+volume Σ a·(b × c)/6 is positive.
+
+| shape | na × nt | max \|φ\| | shell | mesh at 0.01: triangles, holes, volume | STEP bytes | read back | time |
+| :--- | :--- | ---: | :--- | :--- | ---: | :--- | ---: |
+| plate | 9 × 17 | 7.30 × 10⁻⁴ | closed | 4 496, none, 19.830 396 | 182 171 | 42 faces, closed, same | 0.15 s |
+| plate | 17 × 33 | 4.61 × 10⁻⁵ | closed | 4 496, none, 19.833 574 | 467 155 | 42 faces, closed, same | 0.45 s |
+| plate | 33 × 65 | 2.74 × 10⁻⁶ | closed | 4 496, none, 19.833 527 | 1 470 474 | 42 faces, closed, same | 1.57 s |
+| blade | 9 × 17 | 8.77 × 10⁻⁴ | closed | 5 126, none, 20.589 071 | 187 175 | 42 faces, closed, same | 0.26 s |
+| blade | 17 × 33 | 5.53 × 10⁻⁵ | closed | 5 126, none, 20.593 293 | 474 333 | 42 faces, closed, same | 0.35 s |
+| blade | 33 × 65 | 3.29 × 10⁻⁶ | closed | 5 126, none, 20.593 243 | 1 487 041 | 42 faces, closed, same | 1.41 s |
+
+"Same" is the read-back shell's triangulation finding the same holes and volume. The
+deviation falls about sixteenfold as the points double. The plate's volume is known:
+4.5 × 3 × 1, the tubes' and half-cylinders' πr² over 7.5, and a sphere, 13.5 + 7.5π/4 + π/6
+= 19.914 085. Its mesh at 0.01 holds 0.40 % less, its chords inside the arcs; at 10⁻³,
+61 056 triangles with no holes, 19.909 322, 0.024 % less. The blade at 10⁻³: 70 082
+triangles, no holes, 20.631 069. truck's own mesh analyser says closed whenever the count
+finds no holes.
+
+The check fails as it should, at 17 × 33: with the first face left out, 28 directed edges
+on the plate and 30 on the blade have no reverse, and `Solid::try_new` refuses the shell
+(`NotClosedShell`); with the first face turned over, as many have no reverse and as many
+come twice, and the shell is `Regular`, not closed.
+
+A first build of the ends, fourteen patches with each corner's quarter sphere one
+four-sided patch with two flat (180°) corners, was closed as a shell but not as a mesh at
+17 × 33: one triangle in each corner at t = 1 came out inward, 12 directed edges
+unpaired, and truck's analyser said `Regular`. A flat corner leaves the patch's Jacobian
+zero there, and its deviation fell slowest, 3.1 × 10⁻⁴ at 9 × 9 points. No patch has a
+flat corner now. `SPIKE_DEBUG=1` prints each patch's deviation and how many of its own
+triangles face outward: all, in every run above.
+
 ## Still to measure
 
-1. The ends: caps rounding t = 0 and 1 by τ/2, closing the shell into a solid; the solid's
-   triangulation closed and oriented by the spike's own check, and failing it with a face
-   left out.
-2. An independent reader, OpenCASCADE or FreeCAD run as a program (the owner's approval of
+1. An independent reader, OpenCASCADE or FreeCAD run as a program (the owner's approval of
    the installation first), and whether names put into `FACE_SURFACE('')` survive it.
-3. An impeller: seven blades and a hub, joined by truck-shapeops or written as solids
+2. An impeller: seven blades and a hub, joined by truck-shapeops or written as solids
    apart; size and time.
-4. The dependency tree under the features chosen.
+3. The dependency tree under the features chosen.
