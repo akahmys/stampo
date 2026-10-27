@@ -24,9 +24,10 @@ stampino = { path = "crates/stampino" }
 brodo = { git = "https://github.com/akahmys/brodo", tag = "v0.5.0", default-features = false }
 thiserror = "2.0.21"
 serde = { version = "1.0.229", features = ["derive"] }
-# Pinned exactly: the versions chosen were the newest at least two weeks old (2026-10-22).
-serde_json = "=1.0.151"
-sha2 = "=0.11.0"
+# Ranges, as every dependency a user's build shares: Cargo.lock holds the versions the hashes
+# are pinned against (ADR-0014).
+serde_json = "1.0.151"
+sha2 = "0.11.0"
 rayon = "1.12.0"
 png = "0.18.1"
 

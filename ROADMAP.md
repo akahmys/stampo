@@ -9,7 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the tenth retrospective: a plan adding a dependency measures cargo deny and the
+- **Done**: `serde_json` and `sha2` asked by ranges, `1.0.151` and `0.11.0`, where exact
+  pins failed a user's build beside a library asking `sha2` 0.11.1 or later (ADR-0014,
+  amended); Cargo.lock, unchanged, holds the versions. The ten files the parts' writing
+  tests make keep their SHA-256, with the locked versions and with `sha2` 0.11.1 and
+  `serde_json` 1.0.154, and a crate asking those two with stampino now resolves. The
+  version stays 0.2.0, for M2's 0.3.0. Before it, the tenth retrospective: a plan adding a dependency measures cargo deny and the
   default features first (PLANNING.md §5), and a spike's or probe's run its memory (§6),
   both ADR-0023; a commit touching crates/, spikes/ or ROADMAP.md holds a `Plan:` line
   (§1, ADR-0023, commit-msg); the guard blocks inline interpreter code that writes a file
@@ -21,9 +26,8 @@ History is in git.
   proc-macro-error. Before it, truck wrote a blade as a solid of 42 bicubic patches within
   3.3 × 10⁻⁶ of its zero set, and an impeller as eight solids apart, which OpenCASCADE's
   DRAWEXE reads as valid and fuses; truck-shapeops, its union, is left unmeasured.
-- **Next**: `serde_json` and `sha2` asked by ranges, Cargo.lock holding the versions
-  (ADR-0014, approved), and the audit refusing an exact pin (ADR-0005, approved); then the
-  spike's summary and an ADR on Q2, the owner deciding. The
+- **Next**: the audit refusing an exact pin in `[workspace.dependencies]` (ADR-0005,
+  approved); then the spike's summary and an ADR on Q2, the owner deciding. The
   representability flags moved to M3, with the first SDF-only node (ADR-0013).
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
@@ -63,7 +67,9 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+  - The workspace's copy for the newest versions left out fuzz/; two tests read its seeds
+    and dictionary there and failed, passing once it was copied.
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 

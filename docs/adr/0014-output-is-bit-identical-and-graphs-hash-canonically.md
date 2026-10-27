@@ -38,3 +38,22 @@ hash. The human decided:
   resist collisions.
 - `serde_json` and `sha2` are pinned exactly, at the newest versions at least two weeks
   old (2026-10-22).
+
+## Amendment (2026-10-27)
+
+The exact pins of `serde_json` and `sha2` failed a user's build: with another library that
+asked `sha2` 0.11.1 or later by a range, cargo could not resolve the two together, since a
+library's `=` admits no other version. The human decided:
+
+- `serde_json` and `sha2` are asked by ranges, `1.0.151` and `0.11.0`, as every
+  dependency a user's build shares. The versions the pinned hashes and golden images are
+  checked against are held by stampino's own `Cargo.lock`, unchanged.
+- Measured on the change (2026-10-27): `Cargo.lock` unchanged; the hash and golden tests
+  pass, and the ten files the parts' writing tests make (SDFs, STLs, PNGs) have the same
+  SHA-256, with the locked versions and with the newest, `sha2` 0.11.1 and `serde_json`
+  1.0.154, in a copy of the workspace; a crate asking those two with stampino now
+  resolves, where it failed before. No way input enters changed.
+- A user's build may take a version stampino has not checked; a change in how
+  `serde_json` writes would change a hash there. Floats are written as the hex of their
+  bits, so its number formatting does not reach a hash.
+- The version stays 0.2.0: the change is released with M2's 0.3.0, not as a patch.
