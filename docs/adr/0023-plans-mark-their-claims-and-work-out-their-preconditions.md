@@ -108,6 +108,17 @@ refuses a commit without it, and its self-test holds the cases; whether the huma
 approved, nothing checks. Of the five commits since the ninth retrospective, none holds
 such a line.
 
+## Amendment (2026-10-28, a copy of the workspace)
+
+The probe of truck's newest versions, in the plan of `stampino-brep`'s first writing unit,
+worked on a copy of the workspace whose directories were chosen by hand: it left out
+`fuzz/`, and two tests reading its seeds and dictionary there failed until it was copied.
+In the same probe a failed redirect emptied the copy's manifest, which was rebuilt from the
+repository's by hand. The human decided that such a copy takes every committed file,
+`git archive HEAD | tar -x -C <dir>`, and that a file the probe damages is copied again
+(PLANNING.md §6). Measured (2026-10-28): 0.05 s and 0.01 GB, 1.4 MB copied, `fuzz/`
+among it. Enforced by nothing.
+
 ## Consequences
 
 Enforced by nothing; the next retrospective counts what slips through.
