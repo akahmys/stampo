@@ -1,0 +1,20 @@
+[package]
+name = "q2-truck-read"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
+# truck's released crates, pinned as the writing spike pins them; `vtk` left out of
+# truck-meshalgo, since it brings lzma-sys, which compiles C (ADR-0005). truck-stepio keeps
+# its default features, `in` among them, for reading.
+[workspace]
+
+[dependencies]
+truck-stepio = "=0.3.0"
+truck-topology = "=0.6.0"
+truck-meshalgo = { version = "=0.4.0", default-features = false, features = ["tessellation", "analyzers"] }
+ruststep = "=0.4.0"
+
+[profile.release]
+debug = false

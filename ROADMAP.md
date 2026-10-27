@@ -9,7 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q2's writing spike summed up (`spikes/q2-truck-write/REPORT.md`, its Summary):
+- **Done**: Q2's reading spike (`spikes/q2-truck-read`, its REPORT.md): of 19 STEP files,
+  16 written by OpenCASCADE, truck reads 10 as it should; it refuses every face with a seam
+  (cylinder, cone, torus, loft, a round hole), reads no unit and no placement, keeps no
+  face's name, and on 1000 broken files panics in 52 and drops faces without an error in
+  75, naming no entity in any error. OpenCASCADE reads all 19. Before it, Q2's writing spike summed up (`spikes/q2-truck-write/REPORT.md`, its Summary):
   truck holds and writes the blade as a valid solid, with ten costs besides it, among them
   a fit of its own, face names written into the text, two unmaintained crates needing an
   advisory exception and no release since 2024-09-20. Before it, `serde_json` and `sha2` asked by ranges, `1.0.151` and `0.11.0`, where exact
@@ -30,8 +34,8 @@ History is in git.
   proc-macro-error. Before it, truck wrote a blade as a solid of 42 bicubic patches within
   3.3 × 10⁻⁶ of its zero set, and an impeller as eight solids apart, which OpenCASCADE's
   DRAWEXE reads as valid and fuses; truck-shapeops, its union, is left unmeasured.
-- **Next**: the plan of Q2's reading spike, in a time box of its own (ADR-0018); then Q2's
-  ADR on writing and reading together, the owner deciding. The
+- **Next**: Q2's ADR on writing and reading together, truck or an external process, the
+  owner deciding. The
   representability flags moved to M3, with the first SDF-only node (ADR-0013).
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
@@ -73,7 +77,10 @@ History is in git.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - The workspace's copy for the newest versions left out fuzz/; two tests read its seeds
     and dictionary there and failed, passing once it was copied.
-- **Units since the last retrospective**: 2 (at most 5)
+  - The reading spike's corpus was written twice more: a DRAW shape is not seen inside a
+    proc, nor do one session's STEP writes stay apart: met before, in the writing spike and
+    in the plan's own probe.
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
