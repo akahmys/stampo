@@ -147,12 +147,13 @@ CLAUDE_GUARD = HOOKS / "claude_guard.py"
 
 
 CLAUDE_GUARD_CASES = 29
-COMMIT_MSG_CASES = 4
+COMMIT_MSG_CASES = 8
 
 
 def commit_msg_cases() -> list:
     """`commit_msg_check.py` on staged changes with a known answer, in a scratch repository:
-    a change to ARCHITECTURE.md without an ADR named and staged is refused (PLANNING.md §2)."""
+    a change to ARCHITECTURE.md without an ADR named and staged is refused (PLANNING.md §2),
+    and a change under `crates/` without a `Plan:` line of either form (PLANNING.md §1)."""
     failures = []
     with tempfile.TemporaryDirectory() as tmp:
         repo = Path(tmp)
@@ -162,12 +163,18 @@ def commit_msg_cases() -> list:
         (repo / "notes.md").write_text("notes\n")
         (repo / "docs" / "adr").mkdir(parents=True)
         (repo / "docs" / "adr" / "0001-x.md").write_text("record\n")
+        (repo / "crates").mkdir()
+        (repo / "crates" / "x.rs").write_text("code\n")
         message = repo / "message"
         cases = [
             (["notes.md"], "Change notes", PASSED),
             (["ARCHITECTURE.md"], "Change the design", 1),
             (["ARCHITECTURE.md"], "Change the design (ADR-0001)", 1),
             (["ARCHITECTURE.md", "docs/adr/0001-x.md"], "Change the design (ADR-0001)", PASSED),
+            (["crates/x.rs"], "Change code", 1),
+            (["crates/x.rs"], "Change code\n\nPlan: as approved", PASSED),
+            (["crates/x.rs"], "Change code\n\nPlan: changed — a step added, approved 2026-10-27", PASSED),
+            (["crates/x.rs"], "Change code\n\nPlan: approved", 1),
         ]
         for staged, text, expected in cases:
             run("git", "reset", "-q")

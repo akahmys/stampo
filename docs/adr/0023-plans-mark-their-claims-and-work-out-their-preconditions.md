@@ -97,6 +97,17 @@ smaller case (PLANNING.md §6). Measured (2026-10-27): the gate's tests, the who
 `cargo test --workspace`, 8 s and 0.16 GB; the spike, since, 4.4 s and 0.27 GB. Enforced by
 nothing.
 
+## Amendment (2026-10-27, a commit's plan line)
+
+Three commits of Q2's writing spike, 07a158c, df9917f and cd8ad63, held changes outside
+their approved plans, committed before the human saw them, against the rule above. The
+human decided that a commit touching `crates/`, `spikes/` or ROADMAP.md holds a line
+`Plan: as approved`, or `Plan: changed — <what>, approved <YYYY-MM-DD>` for a change the
+human approved outside the plan (PLANNING.md §1). `scripts/hooks/commit_msg_check.py`
+refuses a commit without it, and its self-test holds the cases; whether the human
+approved, nothing checks. Of the five commits since the ninth retrospective, none holds
+such a line.
+
 ## Consequences
 
 Enforced by nothing; the next retrospective counts what slips through.

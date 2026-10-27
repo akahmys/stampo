@@ -19,7 +19,11 @@
    redone, and raise the count of units (§7).
 4. **Commit and push** once the gate passes, for a unit whose plan the human approved:
    approving the plan approves its commit, and only what the plan holds: a change outside
-   it is put to the human before the commit (ADR-0023). The message ends with the gate's last line. A
+   it is put to the human before the commit (ADR-0023). A commit touching `crates/`,
+   `spikes/` or ROADMAP.md holds a line `Plan: as approved`, or
+   `Plan: changed — <what>, approved <YYYY-MM-DD>` for a change the human approved
+   outside the plan; `scripts/hooks/commit_msg_check.py` refuses one without it, and whether
+   the human approved, **nothing** checks. The message ends with the gate's last line. A
    change of rule, an ADR's acceptance and golden images go in commits of their own. Push
    each such commit; the pre-push hook runs the gate (ADR-0021).
 5. **Stop when stuck.** After three attempts that fail to explain a failure or a mismatch,

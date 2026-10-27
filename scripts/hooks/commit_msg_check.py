@@ -6,6 +6,10 @@
    file states or enforces a rule, the message names an ADR and an ADR is staged too.
 3. A change to the design does as well (PLANNING.md §2): when ARCHITECTURE.md is staged,
    the message names an ADR and an ADR is staged (ADR-0004, the third retrospective).
+4. A unit's change says how it stands to its plan (PLANNING.md §1): when a file under
+   `crates/` or `spikes/`, or ROADMAP.md, is staged, the message holds a line
+   `Plan: as approved`, or `Plan: changed — <what>, approved <YYYY-MM-DD>` (ADR-0023, the
+   tenth retrospective). Whether the human approved, nothing checks.
 """
 
 import re
@@ -21,6 +25,9 @@ RULE_FILES = re.compile(
 )
 # The design, which changes through an ADR first (PLANNING.md §2).
 DESIGN_FILES = re.compile(r"^ARCHITECTURE\.md$")
+# The files a unit's plan holds, and the line that says how the commit stands to it.
+PLAN_FILES = re.compile(r"^(crates/|spikes/|ROADMAP\.md$)")
+PLAN_LINE = re.compile(r"^Plan: (as approved|changed — .+, approved \d{4}-\d{2}-\d{2})$", re.MULTILINE)
 # A lint level in Cargo.toml is a rule too.
 LINT_LEVEL = re.compile(r'^[+-]\s*[\w:]+\s*=\s*"(allow|warn|deny|forbid)"', re.MULTILINE)
 
@@ -36,6 +43,14 @@ def main() -> int:
         print("commit-msg: the message must be in English (AGENTS.md writing rule 6).", file=sys.stderr)
         return 1
     staged = git("diff", "--cached", "--name-only").split()
+    if any(PLAN_FILES.search(f) for f in staged) and not PLAN_LINE.search(message):
+        print(
+            "commit-msg: this changes crates/, spikes/ or ROADMAP.md, so the message must hold a "
+            "line 'Plan: as approved' or 'Plan: changed — <what>, approved <YYYY-MM-DD>' "
+            "(PLANNING.md §1).",
+            file=sys.stderr,
+        )
+        return 1
     rules = [f for f in staged if RULE_FILES.search(f)]
     if LINT_LEVEL.search(git("diff", "--cached", "-U0", "--", "Cargo.toml")):
         rules.append("Cargo.toml (a lint level)")
