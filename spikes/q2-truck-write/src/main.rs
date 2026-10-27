@@ -415,6 +415,35 @@ fn mesh(shell: &Shell, tol: f64) -> PolygonMesh {
 
 const MESH_TOLERANCE: f64 = 0.01;
 
+/// The STEP text of a solid, as truck writes it.
+fn step_of(solid: &Solid) -> String {
+    truck_stepio::out::CompleteStepDisplay::new(
+        truck_stepio::out::StepModel::from(&solid.compress()),
+        Default::default(),
+    )
+    .to_string()
+}
+
+/// Writes `text` to `target/step/<name>.stp`, for an independent reader to check.
+fn keep(name: &str, text: &str) -> Result<(), BoxError> {
+    std::fs::create_dir_all("target/step")?;
+    std::fs::write(format!("target/step/{name}.stp"), text)?;
+    Ok(())
+}
+
+/// The STEP text with each face named `face k`, k in the order truck wrote them: truck
+/// writes every face's name empty.
+fn named(step: &str) -> String {
+    let mut out = String::new();
+    for (k, part) in step.split("FACE_SURFACE(''").enumerate() {
+        if k > 0 {
+            out.push_str(&format!("FACE_SURFACE('face {}'", k - 1));
+        }
+        out.push_str(part);
+    }
+    out
+}
+
 fn main() -> Result<(), BoxError> {
     for (name, k, law) in
         [("plate", 0.0, Law::constant(1.0)), ("blade", 0.7, Law::linear(0.4, 1.2))]
@@ -429,11 +458,8 @@ fn main() -> Result<(), BoxError> {
             let solid = Solid::try_new(vec![shell.clone()])?;
             let triangles = mesh(&shell, MESH_TOLERANCE);
             let found = holes(&triangles);
-            let step = truck_stepio::out::CompleteStepDisplay::new(
-                truck_stepio::out::StepModel::from(&solid.compress()),
-                Default::default(),
-            )
-            .to_string();
+            let step = step_of(&solid);
+            keep(&format!("{name}-{na}x{nt}"), &step)?;
             let exchange = ruststep::parser::parse(&step)?;
             let table = truck_stepio::r#in::Table::from_data_section(&exchange.data[0]);
             let mut read = Vec::new();
@@ -470,7 +496,13 @@ fn main() -> Result<(), BoxError> {
             }
             if (na, nt) == (17, 33) {
                 // The check shown to fail: a face left out, and a face turned over.
+                keep(&format!("{name}-{na}x{nt}-named"), &named(&step))?;
                 let open: Shell = faces[1..].to_vec().into();
+                // Written as solids, unchecked, for the independent reader to refuse.
+                keep(
+                    &format!("{name}-{na}x{nt}-open"),
+                    &step_of(&Solid::new_unchecked(vec![open.clone()])),
+                )?;
                 println!(
                     "  a face left out: {:?}, truck's solid {:?}",
                     holes(&mesh(&open, MESH_TOLERANCE)),
@@ -479,6 +511,10 @@ fn main() -> Result<(), BoxError> {
                 let mut turned = faces.clone();
                 turned[0] = turned[0].inverse();
                 let turned: Shell = turned.into();
+                keep(
+                    &format!("{name}-{na}x{nt}-turned"),
+                    &step_of(&Solid::new_unchecked(vec![turned.clone()])),
+                )?;
                 println!(
                     "  a face turned over: {:?}, shell {:?}",
                     holes(&mesh(&turned, MESH_TOLERANCE)),

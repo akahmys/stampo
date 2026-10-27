@@ -4,7 +4,7 @@ The spike of ROADMAP.md M2, time-boxed to about two weeks from 2026-10-27, again
 stampino at da2f127 and truck's released crates: truck-modeling 0.6.0, truck-stepio 0.3.0,
 truck-meshalgo 0.4.0 without `vtk`, ruststep 0.4.0, all published 2024-09-20, Apache-2.0
 (checked on crates.io and in the repository's LICENSE before any was read, AGENTS.md S1).
-**In progress**: steps 1 and 2 of the plan's four.
+**In progress**: steps 1 to 3 of the plan's five.
 
 ## What truck has, read in its released sources
 
@@ -100,10 +100,50 @@ zero there, and its deviation fell slowest, 3.1 × 10⁻⁴ at 9 × 9 points. No
 flat corner now. `SPIKE_DEBUG=1` prints each patch's deviation and how many of its own
 triangles face outward: all, in every run above.
 
+## Step 3: an independent reader
+
+OpenCASCADE 7.9.3, LGPL-2.1, Homebrew's bottle for arm64 macOS 27, installed with the
+owner's approval on 2026-10-27 (with tbb, hwloc, fontconfig and freetype, 166 MB as Homebrew counts them), its
+`DRAWEXE` run as a program and its source never read (AGENTS.md S1); its commands taken
+from its own `help`. `cargo run --release` writes the STEP files to `target/step/`, and
+`DRAWEXE -b -f check.tcl` reads each (2026-10-27):
+
+| file | checkshape | faces, shells, solids | free wires | volume | reader's warnings |
+| :--- | :--- | :--- | ---: | ---: | :--- |
+| plate 9 × 17 | valid | 42, 1, 1 | 0 | 19.9085 | none |
+| plate 17 × 33 | valid | 42, 1, 1 | 0 | 19.9142 | none |
+| plate 33 × 65 | valid | 42, 1, 1 | 0 | 19.9141 | none |
+| blade 9 × 17 | valid | 42, 1, 1 | 0 | 20.632 | none |
+| blade 17 × 33 | valid | 42, 1, 1 | 0 | 20.6373 | none |
+| blade 33 × 65 | valid | 42, 1, 1 | 0 | 20.6371 | none |
+| plate 17 × 33, a face left out | valid | 41, 1, **0** | **1** | 17.6093 | none |
+| plate 17 × 33, a face turned over | valid | 42, 1, 1 | 0 | 19.9142 | **faces incorrectly oriented in the shell, corrected** |
+| blade 17 × 33, a face left out | valid | 41, 1, **0** | **1** | 22.4698 | none |
+| blade 17 × 33, a face turned over | valid | 42, 1, 1 | 0 | 20.6373 | **faces incorrectly oriented in the shell, corrected** |
+
+The volume is `vprops` on the B-rep's own surfaces, its relative error about 10⁻⁹: the
+plate's, 19.9142, meets the known 19.914 085 where truck's mesh at 10⁻³ fell 0.024 % short.
+The two broken files are written as solids unchecked (`Solid::new_unchecked`) for the
+reader to find: it makes no solid of the open shell, whose missing face leaves one wire of
+free edges, and turns the face back with a warning.
+
+- The reader repairs what it reads, by default (`FromSTEP.exec.op` = `FixShape`), and
+  needs the repair: truck writes no edge's curve on its surface, and read with the repair
+  off (`None`) every face is `BRepCheck_NoCurveOnSurface` and unorientable, the volume 0.
+  So a fault it can correct shows as a transfer warning (`tpstat c`), not as an invalid
+  shape, and `check.tcl` reports the warnings.
+- Every file draws `Unresolved Reference : Fails Count : 2`: truck's header writes
+  `FILE_NAME`'s author and organization as `((''))`, a list of lists of strings, where the
+  schema has a list of strings (`data c`: "Parameter n0.1 (author) not a quoted String").
+  No entity of the data section is unresolved.
+- Names survive: with each `FACE_SURFACE('')` given a name `face k` in the STEP text
+  (`named`), the reader with `read.stepcaf.subshapes.name` on holds 42 distinct face names
+  in its document; the faces under the first three labels have the areas of the two sheets
+  and a tube's quarter, on the plate 13.5, 13.5 and 1.767 16 (π · 0.5 · 4.5/4 = 1.767 146),
+  so the names are on the faces written in that order. truck itself writes no name.
+
 ## Still to measure
 
-1. An independent reader, OpenCASCADE or FreeCAD run as a program (the owner's approval of
-   the installation first), and whether names put into `FACE_SURFACE('')` survive it.
-2. An impeller: seven blades and a hub, joined by truck-shapeops or written as solids
+1. An impeller: seven blades and a hub, joined by truck-shapeops or written as solids
    apart; size and time.
-3. The dependency tree under the features chosen.
+2. The dependency tree under the features chosen.

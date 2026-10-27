@@ -9,15 +9,16 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q2's writing spike's second step (`spikes/q2-truck-write`, its REPORT.md): a
-  blade closed by its rounded ends is a truck solid of 42 bicubic patches, within
-  3.3 × 10⁻⁶ of its zero set at 33 × 65 points; its triangulation is closed and outward by
-  the spike's own count, which fails with a face left out or turned over, and the plate's
-  volume meets its known value to 0.024 % at a mesh tolerance of 10⁻³. Written as STEP, it
-  reads back closed through truck's own reader. The first step fitted the sides; truck fits
-  no surface through points, writes no face's name, and fixes the millimetre.
-- **Next**: an independent STEP reader, OpenCASCADE or FreeCAD, once the owner approves
-  installing one; an impeller; the dependency tree. The
+- **Done**: Q2's writing spike's third step (`spikes/q2-truck-write`, its REPORT.md):
+  OpenCASCADE's DRAWEXE, installed with the owner's approval and run as a program, reads
+  truck's STEP of the plate and the blade as valid solids of 42 faces, the plate's volume
+  19.9142 against the known 19.914 085; it makes no solid of a file missing a face and
+  warns of one turned over. Face names put into the STEP text survive it. truck's header
+  writes `FILE_NAME`'s author as a list of lists, which the reader flags. The steps before
+  closed the blade into a truck solid of 42 bicubic patches, within 3.3 × 10⁻⁶ of its zero
+  set, its triangulation checked closed.
+- **Next**: an impeller, seven blades and a hub; the dependency tree; then the spike's
+  report and an ADR on Q2, the owner deciding. The
   representability flags moved to M3, with the first SDF-only node (ADR-0013).
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
@@ -59,7 +60,9 @@ History is in git.
     surface through points: the spike fits its own, by global interpolation.
   - Each end's corner was planned as one patch; its flat corners folded a triangle inward:
     each corner became six patches, none with a flat corner.
-- **Units since the last retrospective**: 2 (at most 5)
+  - The independent reader was planned to be checked with its repair off; it needs the
+    repair, truck writing no curve on a surface: its warnings are read instead.
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
