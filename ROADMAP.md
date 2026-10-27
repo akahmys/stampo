@@ -9,7 +9,10 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q2's reading spike (`spikes/q2-truck-read`, its REPORT.md): of 19 STEP files,
+- **Done**: Q2 answered (ADR-0030, accepted): truck writes the B-rep and its STEP, and
+  STEP is read by OpenCASCADE's DRAWEXE run as a child process, which the user installs;
+  ARCHITECTURE.md §2 and §6, ADR-0018 and M2 say so. Before it, Q2's reading spike
+  (`spikes/q2-truck-read`, its REPORT.md): of 19 STEP files,
   16 written by OpenCASCADE, truck reads 10 as it should; it refuses every face with a seam
   (cylinder, cone, torus, loft, a round hole), reads no unit and no placement, keeps no
   face's name, and on 1000 broken files panics in 52 and drops faces without an error in
@@ -34,8 +37,8 @@ History is in git.
   proc-macro-error. Before it, truck wrote a blade as a solid of 42 bicubic patches within
   3.3 × 10⁻⁶ of its zero set, and an impeller as eight solids apart, which OpenCASCADE's
   DRAWEXE reads as valid and fuses; truck-shapeops, its union, is left unmeasured.
-- **Next**: Q2's ADR on writing and reading together, truck or an external process, the
-  owner deciding. The
+- **Next**: the plan of `stampino-brep`'s writing with truck, its advisory exceptions a
+  rule change landing with it. The
   representability flags moved to M3, with the first SDF-only node (ADR-0013).
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
@@ -80,7 +83,7 @@ History is in git.
   - The reading spike's corpus was written twice more: a DRAW shape is not seen inside a
     proc, nor do one session's STEP writes stay apart: met before, in the writing spike and
     in the plan's own probe.
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 
@@ -118,21 +121,22 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
 
 ### M2 — B-rep and STEP
 
-- [ ] Spike: truck's loft of blade surfaces and its STEP output, time-boxed to about two
-      weeks (answers Q2)
-- [ ] Spike: truck's reading of STEP, in a time box of its own after writing's two weeks
+- [x] Spike: truck's B-rep of a blade and its STEP output, time-boxed to about two
+      weeks (answers Q2; `spikes/q2-truck-write`)
+- [x] Spike: truck's reading of STEP, in a time box of its own after writing's two weeks
       (ADR-0018). It measures whether representative files, under licences S1 allows,
       are read; whether their triangulation is closed (no holes, one orientation); and
       whether each face's name is kept
-- [ ] `stampino-brep`, by whichever means Q2's ADR chose; it joins `LAYERS` in
-      `scripts/audit/project.py`
+- [ ] `stampino-brep`, writing with truck (ADR-0030); it joins `LAYERS` in
+      `scripts/audit/project.py`, and truck's two advisory exceptions and CoreFoundation
+      land with it as a rule change (ADR-0005)
 - [ ] Retrospective and refactoring (PLANNING.md §7)
 - [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
 - [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
-- [ ] STEP reading in `stampino-brep` (ADR-0018): a B-rep, and its triangulation grouped by
-      face, in `stampino-brep`'s own mesh type; `stampino-brep` joins `UNTRUSTED_INPUT`, with a fuzz target per way it reads (TESTING.md T6)
-- [ ] **Accepted when** STEP is written and read, by truck or by
-      the external process an ADR switches both to
+- [ ] STEP reading in `stampino-brep` through OpenCASCADE run as a program (ADR-0018,
+      ADR-0030): its triangulation grouped by face, in `stampino-brep`'s own mesh type; `stampino-brep` joins `UNTRUSTED_INPUT`, with a fuzz target per way it reads (TESTING.md T6)
+- [ ] **Accepted when** STEP is written by truck and read through OpenCASCADE run as a
+      program (ADR-0030)
 
 ### M3 and later — By users' requests
 
@@ -157,10 +161,10 @@ implementation (PLANNING.md §2).
 
 | # | Question | Current proposal | Answered by |
 | :--- | :--- | :--- | :--- |
-| Q2 | How is the B-rep built, and STEP written and read? | truck, if the spike passes; otherwise an external process (such as OpenCASCADE) exchanging files, reading as well as writing (ADR-0018) | the truck spikes (M2) |
 | Q3 | After which operations is the SDF redistanced? | a policy per kind of operation | a spike, before offset and smoothing |
 
-Q1 (where stampino lives) is answered: its own repository (ADR-0011); Q4 (the expression
+Q1 (where stampino lives) is answered: its own repository (ADR-0011); Q2 (the B-rep and
+STEP): truck writes, OpenCASCADE run as a program reads (ADR-0030, the truck spikes); Q4 (the expression
 language) too: arithmetic and basic functions (ADR-0027); and Q6 (how fast a thickening's
 field changes): faster than the distance, so it declares a Lipschitz constant (ADR-0028,
 spike S). Q5 is a question

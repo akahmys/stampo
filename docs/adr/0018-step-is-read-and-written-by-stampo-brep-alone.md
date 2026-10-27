@@ -98,6 +98,16 @@ caller states (ADR-0019's r1); e1, `stampo-brep` whole joins `UNTRUSTED_INPUT`; 
 sample files under allow-listed licences or made by hand; g2, writing's two weeks first,
 then reading in a time box of its own.
 
+## Amendment (2026-10-27, reading by OpenCASCADE)
+
+Q2's reading spike measured truck reading 10 of 19 files as it should: it refuses every
+face with a seam, reads no unit or placement and drops faces' names
+(`spikes/q2-truck-read/REPORT.md`). Its corpus was files made for it, by OpenCASCADE, and
+the writing spike's (f2). The owner decided that reading is OpenCASCADE's, run as an
+external process, writing staying truck's (ADR-0030): c1, the subset truck reads, no longer
+bounds reading. That a file read gives a B-rep beside its triangulation is left to
+reading's plan, OpenCASCADE giving back each face's triangles and name.
+
 ## Consequences
 
 Once accepted: ARCHITECTURE.md §2 and §6 say that `stampo-brep` reads STEP; ROADMAP.md's

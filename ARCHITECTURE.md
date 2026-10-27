@@ -34,7 +34,7 @@ data for making the part: a mesh, and a B-rep.
 | :--- | :--- | :--- |
 | `stampino-param` | Shape graphs: node definitions, canonicalization and serialization, representability flags, templates (§4) | nothing but `serde`, `serde_json`, `sha2` and `thiserror` |
 | `stampino` | Evaluating shape graphs: SDFs, Booleans, meshing, slicing, manufacturability checks, the source-node field (§5) | `stampino-param`, brodo |
-| `stampino-brep` | Shape graph → B-rep → STEP, and STEP → B-rep and its triangulation grouped by face (§6). Made in M2 (ROADMAP.md) | `stampino-param` |
+| `stampino-brep` | Shape graph → B-rep → STEP, and STEP → its triangulation grouped by face (§6). Made in M2 (ROADMAP.md) | `stampino-param`, truck's crates (ADR-0030); OpenCASCADE run as a program, not linked |
 
 The dependency order between crates is CODING.md Rule 11, listed in
 `scripts/audit/project.py`.
@@ -340,14 +340,20 @@ from the shapes exactly, for every shape and join.
 
 ## 6. B-rep and STEP (`stampino-brep`)
 
-A B-rep is built from the parametric definition by NURBS lofts and written as STEP. Whether
-truck (a pure-Rust CAD kernel) lofts blade surfaces and writes STEP well enough is open
-(Q2); the fallback is a B-rep built by an external process and exchanged by file.
+A B-rep is built with truck (a pure-Rust CAD kernel) and written as STEP by truck-stepio
+(ADR-0030). Its faces are B-spline surfaces fitted through points of the shape computed
+from its parametric definition, by `stampino-brep`'s own interpolation, truck fitting none;
+no face has a flat corner, which folds its triangulation. Faces' names and the header's
+`FILE_NAME` are written into the text after truck, which writes them empty or wrong. Parts
+are written as solids apart, with no union, which a CAD reading them joins.
 
-`stampino-brep` also reads STEP, and is the only crate that reads or writes it (ADR-0018). A
-file read gives `stampino-brep`'s B-rep and that B-rep triangulated, in `stampino-brep`'s own
-mesh type, each triangle carrying a group naming the face or shell it came from; its
-values are converted to the unit the caller states (ADR-0019). Turning the mesh into an SDF
+`stampino-brep` also reads STEP, and is the only crate that reads or writes it (ADR-0018).
+It reads by running OpenCASCADE's DRAWEXE, which the user installs, as a child process
+exchanging files (ADR-0030); without it, reading is refused by a structured error. A file
+read gives its triangulation, in `stampino-brep`'s own mesh type, each triangle carrying a
+group naming the face it came from; the reader checks the faces, the closure and the size
+it gets back, and its values are converted to the unit the caller states (ADR-0019). Whether
+a file read also gives a truck B-rep is left to reading's plan. Turning the mesh into an SDF
 is `colino`'s, on the user's side. A B-rep read is not a node of a graph. A file is
 untrusted input: `stampino-brep` joins `UNTRUSTED_INPUT`, and what it cannot read is refused
 by a structured error naming the entity and its instance number. Booleans of B-reps, and
