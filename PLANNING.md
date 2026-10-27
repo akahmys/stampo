@@ -75,6 +75,9 @@ plan is put to the human: a type's constructors, the method used, what it return
 A property of a dependency's output that the plan's checks rely on (how a mesh's edges
 are shared, an order, a range) is such a claim, verified by running the dependency on a
 small case before the plan goes to the human.
+A plan that adds a dependency, a spike's too, states what `cargo deny check` under
+`deny.toml` finds in the tree with it, and what its dependencies' default features turn on
+(`cargo tree -e features`), both measured before the plan goes to the human.
 No decision rests on an unverified claim; it is verified first, or the decision waits
 (ADR-0023). An ADR marks so too each claim it makes about what its decision changes in an
 output (a file's bytes, an image, a hash). This section and the plan's bounds on a commit are enforced by **nothing**.

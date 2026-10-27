@@ -75,6 +75,17 @@ test looks for, a later check, a fallback taking the same input, a symmetry or a
 the fixture, and why the test fails anyway (PLANNING.md §5). Applied to H1's to H4's plans,
 it finds all four. Enforced by nothing.
 
+## Amendment (2026-10-27, a dependency's tree)
+
+Q2's writing spike was planned on truck's released crates with their licences checked and
+nothing more; only its fourth and fifth steps found that truck-shapeops asks truck-meshalgo
+with its default features, bringing back `vtk` and `lzma-sys`, which compiles C, and that
+the project's `cargo deny` fails truck's tree on two unmaintained crates under its base,
+`cgmath` and `proc-macro-error`. The human decided that a plan adding a dependency, a
+spike's too, states what `cargo deny check` under `deny.toml` finds in the tree with it and
+what its dependencies' default features turn on, both measured before the plan goes to the
+human (PLANNING.md §5). Applied to the spike's plan, it finds both. Enforced by nothing.
+
 ## Consequences
 
 Enforced by nothing; the next retrospective counts what slips through.
