@@ -1,0 +1,49 @@
+# OpenCASCADE's DRAWEXE, as run
+
+What running OpenCASCADE's `DRAWEXE` has shown of its behaviour, past its own `help`. It is
+read before `DRAWEXE` is run again, and added to after (PLANNING.md §6). OpenCASCADE is
+LGPL-2.1: it is run as a program, and its source and its Tcl resources are never read
+(AGENTS.md S1; ADR-0030). Each entry names the version it was seen on and where.
+
+The version run is 7.9.3, Homebrew's bottle for arm64 macOS 27, installed on 2026-10-27
+([the writing spike's report](../../spikes/q2-truck-write/REPORT.md), step 3).
+
+## Running a script
+
+- `DRAWEXE -b -f <script>` runs a Tcl script in batch. The script gets no `argv`: a
+  value it needs, a file's path, is written into the script, as a first line
+  `set file {<path>}` (7.9.3, 2026-10-27, `crates/stampino-brep/tests/occt.rs`).
+- `pload ALL` loads every command set, the STEP and XDE commands among them (7.9.3,
+  2026-10-27, both Q2 spikes).
+- A DRAW shape is a variable of the top level. Inside a `proc` a shape is not seen unless
+  named `global` there, and a command given a shape's name there, `nbshapes`, finds no
+  shape (7.9.3, 2026-10-27, `spikes/q2-truck-write/check.tcl`; met again in
+  `spikes/q2-truck-read/gen.tcl`).
+
+## Writing STEP
+
+- One session's `stepwrite` calls accumulate into one model: each file written holds the
+  shapes of every earlier write too, unless `newmodel` is run before it (7.9.3,
+  2026-10-27, `spikes/q2-truck-read/gen.tcl`).
+
+## Reading STEP
+
+- `stepread <file> s *` names the shapes it reads `s_1`, `s_2`, … (7.9.3, 2026-10-27,
+  both Q2 spikes).
+- The reader repairs what it reads: it makes the edges' curves on their surfaces, which
+  truck does not write, and turns a face written turned over the right way, with the
+  warning "faces incorrectly oriented in the shell, corrected"; `checkshape` then finds the
+  shape valid. A turned-over face therefore shows as that warning, not as an invalid shape
+  or a changed volume (7.9.3, 2026-10-27, the writing spike's report, step 3).
+- Faces' names reach a document only with `param read.stepcaf.subshapes.name 1` set
+  before `ReadStep D <file>`; `XDumpDF D` then prints them (7.9.3, 2026-10-27,
+  `crates/stampino-brep/tests/occt.rs`).
+
+## Checking a shape
+
+- `freebounds <shape> <tolerance>` makes `<shape>_c` and `<shape>_o`, the closed and open
+  free boundaries. Where there are none it leaves a null shape, which `nbshapes` reports as
+  nothing at all, not as zero wires (7.9.3, 2026-10-27,
+  `spikes/q2-truck-write/check.tcl`).
+- `vprops <shape> <tolerance>` prints the volume on a line `Mass : <value>` (7.9.3,
+  2026-10-27, `crates/stampino-brep/tests/occt.rs`).

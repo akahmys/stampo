@@ -38,6 +38,7 @@ If a rule and the design seem to conflict, stop and ask the human.
 | [ROADMAP.md](ROADMAP.md) | Where is the work, what is next, what is open? | Rules, design |
 | [README.md](README.md) | What is the project, and how is it built? | Rules, design |
 | [PROVENANCE.md](PROVENANCE.md) | What did each source file draw on? | Rules, design |
+| [docs/tools/](docs/tools/opencascade.md) | How does a program from outside the repository behave, as run? | Rules, design |
 | [docs/adr/](docs/adr/README.md) | Why is a rule or the design the way it is? | The present design |
 
 Claude Code loads this file at the start of a session only while no `CLAUDE.md`,

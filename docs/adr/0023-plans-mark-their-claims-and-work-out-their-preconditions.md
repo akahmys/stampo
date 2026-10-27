@@ -119,6 +119,17 @@ repository's by hand. The human decided that such a copy takes every committed f
 (PLANNING.md §6). Measured (2026-10-28): 0.05 s and 0.01 GB, 1.4 MB copied, `fuzz/`
 among it. Enforced by nothing.
 
+## Amendment (2026-10-28, what a program showed)
+
+Q2's reading spike wrote its corpus twice more than needed: a DRAW shape is not seen inside
+a `proc`, which the writing spike had found and written only in a comment of its own
+script, and one session's STEP writes accumulate; the writing unit's test then found that
+`DRAWEXE` gives a script no `argv`. The human decided that what running a program from
+outside the repository shows of its behaviour, past its documentation, is written in
+`docs/tools/<program>.md`, each entry with its version, date and source, read before the
+program is run again and added to after (PLANNING.md §6, AGENTS.md). The first page,
+`docs/tools/opencascade.md`, holds nine entries. Enforced by nothing.
+
 ## Consequences
 
 Enforced by nothing; the next retrospective counts what slips through.
