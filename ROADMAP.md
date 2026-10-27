@@ -14,7 +14,8 @@ History is in git.
   amended); Cargo.lock, unchanged, holds the versions. The ten files the parts' writing
   tests make keep their SHA-256, with the locked versions and with `sha2` 0.11.1 and
   `serde_json` 1.0.154, and a crate asking those two with stampino now resolves. The
-  version stays 0.2.0, for M2's 0.3.0. Before it, the tenth retrospective: a plan adding a dependency measures cargo deny and the
+  version stays 0.2.0, for M2's 0.3.0. The audit now refuses an exact `=` version in
+  `[workspace.dependencies]` (CODING.md Rule 20, ADR-0005). Before it, the tenth retrospective: a plan adding a dependency measures cargo deny and the
   default features first (PLANNING.md §5), and a spike's or probe's run its memory (§6),
   both ADR-0023; a commit touching crates/, spikes/ or ROADMAP.md holds a `Plan:` line
   (§1, ADR-0023, commit-msg); the guard blocks inline interpreter code that writes a file
@@ -26,8 +27,7 @@ History is in git.
   proc-macro-error. Before it, truck wrote a blade as a solid of 42 bicubic patches within
   3.3 × 10⁻⁶ of its zero set, and an impeller as eight solids apart, which OpenCASCADE's
   DRAWEXE reads as valid and fuses; truck-shapeops, its union, is left unmeasured.
-- **Next**: the audit refusing an exact pin in `[workspace.dependencies]` (ADR-0005,
-  approved); then the spike's summary and an ADR on Q2, the owner deciding. The
+- **Next**: the spike's summary and an ADR on Q2, the owner deciding. The
   representability flags moved to M3, with the first SDF-only node (ADR-0013).
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
