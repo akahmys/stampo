@@ -9,7 +9,15 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: `stampino-brep` made, its writing's first unit (ADR-0030, amended): a thickening of
+- **Done**: the eleventh retrospective: a break's spec names the text each expected test's
+  failure shows, `break_once.py` refusing a spec without it (TESTING.md T3, ADR-0022): of
+  the writing unit's nine breaks, three failed before their checks, two at an `unwrap` of
+  truck's refusal and one at the closure check, which it therefore shows (2026-10-28); a
+  probe's copy of the workspace takes the whole committed tree, and what running a program
+  showed is kept in `docs/tools/` (PLANNING.md §6, ADR-0023). T12's reading by lines broke
+  §6's rule already in force. No refactoring: `plate()`, in tests/write.rs and
+  tests/occt.rs, is a test's, which refactoring leaves. Before it, `stampino-brep` made,
+  its writing's first unit (ADR-0030, amended): a thickening of
   a ruled surface is built with truck as one solid of 42 bicubic patches and written as STEP
   (`stampino_brep::brep`, `Brep::step`), in millimetres from the unit the caller states, the
   same bytes for the same graph, its faces named `n<node>/f<k>`; any other root is refused
@@ -20,8 +28,8 @@ History is in git.
   (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
-- **Next**: the retrospective, this unit being the fifth; then writing's next unit, the
-  circular pattern and the union as solids apart. The
+- **Next**: writing's next unit (M2, W2), the circular pattern and the union as solids
+  apart. The
   representability flags moved to M3, with the first SDF-only node (ADR-0013).
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
@@ -61,18 +69,7 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - The workspace's copy for the newest versions left out fuzz/; two tests read its seeds
-    and dictionary there and failed, passing once it was copied.
-  - The reading spike's corpus was written twice more: a DRAW shape is not seen inside a
-    proc, nor do one session's STEP writes stay apart: met before, in the writing spike and
-    in the plan's own probe.
-  - The T12 test first read STEP's records by lines; a complex instance spans lines, and
-    records end at `;` outside a string (N304, 5.5). DRAWEXE gives a script no `argv`.
-  - Two breaks, a face left out and faces turned over, failed every test because truck
-    refused the solid first, so showed not the volume and closure checks: a closed solid
-    10 % too thin, which truck accepts, showed them.
-  - A failed redirect emptied the probe's copied manifest, rebuilt from the repository's.
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
