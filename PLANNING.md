@@ -108,6 +108,9 @@ Never guess at an implementation, a schema, an API, or a library's behaviour.
    before writing it.
 7. **Compare results as numbers** (by bits, or within a tolerance), never as text: how a
    number is printed differs between languages and formats.
+8. **Measure what a run holds.** A spike's or a probe's run records its time and its
+   largest resident memory (`/usr/bin/time -l`), and one that may pass a minute or 2 GB is
+   run first on a smaller case (ADR-0023). Enforced by **nothing**.
 
 ## 7. Retrospective and refactoring
 

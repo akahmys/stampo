@@ -86,6 +86,17 @@ spike's too, states what `cargo deny check` under `deny.toml` finds in the tree 
 what its dependencies' default features turn on, both measured before the plan goes to the
 human (PLANNING.md §5). Applied to the spike's plan, it finds both. Enforced by nothing.
 
+## Amendment (2026-10-27, what a run holds)
+
+No run of Q2's writing spike had its memory watched: its triangulation at a tolerance of
+10⁻³ held about 6.5 GB, the whole run 6.9 GB at most, and one at 10⁻⁴ ran ten minutes
+before it was stopped, found only when a crash elsewhere prompted a look. The human
+decided that a spike's or a probe's run records its time and its largest resident memory
+(`/usr/bin/time -l`), and that one which may pass a minute or 2 GB is run first on a
+smaller case (PLANNING.md §6). Measured (2026-10-27): the gate's tests, the whole of
+`cargo test --workspace`, 8 s and 0.16 GB; the spike, since, 4.4 s and 0.27 GB. Enforced by
+nothing.
+
 ## Consequences
 
 Enforced by nothing; the next retrospective counts what slips through.
