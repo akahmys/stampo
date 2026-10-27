@@ -9,36 +9,19 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q2 answered (ADR-0030, accepted): truck writes the B-rep and its STEP, and
-  STEP is read by OpenCASCADE's DRAWEXE run as a child process, which the user installs;
-  ARCHITECTURE.md §2 and §6, ADR-0018 and M2 say so. Before it, Q2's reading spike
-  (`spikes/q2-truck-read`, its REPORT.md): of 19 STEP files,
-  16 written by OpenCASCADE, truck reads 10 as it should; it refuses every face with a seam
-  (cylinder, cone, torus, loft, a round hole), reads no unit and no placement, keeps no
-  face's name, and on 1000 broken files panics in 52 and drops faces without an error in
-  75, naming no entity in any error. OpenCASCADE reads all 19. Before it, Q2's writing spike summed up (`spikes/q2-truck-write/REPORT.md`, its Summary):
-  truck holds and writes the blade as a valid solid, with ten costs besides it, among them
-  a fit of its own, face names written into the text, two unmaintained crates needing an
-  advisory exception and no release since 2024-09-20. Before it, `serde_json` and `sha2` asked by ranges, `1.0.151` and `0.11.0`, where exact
-  pins failed a user's build beside a library asking `sha2` 0.11.1 or later (ADR-0014,
-  amended); Cargo.lock, unchanged, holds the versions. The ten files the parts' writing
-  tests make keep their SHA-256, with the locked versions and with `sha2` 0.11.1 and
-  `serde_json` 1.0.154, and a crate asking those two with stampino now resolves. The
-  version stays 0.2.0, for M2's 0.3.0. The audit now refuses an exact `=` version in
-  `[workspace.dependencies]` (CODING.md Rule 20, ADR-0005). Before it, the tenth retrospective: a plan adding a dependency measures cargo deny and the
-  default features first (PLANNING.md §5), and a spike's or probe's run its memory (§6),
-  both ADR-0023; a commit touching crates/, spikes/ or ROADMAP.md holds a `Plan:` line
-  (§1, ADR-0023, commit-msg); the guard blocks inline interpreter code that writes a file
-  (ADR-0022). The corner patch and the reader's repair change nothing. No refactoring.
-  Before it, Q2's writing spike measured in full (`spikes/q2-truck-write`, its REPORT.md).
-  Its last step, the dependency tree: truck's writer alone adds 45 crates to stampino's
-  35, compiles no C and links CoreFoundation on macOS through chrono; the project's
-  cargo deny fails it on two unmaintained crates under truck's base, cgmath and
-  proc-macro-error. Before it, truck wrote a blade as a solid of 42 bicubic patches within
-  3.3 × 10⁻⁶ of its zero set, and an impeller as eight solids apart, which OpenCASCADE's
-  DRAWEXE reads as valid and fuses; truck-shapeops, its union, is left unmeasured.
-- **Next**: the plan of `stampino-brep`'s writing with truck, its advisory exceptions a
-  rule change landing with it. The
+- **Done**: `stampino-brep` made, its writing's first unit (ADR-0030, amended): a thickening of
+  a ruled surface is built with truck as one solid of 42 bicubic patches and written as STEP
+  (`stampino_brep::brep`, `Brep::step`), in millimetres from the unit the caller states, the
+  same bytes for the same graph, its faces named `n<node>/f<k>`; any other root is refused
+  by name. Its tests: the plate closed, its volume by the divergence theorem 19.914 220
+  against 19.914 085 exactly; a blade's faces within 6.1 × 10⁻⁵ of its zero set; the text
+  read by ISO 10303-21's draft N304 alone (T12); OpenCASCADE reading the plate as one valid
+  solid of 42 named faces, 19.9142, in a test ignored without DRAWEXE, run and passing
+  (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
+  `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
+  ADR-0005's, a rule change of its own (ADR-0005, amended).
+- **Next**: the retrospective, this unit being the fifth; then writing's next unit, the
+  circular pattern and the union as solids apart. The
   representability flags moved to M3, with the first SDF-only node (ADR-0013).
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
@@ -83,7 +66,13 @@ History is in git.
   - The reading spike's corpus was written twice more: a DRAW shape is not seen inside a
     proc, nor do one session's STEP writes stay apart: met before, in the writing spike and
     in the plan's own probe.
-- **Units since the last retrospective**: 4 (at most 5)
+  - The T12 test first read STEP's records by lines; a complex instance spans lines, and
+    records end at `;` outside a string (N304, 5.5). DRAWEXE gives a script no `argv`.
+  - Two breaks, a face left out and faces turned over, failed every test because truck
+    refused the solid first, so showed not the volume and closure checks: a closed solid
+    10 % too thin, which truck accepts, showed them.
+  - A failed redirect emptied the probe's copied manifest, rebuilt from the repository's.
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 
@@ -127,9 +116,13 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
       (ADR-0018). It measures whether representative files, under licences S1 allows,
       are read; whether their triangulation is closed (no holes, one orientation); and
       whether each face's name is kept
-- [ ] `stampino-brep`, writing with truck (ADR-0030); it joins `LAYERS` in
-      `scripts/audit/project.py`, and truck's two advisory exceptions and CoreFoundation
-      land with it as a rule change (ADR-0005)
+- [ ] `stampino-brep`, writing with truck (ADR-0030), a unit for each kind of root:
+  - [x] W1: a thickening of a ruled surface; `stampino-brep` in `LAYERS`, truck's two
+        advisory exceptions and CoreFoundation (ADR-0005)
+  - [ ] W2: the circular pattern and the union, as solids apart
+  - [ ] W3: the composite
+  - [ ] W4: the cylinder, the extrusion and the revolution
+  - [ ] W5: the scroll; a difference needs a Boolean, put to the owner then
 - [ ] Retrospective and refactoring (PLANNING.md §7)
 - [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
 - [ ] Every fuzz target 900 s with no finding (TESTING.md T6)

@@ -1,6 +1,6 @@
 # ADR-0030: B-reps are written by truck, and STEP is read by OpenCASCADE
 
-- **Status**: Accepted
+- **Status**: Amended
 - **Date**: 2026-10-27
 
 ## Context
@@ -78,3 +78,37 @@ The owner's:
   2026-10-26): a fix stampino needs in truck waits for a release, or is worked round.
 - An external program's output varies with the user's installation; the reader's checks
   of faces, closure and size are what stand against that.
+
+## Amendment (2026-10-27, writing's first unit)
+
+The plan of `stampino-brep`'s writing found that the points a face is fitted through come
+from `stampino`'s evaluators (`stampino::surface::Ruled`, `stampino::law::value`), which
+ARCHITECTURE.md §2 did not let `stampino-brep` depend on; the writing spike used them. The
+human decided (2026-10-27):
+
+1. `stampino-brep` depends on `stampino`, after it in `LAYERS`, rather than the evaluators
+   moving into `stampino-param`; brodo comes with it.
+2. The first unit builds a thickening of a ruled surface; every other root is refused by a
+   structured error naming it, until a unit builds it: the pattern and the union as solids
+   apart, the composite, the cylinder, the extrusion and the revolution, the scroll. A
+   difference needs a Boolean, which the design does not hold yet, and is put to the owner
+   when it comes.
+3. The caller states the graph's unit, and lengths are converted to the millimetre, the one
+   truck writes.
+4. The header's time stamp is fixed, so that the same graph gives the same bytes
+   (ADR-0014); `FILE_NAME` names the file by the graph hash. truck's own default stamps the
+   time of writing, to the microsecond.
+5. A face is named `n<node>/f<k>`, the node its solid was built from and its place in the
+   shell.
+6. ISO 10303-21's published editions are sold; its third edition's working draft,
+   ISO TC 184/SC4/WG11 N304 of 2015-07-30, is public (steptools.com, read 2026-10-27), and
+   TESTING.md T12's test reads the text by that draft's syntax: its first and last tokens,
+   its header's three records in order, each instance named once and each reference
+   defined. Its geometry is read by OpenCASCADE, in a test ignored where DRAWEXE is not
+   installed.
+
+Measured (2026-10-27): with truck-stepio's default features off, writing compiles and its
+text is the same bytes in three processes once the time stamp is fixed; a blade's faces
+lie within 6.1 × 10⁻⁵ of its zero set; the plate's volume by the divergence theorem 19.914 220
+against 19.914 085 exactly, and OpenCASCADE 7.9.3 reads it as one valid solid of 42 faces,
+19.9142, every face's name kept.

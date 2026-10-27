@@ -17,6 +17,7 @@ publish = false
 [workspace.dependencies]
 stampino-param = { path = "crates/stampino-param" }
 stampino = { path = "crates/stampino" }
+stampino-brep = { path = "crates/stampino-brep" }
 # A private repository of the owner's, the one git source deny.toml allows (CODING.md Rule 13).
 # Pinned by `rev`; moving the pin is a change of its own.
 # Its default features (PNG slices, VTK) are left out of the build; a test that draws a slice
@@ -30,6 +31,12 @@ serde_json = "1.0.151"
 sha2 = "0.11.0"
 rayon = "1.12.0"
 png = "0.18.1"
+# B-reps and their STEP (ADR-0030). truck-stepio's reading and derive macros are left out:
+# stampino-brep only writes with it. truck-meshalgo checks the B-reps in tests alone, without
+# `vtk`, which brings lzma-sys, which compiles C (ADR-0005).
+truck-modeling = "0.6.0"
+truck-stepio = { version = "0.3.0", default-features = false }
+truck-meshalgo = { version = "0.4.0", default-features = false, features = ["tessellation", "analyzers"] }
 
 # Every member declares `[lints] workspace = true`; the audit fails one that does not.
 # Changing a level here is changing a rule (AGENTS.md, "Changing the rules").
@@ -64,4 +71,7 @@ opt-level = 2
 opt-level = 1
 
 [profile.dev.package.stampino-param]
+opt-level = 1
+
+[profile.dev.package.stampino-brep]
 opt-level = 1

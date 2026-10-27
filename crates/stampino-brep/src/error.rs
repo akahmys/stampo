@@ -1,0 +1,52 @@
+//! Errors in building a B-rep and writing its STEP.
+
+use stampino::EvalError;
+use stampino_param::{GraphError, NodeId};
+
+/// A failure to build a shape graph's B-rep or to write it.
+#[derive(Debug, PartialEq, thiserror::Error)]
+pub enum BrepError {
+    /// The graph refused a lookup.
+    #[error(transparent)]
+    Graph(#[from] GraphError),
+    /// Evaluating a node's geometry failed.
+    #[error(transparent)]
+    Eval(#[from] EvalError),
+    /// The node is not built as a B-rep yet.
+    #[error("node {node}: not built as a B-rep yet")]
+    Unsupported {
+        /// The node.
+        node: NodeId,
+    },
+    /// A point of the node's surface, or its frame there, is not finite.
+    #[error("node {node}: a point of its surface or its frame is not finite")]
+    NotFinite {
+        /// The node.
+        node: NodeId,
+    },
+    /// The interpolation through the node's points has no unique solution.
+    #[error("node {node}: no spline interpolates its points")]
+    Fit {
+        /// The node.
+        node: NodeId,
+    },
+    /// truck refused the node's faces as a solid.
+    #[error("node {node}: {source}")]
+    Topology {
+        /// The node.
+        node: NodeId,
+        /// truck's error.
+        source: truck_modeling::errors::Error,
+    },
+    /// truck's STEP text lacks what stampino writes into it: the header's `FILE_NAME`, or
+    /// one empty face name for each face.
+    #[error("truck's STEP text has {found} of {what}, not {expected}")]
+    Text {
+        /// What was looked for.
+        what: &'static str,
+        /// How many were found.
+        found: usize,
+        /// How many were expected.
+        expected: usize,
+    },
+}

@@ -34,7 +34,7 @@ data for making the part: a mesh, and a B-rep.
 | :--- | :--- | :--- |
 | `stampino-param` | Shape graphs: node definitions, canonicalization and serialization, representability flags, templates (§4) | nothing but `serde`, `serde_json`, `sha2` and `thiserror` |
 | `stampino` | Evaluating shape graphs: SDFs, Booleans, meshing, slicing, manufacturability checks, the source-node field (§5) | `stampino-param`, brodo |
-| `stampino-brep` | Shape graph → B-rep → STEP, and STEP → its triangulation grouped by face (§6). Made in M2 (ROADMAP.md) | `stampino-param`, truck's crates (ADR-0030); OpenCASCADE run as a program, not linked |
+| `stampino-brep` | Shape graph → B-rep → STEP, and STEP → its triangulation grouped by face (§6) | `stampino-param`, `stampino`, whose evaluators give the shapes' points, truck's crates (ADR-0030); OpenCASCADE run as a program, not linked |
 
 The dependency order between crates is CODING.md Rule 11, listed in
 `scripts/audit/project.py`.
@@ -346,6 +346,15 @@ from its parametric definition, by `stampino-brep`'s own interpolation, truck fi
 no face has a flat corner, which folds its triangulation. Faces' names and the header's
 `FILE_NAME` are written into the text after truck, which writes them empty or wrong. Parts
 are written as solids apart, with no union, which a CAD reading them joins.
+
+`stampino_brep::brep(&graph, root, unit)` gives a `Brep`: its solids in millimetres, the
+graph's lengths in `unit` converted, and its faces' names, `n<node>/f<k>`, the node a solid
+was built from and the face's place in its shell. `Brep::step` writes its STEP text, the
+same bytes for the same graph: the header's `FILE_NAME` names the file by the graph hash,
+its time stamp fixed at 1970-01-01T00:00:00. A thickening of a ruled surface is built, its
+zero set as 42 bicubic patches, each fitted through at most 17 × 33 of its points, each
+corner's quarter sphere as six; any other root is refused by `BrepError::Unsupported`, naming it, until it
+is built (ROADMAP.md, M2).
 
 `stampino-brep` also reads STEP, and is the only crate that reads or writes it (ADR-0018).
 It reads by running OpenCASCADE's DRAWEXE, which the user installs, as a child process
