@@ -9,17 +9,15 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the ninth retrospective: a plan names, for each break, the other routes that
-  could give its test's result and why it fails anyway (PLANNING.md §5, ADR-0023); the
-  other three lines change nothing, a fixture T9 covers, a name read before the tests and a
-  tolerance a test caught. No refactoring. Before it, H4 of Hermite data (ADR-0020,
-  amended), which closes it: thickenings and
-  scrolls give Hermite data, their normals by central differences of a thousandth of a
-  voxel, measured within 10⁻⁵ rad where smooth; a thickening's faces are its sides and
-  edges, a scroll's its profile's and its ends. Every node is covered, so the refusal of
-  unsupported ones is gone. A plate's and a scroll's normals are their closed forms' within
-  10⁻⁴ rad; an uneven blade's keep its thickness's change.
-- **Next**: M2, from the truck spike (ROADMAP.md §2). The
+- **Done**: Q2's writing spike begun (`spikes/q2-truck-write`, its REPORT.md), on truck's
+  released crates, Apache-2.0, checked before reading: a blade's four sides fitted as
+  bicubic patches through its zero set lie within 2.4 × 10⁻⁵ of it at 17 × 33 points, a
+  fourth-order fall; written as STEP, the open shell reads back as four faces through
+  truck's own reader. truck fits no surface through points, writes no face's name, and fixes
+  the millimetre. Hermite data (ADR-0020) closed before it, the ninth retrospective after.
+- **Next**: the spike's caps and solid, its triangulation checked closed; an independent
+  reader, OpenCASCADE or FreeCAD, once the owner approves installing one; an impeller; the
+  dependency tree. The
   representability flags moved to M3, with the first SDF-only node (ADR-0013).
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
@@ -55,7 +53,9 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+  - M2's spike was planned as truck's loft of blade surfaces; truck fits no curve or
+    surface through points: the spike fits its own, by global interpolation.
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 
