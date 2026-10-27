@@ -15,6 +15,12 @@ And it stops an in-place edit (`sed -i`, `perl -i`) of a file in the repository:
 there goes through `scripts/audit/edit_all.py`, which writes nothing unless every
 replacement applies (ADR-0022). A word of such a command is a file in the repository when,
 taken from the command's working directory, it names a file under the repository's root.
+Nor does an interpreter (python, perl, ruby, node) given its code in the command, on
+standard input, a heredoc or `-c`/`-e`, write a file there: `open` for writing,
+`write_text`, `write_bytes`, `File.write`, perl's `open` to `>`, anywhere in the command,
+wherever the file is (ADR-0022, the tenth retrospective). A script run from its own file,
+`edit_all.py` among them, passes, as does inline code that only reads; inline code
+holding such text as data, a string it searches for, is blocked too, and goes in a file.
 
 Of git, only an invocation is read: once heredoc bodies and quoted strings are removed, a
 segment of the command, split at `;`, `&`, `|` and line ends, whose first word is `git`.
@@ -38,6 +44,13 @@ WRITES = re.compile(r"^\s*(touch|rm|mv|cp|chmod|chown|ln|tee|truncate|install|mk
 # An in-place edit: sed's -i or --in-place, perl's -i, as the segment's command.
 IN_PLACE = re.compile(r"^\s*(sed\s+(\S+\s+)*?(-[A-Za-z]*i|--in-place)|perl\s+(\S+\s+)*?-[A-Za-z]*i)\b")
 GIT = re.compile(r"^\s*(?:\w+=\S*\s+)*git\b(.*)$", re.DOTALL)
+# An interpreter as the segment's command, and code that writes a file.
+INTERPRETER = re.compile(r"^\s*(?:\w+=\S*\s+)*(?:\S*/)?(python3?|perl|ruby|node)\b(.*)$", re.DOTALL)
+INLINE_FLAGS = {"-", "-c", "-e", "-E", "-p"}
+WRITE_CODE = re.compile(
+    r"\bopen\s*\([^)]*,\s*(?:mode\s*=\s*)?[rb]?['\"][^'\"]*[wax]"
+    r"|\.write_(?:text|bytes)\s*\(|\bFile\.write\b|\bopen\s*\(?[^;)]*['\"]\+?>"
+)
 BLOCKED = [
     (re.compile(r"\b(commit|merge|rebase|cherry-pick|am|revert)\b.*"
                 r"(--no-verify\b|\s-[a-zA-Z]*n[a-zA-Z]*\b)"),
@@ -59,6 +72,19 @@ def code_only(command: str) -> str:
     return QUOTED.sub("''", HEREDOC.sub("", command))
 
 
+def inline_code(segment: str) -> bool:
+    """Whether `segment` runs an interpreter on code in the command rather than a file."""
+    run = INTERPRETER.match(segment)
+    if not run:
+        return False
+    for word in run.group(2).split():
+        if word in INLINE_FLAGS or word.startswith("<"):
+            return True
+        if not word.startswith("-"):
+            return False
+    return True
+
+
 def repository_file(segment: str, cwd: Path) -> bool:
     """Whether a word of `segment`, from `cwd`, names a file under the repository's root."""
     for word in segment.split():
@@ -75,6 +101,11 @@ def main() -> int:
     command = call.get("tool_input", {}).get("command", "")
     cwd = Path(call.get("cwd") or os.getcwd())
     for segment in SEGMENT.findall(code_only(command)):
+        if inline_code(segment) and WRITE_CODE.search(command):
+            print("Blocked by scripts/hooks/claude_guard.py: an interpreter given its code in "
+                  "the command writes a file; use scripts/audit/edit_all.py, or the Write and "
+                  "Edit tools (ADR-0022).", file=sys.stderr)
+            return 2
         if IN_PLACE.search(segment) and repository_file(segment, cwd):
             print("Blocked by scripts/hooks/claude_guard.py: an in-place edit of a file in "
                   "the repository; use scripts/audit/edit_all.py (ADR-0022).", file=sys.stderr)

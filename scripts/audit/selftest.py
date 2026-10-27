@@ -146,7 +146,7 @@ LIST_CASES = 5
 CLAUDE_GUARD = HOOKS / "claude_guard.py"
 
 
-CLAUDE_GUARD_CASES = 29
+CLAUDE_GUARD_CASES = 37
 COMMIT_MSG_CASES = 8
 
 
@@ -217,6 +217,18 @@ def claude_guard_cases() -> list:
         ("cat x | sed -i.bak -e 's/a/b/' scripts/../ROADMAP.md", BLOCKED),
         ("sed -n 1,5p ROADMAP.md", PASSED), ("sed -i '' 's/a/b/' " + outside, PASSED),
         ("perl -ne 'print' ROADMAP.md", PASSED),
+    ]
+    # Inline interpreter code that writes a file (ADR-0022), wherever the file is; a script
+    # run from its file and inline code that only reads pass.
+    cases += [
+        ("python3 - <<'EOF'\np = 'ROADMAP.md'\nopen(p, 'w').write(open(p).read())\nEOF", BLOCKED),
+        ("python3 -c \"open('x', 'a').write('y')\"", BLOCKED),
+        ("python3 -I -c \"import pathlib; pathlib.Path('x').write_text('y')\"", BLOCKED),
+        ("perl -e 'open(my $f, \">\", \"x\")'", BLOCKED),
+        ("cd x && python3 <<'EOF'\nopen('y', mode='w')\nEOF", BLOCKED),
+        ("python3 -I - data.json <<'EOF'\nimport json, sys\nprint(json.load(open(sys.argv[1])))\nEOF", PASSED),
+        ("python3 scripts/audit/edit_all.py - <<'EOF'\n[('a.md', \"open(p, 'w')\", 'x')]\nEOF", PASSED),
+        ("python3 -c \"print(open('x').read())\"", PASSED),
     ]
     failures = []
     for command, expected in cases:

@@ -67,6 +67,20 @@ that compared a shape given by scalars with the same shape given by numbers: bot
 evaluated by the code broken, so both changed alike and the test passed. The human decided
 that a test comparing two results is broken on one side only. Enforced by nothing.
 
+## Amendment (2026-10-27, inline scripts that write)
+
+The tenth retrospective counted 49 shell commands, since the ninth, that ran Python on
+code in the command to replace text in the repository's files, past `edit_all.py`: the
+guard stopped `sed -i` and `perl -i` only, and the 2026-10-24 amendment let a script that
+writes pass. The human decided that `scripts/hooks/claude_guard.py` blocks an interpreter
+(python, perl, ruby, node) given its code in the command, on standard input, a heredoc or
+`-c`/`-e`, that writes a file, wherever the file is: an edit goes through `edit_all.py`,
+a new file through the Write tool. A script run from its own file passes, as does inline
+code that only reads; inline code holding such text as data, a string it searches for, is
+blocked as well, the guard reading the whole command, and is written to a file and run from
+it. Eight cases in `scripts/audit/selftest.py`, five blocked and three
+passed; on the 49 commands, the guard blocks every one.
+
 ## Consequences
 
 A break is described before it is run, so one its test cannot catch shows as a mismatch
