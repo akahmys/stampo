@@ -56,7 +56,7 @@ pub(crate) fn wire(
 
 /// The polygon through the curve's samples, as its turn's: each span's start, a repeated
 /// point taken once.
-fn samples(curve: &stampino_param::Curve) -> Result<Vec<[f64; 2]>, stampino::EvalError> {
+pub(crate) fn samples(curve: &stampino_param::Curve) -> Result<Vec<[f64; 2]>, stampino::EvalError> {
     let mut samples = Vec::new();
     for pair in curve.knots().windows(2).filter(|pair| pair[0] < pair[1]) {
         for k in 0..SAMPLES_PER_SPAN {

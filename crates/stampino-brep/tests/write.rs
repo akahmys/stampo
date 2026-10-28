@@ -1,5 +1,5 @@
-//! A thickened ruled surface, a cylinder and an extrusion and a revolution of a polygon or a
-//! closed curve written as a B-rep and as STEP, alone, as a pattern's copies, as a union's operands and inside a
+//! A thickened ruled surface, a cylinder and an extrusion, a revolution and a scroll of a
+//! polygon or a closed curve written as a B-rep and as STEP, alone, as a pattern's copies, as a union's operands and inside a
 //! template's composite (ARCHITECTURE.md §6).
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -13,7 +13,7 @@ use stampino_brep::truck_modeling::{ParametricSurface, Shell, Solid, Surface};
 use stampino_brep::{Brep, BrepError, brep};
 use stampino_param::{
     CircularPattern, Curve, Cylinder, Difference, Extrusion, Graph, GraphError, Law, MeridionalMap,
-    Node, NodeId, OnMap, Profile, Revolution, Ruled, Template, Thickening, Union, Value,
+    Node, NodeId, OnMap, Profile, Revolution, Ruled, Scroll, Template, Thickening, Union, Value,
     instantiate,
 };
 use truck_meshalgo::prelude::{MeshableShape, MeshedShape, OptimizingFilter, PolygonMesh};
@@ -31,6 +31,11 @@ const VOLUME_TOLERANCE: f64 = 6e-3;
 
 /// The triangulation's tolerance, for the closure check alone.
 const MESH_TOLERANCE: f64 = 0.01;
+
+/// The triangulation's tolerance for M1's scrolls: at 0.01 truck takes minutes and some
+/// gigabytes; at 0.1, 0.74 s and 98 424 points for the outer one, its volume 0.15 % under
+/// (measured 2026-10-29), at 0.05, 2.5 s and 3.1 GB.
+const SCROLL_MESH_TOLERANCE: f64 = 0.1;
 
 /// The surface between θ = k·m′ on the discs z = 0 and 3, ρ from 1.5 to 6, thickened by
 /// `law`: the root, and the surface's node.
@@ -120,7 +125,12 @@ fn volume(shell: &Shell) -> f64 {
 
 /// truck's triangulation of a shell, its equal points put together.
 fn mesh(shell: &Shell) -> PolygonMesh {
-    let mut mesh = shell.triangulation(MESH_TOLERANCE).to_polygon();
+    mesh_at(shell, MESH_TOLERANCE)
+}
+
+/// truck's triangulation of a shell at `tolerance`, its equal points put together.
+fn mesh_at(shell: &Shell, tolerance: f64) -> PolygonMesh {
+    let mut mesh = shell.triangulation(tolerance).to_polygon();
     mesh.put_together_same_attrs(stampino_brep::truck_modeling::TOLERANCE);
     mesh
 }
@@ -299,9 +309,20 @@ fn a_cylinder_is_its_radius_and_height() {
 /// The solid `root` of `graph`, in `unit`, is one closed solid of `faces` faces, named in
 /// order: its triangulation, closed and not turned over, checked first, before the count.
 fn one_solid(graph: &Graph, root: NodeId, unit: Unit, faces: usize) -> PolygonMesh {
+    one_solid_at(graph, root, unit, faces, MESH_TOLERANCE)
+}
+
+/// [`one_solid`], its triangulation at `tolerance`.
+fn one_solid_at(
+    graph: &Graph,
+    root: NodeId,
+    unit: Unit,
+    faces: usize,
+    tolerance: f64,
+) -> PolygonMesh {
     let brep = brep(graph, root, unit).unwrap_or_else(|e| panic!("refused: {e}"));
     assert_eq!(brep.solids().len(), 1);
-    let mesh = mesh(shell(&brep.solids()[0]));
+    let mesh = mesh_at(shell(&brep.solids()[0]), tolerance);
     assert_eq!(holes(&mesh), (0, 0), "the triangulation is open or turned over");
     let number = root.to_string().trim_start_matches('#').to_owned();
     let names: Vec<String> = (0..faces).map(|k| format!("n{number}/c0/f{k}")).collect();
@@ -922,4 +943,192 @@ fn a_composite_s_unsupported_node_is_refused_by_name() {
     let (_, hub) = inside(&graph, composite);
     let refused = brep(&graph, composite, Unit::Millimetre).unwrap_err();
     assert_eq!(refused, BrepError::Unsupported { node: hub });
+}
+
+/// A regular `count`-gon of radius 1 about the origin, anticlockwise, or clockwise.
+fn gon(count: u32, clockwise: bool) -> Vec<[f64; 2]> {
+    let mut points: Vec<[f64; 2]> = (0..count)
+        .map(|k| TAU * f64::from(k) / f64::from(count))
+        .map(|a| [a.cos(), a.sin()])
+        .collect();
+    if clockwise {
+        points.reverse();
+    }
+    points
+}
+
+/// The scroll of `profile` at z = 4, its centre's ρ by the law `centre` and its scale by
+/// `scale`, turned from 0 to `to`, added to `graph`.
+fn add_scroll(graph: &mut Graph, profile: Profile, [centre, scale]: [Law; 2], to: f64) -> NodeId {
+    let laws = [centre, scale].map(|law| graph.add(Node::Law(law)).unwrap());
+    let angles = [Value::Number(0.0), Value::Number(to)];
+    graph.add(Node::Scroll(Scroll::new(profile, laws, 4.0, angles, 1.5))).unwrap()
+}
+
+/// One of M1's volute's scrolls (tests/acceptance.rs), added to `graph`: a 24-gon of radius
+/// 1, its centre at ρ 46 to 54, scaled from `scale[0]` to `scale[1]`, at z = 4, turned from
+/// 0 to 1.9π.
+fn add_m1_scroll(graph: &mut Graph, [from, to]: [f64; 2], clockwise: bool) -> NodeId {
+    let laws = [Law::linear(46.0, 54.0), Law::linear(from, to)];
+    add_scroll(graph, Profile::Polygon(gon(24, clockwise)), laws, 1.9 * PI)
+}
+
+/// M1's outer scroll, scaled 7 to 12, its profile anticlockwise, and its passage, 4 to 9,
+/// clockwise, are each a closed solid of 26 faces, the 24 sides and the two ends, of the
+/// volume Pappus's theorem gives: the 24-gon's area A₀ = 12 sin(π/12) at ρc, scaled by s²,
+/// turned 1.9π, so A₀ · 1.9π · ∫₀¹ s² ρc dt, the integral 4680 and 2260 exactly. Its
+/// triangulation's inscribed polygons leave it a little under, and above zero only if its
+/// faces point out, so that a profile left anticlockwise fails the first.
+#[test]
+fn m1_s_scrolls_are_closed_solids_of_their_volume() {
+    for (scale, integral, clockwise) in [([7.0, 12.0], 4680.0, false), ([4.0, 9.0], 2260.0, true)] {
+        let mut graph = Graph::new();
+        let root = add_m1_scroll(&mut graph, scale, clockwise);
+        let mesh = one_solid_at(&graph, root, Unit::Millimetre, 26, SCROLL_MESH_TOLERANCE);
+        let exact = 12.0 * (PI / 12.0).sin() * 1.9 * PI * integral;
+        let found = signed_volume(&mesh);
+        assert!(found > 0.0, "volume {found}: the solid is turned inside out");
+        assert!((found - exact).abs() < 0.01 * exact, "volume {found}, exactly {exact}");
+    }
+}
+
+/// The field of the scroll of the polygon `profile` at z = 4 turned from 0 to `range`, at a
+/// point `p` within its turn: s times the profile's distance in the point's half-plane, at
+/// the angle's fraction t of the way, as stampino's scroll has it within its turn, away from
+/// its ends. A point a rounding before the start reads as at it.
+fn scroll_field(p: [f64; 3], profile: &[[f64; 2]], [centre, scale]: [&Law; 2], range: f64) -> f64 {
+    let alpha = p[1].atan2(p[0]).rem_euclid(TAU);
+    let alpha = if alpha > 0.5 * (range + TAU) { alpha - TAU } else { alpha };
+    let t = (alpha / range).clamp(0.0, 1.0);
+    let at = |law: &Law| {
+        let (a, b) = (law.knots()[0], law.knots()[law.knots().len() - 1]);
+        stampino::law::value::<f64>(law, a + t * (b - a)).unwrap()
+    };
+    let (rho, s) = (at(centre), at(scale));
+    s * stampino::sdf::polygon([(p[0].hypot(p[1]) - rho) / s, (p[2] - 4.0) / s], profile)
+}
+
+/// The largest |field| of a scroll of a polygon on the side faces of `brep`, each sampled
+/// at 17 × 1025 parameters, between the points it was fitted through: the ends, planes, are
+/// left out.
+fn worst_on_sides(brep: &Brep, profile: &[[f64; 2]], laws: [&Law; 2], range: f64) -> f64 {
+    let mut worst: f64 = 0.0;
+    for face in shell(&brep.solids()[0]).face_iter() {
+        let Surface::BSplineSurface(surface) = face.oriented_surface() else { continue };
+        for i in 0..=16 {
+            for j in 0..=1024 {
+                let p = surface.subs(f64::from(i) / 16.0, f64::from(j) / 1024.0);
+                worst = worst.max(scroll_field([p.x, p.y, p.z], profile, laws, range).abs());
+            }
+        }
+    }
+    worst
+}
+
+/// M1's outer scroll's sides lie on its zero set between the points they were fitted
+/// through, within 10⁻⁴ mm: the sides' error, measured 2026-10-28, is about 1.4 × 10⁻⁴ mm at
+/// 65 points along the turn and 8.9 × 10⁻⁶ mm at 129, and the scroll is fitted at 123,
+/// 1.07 × 10⁻⁵ mm (2026-10-29). The field is evaluated from the scroll's definition, not
+/// from the points the sides were fitted through.
+#[test]
+fn a_scroll_s_sides_lie_on_its_zero_set() {
+    let mut graph = Graph::new();
+    let root = add_m1_scroll(&mut graph, [7.0, 12.0], false);
+    let brep = brep(&graph, root, Unit::Millimetre).unwrap();
+    let laws = [Law::linear(46.0, 54.0), Law::linear(7.0, 12.0)];
+    let worst = worst_on_sides(&brep, &gon(24, false), [&laws[0], &laws[1]], 1.9 * PI);
+    assert!(worst < FIT_TOLERANCE, "a side lies {worst} from the zero set");
+}
+
+/// A scroll whose centre's law bends at t = 1/2, from ρ 46 up to 52 and back to 48, is cut
+/// there: its sides lie on its zero set within 10⁻⁴ mm, which a side fitted across the bend
+/// does not, checked first; then it is a closed solid of 24 × 2 sides and the two ends.
+#[test]
+fn a_scroll_is_cut_where_its_laws_bend() {
+    let centre = Law::new(1, vec![0.0, 0.0, 0.5, 1.0, 1.0], vec![46.0, 52.0, 48.0], vec![1.0; 3]);
+    let scale = Law::linear(7.0, 12.0);
+    let mut graph = Graph::new();
+    let laws = [centre.clone(), scale.clone()];
+    let root = add_scroll(&mut graph, Profile::Polygon(gon(24, false)), laws, 1.9 * PI);
+    let brep = brep(&graph, root, Unit::Millimetre).unwrap();
+    let worst = worst_on_sides(&brep, &gon(24, false), [&centre, &scale], 1.9 * PI);
+    assert!(worst < FIT_TOLERANCE, "a side lies {worst} from the zero set");
+    one_solid_at(&graph, root, Unit::Millimetre, 50, SCROLL_MESH_TOLERANCE);
+}
+
+/// A circle of radius 1 scaled by 2 at ρ 10, turned half a turn each way round, is a closed
+/// solid of six faces, the circle's four quarters and the two ends, of volume
+/// π · 2² · 10 · π by Pappus's theorem, a little under it for the triangulation's inscribed
+/// polygons, and above zero only if its faces point out.
+#[test]
+fn a_curve_s_scroll_is_its_circle_turned() {
+    for clockwise in [false, true] {
+        let mut graph = Graph::new();
+        let circle = add_circle(&mut graph, [0.0, 0.0], 1.0, clockwise);
+        let laws = [Law::constant(10.0), Law::constant(2.0)];
+        let root = add_scroll(&mut graph, Profile::Curve(circle), laws, PI);
+        let mesh = one_solid(&graph, root, Unit::Millimetre, 6);
+        let (found, exact) = (signed_volume(&mesh), PI * 4.0 * 10.0 * PI);
+        assert!(found > 0.0, "volume {found}: the solid is turned inside out");
+        assert!((found - exact).abs() < 0.01 * exact, "volume {found}, exactly {exact}");
+    }
+}
+
+/// A full turn whose ends meet, the circle of [`a_curve_s_scroll_is_its_circle_turned`]
+/// turned 2π, is a closed solid of its four quarters, each cut at the half turn, truck
+/// having no edge from a vertex to itself, without ends, of volume π · 2² · 10 · 2π; one
+/// whose centre moves, M1's outer scroll's laws, ends elsewhere and is refused.
+#[test]
+fn a_full_turn_closes_on_itself_or_is_refused() {
+    let mut graph = Graph::new();
+    let circle = add_circle(&mut graph, [0.0, 0.0], 1.0, false);
+    let laws = [Law::constant(10.0), Law::constant(2.0)];
+    let root = add_scroll(&mut graph, Profile::Curve(circle), laws, TAU);
+    let mesh = one_solid(&graph, root, Unit::Millimetre, 8);
+    let (found, exact) = (signed_volume(&mesh), PI * 4.0 * 10.0 * TAU);
+    assert!(found > 0.0 && (found - exact).abs() < 0.01 * exact, "volume {found}, {exact}");
+    let laws = [Law::linear(46.0, 54.0), Law::linear(7.0, 12.0)];
+    let root = add_scroll(&mut graph, Profile::Polygon(gon(24, false)), laws, TAU);
+    let refused = brep(&graph, root, Unit::Millimetre).err();
+    assert_eq!(refused, Some(BrepError::Profile { node: root, problem: ProfileProblem::Seam }));
+}
+
+/// A scroll no B-rep is built from is refused, named, with what it does: one reaching past
+/// the z axis, a circle of radius 2 about ρ 1; one whose scale falls from 1 to −1; and one
+/// whose profile crosses itself.
+#[test]
+fn a_scroll_with_no_b_rep_is_refused_by_name() {
+    let mut graph = Graph::new();
+    let mut refused = |profile: Vec<[f64; 2]>, laws: [Law; 2]| {
+        let root = add_scroll(&mut graph, Profile::Polygon(profile), laws, PI);
+        (root, brep(&graph, root, Unit::Millimetre).err())
+    };
+    let profile = |node, problem| Some(BrepError::Profile { node, problem });
+    let (node, error) = refused(gon(24, false), [Law::constant(1.0), Law::constant(2.0)]);
+    assert_eq!(error, profile(node, ProfileProblem::Touch));
+    let (node, error) = refused(gon(24, false), [Law::constant(10.0), Law::linear(1.0, -1.0)]);
+    assert_eq!(error, profile(node, ProfileProblem::Scale));
+    let bow = vec![[0.0, 0.0], [1.0, 1.0], [1.0, 0.0], [0.0, 1.0]];
+    let (node, error) = refused(bow, [Law::constant(10.0), Law::constant(1.0)]);
+    assert_eq!(error, profile(node, ProfileProblem::Crossing));
+}
+
+/// A scroll whose sides are fitted through 2²⁰ points, the most a B-rep is, is built in
+/// time, 0.58 s measured alone (2026-10-29): a 4096-gon turned 126.5π/64, 128 points along
+/// each of its 4096 sides of two across. One more side passes the limit and is refused,
+/// named, before anything is built.
+#[test]
+fn a_scroll_at_the_limit_of_points_is_built_in_time() {
+    let laws = || [Law::linear(46.0, 54.0), Law::linear(7.0, 12.0)];
+    let range = 126.5 * PI / 64.0;
+    let mut graph = Graph::new();
+    let root = add_scroll(&mut graph, Profile::Polygon(gon(4096, false)), laws(), range);
+    let started = std::time::Instant::now();
+    let built = brep(&graph, root, Unit::Millimetre);
+    let took = started.elapsed();
+    assert!(built.is_ok(), "refused: {:?}", built.err());
+    assert!(took.as_secs_f64() < 3.0, "built in {took:?}");
+    let root = add_scroll(&mut graph, Profile::Polygon(gon(4097, false)), laws(), range);
+    let refused = brep(&graph, root, Unit::Millimetre).err();
+    assert_eq!(refused, Some(BrepError::TooManyPoints { node: root, limit: 1 << 20 }));
 }

@@ -9,7 +9,21 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: brodo's pin raised to v0.6.0 and its changes followed (below): a grid's
+- **Done**: writing's fifth unit (M2, W5; ADR-0030, amended): a scroll is built as one
+  solid, its sides fitted through points of its definition, a face for each edge or knot
+  span and each piece of the turn between its laws' knots, a point at least every π/64 of
+  turn; its ends planes on the sides' edges; a full turn cut at its half and, its ends
+  meeting, closed on itself. A B-rep's faces are fitted through at most 2²⁰ points,
+  counted first (`BrepError::TooManyPoints`), and an interpolation's elimination is
+  recorded once for each number of points and replayed, the same bits: a blade's STEP the
+  same bytes, and a scroll at the limit built in 0.58 s, 7.9 s before (2026-10-29). Its
+  tests: M1's outer scroll and its passage, closed, 26 faces, within 1 % of Pappus's
+  volumes, one each way round; the outer scroll's sides within 1.07 × 10⁻⁵ mm of its zero
+  set, and a law bending at t = 1/2 cut there; a circle turned half a turn each way round;
+  a full turn closed, one not meeting refused; the axis, a scale below zero and a crossing
+  refused; the limit; OpenCASCADE reading the outer scroll as one valid solid of 26 named
+  faces, 86761.4 against 86761.45 (2026-10-29). Thirteen breaks, each failing where its
+  spec says. Before it, brodo's pin raised to v0.6.0 and its changes followed (below): a grid's
   values written through `Grid::par_update_leaves` and `Grid::set_tile`; Hermite data
   written with metadata of its own, `Sdf::hermite_meta`, the SDF's without `sdf.version`
   and named `hermite` (ADR-0020, amended). Its tests: that metadata against the SDF's, the
@@ -80,15 +94,17 @@ History is in git.
   (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
-- **Next**: writing's fifth unit (M2, W5), the scroll, M1's volute. M1's impeller's blades and hub,
-  a thickening and a revolution along the axis, are written already.
+- **Next**: Q7's spike, a Boolean of B-reps for M1's volute, which a difference needs, run
+  when the human asks (PLANNING.md §3); STEP reading (M2) does not wait on it. M1's
+  impeller and the volute's two scrolls are written already.
   - A revolution leaving the axis at a cone's apex is refused, not built: truck writes the
     apex's faces with a point for an edge, and OpenCASCADE reads them short (ADR-0030). The
   representability flags moved to M3, with the first SDF-only node (ADR-0013).
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
-- **brodo** (checked 2026-10-28): pinned at its tag v0.6.0, commit `b6e5342`, its `HEAD`,
-  closing its P5, colino's milestone (its CHANGELOG 0.6.0). What its breaking changes did
+- **brodo** (checked 2026-10-29): pinned at its tag v0.6.0, commit `b6e5342`; its `HEAD`
+  is `c120a23`, which splits OpenVDB from its P6 into a P7 of its own in its ROADMAP and
+  ARCHITECTURE, and bears nothing on stampino. v0.6.0 closes its P5, colino's milestone (its CHANGELOG 0.6.0). What its breaking changes did
   to stampino, measured by building and testing against it (2026-10-28):
   - `Grid::parts_mut` removed: the evaluator's four updates of a grid, in `csg.rs` and
     `raster.rs`, now go through `Grid::par_update_leaves` and `Grid::set_tile`; breaks of
@@ -129,6 +145,8 @@ History is in git.
   - An error brodo raises while a node's grid is built does not name the node
     (ARCHITECTURE.md §7): no test makes brodo fail there yet.
   - A profile that crosses itself is not refused, and its distances are then not exact.
+  - A scroll's B-rep checks the axis and the scale at the points its faces are fitted
+    through: a scroll reaching the axis, or scaled to zero, between two of them is built.
   - A B-rep's check of a pattern's count against the limit, which keeps the walk's stack
     within it, is shown by no test: the count of solids refuses the same patterns after.
     A break removing both builds 1025 solids, 4.8 GB at most (2026-10-28).
@@ -146,7 +164,13 @@ History is in git.
   - The impeller's cache file was first read back in a test of the gate, its Hermite
     data's time not measured first: 112 s in the dev profile, past the 10 s a binary may
     take; its checks moved into the ignored test that writes the file.
-- **Units since the last retrospective**: 1 (at most 5)
+  - W5's plan put the scroll at the limit of points at about 5 s in the dev profile; it
+    took 7.9 s, and the elimination was recorded and replayed instead.
+  - W5's plan had a full turn built of one piece; truck refused its edge from a vertex to
+    itself, and a full turn is cut at its half.
+  - M1's scrolls were triangulated at the tests' 0.01 without a smaller case first: 88 s
+    and 15.7 GB; triangulated at 0.1 since, measured first.
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 
@@ -198,7 +222,8 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
   - [x] W4a: the cylinder, exact (ADR-0030)
   - [x] W4b: a polygon's extrusion and revolution, exact (ADR-0030)
   - [x] W4c: curve profiles, exact (ADR-0030)
-  - [ ] W5: the scroll; a difference needs a Boolean, put to the owner then
+  - [x] W5: the scroll, its sides fitted, its ends exact (ADR-0030)
+  - [ ] W6: the difference, M1's volute, once Q7 is answered
 - [ ] Retrospective and refactoring (PLANNING.md §7)
 - [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
 - [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
@@ -231,6 +256,7 @@ implementation (PLANNING.md §2).
 | # | Question | Current proposal | Answered by |
 | :--- | :--- | :--- | :--- |
 | Q3 | After which operations is the SDF redistanced? | a policy per kind of operation | a spike, before offset and smoothing |
+| Q7 | How is a difference of B-reps built, M1's volute a scroll less a scroll and a cylinder? | a Boolean of truck's or of another permissively licensed kernel, measured on the volute | a spike, before W6 |
 
 Q1 (where stampino lives) is answered: its own repository (ADR-0011); Q2 (the B-rep and
 STEP): truck writes, OpenCASCADE run as a program reads (ADR-0030, the truck spikes); Q4 (the expression

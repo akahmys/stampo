@@ -39,6 +39,15 @@ pub enum BrepError {
         /// The most solids a B-rep is built of.
         limit: usize,
     },
+    /// The B-rep has more points to fit its faces through than it is built from, counted
+    /// before any is built; the node is the one whose points pass the limit.
+    #[error("node {node}: more than {limit} points to fit its faces through")]
+    TooManyPoints {
+        /// The node.
+        node: NodeId,
+        /// The most points a B-rep's faces are fitted through.
+        limit: usize,
+    },
     /// truck refused the knots and control points of the node's curve, which the graph has
     /// checked.
     #[error("node {node}: truck refused its curve's knots and control points")]
@@ -87,7 +96,15 @@ pub enum ProfileProblem {
     #[error("leaves the z axis at a cone's apex")]
     Apex,
     /// A revolution's polygon meets the z axis at a lone vertex, or along more than one
-    /// run of edges.
-    #[error("meets the z axis other than along one run of edges")]
+    /// run of edges; a scroll's profile reaches it, or crosses it, at a point its faces are
+    /// fitted through.
+    #[error("meets the z axis where no B-rep of it is built")]
     Touch,
+    /// A scroll's profile is scaled by a law not above zero at a point along the turn its
+    /// faces are fitted through.
+    #[error("is scaled by a value not above zero")]
+    Scale,
+    /// A scroll's profile turns a full turn and ends other than where it starts.
+    #[error("ends its full turn other than where it starts")]
+    Seam,
 }

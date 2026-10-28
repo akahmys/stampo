@@ -10,9 +10,7 @@ use std::f64::consts::PI;
 use stampino::curve::Search;
 use stampino::surface::Ruled;
 use stampino_param::{Graph, Law, Node, NodeId, Thickening};
-use truck_modeling::{
-    BSplineSurface, Curve, Edge, Face, Point3, Shell, Solid, Surface, Vertex, Wire,
-};
+use truck_modeling::{Edge, Face, Point3, Shell, Solid, Vertex, Wire};
 
 use crate::error::BrepError;
 use crate::fit;
@@ -27,6 +25,11 @@ const ALONG: usize = 33;
 
 /// Points across a quarter.
 const QUARTER: usize = (ACROSS - 1) / 4 + 1;
+
+/// The points the patches are fitted through: the two sheets and eight quarters of tube,
+/// then at each end four quarters of half-cylinder and twelve quadrilaterals of sphere.
+pub(crate) const POINTS: usize =
+    2 * ACROSS * ALONG + 8 * QUARTER * ALONG + 2 * (4 * ACROSS * QUARTER + 12 * QUARTER * QUARTER);
 
 /// Two points of a patch's boundary closer than this, in the sum of the coordinates'
 /// differences, are one point.
@@ -195,11 +198,13 @@ fn patches<'a>(blade: &'a Blade<'_>) -> Vec<Patch<'a>> {
     out
 }
 
-/// The vertices and edges made so far, found again by their points.
+/// The vertices and edges made so far, found again by their points, and the eliminations
+/// they and the faces are fitted by.
 #[derive(Default)]
 struct Net {
     vertices: Vec<(Point3, Vertex)>,
     edges: Vec<(Vec<Point3>, Edge)>,
+    fits: fit::Fits,
 }
 
 fn near(a: Point3, b: Point3) -> bool {
@@ -224,7 +229,6 @@ impl Net {
     /// The edge through `points`, made or found forwards or backwards; `points` becomes
     /// the edge's own, so that the faces beside it are fitted through the same points.
     fn edge(&mut self, node: NodeId, points: &mut [Point3]) -> Result<Edge, BrepError> {
-        let fit_error = BrepError::Fit { node };
         let [first, middle, last] = marks(points).ok_or(BrepError::Fit { node })?;
         for (q, edge) in &self.edges {
             let Some([q0, qm, q1]) = marks(q).filter(|_| q.len() == points.len()) else {
@@ -247,9 +251,7 @@ impl Net {
         if let Some(p) = points.last_mut() {
             *p = p1;
         }
-        let curve = fit::curve(points).ok_or(fit_error)?;
-        let edge = Edge::try_new(&v0, &v1, Curve::BSplineCurve(curve))
-            .map_err(|e| BrepError::Topology { node, source: e.into() })?;
+        let edge = self.fits.edge(node, &v0, &v1, points)?;
         self.edges.push((points.to_vec(), edge.clone()));
         Ok(edge)
     }
@@ -310,9 +312,7 @@ fn face(node: NodeId, net: &mut Net, mut grid: Vec<Vec<Point3>>) -> Result<Face,
     if let Some(row) = grid.first_mut() {
         row.iter_mut().zip(left.iter().rev()).for_each(|(p, q)| *p = *q);
     }
-    let surface: BSplineSurface<Point3> = fit::surface(&grid).ok_or_else(fit_error)?;
-    Face::try_new(vec![wire], Surface::BSplineSurface(surface))
-        .map_err(|e| BrepError::Topology { node, source: e.into() })
+    net.fits.face(node, wire, &grid)
 }
 
 /// The thickening `node` as a solid in millimetres, its points multiplied by `scale`, and

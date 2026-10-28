@@ -54,3 +54,8 @@ The version run is 7.9.3, Homebrew's bottle for arm64 macOS 27, installed on 202
   for its edge there, is read about 3 × 10⁻⁴ short in area: a disc's third of radius 1,
   1.04688 against π/3, and the volume of a solid with such faces short with it (7.9.3,
   2026-10-28, W4b's probe; ADR-0030). The same disc closed by a plane reads exact.
+- A solid of B-spline faces fitted through points and planes bounded by fitted B-spline
+  edges, M1's outer scroll as truck writes it, is read as valid, with no free edge and no
+  face reported turned over, its volume the exact one to its print's six figures, 86761.4
+  against 86761.45 (7.9.3, 2026-10-29,
+  `crates/stampino-brep/tests/occt.rs`).

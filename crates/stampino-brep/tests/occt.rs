@@ -1,5 +1,5 @@
-//! The plate's, a pattern's, a cylinder's, and extrusions' and revolutions' of polygons and
-//! curves STEP read by another program: OpenCASCADE's DRAWEXE, run, its source never read (AGENTS.md S1;
+//! The plate's, a pattern's, a cylinder's, extrusions' and revolutions' of polygons and
+//! curves, and M1's outer scroll's STEP read by another program: OpenCASCADE's DRAWEXE, run, its source never read (AGENTS.md S1;
 //! ADR-0030). The user installs it; without it the test is ignored.
 
 use std::f64::consts::PI;
@@ -9,7 +9,7 @@ use stampino::Unit;
 use stampino_brep::brep;
 use stampino_param::{
     CircularPattern, Curve, Cylinder, Extrusion, Graph, Law, MeridionalMap, Node, NodeId, OnMap,
-    Profile, Revolution, Ruled, Thickening,
+    Profile, Revolution, Ruled, Scroll, Thickening, Value,
 };
 
 /// m′ from ρ = 1.5 to 6 on a disc: ln 4.
@@ -179,4 +179,27 @@ fn opencascade_reads_curve_profiles() {
         assert_eq!(counts, [1, faces, 1, 0, faces], "{stem}: valid, faces, solids, free, names");
         assert!((volume - exact).abs() < tolerance, "{stem}: volume {volume}, exactly {exact}");
     }
+}
+
+/// OpenCASCADE reads M1's outer scroll (tests/acceptance.rs), a 24-gon of radius 1 at ρ 46
+/// to 54 scaled 7 to 12, at z = 4, turned 0 to 1.9π, as one valid solid of 26 named faces
+/// with no free edge, of the volume Pappus's theorem gives, A₀ · 1.9π · 4680 with
+/// A₀ = 12 sin(π/12) (tests/write.rs), within 10⁻⁴ of it: its sides lie within 10⁻⁴ mm of
+/// the zero set, on an area of about 2 × 10⁴ mm², and only the volume's print, six figures,
+/// separates them (86761.4, measured 2026-10-29), no face reported turned over.
+#[test]
+#[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
+fn opencascade_reads_a_scroll() {
+    let gon: Vec<[f64; 2]> =
+        (0..24_u32).map(|k| f64::from(k) * PI / 12.0).map(|a| [a.cos(), a.sin()]).collect();
+    let mut graph = Graph::new();
+    let laws = [Law::linear(46.0, 54.0), Law::linear(7.0, 12.0)]
+        .map(|law| graph.add(Node::Law(law)).unwrap());
+    let angles = [Value::Number(0.0), Value::Number(1.9 * PI)];
+    let scroll = Scroll::new(Profile::Polygon(gon), laws, 4.0, angles, 1.5);
+    let root = graph.add(Node::Scroll(scroll)).unwrap();
+    let (counts, volume) = read(&graph, root, "scroll");
+    assert_eq!(counts, [1, 26, 1, 0, 26], "valid, faces, solids, free wires, names");
+    let exact = 12.0 * (PI / 12.0).sin() * 1.9 * PI * 4680.0;
+    assert!((volume / exact - 1.0).abs() < 1e-4, "volume {volume}, exactly {exact}");
 }

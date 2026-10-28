@@ -358,7 +358,11 @@ its shell. Its solids are the shape instances the root reaches, as evaluation ta
 (§4.1): a union's operands and a composite's root at its angle, a pattern's copies of its
 operand at theirs, each
 distinct instance once, ordered by node and then by angle, at most 1024 of them, counted
-before any is built (`BrepError::TooMany`, naming the pattern whose copies pass it). A
+before any is built (`BrepError::TooMany`, naming the pattern whose copies pass it). Its
+faces are fitted through at most 2²⁰ points, each node's once, counted before any is built
+too (`BrepError::TooManyPoints`, naming the node whose points pass it); an interpolation's
+matrix depends on its number of points alone, so its elimination is recorded once for each
+number and replayed on each set of points, the same bits as eliminating with them. A
 node's solid is built once and each copy turned from it, its control points mapped by the
 turn; the angles are `stampino::copy_angle`'s, public so that they are the SDF's bit for
 bit. A face's name does not say which composite it lies in, as a voxel's source does not
@@ -376,7 +380,14 @@ top. A revolution, its profile clockwise in (ρ, z), is the plane attached to it
 full turn, three faces for each edge, if it is clear of the axis, as a curve always is; if
 a polygon lies along the axis for one run of edges, it is turned without that run and the
 two edges from it, perpendicular to the axis, whose discs are planes closing the two
-circles left open. Each is wound so, whichever way its profile runs, a polygon by the sign
+circles left open. A scroll, its profile clockwise in (ρ, z), is turned from its first
+angle to its last: its sides are fitted through points of its definition (§4.1), a face
+for each edge or knot span and each piece of the turn between t = 0, 1 and its laws'
+knots inside, where a law may bend, a point at least every π/64 of turn and five along a
+piece, each edge made once from where it lies; its ends are planes attached to the sides'
+edges there. Its faces are the sides, numbered as the SDF's, each's pieces in turn, then
+the start and the end. A full turn is cut at its half too, and has no ends if they meet
+within 10⁻⁹ mm, its last sides sharing its first's edges. Each is wound so, whichever way its profile runs, a polygon by the sign
 of its area and a curve by the SDF's turn (§4.1), because a solid wound the other way is
 closed too, turned inside out. A profile crossing itself is found by sweeping a line
 across its edges (Shamos and Hoey), a curve's across the polygon through the SDF's samples
@@ -385,7 +396,10 @@ from a vertex to itself, so a face meeting the axis at a point would be written 
 point for its edge, which OpenCASCADE reads short in area: a revolution leaving the axis
 at a cone's apex or meeting it otherwise, and a profile crossing itself, which the even-odd
 rule of §4.1 fills but no face bounds, are refused by `BrepError::Profile`, naming the node
-and what its profile does. Any other node
+and what its profile does; so are a scroll reaching the axis or scaled by a value not above
+zero at a point its faces are fitted through, which may miss one between them, and a full
+turn whose ends do not meet. A difference needs a Boolean of B-reps, an open question
+(ROADMAP.md §3, Q7). Any other node
 it reaches is refused by
 `BrepError::Unsupported`, naming it, until it is built (ROADMAP.md, M2).
 

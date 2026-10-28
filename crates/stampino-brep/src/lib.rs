@@ -19,6 +19,7 @@ mod fit;
 mod instance;
 mod profile;
 mod revolution;
+mod scroll;
 mod step;
 mod vector;
 
@@ -74,15 +75,29 @@ impl Brep {
 /// # Errors
 ///
 /// [`BrepError::Unsupported`] for a node not built as a B-rep yet, [`BrepError::TooMany`]
-/// past the most solids a B-rep is built of, counted before any is built, and the errors in
+/// past the most solids a B-rep is built of and [`BrepError::TooManyPoints`] past the most
+/// points its faces are fitted through, each node's once, both counted before any is built,
+/// and the errors in
 /// evaluating its geometry, fitting its faces and joining them as a solid, each naming the
 /// node.
 pub fn brep(graph: &Graph, root: NodeId, unit: Unit) -> Result<Brep, BrepError> {
     // 1 mm is 1e-3 m: the factor is exactly 1 for the millimetre.
     let scale = unit.metres() * 1000.0;
+    let instances = instance::instances(graph, root)?;
+    let mut fitted: usize = 0;
+    let mut last = None;
+    for (node, _) in &instances {
+        if last != Some(*node) {
+            fitted = fitted.saturating_add(points(graph, *node)?);
+            if fitted > MAX_POINTS {
+                return Err(BrepError::TooManyPoints { node: *node, limit: MAX_POINTS });
+            }
+            last = Some(*node);
+        }
+    }
     let mut built: Option<(NodeId, Solid)> = None;
     let (mut solids, mut faces, mut copy) = (Vec::new(), Vec::new(), 0);
-    for (node, bits) in instance::instances(graph, root)? {
+    for (node, bits) in instances {
         let base = match built {
             Some((id, ref solid)) if id == node => solid,
             _ => {
@@ -131,6 +146,7 @@ fn solid(graph: &Graph, node: NodeId, scale: f64) -> Result<Solid, BrepError> {
         Node::Cylinder(cylinder) => cylinder::solid(graph, node, cylinder, scale),
         Node::Extrusion(extrusion) => extrusion::solid(graph, node, extrusion, scale),
         Node::Revolution(revolution) => revolution::solid(graph, node, revolution, scale),
+        Node::Scroll(scroll) => scroll::solid(graph, node, scroll, scale),
         Node::Union(_)
         | Node::CircularPattern(_)
         | Node::Curve(_)
@@ -141,9 +157,36 @@ fn solid(graph: &Graph, node: NodeId, scale: f64) -> Result<Solid, BrepError> {
         | Node::Parameter(_)
         | Node::Formula(_)
         | Node::Composite(_)
-        | Node::Difference(_)
-        | Node::Scroll(_) => Err(BrepError::Unsupported { node }),
+        | Node::Difference(_) => Err(BrepError::Unsupported { node }),
     }
+}
+
+/// The most points a B-rep's faces are fitted through: 2²⁰, about 5 s to fit in the dev
+/// profile at a scroll's 128 points along a piece of its turn, the most it takes, at about
+/// 5 µs a point (1.30 ms for a side of 2 × 129, measured 2026-10-28).
+const MAX_POINTS: usize = 1 << 20;
+
+/// The number of points the faces of the shape `node` are fitted through: none for a shape
+/// whose faces are exact.
+fn points(graph: &Graph, node: NodeId) -> Result<usize, BrepError> {
+    Ok(match graph.get(node)? {
+        Node::Thickening(_) => blade::POINTS,
+        Node::Scroll(scroll) => scroll::points(graph, node, scroll)?,
+        Node::Cylinder(_)
+        | Node::Extrusion(_)
+        | Node::Revolution(_)
+        | Node::Union(_)
+        | Node::CircularPattern(_)
+        | Node::Curve(_)
+        | Node::Law(_)
+        | Node::MeridionalMap(_)
+        | Node::OnMap(_)
+        | Node::Ruled(_)
+        | Node::Parameter(_)
+        | Node::Formula(_)
+        | Node::Composite(_)
+        | Node::Difference(_) => 0,
+    })
 }
 
 /// `solid` turned about z by `angle`, anticlockwise seen from +z, as evaluation turns a

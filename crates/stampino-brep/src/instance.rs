@@ -28,7 +28,11 @@ pub(crate) fn instances(graph: &Graph, root: NodeId) -> Result<BTreeSet<Instance
             continue;
         }
         match graph.get(id)? {
-            Node::Thickening(_) | Node::Cylinder(_) | Node::Extrusion(_) | Node::Revolution(_) => {
+            Node::Thickening(_)
+            | Node::Cylinder(_)
+            | Node::Extrusion(_)
+            | Node::Revolution(_)
+            | Node::Scroll(_) => {
                 shapes.insert((id, bits));
                 if shapes.len() > MAX_SOLIDS {
                     return Err(too_many(by));
@@ -56,8 +60,7 @@ pub(crate) fn instances(graph: &Graph, root: NodeId) -> Result<BTreeSet<Instance
             | Node::Ruled(_)
             | Node::Parameter(_)
             | Node::Formula(_)
-            | Node::Difference(_)
-            | Node::Scroll(_) => return Err(BrepError::Unsupported { node: id }),
+            | Node::Difference(_) => return Err(BrepError::Unsupported { node: id }),
         }
     }
     Ok(shapes)

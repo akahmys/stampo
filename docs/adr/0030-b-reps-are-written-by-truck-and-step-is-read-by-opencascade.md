@@ -216,3 +216,38 @@ The human decided (2026-10-28) that a profile crossing itself is found by sweepi
 across its edges (Shamos and Hoey), in place of every pair of edges tried, a curve's
 across the polygon through the samples that give the SDF its turn: a crossing between two
 samples may be missed. 100 000 vertices are checked in 15 ms (2026-10-28).
+
+## Amendment (2026-10-29, scrolls)
+
+A scroll's profile turns while its centre and its scale change with the angle, which no
+sweep of truck's makes exactly, so its sides are fitted, as decision 1 above has it. W5's
+probes (2026-10-28, a copy of the workspace) measured M1's outer scroll's side, a 24-gon's
+edge from ρ 46 to 54 scaled 7 to 12 turned 1.9π, fitted through points along the turn
+against its definition: 3.6 × 10⁻² mm at 17 points, 2.26 × 10⁻³ at 33, 1.42 × 10⁻⁴ at 65,
+8.9 × 10⁻⁶ at 129, a circle's span the same at 9 points across or 17. truck's
+`builder::try_attach_plane` finds its plane from the edges' control points (truck-modeling
+0.6.0, `src/builder.rs` and `src/geom_impls.rs`, read in its source), which a scroll's end's
+fitted edges keep in the end's half-plane.
+
+The human decided (2026-10-29):
+
+1. A point at least every π/64 of turn along a piece, and five: M1's at 123 points,
+   1.07 × 10⁻⁵ mm from its zero set (measured 2026-10-29).
+2. A full turn whose ends meet within 10⁻⁹ mm is closed on itself, without ends; one whose
+   ends do not meet is refused.
+3. A point the faces are fitted through on the axis or past it is refused, as is a scale
+   not above zero there; both may miss one between the points.
+4. The turn is cut at each knot inside its laws' domains, where a law may bend.
+5. A B-rep's faces are fitted through at most 2²⁰ points, counted before any is built.
+6. A difference, M1's volute, needs a Boolean of B-reps: an open question, Q7, answered by
+   a spike.
+
+Built (2026-10-29), two things the plan did not hold, put to the human before the commit:
+a full turn is cut at its half too, truck having no edge from a vertex to itself
+(`Error::SameVertex`, met building one piece); and the interpolation's Gauss–Jordan
+elimination, the same matrix for each number of points, is recorded once for each number
+and replayed on each set of points, the same operations in the same order, so the same
+bits (a blade's STEP the same bytes; a test against eliminating each time). A scroll at the
+limit, a 4096-gon turned 126.5π/64 through 2²⁰ points, took 7.9 s in the dev profile
+eliminating each time, and 0.58 s replaying. OpenCASCADE 7.9.3 reads M1's outer scroll as
+one valid solid of 26 faces, 86761.4 against Pappus's 86761.45 (2026-10-29).

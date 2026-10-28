@@ -27,15 +27,26 @@ pub(crate) fn polygon(
     anticlockwise: bool,
 ) -> Result<Vec<[f64; 2]>, BrepError> {
     let mut points = scaled(node, points, scale)?;
-    if crosses(&points) {
-        return Err(BrepError::Profile { node, problem: ProfileProblem::Crossing });
-    }
-    // A polygon that does not cross itself encloses an area, so the shoelace sum is not zero.
-    let twice_area: f64 = edges(&points).map(|(a, b)| a[0] * b[1] - b[0] * a[1]).sum();
-    if (twice_area > 0.0) != anticlockwise {
+    if turns_anticlockwise(node, &points)? != anticlockwise {
         points.reverse();
     }
     Ok(points)
+}
+
+/// Whether the polygon `points`, the profile of `node`, runs anticlockwise in the plane of
+/// its first coordinate across and its second up.
+///
+/// # Errors
+///
+/// [`ProfileProblem::Crossing`] for a polygon two of whose edges meet other than at the
+/// vertex two neighbours share.
+pub(crate) fn turns_anticlockwise(node: NodeId, points: &[[f64; 2]]) -> Result<bool, BrepError> {
+    if crosses(points) {
+        return Err(BrepError::Profile { node, problem: ProfileProblem::Crossing });
+    }
+    // A polygon that does not cross itself encloses an area, so the shoelace sum is not zero.
+    let twice_area: f64 = edges(points).map(|(a, b)| a[0] * b[1] - b[0] * a[1]).sum();
+    Ok(twice_area > 0.0)
 }
 
 /// The points `points` of `node`, their coordinates multiplied by `scale`.
