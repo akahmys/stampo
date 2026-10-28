@@ -1,8 +1,11 @@
 //! Hermite data beside the SDF (ARCHITECTURE.md §5.4, ADR-0020), read by brodo's format, its
-//! `docs/formats.md` §4, version 1 (brodo v0.5.0, read 2026-10-26): point v at the corner of
+//! `docs/formats.md` §4, version 1 (brodo v0.6.0, read 2026-10-28): point v at the corner of
 //! voxel v, owning its +x, +y and +z edges; a crossing's fraction its place from the edge's
 //! lower end, in [0, 1], its normal the surface's outward unit normal, its group an id into
-//! the sign grid's table; an edge with no crossing holds fraction −1.
+//! the sign grid's table; an edge with no crossing holds fraction −1. Each set is written
+//! with its own metadata, without `sdf.version`, and found by brodo's reader, which checks it
+//! whole: its fields as many leaves and tiles as its signs, no node reached twice (§4.2,
+//! rules 3 and 11).
 //!
 //! References are worked out apart from the code (TESTING.md T8): a turned cube's crossings
 //! as where a lattice edge leaves the slabs between its faces, a revolved polygon's on the
@@ -13,7 +16,9 @@ use std::error::Error;
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
 use brodo::cache::{CacheFile, to_bytes};
+use brodo::error::HermiteError;
 use brodo::hermite::{Hermite, HermiteView};
+use brodo::meta::{GridMeta, SDF_KEY};
 use stampino::{EvalError, Settings, Unit, evaluate};
 use stampino_param::{
     CircularPattern, Composite, Curve, Cylinder, Difference, Extrusion, Graph, Law, MeridionalMap,
@@ -35,7 +40,7 @@ fn settings() -> Result<Settings, EvalError> {
 }
 
 fn hermite(graph: &Graph, root: NodeId) -> Result<Hermite, BoxError> {
-    Ok(evaluate(graph, root, &settings()?)?.hermite.ok_or("no Hermite data")?)
+    hermite_at(graph, root, H)
 }
 
 /// A crossing as the set holds it.
@@ -321,11 +326,18 @@ fn blade(
     Ok((graph.add(Node::Thickening(Thickening::new(surface, law, lipschitz)))?, surface))
 }
 
-/// Hermite data at voxels of `h`.
+/// Hermite data at voxels of `h`, written as brodo's cache file with its metadata and found
+/// by brodo's reader, which checks a set whole (its formats §4.2, rules 3 and 11 among them).
 fn hermite_at(graph: &Graph, root: NodeId, h: f64) -> Result<Hermite, BoxError> {
     let settings = Settings::new(h, Settings::DEFAULT_BAND, Unit::Millimetre)?
         .with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;
-    Ok(evaluate(graph, root, &settings)?.hermite.ok_or("no Hermite data")?)
+    let sdf = evaluate(graph, root, &settings)?;
+    let meta = sdf.hermite_meta();
+    let set = sdf.hermite.ok_or("no Hermite data")?;
+    let bytes = to_bytes(&set.entries("set", &meta)?)?;
+    HermiteView::find(&CacheFile::from_bytes(&bytes)?, "set")
+        .map_err(|e| format!("brodo's reader refused the set: {e}"))?;
+    Ok(set)
 }
 
 /// A crossing's point at voxels of `h`.
@@ -491,6 +503,31 @@ fn a_scroll_has_its_sides_and_ends() -> Result<(), BoxError> {
     Ok(())
 }
 
+/// A set's metadata is the SDF's but for its name and its convention (brodo's formats §4.1):
+/// named `hermite`, without `sdf.version`, which the SDF's holds; written with the SDF's own,
+/// the set is refused as `ClaimsSdf`.
+#[test]
+fn a_set_s_metadata_is_the_sdf_s_but_its_convention() -> Result<(), BoxError> {
+    let mut graph = Graph::new();
+    let root = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 1.0)))?;
+    let sdf = evaluate(&graph, root, &settings()?)?;
+    let meta = sdf.hermite_meta();
+    assert_eq!(meta.name, "hermite");
+    assert!(sdf.meta.extra.contains_key(SDF_KEY), "the SDF states no convention");
+    let mut rest = sdf.meta.extra.clone();
+    rest.remove(SDF_KEY);
+    assert_eq!(meta.extra, rest, "free pairs other than the convention's differ");
+    let bits = |m: &GridMeta| {
+        let numbers = m.voxel_size.iter().chain(m.transform.iter().flatten());
+        (numbers.map(|x| x.to_bits()).collect::<Vec<_>>(), m.unit.clone())
+    };
+    assert_eq!(bits(&meta), bits(&sdf.meta), "the lattice or the unit differs");
+    let set = sdf.hermite.as_ref().ok_or("no Hermite data")?;
+    assert!(matches!(set.entries("set", &sdf.meta), Err(HermiteError::ClaimsSdf)));
+    set.entries("set", &meta)?;
+    Ok(())
+}
+
 /// The bytes of a set written as brodo's cache file, made in a pool of `threads` threads.
 fn written(threads: usize) -> Result<(Vec<u8>, Vec<u8>), BoxError> {
     let pool = rayon::ThreadPoolBuilder::new().num_threads(threads).build()?;
@@ -502,6 +539,7 @@ fn written(threads: usize) -> Result<(Vec<u8>, Vec<u8>), BoxError> {
         let pattern = graph.add(Node::CircularPattern(CircularPattern::new(pin, 5)))?;
         let root = graph.add(Node::Union(Union::new(vec![cylinder, pattern])))?;
         let sdf = evaluate(&graph, root, &settings()?)?;
+        let meta = sdf.hermite_meta();
         let set = sdf.hermite.ok_or("no Hermite data")?;
         let plain =
             evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)?;
@@ -511,7 +549,7 @@ fn written(threads: usize) -> Result<(Vec<u8>, Vec<u8>), BoxError> {
             frozen(&plain.grid)?.as_bytes(),
             "the SDF changed"
         );
-        Ok((to_bytes(&set.entries("set", &sdf.meta)?)?, frozen(&sdf.grid)?.as_bytes().to_vec()))
+        Ok((to_bytes(&set.entries("set", &meta)?)?, frozen(&sdf.grid)?.as_bytes().to_vec()))
     })
 }
 

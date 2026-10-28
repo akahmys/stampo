@@ -13,7 +13,10 @@ use std::error::Error;
 use std::f64::consts::PI;
 use std::sync::OnceLock;
 
+use brodo::cache::{CacheEntry, CacheFile, to_bytes};
 use brodo::frozen::freeze;
+use brodo::hermite::HermiteView;
+use brodo::meta::SDF_KEY;
 use brodo::slice::{Axis, ColorMap, Image, Slice, encode_png, render};
 use stampino::{Sdf, Settings, Unit, evaluate, surface_nets, thin_walls, write_stl};
 use stampino_param::{
@@ -272,6 +275,47 @@ fn cross_sections_keep_their_golden_pixels() -> Result<(), BoxError> {
         assert_eq!((image.width, image.height), (golden.width, golden.height), "{name}: size");
         assert!(image.rgba == golden.rgba, "{name}: pixels differ from {path}");
     }
+    Ok(())
+}
+
+/// The impeller's SDF and its Hermite data, as the entries of one brodo cache file: the SDF
+/// first, named `sdf` by brodo's SDF convention, then the set `impeller` (ADR-0020).
+fn impeller_entries() -> Result<Vec<CacheEntry>, BoxError> {
+    let (graph, root) = expanded(&RadialImpeller)?;
+    let settings = Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?
+        .with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;
+    let sdf = evaluate(&graph, root, &settings)?;
+    let set = sdf.hermite.as_ref().ok_or("no Hermite data")?;
+    let mut entries = vec![CacheEntry::new(&sdf.meta, sdf.grid.topology(), sdf.grid.field())?];
+    entries.extend(set.entries("impeller", &sdf.hermite_meta())?);
+    Ok(entries)
+}
+
+/// Writes the impeller's cache file, its SDF and its Hermite data, to
+/// `out/m1/impeller.cache` by `brodo::cache::write`, a file for other readers to be checked
+/// against (ROADMAP.md §1), and reads it back by brodo's reader: `to_bytes`'s bytes, its SDF
+/// the one evaluated without Hermite data, bit for bit, stating the SDF convention, and the
+/// set checked whole (brodo's formats §3.4, §4.2). Ignored: it writes a file, and its Hermite
+/// data takes about 110 s in the dev profile (2026-10-28).
+#[test]
+#[ignore = "needs a reader outside the repository to check out/m1/impeller.cache against"]
+fn write_the_impeller_s_cache_file() -> Result<(), BoxError> {
+    let dir = format!("{}/../../out/m1", env!("CARGO_MANIFEST_DIR"));
+    std::fs::create_dir_all(&dir)?;
+    let path = std::path::PathBuf::from(format!("{dir}/impeller.cache"));
+    let entries = impeller_entries()?;
+    brodo::cache::write(&path, &entries)?;
+    let bytes = std::fs::read(&path)?;
+    assert!(bytes == to_bytes(&entries)?, "the file is not to_bytes's");
+    let file = CacheFile::from_bytes(&bytes)?;
+    assert_eq!(file.grid_count(), 11, "the SDF and the set's ten grids");
+    let meta = file.meta(0)?;
+    assert!(meta.name == "sdf" && meta.extra.contains_key(SDF_KEY), "{meta:?}");
+    let (t, f) = file.view::<f32>(0)?.thaw()?;
+    let plain = impeller()?;
+    let frozen = freeze(plain.grid.topology(), plain.grid.field())?;
+    assert!(freeze(&t, &f)?.as_bytes() == frozen.as_bytes(), "the SDF read back differs");
+    HermiteView::find(&file, "impeller")?;
     Ok(())
 }
 

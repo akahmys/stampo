@@ -3,7 +3,6 @@
 //! sources, when kept, follow the operand chosen (§5.2).
 
 use brodo::grid::Grid;
-use brodo::parallel::par_update;
 use brodo::topology::{Location, Topology};
 use brodo::tree::TileLevel;
 
@@ -101,8 +100,7 @@ fn join_sources(
     b_sources: &Grid<u32>,
     boolean: Boolean,
 ) -> Result<(), EvalError> {
-    let (t, f) = a_sources.parts_mut();
-    par_update(t, f, |n, out| -> Result<(), EvalError> {
+    a_sources.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
         let origin = t.leaf_origin(n)?;
         let Location::Leaf(m) = a.topology().locate(origin) else {
             return Err(EvalError::SourcesApart);
@@ -118,10 +116,11 @@ fn join_sources(
         }
         Ok(())
     })?;
-    for n in t.tile_numbers() {
-        let (_, o) = t.tile(n)?;
+    let tiles: Vec<_> = a_sources.topology().tile_numbers().collect();
+    for n in tiles {
+        let (_, o) = a_sources.topology().tile(n)?;
         if boolean.takes_other(a.value_at(o)?, b.value_at(o)?) {
-            f.set_tile(t, n, b_sources.value_at(o)?)?;
+            a_sources.set_tile(n, b_sources.value_at(o)?)?;
         }
     }
     Ok(())
@@ -129,8 +128,7 @@ fn join_sources(
 
 /// At every voxel of `a`, its value and `b`'s joined by `boolean`.
 fn join_values(a: &mut Grid<f32>, b: &Grid<f32>, boolean: Boolean) -> Result<(), EvalError> {
-    let (t, f) = a.parts_mut();
-    par_update(t, f, |n, out| -> Result<(), EvalError> {
+    a.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
         match b.topology().locate(t.leaf_origin(n)?) {
             Location::Leaf(m) => {
                 let other = b.field().leaf(b.topology(), m)?;
@@ -147,10 +145,11 @@ fn join_values(a: &mut Grid<f32>, b: &Grid<f32>, boolean: Boolean) -> Result<(),
         }
         Ok(())
     })?;
-    for n in t.tile_numbers() {
-        let (_, o) = t.tile(n)?;
-        let value = boolean.value(f.tile(t, n)?, b.value_at(o)?);
-        f.set_tile(t, n, value)?;
+    let tiles: Vec<_> = a.topology().tile_numbers().collect();
+    for n in tiles {
+        let (_, o) = a.topology().tile(n)?;
+        let value = boolean.value(a.field().tile(a.topology(), n)?, b.value_at(o)?);
+        a.set_tile(n, value)?;
     }
     Ok(())
 }

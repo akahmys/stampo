@@ -81,8 +81,22 @@ pub struct Sdf {
     /// canonical format's version (`stampino.format`).
     pub meta: GridMeta,
     /// Hermite data on the SDF's topology, if the settings ask for it (ADR-0020): to write,
-    /// `Hermite::entries` with `meta` and `brodo::cache::write`.
+    /// `Hermite::entries` with [`Sdf::hermite_meta`] and `brodo::cache::write`.
     pub hermite: Option<brodo::hermite::Hermite>,
+}
+
+impl Sdf {
+    /// The metadata Hermite data on this SDF is written with (ADR-0020): the SDF's, named
+    /// `hermite`, without `sdf.version`, which brodo refuses on a Hermite set's grids
+    /// (`HermiteError::ClaimsSdf`). Its transform, the SDF's, takes point v to the corner
+    /// of voxel v, as brodo's Hermite format has it.
+    #[must_use]
+    pub fn hermite_meta(&self) -> GridMeta {
+        let mut meta = self.meta.clone();
+        "hermite".clone_into(&mut meta.name);
+        meta.extra.remove(brodo::meta::SDF_KEY);
+        meta
+    }
 }
 
 /// Evaluates the node `root` of `graph` into a narrow-band SDF and its metadata

@@ -203,3 +203,21 @@ made (2026-10-27): the plate's normals are its grown rectangle's within 10⁻⁴
 smooth, and its groups its sides and edges; the scroll's normals its closed form's, its groups
 its four sides, its start and its end; the uneven blade's normals depart from the direction to
 its surface's nearest point, by the thickness's change.
+
+## Amendment (2026-10-28, a set's metadata of its own)
+
+brodo v0.6.0 refuses Hermite entries whose metadata states the SDF convention,
+`HermiteError::ClaimsSdf`, and gives a set made from a mesh metadata of its own, named
+`hermite`, without `sdf.version` (its CHANGELOG 0.6.0, Breaking, and `docs/formats.md`
+§4.1, read 2026-10-28: **verified**). stampino's documentation told a user to write the set
+with the SDF's `meta`, and its test doing so failed on v0.6.0 (measured 2026-10-28). The
+owner decided that stampino makes that metadata: `Sdf::hermite_meta`, the SDF's, named
+`hermite`, `sdf.version` removed, its lattice, unit and other free pairs the SDF's, so that
+the set's grids agree with the SDF's and carry its graph's hash. Not taken: leaving it to
+the user, which repeats brodo's rule in every caller. A method derived from `meta`, not a
+field, so that the two cannot disagree. Every set the Hermite tests make is now written with
+it and found by v0.6.0's reader, which checks a set whole, its fields as many leaves and
+tiles as its signs and no node reached twice (§4.2, rules 3 and 11): stampino makes all ten
+fields on one topology cloned from the SDF's, and brodo's writer shares no node (its
+CHANGELOG 0.6.0), so a break of stampino's code that the reader alone would catch is not
+known.

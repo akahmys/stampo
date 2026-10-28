@@ -9,7 +9,15 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the twelfth retrospective: `break_once.py` runs each break under
+- **Done**: brodo's pin raised to v0.6.0 and its changes followed (below): a grid's
+  values written through `Grid::par_update_leaves` and `Grid::set_tile`; Hermite data
+  written with metadata of its own, `Sdf::hermite_meta`, the SDF's without `sdf.version`
+  and named `hermite` (ADR-0020, amended). Its tests: that metadata against the SDF's, the
+  SDF's own refused as `ClaimsSdf`; every Hermite test's set written and found by v0.6.0's
+  reader. M1's impeller, its SDF and its Hermite data, is written as one cache file by an
+  ignored test, read back by brodo's reader, in about 110 s (2026-10-28). Seven breaks,
+  each failing where its spec says. Before it, the twelfth retrospective: `break_once.py`
+  runs each break under
   `/usr/bin/time -l` and fails one holding more than its spec's memory, 2 GB by default,
   and reports an expected test the output never names as such, not as passing (TESTING.md
   T3, ADR-0022): the sweep's breaks hold 0.21 to 0.29 GB, and a test named without its
@@ -72,41 +80,41 @@ History is in git.
   (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
-- **Next**: brodo's pin raised to v0.6.0, its changes followed; then writing's fifth unit
-  (M2, W5), the scroll, M1's volute. M1's impeller's blades and hub,
+- **Next**: writing's fifth unit (M2, W5), the scroll, M1's volute. M1's impeller's blades and hub,
   a thickening and a revolution along the axis, are written already.
   - A revolution leaving the axis at a cone's apex is refused, not built: truck writes the
     apex's faces with a point for an edge, and OpenCASCADE reads them short (ADR-0030). The
   representability flags moved to M3, with the first SDF-only node (ADR-0013).
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
-- **brodo** (checked 2026-10-28): pinned at its tag v0.5.0, commit `67a037c`, closing its
-  P4, as it asks its users (its ADR-0040, ADR-0005); its `HEAD`, `90342e7`, untagged, adds
-  only its ADR-0043, on what a test holds code to; `fa72208` before it added to
-  what follows fixes to its Hermite check (a point past the `i32` range read as the
-  background, a tile's faces checked at the cost of the nodes beside them) and to its
-  readers' limits, and less memory and time with the same output (its CHANGELOG,
-  Unreleased), none read as breaking stampino: not measured. Its `HEAD` of 2026-10-27,
-  `b2cf92c`, held
-  `GridView::thaw` (its ADR-0042) and its review's fixes, among them Hermite sets refused
-  whose fields hold more leaves or tiles than their signs, or whose nodes are shared (its
-  formats §4.2, rules 3 and 11; its ADR-0038), and, breaking, `Hermite::entries` refusing
-  metadata that states the SDF convention (`HermiteError::ClaimsSdf`): the test writing
-  stampino's Hermite set with the SDF's metadata (tests/hermite.rs) would fail on it, read
-  from its CHANGELOG, not measured. It builds its P5, colino's milestone: a third layer of colino's topology report finding thin walls
-  and narrow gaps from a mesh (`Report::thin`), a sign by parity beside the winding number,
-  faster Hermite data and labelling, and, breaking, `Value` split from a sealed `Stored`
-  that `freeze` and the cache take (its ADR-0029; its CHANGELOG, Unreleased). stampino
-  freezes only brodo's own value types, so is likely unbroken: not measured. Its next
-  version, 0.6.0, closes P5. v0.4.0 brought Hermite
-  data as a brodo format (its ADR-0032), which ADR-0020's implementation waited on; a small
-  release is cut on a user's request.
+- **brodo** (checked 2026-10-28): pinned at its tag v0.6.0, commit `b6e5342`, its `HEAD`,
+  closing its P5, colino's milestone (its CHANGELOG 0.6.0). What its breaking changes did
+  to stampino, measured by building and testing against it (2026-10-28):
+  - `Grid::parts_mut` removed: the evaluator's four updates of a grid, in `csg.rs` and
+    `raster.rs`, now go through `Grid::par_update_leaves` and `Grid::set_tile`; breaks of
+    a rasterized grid's tiles, a source grid's tiles and a join's leaves each fail a test,
+    and so do the joins' tiles.
+  - `Hermite::entries` refusing metadata that states the SDF convention
+    (`HermiteError::ClaimsSdf`): of the workspace's tests, only the one writing a set with
+    the SDF's metadata failed, as foreseen. A set is now written with `Sdf::hermite_meta`
+    (ADR-0020, amended), and every set the Hermite tests make is found by v0.6.0's reader,
+    which checks a set whole (its formats §4.2, rules 3 and 11 among them).
+  - `Value` split from a sealed `Stored` that `freeze` and `CacheEntry::new` take:
+    stampino freezes `f32` and `u32` grids, both `Stored`, and built unchanged.
+  - `cache::write` writing a hidden file and renaming it: stampino's code writes no cache
+    file; the impeller's cache file below is written by it, its bytes `to_bytes`'s.
+  - A voxel on a mesh at distance 0, `Mesh::check_groups`, the OBJ and STL readers,
+    `Converted::accuracy`: colino's, which stampino's build does not reach (`Cargo.lock`
+    holds no colino; brodo's normal dependencies are rayon, thiserror and zerocopy).
+  - An edit putting a leaf where it removed one now starts it from the background, and
+    `Tree`, `FreezeError::Inconsistent` and the formats' new refusals: every other test,
+    golden images and pinned hashes included, passed unchanged, and stampino names none
+    of the removed items.
+  v0.4.0 brought Hermite data as a brodo format (its ADR-0032), which ADR-0020's
+  implementation waited on; a small release is cut on a user's request.
   - stampino's SDF meets brodo's public SDF convention, version 1 (its ADR-0039,
     `docs/formats.md` §5), carrying `sdf.version` = `1`; its transform now takes a voxel to
     its corner (ADR-0016 amended), a test reading the SDF by the convention alone.
-  - Moving to v0.5.0 broke only stampino's tests building `Slice` and `Image`, now by
-    `Slice::new` and `Image::new` (its ADR-0035); every test, golden images included,
-    passed unchanged otherwise.
 - **Unresolved problems**:
   - A field changing more than the band over √3/2 times as fast as the distance, 3.46 at a
     band of 3, may give a tile's neighbouring corner the other sign, by the bound worked
@@ -125,7 +133,13 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+  - A break leaving a source grid's tiles unfilled was expected to fail the union's check
+    of each voxel's source; the union of the sources refused first, `SourcesApart`. Its
+    spec corrected and run again.
+  - The impeller's cache file was first read back in a test of the gate, its Hermite
+    data's time not measured first: 112 s in the dev profile, past the 10 s a binary may
+    take; its checks moved into the ignored test that writes the file.
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 

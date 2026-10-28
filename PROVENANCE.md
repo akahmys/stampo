@@ -14,7 +14,7 @@ here (S1), and code with its version and file.
 | File | Draws on | For |
 | :--- | :--- | :--- |
 | `crates/stampino-param/src/lib.rs` | none | crate root |
-| `crates/stampino/src/lib.rs` | none | crate root |
+| `crates/stampino/src/lib.rs` | brodo's `docs/formats.md` §4.1 at v0.6.0, a Hermite set's metadata, and its documented `GridMeta` and `SDF_KEY` | crate root |
 | `crates/stampino-brep/src/lib.rs` | truck-modeling 0.6.0's documented `builder::transformed`, and cgmath 0.18.0's `Matrix4::new`, read in its source (Apache-2.0), taking columns | crate root, the B-rep's API, and copies turned |
 | `crates/stampino-brep/src/error.rs` | none | errors in building a B-rep and writing its STEP |
 | `crates/stampino-brep/src/vector.rs` | textbook vector algebra | vectors in space |
@@ -43,7 +43,7 @@ here (S1), and code with its version and file.
 | `crates/stampino/src/law.rs` | de Boor's algorithm as textbooks state it, shared with curves | a law's values |
 | `crates/stampino/src/curve.rs` | de Boor's algorithm as textbooks state it, on homogeneous points, iterative, and the derivative from its last level but one; golden-section search as textbooks state it; the sign by a pseudo-normal of the one-sided tangents, derived here and checked by computation (2026-10-24), and that pseudo-normal made a unit as the outward normal | a curve's points and derivative, its point nearest another, and a closed curve's signed distance, outward normal and span |
 | `crates/stampino/src/error.rs` | none | errors in evaluating a graph |
-| `crates/stampino/src/raster.rs` | brodo's `Grid::edit`, `par_update` and `Field::set_tile`, read in its source at the pinned version; the classification by a region's centre derived from the Lipschitz bound of an SDF | the narrow band |
+| `crates/stampino/src/raster.rs` | brodo's `Grid::edit`, read in its source at the pinned version, and its documented `Grid::par_update_leaves` and `Grid::set_tile` at v0.6.0; the classification by a region's centre derived from the Lipschitz bound of an SDF | the narrow band |
 | `crates/stampino/src/hermite.rs` | brodo's `docs/formats.md` §4, version 1, and its `brodo::hermite` API, read at the pinned version; bisection and central differences, textbook | Hermite data beside the SDF |
 | `crates/stampino/src/point.rs` | none | the field at any point, its gradient, and the shape and path deciding it |
 | `crates/stampino/src/scalar.rs` | forward-mode differentiation by dual numbers, as textbooks state it | the scalar trait, and a dual number for gradients |
@@ -55,5 +55,5 @@ here (S1), and code with its version and file.
 | `crates/stampino/src/thickness.rs` | none: thickness as twice the depth on the medial axis, the medial axis as the discrete local maxima of the depth, derived here | the minimum wall thickness check |
 | `crates/stampino/src/unit.rs` | the definitions of the units (the inch as exactly 0.0254 m) | units of length |
 | `crates/stampino/src/transform.rs` | textbook geometry: a turn about an axis by its sine and cosine | turns, and turned boxes |
-| `crates/stampino/src/settings.rs` | brodo's narrow-band SDF convention, version 1 (its `docs/formats.md` §5 at the pinned version, v0.5.0) | settings, voxel centres and the grid's metadata |
-| `crates/stampino/src/csg.rs` | brodo's `Topology::locate`, `TopologyEditor` and `par_update`, read in its source at the pinned version; its example `spheres.rs`, for the edits a union makes | the union of grids |
+| `crates/stampino/src/settings.rs` | brodo's narrow-band SDF convention, version 1 (its `docs/formats.md` §5 at the pinned version, v0.6.0) | settings, voxel centres and the grid's metadata |
+| `crates/stampino/src/csg.rs` | brodo's `Topology::locate` and `TopologyEditor`, read in its source at the pinned version, and its documented `Grid::par_update_leaves` and `Grid::set_tile` at v0.6.0; its example `spheres.rs`, for the edits a union makes | the union of grids |

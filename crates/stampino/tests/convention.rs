@@ -1,5 +1,5 @@
 //! stampino's SDF meets brodo's narrow-band SDF convention, version 1, as its
-//! `docs/formats.md` §5 states it (v0.5.0), read here from the grid and its metadata alone:
+//! `docs/formats.md` §5 states it (v0.6.0), read here from the grid and its metadata alone:
 //! the free pair `sdf.version` = `1`; voxel v sampled at the image of v + ½ under the
 //! transform, its value the signed distance there, negative inside, in the grid's unit;
 //! leaves' values clamped to ±N·h; inside tiles −N·h; the background +N·h.

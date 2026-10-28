@@ -295,7 +295,9 @@ already running.
 When the settings ask (`Settings::with_hermite`, its bisection's most steps, 160 by
 default), evaluation makes Hermite data beside the SDF, on its topology, in brodo's public
 format, `brodo::hermite::Hermite`, in the `Sdf`'s `hermite`; stampino makes no format of its
-own, and a user writes it by `Hermite::entries` and brodo's cache file (ADR-0020). It is made
+own, and a user writes it by `Hermite::entries` with `Sdf::hermite_meta` and brodo's cache
+file (ADR-0020). That metadata is the SDF's, named `hermite`, without `sdf.version`, which
+brodo refuses on a set's grids: the same lattice, unit and free pairs otherwise. It is made
 from the shapes exactly, for every shape and join.
 
 - φ at any point comes from a pointwise evaluator of the whole graph, beside the grid joins

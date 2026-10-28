@@ -2,7 +2,6 @@
 //! ADR-0016).
 
 use brodo::grid::Grid;
-use brodo::parallel::par_update;
 use brodo::tree::Coord;
 use stampino_param::NodeId;
 
@@ -59,29 +58,29 @@ where
     if let (Sources::On(sources), Tag::On(number)) = (&mut layers.sources, tag) {
         fill(sources, number)?;
     }
-    let (t, f) = layers.sdf.parts_mut();
-    par_update(t, f, |n, out| -> Result<(), EvalError> {
+    layers.sdf.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
         for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
             *value = to_f32(phi(settings.centre(v))?.clamp(-band, band));
         }
         Ok(())
     })?;
     let inside = to_f32(-band);
-    for n in t.tile_numbers() {
-        f.set_tile(t, n, inside)?;
+    let tiles: Vec<_> = layers.sdf.topology().tile_numbers().collect();
+    for n in tiles {
+        layers.sdf.set_tile(n, inside)?;
     }
     Ok(layers)
 }
 
 /// Every leaf voxel and tile of `grid` set to `value`.
 fn fill(grid: &mut Grid<u32>, value: u32) -> Result<(), EvalError> {
-    let (t, f) = grid.parts_mut();
-    par_update(t, f, |_, out| -> Result<(), EvalError> {
+    grid.par_update_leaves(|_, _, out| -> Result<(), EvalError> {
         out.fill(value);
         Ok(())
     })?;
-    for n in t.tile_numbers() {
-        f.set_tile(t, n, value)?;
+    let tiles: Vec<_> = grid.topology().tile_numbers().collect();
+    for n in tiles {
+        grid.set_tile(n, value)?;
     }
     Ok(())
 }
