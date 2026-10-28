@@ -25,7 +25,7 @@ mod vector;
 pub use error::BrepError;
 
 use stampino::Unit;
-use stampino_param::{Graph, Node, NodeId, graph_hash};
+use stampino_param::{Graph, Node, NodeId, Value, graph_hash};
 use truck_modeling::{Matrix4, Solid, builder};
 
 /// A shape graph's B-rep: its solids in millimetres, and the names of their faces.
@@ -100,6 +100,28 @@ pub fn brep(graph: &Graph, root: NodeId, unit: Unit) -> Result<Brep, BrepError> 
     }
     let name = graph_hash(graph, root)?.iter().map(|b| format!("{b:02x}")).collect();
     Ok(Brep { name, solids, faces })
+}
+
+/// The lengths `values` of `node`, multiplied by `scale`.
+///
+/// # Errors
+///
+/// The graph's error reading one, and [`BrepError::NotFinite`] for one not finite once
+/// scaled.
+fn lengths<const N: usize>(
+    graph: &Graph,
+    node: NodeId,
+    values: [Value; N],
+    scale: f64,
+) -> Result<[f64; N], BrepError> {
+    let mut out = [0.0; N];
+    for (length, value) in out.iter_mut().zip(values) {
+        *length = graph.number(value)? * scale;
+    }
+    if !out.iter().all(|n| n.is_finite()) {
+        return Err(BrepError::NotFinite { node });
+    }
+    Ok(out)
 }
 
 /// The solid of the shape `node`, in millimetres, its lengths multiplied by `scale`.

@@ -38,10 +38,7 @@ pub(crate) fn wire(
     let Node::Curve(curve) = graph.get(curve)? else {
         return Err(BrepError::Unsupported { node });
     };
-    let points: Vec<[f64; 2]> = curve.points().iter().map(|p| p.map(|c| c * scale)).collect();
-    if !points.iter().flatten().all(|c| c.is_finite()) {
-        return Err(BrepError::NotFinite { node });
-    }
+    let points = profile::scaled(node, curve.points(), scale)?;
     if profile::crosses(&samples(curve)?) {
         return Err(BrepError::Profile { node, problem: ProfileProblem::Crossing });
     }

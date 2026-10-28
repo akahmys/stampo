@@ -16,12 +16,12 @@ pub(crate) fn solid(
     cylinder: &Cylinder,
     scale: f64,
 ) -> Result<Solid, BrepError> {
-    let [radius, z_min, z_max] = [cylinder.radius(), cylinder.z_min(), cylinder.z_max()]
-        .map(|value| graph.number(value).map(|n| n * scale));
-    let (radius, z_min, z_max) = (radius?, z_min?, z_max?);
-    if ![radius, z_min, z_max].iter().all(|n| n.is_finite()) {
-        return Err(BrepError::NotFinite { node });
-    }
+    let [radius, z_min, z_max] = crate::lengths(
+        graph,
+        node,
+        [cylinder.radius(), cylinder.z_min(), cylinder.z_max()],
+        scale,
+    )?;
     let rim = builder::vertex(Point3::new(radius, 0.0, z_min));
     let circle = builder::rsweep(&rim, Point3::new(0.0, 0.0, z_min), Vector3::unit_z(), Rad(TAU));
     let disc = builder::try_attach_plane(&[circle])

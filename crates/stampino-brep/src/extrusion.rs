@@ -17,11 +17,7 @@ pub(crate) fn solid(
     scale: f64,
 ) -> Result<Solid, BrepError> {
     let [z_min, z_max] =
-        [extrusion.z_min(), extrusion.z_max()].map(|value| graph.number(value).map(|n| n * scale));
-    let (z_min, z_max) = (z_min?, z_max?);
-    if !z_min.is_finite() || !z_max.is_finite() {
-        return Err(BrepError::NotFinite { node });
-    }
+        crate::lengths(graph, node, [extrusion.z_min(), extrusion.z_max()], scale)?;
     // Anticlockwise seen from +z, so that the plane's normal is +z and the sweep up along it
     // turns the faces out; clockwise, the solid is turned inside out.
     let place = |[x, y]: [f64; 2]| Point3::new(x, y, z_min);

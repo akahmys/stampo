@@ -26,10 +26,7 @@ pub(crate) fn polygon(
     scale: f64,
     anticlockwise: bool,
 ) -> Result<Vec<[f64; 2]>, BrepError> {
-    let mut points: Vec<[f64; 2]> = points.iter().map(|p| p.map(|c| c * scale)).collect();
-    if !points.iter().flatten().all(|c| c.is_finite()) {
-        return Err(BrepError::NotFinite { node });
-    }
+    let mut points = scaled(node, points, scale)?;
     if crosses(&points) {
         return Err(BrepError::Profile { node, problem: ProfileProblem::Crossing });
     }
@@ -37,6 +34,23 @@ pub(crate) fn polygon(
     let twice_area: f64 = edges(&points).map(|(a, b)| a[0] * b[1] - b[0] * a[1]).sum();
     if (twice_area > 0.0) != anticlockwise {
         points.reverse();
+    }
+    Ok(points)
+}
+
+/// The points `points` of `node`, their coordinates multiplied by `scale`.
+///
+/// # Errors
+///
+/// [`BrepError::NotFinite`] for a coordinate not finite once scaled.
+pub(crate) fn scaled(
+    node: NodeId,
+    points: &[[f64; 2]],
+    scale: f64,
+) -> Result<Vec<[f64; 2]>, BrepError> {
+    let points: Vec<[f64; 2]> = points.iter().map(|p| p.map(|c| c * scale)).collect();
+    if !points.iter().flatten().all(|c| c.is_finite()) {
+        return Err(BrepError::NotFinite { node });
     }
     Ok(points)
 }
