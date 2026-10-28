@@ -110,6 +110,13 @@ History is in git.
     `Tree`, `FreezeError::Inconsistent` and the formats' new refusals: every other test,
     golden images and pinned hashes included, passed unchanged, and stampino names none
     of the removed items.
+  - M1's impeller as one brodo cache file, for other readers to be checked against:
+    `cargo test -p stampino --test acceptance -- --ignored --exact
+    write_the_impeller_s_cache_file` writes `out/m1/impeller.cache`, its SDF `sdf` and its
+    Hermite set `impeller`, 12 308 672 bytes, SHA-256
+    `237f3faf769b63e0c6afb61a75d0b3f1b5c4afd2f24795c9828937ba28987e10`, made at commit
+    `ce24e2e` in the dev profile on aarch64-apple-darwin, the same twice, about 110 s and
+    0.30 GB each (2026-10-28).
   v0.4.0 brought Hermite data as a brodo format (its ADR-0032), which ADR-0020's
   implementation waited on; a small release is cut on a user's request.
   - stampino's SDF meets brodo's public SDF convention, version 1 (its ADR-0039,
