@@ -95,6 +95,22 @@ each given the text of the check it was aimed at, `break_once.py` reports the th
 passes the six (2026-10-28). Seven cases in `scripts/audit/selftest.py`, three new; with
 either new check removed, the self-test failed.
 
+## Amendment (2026-10-28, a break's memory and its tests' names)
+
+The twelfth retrospective found two of the limit's breaks of W2 holding 9.0 GB, not first
+run smaller, and three of W4c's expected tests named without their module path, which
+`break_once.py` reported as passing, so that a test looked weak that had not been run under
+that name. The human decided that `break_once.py` runs each command under
+`/usr/bin/time -l`, prints its largest resident memory and its time, and fails a break
+whose run holds more than its spec's `memory`, in GB, 2 by default, or whose memory is not
+read; and that it reports an expected test the output never names, run or failed, as never
+named rather than as passing. Measured (2026-10-28): the breaks of `stampino-brep`'s sweep
+hold 0.21 to 0.29 GB, and W2's limit breaks, 4.8 GB, would state their `memory`; the same
+break, its test named without `profile::tests::`, is reported never named. Ten cases in
+`scripts/audit/selftest.py`, three new; with the memory's check or the name's removed, the
+self-test failed, and with the check that `memory` is a number removed, it stopped on the
+case giving `"lots"`.
+
 ## Consequences
 
 A break is described before it is run, so one its test cannot catch shows as a mismatch

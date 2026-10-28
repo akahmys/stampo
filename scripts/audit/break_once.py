@@ -5,10 +5,11 @@ A spec is a JSON list of breaks, each:
 
     {"label": "...", "file": "path from the root", "old": "exact text", "new": "its break",
      "expect": {"the test that must fail": "text its failure must show", ...},
-     "command": ["cargo", "test", ...]}
+     "command": ["cargo", "test", ...], "memory": 6}
 
 `command` is optional; by default the whole workspace's tests run, none stopping the
-others. For each break, in order:
+others. `memory` is optional, the most resident memory in GB the run may hold, 2 by
+default. For each break, in order:
 
 1. `expect` must map each test to the text its failure shows where the check it guards
    fails, a part of the assertion's message, or the break is refused and nothing runs: a
@@ -16,14 +17,17 @@ others. For each break, in order:
 2. `old` must occur in `file` exactly once, or the break is refused and nothing runs: a
    break that does not apply would report a pass that checked nothing.
 3. The file's bytes are kept in memory with their SHA-256, `old` is replaced by `new`, and
-   the command runs.
+   the command runs under `/usr/bin/time -l`, which gives its largest resident memory,
+   printed with its time; a run holding more than `memory`, or whose memory is not read,
+   fails its break, so that a run larger than foreseen is seen (PLANNING.md §6, 8).
 4. The file's bytes are written back, whatever happened, and their SHA-256 compared with
    the one kept; a difference stops everything.
 5. The tests that failed are read from the output (`test <name> ... FAILED`, and a build
    that failed as `<build>`), and set against `expect`: every expected test must be among
    them, its failure (the output between `---- <name> stdout ----` and the next such line,
-   or the whole output for `<build>`) holding its text. A failure not expected is
-   reported, not refused.
+   or the whole output for `<build>`) holding its text. An expected test the output never
+   names, run or failed, is reported as such, a name misspelt or a test not run, rather
+   than as passing. A failure not expected is reported, not refused.
 
 A command with `-q` or `--quiet` is refused before it runs: cargo then prints no test's
 name, and every break would read as passing. An output that names no test, run or failed,
@@ -38,12 +42,16 @@ import json
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT = ["cargo", "test", "--workspace", "--no-fail-fast"]
 FAILED = re.compile(r"^test (.+?) \.\.\. FAILED$", re.MULTILINE)
-NAMED = re.compile(r"^test .+ \.\.\. (ok|FAILED|ignored)", re.MULTILINE)
+NAMED = re.compile(r"^test (.+?) \.\.\. (?:ok|FAILED|ignored)", re.MULTILINE)
+MEASURED = ["/usr/bin/time", "-l"]
+RESIDENT = re.compile(r"^\s*(\d+)\s+maximum resident set size$", re.MULTILINE)
+MEMORY = 2.0
 QUIET = {"-q", "--quiet"}
 BUILD = re.compile(r"^error\[E\d+\]|^error: could not compile", re.MULTILINE)
 STDOUT = re.compile(r"^---- (.+?) stdout ----$", re.MULTILINE)
@@ -83,6 +91,9 @@ def run(spec: dict) -> list[str]:
         return ["`expect` does not map each test to the text its failure must show: "
                 "nothing was run"]
     command = spec.get("command", DEFAULT)
+    memory = spec.get("memory", MEMORY)
+    if isinstance(memory, bool) or not isinstance(memory, (int, float)) or not memory > 0:
+        return ["`memory` is not a positive number of GB: nothing was run"]
     if QUIET & set(command):
         return ["the command is quiet, so names no test: refused, nothing was run"]
     path = ROOT / spec["file"]
@@ -94,19 +105,33 @@ def run(spec: dict) -> list[str]:
         return [f"`old` occurs {count} times in {spec['file']}, not once: nothing was run"]
     try:
         path.write_text(text.replace(spec["old"], spec["new"]))
-        result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
+        start = time.monotonic()
+        result = subprocess.run(MEASURED + command, cwd=ROOT, capture_output=True, text=True)
+        seconds = time.monotonic() - start
     finally:
         path.write_bytes(original)
     if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
         print(f"  RESTORE FAILED: {spec['file']} differs from its original", file=sys.stderr)
         sys.exit(3)
     output = result.stdout + result.stderr
-    if not NAMED.search(output) and not BUILD.search(output):
-        return ["the output names no test and shows no failed build: unreadable"]
+    problems = []
+    resident = RESIDENT.search(result.stderr)
+    if resident is None:
+        problems.append("its largest resident memory was not read")
+    else:
+        held = int(resident.group(1)) / 1e9
+        print(f"    held {held:.2f} GB at most, in {seconds:.0f} s")
+        if held > memory:
+            problems.append(f"it held {held:.2f} GB, past its limit of {memory} GB")
+    named = set(NAMED.findall(output))
+    if not named and not BUILD.search(output):
+        return problems + ["the output names no test and shows no failed build: unreadable"]
     failed = failures(output)
     found = reports(output)
-    problems = []
     for test, shows in expect.items():
+        if test != "<build>" and test not in named:
+            problems.append(f"never named in the output, misspelt or not run: {test}")
+            continue
         if test not in failed:
             problems.append(f"expected to fail, but passed: {test}")
             continue

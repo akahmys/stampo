@@ -12,6 +12,8 @@ The probes are built at run time. Written out, a path outside the project would 
 `paths.py` or betterleaks on this file, and the made-up name would be found by `--check`.
 """
 
+import contextlib
+import io
 import json
 import os
 import subprocess
@@ -272,35 +274,40 @@ def edit_all_cases() -> list:
     return failures
 
 
-BREAK_ONCE_CASES = 7
+BREAK_ONCE_CASES = 10
 
 
 def break_once_cases() -> list:
     """`break_once.py` (ADR-0022) on a scratch file, with commands whose output is known: a
     quiet command is refused unrun, as is an `expect` naming no text, an output naming no
     test is unreadable, a named failure showing its text is read, and an expected test that
-    passed, or failed elsewhere or with no report, is a mismatch."""
+    passed, or failed elsewhere or with no report, or is never named, or a run past its
+    memory, is a mismatch, as is a memory that is not a number."""
     sys.path.insert(0, str(ROOT / "scripts" / "audit"))
     import break_once  # noqa: E402
 
     failures = []
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
         break_once.ROOT = Path(tmp)
         (Path(tmp) / "f.rs").write_text("good\n")
-        spec = lambda command, expect: {"file": "f.rs", "old": "good", "new": "bad",
-                                        "expect": expect, "command": command}
+        spec = lambda command, expect, memory=2: {"file": "f.rs", "old": "good", "new": "bad",
+                                                  "expect": expect, "command": command,
+                                                  "memory": memory}
         report = "test t ... FAILED\n\n---- t stdout ----\nthread 't' panicked at f.rs:1:1:\n"
         cases = [
             (["touch", "ran", "-q"], {"t": "boom"}, "quiet"),
             (["touch", "ran"], ["t"], "does not map"),
+            (["touch", "ran"], {"t": "boom"}, "positive number", "lots"),
+            (["printf", report + "boom\n"], {"t": "boom"}, "past its limit", 1e-9),
+            (["printf", "test u ... ok\n"], {"t": "boom"}, "never named"),
             (["true"], {"t": "boom"}, "unreadable"),
             (["printf", report + "boom\n"], {"t": "boom"}, None),
             (["printf", report + "unwrap\n"], {"t": "boom"}, "not showing"),
             (["printf", "test t ... FAILED\n"], {"t": "boom"}, "no report"),
             (["printf", "test t ... ok\n"], {"t": "boom"}, "passed"),
         ]
-        for command, expect, problem in cases:
-            got = break_once.run(spec(command, expect))
+        for command, expect, problem, *memory in cases:
+            got = break_once.run(spec(command, expect, *memory))
             if (problem is None) != (got == []) or (problem and not any(problem in g for g in got)):
                 failures.append(f"break_once: {command} gave {got}, not {problem or 'no problem'}")
         if (Path(tmp) / "ran").exists() or (Path(tmp) / "f.rs").read_text() != "good\n":

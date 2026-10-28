@@ -114,7 +114,9 @@ Never guess at an implementation, a schema, an API, or a library's behaviour.
    number is printed differs between languages and formats.
 8. **Measure what a run holds.** A spike's or a probe's run records its time and its
    largest resident memory (`/usr/bin/time -l`), and one that may pass a minute or 2 GB is
-   run first on a smaller case (ADR-0023). Enforced by **nothing**.
+   run first on a smaller case (ADR-0023). Enforced by `scripts/audit/break_once.py` for a
+   break, which fails a run past its spec's memory, 2 GB by default (ADR-0022), and
+   otherwise by **nothing**.
 9. **Copy the whole tree.** A spike or a probe that works on a copy of the workspace takes
    every committed file, `git archive HEAD | tar -x -C <dir>`, never directories chosen by
    hand, and a copied file it damages is copied again, not rebuilt (ADR-0023). Enforced by
