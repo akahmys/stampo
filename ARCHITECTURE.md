@@ -341,9 +341,11 @@ from the shapes exactly, for every shape and join.
 ## 6. B-rep and STEP (`stampino-brep`)
 
 A B-rep is built with truck (a pure-Rust CAD kernel) and written as STEP by truck-stepio
-(ADR-0030). Its faces are B-spline surfaces fitted through points of the shape computed
-from its parametric definition, by `stampino-brep`'s own interpolation, truck fitting none;
-no face has a flat corner, which folds its triangulation. Faces' names and the header's
+(ADR-0030). A shape truck's sweeps make exactly is built by them, its faces planes,
+rational B-spline surfaces and surfaces of revolution; any other's faces are B-spline
+surfaces fitted through points of the shape computed from its parametric definition, by
+`stampino-brep`'s own interpolation, truck fitting none, and no fitted face has a flat
+corner, which folds its triangulation. Faces' names and the header's
 `FILE_NAME` are written into the text after truck, which writes them empty or wrong. Parts
 are written as solids apart, with no union, which a CAD reading them joins.
 
@@ -362,7 +364,9 @@ bit. A face's name does not say which composite it lies in, as a voxel's source 
 same bytes for the same graph: the header's `FILE_NAME` names the file by the graph hash,
 its time stamp fixed at 1970-01-01T00:00:00. A thickening of a ruled surface is built, its
 zero set as 42 bicubic patches, each fitted through at most 17 × 33 of its points, each
-corner's quarter sphere as six; any other node it reaches is refused by
+corner's quarter sphere as six. A cylinder is its rim turned a full turn about z, the
+disc it bounds swept up by its height, five faces: the bottom, the side in three thirds,
+the top. Any other node it reaches is refused by
 `BrepError::Unsupported`, naming it, until it is built (ROADMAP.md, M2).
 
 `stampino-brep` also reads STEP, and is the only crate that reads or writes it (ADR-0018).

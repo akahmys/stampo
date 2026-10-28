@@ -1,5 +1,6 @@
-//! A thickened ruled surface written as a B-rep and as STEP, alone, as a pattern's copies,
-//! as a union's operands and inside a template's composite (ARCHITECTURE.md §6).
+//! A thickened ruled surface and a cylinder written as a B-rep and as STEP, alone, as a
+//! pattern's copies, as a union's operands and inside a template's composite
+//! (ARCHITECTURE.md §6).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::{PI, TAU};
@@ -10,8 +11,8 @@ use stampino::surface::Ruled as RuledSurface;
 use stampino_brep::truck_modeling::{ParametricSurface, Shell, Solid, Surface};
 use stampino_brep::{Brep, BrepError, brep};
 use stampino_param::{
-    CircularPattern, Curve, Cylinder, Graph, GraphError, Law, MeridionalMap, Node, NodeId, OnMap,
-    Ruled, Template, Thickening, Union, Value, instantiate,
+    CircularPattern, Curve, Cylinder, Difference, Graph, GraphError, Law, MeridionalMap, Node,
+    NodeId, OnMap, Ruled, Template, Thickening, Union, Value, instantiate,
 };
 use truck_meshalgo::prelude::{MeshableShape, MeshedShape, OptimizingFilter, PolygonMesh};
 
@@ -230,13 +231,89 @@ fn faces_are_named_in_order() {
     assert_eq!(names, expected);
 }
 
+/// A difference, which needs a Boolean, of a cylinder less a narrower one, added to
+/// `graph`.
+fn add_difference(graph: &mut Graph) -> NodeId {
+    let outer = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0))).unwrap();
+    let inner = graph.add(Node::Cylinder(Cylinder::new(0.5, 0.0, 2.0))).unwrap();
+    graph.add(Node::Difference(Difference::new(outer, inner))).unwrap()
+}
+
 /// A node not built as a B-rep yet is refused, named.
 #[test]
 fn other_nodes_are_refused_by_name() {
     let mut graph = Graph::new();
-    let cylinder = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0))).unwrap();
-    let refused = brep(&graph, cylinder, Unit::Millimetre).unwrap_err();
-    assert_eq!(refused, BrepError::Unsupported { node: cylinder });
+    let difference = add_difference(&mut graph);
+    let refused = brep(&graph, difference, Unit::Millimetre).unwrap_err();
+    assert_eq!(refused, BrepError::Unsupported { node: difference });
+}
+
+/// The signed volume a triangulation encloses, ⅙ Σ a · (b × c) over its triangles: positive
+/// when its faces point out.
+fn signed_volume(mesh: &PolygonMesh) -> f64 {
+    let p = mesh.positions();
+    let mut sum = 0.0;
+    for face in mesh.face_iter() {
+        for k in 1..face.len() - 1 {
+            let (a, b, c) = (p[face[0].pos], p[face[k].pos], p[face[k + 1].pos]);
+            sum += a.x * (b.y * c.z - b.z * c.y) - a.y * (b.x * c.z - b.z * c.x)
+                + a.z * (b.x * c.y - b.y * c.x);
+        }
+    }
+    sum / 6.0
+}
+
+/// A cylinder in centimetres, radius 0.16 from z = −0.1 to 0.4, is a closed solid of five
+/// faces in millimetres: radius 1.6 from −1 to 4. Its triangulation's points lie on it,
+/// so within its radius and its ends, both ends reached; the polygons inscribed in its
+/// circles leave its volume a little under πr²h (0.29 % at the mesh's tolerance, measured
+/// 2026-10-28), and above zero only if its faces point out, which the closure alone does
+/// not show: a solid turned inside out is closed too.
+#[test]
+fn a_cylinder_is_its_radius_and_height() {
+    let mut graph = Graph::new();
+    let cylinder = graph.add(Node::Cylinder(Cylinder::new(0.16, -0.1, 0.4))).unwrap();
+    let brep = brep(&graph, cylinder, Unit::Centimetre).unwrap();
+    assert_eq!(brep.solids().len(), 1);
+    let number = cylinder.to_string().trim_start_matches('#').to_owned();
+    let names: Vec<String> = (0..5).map(|k| format!("n{number}/c0/f{k}")).collect();
+    assert_eq!(brep.face_names(), names);
+    let mesh = mesh(shell(&brep.solids()[0]));
+    assert_eq!(holes(&mesh), (0, 0), "the triangulation is open or turned over");
+    let (radius, z_min, z_max) = (1.6, -1.0, 4.0);
+    let points = mesh.positions();
+    for p in points {
+        assert!(p.x.hypot(p.y) <= radius + 1e-12, "{p:?} lies outside the radius {radius}");
+        assert!(z_min - 1e-12 <= p.z && p.z <= z_max + 1e-12, "{p:?} lies past the ends");
+    }
+    for end in [z_min, z_max] {
+        assert!(points.iter().any(|p| (p.z - end).abs() < 1e-12), "no point at z = {end}");
+    }
+    let (found, exact) = (signed_volume(&mesh), PI * radius * radius * (z_max - z_min));
+    assert!(found > 0.0, "volume {found}: the solid is turned inside out");
+    assert!((found - exact).abs() < 0.01 * exact, "volume {found}, exactly {exact}");
+}
+
+/// A hub and a pattern of three blades joined are four solids apart, the blades first, by
+/// their node, then the hub, the cylinder written as it is alone.
+#[test]
+fn a_hub_and_blades_are_written_apart() {
+    let (mut graph, root, pattern) = pattern();
+    let hub = graph.add(Node::Cylinder(Cylinder::new(1.6, -1.0, 4.0))).unwrap();
+    let union = graph.add(Node::Union(Union::new(vec![hub, pattern]))).unwrap();
+    let joined = brep(&graph, union, Unit::Millimetre).unwrap();
+    assert_eq!(joined.solids().len(), 4);
+    let number = |node: NodeId| node.to_string().trim_start_matches('#').to_owned();
+    let (blade, cylinder) = (number(root), number(hub));
+    let blade = blade.as_str();
+    let mut names: Vec<String> =
+        (0..3).flat_map(|j| (0..42).map(move |k| format!("n{blade}/c{j}/f{k}"))).collect();
+    names.extend((0..5).map(|k| format!("n{cylinder}/c0/f{k}")));
+    assert_eq!(joined.face_names(), names);
+    let alone = brep(&graph, hub, Unit::Millimetre).unwrap();
+    let bits =
+        |solid: &Solid| points(solid).iter().map(|p| p.map(f64::to_bits)).collect::<Vec<_>>();
+    assert_eq!(bits(&alone.solids()[0]), bits(&joined.solids()[3]), "the hub, unturned");
 }
 
 /// The STEP text read by the format alone: ISO 10303-21, third edition, its working draft
@@ -499,14 +576,14 @@ fn patterns_passing_the_limit_together_are_refused() {
 #[test]
 fn an_unsupported_operand_is_refused_by_name() {
     let (mut graph, root, _) = blade(0.7, Law::constant(1.0));
-    let cylinder = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0))).unwrap();
-    let union = graph.add(Node::Union(Union::new(vec![root, cylinder]))).unwrap();
+    let difference = add_difference(&mut graph);
+    let union = graph.add(Node::Union(Union::new(vec![root, difference]))).unwrap();
     let refused = brep(&graph, union, Unit::Millimetre).unwrap_err();
-    assert_eq!(refused, BrepError::Unsupported { node: cylinder });
+    assert_eq!(refused, BrepError::Unsupported { node: difference });
 }
 
 /// A row of blades as a template: the blade of [`pattern`] in `n` copies, 3 by default,
-/// with a cylinder joined to them if `hub`.
+/// with a difference joined to them if `hub`, which is not built as a B-rep.
 struct BladeRow {
     hub: bool,
 }
@@ -527,7 +604,9 @@ impl Template for BladeRow {
         if !self.hub {
             return Ok(row);
         }
-        let hub = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0)))?;
+        let outer = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0)))?;
+        let inner = graph.add(Node::Cylinder(Cylinder::new(0.5, 0.0, 2.0)))?;
+        let hub = graph.add(Node::Difference(Difference::new(outer, inner)))?;
         graph.add(Node::Union(Union::new(vec![hub, row])))
     }
 }

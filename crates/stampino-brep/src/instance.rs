@@ -28,7 +28,7 @@ pub(crate) fn instances(graph: &Graph, root: NodeId) -> Result<BTreeSet<Instance
             continue;
         }
         match graph.get(id)? {
-            Node::Thickening(_) => {
+            Node::Thickening(_) | Node::Cylinder(_) => {
                 shapes.insert((id, bits));
                 if shapes.len() > MAX_SOLIDS {
                     return Err(too_many(by));
@@ -49,8 +49,7 @@ pub(crate) fn instances(graph: &Graph, root: NodeId) -> Result<BTreeSet<Instance
                     ((pattern.operand(), stampino::copy_angle(angle, k, count).to_bits()), id)
                 }));
             }
-            Node::Cylinder(_)
-            | Node::Extrusion(_)
+            Node::Extrusion(_)
             | Node::Revolution(_)
             | Node::Curve(_)
             | Node::Law(_)

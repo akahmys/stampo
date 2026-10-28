@@ -47,3 +47,6 @@ The version run is 7.9.3, Homebrew's bottle for arm64 macOS 27, installed on 202
   `spikes/q2-truck-write/check.tcl`).
 - `vprops <shape> <tolerance>` prints the volume on a line `Mass : <value>` (7.9.3,
   2026-10-27, `crates/stampino-brep/tests/occt.rs`).
+- A solid whose faces all point in is read as valid by `checkshape`, and `vprops` prints
+  its volume positive: neither shows it turned inside out (7.9.3, 2026-10-28, a cylinder
+  swept down by truck, in W4's probe; ADR-0030).

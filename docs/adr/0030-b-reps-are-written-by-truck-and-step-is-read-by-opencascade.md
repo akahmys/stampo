@@ -146,3 +146,29 @@ whether a face's name says which composite it lies in: as a path, the Hermite gr
 decided (2026-10-28) that it does not: a face's node and copy name it already, a path is
 the first of several a shape may be reached by, and a voxel's source does not name its
 composite either (ARCHITECTURE.md §4.2).
+
+## Amendment (2026-10-28, exact faces)
+
+The plan of writing's fourth unit asked whether the cylinder, the extrusion and the
+revolution are fitted through points, as a blade is, or built exact by truck's sweeps:
+`rsweep` turning a point or a profile a full turn about z, in three thirds,
+`try_attach_plane`, and `tsweep` (truck-modeling 0.6.0, `src/builder.rs`, read in its
+source). The human decided (2026-10-28):
+
+1. A node whose surfaces truck's sweeps make exactly is built by them, its faces planes,
+   rational B-spline surfaces and surfaces of revolution; decision 1 above, surfaces
+   fitted through points, holds for the others, a thickening among them.
+2. The unit is split in three: the cylinder; a polygon's extrusion and revolution; curve
+   profiles.
+
+Measured (2026-10-28, a probe on a copy of the workspace, 1.18 s, 0.20 GB): a cylinder of
+radius 1.6 from z = −1 to 4, its rim swept a full turn and its disc swept up, is five
+faces, the bottom disc, the side in three thirds, the top disc; its triangulation is
+closed, its points within 6.7 × 10⁻¹⁶ of the radius, its signed volume +40.095 against
+πr²h = 40.212; OpenCASCADE 7.9.3 reads it as valid, 40.2124. Swept down, it is turned
+inside out, closed all the same, its signed volume negative, and OpenCASCADE reads it as
+valid with a positive volume: the sweep's direction, not a check downstream, keeps its
+faces pointing out. A polygon's extrusion and a revolution clear of the axis are exact as
+well, turned inside out by a profile wound the other way; a revolution touching the axis,
+by `builder::cone`, leaves 14 directed edges repeated in its triangulation, and
+OpenCASCADE reads 16 962.5 against 16 964.6: not explained, left to its unit.

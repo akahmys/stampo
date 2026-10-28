@@ -1,4 +1,4 @@
-//! The plate's STEP read by another program: OpenCASCADE's DRAWEXE, run, its source never
+//! The plate's, a pattern's and a cylinder's STEP read by another program: OpenCASCADE's DRAWEXE, run, its source never
 //! read (AGENTS.md S1; ADR-0030). The user installs it; without it the test is ignored.
 
 use std::f64::consts::PI;
@@ -7,7 +7,8 @@ use std::process::Command;
 use stampino::Unit;
 use stampino_brep::brep;
 use stampino_param::{
-    CircularPattern, Curve, Graph, Law, MeridionalMap, Node, NodeId, OnMap, Ruled, Thickening,
+    CircularPattern, Curve, Cylinder, Graph, Law, MeridionalMap, Node, NodeId, OnMap, Ruled,
+    Thickening,
 };
 
 /// m′ from ρ = 1.5 to 6 on a disc: ln 4.
@@ -102,4 +103,20 @@ fn opencascade_reads_a_pattern() {
     let (counts, volume) = read(&graph, pattern, "pattern");
     assert_eq!(counts, [1, 126, 3, 0, 126], "valid, faces, solids, free wires, names");
     assert!((volume - 3.0 * alone).abs() < 1e-3, "volume {volume}, three blades {alone}");
+}
+
+/// OpenCASCADE reads a cylinder, radius 1.6 from z = −1 to 4, as one valid solid of five
+/// named faces with no free edge, of volume πr²h: its faces are exact, planes and rational
+/// surfaces, so only the volume's print, six figures, separates them (40.2124, measured
+/// 2026-10-28). The volume's sign does not show a solid turned inside out: OpenCASCADE reads
+/// it positive (docs/tools/opencascade.md).
+#[test]
+#[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
+fn opencascade_reads_a_cylinder() {
+    let mut graph = Graph::new();
+    let root = graph.add(Node::Cylinder(Cylinder::new(1.6, -1.0, 4.0))).unwrap();
+    let (counts, volume) = read(&graph, root, "cylinder");
+    assert_eq!(counts, [1, 5, 1, 0, 5], "valid, faces, solids, free wires, names");
+    let exact = PI * 1.6 * 1.6 * 5.0;
+    assert!((volume - exact).abs() < 1e-4, "volume {volume}, exactly {exact}");
 }

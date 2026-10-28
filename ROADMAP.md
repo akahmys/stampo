@@ -9,7 +9,15 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: writing's third unit (M2, W3; ADR-0030, amended): a composite is written as
+- **Done**: writing's fourth unit's first part (M2, W4a; ADR-0030, amended): a cylinder
+  is built exact by truck's sweeps, its rim turned a full turn about z and its disc swept
+  up, five faces; the shapes truck's sweeps make exactly are built so, any other fitted.
+  Its tests: a cylinder in centimetres closed, its triangulation's points within its radius
+  and ends in millimetres, both ends reached, its signed volume positive and within 1 % of
+  πr²h; a hub and three blades joined, four solids, the hub as it is alone; OpenCASCADE
+  reading it as one valid solid of five named faces, 40.2124 (2026-10-28). The nodes the
+  tests refuse are now a difference. Five breaks, each failing where its spec says, a disc
+  swept down caught by the volume's sign alone. Before it, writing's third unit (W3): a composite is written as
   its root at its angle, in a pattern or a union as well; its faces' names do not say which
   composite they lie in. Its tests, with a template of its own, `blade_row`: a composite
   the same solids, bit for bit, and names as its root, its file named by its own hash; a
@@ -36,8 +44,10 @@ History is in git.
   (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
-- **Next**: writing's next unit (M2, W4), the cylinder, the extrusion and the revolution,
-  after which the example impeller's blades and hub are written. The
+- **Next**: writing's next unit (M2, W4b), a polygon's extrusion and revolution, a profile
+  wound either way, and a revolution touching the axis, whose triangulation repeats 14
+  directed edges and whose volume OpenCASCADE reads 2.1 short (ADR-0030); then W4c, curve
+  profiles, after which the example impeller's blades and hub are written. The
   representability flags moved to M3, with the first SDF-only node (ADR-0013).
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
@@ -93,7 +103,10 @@ History is in git.
     other's; it was split in two.
   - The limit's breaks ran 2000 solids, 9.0 GB at most, unforeseen and not first run
     smaller (PLANNING.md §6, 8); now 1025, 4.8 GB.
-- **Units since the last retrospective**: 2 (at most 5)
+  - Two of W4a's break specs were wrong: one moved the disc to z_max but swept it up,
+    not down; one expected a point past the ends, its height worked out in centimetres,
+    not the millimetres the test checks. Both corrected and run again.
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
@@ -142,7 +155,9 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
         advisory exceptions and CoreFoundation (ADR-0005)
   - [x] W2: the circular pattern and the union, as solids apart
   - [x] W3: the composite
-  - [ ] W4: the cylinder, the extrusion and the revolution
+  - [x] W4a: the cylinder, exact (ADR-0030)
+  - [ ] W4b: a polygon's extrusion and revolution
+  - [ ] W4c: curve profiles
   - [ ] W5: the scroll; a difference needs a Boolean, put to the owner then
 - [ ] Retrospective and refactoring (PLANNING.md §7)
 - [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
