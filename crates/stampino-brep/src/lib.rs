@@ -1,7 +1,8 @@
 //! Shape graphs to B-reps built with truck and written as STEP (ARCHITECTURE.md §6).
 //!
 //! A thickened ruled surface, a blade, is built as one solid, its faces bicubic patches
-//! fitted through its zero set; other nodes are refused by
+//! fitted through its zero set; a union's operands and a pattern's copies are solids apart,
+//! each copy the solid turned about z. Other nodes are refused by
 //! [`BrepError::Unsupported`] until they are built.
 
 /// truck's modelling crate, at the version stampino-brep is built with, so that its types
@@ -11,6 +12,7 @@ pub use truck_modeling;
 mod blade;
 pub mod error;
 mod fit;
+mod instance;
 mod step;
 mod vector;
 
@@ -18,7 +20,7 @@ pub use error::BrepError;
 
 use stampino::Unit;
 use stampino_param::{Graph, Node, NodeId, graph_hash};
-use truck_modeling::Solid;
+use truck_modeling::{Matrix4, Solid, builder};
 
 /// A shape graph's B-rep: its solids in millimetres, and the names of their faces.
 #[derive(Debug, Clone)]
@@ -41,8 +43,9 @@ impl Brep {
         &self.solids
     }
 
-    /// The names of its faces, each solid's in its shell's order: `n<node>/f<k>`, the node
-    /// the solid was built from and the face's place among its faces.
+    /// The names of its faces, each solid's in its shell's order: `n<node>/c<j>/f<k>`, the
+    /// node the solid was built from, the solid's place among that node's copies, ordered by
+    /// their angles, and the face's place among its faces.
     #[must_use]
     pub fn face_names(&self) -> &[String] {
         &self.faces
@@ -59,38 +62,54 @@ impl Brep {
     }
 }
 
-/// The B-rep of the solid `root` of `graph`, whose lengths are in `unit`.
+/// The B-rep of the solid `root` of `graph`, whose lengths are in `unit`: a solid for each
+/// shape instance `root` reaches, each once, ordered by node and then by angle.
 ///
 /// # Errors
 ///
-/// [`BrepError::Unsupported`] for a node not built as a B-rep yet, and the errors in
+/// [`BrepError::Unsupported`] for a node not built as a B-rep yet, [`BrepError::TooMany`]
+/// past the most solids a B-rep is built of, counted before any is built, and the errors in
 /// evaluating its geometry, fitting its faces and joining them as a solid, each naming the
 /// node.
 pub fn brep(graph: &Graph, root: NodeId, unit: Unit) -> Result<Brep, BrepError> {
     // 1 mm is 1e-3 m: the factor is exactly 1 for the millimetre.
     let scale = unit.metres() * 1000.0;
-    let solid = match graph.get(root)? {
-        Node::Thickening(thickening) => blade::solid(graph, root, thickening, scale)?,
-        Node::Cylinder(_)
-        | Node::Union(_)
-        | Node::Extrusion(_)
-        | Node::Revolution(_)
-        | Node::CircularPattern(_)
-        | Node::Curve(_)
-        | Node::Law(_)
-        | Node::MeridionalMap(_)
-        | Node::OnMap(_)
-        | Node::Ruled(_)
-        | Node::Parameter(_)
-        | Node::Formula(_)
-        | Node::Composite(_)
-        | Node::Difference(_)
-        | Node::Scroll(_) => return Err(BrepError::Unsupported { node: root }),
-    };
-    let number = root.to_string();
-    let number = number.trim_start_matches('#');
-    let count: usize = solid.boundaries().iter().map(|shell| shell.len()).sum();
-    let faces = (0..count).map(|k| format!("n{number}/f{k}")).collect();
+    let mut built: Option<(NodeId, Solid)> = None;
+    let (mut solids, mut faces, mut copy) = (Vec::new(), Vec::new(), 0);
+    for (node, bits) in instance::instances(graph, root)? {
+        let base = match built {
+            Some((id, ref solid)) if id == node => solid,
+            _ => {
+                let Node::Thickening(thickening) = graph.get(node)? else {
+                    return Err(BrepError::Unsupported { node });
+                };
+                copy = 0;
+                &built.insert((node, blade::solid(graph, node, thickening, scale)?)).1
+            }
+        };
+        let solid = turned(base, f64::from_bits(bits));
+        let number = node.to_string();
+        let number = number.trim_start_matches('#');
+        let count: usize = solid.boundaries().iter().map(|shell| shell.len()).sum();
+        faces.extend((0..count).map(|k| format!("n{number}/c{copy}/f{k}")));
+        solids.push(solid);
+        copy += 1;
+    }
     let name = graph_hash(graph, root)?.iter().map(|b| format!("{b:02x}")).collect();
-    Ok(Brep { name, solids: vec![solid], faces })
+    Ok(Brep { name, solids, faces })
+}
+
+/// `solid` turned about z by `angle`, anticlockwise seen from +z, as evaluation turns a
+/// pattern's copy: its points, curves' and surfaces' control points mapped by the matrix
+/// of `angle`'s sine and cosine, which cgmath takes by columns.
+fn turned(solid: &Solid, angle: f64) -> Solid {
+    let (sin, cos) = angle.sin_cos();
+    #[rustfmt::skip]
+    let matrix = Matrix4::new(
+        cos, sin, 0.0, 0.0,
+        -sin, cos, 0.0, 0.0,
+        0.0, 0.0, 1.0, 0.0,
+        0.0, 0.0, 0.0, 1.0,
+    );
+    builder::transformed(solid, matrix)
 }

@@ -6,8 +6,9 @@ use std::f64::consts::TAU;
 use crate::raster::Bounds;
 
 /// The angle of copy `k` of `count` under a pattern, for a node already turned by `angle`:
-/// turns about one axis add.
-pub(crate) fn copy_angle(angle: f64, k: u32, count: u32) -> f64 {
+/// turns about one axis add. A B-rep's copies take the same angles, bit for bit.
+#[must_use]
+pub fn copy_angle(angle: f64, k: u32, count: u32) -> f64 {
     angle + TAU * f64::from(k) / f64::from(count)
 }
 

@@ -30,6 +30,15 @@ pub enum BrepError {
         /// The node.
         node: NodeId,
     },
+    /// The root reaches more shape instances than a B-rep is built of; the node is the
+    /// pattern whose copies pass the limit, or the root if no pattern is above them.
+    #[error("node {node}: more than {limit} solids")]
+    TooMany {
+        /// The node.
+        node: NodeId,
+        /// The most solids a B-rep is built of.
+        limit: usize,
+    },
     /// truck refused the node's faces as a solid.
     #[error("node {node}: {source}")]
     Topology {

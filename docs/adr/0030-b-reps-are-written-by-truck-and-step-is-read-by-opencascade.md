@@ -112,3 +112,28 @@ text is the same bytes in three processes once the time stamp is fixed; a blade'
 lie within 6.1 × 10⁻⁵ of its zero set; the plate's volume by the divergence theorem 19.914 220
 against 19.914 085 exactly, and OpenCASCADE 7.9.3 reads it as one valid solid of 42 faces,
 19.9142, every face's name kept.
+
+## Amendment (2026-10-28, patterns and unions)
+
+The plan of writing's second unit, the circular pattern and the union as solids apart,
+found that copies of one node share its faces' names, and that a pattern's copies may be
+many. The human decided (2026-10-28):
+
+1. `stampino-brep` walks the union and the pattern itself, refusing by name any other node
+   it reaches; the copies' angles are those of `stampino::copy_angle`, made public, so
+   that they are the SDF's bit for bit.
+2. Each distinct instance, a node at an angle, is one solid, however often it is reached,
+   ordered by node and then by angle, as evaluation orders them.
+3. A face is named `n<node>/c<j>/f<k>`, j the solid's place among the node's copies in
+   that order; decision 5 above is so amended, a lone solid's faces now `n<node>/c0/f<k>`.
+4. A B-rep is built of at most 1024 solids, counted before any is built, past which it is
+   refused by `BrepError::TooMany` naming the pattern whose copies pass the limit.
+5. A node's solid is fitted once, and each copy is it turned: truck's
+   `builder::transformed`, by the matrix of the angle's sine and cosine.
+
+Measured (2026-10-28): a blade's solid is built in 38 ms at opt-level 1 and turned in
+0.1 ms, each turned vertex exactly the blade's turned by the angle; its STEP text is
+478 583 bytes, so that 1024 come to about 490 MB; in a text of three copies each of the 126
+names is on the face it names, by the first control point of its surface; OpenCASCADE
+7.9.3 reads them as three valid solids of 126 faces with no free edge, 61.9118, three
+times 20.6373, every name kept.

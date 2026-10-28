@@ -9,32 +9,38 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the eleventh retrospective: a break's spec names the text each expected test's
-  failure shows, `break_once.py` refusing a spec without it (TESTING.md T3, ADR-0022): of
-  the writing unit's nine breaks, three failed before their checks, two at an `unwrap` of
-  truck's refusal and one at the closure check, which it therefore shows (2026-10-28); a
-  probe's copy of the workspace takes the whole committed tree, and what running a program
-  showed is kept in `docs/tools/` (PLANNING.md §6, ADR-0023). T12's reading by lines broke
-  §6's rule already in force. No refactoring: `plate()`, in tests/write.rs and
-  tests/occt.rs, is a test's, which refactoring leaves. Before it, `stampino-brep` made,
-  its writing's first unit (ADR-0030, amended): a thickening of
+- **Done**: writing's second unit (M2, W2; ADR-0030, amended): a circular pattern's copies
+  and a union's operands are written as solids apart, each distinct instance once, ordered
+  by node and angle, each copy the node's solid turned by `stampino::copy_angle`'s angle,
+  now public; faces are named `n<node>/c<j>/f<k>`; past 1024 solids a B-rep is refused by
+  `BrepError::TooMany`, naming the pattern. Its tests: three copies at the blade's vertices
+  turned by 2πj/3 within 10⁻¹² (measured exact), closed and of its volume; nested patterns'
+  angles added; a repeated operand written once; each of 126 names on its face, by its
+  surface's first control point; the limit, alone and passed by two patterns; an operand
+  refused by its own name; OpenCASCADE reading three valid solids, 126 named faces, three
+  times the blade's volume (2026-10-28). Nine breaks, each failing where its spec says.
+  Before it, the eleventh retrospective (ADR-0022, ADR-0023, amended), and writing's first
+  unit: a thickening of
   a ruled surface is built with truck as one solid of 42 bicubic patches and written as STEP
   (`stampino_brep::brep`, `Brep::step`), in millimetres from the unit the caller states, the
-  same bytes for the same graph, its faces named `n<node>/f<k>`; any other root is refused
-  by name. Its tests: the plate closed, its volume by the divergence theorem 19.914 220
+  same bytes for the same graph. Its tests: the plate closed, its volume by the divergence theorem 19.914 220
   against 19.914 085 exactly; a blade's faces within 6.1 × 10⁻⁵ of its zero set; the text
   read by ISO 10303-21's draft N304 alone (T12); OpenCASCADE reading the plate as one valid
   solid of 42 named faces, 19.9142, in a test ignored without DRAWEXE, run and passing
   (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
-- **Next**: writing's next unit (M2, W2), the circular pattern and the union as solids
-  apart. The
+- **Next**: writing's next unit (M2, W3), the composite. The
   representability flags moved to M3, with the first SDF-only node (ADR-0013).
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
-- **brodo** (checked 2026-10-27): pinned at its tag v0.5.0, commit `67a037c`, closing its
-  P4, as it asks its users (its ADR-0040, ADR-0005); its `HEAD`, `b2cf92c`, untagged, holds
+- **brodo** (checked 2026-10-28): pinned at its tag v0.5.0, commit `67a037c`, closing its
+  P4, as it asks its users (its ADR-0040, ADR-0005); its `HEAD`, `fa72208`, untagged, adds to
+  what follows fixes to its Hermite check (a point past the `i32` range read as the
+  background, a tile's faces checked at the cost of the nodes beside them) and to its
+  readers' limits, and less memory and time with the same output (its CHANGELOG,
+  Unreleased), none read as breaking stampino: not measured. Its `HEAD` of 2026-10-27,
+  `b2cf92c`, held
   `GridView::thaw` (its ADR-0042) and its review's fixes, among them Hermite sets refused
   whose fields hold more leaves or tiles than their signs, or whose nodes are shared (its
   formats §4.2, rules 3 and 11; its ADR-0038), and, breaking, `Hermite::entries` refusing
@@ -61,6 +67,9 @@ History is in git.
   - An error brodo raises while a node's grid is built does not name the node
     (ARCHITECTURE.md §7): no test makes brodo fail there yet.
   - A profile that crosses itself is not refused, and its distances are then not exact.
+  - A B-rep's check of a pattern's count against the limit, which keeps the walk's stack
+    within it, is shown by no test: the count of solids refuses the same patterns after.
+    A break removing both builds 1025 solids, 4.8 GB at most (2026-10-28).
   - `thin_walls` at 0.6 reports 7 voxels on one of the M1 impeller's trailing edges, 1.0
     thick by design (measured 2026-10-26, ADR-0025): the cause, voxel sampling at the
     blade's end or the thickening's inexact distance (ADR-0028), is not shown.
@@ -69,7 +78,14 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+  - A break naming copies in reverse passed the test of each name's face: it checked the
+    text against `face_names`, not the names against the copies' angles; the copies' test
+    now checks their names.
+  - A test held two checks of the limit, so a break's failure could not be told from the
+    other's; it was split in two.
+  - The limit's breaks ran 2000 solids, 9.0 GB at most, unforeseen and not first run
+    smaller (PLANNING.md §6, 8); now 1025, 4.8 GB.
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 
@@ -116,7 +132,7 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
 - [ ] `stampino-brep`, writing with truck (ADR-0030), a unit for each kind of root:
   - [x] W1: a thickening of a ruled surface; `stampino-brep` in `LAYERS`, truck's two
         advisory exceptions and CoreFoundation (ADR-0005)
-  - [ ] W2: the circular pattern and the union, as solids apart
+  - [x] W2: the circular pattern and the union, as solids apart
   - [ ] W3: the composite
   - [ ] W4: the cylinder, the extrusion and the revolution
   - [ ] W5: the scroll; a difference needs a Boolean, put to the owner then

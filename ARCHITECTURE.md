@@ -348,13 +348,20 @@ no face has a flat corner, which folds its triangulation. Faces' names and the h
 are written as solids apart, with no union, which a CAD reading them joins.
 
 `stampino_brep::brep(&graph, root, unit)` gives a `Brep`: its solids in millimetres, the
-graph's lengths in `unit` converted, and its faces' names, `n<node>/f<k>`, the node a solid
-was built from and the face's place in its shell. `Brep::step` writes its STEP text, the
+graph's lengths in `unit` converted, and its faces' names, `n<node>/c<j>/f<k>`, the node a
+solid was built from, the solid's place among that node's copies and the face's place in
+its shell. Its solids are the shape instances the root reaches, as evaluation takes them
+(§4.1): a union's operands at its angle, a pattern's copies of its operand at theirs, each
+distinct instance once, ordered by node and then by angle, at most 1024 of them, counted
+before any is built (`BrepError::TooMany`, naming the pattern whose copies pass it). A
+node's solid is built once and each copy turned from it, its control points mapped by the
+turn; the angles are `stampino::copy_angle`'s, public so that they are the SDF's bit for
+bit. `Brep::step` writes its STEP text, the
 same bytes for the same graph: the header's `FILE_NAME` names the file by the graph hash,
 its time stamp fixed at 1970-01-01T00:00:00. A thickening of a ruled surface is built, its
 zero set as 42 bicubic patches, each fitted through at most 17 × 33 of its points, each
-corner's quarter sphere as six; any other root is refused by `BrepError::Unsupported`, naming it, until it
-is built (ROADMAP.md, M2).
+corner's quarter sphere as six; any other node it reaches is refused by
+`BrepError::Unsupported`, naming it, until it is built (ROADMAP.md, M2).
 
 `stampino-brep` also reads STEP, and is the only crate that reads or writes it (ADR-0018).
 It reads by running OpenCASCADE's DRAWEXE, which the user installs, as a child process

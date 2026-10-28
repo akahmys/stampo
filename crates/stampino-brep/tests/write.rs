@@ -1,15 +1,17 @@
-//! A thickened ruled surface written as a B-rep and as STEP (ARCHITECTURE.md §6).
+//! A thickened ruled surface written as a B-rep and as STEP, alone, as a pattern's copies
+//! and as a union's operands (ARCHITECTURE.md §6).
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::f64::consts::PI;
+use std::f64::consts::{PI, TAU};
 
 use stampino::Unit;
 use stampino::curve::Search;
 use stampino::surface::Ruled as RuledSurface;
-use stampino_brep::truck_modeling::{ParametricSurface, Shell, Solid};
+use stampino_brep::truck_modeling::{ParametricSurface, Shell, Solid, Surface};
 use stampino_brep::{Brep, BrepError, brep};
 use stampino_param::{
-    Curve, Cylinder, Graph, Law, MeridionalMap, Node, NodeId, OnMap, Ruled, Thickening,
+    CircularPattern, Curve, Cylinder, Graph, Law, MeridionalMap, Node, NodeId, OnMap, Ruled,
+    Thickening, Union,
 };
 use truck_meshalgo::prelude::{MeshableShape, MeshedShape, OptimizingFilter, PolygonMesh};
 
@@ -31,6 +33,12 @@ const MESH_TOLERANCE: f64 = 0.01;
 /// `law`: the root, and the surface's node.
 fn blade(k: f64, law: Law) -> (Graph, NodeId, NodeId) {
     let mut graph = Graph::new();
+    let (root, surface) = add_blade(&mut graph, k, law);
+    (graph, root, surface)
+}
+
+/// The blade of [`blade`], added to `graph`: its root, and its surface's node.
+fn add_blade(graph: &mut Graph, k: f64, law: Law) -> (NodeId, NodeId) {
     let line = graph.add(Node::Curve(Curve::polyline(vec![[0.0, 0.0], [LENGTH, k * LENGTH]])));
     let line = line.expect("a valid line");
     let mut paths = Vec::new();
@@ -42,7 +50,7 @@ fn blade(k: f64, law: Law) -> (Graph, NodeId, NodeId) {
     let surface = graph.add(Node::Ruled(Ruled::new(paths[0], paths[1]))).unwrap();
     let law = graph.add(Node::Law(law)).unwrap();
     let root = graph.add(Node::Thickening(Thickening::new(surface, law, 1.0))).unwrap();
-    (graph, root, surface)
+    (root, surface)
 }
 
 /// The plate, k = 0, 1 thick: the rectangle 4.5 × 3 in the xz plane from (1.5, 0, 0) to
@@ -209,7 +217,7 @@ fn the_same_graph_gives_the_same_bytes() {
     assert!(text.lines().any(|l| l == line), "no line {line}");
 }
 
-/// Each face is named `n<node>/f<k>`, in the order truck writes them, and none is left
+/// Each face is named `n<node>/c<j>/f<k>`, in the order truck writes them, and none is left
 /// empty.
 #[test]
 fn faces_are_named_in_order() {
@@ -218,7 +226,7 @@ fn faces_are_named_in_order() {
     let names: Vec<&str> =
         text.split("FACE_SURFACE('").skip(1).map(|rest| rest.split('\'').next().unwrap()).collect();
     let number = root.to_string().trim_start_matches('#').to_owned();
-    let expected: Vec<String> = (0..42).map(|k| format!("n{number}/f{k}")).collect();
+    let expected: Vec<String> = (0..42).map(|k| format!("n{number}/c0/f{k}")).collect();
     assert_eq!(names, expected);
 }
 
@@ -303,4 +311,196 @@ fn records(section: &str) -> Vec<(String, String)> {
     }
     assert!(!quoted && record.trim().is_empty(), "the section ends inside a record");
     out
+}
+
+/// The points of a solid's vertices, in its shell's order.
+fn points(solid: &Solid) -> Vec<[f64; 3]> {
+    shell(solid).vertex_iter().map(|v| v.point()).map(|p| [p.x, p.y, p.z]).collect()
+}
+
+/// Whether `turned` are `points` turned about z by `angle`, anticlockwise seen from +z,
+/// each coordinate within 1e-12: the worst difference.
+fn turn_error(points: &[[f64; 3]], turned: &[[f64; 3]], angle: f64) -> f64 {
+    assert_eq!(points.len(), turned.len());
+    let (sin, cos) = angle.sin_cos();
+    let mut worst: f64 = 0.0;
+    for ([x, y, z], [u, v, w]) in points.iter().zip(turned) {
+        let expected = [cos * x - sin * y, sin * x + cos * y, *z];
+        for (a, b) in expected.iter().zip([u, v, w]) {
+            worst = worst.max((a - b).abs());
+        }
+    }
+    worst
+}
+
+/// A blade off every plane through z, k = 0.7, alone and as a pattern's three copies: the
+/// graph, the blade, the pattern.
+fn pattern() -> (Graph, NodeId, NodeId) {
+    let (mut graph, root, _) = blade(0.7, Law::linear(0.4, 1.2));
+    let pattern = graph.add(Node::CircularPattern(CircularPattern::new(root, 3))).unwrap();
+    (graph, root, pattern)
+}
+
+/// Copy j of three is the blade turned by 2πj/3, anticlockwise seen from +z, at the
+/// blade's vertices, closed and of its volume, its faces named `c<j>`. Turned the other way, copy 1 would lie
+/// where copy 2 does: the copies are compared in order, and the blade, curved, is not
+/// symmetric about any plane through z.
+#[test]
+fn a_pattern_turns_its_copies() {
+    let (graph, root, pattern) = pattern();
+    let alone = brep(&graph, root, Unit::Millimetre).unwrap();
+    let copies = brep(&graph, pattern, Unit::Millimetre).unwrap();
+    assert_eq!(copies.solids().len(), 3);
+    let number = root.to_string();
+    let number = number.trim_start_matches('#');
+    let names: Vec<String> =
+        (0..3).flat_map(|j| (0..42).map(move |k| format!("n{number}/c{j}/f{k}"))).collect();
+    assert_eq!(copies.face_names(), names, "the copies' names");
+    let (base, size) = (points(&alone.solids()[0]), volume(shell(&alone.solids()[0])));
+    for (j, solid) in copies.solids().iter().enumerate() {
+        let angle = TAU * f64::from(u32::try_from(j).unwrap()) / 3.0;
+        let off = turn_error(&base, &points(solid), angle);
+        assert!(off < 1e-12, "copy {j} is {off} from the blade turned by {angle}");
+        assert_eq!(holes(&mesh(shell(solid))), (0, 0), "copy {j} is open or turned over");
+        let found = volume(shell(solid));
+        assert!((found - size).abs() < 1e-9 * size, "copy {j}: volume {found}, not {size}");
+    }
+}
+
+/// A pattern of two copies of a pattern of three gives six solids, at the inner angles
+/// plus the outer, ordered by angle: 0, 2π/3, π, 4π/3, 5π/3, 7π/3, the outer turn added to
+/// each inner copy's.
+#[test]
+fn nested_patterns_add_their_angles() {
+    let (mut graph, root, inner) = pattern();
+    let outer = graph.add(Node::CircularPattern(CircularPattern::new(inner, 2))).unwrap();
+    let base = points(&brep(&graph, root, Unit::Millimetre).unwrap().solids()[0]);
+    let copies = brep(&graph, outer, Unit::Millimetre).unwrap();
+    let mut angles: Vec<f64> = (0..2)
+        .flat_map(|m| {
+            (0..3).map(move |k| stampino::copy_angle(stampino::copy_angle(0.0, m, 2), k, 3))
+        })
+        .collect();
+    angles.sort_by(f64::total_cmp);
+    assert_eq!(copies.solids().len(), angles.len());
+    for (solid, angle) in copies.solids().iter().zip(&angles) {
+        let off = turn_error(&base, &points(solid), *angle);
+        assert!(off < 1e-12, "the copy at {angle} is {off} from the blade turned so");
+    }
+}
+
+/// A union's operands are solids apart, in the order of their nodes, an operand repeated
+/// written once, each solid's faces named by its node.
+#[test]
+fn a_union_writes_its_operands_apart() {
+    let (mut graph, first, _) = blade(0.7, Law::linear(0.4, 1.2));
+    let (second, _) = add_blade(&mut graph, -0.3, Law::constant(1.0));
+    let union = graph.add(Node::Union(Union::new(vec![second, first, second]))).unwrap();
+    let both = brep(&graph, union, Unit::Millimetre).unwrap();
+    assert_eq!(both.solids().len(), 2);
+    for (solid, node) in both.solids().iter().zip([first, second]) {
+        let alone = brep(&graph, node, Unit::Millimetre).unwrap();
+        let bits =
+            |solid: &Solid| points(solid).iter().map(|p| p.map(f64::to_bits)).collect::<Vec<_>>();
+        assert_eq!(bits(&alone.solids()[0]), bits(solid), "node {node}'s solid, unturned");
+    }
+    let number = |node: NodeId| node.to_string().trim_start_matches('#').to_owned();
+    let expected: Vec<String> = [first, second]
+        .iter()
+        .flat_map(|node| (0..42).map(move |k| format!("n{}/c0/f{k}", number(*node))))
+        .collect();
+    assert_eq!(both.face_names(), expected);
+}
+
+/// The instances of a STEP text's data section, by number.
+fn instances(text: &str) -> BTreeMap<u64, String> {
+    let lines: Vec<&str> = text.lines().map(str::trim).collect();
+    let section: Vec<&str> = lines
+        .iter()
+        .skip_while(|l| **l != "DATA;")
+        .skip(1)
+        .take_while(|l| **l != "ENDSEC;")
+        .copied()
+        .collect();
+    records(&section.join(" "))
+        .into_iter()
+        .map(|(line, _)| {
+            let (name, record) = line.split_once(" = ").expect("an instance");
+            (name.trim_start_matches('#').parse().unwrap(), record.to_owned())
+        })
+        .collect()
+}
+
+/// The numbers a record refers to, in order.
+fn references(record: &str) -> Vec<u64> {
+    let digits = |part: &str| part.chars().take_while(char::is_ascii_digit).collect::<String>();
+    record.split('#').skip(1).map(|part| digits(part).parse().unwrap()).collect()
+}
+
+/// Each face's name in the STEP text names the face it is written on: the surface its
+/// FACE_SURFACE refers to begins at the first control point of the face the name gives,
+/// copy j of node n being the B-rep's solid of that place. The copies are turned apart, so
+/// that faces named in another solid's order begin elsewhere.
+#[test]
+fn each_name_is_its_face_s() {
+    let (graph, _, pattern) = pattern();
+    let copies = brep(&graph, pattern, Unit::Millimetre).unwrap();
+    let data = instances(&copies.step().unwrap());
+    let mut named = 0;
+    for record in data.values() {
+        let Some(rest) = record.strip_prefix("FACE_SURFACE('") else { continue };
+        let name = rest.split('\'').next().unwrap();
+        let place = copies.face_names().iter().position(|n| n == name).expect("a face's name");
+        let face =
+            copies.solids().iter().flat_map(|solid| shell(solid).face_iter()).nth(place).unwrap();
+        let Surface::BSplineSurface(surface) = face.surface() else {
+            panic!("{name}: no B-spline")
+        };
+        let want = surface.control_point(0, 0);
+        let surface = &data[references(rest).last().unwrap()];
+        let point = &data[&references(surface)[0]];
+        let numbers: Vec<f64> = point
+            .rsplit_once('(')
+            .unwrap()
+            .1
+            .trim_end_matches(')')
+            .split(',')
+            .map(|x| x.trim().parse().unwrap())
+            .collect();
+        let off = numbers.iter().zip([want.x, want.y, want.z]).map(|(a, b)| (a - b).abs());
+        let off = off.fold(0.0, f64::max);
+        assert!(off < 1e-9, "{name} begins at {numbers:?}, its face at {want:?}");
+        named += 1;
+    }
+    assert_eq!(named, 126);
+}
+
+/// A pattern of one copy more than a B-rep's solids is refused, naming it.
+#[test]
+fn a_pattern_of_too_many_copies_is_refused() {
+    let (mut graph, root, _) = blade(0.7, Law::constant(1.0));
+    let pattern = graph.add(Node::CircularPattern(CircularPattern::new(root, 1025))).unwrap();
+    let refused = brep(&graph, pattern, Unit::Millimetre).unwrap_err();
+    assert_eq!(refused, BrepError::TooMany { node: pattern, limit: 1024 });
+}
+
+/// Patterns whose copies together pass the limit, 2 × 513, are refused, each within it,
+/// naming the inner one, whose copies passed it.
+#[test]
+fn patterns_passing_the_limit_together_are_refused() {
+    let (mut graph, root, _) = blade(0.7, Law::constant(1.0));
+    let inner = graph.add(Node::CircularPattern(CircularPattern::new(root, 513))).unwrap();
+    let outer = graph.add(Node::CircularPattern(CircularPattern::new(inner, 2))).unwrap();
+    let refused = brep(&graph, outer, Unit::Millimetre).unwrap_err();
+    assert_eq!(refused, BrepError::TooMany { node: inner, limit: 1024 });
+}
+
+/// A union's operand not built as a B-rep yet is refused by its own name, not the union's.
+#[test]
+fn an_unsupported_operand_is_refused_by_name() {
+    let (mut graph, root, _) = blade(0.7, Law::constant(1.0));
+    let cylinder = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0))).unwrap();
+    let union = graph.add(Node::Union(Union::new(vec![root, cylinder]))).unwrap();
+    let refused = brep(&graph, union, Unit::Millimetre).unwrap_err();
+    assert_eq!(refused, BrepError::Unsupported { node: cylinder });
 }

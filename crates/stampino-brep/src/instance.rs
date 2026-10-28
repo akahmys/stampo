@@ -1,0 +1,64 @@
+//! The shape instances a root reaches (ARCHITECTURE.md §6): a union's operands at its own
+//! angle, a pattern's copies of its operand at theirs, as evaluation takes them (ADR-0017).
+
+use std::collections::BTreeSet;
+
+use stampino_param::{Graph, Node, NodeId};
+
+use crate::error::BrepError;
+
+/// The most solids a B-rep is built of: a blade's STEP text is about 0.48 MB (2026-10-28),
+/// so that 1024 come to about 490 MB.
+pub(crate) const MAX_SOLIDS: usize = 1024;
+
+/// A node turned about z: the node, and the angle's bits, so that instances compare and
+/// order as evaluation's do.
+pub(crate) type Instance = (NodeId, u64);
+
+/// The shape instances `root` reaches, each once however often it is reached, ordered by
+/// node and then by angle. Walked with a stack, each entry carrying the nearest pattern
+/// above it, or the root, which a count past [`MAX_SOLIDS`] names.
+pub(crate) fn instances(graph: &Graph, root: NodeId) -> Result<BTreeSet<Instance>, BrepError> {
+    let too_many = |node| BrepError::TooMany { node, limit: MAX_SOLIDS };
+    let (mut shapes, mut seen) = (BTreeSet::new(), BTreeSet::new());
+    let mut stack = vec![((root, 0.0_f64.to_bits()), root)];
+    while let Some(((id, bits), by)) = stack.pop() {
+        if !seen.insert((id, bits)) {
+            continue;
+        }
+        match graph.get(id)? {
+            Node::Thickening(_) => {
+                shapes.insert((id, bits));
+                if shapes.len() > MAX_SOLIDS {
+                    return Err(too_many(by));
+                }
+            }
+            Node::Union(union) => stack.extend(union.operands().iter().map(|o| ((*o, bits), by))),
+            Node::CircularPattern(pattern) => {
+                let count = graph.copies(id, pattern.count())?;
+                // Each copy is at an angle of its own, so reaches a shape instance of its own.
+                if usize::try_from(count).map_or(true, |n| n > MAX_SOLIDS) {
+                    return Err(too_many(id));
+                }
+                let angle = f64::from_bits(bits);
+                stack.extend((0..count).map(|k| {
+                    ((pattern.operand(), stampino::copy_angle(angle, k, count).to_bits()), id)
+                }));
+            }
+            Node::Cylinder(_)
+            | Node::Extrusion(_)
+            | Node::Revolution(_)
+            | Node::Curve(_)
+            | Node::Law(_)
+            | Node::MeridionalMap(_)
+            | Node::OnMap(_)
+            | Node::Ruled(_)
+            | Node::Parameter(_)
+            | Node::Formula(_)
+            | Node::Composite(_)
+            | Node::Difference(_)
+            | Node::Scroll(_) => return Err(BrepError::Unsupported { node: id }),
+        }
+    }
+    Ok(shapes)
+}

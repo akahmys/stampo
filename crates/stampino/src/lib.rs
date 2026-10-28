@@ -52,6 +52,7 @@ pub use settings::Settings;
 pub use source::{Source, Sourced, evaluate_with_sources};
 pub use stl::write_stl;
 pub use thickness::thin_walls;
+pub use transform::copy_angle;
 pub use unit::Unit;
 
 use std::collections::{BTreeMap, BTreeSet};

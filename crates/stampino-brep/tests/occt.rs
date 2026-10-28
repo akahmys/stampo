@@ -6,7 +6,9 @@ use std::process::Command;
 
 use stampino::Unit;
 use stampino_brep::brep;
-use stampino_param::{Curve, Graph, Law, MeridionalMap, Node, OnMap, Ruled, Thickening};
+use stampino_param::{
+    CircularPattern, Curve, Graph, Law, MeridionalMap, Node, NodeId, OnMap, Ruled, Thickening,
+};
 
 /// m′ from ρ = 1.5 to 6 on a disc: ln 4.
 const LENGTH: f64 = 1.386_294_361_119_890_6;
@@ -33,14 +35,21 @@ set free [expr {[count [nbshapes s_1_c] WIRE] + [count [nbshapes s_1_o] WIRE]}]
 regexp {Mass\s*:\s*(\S+)} [vprops s_1 1.e-9] -> volume
 param read.stepcaf.subshapes.name 1
 ReadStep D $file
-set names [llength [lsort -unique [regexp -all -inline {"n[0-9]+/f[0-9]+"} [XDumpDF D]]]]
+set names [llength [lsort -unique [regexp -all -inline {"n[0-9]+/c[0-9]+/f[0-9]+"} [XDumpDF D]]]]
 puts "RESULT $valid [count $shapes FACE] [count $shapes SOLID] $free $volume $names"
 "#;
 
 /// The plate of tests/write.rs: the rectangle 4.5 × 3 thickened to 1.
-fn plate() -> (Graph, stampino_param::NodeId) {
+fn plate() -> (Graph, NodeId) {
+    blade(0.0, Law::constant(1.0))
+}
+
+/// The blade of tests/write.rs: the surface between θ = k·m′ on the discs z = 0 and 3, ρ
+/// from 1.5 to 6, thickened by `law`.
+fn blade(k: f64, law: Law) -> (Graph, NodeId) {
     let mut graph = Graph::new();
-    let line = graph.add(Node::Curve(Curve::polyline(vec![[0.0, 0.0], [LENGTH, 0.0]]))).unwrap();
+    let line = [[0.0, 0.0], [LENGTH, k * LENGTH]];
+    let line = graph.add(Node::Curve(Curve::polyline(line.to_vec()))).unwrap();
     let mut paths = Vec::new();
     for z in [0.0, 3.0] {
         let disc = graph.add(Node::Curve(Curve::polyline(vec![[1.5, z], [6.0, z]]))).unwrap();
@@ -48,9 +57,26 @@ fn plate() -> (Graph, stampino_param::NodeId) {
         paths.push(graph.add(Node::OnMap(OnMap::new(map, line))).unwrap());
     }
     let surface = graph.add(Node::Ruled(Ruled::new(paths[0], paths[1]))).unwrap();
-    let law = graph.add(Node::Law(Law::constant(1.0))).unwrap();
+    let law = graph.add(Node::Law(law)).unwrap();
     let root = graph.add(Node::Thickening(Thickening::new(surface, law, 1.0))).unwrap();
     (graph, root)
+}
+
+/// What DRAWEXE reads of `root`'s STEP, written to `<stem>.stp`: whether it is valid, its
+/// faces, solids, free wires and names, and its volume.
+fn read(graph: &Graph, root: NodeId, stem: &str) -> ([u32; 5], f64) {
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"));
+    let (file, script) = (dir.join(format!("{stem}.stp")), dir.join(format!("{stem}.tcl")));
+    std::fs::write(&file, brep(graph, root, Unit::Millimetre).unwrap().step().unwrap()).unwrap();
+    std::fs::write(&script, format!("set file {{{}}}\n{SCRIPT}", file.display())).unwrap();
+    let out =
+        Command::new("DRAWEXE").args(["-b", "-f"]).arg(&script).output().expect("DRAWEXE runs");
+    let text = String::from_utf8_lossy(&out.stdout);
+    let result = text.lines().find_map(|l| l.strip_prefix("RESULT ")).expect("a result line");
+    let words: Vec<&str> = result.split_whitespace().collect();
+    let [valid, faces, solids, free, volume, names] = words[..] else { panic!("{result}") };
+    let counts = [valid, faces, solids, free, names].map(|w| w.parse().unwrap());
+    (counts, volume.parse().unwrap())
 }
 
 /// OpenCASCADE reads the plate as one valid solid of 42 faces with no free edge, its
@@ -59,20 +85,21 @@ fn plate() -> (Graph, stampino_param::NodeId) {
 #[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
 fn opencascade_reads_the_plate() {
     let (graph, root) = plate();
-    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"));
-    let (file, script) = (dir.join("plate.stp"), dir.join("check.tcl"));
-    std::fs::write(&file, brep(&graph, root, Unit::Millimetre).unwrap().step().unwrap()).unwrap();
-    std::fs::write(&script, format!("set file {{{}}}\n{SCRIPT}", file.display())).unwrap();
-    let out =
-        Command::new("DRAWEXE").args(["-b", "-f"]).arg(&script).output().expect("DRAWEXE runs");
-    let text = String::from_utf8_lossy(&out.stdout);
-    let result = text.lines().find_map(|l| l.strip_prefix("RESULT ")).expect("a result line");
-    let words: Vec<&str> = result.split_whitespace().collect();
-    let [valid, faces, solids, free, volume, names] = words[..] else { panic!("{result}") };
-    let counts: Vec<u32> =
-        [valid, faces, solids, free, names].iter().map(|w| w.parse().unwrap()).collect();
-    assert_eq!(counts, [1, 42, 1, 0, 42], "valid, faces, solids, free wires, names: {result}");
-    let volume: f64 = volume.parse().unwrap();
+    let (counts, volume) = read(&graph, root, "plate");
+    assert_eq!(counts, [1, 42, 1, 0, 42], "valid, faces, solids, free wires, names");
     let exact = 2.0 * 0.5 * 13.5 + PI * 0.25 / 2.0 * 15.0 + 4.0 / 3.0 * PI * 0.125;
     assert!((volume - exact).abs() < VOLUME_TOLERANCE, "volume {volume}, exactly {exact}");
+}
+
+/// OpenCASCADE reads a pattern of three blades as three valid solids apart, 126 faces with
+/// no free edge, each name kept, three times the volume it reads of the blade alone.
+#[test]
+#[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
+fn opencascade_reads_a_pattern() {
+    let (mut graph, root) = blade(0.7, Law::linear(0.4, 1.2));
+    let pattern = graph.add(Node::CircularPattern(CircularPattern::new(root, 3))).unwrap();
+    let (_, alone) = read(&graph, root, "blade");
+    let (counts, volume) = read(&graph, pattern, "pattern");
+    assert_eq!(counts, [1, 126, 3, 0, 126], "valid, faces, solids, free wires, names");
+    assert!((volume - 3.0 * alone).abs() < 1e-3, "volume {volume}, three blades {alone}");
 }

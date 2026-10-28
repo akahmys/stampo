@@ -15,11 +15,12 @@ here (S1), and code with its version and file.
 | :--- | :--- | :--- |
 | `crates/stampino-param/src/lib.rs` | none | crate root |
 | `crates/stampino/src/lib.rs` | none | crate root |
-| `crates/stampino-brep/src/lib.rs` | none | crate root, and the B-rep's API |
+| `crates/stampino-brep/src/lib.rs` | truck-modeling 0.6.0's documented `builder::transformed`, and cgmath 0.18.0's `Matrix4::new`, read in its source (Apache-2.0), taking columns | crate root, the B-rep's API, and copies turned |
 | `crates/stampino-brep/src/error.rs` | none | errors in building a B-rep and writing its STEP |
 | `crates/stampino-brep/src/vector.rs` | textbook vector algebra | vectors in space |
 | `crates/stampino-brep/src/fit.rs` | global B-spline interpolation at uniform parameters with averaged knots, and Cox–de Boor's recurrence, as textbooks state them (Piegl and Tiller, The NURBS Book, §9.2.1, not read here); Gauss–Jordan elimination, textbook; ported from the writing spike's `fit.rs`, the project's own; truck-geometry 0.5.0's documented `BSplineCurve::try_new` and `BSplineSurface::try_new` | splines through points |
 | `crates/stampino-brep/src/blade.rs` | the writing spike's `src/main.rs`, the project's own: the patches, Coons patches of great-circle arcs and the edge net; truck-topology 0.6.0's documented `Edge::try_new`, `Face::try_new` and `Solid::try_new` | a thickened ruled surface as a solid |
+| `crates/stampino-brep/src/instance.rs` | none: the walk of `stampino`'s `parts` and its instances (ARCHITECTURE.md §4.1), the project's own, written again for the nodes a B-rep is built of | the shape instances a root reaches |
 | `crates/stampino-brep/src/step.rs` | truck-stepio 0.3.0's `out` module, read in its source (Apache-2.0): `CompleteStepDisplay`, `StepModels`, `StepHeaderDescriptor`; ISO 10303-21's `FILE_NAME` and strings, from its third edition's working draft N304 (2015-07-30), §8 and 6.4.3.1 | STEP text, its header and its faces' names |
 | `crates/stampino-param/src/canonical.rs` | `serde`'s and `sha2`'s documented APIs; depth-first numbering and hash-consing, textbook | the canonical serialization, the graph hash, and reading the serialization |
 | `crates/stampino-param/src/curve.rs` | NURBS as textbooks define them; the circle's quarters with middle weight √2/2, checked by computation (2026-10-24) | plane curves |
