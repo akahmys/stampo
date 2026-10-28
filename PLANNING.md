@@ -23,9 +23,12 @@
    `spikes/` or ROADMAP.md holds a line `Plan: as approved`, or
    `Plan: changed — <what>, approved <YYYY-MM-DD>` for a change the human approved
    outside the plan; `scripts/hooks/commit_msg_check.py` refuses one without it, and whether
-   the human approved, **nothing** checks. The message ends with the gate's last line. A
-   change of rule, an ADR's acceptance and golden images go in commits of their own. Push
-   each such commit; the pre-push hook runs the gate (ADR-0021).
+   the human approved, **nothing** checks. A planned test made stronger (a check added,
+   its checks reordered) is within the plan and named in the unit's report; a new public
+   item (an error's variant) or a new test is outside it (ADR-0023). The message ends with
+   the gate's last line. A change of rule, an ADR's acceptance and golden images go in
+   commits of their own. Push each such commit; the pre-push hook runs the gate
+   (ADR-0021).
 5. **Stop when stuck.** After three attempts that fail to explain a failure or a mismatch,
    stop. Record in ROADMAP.md §1 what fails, where, by how much, what was tried, and the
    hypothesis. Do not loosen the tolerance or the test.
@@ -83,8 +86,11 @@ A plan that adds a dependency, a spike's too, states what `cargo deny check` und
 `deny.toml` finds in the tree with it, and what its dependencies' default features turn on
 (`cargo tree -e features`), both measured before the plan goes to the human.
 No decision rests on an unverified claim; it is verified first, or the decision waits
-(ADR-0023). An ADR marks so too each claim it makes about what its decision changes in an
-output (a file's bytes, an image, a hash). This section and the plan's bounds on a commit are enforced by **nothing**.
+(ADR-0023). Work a plan adds whose cost grows faster than its input (a loop over pairs) is
+run at the largest input the readers accept (`ReadLimits::DEFAULT`) before the plan goes
+to the human, and the plan states its time; a test at that size holds it where one is
+written, and otherwise **nothing** (ADR-0023). An ADR marks so too each claim it makes
+about what its decision changes in an output (a file's bytes, an image, a hash). This section and the plan's bounds on a commit are enforced by **nothing**.
 
 Decisions go to `docs/adr/`, sequencing to ROADMAP.md. There is no standing plan file.
 

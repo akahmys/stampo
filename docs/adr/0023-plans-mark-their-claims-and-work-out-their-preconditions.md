@@ -130,6 +130,20 @@ outside the repository shows of its behaviour, past its documentation, is writte
 program is run again and added to after (PLANNING.md §6, AGENTS.md). The first page,
 `docs/tools/opencascade.md`, holds nine entries. Enforced by nothing.
 
+## Amendment (2026-10-28, cost at the limit, and a plan's bounds)
+
+The twelfth retrospective found W4b's check of a profile against itself, every pair of
+edges, landed without its cost measured at the readers' limit: run in W4c's plan, 20 000
+vertices took 0.72 s in release, about 18 s foreseen at 100 000. It found too that W4b
+made three planned tests stronger (an L's corners checked, a closure checked before its
+names, refusals compared as values) and committed them before telling the human. The human
+decided that work a plan adds whose cost grows faster than its input is run at
+`ReadLimits::DEFAULT` before the plan goes to the human, its time stated, held by a test at
+that size where one is written; and that a planned test made stronger is within the plan,
+named in the unit's report, while a new public item or a new test is put to the human
+before the commit (PLANNING.md §1, §5). Measured (2026-10-28): the sweep that replaced the
+pairs checks 100 000 vertices in 15 ms. Enforced by nothing, past the test at the limit.
+
 ## Consequences
 
 Enforced by nothing; the next retrospective counts what slips through.
