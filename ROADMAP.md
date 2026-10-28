@@ -9,7 +9,16 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: writing's fourth unit's third part (M2, W4c; ADR-0030, amended): a closed curve
+- **Done**: the twelfth retrospective: `break_once.py` runs each break under
+  `/usr/bin/time -l` and fails one holding more than its spec's memory, 2 GB by default,
+  and reports an expected test the output never names as such, not as passing (TESTING.md
+  T3, ADR-0022): the sweep's breaks hold 0.21 to 0.29 GB, and a test named without its
+  module path is reported (2026-10-28); work whose cost grows faster than its input is run
+  at the readers' limit before its plan goes to the human, and a planned test made stronger
+  is within the plan, a new test or public item not (PLANNING.md §1, §5, ADR-0023). The
+  waste a compiler removed is checked by nothing. Refactoring: a node's lengths and a
+  profile's points scaled and checked finite in one place each. Before it, writing's
+  fourth unit's third part (M2, W4c; ADR-0030, amended): a closed curve
   profile is extruded and turned exact, an edge for each knot span, a span alone halved,
   wound by the SDF's turn; a profile crossing itself is found by a sweep line, a curve's
   through its samples, in place of every pair of edges. Its tests: a circle extruded in
@@ -63,8 +72,8 @@ History is in git.
   (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
-- **Next**: the twelfth retrospective, five units since the last (PLANNING.md §7); then
-  writing's fifth unit (M2, W5), the scroll, M1's volute. M1's impeller's blades and hub,
+- **Next**: brodo's pin raised to v0.6.0, its changes followed; then writing's fifth unit
+  (M2, W5), the scroll, M1's volute. M1's impeller's blades and hub,
   a thickening and a revolution along the axis, are written already.
   - A revolution leaving the axis at a cone's apex is refused, not built: truck writes the
     apex's faces with a point for an edge, and OpenCASCADE reads them short (ADR-0030). The
@@ -116,21 +125,7 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - A break naming copies in reverse passed the test of each name's face: it checked the
-    text against `face_names`, not the names against the copies' angles; the copies' test
-    now checks their names.
-  - A test held two checks of the limit, so a break's failure could not be told from the
-    other's; it was split in two.
-  - The limit's breaks ran 2000 solids, 9.0 GB at most, unforeseen and not first run
-    smaller (PLANNING.md §6, 8); now 1025, 4.8 GB.
-  - Two of W4a's break specs were wrong: one moved the disc to z_max but swept it up,
-    not down; one expected a point past the ends, its height worked out in centimetres,
-    not the millimetres the test checks. Both corrected and run again.
-  - W4b's cone break failed at the face count, not the closure it was meant for; the
-    closure is now checked first. T1's box let a profile not scaled pass; its corners too.
-    W4c's specs named unit tests without their module path, so three breaks read as
-    passing; one's waste the compiler removed. Named in full, wasted for real, run again.
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
