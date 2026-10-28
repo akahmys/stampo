@@ -1,8 +1,8 @@
 //! Shape graphs to B-reps built with truck and written as STEP (ARCHITECTURE.md §6).
 //!
 //! A thickened ruled surface, a blade, is built as one solid, its faces bicubic patches
-//! fitted through its zero set; a cylinder is built exact, of planes and rational surfaces
-//! by truck's sweeps; a union's operands and a pattern's copies are solids apart,
+//! fitted through its zero set; a cylinder and a polygon's extrusion and revolution are built
+//! exact, of planes and rational surfaces by truck's sweeps; a union's operands and a pattern's copies are solids apart,
 //! each copy the solid turned about z, and a composite is its root. Other nodes are refused by
 //! [`BrepError::Unsupported`] until they are built.
 
@@ -13,8 +13,11 @@ pub use truck_modeling;
 mod blade;
 mod cylinder;
 pub mod error;
+mod extrusion;
 mod fit;
 mod instance;
+mod profile;
+mod revolution;
 mod step;
 mod vector;
 
@@ -103,9 +106,9 @@ fn solid(graph: &Graph, node: NodeId, scale: f64) -> Result<Solid, BrepError> {
     match graph.get(node)? {
         Node::Thickening(thickening) => blade::solid(graph, node, thickening, scale),
         Node::Cylinder(cylinder) => cylinder::solid(graph, node, cylinder, scale),
+        Node::Extrusion(extrusion) => extrusion::solid(graph, node, extrusion, scale),
+        Node::Revolution(revolution) => revolution::solid(node, revolution, scale),
         Node::Union(_)
-        | Node::Extrusion(_)
-        | Node::Revolution(_)
         | Node::CircularPattern(_)
         | Node::Curve(_)
         | Node::Law(_)

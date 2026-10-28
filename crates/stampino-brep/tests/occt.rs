@@ -1,5 +1,6 @@
-//! The plate's, a pattern's and a cylinder's STEP read by another program: OpenCASCADE's DRAWEXE, run, its source never
-//! read (AGENTS.md S1; ADR-0030). The user installs it; without it the test is ignored.
+//! The plate's, a pattern's, a cylinder's, an extrusion's and a revolution's STEP read by
+//! another program: OpenCASCADE's DRAWEXE, run, its source never read (AGENTS.md S1;
+//! ADR-0030). The user installs it; without it the test is ignored.
 
 use std::f64::consts::PI;
 use std::process::Command;
@@ -7,8 +8,8 @@ use std::process::Command;
 use stampino::Unit;
 use stampino_brep::brep;
 use stampino_param::{
-    CircularPattern, Curve, Cylinder, Graph, Law, MeridionalMap, Node, NodeId, OnMap, Ruled,
-    Thickening,
+    CircularPattern, Curve, Cylinder, Extrusion, Graph, Law, MeridionalMap, Node, NodeId, OnMap,
+    Revolution, Ruled, Thickening,
 };
 
 /// m′ from ρ = 1.5 to 6 on a disc: ln 4.
@@ -119,4 +120,34 @@ fn opencascade_reads_a_cylinder() {
     assert_eq!(counts, [1, 5, 1, 0, 5], "valid, faces, solids, free wires, names");
     let exact = PI * 1.6 * 1.6 * 5.0;
     assert!((volume - exact).abs() < 1e-4, "volume {volume}, exactly {exact}");
+}
+
+/// OpenCASCADE reads an L, the square [0, 2]² less [1, 2]², extruded from z = 1 to 4 as one
+/// valid solid of eight named faces with no free edge, all planes, of volume 9.
+#[test]
+#[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
+fn opencascade_reads_an_extrusion() {
+    let ell = vec![[0.0, 0.0], [2.0, 0.0], [2.0, 1.0], [1.0, 1.0], [1.0, 2.0], [0.0, 2.0]];
+    let mut graph = Graph::new();
+    let root = graph.add(Node::Extrusion(Extrusion::new(ell, 1.0, 4.0))).unwrap();
+    let (counts, volume) = read(&graph, root, "extrusion");
+    assert_eq!(counts, [1, 8, 1, 0, 8], "valid, faces, solids, free wires, names");
+    assert!((volume - 9.0).abs() < 1e-4, "volume {volume}, exactly 9");
+}
+
+/// OpenCASCADE reads M1's hub (tests/acceptance.rs), its profile along the axis, as one
+/// valid solid of eleven named faces with no free edge, of volume π(40² · 3 + 10² · 6):
+/// the discs from the axis are planes, so no face meets the axis at a point, which
+/// OpenCASCADE reads short in area (docs/tools/opencascade.md), and only the volume's print,
+/// six figures, separates them (16964.6, measured 2026-10-28).
+#[test]
+#[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
+fn opencascade_reads_a_revolution() {
+    let hub = vec![[0.0, -3.0], [40.0, -3.0], [40.0, 0.0], [10.0, 0.0], [10.0, 6.0], [0.0, 6.0]];
+    let mut graph = Graph::new();
+    let root = graph.add(Node::Revolution(Revolution::new(hub))).unwrap();
+    let (counts, volume) = read(&graph, root, "revolution");
+    assert_eq!(counts, [1, 11, 1, 0, 11], "valid, faces, solids, free wires, names");
+    let exact = PI * (1600.0 * 3.0 + 100.0 * 6.0);
+    assert!((volume - exact).abs() < 0.1, "volume {volume}, exactly {exact}");
 }

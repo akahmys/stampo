@@ -1,6 +1,6 @@
-//! A thickened ruled surface and a cylinder written as a B-rep and as STEP, alone, as a
-//! pattern's copies, as a union's operands and inside a template's composite
-//! (ARCHITECTURE.md §6).
+//! A thickened ruled surface, a cylinder and a polygon's extrusion and revolution written as
+//! a B-rep and as STEP, alone, as a pattern's copies, as a union's operands and inside a
+//! template's composite (ARCHITECTURE.md §6).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::{PI, TAU};
@@ -8,11 +8,13 @@ use std::f64::consts::{PI, TAU};
 use stampino::Unit;
 use stampino::curve::Search;
 use stampino::surface::Ruled as RuledSurface;
+use stampino_brep::error::ProfileProblem;
 use stampino_brep::truck_modeling::{ParametricSurface, Shell, Solid, Surface};
 use stampino_brep::{Brep, BrepError, brep};
 use stampino_param::{
-    CircularPattern, Curve, Cylinder, Difference, Graph, GraphError, Law, MeridionalMap, Node,
-    NodeId, OnMap, Ruled, Template, Thickening, Union, Value, instantiate,
+    CircularPattern, Curve, Cylinder, Difference, Extrusion, Graph, GraphError, Law, MeridionalMap,
+    Node, NodeId, OnMap, Profile, Revolution, Ruled, Template, Thickening, Union, Value,
+    instantiate,
 };
 use truck_meshalgo::prelude::{MeshableShape, MeshedShape, OptimizingFilter, PolygonMesh};
 
@@ -292,6 +294,135 @@ fn a_cylinder_is_its_radius_and_height() {
     let (found, exact) = (signed_volume(&mesh), PI * radius * radius * (z_max - z_min));
     assert!(found > 0.0, "volume {found}: the solid is turned inside out");
     assert!((found - exact).abs() < 0.01 * exact, "volume {found}, exactly {exact}");
+}
+
+/// The solid `root` of `graph`, in `unit`, is one closed solid of `faces` faces, named in
+/// order: its triangulation, closed and not turned over, checked first, before the count.
+fn one_solid(graph: &Graph, root: NodeId, unit: Unit, faces: usize) -> PolygonMesh {
+    let brep = brep(graph, root, unit).unwrap();
+    assert_eq!(brep.solids().len(), 1);
+    let mesh = mesh(shell(&brep.solids()[0]));
+    assert_eq!(holes(&mesh), (0, 0), "the triangulation is open or turned over");
+    let number = root.to_string().trim_start_matches('#').to_owned();
+    let names: Vec<String> = (0..faces).map(|k| format!("n{number}/c0/f{k}")).collect();
+    assert_eq!(brep.face_names(), names);
+    mesh
+}
+
+/// An L in millimetres, anticlockwise: the square [0, 2]² less its corner square [1, 2]²,
+/// of area 3.
+const ELL: [[f64; 2]; 6] = [[0.0, 0.0], [2.0, 0.0], [2.0, 1.0], [1.0, 1.0], [1.0, 2.0], [0.0, 2.0]];
+
+/// The L extruded in centimetres from z = 0.1 to 0.4, each way round, is a closed solid of
+/// eight faces in millimetres: the L from z = 1 to 4. Its triangulation's points lie in the
+/// L's box and not in its notch, each corner reached at both ends, and its faces are
+/// planes, so that its
+/// signed volume is the L's area times its height, 9, to rounding, and positive only if its
+/// faces point out.
+#[test]
+fn an_extrusion_is_its_polygon_and_height() {
+    for clockwise in [false, true] {
+        let mut ell: Vec<[f64; 2]> = ELL.iter().map(|p| p.map(|c| c / 10.0)).collect();
+        if clockwise {
+            ell.reverse();
+        }
+        let mut graph = Graph::new();
+        let root = graph.add(Node::Extrusion(Extrusion::new(ell, 0.1, 0.4))).unwrap();
+        let mesh = one_solid(&graph, root, Unit::Centimetre, 8);
+        let points = mesh.positions();
+        let near = |a: f64, b: f64| (a - b).abs() < 1e-12;
+        for p in points {
+            let inside = [p.x, p.y].iter().all(|c| -1e-12 <= *c && *c <= 2.0 + 1e-12)
+                && 1.0 - 1e-12 <= p.z
+                && p.z <= 4.0 + 1e-12;
+            assert!(inside, "{p:?} lies outside the L's box");
+            assert!(p.x <= 1.0 + 1e-12 || p.y <= 1.0 + 1e-12, "{p:?} lies in the L's notch");
+        }
+        for ([x, y], z) in ELL.iter().flat_map(|corner| [(*corner, 1.0), (*corner, 4.0)]) {
+            let reached = points.iter().any(|p| near(p.x, x) && near(p.y, y) && near(p.z, z));
+            assert!(reached, "no point at ({x}, {y}, {z})");
+        }
+        let found = signed_volume(&mesh);
+        assert!(found > 0.0, "volume {found}: the solid is turned inside out");
+        assert!((found - 9.0).abs() < 1e-9, "volume {found}, exactly 9");
+    }
+}
+
+/// A ring, the square [2, 3] × [0, 1] in (ρ, z) turned about z, each way round, is a closed
+/// solid of twelve faces, three for each edge. Its triangulation's points lie on it, so
+/// within its radii and its ends, and its volume, π(3² − 2²), a little under it for the
+/// polygons inscribed in its circles, is positive only if its faces point out.
+#[test]
+fn a_revolution_clear_of_the_axis_is_a_ring() {
+    for clockwise in [false, true] {
+        let mut square = vec![[2.0, 0.0], [3.0, 0.0], [3.0, 1.0], [2.0, 1.0]];
+        if clockwise {
+            square.reverse();
+        }
+        let mut graph = Graph::new();
+        let root = graph.add(Node::Revolution(Revolution::new(square))).unwrap();
+        let mesh = one_solid(&graph, root, Unit::Millimetre, 12);
+        for p in mesh.positions() {
+            let rho = p.x.hypot(p.y);
+            assert!((2.0 - 1e-9..=3.0 + 1e-9).contains(&rho), "{p:?} lies outside its radii");
+            assert!((-1e-12..=1.0 + 1e-12).contains(&p.z), "{p:?} lies past the ends");
+        }
+        let (found, exact) = (signed_volume(&mesh), PI * 5.0);
+        assert!(found > 0.0, "volume {found}: the solid is turned inside out");
+        assert!((found - exact).abs() < 0.01 * exact, "volume {found}, exactly {exact}");
+    }
+}
+
+/// M1's hub (tests/acceptance.rs), its profile along the axis from z = −3 to 6, each way
+/// round, is a closed solid of eleven faces: the three edges off the axis turned, three faces
+/// each, and the discs of the two edges from the axis. Its volume, π(40² · 3 + 10² · 6), a
+/// little under it for the inscribed polygons, is positive only if its faces point out.
+#[test]
+fn a_revolution_along_the_axis_is_capped() {
+    let hub = [[0.0, -3.0], [40.0, -3.0], [40.0, 0.0], [10.0, 0.0], [10.0, 6.0], [0.0, 6.0]];
+    for clockwise in [false, true] {
+        let mut profile = hub.to_vec();
+        if clockwise {
+            profile.reverse();
+        }
+        let mut graph = Graph::new();
+        let root = graph.add(Node::Revolution(Revolution::new(profile))).unwrap();
+        let mesh = one_solid(&graph, root, Unit::Millimetre, 11);
+        for p in mesh.positions() {
+            assert!(p.x.hypot(p.y) <= 40.0 + 1e-9, "{p:?} lies outside its radius");
+            assert!((-3.0 - 1e-12..=6.0 + 1e-12).contains(&p.z), "{p:?} lies past the ends");
+        }
+        let (found, exact) = (signed_volume(&mesh), PI * (1600.0 * 3.0 + 100.0 * 6.0));
+        assert!(found > 0.0, "volume {found}: the solid is turned inside out");
+        assert!((found - exact).abs() < 0.01 * exact, "volume {found}, exactly {exact}");
+    }
+}
+
+/// A profile no B-rep is built from is refused, named, with what it does: a revolution's
+/// leaving the axis slanted, a cone, or meeting it at a lone vertex, a polygon crossing
+/// itself, and a curve, not built until W4c. The refusal is compared whole, so that one
+/// built instead fails at the comparison too.
+#[test]
+fn a_profile_with_no_b_rep_is_refused_by_name() {
+    let mut graph = Graph::new();
+    let mut refused = |node: Node| {
+        let root = graph.add(node).unwrap();
+        (root, brep(&graph, root, Unit::Millimetre).err())
+    };
+    let profile = |node, problem| Some(BrepError::Profile { node, problem });
+    let cone = vec![[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]];
+    let (node, error) = refused(Node::Revolution(Revolution::new(cone)));
+    assert_eq!(error, profile(node, ProfileProblem::Apex));
+    let pinched = vec![[0.0, 0.0], [1.0, -1.0], [1.0, 1.0]];
+    let (node, error) = refused(Node::Revolution(Revolution::new(pinched)));
+    assert_eq!(error, profile(node, ProfileProblem::Touch));
+    let bow = vec![[0.0, 0.0], [1.0, 1.0], [1.0, 0.0], [0.0, 1.0]];
+    let (node, error) = refused(Node::Extrusion(Extrusion::new(bow, 0.0, 1.0)));
+    assert_eq!(error, profile(node, ProfileProblem::Crossing));
+    let (curve, _) =
+        refused(Node::Curve(Curve::polyline(ELL.iter().chain(&ELL[..1]).copied().collect())));
+    let (node, error) = refused(Node::Extrusion(Extrusion::of(Profile::Curve(curve), 0.0, 1.0)));
+    assert_eq!(error, Some(BrepError::Unsupported { node }));
 }
 
 /// A hub and a pattern of three blades joined are four solids apart, the blades first, by

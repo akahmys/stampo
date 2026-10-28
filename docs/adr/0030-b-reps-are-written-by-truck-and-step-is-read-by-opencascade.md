@@ -172,3 +172,29 @@ faces pointing out. A polygon's extrusion and a revolution clear of the axis are
 well, turned inside out by a profile wound the other way; a revolution touching the axis,
 by `builder::cone`, leaves 14 directed edges repeated in its triangulation, and
 OpenCASCADE reads 16 962.5 against 16 964.6: not explained, left to its unit.
+
+## Amendment (2026-10-28, a polygon's profile)
+
+A probe for the second part (2026-10-28, a copy of the workspace, 25 s with its compile,
+0.57 GB) explained the revolution's deficit. truck has no edge from a vertex to itself
+(truck-topology 0.6.0, `Edge::try_new`, `Error::SameVertex`), so a face that meets the axis
+at a point, a disc's third or a cone's side, is written with a point for its edge there;
+OpenCASCADE 7.9.3 reads each such face about 3 × 10⁻⁴ short in area (a disc's third of
+radius 1, 1.04688 against π/3; a cone's side 1.48052 against 1.48096), and every one of the
+14 repeated edges lay at such a point. Faces clear of the axis read exact. The profile
+turned without its run along the axis and the two edges from it, and the two circles left
+open closed by planes, has a closed triangulation and reads exact (the hub 16 964.6; a
+cylinder of radius and height 1, 3.14159). Only an edge from the axis perpendicular to it
+can be closed so. A profile wound anticlockwise in (ρ, z) gives a revolution turned inside
+out, as one wound clockwise gives an extrusion so.
+
+The human decided (2026-10-28):
+
+1. A revolution leaving the axis at a cone's apex, by an edge not perpendicular to it, is
+   refused with an error naming the node, not written with OpenCASCADE's deficit; so is one
+   meeting the axis at a lone vertex or along more than one run of edges. A cone with an
+   apex is left open.
+2. A polygon crossing itself is refused by `stampino-brep`, its edges tried in pairs: the
+   evaluator's even-odd rule fills it, but no face bounds what it fills.
+
+Each profile is wound by the sign of its area, whichever way it runs.

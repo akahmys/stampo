@@ -50,3 +50,7 @@ The version run is 7.9.3, Homebrew's bottle for arm64 macOS 27, installed on 202
 - A solid whose faces all point in is read as valid by `checkshape`, and `vprops` prints
   its volume positive: neither shows it turned inside out (7.9.3, 2026-10-28, a cylinder
   swept down by truck, in W4's probe; ADR-0030).
+- A face meeting a surface of revolution's axis at a point, written by truck with a point
+  for its edge there, is read about 3 × 10⁻⁴ short in area: a disc's third of radius 1,
+  1.04688 against π/3, and the volume of a solid with such faces short with it (7.9.3,
+  2026-10-28, W4b's probe; ADR-0030). The same disc closed by a plane reads exact.

@@ -39,6 +39,14 @@ pub enum BrepError {
         /// The most solids a B-rep is built of.
         limit: usize,
     },
+    /// The node's profile is a polygon no B-rep of the node is built from.
+    #[error("node {node}: its profile {problem}")]
+    Profile {
+        /// The node.
+        node: NodeId,
+        /// What the polygon does.
+        problem: ProfileProblem,
+    },
     /// truck refused the node's faces as a solid.
     #[error("node {node}: {source}")]
     Topology {
@@ -58,4 +66,21 @@ pub enum BrepError {
         /// How many were expected.
         expected: usize,
     },
+}
+
+/// What makes a profile's polygon one no B-rep is built from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+pub enum ProfileProblem {
+    /// Two of its edges meet other than at the vertex two neighbours share: inside, by the
+    /// evaluator's even-odd rule, is bounded by no face.
+    #[error("crosses itself")]
+    Crossing,
+    /// A revolution's polygon leaves the z axis by an edge not perpendicular to it: the
+    /// apex of a cone, a face meeting the axis at a point.
+    #[error("leaves the z axis at a cone's apex")]
+    Apex,
+    /// A revolution's polygon meets the z axis at a lone vertex, or along more than one
+    /// run of edges.
+    #[error("meets the z axis other than along one run of edges")]
+    Touch,
 }
