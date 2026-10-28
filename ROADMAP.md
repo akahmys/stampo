@@ -9,7 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: writing's second unit (M2, W2; ADR-0030, amended): a circular pattern's copies
+- **Done**: writing's third unit (M2, W3; ADR-0030, amended): a composite is written as
+  its root at its angle, in a pattern or a union as well; its faces' names do not say which
+  composite they lie in. Its tests, with a template of its own, `blade_row`: a composite
+  the same solids, bit for bit, and names as its root, its file named by its own hash; a
+  parameter, n = 5, giving five solids; a composite in a pattern of two turned with it,
+  six solids; a cylinder inside it refused by its own name (2026-10-28). Three breaks, each
+  failing where its spec says. Before it, writing's second unit (W2): a circular pattern's copies
   and a union's operands are written as solids apart, each distinct instance once, ordered
   by node and angle, each copy the node's solid turned by `stampino::copy_angle`'s angle,
   now public; faces are named `n<node>/c<j>/f<k>`; past 1024 solids a B-rep is refused by
@@ -30,12 +36,14 @@ History is in git.
   (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
-- **Next**: writing's next unit (M2, W3), the composite. The
+- **Next**: writing's next unit (M2, W4), the cylinder, the extrusion and the revolution,
+  after which the example impeller's blades and hub are written. The
   representability flags moved to M3, with the first SDF-only node (ADR-0013).
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
 - **brodo** (checked 2026-10-28): pinned at its tag v0.5.0, commit `67a037c`, closing its
-  P4, as it asks its users (its ADR-0040, ADR-0005); its `HEAD`, `fa72208`, untagged, adds to
+  P4, as it asks its users (its ADR-0040, ADR-0005); its `HEAD`, `90342e7`, untagged, adds
+  only its ADR-0043, on what a test holds code to; `fa72208` before it added to
   what follows fixes to its Hermite check (a point past the `i32` range read as the
   background, a tile's faces checked at the cost of the nodes beside them) and to its
   readers' limits, and less memory and time with the same output (its CHANGELOG,
@@ -85,7 +93,7 @@ History is in git.
     other's; it was split in two.
   - The limit's breaks ran 2000 solids, 9.0 GB at most, unforeseen and not first run
     smaller (PLANNING.md §6, 8); now 1025, 4.8 GB.
-- **Units since the last retrospective**: 1 (at most 5)
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 
@@ -133,7 +141,7 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
   - [x] W1: a thickening of a ruled surface; `stampino-brep` in `LAYERS`, truck's two
         advisory exceptions and CoreFoundation (ADR-0005)
   - [x] W2: the circular pattern and the union, as solids apart
-  - [ ] W3: the composite
+  - [x] W3: the composite
   - [ ] W4: the cylinder, the extrusion and the revolution
   - [ ] W5: the scroll; a difference needs a Boolean, put to the owner then
 - [ ] Retrospective and refactoring (PLANNING.md §7)

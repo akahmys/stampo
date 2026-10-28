@@ -351,12 +351,14 @@ are written as solids apart, with no union, which a CAD reading them joins.
 graph's lengths in `unit` converted, and its faces' names, `n<node>/c<j>/f<k>`, the node a
 solid was built from, the solid's place among that node's copies and the face's place in
 its shell. Its solids are the shape instances the root reaches, as evaluation takes them
-(§4.1): a union's operands at its angle, a pattern's copies of its operand at theirs, each
+(§4.1): a union's operands and a composite's root at its angle, a pattern's copies of its
+operand at theirs, each
 distinct instance once, ordered by node and then by angle, at most 1024 of them, counted
 before any is built (`BrepError::TooMany`, naming the pattern whose copies pass it). A
 node's solid is built once and each copy turned from it, its control points mapped by the
 turn; the angles are `stampino::copy_angle`'s, public so that they are the SDF's bit for
-bit. `Brep::step` writes its STEP text, the
+bit. A face's name does not say which composite it lies in, as a voxel's source does not
+(§4.2). `Brep::step` writes its STEP text, the
 same bytes for the same graph: the header's `FILE_NAME` names the file by the graph hash,
 its time stamp fixed at 1970-01-01T00:00:00. A thickening of a ruled surface is built, its
 zero set as 42 bicubic patches, each fitted through at most 17 × 33 of its points, each

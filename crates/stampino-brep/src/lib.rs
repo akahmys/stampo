@@ -2,7 +2,7 @@
 //!
 //! A thickened ruled surface, a blade, is built as one solid, its faces bicubic patches
 //! fitted through its zero set; a union's operands and a pattern's copies are solids apart,
-//! each copy the solid turned about z. Other nodes are refused by
+//! each copy the solid turned about z, and a composite is its root. Other nodes are refused by
 //! [`BrepError::Unsupported`] until they are built.
 
 /// truck's modelling crate, at the version stampino-brep is built with, so that its types

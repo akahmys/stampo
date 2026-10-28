@@ -137,3 +137,12 @@ Measured (2026-10-28): a blade's solid is built in 38 ms at opt-level 1 and turn
 names is on the face it names, by the first control point of its surface; OpenCASCADE
 7.9.3 reads them as three valid solids of 126 faces with no free edge, 61.9118, three
 times 20.6373, every name kept.
+
+## Amendment (2026-10-28, composites)
+
+The plan of writing's third unit, the composite, written as its root at its angle, asked
+whether a face's name says which composite it lies in: as a path, the Hermite groups'
+`<template><node>/copy k of <node>/`, written on each solid, or not at all. The human
+decided (2026-10-28) that it does not: a face's node and copy name it already, a path is
+the first of several a shape may be reached by, and a voxel's source does not name its
+composite either (ARCHITECTURE.md §4.2).

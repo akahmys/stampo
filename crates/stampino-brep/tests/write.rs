@@ -1,5 +1,5 @@
-//! A thickened ruled surface written as a B-rep and as STEP, alone, as a pattern's copies
-//! and as a union's operands (ARCHITECTURE.md §6).
+//! A thickened ruled surface written as a B-rep and as STEP, alone, as a pattern's copies,
+//! as a union's operands and inside a template's composite (ARCHITECTURE.md §6).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::{PI, TAU};
@@ -10,8 +10,8 @@ use stampino::surface::Ruled as RuledSurface;
 use stampino_brep::truck_modeling::{ParametricSurface, Shell, Solid, Surface};
 use stampino_brep::{Brep, BrepError, brep};
 use stampino_param::{
-    CircularPattern, Curve, Cylinder, Graph, Law, MeridionalMap, Node, NodeId, OnMap, Ruled,
-    Thickening, Union,
+    CircularPattern, Curve, Cylinder, Graph, GraphError, Law, MeridionalMap, Node, NodeId, OnMap,
+    Ruled, Template, Thickening, Union, Value, instantiate,
 };
 use truck_meshalgo::prelude::{MeshableShape, MeshedShape, OptimizingFilter, PolygonMesh};
 
@@ -503,4 +503,110 @@ fn an_unsupported_operand_is_refused_by_name() {
     let union = graph.add(Node::Union(Union::new(vec![root, cylinder]))).unwrap();
     let refused = brep(&graph, union, Unit::Millimetre).unwrap_err();
     assert_eq!(refused, BrepError::Unsupported { node: cylinder });
+}
+
+/// A row of blades as a template: the blade of [`pattern`] in `n` copies, 3 by default,
+/// with a cylinder joined to them if `hub`.
+struct BladeRow {
+    hub: bool,
+}
+
+impl Template for BladeRow {
+    fn name(&self) -> &str {
+        "blade_row"
+    }
+
+    fn parameters(&self) -> Vec<(String, f64)> {
+        vec![("n".to_owned(), 3.0)]
+    }
+
+    fn build(&self, graph: &mut Graph, parameters: &[NodeId]) -> Result<NodeId, GraphError> {
+        let &[n] = parameters else { return Err(GraphError::NoNodes) };
+        let (blade, _) = add_blade(graph, 0.7, Law::linear(0.4, 1.2));
+        let row = graph.add(Node::CircularPattern(CircularPattern::of(blade, Value::Scalar(n))))?;
+        if !self.hub {
+            return Ok(row);
+        }
+        let hub = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0)))?;
+        graph.add(Node::Union(Union::new(vec![hub, row])))
+    }
+}
+
+/// A composite's subgraph root, and the first operand of the node it is, a pattern's or a
+/// union's.
+fn inside(graph: &Graph, composite: NodeId) -> (NodeId, NodeId) {
+    let Node::Composite(c) = graph.get(composite).unwrap() else { panic!("not a composite") };
+    let root = c.root().unwrap();
+    let node = graph.get(root).unwrap();
+    if let Node::CircularPattern(p) = node {
+        return (root, p.operand());
+    }
+    let Node::Union(u) = node else { panic!("{node:?}") };
+    (root, u.operands()[0])
+}
+
+/// The bits of a B-rep's vertices, solid by solid.
+fn bits(brep: &Brep) -> Vec<Vec<[u64; 3]>> {
+    brep.solids().iter().map(|s| points(s).iter().map(|p| p.map(f64::to_bits)).collect()).collect()
+}
+
+/// A composite is written as its subgraph's root: the same solids, bit for bit, and the
+/// same faces' names, its file named by its own graph hash.
+#[test]
+fn a_composite_is_its_root() {
+    let mut graph = Graph::new();
+    let composite = instantiate(&mut graph, &BladeRow { hub: false }, &[]).unwrap();
+    let (root, _) = inside(&graph, composite);
+    let whole = brep(&graph, composite, Unit::Millimetre).unwrap();
+    let alone = brep(&graph, root, Unit::Millimetre).unwrap();
+    assert_eq!(whole.solids().len(), 3);
+    assert_eq!(bits(&whole), bits(&alone), "the composite's solids are its root's");
+    assert_eq!(whole.face_names(), alone.face_names());
+    let hash = stampino_param::graph_hash(&graph, composite).unwrap();
+    let hash: String = hash.iter().map(|b| format!("{b:02x}")).collect();
+    assert_eq!(whole.name(), hash);
+}
+
+/// A parameter given to a composite reaches its solids: five copies for n = 5.
+#[test]
+fn a_composite_s_parameters_reach_its_solids() {
+    let mut graph = Graph::new();
+    let composite = instantiate(&mut graph, &BladeRow { hub: false }, &[("n", 5.0)]).unwrap();
+    let solids = brep(&graph, composite, Unit::Millimetre).unwrap().solids().len();
+    assert_eq!(solids, 5, "n = 5 gives {solids} solids");
+}
+
+/// A composite in a pattern of two is turned with it: six solids, the blade at 0, 2π/3, π,
+/// 4π/3, 5π/3 and 7π/3. Its root alone, at angle 0, could not tell a composite turned from
+/// one left unturned.
+#[test]
+fn a_composite_turns_with_its_pattern() {
+    let mut graph = Graph::new();
+    let composite = instantiate(&mut graph, &BladeRow { hub: false }, &[]).unwrap();
+    let (_, blade) = inside(&graph, composite);
+    let pair = graph.add(Node::CircularPattern(CircularPattern::new(composite, 2))).unwrap();
+    let base = points(&brep(&graph, blade, Unit::Millimetre).unwrap().solids()[0]);
+    let copies = brep(&graph, pair, Unit::Millimetre).unwrap();
+    let mut angles: Vec<f64> = (0..2)
+        .flat_map(|m| {
+            (0..3).map(move |k| stampino::copy_angle(stampino::copy_angle(0.0, m, 2), k, 3))
+        })
+        .collect();
+    angles.sort_by(f64::total_cmp);
+    assert_eq!(copies.solids().len(), angles.len());
+    for (solid, angle) in copies.solids().iter().zip(&angles) {
+        let off = turn_error(&base, &points(solid), *angle);
+        assert!(off < 1e-12, "the copy at {angle} is {off} from the blade turned so");
+    }
+}
+
+/// A node inside a composite not built as a B-rep yet is refused by its own name, not the
+/// composite's.
+#[test]
+fn a_composite_s_unsupported_node_is_refused_by_name() {
+    let mut graph = Graph::new();
+    let composite = instantiate(&mut graph, &BladeRow { hub: true }, &[]).unwrap();
+    let (_, hub) = inside(&graph, composite);
+    let refused = brep(&graph, composite, Unit::Millimetre).unwrap_err();
+    assert_eq!(refused, BrepError::Unsupported { node: hub });
 }

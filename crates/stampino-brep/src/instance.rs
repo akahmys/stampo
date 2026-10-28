@@ -1,9 +1,10 @@
-//! The shape instances a root reaches (ARCHITECTURE.md §6): a union's operands at its own
-//! angle, a pattern's copies of its operand at theirs, as evaluation takes them (ADR-0017).
+//! The shape instances a root reaches (ARCHITECTURE.md §6): a union's operands and a
+//! composite's root at its own angle, a pattern's copies of its operand at theirs, as
+//! evaluation takes them (ADR-0017).
 
 use std::collections::BTreeSet;
 
-use stampino_param::{Graph, Node, NodeId};
+use stampino_param::{Graph, GraphError, Node, NodeId};
 
 use crate::error::BrepError;
 
@@ -34,6 +35,9 @@ pub(crate) fn instances(graph: &Graph, root: NodeId) -> Result<BTreeSet<Instance
                 }
             }
             Node::Union(union) => stack.extend(union.operands().iter().map(|o| ((*o, bits), by))),
+            Node::Composite(composite) => {
+                stack.push(((composite.root().ok_or(GraphError::UnknownNode(id))?, bits), by));
+            }
             Node::CircularPattern(pattern) => {
                 let count = graph.copies(id, pattern.count())?;
                 // Each copy is at an angle of its own, so reaches a shape instance of its own.
@@ -55,7 +59,6 @@ pub(crate) fn instances(graph: &Graph, root: NodeId) -> Result<BTreeSet<Instance
             | Node::Ruled(_)
             | Node::Parameter(_)
             | Node::Formula(_)
-            | Node::Composite(_)
             | Node::Difference(_)
             | Node::Scroll(_) => return Err(BrepError::Unsupported { node: id }),
         }
