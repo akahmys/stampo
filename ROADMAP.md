@@ -9,12 +9,21 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: writing's fourth unit's second part (M2, W4b; ADR-0030, amended): a polygon's
+- **Done**: writing's fourth unit's third part (M2, W4c; ADR-0030, amended): a closed curve
+  profile is extruded and turned exact, an edge for each knot span, a span alone halved,
+  wound by the SDF's turn; a profile crossing itself is found by a sweep line, a curve's
+  through its samples, in place of every pair of edges. Its tests: a circle extruded in
+  centimetres and a torus, each way round, closed, within 1 % of their volumes; a loop of
+  one span, four faces; a cubic figure of eight refused; 100 000 vertices checked within a
+  second, 15 ms; the sweep against every pair on 30 000 polygons, combs of up to 80 edges
+  on the line among them; OpenCASCADE reading a circle's extrusion, 3.14159, a torus,
+  59.2176, and a cubic's, 5.2 (2026-10-28). Nine breaks, each failing where its spec says.
+  Before it, writing's fourth unit's second part (W4b): a polygon's
   extrusion and revolution are built exact, each wound by the sign of its area; a
   revolution along the axis is turned without its run there and closed by planes, which
   OpenCASCADE reads exact, where a face meeting the axis at a point reads short. A cone's
   apex, a lone vertex on the axis, a polygon crossing itself are refused by
-  `BrepError::Profile`; a curve profile is unsupported. Its tests: an L extruded in
+  `BrepError::Profile`. Its tests: an L extruded in
   centimetres each way round, eight faces, its corners reached, signed volume 9 to 10⁻⁹; a
   ring each way round, twelve faces; M1's hub each way round, eleven faces, within 1 % of
   its volume; each refusal by name; OpenCASCADE reading the L, 9, and the hub, 16964.6
@@ -54,8 +63,9 @@ History is in git.
   (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
-- **Next**: writing's next unit (M2, W4c), curve profiles, after which the example
-  impeller's blades and hub are written.
+- **Next**: the twelfth retrospective, five units since the last (PLANNING.md §7); then
+  writing's fifth unit (M2, W5), the scroll, M1's volute. M1's impeller's blades and hub,
+  a thickening and a revolution along the axis, are written already.
   - A revolution leaving the axis at a cone's apex is refused, not built: truck writes the
     apex's faces with a point for an edge, and OpenCASCADE reads them short (ADR-0030). The
   representability flags moved to M3, with the first SDF-only node (ADR-0013).
@@ -118,7 +128,9 @@ History is in git.
     not the millimetres the test checks. Both corrected and run again.
   - W4b's cone break failed at the face count, not the closure it was meant for; the
     closure is now checked first. T1's box let a profile not scaled pass; its corners too.
-- **Units since the last retrospective**: 4 (at most 5)
+    W4c's specs named unit tests without their module path, so three breaks read as
+    passing; one's waste the compiler removed. Named in full, wasted for real, run again.
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 
@@ -169,7 +181,7 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
   - [x] W3: the composite
   - [x] W4a: the cylinder, exact (ADR-0030)
   - [x] W4b: a polygon's extrusion and revolution, exact (ADR-0030)
-  - [ ] W4c: curve profiles
+  - [x] W4c: curve profiles, exact (ADR-0030)
   - [ ] W5: the scroll; a difference needs a Boolean, put to the owner then
 - [ ] Retrospective and refactoring (PLANNING.md §7)
 - [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)

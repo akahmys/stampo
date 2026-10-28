@@ -1,5 +1,5 @@
-//! A thickened ruled surface, a cylinder and a polygon's extrusion and revolution written as
-//! a B-rep and as STEP, alone, as a pattern's copies, as a union's operands and inside a
+//! A thickened ruled surface, a cylinder and an extrusion and a revolution of a polygon or a
+//! closed curve written as a B-rep and as STEP, alone, as a pattern's copies, as a union's operands and inside a
 //! template's composite (ARCHITECTURE.md §6).
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -299,7 +299,7 @@ fn a_cylinder_is_its_radius_and_height() {
 /// The solid `root` of `graph`, in `unit`, is one closed solid of `faces` faces, named in
 /// order: its triangulation, closed and not turned over, checked first, before the count.
 fn one_solid(graph: &Graph, root: NodeId, unit: Unit, faces: usize) -> PolygonMesh {
-    let brep = brep(graph, root, unit).unwrap();
+    let brep = brep(graph, root, unit).unwrap_or_else(|e| panic!("refused: {e}"));
     assert_eq!(brep.solids().len(), 1);
     let mesh = mesh(shell(&brep.solids()[0]));
     assert_eq!(holes(&mesh), (0, 0), "the triangulation is open or turned over");
@@ -399,8 +399,8 @@ fn a_revolution_along_the_axis_is_capped() {
 }
 
 /// A profile no B-rep is built from is refused, named, with what it does: a revolution's
-/// leaving the axis slanted, a cone, or meeting it at a lone vertex, a polygon crossing
-/// itself, and a curve, not built until W4c. The refusal is compared whole, so that one
+/// leaving the axis slanted, a cone, or meeting it at a lone vertex, and a polygon and a
+/// curve crossing themselves, the curve a cubic figure of eight. The refusal is compared whole, so that one
 /// built instead fails at the comparison too.
 #[test]
 fn a_profile_with_no_b_rep_is_refused_by_name() {
@@ -419,10 +419,113 @@ fn a_profile_with_no_b_rep_is_refused_by_name() {
     let bow = vec![[0.0, 0.0], [1.0, 1.0], [1.0, 0.0], [0.0, 1.0]];
     let (node, error) = refused(Node::Extrusion(Extrusion::new(bow, 0.0, 1.0)));
     assert_eq!(error, profile(node, ProfileProblem::Crossing));
-    let (curve, _) =
-        refused(Node::Curve(Curve::polyline(ELL.iter().chain(&ELL[..1]).copied().collect())));
+    let eight = [[0.0, 0.0], [2.0, 2.0], [2.0, -2.0], [-2.0, 2.0], [-2.0, -2.0], [0.0, 0.0]];
+    let knots = vec![0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 3.0, 3.0, 3.0];
+    let eight = Curve::new(3, knots, eight.to_vec(), vec![1.0; 6]);
+    let (curve, _) = refused(Node::Curve(eight));
     let (node, error) = refused(Node::Extrusion(Extrusion::of(Profile::Curve(curve), 0.0, 1.0)));
-    assert_eq!(error, Some(BrepError::Unsupported { node }));
+    assert_eq!(error, profile(node, ProfileProblem::Crossing));
+}
+
+/// A profile of 100 000 vertices, the most a graph read takes (`ReadLimits::DEFAULT`), is
+/// checked for crossings within a second, 15 ms measured (2026-10-28): a circle of them in
+/// (ρ, z) meeting the axis at one vertex, which is refused once it is found not to cross
+/// itself, before truck builds anything. Every pair of its edges tried, 5 × 10⁹ of them,
+/// takes longer.
+#[test]
+fn a_long_profile_is_checked_in_time() {
+    let count = 100_000_u32;
+    let circle: Vec<[f64; 2]> = (0..count)
+        .map(|k| {
+            let (sin, cos) = (TAU * f64::from(k) / f64::from(count)).sin_cos();
+            [1.0 - cos, sin]
+        })
+        .collect();
+    let mut graph = Graph::new();
+    let root = graph.add(Node::Revolution(Revolution::new(circle))).unwrap();
+    let started = std::time::Instant::now();
+    let error = brep(&graph, root, Unit::Millimetre).err();
+    let took = started.elapsed();
+    assert_eq!(error, Some(BrepError::Profile { node: root, problem: ProfileProblem::Touch }));
+    assert!(took.as_secs_f64() < 1.0, "checked in {took:?}");
+}
+
+/// The circle of `radius` about `centre` as a curve node, anticlockwise or, its points and
+/// weights reversed on its knots, which read the same backwards, clockwise.
+fn add_circle(graph: &mut Graph, centre: [f64; 2], radius: f64, clockwise: bool) -> NodeId {
+    let circle = Curve::circle(centre, radius);
+    let circle = if clockwise {
+        let points = circle.points().iter().rev().copied().collect();
+        let weights = circle.weights().iter().rev().copied().collect();
+        Curve::new(2, circle.knots().to_vec(), points, weights)
+    } else {
+        circle
+    };
+    graph.add(Node::Curve(circle)).unwrap()
+}
+
+/// A circle of radius 0.16 extruded in centimetres from z = 0.1 to 0.4, each way round, is a
+/// closed solid of six faces in millimetres, the circle's four quarters the sides: radius 1.6
+/// from z = 1 to 4. Its triangulation's points lie within the radius and the ends, some on
+/// the radius, and its volume, a little under πr²h for the inscribed polygons, is positive
+/// only if its faces point out.
+#[test]
+fn a_curve_s_extrusion_is_its_curve_and_height() {
+    for clockwise in [false, true] {
+        let mut graph = Graph::new();
+        let circle = add_circle(&mut graph, [0.0, 0.0], 0.16, clockwise);
+        let extrusion = Extrusion::of(Profile::Curve(circle), 0.1, 0.4);
+        let root = graph.add(Node::Extrusion(extrusion)).unwrap();
+        let mesh = one_solid(&graph, root, Unit::Centimetre, 6);
+        let points = mesh.positions();
+        for p in points {
+            assert!(p.x.hypot(p.y) <= 1.6 + 1e-9, "{p:?} lies outside the radius");
+            assert!((1.0 - 1e-12..=4.0 + 1e-12).contains(&p.z), "{p:?} lies past the ends");
+        }
+        let on = points.iter().any(|p| (p.x.hypot(p.y) - 1.6).abs() < 1e-9);
+        assert!(on, "no point on the radius 1.6");
+        let (found, exact) = (signed_volume(&mesh), PI * 1.6 * 1.6 * 3.0);
+        assert!(found > 0.0, "volume {found}: the solid is turned inside out");
+        assert!((found - exact).abs() < 0.01 * exact, "volume {found}, exactly {exact}");
+    }
+}
+
+/// A circle of radius 1 about (ρ, z) = (3, 0) turned about z, each way round, is a torus,
+/// a closed solid of twelve faces, three for each quarter. Its points lie within 1 of the
+/// circle ρ = 3 in z = 0, and its volume, 2π² · 3 · 1², a little under it for the inscribed
+/// polygons, is positive only if its faces point out.
+#[test]
+fn a_curve_s_revolution_is_a_torus() {
+    for clockwise in [false, true] {
+        let mut graph = Graph::new();
+        let circle = add_circle(&mut graph, [3.0, 0.0], 1.0, clockwise);
+        let root = graph.add(Node::Revolution(Revolution::of(Profile::Curve(circle)))).unwrap();
+        let mesh = one_solid(&graph, root, Unit::Millimetre, 12);
+        for p in mesh.positions() {
+            let tube = (p.x.hypot(p.y) - 3.0).hypot(p.z);
+            assert!(tube <= 1.0 + 1e-9, "{p:?} lies outside the tube");
+        }
+        let (found, exact) = (signed_volume(&mesh), 2.0 * PI * PI * 3.0);
+        assert!(found > 0.0, "volume {found}: the solid is turned inside out");
+        assert!((found - exact).abs() < 0.01 * exact, "volume {found}, exactly {exact}");
+    }
+}
+
+/// A closed curve of one knot span, a cubic loop, is cut in two halves, truck having no
+/// edge from a vertex to itself: extruded, a closed solid of four faces, of volume its area
+/// times its height, 1.35 (by Green's theorem, ½∮(x y′ − y x′), measured 2026-10-28), a
+/// little under it.
+#[test]
+fn a_curve_of_one_span_is_halved() {
+    let mut graph = Graph::new();
+    let knots = vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0];
+    let points = vec![[0.0, 0.0], [3.0, 0.0], [0.0, 3.0], [0.0, 0.0]];
+    let curve = graph.add(Node::Curve(Curve::new(3, knots, points, vec![1.0; 4]))).unwrap();
+    let extrusion = Extrusion::of(Profile::Curve(curve), 0.0, 1.0);
+    let root = graph.add(Node::Extrusion(extrusion)).unwrap();
+    let mesh = one_solid(&graph, root, Unit::Millimetre, 4);
+    let found = signed_volume(&mesh);
+    assert!(found > 0.0 && (found - 1.35).abs() < 0.01 * 1.35, "volume {found}, exactly 1.35");
 }
 
 /// A hub and a pattern of three blades joined are four solids apart, the blades first, by

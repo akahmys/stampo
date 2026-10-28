@@ -39,7 +39,14 @@ pub enum BrepError {
         /// The most solids a B-rep is built of.
         limit: usize,
     },
-    /// The node's profile is a polygon no B-rep of the node is built from.
+    /// truck refused the knots and control points of the node's curve, which the graph has
+    /// checked.
+    #[error("node {node}: truck refused its curve's knots and control points")]
+    Spline {
+        /// The node.
+        node: NodeId,
+    },
+    /// The node's profile is one no B-rep of the node is built from.
     #[error("node {node}: its profile {problem}")]
     Profile {
         /// The node.

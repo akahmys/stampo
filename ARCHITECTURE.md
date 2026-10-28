@@ -366,18 +366,24 @@ its time stamp fixed at 1970-01-01T00:00:00. A thickening of a ruled surface is 
 zero set as 42 bicubic patches, each fitted through at most 17 × 33 of its points, each
 corner's quarter sphere as six. A cylinder is its rim turned a full turn about z, the
 disc it bounds swept up by its height, five faces: the bottom, the side in three thirds,
-the top. A polygon's extrusion is the plane attached to it, anticlockwise at its lower end,
-swept up: the bottom, a side for each edge, the top. A polygon's revolution, clockwise in
-(ρ, z), is the plane attached to it turned a full turn, three faces for each edge, if it is
-clear of the axis; if it lies along the axis for one run of edges, it is turned without
-that run and the two edges from it, perpendicular to the axis, whose discs are planes
-closing the two circles left open. Each is wound so, whichever way its profile runs,
-because a solid wound the other way is closed too, turned inside out. truck has no edge
+the top. A profile is a polygon or a closed curve, the curve's NURBS set in space and cut
+at its knots into an edge for each knot span of positive length, as the SDF numbers its
+faces, or in two halves if it has one span. An extrusion is the plane attached to its
+profile, anticlockwise at its lower end, swept up: the bottom, a side for each edge, the
+top. A revolution, its profile clockwise in (ρ, z), is the plane attached to it turned a
+full turn, three faces for each edge, if it is clear of the axis, as a curve always is; if
+a polygon lies along the axis for one run of edges, it is turned without that run and the
+two edges from it, perpendicular to the axis, whose discs are planes closing the two
+circles left open. Each is wound so, whichever way its profile runs, a polygon by the sign
+of its area and a curve by the SDF's turn (§4.1), because a solid wound the other way is
+closed too, turned inside out. A profile crossing itself is found by sweeping a line
+across its edges (Shamos and Hoey), a curve's across the polygon through the SDF's samples
+of it, which may miss a crossing between two samples. truck has no edge
 from a vertex to itself, so a face meeting the axis at a point would be written with a
 point for its edge, which OpenCASCADE reads short in area: a revolution leaving the axis
-at a cone's apex or meeting it otherwise, and a polygon crossing itself, which the even-odd
+at a cone's apex or meeting it otherwise, and a profile crossing itself, which the even-odd
 rule of §4.1 fills but no face bounds, are refused by `BrepError::Profile`, naming the node
-and what its polygon does; a curve profile is unsupported (ROADMAP.md, M2). Any other node
+and what its profile does. Any other node
 it reaches is refused by
 `BrepError::Unsupported`, naming it, until it is built (ROADMAP.md, M2).
 

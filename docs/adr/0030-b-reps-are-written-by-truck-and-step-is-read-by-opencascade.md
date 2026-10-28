@@ -198,3 +198,21 @@ The human decided (2026-10-28):
    evaluator's even-odd rule fills it, but no face bounds what it fills.
 
 Each profile is wound by the sign of its area, whichever way it runs.
+
+## Amendment (2026-10-28, curve profiles)
+
+A probe for the third part (2026-10-28, a copy of the workspace, 26 s with its compile,
+0.59 GB) set a closed curve's NURBS in space, cut at its knots, a curve of one span in two
+halves, since truck has no edge from a vertex to itself, and extruded and turned it by
+truck's sweeps. Each solid's triangulation was closed and OpenCASCADE 7.9.3 read it as valid
+and exact: a circle of radius 1 extruded by 1, six faces, 3.14159; the circle about
+(ρ, z) = (3, 0) turned, a torus of twelve faces, 59.2176; a cubic closed curve of area 2.6,
+by Green's theorem, extruded by 2, 5.2; a cubic loop of one span, 1.35. A curve wound the
+other way turned each inside out, as a polygon does. The pair check of decision 2 above
+took 0.72 s at 20 000 vertices (release build), growing as their square, about 18 s at the
+100 000 a graph read takes, and hours at a curve's 16 samples a span.
+
+The human decided (2026-10-28) that a profile crossing itself is found by sweeping a line
+across its edges (Shamos and Hoey), in place of every pair of edges tried, a curve's
+across the polygon through the samples that give the SDF its turn: a crossing between two
+samples may be missed. 100 000 vertices are checked in 15 ms (2026-10-28).

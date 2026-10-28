@@ -1,5 +1,5 @@
-//! The plate's, a pattern's, a cylinder's, an extrusion's and a revolution's STEP read by
-//! another program: OpenCASCADE's DRAWEXE, run, its source never read (AGENTS.md S1;
+//! The plate's, a pattern's, a cylinder's, and extrusions' and revolutions' of polygons and
+//! curves STEP read by another program: OpenCASCADE's DRAWEXE, run, its source never read (AGENTS.md S1;
 //! ADR-0030). The user installs it; without it the test is ignored.
 
 use std::f64::consts::PI;
@@ -9,7 +9,7 @@ use stampino::Unit;
 use stampino_brep::brep;
 use stampino_param::{
     CircularPattern, Curve, Cylinder, Extrusion, Graph, Law, MeridionalMap, Node, NodeId, OnMap,
-    Revolution, Ruled, Thickening,
+    Profile, Revolution, Ruled, Thickening,
 };
 
 /// m′ from ρ = 1.5 to 6 on a disc: ln 4.
@@ -150,4 +150,33 @@ fn opencascade_reads_a_revolution() {
     assert_eq!(counts, [1, 11, 1, 0, 11], "valid, faces, solids, free wires, names");
     let exact = PI * (1600.0 * 3.0 + 100.0 * 6.0);
     assert!((volume - exact).abs() < 0.1, "volume {volume}, exactly {exact}");
+}
+
+/// OpenCASCADE reads a circle of radius 1 extruded from z = 0 to 1, a torus, the same
+/// circle about (ρ, z) = (3, 0) turned, and a cubic closed curve extruded from z = 0 to 2,
+/// each as one valid solid with no free edge, its faces named, its volume exact: π,
+/// 2π² · 3, and the curve's area by Green's theorem, 2.6, times 2 (measured 2026-10-28,
+/// 3.14159, 59.2176 and 5.2, six figures).
+#[test]
+#[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
+fn opencascade_reads_curve_profiles() {
+    let mut graph = Graph::new();
+    let disc = graph.add(Node::Curve(Curve::circle([0.0, 0.0], 1.0))).unwrap();
+    let ring = graph.add(Node::Curve(Curve::circle([3.0, 0.0], 1.0))).unwrap();
+    let square = vec![[1.0, 0.0], [1.0, 1.0], [-1.0, 1.0], [-1.0, -1.0], [1.0, -1.0], [1.0, 0.0]];
+    let knots = vec![0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 3.0, 3.0, 3.0];
+    let rounded = graph.add(Node::Curve(Curve::new(3, knots, square, vec![1.0; 6]))).unwrap();
+    let cylinder = Node::Extrusion(Extrusion::of(Profile::Curve(disc), 0.0, 1.0));
+    let torus = Node::Revolution(Revolution::of(Profile::Curve(ring)));
+    let prism = Node::Extrusion(Extrusion::of(Profile::Curve(rounded), 0.0, 2.0));
+    for (stem, node, faces, exact, tolerance) in [
+        ("curve_extrusion", cylinder, 6, PI, 1e-4),
+        ("torus", torus, 12, 2.0 * PI * PI * 3.0, 1e-3),
+        ("cubic_extrusion", prism, 5, 5.2, 1e-4),
+    ] {
+        let root = graph.add(node).unwrap();
+        let (counts, volume) = read(&graph, root, stem);
+        assert_eq!(counts, [1, faces, 1, 0, faces], "{stem}: valid, faces, solids, free, names");
+        assert!((volume - exact).abs() < tolerance, "{stem}: volume {volume}, exactly {exact}");
+    }
 }

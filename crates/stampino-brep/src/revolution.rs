@@ -1,8 +1,8 @@
-//! A polygon's revolution as a solid, its faces exact (ARCHITECTURE.md §6), the polygon
-//! clockwise in (ρ, z), set in the xz plane, so that its faces point out.
+//! A revolution as a solid, its faces exact (ARCHITECTURE.md §6), its profile, a polygon or
+//! a closed curve, clockwise in (ρ, z), set in the xz plane, so that its faces point out.
 //!
-//! A polygon clear of the z axis is a plane attached to it and turned a full turn, three
-//! faces for each edge. One that lies along the axis for a run of edges is turned without
+//! A profile clear of the z axis, as a curve's always is, is a plane attached to it and
+//! turned a full turn, three faces for each edge, a polygon's or a curve's. One that lies along the axis for a run of edges is turned without
 //! that run and the two edges from it, which must be perpendicular to the axis: those edges'
 //! discs are planes attached to the two circles the turn leaves open, the faces in that
 //! order. truck has no edge from a vertex to itself, so a face meeting the axis at a point
@@ -11,19 +11,33 @@
 
 use std::f64::consts::TAU;
 
-use stampino_param::{NodeId, Revolution};
+use stampino_param::{Graph, NodeId, Profile, Revolution};
 use truck_modeling::{EuclideanSpace, Point3, Rad, Shell, Solid, Vector3, Vertex, Wire, builder};
 
 use crate::error::{BrepError, ProfileProblem};
-use crate::profile;
+use crate::{curve, profile};
 
 /// The revolution `node` as a solid in millimetres, its lengths multiplied by `scale`.
-pub(crate) fn solid(node: NodeId, revolution: &Revolution, scale: f64) -> Result<Solid, BrepError> {
+pub(crate) fn solid(
+    graph: &Graph,
+    node: NodeId,
+    revolution: &Revolution,
+    scale: f64,
+) -> Result<Solid, BrepError> {
     let topology = |source: truck_modeling::errors::Error| BrepError::Topology { node, source };
     let refused = |problem| BrepError::Profile { node, problem };
-    let polygon = profile::polygon(node, revolution.profile(), scale, false)?;
-    let vertex = |&[rho, z]: &[f64; 2]| builder::vertex(Point3::new(rho, 0.0, z));
     let turn = Rad(TAU);
+    let place = |[rho, z]: [f64; 2]| Point3::new(rho, 0.0, z);
+    let points = match revolution.profile() {
+        Profile::Polygon(points) => points,
+        Profile::Curve(id) => {
+            let wire = curve::wire(graph, node, *id, scale, place, false)?;
+            let face = builder::try_attach_plane(&[wire]).map_err(topology)?;
+            return Ok(builder::rsweep(&face, Point3::origin(), Vector3::unit_z(), turn));
+        }
+    };
+    let polygon = profile::polygon(node, points, scale, false)?;
+    let vertex = |p: &[f64; 2]| builder::vertex(place(*p));
     let count = polygon.len();
     let on_axis: Vec<bool> = polygon.iter().map(|p| p[0] == 0.0).collect();
     if !on_axis.contains(&true) {
