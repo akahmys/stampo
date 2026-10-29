@@ -94,8 +94,8 @@ History is in git.
   (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
-- **Next**: Q7's spike, a Boolean of B-reps for M1's volute, which a difference needs, run
-  when the human asks (PLANNING.md §3); STEP reading (M2) does not wait on it. M1's
+- **Next**: Q7's spike, a Boolean of B-reps for M1's volute, which a difference needs, its
+  plan put to the human before it runs (PLANNING.md §3); STEP reading (M2) does not wait on it. M1's
   impeller and the volute's two scrolls are written already.
   - A revolution leaving the axis at a cone's apex is refused, not built: truck writes the
     apex's faces with a point for an edge, and OpenCASCADE reads them short (ADR-0030). The

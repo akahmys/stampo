@@ -144,6 +144,15 @@ named in the unit's report, while a new public item or a new test is put to the 
 before the commit (PLANNING.md §1, §5). Measured (2026-10-28): the sweep that replaced the
 pairs checks 100 000 vertices in 15 ms. Enforced by nothing, past the test at the limit.
 
+## Amendment (2026-10-29, when a spike runs)
+
+PLANNING.md §3 held, from the project's template (ADR-0001), that a spike runs only when
+the human asks; after W5, Q7's spike, the next step, waited on that request alone. The
+human decided that the agent decides when a spike is due and puts its plan to the human,
+who approves it in the session before the spike runs (PLANNING.md §3, §5). Measured
+(2026-10-29, `grep -rn "human asks"` over the documents): the old wording appeared in
+PLANNING.md §3 and ROADMAP.md §1 alone, and both are changed. Enforced by nothing.
+
 ## Consequences
 
 Enforced by nothing; the next retrospective counts what slips through.

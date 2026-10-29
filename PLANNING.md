@@ -47,8 +47,9 @@ before any of these:
 
 ## 3. Spikes
 
-A spike is a throwaway prototype that answers an open question by measurement. It is run
-only when the human asks, lives in `spikes/`, and is never imported by `crates/`. Its
+A spike is a throwaway prototype that answers an open question by measurement. The agent
+decides when one is due, and runs it only once the human approves its plan (§5) in the
+session (ADR-0023). It lives in `spikes/`, and is never imported by `crates/`. Its
 deliverables are a measurement report and the ADR built on it. It measures the failure
 the decision would prevent, not only a quantity that stands for it (ADR-0023). Enforced by
 **nothing**.
