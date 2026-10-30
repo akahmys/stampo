@@ -84,33 +84,25 @@ fn edges(points: &[[f64; 2]]) -> impl Iterator<Item = ([f64; 2], [f64; 2])> + '_
 /// with every two edges ending at one point. Neighbours meet elsewhere only by folding back
 /// along each other. A polygon of n vertices takes O(n log n) steps.
 pub(crate) fn crosses(points: &[[f64; 2]]) -> bool {
-    let count = points.len();
     // Each edge from its lesser end to its greater, by x and then y.
     let edges: Vec<[[f64; 2]; 2]> = edges(points)
         .map(|(a, b)| if lex(a, b) == Ordering::Greater { [b, a] } else { [a, b] })
         .collect();
-    let pair = |i: usize, j: usize| {
-        let (i, j) = if (j + 1) % count == i { (j, i) } else { (i, j) };
-        if (i + 1) % count == j {
-            folds(points[j], points[i], points[(j + 1) % count])
-        } else {
-            meet(edges[i], edges[j])
-        }
-    };
+    let pair = |i: usize, j: usize| pair(points, &edges, i, j);
     // Each edge's two ends, the start before the end at one point.
-    let at = |&(edge, start): &(usize, bool)| edges[edge][usize::from(!start)];
-    let mut events: Vec<(usize, bool)> = (0..count).flat_map(|e| [(e, true), (e, false)]).collect();
-    events.sort_by(|a, b| lex(at(a), at(b)));
+    let mut events: Vec<(usize, bool, [f64; 2])> =
+        edges.iter().enumerate().flat_map(|(e, &[a, b])| [(e, true, a), (e, false, b)]).collect();
+    events.sort_by(|a, b| lex(a.2, b.2));
     let mut line = BTreeSet::new();
-    for group in events.chunk_by(|a, b| lex(at(a), at(b)) == Ordering::Equal) {
+    for group in events.chunk_by(|a, b| lex(a.2, b.2) == Ordering::Equal) {
         for (k, a) in group.iter().enumerate() {
-            if group[k + 1..].iter().any(|b| a.0 != b.0 && pair(a.0, b.0)) {
+            if group.iter().skip(k + 1).any(|b| a.0 != b.0 && pair(a.0, b.0)) {
                 return true;
             }
         }
         // Edges ending here are ordered as just before it, those starting as just after.
-        let here = at(&group[0]);
-        for &(edge, _) in group.iter().filter(|(_, start)| !start) {
+        let Some(&(_, _, here)) = group.first() else { continue };
+        for &(edge, _, _) in group.iter().filter(|(_, start, _)| !start) {
             let key = Key { edges: &edges, edge, at: here, before: true };
             let (below, above) = beside(&line, &key);
             // An edge not found where its order says has changed places with another: they
@@ -124,7 +116,7 @@ pub(crate) fn crosses(points: &[[f64; 2]]) -> bool {
                 return true;
             }
         }
-        for &(edge, _) in group.iter().filter(|(_, start)| *start) {
+        for &(edge, _, _) in group.iter().filter(|(_, start, _)| *start) {
             let key = Key { edges: &edges, edge, at: here, before: false };
             let (below, above) = beside(&line, &key);
             if below.into_iter().chain(above).any(|other| pair(edge, other)) {
@@ -134,6 +126,25 @@ pub(crate) fn crosses(points: &[[f64; 2]]) -> bool {
         }
     }
     false
+}
+
+/// Whether the polygon's edges `i` and `j`, of `edges` as the sweep orders their ends, meet
+/// other than where neighbours do. Edges and points are numbered below the count; one past
+/// it, never met, is taken as a crossing, so that the polygon is refused rather than passed.
+fn pair(points: &[[f64; 2]], edges: &[[[f64; 2]; 2]], i: usize, j: usize) -> bool {
+    let count = points.len();
+    let (i, j) = if (j + 1) % count == i { (j, i) } else { (i, j) };
+    if (i + 1) % count == j {
+        match (points.get(j), points.get(i), points.get((j + 1) % count)) {
+            (Some(&a), Some(&b), Some(&c)) => folds(a, b, c),
+            _ => true,
+        }
+    } else {
+        match (edges.get(i), edges.get(j)) {
+            (Some(&a), Some(&b)) => meet(a, b),
+            _ => true,
+        }
+    }
 }
 
 /// The edges next below and next above `key` on the sweep line.
@@ -170,7 +181,8 @@ impl Key<'_> {
     /// The edge's height at `at`: at its x, or, on an upright edge, the point's height held
     /// within the edge.
     fn height(&self, edge: usize, at: [f64; 2]) -> f64 {
-        let [[x0, y0], [x1, y1]] = self.edges[edge];
+        // The keys' edges are the sweep's own, so always found.
+        let Some(&[[x0, y0], [x1, y1]]) = self.edges.get(edge) else { return f64::NAN };
         let [x, y] = at;
         if x1 - x0 == 0.0 {
             y.clamp(y0, y1)
@@ -183,7 +195,7 @@ impl Key<'_> {
 
     /// The edge's slope, an upright edge's the steepest.
     fn slope(&self, edge: usize) -> f64 {
-        let [[x0, y0], [x1, y1]] = self.edges[edge];
+        let Some(&[[x0, y0], [x1, y1]]) = self.edges.get(edge) else { return f64::NAN };
         if x1 - x0 == 0.0 { f64::INFINITY } else { (y1 - y0) / (x1 - x0) }
     }
 }
@@ -245,7 +257,7 @@ fn turn(a: [f64; 2], b: [f64; 2], p: [f64; 2]) -> f64 {
 
 /// Whether `p`, on the segment's line, lies within its box, so on the segment.
 fn between([a, b]: [[f64; 2]; 2], p: [f64; 2]) -> bool {
-    (0..2).all(|k| a[k].min(b[k]) <= p[k] && p[k] <= a[k].max(b[k]))
+    a.iter().zip(b).zip(p).all(|((a, b), p)| a.min(b) <= p && p <= a.max(b))
 }
 
 #[cfg(test)]

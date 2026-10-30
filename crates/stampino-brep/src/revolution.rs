@@ -38,28 +38,19 @@ pub(crate) fn solid(
     };
     let polygon = profile::polygon(node, points, scale, false)?;
     let vertex = |p: &[f64; 2]| builder::vertex(place(*p));
-    let count = polygon.len();
-    let on_axis: Vec<bool> = polygon.iter().map(|p| p[0] == 0.0).collect();
-    if !on_axis.contains(&true) {
+    if !polygon.iter().any(|p| p[0] == 0.0) {
         let vertices: Vec<Vertex> = polygon.iter().map(vertex).collect();
         let face = builder::try_attach_plane(&[profile::closed(&vertices)]).map_err(topology)?;
         return Ok(builder::rsweep(&face, Point3::origin(), Vector3::unit_z(), turn));
     }
-    // The run along the axis: its first vertex, the one on it whose predecessor is not.
-    let starts: Vec<usize> =
-        (0..count).filter(|&k| on_axis[k] && !on_axis[(k + count - 1) % count]).collect();
-    let &[start] = starts.as_slice() else { return Err(refused(ProfileProblem::Touch)) };
-    let run = (start..start + count).take_while(|k| on_axis[k % count]).count();
-    if run < 2 {
-        return Err(refused(ProfileProblem::Touch));
-    }
-    let off: Vec<[f64; 2]> = (start + run..start + count).map(|k| polygon[k % count]).collect();
-    let (first, last) = (polygon[(start + run - 1) % count], polygon[start]);
-    if off.first().map(|p| p[1]) != Some(first[1]) || off.last().map(|p| p[1]) != Some(last[1]) {
-        return Err(refused(ProfileProblem::Apex));
-    }
-    let vertices: Vec<Vertex> = off.iter().map(vertex).collect();
-    let wire: Wire = vertices.windows(2).map(|w| builder::line(&w[0], &w[1])).collect();
+    let vertices: Vec<Vertex> = off_axis(&polygon).map_err(refused)?.iter().map(vertex).collect();
+    let wire: Wire = vertices
+        .windows(2)
+        .filter_map(|w| match w {
+            [a, b] => Some(builder::line(a, b)),
+            _ => None,
+        })
+        .collect();
     let mut shell: Shell = builder::rsweep(&wire, Point3::origin(), Vector3::unit_z(), turn);
     for end in shell.extract_boundaries() {
         // The open circle runs the way its neighbouring faces leave it; the disc closing it
@@ -67,4 +58,35 @@ pub(crate) fn solid(
         shell.push(builder::try_attach_plane(&[end.inverse()]).map_err(topology)?);
     }
     Solid::try_new(vec![shell]).map_err(|e| topology(e.into()))
+}
+
+/// The polygon, which meets the axis, without its one run along it: the vertices from the
+/// run's last on to its first, the edges from it perpendicular to the axis.
+fn off_axis(polygon: &[[f64; 2]]) -> Result<Vec<[f64; 2]>, ProfileProblem> {
+    let count = polygon.len();
+    let on_axis: Vec<bool> = polygon.iter().map(|p| p[0] == 0.0).collect();
+    // The run's first vertex: the one on the axis whose predecessor is not.
+    let before = on_axis.iter().cycle().skip(count.saturating_sub(1));
+    let starts: Vec<usize> = on_axis
+        .iter()
+        .zip(before)
+        .enumerate()
+        .filter(|&(_, (&here, &before))| here && !before)
+        .map(|(k, _)| k)
+        .collect();
+    let &[start] = starts.as_slice() else { return Err(ProfileProblem::Touch) };
+    // The polygon from the run's first vertex on.
+    let turned: Vec<[f64; 2]> = polygon.iter().cycle().skip(start).take(count).copied().collect();
+    let run = turned.iter().take_while(|p| p[0] == 0.0).count();
+    if run < 2 {
+        return Err(ProfileProblem::Touch);
+    }
+    let off: Vec<[f64; 2]> = turned.iter().skip(run).copied().collect();
+    let (first, last) = (turned.get(run - 1), turned.first());
+    if off.first().map(|p| p[1]) != first.map(|p| p[1])
+        || off.last().map(|p| p[1]) != last.map(|p| p[1])
+    {
+        return Err(ProfileProblem::Apex);
+    }
+    Ok(off)
 }

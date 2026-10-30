@@ -58,9 +58,9 @@ pub(crate) fn wire(
 /// point taken once.
 pub(crate) fn samples(curve: &stampino_param::Curve) -> Result<Vec<[f64; 2]>, stampino::EvalError> {
     let mut samples = Vec::new();
-    for pair in curve.knots().windows(2).filter(|pair| pair[0] < pair[1]) {
+    for (a, b) in spans(curve.knots()) {
         for k in 0..SAMPLES_PER_SPAN {
-            let u = pair[0] + (pair[1] - pair[0]) * f64::from(k) / f64::from(SAMPLES_PER_SPAN);
+            let u = a + (b - a) * f64::from(k) / f64::from(SAMPLES_PER_SPAN);
             samples.push(point::<f64>(curve, u)?);
         }
     }
@@ -69,6 +69,14 @@ pub(crate) fn samples(curve: &stampino_param::Curve) -> Result<Vec<[f64; 2]>, st
         samples.pop();
     }
     Ok(samples)
+}
+
+/// The knot spans of positive length, each as its first knot and its last.
+pub(crate) fn spans(knots: &[f64]) -> impl Iterator<Item = (f64, f64)> + '_ {
+    knots.windows(2).filter_map(|w| match *w {
+        [a, b] if a < b => Some((a, b)),
+        _ => None,
+    })
 }
 
 /// The closed curve `rest` on `knots` as a wire, cut at each knot inside its range, or at its
@@ -85,7 +93,9 @@ fn edges(node: NodeId, mut rest: NurbsCurve<Vector4>, knots: &[f64]) -> Result<W
     let mut pieces: Vec<NurbsCurve<Vector4>> = cuts.iter().rev().map(|t| rest.cut(*t)).collect();
     pieces.push(rest);
     pieces.reverse();
-    let start = builder::vertex(pieces[0].front());
+    // Never empty: `rest` is pushed last.
+    let Some(first) = pieces.first() else { return Err(BrepError::Spline { node }) };
+    let start = builder::vertex(first.front());
     let (mut front, mut edges) = (start.clone(), Vec::new());
     let count = pieces.len();
     for (k, piece) in pieces.into_iter().enumerate() {

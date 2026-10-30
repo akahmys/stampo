@@ -125,9 +125,9 @@ impl<'g> Turn<'g> {
         breaks.sort_by(f64::total_cmp);
         breaks.dedup();
         breaks
-            .windows(2)
-            .map(|w| {
-                let (t0, t1) = (w[0], w[1]);
+            .iter()
+            .zip(breaks.iter().skip(1))
+            .map(|(&t0, &t1)| {
                 // At most a full turn, so at most 128 steps, and not below zero.
                 #[expect(
                     clippy::cast_possible_truncation,
@@ -199,12 +199,11 @@ fn outline(graph: &Graph, node: NodeId, profile: &Profile) -> Result<Outline, Br
     let (Outline { vertices, mut sides, mut order }, anticlockwise) = match profile {
         Profile::Polygon(points) => {
             let count = points.len();
-            let sides = (0..count)
-                .map(|k| Side {
-                    points: vec![points[k], points[(k + 1) % count]],
-                    front: k,
-                    back: (k + 1) % count,
-                })
+            let sides = points
+                .iter()
+                .zip(points.iter().cycle().skip(1))
+                .enumerate()
+                .map(|(k, (&a, &b))| Side { points: vec![a, b], front: k, back: (k + 1) % count })
                 .collect();
             let order = (0..count).collect();
             let outline = Outline { vertices: points.clone(), sides, order };
@@ -233,7 +232,7 @@ fn curve_outline(graph: &Graph, node: NodeId, id: NodeId) -> Result<(Outline, bo
         return Err(BrepError::Profile { node, problem: ProfileProblem::Crossing });
     }
     let knots = c.knots();
-    let mut starts: Vec<f64> = knots.windows(2).filter(|w| w[0] < w[1]).map(|w| w[0]).collect();
+    let mut starts: Vec<f64> = curve::spans(knots).map(|(a, _)| a).collect();
     let last = knots.last().copied().unwrap_or(0.0);
     if let [only] = starts.as_slice() {
         starts.push(0.5 * (only + last));
@@ -241,14 +240,15 @@ fn curve_outline(graph: &Graph, node: NodeId, id: NodeId) -> Result<(Outline, bo
     let vertices = starts.iter().map(|u| point::<f64>(c, *u)).collect::<Result<Vec<_>, _>>()?;
     let count = starts.len();
     let mut sides = Vec::with_capacity(count);
-    for k in 0..count {
-        let (a, b) = (starts[k], starts.get(k + 1).copied().unwrap_or(last));
-        let mut points = vec![vertices[k]];
+    let nexts = vertices.iter().cycle().skip(1);
+    for (k, ((&a, &here), &next)) in starts.iter().zip(&vertices).zip(nexts).enumerate() {
+        let b = starts.get(k + 1).copied().unwrap_or(last);
+        let mut points = vec![here];
         for j in 1..ACROSS - 1 {
             points.push(point::<f64>(c, a + (b - a) * fit::parameter(j, ACROSS))?);
         }
         // The span's end is the next one's start, the last's the first's: the same bits.
-        points.push(vertices[(k + 1) % count]);
+        points.push(next);
         sides.push(Side { points, front: k, back: (k + 1) % count });
     }
     let outline = Outline { vertices, sides, order: (0..count).collect() };
@@ -264,7 +264,7 @@ pub(crate) fn points(graph: &Graph, node: NodeId, scroll: &Scroll) -> Result<usi
             let Node::Curve(c) = graph.get(*id)? else {
                 return Err(BrepError::Unsupported { node });
             };
-            let spans = c.knots().windows(2).filter(|w| w[0] < w[1]).count();
+            let spans = curve::spans(c.knots()).count();
             ACROSS * spans.max(2)
         }
     };
@@ -341,7 +341,9 @@ impl Layout {
                             .iter()
                             .map(|p| self.place(s, *p))
                             .collect::<Result<_, _>>()?;
-                        fits.edge(self.node, &at[side.front], &at[side.back], &points)
+                        let (front, back) =
+                            (nth(at, side.front, self.node)?, nth(at, side.back, self.node)?);
+                        fits.edge(self.node, front, back, &points)
                     })
                     .collect()
             })
@@ -358,14 +360,17 @@ impl Layout {
             .iter()
             .enumerate()
             .map(|(m, piece)| {
-                let (front, back) = (&vertices[self.ring(m)], &vertices[self.ring(m + 1)]);
-                (0..self.outline.vertices.len())
-                    .map(|v| {
-                        let points: Vec<Point3> = piece
-                            .iter()
-                            .map(|s| self.place(s, self.outline.vertices[v]))
-                            .collect::<Result<_, _>>()?;
-                        fits.edge(self.node, &front[v], &back[v], &points)
+                let front = nth(vertices, self.ring(m), self.node)?;
+                let back = nth(vertices, self.ring(m + 1), self.node)?;
+                self.outline
+                    .vertices
+                    .iter()
+                    .enumerate()
+                    .map(|(v, &p)| {
+                        let points: Vec<Point3> =
+                            piece.iter().map(|s| self.place(s, p)).collect::<Result<_, _>>()?;
+                        let (a, b) = (nth(front, v, self.node)?, nth(back, v, self.node)?);
+                        fits.edge(self.node, a, b, &points)
                     })
                     .collect()
             })
@@ -389,11 +394,15 @@ impl Layout {
                     .iter()
                     .map(|p| piece.iter().map(|s| self.place(s, *p)).collect())
                     .collect::<Result<_, _>>()?;
+                let node = self.node;
+                let (start, end) =
+                    (nth(across, self.ring(m), node)?, nth(across, self.ring(m + 1), node)?);
+                let piece_edges = nth(along, m, node)?;
                 let wire: Wire = vec![
-                    across[self.ring(m)][k].clone(),
-                    along[m][side.back].clone(),
-                    across[self.ring(m + 1)][k].inverse(),
-                    along[m][side.front].inverse(),
+                    nth(start, k, node)?.clone(),
+                    nth(piece_edges, side.back, node)?.clone(),
+                    nth(end, k, node)?.inverse(),
+                    nth(piece_edges, side.front, node)?.inverse(),
                 ]
                 .into();
                 faces.push(fits.face(self.node, wire, &grid)?);
@@ -401,6 +410,11 @@ impl Layout {
         }
         Ok(faces)
     }
+}
+
+/// `items[k]`, which the layout's numbering always finds; [`BrepError::Fit`] should it not.
+fn nth<T>(items: &[T], k: usize, node: NodeId) -> Result<&T, BrepError> {
+    items.get(k).ok_or(BrepError::Fit { node })
 }
 
 /// The scroll `node` as a solid in millimetres, its lengths multiplied by `scale`, its faces
@@ -439,13 +453,15 @@ pub(crate) fn solid(
     let along = layout.along(&mut fits, &vertices)?;
     let mut faces = layout.sides(&mut fits, &across, &along)?;
     if !seam {
-        let wire = |r: usize| -> Wire {
-            layout.outline.order.iter().map(|k| across[r][*k].clone()).collect()
+        let wire = |r: usize| -> Result<Wire, BrepError> {
+            let ring = nth(&across, r, node)?;
+            layout.outline.order.iter().map(|k| nth(ring, *k, node).cloned()).collect()
         };
         // The start's normal is back along the turn, against its first sides' edges; the
         // end's on along it.
-        faces.push(builder::try_attach_plane(&[wire(0).inverse()]).map_err(topology)?);
-        faces.push(builder::try_attach_plane(&[wire(rings.len() - 1)]).map_err(topology)?);
+        faces.push(builder::try_attach_plane(&[wire(0)?.inverse()]).map_err(topology)?);
+        let last = rings.len().saturating_sub(1);
+        faces.push(builder::try_attach_plane(&[wire(last)?]).map_err(topology)?);
     }
     let shell: Shell = faces.into();
     Solid::try_new(vec![shell]).map_err(|e| topology(e.into()))
