@@ -360,7 +360,9 @@ operand at theirs, each
 distinct instance once, ordered by node and then by angle, at most 1024 of them, counted
 before any is built (`BrepError::TooMany`, naming the pattern whose copies pass it). Its
 faces are fitted through at most 2²⁰ points, each node's once, counted before any is built
-too (`BrepError::TooManyPoints`, naming the node whose points pass it); an interpolation's
+too (`BrepError::TooManyPoints`, naming the node whose points pass it), and it has at most
+2¹⁶ faces, each instance's, counted from each shape's profile and turn before any is built
+(`BrepError::TooManyFaces`, naming the shape whose faces pass it); an interpolation's
 matrix depends on its number of points alone, so its elimination is recorded once for each
 number and replayed on each set of points, the same bits as eliminating with them. A
 node's solid is built once and each copy turned from it, its control points mapped by the

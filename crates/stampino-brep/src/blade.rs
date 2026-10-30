@@ -31,6 +31,10 @@ const QUARTER: usize = (ACROSS - 1) / 4 + 1;
 pub(crate) const POINTS: usize =
     2 * ACROSS * ALONG + 8 * QUARTER * ALONG + 2 * (4 * ACROSS * QUARTER + 12 * QUARTER * QUARTER);
 
+/// The patches: two sheets, eight quarters of tube, and at each end four quarters of
+/// half-cylinder and twelve quadrilaterals of sphere.
+pub(crate) const FACES: usize = 2 + 8 + 2 * (4 + 12);
+
 /// Two points of a patch's boundary closer than this, in the sum of the coordinates'
 /// differences, are one point.
 const SAME_POINT: f64 = 1e-9;

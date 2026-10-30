@@ -71,6 +71,14 @@ pub(crate) fn samples(curve: &stampino_param::Curve) -> Result<Vec<[f64; 2]>, st
     Ok(samples)
 }
 
+/// The edges of the closed curve `id`'s wire: a knot span's each, two for a curve of one.
+pub(crate) fn edge_count(graph: &Graph, node: NodeId, id: NodeId) -> Result<usize, BrepError> {
+    let Node::Curve(curve) = graph.get(id)? else {
+        return Err(BrepError::Unsupported { node });
+    };
+    Ok(spans(curve.knots()).count().max(2))
+}
+
 /// The knot spans of positive length, each as its first knot and its last.
 pub(crate) fn spans(knots: &[f64]) -> impl Iterator<Item = (f64, f64)> + '_ {
     knots.windows(2).filter_map(|w| match *w {

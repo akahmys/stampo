@@ -448,26 +448,21 @@ fn a_profile_with_no_b_rep_is_refused_by_name() {
     assert_eq!(error, profile(node, ProfileProblem::Crossing));
 }
 
-/// A profile of 100 000 vertices, the most a graph read takes (`ReadLimits::DEFAULT`), is
-/// checked for crossings within a second, 15 ms measured (2026-10-28): a circle of them in
-/// (ρ, z) meeting the axis at one vertex, which is refused once it is found not to cross
-/// itself, before truck builds anything. Every pair of its edges tried, 5 × 10⁹ of them,
-/// takes longer.
+/// The longest profile whose faces are within 2¹⁶, an extrusion's 65 534 vertices, is
+/// checked for crossings within a second, before truck builds anything: a circle of them,
+/// two neighbours swapped so that two of its edges cross, which is refused. Every pair of
+/// its edges tried, 2 × 10⁹ of them, takes longer. A longer profile is refused by its
+/// faces first.
 #[test]
 fn a_long_profile_is_checked_in_time() {
-    let count = 100_000_u32;
-    let circle: Vec<[f64; 2]> = (0..count)
-        .map(|k| {
-            let (sin, cos) = (TAU * f64::from(k) / f64::from(count)).sin_cos();
-            [1.0 - cos, sin]
-        })
-        .collect();
+    let mut circle = gon(65_534, false);
+    circle.swap(100, 101);
     let mut graph = Graph::new();
-    let root = graph.add(Node::Revolution(Revolution::new(circle))).unwrap();
+    let root = graph.add(Node::Extrusion(Extrusion::new(circle, 0.0, 1.0))).unwrap();
     let started = std::time::Instant::now();
     let error = brep(&graph, root, Unit::Millimetre).err();
     let took = started.elapsed();
-    assert_eq!(error, Some(BrepError::Profile { node: root, problem: ProfileProblem::Touch }));
+    assert_eq!(error, Some(BrepError::Profile { node: root, problem: ProfileProblem::Crossing }));
     assert!(took.as_secs_f64() < 1.0, "checked in {took:?}");
 }
 
@@ -1111,6 +1106,24 @@ fn a_scroll_with_no_b_rep_is_refused_by_name() {
     let bow = vec![[0.0, 0.0], [1.0, 1.0], [1.0, 0.0], [0.0, 1.0]];
     let (node, error) = refused(bow, [Law::constant(10.0), Law::constant(1.0)]);
     assert_eq!(error, profile(node, ProfileProblem::Crossing));
+}
+
+/// Faces past 2¹⁶ are refused before anything is built, naming the shape whose faces pass
+/// it: a revolution of a 21 846-gon, 65 538 faces, and 1024 copies of a 63-gon's
+/// extrusion, 65 each.
+#[test]
+fn faces_past_the_limit_are_refused_before_anything_is_built() {
+    let mut graph = Graph::new();
+    let ring = gon(21_846, true).into_iter().map(|[x, y]| [3.0 + x, y]).collect();
+    let ring = graph.add(Node::Revolution(Revolution::new(ring))).unwrap();
+    let started = std::time::Instant::now();
+    let refused = brep(&graph, ring, Unit::Millimetre).err();
+    assert_eq!(refused, Some(BrepError::TooManyFaces { node: ring, limit: 1 << 16 }));
+    let prism = graph.add(Node::Extrusion(Extrusion::new(gon(63, false), 0.0, 1.0))).unwrap();
+    let copies = graph.add(Node::CircularPattern(CircularPattern::new(prism, 1024))).unwrap();
+    let refused = brep(&graph, copies, Unit::Millimetre).err();
+    assert_eq!(refused, Some(BrepError::TooManyFaces { node: prism, limit: 1 << 16 }));
+    assert!(started.elapsed().as_secs_f64() < 1.0, "refused after {:?}", started.elapsed());
 }
 
 /// A scroll whose sides are fitted through 2²⁰ points, the most a B-rep is, is built in

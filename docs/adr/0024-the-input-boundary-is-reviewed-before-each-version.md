@@ -88,6 +88,23 @@ Recorded, not prevented: `ReadLimits` and `Reader::with_program` take any value,
 caller's; the scratch directory's name is foreseeable, and one made first makes reading
 fail, never followed.
 
+## Amendment (2026-10-31, writing's review)
+
+The passes were applied to `stampino_brep::brep` on a graph read, measured in the dev
+profile, and the human decided the fix as proposed. The solids, 1024, and the points faces
+are fitted through, 2²⁰, were bounded; a B-rep's exact faces were not, and grow with a
+profile's vertices, which a graph read allows to 100 000: an extrusion of a 100 000-gon
+took 4.75 s and 1.02 GB, a revolution of one 12.6 s, 3.39 GB and 696 MB of STEP, and 1024
+copies of it come to about 3.5 TB. A B-rep now has at most 2¹⁶ faces, each instance's,
+counted from each shape's profile and turn before any is built: about 2.8 s and 0.74 GB.
+The crossing check's test at 100 000 vertices then met the face limit first; it was moved
+to the longest profile within it, an extrusion's 65 534 vertices.
+
+Measured and not a finding: patterns nested past 1024 instances were refused within 1 ms,
+and `stampino-brep`'s normal build reaches no dependency it does not use. A pattern's
+angle is not reduced by 2π, so twenty nested pairs make 35 instances, not one; evaluation
+does the same (ADR-0017), and it is recorded, not changed.
+
 ## Consequences
 
 Once accepted: ROADMAP.md's milestones carry the item, and option c's check, if chosen,

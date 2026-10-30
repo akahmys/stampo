@@ -31,7 +31,7 @@ pub use error::{BrepError, ReadError};
 pub use read::{Names, Part, ReadLimits, Reader, Triangulation, read, take};
 
 use stampino::Unit;
-use stampino_param::{Graph, Node, NodeId, Value, graph_hash};
+use stampino_param::{Graph, Node, NodeId, Profile, Value, graph_hash};
 use truck_modeling::{Matrix4, Solid, builder};
 
 /// A shape graph's B-rep: its solids in millimetres, and the names of their faces.
@@ -80,24 +80,32 @@ impl Brep {
 /// # Errors
 ///
 /// [`BrepError::Unsupported`] for a node not built as a B-rep yet, [`BrepError::TooMany`]
-/// past the most solids a B-rep is built of and [`BrepError::TooManyPoints`] past the most
-/// points its faces are fitted through, each node's once, both counted before any is built,
-/// and the errors in
+/// past the most solids a B-rep is built of, [`BrepError::TooManyPoints`] past the most
+/// points its faces are fitted through, each node's once, and [`BrepError::TooManyFaces`]
+/// past the most faces, each instance's, all counted before any is built, and the errors in
 /// evaluating its geometry, fitting its faces and joining them as a solid, each naming the
 /// node.
 pub fn brep(graph: &Graph, root: NodeId, unit: Unit) -> Result<Brep, BrepError> {
     // 1 mm is 1e-3 m: the factor is exactly 1 for the millimetre.
     let scale = unit.metres() * 1000.0;
     let instances = instance::instances(graph, root)?;
-    let mut fitted: usize = 0;
+    let (mut fitted, mut written): (usize, usize) = (0, 0);
     let mut last = None;
     for (node, _) in &instances {
-        if last != Some(*node) {
-            fitted = fitted.saturating_add(points(graph, *node)?);
-            if fitted > MAX_POINTS {
-                return Err(BrepError::TooManyPoints { node: *node, limit: MAX_POINTS });
+        let each = match last {
+            Some((id, each)) if id == *node => each,
+            _ => {
+                fitted = fitted.saturating_add(points(graph, *node)?);
+                if fitted > MAX_POINTS {
+                    return Err(BrepError::TooManyPoints { node: *node, limit: MAX_POINTS });
+                }
+                faces(graph, *node)?
             }
-            last = Some(*node);
+        };
+        last = Some((*node, each));
+        written = written.saturating_add(each);
+        if written > MAX_FACES {
+            return Err(BrepError::TooManyFaces { node: *node, limit: MAX_FACES });
         }
     }
     let mut built: Option<(NodeId, Solid)> = None;
@@ -171,6 +179,47 @@ fn solid(graph: &Graph, node: NodeId, scale: f64) -> Result<Solid, BrepError> {
 /// 5 µs a point (1.30 ms for a side of 2 × 129, measured 2026-10-28).
 const MAX_POINTS: usize = 1 << 20;
 
+/// The most faces a B-rep is written with: 2¹⁶, about 2.8 s, 0.74 GB and 152 MB of STEP in
+/// the dev profile for exact faces, at 300 000 a revolution's 12.6 s, 3.39 GB and 696 MB
+/// (measured 2026-10-31); 1024 blades are 43 008.
+const MAX_FACES: usize = 1 << 16;
+
+/// The most faces of the shape `node`, as it is built: a revolution's polygon may lose its
+/// run along the axis.
+fn faces(graph: &Graph, node: NodeId) -> Result<usize, BrepError> {
+    let edges = |profile: &Profile| match profile {
+        Profile::Polygon(points) => Ok(points.len()),
+        Profile::Curve(id) => curve::edge_count(graph, node, *id),
+    };
+    Ok(match graph.get(node)? {
+        Node::Thickening(_) => blade::FACES,
+        // Its bottom, its side in three thirds, its top.
+        Node::Cylinder(_) => 5,
+        Node::Extrusion(extrusion) => edges(extrusion.profile())?.saturating_add(2),
+        // Three faces for each edge turned, and two discs where a polygon meets the axis.
+        Node::Revolution(revolution) => {
+            let profile = revolution.profile();
+            let discs = match profile {
+                Profile::Polygon(points) if points.iter().any(|p| p[0] == 0.0) => 2,
+                Profile::Polygon(_) | Profile::Curve(_) => 0,
+            };
+            edges(profile)?.saturating_mul(3).saturating_add(discs)
+        }
+        Node::Scroll(scroll) => scroll::faces(graph, node, scroll)?,
+        Node::Union(_)
+        | Node::CircularPattern(_)
+        | Node::Curve(_)
+        | Node::Law(_)
+        | Node::MeridionalMap(_)
+        | Node::OnMap(_)
+        | Node::Ruled(_)
+        | Node::Parameter(_)
+        | Node::Formula(_)
+        | Node::Composite(_)
+        | Node::Difference(_) => 0,
+    })
+}
+
 /// The number of points the faces of the shape `node` are fitted through: none for a shape
 /// whose faces are exact.
 fn points(graph: &Graph, node: NodeId) -> Result<usize, BrepError> {
@@ -207,4 +256,52 @@ fn turned(solid: &Solid, angle: f64) -> Solid {
         0.0, 0.0, 0.0, 1.0,
     );
     builder::transformed(solid, matrix)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::f64::consts::{PI, TAU};
+
+    use stampino::Unit;
+    use stampino_param::{
+        Curve, Cylinder, Extrusion, Graph, Law, Node, NodeId, Profile, Revolution, Scroll, Value,
+    };
+
+    use super::{brep, faces};
+
+    /// A shape's faces as counted before it is built, and as built.
+    fn counted(graph: &Graph, node: NodeId) -> (usize, usize) {
+        let built = brep(graph, node, Unit::Millimetre).unwrap().face_names().len();
+        (faces(graph, node).unwrap(), built)
+    }
+
+    /// The count is the faces built for a cylinder, an extrusion of a polygon and of a
+    /// circle's four spans, a revolution clear of the axis, of a polygon and of a circle, and
+    /// a scroll; for a revolution along the axis, which loses its run there, more than built.
+    #[test]
+    fn faces_are_counted_as_built_or_more() {
+        let mut graph = Graph::new();
+        let mut add = |node| graph.add(node).unwrap();
+        let square = vec![[2.0, 0.0], [3.0, 0.0], [3.0, 1.0], [2.0, 1.0]];
+        let cylinder = add(Node::Cylinder(Cylinder::new(1.0, 0.0, 1.0)));
+        let prism = add(Node::Extrusion(Extrusion::new(square.clone(), 0.0, 1.0)));
+        let circle = add(Node::Curve(Curve::circle([0.0, 0.0], 1.0)));
+        let disc = add(Node::Extrusion(Extrusion::of(Profile::Curve(circle), 0.0, 1.0)));
+        let ring = add(Node::Revolution(Revolution::new(square)));
+        let off = add(Node::Curve(Curve::circle([3.0, 0.0], 1.0)));
+        let torus = add(Node::Revolution(Revolution::of(Profile::Curve(off))));
+        let hub =
+            vec![[0.0, -3.0], [40.0, -3.0], [40.0, 0.0], [10.0, 0.0], [10.0, 6.0], [0.0, 6.0]];
+        let hub = add(Node::Revolution(Revolution::new(hub)));
+        let laws = [Law::linear(46.0, 54.0), Law::linear(7.0, 12.0)].map(|l| add(Node::Law(l)));
+        let gon = (0..24_u32).map(|k| TAU * f64::from(k) / 24.0).map(|a| [a.cos(), a.sin()]);
+        let angles = [Value::Number(0.0), Value::Number(1.9 * PI)];
+        let profile = Profile::Polygon(gon.collect());
+        let scroll = add(Node::Scroll(Scroll::new(profile, laws, 4.0, angles, 1.5)));
+        let shapes = [(cylinder, 5), (prism, 6), (disc, 6), (ring, 12), (torus, 12), (scroll, 26)];
+        for (node, faces) in shapes {
+            assert_eq!(counted(&graph, node), (faces, faces), "node {node}");
+        }
+        assert_eq!(counted(&graph, hub), (20, 11));
+    }
 }

@@ -39,6 +39,15 @@ pub enum BrepError {
         /// The most solids a B-rep is built of.
         limit: usize,
     },
+    /// The B-rep has more faces than it is written with, counted, each instance's, before
+    /// any is built; the node is the shape whose faces pass the limit.
+    #[error("node {node}: more than {limit} faces")]
+    TooManyFaces {
+        /// The node.
+        node: NodeId,
+        /// The most faces a B-rep is written with.
+        limit: usize,
+    },
     /// The B-rep has more points to fit its faces through than it is built from, counted
     /// before any is built; the node is the one whose points pass the limit.
     #[error("node {node}: more than {limit} points to fit its faces through")]

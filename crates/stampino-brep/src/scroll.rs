@@ -19,6 +19,17 @@ use crate::error::{BrepError, ProfileProblem};
 use crate::fit::{self, Fits};
 use crate::{curve, profile};
 
+/// The faces of the scroll `node`: a side for each edge of its profile and each piece of
+/// its turn, and two ends unless its ends meet, counted as two.
+pub(crate) fn faces(graph: &Graph, node: NodeId, scroll: &Scroll) -> Result<usize, BrepError> {
+    let edges = match scroll.profile() {
+        Profile::Polygon(points) => points.len(),
+        Profile::Curve(id) => curve::edge_count(graph, node, *id)?,
+    };
+    let pieces = Turn::new(graph, node, scroll, 1.0)?.pieces().len();
+    Ok(edges.saturating_mul(pieces).saturating_add(2))
+}
+
 /// The most a step along the turn turns: M1's outer scroll, 1.9π in 122 steps, has its
 /// sides within 1.07 × 10⁻⁵ mm of its zero set (2026-10-29), between 1.4 × 10⁻⁴ mm at 64
 /// steps and 8.9 × 10⁻⁶ mm at 128 (2026-10-28).
