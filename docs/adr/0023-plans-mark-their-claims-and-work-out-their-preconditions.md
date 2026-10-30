@@ -153,6 +153,14 @@ who approves it in the session before the spike runs (PLANNING.md §3, §5). Mea
 (2026-10-29, `grep -rn "human asks"` over the documents): the old wording appeared in
 PLANNING.md §3 and ROADMAP.md §1 alone, and both are changed. Enforced by nothing.
 
+## Amendment (2026-10-30, the thirteenth retrospective: libraries as run)
+
+W5's plan built a full turn of one piece; truck-topology refused its edge from a vertex
+to itself, a behaviour found before and written nowhere it would be read. The human
+decided that what running a library showed, past its documentation, is kept as a
+program's is, in `docs/tools/<name>.md`, read before a plan relies on it (PLANNING.md §6).
+The first library page, `docs/tools/truck.md`, holds six entries. Enforced by nothing.
+
 ## Consequences
 
 Enforced by nothing; the next retrospective counts what slips through.

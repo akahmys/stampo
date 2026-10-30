@@ -130,11 +130,13 @@ Never guess at an implementation, a schema, an API, or a library's behaviour.
    every committed file, `git archive HEAD | tar -x -C <dir>`, never directories chosen by
    hand, and a copied file it damages is copied again, not rebuilt (ADR-0023). Enforced by
    **nothing**.
-10. **Keep what a program showed in one place.** What running a program from outside the
-    repository showed of its behaviour, past its own documentation, is written in
-    `docs/tools/<program>.md` ([OpenCASCADE's](docs/tools/opencascade.md)), each entry with
-    its version, date and where it was seen; the page is read before the program is run
-    again and added to after (ADR-0023). Enforced by **nothing**.
+10. **Keep what a program or library showed in one place.** What running a program or a
+    library from outside the repository showed of its behaviour, past its own
+    documentation, is written in `docs/tools/<name>.md`
+    ([OpenCASCADE's](docs/tools/opencascade.md), [truck's](docs/tools/truck.md)), each entry
+    with its version, date and where it was seen; the page is read before the program is
+    run again or a plan relies on the library, and added to after (ADR-0023). Enforced by
+    **nothing**.
 
 ## 7. Retrospective and refactoring
 
