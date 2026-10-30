@@ -87,7 +87,9 @@ A plan that adds a dependency, a spike's too, states what `cargo deny check` und
 `deny.toml` finds in the tree with it, and what its dependencies' default features turn on
 (`cargo tree -e features`), both measured before the plan goes to the human.
 No decision rests on an unverified claim; it is verified first, or the decision waits
-(ADR-0023). Work a plan adds whose cost grows faster than its input (a loop over pairs) is
+(ADR-0023). A plan states, for each test it adds, its time in the dev profile and its largest
+resident memory, measured on a smaller case first and scaled to the test's (ADR-0004).
+Work a plan adds whose cost grows faster than its input (a loop over pairs) is
 run at the largest input the readers accept (`ReadLimits::DEFAULT`) before the plan goes
 to the human, and the plan states its time; a test at that size holds it where one is
 written, and otherwise **nothing** (ADR-0023). An ADR marks so too each claim it makes
@@ -142,9 +144,10 @@ A unit of work that looks back, then tidies up (ADR-0004). It is due:
 - when ROADMAP.md §1 holds more than 5 lines since the last retrospective, or more than 5
   units: `scripts/audit/retrospective.py` fails the audit, so the next unit is the
   retrospective;
-- for refactoring alone, when a unit leaves duplication behind, or a test binary takes
+- for refactoring alone, when a unit leaves duplication behind, a test binary takes
   more than 10 s in the dev profile (stampino's crates at opt-level 1, its dependencies
-  optimized), on which the audit fails.
+  optimized), or a test process of the gate holds more than 2 GB (10⁹ bytes) of resident
+  memory, by `/usr/bin/time -l`, on each of which the audit fails.
 
 1. **The retrospective** sets what happened since the last one against the rules: every
    claim a measurement later corrected, every check found passing without checking, every
@@ -156,6 +159,6 @@ A unit of work that looks back, then tidies up (ADR-0004). It is due:
    gate passes before and after. A change that alters an output is not refactoring and
    is planned as its own unit.
 
-Enforced by `scripts/audit/retrospective.py` and the gate's test timing, past the counts
-and the time above; that each unit records its lines and units, by **nothing**. Each
+Enforced by `scripts/audit/retrospective.py` and the gate's test timing and memory, past
+the counts, the time and the memory above; that each unit records its lines and units, by **nothing**. Each
 milestone's checklist in ROADMAP.md lists it.

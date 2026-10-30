@@ -198,8 +198,10 @@ else echo "  PASS"; fi
 echo "[PLANNING §7] A retrospective is not overdue..."
 python3 scripts/audit/retrospective.py || ERROR=1
 
-echo "[Gate] cargo test --workspace..."
-if out=$(cargo test --workspace --quiet 2>&1); then
+echo "[Gate] cargo test --workspace, at most 2 GB held..."
+# /usr/bin/time -l writes its report to its own standard error, the tests' output kept apart.
+held_log=$(mktemp)
+if out=$(/usr/bin/time -l sh -c 'cargo test --workspace --quiet 2>&1' 2>"$held_log"); then
     echo "  PASS ($(grep -oE 'test result: ok\. [0-9]+ passed' <<<"$out" \
         | awk '{s += $4} END {print s + 0}') tests)"
     # PLANNING.md §7: a test binary slower than this, in debug, calls for refactoring.
@@ -207,7 +209,14 @@ if out=$(cargo test --workspace --quiet 2>&1); then
     if [ -n "$slow" ]; then
         echo "  test binaries over 10 s: $(echo $slow)"; fail "a test binary over 10 s (PLANNING.md §7)"
     fi
+    # PLANNING.md §7: the largest resident memory a test process held, in GB of 10^9 bytes.
+    held=$(awk '/maximum resident set size/ {printf "%.2f", $1 / 1e9}' "$held_log")
+    if [ -z "$held" ]; then fail "the tests' memory was not read (PLANNING.md §7)"
+    elif awk -v h="$held" 'BEGIN {exit !(h > 2)}'; then
+        fail "the tests held $held GB, past 2 GB (PLANNING.md §7)"
+    else echo "  held $held GB at most"; fi
 else echo "$out" | grep -E "^test .* FAILED|^error|panicked" | head -20; fail "cargo test"; fi
+rm -f "$held_log"
 
 if [ $ERROR -ne 0 ]; then echo "=== AUDIT FAILED ==="; exit 1; fi
 echo "=== AUDIT PASSED ==="

@@ -103,6 +103,7 @@ finding is a non-zero exit and an input written under `fuzz/artifacts/<target>/`
 | `./scripts/audit/verify_compliance.sh` | ends `=== AUDIT PASSED ===`. It runs the tests as its last step. Run it with no edit in flight |
 | ROADMAP.md §1 | updated (PLANNING.md §1) |
 | no test binary over 10 s in the dev profile | the gate fails past it (PLANNING.md §7); stampino's crates are built there at opt-level 1, with overflow checks and debug assertions, its dependencies at 2 (`Cargo.toml`, ADR-0004) |
+| no test process holding over 2 GB | the gate runs the tests under `/usr/bin/time -l` and fails past it, or when it reads no figure (PLANNING.md §7, ADR-0004) |
 | the push | the pre-push hook runs the gate on a tree with nothing uncommitted, and refuses the push unless it passes (ADR-0021) |
 
 There is no hosted CI; this gate, run locally, is the CI.

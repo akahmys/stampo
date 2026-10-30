@@ -119,3 +119,15 @@ it reported M1's impeller, whose blades are thin at their edges by design, and w
 narrowed after its approval to parts declaring a wall. The human decided that a proposal
 to change a rule states what the rule finds when run on the present code and tests,
 measured (AGENTS.md, "Changing the rules"). Enforced by nothing.
+
+## Amendment (2026-10-30, the thirteenth retrospective: tests' memory)
+
+Three of its six lines were tests whose cost was not measured before their plans: the
+impeller's cache file read back in a gate test, 112 s in the dev profile; the scroll at the
+limit of points, foreseen at about 5 s, 7.9 s; M1's scrolls triangulated at 0.01 with no
+smaller case first, 88 s and 15.7 GB. The human decided that a plan states each new test's
+time and memory, measured on a smaller case and scaled (PLANNING.md §5), and that the gate
+runs the tests under `/usr/bin/time -l` and fails if a test process holds more than 2 GB
+(PLANNING.md §7), as `break_once.py` holds a break (ADR-0022). Measured (2026-10-30): the
+gate's tests held 1.57 GB at most and ran in 9.2 s. Only macOS's `time -l` is read; on
+another system the gate fails, reading no figure.
