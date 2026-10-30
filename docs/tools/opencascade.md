@@ -39,6 +39,25 @@ The version run is 7.9.3, Homebrew's bottle for arm64 macOS 27, installed on 202
   before `ReadStep D <file>`; `XDumpDF D` then prints them (7.9.3, 2026-10-27,
   `crates/stampino-brep/tests/occt.rs`).
 
+- A file it cannot read is reported on standard output, "Could not read file … ,
+  abandon", and DRAWEXE still exits with 0: a script's success is read from a line it
+  prints last (7.9.3, 2026-10-30, `crates/stampino-brep/src/read.rs`'s plan).
+- With `param read.stepcaf.subshapes.name 1`, `ReadStep` gives each named face a label
+  under the shape's, `0:1:1:<k>:<j>`, listed by `XDumpDF`; `XGetShape g D <label>` gives
+  the face, the same shape as the one `explode` gives (`compare`), and `GetName D <label>`
+  its name. A file whose faces have no names has no such labels. Comparing each face with
+  each label took 66 s for 6144 faces; taking the faces from the labels, 1.8 s (7.9.3,
+  2026-10-30, the same plan).
+
+## Triangulating
+
+- `incmesh <shape> <deflection>` triangulates a shape, in the millimetres it was read into;
+  `writestl <face> <file> 1` writes one face's triangles as binary STL, `f32`, each
+  triangle the way the face points; joined by their points' bits, the faces of 19 files
+  read are closed and oriented, but a sphere's two triangles with two corners at one point
+  in `f32` (7.9.3, 2026-10-30, the same plan). Run twice on M1's outer scroll and on a
+  loft, the bytes were the same.
+
 ## Checking a shape
 
 - `bcut <result> <a> <b>` cuts `b` from `a`, the shapes read from STEP: a circle's

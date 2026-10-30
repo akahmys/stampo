@@ -108,6 +108,11 @@ external process, writing staying truck's (ADR-0030): c1, the subset truck reads
 bounds reading. That a file read gives a B-rep beside its triangulation is left to
 reading's plan, OpenCASCADE giving back each face's triangles and name.
 
+## Amendment (2026-10-30, a triangulation alone)
+
+Reading's first unit gives a file's triangulation, each triangle with its face and the
+faces' names, and no B-rep: the first decision's (1) is revised (ADR-0030, amended).
+
 ## Consequences
 
 Once accepted: ARCHITECTURE.md §2 and §6 say that `stampo-brep` reads STEP; ROADMAP.md's

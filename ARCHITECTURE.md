@@ -404,12 +404,21 @@ it reaches is refused by
 `BrepError::Unsupported`, naming it, until it is built (ROADMAP.md, M2).
 
 `stampino-brep` also reads STEP, and is the only crate that reads or writes it (ADR-0018).
-It reads by running OpenCASCADE's DRAWEXE, which the user installs, as a child process
-exchanging files (ADR-0030); without it, reading is refused by a structured error. A file
-read gives its triangulation, in `stampino-brep`'s own mesh type, each triangle carrying a
-group naming the face it came from; the reader checks the faces, the closure and the size
-it gets back, and its values are converted to the unit the caller states (ADR-0019). Whether
-a file read also gives a truck B-rep is left to reading's plan. Turning the mesh into an SDF
+`stampino_brep::read(path, unit, deflection)` runs OpenCASCADE's DRAWEXE, which the user
+installs, found on the `PATH` or named by `Reader::with_program`, as a child process in a
+scratch directory of its own, on a copy of the file, so that no path reaches its Tcl
+(ADR-0030); without it, reading is refused by `ReadError::NoProgram`. DRAWEXE triangulates
+the shape to the deflection and writes each face as a binary STL, and, where every face
+has a label in its document, each face's name; the reader takes the faces in that order.
+A file read gives a `Triangulation`, no B-rep: its points, `f32` as the STL holds them,
+joined by their bits and converted from the millimetre OpenCASCADE reads into to the unit
+the caller states (ADR-0019), its triangles, a triangle with two corners at one point left
+out, the face each came from, and the faces' names, `Names::Named` or, where some face has
+no label, `Names::Unnamed`. The reader refuses, by `ReadError`, a file past
+`ReadLimits::DEFAULT` (64 MiB, 2¹⁶ faces, 2²² triangles), DRAWEXE's output without its
+result line (it exits with 0 when it reads nothing), an STL whose length is not its
+count's or with a coordinate not finite, and triangles whose every directed edge does not
+meet its reverse exactly once. Turning the mesh into an SDF
 is `colino`'s, on the user's side. A B-rep read is not a node of a graph. A file is
 untrusted input: `stampino-brep` joins `UNTRUSTED_INPUT`, and what it cannot read is refused
 by a structured error naming the entity and its instance number. Booleans of B-reps, and

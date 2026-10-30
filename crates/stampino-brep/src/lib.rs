@@ -5,6 +5,9 @@
 //! a closed curve are built exact, of planes and rational surfaces by truck's sweeps; a union's operands and a pattern's copies are solids apart,
 //! each copy the solid turned about z, and a composite is its root. Other nodes are refused by
 //! [`BrepError::Unsupported`] until they are built.
+//!
+//! STEP is read by running OpenCASCADE's DRAWEXE, which the user installs: [`read`] gives
+//! a file's triangulation, each triangle with the face it came from.
 
 /// truck's modelling crate, at the version stampino-brep is built with, so that its types
 /// are the ones [`Brep::solids`] returns.
@@ -18,12 +21,14 @@ mod extrusion;
 mod fit;
 mod instance;
 mod profile;
+mod read;
 mod revolution;
 mod scroll;
 mod step;
 mod vector;
 
-pub use error::BrepError;
+pub use error::{BrepError, ReadError};
+pub use read::{Names, ReadLimits, Reader, Triangulation, read};
 
 use stampino::Unit;
 use stampino_param::{Graph, Node, NodeId, Value, graph_hash};

@@ -108,3 +108,91 @@ pub enum ProfileProblem {
     #[error("ends its full turn other than where it starts")]
     Seam,
 }
+
+/// A failure to read a STEP file through OpenCASCADE (ARCHITECTURE.md §6, ADR-0030).
+#[derive(Debug, Clone, PartialEq, thiserror::Error)]
+pub enum ReadError {
+    /// The triangulation's deflection is not a positive finite length.
+    #[error("the deflection {0} is not a positive finite length")]
+    Deflection(f64),
+    /// The file, or the reader's scratch directory, could not be read or written.
+    #[error("{path}: {kind}")]
+    File {
+        /// The file or directory.
+        path: std::path::PathBuf,
+        /// What the system said.
+        kind: std::io::ErrorKind,
+    },
+    /// OpenCASCADE's DRAWEXE could not be run: it is not installed, or not where it was
+    /// looked for.
+    #[error("{program} could not be run ({kind}): reading STEP needs OpenCASCADE's DRAWEXE")]
+    NoProgram {
+        /// The program run.
+        program: std::path::PathBuf,
+        /// What the system said.
+        kind: std::io::ErrorKind,
+    },
+    /// DRAWEXE ran and gave back no shape: the file is not STEP it reads.
+    #[error("OpenCASCADE read no shape: {said}")]
+    NotRead {
+        /// DRAWEXE's last line of output, at most 200 characters.
+        said: String,
+    },
+    /// The file, its faces or their triangles pass the reader's limits.
+    #[error("more than {limit} {what}")]
+    TooLarge {
+        /// What was counted.
+        what: Size,
+        /// The limit.
+        limit: u64,
+    },
+    /// A face's triangulation, as DRAWEXE wrote it, could not be taken.
+    #[error("face {face}: {problem}")]
+    Face {
+        /// The face, numbered from 0 in the order the reader gives them.
+        face: usize,
+        /// What is wrong with it.
+        problem: FaceProblem,
+    },
+    /// The faces' triangles, joined, do not close one oriented surface.
+    #[error(
+        "the triangulation is not closed: {unmatched} edges without their reverse, {doubled} more than once"
+    )]
+    Open {
+        /// Directed edges whose reverse is not an edge.
+        unmatched: usize,
+        /// Directed edges more than once.
+        doubled: usize,
+    },
+}
+
+/// What a reader's limit counts.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+pub enum Size {
+    /// The file's bytes.
+    #[error("bytes")]
+    Bytes,
+    /// Faces.
+    #[error("faces")]
+    Faces,
+    /// Triangles, all the faces' together.
+    #[error("triangles")]
+    Triangles,
+}
+
+/// What makes a face's triangulation one the reader does not take.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+pub enum FaceProblem {
+    /// DRAWEXE wrote no file for it.
+    #[error("no triangulation written")]
+    Missing,
+    /// Its binary STL is not 84 bytes and 50 a triangle, as its count says.
+    #[error("a binary STL of the wrong length")]
+    Length,
+    /// A coordinate is not finite.
+    #[error("a coordinate not finite")]
+    NotFinite,
+    /// Its name is not UTF-8.
+    #[error("a name not UTF-8")]
+    Name,
+}

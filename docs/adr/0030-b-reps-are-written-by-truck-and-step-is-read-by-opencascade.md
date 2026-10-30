@@ -251,3 +251,24 @@ bits (a blade's STEP the same bytes; a test against eliminating each time). A sc
 limit, a 4096-gon turned 126.5π/64 through 2²⁰ points, took 7.9 s in the dev profile
 eliminating each time, and 0.58 s replaying. OpenCASCADE 7.9.3 reads M1's outer scroll as
 one valid solid of 26 faces, 86761.4 against Pappus's 86761.45 (2026-10-29).
+
+## Amendment (2026-10-30, reading's first unit)
+
+Measured for the plan of `stampino-brep`'s reading (2026-10-30, OpenCASCADE 7.9.3): DRAWEXE
+writes each face of a file read as a binary STL (`writestl`), and each face's name from its
+label (`XGetShape`, `GetName`) where the document has a label for every face; of the
+reading spike's 16 files and three stampino wrote, every triangulation, joined by its
+points' bits, is closed and oriented, a sphere's once two triangles with two corners at
+one point are left out, the assembly placed, the inch and metre files in millimetres.
+Matching each face to its label by comparing shapes took 66 s for 6144 faces; taking the
+faces from the labels, 1.8 s and 0.64 GB. DRAWEXE exits with 0 when it reads nothing. The
+human decided (2026-10-30): a file read gives a triangulation and no B-rep, revising
+ADR-0018's first decision; the exchange is a binary STL a face, its points `f32`, about
+7.6 × 10⁻⁶ mm at 100 mm; the faces are named from the labels where every face has one, and
+otherwise none is; the reader's limits are 64 MiB, 2¹⁶ faces and 2²² triangles; DRAWEXE is
+found on the `PATH`, or named by the caller. `stampino-brep` joins `UNTRUSTED_INPUT` with
+its fuzz target, in the unit after. Its tests: refusals before or without the program in
+the gate; a cylinder, M1's outer scroll and a pattern of prisms read back named and
+closed, the cylinder's and the prisms' volumes against the exact ones, and a shell with
+a face taken out refused,
+ignored without DRAWEXE (0.62 s, 0.06 GB). Eleven breaks, each failing where its spec says.

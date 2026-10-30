@@ -9,7 +9,16 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the thirteenth retrospective: the gate's tests are held to 2 GB of resident
+- **Done**: reading's first unit (M2, R1; ADR-0030, amended): `stampino_brep::read` runs
+  DRAWEXE in a scratch directory on a copy of the file, a binary STL a face and its name
+  where every face has a label, and gives a `Triangulation` in the caller's unit, closed,
+  each triangle with its face, no B-rep (ADR-0018, amended); `ReadError` refuses a bad
+  deflection, a file past 64 MiB, 2¹⁶ faces or 2²² triangles, no program, no result
+  line, an STL of the wrong length or not finite, and triangles that do not close. Its
+  tests: refusals before or without DRAWEXE in the gate; a cylinder, in millimetres and
+  centimetres, M1's outer scroll and a pattern of prisms read back named and closed, and
+  a shell missing a face refused, ignored without DRAWEXE (0.62 s, 0.06 GB). Eleven
+  breaks, each failing where its spec says. Before it, the thirteenth retrospective: the gate's tests are held to 2 GB of resident
   memory by `/usr/bin/time -l`, 1.59 GB today, and a plan states each new test's time and
   memory, measured smaller first (PLANNING.md §5, §7, ADR-0004); what a library showed as
   run is kept in `docs/tools/` as a program's is, `docs/tools/truck.md` first
@@ -110,9 +119,9 @@ History is in git.
   (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
-- **Next**: STEP reading (M2), as approved (2026-10-30): R1, `stampino_brep::read`
-  through DRAWEXE, a binary STL a face; R2, its parsing fuzzed, and `stampino-brep` in
-  `UNTRUSTED_INPUT` with its fuzz target. Q7: the survey (§3) names arris
+- **Next**: R2, the reader's parsing of DRAWEXE's output fuzzed, and `stampino-brep` in
+  `UNTRUSTED_INPUT` with its fuzz target, a rule change; then M2's input boundary review,
+  its fuzz round and its retrospective. Q7: the survey (§3) names arris
   first, a spike measuring it on M1's volute put to the human before it runs.
   M1's impeller and the volute's two scrolls are written already.
   - A revolution leaving the axis at a cone's apex is refused, not built: truck writes the
@@ -178,7 +187,10 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+  - R1's test of a face turned over expected six edges without their reverse; the
+    turned face's edges run as its neighbours' do, three twice and three unmatched, and
+    the expectation was worked out again.
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 
