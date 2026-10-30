@@ -415,10 +415,15 @@ joined by their bits and converted from the millimetre OpenCASCADE reads into to
 the caller states (ADR-0019), its triangles, a triangle with two corners at one point left
 out, the face each came from, and the faces' names, `Names::Named` or, where some face has
 no label, `Names::Unnamed`. The reader refuses, by `ReadError`, a file past
-`ReadLimits::DEFAULT` (64 MiB, 2¹⁶ faces, 2²² triangles), DRAWEXE's output without its
-result line (it exits with 0 when it reads nothing), an STL whose length is not its
-count's or with a coordinate not finite, and triangles whose every directed edge does not
-meet its reverse exactly once. What DRAWEXE gives back is taken by `stampino_brep::take`,
+`ReadLimits::DEFAULT` (64 MiB, 2¹⁶ faces, 2²² triangles, 300 seconds of DRAWEXE),
+DRAWEXE's output without its result line (it exits with 0 when it reads nothing), an STL
+whose length is not its count's or with a coordinate not finite, and triangles whose every
+directed edge does not meet its reverse exactly once. Triangulating is what costs, and the
+file sets its size against the deflection, so DRAWEXE's script refuses before it a
+deflection under a hundred-thousandth of the shape's bounding box's diagonal
+(`ReadError::TooFine`) and faces past the limit, and after it triangles past the limit,
+before any face is written; DRAWEXE is stopped past its seconds, and no file it writes is
+read past what the limits let through. What DRAWEXE gives back is taken by `stampino_brep::take`,
 public so that it is fuzzed apart from the program. Turning the mesh into an SDF
 is `colino`'s, on the user's side. A B-rep read is not a node of a graph. A file is
 untrusted input: `stampino-brep` joins `UNTRUSTED_INPUT`, and what it cannot read is refused

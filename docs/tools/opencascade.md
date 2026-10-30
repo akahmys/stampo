@@ -14,7 +14,11 @@ The version run is 7.9.3, Homebrew's bottle for arm64 macOS 27, installed on 202
   value it needs, a file's path, is written into the script, as a first line
   `set file {<path>}` (7.9.3, 2026-10-27, `crates/stampino-brep/tests/occt.rs`).
 - `pload ALL` loads every command set, the STEP and XDE commands among them (7.9.3,
-  2026-10-27, both Q2 spikes).
+  2026-10-27, both Q2 spikes). `pload MODELING OCAF XDE DATAEXCHANGE` is enough for
+  reading STEP with its names, triangulating and writing STL; without `OCAF`, `XDumpDF` is
+  not there (7.9.3, 2026-10-30, `crates/stampino-brep/src/read.rs`'s review).
+- `dlog reset`, `dlog on`, a command, `dlog get` gives as a value what the command
+  printed; `trinfo` prints and returns nothing (7.9.3, 2026-10-30, the same review).
 - A DRAW shape is a variable of the top level. Inside a `proc` a shape is not seen unless
   named `global` there, and a command given a shape's name there, `nbshapes`, finds no
   shape (7.9.3, 2026-10-27, `spikes/q2-truck-write/check.tcl`; met again in
@@ -57,6 +61,13 @@ The version run is 7.9.3, Homebrew's bottle for arm64 macOS 27, installed on 202
   read are closed and oriented, but a sphere's two triangles with two corners at one point
   in `f32` (7.9.3, 2026-10-30, the same plan). Run twice on M1's outer scroll and on a
   loft, the bytes were the same.
+- Its cost grows as the deflection shrinks against the shape: a cylinder 6.8 mm across
+  its box took 0.95 s and 0.36 GB at 10⁻⁵, 25 s and 8.1 GB at 10⁻⁶, and held 17.6 GB when
+  stopped at 100 s at 10⁻⁷; M1's outer scroll, 3 s and 0.12 GB at 1.3 × 10⁻³, and 20.6 GB
+  at 100 s at 10⁻⁶ (7.9.3, 2026-10-30, `crates/stampino-brep/src/read.rs`'s review).
+- `bounding <shape>` returns its box as six numbers, xmin ymin zmin xmax ymax zmax, a
+  little larger than the shape (10⁻⁷ on each side for the cylinder); `trinfo <shape>`
+  prints "<n> triangles." among its counts (7.9.3, 2026-10-30, the same review).
 
 ## Checking a shape
 

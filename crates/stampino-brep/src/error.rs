@@ -115,6 +115,13 @@ pub enum ReadError {
     /// The triangulation's deflection is not a positive finite length.
     #[error("the deflection {0} is not a positive finite length")]
     Deflection(f64),
+    /// The deflection is finer than a hundred-thousandth of the shape's bounding box's
+    /// diagonal, which OpenCASCADE is not asked to triangulate to.
+    #[error("the deflection is finer than {least}, a hundred-thousandth of the shape's size")]
+    TooFine {
+        /// The finest deflection taken for this shape, in the caller's unit.
+        least: f64,
+    },
     /// The file, or the reader's scratch directory, could not be read or written.
     #[error("{path}: {kind}")]
     File {
@@ -138,7 +145,8 @@ pub enum ReadError {
         /// DRAWEXE's last line of output, at most 200 characters.
         said: String,
     },
-    /// The file, its faces or their triangles pass the reader's limits.
+    /// The file, its faces or their triangles pass the reader's limits, or DRAWEXE its
+    /// time.
     #[error("more than {limit} {what}")]
     TooLarge {
         /// What was counted.
@@ -178,6 +186,9 @@ pub enum Size {
     /// Triangles, all the faces' together.
     #[error("triangles")]
     Triangles,
+    /// DRAWEXE's running time.
+    #[error("seconds")]
+    Seconds,
 }
 
 /// What makes a face's triangulation one the reader does not take.

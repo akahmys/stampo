@@ -63,6 +63,31 @@ every region of its box a leaf (at 1 mm, a scroll's 509 leaves became 972 at L =
 at 10⁶), which the region budget still bounds. Recorded, not prevented: that budget allows
 2²² leaves, about 8 GiB, whatever L is.
 
+## Amendment (2026-10-30, STEP reading's review)
+
+When STEP reading was added (ADR-0030), the passes were applied to it, measured with
+OpenCASCADE 7.9.3, and the human decided the fixes as proposed:
+
+- DRAWEXE triangulated the whole shape before any limit was checked, and its cost grows as
+  the deflection shrinks against the shape, which the file sets: a cylinder at 10⁻⁶ mm took
+  25 s and 8.1 GB; at 10⁻⁷, and M1's outer scroll at 10⁻⁶, each held about 20 GB when
+  stopped at 100 s. The script now counts the faces against the limit and refuses a
+  deflection under 10⁻⁵ of the bounding box's diagonal before triangulating
+  (`ReadError::TooFine`; the cylinder about 1 s and 0.36 GB at that bound), and counts the
+  triangles after it, before any face is written. DRAWEXE is stopped past
+  `ReadLimits::seconds`, 300 by default, in case it hangs; past it, `TooLarge` of
+  `Size::Seconds`, in place of a variant of its own.
+- Each face's STL was read whole before its count was checked. It is now read no further
+  than 84 bytes and 50 a triangle of the limit, a name no further than the file's limit,
+  and DRAWEXE's output only in its last 64 KiB. Read whole, a 3 GB face held 3.01 GB,
+  which only the gate's 2 GB catches: the test asserts the refusal, not the memory.
+- `pload ALL` loaded every command set; four are enough. No test can fail on it: held by
+  review.
+
+Recorded, not prevented: `ReadLimits` and `Reader::with_program` take any value, the
+caller's; the scratch directory's name is foreseeable, and one made first makes reading
+fail, never followed.
+
 ## Consequences
 
 Once accepted: ROADMAP.md's milestones carry the item, and option c's check, if chosen,

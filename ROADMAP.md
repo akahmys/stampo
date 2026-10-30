@@ -9,7 +9,16 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: reading's second unit (M2, R2; ADR-0018, amended): what DRAWEXE gives back is
+- **Done**: STEP reading's input boundary review (M2, TESTING.md T10; ADR-0024, amended):
+  DRAWEXE triangulated before any limit, a cylinder at 10⁻⁶ mm taking 25 s and 8.1 GB; its
+  script now counts the faces and holds the deflection to a hundred-thousandth of the
+  bounding box's diagonal before triangulating, `ReadError::TooFine`, and counts the
+  triangles before writing any; DRAWEXE is stopped past `ReadLimits::seconds`, 300; a
+  face's file is read no further than the limits let through, its output only in its last
+  64 KiB; `pload ALL` is four command sets. Its tests: three in the gate with a shell
+  script in DRAWEXE's place, two ignored without it, run and passing (2026-10-30). Nine
+  breaks: eight failing where their spec says, the ninth, a face's file read whole,
+  holding 3.01 GB, past the gate's 2 GB. Before it, reading's second unit (M2, R2; ADR-0018, amended): what DRAWEXE gives back is
   taken by a public `stampino_brep::take`, fuzzed by `read_output` from three seeds of
   its real output, a test keeping each accepted; `stampino-brep` is in `UNTRUSTED_INPUT`,
   measured with the whole gate on a copy, and a slice in `read.rs` fails Rule 3. 60 s of
@@ -124,7 +133,7 @@ History is in git.
   (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
-- **Next**: M2's input boundary review (TESTING.md T10), then every fuzz target 900 s,
+- **Next**: M2's input boundary review of writing, `brep` on a graph read, then every fuzz target 900 s,
   then M2's retrospective; W6, the difference, waits on Q7 (§3), arris first. Q7: the survey (§3) names arris
   first, a spike measuring it on M1's volute put to the human before it runs.
   M1's impeller and the volute's two scrolls are written already.

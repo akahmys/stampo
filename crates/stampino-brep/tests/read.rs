@@ -1,12 +1,15 @@
 //! STEP read through OpenCASCADE's DRAWEXE (ARCHITECTURE.md §6, ADR-0030): what is refused
-//! before or without the program, in the gate; and stampino's own STEP read back, its faces,
-//! names, closure and volume, in tests ignored without DRAWEXE on the PATH.
+//! before or without the program, and what a program in its place is held to, in the gate;
+//! and stampino's own STEP read back, its faces, names, closure and volume, and what the
+//! script refuses before it costs, in tests ignored without DRAWEXE on the PATH.
 
 use std::f64::consts::PI;
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
+use std::time::{Duration, Instant};
 
 use stampino::Unit;
-use stampino_brep::error::Size;
+use stampino_brep::error::{FaceProblem, Size};
 use stampino_brep::{Names, ReadError, ReadLimits, Reader, Triangulation, brep, read};
 use stampino_param::{
     CircularPattern, Cylinder, Extrusion, Graph, Law, Node, NodeId, Profile, Scroll, Value,
@@ -23,6 +26,14 @@ fn cylinder() -> (Graph, NodeId) {
     let mut graph = Graph::new();
     let root = graph.add(Node::Cylinder(Cylinder::new(1.6, -1.0, 4.0))).unwrap();
     (graph, root)
+}
+
+/// A program `<stem>.sh` in the tests' scratch directory, running `body` under `sh`.
+fn program(stem: &str, body: &str) -> PathBuf {
+    let path = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("{stem}.sh"));
+    std::fs::write(&path, format!("#!/bin/sh\n{body}\n")).unwrap();
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+    path
 }
 
 /// The signed volume the triangles enclose, by the divergence theorem.
@@ -65,6 +76,51 @@ fn reading_is_refused_before_or_without_opencascade() {
     assert!(matches!(absent, Err(ReadError::NoProgram { .. })), "{absent:?}");
     let silent = Reader::default().with_program("/usr/bin/true").read(&path, Unit::Millimetre, 0.1);
     assert_eq!(silent, Err(ReadError::NotRead { said: String::new() }));
+}
+
+/// A program that runs past the limit of seconds is stopped there, and refused.
+#[test]
+fn a_program_is_stopped_at_its_time() {
+    let (graph, root) = cylinder();
+    let path = written(&graph, root, "time");
+    let limits = ReadLimits { seconds: 1, ..ReadLimits::DEFAULT };
+    let reader =
+        Reader::default().with_program(program("sleeps", "exec sleep 30")).with_limits(limits);
+    let started = Instant::now();
+    let refused = reader.read(&path, Unit::Millimetre, 0.1);
+    assert_eq!(refused, Err(ReadError::TooLarge { what: Size::Seconds, limit: 1 }));
+    assert!(started.elapsed() < Duration::from_secs(5), "stopped after {:?}", started.elapsed());
+}
+
+/// A face's file far longer than the limit of triangles lets through, 3 GB of holes, is
+/// refused by its length without being read whole, which the gate's 2 GB would catch.
+#[test]
+fn a_face_s_file_is_read_no_further_than_the_limits() {
+    let (graph, root) = cylinder();
+    let path = written(&graph, root, "long-face");
+    let long = program(
+        "long-face",
+        "dd if=/dev/zero of=1.stl bs=1 count=0 seek=3000000000 2>/dev/null\necho 'RESULT 1 0'",
+    );
+    let limits = ReadLimits { triangles: 10, ..ReadLimits::DEFAULT };
+    let refused =
+        Reader::default().with_program(long).with_limits(limits).read(&path, Unit::Millimetre, 0.1);
+    assert_eq!(refused, Err(ReadError::Face { face: 0, problem: FaceProblem::Length }));
+}
+
+/// Only the last 64 KiB of what the program says is read: a result line before 78 kB more
+/// is not.
+#[test]
+fn only_the_end_of_what_the_program_says_is_read() {
+    let (graph, root) = cylinder();
+    let path = written(&graph, root, "said");
+    let said = "x".repeat(64);
+    let body = format!(
+        "echo 'RESULT 0 0'\ni=0\nwhile [ $i -lt 1200 ]; do echo {said}; i=$((i + 1)); done"
+    );
+    let refused =
+        Reader::default().with_program(program("says", &body)).read(&path, Unit::Millimetre, 0.1);
+    assert_eq!(refused, Err(ReadError::NotRead { said }));
 }
 
 /// A cylinder, radius 1.6 from z = −1 to 4, read back as five faces named as written,
@@ -125,6 +181,45 @@ fn a_scroll_and_a_pattern_read_back_named_and_closed() {
         &Names::Named(brep(&graph, pattern, Unit::Millimetre).unwrap().face_names().to_vec())
     );
     assert!((volume(&three) - 6.0).abs() < 1e-4, "volume {}", volume(&three));
+}
+
+/// The cylinder's box has a diagonal of 6.76 mm: a deflection under a hundred-thousandth of
+/// it is refused, the least given in the unit asked, and one over it read.
+#[test]
+#[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
+fn a_deflection_too_fine_for_the_shape_is_refused() {
+    let (graph, root) = cylinder();
+    let path = written(&graph, root, "fine");
+    let Err(ReadError::TooFine { least }) = read(&path, Unit::Millimetre, 6e-5) else {
+        panic!("6e-5 mm read");
+    };
+    assert!(least > 6.7e-5 && least < 6.8e-5, "least {least}");
+    let Err(ReadError::TooFine { least: cm }) = read(&path, Unit::Centimetre, 6e-6) else {
+        panic!("6e-6 cm read");
+    };
+    assert!((cm * 10.0 - least).abs() < 1e-12, "{cm} cm against {least} mm");
+    assert_eq!(read(&path, Unit::Millimetre, 7e-5).unwrap().face_count(), 5);
+}
+
+/// Faces and triangles past the limits are refused before any face is written: DRAWEXE run
+/// by a program that, when it finds one written, says so last.
+#[test]
+#[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
+fn faces_and_triangles_past_the_limits_are_refused_before_any_is_written() {
+    let (graph, root) = cylinder();
+    let path = written(&graph, root, "limits");
+    let watched = program(
+        "watched",
+        "DRAWEXE \"$@\"\nif ls ./*.stl >/dev/null 2>&1; then echo 'RESULT written'; fi",
+    );
+    let reader = Reader::default().with_program(watched);
+    let read_by = |limits| reader.clone().with_limits(limits).read(&path, Unit::Millimetre, 0.01);
+    let written = Err(ReadError::NotRead { said: "RESULT written".to_owned() });
+    assert_eq!(read_by(ReadLimits::DEFAULT), written);
+    let faces = ReadLimits { faces: 4, ..ReadLimits::DEFAULT };
+    assert_eq!(read_by(faces), Err(ReadError::TooLarge { what: Size::Faces, limit: 4 }));
+    let triangles = ReadLimits { triangles: 100, ..ReadLimits::DEFAULT };
+    assert_eq!(read_by(triangles), Err(ReadError::TooLarge { what: Size::Triangles, limit: 100 }));
 }
 
 /// A shell with a face taken out of its list reads back open, and is refused.

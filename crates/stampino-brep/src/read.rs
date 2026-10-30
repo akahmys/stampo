@@ -9,26 +9,55 @@
 //! reverse once (docs/tools/opencascade.md).
 
 use std::collections::BTreeMap;
+use std::fs::File;
+use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::time::{Duration, Instant};
 
 use stampino::Unit;
 
 use crate::error::{FaceProblem, ReadError, Size};
 
-/// The Tcl DRAWEXE runs, after a line setting `deflection` in millimetres, the unit
-/// OpenCASCADE reads into: the file `in.stp` read into a document with its faces' names,
-/// its shape triangulated, and each face written as `<k>.stl`, k from 1. Where every face
-/// has a label, the faces are the labels', each with its name in `<k>.name`; otherwise the
-/// shape's own faces, unnamed. The last line says how many faces, and whether named.
+/// The Tcl DRAWEXE runs, after lines setting `deflection` in millimetres, the unit
+/// OpenCASCADE reads into, and the most `faces` and `triangles`: the file `in.stp` read into
+/// a document with its faces' names, its shape triangulated, and each face written as
+/// `<k>.stl`, k from 1. Where every face has a label, the faces are the labels', each with
+/// its name in `<k>.name`; otherwise the shape's own faces, unnamed. The last line says how
+/// many faces, and whether named.
+///
+/// What costs is triangulating, and its cost grows as the deflection shrinks against the
+/// shape, which the file sets: so the faces are counted, and the deflection held to at
+/// least a hundred-thousandth of the bounding box's diagonal, before it, and the triangles
+/// counted after it, before any is written; past one, the last line says which
+/// (docs/tools/opencascade.md).
 const SCRIPT: &str = r#"
-pload ALL
+pload MODELING OCAF XDE DATAEXCHANGE
 param read.stepcaf.subshapes.name 1
 ReadStep D in.stp
 XGetOneShape s D
 set n [llength [explode s F]]
+if {$n > $faces} {
+    puts "REFUSED faces"
+    exit
+}
+lassign [bounding s] x0 y0 z0 x1 y1 z1
+set least [expr {1e-5 * sqrt(($x1 - $x0) ** 2 + ($y1 - $y0) ** 2 + ($z1 - $z0) ** 2)}]
+if {$deflection < $least} {
+    puts "REFUSED deflection $least"
+    exit
+}
 incmesh s $deflection
+dlog reset
+dlog on
+trinfo s
+set info [dlog get]
+dlog off
+if {![regexp {([0-9]+) triangles} $info -> t] || $t > $triangles} {
+    puts "REFUSED triangles"
+    exit
+}
 set labels {}
 foreach e [regexp -all -inline -line {^0:1:1(?::[0-9]+)+} [XDumpDF D]] {
     if {[catch {XGetShape g D $e}] == 0 && [string match "*FACE*" [whatis g]]} {
@@ -59,6 +88,9 @@ exit
 const HEADER: usize = 84;
 const RECORD: usize = 50;
 
+/// How much of DRAWEXE's standard output is read, from its end.
+const SAID: u64 = 64 << 10;
+
 /// What a reader takes at most.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ReadLimits {
@@ -68,11 +100,14 @@ pub struct ReadLimits {
     pub faces: usize,
     /// Triangles, all the faces' together.
     pub triangles: usize,
+    /// DRAWEXE's running time, in seconds.
+    pub seconds: u64,
 }
 
 impl ReadLimits {
-    /// What [`read`] takes: 64 MiB, 2¹⁶ faces, 2²² triangles.
-    pub const DEFAULT: Self = Self { bytes: 64 << 20, faces: 1 << 16, triangles: 1 << 22 };
+    /// What [`read`] takes: 64 MiB, 2¹⁶ faces, 2²² triangles, 300 seconds.
+    pub const DEFAULT: Self =
+        Self { bytes: 64 << 20, faces: 1 << 16, triangles: 1 << 22, seconds: 300 };
 }
 
 impl Default for ReadLimits {
@@ -174,11 +209,12 @@ impl Reader {
     /// # Errors
     ///
     /// [`ReadError::Deflection`] for a deflection not positive and finite;
-    /// [`ReadError::File`] for a file or scratch directory not read or written;
-    /// [`ReadError::NoProgram`] when the program does not run; [`ReadError::NotRead`] when
-    /// it reads no shape; [`ReadError::TooLarge`] past the limits; [`ReadError::Face`] for
-    /// a face's triangulation not taken; [`ReadError::Open`] for triangles that do not
-    /// close.
+    /// [`ReadError::TooFine`] for one finer than the shape allows; [`ReadError::File`] for
+    /// a file or scratch directory not read or written; [`ReadError::NoProgram`] when the
+    /// program does not run; [`ReadError::NotRead`] when it reads no shape;
+    /// [`ReadError::TooLarge`] past the limits, the program stopped at its time;
+    /// [`ReadError::Face`] for a face's triangulation not taken; [`ReadError::Open`] for
+    /// triangles that do not close.
     pub fn read(
         &self,
         path: &Path,
@@ -196,22 +232,66 @@ impl Reader {
         let dir = scratch.path();
         std::fs::copy(path, dir.join("in.stp")).map_err(file(path))?;
         let millimetres = deflection * unit.metres() / Unit::Millimetre.metres();
+        let ReadLimits { faces, triangles, .. } = self.limits;
         let script = dir.join("read.tcl");
-        std::fs::write(&script, format!("set deflection {millimetres:e}\n{SCRIPT}"))
-            .map_err(file(&script))?;
-        let output = Command::new(&self.program)
+        let set = format!(
+            "set deflection {millimetres:e}\nset faces {faces}\nset triangles {triangles}\n"
+        );
+        std::fs::write(&script, format!("{set}{SCRIPT}")).map_err(file(&script))?;
+        let stdout = self.run(dir)?;
+        // No file is read past what the limits let through: one longer is refused by its
+        // length.
+        let file = |face: usize, part: Part| {
+            let (suffix, most) = match part {
+                Part::Triangles => ("stl", RECORD.saturating_mul(triangles).saturating_add(HEADER)),
+                Part::Name => ("name", usize::try_from(self.limits.bytes).unwrap_or(usize::MAX)),
+            };
+            let most = u64::try_from(most).unwrap_or(u64::MAX).saturating_add(1);
+            let opened = File::open(dir.join(format!("{}.{suffix}", face + 1))).ok()?;
+            let mut bytes = Vec::new();
+            opened.take(most).read_to_end(&mut bytes).ok()?;
+            Some(bytes)
+        };
+        take(&stdout, file, unit, self.limits)
+    }
+
+    /// The program run in `dir` on its `read.tcl`, stopped past the limit of seconds, and
+    /// the end of what it wrote to its standard output.
+    fn run(&self, dir: &Path) -> Result<Vec<u8>, ReadError> {
+        let said = dir.join("said.txt");
+        let out = File::create(&said).map_err(file(&said))?;
+        let mut child = Command::new(&self.program)
             .args(["-b", "-f", "read.tcl"])
             .current_dir(dir)
-            .output()
+            .stdin(Stdio::null())
+            .stdout(out)
+            .stderr(Stdio::null())
+            .spawn()
             .map_err(|e| ReadError::NoProgram { program: self.program.clone(), kind: e.kind() })?;
-        let file = |face: usize, part: Part| {
-            let suffix = match part {
-                Part::Triangles => "stl",
-                Part::Name => "name",
-            };
-            std::fs::read(dir.join(format!("{}.{suffix}", face + 1))).ok()
-        };
-        take(&output.stdout, file, unit, self.limits)
+        let deadline = Instant::now().checked_add(Duration::from_secs(self.limits.seconds));
+        loop {
+            match child.try_wait() {
+                Ok(Some(_)) => break,
+                Ok(None) if deadline.is_none_or(|d| Instant::now() < d) => {
+                    std::thread::sleep(Duration::from_millis(10));
+                }
+                waited => {
+                    child.kill().unwrap_or_default();
+                    child.wait().map_err(file(&self.program))?;
+                    waited.map_err(file(&self.program))?;
+                    return Err(ReadError::TooLarge {
+                        what: Size::Seconds,
+                        limit: self.limits.seconds,
+                    });
+                }
+            }
+        }
+        let mut opened = File::open(&said).map_err(file(&said))?;
+        let length = opened.metadata().map_err(file(&said))?.len();
+        opened.seek(SeekFrom::Start(length.saturating_sub(SAID))).map_err(file(&said))?;
+        let mut bytes = Vec::new();
+        opened.take(SAID).read_to_end(&mut bytes).map_err(file(&said))?;
+        Ok(bytes)
     }
 }
 
@@ -230,8 +310,9 @@ pub enum Part {
 ///
 /// # Errors
 ///
-/// [`ReadError::NotRead`] for output without its result line; [`ReadError::TooLarge`]
-/// past `limits`' faces or triangles; [`ReadError::Face`] for a face's file missing, of
+/// [`ReadError::NotRead`] for output without its result line; [`ReadError::TooFine`] and
+/// [`ReadError::TooLarge`] where the output says the deflection or faces or triangles were
+/// refused, or past `limits`' faces or triangles; [`ReadError::Face`] for a face's file missing, of
 /// the wrong length, not finite or not UTF-8; [`ReadError::Open`] for triangles that do not
 /// close.
 pub fn take(
@@ -240,11 +321,12 @@ pub fn take(
     unit: Unit,
     limits: ReadLimits,
 ) -> Result<Triangulation, ReadError> {
-    let (count, named) = result(&String::from_utf8_lossy(stdout))?;
+    let factor = Unit::Millimetre.metres() / unit.metres();
+    let (count, named) = result(&String::from_utf8_lossy(stdout), factor, limits)?;
     if count > limits.faces {
         return Err(ReadError::TooLarge { what: Size::Faces, limit: limit(limits.faces) });
     }
-    let mut join = Join::new(Unit::Millimetre.metres() / unit.metres(), limits.triangles);
+    let mut join = Join::new(factor, limits.triangles);
     let mut names = Vec::new();
     for face in 0..count {
         let missing = ReadError::Face { face, problem: FaceProblem::Missing };
@@ -270,15 +352,31 @@ fn limit(n: usize) -> u64 {
     u64::try_from(n).unwrap_or(u64::MAX)
 }
 
-/// The faces and whether they are named, from DRAWEXE's last `RESULT` line, or what it said
-/// last when it gave none.
-fn result(stdout: &str) -> Result<(usize, bool), ReadError> {
-    let line = stdout.lines().rev().find_map(|l| l.trim().strip_prefix("RESULT "));
+/// The faces and whether they are named, from DRAWEXE's last `RESULT` line; what its last
+/// `REFUSED` line refused, the least deflection in millimetres scaled by `factor`; or what
+/// it said last when it gave neither.
+fn result(stdout: &str, factor: f64, limits: ReadLimits) -> Result<(usize, bool), ReadError> {
+    let line = stdout
+        .lines()
+        .map(str::trim)
+        .rfind(|l| l.starts_with("RESULT ") || l.starts_with("REFUSED "));
     let words: Vec<&str> = line.map(|l| l.split_whitespace().collect()).unwrap_or_default();
     match words.as_slice() {
-        [count, named] => match (count.parse::<usize>(), *named) {
+        ["RESULT", count, named] => match (count.parse::<usize>(), *named) {
             (Ok(count), "0") => Ok((count, false)),
             (Ok(count), "1") => Ok((count, true)),
+            _ => Err(not_read(stdout)),
+        },
+        ["REFUSED", "faces"] => {
+            Err(ReadError::TooLarge { what: Size::Faces, limit: limit(limits.faces) })
+        }
+        ["REFUSED", "triangles"] => {
+            Err(ReadError::TooLarge { what: Size::Triangles, limit: limit(limits.triangles) })
+        }
+        ["REFUSED", "deflection", least] => match least.parse::<f64>() {
+            Ok(least) if least.is_finite() && least > 0.0 => {
+                Err(ReadError::TooFine { least: least * factor })
+            }
             _ => Err(not_read(stdout)),
         },
         _ => Err(not_read(stdout)),
@@ -408,8 +506,8 @@ impl Drop for Scratch {
 
 #[cfg(test)]
 mod tests {
-    use super::{Join, Names, result};
-    use crate::error::{FaceProblem, ReadError};
+    use super::{Join, Names, ReadLimits, result};
+    use crate::error::{FaceProblem, ReadError, Size};
 
     /// A binary STL of `triangles`, its normals zero.
     fn stl(triangles: &[[[f32; 3]; 3]]) -> Vec<u8> {
@@ -498,10 +596,13 @@ mod tests {
         );
     }
 
-    /// The last `RESULT` line gives the faces and whether named; without one, the reader says
-    /// what DRAWEXE said last.
+    /// The last `RESULT` line gives the faces and whether named, and a `REFUSED` line what
+    /// the script refused, the least deflection in the caller's unit; without either, the
+    /// reader says what DRAWEXE said last.
     #[test]
     fn drawexe_s_result_line_is_read() {
+        let limits = ReadLimits { faces: 7, triangles: 9, ..ReadLimits::DEFAULT };
+        let result = |said: &str| result(said, 0.1, limits);
         assert_eq!(result("noise\nRESULT 26 1\n"), Ok((26, true)));
         assert_eq!(result("RESULT 3 0"), Ok((3, false)));
         let said = "Could not read file in.stp , abandon".to_owned();
@@ -511,5 +612,18 @@ mod tests {
         );
         assert!(matches!(result("RESULT 3 2"), Err(ReadError::NotRead { .. })));
         assert!(matches!(result("RESULT -1 0"), Err(ReadError::NotRead { .. })));
+        assert_eq!(
+            result("REFUSED faces\n"),
+            Err(ReadError::TooLarge { what: Size::Faces, limit: 7 })
+        );
+        assert_eq!(
+            result("RESULT 3 0\nREFUSED triangles"),
+            Err(ReadError::TooLarge { what: Size::Triangles, limit: 9 })
+        );
+        assert_eq!(result("REFUSED deflection 2.5e-4"), Err(ReadError::TooFine { least: 2.5e-5 }));
+        for least in ["0", "-1", "nan", "inf", "x"] {
+            let said = format!("REFUSED deflection {least}");
+            assert_eq!(result(&said), Err(ReadError::NotRead { said }));
+        }
     }
 }
