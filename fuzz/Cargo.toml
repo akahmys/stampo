@@ -12,6 +12,8 @@ cargo-fuzz = true
 # (MIT OR Apache-2.0) AND NCSA, is on deny.toml's allow-list (ADR-0005).
 libfuzzer-sys = "=0.4.13"
 stampino-param = { path = "../crates/stampino-param" }
+stampino = { path = "../crates/stampino" }
+stampino-brep = { path = "../crates/stampino-brep" }
 
 # Its own workspace, so cargo does not look for it in the one above (ADR-0006).
 [workspace]
@@ -20,6 +22,13 @@ members = ["."]
 [[bin]]
 name = "read_graph"
 path = "fuzz_targets/read_graph.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "read_output"
+path = "fuzz_targets/read_output.rs"
 test = false
 doc = false
 bench = false

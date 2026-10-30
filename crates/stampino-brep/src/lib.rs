@@ -28,7 +28,7 @@ mod step;
 mod vector;
 
 pub use error::{BrepError, ReadError};
-pub use read::{Names, ReadLimits, Reader, Triangulation, read};
+pub use read::{Names, Part, ReadLimits, Reader, Triangulation, read, take};
 
 use stampino::Unit;
 use stampino_param::{Graph, Node, NodeId, Value, graph_hash};

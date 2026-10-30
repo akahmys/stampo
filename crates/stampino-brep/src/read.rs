@@ -204,29 +204,60 @@ impl Reader {
             .current_dir(dir)
             .output()
             .map_err(|e| ReadError::NoProgram { program: self.program.clone(), kind: e.kind() })?;
-        let (count, named) = result(&String::from_utf8_lossy(&output.stdout))?;
-        if count > self.limits.faces {
-            return Err(ReadError::TooLarge { what: Size::Faces, limit: limit(self.limits.faces) });
-        }
-        let mut join = Join::new(Unit::Millimetre.metres() / unit.metres(), self.limits.triangles);
-        let mut names = Vec::new();
-        for face in 0..count {
-            let stl = dir.join(format!("{}.stl", face + 1));
-            let bytes = std::fs::read(&stl)
-                .map_err(|_| ReadError::Face { face, problem: FaceProblem::Missing })?;
-            join.face(face, &bytes)?;
-            if named {
-                let name = std::fs::read(dir.join(format!("{}.name", face + 1)))
-                    .map_err(|_| ReadError::Face { face, problem: FaceProblem::Missing })?;
-                names.push(
-                    String::from_utf8(name)
-                        .map_err(|_| ReadError::Face { face, problem: FaceProblem::Name })?,
-                );
-            }
-        }
-        let names = if named { Names::Named(names) } else { Names::Unnamed };
-        join.close(count, names)
+        let file = |face: usize, part: Part| {
+            let suffix = match part {
+                Part::Triangles => "stl",
+                Part::Name => "name",
+            };
+            std::fs::read(dir.join(format!("{}.{suffix}", face + 1))).ok()
+        };
+        take(&output.stdout, file, unit, self.limits)
     }
+}
+
+/// A file DRAWEXE writes for each face.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Part {
+    /// Its triangles, a binary STL.
+    Triangles,
+    /// Its name, UTF-8, where every face is named.
+    Name,
+}
+
+/// What DRAWEXE gave back taken as [`Reader::read`] takes it: its standard output, and each
+/// face's files, numbered from 0, from `file`, `None` for one not written. Public so that it
+/// is fuzzed (TESTING.md T6) apart from the program.
+///
+/// # Errors
+///
+/// [`ReadError::NotRead`] for output without its result line; [`ReadError::TooLarge`]
+/// past `limits`' faces or triangles; [`ReadError::Face`] for a face's file missing, of
+/// the wrong length, not finite or not UTF-8; [`ReadError::Open`] for triangles that do not
+/// close.
+pub fn take(
+    stdout: &[u8],
+    mut file: impl FnMut(usize, Part) -> Option<Vec<u8>>,
+    unit: Unit,
+    limits: ReadLimits,
+) -> Result<Triangulation, ReadError> {
+    let (count, named) = result(&String::from_utf8_lossy(stdout))?;
+    if count > limits.faces {
+        return Err(ReadError::TooLarge { what: Size::Faces, limit: limit(limits.faces) });
+    }
+    let mut join = Join::new(Unit::Millimetre.metres() / unit.metres(), limits.triangles);
+    let mut names = Vec::new();
+    for face in 0..count {
+        let missing = ReadError::Face { face, problem: FaceProblem::Missing };
+        join.face(face, &file(face, Part::Triangles).ok_or(missing.clone())?)?;
+        if named {
+            let name = file(face, Part::Name).ok_or(missing)?;
+            let name = String::from_utf8(name)
+                .map_err(|_| ReadError::Face { face, problem: FaceProblem::Name })?;
+            names.push(name);
+        }
+    }
+    let names = if named { Names::Named(names) } else { Names::Unnamed };
+    join.close(count, names)
 }
 
 /// The error for `path` not read or written.
