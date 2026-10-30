@@ -103,9 +103,10 @@ History is in git.
   (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
-- **Next**: the human chooses how Q7 goes on (the report's three ways: truck-shapeops
-  debugged on fitted faces, another kernel looked up, or the passage's walls written as
-  one solid with a hole and the room alone cut); STEP reading (M2) does not wait on it.
+- **Next**: STEP reading (M2), as approved (2026-10-30): R0, the writing's indexing
+  removed and `stampino-brep` in `UNTRUSTED_INPUT`; R1, `stampino_brep::read` through
+  DRAWEXE, a binary STL a face; R2, its parsing fuzzed. Q7: the survey (§3) names arris
+  first, a spike measuring it on M1's volute put to the human before it runs.
   M1's impeller and the volute's two scrolls are written already.
   - A revolution leaving the axis at a cone's apex is refused, not built: truck writes the
     apex's faces with a point for an edge, and OpenCASCADE reads them short (ADR-0030). The
@@ -268,7 +269,24 @@ implementation (PLANNING.md §2).
 | # | Question | Current proposal | Answered by |
 | :--- | :--- | :--- | :--- |
 | Q3 | After which operations is the SDF redistanced? | a policy per kind of operation | a spike, before offset and smoothing |
-| Q7 | How is a difference of B-reps built, M1's volute a scroll less a scroll and a cylinder? | not truck-shapeops 0.4.0 as released (spike Q7); the human chooses among the report's three ways | a spike, before W6 |
+| Q7 | How is a difference of B-reps built, M1's volute a scroll less a scroll and a cylinder? | not truck-shapeops 0.4.0 as released (spike Q7); the survey below names candidates to measure | a spike, before W6 |
+
+Q7's survey (2026-10-30, crates.io's search and each crate's licence on crates.io, then its
+README alone, its source not read; the forbidden list checked): crates with Booleans of
+B-reps, what their READMEs claim, unverified.
+
+| Crate | Licence | Last release | The README's claim |
+| :--- | :--- | :--- | :--- |
+| arris 0.9.1 | MIT OR Apache-2.0 | 2026-10-24 | pure Rust, no `unsafe`; cut, fuse and common of NURBS faces free-form against free-form; a typed error, never a panic; deterministic, byte-identical across platforms; STEP AP214; pre-1.0 |
+| monstertruck-solid 0.4.1 | Apache-2.0 | 2026-09-19 | truck-shapeops 0.4.0 forked, a typed error in place of `None`; on its own kernel's types, not truck's |
+| vcad-kernel-booleans 0.10.0 | MIT | 2026-09-09 | Booleans of B-rep solids for vcad's kernel; one release |
+| curvo 0.3.3 | MIT | 2026-10-19 | NURBS curves and surfaces, with Boolean operations; of which shapes not stated |
+
+Left out by licence: brepkit (AGPL-3.0), ogeom (LGPL-2.1), BREP_kernel (non-standard),
+cadrum (OpenCASCADE linked). Without Booleans in their READMEs: fj (fornjot), cadk,
+geomcore. Any kernel but truck builds the B-rep on its own types, a choice of the writer's
+kernel (ADR-0030); a spike measures the first candidates on M1's volute when the human
+asks for one.
 
 Q1 (where stampino lives) is answered: its own repository (ADR-0011); Q2 (the B-rep and
 STEP): truck writes, OpenCASCADE run as a program reads (ADR-0030, the truck spikes); Q4 (the expression
