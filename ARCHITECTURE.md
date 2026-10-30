@@ -418,7 +418,8 @@ no label, `Names::Unnamed`. The reader refuses, by `ReadError`, a file past
 `ReadLimits::DEFAULT` (64 MiB, 2¹⁶ faces, 2²² triangles), DRAWEXE's output without its
 result line (it exits with 0 when it reads nothing), an STL whose length is not its
 count's or with a coordinate not finite, and triangles whose every directed edge does not
-meet its reverse exactly once. Turning the mesh into an SDF
+meet its reverse exactly once. What DRAWEXE gives back is taken by `stampino_brep::take`,
+public so that it is fuzzed apart from the program. Turning the mesh into an SDF
 is `colino`'s, on the user's side. A B-rep read is not a node of a graph. A file is
 untrusted input: `stampino-brep` joins `UNTRUSTED_INPUT`, and what it cannot read is refused
 by a structured error naming the entity and its instance number. Booleans of B-reps, and

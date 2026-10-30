@@ -25,8 +25,10 @@ TOOLS = ["xtask"]
 APPLICATIONS = []
 
 # Crates that read untrusted input, where indexing and slicing are banned (Rule 3).
-# `stampino-param` reads serialized graphs (`stampino_param::read`), fuzzed by `read_graph`.
-UNTRUSTED_INPUT = ["stampino-param"]
+# `stampino-param` reads serialized graphs (`stampino_param::read`), fuzzed by `read_graph`;
+# `stampino-brep` reads what DRAWEXE gives back for a STEP file (`stampino_brep::take`),
+# fuzzed by `read_output` (ADR-0018).
+UNTRUSTED_INPUT = ["stampino-param", "stampino-brep"]
 
 # Git dependencies pinned by a release tag, `vX.Y.Z`, not a rev (Rule 13, ADR-0005): each
 # asks its users to, so that crates in one process share one copy of its types; cargo tells

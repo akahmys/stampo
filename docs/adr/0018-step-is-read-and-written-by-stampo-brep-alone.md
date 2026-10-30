@@ -113,6 +113,17 @@ reading's plan, OpenCASCADE giving back each face's triangles and name.
 Reading's first unit gives a file's triangulation, each triangle with its face and the
 faces' names, and no B-rep: the first decision's (1) is revised (ADR-0030, amended).
 
+## Amendment (2026-10-30, stampino-brep joins UNTRUSTED_INPUT)
+
+As e1 chose, `stampino-brep` joined `UNTRUSTED_INPUT` (`scripts/audit/project.py`) in the
+unit that fuzzes what it reads: `stampino_brep::take`, public for that, takes what DRAWEXE
+gives back, and `fuzz/fuzz_targets/read_output.rs` feeds it any bytes, framed as DRAWEXE's
+output and files, from three seeds of DRAWEXE's real output, a test keeping each accepted.
+Measured (2026-10-30) with the whole gate on a copy of the tree with the change applied:
+Rule 3 and the fuzzer's check pass, the writing's indexing removed first (R0); broken once
+by a slice in `read.rs`, Rule 3 reports it. The target ran 60 s with no finding, 1 036 358
+inputs, 0.51 GB at most, its corpus holding 4 inputs of 741 accepted.
+
 ## Consequences
 
 Once accepted: ARCHITECTURE.md §2 and §6 say that `stampo-brep` reads STEP; ROADMAP.md's

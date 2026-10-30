@@ -9,7 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: reading's first unit (M2, R1; ADR-0030, amended): `stampino_brep::read` runs
+- **Done**: reading's second unit (M2, R2; ADR-0018, amended): what DRAWEXE gives back is
+  taken by a public `stampino_brep::take`, fuzzed by `read_output` from three seeds of
+  its real output, a test keeping each accepted; `stampino-brep` is in `UNTRUSTED_INPUT`,
+  measured with the whole gate on a copy, and a slice in `read.rs` fails Rule 3. 60 s of
+  fuzzing, 1 036 358 inputs, found nothing, 4 of 741 accepted (2026-10-30). Before it,
+  reading's first unit (M2, R1; ADR-0030, amended): `stampino_brep::read` runs
   DRAWEXE in a scratch directory on a copy of the file, a binary STL a face and its name
   where every face has a label, and gives a `Triangulation` in the caller's unit, closed,
   each triangle with its face, no B-rep (ADR-0018, amended); `ReadError` refuses a bad
@@ -119,9 +124,8 @@ History is in git.
   (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
-- **Next**: R2, the reader's parsing of DRAWEXE's output fuzzed, and `stampino-brep` in
-  `UNTRUSTED_INPUT` with its fuzz target, a rule change; then M2's input boundary review,
-  its fuzz round and its retrospective. Q7: the survey (§3) names arris
+- **Next**: M2's input boundary review (TESTING.md T10), then every fuzz target 900 s,
+  then M2's retrospective; W6, the difference, waits on Q7 (§3), arris first. Q7: the survey (§3) names arris
   first, a spike measuring it on M1's volute put to the human before it runs.
   M1's impeller and the volute's two scrolls are written already.
   - A revolution leaving the axis at a cone's apex is refused, not built: truck writes the
@@ -190,7 +194,11 @@ History is in git.
   - R1's test of a face turned over expected six edges without their reverse; the
     turned face's edges run as its neighbours' do, three twice and three unmatched, and
     the expectation was worked out again.
-- **Units since the last retrospective**: 1 (at most 5)
+  - R2's break of Rule 3, meant for a copy of the tree, was written into the repository:
+    `edit_all.py` resolves paths from the repository's root. It was undone at once and
+    made in the copy with the Edit tool; the copy, built into the repository's `target/`,
+    then failed the repository's own gate until its crate was rebuilt.
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 
@@ -247,7 +255,7 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
 - [ ] Retrospective and refactoring (PLANNING.md §7)
 - [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
 - [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
-- [ ] STEP reading in `stampino-brep` through OpenCASCADE run as a program (ADR-0018,
+- [x] STEP reading in `stampino-brep` through OpenCASCADE run as a program (ADR-0018,
       ADR-0030): its triangulation grouped by face, in `stampino-brep`'s own mesh type; `stampino-brep` joins `UNTRUSTED_INPUT`, with a fuzz target per way it reads (TESTING.md T6)
 - [ ] **Accepted when** STEP is written by truck and read through OpenCASCADE run as a
       program (ADR-0030)
