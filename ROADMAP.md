@@ -9,7 +9,14 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q7's spike (`spikes/q7-truck-boolean/REPORT.md`): truck-shapeops 0.4.0 makes
+- **Done**: the thirteenth retrospective: the gate's tests are held to 2 GB of resident
+  memory by `/usr/bin/time -l`, 1.59 GB today, and a plan states each new test's time and
+  memory, measured smaller first (PLANNING.md §5, §7, ADR-0004); what a library showed as
+  run is kept in `docs/tools/` as a program's is, `docs/tools/truck.md` first
+  (PLANNING.md §6, ADR-0023); a rule's proposal is measured with the whole gate on a copy
+  (AGENTS.md, ADR-0004). Refactoring, R0 of STEP reading: the writing's 32 indexings
+  removed, its STEP the same bytes. Before it, Q7's survey (§3). Before it, Q7's spike
+  (`spikes/q7-truck-boolean/REPORT.md`): truck-shapeops 0.4.0 makes
   no difference of M1's volute. The outer scroll less the passage gives `None` at 0.2, 0.1
   and 0.05 (16 to 139 s), and so with the passage turned past the shared end planes; less
   the room it panics inside `and`; less a box of planes, `None`. The same box cut from a
@@ -103,9 +110,9 @@ History is in git.
   (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
-- **Next**: STEP reading (M2), as approved (2026-10-30): R0, the writing's indexing
-  removed and `stampino-brep` in `UNTRUSTED_INPUT`; R1, `stampino_brep::read` through
-  DRAWEXE, a binary STL a face; R2, its parsing fuzzed. Q7: the survey (§3) names arris
+- **Next**: STEP reading (M2), as approved (2026-10-30): R1, `stampino_brep::read`
+  through DRAWEXE, a binary STL a face; R2, its parsing fuzzed, and `stampino-brep` in
+  `UNTRUSTED_INPUT` with its fuzz target. Q7: the survey (§3) names arris
   first, a spike measuring it on M1's volute put to the human before it runs.
   M1's impeller and the volute's two scrolls are written already.
   - A revolution leaving the axis at a cone's apex is refused, not built: truck writes the
@@ -171,19 +178,7 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - A break leaving a source grid's tiles unfilled was expected to fail the union's check
-    of each voxel's source; the union of the sources refused first, `SourcesApart`. Its
-    spec corrected and run again.
-  - The impeller's cache file was first read back in a test of the gate, its Hermite
-    data's time not measured first: 112 s in the dev profile, past the 10 s a binary may
-    take; its checks moved into the ignored test that writes the file.
-  - W5's plan put the scroll at the limit of points at about 5 s in the dev profile; it
-    took 7.9 s, and the elimination was recorded and replayed instead.
-  - W5's plan had a full turn built of one piece; truck refused its edge from a vertex to
-    itself, and a full turn is cut at its half.
-  - M1's scrolls were triangulated at the tests' 0.01 without a smaller case first: 88 s
-    and 15.7 GB; triangulated at 0.1 since, measured first.
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
