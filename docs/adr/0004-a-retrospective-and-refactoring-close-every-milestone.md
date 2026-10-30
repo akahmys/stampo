@@ -131,3 +131,12 @@ runs the tests under `/usr/bin/time -l` and fails if a test process holds more t
 (PLANNING.md §7), as `break_once.py` holds a break (ADR-0022). Measured (2026-10-30): the
 gate's tests held 1.57 GB at most and ran in 9.2 s. Only macOS's `time -l` is read; on
 another system the gate fails, reading no figure.
+
+## Amendment (2026-10-30, the thirteenth retrospective: a rule measured whole)
+
+R0's plan put `stampino-brep` in `UNTRUSTED_INPUT` and measured Rule 3 on it, 32 indexings;
+the fuzzer's check (TESTING.md T6) on the same setting, which needs a fuzz target depending
+on the crate, was not run, and the change moved to the unit that writes the target. The
+human decided that a proposal to change a rule states what the whole gate finds on a copy
+of the tree with the change applied (AGENTS.md, "Changing the rules"). Enforced by
+nothing.
