@@ -41,6 +41,9 @@ The version run is 7.9.3, Homebrew's bottle for arm64 macOS 27, installed on 202
 
 ## Checking a shape
 
+- `bcut <result> <a> <b>` cuts `b` from `a`, the shapes read from STEP: a circle's
+  extrusion less a box gives a valid solid of the volume by hand, 886.4 (7.9.3,
+  2026-10-30, `spikes/q7-truck-boolean/check.tcl`).
 - `freebounds <shape> <tolerance>` makes `<shape>_c` and `<shape>_o`, the closed and open
   free boundaries. Where there are none it leaves a null shape, which `nbshapes` reports as
   nothing at all, not as zero wires (7.9.3, 2026-10-27,

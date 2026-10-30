@@ -1,0 +1,30 @@
+[package]
+name = "q7-truck-boolean"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
+# truck's released crates, pinned as stampino-brep has them. truck-shapeops 0.4.0
+# (Apache-2.0) is patched with a copy in `vendor/`, its manifest alone changed: it takes
+# truck-meshalgo with its default features, `vtk` among them, which brings lzma-sys, which
+# compiles C (ADR-0005); the copy takes `tessellation` and `analyzers` alone, and leaves out
+# its own default `step-test`. Build with `RUSTFLAGS="--cap-lints warn"`: a path dependency's
+# lints are not capped, and the crate denies warnings in release.
+[workspace]
+
+[dependencies]
+stampino = { path = "../../crates/stampino" }
+stampino-param = { path = "../../crates/stampino-param" }
+stampino-brep = { path = "../../crates/stampino-brep" }
+truck-modeling = "=0.6.0"
+truck-topology = "=0.6.0"
+truck-stepio = { version = "=0.3.0", default-features = false }
+truck-meshalgo = { version = "=0.4.0", default-features = false, features = ["tessellation", "analyzers"] }
+truck-shapeops = { version = "=0.4.0", default-features = false }
+
+[patch.crates-io]
+truck-shapeops = { path = "vendor/truck-shapeops-0.4.0" }
+
+[profile.release]
+debug = false
