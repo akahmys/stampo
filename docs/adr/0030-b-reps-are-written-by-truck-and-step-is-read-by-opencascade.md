@@ -312,3 +312,44 @@ revised, and reading stays OpenCASCADE's, decision 2. Asked how, the human decid
    `Level::Fast` when it is built; `Level::Full` runs in the gate's tests on shapes it
    checks within their time, and on blades and scrolls in tests ignored by default, run by
    hand, as the DRAWEXE tests are.
+
+## Amendment (2026-10-31, W6's first unit)
+
+The plan of the first unit asked how stampino-brep's API gives arris's solids and how a
+pattern's copies are turned. The human decided (2026-10-31) that `Brep` gives arris's model
+and bodies, arris re-exported in place of truck, and that each copy is the node's solid
+with its points, its curves' and surfaces' points and frames mapped by the angle's sine and
+cosine, as truck's copies were, rather than moved by arris's `transform`, whose quaternion
+put a blade's vertices 1.8 × 10⁻¹⁵ off (measured 2026-10-31).
+
+Building it, two things the staging of decision 1 above did not foresee were measured
+(2026-10-31, the dev profile): `pcurve_on` took about 19 ms an edge's use on truck's
+surfaces of revolution rebuilt as rational NURBS, so that a revolution at the limit of
+2¹⁶ faces would take over an hour; and on a scroll of a 4096-gon, at the limit of points,
+the ends' edges, fitted through points of their planes, lay 10⁻⁷ off them, which
+`pcurve_on` refuses. Put to the human, the human decided (2026-10-31) that the first unit
+builds the shapes whose faces are exact in arris too, decision 2 above with it, and that
+only the scroll is rebuilt from truck's solid; a cone's apex stays refused until its probe.
+
+Built (2026-10-31): a polygon's extrusion and revolution are arris's sweeps, a cylinder a
+circle's extrusion; a curve's extrusion and revolution are NURBS faces, a span's each,
+built by stampino-brep; a blade's patches and a scroll's sides are NURBS faces whose edges
+are their boundary rows, with exact pcurves; a plane's edges are drawn by their control
+points projected, the face, its edges and their vertices at twice the farthest of them from
+the plane. A cylinder is three faces, a revolution a face for each edge off the axis (M1's
+hub five, a torus four), a curve of one span one closed edge. Every solid passes the fast
+check; the full check passes an L's extrusion, a cylinder, a ring, M1's hub, a circle's and
+a cubic loop's extrusions in the gate; a torus, a blade and M1's outer scroll, past the
+gate's time, were checked by hand, the three in 465 s and 0.17 GB in the dev profile
+(2026-10-31). TESTING.md T1 lets a test be ignored only for what the repository lacks, not
+for its time, so decision 3 above could not hold as stated; put to the human, the human
+decided (2026-11-01) that the full check of a solid past the gate's time is run by hand in
+the unit that changes how it is built, and its result recorded here. OpenCASCADE 7.9.3 reads each shape of its tests as valid, of its volume, every
+face named.
+
+Measured at the limits (2026-10-31, the dev profile, a quiet machine): 2¹⁶ faces of an
+extrusion are built and written in 5.3 s, 1.75 GB; 1024 blades are built in 3.0 s and
+written in 1556 s, 2.69 GB, arris's writer integrating each solid's volume to sort its
+shells, about 1.4 s a blade, in a release build too. Put to the human, the human decided
+(2026-11-01) that the unit closes with these costs recorded, and that what writing costs,
+a writer of stampino's own or lower limits, is decided after it.

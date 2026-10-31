@@ -57,9 +57,9 @@ pub enum BrepError {
         /// The most points a B-rep's faces are fitted through.
         limit: usize,
     },
-    /// truck refused the knots and control points of the node's curve, which the graph has
-    /// checked.
-    #[error("node {node}: truck refused its curve's knots and control points")]
+    /// The kernel refused the knots and control points of the node's curve, which the graph
+    /// has checked.
+    #[error("node {node}: the kernel refused its curve's knots and control points")]
     Spline {
         /// The node.
         node: NodeId,
@@ -72,7 +72,8 @@ pub enum BrepError {
         /// What the polygon does.
         problem: ProfileProblem,
     },
-    /// truck refused the node's faces as a solid.
+    /// truck refused the scroll's faces as a solid, which truck builds until a unit builds
+    /// it in arris (ADR-0030).
     #[error("node {node}: {source}")]
     Topology {
         /// The node.
@@ -80,9 +81,23 @@ pub enum BrepError {
         /// truck's error.
         source: truck_modeling::errors::Error,
     },
-    /// truck's STEP text lacks what stampino writes into it: the header's `FILE_NAME`, or
+    /// arris refused the node's solid: its geometry, its assembly, or its fast check.
+    #[error("node {node}: arris refused its solid: {message}")]
+    Kernel {
+        /// The node.
+        node: NodeId,
+        /// arris's error, as text.
+        message: String,
+    },
+    /// arris refused to write the B-rep as STEP.
+    #[error("arris refused to write the STEP text: {message}")]
+    Write {
+        /// arris's error, as text.
+        message: String,
+    },
+    /// arris's STEP text lacks what stampino writes into it: the header's `FILE_NAME`, or
     /// one empty face name for each face.
-    #[error("truck's STEP text has {found} of {what}, not {expected}")]
+    #[error("arris's STEP text has {found} of {what}, not {expected}")]
     Text {
         /// What was looked for.
         what: &'static str,

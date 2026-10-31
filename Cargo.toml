@@ -37,6 +37,10 @@ png = "0.18.1"
 truck-modeling = "0.6.0"
 truck-stepio = { version = "0.3.0", default-features = false }
 truck-meshalgo = { version = "0.4.0", default-features = false, features = ["tessellation", "analyzers"] }
+# B-reps built and written by arris (ADR-0030), the version its spikes measured, Cargo.lock
+# holding it; its default feature `serde` left out. truck builds the scroll until a unit
+# moves it.
+arris = { version = "0.9.1", default-features = false }
 
 # Every member declares `[lints] workspace = true`; the audit fails one that does not.
 # Changing a level here is changing a rule (AGENTS.md, "Changing the rules").

@@ -8,8 +8,10 @@ use stampino_param::{Graph, GraphError, Node, NodeId};
 
 use crate::error::BrepError;
 
-/// The most solids a B-rep is built of: a blade's STEP text is about 0.48 MB (2026-10-28),
-/// so that 1024 come to about 490 MB.
+/// The most solids a B-rep is built of: 1024 blades are built in 3.0 s and written in
+/// 1556 s, 2.69 GB and 550 MB of STEP, arris's writer integrating each solid's volume, about
+/// 1.4 s a blade in the dev profile and in a release build alike (measured 2026-10-31 on a
+/// quiet machine): what writing costs is open (ROADMAP.md, ADR-0030).
 pub(crate) const MAX_SOLIDS: usize = 1024;
 
 /// A node turned about z: the node, and the angle's bits, so that instances compare and

@@ -34,7 +34,7 @@ data for making the part: a mesh, and a B-rep.
 | :--- | :--- | :--- |
 | `stampino-param` | Shape graphs: node definitions, canonicalization and serialization, representability flags, templates (§4) | nothing but `serde`, `serde_json`, `sha2` and `thiserror` |
 | `stampino` | Evaluating shape graphs: SDFs, Booleans, meshing, slicing, manufacturability checks, the source-node field (§5) | `stampino-param`, brodo |
-| `stampino-brep` | Shape graph → B-rep → STEP, and STEP → its triangulation grouped by face (§6) | `stampino-param`, `stampino`, whose evaluators give the shapes' points, truck's crates (ADR-0030); OpenCASCADE run as a program, not linked |
+| `stampino-brep` | Shape graph → B-rep → STEP, and STEP → its triangulation grouped by face (§6) | `stampino-param`, `stampino`, whose evaluators give the shapes' points, arris, and truck's crates for the scroll until it moves (ADR-0030); OpenCASCADE run as a program, not linked |
 
 The dependency order between crates is CODING.md Rule 11, listed in
 `scripts/audit/project.py`.
@@ -343,14 +343,22 @@ from the shapes exactly, for every shape and join.
 
 ## 6. B-rep and STEP (`stampino-brep`)
 
-A B-rep is built with truck (a pure-Rust CAD kernel) and written as STEP by truck-stepio
-(ADR-0030). A shape truck's sweeps make exactly is built by them, its faces planes,
-rational B-spline surfaces and surfaces of revolution; any other's faces are B-spline
-surfaces fitted through points of the shape computed from its parametric definition, by
-`stampino-brep`'s own interpolation, truck fitting none, and no fitted face has a flat
-corner, which folds its triangulation. Faces' names and the header's
-`FILE_NAME` are written into the text after truck, which writes them empty or wrong. Parts
-are written as solids apart, with no union, which a CAD reading them joins.
+A B-rep is built with arris (a pure-Rust CAD kernel) and written as STEP by it (ADR-0030).
+Each solid is assembled from its vertices, its edges with their curves and its faces with
+their surfaces, each use of an edge with its pcurve, and passes arris's fast check, or is
+refused by `BrepError::Kernel`; arris's full check runs in tests. A shape whose faces are
+exact takes arris's surfaces: a polygon's extrusion and revolution are arris's sweeps, their
+faces planes, cylinders and cones, a full turn one face with its seam; a curve's are a
+NURBS face for each knot span swept or turned. Any other's faces are B-spline surfaces
+fitted through points of the shape computed from its parametric definition, by
+`stampino-brep`'s own interpolation, and no fitted face has a flat corner, which folds its
+triangulation. Each edge of a NURBS face is one of its surface's boundary rows, so that its
+pcurve is exact, a line in (u, v); an edge on a plane is drawn there by its control points
+projected on it, and the plane's face, its edges and their vertices take a tolerance of
+twice the farthest of them from it. A scroll is built by truck and rebuilt so, until a unit
+builds it in arris. Faces' names and the header's `FILE_NAME` are written into the text
+after arris, which writes them empty. Parts are written as solids apart, with no union,
+which a CAD reading them joins.
 
 `stampino_brep::brep(&graph, root, unit)` gives a `Brep`: its solids in millimetres, the
 graph's lengths in `unit` converted, and its faces' names, `n<node>/c<j>/f<k>`, the node a
@@ -366,24 +374,22 @@ too (`BrepError::TooManyPoints`, naming the node whose points pass it), and it h
 (`BrepError::TooManyFaces`, naming the shape whose faces pass it); an interpolation's
 matrix depends on its number of points alone, so its elimination is recorded once for each
 number and replayed on each set of points, the same bits as eliminating with them. A
-node's solid is built once and each copy turned from it, its control points mapped by the
-turn; the angles are `stampino::copy_angle`'s, public so that they are the SDF's bit for
+node's solid is built once and each copy turned from it, its points, its curves' and
+surfaces' points and frames mapped by the angle's sine and cosine; the angles are `stampino::copy_angle`'s, public so that they are the SDF's bit for
 bit. A face's name does not say which composite it lies in, as a voxel's source does not
 (§4.2). `Brep::step` writes its STEP text, the
 same bytes for the same graph: the header's `FILE_NAME` names the file by the graph hash,
 its time stamp fixed at 1970-01-01T00:00:00. A thickening of a ruled surface is built, its
 zero set as 42 bicubic patches, each fitted through at most 17 × 33 of its points, each
-corner's quarter sphere as six. A cylinder is its rim turned a full turn about z, the
-disc it bounds swept up by its height, five faces: the bottom, the side in three thirds,
-the top. A profile is a polygon or a closed curve, the curve's NURBS set in space and cut
-at its knots into an edge for each knot span of positive length, as the SDF numbers its
-faces, or in two halves if it has one span. An extrusion is the plane attached to its
+corner's quarter sphere as six. A cylinder is its circle swept up by its height, three
+faces: the bottom, the side, the top. A profile is a polygon or a closed curve, the curve's
+NURBS set in space and cut at its knots into a piece for each knot span of positive length,
+as the SDF numbers its faces, a curve of one span one closed edge. An extrusion is its
 profile, anticlockwise at its lower end, swept up: the bottom, a side for each edge, the
-top. A revolution, its profile clockwise in (ρ, z), is the plane attached to it turned a
-full turn, three faces for each edge, if it is clear of the axis, as a curve always is; if
-a polygon lies along the axis for one run of edges, it is turned without that run and the
-two edges from it, perpendicular to the axis, whose discs are planes closing the two
-circles left open. A scroll, its profile clockwise in (ρ, z), is turned from its first
+top. A revolution is its profile turned a full turn, a face for each edge off the axis, a
+polygon's run of edges along the axis turned to nothing; a curve's, always clear of the
+axis, is wound anticlockwise in (ρ, z), so that its faces point out. A scroll, built by
+truck, its profile clockwise in (ρ, z), is turned from its first
 angle to its last: its sides are fitted through points of its definition (§4.1), a face
 for each edge or knot span and each piece of the turn between t = 0, 1 and its laws'
 knots inside, where a law may bend, a point at least every π/64 of turn and five along a
@@ -394,15 +400,16 @@ within 10⁻⁹ mm, its last sides sharing its first's edges. Each is wound so, 
 of its area and a curve by the SDF's turn (§4.1), because a solid wound the other way is
 closed too, turned inside out. A profile crossing itself is found by sweeping a line
 across its edges (Shamos and Hoey), a curve's across the polygon through the SDF's samples
-of it, which may miss a crossing between two samples. truck has no edge
-from a vertex to itself, so a face meeting the axis at a point would be written with a
-point for its edge, which OpenCASCADE reads short in area: a revolution leaving the axis
-at a cone's apex or meeting it otherwise, and a profile crossing itself, which the even-odd
+of it, which may miss a crossing between two samples. A revolution leaving the axis at a
+cone's apex, by an edge not perpendicular to it, or meeting it at a lone vertex or along
+more than one run of edges, whose face would meet the axis at a point (whether arris
+writes a cone's apex is measured before it is decided, ADR-0030), and a profile crossing
+itself, which the even-odd
 rule of §4.1 fills but no face bounds, are refused by `BrepError::Profile`, naming the node
 and what its profile does; so are a scroll reaching the axis or scaled by a value not above
 zero at a point its faces are fitted through, which may miss one between them, and a full
-turn whose ends do not meet. A difference needs a Boolean of B-reps, an open question
-(ROADMAP.md §3, Q7). Any other node
+turn whose ends do not meet. A difference needs a Boolean of B-reps, arris's, which no unit
+builds yet (ADR-0030). Any other node
 it reaches is refused by
 `BrepError::Unsupported`, naming it, until it is built (ROADMAP.md, M2).
 

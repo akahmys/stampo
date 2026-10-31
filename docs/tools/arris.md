@@ -50,6 +50,52 @@ human accepted (ADR-0007). Each entry names the version it was seen on and where
   builds a blade in 0.006 s and M1's outer scroll in 0.005 s with `Level::Fast`, valid to
   OpenCASCADE as before; `Level::Full` still took 108 s and 287 s, timed on a quiet machine
   (0.9.1, 2026-10-31, [Q8's second report](../../spikes/q8-arris-native/REPORT.md)).
+- `step::write` sorts each body's shells into lumps by their volumes (`arris_check::lumps`),
+  integrated over every face: about 1.4 s a blade of 42 bicubic faces of 17 × 33 control
+  points, in the dev profile and a release build alike, so that 1024 blades took 1556 s and
+  2.69 GB to write; 65 536 planes or cylinders took 2.4 s (0.9.1, 2026-10-31, `sample` of
+  W6's first unit's probe).
 - `step::write` names every face `''` and has no option to name one; it writes a model's
   bodies in order and each body's faces in `Model::faces`' order, which is the order of the
   faces given to `assemble` (0.9.1, 2026-10-31, the same report).
+- `Builder::assemble` takes each face's loops in effective order, as walked seen from outside
+  the material; a model stores them the face's own way, and `builder::effective_uses`
+  turns one into the other. A reversed face given its stored loops is refused ("used twice
+  in the same direction") (0.9.1, 2026-10-31, W6's first unit).
+- The fast check orders tolerances: a face's no more than its edges', an edge's no more than
+  its vertices' ("E5 ... out of order"); a vertex further from a surface at a pcurve's end
+  than its tolerance is refused ("V3"). `pcurve_on` refuses an edge 10⁻⁷ off a plane
+  (`NotOnSurface`), as the ends of a scroll of a 4096-gon have, fitted through points of
+  their planes (0.9.1, 2026-10-31, the same unit).
+- `geom::pcurve_on` took about 19 ms an edge's use on truck's surfaces of revolution as
+  rational NURBS, in the dev profile (0.9.1, 2026-10-31, the same unit's probe).
+
+## Sweeps
+
+- `ops::extrude` writes a profile's faces as its start cap, its end cap, then a side for
+  each segment, in the profile's order, each named by its provenance (`Role::Extrude`,
+  `SweepPart`); the start cap is a reversed face on the profile's plane. A circle's
+  extrusion is three faces, the side a cylinder whose seam is a line edge used twice
+  (0.9.1, 2026-10-31, W6's first unit's probe).
+- `ops::revolve` of a full turn writes a face for each segment off the axis, in the
+  profile's order: planes, cylinders and cones, each with its seam a line edge used twice
+  and its circles closed edges; a segment along the axis makes no face. M1's hub is five
+  faces (0.9.1, 2026-10-31, the same probe).
+- `NurbsSurface::revolution` takes u along the turn and v along the profile, so that a
+  profile anticlockwise in (ρ, z) gives a normal S_u × S_v pointing out (0.9.1, its
+  documentation's example, 2026-10-31).
+- arris's profiles are lines, circular and elliptic arcs; a NURBS profile is not swept by
+  `extrude` or `revolve` (0.9.1, `geom::ProfileSegment`, 2026-10-31).
+
+## Triangulating and checking
+
+- `mesh::tessellate` gives a closed mesh, but on NURBS faces its points lie further from the
+  surface than the chord: the plate's volume from it was 2.6 % under at a chord of 0.01,
+  1.7 % at 10⁻³ and 8.7 × 10⁻⁴ at 10⁻⁴, and a cubic loop's extrusion 1.5 % under at 0.01;
+  on planes, cylinders and cones it is as close as the chord asks (0.9.1, 2026-10-31, W6's
+  first unit).
+- `Level::Fast` passes a closed solid with every face turned over, inside out; `Level::Full`
+  refuses it (0.9.1, 2026-10-31, a break of W6's first unit).
+- `check::check` at `Level::Full` took 0.1 s at most on planes, cylinders, cones and NURBS
+  extrusions in the dev profile, and 5.4 s on a torus of four rational NURBS faces of
+  revolution (0.9.1, 2026-10-31, the same unit).

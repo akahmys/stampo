@@ -106,9 +106,9 @@ fn opencascade_reads_a_pattern() {
     assert!((volume - 3.0 * alone).abs() < 1e-3, "volume {volume}, three blades {alone}");
 }
 
-/// OpenCASCADE reads a cylinder, radius 1.6 from z = −1 to 4, as one valid solid of five
-/// named faces with no free edge, of volume πr²h: its faces are exact, planes and rational
-/// surfaces, so only the volume's print, six figures, separates them (40.2124, measured
+/// OpenCASCADE reads a cylinder, radius 1.6 from z = −1 to 4, as one valid solid of three
+/// named faces with no free edge, of volume πr²h: its faces are exact, two planes and a
+/// cylinder, so only the volume's print, six figures, separates them (40.2124, measured
 /// 2026-10-28). The volume's sign does not show a solid turned inside out: OpenCASCADE reads
 /// it positive (docs/tools/opencascade.md).
 #[test]
@@ -117,7 +117,7 @@ fn opencascade_reads_a_cylinder() {
     let mut graph = Graph::new();
     let root = graph.add(Node::Cylinder(Cylinder::new(1.6, -1.0, 4.0))).unwrap();
     let (counts, volume) = read(&graph, root, "cylinder");
-    assert_eq!(counts, [1, 5, 1, 0, 5], "valid, faces, solids, free wires, names");
+    assert_eq!(counts, [1, 3, 1, 0, 3], "valid, faces, solids, free wires, names");
     let exact = PI * 1.6 * 1.6 * 5.0;
     assert!((volume - exact).abs() < 1e-4, "volume {volume}, exactly {exact}");
 }
@@ -136,7 +136,7 @@ fn opencascade_reads_an_extrusion() {
 }
 
 /// OpenCASCADE reads M1's hub (tests/acceptance.rs), its profile along the axis, as one
-/// valid solid of eleven named faces with no free edge, of volume π(40² · 3 + 10² · 6):
+/// valid solid of five named faces with no free edge, of volume π(40² · 3 + 10² · 6):
 /// the discs from the axis are planes, so no face meets the axis at a point, which
 /// OpenCASCADE reads short in area (docs/tools/opencascade.md), and only the volume's print,
 /// six figures, separates them (16964.6, measured 2026-10-28).
@@ -147,7 +147,7 @@ fn opencascade_reads_a_revolution() {
     let mut graph = Graph::new();
     let root = graph.add(Node::Revolution(Revolution::new(hub))).unwrap();
     let (counts, volume) = read(&graph, root, "revolution");
-    assert_eq!(counts, [1, 11, 1, 0, 11], "valid, faces, solids, free wires, names");
+    assert_eq!(counts, [1, 5, 1, 0, 5], "valid, faces, solids, free wires, names");
     let exact = PI * (1600.0 * 3.0 + 100.0 * 6.0);
     assert!((volume - exact).abs() < 0.1, "volume {volume}, exactly {exact}");
 }
@@ -171,7 +171,7 @@ fn opencascade_reads_curve_profiles() {
     let prism = Node::Extrusion(Extrusion::of(Profile::Curve(rounded), 0.0, 2.0));
     for (stem, node, faces, exact, tolerance) in [
         ("curve_extrusion", cylinder, 6, PI, 1e-4),
-        ("torus", torus, 12, 2.0 * PI * PI * 3.0, 1e-3),
+        ("torus", torus, 4, 2.0 * PI * PI * 3.0, 1e-3),
         ("cubic_extrusion", prism, 5, 5.2, 1e-4),
     ] {
         let root = graph.add(node).unwrap();

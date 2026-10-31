@@ -7,7 +7,6 @@ use std::collections::BTreeSet;
 use std::ops::Bound::{Excluded, Unbounded};
 
 use stampino_param::NodeId;
-use truck_modeling::{Vertex, Wire, builder};
 
 use crate::error::{BrepError, ProfileProblem};
 
@@ -64,12 +63,6 @@ pub(crate) fn scaled(
         return Err(BrepError::NotFinite { node });
     }
     Ok(points)
-}
-
-/// The closed wire through `vertices`, the last joined to the first by a line.
-pub(crate) fn closed(vertices: &[Vertex]) -> Wire {
-    let next = vertices.iter().cycle().skip(1);
-    vertices.iter().zip(next).map(|(a, b)| builder::line(a, b)).collect()
 }
 
 /// The polygon's edges, the last from its last vertex to its first.

@@ -20,7 +20,7 @@ const DEGREE: usize = 3;
 const SINGULAR: f64 = 1e-12;
 
 /// The degree for `n` points.
-fn degree(n: usize) -> usize {
+pub(crate) fn degree(n: usize) -> usize {
     DEGREE.min(n.saturating_sub(1))
 }
 
@@ -116,6 +116,9 @@ fn eliminate(n: usize) -> Option<Vec<Column>> {
     Some(columns)
 }
 
+/// A tensor-product spline's knots along u and v, and its control points, `[i][j]`.
+pub(crate) type Net = ([Vec<f64>; 2], Vec<Vec<[f64; 3]>>);
+
 /// The eliminations made so far, by the number of points, each made once.
 #[derive(Default)]
 pub(crate) struct Fits {
@@ -157,14 +160,13 @@ impl Fits {
         BSplineCurve::try_new(knots, c.into_iter().map(point3).collect()).ok()
     }
 
-    /// The tensor-product spline through `grid[i][j]`, i along u, j along v: each row
-    /// interpolated along v, then each column of the rows' controls along u, so that its
-    /// boundaries are the curves through the grid's boundary rows and columns.
-    pub(crate) fn surface(&mut self, grid: &[Vec<Point3>]) -> Option<BSplineSurface<Point3>> {
-        let along_v: Vec<Vec<[f64; 3]>> = grid
-            .iter()
-            .map(|row| self.control(&row.iter().copied().map(array).collect::<Vec<_>>()))
-            .collect::<Option<_>>()?;
+    /// The tensor-product spline through `grid[i][j]`, i along u, j along v: its knots
+    /// along u and v, and its control points, `[i][j]`. Each row is interpolated along v,
+    /// then each column of the rows' controls along u, so that its boundaries are the curves
+    /// through the grid's boundary rows and columns.
+    pub(crate) fn net(&mut self, grid: &[Vec<[f64; 3]>]) -> Option<Net> {
+        let along_v: Vec<Vec<[f64; 3]>> =
+            grid.iter().map(|row| self.control(row)).collect::<Option<_>>()?;
         let (nu, nv) = (grid.len(), grid.first()?.len());
         let mut columns = Vec::with_capacity(nv);
         for j in 0..nv {
@@ -172,11 +174,19 @@ impl Fits {
                 along_v.iter().map(|row| row.get(j).copied()).collect::<Option<_>>()?;
             columns.push(self.control(&column)?);
         }
-        let controls: Vec<Vec<Point3>> = (0..nu)
-            .map(|i| columns.iter().map(|c| c.get(i).copied().map(point3)).collect::<Option<_>>())
+        let controls: Vec<Vec<[f64; 3]>> = (0..nu)
+            .map(|i| columns.iter().map(|c| c.get(i).copied()).collect::<Option<_>>())
             .collect::<Option<_>>()?;
-        let knots = (KnotVec::from(knots(nu)), KnotVec::from(knots(nv)));
-        BSplineSurface::try_new(knots, controls).ok()
+        Some(([knots(nu), knots(nv)], controls))
+    }
+
+    /// [`Fits::net`] as truck's surface.
+    pub(crate) fn surface(&mut self, grid: &[Vec<Point3>]) -> Option<BSplineSurface<Point3>> {
+        let grid: Vec<Vec<[f64; 3]>> =
+            grid.iter().map(|row| row.iter().copied().map(array).collect()).collect();
+        let ([u, v], controls) = self.net(&grid)?;
+        let controls = controls.into_iter().map(|r| r.into_iter().map(point3).collect()).collect();
+        BSplineSurface::try_new((KnotVec::from(u), KnotVec::from(v)), controls).ok()
     }
 
     /// The edge of `node` from `front` to `back` along the spline through `points`, which

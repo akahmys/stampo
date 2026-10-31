@@ -1,5 +1,6 @@
 //! A thickened ruled surface as a solid: its zero set as forty-two bicubic patches fitted
-//! through its points and joined at shared edges into a closed shell (ARCHITECTURE.md §6).
+//! through its points and joined at shared edges into a closed shell (ARCHITECTURE.md §6),
+//! each edge a patch's boundary row, so that its pcurves are exact.
 //! The patches are its two sheets S ± (τ/2)·n, the half-tubes rounding its edges s = 0 and
 //! 1, and at each end t = 0 and 1 a half-cylinder about the end's ruling and a quarter
 //! sphere about each corner, each as two octants of three quadrilaterals, so that no patch
@@ -7,13 +8,15 @@
 
 use std::f64::consts::PI;
 
+use arris::math::Point3;
 use stampino::curve::Search;
 use stampino::surface::Ruled;
 use stampino_param::{Graph, Law, Node, NodeId, Thickening};
-use truck_modeling::{Edge, Face, Point3, Shell, Solid, Vertex, Wire};
 
 use crate::error::BrepError;
 use crate::fit;
+use crate::kernel::Spec;
+use crate::nurbs::{self, Patch};
 use crate::vector::{along, blend, cross, dot, finite, sub, unit};
 
 /// Points across a side's sheet or tube; less one, a multiple of 4, so that the quarters
@@ -110,7 +113,7 @@ impl Blade<'_> {
 type Map<'a> = Box<dyn Fn(f64, f64) -> Result<[f64; 3], BrepError> + 'a>;
 
 /// A patch to fit: its point at (u, v) in [0, 1]², and how many points across each.
-struct Patch<'a> {
+struct Surface<'a> {
     map: Map<'a>,
     nu: usize,
     nv: usize,
@@ -139,14 +142,14 @@ fn coons([c0, c1, c2, c3]: [[f64; 3]; 4], u: f64, v: f64) -> [f64; 3] {
 
 /// The two sheets, s = u, and the half-tubes about s = 1 and s = 0 in quarters, a across the
 /// tube from +n.
-fn sides<'a>(blade: &'a Blade<'_>, out: &mut Vec<Patch<'a>>) {
+fn sides<'a>(blade: &'a Blade<'_>, out: &mut Vec<Surface<'a>>) {
     for sign in [1.0, -1.0] {
         let map: Map<'a> = Box::new(move |u, v| {
             let s = if sign > 0.0 { u } else { 1.0 - u };
             let f = blade.frame(s, v)?;
             Ok(along(f.point, f.n, sign * blade.radius(v)?))
         });
-        out.push(Patch { map, nu: ACROSS, nv: ALONG });
+        out.push(Surface { map, nu: ACROSS, nv: ALONG });
     }
     for (s, sign) in [(1.0, 1.0), (0.0, -1.0)] {
         for h in [0.0, 0.25, 0.5, 0.75] {
@@ -155,7 +158,7 @@ fn sides<'a>(blade: &'a Blade<'_>, out: &mut Vec<Patch<'a>>) {
                 let d = blend(sign * (PI * a).cos(), f.n, sign * (PI * a).sin(), f.e);
                 Ok(along(f.point, d, blade.radius(v)?))
             });
-            out.push(Patch { map, nu: QUARTER, nv: ALONG });
+            out.push(Surface { map, nu: QUARTER, nv: ALONG });
         }
     }
 }
@@ -163,7 +166,7 @@ fn sides<'a>(blade: &'a Blade<'_>, out: &mut Vec<Patch<'a>>) {
 /// At the end `te`: the half-cylinder about the ruling in quarters, β from +n to −n through
 /// ±w away from the surface, and each corner's quarter sphere as its two octants, each
 /// three quadrilaterals about its middle.
-fn end<'a>(blade: &'a Blade<'_>, te: f64, out: &mut Vec<Patch<'a>>) {
+fn end<'a>(blade: &'a Blade<'_>, te: f64, out: &mut Vec<Surface<'a>>) {
     let away = if te > 0.5 { 1.0 } else { -1.0 };
     for h in [0.0, 0.25, 0.5, 0.75] {
         let map: Map<'a> = Box::new(move |u, v| {
@@ -171,7 +174,7 @@ fn end<'a>(blade: &'a Blade<'_>, te: f64, out: &mut Vec<Patch<'a>>) {
             let d = blend(beta.cos(), f.n, beta.sin(), f.w.map(|c| away * c));
             Ok(along(f.point, d, blade.radius(te)?))
         });
-        out.push(Patch { map, nu: ACROSS, nv: QUARTER });
+        out.push(Surface { map, nu: ACROSS, nv: QUARTER });
     }
     for (s, sign) in [(1.0, 1.0), (0.0, -1.0)] {
         for pole in [1.0, -1.0] {
@@ -187,14 +190,14 @@ fn end<'a>(blade: &'a Blade<'_>, te: f64, out: &mut Vec<Patch<'a>>) {
                         [a, unit(blend(1.0, a, 1.0, b)), middle, unit(blend(1.0, a, 1.0, c))];
                     Ok(along(f.point, coons(quad, u, v), blade.radius(te)?))
                 });
-                out.push(Patch { map, nu: QUARTER, nv: QUARTER });
+                out.push(Surface { map, nu: QUARTER, nv: QUARTER });
             }
         }
     }
 }
 
 /// The patches of the blade's zero set, in the order their faces are named.
-fn patches<'a>(blade: &'a Blade<'_>) -> Vec<Patch<'a>> {
+fn patches<'a>(blade: &'a Blade<'_>) -> Vec<Surface<'a>> {
     let mut out = Vec::new();
     sides(blade, &mut out);
     end(blade, 0.0, &mut out);
@@ -202,68 +205,67 @@ fn patches<'a>(blade: &'a Blade<'_>) -> Vec<Patch<'a>> {
     out
 }
 
-/// The vertices and edges made so far, found again by their points, and the eliminations
-/// they and the faces are fitted by.
+/// The corners and boundaries fitted so far, found again by their points, the eliminations
+/// they and the faces are fitted by, and the faces made.
 #[derive(Default)]
-struct Net {
-    vertices: Vec<(Point3, Vertex)>,
-    edges: Vec<(Vec<Point3>, Edge)>,
+struct Shared {
+    corners: Vec<[f64; 3]>,
+    boundaries: Vec<Vec<[f64; 3]>>,
     fits: fit::Fits,
+    net: nurbs::Net,
 }
 
-fn near(a: Point3, b: Point3) -> bool {
-    (a.x - b.x).abs() + (a.y - b.y).abs() + (a.z - b.z).abs() < SAME_POINT
+fn near(a: [f64; 3], b: [f64; 3]) -> bool {
+    (a[0] - b[0]).abs() + (a[1] - b[1]).abs() + (a[2] - b[2]).abs() < SAME_POINT
 }
 
 /// The first, middle and last of `points`.
-fn marks(points: &[Point3]) -> Option<[Point3; 3]> {
+fn marks(points: &[[f64; 3]]) -> Option<[[f64; 3]; 3]> {
     Some([*points.first()?, *points.get(points.len() / 2)?, *points.last()?])
 }
 
-impl Net {
-    fn vertex(&mut self, p: Point3) -> (Point3, Vertex) {
-        if let Some(found) = self.vertices.iter().find(|(q, _)| near(*q, p)) {
-            return found.clone();
+impl Shared {
+    fn corner(&mut self, p: [f64; 3]) -> [f64; 3] {
+        if let Some(found) = self.corners.iter().find(|q| near(**q, p)) {
+            return *found;
         }
-        let made = (p, Vertex::new(p));
-        self.vertices.push(made.clone());
-        made
+        self.corners.push(p);
+        p
     }
 
-    /// The edge through `points`, made or found forwards or backwards; `points` becomes
-    /// the edge's own, so that the faces beside it are fitted through the same points.
-    fn edge(&mut self, node: NodeId, points: &mut [Point3]) -> Result<Edge, BrepError> {
+    /// `points` become the boundary's they were fitted through before, forwards or
+    /// backwards, or, met first, its corners those met before: so that the faces beside a
+    /// boundary are fitted through the same points.
+    fn boundary(&mut self, node: NodeId, points: &mut [[f64; 3]]) -> Result<(), BrepError> {
         let [first, middle, last] = marks(points).ok_or(BrepError::Fit { node })?;
-        for (q, edge) in &self.edges {
+        for q in &self.boundaries {
             let Some([q0, qm, q1]) = marks(q).filter(|_| q.len() == points.len()) else {
                 continue;
             };
             if near(q0, first) && near(qm, middle) && near(q1, last) {
                 points.copy_from_slice(q);
-                return Ok(edge.clone());
+                return Ok(());
             }
             if near(q0, last) && near(qm, middle) && near(q1, first) {
                 points.iter_mut().zip(q.iter().rev()).for_each(|(p, r)| *p = *r);
-                return Ok(edge.inverse());
+                return Ok(());
             }
         }
-        let (p0, v0) = self.vertex(first);
-        let (p1, v1) = self.vertex(last);
+        let (p0, p1) = (self.corner(first), self.corner(last));
         if let Some(p) = points.first_mut() {
             *p = p0;
         }
         if let Some(p) = points.last_mut() {
             *p = p1;
         }
-        let edge = self.fits.edge(node, &v0, &v1, points)?;
-        self.edges.push((points.to_vec(), edge.clone()));
-        Ok(edge)
+        self.boundaries.push(points.to_vec());
+        Ok(())
     }
 }
 
 /// The patch's points, `nu` × `nv`, in millimetres, u reversed if the patch's normal
 /// S_u × S_v at its middle points against the field's gradient, so that its face is outward.
-fn grid(blade: &Blade<'_>, patch: &Patch<'_>) -> Result<Vec<Vec<Point3>>, BrepError> {
+fn grid(blade: &Blade<'_>, patch: &Surface<'_>) -> Result<Vec<Vec<[f64; 3]>>, BrepError> {
     let at = |u: f64, v: f64| (patch.map)(u, v);
     let h = STEP_FIELD;
     let su = sub(at(0.5 + h, 0.5)?, at(0.5 - h, 0.5)?);
@@ -275,8 +277,7 @@ fn grid(blade: &Blade<'_>, patch: &Patch<'_>) -> Result<Vec<Vec<Point3>>, BrepEr
             (0..patch.nv)
                 .map(|j| {
                     let p = at(if flip { 1.0 - u } else { u }, fit::parameter(j, patch.nv))?;
-                    let [x, y, z] = p.map(|c| c * blade.scale);
-                    Ok(Point3::new(x, y, z))
+                    Ok(p.map(|c| c * blade.scale))
                 })
                 .collect()
         })
@@ -284,24 +285,22 @@ fn grid(blade: &Blade<'_>, patch: &Patch<'_>) -> Result<Vec<Vec<Point3>>, BrepEr
 }
 
 /// The face through `grid`, its boundary anticlockwise in (u, v): v = 0, u = 1, v = 1
-/// backwards, u = 0 backwards, each edge shared with the faces made before it.
-fn face(node: NodeId, net: &mut Net, mut grid: Vec<Vec<Point3>>) -> Result<Face, BrepError> {
+/// backwards, u = 0 backwards, each boundary's points shared with the faces made before it,
+/// and its edges the fitted surface's boundary rows.
+fn face(node: NodeId, shared: &mut Shared, mut grid: Vec<Vec<[f64; 3]>>) -> Result<(), BrepError> {
     let fit_error = || BrepError::Fit { node };
-    let column = |grid: &[Vec<Point3>], last: bool| -> Option<Vec<Point3>> {
+    let column = |grid: &[Vec<[f64; 3]>], last: bool| -> Option<Vec<[f64; 3]>> {
         grid.iter().map(|row| if last { row.last() } else { row.first() }.copied()).collect()
     };
     let mut bottom = column(&grid, false).ok_or_else(fit_error)?;
     let mut right = grid.last().cloned().ok_or_else(fit_error)?;
-    let mut top: Vec<Point3> =
+    let mut top: Vec<[f64; 3]> =
         column(&grid, true).ok_or_else(fit_error)?.into_iter().rev().collect();
-    let mut left: Vec<Point3> = grid.first().ok_or_else(fit_error)?.iter().rev().copied().collect();
-    let wire: Wire = vec![
-        net.edge(node, &mut bottom)?,
-        net.edge(node, &mut right)?,
-        net.edge(node, &mut top)?,
-        net.edge(node, &mut left)?,
-    ]
-    .into();
+    let mut left: Vec<[f64; 3]> =
+        grid.first().ok_or_else(fit_error)?.iter().rev().copied().collect();
+    for side in [&mut bottom, &mut right, &mut top, &mut left] {
+        shared.boundary(node, side)?;
+    }
     for (row, (b, t)) in grid.iter_mut().zip(bottom.iter().zip(top.iter().rev())) {
         if let Some(p) = row.first_mut() {
             *p = *b;
@@ -316,7 +315,16 @@ fn face(node: NodeId, net: &mut Net, mut grid: Vec<Vec<Point3>>) -> Result<Face,
     if let Some(row) = grid.first_mut() {
         row.iter_mut().zip(left.iter().rev()).for_each(|(p, q)| *p = *q);
     }
-    net.fits.face(node, wire, &grid)
+    let ([u, v], controls) = shared.fits.net(&grid).ok_or_else(fit_error)?;
+    let point = |[x, y, z]: [f64; 3]| Point3::new(x, y, z);
+    let patch = Patch {
+        degrees: [fit::degree(grid.len()), fit::degree(grid.first().map_or(0, Vec::len))],
+        knots: [u, v],
+        weights: controls.iter().map(|row| vec![1.0; row.len()]).collect(),
+        points: controls.into_iter().map(|row| row.into_iter().map(point).collect()).collect(),
+    };
+    shared.net.patch(node, &patch, true)?;
+    Ok(())
 }
 
 /// The thickening `node` as a solid in millimetres, its points multiplied by `scale`, and
@@ -326,16 +334,14 @@ pub(crate) fn solid(
     node: NodeId,
     thickening: &Thickening,
     scale: f64,
-) -> Result<Solid, BrepError> {
+) -> Result<Spec, BrepError> {
     let Node::Law(law) = graph.get(thickening.law())? else {
         return Err(BrepError::Unsupported { node: thickening.law() });
     };
     let blade = Blade { node, surface: Ruled::of(graph, thickening.surface())?, law, scale };
-    let mut net = Net::default();
-    let faces = patches(&blade)
-        .iter()
-        .map(|patch| face(node, &mut net, grid(&blade, patch)?))
-        .collect::<Result<Vec<Face>, BrepError>>()?;
-    let shell: Shell = faces.into();
-    Solid::try_new(vec![shell]).map_err(|e| BrepError::Topology { node, source: e.into() })
+    let mut shared = Shared::default();
+    for patch in patches(&blade) {
+        face(node, &mut shared, grid(&blade, &patch)?)?;
+    }
+    Ok(shared.net.finish())
 }

@@ -8,15 +8,17 @@ use std::f64::consts::{PI, TAU};
 use stampino::Unit;
 use stampino::curve::Search;
 use stampino::surface::Ruled as RuledSurface;
+use stampino_brep::arris::check::{Level, check};
+use stampino_brep::arris::geom::Surface;
+use stampino_brep::arris::math::{Control, Point3};
+use stampino_brep::arris::topo::Orientation;
 use stampino_brep::error::ProfileProblem;
-use stampino_brep::truck_modeling::{ParametricSurface, Shell, Solid, Surface};
 use stampino_brep::{Brep, BrepError, brep};
 use stampino_param::{
     CircularPattern, Curve, Cylinder, Difference, Extrusion, Graph, GraphError, Law, MeridionalMap,
     Node, NodeId, OnMap, Profile, Revolution, Ruled, Scroll, Template, Thickening, Union, Value,
     instantiate,
 };
-use truck_meshalgo::prelude::{MeshableShape, MeshedShape, OptimizingFilter, PolygonMesh};
 
 /// m′ from ρ = 1.5 to 6 on a disc: ln 4.
 const LENGTH: f64 = 1.386_294_361_119_890_6;
@@ -29,12 +31,11 @@ const FIT_TOLERANCE: f64 = 1e-4;
 /// face from the zero set times the plate's area, 1e-4 × 54.
 const VOLUME_TOLERANCE: f64 = 6e-3;
 
-/// The triangulation's tolerance, for the closure check alone.
+/// The triangulation's chord, arris's.
 const MESH_TOLERANCE: f64 = 0.01;
 
-/// The triangulation's tolerance for M1's scrolls: at 0.01 truck takes minutes and some
-/// gigabytes; at 0.1, 0.74 s and 98 424 points for the outer one, its volume 0.15 % under
-/// (measured 2026-10-29), at 0.05, 2.5 s and 3.1 GB.
+/// The triangulation's chord for M1's scrolls: at 0.01 arris makes 768 164 triangles of the
+/// outer one in 1.1 s in the dev profile (measured 2026-10-31).
 const SCROLL_MESH_TOLERANCE: f64 = 0.1;
 
 /// The surface between θ = k·m′ on the discs z = 0 and 3, ρ from 1.5 to 6, thickened by
@@ -86,11 +87,39 @@ fn plate_volume() -> f64 {
     2.0 * r * area + PI * r * r / 2.0 * perimeter + 4.0 / 3.0 * PI * r * r * r
 }
 
-/// The solid's one shell.
-fn shell(solid: &Solid) -> &Shell {
-    let shells = solid.boundaries();
-    assert_eq!(shells.len(), 1);
-    &shells[0]
+/// A B-rep's solid: its model and its body there.
+#[derive(Clone, Copy)]
+struct Solid<'a> {
+    brep: &'a Brep,
+    k: usize,
+}
+
+/// Solid `k` of `brep`.
+fn solid(brep: &Brep, k: usize) -> Solid<'_> {
+    assert!(k < brep.bodies().len());
+    Solid { brep, k }
+}
+
+/// Every solid of `brep`, in order.
+fn solids(brep: &Brep) -> Vec<Solid<'_>> {
+    (0..brep.bodies().len()).map(|k| solid(brep, k)).collect()
+}
+
+impl Solid<'_> {
+    /// Its faces, in its order: each one's surface and orientation.
+    fn faces(self) -> Vec<(Surface, Orientation)> {
+        let m = self.brep.model();
+        let faces = m.faces(self.brep.bodies()[self.k]).unwrap();
+        faces
+            .iter()
+            .map(|h| (m.surface(m.face(h.id).unwrap().surface()).unwrap().clone(), h.orientation))
+            .collect()
+    }
+
+    /// How many faces it has.
+    fn len(self) -> usize {
+        self.faces().len()
+    }
 }
 
 /// Gauss–Legendre's four points on [−1, 1] and their weights.
@@ -101,21 +130,24 @@ const GAUSS: [(f64, f64); 4] = [
     (0.861_136_311_594_052_6, 0.347_854_845_137_453_9),
 ];
 
-/// The volume a shell encloses, by the divergence theorem, ⅓ ∮ x · n dA, over each face's
-/// oriented surface on [0, 1]², cut into 32 × 32 cells of four by four Gauss points: a
-/// construction of its own, not truck's triangulation.
-fn volume(shell: &Shell) -> f64 {
+/// The volume a solid of untrimmed faces encloses, by the divergence theorem, ⅓ ∮ x · n dA,
+/// over each face's surface on its domain, its normal turned with the face, cut into
+/// 32 × 32 cells of four by four Gauss points: a construction of its own, not arris's.
+fn volume(solid: Solid<'_>) -> f64 {
     let cells = 32;
     let mut sum = 0.0;
-    for face in shell.face_iter() {
-        let surface = face.oriented_surface();
+    for (surface, orientation) in solid.faces() {
+        let [us, vs] = surface.domain();
+        let sign = if orientation == Orientation::Forward { 1.0 } else { -1.0 };
+        let (wu, wv) = (us.hi() - us.lo(), vs.hi() - vs.lo());
         for (i, j) in (0..cells).flat_map(|i| (0..cells).map(move |j| (i, j))) {
             for ((a, wa), (b, wb)) in GAUSS.iter().flat_map(|a| GAUSS.iter().map(move |b| (*a, *b)))
             {
                 let h = 1.0 / f64::from(cells);
-                let (u, v) =
+                let (s, t) =
                     (h * (f64::from(i) + 0.5 * (a + 1.0)), h * (f64::from(j) + 0.5 * (b + 1.0)));
-                let (p, n) = (surface.subs(u, v), surface.uder(u, v).cross(surface.vder(u, v)));
+                let e = surface.eval(us.lo() + s * wu, vs.lo() + t * wv);
+                let (p, n) = (e.point, e.du.cross(&e.dv) * (sign * wu * wv));
                 sum += wa * wb * h * h / 4.0 * (p.x * n.x + p.y * n.y + p.z * n.z);
             }
         }
@@ -123,25 +155,51 @@ fn volume(shell: &Shell) -> f64 {
     sum / 3.0
 }
 
-/// truck's triangulation of a shell, its equal points put together.
-fn mesh(shell: &Shell) -> PolygonMesh {
-    mesh_at(shell, MESH_TOLERANCE)
+/// A triangulation: its points, equal points put together by their bits, and its triangles.
+struct Mesh {
+    positions: Vec<Point3>,
+    triangles: Vec<[usize; 3]>,
 }
 
-/// truck's triangulation of a shell at `tolerance`, its equal points put together.
-fn mesh_at(shell: &Shell, tolerance: f64) -> PolygonMesh {
-    let mut mesh = shell.triangulation(tolerance).to_polygon();
-    mesh.put_together_same_attrs(stampino_brep::truck_modeling::TOLERANCE);
-    mesh
+impl Mesh {
+    fn positions(&self) -> &[Point3] {
+        &self.positions
+    }
+}
+
+/// arris's triangulation of a solid.
+fn mesh(solid: Solid<'_>) -> Mesh {
+    mesh_at(solid, MESH_TOLERANCE)
+}
+
+/// arris's triangulation of a solid at the chord `tolerance`, its equal points put
+/// together.
+fn mesh_at(solid: Solid<'_>, tolerance: f64) -> Mesh {
+    let (m, body) = (solid.brep.model(), solid.brep.bodies()[solid.k]);
+    let made = stampino_brep::arris::mesh::tessellate(m, body, tolerance, &Control::NONE).unwrap();
+    let mut index: BTreeMap<[u64; 3], usize> = BTreeMap::new();
+    let mut positions = Vec::new();
+    let mut at: Vec<usize> = Vec::new();
+    for p in made.positions() {
+        let next = positions.len();
+        let k = *index.entry(p.map(f64::to_bits)).or_insert(next);
+        if k == next {
+            positions.push(Point3::new(p[0], p[1], p[2]));
+        }
+        at.push(k);
+    }
+    let triangles =
+        made.triangles().iter().map(|t| t.map(|i| at[usize::try_from(i).unwrap()])).collect();
+    Mesh { positions, triangles }
 }
 
 /// Directed edges of a triangulation without their reverse, and directed edges more than
 /// once: closed and oriented when both are none.
-fn holes(mesh: &PolygonMesh) -> (usize, usize) {
+fn holes(mesh: &Mesh) -> (usize, usize) {
     let mut count: BTreeMap<(usize, usize), usize> = BTreeMap::new();
-    for face in mesh.face_iter() {
-        for k in 0..face.len() {
-            *count.entry((face[k].pos, face[(k + 1) % face.len()].pos)).or_default() += 1;
+    for t in &mesh.triangles {
+        for k in 0..3 {
+            *count.entry((t[k], t[(k + 1) % 3])).or_default() += 1;
         }
     }
     let unmatched = count.keys().filter(|(a, b)| !count.contains_key(&(*b, *a))).count();
@@ -155,8 +213,8 @@ fn holes(mesh: &PolygonMesh) -> (usize, usize) {
 fn a_plate_is_a_closed_solid_of_its_volume() {
     let (graph, root, _) = plate();
     let brep = brep(&graph, root, Unit::Millimetre).unwrap();
-    assert_eq!(brep.solids().len(), 1);
-    let shell = shell(&brep.solids()[0]);
+    assert_eq!(brep.bodies().len(), 1);
+    let shell = solid(&brep, 0);
     assert_eq!(shell.len(), 42);
     assert_eq!(holes(&mesh(shell)), (0, 0), "the triangulation is open or turned over");
     let (found, exact) = (volume(shell), plate_volume());
@@ -171,16 +229,15 @@ fn a_blade_s_faces_lie_on_its_zero_set() {
     let law = Law::linear(0.4, 1.2);
     let (graph, root, surface) = blade(0.7, law.clone());
     let brep = brep(&graph, root, Unit::Millimetre).unwrap();
-    let shell = shell(&brep.solids()[0]);
+    let shell = solid(&brep, 0);
     assert_eq!(holes(&mesh(shell)), (0, 0), "the triangulation is open or turned over");
     let ruled = RuledSurface::of(&graph, surface).unwrap();
     let mut worst: f64 = 0.0;
     // Parameters off the fit's points, i/16 and j/32 on the largest faces: (k + 1/3)/9.
     let samples: Vec<f64> = (0..9).map(|k| (f64::from(k) + 1.0 / 3.0) / 9.0).collect();
-    for face in shell.face_iter() {
-        let surface = face.oriented_surface();
+    for (surface, _) in shell.faces() {
         for (u, v) in samples.iter().flat_map(|u| samples.iter().map(move |v| (*u, *v))) {
-            let p = surface.subs(u, v);
+            let p = surface.eval(u, v).point;
             let near = ruled.nearest([p.x, p.y, p.z], &Search::DEFAULT).unwrap();
             let phi = near.distance - 0.5 * stampino::law::value::<f64>(&law, near.t).unwrap();
             worst = worst.max(phi.abs());
@@ -191,7 +248,7 @@ fn a_blade_s_faces_lie_on_its_zero_set() {
 
 /// The vertices of a B-rep's solid, in its shell's order.
 fn vertices(brep: &Brep) -> Vec<[f64; 3]> {
-    shell(&brep.solids()[0]).vertex_iter().map(|v| v.point()).map(|p| [p.x, p.y, p.z]).collect()
+    points(solid(brep, 0))
 }
 
 /// A graph in inches is written in millimetres: each vertex 25.4 times the millimetre
@@ -224,20 +281,23 @@ fn the_same_graph_gives_the_same_bytes() {
         .map(|b| format!("{b:02x}"))
         .collect();
     let line = format!(
-        "FILE_NAME('{hash}', '1970-01-01T00:00:00', (''), (''), 'stampino {}', 'truck', '');",
+        "FILE_NAME('{hash}', '1970-01-01T00:00:00', (''), (''), 'stampino {}', 'arris', '');",
         env!("CARGO_PKG_VERSION")
     );
     assert!(text.lines().any(|l| l == line), "no line {line}");
 }
 
-/// Each face is named `n<node>/c<j>/f<k>`, in the order truck writes them, and none is left
+/// Each face is named `n<node>/c<j>/f<k>`, in the order arris writes them, and none is left
 /// empty.
 #[test]
 fn faces_are_named_in_order() {
     let (graph, root, _) = plate();
     let text = brep(&graph, root, Unit::Millimetre).unwrap().step().unwrap();
-    let names: Vec<&str> =
-        text.split("FACE_SURFACE('").skip(1).map(|rest| rest.split('\'').next().unwrap()).collect();
+    let names: Vec<&str> = text
+        .split("ADVANCED_FACE('")
+        .skip(1)
+        .map(|rest| rest.split('\'').next().unwrap())
+        .collect();
     let number = root.to_string().trim_start_matches('#').to_owned();
     let expected: Vec<String> = (0..42).map(|k| format!("n{number}/c0/f{k}")).collect();
     assert_eq!(names, expected);
@@ -262,21 +322,19 @@ fn other_nodes_are_refused_by_name() {
 
 /// The signed volume a triangulation encloses, ⅙ Σ a · (b × c) over its triangles: positive
 /// when its faces point out.
-fn signed_volume(mesh: &PolygonMesh) -> f64 {
+fn signed_volume(mesh: &Mesh) -> f64 {
     let p = mesh.positions();
     let mut sum = 0.0;
-    for face in mesh.face_iter() {
-        for k in 1..face.len() - 1 {
-            let (a, b, c) = (p[face[0].pos], p[face[k].pos], p[face[k + 1].pos]);
-            sum += a.x * (b.y * c.z - b.z * c.y) - a.y * (b.x * c.z - b.z * c.x)
-                + a.z * (b.x * c.y - b.y * c.x);
-        }
+    for t in &mesh.triangles {
+        let (a, b, c) = (p[t[0]], p[t[1]], p[t[2]]);
+        sum += a.x * (b.y * c.z - b.z * c.y) - a.y * (b.x * c.z - b.z * c.x)
+            + a.z * (b.x * c.y - b.y * c.x);
     }
     sum / 6.0
 }
 
-/// A cylinder in centimetres, radius 0.16 from z = −0.1 to 0.4, is a closed solid of five
-/// faces in millimetres: radius 1.6 from −1 to 4. Its triangulation's points lie on it,
+/// A cylinder in centimetres, radius 0.16 from z = −0.1 to 0.4, is a closed solid of three
+/// faces in millimetres, the bottom, the side and the top: radius 1.6 from −1 to 4. Its triangulation's points lie on it,
 /// so within its radius and its ends, both ends reached; the polygons inscribed in its
 /// circles leave its volume a little under πr²h (0.29 % at the mesh's tolerance, measured
 /// 2026-10-28), and above zero only if its faces point out, which the closure alone does
@@ -286,11 +344,11 @@ fn a_cylinder_is_its_radius_and_height() {
     let mut graph = Graph::new();
     let cylinder = graph.add(Node::Cylinder(Cylinder::new(0.16, -0.1, 0.4))).unwrap();
     let brep = brep(&graph, cylinder, Unit::Centimetre).unwrap();
-    assert_eq!(brep.solids().len(), 1);
+    assert_eq!(brep.bodies().len(), 1);
     let number = cylinder.to_string().trim_start_matches('#').to_owned();
-    let names: Vec<String> = (0..5).map(|k| format!("n{number}/c0/f{k}")).collect();
+    let names: Vec<String> = (0..3).map(|k| format!("n{number}/c0/f{k}")).collect();
     assert_eq!(brep.face_names(), names);
-    let mesh = mesh(shell(&brep.solids()[0]));
+    let mesh = mesh(solid(&brep, 0));
     assert_eq!(holes(&mesh), (0, 0), "the triangulation is open or turned over");
     let (radius, z_min, z_max) = (1.6, -1.0, 4.0);
     let points = mesh.positions();
@@ -308,21 +366,15 @@ fn a_cylinder_is_its_radius_and_height() {
 
 /// The solid `root` of `graph`, in `unit`, is one closed solid of `faces` faces, named in
 /// order: its triangulation, closed and not turned over, checked first, before the count.
-fn one_solid(graph: &Graph, root: NodeId, unit: Unit, faces: usize) -> PolygonMesh {
+fn one_solid(graph: &Graph, root: NodeId, unit: Unit, faces: usize) -> Mesh {
     one_solid_at(graph, root, unit, faces, MESH_TOLERANCE)
 }
 
 /// [`one_solid`], its triangulation at `tolerance`.
-fn one_solid_at(
-    graph: &Graph,
-    root: NodeId,
-    unit: Unit,
-    faces: usize,
-    tolerance: f64,
-) -> PolygonMesh {
+fn one_solid_at(graph: &Graph, root: NodeId, unit: Unit, faces: usize, tolerance: f64) -> Mesh {
     let brep = brep(graph, root, unit).unwrap_or_else(|e| panic!("refused: {e}"));
-    assert_eq!(brep.solids().len(), 1);
-    let mesh = mesh_at(shell(&brep.solids()[0]), tolerance);
+    assert_eq!(brep.bodies().len(), 1);
+    let mesh = mesh_at(solid(&brep, 0), tolerance);
     assert_eq!(holes(&mesh), (0, 0), "the triangulation is open or turned over");
     let number = root.to_string().trim_start_matches('#').to_owned();
     let names: Vec<String> = (0..faces).map(|k| format!("n{number}/c0/f{k}")).collect();
@@ -370,7 +422,7 @@ fn an_extrusion_is_its_polygon_and_height() {
 }
 
 /// A ring, the square [2, 3] × [0, 1] in (ρ, z) turned about z, each way round, is a closed
-/// solid of twelve faces, three for each edge. Its triangulation's points lie on it, so
+/// solid of four faces, one for each edge. Its triangulation's points lie on it, so
 /// within its radii and its ends, and its volume, π(3² − 2²), a little under it for the
 /// polygons inscribed in its circles, is positive only if its faces point out.
 #[test]
@@ -382,7 +434,7 @@ fn a_revolution_clear_of_the_axis_is_a_ring() {
         }
         let mut graph = Graph::new();
         let root = graph.add(Node::Revolution(Revolution::new(square))).unwrap();
-        let mesh = one_solid(&graph, root, Unit::Millimetre, 12);
+        let mesh = one_solid(&graph, root, Unit::Millimetre, 4);
         for p in mesh.positions() {
             let rho = p.x.hypot(p.y);
             assert!((2.0 - 1e-9..=3.0 + 1e-9).contains(&rho), "{p:?} lies outside its radii");
@@ -395,8 +447,8 @@ fn a_revolution_clear_of_the_axis_is_a_ring() {
 }
 
 /// M1's hub (tests/acceptance.rs), its profile along the axis from z = −3 to 6, each way
-/// round, is a closed solid of eleven faces: the three edges off the axis turned, three faces
-/// each, and the discs of the two edges from the axis. Its volume, π(40² · 3 + 10² · 6), a
+/// round, is a closed solid of five faces: a face for each edge off the axis turned, the
+/// discs of the two edges from the axis among them. Its volume, π(40² · 3 + 10² · 6), a
 /// little under it for the inscribed polygons, is positive only if its faces point out.
 #[test]
 fn a_revolution_along_the_axis_is_capped() {
@@ -408,7 +460,7 @@ fn a_revolution_along_the_axis_is_capped() {
         }
         let mut graph = Graph::new();
         let root = graph.add(Node::Revolution(Revolution::new(profile))).unwrap();
-        let mesh = one_solid(&graph, root, Unit::Millimetre, 11);
+        let mesh = one_solid(&graph, root, Unit::Millimetre, 5);
         for p in mesh.positions() {
             assert!(p.x.hypot(p.y) <= 40.0 + 1e-9, "{p:?} lies outside its radius");
             assert!((-3.0 - 1e-12..=6.0 + 1e-12).contains(&p.z), "{p:?} lies past the ends");
@@ -507,7 +559,7 @@ fn a_curve_s_extrusion_is_its_curve_and_height() {
 }
 
 /// A circle of radius 1 about (ρ, z) = (3, 0) turned about z, each way round, is a torus,
-/// a closed solid of twelve faces, three for each quarter. Its points lie within 1 of the
+/// a closed solid of four faces, one for each quarter. Its points lie within 1 of the
 /// circle ρ = 3 in z = 0, and its volume, 2π² · 3 · 1², a little under it for the inscribed
 /// polygons, is positive only if its faces point out.
 #[test]
@@ -516,7 +568,7 @@ fn a_curve_s_revolution_is_a_torus() {
         let mut graph = Graph::new();
         let circle = add_circle(&mut graph, [3.0, 0.0], 1.0, clockwise);
         let root = graph.add(Node::Revolution(Revolution::of(Profile::Curve(circle)))).unwrap();
-        let mesh = one_solid(&graph, root, Unit::Millimetre, 12);
+        let mesh = one_solid(&graph, root, Unit::Millimetre, 4);
         for p in mesh.positions() {
             let tube = (p.x.hypot(p.y) - 3.0).hypot(p.z);
             assert!(tube <= 1.0 + 1e-9, "{p:?} lies outside the tube");
@@ -527,19 +579,19 @@ fn a_curve_s_revolution_is_a_torus() {
     }
 }
 
-/// A closed curve of one knot span, a cubic loop, is cut in two halves, truck having no
-/// edge from a vertex to itself: extruded, a closed solid of four faces, of volume its area
-/// times its height, 1.35 (by Green's theorem, ½∮(x y′ − y x′), measured 2026-10-28), a
-/// little under it.
+/// A closed curve of one knot span, a cubic loop, is one closed edge: extruded, a closed
+/// solid of three faces, of volume its area times its height, 1.35 (by Green's theorem,
+/// ½∮(x y′ − y x′), measured 2026-10-28), a little under it, triangulated at a chord of
+/// 10⁻⁴: at 0.01 arris's triangulation of its side was 1.5 % under (2026-10-31).
 #[test]
-fn a_curve_of_one_span_is_halved() {
+fn a_curve_of_one_span_is_one_closed_edge() {
     let mut graph = Graph::new();
     let knots = vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0];
     let points = vec![[0.0, 0.0], [3.0, 0.0], [0.0, 3.0], [0.0, 0.0]];
     let curve = graph.add(Node::Curve(Curve::new(3, knots, points, vec![1.0; 4]))).unwrap();
     let extrusion = Extrusion::of(Profile::Curve(curve), 0.0, 1.0);
     let root = graph.add(Node::Extrusion(extrusion)).unwrap();
-    let mesh = one_solid(&graph, root, Unit::Millimetre, 4);
+    let mesh = one_solid_at(&graph, root, Unit::Millimetre, 3, 1e-4);
     let found = signed_volume(&mesh);
     assert!(found > 0.0 && (found - 1.35).abs() < 0.01 * 1.35, "volume {found}, exactly 1.35");
 }
@@ -552,18 +604,17 @@ fn a_hub_and_blades_are_written_apart() {
     let hub = graph.add(Node::Cylinder(Cylinder::new(1.6, -1.0, 4.0))).unwrap();
     let union = graph.add(Node::Union(Union::new(vec![hub, pattern]))).unwrap();
     let joined = brep(&graph, union, Unit::Millimetre).unwrap();
-    assert_eq!(joined.solids().len(), 4);
+    assert_eq!(joined.bodies().len(), 4);
     let number = |node: NodeId| node.to_string().trim_start_matches('#').to_owned();
     let (blade, cylinder) = (number(root), number(hub));
     let blade = blade.as_str();
     let mut names: Vec<String> =
         (0..3).flat_map(|j| (0..42).map(move |k| format!("n{blade}/c{j}/f{k}"))).collect();
-    names.extend((0..5).map(|k| format!("n{cylinder}/c0/f{k}")));
+    names.extend((0..3).map(|k| format!("n{cylinder}/c0/f{k}")));
     assert_eq!(joined.face_names(), names);
     let alone = brep(&graph, hub, Unit::Millimetre).unwrap();
-    let bits =
-        |solid: &Solid| points(solid).iter().map(|p| p.map(f64::to_bits)).collect::<Vec<_>>();
-    assert_eq!(bits(&alone.solids()[0]), bits(&joined.solids()[3]), "the hub, unturned");
+    let bits = |s: Solid<'_>| points(s).iter().map(|p| p.map(f64::to_bits)).collect::<Vec<_>>();
+    assert_eq!(bits(solid(&alone, 0)), bits(solid(&joined, 3)), "the hub, unturned");
 }
 
 /// The STEP text read by the format alone: ISO 10303-21, third edition, its working draft
@@ -640,9 +691,11 @@ fn records(section: &str) -> Vec<(String, String)> {
     out
 }
 
-/// The points of a solid's vertices, in its shell's order.
-fn points(solid: &Solid) -> Vec<[f64; 3]> {
-    shell(solid).vertex_iter().map(|v| v.point()).map(|p| [p.x, p.y, p.z]).collect()
+/// The points of a solid's vertices, in its order.
+fn points(solid: Solid<'_>) -> Vec<[f64; 3]> {
+    let m = solid.brep.model();
+    let vertices = m.vertices(solid.brep.bodies()[solid.k]).unwrap();
+    vertices.iter().map(|v| m.vertex(v.id).unwrap().point()).map(|p| [p.x, p.y, p.z]).collect()
 }
 
 /// Whether `turned` are `points` turned about z by `angle`, anticlockwise seen from +z,
@@ -671,25 +724,29 @@ fn pattern() -> (Graph, NodeId, NodeId) {
 /// Copy j of three is the blade turned by 2πj/3, anticlockwise seen from +z, at the
 /// blade's vertices, closed and of its volume, its faces named `c<j>`. Turned the other way, copy 1 would lie
 /// where copy 2 does: the copies are compared in order, and the blade, curved, is not
-/// symmetric about any plane through z.
+/// symmetric about any plane through z. Each vertex is the blade's mapped by the sine and
+/// cosine of evaluation's angle for the copy, bit for bit.
 #[test]
 fn a_pattern_turns_its_copies() {
     let (graph, root, pattern) = pattern();
     let alone = brep(&graph, root, Unit::Millimetre).unwrap();
     let copies = brep(&graph, pattern, Unit::Millimetre).unwrap();
-    assert_eq!(copies.solids().len(), 3);
+    assert_eq!(copies.bodies().len(), 3);
     let number = root.to_string();
     let number = number.trim_start_matches('#');
     let names: Vec<String> =
         (0..3).flat_map(|j| (0..42).map(move |k| format!("n{number}/c{j}/f{k}"))).collect();
     assert_eq!(copies.face_names(), names, "the copies' names");
-    let (base, size) = (points(&alone.solids()[0]), volume(shell(&alone.solids()[0])));
-    for (j, solid) in copies.solids().iter().enumerate() {
+    let (base, size) = (points(solid(&alone, 0)), volume(solid(&alone, 0)));
+    for (j, each) in solids(&copies).into_iter().enumerate() {
         let angle = TAU * f64::from(u32::try_from(j).unwrap()) / 3.0;
-        let off = turn_error(&base, &points(solid), angle);
+        let off = turn_error(&base, &points(each), angle);
         assert!(off < 1e-12, "copy {j} is {off} from the blade turned by {angle}");
-        assert_eq!(holes(&mesh(shell(solid))), (0, 0), "copy {j} is open or turned over");
-        let found = volume(shell(solid));
+        let exact = stampino::copy_angle(0.0, u32::try_from(j).unwrap(), 3);
+        let bits = turn_error(&base, &points(each), exact);
+        assert!(bits == 0.0, "copy {j} is {bits} from the blade turned by evaluation's angle");
+        assert_eq!(holes(&mesh(each)), (0, 0), "copy {j} is open or turned over");
+        let found = volume(each);
         assert!((found - size).abs() < 1e-9 * size, "copy {j}: volume {found}, not {size}");
     }
 }
@@ -701,7 +758,8 @@ fn a_pattern_turns_its_copies() {
 fn nested_patterns_add_their_angles() {
     let (mut graph, root, inner) = pattern();
     let outer = graph.add(Node::CircularPattern(CircularPattern::new(inner, 2))).unwrap();
-    let base = points(&brep(&graph, root, Unit::Millimetre).unwrap().solids()[0]);
+    let alone = brep(&graph, root, Unit::Millimetre).unwrap();
+    let base = points(solid(&alone, 0));
     let copies = brep(&graph, outer, Unit::Millimetre).unwrap();
     let mut angles: Vec<f64> = (0..2)
         .flat_map(|m| {
@@ -709,9 +767,9 @@ fn nested_patterns_add_their_angles() {
         })
         .collect();
     angles.sort_by(f64::total_cmp);
-    assert_eq!(copies.solids().len(), angles.len());
-    for (solid, angle) in copies.solids().iter().zip(&angles) {
-        let off = turn_error(&base, &points(solid), *angle);
+    assert_eq!(copies.bodies().len(), angles.len());
+    for (each, angle) in solids(&copies).into_iter().zip(&angles) {
+        let off = turn_error(&base, &points(each), *angle);
         assert!(off < 1e-12, "the copy at {angle} is {off} from the blade turned so");
     }
 }
@@ -724,12 +782,11 @@ fn a_union_writes_its_operands_apart() {
     let (second, _) = add_blade(&mut graph, -0.3, Law::constant(1.0));
     let union = graph.add(Node::Union(Union::new(vec![second, first, second]))).unwrap();
     let both = brep(&graph, union, Unit::Millimetre).unwrap();
-    assert_eq!(both.solids().len(), 2);
-    for (solid, node) in both.solids().iter().zip([first, second]) {
+    assert_eq!(both.bodies().len(), 2);
+    for (each, node) in solids(&both).into_iter().zip([first, second]) {
         let alone = brep(&graph, node, Unit::Millimetre).unwrap();
-        let bits =
-            |solid: &Solid| points(solid).iter().map(|p| p.map(f64::to_bits)).collect::<Vec<_>>();
-        assert_eq!(bits(&alone.solids()[0]), bits(solid), "node {node}'s solid, unturned");
+        let bits = |s: Solid<'_>| points(s).iter().map(|p| p.map(f64::to_bits)).collect::<Vec<_>>();
+        assert_eq!(bits(solid(&alone, 0)), bits(each), "node {node}'s solid, unturned");
     }
     let number = |node: NodeId| node.to_string().trim_start_matches('#').to_owned();
     let expected: Vec<String> = [first, second]
@@ -765,7 +822,7 @@ fn references(record: &str) -> Vec<u64> {
 }
 
 /// Each face's name in the STEP text names the face it is written on: the surface its
-/// FACE_SURFACE refers to begins at the first control point of the face the name gives,
+/// ADVANCED_FACE refers to begins at the first control point of the face the name gives,
 /// copy j of node n being the B-rep's solid of that place. The copies are turned apart, so
 /// that faces named in another solid's order begin elsewhere.
 #[test]
@@ -775,15 +832,12 @@ fn each_name_is_its_face_s() {
     let data = instances(&copies.step().unwrap());
     let mut named = 0;
     for record in data.values() {
-        let Some(rest) = record.strip_prefix("FACE_SURFACE('") else { continue };
+        let Some(rest) = record.strip_prefix("ADVANCED_FACE('") else { continue };
         let name = rest.split('\'').next().unwrap();
         let place = copies.face_names().iter().position(|n| n == name).expect("a face's name");
-        let face =
-            copies.solids().iter().flat_map(|solid| shell(solid).face_iter()).nth(place).unwrap();
-        let Surface::BSplineSurface(surface) = face.surface() else {
-            panic!("{name}: no B-spline")
-        };
-        let want = surface.control_point(0, 0);
+        let (face, _) = solids(&copies).into_iter().flat_map(Solid::faces).nth(place).unwrap();
+        let Surface::Nurbs(surface) = face else { panic!("{name}: no NURBS") };
+        let want = surface.control_point(0, 0).unwrap();
         let surface = &data[references(rest).last().unwrap()];
         let point = &data[&references(surface)[0]];
         let numbers: Vec<f64> = point
@@ -876,7 +930,10 @@ fn inside(graph: &Graph, composite: NodeId) -> (NodeId, NodeId) {
 
 /// The bits of a B-rep's vertices, solid by solid.
 fn bits(brep: &Brep) -> Vec<Vec<[u64; 3]>> {
-    brep.solids().iter().map(|s| points(s).iter().map(|p| p.map(f64::to_bits)).collect()).collect()
+    solids(brep)
+        .into_iter()
+        .map(|s| points(s).iter().map(|p| p.map(f64::to_bits)).collect())
+        .collect()
 }
 
 /// A composite is written as its subgraph's root: the same solids, bit for bit, and the
@@ -888,7 +945,7 @@ fn a_composite_is_its_root() {
     let (root, _) = inside(&graph, composite);
     let whole = brep(&graph, composite, Unit::Millimetre).unwrap();
     let alone = brep(&graph, root, Unit::Millimetre).unwrap();
-    assert_eq!(whole.solids().len(), 3);
+    assert_eq!(whole.bodies().len(), 3);
     assert_eq!(bits(&whole), bits(&alone), "the composite's solids are its root's");
     assert_eq!(whole.face_names(), alone.face_names());
     let hash = stampino_param::graph_hash(&graph, composite).unwrap();
@@ -901,7 +958,7 @@ fn a_composite_is_its_root() {
 fn a_composite_s_parameters_reach_its_solids() {
     let mut graph = Graph::new();
     let composite = instantiate(&mut graph, &BladeRow { hub: false }, &[("n", 5.0)]).unwrap();
-    let solids = brep(&graph, composite, Unit::Millimetre).unwrap().solids().len();
+    let solids = brep(&graph, composite, Unit::Millimetre).unwrap().bodies().len();
     assert_eq!(solids, 5, "n = 5 gives {solids} solids");
 }
 
@@ -914,7 +971,8 @@ fn a_composite_turns_with_its_pattern() {
     let composite = instantiate(&mut graph, &BladeRow { hub: false }, &[]).unwrap();
     let (_, blade) = inside(&graph, composite);
     let pair = graph.add(Node::CircularPattern(CircularPattern::new(composite, 2))).unwrap();
-    let base = points(&brep(&graph, blade, Unit::Millimetre).unwrap().solids()[0]);
+    let alone = brep(&graph, blade, Unit::Millimetre).unwrap();
+    let base = points(solid(&alone, 0));
     let copies = brep(&graph, pair, Unit::Millimetre).unwrap();
     let mut angles: Vec<f64> = (0..2)
         .flat_map(|m| {
@@ -922,9 +980,9 @@ fn a_composite_turns_with_its_pattern() {
         })
         .collect();
     angles.sort_by(f64::total_cmp);
-    assert_eq!(copies.solids().len(), angles.len());
-    for (solid, angle) in copies.solids().iter().zip(&angles) {
-        let off = turn_error(&base, &points(solid), *angle);
+    assert_eq!(copies.bodies().len(), angles.len());
+    for (each, angle) in solids(&copies).into_iter().zip(&angles) {
+        let off = turn_error(&base, &points(each), *angle);
         assert!(off < 1e-12, "the copy at {angle} is {off} from the blade turned so");
     }
 }
@@ -1008,11 +1066,11 @@ fn scroll_field(p: [f64; 3], profile: &[[f64; 2]], [centre, scale]: [&Law; 2], r
 /// left out.
 fn worst_on_sides(brep: &Brep, profile: &[[f64; 2]], laws: [&Law; 2], range: f64) -> f64 {
     let mut worst: f64 = 0.0;
-    for face in shell(&brep.solids()[0]).face_iter() {
-        let Surface::BSplineSurface(surface) = face.oriented_surface() else { continue };
+    for (surface, _) in solid(brep, 0).faces() {
+        let Surface::Nurbs(surface) = surface else { continue };
         for i in 0..=16 {
             for j in 0..=1024 {
-                let p = surface.subs(f64::from(i) / 16.0, f64::from(j) / 1024.0);
+                let p = surface.eval(f64::from(i) / 16.0, f64::from(j) / 1024.0).point;
                 worst = worst.max(scroll_field([p.x, p.y, p.z], profile, laws, range).abs());
             }
         }
@@ -1109,12 +1167,12 @@ fn a_scroll_with_no_b_rep_is_refused_by_name() {
 }
 
 /// Faces past 2¹⁶ are refused before anything is built, naming the shape whose faces pass
-/// it: a revolution of a 21 846-gon, 65 538 faces, and 1024 copies of a 63-gon's
+/// it: a revolution of a 65 537-gon, a face for each edge, and 1024 copies of a 63-gon's
 /// extrusion, 65 each.
 #[test]
 fn faces_past_the_limit_are_refused_before_anything_is_built() {
     let mut graph = Graph::new();
-    let ring = gon(21_846, true).into_iter().map(|[x, y]| [3.0 + x, y]).collect();
+    let ring = gon(65_537, true).into_iter().map(|[x, y]| [3.0 + x, y]).collect();
     let ring = graph.add(Node::Revolution(Revolution::new(ring))).unwrap();
     let started = std::time::Instant::now();
     let refused = brep(&graph, ring, Unit::Millimetre).err();
@@ -1144,4 +1202,72 @@ fn a_scroll_at_the_limit_of_points_is_built_in_time() {
     let root = add_scroll(&mut graph, Profile::Polygon(gon(4097, false)), laws(), range);
     let refused = brep(&graph, root, Unit::Millimetre).err();
     assert_eq!(refused, Some(BrepError::TooManyPoints { node: root, limit: 1 << 20 }));
+}
+
+/// Shapes whose faces are exact, and a curve's, each a solid that arris's full check passes,
+/// which checks each use's pcurve against its edge between their ends, not only at them, as
+/// the fast check every write runs does (ADR-0030): an L extruded, a cylinder, a ring, M1's
+/// hub, a circle extruded, and a cubic loop extruded, each in 0.1 s at most in the dev
+/// profile; a torus took 5.4 s, a blade and a scroll minutes, past the gate's time, and are
+/// checked by hand (ADR-0030).
+#[test]
+fn exact_shapes_pass_arris_s_full_check() {
+    let mut graph = Graph::new();
+    let mut add = |node| graph.add(node).unwrap();
+    let ell = add(Node::Extrusion(Extrusion::new(ELL.to_vec(), 0.0, 1.0)));
+    let cylinder = add(Node::Cylinder(Cylinder::new(1.6, -1.0, 4.0)));
+    let ring = add(Node::Revolution(Revolution::new(vec![
+        [2.0, 0.0],
+        [3.0, 0.0],
+        [3.0, 1.0],
+        [2.0, 1.0],
+    ])));
+    let hub = vec![[0.0, -3.0], [40.0, -3.0], [40.0, 0.0], [10.0, 0.0], [10.0, 6.0], [0.0, 6.0]];
+    let hub = add(Node::Revolution(Revolution::new(hub)));
+    let shapes = [ell, cylinder, ring, hub];
+    let disc = add_circle(&mut graph, [0.0, 0.0], 1.6, false);
+    let disc = graph.add(Node::Extrusion(Extrusion::of(Profile::Curve(disc), 0.0, 1.0))).unwrap();
+    let knots = vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0];
+    let points = vec![[0.0, 0.0], [3.0, 0.0], [0.0, 3.0], [0.0, 0.0]];
+    let loop_ = graph.add(Node::Curve(Curve::new(3, knots, points, vec![1.0; 4]))).unwrap();
+    let cubic = graph.add(Node::Extrusion(Extrusion::of(Profile::Curve(loop_), 0.0, 1.0))).unwrap();
+    for root in shapes.into_iter().chain([disc, cubic]) {
+        let brep = brep(&graph, root, Unit::Millimetre).unwrap();
+        let report = check(brep.model(), brep.bodies()[0], Level::Full);
+        assert!(report.is_ok(), "node {root}: the full check finds {report}");
+    }
+}
+
+/// Each use of an edge is drawn on its face where the edge runs: at 17 points of each edge,
+/// its face's surface at the pcurve's point is within 10⁻⁹ mm of the edge's curve, on a
+/// blade's patches, a circle's extrusion and a torus, whose pcurves are lines along their
+/// surfaces' sides or curves projected on planes, and M1's outer scroll, whose ends' edges
+/// are fitted through points of their planes, within 10⁻⁶.
+#[test]
+fn each_pcurve_lies_where_its_edge_runs() {
+    let (mut graph, blade, _) = blade(0.7, Law::linear(0.4, 1.2));
+    let disc = add_circle(&mut graph, [0.0, 0.0], 1.6, false);
+    let disc = graph.add(Node::Extrusion(Extrusion::of(Profile::Curve(disc), 0.0, 1.0))).unwrap();
+    let off = add_circle(&mut graph, [3.0, 0.0], 1.0, false);
+    let torus = graph.add(Node::Revolution(Revolution::of(Profile::Curve(off)))).unwrap();
+    let scroll = add_m1_scroll(&mut graph, [7.0, 12.0], false);
+    for (root, tolerance) in [(blade, 1e-9), (disc, 1e-9), (torus, 1e-9), (scroll, 1e-6)] {
+        let brep = brep(&graph, root, Unit::Millimetre).unwrap();
+        let m = brep.model();
+        let mut worst: f64 = 0.0;
+        for handle in m.faces(brep.bodies()[0]).unwrap() {
+            let face = m.face(handle.id).unwrap();
+            let surface = m.surface(face.surface()).unwrap();
+            for coedge in face.loops().iter().flat_map(|l| l.coedges()) {
+                let (curve, range) = m.edge(coedge.edge()).unwrap().curve().unwrap();
+                let (curve, pcurve) = (m.curve(curve).unwrap(), m.curve2(coedge.pcurve()).unwrap());
+                for s in 0..=16 {
+                    let t = range.lo() + f64::from(s) / 16.0 * (range.hi() - range.lo());
+                    let uv = pcurve.point(t);
+                    worst = worst.max((surface.point(uv.x, uv.y) - curve.point(t)).norm());
+                }
+            }
+        }
+        assert!(worst < tolerance, "node {root}: a pcurve is {worst} from its edge");
+    }
 }

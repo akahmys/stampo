@@ -9,7 +9,16 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q8's second spike (`spikes/q8-arris-native/REPORT.md`): built as a native
+- **Done**: W6's first unit, arris writes (ADR-0030): `stampino-brep` builds every solid in
+  arris and writes its STEP with it, each checked fast; a blade's patches, a curve's swept
+  or turned spans and a scroll's sides are NURBS faces with exact pcurves, a polygon's
+  extrusion and revolution and a cylinder arris's sweeps of planes, cylinders and cones, a
+  scroll still built by truck and rebuilt; a pattern's copies mapped by sine and cosine bit
+  for bit. A cylinder is three faces, a revolution a face for each edge off the axis. The
+  full check passes the exact shapes in the gate and a torus, a blade and M1's outer
+  scroll run by hand (465 s); OpenCASCADE reads each test's shape valid, of its volume, named
+  (2026-10-31).
+  Before it, Q8's second spike (`spikes/q8-arris-native/REPORT.md`): built as a native
   writer would, each edge of a fitted face given its exact pcurve, a line along its
   surface's boundary iso-line (168 a blade, 96 a scroll, within 2.8 × 10⁻¹⁵), arris builds a
   blade in 0.006 s and M1's outer scroll in 0.005 s with its fast check, truck 0.018 s and
@@ -171,9 +180,13 @@ History is in git.
   (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
-- **Next**: W6, the difference, with arris writing every B-rep in place of truck, as the
-  human decided (ADR-0030): its plan, staging the move and naming which shapes take
-  arris's analytic surfaces and which check runs where, for the human.
+- **Next**: the retrospective, five units since the last (PLANNING.md §7); then W6's next
+  unit, the scroll built in arris, then truck taken out of the workspace with its
+  `deny.toml` exceptions, a rule change of its own, then the difference (ADR-0030).
+  - Open: what writing costs. arris's STEP writer integrates each solid's volume, about
+    1.4 s a blade, so that 1024 blades, the most a B-rep is built of, took 1556 s and
+    2.69 GB to write (2026-10-31): a writer of stampino's own, or lower limits, for the
+    human (ADR-0030).
   M1's impeller and the volute's two scrolls are written already.
   - A revolution leaving the axis at a cone's apex is refused, not built: truck writes the
     apex's faces with a point for an edge, and OpenCASCADE reads them short (ADR-0030). The
@@ -241,7 +254,7 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 
