@@ -171,9 +171,9 @@ History is in git.
   (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
-- **Next**: W6, the difference, once the human chooses, from Q7's and Q8's spikes, how
-  arris builds it: arris as the writer, checked fast, as Q8's second spike proposes, or
-  the difference alone through STEP, truck writing the operands (§3), recorded in ADR-0030.
+- **Next**: W6, the difference, with arris writing every B-rep in place of truck, as the
+  human decided (ADR-0030): its plan, staging the move and naming which shapes take
+  arris's analytic surfaces and which check runs where, for the human.
   M1's impeller and the volute's two scrolls are written already.
   - A revolution leaving the axis at a cone's apex is refused, not built: truck writes the
     apex's faces with a point for an edge, and OpenCASCADE reads them short (ADR-0030). The
@@ -327,8 +327,6 @@ implementation (PLANNING.md §2).
 | # | Question | Current proposal | Answered by |
 | :--- | :--- | :--- | :--- |
 | Q3 | After which operations is the SDF redistanced? | a policy per kind of operation | a spike, before offset and smoothing |
-| Q7 | How is a difference of B-reps built, M1's volute a scroll less a scroll and a cylinder? | not truck-shapeops 0.4.0 as released (spike Q7); arris 0.9.1 cuts it from stampino's STEP, valid and reproducible (spike Q7, arris); whether arris cuts alone through STEP or writes every B-rep is the human's | the human's choice, then an ADR, before W6 |
-| Q8 | Can stampino-brep's B-reps be built in arris? | yes: W1 to W5 rebuilt from truck's, valid, of its volume, named, reproducible (spike Q8); built natively, exact pcurves on fitted faces, in 0.006 s a blade checked fast, its full check minutes, a test's (spike Q8, native): arris writes | the human's choice with Q7's, then ADR-0030 |
 
 Q7's survey (2026-10-30, crates.io's search and each crate's licence on crates.io, then its
 README alone, its source not read; the forbidden list checked): crates with Booleans of
@@ -351,7 +349,8 @@ Q1 (where stampino lives) is answered: its own repository (ADR-0011); Q2 (the B-
 STEP): truck writes, OpenCASCADE run as a program reads (ADR-0030, the truck spikes); Q4 (the expression
 language) too: arithmetic and basic functions (ADR-0027); and Q6 (how fast a thickening's
 field changes): faster than the distance, so it declares a Lipschitz constant (ADR-0028,
-spike S). Q5 is a question
+spike S); Q7 (a difference of B-reps) and Q8 (B-reps built in arris): arris builds and
+writes every B-rep, and cuts (ADR-0030, the Q7 and Q8 spikes). Q5 is a question
 of scope, not measurement, and are in §4.
 
 | Spike | What | Answers |

@@ -272,3 +272,29 @@ the gate; a cylinder, M1's outer scroll and a pattern of prisms read back named 
 closed, the cylinder's and the prisms' volumes against the exact ones, and a shell with
 a face taken out refused,
 ignored without DRAWEXE (0.62 s, 0.06 GB). Eleven breaks, each failing where its spec says.
+
+## Amendment (2026-10-31, arris writes)
+
+W6, M1's volute, is a difference of B-reps, which truck-shapeops 0.4.0 does not build
+(Q7, `spikes/q7-truck-boolean`). arris 0.9.1 (MIT OR Apache-2.0, its provenance accepted
+by the human, ADR-0007) cuts the volute from the STEP stampino writes, valid to
+OpenCASCADE and the same bytes in two processes, after reading M1's outer scroll in 6.3 s
+(`spikes/q7-arris/REPORT.md`). Two spikes asked whether arris could build stampino-brep's
+B-reps instead. Rebuilt from truck's geometry, every kind of solid W1 to W5 build is valid
+to OpenCASCADE, of truck's volume, every one of its 247 faces where its name says, and the
+same bytes in two processes; its pcurves fitted by `pcurve_on` took 6 to 9 s a blade or
+scroll (`spikes/q8-arris-write/REPORT.md`). Built as a native writer would, each edge of a
+fitted face given its exact pcurve, a line along its surface's boundary iso-line, arris
+builds a blade in 0.006 s and the scroll in 0.005 s with its fast check, truck 0.018 s and
+0.002 s; its full check took 108 s and 287 s, timed on a quiet machine
+(`spikes/q8-arris-native/REPORT.md`).
+
+Measured for this record (2026-10-31, `cargo deny check` on a copy of the tree with arris
+0.9.1, default features off, added to `stampino-brep` beside truck): it passes, the crate's
+normal dependencies 122 against 96, with one more duplicate warned of, `approx`.
+
+The human decided (2026-10-31) that `stampino-brep` builds its B-reps and writes their
+STEP with arris, in place of truck, as the native spike built them; decision 1 above is so
+revised, and reading stays OpenCASCADE's, decision 2. How the move is staged, which
+shapes take arris's analytic surfaces, and which check runs where are W6's plan's, for
+the human.
