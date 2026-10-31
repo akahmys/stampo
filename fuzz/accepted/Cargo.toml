@@ -1,0 +1,16 @@
+[package]
+name = "accepted"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Counts how many of a fuzz target's inputs it reads as accepted, for a run's report
+# (TESTING.md T6). A crate of its own: a target's links libFuzzer, which has its own `main`.
+[dependencies]
+stampino = { path = "../../crates/stampino" }
+stampino-param = { path = "../../crates/stampino-param" }
+stampino-brep = { path = "../../crates/stampino-brep" }
+
+# Its own workspace, so cargo does not look for it in the ones above (ADR-0006).
+[workspace]
+members = ["."]

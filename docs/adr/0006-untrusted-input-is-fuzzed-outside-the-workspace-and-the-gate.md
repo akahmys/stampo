@@ -67,3 +67,12 @@ format 1, with no token for curves, after format 2 came. The human decided that 
 `FORMAT`, a token starts each kind of node, and the seeds hold every kind; the kinds are
 listed beside an exhaustive `match`, which a new kind breaks. The format's token set back
 to 1, the law's token removed, and the law's seed replaced by a cylinder's each failed it.
+
+## Amendment (2026-10-31, M2's retrospective: counting what is accepted)
+
+A run's report states how many corpus inputs were accepted, but the repository had nothing
+to count them, and M2's fuzz round wrote a counter again. The human decided that it is kept
+as `fuzz/accepted`, a crate and workspace of its own, since a target's crate links
+libFuzzer's `main`: it reads each file as its target does and prints how many are
+accepted. That it reads as its target does, nothing checks; it gave M2's round's counts,
+145 of 12 079, 3941 of 6356 and 17 of 4014 (2026-10-31).
