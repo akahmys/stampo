@@ -9,7 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: W6's first unit, arris writes (ADR-0030): `stampino-brep` builds every solid in
+- **Done**: the fifteenth retrospective (PLANNING.md §7): a time quoted is measured by
+  `scripts/audit/timed.py` on a quiet machine (TESTING.md T13, ADR-0004); a spike or a plan
+  weighing a replacement measures it at the limits of the code it replaces, and a plan's
+  options are checked against the rules before they go to the human (ADR-0023);
+  ARCHITECTURE.md links CODING.md Rule 13 for brodo's pin (ADR-0005), each amended
+  (2026-11-01). No refactoring: the converter goes with truck.
+  Before it, W6's first unit, arris writes (ADR-0030): `stampino-brep` builds every solid in
   arris and writes its STEP with it, each checked fast; a blade's patches, a curve's swept
   or turned spans and a scroll's sides are NURBS faces with exact pcurves, a polygon's
   extrusion and revolution and a cylinder arris's sweeps of planes, cylinders and cones, a
@@ -180,8 +186,7 @@ History is in git.
   (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
-- **Next**: the retrospective, five units since the last (PLANNING.md §7); then W6's next
-  unit, the scroll built in arris, then truck taken out of the workspace with its
+- **Next**: W6's next unit, the scroll built in arris, then truck taken out of the workspace with its
   `deny.toml` exceptions, a rule change of its own, then the difference (ADR-0030).
   - Open: what writing costs. arris's STEP writer integrates each solid's volume, about
     1.4 s a blade, so that 1024 blades, the most a B-rep is built of, took 1556 s and
@@ -254,7 +259,10 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 5 (at most 5)
+  - The retrospective's break of `timed.py`, meant for a copy of the tree, was written into
+    the repository, `edit_all.py` resolving paths from the repository's root, as R2's was;
+    it was undone at once and made with the copy's own `edit_all.py`.
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
