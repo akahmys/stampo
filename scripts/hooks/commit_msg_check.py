@@ -10,6 +10,10 @@
    `crates/` or `spikes/`, or ROADMAP.md, is staged, the message holds a line
    `Plan: as approved`, or `Plan: changed — <what>, approved <YYYY-MM-DD>` (ADR-0023, the
    tenth retrospective). Whether the human approved, nothing checks.
+5. A unit counts itself (PLANNING.md §7): when the staged ROADMAP.md rewrites §1's
+   `**Done**` entry, which each unit overwrites at its end, it changes the count of units
+   since the last retrospective too (ADR-0004, M2's retrospective). Whether the count is
+   raised by one, nothing checks.
 """
 
 import re
@@ -28,6 +32,9 @@ DESIGN_FILES = re.compile(r"^ARCHITECTURE\.md$")
 # The files a unit's plan holds, and the line that says how the commit stands to it.
 PLAN_FILES = re.compile(r"^(crates/|spikes/|ROADMAP\.md$)")
 PLAN_LINE = re.compile(r"^Plan: (as approved|changed — .+, approved \d{4}-\d{2}-\d{2})$", re.MULTILINE)
+# A unit's end, and the count it must change with it (PLANNING.md §7).
+DONE_LINE = re.compile(r"^[+-]- \*\*Done\*\*:", re.MULTILINE)
+UNITS_LINE = re.compile(r"^[+-]- \*\*Units since the last retrospective\*\*:", re.MULTILINE)
 # A lint level in Cargo.toml is a rule too.
 LINT_LEVEL = re.compile(r'^[+-]\s*[\w:]+\s*=\s*"(allow|warn|deny|forbid)"', re.MULTILINE)
 
@@ -51,6 +58,15 @@ def main() -> int:
             file=sys.stderr,
         )
         return 1
+    if "ROADMAP.md" in staged:
+        roadmap = git("diff", "--cached", "-U0", "--", "ROADMAP.md")
+        if DONE_LINE.search(roadmap) and not UNITS_LINE.search(roadmap):
+            print(
+                "commit-msg: this rewrites ROADMAP.md's Done entry, a unit's end, so it must "
+                "change the count of units since the last retrospective too (PLANNING.md §7).",
+                file=sys.stderr,
+            )
+            return 1
     rules = [f for f in staged if RULE_FILES.search(f)]
     if LINT_LEVEL.search(git("diff", "--cached", "-U0", "--", "Cargo.toml")):
         rules.append("Cargo.toml (a lint level)")

@@ -66,7 +66,7 @@ run holding more memory than its spec allows, and checks that each file is resto
 | Where | Reads |
 | :--- | :--- |
 | `scripts/hooks/pre-commit` | the staged change and the staged file names; also runs `paths.py` |
-| `scripts/hooks/commit-msg` | the commit message, and with the personal rules the author and committer; `commit_msg_check.py` also requires English, an ADR for a rule change (AGENTS.md) or a change to ARCHITECTURE.md (PLANNING.md §2), and a `Plan:` line for a change to `crates/`, `spikes/` or ROADMAP.md (PLANNING.md §1) |
+| `scripts/hooks/commit-msg` | the commit message, and with the personal rules the author and committer; `commit_msg_check.py` also requires English, an ADR for a rule change (AGENTS.md) or a change to ARCHITECTURE.md (PLANNING.md §2), a `Plan:` line for a change to `crates/`, `spikes/` or ROADMAP.md (PLANNING.md §1), and a change to the count of units with a rewritten Done entry (PLANNING.md §7) |
 | the audit | the working tree, the tracked file names, branches and tags, and the whole history; with the personal rules also every commit message and author |
 
 **Getting round the hooks.** The audit fails while `core.hooksPath` is not `scripts/hooks`.

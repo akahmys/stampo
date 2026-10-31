@@ -149,13 +149,14 @@ CLAUDE_GUARD = HOOKS / "claude_guard.py"
 
 
 CLAUDE_GUARD_CASES = 37
-COMMIT_MSG_CASES = 8
+COMMIT_MSG_CASES = 11
 
 
 def commit_msg_cases() -> list:
     """`commit_msg_check.py` on staged changes with a known answer, in a scratch repository:
     a change to ARCHITECTURE.md without an ADR named and staged is refused (PLANNING.md §2),
-    and a change under `crates/` without a `Plan:` line of either form (PLANNING.md §1)."""
+    a change under `crates/` without a `Plan:` line of either form (PLANNING.md §1), and a
+    ROADMAP.md whose Done entry is rewritten without its count of units (PLANNING.md §7)."""
     failures = []
     with tempfile.TemporaryDirectory() as tmp:
         repo = Path(tmp)
@@ -167,6 +168,10 @@ def commit_msg_cases() -> list:
         (repo / "docs" / "adr" / "0001-x.md").write_text("record\n")
         (repo / "crates").mkdir()
         (repo / "crates" / "x.rs").write_text("code\n")
+        roadmap = "- **Done**: {}\n- **Units since the last retrospective**: {}\n"
+        (repo / "ROADMAP.md").write_text(roadmap.format("a", 1))
+        run("git", "add", "ROADMAP.md")
+        run("git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "first")
         message = repo / "message"
         cases = [
             (["notes.md"], "Change notes", PASSED),
@@ -177,9 +182,14 @@ def commit_msg_cases() -> list:
             (["crates/x.rs"], "Change code\n\nPlan: as approved", PASSED),
             (["crates/x.rs"], "Change code\n\nPlan: changed — a step added, approved 2026-10-27", PASSED),
             (["crates/x.rs"], "Change code\n\nPlan: approved", 1),
+            (["ROADMAP.md", ("b", 1)], "End a unit\n\nPlan: as approved", 1),
+            (["ROADMAP.md", ("b", 2)], "End a unit\n\nPlan: as approved", PASSED),
+            (["ROADMAP.md", ("a", 0)], "Close a retrospective\n\nPlan: as approved", PASSED),
         ]
         for staged, text, expected in cases:
             run("git", "reset", "-q")
+            if staged[-1:] and isinstance(staged[-1], tuple):
+                (repo / "ROADMAP.md").write_text(roadmap.format(*staged.pop()))
             run("git", "add", *staged)
             message.write_text(text + "\n")
             got = subprocess.run([sys.executable, str(HOOKS / "commit_msg_check.py"), str(message)],

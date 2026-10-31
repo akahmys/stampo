@@ -162,5 +162,7 @@ A unit of work that looks back, then tidies up (ADR-0004). It is due:
    is planned as its own unit.
 
 Enforced by `scripts/audit/retrospective.py` and the gate's test timing and memory, past
-the counts, the time and the memory above; that each unit records its lines and units, by **nothing**. Each
+the counts, the time and the memory above; that a unit's commit rewriting the Done entry
+changes the count of units, by `commit_msg_check.py`; that it raises it by one and records
+its lines, by **nothing**. Each
 milestone's checklist in ROADMAP.md lists it.

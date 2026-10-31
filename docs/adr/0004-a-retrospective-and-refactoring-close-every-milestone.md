@@ -140,3 +140,14 @@ on the crate, was not run, and the change moved to the unit that writes the targ
 human decided that a proposal to change a rule states what the whole gate finds on a copy
 of the tree with the change applied (AGENTS.md, "Changing the rules"). Enforced by
 nothing.
+
+## Amendment (2026-10-31, M2's retrospective: a unit counts itself)
+
+Three units in a row, STEP reading's and writing's input boundary reviews and M2's fuzz
+round, rewrote ROADMAP.md's Done entry and left the count of units since the last
+retrospective at 2, where it was 5: `retrospective.py` reads the count as written, so each
+passed. The human decided that `commit_msg_check.py` refuses a commit whose staged
+ROADMAP.md rewrites the Done entry without changing the count. Run on the last 60 commits
+touching ROADMAP.md, it found those three and no other (2026-10-31). Three cases in
+`scripts/audit/selftest.py`; with the check removed, the self-test failed. That the count
+rises by one is not checked: a retrospective sets it to 0.
