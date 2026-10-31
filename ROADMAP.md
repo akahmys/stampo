@@ -9,7 +9,10 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M2's input boundary review of writing (TESTING.md T10; ADR-0024, amended): a
+- **Done**: M2's fuzz round (TESTING.md T6): each target ran 900 s with no finding,
+  `read_graph` 75.8 million runs, 145 of 12 079 corpus inputs accepted; `parse_expression`
+  71.7 million, 3941 of 6356; `read_output` 11.7 million, 17 of 4014 (2026-10-31). Before
+  it, M2's input boundary review of writing (TESTING.md T10; ADR-0024, amended): a
   B-rep's exact faces had no bound, a revolution of a 100 000-gon taking 12.6 s, 3.39 GB
   and 696 MB of STEP; a B-rep now has at most 2¹⁶ faces, each instance's, counted from
   its shapes' profiles and turns before any is built (`BrepError::TooManyFaces`). Its
@@ -141,8 +144,7 @@ History is in git.
   (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
-- **Next**: every fuzz target 900 s,
-  then M2's retrospective; W6, the difference, waits on Q7 (§3), arris first. Q7: the survey (§3) names arris
+- **Next**: M2's retrospective; W6, the difference, waits on Q7 (§3), arris first. Q7: the survey (§3) names arris
   first, a spike measuring it on M1's volute put to the human before it runs.
   M1's impeller and the volute's two scrolls are written already.
   - A revolution leaving the axis at a cone's apex is refused, not built: truck writes the
@@ -271,7 +273,7 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
   - [ ] W6: the difference, M1's volute, once Q7 is answered
 - [ ] Retrospective and refactoring (PLANNING.md §7)
 - [x] The input boundary reviewed (TESTING.md T10, ADR-0024)
-- [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
+- [x] Every fuzz target 900 s with no finding (TESTING.md T6)
 - [x] STEP reading in `stampino-brep` through OpenCASCADE run as a program (ADR-0018,
       ADR-0030): its triangulation grouped by face, in `stampino-brep`'s own mesh type; `stampino-brep` joins `UNTRUSTED_INPUT`, with a fuzz target per way it reads (TESTING.md T6)
 - [ ] **Accepted when** STEP is written by truck and read through OpenCASCADE run as a
