@@ -9,7 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: brodo's pin raised to v0.7.0 (below): its archive profile, off in stampino's
+- **Done**: Q8's second spike (`spikes/q8-arris-native/REPORT.md`): built as a native
+  writer would, each edge of a fitted face given its exact pcurve, a line along its
+  surface's boundary iso-line (168 a blade, 96 a scroll, within 2.8 × 10⁻¹⁵), arris builds a
+  blade in 0.006 s and M1's outer scroll in 0.005 s with its fast check, truck 0.018 s and
+  0.002 s; the same valid, named, reproducible solids as the first spike. Its full check
+  stays 108 s a blade and 287 s a scroll, timed on a quiet machine (2026-10-31).
+  Before it, brodo's pin raised to v0.7.0: its archive profile, off in stampino's
   build, adds no crate to its tree; the gate passes (2026-10-31). Before it, Q8's spike
   (`spikes/q8-arris-write/REPORT.md`): every kind of solid W1 to W5
   build, rebuilt in arris from truck's curves and surfaces, is valid to OpenCASCADE, of
@@ -166,8 +172,8 @@ History is in git.
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
 - **Next**: W6, the difference, once the human chooses, from Q7's and Q8's spikes, how
-  arris builds it: the difference alone through STEP, truck writing the operands, or arris
-  as the writer (§3), recorded in ADR-0030.
+  arris builds it: arris as the writer, checked fast, as Q8's second spike proposes, or
+  the difference alone through STEP, truck writing the operands (§3), recorded in ADR-0030.
   M1's impeller and the volute's two scrolls are written already.
   - A revolution leaving the axis at a cone's apex is refused, not built: truck writes the
     apex's faces with a point for an edge, and OpenCASCADE reads them short (ADR-0030). The
@@ -235,7 +241,7 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 
@@ -322,7 +328,7 @@ implementation (PLANNING.md §2).
 | :--- | :--- | :--- | :--- |
 | Q3 | After which operations is the SDF redistanced? | a policy per kind of operation | a spike, before offset and smoothing |
 | Q7 | How is a difference of B-reps built, M1's volute a scroll less a scroll and a cylinder? | not truck-shapeops 0.4.0 as released (spike Q7); arris 0.9.1 cuts it from stampino's STEP, valid and reproducible (spike Q7, arris); whether arris cuts alone through STEP or writes every B-rep is the human's | the human's choice, then an ADR, before W6 |
-| Q8 | Can stampino-brep's B-reps be built in arris? | as geometry, yes: W1 to W5 rebuilt from truck's, valid, of its volume, named, reproducible; at arris's cost, its full check minutes a scroll, its fast check not, pcurves fitted seconds (spike Q8) | the human's choice with Q7's, then ADR-0030 |
+| Q8 | Can stampino-brep's B-reps be built in arris? | yes: W1 to W5 rebuilt from truck's, valid, of its volume, named, reproducible (spike Q8); built natively, exact pcurves on fitted faces, in 0.006 s a blade checked fast, its full check minutes, a test's (spike Q8, native): arris writes | the human's choice with Q7's, then ADR-0030 |
 
 Q7's survey (2026-10-30, crates.io's search and each crate's licence on crates.io, then its
 README alone, its source not read; the forbidden list checked): crates with Booleans of
@@ -353,6 +359,7 @@ of scope, not measurement, and are in §4.
 | Q7 (`spikes/q7-truck-boolean`) | truck-shapeops on M1's volute, a box and a control | Q7 in part: not truck-shapeops as released |
 | Q7 (`spikes/q7-arris`) | arris on the same, from stampino's STEP | Q7 in part: arris cuts the volute; how it joins stampino-brep open |
 | Q8 (`spikes/q8-arris-write`) | W1 to W5's solids rebuilt in arris from truck's geometry | Q8 as geometry; its cost in arris |
+| Q8 (`spikes/q8-arris-native`) | the same, each fitted face's edges with exact pcurves, timed on a quiet machine | Q8's cost as a native writer would pay it |
 
 ## 4. Administrative items still open
 

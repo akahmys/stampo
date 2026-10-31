@@ -45,6 +45,11 @@ human accepted (ADR-0007). Each entry names the version it was seen on and where
   in STEP. Fitting the pcurves on fitted faces took about 8 s a blade or scroll, and
   `measure::mass_properties` on rational surfaces of revolution tens of seconds (0.9.1,
   2026-10-31, the same report).
+- Given each edge of a fitted face its exact pcurve, a `Curve2::Line` along the surface's
+  boundary iso-line by the edge's own parameter, in place of `pcurve_on`'s fit, arris
+  builds a blade in 0.006 s and M1's outer scroll in 0.005 s with `Level::Fast`, valid to
+  OpenCASCADE as before; `Level::Full` still took 108 s and 287 s, timed on a quiet machine
+  (0.9.1, 2026-10-31, [Q8's second report](../../spikes/q8-arris-native/REPORT.md)).
 - `step::write` names every face `''` and has no option to name one; it writes a model's
   bodies in order and each body's faces in `Model::faces`' order, which is the order of the
   faces given to `assemble` (0.9.1, 2026-10-31, the same report).

@@ -4,7 +4,9 @@ The spike of ROADMAP.md §3, run 2026-10-31 against stampino at 0d2a1e0 and arri
 (MIT OR Apache-2.0, published 2026-10-24; its licence files and its seven crates' read
 before its source, AGENTS.md S1), its default feature `serde` left out. Its plan was
 approved by the human in the session, with arris's provenance (below). The times are of
-`--release` builds on the owner's machine, with `/usr/bin/time -l`.
+`--release` builds on the owner's machine, with `/usr/bin/time -l`, on a machine whose
+load was not recorded and may have been near 10 on 10 cores, another program running
+beside them.
 
 ## Summary
 

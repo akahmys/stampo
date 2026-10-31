@@ -4,7 +4,9 @@ The spike of ROADMAP.md §3, run 2026-10-31 against stampino at a196226 and arri
 (MIT OR Apache-2.0, as Q7's second spike took it; its provenance accepted by the human,
 ADR-0007), truck-modeling 0.6.0 as stampino-brep has it. Its plan was approved by the human
 in the session. The times are of `--release` builds on the owner's machine, six cases run
-at once, with `/usr/bin/time -l`.
+at once, with `/usr/bin/time -l`, at a 1-minute load near 10.8 on 10 cores, another
+program running beside them: [the second spike](../q8-arris-native/REPORT.md) timed the
+same on a quiet machine.
 
 ## Summary
 
