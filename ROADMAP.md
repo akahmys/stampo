@@ -9,7 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M2's fuzz round (TESTING.md T6): each target ran 900 s with no finding,
+- **Done**: M2's retrospective, the fourteenth (PLANNING.md §7): a unit's commit
+  rewriting the Done entry must change the count of units, which three units had not
+  (ADR-0004); a break only the memory catches is said so in its spec (ADR-0022); a plan
+  adding a limit names the tests past it (ADR-0023); T10's ways in include what takes a
+  reader's output (ADR-0024); `fuzz/accepted` counts a corpus's accepted inputs
+  (ADR-0006), each amended (2026-10-31). No refactoring: M2's closing one follows W6.
+  Before it, M2's fuzz round (TESTING.md T6): each target ran 900 s with no finding,
   `read_graph` 75.8 million runs, 145 of 12 079 corpus inputs accepted; `parse_expression`
   71.7 million, 3941 of 6356; `read_output` 11.7 million, 17 of 4014 (2026-10-31). Before
   it, M2's input boundary review of writing (TESTING.md T10; ADR-0024, amended): a
@@ -144,7 +150,7 @@ History is in git.
   (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
-- **Next**: M2's retrospective; W6, the difference, waits on Q7 (§3), arris first. Q7: the survey (§3) names arris
+- **Next**: W6, the difference, waits on Q7 (§3), arris first. Q7: the survey (§3) names arris
   first, a spike measuring it on M1's volute put to the human before it runs.
   M1's impeller and the volute's two scrolls are written already.
   - A revolution leaving the axis at a cone's apex is refused, not built: truck writes the
@@ -210,14 +216,7 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - R1's test of a face turned over expected six edges without their reverse; the
-    turned face's edges run as its neighbours' do, three twice and three unmatched, and
-    the expectation was worked out again.
-  - R2's break of Rule 3, meant for a copy of the tree, was written into the repository:
-    `edit_all.py` resolves paths from the repository's root. It was undone at once and
-    made in the copy with the Edit tool; the copy, built into the repository's `target/`,
-    then failed the repository's own gate until its crate was rebuilt.
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
