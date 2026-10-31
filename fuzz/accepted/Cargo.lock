@@ -67,8 +67,8 @@ dependencies = [
 
 [[package]]
 name = "brodo"
-version = "0.6.0"
-source = "git+https://github.com/akahmys/brodo?tag=v0.6.0#b6e534216c05cfc685a8a55f94ed300ae8d1ba3a"
+version = "0.7.0"
+source = "git+https://github.com/akahmys/brodo?tag=v0.7.0#4ad81fb8f1e78af5936809f9b333734081b5b847"
 dependencies = [
  "rayon",
  "thiserror 2.0.21",

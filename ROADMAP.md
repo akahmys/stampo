@@ -9,7 +9,9 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q8's spike (`spikes/q8-arris-write/REPORT.md`): every kind of solid W1 to W5
+- **Done**: brodo's pin raised to v0.7.0 (below): its archive profile, off in stampino's
+  build, adds no crate to its tree; the gate passes (2026-10-31). Before it, Q8's spike
+  (`spikes/q8-arris-write/REPORT.md`): every kind of solid W1 to W5
   build, rebuilt in arris from truck's curves and surfaces, is valid to OpenCASCADE, of
   truck's volume, its 247 faces each where its name says, and the same bytes in two
   processes; the volute cut from them in arris is Q7's. arris's full check took 136 s a
@@ -172,11 +174,14 @@ History is in git.
   representability flags moved to M3, with the first SDF-only node (ADR-0013).
   - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
     misclassified nothing (ADR-0028).
-- **brodo** (checked 2026-10-30): pinned at its tag v0.6.0, commit `b6e5342`; its `HEAD`
-  is `b179b2a`: P6's archive profile under a feature `archive`, chunks compressed by
-  `lz4_flex`, quantised values and reading a region, unreleased (its CHANGELOG); its
-  `BadMagic` and `UnsupportedVersion` messages name no profile. It bears nothing on
-  stampino until released, and the archive is a way to write M1's cache file smaller. v0.6.0 closes its P5, colino's milestone (its CHANGELOG 0.6.0). What its breaking changes did
+- **brodo** (checked 2026-10-31): pinned at its tag v0.7.0, commit `4ad81fb`. v0.7.0
+  closes its P6: the archive profile under a feature `archive`, chunks compressed by
+  `lz4_flex`, quantised values and reading a region; `CacheError` and `FormatError` gain
+  variants, and `BadMagic` and `UnsupportedVersion` name no profile (its CHANGELOG 0.7.0).
+  stampino leaves `archive` off, so its tree gains no crate, and matches none of those
+  variants; the gate passed against it on a copy before the pin was raised (2026-10-31).
+  The archive is a way to write M1's cache file smaller. v0.6.0 closed its P5, colino's
+  milestone (its CHANGELOG 0.6.0). What its breaking changes did
   to stampino, measured by building and testing against it (2026-10-28):
   - `Grid::parts_mut` removed: the evaluator's four updates of a grid, in `csg.rs` and
     `raster.rs`, now go through `Grid::par_update_leaves` and `Grid::set_tile`; breaks of
@@ -230,7 +235,7 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
