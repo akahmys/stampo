@@ -151,3 +151,15 @@ ROADMAP.md rewrites the Done entry without changing the count. Run on the last 6
 touching ROADMAP.md, it found those three and no other (2026-10-31). Three cases in
 `scripts/audit/selftest.py`; with the check removed, the self-test failed. That the count
 rises by one is not checked: a retrospective sets it to 0.
+
+## Amendment (2026-11-01, the fifteenth retrospective: a quiet machine)
+
+Q7's and Q8's first spikes timed arris's full check while the machine was loaded, 136 s a
+blade and 368 s a scroll; Q8's second, on a quiet machine, measured 108 s and 287 s. The
+condition was the human's instruction in the sessions and written nowhere in the
+repository. The human decided that a time quoted in a document, a plan or a report is
+measured by `scripts/audit/timed.py` on a quiet machine, its load averaged over 1 minute
+under 2.5 and over 5 minutes under 4.0 at the start, and quoted with the loads at its start
+and end (TESTING.md T13). `timed.py` refuses to run a command otherwise; five cases in
+`scripts/audit/selftest.py`. That a quoted time was taken by it is not checked, and times
+quoted before it stand as they were measured.

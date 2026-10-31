@@ -330,19 +330,44 @@ def break_once_cases() -> list:
     return failures
 
 
+TIMED_CASES = 5
+
+
+def timed_cases() -> list:
+    """`timed.py` (TESTING.md T13) with the loads given: under both limits is quiet, at
+    either limit is not, and a command on a machine that is not quiet is refused unrun,
+    while one on a quiet machine runs."""
+    sys.path.insert(0, str(ROOT / "scripts" / "audit"))
+    import timed  # noqa: E402
+
+    failures = []
+    for loads, quiet in [((2.49, 3.99, 9.0), True), ((2.5, 1.0, 1.0), False),
+                         ((1.0, 4.0, 1.0), False)]:
+        if (timed.problem(loads) is None) != quiet:
+            failures.append(f"timed: loads {loads} taken as {'not ' if quiet else ''}quiet")
+    with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stderr(io.StringIO()):
+        for loads, status, ran in [((9.0, 9.0, 9.0), 2, False), ((0.1, 0.1, 0.1), 0, True)]:
+            mark = Path(tmp) / f"ran{loads[0]}"
+            got = timed.run(["touch", str(mark)], loads=lambda: loads, report=subprocess.DEVNULL)
+            if got != status or mark.exists() != ran:
+                failures.append(f"timed: at loads {loads} gave {got}, ran {mark.exists()}")
+    return failures
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         listing = Path(tmp) / "forbidden-sources"
         listing.write_text("# a comment\n" + LISTED + "\n")
         failures = guard_cases(listing) + list_cases(listing, Path(tmp)) + scan_cases(Path(tmp))
-    pushes = claude_guard_cases() + commit_msg_cases() + edit_all_cases() + break_once_cases()
+    pushes = claude_guard_cases() + commit_msg_cases() + edit_all_cases() + break_once_cases() \
+        + timed_cases()
     if failures or pushes:
         print("\n".join(f"  FAIL: provenance_guard: {f}" for f in failures))
         print("\n".join(f"  FAIL: {f}" for f in pushes))
         return 1
     total = len(local_cases()) + len(copyleft_cases()) + LIST_CASES
     print(f"  PASS ({total} cases, {CLAUDE_GUARD_CASES} for claude_guard, {COMMIT_MSG_CASES} for commit_msg_check, "
-          f"{EDIT_ALL_CASES} for edit_all, {BREAK_ONCE_CASES} for break_once)")
+          f"{EDIT_ALL_CASES} for edit_all, {BREAK_ONCE_CASES} for break_once, {TIMED_CASES} for timed)")
     return 0
 
 

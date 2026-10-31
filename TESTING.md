@@ -34,6 +34,7 @@ its tolerance and where the reference comes from, by ADR.
 | **T7** | A golden image is added or replaced only with the human's approval. The agent first reads the new image and the old one (the Read tool shows an image) and says what changed; a failing golden test is never fixed by replacing its image alone | nothing; review the diff of `tests/golden/` |
 | **T11** | A test that writes a part built from a `Template` as STL checks, for each part that declares a minimum wall thickness (a casing, a shell), that `thin_walls` at that thickness reports nothing; a part that declares none, being thin at its edges by design (a blade), says so in the test (ADR-0025) | the audit: a file in `crates/*/tests/` that calls `instantiate(` and `write_stl(` calls `thin_walls(`; that each such part is checked, **nothing**; review |
 | **T12** | Each file format stampino writes for another program (the SDF for brodo's readers, binary STL) has a test reading stampino's output by the format's published specification alone, its comment naming the document, the section and the version, or the date it was read (ADR-0016) | nothing; review |
+| **T13** | A time quoted in a document, a plan or a report is measured by `scripts/audit/timed.py`, on a quiet machine, its load averaged over 1 minute under 2.5 and over 5 minutes under 4.0 at the start, and quoted with the loads it prints at the start and the end (ADR-0004) | `timed.py` refuses to run a command on a machine that is not quiet; that a quoted time was taken by it, **nothing** |
 
 ## 3. Running
 
