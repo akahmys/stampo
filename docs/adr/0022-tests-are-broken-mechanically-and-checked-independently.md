@@ -111,6 +111,16 @@ break, its test named without `profile::tests::`, is reported never named. Ten c
 self-test failed, and with the check that `memory` is a number removed, it stopped on the
 case giving `"lots"`.
 
+## Amendment (2026-10-31, M2's retrospective: a break only the memory catches)
+
+STEP reading's review made a face's file read no further than the limits; the break
+reading it whole held 3.01 GB, which only the gate's 2 GB catches, its test passing, and
+`break_once.py` reported a mismatch that had to be read by eye. The human decided that a
+spec may say `"fails_by_memory": true`, with an empty `expect`: the run must then hold
+more than its `memory`, and one holding no more is a mismatch. The break above then went
+as expected (2026-10-31). Four cases in `scripts/audit/selftest.py`, fourteen in all; with
+the check removed, the self-test failed.
+
 ## Consequences
 
 A break is described before it is run, so one its test cannot catch shows as a mismatch

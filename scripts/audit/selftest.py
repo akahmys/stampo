@@ -284,7 +284,7 @@ def edit_all_cases() -> list:
     return failures
 
 
-BREAK_ONCE_CASES = 10
+BREAK_ONCE_CASES = 14
 
 
 def break_once_cases() -> list:
@@ -292,7 +292,8 @@ def break_once_cases() -> list:
     quiet command is refused unrun, as is an `expect` naming no text, an output naming no
     test is unreadable, a named failure showing its text is read, and an expected test that
     passed, or failed elsewhere or with no report, or is never named, or a run past its
-    memory, is a mismatch, as is a memory that is not a number."""
+    memory, is a mismatch, as is a memory that is not a number; a break failing by memory
+    alone must pass it, with nothing expected of a test."""
     sys.path.insert(0, str(ROOT / "scripts" / "audit"))
     import break_once  # noqa: E402
 
@@ -300,9 +301,9 @@ def break_once_cases() -> list:
     with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
         break_once.ROOT = Path(tmp)
         (Path(tmp) / "f.rs").write_text("good\n")
-        spec = lambda command, expect, memory=2: {"file": "f.rs", "old": "good", "new": "bad",
-                                                  "expect": expect, "command": command,
-                                                  "memory": memory}
+        spec = lambda command, expect, memory=2, by_memory=False: {
+            "file": "f.rs", "old": "good", "new": "bad", "expect": expect, "command": command,
+            "memory": memory, "fails_by_memory": by_memory}
         report = "test t ... FAILED\n\n---- t stdout ----\nthread 't' panicked at f.rs:1:1:\n"
         cases = [
             (["touch", "ran", "-q"], {"t": "boom"}, "quiet"),
@@ -315,6 +316,10 @@ def break_once_cases() -> list:
             (["printf", report + "unwrap\n"], {"t": "boom"}, "not showing"),
             (["printf", "test t ... FAILED\n"], {"t": "boom"}, "no report"),
             (["printf", "test t ... ok\n"], {"t": "boom"}, "passed"),
+            (["printf", "test t ... ok\n"], {}, None, 1e-9, True),
+            (["printf", "test t ... ok\n"], {}, "within its limit", 2, True),
+            (["touch", "ran"], {"t": "boom"}, "empty `expect`", 2, True),
+            (["touch", "ran"], {}, "true or false", 2, "yes"),
         ]
         for command, expect, problem, *memory in cases:
             got = break_once.run(spec(command, expect, *memory))

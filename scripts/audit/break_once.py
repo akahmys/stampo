@@ -9,7 +9,9 @@ A spec is a JSON list of breaks, each:
 
 `command` is optional; by default the whole workspace's tests run, none stopping the
 others. `memory` is optional, the most resident memory in GB the run may hold, 2 by
-default. For each break, in order:
+default. `fails_by_memory` is optional, `true` for a break that only the memory catches, as
+the gate's 2 GB does (TESTING.md §4): its `expect` is then `{}`, and the run must hold more
+than `memory` (ADR-0022, M2's retrospective). For each break, in order:
 
 1. `expect` must map each test to the text its failure shows where the check it guards
    fails, a part of the assertion's message, or the break is refused and nothing runs: a
@@ -87,6 +89,11 @@ def where(report: str) -> str:
 def run(spec: dict) -> list[str]:
     """One break: the problems found, none if it went as expected."""
     expect = spec["expect"]
+    by_memory = spec.get("fails_by_memory", False)
+    if not isinstance(by_memory, bool):
+        return ["`fails_by_memory` is not true or false: nothing was run"]
+    if by_memory and expect != {}:
+        return ["`fails_by_memory` takes an empty `expect`: nothing was run"]
     if not isinstance(expect, dict) or not all(isinstance(t, str) and t for t in expect.values()):
         return ["`expect` does not map each test to the text its failure must show: "
                 "nothing was run"]
@@ -121,8 +128,11 @@ def run(spec: dict) -> list[str]:
     else:
         held = int(resident.group(1)) / 1e9
         print(f"    held {held:.2f} GB at most, in {seconds:.0f} s")
-        if held > memory:
+        if held > memory and not by_memory:
             problems.append(f"it held {held:.2f} GB, past its limit of {memory} GB")
+        if held <= memory and by_memory:
+            problems.append(f"it held {held:.2f} GB, within its limit of {memory} GB, which "
+                            "it was to pass")
     named = set(NAMED.findall(output))
     if not named and not BUILD.search(output):
         return problems + ["the output names no test and shows no failed build: unreadable"]
@@ -158,6 +168,8 @@ def main() -> int:
             print(f"  MISMATCH: {p}")
         if problems:
             bad += 1
+        elif spec.get("fails_by_memory"):
+            print(f"  ok: held more than {spec.get('memory', MEMORY)} GB, as expected; restored")
         else:
             print(f"  ok: {', '.join(spec['expect'])} failed where expected; restored")
     print(f"{len(breaks) - bad} of {len(breaks)} breaks as expected")
