@@ -101,4 +101,5 @@ a system library. The human decided:
 ARCHITECTURE.md §2 still said that brodo was pinned by `rev` after the release-tag amendment
 above; the human asked for it to be corrected. It now says brodo is pinned by its release
 tag, `Cargo.lock` holding the commit, as CODING.md Rule 13 and `TAG_PINNED` have it. No
-rule or check changed.
+rule or check changed. The fifteenth retrospective found the cause, the fact stated in two
+homes, and the human decided (2026-11-01) that ARCHITECTURE.md links Rule 13 instead.

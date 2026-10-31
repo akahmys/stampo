@@ -40,8 +40,8 @@ The dependency order between crates is CODING.md Rule 11, listed in
 `scripts/audit/project.py`.
 
 **The one other project of the owner's that the repository names** (AGENTS.md S2) is
-brodo, a git dependency pinned by its release tag, `Cargo.lock` holding the commit the tag
-names (CODING.md Rule 13, ADR-0005), with its crates and tools:
+brodo, a git dependency pinned as [CODING.md](CODING.md) Rule 13 has it, with its crates and
+tools:
 
 | From brodo | Used for |
 | :--- | :--- |
