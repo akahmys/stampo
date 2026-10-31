@@ -67,7 +67,9 @@ checked and written, its time and memory stated (ADR-0023). Enforced by **nothin
 Before a structural change, state:
 
 1. **The goal**, and what outcome counts as reaching it.
-2. **What needs a decision** (§2), as a question for the human.
+2. **What needs a decision** (§2), as a question for the human, each option first checked
+   against the phase documents' rules, and one that a rule forbids said so, naming the rule
+   (ADR-0023).
 3. **The changes**, by crate, marked `[NEW]`, `[MODIFY]` or `[DELETE]`.
 4. **The check that would fail if the change were wrong.** A verification plan that
    cannot fail is a list of commands. It states, worked out, what makes each test's

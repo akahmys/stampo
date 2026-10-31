@@ -179,6 +179,15 @@ twice more. The human decided that a spike or a plan weighing a replacement for 
 measures it at each limit the code it replaces holds, along the whole path the product
 takes it, before the decision goes to the human (PLANNING.md §3, §5). Enforced by nothing.
 
+## Amendment (2026-11-01, the fifteenth retrospective: an option against the rules)
+
+The human decided W6's plan that the full check runs in tests; a check of a blade or a
+scroll takes minutes, and TESTING.md T1 lets a test be ignored only for what the repository
+lacks, so the decision could not hold, which the audit found and the human decided again.
+The human decided that each option a plan puts to the human is first checked against the
+phase documents' rules, and one a rule forbids is said so, naming the rule
+(PLANNING.md §5). Enforced by nothing.
+
 ## Consequences
 
 Enforced by nothing; the next retrospective counts what slips through.
