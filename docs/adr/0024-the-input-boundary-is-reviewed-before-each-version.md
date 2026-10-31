@@ -105,6 +105,13 @@ and `stampino-brep`'s normal build reaches no dependency it does not use. A patt
 angle is not reduced by 2π, so twenty nested pairs make 35 instances, not one; evaluation
 does the same (ADR-0017), and it is recorded, not changed.
 
+## Amendment (2026-10-31, M2's retrospective: what a reader's output reaches)
+
+M2's review first took STEP reading alone as the way in; a graph read and written as a
+B-rep, where the faces had no bound, was reviewed after. The human decided that T10's ways
+in include each public function taking what a reader returns: a graph read, evaluated,
+written as a B-rep or as STL. Held by review and each milestone's checklist.
+
 ## Consequences
 
 Once accepted: ROADMAP.md's milestones carry the item, and option c's check, if chosen,
