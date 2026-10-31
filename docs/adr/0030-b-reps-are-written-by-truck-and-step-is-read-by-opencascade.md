@@ -295,6 +295,20 @@ normal dependencies 122 against 96, with one more duplicate warned of, `approx`.
 
 The human decided (2026-10-31) that `stampino-brep` builds its B-reps and writes their
 STEP with arris, in place of truck, as the native spike built them; decision 1 above is so
-revised, and reading stays OpenCASCADE's, decision 2. How the move is staged, which
-shapes take arris's analytic surfaces, and which check runs where are W6's plan's, for
-the human.
+revised, and reading stays OpenCASCADE's, decision 2. Asked how, the human decided
+(2026-10-31):
+
+1. **In stages.** The first unit writes with arris and builds a thickening, the pattern and
+   the union in it; every shape not yet moved is built by truck and its solid rebuilt in
+   arris from truck's geometry, as the first Q8 spike rebuilt it, until a unit moves it.
+   truck leaves the workspace in the last unit, its `deny.toml` exceptions with it, a rule
+   change of its own; the difference comes after.
+2. **Analytic surfaces where a shape is exact.** A cylinder, an extrusion's and a
+   revolution's faces take arris's planes, cylinders, cones and tori, a face with a seam
+   where arris has one, so that their faces and the `f<k>` that number them change;
+   whether a cone's apex can then be written, refused today, is measured by that unit's
+   probe before it is decided.
+3. **The fast check in every write, the full check in tests.** Each solid is checked at
+   `Level::Fast` when it is built; `Level::Full` runs in the gate's tests on shapes it
+   checks within their time, and on blades and scrolls in tests ignored by default, run by
+   hand, as the DRAWEXE tests are.
