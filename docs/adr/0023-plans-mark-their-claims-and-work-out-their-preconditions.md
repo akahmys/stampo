@@ -169,6 +169,16 @@ limit, and the change went to the human after it was found. The human decided th
 adding a limit states which existing tests pass it, found by running the tests with the
 limit in place before the plan goes to the human (PLANNING.md §5). Enforced by nothing.
 
+## Amendment (2026-11-01, the fifteenth retrospective: a replacement at the limits)
+
+Q8's spikes measured arris on M1's shapes alone. W6's first unit then found, at the limits
+`stampino-brep` already held, that truck's surfaces of revolution converted for arris would
+take over an hour at 2¹⁶ faces, that a scroll at the limit of points could not be
+converted, and that arris's writer took 1556 s for 1024 blades; its plan went to the human
+twice more. The human decided that a spike or a plan weighing a replacement for a mechanism
+measures it at each limit the code it replaces holds, along the whole path the product
+takes it, before the decision goes to the human (PLANNING.md §3, §5). Enforced by nothing.
+
 ## Consequences
 
 Enforced by nothing; the next retrospective counts what slips through.

@@ -51,8 +51,11 @@ A spike is a throwaway prototype that answers an open question by measurement. T
 decides when one is due, and runs it only once the human approves its plan (§5) in the
 session (ADR-0023). It lives in `spikes/`, and is never imported by `crates/`. Its
 deliverables are a measurement report and the ADR built on it. It measures the failure
-the decision would prevent, not only a quantity that stands for it (ADR-0023). Enforced by
-**nothing**.
+the decision would prevent, not only a quantity that stands for it (ADR-0023). A spike
+weighing a replacement for a mechanism measures it at each limit the code it replaces holds
+(`grep -rn 'const MAX_\|const DEFAULT' crates/*/src`: a B-rep's faces, its solids, a
+profile's points, `ReadLimits::DEFAULT`), along the whole path the product takes it, built,
+checked and written, its time and memory stated (ADR-0023). Enforced by **nothing**.
 
 ## 4. Keeping it small
 
@@ -94,7 +97,9 @@ run at the largest input the readers accept (`ReadLimits::DEFAULT`) before the p
 to the human, and the plan states its time; a test at that size holds it where one is
 written, and otherwise **nothing** (ADR-0023). A plan that adds a limit states which
 existing tests pass it, found by running the tests with the limit in place before the plan
-goes to the human (ADR-0023). An ADR marks so too each claim it makes
+goes to the human (ADR-0023). A plan replacing a mechanism measures the replacement at the
+limits as a spike does (§3), unless its spike has, before it goes to the human (ADR-0023).
+An ADR marks so too each claim it makes
 about what its decision changes in an output (a file's bytes, an image, a hash). This section and the plan's bounds on a commit are enforced by **nothing**.
 
 Decisions go to `docs/adr/`, sequencing to ROADMAP.md. There is no standing plan file.
