@@ -161,6 +161,14 @@ decided that what running a library showed, past its documentation, is kept as a
 program's is, in `docs/tools/<name>.md`, read before a plan relies on it (PLANNING.md §6).
 The first library page, `docs/tools/truck.md`, holds six entries. Enforced by nothing.
 
+## Amendment (2026-10-31, M2's retrospective: a limit's tests)
+
+The limit of 2¹⁶ faces made an existing test, a revolution of 100 000 vertices checked for
+crossings in time, refused by its faces first; the plan had not looked for tests past the
+limit, and the change went to the human after it was found. The human decided that a plan
+adding a limit states which existing tests pass it, found by running the tests with the
+limit in place before the plan goes to the human (PLANNING.md §5). Enforced by nothing.
+
 ## Consequences
 
 Enforced by nothing; the next retrospective counts what slips through.
