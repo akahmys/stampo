@@ -95,3 +95,10 @@ a system library. The human decided:
   it passed.
 - CoreFoundation, through `core-foundation-sys`, is this record's exception for a system
   library. Enforced by **nothing**: no check lists the libraries a build links.
+
+## Amendment (2026-10-31, the design's text)
+
+ARCHITECTURE.md §2 still said that brodo was pinned by `rev` after the release-tag amendment
+above; the human asked for it to be corrected. It now says brodo is pinned by its release
+tag, `Cargo.lock` holding the commit, as CODING.md Rule 13 and `TAG_PINNED` have it. No
+rule or check changed.
