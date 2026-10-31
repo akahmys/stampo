@@ -29,3 +29,22 @@ human accepted (ADR-0007). Each entry names the version it was seen on and where
   cylinders", and `cut` calls `cut_many` with one tool; `cut` all the same cut faces fitted
   through points (0.9.1, 2026-10-31, the same report). What `cut_many` does with several
   free-form tools was not run.
+
+## Building a solid
+
+- A solid is built from faces given outright: `Builder::assemble` of vertices, edges with
+  their curves, and faces with their surfaces, each use of an edge with its pcurve, then
+  `ops::build`, which checks the body at `Level::Full` in every build, or
+  `Builder::finish` and `check::check` at the level asked. arris computes no pcurve in the
+  builder; `geom::pcurve_on` gives one on any surface, exact where it can and a NURBS fitted
+  otherwise (0.9.1, 2026-10-31, [Q8's report](../../spikes/q8-arris-write/REPORT.md)).
+- stampino-brep's solids, W1 to W5, rebuilt so from truck's geometry, a revolution as
+  `NurbsSurface::revolution`, are valid to OpenCASCADE, of truck's volume and with every
+  face where its name says. `Level::Full` took 136 s for a blade of 42 fitted faces and
+  368 s for M1's outer scroll; `Level::Fast`, 0.01 s, and the same bodies, byte for byte
+  in STEP. Fitting the pcurves on fitted faces took about 8 s a blade or scroll, and
+  `measure::mass_properties` on rational surfaces of revolution tens of seconds (0.9.1,
+  2026-10-31, the same report).
+- `step::write` names every face `''` and has no option to name one; it writes a model's
+  bodies in order and each body's faces in `Model::faces`' order, which is the order of the
+  faces given to `assemble` (0.9.1, 2026-10-31, the same report).

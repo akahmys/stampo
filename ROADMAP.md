@@ -9,7 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q7's second spike (`spikes/q7-arris/REPORT.md`): arris 0.9.1 cuts M1's volute
+- **Done**: Q8's spike (`spikes/q8-arris-write/REPORT.md`): every kind of solid W1 to W5
+  build, rebuilt in arris from truck's curves and surfaces, is valid to OpenCASCADE, of
+  truck's volume, its 247 faces each where its name says, and the same bytes in two
+  processes; the volute cut from them in arris is Q7's. arris's full check took 136 s a
+  blade and 368 s a scroll, its fast check the same bodies in 0.01 s; fitting pcurves on
+  fitted faces 6 to 9 s, where truck builds them in 0.002 to 0.012 s (2026-10-31).
+  Before it, Q7's second spike (`spikes/q7-arris/REPORT.md`): arris 0.9.1 cuts M1's volute
   from the STEP stampino writes, the outer scroll less the passage, then less the room, one
   solid of 50 faces in 24.7 s and 5.4 s, valid to OpenCASCADE with no free boundary, of the
   volume its `bcut` gives, 40 209.4; the overhang, the room, the box and the control too.
@@ -157,8 +163,9 @@ History is in git.
   (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
-- **Next**: W6, the difference, once the human chooses how arris builds it: the difference
-  alone through STEP, truck writing the operands, or arris as the writer (Q7, §3).
+- **Next**: W6, the difference, once the human chooses, from Q7's and Q8's spikes, how
+  arris builds it: the difference alone through STEP, truck writing the operands, or arris
+  as the writer (§3), recorded in ADR-0030.
   M1's impeller and the volute's two scrolls are written already.
   - A revolution leaving the axis at a cone's apex is refused, not built: truck writes the
     apex's faces with a point for an edge, and OpenCASCADE reads them short (ADR-0030). The
@@ -223,7 +230,7 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 1 (at most 5)
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 
@@ -310,6 +317,7 @@ implementation (PLANNING.md §2).
 | :--- | :--- | :--- | :--- |
 | Q3 | After which operations is the SDF redistanced? | a policy per kind of operation | a spike, before offset and smoothing |
 | Q7 | How is a difference of B-reps built, M1's volute a scroll less a scroll and a cylinder? | not truck-shapeops 0.4.0 as released (spike Q7); arris 0.9.1 cuts it from stampino's STEP, valid and reproducible (spike Q7, arris); whether arris cuts alone through STEP or writes every B-rep is the human's | the human's choice, then an ADR, before W6 |
+| Q8 | Can stampino-brep's B-reps be built in arris? | as geometry, yes: W1 to W5 rebuilt from truck's, valid, of its volume, named, reproducible; at arris's cost, its full check minutes a scroll, its fast check not, pcurves fitted seconds (spike Q8) | the human's choice with Q7's, then ADR-0030 |
 
 Q7's survey (2026-10-30, crates.io's search and each crate's licence on crates.io, then its
 README alone, its source not read; the forbidden list checked): crates with Booleans of
@@ -339,6 +347,7 @@ of scope, not measurement, and are in §4.
 | :--- | :--- | :--- |
 | Q7 (`spikes/q7-truck-boolean`) | truck-shapeops on M1's volute, a box and a control | Q7 in part: not truck-shapeops as released |
 | Q7 (`spikes/q7-arris`) | arris on the same, from stampino's STEP | Q7 in part: arris cuts the volute; how it joins stampino-brep open |
+| Q8 (`spikes/q8-arris-write`) | W1 to W5's solids rebuilt in arris from truck's geometry | Q8 as geometry; its cost in arris |
 
 ## 4. Administrative items still open
 
