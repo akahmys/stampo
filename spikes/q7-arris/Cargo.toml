@@ -1,0 +1,20 @@
+[package]
+name = "q7-arris"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
+# arris 0.9.1 (MIT OR Apache-2.0, its licence files read first, AGENTS.md S1), its default
+# feature `serde` left out; `cargo deny check` under stampino's deny.toml finds it ok, and it
+# brings no C (measured 2026-10-31).
+[workspace]
+
+[dependencies]
+stampino = { path = "../../crates/stampino" }
+stampino-param = { path = "../../crates/stampino-param" }
+stampino-brep = { path = "../../crates/stampino-brep" }
+arris = { version = "=0.9.1", default-features = false }
+
+[profile.release]
+debug = false

@@ -62,3 +62,15 @@ OpenCASCADE (LGPL-2.1) may not.
 - S3 joined the section (ADR-0008).
 
 Shown to fire: with a list naming a crate in `Cargo.lock`, `--check` failed on its lines.
+
+## Amendment (2026-10-31, a dependency's provenance)
+
+arris 0.9.1, measured for Q7 (`spikes/q7-arris`), is MIT OR Apache-2.0, on `deny.toml`'s
+allow-list; its PROVENANCE.md and README say its authors read OpenCASCADE's source
+(LGPL-2.1), and truck's, monstertruck's and Fornjot's, for their algorithms and failures, and
+reimplemented them with no code, comment or identifier carried over and no line-by-line
+translation. The rule keeps copyleft code from reaching stampino through what its agent
+reads; whether a permissively licensed dependency whose authors studied copyleft code may
+be taken was the human's to decide. The human accepted arris on its stated provenance
+(2026-10-31). A dependency's provenance statement is read with its licence; one saying it
+translated or copied copyleft code goes to the human.

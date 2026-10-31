@@ -9,7 +9,14 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M2's retrospective, the fourteenth (PLANNING.md §7): a unit's commit
+- **Done**: Q7's second spike (`spikes/q7-arris/REPORT.md`): arris 0.9.1 cuts M1's volute
+  from the STEP stampino writes, the outer scroll less the passage, then less the room, one
+  solid of 50 faces in 24.7 s and 5.4 s, valid to OpenCASCADE with no free boundary, of the
+  volume its `bcut` gives, 40 209.4; the overhang, the room, the box and the control too.
+  The result is the same bytes in two processes, and a cut made again from its operands the
+  same. The human accepted arris's provenance, its authors having studied OpenCASCADE's
+  source (ADR-0007, amended); `docs/tools/arris.md` holds what it showed (2026-10-31).
+  Before it, M2's retrospective, the fourteenth (PLANNING.md §7): a unit's commit
   rewriting the Done entry must change the count of units, which three units had not
   (ADR-0004); a break only the memory catches is said so in its spec (ADR-0022); a plan
   adding a limit names the tests past it (ADR-0023); T10's ways in include what takes a
@@ -150,8 +157,8 @@ History is in git.
   (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
-- **Next**: W6, the difference, waits on Q7 (§3), arris first. Q7: the survey (§3) names arris
-  first, a spike measuring it on M1's volute put to the human before it runs.
+- **Next**: W6, the difference, once the human chooses how arris builds it: the difference
+  alone through STEP, truck writing the operands, or arris as the writer (Q7, §3).
   M1's impeller and the volute's two scrolls are written already.
   - A revolution leaving the axis at a cone's apex is refused, not built: truck writes the
     apex's faces with a point for an edge, and OpenCASCADE reads them short (ADR-0030). The
@@ -216,7 +223,7 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 
@@ -302,7 +309,7 @@ implementation (PLANNING.md §2).
 | # | Question | Current proposal | Answered by |
 | :--- | :--- | :--- | :--- |
 | Q3 | After which operations is the SDF redistanced? | a policy per kind of operation | a spike, before offset and smoothing |
-| Q7 | How is a difference of B-reps built, M1's volute a scroll less a scroll and a cylinder? | not truck-shapeops 0.4.0 as released (spike Q7); the survey below names candidates to measure | a spike, before W6 |
+| Q7 | How is a difference of B-reps built, M1's volute a scroll less a scroll and a cylinder? | not truck-shapeops 0.4.0 as released (spike Q7); arris 0.9.1 cuts it from stampino's STEP, valid and reproducible (spike Q7, arris); whether arris cuts alone through STEP or writes every B-rep is the human's | the human's choice, then an ADR, before W6 |
 
 Q7's survey (2026-10-30, crates.io's search and each crate's licence on crates.io, then its
 README alone, its source not read; the forbidden list checked): crates with Booleans of
@@ -331,6 +338,7 @@ of scope, not measurement, and are in §4.
 | Spike | What | Answers |
 | :--- | :--- | :--- |
 | Q7 (`spikes/q7-truck-boolean`) | truck-shapeops on M1's volute, a box and a control | Q7 in part: not truck-shapeops as released |
+| Q7 (`spikes/q7-arris`) | arris on the same, from stampino's STEP | Q7 in part: arris cuts the volute; how it joins stampino-brep open |
 
 ## 4. Administrative items still open
 
