@@ -109,7 +109,9 @@ Decisions go to `docs/adr/`, sequencing to ROADMAP.md. There is no standing plan
 An edit made of several replacements runs through `scripts/audit/edit_all.py`, which
 writes nothing unless every replacement occurs exactly once at its turn (ADR-0022), so
 that no edit stops halfway; `edit_all.py -` takes the spec from standard input, a Python
-literal of (file, old, new) tuples that a heredoc holds unescaped. Enforced by the tool;
+literal of (file, old, new) tuples that a heredoc holds unescaped. Its paths are its own
+tree's: run from outside it, it refuses, so that a copy is edited by the copy's own
+script. Enforced by the tool;
 that it is used, by `scripts/hooks/claude_guard.py` against `sed -i` and `perl -i` on the
 repository's files, and otherwise by **nothing**.
 

@@ -27,7 +27,10 @@ than `memory` (ADR-0022, M2's retrospective). For each break, in order:
 5. The tests that failed are read from the output (`test <name> ... FAILED`, and a build
    that failed as `<build>`), and set against `expect`: every expected test must be among
    them, its failure (the output between `---- <name> stdout ----` and the next such line,
-   or the whole output for `<build>`) holding its text. An expected test the output never
+   or the whole output for `<build>`) holding its text. An assertion's `right:` line, the
+   value the test expected, which it shows whatever the test got, is left out of a failure
+   before its text is looked for: a test asserting with `assert_eq!` puts what it got on
+   the left (ADR-0022). An expected test the output never
    names, run or failed, is reported as such, a name misspelt or a test not run, rather
    than as passing. A failure not expected is reported, not refused.
 
@@ -57,6 +60,7 @@ MEMORY = 2.0
 QUIET = {"-q", "--quiet"}
 BUILD = re.compile(r"^error\[E\d+\]|^error: could not compile", re.MULTILINE)
 STDOUT = re.compile(r"^---- (.+?) stdout ----$", re.MULTILINE)
+EXPECTED = re.compile(r"^\s*right: .*$", re.MULTILINE)
 
 
 def failures(output: str) -> set[str]:
@@ -145,7 +149,7 @@ def run(spec: dict) -> list[str]:
         if test not in failed:
             problems.append(f"expected to fail, but passed: {test}")
             continue
-        texts = [output] if test == "<build>" else found.get(test, [])
+        texts = [output] if test == "<build>" else [EXPECTED.sub("", t) for t in found.get(test, [])]
         if not any(shows in t for t in texts):
             at = "; ".join(where(t) for t in texts) or "no report"
             problems.append(f"{test} failed, but not showing `{shows}`: {at}")

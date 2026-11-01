@@ -26,7 +26,7 @@ grep -E '^echo "\[' scripts/audit/verify_compliance.sh
 | Step | Rules |
 | :--- | :--- |
 | Toolchain: `rust-version`, `rust-toolchain.toml` and the running `rustc` agree | — |
-| `scripts/audit/workspace.py`: members, lint inheritance, layer order, git pins, version, dependency inheritance, no exact `=` version, `rustflags`, the fuzzer's reach | 4, 11, 13, 19, 20, L1, V1, V3, T6 |
+| `scripts/audit/workspace.py`: members, lint inheritance, layer order, git pins, version, dependency inheritance, no exact `=` version, `rustflags`, the fuzzer's reach, the fuzz lock files current | 4, 11, 13, 19, 20, L1, V1, V3, T6 |
 | `cargo clippy --workspace --all-targets -- -D warnings`, with the lints in `Cargo.toml` and the bans in `clippy.toml` | 1, 6, 7, 9, 10, 16, 17, 18, 19 |
 | clippy's panic lints over `--lib --bins`, filtered by `scripts/audit/lint_filter.py` | 2 |
 | `scripts/audit/source.py`: asserts, recursion and the lints an exception names, in production code | 2, 15, 18, 19 |
@@ -56,7 +56,8 @@ included; `workspace.py` fails on it.
 **A step that finds nothing must be shown to find something.** After changing a check,
 break the rule once and watch the step fail (TESTING.md T3). A test's breaks run through
 `scripts/audit/break_once.py`, which refuses a break that does not apply, checks that each
-expected test is named in the output and fails showing the text its spec names, fails a
+expected test is named in the output and fails showing the text its spec names, not only
+on an assertion's `right:` line, fails a
 run holding more memory than its spec allows, or, for a break its spec says only the memory
 catches, one holding no more, and checks that each file is restored.
 

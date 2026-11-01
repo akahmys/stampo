@@ -76,3 +76,12 @@ as `fuzz/accepted`, a crate and workspace of its own, since a target's crate lin
 libFuzzer's `main`: it reads each file as its target does and prints how many are
 accepted. That it reads as its target does, nothing checks; it gave M2's round's counts,
 145 of 12 079, 3941 of 6356 and 17 of 4014 (2026-10-31).
+
+## Amendment (2026-11-01, the sixteenth retrospective: the fuzz lock files)
+
+`fuzz/accepted/Cargo.lock` went without arris from W6's first unit to its third: no build
+in the gate makes it, and no check found it stale. The human decided (2026-11-01) that
+`scripts/audit/workspace.py` runs `cargo metadata --locked --offline` on `fuzz/Cargo.toml`
+and `fuzz/accepted/Cargo.toml`, failing on a lock that does not hold what its manifest
+resolves to. Both pass on the present tree; with arris taken out of
+`fuzz/accepted/Cargo.lock`, the check failed (2026-11-01).

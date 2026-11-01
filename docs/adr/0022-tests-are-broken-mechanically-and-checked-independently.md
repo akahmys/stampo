@@ -121,6 +121,24 @@ more than its `memory`, and one holding no more is a mismatch. The break above t
 as expected (2026-10-31). Four cases in `scripts/audit/selftest.py`, fourteen in all; with
 the check removed, the self-test failed.
 
+## Amendment (2026-11-01, the sixteenth retrospective: the expected value, a copy's edits)
+
+W6's difference unit broke its limit on the faces cut, and `break_once.py` reported the
+test failing where expected; run again by hand, the test had failed on arris refusing the
+cut, its expected `TooManyToCut` shown only on the assertion's `right:` line, which shows
+the value expected whatever the test got. The human decided (2026-11-01) that a failure's
+`right:` lines are left out before its text is looked for, a test asserting with
+`assert_eq!` putting what it got on the left; the same break is then a mismatch. One case
+in `scripts/audit/selftest.py`, fifteen in all; with the lines kept, the self-test failed.
+
+The fifteenth retrospective's break of `timed.py`, meant for a copy, was written into the
+repository by the repository's `edit_all.py`, which resolves paths from its own tree. The
+human decided (2026-11-01) that `edit_all.py` run from outside its tree refuses and writes
+nothing. One case in the self-test, five in all; with the check removed, it failed.
+Measured with the whole gate on a copy of the tree with all three of M2's retrospective's
+changes, the sixteenth retrospective's, it passed, finding nothing on the present code
+(2026-11-01).
+
 ## Consequences
 
 A break is described before it is run, so one its test cannot catch shows as a mismatch

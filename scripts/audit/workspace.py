@@ -26,6 +26,9 @@
    build could not resolve it beside another library asking the same crate by a range;
    `Cargo.lock` holds the versions (Rule 20, ADR-0005). `fuzz/` and `spikes/`, which no
    user builds, are not read.
+10. `fuzz/Cargo.lock` and `fuzz/accepted/Cargo.lock` hold what their manifests resolve to,
+   by `cargo metadata --locked --offline` on each: no build in the gate makes either, so a
+   lock left without a crate the workspace has gained is otherwise found by no check (T6).
 """
 
 import json
@@ -194,8 +197,27 @@ def exact_pins() -> list[str]:
             "Cargo.lock holds the version (Rule 20)" for name in names]
 
 
+FUZZ_MANIFESTS = ("fuzz/Cargo.toml", "fuzz/accepted/Cargo.toml")
+
+
+def fuzz_locks() -> list[str]:
+    """Each fuzz manifest whose lock file does not hold what it resolves to."""
+    out = []
+    for manifest in FUZZ_MANIFESTS:
+        run = subprocess.run(
+            ["cargo", "metadata", "--locked", "--offline", "--format-version", "1",
+             "--manifest-path", manifest],
+            cwd=ROOT, capture_output=True, text=True,
+        )
+        if run.returncode != 0:
+            out.append(f"  {manifest}: its Cargo.lock is not current; refresh it with "
+                       f"`cargo metadata --offline --manifest-path {manifest}` (T6)")
+    return out
+
+
 def main() -> int:
-    failures = release_table() + cargo_config() + fuzzer() + git_pins() + exact_pins()
+    failures = release_table() + cargo_config() + fuzzer() + git_pins() + exact_pins() \
+        + fuzz_locks()
     for pkg in metadata()["packages"]:
         failures += check_package(pkg)
     if failures:

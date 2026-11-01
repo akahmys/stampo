@@ -12,7 +12,9 @@ written and the ones that failed are named. Otherwise every file changed is writ
                             heredoc can hold text of many lines unescaped. It is read by
                             `ast.literal_eval`: no code in it runs.
 
-An edit that stops halfway, some files written and some not, is what this prevents.
+An edit that stops halfway, some files written and some not, is what this prevents. Run
+from a directory outside the tree it sits in, it refuses and writes nothing: the paths are
+that tree's, so a copy's own script edits the copy (ADR-0022).
 """
 
 import ast
@@ -57,6 +59,10 @@ def main() -> int:
         print("usage: edit_all.py SPEC.json | edit_all.py - (a Python literal on stdin)",
               file=sys.stderr)
         return 2
+    if not Path.cwd().resolve().is_relative_to(ROOT):
+        print(f"  REFUSED: run from {Path.cwd()}, outside {ROOT}, the tree this script writes "
+              "into; run that tree's own edit_all.py\nnothing written")
+        return 1
     try:
         if sys.argv[1] == "-":
             spec = parse_literal(sys.stdin.read())

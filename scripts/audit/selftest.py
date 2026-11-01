@@ -252,13 +252,13 @@ def claude_guard_cases() -> list:
     return failures
 
 
-EDIT_ALL_CASES = 4
+EDIT_ALL_CASES = 5
 
 
 def edit_all_cases() -> list:
     """`edit_all.py` (ADR-0022) in a scratch tree: a spec on stdin applies whole, one
-    replacement that does not apply leaves every file as it was, and a literal with code in
-    it is refused, not run."""
+    replacement that does not apply leaves every file as it was, a literal with code in
+    it is refused, not run, and a run from outside the tree it writes into is refused."""
     sys.path.insert(0, str(ROOT / "scripts" / "audit"))
     import edit_all  # noqa: E402
 
@@ -281,17 +281,22 @@ def edit_all_cases() -> list:
                 failures.append(f"edit_all: {text!r} was taken as a spec")
             except (ValueError, SyntaxError):
                 pass
+        run = subprocess.run([sys.executable, str(ROOT / "scripts" / "audit" / "edit_all.py"), "-"],
+                             cwd=tmp, input='[("a.md", "1", "one")]', capture_output=True, text=True)
+        if run.returncode != 1 or "outside" not in run.stdout or (root / "a.md").read_text() != "1\n2\n":
+            failures.append("edit_all: run from outside the tree it writes into, it was not refused")
     return failures
 
 
-BREAK_ONCE_CASES = 14
+BREAK_ONCE_CASES = 15
 
 
 def break_once_cases() -> list:
     """`break_once.py` (ADR-0022) on a scratch file, with commands whose output is known: a
     quiet command is refused unrun, as is an `expect` naming no text, an output naming no
     test is unreadable, a named failure showing its text is read, and an expected test that
-    passed, or failed elsewhere or with no report, or is never named, or a run past its
+    passed, or failed elsewhere or with no report, or showing its text only as the value an
+    assertion expected, or is never named, or a run past its
     memory, is a mismatch, as is a memory that is not a number; a break failing by memory
     alone must pass it, with nothing expected of a test."""
     sys.path.insert(0, str(ROOT / "scripts" / "audit"))
@@ -314,6 +319,7 @@ def break_once_cases() -> list:
             (["true"], {"t": "boom"}, "unreadable"),
             (["printf", report + "boom\n"], {"t": "boom"}, None),
             (["printf", report + "unwrap\n"], {"t": "boom"}, "not showing"),
+            (["printf", report + "  left: bang\n right: boom\n"], {"t": "boom"}, "not showing"),
             (["printf", "test t ... FAILED\n"], {"t": "boom"}, "no report"),
             (["printf", "test t ... ok\n"], {"t": "boom"}, "passed"),
             (["printf", "test t ... ok\n"], {}, None, 1e-9, True),
