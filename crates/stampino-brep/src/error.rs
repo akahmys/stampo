@@ -72,15 +72,6 @@ pub enum BrepError {
         /// What the polygon does.
         problem: ProfileProblem,
     },
-    /// truck refused a solid: never given, no solid being built by truck, and taken out
-    /// with truck (ADR-0030).
-    #[error("node {node}: {source}")]
-    Topology {
-        /// The node.
-        node: NodeId,
-        /// truck's error.
-        source: truck_modeling::errors::Error,
-    },
     /// arris refused the node's solid: its geometry, its assembly, or its fast check.
     #[error("node {node}: arris refused its solid: {message}")]
     Kernel {

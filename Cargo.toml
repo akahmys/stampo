@@ -31,15 +31,8 @@ serde_json = "1.0.151"
 sha2 = "0.11.0"
 rayon = "1.12.0"
 png = "0.18.1"
-# B-reps and their STEP (ADR-0030). truck-stepio's reading and derive macros are left out:
-# stampino-brep only writes with it. truck-meshalgo checks the B-reps in tests alone, without
-# `vtk`, which brings lzma-sys, which compiles C (ADR-0005).
-truck-modeling = "0.6.0"
-truck-stepio = { version = "0.3.0", default-features = false }
-truck-meshalgo = { version = "0.4.0", default-features = false, features = ["tessellation", "analyzers"] }
 # B-reps built and written by arris (ADR-0030), the version its spikes measured, Cargo.lock
-# holding it; its default feature `serde` left out. truck builds the scroll until a unit
-# moves it.
+# holding it; its default feature `serde` left out.
 arris = { version = "0.9.1", default-features = false }
 
 # Every member declares `[lints] workspace = true`; the audit fails one that does not.

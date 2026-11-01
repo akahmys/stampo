@@ -34,7 +34,7 @@ data for making the part: a mesh, and a B-rep.
 | :--- | :--- | :--- |
 | `stampino-param` | Shape graphs: node definitions, canonicalization and serialization, representability flags, templates (§4) | nothing but `serde`, `serde_json`, `sha2` and `thiserror` |
 | `stampino` | Evaluating shape graphs: SDFs, Booleans, meshing, slicing, manufacturability checks, the source-node field (§5) | `stampino-param`, brodo |
-| `stampino-brep` | Shape graph → B-rep → STEP, and STEP → its triangulation grouped by face (§6) | `stampino-param`, `stampino`, whose evaluators give the shapes' points, arris, and truck's crates, which only `BrepError::Topology` names, until a unit takes them out (ADR-0030); OpenCASCADE run as a program, not linked |
+| `stampino-brep` | Shape graph → B-rep → STEP, and STEP → its triangulation grouped by face (§6) | `stampino-param`, `stampino`, whose evaluators give the shapes' points, and arris (ADR-0030); OpenCASCADE run as a program, not linked |
 
 The dependency order between crates is CODING.md Rule 11, listed in
 `scripts/audit/project.py`.

@@ -376,3 +376,12 @@ of one span one closed edge, and the sides' `f<k>` change with them. Checked by 
 report leaving one pair of faces, f0 against f1, undecided, and a cubic loop of one span
 turned half a turn in 0.20 s; the load rose to 9.47 by the end. `BrepError::Topology`,
 which no solid gives now, stays until truck is taken out.
+
+## Amendment (2026-11-01, truck taken out)
+
+truck left the workspace, as decision 1 of the amendment of 2026-10-31 staged it:
+truck-modeling, truck-stepio and truck-meshalgo, `BrepError::Topology`, which no solid gave
+any more, and `deny.toml`'s two exceptions for truck's base (ADR-0005, amended). The human
+approved it (2026-11-01). `docs/tools/truck.md` stays, the record of the spikes that still
+build with truck. `fuzz/accepted/Cargo.lock`, which no build in the gate refreshes, was
+found without arris since the first unit, and was refreshed with it.

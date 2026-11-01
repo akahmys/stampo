@@ -10,13 +10,8 @@ publish.workspace = true
 [dependencies]
 stampino-param.workspace = true
 stampino.workspace = true
-truck-modeling.workspace = true
-truck-stepio.workspace = true
 thiserror.workspace = true
 arris.workspace = true
-
-[dev-dependencies]
-truck-meshalgo.workspace = true
 
 [lints]
 workspace = true

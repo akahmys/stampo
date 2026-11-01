@@ -9,7 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: W6's second unit, the scroll in arris (ADR-0030): its sides are patches fitted
+- **Done**: W6's third unit, truck taken out (ADR-0030, ADR-0005): truck's three crates,
+  `BrepError::Topology` and `deny.toml`'s two advisory exceptions leave, CoreFoundation
+  with chrono; `stampino-brep`'s normal dependencies fall from 122 to 70 (2026-11-01).
+  `fuzz/accepted/Cargo.lock`, stale since the first unit, is refreshed.
+  Before it, W6's second unit, the scroll in arris (ADR-0030): its sides are patches fitted
   through its points and its ends planes on their edges, built in arris with no truck
   solid; a full turn is no longer cut at its half nor a curve of one span in two, so that a
   circle's full turn is four faces, not eight. M1's outer scroll and a circle's full turn
@@ -192,8 +196,7 @@ History is in git.
   (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
-- **Next**: truck taken out of the workspace with its `deny.toml` exceptions and
-  `BrepError::Topology`, a rule change of its own, then the difference (ADR-0030).
+- **Next**: the difference (ADR-0030).
   - Open: what writing costs. arris's STEP writer integrates each solid's volume, about
     1.4 s a blade, so that 1024 blades, the most a B-rep is built of, took 1556 s and
     2.69 GB to write (2026-10-31), and a scroll of 2¹⁶ faces 555 s (2026-11-01): a writer of stampino's own, or lower limits, for the
@@ -268,7 +271,9 @@ History is in git.
   - The retrospective's break of `timed.py`, meant for a copy of the tree, was written into
     the repository, `edit_all.py` resolving paths from the repository's root, as R2's was;
     it was undone at once and made with the copy's own `edit_all.py`.
-- **Units since the last retrospective**: 1 (at most 5)
+  - `fuzz/accepted/Cargo.lock` went without arris from W6's first unit to its third: no
+    build in the gate refreshes it, and no check finds it stale.
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 

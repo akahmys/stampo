@@ -103,3 +103,15 @@ above; the human asked for it to be corrected. It now says brodo is pinned by it
 tag, `Cargo.lock` holding the commit, as CODING.md Rule 13 and `TAG_PINNED` have it. No
 rule or check changed. The fifteenth retrospective found the cause, the fact stated in two
 homes, and the human decided (2026-11-01) that ARCHITECTURE.md links Rule 13 instead.
+
+## Amendment (2026-11-01, truck taken out)
+
+With every solid built and written by arris (ADR-0030), truck left the workspace, and with
+it the two advisory exceptions of the truck amendment above, `deny.toml`'s `ignore` now
+empty, and CoreFoundation's, chrono no longer in the tree. Measured before the human
+approved it (2026-11-01, the whole gate on a copy of the tree with the change applied):
+`cargo deny check` passes its advisories, bans, licences and sources, every test passes,
+1.80 GB held at most, and only Rule 14's check of the hooks fails, the copy having no git;
+`stampino-brep`'s normal dependencies fall from 122 to 70. The check fires: truck-modeling
+added back once on a copy, `cargo deny check advisories` fails on RUSTSEC-2026-0196 and
+RUSTSEC-2024-0370.
