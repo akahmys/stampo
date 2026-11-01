@@ -112,6 +112,30 @@ B-rep, where the faces had no bound, was reviewed after. The human decided that 
 in include each public function taking what a reader returns: a graph read, evaluated,
 written as a B-rep or as STL. Held by review and each milestone's checklist.
 
+## Amendment (2026-11-02, W6's writing reviewed)
+
+W6 built every solid in arris, cut differences and wrote STEP with arris's writer, after
+writing's review; the passes were applied again to `stampino_brep::brep`, measured in the
+dev profile on a quiet machine by `scripts/audit/timed.py`.
+
+A difference's shapes had at most 200 faces, but each difference node is cut on its own:
+one difference of two scrolls of a 24-gon was cut in 19.8 s, three in a union in 62.0 s
+(2026-11-02), so that 1024, the most solids, would take hours, and at 200 faces each,
+about 235 s a cut, days. The human decided (2026-11-02) that the shapes of a B-rep's
+differences have at most 200 faces between them, each difference's once however often it
+is copied, counted before any is built (`BrepError::TooManyToCut`). Its test, three
+differences of 70 faces each, is refused before any cut; with the count removed, arris
+refused the first cut and the test failed.
+
+The review's 2.8 s and 0.74 GB at 2¹⁶ faces were truck's. arris's writer integrates each
+shell's volume to tell an outer shell from a void, even for a solid of one shell (its
+`arris_check::lumps`, read in source): 1024 blades were written in 1556 s and 2.69 GB
+(2026-10-31), a scroll of 2¹⁶ faces in 555 s (2026-11-01). The human decided (2026-11-02)
+that this cost, bounded by the limits, is recorded and kept, the limits unchanged; a
+writer of stampino's own, or lower limits, would be its own decision.
+
+Measured and not a finding: arris is built without its default features.
+
 ## Consequences
 
 Once accepted: ROADMAP.md's milestones carry the item, and option c's check, if chosen,

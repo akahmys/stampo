@@ -9,7 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the sixteenth retrospective, M2's closing one (PLANNING.md §7): a T3 break's
+- **Done**: W6's writing reviewed at the input boundary (M2, TESTING.md T10; ADR-0024,
+  amended): each difference is cut on its own, one in 19.8 s and three in 62.0 s, so a
+  B-rep's differences now have at most 200 faces between them, counted before any is
+  built (`BrepError::TooManyToCut`); arris's writing, 1556 s and 2.69 GB for 1024
+  blades, is recorded and kept, the limits unchanged (2026-11-02).
+  Before it, the sixteenth retrospective, M2's closing one (PLANNING.md §7): a T3 break's
   expected text no longer counts on an assertion's `right:` line, the value the test
   expected, and `edit_all.py` run from outside its tree refuses (ADR-0022); the gate fails
   a stale `fuzz/` or `fuzz/accepted/` lock file (ADR-0006), each amended (2026-11-01). No
@@ -209,12 +214,8 @@ History is in git.
   (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
-- **Next**: M2's acceptance, and its version (TESTING.md V2).
-  - Open: what writing costs. arris's STEP writer integrates each solid's volume, about
-    1.4 s a blade, so that 1024 blades, the most a B-rep is built of, took 1556 s and
-    2.69 GB to write (2026-10-31), and a scroll of 2¹⁶ faces 555 s (2026-11-01): a writer of stampino's own, or lower limits, for the
-    human (ADR-0030).
-  M1's impeller and the volute's two scrolls are written already.
+- **Next**: M2's acceptance: M1's two parts' graphs checked in, each written as STEP and
+  read back through OpenCASCADE by a test run by hand; then its version (TESTING.md V2).
   - A revolution leaving the axis at a cone's apex is refused, not built: truck writes the
     apex's faces with a point for an edge, and OpenCASCADE reads them short (ADR-0030). The
   representability flags moved to M3, with the first SDF-only node (ADR-0013).
@@ -281,7 +282,7 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 

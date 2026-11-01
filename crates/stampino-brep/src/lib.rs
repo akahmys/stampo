@@ -36,10 +36,13 @@ mod vector;
 pub use error::{BrepError, ReadError};
 pub use read::{Names, Part, ReadLimits, Reader, Triangulation, read, take};
 
+use std::collections::BTreeSet;
+
 use arris::topo::{Body, Model};
 use stampino::Unit;
 use stampino_param::{Graph, Node, NodeId, Profile, Value, graph_hash};
 
+use crate::instance::Instance;
 use crate::kernel::Spec;
 
 /// A solid and the name of each of its faces: the shape node it was made from and the face's
@@ -102,38 +105,19 @@ impl Brep {
 /// [`BrepError::Unsupported`] for a node not built as a B-rep yet, [`BrepError::TooMany`]
 /// past the most solids a B-rep is built of, [`BrepError::TooManyPoints`] past the most
 /// points its faces are fitted through, each node's once, and [`BrepError::TooManyFaces`]
-/// past the most faces, each instance's, and [`BrepError::TooManyToCut`] past the most faces a
-/// difference's shapes have between them, all counted before any is built, and the errors in
+/// past the most faces, each instance's, and [`BrepError::TooManyToCut`] past the most faces the
+/// shapes of its differences have between them, each difference's once, all counted before
+/// any is built, and the errors in
 /// evaluating its geometry, fitting its faces and joining them as a solid, and arris's
 /// refusal of a solid, [`BrepError::Kernel`], each naming the node.
 pub fn brep(graph: &Graph, root: NodeId, unit: Unit) -> Result<Brep, BrepError> {
     // 1 mm is 1e-3 m: the factor is exactly 1 for the millimetre.
     let scale = unit.metres() * 1000.0;
     let instances = instance::instances(graph, root)?;
-    let (mut fitted, mut written): (usize, usize) = (0, 0);
-    let mut last = None;
-    for (node, _) in &instances {
-        let each = match last {
-            Some((id, each)) if id == *node => each,
-            _ => {
-                fitted = fitted.saturating_add(points(graph, *node)?);
-                if fitted > MAX_POINTS {
-                    return Err(BrepError::TooManyPoints { node: *node, limit: MAX_POINTS });
-                }
-                faces(graph, *node)?
-            }
-        };
-        last = Some((*node, each));
-        written = written.saturating_add(each);
-        if written > MAX_FACES {
-            return Err(BrepError::TooManyFaces { node: *node, limit: MAX_FACES });
-        }
-    }
+    counted(graph, &instances)?;
     let mut built: Option<(NodeId, Labelled)> = None;
-    let (mut model, mut bodies, mut faces, mut copy) =
-        (Model::default(), Vec::new(), Vec::new(), 0);
-    // A difference's faces are known once it is cut: those written are counted again.
-    written = 0;
+    let (mut model, mut bodies, mut faces, mut copy, mut written) =
+        (Model::default(), Vec::new(), Vec::new(), 0, 0_usize);
     for (node, bits) in instances {
         let base = match built {
             Some((id, ref spec)) if id == node => spec,
@@ -143,6 +127,7 @@ pub fn brep(graph: &Graph, root: NodeId, unit: Unit) -> Result<Brep, BrepError> 
             }
         };
         let body = base.0.turned(node, f64::from_bits(bits))?.build(node, &mut model)?;
+        // A difference's faces are known once it is cut: those written are counted again.
         written = written.saturating_add(base.0.faces.len());
         if written > MAX_FACES {
             return Err(BrepError::TooManyFaces { node, limit: MAX_FACES });
@@ -156,6 +141,47 @@ pub fn brep(graph: &Graph, root: NodeId, unit: Unit) -> Result<Brep, BrepError> 
     }
     let name = graph_hash(graph, root)?.iter().map(|b| format!("{b:02x}")).collect();
     Ok(Brep { name, model, bodies, faces })
+}
+
+/// The points, faces and faces to cut of `instances`, counted before any is built: each
+/// node's points and faces to cut once, its faces once for each copy.
+///
+/// # Errors
+///
+/// [`BrepError::TooManyPoints`], [`BrepError::TooManyToCut`] and [`BrepError::TooManyFaces`]
+/// past their limits, naming the node that passes it, and the errors in counting a node.
+fn counted(graph: &Graph, instances: &BTreeSet<Instance>) -> Result<(), BrepError> {
+    let (mut fitted, mut written, mut cut): (usize, usize, usize) = (0, 0, 0);
+    let mut last = None;
+    for (node, _) in instances {
+        let each = match last {
+            Some((id, each)) if id == *node => each,
+            _ => {
+                fitted = fitted.saturating_add(points(graph, *node)?);
+                if fitted > MAX_POINTS {
+                    return Err(BrepError::TooManyPoints { node: *node, limit: MAX_POINTS });
+                }
+                let each = faces(graph, *node)?;
+                // Each difference is cut on its own: their shapes' faces are counted together.
+                if matches!(graph.get(*node)?, Node::Difference(_)) {
+                    cut = cut.saturating_add(each);
+                    if cut > difference::MAX_CUT {
+                        return Err(BrepError::TooManyToCut {
+                            node: *node,
+                            limit: difference::MAX_CUT,
+                        });
+                    }
+                }
+                each
+            }
+        };
+        last = Some((*node, each));
+        written = written.saturating_add(each);
+        if written > MAX_FACES {
+            return Err(BrepError::TooManyFaces { node: *node, limit: MAX_FACES });
+        }
+    }
+    Ok(())
 }
 
 /// The lengths `values` of `node`, multiplied by `scale`.

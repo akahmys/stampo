@@ -941,6 +941,23 @@ fn a_difference_past_its_faces_is_refused() {
     assert_eq!(refused, Some(BrepError::TooManyToCut { node: cut, limit: 200 }));
 }
 
+/// Three differences of two scrolls of a 33-gon, 70 faces each, are each within the limit
+/// and past it together: refused before any is cut, by the third, the last counted.
+#[test]
+fn differences_past_the_faces_together_are_refused() {
+    let mut graph = Graph::new();
+    let laws = || [Law::linear(46.0, 54.0), Law::linear(7.0, 12.0)];
+    let mut cuts = Vec::new();
+    for _ in 0..3 {
+        let outer = add_scroll(&mut graph, Profile::Polygon(gon(33, false)), laws(), PI);
+        let inner = add_scroll(&mut graph, Profile::Polygon(gon(33, false)), laws(), PI);
+        cuts.push(graph.add(Node::Difference(Difference::new(outer, inner))).unwrap());
+    }
+    let union = graph.add(Node::Union(Union::new(cuts.clone()))).unwrap();
+    let refused = brep(&graph, union, Unit::Millimetre).err();
+    assert_eq!(refused, Some(BrepError::TooManyToCut { node: cuts[2], limit: 200 }));
+}
+
 #[test]
 fn patterns_passing_the_limit_together_are_refused() {
     let (mut graph, root, _) = blade(0.7, Law::constant(1.0));

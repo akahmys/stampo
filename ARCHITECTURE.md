@@ -412,11 +412,12 @@ each a shape or a difference, any other operand refused by `BrepError::Unsupport
 naming the difference: each operand is built apart and checked fast, and arris cuts them.
 Each face keeps the name of the shape's face it is a piece of, found by its id where the
 cut left the face whole and by the cut's provenance where it made a piece, so that pieces
-of one face share its name. The shapes a difference is cut from have at most 200 faces
-between them, counted before any is built (`BrepError::TooManyToCut`, naming the
-difference), the cut's time growing near the square of its faces (ADR-0030); its own
-faces are counted against the B-rep's 2¹⁶ once it is cut. Any other node
-it reaches is refused by
+of one face share its name. The shapes a B-rep's differences are cut from have at most 200
+faces between them, each difference's once however often it is copied, counted before any
+is built (`BrepError::TooManyToCut`, naming the difference that passes it), a cut's time
+growing near the square of its faces and each difference cut on its own (ADR-0030,
+ADR-0024); its own faces are counted against the B-rep's 2¹⁶ once it is cut. Any other
+node it reaches is refused by
 `BrepError::Unsupported`, naming it, until it is built (ROADMAP.md, M2).
 
 `stampino-brep` also reads STEP, and is the only crate that reads or writes it (ADR-0018).

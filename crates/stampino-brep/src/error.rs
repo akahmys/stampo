@@ -48,13 +48,13 @@ pub enum BrepError {
         /// The most faces a B-rep is written with.
         limit: usize,
     },
-    /// The shapes a difference is cut from have more faces between them than a difference
-    /// is cut from, counted before any is built; the node is the difference.
-    #[error("node {node}: its operands have more than {limit} faces to cut")]
+    /// The shapes a B-rep's differences are cut from have more faces between them than the
+    /// most, counted before any is built; the node is the difference that passes it.
+    #[error("node {node}: the differences up to it have more than {limit} faces to cut")]
     TooManyToCut {
         /// The node.
         node: NodeId,
-        /// The most faces a difference's shapes have between them.
+        /// The most faces a B-rep's differences' shapes have between them.
         limit: usize,
     },
     /// The B-rep has more points to fit its faces through than it is built from, counted

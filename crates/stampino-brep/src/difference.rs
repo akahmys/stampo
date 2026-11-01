@@ -15,10 +15,13 @@ use crate::Labelled;
 use crate::error::BrepError;
 use crate::kernel::{self, Spec};
 
-/// The most faces the shapes a difference is cut from have between them: two scrolls of a
+/// The most faces the shapes a B-rep's differences are cut from have between them, each
+/// difference's counted once however often it is copied, since each is cut on its own: two
+/// scrolls of a
 /// 96-gon, 196 faces, were cut in 235 s, of a 48-gon, 98, in 65 s, of a 24-gon, 50, in
 /// 21 s, the time near the square of the faces (the dev profile, a quiet machine,
-/// 2026-11-01); M1's volute's three shapes have 55.
+/// 2026-11-01), and one, three and their union in 19.8 s and 62.0 s (2026-11-02); M1's
+/// volute's three shapes have 55.
 pub(crate) const MAX_CUT: usize = 200;
 
 /// The faces and the points of the shapes the difference `node` is cut from, each counted
