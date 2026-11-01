@@ -9,7 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: W6's fourth unit, the difference (ADR-0030): a difference is one solid, its
+- **Done**: the sixteenth retrospective, M2's closing one (PLANNING.md §7): a T3 break's
+  expected text no longer counts on an assertion's `right:` line, the value the test
+  expected, and `edit_all.py` run from outside its tree refuses (ADR-0022); the gate fails
+  a stale `fuzz/` or `fuzz/accepted/` lock file (ADR-0006), each amended (2026-11-01). No
+  refactoring: the matches listing each kind of node are exhaustive, no wildcard allowed,
+  not duplication.
+  Before it, W6's fourth unit, the difference (ADR-0030): a difference is one solid, its
   operands, each a shape or a difference, cut by arris, each face named after the operand's
   face it is a piece of; its shapes have at most 200 faces between them, counted before any
   is built (`BrepError::TooManyToCut`). The gate tests a tube, a slot cut from it and
@@ -203,7 +209,7 @@ History is in git.
   (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
-- **Next**: M2's retrospective and refactoring (PLANNING.md §7), then its acceptance.
+- **Next**: M2's acceptance, and its version (TESTING.md V2).
   - Open: what writing costs. arris's STEP writer integrates each solid's volume, about
     1.4 s a blade, so that 1024 blades, the most a B-rep is built of, took 1556 s and
     2.69 GB to write (2026-10-31), and a scroll of 2¹⁶ faces 555 s (2026-11-01): a writer of stampino's own, or lower limits, for the
@@ -275,12 +281,7 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - The retrospective's break of `timed.py`, meant for a copy of the tree, was written into
-    the repository, `edit_all.py` resolving paths from the repository's root, as R2's was;
-    it was undone at once and made with the copy's own `edit_all.py`.
-  - `fuzz/accepted/Cargo.lock` went without arris from W6's first unit to its third: no
-    build in the gate refreshes it, and no check finds it stale.
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
@@ -334,7 +335,7 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
   - [x] W4c: curve profiles, exact (ADR-0030)
   - [x] W5: the scroll, its sides fitted, its ends exact (ADR-0030)
   - [x] W6: the difference, M1's volute, once Q7 is answered
-- [ ] Retrospective and refactoring (PLANNING.md §7)
+- [x] Retrospective and refactoring (PLANNING.md §7)
 - [x] The input boundary reviewed (TESTING.md T10, ADR-0024)
 - [x] Every fuzz target 900 s with no finding (TESTING.md T6)
 - [x] STEP reading in `stampino-brep` through OpenCASCADE run as a program (ADR-0018,
