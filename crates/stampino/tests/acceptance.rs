@@ -187,6 +187,20 @@ fn the_parts_write_read_back_and_keep_their_hashes() -> Result<(), BoxError> {
     Ok(())
 }
 
+/// The parts' graphs as checked in, `tests/golden/m1_<template>.json`, for M2's acceptance
+/// to write as B-reps (ROADMAP.md): each is its template's canonical serialization, byte for
+/// byte, so its hash is the one pinned above.
+#[test]
+fn the_parts_graphs_are_the_files_checked_in() -> Result<(), BoxError> {
+    for template in [&RadialImpeller as &dyn Template, &Volute] {
+        let (graph, root) = expanded(template)?;
+        let name =
+            format!("{}/tests/golden/m1_{}.json", env!("CARGO_MANIFEST_DIR"), template.name());
+        assert!(std::fs::read(&name)? == canonical(&graph, root)?, "{name}");
+    }
+    Ok(())
+}
+
 /// Around the circle of radius 25 at z = 4, halfway up, the impeller is inside along as
 /// many arcs as it has blades. Worked out first: at radius 25 a blade is 0.64 of the way
 /// along, by ln(25/12)/ln(38/12), so about 1.8 thick, wider than a voxel, and the blades

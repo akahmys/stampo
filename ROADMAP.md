@@ -9,7 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: W6's writing reviewed at the input boundary (M2, TESTING.md T10; ADR-0024,
+- **Done**: M2's acceptance test: M1's two parts' graphs are checked in
+  (`crates/stampino/tests/golden/m1_*.json`), each its template's serialization byte for
+  byte in the gate, and `stampino-brep`'s `tests/acceptance.rs`, run by hand with DRAWEXE,
+  writes each as STEP and reads it back through OpenCASCADE: the impeller 8 solids, 299
+  faces, 21 107.26 against arris's 21 117.01, the volute 1 solid, 50 faces, 40 207.92
+  against 40 209.39, each named as written and closed, in 160 s (2026-11-02).
+  Before it, W6's writing reviewed at the input boundary (M2, TESTING.md T10; ADR-0024,
   amended): each difference is cut on its own, one in 19.8 s and three in 62.0 s, so a
   B-rep's differences now have at most 200 faces between them, counted before any is
   built (`BrepError::TooManyToCut`); arris's writing, 1556 s and 2.69 GB for 1024
@@ -214,8 +220,7 @@ History is in git.
   (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
-- **Next**: M2's acceptance: M1's two parts' graphs checked in, each written as STEP and
-  read back through OpenCASCADE by a test run by hand; then its version (TESTING.md V2).
+- **Next**: M2 accepted by the human, then its version, 0.3.0 (TESTING.md V2).
   - A revolution leaving the axis at a cone's apex is refused, not built: truck writes the
     apex's faces with a point for an edge, and OpenCASCADE reads them short (ADR-0030). The
   representability flags moved to M3, with the first SDF-only node (ADR-0013).
@@ -282,7 +287,7 @@ History is in git.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 1 (at most 5)
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 
@@ -341,7 +346,7 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
 - [x] Every fuzz target 900 s with no finding (TESTING.md T6)
 - [x] STEP reading in `stampino-brep` through OpenCASCADE run as a program (ADR-0018,
       ADR-0030): its triangulation grouped by face, in `stampino-brep`'s own mesh type; `stampino-brep` joins `UNTRUSTED_INPUT`, with a fuzz target per way it reads (TESTING.md T6)
-- [ ] **Accepted when** STEP is written by truck and read through OpenCASCADE run as a
+- [ ] **Accepted when** STEP is written by arris and read through OpenCASCADE run as a
       program (ADR-0030)
 
 ### M3 and later — By users' requests
