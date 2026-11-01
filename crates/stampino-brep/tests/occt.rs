@@ -1,5 +1,5 @@
 //! The plate's, a pattern's, a cylinder's, extrusions' and revolutions' of polygons and
-//! curves, and M1's outer scroll's STEP read by another program: OpenCASCADE's DRAWEXE, run, its source never read (AGENTS.md S1;
+//! curves, M1's outer scroll's and a tube's, a difference, STEP read by another program: OpenCASCADE's DRAWEXE, run, its source never read (AGENTS.md S1;
 //! ADR-0030). The user installs it; without it the test is ignored.
 
 use std::f64::consts::PI;
@@ -8,8 +8,8 @@ use std::process::Command;
 use stampino::Unit;
 use stampino_brep::brep;
 use stampino_param::{
-    CircularPattern, Curve, Cylinder, Extrusion, Graph, Law, MeridionalMap, Node, NodeId, OnMap,
-    Profile, Revolution, Ruled, Scroll, Thickening, Value,
+    CircularPattern, Curve, Cylinder, Difference, Extrusion, Graph, Law, MeridionalMap, Node,
+    NodeId, OnMap, Profile, Revolution, Ruled, Scroll, Thickening, Value,
 };
 
 /// m′ from ρ = 1.5 to 6 on a disc: ln 4.
@@ -202,4 +202,19 @@ fn opencascade_reads_a_scroll() {
     assert_eq!(counts, [1, 26, 1, 0, 26], "valid, faces, solids, free wires, names");
     let exact = 12.0 * (PI / 12.0).sin() * 1.9 * PI * 4680.0;
     assert!((volume / exact - 1.0).abs() < 1e-4, "volume {volume}, exactly {exact}");
+}
+
+/// OpenCASCADE reads a cylinder of radius 1 less one of radius 0.5 through it as one valid
+/// solid of four faces with no free edge, each name kept, of volume π · 0.75 · 2.
+#[test]
+#[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
+fn opencascade_reads_a_difference() {
+    let mut graph = Graph::new();
+    let outer = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0))).unwrap();
+    let inner = graph.add(Node::Cylinder(Cylinder::new(0.5, -1.0, 3.0))).unwrap();
+    let root = graph.add(Node::Difference(Difference::new(outer, inner))).unwrap();
+    let (counts, volume) = read(&graph, root, "tube");
+    assert_eq!(counts, [1, 4, 1, 0, 4], "valid, faces, solids, free wires, names");
+    let exact = PI * 0.75 * 2.0;
+    assert!((volume - exact).abs() < VOLUME_TOLERANCE, "volume {volume}, exactly {exact}");
 }

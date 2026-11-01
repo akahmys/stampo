@@ -303,11 +303,13 @@ fn faces_are_named_in_order() {
     assert_eq!(names, expected);
 }
 
-/// A difference, which needs a Boolean, of a cylinder less a narrower one, added to
-/// `graph`.
+/// A difference no B-rep is built from, a cylinder less a union of two narrower ones, a
+/// difference's operands being a shape or a difference each, added to `graph`.
 fn add_difference(graph: &mut Graph) -> NodeId {
     let outer = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0))).unwrap();
     let inner = graph.add(Node::Cylinder(Cylinder::new(0.5, 0.0, 2.0))).unwrap();
+    let other = graph.add(Node::Cylinder(Cylinder::new(0.4, 0.0, 2.0))).unwrap();
+    let inner = graph.add(Node::Union(Union::new(vec![inner, other]))).unwrap();
     graph.add(Node::Difference(Difference::new(outer, inner))).unwrap()
 }
 
@@ -867,6 +869,78 @@ fn a_pattern_of_too_many_copies_is_refused() {
 
 /// Patterns whose copies together pass the limit, 2 × 513, are refused, each within it,
 /// naming the inner one, whose copies passed it.
+/// A cylinder of radius 1 less one of radius 0.5 through it is a tube: one closed solid of
+/// volume π · 0.75 · 2, a little under it for the triangulation's inscribed polygons, its
+/// faces the outer's bottom, side and top, each cut, and the inner's side, by their names.
+#[test]
+fn a_cylinder_less_a_narrower_one_is_a_tube() {
+    let mut graph = Graph::new();
+    let outer = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0))).unwrap();
+    let inner = graph.add(Node::Cylinder(Cylinder::new(0.5, -1.0, 3.0))).unwrap();
+    let tube = graph.add(Node::Difference(Difference::new(outer, inner))).unwrap();
+    let brep = brep(&graph, tube, Unit::Millimetre).unwrap();
+    assert_eq!(brep.bodies().len(), 1);
+    let mesh = mesh_at(solid(&brep, 0), MESH_TOLERANCE);
+    assert_eq!(holes(&mesh), (0, 0), "the triangulation is open or turned over");
+    let (found, exact) = (signed_volume(&mesh), PI * 0.75 * 2.0);
+    assert!(found > 0.0 && (found - exact).abs() < 0.01 * exact, "volume {found}, {exact}");
+    let n = |node: NodeId| node.to_string().trim_start_matches('#').to_owned();
+    let (o, i) = (n(outer), n(inner));
+    let mut names = brep.face_names().to_vec();
+    names.sort();
+    let mut expected: Vec<String> = ["f0", "f1", "f2"].map(|f| format!("n{o}/c0/{f}")).to_vec();
+    expected.push(format!("n{i}/c0/f1"));
+    expected.sort();
+    assert_eq!(names, expected);
+}
+
+/// The tube of [`a_cylinder_less_a_narrower_one_is_a_tube`] less a slot through its wall, in
+/// three copies, is three closed solids, each named for its copy, of the shapes all three,
+/// the slot's faces among them, and of a volume under the tube's by less than the slot's.
+#[test]
+fn a_difference_nests_and_is_copied() {
+    let mut graph = Graph::new();
+    let outer = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0))).unwrap();
+    let inner = graph.add(Node::Cylinder(Cylinder::new(0.5, -1.0, 3.0))).unwrap();
+    let tube = graph.add(Node::Difference(Difference::new(outer, inner))).unwrap();
+    let square = vec![[0.7, -0.1], [1.2, -0.1], [1.2, 0.1], [0.7, 0.1]];
+    let slot = graph.add(Node::Extrusion(Extrusion::new(square, 0.5, 1.5))).unwrap();
+    let cut = graph.add(Node::Difference(Difference::new(tube, slot))).unwrap();
+    let copies = graph.add(Node::CircularPattern(CircularPattern::new(cut, 3))).unwrap();
+    let brep = brep(&graph, copies, Unit::Millimetre).unwrap();
+    assert_eq!(brep.bodies().len(), 3);
+    let n = |node: NodeId| format!("n{}/", node.to_string().trim_start_matches('#'));
+    let (tube_volume, slot_volume) = (PI * 0.75 * 2.0, 0.5 * 0.2 * 1.0);
+    let mut start = 0;
+    for k in 0..3 {
+        let mesh = mesh_at(solid(&brep, k), MESH_TOLERANCE);
+        assert_eq!(holes(&mesh), (0, 0), "copy {k} is open or turned over");
+        let found = signed_volume(&mesh);
+        assert!(found < tube_volume && found > tube_volume - slot_volume, "copy {k}: {found}");
+        let count = brep.model().faces(brep.bodies()[k]).unwrap().len();
+        let names = &brep.face_names()[start..start + count];
+        start += count;
+        assert!(names.iter().all(|name| name.contains(&format!("/c{k}/"))), "{names:?}");
+        for shape in [outer, inner, slot] {
+            assert!(names.iter().any(|name| name.starts_with(&n(shape))), "{shape}: {names:?}");
+        }
+    }
+    assert_eq!(start, brep.face_names().len());
+}
+
+/// A difference of two scrolls of a 100-gon, 102 faces each, is refused before either is
+/// built, named, its shapes' faces past 200.
+#[test]
+fn a_difference_past_its_faces_is_refused() {
+    let mut graph = Graph::new();
+    let laws = || [Law::linear(46.0, 54.0), Law::linear(7.0, 12.0)];
+    let outer = add_scroll(&mut graph, Profile::Polygon(gon(100, false)), laws(), PI);
+    let inner = add_scroll(&mut graph, Profile::Polygon(gon(100, false)), laws(), PI);
+    let cut = graph.add(Node::Difference(Difference::new(outer, inner))).unwrap();
+    let refused = brep(&graph, cut, Unit::Millimetre).err();
+    assert_eq!(refused, Some(BrepError::TooManyToCut { node: cut, limit: 200 }));
+}
+
 #[test]
 fn patterns_passing_the_limit_together_are_refused() {
     let (mut graph, root, _) = blade(0.7, Law::constant(1.0));
@@ -910,6 +984,8 @@ impl Template for BladeRow {
         }
         let outer = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0)))?;
         let inner = graph.add(Node::Cylinder(Cylinder::new(0.5, 0.0, 2.0)))?;
+        let other = graph.add(Node::Cylinder(Cylinder::new(0.4, 0.0, 2.0)))?;
+        let inner = graph.add(Node::Union(Union::new(vec![inner, other])))?;
         let hub = graph.add(Node::Difference(Difference::new(outer, inner)))?;
         graph.add(Node::Union(Union::new(vec![hub, row])))
     }

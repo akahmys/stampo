@@ -385,3 +385,21 @@ any more, and `deny.toml`'s two exceptions for truck's base (ADR-0005, amended).
 approved it (2026-11-01). `docs/tools/truck.md` stays, the record of the spikes that still
 build with truck. `fuzz/accepted/Cargo.lock`, which no build in the gate refreshes, was
 found without arris since the first unit, and was refreshed with it.
+
+## Amendment (2026-11-01, the difference)
+
+A difference is built as one solid: its operands, each a shape or a difference, built
+apart and cut by arris's `ops::cut`, each face named after the operand's face it is a piece
+of, by its id where the cut left it whole and by the cut's provenance where it is a piece.
+Measured before the plan (2026-11-01, the dev profile, `scripts/audit/timed.py`): M1's
+volute, the outer scroll less the passage, then less the room, is cut in 19.9 s and 3.6 s;
+two scrolls of a 12-gon, 26 faces, are cut in 7.6 s, of a 24-gon, 50, in 20.8 s, of a
+48-gon, 98, in 65 s, of a 96-gon, 194, in 235 s, the time near the square of the faces.
+Put to the human, the human decided (2026-11-01) that the gate tests small differences and
+the volute, past the 10 s a test binary may take, is run by hand; that the shapes a
+difference is cut from have at most 200 faces between them, counted before any is built
+(`BrepError::TooManyToCut`); and that a difference is a single solid, a union or a pattern
+as its operand refused. Checked by hand (2026-11-01, the dev profile,
+`scripts/audit/timed.py`): the volute is built in 23.6 s, 50 faces each named, of volume
+40 209.39, passes the full check in 570 s, 95 MB, and is written in 1.0 s; OpenCASCADE
+reads it valid, one solid of 50 faces with no free wire, of volume 40 209.4, 50 names.

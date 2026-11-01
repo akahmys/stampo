@@ -1,5 +1,5 @@
-//! The shape instances a root reaches (ARCHITECTURE.md §6): a union's operands and a
-//! composite's root at its own angle, a pattern's copies of its operand at theirs, as
+//! The shape instances a root reaches (ARCHITECTURE.md §6), a difference one solid: a
+//! union's operands and a composite's root at its own angle, a pattern's copies of its operand at theirs, as
 //! evaluation takes them (ADR-0017).
 
 use std::collections::BTreeSet;
@@ -34,7 +34,8 @@ pub(crate) fn instances(graph: &Graph, root: NodeId) -> Result<BTreeSet<Instance
             | Node::Cylinder(_)
             | Node::Extrusion(_)
             | Node::Revolution(_)
-            | Node::Scroll(_) => {
+            | Node::Scroll(_)
+            | Node::Difference(_) => {
                 shapes.insert((id, bits));
                 if shapes.len() > MAX_SOLIDS {
                     return Err(too_many(by));
@@ -61,8 +62,7 @@ pub(crate) fn instances(graph: &Graph, root: NodeId) -> Result<BTreeSet<Instance
             | Node::OnMap(_)
             | Node::Ruled(_)
             | Node::Parameter(_)
-            | Node::Formula(_)
-            | Node::Difference(_) => return Err(BrepError::Unsupported { node: id }),
+            | Node::Formula(_) => return Err(BrepError::Unsupported { node: id }),
         }
     }
     Ok(shapes)

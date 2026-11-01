@@ -9,7 +9,14 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: W6's third unit, truck taken out (ADR-0030, ADR-0005): truck's three crates,
+- **Done**: W6's fourth unit, the difference (ADR-0030): a difference is one solid, its
+  operands, each a shape or a difference, cut by arris, each face named after the operand's
+  face it is a piece of; its shapes have at most 200 faces between them, counted before any
+  is built (`BrepError::TooManyToCut`). The gate tests a tube, a slot cut from it and
+  patterned, and OpenCASCADE's reading of the tube; M1's volute, run by hand, is built in
+  23.6 s, 50 faces each named, passes the full check in 570 s and is read valid by
+  OpenCASCADE, of volume 40 209.4 (2026-11-01).
+  Before it, W6's third unit, truck taken out (ADR-0030, ADR-0005): truck's three crates,
   `BrepError::Topology` and `deny.toml`'s two advisory exceptions leave, CoreFoundation
   with chrono; `stampino-brep`'s normal dependencies fall from 122 to 70 (2026-11-01).
   `fuzz/accepted/Cargo.lock`, stale since the first unit, is refreshed.
@@ -196,7 +203,7 @@ History is in git.
   (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
-- **Next**: the difference (ADR-0030).
+- **Next**: M2's retrospective and refactoring (PLANNING.md §7), then its acceptance.
   - Open: what writing costs. arris's STEP writer integrates each solid's volume, about
     1.4 s a blade, so that 1024 blades, the most a B-rep is built of, took 1556 s and
     2.69 GB to write (2026-10-31), and a scroll of 2¹⁶ faces 555 s (2026-11-01): a writer of stampino's own, or lower limits, for the
@@ -273,7 +280,7 @@ History is in git.
     it was undone at once and made with the copy's own `edit_all.py`.
   - `fuzz/accepted/Cargo.lock` went without arris from W6's first unit to its third: no
     build in the gate refreshes it, and no check finds it stale.
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
@@ -317,7 +324,7 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
       (ADR-0018). It measures whether representative files, under licences S1 allows,
       are read; whether their triangulation is closed (no holes, one orientation); and
       whether each face's name is kept
-- [ ] `stampino-brep`, writing with truck (ADR-0030), a unit for each kind of root:
+- [x] `stampino-brep`, writing with truck, then arris (ADR-0030), a unit for each kind of root:
   - [x] W1: a thickening of a ruled surface; `stampino-brep` in `LAYERS`, truck's two
         advisory exceptions and CoreFoundation (ADR-0005)
   - [x] W2: the circular pattern and the union, as solids apart
@@ -326,7 +333,7 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
   - [x] W4b: a polygon's extrusion and revolution, exact (ADR-0030)
   - [x] W4c: curve profiles, exact (ADR-0030)
   - [x] W5: the scroll, its sides fitted, its ends exact (ADR-0030)
-  - [ ] W6: the difference, M1's volute, once Q7 is answered
+  - [x] W6: the difference, M1's volute, once Q7 is answered
 - [ ] Retrospective and refactoring (PLANNING.md §7)
 - [x] The input boundary reviewed (TESTING.md T10, ADR-0024)
 - [x] Every fuzz target 900 s with no finding (TESTING.md T6)

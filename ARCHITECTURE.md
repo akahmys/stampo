@@ -360,10 +360,10 @@ after arris, which writes them empty. Parts are written as solids apart, with no
 which a CAD reading them joins.
 
 `stampino_brep::brep(&graph, root, unit)` gives a `Brep`: its solids in millimetres, the
-graph's lengths in `unit` converted, and its faces' names, `n<node>/c<j>/f<k>`, the node a
-solid was built from, the solid's place among that node's copies and the face's place in
-its shell. Its solids are the shape instances the root reaches, as evaluation takes them
-(§4.1): a union's operands and a composite's root at its angle, a pattern's copies of its
+graph's lengths in `unit` converted, and its faces' names, `n<node>/c<j>/f<k>`, the shape
+node a face was built from, the solid's place among its node's copies and the face's place
+among that shape's faces. Its solids are the shape instances the root reaches, as evaluation takes them
+(§4.1), a difference one: a union's operands and a composite's root at its angle, a pattern's copies of its
 operand at theirs, each
 distinct instance once, ordered by node and then by angle, at most 1024 of them, counted
 before any is built (`BrepError::TooMany`, naming the pattern whose copies pass it). Its
@@ -407,8 +407,15 @@ itself, which the even-odd
 rule of §4.1 fills but no face bounds, are refused by `BrepError::Profile`, naming the node
 and what its profile does; so are a scroll reaching the axis or scaled by a value not above
 zero at a point its faces are fitted through, which may miss one between them, and a full
-turn whose ends do not meet. A difference needs a Boolean of B-reps, arris's, which no unit
-builds yet (ADR-0030). Any other node
+turn whose ends do not meet. A difference is one solid, its first operand less its second,
+each a shape or a difference, any other operand refused by `BrepError::Unsupported`
+naming the difference: each operand is built apart and checked fast, and arris cuts them.
+Each face keeps the name of the shape's face it is a piece of, found by its id where the
+cut left the face whole and by the cut's provenance where it made a piece, so that pieces
+of one face share its name. The shapes a difference is cut from have at most 200 faces
+between them, counted before any is built (`BrepError::TooManyToCut`, naming the
+difference), the cut's time growing near the square of its faces (ADR-0030); its own
+faces are counted against the B-rep's 2¹⁶ once it is cut. Any other node
 it reaches is refused by
 `BrepError::Unsupported`, naming it, until it is built (ROADMAP.md, M2).
 

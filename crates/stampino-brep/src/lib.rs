@@ -3,7 +3,8 @@
 //! A thickened ruled surface, a blade, is built as one solid, its faces bicubic patches
 //! fitted through its zero set; a cylinder and an extrusion and a revolution of a polygon or
 //! a closed curve are built exact, of planes, cylinders, cones and NURBS surfaces; a scroll's
-//! sides are bicubic patches fitted through its points, its ends planes; a union's operands and a pattern's copies are
+//! sides are bicubic patches fitted through its points, its ends planes; a difference is one solid, cut by arris, each face named for the shape's
+//! face it is a piece of; a union's operands and a pattern's copies are
 //! solids apart, each copy the solid turned about z, and a composite is its root. Each solid
 //! passes arris's fast check. Other nodes are refused by [`BrepError::Unsupported`] until
 //! they are built.
@@ -18,6 +19,7 @@ pub use arris;
 mod blade;
 mod curve;
 mod cylinder;
+mod difference;
 pub mod error;
 mod extrusion;
 mod fit;
@@ -39,6 +41,10 @@ use stampino::Unit;
 use stampino_param::{Graph, Node, NodeId, Profile, Value, graph_hash};
 
 use crate::kernel::Spec;
+
+/// A solid and the name of each of its faces: the shape node it was made from and the face's
+/// place among that shape's faces.
+pub(crate) type Labelled = (Spec, Vec<(NodeId, usize)>);
 
 /// A shape graph's B-rep: its solids in millimetres, arris's bodies in a model of their own,
 /// and the names of their faces.
@@ -70,8 +76,8 @@ impl Brep {
     }
 
     /// The names of its faces, each solid's in its shell's order: `n<node>/c<j>/f<k>`, the
-    /// node the solid was built from, the solid's place among that node's copies, ordered by
-    /// their angles, and the face's place among its faces.
+    /// shape node the face was built from, the solid's place among its node's copies,
+    /// ordered by their angles, and the face's place among that shape's faces.
     #[must_use]
     pub fn face_names(&self) -> &[String] {
         &self.faces
@@ -96,7 +102,8 @@ impl Brep {
 /// [`BrepError::Unsupported`] for a node not built as a B-rep yet, [`BrepError::TooMany`]
 /// past the most solids a B-rep is built of, [`BrepError::TooManyPoints`] past the most
 /// points its faces are fitted through, each node's once, and [`BrepError::TooManyFaces`]
-/// past the most faces, each instance's, all counted before any is built, and the errors in
+/// past the most faces, each instance's, and [`BrepError::TooManyToCut`] past the most faces a
+/// difference's shapes have between them, all counted before any is built, and the errors in
 /// evaluating its geometry, fitting its faces and joining them as a solid, and arris's
 /// refusal of a solid, [`BrepError::Kernel`], each naming the node.
 pub fn brep(graph: &Graph, root: NodeId, unit: Unit) -> Result<Brep, BrepError> {
@@ -122,9 +129,11 @@ pub fn brep(graph: &Graph, root: NodeId, unit: Unit) -> Result<Brep, BrepError> 
             return Err(BrepError::TooManyFaces { node: *node, limit: MAX_FACES });
         }
     }
-    let mut built: Option<(NodeId, Spec)> = None;
+    let mut built: Option<(NodeId, Labelled)> = None;
     let (mut model, mut bodies, mut faces, mut copy) =
         (Model::default(), Vec::new(), Vec::new(), 0);
+    // A difference's faces are known once it is cut: those written are counted again.
+    written = 0;
     for (node, bits) in instances {
         let base = match built {
             Some((id, ref spec)) if id == node => spec,
@@ -133,10 +142,15 @@ pub fn brep(graph: &Graph, root: NodeId, unit: Unit) -> Result<Brep, BrepError> 
                 &built.insert((node, solid(graph, node, scale)?)).1
             }
         };
-        let body = base.turned(node, f64::from_bits(bits))?.build(node, &mut model)?;
-        let number = node.to_string();
-        let number = number.trim_start_matches('#');
-        faces.extend((0..base.faces.len()).map(|k| format!("n{number}/c{copy}/f{k}")));
+        let body = base.0.turned(node, f64::from_bits(bits))?.build(node, &mut model)?;
+        written = written.saturating_add(base.0.faces.len());
+        if written > MAX_FACES {
+            return Err(BrepError::TooManyFaces { node, limit: MAX_FACES });
+        }
+        faces.extend(base.1.iter().map(|(shape, k)| {
+            let number = shape.to_string();
+            format!("n{}/c{copy}/f{k}", number.trim_start_matches('#'))
+        }));
         bodies.push(body);
         copy += 1;
     }
@@ -166,9 +180,13 @@ fn lengths<const N: usize>(
     Ok(out)
 }
 
-/// The solid of the shape `node`, in millimetres, its lengths multiplied by `scale`.
-fn solid(graph: &Graph, node: NodeId, scale: f64) -> Result<Spec, BrepError> {
-    match graph.get(node)? {
+/// The solid of the shape or difference `node`, in millimetres, its lengths multiplied by
+/// `scale`, with its faces' names.
+// Bounded recursion: a difference builds its operands, at most `difference::MAX_CUT` shapes
+// in all, counted before any is built.
+fn solid(graph: &Graph, node: NodeId, scale: f64) -> Result<Labelled, BrepError> {
+    let spec = match graph.get(node)? {
+        Node::Difference(difference) => return difference::solid(graph, node, difference, scale),
         Node::Thickening(thickening) => blade::solid(graph, node, thickening, scale),
         Node::Cylinder(cylinder) => cylinder::solid(graph, node, cylinder, scale),
         Node::Extrusion(extrusion) => extrusion::solid(graph, node, extrusion, scale),
@@ -183,9 +201,10 @@ fn solid(graph: &Graph, node: NodeId, scale: f64) -> Result<Spec, BrepError> {
         | Node::Ruled(_)
         | Node::Parameter(_)
         | Node::Formula(_)
-        | Node::Composite(_)
-        | Node::Difference(_) => Err(BrepError::Unsupported { node }),
-    }
+        | Node::Composite(_) => Err(BrepError::Unsupported { node }),
+    }?;
+    let names = (0..spec.faces.len()).map(|k| (node, k)).collect();
+    Ok((spec, names))
 }
 
 /// The most points a B-rep's faces are fitted through: 2²⁰, about 5 s to fit in the dev
@@ -220,6 +239,8 @@ fn faces(graph: &Graph, node: NodeId) -> Result<usize, BrepError> {
             Profile::Curve(id) => curve::span_count(graph, node, *id)?,
         },
         Node::Scroll(scroll) => scroll::faces(graph, node, scroll)?,
+        // Its operands' faces, before it is cut; those it is written with are counted again.
+        Node::Difference(_) => difference::counts(graph, node)?.0,
         Node::Union(_)
         | Node::CircularPattern(_)
         | Node::Curve(_)
@@ -229,8 +250,7 @@ fn faces(graph: &Graph, node: NodeId) -> Result<usize, BrepError> {
         | Node::Ruled(_)
         | Node::Parameter(_)
         | Node::Formula(_)
-        | Node::Composite(_)
-        | Node::Difference(_) => 0,
+        | Node::Composite(_) => 0,
     })
 }
 
@@ -240,6 +260,7 @@ fn points(graph: &Graph, node: NodeId) -> Result<usize, BrepError> {
     Ok(match graph.get(node)? {
         Node::Thickening(_) => blade::POINTS,
         Node::Scroll(scroll) => scroll::points(graph, node, scroll)?,
+        Node::Difference(_) => difference::counts(graph, node)?.1,
         Node::Cylinder(_)
         | Node::Extrusion(_)
         | Node::Revolution(_)
@@ -252,8 +273,7 @@ fn points(graph: &Graph, node: NodeId) -> Result<usize, BrepError> {
         | Node::Ruled(_)
         | Node::Parameter(_)
         | Node::Formula(_)
-        | Node::Composite(_)
-        | Node::Difference(_) => 0,
+        | Node::Composite(_) => 0,
     })
 }
 
