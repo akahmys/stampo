@@ -353,3 +353,26 @@ written in 1556 s, 2.69 GB, arris's writer integrating each solid's volume to so
 shells, about 1.4 s a blade, in a release build too. Put to the human, the human decided
 (2026-11-01) that the unit closes with these costs recorded, and that what writing costs,
 a writer of stampino's own or lower limits, is decided after it.
+
+## Amendment (2026-11-01, the scroll in arris)
+
+The scroll is built in arris: each side's piece is a patch fitted through its points, its
+edges its boundary rows, and each end a plane on the sides' edges there, as the Q8 native
+spike built it; `convert.rs`, which rebuilt truck's solid, and `fit.rs`'s truck edges and
+faces went with it. Measured at the limits before the plan (2026-11-01, the dev profile,
+`scripts/audit/timed.py`): a scroll of 2²⁰ points, 4098 faces, is built and checked fast in
+0.80 s and written in 100 s, 1.06 GB, the load rising to 9.42 by its end; one of 65 474
+faces in 4.65 s and 555 s, 1.52 GB; 1024 copies of M1's outer scroll are built in 2.28 s,
+0.44 GB, one written in 0.53 s. The writing is arris's, the cost the amendment before this
+one left open. M1's outer scroll passes the full check in 303 s, 23 MB.
+
+A full turn was cut at its half, and a curve of one span into two halves, truck having no
+edge from a vertex to itself. With the cuts dropped, a probe built every test's scroll
+closed, the full turn's four faces in place of eight, and OpenCASCADE read each valid.
+Put to the human, the human decided (2026-11-01) that both cuts are dropped, as extrusions
+and revolutions dropped theirs: a full turn is a piece for each of its laws' spans, a curve
+of one span one closed edge, and the sides' `f<k>` change with them. Checked by hand
+(2026-11-01, the dev profile): a circle's full turn passes the full check in 150 s, its
+report leaving one pair of faces, f0 against f1, undecided, and a cubic loop of one span
+turned half a turn in 0.20 s; the load rose to 9.47 by the end. `BrepError::Topology`,
+which no solid gives now, stays until truck is taken out.

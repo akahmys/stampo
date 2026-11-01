@@ -1,7 +1,6 @@
 //! A closed curve profile cut into its spans, exact (ARCHITECTURE.md §6): the curve's NURBS
 //! set in space, cut at its knots into a piece for each knot span of positive length, as the
-//! SDF numbers its faces. A scroll, built by truck, cuts a curve of one span in two halves,
-//! since truck has no edge from a vertex to itself.
+//! SDF numbers its faces, a curve of one span one closed edge.
 
 use stampino::curve::{orientation, point};
 use stampino_param::{Graph, Node, NodeId};
@@ -93,15 +92,6 @@ pub(crate) fn samples(curve: &stampino_param::Curve) -> Result<Vec<[f64; 2]>, st
         samples.pop();
     }
     Ok(samples)
-}
-
-/// The edges a scroll, built by truck, cuts the closed curve `id` into: a knot span's each,
-/// two for a curve of one.
-pub(crate) fn edge_count(graph: &Graph, node: NodeId, id: NodeId) -> Result<usize, BrepError> {
-    let Node::Curve(curve) = graph.get(id)? else {
-        return Err(BrepError::Unsupported { node });
-    };
-    Ok(spans(curve.knots()).count().max(2))
 }
 
 /// The knot spans of positive length, each as its first knot and its last.

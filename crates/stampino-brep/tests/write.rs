@@ -501,7 +501,7 @@ fn a_profile_with_no_b_rep_is_refused_by_name() {
 }
 
 /// The longest profile whose faces are within 2¹⁶, an extrusion's 65 534 vertices, is
-/// checked for crossings within a second, before truck builds anything: a circle of them,
+/// checked for crossings within a second, before anything is built: a circle of them,
 /// two neighbours swapped so that two of its edges cross, which is refused. Every pair of
 /// its edges tried, 2 × 10⁹ of them, takes longer. A longer profile is refused by its
 /// faces first.
@@ -1128,8 +1128,8 @@ fn a_curve_s_scroll_is_its_circle_turned() {
 }
 
 /// A full turn whose ends meet, the circle of [`a_curve_s_scroll_is_its_circle_turned`]
-/// turned 2π, is a closed solid of its four quarters, each cut at the half turn, truck
-/// having no edge from a vertex to itself, without ends, of volume π · 2² · 10 · 2π; one
+/// turned 2π, is a closed solid of its four quarters, a face each, without ends, of volume
+/// π · 2² · 10 · 2π; one
 /// whose centre moves, M1's outer scroll's laws, ends elsewhere and is refused.
 #[test]
 fn a_full_turn_closes_on_itself_or_is_refused() {
@@ -1137,13 +1137,33 @@ fn a_full_turn_closes_on_itself_or_is_refused() {
     let circle = add_circle(&mut graph, [0.0, 0.0], 1.0, false);
     let laws = [Law::constant(10.0), Law::constant(2.0)];
     let root = add_scroll(&mut graph, Profile::Curve(circle), laws, TAU);
-    let mesh = one_solid(&graph, root, Unit::Millimetre, 8);
+    let mesh = one_solid(&graph, root, Unit::Millimetre, 4);
     let (found, exact) = (signed_volume(&mesh), PI * 4.0 * 10.0 * TAU);
     assert!(found > 0.0 && (found - exact).abs() < 0.01 * exact, "volume {found}, {exact}");
     let laws = [Law::linear(46.0, 54.0), Law::linear(7.0, 12.0)];
     let root = add_scroll(&mut graph, Profile::Polygon(gon(24, false)), laws, TAU);
     let refused = brep(&graph, root, Unit::Millimetre).err();
     assert_eq!(refused, Some(BrepError::Profile { node: root, problem: ProfileProblem::Seam }));
+}
+
+/// A cubic loop of one knot span, turned half a turn about ρ 10, is a closed solid of three
+/// faces: its one side, on one closed edge at each end, and the two ends; above zero only if
+/// its faces point out, each way round.
+#[test]
+fn a_curve_of_one_span_is_one_side() {
+    for points in [
+        [[0.0, 0.0], [3.0, 0.0], [0.0, 3.0], [0.0, 0.0]],
+        [[0.0, 0.0], [0.0, 3.0], [3.0, 0.0], [0.0, 0.0]],
+    ] {
+        let mut graph = Graph::new();
+        let knots = vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0];
+        let curve = Curve::new(3, knots, points.to_vec(), vec![1.0; 4]);
+        let curve = graph.add(Node::Curve(curve)).unwrap();
+        let laws = [Law::constant(10.0), Law::constant(1.0)];
+        let root = add_scroll(&mut graph, Profile::Curve(curve), laws, PI);
+        let mesh = one_solid(&graph, root, Unit::Millimetre, 3);
+        assert!(signed_volume(&mesh) > 0.0, "the solid is turned inside out");
+    }
 }
 
 /// A scroll no B-rep is built from is refused, named, with what it does: one reaching past

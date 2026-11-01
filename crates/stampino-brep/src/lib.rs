@@ -2,8 +2,8 @@
 //!
 //! A thickened ruled surface, a blade, is built as one solid, its faces bicubic patches
 //! fitted through its zero set; a cylinder and an extrusion and a revolution of a polygon or
-//! a closed curve are built exact, of planes, cylinders, cones and NURBS surfaces; a scroll
-//! is built by truck and rebuilt in arris; a union's operands and a pattern's copies are
+//! a closed curve are built exact, of planes, cylinders, cones and NURBS surfaces; a scroll's
+//! sides are bicubic patches fitted through its points, its ends planes; a union's operands and a pattern's copies are
 //! solids apart, each copy the solid turned about z, and a composite is its root. Each solid
 //! passes arris's fast check. Other nodes are refused by [`BrepError::Unsupported`] until
 //! they are built.
@@ -16,7 +16,6 @@
 pub use arris;
 
 mod blade;
-mod convert;
 mod curve;
 mod cylinder;
 pub mod error;
@@ -174,7 +173,7 @@ fn solid(graph: &Graph, node: NodeId, scale: f64) -> Result<Spec, BrepError> {
         Node::Cylinder(cylinder) => cylinder::solid(graph, node, cylinder, scale),
         Node::Extrusion(extrusion) => extrusion::solid(graph, node, extrusion, scale),
         Node::Revolution(revolution) => revolution::solid(graph, node, revolution, scale),
-        Node::Scroll(scroll) => convert::scroll(node, &scroll::solid(graph, node, scroll, scale)?),
+        Node::Scroll(scroll) => scroll::solid(graph, node, scroll, scale),
         Node::Union(_)
         | Node::CircularPattern(_)
         | Node::Curve(_)

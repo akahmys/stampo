@@ -1,17 +1,10 @@
 //! Cubic B-spline interpolation through points at uniform parameters, of degree n − 1 for n
 //! below four points, its knots by averaging, solved densely by Gauss–Jordan elimination:
-//! the global interpolation textbooks state. truck fits none. The matrix depends on the
+//! the global interpolation textbooks state. The matrix depends on the
 //! number of points alone, so its elimination is recorded once for each number and replayed
 //! on each set of points.
 
 use std::collections::BTreeMap;
-
-use stampino_param::NodeId;
-use truck_modeling::{
-    BSplineCurve, BSplineSurface, Curve, Edge, Face, KnotVec, Point3, Surface, Vertex, Wire,
-};
-
-use crate::error::BrepError;
 
 /// The degree of a spline through four points or more.
 const DEGREE: usize = 3;
@@ -125,14 +118,6 @@ pub(crate) struct Fits {
     eliminations: BTreeMap<usize, Option<Vec<Column>>>,
 }
 
-fn point3([x, y, z]: [f64; 3]) -> Point3 {
-    Point3::new(x, y, z)
-}
-
-fn array(p: Point3) -> [f64; 3] {
-    [p.x, p.y, p.z]
-}
-
 impl Fits {
     /// The control points of the spline interpolating `points`, or none if its system is
     /// singular: the elimination for their number replayed on them, the same operations in
@@ -151,13 +136,6 @@ impl Fits {
             }
         }
         out.iter().all(|p| p.iter().all(|c| c.is_finite())).then_some(out)
-    }
-
-    /// The spline through `points`, or none if they have no unique one.
-    pub(crate) fn curve(&mut self, points: &[Point3]) -> Option<BSplineCurve<Point3>> {
-        let c = self.control(&points.iter().copied().map(array).collect::<Vec<_>>())?;
-        let knots = KnotVec::from(knots(points.len()));
-        BSplineCurve::try_new(knots, c.into_iter().map(point3).collect()).ok()
     }
 
     /// The tensor-product spline through `grid[i][j]`, i along u, j along v: its knots
@@ -179,49 +157,13 @@ impl Fits {
             .collect::<Option<_>>()?;
         Some(([knots(nu), knots(nv)], controls))
     }
-
-    /// [`Fits::net`] as truck's surface.
-    pub(crate) fn surface(&mut self, grid: &[Vec<Point3>]) -> Option<BSplineSurface<Point3>> {
-        let grid: Vec<Vec<[f64; 3]>> =
-            grid.iter().map(|row| row.iter().copied().map(array).collect()).collect();
-        let ([u, v], controls) = self.net(&grid)?;
-        let controls = controls.into_iter().map(|r| r.into_iter().map(point3).collect()).collect();
-        BSplineSurface::try_new((KnotVec::from(u), KnotVec::from(v)), controls).ok()
-    }
-
-    /// The edge of `node` from `front` to `back` along the spline through `points`, which
-    /// run from the one's point to the other's.
-    pub(crate) fn edge(
-        &mut self,
-        node: NodeId,
-        front: &Vertex,
-        back: &Vertex,
-        points: &[Point3],
-    ) -> Result<Edge, BrepError> {
-        let spline = self.curve(points).ok_or(BrepError::Fit { node })?;
-        Edge::try_new(front, back, Curve::BSplineCurve(spline))
-            .map_err(|e| BrepError::Topology { node, source: e.into() })
-    }
-
-    /// The face of `node` on the spline through `grid`, bounded by `wire`: v = 0, u = 1,
-    /// v = 1 backwards and u = 0 backwards, each edge the spline through the grid's boundary
-    /// row or column, as the surface's own boundaries are.
-    pub(crate) fn face(
-        &mut self,
-        node: NodeId,
-        wire: Wire,
-        grid: &[Vec<Point3>],
-    ) -> Result<Face, BrepError> {
-        let surface = self.surface(grid).ok_or(BrepError::Fit { node })?;
-        Face::try_new(vec![wire], Surface::BSplineSurface(surface))
-            .map_err(|e| BrepError::Topology { node, source: e.into() })
-    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::{Fits, SINGULAR, basis, degree, knots, parameter};
-    use truck_modeling::{ParametricCurve, Point3};
+    use arris::geom::NurbsCurve;
+    use arris::math::Point3;
 
     /// The control points by Gauss–Jordan elimination of the matrix with `points` beside
     /// it, each time: what replaying the recorded elimination must give, bit for bit.
@@ -293,14 +235,16 @@ mod tests {
         }
     }
 
-    /// The curve passes through its points, at i/(n − 1).
+    /// The curve passes through its points, at i/(n − 1), evaluated by arris.
     #[test]
     fn the_curve_interpolates() {
-        let points: Vec<Point3> =
-            (0..7).map(f64::from).map(|x| Point3::new(x, x.sin(), x * x)).collect();
-        let c = Fits::default().curve(&points).expect("the system is regular");
-        for (i, p) in points.iter().enumerate() {
-            let q = c.subs(f64::from(u32::try_from(i).unwrap()) / 6.0);
+        let points: Vec<[f64; 3]> = (0..7).map(f64::from).map(|x| [x, x.sin(), x * x]).collect();
+        let c = Fits::default().control(&points).expect("the system is regular");
+        let c = c.into_iter().map(|[x, y, z]| Point3::new(x, y, z)).collect();
+        let c = NurbsCurve::new(degree(7), knots(7), c, vec![1.0; 7]).unwrap();
+        for (i, &[x, y, z]) in points.iter().enumerate() {
+            let q = c.eval(f64::from(u32::try_from(i).unwrap()) / 6.0).point;
+            let p = Point3::new(x, y, z);
             assert!((q.x - p.x).abs() + (q.y - p.y).abs() + (q.z - p.z).abs() < 1e-9, "{i}");
         }
     }

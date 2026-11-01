@@ -6,17 +6,18 @@
 //! has no ends, its last sides sharing its first's edges. Each edge is made once, from where
 //! it lies, a vertex of the profile along a piece or an edge of it at a piece's end, so that
 //! the faces beside it share it without a search. The sides are numbered as the field's
-//! (`stampino::scroll`), a curve of one span cut in two halves, truck having no edge from a
-//! vertex to itself.
+//! (`stampino::scroll`), a curve of one span one closed edge.
 
 use std::f64::consts::{PI, TAU};
 
+use arris::math::{Frame, Point3, Vec3};
 use stampino::curve::{orientation, point};
 use stampino_param::{Graph, Law, Node, NodeId, Profile, Scroll};
-use truck_modeling::{Edge, Face, Point3, Shell, Solid, Vertex, Wire, builder};
 
 use crate::error::{BrepError, ProfileProblem};
 use crate::fit::{self, Fits};
+use crate::kernel::{self, Spec};
+use crate::nurbs::{Net, Patch};
 use crate::{curve, profile};
 
 /// The faces of the scroll `node`: a side for each edge of its profile and each piece of
@@ -24,7 +25,7 @@ use crate::{curve, profile};
 pub(crate) fn faces(graph: &Graph, node: NodeId, scroll: &Scroll) -> Result<usize, BrepError> {
     let edges = match scroll.profile() {
         Profile::Polygon(points) => points.len(),
-        Profile::Curve(id) => curve::edge_count(graph, node, *id)?,
+        Profile::Curve(id) => curve::span_count(graph, node, *id)?,
     };
     let pieces = Turn::new(graph, node, scroll, 1.0)?.pieces().len();
     Ok(edges.saturating_mul(pieces).saturating_add(2))
@@ -121,12 +122,10 @@ impl<'g> Turn<'g> {
         self.range >= TAU
     }
 
-    /// The pieces of the turn, between t = 0 and 1, t = 1/2 for a full turn, and each knot
-    /// inside either law's domain, each with its number of points: a step of at most [`STEP`], and at least
+    /// The pieces of the turn, between t = 0 and 1 and each knot inside either law's domain, each with its number of points: a step of at most [`STEP`], and at least
     /// [`ALONG`] points.
     fn pieces(&self) -> Vec<(f64, f64, usize)> {
-        // A full turn is cut at its middle too, truck having no edge from a vertex to itself.
-        let mut breaks = if self.full() { vec![0.0, 0.5, 1.0] } else { vec![0.0, 1.0] };
+        let mut breaks = vec![0.0, 1.0];
         for law in [self.centre_rho, self.scale] {
             let (a, b) = domain(law);
             breaks.extend(
@@ -243,11 +242,8 @@ fn curve_outline(graph: &Graph, node: NodeId, id: NodeId) -> Result<(Outline, bo
         return Err(BrepError::Profile { node, problem: ProfileProblem::Crossing });
     }
     let knots = c.knots();
-    let mut starts: Vec<f64> = curve::spans(knots).map(|(a, _)| a).collect();
+    let starts: Vec<f64> = curve::spans(knots).map(|(a, _)| a).collect();
     let last = knots.last().copied().unwrap_or(0.0);
-    if let [only] = starts.as_slice() {
-        starts.push(0.5 * (only + last));
-    }
     let vertices = starts.iter().map(|u| point::<f64>(c, *u)).collect::<Result<Vec<_>, _>>()?;
     let count = starts.len();
     let mut sides = Vec::with_capacity(count);
@@ -276,7 +272,7 @@ pub(crate) fn points(graph: &Graph, node: NodeId, scroll: &Scroll) -> Result<usi
                 return Err(BrepError::Unsupported { node });
             };
             let spans = curve::spans(c.knots()).count();
-            ACROSS * spans.max(2)
+            ACROSS * spans
         }
     };
     let along: usize = Turn::new(graph, node, scroll, 1.0)?.pieces().iter().map(|p| p.2).sum();
@@ -291,7 +287,6 @@ struct Layout {
     outline: Outline,
     stations: Vec<Vec<Station>>,
     centre_z: f64,
-    seam: bool,
 }
 
 impl Layout {
@@ -326,110 +321,46 @@ impl Layout {
         self.stations.iter().filter_map(|s| s.first()).chain(end).copied().collect()
     }
 
-    /// The ring whose vertices and edges lie at break `m`: its own, but for a full turn's
-    /// end, which shares the start's, so that the shell closes at the seam.
-    fn ring(&self, m: usize) -> usize {
-        if self.seam && m == self.stations.len() { 0 } else { m }
-    }
-
-    /// The edges across each ring, one for each side, as the field numbers them.
-    fn across(
-        &self,
-        fits: &mut Fits,
-        rings: &[Station],
-        vertices: &[Vec<Vertex>],
-    ) -> Result<Vec<Vec<Edge>>, BrepError> {
-        rings
+    /// The points of `side` along `piece`, `[i][j]`, i across the side and j along the turn.
+    fn grid(&self, side: &Side, piece: &[Station]) -> Result<Vec<Vec<[f64; 3]>>, BrepError> {
+        side.points
             .iter()
-            .zip(vertices)
-            .map(|(s, at)| {
-                self.outline
-                    .sides
-                    .iter()
-                    .map(|side| {
-                        let points: Vec<Point3> = side
-                            .points
-                            .iter()
-                            .map(|p| self.place(s, *p))
-                            .collect::<Result<_, _>>()?;
-                        let (front, back) =
-                            (nth(at, side.front, self.node)?, nth(at, side.back, self.node)?);
-                        fits.edge(self.node, front, back, &points)
-                    })
-                    .collect()
-            })
+            .map(|p| piece.iter().map(|s| self.place(s, *p).map(|q| [q.x, q.y, q.z])).collect())
             .collect()
     }
 
-    /// The edges along each piece, one for each of the profile's vertices.
-    fn along(
-        &self,
-        fits: &mut Fits,
-        vertices: &[Vec<Vertex>],
-    ) -> Result<Vec<Vec<Edge>>, BrepError> {
-        self.stations
-            .iter()
-            .enumerate()
-            .map(|(m, piece)| {
-                let front = nth(vertices, self.ring(m), self.node)?;
-                let back = nth(vertices, self.ring(m + 1), self.node)?;
-                self.outline
-                    .vertices
-                    .iter()
-                    .enumerate()
-                    .map(|(v, &p)| {
-                        let points: Vec<Point3> =
-                            piece.iter().map(|s| self.place(s, p)).collect::<Result<_, _>>()?;
-                        let (a, b) = (nth(front, v, self.node)?, nth(back, v, self.node)?);
-                        fits.edge(self.node, a, b, &points)
-                    })
-                    .collect()
-            })
-            .collect()
-    }
-
-    /// The side faces, each side's pieces in turn: across the side along u and along the
-    /// turn along v, so that S_u × S_v points out of a profile run clockwise in (ρ, z) and
-    /// turned anticlockwise.
-    fn sides(
-        &self,
-        fits: &mut Fits,
-        across: &[Vec<Edge>],
-        along: &[Vec<Edge>],
-    ) -> Result<Vec<Face>, BrepError> {
-        let mut faces = Vec::new();
-        for (k, side) in self.outline.sides.iter().enumerate() {
-            for (m, piece) in self.stations.iter().enumerate() {
-                let grid: Vec<Vec<Point3>> = side
-                    .points
-                    .iter()
-                    .map(|p| piece.iter().map(|s| self.place(s, *p)).collect())
-                    .collect::<Result<_, _>>()?;
-                let node = self.node;
-                let (start, end) =
-                    (nth(across, self.ring(m), node)?, nth(across, self.ring(m + 1), node)?);
-                let piece_edges = nth(along, m, node)?;
-                let wire: Wire = vec![
-                    nth(start, k, node)?.clone(),
-                    nth(piece_edges, side.back, node)?.clone(),
-                    nth(end, k, node)?.inverse(),
-                    nth(piece_edges, side.front, node)?.inverse(),
-                ]
-                .into();
-                faces.push(fits.face(self.node, wire, &grid)?);
-            }
-        }
-        Ok(faces)
+    /// The plane of the profile at `station`, its normal along the turn, or back along it if
+    /// `back`.
+    fn plane(&self, station: &Station, back: bool) -> Result<Frame, BrepError> {
+        let sign = if back { -1.0 } else { 1.0 };
+        let origin =
+            Point3::new(station.rho * station.cos, station.rho * station.sin, self.centre_z);
+        let along = Vec3::new(-sign * station.sin, sign * station.cos, 0.0);
+        Frame::new(origin, along, Vec3::new(station.cos, station.sin, 0.0))
+            .map_err(|e| kernel::refused(self.node, e))
     }
 }
 
-/// `items[k]`, which the layout's numbering always finds; [`BrepError::Fit`] should it not.
-fn nth<T>(items: &[T], k: usize, node: NodeId) -> Result<&T, BrepError> {
-    items.get(k).ok_or(BrepError::Fit { node })
+/// The patch fitted through `grid`, `[i][j]`, of `node`.
+fn fitted(fits: &mut Fits, node: NodeId, grid: &[Vec<[f64; 3]>]) -> Result<Patch, BrepError> {
+    let ([u, v], controls) = fits.net(grid).ok_or(BrepError::Fit { node })?;
+    Ok(Patch {
+        degrees: [fit::degree(grid.len()), fit::degree(grid.first().map_or(0, Vec::len))],
+        knots: [u, v],
+        weights: controls.iter().map(|row| vec![1.0; row.len()]).collect(),
+        points: controls
+            .into_iter()
+            .map(|row| row.into_iter().map(|[x, y, z]| Point3::new(x, y, z)).collect())
+            .collect(),
+    })
 }
 
 /// The scroll `node` as a solid in millimetres, its lengths multiplied by `scale`, its faces
-/// the sides, each side's pieces in turn, then the start and the end.
+/// the sides, each side's pieces in turn, then the start and the end. Each side is a patch
+/// fitted through its points, across the side along u and along the turn along v, so that
+/// S_u × S_v points out of a profile run clockwise in (ρ, z) and turned anticlockwise; the
+/// patches beside one another share their boundary rows, and a full turn's last ones its
+/// first's, its last station made its first.
 ///
 /// # Errors
 ///
@@ -442,38 +373,55 @@ pub(crate) fn solid(
     node: NodeId,
     scroll: &Scroll,
     scale: f64,
-) -> Result<Solid, BrepError> {
-    let topology = |source: truck_modeling::errors::Error| BrepError::Topology { node, source };
+) -> Result<Spec, BrepError> {
     let turn = Turn::new(graph, node, scroll, scale)?;
     let outline = outline(graph, node, scroll.profile())?;
     let (stations, seam) = (turn.stations(node)?, turn.full());
-    let mut layout = Layout { node, outline, stations, centre_z: turn.centre_z, seam };
+    let mut layout = Layout { node, outline, stations, centre_z: turn.centre_z };
     if seam {
         layout.close()?;
     }
-    let rings = layout.rings();
-    let vertices: Vec<Vec<Vertex>> = rings
-        .iter()
-        .map(|s| {
-            let vertex = |p: &[f64; 2]| Ok(builder::vertex(layout.place(s, *p)?));
-            layout.outline.vertices.iter().map(vertex).collect()
-        })
-        .collect::<Result<_, BrepError>>()?;
-    let mut fits = Fits::default();
-    let across = layout.across(&mut fits, &rings, &vertices)?;
-    let along = layout.along(&mut fits, &vertices)?;
-    let mut faces = layout.sides(&mut fits, &across, &along)?;
-    if !seam {
-        let wire = |r: usize| -> Result<Wire, BrepError> {
-            let ring = nth(&across, r, node)?;
-            layout.outline.order.iter().map(|k| nth(ring, *k, node).cloned()).collect()
-        };
-        // The start's normal is back along the turn, against its first sides' edges; the
-        // end's on along it.
-        faces.push(builder::try_attach_plane(&[wire(0)?.inverse()]).map_err(topology)?);
-        let last = rings.len().saturating_sub(1);
-        faces.push(builder::try_attach_plane(&[wire(last)?]).map_err(topology)?);
+    let (mut fits, mut net) = (Fits::default(), Net::default());
+    let count = layout.outline.sides.len();
+    // Each side's edge across the start and across the end, with whether it runs the side's
+    // way.
+    let (mut starts, mut ends) = (vec![(0, true); count], vec![(0, true); count]);
+    let pieces = layout.stations.len();
+    for (k, side) in layout.outline.sides.iter().enumerate() {
+        for (m, piece) in layout.stations.iter().enumerate() {
+            let patch = fitted(&mut fits, node, &layout.grid(side, piece)?)?;
+            let [bottom, _, top, _] = net.patch(node, &patch, true)?;
+            if let Some(slot) = starts.get_mut(k).filter(|_| m == 0) {
+                *slot = bottom;
+            }
+            if let Some(slot) = ends.get_mut(k).filter(|_| m + 1 == pieces) {
+                *slot = top;
+            }
+        }
     }
-    let shell: Shell = faces.into();
-    Solid::try_new(vec![shell]).map_err(|e| topology(e.into()))
+    if !seam {
+        let rings = layout.rings();
+        let (first, last) = (rings.first(), rings.last());
+        let (Some(first), Some(last)) = (first, last) else {
+            return Err(BrepError::Fit { node });
+        };
+        let order = &layout.outline.order;
+        let at = |edges: &[(usize, bool)], k: &usize| edges.get(*k).copied();
+        // The start's normal is back along the turn, its edges walked against the profile;
+        // the end's on along it, its edges walked with it.
+        let start: Vec<(usize, bool)> = order
+            .iter()
+            .rev()
+            .map(|k| at(&starts, k).map(|(e, runs)| (e, !runs)))
+            .collect::<Option<_>>()
+            .ok_or(BrepError::Fit { node })?;
+        let end: Vec<(usize, bool)> = order
+            .iter()
+            .map(|k| at(&ends, k))
+            .collect::<Option<_>>()
+            .ok_or(BrepError::Fit { node })?;
+        net.plane(node, layout.plane(first, true)?, &start)?;
+        net.plane(node, layout.plane(last, false)?, &end)?;
+    }
+    Ok(net.finish())
 }

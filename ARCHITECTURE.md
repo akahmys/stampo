@@ -34,7 +34,7 @@ data for making the part: a mesh, and a B-rep.
 | :--- | :--- | :--- |
 | `stampino-param` | Shape graphs: node definitions, canonicalization and serialization, representability flags, templates (§4) | nothing but `serde`, `serde_json`, `sha2` and `thiserror` |
 | `stampino` | Evaluating shape graphs: SDFs, Booleans, meshing, slicing, manufacturability checks, the source-node field (§5) | `stampino-param`, brodo |
-| `stampino-brep` | Shape graph → B-rep → STEP, and STEP → its triangulation grouped by face (§6) | `stampino-param`, `stampino`, whose evaluators give the shapes' points, arris, and truck's crates for the scroll until it moves (ADR-0030); OpenCASCADE run as a program, not linked |
+| `stampino-brep` | Shape graph → B-rep → STEP, and STEP → its triangulation grouped by face (§6) | `stampino-param`, `stampino`, whose evaluators give the shapes' points, arris, and truck's crates, which only `BrepError::Topology` names, until a unit takes them out (ADR-0030); OpenCASCADE run as a program, not linked |
 
 The dependency order between crates is CODING.md Rule 11, listed in
 `scripts/audit/project.py`.
@@ -355,8 +355,7 @@ fitted through points of the shape computed from its parametric definition, by
 triangulation. Each edge of a NURBS face is one of its surface's boundary rows, so that its
 pcurve is exact, a line in (u, v); an edge on a plane is drawn there by its control points
 projected on it, and the plane's face, its edges and their vertices take a tolerance of
-twice the farthest of them from it. A scroll is built by truck and rebuilt so, until a unit
-builds it in arris. Faces' names and the header's `FILE_NAME` are written into the text
+twice the farthest of them from it. Faces' names and the header's `FILE_NAME` are written into the text
 after arris, which writes them empty. Parts are written as solids apart, with no union,
 which a CAD reading them joins.
 
@@ -388,14 +387,14 @@ as the SDF numbers its faces, a curve of one span one closed edge. An extrusion 
 profile, anticlockwise at its lower end, swept up: the bottom, a side for each edge, the
 top. A revolution is its profile turned a full turn, a face for each edge off the axis, a
 polygon's run of edges along the axis turned to nothing; a curve's, always clear of the
-axis, is wound anticlockwise in (ρ, z), so that its faces point out. A scroll, built by
-truck, its profile clockwise in (ρ, z), is turned from its first
+axis, is wound anticlockwise in (ρ, z), so that its faces point out. A scroll, its profile
+clockwise in (ρ, z), is turned from its first
 angle to its last: its sides are fitted through points of its definition (§4.1), a face
 for each edge or knot span and each piece of the turn between t = 0, 1 and its laws'
 knots inside, where a law may bend, a point at least every π/64 of turn and five along a
 piece, each edge made once from where it lies; its ends are planes attached to the sides'
 edges there. Its faces are the sides, numbered as the SDF's, each's pieces in turn, then
-the start and the end. A full turn is cut at its half too, and has no ends if they meet
+the start and the end. A full turn has no ends if they meet
 within 10⁻⁹ mm, its last sides sharing its first's edges. Each is wound so, whichever way its profile runs, a polygon by the sign
 of its area and a curve by the SDF's turn (§4.1), because a solid wound the other way is
 closed too, turned inside out. A profile crossing itself is found by sweeping a line

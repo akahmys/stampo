@@ -72,8 +72,8 @@ pub enum BrepError {
         /// What the polygon does.
         problem: ProfileProblem,
     },
-    /// truck refused the scroll's faces as a solid, which truck builds until a unit builds
-    /// it in arris (ADR-0030).
+    /// truck refused a solid: never given, no solid being built by truck, and taken out
+    /// with truck (ADR-0030).
     #[error("node {node}: {source}")]
     Topology {
         /// The node.

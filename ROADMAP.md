@@ -9,7 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the fifteenth retrospective (PLANNING.md §7): a time quoted is measured by
+- **Done**: W6's second unit, the scroll in arris (ADR-0030): its sides are patches fitted
+  through its points and its ends planes on their edges, built in arris with no truck
+  solid; a full turn is no longer cut at its half nor a curve of one span in two, so that a
+  circle's full turn is four faces, not eight. M1's outer scroll and a circle's full turn
+  pass the full check by hand (303 s, 150 s); at 2¹⁶ faces a scroll is built in 4.65 s
+  and written in 555 s (2026-11-01).
+  Before it, the fifteenth retrospective (PLANNING.md §7): a time quoted is measured by
   `scripts/audit/timed.py` on a quiet machine (TESTING.md T13, ADR-0004); a spike or a plan
   weighing a replacement measures it at the limits of the code it replaces, and a plan's
   options are checked against the rules before they go to the human (ADR-0023);
@@ -186,11 +192,11 @@ History is in git.
   (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
-- **Next**: W6's next unit, the scroll built in arris, then truck taken out of the workspace with its
-  `deny.toml` exceptions, a rule change of its own, then the difference (ADR-0030).
+- **Next**: truck taken out of the workspace with its `deny.toml` exceptions and
+  `BrepError::Topology`, a rule change of its own, then the difference (ADR-0030).
   - Open: what writing costs. arris's STEP writer integrates each solid's volume, about
     1.4 s a blade, so that 1024 blades, the most a B-rep is built of, took 1556 s and
-    2.69 GB to write (2026-10-31): a writer of stampino's own, or lower limits, for the
+    2.69 GB to write (2026-10-31), and a scroll of 2¹⁶ faces 555 s (2026-11-01): a writer of stampino's own, or lower limits, for the
     human (ADR-0030).
   M1's impeller and the volute's two scrolls are written already.
   - A revolution leaving the axis at a cone's apex is refused, not built: truck writes the
@@ -262,7 +268,7 @@ History is in git.
   - The retrospective's break of `timed.py`, meant for a copy of the tree, was written into
     the repository, `edit_all.py` resolving paths from the repository's root, as R2's was;
     it was undone at once and made with the copy's own `edit_all.py`.
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 
