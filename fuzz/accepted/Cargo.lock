@@ -483,7 +483,7 @@ dependencies = [
 
 [[package]]
 name = "stampino"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "brodo",
  "stampino-param",
@@ -492,7 +492,7 @@ dependencies = [
 
 [[package]]
 name = "stampino-brep"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "arris",
  "stampino",
@@ -502,7 +502,7 @@ dependencies = [
 
 [[package]]
 name = "stampino-param"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "serde",
  "serde_json",
