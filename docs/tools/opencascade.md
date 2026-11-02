@@ -71,6 +71,17 @@ The version run is 7.9.3, Homebrew's bottle for arm64 macOS 27, installed on 202
 
 ## Checking a shape
 
+- There is no `bcopy`: a script calling it stops with "invalid command name" (7.9.3,
+  2026-11-02, `crates/stampino-brep/tests/acceptance.rs`).
+- `bfuse <result> <a> <b>` fuses two shapes; more are fused one at a time onto the result,
+  `bfuse u u <c>`. M1's impeller's 8 solids, read apart from STEP, were fused into one valid
+  solid of volume 20 448.5, as arris's fusion of them, in 64 s and 0.52 GB (7.9.3,
+  2026-11-02, the fusion's plan; `crates/stampino-brep/tests/acceptance.rs`).
+- `explode <shape> So` names a shape's solids `<shape>_1`, `<shape>_2`, …; three blades
+  written apart as three `MANIFOLD_SOLID_BREP`s are read as three solids (7.9.3,
+  2026-11-02, the fusion's plan).
+- `bcut` of arris's fused impeller and OpenCASCADE's `bfuse` of its solids, either way,
+  leaves volume 0 (7.9.3, 2026-11-02, the fusion's plan).
 - `bcut <result> <a> <b>` cuts `b` from `a`, the shapes read from STEP: a circle's
   extrusion less a box gives a valid solid of the volume by hand, 886.4 (7.9.3,
   2026-10-30, `spikes/q7-truck-boolean/check.tcl`).

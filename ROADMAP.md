@@ -9,7 +9,15 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the fusion (ADR-0030): `Brep::fused` fuses a B-rep's solids into one with
+- **Done**: the seventeenth retrospective (PLANNING.md §7), before it was due: `show()`
+  leaves M3 and later, stampino showing nothing and a grid looked at through brodo's own
+  outputs, ARCHITECTURE.md §1, §2 and §5.3 made to match (ADR-0031). A DRAWEXE script
+  calling a command DRAWEXE lacks (`bcopy`), and `bfuse`, `bcut` and `explode`, run in the
+  fusion and not written in `docs/tools/opencascade.md` as PLANNING.md §6 has it, are now
+  there; no rule added, by the owner (2026-11-02). A T3 break's expected text, wrong, was
+  refused by `break_once.py`, a format slip by the gate, and the apex's stale line fixed:
+  no change. No refactoring: the fusion's naming is the difference's function.
+  Before it, the fusion (ADR-0030): `Brep::fused` fuses a B-rep's solids into one with
   arris, each face named after the face it is a piece of, as a difference's, the naming
   shared; at most 300 faces, counted before any is fused (`BrepError::TooManyToFuse`).
   The gate tests two coaxial cylinders, a hub and a pattern, the limit, and OpenCASCADE's
@@ -230,18 +238,16 @@ History is in git.
   ADR-0005's, a rule change of its own (ADR-0005, amended).
 - **Next**, in this order, set by the owner (2026-11-02); each unit planned and approved
   on its own (PLANNING.md §5):
-  1. The seventeenth retrospective, before it is due, so that `show()` is settled before
-     M3 is chosen (the piatto line below).
-  2. Units fixing unresolved problems below, each with a test failing before its fix, the
+  1. Units fixing unresolved problems below, each with a test failing before its fix, the
      worst first: a profile crossing itself refused (measured at 2²⁰ points); a scroll's
      axis and scale checked between its points; the pattern's count and the count of
      solids, one purpose, settled by an ADR (PLANNING.md §2, 4); brodo's error naming the
      node.
-  3. Small spikes: whether arris writes a revolution leaving the axis at a cone's apex,
+  2. Small spikes: whether arris writes a revolution leaving the axis at a cone's apex,
      refused today (`ProfileProblem::Apex`) from truck's writing, not measured since
      arris writes (ADR-0030); the cause of `thin_walls`'s 7 voxels; whether the
      Lipschitz constant's scaling is needed, none of the tests needing it (ADR-0028).
-  4. M3, chosen by the owner then from M3 and later (§2): offset and smoothing with Q3's
+  3. M3, chosen by the owner then from M3 and later (§2): offset and smoothing with Q3's
      spike first; TPMS with the representability flags (ADR-0013).
   The rest of the unresolved problems are watched, not worked: no case of a field past the
   band's bound is built, the golden images need a Linux machine, arris's refusal of
@@ -251,10 +257,11 @@ History is in git.
   closed its P7, OpenVDB's `.vdb` read and written under a feature `vdb`, which depends on
   `lz4_flex`; v0.8.1 breaks no user, and fixes a topology edit removing a leaf and merging
   its region into an upper tile, where an old tile held it (its CHANGELOG 0.8.0, 0.8.1).
-  stampino removes leaves (`layers.rs`); whether the fix changes its output is not
-  measured. Its `piatto` is held: not built until a user asks for a viewer or grids too
-  large for VTK and `.vdb` must be looked at (its ROADMAP B-021, ADR-0018). The pin stays
-  at v0.7.0 (owner, 2026-11-02), raised if `show()` comes to write `.vdb`.
+  stampino removes leaves (`layers.rs`); pinned at v0.8.1 with `vdb` on a copy, its
+  gate's 228 tests pass, the golden images among them (2026-11-02, ADR-0031). Its `piatto`
+  is held: not built until a user asks for a viewer or grids too large for VTK and `.vdb`
+  must be looked at (its ROADMAP B-021, ADR-0018). The pin stays at v0.7.0 (owner,
+  2026-11-02).
   Pinned at its tag v0.7.0, commit `4ad81fb`. v0.7.0
   closes its P6: the archive profile under a feature `archive`, chunks compressed by
   `lz4_flex`, quantised values and reading a region; `CacheError` and `FormatError` gain
@@ -318,18 +325,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - A DRAWEXE script in a test ran first by hand called a command DRAWEXE lacks
-    (`bcopy`): a script's commands are not checked before the run past the gate's time.
-  - ARCHITECTURE.md still counts on piatto (§1 "viewed in piatto", §2's table, §5.3's
-    `show()`, and `show()` in §2 below), which brodo decided not to build but on a user's
-    request for a viewer or a grid too large for VTK or `.vdb` (its B-021 and ADR-0018,
-    amended 2026-11-02, as the owner reported). Shapes are checked by slice PNGs (brodo's
-    `slice-png`), STL and STEP, and no need of piatto is recorded. The retrospective
-    proposes to the owner, with reasons, (a) `show()` writing files outside tools open
-    (slice PNGs, brodo's VTK, `.vdb`, the cost of raising brodo to v0.8.0 or later stated
-    if `.vdb`), or (b) `show()` dropped from M3 and later; ARCHITECTURE.md's piatto is
-    then made to match, a change of rule or design by an ADR the owner approves.
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
