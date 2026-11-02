@@ -357,7 +357,7 @@ pcurve is exact, a line in (u, v); an edge on a plane is drawn there by its cont
 projected on it, and the plane's face, its edges and their vertices take a tolerance of
 twice the farthest of them from it. Faces' names and the header's `FILE_NAME` are written into the text
 after arris, which writes them empty. Parts are written as solids apart, with no union,
-which a CAD reading them joins.
+which a CAD reading them joins, unless the B-rep is fused (below).
 
 `stampino_brep::brep(&graph, root, unit)` gives a `Brep`: its solids in millimetres, the
 graph's lengths in `unit` converted, and its faces' names, `n<node>/c<j>/f<k>`, the shape
@@ -419,6 +419,18 @@ growing near the square of its faces and each difference cut on its own (ADR-003
 ADR-0024); its own faces are counted against the B-rep's 2¹⁶ once it is cut. Any other
 node it reaches is refused by
 `BrepError::Unsupported`, naming it, until it is built (ROADMAP.md, M2).
+
+`Brep::fused` gives a B-rep's solids fused into one by arris's `ops::fuse_many`: every
+solid the root reaches, a union's operands, a pattern's copies, a difference's solid, each
+face named as a difference's are, after the face it is a piece of, so that pieces of one
+face share its name. Solids that do not meet are the one solid's lumps, written as solids
+apart; a B-rep of one solid is given as it is. A fusion's time grows near the square of its
+faces, as a cut's, the two being one decomposition in arris, so a B-rep is fused with at
+most 300 faces, counted before any is fused (`BrepError::TooManyToFuse`, naming the root),
+apart from the 200 its differences are cut from (ADR-0030); arris's refusal of a fusion,
+as of solids crossing one another along faces of fitted surfaces, is `BrepError::Kernel`
+naming the root, and the B-rep is still written apart by `Brep::step`. A union is not a
+difference's operand.
 
 `stampino-brep` also reads STEP, and is the only crate that reads or writes it (ADR-0018).
 `stampino_brep::read(path, unit, deflection)` runs OpenCASCADE's DRAWEXE, which the user

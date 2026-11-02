@@ -9,7 +9,14 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M2's acceptance test: M1's two parts' graphs are checked in
+- **Done**: the fusion (ADR-0030): `Brep::fused` fuses a B-rep's solids into one with
+  arris, each face named after the face it is a piece of, as a difference's, the naming
+  shared; at most 300 faces, counted before any is fused (`BrepError::TooManyToFuse`).
+  The gate tests two coaxial cylinders, a hub and a pattern, the limit, and OpenCASCADE's
+  reading of the hub and pattern fused; M1's impeller, run by hand, is fused into one
+  solid of 187 faces, read back named and valid, of the volume of OpenCASCADE's `bfuse`
+  of its 8 solids apart, in 50.2 s (2026-11-02).
+  Before it, M2's acceptance test: M1's two parts' graphs are checked in
   (`crates/stampino/tests/golden/m1_*.json`), each its template's serialization byte for
   byte in the gate, and `stampino-brep`'s `tests/acceptance.rs`, run by hand with DRAWEXE,
   writes each as STEP and reads it back through OpenCASCADE: the impeller 8 solids, 299
@@ -287,8 +294,12 @@ History is in git.
     metres is a thousand times larger, with no error.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
+  - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
+    (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 2 (at most 5)
+  - A DRAWEXE script in a test ran first by hand called a command DRAWEXE lacks
+    (`bcopy`): a script's commands are not checked before the run past the gate's time.
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
@@ -393,7 +404,7 @@ kernel (ADR-0030); a spike measures the first candidates on M1's volute when the
 asks for one.
 
 Q1 (where stampino lives) is answered: its own repository (ADR-0011); Q2 (the B-rep and
-STEP): truck writes, OpenCASCADE run as a program reads (ADR-0030, the truck spikes); Q4 (the expression
+STEP): arris writes, OpenCASCADE run as a program reads (ADR-0030, the truck, Q7 and Q8 spikes); Q4 (the expression
 language) too: arithmetic and basic functions (ADR-0027); and Q6 (how fast a thickening's
 field changes): faster than the distance, so it declares a Lipschitz constant (ADR-0028,
 spike S); Q7 (a difference of B-reps) and Q8 (B-reps built in arris): arris builds and

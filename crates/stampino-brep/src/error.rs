@@ -57,6 +57,15 @@ pub enum BrepError {
         /// The most faces a B-rep's differences' shapes have between them.
         limit: usize,
     },
+    /// The B-rep has more faces than are fused into one solid, counted before any is fused;
+    /// the node is its root.
+    #[error("node {node}: more than {limit} faces to fuse")]
+    TooManyToFuse {
+        /// The node.
+        node: NodeId,
+        /// The most faces a B-rep is fused with.
+        limit: usize,
+    },
     /// The B-rep has more points to fit its faces through than it is built from, counted
     /// before any is built; the node is the one whose points pass the limit.
     #[error("node {node}: more than {limit} points to fit its faces through")]

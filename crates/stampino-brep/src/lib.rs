@@ -5,8 +5,8 @@
 //! a closed curve are built exact, of planes, cylinders, cones and NURBS surfaces; a scroll's
 //! sides are bicubic patches fitted through its points, its ends planes; a difference is one solid, cut by arris, each face named for the shape's
 //! face it is a piece of; a union's operands and a pattern's copies are
-//! solids apart, each copy the solid turned about z, and a composite is its root. Each solid
-//! passes arris's fast check. Other nodes are refused by [`BrepError::Unsupported`] until
+//! solids apart, each copy the solid turned about z, and a composite is its root, until
+//! [`Brep::fused`] fuses them into one. Each solid passes arris's fast check. Other nodes are refused by [`BrepError::Unsupported`] until
 //! they are built.
 //!
 //! STEP is read by running OpenCASCADE's DRAWEXE, which the user installs: [`read`] gives
@@ -23,6 +23,7 @@ mod difference;
 pub mod error;
 mod extrusion;
 mod fit;
+mod fuse;
 mod instance;
 mod kernel;
 mod nurbs;
@@ -54,6 +55,7 @@ pub(crate) type Labelled = (Spec, Vec<(NodeId, usize)>);
 #[derive(Debug, Clone)]
 pub struct Brep {
     name: String,
+    root: NodeId,
     model: Model,
     bodies: Vec<Body>,
     faces: Vec<String>,
@@ -94,6 +96,19 @@ impl Brep {
     /// text lacks the header line or the face names that stampino writes into it.
     pub fn step(&self) -> Result<String, BrepError> {
         step::text(&self.model, &self.bodies, &self.name, &self.faces)
+    }
+
+    /// Its solids fused by arris into one, each face named after the face it is a piece of,
+    /// so that pieces of one face share its name; solids that do not meet are its lumps,
+    /// written as solids apart. A B-rep of one solid is given as it is.
+    ///
+    /// # Errors
+    ///
+    /// [`BrepError::TooManyToFuse`] past the most faces a B-rep is fused with, counted
+    /// before any is fused, and arris's refusal of the fusion, [`BrepError::Kernel`], each
+    /// naming the graph's root.
+    pub fn fused(&self) -> Result<Self, BrepError> {
+        fuse::fused(self)
     }
 }
 
@@ -140,7 +155,7 @@ pub fn brep(graph: &Graph, root: NodeId, unit: Unit) -> Result<Brep, BrepError> 
         copy += 1;
     }
     let name = graph_hash(graph, root)?.iter().map(|b| format!("{b:02x}")).collect();
-    Ok(Brep { name, model, bodies, faces })
+    Ok(Brep { name, root, model, bodies, faces })
 }
 
 /// The points, faces and faces to cut of `instances`, counted before any is built: each

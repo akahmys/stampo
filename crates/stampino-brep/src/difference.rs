@@ -7,8 +7,7 @@ use std::collections::BTreeMap;
 
 use arris::Control;
 use arris::ops::cut;
-use arris::topo::provenance::Origin;
-use arris::topo::{Body, EntityId, FaceId, Model};
+use arris::topo::Model;
 use stampino_param::{Difference, Graph, Node, NodeId};
 
 use crate::Labelled;
@@ -65,11 +64,6 @@ pub(crate) fn counts(graph: &Graph, node: NodeId) -> Result<(usize, usize), Brep
     Ok((faces, points))
 }
 
-/// The ids of the faces of `body`, in its order.
-fn ids(node: NodeId, m: &Model, body: Body) -> Result<Vec<FaceId>, BrepError> {
-    Ok(m.faces(body).map_err(|e| kernel::refused(node, e))?.into_iter().map(|f| f.id).collect())
-}
-
 /// The difference `node` as a solid in millimetres, its lengths multiplied by `scale`, with
 /// each face's name: its operands built apart, each checked fast, in a model of their own,
 /// and cut there.
@@ -92,28 +86,11 @@ pub(crate) fn solid(
     let (a, b) = (from.build(node, &mut m)?, minus.build(node, &mut m)?);
     let mut names = BTreeMap::new();
     for (body, labels) in [(a, &from_names), (b, &minus_names)] {
-        names.extend(ids(node, &m, body)?.into_iter().zip(labels.iter().copied()));
+        names.extend(kernel::ids(node, &m, body)?.into_iter().zip(labels.iter().copied()));
     }
     let (body, provenance) =
         cut(&mut m, a, b, &Control::NONE).map_err(|e| kernel::refused(node, e))?;
-    // A piece of a face is recorded by its id, whichever way the solid uses it.
-    let mut made = BTreeMap::new();
-    for output in provenance.outputs() {
-        if let EntityId::Face(piece) = output.id {
-            let from = provenance.origins(output).into_iter().find_map(|(_, origin)| {
-                let Origin::Entity(shape) = origin else { return None };
-                let EntityId::Face(face) = shape.id else { return None };
-                names.get(&face).copied()
-            });
-            if let Some(name) = from {
-                made.entry(piece).or_insert(name);
-            }
-        }
-    }
-    let labels = ids(node, &m, body)?
-        .into_iter()
-        .map(|face| names.get(&face).or_else(|| made.get(&face)).copied())
-        .collect::<Option<Vec<_>>>()
+    let labels = kernel::names_after(&names, &provenance, &kernel::ids(node, &m, body)?)
         .ok_or_else(|| kernel::refused(node, "a face of the cut from neither operand"))?;
     Ok((Spec::of_body(node, &m, body)?, labels))
 }

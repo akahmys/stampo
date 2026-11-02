@@ -403,3 +403,33 @@ as its operand refused. Checked by hand (2026-11-01, the dev profile,
 `scripts/audit/timed.py`): the volute is built in 23.6 s, 50 faces each named, of volume
 40 209.39, passes the full check in 570 s, 95 MB, and is written in 1.0 s; OpenCASCADE
 reads it valid, one solid of 50 faces with no free wire, of volume 40 209.4, 50 names.
+
+## Amendment (2026-11-02, the fusion)
+
+A B-rep's solids may be fused into one by arris's `ops::fuse_many`, so that a part reaches a
+CAD as one solid. Measured before the plan (2026-11-02, the dev profile,
+`scripts/audit/timed.py`, docs/tools/arris.md): M1's impeller, its hub and 7 blades, 299
+faces, is fused in 20.0 s into one solid of 187 faces, each named, which OpenCASCADE reads
+valid, of the volume of its own `bfuse` of the solids apart, 20 448.5; 28 blades, 1181 faces,
+in 463 s; two scrolls one inside the other, 300 faces, in 592 s and 24 MB, as long as their
+cut, a fusion and a cut being one decomposition in arris. At the limits of a B-rep, 2¹⁶
+faces or 1024 solids, the time near the square of the faces gives days, extrapolated, not
+run. arris refuses 56 blades crossing one another and two scrolls crossing each other, which
+are written apart today. Put to the human, the human decided (2026-11-02):
+
+1. A fusion is asked for by `Brep::fused`; `brep` and its output are unchanged, so that a
+   B-rep arris cannot fuse is still written apart.
+2. A B-rep is fused with at most 300 faces, counted before any is fused, past which it is
+   refused by `BrepError::TooManyToFuse` naming the root, a limit of its own apart from the
+   200 faces of its differences, which M1's impeller's 299 would pass.
+3. Each face is named as a difference's: after the face it is a piece of, by its id where the
+   fusion left it whole and by the provenance where it is a piece, the two sharing one
+   function.
+4. Every solid the root reaches is fused: a union's operands, a pattern's copies, a
+   difference's solid. Solids that do not meet are the one solid's lumps, which arris writes
+   as solids apart.
+
+M1's impeller fused, past the 10 s a test binary may take, is run by hand. Checked by hand
+(2026-11-02, the dev profile, `scripts/audit/timed.py`): fused, written and read back by
+OpenCASCADE as one solid of 187 faces with the names written, of the volume of `bfuse` of
+the 8 solids written apart within 0.5 %, in 50.2 s and 0.29 GB.

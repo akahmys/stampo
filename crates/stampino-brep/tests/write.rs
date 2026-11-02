@@ -928,6 +928,86 @@ fn a_difference_nests_and_is_copied() {
     assert_eq!(start, brep.face_names().len());
 }
 
+/// A cylinder of radius 2 from z = 0 to 1 and one of radius 1 from 0.5 to 2, two solids
+/// apart, fused are one closed solid of volume 4π + π = 5π, a little under it for the
+/// triangulation's inscribed polygons, its faces the wider's bottom, side and top, the top
+/// cut by the narrower, and the narrower's side, cut, and top, by their names: the
+/// narrower's bottom lies inside the wider.
+#[test]
+fn two_cylinders_fused_are_one_solid() {
+    let mut graph = Graph::new();
+    let wider = graph.add(Node::Cylinder(Cylinder::new(2.0, 0.0, 1.0))).unwrap();
+    let narrower = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.5, 2.0))).unwrap();
+    let union = graph.add(Node::Union(Union::new(vec![wider, narrower]))).unwrap();
+    let apart = brep(&graph, union, Unit::Millimetre).unwrap();
+    assert_eq!(apart.bodies().len(), 2);
+    let fused = apart.fused().unwrap();
+    assert_eq!(fused.bodies().len(), 1, "fused bodies");
+    let mesh = mesh_at(solid(&fused, 0), MESH_TOLERANCE);
+    assert_eq!(holes(&mesh), (0, 0), "the triangulation is open or turned over");
+    let (found, exact) = (signed_volume(&mesh), 5.0 * PI);
+    assert!(found > 0.0 && (found - exact).abs() < 0.01 * exact, "volume {found}, {exact}");
+    let n = |node: NodeId| node.to_string().trim_start_matches('#').to_owned();
+    let (w, s) = (n(wider), n(narrower));
+    let mut names = fused.face_names().to_vec();
+    names.sort();
+    let mut expected: Vec<String> = ["f0", "f1", "f2"].map(|f| format!("n{w}/c0/{f}")).to_vec();
+    expected.extend(["f1", "f2"].map(|f| format!("n{s}/c0/{f}")));
+    expected.sort();
+    assert_eq!(names, expected, "fused names");
+}
+
+/// A cylinder of radius 2 from z = 0 to 1 and four bars through its side, a pattern's
+/// copies of 2 × 0.5 from ρ = 1 to 3, z = 0.2 to 0.8, fused are one closed solid: the
+/// cylinder's volume 4π and each bar's outside it, 0.6 ∫ (3 − √(4 − y²)) dy over
+/// |y| < 0.25, which is 0.6 (1.5 − 2 (√(4 − 1/16) / 8 + 2 asin(1/8))), a little under it
+/// for the triangulation; its faces named for the cylinder's and each copy's.
+#[test]
+fn a_hub_and_a_pattern_fused_are_one_solid() {
+    let mut graph = Graph::new();
+    let hub = graph.add(Node::Cylinder(Cylinder::new(2.0, 0.0, 1.0))).unwrap();
+    let bar = vec![[1.0, -0.25], [3.0, -0.25], [3.0, 0.25], [1.0, 0.25]];
+    let bar = graph.add(Node::Extrusion(Extrusion::new(bar, 0.2, 0.8))).unwrap();
+    let bars = graph.add(Node::CircularPattern(CircularPattern::new(bar, 4))).unwrap();
+    let union = graph.add(Node::Union(Union::new(vec![hub, bars]))).unwrap();
+    let fused = brep(&graph, union, Unit::Millimetre).unwrap().fused().unwrap();
+    assert_eq!(fused.bodies().len(), 1, "fused bodies");
+    let mesh = mesh_at(solid(&fused, 0), MESH_TOLERANCE);
+    assert_eq!(holes(&mesh), (0, 0), "the triangulation is open or turned over");
+    let outside = 1.5 - 2.0 * ((4.0_f64 - 1.0 / 16.0).sqrt() / 8.0 + 2.0 * (0.125_f64).asin());
+    let (found, exact) = (signed_volume(&mesh), 4.0 * PI + 4.0 * 0.6 * outside);
+    assert!(found > 0.0 && (found - exact).abs() < 0.01 * exact, "fused volume {found}, {exact}");
+    let n = |node: NodeId| node.to_string().trim_start_matches('#').to_owned();
+    let names = fused.face_names();
+    let (h, b) = (n(hub), n(bar));
+    assert!(
+        names
+            .iter()
+            .all(|name| name.starts_with(&format!("n{h}/c0/"))
+                || name.starts_with(&format!("n{b}/"))),
+        "{names:?}"
+    );
+    for j in 0..4 {
+        let copy = format!("n{b}/c{j}/");
+        assert!(names.iter().any(|name| name.starts_with(&copy)), "copy {j}: {names:?}");
+    }
+}
+
+/// 51 prisms apart, 6 faces each, 306 in all, are refused before they are fused, by the
+/// root, past 300.
+#[test]
+fn a_b_rep_past_its_faces_to_fuse_is_refused() {
+    let mut graph = Graph::new();
+    let cell = vec![[10.0, -0.1], [10.5, -0.1], [10.5, 0.1], [10.0, 0.1]];
+    let cell = graph.add(Node::Extrusion(Extrusion::new(cell, 0.0, 1.0))).unwrap();
+    let cells = graph.add(Node::CircularPattern(CircularPattern::new(cell, 51))).unwrap();
+    let apart = brep(&graph, cells, Unit::Millimetre).unwrap();
+    assert_eq!(apart.face_names().len(), 306);
+    let refused = apart.fused().err();
+    let limit = BrepError::TooManyToFuse { node: cells, limit: 300 };
+    assert_eq!(refused, Some(limit), "fused past the limit");
+}
+
 /// A difference of two scrolls of a 100-gon, 102 faces each, is refused before either is
 /// built, named, its shapes' faces past 200.
 #[test]

@@ -12,7 +12,8 @@ use arris::topo::builder::{
     Assembly, Builder, EdgeKey, EdgeSpec, FaceSpec, UseSpec, VertexKey, VertexSpec, effective_uses,
 };
 use arris::topo::entity::{BodyKind, EdgeGeometry};
-use arris::topo::{Body, Model, Orientation};
+use arris::topo::provenance::Origin;
+use arris::topo::{Body, EntityId, FaceId, Model, Orientation, Provenance};
 use stampino_param::NodeId;
 
 use crate::error::BrepError;
@@ -58,6 +59,37 @@ pub(crate) struct Spec {
 /// arris's refusal of the node's solid, as text.
 pub(crate) fn refused(node: NodeId, what: impl std::fmt::Display) -> BrepError {
     BrepError::Kernel { node, message: what.to_string() }
+}
+
+/// The ids of the faces of `body`, in its order.
+pub(crate) fn ids(node: NodeId, m: &Model, body: Body) -> Result<Vec<FaceId>, BrepError> {
+    Ok(m.faces(body).map_err(|e| refused(node, e))?.into_iter().map(|f| f.id).collect())
+}
+
+/// The names of `faces`, a Boolean's result, from `names`, its operands' faces' names: a
+/// face the Boolean left whole keeps its id and its name, and a piece of one is recorded in
+/// `provenance` as made from it, so that pieces of one face share its name. `None` if a face
+/// is neither.
+pub(crate) fn names_after<T: Clone>(
+    names: &BTreeMap<FaceId, T>,
+    provenance: &Provenance,
+    faces: &[FaceId],
+) -> Option<Vec<T>> {
+    // A piece of a face is recorded by its id, whichever way the solid uses it.
+    let mut made = BTreeMap::new();
+    for output in provenance.outputs() {
+        if let EntityId::Face(piece) = output.id {
+            let from = provenance.origins(output).into_iter().find_map(|(_, origin)| {
+                let Origin::Entity(shape) = origin else { return None };
+                let EntityId::Face(face) = shape.id else { return None };
+                names.get(&face)
+            });
+            if let Some(name) = from {
+                made.entry(piece).or_insert(name);
+            }
+        }
+    }
+    faces.iter().map(|face| names.get(face).or_else(|| made.get(face).copied()).cloned()).collect()
 }
 
 /// A rotation about z by the sine and cosine of an angle, anticlockwise seen from +z.

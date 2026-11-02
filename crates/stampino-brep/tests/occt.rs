@@ -1,15 +1,15 @@
 //! The plate's, a pattern's, a cylinder's, extrusions' and revolutions' of polygons and
-//! curves, M1's outer scroll's and a tube's, a difference, STEP read by another program: OpenCASCADE's DRAWEXE, run, its source never read (AGENTS.md S1;
+//! curves, M1's outer scroll's and a tube's, a difference, a fusion, STEP read by another program: OpenCASCADE's DRAWEXE, run, its source never read (AGENTS.md S1;
 //! ADR-0030). The user installs it; without it the test is ignored.
 
 use std::f64::consts::PI;
 use std::process::Command;
 
 use stampino::Unit;
-use stampino_brep::brep;
+use stampino_brep::{Brep, brep};
 use stampino_param::{
     CircularPattern, Curve, Cylinder, Difference, Extrusion, Graph, Law, MeridionalMap, Node,
-    NodeId, OnMap, Profile, Revolution, Ruled, Scroll, Thickening, Value,
+    NodeId, OnMap, Profile, Revolution, Ruled, Scroll, Thickening, Union, Value,
 };
 
 /// m′ from ρ = 1.5 to 6 on a disc: ln 4.
@@ -67,9 +67,14 @@ fn blade(k: f64, law: Law) -> (Graph, NodeId) {
 /// What DRAWEXE reads of `root`'s STEP, written to `<stem>.stp`: whether it is valid, its
 /// faces, solids, free wires and names, and its volume.
 fn read(graph: &Graph, root: NodeId, stem: &str) -> ([u32; 5], f64) {
+    read_brep(&brep(graph, root, Unit::Millimetre).unwrap(), stem)
+}
+
+/// What DRAWEXE reads of `brep`'s STEP, written to `<stem>.stp`, as [`read`] gives it.
+fn read_brep(brep: &Brep, stem: &str) -> ([u32; 5], f64) {
     let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"));
     let (file, script) = (dir.join(format!("{stem}.stp")), dir.join(format!("{stem}.tcl")));
-    std::fs::write(&file, brep(graph, root, Unit::Millimetre).unwrap().step().unwrap()).unwrap();
+    std::fs::write(&file, brep.step().unwrap()).unwrap();
     std::fs::write(&script, format!("set file {{{}}}\n{SCRIPT}", file.display())).unwrap();
     let out =
         Command::new("DRAWEXE").args(["-b", "-f"]).arg(&script).output().expect("DRAWEXE runs");
@@ -216,5 +221,29 @@ fn opencascade_reads_a_difference() {
     let (counts, volume) = read(&graph, root, "tube");
     assert_eq!(counts, [1, 4, 1, 0, 4], "valid, faces, solids, free wires, names");
     let exact = PI * 0.75 * 2.0;
+    assert!((volume - exact).abs() < VOLUME_TOLERANCE, "volume {volume}, exactly {exact}");
+}
+
+/// OpenCASCADE reads a cylinder of radius 2 from z = 0 to 1 and four bars through its side,
+/// fused, as one valid solid of the faces written with no free edge, each name kept, of the
+/// volume worked out in tests/write.rs: 4π and 0.6 ∫ (3 − √(4 − y²)) dy over |y| < 0.25 a
+/// bar.
+#[test]
+#[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
+fn opencascade_reads_a_fusion() {
+    let mut graph = Graph::new();
+    let hub = graph.add(Node::Cylinder(Cylinder::new(2.0, 0.0, 1.0))).unwrap();
+    let bar = vec![[1.0, -0.25], [3.0, -0.25], [3.0, 0.25], [1.0, 0.25]];
+    let bar = graph.add(Node::Extrusion(Extrusion::new(bar, 0.2, 0.8))).unwrap();
+    let bars = graph.add(Node::CircularPattern(CircularPattern::new(bar, 4))).unwrap();
+    let union = graph.add(Node::Union(Union::new(vec![hub, bars]))).unwrap();
+    let fused = brep(&graph, union, Unit::Millimetre).unwrap().fused().unwrap();
+    let faces = u32::try_from(fused.face_names().len()).unwrap();
+    let names = fused.face_names().iter().collect::<std::collections::BTreeSet<_>>().len();
+    let (counts, volume) = read_brep(&fused, "fusion");
+    let names = u32::try_from(names).unwrap();
+    assert_eq!(counts, [1, faces, 1, 0, names], "valid, faces, solids, free wires, names");
+    let outside = 1.5 - 2.0 * ((4.0_f64 - 1.0 / 16.0).sqrt() / 8.0 + 2.0 * (0.125_f64).asin());
+    let exact = 4.0 * PI + 4.0 * 0.6 * outside;
     assert!((volume - exact).abs() < VOLUME_TOLERANCE, "volume {volume}, exactly {exact}");
 }

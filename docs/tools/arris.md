@@ -29,6 +29,24 @@ human accepted (ADR-0007). Each entry names the version it was seen on and where
   cylinders", and `cut` calls `cut_many` with one tool; `cut` all the same cut faces fitted
   through points (0.9.1, 2026-10-31, the same report). What `cut_many` does with several
   free-form tools was not run.
+- `ops::fuse_many` fuses M1's impeller, its hub and 7 blades sunk 1 mm into it, 299 faces,
+  into one solid of 187 faces in 20.0 s and 45 MB in the dev profile, 28 blades, 1181 faces,
+  in 463 s and 112 MB, the time near the square of the faces; every face of the result keeps
+  an operand's face's id or is recorded in the provenance as made from one. OpenCASCADE
+  reads the result valid, of the volume of its own `bfuse` of the solids written apart,
+  20 448.5, and `bcut` either way of the two leaves nothing (0.9.1, 2026-11-02, the fusion's
+  probe, `scripts/audit/timed.py`).
+- `fuse_many` of two scrolls, one inside the other, takes as long as their `cut`: 196 faces
+  in 234 s, 300 in 592 s and 24 MB; the two run one decomposition, `pave::build`, and differ
+  in what they select (0.9.1, 2026-11-02, the same probe, and `boolean/mod.rs`).
+- `fuse_many` refuses, as `OpError::Internal`, 56 of M1's blades, which cross one another
+  ("the section of the NURBS surface and the NURBS surface is degenerate: turning points of
+  the section that cannot be told apart"), in 3.8 s, and two scrolls crossing each other
+  along their turn ("tube circles of the torus lie along the other surface"), of a 6-gon
+  and a 12-gon (0.9.1, 2026-11-02, the same probe).
+- `fuse_many` of solids that do not meet gives one body of a lump each, which `step::write`
+  writes as a `MANIFOLD_SOLID_BREP` each, read by OpenCASCADE as that many solids; it
+  refuses fewer than two bodies (0.9.1, 2026-11-02, the same probe, and its source).
 
 ## Building a solid
 
