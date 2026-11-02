@@ -58,3 +58,4 @@ A record is `Proposed` until the human accepts it.
 | [0028](0028-a-thickening-declares-how-fast-its-field-changes.md) | A thickening declares how fast its field changes |
 | [0029](0029-the-project-is-named-stampino.md) | The project is named stampino |
 | [0030](0030-b-reps-are-written-by-truck-and-step-is-read-by-opencascade.md) | B-reps are written by truck, and STEP is read by OpenCASCADE |
+| [0031](0031-stampino-shows-nothing.md) | stampino shows nothing |

@@ -9,8 +9,8 @@ stampino is a general-purpose shape engine in pure Rust, a kernel of the kind Pi
 (ADR-0011). It evaluates a parametric **shape graph** into an SDF for analysis and into
 data for making the part: a mesh, and a B-rep.
 
-- It is a library. Shapes are written in code and viewed in `piatto` (§2); there is no
-  editing GUI.
+- It is a library. Shapes are written in code and looked at in outside tools, through the
+  files stampino and brodo write (§5.3); there is no viewer and no editing GUI.
 - It knows no device. How a device's shape follows from its specification (an impeller's,
   a pump's) is the user's, written as a template of generic nodes (§4.2).
 - It knows nothing of who uses it, and depends on no integration platform. A user who wants
@@ -47,7 +47,6 @@ tools:
 | :--- | :--- |
 | `brodo` | the sparse volume: `Topology`, `Field`, `Grid`; `GridView` and its file format; cross-section PNG output, in tests only: stampino's build leaves brodo's default features (PNG, VTK) out |
 | `colino` | importing external meshes and converting them to SDFs (the user's, not stampino's) |
-| `piatto` | brodo's viewer, which shows a `GridView` file (§5.3) |
 
 ## 3. Repository layout
 
@@ -288,8 +287,9 @@ a surface in 3D with it and finds the node that made it.
 
 ### 5.3 Viewing
 
-`show(&grid)` writes a `GridView` file and has `piatto` show it, reloading it if `piatto` is
-already running.
+stampino shows nothing (ADR-0031). A grid is looked at through brodo's outputs, a slice as
+PNG or VTK at the pinned revision, which the user calls with brodo's features; a part
+through its STL (§5.1) or STEP (§6).
 
 ### 5.4 Hermite data
 

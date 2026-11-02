@@ -400,7 +400,6 @@ Prioritized by what users ask for; each becomes a milestone of its own when chos
 - Casting constraints: draft angle, cores
 - Dual Contouring with a QEF
 - Shape sensitivities by dual numbers (ARCHITECTURE.md §4.5)
-- `show()` (ARCHITECTURE.md §5.3); needs `piatto` in brodo
 - Hermite data beside the SDF (ADR-0020), chosen 2026-10-26, in four units:
   - [x] H1: φ at any point, sharing each shape's field with rasterizing, and a dual number
   - [x] H2: the cylinder, a polygon's extrusion and revolution, and the joins
