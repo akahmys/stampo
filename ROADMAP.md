@@ -228,13 +228,34 @@ History is in git.
   (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
-- **Next**: chosen by the owner, from M3 and later (§2).
-  - A revolution leaving the axis at a cone's apex is refused, not built: truck writes the
-    apex's faces with a point for an edge, and OpenCASCADE reads them short (ADR-0030). The
-  representability flags moved to M3, with the first SDF-only node (ADR-0013).
-  - The Lipschitz constant's scaling is shown needed by no test: with L = 1 nine blades
-    misclassified nothing (ADR-0028).
-- **brodo** (checked 2026-10-31): pinned at its tag v0.7.0, commit `4ad81fb`. v0.7.0
+- **Next**, in this order, set by the owner (2026-11-02); each unit planned and approved
+  on its own (PLANNING.md §5):
+  1. The seventeenth retrospective, before it is due, so that `show()` is settled before
+     M3 is chosen (the piatto line below).
+  2. Units fixing unresolved problems below, each with a test failing before its fix, the
+     worst first: a profile crossing itself refused (measured at 2²⁰ points); a scroll's
+     axis and scale checked between its points; the pattern's count and the count of
+     solids, one purpose, settled by an ADR (PLANNING.md §2, 4); brodo's error naming the
+     node.
+  3. Small spikes: whether arris writes a revolution leaving the axis at a cone's apex,
+     refused today (`ProfileProblem::Apex`) from truck's writing, not measured since
+     arris writes (ADR-0030); the cause of `thin_walls`'s 7 voxels; whether the
+     Lipschitz constant's scaling is needed, none of the tests needing it (ADR-0028).
+  4. M3, chosen by the owner then from M3 and later (§2): offset and smoothing with Q3's
+     spike first; TPMS with the representability flags (ADR-0013).
+  The rest of the unresolved problems are watched, not worked: no case of a field past the
+  band's bound is built, the golden images need a Linux machine, arris's refusal of
+  crossing solids is arris's, and a graph's unit is ADR-0019's decision. The fusion is in
+  no version yet: V2 raises MINOR only as a milestone closes.
+- **brodo** (checked 2026-11-02): its `HEAD` is its tag v0.8.1, commit `8ce0e40`. v0.8.0
+  closed its P7, OpenVDB's `.vdb` read and written under a feature `vdb`, which depends on
+  `lz4_flex`; v0.8.1 breaks no user, and fixes a topology edit removing a leaf and merging
+  its region into an upper tile, where an old tile held it (its CHANGELOG 0.8.0, 0.8.1).
+  stampino removes leaves (`layers.rs`); whether the fix changes its output is not
+  measured. Its `piatto` is held: not built until a user asks for a viewer or grids too
+  large for VTK and `.vdb` must be looked at (its ROADMAP B-021, ADR-0018). The pin stays
+  at v0.7.0 (owner, 2026-11-02), raised if `show()` comes to write `.vdb`.
+  Pinned at its tag v0.7.0, commit `4ad81fb`. v0.7.0
   closes its P6: the archive profile under a feature `archive`, chunks compressed by
   `lz4_flex`, quantised values and reading a region; `CacheError` and `FormatError` gain
   variants, and `BadMagic` and `UnsupportedVersion` name no profile (its CHANGELOG 0.7.0).
