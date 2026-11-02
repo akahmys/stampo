@@ -299,6 +299,15 @@ History is in git.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - A DRAWEXE script in a test ran first by hand called a command DRAWEXE lacks
     (`bcopy`): a script's commands are not checked before the run past the gate's time.
+  - ARCHITECTURE.md still counts on piatto (§1 "viewed in piatto", §2's table, §5.3's
+    `show()`, and `show()` in §2 below), which brodo decided not to build but on a user's
+    request for a viewer or a grid too large for VTK or `.vdb` (its B-021 and ADR-0018,
+    amended 2026-11-02, as the owner reported). Shapes are checked by slice PNGs (brodo's
+    `slice-png`), STL and STEP, and no need of piatto is recorded. The retrospective
+    proposes to the owner, with reasons, (a) `show()` writing files outside tools open
+    (slice PNGs, brodo's VTK, `.vdb`, the cost of raising brodo to v0.8.0 or later stated
+    if `.vdb`), or (b) `show()` dropped from M3 and later; ARCHITECTURE.md's piatto is
+    then made to match, a change of rule or design by an ADR the owner approves.
 - **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
