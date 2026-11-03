@@ -2,6 +2,7 @@
 //! (ARCHITECTURE.md §4).
 
 pub mod canonical;
+pub mod crossing;
 pub mod curve;
 pub mod error;
 pub mod expr;
@@ -12,6 +13,7 @@ pub mod scalar;
 pub mod template;
 
 pub use canonical::{FORMAT, ReadLimits, canonical, graph_hash, read, read_with};
+pub use crossing::crosses;
 pub use curve::{Curve, MAX_DEGREE};
 pub use error::{GraphError, Limit, Requirement};
 pub use expr::{ExprError, ExprErrorKind, Expression};

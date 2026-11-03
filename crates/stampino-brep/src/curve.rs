@@ -2,10 +2,10 @@
 //! set in space, cut at its knots into a piece for each knot span of positive length, as the
 //! SDF numbers its faces, a curve of one span one closed edge.
 
-use stampino::curve::{orientation, point};
+use stampino::curve::orientation;
 use stampino_param::{Graph, Node, NodeId};
 
-use crate::error::{BrepError, ProfileProblem};
+use crate::error::BrepError;
 use crate::nurbs::Row;
 use crate::{kernel, profile};
 
@@ -16,9 +16,8 @@ use crate::{kernel, profile};
 ///
 /// # Errors
 ///
-/// [`BrepError::NotFinite`] for a control point not finite once scaled,
-/// [`ProfileProblem::Crossing`] if the polygon through its samples crosses itself, which may
-/// miss a crossing between two samples, and the errors in evaluating it and cutting it.
+/// [`BrepError::NotFinite`] for a control point not finite once scaled, and the errors in
+/// taking its turn, a curve crossing itself among them, evaluating it and cutting it.
 pub(crate) fn spans_of(
     graph: &Graph,
     node: NodeId,
@@ -27,13 +26,12 @@ pub(crate) fn spans_of(
     place: impl Fn([f64; 2]) -> arris::math::Point3,
     anticlockwise: bool,
 ) -> Result<Vec<Row>, BrepError> {
-    let Node::Curve(curve) = graph.get(curve)? else {
+    let id = curve;
+    let Node::Curve(curve) = graph.get(id)? else {
         return Err(BrepError::Unsupported { node });
     };
+    let turn = orientation(id, curve)?;
     let points = profile::scaled(node, curve.points(), scale)?;
-    if profile::crosses(&samples(curve)?) {
-        return Err(BrepError::Profile { node, problem: ProfileProblem::Crossing });
-    }
     let knots = curve.knots();
     let degree = usize::try_from(curve.degree()).map_err(|_| BrepError::Spline { node })?;
     let whole = arris::geom::NurbsCurve::new(
@@ -54,7 +52,6 @@ pub(crate) fn spans_of(
             weights: piece.weights().to_vec(),
         });
     }
-    let turn = orientation(curve)?;
     if (turn > 0.0) != anticlockwise {
         rows.reverse();
         rows = rows
@@ -72,26 +69,6 @@ pub(crate) fn span_count(graph: &Graph, node: NodeId, id: NodeId) -> Result<usiz
         return Err(BrepError::Unsupported { node });
     };
     Ok(spans(curve.knots()).count())
-}
-
-/// Samples a knot span, as the SDF takes the curve's turn (`stampino::curve::orientation`).
-const SAMPLES_PER_SPAN: u32 = 16;
-
-/// The polygon through the curve's samples, as its turn's: each span's start, a repeated
-/// point taken once.
-pub(crate) fn samples(curve: &stampino_param::Curve) -> Result<Vec<[f64; 2]>, stampino::EvalError> {
-    let mut samples = Vec::new();
-    for (a, b) in spans(curve.knots()) {
-        for k in 0..SAMPLES_PER_SPAN {
-            let u = a + (b - a) * f64::from(k) / f64::from(SAMPLES_PER_SPAN);
-            samples.push(point::<f64>(curve, u)?);
-        }
-    }
-    samples.dedup();
-    if samples.len() > 1 && samples.first() == samples.last() {
-        samples.pop();
-    }
-    Ok(samples)
 }
 
 /// The knot spans of positive length, each as its first knot and its last.

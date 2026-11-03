@@ -157,8 +157,13 @@ taken at a knot within the search's tolerance and no farther from the point, the
 curve's turn found by the sign of the area its samples enclose; it is found once per column
 of voxels for an extrusion, once per (ρ, z) for a revolution, and shared. For a polygon,
 inside is decided by the even-odd rule and the distance is to the
-nearest edge: exact for a polygon that does not cross itself, which is not checked, and
-still changing no faster than the distance for one that does (ADR-0016). A revolution
+nearest edge (ADR-0016). A profile crossing itself, two of its edges meeting other than at
+the vertex two neighbours share, is refused, found by sweeping a line across its edges
+(Shamos and Hoey; ADR-0012): a polygon's when its node is added, `GraphError::Crossing`,
+and a curve's when its turn is taken, across the polygon through those samples,
+`EvalError::Crossing` naming the curve, which may miss a crossing between two samples. A
+curve crossing itself takes the wrong sign, and a polygon's edges along each other bound
+no part of the even-odd rule's inside. A revolution
 holds its profile in the (ρ, z) half-plane, every vertex's ρ at least zero, and turns it a
 full turn about z; its distance is the profile's in the half-plane through the point, which
 holds the solid's nearest point, taken to every edge but those on the axis, which lie
@@ -397,14 +402,12 @@ edges there. Its faces are the sides, numbered as the SDF's, each's pieces in tu
 the start and the end. A full turn has no ends if they meet
 within 10⁻⁹ mm, its last sides sharing its first's edges. Each is wound so, whichever way its profile runs, a polygon by the sign
 of its area and a curve by the SDF's turn (§4.1), because a solid wound the other way is
-closed too, turned inside out. A profile crossing itself is found by sweeping a line
-across its edges (Shamos and Hoey), a curve's across the polygon through the SDF's samples
-of it, which may miss a crossing between two samples. A revolution leaving the axis at a
+closed too, turned inside out. A profile crossing itself is refused before (§4.1). A
+revolution leaving the axis at a
 cone's apex, by an edge not perpendicular to it, or meeting it at a lone vertex or along
 more than one run of edges, whose face would meet the axis at a point (whether arris
-writes a cone's apex is measured before it is decided, ADR-0030), and a profile crossing
-itself, which the even-odd
-rule of §4.1 fills but no face bounds, are refused by `BrepError::Profile`, naming the node
+writes a cone's apex is measured before it is decided, ADR-0030), is refused by
+`BrepError::Profile`, naming the node
 and what its profile does; so are a scroll reaching the axis or scaled by a value not above
 zero at a point its faces are fitted through, which may miss one between them, and a full
 turn whose ends do not meet. A difference is one solid, its first operand less its second,

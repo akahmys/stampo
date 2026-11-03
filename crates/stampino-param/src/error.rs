@@ -110,6 +110,13 @@ pub enum GraphError {
         /// to the first.
         edge: usize,
     },
+    /// A profile crosses itself: two of its edges meet other than at the vertex two
+    /// neighbours share, a part of the even-odd rule's inside bounded by no edge or by two.
+    #[error("node {node}: its profile crosses itself")]
+    Crossing {
+        /// The node.
+        node: NodeId,
+    },
     /// A node's count of something is not the one its other parts call for.
     #[error("node {node}: {found} {what}, not {expected}")]
     Mismatch {

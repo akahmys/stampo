@@ -58,7 +58,7 @@ impl<'g> Scrolled<'g> {
                 let Node::Curve(curve) = graph.get(*c)? else {
                     return Err(EvalError::WrongKind { node: *c, expected: Kind::Curve });
                 };
-                Shape::Curve(curve, curve::orientation(curve)?)
+                Shape::Curve(curve, curve::orientation(*c, curve)?)
             }
         };
         let [from, to] = s.angles().map(|v| graph.number(v));

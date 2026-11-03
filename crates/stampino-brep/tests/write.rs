@@ -5,9 +5,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::{PI, TAU};
 
-use stampino::Unit;
 use stampino::curve::Search;
 use stampino::surface::Ruled as RuledSurface;
+use stampino::{EvalError, Unit};
 use stampino_brep::arris::check::{Level, check};
 use stampino_brep::arris::geom::Surface;
 use stampino_brep::arris::math::{Control, Point3};
@@ -474,9 +474,10 @@ fn a_revolution_along_the_axis_is_capped() {
 }
 
 /// A profile no B-rep is built from is refused, named, with what it does: a revolution's
-/// leaving the axis slanted, a cone, or meeting it at a lone vertex, and a polygon and a
-/// curve crossing themselves, the curve a cubic figure of eight. The refusal is compared whole, so that one
-/// built instead fails at the comparison too.
+/// leaving the axis slanted, a cone, or meeting it at a lone vertex, and a curve crossing
+/// itself, a cubic figure of eight, refused where its turn is taken and naming the curve; a
+/// polygon crossing itself is refused when its node is added (`stampino-param`'s tests).
+/// The refusal is compared whole, so that one built instead fails at the comparison too.
 #[test]
 fn a_profile_with_no_b_rep_is_refused_by_name() {
     let mut graph = Graph::new();
@@ -491,33 +492,16 @@ fn a_profile_with_no_b_rep_is_refused_by_name() {
     let pinched = vec![[0.0, 0.0], [1.0, -1.0], [1.0, 1.0]];
     let (node, error) = refused(Node::Revolution(Revolution::new(pinched)));
     assert_eq!(error, profile(node, ProfileProblem::Touch));
-    let bow = vec![[0.0, 0.0], [1.0, 1.0], [1.0, 0.0], [0.0, 1.0]];
-    let (node, error) = refused(Node::Extrusion(Extrusion::new(bow, 0.0, 1.0)));
-    assert_eq!(error, profile(node, ProfileProblem::Crossing));
-    let eight = [[0.0, 0.0], [2.0, 2.0], [2.0, -2.0], [-2.0, 2.0], [-2.0, -2.0], [0.0, 0.0]];
-    let knots = vec![0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 3.0, 3.0, 3.0];
-    let eight = Curve::new(3, knots, eight.to_vec(), vec![1.0; 6]);
-    let (curve, _) = refused(Node::Curve(eight));
-    let (node, error) = refused(Node::Extrusion(Extrusion::of(Profile::Curve(curve), 0.0, 1.0)));
-    assert_eq!(error, profile(node, ProfileProblem::Crossing));
+    let (curve, _) = refused(Node::Curve(figure_of_eight()));
+    let (_, error) = refused(Node::Extrusion(Extrusion::of(Profile::Curve(curve), 0.0, 1.0)));
+    assert_eq!(error, Some(BrepError::Eval(EvalError::Crossing { node: curve })));
 }
 
-/// The longest profile whose faces are within 2¹⁶, an extrusion's 65 534 vertices, is
-/// checked for crossings within a second, before anything is built: a circle of them,
-/// two neighbours swapped so that two of its edges cross, which is refused. Every pair of
-/// its edges tried, 2 × 10⁹ of them, takes longer. A longer profile is refused by its
-/// faces first.
-#[test]
-fn a_long_profile_is_checked_in_time() {
-    let mut circle = gon(65_534, false);
-    circle.swap(100, 101);
-    let mut graph = Graph::new();
-    let root = graph.add(Node::Extrusion(Extrusion::new(circle, 0.0, 1.0))).unwrap();
-    let started = std::time::Instant::now();
-    let error = brep(&graph, root, Unit::Millimetre).err();
-    let took = started.elapsed();
-    assert_eq!(error, Some(BrepError::Profile { node: root, problem: ProfileProblem::Crossing }));
-    assert!(took.as_secs_f64() < 1.0, "checked in {took:?}");
+/// A cubic figure of eight through the origin, its two loops either side of x = 0.
+fn figure_of_eight() -> Curve {
+    let points = [[0.0, 0.0], [2.0, 2.0], [2.0, -2.0], [-2.0, 2.0], [-2.0, -2.0], [0.0, 0.0]];
+    let knots = vec![0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 3.0, 3.0, 3.0];
+    Curve::new(3, knots, points.to_vec(), vec![1.0; 6])
 }
 
 /// The circle of `radius` about `centre` as a curve node, anticlockwise or, its points and
@@ -1341,7 +1325,7 @@ fn a_curve_of_one_span_is_one_side() {
 
 /// A scroll no B-rep is built from is refused, named, with what it does: one reaching past
 /// the z axis, a circle of radius 2 about ρ 1; one whose scale falls from 1 to −1; and one
-/// whose profile crosses itself.
+/// whose curve crosses itself, a figure of eight, naming the curve.
 #[test]
 fn a_scroll_with_no_b_rep_is_refused_by_name() {
     let mut graph = Graph::new();
@@ -1354,9 +1338,11 @@ fn a_scroll_with_no_b_rep_is_refused_by_name() {
     assert_eq!(error, profile(node, ProfileProblem::Touch));
     let (node, error) = refused(gon(24, false), [Law::constant(10.0), Law::linear(1.0, -1.0)]);
     assert_eq!(error, profile(node, ProfileProblem::Scale));
-    let bow = vec![[0.0, 0.0], [1.0, 1.0], [1.0, 0.0], [0.0, 1.0]];
-    let (node, error) = refused(bow, [Law::constant(10.0), Law::constant(1.0)]);
-    assert_eq!(error, profile(node, ProfileProblem::Crossing));
+    let curve = graph.add(Node::Curve(figure_of_eight())).unwrap();
+    let laws = [Law::constant(10.0), Law::constant(1.0)];
+    let root = add_scroll(&mut graph, Profile::Curve(curve), laws, PI);
+    let error = brep(&graph, root, Unit::Millimetre).err();
+    assert_eq!(error, Some(BrepError::Eval(EvalError::Crossing { node: curve })));
 }
 
 /// Faces past 2¹⁶ are refused before anything is built, naming the shape whose faces pass

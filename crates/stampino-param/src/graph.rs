@@ -135,7 +135,11 @@ impl Graph {
 mod tests {
     use super::{Graph, GraphError, NodeId};
     use crate::error::Requirement;
-    use crate::node::{CircularPattern, Cylinder, Extrusion, Node, Revolution, Union};
+    use crate::law::Law;
+    use crate::node::{
+        CircularPattern, Cylinder, Extrusion, Node, Profile, Revolution, Scroll, Union,
+    };
+    use crate::scalar::Value;
 
     fn cylinder(radius: f64, z_min: f64, z_max: f64) -> Node {
         Node::Cylinder(Cylinder::new(radius, z_min, z_max))
@@ -256,6 +260,84 @@ mod tests {
             assert_eq!(Graph::new().add(extrusion(&profile)), Err(error), "{profile:?}");
         }
         assert_eq!(Graph::new().add(extrusion(&[a, b, c])), Ok(node));
+    }
+
+    /// A profile crossing itself is refused, naming its node, as an extrusion's, a
+    /// revolution's and a scroll's: a bow whose edges cross at a point; a slit, two edges
+    /// along each other, where the even-odd rule's inside is bounded by neither; and a loop
+    /// over itself. A square, the bow's vertices in another order, is added. The error is
+    /// compared whole, the node the one the next node added takes.
+    #[test]
+    fn a_profile_crossing_itself_is_refused() {
+        let bow = vec![[1.0, 0.0], [2.0, 1.0], [2.0, 0.0], [1.0, 1.0]];
+        let slit = vec![
+            [1.0, 0.0],
+            [5.0, 0.0],
+            [5.0, 4.0],
+            [1.0, 4.0],
+            [1.0, 2.0],
+            [3.0, 2.0],
+            [1.0, 2.0],
+        ];
+        let loop_ = vec![
+            [1.0, 0.0],
+            [5.0, 0.0],
+            [5.0, 4.0],
+            [2.0, 4.0],
+            [2.0, -1.0],
+            [4.0, -1.0],
+            [4.0, 2.0],
+            [1.0, 2.0],
+        ];
+        let square = vec![[1.0, 0.0], [2.0, 0.0], [2.0, 1.0], [1.0, 1.0]];
+        let mut graph = Graph::new();
+        let laws = [1.0, 0.5].map(|v| graph.add(Node::Law(Law::constant(v))).unwrap());
+        let shapes = |profile: &Vec<[f64; 2]>| {
+            let angles = [Value::Number(0.0), Value::Number(1.0)];
+            [
+                Node::Extrusion(Extrusion::new(profile.clone(), 0.0, 1.0)),
+                Node::Revolution(Revolution::new(profile.clone())),
+                Node::Scroll(Scroll::new(
+                    Profile::Polygon(profile.clone()),
+                    laws,
+                    0.0,
+                    angles,
+                    1.0,
+                )),
+            ]
+        };
+        for profile in [&bow, &slit, &loop_] {
+            for shape in shapes(profile) {
+                let error = graph.add(shape).err();
+                let next = graph.add(cylinder(1.0, 0.0, 1.0)).unwrap();
+                assert_eq!(error, Some(GraphError::Crossing { node: next }), "{profile:?}");
+            }
+        }
+        for shape in shapes(&square) {
+            assert!(graph.add(shape).is_ok(), "the square refused");
+        }
+    }
+
+    /// The longest profile a graph read takes, 100 000 vertices
+    /// (`ReadLimits::DEFAULT`), is checked within a second: a circle of them, two neighbours
+    /// swapped so that two of its edges cross, which is refused. Every pair of its edges
+    /// tried, 5 × 10⁹ of them, takes longer.
+    #[test]
+    fn a_long_profile_is_checked_in_time() {
+        let count = 100_000_u32;
+        let mut circle: Vec<[f64; 2]> = (0..count)
+            .map(|k| {
+                let t = std::f64::consts::TAU * f64::from(k) / f64::from(count);
+                [t.cos(), t.sin()]
+            })
+            .collect();
+        circle.swap(100, 101);
+        let mut graph = Graph::new();
+        let started = std::time::Instant::now();
+        let error = graph.add(extrusion(&circle)).err();
+        let took = started.elapsed();
+        assert_eq!(error, Some(GraphError::Crossing { node: NodeId(0) }));
+        assert!(took.as_secs_f64() < 1.0, "checked in {took:?}");
     }
 
     #[test]

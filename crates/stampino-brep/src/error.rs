@@ -120,10 +120,6 @@ pub enum BrepError {
 /// What makes a profile's polygon one no B-rep is built from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum ProfileProblem {
-    /// Two of its edges meet other than at the vertex two neighbours share: inside, by the
-    /// evaluator's even-odd rule, is bounded by no face.
-    #[error("crosses itself")]
-    Crossing,
     /// A revolution's polygon leaves the z axis by an edge not perpendicular to it: the
     /// apex of a cone, a face meeting the axis at a point.
     #[error("leaves the z axis at a cone's apex")]

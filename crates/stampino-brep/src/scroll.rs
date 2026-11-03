@@ -203,8 +203,8 @@ impl Station {
 ///
 /// # Errors
 ///
-/// [`ProfileProblem::Crossing`] for a profile crossing itself, a curve's as its samples'
-/// polygon does, and the errors in evaluating a curve.
+/// The errors in taking a curve's turn, a curve crossing itself among them, and in
+/// evaluating it.
 fn outline(graph: &Graph, node: NodeId, profile: &Profile) -> Result<Outline, BrepError> {
     let (Outline { vertices, mut sides, mut order }, anticlockwise) = match profile {
         Profile::Polygon(points) => {
@@ -217,7 +217,7 @@ fn outline(graph: &Graph, node: NodeId, profile: &Profile) -> Result<Outline, Br
                 .collect();
             let order = (0..count).collect();
             let outline = Outline { vertices: points.clone(), sides, order };
-            (outline, profile::turns_anticlockwise(node, points)?)
+            (outline, profile::turns_anticlockwise(points))
         }
         Profile::Curve(id) => curve_outline(graph, node, *id)?,
     };
@@ -238,9 +238,7 @@ fn curve_outline(graph: &Graph, node: NodeId, id: NodeId) -> Result<(Outline, bo
     let Node::Curve(c) = graph.get(id)? else {
         return Err(BrepError::Unsupported { node });
     };
-    if profile::crosses(&curve::samples(c)?) {
-        return Err(BrepError::Profile { node, problem: ProfileProblem::Crossing });
-    }
+    let anticlockwise = orientation(id, c)? > 0.0;
     let knots = c.knots();
     let starts: Vec<f64> = curve::spans(knots).map(|(a, _)| a).collect();
     let last = knots.last().copied().unwrap_or(0.0);
@@ -259,7 +257,7 @@ fn curve_outline(graph: &Graph, node: NodeId, id: NodeId) -> Result<(Outline, bo
         sides.push(Side { points, front: k, back: (k + 1) % count });
     }
     let outline = Outline { vertices, sides, order: (0..count).collect() };
-    Ok((outline, orientation(c)? > 0.0))
+    Ok((outline, anticlockwise))
 }
 
 /// The number of points the faces of the scroll `node` are fitted through, as

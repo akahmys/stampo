@@ -741,8 +741,9 @@ impl Extrusion {
 /// The fewest vertices a profile takes.
 pub const MIN_PROFILE_VERTICES: usize = 3;
 
-/// Refuses a profile of fewer than three vertices, with a coordinate not finite, or with
-/// an edge of length zero, the last edge joining the last vertex to the first.
+/// Refuses a profile of fewer than three vertices, with a coordinate not finite, with an
+/// edge of length zero, the last edge joining the last vertex to the first, or crossing
+/// itself ([`crosses`](crate::crosses)).
 fn check_profile(node: NodeId, profile: &[[f64; 2]]) -> Result<(), GraphError> {
     let count = profile.len();
     if count < MIN_PROFILE_VERTICES {
@@ -759,6 +760,9 @@ fn check_profile(node: NodeId, profile: &[[f64; 2]]) -> Result<(), GraphError> {
         if (b[0] - a[0]).abs() + (b[1] - a[1]).abs() <= 0.0 {
             return Err(GraphError::ZeroLengthEdge { node, edge });
         }
+    }
+    if crate::crosses(profile) {
+        return Err(GraphError::Crossing { node });
     }
     Ok(())
 }

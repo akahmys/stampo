@@ -433,3 +433,12 @@ M1's impeller fused, past the 10 s a test binary may take, is run by hand. Check
 (2026-11-02, the dev profile, `scripts/audit/timed.py`): fused, written and read back by
 OpenCASCADE as one solid of 187 faces with the names written, of the volume of `bfuse` of
 the 8 solids written apart within 0.5 %, in 50.2 s and 0.29 GB.
+
+## Amendment (2026-11-02, crossing refused before)
+
+A profile crossing itself is refused before a B-rep is built: a polygon when its node is
+added and a curve where its turn is taken, by the sweep this record's curve profiles
+amendment chose, moved to `stampino-param` (ADR-0012, amended the same day, which the human
+decided). `ProfileProblem::Crossing` and `stampino-brep`'s own sweep and samples leave; a
+curve crossing itself reaches the B-rep as `BrepError::Eval(EvalError::Crossing)`, naming
+the curve, its scroll's and its extrusion's alike.

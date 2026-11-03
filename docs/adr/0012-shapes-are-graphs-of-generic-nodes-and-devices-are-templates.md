@@ -192,3 +192,29 @@ unscaled, a square gave its revolution's SDF within 2·10⁻⁶ (not bit for bit
 the profile is moved to its centre and back, which may round); a unit circle turned three
 quarters, growing from radius 1 to 2.5 as its centre moved from ρ = 10 to 12.5, gave the
 field of its closed form within 2·10⁻⁶ at every voxel of a box holding the band.
+
+## Amendment (2026-11-02, a profile crossing itself)
+
+A profile was not checked for crossing itself, the check of every pair of edges being
+quadratic in the vertices. A sweep of a line across them (Shamos and Hoey), which
+`stampino-brep` already ran (ADR-0030), takes O(n log n) steps: 0.027 s and 0.073 s for
+100 000 vertices, the most a graph read takes, on a circle and on a zigzag whose every edge
+is on the line at once, 0.946 s and 1.49 s for 2²⁰ and 1.6 × 10⁶ on the zigzag (the dev
+profile, a quiet machine, `scripts/audit/timed.py`, 2026-11-02). Measured on a copy of the
+tree (2026-11-02), a polygon whose edges cross at points evaluated exactly, the even-odd
+rule's inside bounded by every edge (a bow and a loop over itself, no voxel off of 16 384);
+one with two edges along each other did not, 252 voxels off by up to 1.25, those edges
+bounding no inside; and a closed curve crossing itself took the wrong sign, 5 600 and 2 926
+voxels off by up to the band's width, its sign taken from its turn. Put to the human, the
+human decided (2026-11-02):
+
+1. A polygon crossing itself, at a point or along an edge, is refused when its node is
+   added, `GraphError::Crossing` naming the node, the SDF and the B-rep refusing the same
+   graphs; a polygon crossing at points, exact before, is refused too.
+2. A closed curve crossing itself is refused where its turn is taken
+   (`stampino::curve::orientation`, which now takes the node), the sweep run across the
+   polygon through the samples that give the turn, `EvalError::Crossing` naming the curve;
+   a crossing between two samples may be missed, as in the B-rep.
+3. The sweep moves to `stampino-param` as `crosses`, public, for the evaluator to use;
+   `stampino-brep`'s `ProfileProblem::Crossing`, reached by no graph now, and its own
+   checks leave it (ADR-0030).

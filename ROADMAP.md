@@ -9,7 +9,14 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the seventeenth retrospective (PLANNING.md §7), before it was due: `show()`
+- **Done**: a profile crossing itself refused (ADR-0012, ADR-0030, amended): a polygon
+  when its node is added (`GraphError::Crossing`), a curve where its turn is taken
+  (`EvalError::Crossing`, naming the curve), by the sweep moved from `stampino-brep` to
+  `stampino-param` (`crosses`); `ProfileProblem::Crossing` leaves. Measured first: a polygon
+  crossing at points was exact, one with edges along each other 252 voxels off, a curve
+  crossing itself 5 600 voxels of the wrong sign; the sweep checks 100 000 vertices in
+  0.073 s at most (2026-11-02).
+  Before it, the seventeenth retrospective (PLANNING.md §7), before it was due: `show()`
   leaves M3 and later, stampino showing nothing and a grid looked at through brodo's own
   outputs, ARCHITECTURE.md §1, §2 and §5.3 made to match (ADR-0031). A DRAWEXE script
   calling a command DRAWEXE lacks (`bcopy`), and `bfuse`, `bcut` and `explode`, run in the
@@ -239,8 +246,7 @@ History is in git.
 - **Next**, in this order, set by the owner (2026-11-02); each unit planned and approved
   on its own (PLANNING.md §5):
   1. Units fixing unresolved problems below, each with a test failing before its fix, the
-     worst first: a profile crossing itself refused (measured at 2²⁰ points); a scroll's
-     axis and scale checked between its points; the pattern's count and the count of
+     worst first: a scroll's axis and scale checked between its points; the pattern's count and the count of
      solids, one purpose, settled by an ADR (PLANNING.md §2, 4); brodo's error naming the
      node.
   2. Small spikes: whether arris writes a revolution leaving the axis at a cone's apex,
@@ -309,7 +315,6 @@ History is in git.
     out, which brodo's Hermite rule 10 refuses: none built; H4's three changed no sign.
   - An error brodo raises while a node's grid is built does not name the node
     (ARCHITECTURE.md §7): no test makes brodo fail there yet.
-  - A profile that crosses itself is not refused, and its distances are then not exact.
   - A scroll's B-rep checks the axis and the scale at the points its faces are fitted
     through: a scroll reaching the axis, or scaled to zero, between two of them is built.
   - A B-rep's check of a pattern's count against the limit, which keeps the walk's stack
@@ -325,7 +330,11 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+  - "A profile that crosses itself … its distances are then not exact", in the unresolved
+    problems since ADR-0012, was measured only now: a polygon crossing at points is exact,
+    one with edges along each other is not, and a curve crossing itself takes the wrong
+    sign (2026-11-02).
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 

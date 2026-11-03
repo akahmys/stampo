@@ -766,7 +766,7 @@ fn closed_curve(graph: &Graph, id: NodeId) -> Result<(&Curve, f64), EvalError> {
     let Node::Curve(c) = graph.get(id)? else {
         return Err(EvalError::NotASolid { node: id });
     };
-    Ok((c, curve::orientation(c)?))
+    Ok((c, curve::orientation(id, c)?))
 }
 
 /// A box as its lowest and highest x and y, then its lowest and highest z.

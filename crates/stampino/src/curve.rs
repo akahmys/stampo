@@ -9,7 +9,7 @@
 //! neighbours, the bracket narrowed by golden-section search on the squared distance, in
 //! at most the search's steps (CODING.md Rule 16). No derivative is needed.
 
-use stampino_param::Curve;
+use stampino_param::{Curve, NodeId, crosses};
 
 use crate::error::EvalError;
 use crate::scalar::Scalar;
@@ -289,16 +289,25 @@ fn samples(
     Ok((out, spans))
 }
 
-/// The turn of a closed curve: +1 if anticlockwise, −1 if clockwise, by the sign of the
-/// area its samples enclose.
+/// The turn of the closed curve `curve`, of the node `node`: +1 if anticlockwise, −1 if
+/// clockwise, by the sign of the area its samples enclose.
 ///
 /// # Errors
 ///
-/// [`EvalError::InvalidCurve`] as [`point`].
-pub fn orientation(curve: &Curve) -> Result<f64, EvalError> {
+/// [`EvalError::InvalidCurve`] as [`point`], and [`EvalError::Crossing`] if the polygon
+/// through its samples, a repeated point taken once, crosses itself.
+pub fn orientation(node: NodeId, curve: &Curve) -> Result<f64, EvalError> {
     let mut points = Vec::new();
     for (u, _) in samples(curve.knots(), &Search::DEFAULT, &|_| Ok(0.0))?.0 {
         points.push(point::<f64>(curve, u)?);
+    }
+    let mut polygon = points.clone();
+    polygon.dedup();
+    if polygon.len() > 1 && polygon.first() == polygon.last() {
+        polygon.pop();
+    }
+    if crosses(&polygon) {
+        return Err(EvalError::Crossing { node });
     }
     let area: f64 = points
         .iter()
