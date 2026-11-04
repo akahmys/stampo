@@ -55,7 +55,10 @@ the decision would prevent, not only a quantity that stands for it (ADR-0023). A
 weighing a replacement for a mechanism measures it at each limit the code it replaces holds
 (`grep -rn 'const MAX_\|const DEFAULT' crates/*/src`: a B-rep's faces, its solids, a
 profile's points, `ReadLimits::DEFAULT`), along the whole path the product takes it, built,
-checked and written, its time and memory stated (ADR-0023). Enforced by **nothing**.
+checked and written, its time and memory stated (ADR-0023). A spike whose answer the
+product will rely on runs through the product's own code where it exists (a solid held
+apart by `stampino-brep`, not the library's body written alone), not the library alone
+(ADR-0023). Enforced by **nothing**.
 
 ## 4. Keeping it small
 
@@ -129,12 +132,15 @@ Never guess at an implementation, a schema, an API, or a library's behaviour.
    cite the file and version. Memory is not a source.
 3. **Say where you looked.** A search feels exhaustive from inside its own boundary.
 4. **Make a search find something before trusting that it finds nothing.** A wrong
-   pattern and an absent thing look the same.
+   pattern and an absent thing look the same. A result that found nothing states the range
+   it covered (the shapes, sizes and settings run), and a reason given for it that no
+   measurement showed is marked **unverified** (ADR-0023). Enforced by **nothing**.
 5. **Read whole definitions**: structs, enums and traits entire, and what `lib.rs`
    exports and `Cargo.toml` declares.
 6. **Look up, never recall, anything outside the repository** (a release, an image, a
    package, a file's header) **and compute any figure** (a size, a count, a magnitude)
-   before writing it.
+   before writing it. A spike's report quotes only the totals its program prints, never a
+   tally made by hand from its output (ADR-0023). Enforced by **nothing**.
 7. **Compare results as numbers** (by bits, or within a tolerance), never as text: how a
    number is printed differs between languages and formats.
 8. **Measure what a run holds.** A spike's or a probe's run records its time and its

@@ -9,7 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: whether stampino can compute a shape's Lipschitz constant or check it
+- **Done**: the nineteenth retrospective (PLANNING.md §7): a result that found nothing
+  states the range it covered and marks an unmeasured reason unverified, a spike the
+  product will rely on runs through the product's own code, and a spike's report quotes
+  only totals its program prints (ADR-0023, amended). A test failing when the Lipschitz
+  scaling is removed is next. No refactoring.
+  Before it, whether stampino can compute a shape's Lipschitz constant or check it
   (`spikes/lipschitz`, its second part, ADR-0028, amended). A bound from τ′ and the
   curvature is infinite in 53 of 54 thickenings. φ sampled at a tile's or the background's
   8 corner voxels finds every region misclassified at L = 1, in 17 thickenings and 2
@@ -307,9 +312,13 @@ History is in git.
   (2026-10-27). `stampino-brep` depends on `stampino` (ARCHITECTURE.md §2) and joins
   `LAYERS`; truck's two unmaintained crates are `deny.toml` exceptions and CoreFoundation
   ADR-0005's, a rule change of its own (ADR-0005, amended).
-- **Next**, in this order, set by the owner (2026-11-02); each unit planned and approved
+- **Next**, in this order, set by the owner (2026-11-02, the first 2026-11-05); each unit planned and approved
   on its own (PLANNING.md §5):
-  1. M3, chosen by the owner then from M3 and later (§2): offset and smoothing with Q3's
+  1. A test failing when a thickening's Lipschitz scaling is removed (the nineteenth
+     retrospective, ADR-0028): a shape needing L above 1, as k = 6, the law 0.05 to 4,
+     h = 0.25 and a band of 1 (need 1.33), declared above its need, compared with its
+     closed form at every voxel; with the scaling removed, 81 voxels differ.
+  2. M3, chosen by the owner then from M3 and later (§2): offset and smoothing with Q3's
      spike first; TPMS with the representability flags (ADR-0013).
   The rest of the unresolved problems are watched, not worked: no case of a field past the
   band's bound is built, the golden images need a Linux machine, arris's refusal of
@@ -395,10 +404,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - The apex spike wrote arris's body as it was, not along stampino-brep's path through its
-    solid held apart, which refused the degenerate edge; the plan went to the human again
-    (2026-11-04).
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 

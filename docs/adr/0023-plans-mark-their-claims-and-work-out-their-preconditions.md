@@ -204,6 +204,29 @@ the budget taking any `u64`. The human decided that a claim that no input reache
 names the check in the code that bounds it, never a resource that would run out first, a
 value the API's types accept being reachable (PLANNING.md §5). Enforced by nothing.
 
+## Amendment (2026-11-05, the nineteenth retrospective: a finding of nothing)
+
+ADR-0028 explained in 2026-10 why nine blades at L = 1 misclassified no region: φ changing
+faster than the distance only near the surface. No measurement showed it, and
+`spikes/lipschitz` found 17 of 54 thickenings misclassified (2026-11-04). The human decided
+that a result that found nothing states the range it covered, and a reason given for it
+that no measurement showed is marked unverified (PLANNING.md §6). Enforced by nothing.
+
+## Amendment (2026-11-05, the nineteenth retrospective: a spike along the product's path)
+
+The apex spike wrote arris's body as it was, not through `stampino-brep`'s solid held
+apart, which gave every edge a curve and refused the cone's degenerate edge once built; the
+plan went to the human again (2026-11-04). The human decided that a spike whose answer the
+product will rely on runs through the product's own code where it exists, not the library
+alone (PLANNING.md §3). Enforced by nothing.
+
+## Amendment (2026-11-05, the nineteenth retrospective: a report's totals)
+
+Three counts in `spikes/lipschitz/REPORT.md`, tallied by hand from the program's output,
+were wrong, and were found by recounting before the commit (2026-11-05). The human decided
+that a spike's report quotes only the totals its program prints (PLANNING.md §6). Enforced
+by nothing.
+
 ## Consequences
 
 Enforced by nothing; the next retrospective counts what slips through.
