@@ -84,6 +84,13 @@ fn blade(k: f64, law: Law, lipschitz: f64) -> Result<(Graph, NodeId), BoxError> 
 
 /// The closed form: φ at p of the thickening of the spiral θ = k·m.
 fn field(p: [f64; 3], k: f64, shape: Shape) -> f64 {
+    let (m, e) = nearest(p, k);
+    let dz = (-p[2]).max(p[2] - 3.0).max(0.0);
+    (e + dz * dz).sqrt() - 0.5 * shape.tau(m / LENGTH)
+}
+
+/// The spiral's point nearest p in the plane: its m and the squared distance.
+fn nearest(p: [f64; 3], k: f64) -> (f64, f64) {
     let squared = |m: f64| {
         let (s, c) = (k * m).sin_cos();
         let rho = 1.5 * m.exp();
@@ -105,9 +112,7 @@ fn field(p: [f64; 3], k: f64, shape: Shape) -> f64 {
         if squared(c) <= squared(d) { b = d } else { a = c }
     }
     let m = 0.5 * (a + b);
-    let (m, e) = if squared(m) < best.1 { (m, squared(m)) } else { best };
-    let dz = (-p[2]).max(p[2] - 3.0).max(0.0);
-    (e + dz * dz).sqrt() - 0.5 * shape.tau(m / LENGTH)
+    if squared(m) < best.1 { (m, squared(m)) } else { best }
 }
 
 /// The voxels' range along each axis, whole regions, holding `lo` to `hi` in world units.
@@ -325,11 +330,289 @@ fn impeller(lipschitz: f64) -> Result<(), BoxError> {
     Ok(())
 }
 
+/// dτ/dt.
+fn slope(shape: Shape, t: f64) -> f64 {
+    let c = shape.controls;
+    if c.len() == 2 { c[1] - c[0] } else { 2.0 * (c[1] - c[0]) * (1.0 - t) + 2.0 * (c[2] - c[1]) * t }
+}
+
+/// Method A: L computed from τ′ and the curvature. Off the cut locus, ∇φ = ∇d − τ′/(2·ln 4)·∇m,
+/// the two perpendicular, with |∇m| = 1/(|P′|·(1 − κ·s)), s the distance towards the centre of
+/// curvature. A point within the band, and a segment of length R from a region's centre to
+/// it, lie within s ≤ max τ/2 + band + R; infinite when 1 − κ·s reaches 0 there.
+fn bound(k: f64, shape: Shape, h: f64, band: u32) -> f64 {
+    let reach = s_max(shape, h, band);
+    let mut g = 0.0_f64;
+    for i in 0..=2000 {
+        let m = LENGTH * f64::from(i) / 2000.0;
+        let speed = 1.5 * m.exp() * k.hypot(1.0);
+        let kappa = k / speed;
+        let room = 1.0 - kappa * reach;
+        if room <= 0.0 {
+            return f64::INFINITY;
+        }
+        g = g.max(slope(shape, m / LENGTH).abs() / (2.0 * LENGTH * speed * room));
+    }
+    g.hypot(1.0)
+}
+
+fn s_max(shape: Shape, h: f64, band: u32) -> f64 {
+    0.5 * shape.most() + f64::from(band) * h + 3.5 * 3.0_f64.sqrt() * h
+}
+
+/// Where p lies against the spiral: t*, its signed distance s in the plane towards the
+/// centre of curvature, κ·s, and whether t* is an end.
+fn place(p: [f64; 3], k: f64) -> (f64, f64, f64, bool) {
+    let (m, _) = nearest(p, k);
+    let rho = 1.5 * m.exp();
+    let (sn, cs) = (k * m).sin_cos();
+    let d1 = [rho * (cs - k * sn), rho * (sn + k * cs)];
+    let speed = d1[0].hypot(d1[1]);
+    let left = [-d1[1] / speed, d1[0] / speed];
+    let s = (p[0] - rho * cs) * left[0] + (p[1] - rho * sn) * left[1];
+    (m / LENGTH, s, k / speed * s, m <= 1e-9 || m >= LENGTH - 1e-9)
+}
+
+type Grid = stampino::brodo::grid::Grid<f32>;
+
+/// The origins of the regions of the box.
+fn origins(boxed: [(i32, i32); 3]) -> Vec<[i32; 3]> {
+    let mut out = Vec::new();
+    for z in (boxed[2].0..boxed[2].1).step_by(8) {
+        for y in (boxed[1].0..boxed[1].1).step_by(8) {
+            for x in (boxed[0].0..boxed[0].1).step_by(8) {
+                out.push([x, y, z]);
+            }
+        }
+    }
+    out
+}
+
+/// The value of a region all of whose voxels hold ±band, a tile or the background, else none.
+fn constant(grid: &Grid, o: [i32; 3], bw: f32) -> Result<Option<f32>, BoxError> {
+    let v0 = grid.value_at(o)?;
+    if v0.abs() != bw {
+        return Ok(None);
+    }
+    for z in o[2]..o[2] + LEAF {
+        for y in o[1]..o[1] + LEAF {
+            for x in o[0]..o[0] + LEAF {
+                if grid.value_at([x, y, z])? != v0 {
+                    return Ok(None);
+                }
+            }
+        }
+    }
+    Ok(Some(v0))
+}
+
+/// The regions of `grid` that are constant, and which of them differ from `reference`.
+fn classify(grid: &Grid, reference: &Grid, boxed: [(i32, i32); 3], bw: f32) -> Result<(Vec<([i32; 3], f32)>, Vec<[i32; 3]>), BoxError> {
+    let (mut constants, mut wrong) = (Vec::new(), Vec::new());
+    for o in origins(boxed) {
+        if let Some(v0) = constant(grid, o, bw)? {
+            constants.push((o, v0));
+            let mut differs = false;
+            'all: for z in o[2]..o[2] + LEAF {
+                for y in o[1]..o[1] + LEAF {
+                    for x in o[0]..o[0] + LEAF {
+                        if (reference.value_at([x, y, z])? - v0).abs() > 2e-6 {
+                            differs = true;
+                            break 'all;
+                        }
+                    }
+                }
+            }
+            if differs {
+                wrong.push(o);
+            }
+        }
+    }
+    Ok((constants, wrong))
+}
+
+/// Method B: a constant region flagged when a voxel across one of its faces, outside it and
+/// within the box, differs from its value by more than L·h.
+fn jumps(grid: &Grid, constants: &[([i32; 3], f32)], boxed: [(i32, i32); 3], lipschitz: f64, h: f64) -> Result<Vec<[i32; 3]>, BoxError> {
+    let inside = |v: [i32; 3]| (0..3).all(|a| v[a] >= boxed[a].0 && v[a] < boxed[a].1);
+    let limit = lipschitz * h + 1e-5;
+    let mut flagged = Vec::new();
+    'region: for &(o, v0) in constants {
+        for axis in 0..3 {
+            for face in [o[axis] - 1, o[axis] + LEAF] {
+                for a in 0..LEAF {
+                    for b in 0..LEAF {
+                        let (u, w) = ((axis + 1) % 3, (axis + 2) % 3);
+                        let mut v = [0; 3];
+                        v[axis] = face;
+                        v[u] = o[u] + a;
+                        v[w] = o[w] + b;
+                        if inside(v) && f64::from((grid.value_at(v)? - v0).abs()) > limit {
+                            flagged.push(o);
+                            continue 'region;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Ok(flagged)
+}
+
+/// Method C: a constant region flagged when φ at one of its 8 corner voxels is within the band.
+fn corners(constants: &[([i32; 3], f32)], bw: f64, phi: &dyn Fn([i32; 3]) -> Result<f64, BoxError>) -> Result<Vec<[i32; 3]>, BoxError> {
+    let mut flagged = Vec::new();
+    for &(o, v0) in constants {
+        let mut hit = false;
+        for c in 0..8 {
+            let v = [o[0] + 7 * (c & 1), o[1] + 7 * ((c >> 1) & 1), o[2] + 7 * ((c >> 2) & 1)];
+            let p = phi(v)?;
+            hit |= if v0 < 0.0 { p > -bw } else { p < bw };
+        }
+        if hit {
+            flagged.push(o);
+        }
+    }
+    Ok(flagged)
+}
+
+/// Flagged regions against the truth: (flagged, of them wrong, wrong not flagged).
+fn score(flagged: &[[i32; 3]], wrong: &[[i32; 3]]) -> (usize, usize, usize) {
+    let hit = flagged.iter().filter(|o| wrong.contains(o)).count();
+    (flagged.len(), hit, wrong.len() - hit)
+}
+
+fn checks() -> Result<(), BoxError> {
+    println!("k | law | h | band | A | wrong at L=1 | B at L=1: flagged, right, missed | C at L=1 | B at L=10 | C at L=10 | wrong: concave, kappa*s range, t* spread > 0.05, centre at an end, |grid - closed form| at L=10 there");
+    for k in [0.7, 2.5, 6.0] {
+        for shape in LAWS {
+            for h in [0.5, 0.25, 0.125] {
+                for band in [1_u32, 3] {
+                    let bw = f64::from(band) * h;
+                    #[expect(clippy::cast_possible_truncation, reason = "a band's width")]
+                    let bw32 = bw as f32;
+                    let reach = 6.0 + 0.5 * shape.most() + bw + 8.0 * h;
+                    let boxed = [
+                        range(-reach, reach, h),
+                        range(-reach, reach, h),
+                        range(-0.5 * shape.most() - bw - 8.0 * h, 3.0 + 0.5 * shape.most() + bw + 8.0 * h, h),
+                    ];
+                    let (g1, r1) = blade(k, shape.law(), 1.0)?;
+                    let one = evaluate(&g1, r1, &settings(h, band)?)?.grid;
+                    let (g10, r10) = blade(k, shape.law(), 10.0)?;
+                    let ten = evaluate(&g10, r10, &settings(h, band)?)?.grid;
+                    let (c1, wrong) = classify(&one, &ten, boxed, bw32)?;
+                    let (c10, none) = classify(&ten, &ten, boxed, bw32)?;
+                    if !none.is_empty() {
+                        return Err("a grid differs from itself".into());
+                    }
+                    let phi = |v: [i32; 3]| -> Result<f64, BoxError> { Ok(field(v.map(|i| (f64::from(i) + 0.5) * h), k, shape)) };
+                    let b1 = score(&jumps(&one, &c1, boxed, 1.0, h)?, &wrong);
+                    let cc1 = score(&corners(&c1, bw, &phi)?, &wrong);
+                    let b10 = jumps(&ten, &c10, boxed, 10.0, h)?.len();
+                    let cc10 = corners(&c10, bw, &phi)?.len();
+                    let (mut concave, mut lo, mut hi, mut spread, mut ends, mut worst) = (0, f64::INFINITY, f64::NEG_INFINITY, 0, 0, 0.0_f64);
+                    for &o in &wrong {
+                        let c = o.map(|i| (f64::from(i) + 4.0) * h);
+                        let (_, s, ks, end) = place(c, k);
+                        concave += usize::from(s > 0.0);
+                        ends += usize::from(end);
+                        lo = lo.min(ks);
+                        hi = hi.max(ks);
+                        let (mut tmin, mut tmax) = (f64::INFINITY, f64::NEG_INFINITY);
+                        for z in o[2]..o[2] + LEAF {
+                            for y in o[1]..o[1] + LEAF {
+                                for x in o[0]..o[0] + LEAF {
+                                    let p = [x, y, z].map(|i| (f64::from(i) + 0.5) * h);
+                                    let (t, ..) = place(p, k);
+                                    tmin = tmin.min(t);
+                                    tmax = tmax.max(t);
+                                    let want = field(p, k, shape).clamp(-bw, bw);
+                                    worst = worst.max((f64::from(ten.value_at([x, y, z])?) - want).abs());
+                                }
+                            }
+                        }
+                        spread += usize::from(tmax - tmin > 0.05);
+                    }
+                    let a = bound(k, shape, h, band);
+                    let place = if wrong.is_empty() { "-".to_string() } else { format!("{concave} | {lo:.2} to {hi:.2} | {spread} | {ends} | {worst:.1e}") };
+                    println!(
+                        "{k} | {} | {h} | {band} | {a:.3} | {} | {b1:?} | {cc1:?} | {b10} | {cc10} | {place}",
+                        shape.name,
+                        wrong.len()
+                    );
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+fn scroll_checks() -> Result<(), BoxError> {
+    println!("h | band | wrong at L=1 | B at L=1: flagged, right, missed | C at L=1 | B at L=10 | C at L=10 | wide band against L=10, voxels differing | wrong regions' centres: rho, theta/pi, z ranges");
+    let make = |lipschitz: f64| -> Result<(Graph, NodeId), BoxError> {
+        let mut graph = Graph::new();
+        let circle = graph.add(Node::Curve(Curve::circle([0.0, 0.0], 1.0)))?;
+        let centre = graph.add(Node::Law(Law::linear(10.0, 20.0)))?;
+        let scale = graph.add(Node::Law(Law::linear(1.0, 10.0)))?;
+        let span = [Value::Number(0.0), Value::Number(1.9 * PI)];
+        let root = graph.add(Node::Scroll(Scroll::new(Profile::Curve(circle), [centre, scale], 0.0, span, lipschitz)))?;
+        Ok((graph, root))
+    };
+    let (g1, r1) = make(1.0)?;
+    let (g10, r10) = make(10.0)?;
+    for h in [0.5, 0.25] {
+        for band in [1_u32, 3] {
+            let bw = f64::from(band) * h;
+            #[expect(clippy::cast_possible_truncation, reason = "a band's width")]
+            let bw32 = bw as f32;
+            let reach = 30.0 + bw + 8.0 * h;
+            let boxed = [range(-reach, reach, h), range(-reach, reach, h), range(-10.0 - bw - 8.0 * h, 10.0 + bw + 8.0 * h, h)];
+            let one = evaluate(&g1, r1, &settings(h, band)?)?.grid;
+            let ten = evaluate(&g10, r10, &settings(h, band)?)?.grid;
+            let wide = evaluate(&g10, r10, &settings(h, band + 2)?)?.grid;
+            let mut apart = 0_u64;
+            for o in origins(boxed) {
+                for z in o[2]..o[2] + LEAF {
+                    for y in o[1]..o[1] + LEAF {
+                        for x in o[0]..o[0] + LEAF {
+                            let v = [x, y, z];
+                            if (f64::from(wide.value_at(v)?).clamp(-bw, bw) - f64::from(ten.value_at(v)?)).abs() > 2e-6 {
+                                apart += 1;
+                            }
+                        }
+                    }
+                }
+            }
+            let (c1, wrong) = classify(&one, &ten, boxed, bw32)?;
+            let (c10, _) = classify(&ten, &ten, boxed, bw32)?;
+            let phi = |v: [i32; 3]| -> Result<f64, BoxError> { Ok(f64::from(wide.value_at(v)?)) };
+            let b1 = score(&jumps(&one, &c1, boxed, 1.0, h)?, &wrong);
+            let cc1 = score(&corners(&c1, bw, &phi)?, &wrong);
+            let b10 = jumps(&ten, &c10, boxed, 10.0, h)?.len();
+            let cc10 = corners(&c10, bw, &phi)?.len();
+            let mut r = [(f64::INFINITY, f64::NEG_INFINITY); 3];
+            for &o in &wrong {
+                let c = o.map(|i| (f64::from(i) + 4.0) * h);
+                let q = [c[0].hypot(c[1]), c[1].atan2(c[0]).rem_euclid(2.0 * PI) / PI, c[2]];
+                for a in 0..3 {
+                    r[a] = (r[a].0.min(q[a]), r[a].1.max(q[a]));
+                }
+            }
+            let at = if wrong.is_empty() { "-".to_string() } else { format!("{:.1}-{:.1}, {:.2}-{:.2}, {:.1}-{:.1}", r[0].0, r[0].1, r[1].0, r[1].1, r[2].0, r[2].1) };
+            println!("{h} | {band} | {} | {b1:?} | {cc1:?} | {b10} | {cc10} | {apart} | {at}", wrong.len());
+        }
+    }
+    Ok(())
+}
+
 fn main() -> Result<(), BoxError> {
     let args: Vec<String> = std::env::args().collect();
     match args.get(1).map(String::as_str) {
         Some("thickenings") => thickenings(),
         Some("scrolls") => scrolls(),
+        Some("checks") => checks(),
+        Some("scroll-checks") => scroll_checks(),
         Some("impeller") => impeller(args.get(2).ok_or("L")?.parse()?),
         Some("one") => {
             let number = |i: usize| -> Result<f64, BoxError> { Ok(args.get(i).ok_or("k law h band L")?.parse()?) };
@@ -338,6 +621,6 @@ fn main() -> Result<(), BoxError> {
             let (shape, band) = (LAWS[law as usize], band as u32);
             one(k, shape, h, band, lipschitz)
         }
-        _ => Err("thickenings, scrolls, impeller <L> or one <k> <law> <h> <band> <L>".into()),
+        _ => Err("thickenings, scrolls, checks, scroll-checks, impeller <L> or one <k> <law> <h> <band> <L>".into()),
     }
 }

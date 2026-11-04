@@ -54,3 +54,21 @@ hold. The scaling was kept. It cost M1's impeller 10 % more leaves at 1 mm, 345 
 
 An L declared too small still misclassifies silently, and nothing tells a user which L a
 shape needs. Whether stampino should compute or check it was left open for the human.
+
+## Amendment (2026-11-05, computing or checking L)
+
+The spike's second part (`spikes/lipschitz/REPORT.md`) set three methods against the
+regions misclassified at L = 1.
+
+- **Computing L from τ′ and the curvature** gave an infinite bound in 53 of the 54
+  thickenings: the band, a region's reach and half the thickest wall pass the spiral's
+  radius of curvature at its inner end.
+- **Sampling φ at a tile's or the background's 8 corner voxels** found every misclassified
+  region of the 17 thickenings and 2 scrolls, and flagged none else, for 8 evaluations of φ
+  a region. It samples: a piece of the band inside a region away from its corners escapes it.
+- **A jump of more than L·h across a constant region's faces**, read from the grid alone,
+  found 16 of the 17 thickenings and both scrolls, and flagged no case wrongly.
+
+Every misclassified region of a thickening held voxels whose nearest points lay apart in
+t*, more than 0.05. Which method, if any, stampino takes, and whether a check refuses or
+reports, was left to the human.

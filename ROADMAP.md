@@ -9,7 +9,15 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the Lipschitz constant's scaling shown needed (`spikes/lipschitz`, ADR-0028,
+- **Done**: whether stampino can compute a shape's Lipschitz constant or check it
+  (`spikes/lipschitz`, its second part, ADR-0028, amended). A bound from τ′ and the
+  curvature is infinite in 53 of 54 thickenings. φ sampled at a tile's or the background's
+  8 corner voxels finds every region misclassified at L = 1, in 17 thickenings and 2
+  scrolls, and flags no other, for 8 evaluations a region. A jump of more than L·h across a
+  constant region's faces, read from the grid, finds 16 of the 17 and both scrolls, and
+  flags no case wrongly. Every misclassified region of a thickening holds a jump of its
+  nearest point's t*. No code changed.
+  Before it, the Lipschitz constant's scaling shown needed (`spikes/lipschitz`, ADR-0028,
   amended): at L = 1, 17 of 54 thickenings and 2 of 4 scrolls are misclassified, voxels
   within the band left to tiles or the background. Each case's need, worked out from a
   closed-form field over every region, reaches 2.84. Every case needing 1 or more is
@@ -307,13 +315,15 @@ History is in git.
   band's bound is built, the golden images need a Linux machine, arris's refusal of
   crossing solids is arris's, and a graph's unit is ADR-0019's decision. The fusion is in
   no version yet: V2 raises MINOR only as a milestone closes.
-- **brodo** (checked 2026-11-04): its latest tag is v0.8.2 (2026-11-02), its `HEAD`
-  `1599360` past it, unreleased, for 0.9.0 (its P8). v0.8.2 changes a slice image where a
+- **brodo** (checked 2026-11-05): its latest tag is v0.9.0 (2026-11-04), closing its P8,
+  its `HEAD` `c1603d0` past it, for its P9. v0.9.0 breaks every user (its CHANGELOG
+  0.9.0): `mestolo`, a command looking inside its files; `vdb::from_bytes` taking a limit;
+  and what follows. v0.8.2 changes a slice image where a
   tile's voxel meets a leaf's (`slice::render`), not measured on stampino's golden images.
-  Unreleased: the frozen layout, the cache and archive profiles and Hermite data at version
+  In v0.9.0: the frozen layout, the cache and archive profiles and Hermite data at version
   2, which an earlier release's reader refuses, and Hermite data's crossings held sparsely,
   `Crossings` built by `Crossings::builder`, its three dense fields gone, which
-  `crates/stampino/src/hermite.rs` fills today (its CHANGELOG, Unreleased). Before, v0.8.0
+  `crates/stampino/src/hermite.rs` fills today. Before, v0.8.0
   closed its P7, OpenVDB's `.vdb` read and written under a feature `vdb`, which depends on
   `lz4_flex`; v0.8.1 breaks no user, and fixes a topology edit removing a leaf and merging
   its region into an upper tile, where an old tile held it (its CHANGELOG 0.8.0, 0.8.1).
@@ -369,8 +379,10 @@ History is in git.
     out, which brodo's Hermite rule 10 refuses: none built; H4's three changed no sign.
   - A thickening's or a scroll's Lipschitz constant declared below what its shape needs
     misclassifies regions silently, and nothing tells the user what it needs: up to 2.84
-    among the spike's shapes, past M1's 1.7 (`spikes/lipschitz`, ADR-0028). Whether
-    stampino computes or checks it is the human's to decide.
+    among the spike's shapes, past M1's 1.7 (`spikes/lipschitz`, ADR-0028). A bound
+    from τ′ and the curvature is infinite there; φ sampled at a constant region's corners
+    finds every misclassified region, a jump across its faces misses 11. Whether
+    stampino checks it, and how, is the human's to decide.
   - `thin_walls` compares a medial voxel's depth, short of the wall's half thickness by
     the voxel's distance from the medial surface: a wall thicker than the minimum by less
     than twice that may be reported, as M1's trailing edge at 1 mm, 0.28 off
@@ -386,7 +398,7 @@ History is in git.
   - The apex spike wrote arris's body as it was, not along stampino-brep's path through its
     solid held apart, which refused the degenerate edge; the plan went to the human again
     (2026-11-04).
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 
@@ -505,7 +517,7 @@ of scope, not measurement, and are in §4.
 | Q8 (`spikes/q8-arris-write`) | W1 to W5's solids rebuilt in arris from truck's geometry | Q8 as geometry; its cost in arris |
 | Q8 (`spikes/q8-arris-native`) | the same, each fitted face's edges with exact pcurves, timed on a quiet machine | Q8's cost as a native writer would pay it |
 | Apex (`spikes/apex-arris`) | polygons leaving the axis at a cone's apex turned by arris, and a fan at 2¹⁶ faces, read by OpenCASCADE | arris writes the apex as one valid solid, exact to what DRAWEXE prints (ADR-0030, amended); the refusal lifted |
-| Lipschitz (`spikes/lipschitz`) | 54 thickenings and 4 scrolls at L = 1 against L = 10, the L each needs from a closed-form field | the scaling is needed, up to 2.84 here (ADR-0028, amended) |
+| Lipschitz (`spikes/lipschitz`) | 54 thickenings and 4 scrolls at L = 1 against L = 10, the L each needs from a closed-form field | the scaling is needed, up to 2.84 here; a bound from τ′ and the curvature is infinite, corner samples find every misclassified region (ADR-0028, amended) |
 | Thin walls (`spikes/thin-walls`) | `thin_walls`'s reports on M1's impeller at 1, 0.5 and 0.25 mm, against a field and depths worked out from the template alone | voxel sampling, not the field or the hub (ADR-0025, amended) |
 
 ## 4. Administrative items still open

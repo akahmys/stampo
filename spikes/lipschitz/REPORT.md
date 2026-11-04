@@ -124,3 +124,117 @@ Not timed: the runs were not taken on a machine as quiet as PLANNING.md asks.
   form, so which of the two grids is right there is assumed, not shown.
 - **Whether a user can tell which L to declare.** A bound computed from τ′ and the surface's
   curvature (ADR-0028, not taken) is not tried.
+
+# Can stampino compute L, or check it?
+
+The second part, run 2026-11-05 against stampino at 1f09966, its plan approved by the human
+in the session. It sets three methods against the misclassification found above, the
+regions of a grid at L = 1 that are a tile or the background and yet differ from the L = 10
+grid. It reads no code from outside the repository.
+
+## Summary
+
+- **A, computing L from τ′ and the curvature, gives nothing usable.** The bound is infinite
+  in 53 of the 54 thickenings and 20.2 in the other, which needs less than 1. The band, a
+  region's reach and half the thickest wall reach past the spiral's radius of curvature at its
+  inner end, where the nearest point stops depending smoothly on the point.
+- **C, sampling φ at a constant region's 8 corner voxels, found every misclassified region**:
+  all 17 thickenings and both scrolls, every region in each, and flagged no other region,
+  at L = 1 or at L = 10. It costs 8 evaluations of φ for each tile or background region,
+  against the 1 at its centre that classifies it. It samples; it does not prove.
+- **B, looking for a jump of more than L·h across a constant region's faces, found 16 of the
+  17 thickenings and both scrolls, and missed 11 regions.** It flagged no case, and no region
+  at L = 10, where nothing was misclassified. It costs a read of the grid.
+- **Where.** Every misclassified region of a thickening holds voxels whose nearest points lie
+  more than 0.05 apart in t*: the nearest point jumps inside it, where φ changes fastest.
+  The regions lie on both sides of the surface, κ·s from −1.58 to 1.26, and in 12 of the 17
+  cases their centres' nearest point is an end of the surface. The scroll's lie at its end,
+  θ about 1.95π, past its last turn of 1.9π.
+
+## How
+
+`lipschitz checks` builds the 54 thickenings above, at L = 1 and L = 10, and
+`lipschitz scroll-checks` the 4 scrolls, with a third grid of the scroll at L = 10 and a band
+2 voxels wider. The plan named modes `locate`, `bound` and `checks`; they were written as
+these two.
+
+- **Truth.** A region is constant when its 512 voxels all hold +band or −band. It is
+  misclassified when it is constant at L = 1 and one of its voxels differs from the L = 10
+  grid by more than 2 × 10⁻⁶.
+- **A.** Off the cut locus ∇φ = ∇d − τ′/(2·ln 4)·∇m, the two perpendicular, with
+  |∇m| = 1/(|P′|·(1 − κ·s)), s the distance towards the centre of curvature. A point within
+  the band, and a segment of length R from a region's centre to it, lie within
+  s ≤ max τ/2 + band + R. A is √(1 + g²) for g the largest |τ′|/(2·ln 4·|P′|·(1 − κ·s)) over
+  2001 points of the spiral at that s, infinite where 1 − κ·s reaches 0.
+- **B.** A constant region is flagged when a voxel across one of its faces, inside the box,
+  differs from its value by more than L·h + 10⁻⁵.
+- **C.** A constant region is flagged when φ at one of its 8 corner voxels lies within the
+  band. φ is the closed form for a thickening, and the wide band's grid for a scroll; a value
+  clamped there is past the narrow band all the same.
+- **Where.** At each misclassified region of a thickening: its centre's t*, the signed s and
+  κ·s, whether t* is an end, and the spread of t* over its 512 voxels.
+
+Checks that would have shown the methods wrong:
+
+1. A at least the need of every thickening (part one's table): it holds, trivially, being
+   infinite but once, and 20.2 against 0.713.
+2. B and C flag nothing on the L = 10 grids: none flagged. A flag on one of the 37
+   thickenings with no misclassified region at L = 1 is a false alarm too: none.
+3. A flagged region counts as found only when it is itself misclassified.
+4. The wide band's scroll, clamped to the band, against the L = 10 grid: no voxel differs by
+   more than 2 × 10⁻⁶ in any of the four.
+5. The L = 10 grid against the closed form within each misclassified region: at most
+   3.6 × 10⁻⁸.
+
+## Measured
+
+Thickenings with a misclassified region at L = 1 (the counts of regions; B and C give the
+regions flagged, of them misclassified, and the misclassified missed):
+
+| k | Law | h | Band | Misclassified | B | C | Concave | κ·s | Centre at an end |
+| :--- | :--- | ---: | ---: | ---: | :--- | :--- | ---: | :--- | ---: |
+| 0.7 | quadratic 0.05 6 0.05 | 0.25 | 3 | 1 | 1, 1, 0 | 1, 1, 0 | 0 | −0.20 | 1 |
+| 0.7 | quadratic 0.05 6 0.05 | 0.125 | 1 | 2 | 2, 2, 0 | 2, 2, 0 | 2 | 0.13 | 0 |
+| 0.7 | quadratic 0.05 6 0.05 | 0.125 | 3 | 5 | 5, 5, 0 | 5, 5, 0 | 5 | 0.65 | 0 |
+| 2.5 | quadratic 0.05 6 0.05 | 0.5 | 3 | 1 | 1, 1, 0 | 1, 1, 0 | 1 | 0.58 | 0 |
+| 2.5 | quadratic 0.05 6 0.05 | 0.125 | 1 | 2 | 2, 2, 0 | 2, 2, 0 | 2 | 0.64 | 0 |
+| 2.5 | quadratic 0.05 6 0.05 | 0.125 | 3 | 7 | 5, 5, 2 | 7, 7, 0 | 7 | 0.64 to 1.26 | 5 |
+| 6 | M1's | 0.125 | 1 | 7 | 7, 7, 0 | 7, 7, 0 | 0 | −0.70 to −0.16 | 7 |
+| 6 | M1's | 0.125 | 3 | 10 | 10, 10, 0 | 10, 10, 0 | 5 | −0.16 to 0.49 | 10 |
+| 6 | linear 0.05 to 4 | 0.5 | 1 | 1 | 1, 1, 0 | 1, 1, 0 | 0 | −1.58 | 0 |
+| 6 | linear 0.05 to 4 | 0.25 | 1 | 4 | 3, 3, 1 | 4, 4, 0 | 1 | −0.88 to 0.22 | 1 |
+| 6 | linear 0.05 to 4 | 0.25 | 3 | 4 | 3, 3, 1 | 4, 4, 0 | 1 | −0.88 to 0.22 | 1 |
+| 6 | linear 0.05 to 4 | 0.125 | 1 | 49 | 67, 47, 2 | 49, 49, 0 | 0 | −0.83 to −0.16 | 12 |
+| 6 | linear 0.05 to 4 | 0.125 | 3 | 42 | 45, 42, 0 | 42, 42, 0 | 5 | −0.83 to 0.49 | 16 |
+| 6 | quadratic 0.05 6 0.05 | 0.25 | 1 | 1 | 0, 0, 1 | 1, 1, 0 | 1 | 0.22 | 1 |
+| 6 | quadratic 0.05 6 0.05 | 0.25 | 3 | 1 | 1, 1, 0 | 1, 1, 0 | 1 | 0.22 | 1 |
+| 6 | quadratic 0.05 6 0.05 | 0.125 | 1 | 22 | 26, 20, 2 | 22, 22, 0 | 10 | −0.70 to 1.24 | 22 |
+| 6 | quadratic 0.05 6 0.05 | 0.125 | 3 | 30 | 28, 28, 2 | 30, 30, 0 | 19 | −0.70 to 1.24 | 30 |
+
+In every one of these regions t* spreads more than 0.05 over its voxels. B's flags on
+regions not misclassified (20, 3 and 6, in three cases) are constant regions classified
+rightly beside a jump of more than h in the band: they fall in cases misclassified
+elsewhere, so no case was flagged wrongly.
+
+Scrolls, the same way:
+
+| h | Band | Misclassified | B | C | Wide band against L = 10 | Centres: ρ, θ/π, z |
+| ---: | ---: | ---: | :--- | :--- | ---: | :--- |
+| 0.5 | 1 | 4 | 4, 4, 0 | 4, 4, 0 | 0 | 14.1, 1.95, −6.0 to 6.0 |
+| 0.5 | 3 | 10 | 10, 10, 0 | 10, 10, 0 | 0 | 14.1 to 18.1, 1.95 to 1.96, −10.0 to 10.0 |
+| 0.25 | 1 | 0 | — | — | 0 | — |
+| 0.25 | 3 | 0 | — | — | 0 | — |
+
+The runs held at most 120 MB (`/usr/bin/time -l`): the scrolls 71 s, the thickenings 146 s,
+on a machine whose load was near 10, so not a timing PLANNING.md accepts.
+
+## Not measured
+
+- **How common a jump of t* is.** Every misclassified region holds one; how many of the
+  regions classified rightly do was not counted, so the jump is a place, not yet a cause.
+- **C's misses elsewhere.** C found every misclassified region here, but a piece of the band
+  wholly inside a region, away from its corners, escapes it, as it escapes B; no shape was
+  built to show one.
+- **The cost of C in time,** within stampino; only its count of evaluations is stated.
+- **A bound away from the cut locus and the inner end**, by curvature taken locally rather
+  than at its largest: A as written takes the worst point of the whole spiral.
