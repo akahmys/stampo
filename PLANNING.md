@@ -101,6 +101,11 @@ written, and otherwise **nothing** (ADR-0023). A plan that adds a limit states w
 existing tests pass it, found by running the tests with the limit in place before the plan
 goes to the human (ADR-0023). A plan replacing a mechanism measures the replacement at the
 limits as a spike does (§3), unless its spike has, before it goes to the human (ADR-0023).
+A plan fixing a defect names the other code of the same shape (a walk, a check, a
+conversion doing the same elsewhere) and, for each, measures it in the unit or says why
+not (ADR-0023). A claim that no input reaches a case names the check in the code that
+bounds it, never a resource that would run out first: a value the API's types accept is
+reachable (ADR-0023).
 An ADR marks so too each claim it makes
 about what its decision changes in an output (a file's bytes, an image, a hash). This section and the plan's bounds on a commit are enforced by **nothing**.
 

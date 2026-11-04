@@ -165,7 +165,9 @@ a difference's arena within an edit at most its operands' leaves and tiles, and 
 commit rebuilds the arenas (`topology.rs`), so no grid holds more leaves than the regions
 the budget counts. Measured (2026-11-04, a copy of the workspace): in all 148 evaluations
 of the workspace's tests, no grid built had more leaves than the regions counted, one as
-many (8). The human decided (2026-11-04): the budget is at most 2³² − 1
+many (8); nor, within an edit, the leaves before it with one more for each edit making a
+leaf (`Activate`, `Split`), which bounds the arena there since only those push to it
+(`tree.rs`, `push`), brodo giving the arena's length no API (the same day). The human decided (2026-11-04): the budget is at most 2³² − 1
 (`Settings::MOST_MAX_REGIONS`), past it refused as an invalid setting
 (`Requirement::AtMost`), so that `ArenaFull` is reached by no input; brodo's other
 refusals are stampino's own invariants broken, recorded so, and wrapped with no node, which

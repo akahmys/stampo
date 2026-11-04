@@ -9,7 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the budget of regions at most 2³² − 1, the most leaves brodo numbers in a grid
+- **Done**: the eighteenth retrospective (PLANNING.md §7): a plan fixing a defect names
+  the other code of the same shape and measures it or says why not, and a claim that no
+  input reaches a case names the check bounding it, not a resource (ADR-0023, amended);
+  the bound on brodo's arena within an edit measured from stampino's own edits, no API
+  asked of brodo (ADR-0024, amended). No refactoring.
+  Before it, the budget of regions at most 2³² − 1, the most leaves brodo numbers in a grid
   (ADR-0024, amended): past it refused as an invalid setting (`Requirement::AtMost`), so
   that brodo's `ArenaFull` is reached by no input; brodo's other refusals while a grid is
   built are stampino's own invariants broken, named by no node. Measured first
@@ -351,20 +356,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - "A profile that crosses itself … its distances are then not exact", in the unresolved
-    problems since ADR-0012, was measured only now: a polygon crossing at points is exact,
-    one with edges along each other is not, and a curve crossing itself takes the wrong
-    sign (2026-11-02).
-  - The plan named arris's `segment` for a piece's polynomial, checked on one clamped law;
-    a law's knots need be neither clamped nor of bounded multiplicity, which arris refuses,
-    so the blossom is written here (2026-11-04).
-  - The pattern's check was taken as a second mechanism for the count of solids; measured,
-    it bounded the walk's memory, for one pattern but not for nested ones (2026-11-04).
-  - The B-rep's walk was fixed and the SDF's, of the same shape, left unmeasured until the
-    next unit; it held two defects of its own (2026-11-04).
-  - brodo's errors were planned to be named by the node, and its exhaustion first called
-    beyond reach by memory; the owner's question showed a budget reaching it (2026-11-04).
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 

@@ -188,6 +188,22 @@ The human decided that each option a plan puts to the human is first checked aga
 phase documents' rules, and one a rule forbids is said so, naming the rule
 (PLANNING.md §5). Enforced by nothing.
 
+## Amendment (2026-11-04, the eighteenth retrospective: the same shape elsewhere)
+
+The B-rep's walk of instances was fixed to take a pattern's copies one at a time, and the
+SDF's walk, of the same shape, was left unmeasured to the next unit, which found two
+defects in it: a pattern's copies listed before the budget, and a path kept per instance.
+The human decided that a plan fixing a defect names the other code of the same shape and,
+for each, measures it in the unit or says why not (PLANNING.md §5). Enforced by nothing.
+
+## Amendment (2026-11-04, the eighteenth retrospective: reach by a check, not a resource)
+
+brodo's numbering of leaves was first called beyond reach since 8.8 TB of leaves would
+exhaust memory first; the owner asked whether it was reachable in principle, and it was,
+the budget taking any `u64`. The human decided that a claim that no input reaches a case
+names the check in the code that bounds it, never a resource that would run out first, a
+value the API's types accept being reachable (PLANNING.md §5). Enforced by nothing.
+
 ## Consequences
 
 Enforced by nothing; the next retrospective counts what slips through.
