@@ -18,7 +18,7 @@ use crate::error::{BrepError, ProfileProblem};
 use crate::fit::{self, Fits};
 use crate::kernel::{self, Spec};
 use crate::nurbs::{Net, Patch};
-use crate::{curve, profile};
+use crate::{clear, curve, profile};
 
 /// The faces of the scroll `node`: a side for each edge of its profile and each piece of
 /// its turn, and two ends unless its ends meet, counted as two.
@@ -150,6 +150,23 @@ impl<'g> Turn<'g> {
             .collect()
     }
 
+    /// Whether the scroll `node` of `profile` keeps clear of the z axis, its scale above
+    /// zero, over its whole turn (`clear`).
+    fn clear(&self, graph: &Graph, node: NodeId, profile: &Profile) -> Result<(), BrepError> {
+        let least = match profile {
+            Profile::Polygon(points) => points.iter().map(|p| p[0]).fold(f64::INFINITY, f64::min),
+            Profile::Curve(id) => {
+                let Node::Curve(c) = graph.get(*id)? else {
+                    return Err(BrepError::Unsupported { node });
+                };
+                clear::least_u(c)?
+            }
+        };
+        let laws = [self.centre_rho, self.scale].map(|law| (law, domain(law)));
+        let pieces = self.pieces().into_iter().map(|(t0, t1, _)| (t0, t1));
+        clear::turn(node, laws, self.factor, least, pieces)
+    }
+
     /// The station at t.
     fn station(&self, node: NodeId, t: f64) -> Result<Station, BrepError> {
         let at = |law: &Law| -> Result<f64, BrepError> {
@@ -160,9 +177,6 @@ impl<'g> Turn<'g> {
         let station = Station { cos, sin, rho: at(self.centre_rho)?, scale: at(self.scale)? };
         if !(station.rho.is_finite() && station.scale.is_finite()) {
             return Err(BrepError::NotFinite { node });
-        }
-        if station.scale <= 0.0 {
-            return Err(BrepError::Profile { node, problem: ProfileProblem::Scale });
         }
         Ok(station)
     }
@@ -190,12 +204,9 @@ impl<'g> Turn<'g> {
 
 impl Station {
     /// The point of the profile's local point (u, v) here, in millimetres.
-    fn place(&self, node: NodeId, centre_z: f64, [u, v]: [f64; 2]) -> Result<Point3, BrepError> {
+    fn place(&self, centre_z: f64, [u, v]: [f64; 2]) -> Point3 {
         let rho = self.rho + self.scale * u;
-        if rho.is_nan() || rho <= 0.0 {
-            return Err(BrepError::Profile { node, problem: ProfileProblem::Touch });
-        }
-        Ok(Point3::new(rho * self.cos, rho * self.sin, centre_z + self.scale * v))
+        Point3::new(rho * self.cos, rho * self.sin, centre_z + self.scale * v)
     }
 }
 
@@ -288,8 +299,8 @@ struct Layout {
 }
 
 impl Layout {
-    fn place(&self, station: &Station, p: [f64; 2]) -> Result<Point3, BrepError> {
-        station.place(self.node, self.centre_z, p)
+    fn place(&self, station: &Station, p: [f64; 2]) -> Point3 {
+        station.place(self.centre_z, p)
     }
 
     /// For a full turn, the last station made the first, so that the seam's points are the
@@ -302,7 +313,7 @@ impl Layout {
             return Err(BrepError::Fit { node });
         };
         for p in self.outline.sides.iter().flat_map(|side| &side.points) {
-            let (a, b) = (self.place(&first, *p)?, self.place(&last, *p)?);
+            let (a, b) = (self.place(&first, *p), self.place(&last, *p));
             if (a.x - b.x).abs() + (a.y - b.y).abs() + (a.z - b.z).abs() >= SAME_POINT {
                 return Err(BrepError::Profile { node, problem: ProfileProblem::Seam });
             }
@@ -320,11 +331,12 @@ impl Layout {
     }
 
     /// The points of `side` along `piece`, `[i][j]`, i across the side and j along the turn.
-    fn grid(&self, side: &Side, piece: &[Station]) -> Result<Vec<Vec<[f64; 3]>>, BrepError> {
-        side.points
-            .iter()
-            .map(|p| piece.iter().map(|s| self.place(s, *p).map(|q| [q.x, q.y, q.z])).collect())
-            .collect()
+    fn grid(&self, side: &Side, piece: &[Station]) -> Vec<Vec<[f64; 3]>> {
+        let at = |s: &Station, p: [f64; 2]| {
+            let q = self.place(s, p);
+            [q.x, q.y, q.z]
+        };
+        side.points.iter().map(|p| piece.iter().map(|s| at(s, *p)).collect()).collect()
     }
 
     /// The plane of the profile at `station`, its normal along the turn, or back along it if
@@ -362,10 +374,10 @@ fn fitted(fits: &mut Fits, node: NodeId, grid: &[Vec<[f64; 3]>]) -> Result<Patch
 ///
 /// # Errors
 ///
-/// [`ProfileProblem::Scale`] for a scale not above zero, [`ProfileProblem::Touch`] for a
-/// point on the z axis or past it, both at the points the faces are fitted through, which
-/// may miss one between them; [`ProfileProblem::Seam`] for a full turn whose ends do not
-/// meet; and the errors in evaluating it, fitting its faces and joining them.
+/// [`ProfileProblem::Scale`] for a scale, and [`ProfileProblem::Touch`] for a point of the
+/// profile's distance from the z axis, not shown above 10⁻⁷ mm anywhere in the turn
+/// (`clear`); [`ProfileProblem::Seam`] for a full turn whose ends do not meet; and the
+/// errors in evaluating it, fitting its faces and joining them.
 pub(crate) fn solid(
     graph: &Graph,
     node: NodeId,
@@ -374,6 +386,7 @@ pub(crate) fn solid(
 ) -> Result<Spec, BrepError> {
     let turn = Turn::new(graph, node, scroll, scale)?;
     let outline = outline(graph, node, scroll.profile())?;
+    turn.clear(graph, node, scroll.profile())?;
     let (stations, seam) = (turn.stations(node)?, turn.full());
     let mut layout = Layout { node, outline, stations, centre_z: turn.centre_z };
     if seam {
@@ -387,7 +400,7 @@ pub(crate) fn solid(
     let pieces = layout.stations.len();
     for (k, side) in layout.outline.sides.iter().enumerate() {
         for (m, piece) in layout.stations.iter().enumerate() {
-            let patch = fitted(&mut fits, node, &layout.grid(side, piece)?)?;
+            let patch = fitted(&mut fits, node, &layout.grid(side, piece))?;
             let [bottom, _, top, _] = net.patch(node, &patch, true)?;
             if let Some(slot) = starts.get_mut(k).filter(|_| m == 0) {
                 *slot = bottom;

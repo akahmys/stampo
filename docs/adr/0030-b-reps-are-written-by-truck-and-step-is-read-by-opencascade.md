@@ -442,3 +442,35 @@ amendment chose, moved to `stampino-param` (ADR-0012, amended the same day, whic
 decided). `ProfileProblem::Crossing` and `stampino-brep`'s own sweep and samples leave; a
 curve crossing itself reaches the B-rep as `BrepError::Eval(EvalError::Crossing)`, naming
 the curve, its scroll's and its extrusion's alike.
+
+## Amendment (2026-11-04, the axis over the whole turn)
+
+Decision 3 of the scrolls amendment checked the axis and the scale only at the points a
+scroll's faces are fitted through, and a scroll reaching the axis or scaled to −0.5 between
+two of them was built (measured 2026-11-04 on a copy of the workspace, both at t = 3/8 of a
+turn of π/32 whose points are at quarters). On a piece of the turn, between its laws'
+knots, both laws are polynomials over their weights, so ρ = ρc + s·u at the profile's least
+u is a quotient of polynomials; in Bernstein form a polynomial lies between its least and
+largest coefficients (Farouki and Rajan, "Algorithms for polynomials in Bernstein form",
+1988, not read here), so the least numerator over
+the largest denominator bounds it. Checking ρc and s apart would refuse ρc from 50 to 100
+scaled 1 to 2 at u = −40, clear by 10 everywhere. With no margin, the spike showed a scroll
+touching the axis at t = 3/10 clear by rounding, and the check built shows one 5 × 10⁻⁸ mm
+off it clear (a T3 break). Measured (2026-11-04, dev profile): 21 839 pieces,
+two laws of degree 25 at 2¹⁶ faces with a triangle, checked in 1.45 s, 48 MB, the scroll
+itself built in 12.1 s, 0.55 GB. The human decided (2026-11-04):
+
+1. A scroll is built only where ρ and the scale are shown more than 10⁻⁷ mm, arris's
+   default length tolerance (arris-math 0.9.1, `Precision::DEFAULT`), over its whole turn;
+   a piece is halved until its coefficients show it or an end of a half does not, and one
+   halved 52 times and still not shown is refused.
+2. A curve's least u is bound by halving its spans the same way, within 10⁻¹² of it, not by
+   its control points, which would refuse a curve whose controls reach where it does not.
+3. The checks at the fitted points leave, one mechanism for one purpose (PLANNING.md §4).
+
+Built (2026-11-04), one thing the plan did not hold: the plan took a piece's polynomial
+from arris's `NurbsCurve::segment`, which refuses knots arris does not take, an inner knot
+repeated past the degree among them, while a law's knots need only not decrease
+(`stampino-param`); the coefficients are each the blossom of the span's controls at the
+piece's ends (Ramshaw, "Blossoms are polar forms", 1989, not read here), de Boor's algorithm with an argument for each
+level, the project's own.

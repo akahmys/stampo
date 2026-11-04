@@ -17,6 +17,7 @@
 pub use arris;
 
 mod blade;
+mod clear;
 mod curve;
 mod cylinder;
 mod difference;

@@ -408,9 +408,12 @@ cone's apex, by an edge not perpendicular to it, or meeting it at a lone vertex 
 more than one run of edges, whose face would meet the axis at a point (whether arris
 writes a cone's apex is measured before it is decided, ADR-0030), is refused by
 `BrepError::Profile`, naming the node
-and what its profile does; so are a scroll reaching the axis or scaled by a value not above
-zero at a point its faces are fitted through, which may miss one between them, and a full
-turn whose ends do not meet. A difference is one solid, its first operand less its second,
+and what its profile does; so are a scroll coming within 10⁻⁷ mm of the axis, or scaled
+by a value not above it, anywhere in its turn, and a full turn whose ends do not meet. On
+each piece of the turn ρ at the profile's least u, a quotient of polynomials, is put in
+Bernstein form and halved until its coefficients show it clear or an end of a half does
+not; one halved 52 times and still not shown clear is refused. A curve's least u is bound
+the same way, within 10⁻¹². A difference is one solid, its first operand less its second,
 each a shape or a difference, any other operand refused by `BrepError::Unsupported`
 naming the difference: each operand is built apart and checked fast, and arris cuts them.
 Each face keeps the name of the shape's face it is a piece of, found by its id where the

@@ -9,7 +9,14 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: a profile crossing itself refused (ADR-0012, ADR-0030, amended): a polygon
+- **Done**: a scroll's axis and scale checked over its whole turn, not only at the points
+  its faces are fitted through (ADR-0030, amended): ρ at the profile's least u, and the
+  scale, each more than 10⁻⁷ mm, shown on each piece of the turn by the Bernstein form of
+  its laws, halved until shown; the stations' own checks leave. A scroll reaching the axis
+  or scaled to −0.5 between its points, built before, is refused; one touching the axis is
+  refused; a curve's least u is its own, not its controls'. Measured first (2026-11-04):
+  21 839 pieces of two laws of degree 25 checked in 1.45 s, the scroll built in 12.1 s.
+  Before it, a profile crossing itself refused (ADR-0012, ADR-0030, amended): a polygon
   when its node is added (`GraphError::Crossing`), a curve where its turn is taken
   (`EvalError::Crossing`, naming the curve), by the sweep moved from `stampino-brep` to
   `stampino-param` (`crosses`); `ProfileProblem::Crossing` leaves. Measured first: a polygon
@@ -246,7 +253,7 @@ History is in git.
 - **Next**, in this order, set by the owner (2026-11-02); each unit planned and approved
   on its own (PLANNING.md §5):
   1. Units fixing unresolved problems below, each with a test failing before its fix, the
-     worst first: a scroll's axis and scale checked between its points; the pattern's count and the count of
+     worst first: the pattern's count and the count of
      solids, one purpose, settled by an ADR (PLANNING.md §2, 4); brodo's error naming the
      node.
   2. Small spikes: whether arris writes a revolution leaving the axis at a cone's apex,
@@ -259,7 +266,13 @@ History is in git.
   band's bound is built, the golden images need a Linux machine, arris's refusal of
   crossing solids is arris's, and a graph's unit is ADR-0019's decision. The fusion is in
   no version yet: V2 raises MINOR only as a milestone closes.
-- **brodo** (checked 2026-11-02): its `HEAD` is its tag v0.8.1, commit `8ce0e40`. v0.8.0
+- **brodo** (checked 2026-11-04): its latest tag is v0.8.2 (2026-11-02), its `HEAD`
+  `1599360` past it, unreleased, for 0.9.0 (its P8). v0.8.2 changes a slice image where a
+  tile's voxel meets a leaf's (`slice::render`), not measured on stampino's golden images.
+  Unreleased: the frozen layout, the cache and archive profiles and Hermite data at version
+  2, which an earlier release's reader refuses, and Hermite data's crossings held sparsely,
+  `Crossings` built by `Crossings::builder`, its three dense fields gone, which
+  `crates/stampino/src/hermite.rs` fills today (its CHANGELOG, Unreleased). Before, v0.8.0
   closed its P7, OpenVDB's `.vdb` read and written under a feature `vdb`, which depends on
   `lz4_flex`; v0.8.1 breaks no user, and fixes a topology edit removing a leaf and merging
   its region into an upper tile, where an old tile held it (its CHANGELOG 0.8.0, 0.8.1).
@@ -315,8 +328,6 @@ History is in git.
     out, which brodo's Hermite rule 10 refuses: none built; H4's three changed no sign.
   - An error brodo raises while a node's grid is built does not name the node
     (ARCHITECTURE.md §7): no test makes brodo fail there yet.
-  - A scroll's B-rep checks the axis and the scale at the points its faces are fitted
-    through: a scroll reaching the axis, or scaled to zero, between two of them is built.
   - A B-rep's check of a pattern's count against the limit, which keeps the walk's stack
     within it, is shown by no test: the count of solids refuses the same patterns after.
     A break removing both builds 1025 solids, 4.8 GB at most (2026-10-28).
@@ -334,7 +345,10 @@ History is in git.
     problems since ADR-0012, was measured only now: a polygon crossing at points is exact,
     one with edges along each other is not, and a curve crossing itself takes the wrong
     sign (2026-11-02).
-- **Units since the last retrospective**: 1 (at most 5)
+  - The plan named arris's `segment` for a piece's polynomial, checked on one clamped law;
+    a law's knots need be neither clamped nor of bounded multiplicity, which arris refuses,
+    so the blossom is written here (2026-11-04).
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 
