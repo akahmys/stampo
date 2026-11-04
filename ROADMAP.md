@@ -9,7 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: a scroll's axis and scale checked over its whole turn, not only at the points
+- **Done**: a pattern's copies walked one at a time by the B-rep, the count of solids the
+  one check of its limit (ADR-0030, amended): the pattern's own check of its count leaves.
+  Measured first (2026-11-04): it kept a pattern's copies from being listed at once, but
+  99 998 nested patterns of 1024, within the limits of a graph read, held 2.48 GB before
+  the count of solids refused them; walked one at a time, 23 MB. Its test: 10⁸ copies, and
+  the nested patterns, refused, named, within the gate's 2 GB.
+  Before it, a scroll's axis and scale checked over its whole turn, not only at the points
   its faces are fitted through (ADR-0030, amended): ρ at the profile's least u, and the
   scale, each more than 10⁻⁷ mm, shown on each piece of the turn by the Bernstein form of
   its laws, halved until shown; the stations' own checks leave. A scroll reaching the axis
@@ -253,9 +259,7 @@ History is in git.
 - **Next**, in this order, set by the owner (2026-11-02); each unit planned and approved
   on its own (PLANNING.md §5):
   1. Units fixing unresolved problems below, each with a test failing before its fix, the
-     worst first: the pattern's count and the count of
-     solids, one purpose, settled by an ADR (PLANNING.md §2, 4); brodo's error naming the
-     node.
+     worst first: brodo's error naming the node.
   2. Small spikes: whether arris writes a revolution leaving the axis at a cone's apex,
      refused today (`ProfileProblem::Apex`) from truck's writing, not measured since
      arris writes (ADR-0030); the cause of `thin_walls`'s 7 voxels; whether the
@@ -328,9 +332,9 @@ History is in git.
     out, which brodo's Hermite rule 10 refuses: none built; H4's three changed no sign.
   - An error brodo raises while a node's grid is built does not name the node
     (ARCHITECTURE.md §7): no test makes brodo fail there yet.
-  - A B-rep's check of a pattern's count against the limit, which keeps the walk's stack
-    within it, is shown by no test: the count of solids refuses the same patterns after.
-    A break removing both builds 1025 solids, 4.8 GB at most (2026-10-28).
+  - The SDF's evaluation walks a graph's instances with a stack too (ARCHITECTURE.md
+    §4.1); whether nested patterns, as many as a graph read holds, make it hold more than
+    the graph, as the B-rep's walk did before 2026-11-04, is not measured.
   - `thin_walls` at 0.6 reports 7 voxels on one of the M1 impeller's trailing edges, 1.0
     thick by design (measured 2026-10-26, ADR-0025): the cause, voxel sampling at the
     blade's end or the thickening's inexact distance (ADR-0028), is not shown.
@@ -348,7 +352,9 @@ History is in git.
   - The plan named arris's `segment` for a piece's polynomial, checked on one clamped law;
     a law's knots need be neither clamped nor of bounded multiplicity, which arris refuses,
     so the blossom is written here (2026-11-04).
-- **Units since the last retrospective**: 2 (at most 5)
+  - The pattern's check was taken as a second mechanism for the count of solids; measured,
+    it bounded the walk's memory, for one pattern but not for nested ones (2026-11-04).
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 

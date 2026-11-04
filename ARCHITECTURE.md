@@ -371,7 +371,9 @@ among that shape's faces. Its solids are the shape instances the root reaches, a
 (§4.1), a difference one: a union's operands and a composite's root at its angle, a pattern's copies of its
 operand at theirs, each
 distinct instance once, ordered by node and then by angle, at most 1024 of them, counted
-before any is built (`BrepError::TooMany`, naming the pattern whose copies pass it). Its
+before any is built (`BrepError::TooMany`, naming the pattern whose copies pass it), a
+pattern's copies walked one at a time, so that the walk holds what the graph does, not the
+copies. Its
 faces are fitted through at most 2²⁰ points, each node's once, counted before any is built
 too (`BrepError::TooManyPoints`, naming the node whose points pass it), and it has at most
 2¹⁶ faces, each instance's, counted from each shape's profile and turn before any is built

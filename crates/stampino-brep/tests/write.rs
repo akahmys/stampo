@@ -1031,6 +1031,28 @@ fn patterns_passing_the_limit_together_are_refused() {
     assert_eq!(refused, BrepError::TooMany { node: inner, limit: 1024 });
 }
 
+/// A pattern's copies are taken one at a time, so that what the walk holds is bounded by
+/// the graph, not by the copies: a pattern of 10⁸ copies, and 99 998 patterns of 1024
+/// nested, within the 100 000 nodes a graph read holds, are refused within the gate's
+/// 2 GB, each naming the pattern whose copy is the 1025th solid, the innermost. Listed at
+/// once, the copies held 2.40 GB and 2.48 GB (2026-11-04).
+#[test]
+fn many_copies_are_refused_holding_little() {
+    let mut graph = Graph::new();
+    let triangle = vec![[1.0, 0.0], [0.0, 1.0], [-1.0, 0.0]];
+    let prism = graph.add(Node::Extrusion(Extrusion::new(triangle, 0.0, 1.0))).unwrap();
+    let wide = graph.add(Node::CircularPattern(CircularPattern::new(prism, 100_000_000))).unwrap();
+    let refused = brep(&graph, wide, Unit::Millimetre).unwrap_err();
+    assert_eq!(refused, BrepError::TooMany { node: wide, limit: 1024 });
+    let innermost = graph.add(Node::CircularPattern(CircularPattern::new(prism, 1024))).unwrap();
+    let mut deep = innermost;
+    for _ in 1..99_998 {
+        deep = graph.add(Node::CircularPattern(CircularPattern::new(deep, 1024))).unwrap();
+    }
+    let refused = brep(&graph, deep, Unit::Millimetre).unwrap_err();
+    assert_eq!(refused, BrepError::TooMany { node: innermost, limit: 1024 });
+}
+
 /// A union's operand not built as a B-rep yet is refused by its own name, not the union's.
 #[test]
 fn an_unsupported_operand_is_refused_by_name() {

@@ -474,3 +474,18 @@ repeated past the degree among them, while a law's knots need only not decrease
 (`stampino-param`); the coefficients are each the blossom of the span's controls at the
 piece's ends (Ramshaw, "Blossoms are polar forms", 1989, not read here), de Boor's algorithm with an argument for each
 level, the project's own.
+
+## Amendment (2026-11-04, a pattern's copies one at a time)
+
+Decision 4 of the patterns and unions amendment, at most 1024 solids, was held by two
+checks: a pattern's count against the limit, before its copies were listed on the walk's
+stack, and the count of solids found. They refuse the same graphs naming the same pattern,
+so no test told them apart. Measured (2026-11-04, a copy of the workspace, dev profile):
+without the first, a pattern of 10⁸ copies held 2.40 GB before the second refused it, in
+0.19 s, against 83 µs with it; with it, 99 998 nested patterns of 1024, within a graph
+read's limits (100 000 nodes, 10 000 copies a pattern), held 2.48 GB, each level's copies
+listed at once. The human decided (2026-11-04): a pattern's copies are walked one at a
+time, the walk keeping for each pattern its next copy, and the pattern's own check leaves,
+the count of solids the one check of the limit. Walked so, the nested patterns are refused
+in 9 ms holding 23 MB, and a pattern of 2³² − 1 copies in 0.15 ms holding 2.7 MB (the same
+day).
