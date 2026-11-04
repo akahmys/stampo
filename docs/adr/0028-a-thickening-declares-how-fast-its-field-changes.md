@@ -1,6 +1,6 @@
 # ADR-0028: A thickening declares how fast its field changes
 
-- **Status**: Accepted
+- **Status**: Amended
 - **Date**: 2026-10-24
 
 ## Context
@@ -34,3 +34,23 @@ region left to the background or made a tile has its centre at least band·h + R
 where φ changes about as fast as the distance. No test fails when L is ignored, so the
 scaling is a margin no measurement has yet shown needed. A scroll declares one too
 (ADR-0012); with it ignored, its growing circle's test passed as well (2026-10-25).
+
+## Amendment (2026-11-04, the scaling is needed)
+
+The spike `spikes/lipschitz` (its REPORT.md) measured whether the scaling was needed. It ran
+54 thickenings, of spirals winding up to past a full turn and laws as steep as 0.05 to 4,
+at voxels of 0.5 to 0.125 and bands of 1 and 3. It also ran a circle growing from 1 to 10
+along a scroll.
+
+- **At L = 1** 17 of the thickenings and 2 of the 4 scrolls were evaluated wrongly: regions
+  made a tile or left to the background held voxels within the band, off by up to its width.
+- **The L needed.** Worked out from a closed-form field over every region, each case's need
+  reached 2.84. Every case needing 1 or more was misclassified at L = 1, and none needing
+  less. A declared L above the need removed the misclassification.
+- **M1's law** needed at most 1.58, under the impeller's 1.7.
+
+So the reading above that φ changes faster than the distance only near the surface did not
+hold. The scaling was kept. It cost M1's impeller 10 % more leaves at 1 mm, 345 against 314.
+
+An L declared too small still misclassifies silently, and nothing tells a user which L a
+shape needs. Whether stampino should compute or check it was left open for the human.
