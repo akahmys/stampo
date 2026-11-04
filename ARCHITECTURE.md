@@ -184,7 +184,8 @@ and a count of copies, one or more, copy k turned about z by 2πk/count, anticlo
 from +z.
 
 Evaluation walks with a stack the instances the root reaches, a node and an angle about z
-each, and evaluates them in the order of their ids, each before every one that uses it. A
+each, a pattern's copies one at a time, stopping as soon as they pass the budget (§7), and
+evaluates them in the order of their ids, each before every one that uses it. A
 pattern's copies are its operand at their angles, a union's operands take its angle, and a
 cylinder or an extrusion is rasterized turned (ADR-0017). An instance's grid is moved to
 its last user and copied for the others.
@@ -341,7 +342,8 @@ from the shapes exactly, for every shape and join.
   is on the surface's edge, `edge s0`, `edge s1`, `edge t0` or `edge t1`; a scroll's are its
   profile's as an extrusion's sides, and `start` and `end` where an end's excess is the
   larger. A shape reached by several paths
-  takes the first a depth-first walk finds, operands in order. Groups are numbered from 1
+  takes the first a depth-first walk finds, operands in order; the walk keeps one path, cut
+  back and extended as it goes, and a copy for each shape alone. Groups are numbered from 1
   in the order of their shapes' steps, then of their faces, those crossed only.
 - The set is made serially, so the same at any thread count; brodo checks it whole, and a
   refusal is `EvalError::HermiteRefused`.

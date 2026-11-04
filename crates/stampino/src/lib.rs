@@ -60,7 +60,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use brodo::grid::Grid;
 use brodo::meta::GridMeta;
 use stampino_param::{
-    Curve, FORMAT, Graph, GraphError, Kind, Law, Node, NodeId, Profile, Thickening, graph_hash,
+    CircularPattern, Curve, FORMAT, Graph, GraphError, Kind, Law, Node, NodeId, Profile,
+    Thickening, graph_hash,
 };
 
 use crate::layers::{Layers, Tag};
@@ -245,21 +246,28 @@ fn parts(graph: &Graph, id: NodeId, node: &Node, angle: f64) -> Result<Vec<Insta
         Node::Composite(composite) => {
             vec![(composite.root().ok_or(GraphError::UnknownNode(id))?, angle.to_bits())]
         }
-        Node::CircularPattern(pattern) => {
-            let count = graph.copies(id, pattern.count())?;
-            (0..count)
-                .map(|k| (pattern.operand(), transform::copy_angle(angle, k, count).to_bits()))
-                .collect()
-        }
+        Node::CircularPattern(pattern) => copies(graph, id, pattern, angle)?.collect(),
     })
+}
+
+/// The copies of the pattern `id` turned by `angle`, one at a time.
+fn copies(
+    graph: &Graph,
+    id: NodeId,
+    pattern: &CircularPattern,
+    angle: f64,
+) -> Result<impl Iterator<Item = Instance>, EvalError> {
+    let (operand, count) = (pattern.operand(), graph.copies(id, pattern.count())?);
+    Ok((0..count).map(move |k| (operand, transform::copy_angle(angle, k, count).to_bits())))
 }
 
 /// How many times each instance `root` reaches is used: once by `root`'s caller, and once
 /// per place it appears among the parts of an instance reached. Walked with a stack.
 ///
 /// Patterns nest, so instances multiply; each costs at least one region, so the walk stops
-/// as soon as there are more than the settings' budget, before it is finished (TESTING.md
-/// T10).
+/// as soon as there are more than the settings' budget, before it is finished, and takes a
+/// pattern's copies one at a time, so that one of many copies is refused holding little
+/// (TESTING.md T10).
 fn uses(
     graph: &Graph,
     root: Instance,
@@ -269,16 +277,23 @@ fn uses(
     let mut seen = BTreeSet::from([root]);
     let mut stack = vec![root];
     while let Some((id, bits)) = stack.pop() {
-        for part in parts(graph, id, graph.get(id)?, f64::from_bits(bits))? {
+        let (node, angle) = (graph.get(id)?, f64::from_bits(bits));
+        let below: Box<dyn Iterator<Item = Instance>> = if let Node::CircularPattern(pattern) = node
+        {
+            Box::new(copies(graph, id, pattern, angle)?)
+        } else {
+            Box::new(parts(graph, id, node, angle)?.into_iter())
+        };
+        for part in below {
             *uses.entry(part).or_insert(0) += 1;
             if seen.insert(part) {
                 stack.push(part);
             }
-        }
-        let instances = u64::try_from(seen.len()).unwrap_or(u64::MAX);
-        if instances > settings.max_regions() {
-            let most = settings.max_regions();
-            return Err(EvalError::OverBudget { node: id, regions: instances, most });
+            let instances = u64::try_from(seen.len()).unwrap_or(u64::MAX);
+            if instances > settings.max_regions() {
+                let most = settings.max_regions();
+                return Err(EvalError::OverBudget { node: id, regions: instances, most });
+            }
         }
     }
     Ok(uses)

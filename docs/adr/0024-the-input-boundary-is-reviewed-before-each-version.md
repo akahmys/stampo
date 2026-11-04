@@ -136,6 +136,22 @@ writer of stampino's own, or lower limits, would be its own decision.
 
 Measured and not a finding: arris is built without its default features.
 
+## Amendment (2026-11-04, the SDF's walk of instances)
+
+The B-rep's walk held 2.48 GB on nested patterns before it took a pattern's copies one at
+a time (ADR-0030, amended the same day), so the SDF's walk was measured too, in a copy of
+the workspace, release profile, killed past 4 GB. 99 998 nested patterns of 1024 were
+refused by the budget holding 0.45 GB. One pattern of 10⁸ copies, built by hand past a
+graph read's 10 000, passed 4 GB in 3 s: its copies were listed before the budget was
+checked. A chain of single copies evaluated with Hermite data held 0.9 GB at 10 000 deep
+and passed 4 GB at 99 998, within a graph read's limits: each instance kept its whole path
+from the root, for its group's name (ADR-0020). The human decided (2026-11-04): the walk
+takes a pattern's copies one at a time, checking the budget at each, which refuses the
+same graphs; the paths are made by keeping one, cut back and extended along the walk, and a
+copy for each shape alone, the names unchanged. In their tests (dev profile, 2026-11-04),
+a pattern of 2 × 10⁸ copies is refused at once, and a chain 30 000 deep holds 30 MB; with
+each fix undone they held 3.21 GB and 7.90 GB.
+
 ## Consequences
 
 Once accepted: ROADMAP.md's milestones carry the item, and option c's check, if chosen,

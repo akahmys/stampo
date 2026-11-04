@@ -8,7 +8,7 @@
 //! to `f32`, it is the SDF's value at a voxel's centre, bit for bit: clamping and rounding
 //! keep order, so they commute with the smaller and the larger.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use stampino_param::{Graph, GraphError, Node, NodeId};
 
@@ -175,19 +175,28 @@ type Paths = BTreeMap<Instance, String>;
 /// Each shape instance's path from `root`, the first a depth-first walk finds, operands in
 /// their order (ADR-0020): a composite adds its template and node, a pattern's copy its
 /// number and node.
+///
+/// The walk keeps one path, cut back to an instance's parent's and extended by its step as
+/// the instance is reached, and keeps a copy of it for shapes alone: a chain of nodes, as
+/// deep as a graph read holds, then holds one path, not one per node (TESTING.md T10).
 fn paths(graph: &Graph, root: Instance) -> Result<Paths, EvalError> {
-    let mut paths = BTreeMap::new();
-    let mut stack = vec![(root, String::new())];
-    while let Some(((id, bits), path)) = stack.pop() {
-        if paths.contains_key(&(id, bits)) {
+    let (mut paths, mut seen, mut path) = (BTreeMap::new(), BTreeSet::new(), String::new());
+    let mut stack = vec![(root, 0, String::new())];
+    while let Some(((id, bits), parent, step)) = stack.pop() {
+        path.truncate(parent);
+        path.push_str(&step);
+        if !seen.insert((id, bits)) {
             continue;
         }
         let node = graph.get(id)?;
         let below = parts(graph, id, node, f64::from_bits(bits))?;
+        if below.is_empty() {
+            paths.insert((id, bits), path.clone());
+        }
         for (k, part) in below.into_iter().enumerate().rev() {
             let step = match node {
-                Node::Composite(c) => format!("{path}{}{id}/", c.template()),
-                Node::CircularPattern(_) => format!("{path}copy {k} of {id}/"),
+                Node::Composite(c) => format!("{}{id}/", c.template()),
+                Node::CircularPattern(_) => format!("copy {k} of {id}/"),
                 Node::Union(_)
                 | Node::Difference(_)
                 | Node::Cylinder(_)
@@ -201,11 +210,10 @@ fn paths(graph: &Graph, root: Instance) -> Result<Paths, EvalError> {
                 | Node::OnMap(_)
                 | Node::Ruled(_)
                 | Node::Parameter(_)
-                | Node::Formula(_) => path.clone(),
+                | Node::Formula(_) => String::new(),
             };
-            stack.push((part, step));
+            stack.push((part, path.len(), step));
         }
-        paths.insert((id, bits), path);
     }
     Ok(paths)
 }

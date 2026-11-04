@@ -9,7 +9,14 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: a pattern's copies walked one at a time by the B-rep, the count of solids the
+- **Done**: the SDF's walk of instances held to what a graph holds (ADR-0024, amended):
+  a pattern's copies taken one at a time, the budget checked at each, and Hermite paths
+  kept as one, cut back and extended, a copy for each shape alone. Measured first
+  (2026-11-04, release): nested patterns were refused within 0.45 GB, but one pattern of
+  10⁸ copies passed 4 GB, and a chain of single copies 99 998 deep with Hermite data passed
+  4 GB, its paths quadratic in the depth. Its tests: a pattern of 2 × 10⁸ refused at once, and a
+  chain 30 000 deep named by its whole path, within 30 MB.
+  Before it, a pattern's copies walked one at a time by the B-rep, the count of solids the
   one check of its limit (ADR-0030, amended): the pattern's own check of its count leaves.
   Measured first (2026-11-04): it kept a pattern's copies from being listed at once, but
   99 998 nested patterns of 1024, within the limits of a graph read, held 2.48 GB before
@@ -332,9 +339,6 @@ History is in git.
     out, which brodo's Hermite rule 10 refuses: none built; H4's three changed no sign.
   - An error brodo raises while a node's grid is built does not name the node
     (ARCHITECTURE.md §7): no test makes brodo fail there yet.
-  - The SDF's evaluation walks a graph's instances with a stack too (ARCHITECTURE.md
-    §4.1); whether nested patterns, as many as a graph read holds, make it hold more than
-    the graph, as the B-rep's walk did before 2026-11-04, is not measured.
   - `thin_walls` at 0.6 reports 7 voxels on one of the M1 impeller's trailing edges, 1.0
     thick by design (measured 2026-10-26, ADR-0025): the cause, voxel sampling at the
     blade's end or the thickening's inexact distance (ADR-0028), is not shown.
@@ -354,7 +358,9 @@ History is in git.
     so the blossom is written here (2026-11-04).
   - The pattern's check was taken as a second mechanism for the count of solids; measured,
     it bounded the walk's memory, for one pattern but not for nested ones (2026-11-04).
-- **Units since the last retrospective**: 3 (at most 5)
+  - The B-rep's walk was fixed and the SDF's, of the same shape, left unmeasured until the
+    next unit; it held two defects of its own (2026-11-04).
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 

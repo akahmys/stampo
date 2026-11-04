@@ -9,7 +9,7 @@ use std::error::Error;
 use std::time::{Duration, Instant};
 
 use stampino::{EvalError, Settings, Unit, evaluate};
-use stampino_param::{Cylinder, Graph, Node, NodeId, Requirement, Union};
+use stampino_param::{CircularPattern, Cylinder, Graph, Node, NodeId, Requirement, Union};
 
 type BoxError = Box<dyn Error + Send + Sync>;
 
@@ -77,6 +77,23 @@ fn a_huge_shape_is_refused_before_anything_is_allocated() -> Result<(), BoxError
     assert!(
         matches!(refused, Err(EvalError::OverBudget { regions: 1_500_012_000_024, most: m, .. }) if m == most),
         "{refused:?}"
+    );
+    Ok(())
+}
+
+/// One pattern of 2 × 10⁸ copies, built by hand past what a graph read holds, is refused as
+/// its copies pass the budget, one at a time: listing them first holds 3.2 GB, past the
+/// gate's 2 GB (2026-11-04).
+#[test]
+fn a_pattern_of_many_copies_is_refused_holding_little() -> Result<(), BoxError> {
+    let (mut graph, cylinder) = cylinder(1.0)?;
+    let pattern = graph.add(Node::CircularPattern(CircularPattern::new(cylinder, 200_000_000)))?;
+    let start = Instant::now();
+    let refused = evaluate(&graph, pattern, &settings(1000)?);
+    assert!(start.elapsed() < REFUSAL_TIME, "took {:?}", start.elapsed());
+    assert_eq!(
+        refused.map(|_| ()),
+        Err(EvalError::OverBudget { node: pattern, regions: 1001, most: 1000 })
     );
     Ok(())
 }

@@ -53,7 +53,7 @@ here (S1), and code with its version and file.
 | `crates/stampino/src/error.rs` | none | errors in evaluating a graph |
 | `crates/stampino/src/raster.rs` | brodo's `Grid::edit`, read in its source at the pinned version, and its documented `Grid::par_update_leaves` and `Grid::set_tile` at v0.6.0; the classification by a region's centre derived from the Lipschitz bound of an SDF | the narrow band |
 | `crates/stampino/src/hermite.rs` | brodo's `docs/formats.md` §4, version 1, and its `brodo::hermite` API, read at the pinned version; bisection and central differences, textbook | Hermite data beside the SDF |
-| `crates/stampino/src/point.rs` | none | the field at any point, its gradient, and the shape and path deciding it |
+| `crates/stampino/src/point.rs` | none | the field at any point, its gradient, and the shape and path deciding it, the paths made on one string |
 | `crates/stampino/src/scalar.rs` | forward-mode differentiation by dual numbers, as textbooks state it | the scalar trait, and a dual number for gradients |
 | `crates/stampino/src/sdf.rs` | textbook geometry: the distance to a rectangle in the (ρ, z) half-plane, the distance to a segment by clamped projection, and the even-odd rule by crossings of a ray; a polygon's outward normals by the sign of its area | the signed distances of the cylinder, the extrusion, the revolution and the polygon, and a polygon's nearest edge and normal |
 | `crates/stampino/src/layers.rs` | brodo's documented `Grid` and leaf numbering (its ARCHITECTURE.md §4.2, at the pinned version) | the SDF and its sources, edited alike |
