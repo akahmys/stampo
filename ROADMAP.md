@@ -445,6 +445,7 @@ implementation (PLANNING.md §2).
 | # | Question | Current proposal | Answered by |
 | :--- | :--- | :--- | :--- |
 | Q3 | After which operations is the SDF redistanced? | a policy per kind of operation | a spike, before offset and smoothing |
+| Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 
 Q7's survey (2026-10-30, crates.io's search and each crate's licence on crates.io, then its
 README alone, its source not read; the forbidden list checked): crates with Booleans of
