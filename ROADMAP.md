@@ -9,7 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the SDF's walk of instances held to what a graph holds (ADR-0024, amended):
+- **Done**: the budget of regions at most 2³² − 1, the most leaves brodo numbers in a grid
+  (ADR-0024, amended): past it refused as an invalid setting (`Requirement::AtMost`), so
+  that brodo's `ArenaFull` is reached by no input; brodo's other refusals while a grid is
+  built are stampino's own invariants broken, named by no node. Measured first
+  (2026-11-04): in the workspace's 148 evaluations no grid had more leaves than the
+  regions counted.
+  Before it, the SDF's walk of instances held to what a graph holds (ADR-0024, amended):
   a pattern's copies taken one at a time, the budget checked at each, and Hermite paths
   kept as one, cut back and extended, a copy for each shape alone. Measured first
   (2026-11-04, release): nested patterns were refused within 0.45 GB, but one pattern of
@@ -265,13 +271,11 @@ History is in git.
   ADR-0005's, a rule change of its own (ADR-0005, amended).
 - **Next**, in this order, set by the owner (2026-11-02); each unit planned and approved
   on its own (PLANNING.md §5):
-  1. Units fixing unresolved problems below, each with a test failing before its fix, the
-     worst first: brodo's error naming the node.
-  2. Small spikes: whether arris writes a revolution leaving the axis at a cone's apex,
+  1. Small spikes: whether arris writes a revolution leaving the axis at a cone's apex,
      refused today (`ProfileProblem::Apex`) from truck's writing, not measured since
      arris writes (ADR-0030); the cause of `thin_walls`'s 7 voxels; whether the
      Lipschitz constant's scaling is needed, none of the tests needing it (ADR-0028).
-  3. M3, chosen by the owner then from M3 and later (§2): offset and smoothing with Q3's
+  2. M3, chosen by the owner then from M3 and later (§2): offset and smoothing with Q3's
      spike first; TPMS with the representability flags (ADR-0013).
   The rest of the unresolved problems are watched, not worked: no case of a field past the
   band's bound is built, the golden images need a Linux machine, arris's refusal of
@@ -337,8 +341,6 @@ History is in git.
   - A field changing more than the band over √3/2 times as fast as the distance, 3.46 at a
     band of 3, may give a tile's neighbouring corner the other sign, by the bound worked
     out, which brodo's Hermite rule 10 refuses: none built; H4's three changed no sign.
-  - An error brodo raises while a node's grid is built does not name the node
-    (ARCHITECTURE.md §7): no test makes brodo fail there yet.
   - `thin_walls` at 0.6 reports 7 voxels on one of the M1 impeller's trailing edges, 1.0
     thick by design (measured 2026-10-26, ADR-0025): the cause, voxel sampling at the
     blade's end or the thickening's inexact distance (ADR-0028), is not shown.
@@ -360,7 +362,9 @@ History is in git.
     it bounded the walk's memory, for one pattern but not for nested ones (2026-11-04).
   - The B-rep's walk was fixed and the SDF's, of the same shape, left unmeasured until the
     next unit; it held two defects of its own (2026-11-04).
-- **Units since the last retrospective**: 4 (at most 5)
+  - brodo's errors were planned to be named by the node, and its exhaustion first called
+    beyond reach by memory; the owner's question showed a budget reaching it (2026-11-04).
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 

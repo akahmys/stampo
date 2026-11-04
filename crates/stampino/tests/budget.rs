@@ -111,3 +111,21 @@ fn a_budget_of_none_is_refused() -> Result<(), BoxError> {
     );
     Ok(())
 }
+
+/// A budget past 2³² − 1, the most leaves brodo numbers in a grid, is refused, so that no
+/// grid within it exhausts brodo's numbering (ADR-0024); 2³² − 1 itself is taken.
+#[test]
+fn a_budget_past_brodo_s_leaves_is_refused() -> Result<(), BoxError> {
+    let base = Settings::new(0.5, 3, Unit::Millimetre)?;
+    let most = u64::from(u32::MAX);
+    assert_eq!(Settings::MOST_MAX_REGIONS, most);
+    assert_eq!(base.with_max_regions(most)?.max_regions(), most);
+    let refused = base.with_max_regions(most + 1);
+    let past = EvalError::InvalidSetting {
+        setting: "max_regions",
+        requirement: Requirement::AtMost(most),
+    };
+    assert_eq!(refused, Err(past.clone()));
+    assert_eq!(past.to_string(), "setting `max_regions` must be at most 4294967295");
+    Ok(())
+}

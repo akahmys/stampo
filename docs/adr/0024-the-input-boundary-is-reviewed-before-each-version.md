@@ -152,6 +152,26 @@ copy for each shape alone, the names unchanged. In their tests (dev profile, 202
 a pattern of 2 × 10⁸ copies is refused at once, and a chain 30 000 deep holds 30 MB; with
 each fix undone they held 3.21 GB and 7.90 GB.
 
+## Amendment (2026-11-04, brodo's refusals while a grid is built)
+
+An error brodo raised while a node's grid was built named no node (ARCHITECTURE.md §7).
+brodo v0.7.0's source (MIT OR Apache-2.0) was read for what the evaluation's calls can
+raise: a leaf, tile or field it does not hold, which only stampino misusing its own grid
+reaches, and `TreeError::ArenaFull`, a grid of more leaves than `u32` numbers (`tree.rs`,
+`next_id`). The latter an input reaches: the budget was any `u64`, so a budget past 2³²
+let a large enough shape exhaust the numbering, about 8.8 TB of leaves. Each shape's grid
+has at most a leaf per region it considers, a union's leaves are where its operands' are,
+a difference's arena within an edit at most its operands' leaves and tiles, and every
+commit rebuilds the arenas (`topology.rs`), so no grid holds more leaves than the regions
+the budget counts. Measured (2026-11-04, a copy of the workspace): in all 148 evaluations
+of the workspace's tests, no grid built had more leaves than the regions counted, one as
+many (8). The human decided (2026-11-04): the budget is at most 2³² − 1
+(`Settings::MOST_MAX_REGIONS`), past it refused as an invalid setting
+(`Requirement::AtMost`), so that `ArenaFull` is reached by no input; brodo's other
+refusals are stampino's own invariants broken, recorded so, and wrapped with no node, which
+would name a node that is not the cause and which no input could test. Its test: 2³² − 1
+taken, 2³² refused; the bound one off, it failed.
+
 ## Consequences
 
 Once accepted: ROADMAP.md's milestones carry the item, and option c's check, if chosen,

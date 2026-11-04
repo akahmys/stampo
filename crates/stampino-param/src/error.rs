@@ -20,6 +20,8 @@ pub enum Requirement {
     Whole,
     /// An angle of a full turn at most.
     AtMostATurn,
+    /// This number at most.
+    AtMost(u64),
 }
 
 impl core::fmt::Display for Requirement {
@@ -31,6 +33,7 @@ impl core::fmt::Display for Requirement {
             Self::AtLeastOne => f.write_str("at least one"),
             Self::Whole => f.write_str("a whole number within its type"),
             Self::AtMostATurn => f.write_str("at most a full turn from the first angle"),
+            Self::AtMost(most) => write!(f, "at most {most}"),
         }
     }
 }

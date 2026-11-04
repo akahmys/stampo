@@ -63,5 +63,5 @@ here (S1), and code with its version and file.
 | `crates/stampino/src/thickness.rs` | none: thickness as twice the depth on the medial axis, the medial axis as the discrete local maxima of the depth, derived here | the minimum wall thickness check |
 | `crates/stampino/src/unit.rs` | the definitions of the units (the inch as exactly 0.0254 m) | units of length |
 | `crates/stampino/src/transform.rs` | textbook geometry: a turn about an axis by its sine and cosine | turns, and turned boxes |
-| `crates/stampino/src/settings.rs` | brodo's narrow-band SDF convention, version 1 (its `docs/formats.md` §5 at the pinned version, v0.6.0) | settings, voxel centres and the grid's metadata |
+| `crates/stampino/src/settings.rs` | brodo's narrow-band SDF convention, version 1 (its `docs/formats.md` §5 at the pinned version, v0.6.0) | settings, voxel centres and the grid's metadata; the budget's most, from brodo v0.7.0's `tree.rs` (`next_id`, leaves numbered below `u32::MAX`) and `topology.rs` (arenas rebuilt at each commit), MIT OR Apache-2.0 |
 | `crates/stampino/src/csg.rs` | brodo's `Topology::locate` and `TopologyEditor`, read in its source at the pinned version, and its documented `Grid::par_update_leaves` and `Grid::set_tile` at v0.6.0; its example `spheres.rs`, for the edits a union makes | the union of grids |

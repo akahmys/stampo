@@ -30,6 +30,12 @@ impl Settings {
     /// none is chosen: 2²², about 48 MB of their origins alone.
     pub const DEFAULT_MAX_REGIONS: u64 = 1 << 22;
 
+    /// The most a budget of regions may be: 2³² − 1, the most leaves brodo numbers in a grid.
+    /// Each shape's grid has at most a leaf per region it considers, and a Boolean's at most
+    /// its operands' leaves and tiles, so no grid within the budget outgrows brodo's
+    /// numbering (ADR-0024).
+    pub const MOST_MAX_REGIONS: u64 = u32::MAX as u64;
+
     /// The most bisection steps finding a Hermite crossing, when none is chosen: an edge's
     /// fraction reaches the spacing of an `f32` at it, at worst 2⁻¹⁴⁹ by zero, within 149.
     pub const DEFAULT_HERMITE_STEPS: u32 = 160;
@@ -70,12 +76,19 @@ impl Settings {
     ///
     /// # Errors
     ///
-    /// [`EvalError::InvalidSetting`] if `most` is zero.
+    /// [`EvalError::InvalidSetting`] if `most` is zero, or past
+    /// [`Self::MOST_MAX_REGIONS`].
     pub const fn with_max_regions(self, most: u64) -> Result<Self, EvalError> {
         if most == 0 {
             return Err(EvalError::InvalidSetting {
                 setting: "max_regions",
                 requirement: Requirement::Positive,
+            });
+        }
+        if most > Self::MOST_MAX_REGIONS {
+            return Err(EvalError::InvalidSetting {
+                setting: "max_regions",
+                requirement: Requirement::AtMost(Self::MOST_MAX_REGIONS),
             });
         }
         Ok(Self { max_regions: most, ..self })
