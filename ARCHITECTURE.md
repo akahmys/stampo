@@ -407,10 +407,10 @@ the start and the end. A full turn has no ends if they meet
 within 10⁻⁹ mm, its last sides sharing its first's edges. Each is wound so, whichever way its profile runs, a polygon by the sign
 of its area and a curve by the SDF's turn (§4.1), because a solid wound the other way is
 closed too, turned inside out. A profile crossing itself is refused before (§4.1). A
-revolution leaving the axis at a
-cone's apex, by an edge not perpendicular to it, or meeting it at a lone vertex or along
-more than one run of edges, whose face would meet the axis at a point (whether arris
-writes a cone's apex is measured before it is decided, ADR-0030), is refused by
+revolution leaving the axis by an edge not perpendicular to it is a cone with its apex on
+the axis, which arris writes as a vertex with a degenerate edge, an edge of no curve, in
+its face's loop, a solid's edges carrying it so through its copies (ADR-0030). A revolution
+meeting the axis at a lone vertex or along more than one run of edges is refused by
 `BrepError::Profile`, naming the node
 and what its profile does; so are a scroll coming within 10⁻⁷ mm of the axis, or scaled
 by a value not above it, anywhere in its turn, and a full turn whose ends do not meet. On

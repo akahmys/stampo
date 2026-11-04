@@ -3,10 +3,10 @@
 //!
 //! A polygon's is arris's revolution: a face for each edge off the axis, a plane, a cylinder
 //! or a cone, each a full turn with its seam, a run of edges along the axis turned to
-//! nothing. A curve's, always clear of the axis, is a NURBS face for each span turned, its
-//! profile anticlockwise in (ρ, z) so that its faces point out. A polygon meeting the axis
-//! other than along one run of edges, both edges from it perpendicular to the axis, would
-//! leave a face meeting the axis at a point, a cone's apex, and is refused.
+//! nothing, an edge leaving the run slanted a cone with its apex on the axis. A curve's,
+//! always clear of the axis, is a NURBS face for each span turned, its profile
+//! anticlockwise in (ρ, z) so that its faces point out. A polygon meeting the axis other
+//! than along one run of edges is refused.
 
 use std::f64::consts::TAU;
 
@@ -72,8 +72,8 @@ fn of_curve(node: NodeId, rows: &[crate::nurbs::Row]) -> Result<Spec, BrepError>
     Ok(net.finish())
 }
 
-/// The polygon, which meets the axis, checked to lie along it for one run of edges, the edges
-/// from it perpendicular to the axis.
+/// The polygon, which meets the axis, checked to lie along it for one run of edges; an edge
+/// from it may leave the axis slanted, a cone's apex, which arris writes (ADR-0030).
 fn off_axis(polygon: &[[f64; 2]]) -> Result<(), ProfileProblem> {
     let count = polygon.len();
     let on_axis: Vec<bool> = polygon.iter().map(|p| p[0] == 0.0).collect();
@@ -92,13 +92,6 @@ fn off_axis(polygon: &[[f64; 2]]) -> Result<(), ProfileProblem> {
     let run = turned.iter().take_while(|p| p[0] == 0.0).count();
     if run < 2 {
         return Err(ProfileProblem::Touch);
-    }
-    let off: Vec<[f64; 2]> = turned.iter().skip(run).copied().collect();
-    let (first, last) = (turned.get(run - 1), turned.first());
-    if off.first().map(|p| p[1]) != first.map(|p| p[1])
-        || off.last().map(|p| p[1]) != last.map(|p| p[1])
-    {
-        return Err(ProfileProblem::Apex);
     }
     Ok(())
 }

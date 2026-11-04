@@ -98,6 +98,10 @@ The version run is 7.9.3, Homebrew's bottle for arm64 macOS 27, installed on 202
   for its edge there, is read about 3 × 10⁻⁴ short in area: a disc's third of radius 1,
   1.04688 against π/3, and the volume of a solid with such faces short with it (7.9.3,
   2026-10-28, W4b's probe; ADR-0030). The same disc closed by a plane reads exact.
+- A cone's apex written by arris, a vertex where the seam ends, its face's loop through a
+  degenerate edge there that the file leaves out, is read exact: the face's area and the
+  solid's volume as by hand to the six figures printed, π√5 = 7.02481 for a cone of radius
+  1 and height 2 (7.9.3, 2026-11-04, `spikes/apex-arris`; ADR-0030).
 - A solid of B-spline faces fitted through points and planes bounded by fitted B-spline
   edges, M1's outer scroll as truck writes it, is read as valid, with no free edge and no
   face reported turned over, its volume the exact one to its print's six figures, 86761.4

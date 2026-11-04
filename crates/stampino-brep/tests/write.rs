@@ -473,10 +473,52 @@ fn a_revolution_along_the_axis_is_capped() {
     }
 }
 
+/// A cone, (0, 0), (10, 0), (0, 10) in (ρ, z), and a double cone, (0, −10), (10, 0),
+/// (0, 10), each way round, leave the axis slanted at an apex, which arris writes with a
+/// degenerate edge there (ADR-0030): each is a closed solid of two faces, a disc and a cone
+/// or two cones, passing arris's full check, its volume, 1000π/3 and 2000π/3, a little under
+/// it for the inscribed polygons, positive only if its faces point out. At radius 1 the
+/// triangulation's polygons fall 1.2 % short. A pattern's three copies of the cone, each
+/// turned, degenerate edge and all, from the cone's solid, pass the full check too.
+#[test]
+fn a_revolution_leaving_the_axis_at_an_apex_is_a_cone() {
+    let cones = [
+        (vec![[0.0, 0.0], [10.0, 0.0], [0.0, 10.0]], 1000.0 * PI / 3.0),
+        (vec![[0.0, -10.0], [10.0, 0.0], [0.0, 10.0]], 2000.0 * PI / 3.0),
+    ];
+    for (cone, exact) in cones {
+        for clockwise in [false, true] {
+            let mut profile = cone.clone();
+            if clockwise {
+                profile.reverse();
+            }
+            let mut graph = Graph::new();
+            let root = graph.add(Node::Revolution(Revolution::new(profile))).unwrap();
+            let built = brep(&graph, root, Unit::Millimetre).unwrap();
+            let report = check(built.model(), built.bodies()[0], Level::Full);
+            assert!(report.is_ok(), "the full check finds {report}");
+            let mesh = one_solid(&graph, root, Unit::Millimetre, 2);
+            let found = signed_volume(&mesh);
+            assert!(found > 0.0, "volume {found}: the solid is turned inside out");
+            assert!((found - exact).abs() < 0.01 * exact, "volume {found}, exactly {exact}");
+        }
+    }
+    let mut graph = Graph::new();
+    let cone = Revolution::new(vec![[0.0, 0.0], [10.0, 0.0], [0.0, 10.0]]);
+    let cone = graph.add(Node::Revolution(cone)).unwrap();
+    let pattern = graph.add(Node::CircularPattern(CircularPattern::new(cone, 3))).unwrap();
+    let built = brep(&graph, pattern, Unit::Millimetre).unwrap();
+    assert_eq!(built.bodies().len(), 3, "a solid for each copy");
+    for &body in built.bodies() {
+        let report = check(built.model(), body, Level::Full);
+        assert!(report.is_ok(), "a copy: the full check finds {report}");
+    }
+}
+
 /// A profile no B-rep is built from is refused, named, with what it does: a revolution's
-/// leaving the axis slanted, a cone, or meeting it at a lone vertex, and a curve crossing
-/// itself, a cubic figure of eight, refused where its turn is taken and naming the curve; a
-/// polygon crossing itself is refused when its node is added (`stampino-param`'s tests).
+/// meeting the axis at a lone vertex, and a curve crossing itself, a cubic figure of eight,
+/// refused where its turn is taken and naming the curve; a polygon crossing itself is
+/// refused when its node is added (`stampino-param`'s tests).
 /// The refusal is compared whole, so that one built instead fails at the comparison too.
 #[test]
 fn a_profile_with_no_b_rep_is_refused_by_name() {
@@ -486,9 +528,6 @@ fn a_profile_with_no_b_rep_is_refused_by_name() {
         (root, brep(&graph, root, Unit::Millimetre).err())
     };
     let profile = |node, problem| Some(BrepError::Profile { node, problem });
-    let cone = vec![[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]];
-    let (node, error) = refused(Node::Revolution(Revolution::new(cone)));
-    assert_eq!(error, profile(node, ProfileProblem::Apex));
     let pinched = vec![[0.0, 0.0], [1.0, -1.0], [1.0, 1.0]];
     let (node, error) = refused(Node::Revolution(Revolution::new(pinched)));
     assert_eq!(error, profile(node, ProfileProblem::Touch));

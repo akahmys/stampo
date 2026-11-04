@@ -157,6 +157,22 @@ fn opencascade_reads_a_revolution() {
     assert!((volume - exact).abs() < 0.1, "volume {volume}, exactly {exact}");
 }
 
+/// OpenCASCADE reads a cone, (0, 0), (10, 0), (0, 10) in (ρ, z) turned, its apex on the
+/// axis, which arris writes as a vertex where the seam ends, as one valid solid with no free
+/// edge, its two faces named, its volume exact, 1000π/3, where truck's apex read short
+/// (ADR-0030; 1047.2, six figures, measured 2026-11-04).
+#[test]
+#[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
+fn opencascade_reads_a_cone() {
+    let cone = vec![[0.0, 0.0], [10.0, 0.0], [0.0, 10.0]];
+    let mut graph = Graph::new();
+    let root = graph.add(Node::Revolution(Revolution::new(cone))).unwrap();
+    let (counts, volume) = read(&graph, root, "cone");
+    assert_eq!(counts, [1, 2, 1, 0, 2], "valid, faces, solids, free wires, names");
+    let exact = 1000.0 * PI / 3.0;
+    assert!((volume - exact).abs() < 0.1, "volume {volume}, exactly {exact}");
+}
+
 /// OpenCASCADE reads a circle of radius 1 extruded from z = 0 to 1, a torus, the same
 /// circle about (ρ, z) = (3, 0) turned, and a cubic closed curve extruded from z = 0 to 2,
 /// each as one valid solid with no free edge, its faces named, its volume exact: π,

@@ -185,7 +185,7 @@ impl Net {
                 .map_err(|e| kernel::refused(node, e))?;
         let (a, b) = range(&row.knots).ok_or_else(|| kernel::refused(node, "no knots"))?;
         self.spec.edges.push(Edge {
-            curve: Curve::Nurbs(curve),
+            curve: Some(Curve::Nurbs(curve)),
             range: Interval::new(a, b).map_err(|e| kernel::refused(node, e))?,
             start,
             end,

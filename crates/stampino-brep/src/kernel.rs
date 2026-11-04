@@ -18,10 +18,12 @@ use stampino_param::NodeId;
 
 use crate::error::BrepError;
 
-/// An edge: its curve over `range`, from vertex `start` to vertex `end`.
+/// An edge: its curve over `range`, from vertex `start` to vertex `end`; or, with no curve,
+/// a degenerate edge, its two ends one vertex at a surface's singularity, as a cone's apex,
+/// there to give its face's loop a pcurve across it, `range` its pcurves'.
 #[derive(Debug, Clone)]
 pub(crate) struct Edge {
-    pub(crate) curve: Curve,
+    pub(crate) curve: Option<Curve>,
     pub(crate) range: Interval,
     pub(crate) start: usize,
     pub(crate) end: usize,
@@ -209,8 +211,12 @@ impl Spec {
                     let index = *edges.entry(id).or_insert(next);
                     if index == next {
                         let edge = m.edge(id).map_err(|e| refused(node, e))?;
-                        let (curve, range) =
-                            edge.curve().ok_or_else(|| refused(node, "a degenerate edge"))?;
+                        let curve = match edge.curve() {
+                            Some((curve, _)) => {
+                                Some(m.curve(curve).map_err(|e| refused(node, e))?.clone())
+                            }
+                            None => None,
+                        };
                         let mut vertex = |v| -> Result<usize, BrepError> {
                             let next = spec.vertices.len();
                             let k = *vertices.entry(v).or_insert(next);
@@ -222,8 +228,8 @@ impl Spec {
                         };
                         let (start, end) = (vertex(edge.start())?, vertex(edge.end())?);
                         spec.edges.push(Edge {
-                            curve: m.curve(curve).map_err(|e| refused(node, e))?.clone(),
-                            range,
+                            curve,
+                            range: edge.range(),
                             start,
                             end,
                             tolerance: edge.tolerance(),
@@ -256,7 +262,10 @@ impl Spec {
         let edges = self
             .edges
             .iter()
-            .map(|e| Ok(Edge { curve: turn.curve(node, &e.curve)?, ..e.clone() }))
+            .map(|e| {
+                let curve = e.curve.as_ref().map(|c| turn.curve(node, c)).transpose()?;
+                Ok(Edge { curve, ..e.clone() })
+            })
             .collect::<Result<_, BrepError>>()?;
         let faces = self
             .faces
@@ -278,9 +287,14 @@ impl Spec {
             .collect();
         let mut assembly = Assembly { vertices, ..Assembly::default() };
         for edge in &self.edges {
-            let curve = m.add_curve(edge.curve.clone());
+            let geometry = match &edge.curve {
+                Some(curve) => {
+                    EdgeGeometry::Curve { curve: m.add_curve(curve.clone()), range: edge.range }
+                }
+                None => EdgeGeometry::Degenerate { range: edge.range },
+            };
             assembly.edges.push(EdgeSpec::New {
-                geometry: EdgeGeometry::Curve { curve, range: edge.range },
+                geometry,
                 start: VertexKey::New(edge.start),
                 end: VertexKey::New(edge.end),
                 tolerance: edge.tolerance.max(tolerance),

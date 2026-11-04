@@ -120,10 +120,6 @@ pub enum BrepError {
 /// What makes a profile's polygon one no B-rep is built from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum ProfileProblem {
-    /// A revolution's polygon leaves the z axis by an edge not perpendicular to it: the
-    /// apex of a cone, a face meeting the axis at a point.
-    #[error("leaves the z axis at a cone's apex")]
-    Apex,
     /// A revolution's polygon meets the z axis at a lone vertex, or along more than one
     /// run of edges; a scroll's profile reaches it, or crosses it, at a point its faces are
     /// fitted through.

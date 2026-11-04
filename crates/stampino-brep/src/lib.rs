@@ -338,7 +338,7 @@ mod tests {
 
     /// The count is the faces built for a cylinder, an extrusion of a polygon and of a
     /// circle's four spans, a revolution clear of the axis, of a polygon and of a circle, one
-    /// along the axis, which loses its run there, and a scroll.
+    /// along the axis, which loses its run there, a cone, its apex on the axis, and a scroll.
     #[test]
     fn faces_are_counted_as_built_or_more() {
         let mut graph = Graph::new();
@@ -354,13 +354,15 @@ mod tests {
         let hub =
             vec![[0.0, -3.0], [40.0, -3.0], [40.0, 0.0], [10.0, 0.0], [10.0, 6.0], [0.0, 6.0]];
         let hub = add(Node::Revolution(Revolution::new(hub)));
+        let cone = add(Node::Revolution(Revolution::new(vec![[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]])));
         let laws = [Law::linear(46.0, 54.0), Law::linear(7.0, 12.0)].map(|l| add(Node::Law(l)));
         let gon = (0..24_u32).map(|k| TAU * f64::from(k) / 24.0).map(|a| [a.cos(), a.sin()]);
         let angles = [Value::Number(0.0), Value::Number(1.9 * PI)];
         let profile = Profile::Polygon(gon.collect());
         let scroll = add(Node::Scroll(Scroll::new(profile, laws, 4.0, angles, 1.5)));
         let shapes =
-            [(cylinder, 3), (prism, 6), (disc, 6), (ring, 4), (torus, 4), (hub, 5), (scroll, 26)];
+            [(cylinder, 3), (prism, 6), (disc, 6), (ring, 4), (torus, 4), (hub, 5), (cone, 2)];
+        let shapes = shapes.into_iter().chain([(scroll, 26)]);
         for (node, faces) in shapes {
             assert_eq!(counted(&graph, node), (faces, faces), "node {node}");
         }

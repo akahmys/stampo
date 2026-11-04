@@ -503,3 +503,17 @@ its volume and each face's area, the apex's among them, as by hand to the six fi
 prints; arris writes the apex as a vertex where the seam ends. At the limit the fan took
 1.11 s to turn and 141 s in all with the full check, as its control flat at the top did.
 Whether the refusal is lifted is put to the human; until then it stands.
+
+The human decided (2026-11-04) that the refusal is lifted and `ProfileProblem::Apex`
+removed. Lifting it, the cone was refused all the same, "a degenerate edge": arris puts in
+the apex's face's loop an edge of no curve (`EdgeGeometry::Degenerate`), which its STEP
+writer leaves out, and stampino-brep's solid held apart from the model, from which each
+copy is turned and assembled, gave every edge a curve. The spike had written arris's body
+as it was, not along that path (PLANNING.md §3). Put to the human, the human decided the
+same day that the solid's edges carry a degenerate edge as arris does, its curve absent,
+turned as nothing and assembled as `EdgeGeometry::Degenerate`. Its tests: a cone and a
+double cone each way round built, passing the full check, of their volume; a pattern's
+three copies of the cone passing it; the cone's two faces counted as built; and
+OpenCASCADE reading the cone as one valid solid of 1047.2, 1000π/3 to six figures, run by
+hand. The apex refused again, and the degenerate edge refused by the solid, each failed the
+cone's test.
