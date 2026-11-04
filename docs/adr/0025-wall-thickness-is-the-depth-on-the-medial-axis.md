@@ -37,3 +37,17 @@ edges by design declares none and says so: measured at 1 mm (2026-10-26), the im
 blades, 0.6 at their leading edges, reported 7 voxels at 0.6, on one blade's trailing edge, 1.0 thick by design and not yet
 explained (ROADMAP.md §1), and 56 at 1.0. The audit
 holds only that such a test file calls `thin_walls`; which parts it checks, review.
+
+## Amendment (2026-11-04, the 7 voxels explained)
+
+The spike `spikes/thin-walls` (its REPORT.md) found the cause of the 7 voxels: voxel
+sampling. They were one column on one blade's trailing edge, 0.7 mm from its end, each
+0.283 off the blade's surface where the wall was 2 × 0.526 thick, so 0.243 deep and deeper
+than its 26 neighbours. φ was the exact depth there to 10⁻⁴, by a field worked out from
+the template's numbers alone and a depth found by φ's sign alone, and the hub played no
+part. At voxels of 0.5 and 0.25 mm no trailing edge was reported; the leading edges, 0.6
+thick by design, were instead, by the same sampling. A medial voxel is shallower than the
+wall's half thickness by its distance from the medial surface, so a wall thicker than the
+minimum by less than twice that distance may be reported. How far that distance can reach,
+and whether the check should allow for it, were left open for the human; `thin_walls` was
+not changed.

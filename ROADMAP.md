@@ -9,7 +9,14 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: a revolution leaving the axis at a cone's apex built and written (ADR-0030,
+- **Done**: the cause of `thin_walls`'s 7 voxels (`spikes/thin-walls`, ADR-0025, amended):
+  voxel sampling. They are one column on a blade's trailing edge, each voxel 0.283 off the
+  surface where the wall is 2 × 0.526 thick, so 0.243 deep and its neighbours' deepest; φ
+  is the exact depth there to 10⁻⁴, set against a field worked out from the template alone
+  and a depth by φ's sign alone, and the hub plays no part. At 0.5 and 0.25 mm no
+  trailing edge is reported, the leading edges, 0.6 by design, instead. `thin_walls` is
+  not changed.
+  Before it, a revolution leaving the axis at a cone's apex built and written (ADR-0030,
   amended): `ProfileProblem::Apex` leaves, and a solid's edges carry arris's degenerate
   edge, of no curve, through its copies, which the spike, writing arris's body as it was,
   had not met. A cone and a double cone pass the full check, of their volume; three copies
@@ -287,8 +294,8 @@ History is in git.
   ADR-0005's, a rule change of its own (ADR-0005, amended).
 - **Next**, in this order, set by the owner (2026-11-02); each unit planned and approved
   on its own (PLANNING.md §5):
-  1. Small spikes: the cause of `thin_walls`'s 7 voxels; whether the
-     Lipschitz constant's scaling is needed, none of the tests needing it (ADR-0028).
+  1. A small spike: whether the Lipschitz constant's scaling is needed, none of the tests
+     needing it (ADR-0028).
   2. M3, chosen by the owner then from M3 and later (§2): offset and smoothing with Q3's
      spike first; TPMS with the representability flags (ADR-0013).
   The rest of the unresolved problems are watched, not worked: no case of a field past the
@@ -355,9 +362,11 @@ History is in git.
   - A field changing more than the band over √3/2 times as fast as the distance, 3.46 at a
     band of 3, may give a tile's neighbouring corner the other sign, by the bound worked
     out, which brodo's Hermite rule 10 refuses: none built; H4's three changed no sign.
-  - `thin_walls` at 0.6 reports 7 voxels on one of the M1 impeller's trailing edges, 1.0
-    thick by design (measured 2026-10-26, ADR-0025): the cause, voxel sampling at the
-    blade's end or the thickening's inexact distance (ADR-0028), is not shown.
+  - `thin_walls` compares a medial voxel's depth, short of the wall's half thickness by
+    the voxel's distance from the medial surface: a wall thicker than the minimum by less
+    than twice that may be reported, as M1's trailing edge at 1 mm, 0.28 off
+    (`spikes/thin-walls`, ADR-0025). How far the distance reaches, and whether the check
+    allows for it, is the human's to decide.
   - A graph carries no unit (ADR-0019, u2): one written in millimetres and evaluated in
     metres is a thousand times larger, with no error.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
@@ -368,7 +377,7 @@ History is in git.
   - The apex spike wrote arris's body as it was, not along stampino-brep's path through its
     solid held apart, which refused the degenerate edge; the plan went to the human again
     (2026-11-04).
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
@@ -487,6 +496,7 @@ of scope, not measurement, and are in §4.
 | Q8 (`spikes/q8-arris-write`) | W1 to W5's solids rebuilt in arris from truck's geometry | Q8 as geometry; its cost in arris |
 | Q8 (`spikes/q8-arris-native`) | the same, each fitted face's edges with exact pcurves, timed on a quiet machine | Q8's cost as a native writer would pay it |
 | Apex (`spikes/apex-arris`) | polygons leaving the axis at a cone's apex turned by arris, and a fan at 2¹⁶ faces, read by OpenCASCADE | arris writes the apex as one valid solid, exact to what DRAWEXE prints (ADR-0030, amended); the refusal lifted |
+| Thin walls (`spikes/thin-walls`) | `thin_walls`'s reports on M1's impeller at 1, 0.5 and 0.25 mm, against a field and depths worked out from the template alone | voxel sampling, not the field or the hub (ADR-0025, amended) |
 
 ## 4. Administrative items still open
 
