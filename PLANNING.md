@@ -165,7 +165,8 @@ A unit of work that looks back, then tidies up (ADR-0004). It is due:
 - for refactoring alone, when a unit leaves duplication behind, a test binary takes
   more than 10 s in the dev profile (stampino's crates at opt-level 1, its dependencies
   optimized), or a test process of the gate holds more than 2 GB (10⁹ bytes) of resident
-  memory, by `/usr/bin/time -l`, on each of which the audit fails.
+  memory, by `/usr/bin/time -l` around the tests alone, built first, on each of which the
+  audit fails.
 
 1. **The retrospective** sets what happened since the last one against the rules: every
    claim a measurement later corrected, every check found passing without checking, every

@@ -163,3 +163,18 @@ under 2.5 and over 5 minutes under 4.0 at the start, and quoted with the loads a
 and end (TESTING.md T13). `timed.py` refuses to run a command otherwise; five cases in
 `scripts/audit/selftest.py`. That a quoted time was taken by it is not checked, and times
 quoted before it stand as they were measured.
+
+## Amendment (2026-11-04, the tests' memory, not rustc's)
+
+The gate read the tests' memory with `/usr/bin/time -l` around `cargo test`, which reports
+the largest of every process it waits on, rustc's among them. On a copy of the workspace
+built from nothing the gate read 1.75 GB, and the build alone, `cargo test --no-run`, held
+1.73 GB (2026-11-04): the reading was rustc's, 0.27 GB short of the limit, so that a
+dependency could fail the gate with no test at fault. `break_once.py` read a break's run
+the same way, its rebuild included. The human decided (2026-11-04) that both build the
+tests first, unmeasured, and read the memory of the run alone (PLANNING.md §7,
+TESTING.md T3 and §4). On a copy with the change, built from nothing, the gate passed
+reading 0.30 GB; a test holding 2.5 GB, added for the purpose, failed it ("the tests held
+2.50 GB"), nothing else failing; and the two memory breaks of the SDF's walk still failed
+`break_once.py`, at 3.21 GB and 7.90 GB (the same day). `timed.py` measures whatever
+command it is given, a build too, which its user chooses; it is left as it is.

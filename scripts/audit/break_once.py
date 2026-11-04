@@ -18,8 +18,10 @@ than `memory` (ADR-0022, M2's retrospective). For each break, in order:
    test that fails at an earlier step, an `unwrap` or another check, shows not its own.
 2. `old` must occur in `file` exactly once, or the break is refused and nothing runs: a
    break that does not apply would report a pass that checked nothing.
-3. The file's bytes are kept in memory with their SHA-256, `old` is replaced by `new`, and
-   the command runs under `/usr/bin/time -l`, which gives its largest resident memory,
+3. The file's bytes are kept in memory with their SHA-256, `old` is replaced by `new`, a
+   `cargo test` command is built first with `--no-run`, unmeasured, so that the memory is
+   the tests' and not rustc's (ADR-0004), and the command runs under `/usr/bin/time -l`,
+   which gives its largest resident memory,
    printed with its time; a run holding more than `memory`, or whose memory is not read,
    fails its break, so that a run larger than foreseen is seen (PLANNING.md §6, 8).
 4. The file's bytes are written back, whatever happened, and their SHA-256 compared with
@@ -116,6 +118,11 @@ def run(spec: dict) -> list[str]:
         return [f"`old` occurs {count} times in {spec['file']}, not once: nothing was run"]
     try:
         path.write_text(text.replace(spec["old"], spec["new"]))
+        if command[:2] == ["cargo", "test"]:
+            # Built first, unmeasured, so that the memory read is the tests', not rustc's
+            # (ADR-0004); a build that fails fails again below, where it is read.
+            subprocess.run([*command[:2], "--no-run", *command[2:]], cwd=ROOT,
+                           capture_output=True, text=True)
         start = time.monotonic()
         result = subprocess.run(MEASURED + command, cwd=ROOT, capture_output=True, text=True)
         seconds = time.monotonic() - start

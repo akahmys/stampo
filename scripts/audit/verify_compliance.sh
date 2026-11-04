@@ -201,6 +201,9 @@ python3 scripts/audit/retrospective.py || ERROR=1
 echo "[Gate] cargo test --workspace, at most 2 GB held..."
 # /usr/bin/time -l writes its report to its own standard error, the tests' output kept apart.
 held_log=$(mktemp)
+# Built first, unmeasured, so that the memory read below is the tests', not rustc's: a
+# clean build alone held 1.73 GB (2026-11-04, ADR-0004).
+cargo test --workspace --no-run --quiet >/dev/null 2>&1
 if out=$(/usr/bin/time -l sh -c 'cargo test --workspace --quiet 2>&1' 2>"$held_log"); then
     echo "  PASS ($(grep -oE 'test result: ok\. [0-9]+ passed' <<<"$out" \
         | awk '{s += $4} END {print s + 0}') tests)"

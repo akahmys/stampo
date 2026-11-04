@@ -46,7 +46,7 @@ grep -E '^echo "\[' scripts/audit/verify_compliance.sh
 | hooks installed; betterleaks over the tree and the history, personal rules, `scripts/audit/paths.py` | 14 |
 | `scripts/audit/selftest.py`: the provenance guard fed cases it must block and cases it must pass, and the rule its message names; the scan for listed names; `claude_guard.py`'s cases; `edit_all.py`'s and `break_once.py`'s, in a scratch tree; `timed.py`'s, its loads given | S1, S2, ADR-0021, ADR-0022, T13 |
 | `scripts/audit/retrospective.py`: ROADMAP.md §1's lines and units since the last retrospective, at most 5 each | PLANNING.md §7 |
-| `cargo test --workspace`, no test binary over 10 s, and no test process over 2 GB by `/usr/bin/time -l` | TESTING.md §4, PLANNING.md §7 |
+| `cargo test --workspace`, no test binary over 10 s, and no test process over 2 GB by `/usr/bin/time -l`, the tests built first, unmeasured | TESTING.md §4, PLANNING.md §7 |
 
 **Two traps the script guards against.** A path in `clippy.toml` that resolves to nothing
 is a warning `-D warnings` does not promote, so the ban silently does nothing; the script
