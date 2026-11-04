@@ -9,7 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the eighteenth retrospective (PLANNING.md §7): a plan fixing a defect names
+- **Done**: the cone's apex spike (`spikes/apex-arris`, ADR-0030, amended): arris turns a
+  polygon leaving the axis at a cone's apex into a solid passing its full check, and
+  OpenCASCADE reads it as one valid solid, volume and areas, the apex's face's among them,
+  as by hand to the six figures it prints, where truck's apex read 3 × 10⁻⁴ short; at
+  2¹⁶ faces, 1.11 s to turn, as a control without the apex. The refusal stands until the
+  human decides.
+  Before it, the eighteenth retrospective (PLANNING.md §7): a plan fixing a defect names
   the other code of the same shape and measures it or says why not, and a claim that no
   input reaches a case names the check bounding it, not a resource (ADR-0023, amended);
   the bound on brodo's arena within an edit measured from stampino's own edits, no API
@@ -276,9 +282,7 @@ History is in git.
   ADR-0005's, a rule change of its own (ADR-0005, amended).
 - **Next**, in this order, set by the owner (2026-11-02); each unit planned and approved
   on its own (PLANNING.md §5):
-  1. Small spikes: whether arris writes a revolution leaving the axis at a cone's apex,
-     refused today (`ProfileProblem::Apex`) from truck's writing, not measured since
-     arris writes (ADR-0030); the cause of `thin_walls`'s 7 voxels; whether the
+  1. Small spikes: the cause of `thin_walls`'s 7 voxels; whether the
      Lipschitz constant's scaling is needed, none of the tests needing it (ADR-0028).
   2. M3, chosen by the owner then from M3 and later (§2): offset and smoothing with Q3's
      spike first; TPMS with the representability flags (ADR-0013).
@@ -356,7 +360,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 
@@ -474,6 +478,7 @@ of scope, not measurement, and are in §4.
 | Q7 (`spikes/q7-arris`) | arris on the same, from stampino's STEP | Q7 in part: arris cuts the volute; how it joins stampino-brep open |
 | Q8 (`spikes/q8-arris-write`) | W1 to W5's solids rebuilt in arris from truck's geometry | Q8 as geometry; its cost in arris |
 | Q8 (`spikes/q8-arris-native`) | the same, each fitted face's edges with exact pcurves, timed on a quiet machine | Q8's cost as a native writer would pay it |
+| Apex (`spikes/apex-arris`) | polygons leaving the axis at a cone's apex turned by arris, and a fan at 2¹⁶ faces, read by OpenCASCADE | arris writes the apex as one valid solid, exact to what DRAWEXE prints (ADR-0030, amended); lifting the refusal open |
 
 ## 4. Administrative items still open
 

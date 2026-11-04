@@ -489,3 +489,17 @@ time, the walk keeping for each pattern its next copy, and the pattern's own che
 the count of solids the one check of the limit. Walked so, the nested patterns are refused
 in 9 ms holding 23 MB, and a pattern of 2³² − 1 copies in 0.15 ms holding 2.7 MB (the same
 day).
+
+## Amendment (2026-11-04, the cone's apex measured in arris)
+
+Decision 1 of 2026-10-28 refused a revolution leaving the axis at a cone's apex, from
+OpenCASCADE's reading of truck's apex, a face 3 × 10⁻⁴ short in area; since arris writes,
+the apex stayed refused until measured. The apex spike (`spikes/apex-arris/REPORT.md`,
+2026-11-04) turned three such polygons, a cone, a double cone and a cone under a cylinder,
+and a quarter circle's fan to its apex at the limit of 2¹⁶ faces, by `arris::ops::revolve`
+as `revolution.rs` turns a polygon. Each passed arris's check at `Level::Full`; OpenCASCADE
+7.9.3 read each written file as one valid solid with no free boundary and no face turned,
+its volume and each face's area, the apex's among them, as by hand to the six figures it
+prints; arris writes the apex as a vertex where the seam ends. At the limit the fan took
+1.11 s to turn and 141 s in all with the full check, as its control flat at the top did.
+Whether the refusal is lifted is put to the human; until then it stands.
