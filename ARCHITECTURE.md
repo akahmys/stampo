@@ -21,6 +21,7 @@ data for making the part: a mesh, and a B-rep.
 | What | Whose |
 | :--- | :--- |
 | Device-specific design procedures and rules of thumb | the user's |
+| A making process's rules and thresholds (a draft angle, a minimum wall, an overhang allowed), and judging whether a shape can be made | the user's: stampino measures the shape's geometry (§5.1, ADR-0011) |
 | Importing external meshes, and converting them to SDFs | `colino` (§2, ADR-0011) |
 | The sparse volume data structure itself | brodo (§2) |
 | Numerical analysis | the user's |
@@ -33,7 +34,7 @@ data for making the part: a mesh, and a B-rep.
 | Crate | Contents | May depend on |
 | :--- | :--- | :--- |
 | `stampino-param` | Shape graphs: node definitions, canonicalization and serialization, representability flags, templates (§4) | nothing but `serde`, `serde_json`, `sha2` and `thiserror` |
-| `stampino` | Evaluating shape graphs: SDFs, Booleans, meshing, slicing, manufacturability checks, the source-node field (§5) | `stampino-param`, brodo |
+| `stampino` | Evaluating shape graphs: SDFs, Booleans, meshing, slicing, geometric measurements for making, the source-node field (§5) | `stampino-param`, brodo |
 | `stampino-brep` | Shape graph → B-rep → STEP, and STEP → its triangulation grouped by face (§6) | `stampino-param`, `stampino`, whose evaluators give the shapes' points, and arris (ADR-0030); OpenCASCADE run as a program, not linked |
 
 The dependency order between crates is CODING.md Rule 11, listed in
@@ -213,9 +214,10 @@ new generic node is added only when a template cannot express the shape.
 
 Every node implements both SDF evaluation and B-rep evaluation, or carries a flag saying it
 cannot (TPMS and the other SDF-only nodes). The flag propagates through the graph, and a
-graph containing an SDF-only node is a different type, "additive manufacturing only, no
-STEP", which `stampino-brep` does not accept (ADR-0013). A shape starts castable, and its
-constraints are lifted later, as the type allows.
+graph containing an SDF-only node is a different type, "SDF only: no B-rep, no STEP", which
+`stampino-brep` does not accept (ADR-0013). The type says how a shape is represented, not
+how it is made: whether a shape can be cast, printed or machined is the user's judgement,
+from what stampino measures (§5.1), whichever type it has.
 
 ### 4.4 Canonical form and hashing
 
@@ -268,7 +270,7 @@ caching, comparison and differentiation.
 | SDF → mesh | Surface Nets (`surface_nets`): a vertex in each cell of eight voxel centres where φ changes sign, the mean of its edges' linear crossings; a quad of the four cells around each edge where φ changes sign, counter-clockwise seen from outside. Only cells whose lowest corner is in a leaf are looked at, since φ keeps its sign over any cell a tile or the background touches. Serial; Dual Contouring with a QEF replaces it in M3 (ROADMAP.md) |
 | Slicing | contours of a cross-section on any axis, written in the CLI format |
 | Mesh output | binary STL (`write_stl`), meshed from the SDF: a fixed header not beginning `solid`, unit normals, coordinates in the settings' unit, which STL does not carry |
-| Manufacturability | minimum wall thickness (`thin_walls`): an inside voxel at least as deep as its 26 neighbours, on the medial axis, and shallower than half the minimum is on a wall too thin; the minimum is at most twice the band. A ball's opening, "what vanishes under erosion then dilation", was not taken: it also removes the region around every convex edge however thick the shape (ADR-0025). Inside a union φ is shallower than the true depth, so a seam may be reported too. A medial voxel is shallower than the wall's half thickness by its distance from the medial surface, so a wall thicker than the minimum by less than twice that distance may be reported (0.28 of a voxel on M1's impeller, ADR-0025). Overhang (the direction of ∇φ), casting constraints (draft angle, whether a core can be removed) |
+| Measurements for making | stampino measures the shape's geometry and holds no making process's rule or threshold; the user judges from the measurements (ADR-0011, amended). Walls thinner than a thickness the user gives (`thin_walls`): an inside voxel at least as deep as its 26 neighbours, on the medial axis, and shallower than half the minimum is on a wall too thin; the minimum is at most twice the band. A ball's opening, "what vanishes under erosion then dilation", was not taken: it also removes the region around every convex edge however thick the shape (ADR-0025). Inside a union φ is shallower than the true depth, so a seam may be reported too. A medial voxel is shallower than the wall's half thickness by its distance from the medial surface, so a wall thicker than the minimum by less than twice that distance may be reported (0.28 of a voxel on M1's impeller, ADR-0025). The measurements not built yet are ROADMAP.md §2's |
 
 An implicit function whose Lipschitz constant exceeds 1 (not a true SDF) is handled either by
 narrowing the region with interval arithmetic or by a Lipschitz constant the user declares.
@@ -474,7 +476,7 @@ writing a B-rep read back with generated shapes, are not in it.
 | | |
 | :--- | :--- |
 | **Input** | a shape graph (`stampino-param`'s types, or their serialization) and evaluation settings: voxel size, band width, the unit of length (a closed set of units, ADR-0019), which outputs |
-| **Output** | the SDF (a brodo `Grid` with its `GridMeta`, in the settings' unit, or a `GridView` file), Hermite data when the settings ask for it (§5.4), a mesh (STL), the manufacturability report, the source-node field, STEP (`stampino-brep`) |
+| **Output** | the SDF (a brodo `Grid` with its `GridMeta`, in the settings' unit, or a `GridView` file), Hermite data when the settings ask for it (§5.4), a mesh (STL), the measurements for making (§5.1), the source-node field, STEP (`stampino-brep`) |
 | **Determinism** | the same graph and settings give bit-identical output, in parallel as well (ADR-0014, CODING.md Rule 22), so a user can cache and reproduce results |
 | **Graph hash** | a function giving the stable hash of the canonical serialization (§4.4) |
 | **The call** | `evaluate(&graph, root, &settings)` gives an `Sdf`: the `Grid<f32>`, and its `GridMeta`, named `sdf`, in the settings' unit (`Unit`: µm, mm, cm, m, in) and voxel size, voxel `i` mapped to its corner as brodo's SDF convention has it, its free pairs `sdf.version`, `stampino.graph_hash` and `stampino.format`. `Settings::new(voxel_size, band, unit)` takes all three; `with_max_regions` sets the budget of leaf-sized regions all the shapes may consider together (2²² by default, at most 2³² − 1, the most leaves brodo numbers in a grid, so that no grid within it outgrows brodo's numbering), which `evaluate` (and `evaluate_with_sources`, §5.2) counts from each shape instance's turned box, once per path from the root to it, a union's repeated operand being one, before allocating anything, refusing past it by `EvalError::OverBudget` naming the node; since patterns nest and multiply instances, each costing at least a region, enumerating the instances stops as soon as they pass the budget. `with_hermite` asks for Hermite data beside the SDF (§5.4). `stampino` re-exports brodo, so that a user names brodo's types at the revision stampino is built with |
@@ -490,5 +492,5 @@ The tiers and rules are TESTING.md's; these are the properties they establish.
 | Booleans | agreement with a reference implementation on a dense grid |
 | Determinism | the same graph gives the same bytes; canonicalization and the hash are stable |
 | Cross-sections | golden images of representative shapes (an example impeller), which the agent also reads and inspects |
-| Manufacturability | a shape with a known thin wall reports the minimum-thickness violation where it is |
+| Measurements for making | a shape with a known thin wall is reported where the wall is thinner than the thickness given |
 | Representability | a graph with an SDF-only node is refused by `stampino-brep` at compile time |

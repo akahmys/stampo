@@ -55,3 +55,26 @@ coming, read and recorded; the pin is raised only to a release tag, and no plan 
 a feature brodo has not released (PLANNING.md §1). Measured when made (2026-10-26):
 `HEAD` `3926e02` equals the one last recorded, so the check reads nothing; H2's plan
 relies on v0.5.0's API alone. Enforced by nothing.
+
+## Amendment (2026-11-05, measuring and judging)
+
+ARCHITECTURE.md listed "manufacturability checks" among stampino's operations, and casting
+constraints (a draft angle, whether a core can be removed) among those to come. Whether a
+shape can be made depends on the making process (casting, printing in metal or polymer,
+machining, and more to come), and its rules and thresholds differ by process, material and
+maker. No measurement of those was recorded in the repository. The owner decided
+(2026-11-05) to apply this record's line, that the engine holds no user's knowledge, to
+the knowledge of making as well:
+
+- stampino measures the shape's geometry. The rules and thresholds of each making process
+  (a draft angle, a minimum wall, an overhang allowed), and judging whether a shape can be
+  made, are the user's (ARCHITECTURE.md §1).
+- `thin_walls` is such a measurement as it is: it takes the thickness to look for from the
+  user and reports where walls are thinner, holding no threshold of its own. A field of
+  wall thickness, which would let a user apply thresholds varying by region in one pass and
+  lift the limit of twice the band, is a candidate (ROADMAP.md §2), not built.
+- Casting constraints became candidate measurements in ROADMAP.md §2, by users' requests:
+  the slope of faces against a given direction, whether a region is seen from a given
+  direction, and closed voids.
+
+The change was to documents only.

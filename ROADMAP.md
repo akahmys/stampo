@@ -9,7 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q3's spike (`spikes/q3-redistance`, ADR-0032): five shapes evaluated by
+- **Done**: manufacturability rewritten as measuring the shape's geometry (ADR-0011,
+  amended): the rules and thresholds of each making process, and judging whether a shape can
+  be made, are the user's (ARCHITECTURE.md §1); `thin_walls`, taking its thickness from the
+  user, is such a measurement as it is; casting constraints became candidate measurements
+  (§2). ADR-0013's type is named "SDF only: no B-rep, no STEP" (ADR-0013, amended), before
+  TPMS makes its flag. Documents only.
+  Before it, Q3's spike (`spikes/q3-redistance`, ADR-0032): five shapes evaluated by
   stampino, offset by ±0.5 to 8 voxels and closed, against a mesh of each at a quarter of
   the voxel. φ in the band gives an offset of up to 2 voxels within 0.617; first-order fast
   sweeping is worse there and off by up to 1.286 at 8; the distance to the shape's own mesh
@@ -336,10 +342,7 @@ History is in git.
   ADR-0005's, a rule change of its own (ADR-0005, amended).
 - **Next**, in this order, set by the owner (2026-11-02, the first 2026-11-05); each unit planned and approved
   on its own (PLANNING.md §5):
-  1. Documents only (owner, 2026-11-05): manufacturability as measuring the shape's
-     geometry, the rules and thresholds of each process the user's, and ADR-0013's type
-     named for representation, before TPMS's flags are made.
-  2. M3, chosen by the owner then from M3 and later (§2): offset and smoothing (ADR-0032);
+  1. M3, chosen by the owner then from M3 and later (§2): offset and smoothing (ADR-0032);
      TPMS with the representability flags (ADR-0013).
   The rest of the unresolved problems are watched, not worked: no case of a field past the
   band's bound is built, the golden images need a Linux machine, arris's refusal of
@@ -425,7 +428,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 
@@ -493,7 +496,11 @@ Prioritized by what users ask for; each becomes a milestone of its own when chos
 
 - Offset and smoothing (ADR-0032)
 - TPMS and lattices, with the representability flags (ARCHITECTURE.md §4.3, ADR-0013)
-- Casting constraints: draft angle, cores
+- Measurements for making, each process's rules and thresholds the user's (ADR-0011,
+  amended): the slope of faces against a given direction (what a draft angle or an overhang
+  is judged from); whether a region is seen from a given direction (what parting and cores
+  are judged from); closed voids; a field of wall thickness, which would let a user apply
+  thresholds varying by region in one pass, without `thin_walls`'s limit of twice the band
 - Dual Contouring with a QEF
 - Shape sensitivities by dual numbers (ARCHITECTURE.md §4.5)
 - Hermite data beside the SDF (ADR-0020), chosen 2026-10-26, in four units:
