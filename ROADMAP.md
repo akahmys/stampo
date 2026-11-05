@@ -9,7 +9,15 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: a test failing on a value when a scroll's Lipschitz scaling is removed
+- **Done**: Q3's spike (`spikes/q3-redistance`, ADR-0032): five shapes evaluated by
+  stampino, offset by ±0.5 to 8 voxels and closed, against a mesh of each at a quarter of
+  the voxel. φ in the band gives an offset of up to 2 voxels within 0.617; first-order fast
+  sweeping is worse there and off by up to 1.286 at 8; the distance to the shape's own mesh
+  by 0.505 at 8. The human chose to keep the band and fill past it with the mesh's
+  distance, redistancing only where an operation needs values past the band. The spike's
+  `shapes` takes 151.11 s and 256 MB in the release profile (`scripts/audit/timed.py`, load
+  1.08 at the start, 2026-11-06).
+  Before it, a test failing on a value when a scroll's Lipschitz scaling is removed
   (ADR-0028, amended): the L a scroll needs measured first through stampino
   (`spikes/lipschitz scroll-need`), 3.5 for a unit circle turned 1.9π growing to radius 10
   at a voxel of 0.5 and the default band. Declaring 4, it is compared at every voxel with
@@ -328,8 +336,11 @@ History is in git.
   ADR-0005's, a rule change of its own (ADR-0005, amended).
 - **Next**, in this order, set by the owner (2026-11-02, the first 2026-11-05); each unit planned and approved
   on its own (PLANNING.md §5):
-  1. M3, chosen by the owner then from M3 and later (§2): offset and smoothing with Q3's
-     spike first; TPMS with the representability flags (ADR-0013).
+  1. Documents only (owner, 2026-11-05): manufacturability as measuring the shape's
+     geometry, the rules and thresholds of each process the user's, and ADR-0013's type
+     named for representation, before TPMS's flags are made.
+  2. M3, chosen by the owner then from M3 and later (§2): offset and smoothing (ADR-0032);
+     TPMS with the representability flags (ADR-0013).
   The rest of the unresolved problems are watched, not worked: no case of a field past the
   band's bound is built, the golden images need a Linux machine, arris's refusal of
   crossing solids is arris's, and a graph's unit is ADR-0019's decision. The fusion is in
@@ -414,7 +425,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
@@ -480,7 +491,7 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
 
 Prioritized by what users ask for; each becomes a milestone of its own when chosen.
 
-- Offset and smoothing (redistancing, Q3)
+- Offset and smoothing (ADR-0032)
 - TPMS and lattices, with the representability flags (ARCHITECTURE.md §4.3, ADR-0013)
 - Casting constraints: draft angle, cores
 - Dual Contouring with a QEF
@@ -498,7 +509,6 @@ implementation (PLANNING.md §2).
 
 | # | Question | Current proposal | Answered by |
 | :--- | :--- | :--- | :--- |
-| Q3 | After which operations is the SDF redistanced? | a policy per kind of operation | a spike, before offset and smoothing |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 
 Q7's survey (2026-10-30, crates.io's search and each crate's licence on crates.io, then its
@@ -518,7 +528,9 @@ geomcore. Any kernel but truck builds the B-rep on its own types, a choice of th
 kernel (ADR-0030); a spike measures the first candidates on M1's volute when the human
 asks for one.
 
-Q1 (where stampino lives) is answered: its own repository (ADR-0011); Q2 (the B-rep and
+Q1 (where stampino lives) is answered: its own repository (ADR-0011); Q3 (after which
+operations the SDF is redistanced): only where an operation needs values past the band,
+filled by the distance to the zero set's mesh (ADR-0032, the Q3 spike); Q2 (the B-rep and
 STEP): arris writes, OpenCASCADE run as a program reads (ADR-0030, the truck, Q7 and Q8 spikes); Q4 (the expression
 language) too: arithmetic and basic functions (ADR-0027); and Q6 (how fast a thickening's
 field changes): faster than the distance, so it declares a Lipschitz constant (ADR-0028,
@@ -534,6 +546,7 @@ of scope, not measurement, and are in §4.
 | Q8 (`spikes/q8-arris-native`) | the same, each fitted face's edges with exact pcurves, timed on a quiet machine | Q8's cost as a native writer would pay it |
 | Apex (`spikes/apex-arris`) | polygons leaving the axis at a cone's apex turned by arris, and a fan at 2¹⁶ faces, read by OpenCASCADE | arris writes the apex as one valid solid, exact to what DRAWEXE prints (ADR-0030, amended); the refusal lifted |
 | Lipschitz (`spikes/lipschitz`) | 54 thickenings and 4 scrolls at L = 1 against L = 10, the L each needs from a closed-form field | the scaling is needed, up to 2.84 here; a bound from τ′ and the curvature is infinite, corner samples find every misclassified region (ADR-0028, amended) |
+| Q3 (`spikes/q3-redistance`) | five shapes' offsets by ±0.5 to 8 voxels and closings, φ as evaluated, first-order fast sweeping and the distance to their own mesh, against a mesh at a quarter of the voxel; M1's impeller's topology grown by `dilate` | φ in the band within 0.617 to an offset of 2; sweeping off by up to 1.286 at 8, the mesh's distance 0.505 (ADR-0032) |
 | Thin walls (`spikes/thin-walls`) | `thin_walls`'s reports on M1's impeller at 1, 0.5 and 0.25 mm, against a field and depths worked out from the template alone | voxel sampling, not the field or the hub (ADR-0025, amended) |
 
 ## 4. Administrative items still open
