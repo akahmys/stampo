@@ -9,7 +9,15 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: a test failing on a value when a thickening's Lipschitz scaling is removed
+- **Done**: a test failing on a value when a scroll's Lipschitz scaling is removed
+  (ADR-0028, amended): the L a scroll needs measured first through stampino
+  (`spikes/lipschitz scroll-need`), 3.5 for a unit circle turned 1.9π growing to radius 10
+  at a voxel of 0.5 and the default band. Declaring 4, it is compared at every voxel with
+  the same scroll at L = 1 and a band of 24, clamped, which agrees with a band of 32 and
+  with L = 10; with the scaling removed 390 voxels are wrong. It takes 5.80 s and 13.7 MB
+  in the dev profile, its test binary 5.36 s (`scripts/audit/timed.py`, load 1.19,
+  2026-11-05).
+  Before it, a test failing on a value when a thickening's Lipschitz scaling is removed
   (ADR-0028, amended): a blade winding past a full turn, its law from 0.05 to 4, needing
   1.489 at a voxel of 0.25, declares 1.6 and is compared with its closed form at every
   voxel; with the scaling removed 40 voxels are wrong. Before it the golden images alone
@@ -320,10 +328,7 @@ History is in git.
   ADR-0005's, a rule change of its own (ADR-0005, amended).
 - **Next**, in this order, set by the owner (2026-11-02, the first 2026-11-05); each unit planned and approved
   on its own (PLANNING.md §5):
-  1. A test failing on a value when a scroll's Lipschitz scaling is removed (ADR-0028):
-     a scroll has no closed form, so its reference is a grid at a larger L, and the L its
-     regions need is first measured.
-  2. M3, chosen by the owner then from M3 and later (§2): offset and smoothing with Q3's
+  1. M3, chosen by the owner then from M3 and later (§2): offset and smoothing with Q3's
      spike first; TPMS with the representability flags (ADR-0013).
   The rest of the unresolved problems are watched, not worked: no case of a field past the
   band's bound is built, the golden images need a Linux machine, arris's refusal of
@@ -409,7 +414,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 1 (at most 5)
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 

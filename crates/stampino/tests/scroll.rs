@@ -6,7 +6,11 @@
 //! - a unit circle turned three quarters, its centre from ρ = 10 to 12.5 and its radius
 //!   from 1 to 2.5 along the turn: within the turn the distance to the circle at the angle's
 //!   fraction t, |(ρ, z) − (ρc(t), 0)| − s(t), its closed form, and past it the end's
-//!   circle at the point turned into its half-plane, joined with the excess over the ends.
+//!   circle at the point turned into its half-plane, joined with the excess over the ends;
+//! - a unit circle turned 1.9π, its centre from ρ = 10 to 20 and its radius from 1 to 10,
+//!   needing a Lipschitz constant of 3.5 at a voxel of 0.5 (ADR-0028), declaring 4: with no
+//!   closed form, against the same scroll at L = 1 with a band of 24 voxels, which does not
+//!   rest on the scaling, its values clamped to the band.
 
 use std::error::Error;
 use std::f64::consts::{FRAC_PI_2, TAU};
@@ -110,6 +114,50 @@ fn a_growing_circle_turned_three_quarters_is_its_field() -> Result<(), BoxError>
     let near = check(&grid(&graph, root)?, 18, 5, |v| {
         clamped(field(v.map(|i| (f64::from(i) + 0.5) * H)))
     })?;
+    assert!(near > 1000, "{near} voxels within the band");
+    Ok(())
+}
+
+/// The scroll needing L = 3.5 at a voxel of 0.5 and the default band, measured by
+/// `spikes/lipschitz scroll-need` (2026-11-05): at L = 1, 390 voxels of this box are wrong.
+#[test]
+fn a_scroll_needing_a_lipschitz_constant_above_one_is_its_wide_band() -> Result<(), BoxError> {
+    let h = 0.5;
+    let band = f64::from(Settings::DEFAULT_BAND) * h;
+    let make = |lipschitz: f64| -> Result<(Graph, NodeId), BoxError> {
+        let mut graph = Graph::new();
+        let circle = graph.add(Node::Curve(Curve::circle([0.0, 0.0], 1.0)))?;
+        let laws = [Law::linear(10.0, 20.0), Law::linear(1.0, 10.0)];
+        let root = scroll(
+            &mut graph,
+            Profile::Curve(circle),
+            laws,
+            1.9 * std::f64::consts::PI,
+            lipschitz,
+        )?;
+        Ok((graph, root))
+    };
+    let (graph, root) = make(4.0)?;
+    let got =
+        evaluate(&graph, root, &Settings::new(h, Settings::DEFAULT_BAND, Unit::Millimetre)?)?.grid;
+    let (wide, wide_root) = make(1.0)?;
+    let reference = evaluate(&wide, wide_root, &Settings::new(h, 24, Unit::Millimetre)?)?.grid;
+    let (mut wrong, mut near) = (Vec::new(), 0);
+    for z in -32..32 {
+        for y in -72..72 {
+            for x in -72..72 {
+                let v = [x, y, z];
+                let want = f64::from(reference.value_at(v)?).clamp(-band, band);
+                if (f64::from(got.value_at(v)?) - want).abs() > 2e-6 {
+                    wrong.push(v);
+                }
+                if want.abs() < band {
+                    near += 1;
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{} voxels wrong, the first {:?}", wrong.len(), wrong.first());
     assert!(near > 1000, "{near} voxels within the band");
     Ok(())
 }

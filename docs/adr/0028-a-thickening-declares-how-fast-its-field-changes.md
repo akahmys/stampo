@@ -85,4 +85,18 @@ only its leaves changed, 314 against 345, which the slice draws. No test failed 
 θ = 6·m′, its law from 0.05 to 4, at a voxel of 0.25 and a band of 3, whose regions need
 1.489, declares 1.6, and is compared with its closed form at every voxel of its box. With
 the scaling removed, 40 voxels are wrong (`scripts/audit/break_once.py`, 2026-11-05).
-A scroll's scaling has no such test.
+
+## Amendment (2026-11-05, a test of a scroll's scaling)
+
+A scroll had no closed form to be compared with, so the L its regions needed was measured
+first, through stampino (`spikes/lipschitz scroll-need`): the spike's scroll, a unit circle
+turned 1.9π, its centre from ρ = 10 to 20 and its radius from 1 to 10, needed 3.5 at a
+voxel of 0.5 and the default band of 3, 2.0 at a band of 1, and 1 at a voxel of 0.25. Its
+reference was the same scroll at L = 1 with a band of 24 voxels, clamped to the band, which
+did not rest on the scaling; it agreed at every voxel with a band of 32 and with L = 10.
+
+`a_scroll_needing_a_lipschitz_constant_above_one_is_its_wide_band`
+(`crates/stampino/tests/scroll.rs`) declares 4 and is compared with that reference at every
+voxel of a box of 144 by 144 by 64. With the scaling removed, 390 voxels are wrong
+(`scripts/audit/break_once.py`, 2026-11-05). The reference is not a closed form: that it is
+right rests on the three grids agreeing, unverified otherwise.

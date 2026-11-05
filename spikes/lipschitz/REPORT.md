@@ -238,3 +238,22 @@ on a machine whose load was near 10, so not a timing PLANNING.md accepts.
 - **The cost of C in time,** within stampino; only its count of evaluations is stated.
 - **A bound away from the cut locus and the inner end**, by curvature taken locally rather
   than at its largest: A as written takes the worst point of the whole spiral.
+
+# The L a scroll needs
+
+The third part, run 2026-11-05 against stampino at b6cf328, for the test of a scroll's
+scaling (ADR-0028, amended). `lipschitz scroll-need` evaluates the scroll of `scrolls` at
+each L from 1 to 10 by 0.1, at the voxels and bands above, against the same scroll at L = 1
+with a band of 24 voxels, its values clamped to the narrow band. That reference does not
+rest on the scaling, only on the band being wide enough; it is checked against a band of 32
+and against L = 10 at the narrow band. Every voxel of the box is compared, to 2 × 10⁻⁶.
+
+| h | Band | Band 16 against 24 | 24 against 32 | 24 against L = 10 | L = 1 differing | Least L with none |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.5 | 1 | 0 | 0 | 0 | 62 | 2.0 |
+| 0.5 | 3 | 8 | 0 | 0 | 390 | 3.5 |
+| 0.25 | 1 | 0 | 0 | 0 | 0 | 1.0 |
+| 0.25 | 3 | 0 | 0 | 0 | 0 | 1.0 |
+
+A band of 16 is not wide enough at h = 0.5 and a band of 3: 8 voxels differ by up to 0.045.
+The reference is not a closed form; the three grids agreeing is all that shows it right.

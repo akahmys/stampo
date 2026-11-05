@@ -606,6 +606,75 @@ fn scroll_checks() -> Result<(), BoxError> {
     Ok(())
 }
 
+/// The L the scroll of `scrolls` needs: its grid at each L from 1 to 10 by 0.1, against a
+/// reference that does not rest on the scaling, the scroll at L = 1 with a band of `wide`
+/// voxels, its values clamped to the narrow band. Two wide bands are set against each other
+/// and against L = 10 first, to show the reference holds.
+fn scroll_need() -> Result<(), BoxError> {
+    let make = |lipschitz: f64| -> Result<(Graph, NodeId), BoxError> {
+        let mut graph = Graph::new();
+        let circle = graph.add(Node::Curve(Curve::circle([0.0, 0.0], 1.0)))?;
+        let centre = graph.add(Node::Law(Law::linear(10.0, 20.0)))?;
+        let scale = graph.add(Node::Law(Law::linear(1.0, 10.0)))?;
+        let span = [Value::Number(0.0), Value::Number(1.9 * PI)];
+        let root = graph.add(Node::Scroll(Scroll::new(Profile::Curve(circle), [centre, scale], 0.0, span, lipschitz)))?;
+        Ok((graph, root))
+    };
+    let (g1, r1) = make(1.0)?;
+    for h in [0.5, 0.25] {
+        for band in [1_u32, 3] {
+            let bw = f64::from(band) * h;
+            let reach = 30.0 + bw + 8.0 * h;
+            let boxed = [range(-reach, reach, h), range(-reach, reach, h), range(-10.0 - bw - 8.0 * h, 10.0 + bw + 8.0 * h, h)];
+            let clamp = |g: &stampino::brodo::grid::Grid<f32>| -> Result<Vec<f64>, BoxError> {
+                let mut out = Vec::new();
+                for z in boxed[2].0..boxed[2].1 {
+                    for y in boxed[1].0..boxed[1].1 {
+                        for x in boxed[0].0..boxed[0].1 {
+                            out.push(f64::from(g.value_at([x, y, z])?).clamp(-bw, bw));
+                        }
+                    }
+                }
+                Ok(out)
+            };
+            let count = |a: &[f64], b: &[f64]| -> (usize, f64) {
+                let mut n = 0;
+                let mut most = 0.0_f64;
+                for (x, y) in a.iter().zip(b) {
+                    let d = (x - y).abs();
+                    if d > 2e-6 {
+                        n += 1;
+                    }
+                    most = most.max(d);
+                }
+                (n, most)
+            };
+            let w16 = clamp(&evaluate(&g1, r1, &settings(h, 16)?)?.grid)?;
+            let w24 = clamp(&evaluate(&g1, r1, &settings(h, 24)?)?.grid)?;
+            let w32 = clamp(&evaluate(&g1, r1, &settings(h, 32)?)?.grid)?;
+            let (g10, r10) = make(10.0)?;
+            let ten = clamp(&evaluate(&g10, r10, &settings(h, band)?)?.grid)?;
+            println!("h {h} band {band}: {} voxels; band 16 against 24 {:?}, 24 against 32 {:?}, band 24 against L = 10 {:?}", w24.len(), count(&w16, &w24), count(&w24, &w32), count(&w24, &ten));
+            let mut least = None;
+            for i in 10..=100 {
+                let lipschitz = f64::from(i) / 10.0;
+                let (g, r) = make(lipschitz)?;
+                let grid = clamp(&evaluate(&g, r, &settings(h, band)?)?.grid)?;
+                let (n, most) = count(&grid, &w24);
+                println!("  L {lipschitz:.1}: {n} differ, most {most:.3}");
+                if n == 0 && least.is_none() {
+                    least = Some(lipschitz);
+                }
+                if n == 0 && lipschitz >= least.unwrap_or(9.0) + 0.3 {
+                    break;
+                }
+            }
+            println!("  least L with none differing: {least:?}");
+        }
+    }
+    Ok(())
+}
+
 fn main() -> Result<(), BoxError> {
     let args: Vec<String> = std::env::args().collect();
     match args.get(1).map(String::as_str) {
@@ -613,6 +682,7 @@ fn main() -> Result<(), BoxError> {
         Some("scrolls") => scrolls(),
         Some("checks") => checks(),
         Some("scroll-checks") => scroll_checks(),
+        Some("scroll-need") => scroll_need(),
         Some("impeller") => impeller(args.get(2).ok_or("L")?.parse()?),
         Some("one") => {
             let number = |i: usize| -> Result<f64, BoxError> { Ok(args.get(i).ok_or("k law h band L")?.parse()?) };
