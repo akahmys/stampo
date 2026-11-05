@@ -72,3 +72,17 @@ regions misclassified at L = 1.
 Every misclassified region of a thickening held voxels whose nearest points lay apart in
 t*, more than 0.05. Which method, if any, stampino takes, and whether a check refuses or
 reports, was left to the human.
+
+## Amendment (2026-11-05, a test of the scaling)
+
+The reading above that no test failed when L was ignored no longer held of the golden
+images: with the scaling removed, M1's impeller's axial slice differed. Its values did not:
+at every voxel of a box of 112 by 112 by 40 holding it they were the same bit for bit, and
+only its leaves changed, 314 against 345, which the slice draws. No test failed on a value.
+
+`a_blade_needing_a_lipschitz_constant_above_one_is_its_field`
+(`crates/stampino/tests/thickening.rs`) now does: a blade winding past a full turn,
+θ = 6·m′, its law from 0.05 to 4, at a voxel of 0.25 and a band of 3, whose regions need
+1.489, declares 1.6, and is compared with its closed form at every voxel of its box. With
+the scaling removed, 40 voxels are wrong (`scripts/audit/break_once.py`, 2026-11-05).
+A scroll's scaling has no such test.

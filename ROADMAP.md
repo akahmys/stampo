@@ -9,7 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the nineteenth retrospective (PLANNING.md §7): a result that found nothing
+- **Done**: a test failing on a value when a thickening's Lipschitz scaling is removed
+  (ADR-0028, amended): a blade winding past a full turn, its law from 0.05 to 4, needing
+  1.489 at a voxel of 0.25, declares 1.6 and is compared with its closed form at every
+  voxel; with the scaling removed 40 voxels are wrong. Before it the golden images alone
+  failed, on the impeller's leaves, its values the same bit for bit. It takes 2.24 s and
+  4.9 MB in the dev profile (`scripts/audit/timed.py`, load 1.84, 2026-11-05).
+  Before it, the nineteenth retrospective (PLANNING.md §7): a result that found nothing
   states the range it covered and marks an unmeasured reason unverified, a spike the
   product will rely on runs through the product's own code, and a spike's report quotes
   only totals its program prints (ADR-0023, amended). A test failing when the Lipschitz
@@ -314,10 +320,9 @@ History is in git.
   ADR-0005's, a rule change of its own (ADR-0005, amended).
 - **Next**, in this order, set by the owner (2026-11-02, the first 2026-11-05); each unit planned and approved
   on its own (PLANNING.md §5):
-  1. A test failing when a thickening's Lipschitz scaling is removed (the nineteenth
-     retrospective, ADR-0028): a shape needing L above 1, as k = 6, the law 0.05 to 4,
-     h = 0.25 and a band of 1 (need 1.33), declared above its need, compared with its
-     closed form at every voxel; with the scaling removed, 81 voxels differ.
+  1. A test failing on a value when a scroll's Lipschitz scaling is removed (ADR-0028):
+     a scroll has no closed form, so its reference is a grid at a larger L, and the L its
+     regions need is first measured.
   2. M3, chosen by the owner then from M3 and later (§2): offset and smoothing with Q3's
      spike first; TPMS with the representability flags (ADR-0013).
   The rest of the unresolved problems are watched, not worked: no case of a field past the
@@ -404,7 +409,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 

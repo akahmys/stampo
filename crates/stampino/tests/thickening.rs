@@ -11,7 +11,9 @@
 //! - θ = 0.7·m′ on both, thickened from 0.4 to 1.2 along t: a spiral swept along z, whose
 //!   field is d − τ(t*)/2, d and t* found on the spiral's closed form by samples and
 //!   golden-section search, z clamped to [0, 3]. Spike S measured its field changing at most
-//!   1.058 times as fast as the distance; it declares 1.3.
+//!   1.058 times as fast as the distance; it declares 1.3;
+//! - θ = 6·m′ on both, winding past a full turn, thickened from 0.05 to 4 along t, the same
+//!   field, at a voxel of 0.25: its regions need a Lipschitz constant above 1.
 
 use std::error::Error;
 
@@ -162,5 +164,46 @@ fn a_thickening_declares_a_lipschitz_constant_of_one_or_more() -> Result<(), Box
             "{lipschitz}: {found:?}"
         );
     }
+    Ok(())
+}
+
+/// A blade winding past a full turn, θ = 6·m′, thickened from 0.05 to 4 along t, at a
+/// voxel of 0.25 and the default band: `spikes/lipschitz` measured its regions needing a
+/// Lipschitz constant of 1.489, 40 voxels wrong at 1 (ADR-0028). It declares 1.6, so a
+/// region's reach left unscaled misclassifies.
+#[test]
+fn a_blade_needing_a_lipschitz_constant_above_one_is_its_field() -> Result<(), BoxError> {
+    let h = 0.25;
+    let band = f64::from(Settings::DEFAULT_BAND) * h;
+    let (graph, root) = blade(6.0, Law::linear(0.05, 4.0), 1.6)?;
+    let settings = Settings::new(h, Settings::DEFAULT_BAND, Unit::Millimetre)?;
+    let grid = evaluate(&graph, root, &settings)?.grid;
+    let (mut near, mut wrong) = (0_usize, Vec::new());
+    // Within the band only within 2 + 0.75 of ρ ≤ 6 and z in [0, 3]: voxels −35 to 34 in x
+    // and y, −11 to 22 in z, which the box, whole regions, holds.
+    for z in -16..32 {
+        for y in -40..40 {
+            for x in -40..40 {
+                let v = [x, y, z];
+                let [px, py, pz] = v.map(|i| (f64::from(i) + 0.5) * h);
+                let (d, t) = spiral(px, py, 6.0);
+                let field = d.hypot(pz - pz.clamp(0.0, 3.0)) - 0.5 * (0.05 + 3.95 * t);
+                #[expect(
+                    clippy::cast_possible_truncation,
+                    reason = "the reference, rounded to f32"
+                )]
+                let want = field.clamp(-band, band) as f32;
+                let got = grid.value_at(v)?;
+                if (got - want).abs() > TOLERANCE {
+                    wrong.push((v, got, want));
+                }
+                if f64::from(want).abs() < band {
+                    near += 1;
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{} voxels wrong, the first {:?}", wrong.len(), wrong.first());
+    assert!(near > 1000, "{near} voxels within the band");
     Ok(())
 }
