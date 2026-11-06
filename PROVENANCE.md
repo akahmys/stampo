@@ -60,6 +60,7 @@ here (S1), and code with its version and file.
 | `crates/stampino/src/mesh.rs` | surface nets as the method is named (Gibson, 1998, not read); the vertex and quad rules derived here, and the sign argument from the narrow band's construction (ADR-0016) | SDF to mesh |
 | `crates/stampino/src/source.rs` | none | the source-node field's API |
 | `crates/stampino/src/stl.rs` | Wikipedia, "STL (file format)", read 2026-10-24: the binary layout, the header not beginning `solid`, the normal and the vertex order | binary STL |
+| `crates/stampino/src/offset.rs` | none: the Q3 spike (`spikes/q3-redistance`, ADR-0032), its distance to a binned mesh and its closest point on a triangle by the region of the plane it lies in, worked out there | offsets, closings and openings |
 | `crates/stampino/src/thickness.rs` | none: thickness as twice the depth on the medial axis, the medial axis as the discrete local maxima of the depth, derived here | the minimum wall thickness check |
 | `crates/stampino/src/unit.rs` | the definitions of the units (the inch as exactly 0.0254 m) | units of length |
 | `crates/stampino/src/transform.rs` | textbook geometry: a turn about an axis by its sine and cosine | turns, and turned boxes |

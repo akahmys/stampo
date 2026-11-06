@@ -1,6 +1,6 @@
 # ADR-0032: The band is kept, and redistanced only past it
 
-- **Status**: Accepted
+- **Status**: Amended
 - **Date**: 2026-11-05
 
 ## Context
@@ -68,3 +68,31 @@ Not measured:
 
 The time of the mesh's distance against sweeping is in the REPORT, measured on a quiet
 machine.
+
+## Amendment (2026-11-06, the implementation)
+
+Planned and approved by the human (2026-11-06):
+
+- **On an SDF, not a node.** `offset`, `closing` and `opening` take an `Sdf`, as
+  `thin_walls` does. A node would have been the first without a B-rep, bringing
+  representability's flag (ADR-0013) ahead of TPMS.
+- **Grown by stampino's own edits, not brodo's `dilate`.** brodo v0.7.0's
+  `morphology::dilate` adds leaves to the background only and splits no tile (its
+  `morphology.rs`, read 2026-11-06; verified). An offset inwards must make the tiles within
+  reach leaves, so every region within |r| and the band of a leaf is activated outwards or
+  split inwards, by the edits Booleans use.
+- **The band refilled at every offset.** An offset's result holds a whole band, which on
+  one side reaches past the input's, so the voxels past the input's band are filled from
+  the mesh at every offset, |r| below the band too. "φ − r with no redistancing" holds of
+  the values within the input's band.
+- **The result** keeps no graph hash and no Hermite data, and has no sources. Its regions are
+  bounded by a `max_regions` given, past which `EvalError::OffsetOverBudget`.
+
+Measured as it was written (2026-11-06): a closing's second offset taking φ − r within the
+band left a gap of 1.0 open, closed by 1.0: the first offset's φ − r is the distance to the
+input's zero set less r, which, where surfaces joined, is not the distance to the result's.
+So the second offset of a closing or an opening takes every value from the first's mesh,
+as this record's decision had it, "redistanced between the two offsets". A cylinder 20
+high, at 0.5 mm, offset by ±1, ±4 and −8 voxels, equalled its closed form less r within
+9·10⁻⁸ mm in the input's band and 0.243 mm past it; closed by 0.5 and 2, itself, and
+opened, the cylinder shrunk by r less r, within 0.250 mm.

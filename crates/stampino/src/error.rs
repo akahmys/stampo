@@ -47,6 +47,15 @@ pub enum EvalError {
         /// The most the settings allow.
         most: u64,
     },
+    /// An offset would add more leaf-sized regions than allowed, or reach past brodo's
+    /// coordinates.
+    #[error("an offset adds {regions} regions, past the {most} allowed")]
+    OffsetOverBudget {
+        /// The regions counted, at least.
+        regions: u64,
+        /// The most allowed.
+        most: u64,
+    },
     /// A minimum wall thickness past twice the band's half-width, where the SDF's values
     /// are clamped; a wider band is needed.
     #[error("the minimum thickness is past twice the band's half-width")]

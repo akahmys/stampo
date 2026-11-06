@@ -9,7 +9,16 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: manufacturability rewritten as measuring the shape's geometry (ADR-0011,
+- **Done**: offsets, closings and openings of an SDF (ADR-0032, amended): `offset`,
+  `closing` and `opening`, functions on an `Sdf`, not nodes. A cylinder offset by ±1, ±4 and
+  −8 voxels equals its closed form less r within 9·10⁻⁸ mm in the input's band and 0.243 mm
+  past it, at 0.5 mm; closed it is itself and opened the shrunk cylinder less r, within
+  0.250 mm; a closing fills a gap of 1.0 and an opening removes a fin 0.6 thick. Ten breaks
+  each fail their test (`break_once.py`). The second offset of a closing or an opening takes
+  every value from the first's mesh: φ − r is not the distance where surfaces join. Its six
+  tests take 4.71 s and 45 MB in the dev profile (`scripts/audit/timed.py`, load 1.14,
+  2026-11-06).
+  Before it, manufacturability rewritten as measuring the shape's geometry (ADR-0011,
   amended): the rules and thresholds of each making process, and judging whether a shape can
   be made, are the user's (ARCHITECTURE.md §1); `thin_walls`, taking its thickness from the
   user, is such a measurement as it is; casting constraints became candidate measurements
@@ -342,8 +351,9 @@ History is in git.
   ADR-0005's, a rule change of its own (ADR-0005, amended).
 - **Next**, in this order, set by the owner (2026-11-02, the first 2026-11-05); each unit planned and approved
   on its own (PLANNING.md §5):
-  1. M3, chosen by the owner then from M3 and later (§2): offset and smoothing (ADR-0032);
-     TPMS with the representability flags (ADR-0013).
+  1. The twentieth retrospective (PLANNING.md §7): five units since the last.
+  2. M3, chosen by the owner then from M3 and later (§2): TPMS with the representability
+     flags (ADR-0013), offset and smoothing done (ADR-0032).
   The rest of the unresolved problems are watched, not worked: no case of a field past the
   band's bound is built, the golden images need a Linux machine, arris's refusal of
   crossing solids is arris's, and a graph's unit is ADR-0019's decision. The fusion is in
@@ -428,7 +438,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 
@@ -494,7 +504,7 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
 
 Prioritized by what users ask for; each becomes a milestone of its own when chosen.
 
-- Offset and smoothing (ADR-0032)
+- [x] Offset and smoothing: `offset`, `closing` and `opening` on an SDF (ADR-0032, amended)
 - TPMS and lattices, with the representability flags (ARCHITECTURE.md §4.3, ADR-0013)
 - Measurements for making, each process's rules and thresholds the user's (ADR-0011,
   amended): the slope of faces against a given direction (what a draft angle or an overhang

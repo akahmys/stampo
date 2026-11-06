@@ -31,6 +31,7 @@ pub mod law;
 mod layers;
 pub mod map;
 pub mod mesh;
+pub mod offset;
 pub mod path;
 mod point;
 mod raster;
@@ -47,6 +48,7 @@ pub mod unit;
 
 pub use error::EvalError;
 pub use mesh::{Mesh, surface_nets};
+pub use offset::{closing, offset, opening};
 pub use scalar::Scalar;
 pub use settings::Settings;
 pub use source::{Source, Sourced, evaluate_with_sources};
