@@ -10,7 +10,10 @@ use std::time::{Duration, Instant};
 
 use stampino::Unit;
 use stampino_brep::error::{FaceProblem, Size};
-use stampino_brep::{Names, ReadError, ReadLimits, Reader, Triangulation, brep, read};
+use stampino_brep::{Names, ReadError, ReadLimits, Reader, Triangulation, read};
+
+mod common;
+use common::brep;
 use stampino_param::{
     CircularPattern, Cylinder, Extrusion, Graph, Law, Node, NodeId, Profile, Scroll, Value,
 };

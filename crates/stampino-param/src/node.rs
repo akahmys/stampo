@@ -119,6 +119,31 @@ impl Node {
         }
     }
 
+    /// Whether the node has a B-rep, in principle if not yet built: false for an SDF-only
+    /// node, whose graphs are [`SdfOnly`](crate::SdfOnly) (ADR-0013).
+    #[must_use]
+    pub const fn has_brep(&self) -> bool {
+        match self {
+            Self::Cylinder(_)
+            | Self::Union(_)
+            | Self::Extrusion(_)
+            | Self::Revolution(_)
+            | Self::CircularPattern(_)
+            | Self::Curve(_)
+            | Self::Law(_)
+            | Self::MeridionalMap(_)
+            | Self::OnMap(_)
+            | Self::Ruled(_)
+            | Self::Thickening(_)
+            | Self::Parameter(_)
+            | Self::Formula(_)
+            | Self::Composite(_)
+            | Self::Difference(_)
+            | Self::Scroll(_) => true,
+            Self::Tpms(_) => false,
+        }
+    }
+
     /// What the node makes.
     #[must_use]
     pub const fn kind(&self) -> Kind {

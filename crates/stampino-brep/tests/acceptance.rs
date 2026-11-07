@@ -8,7 +8,10 @@ use std::path::Path;
 use stampino::Unit;
 use stampino_brep::arris::Control;
 use stampino_brep::arris::ops::measure::mass_properties;
-use stampino_brep::{Names, Triangulation, brep, read};
+use stampino_brep::{Names, Triangulation, read};
+
+mod common;
+use common::brep;
 
 /// The signed volume the triangles enclose, by the divergence theorem.
 fn volume(mesh: &Triangulation) -> f64 {

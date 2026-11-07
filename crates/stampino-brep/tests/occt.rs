@@ -6,7 +6,10 @@ use std::f64::consts::PI;
 use std::process::Command;
 
 use stampino::Unit;
-use stampino_brep::{Brep, brep};
+use stampino_brep::Brep;
+
+mod common;
+use common::brep;
 use stampino_param::{
     CircularPattern, Curve, Cylinder, Difference, Extrusion, Graph, Law, MeridionalMap, Node,
     NodeId, OnMap, Profile, Revolution, Ruled, Scroll, Thickening, Union, Value,

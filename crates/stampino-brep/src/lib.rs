@@ -42,7 +42,7 @@ use std::collections::BTreeSet;
 
 use arris::topo::{Body, Model};
 use stampino::Unit;
-use stampino_param::{Graph, Node, NodeId, Profile, Value, graph_hash};
+use stampino_param::{Brepable, Graph, Node, NodeId, Profile, Value, graph_hash};
 
 use crate::instance::Instance;
 use crate::kernel::Spec;
@@ -113,8 +113,40 @@ impl Brep {
     }
 }
 
-/// The B-rep of the solid `root` of `graph`, whose lengths are in `unit`: a solid for each
-/// shape instance `root` reaches, each once, ordered by node and then by angle.
+/// The B-rep of the solid `shape`, a graph's root checked to have one, whose lengths are in
+/// `unit`: a solid for each shape instance the root reaches, each once, ordered by node and
+/// then by angle.
+///
+/// A root reaching an SDF-only node is an [`SdfOnly`](stampino_param::SdfOnly), which is not
+/// taken (ADR-0013):
+///
+/// ```
+/// use stampino::Unit;
+/// use stampino_brep::brep;
+/// use stampino_param::{Cylinder, Graph, Node, Representation};
+///
+/// let mut graph = Graph::new();
+/// let body = graph.add(Node::Cylinder(Cylinder::new(5.0, 0.0, 10.0)))?;
+/// let Representation::Brep(shape) = graph.representation(body)? else { panic!() };
+/// let _ = brep(&shape, Unit::Millimetre);
+/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// ```
+///
+/// The same with the root a TPMS, SDF-only, does not compile, its type being the only
+/// difference:
+///
+/// ```compile_fail
+/// use stampino::Unit;
+/// use stampino_brep::brep;
+/// use stampino_param::{Cylinder, Graph, Node, Representation, Tpms, TpmsKind};
+///
+/// let mut graph = Graph::new();
+/// let body = graph.add(Node::Cylinder(Cylinder::new(5.0, 0.0, 10.0)))?;
+/// let root = graph.add(Node::Tpms(Tpms::new(TpmsKind::Gyroid, body, 10.0, 1.0)))?;
+/// let Representation::SdfOnly(shape) = graph.representation(root)? else { panic!() };
+/// let _ = brep(&shape, Unit::Millimetre);
+/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// ```
 ///
 /// # Errors
 ///
@@ -126,7 +158,8 @@ impl Brep {
 /// any is built, and the errors in
 /// evaluating its geometry, fitting its faces and joining them as a solid, and arris's
 /// refusal of a solid, [`BrepError::Kernel`], each naming the node.
-pub fn brep(graph: &Graph, root: NodeId, unit: Unit) -> Result<Brep, BrepError> {
+pub fn brep(shape: &Brepable<'_>, unit: Unit) -> Result<Brep, BrepError> {
+    let (graph, root) = (shape.graph(), shape.root());
     // 1 mm is 1e-3 m: the factor is exactly 1 for the millimetre.
     let scale = unit.metres() * 1000.0;
     let instances = instance::instances(graph, root)?;
@@ -328,14 +361,18 @@ mod tests {
 
     use stampino::Unit;
     use stampino_param::{
-        Curve, Cylinder, Extrusion, Graph, Law, Node, NodeId, Profile, Revolution, Scroll, Value,
+        Curve, Cylinder, Extrusion, Graph, Law, Node, NodeId, Profile, Representation, Revolution,
+        Scroll, Value,
     };
 
     use super::{brep, faces};
 
     /// A shape's faces as counted before it is built, and as built.
     fn counted(graph: &Graph, node: NodeId) -> (usize, usize) {
-        let built = brep(graph, node, Unit::Millimetre).unwrap().face_names().len();
+        let Ok(Representation::Brep(shape)) = graph.representation(node) else {
+            panic!("{node} has no B-rep");
+        };
+        let built = brep(&shape, Unit::Millimetre).unwrap().face_names().len();
         (faces(graph, node).unwrap(), built)
     }
 

@@ -217,9 +217,13 @@ new generic node is added only when a template cannot express the shape.
 ### 4.3 Representability
 
 Every node implements both SDF evaluation and B-rep evaluation, or carries a flag saying it
-cannot (TPMS and the other SDF-only nodes). The flag propagates through the graph, and a
-graph containing an SDF-only node is a different type, "SDF only: no B-rep, no STEP", which
-`stampino-brep` does not accept (ADR-0013). The type says how a shape is represented, not
+cannot (TPMS and the other SDF-only nodes): `Node::has_brep`, false for a TPMS. The flag
+propagates through the graph, and a graph containing an SDF-only node is a different type,
+"SDF only: no B-rep, no STEP", which `stampino-brep` does not accept (ADR-0013):
+`Graph::representation(root)` walks the nodes the root reaches and gives a
+`Representation`, a `Brepable` if none lacks a B-rep, else an `SdfOnly` naming the first
+found; only it makes either, and `stampino_brep::brep` takes a `Brepable`, so passing an
+`SdfOnly` does not compile, which a `compile_fail` doctest beside its compiling twin shows. The type says how a shape is represented, not
 how it is made: whether a shape can be cast, printed or machined is the user's judgement,
 from what stampino measures (§5.1), whichever type it has.
 
@@ -372,7 +376,7 @@ twice the farthest of them from it. Faces' names and the header's `FILE_NAME` ar
 after arris, which writes them empty. Parts are written as solids apart, with no union,
 which a CAD reading them joins, unless the B-rep is fused (below).
 
-`stampino_brep::brep(&graph, root, unit)` gives a `Brep`: its solids in millimetres, the
+`stampino_brep::brep(&shape, unit)`, `shape` a `Brepable` (§4.3), gives a `Brep`: its solids in millimetres, the
 graph's lengths in `unit` converted, and its faces' names, `n<node>/c<j>/f<k>`, the shape
 node a face was built from, the solid's place among its node's copies and the face's place
 among that shape's faces. Its solids are the shape instances the root reaches, as evaluation takes them

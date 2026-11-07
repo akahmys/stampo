@@ -9,6 +9,7 @@ pub mod expr;
 pub mod graph;
 pub mod law;
 pub mod node;
+pub mod represent;
 pub mod scalar;
 pub mod template;
 
@@ -23,5 +24,6 @@ pub use node::{
     CircularPattern, Cylinder, Difference, Extrusion, Kind, MIN_PROFILE_VERTICES, MeridionalMap,
     Node, OnMap, Profile, Revolution, Ruled, Scroll, Thickening, Tpms, TpmsKind, Union,
 };
+pub use represent::{Brepable, Representation, SdfOnly};
 pub use scalar::{Formula, MAX_OPERANDS, Parameter, Value};
 pub use template::{Composite, Template, instantiate};

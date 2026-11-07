@@ -9,7 +9,17 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: TPMS sheets cut by a solid, the first of three units (ADR-0033, amended): a
+- **Done**: the representability type, the second of TPMS's three units (ADR-0013,
+  amended): `Node::has_brep`, false for a TPMS; `Graph::representation(root)` gives a
+  `Brepable` or an `SdfOnly` naming the SDF-only node the root reaches; `stampino_brep::brep`
+  takes a `Brepable`, and an `SdfOnly` passed to it does not compile, a `compile_fail`
+  doctest beside its compiling twin. Four breaks each fail their test; the fourth, `brep`
+  taking either, was run by hand in a copy, `break_once.py` not finding a `compile_fail`
+  doctest's report, whose heading lacks the ` - compile fail` its FAILED line has. rustc
+  1.98.1 does not check a `compile_fail` doctest's error code (E0599 written for E0308
+  passed, 2026-11-07). The four tests take 0.45 s and 2.5 MB, the doctests 0.97 s and 158 MB,
+  in the dev profile (`scripts/audit/timed.py`, load 2.42 at the start, 2026-11-07).
+  Before it, TPMS sheets cut by a solid, the first of three units (ADR-0033, amended): a
   node `Tpms` (the gyroid, Schwarz P, the diamond), its sheet the distance to the
   `surface_nets` mesh of g = f(kp)/(k√3) less T/2, every region of the solid's box grown
   by the band, T/2 and a leaf a leaf of g, max with the solid; Hermite data refused
@@ -378,8 +388,8 @@ History is in git.
 - **Next**, in this order, set by the owner (2026-11-02, the first 2026-11-05); each unit planned and approved
   on its own (PLANNING.md §5):
   1. M3, chosen by the owner then from M3 and later (§2): TPMS with the representability
-     flags (ADR-0013), offset and smoothing done (ADR-0032). The TPMS node is done; next
-     the representability type (U2), then TPMS's Hermite data (U3, ADR-0020).
+     flags (ADR-0013), offset and smoothing done (ADR-0032). The TPMS node and the
+     representability type are done; next TPMS's Hermite data (U3, ADR-0020).
   The rest of the unresolved problems are watched, not worked: no case of a field past the
   band's bound is built, the golden images need a Linux machine, arris's refusal of
   crossing solids is arris's, and a graph's unit is ADR-0019's decision. The fusion is in
@@ -470,7 +480,9 @@ History is in git.
   - Corrected by measurement: the TPMS plan had a test catch g's grid without its margin
     by a false wall at a period of 10 mm; the solid's own leaves reach past the mesh's
     reach there, and only a period of 20 mm showed the break (2026-11-07).
-- **Units since the last retrospective**: 3 (at most 5)
+  - Procedure redone: a break of a `compile_fail` doctest run by hand, `break_once.py`
+    reading no report under its name (2026-11-07).
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 

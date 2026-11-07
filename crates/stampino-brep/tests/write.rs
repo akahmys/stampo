@@ -13,7 +13,10 @@ use stampino_brep::arris::geom::Surface;
 use stampino_brep::arris::math::{Control, Point3};
 use stampino_brep::arris::topo::Orientation;
 use stampino_brep::error::ProfileProblem;
-use stampino_brep::{Brep, BrepError, brep};
+use stampino_brep::{Brep, BrepError};
+
+mod common;
+use common::brep;
 use stampino_param::{
     CircularPattern, Curve, Cylinder, Difference, Extrusion, Graph, GraphError, Law, MeridionalMap,
     Node, NodeId, OnMap, Profile, Revolution, Ruled, Scroll, Template, Thickening, Union, Value,
