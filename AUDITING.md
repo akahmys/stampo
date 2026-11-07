@@ -44,8 +44,8 @@ grep -E '^echo "\[' scripts/audit/verify_compliance.sh
 | `scripts/hooks/provenance_guard.py --check`: the local list of forbidden sources exists and names a project, and no text file or commit message names one | S2 |
 | `scripts/audit/provenance.py`: every source file has its row in PROVENANCE.md | S3 |
 | hooks installed; betterleaks over the tree and the history, personal rules, `scripts/audit/paths.py` | 14 |
-| `scripts/audit/selftest.py`: the provenance guard fed cases it must block and cases it must pass, and the rule its message names; the scan for listed names; `claude_guard.py`'s cases; `edit_all.py`'s and `break_once.py`'s, in a scratch tree; `timed.py`'s, its loads given | S1, S2, ADR-0021, ADR-0022, T13 |
-| `scripts/audit/retrospective.py`: ROADMAP.md §1's lines and units since the last retrospective, at most 5 each | PLANNING.md §7 |
+| `scripts/audit/selftest.py`: the provenance guard fed cases it must block and cases it must pass, and the rule its message names; the scan for listed names; `claude_guard.py`'s cases; `edit_all.py`'s and `break_once.py`'s, in a scratch tree; `timed.py`'s, its loads given; `retrospective.py`'s, its texts given | S1, S2, ADR-0021, ADR-0022, T13 |
+| `scripts/audit/retrospective.py`: ROADMAP.md §1's lines and units since the last retrospective, at most 5 each; its Done entry, one unit's, chaining none (`Before it,`) and at most 20 lines | PLANNING.md §1, §7 |
 | `scripts/audit/reports.py`: every decimal number in a spike's REPORT.md is printed in its OUTPUT.txt, but for the spikes `project.py` lists as written before | PLANNING.md §6 |
 | `cargo test --workspace`, no test binary over 10 s, and no test process over 2 GB by `/usr/bin/time -l`, the tests built first, unmeasured | TESTING.md §4, PLANNING.md §7 |
 

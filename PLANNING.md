@@ -13,7 +13,9 @@
    untagged commit, and no plan relies on what brodo has not released (ADR-0011, ADR-0005).
 2. **Size** a unit as about one test made to pass.
 3. **End** by overwriting ROADMAP.md §1: what was done, the next step, and every
-   unresolved problem. It is a snapshot, not a log; history is in git. The two
+   unresolved problem. It is a snapshot, not a log; history is in git: the Done entry holds
+   this unit alone, and `scripts/audit/retrospective.py` fails one chaining an earlier unit
+   (`Before it,`) or longer than 20 lines (ADR-0004). The two
    retrospective entries are kept, not overwritten: add a line for each claim a
    measurement corrected, each check found passing without checking, and each procedure
    redone, and raise the count of units (§7).

@@ -339,6 +339,34 @@ def break_once_cases() -> list:
     return failures
 
 
+RETROSPECTIVE_CASES = 5
+
+
+def retrospective_cases() -> list:
+    """`retrospective.py` (PLANNING.md §1, §7) on texts given: a Done entry of one unit
+    passes; one chaining an earlier unit, one past its lines, and counts past their limits
+    fail."""
+    sys.path.insert(0, str(ROOT / "scripts" / "audit"))
+    import retrospective  # noqa: E402
+
+    def roadmap(done: str, lines: int = 0, units: int = 0) -> str:
+        listed = "".join(f"  - line {i}\n" for i in range(lines))
+        return (f"## 1. Status\n\n- **Done**: {done}\n- **Since the last retrospective**:\n"
+                f"{listed}- **Units since the last retrospective**: {units}\n\n## 2. Next\n")
+
+    long = "a unit\n" + "  more\n" * retrospective.MAX_DONE
+    failures = []
+    for text, problem in [(roadmap("a unit\n  more"), None),
+                          (roadmap("a unit\n  Before it, another"), "chains"),
+                          (roadmap(long.rstrip("\n")), "past 20"),
+                          (roadmap("a unit", lines=6), "6 lines"),
+                          (roadmap("a unit", units=6), "6 units")]:
+        got, _ = retrospective.problems(text)
+        if (problem is None) != (got == []) or (problem and not any(problem in g for g in got)):
+            failures.append(f"retrospective: {problem or 'a passing text'} gave {got}")
+    return failures
+
+
 TIMED_CASES = 7
 
 
@@ -378,14 +406,15 @@ def main() -> int:
         listing.write_text("# a comment\n" + LISTED + "\n")
         failures = guard_cases(listing) + list_cases(listing, Path(tmp)) + scan_cases(Path(tmp))
     pushes = claude_guard_cases() + commit_msg_cases() + edit_all_cases() + break_once_cases() \
-        + timed_cases()
+        + timed_cases() + retrospective_cases()
     if failures or pushes:
         print("\n".join(f"  FAIL: provenance_guard: {f}" for f in failures))
         print("\n".join(f"  FAIL: {f}" for f in pushes))
         return 1
     total = len(local_cases()) + len(copyleft_cases()) + LIST_CASES
     print(f"  PASS ({total} cases, {CLAUDE_GUARD_CASES} for claude_guard, {COMMIT_MSG_CASES} for commit_msg_check, "
-          f"{EDIT_ALL_CASES} for edit_all, {BREAK_ONCE_CASES} for break_once, {TIMED_CASES} for timed)")
+          f"{EDIT_ALL_CASES} for edit_all, {BREAK_ONCE_CASES} for break_once, {TIMED_CASES} for timed, "
+          f"{RETROSPECTIVE_CASES} for retrospective)")
     return 0
 
 

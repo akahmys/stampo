@@ -189,3 +189,16 @@ saying to build first (TESTING.md T13). Its self-test gives it a `cargo` saying
 "Compiling", which must fail, and one that does not, which must pass. Shown to fire: with
 the failure removed, the self-test failed ("a cargo saying 'Compiling stampino v0.3.0'
 gave 0, not 3").
+
+## Amendment (2026-11-08, ROADMAP.md §1 a snapshot)
+
+PLANNING.md §1 had ROADMAP.md §1 overwritten at each unit's end, a snapshot, not a log,
+held by nothing; its Done entry had grown to 394 lines, 52 units chained by "Before it,",
+two thirds of the file, until a unit of refactoring cut it to the last unit (2026-11-08).
+The human decided (2026-11-08) that `retrospective.py` fails a Done entry holding
+"Before it," or longer than 20 lines; of the 53 it held, the longest ran to 16 lines,
+counted from one "Before it," to the next (`git show e1af582:ROADMAP.md`).
+Five cases in `scripts/audit/selftest.py`; with either failure removed, the self-test
+failed ("chains gave []", "past 20 gave []"). Measured on a copy of the tree with the
+change and the cut ROADMAP.md (2026-11-08): the whole gate passed, 257 tests, at a load of
+1.59 at the start.
