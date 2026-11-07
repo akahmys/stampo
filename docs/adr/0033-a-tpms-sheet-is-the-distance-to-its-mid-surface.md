@@ -77,3 +77,19 @@ of 10 mm. It did not: the solid's own leaves reach past the band from its surfac
 value inside a cube changed without the margin at that period, up to 8 mm thick. At a period
 of 20 mm a sheet 4 mm thick has voxels farther from the surface than the false surface
 would be, and the test holds that case.
+
+## Amendment (2026-11-07, the mesh's search)
+
+Planned and approved by the human (2026-11-07) with the third unit, Hermite data
+(ADR-0020): the sheet's distance to its mesh searches cubes of half the sheet's reach, the
+band and T/2, in place of a leaf's. The search is exact whatever the cubes' side, a triangle
+in a ring not yet searched lying farther than the rings searched reach, so the side changes
+no value: the SDFs of the gyroid, Schwarz P and the diamond at a period of 10 mm and 1 mm
+thick, and of Schwarz P at 20 mm and 4 mm, in a cube of 10 mm at a voxel of 0.25 mm, and of
+the gyroid at 0.5 mm, were the same at both sides, by a digest of every leaf voxel's bits
+(measured 2026-11-07). Evaluating each with Hermite data took, at the two sides, 12.29 and
+3.08 s, 8.19 and 2.45 s, 17.67 and 3.52 s, 10.08 and 6.09 s, and 6.10 and 0.84 s, in the dev
+profile at a load of 3.4 to 4; of eight voxels, two, one, the reach and half the reach, half
+the reach was the fastest on four and 0.01 s behind two voxels on the fifth, the gyroid at
+0.5 mm, where two voxels took 18.06 s for Schwarz P of 20 mm. The mesh is kept, where Hermite data is asked for,
+for the field at any point, and `EvalError::NoHermite` was removed.

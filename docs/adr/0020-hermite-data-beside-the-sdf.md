@@ -221,3 +221,42 @@ tiles as its signs and no node reached twice (§4.2, rules 3 and 11): stampino m
 fields on one topology cloned from the SDF's, and brodo's writer shares no node (its
 CHANGELOG 0.6.0), so a break of stampino's code that the reader alone would catch is not
 known.
+
+## Amendment (2026-11-07, a TPMS sheet)
+
+The first SDF-only node, the TPMS (ADR-0033), had its Hermite data refused until a unit of
+its own. Planned and approved by the human (2026-11-07):
+
+- **φ at any point** is the sheet's as evaluated: the mesh its voxels were valued from is
+  kept from evaluation where Hermite data is asked for, and the evaluator takes the larger
+  of the solid and the distance to that mesh less T/2, out to the same reach. Every leaf
+  voxel's value matched the grid's, bit for bit, for the three surfaces in a cube, a
+  pattern of three copies and a union with a cylinder (measured 2026-11-07).
+- **A face per side**: `side +` where f ≥ 0, `side −` where f < 0, the kind `tpms`, as a
+  thickening's sides are.
+- **The normal.** The plan had the surface's own normal, ∇f made a unit, at the mesh's
+  point nearest the crossing, turned towards it, within 0.01 rad of the surface's at the
+  crossing's foot. That bound was measured against the wrong point: the normal at the
+  mesh's nearest point against the normal at that point's own projection onto the surface,
+  not at the crossing's foot. Against the crossing's foot, at a voxel of 0.5 mm in a cube of
+  10 mm, it was off by 0.0147 rad on average and 0.0517 at worst for the gyroid of period
+  10 mm and 1 mm thick, 0.0090 and 0.0512 for Schwarz P, 0.0294 and 0.0655 for the diamond,
+  and 0.0086 and 0.0348 for Schwarz P of 20 mm and 4 mm; the direction from the mesh's
+  nearest point, the field's own gradient as evaluated, by 0.0727 and 0.2257, 0.0515 and
+  0.1721, 0.1133 and 0.2417, and 0.0266 and 0.0783 (measured 2026-11-07). Asked what was
+  right, the human chose the sheet's gradient as defined, the distance to the surface less
+  T/2: the unit direction to the crossing from the surface's nearest point, found from the
+  mesh's nearest point by projecting onto f = 0 along ∇f and moving half the way along it
+  towards the point whose normal passes through the crossing, until a move is below 10⁻¹²
+  of the period, within 200 moves. The direction from the mesh's nearest point is the
+  fallback, as a face's own normal is; then `EvalError::NoNormal`. Not taken: a tolerance
+  of 0.08 rad on the normal at the mesh's point, a bound set by the mesh, not by what the
+  normal is. The crossings' places stay φ's as evaluated, so that the signs and the SDF
+  share one zero set (f1).
+- **The check** does not repeat the search: the line back along each normal from its
+  crossing meets the surface, found by Newton's method along that line, at a point whose
+  own normal is the crossing's within 10⁻⁶ rad. Measured, every crossing the sheet decides
+  was checked, none falling back, and the worst was 4.5 × 10⁻⁸ rad, the f32 components'
+  rounding (2026-11-07). An angle taken as the arccosine of a dot product read 2.7 × 10⁻⁴
+  there, an f32 normal's length differing from 1; the test takes the arctangent of the cross
+  and dot products.

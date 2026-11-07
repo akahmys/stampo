@@ -19,12 +19,22 @@
 //!   without the margin.
 //! - **The body.** Outside the cube no voxel is inside, although the surface crosses the
 //!   band outside it.
-//! - **Hermite data** is refused.
+//! - **Hermite data** (ADR-0020). Each crossing's normal points from the edge's inside end
+//!   to its outside end. A crossing the sheet decides is in the group `tpms<node>:side +`
+//!   where f ≥ 0 there, `side −` where f < 0; it lies half the thickness from the surface,
+//!   within the wall's tolerance; and its normal is the sheet's as defined: the line back
+//!   along it from the crossing meets the surface, found here by Newton's method along that
+//!   line, at a point whose own normal is the crossing's within 10⁻⁶ rad. The check holds
+//!   only for the direction to the surface's nearest point; the mesh's own direction was up
+//!   to 0.24 rad off, the surface's normal at the mesh's nearest point up to 0.066 rad
+//!   (2026-11-07). The cube's crossings are its faces'. The SDF is the same bytes with
+//!   Hermite data asked for and without, and both the same at one thread and four.
 
 use std::error::Error;
 use std::f64::consts::TAU;
 
-use stampino::{EvalError, Sdf, Settings, Unit, evaluate};
+use brodo::cache::to_bytes;
+use stampino::{Sdf, Settings, Unit, evaluate};
 use stampino_param::{Extrusion, Graph, Node, NodeId, Tpms, TpmsKind};
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -80,10 +90,19 @@ fn field(c: Case, p: [f64; 3]) -> (f64, [f64; 3]) {
     (v, g.map(|c| c * k))
 }
 
-/// The distance from `q` to f's zero set: the nearest of the feet found from `q` and from
+/// The distance from `q` to f's zero set: see [`surface_foot`].
+fn surface_distance(c: Case, q: [f64; 3]) -> f64 {
+    distance(q, surface_foot(c, q))
+}
+
+fn distance(a: [f64; 3], b: [f64; 3]) -> f64 {
+    (0..3).map(|i| (a[i] - b[i]).powi(2)).sum::<f64>().sqrt()
+}
+
+/// The point of f's zero set nearest `q`: the nearest of the feet found from `q` and from
 /// six points half a voxel from it along the axes. Each foot lies on the surface, so none is
 /// nearer than the surface's nearest point.
-fn surface_distance(c: Case, q: [f64; 3]) -> f64 {
+fn surface_foot(c: Case, q: [f64; 3]) -> [f64; 3] {
     let mut starts = vec![q];
     for axis in 0..3 {
         for step in [-0.5 * H, 0.5 * H] {
@@ -92,13 +111,14 @@ fn surface_distance(c: Case, q: [f64; 3]) -> f64 {
             starts.push(s);
         }
     }
-    starts.into_iter().map(|s| foot_distance(c, q, s)).fold(f64::INFINITY, f64::min)
+    let feet = starts.into_iter().map(|s| foot(c, q, s));
+    feet.min_by(|a, b| distance(q, *a).total_cmp(&distance(q, *b))).unwrap_or(q)
 }
 
-/// The distance from `q` to a foot on f's zero set, by alternating projections from
-/// `start`: onto the surface along the gradient, then along it towards the point whose
-/// normal passes through `q`.
-fn foot_distance(c: Case, q: [f64; 3], start: [f64; 3]) -> f64 {
+/// A foot of `q` on f's zero set, by alternating projections from `start`: onto the
+/// surface along the gradient, then along it towards the point whose normal passes through
+/// `q`.
+fn foot(c: Case, q: [f64; 3], start: [f64; 3]) -> [f64; 3] {
     let mut x = start;
     for _ in 0..200 {
         for _ in 0..4 {
@@ -117,7 +137,7 @@ fn foot_distance(c: Case, q: [f64; 3], start: [f64; 3]) -> f64 {
             break;
         }
     }
-    (0..3).map(|a| (q[a] - x[a]).powi(2)).sum::<f64>().sqrt()
+    x
 }
 
 fn centre(v: [i32; 3]) -> [f64; 3] {
@@ -228,13 +248,138 @@ fn the_sheet_stays_within_its_body() -> Result<(), BoxError> {
     Ok(())
 }
 
-#[test]
-fn hermite_data_is_refused() -> Result<(), BoxError> {
-    let (graph, root) = sheet(case(TpmsKind::Diamond, 10.0, 1.0))?;
-    let settings = settings()?.with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;
-    match evaluate(&graph, root, &settings) {
-        Err(EvalError::NoHermite { node }) => assert_eq!(node, root),
-        other => panic!("expected NoHermite, got {other:?}"),
+/// How far a sheet's normal may be from the surface's where the line back along it meets
+/// the surface, in rad: its f32 components' rounding, measured up to 4.5 × 10⁻⁸ (2026-11-07).
+const NORMAL_ANGLE: f64 = 1e-6;
+
+fn hermite_settings() -> Result<Settings, BoxError> {
+    Ok(settings()?.with_hermite(Settings::DEFAULT_HERMITE_STEPS)?)
+}
+
+/// The angle between `a` and `b`, by the arctangent of their cross and dot products: the
+/// arccosine of the dot product alone loses half its digits near 0, and an f32 normal's
+/// length differs from 1 by its rounding.
+fn angle(a: [f64; 3], b: [f64; 3]) -> f64 {
+    let cross = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    let sine = cross.iter().map(|c| c * c).sum::<f64>().sqrt();
+    sine.atan2((0..3).map(|i| a[i] * b[i]).sum::<f64>())
+}
+
+/// One crossing of a set: its edge's lower end and axis, whether that end is inside, its
+/// point, normal and group's name.
+struct Crossing<'s> {
+    v: [i32; 3],
+    axis: usize,
+    inside: bool,
+    point: [f64; 3],
+    normal: [f64; 3],
+    group: &'s str,
+}
+
+/// Every crossing of `set`.
+fn crossings(set: &brodo::hermite::Hermite) -> Result<Vec<Crossing<'_>>, BoxError> {
+    let (t, names, mut out) = (set.topology(), set.group_names(), Vec::new());
+    for (axis, axis_crossings) in set.axes().iter().enumerate() {
+        for n in t.leaf_numbers() {
+            let fractions = axis_crossings.fraction.leaf(t, n)?;
+            let normals = axis_crossings.normal.leaf(t, n)?;
+            let groups = axis_crossings.group.leaf(t, n)?;
+            for (k, v) in t.leaf_voxels(n)?.enumerate() {
+                let (Some(&f), Some(normal), Some(&g)) =
+                    (fractions.get(k), normals.get(k), groups.get(k))
+                else {
+                    continue;
+                };
+                if g == 0 {
+                    continue;
+                }
+                let mut point = v.map(|i| f64::from(i) * H);
+                point[axis] += f64::from(f) * H;
+                let group = names.get(usize::try_from(g)?).ok_or("no group")?;
+                let inside = set.signs().value_at(t, v)? == 1;
+                out.push(Crossing { v, axis, inside, point, normal: normal.map(f64::from), group });
+            }
+        }
     }
+    Ok(out)
+}
+
+/// Checks a crossing the sheet `c` decides.
+fn check_sheet_crossing(c: Case, x: &Crossing<'_>, side: &str) {
+    let p = x.point;
+    let positive = field(c, p).0 >= 0.0;
+    assert_eq!(side, if positive { "side +" } else { "side −" }, "{c:?}: at {p:?}");
+    let off = (surface_distance(c, p) - 0.5 * c.thickness).abs();
+    assert!(off <= TOLERANCE, "{c:?}: the crossing at {p:?} is {off} off");
+    // Where the line back along the normal meets the surface, nearest half the thickness.
+    let n = x.normal;
+    let mut s = 0.5 * c.thickness;
+    for _ in 0..50 {
+        let at = [0, 1, 2].map(|i| p[i] - s * n[i]);
+        let (f, g) = field(c, at);
+        let slope: f64 = -(0..3).map(|i| g[i] * n[i]).sum::<f64>();
+        s -= f / slope;
+    }
+    let foot = [0, 1, 2].map(|i| p[i] - s * n[i]);
+    let (f, g) = field(c, foot);
+    let length = g.iter().map(|a| a * a).sum::<f64>().sqrt();
+    assert!(s > 0.0 && f.abs() < 1e-9 * length, "{c:?}: no surface back along {n:?} from {p:?}");
+    let outward: f64 = (0..3).map(|i| n[i] * g[i]).sum();
+    let off = angle(n, g.map(|a| a / length * outward.signum()));
+    assert!(off <= NORMAL_ANGLE, "{c:?}: the normal at {p:?} is {off} rad off the surface's");
+}
+
+#[test]
+fn a_sheet_s_hermite_data_is_its_surface_s() -> Result<(), BoxError> {
+    for c in [
+        case(TpmsKind::Gyroid, 10.0, 1.0),
+        case(TpmsKind::SchwarzP, 10.0, 1.0),
+        case(TpmsKind::Diamond, 10.0, 1.0),
+        case(TpmsKind::SchwarzP, 20.0, 4.0),
+    ] {
+        let (graph, root) = sheet(c)?;
+        let sdf = evaluate(&graph, root, &hermite_settings()?)?;
+        let set = sdf.hermite.ok_or("no Hermite data")?;
+        let (mut on_cube, mut on_sheet) = (0_usize, 0_usize);
+        let sheet_group = format!("tpms{root}:");
+        for x in crossings(&set)? {
+            let along = if x.inside { x.normal[x.axis] } else { -x.normal[x.axis] };
+            assert!(along >= 0.0, "{c:?}: the normal at {:?} {} points inwards", x.v, x.axis);
+            if let Some(side) = x.group.strip_prefix(&sheet_group) {
+                on_sheet += 1;
+                check_sheet_crossing(c, &x, side);
+            } else {
+                assert!(x.group.starts_with("extrusion"), "{c:?}: group {}", x.group);
+                on_cube += 1;
+            }
+        }
+        assert!(
+            on_cube > 0 && on_sheet > 0,
+            "{c:?}: {on_cube} on the cube, {on_sheet} on the sheet"
+        );
+    }
+    Ok(())
+}
+
+/// The gyroid's SDF and its Hermite data written as brodo's cache file, made in a pool of
+/// `threads` threads; the SDF checked to be the one made without Hermite data.
+fn written(threads: usize) -> Result<(Vec<u8>, Vec<u8>), BoxError> {
+    let pool = rayon::ThreadPoolBuilder::new().num_threads(threads).build()?;
+    pool.install(|| -> Result<(Vec<u8>, Vec<u8>), BoxError> {
+        let (graph, root) = sheet(case(TpmsKind::Gyroid, 10.0, 1.0))?;
+        let sdf = evaluate(&graph, root, &hermite_settings()?)?;
+        let plain = evaluate(&graph, root, &settings()?)?;
+        let frozen = |g: &brodo::grid::Grid<f32>| brodo::frozen::freeze(g.topology(), g.field());
+        let bytes = frozen(&sdf.grid)?.as_bytes().to_vec();
+        assert_eq!(bytes, frozen(&plain.grid)?.as_bytes(), "the SDF changed");
+        let meta = sdf.hermite_meta();
+        let set = sdf.hermite.ok_or("no Hermite data")?;
+        Ok((to_bytes(&set.entries("set", &meta)?)?, bytes))
+    })
+}
+
+#[test]
+fn a_sheet_s_bytes_are_the_same_at_any_thread_count() -> Result<(), BoxError> {
+    assert_eq!(written(1)?, written(4)?, "the bytes differ with four threads");
     Ok(())
 }

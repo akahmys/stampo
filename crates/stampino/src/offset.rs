@@ -63,7 +63,7 @@ fn shift(sdf: &Sdf, distance: f64, max_regions: u64, within: Band) -> Result<Sdf
     let reach = distance.abs() + band;
     let edits = grown(sdf.grid.topology(), reach, h, distance > 0.0, max_regions)?;
     let mesh = surface_nets(sdf)?;
-    let nearest = Nearest::new(&mesh, LEAF_EDGE as f64 * h);
+    let nearest = Nearest::new(mesh, LEAF_EDGE as f64 * h);
     let mut grid = sdf.grid.clone();
     grid.edit(|e| apply(e, &edits))?;
     let original = &sdf.grid;
@@ -228,14 +228,14 @@ fn prune(grid: &mut brodo::grid::Grid<f32>, band: f64) -> Result<(), EvalError> 
 }
 
 /// The nearest triangle of a mesh, its triangles binned in cubes.
-pub(crate) struct Nearest<'a> {
-    mesh: &'a Mesh,
+pub(crate) struct Nearest {
+    mesh: Mesh,
     cell: f64,
     bins: BTreeMap<[i64; 3], Vec<u32>>,
 }
 
-impl<'a> Nearest<'a> {
-    pub(crate) fn new(mesh: &'a Mesh, cell: f64) -> Self {
+impl Nearest {
+    pub(crate) fn new(mesh: Mesh, cell: f64) -> Self {
         let mut bins: BTreeMap<[i64; 3], Vec<u32>> = BTreeMap::new();
         for (t, tri) in (0_u32..).zip(&mesh.triangles) {
             let p = tri.map(|i| mesh.vertices[i as usize]);
@@ -254,6 +254,16 @@ impl<'a> Nearest<'a> {
 
     /// The distance from `p` to the nearest triangle, or `cap` if none lies nearer.
     pub(crate) fn distance(&self, p: [f64; 3], cap: f64) -> f64 {
+        self.nearest(p, cap).0
+    }
+
+    /// The distance from `p` to the nearest triangle and that triangle's point nearest
+    /// `p`, or `cap` and none if no triangle lies nearer.
+    ///
+    /// The search is exact whatever the cubes' side: a triangle in a ring of cubes not yet
+    /// searched lies farther than the rings searched reach, so the side sets only how fast.
+    pub(crate) fn nearest(&self, p: [f64; 3], cap: f64) -> (f64, Option<[f64; 3]>) {
+        let mut foot = None;
         let home = p.map(|x| bin(x, self.cell));
         let mut best = cap * cap;
         let rings = (cap / self.cell).ceil() + 1.0;
@@ -272,7 +282,11 @@ impl<'a> Nearest<'a> {
                         for &t in ts {
                             let [a, b, c] = self.mesh.triangles[t as usize]
                                 .map(|i| self.mesh.vertices[i as usize]);
-                            best = best.min(triangle(p, a, b, c));
+                            let (squared, q) = triangle(p, a, b, c);
+                            if squared < best {
+                                best = squared;
+                                foot = Some(q);
+                            }
                         }
                     }
                 }
@@ -283,7 +297,7 @@ impl<'a> Nearest<'a> {
             }
             ring += 1;
         }
-        best.sqrt()
+        (best.sqrt(), foot)
     }
 }
 
@@ -302,23 +316,23 @@ fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
     a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }
 
-/// The squared distance from `p` to the triangle abc, by the region of its plane the
-/// nearest point lies in: a vertex, an edge or the face.
-fn triangle(p: [f64; 3], a: [f64; 3], b: [f64; 3], c: [f64; 3]) -> f64 {
+/// The squared distance from `p` to the triangle abc and the triangle's nearest point, by
+/// the region of its plane that point lies in: a vertex, an edge or the face.
+fn triangle(p: [f64; 3], a: [f64; 3], b: [f64; 3], c: [f64; 3]) -> (f64, [f64; 3]) {
     let (ab, ac, ap) = (sub(b, a), sub(c, a), sub(p, a));
     let at = |s: f64, t: f64| {
         let q = [0, 1, 2].map(|k| a[k] + s * ab[k] + t * ac[k]);
         let d = sub(p, q);
-        dot(d, d)
+        (dot(d, d), q)
     };
     let (d1, d2) = (dot(ab, ap), dot(ac, ap));
     if d1 <= 0.0 && d2 <= 0.0 {
-        return dot(ap, ap);
+        return (dot(ap, ap), a);
     }
     let bp = sub(p, b);
     let (d3, d4) = (dot(ab, bp), dot(ac, bp));
     if d3 >= 0.0 && d4 <= d3 {
-        return dot(bp, bp);
+        return (dot(bp, bp), b);
     }
     let vc = d1 * d4 - d3 * d2;
     if vc <= 0.0 && d1 >= 0.0 && d3 <= 0.0 {
@@ -327,7 +341,7 @@ fn triangle(p: [f64; 3], a: [f64; 3], b: [f64; 3], c: [f64; 3]) -> f64 {
     let cp = sub(p, c);
     let (d5, d6) = (dot(ab, cp), dot(ac, cp));
     if d6 >= 0.0 && d5 <= d6 {
-        return dot(cp, cp);
+        return (dot(cp, cp), c);
     }
     let vb = d5 * d2 - d1 * d6;
     if vb <= 0.0 && d2 >= 0.0 && d6 <= 0.0 {
@@ -338,7 +352,7 @@ fn triangle(p: [f64; 3], a: [f64; 3], b: [f64; 3], c: [f64; 3]) -> f64 {
         let w = (d4 - d3) / ((d4 - d3) + (d5 - d6));
         let q = [0, 1, 2].map(|k| b[k] + w * (c[k] - b[k]));
         let d = sub(p, q);
-        return dot(d, d);
+        return (dot(d, d), q);
     }
     let denom = 1.0 / (va + vb + vc);
     at(vb * denom, vc * denom)

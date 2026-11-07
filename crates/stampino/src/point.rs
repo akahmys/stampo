@@ -15,8 +15,9 @@ use stampino_param::{Graph, GraphError, Node, NodeId};
 use crate::error::EvalError;
 use crate::scalar::{Dual, Scalar};
 use crate::settings::Settings;
+use crate::tpms::SheetField;
 use crate::transform::Rotation;
-use crate::{Instance, ShapeField, parts, shape_field, uses};
+use crate::{Instance, ShapeField, Sheets, parts, shape_field, uses};
 
 /// One instance's part in the field, its parts by their places among the steps.
 enum Step<'g> {
@@ -26,6 +27,9 @@ enum Step<'g> {
     Union(Vec<usize>),
     /// The larger of the first and the negation of the second.
     Difference([usize; 2]),
+    /// The larger of the two: a TPMS's body and its sheet, as `csg::difference` takes the
+    /// sheet's negation out of the body.
+    Larger([usize; 2]),
 }
 
 /// The field of a graph's root, ready to evaluate at any point.
@@ -54,6 +58,9 @@ pub(crate) struct Decider<'p, 'g> {
 impl<'g> Pointwise<'g> {
     /// The field of `root` in `graph`, under `settings`.
     ///
+    /// Each TPMS instance's sheet is taken from `sheets`, kept from evaluation; one with no
+    /// sheet, its body having no regions, is its body.
+    ///
     /// # Errors
     ///
     /// Those of [`crate::evaluate`] in finding the instances and the shapes' fields.
@@ -61,12 +68,13 @@ impl<'g> Pointwise<'g> {
         graph: &'g Graph,
         root: NodeId,
         settings: &Settings,
+        mut sheets: Sheets,
     ) -> Result<Self, EvalError> {
         let order = uses(graph, (root, 0.0_f64.to_bits()), settings)?;
         let mut paths = paths(graph, (root, 0.0_f64.to_bits()))?;
         let mut places: BTreeMap<Instance, usize> = BTreeMap::new();
         let mut steps = Vec::with_capacity(order.len());
-        for (k, (id, bits)) in order.into_keys().enumerate() {
+        for (id, bits) in order.into_keys() {
             let node = graph.get(id)?;
             let angle = f64::from_bits(bits);
             let joined = |graph: &Graph| -> Result<Vec<usize>, EvalError> {
@@ -79,7 +87,11 @@ impl<'g> Pointwise<'g> {
                 Node::Union(_) | Node::CircularPattern(_) | Node::Composite(_) => {
                     Step::Union(joined(graph)?)
                 }
-                Node::Tpms(_) => return Err(EvalError::NoHermite { node: id }),
+                Node::Tpms(_) => {
+                    let path = paths.remove(&(id, bits)).unwrap_or_default();
+                    let sheet = sheets.remove(&(id, bits)).map(|field| (field, path));
+                    cut(&mut steps, id, joined(graph)?, sheet)
+                }
                 Node::Difference(_) => {
                     let [from, minus] = joined(graph)?[..] else {
                         return Err(GraphError::UnknownNode(id).into());
@@ -102,7 +114,7 @@ impl<'g> Pointwise<'g> {
                     Step::Shape(shape_field(graph, id, node)?, Rotation::about_z(angle), path)
                 }
             };
-            places.insert((id, bits), k);
+            places.insert((id, bits), steps.len());
             steps.push((id, step));
         }
         Ok(Self { steps, root })
@@ -163,10 +175,34 @@ impl<'g> Pointwise<'g> {
                     let ((a, by), (b, other)) = (at(from)?, at(minus)?);
                     (a.larger(-b), if -b > a { other } else { by })
                 }
+                Step::Larger([first, second]) => {
+                    let ((a, by), (b, other)) = (at(first)?, at(second)?);
+                    (a.larger(b), if b > a { other } else { by })
+                }
             };
             values.push(value);
         }
         Ok(values.last().copied().ok_or(GraphError::UnknownNode(self.root))?)
+    }
+}
+
+/// A TPMS's step, its body at the one place in `parts`: the larger of the body and its
+/// sheet, whose shape is pushed onto `steps` first with its path; its body alone where it
+/// has no sheet, its body having no regions.
+fn cut<'g>(
+    steps: &mut Vec<(NodeId, Step<'g>)>,
+    id: NodeId,
+    parts: Vec<usize>,
+    sheet: Option<(SheetField, String)>,
+) -> Step<'g> {
+    match (sheet, &parts[..]) {
+        (Some((field, path)), &[body]) => {
+            let shape = ShapeField::Sheet(Box::new(field));
+            // The mesh was made turned: the sheet's field is in place.
+            steps.push((id, Step::Shape(shape, Rotation::about_z(0.0), path)));
+            Step::Larger([body, steps.len() - 1])
+        }
+        _ => Step::Union(parts),
     }
 }
 
@@ -191,7 +227,8 @@ fn paths(graph: &Graph, root: Instance) -> Result<Paths, EvalError> {
         }
         let node = graph.get(id)?;
         let below = parts(graph, id, node, f64::from_bits(bits))?;
-        if below.is_empty() {
+        // A TPMS's sheet is a shape below its own node.
+        if below.is_empty() || matches!(node, Node::Tpms(_)) {
             paths.insert((id, bits), path.clone());
         }
         for (k, part) in below.into_iter().enumerate().rev() {
@@ -228,19 +265,20 @@ mod tests {
     use stampino_param::{
         CircularPattern, Composite, Curve, Cylinder, Difference, Extrusion, Graph, Law,
         MeridionalMap, Node, NodeId, OnMap, Parameter, Profile, Revolution, Ruled, Scroll,
-        Thickening, Union, Value,
+        Thickening, Tpms, TpmsKind, Union, Value,
     };
 
     use super::Pointwise;
-    use crate::{Settings, Unit, evaluate};
+    use crate::{Settings, Sheets, Unit, layers};
 
     type BoxError = Box<dyn Error + Send + Sync>;
 
     /// The field at every leaf voxel's centre is the SDF's value there, bit for bit.
     fn matches_the_grid(graph: &Graph, root: NodeId, h: f64) -> Result<usize, BoxError> {
         let settings = Settings::new(h, Settings::DEFAULT_BAND, Unit::Millimetre)?;
-        let grid: Grid<f32> = evaluate(graph, root, &settings)?.grid;
-        let field = Pointwise::new(graph, root, &settings)?;
+        let mut sheets = Sheets::new();
+        let grid: Grid<f32> = layers(graph, root, &settings, false, Some(&mut sheets))?.0.sdf;
+        let field = Pointwise::new(graph, root, &settings, sheets)?;
         let (t, f) = (grid.topology(), grid.field());
         let mut voxels = 0;
         for n in t.leaf_numbers() {
@@ -289,6 +327,43 @@ mod tests {
         for root in [union, difference, pattern, composite] {
             assert!(matches_the_grid(&graph, root, 0.5)? > 1000);
         }
+        Ok(())
+    }
+
+    /// A sheet's field, from the mesh kept from evaluation, is the grid's: alone, turned by
+    /// a pattern's copies, and joined with another shape; and it decides voxels the cube
+    /// alone would not.
+    #[test]
+    fn sheets_match_the_grid() -> Result<(), BoxError> {
+        let mut graph = Graph::new();
+        let cube =
+            graph.add(Node::Extrusion(Extrusion::new(square([5.0, 5.0], 5.0), 0.0, 10.0)))?;
+        let mut roots = Vec::new();
+        for kind in [TpmsKind::Gyroid, TpmsKind::SchwarzP, TpmsKind::Diamond] {
+            roots.push(graph.add(Node::Tpms(Tpms::new(kind, cube, 10.0, 1.0)))?);
+        }
+        let gyroid = *roots.first().ok_or("no sheet")?;
+        let pattern = graph.add(Node::CircularPattern(CircularPattern::new(gyroid, 3)))?;
+        let cylinder = graph.add(Node::Cylinder(Cylinder::new(2.0, -2.0, 12.0)))?;
+        let union = graph.add(Node::Union(Union::new(vec![gyroid, cylinder])))?;
+        for root in roots.iter().copied().chain([pattern, union]) {
+            assert!(matches_the_grid(&graph, root, 0.5)? > 1000);
+        }
+        let settings = Settings::new(0.5, Settings::DEFAULT_BAND, Unit::Millimetre)?;
+        let mut sheets = Sheets::new();
+        let grid: Grid<f32> = layers(&graph, gyroid, &settings, false, Some(&mut sheets))?.0.sdf;
+        let (sheet, body) = (
+            Pointwise::new(&graph, gyroid, &settings, sheets)?,
+            Pointwise::new(&graph, cube, &settings, Sheets::new())?,
+        );
+        let (t, mut decided) = (grid.topology(), 0);
+        for n in t.leaf_numbers() {
+            for v in t.leaf_voxels(n)? {
+                let p = settings.centre(v);
+                decided += usize::from(sheet.phi(p)? > body.phi(p)?);
+            }
+        }
+        assert!(decided > 1000, "the sheet decides {decided} voxels");
         Ok(())
     }
 
@@ -381,7 +456,12 @@ mod tests {
         let difference = graph.add(Node::Difference(Difference::new(cylinder, block)))?;
         let pattern = graph.add(Node::CircularPattern(CircularPattern::new(block, 3)))?;
         for root in [cylinder, block, revolution, union, difference, pattern] {
-            let compared = gradients_match_differences(&Pointwise::new(&graph, root, &settings)?)?;
+            let compared = gradients_match_differences(&Pointwise::new(
+                &graph,
+                root,
+                &settings,
+                Sheets::new(),
+            )?)?;
             assert!(compared > 20_000, "{compared} points compared");
         }
         Ok(())
@@ -398,12 +478,16 @@ mod tests {
         let pin = graph.add(Node::Extrusion(Extrusion::new(square([4.0, 0.5], 1.0), 0.0, 3.0)))?;
         let pattern = graph.add(Node::CircularPattern(CircularPattern::new(pin, 3)))?;
         let (s, c) = 0.7_f64.sin_cos();
-        let side = Pointwise::new(&graph, cylinder, &settings)?.decided([3.5 * c, 3.5 * s, 2.0])?.0;
+        let side = Pointwise::new(&graph, cylinder, &settings, Sheets::new())?
+            .decided([3.5 * c, 3.5 * s, 2.0])?
+            .0;
         let near = |a: [f64; 3], b: [f64; 3]| a.iter().zip(b).all(|(x, y)| (x - y).abs() < 1e-12);
         assert!(near(side.gradient, [c, s, 0.0]), "{:?}", side.gradient);
         let (s, c) = (std::f64::consts::TAU / 3.0).sin_cos();
         let turn = |[x, y, z]: [f64; 3]| [c * x - s * y, s * x + c * y, z];
-        let face = Pointwise::new(&graph, pattern, &settings)?.decided(turn([5.5, 0.5, 1.5]))?.0;
+        let face = Pointwise::new(&graph, pattern, &settings, Sheets::new())?
+            .decided(turn([5.5, 0.5, 1.5]))?
+            .0;
         assert!(near(face.gradient, turn([1.0, 0.0, 0.0])), "{:?}", face.gradient);
         assert!((face.value - 0.5).abs() < 1e-12, "{}", face.value);
         Ok(())

@@ -75,6 +75,9 @@ use crate::transform::Rotation;
 /// A node to evaluate, turned about the z axis by an angle: the node, and the angle's bits.
 pub(crate) type Instance = (NodeId, u64);
 
+/// Each TPMS instance's sheet field, kept from evaluation for Hermite data (ADR-0020).
+pub(crate) type Sheets = BTreeMap<Instance, tpms::SheetField>;
+
 /// An SDF evaluated, and its metadata.
 #[derive(Debug, Clone)]
 pub struct Sdf {
@@ -113,8 +116,10 @@ impl Sdf {
 /// grids and their metadata.
 pub fn evaluate(graph: &Graph, root: NodeId, settings: &Settings) -> Result<Sdf, EvalError> {
     let meta = meta(graph, root, settings)?;
-    let asked = hermite::asked(graph, root, settings)?;
-    let grid = layers(graph, root, settings, false)?.0.sdf;
+    let mut sheets = Sheets::new();
+    let keep = settings.hermite_steps().is_some();
+    let grid = layers(graph, root, settings, false, keep.then_some(&mut sheets))?.0.sdf;
+    let asked = hermite::asked(graph, root, settings, sheets)?;
     let hermite = asked.map(|asked| asked.make(&grid, settings)).transpose()?;
     Ok(Sdf { grid, meta, hermite })
 }
@@ -142,6 +147,7 @@ pub(crate) fn layers(
     root: NodeId,
     settings: &Settings,
     sourced: bool,
+    mut sheets: Option<&mut Sheets>,
 ) -> Result<(Layers, Vec<Instance>), EvalError> {
     let root = (root, 0.0_f64.to_bits());
     let mut uses = uses(graph, root, settings)?;
@@ -182,7 +188,11 @@ pub(crate) fn layers(
             }
             Node::Tpms(t) => {
                 let body = take(&mut grids, &mut uses, (t.body(), bits))?;
-                tpms::cut(id, body, (sheet(graph, t)?, angle), settings, tag)?
+                let (cut, field) = tpms::cut(id, body, (sheet(graph, t)?, angle), settings, tag)?;
+                if let (Some(sheets), Some(field)) = (sheets.as_deref_mut(), field) {
+                    sheets.insert((id, bits), field);
+                }
+                cut
             }
         };
         grids.insert((id, bits), grid);
@@ -497,6 +507,8 @@ pub(crate) enum ShapeField<'g> {
     Thickened(Box<Thickened<'g>>),
     /// A scroll's field, changing faster than the distance (ADR-0028).
     Scrolled(Box<scroll::Scrolled<'g>>),
+    /// A TPMS sheet's field, from the mesh its voxels were valued from (ADR-0020).
+    Sheet(Box<tpms::SheetField>),
 }
 
 /// A thickening ready to evaluate: its field d − τ(t*)/2, d the distance to the surface and
@@ -710,6 +722,7 @@ impl ShapeField<'_> {
             Self::Profiled(profiled) => profiled.at(p),
             Self::Thickened(thickened) => thickened.at(p),
             Self::Scrolled(scrolled) => scrolled.field(p, &curve::Search::DEFAULT),
+            Self::Sheet(sheet) => Ok(sheet.at(p)),
         }
     }
 
@@ -717,7 +730,7 @@ impl ShapeField<'_> {
     /// gradient not had in closed form (ADR-0020).
     pub(crate) const fn numeric(&self) -> bool {
         match self {
-            Self::Closed(_) | Self::Profiled(_) => false,
+            Self::Closed(_) | Self::Profiled(_) | Self::Sheet(_) => false,
             Self::Thickened(_) | Self::Scrolled(_) => true,
         }
     }
@@ -725,7 +738,7 @@ impl ShapeField<'_> {
     /// How many times as fast as the distance the field changes at most.
     pub(crate) const fn lipschitz(&self) -> f64 {
         match self {
-            Self::Closed(_) | Self::Profiled(_) => 1.0,
+            Self::Closed(_) | Self::Profiled(_) | Self::Sheet(_) => 1.0,
             Self::Thickened(thickened) => thickened.lipschitz,
             Self::Scrolled(scrolled) => scrolled.lipschitz,
         }
@@ -740,6 +753,7 @@ impl ShapeField<'_> {
                 closed.at([Dual::variable(x, 0), Dual::variable(y, 1), Dual::variable(z, 2)])
             }
             Self::Profiled(profiled) => profiled.dual(p)?,
+            Self::Sheet(sheet) => sheet.dual(p),
             Self::Thickened(_) | Self::Scrolled(_) => {
                 Dual { value: self.at(p)?, gradient: [f64::NAN; 3] }
             }
@@ -756,6 +770,7 @@ impl ShapeField<'_> {
             Self::Scrolled(scrolled) => {
                 Some(("scroll", scrolled.face(p, &curve::Search::DEFAULT)?))
             }
+            Self::Sheet(sheet) => Some(("tpms", sheet.face(p))),
         })
     }
 }
@@ -808,8 +823,8 @@ pub(crate) fn shape_field<'g>(
         | Node::Formula(_)
         | Node::Composite(_)
         | Node::Difference(_) => return Err(EvalError::NotASolid { node: id }),
-        // A sheet is valued from its surface's mesh, which no point's field holds.
-        Node::Tpms(_) => return Err(EvalError::NoHermite { node: id }),
+        // A sheet's field is had from its mesh, kept from evaluation (`Sheets`), not alone.
+        Node::Tpms(_) => return Err(EvalError::NotASolid { node: id }),
     })
 }
 

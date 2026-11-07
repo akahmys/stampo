@@ -19,11 +19,11 @@ use brodo::topology::{LeafNumber, Topology};
 use brodo::tree::Coord;
 use stampino_param::{Graph, NodeId};
 
-use crate::ShapeField;
 use crate::error::EvalError;
 use crate::point::Pointwise;
 use crate::scalar::Scalar;
 use crate::settings::Settings;
+use crate::{ShapeField, Sheets};
 
 /// Hermite data asked for: the root's field at any point, and the bisection's steps.
 pub(crate) struct Asked<'g> {
@@ -42,11 +42,12 @@ pub(crate) fn asked<'g>(
     graph: &'g Graph,
     root: NodeId,
     settings: &Settings,
+    sheets: Sheets,
 ) -> Result<Option<Asked<'g>>, EvalError> {
     let Some(steps) = settings.hermite_steps() else {
         return Ok(None);
     };
-    Ok(Some(Asked { field: Pointwise::new(graph, root, settings)?, steps, root }))
+    Ok(Some(Asked { field: Pointwise::new(graph, root, settings, sheets)?, steps, root }))
 }
 
 /// A crossing found on an edge: its fraction, its normal, and its group's key, the deciding

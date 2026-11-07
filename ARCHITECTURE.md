@@ -184,9 +184,8 @@ thickening does (ADR-0028); that its profile keeps off the axis is not checked. 
 and a count of copies, one or more, copy k turned about z by 2πk/count, anticlockwise seen
 from +z. A TPMS (`Tpms`) is a sheet of the gyroid, Schwarz P or the diamond (`TpmsKind`), of
 a period and a thickness, finite and positive, its lattice on the origin, cut by a solid it
-takes: its field the larger of the solid's and the sheet's (§5.1). It is SDF-only (§4.3):
-`stampino-brep` refuses it (`BrepError::Unsupported`) until the representability type
-exists, and Hermite data is not made for it (`EvalError::NoHermite`).
+takes: its field the larger of the solid's and the sheet's (§5.1). It is SDF-only (§4.3);
+its Hermite data is made as every shape's (§5.4).
 
 Evaluation walks with a stack the instances the root reaches, a node and an angle about z
 each, a pattern's copies one at a time, stopping as soon as they pass the budget (§7), and
@@ -322,7 +321,10 @@ from the shapes exactly, for every shape and join.
   one function, which rasterizing and the evaluator share; the evaluator walks the
   instances as evaluation does and joins their fields as `csg` joins grids, so that each
   shape's value clamped to the band and rounded to `f32` gives the SDF's value at a voxel's
-  centre, bit for bit.
+  centre, bit for bit. A TPMS's sheet is valued from its mid-surface's mesh, which
+  evaluation keeps where Hermite data is asked for, its search through cubes of half the
+  sheet's reach; the evaluator takes the larger of the solid and that same distance less
+  T/2.
 - Point v lies at the corner of voxel v, v·h. A leaf point is inside where φ < 0 there; a
   tile's sign is its value's, the background's outside.
 - On each edge a leaf point owns whose ends' signs differ, the crossing is found by
@@ -340,7 +342,11 @@ from the shapes exactly, for every shape and join.
   thickening's and a scroll's fields, changing faster than the distance, have their
   gradient by the deciding shape's central differences, of a thousandth of a voxel, or a
   hundredth where that points the wrong way; their length is not 1, so only their
-  direction is checked.
+  direction is checked. A TPMS sheet's gradient is the sheet's as defined, the distance
+  to the surface f = 0 less T/2: the unit direction to the crossing from the surface's
+  nearest point, found from the mesh's nearest point by projecting onto f = 0 and moving
+  along it; its face's normal, the direction from the mesh's nearest point, is the
+  fallback.
 - The group is the deciding face, named by the path to its shape and the face: a
   composite as its template and node, a pattern's copy as `copy k of` its node, then the
   shape's kind and node, and the face: a cylinder's `side`, `bottom` or `top`, whichever of
@@ -351,7 +357,8 @@ from the shapes exactly, for every shape and join.
   surface's two sides, `side +` along S_s × S_t and `side −`, or, where its nearest point
   is on the surface's edge, `edge s0`, `edge s1`, `edge t0` or `edge t1`; a scroll's are its
   profile's as an extrusion's sides, and `start` and `end` where an end's excess is the
-  larger. A shape reached by several paths
+  larger; a TPMS sheet's are `side +` where f ≥ 0 and `side −`, its kind `tpms`. A shape
+  reached by several paths
   takes the first a depth-first walk finds, operands in order; the walk keeps one path, cut
   back and extended as it goes, and a copy for each shape alone. Groups are numbered from 1
   in the order of their shapes' steps, then of their faces, those crossed only.

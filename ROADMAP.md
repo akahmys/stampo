@@ -9,7 +9,20 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the representability type, the second of TPMS's three units (ADR-0013,
+- **Done**: TPMS's Hermite data, the last of its three units (ADR-0020 and ADR-0033,
+  amended): evaluation keeps each sheet's mesh where Hermite data is asked for, the field
+  at any point takes the larger of the solid and that mesh's distance less T/2, bit for bit
+  the grid's; a sheet's faces are `side +` and `side −`; its normal is the sheet's gradient
+  as defined, the direction to the crossing from the surface's nearest point, found from
+  the mesh's; the mesh's search uses cubes of half the reach, the same bytes and up to five
+  times as fast; `EvalError::NoHermite` is removed. The plan's normal, the surface's at the
+  mesh's nearest point within 0.01 rad, was measured against the wrong point and erred by
+  up to 0.0655 rad; the human chose the nearest point's direction, within 4.5 × 10⁻⁸ rad of
+  the surface's where the line back along it meets the surface. Five breaks each fail their
+  test (`break_once.py`). The TPMS tests take 6.27 s and 68 MB, the field at a point's 6.52 s
+  and 46 MB, in the dev profile (`scripts/audit/timed.py`, load 2.45 and 2.48 at the start,
+  2026-11-07).
+  Before it, the representability type, the second of TPMS's three units (ADR-0013,
   amended): `Node::has_brep`, false for a TPMS; `Graph::representation(root)` gives a
   `Brepable` or an `SdfOnly` naming the SDF-only node the root reaches; `stampino_brep::brep`
   takes a `Brepable`, and an `SdfOnly` passed to it does not compile, a `compile_fail`
@@ -388,8 +401,8 @@ History is in git.
 - **Next**, in this order, set by the owner (2026-11-02, the first 2026-11-05); each unit planned and approved
   on its own (PLANNING.md §5):
   1. M3, chosen by the owner then from M3 and later (§2): TPMS with the representability
-     flags (ADR-0013), offset and smoothing done (ADR-0032). The TPMS node and the
-     representability type are done; next TPMS's Hermite data (U3, ADR-0020).
+     flags (ADR-0013), offset and smoothing done (ADR-0032). TPMS's three units are done;
+     lattices are not planned, and what comes next is the owner's to choose.
   The rest of the unresolved problems are watched, not worked: no case of a field past the
   band's bound is built, the golden images need a Linux machine, arris's refusal of
   crossing solids is arris's, and a graph's unit is ADR-0019's decision. The fusion is in
@@ -482,7 +495,9 @@ History is in git.
     reach there, and only a period of 20 mm showed the break (2026-11-07).
   - Procedure redone: a break of a `compile_fail` doctest run by hand, `break_once.py`
     reading no report under its name (2026-11-07).
-- **Units since the last retrospective**: 4 (at most 5)
+  - Corrected by measurement: the TPMS Hermite plan's normal bound, measured against the
+    wrong point, failed; the human chose the normal anew (ADR-0020, 2026-11-07).
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 
@@ -549,7 +564,9 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
 Prioritized by what users ask for; each becomes a milestone of its own when chosen.
 
 - [x] Offset and smoothing: `offset`, `closing` and `opening` on an SDF (ADR-0032, amended)
-- TPMS and lattices, with the representability flags (ARCHITECTURE.md §4.3, ADR-0013)
+- TPMS and lattices, with the representability flags (ARCHITECTURE.md §4.3, ADR-0013):
+  - [x] TPMS: the node, the representability type and Hermite data (ADR-0033)
+  - [ ] Lattices
 - Measurements for making, each process's rules and thresholds the user's (ADR-0011,
   amended): the slope of faces against a given direction (what a draft angle or an overhang
   is judged from); whether a region is seen from a given direction (what parting and cores

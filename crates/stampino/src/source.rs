@@ -66,8 +66,10 @@ pub fn evaluate_with_sources(
     settings: &Settings,
 ) -> Result<Sourced, EvalError> {
     let meta = meta(graph, root, settings)?;
-    let asked = hermite::asked(graph, root, settings)?;
-    let (layers, table) = layers(graph, root, settings, true)?;
+    let mut sheets = crate::Sheets::new();
+    let keep = settings.hermite_steps().is_some();
+    let (layers, table) = layers(graph, root, settings, true, keep.then_some(&mut sheets))?;
+    let asked = hermite::asked(graph, root, settings, sheets)?;
     let Sources::On(sources) = layers.sources else {
         return Err(EvalError::SourcesApart);
     };
