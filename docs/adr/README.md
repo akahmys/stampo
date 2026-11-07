@@ -60,3 +60,4 @@ A record is `Proposed` until the human accepts it.
 | [0030](0030-b-reps-are-written-by-truck-and-step-is-read-by-opencascade.md) | B-reps are written by truck, and STEP is read by OpenCASCADE |
 | [0031](0031-stampino-shows-nothing.md) | stampino shows nothing |
 | [0032](0032-the-band-is-kept-and-redistanced-only-past-it.md) | The band is kept, and redistanced only past it |
+| [0033](0033-a-tpms-sheet-is-the-distance-to-its-mid-surface.md) | A TPMS sheet is the distance to its mid-surface, less half its thickness |
