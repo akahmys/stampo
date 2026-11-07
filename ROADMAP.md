@@ -9,7 +9,15 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the twentieth retrospective (PLANNING.md §7): a spike keeps its output as
+- **Done**: Q10's spike (`spikes/q10-tpms`): the gyroid, Schwarz P and the diamond, sheets
+  of 1 and 2 mm at a period of 10 mm and a voxel of 0.5 mm, made three ways against meshes
+  at a quarter of the voxel. Only the distance to the mid-surface's mesh less T/2 gives the
+  wall its thickness, half of it within 0.463 to 0.543 mm of 0.500 at T = 1; the field
+  scaled by k√3 makes walls up to 2.076 mm at T = 2, and its values lie up to 1.754 voxels
+  from the distance; redistancing it corrects the values, not the walls. The choice of way,
+  and its ADR, wait for the human. `sheets` takes 44.06 s in the release profile
+  (`scripts/audit/timed.py`, load 1.84 at the start, 2026-11-07).
+  Before it, the twentieth retrospective (PLANNING.md §7): a spike keeps its output as
   `OUTPUT.txt`, and `reports.py` fails a decimal number its report writes that the output
   does not print; a test asserts the property of its fixture a break relies on (ADR-0023,
   amended); `timed.py` fails a `cargo` run that compiles (ADR-0004, amended). Refactoring:
@@ -443,7 +451,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 
@@ -531,6 +539,7 @@ implementation (PLANNING.md §2).
 
 | # | Question | Current proposal | Answered by |
 | :--- | :--- | :--- | :--- |
+| Q10 | How is a TPMS's field made a distance, and how is its wall thickness given? | the distance to the mid-surface's mesh less half the thickness, the only way of the spike's three giving the wall its thickness | the human's choice on Q10's spike (`spikes/q10-tpms`), then an ADR |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 
 Q7's survey (2026-10-30, crates.io's search and each crate's licence on crates.io, then its
@@ -569,6 +578,7 @@ of scope, not measurement, and are in §4.
 | Apex (`spikes/apex-arris`) | polygons leaving the axis at a cone's apex turned by arris, and a fan at 2¹⁶ faces, read by OpenCASCADE | arris writes the apex as one valid solid, exact to what DRAWEXE prints (ADR-0030, amended); the refusal lifted |
 | Lipschitz (`spikes/lipschitz`) | 54 thickenings and 4 scrolls at L = 1 against L = 10, the L each needs from a closed-form field | the scaling is needed, up to 2.84 here; a bound from τ′ and the curvature is infinite, corner samples find every misclassified region (ADR-0028, amended) |
 | Q3 (`spikes/q3-redistance`) | five shapes' offsets by ±0.5 to 8 voxels and closings, φ as evaluated, first-order fast sweeping and the distance to their own mesh, against a mesh at a quarter of the voxel; M1's impeller's topology grown by `dilate` | φ in the band within 0.617 to an offset of 2; sweeping off by up to 1.286 at 8, the mesh's distance 0.505 (ADR-0032) |
+| Q10 (`spikes/q10-tpms`) | three TPMS sheets of 1 and 2 mm made from the field scaled by k√3, that redistanced, and the distance to the mid-surface's mesh less T/2, against meshes at a quarter of the voxel; offsets by `offset` | only the mid-surface's distance gives the wall its thickness, within 0.463 to 0.543 mm of 0.500; the scaled field up to 2.076 mm at T = 2 (answer waits for the human) |
 | Thin walls (`spikes/thin-walls`) | `thin_walls`'s reports on M1's impeller at 1, 0.5 and 0.25 mm, against a field and depths worked out from the template alone | voxel sampling, not the field or the hub (ADR-0025, amended) |
 
 ## 4. Administrative items still open

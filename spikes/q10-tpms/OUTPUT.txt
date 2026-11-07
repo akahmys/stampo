@@ -1,0 +1,180 @@
+$ python3 scripts/audit/timed.py spikes/q10-tpms/target/release/q10-tpms bounds
+gyroid: largest |∇f| at 240³ points over a period 1.732051
+Schwarz P: largest |∇f| at 240³ points over a period 1.732051
+diamond: largest |∇f| at 240³ points over a period 1.732051
+        0.12 real         0.12 user         0.00 sys
+             2031616  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 302  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                  13  involuntary context switches
+          3606798193  instructions retired
+           538788195  cycles elapsed
+             1245544  peak memory footprint
+timed: load at the start 1.98 1.98 2.10, at the end 1.98 1.98 2.10
+$ python3 scripts/audit/timed.py spikes/q10-tpms/target/release/q10-tpms reference
+gyroid: g's mesh at h/4 against h/8 (1733700 triangles), in voxels: most 0.003, p99 0.003, 8000 points, in 5.18s
+Schwarz P: g's mesh at h/4 against h/8 (1591488 triangles), in voxels: most 0.003, p99 0.003, 8000 points, in 5.70s
+diamond: g's mesh at h/4 against h/8 (2073102 triangles), in voxels: most 0.004, p99 0.004, 8000 points, in 5.15s
+       16.03 real        17.15 user         0.05 sys
+           287277056  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               26656  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1902  involuntary context switches
+        480730450622  instructions retired
+         77180891130  cycles elapsed
+           242451080  peak memory footprint
+timed: load at the start 1.98 1.98 2.10, at the end 1.84 1.95 2.09
+$ python3 scripts/audit/timed.py spikes/q10-tpms/target/release/q10-tpms sheets
+gyroid T 1: reference 729798 and 431616 triangles in 1.14s
+  scaled: made in 567.54µs, 104190 triangles
+    band, |value − distance| in voxels: most 1.754, p99 1.604, 8000 points
+    wall, half its thickness: least 0.516 mm, most 0.632 mm against 0.500; |half − T/2| in voxels: most 0.263, p99 0.263, 3648 points
+    offset -0.5 voxels in 48.49ms: |distance − r| in voxels: most 0.176, p99 0.176, 3744 points
+    offset +1 voxels in 445.99ms: |distance − r| in voxels: most 0.566, p99 0.566, 2880 points
+    offset +2 voxels in 451.93ms: |distance − r| in voxels: none
+  redistanced: made in 1.25s, 104190 triangles
+    band, |value − distance| in voxels: most 0.131, p99 0.105, 7840 points
+    wall, half its thickness: least 0.519 mm, most 0.684 mm against 0.500; |half − T/2| in voxels: most 0.369, p99 0.366, 3648 points
+    offset -0.5 voxels in 79.04ms: |distance − r| in voxels: most 0.110, p99 0.110, 3744 points
+    offset +1 voxels in 481.90ms: |distance − r| in voxels: most 0.111, p99 0.111, 2976 points
+    offset +2 voxels in 470.30ms: |distance − r| in voxels: most 0.112, p99 0.112, 2112 points
+  mid-surface: made in 687.28ms, 115926 triangles
+    band, |value − distance| in voxels: most 0.063, p99 0.059, 7840 points
+    wall, half its thickness: least 0.483 mm, most 0.529 mm against 0.500; |half − T/2| in voxels: most 0.057, p99 0.057, 3936 points
+    offset -0.5 voxels in 85.02ms: |distance − r| in voxels: most 0.166, p99 0.166, 3744 points
+    offset +1 voxels in 535.77ms: |distance − r| in voxels: most 0.058, p99 0.058, 3360 points
+    offset +2 voxels in 536.78ms: |distance − r| in voxels: most 0.051, p99 0.051, 2496 points
+gyroid T 2: reference 596994 and 431616 triangles in 1.12s
+  scaled: made in 538.67µs, 89526 triangles
+    band, |value − distance| in voxels: most 1.382, p99 1.332, 8000 points
+    wall, half its thickness: least 1.135 mm, most 1.404 mm against 1.000; |half − T/2| in voxels: most 0.809, p99 0.809, 2880 points
+    offset -0.5 voxels in 45.20ms: |distance − r| in voxels: most 0.342, p99 0.342, 3360 points
+    offset +1 voxels in 407.45ms: |distance − r| in voxels: none
+    offset +2 voxels in 405.77ms: |distance − r| in voxels: none
+  redistanced: made in 1.05s, 89526 triangles
+    band, |value − distance| in voxels: most 0.137, p99 0.131, 8000 points
+    wall, half its thickness: least 1.145 mm, most 1.454 mm against 1.000; |half − T/2| in voxels: most 0.909, p99 0.907, 2880 points
+    offset -0.5 voxels in 46.23ms: |distance − r| in voxels: most 0.144, p99 0.144, 3072 points
+    offset +1 voxels in 432.47ms: |distance − r| in voxels: most 0.203, p99 0.203, 1824 points
+    offset +2 voxels in 404.10ms: |distance − r| in voxels: most 0.049, p99 0.049, 96 points
+  mid-surface: made in 698.66ms, 98838 triangles
+    band, |value − distance| in voxels: most 0.063, p99 0.059, 8000 points
+    wall, half its thickness: least 0.991 mm, most 1.029 mm against 1.000; |half − T/2| in voxels: most 0.058, p99 0.058, 3360 points
+    offset -0.5 voxels in 48.21ms: |distance − r| in voxels: most 0.039, p99 0.039, 3456 points
+    offset +1 voxels in 423.75ms: |distance − r| in voxels: most 0.051, p99 0.051, 2496 points
+    offset +2 voxels in 438.18ms: |distance − r| in voxels: most 0.044, p99 0.044, 960 points
+Schwarz P T 1: reference 618720 and 395424 triangles in 1.14s
+  scaled: made in 554.04µs, 77052 triangles
+    band, |value − distance| in voxels: most 1.606, p99 1.601, 7392 points
+    wall, half its thickness: least 0.506 mm, most 0.899 mm against 0.500; |half − T/2| in voxels: most 0.797, p99 0.797, 2880 points
+    offset -0.5 voxels in 138.65ms: |distance − r| in voxels: most 0.412, p99 0.412, 2928 points
+    offset +1 voxels in 383.43ms: |distance − r| in voxels: most 1.605, p99 1.605, 2064 points
+    offset +2 voxels in 431.88ms: |distance − r| in voxels: most 1.550, p99 1.550, 1248 points
+  redistanced: made in 887.83ms, 77052 triangles
+    band, |value − distance| in voxels: most 0.051, p99 0.050, 6656 points
+    wall, half its thickness: least 0.508 mm, most 0.900 mm against 0.500; |half − T/2| in voxels: most 0.800, p99 0.799, 2880 points
+    offset -0.5 voxels in 233.18ms: |distance − r| in voxels: most 0.061, p99 0.061, 3024 points
+    offset +1 voxels in 481.95ms: |distance − r| in voxels: most 0.063, p99 0.063, 2448 points
+    offset +2 voxels in 564.94ms: |distance − r| in voxels: most 0.066, p99 0.066, 1968 points
+  mid-surface: made in 521.81ms, 94350 triangles
+    band, |value − distance| in voxels: most 0.037, p99 0.035, 6416 points
+    wall, half its thickness: least 0.485 mm, most 0.526 mm against 0.500; |half − T/2| in voxels: most 0.052, p99 0.052, 2832 points
+    offset -0.5 voxels in 214.34ms: |distance − r| in voxels: most 0.151, p99 0.151, 3024 points
+    offset +1 voxels in 546.62ms: |distance − r| in voxels: most 0.026, p99 0.024, 2736 points
+    offset +2 voxels in 538.71ms: |distance − r| in voxels: most 0.024, p99 0.024, 2256 points
+Schwarz P T 2: reference 513120 and 395424 triangles in 1.13s
+  scaled: made in 558.12µs, 61434 triangles
+    band, |value − distance| in voxels: most 1.558, p99 1.414, 7888 points
+    wall, half its thickness: least 1.034 mm, most 2.076 mm against 1.000; |half − T/2| in voxels: most 2.151, p99 2.151, 2064 points
+    offset -0.5 voxels in 50.43ms: |distance − r| in voxels: most 1.031, p99 1.031, 2592 points
+    offset +1 voxels in 253.99ms: |distance − r| in voxels: most 0.917, p99 0.917, 1248 points
+    offset +2 voxels in 261.13ms: |distance − r| in voxels: most 1.216, p99 1.216, 624 points
+  redistanced: made in 662.10ms, 61434 triangles
+    band, |value − distance| in voxels: most 0.249, p99 0.232, 7152 points
+    wall, half its thickness: least 1.037 mm, most 2.105 mm against 1.000; |half − T/2| in voxels: most 2.209, p99 2.209, 2064 points
+    offset -0.5 voxels in 117.02ms: |distance − r| in voxels: most 0.247, p99 0.235, 2448 points
+    offset +1 voxels in 330.62ms: |distance − r| in voxels: most 0.142, p99 0.142, 1536 points
+    offset +2 voxels in 321.27ms: |distance − r| in voxels: most 0.096, p99 0.096, 1008 points
+  mid-surface: made in 530.43ms, 88206 triangles
+    band, |value − distance| in voxels: most 0.037, p99 0.035, 7392 points
+    wall, half its thickness: least 0.987 mm, most 1.011 mm against 1.000; |half − T/2| in voxels: most 0.026, p99 0.024, 2736 points
+    offset -0.5 voxels in 110.44ms: |distance − r| in voxels: most 0.040, p99 0.040, 2880 points
+    offset +1 voxels in 425.64ms: |distance − r| in voxels: most 0.024, p99 0.024, 2256 points
+    offset +2 voxels in 414.38ms: |distance − r| in voxels: most 0.020, p99 0.020, 1680 points
+diamond T 1: reference 851874 and 516120 triangles in 1.27s
+  scaled: made in 622.58µs, 125100 triangles
+    band, |value − distance| in voxels: most 1.700, p99 1.376, 8000 points
+    wall, half its thickness: least 0.522 mm, most 0.654 mm against 0.500; |half − T/2| in voxels: most 0.309, p99 0.309, 4320 points
+    offset -0.5 voxels in 59.01ms: |distance − r| in voxels: most 0.168, p99 0.168, 4704 points
+    offset +1 voxels in 609.67ms: |distance − r| in voxels: most 0.859, p99 0.859, 2016 points
+    offset +2 voxels in 594.40ms: |distance − r| in voxels: none
+  redistanced: made in 1.65s, 125100 triangles
+    band, |value − distance| in voxels: most 0.161, p99 0.158, 7984 points
+    wall, half its thickness: least 0.526 mm, most 0.708 mm against 0.500; |half − T/2| in voxels: most 0.417, p99 0.415, 4320 points
+    offset -0.5 voxels in 61.83ms: |distance − r| in voxels: most 0.149, p99 0.128, 4704 points
+    offset +1 voxels in 609.58ms: |distance − r| in voxels: most 0.160, p99 0.160, 2784 points
+    offset +2 voxels in 715.21ms: |distance − r| in voxels: most 0.157, p99 0.157, 1248 points
+  mid-surface: made in 898.66ms, 129896 triangles
+    band, |value − distance| in voxels: most 0.105, p99 0.094, 7984 points
+    wall, half its thickness: least 0.463 mm, most 0.543 mm against 0.500; |half − T/2| in voxels: most 0.086, p99 0.086, 4428 points
+    offset -0.5 voxels in 64.15ms: |distance − r| in voxels: most 0.147, p99 0.141, 4704 points
+    offset +1 voxels in 662.20ms: |distance − r| in voxels: most 0.089, p99 0.080, 3661 points
+    offset +2 voxels in 593.92ms: |distance − r| in voxels: most 0.115, p99 0.115, 2130 points
+diamond T 2: reference 422316 and 516120 triangles in 1.14s
+  scaled: made in 600.79µs, 66258 triangles
+    band, |value − distance| in voxels: most 1.409, p99 1.140, 8000 points
+    wall, half its thickness: least 1.185 mm, most 1.533 mm against 1.000; |half − T/2| in voxels: most 1.067, p99 1.067, 2016 points
+    offset -0.5 voxels in 39.07ms: |distance − r| in voxels: most 1.230, p99 1.230, 3936 points
+    offset +1 voxels in 309.17ms: |distance − r| in voxels: none
+    offset +2 voxels in 297.83ms: |distance − r| in voxels: none
+  redistanced: made in 741.35ms, 66258 triangles
+    band, |value − distance| in voxels: most 0.432, p99 0.401, 7616 points
+    wall, half its thickness: least 1.208 mm, most 1.578 mm against 1.000; |half − T/2| in voxels: most 1.156, p99 1.156, 2016 points
+    offset -0.5 voxels in 73.33ms: |distance − r| in voxels: most 0.375, p99 0.375, 2016 points
+    offset +1 voxels in 316.57ms: |distance − r| in voxels: most 0.184, p99 0.184, 480 points
+    offset +2 voxels in 313.93ms: |distance − r| in voxels: none
+  mid-surface: made in 824.86ms, 109748 triangles
+    band, |value − distance| in voxels: most 0.105, p99 0.094, 8000 points
+    wall, half its thickness: least 0.969 mm, most 1.044 mm against 1.000; |half − T/2| in voxels: most 0.089, p99 0.080, 3661 points
+    offset -0.5 voxels in 52.37ms: |distance − r| in voxels: most 0.082, p99 0.064, 3936 points
+    offset +1 voxels in 507.47ms: |distance − r| in voxels: most 0.115, p99 0.115, 2130 points
+    offset +2 voxels in 535.62ms: |distance − r| in voxels: most 0.009, p99 0.009, 96 points
+       44.06 real       256.56 user         0.88 sys
+           172720128  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               20612  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+              189236  involuntary context switches
+       2672849582683  instructions retired
+        916249672046  cycles elapsed
+           139838016  peak memory footprint
+timed: load at the start 1.84 1.95 2.09, at the end 7.57 3.42 2.62
