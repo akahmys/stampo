@@ -9,7 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: TPMS's Hermite data, the last of its three units (ADR-0020 and ADR-0033,
+- **Done**: the twenty-first retrospective (PLANNING.md §7): a bound a plan sets on a test
+  is measured by the comparison the test will make, and that comparison's own error first
+  (ADR-0023, amended); `break_once.py` reads a `compile_fail` doctest's report (ADR-0022,
+  amended); rustdoc's `compile_fail` as run is [Rust's page](docs/tools/rust.md). No
+  refactoring: the five units left no duplication.
+  Before it, TPMS's Hermite data, the last of its three units (ADR-0020 and ADR-0033,
   amended): evaluation keeps each sheet's mesh where Hermite data is asked for, the field
   at any point takes the larger of the solid and that mesh's distance less T/2, bit for bit
   the grid's; a sheet's faces are `side +` and `side −`; its normal is the sheet's gradient
@@ -490,14 +495,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - Corrected by measurement: the TPMS plan had a test catch g's grid without its margin
-    by a false wall at a period of 10 mm; the solid's own leaves reach past the mesh's
-    reach there, and only a period of 20 mm showed the break (2026-11-07).
-  - Procedure redone: a break of a `compile_fail` doctest run by hand, `break_once.py`
-    reading no report under its name (2026-11-07).
-  - Corrected by measurement: the TPMS Hermite plan's normal bound, measured against the
-    wrong point, failed; the human chose the normal anew (ADR-0020, 2026-11-07).
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 

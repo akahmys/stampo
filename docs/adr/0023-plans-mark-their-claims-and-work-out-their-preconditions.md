@@ -253,6 +253,20 @@ failed on a test binary taking 11.76 s; `reports.py` passed, the ten older spike
 0.617 written 0.618 in Q3's report failed `reports.py` ("not printed in OUTPUT.txt:
 0.618").
 
+## Amendment (2026-11-07, the twenty-first retrospective: a bound measured as tested)
+
+The plan for a TPMS sheet's Hermite data bounded its normal by 0.01 rad, measured by a
+probe that set the surface's normal at the mesh's nearest point against the same point's;
+the test compared it with the surface's where the line back along the normal meets the
+surface, and the plan's normal erred there by up to 0.0655 rad. The test's angle, taken by
+`acos` of `f32` normals, could measure nothing under 2.6 × 10⁻⁴ rad, which `atan2` of the
+cross and dot products does not floor (2026-11-07). The human decided (2026-11-07) that a
+bound a plan sets on a test is measured by the comparison the test will make, against the
+same reference and by the same formula, and that comparison's own error first, on a case
+whose answer is exact, the bound lying above it (PLANNING.md §5). Enforced by nothing.
+Measured on a copy of the tree with this and ADR-0022's change of the same retrospective
+(2026-11-08): the whole gate passed, 257 tests, at a load of 1.56 at the start.
+
 ## Consequences
 
 Enforced by nothing; the next retrospective counts what slips through.

@@ -288,7 +288,7 @@ def edit_all_cases() -> list:
     return failures
 
 
-BREAK_ONCE_CASES = 15
+BREAK_ONCE_CASES = 16
 
 
 def break_once_cases() -> list:
@@ -298,7 +298,8 @@ def break_once_cases() -> list:
     passed, or failed elsewhere or with no report, or showing its text only as the value an
     assertion expected, or is never named, or a run past its
     memory, is a mismatch, as is a memory that is not a number; a break failing by memory
-    alone must pass it, with nothing expected of a test."""
+    alone must pass it, with nothing expected of a test; a `compile_fail` doctest's report,
+    headed without its FAILED line's ` - compile fail`, is read."""
     sys.path.insert(0, str(ROOT / "scripts" / "audit"))
     import break_once  # noqa: E402
 
@@ -321,6 +322,8 @@ def break_once_cases() -> list:
             (["printf", report + "unwrap\n"], {"t": "boom"}, "not showing"),
             (["printf", report + "  left: bang\n right: boom\n"], {"t": "boom"}, "not showing"),
             (["printf", "test t ... FAILED\n"], {"t": "boom"}, "no report"),
+            (["printf", "test d - compile fail ... FAILED\n\n---- d stdout ----\n"
+              "Test compiled successfully\n"], {"d - compile fail": "compiled"}, None),
             (["printf", "test t ... ok\n"], {"t": "boom"}, "passed"),
             (["printf", "test t ... ok\n"], {}, None, 1e-9, True),
             (["printf", "test t ... ok\n"], {}, "within its limit", 2, True),

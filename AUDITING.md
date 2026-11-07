@@ -58,7 +58,7 @@ included; `workspace.py` fails on it.
 break the rule once and watch the step fail (TESTING.md T3). A test's breaks run through
 `scripts/audit/break_once.py`, which refuses a break that does not apply, checks that each
 expected test is named in the output and fails showing the text its spec names, not only
-on an assertion's `right:` line, fails a
+on an assertion's `right:` line, a `compile_fail` doctest's included, fails a
 run holding more memory than its spec allows, or, for a break its spec says only the memory
 catches, one holding no more, and checks that each file is restored.
 

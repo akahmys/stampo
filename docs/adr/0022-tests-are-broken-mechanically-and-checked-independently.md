@@ -139,6 +139,16 @@ Measured with the whole gate on a copy of the tree with all three of M2's retros
 changes, the sixteenth retrospective's, it passed, finding nothing on the present code
 (2026-11-01).
 
+## Amendment (2026-11-07, the twenty-first retrospective: a `compile_fail` doctest)
+
+A break of `stampino_brep::brep`'s `compile_fail` doctest, making it compile, was reported
+by `break_once.py` as failing with no report: cargo names it with ` - compile fail` on its
+FAILED line and without it on its report's heading ([Rust's page](../tools/rust.md)). It
+was run by hand in a copy. The human decided (2026-11-07) that `break_once.py` reads such a
+report under the name less ` - compile fail`. One case in `scripts/audit/selftest.py`,
+sixteen in all; with the lookup removed, the self-test failed. The same doctest made to
+compile then went as expected through `break_once.py`, its report read (2026-11-08).
+
 ## Consequences
 
 A break is described before it is run, so one its test cannot catch shows as a mismatch

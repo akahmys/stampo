@@ -100,6 +100,10 @@ A plan that adds a dependency, a spike's too, states what `cargo deny check` und
 No decision rests on an unverified claim; it is verified first, or the decision waits
 (ADR-0023). A plan states, for each test it adds, its time in the dev profile and its largest
 resident memory, measured on a smaller case first and scaled to the test's (ADR-0004).
+A bound the plan sets on a test is measured by the comparison the test will make, against
+the same reference and by the same formula, and that comparison's own error is first
+measured on a case whose answer is exact (a vector against itself), so that the bound lies
+above it (ADR-0023).
 Work a plan adds whose cost grows faster than its input (a loop over pairs) is
 run at the largest input the readers accept (`ReadLimits::DEFAULT`) before the plan goes
 to the human, and the plan states its time; a test at that size holds it where one is
