@@ -72,8 +72,9 @@ something was written (ADR-0007).
 7. **Concise.** Say the rule and its reason; leave out history and alternatives (they
    belong in an ADR).
 
-`scripts/audit/documents.py` checks rules 1 (links resolve), 2 (dated past tense in the two
-present-tense documents) and 6, and the ADR index. The rest are held by review.
+`scripts/audit/documents.py` checks, of rule 1, only that links resolve; rule 2 by dated
+past tense in the two present-tense documents; rule 6; and the ADR index. The rest, rule
+1's one home among them, are held by review.
 
 ## The gate
 

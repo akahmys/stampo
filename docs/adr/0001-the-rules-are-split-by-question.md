@@ -1,6 +1,6 @@
 # ADR-0001: The rules and the design are split by the question each document answers
 
-- **Status**: Accepted
+- **Status**: Amended
 - **Date**: 2026-10-16
 
 ## Context
@@ -20,6 +20,20 @@ every session, kept apart from the plan, drifted from it.
 - Documents, code and commit messages are in English. Rules state what enforces them.
 - A rule changes only with the human's approval and a record here, in one commit with its
   enforcement.
+
+## Amendment (2026-11-08, the rules restated)
+
+A survey of the documents (2026-11-08) found PLANNING.md §5 one paragraph of about twelve
+rules under one "Enforced by nothing", §3 and §1's commit step the same; what
+`break_once.py` does written in TESTING.md and AUDITING.md both, and the time and memory
+limits in TESTING.md and PLANNING.md; TESTING.md's rules out of order; AGENTS.md saying
+`documents.py` checks rule 1, of which it checks only links; and ARCHITECTURE.md showing
+the Booleans by a reference implementation, which no test has, a rejected alternative in
+its design, and a pointer to the closed M2. The human decided (2026-11-08) that the rules
+are restated, their meaning unchanged: one rule to an item, each naming its enforcement;
+`break_once.py` described in AUDITING.md alone and the limits in TESTING.md §4 alone;
+`edit_all.py`'s rule in PLANNING.md §8 of its own; TESTING.md's rules in order; and those
+claims corrected to what the scripts and tests do.
 
 ## Consequences
 

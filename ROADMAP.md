@@ -9,16 +9,17 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: ROADMAP.md back to a snapshot, the first of five units of refactoring
-  (PLANNING.md §1, §7): §1's Done holds the last unit alone, the 52 before it left to git;
-  brodo's entry holds the pin, the latest tag and `HEAD`, and what bears on stampino when
-  the pin rises; §3 holds the open question alone, the answered ones in their ADRs
-  ([docs/adr/README.md](docs/adr/README.md)). Documents only.
+- **Done**: the phase documents restated, the second of five units of refactoring
+  (ADR-0001, amended), their meaning unchanged: PLANNING.md §1's commit step, §3 and §5
+  one rule to an item, §5's seventeen; `edit_all.py`'s rule in PLANNING.md §8;
+  `break_once.py` described in AUDITING.md alone, the time and memory limits in TESTING.md
+  §4 alone; TESTING.md's rules in order. Corrected to what the code does: AGENTS.md's claim
+  that `documents.py` checks rule 1, and ARCHITECTURE.md's Booleans, shown by the operands'
+  closed forms, not a reference implementation; a rejected alternative and a pointer to M2
+  removed from it. Documents only.
 - **Next**, in this order, set by the owner (2026-11-08); each unit planned and approved
   on its own (PLANNING.md §5):
-  1. The rest of the refactoring: a check that §1's Done holds one unit (ADR-0004); the
-     phase documents restated, one rule to an item and one fact to a home (ADR-0001); the
-     ADRs' statuses and ADR-0030's title, `documents.py` failing an amended ADR not marked
+  1. The rest of the refactoring: the ADRs' statuses and ADR-0030's title, `documents.py` failing an amended ADR not marked
      so; the audit scripts' shared helpers; `stampino`'s `lib.rs` split by job, with small
      helpers. No behaviour changes.
   2. The twenty-second retrospective (PLANNING.md §7).
@@ -68,7 +69,7 @@ History is in git.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - Check found passing without checking: nothing held §1 a snapshot, and its Done entry
     grew to 394 lines, 52 units chained by "Before it," (2026-11-08).
-- **Units since the last retrospective**: 1 (at most 5)
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 

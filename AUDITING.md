@@ -56,11 +56,18 @@ included; `workspace.py` fails on it.
 
 **A step that finds nothing must be shown to find something.** After changing a check,
 break the rule once and watch the step fail (TESTING.md T3). A test's breaks run through
-`scripts/audit/break_once.py`, which refuses a break that does not apply, checks that each
-expected test is named in the output and fails showing the text its spec names, not only
-on an assertion's `right:` line, a `compile_fail` doctest's included, fails a
-run holding more memory than its spec allows, or, for a break its spec says only the memory
-catches, one holding no more, and checks that each file is restored.
+`scripts/audit/break_once.py` (ADR-0022), which:
+
+- refuses a break that does not apply, a quiet command, and a spec naming no text for a
+  test;
+- restores each file and compares its SHA-256;
+- reports an expected test that passed, failed without its text, or is never named in the
+  output, an assertion's `right:` line, the value it expected, left out of the text looked
+  for, and a `compile_fail` doctest's report read under its name less ` - compile fail`;
+- fails an output that names no test;
+- fails a run holding more resident memory than its spec allows, 2 GB by default, a
+  `cargo test` built first, unmeasured, or, for a break its spec says only the memory
+  catches, one holding no more.
 
 ## 2. Secrets, personal data, paths outside the project, and forbidden sources
 

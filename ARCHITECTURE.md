@@ -277,7 +277,7 @@ caching, comparison and differentiation.
 | SDF → mesh | Surface Nets (`surface_nets`): a vertex in each cell of eight voxel centres where φ changes sign, the mean of its edges' linear crossings; a quad of the four cells around each edge where φ changes sign, counter-clockwise seen from outside. Only cells whose lowest corner is in a leaf are looked at, since φ keeps its sign over any cell a tile or the background touches. Serial; Dual Contouring with a QEF replaces it in M3 (ROADMAP.md) |
 | Slicing | contours of a cross-section on any axis, written in the CLI format |
 | Mesh output | binary STL (`write_stl`), meshed from the SDF: a fixed header not beginning `solid`, unit normals, coordinates in the settings' unit, which STL does not carry |
-| Measurements for making | stampino measures the shape's geometry and holds no making process's rule or threshold; the user judges from the measurements (ADR-0011, amended). Walls thinner than a thickness the user gives (`thin_walls`): an inside voxel at least as deep as its 26 neighbours, on the medial axis, and shallower than half the minimum is on a wall too thin; the minimum is at most twice the band. A ball's opening, "what vanishes under erosion then dilation", was not taken: it also removes the region around every convex edge however thick the shape (ADR-0025). Inside a union φ is shallower than the true depth, so a seam may be reported too. A medial voxel is shallower than the wall's half thickness by its distance from the medial surface, so a wall thicker than the minimum by less than twice that distance may be reported (0.28 of a voxel on M1's impeller, ADR-0025). The measurements not built yet are ROADMAP.md §2's |
+| Measurements for making | stampino measures the shape's geometry and holds no making process's rule or threshold; the user judges from the measurements (ADR-0011, amended). Walls thinner than a thickness the user gives (`thin_walls`): an inside voxel at least as deep as its 26 neighbours, on the medial axis, and shallower than half the minimum is on a wall too thin; the minimum is at most twice the band. Inside a union φ is shallower than the true depth, so a seam may be reported too. A medial voxel is shallower than the wall's half thickness by its distance from the medial surface, so a wall thicker than the minimum by less than twice that distance may be reported (0.28 of a voxel on M1's impeller, ADR-0025). The measurements not built yet are ROADMAP.md §2's |
 
 An implicit function whose Lipschitz constant exceeds 1 (not a true SDF) is handled either by
 narrowing the region with interval arithmetic or by a Lipschitz constant the user declares.
@@ -445,7 +445,7 @@ is built (`BrepError::TooManyToCut`, naming the difference that passes it), a cu
 growing near the square of its faces and each difference cut on its own (ADR-0030,
 ADR-0024); its own faces are counted against the B-rep's 2¹⁶ once it is cut. Any other
 node it reaches is refused by
-`BrepError::Unsupported`, naming it, until it is built (ROADMAP.md, M2).
+`BrepError::Unsupported`, naming it, until it is built (ROADMAP.md §2).
 
 `Brep::fused` gives a B-rep's solids fused into one by arris's `ops::fuse_many`: every
 solid the root reaches, a union's operands, a pattern's copies, a difference's solid, each
@@ -504,7 +504,7 @@ The tiers and rules are TESTING.md's; these are the properties they establish.
 | Property | Shown by |
 | :--- | :--- |
 | SDF | \|∇φ\| ≈ 1 within the band, and φ = 0 where the analytic shape's surface is: sphere, cylinder, torus |
-| Booleans | agreement with a reference implementation on a dense grid |
+| Booleans | agreement at every voxel with the smaller or the larger of the operands' distances, each worked out by its closed form (`tests/union.rs`, `tests/difference.rs`, TESTING.md T8) |
 | Determinism | the same graph gives the same bytes; canonicalization and the hash are stable |
 | Cross-sections | golden images of representative shapes (an example impeller), which the agent also reads and inspects |
 | Measurements for making | a shape with a known thin wall is reported where the wall is thinner than the thickness given |
