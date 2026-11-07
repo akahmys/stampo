@@ -77,6 +77,9 @@ Before a structural change, state:
 4. **The check that would fail if the change were wrong.** A verification plan that
    cannot fail is a list of commands. It states, worked out, what makes each test's
    property hold (that a shape is deep enough for a tile, that a plane cuts a blade), and
+   the test asserts each such property of its fixture that a break relies on, where it is
+   cheap to (that tiles lie within the offset's reach, not only that there are tiles),
+   held by **nothing** (ADR-0023); and
    for each break the test expected to fail, and the other routes that could give the
    result the test looks for all the same (a later check, a fallback taking the same input,
    a symmetry or a flatness of the fixture), and why the test fails anyway (ADR-0023). A
@@ -140,7 +143,10 @@ Never guess at an implementation, a schema, an API, or a library's behaviour.
 6. **Look up, never recall, anything outside the repository** (a release, an image, a
    package, a file's header) **and compute any figure** (a size, a count, a magnitude)
    before writing it. A spike's report quotes only the totals its program prints, never a
-   tally made by hand from its output (ADR-0023). Enforced by **nothing**.
+   tally made by hand from its output, nor a figure converted by hand (ADR-0023). Its
+   program's output, as run for the report, is kept beside it as `OUTPUT.txt`.
+   `scripts/audit/reports.py` fails a decimal number the report writes that the output
+   does not print; that a printed number is the right one, **nothing**.
 7. **Compare results as numbers** (by bits, or within a tolerance), never as text: how a
    number is printed differs between languages and formats.
 8. **Measure what a run holds.** A spike's or a probe's run records its time and its

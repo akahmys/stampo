@@ -336,13 +336,14 @@ def break_once_cases() -> list:
     return failures
 
 
-TIMED_CASES = 5
+TIMED_CASES = 7
 
 
 def timed_cases() -> list:
     """`timed.py` (TESTING.md T13) with the loads given: under both limits is quiet, at
     either limit is not, and a command on a machine that is not quiet is refused unrun,
-    while one on a quiet machine runs."""
+    while one on a quiet machine runs; a `cargo` that says it compiles fails, one that does
+    not passes."""
     sys.path.insert(0, str(ROOT / "scripts" / "audit"))
     import timed  # noqa: E402
 
@@ -357,6 +358,14 @@ def timed_cases() -> list:
             got = timed.run(["touch", str(mark)], loads=lambda: loads, report=subprocess.DEVNULL)
             if got != status or mark.exists() != ran:
                 failures.append(f"timed: at loads {loads} gave {got}, ran {mark.exists()}")
+        for says, status in [("   Compiling stampino v0.3.0", timed.COMPILED), ("    Finished", 0)]:
+            cargo = Path(tmp) / "bin" / "cargo"
+            cargo.parent.mkdir(exist_ok=True)
+            cargo.write_text(f"#!/bin/sh\necho '{says}' >&2\n")
+            cargo.chmod(0o755)
+            got = timed.run([str(cargo)], loads=lambda: (0.1, 0.1, 0.1), report=subprocess.DEVNULL)
+            if got != status:
+                failures.append(f"timed: a cargo saying {says.strip()!r} gave {got}, not {status}")
     return failures
 
 

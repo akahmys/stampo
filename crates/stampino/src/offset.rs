@@ -20,11 +20,8 @@ use stampino_param::Requirement;
 
 use crate::Sdf;
 use crate::error::EvalError;
-use crate::layers::{Edit, apply};
+use crate::layers::{Edit, LEAF_EDGE, apply, region_origin, to_f32};
 use crate::mesh::{Mesh, surface_nets, world};
-
-/// A leaf's edge, in voxels.
-const LEAF_EDGE: i64 = 8;
 
 /// The metadata key of the graph's hash, which an offset's result no longer has.
 const GRAPH_HASH: &str = "stampino.graph_hash";
@@ -123,10 +120,6 @@ fn positive(radius: f64) -> Result<(), EvalError> {
     Ok(())
 }
 
-fn to_f32(value: f64) -> f32 {
-    <f32 as crate::Scalar>::from_f64(value)
-}
-
 /// The edits that make a leaf of every region within `reach` of a leaf: of the background's
 /// when `outwards`, of the tiles' otherwise.
 fn grown(
@@ -164,7 +157,7 @@ fn grown(
             for y in -k..=k {
                 for x in -k..=k {
                     let c = [o[0] + x * LEAF_EDGE, o[1] + y * LEAF_EDGE, o[2] + z * LEAF_EDGE];
-                    let Some(c) = coord(c) else { continue };
+                    let Some(c) = region_origin(c) else { continue };
                     let wanted = match t.locate(c) {
                         Location::Background => outwards,
                         Location::Tile(..) => !outwards,
@@ -200,15 +193,6 @@ fn extent(t: &Topology) -> Result<i64, EvalError> {
         see(t.tile(n)?.1);
     }
     Ok((0..3).map(|a| (hi[a] - lo[a]).max(0) / LEAF_EDGE).max().unwrap_or(0))
-}
-
-/// A region's origin, if all of its voxels lie in brodo's coordinates.
-fn coord(o: [i64; 3]) -> Option<Coord> {
-    let mut out = [0; 3];
-    for (c, o) in out.iter_mut().zip(o) {
-        *c = i32::try_from(o).ok().filter(|c| c.checked_add(7).is_some())?;
-    }
-    Some(out)
 }
 
 /// Every leaf holding no voxel within the band made a tile inside, or left to the

@@ -227,6 +227,32 @@ were wrong, and were found by recounting before the commit (2026-11-05). The hum
 that a spike's report quotes only the totals its program prints (PLANNING.md §6). Enforced
 by nothing.
 
+## Amendment (2026-11-07, the twentieth retrospective: a report's figures, a break's precondition)
+
+The rule of the nineteenth retrospective, enforced by nothing, did not hold. Three
+figures in `spikes/q3-redistance/REPORT.md` were tallied by hand across its shapes and
+were wrong until checked before the commit (2026-11-05): a range of 0.792 to 1.286 that
+was 0.731 to 1.286, a largest error of 0.276 that was 0.364, and the gradient start
+"within 0.12" of the other where it differed by 0.123. And an offset's plan had a test
+fail when tiles were not grown inwards; its cylinder held tiles only 4.7 deep and more,
+which no offset it made reached, and the break passed until an offset of −8 voxels was
+added (2026-11-06). The human decided (2026-11-07):
+
+- A spike keeps its program's output, as run for its report, beside it as `OUTPUT.txt`,
+  and its report writes no decimal number the output does not print
+  (`scripts/audit/reports.py`, PLANNING.md §6). The spikes written before, which kept no
+  output, are listed in `project.py`'s `REPORTS_WITHOUT_OUTPUT`. The check catches a figure
+  typed, converted or tallied into a number not printed, not a printed number chosen
+  wrongly: on Q3's report, given its timed runs, it found 0.84 and 0.78, written in ms
+  for the 840.33 µs and 780.75 µs printed, and nothing else; those were corrected.
+- A test asserts each property of its fixture that a planned break relies on, where it is
+  cheap to (PLANNING.md §5). Enforced by nothing.
+
+Measured on a copy of the tree with the change (2026-11-07): the whole gate passed, 246 tests, at a load of 1.74, once a run at a load of 18.6 had
+failed on a test binary taking 11.76 s; `reports.py` passed, the ten older spikes listed. Shown to fire:
+0.617 written 0.618 in Q3's report failed `reports.py` ("not printed in OUTPUT.txt:
+0.618").
+
 ## Consequences
 
 Enforced by nothing; the next retrospective counts what slips through.

@@ -9,7 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: offsets, closings and openings of an SDF (ADR-0032, amended): `offset`,
+- **Done**: the twentieth retrospective (PLANNING.md §7): a spike keeps its output as
+  `OUTPUT.txt`, and `reports.py` fails a decimal number its report writes that the output
+  does not print; a test asserts the property of its fixture a break relies on (ADR-0023,
+  amended); `timed.py` fails a `cargo` run that compiles (ADR-0004, amended). Refactoring:
+  the leaf's edge, the conversion to `f32` and a region's origin, written twice in
+  `raster.rs` and `offset.rs`, are `layers.rs`'s.
+  Before it, offsets, closings and openings of an SDF (ADR-0032, amended): `offset`,
   `closing` and `opening`, functions on an `Sdf`, not nodes. A cylinder offset by ±1, ±4 and
   −8 voxels equals its closed form less r within 9·10⁻⁸ mm in the input's band and 0.243 mm
   past it, at 0.5 mm; closed it is itself and opened the shrunk cylinder less r, within
@@ -351,8 +357,7 @@ History is in git.
   ADR-0005's, a rule change of its own (ADR-0005, amended).
 - **Next**, in this order, set by the owner (2026-11-02, the first 2026-11-05); each unit planned and approved
   on its own (PLANNING.md §5):
-  1. The twentieth retrospective (PLANNING.md §7): five units since the last.
-  2. M3, chosen by the owner then from M3 and later (§2): TPMS with the representability
+  1. M3, chosen by the owner then from M3 and later (§2): TPMS with the representability
      flags (ADR-0013), offset and smoothing done (ADR-0032).
   The rest of the unresolved problems are watched, not worked: no case of a field past the
   band's bound is built, the golden images need a Linux machine, arris's refusal of
@@ -438,7 +443,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 

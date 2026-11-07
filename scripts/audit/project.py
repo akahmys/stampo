@@ -39,6 +39,21 @@ TAG_PINNED = ["brodo"]
 # The targets the project is built for (Rule 12). Adding one is a claim that it is.
 TARGETS = ["aarch64-apple-darwin", "x86_64-unknown-linux-gnu"]
 
+# Spikes whose reports were written before a report was checked against its program's
+# output, which they did not keep (`reports.py`, ADR-0023, the twentieth retrospective).
+REPORTS_WITHOUT_OUTPUT = [
+    "apex-arris",
+    "lipschitz",
+    "q2-truck-read",
+    "q2-truck-write",
+    "q6-thickening",
+    "q7-arris",
+    "q7-truck-boolean",
+    "q8-arris-native",
+    "q8-arris-write",
+    "thin-walls",
+]
+
 
 if __name__ == "__main__":
     import sys

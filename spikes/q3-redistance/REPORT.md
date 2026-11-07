@@ -3,7 +3,8 @@
 The spike of ROADMAP.md §3 (Q3), run 2026-11-05 against stampino at 257dc07. Its plan was
 approved by the human in the session, smoothing taken as a morphological opening and
 closing. It reads no code from outside the repository. Every figure below is printed by
-`q3-redistance shapes` or `q3-redistance cost`; distances are in voxels.
+`q3-redistance shapes` or `q3-redistance cost`, whose timed runs are `OUTPUT.txt`; distances
+are in voxels.
 
 ## Summary
 
@@ -180,7 +181,7 @@ M1's impeller:
 
 | h | Evaluated | Dense box | Sweeping | `dilate` k = 4, 8, 16 |
 | ---: | ---: | ---: | ---: | :--- |
-| 1 | 613.73 ms | 415 732 voxels, 48 sweeps | 127.58 ms | 0.84, 0.78, 2.07 ms |
+| 1 | 613.73 ms | 415 732 voxels, 48 sweeps | 127.58 ms | 840.33 µs, 780.75 µs, 2.07 ms |
 | 0.5 | 1.50 s | 1 660 608 voxels, 56 sweeps | 563.30 ms | 3.62, 3.48, 8.61 ms |
 
 The whole cost mode took 2.93 s and 83 MB; the shapes mode 151.11 s and 256 MB.

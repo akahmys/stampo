@@ -198,6 +198,9 @@ else echo "  PASS"; fi
 echo "[PLANNING §7] A retrospective is not overdue..."
 python3 scripts/audit/retrospective.py || ERROR=1
 
+echo "[PLANNING §6] A spike's report quotes only figures its output prints..."
+python3 scripts/audit/reports.py || ERROR=1
+
 echo "[Gate] cargo test --workspace, at most 2 GB held..."
 # /usr/bin/time -l writes its report to its own standard error, the tests' output kept apart.
 held_log=$(mktemp)

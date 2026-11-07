@@ -6,12 +6,8 @@ use brodo::tree::Coord;
 use stampino_param::NodeId;
 
 use crate::error::EvalError;
-use crate::layers::{Edit, Layers, Sources, Tag};
-use crate::scalar::Scalar;
+use crate::layers::{Edit, LEAF_EDGE, Layers, Sources, Tag, region_origin, to_f32};
 use crate::settings::Settings;
-
-/// A leaf's edge, in voxels.
-const LEAF_EDGE: i64 = 8;
 
 /// The distance from a leaf-sized region's centre to its farthest sample, in voxels:
 /// 3.5 voxels along each axis.
@@ -85,10 +81,6 @@ fn fill(grid: &mut Grid<u32>, value: u32) -> Result<(), EvalError> {
     Ok(())
 }
 
-fn to_f32(value: f64) -> f32 {
-    <f32 as Scalar>::from_f64(value)
-}
-
 /// The centre of the leaf-sized region at `origin`, in world coordinates: the mean of its
 /// voxels' centres, (origin + 4)·h.
 fn region_centre(settings: &Settings, origin: Coord) -> [f64; 3] {
@@ -156,12 +148,5 @@ fn index(node: NodeId, value: f64) -> Result<i64, EvalError> {
 
 /// A region's origin, if all of its voxels lie in brodo's coordinates.
 fn origin(node: NodeId, o: [i64; 3]) -> Result<Coord, EvalError> {
-    let mut out = [0; 3];
-    for (c, o) in out.iter_mut().zip(o) {
-        *c = i32::try_from(o)
-            .ok()
-            .filter(|c| c.checked_add(7).is_some())
-            .ok_or(EvalError::OutOfRange { node })?;
-    }
-    Ok(out)
+    region_origin(o).ok_or(EvalError::OutOfRange { node })
 }

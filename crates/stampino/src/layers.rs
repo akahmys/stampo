@@ -17,6 +17,23 @@ use crate::error::EvalError;
 /// The number of voxels in a leaf.
 pub(crate) const LEAF_VOXELS: usize = 512;
 
+/// A leaf's edge, in voxels.
+pub(crate) const LEAF_EDGE: i64 = 8;
+
+/// A leaf-sized region's origin, if all of its voxels lie in brodo's coordinates.
+pub(crate) fn region_origin(o: [i64; 3]) -> Option<Coord> {
+    let mut out = [0; 3];
+    for (c, o) in out.iter_mut().zip(o) {
+        *c = i32::try_from(o).ok().filter(|c| c.checked_add(7).is_some())?;
+    }
+    Some(out)
+}
+
+/// A value as the grid's `f32`.
+pub(crate) fn to_f32(value: f64) -> f32 {
+    <f32 as crate::Scalar>::from_f64(value)
+}
+
 /// One edit of a topology.
 #[derive(Clone, Copy)]
 pub(crate) enum Edit {

@@ -8,13 +8,21 @@ under 4.0. A command started on a machine that is not is refused unrun. One that
 so under `/usr/bin/time -l`, which reports its time and its largest resident memory; then
 the loads at its start and its end are printed, to be quoted with the time. The load at
 its end counts the command's own work, and is not checked.
+
+A `cargo` command whose output shows it compiling (`Compiling ...`) fails, status 3: its
+time holds rustc's, not the run's. Build first (`cargo test --no-run`), then time
+(ADR-0004, the twentieth retrospective).
 """
 
 import os
+import re
 import subprocess
 import sys
+from pathlib import Path
 
 LIMITS = (2.5, 4.0)
+COMPILING = re.compile(r"^\s*Compiling ", re.MULTILINE)
+COMPILED = 3
 
 
 def problem(loads: tuple):
@@ -38,7 +46,20 @@ def run(command: list, loads=os.getloadavg, report=None) -> int:
     if refused:
         print(f"timed: {refused}", file=sys.stderr)
         return 2
-    status = subprocess.run(["/usr/bin/time", "-l", *command], stderr=report).returncode
+    timed = ["/usr/bin/time", "-l", *command]
+    if Path(command[0]).name != "cargo":
+        status = subprocess.run(timed, stderr=report).returncode
+    else:
+        # cargo says it compiles on standard error, which `time` shares: read it, then pass
+        # it on.
+        done = subprocess.run(timed, stderr=subprocess.PIPE, text=True)
+        if report != subprocess.DEVNULL:
+            (report or sys.stderr).write(done.stderr)
+        status = done.returncode
+        if COMPILING.search(done.stderr):
+            print("timed: cargo compiled during the run, so the time holds rustc's: build "
+                  "first (`cargo test --no-run`), then time it", file=sys.stderr)
+            status = COMPILED
     print(f"timed: load at the start {shown(before)}, at the end {shown(loads())}",
           file=sys.stderr)
     return status

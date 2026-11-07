@@ -178,3 +178,14 @@ reading 0.30 GB; a test holding 2.5 GB, added for the purpose, failed it ("the t
 2.50 GB"), nothing else failing; and the two memory breaks of the SDF's walk still failed
 `break_once.py`, at 3.21 GB and 7.90 GB (the same day). `timed.py` measures whatever
 command it is given, a build too, which its user chooses; it is left as it is.
+
+## Amendment (2026-11-07, the twentieth retrospective: a timed build)
+
+An offset's test was set to be timed after `cargo fmt` had changed its sources, so that
+`timed.py cargo test` would have rebuilt them and timed rustc with the tests; it was
+stopped and built first by hand (2026-11-06). The human decided (2026-11-07) that
+`timed.py` fails a `cargo` command whose output shows it compiling, status 3, its message
+saying to build first (TESTING.md T13). Its self-test gives it a `cargo` saying
+"Compiling", which must fail, and one that does not, which must pass. Shown to fire: with
+the failure removed, the self-test failed ("a cargo saying 'Compiling stampino v0.3.0'
+gave 0, not 3").
