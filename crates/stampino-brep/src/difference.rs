@@ -58,7 +58,8 @@ pub(crate) fn counts(graph: &Graph, node: NodeId) -> Result<(usize, usize), Brep
             | Node::OnMap(_)
             | Node::Ruled(_)
             | Node::Parameter(_)
-            | Node::Formula(_) => return Err(BrepError::Unsupported { node }),
+            | Node::Formula(_)
+            | Node::Tpms(_) => return Err(BrepError::Unsupported { node }),
         }
     }
     Ok((faces, points))

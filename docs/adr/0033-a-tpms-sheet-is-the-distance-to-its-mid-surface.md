@@ -1,6 +1,6 @@
 # ADR-0033: A TPMS sheet is the distance to its mid-surface, less half its thickness
 
-- **Status**: Accepted
+- **Status**: Amended
 - **Date**: 2026-11-07
 
 ## Context
@@ -51,3 +51,29 @@ Not measured, left to the TPMS unit's plan:
 - **Making the mid-surface's mesh while a node is evaluated**, its cost beside the rest of
   evaluation.
 - A period other than 10 mm, a voxel other than 0.5 mm, a box larger than one of 22 mm.
+
+## Amendment (2026-11-07, the node)
+
+Planned and approved by the human (2026-11-07), the first of three units (the node, the
+representability type, Hermite data):
+
+- **A node cutting the sheet by a solid.** `Tpms` takes its surface (the gyroid, Schwarz P
+  or the diamond), a solid, a period and a thickness; its field is max(solid, sheet).
+- **Every region a leaf.** g = f(kp)/(k√3) is rasterized with every leaf-sized region of
+  the box of the solid's regions, grown by the band, T/2 and a leaf, a leaf: no region is
+  classified by g, √3 being a bound on Schwarz P alone. The sheet is valued at the
+  solid's own leaves and tiles. The box is counted against the budget beforehand.
+- **No Hermite data** for a graph holding a TPMS (`EvalError::NoHermite`), until its unit.
+- **No B-rep**: `stampino-brep` refuses it at run time until the representability type
+  makes the refusal a compile error (ADR-0013).
+
+Measured as it was written (2026-11-07), at a period of 10 mm, a voxel of 0.5 mm, in a cube
+of 10 mm, against the distance to the analytic surface by projection: the walls of the
+three surfaces at 1 mm and Schwarz P at 2 mm within 0.06 mm of half the thickness, and the
+sheet's values in the band within the same.
+
+The plan had removing the margin past the solid's regions fail on a false wall at a period
+of 10 mm. It did not: the solid's own leaves reach past the band from its surface, and no
+value inside a cube changed without the margin at that period, up to 8 mm thick. At a period
+of 20 mm a sheet 4 mm thick has voxels farther from the surface than the false surface
+would be, and the test holds that case.

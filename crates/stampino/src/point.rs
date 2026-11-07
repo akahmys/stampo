@@ -79,6 +79,7 @@ impl<'g> Pointwise<'g> {
                 Node::Union(_) | Node::CircularPattern(_) | Node::Composite(_) => {
                     Step::Union(joined(graph)?)
                 }
+                Node::Tpms(_) => return Err(EvalError::NoHermite { node: id }),
                 Node::Difference(_) => {
                     let [from, minus] = joined(graph)?[..] else {
                         return Err(GraphError::UnknownNode(id).into());
@@ -199,6 +200,7 @@ fn paths(graph: &Graph, root: Instance) -> Result<Paths, EvalError> {
                 Node::CircularPattern(_) => format!("copy {k} of {id}/"),
                 Node::Union(_)
                 | Node::Difference(_)
+                | Node::Tpms(_)
                 | Node::Cylinder(_)
                 | Node::Extrusion(_)
                 | Node::Revolution(_)

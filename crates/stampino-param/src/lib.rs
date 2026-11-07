@@ -21,7 +21,7 @@ pub use graph::{Graph, NodeId};
 pub use law::Law;
 pub use node::{
     CircularPattern, Cylinder, Difference, Extrusion, Kind, MIN_PROFILE_VERTICES, MeridionalMap,
-    Node, OnMap, Profile, Revolution, Ruled, Scroll, Thickening, Union,
+    Node, OnMap, Profile, Revolution, Ruled, Scroll, Thickening, Tpms, TpmsKind, Union,
 };
 pub use scalar::{Formula, MAX_OPERANDS, Parameter, Value};
 pub use template::{Composite, Template, instantiate};

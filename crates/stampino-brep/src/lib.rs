@@ -243,7 +243,8 @@ fn solid(graph: &Graph, node: NodeId, scale: f64) -> Result<Labelled, BrepError>
         | Node::Ruled(_)
         | Node::Parameter(_)
         | Node::Formula(_)
-        | Node::Composite(_) => Err(BrepError::Unsupported { node }),
+        | Node::Composite(_)
+        | Node::Tpms(_) => Err(BrepError::Unsupported { node }),
     }?;
     let names = (0..spec.faces.len()).map(|k| (node, k)).collect();
     Ok((spec, names))
@@ -292,7 +293,8 @@ fn faces(graph: &Graph, node: NodeId) -> Result<usize, BrepError> {
         | Node::Ruled(_)
         | Node::Parameter(_)
         | Node::Formula(_)
-        | Node::Composite(_) => 0,
+        | Node::Composite(_)
+        | Node::Tpms(_) => 0,
     })
 }
 
@@ -315,7 +317,8 @@ fn points(graph: &Graph, node: NodeId) -> Result<usize, BrepError> {
         | Node::Ruled(_)
         | Node::Parameter(_)
         | Node::Formula(_)
-        | Node::Composite(_) => 0,
+        | Node::Composite(_)
+        | Node::Tpms(_) => 0,
     })
 }
 

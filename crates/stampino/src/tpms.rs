@@ -1,0 +1,172 @@
+//! Sheets of triply periodic minimal surfaces, cut by a solid (ARCHITECTURE.md §5.1,
+//! ADR-0033).
+//!
+//! A sheet of thickness T is the distance to the surface less T/2, the surface being the
+//! zero set of a periodic field f. f is no distance, so the sheet is made from the
+//! surface's mesh: f scaled down, g = f(kp)/(k√3), is rasterized with every leaf-sized
+//! region of a box a leaf, meshed by surface nets, and the sheet's value at a voxel is the
+//! distance to that mesh less T/2. g's scale only keeps its values near the band's; no
+//! region is classified by it. The box reaches past the solid's leaves and tiles by the
+//! band, T/2 and a leaf, so that the mesh's false surface where g's leaves meet its
+//! background lies beyond the reach of every voxel the sheet is valued at.
+
+use std::collections::BTreeMap;
+use std::f64::consts::TAU;
+
+use brodo::grid::Grid;
+use brodo::topology::Topology;
+use brodo::tree::Coord;
+use stampino_param::{NodeId, TpmsKind};
+
+use crate::Sdf;
+use crate::csg;
+use crate::error::EvalError;
+use crate::layers::{Edit, LEAF_EDGE, Layers, Sources, Tag, apply, region_origin, to_f32};
+use crate::mesh::surface_nets;
+use crate::offset::Nearest;
+use crate::raster::Bounds;
+use crate::settings::Settings;
+use crate::transform::Rotation;
+
+/// √3, by which g is scaled below f's change: the largest |∇f|/k sampled over a period on
+/// all three surfaces (`spikes/q10-tpms`), a bound on Schwarz P alone. It sets no region's
+/// class, so it need not be one.
+const SCALE: f64 = 1.732_050_807_568_877_2;
+
+/// A sheet's parameters, as its graph's values came to.
+#[derive(Clone, Copy)]
+pub(crate) struct Sheet {
+    /// The surface.
+    pub(crate) kind: TpmsKind,
+    /// The period along each axis.
+    pub(crate) period: f64,
+    /// The thickness.
+    pub(crate) thickness: f64,
+}
+
+impl Sheet {
+    /// f at `p`, unturned: the surface's field at 2π p / period.
+    pub(crate) fn field(&self, p: [f64; 3]) -> f64 {
+        let [x, y, z] = p.map(|c| c * TAU / self.period);
+        let ((sx, cx), (sy, cy), (sz, cz)) = (x.sin_cos(), y.sin_cos(), z.sin_cos());
+        match self.kind {
+            TpmsKind::Gyroid => sx * cy + sy * cz + sz * cx,
+            TpmsKind::SchwarzP => cx + cy + cz,
+            TpmsKind::Diamond => sx * sy * sz + sx * cy * cz + cx * sy * cz + cx * cy * sz,
+        }
+    }
+
+    /// How far past a solid's regions the box of g's leaves reaches: the band, half the
+    /// thickness and a leaf.
+    pub(crate) fn margin(&self, settings: &Settings) -> f64 {
+        settings.band_width() + 0.5 * self.thickness + LEAF_EDGE as f64 * settings.voxel_size()
+    }
+}
+
+/// `body` cut to the sheet `sheet` turned by `angle`: at every voxel of its leaves and
+/// tiles the larger of its value and the sheet's. The sheet's source, if `tag` keeps it, is
+/// its number where its value decides.
+///
+/// The sheet is held as its negation in a grid with a leaf at each of `body`'s leaves and
+/// tiles, and taken out of `body` (`csg::difference`): the larger of `body`'s value and the
+/// sheet's. Where `body` is the background so is the result, so the grid's background is
+/// never read.
+///
+/// # Errors
+///
+/// [`EvalError::OutOfRange`] if the box of g's leaves passes brodo's coordinates; those of
+/// [`surface_nets`]; brodo's errors from editing and reading the grids.
+pub(crate) fn cut(
+    node: NodeId,
+    body: Layers,
+    (sheet, angle): (Sheet, f64),
+    settings: &Settings,
+    tag: Tag,
+) -> Result<Layers, EvalError> {
+    let Some(origins) = regions_of(body.sdf.topology())? else {
+        return Ok(body);
+    };
+    let (band, rotation) = (settings.band_width(), Rotation::about_z(angle));
+    let g = mid_surface(node, &origins, sheet, rotation, settings)?;
+    let mesh = surface_nets(&g)?;
+    let nearest = Nearest::new(&mesh, LEAF_EDGE as f64 * settings.voxel_size());
+    let (half, reach) = (0.5 * sheet.thickness, band + 0.5 * sheet.thickness);
+    let mut negated = Layers::new(to_f32(band), tag);
+    let edits: Vec<Edit> = origins.iter().copied().map(Edit::Activate).collect();
+    negated.edit(&edits)?;
+    if let (Sources::On(sources), Tag::On(number)) = (&mut negated.sources, tag) {
+        sources.par_update_leaves(|_, _, out| -> Result<(), EvalError> {
+            out.fill(number);
+            Ok(())
+        })?;
+    }
+    negated.sdf.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
+        for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
+            let d = nearest.distance(settings.centre(v), reach) - half;
+            *value = to_f32(-d.clamp(-band, band));
+        }
+        Ok(())
+    })?;
+    csg::difference(body, &negated)
+}
+
+/// The origins of `t`'s leaves and tiles, all leaf-sized; none if it has neither.
+fn regions_of(t: &Topology) -> Result<Option<Vec<Coord>>, EvalError> {
+    let mut origins: Vec<Coord> = Vec::with_capacity(t.leaf_count() + t.tile_count());
+    for n in t.leaf_numbers() {
+        origins.push(t.leaf_origin(n)?);
+    }
+    for n in t.tile_numbers() {
+        origins.push(t.tile(n)?.1);
+    }
+    Ok(if origins.is_empty() { None } else { Some(origins) })
+}
+
+/// g turned by `rotation`, rasterized with a leaf at every leaf-sized region of the box of
+/// `origins`' regions grown by the sheet's margin, as an SDF to mesh.
+fn mid_surface(
+    node: NodeId,
+    origins: &[Coord],
+    sheet: Sheet,
+    rotation: Rotation,
+    settings: &Settings,
+) -> Result<Sdf, EvalError> {
+    let (h, band) = (settings.voxel_size(), settings.band_width());
+    let steps = (sheet.margin(settings) / (LEAF_EDGE as f64 * h)).ceil();
+    #[expect(clippy::cast_possible_truncation, reason = "a margin of a few leaves")]
+    let grow = steps as i64 * LEAF_EDGE;
+    let (mut lo, mut hi) = ([i64::MAX; 3], [i64::MIN; 3]);
+    for o in origins {
+        for axis in 0..3 {
+            lo[axis] = lo[axis].min(i64::from(o[axis]) - grow);
+            hi[axis] = hi[axis].max(i64::from(o[axis]) + grow);
+        }
+    }
+    let mut edits = Vec::new();
+    for z in (lo[2]..=hi[2]).step_by(8) {
+        for y in (lo[1]..=hi[1]).step_by(8) {
+            for x in (lo[0]..=hi[0]).step_by(8) {
+                let origin = region_origin([x, y, z]).ok_or(EvalError::OutOfRange { node })?;
+                edits.push(Edit::Activate(origin));
+            }
+        }
+    }
+    let mut grid = Grid::new(to_f32(band));
+    grid.edit(|e| apply(e, &edits))?;
+    let k = TAU / sheet.period;
+    grid.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
+        for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
+            let g = sheet.field(rotation.invert(settings.centre(v))) / (k * SCALE);
+            *value = to_f32(g.clamp(-band, band));
+        }
+        Ok(())
+    })?;
+    Ok(Sdf { grid, meta: settings.meta(BTreeMap::new())?, hermite: None })
+}
+
+/// The box of g's leaves for a solid within `body`, the turned box of the shapes it
+/// reaches: `body` grown by the sheet's margin, to count before anything is allocated.
+pub(crate) fn mesh_bounds(body: &Bounds, sheet: Sheet, settings: &Settings) -> Bounds {
+    let m = sheet.margin(settings) + LEAF_EDGE as f64 * settings.voxel_size();
+    Bounds { lo: body.lo.map(|c| c - m), hi: body.hi.map(|c| c + m) }
+}

@@ -19,7 +19,7 @@ use crate::graph::{Graph, NodeId};
 use crate::law::Law;
 use crate::node::{
     CircularPattern, Cylinder, Difference, Extrusion, MeridionalMap, Node, OnMap, Profile,
-    Revolution, Ruled, Scroll, Thickening, Union,
+    Revolution, Ruled, Scroll, Thickening, Tpms, TpmsKind, Union,
 };
 use crate::scalar::{Formula, Parameter, Value};
 use crate::template::Composite;
@@ -149,7 +149,8 @@ fn within(document: &Document, limits: &ReadLimits) -> Result<(), GraphError> {
             | Entry::Parameter { .. }
             | Entry::Formula { .. }
             | Entry::Composite { .. }
-            | Entry::Difference { .. } => {}
+            | Entry::Difference { .. }
+            | Entry::Tpms { .. } => {}
         }
     }
     Ok(())
@@ -211,6 +212,9 @@ fn node(entry: Entry, id: NodeId) -> Result<Node, GraphError> {
             ))
         }
         Entry::Difference { from, minus } => Node::Difference(Difference::new(at(from), at(minus))),
+        Entry::Tpms { kind, body, period, thickness } => {
+            Node::Tpms(Tpms::new(kind.read(), at(body), value(period), value(thickness)))
+        }
         Entry::Extrusion { profile: p, z_min, z_max } => {
             Node::Extrusion(Extrusion::of(read_profile(p), value(z_min), value(z_max)))
         }
@@ -329,6 +333,39 @@ enum Entry {
         to: ValueEntry,
         lipschitz: ValueEntry,
     },
+    Tpms {
+        kind: TpmsKindEntry,
+        body: u32,
+        period: ValueEntry,
+        thickness: ValueEntry,
+    },
+}
+
+/// A TPMS's surface as written.
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+enum TpmsKindEntry {
+    Gyroid,
+    SchwarzP,
+    Diamond,
+}
+
+impl TpmsKindEntry {
+    const fn of(kind: TpmsKind) -> Self {
+        match kind {
+            TpmsKind::Gyroid => Self::Gyroid,
+            TpmsKind::SchwarzP => Self::SchwarzP,
+            TpmsKind::Diamond => Self::Diamond,
+        }
+    }
+
+    const fn read(self) -> TpmsKind {
+        match self {
+            Self::Gyroid => TpmsKind::Gyroid,
+            Self::SchwarzP => TpmsKind::SchwarzP,
+            Self::Diamond => TpmsKind::Diamond,
+        }
+    }
 }
 
 /// A profile as written: its polygon, or its curve's canonical number.
@@ -508,6 +545,12 @@ fn entry(node: &Node, number: &BTreeMap<NodeId, u32>) -> Result<Entry, GraphErro
         Node::Difference(d) => {
             Entry::Difference { from: n.id(&d.from())?, minus: n.id(&d.minus())? }
         }
+        Node::Tpms(t) => Entry::Tpms {
+            kind: TpmsKindEntry::of(t.kind()),
+            body: n.id(&t.body())?,
+            period: n.value(t.period())?,
+            thickness: n.value(t.thickness())?,
+        },
         Node::Extrusion(e) => Entry::Extrusion {
             profile: n.profile(e.profile())?,
             z_min: n.value(e.z_min())?,

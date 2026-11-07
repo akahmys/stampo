@@ -122,6 +122,13 @@ pub enum EvalError {
         /// The edge's axis.
         axis: usize,
     },
+    /// Hermite data was asked of a graph holding a TPMS, whose sheet is valued from its
+    /// surface's mesh and has no field at a point to find crossings with (ADR-0033).
+    #[error("node {node}: a TPMS has no Hermite data")]
+    NoHermite {
+        /// The TPMS's node.
+        node: NodeId,
+    },
     /// brodo refused the Hermite data made: a rule it breaks, where, and brodo's words.
     #[error("brodo refused the Hermite data: {reason}")]
     HermiteRefused {

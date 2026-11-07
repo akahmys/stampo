@@ -228,14 +228,14 @@ fn prune(grid: &mut brodo::grid::Grid<f32>, band: f64) -> Result<(), EvalError> 
 }
 
 /// The nearest triangle of a mesh, its triangles binned in cubes.
-struct Nearest<'a> {
+pub(crate) struct Nearest<'a> {
     mesh: &'a Mesh,
     cell: f64,
     bins: BTreeMap<[i64; 3], Vec<u32>>,
 }
 
 impl<'a> Nearest<'a> {
-    fn new(mesh: &'a Mesh, cell: f64) -> Self {
+    pub(crate) fn new(mesh: &'a Mesh, cell: f64) -> Self {
         let mut bins: BTreeMap<[i64; 3], Vec<u32>> = BTreeMap::new();
         for (t, tri) in (0_u32..).zip(&mesh.triangles) {
             let p = tri.map(|i| mesh.vertices[i as usize]);
@@ -253,7 +253,7 @@ impl<'a> Nearest<'a> {
     }
 
     /// The distance from `p` to the nearest triangle, or `cap` if none lies nearer.
-    fn distance(&self, p: [f64; 3], cap: f64) -> f64 {
+    pub(crate) fn distance(&self, p: [f64; 3], cap: f64) -> f64 {
         let home = p.map(|x| bin(x, self.cell));
         let mut best = cap * cap;
         let rings = (cap / self.cell).ceil() + 1.0;

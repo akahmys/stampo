@@ -9,7 +9,19 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q10's spike (`spikes/q10-tpms`): the gyroid, Schwarz P and the diamond, sheets
+- **Done**: TPMS sheets cut by a solid, the first of three units (ADR-0033, amended): a
+  node `Tpms` (the gyroid, Schwarz P, the diamond), its sheet the distance to the
+  `surface_nets` mesh of g = f(kp)/(k√3) less T/2, every region of the solid's box grown
+  by the band, T/2 and a leaf a leaf of g, max with the solid; Hermite data refused
+  (`EvalError::NoHermite`), `stampino-brep` refusing it at run time. In a cube of 10 mm at
+  0.5 mm, against the distance to the analytic surface by projection, the walls of the
+  three at 1 mm, Schwarz P at 2 mm and at 4 mm of period 20 mm, and their values in the
+  band, lie within 0.06 mm; seven breaks each fail their test (`break_once.py`). The plan
+  had the margin's removal fail on a wall at period 10 mm; no value there changes without
+  it, up to 8 mm thick, so the case of period 20 mm, which it fails, was added. Its three
+  tests take 7.64 s and 33 MB in the dev profile (`scripts/audit/timed.py`, load 1.62 at
+  the start, 2026-11-07).
+  Before it, Q10's spike (`spikes/q10-tpms`): the gyroid, Schwarz P and the diamond, sheets
   of 1 and 2 mm at a period of 10 mm and a voxel of 0.5 mm, made three ways against meshes
   at a quarter of the voxel. Only the distance to the mid-surface's mesh less T/2 gives the
   wall its thickness, half of it within 0.463 to 0.543 mm of 0.500 at T = 1; the field
@@ -366,7 +378,8 @@ History is in git.
 - **Next**, in this order, set by the owner (2026-11-02, the first 2026-11-05); each unit planned and approved
   on its own (PLANNING.md §5):
   1. M3, chosen by the owner then from M3 and later (§2): TPMS with the representability
-     flags (ADR-0013), offset and smoothing done (ADR-0032).
+     flags (ADR-0013), offset and smoothing done (ADR-0032). The TPMS node is done; next
+     the representability type (U2), then TPMS's Hermite data (U3, ADR-0020).
   The rest of the unresolved problems are watched, not worked: no case of a field past the
   band's bound is built, the golden images need a Linux machine, arris's refusal of
   crossing solids is arris's, and a graph's unit is ADR-0019's decision. The fusion is in
@@ -454,7 +467,10 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 2 (at most 5)
+  - Corrected by measurement: the TPMS plan had a test catch g's grid without its margin
+    by a false wall at a period of 10 mm; the solid's own leaves reach past the mesh's
+    reach there, and only a period of 20 mm showed the break (2026-11-07).
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 

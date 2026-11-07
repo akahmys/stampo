@@ -65,6 +65,8 @@ pub enum Node {
     Difference(Difference),
     /// A plane profile turned about z through an angle, moved and scaled as it turns.
     Scroll(Scroll),
+    /// A sheet of a triply periodic minimal surface, cut by a solid (ADR-0033).
+    Tpms(Tpms),
 }
 
 impl Node {
@@ -83,6 +85,7 @@ impl Node {
             Self::Composite(composite) => composite.check(id),
             Self::Difference(_) => Ok(()),
             Self::Scroll(scroll) => scroll.check(id, number),
+            Self::Tpms(tpms) => tpms.check(id, number),
             Self::Curve(curve) => curve.check(id),
             Self::Law(law) => law.check(id),
             Self::MeridionalMap(map) => check_operands(id, &map.meridian),
@@ -111,7 +114,8 @@ impl Node {
             | Self::Thickening(_)
             | Self::Composite(_)
             | Self::Difference(_)
-            | Self::Scroll(_) => None,
+            | Self::Scroll(_)
+            | Self::Tpms(_) => None,
         }
     }
 
@@ -127,7 +131,8 @@ impl Node {
             | Self::Thickening(_)
             | Self::Composite(_)
             | Self::Difference(_)
-            | Self::Scroll(_) => Kind::Solid,
+            | Self::Scroll(_)
+            | Self::Tpms(_) => Kind::Solid,
             Self::Curve(_) => Kind::Curve,
             Self::Law(_) => Kind::Law,
             Self::MeridionalMap(_) => Kind::Map,
@@ -145,7 +150,7 @@ impl Node {
             Self::Extrusion(Extrusion { profile: Profile::Curve(_), .. }) if place == 0 => {
                 Kind::Curve
             }
-            Self::CircularPattern(_) if place == 0 => Kind::Solid,
+            Self::CircularPattern(_) | Self::Tpms(_) if place == 0 => Kind::Solid,
             Self::Scroll(s) => s.operand_kind(place),
             Self::Composite(c) if place + 1 == c.operands().len() => Kind::Solid,
             Self::Thickening(_) if place >= 2 => Kind::Scalar,
@@ -154,7 +159,8 @@ impl Node {
             | Self::CircularPattern(_)
             | Self::Formula(_)
             | Self::Parameter(_)
-            | Self::Composite(_) => Kind::Scalar,
+            | Self::Composite(_)
+            | Self::Tpms(_) => Kind::Scalar,
             Self::Revolution(_) | Self::MeridionalMap(_) => Kind::Curve,
             Self::Ruled(_) => Kind::Path,
             Self::Thickening(_) => {
@@ -201,7 +207,8 @@ impl Node {
             | Self::Parameter(_)
             | Self::Formula(_)
             | Self::Difference(_)
-            | Self::Scroll(_) => return Ok(()),
+            | Self::Scroll(_)
+            | Self::Tpms(_) => return Ok(()),
             Self::Composite(composite) => {
                 for operand in composite.parameters() {
                     if !matches!(get(*operand), Some(Self::Parameter(_))) {
@@ -247,6 +254,7 @@ impl Node {
             Self::Formula(formula) => formula.operands().to_vec(),
             Self::Composite(composite) => composite.operands().to_vec(),
             Self::Difference(difference) => difference.operands.to_vec(),
+            Self::Tpms(tpms) => tpms.body.to_vec(),
             Self::Scroll(scroll) => {
                 let mut out = match scroll.profile {
                     Profile::Curve(c) => vec![c],
@@ -262,6 +270,7 @@ impl Node {
             Self::CircularPattern(p) => scalars(&[p.count]),
             Self::Thickening(t) => scalars(&[t.lipschitz]),
             Self::Scroll(s) => scalars(&[s.centre_z, s.from, s.to, s.lipschitz]),
+            Self::Tpms(t) => scalars(&[t.period, t.thickness]),
             Self::Union(_)
             | Self::Revolution(_)
             | Self::Curve(_)
@@ -531,6 +540,84 @@ impl Scroll {
         }
         if lipschitz < 1.0 {
             return Err(invalid("lipschitz", Requirement::AtLeastOne));
+        }
+        Ok(())
+    }
+}
+
+/// Which triply periodic minimal surface a [`Tpms`] is a sheet of: its field f at
+/// q = 2π p / period, whose zero set is the surface.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TpmsKind {
+    /// Schoen's gyroid: sin qx cos qy + sin qy cos qz + sin qz cos qx.
+    Gyroid,
+    /// Schwarz's P surface: cos qx + cos qy + cos qz.
+    SchwarzP,
+    /// Schwarz's D surface, the diamond: sin qx sin qy sin qz + sin qx cos qy cos qz
+    /// + cos qx sin qy cos qz + cos qx cos qy sin qz.
+    Diamond,
+}
+
+/// A sheet `thickness` thick about a triply periodic minimal surface of `period`, its
+/// lattice on the origin, cut by the solid `body`: its signed distance the larger of
+/// `body`'s and the sheet's, the distance to the surface less half the thickness
+/// (ADR-0033). Its parameters are checked as their values come to: finite and positive.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Tpms {
+    kind: TpmsKind,
+    body: [NodeId; 1],
+    period: Value,
+    thickness: Value,
+}
+
+impl Tpms {
+    /// A sheet of `kind`, of `period` and `thickness`, cut by `body`; not yet checked.
+    #[must_use]
+    pub fn new(
+        kind: TpmsKind,
+        body: NodeId,
+        period: impl Into<Value>,
+        thickness: impl Into<Value>,
+    ) -> Self {
+        Self { kind, body: [body], period: period.into(), thickness: thickness.into() }
+    }
+
+    /// The surface.
+    #[must_use]
+    pub const fn kind(&self) -> TpmsKind {
+        self.kind
+    }
+
+    /// The solid that cuts the sheet.
+    #[must_use]
+    pub const fn body(&self) -> NodeId {
+        let [body] = self.body;
+        body
+    }
+
+    /// The period, along each axis.
+    #[must_use]
+    pub const fn period(&self) -> Value {
+        self.period
+    }
+
+    /// The sheet's thickness.
+    #[must_use]
+    pub const fn thickness(&self) -> Value {
+        self.thickness
+    }
+
+    fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
+        let invalid =
+            |parameter, requirement| GraphError::InvalidParameter { node, parameter, requirement };
+        for (parameter, value) in [("period", self.period), ("thickness", self.thickness)] {
+            let value = number(value)?;
+            if !value.is_finite() {
+                return Err(invalid(parameter, Requirement::Finite));
+            }
+            if value <= 0.0 {
+                return Err(invalid(parameter, Requirement::Positive));
+            }
         }
         Ok(())
     }

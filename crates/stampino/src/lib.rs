@@ -43,6 +43,7 @@ pub mod source;
 pub mod stl;
 pub mod surface;
 pub mod thickness;
+mod tpms;
 mod transform;
 pub mod unit;
 
@@ -63,7 +64,7 @@ use brodo::grid::Grid;
 use brodo::meta::GridMeta;
 use stampino_param::{
     CircularPattern, Curve, FORMAT, Graph, GraphError, Kind, Law, Node, NodeId, Profile,
-    Thickening, graph_hash,
+    Thickening, Tpms, graph_hash,
 };
 
 use crate::layers::{Layers, Tag};
@@ -179,6 +180,10 @@ pub(crate) fn layers(
                 let from = take(&mut grids, &mut uses, (d.from(), bits))?;
                 csg::difference(from, &take(&mut grids, &mut uses, (d.minus(), bits))?)?
             }
+            Node::Tpms(t) => {
+                let body = take(&mut grids, &mut uses, (t.body(), bits))?;
+                tpms::cut(id, body, (sheet(graph, t)?, angle), settings, tag)?
+            }
         };
         grids.insert((id, bits), grid);
     }
@@ -210,6 +215,7 @@ fn tag(
         | Node::Revolution(_)
         | Node::Thickening(_)
         | Node::Scroll(_)
+        | Node::Tpms(_)
             if sourced =>
         {
             table.push(instance);
@@ -219,8 +225,15 @@ fn tag(
         | Node::Extrusion(_)
         | Node::Revolution(_)
         | Node::Thickening(_)
-        | Node::Scroll(_) => Ok(Tag::Off),
+        | Node::Scroll(_)
+        | Node::Tpms(_) => Ok(Tag::Off),
     }
+}
+
+/// A TPMS's parameters, as `graph`'s values come to.
+fn sheet(graph: &Graph, t: &Tpms) -> Result<tpms::Sheet, EvalError> {
+    let (period, thickness) = (graph.number(t.period())?, graph.number(t.thickness())?);
+    Ok(tpms::Sheet { kind: t.kind(), period, thickness })
 }
 
 /// The instances a node turned by `angle` is the union of: its operands at the same angle,
@@ -245,6 +258,7 @@ fn parts(graph: &Graph, id: NodeId, node: &Node, angle: f64) -> Result<Vec<Insta
             operands.filter(|part| seen.insert(*part)).collect()
         }
         Node::Difference(d) => vec![(d.from(), angle.to_bits()), (d.minus(), angle.to_bits())],
+        Node::Tpms(t) => vec![(t.body(), angle.to_bits())],
         Node::Composite(composite) => {
             vec![(composite.root().ok_or(GraphError::UnknownNode(id))?, angle.to_bits())]
         }
@@ -333,17 +347,58 @@ fn within_budget(
             let count = paths.entry(part).or_insert(0);
             *count = count.saturating_add(through);
         }
-        let Some(bounds) = shape_bounds(node, graph, settings)? else {
-            continue;
+        let shape = if let Node::Tpms(t) = node {
+            // g's leaves in the box of the body's shapes grown, and the sheet's leaves at
+            // the body's regions, at most as many as the box holds.
+            let Some(body) = reached_bounds(graph, (t.body(), bits), settings)? else {
+                continue;
+            };
+            let mesh = tpms::mesh_bounds(&body, sheet(graph, t)?, settings);
+            let leaves = raster::region_count(id, &mesh, settings)?;
+            leaves.saturating_add(raster::region_count(id, &body, settings)?)
+        } else {
+            let Some(bounds) = shape_bounds(node, graph, settings)? else {
+                continue;
+            };
+            let turned = Rotation::about_z(f64::from_bits(bits)).bounds(&bounds);
+            raster::region_count(id, &turned, settings)?
         };
-        let turned = Rotation::about_z(f64::from_bits(bits)).bounds(&bounds);
-        let shape = raster::region_count(id, &turned, settings)?;
         regions = regions.saturating_add(shape.saturating_mul(through));
         if regions > settings.max_regions() {
             return Err(EvalError::OverBudget { node: id, regions, most: settings.max_regions() });
         }
     }
     Ok(())
+}
+
+/// The box holding every shape `instance` reaches, each turned as it is reached; none if it
+/// reaches none. Walked with a stack, each instance once.
+fn reached_bounds(
+    graph: &Graph,
+    instance: Instance,
+    settings: &Settings,
+) -> Result<Option<raster::Bounds>, EvalError> {
+    let (mut out, mut seen, mut stack): (Option<raster::Bounds>, _, _) =
+        (None, BTreeSet::from([instance]), vec![instance]);
+    while let Some((id, bits)) = stack.pop() {
+        let (node, angle) = (graph.get(id)?, f64::from_bits(bits));
+        if let Some(bounds) = shape_bounds(node, graph, settings)? {
+            let turned = Rotation::about_z(angle).bounds(&bounds);
+            out = Some(match out {
+                None => turned,
+                Some(b) => raster::Bounds {
+                    lo: [0, 1, 2].map(|a| b.lo[a].min(turned.lo[a])),
+                    hi: [0, 1, 2].map(|a| b.hi[a].max(turned.hi[a])),
+                },
+            });
+        }
+        for part in parts(graph, id, node, angle)? {
+            if seen.insert(part) {
+                stack.push(part);
+            }
+        }
+    }
+    Ok(out)
 }
 
 /// The box outside which a shape's distance is at least the band's half-width, unturned;
@@ -393,7 +448,8 @@ fn shape_bounds(
         | Node::Parameter(_)
         | Node::Formula(_)
         | Node::Composite(_)
-        | Node::Difference(_) => return Ok(None),
+        | Node::Difference(_)
+        | Node::Tpms(_) => return Ok(None),
     };
     Ok(Some(raster::Bounds {
         lo: [lo[0] - band, lo[1] - band, z_min - band],
@@ -752,6 +808,8 @@ pub(crate) fn shape_field<'g>(
         | Node::Formula(_)
         | Node::Composite(_)
         | Node::Difference(_) => return Err(EvalError::NotASolid { node: id }),
+        // A sheet is valued from its surface's mesh, which no point's field holds.
+        Node::Tpms(_) => return Err(EvalError::NoHermite { node: id }),
     })
 }
 
