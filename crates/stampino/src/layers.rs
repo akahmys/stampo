@@ -9,7 +9,7 @@
 use brodo::error::TreeError;
 use brodo::field::Value;
 use brodo::grid::Grid;
-use brodo::topology::{Location, TopologyEditor};
+use brodo::topology::{Location, Topology, TopologyEditor};
 use brodo::tree::{Coord, TileLevel};
 
 use crate::error::EvalError;
@@ -27,6 +27,18 @@ pub(crate) fn region_origin(o: [i64; 3]) -> Option<Coord> {
         *c = i32::try_from(o).ok().filter(|c| c.checked_add(7).is_some())?;
     }
     Some(out)
+}
+
+/// The origins of a topology's leaves, then of its tiles, each in its numbering's order.
+pub(crate) fn origins(t: &Topology) -> Result<Vec<Coord>, EvalError> {
+    let mut out: Vec<Coord> = Vec::with_capacity(t.leaf_count() + t.tile_count());
+    for n in t.leaf_numbers() {
+        out.push(t.leaf_origin(n)?);
+    }
+    for n in t.tile_numbers() {
+        out.push(t.tile(n)?.1);
+    }
+    Ok(out)
 }
 
 /// A value as the grid's `f32`.

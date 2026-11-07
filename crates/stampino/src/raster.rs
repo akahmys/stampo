@@ -82,9 +82,9 @@ fn fill(grid: &mut Grid<u32>, value: u32) -> Result<(), EvalError> {
 }
 
 /// The centre of the leaf-sized region at `origin`, in world coordinates: the mean of its
-/// voxels' centres, (origin + 4)·h.
+/// voxels' centres, (origin + 4)·h, 4 being half a leaf's edge.
 fn region_centre(settings: &Settings, origin: Coord) -> [f64; 3] {
-    origin.map(|o| (f64::from(o) + 4.0) * settings.voxel_size())
+    origin.map(|o| (f64::from(o) + LEAF_EDGE as f64 / 2.0) * settings.voxel_size())
 }
 
 /// How many leaf-sized regions hold a voxel centre in `bounds`: what rasterizing `bounds`

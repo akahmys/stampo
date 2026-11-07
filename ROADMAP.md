@@ -9,18 +9,18 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the audit's shared module, the fourth of five units of refactoring
-  (ADR-0034): `scripts/audit/common.py` holds the tree's root, the walk over its text files
-  and the pattern for Japanese text, which ten scripts and two hooks wrote apart;
-  `source.py`, `provenance.py` and the gate take the tools from `TOOLS`; the gate's two
-  runs of clippy for rules 2 and 3 are its function `warned`. Each script's output is the
-  same before and after, and the old and new walks give the same files.
+- **Done**: `stampino`'s `lib.rs` split by job, the last of five units of refactoring
+  (PLANNING.md §7): the instances a root reaches, their uses and the budget are
+  `instance.rs`; the boxes a shape's band lies in, `bounds.rs`; each shape's field,
+  `field.rs`; `lib.rs`, 895 lines, keeps the entry points and rasterizing, in 264. The
+  code moved is the same but for `pub(crate)` and two signatures rustfmt wraps. The origins
+  of a topology's leaves and tiles, walked alike in `offset.rs` and `tpms.rs`, are
+  `layers::origins`; a region's centre takes half a leaf's edge from `LEAF_EDGE`. Tests
+  unchanged.
 - **Next**, in this order, set by the owner (2026-11-08); each unit planned and approved
   on its own (PLANNING.md §5):
-  1. The last unit of refactoring: `stampino`'s `lib.rs` split by job, with small helpers.
-     No behaviour changes.
-  2. The twenty-second retrospective (PLANNING.md §7).
-  3. What comes next from M3 and later (§2), the owner's to choose.
+  1. The twenty-second retrospective (PLANNING.md §7).
+  2. What comes next from M3 and later (§2), the owner's to choose.
   The unresolved problems below are watched, not worked. The fusion is in no version yet:
   V2 raises MINOR only as a milestone closes.
 - **brodo** (checked 2026-11-08): pinned at its tag v0.7.0, commit `4ad81fb`, the pin held
@@ -66,7 +66,7 @@ History is in git.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - Check found passing without checking: nothing held §1 a snapshot, and its Done entry
     grew to 394 lines, 52 units chained by "Before it," (2026-11-08).
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 

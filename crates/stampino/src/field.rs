@@ -1,0 +1,395 @@
+//! Each shape's field in its own frame, shared by rasterizing and by the field at a point
+//! (ADR-0020).
+
+use std::collections::BTreeMap;
+
+use stampino_param::{Curve, Graph, Kind, Law, Node, NodeId, Profile, Thickening};
+
+use crate::error::EvalError;
+use crate::scalar::Dual;
+use crate::surface::Ruled;
+use crate::{Scalar, curve, law, path, scroll, sdf, tpms};
+
+/// A shape's field in its own frame, unturned: the one both rasterizing and evaluating at a
+/// point use (ADR-0020).
+pub(crate) enum ShapeField<'g> {
+    /// A signed distance in closed form.
+    Closed(Closed<'g>),
+    /// A closed curve extruded or turned, its distance by the curve's nearest point.
+    Profiled(Profiled<'g>),
+    /// A thickening's field, changing faster than the distance (ADR-0028).
+    Thickened(Box<Thickened<'g>>),
+    /// A scroll's field, changing faster than the distance (ADR-0028).
+    Scrolled(Box<scroll::Scrolled<'g>>),
+    /// A TPMS sheet's field, from the mesh its voxels were valued from (ADR-0020).
+    Sheet(Box<tpms::SheetField>),
+}
+
+/// A thickening ready to evaluate: its field d − τ(t*)/2, d the distance to the surface and
+/// t* its nearest point's t, and its declared Lipschitz constant (ADR-0028).
+pub(crate) struct Thickened<'g> {
+    surface: Ruled<'g>,
+    law: &'g Law,
+    lipschitz: f64,
+}
+
+impl Thickened<'_> {
+    const SEARCH: curve::Search = curve::Search::DEFAULT;
+
+    /// The field at `p`.
+    fn at(&self, p: [f64; 3]) -> Result<f64, EvalError> {
+        let near = self.surface.nearest(p, &Self::SEARCH)?;
+        Ok(near.distance - 0.5 * law::value::<f64>(self.law, near.t)?)
+    }
+
+    /// The face deciding at `p` (ADR-0020): the surface's side `p` lies on, `side +` along
+    /// S_s × S_t, `side −` against it, where its nearest point is within the surface; where
+    /// that point is on its edge, the edge, `edge s0`, `edge s1`, `edge t0` or `edge t1`.
+    /// Its normal is not had here: NaN.
+    fn face(&self, p: [f64; 3]) -> Result<Face, EvalError> {
+        let near = self.surface.nearest(p, &Self::SEARCH)?;
+        let (ordinal, name) = match (near.s, near.t) {
+            (s, _) if s <= 0.0 => (2, "edge s0"),
+            (s, _) if s >= 1.0 => (3, "edge s1"),
+            (_, t) if t <= 0.0 => (4, "edge t0"),
+            (_, t) if t >= 1.0 => (5, "edge t1"),
+            (s, t) => {
+                let n = self.surface.normal(s, t)?;
+                let side: f64 = (0..3).map(|i| (p[i] - near.point[i]) * n[i]).sum();
+                if side >= 0.0 { (0, "side +") } else { (1, "side −") }
+            }
+        };
+        Ok(Face { ordinal, name: name.to_owned(), normal: [f64::NAN; 3] })
+    }
+}
+
+/// A signed distance in closed form, generic over the scalar (ARCHITECTURE.md §4.5).
+pub(crate) enum Closed<'g> {
+    /// The cylinder of `radius` on the z axis, z in `z`.
+    Cylinder { radius: f64, z: [f64; 2] },
+    /// The extrusion of `polygon`, z in `z`.
+    Extrusion { polygon: &'g [[f64; 2]], z: [f64; 2] },
+    /// The full turn about z of `polygon`, in the (ρ, z) half-plane.
+    Revolution { polygon: &'g [[f64; 2]] },
+}
+
+impl Closed<'_> {
+    /// The signed distance at `p`.
+    pub(crate) fn at<T: Scalar>(&self, p: [T; 3]) -> T {
+        match *self {
+            Self::Cylinder { radius, z: [lo, hi] } => {
+                sdf::cylinder(p, T::from_f64(radius), T::from_f64(lo), T::from_f64(hi))
+            }
+            Self::Extrusion { polygon, z: [lo, hi] } => {
+                sdf::extrusion(p, polygon, T::from_f64(lo), T::from_f64(hi))
+            }
+            Self::Revolution { polygon } => sdf::revolution(p, polygon),
+        }
+    }
+
+    /// The face that decides the distance at `p`, and its outward normal there, by hand
+    /// (ADR-0020): the side or an end of a cylinder or an extrusion, whichever of the
+    /// distances in the plane and along z is the larger, the side on a tie; the polygon's
+    /// nearest edge, or a revolution's nearest edge off the axis. None for a revolution
+    /// with no edge off the axis.
+    pub(crate) fn face(&self, [x, y, z]: [f64; 3]) -> Option<Face> {
+        let end = |count: usize, range: [f64; 2]| end_face(count, range, z);
+        Some(match *self {
+            Self::Cylinder { radius, z: range } => {
+                let rho = x.hypot(y);
+                if rho - radius >= sdf::axial(z, range[0], range[1]) {
+                    let normal = if rho > 0.0 { [x / rho, y / rho, 0.0] } else { [1.0, 0.0, 0.0] };
+                    Face { ordinal: 0, name: "side".to_owned(), normal }
+                } else {
+                    end(1, range)
+                }
+            }
+            Self::Extrusion { polygon, z: range } => {
+                if sdf::polygon([x, y], polygon) >= sdf::axial(z, range[0], range[1]) {
+                    let (k, t) = sdf::nearest_edge([x, y], polygon, |_, _| true)?;
+                    let [nx, ny] = sdf::outward_normal(polygon, k, t);
+                    Face { ordinal: k, name: format!("side {k}"), normal: [nx, ny, 0.0] }
+                } else {
+                    end(polygon.len(), range)
+                }
+            }
+            Self::Revolution { polygon } => {
+                let rho = x.hypot(y);
+                let (k, t) = sdf::nearest_edge([rho, z], polygon, sdf::off_axis)?;
+                let [n_rho, nz] = sdf::outward_normal(polygon, k, t);
+                let [cx, cy] = if rho > 0.0 { [x / rho, y / rho] } else { [1.0, 0.0] };
+                Face { ordinal: k, name: format!("edge {k}"), normal: [n_rho * cx, n_rho * cy, nz] }
+            }
+        })
+    }
+
+    /// The kind of node, as a group's name gives it.
+    pub(crate) const fn kind(&self) -> &'static str {
+        match self {
+            Self::Cylinder { .. } => "cylinder",
+            Self::Extrusion { .. } => "extrusion",
+            Self::Revolution { .. } => "revolution",
+        }
+    }
+}
+
+/// An extrusion's end nearer `z` in `range`, numbered after its `count` sides: its bottom,
+/// then its top.
+fn end_face(count: usize, [lo, hi]: [f64; 2], z: f64) -> Face {
+    let top = z >= 0.5 * (lo + hi);
+    let ordinal = if top { count + 1 } else { count };
+    let (name, normal) = if top { ("top", 1.0) } else { ("bottom", -1.0) };
+    Face { ordinal, name: name.to_owned(), normal: [0.0, 0.0, normal] }
+}
+
+/// A closed curve extruded along z, from `z`'s first to its second, or turned about z in the
+/// (ρ, z) half-plane where `z` is none: its distance in the plane by the curve's nearest
+/// point, the sign by its pseudo-normal (`curve::signed_distance`).
+pub(crate) struct Profiled<'g> {
+    curve: &'g Curve,
+    turn: f64,
+    z: Option<[f64; 2]>,
+    /// Distances in the plane already found: a column of voxels, or voxels at one (ρ, z) by
+    /// the lattice's symmetries, share one.
+    memo: Memo,
+}
+
+impl Profiled<'_> {
+    const SEARCH: curve::Search = curve::Search::DEFAULT;
+
+    /// The point of the curve's plane `p` lies on: (x, y) for an extrusion, (ρ, z) for a
+    /// revolution.
+    fn plane(&self, [x, y, z]: [f64; 3]) -> [f64; 2] {
+        if self.z.is_some() { [x, y] } else { [x.hypot(y), z] }
+    }
+
+    /// A vector of the curve's plane at `p`, in space: as it is for an extrusion, turned
+    /// into `p`'s half-plane for a revolution.
+    fn lift(&self, [a, b]: [f64; 2], [x, y, _]: [f64; 3]) -> [f64; 3] {
+        if self.z.is_some() {
+            return [a, b, 0.0];
+        }
+        let rho = x.hypot(y);
+        if rho > 0.0 { [a * x / rho, a * y / rho, b] } else { [a, 0.0, b] }
+    }
+
+    /// The signed distance at `p`.
+    fn at(&self, p: [f64; 3]) -> Result<f64, EvalError> {
+        let q = self.plane(p);
+        let find = || curve::signed_distance(self.curve, q, self.turn, &Self::SEARCH);
+        let d = self.memo.get(q, find)?;
+        Ok(self.z.map_or(d, |[lo, hi]| sdf::extruded(d, p[2], lo, hi)))
+    }
+
+    /// The signed distance at `p` and its gradient: in the plane the curve's outward normal
+    /// at its nearest point, the distance's gradient where that point is smooth; the
+    /// derivative through the moving point, which the search finds only within its
+    /// tolerance, points nowhere at a crossing (ADR-0020).
+    fn dual(&self, p: [f64; 3]) -> Result<Dual, EvalError> {
+        let foot = curve::outward(self.curve, self.plane(p), self.turn, &Self::SEARCH)?;
+        let d = Dual { value: foot.distance, gradient: self.lift(foot.normal, p) };
+        Ok(self.z.map_or(d, |[lo, hi]| {
+            let z = Dual::variable(p[2], 2);
+            sdf::extruded(d, z, Dual::from_f64(lo), Dual::from_f64(hi))
+        }))
+    }
+
+    /// The face deciding at `p`: an extrusion's side by the span of the curve's nearest
+    /// point, or its end, as a polygon's; a revolution's edge by that span.
+    fn face(&self, p: [f64; 3]) -> Result<Face, EvalError> {
+        let foot = curve::outward(self.curve, self.plane(p), self.turn, &Self::SEARCH)?;
+        let k = foot.span;
+        let normal = self.lift(foot.normal, p);
+        let side = |name: &str| Face { ordinal: k, name: format!("{name} {k}"), normal };
+        Ok(match self.z {
+            Some([lo, hi]) if foot.distance < sdf::axial(p[2], lo, hi) => {
+                end_face(curve::spans(self.curve), [lo, hi], p[2])
+            }
+            Some(_) => side("side"),
+            None => side("edge"),
+        })
+    }
+
+    /// The kind of node, as a group's name gives it.
+    const fn kind(&self) -> &'static str {
+        if self.z.is_some() { "extrusion" } else { "revolution" }
+    }
+}
+
+/// A face of a shape in closed form: its number among the shape's faces, its name, and
+/// its outward unit normal at a point, in the shape's frame.
+pub(crate) struct Face {
+    /// Its number: a cylinder's side 0, bottom 1, top 2; an extrusion's sides by their
+    /// edges, then its bottom and top; a revolution's edges.
+    pub(crate) ordinal: usize,
+    /// Its name within its shape.
+    pub(crate) name: String,
+    /// Its outward unit normal.
+    pub(crate) normal: [f64; 3],
+}
+
+impl ShapeField<'_> {
+    /// The field at `p`, in the shape's frame.
+    pub(crate) fn at(&self, p: [f64; 3]) -> Result<f64, EvalError> {
+        match self {
+            Self::Closed(closed) => Ok(closed.at(p)),
+            Self::Profiled(profiled) => profiled.at(p),
+            Self::Thickened(thickened) => thickened.at(p),
+            Self::Scrolled(scrolled) => scrolled.field(p, &curve::Search::DEFAULT),
+            Self::Sheet(sheet) => Ok(sheet.at(p)),
+        }
+    }
+
+    /// Whether the field is found numerically, changing faster than the distance, its
+    /// gradient not had in closed form (ADR-0020).
+    pub(crate) const fn numeric(&self) -> bool {
+        match self {
+            Self::Closed(_) | Self::Profiled(_) | Self::Sheet(_) => false,
+            Self::Thickened(_) | Self::Scrolled(_) => true,
+        }
+    }
+
+    /// How many times as fast as the distance the field changes at most.
+    pub(crate) const fn lipschitz(&self) -> f64 {
+        match self {
+            Self::Closed(_) | Self::Profiled(_) | Self::Sheet(_) => 1.0,
+            Self::Thickened(thickened) => thickened.lipschitz,
+            Self::Scrolled(scrolled) => scrolled.lipschitz,
+        }
+    }
+
+    /// The field at `p` and its gradient, in the shape's frame; NaN for a field found
+    /// numerically, so that it is never taken for one.
+    pub(crate) fn dual(&self, p: [f64; 3]) -> Result<Dual, EvalError> {
+        Ok(match self {
+            Self::Closed(closed) => {
+                let [x, y, z] = p;
+                closed.at([Dual::variable(x, 0), Dual::variable(y, 1), Dual::variable(z, 2)])
+            }
+            Self::Profiled(profiled) => profiled.dual(p)?,
+            Self::Sheet(sheet) => sheet.dual(p),
+            Self::Thickened(_) | Self::Scrolled(_) => {
+                Dual { value: self.at(p)?, gradient: [f64::NAN; 3] }
+            }
+        })
+    }
+
+    /// The kind of shape and its face deciding at `p`, in the shape's frame; none for a
+    /// revolution with no edge off the axis.
+    pub(crate) fn face(&self, p: [f64; 3]) -> Result<Option<(&'static str, Face)>, EvalError> {
+        Ok(match self {
+            Self::Closed(closed) => closed.face(p).map(|face| (closed.kind(), face)),
+            Self::Profiled(profiled) => Some((profiled.kind(), profiled.face(p)?)),
+            Self::Thickened(thickened) => Some(("thickening", thickened.face(p)?)),
+            Self::Scrolled(scrolled) => {
+                Some(("scroll", scrolled.face(p, &curve::Search::DEFAULT)?))
+            }
+            Self::Sheet(sheet) => Some(("tpms", sheet.face(p))),
+        })
+    }
+}
+
+/// The field of the shape `node`, the node `id` of `graph`.
+pub(crate) fn shape_field<'g>(
+    graph: &'g Graph,
+    id: NodeId,
+    node: &'g Node,
+) -> Result<ShapeField<'g>, EvalError> {
+    Ok(match node {
+        Node::Cylinder(c) => {
+            let [r, z_min, z_max] = [c.radius(), c.z_min(), c.z_max()].map(|v| graph.number(v));
+            ShapeField::Closed(Closed::Cylinder { radius: r?, z: [z_min?, z_max?] })
+        }
+        Node::Extrusion(e) => {
+            let (z_min, z_max) = (graph.number(e.z_min())?, graph.number(e.z_max())?);
+            match e.profile() {
+                Profile::Polygon(polygon) => {
+                    ShapeField::Closed(Closed::Extrusion { polygon, z: [z_min, z_max] })
+                }
+                Profile::Curve(c) => {
+                    let (curve, turn) = closed_curve(graph, *c)?;
+                    let z = Some([z_min, z_max]);
+                    ShapeField::Profiled(Profiled { curve, turn, z, memo: Memo::default() })
+                }
+            }
+        }
+        Node::Thickening(t) => {
+            let (surface, law) = thickening(graph, t)?;
+            let lipschitz = graph.number(t.lipschitz())?;
+            ShapeField::Thickened(Box::new(Thickened { surface, law, lipschitz }))
+        }
+        Node::Scroll(s) => ShapeField::Scrolled(Box::new(scroll::Scrolled::new(graph, s)?)),
+        Node::Revolution(r) => match r.profile() {
+            Profile::Polygon(polygon) => ShapeField::Closed(Closed::Revolution { polygon }),
+            Profile::Curve(c) => {
+                let (curve, turn) = closed_curve(graph, *c)?;
+                ShapeField::Profiled(Profiled { curve, turn, z: None, memo: Memo::default() })
+            }
+        },
+        Node::Union(_)
+        | Node::CircularPattern(_)
+        | Node::Curve(_)
+        | Node::Law(_)
+        | Node::MeridionalMap(_)
+        | Node::OnMap(_)
+        | Node::Ruled(_)
+        | Node::Parameter(_)
+        | Node::Formula(_)
+        | Node::Composite(_)
+        | Node::Difference(_) => return Err(EvalError::NotASolid { node: id }),
+        // A sheet's field is had from its mesh, kept from evaluation (`Sheets`), not alone.
+        Node::Tpms(_) => return Err(EvalError::NotASolid { node: id }),
+    })
+}
+
+/// Distances already found, by the bits of the plane point they were found at, shared by
+/// the threads rasterizing: a value is the same whichever thread finds it first.
+#[derive(Default)]
+struct Memo(std::sync::Mutex<BTreeMap<[u64; 2], f64>>);
+
+impl Memo {
+    /// The distance at `at`, found by `find` unless already known.
+    fn get(
+        &self,
+        at: [f64; 2],
+        find: impl FnOnce() -> Result<f64, EvalError>,
+    ) -> Result<f64, EvalError> {
+        let key = at.map(f64::to_bits);
+        let lock = || self.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Some(d) = lock().get(&key) {
+            return Ok(*d);
+        }
+        let d = find()?;
+        lock().insert(key, d);
+        Ok(d)
+    }
+}
+
+/// The curve node `id`, and its turn: +1 anticlockwise, −1 clockwise.
+pub(crate) fn closed_curve(graph: &Graph, id: NodeId) -> Result<(&Curve, f64), EvalError> {
+    let Node::Curve(c) = graph.get(id)? else {
+        return Err(EvalError::NotASolid { node: id });
+    };
+    Ok((c, curve::orientation(id, c)?))
+}
+
+/// The thickening node `t`'s surface and law.
+pub(crate) fn thickening<'g>(
+    graph: &'g Graph,
+    t: &Thickening,
+) -> Result<(Ruled<'g>, &'g Law), EvalError> {
+    Ok((Ruled::of(graph, t.surface())?, law::of(graph, t.law())?))
+}
+
+/// The meridians of a ruled surface node's two paths.
+pub(crate) fn meridians(graph: &Graph, surface: NodeId) -> Result<Vec<&Curve>, EvalError> {
+    let wrong = |node, expected| EvalError::WrongKind { node, expected };
+    let Node::Ruled(ruled) = graph.get(surface)? else {
+        return Err(wrong(surface, Kind::Surface));
+    };
+    let mut out = Vec::new();
+    for path in [ruled.from(), ruled.to()] {
+        out.push(path::parts(graph, path)?.0);
+    }
+    Ok(out)
+}

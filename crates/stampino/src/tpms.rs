@@ -23,7 +23,7 @@ use stampino_param::{NodeId, TpmsKind};
 
 use crate::csg;
 use crate::error::EvalError;
-use crate::layers::{Edit, LEAF_EDGE, Layers, Sources, Tag, apply, region_origin, to_f32};
+use crate::layers::{self, Edit, LEAF_EDGE, Layers, Sources, Tag, apply, region_origin, to_f32};
 use crate::mesh::surface_nets;
 use crate::offset::Nearest;
 use crate::raster::Bounds;
@@ -222,13 +222,7 @@ impl SheetField {
 
 /// The origins of `t`'s leaves and tiles, all leaf-sized; none if it has neither.
 fn regions_of(t: &Topology) -> Result<Option<Vec<Coord>>, EvalError> {
-    let mut origins: Vec<Coord> = Vec::with_capacity(t.leaf_count() + t.tile_count());
-    for n in t.leaf_numbers() {
-        origins.push(t.leaf_origin(n)?);
-    }
-    for n in t.tile_numbers() {
-        origins.push(t.tile(n)?.1);
-    }
+    let origins = layers::origins(t)?;
     Ok(if origins.is_empty() { None } else { Some(origins) })
 }
 

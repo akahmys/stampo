@@ -15,12 +15,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use brodo::topology::{Location, Topology};
-use brodo::tree::Coord;
 use stampino_param::Requirement;
 
 use crate::Sdf;
 use crate::error::EvalError;
-use crate::layers::{Edit, LEAF_EDGE, apply, region_origin, to_f32};
+use crate::layers::{Edit, LEAF_EDGE, apply, origins, region_origin, to_f32};
 use crate::mesh::{Mesh, surface_nets, world};
 
 /// The metadata key of the graph's hash, which an offset's result no longer has.
@@ -180,17 +179,11 @@ fn grown(
 fn extent(t: &Topology) -> Result<i64, EvalError> {
     let mut lo = [i64::MAX; 3];
     let mut hi = [i64::MIN; 3];
-    let mut see = |o: Coord| {
+    for o in origins(t)? {
         for a in 0..3 {
             lo[a] = lo[a].min(i64::from(o[a]));
             hi[a] = hi[a].max(i64::from(o[a]));
         }
-    };
-    for n in t.leaf_numbers() {
-        see(t.leaf_origin(n)?);
-    }
-    for n in t.tile_numbers() {
-        see(t.tile(n)?.1);
     }
     Ok((0..3).map(|a| (hi[a] - lo[a]).max(0) / LEAF_EDGE).max().unwrap_or(0))
 }
