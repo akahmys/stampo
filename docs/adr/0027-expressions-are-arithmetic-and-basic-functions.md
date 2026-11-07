@@ -1,6 +1,6 @@
 # ADR-0027: Expressions are arithmetic and basic functions
 
-- **Status**: Accepted
+- **Status**: Amended
 - **Date**: 2026-10-24
 
 ## Context

@@ -1,6 +1,6 @@
 # ADR-0022: Tests are broken mechanically and checked independently
 
-- **Status**: Accepted
+- **Status**: Amended
 - **Date**: 2026-10-24
 
 ## Context

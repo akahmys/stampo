@@ -7,7 +7,8 @@ Why a rule or the design is the way it is. The design itself is in
 
 - **One topic per record.** Before adding a record, check whether an existing one on the
   topic can be amended: add a dated `## Amendment` section and set its Status to
-  `Amended`. A new record is for a new topic, or for reversing an old one.
+  `Amended`; `scripts/audit/documents.py` fails one marked `Accepted` holding an
+  amendment. A new record is for a new topic, or for reversing an old one.
 - **Past tense**, under a page. If it needs more, the design belongs in ARCHITECTURE.md.
 - A record is not deleted. A reversed one is marked `Superseded by ADR-NNNN`.
 
@@ -57,7 +58,7 @@ A record is `Proposed` until the human accepts it.
 | [0027](0027-expressions-are-arithmetic-and-basic-functions.md) | Expressions are arithmetic and basic functions |
 | [0028](0028-a-thickening-declares-how-fast-its-field-changes.md) | A thickening declares how fast its field changes |
 | [0029](0029-the-project-is-named-stampino.md) | The project is named stampino |
-| [0030](0030-b-reps-are-written-by-truck-and-step-is-read-by-opencascade.md) | B-reps are written by truck, and STEP is read by OpenCASCADE |
+| [0030](0030-b-reps-are-written-by-arris-and-step-is-read-by-opencascade.md) | B-reps are written by arris, and STEP is read by OpenCASCADE |
 | [0031](0031-stampino-shows-nothing.md) | stampino shows nothing |
 | [0032](0032-the-band-is-kept-and-redistanced-only-past-it.md) | The band is kept, and redistanced only past it |
 | [0033](0033-a-tpms-sheet-is-the-distance-to-its-mid-surface.md) | A TPMS sheet is the distance to its mid-surface, less half its thickness |

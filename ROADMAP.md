@@ -9,18 +9,14 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the phase documents restated, the second of five units of refactoring
-  (ADR-0001, amended), their meaning unchanged: PLANNING.md §1's commit step, §3 and §5
-  one rule to an item, §5's seventeen; `edit_all.py`'s rule in PLANNING.md §8;
-  `break_once.py` described in AUDITING.md alone, the time and memory limits in TESTING.md
-  §4 alone; TESTING.md's rules in order. Corrected to what the code does: AGENTS.md's claim
-  that `documents.py` checks rule 1, and ARCHITECTURE.md's Booleans, shown by the operands'
-  closed forms, not a reference implementation; a rejected alternative and a pointer to M2
-  removed from it. Documents only.
+- **Done**: the ADRs' statuses, the third of five units of refactoring (ADR-0001,
+  amended): `documents.py` fails a record holding an amendment and marked `Accepted`;
+  ADR-0018, ADR-0022 and ADR-0027 are marked `Amended`, and ADR-0030 is retitled "B-reps
+  are written by arris, and STEP is read by OpenCASCADE", its file renamed. ADR-0022 set
+  back to `Accepted` failed the check.
 - **Next**, in this order, set by the owner (2026-11-08); each unit planned and approved
   on its own (PLANNING.md §5):
-  1. The rest of the refactoring: the ADRs' statuses and ADR-0030's title, `documents.py` failing an amended ADR not marked
-     so; the audit scripts' shared helpers; `stampino`'s `lib.rs` split by job, with small
+  1. The rest of the refactoring: the audit scripts' shared helpers; `stampino`'s `lib.rs` split by job, with small
      helpers. No behaviour changes.
   2. The twenty-second retrospective (PLANNING.md §7).
   3. What comes next from M3 and later (§2), the owner's to choose.
@@ -69,7 +65,7 @@ History is in git.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - Check found passing without checking: nothing held §1 a snapshot, and its Done entry
     grew to 394 lines, 52 units chained by "Before it," (2026-11-08).
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 

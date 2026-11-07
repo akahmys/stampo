@@ -35,6 +35,15 @@ are restated, their meaning unchanged: one rule to an item, each naming its enfo
 `edit_all.py`'s rule in PLANNING.md §8 of its own; TESTING.md's rules in order; and those
 claims corrected to what the scripts and tests do.
 
+## Amendment (2026-11-08, an amended record's Status)
+
+The ADR index asked an amended record's Status set to `Amended`, held by nothing: three
+records with amendments, ADR-0018, ADR-0022 and ADR-0027, still said `Accepted`, and
+ADR-0030's title named truck, which its own amendment had replaced by arris. The human
+decided (2026-11-08) that `documents.py` fails a record holding an `## Amendment` whose
+Status is `Accepted`, a superseded one passing; the three were marked, and ADR-0030
+retitled, its file renamed. Shown to fire: ADR-0022 set back to `Accepted` failed it.
+
 ## Consequences
 
 The design changes only by ADR. `scripts/audit/documents.py` checks the links, the

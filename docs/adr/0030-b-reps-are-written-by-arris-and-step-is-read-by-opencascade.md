@@ -1,4 +1,4 @@
-# ADR-0030: B-reps are written by truck, and STEP is read by OpenCASCADE
+# ADR-0030: B-reps are written by arris, and STEP is read by OpenCASCADE
 
 - **Status**: Amended
 - **Date**: 2026-10-27

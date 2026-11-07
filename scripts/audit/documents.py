@@ -7,7 +7,8 @@
 3. Links: every relative Markdown link in the documents and in source comments resolves
    (writing rule 1).
 4. The ADR index: no duplicate or missing number, the index and the directory agree in
-   both directions, and every record carries a Status and a Date.
+   both directions, and every record carries a Status and a Date, its Status not `Accepted`
+   once it holds an amendment.
 5. No CLAUDE.md: Claude Code reads AGENTS.md only while none of these exists.
 """
 
@@ -91,6 +92,8 @@ def adr_index() -> list[str]:
         for field in ("**Status**", "**Date**"):
             if field not in head:
                 out.append(f"  {f.name} has no {field}")
+        if "\n## Amendment" in f.read_text() and "**Status**: Accepted" in head:
+            out.append(f"  {f.name} has an amendment, and its Status is Accepted, not Amended")
     return out
 
 

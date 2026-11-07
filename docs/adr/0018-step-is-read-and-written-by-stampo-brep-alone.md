@@ -1,6 +1,6 @@
 # ADR-0018: STEP is read and written by stampo-brep alone
 
-- **Status**: Accepted
+- **Status**: Amended
 - **Date**: 2026-10-22
 
 ## Context
