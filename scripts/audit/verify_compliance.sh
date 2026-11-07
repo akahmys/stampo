@@ -19,10 +19,25 @@ for tool in cargo cargo-deny betterleaks python3 git; do
 done
 # The project's own settings (scripts/audit/project.py).
 setting() { python3 scripts/audit/project.py "$1"; }
-APPLICATIONS="$(setting APPLICATIONS) xtask"
+TOOLS=$(setting TOOLS)
+APPLICATIONS="$(setting APPLICATIONS) $TOOLS"
 UNTRUSTED_INPUT=$(setting UNTRUSTED_INPUT)
 TARGETS=$(setting TARGETS)
-SRC_DIRS=$( (find crates -maxdepth 2 -type d -name src; [ -d xtask/src ] && echo xtask/src) | sort | tr '\n' ' ')
+SRC_DIRS=$( (find crates -maxdepth 2 -type d -name src
+    for tool in $TOOLS; do [ -d "$tool/src" ] && echo "$tool/src"; done) | sort | tr '\n' ' ')
+# clippy on production code, the lints given warned, failing on any lint_filter.py reports
+# (ADR-0002, ADR-0034). $1: what a failure to finish names; $2: the crates, as cargo's
+# arguments; $3: lint_filter.py's own arguments, or none; the rest: the lints.
+warned() {
+    local what=$1 scope=$2 filter=$3 flags=() lint json
+    shift 3
+    for lint in "$@"; do flags+=(-W "$lint"); done
+    # $scope and $filter are split into words.
+    if json=$(cargo clippy $scope --lib --bins --quiet --message-format=json -- "${flags[@]}" \
+            2>/dev/null); then
+        python3 scripts/audit/lint_filter.py $filter "$@" <<<"$json" || ERROR=1
+    else fail "clippy did not finish on $what"; fi
+}
 MEMBERS=$(cargo metadata --no-deps --format-version 1 \
     | python3 -c "import sys,json;print(' '.join(p['name'] for p in json.load(sys.stdin)['packages']))")
 
@@ -55,12 +70,8 @@ else echo "  PASS"; fi
 # that stops the build of one crate would otherwise leave the crates above it unlinted,
 # and the step would pass having checked them not at all (ADR-0002).
 echo "[Rule 2] No panic in production code..."
-if json=$(cargo clippy --workspace --lib --bins --quiet --message-format=json -- \
-        -W clippy::unwrap_used -W clippy::expect_used -W clippy::panic \
-        -W clippy::unreachable -W clippy::todo -W clippy::unimplemented 2>/dev/null); then
-    python3 scripts/audit/lint_filter.py clippy::unwrap_used clippy::expect_used \
-        clippy::panic clippy::unreachable clippy::todo clippy::unimplemented <<<"$json" || ERROR=1
-else fail "clippy did not finish on the workspace"; fi
+warned "the workspace" "--workspace" "" clippy::unwrap_used clippy::expect_used \
+    clippy::panic clippy::unreachable clippy::todo clippy::unimplemented
 
 echo "[Rules 2, 15, 19] No assert!, no recursion without a stated bound, exceptions only for listed lints..."
 python3 scripts/audit/source.py || ERROR=1
@@ -69,11 +80,7 @@ echo "[Rule 3] No indexing or slicing in the crates that read untrusted input...
 checked=""
 for crate in $UNTRUSTED_INPUT; do
     if ! grep -qw "$crate" <<<"$MEMBERS"; then fail "$crate (project.py) is not a member"; continue; fi
-    if json=$(cargo clippy -p "$crate" --lib --bins --quiet --message-format=json -- \
-            -W clippy::indexing_slicing 2>/dev/null); then
-        python3 scripts/audit/lint_filter.py --under "crates/$crate/" \
-            clippy::indexing_slicing <<<"$json" || ERROR=1
-    else fail "clippy did not finish on $crate"; fi
+    warned "$crate" "-p $crate" "--under crates/$crate/" clippy::indexing_slicing
     checked+=" $crate"
 done
 [ -n "$checked" ] || echo "  PASS (no crate is listed in project.py)"
@@ -210,16 +217,16 @@ cargo test --workspace --no-run --quiet >/dev/null 2>&1
 if out=$(/usr/bin/time -l sh -c 'cargo test --workspace --quiet 2>&1' 2>"$held_log"); then
     echo "  PASS ($(grep -oE 'test result: ok\. [0-9]+ passed' <<<"$out" \
         | awk '{s += $4} END {print s + 0}') tests)"
-    # PLANNING.md §7: a test binary slower than this, in debug, calls for refactoring.
+    # TESTING.md §4: a test binary slower than this, in debug, calls for refactoring.
     slow=$(grep -oE 'finished in [0-9.]+s' <<<"$out" | awk '$3 + 0 > 10 {print $3}')
     if [ -n "$slow" ]; then
-        echo "  test binaries over 10 s: $(echo $slow)"; fail "a test binary over 10 s (PLANNING.md §7)"
+        echo "  test binaries over 10 s: $(echo $slow)"; fail "a test binary over 10 s (TESTING.md §4)"
     fi
-    # PLANNING.md §7: the largest resident memory a test process held, in GB of 10^9 bytes.
+    # TESTING.md §4: the largest resident memory a test process held, in GB of 10^9 bytes.
     held=$(awk '/maximum resident set size/ {printf "%.2f", $1 / 1e9}' "$held_log")
-    if [ -z "$held" ]; then fail "the tests' memory was not read (PLANNING.md §7)"
+    if [ -z "$held" ]; then fail "the tests' memory was not read (TESTING.md §4)"
     elif awk -v h="$held" 'BEGIN {exit !(h > 2)}'; then
-        fail "the tests held $held GB, past 2 GB (PLANNING.md §7)"
+        fail "the tests held $held GB, past 2 GB (TESTING.md §4)"
     else echo "  held $held GB at most"; fi
 else echo "$out" | grep -E "^test .* FAILED|^error|panicked" | head -20; fail "cargo test"; fi
 rm -f "$held_log"

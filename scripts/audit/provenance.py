@@ -10,14 +10,16 @@ Whether a row is true, nothing checks.
 
 import re
 import sys
-from pathlib import Path
+from common import ROOT
+from project import TOOLS
 
-ROOT = Path(__file__).resolve().parent.parent.parent
 ROW = re.compile(r"^\|\s*`([^`]+)`\s*\|([^|]*)\|([^|]*)\|\s*$")
 
 
 def sources() -> set[str]:
-    paths = list(ROOT.glob("crates/*/src/**/*.rs")) + list(ROOT.glob("xtask/src/**/*.rs"))
+    paths = list(ROOT.glob("crates/*/src/**/*.rs"))
+    for tool in TOOLS:
+        paths += ROOT.glob(f"{tool}/src/**/*.rs")
     return {p.relative_to(ROOT).as_posix() for p in paths}
 
 

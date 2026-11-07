@@ -19,8 +19,10 @@
 import re
 import subprocess
 import sys
+from pathlib import Path
 
-JAPANESE = re.compile("[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uff66-\uff9f]")
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "audit"))
+from common import JAPANESE  # noqa: E402
 ADR_NAME = re.compile(r"\bADR-\d{4}\b")
 RULE_FILES = re.compile(
     r"^(AGENTS|PLANNING|CODING|TESTING|AUDITING)\.md$"

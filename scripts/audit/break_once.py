@@ -54,7 +54,7 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent.parent
+from common import ROOT
 DEFAULT = ["cargo", "test", "--workspace", "--no-fail-fast"]
 FAILED = re.compile(r"^test (.+?) \.\.\. FAILED$", re.MULTILINE)
 NAMED = re.compile(r"^test (.+?) \.\.\. (?:ok|FAILED|ignored)", re.MULTILINE)

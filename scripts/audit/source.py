@@ -23,9 +23,8 @@ import re
 import sys
 from pathlib import Path
 
-from project import APPLICATIONS
-
-ROOT = Path(__file__).resolve().parent.parent.parent
+from common import ROOT
+from project import APPLICATIONS, TOOLS
 
 ASSERT = re.compile(r"(?<![\w:])(?:std::|core::)?assert(?:_eq|_ne)?!")
 FN = re.compile(r"^\s*(?:pub(?:\([^)]*\))?\s+)?(?:const\s+)?(?:async\s+)?fn\s+(\w+)")
@@ -43,7 +42,7 @@ EXEMPTABLE = {
     "clippy::cast_sign_loss", "clippy::float_cmp",  # Rule 17
 }
 PRINTING = {"clippy::print_stdout", "clippy::print_stderr"}  # Rule 18
-MAY_PRINT = set(APPLICATIONS) | {"xtask"}
+MAY_PRINT = set(APPLICATIONS) | set(TOOLS)
 CALL = re.compile(r"(?:(?<![\w.:])|(?<=self\.)|(?<=Self::))(\w+)\s*\(")
 
 
@@ -57,8 +56,7 @@ def production(path: Path) -> list[str]:
 
 def crates() -> list[Path]:
     roots = [p.parent for p in (ROOT / "crates").glob("*/src")]
-    if (ROOT / "xtask" / "src").is_dir():
-        roots.append(ROOT / "xtask")
+    roots += [ROOT / tool for tool in TOOLS if (ROOT / tool / "src").is_dir()]
     return sorted(roots)
 
 

@@ -21,7 +21,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent.parent
+from common import ROOT
 HOOKS = ROOT / "scripts" / "hooks"
 GUARD = HOOKS / "provenance_guard.py"
 sys.path.insert(0, str(HOOKS))

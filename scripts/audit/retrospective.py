@@ -17,9 +17,8 @@ chaining an earlier unit (`Before it,`) or longer than `MAX_DONE` lines fails (A
 
 import re
 import sys
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent.parent
+from common import ROOT
 MAX_LINES = 5
 MAX_UNITS = 5
 MAX_DONE = 20

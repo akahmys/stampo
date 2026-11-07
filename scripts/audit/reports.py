@@ -18,10 +18,8 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import project  # noqa: E402
-
-ROOT = Path(__file__).resolve().parent.parent.parent
+import project
+from common import ROOT
 NUMBER = re.compile(r"(?<![\w.§])\d+\.\d+(?![\w.])")
 # In the output a unit may follow a number with no space (`26.88ms`).
 PRINTED = re.compile(r"(?<![\d.])\d+\.\d+(?![\d.])")

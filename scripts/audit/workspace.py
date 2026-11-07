@@ -37,9 +37,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from common import ROOT
 from project import LAYERS, TAG_PINNED, TOOLS, UNTRUSTED_INPUT
-
-ROOT = Path(__file__).resolve().parent.parent.parent
 
 VERSION_INHERITED = re.compile(r"^version\.workspace\s*=\s*true\s*$", re.MULTILINE)
 WORKSPACE_VERSION = re.compile(r'^version\s*=\s*"([^"]+)"', re.MULTILINE)

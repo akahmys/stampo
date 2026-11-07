@@ -18,23 +18,13 @@ import struct
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent.parent
-SKIP_DIRS = {".git", "target", "out"}
-SUFFIXES = {".md", ".rs", ".toml", ".py", ".sh", ".txt", ".json", ".yml", ".yaml"}
-EXTRA_FILES = {"pre-commit", "commit-msg"}
+from common import EXTRA_FILES, ROOT, TEXT, walk
 
 RELATIVE = re.compile(r"(?<![\w.])((?:\.\./)+[^\s)\]'\"`>]*)")
 
 
 def files() -> list[Path]:
-    out = []
-    for directory, subdirs, names in os.walk(ROOT):
-        subdirs[:] = [d for d in subdirs if d not in SKIP_DIRS]
-        for name in names:
-            path = Path(directory) / name
-            if path.suffix in SUFFIXES or name in EXTRA_FILES:
-                out.append(path)
-    return out
+    return list(walk(ROOT, lambda n: Path(n).suffix in TEXT or n in EXTRA_FILES))
 
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
@@ -55,11 +45,7 @@ def png_text(path: Path) -> list[str]:
 
 
 def pngs() -> list[Path]:
-    out = []
-    for directory, subdirs, names in os.walk(ROOT):
-        subdirs[:] = [d for d in subdirs if d not in SKIP_DIRS]
-        out += [Path(directory) / n for n in names if n.lower().endswith(".png")]
-    return out
+    return list(walk(ROOT, lambda n: n.lower().endswith(".png")))
 
 
 def main() -> int:

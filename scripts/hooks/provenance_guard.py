@@ -33,6 +33,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "scripts" / "audit"))
+import common  # noqa: E402
 import project  # noqa: E402  (the one place the project's name is written)
 
 # Copyleft (GPL, LGPL, AGPL, MPL, EPL) projects an agent might reach for in this project's
@@ -53,9 +54,8 @@ COPYLEFT = [
 ]
 TOKEN = re.compile(r"[^\s'\"`;|&()<>=,]+")
 PATH_FIELDS = ("file_path", "path", "notebook_path")
-SKIP_DIRS = {".git", "target", "out"}
-TEXT = {".md", ".rs", ".toml", ".py", ".sh", ".txt", ".json", ".yml", ".yaml", ".lock"}
-EXTRA_FILES = {"pre-commit", "commit-msg"}
+# The audit's text files, and lock files, which name the crates the build reaches.
+SCANNED = common.TEXT | {".lock"}
 
 
 def list_variable() -> str:
@@ -108,15 +108,10 @@ def named_in(root: Path, names: list) -> list:
     word = re.compile(r"(?<![A-Za-z0-9])(" + "|".join(re.escape(n) for n in names) + r")(?![A-Za-z0-9])",
                       re.IGNORECASE)
     out = []
-    for directory, subdirs, files in os.walk(root):
-        subdirs[:] = [d for d in subdirs if d not in SKIP_DIRS]
-        for name in files:
-            path = Path(directory) / name
-            if path.suffix not in TEXT and name not in EXTRA_FILES:
-                continue
-            for number, line in enumerate(path.read_text(errors="replace").split("\n"), 1):
-                if word.search(line):
-                    out.append(f"{path.relative_to(root)}:{number}")
+    for path in common.walk(root, lambda n: Path(n).suffix in SCANNED or n in common.EXTRA_FILES):
+        for number, line in enumerate(path.read_text(errors="replace").split("\n"), 1):
+            if word.search(line):
+                out.append(f"{path.relative_to(root)}:{number}")
     return out
 
 

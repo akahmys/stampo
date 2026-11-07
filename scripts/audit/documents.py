@@ -12,28 +12,21 @@
 5. No CLAUDE.md: Claude Code reads AGENTS.md only while none of these exists.
 """
 
-import os
 import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent.parent
-SKIP_DIRS = {".git", "target", "out"}
-TEXT = {".md", ".rs", ".toml", ".py", ".sh", ".txt", ".json", ".yml", ".yaml"}
+from common import JAPANESE, ROOT, TEXT
+from common import walk as walk_tree
 
 PRESENT_TENSE = ["ARCHITECTURE.md", "AGENTS.md"]
 DATE = re.compile(r"\b20\d\d-\d\d-\d\d\b")
 PAST = re.compile(r"\b(was|were|had|used to|became|no longer|turned out)\b")
-JAPANESE = re.compile("[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uff66-\uff9f]")
 LINK = re.compile(r"\]\(([^)#:\s][^)\s#]*)(#[^)]*)?\)")
 
 
 def walk() -> list[Path]:
-    out = []
-    for directory, subdirs, names in os.walk(ROOT):
-        subdirs[:] = [d for d in subdirs if d not in SKIP_DIRS]
-        out += [Path(directory) / n for n in names if Path(n).suffix in TEXT]
-    return out
+    return list(walk_tree(ROOT, lambda n: Path(n).suffix in TEXT))
 
 
 def language(paths: list[Path]) -> list[str]:

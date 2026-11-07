@@ -13,7 +13,8 @@ Not in it: running the fuzzer, which builds on nightly; TESTING.md T6 says when 
 
 The project's own settings (its name, application crates, crates that read untrusted input,
 targets) are in [`scripts/audit/project.py`](scripts/audit/project.py), read by the script
-and by `workspace.py` and `source.py`.
+and by `workspace.py` and `source.py`. What the scripts share, the tree's root and the walk
+over its text files, is [`scripts/audit/common.py`](scripts/audit/common.py) (ADR-0034).
 
 ## 1. The steps
 

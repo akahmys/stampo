@@ -62,3 +62,4 @@ A record is `Proposed` until the human accepts it.
 | [0031](0031-stampino-shows-nothing.md) | stampino shows nothing |
 | [0032](0032-the-band-is-kept-and-redistanced-only-past-it.md) | The band is kept, and redistanced only past it |
 | [0033](0033-a-tpms-sheet-is-the-distance-to-its-mid-surface.md) | A TPMS sheet is the distance to its mid-surface, less half its thickness |
+| [0034](0034-the-audit-scripts-share-one-module.md) | The audit's scripts share one module |
