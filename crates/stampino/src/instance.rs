@@ -17,8 +17,9 @@ use crate::{raster, sheet, tpms, transform};
 /// pattern of 2^20 + 1 copies of a transform is refused past them in 1.23 s holding
 /// 646152192 bytes, its test's whole run in the dev profile (`scripts/audit/timed.py`, loads
 /// 2.31 and 2.70 at the start, 2026-11-08), where Q12's spike walked 2^22 such holding
-/// 1884307456 (ADR-0017, `spikes/q12-placement`).
-pub(crate) const MAX_PLACEMENTS: u32 = 1 << 20;
+/// 1884307456 (ADR-0017, `spikes/q12-placement`). A B-rep's walk keeps its table to the
+/// same.
+pub const MAX_PLACEMENTS: u32 = 1 << 20;
 
 /// Where an instance is placed: the bits of its angle about z, and the row of its general
 /// part, 0 for none, so that instances compare and order by node, then angle, as before.
@@ -43,17 +44,26 @@ impl Place {
 /// A node to evaluate, placed: the node, and its place.
 pub(crate) type Instance = (NodeId, Place);
 
-/// The general parts the instances reached are placed by, each kept once by its bits, row 0
-/// the identity.
+/// The general parts the instances a walk reaches are placed by, each kept once by its bits,
+/// row 0 the identity: an instance holds its row's number, not the part (ADR-0017). A
+/// B-rep's walk keeps its own, so that its instances are placed as evaluation's, bit for
+/// bit.
 #[derive(Clone, Debug)]
-pub(crate) struct Placements {
+pub struct Placements {
     rows: Vec<Affine>,
     numbers: BTreeMap<[u64; 13], u32>,
 }
 
+impl Default for Placements {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Placements {
     /// The identity alone.
-    pub(crate) fn new() -> Self {
+    #[must_use]
+    pub fn new() -> Self {
         Self {
             rows: vec![Affine::IDENTITY],
             numbers: BTreeMap::from([(Affine::IDENTITY.bits(), 0)]),
@@ -61,7 +71,11 @@ impl Placements {
     }
 
     /// The general part of row `row`, none for row 0.
-    pub(crate) fn general(&self, node: NodeId, row: u32) -> Result<Option<Affine>, EvalError> {
+    ///
+    /// # Errors
+    ///
+    /// [`GraphError::UnknownNode`], naming `node`, for a row not held.
+    pub fn general(&self, node: NodeId, row: u32) -> Result<Option<Affine>, EvalError> {
         if row == 0 {
             return Ok(None);
         }
@@ -74,14 +88,26 @@ impl Placements {
         Ok(Placement::new(place.angle(), self.general(node, place.row)?))
     }
 
-    /// `place` moved by the transform `node`'s map `t`: G · Rz(α) · T its general part, its
-    /// angle zero; [`EvalError::TooManyPlacements`] for a row past [`MAX_PLACEMENTS`].
-    fn moved(&mut self, node: NodeId, place: Place, t: &Affine) -> Result<Place, EvalError> {
-        let g = self.general(node, place.row)?.unwrap_or(Affine::IDENTITY);
-        let bits = g.then(place.angle(), t);
+    /// The row of G · Rz(`angle`) · T, G the general part of `row` and T the transform
+    /// `node`'s map `t`: the general part of an instance at `angle` and `row` moved by the
+    /// transform, its angle then zero; a new row if none holds it.
+    ///
+    /// # Errors
+    ///
+    /// [`EvalError::TooManyPlacements`] for a row past [`MAX_PLACEMENTS`], naming `node`;
+    /// those of [`Placements::general`].
+    pub fn moved(
+        &mut self,
+        node: NodeId,
+        angle: f64,
+        row: u32,
+        t: &Affine,
+    ) -> Result<u32, EvalError> {
+        let g = self.general(node, row)?.unwrap_or(Affine::IDENTITY);
+        let bits = g.then(angle, t);
         let key = bits.bits();
         if let Some(row) = self.numbers.get(&key) {
-            return Ok(Place { angle: 0, row: *row });
+            return Ok(*row);
         }
         let row = u32::try_from(self.rows.len()).unwrap_or(u32::MAX);
         if row > MAX_PLACEMENTS {
@@ -89,7 +115,7 @@ impl Placements {
         }
         self.rows.push(bits);
         self.numbers.insert(key, row);
-        Ok(Place { angle: 0, row })
+        Ok(row)
     }
 }
 
@@ -135,7 +161,8 @@ pub(crate) fn parts(
         }
         Node::CircularPattern(pattern) => copies(graph, id, pattern, place)?.collect(),
         Node::Transform(t) => {
-            vec![(t.operand(), placements.moved(id, place, &Affine::of(graph, t)?)?)]
+            let row = placements.moved(id, place.angle(), place.row, &Affine::of(graph, t)?)?;
+            vec![(t.operand(), Place { angle: 0, row })]
         }
     })
 }

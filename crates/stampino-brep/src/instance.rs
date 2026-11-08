@@ -3,9 +3,9 @@
 //! of its operand turned on about z, a transform's operand moved, as evaluation takes them
 //! (ADR-0017).
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 
-use stampino::Affine;
+use stampino::{Affine, Placements};
 use stampino_param::{Graph, GraphError, Node, NodeId};
 
 use crate::error::BrepError;
@@ -16,66 +16,10 @@ use crate::error::BrepError;
 /// quiet machine): what writing costs is open (ROADMAP.md, ADR-0030).
 pub(crate) const MAX_SOLIDS: usize = 1024;
 
-/// The most general parts the walk keeps, as evaluation's (`stampino`'s `instance.rs`,
-/// ADR-0017).
-const MAX_PLACEMENTS: u32 = 1 << 20;
-
 /// A node placed: the node, its angle about z's bits, and the row of its general part in
-/// the walk's table, 0 for none, so that instances compare and order as evaluation's do.
+/// the walk's table, `stampino`'s [`Placements`], 0 for none, so that instances compare and
+/// order, and are placed, as evaluation's do.
 pub(crate) type Instance = (NodeId, u64, u32);
-
-/// The general parts the walk reached, each once by its bits, row 0 the identity.
-pub(crate) struct Placements {
-    rows: Vec<Affine>,
-    numbers: BTreeMap<[u64; 13], u32>,
-}
-
-impl Placements {
-    fn new() -> Self {
-        Self {
-            rows: vec![Affine::IDENTITY],
-            numbers: BTreeMap::from([(Affine::IDENTITY.bits(), 0)]),
-        }
-    }
-
-    /// The general part of row `row`, none for row 0.
-    pub(crate) fn general(&self, node: NodeId, row: u32) -> Result<Option<Affine>, BrepError> {
-        if row == 0 {
-            return Ok(None);
-        }
-        let index = usize::try_from(row).map_err(|_| GraphError::UnknownNode(node))?;
-        Ok(Some(*self.rows.get(index).ok_or(GraphError::UnknownNode(node))?))
-    }
-
-    /// The row of G · Rz(α) · T, G the general part of `row`, α the angle of `bits`, T the
-    /// transform `node`'s map.
-    fn moved(
-        &mut self,
-        graph: &Graph,
-        node: NodeId,
-        bits: u64,
-        row: u32,
-    ) -> Result<u32, BrepError> {
-        let Node::Transform(t) = graph.get(node)? else {
-            return Err(BrepError::Unsupported { node });
-        };
-        let g = self.general(node, row)?.unwrap_or(Affine::IDENTITY);
-        let next = g.then(f64::from_bits(bits), &Affine::of(graph, t)?);
-        let key = next.bits();
-        if let Some(row) = self.numbers.get(&key) {
-            return Ok(*row);
-        }
-        let row = u32::try_from(self.rows.len()).unwrap_or(u32::MAX);
-        if row > MAX_PLACEMENTS {
-            return Err(
-                stampino::EvalError::TooManyPlacements { node, most: MAX_PLACEMENTS }.into()
-            );
-        }
-        self.rows.push(next);
-        self.numbers.insert(key, row);
-        Ok(row)
-    }
-}
 
 /// A pattern whose copies are still to be walked: the pattern, its angle's bits and row, its
 /// operand, its count, and the next copy.
@@ -158,7 +102,8 @@ pub(crate) fn instances(
                 stack.push(((root, bits, row), by));
             }
             Node::Transform(t) => {
-                let moved = placements.moved(graph, id, bits, row)?;
+                let t_map = Affine::of(graph, t)?;
+                let moved = placements.moved(id, f64::from_bits(bits), row, &t_map)?;
                 stack.push(((t.operand(), 0.0_f64.to_bits(), moved), by));
             }
             Node::CircularPattern(pattern) => {

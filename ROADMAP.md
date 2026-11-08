@@ -9,14 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the twenty-third retrospective (PLANNING.md §7): `timed.py --wait`, and a time
-  taken outside it blocked (ADR-0004); a test's nearest wrong result set against its bound
-  (ADR-0022); a plan's unmeasured quantities guessed at no figure, and its rule files and
-  ADRs named (ADR-0023). No refactoring yet: the general parts' table, in both crates, is
-  the owner's to decide.
+- **Done**: refactoring after the twenty-third retrospective (PLANNING.md §7): the table of
+  general parts is `stampino::Placements`, public, and `stampino-brep`'s walk keeps one of
+  its own instead of a copy of the code. Tests unchanged.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  M3's linear and grid patterns, after the owner decides that refactoring.
+  M3's linear and grid patterns.
   The unresolved problems below are watched, not worked. The fusion is in no version yet:
   V2 raises MINOR only as a milestone closes.
 - **brodo** (checked 2026-11-08, tags and crates.io again at the retrospective): 1.0.0 from crates.io, `brodo = "1"`, Cargo.lock holding
@@ -56,7 +54,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 

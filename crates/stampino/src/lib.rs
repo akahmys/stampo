@@ -51,6 +51,7 @@ mod transform;
 pub mod unit;
 
 pub use error::EvalError;
+pub use instance::{MAX_PLACEMENTS, Placements};
 pub use mesh::{Mesh, surface_nets};
 pub use offset::{closing, offset, opening};
 pub use scalar::Scalar;
@@ -73,7 +74,7 @@ use crate::layers::{Layers, Tag};
 use crate::transform::Placement;
 
 pub(crate) use field::{Face, ShapeField, shape_field};
-pub(crate) use instance::{Instance, Place, Placements, parts, uses};
+pub(crate) use instance::{Instance, Place, parts, uses};
 
 /// Each TPMS instance's sheet field, kept from evaluation for Hermite data (ADR-0020).
 pub(crate) type Sheets = BTreeMap<Instance, tpms::SheetField>;
