@@ -18,9 +18,9 @@ use stampino_brep::{Brep, BrepError};
 mod common;
 use common::brep;
 use stampino_param::{
-    CircularPattern, Curve, Cylinder, Difference, Extrusion, Graph, GraphError, Law, MeridionalMap,
-    Node, NodeId, OnMap, Profile, Revolution, Ruled, Scroll, Template, Thickening, Union, Value,
-    instantiate,
+    CircularPattern, Curve, Cylinder, Difference, Extrusion, Graph, GraphError, Intersection, Law,
+    MeridionalMap, Node, NodeId, OnMap, Profile, Revolution, Ruled, Scroll, Template, Thickening,
+    Union, Value, instantiate,
 };
 
 /// m′ from ρ = 1.5 to 6 on a disc: ln 4.
@@ -1062,6 +1062,105 @@ fn differences_past_the_faces_together_are_refused() {
     let union = graph.add(Node::Union(Union::new(cuts.clone()))).unwrap();
     let refused = brep(&graph, union, Unit::Millimetre).err();
     assert_eq!(refused, Some(BrepError::TooManyToCut { node: cuts[2], limit: 200 }));
+}
+
+/// A cube of side 10 about the origin and a cylinder of radius 3 through it along z,
+/// intersected, are one closed solid of volume π · 9 · 10, a little under it for the
+/// triangulation's inscribed polygons, its faces the cylinder's side, cut, and the cube's
+/// bottom and top, each cut, by their names: the cylinder lies within the cube's sides.
+/// The volume's tolerance is the cylinder's of [`a_cylinder_is_its_radius_and_height`]; the
+/// cube less the cylinder, 1000 − 90π, lies 154 % above.
+#[test]
+fn a_cube_and_a_cylinder_through_it_have_a_cylinder_in_common() {
+    let mut graph = Graph::new();
+    let square = vec![[-5.0, -5.0], [5.0, -5.0], [5.0, 5.0], [-5.0, 5.0]];
+    let cube = graph.add(Node::Extrusion(Extrusion::new(square, -5.0, 5.0))).unwrap();
+    let cylinder = graph.add(Node::Cylinder(Cylinder::new(3.0, -10.0, 10.0))).unwrap();
+    let common = graph.add(Node::Intersection(Intersection::new(cube, cylinder))).unwrap();
+    let brep = brep(&graph, common, Unit::Millimetre).unwrap();
+    assert_eq!(brep.bodies().len(), 1);
+    let mesh = mesh_at(solid(&brep, 0), MESH_TOLERANCE);
+    assert_eq!(holes(&mesh), (0, 0), "the triangulation is open or turned over");
+    let (found, exact) = (signed_volume(&mesh), PI * 9.0 * 10.0);
+    assert!(found > 0.0 && (found - exact).abs() < 0.01 * exact, "volume {found}, {exact}");
+    let n = |node: NodeId| node.to_string().trim_start_matches('#').to_owned();
+    let (c, s) = (n(cube), n(cylinder));
+    let mut names = brep.face_names().to_vec();
+    names.sort();
+    let mut expected = vec![format!("n{c}/c0/f0"), format!("n{c}/c0/f5"), format!("n{s}/c0/f1")];
+    expected.sort();
+    assert_eq!(names, expected);
+}
+
+/// An intersection of two cylinders, 6 faces, and a difference of a prism of a 48-gon less
+/// a cylinder, 53, are counted apart, each within its own limit, 52 and 200: together past
+/// 52, they are made, two solids.
+#[test]
+fn intersections_and_differences_are_counted_apart() {
+    let mut graph = Graph::new();
+    let prism = graph.add(Node::Extrusion(Extrusion::new(gon(48, false), 0.0, 1.0))).unwrap();
+    let hole = graph.add(Node::Cylinder(Cylinder::new(0.5, -1.0, 2.0))).unwrap();
+    let cut = graph.add(Node::Difference(Difference::new(prism, hole))).unwrap();
+    let low = graph.add(Node::Cylinder(Cylinder::new(0.5, 3.0, 5.0))).unwrap();
+    let high = graph.add(Node::Cylinder(Cylinder::new(0.25, 4.0, 6.0))).unwrap();
+    let common = graph.add(Node::Intersection(Intersection::new(low, high))).unwrap();
+    let union = graph.add(Node::Union(Union::new(vec![cut, common]))).unwrap();
+    let made = brep(&graph, union, Unit::Millimetre).unwrap_or_else(|e| panic!("refused: {e}"));
+    assert_eq!(made.bodies().len(), 2);
+}
+
+/// Two cylinders one above the other have nothing in common: arris refuses them, and the
+/// refusal names the intersection (ADR-0030).
+#[test]
+fn solids_apart_have_no_b_rep_in_common() {
+    let mut graph = Graph::new();
+    let low = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 1.0))).unwrap();
+    let high = graph.add(Node::Cylinder(Cylinder::new(1.0, 2.0, 3.0))).unwrap();
+    let common = graph.add(Node::Intersection(Intersection::new(low, high))).unwrap();
+    let refused = brep(&graph, common, Unit::Millimetre).err();
+    assert!(
+        matches!(refused, Some(BrepError::Kernel { node, .. }) if node == common),
+        "{refused:?}"
+    );
+}
+
+/// An intersection of two prisms of a 25-gon, 27 faces each, is refused before either is
+/// built, named, its shapes' faces past 52; and so is a difference of a prism less such an
+/// intersection, though within the 200 a difference alone may cut.
+#[test]
+fn an_intersection_past_its_faces_is_refused() {
+    let mut graph = Graph::new();
+    let prism = |graph: &mut Graph, z: f64| {
+        graph.add(Node::Extrusion(Extrusion::new(gon(25, false), z, z + 1.0))).unwrap()
+    };
+    let (a, b) = (prism(&mut graph, 0.0), prism(&mut graph, 0.5));
+    let common = graph.add(Node::Intersection(Intersection::new(a, b))).unwrap();
+    let refused = brep(&graph, common, Unit::Millimetre).err();
+    assert_eq!(refused, Some(BrepError::TooManyToCut { node: common, limit: 52 }));
+    let cylinder = graph.add(Node::Cylinder(Cylinder::new(0.5, 0.0, 1.5))).unwrap();
+    let narrow = graph.add(Node::Intersection(Intersection::new(a, cylinder))).unwrap();
+    let cut = graph.add(Node::Difference(Difference::new(b, narrow))).unwrap();
+    let refused = brep(&graph, cut, Unit::Millimetre).err();
+    assert_eq!(refused, Some(BrepError::TooManyToCut { node: cut, limit: 52 }));
+}
+
+/// Two intersections of a prism of a 15-gon, 17 faces, and a cylinder, 20 faces each, are
+/// each within the limit and past it together: refused before any is made, by the third,
+/// the last counted.
+#[test]
+fn intersections_past_the_faces_together_are_refused() {
+    let mut graph = Graph::new();
+    let mut commons = Vec::new();
+    for k in 0..3 {
+        let z = f64::from(k) * 3.0;
+        let prism = Extrusion::new(gon(15, false), z, z + 1.0);
+        let prism = graph.add(Node::Extrusion(prism)).unwrap();
+        let cylinder = graph.add(Node::Cylinder(Cylinder::new(0.5, z - 1.0, z + 2.0))).unwrap();
+        commons.push(graph.add(Node::Intersection(Intersection::new(prism, cylinder))).unwrap());
+    }
+    let union = graph.add(Node::Union(Union::new(commons.clone()))).unwrap();
+    let refused = brep(&graph, union, Unit::Millimetre).err();
+    assert_eq!(refused, Some(BrepError::TooManyToCut { node: commons[2], limit: 52 }));
 }
 
 #[test]

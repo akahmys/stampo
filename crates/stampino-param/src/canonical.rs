@@ -18,8 +18,8 @@ use crate::error::{GraphError, Limit};
 use crate::graph::{Graph, NodeId};
 use crate::law::Law;
 use crate::node::{
-    CircularPattern, Cylinder, Difference, Extrusion, MeridionalMap, Node, OnMap, Profile,
-    Revolution, Ruled, Scroll, Thickening, Tpms, TpmsKind, Union,
+    CircularPattern, Cylinder, Difference, Extrusion, Intersection, MeridionalMap, Node, OnMap,
+    Profile, Revolution, Ruled, Scroll, Thickening, Tpms, TpmsKind, Union,
 };
 use crate::scalar::{Formula, Parameter, Value};
 use crate::template::Composite;
@@ -150,6 +150,7 @@ fn within(document: &Document, limits: &ReadLimits) -> Result<(), GraphError> {
             | Entry::Formula { .. }
             | Entry::Composite { .. }
             | Entry::Difference { .. }
+            | Entry::Intersection { .. }
             | Entry::Tpms { .. } => {}
         }
     }
@@ -175,6 +176,13 @@ fn floats(bits: Vec<Bits>) -> Vec<f64> {
     bits.into_iter().map(|b| b.0).collect()
 }
 
+/// A composite read: its parameters', then its root's, numbers taken as ids.
+fn composite(template: &str, parameters: Vec<u32>, root: u32) -> Node {
+    let mut operands = ids(parameters);
+    operands.push(NodeId::from_index(root));
+    Node::Composite(Composite::new(template, operands))
+}
+
 /// A value read.
 const fn value(v: ValueEntry) -> Value {
     match v {
@@ -192,11 +200,7 @@ fn node(entry: Entry, id: NodeId) -> Result<Node, GraphError> {
             Node::Cylinder(Cylinder::new(value(radius), value(z_min), value(z_max)))
         }
         Entry::Parameter { name, value: v } => Node::Parameter(Parameter::new(&name, v.0)),
-        Entry::Composite { template, parameters, root } => {
-            let mut operands = ids(parameters);
-            operands.push(at(root));
-            Node::Composite(Composite::new(&template, operands))
-        }
+        Entry::Composite { template, parameters, root } => composite(&template, parameters, root),
         Entry::Formula { name, text, operands } => Node::Formula(
             Formula::new(&name, &text, ids(operands))
                 .map_err(|error| GraphError::Expression { node: id, error })?,
@@ -212,6 +216,9 @@ fn node(entry: Entry, id: NodeId) -> Result<Node, GraphError> {
             ))
         }
         Entry::Difference { from, minus } => Node::Difference(Difference::new(at(from), at(minus))),
+        Entry::Intersection { operands: [a, b] } => {
+            Node::Intersection(Intersection::new(at(a), at(b)))
+        }
         Entry::Tpms { kind, body, period, thickness } => {
             Node::Tpms(Tpms::new(kind.read(), at(body), value(period), value(thickness)))
         }
@@ -323,6 +330,9 @@ enum Entry {
     Difference {
         from: u32,
         minus: u32,
+    },
+    Intersection {
+        operands: [u32; 2],
     },
     Scroll {
         profile: ProfileEntry,
@@ -481,6 +491,10 @@ impl Numbering<'_> {
         ids.iter().map(|id| self.id(id)).collect()
     }
 
+    fn pair(&self, [a, b]: [NodeId; 2]) -> Result<[u32; 2], GraphError> {
+        Ok([self.id(&a)?, self.id(&b)?])
+    }
+
     fn value(&self, v: Value) -> Result<ValueEntry, GraphError> {
         Ok(match v {
             Value::Number(n) => ValueEntry::Number(Bits(n)),
@@ -545,6 +559,7 @@ fn entry(node: &Node, number: &BTreeMap<NodeId, u32>) -> Result<Entry, GraphErro
         Node::Difference(d) => {
             Entry::Difference { from: n.id(&d.from())?, minus: n.id(&d.minus())? }
         }
+        Node::Intersection(i) => Entry::Intersection { operands: n.pair(i.operands())? },
         Node::Tpms(t) => Entry::Tpms {
             kind: TpmsKindEntry::of(t.kind()),
             body: n.id(&t.body())?,

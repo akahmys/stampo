@@ -90,6 +90,7 @@ pub(crate) fn shape_bounds(
         | Node::Formula(_)
         | Node::Composite(_)
         | Node::Difference(_)
+        | Node::Intersection(_)
         | Node::Tpms(_) => return Ok(None),
     };
     Ok(Some(raster::Bounds {

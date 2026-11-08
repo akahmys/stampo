@@ -42,6 +42,7 @@ pub(crate) fn parts(
             operands.filter(|part| seen.insert(*part)).collect()
         }
         Node::Difference(d) => vec![(d.from(), angle.to_bits()), (d.minus(), angle.to_bits())],
+        Node::Intersection(i) => i.operands().map(|operand| (operand, angle.to_bits())).to_vec(),
         Node::Tpms(t) => vec![(t.body(), angle.to_bits())],
         Node::Composite(composite) => {
             vec![(composite.root().ok_or(GraphError::UnknownNode(id))?, angle.to_bits())]

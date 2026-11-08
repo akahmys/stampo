@@ -23,9 +23,9 @@ use brodo::tree::Axis;
 use brodo::view::ViewLocation;
 use stampino::{EvalError, Settings, Unit, evaluate};
 use stampino_param::{
-    CircularPattern, Composite, Curve, Cylinder, Difference, Extrusion, Graph, Law, MeridionalMap,
-    Node, NodeId, OnMap, Parameter, Profile, Requirement, Revolution, Ruled, Scroll, Thickening,
-    Union, Value,
+    CircularPattern, Composite, Curve, Cylinder, Difference, Extrusion, Graph, Intersection, Law,
+    MeridionalMap, Node, NodeId, OnMap, Parameter, Profile, Requirement, Revolution, Ruled, Scroll,
+    Thickening, Union, Value,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -257,7 +257,8 @@ fn a_union_s_signs_and_groups_are_its_shapes() -> Result<(), BoxError> {
 }
 
 /// Groups are named by their paths: a pattern's copies within a composite apart, and a shape
-/// two composites reach by the first one's (ADR-0020); a difference's both shapes named.
+/// two composites reach by the first one's (ADR-0020); a difference's both shapes named, and
+/// an intersection's.
 #[test]
 fn groups_are_named_by_their_paths() -> Result<(), BoxError> {
     let mut graph = Graph::new();
@@ -283,6 +284,10 @@ fn groups_are_named_by_their_paths() -> Result<(), BoxError> {
     let cylinder = graph.add(Node::Cylinder(Cylinder::new(4.0, -1.0, 2.0)))?;
     let cut = graph.add(Node::Difference(Difference::new(pin, cylinder)))?;
     let names = hermite(&graph, cut)?.group_names().to_vec();
+    assert!(names.iter().any(|n| n.starts_with(&format!("cylinder{cylinder}:side"))), "{names:?}");
+    assert!(names.iter().any(|n| n.starts_with(&format!("extrusion{pin}:side"))), "{names:?}");
+    let common = graph.add(Node::Intersection(Intersection::new(pin, cylinder)))?;
+    let names = hermite(&graph, common)?.group_names().to_vec();
     assert!(names.iter().any(|n| n.starts_with(&format!("cylinder{cylinder}:side"))), "{names:?}");
     assert!(names.iter().any(|n| n.starts_with(&format!("extrusion{pin}:side"))), "{names:?}");
     Ok(())

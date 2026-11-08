@@ -27,9 +27,20 @@ enum Step<'g> {
     Union(Vec<usize>),
     /// The larger of the first and the negation of the second.
     Difference([usize; 2]),
-    /// The larger of the two: a TPMS's body and its sheet, as `csg::difference` takes the
-    /// sheet's negation out of the body.
+    /// The larger of the two: an intersection's operands, in their order, or a TPMS's body
+    /// and its sheet, as `csg::difference` takes the sheet's negation out of the body.
     Larger([usize; 2]),
+}
+
+impl Step<'_> {
+    /// The step of a difference or an intersection `node`, of its two parts.
+    fn pair(node: &Node, parts: [usize; 2]) -> Self {
+        if matches!(node, Node::Difference(_)) {
+            Self::Difference(parts)
+        } else {
+            Self::Larger(parts)
+        }
+    }
 }
 
 /// The field of a graph's root, ready to evaluate at any point.
@@ -92,11 +103,11 @@ impl<'g> Pointwise<'g> {
                     let sheet = sheets.remove(&(id, bits)).map(|field| (field, path));
                     cut(&mut steps, id, joined(graph)?, sheet)
                 }
-                Node::Difference(_) => {
-                    let [from, minus] = joined(graph)?[..] else {
+                Node::Difference(_) | Node::Intersection(_) => {
+                    let [a, b] = joined(graph)?[..] else {
                         return Err(GraphError::UnknownNode(id).into());
                     };
-                    Step::Difference([from, minus])
+                    Step::pair(node, [a, b])
                 }
                 Node::Cylinder(_)
                 | Node::Extrusion(_)
@@ -152,7 +163,8 @@ impl<'g> Pointwise<'g> {
 
     /// The root's value, each shape's by `shape`, joined step by step, and the place of the
     /// shape that decides it: a union's operand strictly smaller than those before it, a
-    /// difference's second where its negation is strictly larger, as `csg` takes sources.
+    /// difference's second where its negation is strictly larger, an intersection's second
+    /// where it is strictly larger, as `csg` takes sources.
     fn join<T: Scalar>(
         &self,
         shape: impl Fn(&ShapeField<'g>, Rotation) -> Result<T, EvalError>,
@@ -237,6 +249,7 @@ fn paths(graph: &Graph, root: Instance) -> Result<Paths, EvalError> {
                 Node::CircularPattern(_) => format!("copy {k} of {id}/"),
                 Node::Union(_)
                 | Node::Difference(_)
+                | Node::Intersection(_)
                 | Node::Tpms(_)
                 | Node::Cylinder(_)
                 | Node::Extrusion(_)
@@ -263,8 +276,8 @@ mod tests {
 
     use brodo::grid::Grid;
     use stampino_param::{
-        CircularPattern, Composite, Curve, Cylinder, Difference, Extrusion, Graph, Law,
-        MeridionalMap, Node, NodeId, OnMap, Parameter, Profile, Revolution, Ruled, Scroll,
+        CircularPattern, Composite, Curve, Cylinder, Difference, Extrusion, Graph, Intersection,
+        Law, MeridionalMap, Node, NodeId, OnMap, Parameter, Profile, Revolution, Ruled, Scroll,
         Thickening, Tpms, TpmsKind, Union, Value,
     };
 
@@ -318,13 +331,14 @@ mod tests {
             graph.add(Node::Extrusion(Extrusion::new(square([2.0, 1.0], 2.5), 1.0, 7.0)))?;
         let union = graph.add(Node::Union(Union::new(vec![block, cylinder, block])))?;
         let difference = graph.add(Node::Difference(Difference::new(block, cylinder)))?;
+        let common = graph.add(Node::Intersection(Intersection::new(block, cylinder)))?;
         let pin = graph.add(Node::Extrusion(Extrusion::new(square([4.0, 0.5], 1.0), 0.0, 3.0)))?;
         let pattern = graph.add(Node::CircularPattern(CircularPattern::new(pin, 3)))?;
         let hub = graph.add(Node::Union(Union::new(vec![pattern, cylinder])))?;
         let nested = graph.add(Node::CircularPattern(CircularPattern::new(hub, 2)))?;
         let r = graph.add(Node::Parameter(Parameter::new("r", 1.0)))?;
         let composite = graph.add(Node::Composite(Composite::new("ring", vec![r, nested])))?;
-        for root in [union, difference, pattern, composite] {
+        for root in [union, difference, common, pattern, composite] {
             assert!(matches_the_grid(&graph, root, 0.5)? > 1000);
         }
         Ok(())
@@ -454,8 +468,9 @@ mod tests {
         let revolution = graph.add(Node::Revolution(Revolution::new(ring)))?;
         let union = graph.add(Node::Union(Union::new(vec![block, cylinder])))?;
         let difference = graph.add(Node::Difference(Difference::new(cylinder, block)))?;
+        let common = graph.add(Node::Intersection(Intersection::new(cylinder, block)))?;
         let pattern = graph.add(Node::CircularPattern(CircularPattern::new(block, 3)))?;
-        for root in [cylinder, block, revolution, union, difference, pattern] {
+        for root in [cylinder, block, revolution, union, difference, common, pattern] {
             let compared = gradients_match_differences(&Pointwise::new(
                 &graph,
                 root,

@@ -173,18 +173,18 @@ pub(crate) fn layers(
             | Node::Revolution(_)
             | Node::Thickening(_)
             | Node::Scroll(_) => rasterize_shape(graph, id, node, angle, settings, tag)?,
-            Node::Union(_) | Node::CircularPattern(_) | Node::Composite(_) => {
+            Node::Union(_)
+            | Node::CircularPattern(_)
+            | Node::Composite(_)
+            | Node::Difference(_)
+            | Node::Intersection(_) => {
                 let mut parts = parts(graph, id, node, angle)?.into_iter();
                 let first = parts.next().ok_or(GraphError::UnknownNode(id))?;
                 let mut grid = take(&mut grids, &mut uses, first)?;
                 for part in parts {
-                    grid = csg::union(grid, &take(&mut grids, &mut uses, part)?)?;
+                    grid = csg::join(node, grid, &take(&mut grids, &mut uses, part)?)?;
                 }
                 grid
-            }
-            Node::Difference(d) => {
-                let from = take(&mut grids, &mut uses, (d.from(), bits))?;
-                csg::difference(from, &take(&mut grids, &mut uses, (d.minus(), bits))?)?
             }
             Node::Tpms(t) => {
                 let body = take(&mut grids, &mut uses, (t.body(), bits))?;
@@ -219,7 +219,8 @@ fn tag(
         | Node::Parameter(_)
         | Node::Formula(_)
         | Node::Composite(_)
-        | Node::Difference(_) => Ok(Tag::Off),
+        | Node::Difference(_)
+        | Node::Intersection(_) => Ok(Tag::Off),
         Node::Cylinder(_)
         | Node::Extrusion(_)
         | Node::Revolution(_)

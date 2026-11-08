@@ -79,7 +79,8 @@ pub(crate) fn instances(graph: &Graph, root: NodeId) -> Result<BTreeSet<Instance
             | Node::Extrusion(_)
             | Node::Revolution(_)
             | Node::Scroll(_)
-            | Node::Difference(_) => {
+            | Node::Difference(_)
+            | Node::Intersection(_) => {
                 shapes.insert((id, bits));
                 if shapes.len() > MAX_SOLIDS {
                     return Err(too_many(by));

@@ -26,6 +26,7 @@ mod extrusion;
 mod fit;
 mod fuse;
 mod instance;
+mod intersection;
 mod kernel;
 mod nurbs;
 mod profile;
@@ -200,7 +201,8 @@ pub fn brep(shape: &Brepable<'_>, unit: Unit) -> Result<Brep, BrepError> {
 /// [`BrepError::TooManyPoints`], [`BrepError::TooManyToCut`] and [`BrepError::TooManyFaces`]
 /// past their limits, naming the node that passes it, and the errors in counting a node.
 fn counted(graph: &Graph, instances: &BTreeSet<Instance>) -> Result<(), BrepError> {
-    let (mut fitted, mut written, mut cut): (usize, usize, usize) = (0, 0, 0);
+    let (mut fitted, mut written): (usize, usize) = (0, 0);
+    let (mut cut, mut common): (usize, usize) = (0, 0);
     let mut last = None;
     for (node, _) in instances {
         let each = match last {
@@ -211,14 +213,14 @@ fn counted(graph: &Graph, instances: &BTreeSet<Instance>) -> Result<(), BrepErro
                     return Err(BrepError::TooManyPoints { node: *node, limit: MAX_POINTS });
                 }
                 let each = faces(graph, *node)?;
-                // Each difference is cut on its own: their shapes' faces are counted together.
-                if matches!(graph.get(*node)?, Node::Difference(_)) {
-                    cut = cut.saturating_add(each);
-                    if cut > difference::MAX_CUT {
-                        return Err(BrepError::TooManyToCut {
-                            node: *node,
-                            limit: difference::MAX_CUT,
-                        });
+                // Each difference and intersection is made on its own: their shapes' faces are
+                // counted together, those with an intersection among them apart.
+                if matches!(graph.get(*node)?, Node::Difference(_) | Node::Intersection(_)) {
+                    let counts = difference::counts(graph, *node)?;
+                    let total = if counts.common { &mut common } else { &mut cut };
+                    *total = total.saturating_add(each);
+                    if *total > counts.limit() {
+                        return Err(BrepError::TooManyToCut { node: *node, limit: counts.limit() });
                     }
                 }
                 each
@@ -255,13 +257,16 @@ fn lengths<const N: usize>(
     Ok(out)
 }
 
-/// The solid of the shape or difference `node`, in millimetres, its lengths multiplied by
-/// `scale`, with its faces' names.
-// Bounded recursion: a difference builds its operands, at most `difference::MAX_CUT` shapes
-// in all, counted before any is built.
+/// The solid of the shape, difference or intersection `node`, in millimetres, its lengths
+/// multiplied by `scale`, with its faces' names.
+// Bounded recursion: a difference or an intersection builds its operands, at most
+// `difference::MAX_CUT` shapes in all, counted before any is built.
 fn solid(graph: &Graph, node: NodeId, scale: f64) -> Result<Labelled, BrepError> {
     let spec = match graph.get(node)? {
         Node::Difference(difference) => return difference::solid(graph, node, difference, scale),
+        Node::Intersection(intersection) => {
+            return intersection::solid(graph, node, intersection, scale);
+        }
         Node::Thickening(thickening) => blade::solid(graph, node, thickening, scale),
         Node::Cylinder(cylinder) => cylinder::solid(graph, node, cylinder, scale),
         Node::Extrusion(extrusion) => extrusion::solid(graph, node, extrusion, scale),
@@ -316,7 +321,7 @@ fn faces(graph: &Graph, node: NodeId) -> Result<usize, BrepError> {
         },
         Node::Scroll(scroll) => scroll::faces(graph, node, scroll)?,
         // Its operands' faces, before it is cut; those it is written with are counted again.
-        Node::Difference(_) => difference::counts(graph, node)?.0,
+        Node::Difference(_) | Node::Intersection(_) => difference::counts(graph, node)?.faces,
         Node::Union(_)
         | Node::CircularPattern(_)
         | Node::Curve(_)
@@ -337,7 +342,7 @@ fn points(graph: &Graph, node: NodeId) -> Result<usize, BrepError> {
     Ok(match graph.get(node)? {
         Node::Thickening(_) => blade::POINTS,
         Node::Scroll(scroll) => scroll::points(graph, node, scroll)?,
-        Node::Difference(_) => difference::counts(graph, node)?.1,
+        Node::Difference(_) | Node::Intersection(_) => difference::counts(graph, node)?.points,
         Node::Cylinder(_)
         | Node::Extrusion(_)
         | Node::Revolution(_)

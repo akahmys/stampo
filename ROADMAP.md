@@ -9,14 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q11's spike (`spikes/q11-arris-common/REPORT.md`): arris's `transform` and
-  `mirror` place every kind of stampino's solid, valid to OpenCASCADE and where its own
-  motions put them; `common` intersects exact faces and a blade against a cylinder, of
-  OpenCASCADE's volume, and refuses M1's scroll against a cylinder and a blade against a
-  blade turned (`DegenerateSection`, `UnresolvedTurning`).
+- **Done**: M3's intersection (ADR-0030, amended 2026-11-08): `Intersection`, max(a, b),
+  in grids, Hermite data, sources and B-rep, by arris's `common`; its shapes' faces held to
+  52, `common` taking some thirty times a cut's time.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
-  session of its own, each unit planned and approved on its own (PLANNING.md §5). First,
-  M3's intersection, Q11 answered by ADR-0030 (amended 2026-11-08).
+  session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
+  Q12's spike, then M3's instances placed by a rigid transform.
   The unresolved problems below are watched, not worked. The fusion is in no version yet:
   V2 raises MINOR only as a milestone closes.
 - **brodo** (checked 2026-11-08): 1.0.0 from crates.io, `brodo = "1"`, Cargo.lock holding
@@ -60,7 +58,11 @@ History is in git.
     and that AGENTS.md is a rule file; both were put to the owner before the commits.
   - Procedure redone: a run of Q11's spike was started above the load the owner set; its
     times were discarded and the spike run again within it.
-- **Units since the last retrospective**: 2 (at most 5)
+  - Procedure redone: the intersection's limit was first timed outside `timed.py` (T13);
+    the time quoted was taken again by it.
+  - Test redone: a cube less the fixture's cylinder lay within 1 % of their intersection,
+    so a break making the cut passed (T3); the cylinder was narrowed.
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
@@ -141,7 +143,7 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
 
 - [x] Spike: arris's `common` and `transform` on stampino's solids (answers Q11;
       `spikes/q11-arris-common`)
-- [ ] The intersection, max(a, b): grids, Hermite data, sources and B-rep
+- [x] The intersection, max(a, b): grids, Hermite data, sources and B-rep
 - [ ] Instances placed by a rigid transform, not an angle about z (answers Q12)
 - [ ] A transform node: translation, rotation about any axis, mirror, uniform scale
 - [ ] Linear and grid patterns

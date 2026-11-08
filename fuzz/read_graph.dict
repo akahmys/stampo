@@ -17,6 +17,7 @@
 "{\"Formula\":{\"name\":"
 "{\"Composite\":{\"template\":"
 "{\"Difference\":{\"from\":"
+"{\"Intersection\":{\"operands\":"
 "{\"Scroll\":{\"profile\":"
 "{\"Tpms\":{\"kind\":"
 "\"Gyroid\""

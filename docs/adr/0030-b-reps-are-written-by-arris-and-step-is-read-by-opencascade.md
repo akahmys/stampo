@@ -548,3 +548,23 @@ reading every file written.
    more than two operands, a difference as an operand, and a release build.
 
 The human accepted this amendment on 2026-11-08.
+
+## Amendment (2026-11-08, the intersection)
+
+M3's intersection was built on the first amendment of this date: `Intersection`, two
+operands, its field the larger of theirs, and in a B-rep one solid made by arris's
+`common`, as a difference is by its cut.
+
+1. **Two operands**, as arris's `common` takes and as a difference has; more than two was
+   not measured (the amendment above, 3).
+2. **What has nothing in common is refused.** Solids apart, or touching on a face alone,
+   are refused by arris, `BrepError::Kernel` naming the intersection, as other refusals
+   are; the SDF of the same graph is evaluated, empty where it is (ADR-0013).
+3. **An intersection's shapes have at most 52 faces between them**, and a difference's
+   with an intersection among it, counted apart from the 200 differences alone are cut
+   from: `common` of two scrolls of a 24-gon, 52 faces, took 688.79 s and 15 MB in the dev
+   profile (`scripts/audit/timed.py`, 2026-11-08), some thirty times their cut's 21 s; the
+   200 a cut is held to would have let one run for hours. A blade against a cylinder, 45
+   faces, is within it.
+
+The human accepted this amendment on 2026-11-08.

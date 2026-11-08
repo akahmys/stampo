@@ -11,8 +11,9 @@ use stampino_brep::Brep;
 mod common;
 use common::brep;
 use stampino_param::{
-    CircularPattern, Curve, Cylinder, Difference, Extrusion, Graph, Law, MeridionalMap, Node,
-    NodeId, OnMap, Profile, Revolution, Ruled, Scroll, Thickening, Union, Value,
+    CircularPattern, Curve, Cylinder, Difference, Extrusion, Graph, Intersection, Law,
+    MeridionalMap, Node, NodeId, OnMap, Profile, Revolution, Ruled, Scroll, Thickening, Union,
+    Value,
 };
 
 /// m′ from ρ = 1.5 to 6 on a disc: ln 4.
@@ -240,6 +241,23 @@ fn opencascade_reads_a_difference() {
     let (counts, volume) = read(&graph, root, "tube");
     assert_eq!(counts, [1, 4, 1, 0, 4], "valid, faces, solids, free wires, names");
     let exact = PI * 0.75 * 2.0;
+    assert!((volume - exact).abs() < VOLUME_TOLERANCE, "volume {volume}, exactly {exact}");
+}
+
+/// OpenCASCADE reads a cube of side 10 about the origin and a cylinder of radius 3 through it
+/// along z, intersected, as one valid solid of three faces with no free edge, each name
+/// kept, of volume π · 9 · 10.
+#[test]
+#[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
+fn opencascade_reads_an_intersection() {
+    let mut graph = Graph::new();
+    let square = vec![[-5.0, -5.0], [5.0, -5.0], [5.0, 5.0], [-5.0, 5.0]];
+    let cube = graph.add(Node::Extrusion(Extrusion::new(square, -5.0, 5.0))).unwrap();
+    let cylinder = graph.add(Node::Cylinder(Cylinder::new(3.0, -10.0, 10.0))).unwrap();
+    let root = graph.add(Node::Intersection(Intersection::new(cube, cylinder))).unwrap();
+    let (counts, volume) = read(&graph, root, "common");
+    assert_eq!(counts, [1, 3, 1, 0, 3], "valid, faces, solids, free wires, names");
+    let exact = PI * 9.0 * 10.0;
     assert!((volume - exact).abs() < VOLUME_TOLERANCE, "volume {volume}, exactly {exact}");
 }
 

@@ -1,10 +1,12 @@
-//! Booleans of grids (ARCHITECTURE.md §5.1), union and difference: the first operand is
-//! consumed and the other's leaves and tiles are joined into it, value by value; its
-//! sources, when kept, follow the operand chosen (§5.2).
+//! Booleans of grids (ARCHITECTURE.md §5.1), union, difference and intersection: the first
+//! operand is consumed and the other's leaves and tiles are joined into it, value by value;
+//! its sources, when kept, follow the operand chosen (§5.2).
 
 use brodo::grid::Grid;
 use brodo::topology::{Location, Topology};
 use brodo::tree::TileLevel;
+
+use stampino_param::Node;
 
 use crate::error::EvalError;
 use crate::layers::{Edit, Layers, Sources, region_values};
@@ -17,6 +19,8 @@ enum Boolean {
     Union,
     /// The larger of `a`'s and the negation of `b`'s: `a` with `b` taken out.
     Difference,
+    /// The larger value: `a`'s where both are equal, the earlier operand's.
+    Intersection,
 }
 
 impl Boolean {
@@ -24,6 +28,7 @@ impl Boolean {
         match self {
             Self::Union => v.min(w),
             Self::Difference => v.max(-w),
+            Self::Intersection => v.max(w),
         }
     }
 
@@ -32,7 +37,24 @@ impl Boolean {
         match self {
             Self::Union => w < v,
             Self::Difference => -w > v,
+            Self::Intersection => w > v,
         }
+    }
+}
+
+/// `a` joined with `b`, the next of `node`'s parts, as `node` joins them: a difference's
+/// second taken out of its first, an intersection's two intersected, any other's united.
+///
+/// # Errors
+///
+/// Those of [`union`].
+pub(crate) fn join(node: &Node, a: Layers, b: &Layers) -> Result<Layers, EvalError> {
+    if matches!(node, Node::Difference(_)) {
+        difference(a, b)
+    } else if matches!(node, Node::Intersection(_)) {
+        intersection(a, b)
+    } else {
+        union(a, b)
     }
 }
 
@@ -64,6 +86,18 @@ pub(crate) fn difference(a: Layers, b: &Layers) -> Result<Layers, EvalError> {
     combine(a, b, Boolean::Difference)
 }
 
+/// What `a` and `b` have in common: at every voxel the larger value, and the source of the
+/// operand it came from, `a`'s where both are equal. Where either is the background, so is
+/// the intersection, every value clamped to the background's at most; where `a` holds a
+/// tile and `b` a leaf, the tile is split; where both hold tiles, the tile stays.
+///
+/// # Errors
+///
+/// Those of [`union`].
+pub(crate) fn intersection(a: Layers, b: &Layers) -> Result<Layers, EvalError> {
+    combine(a, b, Boolean::Intersection)
+}
+
 fn combine(mut a: Layers, b: &Layers, boolean: Boolean) -> Result<Layers, EvalError> {
     debug_assert_eq!(
         a.sdf.field().background().to_bits(),
@@ -75,6 +109,7 @@ fn combine(mut a: Layers, b: &Layers, boolean: Boolean) -> Result<Layers, EvalEr
     let edits = match boolean {
         Boolean::Union => edits(a.sdf.topology(), b.sdf.topology())?,
         Boolean::Difference => taken_out(a.sdf.topology(), b.sdf.topology())?,
+        Boolean::Intersection => kept_in(a.sdf.topology(), b.sdf.topology())?,
     };
     a.edit(&edits)?;
     let Layers { sdf, sources } = &mut a;
@@ -169,6 +204,32 @@ fn taken_out(a: &Topology, b: &Topology) -> Result<Vec<Edit>, EvalError> {
         if let Location::Tile(..) = a.locate(o) {
             edits.push(Edit::Split(o));
             edits.push(Edit::Deactivate(o));
+        }
+    }
+    Ok(edits)
+}
+
+/// The edits that keep of `a` what lies in `b`: a leaf or a tile of `a` left to the
+/// background where `b` is the background, the larger value there being the background's;
+/// a tile of `a` split where `b` has a leaf; where `a` is the background, or both hold
+/// tiles, nothing changes.
+fn kept_in(a: &Topology, b: &Topology) -> Result<Vec<Edit>, EvalError> {
+    let mut edits = Vec::new();
+    for n in a.leaf_numbers() {
+        let o = a.leaf_origin(n)?;
+        if let Location::Background = b.locate(o) {
+            edits.push(Edit::Deactivate(o));
+        }
+    }
+    for n in a.tile_numbers() {
+        let (_, o) = a.tile(n)?;
+        match b.locate(o) {
+            Location::Background => {
+                edits.push(Edit::Split(o));
+                edits.push(Edit::Deactivate(o));
+            }
+            Location::Leaf(_) => edits.push(Edit::Split(o)),
+            Location::Tile(..) => {}
         }
     }
     Ok(edits)

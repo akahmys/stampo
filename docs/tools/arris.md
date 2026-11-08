@@ -47,6 +47,9 @@ human accepted (ADR-0007). Each entry names the version it was seen on and where
 - `fuse_many` of solids that do not meet gives one body of a lump each, which `step::write`
   writes as a `MANIFOLD_SOLID_BREP` each, read by OpenCASCADE as that many solids; it
   refuses fewer than two bodies (0.9.1, 2026-11-02, the same probe, and its source).
+- `ops::common` of two scrolls of a 24-gon, one inside the other, 52 faces, takes 688.79 s
+  and 15 MB in the dev profile, some thirty times their `cut` (0.9.1, 2026-11-08,
+  `scripts/audit/timed.py`, loads 2.11 and 2.26 at the start, 2.65 and 3.08 at the end).
 - `ops::common` intersects two solids of planes, cylinders and tori, and a blade of 42 fitted
   faces against a cylinder through it (50.091 s in the dev profile), each valid to
   OpenCASCADE and of the volume of its own `bcommon`, every face of the result an operand's

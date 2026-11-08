@@ -173,7 +173,8 @@ axial excess joined by max where both are negative, and by length elsewhere.
 A node's operands are nodes added before it, listed by `Node::operands`. A union takes two
 operands or more; one id may appear more than once. A difference (`Difference`) takes a
 solid and a solid taken out of it, its field the larger of the first's and the negation of
-the second's. A scroll (`Scroll`) turns a closed profile, a polygon or a closed curve in a
+the second's. An intersection (`Intersection`) takes two solids, its field the larger of
+theirs. A scroll (`Scroll`) turns a closed profile, a polygon or a closed curve in a
 local plane, about z from one angle to another, at most a full turn, placing it at the
 angle's fraction t at (ρc(t), zc) scaled by s(t), ρc and s laws: within the turn its field
 is the profile's distance there joined, as an extrusion's, with the excess over the ends
@@ -269,7 +270,7 @@ caching, comparison and differentiation.
 | :--- | :--- |
 | Voxels | an f32 narrow-band SDF written to brodo's SDF convention, version 2 (its `docs/formats.md` §5, ADR-0016): the band ±`band` voxels (3 by default), with tiles; the transform takes voxel `i` to its corner, i·h, and it is sampled at its centre, the image of i + ½, (i + ½)·h in world coordinates; values are world distances clamped to ±`band`·h, inside tiles −`band`·h, the background +`band`·h; the free pair `brodo.sdf.version` = `2` names the convention |
 | Narrow band | each leaf-sized region is classified by the distance φ(c) at its centre c and the distance R from c to its farthest sample: φ(c) ≤ −(band·h + R) is a tile inside, φ(c) ≥ band·h + R the background, anything else a leaf. It holds for any φ that changes no faster than the distance (a true SDF) (ADR-0016); a thickening's φ, which may change up to its declared Lipschitz constant L times as fast, is classified with L·R in place of R (ADR-0028) |
-| Booleans | min / max per leaf; the operation consumes its first operand and joins the other's leaves and tiles into it. A union makes a leaf where the first holds the background, splits its tile where the other has a leaf, and makes a tile where it holds the background. A difference, max(a, −b), leaves the first's background as it is, splits its tile where the other has a leaf, and leaves to the background a tile of it where the other has a tile (split, then the leaf removed). A voxel's source is the operand whose value decides it, the first on a tie. Operands hold leaves and leaf-sized tiles only; a larger tile is a typed error naming it |
+| Booleans | min / max per leaf; the operation consumes its first operand and joins the other's leaves and tiles into it. A union makes a leaf where the first holds the background, splits its tile where the other has a leaf, and makes a tile where it holds the background. A difference, max(a, −b), leaves the first's background as it is, splits its tile where the other has a leaf, and leaves to the background a tile of it where the other has a tile (split, then the leaf removed). An intersection, max(a, b), leaves to the background a leaf or a tile of the first where the other holds the background, every value being clamped to the background's, splits its tile where the other has a leaf, and keeps it where the other has a tile. A voxel's source is the operand whose value decides it, the first on a tie. Operands hold leaves and leaf-sized tiles only; a larger tile is a typed error naming it |
 | Offset and smoothing | `offset(&sdf, r, max_regions)`, on an SDF, not a node: its values are the distance to the input's zero set less r, clamped to the band. Within the input's band that distance is φ as evaluated; past it, the distance to the zero set's `surface_nets` mesh, the nearest of its triangles binned in cubes of a leaf, signed by φ. First every leaf-sized region within \|r\| and the band of a leaf is made a leaf, the background's for r > 0, the tiles' for r < 0; last, a leaf holding no voxel within the band is made a tile inside or left to the background. The result keeps no graph hash and no Hermite data. Where the offset joins or parts surfaces, its values are not its own distance; so `closing` (r, then −r) and `opening` (−r, then r) take every value of the second offset from the first's mesh. Evaluation and the Booleans redistance nothing (ADR-0032) |
 | Implicit functions and lattices | rasterized into the narrow band; a TPMS sheet of thickness T is the distance to the `surface_nets` mesh of its field's zero set, less T/2 (ADR-0033): the field scaled by k√3 is rasterized with a leaf at every leaf-sized region of the box of its solid's regions grown by the band, T/2 and a leaf, meshed, and the sheet valued by the mesh's distance at each of the solid's leaves and tiles, then taken as the larger with the solid's; the box is counted against the budget before anything is allocated, from the boxes of the shapes the solid reaches; a lattice's beams are binned per leaf first, then processed leaf by leaf |
 | Parametric surface → SDF | the closest point found numerically, then the thickness distribution applied |
@@ -386,7 +387,7 @@ which a CAD reading them joins, unless the B-rep is fused (below).
 graph's lengths in `unit` converted, and its faces' names, `n<node>/c<j>/f<k>`, the shape
 node a face was built from, the solid's place among its node's copies and the face's place
 among that shape's faces. Its solids are the shape instances the root reaches, as evaluation takes them
-(§4.1), a difference one: a union's operands and a composite's root at its angle, a pattern's copies of its
+(§4.1), a difference or an intersection one: a union's operands and a composite's root at its angle, a pattern's copies of its
 operand at theirs, each
 distinct instance once, ordered by node and then by angle, at most 1024 of them, counted
 before any is built (`BrepError::TooMany`, naming the pattern whose copies pass it), a
@@ -434,15 +435,22 @@ each piece of the turn ρ at the profile's least u, a quotient of polynomials, i
 Bernstein form and halved until its coefficients show it clear or an end of a half does
 not; one halved 52 times and still not shown clear is refused. A curve's least u is bound
 the same way, within 10⁻¹². A difference is one solid, its first operand less its second,
-each a shape or a difference, any other operand refused by `BrepError::Unsupported`
-naming the difference: each operand is built apart and checked fast, and arris cuts them.
-Each face keeps the name of the shape's face it is a piece of, found by its id where the
-cut left the face whole and by the cut's provenance where it made a piece, so that pieces
-of one face share its name. The shapes a B-rep's differences are cut from have at most 200
-faces between them, each difference's once however often it is copied, counted before any
-is built (`BrepError::TooManyToCut`, naming the difference that passes it), a cut's time
-growing near the square of its faces and each difference cut on its own (ADR-0030,
-ADR-0024); its own faces are counted against the B-rep's 2¹⁶ once it is cut. Any other
+each a shape, a difference or an intersection, any other operand refused by
+`BrepError::Unsupported` naming the difference: each operand is built apart and checked
+fast, and arris cuts them. Each face keeps the name of the shape's face it is a piece of,
+found by its id where the cut left the face whole and by the cut's provenance where it
+made a piece, so that pieces of one face share its name. An intersection is one solid
+too, what its two operands have in common, each a shape, a difference or an intersection,
+made by arris's `common` as a difference is by its cut and its faces named the same way;
+operands with nothing in common, apart or touching on a face alone, are refused by arris,
+`BrepError::Kernel` naming the intersection (ADR-0030). The shapes a B-rep's differences
+are cut from have at most 200 faces between them, each difference's once however often it
+is copied, counted before any is built (`BrepError::TooManyToCut`, naming the difference
+that passes it), a cut's time growing near the square of its faces and each difference cut
+on its own (ADR-0030, ADR-0024); those its intersections are made from, and its
+differences with an intersection among them, have at most 52 between them, counted apart
+in the same way, `common` taking some thirty times a cut's time (ADR-0030). Their own faces
+are counted against the B-rep's 2¹⁶ once they are made. Any other
 node it reaches is refused by
 `BrepError::Unsupported`, naming it, until it is built (ROADMAP.md §2).
 
@@ -453,7 +461,7 @@ face share its name. Solids that do not meet are the one solid's lumps, written 
 apart; a B-rep of one solid is given as it is. A fusion's time grows near the square of its
 faces, as a cut's, the two being one decomposition in arris, so a B-rep is fused with at
 most 300 faces, counted before any is fused (`BrepError::TooManyToFuse`, naming the root),
-apart from the 200 its differences are cut from (ADR-0030); arris's refusal of a fusion,
+apart from those its differences and intersections are made from (ADR-0030); arris's refusal of a fusion,
 as of solids crossing one another along faces of fitted surfaces, is `BrepError::Kernel`
 naming the root, and the B-rep is still written apart by `Brep::step`. A union is not a
 difference's operand.
@@ -503,7 +511,7 @@ The tiers and rules are TESTING.md's; these are the properties they establish.
 | Property | Shown by |
 | :--- | :--- |
 | SDF | \|∇φ\| ≈ 1 within the band, and φ = 0 where the analytic shape's surface is: sphere, cylinder, torus |
-| Booleans | agreement at every voxel with the smaller or the larger of the operands' distances, each worked out by its closed form (`tests/union.rs`, `tests/difference.rs`, TESTING.md T8) |
+| Booleans | agreement at every voxel with the smaller or the larger of the operands' distances, each worked out by its closed form (`tests/union.rs`, `tests/difference.rs`, `tests/intersection.rs`, TESTING.md T8) |
 | Determinism | the same graph gives the same bytes; canonicalization and the hash are stable |
 | Cross-sections | golden images of representative shapes (an example impeller), which the agent also reads and inspects |
 | Measurements for making | a shape with a known thin wall is reported where the wall is thinner than the thickness given |

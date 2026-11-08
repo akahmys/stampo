@@ -63,6 +63,8 @@ pub enum Node {
     Composite(Composite),
     /// One solid with another taken out.
     Difference(Difference),
+    /// What two solids have in common.
+    Intersection(Intersection),
     /// A plane profile turned about z through an angle, moved and scaled as it turns.
     Scroll(Scroll),
     /// A sheet of a triply periodic minimal surface, cut by a solid (ADR-0033).
@@ -83,7 +85,7 @@ impl Node {
             Self::Parameter(parameter) => parameter.check(id),
             Self::Formula(formula) => formula.check(id),
             Self::Composite(composite) => composite.check(id),
-            Self::Difference(_) => Ok(()),
+            Self::Difference(_) | Self::Intersection(_) => Ok(()),
             Self::Scroll(scroll) => scroll.check(id, number),
             Self::Tpms(tpms) => tpms.check(id, number),
             Self::Curve(curve) => curve.check(id),
@@ -114,6 +116,7 @@ impl Node {
             | Self::Thickening(_)
             | Self::Composite(_)
             | Self::Difference(_)
+            | Self::Intersection(_)
             | Self::Scroll(_)
             | Self::Tpms(_) => None,
         }
@@ -139,6 +142,7 @@ impl Node {
             | Self::Formula(_)
             | Self::Composite(_)
             | Self::Difference(_)
+            | Self::Intersection(_)
             | Self::Scroll(_) => true,
             Self::Tpms(_) => false,
         }
@@ -156,6 +160,7 @@ impl Node {
             | Self::Thickening(_)
             | Self::Composite(_)
             | Self::Difference(_)
+            | Self::Intersection(_)
             | Self::Scroll(_)
             | Self::Tpms(_) => Kind::Solid,
             Self::Curve(_) => Kind::Curve,
@@ -202,7 +207,11 @@ impl Node {
                     Kind::Curve
                 }
             }
-            Self::Union(_) | Self::Curve(_) | Self::Law(_) | Self::Difference(_) => Kind::Solid,
+            Self::Union(_)
+            | Self::Curve(_)
+            | Self::Law(_)
+            | Self::Difference(_)
+            | Self::Intersection(_) => Kind::Solid,
         }
     }
 
@@ -232,6 +241,7 @@ impl Node {
             | Self::Parameter(_)
             | Self::Formula(_)
             | Self::Difference(_)
+            | Self::Intersection(_)
             | Self::Scroll(_)
             | Self::Tpms(_) => return Ok(()),
             Self::Composite(composite) => {
@@ -260,7 +270,6 @@ impl Node {
     /// The nodes this node refers to, in its order.
     #[must_use]
     pub fn operands(&self) -> Vec<NodeId> {
-        let scalars = |values: &[Value]| values.iter().filter_map(|v| v.scalar()).collect();
         let mut out: Vec<NodeId> = match self {
             Self::Extrusion(Extrusion { profile: Profile::Curve(curve), .. })
             | Self::Revolution(Revolution { profile: Profile::Curve(curve) }) => vec![*curve],
@@ -279,6 +288,7 @@ impl Node {
             Self::Formula(formula) => formula.operands().to_vec(),
             Self::Composite(composite) => composite.operands().to_vec(),
             Self::Difference(difference) => difference.operands.to_vec(),
+            Self::Intersection(intersection) => intersection.operands.to_vec(),
             Self::Tpms(tpms) => tpms.body.to_vec(),
             Self::Scroll(scroll) => {
                 let mut out = match scroll.profile {
@@ -289,7 +299,14 @@ impl Node {
                 out
             }
         };
-        let values: Vec<NodeId> = match self {
+        out.extend(self.value_operands());
+        out
+    }
+
+    /// The scalars this node's values refer to, in its order.
+    fn value_operands(&self) -> Vec<NodeId> {
+        let scalars = |values: &[Value]| values.iter().filter_map(|v| v.scalar()).collect();
+        match self {
             Self::Cylinder(c) => scalars(&[c.radius, c.z_min, c.z_max]),
             Self::Extrusion(e) => scalars(&[e.z_min, e.z_max]),
             Self::CircularPattern(p) => scalars(&[p.count]),
@@ -306,10 +323,9 @@ impl Node {
             | Self::Parameter(_)
             | Self::Formula(_)
             | Self::Composite(_)
-            | Self::Difference(_) => Vec::new(),
-        };
-        out.extend(values);
-        out
+            | Self::Difference(_)
+            | Self::Intersection(_) => Vec::new(),
+        }
     }
 }
 
@@ -674,6 +690,26 @@ impl Difference {
     pub const fn minus(&self) -> NodeId {
         let [_, minus] = self.operands;
         minus
+    }
+}
+
+/// What the solids `a` and `b` have in common: its signed distance the larger of theirs.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Intersection {
+    operands: [NodeId; 2],
+}
+
+impl Intersection {
+    /// What `a` and `b` have in common, not yet checked.
+    #[must_use]
+    pub const fn new(a: NodeId, b: NodeId) -> Self {
+        Self { operands: [a, b] }
+    }
+
+    /// The two solids, in their order: where both are as near, the first is the source.
+    #[must_use]
+    pub const fn operands(&self) -> [NodeId; 2] {
+        self.operands
     }
 }
 
