@@ -123,6 +123,10 @@ def check() -> int:
         return 1
     hits = named_in(ROOT, names)
     log = subprocess.run(["git", "log", "--format=%B"], cwd=ROOT, capture_output=True, text=True)
+    if log.returncode != 0:
+        # No log read is no message checked, which must not pass (ADR-0003).
+        print(f"  FAIL: git log did not run, so no commit message was checked: {log.stderr.strip()}")
+        return 1
     if any(re.search(rf"(?<![A-Za-z0-9]){re.escape(n)}(?![A-Za-z0-9])", log.stdout, re.IGNORECASE)
            for n in names):
         hits.append("a commit message")

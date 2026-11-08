@@ -95,10 +95,15 @@ done
 if [ -n "$hits" ]; then echo "$hits"; fail "untyped errors"; else echo "  PASS"; fi
 
 echo "[Rule 9] No errors filtered away..."
-if hits=$(grep -rnE 'filter_map\(Result::ok\)|flat_map\(Result::ok\)|filter_map\(\|[a-z_]+\| *[a-z_]+\.ok\(\)\)' \
-        $SRC_DIRS --include='*.rs'); then
-    echo "$hits"; fail "errors filtered away"
-else echo "  PASS"; fi
+# grep's status 1 is "none found"; any other but 0 is grep failing, which finds nothing and
+# must not pass (ADR-0002).
+hits=$(grep -rnE 'filter_map\(Result::ok\)|flat_map\(Result::ok\)|filter_map\(\|[a-z_]+\| *[a-z_]+\.ok\(\)\)' \
+    $SRC_DIRS --include='*.rs')
+case $? in
+    0) echo "$hits"; fail "errors filtered away" ;;
+    1) echo "  PASS" ;;
+    *) fail "grep did not read the sources: $SRC_DIRS" ;;
+esac
 
 echo "[Rule 10] cargo fmt --all --check..."
 if cargo fmt --all --check >/dev/null 2>&1; then echo "  PASS"
@@ -106,18 +111,23 @@ else cargo fmt --all --check 2>&1 | grep '^Diff in' | sort -u; fail "run 'cargo 
 
 # Rule 12: a crate that compiles C pulls `cc`.
 echo "[Rule 12] No dependency compiles C ($TARGETS)..."
-c_builders=""
+# A tree cargo did not print, a target misspelt among them, finds no cc and must not pass
+# (ADR-0002).
+c_builders="" unread=""
 for member in $MEMBERS; do
     for triple in $TARGETS; do
-        if cargo tree -p "$member" --target "$triple" --edges normal,build --prefix none \
-                2>/dev/null | grep -q '^cc v'; then
+        if ! tree=$(cargo tree -p "$member" --target "$triple" --edges normal,build \
+                --prefix none 2>/dev/null); then
+            unread+=" $member($triple)"
+        elif grep -q '^cc v' <<<"$tree"; then
             c_builders+=" $member($triple)"
         fi
     done
 done
+[ -z "$unread" ] || fail "cargo tree did not run for:$unread"
 if [ -n "$c_builders" ]; then
     fail "these pull cc:$c_builders (cargo tree -p <crate> --target <triple> -i cc)"
-else echo "  PASS"; fi
+elif [ -z "$unread" ]; then echo "  PASS"; fi
 
 echo "[T1] Tests: no test file in src/, and #[ignore] only as needing what the repository lacks..."
 stray=$(find $SRC_DIRS \( -name '*_test.rs' -o -name '*_tests.rs' -o -name 'test_*.rs' \
@@ -184,7 +194,7 @@ else
     done
     if git rev-parse --verify -q HEAD >/dev/null; then
         # The history too: a commit made with --no-verify skipped the hooks.
-        betterleaks git . --no-banner --redact >/dev/null 2>&1 \
+        betterleaks git . --no-banner --redact -c .betterleaks.toml >/dev/null 2>&1 \
             || fail "a secret or a path outside the project in the history"
         betterleaks git . --no-banner --redact -c "$PERSONAL" >/dev/null 2>&1 \
             || fail "personal data in the history"

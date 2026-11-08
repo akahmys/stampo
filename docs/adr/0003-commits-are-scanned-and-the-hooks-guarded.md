@@ -80,3 +80,15 @@ rules for paths outside the project or the allowlist of build output, and the co
 under `target/doc` matched a default rule the allowlist is meant to skip. The hooks named
 the file and were not affected. The human decided that both name `.betterleaks.toml` with
 `-c`, as the hooks do; the count then reads 468, and fails with `[extend]` taken out.
+
+## Amendment (2026-11-08, checks that pass on a tool's failure)
+
+Asked whether other checks passed without checking, as the scan above did, the agent read
+the audit and the hooks and found four. The audit's scan of the history ran betterleaks
+without `-c`, the default rules alone: in a scratch repository a path outside the project,
+committed, passed it, and was found with `-c`; the project's history, scanned with `-c`,
+holds none. Three more took a tool's failure for a pass: `cargo tree` for a target it
+cannot read (status 101) found no `cc`; grep unable to read the sources (status 2) found
+no error filtered away; and the provenance guard read no commit message when `git log`
+failed. The human decided that the history is scanned with `-c .betterleaks.toml`, and
+that each of the three fails when its tool does.

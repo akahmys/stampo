@@ -56,6 +56,8 @@ History is in git.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - Check passing without checking: the audit ran betterleaks on the working tree without
     `-c`, so with the default rules alone; it names `.betterleaks.toml` now (ADR-0003).
+  - Checks passing without checking, found on looking for more: the history scan without
+    `-c`, and three taking a tool's failure for a pass; each fails now (ADR-0003).
 - **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
