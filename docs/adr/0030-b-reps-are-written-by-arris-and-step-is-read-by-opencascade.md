@@ -517,3 +517,34 @@ three copies of the cone passing it; the cone's two faces counted as built; and
 OpenCASCADE reading the cone as one valid solid of 1047.2, 1000π/3 to six figures, run by
 hand. The apex refused again, and the degenerate edge refused by the solid, each failed the
 cone's test.
+
+## Amendment (2026-11-08, Q11: the intersection and placement)
+
+M3 asked whether arris intersects and places stampino's solids (ROADMAP.md Q11). Q11's spike
+(`spikes/q11-arris-common/REPORT.md`, 2026-11-08) built each kind of solid with
+stampino-brep's own `brep` and, in the dev profile against arris 0.9.1, moved it by
+`ops::transform` and `ops::mirror` and intersected pairs by `ops::common`, OpenCASCADE 7.9.3
+reading every file written.
+
+1. **Placement is arris's.** A translation, a turn about a slanted axis and a mirror in a
+   slanted plane each gave, for every kind of solid, a solid OpenCASCADE read as valid with
+   no free boundary, leaving nothing either way in `bcut` against the same solid moved by
+   OpenCASCADE's own command (verified, the report); each result's k-th face is made from
+   the solid's k-th alone, so that a face's name carries over by its place. A B-rep's
+   transform node is built by them. arris has no scaling (verified, arris-math 0.9.1's
+   `isometry.rs`): how a uniform scale reaches a B-rep is the transform node's unit to
+   plan, not decided here.
+2. **The intersection is arris's `common`, refusals reported as a cut's are.** It gave
+   results valid to OpenCASCADE and of its `bcommon`'s volume for planes, cylinders and a
+   torus, three of them of the exact volume to six figures, and for a blade of 42 fitted
+   faces against a cylinder, every face named after an operand's (verified, the report). It
+   refused M1's outer scroll against a cylinder through it and a blade against itself
+   turned, a section's turning point it could not resolve, as `fuse_many` refuses crossing
+   solids; those are reported as `BrepError::Kernel` naming the node, the SDF unaffected
+   (ADR-0013). Solids apart are refused as `Boolean(Empty)` and solids sharing only a face
+   as `Input(ZeroThickness)`: what a B-rep of an empty intersection is, is the
+   intersection's unit to plan.
+3. **Not measured**, and so not relied on: other crossings of a scroll or a thickening,
+   more than two operands, a difference as an operand, and a release build.
+
+The human accepted this amendment on 2026-11-08.

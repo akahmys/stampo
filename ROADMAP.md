@@ -16,7 +16,7 @@ History is in git.
   blade turned (`DegenerateSection`, `UnresolvedTurning`).
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). First,
-  the ADR answering Q11 (ADR-0030 amended), put to the owner; then M3's intersection.
+  M3's intersection, Q11 answered by ADR-0030 (amended 2026-11-08).
   The unresolved problems below are watched, not worked. The fusion is in no version yet:
   V2 raises MINOR only as a milestone closes.
 - **brodo** (checked 2026-11-08): 1.0.0 from crates.io, `brodo = "1"`, Cargo.lock holding
@@ -199,7 +199,6 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 
 | # | Question | Current proposal | Answered by |
 | :--- | :--- | :--- | :--- |
-| Q11 | Does arris's `common` intersect, and its `transform` place, stampino's solids (cylinders, extrusions, revolutions, thickenings, scrolls), valid to OpenCASCADE? | the intersection and the transform node carry B-rep if so | a spike before M3's intersection |
 | Q12 | How is an instance keyed and walked once placed by a rigid transform: the transform's bits, its composition's rounding, and the paths and errors the walk's order now fixes? | a 3×4 matrix's bits, composed in the walk's order | a spike before M3's instances |
 | Q13 | How fast does a smooth minimum of radius k change against the distance, so that the band's classification holds (ADR-0016, ADR-0028); does arris's `fillet` and `shell` build on stampino's solids? | a Lipschitz bound declared as a thickening's is | a spike before M4 |
 | Q14 | How is a region seen from a direction found on a sparse grid, and at what cost? | a sweep along the direction over the topology | a spike before M5's visibility |
