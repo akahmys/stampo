@@ -214,3 +214,15 @@ record of brodo against its tags (`git fetch --tags`) and crates.io, and that a
 dependency's version and source are stated in `Cargo.toml` and that record alone, other
 documents linking there (PLANNING.md §7). Enforced by nothing. The five places are put
 right by the unit that raises brodo to 1.0.0.
+
+## Amendment (2026-11-08, the twenty-third retrospective)
+
+Since the twenty-second, a run of Q11's spike was started above the load the human set,
+a shell loop meant to wait for a quiet machine having passed on a test that failed
+silently; and a time for the intersection's limit was taken by `/usr/bin/time`, outside
+`timed.py`, and written into a plan before it was taken again. The human decided that
+`scripts/audit/timed.py --wait` waits for a quiet machine, 30 s at a time for an hour at
+most, and that `scripts/hooks/claude_guard.py` blocks a command run by `time` or
+`/usr/bin/time`, so that a time is taken by `timed.py` alone (TESTING.md T13). The hook is
+Claude Code's; a time taken another way, and whether a quoted time was taken by
+`timed.py`, are held by nothing.

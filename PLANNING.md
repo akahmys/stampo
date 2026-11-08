@@ -81,13 +81,16 @@ Enforced by **nothing**.
 ## 5. Writing a plan
 
 Before a structural change, a plan states what follows (ADR-0023). Each item is worked out
-or measured before the plan goes to the human, and a figure in the plan names the command
+or measured before the plan goes to the human, a quantity not measured is written "not
+measured" with no figure guessed for it, and a figure in the plan names the command
 that measured it (enforced by **nothing**).
 
 1. **The goal**, and what outcome counts as reaching it.
 2. **What needs a decision** (§2), as a question for the human, each option first checked
    against the phase documents' rules, and one that a rule forbids said so, naming the rule.
-3. **The changes**, by crate, marked `[NEW]`, `[MODIFY]` or `[DELETE]`.
+3. **The changes**, by crate, marked `[NEW]`, `[MODIFY]` or `[DELETE]`, naming each rule
+   file touched (AGENTS.md, "Changing the rules") and each ADR the lines of
+   ARCHITECTURE.md changed need (§2).
 4. **The check that would fail if the change were wrong.** A verification plan that
    cannot fail is a list of commands.
 5. **What makes each test's property hold**, worked out (that a shape is deep enough for a

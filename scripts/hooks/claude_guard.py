@@ -22,6 +22,10 @@ wherever the file is (ADR-0022, the tenth retrospective). A script run from its 
 `edit_all.py` among them, passes, as does inline code that only reads; inline code
 holding such text as data, a string it searches for, is blocked too, and goes in a file.
 
+And it stops a time taken outside `scripts/audit/timed.py`: a segment run by `time` or
+`/usr/bin/time`, which takes no account of the machine's load (TESTING.md T13, ADR-0004,
+the twenty-third retrospective).
+
 Of git, only an invocation is read: once heredoc bodies and quoted strings are removed, a
 segment of the command, split at `;`, `&`, `|` and line ends, whose first word is `git`.
 Text that merely mentions git is not one. A command written another way (`sh -c`, a variable) can pass; the audit's history
@@ -44,6 +48,8 @@ WRITES = re.compile(r"^\s*(touch|rm|mv|cp|chmod|chown|ln|tee|truncate|install|mk
 # An in-place edit: sed's -i or --in-place, perl's -i, as the segment's command.
 IN_PLACE = re.compile(r"^\s*(sed\s+(\S+\s+)*?(-[A-Za-z]*i|--in-place)|perl\s+(\S+\s+)*?-[A-Za-z]*i)\b")
 GIT = re.compile(r"^\s*(?:\w+=\S*\s+)*git\b(.*)$", re.DOTALL)
+# A segment run by `time`, the shell's or the program.
+TIME = re.compile(r"^\s*(?:\w+=\S*\s+)*(?:/usr/bin/)?time\b")
 # An interpreter as the segment's command, and code that writes a file.
 INTERPRETER = re.compile(r"^\s*(?:\w+=\S*\s+)*(?:\S*/)?(python3?|perl|ruby|node)\b(.*)$", re.DOTALL)
 INLINE_FLAGS = {"-", "-c", "-e", "-E", "-p"}
@@ -109,6 +115,11 @@ def main() -> int:
         if IN_PLACE.search(segment) and repository_file(segment, cwd):
             print("Blocked by scripts/hooks/claude_guard.py: an in-place edit of a file in "
                   "the repository; use scripts/audit/edit_all.py (ADR-0022).", file=sys.stderr)
+            return 2
+        if TIME.match(segment):
+            print("Blocked by scripts/hooks/claude_guard.py: a time taken outside "
+                  "scripts/audit/timed.py, which checks the load (TESTING.md T13, ADR-0004).",
+                  file=sys.stderr)
             return 2
         if CHECKOUTS.search(segment) and WRITES.search(segment):
             print("Blocked by scripts/hooks/claude_guard.py: a write under cargo's copies of "

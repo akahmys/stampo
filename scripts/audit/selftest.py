@@ -148,7 +148,7 @@ LIST_CASES = 5
 CLAUDE_GUARD = HOOKS / "claude_guard.py"
 
 
-CLAUDE_GUARD_CASES = 37
+CLAUDE_GUARD_CASES = 42
 COMMIT_MSG_CASES = 11
 
 
@@ -241,6 +241,14 @@ def claude_guard_cases() -> list:
         ("python3 -I - data.json <<'EOF'\nimport json, sys\nprint(json.load(open(sys.argv[1])))\nEOF", PASSED),
         ("python3 scripts/audit/edit_all.py - <<'EOF'\n[('a.md', \"open(p, 'w')\", 'x')]\nEOF", PASSED),
         ("python3 -c \"print(open('x').read())\"", PASSED),
+    ]
+    # A time taken outside timed.py (TESTING.md T13); timed.py itself, and the word as data,
+    # pass.
+    cases += [
+        ("/usr/bin/time -l cargo test", BLOCKED), ("time cargo build", BLOCKED),
+        ("cd x && /usr/bin/time ./run", BLOCKED),
+        ("python3 scripts/audit/timed.py --wait cargo test", PASSED),
+        ("grep -n time ROADMAP.md", PASSED),
     ]
     failures = []
     for command, expected in cases:
@@ -367,18 +375,25 @@ def retrospective_cases() -> list:
     return failures
 
 
-TIMED_CASES = 7
+TIMED_CASES = 9
 
 
 def timed_cases() -> list:
     """`timed.py` (TESTING.md T13) with the loads given: under both limits is quiet, at
     either limit is not, and a command on a machine that is not quiet is refused unrun,
     while one on a quiet machine runs; a `cargo` that says it compiles fails, one that does
-    not passes."""
+    not passes; waiting, a machine quiet at the third look is waited for twice, and one never
+    quiet is given up on."""
     sys.path.insert(0, str(ROOT / "scripts" / "audit"))
     import timed  # noqa: E402
 
     failures = []
+    looks = iter([(9.0, 9.0, 9.0), (9.0, 9.0, 9.0), (0.1, 0.1, 0.1)])
+    slept = []
+    if not timed.wait(loads=lambda: next(looks), sleep=slept.append) or len(slept) != 2:
+        failures.append(f"timed: waiting for a quiet machine slept {len(slept)} times")
+    if timed.wait(loads=lambda: (9.0, 9.0, 9.0), sleep=lambda _: None, most=3):
+        failures.append("timed: waiting for a machine never quiet did not give up")
     for loads, quiet in [((2.49, 3.99, 9.0), True), ((2.5, 1.0, 1.0), False),
                          ((1.0, 4.0, 1.0), False)]:
         if (timed.problem(loads) is None) != quiet:

@@ -153,3 +153,12 @@ compile then went as expected through `break_once.py`, its report read (2026-11-
 
 A break is described before it is run, so one its test cannot catch shows as a mismatch
 instead of a pass. T8 and T9 are held by review.
+
+## Amendment (2026-11-08, the twenty-third retrospective)
+
+Since the twenty-second retrospective, two breaks passed their tests by a fixture's
+coincidence: a cube less a cylinder lay within 1 % of their intersection, the bound the
+volume was held to, and a box left short of the band lay within the leaf-sized regions
+rasterized anyway. The human decided that a test comparing a quantity with a bound says in
+a comment how far from the bound the nearest result a break could give lies (TESTING.md
+T3), held by nothing.

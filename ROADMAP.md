@@ -9,15 +9,17 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M3's instances placed by a rigid transform and the transform node (ADR-0017,
-  ADR-0030, amended 2026-11-08): `Transform`, a scale, a mirror, a turn about any axis and
-  a move, in grids, sources, Hermite data and B-rep; graphs without one keep every bit.
+- **Done**: the twenty-third retrospective (PLANNING.md §7): `timed.py --wait`, and a time
+  taken outside it blocked (ADR-0004); a test's nearest wrong result set against its bound
+  (ADR-0022); a plan's unmeasured quantities guessed at no figure, and its rule files and
+  ADRs named (ADR-0023). No refactoring yet: the general parts' table, in both crates, is
+  the owner's to decide.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  the retrospective now due, then M3's linear and grid patterns.
+  M3's linear and grid patterns, after the owner decides that refactoring.
   The unresolved problems below are watched, not worked. The fusion is in no version yet:
   V2 raises MINOR only as a milestone closes.
-- **brodo** (checked 2026-11-08): 1.0.0 from crates.io, `brodo = "1"`, Cargo.lock holding
+- **brodo** (checked 2026-11-08, tags and crates.io again at the retrospective): 1.0.0 from crates.io, `brodo = "1"`, Cargo.lock holding
   it; its tag v1.0.0, commit `64806c8`, the crate's `src` the tag's (`diff -r`). Its `HEAD`
   `d6422e2` adds, unreleased, what its CHANGELOG lists under "Unreleased" (ADR-0062, a
   field's background, archive encodings, its tools' options); none bears on stampino. The repository is public. What its releases
@@ -54,17 +56,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - Procedure redone: brodo 1.0.0's plan left out the ADRs ARCHITECTURE.md's lines needed
-    and that AGENTS.md is a rule file; both were put to the owner before the commits.
-  - Procedure redone: a run of Q11's spike was started above the load the owner set; its
-    times were discarded and the spike run again within it.
-  - Procedure redone: the intersection's limit was first timed outside `timed.py` (T13);
-    the time quoted was taken again by it.
-  - Test redone: a cube less the fixture's cylinder lay within 1 % of their intersection,
-    so a break making the cut passed (T3); the cylinder was narrowed.
-  - Test redone: the transform's first cylinders were too narrow for a tile, which their
-    comments claimed; they were widened, and a scale under one added for the band.
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 

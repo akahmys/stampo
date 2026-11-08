@@ -291,3 +291,12 @@ the standard library.
 ## Consequences
 
 Enforced by nothing; the next retrospective counts what slips through.
+
+## Amendment (2026-11-08, the twenty-third retrospective)
+
+Since the twenty-second retrospective, a plan guessed a spike's memory, "some hundreds of
+MB", where it measured 1947516928 bytes and more; and the plan raising brodo to 1.0.0 left
+out the ADRs its lines of ARCHITECTURE.md needed and that AGENTS.md is a rule file. The
+human decided that a quantity not measured is written "not measured" with no figure
+guessed for it, and that a plan's changes name each rule file touched and each ADR the
+lines of ARCHITECTURE.md changed need (PLANNING.md §5). Both held by nothing.

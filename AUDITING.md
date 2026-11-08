@@ -88,8 +88,10 @@ history (ADR-0021). A command written another way can pass the guard; the histor
 the backstop. `scripts/hooks/pre-push` runs the gate before every push. The guard also
 blocks a shell command that writes under `.cargo/git/checkouts` or `.cargo/registry`,
 cargo's copies of other projects (ADR-0003), and an in-place edit (`sed -i`, `perl -i`) of
-a file in the repository, which goes through `scripts/audit/edit_all.py` (ADR-0022), and an
-interpreter given its code in the command that writes a file, anywhere (ADR-0022).
+a file in the repository, which goes through `scripts/audit/edit_all.py` (ADR-0022), an
+interpreter given its code in the command that writes a file, anywhere (ADR-0022), and a
+command run by `time` or `/usr/bin/time`, which goes through `scripts/audit/timed.py`
+(TESTING.md T13, ADR-0004).
 
 **Forbidden sources.** The same file runs `scripts/hooks/provenance_guard.py` before every
 read, search and fetch, and every shell command. It blocks a path or URL naming a source

@@ -2,9 +2,13 @@
 """Times a command on a quiet machine (TESTING.md T13, ADR-0004).
 
     timed.py COMMAND [ARG ...]
+    timed.py --wait COMMAND [ARG ...]
 
 The machine is quiet when its load averaged over 1 minute is under 2.5 and over 5 minutes
-under 4.0. A command started on a machine that is not is refused unrun. One that runs does
+under 4.0. A command started on a machine that is not is refused unrun; with `--wait`, it
+waits for the machine to be quiet, 30 s at a time for an hour at most, then runs or is
+refused (the twenty-third retrospective: a shell loop waiting so once ran a spike above the
+load, its test failing silently). One that runs does
 so under `/usr/bin/time -l`, which reports its time and its largest resident memory; then
 the loads at its start and its end are printed, to be quoted with the time. The load at
 its end counts the command's own work, and is not checked.
@@ -18,9 +22,12 @@ import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 LIMITS = (2.5, 4.0)
+WAIT_STEP = 30
+WAIT_MOST = 120
 COMPILING = re.compile(r"^\s*Compiling ", re.MULTILINE)
 COMPILED = 3
 
@@ -36,6 +43,16 @@ def problem(loads: tuple):
 
 def shown(loads: tuple) -> str:
     return " ".join(f"{x:.2f}" for x in loads)
+
+
+def wait(loads=os.getloadavg, sleep=time.sleep, most=WAIT_MOST) -> bool:
+    """Waits, `WAIT_STEP` seconds at a time and `most` times at most, for the machine to be
+    quiet: whether it is."""
+    for _ in range(most):
+        if problem(loads()) is None:
+            return True
+        sleep(WAIT_STEP)
+    return problem(loads()) is None
 
 
 def run(command: list, loads=os.getloadavg, report=None) -> int:
@@ -66,10 +83,17 @@ def run(command: list, loads=os.getloadavg, report=None) -> int:
 
 
 def main() -> int:
-    if len(sys.argv) < 2:
-        print("usage: timed.py COMMAND [ARG ...]", file=sys.stderr)
+    command = sys.argv[1:]
+    waiting = command[:1] == ["--wait"]
+    if waiting:
+        command = command[1:]
+    if not command:
+        print("usage: timed.py [--wait] COMMAND [ARG ...]", file=sys.stderr)
         return 2
-    return run(sys.argv[1:])
+    if waiting and not wait():
+        print(f"timed: {problem(os.getloadavg())}, after waiting", file=sys.stderr)
+        return 2
+    return run(command)
 
 
 if __name__ == "__main__":
