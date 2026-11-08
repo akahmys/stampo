@@ -25,18 +25,17 @@ UNTRUSTED_INPUT=$(setting UNTRUSTED_INPUT)
 TARGETS=$(setting TARGETS)
 SRC_DIRS=$( (find crates -maxdepth 2 -type d -name src
     for tool in $TOOLS; do [ -d "$tool/src" ] && echo "$tool/src"; done) | sort | tr '\n' ' ')
-# clippy on production code, the lints given warned, failing on any lint_filter.py reports
-# (ADR-0002, ADR-0034). $1: what a failure to finish names; $2: the crates, as cargo's
-# arguments; $3: lint_filter.py's own arguments, or none; the rest: the lints.
-warned() {
-    local what=$1 scope=$2 filter=$3 flags=() lint json
-    shift 3
-    for lint in "$@"; do flags+=(-W "$lint"); done
-    # $scope and $filter are split into words.
-    if json=$(cargo clippy $scope --lib --bins --quiet --message-format=json -- "${flags[@]}" \
-            2>/dev/null); then
-        python3 scripts/audit/lint_filter.py $filter "$@" <<<"$json" || ERROR=1
-    else fail "clippy did not finish on $what"; fi
+# The checks that run a tool, run on cases with a known answer by controls.sh (ADR-0003).
+AUDIT_DIR=scripts/audit
+# shellcheck source=checks.sh
+. "$AUDIT_DIR/checks.sh"
+# A check's status: 0 passes, 1 fails on what it found, 2 fails as its tool did not run.
+judged() {
+    case $1 in
+        0) echo "  PASS" ;;
+        1) fail "$2" ;;
+        *) fail "$3" ;;
+    esac
 }
 MEMBERS=$(cargo metadata --no-deps --format-version 1 \
     | python3 -c "import sys,json;print(' '.join(p['name'] for p in json.load(sys.stdin)['packages']))")
@@ -71,7 +70,7 @@ else echo "  PASS"; fi
 # and the step would pass having checked them not at all (ADR-0002).
 echo "[Rule 2] No panic in production code..."
 warned "the workspace" "--workspace" "" clippy::unwrap_used clippy::expect_used \
-    clippy::panic clippy::unreachable clippy::todo clippy::unimplemented
+    clippy::panic clippy::unreachable clippy::todo clippy::unimplemented || ERROR=1
 
 echo "[Rules 2, 15, 19] No assert!, no recursion without a stated bound, exceptions only for listed lints..."
 python3 scripts/audit/source.py || ERROR=1
@@ -80,30 +79,23 @@ echo "[Rule 3] No indexing or slicing in the crates that read untrusted input...
 checked=""
 for crate in $UNTRUSTED_INPUT; do
     if ! grep -qw "$crate" <<<"$MEMBERS"; then fail "$crate (project.py) is not a member"; continue; fi
-    warned "$crate" "-p $crate" "--under crates/$crate/" clippy::indexing_slicing
+    warned "$crate" "-p $crate" "--under crates/$crate/" clippy::indexing_slicing || ERROR=1
     checked+=" $crate"
 done
 [ -n "$checked" ] || echo "  PASS (no crate is listed in project.py)"
 
 echo "[Rule 8] No String or anyhow errors in library crates..."
-hits=""
+libraries=""
 for dir in $SRC_DIRS; do
-    crate=$(basename "$(dirname "$dir")")
-    grep -qw "$crate" <<<"$APPLICATIONS" && continue
-    hits+=$(grep -rnE '\bResult<[^;{]*, *String *>|anyhow' "$dir" --include='*.rs' || true)
+    grep -qw "$(basename "$(dirname "$dir")")" <<<"$APPLICATIONS" || libraries+=" $dir"
 done
-if [ -n "$hits" ]; then echo "$hits"; fail "untyped errors"; else echo "  PASS"; fi
+# $libraries is split into words.
+grep_rust "$UNTYPED" $libraries
+judged $? "untyped errors" "grep did not read the sources:$libraries"
 
 echo "[Rule 9] No errors filtered away..."
-# grep's status 1 is "none found"; any other but 0 is grep failing, which finds nothing and
-# must not pass (ADR-0002).
-hits=$(grep -rnE 'filter_map\(Result::ok\)|flat_map\(Result::ok\)|filter_map\(\|[a-z_]+\| *[a-z_]+\.ok\(\)\)' \
-    $SRC_DIRS --include='*.rs')
-case $? in
-    0) echo "$hits"; fail "errors filtered away" ;;
-    1) echo "  PASS" ;;
-    *) fail "grep did not read the sources: $SRC_DIRS" ;;
-esac
+grep_rust "$FILTERED" $SRC_DIRS
+judged $? "errors filtered away" "grep did not read the sources: $SRC_DIRS"
 
 echo "[Rule 10] cargo fmt --all --check..."
 if cargo fmt --all --check >/dev/null 2>&1; then echo "  PASS"
@@ -111,31 +103,18 @@ else cargo fmt --all --check 2>&1 | grep '^Diff in' | sort -u; fail "run 'cargo 
 
 # Rule 12: a crate that compiles C pulls `cc`.
 echo "[Rule 12] No dependency compiles C ($TARGETS)..."
-# A tree cargo did not print, a target misspelt among them, finds no cc and must not pass
-# (ADR-0002).
-c_builders="" unread=""
-for member in $MEMBERS; do
-    for triple in $TARGETS; do
-        if ! tree=$(cargo tree -p "$member" --target "$triple" --edges normal,build \
-                --prefix none 2>/dev/null); then
-            unread+=" $member($triple)"
-        elif grep -q '^cc v' <<<"$tree"; then
-            c_builders+=" $member($triple)"
-        fi
-    done
-done
-[ -z "$unread" ] || fail "cargo tree did not run for:$unread"
-if [ -n "$c_builders" ]; then
-    fail "these pull cc:$c_builders (cargo tree -p <crate> --target <triple> -i cc)"
-elif [ -z "$unread" ]; then echo "  PASS"; fi
+cc_reached Cargo.toml "$MEMBERS" "$TARGETS"
+judged $? "a member pulls cc (cargo tree -p <crate> --target <triple> -i cc)" \
+    "cargo tree did not run for a member and target"
 
 echo "[T1] Tests: no test file in src/, and #[ignore] only as needing what the repository lacks..."
-stray=$(find $SRC_DIRS \( -name '*_test.rs' -o -name '*_tests.rs' -o -name 'test_*.rs' \
-    -o -name 'tests.rs' -o -name 'test.rs' \) 2>/dev/null)
-ignores=$(grep -rn --include='*.rs' '#\[ignore' $SRC_DIRS crates/*/tests 2>/dev/null | grep -v '#\[ignore = "needs ' || true)
-[ -z "$stray" ] || { echo "$stray"; fail "test files in src/"; }
-[ -z "$ignores" ] || { echo "$ignores"; fail "a test is switched off"; }
-[ -n "$stray$ignores" ] || echo "  PASS"
+ERROR_BEFORE=$ERROR; ERROR=0
+stray_tests $SRC_DIRS
+case $? in 0) ;; 1) fail "test files in src/" ;; *) fail "find did not read $SRC_DIRS" ;; esac
+switched_off $SRC_DIRS crates/*/tests
+case $? in 0) ;; 1) fail "a test is switched off" ;; *) fail "grep did not read the tests" ;; esac
+[ $ERROR -eq 0 ] && echo "  PASS"
+[ $ERROR_BEFORE -eq 0 ] || ERROR=1
 
 echo "[T11] A test that writes a template's part as STL checks its walls..."
 unchecked=""
@@ -155,13 +134,12 @@ if ! out=$(RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --quiet 2>
 fi
 
 echo "[Rule 13] cargo deny check (licences, advisories, bans, sources)..."
-if out=$(cargo deny check 2>&1); then echo "  PASS"
-else echo "$out" | grep -E "^error" | head -20; fail "cargo deny"; fi
+denied deny.toml Cargo.toml
+judged $? "cargo deny" "cargo deny"
 
 echo "[Rule 13] cargo deny check licenses, on fuzz/, outside the workspace (ADR-0006)..."
 if [ ! -f fuzz/Cargo.toml ]; then echo "  PASS (no fuzz/)"
-elif out=$(cargo deny --manifest-path fuzz/Cargo.toml check licenses 2>&1); then echo "  PASS"
-else echo "$out" | grep -E "^error|rejected" | head -20; fail "cargo deny on fuzz/"; fi
+else denied deny.toml fuzz/Cargo.toml licenses; judged $? "cargo deny on fuzz/" "cargo deny on fuzz/"; fi
 
 echo "[S2] The local list of forbidden sources exists, and the repository names none of them..."
 python3 scripts/hooks/provenance_guard.py --check || ERROR=1
@@ -175,32 +153,33 @@ ERROR_BEFORE=$ERROR; ERROR=0
     || fail "the commit hooks are not installed: git config core.hooksPath scripts/hooks"
 # betterleaks reads no configuration it is not given (1.10.0: "automatic config loading
 # disabled"): both name .betterleaks.toml, as the hooks do (ADR-0003).
-rules=$(betterleaks config check -c .betterleaks.toml 2>&1 | sed -nE 's/^OK: ([0-9]+) rules.*/\1/p')
-[ "${rules:-0}" -ge 100 ] || fail "betterleaks loaded ${rules:-no} rules; is [extend] missing?"
-betterleaks dir . --no-banner --redact -c .betterleaks.toml >/dev/null 2>&1 \
+leak_rules .betterleaks.toml || fail "too few betterleaks rules; is [extend] missing?"
+leaks .betterleaks.toml dir . \
     || fail "betterleaks: run 'betterleaks dir . --no-banner --redact -c .betterleaks.toml'"
 out=$(python3 scripts/audit/paths.py) || { echo "$out"; ERROR=1; }
 PERSONAL="${PERSONAL_LEAKS:-$HOME/.config/betterleaks/personal.toml}"
 if [ ! -f "$PERSONAL" ]; then
     fail "no personal rules at \$PERSONAL_LEAKS or the default (AUDITING.md §2)"
 else
-    betterleaks dir . --no-banner --redact -c "$PERSONAL" >/dev/null 2>&1 \
-        || fail "personal data in the working tree"
+    leaks "$PERSONAL" dir . || fail "personal data in the working tree"
     # Names, which no content scan reads: tracked files, branches and tags.
-    names=$( (git ls-files; git for-each-ref --format='%(refname)') 2>/dev/null)
+    # git failing gives no names, which must not pass (ADR-0003).
+    names=$(git ls-files) && refs=$(git for-each-ref --format='%(refname)') \
+        || fail "git did not list the tracked files and refs, so no name was checked"
+    names+=$'\n'"${refs:-}"
     for config in .betterleaks.toml "$PERSONAL"; do
-        betterleaks stdin --no-banner --redact -c "$config" <<<"$names" >/dev/null 2>&1 \
+        leaks "$config" stdin <<<"$names" \
             || fail "a file, branch or tag name: run 'git ls-files' through betterleaks -c $config"
     done
     if git rev-parse --verify -q HEAD >/dev/null; then
         # The history too: a commit made with --no-verify skipped the hooks.
-        betterleaks git . --no-banner --redact -c .betterleaks.toml >/dev/null 2>&1 \
-            || fail "a secret or a path outside the project in the history"
-        betterleaks git . --no-banner --redact -c "$PERSONAL" >/dev/null 2>&1 \
-            || fail "personal data in the history"
-        git log --format='%an%n%ae%n%cn%n%ce%n%B' \
-            | betterleaks stdin --no-banner --redact -c "$PERSONAL" >/dev/null 2>&1 \
-            || fail "personal data in a commit message or author"
+        leaks .betterleaks.toml git . || fail "a secret or a path outside the project in the history"
+        leaks "$PERSONAL" git . || fail "personal data in the history"
+        if ! authored=$(git log --format='%an%n%ae%n%cn%n%ce%n%B'); then
+            fail "git log did not run, so no commit message was checked"
+        else
+            leaks "$PERSONAL" stdin <<<"$authored" || fail "personal data in a commit message or author"
+        fi
     fi
 fi
 [ $ERROR -eq 0 ] && echo "  PASS"
@@ -209,10 +188,13 @@ fi
 echo "[S1, S2] The provenance guard, on cases with a known answer..."
 python3 scripts/audit/selftest.py || ERROR=1
 
+echo "[ADR-0003] The audit's checks that run a tool, on cases with a known answer..."
+bash scripts/audit/controls.sh || ERROR=1
+
 echo "[T10] brodo's optional output stays out of the normal build (no png reached)..."
-if cargo tree --workspace -e normal -i png 2>&1 | grep -q "^png v"; then
-    fail "the workspace's normal build reaches png (TESTING.md T10, ADR-0024)"
-else echo "  PASS"; fi
+reaches Cargo.toml png
+judged $? "the workspace's normal build reaches png (TESTING.md T10, ADR-0024)" \
+    "cargo tree did not run on the workspace"
 
 echo "[PLANNING §7] A retrospective is not overdue..."
 python3 scripts/audit/retrospective.py || ERROR=1

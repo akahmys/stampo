@@ -92,3 +92,20 @@ cannot read (status 101) found no `cc`; grep unable to read the sources (status 
 no error filtered away; and the provenance guard read no commit message when `git log`
 failed. The human decided that the history is scanned with `-c .betterleaks.toml`, and
 that each of the three fails when its tool does.
+
+## Amendment (2026-11-09, M3's retrospective: the checks run on known cases)
+
+The five checks above had passed without checking for milestones, found only when a scan
+matched what it should have skipped, and then by reading; of the audit's 23 steps one, the
+`png` check, had been shown once to find what it looks for. The human decided that each
+check that runs a tool becomes a function of its inputs in `scripts/audit/checks.sh`,
+returning 0, 1 for a finding, or 2 for its tool not running, and that
+`scripts/audit/controls.sh`, a step of the audit, runs each on planted cases: what it must
+find, what it must pass, and where it can, its tool failing. Moving the checks there found
+five more of the same kind: Rule 8's grep, T1's grep and `find`, and the `png` check's
+`cargo tree` each took their tool's failure for a pass, and the scan of file names took
+`git ls-files` failing for no name. Writing the cases found a sixth: BSD grep with
+`--include` skips a directory that is not there, silently and with status 1, "none found",
+so Rules 8 and 9 and T1 passed on a source directory misnamed; each check now looks at its
+directories first. Each fails now. `cargo deny` and betterleaks give 1 for a finding and
+for their own failure alike, so for them a failure is a finding.

@@ -46,6 +46,7 @@ grep -E '^echo "\[' scripts/audit/verify_compliance.sh
 | `scripts/audit/provenance.py`: every source file has its row in PROVENANCE.md | S3 |
 | hooks installed; betterleaks over the tree and the history, personal rules, `scripts/audit/paths.py` | 14 |
 | `scripts/audit/selftest.py`: the provenance guard fed cases it must block and cases it must pass, and the rule its message names; the scan for listed names; `claude_guard.py`'s cases; `edit_all.py`'s and `break_once.py`'s, in a scratch tree; `timed.py`'s, its loads given; `retrospective.py`'s, its texts given | S1, S2, ADR-0021, ADR-0022, T13 |
+| `scripts/audit/controls.sh`: each check of `scripts/audit/checks.sh`, the ones that run a tool (grep, find, `cargo tree`, `cargo deny`, clippy, betterleaks), run on planted cases it must find, must pass, and, where it can, its tool failing, which must not pass | ADR-0003 |
 | `scripts/audit/retrospective.py`: ROADMAP.md §1's lines and units since the last retrospective, at most 5 each; its Done entry, one unit's, chaining none (`Before it,`) and at most 20 lines | PLANNING.md §1, §7 |
 | `scripts/audit/reports.py`: every decimal number in a spike's REPORT.md is printed in its OUTPUT.txt, but for the spikes `project.py` lists as written before | PLANNING.md §6 |
 | `cargo test --workspace`, no test binary over 10 s, and no test process over 2 GB by `/usr/bin/time -l`, the tests built first, unmeasured | TESTING.md §4, PLANNING.md §7 |
@@ -54,6 +55,12 @@ grep -E '^echo "\[' scripts/audit/verify_compliance.sh
 is a warning `-D warnings` does not promote, so the ban silently does nothing; the script
 fails on it. A crate without `[lints] workspace = true` escapes every lint, `forbid`
 included; `workspace.py` fails on it.
+
+**A check that runs a tool is run on cases with a known answer.** It is a function in
+`scripts/audit/checks.sh`, returning 0 when it finds nothing, 1 when it finds something and
+2 when its tool did not run; the audit runs it on the project, and `scripts/audit/controls.sh`
+on planted cases, so that a check that loses its configuration or takes its tool's failure
+for a pass fails the audit (ADR-0003).
 
 **A step that finds nothing must be shown to find something.** After changing a check,
 break the rule once and watch the step fail (TESTING.md T3). A test's breaks run through
