@@ -9,12 +9,14 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M3's primitives (ADR-0012, amended 2026-11-08): `stampino_param::primitives`'s
-  `cuboid`, `torus` and `cone`, functions adding existing nodes; a sphere left to Q17, its
-  half circle meeting the axis.
+- **Done**: M3's acceptance: a bracket, a box, an intersection turned about x, a grid of
+  frustums and two tori turned about y, one mirrored, written as SDF and STL
+  (`crates/stampino/tests/acceptance_m3.rs`, its graph checked in) and as STEP read back
+  through OpenCASCADE, 10 solids and 39 faces, of arris's volume within 0.04 %.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  closing M3: the input boundary's review (T10), every fuzz target 900 s, version 0.4.0.
+  closing M3, in the owner's order (2026-11-09): its retrospective, the input boundary's
+  review (T10), every fuzz target 900 s, version 0.4.0.
   The unresolved problems below are watched, not worked. The fusion is in no version yet:
   V2 raises MINOR only as a milestone closes.
 - **brodo** (checked 2026-11-08, tags and crates.io again at the retrospective): 1.0.0 from crates.io, `brodo = "1"`, Cargo.lock holding
@@ -58,7 +60,7 @@ History is in git.
     `-c`, so with the default rules alone; it names `.betterleaks.toml` now (ADR-0003).
   - Checks passing without checking, found on looking for more: the history scan without
     `-c`, and three taking a tool's failure for a pass; each fails now (ADR-0003).
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 
@@ -144,7 +146,10 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
 - [x] A transform node: translation, rotation about any axis, mirror, uniform scale
 - [x] Linear and grid patterns
 - [x] Primitives built from existing nodes: box, torus, cone (a sphere waits on Q17)
-- [ ] **Accepted when** a part placed by translations and rotations about other axes than
+- [ ] Retrospective and refactoring (PLANNING.md §7)
+- [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
+- [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
+- [x] **Accepted when** a part placed by translations and rotations about other axes than
       z, an intersection and a linear pattern among its nodes, is written as SDF, STL and
       STEP
 

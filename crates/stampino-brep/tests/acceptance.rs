@@ -1,7 +1,7 @@
 //! M2's acceptance (ROADMAP.md): M1's impeller and volute, their graphs as M1's acceptance
 //! checks them in (`crates/stampino/tests/golden/m1_<template>.json`), each written as STEP
 //! and read back through OpenCASCADE's DRAWEXE, run (ADR-0030). Ignored without DRAWEXE on
-//! the PATH.
+//! the PATH. M3's, its bracket's B-rep and STEP, the same way.
 
 use std::path::Path;
 
@@ -100,4 +100,74 @@ fn m1_s_impeller_fused_is_read_back_as_opencascade_fuses_it() {
     let theirs: f64 = words[2].parse().unwrap();
     let found = volume(&mesh);
     assert!((found - theirs).abs() < 0.005 * theirs, "fused volume {found}, bfuse's {theirs}");
+}
+
+/// M3's bracket, its graph as M3's acceptance checks it in
+/// (`crates/stampino/tests/golden/m3_bracket.json`), and its B-rep.
+fn bracket() -> stampino_brep::Brep {
+    let golden = format!("{}/../stampino/tests/golden/m3_bracket.json", env!("CARGO_MANIFEST_DIR"));
+    let (graph, root) = stampino_param::read(&std::fs::read(golden).unwrap()).unwrap();
+    brep(&graph, root, Unit::Millimetre).unwrap()
+}
+
+/// The bracket's solids' volumes, apart, by their closed forms: the base; the boss, a disc
+/// of radius 12 less the two segments past ±10, 20 long; six frustums, πh(R² + Rr + r²)/3;
+/// two tori, 2π²Rr².
+fn bracket_volume() -> f64 {
+    use std::f64::consts::PI;
+    let segment = 144.0 * (10.0_f64 / 12.0).acos() - 10.0 * 44.0_f64.sqrt();
+    let boss = (PI * 144.0 - 2.0 * segment) * 20.0;
+    let pins = 6.0 * PI * 8.0 * (9.0 + 6.0 + 4.0) / 3.0;
+    let lugs = 2.0 * 2.0 * PI * PI * 8.0 * 4.0;
+    60.0 * 40.0 * 6.0 + boss + pins + lugs
+}
+
+/// The sum of arris's volumes of `b`'s solids.
+fn arris_volume(b: &stampino_brep::Brep) -> f64 {
+    b.bodies()
+        .iter()
+        .map(|body| mass_properties(b.model(), *body, &Control::NONE).unwrap().volume)
+        .sum()
+}
+
+/// M3's acceptance (ROADMAP.md), its B-rep: the bracket's ten solids apart, the base, the
+/// boss, six pins and two lugs, of 39 faces (measured 2026-11-09), and arris's volume the
+/// closed forms' within 10⁻⁹ of it, measured at 3 × 10⁻¹⁶ the same day. The nearest wrong
+/// solid is far past: a pin lost is 0.6 % of it, a boss left uncut by its box 2.9 %.
+#[test]
+fn m3_s_bracket_is_built_as_its_solids() {
+    let b = bracket();
+    assert_eq!((b.bodies().len(), b.face_names().len()), (10, 39));
+    let (found, closed) = (arris_volume(&b), bracket_volume());
+    assert!((found - closed).abs() < 1e-9 * closed, "volume {found}, the closed forms' {closed}");
+}
+
+/// M3's acceptance (ROADMAP.md), its STEP: the bracket written by arris and read back
+/// through OpenCASCADE closed, its 39 faces named as written, every face with its triangles,
+/// and the triangles' volume within 0.5 % of arris's, measured at 0.04 % (2026-11-09), the
+/// triangles at 0.01 mm inscribed in the faces. Its extent is the parts' as placed, within
+/// 0.02, twice the triangles' deflection: x to ±33, the lugs' tubes; y to ±20, the base; z
+/// from −10, the lugs' rings, to 23, the boss's top flat. A lug unmirrored or unturned
+/// moves an end by 3 at least; the boss's turn keeps its extent, and is checked by the
+/// SDF's acceptance.
+#[test]
+#[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
+fn m3_s_bracket_is_written_as_step_and_read_back_through_opencascade() {
+    let b = bracket();
+    let path = Path::new(env!("CARGO_TARGET_TMPDIR")).join("m3-bracket.stp");
+    std::fs::write(&path, b.step().unwrap()).unwrap();
+    let mesh = read(&path, Unit::Millimetre, 0.01).unwrap();
+    assert_eq!(mesh.face_count(), 39);
+    assert_eq!(mesh.names(), &Names::Named(b.face_names().to_vec()));
+    let faces: std::collections::BTreeSet<u32> = mesh.faces().iter().copied().collect();
+    assert_eq!(faces.len(), 39, "a face with no triangle");
+    let p = mesh.positions();
+    for (k, [lo, hi]) in [[-33.0, 33.0], [-20.0, 20.0], [-10.0, 23.0]].into_iter().enumerate() {
+        let (min, max) = p
+            .iter()
+            .fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), q| (a.min(q[k]), b.max(q[k])));
+        assert!((min - lo).abs() < 0.02 && (max - hi).abs() < 0.02, "axis {k}: {min} to {max}");
+    }
+    let (found, exact) = (volume(&mesh), arris_volume(&b));
+    assert!((found - exact).abs() < 0.005 * exact, "volume {found}, arris's {exact}");
 }
