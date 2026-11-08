@@ -69,3 +69,14 @@ The third retrospective found a change to ARCHITECTURE.md committed without its 
 human decided that `commit_msg_check.py` treats ARCHITECTURE.md as it treats a rule file:
 its change names an ADR and stages one. The self-test runs it on four staged changes in a
 scratch repository; with the check removed, two of them failed.
+
+## Amendment (2026-11-08, the configuration the audit scans with)
+
+The audit's scan of the working tree and its count of rules ran betterleaks without `-c`,
+and betterleaks 1.10.0 loads no configuration it is not given ("automatic config loading
+disabled, using default config"): the scan ran the default rules alone, without the two
+rules for paths outside the project or the allowlist of build output, and the count read
+466 rules whether `[extend]` was there or not. It came to light when rustdoc's search index
+under `target/doc` matched a default rule the allowlist is meant to skip. The hooks named
+the file and were not affected. The human decided that both name `.betterleaks.toml` with
+`-c`, as the hooks do; the count then reads 468, and fails with `[extend]` taken out.

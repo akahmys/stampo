@@ -125,7 +125,9 @@ fails the audit; nothing is skipped silently.
 that line the file's own rules are the only ones. The audit fails when fewer than 100
 rules load. It adds two rules: `path-outside-project`, for absolute paths into a home or
 temporary directory, and `home-path-outside-project`, for `~/<dir>` other than a tool's
-configuration directory (`~/.config`, `~/.cargo`, `~/.rustup`). A relative path that leads
+configuration directory (`~/.config`, `~/.cargo`, `~/.rustup`). betterleaks reads no
+configuration it is not given, so the hooks and the audit each name the file with `-c`
+(ADR-0003). A relative path that leads
 outside the root is found by `scripts/audit/paths.py`, which resolves each relative path
 against the file holding it. betterleaks does not read binary files, so `paths.py` also
 fails a PNG that carries a text chunk, where an encoder can write a path or a name.

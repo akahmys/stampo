@@ -163,10 +163,12 @@ echo "[Rule 14] Secrets, personal data and paths outside the project..."
 ERROR_BEFORE=$ERROR; ERROR=0
 [ "$(git config core.hooksPath)" = "scripts/hooks" ] \
     || fail "the commit hooks are not installed: git config core.hooksPath scripts/hooks"
-rules=$(betterleaks config check 2>&1 | sed -nE 's/^OK: ([0-9]+) rules.*/\1/p')
+# betterleaks reads no configuration it is not given (1.10.0: "automatic config loading
+# disabled"): both name .betterleaks.toml, as the hooks do (ADR-0003).
+rules=$(betterleaks config check -c .betterleaks.toml 2>&1 | sed -nE 's/^OK: ([0-9]+) rules.*/\1/p')
 [ "${rules:-0}" -ge 100 ] || fail "betterleaks loaded ${rules:-no} rules; is [extend] missing?"
-betterleaks dir . --no-banner --redact >/dev/null 2>&1 \
-    || fail "betterleaks: run 'betterleaks dir . --no-banner --redact'"
+betterleaks dir . --no-banner --redact -c .betterleaks.toml >/dev/null 2>&1 \
+    || fail "betterleaks: run 'betterleaks dir . --no-banner --redact -c .betterleaks.toml'"
 out=$(python3 scripts/audit/paths.py) || { echo "$out"; ERROR=1; }
 PERSONAL="${PERSONAL_LEAKS:-$HOME/.config/betterleaks/personal.toml}"
 if [ ! -f "$PERSONAL" ]; then
