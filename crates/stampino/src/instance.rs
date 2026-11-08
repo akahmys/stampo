@@ -117,6 +117,27 @@ impl Placements {
         self.numbers.insert(key, row);
         Ok(row)
     }
+
+    /// The rows of a linear pattern `node`'s `count` copies, in their order, of an instance
+    /// at `angle` and `row`: copy k moved by k times `step`, not a sum of steps, which rounds.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`Placements::moved`].
+    pub fn linear(
+        &mut self,
+        node: NodeId,
+        (angle, row): (f64, u32),
+        step: [f64; 3],
+        count: u32,
+    ) -> Result<Vec<u32>, EvalError> {
+        (0..count)
+            .map(|k| {
+                let moved = Affine::translation(step.map(|e| f64::from(k) * e));
+                self.moved(node, angle, row, &moved)
+            })
+            .collect()
+    }
 }
 
 /// The instances a node placed at `place` is the union of: its operands at the same place,
@@ -163,14 +184,8 @@ pub(crate) fn parts(
         Node::LinearPattern(pattern) => {
             let (count, [x, y, z]) = (graph.copies(id, pattern.count())?, pattern.step());
             let step = [graph.number(x)?, graph.number(y)?, graph.number(z)?];
-            let mut out = Vec::new();
-            for k in 0..count {
-                // Each copy's move is k times the step, not a sum of steps, which rounds.
-                let moved = Affine::translation(step.map(|e| f64::from(k) * e));
-                let row = placements.moved(id, place.angle(), place.row, &moved)?;
-                out.push((pattern.operand(), Place { angle: 0, row }));
-            }
-            out
+            let rows = placements.linear(id, (place.angle(), place.row), step, count)?;
+            rows.into_iter().map(|row| (pattern.operand(), Place { angle: 0, row })).collect()
         }
         Node::Transform(t) => {
             let row = placements.moved(id, place.angle(), place.row, &Affine::of(graph, t)?)?;

@@ -84,16 +84,14 @@ fn moved(
     };
     let (count, [x, y, z]) = (graph.copies(id, pattern.count())?, pattern.step());
     let step = [graph.number(x)?, graph.number(y)?, graph.number(z)?];
-    let mut out = Vec::new();
     // Rows are taken in the copies' order, as evaluation takes them, so that copies number
     // alike; then reversed, so that the stack walks the first first.
-    for k in 0..count {
-        let moved = Affine::translation(step.map(|e| f64::from(k) * e));
-        let moved = placements.moved(id, angle, row, &moved)?;
-        out.push(((pattern.operand(), 0.0_f64.to_bits(), moved), id));
-    }
-    out.reverse();
-    Ok(out)
+    let rows = placements.linear(id, (angle, row), step, count)?;
+    Ok(rows
+        .into_iter()
+        .rev()
+        .map(|moved| ((pattern.operand(), 0.0_f64.to_bits(), moved), id))
+        .collect())
 }
 
 /// The shape instances `root` reaches, each once however often it is reached, ordered by
