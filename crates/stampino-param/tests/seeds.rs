@@ -12,7 +12,7 @@ use stampino_param::{FORMAT, Graph, Node, NodeId, canonical, read};
 type BoxError = Box<dyn Error + Send + Sync>;
 
 /// The seeds the repository holds; a count, so that losing them fails too.
-const SEEDS: usize = 20;
+const SEEDS: usize = 21;
 
 #[test]
 fn every_seed_is_read_and_is_canonical() -> Result<(), BoxError> {

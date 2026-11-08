@@ -1,8 +1,8 @@
-//! Primitives built from the kinds of node there are (ARCHITECTURE.md §4.1): a box, a torus
-//! and a cone, each a function adding the nodes that make it and giving its root. None is a
-//! kind of node of its own, so that a graph holding one is read by any stampino that reads
-//! the nodes it is made of. A sphere is not here: its profile, a half circle, meets the axis,
-//! which a curve's may not (ROADMAP.md, Q17).
+//! Primitives built from the kinds of node there are (ARCHITECTURE.md §4.1): a box, a sphere,
+//! a torus and a cone, each a function adding the nodes that make it and giving its root.
+//! None is a kind of node of its own, so that a graph holding one is read by any stampino
+//! that reads the nodes it is made of, a sphere by one that takes a curve meeting the axis
+//! along one run of its spans (ADR-0012, amended 2026-11-09).
 
 use crate::curve::Curve;
 use crate::error::GraphError;
@@ -19,6 +19,26 @@ pub fn cuboid(graph: &mut Graph, [x, y, z]: [f64; 3]) -> Result<NodeId, GraphErr
     let (a, b) = (0.5 * x, 0.5 * y);
     let rectangle = vec![[-a, -b], [a, -b], [a, b], [-a, b]];
     graph.add(Node::Extrusion(Extrusion::new(rectangle, -0.5 * z, 0.5 * z)))
+}
+
+/// A sphere of `radius` about the origin: its half circle in the (ρ, z) half-plane from
+/// (0, −radius) to (0, radius), two rational quadratic quarters, closed by a quadratic span
+/// down the axis, the one run of its spans on it, turned a full turn.
+///
+/// # Errors
+///
+/// The graph's refusal of the curve or its revolution, as for a radius not finite or not
+/// above zero. The curve stays added if its revolution is refused.
+pub fn sphere(graph: &mut Graph, radius: f64) -> Result<NodeId, GraphError> {
+    let (r, w) = (radius, core::f64::consts::FRAC_1_SQRT_2);
+    let half = Curve::new(
+        2,
+        vec![0.0, 0.0, 0.0, 1.0, 1.0, 2.0, 2.0, 3.0, 3.0, 3.0],
+        vec![[0.0, -r], [r, -r], [r, 0.0], [r, r], [0.0, r], [0.0, 0.0], [0.0, -r]],
+        vec![1.0, w, 1.0, w, 1.0, 1.0, 1.0],
+    );
+    let half = graph.add(Node::Curve(half))?;
+    graph.add(Node::Revolution(Revolution::of(Profile::Curve(half))))
 }
 
 /// A torus about the z axis: its tube's circle of radius `minor` about (ρ, z) = (`major`, 0),

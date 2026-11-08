@@ -150,8 +150,12 @@ when frames exist.
 An extrusion's and a revolution's profile (`Profile`) is a closed polygon held by the node,
 or a closed curve node it refers to: its knots clamped at both ends, its first and last
 control points equal (`GraphError::OpenProfile` otherwise); a revolution's curve keeps every
-control point's ρ above zero, so that, within their hull, it never meets the axis. A curve
-profile's signed distance is its nearest point's distance, its sign the side of the point
+control point's ρ at least zero, and meets the axis only along one run of its spans lying
+on it, a span's control points all on the axis, a span off it meeting the axis at most at
+a pole, its end where the run leaves (`GraphError::ProfileOnAxis` otherwise: a lone point,
+two runs, all of it; ADR-0012). A curve profile's signed distance is its nearest point's
+distance, a revolution's taken over its spans off the axis, the run along it sweeping
+nothing, and the normal at a pole that span's own; its sign the side of the point
 against the pseudo-normal, the sum of the unit normals of the one-sided tangents there,
 taken at a knot within the search's tolerance and no farther from the point, the
 curve's turn found by the sign of the area its samples enclose; it is found once per column
@@ -188,11 +192,10 @@ and a count of copies, one or more, copy k turned about z by 2πk/count, anticlo
 from +z. A linear pattern (`LinearPattern`) takes one operand, a step, a vector of a length
 above zero, and a count of copies, one or more, copy k moved by k times the step; a grid is
 a linear pattern of a linear pattern. A reader holds either pattern's count to
-`ReadLimits::pattern_copies`. A box, a torus and a cone (or a frustum) are functions of
-`stampino_param::primitives` adding the nodes that make them, an extrusion or a
-revolution, no kind of node of their own; a sphere is not built, its half circle meeting
-the axis, which a curve's profile may not yet (ADR-0012, amended 2026-11-09, decides how it
-may). A TPMS (`Tpms`) is a sheet of the gyroid, Schwarz P or the diamond (`TpmsKind`), of
+`ReadLimits::pattern_copies`. A box, a sphere, a torus and a cone (or a frustum) are
+functions of `stampino_param::primitives` adding the nodes that make them, an extrusion or a
+revolution, no kind of node of their own; a sphere's profile is its half circle closed down
+the axis, one curve (ADR-0012). A TPMS (`Tpms`) is a sheet of the gyroid, Schwarz P or the diamond (`TpmsKind`), of
 a period and a thickness, finite and positive, its lattice on the origin, cut by a solid it
 takes: its field the larger of the solid's and the sheet's (§5.1). It is SDF-only (§4.3);
 its Hermite data is made as every shape's (§5.4).
@@ -440,8 +443,10 @@ NURBS set in space and cut at its knots into a piece for each knot span of posit
 as the SDF numbers its faces, a curve of one span one closed edge. An extrusion is its
 profile, anticlockwise at its lower end, swept up: the bottom, a side for each edge, the
 top. A revolution is its profile turned a full turn, a face for each edge off the axis, a
-polygon's run of edges along the axis turned to nothing; a curve's, always clear of the
-axis, is wound anticlockwise in (ρ, z), so that its faces point out. A scroll, its profile
+polygon's run of edges along the axis turned to nothing; a curve's is wound anticlockwise
+in (ρ, z), so that its faces point out, a face for each span off the axis, its side on a
+pole a degenerate edge as a cone's apex is, its run of spans along the axis turned to
+nothing (ADR-0012). A scroll, its profile
 clockwise in (ρ, z), is turned from its first
 angle to its last: its sides are fitted through points of its definition (§4.1), a face
 for each edge or knot span and each piece of the turn between t = 0, 1 and its laws'

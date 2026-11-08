@@ -262,3 +262,9 @@ The human decided:
 What it changes in an output: graphs read today keep their bits, since none holds a curve
 meeting the axis (verified: the reader refuses one, `Node::check_operands`); Hermite data
 of such a curve is not measured, and is measured with the sphere.
+
+Built the same day: the sphere's Hermite data, taken by brodo's reader, had normals within
+10⁻⁶ of p / |p|, its poles among them. Searching off the axis only where the whole curve's
+nearest point lay on its run left the pole at the curve's seam to the whole curve, whose
+pseudo-normal there took the run for a side, 45° off; the human approved that a curve with
+a run on the axis is searched off it everywhere, a second search for those curves alone.

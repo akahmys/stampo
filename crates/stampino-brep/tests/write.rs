@@ -17,7 +17,7 @@ use stampino_brep::{Brep, BrepError};
 
 mod common;
 use common::brep;
-use stampino_param::primitives::{cone, cuboid, torus};
+use stampino_param::primitives::{cone, cuboid, sphere, torus};
 use stampino_param::{
     CircularPattern, Curve, Cylinder, Difference, Extrusion, Graph, GraphError, Intersection, Law,
     LinearPattern, MeridionalMap, Node, NodeId, OnMap, Profile, Revolution, Ruled, Scroll,
@@ -605,6 +605,32 @@ fn a_curve_s_revolution_is_a_torus() {
         let (found, exact) = (signed_volume(&mesh), 2.0 * PI * PI * 3.0);
         assert!(found > 0.0, "volume {found}: the solid is turned inside out");
         assert!((found - exact).abs() < 0.01 * exact, "volume {found}, exactly {exact}");
+    }
+}
+
+/// A sphere of radius 5, `primitives::sphere`, its half circle meeting the axis at two poles
+/// and closed down it (ADR-0012, amended 2026-11-09), is a closed solid of two faces, one a
+/// quarter turned, the span on the axis making none, each pole a degenerate edge; and a
+/// cubic from (0, 0) through (4, 0) and (4, 6) to (0, 6), closed down the axis, one face, its
+/// two poles degenerate edges. Each one's volume, by the divergence theorem over its faces
+/// (`volume`), is its closed form's within 10⁻⁸, measured at 2 × 10⁻¹⁵ and 6 × 10⁻¹⁵
+/// (2026-11-09): the sphere's 4π·5³/3 and the cubic's π∫ρ²z′ dt, ρ = 12t(1 − t) and
+/// z′ = 36t(1 − t), 1296π/35. A face lost is a quarter of the sphere off, far past. A pole made an edge of zero length is refused by arris's builder, and a span on
+/// the axis turned by arris's surface of revolution, which refuses a curve on the axis.
+#[test]
+fn a_curve_meeting_the_axis_has_its_poles() {
+    let mut graph = Graph::new();
+    let ball = sphere(&mut graph, 5.0).unwrap();
+    let points =
+        vec![[0.0, 0.0], [4.0, 0.0], [4.0, 6.0], [0.0, 6.0], [0.0, 4.0], [0.0, 2.0], [0.0, 0.0]];
+    let knots = vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 2.0, 2.0, 2.0, 2.0];
+    let cubic = graph.add(Node::Curve(Curve::new(3, knots, points, vec![1.0; 7]))).unwrap();
+    let bulb = graph.add(Node::Revolution(Revolution::of(Profile::Curve(cubic)))).unwrap();
+    for (root, faces, exact) in [(ball, 2, 4.0 * PI * 125.0 / 3.0), (bulb, 1, 1296.0 * PI / 35.0)] {
+        one_solid(&graph, root, Unit::Millimetre, faces);
+        let b = brep(&graph, root, Unit::Millimetre).unwrap();
+        let found = volume(solid(&b, 0));
+        assert!((found - exact).abs() < 1e-8 * exact, "volume {found}, exactly {exact}");
     }
 }
 

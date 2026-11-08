@@ -169,6 +169,20 @@ impl Net {
             return Err(kernel::refused(node, "an edge of no points"));
         };
         let (start, end) = (self.vertex(first), self.vertex(last));
+        let (a, b) = range(&row.knots).ok_or_else(|| kernel::refused(node, "no knots"))?;
+        // A side whose points are one, a surface's pole on the axis, is a degenerate edge,
+        // one face's alone, as a cone's apex is (ADR-0012, amended 2026-11-09).
+        if row.points.iter().all(|p| near(*p, first)) {
+            self.spec.edges.push(Edge {
+                curve: None,
+                range: Interval::new(a, b).map_err(|e| kernel::refused(node, e))?,
+                start,
+                end: start,
+                tolerance: 0.0,
+            });
+            self.rows.push(row.clone());
+            return Ok((self.spec.edges.len() - 1, true));
+        }
         let key = (start.min(end), start.max(end));
         for &k in self.ends.get(&key).into_iter().flatten() {
             let Some(made) = self.rows.get(k) else { continue };
@@ -183,7 +197,6 @@ impl Net {
         let curve =
             NurbsCurve::new(row.degree, row.knots.clone(), row.points.clone(), row.weights.clone())
                 .map_err(|e| kernel::refused(node, e))?;
-        let (a, b) = range(&row.knots).ok_or_else(|| kernel::refused(node, "no knots"))?;
         self.spec.edges.push(Edge {
             curve: Some(Curve::Nurbs(curve)),
             range: Interval::new(a, b).map_err(|e| kernel::refused(node, e))?,

@@ -149,6 +149,9 @@ pub(crate) struct Profiled<'g> {
     curve: &'g Curve,
     turn: f64,
     z: Option<[f64; 2]>,
+    /// Whether each span of a revolution's curve lies on the axis, sweeping nothing, left out
+    /// of the nearest point (ADR-0012, amended 2026-11-09); none for an extrusion.
+    on_axis: Vec<bool>,
     /// Distances in the plane already found: a column of voxels, or voxels at one (ρ, z) by
     /// the lattice's symmetries, share one.
     memo: Memo,
@@ -173,10 +176,27 @@ impl Profiled<'_> {
         if rho > 0.0 { [a * x / rho, a * y / rho, b] } else { [a, 0.0, b] }
     }
 
+    /// The field of the closed curve `c` extruded from z = `z`'s first to its last, or turned
+    /// about z if none.
+    fn new<'a>(
+        graph: &'a Graph,
+        c: NodeId,
+        z: Option<[f64; 2]>,
+    ) -> Result<Profiled<'a>, EvalError> {
+        let (curve, turn) = closed_curve(graph, c)?;
+        let on_axis = if z.is_some() { Vec::new() } else { curve.spans_on_axis() };
+        Ok(Profiled { curve, turn, z, on_axis, memo: Memo::default() })
+    }
+
+    /// The curve's point nearest `q`, in its plane, among its spans off the axis.
+    fn off_axis_foot(&self, q: [f64; 2]) -> Result<curve::Foot, EvalError> {
+        curve::outward_off_axis(self.curve, q, self.turn, &Self::SEARCH, &self.on_axis)
+    }
+
     /// The signed distance at `p`.
     fn at(&self, p: [f64; 3]) -> Result<f64, EvalError> {
         let q = self.plane(p);
-        let find = || curve::signed_distance(self.curve, q, self.turn, &Self::SEARCH);
+        let find = || self.off_axis_foot(q).map(|f| f.distance);
         let d = self.memo.get(q, find)?;
         Ok(self.z.map_or(d, |[lo, hi]| sdf::extruded(d, p[2], lo, hi)))
     }
@@ -186,7 +206,7 @@ impl Profiled<'_> {
     /// derivative through the moving point, which the search finds only within its
     /// tolerance, points nowhere at a crossing (ADR-0020).
     fn dual(&self, p: [f64; 3]) -> Result<Dual, EvalError> {
-        let foot = curve::outward(self.curve, self.plane(p), self.turn, &Self::SEARCH)?;
+        let foot = self.off_axis_foot(self.plane(p))?;
         let d = Dual { value: foot.distance, gradient: self.lift(foot.normal, p) };
         Ok(self.z.map_or(d, |[lo, hi]| {
             let z = Dual::variable(p[2], 2);
@@ -197,7 +217,7 @@ impl Profiled<'_> {
     /// The face deciding at `p`: an extrusion's side by the span of the curve's nearest
     /// point, or its end, as a polygon's; a revolution's edge by that span.
     fn face(&self, p: [f64; 3]) -> Result<Face, EvalError> {
-        let foot = curve::outward(self.curve, self.plane(p), self.turn, &Self::SEARCH)?;
+        let foot = self.off_axis_foot(self.plane(p))?;
         let k = foot.span;
         let normal = self.lift(foot.normal, p);
         let side = |name: &str| Face { ordinal: k, name: format!("{name} {k}"), normal };
@@ -307,9 +327,7 @@ pub(crate) fn shape_field<'g>(
                     ShapeField::Closed(Closed::Extrusion { polygon, z: [z_min, z_max] })
                 }
                 Profile::Curve(c) => {
-                    let (curve, turn) = closed_curve(graph, *c)?;
-                    let z = Some([z_min, z_max]);
-                    ShapeField::Profiled(Profiled { curve, turn, z, memo: Memo::default() })
+                    ShapeField::Profiled(Profiled::new(graph, *c, Some([z_min, z_max]))?)
                 }
             }
         }
@@ -321,10 +339,7 @@ pub(crate) fn shape_field<'g>(
         Node::Scroll(s) => ShapeField::Scrolled(Box::new(scroll::Scrolled::new(graph, s)?)),
         Node::Revolution(r) => match r.profile() {
             Profile::Polygon(polygon) => ShapeField::Closed(Closed::Revolution { polygon }),
-            Profile::Curve(c) => {
-                let (curve, turn) = closed_curve(graph, *c)?;
-                ShapeField::Profiled(Profiled { curve, turn, z: None, memo: Memo::default() })
-            }
+            Profile::Curve(c) => ShapeField::Profiled(Profiled::new(graph, *c, None)?),
         },
         Node::Union(_)
         | Node::CircularPattern(_)

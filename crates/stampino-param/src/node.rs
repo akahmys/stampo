@@ -237,8 +237,9 @@ impl Node {
     }
 
     /// Checks what the node asks of its operands beyond their kind: a profile's curve is
-    /// closed, and, turned about z, keeps off the axis, every control point's ρ above zero;
-    /// a meridian keeps off the axis too.
+    /// closed, and, turned about z, keeps to ρ ≥ 0 and meets the axis only along one run of
+    /// its spans (ADR-0012, amended 2026-11-09); a meridian keeps off the axis, every control
+    /// point's ρ above zero.
     pub(crate) fn check_operands<'g>(
         &self,
         id: NodeId,
@@ -282,12 +283,7 @@ impl Node {
         if closed && !c.is_closed() {
             return Err(GraphError::OpenProfile { node: id, operand: curve });
         }
-        if turned && c.points().iter().any(|[rho, _]| *rho <= 0.0) {
-            let requirement = Requirement::Positive;
-            let parameter = if closed { "profile" } else { "meridian" };
-            return Err(GraphError::InvalidParameter { node: id, parameter, requirement });
-        }
-        Ok(())
+        if turned { turned_curve(id, curve, c, closed) } else { Ok(()) }
     }
 
     /// The nodes this node refers to, in its order.
@@ -1189,6 +1185,27 @@ pub(crate) fn copies(node: NodeId, count: f64) -> Result<u32, GraphError> {
     // A whole number in 1..=u32::MAX, so exactly a u32.
     #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "checked above")]
     Ok(count as u32)
+}
+
+/// Checks a curve `c`, the operand `curve` of node `id`, turned about z: a meridian, not
+/// `closed`, keeps off the axis, every control point's ρ above zero; a profile keeps to
+/// ρ ≥ 0 and meets the axis only along one run of its spans (ADR-0012, amended 2026-11-09).
+fn turned_curve(id: NodeId, curve: NodeId, c: &Curve, closed: bool) -> Result<(), GraphError> {
+    let invalid =
+        |parameter, requirement| GraphError::InvalidParameter { node: id, parameter, requirement };
+    if !closed {
+        if c.points().iter().any(|[rho, _]| *rho <= 0.0) {
+            return Err(invalid("meridian", Requirement::Positive));
+        }
+        return Ok(());
+    }
+    if c.points().iter().any(|[rho, _]| *rho < 0.0) {
+        return Err(invalid("profile", Requirement::NonNegative));
+    }
+    if !c.meets_axis_in_one_run() {
+        return Err(GraphError::ProfileOnAxis { node: id, operand: curve });
+    }
+    Ok(())
 }
 
 /// A closed polygon in the (ρ, z) half-plane, ρ the distance from the z axis, turned a full

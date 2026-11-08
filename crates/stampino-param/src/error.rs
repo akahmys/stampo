@@ -162,6 +162,17 @@ pub enum GraphError {
         /// What the operand makes.
         found: Kind,
     },
+    /// A turned profile's curve meets the axis other than along one run of its spans: at a
+    /// lone point, along two runs, or along all of it (ADR-0012).
+    #[error(
+        "node {node}: its profile, curve {operand}, meets the axis other than along one run of its spans"
+    )]
+    ProfileOnAxis {
+        /// The node.
+        node: NodeId,
+        /// The curve.
+        operand: NodeId,
+    },
     /// A profile refers to a curve that is not closed.
     #[error("node {node}: its profile, curve {operand}, is not closed")]
     OpenProfile {

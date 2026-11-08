@@ -9,13 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q17's spike (`spikes/q17-pole`, ADR-0012 amended 2026-11-09): a curve profile
-  may meet the axis along one run of spans, left out of the field's distance, its poles
-  degenerate edges in the B-rep; the sphere a curve, built the general way.
+- **Done**: a revolution's curve meeting the axis along one run of its spans (ADR-0012,
+  amended 2026-11-09), read, its field and Hermite data taken off the axis, its B-rep's
+  poles degenerate edges; `primitives::sphere`, its half circle closed down the axis.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  closing M3, in the owner's order (2026-11-09): a curve profile meeting the axis and the
-  sphere, the input boundary's review (T10), every fuzz target 900 s, version 0.4.0.
+  closing M3, in the owner's order (2026-11-09): the input boundary's review (T10), every
+  fuzz target 900 s, version 0.4.0.
   The unresolved problems below are watched, not worked. The fusion is in no version yet:
   V2 raises MINOR only as a milestone closes.
 - **brodo** (checked 2026-11-09, tags and crates.io again at the retrospective): 1.0.0 from crates.io, `brodo = "1"`, Cargo.lock holding
@@ -57,7 +57,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 1 (at most 5)
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 
@@ -145,7 +145,7 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
 - [x] Primitives built from existing nodes: box, torus, cone (a sphere waits on Q17)
 - [x] Spike: a curve profile meeting the axis, its poles evaluated and built (answers
       Q17; `spikes/q17-pole`), put into M3 by the owner (2026-11-09)
-- [ ] A curve profile meeting the axis along one run, and the sphere (ADR-0012)
+- [x] A curve profile meeting the axis along one run, and the sphere (ADR-0012)
 - [x] Retrospective and refactoring (PLANNING.md §7)
 - [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
 - [ ] Every fuzz target 900 s with no finding (TESTING.md T6)

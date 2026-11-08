@@ -402,6 +402,74 @@ pub(crate) fn outward(
     Ok(Foot { distance, normal, span: span(knots, u) })
 }
 
+/// The point of a closed curve of `turn` nearest `p` among its spans off the axis of a turn,
+/// `on_axis` saying of each span of positive length whether it lies on the axis, sweeping
+/// nothing (ADR-0012, amended 2026-11-09): [`outward`]'s for a curve with no span on the
+/// axis; else the nearest point of the spans off it, its sign the whole curve's, its normal
+/// its own span's, from the side off the axis at a pole, where [`outward`]'s pseudo-normal
+/// would take the run along the axis for a side.
+///
+/// # Errors
+///
+/// Those of [`outward`].
+pub(crate) fn outward_off_axis(
+    curve: &Curve,
+    p: [f64; 2],
+    turn: f64,
+    search: &Search,
+    on_axis: &[bool],
+) -> Result<Foot, EvalError> {
+    let whole = outward(curve, p, turn, search)?;
+    if !on_axis.contains(&true) {
+        return Ok(whole);
+    }
+    let knots = curve.knots();
+    let positive: Vec<(f64, f64)> = knots
+        .windows(2)
+        .filter_map(|w| Some((*w.first()?, *w.last()?)))
+        .filter(|(a, b)| a < b)
+        .collect();
+    // Within a span on the axis, its ends excluded: they are the poles, points of the spans
+    // off it.
+    // Found by halving, not by walking the spans: the search calls it at every sample.
+    let on = |u: f64| {
+        let k = positive.partition_point(|(_, b)| *b <= u);
+        positive.get(k).is_some_and(|(a, b)| *a < u && u < *b) && on_axis.get(k) == Some(&true)
+    };
+    let buffer = std::cell::Cell::new(Vec::new());
+    let squared = |u: f64| -> Result<f64, EvalError> {
+        if on(u) {
+            return Ok(f64::INFINITY);
+        }
+        let mut d = buffer.take();
+        let at: Result<[f64; 2], EvalError> = point_into(curve, u, &mut d);
+        buffer.set(d);
+        let [x, y] = at?;
+        Ok((x - p[0]).powi(2) + (y - p[1]).powi(2))
+    };
+    let (u, best) = minimum(knots, search, &squared)?;
+    let count = positive.len();
+    let before = |k: usize| (k + count - 1) % count.max(1);
+    let (last, mut k) = (knots.last().copied().unwrap_or(u), span(knots, u));
+    // A pole is where a span on the axis meets one off it: the tangent there is the span
+    // off it's, coming to the pole or leaving it; coming to the first knot is coming to the
+    // last, a closed curve's seam.
+    let (at, side) = if on_axis.get(k) == Some(&true) {
+        let came = if k == 0 { last } else { u };
+        k = before(k);
+        (came, Side::Before)
+    } else {
+        (u, Side::After)
+    };
+    let [tx, ty]: [f64; 2] = tangent(curve, at, side)?;
+    let length = tx.hypot(ty);
+    let normal =
+        if length > 0.0 { [turn * ty / length, -turn * tx / length] } else { whole.normal };
+    let size = best.sqrt();
+    let distance = if whole.distance < 0.0 { -size } else { size };
+    Ok(Foot { distance, normal, span: k })
+}
+
 /// The number of the knot span of positive length holding `u`, from 0 in the knots' order:
 /// at a knot, the span starting there; at the last knot, a closed curve's seam, the first.
 pub(crate) fn span(knots: &[f64], u: f64) -> usize {

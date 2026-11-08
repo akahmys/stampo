@@ -120,7 +120,8 @@ fn a_curve_is_written_and_read_back() -> Result<(), BoxError> {
 }
 
 #[test]
-fn a_profile_s_curve_is_closed_and_turned_keeps_off_the_axis() -> Result<(), BoxError> {
+fn a_profile_s_curve_is_closed_and_turned_meets_the_axis_in_one_run_at_most() -> Result<(), BoxError>
+{
     use stampino_param::{Extrusion, Profile, Revolution};
     let mut graph = Graph::new();
     let open = graph.add(Node::Curve(Curve::polyline(vec![[1.0, 0.0], [2.0, 0.0], [2.0, 1.0]])))?;
@@ -129,14 +130,21 @@ fn a_profile_s_curve_is_closed_and_turned_keeps_off_the_axis() -> Result<(), Box
         matches!(refused, Err(GraphError::OpenProfile { operand, .. }) if operand == open),
         "{refused:?}"
     );
+    // A circle touching the axis at a lone point, (0, 0) (ADR-0012, amended 2026-11-09).
     let on_axis = graph.add(Node::Curve(Curve::circle([3.0, 0.0], 3.0)))?;
     let refused = graph.add(Node::Revolution(Revolution::of(Profile::Curve(on_axis))));
+    assert!(
+        matches!(refused, Err(GraphError::ProfileOnAxis { operand, .. }) if operand == on_axis),
+        "{refused:?}"
+    );
+    let across = graph.add(Node::Curve(Curve::circle([2.0, 0.0], 3.0)))?;
+    let refused = graph.add(Node::Revolution(Revolution::of(Profile::Curve(across))));
     assert!(
         matches!(
             refused,
             Err(GraphError::InvalidParameter {
                 parameter: "profile",
-                requirement: Requirement::Positive,
+                requirement: Requirement::NonNegative,
                 ..
             })
         ),
@@ -165,5 +173,45 @@ fn a_profile_s_curve_is_written_and_read_back() -> Result<(), BoxError> {
     let bytes = canonical(&graph, torus)?;
     let (back, root) = read(&bytes)?;
     assert_eq!(canonical(&back, root)?, bytes);
+    Ok(())
+}
+
+/// A turned profile may meet the axis along one run of its spans, as a sphere's half circle
+/// closed down the axis does, but not at a lone corner, along two runs, or all along it
+/// (ADR-0012, amended 2026-11-09).
+#[test]
+fn a_turned_profile_meets_the_axis_along_one_run_at_most() -> Result<(), BoxError> {
+    use stampino_param::primitives::sphere;
+    use stampino_param::{Profile, Revolution};
+    let mut graph = Graph::new();
+    sphere(&mut graph, 5.0)?;
+    let refusals = [
+        // A run down the axis from (0, 4) to (0, 0), and a corner on it at (0, 2) besides.
+        (
+            "a lone corner",
+            vec![[0.0, 0.0], [2.0, 1.0], [0.0, 2.0], [2.0, 3.0], [0.0, 4.0], [0.0, 0.0]],
+        ),
+        (
+            "two runs",
+            vec![
+                [0.0, 0.0],
+                [2.0, 1.0],
+                [0.0, 2.0],
+                [0.0, 3.0],
+                [2.0, 4.0],
+                [0.0, 5.0],
+                [0.0, 0.0],
+            ],
+        ),
+        ("all along it", vec![[0.0, 0.0], [0.0, 1.0], [0.0, 2.0], [0.0, 0.0]]),
+    ];
+    for (what, points) in refusals {
+        let curve = graph.add(Node::Curve(Curve::polyline(points)))?;
+        let refused = graph.add(Node::Revolution(Revolution::of(Profile::Curve(curve))));
+        assert!(
+            matches!(refused, Err(GraphError::ProfileOnAxis { operand, .. }) if operand == curve),
+            "{what}: {refused:?}"
+        );
+    }
     Ok(())
 }

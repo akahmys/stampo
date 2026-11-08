@@ -33,3 +33,9 @@ break a user too:
   stampino, which refuses its kind by name; the format stays 3.
 - `stampino::EvalError` has the variants `TooManyPlacements` and `TransformedSheet`: a
   `match` naming every error needs an arm for each.
+- A revolution's curve may meet the axis along one run of its spans (ADR-0012, amended
+  2026-11-09), as `primitives::sphere`'s does: a graph holding one is not read by an
+  earlier stampino. `stampino_param::GraphError` has the variant `ProfileOnAxis`, for a curve
+  meeting the axis otherwise, a lone point among them, refused before as
+  `InvalidParameter { parameter: "profile", requirement: Positive }`; a control point's ρ
+  below zero is refused as `InvalidParameter` with `requirement: NonNegative`.

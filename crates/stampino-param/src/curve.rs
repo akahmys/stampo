@@ -103,6 +103,72 @@ impl Curve {
             && self.points.first().map(bits) == self.points.last().map(bits)
     }
 
+    /// The control points' indices of each knot span of positive length, in order: span i of
+    /// the knots, from knot i to knot i + 1, is blended from points i − degree to i.
+    fn span_points(&self) -> Vec<core::ops::RangeInclusive<usize>> {
+        let degree = usize::try_from(self.degree).unwrap_or(usize::MAX);
+        self.knots
+            .windows(2)
+            .enumerate()
+            .filter(|(i, k)| *i >= degree && *i < self.points.len() && k.first() < k.last())
+            .map(|(i, _)| i.saturating_sub(degree)..=i)
+            .collect()
+    }
+
+    /// Whether each knot span of positive length, in order, lies on the axis of a turn: its
+    /// control points' first coordinate, ρ, all zero, so that it sweeps nothing.
+    #[must_use]
+    pub fn spans_on_axis(&self) -> Vec<bool> {
+        let zero = |j: &usize| self.points.get(*j).is_some_and(|p| p.first() == Some(&0.0));
+        self.span_points().into_iter().map(|mut r| r.all(|j| zero(&j))).collect()
+    }
+
+    /// Whether the closed curve, turned about the axis ρ = 0, meets the axis only along one
+    /// run of its spans lying on it, or not at all (ADR-0012, amended 2026-11-09): its spans
+    /// on the axis one run, cyclically, some span off it; every control point on the axis
+    /// one of a span on it, the first point and the last being one; and a span off the axis
+    /// meeting it, if at all, only at its first or last point, where the run leaves it. A
+    /// curve touching the axis at a lone point, or along two runs, does not.
+    #[must_use]
+    pub fn meets_axis_in_one_run(&self) -> bool {
+        let zero = |j: usize| self.points.get(j).is_some_and(|p| p.first() == Some(&0.0));
+        let count = self.points.len();
+        if !(0..count).any(zero) {
+            return true;
+        }
+        let spans = self.span_points();
+        let on = self.spans_on_axis();
+        let runs = (0..on.len())
+            .filter(|&s| {
+                let before = (s + on.len() - 1) % on.len();
+                on.get(s) == Some(&true) && on.get(before) == Some(&false)
+            })
+            .count();
+        if runs != 1 {
+            return false;
+        }
+        // Each control point a span on the axis blends, marked once: the work is the spans'
+        // points, not their product with the points.
+        let mut held = vec![false; count];
+        for r in spans.iter().zip(&on).filter(|(_, o)| **o).map(|(r, _)| r.clone()) {
+            for j in r {
+                if let Some(h) = held.get_mut(j) {
+                    *h = true;
+                }
+            }
+        }
+        let last = count.saturating_sub(1);
+        let seam = held.first() == Some(&true) || held.get(last) == Some(&true);
+        let held = |j: usize| held.get(j) == Some(&true) || ((j == 0 || j == last) && seam);
+        if (0..count).any(|j| zero(j) && !held(j)) {
+            return false;
+        }
+        spans
+            .iter()
+            .zip(&on)
+            .all(|(r, o)| *o || (r.start().saturating_add(1)..*r.end()).all(|j| !zero(j)))
+    }
+
     pub(crate) fn check(&self, node: NodeId) -> Result<(), GraphError> {
         check_spline(node, self.degree, &self.knots, self.points.len(), &self.weights)?;
         if !self.points.iter().flatten().all(|c| c.is_finite()) {

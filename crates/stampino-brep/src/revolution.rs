@@ -3,9 +3,10 @@
 //!
 //! A polygon's is arris's revolution: a face for each edge off the axis, a plane, a cylinder
 //! or a cone, each a full turn with its seam, a run of edges along the axis turned to
-//! nothing, an edge leaving the run slanted a cone with its apex on the axis. A curve's,
-//! always clear of the axis, is a NURBS face for each span turned, its profile
-//! anticlockwise in (ρ, z) so that its faces point out. A polygon meeting the axis other
+//! nothing, an edge leaving the run slanted a cone with its apex on the axis. A curve's is a
+//! NURBS face for each span off the axis turned, its profile anticlockwise in (ρ, z) so
+//! that its faces point out, a side on the axis a degenerate edge at the pole, and a run of
+//! spans on the axis turned to nothing (ADR-0012, amended 2026-11-09). A polygon meeting the axis other
 //! than along one run of edges is refused.
 
 use std::f64::consts::TAU;
@@ -60,7 +61,8 @@ pub(crate) fn solid(
 /// points out.
 fn of_curve(node: NodeId, rows: &[crate::nurbs::Row]) -> Result<Spec, BrepError> {
     let mut net = Net::default();
-    for row in rows {
+    // A span on the axis sweeps nothing and makes no face (ADR-0012, amended 2026-11-09).
+    for row in rows.iter().filter(|row| row.points.iter().any(|p| p.x != 0.0)) {
         let span =
             NurbsCurve::new(row.degree, row.knots.clone(), row.points.clone(), row.weights.clone())
                 .map_err(|e| kernel::refused(node, e))?;
