@@ -66,3 +66,25 @@ and the budget's 2^22 instances.
    a release build.
 
 The human accepted this amendment on 2026-11-08.
+
+## Amendment (2026-11-08, the transform)
+
+M3 built the placement above with a transform node.
+
+1. **One node, `Transform`**, of one solid: a positive scale about the origin, a mirror in
+   a plane through the origin if it has one, a turn about an axis through the origin, and
+   a move, in that order, p ↦ t + R · M · (s · p), each value a number or a scalar. Four
+   nodes, one for each, were rejected: one node fixes the order a part is placed in.
+2. **A field placed by a scale is s · φ(G⁻¹p)**, its Lipschitz constant unchanged; its box
+   is placed with the band taken off and put back, since a scale under one would narrow
+   it.
+3. **A TPMS placed by a transform is refused** (`EvalError::TransformedSheet`): its
+   period's scale and its sheet's mesh placed were not measured.
+4. **A source keeps its node and angle** (`Source::Shape`), and `Sourced::placement_at`
+   gives the whole placement: a field added to `Source` was rejected, as it breaks a
+   user's `match`.
+5. **The rows are held to 2^20** (`EvalError::TooManyPlacements`): a pattern of 2^20 + 1
+   copies of a transform was refused in 1.23 s holding 646152192 bytes, the test's whole
+   run in the dev profile (`scripts/audit/timed.py`, 2026-11-08).
+
+The human accepted this amendment on 2026-11-08.

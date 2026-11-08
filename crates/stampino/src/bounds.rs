@@ -7,24 +7,24 @@ use stampino_param::{Graph, Node, Profile, Thickening};
 
 use crate::error::EvalError;
 use crate::field::{closed_curve, meridians, thickening};
-use crate::instance::{Instance, parts};
+use crate::instance::{Instance, Placements, parts};
 use crate::settings::Settings;
-use crate::transform::Rotation;
 use crate::{raster, scroll};
 
-/// The box holding every shape `instance` reaches, each turned as it is reached; none if it
+/// The box holding every shape `instance` reaches, each placed as it is reached; none if it
 /// reaches none. Walked with a stack, each instance once.
 pub(crate) fn reached_bounds(
     graph: &Graph,
     instance: Instance,
     settings: &Settings,
+    placements: &mut Placements,
 ) -> Result<Option<raster::Bounds>, EvalError> {
     let (mut out, mut seen, mut stack): (Option<raster::Bounds>, _, _) =
         (None, BTreeSet::from([instance]), vec![instance]);
-    while let Some((id, bits)) = stack.pop() {
-        let (node, angle) = (graph.get(id)?, f64::from_bits(bits));
+    while let Some((id, place)) = stack.pop() {
+        let node = graph.get(id)?;
         if let Some(bounds) = shape_bounds(node, graph, settings)? {
-            let turned = Rotation::about_z(angle).bounds(&bounds);
+            let turned = placements.placement(id, place)?.bounds(&bounds, settings.band_width());
             out = Some(match out {
                 None => turned,
                 Some(b) => raster::Bounds {
@@ -33,7 +33,7 @@ pub(crate) fn reached_bounds(
                 },
             });
         }
-        for part in parts(graph, id, node, angle)? {
+        for part in parts(graph, id, node, place, placements)? {
             if seen.insert(part) {
                 stack.push(part);
             }
@@ -91,6 +91,7 @@ pub(crate) fn shape_bounds(
         | Node::Composite(_)
         | Node::Difference(_)
         | Node::Intersection(_)
+        | Node::Transform(_)
         | Node::Tpms(_) => return Ok(None),
     };
     Ok(Some(raster::Bounds {

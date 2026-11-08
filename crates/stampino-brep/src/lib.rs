@@ -29,6 +29,7 @@ mod instance;
 mod intersection;
 mod kernel;
 mod nurbs;
+mod place;
 mod profile;
 mod read;
 mod revolution;
@@ -163,20 +164,28 @@ pub fn brep(shape: &Brepable<'_>, unit: Unit) -> Result<Brep, BrepError> {
     let (graph, root) = (shape.graph(), shape.root());
     // 1 mm is 1e-3 m: the factor is exactly 1 for the millimetre.
     let scale = unit.metres() * 1000.0;
-    let instances = instance::instances(graph, root)?;
+    let (instances, placements) = instance::instances(graph, root)?;
     counted(graph, &instances)?;
-    let mut built: Option<(NodeId, Labelled)> = None;
+    let mut built: Option<(NodeId, u64, Labelled)> = None;
     let (mut model, mut bodies, mut faces, mut copy, mut written) =
         (Model::default(), Vec::new(), Vec::new(), 0, 0_usize);
-    for (node, bits) in instances {
+    let mut last = None;
+    for (node, bits, row) in instances {
+        if last != Some(node) {
+            (copy, last) = (0, Some(node));
+        }
+        // A general part's scale is taken into the lengths the solid is built with.
+        let general = placements.general(node, row)?;
+        let size = general.map_or(1.0, |g| g.scale());
         let base = match built {
-            Some((id, ref spec)) if id == node => spec,
-            _ => {
-                copy = 0;
-                &built.insert((node, solid(graph, node, scale)?)).1
-            }
+            Some((id, at, ref spec)) if id == node && at == size.to_bits() => spec,
+            _ => &built.insert((node, size.to_bits(), solid(graph, node, scale * size)?)).2,
         };
         let body = base.0.turned(node, f64::from_bits(bits))?.build(node, &mut model)?;
+        let body = match general {
+            Some(g) => place::placed(&mut model, node, body, &g, scale)?,
+            None => body,
+        };
         // A difference's faces are known once it is cut: those written are counted again.
         written = written.saturating_add(base.0.faces.len());
         if written > MAX_FACES {
@@ -204,7 +213,7 @@ fn counted(graph: &Graph, instances: &BTreeSet<Instance>) -> Result<(), BrepErro
     let (mut fitted, mut written): (usize, usize) = (0, 0);
     let (mut cut, mut common): (usize, usize) = (0, 0);
     let mut last = None;
-    for (node, _) in instances {
+    for (node, _, _) in instances {
         let each = match last {
             Some((id, each)) if id == *node => each,
             _ => {
@@ -282,6 +291,7 @@ fn solid(graph: &Graph, node: NodeId, scale: f64) -> Result<Labelled, BrepError>
         | Node::Parameter(_)
         | Node::Formula(_)
         | Node::Composite(_)
+        | Node::Transform(_)
         | Node::Tpms(_) => Err(BrepError::Unsupported { node }),
     }?;
     let names = (0..spec.faces.len()).map(|k| (node, k)).collect();
@@ -332,6 +342,7 @@ fn faces(graph: &Graph, node: NodeId) -> Result<usize, BrepError> {
         | Node::Parameter(_)
         | Node::Formula(_)
         | Node::Composite(_)
+        | Node::Transform(_)
         | Node::Tpms(_) => 0,
     })
 }
@@ -356,6 +367,7 @@ fn points(graph: &Graph, node: NodeId) -> Result<usize, BrepError> {
         | Node::Parameter(_)
         | Node::Formula(_)
         | Node::Composite(_)
+        | Node::Transform(_)
         | Node::Tpms(_) => 0,
     })
 }

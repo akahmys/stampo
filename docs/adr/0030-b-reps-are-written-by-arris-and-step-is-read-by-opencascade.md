@@ -568,3 +568,19 @@ operands, its field the larger of theirs, and in a B-rep one solid made by arris
    faces, is within it.
 
 The human accepted this amendment on 2026-11-08.
+
+## Amendment (2026-11-08, the transform)
+
+A transform's B-rep (ADR-0017, amended 2026-11-08) is placed as Q11's answer has it.
+
+1. **A scale is taken into the lengths a solid is built with**, as the unit is, exact and
+   naming its faces as before; arris has none. A copy is built again for each scale.
+2. **The rest of G is arris's**: where its orthogonal part reverses, `mirror` in the plane
+   z = 0, the turn left being G's with its third column negated; then `transform` by that
+   turn, a quaternion from its matrix (nalgebra's `from_rotation_matrix`, verified in its
+   source, 0.35.0), and the translation in millimetres. Each moves the body whole, its
+   k-th face the body's k-th (the first amendment of this date), so names carry over.
+3. **A transform within a difference's or an intersection's operands is refused**
+   (`BrepError::Unsupported`): an operand's placement before the Boolean was not built.
+
+The human accepted this amendment on 2026-11-08.

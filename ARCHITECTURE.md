@@ -174,7 +174,10 @@ A node's operands are nodes added before it, listed by `Node::operands`. A union
 operands or more; one id may appear more than once. A difference (`Difference`) takes a
 solid and a solid taken out of it, its field the larger of the first's and the negation of
 the second's. An intersection (`Intersection`) takes two solids, its field the larger of
-theirs. A scroll (`Scroll`) turns a closed profile, a polygon or a closed curve in a
+theirs. A transform (`Transform`) takes one solid and places it: scaled about the origin
+by a positive factor, mirrored in a plane through the origin if it has one, turned about an
+axis through the origin by an angle, and moved, in that order, p ↦ t + R · M · (s · p),
+each value a number or a scalar; its field is s · φ(G⁻¹p). A scroll (`Scroll`) turns a closed profile, a polygon or a closed curve in a
 local plane, about z from one angle to another, at most a full turn, placing it at the
 angle's fraction t at (ρc(t), zc) scaled by s(t), ρc and s laws: within the turn its field
 is the profile's distance there joined, as an extrusion's, with the excess over the ends
@@ -187,12 +190,18 @@ a period and a thickness, finite and positive, its lattice on the origin, cut by
 takes: its field the larger of the solid's and the sheet's (§5.1). It is SDF-only (§4.3);
 its Hermite data is made as every shape's (§5.4).
 
-Evaluation walks with a stack the instances the root reaches, a node and an angle about z
-each, a pattern's copies one at a time, stopping as soon as they pass the budget (§7), and
-evaluates them in the order of their ids, each before every one that uses it. A
-pattern's copies are its operand at their angles, a union's operands take its angle, and a
-cylinder or an extrusion is rasterized turned (ADR-0017). An instance's grid is moved to
-its last user and copied for the others.
+Evaluation walks with a stack the instances the root reaches, each a node placed at
+G · Rz(α): an angle α about z, and a general part G, a similarity, none where no transform
+is reached, so that such an instance is placed as by α alone, bit for bit (ADR-0017). A
+pattern's copies are its operand at their angles added to α; a union's operands take its
+place; a transform's operand is placed at G · Rz(α) · T, its angle zero. Each G is kept
+once in a table, an instance keyed by its node, α's bits and G's row, at most 2²⁰ rows
+(`EvalError::TooManyPlacements`, naming the transform); a TPMS placed by a transform is
+refused (`EvalError::TransformedSheet`). The walk takes a pattern's copies one at a time,
+stopping as soon as they pass the budget (§7), and evaluates the instances in the order of
+their ids, each before every one that uses it; a shape is rasterized placed, its box the
+box of its corners placed, the band taken off before a G and put back after. An
+instance's grid is moved to its last user and copied for the others.
 
 ### 4.2 Templates
 
@@ -289,7 +298,9 @@ shape there. It is recorded when a CSG min / max chooses between its operands. A
 a surface in 3D with it and finds the node that made it.
 
 - `evaluate_with_sources` gives a `Sourced`: the same SDF, bit for bit, and `source_at`,
-  which names a shape instance, its node and its turn about z, so a pattern's copies apart.
+  which names a shape instance, its node and its turn about z, so a pattern's copies apart,
+  and `placement_at`, the whole of where it is placed, the rows of [A | t], A its scale
+  times an orthogonal matrix.
   Where the SDF's value is clamped to the band's, no shape's surface is near, and the
   source is `Source::Beyond`.
 - A union takes the source of the operand whose value is strictly smaller; on a tie, the
@@ -348,8 +359,8 @@ from the shapes exactly, for every shape and join.
   along it; its face's normal, the direction from the mesh's nearest point, is the
   fallback.
 - The group is the deciding face, named by the path to its shape and the face: a
-  composite as its template and node, a pattern's copy as `copy k of` its node, then the
-  shape's kind and node, and the face: a cylinder's `side`, `bottom` or `top`, whichever of
+  composite as its template and node, a pattern's copy as `copy k of` its node, a
+  transform as `moved by` its node, then the shape's kind and node, and the face: a cylinder's `side`, `bottom` or `top`, whichever of
   the distances in the plane and along z is the larger, the side on a tie; an extrusion's
   `side k`, its profile's nearest edge from vertex k, or its `bottom` or `top`; a
   revolution's `edge k`, its nearest edge off the axis; a closed curve's edges are its knot
@@ -387,9 +398,9 @@ which a CAD reading them joins, unless the B-rep is fused (below).
 graph's lengths in `unit` converted, and its faces' names, `n<node>/c<j>/f<k>`, the shape
 node a face was built from, the solid's place among its node's copies and the face's place
 among that shape's faces. Its solids are the shape instances the root reaches, as evaluation takes them
-(§4.1), a difference or an intersection one: a union's operands and a composite's root at its angle, a pattern's copies of its
-operand at theirs, each
-distinct instance once, ordered by node and then by angle, at most 1024 of them, counted
+(§4.1), a difference or an intersection one: a union's operands and a composite's root at its place, a pattern's copies of its
+operand at theirs, a transform's operand moved, each
+distinct instance once, ordered by node, then by angle, then by general part, at most 1024 of them, counted
 before any is built (`BrepError::TooMany`, naming the pattern whose copies pass it), a
 pattern's copies walked one at a time, so that the walk holds what the graph does, not the
 copies. Its
@@ -401,7 +412,13 @@ matrix depends on its number of points alone, so its elimination is recorded onc
 number and replayed on each set of points, the same bits as eliminating with them. A
 node's solid is built once and each copy turned from it, its points, its curves' and
 surfaces' points and frames mapped by the angle's sine and cosine; the angles are `stampino::copy_angle`'s, public so that they are the SDF's bit for
-bit. A face's name does not say which composite it lies in, as a voxel's source does not
+bit. A copy placed by a transform is built at its general part's scale, the scale taken
+into the lengths it is built with as the unit is, turned by its angle, and moved by the
+rest of G, `stampino::Affine`, composed as evaluation composes it: where G's orthogonal
+part reverses, arris's `mirror` in the plane z = 0, then its `transform` by the turn left
+and the translation, each moving the body whole, its k-th face made from the body's k-th,
+so that names carry over (ADR-0030). A transform within a difference's or an
+intersection's operands is refused by `BrepError::Unsupported`. A face's name does not say which composite it lies in, as a voxel's source does not
 (§4.2). `Brep::step` writes its STEP text, the
 same bytes for the same graph: the header's `FILE_NAME` names the file by the graph hash,
 its time stamp fixed at 1970-01-01T00:00:00. A thickening of a ruled surface is built, its

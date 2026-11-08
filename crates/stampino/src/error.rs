@@ -46,6 +46,21 @@ pub enum EvalError {
         /// The most the settings allow.
         most: u64,
     },
+    /// The transforms reached place their operands in more ways than are held, found as the
+    /// instances are walked, before anything is evaluated (ADR-0017).
+    #[error("node {node}: past {most} placements by transforms")]
+    TooManyPlacements {
+        /// The transform whose placement passed the most.
+        node: NodeId,
+        /// The most placements held.
+        most: u32,
+    },
+    /// A TPMS placed by a transform, which is not evaluated yet (ADR-0017).
+    #[error("node {node}: a TPMS placed by a transform")]
+    TransformedSheet {
+        /// The TPMS.
+        node: NodeId,
+    },
     /// An offset would add more leaf-sized regions than allowed, or reach past brodo's
     /// coordinates.
     #[error("an offset adds {regions} regions, past the {most} allowed")]

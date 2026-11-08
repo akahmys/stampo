@@ -25,7 +25,7 @@ use stampino::{EvalError, Settings, Unit, evaluate};
 use stampino_param::{
     CircularPattern, Composite, Curve, Cylinder, Difference, Extrusion, Graph, Intersection, Law,
     MeridionalMap, Node, NodeId, OnMap, Parameter, Profile, Requirement, Revolution, Ruled, Scroll,
-    Thickening, Union, Value,
+    Thickening, Transform, Union, Value,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -258,7 +258,7 @@ fn a_union_s_signs_and_groups_are_its_shapes() -> Result<(), BoxError> {
 
 /// Groups are named by their paths: a pattern's copies within a composite apart, and a shape
 /// two composites reach by the first one's (ADR-0020); a difference's both shapes named, and
-/// an intersection's.
+/// an intersection's; a shape two transforms place, by each transform.
 #[test]
 fn groups_are_named_by_their_paths() -> Result<(), BoxError> {
     let mut graph = Graph::new();
@@ -290,6 +290,16 @@ fn groups_are_named_by_their_paths() -> Result<(), BoxError> {
     let names = hermite(&graph, common)?.group_names().to_vec();
     assert!(names.iter().any(|n| n.starts_with(&format!("cylinder{cylinder}:side"))), "{names:?}");
     assert!(names.iter().any(|n| n.starts_with(&format!("extrusion{pin}:side"))), "{names:?}");
+    let up = graph.add(Node::Transform(Transform::new(pin).moved([0.0, 0.0, 5.0])))?;
+    let down = graph.add(Node::Transform(Transform::new(pin).moved([0.0, 0.0, -5.0])))?;
+    let both = graph.add(Node::Union(Union::new(vec![up, down])))?;
+    let made = hermite(&graph, both);
+    assert!(made.is_ok(), "the copies the transforms place named apart: {made:?}");
+    let names = made?.group_names().to_vec();
+    for t in [up, down] {
+        let moved = format!("moved by {t}/extrusion{pin}:");
+        assert!(names.iter().any(|n| n.starts_with(&moved)), "{moved} not in {names:?}");
+    }
     Ok(())
 }
 

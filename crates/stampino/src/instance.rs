@@ -1,5 +1,6 @@
-//! The instances a graph's root reaches, each a node turned about z, and how often each is
-//! used: the walk evaluation and the field at a point share (ARCHITECTURE.md §5).
+//! The instances a graph's root reaches, each a node placed by an angle about z and a general
+//! part (ADR-0017), and how often each is used: the walk evaluation and the field at a
+//! point share (ARCHITECTURE.md §5).
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -9,19 +10,99 @@ use crate::bounds::{reached_bounds, shape_bounds};
 use crate::error::EvalError;
 use crate::layers::Layers;
 use crate::settings::Settings;
-use crate::transform::Rotation;
+use crate::transform::{Affine, Placement};
 use crate::{raster, sheet, tpms, transform};
 
-/// A node to evaluate, turned about the z axis by an angle: the node, and the angle's bits.
-pub(crate) type Instance = (NodeId, u64);
+/// The most general parts a graph's transforms place their operands by, each kept once: a
+/// pattern of 2^20 + 1 copies of a transform is refused past them in 1.23 s holding
+/// 646152192 bytes, its test's whole run in the dev profile (`scripts/audit/timed.py`, loads
+/// 2.31 and 2.70 at the start, 2026-11-08), where Q12's spike walked 2^22 such holding
+/// 1884307456 (ADR-0017, `spikes/q12-placement`).
+pub(crate) const MAX_PLACEMENTS: u32 = 1 << 20;
 
-/// The instances a node turned by `angle` is the union of: its operands at the same angle,
-/// each once however often a union repeats it, or a pattern's copies of its operand.
+/// Where an instance is placed: the bits of its angle about z, and the row of its general
+/// part, 0 for none, so that instances compare and order by node, then angle, as before.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) struct Place {
+    /// The angle's bits.
+    pub(crate) angle: u64,
+    /// The general part's row in [`Placements`].
+    pub(crate) row: u32,
+}
+
+impl Place {
+    /// The root's: no turn, no general part.
+    pub(crate) const ROOT: Self = Self { angle: 0, row: 0 };
+
+    /// The angle about z, in radians.
+    pub(crate) const fn angle(self) -> f64 {
+        f64::from_bits(self.angle)
+    }
+}
+
+/// A node to evaluate, placed: the node, and its place.
+pub(crate) type Instance = (NodeId, Place);
+
+/// The general parts the instances reached are placed by, each kept once by its bits, row 0
+/// the identity.
+#[derive(Clone, Debug)]
+pub(crate) struct Placements {
+    rows: Vec<Affine>,
+    numbers: BTreeMap<[u64; 13], u32>,
+}
+
+impl Placements {
+    /// The identity alone.
+    pub(crate) fn new() -> Self {
+        Self {
+            rows: vec![Affine::IDENTITY],
+            numbers: BTreeMap::from([(Affine::IDENTITY.bits(), 0)]),
+        }
+    }
+
+    /// The general part of row `row`, none for row 0.
+    pub(crate) fn general(&self, node: NodeId, row: u32) -> Result<Option<Affine>, EvalError> {
+        if row == 0 {
+            return Ok(None);
+        }
+        let index = usize::try_from(row).map_err(|_| GraphError::UnknownNode(node))?;
+        Ok(Some(*self.rows.get(index).ok_or(GraphError::UnknownNode(node))?))
+    }
+
+    /// Where the instance of `node` at `place` is placed.
+    pub(crate) fn placement(&self, node: NodeId, place: Place) -> Result<Placement, EvalError> {
+        Ok(Placement::new(place.angle(), self.general(node, place.row)?))
+    }
+
+    /// `place` moved by the transform `node`'s map `t`: G · Rz(α) · T its general part, its
+    /// angle zero; [`EvalError::TooManyPlacements`] for a row past [`MAX_PLACEMENTS`].
+    fn moved(&mut self, node: NodeId, place: Place, t: &Affine) -> Result<Place, EvalError> {
+        let g = self.general(node, place.row)?.unwrap_or(Affine::IDENTITY);
+        let bits = g.then(place.angle(), t);
+        let key = bits.bits();
+        if let Some(row) = self.numbers.get(&key) {
+            return Ok(Place { angle: 0, row: *row });
+        }
+        let row = u32::try_from(self.rows.len()).unwrap_or(u32::MAX);
+        if row > MAX_PLACEMENTS {
+            return Err(EvalError::TooManyPlacements { node, most: MAX_PLACEMENTS });
+        }
+        self.rows.push(bits);
+        self.numbers.insert(key, row);
+        Ok(Place { angle: 0, row })
+    }
+}
+
+/// The instances a node placed at `place` is the union of: its operands at the same place,
+/// each once however often a union repeats it, a pattern's copies of its operand, or a
+/// transform's operand moved; [`EvalError::TransformedSheet`] for a TPMS placed by a
+/// transform.
 pub(crate) fn parts(
     graph: &Graph,
     id: NodeId,
     node: &Node,
-    angle: f64,
+    place: Place,
+    placements: &mut Placements,
 ) -> Result<Vec<Instance>, EvalError> {
     Ok(match node {
         Node::Cylinder(_)
@@ -38,52 +119,65 @@ pub(crate) fn parts(
         | Node::Scroll(_) => Vec::new(),
         Node::Union(union) => {
             let mut seen = BTreeSet::new();
-            let operands = union.operands().iter().map(|id| (*id, angle.to_bits()));
+            let operands = union.operands().iter().map(|id| (*id, place));
             operands.filter(|part| seen.insert(*part)).collect()
         }
-        Node::Difference(d) => vec![(d.from(), angle.to_bits()), (d.minus(), angle.to_bits())],
-        Node::Intersection(i) => i.operands().map(|operand| (operand, angle.to_bits())).to_vec(),
-        Node::Tpms(t) => vec![(t.body(), angle.to_bits())],
-        Node::Composite(composite) => {
-            vec![(composite.root().ok_or(GraphError::UnknownNode(id))?, angle.to_bits())]
+        Node::Difference(d) => vec![(d.from(), place), (d.minus(), place)],
+        Node::Intersection(i) => i.operands().map(|operand| (operand, place)).to_vec(),
+        Node::Tpms(t) => {
+            if place.row != 0 {
+                return Err(EvalError::TransformedSheet { node: id });
+            }
+            vec![(t.body(), place)]
         }
-        Node::CircularPattern(pattern) => copies(graph, id, pattern, angle)?.collect(),
+        Node::Composite(composite) => {
+            vec![(composite.root().ok_or(GraphError::UnknownNode(id))?, place)]
+        }
+        Node::CircularPattern(pattern) => copies(graph, id, pattern, place)?.collect(),
+        Node::Transform(t) => {
+            vec![(t.operand(), placements.moved(id, place, &Affine::of(graph, t)?)?)]
+        }
     })
 }
 
-/// The copies of the pattern `id` turned by `angle`, one at a time.
+/// The copies of the pattern `id` at `place`, one at a time: each turned on about z.
 fn copies(
     graph: &Graph,
     id: NodeId,
     pattern: &CircularPattern,
-    angle: f64,
+    place: Place,
 ) -> Result<impl Iterator<Item = Instance>, EvalError> {
     let (operand, count) = (pattern.operand(), graph.copies(id, pattern.count())?);
-    Ok((0..count).map(move |k| (operand, transform::copy_angle(angle, k, count).to_bits())))
+    Ok((0..count).map(move |k| {
+        let angle = transform::copy_angle(place.angle(), k, count).to_bits();
+        (operand, Place { angle, row: place.row })
+    }))
 }
 
 /// How many times each instance `root` reaches is used: once by `root`'s caller, and once
-/// per place it appears among the parts of an instance reached. Walked with a stack.
+/// per place it appears among the parts of an instance reached. Walked with a stack, each
+/// transform's general part kept in `placements`.
 ///
 /// Patterns nest, so instances multiply; each costs at least one region, so the walk stops
 /// as soon as there are more than the settings' budget, before it is finished, and takes a
 /// pattern's copies one at a time, so that one of many copies is refused holding little
-/// (TESTING.md T10).
+/// (TESTING.md T10); the general parts stop past [`MAX_PLACEMENTS`].
 pub(crate) fn uses(
     graph: &Graph,
     root: Instance,
     settings: &Settings,
+    placements: &mut Placements,
 ) -> Result<BTreeMap<Instance, usize>, EvalError> {
     let mut uses = BTreeMap::from([(root, 1)]);
     let mut seen = BTreeSet::from([root]);
     let mut stack = vec![root];
-    while let Some((id, bits)) = stack.pop() {
-        let (node, angle) = (graph.get(id)?, f64::from_bits(bits));
+    while let Some((id, place)) = stack.pop() {
+        let node = graph.get(id)?;
         let below: Box<dyn Iterator<Item = Instance>> = if let Node::CircularPattern(pattern) = node
         {
-            Box::new(copies(graph, id, pattern, angle)?)
+            Box::new(copies(graph, id, pattern, place)?)
         } else {
-            Box::new(parts(graph, id, node, angle)?.into_iter())
+            Box::new(parts(graph, id, node, place, placements)?.into_iter())
         };
         for part in below {
             *uses.entry(part).or_insert(0) += 1;
@@ -98,6 +192,20 @@ pub(crate) fn uses(
         }
     }
     Ok(uses)
+}
+
+/// The instances `root` reaches and their uses, as [`uses`] finds them, checked against the
+/// settings' budget by [`within_budget`], with the general parts their transforms placed
+/// them by.
+pub(crate) fn walked(
+    graph: &Graph,
+    root: Instance,
+    settings: &Settings,
+) -> Result<(BTreeMap<Instance, usize>, Placements), EvalError> {
+    let mut placements = Placements::new();
+    let uses = uses(graph, root, settings, &mut placements)?;
+    within_budget(graph, root, &uses, settings, &mut placements)?;
+    Ok((uses, placements))
 }
 
 /// The grid of `instance` for one of its uses: moved out at its last use, copied before.
@@ -115,7 +223,7 @@ pub(crate) fn take(
 
 /// Refuses, before anything is allocated, an evaluation whose shapes would consider more
 /// leaf-sized regions in all than the settings allow: each shape instance counted in its
-/// turned box, as rasterizing it would, once per path from `root` to it, since its grid is
+/// placed box, as rasterizing it would, once per path from `root` to it, since its grid is
 /// copied and combined along each (TESTING.md T10). An instance's users have higher ids,
 /// so walking the instances down from the highest finds each one's paths before its own.
 pub(crate) fn within_budget(
@@ -123,19 +231,20 @@ pub(crate) fn within_budget(
     root: Instance,
     uses: &BTreeMap<Instance, usize>,
     settings: &Settings,
+    placements: &mut Placements,
 ) -> Result<(), EvalError> {
     let (mut regions, mut paths) = (0_u64, BTreeMap::from([(root, 1_u64)]));
-    for &(id, bits) in uses.keys().rev() {
-        let through = paths.get(&(id, bits)).copied().unwrap_or(0);
+    for &(id, place) in uses.keys().rev() {
+        let through = paths.get(&(id, place)).copied().unwrap_or(0);
         let node = graph.get(id)?;
-        for part in parts(graph, id, node, f64::from_bits(bits))? {
+        for part in parts(graph, id, node, place, placements)? {
             let count = paths.entry(part).or_insert(0);
             *count = count.saturating_add(through);
         }
         let shape = if let Node::Tpms(t) = node {
             // g's leaves in the box of the body's shapes grown, and the sheet's leaves at
             // the body's regions, at most as many as the box holds.
-            let Some(body) = reached_bounds(graph, (t.body(), bits), settings)? else {
+            let Some(body) = reached_bounds(graph, (t.body(), place), settings, placements)? else {
                 continue;
             };
             let mesh = tpms::mesh_bounds(&body, sheet(graph, t)?, settings);
@@ -145,8 +254,8 @@ pub(crate) fn within_budget(
             let Some(bounds) = shape_bounds(node, graph, settings)? else {
                 continue;
             };
-            let turned = Rotation::about_z(f64::from_bits(bits)).bounds(&bounds);
-            raster::region_count(id, &turned, settings)?
+            let placed = placements.placement(id, place)?.bounds(&bounds, settings.band_width());
+            raster::region_count(id, &placed, settings)?
         };
         regions = regions.saturating_add(shape.saturating_mul(through));
         if regions > settings.max_regions() {

@@ -185,15 +185,15 @@ impl Asked<'_> {
         let mid = 0.5 * (lo + hi);
         let (value, decider) = self.field.decided(at(mid))?;
         let no_normal = EvalError::NoNormal { node: decider.node, at: v, axis };
-        let local = decider.rotation.invert(at(mid));
+        let local = decider.placement.invert(at(mid));
         let (kind, face) = decider.field.face(local)?.ok_or(no_normal.clone())?;
         let mut normal = unit_along(value.gradient, axis, inside)
-            .or_else(|| unit_along(decider.rotation.apply(face.normal), axis, inside));
+            .or_else(|| unit_along(decider.placement.direction(face.normal), axis, inside));
         // A field found numerically has its gradient by central differences (ADR-0020).
         for step in DIFFERENCE_STEPS.iter().filter(|_| decider.field.numeric()) {
             if normal.is_none() {
                 let g = differences(decider.field, local, step * h)?;
-                normal = pointing(decider.rotation.apply(g), axis, inside);
+                normal = pointing(decider.placement.direction(g), axis, inside);
             }
         }
         let normal = normal.ok_or(no_normal)?;

@@ -25,8 +25,10 @@ in ROADMAP.md §1. Every change below breaks a user.
 - `EvalError::HermiteRefused`'s `axis` stays the index 0 to 2 of x to z, taken from brodo's
   `tree::Axis`.
 
-M3 adds the intersection (ADR-0030), which breaks a user too:
+M3 adds the intersection (ADR-0030) and the transform (ADR-0017), which break a user too:
 
-- `stampino_param::Node` has a variant `Intersection`: a `match` naming every kind of node
-  needs an arm for it. A graph holding one is not read by an earlier stampino, which
-  refuses its kind by name; the format stays 3.
+- `stampino_param::Node` has the variants `Intersection` and `Transform`: a `match` naming
+  every kind of node needs an arm for each. A graph holding one is not read by an earlier
+  stampino, which refuses its kind by name; the format stays 3.
+- `stampino::EvalError` has the variants `TooManyPlacements` and `TransformedSheet`: a
+  `match` naming every error needs an arm for each.

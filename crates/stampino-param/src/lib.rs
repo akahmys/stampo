@@ -23,7 +23,7 @@ pub use law::Law;
 pub use node::{
     CircularPattern, Cylinder, Difference, Extrusion, Intersection, Kind, MIN_PROFILE_VERTICES,
     MeridionalMap, Node, OnMap, Profile, Revolution, Ruled, Scroll, Thickening, Tpms, TpmsKind,
-    Union,
+    Transform, Union,
 };
 pub use represent::{Brepable, Representation, SdfOnly};
 pub use scalar::{Formula, MAX_OPERANDS, Parameter, Value};

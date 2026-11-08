@@ -19,7 +19,7 @@ use crate::graph::{Graph, NodeId};
 use crate::law::Law;
 use crate::node::{
     CircularPattern, Cylinder, Difference, Extrusion, Intersection, MeridionalMap, Node, OnMap,
-    Profile, Revolution, Ruled, Scroll, Thickening, Tpms, TpmsKind, Union,
+    Profile, Revolution, Ruled, Scroll, Thickening, Tpms, TpmsKind, Transform, Union,
 };
 use crate::scalar::{Formula, Parameter, Value};
 use crate::template::Composite;
@@ -151,6 +151,7 @@ fn within(document: &Document, limits: &ReadLimits) -> Result<(), GraphError> {
             | Entry::Composite { .. }
             | Entry::Difference { .. }
             | Entry::Intersection { .. }
+            | Entry::Transform { .. }
             | Entry::Tpms { .. } => {}
         }
     }
@@ -181,6 +182,30 @@ fn composite(template: &str, parameters: Vec<u32>, root: u32) -> Node {
     let mut operands = ids(parameters);
     operands.push(NodeId::from_index(root));
     Node::Composite(Composite::new(template, operands))
+}
+
+/// A curve read.
+fn curve(degree: u32, knots: Vec<Bits>, points: Vec<[Bits; 2]>, weights: Vec<Bits>) -> Node {
+    let points = points.into_iter().map(|v| v.map(|b| b.0)).collect();
+    Node::Curve(Curve::new(degree, floats(knots), points, floats(weights)))
+}
+
+/// A transform read: its operand's number taken as an id, its values read.
+fn transform(
+    operand: u32,
+    scale: ValueEntry,
+    mirror: Option<[ValueEntry; 3]>,
+    (axis, angle): ([ValueEntry; 3], ValueEntry),
+    translation: [ValueEntry; 3],
+) -> Node {
+    let mut t = Transform::new(NodeId::from_index(operand))
+        .scaled(value(scale))
+        .turned(axis.map(value), value(angle))
+        .moved(translation.map(value));
+    if let Some(normal) = mirror {
+        t = t.mirrored(normal.map(value));
+    }
+    Node::Transform(t)
 }
 
 /// A value read.
@@ -226,10 +251,10 @@ fn node(entry: Entry, id: NodeId) -> Result<Node, GraphError> {
             Node::Extrusion(Extrusion::of(read_profile(p), value(z_min), value(z_max)))
         }
         Entry::Revolution { profile: p } => Node::Revolution(Revolution::of(read_profile(p))),
-        Entry::Curve { degree, knots, points, weights } => {
-            let points = points.into_iter().map(|v| v.map(|b| b.0)).collect();
-            Node::Curve(Curve::new(degree, floats(knots), points, floats(weights)))
+        Entry::Transform { operand, scale, mirror, axis, angle, translation } => {
+            transform(operand, scale, mirror, (axis, angle), translation)
         }
+        Entry::Curve { degree, knots, points, weights } => curve(degree, knots, points, weights),
         Entry::MeridionalMap { meridian } => Node::MeridionalMap(MeridionalMap::new(at(meridian))),
         Entry::Thickening { surface, law, lipschitz } => {
             Node::Thickening(Thickening::new(at(surface), at(law), value(lipschitz)))
@@ -290,6 +315,14 @@ enum Entry {
     CircularPattern {
         operand: u32,
         count: ValueEntry,
+    },
+    Transform {
+        operand: u32,
+        scale: ValueEntry,
+        mirror: Option<[ValueEntry; 3]>,
+        axis: [ValueEntry; 3],
+        angle: ValueEntry,
+        translation: [ValueEntry; 3],
     },
     Law {
         degree: u32,
@@ -502,6 +535,21 @@ impl Numbering<'_> {
         })
     }
 
+    fn transform(&self, t: &Transform) -> Result<Entry, GraphError> {
+        let three = |v: [Value; 3]| -> Result<[ValueEntry; 3], GraphError> {
+            let [x, y, z] = v;
+            Ok([self.value(x)?, self.value(y)?, self.value(z)?])
+        };
+        Ok(Entry::Transform {
+            operand: self.id(&t.operand())?,
+            scale: self.value(t.scale())?,
+            mirror: t.mirror().map(three).transpose()?,
+            axis: three(t.axis())?,
+            angle: self.value(t.angle())?,
+            translation: three(t.translation())?,
+        })
+    }
+
     fn scroll(&self, s: &Scroll) -> Result<Entry, GraphError> {
         let [from, to] = s.angles();
         Ok(Entry::Scroll {
@@ -560,6 +608,7 @@ fn entry(node: &Node, number: &BTreeMap<NodeId, u32>) -> Result<Entry, GraphErro
             Entry::Difference { from: n.id(&d.from())?, minus: n.id(&d.minus())? }
         }
         Node::Intersection(i) => Entry::Intersection { operands: n.pair(i.operands())? },
+        Node::Transform(t) => n.transform(t)?,
         Node::Tpms(t) => Entry::Tpms {
             kind: TpmsKindEntry::of(t.kind()),
             body: n.id(&t.body())?,

@@ -12,8 +12,8 @@ mod common;
 use common::brep;
 use stampino_param::{
     CircularPattern, Curve, Cylinder, Difference, Extrusion, Graph, Intersection, Law,
-    MeridionalMap, Node, NodeId, OnMap, Profile, Revolution, Ruled, Scroll, Thickening, Union,
-    Value,
+    MeridionalMap, Node, NodeId, OnMap, Profile, Revolution, Ruled, Scroll, Thickening, Transform,
+    Union, Value,
 };
 
 /// m′ from ρ = 1.5 to 6 on a disc: ln 4.
@@ -259,6 +259,25 @@ fn opencascade_reads_an_intersection() {
     assert_eq!(counts, [1, 3, 1, 0, 3], "valid, faces, solids, free wires, names");
     let exact = PI * 9.0 * 10.0;
     assert!((volume - exact).abs() < VOLUME_TOLERANCE, "volume {volume}, exactly {exact}");
+}
+
+/// OpenCASCADE reads an L of area 3 from z = 0 to 1, mirrored in the plane normal to
+/// (1, 1, 0), turned 0.7 rad about (1, 2, 3) and moved by (3, −2, 5), as one valid solid of
+/// eight faces with no free edge, each name kept, of volume 3.
+#[test]
+#[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
+fn opencascade_reads_a_transform() {
+    let ell = vec![[0.0, 0.0], [2.0, 0.0], [2.0, 1.0], [1.0, 1.0], [1.0, 2.0], [0.0, 2.0]];
+    let mut graph = Graph::new();
+    let e = graph.add(Node::Extrusion(Extrusion::new(ell, 0.0, 1.0))).unwrap();
+    let t = Transform::new(e)
+        .mirrored([1.0, 1.0, 0.0])
+        .turned([1.0, 2.0, 3.0], 0.7)
+        .moved([3.0, -2.0, 5.0]);
+    let root = graph.add(Node::Transform(t)).unwrap();
+    let (counts, volume) = read(&graph, root, "placed");
+    assert_eq!(counts, [1, 8, 1, 0, 8], "valid, faces, solids, free wires, names");
+    assert!((volume - 3.0).abs() < VOLUME_TOLERANCE, "volume {volume}, exactly 3");
 }
 
 /// OpenCASCADE reads a cylinder of radius 2 from z = 0 to 1 and four bars through its side,

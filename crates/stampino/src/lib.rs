@@ -58,7 +58,7 @@ pub use settings::Settings;
 pub use source::{Source, Sourced, evaluate_with_sources};
 pub use stl::write_stl;
 pub use thickness::thin_walls;
-pub use transform::copy_angle;
+pub use transform::{Affine, copy_angle};
 pub use unit::Unit;
 
 use std::collections::BTreeMap;
@@ -68,12 +68,12 @@ use brodo::meta::GridMeta;
 use stampino_param::{FORMAT, Graph, GraphError, Node, NodeId, Tpms, graph_hash};
 
 use crate::bounds::shape_bounds;
-use crate::instance::{take, within_budget};
+use crate::instance::{take, walked};
 use crate::layers::{Layers, Tag};
-use crate::transform::Rotation;
+use crate::transform::Placement;
 
 pub(crate) use field::{Face, ShapeField, shape_field};
-pub(crate) use instance::{Instance, parts, uses};
+pub(crate) use instance::{Instance, Place, Placements, parts, uses};
 
 /// Each TPMS instance's sheet field, kept from evaluation for Hermite data (ADR-0020).
 pub(crate) type Sheets = BTreeMap<Instance, tpms::SheetField>;
@@ -148,16 +148,13 @@ pub(crate) fn layers(
     settings: &Settings,
     sourced: bool,
     mut sheets: Option<&mut Sheets>,
-) -> Result<(Layers, Vec<Instance>), EvalError> {
-    let root = (root, 0.0_f64.to_bits());
-    let mut uses = uses(graph, root, settings)?;
-    within_budget(graph, root, &uses, settings)?;
+) -> Result<(Layers, Vec<Instance>, Placements), EvalError> {
+    let (mut uses, mut placements) = walked(graph, (root, Place::ROOT), settings)?;
     let (mut grids, mut table) = (BTreeMap::new(), Vec::new());
     let order: Vec<Instance> = uses.keys().copied().collect();
-    for (id, bits) in order {
-        let angle = f64::from_bits(bits);
+    for (id, place) in order {
         let node = graph.get(id)?;
-        let tag = tag(node, (id, bits), sourced, &mut table)?;
+        let tag = tag(node, (id, place), sourced, &mut table)?;
         let grid = match node {
             Node::Curve(_)
             | Node::Law(_)
@@ -172,13 +169,16 @@ pub(crate) fn layers(
             | Node::Extrusion(_)
             | Node::Revolution(_)
             | Node::Thickening(_)
-            | Node::Scroll(_) => rasterize_shape(graph, id, node, angle, settings, tag)?,
+            | Node::Scroll(_) => {
+                rasterize_shape(graph, id, node, placements.placement(id, place)?, settings, tag)?
+            }
             Node::Union(_)
             | Node::CircularPattern(_)
             | Node::Composite(_)
             | Node::Difference(_)
-            | Node::Intersection(_) => {
-                let mut parts = parts(graph, id, node, angle)?.into_iter();
+            | Node::Intersection(_)
+            | Node::Transform(_) => {
+                let mut parts = parts(graph, id, node, place, &mut placements)?.into_iter();
                 let first = parts.next().ok_or(GraphError::UnknownNode(id))?;
                 let mut grid = take(&mut grids, &mut uses, first)?;
                 for part in parts {
@@ -187,17 +187,18 @@ pub(crate) fn layers(
                 grid
             }
             Node::Tpms(t) => {
-                let body = take(&mut grids, &mut uses, (t.body(), bits))?;
-                let (cut, field) = tpms::cut(id, body, (sheet(graph, t)?, angle), settings, tag)?;
+                let body = take(&mut grids, &mut uses, (t.body(), place))?;
+                let sheet = (sheet(graph, t)?, place.angle());
+                let (cut, field) = tpms::cut(id, body, sheet, settings, tag)?;
                 if let (Some(sheets), Some(field)) = (sheets.as_deref_mut(), field) {
-                    sheets.insert((id, bits), field);
+                    sheets.insert((id, place), field);
                 }
                 cut
             }
         };
-        grids.insert((id, bits), grid);
+        grids.insert((id, place), grid);
     }
-    Ok((take(&mut grids, &mut uses, root)?, table))
+    Ok((take(&mut grids, &mut uses, (root, Place::ROOT))?, table, placements))
 }
 
 /// Whether the shape `node`, as `instance`, keeps its source, and under which number: its
@@ -220,7 +221,8 @@ fn tag(
         | Node::Formula(_)
         | Node::Composite(_)
         | Node::Difference(_)
-        | Node::Intersection(_) => Ok(Tag::Off),
+        | Node::Intersection(_)
+        | Node::Transform(_) => Ok(Tag::Off),
         Node::Cylinder(_)
         | Node::Extrusion(_)
         | Node::Revolution(_)
@@ -247,19 +249,20 @@ pub(crate) fn sheet(graph: &Graph, t: &Tpms) -> Result<tpms::Sheet, EvalError> {
     Ok(tpms::Sheet { kind: t.kind(), period, thickness })
 }
 
-/// The shape `node`, turned by `angle`, rasterized into its band.
+/// The shape `node`, placed by `placement`, rasterized into its band: its distance at the
+/// point mapped back, times the placement's scale.
 fn rasterize_shape(
     graph: &Graph,
     id: NodeId,
     node: &Node,
-    angle: f64,
+    placement: Placement,
     settings: &Settings,
     tag: Tag,
 ) -> Result<Layers, EvalError> {
     let field = shape_field(graph, id, node)?;
     let bounds = shape_bounds(node, graph, settings)?.ok_or(GraphError::UnknownNode(id))?;
-    let rotation = Rotation::about_z(angle);
-    let turned = rotation.bounds(&bounds);
-    let phi = (|p| field.at(rotation.invert(p)), field.lipschitz());
-    raster::rasterize(id, &turned, settings, phi, tag)
+    let placed = placement.bounds(&bounds, settings.band_width());
+    let scale = placement.scale();
+    let phi = (|p| field.at(placement.invert(p)).map(|d| scale * d), field.lipschitz());
+    raster::rasterize(id, &placed, settings, phi, tag)
 }

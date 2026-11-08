@@ -20,7 +20,7 @@ use common::brep;
 use stampino_param::{
     CircularPattern, Curve, Cylinder, Difference, Extrusion, Graph, GraphError, Intersection, Law,
     MeridionalMap, Node, NodeId, OnMap, Profile, Revolution, Ruled, Scroll, Template, Thickening,
-    Union, Value, instantiate,
+    Transform, Union, Value, instantiate,
 };
 
 /// m′ from ρ = 1.5 to 6 on a disc: ln 4.
@@ -1161,6 +1161,91 @@ fn intersections_past_the_faces_together_are_refused() {
     let union = graph.add(Node::Union(Union::new(commons.clone()))).unwrap();
     let refused = brep(&graph, union, Unit::Millimetre).err();
     assert_eq!(refused, Some(BrepError::TooManyToCut { node: commons[2], limit: 52 }));
+}
+
+/// A cylinder of radius 1 from z = 0 to 2 turned a quarter about x and moved 5 along x is
+/// one closed solid, its faces the cylinder's by their names; its vertices lie on the
+/// circles (x − 5)² + z² = 1 at y = 0 and y = −2, its axis turned onto −y; and its
+/// triangulation's volume is the unplaced cylinder's, 1.24 % under 2π at this radius
+/// (2026-11-08), to rounding.
+#[test]
+fn a_transform_turns_and_moves_a_solid() {
+    let mut graph = Graph::new();
+    let c = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0))).unwrap();
+    let t = Transform::new(c).turned([1.0, 0.0, 0.0], PI / 2.0).moved([5.0, 0.0, 0.0]);
+    let root = graph.add(Node::Transform(t)).unwrap();
+    let made = brep(&graph, root, Unit::Millimetre).unwrap();
+    assert_eq!(made.bodies().len(), 1);
+    let number = c.to_string().trim_start_matches('#').to_owned();
+    let names: Vec<String> = (0..3).map(|k| format!("n{number}/c0/f{k}")).collect();
+    assert_eq!(made.face_names(), names);
+    for [x, y, z] in vertices(&made) {
+        assert!(((x - 5.0).hypot(z) - 1.0).abs() < 1e-12, "({x}, {y}, {z}) off the circles");
+        assert!(y.abs() < 1e-12 || (y + 2.0).abs() < 1e-12, "({x}, {y}, {z}) off the ends");
+    }
+    let mesh = mesh_at(solid(&made, 0), MESH_TOLERANCE);
+    assert_eq!(holes(&mesh), (0, 0), "the triangulation is open or turned over");
+    let alone = brep(&graph, c, Unit::Millimetre).unwrap();
+    let (found, unplaced) =
+        (signed_volume(&mesh), signed_volume(&mesh_at(solid(&alone, 0), MESH_TOLERANCE)));
+    assert!(found > 0.0 && (found - unplaced).abs() < 1e-9, "volume {found}, unplaced {unplaced}");
+}
+
+/// The same cylinder scaled by 2 is built at twice its lengths: radius 2 from z = 0 to 4,
+/// of volume 16π, its faces named as the cylinder's.
+#[test]
+fn a_scale_builds_the_solid_larger() {
+    let mut graph = Graph::new();
+    let c = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0))).unwrap();
+    let root = graph.add(Node::Transform(Transform::new(c).scaled(2.0))).unwrap();
+    let made = brep(&graph, root, Unit::Millimetre).unwrap();
+    for [x, y, z] in vertices(&made) {
+        assert!((x.hypot(y) - 2.0).abs() < 1e-12, "({x}, {y}, {z}) off radius 2");
+        assert!(z.abs() < 1e-12 || (z - 4.0).abs() < 1e-12, "({x}, {y}, {z}) off the ends");
+    }
+    let mesh = mesh_at(solid(&made, 0), MESH_TOLERANCE);
+    assert_eq!(holes(&mesh), (0, 0), "the triangulation is open or turned over");
+    let (found, exact) = (signed_volume(&mesh), 16.0 * PI);
+    assert!(found > 0.0 && (found - exact).abs() < 0.01 * exact, "volume {found}, {exact}");
+}
+
+/// The L from z = 0 to 1 mirrored in the plane x = 0 is one closed solid of volume 3, its
+/// faces pointing out, every vertex the L's with x negated, each such reached.
+#[test]
+fn a_mirror_reflects_a_solid() {
+    let mut graph = Graph::new();
+    let e = graph.add(Node::Extrusion(Extrusion::new(ELL.to_vec(), 0.0, 1.0))).unwrap();
+    let root = graph.add(Node::Transform(Transform::new(e).mirrored([1.0, 0.0, 0.0]))).unwrap();
+    let made = brep(&graph, root, Unit::Millimetre).unwrap();
+    let found = vertices(&made);
+    for [x, y] in ELL {
+        for z in [0.0, 1.0] {
+            let want = [-x, y, z];
+            let near = |p: &[f64; 3]| p.iter().zip(want).all(|(a, b)| (a - b).abs() < 1e-12);
+            assert!(found.iter().any(near), "{want:?} not in {found:?}");
+        }
+    }
+    let mesh = mesh_at(solid(&made, 0), MESH_TOLERANCE);
+    assert_eq!(holes(&mesh), (0, 0), "the triangulation is open or turned over");
+    let volume = signed_volume(&mesh);
+    assert!((volume - 3.0).abs() < 1e-9, "volume {volume}");
+}
+
+/// One cylinder placed by two transforms is two solids, its copies numbered by place.
+#[test]
+fn two_transforms_of_one_shape_are_two_copies() {
+    let mut graph = Graph::new();
+    let c = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0))).unwrap();
+    let up = graph.add(Node::Transform(Transform::new(c).moved([0.0, 0.0, 5.0]))).unwrap();
+    let down = graph.add(Node::Transform(Transform::new(c).moved([0.0, 0.0, -5.0]))).unwrap();
+    let root = graph.add(Node::Union(Union::new(vec![up, down]))).unwrap();
+    let made = brep(&graph, root, Unit::Millimetre).unwrap();
+    assert_eq!(made.bodies().len(), 2);
+    let number = c.to_string().trim_start_matches('#').to_owned();
+    let copies: BTreeSet<&str> =
+        made.face_names().iter().map(|n| n.split('/').nth(1).unwrap_or("")).collect();
+    assert_eq!(copies, BTreeSet::from(["c0", "c1"]), "{:?}", made.face_names());
+    assert!(made.face_names().iter().all(|n| n.starts_with(&format!("n{number}/"))));
 }
 
 #[test]

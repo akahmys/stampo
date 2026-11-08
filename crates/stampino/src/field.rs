@@ -337,7 +337,8 @@ pub(crate) fn shape_field<'g>(
         | Node::Formula(_)
         | Node::Composite(_)
         | Node::Difference(_)
-        | Node::Intersection(_) => return Err(EvalError::NotASolid { node: id }),
+        | Node::Intersection(_)
+        | Node::Transform(_) => return Err(EvalError::NotASolid { node: id }),
         // A sheet's field is had from its mesh, kept from evaluation (`Sheets`), not alone.
         Node::Tpms(_) => return Err(EvalError::NotASolid { node: id }),
     })

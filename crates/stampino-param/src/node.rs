@@ -65,6 +65,8 @@ pub enum Node {
     Difference(Difference),
     /// What two solids have in common.
     Intersection(Intersection),
+    /// A solid scaled, mirrored, turned and moved, in that order.
+    Transform(Transform),
     /// A plane profile turned about z through an angle, moved and scaled as it turns.
     Scroll(Scroll),
     /// A sheet of a triply periodic minimal surface, cut by a solid (ADR-0033).
@@ -82,6 +84,7 @@ impl Node {
             Self::Extrusion(extrusion) => extrusion.check(id, number),
             Self::Revolution(revolution) => revolution.check(id),
             Self::CircularPattern(pattern) => pattern.check(id, number),
+            Self::Transform(transform) => transform.check(id, number),
             Self::Parameter(parameter) => parameter.check(id),
             Self::Formula(formula) => formula.check(id),
             Self::Composite(composite) => composite.check(id),
@@ -117,6 +120,7 @@ impl Node {
             | Self::Composite(_)
             | Self::Difference(_)
             | Self::Intersection(_)
+            | Self::Transform(_)
             | Self::Scroll(_)
             | Self::Tpms(_) => None,
         }
@@ -143,6 +147,7 @@ impl Node {
             | Self::Composite(_)
             | Self::Difference(_)
             | Self::Intersection(_)
+            | Self::Transform(_)
             | Self::Scroll(_) => true,
             Self::Tpms(_) => false,
         }
@@ -161,6 +166,7 @@ impl Node {
             | Self::Composite(_)
             | Self::Difference(_)
             | Self::Intersection(_)
+            | Self::Transform(_)
             | Self::Scroll(_)
             | Self::Tpms(_) => Kind::Solid,
             Self::Curve(_) => Kind::Curve,
@@ -180,7 +186,9 @@ impl Node {
             Self::Extrusion(Extrusion { profile: Profile::Curve(_), .. }) if place == 0 => {
                 Kind::Curve
             }
-            Self::CircularPattern(_) | Self::Tpms(_) if place == 0 => Kind::Solid,
+            Self::CircularPattern(_) | Self::Tpms(_) | Self::Transform(_) if place == 0 => {
+                Kind::Solid
+            }
             Self::Scroll(s) => s.operand_kind(place),
             Self::Composite(c) if place + 1 == c.operands().len() => Kind::Solid,
             Self::Thickening(_) if place >= 2 => Kind::Scalar,
@@ -190,6 +198,7 @@ impl Node {
             | Self::Formula(_)
             | Self::Parameter(_)
             | Self::Composite(_)
+            | Self::Transform(_)
             | Self::Tpms(_) => Kind::Scalar,
             Self::Revolution(_) | Self::MeridionalMap(_) => Kind::Curve,
             Self::Ruled(_) => Kind::Path,
@@ -242,6 +251,7 @@ impl Node {
             | Self::Formula(_)
             | Self::Difference(_)
             | Self::Intersection(_)
+            | Self::Transform(_)
             | Self::Scroll(_)
             | Self::Tpms(_) => return Ok(()),
             Self::Composite(composite) => {
@@ -281,6 +291,7 @@ impl Node {
             | Self::Parameter(_) => Vec::new(),
             Self::Union(union) => union.operands().to_vec(),
             Self::CircularPattern(pattern) => pattern.operand.to_vec(),
+            Self::Transform(transform) => transform.operand.to_vec(),
             Self::MeridionalMap(map) => map.meridian.to_vec(),
             Self::OnMap(on) => on.operands.to_vec(),
             Self::Ruled(ruled) => ruled.operands.to_vec(),
@@ -310,6 +321,7 @@ impl Node {
             Self::Cylinder(c) => scalars(&[c.radius, c.z_min, c.z_max]),
             Self::Extrusion(e) => scalars(&[e.z_min, e.z_max]),
             Self::CircularPattern(p) => scalars(&[p.count]),
+            Self::Transform(t) => scalars(&t.values()),
             Self::Thickening(t) => scalars(&[t.lipschitz]),
             Self::Scroll(s) => scalars(&[s.centre_z, s.from, s.to, s.lipschitz]),
             Self::Tpms(t) => scalars(&[t.period, t.thickness]),
@@ -952,6 +964,138 @@ impl CircularPattern {
 
     fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
         copies(node, number(self.count)?)?;
+        check_operands(node, &self.operand)
+    }
+}
+
+/// Its operand's solid scaled about the origin by `scale`, mirrored in the plane through the
+/// origin normal to `mirror` if there is one, turned about the axis through the origin along
+/// `axis` by `angle` in radians, anticlockwise seen from the axis's tip, and moved by
+/// `translation`, in that order: p ↦ t + R · M · (s · p).
+///
+/// Its values are checked, as they come to, when it is added to a [`Graph`](crate::Graph):
+/// all finite, the scale positive, and the axis and the mirror's normal of a length above
+/// zero.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Transform {
+    operand: [NodeId; 1],
+    scale: Value,
+    mirror: Option<[Value; 3]>,
+    axis: [Value; 3],
+    angle: Value,
+    translation: [Value; 3],
+}
+
+impl Transform {
+    /// `operand` as it is: scale 1, no mirror, no turn about z, no move; not yet checked.
+    #[must_use]
+    pub fn new(operand: NodeId) -> Self {
+        let zero = Value::Number(0.0);
+        Self {
+            operand: [operand],
+            scale: Value::Number(1.0),
+            mirror: None,
+            axis: [zero, zero, Value::Number(1.0)],
+            angle: zero,
+            translation: [zero; 3],
+        }
+    }
+
+    /// Scaled about the origin by `scale`, first.
+    #[must_use]
+    pub fn scaled(self, scale: impl Into<Value>) -> Self {
+        Self { scale: scale.into(), ..self }
+    }
+
+    /// Mirrored in the plane through the origin normal to `normal`, after the scale.
+    #[must_use]
+    pub fn mirrored(self, normal: [impl Into<Value>; 3]) -> Self {
+        Self { mirror: Some(normal.map(Into::into)), ..self }
+    }
+
+    /// Turned about the axis through the origin along `axis` by `angle` in radians, after
+    /// the mirror.
+    #[must_use]
+    pub fn turned(self, axis: [impl Into<Value>; 3], angle: impl Into<Value>) -> Self {
+        Self { axis: axis.map(Into::into), angle: angle.into(), ..self }
+    }
+
+    /// Moved by `translation`, last.
+    #[must_use]
+    pub fn moved(self, translation: [impl Into<Value>; 3]) -> Self {
+        Self { translation: translation.map(Into::into), ..self }
+    }
+
+    /// The node placed.
+    #[must_use]
+    pub const fn operand(&self) -> NodeId {
+        let [operand] = self.operand;
+        operand
+    }
+
+    /// The scale, a value.
+    #[must_use]
+    pub const fn scale(&self) -> Value {
+        self.scale
+    }
+
+    /// The mirror plane's normal, if it is mirrored.
+    #[must_use]
+    pub const fn mirror(&self) -> Option<[Value; 3]> {
+        self.mirror
+    }
+
+    /// The axis turned about.
+    #[must_use]
+    pub const fn axis(&self) -> [Value; 3] {
+        self.axis
+    }
+
+    /// The angle turned, in radians.
+    #[must_use]
+    pub const fn angle(&self) -> Value {
+        self.angle
+    }
+
+    /// The translation.
+    #[must_use]
+    pub const fn translation(&self) -> [Value; 3] {
+        self.translation
+    }
+
+    /// Its values in its order: the scale, the mirror's normal if any, the axis, the angle
+    /// and the translation.
+    fn values(&self) -> Vec<Value> {
+        let mut out = vec![self.scale];
+        out.extend(self.mirror.iter().flatten());
+        out.extend(self.axis);
+        out.push(self.angle);
+        out.extend(self.translation);
+        out
+    }
+
+    fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
+        let invalid =
+            |parameter, requirement| GraphError::InvalidParameter { node, parameter, requirement };
+        for value in self.values() {
+            if !number(value)?.is_finite() {
+                return Err(invalid("transform", Requirement::Finite));
+            }
+        }
+        if number(self.scale)? <= 0.0 {
+            return Err(invalid("scale", Requirement::Positive));
+        }
+        let length = |[x, y, z]: [Value; 3]| -> Result<f64, GraphError> {
+            Ok(number(x)?.hypot(number(y)?).hypot(number(z)?))
+        };
+        if length(self.axis)? <= 0.0 {
+            return Err(invalid("axis", Requirement::Positive));
+        }
+        if let Some(normal) = self.mirror
+            && length(normal)? <= 0.0
+        {
+            return Err(invalid("mirror", Requirement::Positive));
+        }
         check_operands(node, &self.operand)
     }
 }
