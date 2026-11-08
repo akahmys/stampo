@@ -9,8 +9,9 @@
    Then compare brodo's remote `HEAD` with the one ROADMAP.md §1 records as last
    checked; only if it moved, read its ROADMAP.md §1, CHANGELOG.md and ADR index, its
    documents only, and record in ROADMAP.md §1 the new `HEAD` and what bears on stampino.
-   That `HEAD` is notice only: the pin is raised to a release tag alone, never to an
-   untagged commit, and no plan relies on what brodo has not released (ADR-0011, ADR-0005).
+   That `HEAD` is notice only: brodo is raised to a release on crates.io alone, never to
+   an unreleased commit, and no plan relies on what brodo has not released (ADR-0011,
+   ADR-0005).
 2. **Size** a unit as about one test made to pass.
 3. **End** by overwriting ROADMAP.md §1: what was done, the next step, and every
    unresolved problem. It is a snapshot, not a log; history is in git: the Done entry holds

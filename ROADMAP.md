@@ -9,14 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the twenty-second retrospective (PLANNING.md §7): a plan's items set against
-  the diff before a commit, a plan's figures naming their commands (ADR-0023), and brodo's
-  record checked at each retrospective, a dependency's version and source stated in
-  `Cargo.toml` and that record alone (ADR-0004). No refactoring: the five units were.
-- **Next**, in this order, set by the owner (2026-11-08); each unit planned and approved
-  on its own (PLANNING.md §5):
-  1. brodo raised to 1.0.0, from crates.io, its plan approved (2026-11-08).
-  2. What comes next from M3 and later (§2), the owner's to choose.
+- **Done**: brodo raised to 1.0.0, from crates.io (ADR-0016, ADR-0020): Hermite data's
+  crossings given to `Crossings::builder`, the SDF convention and Hermite data at brodo's
+  versions 2 and 3, every shape value measured the same bits and the golden images the same
+  pixels. Every dependency now comes from crates.io, the rules on git pins gone (ADR-0005),
+  and `CHANGELOG.md` lists what breaks a user (ADR-0001).
+- **Next**, set by the owner (2026-11-08): what comes next from M3 and later (§2), the
+  owner's to choose, planned and approved on its own (PLANNING.md §5).
   The unresolved problems below are watched, not worked. The fusion is in no version yet:
   V2 raises MINOR only as a milestone closes.
 - **brodo** (checked 2026-11-08): 1.0.0 from crates.io, `brodo = "1"`, Cargo.lock holding
@@ -55,7 +54,9 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+  - Procedure redone: brodo 1.0.0's plan left out the ADRs ARCHITECTURE.md's lines needed
+    and that AGENTS.md is a rule file; both were put to the owner before the commits.
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 

@@ -27,7 +27,7 @@ grep -E '^echo "\[' scripts/audit/verify_compliance.sh
 | Step | Rules |
 | :--- | :--- |
 | Toolchain: `rust-version`, `rust-toolchain.toml` and the running `rustc` agree | — |
-| `scripts/audit/workspace.py`: members, lint inheritance, layer order, git pins, version, dependency inheritance, no exact `=` version, `rustflags`, the fuzzer's reach, the fuzz lock files current | 4, 11, 13, 19, 20, L1, V1, V3, T6 |
+| `scripts/audit/workspace.py`: members, lint inheritance, layer order, dependencies written inline, version, dependency inheritance, no exact `=` version, `rustflags`, the fuzzer's reach, the fuzz lock files current | 4, 11, 13, 19, 20, L1, V1, V3, T6 |
 | `cargo clippy --workspace --all-targets -- -D warnings`, with the lints in `Cargo.toml` and the bans in `clippy.toml` | 1, 6, 7, 9, 10, 16, 17, 18, 19 |
 | clippy's panic lints over `--lib --bins`, filtered by `scripts/audit/lint_filter.py` | 2 |
 | `scripts/audit/source.py`: asserts, recursion and the lints an exception names, in production code | 2, 15, 18, 19 |
@@ -135,10 +135,9 @@ or by default `~/.config/betterleaks/personal.toml`.
 ## 3. Licences and advisories (`cargo-deny`)
 
 [`deny.toml`](deny.toml) is the one place the licence allow-list is written: permissive
-licences only (ADR-0005). `cargo deny check` also fails on a known advisory, an unknown
-registry or git source, and a wildcard version. Advisories need the network to refresh
-their database, and the brodo dependency needs the network and git's credentials for its
-private repository the first time it is fetched for a `rev`.
+licences only (ADR-0005). `cargo deny check` also fails on a known advisory, any registry but
+crates.io, any git source, and a wildcard version. Advisories need the network to refresh
+their database.
 
 An *unmatched license allowance* warning means no dependency uses that licence. It is
 expected while the dependency tree is small.

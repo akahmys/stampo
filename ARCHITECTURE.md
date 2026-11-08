@@ -53,12 +53,11 @@ recorded in ROADMAP.md §1, with its crates and tools:
 
 ```
 ./
-├── AGENTS.md, ARCHITECTURE.md, ROADMAP.md, README.md, PROVENANCE.md
+├── AGENTS.md, ARCHITECTURE.md, ROADMAP.md, CHANGELOG.md, README.md, PROVENANCE.md
 ├── PLANNING.md, CODING.md, TESTING.md, AUDITING.md
 ├── LICENSE-MIT, LICENSE-APACHE
 ├── Cargo.toml, Cargo.lock, rust-toolchain.toml, clippy.toml, rustfmt.toml,
 │   deny.toml, .betterleaks.toml
-├── .cargo/config.toml           # fetches the private git dependency with git's credentials
 ├── .claude/settings.json        # Claude Code: the guard hooks
 ├── docs/adr/                    # decision records
 ├── scripts/audit/               # the audit, and project.py, its settings

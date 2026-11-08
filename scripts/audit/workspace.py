@@ -17,11 +17,9 @@
    workspace, so cargo-fuzz never joins the main one, declares a target, and depends on
    the crate by path. Whether each way in has a target, and whether the targets run, is
    not checked.
-8. Every git dependency in `[workspace.dependencies]` is pinned by a full commit `rev`, never
-   a branch, so the same lock file is the same source (Rule 13); or, if `project.py`'s
-   `TAG_PINNED` names it, by a release tag `vX.Y.Z` alone, `Cargo.lock` holding the full
-   commit the tag resolved to (ADR-0005). Which repository is allowed is `deny.toml`'s to
-   check.
+8. Every dependency in `[workspace.dependencies]` is written inline, so that check 9 reads
+   its version (Rule 20). That each comes from crates.io is `deny.toml`'s to check
+   (Rule 13, ADR-0005).
 9. No dependency in `[workspace.dependencies]` is asked by an exact version, `=`: a user's
    build could not resolve it beside another library asking the same crate by a range;
    `Cargo.lock` holds the versions (Rule 20, ADR-0005). `fuzz/` and `spikes/`, which no
@@ -38,7 +36,7 @@ import sys
 from pathlib import Path
 
 from common import ROOT
-from project import LAYERS, TAG_PINNED, TOOLS, UNTRUSTED_INPUT
+from project import LAYERS, TOOLS, UNTRUSTED_INPUT
 
 VERSION_INHERITED = re.compile(r"^version\.workspace\s*=\s*true\s*$", re.MULTILINE)
 WORKSPACE_VERSION = re.compile(r'^version\s*=\s*"([^"]+)"', re.MULTILINE)
@@ -156,33 +154,12 @@ def fuzzer() -> list[str]:
     return out
 
 
-GIT_DEP = re.compile(r"^([\w-]+)\s*=\s*\{([^}\n]*\bgit\s*=[^}\n]*)\}", re.MULTILINE)
-FULL_REV = re.compile(r'\brev\s*=\s*"[0-9a-f]{40}"')
-RELEASE_TAG = re.compile(r'\btag\s*=\s*"(v\d+\.\d+\.\d+)"')
-
-
-def locked_by_tag(name: str, tag: str) -> bool:
-    """Whether `Cargo.lock` holds `name` from a git source at `tag`, resolved to a full commit."""
-    lock = (ROOT / "Cargo.lock").read_text()
-    pattern = (rf'^name = "{re.escape(name)}"\n(?:[^\[\n].*\n)*?'
-               rf'source = "git\+[^"?]+\?tag={re.escape(tag)}#[0-9a-f]{{40}}"')
-    return re.search(pattern, lock, re.MULTILINE) is not None
-
-
-def git_pins() -> list[str]:
+def inline() -> list[str]:
     text = (ROOT / "Cargo.toml").read_text()
-    out = []
-    for name, body in GIT_DEP.findall(text):
-        tag = RELEASE_TAG.search(body)
-        if name in TAG_PINNED and tag and not re.search(r"\b(branch|rev)\s*=", body):
-            if not locked_by_tag(name, tag.group(1)):
-                out.append(f"  {name}: Cargo.lock holds no full commit for {tag.group(1)} (Rule 13)")
-        elif not FULL_REV.search(body) or re.search(r"\b(branch|tag)\s*=", body):
-            out.append(f"  {name}: a git dependency is pinned by a full commit rev, or a release "
-                       "tag if TAG_PINNED names it (Rule 13)")
     if re.search(r"^\[workspace\.dependencies\.[\w-]+\]", text, re.MULTILINE):
-        out.append("  Cargo.toml: write each workspace dependency inline, so its pin can be checked (Rule 13)")
-    return out
+        return ["  Cargo.toml: write each workspace dependency inline, so its version can be "
+                "checked (Rule 20)"]
+    return []
 
 
 EXACT = re.compile(r'^([\w-]+)\s*=\s*(?:"=|\{[^}\n]*\bversion\s*=\s*"=)', re.MULTILINE)
@@ -215,7 +192,7 @@ def fuzz_locks() -> list[str]:
 
 
 def main() -> int:
-    failures = release_table() + cargo_config() + fuzzer() + git_pins() + exact_pins() \
+    failures = release_table() + cargo_config() + fuzzer() + inline() + exact_pins() \
         + fuzz_locks()
     for pkg in metadata()["packages"]:
         failures += check_package(pkg)

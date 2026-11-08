@@ -115,3 +115,23 @@ approved it (2026-11-01, the whole gate on a copy of the tree with the change ap
 `stampino-brep`'s normal dependencies fall from 122 to 70. The check fires: truck-modeling
 added back once on a copy, `cargo deny check advisories` fails on RUSTSEC-2026-0196 and
 RUSTSEC-2024-0370.
+
+## Amendment (2026-11-08, crates.io alone)
+
+brodo 1.0.0 is on crates.io and asks its users to depend on `brodo = "1"` (its
+ARCHITECTURE.md §7), and its repository is public; with it raised there, the workspace has
+no git dependency, `cargo deny check` warning that `allow-git`'s brodo matched none
+(2026-11-08). The human decided (2026-11-08) that every dependency comes from crates.io:
+`deny.toml`'s `allow-git` is empty, so `unknown-git = "deny"` refuses any git source;
+Rule 13's clause on git pins and release tags, `workspace.py`'s check of them and
+`project.py`'s `TAG_PINNED` are gone; `.cargo/config.toml`, which had cargo fetch the
+private repository with git's credentials, is removed; and PLANNING.md §1 raises brodo to a
+release on crates.io alone. `workspace.py`'s check that a workspace dependency is written
+inline stays, for Rule 20's check of exact versions, which reads only inline ones. Spikes
+keep the git pins they were measured at; no build of the gate reads them. Measured on a
+copy of the tree with the change (2026-11-08): the whole gate passed, 257 tests, at a load
+of 1.97 at the start. Shown to fire: brodo v0.7.0 added back from git and used by
+`stampino`, `cargo deny check sources` failed (`source-not-allowed`); declared in
+`[workspace.dependencies]` and used by no member it entered no lock and passed, being never
+built. A dependency written as a `[workspace.dependencies.<name>]` table failed
+`workspace.py`.

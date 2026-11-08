@@ -21,8 +21,7 @@ Licensed under either of [Apache-2.0](LICENSE-APACHE) or [MIT](LICENSE-MIT), at 
 
 2. Install what the gate needs: `rustup` (it selects the toolchain pinned in
    `rust-toolchain.toml`), `cargo-deny`, `betterleaks` and `python3`; for the fuzzer, a
-   nightly toolchain and `cargo-fuzz` (TESTING.md T6). git needs credentials for the
-   private brodo repository (`.cargo/config.toml` has cargo use them).
+   nightly toolchain and `cargo-fuzz` (TESTING.md T6).
 3. Write the personal rules, which match the owner's name and stay outside the repository
    (AUDITING.md §2), at `~/.config/betterleaks/personal.toml` or `$PERSONAL_LEAKS`.
 4. Write the local list of forbidden sources, one name a line, at

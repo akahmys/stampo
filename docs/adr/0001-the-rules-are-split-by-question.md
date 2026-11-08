@@ -44,6 +44,14 @@ decided (2026-11-08) that `documents.py` fails a record holding an `## Amendment
 Status is `Accepted`, a superseded one passing; the three were marked, and ADR-0030
 retitled, its file renamed. Shown to fire: ADR-0022 set back to `Accepted` failed it.
 
+## Amendment (2026-11-08, a changelog)
+
+brodo 1.0.0 changed what stampino gives its users, an SDF's key and Hermite data's version,
+and no document said what breaks a user: ROADMAP.md §5 lists versions and milestones, and
+ROADMAP.md §1 is overwritten. The human decided (2026-11-08) that `CHANGELOG.md` lists each
+change that breaks a user, newest first, under its version or Unreleased, AGENTS.md's table
+giving it the question it answers. Enforced by nothing.
+
 ## Consequences
 
 The design changes only by ADR. `scripts/audit/documents.py` checks the links, the

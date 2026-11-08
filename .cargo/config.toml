@@ -1,4 +1,0 @@
-# brodo is a private git dependency (CODING.md Rule 13): fetch it with the git command line,
-# so that the credentials git already has are used.
-[net]
-git-fetch-with-cli = true

@@ -36,6 +36,7 @@ If a rule and the design seem to conflict, stop and ask the human.
 | [AUDITING.md](AUDITING.md) | What is checked mechanically, and by what? | The rules being checked |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | What is the design **now**? | History, rules |
 | [ROADMAP.md](ROADMAP.md) | Where is the work, what is next, what is open? | Rules, design |
+| [CHANGELOG.md](CHANGELOG.md) | What breaks a user, in which version? | Rules, design |
 | [README.md](README.md) | What is the project, and how is it built? | Rules, design |
 | [PROVENANCE.md](PROVENANCE.md) | What did each source file draw on? | Rules, design |
 | [docs/tools/](docs/tools/opencascade.md) | How does a program or library from outside the repository behave, as run? | Rules, design |

@@ -1,0 +1,26 @@
+# Changelog
+
+Each change that breaks a user of stampino, newest first, under the version that carries it
+or under Unreleased until a version does (TESTING.md V2). The versions and the milestones
+they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
+
+## Unreleased
+
+brodo is raised from v0.7.0 to 1.0.0, from crates.io (`brodo = "1"`), its release recorded
+in ROADMAP.md §1. Every change below breaks a user.
+
+- stampino's public types hold brodo 1's: `Sdf`'s `grid` and `meta`, its `hermite`, and
+  the errors `EvalError` carries. A program using stampino builds against brodo 1 too.
+- An SDF's metadata states brodo's SDF convention at version 2, `brodo.sdf.version` = `2`,
+  in place of `sdf.version` = `1`; the values, the lattice and the transform are the same
+  (brodo's `docs/formats.md` §5).
+- Hermite data is brodo's version 3: written by `Hermite::entries`, a sign grid and one
+  entry of crossings held only on the edges holding one, keys under `brodo.hermite.`, in
+  place of version 1's ten grids. `Sdf::hermite_meta` leaves out `brodo.sdf.version`. Its
+  crossings are read by `Hermite::crossings` and `HermiteView::crossing`.
+- Files written with an earlier stampino, by brodo v0.7.0 or earlier, are not read by brodo
+  1: the frozen layout and the cache file at version 1, Hermite data at version 1, and an
+  SDF holding `sdf.version`. Such a file is converted by brodo 0.9.0, then by brodo 1.0.0,
+  as brodo's CHANGELOG 1.0.0 states.
+- `EvalError::HermiteRefused`'s `axis` stays the index 0 to 2 of x to z, taken from brodo's
+  `tree::Axis`.
