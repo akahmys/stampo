@@ -13,11 +13,11 @@ use std::error::Error;
 use std::f64::consts::PI;
 use std::sync::OnceLock;
 
-use brodo::cache::{CacheEntry, CacheFile, to_bytes};
+use brodo::cache::{CacheEntry, from_bytes, to_bytes};
 use brodo::frozen::freeze;
 use brodo::hermite::HermiteView;
 use brodo::meta::SDF_KEY;
-use brodo::slice::{Axis, ColorMap, Image, Slice, encode_png, render};
+use brodo::slice::{Axis, ColorMap, Image, Slice, render};
 use stampino::{Sdf, Settings, Unit, evaluate, surface_nets, thin_walls, write_stl};
 use stampino_param::{
     CircularPattern, Curve, Cylinder, Difference, Graph, GraphError, Law, MeridionalMap, Node,
@@ -321,11 +321,13 @@ fn write_the_impeller_s_cache_file() -> Result<(), BoxError> {
     brodo::cache::write(&path, &entries)?;
     let bytes = std::fs::read(&path)?;
     assert!(bytes == to_bytes(&entries)?, "the file is not to_bytes's");
-    let file = CacheFile::from_bytes(&bytes)?;
-    assert_eq!(file.grid_count(), 11, "the SDF and the set's ten grids");
-    let meta = file.meta(0)?;
+    let file = from_bytes(&bytes)?;
+    let (grids, entries) = (file.grids(), file.bytes_entries());
+    assert_eq!((grids.len(), entries.len()), (2, 1), "the SDF, the set's signs and crossings");
+    let first = grids.first().ok_or("no grid")?;
+    let meta = first.meta();
     assert!(meta.name == "sdf" && meta.extra.contains_key(SDF_KEY), "{meta:?}");
-    let (t, f) = file.view::<f32>(0)?.thaw()?;
+    let (t, f) = first.view::<f32>()?.thaw()?;
     let plain = impeller()?;
     let frozen = freeze(plain.grid.topology(), plain.grid.field())?;
     assert!(freeze(&t, &f)?.as_bytes() == frozen.as_bytes(), "the SDF read back differs");
@@ -347,7 +349,7 @@ fn write_the_parts_for_a_look() -> Result<(), BoxError> {
         std::fs::write(format!("{root}/m1/{name}.stl"), write_stl(&surface_nets(sdf)?)?)?;
     }
     for (name, image) in slices()? {
-        std::fs::write(format!("{root}/slices/{name}.png"), encode_png(&image)?)?;
+        std::fs::write(format!("{root}/slices/{name}.png"), brodo::slice::to_bytes(&image)?)?;
     }
     Ok(())
 }

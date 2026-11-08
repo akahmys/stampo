@@ -1,5 +1,5 @@
 //! Hermite data beside the SDF (ARCHITECTURE.md §5.4, ADR-0020), in brodo's format, its
-//! `docs/formats.md` §4, version 1.
+//! `docs/formats.md` §4, version 3, its crossings held on the edges holding one.
 //!
 //! On the SDF's topology, point v at the corner of voxel v, v·h. A leaf point's sign is φ's
 //! there, inside where φ < 0, from the pointwise evaluator, the SDF's own φ; a tile's is its
@@ -14,7 +14,7 @@ use std::collections::BTreeMap;
 
 use brodo::field::Field;
 use brodo::grid::Grid;
-use brodo::hermite::{Crossings, Hermite, NO_CROSSING, NORMAL_TOLERANCE};
+use brodo::hermite::{Crossing as BrodoCrossing, Crossings, Hermite, NORMAL_TOLERANCE};
 use brodo::topology::{LeafNumber, Topology};
 use brodo::tree::Coord;
 use stampino_param::{Graph, NodeId};
@@ -98,24 +98,23 @@ impl Asked<'_> {
         }
         // Groups numbered from 1 in the order of the shapes' steps, then of their faces.
         let ids: BTreeMap<(usize, usize), u32> = names.keys().copied().zip(1..).collect();
-        let empty = || Crossings {
-            fraction: Field::new(&t, NO_CROSSING.0),
-            normal: Field::new(&t, NO_CROSSING.1),
-            group: Field::new(&t, NO_CROSSING.2),
-        };
-        let mut axes = [empty(), empty(), empty()];
-        for c in found {
-            let missing = EvalError::NoNormal { node: self.root, at: [0; 3], axis: c.axis };
-            let axis = axes.get_mut(c.axis).ok_or(missing.clone())?;
-            let id = ids.get(&c.group).copied().ok_or(missing.clone())?;
-            let slot = |values: &mut [f32; 512]| values.get_mut(c.index).map(|s| *s = c.fraction);
-            slot(axis.fraction.leaf_mut(&t, c.leaf)?).ok_or(missing.clone())?;
-            let normal = axis.normal.leaf_mut(&t, c.leaf)?.get_mut(c.index);
-            *normal.ok_or(missing.clone())? = c.normal;
-            *axis.group.leaf_mut(&t, c.leaf)?.get_mut(c.index).ok_or(missing)? = id;
+        // Found in leaf order, then place, then axis: each leaf's crossings given to brodo's
+        // builder on its axes, places ascending, a leaf with none given none.
+        let mut builder = Crossings::builder(&t);
+        let mut found = found.into_iter().peekable();
+        for leaf in t.leaf_numbers() {
+            let mut axes: [Vec<(usize, BrodoCrossing)>; 3] = Default::default();
+            while let Some(c) = found.next_if(|c| c.leaf == leaf) {
+                let missing = EvalError::NoNormal { node: self.root, at: [0; 3], axis: c.axis };
+                let group = ids.get(&c.group).copied().ok_or(missing.clone())?;
+                let crossing = BrodoCrossing { fraction: c.fraction, normal: c.normal, group };
+                axes.get_mut(c.axis).ok_or(missing)?.push((c.index, crossing));
+            }
+            let [x, y, z] = &axes;
+            builder.leaf(leaf, [x, y, z])?;
         }
         let table = std::iter::once(String::new()).chain(names.into_values()).collect();
-        Ok(Hermite::new(t, signs, axes, table)?)
+        Ok(Hermite::new(t, signs, builder.build()?, table)?)
     }
 
     /// The signs: a leaf point's φ's at its corner, a tile's its value's, the background's

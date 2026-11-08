@@ -47,7 +47,7 @@ fn the_metadata_carries_the_graphs_hash_and_format() -> Result<(), BoxError> {
     let hash: String = graph_hash(&graph, root)?.iter().map(|b| format!("{b:02x}")).collect();
     assert_eq!(meta.extra.get("stampino.graph_hash"), Some(&hash));
     assert_eq!(meta.extra.get("stampino.format"), Some(&FORMAT.to_string()));
-    assert_eq!(meta.extra.get("sdf.version").map(String::as_str), Some("1"));
+    assert_eq!(meta.extra.get("brodo.sdf.version").map(String::as_str), Some("2"));
     assert_eq!(meta.extra.len(), 3);
     Ok(())
 }

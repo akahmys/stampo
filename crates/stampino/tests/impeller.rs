@@ -9,7 +9,7 @@ use std::error::Error;
 use std::f64::consts::{PI, TAU};
 
 use brodo::grid::Grid;
-use brodo::slice::{Axis, ColorMap, Image, Slice, encode_png, render};
+use brodo::slice::{Axis, ColorMap, Image, Slice, render, to_bytes};
 use stampino::{Settings, Unit, evaluate, surface_nets, write_stl};
 use stampino_param::{
     CircularPattern, Extrusion, Graph, Node, NodeId, Revolution, Union, graph_hash,
@@ -160,8 +160,8 @@ fn cross_sections_keep_their_golden_pixels() -> Result<(), BoxError> {
 #[test]
 fn the_same_image_encodes_to_the_same_bytes_and_decodes_back() -> Result<(), BoxError> {
     for (name, image) in slices()? {
-        let bytes = encode_png(&image)?;
-        assert!(encode_png(&image)? == bytes, "{name}");
+        let bytes = to_bytes(&image)?;
+        assert!(to_bytes(&image)? == bytes, "{name}");
         assert!(decode(&bytes)? == image, "{name}");
     }
     Ok(())
@@ -175,7 +175,7 @@ fn write_cross_sections_for_a_look() -> Result<(), BoxError> {
     let dir = format!("{}/../../out/slices", env!("CARGO_MANIFEST_DIR"));
     std::fs::create_dir_all(&dir)?;
     for (name, image) in slices()? {
-        std::fs::write(format!("{dir}/{name}.png"), encode_png(&image)?)?;
+        std::fs::write(format!("{dir}/{name}.png"), to_bytes(&image)?)?;
     }
     let (graph, root) = graph()?;
     let sdf = evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)?;

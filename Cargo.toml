@@ -18,11 +18,11 @@ publish = false
 stampino-param = { path = "crates/stampino-param" }
 stampino = { path = "crates/stampino" }
 stampino-brep = { path = "crates/stampino-brep" }
-# A private repository of the owner's, the one git source deny.toml allows (CODING.md Rule 13).
-# Pinned by `rev`; moving the pin is a change of its own.
+# The owner's sparse volume library, from crates.io by a range, Cargo.lock holding the release;
+# raising it is a unit of its own, recorded in ROADMAP.md §1.
 # Its default features (PNG slices, VTK) are left out of the build; a test that draws a slice
 # asks for `slice-png` as a dev-dependency.
-brodo = { git = "https://github.com/akahmys/brodo", tag = "v0.7.0", default-features = false }
+brodo = { version = "1", default-features = false }
 thiserror = "2.0.21"
 serde = { version = "1.0.229", features = ["derive"] }
 # Ranges, as every dependency a user's build shares: Cargo.lock holds the versions the hashes

@@ -153,7 +153,7 @@ impl Settings {
 
     /// The metadata of a grid evaluated with these settings: named `sdf`, in their unit and
     /// voxel size, voxel `i`'s corner at i·h, `extra` its free pairs and the key naming
-    /// brodo's SDF convention, `sdf.version`, at the version this brodo states.
+    /// brodo's SDF convention, `brodo.sdf.version`, at the version this brodo states.
     pub(crate) fn meta(&self, mut extra: BTreeMap<String, String>) -> Result<GridMeta, EvalError> {
         let h = self.voxel_size;
         let mut meta = GridMeta::new("sdf", [h; 3], self.unit.symbol())?;

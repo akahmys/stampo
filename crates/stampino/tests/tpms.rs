@@ -34,6 +34,7 @@ use std::error::Error;
 use std::f64::consts::TAU;
 
 use brodo::cache::to_bytes;
+use brodo::tree::Axis;
 use stampino::{Sdf, Settings, Unit, evaluate};
 use stampino_param::{Extrusion, Graph, Node, NodeId, Tpms, TpmsKind};
 
@@ -279,25 +280,21 @@ struct Crossing<'s> {
 /// Every crossing of `set`.
 fn crossings(set: &brodo::hermite::Hermite) -> Result<Vec<Crossing<'_>>, BoxError> {
     let (t, names, mut out) = (set.topology(), set.group_names(), Vec::new());
-    for (axis, axis_crossings) in set.axes().iter().enumerate() {
+    for (axis, a) in Axis::ALL.into_iter().enumerate() {
         for n in t.leaf_numbers() {
-            let fractions = axis_crossings.fraction.leaf(t, n)?;
-            let normals = axis_crossings.normal.leaf(t, n)?;
-            let groups = axis_crossings.group.leaf(t, n)?;
             for (k, v) in t.leaf_voxels(n)?.enumerate() {
-                let (Some(&f), Some(normal), Some(&g)) =
-                    (fractions.get(k), normals.get(k), groups.get(k))
-                else {
+                let Some(c) = set.crossings().get(n, a, k) else {
                     continue;
                 };
-                if g == 0 {
+                if c.group == 0 {
                     continue;
                 }
                 let mut point = v.map(|i| f64::from(i) * H);
-                point[axis] += f64::from(f) * H;
-                let group = names.get(usize::try_from(g)?).ok_or("no group")?;
+                point[axis] += f64::from(c.fraction) * H;
+                let group = names.get(usize::try_from(c.group)?).ok_or("no group")?;
                 let inside = set.signs().value_at(t, v)? == 1;
-                out.push(Crossing { v, axis, inside, point, normal: normal.map(f64::from), group });
+                let normal = c.normal.map(f64::from);
+                out.push(Crossing { v, axis, inside, point, normal, group });
             }
         }
     }

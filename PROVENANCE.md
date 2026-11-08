@@ -14,7 +14,7 @@ here (S1), and code with its version and file.
 | File | Draws on | For |
 | :--- | :--- | :--- |
 | `crates/stampino-param/src/lib.rs` | none | crate root |
-| `crates/stampino/src/lib.rs` | brodo's `docs/formats.md` §4.1 at v0.6.0, a Hermite set's metadata, and its documented `GridMeta` and `SDF_KEY` | crate root |
+| `crates/stampino/src/lib.rs` | brodo's `docs/formats.md` §4.1 at v0.6.0 and v1.0.0, a Hermite set's metadata, and its documented `GridMeta` and `SDF_KEY` | crate root |
 | `crates/stampino-brep/src/lib.rs` | arris 0.9.1's documented `topo::Model` (MIT OR Apache-2.0) | crate root, the B-rep's API, and copies turned |
 | `crates/stampino-brep/src/kernel.rs` | arris 0.9.1's `topo::builder` (`Assembly`, `Builder::assemble`, `finish`, `effective_uses`, `EdgeSpec`), `topo::entity` (`EdgeGeometry::Degenerate`, `Edge::curve`, `range`), `check::check`, `topo::provenance` (`Provenance::outputs`, `origins`, `Origin`), and its geometry's constructors and accessors, read in its source (MIT OR Apache-2.0); Q8's spikes' converter, the project's own | a solid as arris takes it, read from a body, turned and assembled, and a Boolean's faces named for the faces they are pieces of |
 | `crates/stampino-brep/src/nurbs.rs` | arris 0.9.1's `geom` (`NurbsCurve`, `NurbsCurve2`, `NurbsSurface`, `Curve2::Line`, `Surface::Plane`) and `math::Frame`, read in its source (MIT OR Apache-2.0); Q8's second spike's exact pcurves along boundary rows, the project's own | NURBS faces joined at shared edges, their pcurves exact, and planes bounded by them |
@@ -51,15 +51,15 @@ here (S1), and code with its version and file.
 | `crates/stampino/src/law.rs` | de Boor's algorithm as textbooks state it, shared with curves | a law's values |
 | `crates/stampino/src/curve.rs` | de Boor's algorithm as textbooks state it, on homogeneous points, iterative, and the derivative from its last level but one; golden-section search as textbooks state it; the sign by a pseudo-normal of the one-sided tangents, derived here and checked by computation (2026-10-24), and that pseudo-normal made a unit as the outward normal; `stampino_param::crosses` | a curve's points and derivative, its point nearest another, and a closed curve's turn, refused if it crosses itself, signed distance, outward normal and span |
 | `crates/stampino/src/error.rs` | none | errors in evaluating a graph |
-| `crates/stampino/src/raster.rs` | brodo's `Grid::edit`, read in its source at the pinned version, and its documented `Grid::par_update_leaves` and `Grid::set_tile` at v0.6.0; the classification by a region's centre derived from the Lipschitz bound of an SDF | the narrow band |
-| `crates/stampino/src/hermite.rs` | brodo's `docs/formats.md` §4, version 1, and its `brodo::hermite` API, read at the pinned version; bisection and central differences, textbook | Hermite data beside the SDF |
+| `crates/stampino/src/raster.rs` | brodo's `Grid::edit`, read in its source at a release before 1.0.0, and its documented `Grid::par_update_leaves` and `Grid::set_tile` at v0.6.0; the classification by a region's centre derived from the Lipschitz bound of an SDF | the narrow band |
+| `crates/stampino/src/hermite.rs` | brodo's `docs/formats.md` §4, version 1, and its `brodo::hermite` API, read at a release before 1.0.0, and §4 at version 3 with `Crossings::builder`, at v1.0.0; bisection and central differences, textbook | Hermite data beside the SDF |
 | `crates/stampino/src/instance.rs` | none: moved from `lib.rs` | the instances a root reaches, their uses and the budget |
 | `crates/stampino/src/bounds.rs` | none: moved from `lib.rs` | the boxes a shape's band lies in |
 | `crates/stampino/src/field.rs` | none: moved from `lib.rs` | each shape's field in its own frame |
 | `crates/stampino/src/point.rs` | none | the field at any point, its gradient, and the shape and path deciding it, the paths made on one string |
 | `crates/stampino/src/scalar.rs` | forward-mode differentiation by dual numbers, as textbooks state it | the scalar trait, and a dual number for gradients |
 | `crates/stampino/src/sdf.rs` | textbook geometry: the distance to a rectangle in the (ρ, z) half-plane, the distance to a segment by clamped projection, and the even-odd rule by crossings of a ray; a polygon's outward normals by the sign of its area | the signed distances of the cylinder, the extrusion, the revolution and the polygon, and a polygon's nearest edge and normal |
-| `crates/stampino/src/layers.rs` | brodo's documented `Grid` and leaf numbering (its ARCHITECTURE.md §4.2, at the pinned version) | the SDF and its sources, edited alike |
+| `crates/stampino/src/layers.rs` | brodo's documented `Grid` and leaf numbering (its ARCHITECTURE.md §4.2, at a release before 1.0.0) | the SDF and its sources, edited alike |
 | `crates/stampino/src/mesh.rs` | surface nets as the method is named (Gibson, 1998, not read); the vertex and quad rules derived here, and the sign argument from the narrow band's construction (ADR-0016) | SDF to mesh |
 | `crates/stampino/src/source.rs` | none | the source-node field's API |
 | `crates/stampino/src/stl.rs` | Wikipedia, "STL (file format)", read 2026-10-24: the binary layout, the header not beginning `solid`, the normal and the vertex order | binary STL |
@@ -69,5 +69,5 @@ here (S1), and code with its version and file.
 | `crates/stampino/src/thickness.rs` | none: thickness as twice the depth on the medial axis, the medial axis as the discrete local maxima of the depth, derived here | the minimum wall thickness check |
 | `crates/stampino/src/unit.rs` | the definitions of the units (the inch as exactly 0.0254 m) | units of length |
 | `crates/stampino/src/transform.rs` | textbook geometry: a turn about an axis by its sine and cosine | turns, and turned boxes |
-| `crates/stampino/src/settings.rs` | brodo's narrow-band SDF convention, version 1 (its `docs/formats.md` §5 at the pinned version, v0.6.0) | settings, voxel centres and the grid's metadata; the budget's most, from brodo v0.7.0's `tree.rs` (`next_id`, leaves numbered below `u32::MAX`) and `topology.rs` (arenas rebuilt at each commit), MIT OR Apache-2.0 |
-| `crates/stampino/src/csg.rs` | brodo's `Topology::locate` and `TopologyEditor`, read in its source at the pinned version, and its documented `Grid::par_update_leaves` and `Grid::set_tile` at v0.6.0; its example `spheres.rs`, for the edits a union makes | the union of grids |
+| `crates/stampino/src/settings.rs` | brodo's narrow-band SDF convention, version 1 (its `docs/formats.md` §5 at v0.6.0), and version 2 (§5 at v1.0.0) | settings, voxel centres and the grid's metadata; the budget's most, from brodo v0.7.0's `tree.rs` (`next_id`, leaves numbered below `u32::MAX`) and `topology.rs` (arenas rebuilt at each commit), MIT OR Apache-2.0 |
+| `crates/stampino/src/csg.rs` | brodo's `Topology::locate` and `TopologyEditor`, read in its source at a release before 1.0.0, and its documented `Grid::par_update_leaves` and `Grid::set_tile` at v0.6.0; its example `spheres.rs`, for the edits a union makes | the union of grids |

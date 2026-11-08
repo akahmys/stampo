@@ -94,7 +94,7 @@ pub struct Sdf {
 
 impl Sdf {
     /// The metadata Hermite data on this SDF is written with (ADR-0020): the SDF's, named
-    /// `hermite`, without `sdf.version`, which brodo refuses on a Hermite set's grids
+    /// `hermite`, without `brodo.sdf.version`, which brodo refuses on a Hermite set's entries
     /// (`HermiteError::ClaimsSdf`). Its transform, the SDF's, takes point v to the corner
     /// of voxel v, as brodo's Hermite format has it.
     #[must_use]

@@ -1,6 +1,6 @@
-//! stampino's SDF meets brodo's narrow-band SDF convention, version 1, as its
-//! `docs/formats.md` §5 states it (v0.6.0), read here from the grid and its metadata alone:
-//! the free pair `sdf.version` = `1`; voxel v sampled at the image of v + ½ under the
+//! stampino's SDF meets brodo's narrow-band SDF convention, version 2, as its
+//! `docs/formats.md` §5 states it (v1.0.0), read here from the grid and its metadata alone:
+//! the free pair `brodo.sdf.version` = `2`; voxel v sampled at the image of v + ½ under the
 //! transform, its value the signed distance there, negative inside, in the grid's unit;
 //! leaves' values clamped to ±N·h; inside tiles −N·h; the background +N·h.
 //!
@@ -23,7 +23,7 @@ fn the_sdf_meets_brodo_s_convention() -> Result<(), BoxError> {
     let mut graph = Graph::new();
     let root = graph.add(Node::Cylinder(Cylinder::new(10.0, 0.0, 20.0)))?;
     let sdf = evaluate(&graph, root, &Settings::new(0.5, 3, Unit::Millimetre)?)?;
-    assert_eq!(sdf.meta.extra.get("sdf.version").map(String::as_str), Some("1"));
+    assert_eq!(sdf.meta.extra.get("brodo.sdf.version").map(String::as_str), Some("2"));
     let h = sdf.meta.voxel_size[0];
     let band = 3.0 * h;
     let map =

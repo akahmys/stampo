@@ -260,3 +260,19 @@ its own. Planned and approved by the human (2026-11-07):
   rounding (2026-11-07). An angle taken as the arccosine of a dot product read 2.7 × 10⁻⁴
   there, an f32 normal's length differing from 1; the test takes the arctangent of the cross
   and dot products.
+
+## Amendment (2026-11-08, brodo 1.0.0's format)
+
+brodo 1.0.0 holds a set's crossings only on the edges holding one, built leaf by leaf by
+`Crossings::builder`, its dense fields and `NO_CROSSING` gone, and writes a set at version
+3, a sign grid and one entry of bytes, its keys `brodo.hermite.*`; it reads no earlier
+version. What a set holds, its signs, fractions, normals and groups, and the rules a reader
+checks are version 1's, renumbered (its CHANGELOG 0.9.0 and 1.0.0, and `docs/formats.md` §4
+at v0.7.0 and v1.0.0, compared 2026-11-08: **verified**). The owner decided to raise brodo
+to 1.0.0 (2026-11-08). stampino gives each leaf's crossings to the builder in leaf number
+order, places ascending on each axis, a leaf with none given none, and makes nothing else
+differently. Measured on a copy (2026-11-08): the SDFs, tiles, signs, crossings and group
+names of M1's impeller with Hermite data and without, its volute, a gyroid and a Schwarz P
+sheet with it, and a cylinder with it, 20268, 798, 450 and 8574 crossings, with their STL
+and thin walls, written out as bits before the change and after, are the same bytes, and
+the golden images keep their pixels.

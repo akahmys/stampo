@@ -1,11 +1,11 @@
 //! Hermite data beside the SDF (ARCHITECTURE.md §5.4, ADR-0020), read by brodo's format, its
-//! `docs/formats.md` §4, version 1 (brodo v0.6.0, read 2026-10-28): point v at the corner of
+//! `docs/formats.md` §4, version 3 (brodo v1.0.0, read 2026-11-08): point v at the corner of
 //! voxel v, owning its +x, +y and +z edges; a crossing's fraction its place from the edge's
 //! lower end, in [0, 1], its normal the surface's outward unit normal, its group an id into
-//! the sign grid's table; an edge with no crossing holds fraction −1. Each set is written
-//! with its own metadata, without `sdf.version`, and found by brodo's reader, which checks it
-//! whole: its fields as many leaves and tiles as its signs, no node reached twice (§4.2,
-//! rules 3 and 11).
+//! the sign grid's table; an edge with no crossing holds none. Each set is written with its
+//! own metadata, without `brodo.sdf.version`, and found by brodo's reader, which checks it
+//! whole: its crossings as many as its masks state, no node reached twice (§4.2, rules 3
+//! and 10).
 //!
 //! References are worked out apart from the code (TESTING.md T8): a turned cube's crossings
 //! as where a lattice edge leaves the slabs between its faces, a revolved polygon's on the
@@ -15,10 +15,12 @@
 use std::error::Error;
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
-use brodo::cache::{CacheFile, to_bytes};
+use brodo::cache::{from_bytes, to_bytes};
 use brodo::error::HermiteError;
 use brodo::hermite::{Hermite, HermiteView};
 use brodo::meta::{GridMeta, SDF_KEY};
+use brodo::tree::Axis;
+use brodo::view::ViewLocation;
 use stampino::{EvalError, Settings, Unit, evaluate};
 use stampino_param::{
     CircularPattern, Composite, Curve, Cylinder, Difference, Extrusion, Graph, Law, MeridionalMap,
@@ -53,26 +55,24 @@ struct Crossing {
     group: String,
 }
 
-/// Every crossing of `set`: the edges its leaf points own whose fraction is not −1.
+/// Every crossing of `set`: the edges its leaf points own that hold one.
 fn crossings(set: &Hermite) -> Result<Vec<Crossing>, BoxError> {
     let t = set.topology();
     let mut out = Vec::new();
     for n in t.leaf_numbers() {
         let signs = set.signs().leaf(t, n)?;
-        for (axis, c) in set.axes().iter().enumerate() {
-            let (f, normal, group) =
-                (c.fraction.leaf(t, n)?, c.normal.leaf(t, n)?, c.group.leaf(t, n)?);
+        for (axis, a) in Axis::ALL.into_iter().enumerate() {
             for (i, v) in t.leaf_voxels(n)?.enumerate() {
-                if f[i] < 0.0 {
+                let Some(c) = set.crossings().get(n, a, i) else {
                     continue;
-                }
+                };
                 out.push(Crossing {
                     v,
                     axis,
                     inside: signs[i] == 1,
-                    fraction: f64::from(f[i]),
-                    normal: normal[i].map(f64::from),
-                    group: set.group_names()[usize::try_from(group[i])?].clone(),
+                    fraction: f64::from(c.fraction),
+                    normal: c.normal.map(f64::from),
+                    group: set.group_names()[usize::try_from(c.group)?].clone(),
                 });
             }
         }
@@ -356,7 +356,7 @@ fn hermite_at(graph: &Graph, root: NodeId, h: f64) -> Result<Hermite, BoxError> 
     let meta = sdf.hermite_meta();
     let set = sdf.hermite.ok_or("no Hermite data")?;
     let bytes = to_bytes(&set.entries("set", &meta)?)?;
-    HermiteView::find(&CacheFile::from_bytes(&bytes)?, "set")
+    HermiteView::find(&from_bytes(&bytes)?, "set")
         .map_err(|e| format!("brodo's reader refused the set: {e}"))?;
     Ok(set)
 }
@@ -525,8 +525,8 @@ fn a_scroll_has_its_sides_and_ends() -> Result<(), BoxError> {
 }
 
 /// A set's metadata is the SDF's but for its name and its convention (brodo's formats §4.1):
-/// named `hermite`, without `sdf.version`, which the SDF's holds; written with the SDF's own,
-/// the set is refused as `ClaimsSdf`.
+/// named `hermite`, without `brodo.sdf.version`, which the SDF's holds; written with the
+/// SDF's own, the set is refused as `ClaimsSdf`.
 #[test]
 fn a_set_s_metadata_is_the_sdf_s_but_its_convention() -> Result<(), BoxError> {
     let mut graph = Graph::new();
@@ -580,17 +580,22 @@ fn written(threads: usize) -> Result<(Vec<u8>, Vec<u8>), BoxError> {
 fn a_set_read_back_is_the_one_made_at_any_thread_count() -> Result<(), BoxError> {
     let (bytes, sdf) = written(1)?;
     assert_eq!(written(4)?, (bytes.clone(), sdf), "the bytes differ with four threads");
-    let file = CacheFile::from_bytes(&bytes)?;
+    let file = from_bytes(&bytes)?;
     let view = HermiteView::find(&file, "set")?;
-    let z = &view.axes()[2];
     let mut on_top = 0;
     for x in [-4, 0, 5] {
         for y in [-3, 2, 6] {
             let v = [x, y, 23];
             assert_eq!(view.signs().get(v)?, 1, "{v:?} is inside");
-            assert!((f64::from(z.fraction.get(v)?) - 1.0).abs() <= FRACTION, "{v:?}");
-            assert!(close(z.normal.get(v)?.map(f64::from), [0.0, 0.0, 1.0], NORMAL), "{v:?}");
-            let name = &view.group_names()[usize::try_from(z.group.get(v)?)?];
+            let ViewLocation::Leaf(leaf) = view.signs().locate(v)? else {
+                return Err(format!("{v:?} is in no leaf").into());
+            };
+            let place = v[0].rem_euclid(8) + 8 * v[1].rem_euclid(8) + 64 * v[2].rem_euclid(8);
+            let z = view.crossing(leaf, Axis::Z, usize::try_from(place)?)?;
+            let z = z.ok_or_else(|| format!("{v:?}: no crossing on its z edge"))?;
+            assert!((f64::from(z.fraction) - 1.0).abs() <= FRACTION, "{v:?}");
+            assert!(close(z.normal.map(f64::from), [0.0, 0.0, 1.0], NORMAL), "{v:?}");
+            let name = &view.group_names()[usize::try_from(z.group)?];
             assert!(name.starts_with("cylinder") && name.ends_with(":top"), "{v:?}: {name}");
             on_top += 1;
         }

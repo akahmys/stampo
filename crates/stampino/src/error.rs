@@ -1,8 +1,7 @@
 //! Errors in evaluating a shape graph.
 
-use brodo::error::{FieldError, HermiteError, MetaError, Rule, TreeError};
-use brodo::grid::GridError;
-use brodo::tree::{Coord, TileLevel};
+use brodo::error::{FieldError, GridError, HermiteError, MetaError, Rule, TreeError};
+use brodo::tree::{Axis, Coord, TileLevel};
 use stampino_param::{GraphError, Kind, NodeId, Requirement};
 
 /// A failure to evaluate a shape graph.
@@ -142,6 +141,6 @@ impl From<HermiteError> for EvalError {
         let HermiteError::Violation { at, axis, rule } = error else {
             return Self::HermiteRefused { rule: None, at: None, axis: None, reason };
         };
-        Self::HermiteRefused { rule: Some(rule), at, axis, reason }
+        Self::HermiteRefused { rule: Some(rule), at, axis: axis.map(Axis::index), reason }
     }
 }

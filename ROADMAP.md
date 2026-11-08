@@ -19,30 +19,24 @@ History is in git.
   2. What comes next from M3 and later (§2), the owner's to choose.
   The unresolved problems below are watched, not worked. The fusion is in no version yet:
   V2 raises MINOR only as a milestone closes.
-- **brodo** (checked 2026-11-08): pinned at its tag v0.7.0, commit `4ad81fb`, the pin held
-  there by the owner (2026-11-02). Its latest tag is v1.0.0 (2026-11-08, commit
-  `64806c8`), on crates.io as `brodo` 1.0.0, its `src` the tag's (`diff -r`); its `HEAD`
-  `0dd7438` changes its documents alone since. The repository is public. What bears on
-  stampino when the pin rises (its CHANGELOG):
+- **brodo** (checked 2026-11-08): 1.0.0 from crates.io, `brodo = "1"`, Cargo.lock holding
+  it; its tag v1.0.0, commit `64806c8`, the crate's `src` the tag's (`diff -r`). Its `HEAD`
+  `0dd7438` changes its documents alone since. The repository is public. What its releases
+  since v0.7.0 changed for stampino (its CHANGELOG), adapted to by `hermite.rs`,
+  `error.rs` and six tests, the values the same bits (ADR-0016, ADR-0020):
   - v0.8.1 fixes a topology edit removing a leaf and merging its region into an upper
-    tile; stampino removes leaves (`layers.rs`), and pinned at v0.8.1 with `vdb` on a copy,
-    its gate's 228 tests passed, the golden images among them (2026-11-02, ADR-0031).
-  - v0.8.2 changes a slice image where a tile's voxel meets a leaf's (`slice::render`), not
-    measured on stampino's golden images.
-  - v0.9.0 breaks every user: the frozen layout, the cache and archive profiles and Hermite
-    data at version 2, which an earlier release's reader refuses, its
-    crossings held sparsely, `Crossings` built by `Crossings::builder`, its three dense
-    fields gone, which `crates/stampino/src/hermite.rs` fills today;
-    `vdb::from_bytes` taking a limit.
-  - v1.0.0 breaks every user: Hermite data at version 3 and the SDF convention at
-    version 2, their keys moved under `brodo.` (`brodo.hermite.version`,
-    `brodo.sdf.version`), bearing on stampino's Hermite data and SDF key.
+    tile; stampino removes leaves (`layers.rs`), its values unchanged.
+  - v0.8.2 changes a slice image where a tile's voxel meets a leaf's (`slice::render`);
+    the golden images keep their pixels.
+  - v0.9.0 and v1.0.0: the frozen layout and the cache file at version 2, Hermite data at
+    version 3, its crossings sparse, and the SDF convention at version 2, keys under
+    `brodo.`; nothing earlier is read (its CHANGELOG 1.0.0).
   Its `piatto` is held: not built until a user asks for a viewer or grids too large for VTK
   and `.vdb` must be looked at (its ROADMAP B-021, ADR-0018).
 - **Unresolved problems**:
   - A field changing more than the band over √3/2 times as fast as the distance, 3.46 at a
     band of 3, may give a tile's neighbouring corner the other sign, by the bound worked
-    out, which brodo's Hermite rule 10 refuses: none built; H4's three changed no sign.
+    out, which brodo's Hermite rule 9 refuses: none built; H4's three changed no sign.
   - A thickening's or a scroll's Lipschitz constant declared below what its shape needs
     misclassifies regions silently, and nothing tells the user what it needs: up to 2.84
     among the spike's shapes, past M1's 1.7 (`spikes/lipschitz`, ADR-0028). A bound

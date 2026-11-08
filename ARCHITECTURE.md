@@ -41,8 +41,8 @@ The dependency order between crates is CODING.md Rule 11, listed in
 `scripts/audit/project.py`.
 
 **The one other project of the owner's that the repository names** (AGENTS.md S2) is
-brodo, a git dependency pinned as [CODING.md](CODING.md) Rule 13 has it, with its crates and
-tools:
+brodo, a dependency from crates.io as [CODING.md](CODING.md) Rule 13 has it, its release
+recorded in ROADMAP.md §1, with its crates and tools:
 
 | From brodo | Used for |
 | :--- | :--- |
@@ -268,7 +268,7 @@ caching, comparison and differentiation.
 
 | Operation | Method |
 | :--- | :--- |
-| Voxels | an f32 narrow-band SDF written to brodo's SDF convention, version 1 (its `docs/formats.md` §5, ADR-0016): the band ±`band` voxels (3 by default), with tiles; the transform takes voxel `i` to its corner, i·h, and it is sampled at its centre, the image of i + ½, (i + ½)·h in world coordinates; values are world distances clamped to ±`band`·h, inside tiles −`band`·h, the background +`band`·h; the free pair `sdf.version` = `1` names the convention |
+| Voxels | an f32 narrow-band SDF written to brodo's SDF convention, version 2 (its `docs/formats.md` §5, ADR-0016): the band ±`band` voxels (3 by default), with tiles; the transform takes voxel `i` to its corner, i·h, and it is sampled at its centre, the image of i + ½, (i + ½)·h in world coordinates; values are world distances clamped to ±`band`·h, inside tiles −`band`·h, the background +`band`·h; the free pair `brodo.sdf.version` = `2` names the convention |
 | Narrow band | each leaf-sized region is classified by the distance φ(c) at its centre c and the distance R from c to its farthest sample: φ(c) ≤ −(band·h + R) is a tile inside, φ(c) ≥ band·h + R the background, anything else a leaf. It holds for any φ that changes no faster than the distance (a true SDF) (ADR-0016); a thickening's φ, which may change up to its declared Lipschitz constant L times as fast, is classified with L·R in place of R (ADR-0028) |
 | Booleans | min / max per leaf; the operation consumes its first operand and joins the other's leaves and tiles into it. A union makes a leaf where the first holds the background, splits its tile where the other has a leaf, and makes a tile where it holds the background. A difference, max(a, −b), leaves the first's background as it is, splits its tile where the other has a leaf, and leaves to the background a tile of it where the other has a tile (split, then the leaf removed). A voxel's source is the operand whose value decides it, the first on a tie. Operands hold leaves and leaf-sized tiles only; a larger tile is a typed error naming it |
 | Offset and smoothing | `offset(&sdf, r, max_regions)`, on an SDF, not a node: its values are the distance to the input's zero set less r, clamped to the band. Within the input's band that distance is φ as evaluated; past it, the distance to the zero set's `surface_nets` mesh, the nearest of its triangles binned in cubes of a leaf, signed by φ. First every leaf-sized region within \|r\| and the band of a leaf is made a leaf, the background's for r > 0, the tiles' for r < 0; last, a leaf holding no voxel within the band is made a tile inside or left to the background. The result keeps no graph hash and no Hermite data. Where the offset joins or parts surfaces, its values are not its own distance; so `closing` (r, then −r) and `opening` (−r, then r) take every value of the second offset from the first's mesh. Evaluation and the Booleans redistance nothing (ADR-0032) |
@@ -303,7 +303,7 @@ a surface in 3D with it and finds the node that made it.
 ### 5.3 Viewing
 
 stampino shows nothing (ADR-0031). A grid is looked at through brodo's outputs, a slice as
-PNG or VTK at the pinned revision, which the user calls with brodo's features; a part
+PNG or VTK at the release ROADMAP.md §1 records, which the user calls with brodo's features; a part
 through its STL (§5.1) or STEP (§6).
 
 ### 5.4 Hermite data
@@ -312,8 +312,8 @@ When the settings ask (`Settings::with_hermite`, its bisection's most steps, 160
 default), evaluation makes Hermite data beside the SDF, on its topology, in brodo's public
 format, `brodo::hermite::Hermite`, in the `Sdf`'s `hermite`; stampino makes no format of its
 own, and a user writes it by `Hermite::entries` with `Sdf::hermite_meta` and brodo's cache
-file (ADR-0020). That metadata is the SDF's, named `hermite`, without `sdf.version`, which
-brodo refuses on a set's grids: the same lattice, unit and free pairs otherwise. It is made
+file (ADR-0020), at its version 3. That metadata is the SDF's, named `hermite`, without
+`brodo.sdf.version`, which brodo refuses on a set's entries: the same lattice, unit and free pairs otherwise. It is made
 from the shapes exactly, for every shape and join.
 
 - φ at any point comes from a pointwise evaluator of the whole graph, beside the grid joins

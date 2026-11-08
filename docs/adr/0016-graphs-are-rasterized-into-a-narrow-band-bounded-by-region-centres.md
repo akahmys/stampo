@@ -47,6 +47,17 @@ alone, its comment naming the document, the section and the version or the date 
 read (TESTING.md T12): the SDF's in `tests/convention.rs`, binary STL's in `tests/mesh.rs`.
 Enforced by nothing.
 
+## Amendment (2026-11-08, brodo 1.0.0's convention)
+
+brodo 1.0.0 states the convention at version 2, its key `brodo.sdf.version`, keys beginning
+`brodo.` reserved to it, and no longer reads version 1's `sdf.version`; the convention is
+otherwise version 1's (its CHANGELOG 1.0.0 and `docs/formats.md` §5 at v0.7.0 and v1.0.0,
+compared 2026-11-08: **verified**). The owner decided to raise brodo to 1.0.0, from
+crates.io (2026-11-08). stampino's grids carry `brodo.sdf.version` = `2`, from brodo's
+`SDF_KEY` and `SDF_VERSION`; `tests/convention.rs` reads it by §5 at v1.0.0. stampino's own
+keys, `stampino.graph_hash` and `stampino.format`, are fixed in its code, so no input puts a
+reserved key in a grid's metadata.
+
 ## Consequences
 
 Any node whose φ is a true SDF is rasterized by the same code. A node whose φ is not (an

@@ -138,8 +138,9 @@ dependencies = [
 
 [[package]]
 name = "brodo"
-version = "0.7.0"
-source = "git+https://github.com/akahmys/brodo?tag=v0.7.0#4ad81fb8f1e78af5936809f9b333734081b5b847"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1850b9fbcde31d2daedbfde6591ce0b6a1bbc08288fea7936797256297817563"
 dependencies = [
  "png",
  "rayon",
