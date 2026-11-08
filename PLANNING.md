@@ -99,7 +99,9 @@ that measured it (enforced by **nothing**).
    only that there are tiles).
 6. **Each break the test is expected to fail**, the other routes that could give the result
    the test looks for all the same (a later check, a fallback taking the same input, a
-   symmetry or a flatness of the fixture), and why the test fails anyway.
+   symmetry or a flatness of the fixture), and why the test fails anyway. One break for
+   each transform, operation or part the test claims to check, in each crate that builds
+   it, named by its file and by the label it takes in `break_once.py`'s spec.
 7. **For a change replacing a mechanism with another**, the property the old one held, and a
    break of the new one, undoing that property, that a test must fail; and the replacement
    measured at the limits as a spike does (§3), unless its spike has.

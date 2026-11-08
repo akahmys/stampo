@@ -300,3 +300,13 @@ out the ADRs its lines of ARCHITECTURE.md needed and that AGENTS.md is a rule fi
 human decided that a quantity not measured is written "not measured" with no figure
 guessed for it, and that a plan's changes name each rule file touched and each ADR the
 lines of ARCHITECTURE.md changed need (PLANNING.md §5). Both held by nothing.
+
+## Amendment (2026-11-09, M3's retrospective)
+
+The plan of M3's acceptance test listed no break. The test it planned for the B-rep
+checked the bracket's faces and volume, which a mirror left out of the B-rep's placement
+keeps: the lug lands on its twin, of the same faces and volume. Breaking the code for T3
+found it, and the read-back's extent was checked then, a change put to the human before
+the commit. The human decided that a plan lists one break for each transform, operation
+or part its test claims to check, in each crate that builds it, by its file and by the
+label it takes in `break_once.py`'s spec (PLANNING.md §5). Held by nothing.
