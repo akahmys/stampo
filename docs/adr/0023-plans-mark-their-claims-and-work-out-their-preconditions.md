@@ -267,6 +267,27 @@ whose answer is exact, the bound lying above it (PLANNING.md §5). Enforced by n
 Measured on a copy of the tree with this and ADR-0022's change of the same retrospective
 (2026-11-08): the whole gate passed, 257 tests, at a load of 1.56 at the start.
 
+## Amendment (2026-11-08, the twenty-second retrospective: a plan's items and figures)
+
+Two pushed commits said `Plan: as approved` with approved items left undone: a53db64, the
+audit scripts' shared module, did not share their calls of git; 382bb44, `lib.rs` split by
+job, shared neither the angles kept as bits, nor `Bounds::union`, nor one of the constants
+derived from a leaf's size. A first commit of a53db64 said a change was approved that the
+human had not seen, and was reset before the push. Two figures of the survey that planned
+those units were corrected by a measurement: the root worked out in 10 of 13 scripts, not
+12; the longest Done entry 16 lines, not 13. A third, the angles kept as bits on 5 lines in
+3 files, was itself read from a listing cut at 20 lines; they are on 18 lines in 7 files
+of `stampino` and `stampino-brep` (`git grep -n "from_bits(bits)\|angle.to_bits\|0.0_f64.to_bits"
+crates/stampino crates/stampino-brep`), as the survey had it. The human decided
+(2026-11-08) that before a commit each item of the approved plan is set against the diff,
+an item left undone put to the human first and the plan line then
+`Plan: changed — <item> not done, approved <YYYY-MM-DD>` (PLANNING.md §1); and that a
+figure in a plan names the command that measured it (PLANNING.md §5). Enforced by nothing.
+The items left undone are not done: git is called four times for four ends; `Bounds::union`
+and the second constant from a leaf's size would each serve one place; and each of the 18
+lines calls `f64::from_bits` or `to_bits` once, so a helper would only rename one call of
+the standard library.
+
 ## Consequences
 
 Enforced by nothing; the next retrospective counts what slips through.

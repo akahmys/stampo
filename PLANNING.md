@@ -29,6 +29,10 @@
      or `Plan: changed — <what>, approved <YYYY-MM-DD>` for a change the human approved
      outside the plan; `scripts/hooks/commit_msg_check.py` refuses one without it, and
      whether the human approved, **nothing** checks.
+   - Before the commit, each item of the approved plan is set against the diff. An item
+     left undone is put to the human before the commit, and the line is then
+     `Plan: changed — <item> not done, approved <YYYY-MM-DD>` (ADR-0023). Enforced by
+     **nothing**.
    - The message ends with the gate's last line.
    - A change of rule, an ADR's acceptance and golden images go in commits of their own.
    - Each such commit is pushed; the pre-push hook runs the gate.
@@ -76,7 +80,8 @@ Enforced by **nothing**.
 ## 5. Writing a plan
 
 Before a structural change, a plan states what follows (ADR-0023). Each item is worked out
-or measured before the plan goes to the human.
+or measured before the plan goes to the human, and a figure in the plan names the command
+that measured it (enforced by **nothing**).
 
 1. **The goal**, and what outcome counts as reaching it.
 2. **What needs a decision** (§2), as a question for the human, each option first checked
@@ -186,6 +191,9 @@ A unit of work that looks back, then tidies up (ADR-0004). It is due:
    procedure, and the human decides it (AGENTS.md, "Changing the rules"). What is
    decided lands in the ADR on its topic; the rest is not recorded, since history is in
    git. The retrospective empties ROADMAP.md §1's list and sets its count of units to 0.
+   It also checks ROADMAP.md §1's record of brodo against its tags (`git fetch --tags`)
+   and crates.io. A dependency's version and source are stated in `Cargo.toml` and that
+   record alone; other documents link there (ADR-0004). Enforced by **nothing**.
 2. **Refactoring changes no behaviour.** Tests are not changed (TESTING.md T2) and the
    gate passes before and after. A change that alters an output is not refactoring and
    is planned as its own unit.

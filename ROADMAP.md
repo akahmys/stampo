@@ -9,24 +9,21 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: `stampino`'s `lib.rs` split by job, the last of five units of refactoring
-  (PLANNING.md §7): the instances a root reaches, their uses and the budget are
-  `instance.rs`; the boxes a shape's band lies in, `bounds.rs`; each shape's field,
-  `field.rs`; `lib.rs`, 895 lines, keeps the entry points and rasterizing, in 264. The
-  code moved is the same but for `pub(crate)` and two signatures rustfmt wraps. The origins
-  of a topology's leaves and tiles, walked alike in `offset.rs` and `tpms.rs`, are
-  `layers::origins`; a region's centre takes half a leaf's edge from `LEAF_EDGE`. Tests
-  unchanged.
+- **Done**: the twenty-second retrospective (PLANNING.md §7): a plan's items set against
+  the diff before a commit, a plan's figures naming their commands (ADR-0023), and brodo's
+  record checked at each retrospective, a dependency's version and source stated in
+  `Cargo.toml` and that record alone (ADR-0004). No refactoring: the five units were.
 - **Next**, in this order, set by the owner (2026-11-08); each unit planned and approved
   on its own (PLANNING.md §5):
-  1. The twenty-second retrospective (PLANNING.md §7).
+  1. brodo raised to 1.0.0, from crates.io, its plan approved (2026-11-08).
   2. What comes next from M3 and later (§2), the owner's to choose.
   The unresolved problems below are watched, not worked. The fusion is in no version yet:
   V2 raises MINOR only as a milestone closes.
 - **brodo** (checked 2026-11-08): pinned at its tag v0.7.0, commit `4ad81fb`, the pin held
-  there by the owner (2026-11-02). Its latest tag is v0.9.0 (2026-11-04); its `HEAD`
-  `5500233`, past it for its P9, changes its CI and mutation run alone since `d4ef64a`.
-  What bears on stampino when the pin rises (its CHANGELOG):
+  there by the owner (2026-11-02). Its latest tag is v1.0.0 (2026-11-08, commit
+  `64806c8`), on crates.io as `brodo` 1.0.0, its `src` the tag's (`diff -r`); its `HEAD`
+  `0dd7438` changes its documents alone since. The repository is public. What bears on
+  stampino when the pin rises (its CHANGELOG):
   - v0.8.1 fixes a topology edit removing a leaf and merging its region into an upper
     tile; stampino removes leaves (`layers.rs`), and pinned at v0.8.1 with `vdb` on a copy,
     its gate's 228 tests passed, the golden images among them (2026-11-02, ADR-0031).
@@ -37,7 +34,7 @@ History is in git.
     crossings held sparsely, `Crossings` built by `Crossings::builder`, its three dense
     fields gone, which `crates/stampino/src/hermite.rs` fills today;
     `vdb::from_bytes` taking a limit.
-  - Unreleased, breaking every user: Hermite data at version 3 and the SDF convention at
+  - v1.0.0 breaks every user: Hermite data at version 3 and the SDF convention at
     version 2, their keys moved under `brodo.` (`brodo.hermite.version`,
     `brodo.sdf.version`), bearing on stampino's Hermite data and SDF key.
   Its `piatto` is held: not built until a user asks for a viewer or grids too large for VTK
@@ -64,9 +61,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - Check found passing without checking: nothing held §1 a snapshot, and its Done entry
-    grew to 394 lines, 52 units chained by "Before it," (2026-11-08).
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 

@@ -202,3 +202,15 @@ Five cases in `scripts/audit/selftest.py`; with either failure removed, the self
 failed ("chains gave []", "past 20 gave []"). Measured on a copy of the tree with the
 change and the cut ROADMAP.md (2026-11-08): the whole gate passed, 257 tests, at a load of
 1.59 at the start.
+
+## Amendment (2026-11-08, the twenty-second retrospective: a dependency's record)
+
+ROADMAP.md §1 recorded brodo's latest tag as v0.9.0 at 04:49; v1.0.0 was tagged at 06:49
+the same day and published to crates.io. That brodo is a private repository was written
+apart in five places, `Cargo.toml`, `.cargo/config.toml`, README.md, ARCHITECTURE.md and
+ADR-0005, none checked; it is public (`gh repo view akahmys/brodo --json visibility`,
+2026-11-08). The human decided (2026-11-08) that a retrospective checks ROADMAP.md §1's
+record of brodo against its tags (`git fetch --tags`) and crates.io, and that a
+dependency's version and source are stated in `Cargo.toml` and that record alone, other
+documents linking there (PLANNING.md §7). Enforced by nothing. The five places are put
+right by the unit that raises brodo to 1.0.0.
