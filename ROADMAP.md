@@ -9,12 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M3's intersection (ADR-0030, amended 2026-11-08): `Intersection`, max(a, b),
-  in grids, Hermite data, sources and B-rep, by arris's `common`; its shapes' faces held to
-  52, `common` taking some thirty times a cut's time.
+- **Done**: Q12's spike (`spikes/q12-placement/REPORT.md`): a key holding a 3 × 4 matrix
+  walks the budget's 2^22 instances past the gate's 2 GB; the angle about z kept apart and
+  a transform's general part numbered in a table keeps today's names and bits and fits
+  where the copies are a pattern's, not where each passes a transform.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  Q12's spike, then M3's instances placed by a rigid transform.
+  Q12's answer in an ADR, then M3's instances placed by a rigid transform.
   The unresolved problems below are watched, not worked. The fusion is in no version yet:
   V2 raises MINOR only as a milestone closes.
 - **brodo** (checked 2026-11-08): 1.0.0 from crates.io, `brodo = "1"`, Cargo.lock holding
@@ -62,7 +63,7 @@ History is in git.
     the time quoted was taken again by it.
   - Test redone: a cube less the fixture's cylinder lay within 1 % of their intersection,
     so a break making the cut passed (T3); the cylinder was narrowed.
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 

@@ -1,0 +1,43 @@
+$ q12-placement fixtures
+fixture m1-impeller paths 8 exact - a 8 b 8 k0 8 j(a)≠j(k0) 0 j(b)≠j(k0) 6 b≠rz(k0) 2 max-ulps 0 max-diff 0e0
+fixture m1-volute paths 3 exact - a 3 b 3 k0 3 j(a)≠j(k0) 0 j(b)≠j(k0) 0 b≠rz(k0) 3 max-ulps 0 max-diff 0e0
+fixture nested-1024 paths 1024 exact 16 a 70 b 304 k0 70 j(a)≠j(k0) 0 j(b)≠j(k0) 1023 b≠rz(k0) 852 max-ulps 44 max-diff 2.4424906541753444e-15
+fixture z-two-routes paths 16 exact 8 a 10 b 10 k0 10 j(a)≠j(k0) 0 j(b)≠j(k0) 13 b≠rz(k0) 3 max-ulps 0 max-diff 4.930380657631324e-32
+fixture x-quarter-twice paths 2 exact 1 a 1 b 1 j(b)≠j(a) 0
+fixture translate-sum paths 2 exact 1 a 1 b 1 j(b)≠j(a) 0
+fixture axis-thirds paths 2 exact 1 a 2 b 2 j(b)≠j(a) 0
+fixture scale-back paths 2 exact 1 a 1 b 1 j(b)≠j(a) 0
+fixture z-by-transform paths 5 exact 4 a 5 b 4 j(b)≠j(a) 2
+fixture transform-over-pattern paths 6 exact 6 a 6 b 6 j(b)≠j(a) 4
+fixture pattern-over-transform paths 12 exact 12 a 12 b 12 j(b)≠j(a) 11
+
+$ timed.py q12-placement limit k0
+limit k0 key 16 bytes instances 4194305 stopped true in 7.689 s
+        8.26 real         7.90 user         0.06 sys
+           383287296  maximum resident set size
+timed: load at the start 1.40 1.49 2.18, at the end 1.33 1.48 2.17
+$ timed.py q12-placement limit a
+limit a key 112 bytes instances 4194305 stopped true in 9.234 s
+        9.72 real         9.52 user         0.19 sys
+          2139291648  maximum resident set size
+timed: load at the start 1.33 1.48 2.17, at the end 1.43 1.49 2.16
+$ timed.py q12-placement limit b
+limit b key 104 bytes instances 4194305 stopped true in 10.659 s
+       11.11 real        10.93 user         0.17 sys
+          1947516928  maximum resident set size
+timed: load at the start 1.43 1.49 2.16, at the end 1.36 1.48 2.15
+$ timed.py q12-placement limit c
+limit c key 24 bytes instances 4194305 rows 1 stopped true in 9.533 s
+        9.84 real         9.77 user         0.05 sys
+           521502720  maximum resident set size
+timed: load at the start 1.36 1.48 2.15, at the end 1.31 1.46 2.14
+$ timed.py q12-placement limit-turned a
+limit a-turned key 112 bytes instances 4194305 stopped true in 15.645 s
+       16.12 real        15.91 user         0.19 sys
+          2139275264  maximum resident set size
+timed: load at the start 1.31 1.46 2.14, at the end 1.31 1.45 2.12
+$ timed.py q12-placement limit-turned c
+limit c-turned key 24 bytes instances 4194305 rows 4194305 stopped true in 18.147 s
+       18.69 real        18.49 user         0.18 sys
+          1884307456  maximum resident set size
+timed: load at the start 1.31 1.45 2.12, at the end 1.30 1.44 2.10
