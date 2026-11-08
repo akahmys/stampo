@@ -9,20 +9,22 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M3's acceptance: a bracket, a box, an intersection turned about x, a grid of
-  frustums and two tori turned about y, one mirrored, written as SDF and STL
-  (`crates/stampino/tests/acceptance_m3.rs`, its graph checked in) and as STEP read back
-  through OpenCASCADE, 10 solids and 39 faces, of arris's volume within 0.04 %.
+- **Done**: M3's retrospective, the twenty-fourth (PLANNING.md §7): the audit's checks that
+  run a tool run on cases with a known answer, `scripts/audit/controls.sh`, which found six
+  more passing on their tool's failure (ADR-0003); a plan lists a break for each thing its
+  test checks (ADR-0023); a linear pattern's copies placed by `Placements::linear` alone.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  closing M3, in the owner's order (2026-11-09): its retrospective, the input boundary's
-  review (T10), every fuzz target 900 s, version 0.4.0.
+  closing M3, in the owner's order (2026-11-09): the input boundary's review (T10), every
+  fuzz target 900 s, version 0.4.0.
   The unresolved problems below are watched, not worked. The fusion is in no version yet:
   V2 raises MINOR only as a milestone closes.
-- **brodo** (checked 2026-11-08, tags and crates.io again at the retrospective): 1.0.0 from crates.io, `brodo = "1"`, Cargo.lock holding
-  it; its tag v1.0.0, commit `64806c8`, the crate's `src` the tag's (`diff -r`). Its `HEAD`
-  `d6422e2` adds, unreleased, what its CHANGELOG lists under "Unreleased" (ADR-0062, a
-  field's background, archive encodings, its tools' options); none bears on stampino. The repository is public. What its releases
+- **brodo** (checked 2026-11-09, tags and crates.io again at the retrospective): 1.0.0 from crates.io, `brodo = "1"`, Cargo.lock holding
+  it; its tag v1.0.0, commit `64806c8`, the crate's `src` the tag's (`diff -r`). Its 1.1.0,
+  tag `711cf5b`, on crates.io since 2026-11-08, adds without breaking (its CHANGELOG 1.1.0:
+  a field's background, archive encodings, its tools' options, colino's `Limits` default);
+  none bears on stampino, and Cargo.lock stays at 1.0.0 until a unit raises it. Its `HEAD`
+  is `0f87232`. The repository is public. What its releases
   since v0.7.0 changed for stampino (its CHANGELOG), adapted to by `hermite.rs`,
   `error.rs` and six tests, the values the same bits (ADR-0016, ADR-0020):
   - v0.8.1 fixes a topology edit removing a leaf and merging its region into an upper
@@ -56,11 +58,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - Check passing without checking: the audit ran betterleaks on the working tree without
-    `-c`, so with the default rules alone; it names `.betterleaks.toml` now (ADR-0003).
-  - Checks passing without checking, found on looking for more: the history scan without
-    `-c`, and three taking a tool's failure for a pass; each fails now (ADR-0003).
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
@@ -146,7 +144,7 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
 - [x] A transform node: translation, rotation about any axis, mirror, uniform scale
 - [x] Linear and grid patterns
 - [x] Primitives built from existing nodes: box, torus, cone (a sphere waits on Q17)
-- [ ] Retrospective and refactoring (PLANNING.md §7)
+- [x] Retrospective and refactoring (PLANNING.md §7)
 - [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
 - [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
 - [x] **Accepted when** a part placed by translations and rotations about other axes than
