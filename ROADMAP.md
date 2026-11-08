@@ -15,7 +15,8 @@ History is in git.
   where the copies are a pattern's, not where each passes a transform.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  Q12's answer in an ADR, then M3's instances placed by a rigid transform.
+  M3's instances placed by a rigid transform, Q12 answered by ADR-0017 (amended
+  2026-11-08).
   The unresolved problems below are watched, not worked. The fusion is in no version yet:
   V2 raises MINOR only as a milestone closes.
 - **brodo** (checked 2026-11-08): 1.0.0 from crates.io, `brodo = "1"`, Cargo.lock holding
@@ -202,7 +203,6 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 
 | # | Question | Current proposal | Answered by |
 | :--- | :--- | :--- | :--- |
-| Q12 | How is an instance keyed and walked once placed by a rigid transform: the transform's bits, its composition's rounding, and the paths and errors the walk's order now fixes? | a 3×4 matrix's bits, composed in the walk's order | a spike before M3's instances |
 | Q13 | How fast does a smooth minimum of radius k change against the distance, so that the band's classification holds (ADR-0016, ADR-0028); does arris's `fillet` and `shell` build on stampino's solids? | a Lipschitz bound declared as a thickening's is | a spike before M4 |
 | Q14 | How is a region seen from a direction found on a sparse grid, and at what cost? | a sweep along the direction over the topology | a spike before M5's visibility |
 | Q15 | What does a lattice of many struts cost to evaluate, and how are they binned? | struts binned by leaf-sized cells | a spike before M6 |
