@@ -10,6 +10,7 @@ use stampino_brep::Brep;
 
 mod common;
 use common::brep;
+use stampino_param::primitives::{cone, torus};
 use stampino_param::{
     CircularPattern, Curve, Cylinder, Difference, Extrusion, Graph, Intersection, Law,
     LinearPattern, MeridionalMap, Node, NodeId, OnMap, Profile, Revolution, Ruled, Scroll,
@@ -113,6 +114,24 @@ fn opencascade_reads_a_pattern() {
     let (counts, volume) = read(&graph, pattern, "pattern");
     assert_eq!(counts, [1, 126, 3, 0, 126], "valid, faces, solids, free wires, names");
     assert!((volume - 3.0 * alone).abs() < 1e-3, "volume {volume}, three blades {alone}");
+}
+
+/// OpenCASCADE reads a torus of radii 6 and 2, and a cone of radius 4 to its apex at 6, each
+/// as one valid solid of its faces with no free edge, each name kept, of its volume,
+/// 2π² · 6 · 4 and 32π: their faces are exact.
+#[test]
+#[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
+fn opencascade_reads_the_primitives() {
+    let mut graph = Graph::new();
+    let t = torus(&mut graph, 6.0, 2.0).unwrap();
+    let c = cone(&mut graph, 4.0, 0.0, 6.0).unwrap();
+    for (root, stem, faces, exact) in
+        [(t, "torus", 4, 2.0 * PI * PI * 24.0), (c, "apex", 2, 32.0 * PI)]
+    {
+        let (counts, volume) = read(&graph, root, stem);
+        assert_eq!(counts, [1, faces, 1, 0, faces], "{stem}: valid, faces, solids, free, names");
+        assert!((volume - exact).abs() < VOLUME_TOLERANCE, "{stem}: {volume}, exactly {exact}");
+    }
 }
 
 /// OpenCASCADE reads a row of two rows of two cylinders of radius 1, 4 apart, as four valid

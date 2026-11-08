@@ -17,6 +17,7 @@ use stampino_brep::{Brep, BrepError};
 
 mod common;
 use common::brep;
+use stampino_param::primitives::{cone, cuboid, torus};
 use stampino_param::{
     CircularPattern, Curve, Cylinder, Difference, Extrusion, Graph, GraphError, Intersection, Law,
     LinearPattern, MeridionalMap, Node, NodeId, OnMap, Profile, Revolution, Ruled, Scroll,
@@ -1250,6 +1251,28 @@ fn a_row_is_its_copies_moved_apart() {
         for [x, y, z] in points(solid(&made, usize::try_from(k).unwrap())) {
             assert!(((x - a).hypot(y) - 1.0).abs() < 1e-12, "copy {k}: ({x}, {y}, {z})");
         }
+    }
+}
+
+/// The primitives (`stampino_param::primitives`) as solids, each closed and of its volume:
+/// a box of 8 × 6 × 4, 192, its six faces planes, so to rounding; a torus of radii 6 and 2,
+/// 2π² · 6 · 4, and a frustum of radii 4 and 2 and height 6, 2π · 28, and a cone of radius 4
+/// to its apex at 6, 32π, each within 1 %, its triangulation's inscribed polygons a little
+/// under, a tube 1 % wider or a radius 1 % longer being 2 % over.
+#[test]
+fn primitives_are_solids_of_their_volumes() {
+    let mut graph = Graph::new();
+    let b = cuboid(&mut graph, [8.0, 6.0, 4.0]).unwrap();
+    let mesh = one_solid(&graph, b, Unit::Millimetre, 6);
+    assert!((signed_volume(&mesh) - 192.0).abs() < 1e-9, "box {}", signed_volume(&mesh));
+    let curved = [
+        (torus(&mut graph, 6.0, 2.0).unwrap(), 4, 2.0 * PI * PI * 6.0 * 4.0),
+        (cone(&mut graph, 4.0, 2.0, 6.0).unwrap(), 3, 2.0 * PI * 28.0),
+        (cone(&mut graph, 4.0, 0.0, 6.0).unwrap(), 2, 32.0 * PI),
+    ];
+    for (root, faces, exact) in curved {
+        let found = signed_volume(&one_solid(&graph, root, Unit::Millimetre, faces));
+        assert!(found > 0.0 && (found - exact).abs() < 0.01 * exact, "{root}: {found}, {exact}");
     }
 }
 

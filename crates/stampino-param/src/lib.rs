@@ -9,6 +9,7 @@ pub mod expr;
 pub mod graph;
 pub mod law;
 pub mod node;
+pub mod primitives;
 pub mod represent;
 pub mod scalar;
 pub mod template;

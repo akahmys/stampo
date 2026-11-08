@@ -9,12 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M3's linear and grid patterns (ADR-0017, amended 2026-11-08): `LinearPattern`,
-  copy k moved by k times its step, a grid a row of rows, in grids, sources, Hermite data
-  and B-rep, its count held to the reader's limit.
+- **Done**: M3's primitives (ADR-0012, amended 2026-11-08): `stampino_param::primitives`'s
+  `cuboid`, `torus` and `cone`, functions adding existing nodes; a sphere left to Q17, its
+  half circle meeting the axis.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  M3's primitives built from existing nodes.
+  closing M3: the input boundary's review (T10), every fuzz target 900 s, version 0.4.0.
   The unresolved problems below are watched, not worked. The fusion is in no version yet:
   V2 raises MINOR only as a milestone closes.
 - **brodo** (checked 2026-11-08, tags and crates.io again at the retrospective): 1.0.0 from crates.io, `brodo = "1"`, Cargo.lock holding
@@ -54,7 +54,9 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 2 (at most 5)
+  - Check passing without checking: the audit ran betterleaks on the working tree without
+    `-c`, so with the default rules alone; it names `.betterleaks.toml` now (ADR-0003).
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
@@ -139,7 +141,7 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
 - [x] Instances placed by a rigid transform, not an angle about z (answers Q12)
 - [x] A transform node: translation, rotation about any axis, mirror, uniform scale
 - [x] Linear and grid patterns
-- [ ] Primitives built from existing nodes: sphere, box, torus, cone
+- [x] Primitives built from existing nodes: box, torus, cone (a sphere waits on Q17)
 - [ ] **Accepted when** a part placed by translations and rotations about other axes than
       z, an intersection and a linear pattern among its nodes, is written as SDF, STL and
       STEP
@@ -197,6 +199,7 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q14 | How is a region seen from a direction found on a sparse grid, and at what cost? | a sweep along the direction over the topology | a spike before M5's visibility |
 | Q15 | What does a lattice of many struts cost to evaluate, and how are they binned? | struts binned by leaf-sized cells | a spike before M6 |
 | Q16 | Is Dual Contouring with a QEF on stampino's Hermite data closed and free of self-intersection on M1's parts? | a QEF clamped to its cell, measured against `surface_nets` | a spike before M7 |
+| Q17 | May a curve profile meet the axis, as a sphere's half circle does, and how are its poles evaluated, given Hermite data and built in a B-rep? | the ends on the axis alone, each a degenerate edge as a cone's apex is | a spike before a sphere, the owner's to schedule |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 
 ## 4. Administrative items still open

@@ -46,6 +46,7 @@ here (S1), and code with its version and file.
 | `crates/stampino-param/src/error.rs` | none | errors in building a graph |
 | `crates/stampino-param/src/graph.rs` | none | the graph and its node ids |
 | `crates/stampino-param/src/node.rs` | none | node kinds and their checks |
+| `crates/stampino-param/src/primitives.rs` | none: textbook solids built from the project's own nodes | a box, a torus and a cone, as functions adding nodes |
 | `crates/stampino/src/scroll.rs` | none: the field derived here | scrolls' fields, boxes and faces |
 | `crates/stampino/src/surface.rs` | a segment's nearest point, textbook; the reduction to a search in t, derived here; the normal S_s × S_t, textbook | ruled surfaces, their nearest points and normals |
 | `crates/stampino/src/path.rs` | the chain rule through the map, derived here | curves on a meridional map, in space |

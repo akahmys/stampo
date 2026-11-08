@@ -218,3 +218,19 @@ human decided (2026-11-02):
 3. The sweep moves to `stampino-param` as `crosses`, public, for the evaluator to use;
    `stampino-brep`'s `ProfileProblem::Crossing`, reached by no graph now, and its own
    checks leave it (ADR-0030).
+
+## Amendment (2026-11-08, primitives)
+
+M3 asked for a sphere, a box, a torus and a cone built from the nodes there are.
+
+1. **A primitive is a function**, in `stampino_param::primitives`, adding the nodes that
+   make it to a graph and giving its root: a box an extrusion, a torus a circle turned, a
+   cone a trapezoid or a triangle turned. Neither a kind of node nor a template: a graph
+   holding one is read by any stampino that reads its nodes, and nothing new is
+   canonicalized, fuzzed or built.
+2. **A sphere is left out.** Its profile, a half circle, meets the axis, which a curve's
+   may not (its control points' ρ above zero, `Node::check_operands`); a polygon's would
+   be faceted. Whether a curve may meet the axis, and how its poles are evaluated and
+   built, is ROADMAP.md's Q17, for a spike.
+
+The human accepted this amendment on 2026-11-08.
