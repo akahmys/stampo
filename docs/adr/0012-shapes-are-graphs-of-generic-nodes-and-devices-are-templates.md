@@ -234,3 +234,31 @@ M3 asked for a sphere, a box, a torus and a cone built from the nodes there are.
    built, is ROADMAP.md's Q17, for a spike.
 
 The human accepted this amendment on 2026-11-08.
+
+## Amendment (2026-11-09, Q17: a curve profile meeting the axis)
+
+The owner put Q17 into M3. Its spike (`spikes/q17-pole`) took a profile meeting the axis
+as a closed curve, its control points' ρ at least zero, those on the axis one run of spans
+along it, as a polygon's may be, and measured a sphere's half circle and a cubic. Today's
+distance, to the whole closed curve, takes the run along the axis for a surface: off by up
+to 4.213 inside the sphere within a voxel of the axis, its gradient there nearly zero. With
+the run left out of the distance it is |p| − 5 to 3.553e-15 in the band, its gradient of
+length 1 at each pole. Each span's face, its side on a pole a degenerate edge as a cone's
+apex is, passes arris's full check at the exact volume and is read by OpenCASCADE valid;
+the side left out fails for a face of one span, and an edge of zero length is refused.
+
+The human decided:
+
+1. **A turned curve may meet the axis** along one run of its spans, its control points'
+   ρ at least zero, as a polygon may (`Node::check_operands`, `revolution.rs`'s
+   `off_axis`); one touching it at a lone point, or along more than one run, stays refused.
+2. **Its field leaves the spans on the axis out of the nearest point's search**, the whole
+   curve kept for the sign.
+3. **Its B-rep builds each span off the axis**, its sides on a pole degenerate edges, and
+   the spans on the axis not at all.
+4. **A sphere is `primitives::sphere`**, the half circle and the axis as one curve, built
+   the general way, not by arris's `revolve` of an arc.
+
+What it changes in an output: graphs read today keep their bits, since none holds a curve
+meeting the axis (verified: the reader refuses one, `Node::check_operands`); Hermite data
+of such a curve is not measured, and is measured with the sphere.

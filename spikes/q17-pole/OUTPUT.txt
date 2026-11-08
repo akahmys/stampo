@@ -1,0 +1,90 @@
+$ git rev-parse --short HEAD
+d408052
+
+$ timed.py --wait target/release/q17-pole brep
+B-a-sphere-ccw: 1 faces; fast ok; full ok
+  volume 523.598775598299 against 523.598775598299, off 2.17e-16
+  written to target/step/B-a-sphere-ccw.stp
+B-a-sphere-cw: 1 faces; fast ok; full ok
+  volume 523.598775598299 against 523.598775598299, off 2.17e-16
+  written to target/step/B-a-sphere-cw.stp
+the bulb's exact volume 116.328687973, its area 115.271668; the sphere's area 314.159265
+B-b-sphere-Degenerate: 2 faces; fast ok; full ok
+  volume 523.598775598299 against 523.598775598299, off 4.34e-16
+  written to target/step/B-b-sphere-Degenerate.stp
+B-c-bulb-Degenerate: 1 faces; fast ok; full ok
+  volume 116.328687972925 against 116.328687972925, off 0.00e0
+  written to target/step/B-c-bulb-Degenerate.stp
+B-b-sphere-LeftOut: 2 faces; fast ok; full ok
+  volume 523.598775598299 against 523.598775598299, off 4.34e-16
+  written to target/step/B-b-sphere-LeftOut.stp
+B-c-bulb-LeftOut: 1 faces; fast Report { violations: [LoopNesting { face: FaceId { index: 0, generation: 0 }, fault: ZeroArea { loop_index: 0 } }], euler: Some(EulerLine { vertices: 2, edges: 1, faces: 1, loops: 1, shells: 1, genus: 0 }), unchecked: [] }; full Report { violations: [LoopNesting { face: FaceId { index: 0, generation: 0 }, fault: ZeroArea { loop_index: 0 } }], euler: Some(EulerLine { vertices: 2, edges: 1, faces: 1, loops: 1, shells: 1, genus: 0 }), unchecked: [] }
+  volume 116.328687972925 against 116.328687972925, off 0.00e0
+  written to target/step/B-c-bulb-LeftOut.stp
+B-b-sphere-ZeroLength: refused: e1 is used by 1 coedge(s); a solid's edge needs two, a degenerate edge one
+B-c-bulb-ZeroLength: refused: e1 is used by 1 coedge(s); a solid's edge needs two, a degenerate edge one
+        3.54 real         3.50 user         0.03 sys
+            80510976  maximum resident set size
+timed: load at the start 2.09 2.15 2.05, at the end 2.16 2.16 2.05
+
+$ timed.py --wait target/release/q17-pole sdf
+S-a sphere, the whole curve: 7856 points in the band, worst 8.798e-1 at [-0.25, -0.25, -3.75], 40 off by over 1e-6; inside within a voxel of the axis, worst 4.213e0
+S-b sphere, the axis left out: 7856 points in the band, worst 3.553e-15 at [-1.25, -6.25, 0.75], 0 off by over 1e-6; inside within a voxel of the axis, worst 1.332e-15
+S-c sphere, S-a's gradient near the poles against p / |p|: worst 0.000e0°
+  [0.0, 0.0, 4.75]: |g| 0.000008, 0.0000°
+  [0.0, 0.0, 5.25]: |g| 1.000000, 0.0000°
+  [0.1, 0.0, 4.9]: |g| 1.000000, 0.0000°
+  [0.25, 0.25, 4.75]: |g| 1.000000, 0.0000°
+  [0.25, 0.25, 5.25]: |g| 1.000000, 0.0000°
+  [0.0, 0.0, -4.75]: |g| 0.000049, 0.0000°
+  [0.25, -0.25, -5.25]: |g| 1.000000, 0.0000°
+  [0.0, 0.0, 0.25]: |g| 0.000049, 0.0000°
+S-c sphere, S-b's gradient near the poles against p / |p|: worst 1.207e-6°
+  [0.0, 0.0, 4.75]: |g| 1.000000, 0.0000°
+  [0.0, 0.0, 5.25]: |g| 1.000000, 0.0000°
+  [0.1, 0.0, 4.9]: |g| 1.000000, 0.0000°
+  [0.25, 0.25, 4.75]: |g| 1.000000, 0.0000°
+  [0.25, 0.25, 5.25]: |g| 1.000000, 0.0000°
+  [0.0, 0.0, -4.75]: |g| 1.000000, 0.0000°
+  [0.25, -0.25, -5.25]: |g| 1.000000, 0.0000°
+  [0.0, 0.0, 0.25]: |g| 1.000000, 0.0000°
+S-d bulb, the axis left out, against its span's points: 742 points in the band, worst 1.179e-9 at [2.75, 0.25, 1.75], 0 off by over 1e-6; inside within a voxel of the axis, worst 1.234e-11
+S-d break: against the span moved 0.1 up: 737 points in the band, worst 9.976e-2 at [0.25, 0.25, -1.25], 737 off by over 1e-6; inside within a voxel of the axis, worst 9.951e-2
+       10.25 real        10.15 user         0.07 sys
+            37208064  maximum resident set size
+timed: load at the start 2.16 2.16 2.05, at the end 2.29 2.19 2.07
+
+$ DRAWEXE -b -f check.tcl
+B-a-sphere-ccw: This shape seems to be valid
+B-a-sphere-ccw shape: s_1 is a shape SOLID FORWARD Modified
+B-a-sphere-ccw free boundaries: closed 0 open 0
+B-a-sphere-ccw volume: 523.599
+B-a-sphere-ccw face 0: FACE area 314.159
+B-a-sphere-cw: This shape seems to be valid
+B-a-sphere-cw shape: s_1 is a shape SOLID FORWARD Modified
+B-a-sphere-cw free boundaries: closed 0 open 0
+B-a-sphere-cw volume: 523.599
+B-a-sphere-cw face 0: FACE area 314.159
+B-b-sphere-Degenerate: This shape seems to be valid
+B-b-sphere-Degenerate shape: s_1 is a shape SOLID FORWARD Modified
+B-b-sphere-Degenerate free boundaries: closed 0 open 0
+B-b-sphere-Degenerate volume: 523.599
+B-b-sphere-Degenerate face 0: FACE area 157.08
+B-b-sphere-Degenerate face 1: FACE area 157.08
+B-b-sphere-LeftOut: This shape seems to be valid
+B-b-sphere-LeftOut shape: s_1 is a shape SOLID FORWARD Modified
+B-b-sphere-LeftOut free boundaries: closed 0 open 0
+B-b-sphere-LeftOut volume: 523.599
+B-b-sphere-LeftOut face 0: FACE area 157.08
+B-b-sphere-LeftOut face 1: FACE area 157.08
+B-c-bulb-Degenerate: This shape seems to be valid
+B-c-bulb-Degenerate shape: s_1 is a shape SOLID FORWARD Modified
+B-c-bulb-Degenerate free boundaries: closed 0 open 0
+B-c-bulb-Degenerate volume: 116.329
+B-c-bulb-Degenerate face 0: FACE area 115.272
+B-c-bulb-LeftOut: This shape seems to be valid
+B-c-bulb-LeftOut shape: s_1 is a shape SOLID FORWARD Modified
+B-c-bulb-LeftOut free boundaries: closed 0 open 0
+B-c-bulb-LeftOut volume: 116.329
+B-c-bulb-LeftOut face 0: FACE area 115.272
+done

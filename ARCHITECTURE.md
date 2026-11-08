@@ -191,7 +191,8 @@ a linear pattern of a linear pattern. A reader holds either pattern's count to
 `ReadLimits::pattern_copies`. A box, a torus and a cone (or a frustum) are functions of
 `stampino_param::primitives` adding the nodes that make them, an extrusion or a
 revolution, no kind of node of their own; a sphere is not built, its half circle meeting
-the axis, which a curve's profile may not (ADR-0012, ROADMAP.md Q17). A TPMS (`Tpms`) is a sheet of the gyroid, Schwarz P or the diamond (`TpmsKind`), of
+the axis, which a curve's profile may not yet (ADR-0012, amended 2026-11-09, decides how it
+may). A TPMS (`Tpms`) is a sheet of the gyroid, Schwarz P or the diamond (`TpmsKind`), of
 a period and a thickness, finite and positive, its lattice on the origin, cut by a solid it
 takes: its field the larger of the solid's and the sheet's (§5.1). It is SDF-only (§4.3);
 its Hermite data is made as every shape's (§5.4).

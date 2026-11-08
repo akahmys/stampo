@@ -9,14 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M3's retrospective, the twenty-fourth (PLANNING.md §7): the audit's checks that
-  run a tool run on cases with a known answer, `scripts/audit/controls.sh`, which found six
-  more passing on their tool's failure (ADR-0003); a plan lists a break for each thing its
-  test checks (ADR-0023); a linear pattern's copies placed by `Placements::linear` alone.
+- **Done**: Q17's spike (`spikes/q17-pole`, ADR-0012 amended 2026-11-09): a curve profile
+  may meet the axis along one run of spans, left out of the field's distance, its poles
+  degenerate edges in the B-rep; the sphere a curve, built the general way.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  closing M3, in the owner's order (2026-11-09): the input boundary's review (T10), every
-  fuzz target 900 s, version 0.4.0.
+  closing M3, in the owner's order (2026-11-09): a curve profile meeting the axis and the
+  sphere, the input boundary's review (T10), every fuzz target 900 s, version 0.4.0.
   The unresolved problems below are watched, not worked. The fusion is in no version yet:
   V2 raises MINOR only as a milestone closes.
 - **brodo** (checked 2026-11-09, tags and crates.io again at the retrospective): 1.0.0 from crates.io, `brodo = "1"`, Cargo.lock holding
@@ -58,7 +57,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 
@@ -144,6 +143,9 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
 - [x] A transform node: translation, rotation about any axis, mirror, uniform scale
 - [x] Linear and grid patterns
 - [x] Primitives built from existing nodes: box, torus, cone (a sphere waits on Q17)
+- [x] Spike: a curve profile meeting the axis, its poles evaluated and built (answers
+      Q17; `spikes/q17-pole`), put into M3 by the owner (2026-11-09)
+- [ ] A curve profile meeting the axis along one run, and the sphere (ADR-0012)
 - [x] Retrospective and refactoring (PLANNING.md §7)
 - [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
 - [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
@@ -204,7 +206,6 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q14 | How is a region seen from a direction found on a sparse grid, and at what cost? | a sweep along the direction over the topology | a spike before M5's visibility |
 | Q15 | What does a lattice of many struts cost to evaluate, and how are they binned? | struts binned by leaf-sized cells | a spike before M6 |
 | Q16 | Is Dual Contouring with a QEF on stampino's Hermite data closed and free of self-intersection on M1's parts? | a QEF clamped to its cell, measured against `surface_nets` | a spike before M7 |
-| Q17 | May a curve profile meet the axis, as a sphere's half circle does, and how are its poles evaluated, given Hermite data and built in a B-rep? | the ends on the axis alone, each a degenerate edge as a cone's apex is | a spike before a sphere, the owner's to schedule |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 
 ## 4. Administrative items still open
