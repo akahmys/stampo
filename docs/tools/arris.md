@@ -47,6 +47,29 @@ human accepted (ADR-0007). Each entry names the version it was seen on and where
 - `fuse_many` of solids that do not meet gives one body of a lump each, which `step::write`
   writes as a `MANIFOLD_SOLID_BREP` each, read by OpenCASCADE as that many solids; it
   refuses fewer than two bodies (0.9.1, 2026-11-02, the same probe, and its source).
+- `ops::common` intersects two solids of planes, cylinders and tori, and a blade of 42 fitted
+  faces against a cylinder through it (50.091 s in the dev profile), each valid to
+  OpenCASCADE and of the volume of its own `bcommon`, every face of the result an operand's
+  kept whole or recorded in the provenance as made from one. It refuses M1's outer scroll
+  against a cylinder through it, and a blade against itself turned 1/10 rad, as
+  `Internal(Geometry(DegenerateSection { …, fault: UnresolvedTurning }))`, the second after
+  206.650 s; solids apart as `Boolean(Empty)`, and solids sharing only a face as
+  `Input(ZeroThickness)` (0.9.1, 2026-11-08,
+  [Q11's report](../../spikes/q11-arris-common/REPORT.md)).
+
+## Placing a solid
+
+- `ops::transform` (an `Isometry`, a rotation and a translation alone) and `ops::mirror` (a
+  `Reflection` in a plane) copy a body whole through `Builder::assemble`, every curve and
+  surface moved exactly, each entity recorded `Modified` one-to-one; the result's k-th face
+  in `Model::faces` is made from the solid's k-th alone. Each of stampino-brep's kinds of
+  solid so moved is valid to OpenCASCADE and leaves nothing either way in `bcut` against the
+  same solid moved by OpenCASCADE's `ttranslate`, `trotate` or `tmirror`; a blade of 42
+  faces moved in 0.236 s at most in the dev profile. arris has no scaling (0.9.1, 2026-11-08, the
+  same report).
+- Every operation checks its input at `Level::Fast` in a debug build, refusing it as
+  `OpError::InvalidInput`, and its output, panicking on a failure; a release build checks
+  neither without the `paranoid` feature (0.9.1, 2026-11-08, `arris-ops/src/lib.rs`).
 
 ## Building a solid
 

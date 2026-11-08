@@ -9,19 +9,20 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: brodo raised to 1.0.0, from crates.io (ADR-0016, ADR-0020): Hermite data's
-  crossings given to `Crossings::builder`, the SDF convention and Hermite data at brodo's
-  versions 2 and 3, every shape value measured the same bits and the golden images the same
-  pixels. Every dependency now comes from crates.io, the rules on git pins gone (ADR-0005),
-  and `CHANGELOG.md` lists what breaks a user (ADR-0001).
+- **Done**: Q11's spike (`spikes/q11-arris-common/REPORT.md`): arris's `transform` and
+  `mirror` place every kind of stampino's solid, valid to OpenCASCADE and where its own
+  motions put them; `common` intersects exact faces and a blade against a cylinder, of
+  OpenCASCADE's volume, and refuses M1's scroll against a cylinder and a blade against a
+  blade turned (`DegenerateSection`, `UnresolvedTurning`).
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). First,
-  M3's spike on arris's `common` and `transform` (Q11).
+  the ADR answering Q11 (ADR-0030 amended), put to the owner; then M3's intersection.
   The unresolved problems below are watched, not worked. The fusion is in no version yet:
   V2 raises MINOR only as a milestone closes.
 - **brodo** (checked 2026-11-08): 1.0.0 from crates.io, `brodo = "1"`, Cargo.lock holding
   it; its tag v1.0.0, commit `64806c8`, the crate's `src` the tag's (`diff -r`). Its `HEAD`
-  `0dd7438` changes its documents alone since. The repository is public. What its releases
+  `d6422e2` adds, unreleased, what its CHANGELOG lists under "Unreleased" (ADR-0062, a
+  field's background, archive encodings, its tools' options); none bears on stampino. The repository is public. What its releases
   since v0.7.0 changed for stampino (its CHANGELOG), adapted to by `hermite.rs`,
   `error.rs` and six tests, the values the same bits (ADR-0016, ADR-0020):
   - v0.8.1 fixes a topology edit removing a leaf and merging its region into an upper
@@ -57,7 +58,9 @@ History is in git.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - Procedure redone: brodo 1.0.0's plan left out the ADRs ARCHITECTURE.md's lines needed
     and that AGENTS.md is a rule file; both were put to the owner before the commits.
-- **Units since the last retrospective**: 1 (at most 5)
+  - Procedure redone: a run of Q11's spike was started above the load the owner set; its
+    times were discarded and the spike run again within it.
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 
@@ -136,7 +139,8 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
 
 ### M3 — Placement and the Boolean intersection
 
-- [ ] Spike: arris's `common` and `transform` on stampino's solids (answers Q11)
+- [x] Spike: arris's `common` and `transform` on stampino's solids (answers Q11;
+      `spikes/q11-arris-common`)
 - [ ] The intersection, max(a, b): grids, Hermite data, sources and B-rep
 - [ ] Instances placed by a rigid transform, not an angle about z (answers Q12)
 - [ ] A transform node: translation, rotation about any axis, mirror, uniform scale

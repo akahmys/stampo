@@ -1,0 +1,97 @@
+$ ./target/debug/q11-arris-common target/run1   (dev profile; /usr/bin/time -l)
+load at start of run1: { 2.09 2.35 1.91 }
+cylinder: built in 0.006 s, 3 faces
+  translate: 3 faces in 0.002 s, face k from face k alone: true
+  rotate: 3 faces in 0.002 s, face k from face k alone: true
+  mirror: 3 faces in 0.002 s, face k from face k alone: true
+ell: built in 0.012 s, 8 faces
+  translate: 8 faces in 0.005 s, face k from face k alone: true
+  rotate: 8 faces in 0.005 s, face k from face k alone: true
+  mirror: 8 faces in 0.005 s, face k from face k alone: true
+disc: built in 0.009 s, 6 faces
+  translate: 6 faces in 0.018 s, face k from face k alone: true
+  rotate: 6 faces in 0.018 s, face k from face k alone: true
+  mirror: 6 faces in 0.018 s, face k from face k alone: true
+hub: built in 0.006 s, 5 faces
+  translate: 5 faces in 0.002 s, face k from face k alone: true
+  rotate: 5 faces in 0.002 s, face k from face k alone: true
+  mirror: 5 faces in 0.002 s, face k from face k alone: true
+torus: built in 0.009 s, 4 faces
+  translate: 4 faces in 0.016 s, face k from face k alone: true
+  rotate: 4 faces in 0.016 s, face k from face k alone: true
+  mirror: 4 faces in 0.016 s, face k from face k alone: true
+blade: built in 0.295 s, 42 faces
+  translate: 42 faces in 0.232 s, face k from face k alone: true
+  rotate: 42 faces in 0.236 s, face k from face k alone: true
+  mirror: 42 faces in 0.235 s, face k from face k alone: true
+scroll: built in 0.130 s, 26 faces
+  translate: 26 faces in 0.135 s, face k from face k alone: true
+  rotate: 26 faces in 0.135 s, face k from face k alone: true
+  mirror: 26 faces in 0.132 s, face k from face k alone: true
+steinmetz: operands built in 0.006 s, 3 and 3 faces
+  common: 4 faces in 2.491 s, each face named after an operand's: true
+cube-cylinder: operands built in 0.010 s, 6 and 3 faces
+  common: 3 faces in 0.204 s, each face named after an operand's: true
+torus-half: operands built in 0.016 s, 4 and 6 faces
+  common: 10 faces in 9.575 s, each face named after an operand's: true
+hub-box: operands built in 0.013 s, 5 and 6 faces
+  common: 9 faces in 0.493 s, each face named after an operand's: true
+blade-cylinder: operands built in 0.311 s, 42 and 3 faces
+  common: 27 faces in 50.091 s, each face named after an operand's: true
+scroll-cylinder: operands built in 0.133 s, 26 and 3 faces
+  common: refused in 4.614 s: Internal(Geometry(DegenerateSection { a: Surface(Nurbs), b: Surface(Cylinder), fault: UnresolvedTurning }))
+blade-blade: operands built in 0.546 s, 42 and 42 faces
+  common: refused in 206.650 s: Internal(Geometry(DegenerateSection { a: Surface(Nurbs), b: Surface(Nurbs), fault: UnresolvedTurning }))
+disjoint: operands built in 0.004 s, 3 and 3 faces
+  common: refused in 0.197 s: Degenerate { entities: [Shape { id: Body(BodyId { index: 0, generation: 0 }), orientation: Forward }, Shape { id: Body(BodyId { index: 1, generation: 0 }), orientation: Forward }], reason: Boolean(Empty) }
+touching: operands built in 0.003 s, 3 and 3 faces
+  common: refused in 0.198 s: Degenerate { entities: [Shape { id: Body(BodyId { index: 0, generation: 0 }), orientation: Forward }, Shape { id: Body(BodyId { index: 1, generation: 0 }), orientation: Forward }], reason: Input(ZeroThickness) }
+all in 863.030 s
+      863.03 real       859.78 user         2.71 sys
+            32129024  maximum resident set size
+
+$ ./target/debug/q11-arris-common target/run2   (again, for determinism)
+load at start of run2: { 2.00 2.09 1.89 }
+      874.05 real       867.83 user         4.06 sys
+            33177600  maximum resident set size
+$ diff -r target/run1 target/run2
+(no difference)
+
+$ DRAWEXE -b -f target/c-run1.tcl   (OpenCASCADE 7.9.3; /usr/bin/time -l)
+base cylinder volume 785.398 cuts 0 0
+base blade volume 20.6373 cuts 0 0
+base scroll volume 86761.4 cuts 0 0
+move cylinder translate  valid 1 free 0 volume 785.398 moved 785.398 cuts 0 0
+move cylinder rotate  valid 1 free 0 volume 785.398 moved 785.398 cuts 0 0
+move cylinder mirror  valid 1 free 0 volume 785.398 moved 785.398 cuts 0 0
+move cylinder translate misplaced valid 1 free 0 volume 785.398 moved 785.398 cuts 1 1
+move ell translate  valid 1 free 0 volume 12 moved 12 cuts 0 0
+move ell rotate  valid 1 free 0 volume 12 moved 12 cuts 0 0
+move ell mirror  valid 1 free 0 volume 12 moved 12 cuts 0 0
+move disc translate  valid 1 free 0 volume 50.2655 moved 50.2655 cuts 0 0
+move disc rotate  valid 1 free 0 volume 50.2655 moved 50.2655 cuts 0 0
+move disc mirror  valid 1 free 0 volume 50.2655 moved 50.2655 cuts 0 0
+move hub translate  valid 1 free 0 volume 16964.6 moved 16964.6 cuts 0 0
+move hub rotate  valid 1 free 0 volume 16964.6 moved 16964.6 cuts 0 0
+move hub mirror  valid 1 free 0 volume 16964.6 moved 16964.6 cuts 0 0
+move torus translate  valid 1 free 0 volume 59.2176 moved 59.2176 cuts 0 0
+move torus rotate  valid 1 free 0 volume 59.2176 moved 59.2176 cuts 0 0
+move torus mirror  valid 1 free 0 volume 59.2176 moved 59.2176 cuts 0 0
+move blade translate  valid 1 free 0 volume 20.6373 moved 20.6373 cuts 0 0
+move blade rotate  valid 1 free 0 volume 20.6373 moved 20.6373 cuts 0 0
+move blade mirror  valid 1 free 0 volume 20.6373 moved 20.6373 cuts 0 0
+move blade translate misplaced valid 1 free 0 volume 20.6373 moved 20.6373 cuts 0.224206 0.224206
+move scroll translate  valid 1 free 0 volume 86761.4 moved 86761.4 cuts 0 0
+move scroll rotate  valid 1 free 0 volume 86761.4 moved 86761.4 cuts 0 0
+move scroll mirror  valid 1 free 0 volume 86761.4 moved 86761.4 cuts 0 0
+common steinmetz valid 1 free 0 volume 666.667 bcommon 666.667 solids 1 exact 666.6666666666666 cuts 0 0
+common cube-cylinder valid 1 free 0 volume 502.655 bcommon 502.655 solids 1 exact 502.6548245743669 cuts 0 0
+common torus-half valid 1 free 0 volume 29.6088 bcommon 29.6088 solids 1 exact 29.608813203268074 cuts 0 0
+common hub-box valid 1 free 0 volume 2114.16 bcommon 2114.16 solids 1 exact - cuts 0 0
+common blade-cylinder valid 1 free 0 volume 10.487 bcommon 10.487 solids 1 exact - cuts 0 0
+common scroll-cylinder refused by arris; bcommon volume 37478.1 solids 1
+common blade-blade refused by arris; bcommon volume 12.4906 solids 1
+common disjoint refused by arris; bcommon volume 0 solids 0
+common touching refused by arris; bcommon volume 0 solids 0
+      234.28 real       227.19 user         6.86 sys
+           450658304  maximum resident set size
