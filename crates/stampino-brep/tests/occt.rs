@@ -12,8 +12,8 @@ mod common;
 use common::brep;
 use stampino_param::{
     CircularPattern, Curve, Cylinder, Difference, Extrusion, Graph, Intersection, Law,
-    MeridionalMap, Node, NodeId, OnMap, Profile, Revolution, Ruled, Scroll, Thickening, Transform,
-    Union, Value,
+    LinearPattern, MeridionalMap, Node, NodeId, OnMap, Profile, Revolution, Ruled, Scroll,
+    Thickening, Transform, Union, Value,
 };
 
 /// m′ from ρ = 1.5 to 6 on a disc: ln 4.
@@ -113,6 +113,22 @@ fn opencascade_reads_a_pattern() {
     let (counts, volume) = read(&graph, pattern, "pattern");
     assert_eq!(counts, [1, 126, 3, 0, 126], "valid, faces, solids, free wires, names");
     assert!((volume - 3.0 * alone).abs() < 1e-3, "volume {volume}, three blades {alone}");
+}
+
+/// OpenCASCADE reads a row of two rows of two cylinders of radius 1, 4 apart, as four valid
+/// solids apart, twelve faces with no free edge, each name kept, of volume 4 · 2π.
+#[test]
+#[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
+fn opencascade_reads_a_grid() {
+    let mut graph = Graph::new();
+    let c = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0))).unwrap();
+    let row = graph.add(Node::LinearPattern(LinearPattern::new(c, [4.0, 0.0, 0.0], 2.0))).unwrap();
+    let grid =
+        graph.add(Node::LinearPattern(LinearPattern::new(row, [0.0, 4.0, 0.0], 2.0))).unwrap();
+    let (counts, volume) = read(&graph, grid, "grid");
+    assert_eq!(counts, [1, 12, 4, 0, 12], "valid, faces, solids, free wires, names");
+    let exact = 4.0 * 2.0 * PI;
+    assert!((volume - exact).abs() < VOLUME_TOLERANCE, "volume {volume}, exactly {exact}");
 }
 
 /// OpenCASCADE reads a cylinder, radius 1.6 from z = −1 to 4, as one valid solid of three

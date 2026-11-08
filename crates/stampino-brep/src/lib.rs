@@ -283,6 +283,7 @@ fn solid(graph: &Graph, node: NodeId, scale: f64) -> Result<Labelled, BrepError>
         Node::Scroll(scroll) => scroll::solid(graph, node, scroll, scale),
         Node::Union(_)
         | Node::CircularPattern(_)
+        | Node::LinearPattern(_)
         | Node::Curve(_)
         | Node::Law(_)
         | Node::MeridionalMap(_)
@@ -334,6 +335,7 @@ fn faces(graph: &Graph, node: NodeId) -> Result<usize, BrepError> {
         Node::Difference(_) | Node::Intersection(_) => difference::counts(graph, node)?.faces,
         Node::Union(_)
         | Node::CircularPattern(_)
+        | Node::LinearPattern(_)
         | Node::Curve(_)
         | Node::Law(_)
         | Node::MeridionalMap(_)
@@ -359,6 +361,7 @@ fn points(graph: &Graph, node: NodeId) -> Result<usize, BrepError> {
         | Node::Revolution(_)
         | Node::Union(_)
         | Node::CircularPattern(_)
+        | Node::LinearPattern(_)
         | Node::Curve(_)
         | Node::Law(_)
         | Node::MeridionalMap(_)

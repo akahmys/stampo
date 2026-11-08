@@ -95,6 +95,7 @@ impl<'g> Pointwise<'g> {
             let step = match node {
                 Node::Union(_)
                 | Node::CircularPattern(_)
+                | Node::LinearPattern(_)
                 | Node::Composite(_)
                 | Node::Transform(_) => Step::Union(joined),
                 Node::Tpms(_) => {
@@ -248,7 +249,7 @@ fn paths(graph: &Graph, root: Instance, placements: &mut Placements) -> Result<P
         for (k, part) in below.into_iter().enumerate().rev() {
             let step = match node {
                 Node::Composite(c) => format!("{}{id}/", c.template()),
-                Node::CircularPattern(_) => format!("copy {k} of {id}/"),
+                Node::CircularPattern(_) | Node::LinearPattern(_) => format!("copy {k} of {id}/"),
                 Node::Transform(_) => format!("moved by {id}/"),
                 Node::Union(_)
                 | Node::Difference(_)

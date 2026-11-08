@@ -9,12 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: refactoring after the twenty-third retrospective (PLANNING.md §7): the table of
-  general parts is `stampino::Placements`, public, and `stampino-brep`'s walk keeps one of
-  its own instead of a copy of the code. Tests unchanged.
+- **Done**: M3's linear and grid patterns (ADR-0017, amended 2026-11-08): `LinearPattern`,
+  copy k moved by k times its step, a grid a row of rows, in grids, sources, Hermite data
+  and B-rep, its count held to the reader's limit.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  M3's linear and grid patterns.
+  M3's primitives built from existing nodes.
   The unresolved problems below are watched, not worked. The fusion is in no version yet:
   V2 raises MINOR only as a milestone closes.
 - **brodo** (checked 2026-11-08, tags and crates.io again at the retrospective): 1.0.0 from crates.io, `brodo = "1"`, Cargo.lock holding
@@ -54,7 +54,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 1 (at most 5)
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 
@@ -138,7 +138,7 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
 - [x] The intersection, max(a, b): grids, Hermite data, sources and B-rep
 - [x] Instances placed by a rigid transform, not an angle about z (answers Q12)
 - [x] A transform node: translation, rotation about any axis, mirror, uniform scale
-- [ ] Linear and grid patterns
+- [x] Linear and grid patterns
 - [ ] Primitives built from existing nodes: sphere, box, torus, cone
 - [ ] **Accepted when** a part placed by translations and rotations about other axes than
       z, an intersection and a linear pattern among its nodes, is written as SDF, STL and

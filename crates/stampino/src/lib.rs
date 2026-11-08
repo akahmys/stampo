@@ -163,9 +163,7 @@ pub(crate) fn layers(
             | Node::OnMap(_)
             | Node::Ruled(_)
             | Node::Parameter(_)
-            | Node::Formula(_) => {
-                return Err(EvalError::NotASolid { node: id });
-            }
+            | Node::Formula(_) => return Err(EvalError::NotASolid { node: id }),
             Node::Cylinder(_)
             | Node::Extrusion(_)
             | Node::Revolution(_)
@@ -175,6 +173,7 @@ pub(crate) fn layers(
             }
             Node::Union(_)
             | Node::CircularPattern(_)
+            | Node::LinearPattern(_)
             | Node::Composite(_)
             | Node::Difference(_)
             | Node::Intersection(_)
@@ -213,6 +212,7 @@ fn tag(
     match node {
         Node::Union(_)
         | Node::CircularPattern(_)
+        | Node::LinearPattern(_)
         | Node::Curve(_)
         | Node::Law(_)
         | Node::MeridionalMap(_)

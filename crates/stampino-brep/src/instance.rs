@@ -63,6 +63,39 @@ fn next(
     None
 }
 
+/// The operands a transform or a linear pattern `instance` moves, each with the pattern it
+/// names, `by` for a transform's: a transform's moved by its map; a linear pattern's copies,
+/// the first last, so that it is walked first, each moved by k times the step, as
+/// evaluation moves them (`stampino`'s `instance::parts`).
+fn moved(
+    graph: &Graph,
+    (id, bits, row): Instance,
+    by: NodeId,
+    placements: &mut Placements,
+) -> Result<Vec<(Instance, NodeId)>, BrepError> {
+    let angle = f64::from_bits(bits);
+    let node = graph.get(id)?;
+    if let Node::Transform(t) = node {
+        let moved = placements.moved(id, angle, row, &Affine::of(graph, t)?)?;
+        return Ok(vec![((t.operand(), 0.0_f64.to_bits(), moved), by)]);
+    }
+    let Node::LinearPattern(pattern) = node else {
+        return Err(BrepError::Unsupported { node: id });
+    };
+    let (count, [x, y, z]) = (graph.copies(id, pattern.count())?, pattern.step());
+    let step = [graph.number(x)?, graph.number(y)?, graph.number(z)?];
+    let mut out = Vec::new();
+    // Rows are taken in the copies' order, as evaluation takes them, so that copies number
+    // alike; then reversed, so that the stack walks the first first.
+    for k in 0..count {
+        let moved = Affine::translation(step.map(|e| f64::from(k) * e));
+        let moved = placements.moved(id, angle, row, &moved)?;
+        out.push(((pattern.operand(), 0.0_f64.to_bits(), moved), id));
+    }
+    out.reverse();
+    Ok(out)
+}
+
 /// The shape instances `root` reaches, each once however often it is reached, ordered by
 /// node, then by angle, then by general part, with the general parts they are placed by.
 /// Walked with a stack, each entry carrying the nearest pattern above it, or the root, which
@@ -75,8 +108,7 @@ pub(crate) fn instances(
     let too_many = |node| BrepError::TooMany { node, limit: MAX_SOLIDS };
     let (mut shapes, mut seen, mut placements) =
         (BTreeSet::new(), BTreeSet::new(), Placements::new());
-    let mut stack = vec![((root, 0.0_f64.to_bits(), 0), root)];
-    let mut patterns: Vec<Copies> = Vec::new();
+    let (mut stack, mut patterns) = (vec![((root, 0.0_f64.to_bits(), 0), root)], Vec::new());
     while let Some(((id, bits, row), by)) = next(&mut stack, &mut patterns) {
         if !seen.insert((id, bits, row)) {
             continue;
@@ -101,10 +133,8 @@ pub(crate) fn instances(
                 let root = composite.root().ok_or(GraphError::UnknownNode(id))?;
                 stack.push(((root, bits, row), by));
             }
-            Node::Transform(t) => {
-                let t_map = Affine::of(graph, t)?;
-                let moved = placements.moved(id, f64::from_bits(bits), row, &t_map)?;
-                stack.push(((t.operand(), 0.0_f64.to_bits(), moved), by));
+            Node::Transform(_) | Node::LinearPattern(_) => {
+                stack.extend(moved(graph, (id, bits, row), by, &mut placements)?);
             }
             Node::CircularPattern(pattern) => {
                 let count = graph.copies(id, pattern.count())?;

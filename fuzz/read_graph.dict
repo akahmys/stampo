@@ -19,6 +19,8 @@
 "{\"Difference\":{\"from\":"
 "{\"Intersection\":{\"operands\":"
 "{\"Transform\":{\"operand\":"
+"{\"LinearPattern\":{\"operand\":"
+",\"step\":"
 ",\"mirror\":"
 ",\"axis\":"
 ",\"translation\":"

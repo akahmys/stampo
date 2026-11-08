@@ -74,6 +74,7 @@ pub(crate) fn counts(graph: &Graph, node: NodeId) -> Result<Counts, BrepError> {
             }
             Node::Union(_)
             | Node::CircularPattern(_)
+            | Node::LinearPattern(_)
             | Node::Composite(_)
             | Node::Curve(_)
             | Node::Law(_)

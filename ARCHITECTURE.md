@@ -185,7 +185,10 @@ is the profile's distance there joined, as an extrusion's, with the excess over 
 profile at the point turned into its half-plane. It declares a Lipschitz constant, as a
 thickening does (ADR-0028); that its profile keeps off the axis is not checked. A circular pattern takes one operand
 and a count of copies, one or more, copy k turned about z by 2πk/count, anticlockwise seen
-from +z. A TPMS (`Tpms`) is a sheet of the gyroid, Schwarz P or the diamond (`TpmsKind`), of
+from +z. A linear pattern (`LinearPattern`) takes one operand, a step, a vector of a length
+above zero, and a count of copies, one or more, copy k moved by k times the step; a grid is
+a linear pattern of a linear pattern. A reader holds either pattern's count to
+`ReadLimits::pattern_copies`. A TPMS (`Tpms`) is a sheet of the gyroid, Schwarz P or the diamond (`TpmsKind`), of
 a period and a thickness, finite and positive, its lattice on the origin, cut by a solid it
 takes: its field the larger of the solid's and the sheet's (§5.1). It is SDF-only (§4.3);
 its Hermite data is made as every shape's (§5.4).
@@ -194,9 +197,11 @@ Evaluation walks with a stack the instances the root reaches, each a node placed
 G · Rz(α): an angle α about z, and a general part G, a similarity, none where no transform
 is reached, so that such an instance is placed as by α alone, bit for bit (ADR-0017). A
 pattern's copies are its operand at their angles added to α; a union's operands take its
-place; a transform's operand is placed at G · Rz(α) · T, its angle zero. Each G is kept
-once in a table, an instance keyed by its node, α's bits and G's row, at most 2²⁰ rows
-(`EvalError::TooManyPlacements`, naming the transform); a TPMS placed by a transform is
+place; a transform's operand is placed at G · Rz(α) · T, its angle zero, and a linear
+pattern's copy k as by a transform moving it k times the step, the product, not a sum of
+steps, which rounds. Each G is kept once in a table, `stampino::Placements`, an instance
+keyed by its node, α's bits and G's row, at most 2²⁰ rows (`EvalError::TooManyPlacements`,
+naming the transform or the linear pattern); a TPMS placed by a transform is
 refused (`EvalError::TransformedSheet`). The walk takes a pattern's copies one at a time,
 stopping as soon as they pass the budget (§7), and evaluates the instances in the order of
 their ids, each before every one that uses it; a shape is rasterized placed, its box the
@@ -359,7 +364,8 @@ from the shapes exactly, for every shape and join.
   along it; its face's normal, the direction from the mesh's nearest point, is the
   fallback.
 - The group is the deciding face, named by the path to its shape and the face: a
-  composite as its template and node, a pattern's copy as `copy k of` its node, a
+  composite as its template and node, a pattern's copy, circular or linear, as `copy k of`
+  its node, a
   transform as `moved by` its node, then the shape's kind and node, and the face: a cylinder's `side`, `bottom` or `top`, whichever of
   the distances in the plane and along z is the larger, the side on a tie; an extrusion's
   `side k`, its profile's nearest edge from vertex k, or its `bottom` or `top`; a
@@ -399,7 +405,8 @@ graph's lengths in `unit` converted, and its faces' names, `n<node>/c<j>/f<k>`, 
 node a face was built from, the solid's place among its node's copies and the face's place
 among that shape's faces. Its solids are the shape instances the root reaches, as evaluation takes them
 (§4.1), a difference or an intersection one: a union's operands and a composite's root at its place, a pattern's copies of its
-operand at theirs, a transform's operand moved, each
+operand at theirs, a transform's operand moved, a linear pattern's copies each moved, the
+rows of their general parts taken in the copies' order, each
 distinct instance once, ordered by node, then by angle, then by general part, at most 1024 of them, counted
 before any is built (`BrepError::TooMany`, naming the pattern whose copies pass it), a
 pattern's copies walked one at a time, so that the walk holds what the graph does, not the

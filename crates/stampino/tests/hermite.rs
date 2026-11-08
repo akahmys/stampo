@@ -24,8 +24,8 @@ use brodo::view::ViewLocation;
 use stampino::{EvalError, Settings, Unit, evaluate};
 use stampino_param::{
     CircularPattern, Composite, Curve, Cylinder, Difference, Extrusion, Graph, Intersection, Law,
-    MeridionalMap, Node, NodeId, OnMap, Parameter, Profile, Requirement, Revolution, Ruled, Scroll,
-    Thickening, Transform, Union, Value,
+    LinearPattern, MeridionalMap, Node, NodeId, OnMap, Parameter, Profile, Requirement, Revolution,
+    Ruled, Scroll, Thickening, Transform, Union, Value,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -290,6 +290,14 @@ fn groups_are_named_by_their_paths() -> Result<(), BoxError> {
     let names = hermite(&graph, common)?.group_names().to_vec();
     assert!(names.iter().any(|n| n.starts_with(&format!("cylinder{cylinder}:side"))), "{names:?}");
     assert!(names.iter().any(|n| n.starts_with(&format!("extrusion{pin}:side"))), "{names:?}");
+    let row = graph.add(Node::LinearPattern(LinearPattern::new(pin, [0.0, 0.0, 5.0], 2.0)))?;
+    let made = hermite(&graph, row);
+    assert!(made.is_ok(), "a row's copies named apart: {made:?}");
+    let names = made?.group_names().to_vec();
+    for k in 0..2 {
+        let copy = format!("copy {k} of {row}/extrusion{pin}:");
+        assert!(names.iter().any(|n| n.starts_with(&copy)), "{copy} not in {names:?}");
+    }
     let up = graph.add(Node::Transform(Transform::new(pin).moved([0.0, 0.0, 5.0])))?;
     let down = graph.add(Node::Transform(Transform::new(pin).moved([0.0, 0.0, -5.0])))?;
     let both = graph.add(Node::Union(Union::new(vec![up, down])))?;

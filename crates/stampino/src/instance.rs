@@ -160,6 +160,18 @@ pub(crate) fn parts(
             vec![(composite.root().ok_or(GraphError::UnknownNode(id))?, place)]
         }
         Node::CircularPattern(pattern) => copies(graph, id, pattern, place)?.collect(),
+        Node::LinearPattern(pattern) => {
+            let (count, [x, y, z]) = (graph.copies(id, pattern.count())?, pattern.step());
+            let step = [graph.number(x)?, graph.number(y)?, graph.number(z)?];
+            let mut out = Vec::new();
+            for k in 0..count {
+                // Each copy's move is k times the step, not a sum of steps, which rounds.
+                let moved = Affine::translation(step.map(|e| f64::from(k) * e));
+                let row = placements.moved(id, place.angle(), place.row, &moved)?;
+                out.push((pattern.operand(), Place { angle: 0, row }));
+            }
+            out
+        }
         Node::Transform(t) => {
             let row = placements.moved(id, place.angle(), place.row, &Affine::of(graph, t)?)?;
             vec![(t.operand(), Place { angle: 0, row })]

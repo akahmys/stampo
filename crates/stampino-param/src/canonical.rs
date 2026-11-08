@@ -18,8 +18,8 @@ use crate::error::{GraphError, Limit};
 use crate::graph::{Graph, NodeId};
 use crate::law::Law;
 use crate::node::{
-    CircularPattern, Cylinder, Difference, Extrusion, Intersection, MeridionalMap, Node, OnMap,
-    Profile, Revolution, Ruled, Scroll, Thickening, Tpms, TpmsKind, Transform, Union,
+    CircularPattern, Cylinder, Difference, Extrusion, Intersection, LinearPattern, MeridionalMap,
+    Node, OnMap, Profile, Revolution, Ruled, Scroll, Thickening, Tpms, TpmsKind, Transform, Union,
 };
 use crate::scalar::{Formula, Parameter, Value};
 use crate::template::Composite;
@@ -111,6 +111,10 @@ pub fn read_with(bytes: &[u8], limits: &ReadLimits) -> Result<(Graph, NodeId), G
             let copies = graph.copies(added, pattern.count())?;
             over(Limit::PatternCopies, copies, limits.pattern_copies)?;
         }
+        if let Node::LinearPattern(pattern) = graph.get(added)? {
+            let copies = graph.copies(added, pattern.count())?;
+            over(Limit::PatternCopies, copies, limits.pattern_copies)?;
+        }
         root = Ok(added);
     }
     Ok((graph, root?))
@@ -146,6 +150,7 @@ fn within(document: &Document, limits: &ReadLimits) -> Result<(), GraphError> {
             | Entry::Ruled { .. }
             | Entry::Thickening { .. }
             | Entry::CircularPattern { .. }
+            | Entry::LinearPattern { .. }
             | Entry::Parameter { .. }
             | Entry::Formula { .. }
             | Entry::Composite { .. }
@@ -182,6 +187,15 @@ fn composite(template: &str, parameters: Vec<u32>, root: u32) -> Node {
     let mut operands = ids(parameters);
     operands.push(NodeId::from_index(root));
     Node::Composite(Composite::new(template, operands))
+}
+
+/// A linear pattern read.
+fn linear(operand: u32, step: [ValueEntry; 3], count: ValueEntry) -> Node {
+    Node::LinearPattern(LinearPattern::new(
+        NodeId::from_index(operand),
+        step.map(value),
+        value(count),
+    ))
 }
 
 /// A curve read.
@@ -267,6 +281,7 @@ fn node(entry: Entry, id: NodeId) -> Result<Node, GraphError> {
         Entry::CircularPattern { operand, count } => {
             Node::CircularPattern(CircularPattern::of(at(operand), value(count)))
         }
+        Entry::LinearPattern { operand, step, count } => linear(operand, step, count),
     })
 }
 
@@ -314,6 +329,11 @@ enum Entry {
     },
     CircularPattern {
         operand: u32,
+        count: ValueEntry,
+    },
+    LinearPattern {
+        operand: u32,
+        step: [ValueEntry; 3],
         count: ValueEntry,
     },
     Transform {
@@ -535,6 +555,15 @@ impl Numbering<'_> {
         })
     }
 
+    fn linear(&self, p: &LinearPattern) -> Result<Entry, GraphError> {
+        let [x, y, z] = p.step();
+        Ok(Entry::LinearPattern {
+            operand: self.id(&p.operand())?,
+            step: [self.value(x)?, self.value(y)?, self.value(z)?],
+            count: self.value(p.count())?,
+        })
+    }
+
     fn transform(&self, t: &Transform) -> Result<Entry, GraphError> {
         let three = |v: [Value; 3]| -> Result<[ValueEntry; 3], GraphError> {
             let [x, y, z] = v;
@@ -625,6 +654,7 @@ fn entry(node: &Node, number: &BTreeMap<NodeId, u32>) -> Result<Entry, GraphErro
         Node::CircularPattern(p) => {
             Entry::CircularPattern { operand: n.id(&p.operand())?, count: n.value(p.count())? }
         }
+        Node::LinearPattern(p) => n.linear(p)?,
         Node::Law(l) => law_entry(l),
         Node::MeridionalMap(m) => Entry::MeridionalMap { meridian: n.id(&m.meridian())? },
         Node::OnMap(o) => Entry::OnMap { map: n.id(&o.map())?, curve: n.id(&o.curve())? },
@@ -645,7 +675,9 @@ mod tests {
     use crate::error::Requirement;
     use crate::graph::Graph;
     use crate::graph::NodeId;
-    use crate::node::{CircularPattern, Cylinder, Extrusion, Node, Revolution, Union};
+    use crate::node::{
+        CircularPattern, Cylinder, Extrusion, LinearPattern, Node, Revolution, Union,
+    };
 
     fn cylinder(radius: f64, z_min: f64, z_max: f64) -> Node {
         Node::Cylinder(Cylinder::new(radius, z_min, z_max))
@@ -856,6 +888,23 @@ mod tests {
                 "{limit:?}",
             );
         }
+        Ok(())
+    }
+
+    /// A linear pattern's copies are held to the limit a circular pattern's are: seven read
+    /// at seven, refused at six.
+    #[test]
+    fn a_linear_pattern_s_copies_are_held_to_the_limit() -> Result<(), GraphError> {
+        let mut graph = Graph::new();
+        let c = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 1.0)))?;
+        let root = graph.add(Node::LinearPattern(LinearPattern::new(c, [3.0, 0.0, 0.0], 7.0)))?;
+        let bytes = canonical(&graph, root)?;
+        let at = ReadLimits { pattern_copies: 7, ..ReadLimits::DEFAULT };
+        read_with(&bytes, &at)?;
+        assert_eq!(
+            read_with(&bytes, &ReadLimits { pattern_copies: 6, ..at }).err(),
+            Some(GraphError::OverLimit { limit: Limit::PatternCopies, found: 7, most: 6 }),
+        );
         Ok(())
     }
 

@@ -140,6 +140,12 @@ impl Affine {
         Ok(Self { q, t: three(t.translation())?, s: graph.number(t.scale())? })
     }
 
+    /// The move by `t`.
+    #[must_use]
+    pub const fn translation(t: [f64; 3]) -> Self {
+        Self { t, ..Self::IDENTITY }
+    }
+
     /// `self` · Rz(`angle`) · `other`: `other` first, then the turn by `angle` about z.
     #[must_use]
     pub fn then(&self, angle: f64, other: &Self) -> Self {

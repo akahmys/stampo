@@ -43,6 +43,8 @@ pub enum Node {
     Revolution(Revolution),
     /// Copies of another node's solid, turned about the z axis.
     CircularPattern(CircularPattern),
+    /// A solid's copies in a row, each moved one step on.
+    LinearPattern(LinearPattern),
     /// A plane NURBS curve.
     Curve(Curve),
     /// A scalar NURBS of a parameter, a law.
@@ -84,6 +86,7 @@ impl Node {
             Self::Extrusion(extrusion) => extrusion.check(id, number),
             Self::Revolution(revolution) => revolution.check(id),
             Self::CircularPattern(pattern) => pattern.check(id, number),
+            Self::LinearPattern(pattern) => pattern.check(id, number),
             Self::Transform(transform) => transform.check(id, number),
             Self::Parameter(parameter) => parameter.check(id),
             Self::Formula(formula) => formula.check(id),
@@ -121,6 +124,7 @@ impl Node {
             | Self::Difference(_)
             | Self::Intersection(_)
             | Self::Transform(_)
+            | Self::LinearPattern(_)
             | Self::Scroll(_)
             | Self::Tpms(_) => None,
         }
@@ -148,6 +152,7 @@ impl Node {
             | Self::Difference(_)
             | Self::Intersection(_)
             | Self::Transform(_)
+            | Self::LinearPattern(_)
             | Self::Scroll(_) => true,
             Self::Tpms(_) => false,
         }
@@ -167,6 +172,7 @@ impl Node {
             | Self::Difference(_)
             | Self::Intersection(_)
             | Self::Transform(_)
+            | Self::LinearPattern(_)
             | Self::Scroll(_)
             | Self::Tpms(_) => Kind::Solid,
             Self::Curve(_) => Kind::Curve,
@@ -186,7 +192,12 @@ impl Node {
             Self::Extrusion(Extrusion { profile: Profile::Curve(_), .. }) if place == 0 => {
                 Kind::Curve
             }
-            Self::CircularPattern(_) | Self::Tpms(_) | Self::Transform(_) if place == 0 => {
+            Self::CircularPattern(_)
+            | Self::LinearPattern(_)
+            | Self::Tpms(_)
+            | Self::Transform(_)
+                if place == 0 =>
+            {
                 Kind::Solid
             }
             Self::Scroll(s) => s.operand_kind(place),
@@ -199,6 +210,7 @@ impl Node {
             | Self::Parameter(_)
             | Self::Composite(_)
             | Self::Transform(_)
+            | Self::LinearPattern(_)
             | Self::Tpms(_) => Kind::Scalar,
             Self::Revolution(_) | Self::MeridionalMap(_) => Kind::Curve,
             Self::Ruled(_) => Kind::Path,
@@ -252,6 +264,7 @@ impl Node {
             | Self::Difference(_)
             | Self::Intersection(_)
             | Self::Transform(_)
+            | Self::LinearPattern(_)
             | Self::Scroll(_)
             | Self::Tpms(_) => return Ok(()),
             Self::Composite(composite) => {
@@ -292,6 +305,7 @@ impl Node {
             Self::Union(union) => union.operands().to_vec(),
             Self::CircularPattern(pattern) => pattern.operand.to_vec(),
             Self::Transform(transform) => transform.operand.to_vec(),
+            Self::LinearPattern(pattern) => pattern.operand.to_vec(),
             Self::MeridionalMap(map) => map.meridian.to_vec(),
             Self::OnMap(on) => on.operands.to_vec(),
             Self::Ruled(ruled) => ruled.operands.to_vec(),
@@ -322,6 +336,10 @@ impl Node {
             Self::Extrusion(e) => scalars(&[e.z_min, e.z_max]),
             Self::CircularPattern(p) => scalars(&[p.count]),
             Self::Transform(t) => scalars(&t.values()),
+            Self::LinearPattern(p) => {
+                let [x, y, z] = p.step;
+                scalars(&[x, y, z, p.count])
+            }
             Self::Thickening(t) => scalars(&[t.lipschitz]),
             Self::Scroll(s) => scalars(&[s.centre_z, s.from, s.to, s.lipschitz]),
             Self::Tpms(t) => scalars(&[t.period, t.thickness]),
@@ -1096,6 +1114,61 @@ impl Transform {
         {
             return Err(invalid("mirror", Requirement::Positive));
         }
+        check_operands(node, &self.operand)
+    }
+}
+
+/// `count` copies of its operand's solid in a row, the k-th moved by k times `step`. One copy
+/// is the operand itself.
+///
+/// Its values are checked, as they come to, when it is added to a [`Graph`](crate::Graph):
+/// the step finite and of a length above zero, the count a whole number, one or more.
+#[derive(Debug, Clone, PartialEq)]
+pub struct LinearPattern {
+    operand: [NodeId; 1],
+    step: [Value; 3],
+    count: Value,
+}
+
+impl LinearPattern {
+    /// As many copies of `operand` as `count` comes to, each `step` on from the one before,
+    /// not yet checked.
+    #[must_use]
+    pub fn new(operand: NodeId, step: [impl Into<Value>; 3], count: impl Into<Value>) -> Self {
+        Self { operand: [operand], step: step.map(Into::into), count: count.into() }
+    }
+
+    /// The node copied.
+    #[must_use]
+    pub const fn operand(&self) -> NodeId {
+        let [operand] = self.operand;
+        operand
+    }
+
+    /// One copy's move from the one before.
+    #[must_use]
+    pub const fn step(&self) -> [Value; 3] {
+        self.step
+    }
+
+    /// How many copies, as a value.
+    #[must_use]
+    pub const fn count(&self) -> Value {
+        self.count
+    }
+
+    fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
+        let invalid =
+            |requirement| GraphError::InvalidParameter { node, parameter: "step", requirement };
+        let [x, y, z] = self.step;
+        let [x, y, z] = [number(x)?, number(y)?, number(z)?];
+        if ![x, y, z].iter().all(|e| e.is_finite()) {
+            return Err(invalid(Requirement::Finite));
+        }
+        if x.hypot(y).hypot(z) <= 0.0 {
+            return Err(invalid(Requirement::Positive));
+        }
+        copies(node, number(self.count)?)?;
         check_operands(node, &self.operand)
     }
 }

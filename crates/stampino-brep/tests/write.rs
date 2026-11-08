@@ -19,8 +19,8 @@ mod common;
 use common::brep;
 use stampino_param::{
     CircularPattern, Curve, Cylinder, Difference, Extrusion, Graph, GraphError, Intersection, Law,
-    MeridionalMap, Node, NodeId, OnMap, Profile, Revolution, Ruled, Scroll, Template, Thickening,
-    Transform, Union, Value, instantiate,
+    LinearPattern, MeridionalMap, Node, NodeId, OnMap, Profile, Revolution, Ruled, Scroll,
+    Template, Thickening, Transform, Union, Value, instantiate,
 };
 
 /// m′ from ρ = 1.5 to 6 on a disc: ln 4.
@@ -1229,6 +1229,28 @@ fn a_mirror_reflects_a_solid() {
     assert_eq!(holes(&mesh), (0, 0), "the triangulation is open or turned over");
     let volume = signed_volume(&mesh);
     assert!((volume - 3.0).abs() < 1e-9, "volume {volume}");
+}
+
+/// A row of three cylinders of radius 1, 10 apart along x, is three solids, numbered c0 to
+/// c2 in their order, each one's vertices on its own circles about x = 0, 10 and 20.
+#[test]
+fn a_row_is_its_copies_moved_apart() {
+    let mut graph = Graph::new();
+    let c = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0))).unwrap();
+    let row = LinearPattern::new(c, [10.0, 0.0, 0.0], 3.0);
+    let root = graph.add(Node::LinearPattern(row)).unwrap();
+    let made = brep(&graph, root, Unit::Millimetre).unwrap();
+    assert_eq!(made.bodies().len(), 3);
+    let number = c.to_string().trim_start_matches('#').to_owned();
+    for k in 0..3_u32 {
+        let names: Vec<String> = (0..3).map(|f| format!("n{number}/c{k}/f{f}")).collect();
+        let at = usize::try_from(3 * k).unwrap();
+        assert_eq!(made.face_names()[at..at + 3], names[..], "copy {k}");
+        let a = 10.0 * f64::from(k);
+        for [x, y, z] in points(solid(&made, usize::try_from(k).unwrap())) {
+            assert!(((x - a).hypot(y) - 1.0).abs() < 1e-12, "copy {k}: ({x}, {y}, {z})");
+        }
+    }
 }
 
 /// One cylinder placed by two transforms is two solids, its copies numbered by place.

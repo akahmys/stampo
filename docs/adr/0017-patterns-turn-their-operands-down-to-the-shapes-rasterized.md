@@ -88,3 +88,19 @@ M3 built the placement above with a transform node.
    run in the dev profile (`scripts/audit/timed.py`, 2026-11-08).
 
 The human accepted this amendment on 2026-11-08.
+
+## Amendment (2026-11-08, the linear pattern)
+
+1. **One node, `LinearPattern`**, of one solid, a step and a count, copy k moved by k
+   times the step; a grid is a linear pattern of a linear pattern. A `GridPattern` was
+   rejected: it would double the node's handling for what nesting gives.
+2. **A copy is placed as a transform places it**, G · Rz(α) · T(k · step), each copy's row
+   in the table of the amendment above, taken in the copies' order in a B-rep's walk as in
+   evaluation's, so that copies number alike. The product k · step, not a sum of k steps:
+   six steps of 10.3 summed round to 61.8, where 6 × 10.3 is 61.800000000000004, so that a
+   sum would place copies apart from where k says.
+3. **The step's length is above zero**, so that each copy's row is its own and the rows'
+   limit bounds the copies; a reader holds the count to `ReadLimits::pattern_copies`, as a
+   circular pattern's.
+
+The human accepted this amendment on 2026-11-08.

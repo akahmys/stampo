@@ -81,6 +81,7 @@ pub(crate) fn shape_bounds(
         Node::Thickening(t) => thickening_box(graph, t)?,
         Node::Union(_)
         | Node::CircularPattern(_)
+        | Node::LinearPattern(_)
         | Node::Curve(_)
         | Node::Law(_)
         | Node::MeridionalMap(_)

@@ -328,6 +328,7 @@ pub(crate) fn shape_field<'g>(
         },
         Node::Union(_)
         | Node::CircularPattern(_)
+        | Node::LinearPattern(_)
         | Node::Curve(_)
         | Node::Law(_)
         | Node::MeridionalMap(_)

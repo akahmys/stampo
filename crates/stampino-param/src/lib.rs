@@ -21,9 +21,9 @@ pub use expr::{ExprError, ExprErrorKind, Expression};
 pub use graph::{Graph, NodeId};
 pub use law::Law;
 pub use node::{
-    CircularPattern, Cylinder, Difference, Extrusion, Intersection, Kind, MIN_PROFILE_VERTICES,
-    MeridionalMap, Node, OnMap, Profile, Revolution, Ruled, Scroll, Thickening, Tpms, TpmsKind,
-    Transform, Union,
+    CircularPattern, Cylinder, Difference, Extrusion, Intersection, Kind, LinearPattern,
+    MIN_PROFILE_VERTICES, MeridionalMap, Node, OnMap, Profile, Revolution, Ruled, Scroll,
+    Thickening, Tpms, TpmsKind, Transform, Union,
 };
 pub use represent::{Brepable, Representation, SdfOnly};
 pub use scalar::{Formula, MAX_OPERANDS, Parameter, Value};
