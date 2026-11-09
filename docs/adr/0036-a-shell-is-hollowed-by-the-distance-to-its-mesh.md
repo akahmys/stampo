@@ -1,6 +1,6 @@
 # ADR-0036: A shell is hollowed by the distance to its mesh
 
-- **Status**: Accepted
+- **Status**: Amended
 - **Date**: 2026-11-09
 
 ## Context
@@ -51,3 +51,49 @@ The human decided (2026-11-09), each the proposal put:
   shapes the solid reaches holds.
 - The thickness is scaled with the shell's placement.
 - A shell has no B-rep (ADR-0013, ADR-0035).
+
+## Amendment (2026-11-10, the shell's Hermite data)
+
+Planned and approved by the human (2026-11-09), the second unit of Hermite data for M4's
+nodes, after the blend's (ADR-0035, amended). `EvalError::NoHermite` is gone.
+
+- **The outer surface is the solid's.** Where d ≥ −t/2 a crossing's value, gradient and
+  group are the solid's own; its fraction is the wall's, the solid's φ there.
+- **The inner surface's normal from its foot, (iv).** The human chose it over (i), the
+  direction from the mesh's nearest point q, which carries the mesh's error into every
+  normal. q is projected onto the solid's surface by four
+  Newton steps on the solid's own φ and gradient, then moved along the surface towards the
+  point p's foot, each move followed by as many steps, up to 20 and until a move would
+  turn p − s by less than 10⁻¹²; the normal is p − s, s the foot reached, where it lies
+  within 10⁻⁶ rad of the surface's normal at s, and p − q otherwise, as at a concave edge,
+  whose foot is an edge the moves do not settle on, or where the solid's gradient is none,
+  a field found numerically, or zero (the review of 2026-11-09, its #8).
+- **Its own group.** The inner surface's crossings are named `shell<node>:inner` after the
+  shell's path, as the human chose: the solid has no face there.
+- **The mesh kept.** Evaluation keeps the shell's mesh where Hermite data is asked for, as
+  a TPMS's sheet, and the wall's sources reuse the inner flags its values found, one
+  search for each voxel (the review's #10).
+
+The human removed two further conditions on a foot (2026-11-10), each measured never to
+decide one: that it lie within half a voxel of the mesh's nearest point's distance, and
+that |φ| there be below 10⁻⁹. Neither changed a normal among 30 shells at a voxel of 0.25:
+an L, a cross and a step of boxes, a box less a cylinder, two cylinders and a slab 2.6
+thick, at three moves off the lattice and t = 1, and the slab, the L and the hole at
+t = 1.25 and 2. The 0.179 rad that had first called for the former was the test's
+before its normals were checked only where the exact one is steady.
+
+Measured as it was written (2026-11-10, `tests/hermite_shell.rs`), against the exact
+distance e by its closed form at a voxel of 0.25 and t = 1, each solid moved off the
+lattice:
+
+- A cylinder of radius 5, 8 high: outer crossings within 10⁻⁶ of the exact wall's
+  fraction and normal; inner normals within 3.65e-8 rad.
+- The L of two boxes, 6 high: inner crossings within 0.09 of e = −t, the mesh's error;
+  inner normals within 0.0590 rad where the exact gradient turns less than 0.05 within
+  that error either way; the plan's 0.0768 was at lattice points. Within that error of a
+  crease, where the offsets of a concave edge and a face meet, a crossing may lie on
+  either side and take either side's normal, up to 90° off at the place it was found.
+
+The point field clamps the wall to the band at each step as the grid does. Since clamping
+commutes with every join at the band and wider (ADR-0035), no value at the root changes
+without it: a break removing it is not caught, and none is kept.

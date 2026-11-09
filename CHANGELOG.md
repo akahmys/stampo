@@ -12,10 +12,9 @@ M4 adds the blend (ADR-0035) and the shell (ADR-0036), which break a user:
   type `BlendOperation`: a `match` naming every kind of node needs an arm for each. A graph
   holding one is not read by an earlier stampino, which refuses its kind by name; the
   format stays 3.
-- `stampino::EvalError` has the variant `NoHermite`, Hermite data asked of a graph holding
-  a shell: a `match` naming every error needs an arm.
 - A blend's Hermite data names its rolling ball's crossings in a group of the blend's own,
-  `blend<node>:fillet` after its path, a group name no earlier stampino gave.
+  `blend<node>:fillet` after its path, and a shell's its inner surface's,
+  `shell<node>:inner`: group names no earlier stampino gave.
 
 ## 0.4.0 (2026-11-09)
 

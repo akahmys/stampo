@@ -20,9 +20,10 @@ use brodo::tree::Coord;
 use stampino_param::{Graph, NodeId};
 
 use crate::error::EvalError;
-use crate::point::{Decided, Pointwise};
-use crate::scalar::Scalar;
+use crate::point::{Decided, Decider, Pointwise};
+use crate::scalar::{Dual, Scalar};
 use crate::settings::Settings;
+use crate::shell::Hollow;
 use crate::{ShapeField, Sheets};
 
 /// Hermite data asked for: the root's field at any point, and the bisection's steps.
@@ -187,10 +188,9 @@ impl Asked<'_> {
         let no_normal = EvalError::NoNormal { node: decider.node, at: v, axis };
         let fraction = <f32 as Scalar>::from_f64(mid);
         let Decided::Shape(field, placement) = decider.by else {
-            // A blend's rolling ball: its gradient, which is no unit where the operands'
-            // gradients are not at right angles, made one, its own face (ADR-0035).
-            let normal = pointing(value.gradient, axis, inside).ok_or(no_normal)?;
-            let name = format!("{}blend{}:fillet", decider.path, decider.node);
+            let (normal, name) =
+                self.own_face(&decider, value.gradient, at(mid), (axis, inside))?;
+            let normal = normal.ok_or(no_normal)?;
             return Ok(Found { fraction, normal, group: (decider.place, 0), name });
         };
         let local = placement.invert(at(mid));
@@ -208,6 +208,115 @@ impl Asked<'_> {
         let name = format!("{}{kind}{}:{}", decider.path, decider.node, face.name);
         Ok(Found { fraction, normal, group: (decider.place, face.ordinal), name })
     }
+}
+
+impl Asked<'_> {
+    /// The normal and group name of a crossing at `p` a blend's rolling ball or a shell's
+    /// inner surface decides, a face of their own: the blend's gradient, which is no unit
+    /// where the operands' gradients are not at right angles, made one (ADR-0035); the
+    /// shell's direction into its cavity (ADR-0036). The normal is none where it points the
+    /// wrong way along the edge `axis` whose lower end is `inside` or not.
+    fn own_face(
+        &self,
+        decider: &Decider<'_, '_>,
+        gradient: [f64; 3],
+        p: [f64; 3],
+        (axis, inside): (usize, bool),
+    ) -> Result<(Option<[f32; 3]>, String), EvalError> {
+        Ok(match decider.by {
+            Decided::Inner(hollow, solid) => {
+                let away = self.inner_normal(hollow, solid, p)?;
+                let name = format!("{}shell{}:inner", decider.path, decider.node);
+                (away.and_then(|g| pointing(g, axis, inside)), name)
+            }
+            Decided::Fillet | Decided::Shape(..) => {
+                let name = format!("{}blend{}:fillet", decider.path, decider.node);
+                (pointing(gradient, axis, inside), name)
+            }
+        })
+    }
+
+    /// A shell's inner surface's normal at `p`, pointing into its cavity: the direction to
+    /// `p` from its foot on the solid's surface, the place `solid` among the steps, found
+    /// from the mesh's nearest point by projecting onto the surface and moving along it,
+    /// where that direction then lies within `ALIGNED` of the surface's normal there; the
+    /// direction from the mesh's nearest point otherwise, as at a concave edge, whose foot
+    /// the move does not reach, or where the solid's gradient is none or zero (ADR-0036,
+    /// amended). None where `p` has no nearest point within the search's reach.
+    fn inner_normal(
+        &self,
+        hollow: &Hollow,
+        solid: usize,
+        p: [f64; 3],
+    ) -> Result<Option<[f64; 3]>, EvalError> {
+        let (_, Some(q)) = hollow.nearest.nearest(p, hollow.reach) else {
+            return Ok(None);
+        };
+        let mesh = Ok(Some(sub(p, q)));
+        // Newton's steps onto the surface; none where the solid's gradient is none, a field
+        // found numerically, or zero.
+        let project = |mut s: [f64; 3]| -> Result<Option<([f64; 3], Dual)>, EvalError> {
+            let mut g = self.field.step_dual(solid, s)?;
+            for _ in 0..PROJECTIONS {
+                let length = dot(g.gradient, g.gradient);
+                if !(length > 0.0 && length.is_finite()) {
+                    return Ok(None);
+                }
+                s = [0, 1, 2].map(|k| s[k] - g.value * g.gradient[k] / length);
+                g = self.field.step_dual(solid, s)?;
+            }
+            Ok(Some((s, g)))
+        };
+        let Some((mut s, mut foot)) = project(q)? else {
+            return mesh;
+        };
+        for _ in 0..MOVES {
+            let w = sub(p, s);
+            let outward = unit(foot.gradient);
+            let along = dot(w, outward);
+            let tangent = [0, 1, 2].map(|k| w[k] - along * outward[k]);
+            // Settled: a move would not turn p − s by more than its rounding.
+            if dot(tangent, tangent) <= SETTLED * SETTLED * dot(w, w) {
+                break;
+            }
+            let Some(moved) = project([0, 1, 2].map(|k| s[k] + tangent[k]))? else {
+                return mesh;
+            };
+            (s, foot) = moved;
+        }
+        let aligned = angle(sub(p, s), unit(foot.gradient).map(|c| -c)) < ALIGNED;
+        if aligned { Ok(Some(sub(p, s))) } else { mesh }
+    }
+}
+
+/// Newton's steps projecting a point onto a shell's solid's surface, and the moves along it
+/// towards a point's foot, each followed by as many: on `tests/hermite_shell.rs`'s cylinder,
+/// of radius 5 hollowed to 1 at a voxel of 0.25, the normal came within 3.65e-8 rad of the
+/// exact one (2026-11-10, ADR-0036, amended).
+const PROJECTIONS: usize = 4;
+const MOVES: usize = 20;
+/// How near the surface's normal at a foot the direction from it to the point must lie for
+/// the foot to be taken.
+const ALIGNED: f64 = 1e-6;
+/// The moves stop once the next would move the foot by less than this part of its distance
+/// from the point.
+const SETTLED: f64 = 1e-12;
+
+fn sub(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
+    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
+}
+
+fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
+    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+}
+
+fn unit(v: [f64; 3]) -> [f64; 3] {
+    let length = dot(v, v).sqrt();
+    v.map(|c| c / length)
+}
+
+fn angle(a: [f64; 3], b: [f64; 3]) -> f64 {
+    dot(unit(a), unit(b)).clamp(-1.0, 1.0).acos()
 }
 
 /// The steps of the central differences giving a numerical field's gradient, in voxels, the

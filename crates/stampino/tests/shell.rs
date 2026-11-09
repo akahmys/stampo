@@ -206,17 +206,24 @@ fn a_shell_s_inner_surface_is_its_own_source() -> Result<(), BoxError> {
     Ok(())
 }
 
-/// Hermite data is not made for a shell yet (ADR-0036).
+/// A shell's Hermite data is made (`tests/hermite_shell.rs` checks it), and asking for it
+/// leaves the SDF as it is, bit for bit at every voxel (ADR-0036).
 #[test]
-fn a_shell_has_no_hermite_data_yet() -> Result<(), BoxError> {
+fn asking_for_a_shell_s_hermite_data_leaves_its_sdf() -> Result<(), BoxError> {
     let mut graph = Graph::new();
     let cylinder = graph.add(Node::Cylinder(Cylinder::new(5.0, 0.0, 10.0)))?;
     let root = graph.add(Node::Shell(Shell::new(cylinder, 1.0)))?;
-    let refused = evaluate(&graph, root, &settings()?.with_hermite(160)?);
-    assert!(
-        matches!(refused, Err(EvalError::NoHermite { node }) if node == root),
-        "the shell's Hermite data: {refused:?}"
-    );
+    let plain = evaluate(&graph, root, &settings()?)?;
+    let asked = evaluate(&graph, root, &settings()?.with_hermite(160)?)?;
+    assert!(asked.hermite.is_some(), "no Hermite data");
+    for z in -8..48 {
+        for y in -28..28 {
+            for x in -28..28 {
+                let (a, b) = (plain.grid.value_at([x, y, z])?, asked.grid.value_at([x, y, z])?);
+                assert_eq!(a.to_bits(), b.to_bits(), "{:?}: {b} instead of {a}", [x, y, z]);
+            }
+        }
+    }
     Ok(())
 }
 

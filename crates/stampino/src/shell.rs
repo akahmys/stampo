@@ -12,13 +12,14 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use brodo::grid::Grid;
-use brodo::topology::Location;
+use brodo::topology::{Location, Topology};
 
 use crate::Sdf;
 use crate::error::EvalError;
-use crate::layers::{Edit, LEAF_EDGE, Layers, Sources, Tag, to_f32};
+use crate::layers::{Edit, LEAF_EDGE, LEAF_VOXELS, Layers, Sources, Tag, to_f32};
 use crate::mesh::{surface_nets, world};
 use crate::offset::{Nearest, grown};
+use crate::scalar::{Dual, Scalar};
 use crate::settings::Settings;
 
 /// `solid` hollowed to a wall `thickness` thick, in world units. Where the inner surface
@@ -35,24 +36,13 @@ pub(crate) fn hollow(
     thickness: f64,
     settings: &Settings,
     tag: Tag,
-) -> Result<Layers, EvalError> {
+    keep: bool,
+) -> Result<(Layers, Option<Hollow>), EvalError> {
     let Layers { sdf: grid, sources } = solid;
     let sdf = Sdf { grid, meta: settings.meta(BTreeMap::new())?, hermite: None };
     let band = settings.band_width();
     let reach = thickness + band;
-    let mut edits =
-        grown(sdf.grid.topology(), reach, settings.voxel_size(), false, settings.max_regions())?;
-    let split: BTreeSet<_> =
-        edits.iter().filter_map(|e| if let Edit::Split(o) = e { Some(*o) } else { None }).collect();
-    let t = sdf.grid.topology();
-    for n in t.tile_numbers() {
-        let o = t.tile(n)?.1;
-        if !split.contains(&o) {
-            // A tile is split to its leaf, which is then removed, as a difference does.
-            edits.push(Edit::Split(o));
-            edits.push(Edit::Deactivate(o));
-        }
-    }
+    let edits = cavity(sdf.grid.topology(), reach, settings)?;
     let nearest = Nearest::new(surface_nets(&sdf)?, LEAF_EDGE as f64 * settings.voxel_size());
     let solid = &sdf.grid;
     let signed = |v: [i32; 3]| -> Result<f64, EvalError> {
@@ -61,32 +51,103 @@ pub(crate) fn hollow(
     };
     let mut out = Layers { sdf: solid.clone(), sources: sources.clone() };
     out.edit(&edits)?;
+    // Each leaf's voxels the inner surface decides, by its origin, found as its values are,
+    // so that the sources need no second search.
+    let inners = std::sync::Mutex::new(BTreeMap::new());
     out.sdf.par_update_leaves(|t, n, values| -> Result<(), EvalError> {
-        for (v, value) in t.leaf_voxels(n)?.zip(values.iter_mut()) {
+        let mut by_inner = [false; LEAF_VOXELS];
+        for ((v, value), inner) in t.leaf_voxels(n)?.zip(values.iter_mut()).zip(&mut by_inner) {
             let phi = f64::from(solid.value_at(v)?);
             let wall = if phi >= 0.0 {
                 phi
             } else {
                 let d = signed(v)?;
+                *inner = d < -0.5 * thickness;
                 d.max(-d - thickness)
             };
             *value = to_f32(wall.clamp(-band, band));
         }
+        let mut held = inners.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        held.insert(t.leaf_origin(n)?, by_inner);
         Ok(())
     })?;
+    let inners = inners.into_inner().unwrap_or_else(std::sync::PoisonError::into_inner);
     let inner = |v| -> Result<bool, EvalError> { Ok(signed(v)? < -0.5 * thickness) };
     if let (Sources::On(numbers), Sources::On(kept), Tag::On(number)) =
         (&mut out.sources, &sources, tag)
     {
         numbers.par_update_leaves(|t, n, values| -> Result<(), EvalError> {
-            for (v, value) in t.leaf_voxels(n)?.zip(values.iter_mut()) {
-                *value = if inner(v)? { number } else { kept.value_at(v)? };
+            let by_inner = inners.get(&t.leaf_origin(n)?).ok_or(EvalError::SourcesApart)?;
+            for ((v, value), inner) in t.leaf_voxels(n)?.zip(values.iter_mut()).zip(by_inner) {
+                *value = if *inner { number } else { kept.value_at(v)? };
             }
             Ok(())
         })?;
     }
     prune(&mut out, band, &inner, tag)?;
-    Ok(out)
+    let kept = Hollow { nearest, reach, thickness };
+    Ok((out, keep.then_some(kept)))
+}
+
+/// The edits that make the wall's regions leaves, those within `reach` of the solid's
+/// leaves, and leave its tiles farther in, the cavity, to the background.
+fn cavity(t: &Topology, reach: f64, settings: &Settings) -> Result<Vec<Edit>, EvalError> {
+    let mut edits = grown(t, reach, settings.voxel_size(), false, settings.max_regions())?;
+    let split: BTreeSet<_> =
+        edits.iter().filter_map(|e| if let Edit::Split(o) = e { Some(*o) } else { None }).collect();
+    for n in t.tile_numbers() {
+        let o = t.tile(n)?.1;
+        if !split.contains(&o) {
+            // A tile is split to its leaf, which is then removed, as a difference does.
+            edits.push(Edit::Split(o));
+            edits.push(Edit::Deactivate(o));
+        }
+    }
+    Ok(edits)
+}
+
+/// A shell's solid's surface as meshed, kept for its field at any point (ADR-0036).
+pub(crate) struct Hollow {
+    /// The mesh's nearest point.
+    pub(crate) nearest: Nearest,
+    /// How far the search reaches: the thickness and the band.
+    pub(crate) reach: f64,
+    /// The wall's thickness, in world units.
+    pub(crate) thickness: f64,
+}
+
+impl Hollow {
+    /// The shell's value at `p` from its solid's there, `solid`, as the grid takes it: the
+    /// solid's outside it, max(d, −d − t) inside, d the distance to the mesh made negative;
+    /// and whether the inner surface decides it, d below −t/2.
+    pub(crate) fn wall(&self, solid: f64, p: [f64; 3]) -> (f64, bool) {
+        if solid >= 0.0 {
+            return (solid, false);
+        }
+        let d = -self.nearest.distance(p, self.reach);
+        (d.max(-d - self.thickness), d < -0.5 * self.thickness)
+    }
+
+    /// The term deciding the shell at `p`, for a crossing's normal and group: the solid's
+    /// own, value and gradient, outside it and where d is above −t/2, the outer surface
+    /// being the solid's; the inner surface's, −d − t, its gradient the direction from the
+    /// mesh's nearest point, where d is below. [`Hollow::wall`] gives the value crossings
+    /// are found by.
+    pub(crate) fn dual(&self, solid: Dual, p: [f64; 3]) -> Result<(Dual, bool), EvalError> {
+        if solid.value >= 0.0 {
+            return Ok((solid, false));
+        }
+        let (distance, foot) = self.nearest.nearest(p, self.reach);
+        let d = -distance;
+        if d >= -0.5 * self.thickness {
+            return Ok((solid, false));
+        }
+        let Some(q) = foot.filter(|_| distance > 0.0) else {
+            return Ok((Dual::from_f64(-d - self.thickness), true));
+        };
+        let away = [0, 1, 2].map(|k| (p[k] - q[k]) / distance);
+        Ok((Dual { value: -d - self.thickness, gradient: away }, true))
+    }
 }
 
 /// Every leaf holding no voxel within the band made a tile inside, the wall's, or left to

@@ -293,7 +293,7 @@ caching, comparison and differentiation.
 | Voxels | an f32 narrow-band SDF written to brodo's SDF convention, version 2 (its `docs/formats.md` §5, ADR-0016): the band ±`band` voxels (3 by default), with tiles; the transform takes voxel `i` to its corner, i·h, and it is sampled at its centre, the image of i + ½, (i + ½)·h in world coordinates; values are world distances clamped to ±`band`·h, inside tiles −`band`·h, the background +`band`·h; the free pair `brodo.sdf.version` = `2` names the convention |
 | Narrow band | each leaf-sized region is classified by the distance φ(c) at its centre c and the distance R from c to its farthest sample: φ(c) ≤ −(band·h + R) is a tile inside, φ(c) ≥ band·h + R the background, anything else a leaf. It holds for any φ that changes no faster than the distance (a true SDF) (ADR-0016); a thickening's φ, which may change up to its declared Lipschitz constant L times as fast, is classified with L·R in place of R (ADR-0028) |
 | Booleans | min / max per leaf; the operation consumes its first operand and joins the other's leaves and tiles into it. A union makes a leaf where the first holds the background, splits its tile where the other has a leaf, and makes a tile where it holds the background. A difference, max(a, −b), leaves the first's background as it is, splits its tile where the other has a leaf, and leaves to the background a tile of it where the other has a tile (split, then the leaf removed). An intersection, max(a, b), leaves to the background a leaf or a tile of the first where the other holds the background, every value being clamped to the background's, splits its tile where the other has a leaf, and keeps it where the other has a tile. A voxel's source is the operand whose value decides it, the first on a tie. Operands hold leaves and leaf-sized tiles only; a larger tile is a typed error naming it. A blend (`Blend`) is a union, a difference or an intersection joined by the rolling ball of a radius r, finite and positive: the union max(r, min(a, b)) − \|(max(r − a, 0), max(r − b, 0))\|, the difference and the intersection of negated values the same, each computed in f64 from the operands' `f32` and clamped to the band; its topology and sources are its hard Boolean's. It differs from the hard Boolean only where both operands lie within r, so clamping commutes with it at any band of at least r: a graph holding blends is evaluated at a band of max(band, ⌈r·s/h⌉ for each blend placed at scale s), counted against the budget, and narrowed to the band at the root, every value clamped and a leaf holding no voxel within it made a tile or left to the background. No region is classified by a blend's value at its centre, so no Lipschitz constant is declared for it (ADR-0035). A blend has no B-rep (§4.3); its Hermite data is §5.4's |
-| Shells | a shell (`Shell`) hollows a solid to a closed wall of a thickness t, finite and positive, scaled with its placement: outside the solid its value is the solid's φ, inside max(d, −d − t), d the signed distance to the solid's zero set as `surface_nets` meshes it (`offset`'s search), so that the wall is t thick where φ is no distance inside, a union's seam among them, within about 0.35 of a voxel where the mesh cuts a sharp edge. The regions within t and the band of the solid's leaves are made leaves, its tiles farther in, split and removed, are the cavity, and a leaf holding no voxel within the band is made a tile or left to the background. Its source is the solid's where d ≥ −t/2, its own past it; its inner surface's regions are counted against the budget as the box of the shapes the solid reaches; it has no openings, no B-rep (§4.3) and no Hermite data yet (ADR-0036) |
+| Shells | a shell (`Shell`) hollows a solid to a closed wall of a thickness t, finite and positive, scaled with its placement: outside the solid its value is the solid's φ, inside max(d, −d − t), d the signed distance to the solid's zero set as `surface_nets` meshes it (`offset`'s search), so that the wall is t thick where φ is no distance inside, a union's seam among them, within about 0.35 of a voxel where the mesh cuts a sharp edge. The regions within t and the band of the solid's leaves are made leaves, its tiles farther in, split and removed, are the cavity, and a leaf holding no voxel within the band is made a tile or left to the background. Its source is the solid's where d ≥ −t/2, its own past it; its inner surface's regions are counted against the budget as the box of the shapes the solid reaches; it has no openings and no B-rep (§4.3), and its Hermite data is §5.4's (ADR-0036, amended) |
 | Offset and smoothing | `offset(&sdf, r, max_regions)`, on an SDF, not a node: its values are the distance to the input's zero set less r, clamped to the band. Within the input's band that distance is φ as evaluated; past it, the distance to the zero set's `surface_nets` mesh, the nearest of its triangles binned in cubes of a leaf, signed by φ. First every leaf-sized region within \|r\| and the band of a leaf is made a leaf, the background's for r > 0, the tiles' for r < 0; last, a leaf holding no voxel within the band is made a tile inside or left to the background. The result keeps no graph hash and no Hermite data. Where the offset joins or parts surfaces, its values are not its own distance; so `closing` (r, then −r) and `opening` (−r, then r) take every value of the second offset from the first's mesh. Evaluation and the Booleans redistance nothing (ADR-0032) |
 | Implicit functions and lattices | rasterized into the narrow band; a TPMS sheet of thickness T is the distance to the `surface_nets` mesh of its field's zero set, less T/2 (ADR-0033): the field scaled by k√3 is rasterized with a leaf at every leaf-sized region of the box of its solid's regions grown by the band, T/2 and a leaf, meshed, and the sheet valued by the mesh's distance at each of the solid's leaves and tiles, then taken as the larger with the solid's; the box is counted against the budget before anything is allocated, from the boxes of the shapes the solid reaches; a lattice's beams are binned per leaf first, then processed leaf by leaf |
 | Parametric surface → SDF | the closest point found numerically, then the thickness distribution applied |
@@ -349,7 +349,8 @@ from the shapes exactly, for every shape and join.
   centre, bit for bit. A TPMS's sheet is valued from its mid-surface's mesh, which
   evaluation keeps where Hermite data is asked for, its search through cubes of half the
   sheet's reach; the evaluator takes the larger of the solid and that same distance less
-  T/2.
+  T/2. A shell's solid's mesh is kept so too, and the evaluator takes its wall from it as
+  §5.1 has it.
 - Point v lies at the corner of voxel v, v·h. A leaf point is inside where φ < 0 there; a
   tile's sign is its value's, the background's outside.
 - On each edge a leaf point owns whose ends' signs differ, the crossing is found by
@@ -371,7 +372,13 @@ from the shapes exactly, for every shape and join.
   to the surface f = 0 less T/2: the unit direction to the crossing from the surface's
   nearest point, found from the mesh's nearest point by projecting onto f = 0 and moving
   along it; its face's normal, the direction from the mesh's nearest point, is the
-  fallback.
+  fallback. A shell's outer surface, where d ≥ −t/2, is its solid's, value, gradient and
+  group. Its inner surface's normal points into the cavity, from the point's foot on the
+  solid's surface: the mesh's nearest point projected onto it by Newton's steps on the
+  solid's own φ and gradient and moved along it until settled, taken where the direction
+  lies within 10⁻⁶ rad of the surface's normal there; the direction from the mesh's
+  nearest point otherwise, as at a concave edge or where the solid's gradient is none
+  (ADR-0036, amended).
 - The group is the deciding face, named by the path to its shape and the face: a
   composite as its template and node, a pattern's copy, circular or linear, as `copy k of`
   its node, a
@@ -388,7 +395,9 @@ from the shapes exactly, for every shape and join.
   the crossing: its group is the blend's own, `blend<node>:fillet` after its path, and its
   normal the blend's gradient, which is a unit only where the operands' gradients are at
   right angles, made one, its direction alone checked, with no face to fall back to
-  (ADR-0035, amended); elsewhere a blend decides as its hard Boolean does. A shape
+  (ADR-0035, amended); elsewhere a blend decides as its hard Boolean does. A shell's inner
+  surface's crossings, where d < −t/2, are in a group of its own, `shell<node>:inner`
+  after its path (ADR-0036, amended). A shape
   reached by several paths
   takes the first a depth-first walk finds, operands in order; the walk keeps one path, cut
   back and extended as it goes, and a copy for each shape alone. Groups are numbered from 1

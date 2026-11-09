@@ -16,9 +16,10 @@ use crate::csg;
 use crate::error::EvalError;
 use crate::scalar::{Dual, Scalar};
 use crate::settings::Settings;
+use crate::shell::Hollow;
 use crate::tpms::SheetField;
 use crate::transform::Placement;
-use crate::{Instance, Place, Placements, ShapeField, Sheets, parts, shape_field, uses};
+use crate::{Instance, Kept, Place, Placements, ShapeField, Sheets, parts, shape_field, uses};
 
 /// One instance's part in the field, its parts by their places among the steps.
 enum Step<'g> {
@@ -34,6 +35,9 @@ enum Step<'g> {
     /// The two blended by an operation and the rolling ball of a radius, in world units, and
     /// the blend's path from the root (ADR-0035).
     Blend(BlendOperation, f64, [usize; 2], String),
+    /// A shell of the solid at its place: the solid's value outside it, the wall's from the
+    /// solid's surface as meshed inside, and the shell's path from the root (ADR-0036).
+    Shell(usize, Box<Hollow>, String),
 }
 
 impl Step<'_> {
@@ -108,6 +112,9 @@ pub(crate) enum Decided<'p, 'g> {
     Shape(&'p ShapeField<'g>, Placement),
     /// A blend's rolling ball, both its operands within the radius (ADR-0035).
     Fillet,
+    /// A shell's inner surface: its solid's surface as meshed, and its solid's place
+    /// (ADR-0036).
+    Inner(&'p Hollow, usize),
 }
 
 impl<'g> Pointwise<'g> {
@@ -144,11 +151,10 @@ impl<'g> Pointwise<'g> {
                 | Node::LinearPattern(_)
                 | Node::Composite(_)
                 | Node::Transform(_) => Step::Union(joined),
-                Node::Tpms(_) => {
-                    let sheet = sheets.remove(&(id, place)).map(|field| (field, path));
-                    cut(&mut steps, id, joined, sheet)
+                Node::Tpms(_) | Node::Shell(_) => {
+                    let kept = sheets.remove(&(id, place));
+                    meshed(&mut steps, (id, node), joined, kept, path)?
                 }
-                Node::Shell(_) => return Err(EvalError::NoHermite { node: id }),
                 Node::Difference(_) | Node::Intersection(_) | Node::Blend(_) => {
                     Step::pair(graph, (id, node), &joined, (placement.scale(), path))?
                 }
@@ -190,8 +196,12 @@ impl<'g> Pointwise<'g> {
             let wide = <f32 as Scalar>::from_f64(wide);
             <f32 as Scalar>::from_f64(joined).clamp(-wide, wide)
         };
+        let wall = |hollow: &Hollow, solid: f32| {
+            let (w, inner) = hollow.wall(f64::from(solid), p);
+            Ok((<f32 as Scalar>::from_f64(w.clamp(-wide, wide)), inner))
+        };
         let band = <f32 as Scalar>::from_f64(band);
-        Ok(self.join(clamped, blend)?.0.clamp(-band, band))
+        Ok(self.join(clamped, blend, wall)?.0.clamp(-band, band))
     }
 
     /// The field at `p`, unclamped.
@@ -199,20 +209,24 @@ impl<'g> Pointwise<'g> {
         let shape = |field: &ShapeField<'g>, placement: Placement| {
             Ok(placement.scale() * field.at(placement.invert(p))?)
         };
-        Ok(self.join(shape, csg::blended)?.0)
+        Ok(self.join(shape, csg::blended, |hollow: &Hollow, solid| Ok(hollow.wall(solid, p)))?.0)
+    }
+
+    /// The value and gradient of the step at `place` alone at `p`: a shell's solid's, where
+    /// its inner surface's normal is found (ADR-0036).
+    pub(crate) fn step_dual(&self, place: usize, p: [f64; 3]) -> Result<Dual, EvalError> {
+        let dual = |h: &Hollow, s| h.dual(s, p);
+        let values = self.values(|f, g| dual_at(f, g, p), csg::blended, dual, place + 1)?;
+        Ok(values.get(place).ok_or(GraphError::UnknownNode(self.root))?.0)
     }
 
     /// The field at `p` with its gradient, of the term the joins chose, and the shape whose
     /// term it is. A field found numerically has no gradient here: NaN, so that it is never
     /// taken for one.
     pub(crate) fn decided(&self, p: [f64; 3]) -> Result<(Dual, Decider<'_, 'g>), EvalError> {
-        let shape = |field: &ShapeField<'g>, placement: Placement| {
-            let local = field.dual(placement.invert(p))?;
-            // ∇(s · φ ∘ G⁻¹) = Q ∇φ, G = s · Q · (·) + t.
-            let value = placement.scale() * local.value;
-            Ok(Dual { value, gradient: placement.direction(local.gradient) })
-        };
-        let (value, place) = self.join(shape, csg::blended)?;
+        let shape = |field: &ShapeField<'g>, placement: Placement| dual_at(field, placement, p);
+        let (value, place) =
+            self.join(shape, csg::blended, |hollow: &Hollow, solid| hollow.dual(solid, p))?;
         let decider = match self.steps.get(place) {
             Some((node, Step::Shape(field, placement, path))) => {
                 let by = Decided::Shape(field, **placement);
@@ -220,6 +234,10 @@ impl<'g> Pointwise<'g> {
             }
             Some((node, Step::Blend(.., path))) => {
                 Decider { place, node: *node, by: Decided::Fillet, path }
+            }
+            Some((node, Step::Shell(solid, hollow, path))) => {
+                let by = Decided::Inner(hollow, *solid);
+                Decider { place, node: *node, by, path }
             }
             _ => return Err(GraphError::UnknownNode(self.root).into()),
         };
@@ -236,9 +254,24 @@ impl<'g> Pointwise<'g> {
         &self,
         shape: impl Fn(&ShapeField<'g>, Placement) -> Result<T, EvalError>,
         blend: impl Fn(BlendOperation, T, T, f64) -> T,
+        wall: impl Fn(&Hollow, T) -> Result<(T, bool), EvalError>,
     ) -> Result<(T, usize), EvalError> {
-        let mut values: Vec<(T, usize)> = Vec::with_capacity(self.steps.len());
-        for (k, (id, step)) in self.steps.iter().enumerate() {
+        let values = self.values(shape, blend, wall, self.steps.len())?;
+        Ok(values.last().copied().ok_or(GraphError::UnknownNode(self.root))?)
+    }
+
+    /// The first `steps` steps' values, as [`Pointwise::join`] takes them, and the place
+    /// deciding each; a shell's its inner surface where `wall` says so, its solid's
+    /// otherwise.
+    fn values<T: Scalar>(
+        &self,
+        shape: impl Fn(&ShapeField<'g>, Placement) -> Result<T, EvalError>,
+        blend: impl Fn(BlendOperation, T, T, f64) -> T,
+        wall: impl Fn(&Hollow, T) -> Result<(T, bool), EvalError>,
+        steps: usize,
+    ) -> Result<Vec<(T, usize)>, EvalError> {
+        let mut values: Vec<(T, usize)> = Vec::with_capacity(steps);
+        for (k, (id, step)) in self.steps.iter().enumerate().take(steps) {
             let at = |k: &usize| values.get(*k).copied().ok_or(GraphError::UnknownNode(*id));
             let value = match step {
                 Step::Shape(field, placement, _) => (shape(field, **placement)?, k),
@@ -275,11 +308,46 @@ impl<'g> Pointwise<'g> {
                     };
                     (blend(*operation, a, b, *r), decides)
                 }
+                Step::Shell(solid, hollow, _) => {
+                    let (s, by) = at(solid)?;
+                    let (w, inner) = wall(hollow, s)?;
+                    (w, if inner { k } else { by })
+                }
             };
             values.push(value);
         }
-        Ok(values.last().copied().ok_or(GraphError::UnknownNode(self.root))?)
+        Ok(values)
     }
+}
+
+/// `field` placed by `placement` at `p`, with its gradient: ∇(s · φ ∘ G⁻¹) = Q ∇φ,
+/// G = s · Q · (·) + t.
+fn dual_at(field: &ShapeField<'_>, placement: Placement, p: [f64; 3]) -> Result<Dual, EvalError> {
+    let local = field.dual(placement.invert(p))?;
+    let value = placement.scale() * local.value;
+    Ok(Dual { value, gradient: placement.direction(local.gradient) })
+}
+
+/// A TPMS's or a shell's step, the node `id`, of its parts, from what evaluation `kept` of
+/// its mesh.
+fn meshed<'g>(
+    steps: &mut Vec<(NodeId, Step<'g>)>,
+    (id, node): (NodeId, &Node),
+    parts: Vec<usize>,
+    kept: Option<Kept>,
+    path: String,
+) -> Result<Step<'g>, EvalError> {
+    if let Node::Tpms(_) = node {
+        let sheet = match kept {
+            Some(Kept::Sheet(field)) => Some((field, path)),
+            Some(Kept::Hollow(_)) | None => None,
+        };
+        return Ok(cut(steps, id, parts, sheet));
+    }
+    let (Some(Kept::Hollow(hollow)), &[solid]) = (kept, &parts[..]) else {
+        return Err(GraphError::UnknownNode(id).into());
+    };
+    Ok(Step::Shell(solid, hollow, path))
 }
 
 /// A TPMS's step, its body at the one place in `parts`: the larger of the body and its
@@ -365,7 +433,7 @@ mod tests {
     use stampino_param::{
         Blend, BlendOperation, CircularPattern, Composite, Curve, Cylinder, Difference, Extrusion,
         Graph, Intersection, Law, MeridionalMap, Node, NodeId, OnMap, Parameter, Profile,
-        Revolution, Ruled, Scroll, Thickening, Tpms, TpmsKind, Transform, Union, Value,
+        Revolution, Ruled, Scroll, Shell, Thickening, Tpms, TpmsKind, Transform, Union, Value,
     };
 
     use super::Pointwise;
@@ -460,6 +528,31 @@ mod tests {
         roots.push(graph.add(Node::Transform(Transform::new(inner).scaled(1.5)))?);
         let beside = graph.add(Node::Cylinder(Cylinder::new(1.0, -2.0, 0.5)))?;
         roots.push(graph.add(Node::Union(Union::new(vec![beside, inner])))?);
+        for root in roots {
+            assert!(matches_the_grid(&graph, root, 0.5)? > 1000, "node {root}");
+        }
+        Ok(())
+    }
+
+    /// Shells of a cylinder and of a union with a seam, one scaled and one blended, so that
+    /// their walls come from their meshes, and a blend's band widens them (ADR-0036).
+    #[test]
+    fn shells_match_the_grid() -> Result<(), BoxError> {
+        let mut graph = Graph::new();
+        let cylinder = graph.add(Node::Cylinder(Cylinder::new(3.0, 0.0, 6.0)))?;
+        let block =
+            graph.add(Node::Extrusion(Extrusion::new(square([2.0, 1.0], 2.5), 1.0, 4.0)))?;
+        let union = graph.add(Node::Union(Union::new(vec![cylinder, block])))?;
+        let mut roots = Vec::new();
+        for solid in [cylinder, union] {
+            roots.push(graph.add(Node::Shell(Shell::new(solid, 1.0)))?);
+        }
+        // A wall thicker than twice the band, whose values the band clamps.
+        let thick = graph.add(Node::Shell(Shell::new(cylinder, 4.0)))?;
+        roots.push(graph.add(Node::Transform(Transform::new(roots[0]).scaled(1.5)))?);
+        let blend = Blend::new(BlendOperation::Union, roots[1], cylinder, 2.0);
+        roots.push(graph.add(Node::Blend(blend))?);
+        roots.push(thick);
         for root in roots {
             assert!(matches_the_grid(&graph, root, 0.5)? > 1000, "node {root}");
         }

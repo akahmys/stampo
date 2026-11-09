@@ -9,14 +9,20 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: a blend's Hermite data (ADR-0035, amended): its rolling ball's crossings in
-  its own group, `blend<node>:fillet`, their normal its gradient made a unit; the point
-  field clamped as the grids, bit for bit. Q13's pairs joined three ways cross within
-  10⁻⁶ of the closed form's fraction and normal; 6 breaks each fail their test.
+- **Done**: a shell's Hermite data (ADR-0036, amended): its outer surface the solid's,
+  its inner surface's crossings in its own group, `shell<node>:inner`, their normal from
+  the foot on the solid's surface, the mesh's direction where none is found;
+  `EvalError::NoHermite` gone. The review's #8 and #10 with it: no projection along a
+  gradient none or zero, one mesh search for each voxel. A hollowed cylinder crosses
+  within 10⁻⁶ of the closed form outside and its inner normals within 3.65e-8 rad, the L's
+  within 0.0590 where the exact one is steady; 7 breaks each fail their test.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  M4's shell's Hermite data, its plan to the human, its normals measured first.
-  The unresolved problems below are watched, not worked.
+  M4's retrospective (PLANNING.md §7), taking in the review of 2026-11-09; then units for
+  its defects in the order agreed, #2, #1, #4, #9, #5, #3; M4's acceptance; then a review
+  of the whole, code, documents and rules, which goes past the review's items to a
+  verification of the project of its own, its method planned and approved first (the
+  owner, 2026-11-09). The unresolved problems below are watched, not worked.
 - **brodo** (checked 2026-11-09, tags and crates.io again at the retrospective): 1.0.0 from crates.io, `brodo = "1"`, Cargo.lock holding
   it; its tag v1.0.0, commit `64806c8`, the crate's `src` the tag's (`diff -r`). Its 1.1.0,
   tag `711cf5b`, on crates.io since 2026-11-08, adds without breaking (its CHANGELOG 1.1.0:
@@ -60,11 +66,13 @@ History is in git.
   - Check passing without checking: Q13's `check.tcl` read a name `blend` had failed to
     remake as its earlier shape; `unset` before and `isdraw` after now tell a refusal.
   - Procedure redone: Q13's timed run given its arguments as one word in zsh, refused.
-  - Claims corrected: ADR-0035's √2 classification and band + ⌈k/h⌉, by the blend's unit.
-  - Claim corrected: the shell's probe measured the mesh inside alone; outside it cut edges.
+  - Claims corrected: ADR-0035's √2 and band + ⌈k/h⌉; the shell probe's mesh, inside
+    alone; the shell's inner normals, 0.0768 at lattice points, 0.0590 at crossings.
+  - Checks never deciding: a shell foot's nearness and |φ|, in no case among 30 shells,
+    removed; the review's #8 fix stopped the moves at 10⁻⁶, its test caught it.
   - Check passing without checking: a shell's cylinder too small to hold a tile past the
     inner surface; a larger one found such tiles removed without a split (`InTile`).
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 
@@ -167,7 +175,8 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
 - [x] Smooth union, difference and intersection, of a given radius: `Node::Blend`, the
       round join, its operands at max(band, ⌈r·s/h⌉) voxels (ADR-0035, amended)
 - [x] A blend's Hermite data: its field at a point, bit for bit the grid's (ADR-0035)
-- [ ] A shell's Hermite data
+- [x] A shell's Hermite data: its inner surface's normal from its foot on the solid's
+      surface (ADR-0036, amended)
 - [x] A shell node: the solid hollowed to a given wall, closed (ADR-0036)
 - [ ] Fillets on the SDF by the smooth joins; no B-rep for either in M4 (Q17)
 - [ ] **Accepted when** a blended and hollowed part is written as SDF and STL, its STEP

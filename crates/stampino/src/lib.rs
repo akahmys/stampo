@@ -79,7 +79,16 @@ pub(crate) use field::{Face, ShapeField, shape_field};
 pub(crate) use instance::{Instance, Place, parts, uses};
 
 /// Each TPMS instance's sheet field, kept from evaluation for Hermite data (ADR-0020).
-pub(crate) type Sheets = BTreeMap<Instance, tpms::SheetField>;
+pub(crate) type Sheets = BTreeMap<Instance, Kept>;
+
+/// What evaluation keeps of an instance's mesh for Hermite data: a TPMS's sheet, or a
+/// shell's surface (ADR-0036).
+pub(crate) enum Kept {
+    /// A TPMS's sheet's field.
+    Sheet(tpms::SheetField),
+    /// A shell's solid's surface, meshed.
+    Hollow(Box<shell::Hollow>),
+}
 
 /// An SDF evaluated, and its metadata.
 #[derive(Debug, Clone)]
@@ -206,23 +215,64 @@ fn joined_layers(
                 let parts = parts(graph, id, node, place, &mut placements)?;
                 made.joined(id, csg::Boolean::of(graph, node, placement.scale())?, parts)?
             }
-            Node::Tpms(t) => {
-                let body = made.handed((t.body(), place))?;
-                let sheet = (sheet(graph, t)?, place.angle());
-                let (cut, field) = tpms::cut(id, body, sheet, settings, tag)?;
-                if let (Some(sheets), Some(field)) = (sheets.as_deref_mut(), field) {
-                    sheets.insert((id, place), field);
-                }
-                cut
-            }
-            Node::Shell(s) => {
-                let thickness = placement.scale() * graph.number(s.thickness())?;
-                shell::hollow(made.handed((s.operand(), place))?, thickness, settings, tag)?
+            Node::Tpms(_) | Node::Shell(_) => {
+                let at = (id, place, placement.scale());
+                meshed(graph, node, at, &mut made, (settings, tag), sheets.as_deref_mut())?
             }
         };
         made.grids.insert((id, place), grid);
     }
     Ok((made.handed((root, Place::ROOT))?, table, placements))
+}
+
+/// A TPMS's or a shell's grid, the node `node` at the instance and scale `at`, from its
+/// operand's in `made`; its mesh kept in `sheets` where they are asked for.
+fn meshed(
+    graph: &Graph,
+    node: &Node,
+    (id, place, scale): (NodeId, Place, f64),
+    made: &mut Made,
+    (settings, tag): (&Settings, Tag),
+    sheets: Option<&mut Sheets>,
+) -> Result<Layers, EvalError> {
+    let (grid, kept) = match node {
+        Node::Tpms(t) => {
+            let body = made.handed((t.body(), place))?;
+            let (cut, field) =
+                tpms::cut(id, body, (sheet(graph, t)?, place.angle()), settings, tag)?;
+            (cut, field.map(Kept::Sheet))
+        }
+        Node::Shell(s) => {
+            let thickness = scale * graph.number(s.thickness())?;
+            let solid = made.handed((s.operand(), place))?;
+            let (wall, hollow) = shell::hollow(solid, thickness, settings, tag, sheets.is_some())?;
+            (wall, hollow.map(|h| Kept::Hollow(Box::new(h))))
+        }
+        Node::Cylinder(_)
+        | Node::Union(_)
+        | Node::Extrusion(_)
+        | Node::Revolution(_)
+        | Node::CircularPattern(_)
+        | Node::LinearPattern(_)
+        | Node::Curve(_)
+        | Node::Law(_)
+        | Node::MeridionalMap(_)
+        | Node::OnMap(_)
+        | Node::Ruled(_)
+        | Node::Thickening(_)
+        | Node::Parameter(_)
+        | Node::Formula(_)
+        | Node::Composite(_)
+        | Node::Difference(_)
+        | Node::Intersection(_)
+        | Node::Transform(_)
+        | Node::Scroll(_)
+        | Node::Blend(_) => return Err(EvalError::NotASolid { node: id }),
+    };
+    if let (Some(sheets), Some(kept)) = (sheets, kept) {
+        sheets.insert((id, place), kept);
+    }
+    Ok(grid)
 }
 
 /// The grids made so far, and each instance's users left.
