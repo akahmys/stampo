@@ -117,9 +117,23 @@ fn blend<T: Scalar>(
     }
     let u = u.clamp(knot(p)?, knot(n + 1)?.max(knot(p)?));
     // After: the last span k in p..=n, knots[k] < knots[k + 1], with knots[k] ≤ u. Before:
-    // the first with u ≤ knots[k + 1].
-    let mut k = p;
-    for j in p..=n {
+    // the first with u ≤ knots[k + 1]. Found by halving the knots, which never decrease:
+    // the last knot no greater than u, or the first end no less, is the span when it has a
+    // length; else, at a knot repeated, the walk below finds it (ADR-0024, M3's review).
+    let positive = |j: usize| -> Result<bool, EvalError> { Ok(knot(j)? < knot(j + 1)?) };
+    let ends = spline.knots.get(p..=n + 1).ok_or(EvalError::InvalidCurve)?;
+    let halved = match side {
+        Side::After => {
+            let j = p + ends.partition_point(|k| *k <= u).saturating_sub(1).min(n - p);
+            (positive(j)? && knot(j)? <= u).then_some(j)
+        }
+        Side::Before => {
+            let j = p + ends.get(1..).unwrap_or(&[]).partition_point(|k| *k < u);
+            (j <= n && positive(j)? && u <= knot(j + 1)?).then_some(j)
+        }
+    };
+    let mut k = halved.unwrap_or(p);
+    for j in (p..=n).filter(|_| halved.is_none()) {
         if knot(j)? < knot(j + 1)? {
             match side {
                 Side::After if knot(j)? <= u => k = j,
@@ -528,10 +542,63 @@ fn golden(
 mod tests {
     use stampino_param::Curve;
 
-    use super::point;
+    use super::{Side, blend, point, rows};
 
     /// A point's distance from where it should be: the rounding of a few operations.
     const TOLERANCE: f64 = 1e-12;
+
+    /// The span de Boor's blends take, found by walking every knot, as before the halving
+    /// (ADR-0024, M3's review): the last span of positive length starting no later than
+    /// `u` (`After`), or the first ending no earlier (`Before`).
+    fn walked(knots: &[f64], p: usize, n: usize, u: f64, side: Side) -> usize {
+        let mut k = p;
+        for j in p..=n {
+            if knots[j] < knots[j + 1] {
+                match side {
+                    Side::After if knots[j] <= u => k = j,
+                    Side::Before if u <= knots[j + 1] => return j,
+                    Side::After | Side::Before => {}
+                }
+            }
+        }
+        k
+    }
+
+    /// The halved span is the walked one, at every knot, between knots and past the ends,
+    /// on either side, for curves of knots repeated inside, at its ends, and not at all: a
+    /// span one off blends another span's points, a point elsewhere on the curve.
+    #[test]
+    fn a_span_found_by_halving_is_the_one_walked_to() -> Result<(), crate::EvalError> {
+        let curves = [
+            Curve::circle([0.0, 0.0], 1.0),
+            Curve::polyline((0..40).map(|k| [f64::from(k), f64::from(k % 3)]).collect()),
+            Curve::new(
+                3,
+                vec![0.0, 0.0, 0.0, 0.0, 0.5, 0.5, 0.5, 1.0, 2.0, 2.0, 2.0, 2.0],
+                vec![[0.0, 0.0]; 8],
+                vec![1.0; 8],
+            ),
+        ];
+        let mut checked = 0;
+        for curve in &curves {
+            let knots = curve.knots();
+            let p = usize::try_from(curve.degree()).unwrap_or(0);
+            let n = curve.points().len() - 1;
+            let mut us: Vec<f64> = knots.to_vec();
+            us.extend(knots.windows(2).map(|w| 0.5 * (w[0] + w[1])));
+            us.extend([knots[0] - 1.0, knots[knots.len() - 1] + 1.0]);
+            for u in us {
+                for side in [Side::After, Side::Before] {
+                    let clamped = u.clamp(knots[p], knots[n + 1]);
+                    let (k, _) = blend::<f64>(&rows(curve), u, side, 0, &mut Vec::new())?;
+                    assert_eq!(k, walked(knots, p, n, clamped, side), "u {u}, {side:?}");
+                    checked += 1;
+                }
+            }
+        }
+        assert!(checked > 200, "{checked} spans checked");
+        Ok(())
+    }
 
     #[test]
     fn a_circle_s_points_lie_on_it() -> Result<(), crate::EvalError> {

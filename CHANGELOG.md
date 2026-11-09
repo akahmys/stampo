@@ -33,6 +33,10 @@ break a user too:
   stampino, which refuses its kind by name; the format stays 3.
 - `stampino::EvalError` has the variants `TooManyPlacements` and `TransformedSheet`: a
   `match` naming every error needs an arm for each.
+- A curve of more than 256 control points is refused by `read` as
+  `GraphError::OverLimit` of the new `Limit::CurvePoints` (ADR-0024, M3's review), where
+  100 000 were read before; `ReadLimits` has the field `curve_points`, so a `ReadLimits`
+  written out whole needs it.
 - A revolution's curve may meet the axis along one run of its spans (ADR-0012, amended
   2026-11-09), as `primitives::sphere`'s does: a graph holding one is not read by an
   earlier stampino. `stampino_param::GraphError` has the variant `ProfileOnAxis`, for a curve

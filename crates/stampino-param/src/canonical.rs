@@ -70,15 +70,23 @@ pub struct ReadLimits {
     pub nodes: usize,
     /// The most vertices in one profile.
     pub profile_vertices: usize,
-    /// The most copies in one circular pattern.
+    /// The most copies in one circular or linear pattern.
     pub pattern_copies: u32,
+    /// The most control points in one curve: the nearest point of a curve profile is
+    /// searched over all its spans at each point evaluated (ADR-0024, M3's review).
+    pub curve_points: usize,
 }
 
 impl ReadLimits {
     /// What [`read`] takes: 16 MiB, 100 000 nodes, 100 000 vertices a profile, 10 000
-    /// copies a pattern.
-    pub const DEFAULT: Self =
-        Self { bytes: 16 << 20, nodes: 100_000, profile_vertices: 100_000, pattern_copies: 10_000 };
+    /// copies a pattern, 256 control points a curve.
+    pub const DEFAULT: Self = Self {
+        bytes: 16 << 20,
+        nodes: 100_000,
+        profile_vertices: 100_000,
+        pattern_copies: 10_000,
+        curve_points: 256,
+    };
 }
 
 impl Default for ReadLimits {
@@ -137,6 +145,7 @@ fn within(document: &Document, limits: &ReadLimits) -> Result<(), GraphError> {
                 for count in [knots.len(), points.len(), weights.len()] {
                     over(Limit::ProfileVertices, count, limits.profile_vertices)?;
                 }
+                over(Limit::CurvePoints, points.len(), limits.curve_points)?;
             }
             Entry::Law { knots, values, weights, .. } => {
                 for count in [knots.len(), values.len(), weights.len()] {
@@ -872,8 +881,13 @@ mod tests {
     fn each_limit_takes_its_most_and_refuses_one_more() -> Result<(), GraphError> {
         let bytes = three_nodes()?;
         let size = u64::try_from(bytes.len()).unwrap_or(u64::MAX);
-        let at =
-            ReadLimits { bytes: bytes.len(), nodes: 3, profile_vertices: 4, pattern_copies: 7 };
+        let at = ReadLimits {
+            bytes: bytes.len(),
+            nodes: 3,
+            profile_vertices: 4,
+            pattern_copies: 7,
+            curve_points: 0,
+        };
         read_with(&bytes, &at)?;
         let cases = [
             (ReadLimits { bytes: bytes.len() - 1, ..at }, Limit::Bytes, size, size - 1),
@@ -888,6 +902,27 @@ mod tests {
                 "{limit:?}",
             );
         }
+        Ok(())
+    }
+
+    /// A curve of 256 control points, the default's most, is read; one of 257 is refused
+    /// before its node is built, a polyline either way, its points along a circle.
+    #[test]
+    fn a_curve_s_points_are_held_to_the_limit() -> Result<(), GraphError> {
+        let curve = |n: u32| -> Result<Vec<u8>, GraphError> {
+            let points = (0..n)
+                .map(|k| f64::from(k) * core::f64::consts::TAU / f64::from(n))
+                .map(|a| [10.0 + a.cos(), a.sin()])
+                .chain([[11.0, 0.0]])
+                .collect();
+            let mut graph = Graph::new();
+            let root = graph.add(Node::Curve(crate::curve::Curve::polyline(points)))?;
+            canonical(&graph, root)
+        };
+        read(&curve(255)?)?;
+        let refused = read(&curve(256)?).err();
+        let over = GraphError::OverLimit { limit: Limit::CurvePoints, found: 257, most: 256 };
+        assert_eq!(refused, Some(over));
         Ok(())
     }
 

@@ -174,6 +174,41 @@ refusals are stampino's own invariants broken, recorded so, and wrapped with no 
 would name a node that is not the cause and which no input could test. Its test: 2³² − 1
 taken, 2³² refused; the bound one off, it failed.
 
+## Amendment (2026-11-09, M3's review)
+
+Before 0.4.0 the passes were applied to what M3 added, the intersection, the transform, the
+linear pattern and a curve meeting the axis, each graph written canonically and read back,
+then evaluated at 1 mm, with Hermite data, and written as a B-rep, in the workspace's dev
+profile by `scripts/audit/timed.py`, each run stopped at 60 s. The human decided:
+
+- A curve profile's evaluation grew as its points squared: a revolution of one of 100
+  points in 1.06 s, 400 in 15.0 s, 1000 past 60 s, where a graph read held 99 999, about
+  days; each point of the curve was found by walking its knots to its span. The span is
+  found by halving the knots (400 points in 2.1 s), and a curve has at most 256 control
+  points (`ReadLimits::curve_points`, `Limit::CurvePoints`): 256 in 1.18 s, 2.26 s meeting
+  the axis, 52 s so with Hermite data, since its nearest point is still searched over all
+  its spans.
+- A pattern's copies were joined one after another, each join going over all that was
+  joined before: 1000 copies in 1.78 s holding 269 MB, 4000 in 15.3 s and 1.10 GB, the 10 000
+  a graph read holds past 60 s and 2.32 GB. Joined in pairs, then pairs of pairs, in their
+  order, 10 000 took 5.88 s and 910 MB, and every output of M1's parts, M3's bracket and
+  overlapping patterns kept its bytes, the SDF's, its Hermite data's and each voxel's
+  source. The limit of copies stays. Making each copy only as it is joined as well held
+  227 MB, 683 MB less, but no test could fail on it within the gate's 2 GB, and it was left
+  out.
+- A curve's B-rep takes about 17 ms a face (998 faces in 17.2 s, 1998 in 34.8 s), about 19
+  minutes at the 2¹⁶ faces a B-rep holds, not measured there: recorded and kept, as W6's
+  writing was.
+- A solid moved past what a coordinate holds, 10³⁰⁰, is refused by the SDF, its band past
+  brodo's voxel coordinates, but written as a B-rep, its coordinates meaningless: it costs
+  nothing, and is recorded, not prevented.
+
+Measured and not a finding: a transform's scale of 10³⁰⁰ or 10⁻³⁰⁰, nested scales past a
+float, moves of 10¹⁰ to 10³⁰⁰ and steps of 10¹⁰ and 10³⁰⁰ were refused or made nothing within
+1 ms; a grid of 10⁸ copies was refused by the placements' limit in 0.54 s holding 483 MB;
+intersections far apart or past the budget, at once; a curve meeting the axis checked in
+29 ms at 99 999 points; M3 added no dependency.
+
 ## Consequences
 
 Once accepted: ROADMAP.md's milestones carry the item, and option c's check, if chosen,

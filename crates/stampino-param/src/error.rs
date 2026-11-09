@@ -47,8 +47,10 @@ pub enum Limit {
     Nodes,
     /// The vertices of one profile.
     ProfileVertices,
-    /// The copies of one circular pattern.
+    /// The copies of one circular or linear pattern.
     PatternCopies,
+    /// The control points of one curve.
+    CurvePoints,
 }
 
 /// A failure to build a shape graph.
