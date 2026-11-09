@@ -20,7 +20,7 @@ use brodo::tree::Coord;
 use stampino_param::{Graph, NodeId};
 
 use crate::error::EvalError;
-use crate::point::Pointwise;
+use crate::point::{Decided, Pointwise};
 use crate::scalar::Scalar;
 use crate::settings::Settings;
 use crate::{ShapeField, Sheets};
@@ -185,21 +185,28 @@ impl Asked<'_> {
         let mid = 0.5 * (lo + hi);
         let (value, decider) = self.field.decided(at(mid))?;
         let no_normal = EvalError::NoNormal { node: decider.node, at: v, axis };
-        let local = decider.placement.invert(at(mid));
-        let (kind, face) = decider.field.face(local)?.ok_or(no_normal.clone())?;
+        let fraction = <f32 as Scalar>::from_f64(mid);
+        let Decided::Shape(field, placement) = decider.by else {
+            // A blend's rolling ball: its gradient, which is no unit where the operands'
+            // gradients are not at right angles, made one, its own face (ADR-0035).
+            let normal = pointing(value.gradient, axis, inside).ok_or(no_normal)?;
+            let name = format!("{}blend{}:fillet", decider.path, decider.node);
+            return Ok(Found { fraction, normal, group: (decider.place, 0), name });
+        };
+        let local = placement.invert(at(mid));
+        let (kind, face) = field.face(local)?.ok_or(no_normal.clone())?;
         let mut normal = unit_along(value.gradient, axis, inside)
-            .or_else(|| unit_along(decider.placement.direction(face.normal), axis, inside));
+            .or_else(|| unit_along(placement.direction(face.normal), axis, inside));
         // A field found numerically has its gradient by central differences (ADR-0020).
-        for step in DIFFERENCE_STEPS.iter().filter(|_| decider.field.numeric()) {
+        for step in DIFFERENCE_STEPS.iter().filter(|_| field.numeric()) {
             if normal.is_none() {
-                let g = differences(decider.field, local, step * h)?;
-                normal = pointing(decider.placement.direction(g), axis, inside);
+                let g = differences(field, local, step * h)?;
+                normal = pointing(placement.direction(g), axis, inside);
             }
         }
         let normal = normal.ok_or(no_normal)?;
         let name = format!("{}{kind}{}:{}", decider.path, decider.node, face.name);
-        let (fraction, group) = (<f32 as Scalar>::from_f64(mid), (decider.place, face.ordinal));
-        Ok(Found { fraction, normal, group, name })
+        Ok(Found { fraction, normal, group: (decider.place, face.ordinal), name })
     }
 }
 

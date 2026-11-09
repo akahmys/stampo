@@ -10,8 +10,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use stampino_param::{Graph, GraphError, Node, NodeId};
+use stampino_param::{BlendOperation, Graph, GraphError, Node, NodeId};
 
+use crate::csg;
 use crate::error::EvalError;
 use crate::scalar::{Dual, Scalar};
 use crate::settings::Settings;
@@ -30,16 +31,50 @@ enum Step<'g> {
     /// The larger of the two: an intersection's operands, in their order, or a TPMS's body
     /// and its sheet, as `csg::difference` takes the sheet's negation out of the body.
     Larger([usize; 2]),
+    /// The two blended by an operation and the rolling ball of a radius, in world units, and
+    /// the blend's path from the root (ADR-0035).
+    Blend(BlendOperation, f64, [usize; 2], String),
 }
 
 impl Step<'_> {
-    /// The step of a difference or an intersection `node`, of its two parts.
-    fn pair(node: &Node, parts: [usize; 2]) -> Self {
-        if matches!(node, Node::Difference(_)) {
-            Self::Difference(parts)
-        } else {
-            Self::Larger(parts)
-        }
+    /// The step of a difference, an intersection or a blend, the node `id`, of its two
+    /// parts; a blend's radius scaled by its placement's `scale`, and its `path`.
+    fn pair(
+        graph: &Graph,
+        (id, node): (NodeId, &Node),
+        parts: &[usize],
+        (scale, path): (f64, String),
+    ) -> Result<Self, EvalError> {
+        let &[a, b] = parts else {
+            return Err(GraphError::UnknownNode(id).into());
+        };
+        Ok(match node {
+            Node::Difference(_) => Self::Difference([a, b]),
+            Node::Blend(blend) => {
+                let r = scale * graph.number(blend.radius())?;
+                Self::Blend(blend.operation(), r, [a, b], path)
+            }
+            Node::Intersection(_)
+            | Node::Cylinder(_)
+            | Node::Union(_)
+            | Node::Extrusion(_)
+            | Node::Revolution(_)
+            | Node::CircularPattern(_)
+            | Node::LinearPattern(_)
+            | Node::Curve(_)
+            | Node::Law(_)
+            | Node::MeridionalMap(_)
+            | Node::OnMap(_)
+            | Node::Ruled(_)
+            | Node::Thickening(_)
+            | Node::Parameter(_)
+            | Node::Formula(_)
+            | Node::Composite(_)
+            | Node::Transform(_)
+            | Node::Scroll(_)
+            | Node::Tpms(_)
+            | Node::Shell(_) => Self::Larger([a, b]),
+        })
     }
 }
 
@@ -49,21 +84,30 @@ pub(crate) struct Pointwise<'g> {
     steps: Vec<(NodeId, Step<'g>)>,
     /// The root.
     root: NodeId,
+    /// The band the grids were evaluated at, a blend's operands' (ADR-0035), in world units.
+    #[cfg_attr(not(test), expect(dead_code, reason = "read by `sampled`, a test's"))]
+    wide: f64,
 }
 
-/// The shape whose term decides the field at a point.
+/// The shape or the blend whose term decides the field at a point.
 pub(crate) struct Decider<'p, 'g> {
     /// Its place among the steps, the order its groups are numbered in.
     pub(crate) place: usize,
     /// Its node.
     pub(crate) node: NodeId,
-    /// Its field.
-    pub(crate) field: &'p ShapeField<'g>,
-    /// Where it is placed.
-    pub(crate) placement: Placement,
+    /// What it is.
+    pub(crate) by: Decided<'p, 'g>,
     /// Its path from the root: a composite as its template and node, a pattern's copy as
     /// its number and node, a transform as its node, each followed by `/` (ADR-0020).
     pub(crate) path: &'p str,
+}
+
+/// What decides the field at a point.
+pub(crate) enum Decided<'p, 'g> {
+    /// A shape's face: its field, and where it is placed.
+    Shape(&'p ShapeField<'g>, Placement),
+    /// A blend's rolling ball, both its operands within the radius (ADR-0035).
+    Fillet,
 }
 
 impl<'g> Pointwise<'g> {
@@ -92,6 +136,8 @@ impl<'g> Pointwise<'g> {
             let joined: Vec<usize> = joined
                 .map(|p| places.get(&p).copied().ok_or(GraphError::UnknownNode(p.0)))
                 .collect::<Result<_, _>>()?;
+            let path = paths.remove(&(id, place)).unwrap_or_default();
+            let placement = placements.placement(id, place)?;
             let step = match node {
                 Node::Union(_)
                 | Node::CircularPattern(_)
@@ -99,16 +145,12 @@ impl<'g> Pointwise<'g> {
                 | Node::Composite(_)
                 | Node::Transform(_) => Step::Union(joined),
                 Node::Tpms(_) => {
-                    let path = paths.remove(&(id, place)).unwrap_or_default();
                     let sheet = sheets.remove(&(id, place)).map(|field| (field, path));
                     cut(&mut steps, id, joined, sheet)
                 }
-                Node::Blend(_) | Node::Shell(_) => return Err(EvalError::NoHermite { node: id }),
-                Node::Difference(_) | Node::Intersection(_) => {
-                    let [a, b] = joined[..] else {
-                        return Err(GraphError::UnknownNode(id).into());
-                    };
-                    Step::pair(node, [a, b])
+                Node::Shell(_) => return Err(EvalError::NoHermite { node: id }),
+                Node::Difference(_) | Node::Intersection(_) | Node::Blend(_) => {
+                    Step::pair(graph, (id, node), &joined, (placement.scale(), path))?
                 }
                 Node::Cylinder(_)
                 | Node::Extrusion(_)
@@ -122,56 +164,78 @@ impl<'g> Pointwise<'g> {
                 | Node::Ruled(_)
                 | Node::Parameter(_)
                 | Node::Formula(_) => {
-                    let path = paths.remove(&(id, place)).unwrap_or_default();
-                    let placement = Box::new(placements.placement(id, place)?);
-                    Step::Shape(shape_field(graph, id, node)?, placement, path)
+                    Step::Shape(shape_field(graph, id, node)?, Box::new(placement), path)
                 }
             };
             places.insert((id, place), steps.len());
             steps.push((id, step));
         }
-        Ok(Self { steps, root })
+        let wide = crate::band::widened(graph, root, settings)?.band_width();
+        Ok(Self { steps, root, wide })
     }
 
-    /// The field at `p`, each shape's value clamped to `band` and rounded to `f32`, as the
-    /// grids hold it: the SDF's value where `p` is a voxel's centre.
+    /// The field at `p` as the grids hold it, the SDF's value where `p` is a voxel's centre:
+    /// each shape's value clamped to the band they were evaluated at and rounded to `f32`, a
+    /// blend's taken in `f64` from its operands' `f32` and clamped so too, the root's
+    /// clamped to `band`.
     #[cfg(test)]
     pub(crate) fn sampled(&self, p: [f64; 3], band: f64) -> Result<f32, EvalError> {
+        let wide = self.wide;
         let clamped = |field: &ShapeField<'g>, placement: Placement| {
             let d = placement.scale() * field.at(placement.invert(p))?;
-            Ok(<f32 as Scalar>::from_f64(d.clamp(-band, band)))
+            Ok(<f32 as Scalar>::from_f64(d.clamp(-wide, wide)))
         };
-        Ok(self.join(clamped)?.0)
+        let blend = |operation, a: f32, b: f32, r| {
+            let joined = csg::blended(operation, f64::from(a), f64::from(b), r);
+            let wide = <f32 as Scalar>::from_f64(wide);
+            <f32 as Scalar>::from_f64(joined).clamp(-wide, wide)
+        };
+        let band = <f32 as Scalar>::from_f64(band);
+        Ok(self.join(clamped, blend)?.0.clamp(-band, band))
     }
 
     /// The field at `p`, unclamped.
     pub(crate) fn phi(&self, p: [f64; 3]) -> Result<f64, EvalError> {
-        Ok(self.join(|field, placement| Ok(placement.scale() * field.at(placement.invert(p))?))?.0)
+        let shape = |field: &ShapeField<'g>, placement: Placement| {
+            Ok(placement.scale() * field.at(placement.invert(p))?)
+        };
+        Ok(self.join(shape, csg::blended)?.0)
     }
 
     /// The field at `p` with its gradient, of the term the joins chose, and the shape whose
     /// term it is. A field found numerically has no gradient here: NaN, so that it is never
     /// taken for one.
     pub(crate) fn decided(&self, p: [f64; 3]) -> Result<(Dual, Decider<'_, 'g>), EvalError> {
-        let (value, place) = self.join(|field, placement| {
+        let shape = |field: &ShapeField<'g>, placement: Placement| {
             let local = field.dual(placement.invert(p))?;
             // ∇(s · φ ∘ G⁻¹) = Q ∇φ, G = s · Q · (·) + t.
             let value = placement.scale() * local.value;
             Ok(Dual { value, gradient: placement.direction(local.gradient) })
-        })?;
-        let Some((node, Step::Shape(field, placement, path))) = self.steps.get(place) else {
-            return Err(GraphError::UnknownNode(self.root).into());
         };
-        Ok((value, Decider { place, node: *node, field, placement: **placement, path }))
+        let (value, place) = self.join(shape, csg::blended)?;
+        let decider = match self.steps.get(place) {
+            Some((node, Step::Shape(field, placement, path))) => {
+                let by = Decided::Shape(field, **placement);
+                Decider { place, node: *node, by, path }
+            }
+            Some((node, Step::Blend(.., path))) => {
+                Decider { place, node: *node, by: Decided::Fillet, path }
+            }
+            _ => return Err(GraphError::UnknownNode(self.root).into()),
+        };
+        Ok((value, decider))
     }
 
-    /// The root's value, each shape's by `shape`, joined step by step, and the place of the
-    /// shape that decides it: a union's operand strictly smaller than those before it, a
-    /// difference's second where its negation is strictly larger, an intersection's second
-    /// where it is strictly larger, as `csg` takes sources.
+    /// The root's value, each shape's by `shape` and each blend's by `blend`, joined step by
+    /// step, and the place of the shape that decides it: a union's operand strictly smaller
+    /// than those before it, a difference's second where its negation is strictly larger,
+    /// an intersection's second where it is strictly larger, as `csg` takes sources; a
+    /// blend's as its hard Boolean's, but the blend itself where both its round union's
+    /// operands lie within its radius.
     fn join<T: Scalar>(
         &self,
         shape: impl Fn(&ShapeField<'g>, Placement) -> Result<T, EvalError>,
+        blend: impl Fn(BlendOperation, T, T, f64) -> T,
     ) -> Result<(T, usize), EvalError> {
         let mut values: Vec<(T, usize)> = Vec::with_capacity(self.steps.len());
         for (k, (id, step)) in self.steps.iter().enumerate() {
@@ -194,6 +258,22 @@ impl<'g> Pointwise<'g> {
                 Step::Larger([first, second]) => {
                     let ((a, by), (b, other)) = (at(first)?, at(second)?);
                     (a.larger(b), if b > a { other } else { by })
+                }
+                Step::Blend(operation, r, [first, second], _) => {
+                    let ((a, by), (b, other)) = (at(first)?, at(second)?);
+                    let takes_other = match operation {
+                        BlendOperation::Union => b < a,
+                        BlendOperation::Difference => -b > a,
+                        BlendOperation::Intersection => b > a,
+                    };
+                    let decides = if csg::rounded(*operation, a, b, *r) {
+                        k
+                    } else if takes_other {
+                        other
+                    } else {
+                        by
+                    };
+                    (blend(*operation, a, b, *r), decides)
                 }
             };
             values.push(value);
@@ -244,7 +324,7 @@ fn paths(graph: &Graph, root: Instance, placements: &mut Placements) -> Result<P
         let node = graph.get(id)?;
         let below = parts(graph, id, node, place, placements)?;
         // A TPMS's sheet is a shape below its own node.
-        if below.is_empty() || matches!(node, Node::Tpms(_) | Node::Shell(_)) {
+        if below.is_empty() || matches!(node, Node::Tpms(_) | Node::Shell(_) | Node::Blend(_)) {
             paths.insert((id, place), path.clone());
         }
         for (k, part) in below.into_iter().enumerate().rev() {
@@ -283,9 +363,9 @@ mod tests {
 
     use brodo::grid::Grid;
     use stampino_param::{
-        CircularPattern, Composite, Curve, Cylinder, Difference, Extrusion, Graph, Intersection,
-        Law, MeridionalMap, Node, NodeId, OnMap, Parameter, Profile, Revolution, Ruled, Scroll,
-        Thickening, Tpms, TpmsKind, Transform, Union, Value,
+        Blend, BlendOperation, CircularPattern, Composite, Curve, Cylinder, Difference, Extrusion,
+        Graph, Intersection, Law, MeridionalMap, Node, NodeId, OnMap, Parameter, Profile,
+        Revolution, Ruled, Scroll, Thickening, Tpms, TpmsKind, Transform, Union, Value,
     };
 
     use super::Pointwise;
@@ -356,6 +436,36 @@ mod tests {
     /// A sheet's field, from the mesh kept from evaluation, is the grid's: alone, turned by
     /// a pattern's copies, and joined with another shape; and it decides voxels the cube
     /// alone would not.
+    /// Blends of each operation, as wide as the band and twice as wide, so that the grids
+    /// are evaluated at a wider band and narrowed; a blend of a blend; one scaled; one among
+    /// a union's operands (ADR-0035).
+    #[test]
+    fn blends_match_the_grid() -> Result<(), BoxError> {
+        let mut graph = Graph::new();
+        let cylinder = graph.add(Node::Cylinder(Cylinder::new(3.0, 0.0, 6.0)))?;
+        let block =
+            graph.add(Node::Extrusion(Extrusion::new(square([2.0, 1.0], 2.5), 1.0, 4.0)))?;
+        let mut roots = Vec::new();
+        for operation in
+            [BlendOperation::Union, BlendOperation::Difference, BlendOperation::Intersection]
+        {
+            for r in [1.5, 3.0] {
+                let blend = Blend::new(operation, cylinder, block, r);
+                roots.push(graph.add(Node::Blend(blend))?);
+            }
+        }
+        let inner = roots[1];
+        let nested = Blend::new(BlendOperation::Difference, inner, cylinder, 1.0);
+        roots.push(graph.add(Node::Blend(nested))?);
+        roots.push(graph.add(Node::Transform(Transform::new(inner).scaled(1.5)))?);
+        let beside = graph.add(Node::Cylinder(Cylinder::new(1.0, -2.0, 0.5)))?;
+        roots.push(graph.add(Node::Union(Union::new(vec![beside, inner])))?);
+        for root in roots {
+            assert!(matches_the_grid(&graph, root, 0.5)? > 1000, "node {root}");
+        }
+        Ok(())
+    }
+
     #[test]
     fn sheets_match_the_grid() -> Result<(), BoxError> {
         let mut graph = Graph::new();

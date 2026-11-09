@@ -92,3 +92,24 @@ joined three ways by radii of 0.75 and 3 at a voxel of 0.25 and a band of 3, of 
 a blend and of a blend scaled by 2, matches the closed form within 2.383e-6, at most
 9.749e-8 off. A chain of 99 999 blends, as many nodes as the reader accepts, took 7.40 s in
 the dev profile (`tests/blend_chain.rs`), the same chain of hard unions 7.448 s in a probe.
+
+## Amendment (2026-11-09, the blend's Hermite data)
+
+Planned and approved by the human (2026-11-09), Hermite data split into a unit for blends
+and one for shells, the blends' first:
+
+- **Its own group.** Where both of the round union's operands lie within the radius, the
+  rolling ball decides a crossing, and its group is the blend's own,
+  `blend<node>:fillet`; over the nearer operand's face, whose normal, the fallback where a
+  gradient is wrong, would point elsewhere. Elsewhere a blend decides as its hard Boolean.
+- **Its gradient made a unit.** The round join's gradient is a unit only where the
+  operands' gradients are at right angles; it is the normal of the join's level set, so it
+  is made a unit and only its direction checked, as a thickening's, with no fallback.
+- **The point field as the grids.** Each shape's value is clamped to the band the grids
+  were evaluated at, max(band, ⌈r·s/h⌉), a blend's computed in `f64` from its operands'
+  `f32` and clamped so too, the root's to the band: the SDF's value at a voxel's centre,
+  bit for bit, for blends of each operation, nested, scaled and among a union's operands.
+
+Measured as it was written (2026-11-09): against the closed form, Q13's beams joined by
+0.75 crossed within 5.925e-8 of each edge's fraction, their normals within 1.382e-7 rad;
+their hard union, the comparison's own case, within 2.861e-8 and 0.

@@ -290,14 +290,20 @@ fn a_blend_s_sources_follow_the_nearer_operand() -> Result<(), BoxError> {
     Ok(())
 }
 
-/// Hermite data is not made for a blend yet (ADR-0035).
+/// A blend's Hermite data is made (`tests/hermite_blend.rs` checks it), and asking for it
+/// leaves the SDF as it is, bit for bit at every voxel (ADR-0035, amended).
 #[test]
-fn a_blend_has_no_hermite_data_yet() -> Result<(), BoxError> {
+fn asking_for_a_blend_s_hermite_data_leaves_its_sdf() -> Result<(), BoxError> {
     let mut graph = Graph::new();
     let (a, b) = (DISC_A.add(&mut graph)?, DISC_B.add(&mut graph)?);
-    let root = graph.add(Node::Blend(Blend::new(BlendOperation::Union, a, b, 0.75)))?;
-    let refused = evaluate(&graph, root, &settings()?.with_hermite(160)?);
-    assert!(matches!(refused, Err(EvalError::NoHermite { node }) if node == root), "{refused:?}");
+    let root = graph.add(Node::Blend(Blend::new(BlendOperation::Union, a, b, 3.0)))?;
+    let plain = evaluate(&graph, root, &settings()?)?;
+    let asked = evaluate(&graph, root, &settings()?.with_hermite(160)?)?;
+    assert!(asked.hermite.is_some(), "no Hermite data");
+    for v in voxels(&[DISC_A, DISC_B], H, BAND) {
+        let (x, y) = (plain.grid.value_at(v)?, asked.grid.value_at(v)?);
+        assert_eq!(x.to_bits(), y.to_bits(), "{v:?}: {y} instead of {x}");
+    }
     Ok(())
 }
 

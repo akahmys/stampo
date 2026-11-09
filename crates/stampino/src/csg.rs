@@ -17,6 +17,7 @@ use stampino_param::{BlendOperation, Graph, Node};
 
 use crate::error::EvalError;
 use crate::layers::{Edit, Layers, Sources, region_values, to_f32};
+use crate::scalar::Scalar;
 
 /// A boolean: how a voxel's value comes from its two operands', and whether it takes the
 /// second's source.
@@ -85,12 +86,7 @@ impl Boolean {
             Self::Intersection => v.max(w),
             Self::Blend(operation, r) => {
                 let (a, b) = (f64::from(v), f64::from(w));
-                let joined = match operation {
-                    BlendOperation::Union => round(a, b, r),
-                    BlendOperation::Difference => -round(-a, b, r),
-                    BlendOperation::Intersection => -round(-a, -b, r),
-                };
-                to_f32(joined).clamp(-band, band)
+                to_f32(blended(operation, a, b, r)).clamp(-band, band)
             }
         }
     }
@@ -105,11 +101,35 @@ impl Boolean {
     }
 }
 
+/// `a` and `b` joined by `operation` blended by the rolling ball of `r`: the union's round
+/// join, the difference's and the intersection's of negated values. The grids take it in
+/// `f64`, the pointwise field in its scalar, a dual number's gradient through it (ADR-0035).
+pub(crate) fn blended<T: Scalar>(operation: BlendOperation, a: T, b: T, r: f64) -> T {
+    match operation {
+        BlendOperation::Union => round(a, b, r),
+        BlendOperation::Difference => -round(-a, b, r),
+        BlendOperation::Intersection => -round(-a, -b, r),
+    }
+}
+
+/// Whether the rolling ball decides a blend of `a` and `b`: both of the round union's
+/// operands within `r`, where it is neither's value.
+pub(crate) fn rounded<T: Scalar>(operation: BlendOperation, a: T, b: T, r: f64) -> bool {
+    let (x, y) = match operation {
+        BlendOperation::Union => (a, b),
+        BlendOperation::Difference => (-a, b),
+        BlendOperation::Intersection => (-a, -b),
+    };
+    let r = T::from_f64(r);
+    x < r && y < r
+}
+
 /// The round union of distances `a` and `b` by radius `r`: the smaller where either is at
 /// least `r`, else `r` less the distance from (a, b) to (r, r), whose zero set between two
 /// planes is the circle of radius `r` tangent to both (ADR-0035).
-fn round(a: f64, b: f64, r: f64) -> f64 {
-    r.max(a.min(b)) - (r - a).max(0.0).hypot((r - b).max(0.0))
+fn round<T: Scalar>(a: T, b: T, r: f64) -> T {
+    let (r, zero) = (T::from_f64(r), T::zero());
+    r.larger(a.smaller(b)) - (r - a).larger(zero).hypotenuse((r - b).larger(zero))
 }
 
 /// `a` joined with `b`, the next of a node's parts, by `boolean`: a union keeps at every

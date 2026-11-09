@@ -9,15 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the shell, `Node::Shell` (ADR-0036): a solid hollowed to a closed wall,
-  inside it max(d, −d − t), d the distance to its zero set's `surface_nets` mesh, outside
-  its own φ; its cavity's tiles left to the background, its inner surface its own source.
-  SDF-only; Hermite data refused until its unit. An L made of two boxes and a cylinder,
-  and one scaled, match their exact walls within 0.09 at every voxel; 12 breaks each fail
-  their test.
+- **Done**: a blend's Hermite data (ADR-0035, amended): its rolling ball's crossings in
+  its own group, `blend<node>:fillet`, their normal its gradient made a unit; the point
+  field clamped as the grids, bit for bit. Q13's pairs joined three ways cross within
+  10⁻⁶ of the closed form's fraction and normal; 6 breaks each fail their test.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  M4's Hermite data of blends and shells, its plan to the human.
+  M4's shell's Hermite data, its plan to the human, its normals measured first.
   The unresolved problems below are watched, not worked.
 - **brodo** (checked 2026-11-09, tags and crates.io again at the retrospective): 1.0.0 from crates.io, `brodo = "1"`, Cargo.lock holding
   it; its tag v1.0.0, commit `64806c8`, the crate's `src` the tag's (`diff -r`). Its 1.1.0,
@@ -66,7 +64,7 @@ History is in git.
   - Claim corrected: the shell's probe measured the mesh inside alone; outside it cut edges.
   - Check passing without checking: a shell's cylinder too small to hold a tile past the
     inner surface; a larger one found such tiles removed without a split (`InTile`).
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 
@@ -168,7 +166,8 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
       and `shell` on stampino's solids (answers Q13, ADR-0035)
 - [x] Smooth union, difference and intersection, of a given radius: `Node::Blend`, the
       round join, its operands at max(band, ⌈r·s/h⌉) voxels (ADR-0035, amended)
-- [ ] A blend's and a shell's Hermite data: their field at a point, bit for bit the grid's
+- [x] A blend's Hermite data: its field at a point, bit for bit the grid's (ADR-0035)
+- [ ] A shell's Hermite data
 - [x] A shell node: the solid hollowed to a given wall, closed (ADR-0036)
 - [ ] Fillets on the SDF by the smooth joins; no B-rep for either in M4 (Q17)
 - [ ] **Accepted when** a blended and hollowed part is written as SDF and STL, its STEP
