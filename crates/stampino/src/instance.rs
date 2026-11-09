@@ -172,6 +172,7 @@ pub(crate) fn parts(
         Node::Difference(d) => vec![(d.from(), place), (d.minus(), place)],
         Node::Intersection(i) => i.operands().map(|operand| (operand, place)).to_vec(),
         Node::Blend(b) => b.operands().map(|operand| (operand, place)).to_vec(),
+        Node::Shell(s) => vec![(s.operand(), place)],
         Node::Tpms(t) => {
             if place.row != 0 {
                 return Err(EvalError::TransformedSheet { node: id });
@@ -296,7 +297,15 @@ pub(crate) fn within_budget(
             let count = paths.entry(part).or_insert(0);
             *count = count.saturating_add(through);
         }
-        let shape = if let Node::Tpms(t) = node {
+        let shape = if let Node::Shell(s) = node {
+            // The inner surface's leaves, split from the solid's tiles, at most the regions
+            // of the box of the solid's shapes.
+            let Some(solid) = reached_bounds(graph, (s.operand(), place), settings, placements)?
+            else {
+                continue;
+            };
+            raster::region_count(id, &solid, settings)?
+        } else if let Node::Tpms(t) = node {
             // g's leaves in the box of the body's shapes grown, and the sheet's leaves at
             // the body's regions, at most as many as the box holds.
             let Some(body) = reached_bounds(graph, (t.body(), place), settings, placements)? else {

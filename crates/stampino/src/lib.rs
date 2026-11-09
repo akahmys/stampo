@@ -43,6 +43,7 @@ pub mod scalar;
 mod scroll;
 pub mod sdf;
 pub mod settings;
+mod shell;
 pub mod source;
 pub mod stl;
 pub mod surface;
@@ -180,6 +181,7 @@ fn joined_layers(
     for (id, place) in order {
         let node = graph.get(id)?;
         let tag = tag(node, (id, place), sourced, &mut table)?;
+        let placement = placements.placement(id, place)?;
         let grid = match node {
             Node::Curve(_)
             | Node::Law(_)
@@ -192,9 +194,7 @@ fn joined_layers(
             | Node::Extrusion(_)
             | Node::Revolution(_)
             | Node::Thickening(_)
-            | Node::Scroll(_) => {
-                rasterize_shape(graph, id, node, placements.placement(id, place)?, settings, tag)?
-            }
+            | Node::Scroll(_) => rasterize_shape(graph, id, node, placement, settings, tag)?,
             Node::Union(_)
             | Node::CircularPattern(_)
             | Node::LinearPattern(_)
@@ -204,8 +204,7 @@ fn joined_layers(
             | Node::Blend(_)
             | Node::Transform(_) => {
                 let parts = parts(graph, id, node, place, &mut placements)?;
-                let scale = placements.placement(id, place)?.scale();
-                made.joined(id, csg::Boolean::of(graph, node, scale)?, parts)?
+                made.joined(id, csg::Boolean::of(graph, node, placement.scale())?, parts)?
             }
             Node::Tpms(t) => {
                 let body = made.handed((t.body(), place))?;
@@ -215,6 +214,10 @@ fn joined_layers(
                     sheets.insert((id, place), field);
                 }
                 cut
+            }
+            Node::Shell(s) => {
+                let thickness = placement.scale() * graph.number(s.thickness())?;
+                shell::hollow(made.handed((s.operand(), place))?, thickness, settings, tag)?
             }
         };
         made.grids.insert((id, place), grid);
@@ -287,6 +290,7 @@ fn tag(
         | Node::Thickening(_)
         | Node::Scroll(_)
         | Node::Tpms(_)
+        | Node::Shell(_)
             if sourced =>
         {
             table.push(instance);
@@ -297,7 +301,8 @@ fn tag(
         | Node::Revolution(_)
         | Node::Thickening(_)
         | Node::Scroll(_)
-        | Node::Tpms(_) => Ok(Tag::Off),
+        | Node::Tpms(_)
+        | Node::Shell(_) => Ok(Tag::Off),
     }
 }
 

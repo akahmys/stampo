@@ -103,7 +103,7 @@ impl<'g> Pointwise<'g> {
                     let sheet = sheets.remove(&(id, place)).map(|field| (field, path));
                     cut(&mut steps, id, joined, sheet)
                 }
-                Node::Blend(_) => return Err(EvalError::NoHermite { node: id }),
+                Node::Blend(_) | Node::Shell(_) => return Err(EvalError::NoHermite { node: id }),
                 Node::Difference(_) | Node::Intersection(_) => {
                     let [a, b] = joined[..] else {
                         return Err(GraphError::UnknownNode(id).into());
@@ -244,7 +244,7 @@ fn paths(graph: &Graph, root: Instance, placements: &mut Placements) -> Result<P
         let node = graph.get(id)?;
         let below = parts(graph, id, node, place, placements)?;
         // A TPMS's sheet is a shape below its own node.
-        if below.is_empty() || matches!(node, Node::Tpms(_)) {
+        if below.is_empty() || matches!(node, Node::Tpms(_) | Node::Shell(_)) {
             paths.insert((id, place), path.clone());
         }
         for (k, part) in below.into_iter().enumerate().rev() {
@@ -256,6 +256,7 @@ fn paths(graph: &Graph, root: Instance, placements: &mut Placements) -> Result<P
                 | Node::Difference(_)
                 | Node::Intersection(_)
                 | Node::Blend(_)
+                | Node::Shell(_)
                 | Node::Tpms(_)
                 | Node::Cylinder(_)
                 | Node::Extrusion(_)

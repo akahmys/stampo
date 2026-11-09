@@ -12,7 +12,7 @@ use stampino_param::{FORMAT, Graph, Node, NodeId, canonical, read};
 type BoxError = Box<dyn Error + Send + Sync>;
 
 /// The seeds the repository holds; a count, so that losing them fails too.
-const SEEDS: usize = 22;
+const SEEDS: usize = 23;
 
 #[test]
 fn every_seed_is_read_and_is_canonical() -> Result<(), BoxError> {
@@ -31,7 +31,7 @@ fn every_seed_is_read_and_is_canonical() -> Result<(), BoxError> {
 
 /// Every kind of node, as the format names it. A new kind breaks `kind`'s `match`, which
 /// sends whoever adds it here, to a seed and to the dictionary.
-const KINDS: [&str; 21] = [
+const KINDS: [&str; 22] = [
     "Cylinder",
     "Union",
     "Extrusion",
@@ -53,6 +53,7 @@ const KINDS: [&str; 21] = [
     "Scroll",
     "Tpms",
     "Blend",
+    "Shell",
 ];
 
 const fn kind(node: &Node) -> &'static str {
@@ -78,6 +79,7 @@ const fn kind(node: &Node) -> &'static str {
         Node::Scroll(_) => "Scroll",
         Node::Tpms(_) => "Tpms",
         Node::Blend(_) => "Blend",
+        Node::Shell(_) => "Shell",
     }
 }
 

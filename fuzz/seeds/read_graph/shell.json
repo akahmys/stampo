@@ -1,0 +1,1 @@
+{"format":3,"nodes":[{"Cylinder":{"radius":{"Number":"0x4014000000000000"},"z_min":{"Number":"0x0000000000000000"},"z_max":{"Number":"0x4024000000000000"}}},{"Shell":{"operand":0,"thickness":{"Number":"0x3ff0000000000000"}}}]}

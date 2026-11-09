@@ -19,8 +19,8 @@ use crate::graph::{Graph, NodeId};
 use crate::law::Law;
 use crate::node::{
     Blend, BlendOperation, CircularPattern, Cylinder, Difference, Extrusion, Intersection,
-    LinearPattern, MeridionalMap, Node, OnMap, Profile, Revolution, Ruled, Scroll, Thickening,
-    Tpms, TpmsKind, Transform, Union,
+    LinearPattern, MeridionalMap, Node, OnMap, Profile, Revolution, Ruled, Scroll, Shell,
+    Thickening, Tpms, TpmsKind, Transform, Union,
 };
 use crate::scalar::{Formula, Parameter, Value};
 use crate::template::Composite;
@@ -168,7 +168,8 @@ fn within(document: &Document, limits: &ReadLimits) -> Result<(), GraphError> {
             | Entry::Intersection { .. }
             | Entry::Transform { .. }
             | Entry::Tpms { .. }
-            | Entry::Blend { .. } => {}
+            | Entry::Blend { .. }
+            | Entry::Shell { .. } => {}
         }
     }
     Ok(())
@@ -247,6 +248,16 @@ fn sheet(kind: TpmsKindEntry, body: u32, period: ValueEntry, thickness: ValueEnt
     Node::Tpms(Tpms::new(kind.read(), body, value(period), value(thickness)))
 }
 
+/// A shell as written.
+fn hollow(operand: u32, thickness: ValueEntry) -> Node {
+    Node::Shell(Shell::new(NodeId::from_index(operand), value(thickness)))
+}
+
+/// An extrusion as written.
+fn extrusion(profile: ProfileEntry, z_min: ValueEntry, z_max: ValueEntry) -> Node {
+    Node::Extrusion(Extrusion::of(read_profile(profile), value(z_min), value(z_max)))
+}
+
 /// A blend as written.
 fn blend(operation: BlendOperationEntry, [a, b]: [u32; 2], radius: ValueEntry) -> Node {
     let (a, b) = (NodeId::from_index(a), NodeId::from_index(b));
@@ -283,9 +294,8 @@ fn node(entry: Entry, id: NodeId) -> Result<Node, GraphError> {
         }
         Entry::Tpms { kind, body, period, thickness } => sheet(kind, body, period, thickness),
         Entry::Blend { operation, operands: [a, b], radius } => blend(operation, [a, b], radius),
-        Entry::Extrusion { profile: p, z_min, z_max } => {
-            Node::Extrusion(Extrusion::of(read_profile(p), value(z_min), value(z_max)))
-        }
+        Entry::Shell { operand, thickness } => hollow(operand, thickness),
+        Entry::Extrusion { profile: p, z_min, z_max } => extrusion(p, z_min, z_max),
         Entry::Revolution { profile: p } => Node::Revolution(Revolution::of(read_profile(p))),
         Entry::Transform { operand, scale, mirror, axis, angle, translation } => {
             transform(operand, scale, mirror, (axis, angle), translation)
@@ -428,6 +438,10 @@ enum Entry {
         operation: BlendOperationEntry,
         operands: [u32; 2],
         radius: ValueEntry,
+    },
+    Shell {
+        operand: u32,
+        thickness: ValueEntry,
     },
 }
 
@@ -710,6 +724,9 @@ fn entry(node: &Node, number: &BTreeMap<NodeId, u32>) -> Result<Entry, GraphErro
         Node::Intersection(i) => Entry::Intersection { operands: n.pair(i.operands())? },
         Node::Transform(t) => n.transform(t)?,
         Node::Blend(b) => n.blend(b)?,
+        Node::Shell(s) => {
+            Entry::Shell { operand: n.id(&s.operand())?, thickness: n.value(s.thickness())? }
+        }
         Node::Tpms(t) => n.tpms(t)?,
         Node::Extrusion(e) => Entry::Extrusion {
             profile: n.profile(e.profile())?,

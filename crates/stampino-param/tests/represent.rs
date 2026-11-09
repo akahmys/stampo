@@ -5,7 +5,7 @@ use std::error::Error;
 
 use stampino_param::{
     Blend, BlendOperation, CircularPattern, Cylinder, Graph, GraphError, Node, NodeId,
-    Representation, Requirement, Tpms, TpmsKind, Union,
+    Representation, Requirement, Shell, Tpms, TpmsKind, Union,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -102,5 +102,36 @@ fn a_blend_s_radius_is_finite_and_positive() -> Result<(), BoxError> {
         );
     }
     graph.add(Node::Blend(Blend::new(BlendOperation::Union, a, b, 1e-9)))?;
+    Ok(())
+}
+
+/// A shell has no B-rep (ADR-0036).
+#[test]
+fn a_shell_is_sdf_only() -> Result<(), BoxError> {
+    let mut graph = Graph::new();
+    let body = cylinder(&mut graph)?;
+    let root = graph.add(Node::Shell(Shell::new(body, 1.0)))?;
+    assert_eq!(sdf_only(&graph, root)?, Some(root), "a shell has a B-rep");
+    Ok(())
+}
+
+/// A shell's thickness is finite and positive, as its value comes to.
+#[test]
+fn a_shell_s_thickness_is_finite_and_positive() -> Result<(), BoxError> {
+    let mut graph = Graph::new();
+    let body = cylinder(&mut graph)?;
+    for (thickness, wanted) in [
+        (0.0, Requirement::Positive),
+        (-1.0, Requirement::Positive),
+        (f64::NAN, Requirement::Finite),
+        (f64::INFINITY, Requirement::Finite),
+    ] {
+        let added = graph.add(Node::Shell(Shell::new(body, thickness)));
+        assert!(
+            matches!(added, Err(GraphError::InvalidParameter { parameter: "thickness", requirement, .. }) if requirement == wanted),
+            "thickness {thickness}: {added:?}"
+        );
+    }
+    graph.add(Node::Shell(Shell::new(body, 1e-9)))?;
     Ok(())
 }

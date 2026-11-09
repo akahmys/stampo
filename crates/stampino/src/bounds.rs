@@ -94,7 +94,8 @@ pub(crate) fn shape_bounds(
         | Node::Intersection(_)
         | Node::Transform(_)
         | Node::Tpms(_)
-        | Node::Blend(_) => return Ok(None),
+        | Node::Blend(_)
+        | Node::Shell(_) => return Ok(None),
     };
     Ok(Some(raster::Bounds {
         lo: [lo[0] - band, lo[1] - band, z_min - band],

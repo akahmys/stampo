@@ -51,6 +51,7 @@ impl Boolean {
             | Node::Composite(_)
             | Node::Transform(_)
             | Node::Tpms(_)
+            | Node::Shell(_)
             | Node::Cylinder(_)
             | Node::Extrusion(_)
             | Node::Revolution(_)

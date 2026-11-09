@@ -147,7 +147,8 @@ pub(crate) fn instances(
             | Node::Parameter(_)
             | Node::Formula(_)
             | Node::Tpms(_)
-            | Node::Blend(_) => return Err(BrepError::Unsupported { node: id }),
+            | Node::Blend(_)
+            | Node::Shell(_) => return Err(BrepError::Unsupported { node: id }),
         }
     }
     Ok((shapes, placements))

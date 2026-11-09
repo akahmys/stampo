@@ -121,7 +121,7 @@ fn positive(radius: f64) -> Result<(), EvalError> {
 
 /// The edits that make a leaf of every region within `reach` of a leaf: of the background's
 /// when `outwards`, of the tiles' otherwise.
-fn grown(
+pub(crate) fn grown(
     t: &Topology,
     reach: f64,
     h: f64,

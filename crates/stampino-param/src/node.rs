@@ -75,6 +75,8 @@ pub enum Node {
     Tpms(Tpms),
     /// Two solids joined smoothly by a radius, the rolling ball's (ADR-0035).
     Blend(Blend),
+    /// A solid hollowed to a wall of a thickness, closed (ADR-0036).
+    Shell(Shell),
 }
 
 impl Node {
@@ -97,6 +99,7 @@ impl Node {
             Self::Scroll(scroll) => scroll.check(id, number),
             Self::Tpms(tpms) => tpms.check(id, number),
             Self::Blend(blend) => blend.check(id, number),
+            Self::Shell(shell) => shell.check(id, number),
             Self::Curve(curve) => curve.check(id),
             Self::Law(law) => law.check(id),
             Self::MeridionalMap(map) => check_operands(id, &map.meridian),
@@ -130,7 +133,8 @@ impl Node {
             | Self::LinearPattern(_)
             | Self::Scroll(_)
             | Self::Tpms(_)
-            | Self::Blend(_) => None,
+            | Self::Blend(_)
+            | Self::Shell(_) => None,
         }
     }
 
@@ -158,7 +162,7 @@ impl Node {
             | Self::Transform(_)
             | Self::LinearPattern(_)
             | Self::Scroll(_) => true,
-            Self::Tpms(_) | Self::Blend(_) => false,
+            Self::Tpms(_) | Self::Blend(_) | Self::Shell(_) => false,
         }
     }
 
@@ -179,7 +183,8 @@ impl Node {
             | Self::LinearPattern(_)
             | Self::Scroll(_)
             | Self::Tpms(_)
-            | Self::Blend(_) => Kind::Solid,
+            | Self::Blend(_)
+            | Self::Shell(_) => Kind::Solid,
             Self::Curve(_) => Kind::Curve,
             Self::Law(_) => Kind::Law,
             Self::MeridionalMap(_) => Kind::Map,
@@ -200,6 +205,7 @@ impl Node {
             Self::CircularPattern(_)
             | Self::LinearPattern(_)
             | Self::Tpms(_)
+            | Self::Shell(_)
             | Self::Transform(_)
                 if place == 0 =>
             {
@@ -218,7 +224,8 @@ impl Node {
             | Self::Transform(_)
             | Self::LinearPattern(_)
             | Self::Tpms(_)
-            | Self::Blend(_) => Kind::Scalar,
+            | Self::Blend(_)
+            | Self::Shell(_) => Kind::Scalar,
             Self::Revolution(_) | Self::MeridionalMap(_) => Kind::Curve,
             Self::Ruled(_) => Kind::Path,
             Self::Thickening(_) => {
@@ -275,7 +282,8 @@ impl Node {
             | Self::LinearPattern(_)
             | Self::Scroll(_)
             | Self::Tpms(_)
-            | Self::Blend(_) => return Ok(()),
+            | Self::Blend(_)
+            | Self::Shell(_) => return Ok(()),
             Self::Composite(composite) => {
                 for operand in composite.parameters() {
                     if !matches!(get(*operand), Some(Self::Parameter(_))) {
@@ -320,6 +328,7 @@ impl Node {
             Self::Intersection(intersection) => intersection.operands.to_vec(),
             Self::Tpms(tpms) => tpms.body.to_vec(),
             Self::Blend(blend) => blend.operands.to_vec(),
+            Self::Shell(shell) => shell.operand.to_vec(),
             Self::Scroll(scroll) => {
                 let mut out = match scroll.profile {
                     Profile::Curve(c) => vec![c],
@@ -349,6 +358,7 @@ impl Node {
             Self::Scroll(s) => scalars(&[s.centre_z, s.from, s.to, s.lipschitz]),
             Self::Tpms(t) => scalars(&[t.period, t.thickness]),
             Self::Blend(b) => scalars(&[b.radius]),
+            Self::Shell(s) => scalars(&[s.thickness]),
             Self::Union(_)
             | Self::Revolution(_)
             | Self::Curve(_)
@@ -695,6 +705,53 @@ impl Tpms {
             if value <= 0.0 {
                 return Err(invalid(parameter, Requirement::Positive));
             }
+        }
+        Ok(())
+    }
+}
+
+/// A solid hollowed to a closed wall `thickness` thick: the solid less its inward offset by
+/// the thickness, the offset's values the distance to the solid's surface as meshed
+/// (ADR-0036). It has no B-rep. Its thickness is checked as its value comes to: finite and
+/// positive.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Shell {
+    operand: [NodeId; 1],
+    thickness: Value,
+}
+
+impl Shell {
+    /// `operand` hollowed to a wall of `thickness`; not yet checked.
+    #[must_use]
+    pub fn new(operand: NodeId, thickness: impl Into<Value>) -> Self {
+        Self { operand: [operand], thickness: thickness.into() }
+    }
+
+    /// The solid hollowed.
+    #[must_use]
+    pub const fn operand(&self) -> NodeId {
+        let [operand] = self.operand;
+        operand
+    }
+
+    /// The wall's thickness.
+    #[must_use]
+    pub const fn thickness(&self) -> Value {
+        self.thickness
+    }
+
+    fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
+        let invalid = |requirement| GraphError::InvalidParameter {
+            node,
+            parameter: "thickness",
+            requirement,
+        };
+        let thickness = number(self.thickness)?;
+        if !thickness.is_finite() {
+            return Err(invalid(Requirement::Finite));
+        }
+        if thickness <= 0.0 {
+            return Err(invalid(Requirement::Positive));
         }
         Ok(())
     }
