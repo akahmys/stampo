@@ -9,19 +9,22 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: version 0.4.0 (TESTING.md V2 to V4): M3, placement and the Boolean
-  intersection, accepted by the owner (2026-11-09) and closed, its retrospective, its
-  input boundary reviewed and its fuzz round with no finding done.
+- **Done**: the twenty-fifth retrospective, after 0.4.0. M3's input boundary review had
+  found a pattern's copies joined one after another, past 60 s at the readers' limit, a
+  join older than M3 that the linear pattern's plan fed without timing it; the human
+  decided that PLANNING.md §5 item 14 covers work already there that a plan gives a
+  larger input (ADR-0023). No refactoring was due.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  M4, its spike first (Q13), in a session of its own.
+  M4's spike (Q13), its plan to the human, in M4's session.
   The unresolved problems below are watched, not worked.
 - **brodo** (checked 2026-11-09, tags and crates.io again at the retrospective): 1.0.0 from crates.io, `brodo = "1"`, Cargo.lock holding
   it; its tag v1.0.0, commit `64806c8`, the crate's `src` the tag's (`diff -r`). Its 1.1.0,
   tag `711cf5b`, on crates.io since 2026-11-08, adds without breaking (its CHANGELOG 1.1.0:
   a field's background, archive encodings, its tools' options, colino's `Limits` default);
   none bears on stampino, and Cargo.lock stays at 1.0.0 until a unit raises it. Its `HEAD`
-  is `0f87232`. The repository is public. What its releases
+  is `f58a490`, adding unreleased `GridView::regions` (ADR-0042), which stampino does not
+  use. The repository is public. What its releases
   since v0.7.0 changed for stampino (its CHANGELOG), adapted to by `hermite.rs`,
   `error.rs` and six tests, the values the same bits (ADR-0016, ADR-0020):
   - v0.8.1 fixes a topology edit removing a leaf and merging its region into an upper
@@ -55,7 +58,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
