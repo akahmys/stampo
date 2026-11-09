@@ -63,3 +63,4 @@ A record is `Proposed` until the human accepts it.
 | [0032](0032-the-band-is-kept-and-redistanced-only-past-it.md) | The band is kept, and redistanced only past it |
 | [0033](0033-a-tpms-sheet-is-the-distance-to-its-mid-surface.md) | A TPMS sheet is the distance to its mid-surface, less half its thickness |
 | [0034](0034-the-audit-scripts-share-one-module.md) | The audit's scripts share one module |
+| [0035](0035-a-smooth-join-is-the-rolling-ball-and-its-b-rep-is-open.md) | A smooth join is the rolling ball, and its B-rep is left open |

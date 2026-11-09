@@ -9,14 +9,15 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the twenty-fifth retrospective, after 0.4.0. M3's input boundary review had
-  found a pattern's copies joined one after another, past 60 s at the readers' limit, a
-  join older than M3 that the linear pattern's plan fed without timing it; the human
-  decided that PLANNING.md §5 item 14 covers work already there that a plan gives a
-  larger input (ADR-0023). No refactoring was due.
+- **Done**: M4's spike, Q13 (`spikes/q13-smooth/REPORT.md`). The round smooth join is the
+  rolling ball and changes up to √2 times as fast as the distance; either join is exact
+  with its operands at band + ⌈k/h⌉ voxels; arris fillets and shells planes, cylinders
+  and cones, and builds nothing on NURBS faces. The human decided the round join with
+  L = √2 declared, its operands at the wider band, and no B-rep for a smooth join or a
+  shell in M4, their B-rep left to Q17 (ADR-0035).
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  M4's spike (Q13), its plan to the human, in M4's session.
+  M4's smooth union, difference and intersection, its plan to the human.
   The unresolved problems below are watched, not worked.
 - **brodo** (checked 2026-11-09, tags and crates.io again at the retrospective): 1.0.0 from crates.io, `brodo = "1"`, Cargo.lock holding
   it; its tag v1.0.0, commit `64806c8`, the crate's `src` the tag's (`diff -r`). Its 1.1.0,
@@ -58,7 +59,10 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+  - Check passing without checking: Q13's `check.tcl` read a name `blend` had failed to
+    remake as its earlier shape; `unset` before and `isdraw` after now tell a refusal.
+  - Procedure redone: Q13's timed run given its arguments as one word in zsh, refused.
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 
@@ -156,14 +160,14 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
 
 ### M4 — Blends, shells and fillets
 
-- [ ] Spike: how fast a smooth minimum changes against the distance, and arris's `fillet`
-      and `shell` on stampino's solids (answers Q13)
-- [ ] Smooth union, difference and intersection, of a given radius
+- [x] Spike: how fast a smooth minimum changes against the distance, and arris's `fillet`
+      and `shell` on stampino's solids (answers Q13, ADR-0035)
+- [ ] Smooth union, difference and intersection, of a given radius: the round join, L = √2
+      declared, its operands at band + ⌈k/h⌉ voxels (ADR-0035)
 - [ ] A shell node: the solid hollowed to a given wall
-- [ ] Fillets: on the SDF by the smooth joins; on the B-rep only if Q13 finds arris builds
-      them
-- [ ] **Accepted when** a blended and hollowed part is written as SDF and STL, and as STEP
-      where Q13 allows
+- [ ] Fillets on the SDF by the smooth joins; no B-rep for either in M4 (Q17)
+- [ ] **Accepted when** a blended and hollowed part is written as SDF and STL, its STEP
+      refused (ADR-0035)
 
 ### M5 — Measurements for making
 
@@ -203,10 +207,10 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 
 | # | Question | Current proposal | Answered by |
 | :--- | :--- | :--- | :--- |
-| Q13 | How fast does a smooth minimum of radius k change against the distance, so that the band's classification holds (ADR-0016, ADR-0028); does arris's `fillet` and `shell` build on stampino's solids? | a Lipschitz bound declared as a thickening's is | a spike before M4 |
 | Q14 | How is a region seen from a direction found on a sparse grid, and at what cost? | a sweep along the direction over the topology | a spike before M5's visibility |
 | Q15 | What does a lattice of many struts cost to evaluate, and how are they binned? | struts binned by leaf-sized cells | a spike before M6 |
 | Q16 | Is Dual Contouring with a QEF on stampino's Hermite data closed and free of self-intersection on M1's parts? | a QEF clamped to its cell, measured against `surface_nets` | a spike before M7 |
+| Q17 | How is a smooth join's and a shell's B-rep made: a union's seam filleted by arris, which refuses NURBS pairs and some corners; a B-rep shell agreeing with the SDF's where the solid has a concave edge; and how a graph names an edge? | none yet (ADR-0035) | a spike before their B-rep is planned |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 
 ## 4. Administrative items still open
