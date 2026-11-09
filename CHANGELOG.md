@@ -6,6 +6,8 @@ they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
 ## Unreleased
 
+## 0.4.0 (2026-11-09)
+
 brodo is raised from v0.7.0 to 1.0.0, from crates.io (`brodo = "1"`), its release recorded
 in ROADMAP.md §1. Every change below breaks a user.
 

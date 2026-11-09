@@ -9,14 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M3's fuzz round (TESTING.md T6, 2026-11-09), each target 900 s, one after
-  another, with no finding: `read_graph` 83 324 521 runs, 235 of 15 775 accepted;
-  `parse_expression` 81 597 166, 4520 of 7088; `read_output` 7 674 787, 19 of 6708.
+- **Done**: version 0.4.0 (TESTING.md V2 to V4): M3, placement and the Boolean
+  intersection, accepted by the owner (2026-11-09) and closed, its retrospective, its
+  input boundary reviewed and its fuzz round with no finding done.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  closing M3: version 0.4.0.
-  The unresolved problems below are watched, not worked. The fusion is in no version yet:
-  V2 raises MINOR only as a milestone closes.
+  M4, its spike first (Q13), in a session of its own.
+  The unresolved problems below are watched, not worked.
 - **brodo** (checked 2026-11-09, tags and crates.io again at the retrospective): 1.0.0 from crates.io, `brodo = "1"`, Cargo.lock holding
   it; its tag v1.0.0, commit `64806c8`, the crate's `src` the tag's (`diff -r`). Its 1.1.0,
   tag `711cf5b`, on crates.io since 2026-11-08, adds without breaking (its CHANGELOG 1.1.0:
@@ -56,7 +55,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 
@@ -222,3 +221,4 @@ Each version, per TESTING.md V2 and V3.
 | 0.1.0 | 2026-10-24 | M0 |
 | 0.2.0 | 2026-10-26 | M1 |
 | 0.3.0 | 2026-11-02 | M2 |
+| 0.4.0 | 2026-11-09 | M3 |
