@@ -23,13 +23,13 @@ History is in git.
   of the whole, code, documents and rules, which goes past the review's items to a
   verification of the project of its own, its method planned and approved first (the
   owner, 2026-11-09). The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-11-09, tags and crates.io again at the retrospective): 1.0.0 from crates.io, `brodo = "1"`, Cargo.lock holding
-  it; its tag v1.0.0, commit `64806c8`, the crate's `src` the tag's (`diff -r`). Its 1.1.0,
-  tag `711cf5b`, on crates.io since 2026-11-08, adds without breaking (its CHANGELOG 1.1.0:
-  a field's background, archive encodings, its tools' options, colino's `Limits` default);
-  none bears on stampino, and Cargo.lock stays at 1.0.0 until a unit raises it. Its `HEAD`
-  is `f58a490`, adding unreleased `GridView::regions` (ADR-0042), which stampino does not
-  use. The repository is public. What its releases
+- **brodo** (checked 2026-11-10, tags and crates.io again at the retrospective): 1.2.0 from
+  crates.io, `brodo = "1"`, Cargo.lock holding it, raised from 1.0.0 at the owner's word
+  (2026-11-10); its tag v1.2.0, commit `e27fd49`, the crate's `src` the tag's (`diff -r`).
+  1.1.0 and 1.2.0 add without breaking (their CHANGELOG: a field's background, archive
+  encodings, its tools' options, colino's `Limits` default; `GridView::regions`, two
+  archive errors, two fixes to reading); none bears on stampino, whose tests pass
+  unchanged. The repository is public. What its releases
   since v0.7.0 changed for stampino (its CHANGELOG), adapted to by `hermite.rs`,
   `error.rs` and six tests, the values the same bits (ADR-0016, ADR-0020):
   - v0.8.1 fixes a topology edit removing a leaf and merging its region into an upper
