@@ -1,0 +1,17 @@
+[package]
+name = "q13-smooth"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
+[workspace]
+
+[dependencies]
+stampino = { path = "../../crates/stampino" }
+stampino-param = { path = "../../crates/stampino-param" }
+stampino-brep = { path = "../../crates/stampino-brep" }
+arris = { version = "=0.9.1", default-features = false }
+
+[profile.release]
+debug = false

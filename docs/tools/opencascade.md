@@ -107,3 +107,18 @@ The version run is 7.9.3, Homebrew's bottle for arm64 macOS 27, installed on 202
   face reported turned over, its volume the exact one to its print's six figures, 86761.4
   against 86761.45 (7.9.3, 2026-10-29,
   `crates/stampino-brep/tests/occt.rs`).
+
+## Fillets and offsets
+
+- `blend <result> <shape> <radius> <edge> [<radius> <edge> …]` fillets the edges, named
+  from `explode <shape> E`; an edge is found by the one nearest a point, `vertex v x y z`,
+  `distmini d v <edge>`, `dval d_val` (7.9.3, 2026-11-09, `spikes/q13-smooth/check.tcl`).
+- A command that fails may leave the name it would have made holding an earlier shape:
+  `catch {unset r}` before, and `isdraw r` after, tell a made shape (7.9.3, 2026-11-09,
+  the same).
+- `offsetshape` joins the offset faces by arcs by default, so its shell of an L differed
+  from a sharp one by 0.0137 in volume; `offsetparameter 1.e-7 c i`, then
+  `offsetload <shape> <offset> [<face> …]` and `offsetperform <result>`, joins them sharp
+  (7.9.3, 2026-11-09, the same).
+- Its offset of a torus or sphere of NURBS faces of revolution, of tests/occt.rs's blade
+  and of M1's scroll, made no shape (7.9.3, 2026-11-09, the same).

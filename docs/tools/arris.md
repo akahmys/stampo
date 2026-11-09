@@ -143,3 +143,21 @@ human accepted (ADR-0007). Each entry names the version it was seen on and where
 - `check::check` at `Level::Full` took 0.1 s at most on planes, cylinders, cones and NURBS
   extrusions in the dev profile, and 5.4 s on a torus of four rational NURBS faces of
   revolution (0.9.1, 2026-10-31, the same unit).
+
+## Fillets and shells
+
+- `ops::fillet` builds a constant-radius fillet on edges between planes, cylinders and
+  cones, each result valid to OpenCASCADE and of the volume of its `blend`; it refuses a
+  seam, an edge between a face and itself, as `Blend(TangentChain)`, an edge between two
+  NURBS faces as `Unsupported`, and a radius too large for a face as `Blend(TooLarge)`.
+  Edges it fillets alone it may refuse together as `Blend(VertexBlend)` where they meet:
+  an extruded L's 18 edges and M3's bracket's body 1's 14, which OpenCASCADE's `blend`
+  fillets together; a cube's 12 it fillets together (0.9.1, 2026-11-09,
+  [Q13's report](../../spikes/q13-smooth/REPORT.md)).
+- Its cost on NURBS solids is large even to refuse: the blade's 84 edges, each refused,
+  took 1486.354 s at r = 0.1, the slowest 244.759 s, in the release profile; M1's scroll's
+  22 edges to a plane, 117.028 s together (0.9.1, 2026-11-09, the same).
+- `ops::shell` offsets each face's own surface and joins the offsets sharp, as
+  OpenCASCADE's `offsetperform` after `offsetparameter … c i`, to the same volume; it
+  refuses a solid with any NURBS face as `Offset(NoExactOffset)`, a torus or sphere of
+  revolution among them (0.9.1, 2026-11-09, the same).
