@@ -140,7 +140,10 @@ fn meta(graph: &Graph, root: NodeId, settings: &Settings) -> Result<GridMeta, Ev
 /// What is evaluated is a node turned by an angle: a pattern turns its operand once per
 /// copy, a union passes its angle to its operands (ADR-0017). The instances `root` reaches
 /// are evaluated in the order of their ids, each before every one that uses it; an
-/// instance's grid is handed to its last user and copied for the others.
+/// instance's grid is handed to its last user and copied for the others. A node's parts are
+/// joined in pairs, then pairs of pairs, so that joining n parts costs about n·log n, not n²
+/// (ADR-0024, M3's review); their order is kept, a part deciding a tie with every part after
+/// it.
 ///
 /// It fails as [`evaluate`] does, but for the metadata.
 pub(crate) fn layers(
@@ -150,9 +153,10 @@ pub(crate) fn layers(
     sourced: bool,
     mut sheets: Option<&mut Sheets>,
 ) -> Result<(Layers, Vec<Instance>, Placements), EvalError> {
-    let (mut uses, mut placements) = walked(graph, (root, Place::ROOT), settings)?;
-    let (mut grids, mut table) = (BTreeMap::new(), Vec::new());
+    let (uses, mut placements) = walked(graph, (root, Place::ROOT), settings)?;
     let order: Vec<Instance> = uses.keys().copied().collect();
+    let mut made = Made { grids: BTreeMap::new(), uses };
+    let mut table = Vec::new();
     for (id, place) in order {
         let node = graph.get(id)?;
         let tag = tag(node, (id, place), sourced, &mut table)?;
@@ -178,16 +182,11 @@ pub(crate) fn layers(
             | Node::Difference(_)
             | Node::Intersection(_)
             | Node::Transform(_) => {
-                let mut parts = parts(graph, id, node, place, &mut placements)?.into_iter();
-                let first = parts.next().ok_or(GraphError::UnknownNode(id))?;
-                let mut grid = take(&mut grids, &mut uses, first)?;
-                for part in parts {
-                    grid = csg::join(node, grid, &take(&mut grids, &mut uses, part)?)?;
-                }
-                grid
+                let parts = parts(graph, id, node, place, &mut placements)?;
+                made.joined(id, node, parts)?
             }
             Node::Tpms(t) => {
-                let body = take(&mut grids, &mut uses, (t.body(), place))?;
+                let body = made.handed((t.body(), place))?;
                 let sheet = (sheet(graph, t)?, place.angle());
                 let (cut, field) = tpms::cut(id, body, sheet, settings, tag)?;
                 if let (Some(sheets), Some(field)) = (sheets.as_deref_mut(), field) {
@@ -196,9 +195,44 @@ pub(crate) fn layers(
                 cut
             }
         };
-        grids.insert((id, place), grid);
+        made.grids.insert((id, place), grid);
     }
-    Ok((take(&mut grids, &mut uses, (root, Place::ROOT))?, table, placements))
+    Ok((made.handed((root, Place::ROOT))?, table, placements))
+}
+
+/// The grids made so far, and each instance's users left.
+struct Made {
+    grids: BTreeMap<Instance, Layers>,
+    uses: BTreeMap<Instance, usize>,
+}
+
+impl Made {
+    /// The grid of `instance` for one of its users.
+    fn handed(&mut self, instance: Instance) -> Result<Layers, EvalError> {
+        take(&mut self.grids, &mut self.uses, instance)
+    }
+
+    /// The parts of the node `id` joined as `node` joins them, in their order: each part
+    /// joined with the last one held while both join as many parts, then what is held from
+    /// the first on, so that each voxel is joined about log₂ n times.
+    fn joined(
+        &mut self,
+        id: NodeId,
+        node: &Node,
+        parts: Vec<Instance>,
+    ) -> Result<Layers, EvalError> {
+        let mut held: Vec<(Layers, u32)> = Vec::new();
+        for part in parts {
+            let mut item = (self.handed(part)?, 0);
+            while let Some((left, level)) = held.pop_if(|(_, level)| *level == item.1) {
+                item = (csg::join(node, left, &item.0)?, level + 1);
+            }
+            held.push(item);
+        }
+        let mut held = held.into_iter().map(|(grid, _)| grid);
+        let first = held.next().ok_or(GraphError::UnknownNode(id))?;
+        held.try_fold(first, |grid, next| csg::join(node, grid, &next))
+    }
 }
 
 /// Whether the shape `node`, as `instance`, keeps its source, and under which number: its
