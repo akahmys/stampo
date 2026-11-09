@@ -124,9 +124,11 @@ that measured it (enforced by **nothing**).
     same reference and by the same formula, and that comparison's own error first measured
     on a case whose answer is exact (a vector against itself), so that the bound lies
     above it.
-14. **Work added whose cost grows faster than its input** (a loop over pairs), run at the
+14. **Work whose cost grows faster than its input** (a loop over pairs), run at the
     largest input the readers accept (`ReadLimits::DEFAULT`), its time stated; a test at
-    that size holds it where one is written.
+    that size holds it where one is written. It covers work the plan adds, and work already
+    there that the plan gives a larger input or one of a new kind (a new node's copies
+    passed through the existing join, a limit raised).
 15. **For a limit added**, which existing tests pass it, found by running the tests with the
     limit in place.
 16. **For a defect fixed**, the other code of the same shape (a walk, a check, a conversion

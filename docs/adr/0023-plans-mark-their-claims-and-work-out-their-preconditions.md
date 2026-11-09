@@ -310,3 +310,13 @@ found it, and the read-back's extent was checked then, a change put to the human
 the commit. The human decided that a plan lists one break for each transform, operation
 or part its test claims to check, in each crate that builds it, by its file and by the
 label it takes in `break_once.py`'s spec (PLANNING.md §5). Held by nothing.
+
+## Amendment (2026-11-09, the twenty-fifth retrospective)
+
+M3's input boundary review found a pattern's copies joined one after another, each join
+going over all joined before: the 10 000 copies a graph read holds took past 60 s and
+2.32 GB. The join was older than M3, but the linear pattern's plan (2026-11-08) gave it a
+new node's copies, and its commit and ADR-0017 record their limit refused but no join
+timed at the readers' limit: PLANNING.md §5 item 14 named work a plan adds, not work
+already there that it feeds. The human decided that item 14 covers too work already there
+that a plan gives a larger input or one of a new kind (PLANNING.md §5). Held by nothing.
