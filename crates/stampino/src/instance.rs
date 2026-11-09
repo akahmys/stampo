@@ -171,6 +171,7 @@ pub(crate) fn parts(
         }
         Node::Difference(d) => vec![(d.from(), place), (d.minus(), place)],
         Node::Intersection(i) => i.operands().map(|operand| (operand, place)).to_vec(),
+        Node::Blend(b) => b.operands().map(|operand| (operand, place)).to_vec(),
         Node::Tpms(t) => {
             if place.row != 0 {
                 return Err(EvalError::TransformedSheet { node: id });

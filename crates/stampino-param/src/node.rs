@@ -73,6 +73,8 @@ pub enum Node {
     Scroll(Scroll),
     /// A sheet of a triply periodic minimal surface, cut by a solid (ADR-0033).
     Tpms(Tpms),
+    /// Two solids joined smoothly by a radius, the rolling ball's (ADR-0035).
+    Blend(Blend),
 }
 
 impl Node {
@@ -94,6 +96,7 @@ impl Node {
             Self::Difference(_) | Self::Intersection(_) => Ok(()),
             Self::Scroll(scroll) => scroll.check(id, number),
             Self::Tpms(tpms) => tpms.check(id, number),
+            Self::Blend(blend) => blend.check(id, number),
             Self::Curve(curve) => curve.check(id),
             Self::Law(law) => law.check(id),
             Self::MeridionalMap(map) => check_operands(id, &map.meridian),
@@ -126,7 +129,8 @@ impl Node {
             | Self::Transform(_)
             | Self::LinearPattern(_)
             | Self::Scroll(_)
-            | Self::Tpms(_) => None,
+            | Self::Tpms(_)
+            | Self::Blend(_) => None,
         }
     }
 
@@ -154,7 +158,7 @@ impl Node {
             | Self::Transform(_)
             | Self::LinearPattern(_)
             | Self::Scroll(_) => true,
-            Self::Tpms(_) => false,
+            Self::Tpms(_) | Self::Blend(_) => false,
         }
     }
 
@@ -174,7 +178,8 @@ impl Node {
             | Self::Transform(_)
             | Self::LinearPattern(_)
             | Self::Scroll(_)
-            | Self::Tpms(_) => Kind::Solid,
+            | Self::Tpms(_)
+            | Self::Blend(_) => Kind::Solid,
             Self::Curve(_) => Kind::Curve,
             Self::Law(_) => Kind::Law,
             Self::MeridionalMap(_) => Kind::Map,
@@ -200,6 +205,7 @@ impl Node {
             {
                 Kind::Solid
             }
+            Self::Blend(_) if place < 2 => Kind::Solid,
             Self::Scroll(s) => s.operand_kind(place),
             Self::Composite(c) if place + 1 == c.operands().len() => Kind::Solid,
             Self::Thickening(_) if place >= 2 => Kind::Scalar,
@@ -211,7 +217,8 @@ impl Node {
             | Self::Composite(_)
             | Self::Transform(_)
             | Self::LinearPattern(_)
-            | Self::Tpms(_) => Kind::Scalar,
+            | Self::Tpms(_)
+            | Self::Blend(_) => Kind::Scalar,
             Self::Revolution(_) | Self::MeridionalMap(_) => Kind::Curve,
             Self::Ruled(_) => Kind::Path,
             Self::Thickening(_) => {
@@ -267,7 +274,8 @@ impl Node {
             | Self::Transform(_)
             | Self::LinearPattern(_)
             | Self::Scroll(_)
-            | Self::Tpms(_) => return Ok(()),
+            | Self::Tpms(_)
+            | Self::Blend(_) => return Ok(()),
             Self::Composite(composite) => {
                 for operand in composite.parameters() {
                     if !matches!(get(*operand), Some(Self::Parameter(_))) {
@@ -311,6 +319,7 @@ impl Node {
             Self::Difference(difference) => difference.operands.to_vec(),
             Self::Intersection(intersection) => intersection.operands.to_vec(),
             Self::Tpms(tpms) => tpms.body.to_vec(),
+            Self::Blend(blend) => blend.operands.to_vec(),
             Self::Scroll(scroll) => {
                 let mut out = match scroll.profile {
                     Profile::Curve(c) => vec![c],
@@ -339,6 +348,7 @@ impl Node {
             Self::Thickening(t) => scalars(&[t.lipschitz]),
             Self::Scroll(s) => scalars(&[s.centre_z, s.from, s.to, s.lipschitz]),
             Self::Tpms(t) => scalars(&[t.period, t.thickness]),
+            Self::Blend(b) => scalars(&[b.radius]),
             Self::Union(_)
             | Self::Revolution(_)
             | Self::Curve(_)
@@ -685,6 +695,69 @@ impl Tpms {
             if value <= 0.0 {
                 return Err(invalid(parameter, Requirement::Positive));
             }
+        }
+        Ok(())
+    }
+}
+
+/// How a [`Blend`] joins its two solids, as the hard Booleans do but smoothly.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BlendOperation {
+    /// The union: the smooth minimum of the two distances.
+    Union,
+    /// The first with the second taken out: the smooth maximum of the first and the
+    /// negation of the second.
+    Difference,
+    /// What the two have in common: the smooth maximum.
+    Intersection,
+}
+
+/// Two solids `a` and `b` joined by `operation`, smoothly, by the rolling ball of `radius`:
+/// for the union, max(r, min(a, b)) − |(max(r − a, 0), max(r − b, 0))|, whose zero set
+/// between two planes is the circle of radius r tangent to both; the difference and the
+/// intersection by the same of negated distances (ADR-0035). It has no B-rep. Its radius is
+/// checked as its value comes to: finite and positive.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Blend {
+    operation: BlendOperation,
+    operands: [NodeId; 2],
+    radius: Value,
+}
+
+impl Blend {
+    /// `a` and `b` joined by `operation` with the rolling ball of `radius`; not yet checked.
+    #[must_use]
+    pub fn new(operation: BlendOperation, a: NodeId, b: NodeId, radius: impl Into<Value>) -> Self {
+        Self { operation, operands: [a, b], radius: radius.into() }
+    }
+
+    /// How the two are joined.
+    #[must_use]
+    pub const fn operation(&self) -> BlendOperation {
+        self.operation
+    }
+
+    /// The two solids, in their order: where both are as near, the first is the source.
+    #[must_use]
+    pub const fn operands(&self) -> [NodeId; 2] {
+        self.operands
+    }
+
+    /// The rolling ball's radius.
+    #[must_use]
+    pub const fn radius(&self) -> Value {
+        self.radius
+    }
+
+    fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
+        let invalid =
+            |requirement| GraphError::InvalidParameter { node, parameter: "radius", requirement };
+        let radius = number(self.radius)?;
+        if !radius.is_finite() {
+            return Err(invalid(Requirement::Finite));
+        }
+        if radius <= 0.0 {
+            return Err(invalid(Requirement::Positive));
         }
         Ok(())
     }

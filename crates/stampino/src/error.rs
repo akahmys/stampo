@@ -136,6 +136,13 @@ pub enum EvalError {
         /// The edge's axis.
         axis: usize,
     },
+    /// Hermite data was asked of a graph holding a blend, whose field at a point is not
+    /// made yet (ADR-0035).
+    #[error("node {node}: a blend has no Hermite data yet")]
+    NoHermite {
+        /// The blend's node.
+        node: NodeId,
+    },
     /// brodo refused the Hermite data made: a rule it breaks, where, and brodo's words.
     #[error("brodo refused the Hermite data: {reason}")]
     HermiteRefused {

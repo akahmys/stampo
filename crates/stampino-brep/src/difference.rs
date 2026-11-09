@@ -84,7 +84,8 @@ pub(crate) fn counts(graph: &Graph, node: NodeId) -> Result<Counts, BrepError> {
             | Node::Parameter(_)
             | Node::Formula(_)
             | Node::Transform(_)
-            | Node::Tpms(_) => return Err(BrepError::Unsupported { node }),
+            | Node::Tpms(_)
+            | Node::Blend(_) => return Err(BrepError::Unsupported { node }),
         }
         if counts.faces > counts.limit() {
             return Err(BrepError::TooManyToCut { node, limit: counts.limit() });

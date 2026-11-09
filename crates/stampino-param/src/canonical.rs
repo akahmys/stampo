@@ -18,8 +18,9 @@ use crate::error::{GraphError, Limit};
 use crate::graph::{Graph, NodeId};
 use crate::law::Law;
 use crate::node::{
-    CircularPattern, Cylinder, Difference, Extrusion, Intersection, LinearPattern, MeridionalMap,
-    Node, OnMap, Profile, Revolution, Ruled, Scroll, Thickening, Tpms, TpmsKind, Transform, Union,
+    Blend, BlendOperation, CircularPattern, Cylinder, Difference, Extrusion, Intersection,
+    LinearPattern, MeridionalMap, Node, OnMap, Profile, Revolution, Ruled, Scroll, Thickening,
+    Tpms, TpmsKind, Transform, Union,
 };
 use crate::scalar::{Formula, Parameter, Value};
 use crate::template::Composite;
@@ -166,7 +167,8 @@ fn within(document: &Document, limits: &ReadLimits) -> Result<(), GraphError> {
             | Entry::Difference { .. }
             | Entry::Intersection { .. }
             | Entry::Transform { .. }
-            | Entry::Tpms { .. } => {}
+            | Entry::Tpms { .. }
+            | Entry::Blend { .. } => {}
         }
     }
     Ok(())
@@ -239,6 +241,18 @@ const fn value(v: ValueEntry) -> Value {
     }
 }
 
+/// A TPMS as written.
+fn sheet(kind: TpmsKindEntry, body: u32, period: ValueEntry, thickness: ValueEntry) -> Node {
+    let body = NodeId::from_index(body);
+    Node::Tpms(Tpms::new(kind.read(), body, value(period), value(thickness)))
+}
+
+/// A blend as written.
+fn blend(operation: BlendOperationEntry, [a, b]: [u32; 2], radius: ValueEntry) -> Node {
+    let (a, b) = (NodeId::from_index(a), NodeId::from_index(b));
+    Node::Blend(Blend::new(operation.read(), a, b, value(radius)))
+}
+
 /// The node an entry describes, its operands' numbers taken as ids: nodes are added in the
 /// entries' order, so number k is the k-th node added; `id` is the one it is to have.
 fn node(entry: Entry, id: NodeId) -> Result<Node, GraphError> {
@@ -267,9 +281,8 @@ fn node(entry: Entry, id: NodeId) -> Result<Node, GraphError> {
         Entry::Intersection { operands: [a, b] } => {
             Node::Intersection(Intersection::new(at(a), at(b)))
         }
-        Entry::Tpms { kind, body, period, thickness } => {
-            Node::Tpms(Tpms::new(kind.read(), at(body), value(period), value(thickness)))
-        }
+        Entry::Tpms { kind, body, period, thickness } => sheet(kind, body, period, thickness),
+        Entry::Blend { operation, operands: [a, b], radius } => blend(operation, [a, b], radius),
         Entry::Extrusion { profile: p, z_min, z_max } => {
             Node::Extrusion(Extrusion::of(read_profile(p), value(z_min), value(z_max)))
         }
@@ -411,6 +424,38 @@ enum Entry {
         period: ValueEntry,
         thickness: ValueEntry,
     },
+    Blend {
+        operation: BlendOperationEntry,
+        operands: [u32; 2],
+        radius: ValueEntry,
+    },
+}
+
+/// A blend's operation as written.
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+enum BlendOperationEntry {
+    Union,
+    Difference,
+    Intersection,
+}
+
+impl BlendOperationEntry {
+    const fn of(operation: BlendOperation) -> Self {
+        match operation {
+            BlendOperation::Union => Self::Union,
+            BlendOperation::Difference => Self::Difference,
+            BlendOperation::Intersection => Self::Intersection,
+        }
+    }
+
+    const fn read(self) -> BlendOperation {
+        match self {
+            Self::Union => BlendOperation::Union,
+            Self::Difference => BlendOperation::Difference,
+            Self::Intersection => BlendOperation::Intersection,
+        }
+    }
 }
 
 /// A TPMS's surface as written.
@@ -573,6 +618,23 @@ impl Numbering<'_> {
         })
     }
 
+    fn blend(&self, b: &Blend) -> Result<Entry, GraphError> {
+        Ok(Entry::Blend {
+            operation: BlendOperationEntry::of(b.operation()),
+            operands: self.pair(b.operands())?,
+            radius: self.value(b.radius())?,
+        })
+    }
+
+    fn tpms(&self, t: &Tpms) -> Result<Entry, GraphError> {
+        Ok(Entry::Tpms {
+            kind: TpmsKindEntry::of(t.kind()),
+            body: self.id(&t.body())?,
+            period: self.value(t.period())?,
+            thickness: self.value(t.thickness())?,
+        })
+    }
+
     fn transform(&self, t: &Transform) -> Result<Entry, GraphError> {
         let three = |v: [Value; 3]| -> Result<[ValueEntry; 3], GraphError> {
             let [x, y, z] = v;
@@ -647,12 +709,8 @@ fn entry(node: &Node, number: &BTreeMap<NodeId, u32>) -> Result<Entry, GraphErro
         }
         Node::Intersection(i) => Entry::Intersection { operands: n.pair(i.operands())? },
         Node::Transform(t) => n.transform(t)?,
-        Node::Tpms(t) => Entry::Tpms {
-            kind: TpmsKindEntry::of(t.kind()),
-            body: n.id(&t.body())?,
-            period: n.value(t.period())?,
-            thickness: n.value(t.thickness())?,
-        },
+        Node::Blend(b) => n.blend(b)?,
+        Node::Tpms(t) => n.tpms(t)?,
         Node::Extrusion(e) => Entry::Extrusion {
             profile: n.profile(e.profile())?,
             z_min: n.value(e.z_min())?,

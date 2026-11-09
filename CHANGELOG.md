@@ -6,6 +6,14 @@ they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
 ## Unreleased
 
+M4 adds the blend (ADR-0035), which breaks a user:
+
+- `stampino_param::Node` has the variant `Blend`, and `stampino_param` the type
+  `BlendOperation`: a `match` naming every kind of node needs an arm. A graph holding one
+  is not read by an earlier stampino, which refuses its kind by name; the format stays 3.
+- `stampino::EvalError` has the variant `NoHermite`, Hermite data asked of a graph holding
+  a blend: a `match` naming every error needs an arm.
+
 ## 0.4.0 (2026-11-09)
 
 brodo is raised from v0.7.0 to 1.0.0, from crates.io (`brodo = "1"`), its release recorded

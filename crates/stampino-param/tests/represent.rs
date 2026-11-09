@@ -4,7 +4,8 @@
 use std::error::Error;
 
 use stampino_param::{
-    CircularPattern, Cylinder, Graph, Node, NodeId, Representation, Tpms, TpmsKind, Union,
+    Blend, BlendOperation, CircularPattern, Cylinder, Graph, GraphError, Node, NodeId,
+    Representation, Requirement, Tpms, TpmsKind, Union,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -67,5 +68,39 @@ fn a_tpms_the_root_does_not_reach_does_not_count() -> Result<(), BoxError> {
     tpms(&mut graph, body)?;
     let root = cylinder(&mut graph)?;
     assert_eq!(sdf_only(&graph, root)?, None, "a cylinder beside a TPMS is SDF-only");
+    Ok(())
+}
+
+/// A blend has no B-rep (ADR-0035): the root reaching one, deep below, is SDF-only by it.
+#[test]
+fn a_blend_makes_the_root_sdf_only() -> Result<(), BoxError> {
+    let mut graph = Graph::new();
+    let (a, b) = (cylinder(&mut graph)?, cylinder(&mut graph)?);
+    let blend = Blend::new(BlendOperation::Intersection, a, b, 1.0);
+    let blend = graph.add(Node::Blend(blend))?;
+    let other = cylinder(&mut graph)?;
+    let root = graph.add(Node::Union(Union::new(vec![other, blend])))?;
+    assert_eq!(sdf_only(&graph, root)?, Some(blend), "a union of a blend has a B-rep");
+    Ok(())
+}
+
+/// A blend's radius is finite and positive, as its value comes to.
+#[test]
+fn a_blend_s_radius_is_finite_and_positive() -> Result<(), BoxError> {
+    let mut graph = Graph::new();
+    let (a, b) = (cylinder(&mut graph)?, cylinder(&mut graph)?);
+    for (radius, wanted) in [
+        (0.0, Requirement::Positive),
+        (-1.0, Requirement::Positive),
+        (f64::NAN, Requirement::Finite),
+        (f64::INFINITY, Requirement::Finite),
+    ] {
+        let added = graph.add(Node::Blend(Blend::new(BlendOperation::Union, a, b, radius)));
+        assert!(
+            matches!(added, Err(GraphError::InvalidParameter { parameter: "radius", requirement, .. }) if requirement == wanted),
+            "radius {radius}: {added:?}"
+        );
+    }
+    graph.add(Node::Blend(Blend::new(BlendOperation::Union, a, b, 1e-9)))?;
     Ok(())
 }

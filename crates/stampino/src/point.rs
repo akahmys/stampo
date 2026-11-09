@@ -103,6 +103,7 @@ impl<'g> Pointwise<'g> {
                     let sheet = sheets.remove(&(id, place)).map(|field| (field, path));
                     cut(&mut steps, id, joined, sheet)
                 }
+                Node::Blend(_) => return Err(EvalError::NoHermite { node: id }),
                 Node::Difference(_) | Node::Intersection(_) => {
                     let [a, b] = joined[..] else {
                         return Err(GraphError::UnknownNode(id).into());
@@ -254,6 +255,7 @@ fn paths(graph: &Graph, root: Instance, placements: &mut Placements) -> Result<P
                 Node::Union(_)
                 | Node::Difference(_)
                 | Node::Intersection(_)
+                | Node::Blend(_)
                 | Node::Tpms(_)
                 | Node::Cylinder(_)
                 | Node::Extrusion(_)

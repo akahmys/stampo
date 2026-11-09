@@ -66,6 +66,19 @@ impl Settings {
         Ok(settings)
     }
 
+    /// These settings with a band of `band` voxels: a blend's operands' (ADR-0035).
+    ///
+    /// # Errors
+    ///
+    /// [`EvalError::BandNotFinite`] if `band` voxels overflow an `f32`.
+    pub(crate) fn with_band(self, band: u32) -> Result<Self, EvalError> {
+        let settings = Self { band, ..self };
+        if !<f32 as Scalar>::from_f64(settings.band_width()).is_finite() {
+            return Err(EvalError::BandNotFinite);
+        }
+        Ok(settings)
+    }
+
     /// The voxel size h, in world units.
     #[must_use]
     pub const fn voxel_size(&self) -> f64 {

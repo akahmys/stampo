@@ -1,65 +1,122 @@
-//! Booleans of grids (ARCHITECTURE.md §5.1), union, difference and intersection: the first
-//! operand is consumed and the other's leaves and tiles are joined into it, value by value;
-//! its sources, when kept, follow the operand chosen (§5.2).
+//! Booleans of grids (ARCHITECTURE.md §5.1), union, difference and intersection, hard or
+//! blended by a rolling ball (ADR-0035): the first operand is consumed and the other's
+//! leaves and tiles are joined into it, value by value; its sources, when kept, follow the
+//! operand chosen (§5.2).
+//!
+//! A blend's topology is the hard Boolean's: its union is never above the smaller value and
+//! is the smaller where the other is at least the radius away, and its difference and
+//! intersection never below the larger, so that with its operands evaluated at a band at
+//! least the radius wide (`band::widened`) every region the hard Boolean leaves to the
+//! background or a tile is so in the blend too.
 
 use brodo::grid::Grid;
 use brodo::topology::{Location, Topology};
 use brodo::tree::TileLevel;
 
-use stampino_param::Node;
+use stampino_param::{BlendOperation, Graph, Node};
 
 use crate::error::EvalError;
-use crate::layers::{Edit, Layers, Sources, region_values};
+use crate::layers::{Edit, Layers, Sources, region_values, to_f32};
 
 /// A boolean: how a voxel's value comes from its two operands', and whether it takes the
 /// second's source.
 #[derive(Clone, Copy)]
-enum Boolean {
+pub(crate) enum Boolean {
     /// The smaller value: `a`'s where both are equal, the earlier operand's.
     Union,
     /// The larger of `a`'s and the negation of `b`'s: `a` with `b` taken out.
     Difference,
     /// The larger value: `a`'s where both are equal, the earlier operand's.
     Intersection,
+    /// The operation blended by the rolling ball of the radius, in world units.
+    Blend(BlendOperation, f64),
 }
 
 impl Boolean {
-    fn value(self, v: f32, w: f32) -> f32 {
+    /// How `node`, placed at `scale`, joins its parts: a difference's second taken out of
+    /// its first, an intersection's two intersected, a blend's by its operation and radius
+    /// times `scale`, as its operands' distances are, any other's united.
+    ///
+    /// # Errors
+    ///
+    /// The graph's, finding a blend's radius.
+    pub(crate) fn of(graph: &Graph, node: &Node, scale: f64) -> Result<Self, EvalError> {
+        Ok(match node {
+            Node::Difference(_) => Self::Difference,
+            Node::Intersection(_) => Self::Intersection,
+            Node::Blend(b) => Self::Blend(b.operation(), scale * graph.number(b.radius())?),
+            Node::Union(_)
+            | Node::CircularPattern(_)
+            | Node::LinearPattern(_)
+            | Node::Composite(_)
+            | Node::Transform(_)
+            | Node::Tpms(_)
+            | Node::Cylinder(_)
+            | Node::Extrusion(_)
+            | Node::Revolution(_)
+            | Node::Thickening(_)
+            | Node::Scroll(_)
+            | Node::Curve(_)
+            | Node::Law(_)
+            | Node::MeridionalMap(_)
+            | Node::OnMap(_)
+            | Node::Ruled(_)
+            | Node::Parameter(_)
+            | Node::Formula(_) => Self::Union,
+        })
+    }
+
+    /// The hard Boolean this one blends, or itself.
+    const fn hard(self) -> Self {
+        match self {
+            Self::Blend(BlendOperation::Union, _) => Self::Union,
+            Self::Blend(BlendOperation::Difference, _) => Self::Difference,
+            Self::Blend(BlendOperation::Intersection, _) => Self::Intersection,
+            hard @ (Self::Union | Self::Difference | Self::Intersection) => hard,
+        }
+    }
+
+    /// The voxel's value from `a`'s `v` and `b`'s `w`, at most `band` either way.
+    fn value(self, v: f32, w: f32, band: f32) -> f32 {
         match self {
             Self::Union => v.min(w),
             Self::Difference => v.max(-w),
             Self::Intersection => v.max(w),
+            Self::Blend(operation, r) => {
+                let (a, b) = (f64::from(v), f64::from(w));
+                let joined = match operation {
+                    BlendOperation::Union => round(a, b, r),
+                    BlendOperation::Difference => -round(-a, b, r),
+                    BlendOperation::Intersection => -round(-a, -b, r),
+                };
+                to_f32(joined).clamp(-band, band)
+            }
         }
     }
 
-    /// Whether `b`'s value `w` decides the voxel, not `a`'s `v`.
+    /// Whether `b`'s value `w` decides the voxel, not `a`'s `v`: as the hard Boolean's.
     fn takes_other(self, v: f32, w: f32) -> bool {
-        match self {
+        match self.hard() {
             Self::Union => w < v,
             Self::Difference => -w > v,
-            Self::Intersection => w > v,
+            Self::Intersection | Self::Blend(..) => w > v,
         }
     }
 }
 
-/// `a` joined with `b`, the next of `node`'s parts, as `node` joins them: a difference's
-/// second taken out of its first, an intersection's two intersected, any other's united.
-///
-/// # Errors
-///
-/// Those of [`union`].
-pub(crate) fn join(node: &Node, a: Layers, b: &Layers) -> Result<Layers, EvalError> {
-    if matches!(node, Node::Difference(_)) {
-        difference(a, b)
-    } else if matches!(node, Node::Intersection(_)) {
-        intersection(a, b)
-    } else {
-        union(a, b)
-    }
+/// The round union of distances `a` and `b` by radius `r`: the smaller where either is at
+/// least `r`, else `r` less the distance from (a, b) to (r, r), whose zero set between two
+/// planes is the circle of radius `r` tangent to both (ADR-0035).
+fn round(a: f64, b: f64, r: f64) -> f64 {
+    r.max(a.min(b)) - (r - a).max(0.0).hypot((r - b).max(0.0))
 }
 
-/// The union of `a` and `b`: at every voxel the smaller value, and the source of the
-/// operand it came from; where both are equal, `a`'s, the earlier operand's.
+/// `a` joined with `b`, the next of a node's parts, by `boolean`: a union keeps at every
+/// voxel the smaller value, and the source of the operand it came from, `a`'s, the earlier
+/// operand's, where both are equal; a difference is as [`difference`] says; an
+/// intersection keeps the larger value and the source it came from, `a`'s where both are
+/// equal, left to the background where either is, a tile of `a` split where `b` has a
+/// leaf and kept where `b` has a tile; a blend's topology is its hard Boolean's.
 ///
 /// Both are on one lattice with one background, as evaluation makes them, and hold leaves
 /// and leaf-sized tiles only, so that each leaf-sized region is one leaf, one tile or the
@@ -70,8 +127,8 @@ pub(crate) fn join(node: &Node, a: Layers, b: &Layers) -> Result<Layers, EvalErr
 /// [`EvalError::UnsupportedTile`] if either holds a tile larger than a leaf;
 /// [`EvalError::SourcesApart`] if one keeps sources and the other not, or a grid's leaves
 /// no longer match its sources'; brodo's errors from editing `a` or reading `b`.
-pub(crate) fn union(a: Layers, b: &Layers) -> Result<Layers, EvalError> {
-    combine(a, b, Boolean::Union)
+pub(crate) fn join(boolean: Boolean, a: Layers, b: &Layers) -> Result<Layers, EvalError> {
+    combine(a, b, boolean)
 }
 
 /// `a` with `b` taken out: at every voxel the larger of `a`'s value and the negation of
@@ -81,21 +138,9 @@ pub(crate) fn union(a: Layers, b: &Layers) -> Result<Layers, EvalError> {
 ///
 /// # Errors
 ///
-/// Those of [`union`].
+/// Those of [`join`].
 pub(crate) fn difference(a: Layers, b: &Layers) -> Result<Layers, EvalError> {
     combine(a, b, Boolean::Difference)
-}
-
-/// What `a` and `b` have in common: at every voxel the larger value, and the source of the
-/// operand it came from, `a`'s where both are equal. Where either is the background, so is
-/// the intersection, every value clamped to the background's at most; where `a` holds a
-/// tile and `b` a leaf, the tile is split; where both hold tiles, the tile stays.
-///
-/// # Errors
-///
-/// Those of [`union`].
-pub(crate) fn intersection(a: Layers, b: &Layers) -> Result<Layers, EvalError> {
-    combine(a, b, Boolean::Intersection)
 }
 
 fn combine(mut a: Layers, b: &Layers, boolean: Boolean) -> Result<Layers, EvalError> {
@@ -106,10 +151,10 @@ fn combine(mut a: Layers, b: &Layers, boolean: Boolean) -> Result<Layers, EvalEr
     );
     leaf_sized_tiles_only(a.sdf.topology())?;
     leaf_sized_tiles_only(b.sdf.topology())?;
-    let edits = match boolean {
+    let edits = match boolean.hard() {
         Boolean::Union => edits(a.sdf.topology(), b.sdf.topology())?,
         Boolean::Difference => taken_out(a.sdf.topology(), b.sdf.topology())?,
-        Boolean::Intersection => kept_in(a.sdf.topology(), b.sdf.topology())?,
+        Boolean::Intersection | Boolean::Blend(..) => kept_in(a.sdf.topology(), b.sdf.topology())?,
     };
     a.edit(&edits)?;
     let Layers { sdf, sources } = &mut a;
@@ -163,19 +208,20 @@ fn join_sources(
 
 /// At every voxel of `a`, its value and `b`'s joined by `boolean`.
 fn join_values(a: &mut Grid<f32>, b: &Grid<f32>, boolean: Boolean) -> Result<(), EvalError> {
+    let band = a.field().background();
     a.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
         match b.topology().locate(t.leaf_origin(n)?) {
             Location::Leaf(m) => {
                 let other = b.field().leaf(b.topology(), m)?;
-                out.iter_mut().zip(other).for_each(|(v, w)| *v = boolean.value(*v, *w));
+                out.iter_mut().zip(other).for_each(|(v, w)| *v = boolean.value(*v, *w, band));
             }
             Location::Tile(m, _) => {
                 let w = b.field().tile(b.topology(), m)?;
-                out.iter_mut().for_each(|v| *v = boolean.value(*v, w));
+                out.iter_mut().for_each(|v| *v = boolean.value(*v, w, band));
             }
             Location::Background => {
                 let w = b.field().background();
-                out.iter_mut().for_each(|v| *v = boolean.value(*v, w));
+                out.iter_mut().for_each(|v| *v = boolean.value(*v, w, band));
             }
         }
         Ok(())
@@ -183,7 +229,7 @@ fn join_values(a: &mut Grid<f32>, b: &Grid<f32>, boolean: Boolean) -> Result<(),
     let tiles: Vec<_> = a.topology().tile_numbers().collect();
     for n in tiles {
         let (_, o) = a.topology().tile(n)?;
-        let value = boolean.value(a.field().tile(a.topology(), n)?, b.value_at(o)?);
+        let value = boolean.value(a.field().tile(a.topology(), n)?, b.value_at(o)?, band);
         a.set_tile(n, value)?;
     }
     Ok(())

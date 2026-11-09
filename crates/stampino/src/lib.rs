@@ -23,6 +23,7 @@
 /// returns.
 pub use brodo;
 
+mod band;
 mod bounds;
 mod csg;
 pub mod curve;
@@ -145,8 +146,27 @@ fn meta(graph: &Graph, root: NodeId, settings: &Settings) -> Result<GridMeta, Ev
 /// (ADR-0024, M3's review); their order is kept, a part deciding a tie with every part after
 /// it.
 ///
+/// A graph holding a blend is evaluated at the band its blends need and narrowed back at
+/// the root (ADR-0035, [`band`]).
+///
 /// It fails as [`evaluate`] does, but for the metadata.
 pub(crate) fn layers(
+    graph: &Graph,
+    root: NodeId,
+    settings: &Settings,
+    sourced: bool,
+    sheets: Option<&mut Sheets>,
+) -> Result<(Layers, Vec<Instance>, Placements), EvalError> {
+    let wide = band::widened(graph, root, settings)?;
+    let (layers, table, placements) = joined_layers(graph, root, &wide, sourced, sheets)?;
+    if wide.band() == settings.band() {
+        return Ok((layers, table, placements));
+    }
+    Ok((band::narrowed(&layers, settings)?, table, placements))
+}
+
+/// The layers of `root` at the band of `settings`, as [`layers`] describes.
+fn joined_layers(
     graph: &Graph,
     root: NodeId,
     settings: &Settings,
@@ -181,9 +201,11 @@ pub(crate) fn layers(
             | Node::Composite(_)
             | Node::Difference(_)
             | Node::Intersection(_)
+            | Node::Blend(_)
             | Node::Transform(_) => {
                 let parts = parts(graph, id, node, place, &mut placements)?;
-                made.joined(id, node, parts)?
+                let scale = placements.placement(id, place)?.scale();
+                made.joined(id, csg::Boolean::of(graph, node, scale)?, parts)?
             }
             Node::Tpms(t) => {
                 let body = made.handed((t.body(), place))?;
@@ -212,26 +234,26 @@ impl Made {
         take(&mut self.grids, &mut self.uses, instance)
     }
 
-    /// The parts of the node `id` joined as `node` joins them, in their order: each part
-    /// joined with the last one held while both join as many parts, then what is held from
-    /// the first on, so that each voxel is joined about log₂ n times.
+    /// The parts of the node `id` joined by `boolean`, in their order: each part joined with
+    /// the last one held while both join as many parts, then what is held from the first
+    /// on, so that each voxel is joined about log₂ n times.
     fn joined(
         &mut self,
         id: NodeId,
-        node: &Node,
+        boolean: csg::Boolean,
         parts: Vec<Instance>,
     ) -> Result<Layers, EvalError> {
         let mut held: Vec<(Layers, u32)> = Vec::new();
         for part in parts {
             let mut item = (self.handed(part)?, 0);
             while let Some((left, level)) = held.pop_if(|(_, level)| *level == item.1) {
-                item = (csg::join(node, left, &item.0)?, level + 1);
+                item = (csg::join(boolean, left, &item.0)?, level + 1);
             }
             held.push(item);
         }
         let mut held = held.into_iter().map(|(grid, _)| grid);
         let first = held.next().ok_or(GraphError::UnknownNode(id))?;
-        held.try_fold(first, |grid, next| csg::join(node, grid, &next))
+        held.try_fold(first, |grid, next| csg::join(boolean, grid, &next))
     }
 }
 
@@ -257,6 +279,7 @@ fn tag(
         | Node::Composite(_)
         | Node::Difference(_)
         | Node::Intersection(_)
+        | Node::Blend(_)
         | Node::Transform(_) => Ok(Tag::Off),
         Node::Cylinder(_)
         | Node::Extrusion(_)

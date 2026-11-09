@@ -1,6 +1,6 @@
 # ADR-0035: A smooth join is the rolling ball, and its B-rep is left open
 
-- **Status**: Accepted
+- **Status**: Amended
 - **Date**: 2026-11-09
 
 ## Context
@@ -60,3 +60,35 @@ Left to each unit's plan:
   not; the spike measured 1.414 at most, and the unit's test holds the bound.
 - **A thickening joined smoothly**, whose own L multiplies the join's: not measured.
 - **The shell node's field**, and where it differs from a B-rep shell: not measured.
+
+## Amendment (2026-11-09, the blend node)
+
+Planned and approved by the human (2026-11-09), the first unit of the smooth joins:
+
+- **One node**, `Node::Blend`: an operation (union, difference, intersection), two
+  operands and a radius, which a parameter may give; over three kinds of node, or a radius
+  on the hard Booleans, which would make `has_brep` depend on a value and change their
+  format. Its radius is scaled with its placement, as its operands' distances are.
+- **No Lipschitz constant.** Decision 1's classification by √2·R does not arise: a blend
+  is a join of grids (`csg.rs`), whose topology comes from its operands' leaves and tiles,
+  not from its value at a region's centre. The round union is never above the smaller
+  value and is it where the other is at least r away, and the difference and the
+  intersection never below the larger, so the hard Boolean's edits hold. Round was chosen
+  for its radius, which this leaves as it was.
+- **The band, decision 2 corrected.** The round union differs from the smaller value only
+  where both operands are within r, and gives one operand's value where the other is
+  farther; so clamping to any c ≥ r commutes with it, and its operands need a band of
+  max(band, ⌈r/h⌉) voxels, not band + ⌈r/h⌉, a blend among another's operands no more.
+  Every round case of the Q13 spike needed at most that (61 of 72 exactly, 11 fewer). The
+  human chose it (2026-11-09), when the unit found it, over the sum first approved. The
+  whole graph is evaluated at max(band, ⌈r·s/h⌉ for each blend) and narrowed once at the
+  root; over a band per instance, narrowed at each join.
+- **No Hermite data** for a graph holding a blend (`EvalError::NoHermite`), until its unit:
+  the pointwise field matches the grid bit for bit because clamping commutes with min and
+  max, which a blend's own field would have to keep.
+
+Measured as it was written (2026-11-09): every voxel of the three pairs of Q13's spike,
+joined three ways by radii of 0.75 and 3 at a voxel of 0.25 and a band of 3, of a blend of
+a blend and of a blend scaled by 2, matches the closed form within 2.383e-6, at most
+9.749e-8 off. A chain of 99 999 blends, as many nodes as the reader accepts, took 7.40 s in
+the dev profile (`tests/blend_chain.rs`), the same chain of hard unions 7.448 s in a probe.

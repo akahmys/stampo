@@ -9,15 +9,15 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M4's spike, Q13 (`spikes/q13-smooth/REPORT.md`). The round smooth join is the
-  rolling ball and changes up to √2 times as fast as the distance; either join is exact
-  with its operands at band + ⌈k/h⌉ voxels; arris fillets and shells planes, cylinders
-  and cones, and builds nothing on NURBS faces. The human decided the round join with
-  L = √2 declared, its operands at the wider band, and no B-rep for a smooth join or a
-  shell in M4, their B-rep left to Q17 (ADR-0035).
+- **Done**: the blend, `Node::Blend` (ADR-0035, amended): a union, difference or
+  intersection joined by the rolling ball of a radius, a join of grids, no Lipschitz
+  constant needed; the graph evaluated at max(band, ⌈r·s/h⌉) and narrowed at the root, as
+  the human chose over band + ⌈r/h⌉ when the unit found it enough. SDF-only; Hermite data
+  refused (`EvalError::NoHermite`) until its unit. Every voxel of 18 cases, a nested and a
+  scaled blend matches the closed form within 2.383e-6; 14 breaks each fail their test.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  M4's smooth union, difference and intersection, its plan to the human.
+  M4's blend's Hermite data, or the shell node, its plan to the human.
   The unresolved problems below are watched, not worked.
 - **brodo** (checked 2026-11-09, tags and crates.io again at the retrospective): 1.0.0 from crates.io, `brodo = "1"`, Cargo.lock holding
   it; its tag v1.0.0, commit `64806c8`, the crate's `src` the tag's (`diff -r`). Its 1.1.0,
@@ -62,7 +62,8 @@ History is in git.
   - Check passing without checking: Q13's `check.tcl` read a name `blend` had failed to
     remake as its earlier shape; `unset` before and `isdraw` after now tell a refusal.
   - Procedure redone: Q13's timed run given its arguments as one word in zsh, refused.
-- **Units since the last retrospective**: 1 (at most 5)
+  - Claims corrected: ADR-0035's √2 classification and band + ⌈k/h⌉, by the blend's unit.
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 
@@ -162,8 +163,9 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
 
 - [x] Spike: how fast a smooth minimum changes against the distance, and arris's `fillet`
       and `shell` on stampino's solids (answers Q13, ADR-0035)
-- [ ] Smooth union, difference and intersection, of a given radius: the round join, L = √2
-      declared, its operands at band + ⌈k/h⌉ voxels (ADR-0035)
+- [x] Smooth union, difference and intersection, of a given radius: `Node::Blend`, the
+      round join, its operands at max(band, ⌈r·s/h⌉) voxels (ADR-0035, amended)
+- [ ] A blend's Hermite data: its field at a point, bit for bit the grid's
 - [ ] A shell node: the solid hollowed to a given wall
 - [ ] Fillets on the SDF by the smooth joins; no B-rep for either in M4 (Q17)
 - [ ] **Accepted when** a blended and hollowed part is written as SDF and STL, its STEP
