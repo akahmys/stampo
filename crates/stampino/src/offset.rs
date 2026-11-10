@@ -21,6 +21,7 @@ use crate::Sdf;
 use crate::error::EvalError;
 use crate::layers::{Edit, LEAF_EDGE, apply, origins, region_origin, to_f32};
 use crate::mesh::{Mesh, surface_nets, world};
+use crate::vector::{dot, sub};
 
 /// The metadata key of the graph's hash, which an offset's result no longer has.
 const GRAPH_HASH: &str = "stampino.graph_hash";
@@ -299,14 +300,6 @@ fn bin(x: f64, cell: f64) -> i64 {
     #[expect(clippy::cast_possible_truncation, reason = "a mesh's coordinates lie in brodo's grid")]
     let b = (x / cell).floor() as i64;
     b
-}
-
-fn sub(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
-    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-}
-
-fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
-    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }
 
 /// The squared distance from `p` to the triangle abc and the triangle's nearest point, by

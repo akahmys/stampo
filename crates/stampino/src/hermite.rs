@@ -24,6 +24,7 @@ use crate::point::{Decided, Decider, Pointwise};
 use crate::scalar::{Dual, Scalar};
 use crate::settings::Settings;
 use crate::shell::Hollow;
+use crate::vector::{angle, dot, sub, unit};
 use crate::{ShapeField, Sheets};
 
 /// Hermite data asked for: the root's field at any point, and the bisection's steps.
@@ -301,23 +302,6 @@ const ALIGNED: f64 = 1e-6;
 /// The moves stop once the next would move the foot by less than this part of its distance
 /// from the point.
 const SETTLED: f64 = 1e-12;
-
-fn sub(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
-    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-}
-
-fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
-    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-}
-
-fn unit(v: [f64; 3]) -> [f64; 3] {
-    let length = dot(v, v).sqrt();
-    v.map(|c| c / length)
-}
-
-fn angle(a: [f64; 3], b: [f64; 3]) -> f64 {
-    dot(unit(a), unit(b)).clamp(-1.0, 1.0).acos()
-}
 
 /// The steps of the central differences giving a numerical field's gradient, in voxels, the
 /// second where the first's points the wrong way: measured on a plate and a scroll, the first
