@@ -320,3 +320,19 @@ new node's copies, and its commit and ADR-0017 record their limit refused but no
 timed at the readers' limit: PLANNING.md §5 item 14 named work a plan adds, not work
 already there that it feeds. The human decided that item 14 covers too work already there
 that a plan gives a larger input or one of a new kind (PLANNING.md §5). Held by nothing.
+
+## Amendment (2026-11-10, M4's retrospective)
+
+M4 found two gaps no plan item named. The probe deciding the shell's inner normals
+measured points inside shells, and its result was applied outside them too; a figure
+measured at lattice points, 0.0768, was quoted for crossings, where it is 0.0590. And the
+shell's Hermite data was the first output checked with an operand valued from a mesh: a
+survey of the tests (2026-11-10) found, of nine nodes taking shapes as operands, three
+kinds of operand field and three outputs, 37 of the 81 pairings with no test, among them
+every pairing of Hermite data or sources with a mesh-valued operand. The human decided that
+a decision resting on a measurement covers only the measured range, the rest measured
+first or marked unverified (PLANNING.md §5 item 18), and that a node taking shapes as
+operands is checked, for each output, with an operand of each kind of field, as is each
+form of input a reader newly accepts (item 19); the 37 pairings are filled in the review
+after M4's acceptance. Both held by nothing. The whole gate, run on a copy of the tree at
+633a08d with both items applied, passed (2026-11-10).

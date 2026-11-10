@@ -162,3 +162,17 @@ volume was held to, and a box left short of the band lay within the leaf-sized r
 rasterized anyway. The human decided that a test comparing a quantity with a bound says in
 a comment how far from the bound the nearest result a break could give lies (TESTING.md
 T3), held by nothing.
+
+## Amendment (2026-11-10, M4's retrospective)
+
+The shell's Hermite data gained, beyond its plan, two conditions for taking a foot: that it
+lay near the mesh's nearest point, and that its value lay within a bound of zero. Neither
+decided in any of 30 shells built to make it decide, and both were removed (ADR-0036,
+amended). A third, the review's early stop of the foot's moves, did decide, and the test
+of the cylinder's inner normals caught its fault. One break, removing the clamp of the
+shell's wall in the point field, changed no output, since the root clamps again (ADR-0036,
+amended). The human decided that a
+condition the code gains beyond its plan is shown by a break a test fails, one deciding in
+no case built for it is left out, and a break that changes no output is named in the ADR
+with why and not run (TESTING.md T3), held by nothing. The whole gate, run on a copy of the
+tree at 633a08d with the change applied, passed (2026-11-10).

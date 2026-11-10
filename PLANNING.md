@@ -136,6 +136,16 @@ that measured it (enforced by **nothing**).
 17. **Each claim that no input reaches a case**, naming the check in the code that bounds
     it, never a resource that would run out first: a value the API's types accept is
     reachable.
+18. **Each decision resting on a measurement** covers only the range the measurement did
+    (inside a solid, not outside it; lattice points, not crossings): where the change
+    applies it further, that part is measured first, or marked **unverified** and no
+    decision rests on it (item 8).
+19. **A node that takes shapes as operands** (a Boolean, a blend, a shell, a pattern, a
+    transform) is checked, for each output it makes (the SDF, Hermite data, sources), with
+    an operand of each kind of field: one in closed form, one whose gradient is found
+    numerically (a thickening, a scroll), one valued from a mesh (a TPMS's sheet, a
+    shell). A form of input a reader newly accepts is checked in each form its check lets
+    through (one run, several, one across a closed curve's seam).
 
 Enforced by **nothing**, but item 14 where a test holds it; nor are a plan's bounds checked
 on a commit.
