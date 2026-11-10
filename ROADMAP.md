@@ -9,21 +9,24 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: a shell's Hermite data (ADR-0036, amended): its outer surface the solid's,
-  its inner surface's crossings in its own group, `shell<node>:inner`, their normal from
-  the foot on the solid's surface, the mesh's direction where none is found;
-  `EvalError::NoHermite` gone. The review's #8 and #10 with it: no projection along a
-  gradient none or zero, one mesh search for each voxel. A hollowed cylinder crosses
-  within 10⁻⁶ of the closed form outside and its inner normals within 3.65e-8 rad, the L's
-  within 0.0590 where the exact one is steady; 7 breaks each fail their test.
+- **Done**: M4's retrospective. A measurement inside shells was applied outside them, and
+  no test checked Hermite data or sources with an operand valued from a mesh; conditions
+  beyond the plan decided in no case. The human decided that a decision covers only the
+  measured range, that a node taking shapes is checked with an operand of each kind of
+  field for each output (PLANNING.md §5 items 18 and 19, ADR-0023), and that a condition
+  beyond the plan is shown by a break a test fails (TESTING.md T3, ADR-0022). The vector
+  helpers written twice moved to `vector.rs`, the outputs' hashes the same.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  M4's retrospective (PLANNING.md §7), taking in the review of 2026-11-09; then units for
-  its defects in the order agreed, #2, #1, #4, #9, #5, #3; M4's acceptance; then a review
-  of the whole, code, documents and rules, which goes past the review's items to a
-  verification of the project of its own, its method planned and approved first (the
-  owner, 2026-11-09). The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-11-10, tags and crates.io again at the retrospective): 1.2.0 from
+  units for the defects of the review of 2026-11-09 in the order agreed, #2, #1, #4, #9,
+  #5, #3; M4's acceptance; then a review of the whole, code, documents and rules, which
+  goes past the review's items to a verification of the project of its own, its method
+  planned and approved first (the owner, 2026-11-09). It takes in: the 37 pairings of an
+  operand node, a kind of field and an output that no test checks (PLANNING.md §5 item
+  19, ADR-0023); the TPMS's foot and the shell's, one search behaving two ways; the test
+  helpers written in several suites; ARCHITECTURE.md's `sdf.version` where brodo 1 writes
+  `brodo.sdf.version`. The unresolved problems below are watched, not worked.
+- **brodo** (checked 2026-11-10 at M4's retrospective, its tags and crates.io): 1.2.0 from
   crates.io, `brodo = "1"`, Cargo.lock holding it, raised from 1.0.0 at the owner's word
   (2026-11-10); its tag v1.2.0, commit `e27fd49`, the crate's `src` the tag's (`diff -r`).
   1.1.0 and 1.2.0 add without breaking (their CHANGELOG: a field's background, archive
@@ -63,16 +66,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - Check passing without checking: Q13's `check.tcl` read a name `blend` had failed to
-    remake as its earlier shape; `unset` before and `isdraw` after now tell a refusal.
-  - Procedure redone: Q13's timed run given its arguments as one word in zsh, refused.
-  - Claims corrected: ADR-0035's √2 and band + ⌈k/h⌉; the shell probe's mesh, inside
-    alone; the shell's inner normals, 0.0768 at lattice points, 0.0590 at crossings.
-  - Checks never deciding: a shell foot's nearness and |φ|, in no case among 30 shells,
-    removed; the review's #8 fix stopped the moves at 10⁻⁶, its test caught it.
-  - Check passing without checking: a shell's cylinder too small to hold a tile past the
-    inner surface; a larger one found such tiles removed without a split (`InTile`).
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
