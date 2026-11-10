@@ -23,7 +23,9 @@ use stampino_param::{NodeId, TpmsKind};
 
 use crate::csg;
 use crate::error::EvalError;
-use crate::layers::{self, Edit, LEAF_EDGE, Layers, Sources, Tag, apply, region_origin, to_f32};
+use crate::layers::{
+    self, Edit, LEAF_EDGE, Layers, Sources, Tag, apply, region_origin, sampled, to_f32,
+};
 use crate::mesh::surface_nets;
 use crate::offset::Nearest;
 use crate::raster::Bounds;
@@ -164,7 +166,7 @@ pub(crate) fn cut(
     negated.sdf.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
         for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
             let d = nearest.distance(settings.centre(v), reach) - half;
-            *value = to_f32(-d.clamp(-band, band));
+            *value = sampled(-d, band)?;
         }
         Ok(())
     })?;
@@ -261,7 +263,7 @@ fn mid_surface(
     grid.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
         for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
             let g = sheet.field(rotation.invert(settings.centre(v))) / (k * SCALE);
-            *value = to_f32(g.clamp(-band, band));
+            *value = sampled(g, band)?;
         }
         Ok(())
     })?;

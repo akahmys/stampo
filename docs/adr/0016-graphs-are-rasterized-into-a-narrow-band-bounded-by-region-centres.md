@@ -58,6 +58,17 @@ crates.io (2026-11-08). stampino's grids carry `brodo.sdf.version` = `2`, from b
 keys, `stampino.graph_hash` and `stampino.format`, are fixed in its code, so no input puts a
 reserved key in a grid's metadata.
 
+## Amendment (2026-11-10, values not finite)
+
+The review of 2026-11-09 found that a value not finite would pass the clamp to the band
+and be written to the grid, where it holds no distance. None was found among the scrolls
+and thickenings measured for ADR-0012's amendment of the same date. The human decided that
+the evaluator refuses one, `EvalError::NotFinite`, where a shape's value at a voxel is
+sampled: rasterizing a shape, a TPMS's sheet and its mid-surface's distance, a shell's
+wall, and an offset. A Boolean or a blend joins two values already in the grid, finite and
+within the band, by min, max and the length of a vector of two, with a radius finite and
+positive, which gives a finite value; it is not checked.
+
 ## Consequences
 
 Any node whose φ is a true SDF is rasterized by the same code. A node whose φ is not (an

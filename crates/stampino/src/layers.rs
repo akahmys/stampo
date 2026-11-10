@@ -46,6 +46,16 @@ pub(crate) fn to_f32(value: f64) -> f32 {
     <f32 as crate::Scalar>::from_f64(value)
 }
 
+/// A field's value at a voxel as the grid's `f32`, at most `band` either way; refused if not
+/// finite, which a clamp would keep and the grid hold as no distance (ADR-0016, amended
+/// 2026-11-10).
+pub(crate) fn sampled(value: f64, band: f64) -> Result<f32, EvalError> {
+    if !value.is_finite() {
+        return Err(EvalError::NotFinite);
+    }
+    Ok(to_f32(value.clamp(-band, band)))
+}
+
 /// One edit of a topology.
 #[derive(Clone, Copy)]
 pub(crate) enum Edit {
@@ -138,4 +148,21 @@ pub(crate) fn region_values<T: Value>(
         Location::Tile(n, _) => [f.tile(t, n)?; LEAF_VOXELS],
         Location::Background => [f.background(); LEAF_VOXELS],
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::sampled;
+    use crate::error::EvalError;
+
+    /// A value not finite is refused, NaN and either infinity; a finite one is clamped to
+    /// the band, its sign kept at zero.
+    #[test]
+    fn a_value_not_finite_is_refused() {
+        for value in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            assert!(matches!(sampled(value, 3.0), Err(EvalError::NotFinite)), "{value}");
+        }
+        let got = [5.0, -5.0, 1.25, -0.0].map(|v| sampled(v, 3.0).map(f32::to_bits).ok());
+        assert_eq!(got, [3.0_f32, -3.0, 1.25, -0.0].map(|v| Some(v.to_bits())));
+    }
 }

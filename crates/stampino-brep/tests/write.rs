@@ -1647,12 +1647,13 @@ fn quadratic([a, b, c]: [f64; 3]) -> Law {
     Law::new(2, vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0], vec![a, b, c], vec![1.0; 3])
 }
 
-/// A scroll reaching the z axis, or scaled to zero, only between the points its faces are
-/// fitted through is refused. Turned π/32, its points along are at t = 0, 1/4, 1/2, 3/4
-/// and 1, five, the fewest; 64(t − 3/8)² − 1/2, the quadratic law of 8.5, −15.5 and 24.5,
-/// is at least 1/2 at all five and −1/2 at 3/8. As the scale of a 24-gon of radius 1 about
-/// ρ 100, it is refused as a scale; plus 1, as the centre's ρ of one scaled by 1, its
-/// vertex at u = −1 reaching ρ − 1/2 at 3/8, as reaching the axis. A centre's ρ of
+/// A scroll reaching the z axis only between the points its faces are fitted through is
+/// refused. Turned π/32, its points along are at t = 0, 1/4, 1/2, 3/4 and 1, five, the
+/// fewest; 64(t − 3/8)² + 1/2, the quadratic law of 9.5, −14.5 and 25.5, is at least 3/2 at
+/// all five and 1/2 at 3/8. As the centre's ρ of a 24-gon of radius 1 scaled by 1, its
+/// vertex at u = −1 reaching ρ − 1/2 at 3/8, it is refused as reaching the axis. (A scale
+/// falling below zero so is refused by the graph, a control value not above zero; ADR-0012,
+/// amended 2026-11-10.) A centre's ρ of
 /// 64(t − 3/10)² + 1 brings it to the axis at 3/10, and is refused, not shown more than
 /// 10⁻⁷ mm off it; so is one 5 × 10⁻⁸ mm off it, which a margin of zero would show clear;
 /// 10⁻⁶ mm off it is built.
@@ -1665,8 +1666,6 @@ fn a_scroll_reaching_the_axis_between_its_points_is_refused() {
         (root, brep(&graph, root, Unit::Millimetre).err())
     };
     let profile = |node, problem| Some(BrepError::Profile { node, problem });
-    let (node, error) = built(Law::constant(100.0), quadratic([8.5, -15.5, 24.5]));
-    assert_eq!(error, profile(node, ProfileProblem::Scale));
     let (node, error) = built(quadratic([9.5, -14.5, 25.5]), Law::constant(1.0));
     assert_eq!(error, profile(node, ProfileProblem::Touch));
     let touching = |off: f64| quadratic([6.76 + off, -12.44 + off, 32.36 + off]);
@@ -1700,8 +1699,9 @@ fn a_curve_s_scroll_is_checked_at_the_curve() {
 }
 
 /// A scroll no B-rep is built from is refused, named, with what it does: one reaching past
-/// the z axis, a circle of radius 2 about ρ 1; one whose scale falls from 1 to −1; and one
-/// whose curve crosses itself, a figure of eight, naming the curve.
+/// the z axis, a circle of radius 2 about ρ 1; one whose scale falls from 1 to 5 × 10⁻⁸,
+/// above zero, as the graph asks (ADR-0012, amended 2026-11-10), but not above the margin of
+/// 10⁻⁷ mm; and one whose curve crosses itself, a figure of eight, naming the curve.
 #[test]
 fn a_scroll_with_no_b_rep_is_refused_by_name() {
     let mut graph = Graph::new();
@@ -1712,7 +1712,7 @@ fn a_scroll_with_no_b_rep_is_refused_by_name() {
     let profile = |node, problem| Some(BrepError::Profile { node, problem });
     let (node, error) = refused(gon(24, false), [Law::constant(1.0), Law::constant(2.0)]);
     assert_eq!(error, profile(node, ProfileProblem::Touch));
-    let (node, error) = refused(gon(24, false), [Law::constant(10.0), Law::linear(1.0, -1.0)]);
+    let (node, error) = refused(gon(24, false), [Law::constant(10.0), Law::linear(1.0, 5e-8)]);
     assert_eq!(error, profile(node, ProfileProblem::Scale));
     let curve = graph.add(Node::Curve(figure_of_eight())).unwrap();
     let laws = [Law::constant(10.0), Law::constant(1.0)];

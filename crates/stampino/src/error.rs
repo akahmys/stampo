@@ -74,6 +74,10 @@ pub enum EvalError {
     /// are clamped; a wider band is needed.
     #[error("the minimum thickness is past twice the band's half-width")]
     ThicknessPastBand,
+    /// A field's value at a voxel is not finite: the grid would hold no distance there
+    /// (ADR-0016, amended 2026-11-10).
+    #[error("a field's value at a voxel is not finite")]
+    NotFinite,
     /// A search did not narrow to its tolerance within its steps.
     #[error("not converged within {steps} steps")]
     NotConverged {

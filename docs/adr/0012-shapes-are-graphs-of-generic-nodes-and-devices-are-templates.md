@@ -268,3 +268,20 @@ Built the same day: the sphere's Hermite data, taken by brodo's reader, had norm
 nearest point lay on its run left the pole at the curve's seam to the whole curve, whose
 pseudo-normal there took the run for a side, 45° off; the human approved that a curve with
 a run on the axis is searched off it everywhere, a second search for those curves alone.
+
+## Amendment (2026-11-10, a thickness and a scale above zero)
+
+The review of 2026-11-09 found a thickening's law and a scroll's scale checked only for
+finite values. Measured on 2026-11-10, a scroll of a unit circle about ρ 10 to 12.5 scaled
+by 0, by −1, or from −1 to 2 put 9216, 11482 and 4032 of a box's 15552 voxels inside,
+where 560 lie inside scaled from 1 to 2.5, with no error; a plate thickened by 0 or by −1
+was empty, and no value was NaN or infinite. The human decided that every control value of
+a thickening's law and of a scroll's scale is above zero, refused otherwise as
+`GraphError::InvalidParameter` naming `law` or `scale` with `Requirement::Positive`: with
+its weights positive, a law lies within its control values' range, so it is above zero
+throughout. A law above zero throughout with a control value that is not, as the quadratic
+of 1, −0.1 and 1, is refused too; finding a law's least value, as `stampino-brep`'s
+`clear` does for its margin, was not chosen. A thickness of zero is refused like a
+negative one. A law on its own keeps any finite values. The B-rep's tests of a scale not
+above its margin of 10⁻⁷ mm take a scale falling to 5 × 10⁻⁸ in place of one falling
+below zero, which the graph now refuses.

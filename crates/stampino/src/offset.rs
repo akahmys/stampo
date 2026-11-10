@@ -19,7 +19,7 @@ use stampino_param::Requirement;
 
 use crate::Sdf;
 use crate::error::EvalError;
-use crate::layers::{Edit, LEAF_EDGE, apply, origins, region_origin, to_f32};
+use crate::layers::{Edit, LEAF_EDGE, apply, origins, region_origin, sampled, to_f32};
 use crate::mesh::{Mesh, surface_nets, world};
 use crate::vector::{dot, sub};
 
@@ -77,7 +77,7 @@ fn shift(sdf: &Sdf, distance: f64, max_regions: u64, within: Band) -> Result<Sdf
                 let unsigned = nearest.distance(world(meta, v.map(f64::from)), reach);
                 if before < 0.0 { -unsigned } else { unsigned }
             };
-            *value = to_f32((d - distance).clamp(-band, band));
+            *value = sampled(d - distance, band)?;
         }
         Ok(())
     })?;

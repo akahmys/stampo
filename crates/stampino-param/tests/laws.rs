@@ -1,11 +1,11 @@
 //! Laws as nodes (ADR-0012): checked when added, refused where a curve or a solid is taken,
-//! and written and read like any node.
+//! kept above zero where a thickness or a scale is, and written and read like any node.
 
 use std::error::Error;
 
 use stampino_param::{
-    Extrusion, Graph, GraphError, Kind, Law, Node, NodeId, Profile, Requirement, Union, canonical,
-    read,
+    Curve, Extrusion, Graph, GraphError, Kind, Law, MeridionalMap, Node, NodeId, OnMap, Profile,
+    Requirement, Ruled, Scroll, Thickening, Union, Value, canonical, read,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -96,5 +96,62 @@ fn a_law_is_written_and_read_back() -> Result<(), BoxError> {
         (law.degree(), law.knots(), law.weights())
     );
     assert!(canonical(&read_graph, root)? == bytes);
+    Ok(())
+}
+
+/// The node `law` is taken by: the thickening of a plate, the surface between two lines on
+/// discs' maps, or the scale of a scroll of a unit circle about ρ 10; the id it would
+/// have, and the error, if any.
+fn taken(scroll: bool, law: Law) -> Result<(String, Option<GraphError>), BoxError> {
+    let mut graph = Graph::new();
+    let law = graph.add(Node::Law(law))?;
+    let node = if scroll {
+        let circle = graph.add(Node::Curve(Curve::circle([0.0, 0.0], 1.0)))?;
+        let rho = graph.add(Node::Law(Law::constant(10.0)))?;
+        let angles = [Value::Number(0.0), Value::Number(1.0)];
+        Node::Scroll(Scroll::new(Profile::Curve(circle), [rho, law], 0.0, angles, 1.0))
+    } else {
+        let line = graph.add(Node::Curve(Curve::polyline(vec![[0.0, 0.0], [1.0, 0.0]])))?;
+        let mut paths = Vec::new();
+        for z in [0.0, 3.0] {
+            let disc = graph.add(Node::Curve(Curve::polyline(vec![[1.5, z], [6.0, z]])))?;
+            let map = graph.add(Node::MeridionalMap(MeridionalMap::new(disc)))?;
+            paths.push(graph.add(Node::OnMap(OnMap::new(map, line)))?);
+        }
+        let surface = graph.add(Node::Ruled(Ruled::new(paths[0], paths[1])))?;
+        Node::Thickening(Thickening::new(surface, law, 1.0))
+    };
+    let next = format!("#{}", graph.len());
+    Ok((next, graph.add(node).err()))
+}
+
+/// A thickening's law and a scroll's scale are refused unless every control value is above
+/// zero: one at zero, one running from −1 to 2, and a quadratic above zero throughout, 0.45
+/// at its least, whose middle control value is −0.1, since the check reads the control
+/// values (ADR-0012, amended 2026-11-10). A law from 0.05 to 4 is taken.
+#[test]
+fn a_thickness_or_a_scale_keeps_above_zero() -> Result<(), BoxError> {
+    let knots = vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0];
+    for (scroll, parameter) in [(false, "law"), (true, "scale")] {
+        assert_eq!(taken(scroll, Law::linear(0.05, 4.0))?.1, None, "{parameter}");
+        for law in [
+            Law::constant(0.0),
+            Law::linear(-1.0, 2.0),
+            Law::new(2, knots.clone(), vec![1.0, -0.1, 1.0], vec![1.0; 3]),
+        ] {
+            let (node, error) = taken(scroll, law)?;
+            assert!(
+                matches!(
+                    &error,
+                    Some(GraphError::InvalidParameter {
+                        node: n,
+                        parameter: p,
+                        requirement: Requirement::Positive,
+                    }) if n.to_string() == node && *p == parameter
+                ),
+                "{parameter}: {error:?}"
+            );
+        }
+    }
     Ok(())
 }

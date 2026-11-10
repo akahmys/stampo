@@ -16,6 +16,14 @@ M4 adds the blend (ADR-0035) and the shell (ADR-0036), which break a user:
   `blend<node>:fillet` after its path, and a shell's its inner surface's,
   `shell<node>:inner`: group names no earlier stampino gave.
 
+The review's defect #2 (ADR-0012 and ADR-0016, amended 2026-11-10) breaks a user too:
+
+- A thickening whose law, or a scroll whose scale, has a control value not above zero is
+  refused as `GraphError::InvalidParameter` naming `law` or `scale`, with
+  `Requirement::Positive`, by `Graph::add` and `read`: such a graph was read before.
+- `stampino::EvalError` has the variant `NotFinite`, for a shape's value at a voxel not
+  finite: a `match` naming every error needs an arm for it.
+
 ## 0.4.0 (2026-11-09)
 
 brodo is raised from v0.7.0 to 1.0.0, from crates.io (`brodo = "1"`), its release recorded

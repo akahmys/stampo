@@ -250,15 +250,44 @@ impl Node {
         }
     }
 
+    /// Checks that a thickening's law and a scroll's scale keep above zero by every control
+    /// value's doing so: with its weights positive, a law lies within its control values'
+    /// range (ADR-0012, amended 2026-11-10).
+    fn check_laws<'g>(
+        &self,
+        id: NodeId,
+        get: &impl Fn(NodeId) -> Option<&'g Node>,
+    ) -> Result<(), GraphError> {
+        let positive = |law: NodeId, parameter| match get(law) {
+            Some(Self::Law(law)) if !law.values().iter().all(|v| *v > 0.0) => {
+                Err(GraphError::InvalidParameter {
+                    node: id,
+                    parameter,
+                    requirement: Requirement::Positive,
+                })
+            }
+            Some(_) | None => Ok(()),
+        };
+        if let Self::Thickening(thickening) = self {
+            positive(thickening.law(), "law")?;
+        }
+        if let Self::Scroll(scroll) = self {
+            positive(scroll.scale(), "scale")?;
+        }
+        Ok(())
+    }
+
     /// Checks what the node asks of its operands beyond their kind: a profile's curve is
     /// closed, and, turned about z, keeps to ρ ≥ 0 and meets the axis only along one run of
     /// its spans (ADR-0012, amended 2026-11-09); a meridian keeps off the axis, every control
-    /// point's ρ above zero.
+    /// point's ρ above zero; a thickening's law and a scroll's scale keep above zero, every
+    /// control value above zero (ADR-0012, amended 2026-11-10).
     pub(crate) fn check_operands<'g>(
         &self,
         id: NodeId,
         get: impl Fn(NodeId) -> Option<&'g Node>,
     ) -> Result<(), GraphError> {
+        self.check_laws(id, &get)?;
         let (curve, turned, closed) = match self {
             Self::Extrusion(Extrusion { profile: Profile::Curve(c), .. })
             | Self::Scroll(Scroll { profile: Profile::Curve(c), .. }) => (*c, false, true),

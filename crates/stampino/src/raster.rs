@@ -6,7 +6,7 @@ use brodo::tree::Coord;
 use stampino_param::NodeId;
 
 use crate::error::EvalError;
-use crate::layers::{Edit, LEAF_EDGE, Layers, Sources, Tag, region_origin, to_f32};
+use crate::layers::{Edit, LEAF_EDGE, Layers, Sources, Tag, region_origin, sampled, to_f32};
 use crate::settings::Settings;
 
 /// The distance from a leaf-sized region's centre to its farthest sample, in voxels:
@@ -56,7 +56,7 @@ where
     }
     layers.sdf.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
         for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
-            *value = to_f32(phi(settings.centre(v))?.clamp(-band, band));
+            *value = sampled(phi(settings.centre(v))?, band)?;
         }
         Ok(())
     })?;

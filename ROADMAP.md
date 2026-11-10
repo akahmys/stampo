@@ -9,17 +9,15 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M4's retrospective. A measurement inside shells was applied outside them, and
-  no test checked Hermite data or sources with an operand valued from a mesh; conditions
-  beyond the plan decided in no case. The human decided that a decision covers only the
-  measured range, that a node taking shapes is checked with an operand of each kind of
-  field for each output (PLANNING.md §5 items 18 and 19, ADR-0023), and that a condition
-  beyond the plan is shown by a break a test fails (TESTING.md T3, ADR-0022). The vector
-  helpers written twice moved to `vector.rs`, the outputs' hashes the same.
+- **Done**: the review's defect #2. A thickening's law and a scroll's scale are refused
+  unless every control value is above zero (ADR-0012, amended); a shape's value at a voxel
+  not finite is refused, `EvalError::NotFinite`, where five evaluators sample one
+  (ADR-0016, amended). A scroll scaled by 0 had put 9216 of 15552 voxels inside with no
+  error; 4 breaks each fail their test.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  units for the defects of the review of 2026-11-09 in the order agreed, #2, #1, #4, #9,
-  #5, #3; M4's acceptance; then a review of the whole, code, documents and rules, which
+  units for the defects of the review of 2026-11-09 in the order agreed, #1, #4, #9, #5,
+  #3; M4's acceptance; then a review of the whole, code, documents and rules, which
   goes past the review's items to a verification of the project of its own, its method
   planned and approved first (the owner, 2026-11-09). It takes in: the 37 pairings of an
   operand node, a kind of field and an output that no test checks (PLANNING.md §5 item
@@ -66,7 +64,9 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+  - Claims corrected: the review's #2, NaN written to the grid by a scale of zero; none
+    measured, the sign wrong instead.
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 

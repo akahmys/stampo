@@ -16,7 +16,7 @@ use brodo::topology::{Location, Topology};
 
 use crate::Sdf;
 use crate::error::EvalError;
-use crate::layers::{Edit, LEAF_EDGE, LEAF_VOXELS, Layers, Sources, Tag, to_f32};
+use crate::layers::{Edit, LEAF_EDGE, LEAF_VOXELS, Layers, Sources, Tag, sampled, to_f32};
 use crate::mesh::{surface_nets, world};
 use crate::offset::{Nearest, grown};
 use crate::scalar::{Dual, Scalar};
@@ -65,7 +65,7 @@ pub(crate) fn hollow(
                 *inner = d < -0.5 * thickness;
                 d.max(-d - thickness)
             };
-            *value = to_f32(wall.clamp(-band, band));
+            *value = sampled(wall, band)?;
         }
         let mut held = inners.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         held.insert(t.leaf_origin(n)?, by_inner);
