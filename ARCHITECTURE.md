@@ -155,7 +155,8 @@ on it, a span's control points all on the axis, a span off it meeting the axis a
 a pole, its end where the run leaves (`GraphError::ProfileOnAxis` otherwise: a lone point,
 two runs, all of it; ADR-0012). A curve profile's signed distance is its nearest point's
 distance, a revolution's taken over its spans off the axis, the run along it sweeping
-nothing, and the normal at a pole that span's own; its sign the side of the point
+nothing, its knots left out with it but for its poles, a point on the axis on the curve
+inside, and the normal at a pole that span's own; its sign the side of the point
 against the pseudo-normal, the sum of the unit normals of the one-sided tangents there,
 taken at a knot within the search's tolerance and no farther from the point, the
 curve's turn found by the sign of the area its samples enclose; it is found once per column

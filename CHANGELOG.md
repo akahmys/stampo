@@ -24,6 +24,11 @@ The review's defect #2 (ADR-0012 and ADR-0016, amended 2026-11-10) breaks a user
 - `stampino::EvalError` has the variant `NotFinite`, for a shape's value at a voxel not
   finite: a `match` naming every error needs an arm for it.
 
+The review's defect #1 (ADR-0012, amended 2026-11-12) changes an output: a revolution of a
+curve meeting the axis whose knots land the search on a knot of the run, or on a lattice
+point on the axis, takes the solid's distance where it took a wrong one or failed with
+`EvalError::NoNormal`.
+
 ## 0.4.0 (2026-11-09)
 
 brodo is raised from v0.7.0 to 1.0.0, from crates.io (`brodo = "1"`), its release recorded

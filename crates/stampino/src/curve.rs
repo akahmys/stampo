@@ -421,7 +421,9 @@ pub(crate) fn outward(
 /// nothing (ADR-0012, amended 2026-11-09): [`outward`]'s for a curve with no span on the
 /// axis; else the nearest point of the spans off it, its sign the whole curve's, its normal
 /// its own span's, from the side off the axis at a pole, where [`outward`]'s pseudo-normal
-/// would take the run along the axis for a side.
+/// would take the run along the axis for a side. A point on the axis that the whole curve
+/// passes through lies on the run, inside, where [`outward`] gives a distance of zero no
+/// sign (ADR-0012, amended 2026-11-12).
 ///
 /// # Errors
 ///
@@ -443,12 +445,19 @@ pub(crate) fn outward_off_axis(
         .filter_map(|w| Some((*w.first()?, *w.last()?)))
         .filter(|(a, b)| a < b)
         .collect();
-    // Within a span on the axis, its ends excluded: they are the poles, points of the spans
-    // off it.
+    // Within a span on the axis, or at a knot between two, the seam at its first knot: a pole,
+    // where a span on the axis meets one off it, is a point of the spans off it. The search
+    // lands on a knot where an ulp of the parameter nears its tolerance; never on the last
+    // from within a span on the axis, whose inside is infinite and narrows toward its start
+    // (ADR-0012, amended 2026-11-12).
     // Found by halving, not by walking the spans: the search calls it at every sample.
+    let count = positive.len();
+    let axis = |k: usize| on_axis.get(k) == Some(&true);
     let on = |u: f64| {
         let k = positive.partition_point(|(_, b)| *b <= u);
-        positive.get(k).is_some_and(|(a, b)| *a < u && u < *b) && on_axis.get(k) == Some(&true)
+        positive.get(k).is_some_and(|(a, _)| {
+            if *a < u { axis(k) } else { axis(k) && axis((k + count - 1) % count.max(1)) }
+        })
     };
     let buffer = std::cell::Cell::new(Vec::new());
     let squared = |u: f64| -> Result<f64, EvalError> {
@@ -462,7 +471,6 @@ pub(crate) fn outward_off_axis(
         Ok((x - p[0]).powi(2) + (y - p[1]).powi(2))
     };
     let (u, best) = minimum(knots, search, &squared)?;
-    let count = positive.len();
     let before = |k: usize| (k + count - 1) % count.max(1);
     let (last, mut k) = (knots.last().copied().unwrap_or(u), span(knots, u));
     // A pole is where a span on the axis meets one off it: the tangent there is the span
@@ -480,7 +488,9 @@ pub(crate) fn outward_off_axis(
     let normal =
         if length > 0.0 { [turn * ty / length, -turn * tx / length] } else { whole.normal };
     let size = best.sqrt();
-    let distance = if whole.distance < 0.0 { -size } else { size };
+    // ρ is never below zero: at most zero is on the axis.
+    let on_the_run = whole.distance <= 0.0 && p[0] <= 0.0;
+    let distance = if whole.distance < 0.0 || on_the_run { -size } else { size };
     Ok(Foot { distance, normal, span: k })
 }
 

@@ -285,3 +285,36 @@ of 1, −0.1 and 1, is refused too; finding a law's least value, as `stampino-br
 negative one. A law on its own keeps any finite values. The B-rep's tests of a scale not
 above its margin of 10⁻⁷ mm take a scale falling to 5 × 10⁻⁸ in place of one falling
 below zero, which the graph now refuses.
+
+## Amendment (2026-11-12, a run's knots and a point on the axis)
+
+The review of 2026-11-09 found that the search off the axis left out only a span's inside,
+not a knot between two spans on the axis nor the seam between them, and that a pole at the
+last knot read the run's tangent. Measured on 2026-11-12, on a cylinder of radius 1.5 as a
+polyline meeting the axis along two spans and on a sphere of radius 1.5: with the knots
+from 0 every voxel and every Hermite normal was exact, the search returning the middle of
+its last bracket, never a knot. With the knots shifted by 3 × 10⁵ to 4.5 × 10⁵, which the
+graph takes, an ulp of the parameter lies between half the search's tolerance of 10⁻¹⁰
+and the whole, the middle rounds onto a knot, and the knot (0, 0) was taken for a point of
+the surface: 16 voxels off by up to 0.71, with no error. A pole at the last knot was not
+reached: the search within a span on the axis, its inside infinite, narrows toward the
+span's start. The measurement found a second defect: with the knots shifted by 2.5 × 10⁵
+the search found a lattice point on the axis on the curve exactly, a distance of zero,
+which has no sign and was taken for outside, and the Hermite data failed with `NoNormal`.
+At 6 × 10⁵ and past, the search does not converge, `EvalError::NotConverged`; a curve not
+meeting the axis kept its values at 2.5 × 10⁵ to 4 × 10⁵.
+
+The human decided:
+
+1. **A knot between two spans on the axis**, the seam at the first knot among them, is
+   left out of the search as the spans' inside is; a pole stays in. The last knot, not
+   reached, is not checked.
+2. **A point on the axis that the whole curve passes through is inside**, at its distance
+   from the spans off the axis. A rule taking a point on the axis for inside wherever the
+   whole curve is nearer than half that distance was measured and not chosen: it moved the
+   sphere's poles inside, its crossings 174 to 166.
+3. **The search not converging for large knots** is left to the review of the whole.
+
+What it changes in an output: graphs whose knots land the search on no knot keep their
+bits (verified: every test and golden image passes unchanged); those that land on one
+take the solid's distance where they took a wrong one or failed.
