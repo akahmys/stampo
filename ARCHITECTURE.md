@@ -114,7 +114,8 @@ start. It inverts m′ by Newton's method kept in a bracket at each piece's 16 C
 nodes, once, and between them by the Chebyshev interpolant through them. A path
 (`OnMap`) takes a map, then a plane curve it reads as (m′, θ), and carries the curve into
 space; `stampino::path::Path` gives its points and, by the chain rule through
-du/dm′ = ρ/|C′|, its one-sided derivative. A ruled surface (`Ruled`) spans two paths,
+du/dm′ = ρ/|C′|, its one-sided derivative, from the meridian's span on that side of t, the
+other where m′ falls with t. A ruled surface (`Ruled`) spans two paths,
 (1 − s)·A(t) + s·B(t) with s and t in [0, 1]; `stampino::surface::Ruled` finds its point
 nearest p by the nearest s in closed form for each t, the foot on the segment from A(t) to
 B(t), and t by the curves' sampled brackets and golden-section search over the spans both

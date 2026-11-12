@@ -9,14 +9,14 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the review's defect #1. A revolution's search off the axis leaves out a knot
-  between two spans on the axis, the seam among them, and takes a point on the axis on the
-  curve for inside (ADR-0012, amended 2026-11-12). With knots shifted by 3 × 10⁵ a cylinder
-  had 16 voxels off by up to 0.71, with no error, and by 2.5 × 10⁵ failed with `NoNormal`;
-  3 breaks each fail their test, a fourth, at the last knot, failed none and was dropped.
+- **Done**: the review's defect #4. A path's derivative is one-sided in t, the meridian's
+  span on that side, the other where m′ falls, du/dm′ from the same span (ADR-0012,
+  amended 2026-11-13). At a corner where the meridian's speed changes fivefold, it had a
+  fifth of its length from before, and the other span's direction with m′ falling; 2 breaks
+  each fail the new test.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  units for the defects of the review of 2026-11-09 in the order agreed, #4, #9, #5, #3;
+  units for the defects of the review of 2026-11-09 in the order agreed, #9, #5, #3;
   M4's acceptance; then a review of the whole, code, documents and rules, which
   goes past the review's items to a verification of the project of its own, its method
   planned and approved first (the owner, 2026-11-09). It takes in: the 37 pairings of an
@@ -67,7 +67,7 @@ History is in git.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - Claims corrected: the review's #2, NaN written to the grid by a scale of zero; none
     measured, the sign wrong instead. The review's #1, a pole at the last knot, not reached.
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 

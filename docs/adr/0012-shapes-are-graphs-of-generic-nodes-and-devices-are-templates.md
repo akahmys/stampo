@@ -318,3 +318,24 @@ The human decided:
 What it changes in an output: graphs whose knots land the search on no knot keep their
 bits (verified: every test and golden image passes unchanged); those that land on one
 take the solid's distance where they took a wrong one or failed.
+
+## Amendment (2026-11-13, a path's one-sided derivative)
+
+The review of 2026-11-09 found that a path's derivative took the meridian's tangent from
+the side asked for but divided it by dm′/du from the span after. Measured on 2026-11-13,
+on a meridian of a cylinder's side, ρ = 2, then a cone whose span is 5 times as fast, and a
+line through the corner at t = ½: from before the corner, with m′ rising, the derivative
+had the right direction and a fifth of its length; with m′ falling, both sides took the
+other span's derivative, its direction wrong too, since the side before t is the side
+after m′.
+
+The human decided: the derivative is one-sided in t. Where m′ falls with t, the meridian's
+other side is taken. du/dm′ = ρ/|C′| is taken from the same span as the tangent, within the
+path; `Meridional::rate` keeps the span after, which its callers, at a span's inside or
+start, need.
+
+What it changes in an output: `Path::tangent` at a meridian's corner, from before it or
+with m′ falling. A thickening asks a surface's normal only from after t, so its face names
+change only where its nearest point lies on a meridian's knot with m′ falling; whether a
+device reaches that was not measured (every test and golden image passes unchanged,
+verified).

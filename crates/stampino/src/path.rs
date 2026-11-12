@@ -96,10 +96,15 @@ impl<'a> Path<'a> {
         let [dm, dtheta]: [f64; 2] = curve::tangent(self.curve, t, side)?;
         let u = self.map.parameter(m)?;
         let [rho, _]: [f64; 2] = curve::point(self.map.meridian(), u)?;
-        let [rho_u, z_u]: [f64; 2] = curve::tangent(self.map.meridian(), u, side)?;
-        // Where m′ is clamped, the point does not move with it.
+        // The meridian's span on `side` of t: where m′ falls with t, the other one.
+        let along = match (side, dm < 0.0) {
+            (Side::Before, true) | (Side::After, false) => Side::After,
+            (Side::After, true) | (Side::Before, false) => Side::Before,
+        };
+        let [rho_u, z_u]: [f64; 2] = curve::tangent(self.map.meridian(), u, along)?;
+        // Where m′ is clamped, the point does not move with it. du/dm′ = ρ/|C′| of that span.
         let moving = (0.0..=self.map.length()).contains(&m);
-        let du = if moving { dm / self.map.rate(u)? } else { 0.0 };
+        let du = if moving { dm * rho / rho_u.hypot(z_u) } else { 0.0 };
         let (drho, dz) = (rho_u * du, z_u * du);
         let (sin, cos) = theta.sin_cos();
         Ok([drho * cos - rho * sin * dtheta, drho * sin + rho * cos * dtheta, dz])

@@ -29,6 +29,11 @@ curve meeting the axis whose knots land the search on a knot of the run, or on a
 point on the axis, takes the solid's distance where it took a wrong one or failed with
 `EvalError::NoNormal`.
 
+The review's defect #4 (ADR-0012, amended 2026-11-13) changes an output:
+`stampino::path::Path::tangent` at a corner of the meridian, from before it or where m′
+falls with t, gives the derivative from that side, where it gave a wrong length or the
+other span's.
+
 ## 0.4.0 (2026-11-09)
 
 brodo is raised from v0.7.0 to 1.0.0, from crates.io (`brodo = "1"`), its release recorded

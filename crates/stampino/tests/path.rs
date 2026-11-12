@@ -64,6 +64,37 @@ fn a_line_on_a_cylinder_s_map_is_a_helix() -> Result<(), BoxError> {
     })
 }
 
+/// A cylinder's side, ρ = R from z₀ to z₁, then a disc, z = z₁ from ρ = R outward: a corner
+/// at m′_k = (z₁ − z₀)/R, where the line θ = k·m′ turns from a helix to a logarithmic
+/// spiral. Its derivative at the corner is the helix's from the side m′ comes from and the
+/// spiral's from the side it goes to, whichever way the line runs (the review's defect #4).
+#[test]
+fn a_path_s_derivative_at_a_corner_of_the_meridian_is_its_side_s() -> Result<(), BoxError> {
+    let (r, z0, z1, k) = (2.0, 0.0, 1.0, 0.3);
+    // The disc's span is longer than the side's: |C′| differs across the corner.
+    let meridian = Curve::polyline(vec![[r, z0], [r, z1], [5.0 * r, z1]]);
+    // m′ at the corner as the map has it: the side's span on its own.
+    let side = Curve::polyline(vec![[r, z0], [r, z1]]);
+    let mk = stampino::map::Meridional::new(&side)?.length();
+    assert!((mk - (z1 - z0) / r).abs() < 1e-12, "{mk}");
+    let (s, c) = (k * mk).sin_cos();
+    let helix = [-k * r * s, k * r * c, r];
+    let spiral = [r * c - k * r * s, r * s + k * r * c, 0.0];
+    // From m′ = 0 to 2m′_k and back: at t = ½, m′ = m′_k exactly.
+    for (ends, rate, before, after) in [
+        ([[0.0, 0.0], [2.0 * mk, 2.0 * k * mk]], 2.0 * mk, helix, spiral),
+        ([[2.0 * mk, 2.0 * k * mk], [0.0, 0.0]], -2.0 * mk, spiral, helix),
+    ] {
+        let line = Curve::polyline(ends.to_vec());
+        let path = Path::new(&meridian, &line)?;
+        let [x, y, z] = path.point(0.5)?;
+        close([x, y, z], [r * c, r * s, z1], "point at the corner");
+        close(path.tangent(0.5, Side::Before)?, before.map(|v| rate * v), "derivative before");
+        close(path.tangent(0.5, Side::After)?, after.map(|v| rate * v), "derivative after");
+    }
+    Ok(())
+}
+
 #[test]
 fn a_path_takes_a_map_then_a_curve() -> Result<(), BoxError> {
     let mut graph = Graph::new();
