@@ -9,13 +9,15 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the review's defect #9. A thickening's or a scroll's normal, and a fillet's
-  where an operand is one, is the whole field's by central differences (ADR-0020, amended
-  2026-11-13). A blend of one and a difference subtracting one failed with
-  `EvalError::NoNormal`; 2 breaks each fail the new test.
+- **Done**: the review's defect #5. A name written into arris's STEP text is encoded as
+  ISO 10303-21 asks, a reverse solidus doubled, a control character as `\X\`, past ASCII
+  as `\X4\`, and the header and the data section are named apart (ADR-0030, amended
+  2026-11-14). No graph's name reached either; its bytes are unchanged. 5 breaks each fail
+  a new unit test.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  units for the defects of the review of 2026-11-09 in the order agreed, #5, #3;
+  a retrospective, the units at 5 (PLANNING.md §7); units for the defects of the review of
+  2026-11-09 in the order agreed, #3;
   M4's acceptance; then a review of the whole, code, documents and rules, which
   goes past the review's items to a verification of the project of its own, its method
   planned and approved first (the owner, 2026-11-09). It takes in: the 37 pairings of an
@@ -70,7 +72,8 @@ History is in git.
   - Claims corrected: the review's #2, NaN written to the grid by a scale of zero; none
     measured, the sign wrong instead. The review's #1, a pole at the last knot, not reached.
     The review's #9 found the fillet alone; a hard difference subtracting a thickening failed too.
-- **Units since the last retrospective**: 4 (at most 5)
+    The review's #5, through a `Brep::to_step(name)` that does not exist: not reached.
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 

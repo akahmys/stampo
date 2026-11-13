@@ -584,3 +584,34 @@ A transform's B-rep (ADR-0017, amended 2026-11-08) is placed as Q11's answer has
    (`BrepError::Unsupported`): an operand's placement before the Boolean was not built.
 
 The human accepted this amendment on 2026-11-08.
+
+## Amendment (2026-11-14, strings and sections)
+
+The review of 2026-11-09, its defect #5, found that the names stampino writes into arris's
+text were quoted with only an apostrophe doubled, and that the faces' empty names were
+searched for in the whole text, its header named first. Measured on a copy of the code at
+`eca82c7`: a name holding a reverse solidus was refused by arris's Part 21 parser, one
+holding a line break read back without it, by that parser and by OpenCASCADE, and a file's
+name holding `ADVANCED_FACE(''` failed with `BrepError::Text`. No name reached either: the
+file's name is the graph hash in hex and a face's `n<node>/c<j>/f<k>`, digits, so the bytes
+written for every graph are unchanged.
+
+1. **A name is encoded as ISO 10303-21 asks** (third edition, N304, 2015-07-30, read on
+   steptools.com 2026-11-14, verified): an apostrophe and a reverse solidus doubled
+   (6.4.3.1), a control character, U+0000 to U+001F and U+007F, as `\X\` and two hex digits
+   (6.4.3.4, "shall"), a line break among them, which a reader ignores (5.2, 5.6). A
+   character past ASCII is an `\X4\` run (6.4.3.3), as arris writes its own strings, so
+   that the text stays ASCII: arris declares the level `2;1`, which 8.2.2 lists as
+   "additional" restrictions to `3;1`'s, whose strings encode U+0080 and past only so;
+   that `2;1` includes them is a reading the text does not state (unverified), and the
+   first and second editions were not read.
+2. **The header and the data section are named apart**: arris's text is split at its one
+   `DATA;` line, the file's name written in the header and the faces' names in the data,
+   so that neither is searched for in the other.
+3. **What OpenCASCADE reads back**, measured with DRAWEXE on a face's name (2026-11-14):
+   `\\`, `''`, `\X\0A`, `\X\0D`, `\X\09`, `\X2\00E9\X0\` and `\X4\000000E9\X0\` as written;
+   `\X4\0001F600\X0\`, past the BMP, as four other characters, whether in DRAWEXE or in
+   stampino's reading not found. A lone reverse solidus is read as one, and `\N\` as a
+   line break, which 13 says is no part of a string.
+
+The human accepted this amendment on 2026-11-14.

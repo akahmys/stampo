@@ -96,7 +96,8 @@ impl Brep {
     /// # Errors
     ///
     /// [`BrepError::Write`] if arris refuses to write it, and [`BrepError::Text`] if its
-    /// text lacks the header line or the face names that stampino writes into it.
+    /// text lacks its one data section, or the header line or the face names that stampino
+    /// writes into it.
     pub fn step(&self) -> Result<String, BrepError> {
         step::text(&self.model, &self.bodies, &self.name, &self.faces)
     }

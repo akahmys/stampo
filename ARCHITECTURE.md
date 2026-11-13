@@ -424,7 +424,9 @@ triangulation. Each edge of a NURBS face is one of its surface's boundary rows, 
 pcurve is exact, a line in (u, v); an edge on a plane is drawn there by its control points
 projected on it, and the plane's face, its edges and their vertices take a tolerance of
 twice the farthest of them from it. Faces' names and the header's `FILE_NAME` are written into the text
-after arris, which writes them empty. Parts are written as solids apart, with no union,
+after arris, which writes them empty, each in the part of the text it belongs to, the header
+or the data section, encoded as ISO 10303-21 asks: an apostrophe and a reverse solidus
+doubled, a control character as `\X\`, and any other past ASCII as an `\X4\` run (ADR-0030). Parts are written as solids apart, with no union,
 which a CAD reading them joins, unless the B-rep is fused (below).
 
 `stampino_brep::brep(&shape, unit)`, `shape` a `Brepable` (§4.3), gives a `Brep`: its solids in millimetres, the

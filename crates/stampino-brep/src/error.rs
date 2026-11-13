@@ -105,7 +105,8 @@ pub enum BrepError {
         /// arris's error, as text.
         message: String,
     },
-    /// arris's STEP text lacks what stampino writes into it: the header's `FILE_NAME`, or
+    /// arris's STEP text lacks what stampino writes into it: one data section, apart from
+    /// the header, the header's `FILE_NAME`, or
     /// one empty face name for each face.
     #[error("arris's STEP text has {found} of {what}, not {expected}")]
     Text {
