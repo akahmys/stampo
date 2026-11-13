@@ -2,7 +2,8 @@
 //! ball's join of its operands' distances, each by its closed form (TESTING.md T8): Q13's
 //! three pairs (`spikes/q13-smooth/REPORT.md`), moved off the lattice, joined three ways by
 //! a radius of 0.75, at a voxel of 0.25 and a band of 3, and each pair's hard union, the
-//! comparison's own case.
+//! comparison's own case. A beam and a plate thickened, found numerically, are joined the
+//! three ways too, its normals within `NUMERIC`, by central differences (ADR-0020).
 //!
 //! - **The fraction.** Each crossing's is where the closed form changes sign along its
 //!   edge, found by bisection in `f64`, within 10⁻⁶: an `f32`'s rounding, about 6 × 10⁻⁸,
@@ -20,7 +21,8 @@ use brodo::hermite::Hermite;
 use brodo::tree::Axis;
 use stampino::{Settings, Unit, evaluate};
 use stampino_param::{
-    Blend, BlendOperation, Curve, Extrusion, Graph, Node, NodeId, Profile, Union,
+    Blend, BlendOperation, Curve, Extrusion, Graph, Law, MeridionalMap, Node, NodeId, OnMap,
+    Profile, Ruled, Thickening, Transform, Union,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -33,6 +35,9 @@ const R: f64 = 0.75;
 const FRACTION: f64 = 1e-6;
 /// A normal's error against the reference by central differences.
 const NORMAL: f64 = 1e-6;
+/// The same where an operand is found numerically, its normals by central differences of
+/// 10⁻³ of a voxel: 2.3 × 10⁻⁶ at most (2026-11-13, the test's pairs).
+const NUMERIC: f64 = 1e-5;
 /// How far from the radius an operand must lie for a crossing's group to be checked, and
 /// from the other where they tie for its normal to be.
 const MARGIN: f64 = 1e-3;
@@ -44,6 +49,10 @@ const ON_SURFACE: f64 = 1e-9;
 enum Solid {
     Block([f64; 6]),
     Disc([f64; 5]),
+    /// A thickening found numerically: the plate |y| ≤ ½ over x in [1.5, 6] and z in
+    /// [0, 3], the plane y = 0 between the line θ = 0 on the discs at z = 0 and 3 thickened
+    /// by 1, moved by the offset.
+    Plate([f64; 3]),
 }
 
 impl Solid {
@@ -65,6 +74,11 @@ impl Solid {
                 ];
                 q[0].max(0.0).hypot(q[1].max(0.0)) + q[0].max(q[1]).min(0.0)
             }
+            Self::Plate([x, y, z]) => {
+                let (dx, dz) = ((p[0] - x).clamp(1.5, 6.0), (p[2] - z).clamp(0.0, 3.0));
+                let q = [p[0] - x - dx, p[1] - y, p[2] - z - dz];
+                q.iter().map(|c| c * c).sum::<f64>().sqrt() - 0.5
+            }
         }
     }
 
@@ -76,6 +90,7 @@ impl Solid {
                 Self::Block([x0 + x, x1 + x, y0 + y, y1 + y, z0 + z, z1 + z])
             }
             Self::Disc([cx, cy, r, z0, z1]) => Self::Disc([cx + x, cy + y, r, z0 + z, z1 + z]),
+            Self::Plate([a, b, c]) => Self::Plate([a + x, b + y, c + z]),
         }
     }
 
@@ -88,6 +103,21 @@ impl Solid {
             Self::Disc([cx, cy, r, z0, z1]) => {
                 let circle = graph.add(Node::Curve(Curve::circle([cx, cy], r)))?;
                 graph.add(Node::Extrusion(Extrusion::of(Profile::Curve(circle), z0, z1)))?
+            }
+            Self::Plate(offset) => {
+                // m′ from 0 to ln 4 on a disc's map from ρ = 1.5 is ρ = 1.5·e^{m′} to 6.
+                let ln4 = 4.0_f64.ln();
+                let line = graph.add(Node::Curve(Curve::polyline(vec![[0.0, 0.0], [ln4, 0.0]])))?;
+                let mut paths = Vec::new();
+                for z in [0.0, 3.0] {
+                    let disc = graph.add(Node::Curve(Curve::polyline(vec![[1.5, z], [6.0, z]])))?;
+                    let map = graph.add(Node::MeridionalMap(MeridionalMap::new(disc)))?;
+                    paths.push(graph.add(Node::OnMap(OnMap::new(map, line)))?);
+                }
+                let surface = graph.add(Node::Ruled(Ruled::new(paths[0], paths[1])))?;
+                let law = graph.add(Node::Law(Law::constant(1.0)))?;
+                let plate = graph.add(Node::Thickening(Thickening::new(surface, law, 1.0)))?;
+                graph.add(Node::Transform(Transform::new(plate).moved(offset)))?
             }
         })
     }
@@ -199,10 +229,11 @@ fn smooth_gradient(f: &dyn Fn([f64; 3]) -> f64, p: [f64; 3]) -> Option<[f64; 3]>
     (angle(fine, gradient(f, p, 1e-5)) < 1e-6).then_some(fine)
 }
 
-/// What the checks of one set found: its fillet crossings, the normals checked, and the
-/// most a fraction and a normal were off.
+/// What the checks of one set found: its fillet crossings, a thickening's, the normals
+/// checked, and the most a fraction and a normal were off.
 struct Found {
     fillet: u32,
+    thickening: u32,
     normals: u32,
     fraction: f64,
     normal: f64,
@@ -214,6 +245,7 @@ fn check(
     a: Solid,
     b: Solid,
     operation: Option<BlendOperation>,
+    bound: f64,
 ) -> Result<Found, BoxError> {
     let (a, b) = (a.moved(), b.moved());
     let mut graph = Graph::new();
@@ -226,7 +258,7 @@ fn check(
         .with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;
     let set = evaluate(&graph, root, &settings)?.hermite.ok_or("no Hermite data")?;
     let field = |p: [f64; 3]| blended(operation, a.distance(p), b.distance(p)).1;
-    let mut found = Found { fillet: 0, normals: 0, fraction: 0.0, normal: 0.0 };
+    let mut found = Found { fillet: 0, thickening: 0, normals: 0, fraction: 0.0, normal: 0.0 };
     for c in crossings(&set)? {
         let label = format!("{name} {operation:?} {:?} {}", c.v, c.axis);
         let ends = [field(at(c.v, c.axis, 0.0)), field(at(c.v, c.axis, 1.0))];
@@ -248,9 +280,10 @@ fn check(
         if let Some(want) = smooth_gradient(&field, p).filter(|_| !kink) {
             let off = angle(c.normal, want);
             found.normal = found.normal.max(off);
-            assert!(off <= NORMAL, "{label}: normal {:?} against {want:?}", c.normal);
+            assert!(off <= bound, "{label}: normal {:?} against {want:?}", c.normal);
             found.normals += 1;
         }
+        found.thickening += u32::from(c.group.contains("thickening"));
         let fillet = format!("blend{root}:fillet");
         if operation.is_some() && u < R - MARGIN && w < R - MARGIN {
             assert_eq!(c.group, fillet, "{label}: the group");
@@ -267,7 +300,7 @@ fn check(
 #[test]
 fn a_hard_union_s_crossings_are_its_operands() -> Result<(), BoxError> {
     for (name, a, b) in PAIRS {
-        let found = check(name, a, b, None)?;
+        let found = check(name, a, b, None, NORMAL)?;
         assert!(found.normals > 100, "{name}: {} normals checked", found.normals);
     }
     Ok(())
@@ -279,7 +312,7 @@ fn a_blend_s_crossings_are_the_rolling_ball_s() -> Result<(), BoxError> {
         for operation in
             [BlendOperation::Union, BlendOperation::Difference, BlendOperation::Intersection]
         {
-            let found = check(name, a, b, Some(operation))?;
+            let found = check(name, a, b, Some(operation), NORMAL)?;
             assert!(
                 found.fillet > 0 && found.normals > 100,
                 "{name} {operation:?}: {} fillet crossings, {} normals checked",
@@ -287,6 +320,28 @@ fn a_blend_s_crossings_are_the_rolling_ball_s() -> Result<(), BoxError> {
                 found.normals
             );
         }
+    }
+    Ok(())
+}
+
+/// A beam blended with a thickening, found numerically, three ways: the fillet's normals,
+/// and those of the thickening's faces where the blend subtracts it, by central
+/// differences of the field, as its own are (the review's defect #9, ADR-0035).
+#[test]
+fn a_blend_of_a_shape_found_numerically_has_its_normals() -> Result<(), BoxError> {
+    let plate = Solid::Plate([0.0; 3]);
+    let beam = Solid::Block([2.0, 5.5, -2.5, 2.5, -0.5, 3.5]);
+    for operation in
+        [BlendOperation::Union, BlendOperation::Difference, BlendOperation::Intersection]
+    {
+        let found = check("beam-plate", beam, plate, Some(operation), NUMERIC)?;
+        assert!(
+            found.fillet > 0 && found.normals > 100 && found.thickening > 0,
+            "{operation:?}: {} fillet crossings, {} normals checked, {} the plate's",
+            found.fillet,
+            found.normals,
+            found.thickening
+        );
     }
     Ok(())
 }

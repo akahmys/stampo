@@ -19,13 +19,13 @@ use brodo::topology::{LeafNumber, Topology};
 use brodo::tree::Coord;
 use stampino_param::{Graph, NodeId};
 
+use crate::Sheets;
 use crate::error::EvalError;
 use crate::point::{Decided, Decider, Pointwise};
 use crate::scalar::{Dual, Scalar};
 use crate::settings::Settings;
 use crate::shell::Hollow;
 use crate::vector::{angle, dot, sub, unit};
-use crate::{ShapeField, Sheets};
 
 /// Hermite data asked for: the root's field at any point, and the bisection's steps.
 pub(crate) struct Asked<'g> {
@@ -191,20 +191,19 @@ impl Asked<'_> {
         let Decided::Shape(field, placement) = decider.by else {
             let (normal, name) =
                 self.own_face(&decider, value.gradient, at(mid), (axis, inside))?;
+            // A fillet of an operand found numerically has no gradient by the dual number,
+            // and takes the whole field's as such a shape does.
+            let numeric = value.gradient.iter().any(|g| !g.is_finite());
+            let fillet = matches!(decider.by, Decided::Fillet) && numeric;
+            let normal = self.differenced(normal, fillet, at(mid), h, (axis, inside))?;
             let normal = normal.ok_or(no_normal)?;
             return Ok(Found { fraction, normal, group: (decider.place, 0), name });
         };
         let local = placement.invert(at(mid));
         let (kind, face) = field.face(local)?.ok_or(no_normal.clone())?;
-        let mut normal = unit_along(value.gradient, axis, inside)
+        let normal = unit_along(value.gradient, axis, inside)
             .or_else(|| unit_along(placement.direction(face.normal), axis, inside));
-        // A field found numerically has its gradient by central differences (ADR-0020).
-        for step in DIFFERENCE_STEPS.iter().filter(|_| field.numeric()) {
-            if normal.is_none() {
-                let g = differences(field, local, step * h)?;
-                normal = pointing(placement.direction(g), axis, inside);
-            }
-        }
+        let normal = self.differenced(normal, field.numeric(), at(mid), h, (axis, inside))?;
         let normal = normal.ok_or(no_normal)?;
         let name = format!("{}{kind}{}:{}", decider.path, decider.node, face.name);
         Ok(Found { fraction, normal, group: (decider.place, face.ordinal), name })
@@ -212,6 +211,28 @@ impl Asked<'_> {
 }
 
 impl Asked<'_> {
+    /// `normal`, or where it is none and the field is found `numeric`ally, the whole
+    /// field's gradient at `p` by central differences, of 10⁻³ of the voxel `h`, then 10⁻²,
+    /// pointing the right way along the edge `axis` whose lower end is `inside` or not: the
+    /// whole field's, which a difference or a blend later in the tree turns (ADR-0020,
+    /// amended 2026-11-13).
+    fn differenced(
+        &self,
+        mut normal: Option<[f32; 3]>,
+        numeric: bool,
+        p: [f64; 3],
+        h: f64,
+        (axis, inside): (usize, bool),
+    ) -> Result<Option<[f32; 3]>, EvalError> {
+        for step in DIFFERENCE_STEPS.iter().filter(|_| numeric) {
+            if normal.is_none() {
+                let g = differences(|q| self.field.phi(q), p, step * h)?;
+                normal = pointing(g, axis, inside);
+            }
+        }
+        Ok(normal)
+    }
+
     /// The normal and group name of a crossing at `p` a blend's rolling ball or a shell's
     /// inner surface decides, a face of their own: the blend's gradient, which is no unit
     /// where the operands' gradients are not at right angles, made one (ADR-0035); the
@@ -309,7 +330,11 @@ const SETTLED: f64 = 1e-12;
 const DIFFERENCE_STEPS: [f64; 2] = [1e-3, 1e-2];
 
 /// The gradient of `field` at `p` by central differences of step `step`.
-fn differences(field: &ShapeField<'_>, p: [f64; 3], step: f64) -> Result<[f64; 3], EvalError> {
+fn differences(
+    field: impl Fn([f64; 3]) -> Result<f64, EvalError>,
+    p: [f64; 3],
+    step: f64,
+) -> Result<[f64; 3], EvalError> {
     let mut g = [0.0; 3];
     for (axis, c) in g.iter_mut().enumerate() {
         let (mut ahead, mut behind) = (p, p);
@@ -317,7 +342,7 @@ fn differences(field: &ShapeField<'_>, p: [f64; 3], step: f64) -> Result<[f64; 3
             *a += step;
             *b -= step;
         }
-        *c = (field.at(ahead)? - field.at(behind)?) / (2.0 * step);
+        *c = (field(ahead)? - field(behind)?) / (2.0 * step);
     }
     Ok(g)
 }

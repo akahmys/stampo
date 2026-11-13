@@ -369,8 +369,9 @@ from the shapes exactly, for every shape and join.
   pseudo-normal made a unit at a corner: the derivative through the moving nearest point,
   which the search finds only within its tolerance, points nowhere at a crossing. A
   thickening's and a scroll's fields, changing faster than the distance, have their
-  gradient by the deciding shape's central differences, of a thousandth of a voxel, or a
-  hundredth where that points the wrong way; their length is not 1, so only their
+  gradient by the whole field's central differences, of a thousandth of a voxel, or a
+  hundredth where that points the wrong way, as has a blend's fillet where an operand is
+  one of them; their length is not 1, so only their
   direction is checked. A TPMS sheet's gradient is the sheet's as defined, the distance
   to the surface f = 0 less T/2: the unit direction to the crossing from the surface's
   nearest point, found from the mesh's nearest point by projecting onto f = 0 and moving

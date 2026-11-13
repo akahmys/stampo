@@ -34,6 +34,11 @@ The review's defect #4 (ADR-0012, amended 2026-11-13) changes an output:
 falls with t, gives the derivative from that side, where it gave a wrong length or the
 other span's.
 
+The review's defect #9 (ADR-0020, amended 2026-11-13) changes an output: a blend with a
+thickening or a scroll as an operand, and a difference subtracting one, have Hermite data
+where they failed with `EvalError::NoNormal`; a numeric shape's normal is the whole field's
+central differences, the same bits where nothing joins it.
+
 ## 0.4.0 (2026-11-09)
 
 brodo is raised from v0.7.0 to 1.0.0, from crates.io (`brodo = "1"`), its release recorded

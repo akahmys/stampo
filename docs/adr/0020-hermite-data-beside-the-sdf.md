@@ -276,3 +276,19 @@ names of M1's impeller with Hermite data and without, its volute, a gyroid and a
 sheet with it, and a cylinder with it, 20268, 798, 450 and 8574 crossings, with their STL
 and thin walls, written out as bits before the change and after, are the same bytes, and
 the golden images keep their pixels.
+
+## Amendment (2026-11-13, the review's defect #9)
+
+The review of 2026-11-09 found a blend of a thickening or a scroll failing with
+`EvalError::NoNormal` at its fillet: the dual number's gradient of such an operand is not
+finite, and the fillet had no central differences. Measured (2026-11-13), a hard difference
+subtracting a thickening failed the same way at the thickening: the deciding shape's own
+differences point out of the shape, against the edge's change of sign. The central
+differences are now the whole field φ's, at a numeric shape's crossing and at a fillet whose
+gradient is not finite, the steps and the fallback to `EvalError::NoNormal` unchanged; φ
+turns them as the tree's joins do. The owner approved the plan (2026-11-13). Measured: a
+beam and a thickened plate, joined three ways, have every crossing a normal, within
+2.3 × 10⁻⁶ rad of the closed form's; the normals of a plate, a blade, a plate less a box and a
+scroll, 4882 crossings, are the same bits as before. Not changed: a tie of a blend's operands
+at its radius, where 0 · NaN makes the gradient not finite, falls back to the face's normal
+and is not a fillet; no test reaches it.
