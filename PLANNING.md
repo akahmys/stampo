@@ -191,6 +191,10 @@ Never guess at an implementation, a schema, an API, or a library's behaviour.
     with its version, date and where it was seen; the page is read before the program is
     run again or a plan relies on the library, and added to after (ADR-0023). Enforced by
     **nothing**.
+11. **Verify only what was read as written.** A document outside the repository read in
+    part, or through a summary a tool gave of it, verifies a claim only where its text was
+    read word for word; the rest is **unverified**, and says which part was not read
+    (ADR-0023). Enforced by **nothing**.
 
 ## 7. Retrospective and refactoring
 

@@ -49,7 +49,7 @@ grep -E '^echo "\[' scripts/audit/verify_compliance.sh
 | `scripts/audit/controls.sh`: each check of `scripts/audit/checks.sh`, the ones that run a tool (grep, find, `cargo tree`, `cargo deny`, clippy, betterleaks), run on planted cases it must find, must pass, and, where it can, its tool failing, which must not pass | ADR-0003 |
 | `scripts/audit/retrospective.py`: ROADMAP.md §1's lines and units since the last retrospective, at most 5 each; its Done entry, one unit's, chaining none (`Before it,`) and at most 20 lines | PLANNING.md §1, §7 |
 | `scripts/audit/reports.py`: every decimal number in a spike's REPORT.md is printed in its OUTPUT.txt, but for the spikes `project.py` lists as written before | PLANNING.md §6 |
-| `cargo test --workspace`, no test binary over 10 s, and no test process over 2 GB by `/usr/bin/time -l`, the tests built first, unmeasured | TESTING.md §4, PLANNING.md §7 |
+| `cargo test --workspace`, no test binary over 10 s, judged once `timed.py --settle` finds the 1-minute load under 6, and no test process over 2 GB by `/usr/bin/time -l`, the tests built first, unmeasured | TESTING.md §4, PLANNING.md §7 |
 
 **Two traps the script guards against.** A path in `clippy.toml` that resolves to nothing
 is a warning `-D warnings` does not promote, so the ban silently does nothing; the script
@@ -94,7 +94,7 @@ hooks, a change to `core.hooksPath`, and a push that rewrites or deletes the rem
 history (ADR-0021). A command written another way can pass the guard; the history scan is
 the backstop. `scripts/hooks/pre-push` runs the gate before every push. The guard also
 blocks a shell command that writes under `.cargo/git/checkouts` or `.cargo/registry`,
-cargo's copies of other projects (ADR-0003), and an in-place edit (`sed -i`, `perl -i`) of
+cargo's copies of other projects, a redirection to `/dev/null` not counted (ADR-0003), and an in-place edit (`sed -i`, `perl -i`) of
 a file in the repository, which goes through `scripts/audit/edit_all.py` (ADR-0022), an
 interpreter given its code in the command that writes a file, anywhere (ADR-0022), and a
 command run by `time` or `/usr/bin/time`, which goes through `scripts/audit/timed.py`

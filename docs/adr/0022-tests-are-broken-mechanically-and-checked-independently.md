@@ -176,3 +176,14 @@ condition the code gains beyond its plan is shown by a break a test fails, one d
 no case built for it is left out, and a break that changes no output is named in the ADR
 with why and not run (TESTING.md T3), held by nothing. The whole gate, run on a copy of the
 tree at 633a08d with the change applied, passed (2026-11-10).
+
+## Amendment (2026-11-14, the retrospective after M4's)
+
+Of the five defects of the review of 2026-11-09 fixed since M4's retrospective, #4's test
+was said to fail on the code before the fix, by reasoning, not by running it; run at the
+retrospective on that code (2a46e26's tree, `path.rs` from 572b6f9), it failed, a corner's
+derivative 0.25 long where 2 is right. #5's tests were shown to fail so, by a break restoring
+the replaced code. The human decided that a test added for a defect is shown to fail on the
+code before the fix, by a break whose `new` restores the code the fix replaced (TESTING.md
+T3), held by nothing. The whole gate, run on a copy of the tree at 3936f58 with the change
+applied, passed (2026-11-14).

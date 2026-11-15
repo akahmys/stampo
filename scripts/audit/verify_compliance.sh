@@ -208,7 +208,11 @@ held_log=$(mktemp)
 # Built first, unmeasured, so that the memory read below is the tests', not rustc's: a
 # clean build alone held 1.73 GB (2026-11-04, ADR-0004).
 cargo test --workspace --no-run --quiet >/dev/null 2>&1
-if out=$(/usr/bin/time -l sh -c 'cargo test --workspace --quiet 2>&1' 2>"$held_log"); then
+# TESTING.md §4: the tests' times are judged on a machine whose 1-minute load is under 6,
+# waited for an hour at most; past that the gate fails, the times not judged.
+if ! python3 scripts/audit/timed.py --settle; then
+    fail "the load stayed at 6 or past for an hour: the tests' times not judged (TESTING.md §4)"
+elif out=$(/usr/bin/time -l sh -c 'cargo test --workspace --quiet 2>&1' 2>"$held_log"); then
     echo "  PASS ($(grep -oE 'test result: ok\. [0-9]+ passed' <<<"$out" \
         | awk '{s += $4} END {print s + 0}') tests)"
     # TESTING.md §4: a test binary slower than this, in debug, calls for refactoring.

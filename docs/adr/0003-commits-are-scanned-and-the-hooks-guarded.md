@@ -109,3 +109,12 @@ five more of the same kind: Rule 8's grep, T1's grep and `find`, and the `png` c
 so Rules 8 and 9 and T1 passed on a source directory misnamed; each check now looks at its
 directories first. Each fails now. `cargo deny` and betterleaks give 1 for a finding and
 for their own failure alike, so for them a failure is a finding.
+
+## Amendment (2026-11-14, the retrospective after M4's)
+
+`claude_guard.py` blocked a command that only read under `.cargo/registry`, its errors sent
+to `/dev/null`: any `>` in a segment naming cargo's copies counted as a write. The human
+decided that a redirection to `/dev/null`, `>` or `>>` with any descriptor before it, is
+not counted; `>>` to a file there and `> /dev/nullx` still are. `selftest.py` holds the
+three cases. The whole gate, run on a copy of the tree at 3936f58 with the change applied,
+passed (2026-11-14).

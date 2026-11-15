@@ -9,7 +9,8 @@ pre-push hook runs the gate on it.
 
 It also stops a shell command that writes under cargo's copies of other projects,
 `.cargo/git/checkouts` and `.cargo/registry` (touch, rm, mv, cp, sed -i, a redirection and
-the like): those are other projects' files (ADR-0003).
+the like): those are other projects' files (ADR-0003). A redirection to `/dev/null` writes
+nothing there, and passes.
 
 And it stops an in-place edit (`sed -i`, `perl -i`) of a file in the repository: an edit
 there goes through `scripts/audit/edit_all.py`, which writes nothing unless every
@@ -44,7 +45,7 @@ SEGMENT = re.compile(r"[^;&|\n]+")
 # Cargo's copies of other projects, and the commands that write a file they name.
 CHECKOUTS = re.compile(r"\.cargo/(git/checkouts|registry)\b")
 WRITES = re.compile(r"^\s*(touch|rm|mv|cp|chmod|chown|ln|tee|truncate|install|mkdir)\b"
-                    r"|\bsed\s+(-[A-Za-z]*i|--in-place)|>")
+                    r"|\bsed\s+(-[A-Za-z]*i|--in-place)|(?<!>)>(?!>?\s*/dev/null\b)")
 # An in-place edit: sed's -i or --in-place, perl's -i, as the segment's command.
 IN_PLACE = re.compile(r"^\s*(sed\s+(\S+\s+)*?(-[A-Za-z]*i|--in-place)|perl\s+(\S+\s+)*?-[A-Za-z]*i)\b")
 GIT = re.compile(r"^\s*(?:\w+=\S*\s+)*git\b(.*)$", re.DOTALL)

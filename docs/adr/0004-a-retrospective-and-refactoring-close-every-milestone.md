@@ -226,3 +226,16 @@ most, and that `scripts/hooks/claude_guard.py` blocks a command run by `time` or
 `/usr/bin/time`, so that a time is taken by `timed.py` alone (TESTING.md T13). The hook is
 Claude Code's; a time taken another way, and whether a quoted time was taken by
 `timed.py`, are held by nothing.
+
+## Amendment (2026-11-14, the retrospective after M4's)
+
+The gate failed a test binary over 10 s on a busy machine, the binary's time holding the
+load's, and was rerun by hand once the 1-minute load fell under 6, a wait the human's
+standing instruction asked for and nothing ran. The human decided that the gate runs
+`scripts/audit/timed.py --settle` after building its tests and before timing them: it
+waits, 30 s at a time for an hour at most, for the 1-minute load to fall under 6, and the
+gate fails if it does not, the times not judged (TESTING.md §4). The 10 s limit is
+unchanged. Four cases in `scripts/audit/selftest.py`; with `busy` reading the 5-minute load
+in place of the 1-minute, all four failed. The whole gate, run on a copy of the tree at
+3936f58 with the change applied, passed (2026-11-14), the wait 0 s at a 1-minute load of
+3.29; how long it waits after a fresh build or on a busy machine was not measured.

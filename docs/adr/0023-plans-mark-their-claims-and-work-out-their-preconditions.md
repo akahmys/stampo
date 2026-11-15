@@ -336,3 +336,14 @@ operands is checked, for each output, with an operand of each kind of field, as 
 form of input a reader newly accepts (item 19); the 37 pairings are filled in the review
 after M4's acceptance. Both held by nothing. The whole gate, run on a copy of the tree at
 633a08d with both items applied, passed (2026-11-10).
+
+## Amendment (2026-11-14, the retrospective after M4's)
+
+Defect #5's plan rested on ISO 10303-21's third edition, N304, a web page of some 236,000
+characters, which the fetching tool gave word for word only in stretches and summarised
+elsewhere; a summary said sections were absent that the page holds, and clause 13 was first
+quoted from a summary. The human decided that a document read in part, or through a
+summary, verifies a claim only where its text was read word for word, the rest marked
+unverified with the part not read named (PLANNING.md §6 item 11), held by nothing. The
+whole gate, run on a copy of the tree at 3936f58 with the change applied, passed
+(2026-11-14).

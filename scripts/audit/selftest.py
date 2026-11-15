@@ -148,7 +148,7 @@ LIST_CASES = 5
 CLAUDE_GUARD = HOOKS / "claude_guard.py"
 
 
-CLAUDE_GUARD_CASES = 42
+CLAUDE_GUARD_CASES = 45
 COMMIT_MSG_CASES = 11
 
 
@@ -220,6 +220,8 @@ def claude_guard_cases() -> list:
         ("sed -i '' 's/a/b/' " + registry, BLOCKED), ("echo x > " + checkout, BLOCKED),
         ("ls " + HOME + ".cargo/git/checkouts", PASSED), ("grep -n pub " + checkout, PASSED),
         ("sed -n 1,9p " + registry, PASSED), ("cargo clean -p brodo", PASSED),
+        ("ls " + registry + " 2>/dev/null", PASSED), ("echo x >> " + registry, BLOCKED),
+        ("head -1 " + registry + " > /dev/nullx", BLOCKED),
     ]
     # In-place edits of the repository's files (ADR-0022), from its root; a scratch file
     # outside it, built at run time.
@@ -375,7 +377,7 @@ def retrospective_cases() -> list:
     return failures
 
 
-TIMED_CASES = 9
+TIMED_CASES = 13
 
 
 def timed_cases() -> list:
@@ -398,6 +400,17 @@ def timed_cases() -> list:
                          ((1.0, 4.0, 1.0), False)]:
         if (timed.problem(loads) is None) != quiet:
             failures.append(f"timed: loads {loads} taken as {'not ' if quiet else ''}quiet")
+    # The gate's wait before its tests' times (TESTING.md §4): the 1-minute load alone.
+    for loads, settled in [((5.99, 9.0, 9.0), True), ((6.0, 1.0, 1.0), False)]:
+        if (timed.busy(loads) is None) != settled:
+            failures.append(f"timed: loads {loads} taken as {'not ' if settled else ''}settled")
+    looks = iter([(7.0, 1.0, 1.0), (3.0, 9.0, 9.0)])
+    slept = []
+    if not timed.wait(loads=lambda: next(looks), sleep=slept.append, why=timed.busy) \
+            or len(slept) != 1:
+        failures.append(f"timed: settling at the second look slept {len(slept)} times")
+    if timed.wait(loads=lambda: (6.0, 1.0, 1.0), sleep=lambda _: None, most=3, why=timed.busy):
+        failures.append("timed: settling on a machine never under 6 did not give up")
     with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stderr(io.StringIO()):
         for loads, status, ran in [((9.0, 9.0, 9.0), 2, False), ((0.1, 0.1, 0.1), 0, True)]:
             mark = Path(tmp) / f"ran{loads[0]}"

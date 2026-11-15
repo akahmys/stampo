@@ -3,6 +3,7 @@
 
     timed.py COMMAND [ARG ...]
     timed.py --wait COMMAND [ARG ...]
+    timed.py --settle
 
 The machine is quiet when its load averaged over 1 minute is under 2.5 and over 5 minutes
 under 4.0. A command started on a machine that is not is refused unrun; with `--wait`, it
@@ -12,6 +13,11 @@ load, its test failing silently). One that runs does
 so under `/usr/bin/time -l`, which reports its time and its largest resident memory; then
 the loads at its start and its end are printed, to be quoted with the time. The load at
 its end counts the command's own work, and is not checked.
+
+`--settle` runs nothing: it waits, as `--wait` does, for the 1-minute load to fall under
+6, and gives 0, or 2 after an hour; the gate runs it before its tests, whose times it
+judges against 10 s (TESTING.md §4), so that a busy machine delays the judgement rather than
+failing it.
 
 A `cargo` command whose output shows it compiling (`Compiling ...`) fails, status 3: its
 time holds rustc's, not the run's. Build first (`cargo test --no-run`), then time
@@ -26,6 +32,8 @@ import time
 from pathlib import Path
 
 LIMITS = (2.5, 4.0)
+# The 1-minute load under which the gate judges its tests' times (TESTING.md §4).
+SETTLED = 6.0
 WAIT_STEP = 30
 WAIT_MOST = 120
 COMPILING = re.compile(r"^\s*Compiling ", re.MULTILINE)
@@ -45,14 +53,23 @@ def shown(loads: tuple) -> str:
     return " ".join(f"{x:.2f}" for x in loads)
 
 
-def wait(loads=os.getloadavg, sleep=time.sleep, most=WAIT_MOST) -> bool:
-    """Waits, `WAIT_STEP` seconds at a time and `most` times at most, for the machine to be
-    quiet: whether it is."""
+def busy(loads: tuple):
+    """Why a machine with these loads is too busy for the gate to judge its tests' times,
+    or None: its 1-minute load at `SETTLED` or past."""
+    if loads[0] >= SETTLED:
+        return (f"the load is {loads[0]:.2f} over 1 minute, not under {SETTLED}: the tests' "
+                f"times are not judged")
+    return None
+
+
+def wait(loads=os.getloadavg, sleep=time.sleep, most=WAIT_MOST, why=problem) -> bool:
+    """Waits, `WAIT_STEP` seconds at a time and `most` times at most, until `why` finds
+    nothing in the loads, a quiet machine by default: whether it found nothing."""
     for _ in range(most):
-        if problem(loads()) is None:
+        if why(loads()) is None:
             return True
         sleep(WAIT_STEP)
-    return problem(loads()) is None
+    return why(loads()) is None
 
 
 def run(command: list, loads=os.getloadavg, report=None) -> int:
@@ -84,6 +101,14 @@ def run(command: list, loads=os.getloadavg, report=None) -> int:
 
 def main() -> int:
     command = sys.argv[1:]
+    if command == ["--settle"]:
+        start = time.monotonic()
+        if not wait(why=busy):
+            print(f"timed: {busy(os.getloadavg())}, after waiting an hour", file=sys.stderr)
+            return 2
+        print(f"timed: load {shown(os.getloadavg())}, under {SETTLED}, after "
+              f"{time.monotonic() - start:.0f} s", file=sys.stderr)
+        return 0
     waiting = command[:1] == ["--wait"]
     if waiting:
         command = command[1:]
