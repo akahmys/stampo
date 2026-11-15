@@ -39,6 +39,12 @@ thickening or a scroll as an operand, and a difference subtracting one, have Her
 where they failed with `EvalError::NoNormal`; a numeric shape's normal is the whole field's
 central differences, the same bits where nothing joins it.
 
+The review's defect #3 (ADR-0030, amended 2026-11-15) changes an output: a thickening's
+B-rep turns its half-tubes in the plane normal to their edge and its ends' half-cylinders in
+the plane normal to the ruling. A blade whose ruling leans on S_t, skewed, has its faces
+moved by up to 0.37 onto its zero set; one that is not, M1's among them, keeps its shape,
+its STEP bytes changed by the rounding of the new frame.
+
 ## 0.4.0 (2026-11-09)
 
 brodo is raised from v0.7.0 to 1.0.0, from crates.io (`brodo = "1"`), its release recorded

@@ -9,16 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the retrospective after M4's. The review's claims were wrong or not reached in
-  four of the five defects, and #4's test had not been run on the code before its fix; run
-  there, it failed. The human decided that a defect's test is shown to fail before the fix
-  (TESTING.md T3, ADR-0022), that only what was read word for word verifies a claim
-  (PLANNING.md §6, 11, ADR-0023), that a redirection to `/dev/null` passes the guard
-  (ADR-0003), and that the gate waits for the load before judging its tests' times
-  (ADR-0004). The shell's traps are in [docs/tools/shell.md](docs/tools/shell.md).
+- **Done**: the review's defect #3. A thickening's B-rep turns its half-tubes in the plane
+  normal to their edge and its ends' half-cylinders in the plane normal to the ruling
+  (ADR-0030, amended 2026-11-15): a skewed blade's faces, up to 0.37 off its zero set, lie
+  within 5.69 × 10⁻⁴ of it, the fit's error between its points. M1's blade, not skewed,
+  keeps its shape. 3 breaks each fail a new test.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  units for the defects of the review of 2026-11-09 in the order agreed, #3;
   M4's acceptance; then a review of the whole, code, documents and rules, which
   goes past the review's items to a verification of the project of its own, its method
   planned and approved first (the owner, 2026-11-09). It takes in: the 37 pairings of an
@@ -27,7 +24,9 @@ History is in git.
   helpers written in several suites; ARCHITECTURE.md's `sdf.version` where brodo 1 writes
   `brodo.sdf.version`; the search along a curve not converging for knots of 6 × 10⁵ and
   past, `NotConverged` (ADR-0012, amended 2026-11-12); a blend's operands tied at its radius,
-  whose gradient 0 · NaN poisons (ADR-0020, amended 2026-11-13); crossings of a thickening
+  whose gradient 0 · NaN poisons (ADR-0020, amended 2026-11-13); more points across a
+  blade's quarter, its corners fitted 5.69 × 10⁻⁴ off at a skew of 0.906 (ADR-0030,
+  amended 2026-11-15); crossings of a thickening
   whose law varies where its field jumps, 1325 of 17852 with a gradient past 2 by central
   differences (2026-11-13). The unresolved problems below are watched, not worked.
 - **brodo** (checked 2026-11-10 at M4's retrospective, its tags and crates.io): 1.2.0 from
@@ -71,7 +70,8 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+  - Claims corrected: the review's #3 named a blade's ends; its half-tubes were off as far.
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 

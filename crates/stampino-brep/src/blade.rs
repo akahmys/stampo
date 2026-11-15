@@ -5,6 +5,10 @@
 //! 1, and at each end t = 0 and 1 a half-cylinder about the end's ruling and a quarter
 //! sphere about each corner, each as two octants of three quadrilaterals, so that no patch
 //! has a flat corner, which leaves its Jacobian zero there and its triangulation folded.
+//! A point of the zero set off a sheet is at τ/2 from its nearest point on an edge, in the
+//! plane normal to that edge: a half-tube turns in the plane normal to S_t, a half-cylinder in
+//! the plane normal to the ruling, and a corner's sphere spans the directions between them,
+//! so that a surface whose ruling is not normal to S_t, skewed, is rounded as its field is.
 
 use std::f64::consts::PI;
 
@@ -58,12 +62,15 @@ struct Blade<'g> {
 }
 
 /// The surface's frame at a point: the point, the unit normal n = S_s × S_t, the unit
-/// ruling e along s, and the unit tangent w along t.
+/// ruling e along s, the unit w = n × e normal to the ruling, towards S_t, and the unit
+/// r = S_t × n normal to S_t, towards e. On a skewed surface w is not S_t's direction nor r
+/// the ruling's.
 struct Frame {
     point: [f64; 3],
     n: [f64; 3],
     e: [f64; 3],
     w: [f64; 3],
+    r: [f64; 3],
 }
 
 impl Blade<'_> {
@@ -72,13 +79,15 @@ impl Blade<'_> {
         let (t0, t1) = ((t - STEP_T).max(0.0), (t + STEP_T).min(1.0));
         let s_s = sub(self.surface.point(1.0, t)?, self.surface.point(0.0, t)?);
         let s_t = sub(self.surface.point(s, t1)?, self.surface.point(s, t0)?);
+        let (n, e) = (unit(cross(s_s, s_t)), unit(s_s));
         let frame = Frame {
             point: self.surface.point(s, t)?,
-            n: unit(cross(s_s, s_t)),
-            e: unit(s_s),
-            w: unit(s_t),
+            n,
+            e,
+            w: unit(cross(n, e)),
+            r: unit(cross(s_t, n)),
         };
-        if [frame.point, frame.n, frame.e, frame.w].into_iter().all(finite) {
+        if [frame.point, frame.n, frame.e, frame.w, frame.r].into_iter().all(finite) {
             Ok(frame)
         } else {
             Err(BrepError::NotFinite { node: self.node })
@@ -141,7 +150,7 @@ fn coons([c0, c1, c2, c3]: [[f64; 3]; 4], u: f64, v: f64) -> [f64; 3] {
 }
 
 /// The two sheets, s = u, and the half-tubes about s = 1 and s = 0 in quarters, a across the
-/// tube from +n.
+/// tube from +n through ±r, in the plane normal to the edge.
 fn sides<'a>(blade: &'a Blade<'_>, out: &mut Vec<Surface<'a>>) {
     for sign in [1.0, -1.0] {
         let map: Map<'a> = Box::new(move |u, v| {
@@ -155,7 +164,7 @@ fn sides<'a>(blade: &'a Blade<'_>, out: &mut Vec<Surface<'a>>) {
         for h in [0.0, 0.25, 0.5, 0.75] {
             let map: Map<'a> = Box::new(move |u, v| {
                 let (a, f) = (h + 0.25 * u, blade.frame(s, v)?);
-                let d = blend(sign * (PI * a).cos(), f.n, sign * (PI * a).sin(), f.e);
+                let d = blend(sign * (PI * a).cos(), f.n, sign * (PI * a).sin(), f.r);
                 Ok(along(f.point, d, blade.radius(v)?))
             });
             out.push(Surface { map, nu: QUARTER, nv: ALONG });
@@ -164,8 +173,8 @@ fn sides<'a>(blade: &'a Blade<'_>, out: &mut Vec<Surface<'a>>) {
 }
 
 /// At the end `te`: the half-cylinder about the ruling in quarters, β from +n to −n through
-/// ±w away from the surface, and each corner's quarter sphere as its two octants, each
-/// three quadrilaterals about its middle.
+/// ±w away from the surface, in the plane normal to the ruling, and each corner's quarter
+/// sphere as its two octants about ±n, ±w and ±r, each three quadrilaterals about its middle.
 fn end<'a>(blade: &'a Blade<'_>, te: f64, out: &mut Vec<Surface<'a>>) {
     let away = if te > 0.5 { 1.0 } else { -1.0 };
     for h in [0.0, 0.25, 0.5, 0.75] {
@@ -182,7 +191,7 @@ fn end<'a>(blade: &'a Blade<'_>, te: f64, out: &mut Vec<Surface<'a>>) {
                 let map: Map<'a> = Box::new(move |u, v| {
                     let f = blade.frame(s, te)?;
                     let mut x =
-                        [f.n.map(|c| pole * c), f.w.map(|c| away * c), f.e.map(|c| sign * c)];
+                        [f.n.map(|c| pole * c), f.w.map(|c| away * c), f.r.map(|c| sign * c)];
                     x.rotate_left(corner);
                     let [a, b, c] = x;
                     let middle = unit(blend(1.0, blend(1.0, a, 1.0, b), 1.0, c));

@@ -31,6 +31,12 @@ const LENGTH: f64 = 1.386_294_361_119_890_6;
 /// 17 × 33 points (spikes/q2-truck-write/REPORT.md), halving about fourfold per doubling.
 const FIT_TOLERANCE: f64 = 1e-4;
 
+/// How far a skewed blade's face may lie from the zero set: the fit's points lie on it, and
+/// between them its corners' quadrilaterals, wider than a right angle where the ruling leans
+/// on S_t, were measured 1.19 × 10⁻⁴ off at a skew of 0.354 and 5.69 × 10⁻⁴ at 0.906
+/// (2026-11-15, the review's defect #3).
+const SKEWED_FIT_TOLERANCE: f64 = 1e-3;
+
 /// How far the plate's volume may be from the exact one: at most the largest distance of a
 /// face from the zero set times the plate's area, 1e-4 × 54.
 const VOLUME_TOLERANCE: f64 = 6e-3;
@@ -235,19 +241,78 @@ fn a_blade_s_faces_lie_on_its_zero_set() {
     let brep = brep(&graph, root, Unit::Millimetre).unwrap();
     let shell = solid(&brep, 0);
     assert_eq!(holes(&mesh(shell)), (0, 0), "the triangulation is open or turned over");
-    let ruled = RuledSurface::of(&graph, surface).unwrap();
-    let mut worst: f64 = 0.0;
-    // Parameters off the fit's points, i/16 and j/32 on the largest faces: (k + 1/3)/9.
+    let worst = farthest(shell, &RuledSurface::of(&graph, surface).unwrap(), &law);
+    assert!(worst < FIT_TOLERANCE, "a face lies {worst} from the zero set");
+}
+
+/// How far the faces of `shell` lie from the zero set of `ruled` thickened by `law` at most:
+/// φ, the distance to the surface less half the law at its nearest point, by stampino's own
+/// nearest-point search, at parameters off the fit's points, i/16 and j/32 on the largest
+/// faces: (k + 1/3)/9.
+fn farthest(shell: Solid<'_>, ruled: &RuledSurface<'_>, law: &Law) -> f64 {
     let samples: Vec<f64> = (0..9).map(|k| (f64::from(k) + 1.0 / 3.0) / 9.0).collect();
+    let mut worst: f64 = 0.0;
     for (surface, _) in shell.faces() {
         for (u, v) in samples.iter().flat_map(|u| samples.iter().map(move |v| (*u, *v))) {
             let p = surface.eval(u, v).point;
             let near = ruled.nearest([p.x, p.y, p.z], &Search::DEFAULT).unwrap();
-            let phi = near.distance - 0.5 * stampino::law::value::<f64>(&law, near.t).unwrap();
+            let phi = near.distance - 0.5 * stampino::law::value::<f64>(law, near.t).unwrap();
             worst = worst.max(phi.abs());
         }
     }
-    assert!(worst < FIT_TOLERANCE, "a face lies {worst} from the zero set");
+    worst
+}
+
+/// A skewed blade: the surface from θ = k·m′ on the disc z = 0, ρ from 1.5 to 6, to
+/// θ = `phase` + k·m′ on the disc z = 3, ρ from `inner` to 4·`inner`, so that both paths
+/// span m′ from 0 to ln 4, thickened from 0.4 to 1.2: the root, and the surface's node.
+fn skewed_blade(k: f64, inner: f64, phase: f64) -> (Graph, NodeId, NodeId) {
+    let mut graph = Graph::new();
+    let mut paths = Vec::new();
+    for (z, rho, theta) in [(0.0, 1.5, 0.0), (3.0, inner, phase)] {
+        let line = vec![[0.0, theta], [LENGTH, theta + k * LENGTH]];
+        let line = graph.add(Node::Curve(Curve::polyline(line))).unwrap();
+        let disc = Curve::polyline(vec![[rho, z], [4.0 * rho, z]]);
+        let map = graph.add(Node::Curve(disc)).unwrap();
+        let map = graph.add(Node::MeridionalMap(MeridionalMap::new(map))).unwrap();
+        paths.push(graph.add(Node::OnMap(OnMap::new(map, line))).unwrap());
+    }
+    let surface = graph.add(Node::Ruled(Ruled::new(paths[0], paths[1]))).unwrap();
+    let law = graph.add(Node::Law(Law::linear(0.4, 1.2))).unwrap();
+    let root = graph.add(Node::Thickening(Thickening::new(surface, law, 1.0))).unwrap();
+    (graph, root, surface)
+}
+
+/// The largest |cos| of the angle between the ruling and S_t at the surface's corners.
+fn skew(ruled: &RuledSurface<'_>) -> f64 {
+    let point = |s: f64, t: f64| ruled.point(s, t).unwrap();
+    let sub = |a: [f64; 3], b: [f64; 3]| [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+    let dot = |a: [f64; 3], b: [f64; 3]| a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    let mut most: f64 = 0.0;
+    for (s, t) in [(0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0)] {
+        let e = sub(point(1.0, t), point(0.0, t));
+        let w = sub(point(s, (t + 1e-6_f64).min(1.0)), point(s, (t - 1e-6_f64).max(0.0)));
+        most = most.max((dot(e, w) / (dot(e, e) * dot(w, w)).sqrt()).abs());
+    }
+    most
+}
+
+/// A blade whose ruling is not normal to S_t at its ends has its half-tubes, its ends'
+/// half-cylinders and its corners on its zero set, each turning in the plane normal to its
+/// edge, not about S_t or the ruling (the review's defect #3): on two blades, each checked to
+/// be skewed, since a blade that is not would pass with either.
+#[test]
+fn a_skewed_blade_s_faces_lie_on_its_zero_set() {
+    for (k, inner, phase) in [(0.7, 1.5, 0.3), (0.7, 3.0, 0.5)] {
+        let (graph, root, surface) = skewed_blade(k, inner, phase);
+        let ruled = RuledSurface::of(&graph, surface).unwrap();
+        assert!(skew(&ruled) > 0.3, "the blade {k}, {inner}, {phase} is not skewed");
+        let brep = brep(&graph, root, Unit::Millimetre).unwrap();
+        let shell = solid(&brep, 0);
+        assert_eq!(holes(&mesh(shell)), (0, 0), "the triangulation is open or turned over");
+        let worst = farthest(shell, &ruled, &Law::linear(0.4, 1.2));
+        assert!(worst < SKEWED_FIT_TOLERANCE, "a skewed blade's face lies {worst} from it");
+    }
 }
 
 /// The vertices of a B-rep's solid, in its shell's order.

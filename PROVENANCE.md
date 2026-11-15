@@ -21,7 +21,7 @@ here (S1), and code with its version and file.
 | `crates/stampino-brep/src/error.rs` | none | errors in building a B-rep and writing its STEP |
 | `crates/stampino-brep/src/vector.rs` | textbook vector algebra | vectors in space |
 | `crates/stampino-brep/src/fit.rs` | global B-spline interpolation at uniform parameters with averaged knots, and Cox–de Boor's recurrence, as textbooks state them (Piegl and Tiller, The NURBS Book, §9.2.1, not read here); Gauss–Jordan elimination, textbook, recorded once for each number of points and replayed, the project's own; ported from the writing spike's `fit.rs`, the project's own | splines through points, as control nets |
-| `crates/stampino-brep/src/blade.rs` | the writing spike's `src/main.rs`, the project's own: the patches, Coons patches of great-circle arcs and the boundaries' points shared | a thickened ruled surface as a solid |
+| `crates/stampino-brep/src/blade.rs` | the writing spike's `src/main.rs`, the project's own: the patches, Coons patches of great-circle arcs and the boundaries' points shared; the planes the rounds turn in, worked out from the nearest point's conditions (ADR-0030) | a thickened ruled surface as a solid |
 | `crates/stampino-brep/src/cylinder.rs` | arris 0.9.1's documented `geom::ProfileLoop::Circle` (MIT OR Apache-2.0) | a cylinder as a solid, its faces exact |
 | `crates/stampino-brep/src/profile.rs` | textbook geometry: the shoelace formula | a profile's polygon scaled and wound one way |
 | `crates/stampino-brep/src/curve.rs` | arris 0.9.1's `geom::NurbsCurve::new` and `segment`, read in its source (MIT OR Apache-2.0); `stampino::curve`'s `orientation`; W4c's probe, the project's own | a closed curve profile cut into a NURBS row for each knot span |

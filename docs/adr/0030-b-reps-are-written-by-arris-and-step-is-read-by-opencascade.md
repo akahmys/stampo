@@ -615,3 +615,30 @@ written for every graph are unchanged.
    line break, which 13 says is no part of a string.
 
 The human accepted this amendment on 2026-11-14.
+
+## Amendment (2026-11-15, a skewed blade's edges)
+
+The review of 2026-11-09, its defect #3, found that a thickening's B-rep turned its ends'
+half-cylinders about S_t's direction, not in the plane normal to the ruling, so that a
+blade whose ruling is not normal to S_t, skewed, had its ends off its zero set. Measured at
+`3936f58`, with the distance to the zero set as `tests/write.rs` takes it, on blades whose
+shroud path is turned or moved out: its half-tubes, which turned about the ruling, not in
+the plane normal to their edge, are off as far, which the review did not name: 4.0 × 10⁻²
+and 3.7 × 10⁻² at a skew (the largest |cos| between the ruling and S_t at a corner) of
+0.354, 0.32 and 0.37 at 0.906, the half-thickness 0.2 to 0.6. The blades of the tests and
+M1's have a skew of 0, which is why no test found it.
+
+1. **Each round turns in the plane normal to its edge**: a point of the zero set off a sheet
+   is at τ/2 from its nearest point on an edge, and the vector to it is normal to that edge.
+   A half-tube turns from n through r = S_t × n, a half-cylinder from n through
+   w = n × e, and a corner's quarter sphere spans ±n, ±w and ±r, the directions whose
+   nearest point is the corner. The human decided (2026-11-15) that the half-tubes are put
+   right with the ends.
+2. **What remains is the fit's**: the faces lie on the zero set at the points they are
+   fitted through, 10⁻¹⁰ off; between them a corner's quadrilaterals, wider than a right
+   angle on a skewed blade, are off by 1.19 × 10⁻⁴ at a skew of 0.354 and 5.69 × 10⁻⁴ at
+   0.906 (2026-11-15). The human decided (2026-11-15) that a skewed blade is checked within
+   10⁻³, and that more points across a quarter wait for a unit of their own.
+3. **What it changes in an output**: a skewed blade's faces move onto its zero set; one that
+   is not keeps its shape, but its STEP bytes change, the new frame rounding otherwise
+   (measured: the hashes of `tests/write.rs`'s blade and of M1's changed, 2026-11-15).
