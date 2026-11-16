@@ -9,14 +9,15 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the review's defect #3. A thickening's B-rep turns its half-tubes in the plane
-  normal to their edge and its ends' half-cylinders in the plane normal to the ruling
-  (ADR-0030, amended 2026-11-15): a skewed blade's faces, up to 0.37 off its zero set, lie
-  within 5.69 × 10⁻⁴ of it, the fit's error between its points. M1's blade, not skewed,
-  keeps its shape. 3 breaks each fail a new test.
+- **Done**: M4's acceptance. A housing, a box hollowed to 2 with a boss joined by a round
+  union and a hole taken out by a round difference, is written as SDF and STL, its STEP
+  refused naming its root (ADR-0035, amended 2026-11-17). Its SDF is the closed form's
+  within 8.4 × 10⁻⁸, 0.1450 near the box's edges where the shell's mesh cuts them; its mesh
+  is closed. A fillet on the SDF is a round join. 4 breaks each fail a new test.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  M4's acceptance; then a review of the whole, code, documents and rules, which
+  M4's close (§2): its retrospective, the input boundary, the fuzz round and 0.5.0; then a
+  review of the whole, code, documents and rules, which
   goes past the review's items to a verification of the project of its own, its method
   planned and approved first (the owner, 2026-11-09). It takes in: the 37 pairings of an
   operand node, a kind of field and an output that no test checks (PLANNING.md §5 item
@@ -71,7 +72,7 @@ History is in git.
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - Claims corrected: the review's #3 named a blade's ends; its half-tubes were off as far.
-- **Units since the last retrospective**: 1 (at most 5)
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 
@@ -177,8 +178,11 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
 - [x] A shell's Hermite data: its inner surface's normal from its foot on the solid's
       surface (ADR-0036, amended)
 - [x] A shell node: the solid hollowed to a given wall, closed (ADR-0036)
-- [ ] Fillets on the SDF by the smooth joins; no B-rep for either in M4 (Q17)
-- [ ] **Accepted when** a blended and hollowed part is written as SDF and STL, its STEP
+- [x] Fillets on the SDF by the smooth joins; no B-rep for either in M4 (Q17)
+- [ ] Retrospective and refactoring (PLANNING.md §7)
+- [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
+- [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
+- [x] **Accepted when** a blended and hollowed part is written as SDF and STL, its STEP
       refused (ADR-0035)
 
 ### M5 — Measurements for making

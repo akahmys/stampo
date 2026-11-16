@@ -1,14 +1,16 @@
 //! M2's acceptance (ROADMAP.md): M1's impeller and volute, their graphs as M1's acceptance
 //! checks them in (`crates/stampino/tests/golden/m1_<template>.json`), each written as STEP
 //! and read back through OpenCASCADE's DRAWEXE, run (ADR-0030). Ignored without DRAWEXE on
-//! the PATH. M3's, its bracket's B-rep and STEP, the same way.
+//! the PATH. M3's, its bracket's B-rep and STEP, the same way. M4's, its housing's STEP
+//! refused.
 
 use std::path::Path;
 
 use stampino::Unit;
 use stampino_brep::arris::Control;
 use stampino_brep::arris::ops::measure::mass_properties;
-use stampino_brep::{Names, Triangulation, read};
+use stampino_brep::{BrepError, Names, Triangulation, read};
+use stampino_param::Representation;
 
 mod common;
 use common::brep;
@@ -170,4 +172,23 @@ fn m3_s_bracket_is_written_as_step_and_read_back_through_opencascade() {
     }
     let (found, exact) = (volume(&mesh), arris_volume(&b));
     assert!((found - exact).abs() < 0.005 * exact, "volume {found}, arris's {exact}");
+}
+
+/// M4's acceptance (ROADMAP.md), its STEP: the housing, its graph as M4's acceptance checks
+/// it in (`crates/stampino/tests/golden/m4_housing.json`), blended and hollowed, has no
+/// B-rep (ADR-0035): the graph says so, naming its root, the round difference, the first
+/// node it meets with none, and its STEP is refused naming the same. Both, since the
+/// B-rep's own walk refuses a blend too, whatever the graph says.
+#[test]
+fn m4_s_housing_s_step_is_refused() {
+    let golden = format!("{}/../stampino/tests/golden/m4_housing.json", env!("CARGO_MANIFEST_DIR"));
+    let (graph, root) = stampino_param::read(&std::fs::read(golden).unwrap()).unwrap();
+    let Representation::SdfOnly(only) = graph.representation(root).unwrap() else {
+        panic!("the housing is said to have a B-rep");
+    };
+    assert_eq!(only.node(), root, "the node said to have none");
+    assert_eq!(
+        brep(&graph, root, Unit::Millimetre).err(),
+        Some(BrepError::Unsupported { node: root })
+    );
 }

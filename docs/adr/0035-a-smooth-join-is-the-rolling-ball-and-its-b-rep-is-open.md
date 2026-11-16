@@ -113,3 +113,12 @@ and one for shells, the blends' first:
 Measured as it was written (2026-11-09): against the closed form, Q13's beams joined by
 0.75 crossed within 5.925e-8 of each edge's fraction, their normals within 1.382e-7 rad;
 their hard union, the comparison's own case, within 2.861e-8 and 0.
+
+## Amendment (2026-11-17, M4's acceptance)
+
+M4's acceptance writes a housing as SDF and STL and has its STEP refused: a box hollowed
+to a wall of 2, a boss joined by the round union of 2 and a hole taken out by the round
+difference of 1 (`crates/stampino/tests/acceptance_m4.rs`). At a voxel of 0.5 its SDF is
+the closed form's within 8.4 × 10⁻⁸ but near the box's edges, where the shell's distance
+from the solid's mesh is 0.1450 off at most (2026-11-17). The human decided (2026-11-17)
+that a fillet on the SDF is a round join, so that M4 adds no node of its own for it.
