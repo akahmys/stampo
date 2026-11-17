@@ -9,16 +9,17 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: a shell's lookups (ADR-0024, amended 2026-11-18): `surface_nets`, a shell's
-  wall and an offset read the grid through brodo's `ValueAccessor`, not `value_at` voxel by
-  voxel, whose walk from the tree's root took most of a shell's time. Every test passed
-  unchanged and the cache bytes of three shapes were the same; 10 nested shells take a
-  quarter of their time, the row of 10 000 cubes hollowed a third. What is left is the
-  search; nested shells, 0.17 s a level, reach 1527 levels within the budget.
+- **Done**: the retrospective after F2. A shell's cost was put in the search from the
+  triangles a search tested, and times were set against figures from another day and from
+  a profiled run. The human decided that a plan to make something faster places its time
+  by a whole run's profile (PLANNING.md §5 item 20, ADR-0023), and that times set against
+  each other run one after the other (TESTING.md T13, ADR-0004). A shell's two distance
+  expressions are one. Proposed and open: the input boundary's probe kept in the
+  repository, its place to be put to the human with the gate run on a copy.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
   M4's close (§2): the input boundary's other findings (ADR-0024, amended 2026-11-17):
-  the retrospective, due after this fifth unit; the shells nested along a path bounded by
+  the shells nested along a path bounded by
   a fixed number, 16, checked as a graph is built and read (the owner, 2026-11-18); Hermite
   data's costs;
   the fuzz round and 0.5.0; then a curve through
@@ -47,7 +48,7 @@ History is in git.
   the same by a test and any change of time or memory measured; if not, its note says why
   and what brodo lacks goes to the owner as a general request (the owner, 2026-11-18).
   The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-11-17 at the retrospective closing M4, its tags and crates.io,
+- **brodo** (checked 2026-11-18 at the retrospective after F2, its tags and crates.io,
   1.3.0 the latest; its remote `HEAD` `a3c03aa` on 2026-11-18, 22 commits past v1.3.0,
   unreleased: archives read by seeking, `Labels::leaf`, colino's and mestolo's additions,
   its ADR index unchanged, none bearing on stampino): 1.2.0 from
@@ -91,12 +92,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - Claims corrected: F1's plan had the box's cap on a join hold the chain of blends; either
-    cap does, and the two were parted by a stronger test, its breaks rerun. The review put a
-    shell's cost in the search; most of it lay in brodo's lookups by voxel.
-  - Procedures redone: the search's spike report rounded its figures and quoted runs not in
-    its OUTPUT.txt; `reports.py` refused it, and both were put right.
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 

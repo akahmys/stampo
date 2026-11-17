@@ -255,8 +255,8 @@ probe, each run on a quiet machine and stopped at 60 s: every test passed unchan
 the cache bytes of a box hollowed, a row of cubes hollowed and a gyroid were 0 unlike;
 10 nested shells took 1.78 s against 6.76, a row of 10 000 cubes hollowed 9.66 s against
 26.93, holding 1.81 GB as before, and a box of 100 hollowed at h = 0.25 10.53 s against
-18.67. At h = 0.1, run to its end, it took 179.31 s holding 3.52 GB, against 239.67 s
-while sampled. What is left of a shell's time is the search. Nested shells cost about
+18.67. At h = 0.1, run to its end, it took 179.31 s holding 3.52 GB; the search before
+was timed there only while `sample` ran, and is not set against it. What is left of a shell's time is the search. Nested shells cost about
 0.17 s a level, 16.35 s for 100; the budget counts 2744 regions a level of a box of 100
 at h = 1, so it takes 1527 levels, which took 251.32 s, and refused 99 999 only after
 6.73 s. The human decided (2026-11-18) that the shells nested along a path are bounded by

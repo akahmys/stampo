@@ -46,9 +46,9 @@ pub(crate) fn hollow(
     let edits = cavity(sdf.grid.topology(), reach, settings)?;
     let nearest = Nearest::new(surface_nets(&sdf)?, LEAF_EDGE as f64 * settings.voxel_size());
     let solid = &sdf.grid;
+    let unsigned = |v: [i32; 3]| nearest.distance(world(&sdf.meta, v.map(f64::from)), reach);
     let signed = |v: [i32; 3]| -> Result<f64, EvalError> {
-        let unsigned = nearest.distance(world(&sdf.meta, v.map(f64::from)), reach);
-        Ok(if solid.value_at(v)? < 0.0 { -unsigned } else { unsigned })
+        Ok(if solid.value_at(v)? < 0.0 { -unsigned(v) } else { unsigned(v) })
     };
     let mut out = Layers { sdf: solid.clone(), sources: sources.clone() };
     out.edit(&edits)?;
@@ -63,7 +63,7 @@ pub(crate) fn hollow(
             let wall = if phi >= 0.0 {
                 phi
             } else {
-                let d = -nearest.distance(world(&sdf.meta, v.map(f64::from)), reach);
+                let d = -unsigned(v);
                 *inner = d < -0.5 * thickness;
                 d.max(-d - thickness)
             };
