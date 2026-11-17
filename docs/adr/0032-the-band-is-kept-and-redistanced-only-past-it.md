@@ -127,3 +127,20 @@ as now has it too, and the brute force never met it; a rule among triangles as n
 matters only when the search's order changes, and is added then. Keeping each triangle's box held 2.03 GB on a row of 10 000
 cubes hollowed, past the gate's 2 GB, against 1.80 GB: that unit measures the box worked out
 at each test instead.
+
+## Amendment (2026-11-18, the search in the product)
+
+The search went into `offset.rs` as decided, each triangle's box worked out from its three
+vertices at each test rather than kept. On a copy at 5846d5c (2026-11-18), every test
+passed, 341, none failed; brodo's cache bytes of a box of 100 hollowed to 1 with Hermite
+data, of a row of 100 cubes hollowed with Hermite data, and of a gyroid of period 4 in a
+cube of 20 at h = 0.25 were 0 unlike those of the search before. The row of 10 000 cubes
+hollowed held 1.81 GB, as the search before did, where keeping the boxes had held 2.03 GB.
+Working the box out cost time against keeping it, the two timed one after the other on a
+quiet machine (the review's `t10` probe, waiting as `timed.py --wait` does, stopped at
+60 s): 31.24 s against 14.50 for the box's Hermite data at a wall of 10, 18.98 against
+13.87 for the box hollowed to 1 at h = 0.25, 6.15 against 4.62 for it hollowed to 100,
+6.93 against 6.49 for 10 nested shells; each under the search before. Keeping the boxes in
+f32, rounded outwards, was not measured. A break of the search's end, of a cube's or a
+triangle's skip, or of the walk of a ring's cubes each failed the offset's, the shell's and
+the TPMS's tests (`break_once.py`).

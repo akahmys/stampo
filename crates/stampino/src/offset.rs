@@ -254,8 +254,9 @@ impl Nearest {
     /// The distance from `p` to the nearest triangle and that triangle's point nearest
     /// `p`, or `cap` and none if no triangle lies nearer.
     ///
-    /// The search is exact whatever the cubes' side: a triangle in a ring of cubes not yet
-    /// searched lies farther than the rings searched reach, so the side sets only how fast.
+    /// The search is exact whatever the cubes' side: it walks rings of cubes outwards, skips
+    /// a cube or a triangle whose box lies no nearer than the best, and ends when the outside
+    /// of the cubes searched lies no nearer, so the side sets only how fast (ADR-0032).
     pub(crate) fn nearest(&self, p: [f64; 3], cap: f64) -> (f64, Option<[f64; 3]>) {
         let mut foot = None;
         let home = p.map(|x| bin(x, self.cell));
@@ -265,17 +266,28 @@ impl Nearest {
         while (ring as f64) <= rings {
             for z in -ring..=ring {
                 for y in -ring..=ring {
-                    for x in -ring..=ring {
-                        if x.abs().max(y.abs()).max(z.abs()) != ring {
+                    // Within the ring's faces in z and y every cube along x, else its ends.
+                    let step = if z.abs() == ring || y.abs() == ring { 1 } else { 2 * ring };
+                    let mut x = -ring;
+                    while x <= ring {
+                        let key = [home[0] + x, home[1] + y, home[2] + z];
+                        x += step;
+                        let lo = key.map(|k| k as f64 * self.cell);
+                        let hi = key.map(|k| (k + 1) as f64 * self.cell);
+                        if gap(p, lo, hi) >= best {
                             continue;
                         }
-                        let Some(ts) = self.bins.get(&[home[0] + x, home[1] + y, home[2] + z])
-                        else {
+                        let Some(ts) = self.bins.get(&key) else {
                             continue;
                         };
                         for &t in ts {
                             let [a, b, c] = self.mesh.triangles[t as usize]
                                 .map(|i| self.mesh.vertices[i as usize]);
+                            let lo = [0, 1, 2].map(|k| a[k].min(b[k]).min(c[k]));
+                            let hi = [0, 1, 2].map(|k| a[k].max(b[k]).max(c[k]));
+                            if gap(p, lo, hi) >= best {
+                                continue;
+                            }
                             let (squared, q) = triangle(p, a, b, c);
                             if squared < best {
                                 best = squared;
@@ -285,14 +297,33 @@ impl Nearest {
                     }
                 }
             }
-            // A triangle in a ring further out lies at least `ring` cells away.
-            if best.sqrt() <= ring as f64 * self.cell {
+            // A triangle not yet tested lies wholly outside the cubes searched.
+            let out = self.inside(p, home, ring);
+            if best <= out * out {
                 break;
             }
             ring += 1;
         }
         (best.sqrt(), foot)
     }
+
+    /// How far `p` lies inside the outside of the cubes within `ring` of the cube `home`.
+    fn inside(&self, p: [f64; 3], home: [i64; 3], ring: i64) -> f64 {
+        [0, 1, 2]
+            .map(|a| {
+                let lo = (home[a] - ring) as f64 * self.cell;
+                let hi = (home[a] + ring + 1) as f64 * self.cell;
+                (p[a] - lo).min(hi - p[a])
+            })
+            .into_iter()
+            .fold(f64::INFINITY, f64::min)
+    }
+}
+
+/// The squared distance from `p` to the box from `lo` to `hi`, 0 within it.
+fn gap(p: [f64; 3], lo: [f64; 3], hi: [f64; 3]) -> f64 {
+    let d = [0, 1, 2].map(|a| (lo[a] - p[a]).max(p[a] - hi[a]).max(0.0));
+    dot(d, d)
 }
 
 /// The cube of side `cell` holding `x`, along one axis.

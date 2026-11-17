@@ -9,22 +9,27 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the spike of the nearest triangle's search (`spikes/nearest-search`, ADR-0032,
-  amended 2026-11-17). Ending the search by the distance to the outside of the cubes
-  searched, and skipping cubes and triangles no nearer than the best, answers every point
-  the same, 5 to 14 times as fast; in the product a shell takes half its time or less. A
-  tree of boxes was verified (the owner's word, 2026-11-17): its search is right, but in
-  the product it is slower than the cubes and holds 2.30 GB, so it is not taken; the cubes
-  go in without a rule among triangles as near (the owner, 2026-11-18).
+- **Done**: the nearest triangle's search as its spike found it (ADR-0032, amended
+  2026-11-18): `Nearest` walks ring k's cubes alone, skips a cube or a triangle whose box
+  lies no nearer than the best, each triangle's box worked out from its vertices at each
+  test, and ends when the outside of the cubes searched lies no nearer. Every test passed
+  unchanged, and the cache bytes of three shapes were those of the search before; the row
+  of 10 000 cubes hollowed held 1.81 GB as before, where keeping the boxes held 2.03.
+  Working the boxes out is slower than keeping them, up to twice, faster than before.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
   M4's close (§2): the input boundary's other findings (ADR-0024, amended 2026-11-17):
-  the search as the spike finds it, each triangle's box worked out at each test and its
-  memory measured (ADR-0032, amended 2026-11-17), then the shells' costs (nested shells 0.66 s a level,
+  the shells' costs (nested shells 0.66 s a level,
   a box hollowed at h = 0.1 past 60 s in brodo's lookups and meshing) and Hermite data's;
   the fuzz round and 0.5.0; then a curve through
   given points, its plan, estimate and acceptance approved by the owner before it starts
-  (the owner, 2026-11-17); then a review of the whole, code, documents and rules, which
+  (the owner, 2026-11-17); then a mesh whose triangles are named by the face that made
+  them, for a solver's boundaries, its time against the review proposed then (the owner,
+  2026-11-18): how a triangle mixing faces' crossings at an edge or a seam is named, and
+  what is measured to decide it, set before measuring; how names are written, binary STL
+  holding none, and its API; its acceptance on shapes whose faces are known; its naming
+  against `stampino-brep`'s faces read from STEP (ARCHITECTURE.md §6); its estimate and
+  version, all approved before it starts; then a review of the whole, code, documents and rules, which
   goes past the review's items to a verification of the project of its own, its method
   planned and approved first (the owner, 2026-11-09). It takes in: the 37 pairings of an
   operand node, a kind of field and an output that no test checks (PLANNING.md §5 item
@@ -36,9 +41,16 @@ History is in git.
   blade's quarter, its corners fitted 5.69 × 10⁻⁴ off at a skew of 0.906 (ADR-0030,
   amended 2026-11-15); crossings of a thickening
   whose law varies where its field jumps, 1325 of 17852 with a gradient past 2 by central
-  differences (2026-11-13). The unresolved problems below are watched, not worked.
+  differences (2026-11-13); whether brodo's `Grid::replace` and `Grid::from_parts`, given
+  one editor's remap, leave `layers.rs`'s sources grid matched by Morton order unneeded:
+  if so it is removed, as following brodo, no wider refactoring, the SDF and sources shown
+  the same by a test and any change of time or memory measured; if not, its note says why
+  and what brodo lacks goes to the owner as a general request (the owner, 2026-11-18).
+  The unresolved problems below are watched, not worked.
 - **brodo** (checked 2026-11-17 at the retrospective closing M4, its tags and crates.io,
-  1.3.0 the latest): 1.2.0 from
+  1.3.0 the latest; its remote `HEAD` `a3c03aa` on 2026-11-18, 22 commits past v1.3.0,
+  unreleased: archives read by seeking, `Labels::leaf`, colino's and mestolo's additions,
+  its ADR index unchanged, none bearing on stampino): 1.2.0 from
   crates.io, `brodo = "1"`, Cargo.lock holding it, raised from 1.0.0 at the owner's word
   (2026-11-10); its tag v1.2.0, commit `e27fd49`, the crate's `src` the tag's (`diff -r`).
   1.1.0 and 1.2.0 add without breaking (their CHANGELOG: a field's background, archive
@@ -83,7 +95,7 @@ History is in git.
     cap does, and the two were parted by a stronger test, its breaks rerun.
   - Procedures redone: the search's spike report rounded its figures and quoted runs not in
     its OUTPUT.txt; `reports.py` refused it, and both were put right.
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 
