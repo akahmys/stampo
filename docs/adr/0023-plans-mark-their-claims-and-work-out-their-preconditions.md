@@ -357,3 +357,13 @@ narrowed twice to 40 960 (2026-11-17). The human decided that a bound applied
 to a part of a test's input names that part, its size measured, and the test asserts its
 size bounded (PLANNING.md §5 item 13), held by nothing. The whole gate, run on a copy of
 the tree at b1f4149 with the change applied, passed (2026-11-17).
+
+## Amendment (2026-11-18, the retrospective after F2: where the time goes)
+
+M4's review put a shell's cost in the nearest triangle's search, from the triangles a
+search tested. A profile of a whole run (macOS `sample`, 2026-11-18) found most of it in
+brodo's lookups by voxel, which the search's change had not touched (ADR-0024, amended
+2026-11-18). The human decided (2026-11-18) that a plan for work meant to make something
+faster places its time by a profile of a whole run, its largest frames with their counts,
+before it names what to change (PLANNING.md §5 item 20), held by nothing. The whole gate,
+run on a copy of the tree at 0a3e373 with the change applied, passed (2026-11-18).

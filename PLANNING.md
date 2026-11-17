@@ -147,6 +147,10 @@ that measured it (enforced by **nothing**).
     numerically (a thickening, a scroll), one valued from a mesh (a TPMS's sheet, a
     shell). A form of input a reader newly accepts is checked in each form its check lets
     through (one run, several, one across a closed curve's seam).
+20. **For work planned to make something faster**, where its time goes, by a profile of
+    a whole run (macOS `sample`), its largest frames with their counts, before the plan
+    names what to change: a quantity that stands for the cost (triangles tested a search)
+    does not place it (ADR-0023).
 
 Enforced by **nothing**, but item 14 where a test holds it; nor are a plan's bounds checked
 on a commit.
