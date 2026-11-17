@@ -14,6 +14,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use brodo::accessor::ValueAccessor;
 use brodo::topology::{Location, Topology};
 use stampino_param::Requirement;
 
@@ -69,8 +70,9 @@ fn shift(sdf: &Sdf, distance: f64, max_regions: u64, within: Band) -> Result<Sdf
     let original = &sdf.grid;
     let meta = &sdf.meta;
     grid.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
+        let mut at = ValueAccessor::new(original.topology(), original.field())?;
         for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
-            let before = f64::from(original.value_at(v)?);
+            let before = f64::from(at.get(v));
             let d = if within == Band::Kept && before.abs() < band {
                 before
             } else {

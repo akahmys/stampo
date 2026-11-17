@@ -11,6 +11,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use brodo::accessor::ValueAccessor;
 use brodo::grid::Grid;
 use brodo::topology::{Location, Topology};
 
@@ -56,12 +57,13 @@ pub(crate) fn hollow(
     let inners = std::sync::Mutex::new(BTreeMap::new());
     out.sdf.par_update_leaves(|t, n, values| -> Result<(), EvalError> {
         let mut by_inner = [false; LEAF_VOXELS];
+        let mut at = ValueAccessor::new(solid.topology(), solid.field())?;
         for ((v, value), inner) in t.leaf_voxels(n)?.zip(values.iter_mut()).zip(&mut by_inner) {
-            let phi = f64::from(solid.value_at(v)?);
+            let phi = f64::from(at.get(v));
             let wall = if phi >= 0.0 {
                 phi
             } else {
-                let d = signed(v)?;
+                let d = -nearest.distance(world(&sdf.meta, v.map(f64::from)), reach);
                 *inner = d < -0.5 * thickness;
                 d.max(-d - thickness)
             };
@@ -78,8 +80,9 @@ pub(crate) fn hollow(
     {
         numbers.par_update_leaves(|t, n, values| -> Result<(), EvalError> {
             let by_inner = inners.get(&t.leaf_origin(n)?).ok_or(EvalError::SourcesApart)?;
+            let mut at = ValueAccessor::new(kept.topology(), kept.field())?;
             for ((v, value), inner) in t.leaf_voxels(n)?.zip(values.iter_mut()).zip(by_inner) {
-                *value = if *inner { number } else { kept.value_at(v)? };
+                *value = if *inner { number } else { at.get(v) };
             }
             Ok(())
         })?;

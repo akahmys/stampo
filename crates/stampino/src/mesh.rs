@@ -12,6 +12,7 @@
 
 use std::collections::BTreeMap;
 
+use brodo::accessor::ValueAccessor;
 use brodo::meta::GridMeta;
 use brodo::tree::Coord;
 
@@ -54,8 +55,9 @@ const EDGES: [(usize, usize); 12] = [
 /// brodo's errors from reading the grid; [`EvalError::MeshTooLarge`] if the vertices
 /// outgrow `u32` indices or a cell lies past brodo's coordinates.
 pub fn surface_nets(sdf: &Sdf) -> Result<Mesh, EvalError> {
-    let mut nets = Nets { sdf, cells: BTreeMap::new(), mesh: Mesh::default() };
     let t = sdf.grid.topology();
+    let values = ValueAccessor::new(t, sdf.grid.field())?;
+    let mut nets = Nets { sdf, values, cells: BTreeMap::new(), mesh: Mesh::default() };
     for n in t.leaf_numbers() {
         for v in t.leaf_voxels(n)? {
             for axis in 0..3 {
@@ -69,13 +71,14 @@ pub fn surface_nets(sdf: &Sdf) -> Result<Mesh, EvalError> {
 /// The mesh as it is built, and the vertex of each cell already met.
 struct Nets<'a> {
     sdf: &'a Sdf,
+    values: ValueAccessor<'a, f32>,
     cells: BTreeMap<Coord, u32>,
     mesh: Mesh,
 }
 
 impl Nets<'_> {
-    fn value(&self, v: Coord) -> Result<f64, EvalError> {
-        Ok(f64::from(self.sdf.grid.value_at(v)?))
+    fn value(&mut self, v: Coord) -> Result<f64, EvalError> {
+        Ok(f64::from(self.values.get(v)))
     }
 
     /// The quad of the edge from voxel `v` along `axis`, if φ changes sign on it.

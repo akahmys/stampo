@@ -243,6 +243,25 @@ the dependencies since 0.4.0; a blend's radius past the budget, and blends of a 
 itself doubling, refused at once; a graph of 99 999 nodes holding a blend found SDF-only
 in 0.010 s; the band a blend widens checked as `Settings::new` checks it.
 
+## Amendment (2026-11-18, a shell's lookups)
+
+The review put a shell's cost in the nearest triangle's search; most of it lay in brodo's
+lookups. `surface_nets`, a shell's wall and an offset read the grid voxel by voxel with
+`Grid::value_at`, which walks the tree from its root each time (`Mask::count_before`,
+macOS `sample`, 2026-11-18). They read through brodo's `ValueAccessor` instead (brodo
+1.2.0, `src/accessor.rs`), which starts from the regions last visited, one for each leaf
+the parallel updates visit. Measured on a copy at c63e9d1 (2026-11-18), with the review's
+probe, each run on a quiet machine and stopped at 60 s: every test passed unchanged, 341;
+the cache bytes of a box hollowed, a row of cubes hollowed and a gyroid were 0 unlike;
+10 nested shells took 1.78 s against 6.76, a row of 10 000 cubes hollowed 9.66 s against
+26.93, holding 1.81 GB as before, and a box of 100 hollowed at h = 0.25 10.53 s against
+18.67. At h = 0.1, run to its end, it took 179.31 s holding 3.52 GB, against 239.67 s
+while sampled. What is left of a shell's time is the search. Nested shells cost about
+0.17 s a level, 16.35 s for 100; the budget counts 2744 regions a level of a box of 100
+at h = 1, so it takes 1527 levels, which took 251.32 s, and refused 99 999 only after
+6.73 s. The human decided (2026-11-18) that the shells nested along a path are bounded by
+a fixed number, 16, checked as a graph is built and read, in a unit of its own.
+
 ## Consequences
 
 Once accepted: ROADMAP.md's milestones carry the item, and option c's check, if chosen,

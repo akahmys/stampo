@@ -9,18 +9,18 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the nearest triangle's search as its spike found it (ADR-0032, amended
-  2026-11-18): `Nearest` walks ring k's cubes alone, skips a cube or a triangle whose box
-  lies no nearer than the best, each triangle's box worked out from its vertices at each
-  test, and ends when the outside of the cubes searched lies no nearer. Every test passed
-  unchanged, and the cache bytes of three shapes were those of the search before; the row
-  of 10 000 cubes hollowed held 1.81 GB as before, where keeping the boxes held 2.03.
-  Working the boxes out is slower than keeping them, up to twice, faster than before.
+- **Done**: a shell's lookups (ADR-0024, amended 2026-11-18): `surface_nets`, a shell's
+  wall and an offset read the grid through brodo's `ValueAccessor`, not `value_at` voxel by
+  voxel, whose walk from the tree's root took most of a shell's time. Every test passed
+  unchanged and the cache bytes of three shapes were the same; 10 nested shells take a
+  quarter of their time, the row of 10 000 cubes hollowed a third. What is left is the
+  search; nested shells, 0.17 s a level, reach 1527 levels within the budget.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
   M4's close (§2): the input boundary's other findings (ADR-0024, amended 2026-11-17):
-  the shells' costs (nested shells 0.66 s a level,
-  a box hollowed at h = 0.1 past 60 s in brodo's lookups and meshing) and Hermite data's;
+  the retrospective, due after this fifth unit; the shells nested along a path bounded by
+  a fixed number, 16, checked as a graph is built and read (the owner, 2026-11-18); Hermite
+  data's costs;
   the fuzz round and 0.5.0; then a curve through
   given points, its plan, estimate and acceptance approved by the owner before it starts
   (the owner, 2026-11-17); then a mesh whose triangles are named by the face that made
@@ -92,10 +92,11 @@ History is in git.
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - Claims corrected: F1's plan had the box's cap on a join hold the chain of blends; either
-    cap does, and the two were parted by a stronger test, its breaks rerun.
+    cap does, and the two were parted by a stronger test, its breaks rerun. The review put a
+    shell's cost in the search; most of it lay in brodo's lookups by voxel.
   - Procedures redone: the search's spike report rounded its figures and quoted runs not in
     its OUTPUT.txt; `reports.py` refused it, and both were put right.
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 
