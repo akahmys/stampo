@@ -277,11 +277,21 @@ pub(crate) fn take(
     Ok(grid.ok_or(missing)?)
 }
 
+/// What the budget's walk finds of an instance for its joins: its parts, the paths from the
+/// root to it, and its own shape's regions and box, if it has one.
+struct Reached {
+    parts: Vec<Instance>,
+    paths: u64,
+    regions: u64,
+    bounds: Option<raster::Bounds>,
+}
+
 /// Refuses, before anything is allocated, an evaluation whose shapes would consider more
 /// leaf-sized regions in all than the settings allow: each shape instance counted in its
 /// placed box, as rasterizing it would, once per path from `root` to it, since its grid is
-/// copied and combined along each (TESTING.md T10). An instance's users have higher ids,
-/// so walking the instances down from the highest finds each one's paths before its own.
+/// copied and combined along each (TESTING.md T10); then one whose joins would go over
+/// more, by [`joins_within_budget`]. An instance's users have higher ids, so walking the
+/// instances down from the highest finds each one's paths before its own.
 pub(crate) fn within_budget(
     graph: &Graph,
     root: Instance,
@@ -290,21 +300,25 @@ pub(crate) fn within_budget(
     placements: &mut Placements,
 ) -> Result<(), EvalError> {
     let (mut regions, mut paths) = (0_u64, BTreeMap::from([(root, 1_u64)]));
+    let mut reached = BTreeMap::new();
     for &(id, place) in uses.keys().rev() {
         let through = paths.get(&(id, place)).copied().unwrap_or(0);
         let node = graph.get(id)?;
-        for part in parts(graph, id, node, place, placements)? {
-            let count = paths.entry(part).or_insert(0);
+        let mine = parts(graph, id, node, place, placements)?;
+        for part in &mine {
+            let count = paths.entry(*part).or_insert(0);
             *count = count.saturating_add(through);
         }
-        let shape = if let Node::Shell(s) = node {
+        let found = Reached { parts: mine, paths: through, regions: 0, bounds: None };
+        let found = reached.entry((id, place)).or_insert(found);
+        let (shape, bounds) = if let Node::Shell(s) = node {
             // The inner surface's leaves, split from the solid's tiles, at most the regions
             // of the box of the solid's shapes.
             let Some(solid) = reached_bounds(graph, (s.operand(), place), settings, placements)?
             else {
                 continue;
             };
-            raster::region_count(id, &solid, settings)?
+            (raster::region_count(id, &solid, settings)?, solid)
         } else if let Node::Tpms(t) = node {
             // g's leaves in the box of the body's shapes grown, and the sheet's leaves at
             // the body's regions, at most as many as the box holds.
@@ -313,18 +327,67 @@ pub(crate) fn within_budget(
             };
             let mesh = tpms::mesh_bounds(&body, sheet(graph, t)?, settings);
             let leaves = raster::region_count(id, &mesh, settings)?;
-            leaves.saturating_add(raster::region_count(id, &body, settings)?)
+            (leaves.saturating_add(raster::region_count(id, &body, settings)?), mesh)
         } else {
             let Some(bounds) = shape_bounds(node, graph, settings)? else {
                 continue;
             };
             let placed = placements.placement(id, place)?.bounds(&bounds, settings.band_width());
-            raster::region_count(id, &placed, settings)?
+            (raster::region_count(id, &placed, settings)?, placed)
         };
+        (found.regions, found.bounds) = (shape, Some(bounds));
         regions = regions.saturating_add(shape.saturating_mul(through));
         if regions > settings.max_regions() {
             return Err(EvalError::OverBudget { node: id, regions, most: settings.max_regions() });
         }
+    }
+    joins_within_budget(uses, &reached, settings)
+}
+
+/// Refuses, before anything is allocated, an evaluation whose joins would go over more
+/// leaf-sized regions in all than the settings allow, counted apart from the shapes' own
+/// (ADR-0024, M4's review). A node of k ≥ 2 parts joins their grids in pairs, then pairs of
+/// pairs, each join going over its operands' grids: about ⌈log₂ k⌉ times the regions
+/// below it, once per path from the root to it. The regions below an instance are its own
+/// and its parts', at most as many as the box holding them all: a union's leaves are where
+/// its operands' are, so a chain joining one shape again and again stays the shape's size,
+/// and one joining shapes side by side grows with them, as its grid does. Walked up from the
+/// lowest id, each instance after its parts.
+fn joins_within_budget(
+    uses: &BTreeMap<Instance, usize>,
+    reached: &BTreeMap<Instance, Reached>,
+    settings: &Settings,
+) -> Result<(), EvalError> {
+    let (mut joins, mut below) = (0_u64, BTreeMap::new());
+    for instance in uses.keys() {
+        let Some(found) = reached.get(instance) else {
+            continue;
+        };
+        let (mut summed, mut bounds) = (0_u64, found.bounds);
+        for part in &found.parts {
+            let Some(&(size, part_bounds)) = below.get(part) else {
+                continue;
+            };
+            summed = summed.saturating_add(size);
+            bounds = match (bounds, part_bounds) {
+                (Some(b), Some(p)) => Some(raster::Bounds::hull(b, p)),
+                (b, p) => b.or(p),
+            };
+        }
+        let boxed = match &bounds {
+            Some(b) => raster::region_count(instance.0, b, settings)?,
+            None => 0,
+        };
+        if let Some(fewer) = found.parts.len().checked_sub(1).filter(|f| *f > 0) {
+            let rounds = u64::from(usize::BITS - fewer.leading_zeros());
+            let work = summed.min(boxed).saturating_mul(rounds).saturating_mul(found.paths);
+            joins = joins.saturating_add(work);
+            if joins > settings.max_regions() {
+                let most = settings.max_regions();
+                return Err(EvalError::JoinsOverBudget { node: instance.0, regions: joins, most });
+            }
+        }
+        below.insert(*instance, (summed.saturating_add(found.regions).min(boxed), bounds));
     }
     Ok(())
 }

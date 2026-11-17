@@ -15,11 +15,22 @@ const REACH_VOXELS: f64 = 3.5 * 1.732_050_807_568_877_2;
 
 /// A box in world coordinates outside which the distance is at least the band's
 /// half-width: the node's own bounding box, grown by it.
+#[derive(Clone, Copy)]
 pub(crate) struct Bounds {
     /// The lower corner.
     pub(crate) lo: [f64; 3],
     /// The upper corner.
     pub(crate) hi: [f64; 3],
+}
+
+impl Bounds {
+    /// The box holding both.
+    pub(crate) fn hull(self, other: Self) -> Self {
+        Self {
+            lo: [0, 1, 2].map(|a| self.lo[a].min(other.lo[a])),
+            hi: [0, 1, 2].map(|a| self.hi[a].max(other.hi[a])),
+        }
+    }
 }
 
 /// Rasterizes `phi`, the field of `node`, changing at most `lipschitz` times as fast as

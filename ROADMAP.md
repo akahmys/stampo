@@ -9,15 +9,16 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the retrospective closing M4. A bound on part of M4's acceptance test was
-  first drawn over 112 896 voxels and narrowed twice, and two rule changes' self-test
-  breaks were run by hand. The human decided that a bound applied to a part of a test's input names that
-  part and the test asserts its size (PLANNING.md §5, 13, ADR-0023), and that a check that
-  is not a Rust test is broken through `break_once.py` (TESTING.md T3, ADR-0022). No
-  refactoring: the closed forms the test suites each write again are the whole review's.
+- **Done**: M4's input boundary, its first finding. A chain of two-operand Booleans grew as
+  its links squared, 10 000 in 42 s holding 1.77 GB; the joins are now counted against the
+  budget apart from the shapes, before anything is allocated, and refused past it as
+  `EvalError::JoinsOverBudget` (ADR-0024, amended 2026-11-17). Every earlier test passes
+  unchanged; 5 breaks each fail a new test.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  M4's close (§2): the input boundary, the fuzz round and 0.5.0; then a curve through
+  M4's close (§2): the input boundary's other findings (ADR-0024, amended 2026-11-17), a
+  spike on the nearest triangle's search first, then the shells' and Hermite data's costs;
+  the fuzz round and 0.5.0; then a curve through
   given points, its plan, estimate and acceptance approved by the owner before it starts
   (the owner, 2026-11-17); then a review of the whole, code, documents and rules, which
   goes past the review's items to a verification of the project of its own, its method
@@ -74,7 +75,9 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+  - Claims corrected: F1's plan had the box's cap on a join hold the chain of blends; either
+    cap does, and the two were parted by a stronger test, its breaks rerun.
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 

@@ -56,7 +56,7 @@ here (S1), and code with its version and file.
 | `crates/stampino/src/error.rs` | none | errors in evaluating a graph |
 | `crates/stampino/src/raster.rs` | brodo's `Grid::edit`, read in its source at a release before 1.0.0, and its documented `Grid::par_update_leaves` and `Grid::set_tile` at v0.6.0; the classification by a region's centre derived from the Lipschitz bound of an SDF | the narrow band |
 | `crates/stampino/src/hermite.rs` | brodo's `docs/formats.md` §4, version 1, and its `brodo::hermite` API, read at a release before 1.0.0, and §4 at version 3 with `Crossings::builder`, at v1.0.0; bisection and central differences, textbook | Hermite data beside the SDF |
-| `crates/stampino/src/instance.rs` | none: moved from `lib.rs`; Q12's spike, the project's own | the instances a root reaches, their places and their table of general parts, their uses and the budget |
+| `crates/stampino/src/instance.rs` | none: moved from `lib.rs`; Q12's spike, the project's own | the instances a root reaches, their places and their table of general parts, their uses and the budget, the shapes' and the joins' |
 | `crates/stampino/src/bounds.rs` | none: moved from `lib.rs` | the boxes a shape's band lies in |
 | `crates/stampino/src/field.rs` | none: moved from `lib.rs` | each shape's field in its own frame |
 | `crates/stampino/src/point.rs` | none | the field at any point, its gradient, and the shape and path deciding it, the paths made on one string |

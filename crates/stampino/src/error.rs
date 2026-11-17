@@ -46,6 +46,18 @@ pub enum EvalError {
         /// The most the settings allow.
         most: u64,
     },
+    /// The joins of the shapes' grids would go over more leaf-sized regions than the
+    /// settings allow, each join over the regions of its operands; found before anything
+    /// is allocated (ADR-0024).
+    #[error("node {node}: its joins go over {regions} regions, past the settings' {most}")]
+    JoinsOverBudget {
+        /// The node whose joins passed the budget.
+        node: NodeId,
+        /// The regions joined over, counted up to it.
+        regions: u64,
+        /// The most the settings allow.
+        most: u64,
+    },
     /// The transforms reached place their operands in more ways than are held, found as the
     /// instances are walked, before anything is evaluated (ADR-0017).
     #[error("node {node}: past {most} placements by transforms")]

@@ -209,6 +209,40 @@ float, moves of 10¹⁰ to 10³⁰⁰ and steps of 10¹⁰ and 10³⁰⁰ were r
 intersections far apart or past the budget, at once; a curve meeting the axis checked in
 29 ms at 99 999 points; M3 added no dependency.
 
+## Amendment (2026-11-17, M4's review: the joins counted)
+
+Before 0.5.0 the passes were applied to what M4 added, the blend and the shell, in the
+workspace's dev profile, each run on a quiet machine (`timed.py`'s limits), stopped at 60 s
+or 4 GB. A chain of two-operand Booleans, each joining the last with a cube moved further
+along x, grew as its links squared, hard unions and blends alike: 1000 links in 0.60 s,
+10 000 in 42 s holding 1.77 GB, 100 000 past 4 GB, a graph read holding 50 000. Each join
+edits the grid joined so far, and brodo rebuilds a grid's numbering at each edit (its
+`Mask::count_before`, sampled 2026-11-17), so that a chain goes over all it has joined at
+every link. The region budget did not see it: it counts each shape, not what the joins go
+over. The human decided (2026-11-17) that the joins are counted against the budget, apart
+from the shapes, before anything is allocated: a node of k ≥ 2 parts goes over the regions
+below it ⌈log₂ k⌉ times, once per path from the root, those regions being its own and its
+parts', at most as many as their box holds, since a union's leaves are where its operands'
+are; past the budget, `EvalError::JoinsOverBudget` naming the node. Measured with a prototype
+of it on a copy (2026-11-17): every test of the workspace passed unchanged, the most any reached
+799 992 regions of the 2²² (the chain of 99 999 blends of one cylinder, its grid the
+cylinder's), and that test took 7.53 s and 135 MB against 7.46 s and 98 MB (7.41 s and 141 MB with the
+count as landed); a chain of
+cubes side by side is evaluated up to 3330 links, 4.94 s and 0.59 GB, and refused from
+3340 within 0.02 s. Its tests count a union's joins, a union reached by two paths, and the
+two caps by the box, exactly, and refuse a chain of 4000; each fails with its part undone,
+and with the count removed the chain took 7.2 s.
+
+The review found too, and left to units of their own: a shell costs about 1 s a level at
+h = 1 on a box of 100, nested shells growing with their levels within the budget, the
+nearest triangle's search testing 1044 to 7408 triangles a search; a shell's Hermite data
+searching once a step of each crossing's bisection, 44 times the SDF's searches on a
+pattern of 100 cubes; and Hermite data evaluating every shape at each crossing, a chain of
+1000 blends in 27.8 s. Measured and not a finding: brodo 1.0.0 to 1.2.0 the only change to
+the dependencies since 0.4.0; a blend's radius past the budget, and blends of a node with
+itself doubling, refused at once; a graph of 99 999 nodes holding a blend found SDF-only
+in 0.010 s; the band a blend widens checked as `Settings::new` checks it.
+
 ## Consequences
 
 Once accepted: ROADMAP.md's milestones carry the item, and option c's check, if chosen,

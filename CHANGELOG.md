@@ -16,6 +16,13 @@ M4 adds the blend (ADR-0035) and the shell (ADR-0036), which break a user:
   `blend<node>:fillet` after its path, and a shell's its inner surface's,
   `shell<node>:inner`: group names no earlier stampino gave.
 
+M4's review of the input boundary (ADR-0024, amended 2026-11-17) breaks a user too:
+
+- `stampino::EvalError` has the variant `JoinsOverBudget`, for an evaluation whose joins
+  would go over more regions than the budget allows: a `match` naming every error needs an
+  arm for it. Such a graph evaluated before, a chain of 10 000 unions of shapes side by side
+  in 42 s holding 1.77 GB; it is now refused before anything is allocated.
+
 The review's defect #2 (ADR-0012 and ADR-0016, amended 2026-11-10) breaks a user too:
 
 - A thickening whose law, or a scroll whose scale, has a control value not above zero is

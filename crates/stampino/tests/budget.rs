@@ -9,7 +9,10 @@ use std::error::Error;
 use std::time::{Duration, Instant};
 
 use stampino::{EvalError, Settings, Unit, evaluate};
-use stampino_param::{CircularPattern, Cylinder, Graph, Node, NodeId, Requirement, Union};
+use stampino_param::primitives::cuboid;
+use stampino_param::{
+    CircularPattern, Cylinder, Difference, Graph, Node, NodeId, Requirement, Transform, Union,
+};
 
 type BoxError = Box<dyn Error + Send + Sync>;
 
@@ -127,5 +130,82 @@ fn a_budget_past_brodo_s_leaves_is_refused() -> Result<(), BoxError> {
     };
     assert_eq!(refused, Err(past.clone()));
     assert_eq!(past.to_string(), "setting `max_regions` must be at most 4294967295");
+    Ok(())
+}
+
+/// The union of four of the cylinders, moved 40 mm apart along x, 80 voxels, ten regions
+/// each, so that each keeps its 216 regions, 864 together. Their box reaches from voxel −23
+/// to 262 along x, regions −3 to 32, 36, six across and six along z: 1296, more than the
+/// 864, which decide. The cylinder is given too.
+fn four_apart() -> Result<(Graph, NodeId, NodeId), BoxError> {
+    let (mut graph, a) = cylinder(10.0)?;
+    let mut four = vec![a];
+    for k in 1..4_u32 {
+        let moved = Transform::new(a).moved([40.0 * f64::from(k), 0.0, 0.0]);
+        four.push(graph.add(Node::Transform(moved))?);
+    }
+    let union = graph.add(Node::Union(Union::new(four)))?;
+    Ok((graph, union, a))
+}
+
+/// The union's four parts are joined in pairs, then the pairs: twice over their 864
+/// regions, 1728 (ADR-0024, M4's review). The joins are counted apart from the shapes,
+/// whose 864 the budget takes too.
+#[test]
+fn a_union_s_joins_go_over_its_parts_once_a_round() -> Result<(), BoxError> {
+    let (graph, union, _) = four_apart()?;
+    evaluate(&graph, union, &settings(1728)?)?;
+    let refused = evaluate(&graph, union, &settings(1727)?);
+    assert!(
+        matches!(refused, Err(EvalError::JoinsOverBudget { node, regions: 1728, most: 1727 }) if node == union),
+        "{refused:?}"
+    );
+    Ok(())
+}
+
+/// The union taken from itself reaches it by two paths, so its joins count twice, 3456.
+/// The difference joins the union's 864 regions twice over, 1728, but within its box's
+/// 1296, which decide, and its grid is those 1296 at most. Joined with a cylinder 400 mm
+/// along y, 100 regions, whose 216 lie far outside that box, the root goes over
+/// 1296 + 216 = 1512, its box being 36 × 106 × 6 = 22 896: 6264 in all. The shapes count
+/// 216 each by two paths and the far one once, 1944.
+#[test]
+fn joins_are_counted_once_a_path_within_their_box() -> Result<(), BoxError> {
+    let (mut graph, union, a) = four_apart()?;
+    let itself = graph.add(Node::Difference(Difference::new(union, union)))?;
+    let far = graph.add(Node::Transform(Transform::new(a).moved([0.0, 400.0, 0.0])))?;
+    let root = graph.add(Node::Union(Union::new(vec![itself, far])))?;
+    evaluate(&graph, root, &settings(6264)?)?;
+    let refused = evaluate(&graph, root, &settings(6263)?);
+    assert!(
+        matches!(refused, Err(EvalError::JoinsOverBudget { node, regions: 6264, most: 6263 }) if node == root),
+        "{refused:?}"
+    );
+    Ok(())
+}
+
+/// A chain of 4000 unions, each of the last and a cube of 2 moved 1.5 mm further along x,
+/// grows its grid with every link and joins over all of it at each: 42 s holding 1.77 GB at
+/// 10 000 links, a graph read holding 50 000 (2026-11-17). Its joins pass the budget at
+/// about 3340 links, and it is refused before anything is allocated.
+#[test]
+fn a_chain_growing_its_grid_is_refused_before_anything_is_allocated() -> Result<(), BoxError> {
+    let mut graph = Graph::new();
+    let cube = cuboid(&mut graph, [2.0, 2.0, 2.0])?;
+    let mut chain = cube;
+    for k in 1..=4000_u32 {
+        let moved = Transform::new(cube).moved([1.5 * f64::from(k), 0.0, 0.0]);
+        let next = graph.add(Node::Transform(moved))?;
+        chain = graph.add(Node::Union(Union::new(vec![chain, next])))?;
+    }
+    let start = Instant::now();
+    let refused = evaluate(&graph, chain, &Settings::new(1.0, 3, Unit::Millimetre)?);
+    assert!(start.elapsed() < REFUSAL_TIME, "took {:?}", start.elapsed());
+    let most = Settings::DEFAULT_MAX_REGIONS;
+    assert!(
+        matches!(refused, Err(EvalError::JoinsOverBudget { most: m, .. }) if m == most),
+        "{:?}",
+        refused.map(|_| ())
+    );
     Ok(())
 }
