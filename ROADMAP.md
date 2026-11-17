@@ -9,15 +9,17 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M4's input boundary, its first finding. A chain of two-operand Booleans grew as
-  its links squared, 10 000 in 42 s holding 1.77 GB; the joins are now counted against the
-  budget apart from the shapes, before anything is allocated, and refused past it as
-  `EvalError::JoinsOverBudget` (ADR-0024, amended 2026-11-17). Every earlier test passes
-  unchanged; 5 breaks each fail a new test.
+- **Done**: the spike of the nearest triangle's search (`spikes/nearest-search`, ADR-0032,
+  amended 2026-11-17). Ending the search by the distance to the outside of the cubes
+  searched, and skipping cubes and triangles no nearer than the best, answers every point
+  the same, 5 to 14 times as fast; in the product a shell takes half its time or less. A
+  tree of boxes, faster still, changes the Hermite data's normals: it is verified next.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
   M4's close (§2): the input boundary's other findings (ADR-0024, amended 2026-11-17), a
-  spike on the nearest triangle's search first, then the shells' and Hermite data's costs;
+  the tree of boxes verified, its search shown right and its changed outputs judged (the
+  owner, 2026-11-17); the search as the spike or that finds it, then the shells' costs (nested shells 0.66 s a level,
+  a box hollowed at h = 0.1 past 60 s in brodo's lookups and meshing) and Hermite data's;
   the fuzz round and 0.5.0; then a curve through
   given points, its plan, estimate and acceptance approved by the owner before it starts
   (the owner, 2026-11-17); then a review of the whole, code, documents and rules, which
@@ -77,7 +79,9 @@ History is in git.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - Claims corrected: F1's plan had the box's cap on a join hold the chain of blends; either
     cap does, and the two were parted by a stronger test, its breaks rerun.
-- **Units since the last retrospective**: 1 (at most 5)
+  - Procedures redone: the search's spike report rounded its figures and quoted runs not in
+    its OUTPUT.txt; `reports.py` refused it, and both were put right.
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 

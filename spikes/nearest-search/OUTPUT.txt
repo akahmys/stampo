@@ -1,0 +1,175 @@
+cylinder: h 0.5, reach 3.5, 122016 triangles, 396416 wall points, 618864 near points
+  wall V0 8h: 89.24 s for 396416 of 396416 points, 1942 triangles a search; of 396416 compared, 0 distances and 0 feet unlike V0's
+  wall V1 8h: 89.75 s for 396416 of 396416 points, 1942 triangles a search; of 396416 compared, 0 distances and 0 feet unlike V0's
+  wall V2 8h: 49.12 s for 396416 of 396416 points, 29 triangles a search; of 396416 compared, 0 distances and 0 feet unlike V0's
+  wall V3 4h: 40.78 s for 396416 of 396416 points, 30 triangles a search; of 396416 compared, 0 distances and 0 feet unlike V0's
+  wall V3 2h: 93.50 s for 396416 of 396416 points, 34 triangles a search; of 396416 compared, 0 distances and 0 feet unlike V0's
+  wall V3 h: 120.00 s for 125444 of 396416 points, 46 triangles a search; of 125444 compared, 0 distances and 0 feet unlike V0's
+  near V0 8h: 120.00 s for 534494 of 618864 points, 1904 triangles a search; of 534494 compared, 0 distances and 0 feet unlike V0's
+  near V1 8h: 120.00 s for 533605 of 618864 points, 1904 triangles a search; of 533605 compared, 0 distances and 0 feet unlike V0's
+  near V2 8h: 75.88 s for 618864 of 618864 points, 25 triangles a search; of 534494 compared, 0 distances and 0 feet unlike V0's
+  near V3 4h: 30.93 s for 618864 of 618864 points, 19 triangles a search; of 534494 compared, 0 distances and 0 feet unlike V0's
+  near V3 2h: 19.24 s for 618864 of 618864 points, 15 triangles a search; of 534494 compared, 0 distances and 0 feet unlike V0's
+  near V3 h: 20.63 s for 618864 of 618864 points, 17 triangles a search; of 534494 compared, 0 distances and 0 feet unlike V0's
+      881.80 real       879.91 user         1.27 sys
+           141099008  maximum resident set size
+timed: load at the start 1.99 1.98 1.95, at the end 1.13 1.40 1.60
+row-100: h 0.25, reach 1.25, 76800 triangles, 51200 wall points, 470400 near points
+  wall V0 8h: 12.29 s for 51200 of 51200 points, 1924 triangles a search; of 51200 compared, 0 distances and 0 feet unlike V0's
+  wall V1 8h: 12.28 s for 51200 of 51200 points, 1924 triangles a search; of 51200 compared, 0 distances and 0 feet unlike V0's
+  wall V2 8h: 6.22 s for 51200 of 51200 points, 18 triangles a search; of 51200 compared, 0 distances and 0 feet unlike V0's
+  wall V3 4h: 3.76 s for 51200 of 51200 points, 21 triangles a search; of 51200 compared, 0 distances and 750 feet unlike V0's
+  wall V3 2h: 2.47 s for 51200 of 51200 points, 17 triangles a search; of 51200 compared, 0 distances and 1250 feet unlike V0's
+  wall V3 h: 4.31 s for 51200 of 51200 points, 21 triangles a search; of 51200 compared, 0 distances and 1800 feet unlike V0's
+  near V0 8h: 111.79 s for 470400 of 470400 points, 1923 triangles a search; of 470400 compared, 0 distances and 0 feet unlike V0's
+  near V1 8h: 110.97 s for 470400 of 470400 points, 1923 triangles a search; of 470400 compared, 0 distances and 0 feet unlike V0's
+  near V2 8h: 57.03 s for 470400 of 470400 points, 17 triangles a search; of 470400 compared, 0 distances and 0 feet unlike V0's
+  near V3 4h: 27.99 s for 470400 of 470400 points, 18 triangles a search; of 470400 compared, 0 distances and 5 feet unlike V0's
+  near V3 2h: 13.94 s for 470400 of 470400 points, 14 triangles a search; of 470400 compared, 0 distances and 5 feet unlike V0's
+  near V3 h: 17.14 s for 470400 of 470400 points, 15 triangles a search; of 470400 compared, 0 distances and 4 feet unlike V0's
+      385.86 real       385.43 user         0.83 sys
+            86458368  maximum resident set size
+timed: load at the start 1.13 1.40 1.60, at the end 2.02 1.63 1.61
+box-1: h 1, reach 4, 120000 triangles, 488000 wall points, 720096 near points
+  wall V0 8h: 91.08 s for 488000 of 488000 points, 1579 triangles a search; of 488000 compared, 0 distances and 0 feet unlike V0's
+  wall V1 8h: 91.09 s for 488000 of 488000 points, 1579 triangles a search; of 488000 compared, 0 distances and 0 feet unlike V0's
+  wall V2 8h: 49.36 s for 488000 of 488000 points, 4 triangles a search; of 488000 compared, 0 distances and 0 feet unlike V0's
+  wall V3 4h: 15.44 s for 488000 of 488000 points, 4 triangles a search; of 488000 compared, 0 distances and 0 feet unlike V0's
+  wall V3 2h: 33.22 s for 488000 of 488000 points, 3 triangles a search; of 488000 compared, 0 distances and 0 feet unlike V0's
+  wall V3 h: 120.00 s for 350499 of 488000 points, 3 triangles a search; of 350499 compared, 0 distances and 0 feet unlike V0's
+  near V0 8h: 120.00 s for 652355 of 720096 points, 1513 triangles a search; of 652355 compared, 0 distances and 0 feet unlike V0's
+  near V1 8h: 120.00 s for 656627 of 720096 points, 1513 triangles a search; of 652355 compared, 0 distances and 0 feet unlike V0's
+  near V2 8h: 72.37 s for 720096 of 720096 points, 12 triangles a search; of 652355 compared, 0 distances and 0 feet unlike V0's
+  near V3 4h: 31.15 s for 720096 of 720096 points, 10 triangles a search; of 652355 compared, 0 distances and 0 feet unlike V0's
+  near V3 2h: 19.54 s for 720096 of 720096 points, 8 triangles a search; of 652355 compared, 0 distances and 0 feet unlike V0's
+  near V3 h: 22.13 s for 720096 of 720096 points, 6 triangles a search; of 652355 compared, 0 distances and 0 feet unlike V0's
+      798.64 real       796.00 user         2.29 sys
+           159924224  maximum resident set size
+timed: load at the start 2.02 1.63 1.61, at the end 3.08 2.36 1.89
+box-100: h 1, reach 103, 120000 triangles, 488000 wall points, 720096 near points
+  wall V0 8h: 120.00 s for 467500 of 488000 points, 2131 triangles a search; of 467500 compared, 0 distances and 0 feet unlike V0's
+  wall V1 8h: 120.00 s for 468191 of 488000 points, 2132 triangles a search; of 467500 compared, 0 distances and 0 feet unlike V0's
+  wall V2 8h: 71.48 s for 488000 of 488000 points, 41 triangles a search; of 467500 compared, 0 distances and 0 feet unlike V0's
+  wall V3 4h: 64.67 s for 488000 of 488000 points, 24 triangles a search; of 467500 compared, 0 distances and 0 feet unlike V0's
+  wall V3 2h: 120.00 s for 383387 of 488000 points, 21 triangles a search; of 383387 compared, 0 distances and 0 feet unlike V0's
+  wall V3 h: 120.00 s for 78631 of 488000 points, 19 triangles a search; of 78631 compared, 0 distances and 0 feet unlike V0's
+  near V0 8h: 120.00 s for 660905 of 720096 points, 1513 triangles a search; of 660905 compared, 0 distances and 0 feet unlike V0's
+  near V1 8h: 120.00 s for 660932 of 720096 points, 1513 triangles a search; of 660905 compared, 0 distances and 0 feet unlike V0's
+  near V2 8h: 72.39 s for 720096 of 720096 points, 17 triangles a search; of 660905 compared, 0 distances and 0 feet unlike V0's
+  near V3 4h: 30.72 s for 720096 of 720096 points, 10 triangles a search; of 660905 compared, 0 distances and 0 feet unlike V0's
+  near V3 2h: 19.24 s for 720096 of 720096 points, 9 triangles a search; of 660905 compared, 0 distances and 0 feet unlike V0's
+  near V3 h: 21.70 s for 720096 of 720096 points, 6 triangles a search; of 660905 compared, 0 distances and 0 feet unlike V0's
+     1013.39 real      1011.39 user         1.75 sys
+           159072256  maximum resident set size
+timed: load at the start 2.21 2.22 1.85, at the end 1.76 1.51 1.60
+== second pass: V0 against V4, V5 and V6
+cylinder: h 0.5, reach 3.5, 122016 triangles, 396416 wall points, 618864 near points
+  wall V0 8h: 93.10 s for 396416 of 396416 points, 1942 triangles a search; of 396416 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 962 cubes holding 154478 triangles
+  wall V4 8h: 49.71 s for 396416 of 396416 points, 21 triangles a search; of 396416 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 962 cubes holding 154478 triangles
+  wall V5 bvh: 5.36 s for 396416 of 396416 points, 25 triangles a search; of 396416 compared, 0 distances and 89 feet unlike V0's, 6.928e-2 apart at most, the normal turned 1.140e0° at most; 962 cubes holding 154478 triangles
+  wall V6 8h: 19.30 s for 396416 of 396416 points, 29 triangles a search; of 396416 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 962 cubes holding 154478 triangles
+  wall V6 4h: 18.53 s for 396416 of 396416 points, 29 triangles a search; of 396416 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 3830 cubes holding 190650 triangles
+  wall V6 2h: 48.96 s for 396416 of 396416 points, 32 triangles a search; of 396416 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 15996 cubes holding 278911 triangles
+  near V0 8h: 120.00 s for 517514 of 618864 points, 1909 triangles a search; of 517514 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 962 cubes holding 154478 triangles
+  near V4 8h: 75.21 s for 618864 of 618864 points, 5 triangles a search; of 517514 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 962 cubes holding 154478 triangles
+  near V5 bvh: 4.91 s for 618864 of 618864 points, 11 triangles a search; of 517514 compared, 0 distances and 30 feet unlike V0's, 4.441e-16 apart at most, the normal turned 0.000e0° at most; 962 cubes holding 154478 triangles
+  near V6 8h: 14.63 s for 618864 of 618864 points, 25 triangles a search; of 517514 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 962 cubes holding 154478 triangles
+  near V6 4h: 9.33 s for 618864 of 618864 points, 19 triangles a search; of 517514 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 3830 cubes holding 190650 triangles
+  near V6 2h: 7.48 s for 618864 of 618864 points, 13 triangles a search; of 517514 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 15996 cubes holding 278911 triangles
+      480.67 real       477.33 user         2.85 sys
+           152961024  maximum resident set size
+timed: load at the start 1.82 1.53 1.60, at the end 2.50 2.30 1.95
+row-100: h 0.25, reach 1.25, 76800 triangles, 51200 wall points, 470400 near points
+  wall V0 8h: 12.46 s for 51200 of 51200 points, 1924 triangles a search; of 51200 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 604 cubes holding 96700 triangles
+  wall V4 8h: 6.25 s for 51200 of 51200 points, 10 triangles a search; of 51200 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 604 cubes holding 96700 triangles
+  wall V5 bvh: 0.58 s for 51200 of 51200 points, 14 triangles a search; of 51200 compared, 0 distances and 5107 feet unlike V0's, 1.237e0 apart at most, the normal turned 9.000e1° at most; 604 cubes holding 96700 triangles
+  wall V6 8h: 1.20 s for 51200 of 51200 points, 18 triangles a search; of 51200 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 604 cubes holding 96700 triangles
+  wall V6 4h: 1.00 s for 51200 of 51200 points, 19 triangles a search; of 51200 compared, 0 distances and 750 feet unlike V0's, 1.237e0 apart at most, the normal turned 9.000e1° at most; 2000 cubes holding 115800 triangles
+  wall V6 2h: 0.87 s for 51200 of 51200 points, 15 triangles a search; of 51200 compared, 0 distances and 1250 feet unlike V0's, 1.237e0 apart at most, the normal turned 9.000e1° at most; 9200 cubes holding 168600 triangles
+  near V0 8h: 113.33 s for 470400 of 470400 points, 1923 triangles a search; of 470400 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 604 cubes holding 96700 triangles
+  near V4 8h: 57.42 s for 470400 of 470400 points, 5 triangles a search; of 470400 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 604 cubes holding 96700 triangles
+  near V5 bvh: 3.92 s for 470400 of 470400 points, 10 triangles a search; of 470400 compared, 0 distances and 4934 feet unlike V0's, 7.428e-2 apart at most, the normal turned 7.290e1° at most; 604 cubes holding 96700 triangles
+  near V6 8h: 8.25 s for 470400 of 470400 points, 17 triangles a search; of 470400 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 604 cubes holding 96700 triangles
+  near V6 4h: 8.01 s for 470400 of 470400 points, 17 triangles a search; of 470400 compared, 0 distances and 5 feet unlike V0's, 1.110e-16 apart at most, the normal turned 0.000e0° at most; 2000 cubes holding 115800 triangles
+  near V6 2h: 5.98 s for 470400 of 470400 points, 13 triangles a search; of 470400 compared, 0 distances and 5 feet unlike V0's, 1.110e-16 apart at most, the normal turned 0.000e0° at most; 9200 cubes holding 168600 triangles
+      225.21 real       224.20 user         1.54 sys
+            96993280  maximum resident set size
+timed: load at the start 2.18 2.23 1.94, at the end 2.59 2.30 2.02
+box-1: h 1, reach 4, 120000 triangles, 488000 wall points, 720096 near points
+  wall V0 8h: 93.01 s for 488000 of 488000 points, 1579 triangles a search; of 488000 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 1016 cubes holding 153228 triangles
+  wall V4 8h: 49.53 s for 488000 of 488000 points, 3 triangles a search; of 488000 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 1016 cubes holding 153228 triangles
+  wall V5 bvh: 2.21 s for 488000 of 488000 points, 3 triangles a search; of 488000 compared, 0 distances and 1909 feet unlike V0's, 4.950e0 apart at most, the normal turned 9.000e1° at most; 1016 cubes holding 153228 triangles
+  wall V6 8h: 9.43 s for 488000 of 488000 points, 4 triangles a search; of 488000 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 1016 cubes holding 153228 triangles
+  wall V6 4h: 9.01 s for 488000 of 488000 points, 4 triangles a search; of 488000 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 3752 cubes holding 187500 triangles
+  wall V6 2h: 22.78 s for 488000 of 488000 points, 3 triangles a search; of 488000 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 14996 cubes holding 269958 triangles
+  near V0 8h: 120.00 s for 648008 of 720096 points, 1513 triangles a search; of 648008 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 1016 cubes holding 153228 triangles
+  near V4 8h: 70.86 s for 720096 of 720096 points, 2 triangles a search; of 648008 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 1016 cubes holding 153228 triangles
+  near V5 bvh: 4.61 s for 720096 of 720096 points, 7 triangles a search; of 648008 compared, 0 distances and 555 feet unlike V0's, 2.828e-1 apart at most, the normal turned 5.313e1° at most; 1016 cubes holding 153228 triangles
+  near V6 8h: 9.89 s for 720096 of 720096 points, 12 triangles a search; of 648008 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 1016 cubes holding 153228 triangles
+  near V6 4h: 5.44 s for 720096 of 720096 points, 10 triangles a search; of 648008 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 3752 cubes holding 187500 triangles
+  near V6 2h: 7.92 s for 720096 of 720096 points, 8 triangles a search; of 648008 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 14996 cubes holding 269958 triangles
+      418.72 real       416.33 user         2.51 sys
+           173752320  maximum resident set size
+timed: load at the start 2.43 2.27 2.02, at the end 2.76 2.54 2.24
+box-100: h 1, reach 103, 120000 triangles, 488000 wall points, 720096 near points
+  wall V0 8h: 120.00 s for 459322 of 488000 points, 2133 triangles a search; of 459322 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 1016 cubes holding 153228 triangles
+  wall V4 8h: 69.86 s for 488000 of 488000 points, 11 triangles a search; of 459322 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 1016 cubes holding 153228 triangles
+  wall V5 bvh: 3.74 s for 488000 of 488000 points, 8 triangles a search; of 459322 compared, 0 distances and 4532 feet unlike V0's, 1.344e1 apart at most, the normal turned 9.000e1° at most; 1016 cubes holding 153228 triangles
+  wall V6 8h: 29.94 s for 488000 of 488000 points, 41 triangles a search; of 459322 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 1016 cubes holding 153228 triangles
+  wall V6 4h: 30.08 s for 488000 of 488000 points, 24 triangles a search; of 459322 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 3752 cubes holding 187500 triangles
+  wall V6 2h: 99.15 s for 488000 of 488000 points, 22 triangles a search; of 459322 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 14996 cubes holding 269958 triangles
+  near V0 8h: 120.00 s for 640241 of 720096 points, 1514 triangles a search; of 640241 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 1016 cubes holding 153228 triangles
+  near V4 8h: 71.46 s for 720096 of 720096 points, 2 triangles a search; of 640241 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 1016 cubes holding 153228 triangles
+  near V5 bvh: 4.61 s for 720096 of 720096 points, 7 triangles a search; of 640241 compared, 0 distances and 555 feet unlike V0's, 2.828e-1 apart at most, the normal turned 5.313e1° at most; 1016 cubes holding 153228 triangles
+  near V6 8h: 10.63 s for 720096 of 720096 points, 17 triangles a search; of 640241 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 1016 cubes holding 153228 triangles
+  near V6 4h: 5.49 s for 720096 of 720096 points, 10 triangles a search; of 640241 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 3752 cubes holding 187500 triangles
+  near V6 2h: 7.97 s for 720096 of 720096 points, 9 triangles a search; of 640241 compared, 0 distances and 0 feet unlike V0's, 0.000e0 apart at most, the normal turned 0.000e0° at most; 14996 cubes holding 269958 triangles
+      586.88 real       583.45 user         3.49 sys
+           152535040  maximum resident set size
+timed: load at the start 2.32 2.47 2.23, at the end 2.75 2.70 2.46
+
+== T10's cases with the search before (the review's runs, 2026-11-17, its copy counting nothing then)
+s1 1: RESULT ok 1.32 s, 1744 leaves; wall 1.4 s; peak so far 0.03 GB; load 2.20 2.35 2.82
+s1 10: RESULT ok 2.79 s, 2232 leaves; wall 2.8 s; peak so far 0.03 GB; load 2.20 2.35 2.82
+s1 100: RESULT ok 10.13 s, 1744 leaves; wall 10.2 s; peak so far 0.03 GB; load 2.29 2.46 2.83
+s1 1000: RESULT ok 10.71 s, 1744 leaves; wall 10.8 s; peak so far 0.03 GB; load 2.39 2.59 2.85
+s2 2: RESULT ok 2.25 s, 1744 leaves; wall 2.3 s; peak so far 0.04 GB; load 2.43 2.66 2.86
+s2 10: RESULT ok 10.20 s, 1744 leaves; wall 10.3 s; peak so far 0.04 GB; load 2.43 2.66 2.86
+s2 100: stopped at 60 s; wall 60.1 s; peak so far 0.04 GB; load 2.21 2.60 2.84
+s2 1000: stopped at 60 s; wall 60.0 s; peak so far 0.04 GB; load 2.31 2.72 2.87
+s3 100: RESULT ok 0.37 s, 604 leaves; wall 0.4 s; peak so far 0.02 GB; load 2.32 2.85 2.91
+s3 1000: RESULT ok 3.49 s, 6004 leaves; wall 3.6 s; peak so far 0.22 GB; load 2.32 2.85 2.91
+s3 10000: RESULT ok 36.39 s, 60004 leaves; wall 36.5 s; peak so far 1.80 GB; load 2.21 2.82 2.90
+s1 1 h: RESULT ok 6.65 s, 1744 leaves; wall 6.7 s; peak so far 0.03 GB; load 2.19 3.99 4.33
+s1 10 h: stopped at 60 s; wall 60.0 s; peak so far 0.04 GB; load 2.10 3.94 4.31
+s1 100 h: RESULT ok 38.37 s, 1744 leaves; wall 38.4 s; peak so far 0.03 GB; load 1.51 3.43 4.09
+s3 100 h: RESULT ok 28.62 s, 604 leaves; wall 28.7 s; peak so far 0.02 GB; load 2.40 3.50 4.09
+s3 1000 h: stopped at 60 s; wall 60.1 s; peak so far 0.19 GB; load 2.25 3.35 4.02
+s3 10000 h: stopped at 60 s; wall 60.1 s; peak so far 1.81 GB; load 1.67 2.98 3.83
+
+== every test, V6 8h in the product
+341 passed, 0 failed
+== T10's cases, V6 8h
+s1 1: RESULT ok 0.69 s, 1744 leaves; wall 1.0 s; peak so far 0.03 GB; load 2.36 3.46 2.96
+s1 10: RESULT ok 1.02 s, 2232 leaves; wall 1.0 s; peak so far 0.04 GB; load 2.36 3.46 2.96
+s1 100: RESULT ok 4.59 s, 1744 leaves; wall 4.6 s; peak so far 0.03 GB; load 2.36 3.46 2.96
+s1 1000: RESULT ok 4.68 s, 1744 leaves; wall 4.8 s; peak so far 0.03 GB; load 2.49 3.47 2.97
+s2 2: RESULT ok 1.36 s, 1744 leaves; wall 1.4 s; peak so far 0.05 GB; load 2.45 3.44 2.96
+s2 10: RESULT ok 6.62 s, 1744 leaves; wall 6.7 s; peak so far 0.05 GB; load 2.45 3.44 2.96
+s2 100: stopped at 60 s; wall 60.1 s; peak so far 0.05 GB; load 2.47 3.41 2.96
+s2 1000: stopped at 60 s; wall 60.1 s; peak so far 0.05 GB; load 2.25 3.20 2.96
+s3 100: RESULT ok 0.27 s, 604 leaves; wall 0.3 s; peak so far 0.03 GB; load 2.36 3.07 2.93
+s3 1000: RESULT ok 2.52 s, 6004 leaves; wall 2.6 s; peak so far 0.22 GB; load 2.36 3.07 2.93
+s3 10000: RESULT ok 26.26 s, 60004 leaves; wall 26.3 s; peak so far 2.03 GB; load 2.36 3.07 2.93
+s1 1 h: RESULT ok 1.62 s, 1744 leaves; wall 1.7 s; peak so far 0.03 GB; load 2.21 2.94 2.90
+s1 10 h: RESULT ok 14.54 s, 2232 leaves; wall 14.6 s; peak so far 0.04 GB; load 2.35 2.96 2.91
+s1 100 h: RESULT ok 8.53 s, 1744 leaves; wall 8.6 s; peak so far 0.04 GB; load 2.42 2.94 2.91
+s3 100 h: RESULT ok 6.73 s, 604 leaves; wall 6.7 s; peak so far 0.03 GB; load 2.43 2.89 2.89
+s3 1000 h: stopped at 60 s; wall 60.0 s; peak so far 0.21 GB; load 2.37 2.86 2.88
+s3 10000 h: stopped at 60 s; wall 60.1 s; peak so far 2.04 GB; load 2.16 2.74 2.84
+
+== a box of 100 hollowed to 1 at h = 0.25 and 0.1: V6 8h, then the search before (its copy counting its searches)
+s1f 0.25: RESULT ok 14.11 s, 30016 leaves; wall 14.2 s; peak so far 0.49 GB; load 2.27 3.19 2.93
+s1f 0.25: RESULT ok 27.38 s, 30016 leaves, 14163968 searches, 396591104 cells, 16367443968 triangles; wall 27.4 s; peak so far 0.40 GB; load 2.41 3.14 2.94
+s1f 0.1: stopped at 60 s; wall 60.0 s; peak so far 1.05 GB; load 2.06 3.10 2.97
+s1f 0.1: stopped at 60 s; wall 60.1 s; peak so far 1.05 GB; load 2.09 2.76 2.85

@@ -96,3 +96,25 @@ as this record's decision had it, "redistanced between the two offsets". A cylin
 high, at 0.5 mm, offset by ±1, ±4 and −8 voxels, equalled its closed form less r within
 9·10⁻⁸ mm in the input's band and 0.243 mm past it; closed by 0.5 and 2, itself, and
 opened, the cylinder shrunk by r less r, within 0.250 mm.
+
+## Amendment (2026-11-17, the nearest triangle's search)
+
+M4's review of the input boundary found a shell's cost in the search for a mesh's nearest
+triangle, which the shell, the TPMS's sheet and the offsets share (ADR-0024, amended
+2026-11-17). It ended at ring k · side, which is 0 at ring 0, so every search went over the
+27 cubes about its point, 1500 to 2100 triangles. The spike `spikes/nearest-search`
+(2026-11-17, its [REPORT.md](../../spikes/nearest-search/REPORT.md)) set six variants
+against it on four meshes, bit for bit. Ending the search when the squared distance from the
+point to the outside of the cubes searched is not below the best, and skipping a cube, then
+a triangle, whose box lies no nearer than the best, with cubes of a leaf as now, gave every
+answer the same, distance and foot, 5 to 14 times as fast in one thread; put into the
+product on a copy, every test passed unchanged and a shell took half its time or less. A
+tree of the triangles' boxes was 2 to 8 times as fast again, and cubes of 4h or 2h faster
+on some meshes, but each found another of two triangles as near, at a box's edges and
+corners: up to 5107 feet of 51 200 unlike, a shell's inner normal turned up to 90°. The
+human decided (2026-11-17) that the search ends and skips so, its cubes a leaf's side, its
+answers unchanged, in a unit of its own; smaller cubes are not taken. The tree is verified
+further, its outputs allowed to change, on the condition that its search is shown to be
+right: every foot it found unlike the search's lay as near, no distance differed. Keeping each triangle's box held 2.03 GB on a row of 10 000
+cubes hollowed, past the gate's 2 GB, against 1.80 GB: that unit measures the box worked out
+at each test instead.
