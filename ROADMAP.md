@@ -13,12 +13,14 @@ History is in git.
   amended 2026-11-17). Ending the search by the distance to the outside of the cubes
   searched, and skipping cubes and triangles no nearer than the best, answers every point
   the same, 5 to 14 times as fast; in the product a shell takes half its time or less. A
-  tree of boxes, faster still, changes the Hermite data's normals: it is verified next.
+  tree of boxes was verified (the owner's word, 2026-11-17): its search is right, but in
+  the product it is slower than the cubes and holds 2.30 GB, so it is not taken; the cubes
+  go in without a rule among triangles as near (the owner, 2026-11-18).
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  M4's close (§2): the input boundary's other findings (ADR-0024, amended 2026-11-17), a
-  the tree of boxes verified, its search shown right and its changed outputs judged (the
-  owner, 2026-11-17); the search as the spike or that finds it, then the shells' costs (nested shells 0.66 s a level,
+  M4's close (§2): the input boundary's other findings (ADR-0024, amended 2026-11-17):
+  the search as the spike finds it, each triangle's box worked out at each test and its
+  memory measured (ADR-0032, amended 2026-11-17), then the shells' costs (nested shells 0.66 s a level,
   a box hollowed at h = 0.1 past 60 s in brodo's lookups and meshing) and Hermite data's;
   the fuzz round and 0.5.0; then a curve through
   given points, its plan, estimate and acceptance approved by the owner before it starts
@@ -81,7 +83,7 @@ History is in git.
     cap does, and the two were parted by a stronger test, its breaks rerun.
   - Procedures redone: the search's spike report rounded its figures and quoted runs not in
     its OUTPUT.txt; `reports.py` refused it, and both were put right.
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 

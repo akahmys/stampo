@@ -113,8 +113,17 @@ tree of the triangles' boxes was 2 to 8 times as fast again, and cubes of 4h or 
 on some meshes, but each found another of two triangles as near, at a box's edges and
 corners: up to 5107 feet of 51 200 unlike, a shell's inner normal turned up to 90°. The
 human decided (2026-11-17) that the search ends and skips so, its cubes a leaf's side, its
-answers unchanged, in a unit of its own; smaller cubes are not taken. The tree is verified
-further, its outputs allowed to change, on the condition that its search is shown to be
-right: every foot it found unlike the search's lay as near, no distance differed. Keeping each triangle's box held 2.03 GB on a row of 10 000
+answers unchanged, in a unit of its own; smaller cubes are not taken. The tree was then
+verified, its outputs allowed to change, on the condition that its search be shown right.
+Under a rule of the nearest and, of those as near, the lowest numbered, with a box skipped
+only when a bound of its computed gap that holds under rounding is above the best, the tree
+answered every point of 5000 a mesh as a brute force did, bit for bit, and changed only the
+TPMS's normals in the product; but built at every shell it was slower there than the cubes,
+1.02 s against 0.68 hollowing a box of 100, and held 2.30 GB, and the criteria set before
+measuring asked twice the cubes' speed within 2 GB. The tree is not taken. The human
+decided (2026-11-18) that the cubes' search goes in without that rule or margin: the error
+the margin guards is of the order of the rounding of a foot, far below a voxel, the search
+as now has it too, and the brute force never met it; a rule among triangles as near
+matters only when the search's order changes, and is added then. Keeping each triangle's box held 2.03 GB on a row of 10 000
 cubes hollowed, past the gate's 2 GB, against 1.80 GB: that unit measures the box worked out
 at each test instead.

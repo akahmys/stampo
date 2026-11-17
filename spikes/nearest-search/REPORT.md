@@ -97,6 +97,52 @@ were in `surface_nets`, and most of the rest in brodo's `Mask::count_before` und
 lookups (macOS `sample`, 10 s, 2026-11-17; not kept in OUTPUT.txt, and no figure here a
 decimal of it).
 
+## The tree verified (the owner's word, 2026-11-17)
+
+The owner allowed the tree's outputs to change, on the condition that its search be shown
+right. Its plan was approved by the human in the session, after its holes were set out.
+
+**The rule.** V5L and V6L answer the nearest triangle and, of those as near, the lowest
+numbered, so that the order a search goes in decides nothing, and set it against a brute
+force under the same rule, which needs no other search to be right.
+
+**The bound.** A box, a tree's node or a cube or a triangle's own, is skipped only when
+`lower` of its computed squared gap is above the best, never at it, so that a triangle as
+near and lower numbered is still met. Each axis's gap is one correctly rounded subtraction
+of exact coordinates, then squared and summed: the true squared gap is at least the computed
+over 1 + γ₈ (γₙ = nu/(1 − nu), u the unit roundoff). `triangle`'s foot a + s·ab + t·ac, for
+s and t on the triangle, is computed within 64·u·m of the exact point, m the mesh's largest
+coordinate, by the roundings of the subtractions, products and sums that make it, so the
+true distance to it is at least the true gap less that; and its squared distance is computed
+within γ₈ of the square. The bound holds while the face branch's barycentrics lie on the
+triangle, which rounding near a region's edge or a degenerate triangle could break:
+`straying` counts it, at every triangle the brute force tests.
+
+**Results.** On blocks of 50 consecutive points, 5000 to 5050 a set over the four cases'
+sets, V0, V5L and V6L each answered every point as the brute force did, distance and foot;
+`triangle` strayed 0 times and gave no NaN. Over every point of every set V5L and V6L agreed,
+and each differed from V0 only on row-100, 750 feet of the wall's and 5 near, as near. The
+blocks held 113 to 5000 points a set with two or more triangles as near; consecutive such
+points took triangles of one plane as often by V0's choice as by the rule's in every set.
+In one thread, V5L took 6.06 s on the cylinder's wall against V6L's 24.90 and V0's 94.41,
+and 4.73 s on box-100's wall against 41.48 and V0 stopped at 120 s; V6L tested more
+triangles than V6, 37 against 29 on the cylinder's wall, the bound keeping ties.
+
+**In the product** (copies at 1806c86, the tree in `offset.rs`, built at each `Nearest::new`):
+every test passed, 341, none failed, so that no test checks the feet among triangles as
+near. The SDF and Hermite data written as brodo's cache bytes were compared with the search
+at HEAD's: the box hollowed to 1 and the row of 100 cubes hollowed, 0 bytes unlike of 5043648
+and of 2814848; a gyroid of period 4 in a cube of 20 at h = 0.25, 2139 bytes unlike of 9860992,
+the TPMS's normals. V6 8h's were 0 bytes unlike in each. The tree was not faster than V6 8h
+in the product, the time to build it at every shell outweighing its searches: 1.02 s against
+0.68 hollowing the box to 1, 10.51 s against 6.70 for 10 nested shells, 38.64 s holding
+2.30 GB against 25.74 s and 2.03 GB for the row of 10 000 cubes; faster only for the box's
+Hermite data at a wall of 10, 6.63 s against 14.53.
+
+**Against the plan's criteria**, set before measuring: the search shown right, met; only the
+Hermite data's normals changed, met; twice V6's speed where the search dominates and within
+2 GB, not met. The tree is not taken.
+
 ## Limits of this measurement
 
 - The points stand for a shell's; the Hermite data's own bisection points were not
