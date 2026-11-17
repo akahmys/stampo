@@ -239,3 +239,14 @@ unchanged. Four cases in `scripts/audit/selftest.py`; with `busy` reading the 5-
 in place of the 1-minute, all four failed. The whole gate, run on a copy of the tree at
 3936f58 with the change applied, passed (2026-11-14), the wait 0 s at a 1-minute load of
 3.29; how long it waits after a fresh build or on a busy machine was not measured.
+
+## Amendment (2026-11-18, the retrospective after F2: times set side by side)
+
+The nearest triangle's search with each triangle's box worked out at each test was first
+set against the times the spike's report gave for it with the boxes kept, measured another
+day, and was rerun one after the other to tell the change from the machine; and a shell's
+time at h = 0.1 was set against one taken while `sample` ran. The human decided
+(2026-11-18) that a time set against another is measured in the same session, the two run
+one after the other on a quiet machine, never against a figure from another run or one
+taken under a profiler (TESTING.md T13), held by nothing. The whole gate, run on a copy of
+the tree at 0a3e373 with the change applied, passed (2026-11-18).
