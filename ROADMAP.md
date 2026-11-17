@@ -9,15 +9,17 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M4's acceptance. A housing, a box hollowed to 2 with a boss joined by a round
-  union and a hole taken out by a round difference, is written as SDF and STL, its STEP
-  refused naming its root (ADR-0035, amended 2026-11-17). Its SDF is the closed form's
-  within 8.4 × 10⁻⁸, 0.1450 near the box's edges where the shell's mesh cuts them; its mesh
-  is closed. A fillet on the SDF is a round join. 4 breaks each fail a new test.
+- **Done**: the retrospective closing M4. A bound on part of M4's acceptance test was
+  first drawn over 112 896 voxels and narrowed twice, and two rule changes' self-test
+  breaks were run by hand. The human decided that a bound applied to a part of a test's input names that
+  part and the test asserts its size (PLANNING.md §5, 13, ADR-0023), and that a check that
+  is not a Rust test is broken through `break_once.py` (TESTING.md T3, ADR-0022). No
+  refactoring: the closed forms the test suites each write again are the whole review's.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  M4's close (§2): its retrospective, the input boundary, the fuzz round and 0.5.0; then a
-  review of the whole, code, documents and rules, which
+  M4's close (§2): the input boundary, the fuzz round and 0.5.0; then a curve through
+  given points, its plan, estimate and acceptance approved by the owner before it starts
+  (the owner, 2026-11-17); then a review of the whole, code, documents and rules, which
   goes past the review's items to a verification of the project of its own, its method
   planned and approved first (the owner, 2026-11-09). It takes in: the 37 pairings of an
   operand node, a kind of field and an output that no test checks (PLANNING.md §5 item
@@ -30,7 +32,8 @@ History is in git.
   amended 2026-11-15); crossings of a thickening
   whose law varies where its field jumps, 1325 of 17852 with a gradient past 2 by central
   differences (2026-11-13). The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-11-10 at M4's retrospective, its tags and crates.io): 1.2.0 from
+- **brodo** (checked 2026-11-17 at the retrospective closing M4, its tags and crates.io,
+  1.3.0 the latest): 1.2.0 from
   crates.io, `brodo = "1"`, Cargo.lock holding it, raised from 1.0.0 at the owner's word
   (2026-11-10); its tag v1.2.0, commit `e27fd49`, the crate's `src` the tag's (`diff -r`).
   1.1.0 and 1.2.0 add without breaking (their CHANGELOG: a field's background, archive
@@ -71,8 +74,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - Claims corrected: the review's #3 named a blade's ends; its half-tubes were off as far.
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
@@ -179,7 +181,7 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
       surface (ADR-0036, amended)
 - [x] A shell node: the solid hollowed to a given wall, closed (ADR-0036)
 - [x] Fillets on the SDF by the smooth joins; no B-rep for either in M4 (Q17)
-- [ ] Retrospective and refactoring (PLANNING.md §7)
+- [x] Retrospective and refactoring (PLANNING.md §7)
 - [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
 - [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
 - [x] **Accepted when** a blended and hollowed part is written as SDF and STL, its STEP
