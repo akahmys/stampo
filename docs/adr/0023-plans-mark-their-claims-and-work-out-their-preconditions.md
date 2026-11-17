@@ -347,3 +347,13 @@ summary, verifies a claim only where its text was read word for word, the rest m
 unverified with the part not read named (PLANNING.md §6 item 11), held by nothing. The
 whole gate, run on a copy of the tree at 3936f58 with the change applied, passed
 (2026-11-14).
+
+## Amendment (2026-11-17, the retrospective after M4's acceptance)
+
+M4's acceptance bounded the housing's SDF at 0.15 near the box's edges, where the shell
+takes its distance from a mesh, and at 2 × 10⁻⁶ elsewhere. The plan measured the bound but
+not the part it applied to: first drawn, that part held 112 896 voxels, and it was
+narrowed twice to 40 960 (2026-11-17). The human decided that a bound applied
+to a part of a test's input names that part, its size measured, and the test asserts its
+size bounded (PLANNING.md §5 item 13), held by nothing. The whole gate, run on a copy of
+the tree at b1f4149 with the change applied, passed (2026-11-17).

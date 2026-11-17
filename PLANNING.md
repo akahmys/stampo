@@ -123,7 +123,8 @@ that measured it (enforced by **nothing**).
 13. **Each bound set on a test**, measured by the comparison the test will make, against the
     same reference and by the same formula, and that comparison's own error first measured
     on a case whose answer is exact (a vector against itself), so that the bound lies
-    above it.
+    above it. A bound applied to a part of a test's input (the voxels near an edge) names
+    that part, its size measured, and the test asserts its size bounded.
 14. **Work whose cost grows faster than its input** (a loop over pairs), run at the
     largest input the readers accept (`ReadLimits::DEFAULT`), its time stated; a test at
     that size holds it where one is written. It covers work the plan adds, and work already

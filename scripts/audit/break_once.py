@@ -38,6 +38,13 @@ than `memory` (ADR-0022, M2's retrospective). For each break, in order:
    names, run or failed, is reported as such, a name misspelt or a test not run, rather
    than as passing. A failure not expected is reported, not refused.
 
+A check that is not a Rust test, one of `scripts/audit/`'s run by its `command` (the
+self-test, an audit script), is broken so too: its `expect` is `{"<output>": "text"}`
+alone, its `command` is given and is not `cargo test`, and the break passes when the
+command exits other than 0 with the text in its output, the restoring and the memory as
+above (the retrospective after M4's acceptance: P2's and P5's breaks of the self-test ran by
+hand on a copy).
+
 A command with `-q` or `--quiet` is refused before it runs: cargo then prints no test's
 name, and every break would read as passing. An output that names no test, run or failed,
 and shows no failed build, is unreadable, and its break fails.
@@ -66,6 +73,7 @@ BUILD = re.compile(r"^error\[E\d+\]|^error: could not compile", re.MULTILINE)
 STDOUT = re.compile(r"^---- (.+?) stdout ----$", re.MULTILINE)
 EXPECTED = re.compile(r"^\s*right: .*$", re.MULTILINE)
 COMPILE_FAIL = " - compile fail"
+OUTPUT = "<output>"
 
 
 def failures(output: str) -> set[str]:
@@ -107,6 +115,11 @@ def run(spec: dict) -> list[str]:
         return ["`expect` does not map each test to the text its failure must show: "
                 "nothing was run"]
     command = spec.get("command", DEFAULT)
+    whole = OUTPUT in expect
+    if whole and (len(expect) != 1 or by_memory or "command" not in spec
+                  or command[:2] == ["cargo", "test"]):
+        return [f"`{OUTPUT}` stands alone in `expect`, for a `command` given that is not "
+                "`cargo test`: nothing was run"]
     memory = spec.get("memory", MEMORY)
     if isinstance(memory, bool) or not isinstance(memory, (int, float)) or not memory > 0:
         return ["`memory` is not a positive number of GB: nothing was run"]
@@ -147,6 +160,13 @@ def run(spec: dict) -> list[str]:
         if held <= memory and by_memory:
             problems.append(f"it held {held:.2f} GB, within its limit of {memory} GB, which "
                             "it was to pass")
+    if whole:
+        if result.returncode == 0:
+            problems.append("the command exited 0: the check passed the break")
+        elif expect[OUTPUT] not in output:
+            tail = (output.strip().splitlines() or ["nothing"])[-1][:160]
+            problems.append(f"the command failed, but not showing `{expect[OUTPUT]}`: {tail}")
+        return problems
     named = set(NAMED.findall(output))
     if not named and not BUILD.search(output):
         return problems + ["the output names no test and shows no failed build: unreadable"]

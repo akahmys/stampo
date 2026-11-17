@@ -73,6 +73,8 @@ break the rule once and watch the step fail (TESTING.md T3). A test's breaks run
   output, an assertion's `right:` line, the value it expected, left out of the text looked
   for, and a `compile_fail` doctest's report read under its name less ` - compile fail`;
 - fails an output that names no test;
+- for a check that is not a Rust test, its spec's `expect` `{"<output>": text}` alone and a
+  command not `cargo test`, reports a command exiting 0, or failing without its text;
 - fails a run holding more resident memory than its spec allows, 2 GB by default, a
   `cargo test` built first, unmeasured, or, for a break its spec says only the memory
   catches, one holding no more.

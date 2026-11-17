@@ -187,3 +187,13 @@ the replaced code. The human decided that a test added for a defect is shown to 
 code before the fix, by a break whose `new` restores the code the fix replaced (TESTING.md
 T3), held by nothing. The whole gate, run on a copy of the tree at 3936f58 with the change
 applied, passed (2026-11-14).
+
+## Amendment (2026-11-17, the retrospective after M4's acceptance)
+
+The breaks of two rule changes of 2026-11-15, P2's and P5's, checked by the self-test, were
+run by hand on a copy of the tree: `break_once.py` read only `cargo test`'s output, a
+test's `FAILED` line, and the self-test prints `FAIL:`. The human decided that a check that
+is not a Rust test is broken through `break_once.py` too, its spec naming the text its
+whole output shows and its command exiting other than 0 (TESTING.md T3), held by
+`break_once.py` and its cases in `selftest.py`. The whole gate, run on a copy of the tree
+at b1f4149 with the change applied, passed (2026-11-17).

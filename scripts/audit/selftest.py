@@ -298,7 +298,7 @@ def edit_all_cases() -> list:
     return failures
 
 
-BREAK_ONCE_CASES = 16
+BREAK_ONCE_CASES = 21
 
 
 def break_once_cases() -> list:
@@ -309,7 +309,9 @@ def break_once_cases() -> list:
     assertion expected, or is never named, or a run past its
     memory, is a mismatch, as is a memory that is not a number; a break failing by memory
     alone must pass it, with nothing expected of a test; a `compile_fail` doctest's report,
-    headed without its FAILED line's ` - compile fail`, is read."""
+    headed without its FAILED line's ` - compile fail`, is read; a check that is not a Rust
+    test passes failing with its text, and is a mismatch exiting 0 or without its text, and
+    `<output>` is refused beside a test or for `cargo test`."""
     sys.path.insert(0, str(ROOT / "scripts" / "audit"))
     import break_once  # noqa: E402
 
@@ -339,6 +341,14 @@ def break_once_cases() -> list:
             (["printf", "test t ... ok\n"], {}, "within its limit", 2, True),
             (["touch", "ran"], {"t": "boom"}, "empty `expect`", 2, True),
             (["touch", "ran"], {}, "true or false", 2, "yes"),
+            # A check that is not a Rust test: its whole output, its exit other than 0.
+            (["sh", "-c", "echo '  FAIL: boom'; exit 1"], {"<output>": "boom"}, None),
+            # Its text shown, so that its exit alone tells the check passed.
+            (["sh", "-c", "echo '  PASS: boom'"], {"<output>": "boom"}, "exited 0"),
+            (["sh", "-c", "echo '  FAIL: bang'; exit 1"], {"<output>": "boom"},
+             "not showing"),
+            (["touch", "ran"], {"<output>": "boom", "t": "boom"}, "stands alone"),
+            (["cargo", "test", "ran"], {"<output>": "boom"}, "stands alone"),
         ]
         for command, expect, problem, *memory in cases:
             got = break_once.run(spec(command, expect, *memory))
