@@ -250,3 +250,14 @@ time at h = 0.1 was set against one taken while `sample` ran. The human decided
 one after the other on a quiet machine, never against a figure from another run or one
 taken under a profiler (TESTING.md T13), held by nothing. The whole gate, run on a copy of
 the tree at 0a3e373 with the change applied, passed (2026-11-18).
+
+## Amendment (2026-11-18, the retrospective after M4's close: a unit's end written)
+
+brodo was raised to 1.2.0 and to 1.4.0 by commits that rewrote no Done entry and counted
+no unit; the second was found only by the next unit, and nothing checks that a unit's
+commit writes its end. The human decided (2026-11-18) that `commit_msg_check.py` refuses
+a commit changing `crates/`, `spikes/`, ROADMAP.md or Cargo.lock, but a rule's, whose
+ROADMAP.md does not rewrite the Done entry, unless its message holds a line
+`Unit: continues — <what is left>`. Run over the 37 commits after 0.4.0, it refused
+five: the two raises, and three commits within a unit, a spike before its decision twice
+and a refactoring before a retrospective's close, which the line would have passed.

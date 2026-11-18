@@ -14,6 +14,12 @@
    `**Done**` entry, which each unit overwrites at its end, it changes the count of units
    since the last retrospective too (ADR-0004, M2's retrospective). Whether the count is
    raised by one, nothing checks.
+6. A unit's end is written (PLANNING.md §1): when a file under `crates/` or `spikes/`,
+   ROADMAP.md or Cargo.lock is staged, and no rule file, the staged ROADMAP.md rewrites the
+   Done entry, unless the message holds a line `Unit: continues — <what is left>`, for a
+   commit that ends no unit. Two raises of brodo ended without it (ADR-0004, the
+   retrospective after M4's close). Whether a commit so marked does end no unit, nothing
+   checks.
 """
 
 import re
@@ -37,6 +43,9 @@ PLAN_LINE = re.compile(r"^Plan: (as approved|changed — .+, approved \d{4}-\d{2
 # A unit's end, and the count it must change with it (PLANNING.md §7).
 DONE_LINE = re.compile(r"^[+-]- \*\*Done\*\*:", re.MULTILINE)
 UNITS_LINE = re.compile(r"^[+-]- \*\*Units since the last retrospective\*\*:", re.MULTILINE)
+# A unit's change, which ends by rewriting the Done entry unless the message says it does not.
+UNIT_FILES = re.compile(r"^(crates/|spikes/|ROADMAP\.md$|Cargo\.lock$)")
+CONTINUES_LINE = re.compile(r"^Unit: continues — .+$", re.MULTILINE)
 # A lint level in Cargo.toml is a rule too.
 LINT_LEVEL = re.compile(r'^[+-]\s*[\w:]+\s*=\s*"(allow|warn|deny|forbid)"', re.MULTILINE)
 
@@ -70,6 +79,16 @@ def main() -> int:
             )
             return 1
     rules = [f for f in staged if RULE_FILES.search(f)]
+    done = DONE_LINE.search(git("diff", "--cached", "-U0", "--", "ROADMAP.md"))
+    unit = any(UNIT_FILES.search(f) for f in staged) and not rules
+    if unit and not done and not CONTINUES_LINE.search(message):
+        print(
+            "commit-msg: this changes crates/, spikes/, ROADMAP.md or Cargo.lock, so it ends a "
+            "unit and must rewrite ROADMAP.md's Done entry, or hold a line 'Unit: continues — "
+            "<what is left>' (PLANNING.md §1).",
+            file=sys.stderr,
+        )
+        return 1
     if LINT_LEVEL.search(git("diff", "--cached", "-U0", "--", "Cargo.toml")):
         rules.append("Cargo.toml (a lint level)")
     design = [f for f in staged if DESIGN_FILES.search(f)]

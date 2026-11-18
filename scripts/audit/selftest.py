@@ -149,14 +149,16 @@ CLAUDE_GUARD = HOOKS / "claude_guard.py"
 
 
 CLAUDE_GUARD_CASES = 45
-COMMIT_MSG_CASES = 11
+COMMIT_MSG_CASES = 18
 
 
 def commit_msg_cases() -> list:
     """`commit_msg_check.py` on staged changes with a known answer, in a scratch repository:
     a change to ARCHITECTURE.md without an ADR named and staged is refused (PLANNING.md §2),
-    a change under `crates/` without a `Plan:` line of either form (PLANNING.md §1), and a
-    ROADMAP.md whose Done entry is rewritten without its count of units (PLANNING.md §7)."""
+    a change under `crates/` without a `Plan:` line of either form (PLANNING.md §1), a
+    ROADMAP.md whose Done entry is rewritten without its count of units (PLANNING.md §7),
+    and a change to `crates/`, ROADMAP.md or Cargo.lock, not a rule's, that neither
+    rewrites the Done entry nor says `Unit: continues` (PLANNING.md §1)."""
     failures = []
     with tempfile.TemporaryDirectory() as tmp:
         repo = Path(tmp)
@@ -168,6 +170,9 @@ def commit_msg_cases() -> list:
         (repo / "docs" / "adr" / "0001-x.md").write_text("record\n")
         (repo / "crates").mkdir()
         (repo / "crates" / "x.rs").write_text("code\n")
+        (repo / "Cargo.lock").write_text("lock\n")
+        (repo / "scripts" / "audit").mkdir(parents=True)
+        (repo / "scripts" / "audit" / "x.py").write_text("check\n")
         roadmap = "- **Done**: {}\n- **Units since the last retrospective**: {}\n"
         (repo / "ROADMAP.md").write_text(roadmap.format("a", 1))
         run("git", "add", "ROADMAP.md")
@@ -179,12 +184,21 @@ def commit_msg_cases() -> list:
             (["ARCHITECTURE.md"], "Change the design (ADR-0001)", 1),
             (["ARCHITECTURE.md", "docs/adr/0001-x.md"], "Change the design (ADR-0001)", PASSED),
             (["crates/x.rs"], "Change code", 1),
-            (["crates/x.rs"], "Change code\n\nPlan: as approved", PASSED),
-            (["crates/x.rs"], "Change code\n\nPlan: changed — a step added, approved 2026-10-27", PASSED),
-            (["crates/x.rs"], "Change code\n\nPlan: approved", 1),
+            (["crates/x.rs"], "Change code\n\nPlan: as approved\nUnit: continues — its tests", PASSED),
+            (["crates/x.rs"], "Change code\n\nPlan: changed — a step added, approved 2026-10-27\n"
+             "Unit: continues — its tests", PASSED),
+            (["crates/x.rs"], "Change code\n\nPlan: approved\nUnit: continues — its tests", 1),
+            (["crates/x.rs"], "Change code\n\nPlan: as approved", 1),
+            (["crates/x.rs"], "Change code\n\nPlan: as approved\nUnit: continues", 1),
+            (["Cargo.lock"], "Raise a dependency", 1),
+            (["Cargo.lock"], "Raise a dependency\n\nUnit: continues — its record", PASSED),
+            (["crates/x.rs", "scripts/audit/x.py", "docs/adr/0001-x.md"],
+             "Change a rule (ADR-0001)\n\nPlan: as approved", PASSED),
+            (["crates/x.rs", "ROADMAP.md", ("c", 3)], "End a unit\n\nPlan: as approved", PASSED),
             (["ROADMAP.md", ("b", 1)], "End a unit\n\nPlan: as approved", 1),
             (["ROADMAP.md", ("b", 2)], "End a unit\n\nPlan: as approved", PASSED),
-            (["ROADMAP.md", ("a", 0)], "Close a retrospective\n\nPlan: as approved", PASSED),
+            (["ROADMAP.md", ("a", 0)], "Close a retrospective\n\nPlan: as approved", 1),
+            (["ROADMAP.md", ("r", 0)], "Close a retrospective\n\nPlan: as approved", PASSED),
         ]
         for staged, text, expected in cases:
             run("git", "reset", "-q")

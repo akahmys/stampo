@@ -16,7 +16,10 @@
 3. **End** by overwriting ROADMAP.md §1: what was done, the next step, and every
    unresolved problem. It is a snapshot, not a log; history is in git: the Done entry holds
    this unit alone, and `scripts/audit/retrospective.py` fails one chaining an earlier unit
-   (`Before it,`) or longer than 20 lines (ADR-0004). The two
+   (`Before it,`) or longer than 20 lines (ADR-0004). A commit of a unit that does not end
+   it, a spike before its decision, says so by a line `Unit: continues — <what is left>`;
+   any other commit changing `crates/`, `spikes/`, ROADMAP.md or Cargo.lock, but a rule's,
+   rewrites the Done entry, which `scripts/hooks/commit_msg_check.py` holds. The two
    retrospective entries are kept, not overwritten: add a line for each claim a
    measurement corrected, each check found passing without checking, and each procedure
    redone, and raise the count of units (§7).
