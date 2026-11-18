@@ -48,17 +48,19 @@ History is in git.
   the same by a test and any change of time or memory measured; if not, its note says why
   and what brodo lacks goes to the owner as a general request (the owner, 2026-11-18).
   The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-11-18 at the retrospective after F2, its tags and crates.io,
-  1.3.0 the latest; its remote `HEAD` `a3c03aa` on 2026-11-18, 22 commits past v1.3.0,
-  unreleased: archives read by seeking, `Labels::leaf`, colino's and mestolo's additions,
-  its ADR index unchanged, none bearing on stampino): 1.2.0 from
-  crates.io, `brodo = "1"`, Cargo.lock holding it, raised from 1.0.0 at the owner's word
-  (2026-11-10); its tag v1.2.0, commit `e27fd49`, the crate's `src` the tag's (`diff -r`).
-  1.1.0 and 1.2.0 add without breaking (their CHANGELOG: a field's background, archive
-  encodings, its tools' options, colino's `Limits` default; `GridView::regions`, two
-  archive errors, two fixes to reading); none bears on stampino, whose tests pass
-  unchanged. 1.3.0 is published (crates.io, 2026-11-11; tag v1.3.0, checked 2026-11-15);
-  raising it is a unit of its own, at the owner's word. The repository is public. What its releases
+- **brodo** (checked 2026-11-18, its tags, remote `HEAD` and crates.io): 1.4.0 from
+  crates.io (published 2026-11-18, the latest, none yanked), `brodo = "1"`, Cargo.lock
+  holding it, raised from 1.2.0 at the owner's word (2026-11-18); its tag v1.4.0, commit
+  `f0a9c44`, its remote `HEAD`, the crate's `src` the tag's `crates/brodo/src` (`diff -r`).
+  1.1.0 to 1.4.0 add without breaking, no format version changing (their CHANGELOG).
+  Reached by what stampino calls, its tests passing unchanged: `cache.rs`'s writing put
+  in one function for `cache::Writer`, and `topology.rs`'s remap rebuilt for
+  `Remap::between` (1.3.0). Bearing on later work, not used yet: `Labels::leaf`, `tile`
+  and `outside` (1.4.0) and `analysis::label` no longer refusing leaves spread far apart
+  (1.3.0), for M5's closed voids, weighed at its plan; `Remap::between` and
+  `Topology::union` (1.3.0), for the review's check of `layers.rs`. The rest is behind
+  the `archive` and `vdb` features stampino leaves off (1.3.1's fix among it), or in
+  colino and mestolo. The repository is public. What its releases
   since v0.7.0 changed for stampino (its CHANGELOG), adapted to by `hermite.rs`,
   `error.rs` and six tests, the values the same bits (ADR-0016, ADR-0020):
   - v0.8.1 fixes a topology edit removing a leaf and merging its region into an upper
