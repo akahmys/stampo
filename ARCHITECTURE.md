@@ -103,7 +103,11 @@ one, knots finite and never decreasing over a domain of some length, weights fin
 positive). Weights make conics exact; `Curve::circle` and `Curve::polyline` build the
 usual ones. A law is a scalar NURBS of its parameter, checked as a curve is, its values
 in place of points; `Law::linear` and `Law::constant` build the usual ones, on 0 to 1, and
-`stampino::law::value` evaluates one by the same de Boor's algorithm. A meridional map
+`stampino::law::value` evaluates one by the same de Boor's algorithm.
+`stampino_param::Interpolation` is the cubic B-spline through points at given parameters,
+from 2 to 256 of them (`MAX_POINTS`), each above the one before, of degree n − 1 below
+four, its knots their averages, its system solved by Gauss–Jordan elimination with partial
+pivoting, recorded once and replayed on each set of points (ADR-0037). A meridional map
 (`MeridionalMap`) refers to a curve in the (ρ, z) half-plane, its meridian, every control
 point's ρ above zero (`GraphError::InvalidParameter` otherwise), and maps (m′, θ) to the
 meridian's point at m′ turned by θ about z, where dm′ = dm/ρ from the meridian's start: it
@@ -419,7 +423,7 @@ exact takes arris's surfaces: a polygon's extrusion and revolution are arris's s
 faces planes, cylinders and cones, a full turn one face with its seam; a curve's are a
 NURBS face for each knot span swept or turned. Any other's faces are B-spline surfaces
 fitted through points of the shape computed from its parametric definition, by
-`stampino-brep`'s own interpolation, and no fitted face has a flat corner, which folds its
+`stampino_param::Interpolation` at uniform parameters, and no fitted face has a flat corner, which folds its
 triangulation. Each edge of a NURBS face is one of its surface's boundary rows, so that its
 pcurve is exact, a line in (u, v); an edge on a plane is drawn there by its control points
 projected on it, and the plane's face, its edges and their vertices take a tolerance of
@@ -444,8 +448,8 @@ faces are fitted through at most 2²⁰ points, each node's once, counted before
 too (`BrepError::TooManyPoints`, naming the node whose points pass it), and it has at most
 2¹⁶ faces, each instance's, counted from each shape's profile and turn before any is built
 (`BrepError::TooManyFaces`, naming the shape whose faces pass it); an interpolation's
-matrix depends on its number of points alone, so its elimination is recorded once for each
-number and replayed on each set of points, the same bits as eliminating with them. A
+matrix depends on its parameters alone, so its elimination is recorded once for each
+number of points and replayed on each set of them, the same bits as eliminating with them. A
 node's solid is built once and each copy turned from it, its points, its curves' and
 surfaces' points and frames mapped by the angle's sine and cosine; the angles are `stampino::copy_angle`'s, public so that they are the SDF's bit for
 bit. A copy placed by a transform is built at its general part's scale, the scale taken

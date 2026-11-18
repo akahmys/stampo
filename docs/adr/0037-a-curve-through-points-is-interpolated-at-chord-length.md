@@ -1,6 +1,6 @@
 # ADR-0037: A curve through points is interpolated at chord length, a law at its abscissae
 
-- **Status**: Accepted
+- **Status**: Amended
 - **Date**: 2026-11-19
 
 ## Context
@@ -59,3 +59,21 @@ The human decided (2026-11-19), each the proposal put:
   - steps whose neighbours differ by more than 10⁶;
   - whether averaged knots make the system regular for every increasing set of
     parameters.
+
+## Amendment (2026-11-19, the interpolation moved)
+
+Planned and approved by the human (2026-11-19), M4a's first unit.
+
+- **The public type.** The interpolation is `stampino_param::Interpolation`, made from its
+  parameters and replayed on each set of points. Its refusals are
+  `stampino_param::InterpolationError`:
+  - too few points, or more than `MAX_POINTS`, 256;
+  - a parameter not finite, or not above the one before it;
+  - a leading value of 10⁻¹² or less, fit.rs's threshold.
+- **`fit.rs` keeps its grids.** It records one interpolation for each number of points, at
+  i/(n − 1).
+- **The bytes are unchanged.** The STEP of M1's impeller, fused and apart, its volute and
+  M3's bracket were the same bytes before and after.
+- **A finding.** Steps alternating 1 and 4 swapped no rows in elimination, while steps of
+  1 then 4 did, from four points, so the replay's test takes the latter (measured
+  2026-11-19).

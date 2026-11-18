@@ -283,3 +283,39 @@ pub enum GraphError {
     #[error("the graph is full: a node id cannot name another node")]
     Full,
 }
+
+/// Why points are not interpolated (ADR-0037).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+pub enum InterpolationError {
+    /// Fewer points than an interpolation takes.
+    #[error("{count} points, fewer than {minimum}")]
+    TooFewPoints {
+        /// The points given.
+        count: usize,
+        /// The fewest taken.
+        minimum: usize,
+    },
+    /// More points than an interpolation takes.
+    #[error("{count} points, more than {most}")]
+    TooManyPoints {
+        /// The points given.
+        count: usize,
+        /// The most taken.
+        most: usize,
+    },
+    /// A point, or its parameter, is infinite or NaN.
+    #[error("point {index} is not finite")]
+    NotFinite {
+        /// The point, from 0.
+        index: usize,
+    },
+    /// A point's parameter is not above the one before it.
+    #[error("point {index} does not lie past the one before it")]
+    NotIncreasing {
+        /// The point, from 0.
+        index: usize,
+    },
+    /// The interpolation's system has a leading value too small to divide by.
+    #[error("the interpolation's system is singular")]
+    Singular,
+}

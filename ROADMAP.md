@@ -9,11 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q18 answered by its spike and ADR-0037 (2026-11-19): a plane curve through
-  given points is interpolated at chord length, the one rule that never wiggled on an arc
-  spaced unevenly, and a law at its abscissae, reproducing a cubic to 1.38e-15; A3 checked
-  at 33 points, interpolation's error at 9 and 17 recorded, not bounded; the code shared
-  with `fit.rs`, whose bits it keeps. M4a set for it, closed by 0.6.0. Proposed and open: the input
+- **Done**: M4a's interpolation in `stampino-param` (2026-11-19, ADR-0037):
+  `Interpolation` through 2 to 256 points at given parameters, its errors
+  `InterpolationError`, and `fit.rs` calling it at i/(n − 1), the STEP of M1's impeller,
+  fused and apart, its volute and M3's bracket the same bytes before and after. Parameters
+  whose steps are 1 then 4 swap rows where alternating ones swap none, so the replay's
+  test takes them. Proposed and open: the input
   boundary's probe kept in the repository, its place to be put to the human with the gate
   run on a copy.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
@@ -94,7 +95,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
@@ -211,7 +212,7 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
 
 - [x] Spike: the parameters' rule and the bounds on an arc and a cubic (answers Q18,
       ADR-0037)
-- [ ] The interpolation in `stampino-param`, `fit.rs` calling it with its bits kept
+- [x] The interpolation in `stampino-param`, `fit.rs` calling it with its bits kept
 - [ ] `Curve::through`, a plane curve at chord length
 - [ ] `Law::through`, a law at its abscissae
 - [ ] Retrospective and refactoring (PLANNING.md §7)

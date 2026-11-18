@@ -20,7 +20,7 @@ here (S1), and code with its version and file.
 | `crates/stampino-brep/src/nurbs.rs` | arris 0.9.1's `geom` (`NurbsCurve`, `NurbsCurve2`, `NurbsSurface`, `Curve2::Line`, `Surface::Plane`) and `math::Frame`, read in its source (MIT OR Apache-2.0); Q8's second spike's exact pcurves along boundary rows, the project's own | NURBS faces joined at shared edges, their pcurves exact, and planes bounded by them |
 | `crates/stampino-brep/src/error.rs` | none | errors in building a B-rep and writing its STEP |
 | `crates/stampino-brep/src/vector.rs` | textbook vector algebra | vectors in space |
-| `crates/stampino-brep/src/fit.rs` | global B-spline interpolation at uniform parameters with averaged knots, and Cox–de Boor's recurrence, as textbooks state them (Piegl and Tiller, The NURBS Book, §9.2.1, not read here); Gauss–Jordan elimination, textbook, recorded once for each number of points and replayed, the project's own; ported from the writing spike's `fit.rs`, the project's own | splines through points, as control nets |
+| `crates/stampino-brep/src/fit.rs` | `stampino_param::interpolate`, the project's own, at uniform parameters, recorded once for each number of points | splines through points, as control nets |
 | `crates/stampino-brep/src/blade.rs` | the writing spike's `src/main.rs`, the project's own: the patches, Coons patches of great-circle arcs and the boundaries' points shared; the planes the rounds turn in, worked out from the nearest point's conditions (ADR-0030) | a thickened ruled surface as a solid |
 | `crates/stampino-brep/src/cylinder.rs` | arris 0.9.1's documented `geom::ProfileLoop::Circle` (MIT OR Apache-2.0) | a cylinder as a solid, its faces exact |
 | `crates/stampino-brep/src/profile.rs` | textbook geometry: the shoelace formula | a profile's polygon scaled and wound one way |
@@ -43,7 +43,8 @@ here (S1), and code with its version and file.
 | `crates/stampino-param/src/scalar.rs` | none | parameters, formulas and values |
 | `crates/stampino-param/src/template.rs` | none | templates, their expansion and composite nodes |
 | `crates/stampino-param/src/law.rs` | NURBS as textbooks define them, of one dimension | laws, a value along a parameter |
-| `crates/stampino-param/src/error.rs` | none | errors in building a graph |
+| `crates/stampino-param/src/error.rs` | none | errors in building a graph, and in interpolating |
+| `crates/stampino-param/src/interpolate.rs` | global B-spline interpolation with averaged knots, and Cox–de Boor's recurrence, as textbooks state them (Piegl and Tiller, The NURBS Book, §9.2.1, not read here); Gauss–Jordan elimination, textbook, recorded and replayed, the project's own; moved from `stampino-brep`'s `fit.rs` and given its parameters (ADR-0037, Q18's spike) | interpolation through points at given parameters |
 | `crates/stampino-param/src/graph.rs` | none | the graph and its node ids |
 | `crates/stampino-param/src/node.rs` | none | node kinds and their checks |
 | `crates/stampino-param/src/primitives.rs` | none: textbook solids built from the project's own nodes | a box, a torus and a cone, as functions adding nodes |

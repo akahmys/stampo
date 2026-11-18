@@ -7,6 +7,7 @@ pub mod curve;
 pub mod error;
 pub mod expr;
 pub mod graph;
+pub mod interpolate;
 pub mod law;
 pub mod node;
 pub mod primitives;
@@ -17,9 +18,10 @@ pub mod template;
 pub use canonical::{FORMAT, ReadLimits, canonical, graph_hash, read, read_with};
 pub use crossing::crosses;
 pub use curve::{Curve, MAX_DEGREE};
-pub use error::{GraphError, Limit, Requirement};
+pub use error::{GraphError, InterpolationError, Limit, Requirement};
 pub use expr::{ExprError, ExprErrorKind, Expression};
 pub use graph::{Graph, NodeId};
+pub use interpolate::{Interpolation, MAX_POINTS};
 pub use law::Law;
 pub use node::{
     Blend, BlendOperation, CircularPattern, Cylinder, Difference, Extrusion, Intersection, Kind,
