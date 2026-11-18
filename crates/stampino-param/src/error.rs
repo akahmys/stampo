@@ -268,6 +268,17 @@ pub enum GraphError {
         /// What went wrong.
         error: ExprError,
     },
+    /// A node would hold more shells along one path from it to the nodes it reaches, itself
+    /// counted, than [`Shell::MOST_NESTED`](crate::Shell::MOST_NESTED).
+    #[error("node {node}: {count} shells nested along a path, more than {most}")]
+    NestedShells {
+        /// The node.
+        node: NodeId,
+        /// The shells along its deepest path.
+        count: u32,
+        /// The most taken.
+        most: u32,
+    },
     /// The graph already holds as many nodes as a `NodeId` can name.
     #[error("the graph is full: a node id cannot name another node")]
     Full,

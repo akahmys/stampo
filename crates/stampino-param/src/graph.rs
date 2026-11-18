@@ -1,7 +1,7 @@
 //! A shape graph and the ids of its nodes (ARCHITECTURE.md §4.1).
 
 use crate::error::GraphError;
-use crate::node::{self, Node};
+use crate::node::{self, Node, Shell};
 use crate::scalar::Value;
 
 /// The id of a node: its place in its graph, in the order nodes were added.
@@ -29,13 +29,15 @@ pub struct Graph {
     nodes: Vec<Node>,
     /// Each node's value, a scalar's; none for another kind.
     values: Vec<Option<f64>>,
+    /// Each node's shells along its deepest path, itself counted.
+    shells: Vec<u32>,
 }
 
 impl Graph {
     /// An empty graph.
     #[must_use]
     pub const fn new() -> Self {
-        Self { nodes: Vec::new(), values: Vec::new() }
+        Self { nodes: Vec::new(), values: Vec::new(), shells: Vec::new() }
     }
 
     /// What `value` comes to: the number, or the scalar node's value.
@@ -69,7 +71,9 @@ impl Graph {
     /// # Errors
     ///
     /// The node's own error if a parameter is invalid, naming the id it would have had;
-    /// [`GraphError::Full`] if no id is left.
+    /// [`GraphError::NestedShells`] if a path from it would hold more shells than
+    /// [`Shell::MOST_NESTED`](crate::Shell::MOST_NESTED); [`GraphError::Full`] if no id is
+    /// left.
     pub fn add(&mut self, node: Node) -> Result<NodeId, GraphError> {
         let id = NodeId(u32::try_from(self.nodes.len()).map_err(|_| GraphError::Full)?);
         let number = |value: Value| {
@@ -87,6 +91,14 @@ impl Graph {
         }
         node.check(id, &number)?;
         node.check_operands(id, |operand| self.get(operand).ok())?;
+        let shells = self.shells(&node);
+        if shells > Shell::MOST_NESTED {
+            return Err(GraphError::NestedShells {
+                node: id,
+                count: shells,
+                most: Shell::MOST_NESTED,
+            });
+        }
         let value = if let Node::Parameter(parameter) = &node {
             Some(parameter.value())
         } else if let Node::Formula(formula) = &node {
@@ -103,7 +115,22 @@ impl Graph {
         };
         self.nodes.push(node);
         self.values.push(value);
+        self.shells.push(shells);
         Ok(id)
+    }
+
+    /// The shells along `node`'s deepest path: itself, if a shell, and the most any operand
+    /// holds, so that an operand reached twice counts once.
+    fn shells(&self, node: &Node) -> u32 {
+        let most = node
+            .operands()
+            .into_iter()
+            .filter_map(|operand| {
+                let place = usize::try_from(operand.0).ok()?;
+                self.shells.get(place).copied()
+            })
+            .max();
+        u32::from(matches!(node, Node::Shell(_))) + most.unwrap_or(0)
     }
 
     /// The node with `id`.

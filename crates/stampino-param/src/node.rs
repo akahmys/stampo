@@ -750,6 +750,10 @@ pub struct Shell {
 }
 
 impl Shell {
+    /// The most shells along one path through a graph: each costs its solid's mesh, search
+    /// and budget again, and a seventeenth would add no wall of use (ADR-0024).
+    pub const MOST_NESTED: u32 = 16;
+
     /// `operand` hollowed to a wall of `thickness`; not yet checked.
     #[must_use]
     pub fn new(operand: NodeId, thickness: impl Into<Value>) -> Self {

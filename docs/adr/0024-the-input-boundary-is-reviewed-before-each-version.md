@@ -262,6 +262,20 @@ at h = 1, so it takes 1527 levels, which took 251.32 s, and refused 99 999 only 
 6.73 s. The human decided (2026-11-18) that the shells nested along a path are bounded by
 a fixed number, 16, checked as a graph is built and read, in a unit of its own.
 
+## Amendment (2026-11-18, the shells nested bounded)
+
+`Graph::add` keeps, for each node, the shells along its deepest path, itself counted and
+the most any operand holds added, so that an operand reached twice counts once, and
+refuses a node past `Shell::MOST_NESTED`, 16, as the new `GraphError::NestedShells`;
+`read` adds each node through it, so a file is held to the same bound. The human chose
+the new error over `InvalidParameter`, whose operand is not what is wrong (2026-11-18).
+With the bound in place on a copy, every test passed, 341: none nests shells. Measured
+on a copy at `c6914fd`, brodo 1.4.0, with the review's probe on a quiet machine, a box of
+100 at h = 1: 1, 16 and 17 shells in a row took 0.12, 1.23 and 1.31 s, holding 0.04 GB;
+with Hermite data 1, 2, 4 and 8 took 4.00, 7.94, 16.20 and 34.10 s, and 16, timed with
+`timed.py --wait`, 71.72 s holding 0.18 GB. Hermite data's time a level is left to its
+own unit (ROADMAP.md).
+
 ## Consequences
 
 Once accepted: ROADMAP.md's milestones carry the item, and option c's check, if chosen,

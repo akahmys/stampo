@@ -9,19 +9,16 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the retrospective after F2. A shell's cost was put in the search from the
-  triangles a search tested, and times were set against figures from another day and from
-  a profiled run. The human decided that a plan to make something faster places its time
-  by a whole run's profile (PLANNING.md §5 item 20, ADR-0023), and that times set against
-  each other run one after the other (TESTING.md T13, ADR-0004). A shell's two distance
-  expressions are one. Proposed and open: the input boundary's probe kept in the
-  repository, its place to be put to the human with the gate run on a copy.
+- **Done**: brodo raised to 1.4.0, the tests unchanged; then the shells nested along a
+  path bounded by 16, `Shell::MOST_NESTED`, refused by `Graph::add` and so by `read` as
+  `GraphError::NestedShells` (ADR-0024, amended 2026-11-18). 16 in a row take 1.23 s,
+  and 71.72 s with Hermite data, about 4.5 s a level. Proposed and open: the input
+  boundary's probe kept in the repository, its place to be put to the human with the gate
+  run on a copy.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
   M4's close (§2): the input boundary's other findings (ADR-0024, amended 2026-11-17):
-  the shells nested along a path bounded by
-  a fixed number, 16, checked as a graph is built and read (the owner, 2026-11-18); Hermite
-  data's costs;
+  Hermite data's costs, a shell's among them (ADR-0024, amended 2026-11-18);
   the fuzz round and 0.5.0; then a curve through
   given points, its plan, estimate and acceptance approved by the owner before it starts
   (the owner, 2026-11-17); then a mesh whose triangles are named by the face that made
@@ -94,7 +91,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 
