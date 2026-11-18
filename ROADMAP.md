@@ -9,14 +9,15 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M4's input boundary review closed (TESTING.md T10, ADR-0024, amended
-  2026-11-18), each finding with its unit, brodo 1.4.0 the only dependency changed.
-  Proposed and open: the input
+- **Done**: M4's fuzz round (TESTING.md T6, 2026-11-18), each target 900 s, one after
+  another, with brodo 1.4.0 and no finding: `read_graph` 78 537 985 runs, 304 of 18 859
+  accepted; `parse_expression` 70 677 282, 5092 of 7719; `read_output` 7 633 309, 19 of
+  8503. Proposed and open: the input
   boundary's probe kept in the repository, its place to be put to the human with the gate
   run on a copy.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  M4's close (§2): the fuzz round and 0.5.0; then a curve through
+  M4's close (§2): its retrospective, five units since the last, then 0.5.0; then a curve through
   given points, its plan, estimate and acceptance approved by the owner before it starts
   (the owner, 2026-11-17); then a mesh whose triangles are named by the face that made
   them, for a solver's boundaries, its time against the review proposed then (the owner,
@@ -91,7 +92,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 
@@ -200,7 +201,7 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
 - [x] Fillets on the SDF by the smooth joins; no B-rep for either in M4 (Q17)
 - [x] Retrospective and refactoring (PLANNING.md §7)
 - [x] The input boundary reviewed (TESTING.md T10, ADR-0024)
-- [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
+- [x] Every fuzz target 900 s with no finding (TESTING.md T6)
 - [x] **Accepted when** a blended and hollowed part is written as SDF and STL, its STEP
       refused (ADR-0035)
 
