@@ -182,6 +182,32 @@ impl Interpolation {
     }
 }
 
+/// A spline through points, as `Curve::through` and `Law::through` make one: its degree,
+/// its knots, its control points and their weights, each 1.
+pub(crate) struct Spline<const D: usize> {
+    pub(crate) degree: u32,
+    pub(crate) knots: Vec<f64>,
+    pub(crate) controls: Vec<[f64; D]>,
+    pub(crate) weights: Vec<f64>,
+}
+
+/// The spline through `points` at `parameters`, its weights 1.
+///
+/// # Errors
+///
+/// [`InterpolationError`] as [`Interpolation::new`] refuses the parameters, or
+/// [`InterpolationError::Singular`] where a control point is not finite.
+pub(crate) fn spline<const D: usize>(
+    parameters: &[f64],
+    points: &[[f64; D]],
+) -> Result<Spline<D>, InterpolationError> {
+    let interpolation = Interpolation::new(parameters)?;
+    let controls = interpolation.solve(points).ok_or(InterpolationError::Singular)?;
+    let Interpolation { degree, knots, .. } = interpolation;
+    let degree = u32::try_from(degree).unwrap_or(u32::MAX);
+    Ok(Spline { degree, knots, weights: vec![1.0; controls.len()], controls })
+}
+
 #[cfg(test)]
 mod tests {
     use super::{Interpolation, MAX_POINTS, SINGULAR, basis, degree, float, knots};

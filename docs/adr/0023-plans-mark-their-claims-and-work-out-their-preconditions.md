@@ -367,3 +367,23 @@ brodo's lookups by voxel, which the search's change had not touched (ADR-0024, a
 faster places its time by a profile of a whole run, its largest frames with their counts,
 before it names what to change (PLANNING.md §5 item 20), held by nothing. The whole gate,
 run on a copy of the tree at 0a3e373 with the change applied, passed (2026-11-18).
+
+## Amendment (2026-11-19, the retrospective in M4a: a fixture's property measured)
+
+M4a's plans stated three things about their tests that running them corrected
+(2026-11-19):
+- steps alternating 1 and 4 were said to swap rows in elimination, and swapped none, which
+  the test's own assertion of a swap caught;
+- parameters 1e-9 apart were said to make a system singular, and did not;
+- a law's deviation was quoted as 2.320e-15, measured by another form of the cubic and
+  another divisor than the test's, which gave 1.377e-15.
+
+The human decided (2026-11-19):
+- what makes a test's property hold is measured by running its fixture before the plan
+  goes to the human, the command named, reasoning alone not establishing it (PLANNING.md
+  §5 item 5);
+- each figure a plan quotes for a test is measured by the test's formula, as its bound is
+  (item 13).
+
+Both are held by nothing. The whole gate, run on a copy of the tree at cb50454 with the
+change applied, passed (2026-11-19).

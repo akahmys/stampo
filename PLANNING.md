@@ -96,8 +96,10 @@ that measured it (enforced by **nothing**).
    ARCHITECTURE.md changed need (§2).
 4. **The check that would fail if the change were wrong.** A verification plan that
    cannot fail is a list of commands.
-5. **What makes each test's property hold**, worked out (that a shape is deep enough for a
-   tile, that a plane cuts a blade). The test asserts each such property of its fixture that
+5. **What makes each test's property hold**, measured by running the fixture before the
+   plan goes to the human, its command named (that a shape is deep enough for a tile, that
+   a plane cuts a blade, that a spacing swaps rows): reasoning alone does not establish
+   it. The test asserts each such property of its fixture that
    a break relies on, where it is cheap to (that tiles lie within the offset's reach, not
    only that there are tiles).
 6. **Each break the test is expected to fail**, the other routes that could give the result
@@ -124,7 +126,8 @@ that measured it (enforced by **nothing**).
 12. **Each test added, its time** in the dev profile and its largest resident memory,
     measured on a smaller case first and scaled to the test's (ADR-0004).
 13. **Each bound set on a test**, measured by the comparison the test will make, against the
-    same reference and by the same formula, and that comparison's own error first measured
+    same reference and by the same formula, as is each figure the plan quotes for the
+    test, and that comparison's own error first measured
     on a case whose answer is exact (a vector against itself), so that the bound lies
     above it. A bound applied to a part of a test's input (the voxels near an edge) names
     that part, its size measured, and the test asserts its size bounded.

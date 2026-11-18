@@ -4,7 +4,7 @@
 
 use crate::error::{GraphError, InterpolationError, Requirement};
 use crate::graph::NodeId;
-use crate::interpolate::Interpolation;
+use crate::interpolate::{Spline, spline};
 
 /// The highest degree a curve or a law may have: evaluating a point blends the degree
 /// squared, so an untrusted degree is bounded before any point is found (TESTING.md T10).
@@ -55,11 +55,9 @@ impl Curve {
     /// too near it for its parameter to rise; a system too near singular to solve.
     pub fn through(points: &[[f64; 2]]) -> Result<Self, InterpolationError> {
         let chords: Vec<f64> = points
-            .windows(2)
-            .map(|w| match w {
-                [[x0, y0], [x1, y1]] => (x1 - x0).hypot(y1 - y0),
-                _ => 0.0,
-            })
+            .iter()
+            .zip(points.iter().skip(1))
+            .map(|([x0, y0], [x1, y1])| (x1 - x0).hypot(y1 - y0))
             .collect();
         let total: f64 = chords.iter().sum();
         let mut parameters: Vec<f64> = points.first().map(|_| 0.0).into_iter().collect();
@@ -68,11 +66,8 @@ impl Curve {
             sum += chord;
             parameters.push(sum / total);
         }
-        let interpolation = Interpolation::new(&parameters)?;
-        let controls = interpolation.solve(points).ok_or(InterpolationError::Singular)?;
-        let degree = u32::try_from(interpolation.degree()).unwrap_or(u32::MAX);
-        let weights = vec![1.0; controls.len()];
-        Ok(Self { degree, knots: interpolation.knots().to_vec(), points: controls, weights })
+        let Spline { degree, knots, controls, weights } = spline(&parameters, points)?;
+        Ok(Self { degree, knots, points: controls, weights })
     }
 
     /// The circle of `radius` about `centre`, anticlockwise from its point at angle 0: four

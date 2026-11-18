@@ -9,11 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M4a's `Law::through` (2026-11-19, ADR-0037): the cubic law through 2 to 256
-  values at their abscissae, its domain theirs, taking (x, y) pairs as the human chose and
-  refused with `InterpolationError`, its index naming a point. Through a cubic's values on
-  [−1, 2] it is the cubic within 1.377e-15 of its largest value at each of the spike's
-  spacings, from 4 to 33 points. Proposed and open: the input
+- **Done**: M4a's retrospective (2026-11-19, ADR-0023): a fixture's property and a plan's
+  figure for a test measured as the test runs them. `Curve::through` and `Law::through`
+  share one helper, their outputs and four parts' STEP the same bits. For T10: a law
+  through finite values whose control values overflow is refused as `Singular`. Proposed
+  and open: the input
   boundary's probe kept in the repository, its place to be put to the human with the gate
   run on a copy.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
@@ -43,7 +43,7 @@ History is in git.
   the same by a test and any change of time or memory measured; if not, its note says why
   and what brodo lacks goes to the owner as a general request (the owner, 2026-11-18).
   The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-11-18, its tags, remote `HEAD` and crates.io): 1.4.0 from
+- **brodo** (checked 2026-11-19, its tags, remote `HEAD` and crates.io): 1.4.0 from
   crates.io (published 2026-11-18, the latest, none yanked), `brodo = "1"`, Cargo.lock
   holding it, raised from 1.2.0 at the owner's word (2026-11-18); its tag v1.4.0, commit
   `f0a9c44`, the crate's `src` the tag's `crates/brodo/src` (`diff -r`). Its remote `HEAD`,
@@ -94,7 +94,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
@@ -214,8 +214,9 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
 - [x] The interpolation in `stampino-param`, `fit.rs` calling it with its bits kept
 - [x] `Curve::through`, a plane curve at chord length
 - [x] `Law::through`, a law at its abscissae
-- [ ] Retrospective and refactoring (PLANNING.md §7)
-- [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
+- [x] Retrospective and refactoring (PLANNING.md §7)
+- [ ] The input boundary reviewed (TESTING.md T10, ADR-0024), taking in a law through finite
+      values whose control values overflow, refused as `Singular` (2026-11-19)
 - [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
 - [ ] **Accepted when** points on an arc and a cubic's values give a curve and a law within
       ADR-0037's bounds

@@ -5,7 +5,7 @@
 use crate::curve::check_spline;
 use crate::error::{GraphError, InterpolationError, Requirement};
 use crate::graph::NodeId;
-use crate::interpolate::Interpolation;
+use crate::interpolate::{Spline, spline};
 
 /// A scalar NURBS of its parameter, which runs from its first knot to its last.
 #[derive(Debug, Clone, PartialEq)]
@@ -50,13 +50,10 @@ impl Law {
         // that the interpolation refuses it at its index once the points are counted.
         let abscissae: Vec<f64> =
             points.iter().map(|&[x, y]| if y.is_finite() { x } else { f64::NAN }).collect();
-        let interpolation = Interpolation::new(&abscissae)?;
         let values: Vec<[f64; 1]> = points.iter().map(|&[_, y]| [y]).collect();
-        let controls = interpolation.solve(&values).ok_or(InterpolationError::Singular)?;
-        let degree = u32::try_from(interpolation.degree()).unwrap_or(u32::MAX);
-        let weights = vec![1.0; controls.len()];
+        let Spline { degree, knots, controls, weights } = spline(&abscissae, &values)?;
         let values = controls.into_iter().map(|[v]| v).collect();
-        Ok(Self { degree, knots: interpolation.knots().to_vec(), values, weights })
+        Ok(Self { degree, knots, values, weights })
     }
 
     /// The law equal to `value` from 0 to 1.
