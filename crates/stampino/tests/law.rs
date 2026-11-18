@@ -213,6 +213,10 @@ fn a_law_through_values_refuses_what_it_cannot_pass_through() -> Result<(), BoxE
     for (points, error) in cases {
         assert_eq!(Law::through(&points).err(), Some(error), "{} points", points.len());
     }
+    // Finite values whose control values pass the largest float: an overflow, not a
+    // singular system (ADR-0024, M4a's review).
+    let past = [[0.0, 0.0], [1.0, 1.7e308], [1.1, -1.7e308], [2.0, 0.0], [3.0, 1.0]];
+    assert_eq!(Law::through(&past).err(), Some(InterpolationError::Overflow));
     let most: Vec<[f64; 2]> =
         abscissae("cluster", MAX_POINTS, 0.0, 1.0).iter().map(|&x| [x, x * x]).collect();
     Graph::new().add(Node::Law(Law::through(&most)?))?;

@@ -321,6 +321,27 @@ limits but times its run itself, not by `timed.py` as TESTING.md T13 asks; nothi
 checked it. The human decided (2026-11-18) that the rule stands, and that the probe's
 place in the repository, still open, gives it a runner timing through `timed.py`.
 
+## Amendment (2026-11-19, M4a's review)
+
+Before 0.6.0 the passes were applied to what M4a added, `Interpolation`, `Curve::through`
+and `Law::through`, which read no file but take points a caller may have read, in the dev
+profile on a quiet machine (`timed.py`). The dependencies had not changed since 0.5.0
+(`git diff v0.5.0..HEAD` over the manifests and lock files), and a curve or a law made
+through points is a NURBS of at most 256 control points, as a reader may already return.
+
+- **Found: an overflow reported as a singular system.** Finite values whose control values
+  passed the largest float, a law through 0, 1.7e308, −1.7e308, 0, 1 at 0, 1, 1.1, 2, 3, and
+  finite parameters whose knots' sums did, 1.0e308 to 1.7e308, were refused as
+  `InterpolationError::Singular`. The human decided (2026-11-19) on a variant of its own,
+  `InterpolationError::Overflow`, the knots checked before the elimination and a control
+  point not finite after it; `Singular` is left to a leading value of 10⁻¹² or less. Its
+  tests, one of each, failed as `Singular` before the fix. The error was added after 0.5.0,
+  so the variant breaks no user of a version.
+- **Measured and not a finding,** as the human decided (2026-11-19): `Curve::through` and
+  `Law::through` build their parameters before counting the points, refusing ten million
+  in 216 ms and 104 ms, linear in an input the caller already holds.
+- **Measured and not a finding:** steps of 5e-324, the least float, gave a law.
+
 ## Consequences
 
 Once accepted: ROADMAP.md's milestones carry the item, and option c's check, if chosen,

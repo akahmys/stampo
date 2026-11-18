@@ -50,9 +50,10 @@ impl Curve {
     /// # Errors
     ///
     /// [`InterpolationError`], its index naming a point: fewer than 2 points or more than
-    /// [`MAX_POINTS`](crate::MAX_POINTS); a point not finite, or so far from the one before
-    /// that the chords' sum overflows; a point not past the one before it, the same point or
-    /// too near it for its parameter to rise; a system too near singular to solve.
+    /// [`MAX_POINTS`](crate::MAX_POINTS); a point not finite, or one at which the chords'
+    /// sum passes the largest float; a point not past the one before it, the same point or
+    /// too near it for its parameter to rise; a spline past the largest float; a system too
+    /// near singular to solve.
     pub fn through(points: &[[f64; 2]]) -> Result<Self, InterpolationError> {
         let chords: Vec<f64> = points
             .iter()

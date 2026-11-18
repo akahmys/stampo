@@ -9,11 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M4a's retrospective (2026-11-19, ADR-0023): a fixture's property and a plan's
-  figure for a test measured as the test runs them. `Curve::through` and `Law::through`
-  share one helper, their outputs and four parts' STEP the same bits. For T10: a law
-  through finite values whose control values overflow is refused as `Singular`. Proposed
-  and open: the input
+- **Done**: M4a's input boundary review (2026-11-19, ADR-0024): an interpolation whose
+  knots or control points pass the largest float is refused as `InterpolationError::Overflow`,
+  not `Singular`, a test of each failing before the fix. No dependency changed since 0.5.0;
+  the points' parameters built before they are counted are linear in the input, not a
+  finding. Proposed and open: the input
   boundary's probe kept in the repository, its place to be put to the human with the gate
   run on a copy.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
@@ -94,7 +94,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 
@@ -215,8 +215,7 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
 - [x] `Curve::through`, a plane curve at chord length
 - [x] `Law::through`, a law at its abscissae
 - [x] Retrospective and refactoring (PLANNING.md §7)
-- [ ] The input boundary reviewed (TESTING.md T10, ADR-0024), taking in a law through finite
-      values whose control values overflow, refused as `Singular` (2026-11-19)
+- [x] The input boundary reviewed (TESTING.md T10, ADR-0024)
 - [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
 - [ ] **Accepted when** points on an arc and a cubic's values give a curve and a law within
       ADR-0037's bounds

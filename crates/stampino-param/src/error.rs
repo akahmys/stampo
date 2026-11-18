@@ -318,4 +318,8 @@ pub enum InterpolationError {
     /// The interpolation's system has a leading value too small to divide by.
     #[error("the interpolation's system is singular")]
     Singular,
+    /// A knot or a control point is past the largest float, the points' parameters or
+    /// values too large for the spline through them.
+    #[error("the spline through the points is past the largest float")]
+    Overflow,
 }

@@ -44,7 +44,8 @@ impl Law {
     ///
     /// [`InterpolationError`], its index naming a point: fewer than 2 points or more than
     /// [`MAX_POINTS`](crate::MAX_POINTS); an abscissa or a value not finite; an abscissa not
-    /// above the one before it; a system too near singular to solve.
+    /// above the one before it; a spline past the largest float, its knots or its control
+    /// values; a system too near singular to solve.
     pub fn through(points: &[[f64; 2]]) -> Result<Self, InterpolationError> {
         // A point whose value is not finite is given an abscissa that is not either, so
         // that the interpolation refuses it at its index once the points are counted.

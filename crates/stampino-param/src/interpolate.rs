@@ -126,7 +126,7 @@ impl Interpolation {
     /// # Errors
     ///
     /// [`InterpolationError`] for too few or too many parameters, one not finite or not
-    /// above the one before it, or a singular system.
+    /// above the one before it, knots past the largest float, or a singular system.
     pub fn new(parameters: &[f64]) -> Result<Self, InterpolationError> {
         let count = parameters.len();
         if count < 2 {
@@ -143,6 +143,9 @@ impl Interpolation {
         }
         let degree = degree(count);
         let knots = knots(parameters, degree);
+        if !knots.iter().all(|k| k.is_finite()) {
+            return Err(InterpolationError::Overflow);
+        }
         let columns = eliminate(parameters, &knots, degree).ok_or(InterpolationError::Singular)?;
         Ok(Self { degree, knots, columns })
     }
@@ -196,13 +199,13 @@ pub(crate) struct Spline<const D: usize> {
 /// # Errors
 ///
 /// [`InterpolationError`] as [`Interpolation::new`] refuses the parameters, or
-/// [`InterpolationError::Singular`] where a control point is not finite.
+/// [`InterpolationError::Overflow`] where a control point is not finite.
 pub(crate) fn spline<const D: usize>(
     parameters: &[f64],
     points: &[[f64; D]],
 ) -> Result<Spline<D>, InterpolationError> {
     let interpolation = Interpolation::new(parameters)?;
-    let controls = interpolation.solve(points).ok_or(InterpolationError::Singular)?;
+    let controls = interpolation.solve(points).ok_or(InterpolationError::Overflow)?;
     let Interpolation { degree, knots, .. } = interpolation;
     let degree = u32::try_from(degree).unwrap_or(u32::MAX);
     Ok(Spline { degree, knots, weights: vec![1.0; controls.len()], controls })
@@ -390,5 +393,14 @@ mod tests {
         // A step of 10⁻¹³ between steps of 1: a leading value of about 1.16e-13 (measured
         // 2026-11-19), below 10⁻¹².
         assert_eq!(refused(&[0.0, 1.0, 1.0 + 1e-13, 2.0, 3.0]), Some(InterpolationError::Singular));
+    }
+
+    /// Parameters near the largest float, finite and increasing, whose knots' sums pass it,
+    /// are refused as an overflow, not as a singular system (ADR-0024, M4a's review).
+    #[test]
+    fn knots_past_the_largest_float_are_an_overflow() {
+        let u = [1.0e308, 1.2e308, 1.4e308, 1.6e308, 1.7e308];
+        assert!(u.windows(3).map(|w| w.iter().sum::<f64>()).any(f64::is_infinite));
+        assert_eq!(Interpolation::new(&u).err(), Some(InterpolationError::Overflow));
     }
 }
