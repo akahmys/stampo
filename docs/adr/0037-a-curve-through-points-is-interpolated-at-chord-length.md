@@ -1,0 +1,61 @@
+# ADR-0037: A curve through points is interpolated at chord length, a law at its abscissae
+
+- **Status**: Accepted
+- **Date**: 2026-11-19
+
+## Context
+
+The owner asked on 2026-11-17 for a curve through given points: tabulated points spaced
+unevenly, for a plane curve or for a quantity along a parameter. Until then a graph's
+curves and laws were NURBS a template wrote out whole (ADR-0012), and `Curve::circle`,
+`Curve::polyline`, `Law::linear` and `Law::constant` were the only ones stampino built.
+`stampino-brep`'s `fit.rs` already interpolated grids of points by cubic B-splines, at
+the parameters i/(n − 1), for B-rep faces.
+
+The owner approved the plan on 2026-11-19, choosing each proposal put:
+- the curve made by a function returning a NURBS, not by a node holding the points;
+- exact interpolation, cubic, open, with no end conditions;
+- from 2 to 256 points;
+- its code shared with `fit.rs`.
+
+The plan also fixed, before measuring, three bounds:
+- A1: within 1e-9 of the extent at the points;
+- A2: a law through a cubic's values reproducing it within 1e-9;
+- A3: points on a 270° arc spaced in a ratio up to 4, from 9 to 33 of them, within 1e-3
+  of the radius, the turn never changing sign.
+
+Q18's spike measured these on 2026-11-19 (`spikes/q18-curve-through-points/REPORT.md`):
+- **The rules on the arc.** Chord length alone never changed the turn's sign at uneven
+  spacing; uniform and centripetal parameters did.
+- **A3 at 9 points failed for every rule,** 3.133e-3 off even at even spacing, and chord
+  length 1.221e-3 off on a ramp of 17.
+- **A2 held** to 1.38e-15.
+- **A cubic's graph made as a plane curve** was up to 5.251e-1 off by chord length at 9
+  points.
+- **Sharing with `fit.rs`.** Given i/(n − 1), the generalised knots were `fit.rs`'s bits.
+- **No system was singular** up to a ratio of 10⁶ between neighbouring steps, and
+  pivoting mattered past 10².
+
+## Decision
+
+The human decided (2026-11-19), each the proposal put:
+
+1. **A plane curve's parameters are its chord lengths**, summed and divided by their total;
+   a law's are its abscissae. `Law::through` is the one documented for data of the form
+   y = f(x).
+2. **A3 is checked at 33 points**, in each spacing the spike ran, within 1e-3 of the radius;
+   the turn's sign is checked from 9 to 33 points. The 9 and 17 points' deviations are
+   interpolation's error at so few points, as even spacing showed, and are recorded here,
+   not bounded.
+
+## Consequences
+
+- **The interpolation moves to `stampino-param`.** Its knots by averaging, its basis and
+  its elimination with partial pivoting go there, generalised to given parameters, and
+  `fit.rs` calls them with i/(n − 1), keeping its recorded eliminations and its bits.
+- **Data of a function's form should go through `Law::through`.** As a plane curve, the
+  spike showed it far off with few points, by every rule.
+- **Not measured, and so not claimed:**
+  - steps whose neighbours differ by more than 10⁶;
+  - whether averaged knots make the system regular for every increasing set of
+    parameters.

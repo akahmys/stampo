@@ -9,15 +9,17 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: version 0.5.0 (TESTING.md V2 to V4): M4, blends, shells and fillets,
-  accepted by the owner (2026-11-19) and closed, its retrospective, its input boundary
-  reviewed and its fuzz round with no finding done. Proposed and open: the input
+- **Done**: Q18 answered by its spike and ADR-0037 (2026-11-19): a plane curve through
+  given points is interpolated at chord length, the one rule that never wiggled on an arc
+  spaced unevenly, and a law at its abscissae, reproducing a cubic to 1.38e-15; A3 checked
+  at 33 points, interpolation's error at 9 and 17 recorded, not bounded; the code shared
+  with `fit.rs`, whose bits it keeps. M4a set for it, closed by 0.6.0. Proposed and open: the input
   boundary's probe kept in the repository, its place to be put to the human with the gate
   run on a copy.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  a curve through given points, its plan, estimate and acceptance approved by the owner before it starts
-  (the owner, 2026-11-17); then a mesh whose triangles are named by the face that made
+  M4a, a curve through given points (§2), the plan of its implementation approved by the
+  owner before it starts (the owner, 2026-11-17); then a mesh whose triangles are named by the face that made
   them, for a solver's boundaries, its time against the review proposed then (the owner,
   2026-11-18): how a triangle mixing faces' crossings at an edge or a seam is named, and
   what is measured to decide it, set before measuring; how names are written, binary STL
@@ -92,7 +94,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 1 (at most 5)
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 
@@ -205,6 +207,19 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
 - [x] **Accepted when** a blended and hollowed part is written as SDF and STL, its STEP
       refused (ADR-0035)
 
+### M4a — A curve through given points, set by the owner (2026-11-19)
+
+- [x] Spike: the parameters' rule and the bounds on an arc and a cubic (answers Q18,
+      ADR-0037)
+- [ ] The interpolation in `stampino-param`, `fit.rs` calling it with its bits kept
+- [ ] `Curve::through`, a plane curve at chord length
+- [ ] `Law::through`, a law at its abscissae
+- [ ] Retrospective and refactoring (PLANNING.md §7)
+- [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
+- [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
+- [ ] **Accepted when** points on an arc and a cubic's values give a curve and a law within
+      ADR-0037's bounds
+
 ### M5 — Measurements for making
 
 Each process's rules and thresholds stay the user's (ADR-0011, amended).
@@ -247,7 +262,6 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q15 | What does a lattice of many struts cost to evaluate, and how are they binned? | struts binned by leaf-sized cells | a spike before M6 |
 | Q16 | Is Dual Contouring with a QEF on stampino's Hermite data closed and free of self-intersection on M1's parts? | a QEF clamped to its cell, measured against `surface_nets` | a spike before M7 |
 | Q17 | How is a smooth join's and a shell's B-rep made: a union's seam filleted by arris, which refuses NURBS pairs and some corners; a B-rep shell agreeing with the SDF's where the solid has a concave edge; and how a graph names an edge? | none yet (ADR-0035) | a spike before their B-rep is planned |
-| Q18 | How is a curve through given points made: its parameters by which rule, and how near does it stay to the curve its points were taken from? | cubic interpolation, its knots by averaging, as `fit.rs`; chord length, the one rule that never wiggled on a convex arc (`spikes/q18-curve-through-points/`, 2026-11-19); a law's parameters its abscissae | an ADR on the spike's measurement, its acceptance bound for an arc set again by the owner |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 
 ## 4. Administrative items still open
