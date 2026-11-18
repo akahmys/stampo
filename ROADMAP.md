@@ -9,17 +9,14 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: brodo raised to 1.4.0, the tests unchanged; then the shells nested along a
-  path bounded by 16, `Shell::MOST_NESTED`, refused by `Graph::add` and so by `read` as
-  `GraphError::NestedShells` (ADR-0024, amended 2026-11-18). 16 in a row take 1.23 s,
-  and 71.72 s with Hermite data, about 4.5 s a level. Proposed and open: the input
+- **Done**: Hermite data made a leaf at a time in parallel, its bytes unchanged, about
+  five times faster: a box hollowed 3.85 s to 0.82 s, a chain of 1000 blends 19.29 s to
+  3.66 s (ADR-0024, amended 2026-11-18). Proposed and open: the input
   boundary's probe kept in the repository, its place to be put to the human with the gate
   run on a copy.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  M4's close (§2): the input boundary's other findings (ADR-0024, amended 2026-11-17):
-  Hermite data's costs, a shell's among them (ADR-0024, amended 2026-11-18);
-  the fuzz round and 0.5.0; then a curve through
+  M4's close (§2): the fuzz round and 0.5.0; then a curve through
   given points, its plan, estimate and acceptance approved by the owner before it starts
   (the owner, 2026-11-17); then a mesh whose triangles are named by the face that made
   them, for a solver's boundaries, its time against the review proposed then (the owner,
@@ -70,6 +67,9 @@ History is in git.
   Its `piatto` is held: not built until a user asks for a viewer or grids too large for VTK
   and `.vdb` must be looked at (its ROADMAP B-021, ADR-0018).
 - **Unresolved problems**:
+  - Hermite data's work at a crossing, unchanged by its parallel walk: the field evaluated
+    at each step of the bisection, every shape of the graph at each point, a shell's
+    nearest triangle searched at each (ADR-0024, amended 2026-11-17 and 2026-11-18).
   - A field changing more than the band over √3/2 times as fast as the distance, 3.46 at a
     band of 3, may give a tile's neighbouring corner the other sign, by the bound worked
     out, which brodo's Hermite rule 9 refuses: none built; H4's three changed no sign.
@@ -91,7 +91,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 

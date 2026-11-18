@@ -276,6 +276,29 @@ with Hermite data 1, 2, 4 and 8 took 4.00, 7.94, 16.20 and 34.10 s, and 16, time
 `timed.py --wait`, 71.72 s holding 0.18 GB. Hermite data's time a level is left to its
 own unit (ROADMAP.md).
 
+## Amendment (2026-11-18, Hermite data in parallel)
+
+A whole run's profile (macOS `sample`, 2026-11-18) of each of the review's Hermite cases
+put its time on the main thread alone, the other nine of the machine's ten cores waiting
+in `rayon`'s pool, which the SDF's evaluation had used: of a box hollowed, 2687 of the
+main thread's 3034 samples in the nearest triangle's search, and 12492 of a box hollowed
+four times; of a chain of 1000 blends, `Pointwise::phi` 5297, an extrusion's distance 4975
+and `ShapeField::at` 1571, every shape evaluated at each point; a pattern of 100 cubes
+hollowed, both. The human decided (2026-11-18) that Hermite data is made a leaf at a time
+in parallel, brodo's `par_update` for the signs and `par_reduce` for the crossings, joined
+in leaf order, a neighbour's sign read through brodo's `ValueAccessor`, and its work at a
+crossing left as it is, watched (ROADMAP.md). Its bytes are the same: every test passed,
+the thread count's among them, and the cache files of six of the probe's cases were
+identical (`cmp`). Measured one after the other on a quiet machine, the binary before
+built at `c6914fd`, whose evaluation is `825a192`'s: a box of 100 3.85 s against 0.82 s,
+hollowed four times 15.99 against 3.16, 100 cubes hollowed 4.41 against 0.83, 1000 blends
+19.29 against 3.66, a gyroid 12.74 against 2.70, and a box of 100 alone 0.33 against
+0.10, the most held 0.17 GB against 0.14. Folding the leaves out of order, reading a
+neighbour's sign only within the leaf, and writing the signs to the wrong points each
+fail the thread count's test and a union's. That the lowest leaf's error is returned,
+as the walk in turn returned it, is checked by **nothing**: only `NoNormal` names a
+place, and no shape known gives it in two leaves.
+
 ## Consequences
 
 Once accepted: ROADMAP.md's milestones carry the item, and option c's check, if chosen,

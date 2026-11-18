@@ -12,9 +12,11 @@
 
 use std::collections::BTreeMap;
 
-use brodo::field::Field;
+use brodo::accessor::ValueAccessor;
+use brodo::field::{Field, LEAF_VOXELS};
 use brodo::grid::Grid;
 use brodo::hermite::{Crossing as BrodoCrossing, Crossings, Hermite, NORMAL_TOLERANCE};
+use brodo::parallel::{par_reduce, par_update};
 use brodo::topology::{LeafNumber, Topology};
 use brodo::tree::Coord;
 use stampino_param::{Graph, NodeId};
@@ -82,21 +84,19 @@ impl Asked<'_> {
     pub(crate) fn make(&self, sdf: &Grid<f32>, settings: &Settings) -> Result<Hermite, EvalError> {
         let t = sdf.topology().clone();
         let signs = self.signs(sdf, &t, settings)?;
+        // Each leaf's crossings found in parallel and joined in leaf order, so that they and
+        // the first error, the lowest leaf's, are those of a walk of the leaves in turn.
+        let each = |leaf, own: &[u8; LEAF_VOXELS]| self.leaf(&t, &signs, settings, leaf, own);
+        let joined = |a: Result<Vec<_>, EvalError>, b: Result<Vec<_>, EvalError>| {
+            let mut a = a?;
+            a.extend(b?);
+            Ok(a)
+        };
+        let all = par_reduce(&t, &signs, Ok(Vec::new()), each, joined)??;
         let (mut found, mut names) = (Vec::new(), BTreeMap::new());
-        for leaf in t.leaf_numbers() {
-            for (index, v) in t.leaf_voxels(leaf)?.enumerate() {
-                let inside = signs.value_at(&t, v)? == 1;
-                for axis in 0..3 {
-                    let w = self.next(v, axis)?;
-                    if (signs.value_at(&t, w)? == 1) == inside {
-                        continue;
-                    }
-                    let Found { fraction, normal, group, name } =
-                        self.cross(settings, v, axis, inside)?;
-                    names.entry(group).or_insert(name);
-                    found.push(Crossing { leaf, index, axis, fraction, normal, group });
-                }
-            }
+        for (c, name) in all {
+            names.entry(c.group).or_insert(name);
+            found.push(c);
         }
         // Groups numbered from 1 in the order of the shapes' steps, then of their faces.
         let ids: BTreeMap<(usize, usize), u32> = names.keys().copied().zip(1..).collect();
@@ -119,8 +119,36 @@ impl Asked<'_> {
         Ok(Hermite::new(t, signs, builder.build()?, table)?)
     }
 
+    /// The crossings on the edges the points of `leaf` own, whose signs are `own`, in the
+    /// order of its points, then of the axes, each with its group's name; a neighbour's sign
+    /// read from `signs`, another leaf's, a tile's or the background's.
+    fn leaf(
+        &self,
+        t: &Topology,
+        signs: &Field<u8>,
+        settings: &Settings,
+        leaf: LeafNumber,
+        own: &[u8; LEAF_VOXELS],
+    ) -> Result<Vec<(Crossing, String)>, EvalError> {
+        let mut at = ValueAccessor::new(t, signs)?;
+        let mut out = Vec::new();
+        for (index, v) in t.leaf_voxels(leaf)?.enumerate() {
+            let inside = own.get(index).copied() == Some(1);
+            for axis in 0..3 {
+                let w = self.next(v, axis)?;
+                if (at.get(w) == 1) == inside {
+                    continue;
+                }
+                let Found { fraction, normal, group, name } =
+                    self.cross(settings, v, axis, inside)?;
+                out.push((Crossing { leaf, index, axis, fraction, normal, group }, name));
+            }
+        }
+        Ok(out)
+    }
+
     /// The signs: a leaf point's φ's at its corner, a tile's its value's, the background's
-    /// outside.
+    /// outside, the leaves' found in parallel.
     fn signs(
         &self,
         sdf: &Grid<f32>,
@@ -131,12 +159,12 @@ impl Asked<'_> {
         for n in t.tile_numbers() {
             signs.set_tile(t, n, u8::from(sdf.field().tile(t, n)? < 0.0))?;
         }
-        for n in t.leaf_numbers() {
-            let voxels: Vec<Coord> = t.leaf_voxels(n)?.collect();
-            for (v, sign) in voxels.into_iter().zip(signs.leaf_mut(t, n)?.iter_mut()) {
+        par_update(t, &mut signs, |n, out| -> Result<(), EvalError> {
+            for (v, sign) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
                 *sign = u8::from(self.field.phi(settings.corner(v))? < 0.0);
             }
-        }
+            Ok(())
+        })?;
         Ok(signs)
     }
 
