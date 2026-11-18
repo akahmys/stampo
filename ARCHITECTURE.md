@@ -101,7 +101,8 @@ curve, a law, a map, a path, a curve in space, or a surface; `Graph::add` refuse
 weights, checked when added (degree from 1 to 25, as many knots as points and degree plus
 one, knots finite and never decreasing over a domain of some length, weights finite and
 positive). Weights make conics exact; `Curve::circle` and `Curve::polyline` build the
-usual ones. A law is a scalar NURBS of its parameter, checked as a curve is, its values
+usual ones, and `Curve::through` the cubic through points at their chord lengths,
+summed and divided by their total (ADR-0037). A law is a scalar NURBS of its parameter, checked as a curve is, its values
 in place of points; `Law::linear` and `Law::constant` build the usual ones, on 0 to 1, and
 `stampino::law::value` evaluates one by the same de Boor's algorithm.
 `stampino_param::Interpolation` is the cubic B-spline through points at given parameters,

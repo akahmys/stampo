@@ -2,8 +2,9 @@
 //! points and their weights. Weights make conics exact: a quarter circle is a quadratic
 //! whose middle weight is √2/2.
 
-use crate::error::{GraphError, Requirement};
+use crate::error::{GraphError, InterpolationError, Requirement};
 use crate::graph::NodeId;
+use crate::interpolate::Interpolation;
 
 /// The highest degree a curve or a law may have: evaluating a point blends the degree
 /// squared, so an untrusted degree is bounded before any point is found (TESTING.md T10).
@@ -39,6 +40,39 @@ impl Curve {
         knots.extend((0..n).map(|k| f64::from(u32::try_from(k).unwrap_or(u32::MAX))));
         knots.push(knots.last().copied().unwrap_or(0.0));
         Self { degree: 1, weights: vec![1.0; n], knots, points }
+    }
+
+    /// The cubic through `points`, in order, at their chord lengths summed and divided by
+    /// their total, its parameter running from 0 to 1 (ADR-0037): of degree n − 1 below four
+    /// points, its knots the parameters' averages, its weights 1. It passes through each
+    /// point; it is not made closed, nor given end tangents.
+    ///
+    /// # Errors
+    ///
+    /// [`InterpolationError`], its index naming a point: fewer than 2 points or more than
+    /// [`MAX_POINTS`](crate::MAX_POINTS); a point not finite, or so far from the one before
+    /// that the chords' sum overflows; a point not past the one before it, the same point or
+    /// too near it for its parameter to rise; a system too near singular to solve.
+    pub fn through(points: &[[f64; 2]]) -> Result<Self, InterpolationError> {
+        let chords: Vec<f64> = points
+            .windows(2)
+            .map(|w| match w {
+                [[x0, y0], [x1, y1]] => (x1 - x0).hypot(y1 - y0),
+                _ => 0.0,
+            })
+            .collect();
+        let total: f64 = chords.iter().sum();
+        let mut parameters: Vec<f64> = points.first().map(|_| 0.0).into_iter().collect();
+        let mut sum = 0.0;
+        for chord in &chords {
+            sum += chord;
+            parameters.push(sum / total);
+        }
+        let interpolation = Interpolation::new(&parameters)?;
+        let controls = interpolation.solve(points).ok_or(InterpolationError::Singular)?;
+        let degree = u32::try_from(interpolation.degree()).unwrap_or(u32::MAX);
+        let weights = vec![1.0; controls.len()];
+        Ok(Self { degree, knots: interpolation.knots().to_vec(), points: controls, weights })
     }
 
     /// The circle of `radius` about `centre`, anticlockwise from its point at angle 0: four

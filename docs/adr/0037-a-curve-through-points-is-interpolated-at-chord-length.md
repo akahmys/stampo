@@ -77,3 +77,24 @@ Planned and approved by the human (2026-11-19), M4a's first unit.
 - **A finding.** Steps alternating 1 and 4 swapped no rows in elimination, while steps of
   1 then 4 did, from four points, so the replay's test takes the latter (measured
   2026-11-19).
+
+## Amendment (2026-11-19, a curve through points)
+
+Planned and approved by the human (2026-11-19), M4a's second unit.
+
+- **`Curve::through`** takes the plane points and returns the curve or an
+  `InterpolationError`, the one type the human chose over an error of the curve's own. Its
+  index names a point:
+  - a point not finite, or so far from the one before that the chords' sum overflows,
+    `NotFinite`;
+  - a point equal to the one before, or too near it for its parameter to rise,
+    `NotIncreasing`.
+- **Measured (2026-11-19).**
+  - At its parameters it is within 5.551e-16 of each point.
+  - Through 33 points on the arc it is within 1.428e-4 of the circle, at each of the
+    spike's spacings.
+  - The spike's figures for each rule were reproduced to every digit printed.
+  - A curve through 256 points took 138 ms in the dev profile.
+- **Not claimed.** In the cases run, the end control points were the end points to the
+  bit, and a curve whose first point was its last was closed. Neither is promised, closed
+  curves being left out of the first version.
