@@ -224,9 +224,18 @@ A unit of work that looks back, then tidies up (ADR-0004). It is due:
    It also checks ROADMAP.md §1's record of brodo against its tags (`git fetch --tags`)
    and crates.io. A dependency's version and source are stated in `Cargo.toml` and that
    record alone; other documents link there (ADR-0004). Enforced by **nothing**.
-2. **Refactoring changes no behaviour.** Tests are not changed (TESTING.md T2) and the
-   gate passes before and after. A change that alters an output is not refactoring and
-   is planned as its own unit.
+2. **Refactoring changes no behaviour and no public API.** It reads the code the
+   milestone has changed so far (`git diff <the last version's tag>..HEAD` over
+   `crates/*/src` and `xtask/src`) for five things: duplication; names that do not say
+   what a thing is or does; shapes that hide what code does (an overlong or deeply nested
+   function, a bare value threaded where a type would say what it is, a flag argument, a
+   case that cannot happen reported as an unrelated error); code nothing needs; and
+   comments the code no longer bears out. Behaviour is every output and every error for
+   every input, bit for bit; the public API is every item a user of a crate can name, its
+   paths, signatures, public fields, enum variants and trait items. Refactoring changes
+   neither: a change to either is planned as its own unit. Tests are not changed
+   (TESTING.md T2) and the gate passes before and after. The reading, its scope and the
+   public API are held by **nothing** but review (ADR-0004).
 
 Enforced by `scripts/audit/retrospective.py` past the counts above, and the gate past
 TESTING.md §4's time and memory; that a unit's commit rewriting the Done entry

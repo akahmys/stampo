@@ -261,3 +261,13 @@ ROADMAP.md does not rewrite the Done entry, unless its message holds a line
 `Unit: continues — <what is left>`. Run over the 37 commits after 0.4.0, it refused
 five: the two raises, and three commits within a unit, a spike before its decision twice
 and a refactoring before a retrospective's close, which the line would have passed.
+
+## Amendment (2026-11-18, the retrospective after M4's close: what refactoring reads)
+
+The retrospective's refactoring read only what had changed since the last one, and only
+for duplication. The human decided (2026-11-18) that it reads the code the milestone has
+changed so far, for duplication, names, shapes, code nothing needs and stale comments,
+and that it changes no public API as well as no behaviour, each defined in PLANNING.md
+§7, held by review alone: checking the public API by machine needs a nightly rustdoc or a
+new tool. Read so on M4's code (`v0.4.0..HEAD`, 30 files), a reader found 20 candidates
+past the 4 found before, none touching the public API.
