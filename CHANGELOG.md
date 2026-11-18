@@ -6,6 +6,8 @@ they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
 ## Unreleased
 
+## 0.5.0 (2026-11-19)
+
 M4 adds the blend (ADR-0035) and the shell (ADR-0036), which break a user:
 
 - `stampino_param::Node` has the variants `Blend` and `Shell`, and `stampino_param` the

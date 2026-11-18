@@ -9,18 +9,14 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the retrospective after M4's close. A unit's commit may now not end without
-  rewriting this entry, or saying it continues (PLANNING.md §1, ADR-0004); refactoring
-  reads the milestone's code for five things and keeps the public API (PLANNING.md §7);
-  the probe's times are recorded as its runner took them (ADR-0024). M4's code refactored
-  by 22 of 24 candidates, its outputs the same bytes; two left, each needing a public
-  error or a type the change would not repay. Proposed and open: the input
+- **Done**: version 0.5.0 (TESTING.md V2 to V4): M4, blends, shells and fillets,
+  accepted by the owner (2026-11-19) and closed, its retrospective, its input boundary
+  reviewed and its fuzz round with no finding done. Proposed and open: the input
   boundary's probe kept in the repository, its place to be put to the human with the gate
   run on a copy.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  M4's close (§2): the owner's acceptance of M4, then 0.5.0; then a curve through
-  given points, its plan, estimate and acceptance approved by the owner before it starts
+  a curve through given points, its plan, estimate and acceptance approved by the owner before it starts
   (the owner, 2026-11-17); then a mesh whose triangles are named by the face that made
   them, for a solver's boundaries, its time against the review proposed then (the owner,
   2026-11-18): how a triangle mixing faces' crossings at an edge or a seam is named, and
@@ -94,7 +90,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 
@@ -267,3 +263,4 @@ Each version, per TESTING.md V2 and V3.
 | 0.2.0 | 2026-10-26 | M1 |
 | 0.3.0 | 2026-11-02 | M2 |
 | 0.4.0 | 2026-11-09 | M3 |
+| 0.5.0 | 2026-11-19 | M4 |
