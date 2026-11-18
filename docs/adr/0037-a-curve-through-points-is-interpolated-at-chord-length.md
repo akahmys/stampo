@@ -98,3 +98,21 @@ Planned and approved by the human (2026-11-19), M4a's second unit.
 - **Not claimed.** In the cases run, the end control points were the end points to the
   bit, and a curve whose first point was its last was closed. Neither is promised, closed
   curves being left out of the first version.
+
+## Amendment (2026-11-19, a law through values)
+
+Planned and approved by the human (2026-11-19), M4a's third unit.
+
+- **`Law::through`** takes (x, y) pairs, the human's choice over abscissae and values apart,
+  which would have needed an error for their lengths differing. Its domain is the first
+  abscissa to the last, not rescaled. A value not finite is refused at its point's index,
+  as an abscissa is.
+- **Measured (2026-11-19).**
+  - Through a cubic's values it is the cubic within 1.377e-15 of its largest value, the
+    spike's 1.38e-15 reproduced.
+  - At its abscissae it takes sin x + 2 within 4.441e-16.
+  - A law through 256 values took 139 ms in the dev profile.
+- **A consequence for its users.** A thickening reads a law at its surface's t, from 0 to 1,
+  so a law for one takes abscissae on 0 to 1. Values above zero can give control values
+  that are not: through 1, 1, 0.01, 1, 1 at 0, 1, 1.1, 2, 3, one was −14.80, which a
+  thickening and a scroll's scale refuse.

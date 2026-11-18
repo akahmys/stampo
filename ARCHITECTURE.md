@@ -103,7 +103,8 @@ one, knots finite and never decreasing over a domain of some length, weights fin
 positive). Weights make conics exact; `Curve::circle` and `Curve::polyline` build the
 usual ones, and `Curve::through` the cubic through points at their chord lengths,
 summed and divided by their total (ADR-0037). A law is a scalar NURBS of its parameter, checked as a curve is, its values
-in place of points; `Law::linear` and `Law::constant` build the usual ones, on 0 to 1, and
+in place of points; `Law::linear` and `Law::constant` build the usual ones, on 0 to 1,
+`Law::through` the cubic through values at their abscissae, on the first to the last (ADR-0037), and
 `stampino::law::value` evaluates one by the same de Boor's algorithm.
 `stampino_param::Interpolation` is the cubic B-spline through points at given parameters,
 from 2 to 256 of them (`MAX_POINTS`), each above the one before, of degree n − 1 below

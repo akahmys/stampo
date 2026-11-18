@@ -42,7 +42,7 @@ here (S1), and code with its version and file.
 | `crates/stampino-param/src/expr.rs` | the shunting-yard algorithm and stack evaluation of postfix programs, as textbooks state them | the expression language |
 | `crates/stampino-param/src/scalar.rs` | none | parameters, formulas and values |
 | `crates/stampino-param/src/template.rs` | none | templates, their expansion and composite nodes |
-| `crates/stampino-param/src/law.rs` | NURBS as textbooks define them, of one dimension | laws, a value along a parameter |
+| `crates/stampino-param/src/law.rs` | NURBS as textbooks define them, of one dimension; interpolation at the abscissae, chosen by Q18's spike | laws, a value along a parameter, and the law through values |
 | `crates/stampino-param/src/error.rs` | none | errors in building a graph, and in interpolating |
 | `crates/stampino-param/src/interpolate.rs` | global B-spline interpolation with averaged knots, and Cox–de Boor's recurrence, as textbooks state them (Piegl and Tiller, The NURBS Book, §9.2.1, not read here); Gauss–Jordan elimination, textbook, recorded and replayed, the project's own; moved from `stampino-brep`'s `fit.rs` and given its parameters (ADR-0037, Q18's spike) | interpolation through points at given parameters |
 | `crates/stampino-param/src/graph.rs` | none | the graph and its node ids |

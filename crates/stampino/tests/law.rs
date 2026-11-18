@@ -6,7 +6,7 @@ use std::error::Error;
 
 use stampino::law::value;
 use stampino::{EvalError, Settings, Unit, evaluate};
-use stampino_param::{Graph, Law, Node};
+use stampino_param::{Graph, InterpolationError, Law, MAX_POINTS, Node};
 
 type BoxError = Box<dyn Error + Send + Sync>;
 
@@ -83,5 +83,138 @@ fn a_law_evaluated_alone_is_no_solid() -> Result<(), BoxError> {
     let law = graph.add(Node::Law(Law::linear(1.0, 2.0)))?;
     let refused = evaluate(&graph, law, &Settings::new(0.5, 3, Unit::Millimetre)?);
     assert!(matches!(refused, Err(EvalError::NotASolid { node }) if node == law), "{refused:?}");
+    Ok(())
+}
+
+/// A count as a float.
+fn float(count: usize) -> f64 {
+    f64::from(u32::try_from(count).unwrap_or(u32::MAX))
+}
+
+/// Q18's spacings: the n − 1 steps between n points, 1 each, alternating 1 and 4, rising
+/// evenly from 1 to 4, or 1 over the first half and 10 over the second.
+const SPACINGS: [&str; 4] = ["even", "alternating", "ramp", "cluster"];
+
+/// `n` abscissae from `a` to `b` at `spacing`, the last `b` exactly.
+fn abscissae(spacing: &str, n: usize, a: f64, b: f64) -> Vec<f64> {
+    let m = n - 1;
+    let steps: Vec<f64> = (0..m)
+        .map(|k| match spacing {
+            "alternating" if k % 2 == 1 => 4.0,
+            "ramp" => 1.0 + 3.0 * float(k) / float(m.max(2) - 1),
+            "cluster" if k >= m / 2 => 10.0,
+            _ => 1.0,
+        })
+        .collect();
+    let total: f64 = steps.iter().sum();
+    let mut x = vec![a];
+    let mut sum = 0.0;
+    for s in &steps {
+        sum += s;
+        x.push(a + (b - a) * sum / total);
+    }
+    if let Some(last) = x.last_mut() {
+        *last = b;
+    }
+    x
+}
+
+/// A2: through a cubic's values at its abscissae on [−1, 2], at each spacing, from 4 to 33
+/// points, the law is the cubic within 1e-9 of its largest value over 1001 abscissae, Q18's
+/// spike's measure; measured 1.377e-15 at most (2026-11-19). Uneven spacings make the
+/// abscissae differ from evenly spaced ones, which the test asserts.
+#[test]
+fn a_law_through_a_cubic_s_values_is_the_cubic() -> Result<(), BoxError> {
+    let cubic = |x: f64| ((x - 2.0) * x + 0.5) * x + 1.0;
+    let samples: Vec<f64> = (0..=1000).map(|s| -1.0 + 3.0 * float(s) / 1000.0).collect();
+    let top = samples.iter().map(|&x| cubic(x).abs()).fold(0.0, f64::max);
+    let mut uneven = 0;
+    for spacing in SPACINGS {
+        for n in [4, 5, 9, 17, 33] {
+            let xs = abscissae(spacing, n, -1.0, 2.0);
+            if xs
+                .iter()
+                .enumerate()
+                .any(|(i, x)| (x - (-1.0 + 3.0 * float(i) / float(n - 1))).abs() > 1e-3)
+            {
+                uneven += 1;
+            }
+            let points: Vec<[f64; 2]> = xs.iter().map(|&x| [x, cubic(x)]).collect();
+            let law = Law::through(&points)?;
+            for &x in &samples {
+                let off = (value::<f64>(&law, x)? - cubic(x)).abs();
+                assert!(off <= 1e-9 * top, "{spacing}, {n} points, at {x}: {off:e}");
+            }
+        }
+    }
+    assert!(uneven >= 15, "only {uneven} sets are spaced unevenly");
+    Ok(())
+}
+
+/// A1: through sin x + 2 on [0, 6], at each spacing, from 2 to 33 points, the law takes
+/// each value at its abscissa within 1e-9 of 3, the values' bound; measured 4.441e-16 at
+/// most (2026-11-19).
+#[test]
+fn a_law_through_values_takes_them_at_their_abscissae() -> Result<(), BoxError> {
+    for spacing in SPACINGS {
+        for n in [2, 3, 9, 33] {
+            let points: Vec<[f64; 2]> =
+                abscissae(spacing, n, 0.0, 6.0).iter().map(|&x| [x, x.sin() + 2.0]).collect();
+            let law = Law::through(&points)?;
+            for &[x, y] in &points {
+                let off = (value::<f64>(&law, x)? - y).abs();
+                assert!(off <= 1e-9 * 3.0, "{spacing}, {n} points, at {x}: {off:e}");
+            }
+        }
+    }
+    Ok(())
+}
+
+/// The degree is n − 1 below four points and 3 from four, on knots clamped at the first
+/// abscissa and the last.
+#[test]
+fn a_law_through_few_values_is_of_lower_degree_on_its_abscissae() -> Result<(), BoxError> {
+    let points = |n: usize| -> Vec<[f64; 2]> {
+        (0..n).map(|i| [1.0 + 2.0 * float(i), float(i * i)]).collect()
+    };
+    let cases: [(usize, u32, Vec<f64>); 3] = [
+        (2, 1, vec![1.0, 1.0, 3.0, 3.0]),
+        (3, 2, vec![1.0, 1.0, 1.0, 5.0, 5.0, 5.0]),
+        (4, 3, vec![1.0, 1.0, 1.0, 1.0, 7.0, 7.0, 7.0, 7.0]),
+    ];
+    for (n, degree, knots) in cases {
+        let law = Law::through(&points(n))?;
+        assert_eq!((law.degree(), law.knots()), (degree, knots.as_slice()), "{n} points");
+        assert_eq!(law.weights(), vec![1.0; n].as_slice());
+    }
+    Ok(())
+}
+
+/// What cannot be passed through is refused, its index naming the point; 256 points, the
+/// most, give a law a graph takes (measured 139 ms in the dev profile, 2026-11-19).
+#[test]
+fn a_law_through_values_refuses_what_it_cannot_pass_through() -> Result<(), BoxError> {
+    let many: Vec<[f64; 2]> = (0..=MAX_POINTS).map(|i| [float(i), 0.0]).collect();
+    let cases = [
+        (vec![], InterpolationError::TooFewPoints { count: 0, minimum: 2 }),
+        (vec![[0.0, f64::NAN]], InterpolationError::TooFewPoints { count: 1, minimum: 2 }),
+        (many, InterpolationError::TooManyPoints { count: 257, most: 256 }),
+        (vec![[0.0, 0.0], [f64::NAN, 1.0], [2.0, 0.0]], InterpolationError::NotFinite { index: 1 }),
+        (
+            vec![[0.0, 0.0], [1.0, f64::INFINITY], [f64::NAN, 0.0]],
+            InterpolationError::NotFinite { index: 1 },
+        ),
+        (
+            vec![[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [2.0, 0.0]],
+            InterpolationError::NotIncreasing { index: 2 },
+        ),
+        (vec![[0.0, 0.0], [2.0, 0.0], [1.0, 1.0]], InterpolationError::NotIncreasing { index: 2 }),
+    ];
+    for (points, error) in cases {
+        assert_eq!(Law::through(&points).err(), Some(error), "{} points", points.len());
+    }
+    let most: Vec<[f64; 2]> =
+        abscissae("cluster", MAX_POINTS, 0.0, 1.0).iter().map(|&x| [x, x * x]).collect();
+    Graph::new().add(Node::Law(Law::through(&most)?))?;
     Ok(())
 }
