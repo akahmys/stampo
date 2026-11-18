@@ -1,0 +1,16 @@
+[package]
+name = "q18-curve-through-points"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
+# stampino for evaluating the curves and laws it makes; nothing from outside the repository.
+[workspace]
+
+[dependencies]
+stampino = { path = "../../crates/stampino" }
+stampino-param = { path = "../../crates/stampino-param" }
+
+[profile.release]
+debug = false
