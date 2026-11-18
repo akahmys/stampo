@@ -299,6 +299,19 @@ fail the thread count's test and a union's. That the lowest leaf's error is retu
 as the walk in turn returned it, is checked by **nothing**: only `NoNormal` names a
 place, and no shape known gives it in two leaves.
 
+## Amendment (2026-11-18, M4's review closed)
+
+Each finding of M4's review (amended 2026-11-17) has had its unit: the joins are counted
+against the budget, a chain of 4000 refused by a test; a shell's search ends by the cubes
+searched and reads its grids through brodo's accessor (ADR-0032; amended 2026-11-18, a
+shell's lookups); the shells along a path are at most 16, refused by a test (amended
+2026-11-18, the shells nested bounded); Hermite data is made in parallel, its work at a
+crossing watched (amended 2026-11-18, Hermite data in parallel; ROADMAP.md). The
+dependencies changed since 0.4.0 only by brodo, 1.0.0 to 1.4.0 (ROADMAP.md): its
+additions behind the `archive` and `vdb` features stampino leaves off reach no way in,
+and what it changed inside that stampino calls, a cache file's writing and a topology's
+remap, left every test passing unchanged. M4's review is closed.
+
 ## Consequences
 
 Once accepted: ROADMAP.md's milestones carry the item, and option c's check, if chosen,
