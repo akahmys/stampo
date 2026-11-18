@@ -17,7 +17,9 @@ use brodo::topology::{Location, Topology};
 
 use crate::Sdf;
 use crate::error::EvalError;
-use crate::layers::{Edit, LEAF_EDGE, LEAF_VOXELS, Layers, Sources, Tag, sampled, to_f32};
+use crate::layers::{
+    Edit, Fate, LEAF_EDGE, LEAF_VOXELS, Layers, Sources, Tag, fate, sampled, to_f32,
+};
 use crate::mesh::{surface_nets, world};
 use crate::offset::{Nearest, grown};
 use crate::scalar::{Dual, Scalar};
@@ -37,19 +39,18 @@ pub(crate) fn hollow(
     thickness: f64,
     settings: &Settings,
     tag: Tag,
-    keep: bool,
-) -> Result<(Layers, Option<Hollow>), EvalError> {
+) -> Result<(Layers, Hollow), EvalError> {
     let Layers { sdf: grid, sources } = solid;
     let sdf = Sdf { grid, meta: settings.meta(BTreeMap::new())?, hermite: None };
     let band = settings.band_width();
     let reach = thickness + band;
     let edits = cavity(sdf.grid.topology(), reach, settings)?;
     let nearest = Nearest::new(surface_nets(&sdf)?, LEAF_EDGE as f64 * settings.voxel_size());
+    let hollow = Hollow { nearest, reach, thickness };
     let solid = &sdf.grid;
-    let unsigned = |v: [i32; 3]| nearest.distance(world(&sdf.meta, v.map(f64::from)), reach);
-    let signed = |v: [i32; 3]| -> Result<f64, EvalError> {
-        Ok(if solid.value_at(v)? < 0.0 { -unsigned(v) } else { unsigned(v) })
-    };
+    // The wall at the corner of voxel `v`, from the solid's value there, `phi`.
+    let wall =
+        |phi: f32, v: [i32; 3]| hollow.wall(f64::from(phi), world(&sdf.meta, v.map(f64::from)));
     let mut out = Layers { sdf: solid.clone(), sources: sources.clone() };
     out.edit(&edits)?;
     // Each leaf's voxels the inner surface decides, by its origin, found as its values are,
@@ -59,14 +60,8 @@ pub(crate) fn hollow(
         let mut by_inner = [false; LEAF_VOXELS];
         let mut at = ValueAccessor::new(solid.topology(), solid.field())?;
         for ((v, value), inner) in t.leaf_voxels(n)?.zip(values.iter_mut()).zip(&mut by_inner) {
-            let phi = f64::from(at.get(v));
-            let wall = if phi >= 0.0 {
-                phi
-            } else {
-                let d = -unsigned(v);
-                *inner = d < -0.5 * thickness;
-                d.max(-d - thickness)
-            };
+            let (wall, by_inner) = wall(at.get(v), v);
+            *inner = by_inner;
             *value = sampled(wall, band)?;
         }
         let mut held = inners.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -74,7 +69,7 @@ pub(crate) fn hollow(
         Ok(())
     })?;
     let inners = inners.into_inner().unwrap_or_else(std::sync::PoisonError::into_inner);
-    let inner = |v| -> Result<bool, EvalError> { Ok(signed(v)? < -0.5 * thickness) };
+    let inner = |v| -> Result<bool, EvalError> { Ok(wall(solid.value_at(v)?, v).1) };
     if let (Sources::On(numbers), Sources::On(kept), Tag::On(number)) =
         (&mut out.sources, &sources, tag)
     {
@@ -88,8 +83,7 @@ pub(crate) fn hollow(
         })?;
     }
     prune(&mut out, band, &inner, tag)?;
-    let kept = Hollow { nearest, reach, thickness };
-    Ok((out, keep.then_some(kept)))
+    Ok((out, hollow))
 }
 
 /// The edits that make the wall's regions leaves, those within `reach` of the solid's
@@ -166,22 +160,22 @@ fn prune(
     let t = grid.topology();
     let (mut edits, mut tiles) = (Vec::new(), Vec::new());
     for n in t.leaf_numbers() {
-        let values = grid.field().leaf(t, n)?;
-        if values.iter().any(|v| f64::from(*v).abs() < band) {
-            continue;
-        }
         let o = t.leaf_origin(n)?;
-        if values.iter().all(|v| *v < 0.0) {
-            edits.push(Edit::Deactivate(o));
-            tiles.push(o);
-        } else if values.iter().all(|v| *v > 0.0) {
-            edits.push(Edit::Deactivate(o));
+        match fate(grid.field().leaf(t, n)?, |v| f64::from(v).abs() < band) {
+            Fate::Leaf => {}
+            Fate::Tile => {
+                edits.push(Edit::Deactivate(o));
+                tiles.push(o);
+            }
+            Fate::Background => edits.push(Edit::Deactivate(o)),
         }
     }
     edits.extend(tiles.iter().map(|o| Edit::AddTile(*o)));
-    let kept: Option<Grid<u32>> = match &layers.sources {
-        Sources::On(s) => Some((**s).clone()),
-        Sources::Off => None,
+    // The sources before the edits, read only where a tile takes the solid's.
+    let kept: Option<Grid<u32>> = if let (Sources::On(s), Tag::On(_)) = (&layers.sources, tag) {
+        Some((**s).clone())
+    } else {
+        None
     };
     layers.edit(&edits)?;
     let inside = to_f32(-band);

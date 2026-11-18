@@ -10,9 +10,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use stampino_param::{BlendOperation, Graph, GraphError, Node, NodeId};
+use stampino_param::{Blend, BlendOperation, Graph, GraphError, Node, NodeId};
 
-use crate::csg;
+use crate::csg::{self, Hard};
 use crate::error::EvalError;
 use crate::scalar::{Dual, Scalar};
 use crate::settings::Settings;
@@ -30,7 +30,7 @@ enum Step<'g> {
     /// The larger of the first and the negation of the second.
     Difference([usize; 2]),
     /// The larger of the two: an intersection's operands, in their order, or a TPMS's body
-    /// and its sheet, as `csg::difference` takes the sheet's negation out of the body.
+    /// and its sheet, as `csg::join`'s difference takes the sheet's negation out of the body.
     Larger([usize; 2]),
     /// The two blended by an operation and the rolling ball of a radius, in world units, and
     /// the blend's path from the root (ADR-0035).
@@ -40,46 +40,35 @@ enum Step<'g> {
     Shell(usize, Box<Hollow>, String),
 }
 
-impl Step<'_> {
-    /// The step of a difference, an intersection or a blend, the node `id`, of its two
-    /// parts; a blend's radius scaled by its placement's `scale`, and its `path`.
-    fn pair(
-        graph: &Graph,
-        (id, node): (NodeId, &Node),
-        parts: &[usize],
-        (scale, path): (f64, String),
-    ) -> Result<Self, EvalError> {
-        let &[a, b] = parts else {
-            return Err(GraphError::UnknownNode(id).into());
-        };
-        Ok(match node {
-            Node::Difference(_) => Self::Difference([a, b]),
-            Node::Blend(blend) => {
-                let r = scale * graph.number(blend.radius())?;
-                Self::Blend(blend.operation(), r, [a, b], path)
-            }
-            Node::Intersection(_)
-            | Node::Cylinder(_)
-            | Node::Union(_)
-            | Node::Extrusion(_)
-            | Node::Revolution(_)
-            | Node::CircularPattern(_)
-            | Node::LinearPattern(_)
-            | Node::Curve(_)
-            | Node::Law(_)
-            | Node::MeridionalMap(_)
-            | Node::OnMap(_)
-            | Node::Ruled(_)
-            | Node::Thickening(_)
-            | Node::Parameter(_)
-            | Node::Formula(_)
-            | Node::Composite(_)
-            | Node::Transform(_)
-            | Node::Scroll(_)
-            | Node::Tpms(_)
-            | Node::Shell(_) => Self::Larger([a, b]),
-        })
-    }
+/// The places among the steps of the instances `parts`, each made a step before.
+fn placed(
+    places: &BTreeMap<Instance, usize>,
+    parts: Vec<Instance>,
+) -> Result<Vec<usize>, EvalError> {
+    let place = |p: Instance| places.get(&p).copied().ok_or(GraphError::UnknownNode(p.0));
+    Ok(parts.into_iter().map(place).collect::<Result<_, _>>()?)
+}
+
+/// The two parts of a difference, an intersection or a blend, the node `id`.
+fn two(id: NodeId, parts: &[usize]) -> Result<[usize; 2], EvalError> {
+    let &[a, b] = parts else {
+        return Err(GraphError::UnknownNode(id).into());
+    };
+    Ok([a, b])
+}
+
+/// The step of `blend`, the node `id`, of its two parts, its radius scaled by its
+/// placement's `scale`, and its `path`.
+fn blended<'g>(
+    graph: &Graph,
+    (id, blend): (NodeId, &Blend),
+    parts: &[usize],
+    scale: f64,
+    path: String,
+) -> Result<Step<'g>, EvalError> {
+    let pair = two(id, parts)?;
+    let r = scale * graph.number(blend.radius())?;
+    Ok(Step::Blend(blend.operation(), r, pair, path))
 }
 
 /// The field of a graph's root, ready to evaluate at any point.
@@ -88,8 +77,9 @@ pub(crate) struct Pointwise<'g> {
     steps: Vec<(NodeId, Step<'g>)>,
     /// The root.
     root: NodeId,
-    /// The band the grids were evaluated at, a blend's operands' (ADR-0035), in world units.
-    #[cfg_attr(not(test), expect(dead_code, reason = "read by `sampled`, a test's"))]
+    /// The band the grids were evaluated at, a blend's operands' (ADR-0035), in world units,
+    /// which `sampled`, a test's, clamps to.
+    #[cfg(test)]
     wide: f64,
 }
 
@@ -120,8 +110,8 @@ pub(crate) enum Decided<'p, 'g> {
 impl<'g> Pointwise<'g> {
     /// The field of `root` in `graph`, under `settings`.
     ///
-    /// Each TPMS instance's sheet is taken from `sheets`, kept from evaluation; one with no
-    /// sheet, its body having no regions, is its body.
+    /// Each TPMS instance's sheet and each shell's surface, meshed, are taken from `sheets`,
+    /// kept from evaluation; a TPMS with no sheet, its body having no regions, is its body.
     ///
     /// # Errors
     ///
@@ -139,10 +129,7 @@ impl<'g> Pointwise<'g> {
         let mut steps = Vec::with_capacity(order.len());
         for (id, place) in order.into_keys() {
             let node = graph.get(id)?;
-            let joined = parts(graph, id, node, place, &mut placements)?.into_iter();
-            let joined: Vec<usize> = joined
-                .map(|p| places.get(&p).copied().ok_or(GraphError::UnknownNode(p.0)))
-                .collect::<Result<_, _>>()?;
+            let joined = placed(&places, parts(graph, id, node, place, &mut placements)?)?;
             let path = paths.remove(&(id, place)).unwrap_or_default();
             let placement = placements.placement(id, place)?;
             let step = match node {
@@ -153,11 +140,11 @@ impl<'g> Pointwise<'g> {
                 | Node::Transform(_) => Step::Union(joined),
                 Node::Tpms(_) | Node::Shell(_) => {
                     let kept = sheets.remove(&(id, place));
-                    meshed(&mut steps, (id, node), joined, kept, path)?
+                    mesh_step(&mut steps, (id, node), joined, kept, path)?
                 }
-                Node::Difference(_) | Node::Intersection(_) | Node::Blend(_) => {
-                    Step::pair(graph, (id, node), &joined, (placement.scale(), path))?
-                }
+                Node::Difference(_) => Step::Difference(two(id, &joined)?),
+                Node::Intersection(_) => Step::Larger(two(id, &joined)?),
+                Node::Blend(b) => blended(graph, (id, b), &joined, placement.scale(), path)?,
                 Node::Cylinder(_)
                 | Node::Extrusion(_)
                 | Node::Revolution(_)
@@ -176,8 +163,14 @@ impl<'g> Pointwise<'g> {
             places.insert((id, place), steps.len());
             steps.push((id, step));
         }
+        #[cfg(test)]
         let wide = crate::band::widened(graph, root, settings)?.band_width();
-        Ok(Self { steps, root, wide })
+        Ok(Self {
+            steps,
+            root,
+            #[cfg(test)]
+            wide,
+        })
     }
 
     /// The field at `p` as the grids hold it, the SDF's value where `p` is a voxel's centre:
@@ -280,28 +273,24 @@ impl<'g> Pointwise<'g> {
                     let first = at(parts.next().ok_or(GraphError::UnknownNode(*id))?)?;
                     parts.try_fold(first, |(joined, by), k| {
                         at(k).map(|(v, from)| {
-                            (joined.smaller(v), if v < joined { from } else { by })
+                            let takes = Hard::Union.takes_other(joined, v);
+                            (joined.smaller(v), if takes { from } else { by })
                         })
                     })?
                 }
                 Step::Difference([from, minus]) => {
                     let ((a, by), (b, other)) = (at(from)?, at(minus)?);
-                    (a.larger(-b), if -b > a { other } else { by })
+                    (a.larger(-b), if Hard::Difference.takes_other(a, b) { other } else { by })
                 }
                 Step::Larger([first, second]) => {
                     let ((a, by), (b, other)) = (at(first)?, at(second)?);
-                    (a.larger(b), if b > a { other } else { by })
+                    (a.larger(b), if Hard::Intersection.takes_other(a, b) { other } else { by })
                 }
                 Step::Blend(operation, r, [first, second], _) => {
                     let ((a, by), (b, other)) = (at(first)?, at(second)?);
-                    let takes_other = match operation {
-                        BlendOperation::Union => b < a,
-                        BlendOperation::Difference => -b > a,
-                        BlendOperation::Intersection => b > a,
-                    };
                     let decides = if csg::rounded(*operation, a, b, *r) {
                         k
-                    } else if takes_other {
+                    } else if Hard::from(*operation).takes_other(a, b) {
                         other
                     } else {
                         by
@@ -330,7 +319,7 @@ fn dual_at(field: &ShapeField<'_>, placement: Placement, p: [f64; 3]) -> Result<
 
 /// A TPMS's or a shell's step, the node `id`, of its parts, from what evaluation `kept` of
 /// its mesh.
-fn meshed<'g>(
+fn mesh_step<'g>(
     steps: &mut Vec<(NodeId, Step<'g>)>,
     (id, node): (NodeId, &Node),
     parts: Vec<usize>,
@@ -378,7 +367,8 @@ type Paths = BTreeMap<Instance, String>;
 /// number and node, a transform its node.
 ///
 /// The walk keeps one path, cut back to an instance's parent's and extended by its step as
-/// the instance is reached, and keeps a copy of it for shapes alone: a chain of nodes, as
+/// the instance is reached, and keeps a copy of it for shapes, TPMSs, shells and blends
+/// alone, the instances that name a crossing's group: a chain of nodes, as
 /// deep as a graph read holds, then holds one path, not one per node (TESTING.md T10).
 fn paths(graph: &Graph, root: Instance, placements: &mut Placements) -> Result<Paths, EvalError> {
     let (mut paths, mut seen, mut path) = (BTreeMap::new(), BTreeSet::new(), String::new());
@@ -391,7 +381,8 @@ fn paths(graph: &Graph, root: Instance, placements: &mut Placements) -> Result<P
         }
         let node = graph.get(id)?;
         let below = parts(graph, id, node, place, placements)?;
-        // A TPMS's sheet is a shape below its own node.
+        // A TPMS's sheet is a shape below its own node; a shell's inner surface and a
+        // blend's rolling ball are named by their own.
         if below.is_empty() || matches!(node, Node::Tpms(_) | Node::Shell(_) | Node::Blend(_)) {
             paths.insert((id, place), path.clone());
         }

@@ -79,7 +79,8 @@ use crate::transform::Placement;
 pub(crate) use field::{Face, ShapeField, shape_field};
 pub(crate) use instance::{Instance, Place, parts, uses};
 
-/// Each TPMS instance's sheet field, kept from evaluation for Hermite data (ADR-0020).
+/// What evaluation keeps of each TPMS's and shell's mesh, by instance, for Hermite data
+/// (ADR-0020, ADR-0036).
 pub(crate) type Sheets = BTreeMap<Instance, Kept>;
 
 /// What evaluation keeps of an instance's mesh for Hermite data: a TPMS's sheet, or a
@@ -246,8 +247,8 @@ fn meshed(
         Node::Shell(s) => {
             let thickness = scale * graph.number(s.thickness())?;
             let solid = made.handed((s.operand(), place))?;
-            let (wall, hollow) = shell::hollow(solid, thickness, settings, tag, sheets.is_some())?;
-            (wall, hollow.map(|h| Kept::Hollow(Box::new(h))))
+            let (wall, hollow) = shell::hollow(solid, thickness, settings, tag)?;
+            (wall, Some(Kept::Hollow(Box::new(hollow))))
         }
         Node::Cylinder(_)
         | Node::Union(_)

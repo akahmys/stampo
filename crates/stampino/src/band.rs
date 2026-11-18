@@ -12,10 +12,9 @@
 use brodo::grid::Grid;
 use stampino_param::{Graph, Node, NodeId};
 
-use crate::csg::Boolean;
 use crate::error::EvalError;
 use crate::instance::{Place, Placements, uses};
-use crate::layers::{Edit, Layers, Sources, to_f32};
+use crate::layers::{Edit, Fate, Layers, Sources, fate, to_f32};
 use crate::settings::Settings;
 
 /// `settings` with the band `root`'s blends need: its own, or ⌈r·s/h⌉ for the widest blend
@@ -35,11 +34,9 @@ pub(crate) fn widened(
     let mut band = settings.band();
     for &(id, place) in instances.keys() {
         let node = graph.get(id)?;
-        if let Node::Blend(_) = node {
+        if let Node::Blend(blend) = node {
             let scale = placements.placement(id, place)?.scale();
-            let Boolean::Blend(_, r) = Boolean::of(graph, node, scale)? else {
-                return Err(EvalError::BandNotFinite);
-            };
+            let r = scale * graph.number(blend.radius())?;
             band = band.max(voxels(r, settings.voxel_size())?);
         }
     }
@@ -76,14 +73,11 @@ pub(crate) fn narrowed(wide: &Layers, settings: &Settings) -> Result<Layers, Eva
     let t = grid.topology();
     let (mut leaves, mut tiles) = (Vec::new(), Vec::new());
     for n in t.leaf_numbers() {
-        let values = grid.field().leaf(t, n)?;
         let o = t.leaf_origin(n)?;
-        if values.iter().any(|v| v.abs() < band) {
-            leaves.push(o);
-        } else if values.iter().all(|v| *v < 0.0) {
-            tiles.push(o);
-        } else if !values.iter().all(|v| *v > 0.0) {
-            leaves.push(o);
+        match fate(grid.field().leaf(t, n)?, |v| v.abs() < band) {
+            Fate::Leaf => leaves.push(o),
+            Fate::Tile => tiles.push(o),
+            Fate::Background => {}
         }
     }
     for n in t.tile_numbers() {

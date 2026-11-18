@@ -281,7 +281,7 @@ pub(crate) fn take(
 /// root to it, and its own shape's regions and box, if it has one.
 struct Reached {
     parts: Vec<Instance>,
-    paths: u64,
+    path_count: u64,
     regions: u64,
     bounds: Option<raster::Bounds>,
 }
@@ -309,39 +309,57 @@ pub(crate) fn within_budget(
             let count = paths.entry(*part).or_insert(0);
             *count = count.saturating_add(through);
         }
-        let found = Reached { parts: mine, paths: through, regions: 0, bounds: None };
-        let found = reached.entry((id, place)).or_insert(found);
-        let (shape, bounds) = if let Node::Shell(s) = node {
-            // The inner surface's leaves, split from the solid's tiles, at most the regions
-            // of the box of the solid's shapes.
-            let Some(solid) = reached_bounds(graph, (s.operand(), place), settings, placements)?
-            else {
-                continue;
-            };
-            (raster::region_count(id, &solid, settings)?, solid)
-        } else if let Node::Tpms(t) = node {
-            // g's leaves in the box of the body's shapes grown, and the sheet's leaves at
-            // the body's regions, at most as many as the box holds.
-            let Some(body) = reached_bounds(graph, (t.body(), place), settings, placements)? else {
-                continue;
-            };
-            let mesh = tpms::mesh_bounds(&body, sheet(graph, t)?, settings);
-            let leaves = raster::region_count(id, &mesh, settings)?;
-            (leaves.saturating_add(raster::region_count(id, &body, settings)?), mesh)
-        } else {
-            let Some(bounds) = shape_bounds(node, graph, settings)? else {
-                continue;
-            };
-            let placed = placements.placement(id, place)?.bounds(&bounds, settings.band_width());
-            (raster::region_count(id, &placed, settings)?, placed)
-        };
-        (found.regions, found.bounds) = (shape, Some(bounds));
+        let own = own_regions(graph, (id, place), settings, placements)?;
+        let (shape, bounds) = own.map_or((0, None), |(shape, bounds)| (shape, Some(bounds)));
+        let found = Reached { parts: mine, path_count: through, regions: shape, bounds };
+        reached.insert((id, place), found);
         regions = regions.saturating_add(shape.saturating_mul(through));
         if regions > settings.max_regions() {
             return Err(EvalError::OverBudget { node: id, regions, most: settings.max_regions() });
         }
     }
     joins_within_budget(uses, &reached, settings)
+}
+
+/// The leaf-sized regions an instance's own shape considers, and its placed box: none for
+/// an instance with no shape of its own, or whose box holds nothing.
+fn own_regions(
+    graph: &Graph,
+    (id, place): Instance,
+    settings: &Settings,
+    placements: &mut Placements,
+) -> Result<Option<(u64, raster::Bounds)>, EvalError> {
+    let node = graph.get(id)?;
+    Ok(Some(if let Node::Shell(s) = node {
+        // The inner surface's leaves, split from the solid's tiles, at most the regions
+        // of the box of the solid's shapes.
+        let Some(solid) = reached_bounds(graph, (s.operand(), place), settings, placements)? else {
+            return Ok(None);
+        };
+        (raster::region_count(id, &solid, settings)?, solid)
+    } else if let Node::Tpms(t) = node {
+        // g's leaves in the box of the body's shapes grown, and the sheet's leaves at the
+        // body's regions, at most as many as the box holds.
+        let Some(body) = reached_bounds(graph, (t.body(), place), settings, placements)? else {
+            return Ok(None);
+        };
+        let mesh = tpms::mesh_bounds(&body, sheet(graph, t)?, settings);
+        let leaves = raster::region_count(id, &mesh, settings)?;
+        (leaves.saturating_add(raster::region_count(id, &body, settings)?), mesh)
+    } else {
+        let Some(bounds) = shape_bounds(node, graph, settings)? else {
+            return Ok(None);
+        };
+        let placed = placements.placement(id, place)?.bounds(&bounds, settings.band_width());
+        (raster::region_count(id, &placed, settings)?, placed)
+    }))
+}
+
+/// ⌈log₂ k⌉, the rounds of joins in pairs, then pairs of pairs, that join `k` ≥ 2 parts;
+/// none for fewer.
+fn rounds(k: usize) -> Option<u64> {
+    let less = k.checked_sub(1).filter(|less| *less > 0)?;
+    Some(u64::from(usize::BITS - less.leading_zeros()))
 }
 
 /// Refuses, before anything is allocated, an evaluation whose joins would go over more
@@ -360,14 +378,11 @@ fn joins_within_budget(
 ) -> Result<(), EvalError> {
     let (mut joins, mut below) = (0_u64, BTreeMap::new());
     for instance in uses.keys() {
-        let Some(found) = reached.get(instance) else {
-            continue;
-        };
+        // Every instance used was reached, and its parts, of lower ids, before it.
+        let found = reached.get(instance).ok_or(GraphError::UnknownNode(instance.0))?;
         let (mut summed, mut bounds) = (0_u64, found.bounds);
         for part in &found.parts {
-            let Some(&(size, part_bounds)) = below.get(part) else {
-                continue;
-            };
+            let &(size, part_bounds) = below.get(part).ok_or(GraphError::UnknownNode(part.0))?;
             summed = summed.saturating_add(size);
             bounds = match (bounds, part_bounds) {
                 (Some(b), Some(p)) => Some(raster::Bounds::hull(b, p)),
@@ -378,9 +393,8 @@ fn joins_within_budget(
             Some(b) => raster::region_count(instance.0, b, settings)?,
             None => 0,
         };
-        if let Some(fewer) = found.parts.len().checked_sub(1).filter(|f| *f > 0) {
-            let rounds = u64::from(usize::BITS - fewer.leading_zeros());
-            let work = summed.min(boxed).saturating_mul(rounds).saturating_mul(found.paths);
+        if let Some(rounds) = rounds(found.parts.len()) {
+            let work = summed.min(boxed).saturating_mul(rounds).saturating_mul(found.path_count);
             joins = joins.saturating_add(work);
             if joins > settings.max_regions() {
                 let most = settings.max_regions();

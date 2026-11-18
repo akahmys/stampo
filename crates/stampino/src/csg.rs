@@ -33,6 +33,40 @@ pub(crate) enum Boolean {
     Blend(BlendOperation, f64),
 }
 
+/// A hard Boolean: how a blend joins away from its rolling ball, and the topology it makes.
+#[derive(Clone, Copy)]
+pub(crate) enum Hard {
+    /// The smaller value.
+    Union,
+    /// The larger of `a`'s and the negation of `b`'s.
+    Difference,
+    /// The larger value.
+    Intersection,
+}
+
+impl Hard {
+    /// Whether `b` decides the join, not `a`: the smaller's for a union, the negation of
+    /// `b`'s when it is the larger for a difference, the larger's for an intersection; `a`,
+    /// the earlier operand, where both are equal.
+    pub(crate) fn takes_other<T: Scalar>(self, a: T, b: T) -> bool {
+        match self {
+            Self::Union => b < a,
+            Self::Difference => -b > a,
+            Self::Intersection => b > a,
+        }
+    }
+}
+
+impl From<BlendOperation> for Hard {
+    fn from(operation: BlendOperation) -> Self {
+        match operation {
+            BlendOperation::Union => Self::Union,
+            BlendOperation::Difference => Self::Difference,
+            BlendOperation::Intersection => Self::Intersection,
+        }
+    }
+}
+
 impl Boolean {
     /// How `node`, placed at `scale`, joins its parts: a difference's second taken out of
     /// its first, an intersection's two intersected, a blend's by its operation and radius
@@ -69,12 +103,12 @@ impl Boolean {
     }
 
     /// The hard Boolean this one blends, or itself.
-    const fn hard(self) -> Self {
+    fn hard(self) -> Hard {
         match self {
-            Self::Blend(BlendOperation::Union, _) => Self::Union,
-            Self::Blend(BlendOperation::Difference, _) => Self::Difference,
-            Self::Blend(BlendOperation::Intersection, _) => Self::Intersection,
-            hard @ (Self::Union | Self::Difference | Self::Intersection) => hard,
+            Self::Union => Hard::Union,
+            Self::Difference => Hard::Difference,
+            Self::Intersection => Hard::Intersection,
+            Self::Blend(operation, _) => Hard::from(operation),
         }
     }
 
@@ -93,11 +127,7 @@ impl Boolean {
 
     /// Whether `b`'s value `w` decides the voxel, not `a`'s `v`: as the hard Boolean's.
     fn takes_other(self, v: f32, w: f32) -> bool {
-        match self.hard() {
-            Self::Union => w < v,
-            Self::Difference => -w > v,
-            Self::Intersection | Self::Blend(..) => w > v,
-        }
+        self.hard().takes_other(v, w)
     }
 }
 
@@ -134,8 +164,10 @@ fn round<T: Scalar>(a: T, b: T, r: f64) -> T {
 
 /// `a` joined with `b`, the next of a node's parts, by `boolean`: a union keeps at every
 /// voxel the smaller value, and the source of the operand it came from, `a`'s, the earlier
-/// operand's, where both are equal; a difference is as [`difference`] says; an
-/// intersection keeps the larger value and the source it came from, `a`'s where both are
+/// operand's, where both are equal; a difference keeps the larger of `a`'s value and the
+/// negation of `b`'s, and the source it came from, `a`'s where both are equal, left to the
+/// background where `a` is, a tile of `a` split where `b` has a leaf, and the region left to
+/// the background where both hold tiles; an intersection keeps the larger value and the source it came from, `a`'s where both are
 /// equal, left to the background where either is, a tile of `a` split where `b` has a
 /// leaf and kept where `b` has a tile; a blend's topology is its hard Boolean's.
 ///
@@ -148,23 +180,7 @@ fn round<T: Scalar>(a: T, b: T, r: f64) -> T {
 /// [`EvalError::UnsupportedTile`] if either holds a tile larger than a leaf;
 /// [`EvalError::SourcesApart`] if one keeps sources and the other not, or a grid's leaves
 /// no longer match its sources'; brodo's errors from editing `a` or reading `b`.
-pub(crate) fn join(boolean: Boolean, a: Layers, b: &Layers) -> Result<Layers, EvalError> {
-    combine(a, b, boolean)
-}
-
-/// `a` with `b` taken out: at every voxel the larger of `a`'s value and the negation of
-/// `b`'s, and the source of the operand it came from, `a`'s where both are equal. Where `a`
-/// is the background, so is the difference; where `a` holds a tile and `b` a leaf, the tile
-/// is split; where both hold tiles, the region is left to the background.
-///
-/// # Errors
-///
-/// Those of [`join`].
-pub(crate) fn difference(a: Layers, b: &Layers) -> Result<Layers, EvalError> {
-    combine(a, b, Boolean::Difference)
-}
-
-fn combine(mut a: Layers, b: &Layers, boolean: Boolean) -> Result<Layers, EvalError> {
+pub(crate) fn join(boolean: Boolean, mut a: Layers, b: &Layers) -> Result<Layers, EvalError> {
     debug_assert_eq!(
         a.sdf.field().background().to_bits(),
         b.sdf.field().background().to_bits(),
@@ -173,9 +189,9 @@ fn combine(mut a: Layers, b: &Layers, boolean: Boolean) -> Result<Layers, EvalEr
     leaf_sized_tiles_only(a.sdf.topology())?;
     leaf_sized_tiles_only(b.sdf.topology())?;
     let edits = match boolean.hard() {
-        Boolean::Union => edits(a.sdf.topology(), b.sdf.topology())?,
-        Boolean::Difference => taken_out(a.sdf.topology(), b.sdf.topology())?,
-        Boolean::Intersection | Boolean::Blend(..) => kept_in(a.sdf.topology(), b.sdf.topology())?,
+        Hard::Union => edits(a.sdf.topology(), b.sdf.topology())?,
+        Hard::Difference => taken_out(a.sdf.topology(), b.sdf.topology())?,
+        Hard::Intersection => kept_in(a.sdf.topology(), b.sdf.topology())?,
     };
     a.edit(&edits)?;
     let Layers { sdf, sources } = &mut a;

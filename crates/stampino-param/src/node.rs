@@ -724,16 +724,8 @@ impl Tpms {
     }
 
     fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
-        let invalid =
-            |parameter, requirement| GraphError::InvalidParameter { node, parameter, requirement };
         for (parameter, value) in [("period", self.period), ("thickness", self.thickness)] {
-            let value = number(value)?;
-            if !value.is_finite() {
-                return Err(invalid(parameter, Requirement::Finite));
-            }
-            if value <= 0.0 {
-                return Err(invalid(parameter, Requirement::Positive));
-            }
+            finite_positive(node, parameter, number(value)?)?;
         }
         Ok(())
     }
@@ -750,8 +742,8 @@ pub struct Shell {
 }
 
 impl Shell {
-    /// The most shells along one path through a graph: each costs its solid's mesh, search
-    /// and budget again, and a seventeenth would add no wall of use (ADR-0024).
+    /// The most shells along one path through a graph, each costing its solid's mesh,
+    /// search and budget again (ADR-0024).
     pub const MOST_NESTED: u32 = 16;
 
     /// `operand` hollowed to a wall of `thickness`; not yet checked.
@@ -774,19 +766,7 @@ impl Shell {
     }
 
     fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
-        let invalid = |requirement| GraphError::InvalidParameter {
-            node,
-            parameter: "thickness",
-            requirement,
-        };
-        let thickness = number(self.thickness)?;
-        if !thickness.is_finite() {
-            return Err(invalid(Requirement::Finite));
-        }
-        if thickness <= 0.0 {
-            return Err(invalid(Requirement::Positive));
-        }
-        Ok(())
+        finite_positive(node, "thickness", number(self.thickness)?)
     }
 }
 
@@ -840,16 +820,7 @@ impl Blend {
     }
 
     fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
-        let invalid =
-            |requirement| GraphError::InvalidParameter { node, parameter: "radius", requirement };
-        let radius = number(self.radius)?;
-        if !radius.is_finite() {
-            return Err(invalid(Requirement::Finite));
-        }
-        if radius <= 0.0 {
-            return Err(invalid(Requirement::Positive));
-        }
-        Ok(())
+        finite_positive(node, "radius", number(self.radius)?)
     }
 }
 
@@ -1330,6 +1301,18 @@ impl LinearPattern {
         copies(node, number(self.count)?)?;
         check_operands(node, &self.operand)
     }
+}
+
+/// `value`, the node's `parameter`, refused unless finite, then unless positive.
+fn finite_positive(node: NodeId, parameter: &'static str, value: f64) -> Result<(), GraphError> {
+    let invalid = |requirement| GraphError::InvalidParameter { node, parameter, requirement };
+    if !value.is_finite() {
+        return Err(invalid(Requirement::Finite));
+    }
+    if value <= 0.0 {
+        return Err(invalid(Requirement::Positive));
+    }
+    Ok(())
 }
 
 /// A count of copies, `count` as a whole number, one or more, within `u32`.

@@ -13,6 +13,11 @@ impl NodeId {
     pub(crate) const fn from_index(index: u32) -> Self {
         Self(index)
     }
+
+    /// Its place in its graph's vectors, if one fits a `usize`.
+    fn place(self) -> Option<usize> {
+        usize::try_from(self.0).ok()
+    }
 }
 
 impl core::fmt::Display for NodeId {
@@ -49,8 +54,8 @@ impl Graph {
     pub fn number(&self, value: Value) -> Result<f64, GraphError> {
         match value {
             Value::Number(n) => Ok(n),
-            Value::Scalar(id) => usize::try_from(id.0)
-                .ok()
+            Value::Scalar(id) => id
+                .place()
                 .and_then(|place| self.values.get(place).copied().flatten())
                 .ok_or(GraphError::UnknownNode(id)),
         }
@@ -125,10 +130,7 @@ impl Graph {
         let most = node
             .operands()
             .into_iter()
-            .filter_map(|operand| {
-                let place = usize::try_from(operand.0).ok()?;
-                self.shells.get(place).copied()
-            })
+            .filter_map(|operand| self.shells.get(operand.place()?).copied())
             .max();
         u32::from(matches!(node, Node::Shell(_))) + most.unwrap_or(0)
     }
@@ -139,10 +141,7 @@ impl Graph {
     ///
     /// [`GraphError::UnknownNode`] if the graph holds no node with `id`.
     pub fn get(&self, id: NodeId) -> Result<&Node, GraphError> {
-        usize::try_from(id.0)
-            .ok()
-            .and_then(|place| self.nodes.get(place))
-            .ok_or(GraphError::UnknownNode(id))
+        id.place().and_then(|place| self.nodes.get(place)).ok_or(GraphError::UnknownNode(id))
     }
 
     /// The number of nodes.

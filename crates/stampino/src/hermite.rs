@@ -65,12 +65,16 @@ struct Found {
 
 /// A crossing found, its group by the deciding shape's place and its face's number.
 struct Crossing {
-    leaf: LeafNumber,
-    index: usize,
-    axis: usize,
     fraction: f32,
     normal: [f32; 3],
     group: (usize, usize),
+}
+
+/// A leaf's crossings on each axis, each with its point's place in the leaf, places
+/// ascending; and their groups' names, in the order of its points, then of the axes.
+struct Leaf {
+    axes: [Vec<(usize, Crossing)>; 3],
+    names: Vec<((usize, usize), String)>,
 }
 
 impl Asked<'_> {
@@ -86,42 +90,50 @@ impl Asked<'_> {
         let signs = self.signs(sdf, &t, settings)?;
         // Each leaf's crossings found in parallel and joined in leaf order, so that they and
         // the first error, the lowest leaf's, are those of a walk of the leaves in turn.
-        let each = |leaf, own: &[u8; LEAF_VOXELS]| self.leaf(&t, &signs, settings, leaf, own);
+        let each = |leaf, own: &[u8; LEAF_VOXELS]| {
+            self.leaf(&t, &signs, settings, leaf, own).map(|found| vec![found])
+        };
         let joined = |a: Result<Vec<_>, EvalError>, b: Result<Vec<_>, EvalError>| {
             let mut a = a?;
             a.extend(b?);
             Ok(a)
         };
-        let all = par_reduce(&t, &signs, Ok(Vec::new()), each, joined)??;
-        let (mut found, mut names) = (Vec::new(), BTreeMap::new());
-        for (c, name) in all {
-            names.entry(c.group).or_insert(name);
-            found.push(c);
-        }
+        let leaves = par_reduce(&t, &signs, Ok(Vec::new()), each, joined)??;
+        let mut names = BTreeMap::new();
+        let leaves: Vec<_> = leaves
+            .into_iter()
+            .map(|Leaf { axes, names: found }| {
+                for (group, name) in found {
+                    names.entry(group).or_insert(name);
+                }
+                axes
+            })
+            .collect();
         // Groups numbered from 1 in the order of the shapes' steps, then of their faces.
         let ids: BTreeMap<(usize, usize), u32> = names.keys().copied().zip(1..).collect();
-        // Found in leaf order, then place, then axis: each leaf's crossings given to brodo's
-        // builder on its axes, places ascending, a leaf with none given none.
+        // Each leaf's crossings given to brodo's builder on its axes, a leaf with none given
+        // none.
         let mut builder = Crossings::builder(&t);
-        let mut found = found.into_iter().peekable();
-        for leaf in t.leaf_numbers() {
-            let mut axes: [Vec<(usize, BrodoCrossing)>; 3] = Default::default();
-            while let Some(c) = found.next_if(|c| c.leaf == leaf) {
-                let missing = EvalError::NoNormal { node: self.root, at: [0; 3], axis: c.axis };
-                let group = ids.get(&c.group).copied().ok_or(missing.clone())?;
-                let crossing = BrodoCrossing { fraction: c.fraction, normal: c.normal, group };
-                axes.get_mut(c.axis).ok_or(missing)?.push((c.index, crossing));
+        for (leaf, axes) in t.leaf_numbers().zip(leaves) {
+            let mut given: [Vec<(usize, BrodoCrossing)>; 3] = Default::default();
+            for (axis, (found, list)) in axes.into_iter().zip(given.iter_mut()).enumerate() {
+                for (index, c) in found {
+                    // Every crossing's group is among the names found, so this never fails.
+                    let missing = EvalError::NoNormal { node: self.root, at: [0; 3], axis };
+                    let group = ids.get(&c.group).copied().ok_or(missing)?;
+                    let crossing = BrodoCrossing { fraction: c.fraction, normal: c.normal, group };
+                    list.push((index, crossing));
+                }
             }
-            let [x, y, z] = &axes;
+            let [x, y, z] = &given;
             builder.leaf(leaf, [x, y, z])?;
         }
         let table = std::iter::once(String::new()).chain(names.into_values()).collect();
         Ok(Hermite::new(t, signs, builder.build()?, table)?)
     }
 
-    /// The crossings on the edges the points of `leaf` own, whose signs are `own`, in the
-    /// order of its points, then of the axes, each with its group's name; a neighbour's sign
-    /// read from `signs`, another leaf's, a tile's or the background's.
+    /// The crossings on the edges the points of `leaf` own, whose signs are `own`; a
+    /// neighbour's sign read from `signs`, another leaf's, a tile's or the background's.
     fn leaf(
         &self,
         t: &Topology,
@@ -129,19 +141,20 @@ impl Asked<'_> {
         settings: &Settings,
         leaf: LeafNumber,
         own: &[u8; LEAF_VOXELS],
-    ) -> Result<Vec<(Crossing, String)>, EvalError> {
+    ) -> Result<Leaf, EvalError> {
         let mut at = ValueAccessor::new(t, signs)?;
-        let mut out = Vec::new();
-        for (index, v) in t.leaf_voxels(leaf)?.enumerate() {
-            let inside = own.get(index).copied() == Some(1);
-            for axis in 0..3 {
+        let mut out = Leaf { axes: Default::default(), names: Vec::new() };
+        for ((index, v), sign) in t.leaf_voxels(leaf)?.enumerate().zip(own) {
+            let inside = *sign == 1;
+            for (axis, list) in out.axes.iter_mut().enumerate() {
                 let w = self.next(v, axis)?;
                 if (at.get(w) == 1) == inside {
                     continue;
                 }
                 let Found { fraction, normal, group, name } =
                     self.cross(settings, v, axis, inside)?;
-                out.push((Crossing { leaf, index, axis, fraction, normal, group }, name));
+                list.push((index, Crossing { fraction, normal, group }));
+                out.names.push((group, name));
             }
         }
         Ok(out)
@@ -302,7 +315,7 @@ impl Asked<'_> {
         let (_, Some(q)) = hollow.nearest.nearest(p, hollow.reach) else {
             return Ok(None);
         };
-        let mesh = Ok(Some(sub(p, q)));
+        let from_mesh = Ok(Some(sub(p, q)));
         // Newton's steps onto the surface; none where the solid's gradient is none, a field
         // found numerically, or zero.
         let project = |mut s: [f64; 3]| -> Result<Option<([f64; 3], Dual)>, EvalError> {
@@ -318,7 +331,7 @@ impl Asked<'_> {
             Ok(Some((s, g)))
         };
         let Some((mut s, mut foot)) = project(q)? else {
-            return mesh;
+            return from_mesh;
         };
         for _ in 0..MOVES {
             let w = sub(p, s);
@@ -330,20 +343,22 @@ impl Asked<'_> {
                 break;
             }
             let Some(moved) = project([0, 1, 2].map(|k| s[k] + tangent[k]))? else {
-                return mesh;
+                return from_mesh;
             };
             (s, foot) = moved;
         }
         let aligned = angle(sub(p, s), unit(foot.gradient).map(|c| -c)) < ALIGNED;
-        if aligned { Ok(Some(sub(p, s))) } else { mesh }
+        if aligned { Ok(Some(sub(p, s))) } else { from_mesh }
     }
 }
 
-/// Newton's steps projecting a point onto a shell's solid's surface, and the moves along it
-/// towards a point's foot, each followed by as many: on `tests/hermite_shell.rs`'s cylinder,
-/// of radius 5 hollowed to 1 at a voxel of 0.25, the normal came within 3.65e-8 rad of the
-/// exact one (2026-11-10, ADR-0036, amended).
+/// Newton's steps projecting a point onto a shell's solid's surface, after each move too:
+/// with [`MOVES`], on `tests/hermite_shell.rs`'s cylinder, of radius 5 hollowed to 1 at a
+/// voxel of 0.25, the normal came within 3.65e-8 rad of the exact one (2026-11-10,
+/// ADR-0036, amended).
 const PROJECTIONS: usize = 4;
+/// The most moves along the surface towards a point's foot, each followed by
+/// [`PROJECTIONS`] steps.
 const MOVES: usize = 20;
 /// How near the surface's normal at a foot the direction from it to the point must lie for
 /// the foot to be taken.

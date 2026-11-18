@@ -125,7 +125,7 @@ impl Sheet {
 /// its number where its value decides.
 ///
 /// The sheet is held as its negation in a grid with a leaf at each of `body`'s leaves and
-/// tiles, and taken out of `body` (`csg::difference`): the larger of `body`'s value and the
+/// tiles, and taken out of `body` (`csg::join`'s difference): the larger of `body`'s value and the
 /// sheet's. Where `body` is the background so is the result, so the grid's background is
 /// never read.
 ///
@@ -171,7 +171,7 @@ pub(crate) fn cut(
         Ok(())
     })?;
     let field = SheetField { sheet, rotation, nearest, reach };
-    Ok((csg::difference(body, &negated)?, Some(field)))
+    Ok((csg::join(csg::Boolean::Difference, body, &negated)?, Some(field)))
 }
 
 /// A sheet's field at any point, from the mesh its voxels were valued from: the same

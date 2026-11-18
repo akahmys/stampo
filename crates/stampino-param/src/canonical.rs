@@ -243,13 +243,13 @@ const fn value(v: ValueEntry) -> Value {
 }
 
 /// A TPMS as written.
-fn sheet(kind: TpmsKindEntry, body: u32, period: ValueEntry, thickness: ValueEntry) -> Node {
+fn tpms_node(kind: TpmsKindEntry, body: u32, period: ValueEntry, thickness: ValueEntry) -> Node {
     let body = NodeId::from_index(body);
     Node::Tpms(Tpms::new(kind.read(), body, value(period), value(thickness)))
 }
 
 /// A shell as written.
-fn hollow(operand: u32, thickness: ValueEntry) -> Node {
+fn shell(operand: u32, thickness: ValueEntry) -> Node {
     Node::Shell(Shell::new(NodeId::from_index(operand), value(thickness)))
 }
 
@@ -292,9 +292,9 @@ fn node(entry: Entry, id: NodeId) -> Result<Node, GraphError> {
         Entry::Intersection { operands: [a, b] } => {
             Node::Intersection(Intersection::new(at(a), at(b)))
         }
-        Entry::Tpms { kind, body, period, thickness } => sheet(kind, body, period, thickness),
+        Entry::Tpms { kind, body, period, thickness } => tpms_node(kind, body, period, thickness),
         Entry::Blend { operation, operands: [a, b], radius } => blend(operation, [a, b], radius),
-        Entry::Shell { operand, thickness } => hollow(operand, thickness),
+        Entry::Shell { operand, thickness } => shell(operand, thickness),
         Entry::Extrusion { profile: p, z_min, z_max } => extrusion(p, z_min, z_max),
         Entry::Revolution { profile: p } => Node::Revolution(Revolution::of(read_profile(p))),
         Entry::Transform { operand, scale, mirror, axis, angle, translation } => {

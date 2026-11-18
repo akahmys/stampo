@@ -312,6 +312,15 @@ additions behind the `archive` and `vdb` features stampino leaves off reach no w
 and what it changed inside that stampino calls, a cache file's writing and a topology's
 remap, left every test passing unchanged. M4's review is closed.
 
+## Amendment (2026-11-18, the retrospective after M4's close: how the probe timed)
+
+The times of the amendments on the shells nested bounded and on Hermite data in parallel,
+but the 71.72 s, were taken by the review's
+probe runner, kept outside the repository, which waits for a quiet machine by `timed.py`'s
+limits but times its run itself, not by `timed.py` as TESTING.md T13 asks; nothing
+checked it. The human decided (2026-11-18) that the rule stands, and that the probe's
+place in the repository, still open, gives it a runner timing through `timed.py`.
+
 ## Consequences
 
 Once accepted: ROADMAP.md's milestones carry the item, and option c's check, if chosen,

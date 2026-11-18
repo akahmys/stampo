@@ -56,6 +56,28 @@ pub(crate) fn sampled(value: f64, band: f64) -> Result<f32, EvalError> {
     Ok(to_f32(value.clamp(-band, band)))
 }
 
+/// What becomes of a leaf narrowed to a band: kept where any of its values is `within` it;
+/// otherwise made a tile inside where all are below zero, left to the background where all
+/// are above, and kept where they hold both signs.
+pub(crate) enum Fate {
+    Leaf,
+    Tile,
+    Background,
+}
+
+/// The fate of a leaf of `values` narrowed to the band `within` tells.
+pub(crate) fn fate(values: &[f32; LEAF_VOXELS], within: impl Fn(f32) -> bool) -> Fate {
+    if values.iter().any(|v| within(*v)) {
+        Fate::Leaf
+    } else if values.iter().all(|v| *v < 0.0) {
+        Fate::Tile
+    } else if values.iter().all(|v| *v > 0.0) {
+        Fate::Background
+    } else {
+        Fate::Leaf
+    }
+}
+
 /// One edit of a topology.
 #[derive(Clone, Copy)]
 pub(crate) enum Edit {
