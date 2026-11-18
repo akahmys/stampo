@@ -27,6 +27,10 @@
 10. `fuzz/Cargo.lock` and `fuzz/accepted/Cargo.lock` hold what their manifests resolve to,
    by `cargo metadata --locked --offline` on each: no build in the gate makes either, so a
    lock left without a crate the workspace has gained is otherwise found by no check (T6).
+11. Each crate `fuzz/Cargo.lock` or `fuzz/accepted/Cargo.lock` shares with `Cargo.lock`
+   is held at the versions `Cargo.lock` holds, so that the fuzzer runs the code the
+   workspace builds: check 10 passes a lock holding an older version its manifest's range
+   still takes, as brodo 1.0.0 was held there while the workspace raised it (T6).
 """
 
 import json
@@ -191,9 +195,35 @@ def fuzz_locks() -> list[str]:
     return out
 
 
+LOCKED = re.compile(r'^\[\[package\]\]\nname = "([^"]+)"\nversion = "([^"]+)"', re.MULTILINE)
+
+
+def locked(path: Path) -> dict[str, set[str]]:
+    """Each crate a lock file holds, with its versions."""
+    out: dict[str, set[str]] = {}
+    for name, version in LOCKED.findall(path.read_text()):
+        out.setdefault(name, set()).add(version)
+    return out
+
+
+def fuzz_versions() -> list[str]:
+    """Each crate a fuzz lock file holds at other versions than `Cargo.lock` does."""
+    workspace = locked(ROOT / "Cargo.lock")
+    out = []
+    for manifest in FUZZ_MANIFESTS:
+        lock = (ROOT / manifest).with_name("Cargo.lock")
+        for name, versions in sorted(locked(lock).items()):
+            if name in workspace and versions != workspace[name]:
+                out.append(f"  {lock.relative_to(ROOT)}: {name} {', '.join(sorted(versions))}, "
+                           f"where Cargo.lock holds {', '.join(sorted(workspace[name]))}; "
+                           f"`cargo update --manifest-path {manifest} -p {name} --precise "
+                           "<the version>` (T6)")
+    return out
+
+
 def main() -> int:
     failures = release_table() + cargo_config() + fuzzer() + inline() + exact_pins() \
-        + fuzz_locks()
+        + fuzz_locks() + fuzz_versions()
     for pkg in metadata()["packages"]:
         failures += check_package(pkg)
     if failures:

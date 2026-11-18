@@ -132,9 +132,9 @@ dependencies = [
 
 [[package]]
 name = "brodo"
-version = "1.0.0"
+version = "1.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1850b9fbcde31d2daedbfde6591ce0b6a1bbc08288fea7936797256297817563"
+checksum = "6b657f4c4806397ff92576e230b532a21010c2e236e86c81cab37ab1b26c95df"
 dependencies = [
  "rayon",
  "thiserror",

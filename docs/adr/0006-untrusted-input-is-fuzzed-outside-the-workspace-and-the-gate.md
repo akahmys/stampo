@@ -85,3 +85,14 @@ in the gate makes it, and no check found it stale. The human decided (2026-11-01
 and `fuzz/accepted/Cargo.toml`, failing on a lock that does not hold what its manifest
 resolves to. Both pass on the present tree; with arris taken out of
 `fuzz/accepted/Cargo.lock`, the check failed (2026-11-01).
+
+## Amendment (2026-11-18, the fuzz lock files at the workspace's versions)
+
+Before M4's fuzz round both fuzz lock files held brodo 1.0.0 while `Cargo.lock` held 1.4.0,
+raised twice since 0.4.0, and `fuzz/accepted/Cargo.lock` held serde_json 1.0.154 and sha2
+0.11.1 against 1.0.151 and 0.11.0: `cargo metadata --locked` passes a lock whose versions
+its manifest's ranges still take, so the round would have fuzzed a brodo the workspace no
+longer builds. The human decided (2026-11-18) that `scripts/audit/workspace.py` fails on a
+crate either fuzz lock file holds at other versions than `Cargo.lock` does. Run with the
+whole gate on a copy of `afa8688`, it failed naming those three, and passed once the two
+locks were raised to the workspace's versions (2026-11-18).
