@@ -39,6 +39,7 @@ If a rule and the design seem to conflict, stop and ask the human.
 | [CHANGELOG.md](CHANGELOG.md) | What breaks a user, in which version? | Rules, design |
 | [README.md](README.md) | What is the project, and how is it built? | Rules, design |
 | [PROVENANCE.md](PROVENANCE.md) | What did each source file draw on? | Rules, design |
+| [docs/templates/](docs/templates/plan.md) | What does a plan, a spike, a retrospective or a version go through, line by line? | Rules, which the phase documents hold |
 | [docs/tools/](docs/tools/opencascade.md) | How does a program or library from outside the repository behave, as run? | Rules, design |
 | [docs/adr/](docs/adr/README.md) | Why is a rule or the design the way it is? | The present design |
 

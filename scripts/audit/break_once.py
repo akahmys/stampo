@@ -23,7 +23,7 @@ than `memory` (ADR-0022, M2's retrospective). For each break, in order:
    the tests' and not rustc's (ADR-0004), and the command runs under `/usr/bin/time -l`,
    which gives its largest resident memory,
    printed with its time; a run holding more than `memory`, or whose memory is not read,
-   fails its break, so that a run larger than foreseen is seen (PLANNING.md §6, 8).
+   fails its break, so that a run larger than foreseen is seen (`docs/templates/spike.md` item 5).
 4. The file's bytes are written back, whatever happened, and their SHA-256 compared with
    the one kept; a difference stops everything.
 5. The tests that failed are read from the output (`test <name> ... FAILED`, and a build

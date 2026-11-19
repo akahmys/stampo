@@ -100,6 +100,27 @@ The owner's working agreement, that files are edited by the Write and Edit tools
   - `documents.py` finds a `<DOCUMENT>.md §N` naming no section of the document, outside
     the ADRs and spikes, records of their day, with 4 known-answer cases; at b8c9dba it
     found none of 226 references (2026-11-19).
+  - PLANNING.md keeps its name, the owner's choice over PROCESS.md, so that the 45 ADRs and
+    spikes naming it still name a file; its sections keep their numbers, but §8, removed.
+    It went from 2863 words to 1521, its procedures to four checklists in
+    `docs/templates/` of 1563 words between them (`wc -w`, 2026-11-19). Its 47 numbered
+    items went:
+    - §1's five stay, but the check of brodo's remote `HEAD` at each unit's start, which
+      decided nothing and repeated the retrospective's, the owner's choice: it is the
+      retrospective's and the version's;
+    - §2's five stay, its enforcement named; §4's second bullet, the same as §2 item 4,
+      joins the first;
+    - §3's four, a spike's, and §6 items 8 and 9, a run measured and a copy built, go to
+      `spike.md`, which also states what a report holds, which no rule did;
+    - §5's twenty go to `plan.md` as eleven, the owner's choice: items 4 to 7 as one, 8, 9,
+      10 and 18 as one, 12 and 13 as one, and 14, 15 and 17 as one, none dropped;
+    - §6's other nine stay, shortened;
+    - §7's two stay as their definitions, their procedures and brodo's record going to
+      `retrospective.md`;
+    - §8, edit_all.py's use, was its docstring already.
+
+    Whether every item's sense survived is held by **nothing** but review. `version.md`
+    names TESTING.md's rules and adds CHANGELOG.md's check, which no rule held.
 - **The work is done in units of its own** before M4b, which waits. They are listed in
   ROADMAP.md §1, and estimated at 8 to 11 units, by M4a's pace of about an hour a unit,
   not measured.

@@ -1,0 +1,62 @@
+# A plan's checklist
+
+What a plan covers (PLANNING.md §5). Each line that applies is worked out or measured
+before the plan goes to the human, a figure naming the command that measured it; a line
+that does not apply says why not.
+
+1. [ ] **The goal**, and what outcome counts as reaching it.
+2. [ ] **What needs a decision** (PLANNING.md §2), as a question for the human, each option
+   first checked against the phase documents' rules, one that a rule forbids said so,
+   naming the rule.
+3. [ ] **The changes**, by crate, marked `[NEW]`, `[MODIFY]` or `[DELETE]`, naming each rule
+   file touched (AGENTS.md, "Changing the rules") and each ADR the lines of
+   ARCHITECTURE.md changed need.
+4. [ ] **The check that would fail if the change were wrong**; a verification plan that
+   cannot fail is a list of commands.
+   - What makes each test's property hold, measured by running the fixture, its command
+     named (a shape deep enough for a tile, a plane that cuts a blade, a spacing that swaps
+     rows); reasoning alone does not establish it. The test asserts each such property a
+     break relies on, where it is cheap to.
+   - Each break the test is expected to fail, named by its file and its label in
+     `break_once.py`'s spec, one for each transform, operation or part the test claims to
+     check, in each crate that builds it; the other routes that could give the same result
+     (a later check, a fallback, a symmetry or a flatness of the fixture), and why the test
+     fails anyway.
+   - For a mechanism replaced, the property the old one held, a break of the new one
+     undoing it that a test must fail, and the replacement measured at the limits as a
+     spike does ([spike.md](spike.md)), unless its spike has.
+5. [ ] **Each claim about anything outside the repository** (a library, a format, a file, a
+   standard), marked **verified**, with where it was looked up, or **unverified**; no
+   decision rests on an unverified claim.
+   - Each outside API relied on, its signature quoted as read.
+   - Each property of a dependency's output the checks rely on (how a mesh's edges are
+     shared, an order, a range), verified by running it on a small case.
+   - A decision resting on a measurement covers only the range measured; past it, the
+     part is measured first or marked **unverified**.
+   - An ADR marks so too each claim it makes about what its decision changes in an output
+     (a file's bytes, an image, a hash).
+6. [ ] **For a dependency added**, what `cargo deny check` finds in the tree with it, and
+   what its dependencies' default features turn on (`cargo tree -e features`).
+7. [ ] **Each test added, its time** in the dev profile and its largest resident memory,
+   measured on a smaller case first and scaled to the test's (ADR-0004); **each bound**,
+   measured by the comparison the test makes, against the same reference and by the same
+   formula, as is each figure the plan quotes for the test, the comparison's own error
+   first measured on a case whose answer is exact, so that the bound lies above it. A
+   bound on a part of a test's input names that part, its size measured, and the test
+   asserts its size bounded.
+8. [ ] **Work whose cost grows faster than its input** (a loop over pairs), run at the
+   largest input the readers accept (`ReadLimits::DEFAULT`), its time stated, a test at
+   that size holding it where one is written, for work the plan adds or gives a larger or
+   new kind of input; **for a limit added**, the existing tests it fails, found by running
+   them with it; **each claim that no input reaches a case**, naming the check in the code
+   that bounds it, never a resource that would run out first.
+9. [ ] **For a defect fixed**, the other code of the same shape (a walk, a check, a
+   conversion doing the same elsewhere), each measured in the unit or said why not.
+10. [ ] **A node that takes shapes as operands** (a Boolean, a blend, a shell, a pattern, a
+    transform), checked for each output it makes (the SDF, Hermite data, sources) with an
+    operand of each kind of field: one in closed form, one whose gradient is found
+    numerically (a thickening, a scroll), one valued from a mesh (a TPMS's sheet, a
+    shell); a form of input a reader newly accepts, in each form its check lets through.
+11. [ ] **For work planned to make something faster**, where its time goes, by a profile of
+    a whole run (macOS `sample`), its largest frames with their counts, before the plan
+    names what to change (ADR-0023).

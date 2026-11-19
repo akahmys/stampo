@@ -1,0 +1,34 @@
+# A spike's checklist
+
+A spike (PLANNING.md §3) is planned with [plan.md](plan.md) and run by this list.
+
+## Before it runs
+
+1. [ ] **It measures the failure** the decision would prevent, not only a quantity that
+   stands for it, its rule for deciding and its measure set before anything is measured.
+2. [ ] **A spike weighing a replacement for a mechanism** measures it at each limit the code
+   it replaces holds (`grep -rn 'const MAX_\|const DEFAULT' crates/*/src`), along the whole
+   path the product takes it, built, checked and written, its time and memory stated.
+3. [ ] **A spike whose answer the product will rely on** runs through the product's own
+   code where it exists, not a library alone.
+4. [ ] **A copy of the workspace** takes every committed file,
+   `git archive HEAD | tar -x -C <dir>`, never directories chosen by hand, and a copied
+   file it damages is copied again, not rebuilt. A spike built as a workspace of its own
+   takes the repository's build at `HEAD`: its `rust-toolchain.toml`, its `Cargo.lock` as
+   the start of its own, and its `Cargo.toml`'s `[profile.*]` sections (ADR-0023).
+
+## Its run
+
+5. [ ] **Its time and largest resident memory** are taken by `scripts/audit/timed.py`, on a
+   quiet machine (TESTING.md T13); one that may pass a minute or 2 GB runs first on a
+   smaller case.
+6. [ ] **Its program prints every total** the report quotes; its whole output, as run for
+   the report, is kept beside it as `OUTPUT.txt` (PLANNING.md §6 item 6).
+
+## Its report, `REPORT.md`
+
+7. [ ] What it answers (the question's number), the commit it ran against, and how to run
+   it again, command by command.
+8. [ ] The rule for deciding and the measure, as set before measuring, and what they chose.
+9. [ ] Its findings, each figure printed in `OUTPUT.txt`, the run's time, memory and load.
+10. [ ] What it did not measure, so that no decision rests on it.
