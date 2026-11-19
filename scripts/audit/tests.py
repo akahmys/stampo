@@ -15,7 +15,9 @@ it, and is judged on:
   holds for this machine's ten cores;
 - its largest resident memory: past `MEMORY_LIMIT` GB of 10^9 bytes it fails.
 
-It prints the number of tests that passed. It fails, status 2, when the build or a run
+It prints the three runs of the most CPU and the load before and after the runs, so that a
+figure the gate gives can be traced (the retrospective of 2026-11-20), then the number of
+tests that passed. It fails, status 2, when the build or a run
 does not happen, which must not pass (ADR-0003).
 """
 
@@ -62,6 +64,14 @@ def judged(runs: list) -> tuple:
     return failures, passed
 
 
+def summary(runs: list, start: tuple, end: tuple) -> str:
+    """The three runs of the most CPU, most first, and the loads at the start and end."""
+    slowest = sorted(runs, key=lambda r: -r.cpu)[:3]
+    loads = lambda values: " ".join(f"{x:.2f}" for x in values)
+    return (f"the most CPU: {', '.join(f'{r.label} {r.cpu:.1f} s' for r in slowest)}; "
+            f"load at the start {loads(start)}, at the end {loads(end)}")
+
+
 def resident(usage) -> int:
     """`ru_maxrss` in bytes: macOS gives bytes, Linux kibibytes."""
     return usage.ru_maxrss if sys.platform == "darwin" else usage.ru_maxrss * 1024
@@ -102,20 +112,22 @@ def main() -> int:
     except (RuntimeError, OSError, ValueError) as error:
         print(f"  FAIL: the tests were not built: {error}")
         return 2
+    start = os.getloadavg()
     runs = []
     for label, executable, package in built:
         env = {**os.environ, "CARGO_MANIFEST_DIR": package}
         runs.append(measured(label, [executable, "--quiet"], package, env))
     runs.append(measured("doctests", ["cargo", "test", "--workspace", "--doc", "--quiet"],
                          str(ROOT), dict(os.environ)))
+    end = os.getloadavg()
     failures, passed = judged(runs)
-    slowest = max(runs, key=lambda r: r.cpu)
     heaviest = max(runs, key=lambda r: r.memory)
+    print("  " + summary(runs, start, end))
     if failures:
         print("\n".join(f"  FAIL: {f}" for f in failures))
         return 1
-    print(f"  PASS ({passed} tests in {len(runs)} runs; the most CPU {slowest.cpu:.1f} s, "
-          f"{slowest.label}; the most memory {heaviest.memory / 1e9:.2f} GB, {heaviest.label})")
+    print(f"  PASS ({passed} tests in {len(runs)} runs; the most memory "
+          f"{heaviest.memory / 1e9:.2f} GB, {heaviest.label})")
     return 0
 
 

@@ -489,12 +489,12 @@ def sections_cases() -> list:
     return failures
 
 
-TESTS_CASES = 6
+TESTS_CASES = 7
 
 
 def tests_cases() -> list:
     """`tests.py`'s judgement (TESTING.md §4) on runs with a known answer: a run that
-    passes, one that fails, and each limit just under and just past."""
+    passes, one that fails, and each limit just under and just past; and its summary."""
     sys.path.insert(0, str(ROOT / "scripts" / "audit"))
     import tests  # noqa: E402
 
@@ -515,6 +515,11 @@ def tests_cases() -> list:
     _, passed = tests.judged([run for run, _ in cases])
     if passed != 15:
         failures.append(f"tests: counted {passed} tests passed, not 15")
+    # The three of the most CPU, most first, and the loads as given.
+    runs = [tests.Run(label, 0, cpu, 10**8, ok) for label, cpu in [("a", 1), ("b", 3), ("c", 2), ("d", 5)]]
+    said = tests.summary(runs, (1.0, 2.0, 3.0), (4.0, 5.0, 6.25))
+    if said != "the most CPU: d 5.0 s, b 3.0 s, c 2.0 s; load at the start 1.00 2.00 3.00, at the end 4.00 5.00 6.25":
+        failures.append(f"tests: the summary said {said!r}")
     return failures
 
 

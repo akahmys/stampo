@@ -158,6 +158,16 @@ The owner's working agreement, that files are edited by the Write and Edit tools
     its signature's line: it reads 14833 lines of production code where it read 14496,
     `point.rs`'s 418 where 81, and finds 261 calls in `stampino` where 240, no new
     finding.
+  - The retrospective after these five units (2026-11-20), the owner choosing each as
+    proposed:
+    - `tests.py` prints the three runs of the most CPU and the load before and after the
+      runs. scroll had taken 66.0 and 68.0 s of CPU in two gates on 2026-11-19, where 47.7
+      to 56.2 s alone, a figure the gate's line, naming only the most, left untraceable;
+      in five gates on 2026-11-20 the most was blend_chain's, 51.2 to 53.4 s, scroll's
+      47.5 and 49.4 s in the two that named it. Why the figure grew is not known;
+    - a break a report claims names its `break_once.py` run, joining D6's checks: one was
+      reported as not failing with no run of it, and a time taken on a loaded machine was
+      set in a table as quiet.
 - **The work is done in units of its own** before M4b, which waits. They are listed in
   ROADMAP.md §1, and estimated at 8 to 11 units, by M4a's pace of about an hour a unit,
   not measured.
