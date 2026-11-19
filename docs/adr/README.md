@@ -66,3 +66,4 @@ A record is `Proposed` until the human accepts it.
 | [0035](0035-a-smooth-join-is-the-rolling-ball-and-its-b-rep-is-open.md) | A smooth join is the rolling ball, and its B-rep is left open |
 | [0036](0036-a-shell-is-hollowed-by-the-distance-to-its-mesh.md) | A shell is hollowed by the distance to its mesh |
 | [0037](0037-a-curve-through-points-is-interpolated-at-chord-length.md) | A curve through points is interpolated at chord length, a law at its abscissae |
+| [0038](0038-a-mesh-triangle-is-named-by-the-face-deciding-its-edge.md) | A mesh's triangle is named by the face deciding its edge's crossing |

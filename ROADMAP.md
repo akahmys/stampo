@@ -9,20 +9,19 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: version 0.6.0 (TESTING.md V2 to V4): M4a, a curve through given points,
-  accepted by the owner (2026-11-19) and closed, its retrospective, its input boundary
-  reviewed, its fuzz round with no finding and its acceptance done. Proposed and open: the input
+- **Done**: Q19 answered by its spike and ADR-0038 (2026-11-19): a mesh's triangle is
+  named by the face deciding the crossing on its quad's edge (R1), whose largest error in a
+  face's area, 9.4652e-2 at a voxel of 0.5 and 4.4124e-2 at 0.25, was the smallest of three
+  rules; a face has one name, the SDF's, in the mesh, Hermite data and the STEP, which
+  `stampino-brep` writes in place of `n<node>/c<j>/f<k>`, the owner's choice. M4b set for
+  it, closed by 0.7.0. Proposed and open: the input
   boundary's probe kept in the repository, its place to be put to the human with the gate
   run on a copy.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  a mesh whose triangles are named by the face that made
-  them, for a solver's boundaries, its time against the review proposed then (the owner,
-  2026-11-18): how a triangle mixing faces' crossings at an edge or a seam is named, and
-  what is measured to decide it, set before measuring; how names are written, binary STL
-  holding none, and its API; its acceptance on shapes whose faces are known; its naming
-  against `stampino-brep`'s faces read from STEP (ARCHITECTURE.md §6); its estimate and
-  version, all approved before it starts; then a review of the whole, code, documents and rules, which
+  the retrospective (PLANNING.md §7), its count of units at 5; then M4b, a mesh named by
+  faces (§2), each unit's plan approved by the owner before it starts (the owner,
+  2026-11-18); then a review of the whole, code, documents and rules, which
   goes past the review's items to a verification of the project of its own, its method
   planned and approved first (the owner, 2026-11-09). It takes in: the 37 pairings of an
   operand node, a kind of field and an output that no test checks (PLANNING.md §5 item
@@ -92,7 +91,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 
@@ -218,6 +217,18 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
 - [x] **Accepted when** points on an arc and a cubic's values give a curve and a law within
       ADR-0037's bounds
 
+### M4b — A mesh named by faces, set by the owner (2026-11-19)
+
+- [x] Spike: three rules naming a triangle where faces meet, and the B-rep's faces read
+      back against the SDF's (answers Q19, ADR-0038)
+- [ ] A mesh whose triangles are named by R1, each face's mesh written as binary STL
+- [ ] The B-rep's faces written under the SDF's names, pieces of one face sharing it
+- [ ] Retrospective and refactoring (PLANNING.md §7)
+- [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
+- [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
+- [ ] **Accepted when** shapes whose faces are known give each named face's area within a
+      bound measured first, and a STEP read back names its faces as the mesh does
+
 ### M5 — Measurements for making
 
 Each process's rules and thresholds stay the user's (ADR-0011, amended).
@@ -260,7 +271,6 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q15 | What does a lattice of many struts cost to evaluate, and how are they binned? | struts binned by leaf-sized cells | a spike before M6 |
 | Q16 | Is Dual Contouring with a QEF on stampino's Hermite data closed and free of self-intersection on M1's parts? | a QEF clamped to its cell, measured against `surface_nets` | a spike before M7 |
 | Q17 | How is a smooth join's and a shell's B-rep made: a union's seam filleted by arris, which refuses NURBS pairs and some corners; a B-rep shell agreeing with the SDF's where the solid has a concave edge; and how a graph names an edge? | none yet (ADR-0035) | a spike before their B-rep is planned |
-| Q19 | How is a mesh's triangle named by the face that made it, where faces meet at an edge or a seam, and how do its names match the faces `stampino-brep` writes as STEP? | the face deciding the crossing on the edge its quad is made from (R1), the smallest error in each face's area of three rules measured (`spikes/named-faces/`, 2026-11-19); every B-rep face read back lies on one face of the SDF, one to one but a thickening's patches and a scroll cut at its laws' knots | an ADR on the spike's measurement |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 
 ## 4. Administrative items still open
