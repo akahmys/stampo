@@ -836,7 +836,27 @@ def reports_list() -> list:
     ]
 
 
-KNOWN = [("source", source_cases, source_list), ("workspace", None, workspace_list),
+def fuzz_list() -> list:
+    """`fuzz.py`'s judgement (TESTING.md T6) on runs given: a clean run passes; an exit
+    other than 0, an artifact, no run named, an uncounted corpus and none accepted fail."""
+    sys.path.insert(0, str(ROOT / "scripts" / "audit"))
+    import fuzz  # noqa: E402
+
+    done, counted = "#2 INITED\nDone 805981 runs in 11 second(s)\n", "t: 412 of 22018 accepted\n"
+    judge = lambda status, output, found, count: lambda root: fuzz.judged("t", status, output, found, count)[0]
+    return [
+        ("a clean run", {}, judge(0, done, set(), counted), None),
+        ("a run exiting 1", {}, judge(1, done, set(), counted), "libFuzzer exited 1"),
+        ("a run writing an artifact", {}, judge(0, done, {"crash-1"}, counted), "a finding written"),
+        ("a run naming no run", {}, judge(0, "error: no such command\n", set(), counted),
+         "names no run"),
+        ("a corpus not counted", {}, judge(0, done, set(), "accepted: no target t\n"), "were not counted"),
+        ("another target's count", {}, judge(0, done, set(), "u: 3 of 9 accepted\n"), "were not counted"),
+        ("none accepted", {}, judge(0, done, set(), "t: 0 of 9 accepted\n"), "none of its corpus"),
+    ]
+
+
+KNOWN = [("source", source_cases, source_list), ("fuzz", None, fuzz_list), ("workspace", None, workspace_list),
          ("documents", None, documents_list), ("paths", None, paths_list),
          ("provenance", None, provenance_list), ("reports", None, reports_list)]
 

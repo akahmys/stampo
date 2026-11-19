@@ -9,17 +9,16 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the retrospective after ADR-0039's five units (2026-11-20). Its sessions' records
-  gave three things against the rules: a break reported with no run of it, a time taken
-  loaded set in a table as quiet, and scroll's CPU in the gate, 66.0 and 68.0 s, past
-  what was planned on and left untraceable. The owner chose both proposals: `tests.py`
-  prints the three runs of the most CPU and the load around them (6e85b6a), and a break a
-  report claims names its run, among D6's checks (ADR-0039). No code changed since 0.6.0,
-  so nothing was refactored. brodo's record holds. The count of units is set to 0.
+- **Done**: the version stage's fuzz round (2026-11-20, ADR-0039 D3): `verify_compliance.sh
+  --version` runs `fuzz.py`, every target 900 s, failing on an exit other than 0, an
+  artifact, no run named or none of a corpus accepted. Its first run passed whole:
+  parse_expression 73 991 326 runs, 5947 of 8634 accepted; read_graph 81 395 911, 526 of
+  24 501; read_output 8 342 063, 20 of 10 620; no artifact. Next, the input boundary's
+  probe in the repository, its place chosen by the owner (ADR-0039).
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
   ADR-0039's reorganisation, each unit planned and approved on its own, estimated at 8 to
-  11 units, not measured: the version stage's fuzz round and input boundary probe;
+  11 units, not measured: the input boundary's probe;
   the documents rewritten; the ADRs superseded and a retrospective. Then M4b, a mesh named by faces (§2), each unit's plan approved by the
   owner before it starts (the owner,
   2026-11-18); then a review of the whole, code, documents and rules, which
@@ -92,7 +91,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 

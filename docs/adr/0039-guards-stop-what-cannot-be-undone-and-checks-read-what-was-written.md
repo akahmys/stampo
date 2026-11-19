@@ -168,6 +168,13 @@ The owner's working agreement, that files are edited by the Write and Edit tools
     - a break a report claims names its `break_once.py` run, joining D6's checks: one was
       reported as not failing with no run of it, and a time taken on a loaded machine was
       set in a table as quiet.
+  - D3's version stage, its fuzz round (2026-11-20), the owner approving the plan:
+    `verify_compliance.sh --version` runs `fuzz.py`, every target 900 s by TESTING.md
+    §3's command, then `fuzz/accepted` on its corpus, failing on an exit other than 0, an
+    artifact, no run named and none accepted, with 7 known-answer cases and 3 breaks. The
+    input boundary's probe is a unit of its own, the owner choosing its place as proposed:
+    an example in `crates/stampino`, run by a script through `timed.py`, its times
+    reported and judged by no limit.
 - **The work is done in units of its own** before M4b, which waits. They are listed in
   ROADMAP.md §1, and estimated at 8 to 11 units, by M4a's pace of about an hour a unit,
   not measured.

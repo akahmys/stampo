@@ -5,7 +5,8 @@ here, not restated.
 
 1. [ ] **The retrospective and refactoring** ([retrospective.md](retrospective.md)).
 2. [ ] **The input boundary reviewed** (TESTING.md T10, ADR-0024).
-3. [ ] **Every fuzz target run 900 s with no finding** (TESTING.md T6).
+3. [ ] **Every fuzz target run 900 s with no finding** (TESTING.md T6), by the gate's
+   version stage (`verify_compliance.sh --version`).
 4. [ ] **The milestone's acceptance** as ROADMAP.md §2 states it.
 5. [ ] **CHANGELOG.md**: each change that breaks a user since the last version, under the
    version, or "Nothing breaks a user" with what was added.

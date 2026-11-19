@@ -223,5 +223,10 @@ python3 scripts/audit/reports.py || ERROR=1
 echo "[Gate] The tests, each binary at most 80 s of CPU and 2 GB held..."
 python3 scripts/audit/tests.py || ERROR=1
 
+if [ "$STAGE" = version ]; then
+    echo "[T6] The fuzz round, every target 900 s with no finding..."
+    python3 scripts/audit/fuzz.py || ERROR=1
+fi
+
 if [ $ERROR -ne 0 ]; then echo "=== AUDIT FAILED ==="; exit 1; fi
 echo "=== AUDIT PASSED ==="
