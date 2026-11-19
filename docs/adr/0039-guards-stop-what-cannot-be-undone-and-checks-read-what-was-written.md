@@ -1,0 +1,112 @@
+# ADR-0039: Guards stop what cannot be undone, and checks read what was written
+
+- **Status**: Accepted
+- **Date**: 2026-11-19
+
+## Context
+
+The owner asked on 2026-11-19 for the checks to be reviewed as a whole, the ADRs' reasons
+set aside, for what was unnecessary, meaningless, not fitting its intent, duplicated and
+missing. Measured that day (the gate at 91187a5, run once on a quiet machine, each line
+timed):
+
+- **The gate took 163 s,** 50 s of it betterleaks over the whole history, which the commit
+  hooks had already scanned commit by commit.
+- **The tests' 10 s limit failed by load.** It is judged at a 1-minute load under 6, where
+  TESTING.md T13 calls a machine quiet under 2.5. It failed 22 times in the sessions'
+  transcripts, and once that day at a load of 5.9.
+- **The rule documents ran to 8997 words,** and the ADRs held 206 amendments: ADR-0023 34,
+  ADR-0004 23, ADR-0022 16 and ADR-0024 15. 31 rules said nothing enforced them.
+- **The guards listed forbidden ways of writing a command, and ordinary ones got through:**
+  - `git push --no-verify`, and `--no-veri` shortened as git takes it;
+  - a heredoc written before its redirection, and `tee`;
+  - `cd` before an in-place edit;
+  - a copyleft URL fetched by `git clone`.
+
+  Each hole closed had added a rule and an amendment. The guards on how a file was edited
+  refused 39 commands in the transcripts, and refused harmless ones too.
+- **The hand-written checks had holes that no case showed.** `source.py` read 81 of
+  `point.rs`'s 715 lines, stopping at a `#[cfg(test)]` on a field, and missed a function
+  calling itself on its signature's line. Of the hand-written checks, only the shell ones
+  were run on planted cases.
+- **A fix to any file under `scripts/audit/` counted as a rule change and needed an ADR,**
+  a tool's bug fix among them.
+- **The same rule stood in two to four documents,** in about ten cases. Tools' manuals
+  stood among the rules.
+
+The review is in `out/inventory-checks.md`, `out/findings-checks.md` and
+`out/shape-proposal.md`, outside the repository's history.
+
+## Decision
+
+The owner decided (2026-11-19), each the proposal put:
+
+1. **D1. A guard stops only what cannot be undone after it,** and it lists what it allows,
+   not what it forbids:
+   - a push, only `git push origin main` and `git push origin v<version>`;
+   - skipping a hook, any option of a commit beginning `--no-v` or `-n`, and setting
+     `core.hooksPath` to anything but `scripts/hooks`, reading it passing;
+   - reading a forbidden source, by its path or its URL, a shell command's URL among them;
+   - writing into cargo's copies of other projects.
+
+   The pre-push hook pushes HEAD alone.
+2. **D2. How a file was edited is not guarded.** The guards on `sed -i`, inline
+   interpreters, redirections and `tee` go; what was written is read in the diff by the
+   gate and review. `edit_all.py` stays as a tool. The guard on `time` stays, since how a
+   time was taken leaves no trace.
+3. **D3. The gate is three stages:**
+   - **commit**, the hooks: the staged change and the message;
+   - **push**, the pre-push hook: the whole gate, betterleaks over the commits not yet
+     pushed, the tests' limit judged on their CPU time;
+   - **version**, before a version is set: the history whole, the fuzz round and the
+     input boundary's review, its probe kept in the repository.
+4. **D4. The rule documents are rewritten, each fact in one place:**
+   - AGENTS.md: precedence, sources and principles, with precedence between the phase
+     documents;
+   - CODING.md and TESTING.md: their rules, each naming what holds it;
+   - PROCESS.md in place of PLANNING.md: units, plans, spikes and retrospectives as
+     principles;
+   - `docs/templates/`: a plan's, a spike report's, a retrospective's and a version's
+     checklists;
+   - AUDITING.md: the gate's stages and one line for each script;
+   - each tool: its use, in its docstring.
+5. **D5. Rules and tools are apart.**
+   - **A rule** needs the owner and an ADR: the documents, the lint and scanner
+     configuration, and what a guard allows.
+   - **A check's code** changes without one while what it holds does not change, its
+     known-answer cases passing.
+   - **A tool** is code like any other, its self-test passing.
+   - Every hand-written check has known-answer cases.
+6. **D6. A rule enforced by nothing goes one of three ways:**
+   - **Checked by a machine**, where that is cheap:
+     - a time's load lines in a report;
+     - a test's break named in its commit;
+     - a version's tag;
+     - scripts outside `scripts/`;
+     - commits kept apart;
+     - a test removed or ignored.
+   - **A checklist's line**: a plan's items, halved, and a retrospective's record.
+   - **The human's check, named as such**: approval, and reading within S1.
+7. **D7. The ADRs most amended, 0004, 0022, 0023 and 0024, are superseded** by records of
+   the rules as they then stand. Later decisions rewrite the ADR on their topic rather than
+   add amendments.
+
+The owner's working agreement, that files are edited by the Write and Edit tools or
+`edit_all.py`, is the owner's to keep or drop; this record does not change it.
+
+## Consequences
+
+- **The work is done in units of its own** before M4b, which waits. They are listed in
+  ROADMAP.md §1, and estimated at 8 to 11 units, by M4a's pace of about an hour a unit,
+  not measured.
+- **The fixes made during the review are redone in the new shape,** not committed as they
+  stood (kept in `git stash`):
+  - `source.py`'s cut at a test module;
+  - its calls on a signature's line;
+  - the guards' heredoc order, `tee`, `--no-verify` on a push, reading `core.hooksPath`
+    and URLs;
+  - the pre-push hook's refs.
+- **Not measured, and so not claimed:**
+  - the push stage's time without the history scan;
+  - the tests' CPU time against their limit;
+  - the length of the documents rewritten.

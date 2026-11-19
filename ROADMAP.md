@@ -9,18 +9,22 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the retrospective before M4b's implementation (2026-11-19), its five units
-  having recorded nothing: the pre-push hook keeps the gate's whole output (ADR-0021); a
-  probe or spike built as a workspace of its own takes the repository's toolchain, lock and
-  profiles, and is timed by `timed.py` (ADR-0023); `claude_guard.py` stops text written by
-  hand redirected into the repository (ADR-0022), each the owner's choice. No code changed
-  since 0.6.0, so nothing was refactored; brodo's record holds. Proposed and open: the input
-  boundary's probe kept in the repository, its place to be put to the human with the gate
-  run on a copy.
+- **Done**: the checks reviewed as a whole and their new shape decided by the owner
+  (ADR-0039, 2026-11-19): guards stop only what cannot be undone, listing what they allow;
+  how a file was edited is not guarded; the gate in three stages, commit, push and
+  version; the rule documents rewritten, each fact once, a plan's items as checklists;
+  rules apart from tools, every hand-written check with known-answer cases; the ADRs most
+  amended superseded. The fixes made during the review are kept in `git stash`, to be
+  redone in that shape. The input boundary's probe goes into the version stage (D3).
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  M4b, a mesh named by faces (§2), each unit's plan approved by the owner before it
-  starts (the owner,
+  ADR-0039's reorganisation, each unit planned and approved on its own, estimated at 8 to
+  11 units, not measured: the documents' skeleton, PROCESS.md and `docs/templates/`; the
+  guards as lists of what they allow, those on editing removed; the gate's three stages,
+  the tests' limit on CPU time; known-answer cases for each hand-written check, the fixes
+  kept in `git stash` among them; the documents rewritten; the ADRs superseded and a
+  retrospective. Then M4b, a mesh named by faces (§2), each unit's plan approved by the
+  owner before it starts (the owner,
   2026-11-18); then a review of the whole, code, documents and rules, which
   goes past the review's items to a verification of the project of its own, its method
   planned and approved first (the owner, 2026-11-09). It takes in: the 37 pairings of an
@@ -91,7 +95,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 

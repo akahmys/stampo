@@ -67,3 +67,4 @@ A record is `Proposed` until the human accepts it.
 | [0036](0036-a-shell-is-hollowed-by-the-distance-to-its-mesh.md) | A shell is hollowed by the distance to its mesh |
 | [0037](0037-a-curve-through-points-is-interpolated-at-chord-length.md) | A curve through points is interpolated at chord length, a law at its abscissae |
 | [0038](0038-a-mesh-triangle-is-named-by-the-face-deciding-its-edge.md) | A mesh's triangle is named by the face deciding its edge's crossing |
+| [0039](0039-guards-stop-what-cannot-be-undone-and-checks-read-what-was-written.md) | Guards stop what cannot be undone, and checks read what was written |
