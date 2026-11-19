@@ -9,18 +9,18 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q19 answered by its spike and ADR-0038 (2026-11-19): a mesh's triangle is
-  named by the face deciding the crossing on its quad's edge (R1), whose largest error in a
-  face's area, 9.4652e-2 at a voxel of 0.5 and 4.4124e-2 at 0.25, was the smallest of three
-  rules; a face has one name, the SDF's, in the mesh, Hermite data and the STEP, which
-  `stampino-brep` writes in place of `n<node>/c<j>/f<k>`, the owner's choice. M4b set for
-  it, closed by 0.7.0. Proposed and open: the input
+- **Done**: the retrospective before M4b's implementation (2026-11-19), its five units
+  having recorded nothing: the pre-push hook keeps the gate's whole output (ADR-0021); a
+  probe or spike built as a workspace of its own takes the repository's toolchain, lock and
+  profiles, and is timed by `timed.py` (ADR-0023); `claude_guard.py` stops text written by
+  hand redirected into the repository (ADR-0022), each the owner's choice. No code changed
+  since 0.6.0, so nothing was refactored; brodo's record holds. Proposed and open: the input
   boundary's probe kept in the repository, its place to be put to the human with the gate
   run on a copy.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  the retrospective (PLANNING.md §7), its count of units at 5; then M4b, a mesh named by
-  faces (§2), each unit's plan approved by the owner before it starts (the owner,
+  M4b, a mesh named by faces (§2), each unit's plan approved by the owner before it
+  starts (the owner,
   2026-11-18); then a review of the whole, code, documents and rules, which
   goes past the review's items to a verification of the project of its own, its method
   planned and approved first (the owner, 2026-11-09). It takes in: the 37 pairings of an
@@ -91,7 +91,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
