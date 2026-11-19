@@ -2,8 +2,17 @@
 # The gate (AUDITING.md). Runs every mechanical check on CODING.md and TESTING.md, then the
 # tests, and ends `=== AUDIT PASSED ===` or `=== AUDIT FAILED ===`. Each step is one
 # `echo "[...]"` line, so the step list in AUDITING.md can be derived from this file.
+#
+#   verify_compliance.sh             the push stage: the history read from origin/main on
+#   verify_compliance.sh --version   the version stage: the whole history (ADR-0039 D3)
 set -u
 cd "$(dirname "$0")/../.." || exit 1
+
+case "${1:-}" in
+    "") STAGE=push ;;
+    --version) STAGE=version ;;
+    *) echo "usage: verify_compliance.sh [--version]"; exit 2 ;;
+esac
 
 # A neutral environment. An empty RUSTFLAGS overrides `rustflags` in any cargo
 # configuration, the user's included, which could otherwise switch a lint off (Rule 19).
@@ -172,10 +181,19 @@ else
             || fail "a file, branch or tag name: run 'git ls-files' through betterleaks -c $config"
     done
     if git rev-parse --verify -q HEAD >/dev/null; then
-        # The history too: a commit made with --no-verify skipped the hooks.
-        leaks .betterleaks.toml git . || fail "a secret or a path outside the project in the history"
-        leaks "$PERSONAL" git . || fail "personal data in the history"
-        if ! authored=$(git log --format='%an%n%ae%n%cn%n%ce%n%B'); then
+        # The history too: a commit made with --no-verify skipped the hooks. At a push,
+        # the commits not yet on origin/main, those pushed having passed it; at a version,
+        # or with no origin/main, the whole history (ADR-0039 D3).
+        range=()
+        if [ "$STAGE" = push ] && git rev-parse --verify -q origin/main >/dev/null; then
+            range=(origin/main..HEAD)
+        fi
+        echo "  the history read: ${range[*]:-all of it}"
+        leaks .betterleaks.toml git . ${range[@]+--log-opts="${range[*]}"} \
+            || fail "a secret or a path outside the project in the history"
+        leaks "$PERSONAL" git . ${range[@]+--log-opts="${range[*]}"} \
+            || fail "personal data in the history"
+        if ! authored=$(git log --format='%an%n%ae%n%cn%n%ce%n%B' ${range[@]+"${range[@]}"}); then
             fail "git log did not run, so no commit message was checked"
         else
             leaks "$PERSONAL" stdin <<<"$authored" || fail "personal data in a commit message or author"
@@ -202,32 +220,8 @@ python3 scripts/audit/retrospective.py || ERROR=1
 echo "[PLANNING §6] A spike's report quotes only figures its output prints..."
 python3 scripts/audit/reports.py || ERROR=1
 
-echo "[Gate] cargo test --workspace, at most 2 GB held..."
-# /usr/bin/time -l writes its report to its own standard error, the tests' output kept apart.
-held_log=$(mktemp)
-# Built first, unmeasured, so that the memory read below is the tests', not rustc's: a
-# clean build alone held 1.73 GB (2026-11-04, ADR-0004).
-cargo test --workspace --no-run --quiet >/dev/null 2>&1
-# TESTING.md §4: the tests' times are judged on a machine whose 1-minute load is under 6,
-# waited for an hour at most; past that the gate fails, the times not judged.
-if ! python3 scripts/audit/timed.py --settle; then
-    fail "the load stayed at 6 or past for an hour: the tests' times not judged (TESTING.md §4)"
-elif out=$(/usr/bin/time -l sh -c 'cargo test --workspace --quiet 2>&1' 2>"$held_log"); then
-    echo "  PASS ($(grep -oE 'test result: ok\. [0-9]+ passed' <<<"$out" \
-        | awk '{s += $4} END {print s + 0}') tests)"
-    # TESTING.md §4: a test binary slower than this, in debug, calls for refactoring.
-    slow=$(grep -oE 'finished in [0-9.]+s' <<<"$out" | awk '$3 + 0 > 10 {print $3}')
-    if [ -n "$slow" ]; then
-        echo "  test binaries over 10 s: $(echo $slow)"; fail "a test binary over 10 s (TESTING.md §4)"
-    fi
-    # TESTING.md §4: the largest resident memory a test process held, in GB of 10^9 bytes.
-    held=$(awk '/maximum resident set size/ {printf "%.2f", $1 / 1e9}' "$held_log")
-    if [ -z "$held" ]; then fail "the tests' memory was not read (TESTING.md §4)"
-    elif awk -v h="$held" 'BEGIN {exit !(h > 2)}'; then
-        fail "the tests held $held GB, past 2 GB (TESTING.md §4)"
-    else echo "  held $held GB at most"; fi
-else echo "$out" | grep -E "^test .* FAILED|^error|panicked" | head -20; fail "cargo test"; fi
-rm -f "$held_log"
+echo "[Gate] The tests, each binary at most 80 s of CPU and 2 GB held..."
+python3 scripts/audit/tests.py || ERROR=1
 
 if [ $ERROR -ne 0 ]; then echo "=== AUDIT FAILED ==="; exit 1; fi
 echo "=== AUDIT PASSED ==="

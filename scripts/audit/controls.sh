@@ -121,6 +121,17 @@ for repo in leaky tidy-text; do
 done
 expect 1 "a path outside the project in the history" leaks "$config" git "$PLANT/leaky"
 expect 0 "a history with no leak" leaks "$config" git "$PLANT/tidy-text"
+# The push stage reads a range of the history (ADR-0039 D3): a leak in the range is found,
+# one before it is not, so that a range that reads nothing does not pass.
+plant tidy-text/b.txt "see $probe"
+plant leaky/b.txt 'nothing to see'
+for repo in leaky tidy-text; do
+    git -C "$PLANT/$repo" add -A && git -C "$PLANT/$repo" -c user.name=control \
+        -c user.email=control@example.com commit -q -m second \
+        || { echo "  FAIL: git did not commit the $repo case's second commit"; FAILED=1; }
+done
+expect 1 "a leak in the range read" leaks "$config" git "$PLANT/tidy-text" --log-opts=HEAD~1..HEAD
+expect 0 "a leak before the range read" leaks "$config" git "$PLANT/leaky" --log-opts=HEAD~1..HEAD
 
 if [ $FAILED -ne 0 ]; then exit 1; fi
 echo "  PASS ($COUNT cases)"

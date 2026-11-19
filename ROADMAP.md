@@ -9,16 +9,16 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: ADR-0039's second unit (2026-11-20): `claude_guard.py` names what it allows,
-  a push only as `git push origin main` or `git push origin v<version>`, `core.hooksPath`
-  only installed or read, and no longer guards how a file is edited; a URL in a shell
-  command is checked against `COPYLEFT`; the pre-push hook refuses a ref that is not HEAD.
-  `source.py`'s fixes stay in `git stash`, for the unit of known-answer cases.
+- **Done**: ADR-0039's third unit (2026-11-20): the gate in stages, `--version` reading
+  the whole history and a push the commits not on `origin/main`; `tests.py` runs each
+  test binary on its own and judges it on its CPU time, at most 80 s, and its memory, the
+  wait for a quiet machine gone. The fuzz round and the input boundary's probe are left
+  to a unit of their own; `source.py`'s fixes stay in `git stash`.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
   ADR-0039's reorganisation, each unit planned and approved on its own, estimated at 8 to
-  11 units, not measured: the gate's three stages,
-  the tests' limit on CPU time; known-answer cases for each hand-written check, the fixes
+  11 units, not measured: the version stage's fuzz round and input boundary probe;
+  known-answer cases for each hand-written check, the fixes
   kept in `git stash` among them; the documents rewritten; the ADRs superseded and a
   retrospective. Then M4b, a mesh named by faces (§2), each unit's plan approved by the
   owner before it starts (the owner,
@@ -92,7 +92,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 

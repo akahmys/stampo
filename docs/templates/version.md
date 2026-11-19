@@ -11,5 +11,6 @@ here, not restated.
    version, or "Nothing breaks a user" with what was added.
 6. [ ] **brodo's record** in ROADMAP.md §1 against its tags and crates.io.
 7. [ ] **The version** raised as TESTING.md V1 and V2 say, ROADMAP.md §5's row added (V3),
-   the commit passing the gate and tagged `v` + the version (V4), the tag pushed with
+   the commit passing the gate's version stage (`verify_compliance.sh --version`,
+   TESTING.md §4) and tagged `v` + the version (V4), the tag pushed with
    `git push origin <tag>`.

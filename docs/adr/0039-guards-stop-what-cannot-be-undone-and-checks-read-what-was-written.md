@@ -136,6 +136,19 @@ The owner's working agreement, that files are edited by the Write and Edit tools
 
     The owner's working agreement on how files are edited stays, the owner's choice; no
     check holds it.
+  - D3's push and version stages (2026-11-20), the owner choosing each as proposed:
+    - `tests.py` runs each test binary on its own, the doctests as one, and judges each on
+      its CPU time, at most 80 s on this machine's ten cores, and its memory, at most
+      2 GB, with 6 known-answer cases; the wait for a load under 6 and `timed.py
+      --settle` go. Run on their own (`cputimes.py`, a scratch script), the slowest
+      binary, scroll, took 47.7 to 56.2 s of CPU and 5.2 to 6.1 s of wall time quiet,
+      and 49.8 to 50.2 s of CPU and 10.4 to 10.5 s of wall time with a second run beside
+      it, a load of 12.17 at the end, made so on purpose and not a quiet machine
+      (2026-11-20);
+    - the history is read by betterleaks from `origin/main` on at a push, whole with
+      `--version` or no `origin/main`;
+    - the fuzz round and the input boundary's probe are left to a unit of their own,
+      before the next version.
 - **The work is done in units of its own** before M4b, which waits. They are listed in
   ROADMAP.md §1, and estimated at 8 to 11 units, by M4a's pace of about an hour a unit,
   not measured.
@@ -145,6 +158,4 @@ The owner's working agreement, that files are edited by the Write and Edit tools
   - its calls on a signature's line;
   - the guards' and the pre-push hook's, redone in the second unit.
 - **Not measured, and so not claimed:**
-  - the push stage's time without the history scan;
-  - the tests' CPU time against their limit;
   - the length of the documents rewritten.

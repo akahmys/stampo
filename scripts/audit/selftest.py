@@ -417,7 +417,7 @@ def retrospective_cases() -> list:
     return failures
 
 
-TIMED_CASES = 13
+TIMED_CASES = 9
 
 
 def timed_cases() -> list:
@@ -440,17 +440,6 @@ def timed_cases() -> list:
                          ((1.0, 4.0, 1.0), False)]:
         if (timed.problem(loads) is None) != quiet:
             failures.append(f"timed: loads {loads} taken as {'not ' if quiet else ''}quiet")
-    # The gate's wait before its tests' times (TESTING.md §4): the 1-minute load alone.
-    for loads, settled in [((5.99, 9.0, 9.0), True), ((6.0, 1.0, 1.0), False)]:
-        if (timed.busy(loads) is None) != settled:
-            failures.append(f"timed: loads {loads} taken as {'not ' if settled else ''}settled")
-    looks = iter([(7.0, 1.0, 1.0), (3.0, 9.0, 9.0)])
-    slept = []
-    if not timed.wait(loads=lambda: next(looks), sleep=slept.append, why=timed.busy) \
-            or len(slept) != 1:
-        failures.append(f"timed: settling at the second look slept {len(slept)} times")
-    if timed.wait(loads=lambda: (6.0, 1.0, 1.0), sleep=lambda _: None, most=3, why=timed.busy):
-        failures.append("timed: settling on a machine never under 6 did not give up")
     with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stderr(io.StringIO()):
         for loads, status, ran in [((9.0, 9.0, 9.0), 2, False), ((0.1, 0.1, 0.1), 0, True)]:
             mark = Path(tmp) / f"ran{loads[0]}"
@@ -500,13 +489,42 @@ def sections_cases() -> list:
     return failures
 
 
+TESTS_CASES = 6
+
+
+def tests_cases() -> list:
+    """`tests.py`'s judgement (TESTING.md §4) on runs with a known answer: a run that
+    passes, one that fails, and each limit just under and just past."""
+    sys.path.insert(0, str(ROOT / "scripts" / "audit"))
+    import tests  # noqa: E402
+
+    ok = "test result: ok. 3 passed; 0 failed"
+    cases = [
+        (tests.Run("a", 0, 1.0, 10**8, ok), 0),
+        (tests.Run("b", 101, 1.0, 10**8, "test x ... FAILED\ntest x ... FAILED"), 1),
+        (tests.Run("c", 0, tests.CPU_LIMIT, 10**8, ok), 0),
+        (tests.Run("d", 0, tests.CPU_LIMIT + 0.1, 10**8, ok), 1),
+        (tests.Run("e", 0, 1.0, int(tests.MEMORY_LIMIT * 1e9), ok), 0),
+        (tests.Run("f", 0, 1.0, int(tests.MEMORY_LIMIT * 1e9) + 1, ok), 1),
+    ]
+    failures = []
+    for run, expected in cases:
+        found, passed = tests.judged([run])
+        if len(found) != expected:
+            failures.append(f"tests: run {run.label} gave {len(found)} failures, not {expected}")
+    _, passed = tests.judged([run for run, _ in cases])
+    if passed != 15:
+        failures.append(f"tests: counted {passed} tests passed, not 15")
+    return failures
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         listing = Path(tmp) / "forbidden-sources"
         listing.write_text("# a comment\n" + LISTED + "\n")
         failures = guard_cases(listing) + list_cases(listing, Path(tmp)) + scan_cases(Path(tmp))
     pushes = claude_guard_cases() + commit_msg_cases() + edit_all_cases() + break_once_cases() \
-        + timed_cases() + retrospective_cases() + sections_cases()
+        + timed_cases() + retrospective_cases() + sections_cases() + tests_cases()
     if failures or pushes:
         print("\n".join(f"  FAIL: provenance_guard: {f}" for f in failures))
         print("\n".join(f"  FAIL: {f}" for f in pushes))
@@ -514,7 +532,7 @@ def main() -> int:
     total = len(local_cases()) + len(copyleft_cases()) + LIST_CASES
     print(f"  PASS ({total} cases, {len(claude_guard_list())} for claude_guard, {COMMIT_MSG_CASES} for commit_msg_check, "
           f"{EDIT_ALL_CASES} for edit_all, {BREAK_ONCE_CASES} for break_once, {TIMED_CASES} for timed, "
-          f"{RETROSPECTIVE_CASES} for retrospective, {SECTIONS_CASES} for documents' sections)")
+          f"{RETROSPECTIVE_CASES} for retrospective, {SECTIONS_CASES} for documents' sections, {TESTS_CASES} for tests)")
     return 0
 
 
