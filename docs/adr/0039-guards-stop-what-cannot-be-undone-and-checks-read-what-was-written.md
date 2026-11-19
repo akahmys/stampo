@@ -96,6 +96,10 @@ The owner's working agreement, that files are edited by the Write and Edit tools
 
 ## Consequences
 
+- **Done so far:**
+  - `documents.py` finds a `<DOCUMENT>.md §N` naming no section of the document, outside
+    the ADRs and spikes, records of their day, with 4 known-answer cases; at b8c9dba it
+    found none of 226 references (2026-11-19).
 - **The work is done in units of its own** before M4b, which waits. They are listed in
   ROADMAP.md §1, and estimated at 8 to 11 units, by M4a's pace of about an hour a unit,
   not measured.

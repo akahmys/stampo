@@ -10,6 +10,9 @@
    both directions, and every record carries a Status and a Date, its Status not `Accepted`
    once it holds an amendment.
 5. No CLAUDE.md: Claude Code reads AGENTS.md only while none of these exists.
+6. Sections: every `<DOCUMENT>.md §N` names a numbered section the document has, outside
+   `docs/adr/` and `spikes/`, records of their day whose sections may since have moved
+   (ADR-0039).
 """
 
 import re
@@ -23,6 +26,11 @@ PRESENT_TENSE = ["ARCHITECTURE.md", "AGENTS.md"]
 DATE = re.compile(r"\b20\d\d-\d\d-\d\d\b")
 PAST = re.compile(r"\b(was|were|had|used to|became|no longer|turned out)\b")
 LINK = re.compile(r"\]\(([^)#:\s][^)\s#]*)(#[^)]*)?\)")
+# The documents whose numbered sections are named, and a heading numbering one.
+NUMBERED = ["AGENTS", "PLANNING", "CODING", "TESTING", "AUDITING", "ARCHITECTURE", "ROADMAP"]
+REFERENCE = re.compile(r"\b(" + "|".join(NUMBERED) + r")(?:\.md)? §\s?(\d+(?:\.\d+)?)")
+HEADING = re.compile(r"^#{2,3} (\d+(?:\.\d+)?)\.? ", re.MULTILINE)
+RECORDS = ("docs/adr/", "spikes/")
 
 
 def walk() -> list[Path]:
@@ -90,6 +98,24 @@ def adr_index() -> list[str]:
     return out
 
 
+def sections(paths: list[Path], root: Path = ROOT) -> list[str]:
+    """`file:line` for each `<DOCUMENT>.md §N` naming a section its document lacks."""
+    numbered = {}
+    for name in NUMBERED:
+        document = root / f"{name}.md"
+        numbered[name] = set(HEADING.findall(document.read_text())) if document.exists() else set()
+    out = []
+    for path in paths:
+        relative = path.relative_to(root).as_posix()
+        if relative.startswith(RECORDS):
+            continue
+        for number, line in enumerate(path.read_text(errors="replace").split("\n"), 1):
+            for name, section in REFERENCE.findall(line):
+                if section not in numbered[name]:
+                    out.append(f"  {relative}:{number}: {name}.md §{section} is no section of it")
+    return out
+
+
 def instruction_files() -> list[str]:
     names = ["CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md"]
     return [f"  {n} exists; Claude Code would stop reading AGENTS.md" for n in names
@@ -105,6 +131,7 @@ def main() -> int:
         ("links", lambda: links(paths)),
         ("ADR index", adr_index),
         ("instruction files", instruction_files),
+        ("sections", lambda: sections(paths)),
     )
     for label, check in checks:
         found = check()

@@ -464,13 +464,45 @@ def timed_cases() -> list:
     return failures
 
 
+SECTIONS_CASES = 4
+
+
+def sections_cases() -> list:
+    """`documents.py`'s section check (ADR-0039) on a tree with a known answer: a reference
+    to a section the document has passes, one to a section it lacks is found, one in an
+    ADR or a spike, a record of its day, passes, and a subsection counts."""
+    sys.path.insert(0, str(ROOT / "scripts" / "audit"))
+    import documents  # noqa: E402
+
+    # Built at run time: written out, a reference to a section PLANNING.md lacks would
+    # fail the check on this file.
+    cite = "PLANNING" + ".md \u00a7"
+    cases = [
+        ("notes.md", f"As {cite}1 says.", False),
+        ("notes.md", f"As {cite}9 says.", True),
+        ("docs/adr/0001-x.md", f"As {cite}9 said.", False),
+        ("notes.md", f"As {cite}1.2 and {cite}1 say.", False),
+    ]
+    failures = []
+    for name, text, found in cases:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "PLANNING.md").write_text("# Planning\n\n## 1. Units\n\n### 1.2 Ends\n")
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).write_text(text + "\n")
+            got = documents.sections([root / name], root)
+            if bool(got) != found:
+                failures.append(f"documents: sections in {name} {text!r} gave {got}")
+    return failures
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         listing = Path(tmp) / "forbidden-sources"
         listing.write_text("# a comment\n" + LISTED + "\n")
         failures = guard_cases(listing) + list_cases(listing, Path(tmp)) + scan_cases(Path(tmp))
     pushes = claude_guard_cases() + commit_msg_cases() + edit_all_cases() + break_once_cases() \
-        + timed_cases() + retrospective_cases()
+        + timed_cases() + retrospective_cases() + sections_cases()
     if failures or pushes:
         print("\n".join(f"  FAIL: provenance_guard: {f}" for f in failures))
         print("\n".join(f"  FAIL: {f}" for f in pushes))
@@ -478,7 +510,7 @@ def main() -> int:
     total = len(local_cases()) + len(copyleft_cases()) + LIST_CASES
     print(f"  PASS ({total} cases, {CLAUDE_GUARD_CASES} for claude_guard, {COMMIT_MSG_CASES} for commit_msg_check, "
           f"{EDIT_ALL_CASES} for edit_all, {BREAK_ONCE_CASES} for break_once, {TIMED_CASES} for timed, "
-          f"{RETROSPECTIVE_CASES} for retrospective)")
+          f"{RETROSPECTIVE_CASES} for retrospective, {SECTIONS_CASES} for documents' sections)")
     return 0
 
 
