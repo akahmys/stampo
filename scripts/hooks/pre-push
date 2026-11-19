@@ -7,8 +7,12 @@ if [ -n "$(git status --porcelain)" ]; then
     echo "pre-push: the working tree has changes not committed; commit or stash them first." >&2
     exit 1
 fi
-last=$(./scripts/audit/verify_compliance.sh 2>&1 | tail -n 1)
+# The gate's whole output is kept, so that a refusal can be explained (ADR-0021).
+mkdir -p out
+log=out/pre-push.log
+./scripts/audit/verify_compliance.sh > "$log" 2>&1
+last=$(tail -n 1 "$log")
 if [ "$last" != "=== AUDIT PASSED ===" ]; then
-    echo "pre-push: the gate did not pass (its last line: $last); nothing is pushed." >&2
+    echo "pre-push: the gate did not pass (its last line: $last); its whole output is in $log; nothing is pushed." >&2
     exit 1
 fi

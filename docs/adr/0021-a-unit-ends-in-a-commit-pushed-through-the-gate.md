@@ -1,6 +1,6 @@
 # ADR-0021: A unit ends in a commit, pushed through the gate
 
-- **Status**: Accepted
+- **Status**: Amended
 - **Date**: 2026-10-24
 
 ## Context
@@ -35,3 +35,11 @@ The human decided:
 A push takes as long as the gate. `claude_guard.py`'s cases are in the audit's self-test,
 so a pattern that stops matching fails the audit. A commit made while the gate fails, as
 the one landing a check that the work so far fails, is not pushed until the gate passes.
+
+## Amendment (2026-11-19, the retrospective before M4b's implementation)
+
+A push of dc460ec was refused by the pre-push hook, the gate's last line
+`=== AUDIT FAILED ===`, and the hook kept nothing else: the gate run by hand on the same
+commit passed, and the push made again went through, the cause unknown. The human decided
+that the hook writes the gate's whole output to `out/pre-push.log`, which git ignores, and
+names it in its refusal, held by the hook.
