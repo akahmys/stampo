@@ -187,14 +187,18 @@ Never guess at an implementation, a schema, an API, or a library's behaviour.
 7. **Compare results as numbers** (by bits, or within a tolerance), never as text: how a
    number is printed differs between languages and formats.
 8. **Measure what a run holds.** A spike's or a probe's run records its time and its
-   largest resident memory (`/usr/bin/time -l`), and one that may pass a minute or 2 GB is
-   run first on a smaller case (ADR-0023). Enforced by `scripts/audit/break_once.py` for a
-   break, which fails a run past its spec's memory, 2 GB by default (ADR-0022), and
-   otherwise by **nothing**.
+   largest resident memory by `scripts/audit/timed.py`, which runs it under
+   `/usr/bin/time -l` on a quiet machine (TESTING.md T13), and one that may pass a minute
+   or 2 GB is run first on a smaller case (ADR-0023). Enforced by
+   `scripts/audit/break_once.py` for a break, which fails a run past its spec's memory,
+   2 GB by default (ADR-0022), and otherwise by **nothing**.
 9. **Copy the whole tree.** A spike or a probe that works on a copy of the workspace takes
    every committed file, `git archive HEAD | tar -x -C <dir>`, never directories chosen by
-   hand, and a copied file it damages is copied again, not rebuilt (ADR-0023). Enforced by
-   **nothing**.
+   hand, and a copied file it damages is copied again, not rebuilt (ADR-0023). One built
+   as a workspace of its own, outside the repository's, takes the repository's build at
+   `HEAD`: its `rust-toolchain.toml`, its `Cargo.lock` as the start of its own, and its
+   `Cargo.toml`'s `[profile.*]` sections, so that what it times and builds is what the
+   repository's code does (ADR-0023). Enforced by **nothing**.
 10. **Keep what a program or library showed in one place.** What running a program or a
     library from outside the repository showed of its behaviour, past its own
     documentation, is written in `docs/tools/<name>.md`

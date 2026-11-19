@@ -387,3 +387,15 @@ The human decided (2026-11-19):
 
 Both are held by nothing. The whole gate, run on a copy of the tree at cb50454 with the
 change applied, passed (2026-11-19).
+
+## Amendment (2026-11-19, the retrospective before M4b's implementation)
+
+Three probes and spikes built as workspaces of their own were built again: M4a's
+acceptance probe, built without the repository's dev profile, took 19.4 s to evaluate
+where 1.5 s was its time with it; Q19's probe, without its `rust-toolchain.toml`, did not
+build on rustc 1.97; and Q19's spike, its `Cargo.lock` taken from Q18's, built with another
+`serde_json` than the workspace's. PLANNING.md §6 item 8 also named `/usr/bin/time -l` for
+a spike's time, which `claude_guard.py` blocks for `scripts/audit/timed.py` (TESTING.md
+T13). The human decided that such a workspace takes the repository's build at `HEAD`, its
+toolchain, its `Cargo.lock` as the start of its own and its profiles (PLANNING.md §6 item
+9), held by nothing, and that item 8 names `timed.py`.
