@@ -45,7 +45,7 @@ grep -E '^echo "\[' scripts/audit/verify_compliance.sh
 | `scripts/hooks/provenance_guard.py --check`: the local list of forbidden sources exists and names a project, and no text file or commit message names one | S2 |
 | `scripts/audit/provenance.py`: every source file has its row in PROVENANCE.md | S3 |
 | hooks installed; betterleaks over the tree and the history, personal rules, `scripts/audit/paths.py` | 14 |
-| `scripts/audit/selftest.py`: the provenance guard fed cases it must block and cases it must pass, and the rule its message names; the scan for listed names; `claude_guard.py`'s cases; `edit_all.py`'s and `break_once.py`'s, in a scratch tree; `timed.py`'s, its loads given; `retrospective.py`'s, its texts given | S1, S2, ADR-0021, ADR-0022, T13 |
+| `scripts/audit/selftest.py`: the provenance guard fed cases it must block and cases it must pass, and the rule its message names; the scan for listed names; `claude_guard.py`'s cases; `edit_all.py`'s and `break_once.py`'s, in a scratch tree; `timed.py`'s, its loads given; `retrospective.py`'s, its texts given | S1, S2, ADR-0021, ADR-0039, T13 |
 | `scripts/audit/controls.sh`: each check of `scripts/audit/checks.sh`, the ones that run a tool (grep, find, `cargo tree`, `cargo deny`, clippy, betterleaks), run on planted cases it must find, must pass, and, where it can, its tool failing, which must not pass | ADR-0003 |
 | `scripts/audit/retrospective.py`: ROADMAP.md §1's lines and units since the last retrospective, at most 5 each; its Done entry, one unit's, chaining none (`Before it,`) and at most 20 lines | PLANNING.md §1, §7 |
 | `scripts/audit/reports.py`: every decimal number in a spike's REPORT.md is printed in its OUTPUT.txt, but for the spikes `project.py` lists as written before | PLANNING.md §6 |
@@ -91,19 +91,22 @@ break the rule once and watch the step fail (TESTING.md T3). A test's breaks run
 
 **Getting round the hooks.** The audit fails while `core.hooksPath` is not `scripts/hooks`.
 In Claude Code, [`.claude/settings.json`](.claude/settings.json) runs
-`scripts/hooks/claude_guard.py` before every shell command, which blocks skipping the
-hooks, a change to `core.hooksPath`, and a push that rewrites or deletes the remote's
-history (ADR-0021). A command written another way can pass the guard; the history scan is
-the backstop. `scripts/hooks/pre-push` runs the gate before every push. The guard also
-blocks a shell command that writes under `.cargo/git/checkouts` or `.cargo/registry`,
-cargo's copies of other projects, a redirection to `/dev/null` not counted (ADR-0003), and an in-place edit (`sed -i`, `perl -i`) of
-a file in the repository, which goes through `scripts/audit/edit_all.py` (ADR-0022), an
-interpreter given its code in the command that writes a file, anywhere (ADR-0022), and a
-command run by `time` or `/usr/bin/time`, which goes through `scripts/audit/timed.py`
-(TESTING.md T13, ADR-0004), and text written by hand (`cat`, `echo`, `printf`) redirected
-into a file in the repository that git does not ignore (ADR-0022). The pre-push hook keeps
-the gate's whole output in
-`out/pre-push.log` (ADR-0021).
+`scripts/hooks/claude_guard.py` before every shell command. It stops only what cannot be
+undone after it, and names what it allows (ADR-0039):
+
+- a push only as `git push origin main` or `git push origin v<version>`;
+- no option of a commit, merge, rebase, cherry-pick, am or revert beginning `--no-v` or a
+  short one holding `n`;
+- `core.hooksPath` only installed as `scripts/hooks` or read;
+- no write under `.cargo/git/checkouts` or `.cargo/registry`, cargo's copies of other
+  projects, a redirection to `/dev/null` not counted (ADR-0003);
+- no command run by `time` or `/usr/bin/time`, which goes through `scripts/audit/timed.py`
+  (TESTING.md T13).
+
+How a file is edited is not guarded: what was written is read in the diff. A command
+inside quotes (`sh -c "…"`) or a variable is not seen by the guard; the history scan is
+the backstop. `scripts/hooks/pre-push` refuses a ref that is not HEAD, runs the gate, and
+keeps its whole output in `out/pre-push.log` (ADR-0021).
 
 **Forbidden sources.** The same file runs `scripts/hooks/provenance_guard.py` before every
 read, search and fetch, and every shell command. It blocks a path or URL naming a source
@@ -112,7 +115,7 @@ that it names no other project of the owner's; or one of the copyleft projects o
 project's field in the guard's `COPYLEFT` list (S1). It matches names only, so
 no directory on any machine is written into the repository; paths inside the repository
 pass. In a shell command it matches the local list only, since the shell also runs the
-listed tools. Its message names the rule that applies, S2 for the local list and S1 for
+listed tools, but in a URL, which the command fetches. Its message names the rule that applies, S2 for the local list and S1 for
 the rest. Nothing backs up the block on reading: what was read leaves no trace in the tree.
 What is written is checked: with `--check` it also fails when a text file or a commit
 message names a listed project, without printing the name.

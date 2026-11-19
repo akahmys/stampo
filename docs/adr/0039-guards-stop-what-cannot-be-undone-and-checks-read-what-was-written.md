@@ -121,6 +121,21 @@ The owner's working agreement, that files are edited by the Write and Edit tools
 
     Whether every item's sense survived is held by **nothing** but review. `version.md`
     names TESTING.md's rules and adds CHANGELOG.md's check, which no rule held.
+  - D1 and D2 (2026-11-20), the owner choosing each as proposed:
+    - a push passes only as `git push origin main` or `git push origin v<version>`,
+      redirections after it allowed, `-q` not; of 6854 shell commands in the session
+      records, the 52 now refused were all `git push` with `-q` or no refspec;
+    - `core.hooksPath` passes only installed as `scripts/hooks` or read, so that
+      `git -c core.hooksPath=… commit`, which passed, is refused;
+    - the guards on `sed -i`, inline interpreters, redirections and `tee` are removed,
+      248 of those commands passing that were refused;
+    - a command inside quotes or a variable is not seen, a limit accepted and written in
+      AUDITING.md §2;
+    - a URL in a shell command is checked against `COPYLEFT`, as WebFetch's is;
+    - the pre-push hook refuses a ref that is not HEAD, a tag peeled to its commit.
+
+    The owner's working agreement on how files are edited stays, the owner's choice; no
+    check holds it.
 - **The work is done in units of its own** before M4b, which waits. They are listed in
   ROADMAP.md §1, and estimated at 8 to 11 units, by M4a's pace of about an hour a unit,
   not measured.
@@ -128,9 +143,7 @@ The owner's working agreement, that files are edited by the Write and Edit tools
   stood (kept in `git stash`):
   - `source.py`'s cut at a test module;
   - its calls on a signature's line;
-  - the guards' heredoc order, `tee`, `--no-verify` on a push, reading `core.hooksPath`
-    and URLs;
-  - the pre-push hook's refs.
+  - the guards' and the pre-push hook's, redone in the second unit.
 - **Not measured, and so not claimed:**
   - the push stage's time without the history scan;
   - the tests' CPU time against their limit;

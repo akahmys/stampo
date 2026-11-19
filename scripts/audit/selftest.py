@@ -90,6 +90,10 @@ def copyleft_cases() -> list:
             (f"WebFetch {name} documentation", "WebFetch",
              {"url": "https://www." + name + ".org/documentation"}, PASSED, ""),
             (f"Bash run {name}", "Bash", {"command": name + " --version"}, PASSED, ""),
+            (f"Bash clone {name}", "Bash",
+             {"command": "git clone https://github.com/someone/" + name}, BLOCKED, "S1"),
+            (f"Bash fetch {name} documentation", "Bash",
+             {"command": "curl -s https://www." + name + ".org/documentation"}, PASSED, ""),
         ]
     return out
 
@@ -148,7 +152,6 @@ LIST_CASES = 5
 CLAUDE_GUARD = HOOKS / "claude_guard.py"
 
 
-CLAUDE_GUARD_CASES = 45
 COMMIT_MSG_CASES = 18
 
 
@@ -214,17 +217,39 @@ def commit_msg_cases() -> list:
 
 
 def claude_guard_cases() -> list:
-    """`claude_guard.py` (ADR-0003, ADR-0021) on commands with a known answer: a failure
+    """`claude_guard.py` (ADR-0003, ADR-0039) on commands with a known answer: a failure
     for each that it blocks or lets through wrongly."""
+    return run_claude_guard(claude_guard_list())
+
+
+def claude_guard_list() -> list:
+    # Pushes: the two forms allowed, redirections after them; anything else is blocked.
     cases = [
-        ("git push origin main", PASSED), ("git push -u origin main", PASSED),
-        ("git push origin v0.1.0", PASSED), ("echo git push --force", PASSED),
-        ("git push --force origin main", BLOCKED), ("git push -f", BLOCKED),
-        ("git push -uf origin main", BLOCKED), ("git push --force-with-lease", BLOCKED),
-        ("git push origin +main", BLOCKED), ("git push origin :main", BLOCKED),
-        ("git push --delete origin v1", BLOCKED), ("git push -d origin v1", BLOCKED),
-        ("git push --mirror", BLOCKED), ("git -C x push --force", BLOCKED),
-        ("git commit --no-verify -m x", BLOCKED),
+        ("git push origin main", PASSED), ("git push origin v0.1.0", PASSED),
+        ("git push origin main 2>&1 | tail -3", PASSED), ("git push origin v1.2.3 > out/p.log 2>&1", PASSED),
+        ("cd x && git push origin main", PASSED), ("echo git push --force", PASSED),
+        ("git stash push -m x -- a.rs", PASSED),
+        ("git push", BLOCKED), ("git push -q origin main", BLOCKED),
+        ("git push -u origin main", BLOCKED), ("git push origin main --no-veri", BLOCKED),
+        ("git push --force origin main", BLOCKED), ("git push origin +main", BLOCKED),
+        ("git push origin :main", BLOCKED), ("git push origin main v0.1.0", BLOCKED),
+        ("git push origin v1", BLOCKED), ("git push upstream main", BLOCKED),
+        ("git -C x push origin main", BLOCKED), ("git push origin ''", BLOCKED),
+    ]
+    # Skipping the commit hooks, shortened or not; other options beginning `--no-` pass.
+    cases += [
+        ("git commit --no-verify -m x", BLOCKED), ("git commit --no-veri -m x", BLOCKED),
+        ("git commit -nm x", BLOCKED), ("git merge --no-verify x", BLOCKED),
+        ("git commit -q --amend --no-edit", PASSED), ("git commit -qm x", PASSED),
+        ("git commit -q --no-gpg-sign -m x", PASSED),
+    ]
+    # core.hooksPath: installing the hooks and reading it pass; anything else is setting it.
+    cases += [
+        ("git config core.hooksPath scripts/hooks", PASSED), ("git config core.hooksPath", PASSED),
+        ("git config --get core.hooksPath", PASSED), ("git -C x config core.hooksPath", PASSED),
+        ("git config core.hooksPath /dev/null", BLOCKED),
+        ("git config --unset core.hooksPath", BLOCKED),
+        ("git -c core.hooksPath=x commit -m y", BLOCKED),
     ]
     # Writes under cargo's copies of other projects, built at run time (`HOME` + path).
     checkout = HOME + ".cargo/git/checkouts/x/src/lib.rs"
@@ -237,38 +262,13 @@ def claude_guard_cases() -> list:
         ("ls " + registry + " 2>/dev/null", PASSED), ("echo x >> " + registry, BLOCKED),
         ("head -1 " + registry + " > /dev/nullx", BLOCKED),
     ]
-    # In-place edits of the repository's files (ADR-0022), from its root; a scratch file
-    # outside it, built at run time.
-    outside = tempfile.gettempdir() + "/spec.json"
+    # How a file is edited is not guarded (ADR-0039 D2), nor is git named in a heredoc's body.
     cases += [
-        ("sed -i '' 's/a/b/' ROADMAP.md", BLOCKED), ("perl -pi -e 's/a/b/' AGENTS.md", BLOCKED),
-        ("cat x | sed -i.bak -e 's/a/b/' scripts/../ROADMAP.md", BLOCKED),
-        ("sed -n 1,5p ROADMAP.md", PASSED), ("sed -i '' 's/a/b/' " + outside, PASSED),
-        ("perl -ne 'print' ROADMAP.md", PASSED),
-    ]
-    # Inline interpreter code that writes a file (ADR-0022), wherever the file is; a script
-    # run from its file and inline code that only reads pass.
-    cases += [
-        ("python3 - <<'EOF'\np = 'ROADMAP.md'\nopen(p, 'w').write(open(p).read())\nEOF", BLOCKED),
-        ("python3 -c \"open('x', 'a').write('y')\"", BLOCKED),
-        ("python3 -I -c \"import pathlib; pathlib.Path('x').write_text('y')\"", BLOCKED),
-        ("perl -e 'open(my $f, \">\", \"x\")'", BLOCKED),
-        ("cd x && python3 <<'EOF'\nopen('y', mode='w')\nEOF", BLOCKED),
-        ("python3 -I - data.json <<'EOF'\nimport json, sys\nprint(json.load(open(sys.argv[1])))\nEOF", PASSED),
-        ("python3 scripts/audit/edit_all.py - <<'EOF'\n[('a.md', \"open(p, 'w')\", 'x')]\nEOF", PASSED),
-        ("python3 -c \"print(open('x').read())\"", PASSED),
-    ]
-    # Text written by hand and redirected into a file in the repository (ADR-0022); one into
-    # what git ignores, outside the repository, through a variable, to a descriptor, or within
-    # quotes or a heredoc's body, and a program's output, pass.
-    cases += [
-        ("cat >> ROADMAP.md <<'EOF'\nx\nEOF", BLOCKED), ("echo x > docs/adr/new.md", BLOCKED),
-        ("cd x && echo y >>AGENTS.md", BLOCKED), ("printf '%s' x 1> scripts/x.txt", BLOCKED),
-        ("cargo test > out/test.log 2>&1", PASSED), ("echo x > target/x", PASSED),
-        ("echo x > " + outside, PASSED), ("ls 2>/dev/null >&2", PASSED),
-        ("grep -c '>' ROADMAP.md", PASSED), ("cat > $S/spec.json <<'EOF'\n[]\nEOF", PASSED),
-        ("./scripts/audit/timed.py --wait ./run > spikes/x/OUTPUT.txt 2>&1", PASSED),
-        ("python3 x.py <<'EOF'\na > ROADMAP.md\nEOF", PASSED),
+        ("sed -i '' 's/a/b/' ROADMAP.md", PASSED), ("cat >> ROADMAP.md <<'EOF'\nx\nEOF", PASSED),
+        ("python3 -c \"open('x', 'a').write('y')\"", PASSED), ("echo x | tee AGENTS.md", PASSED),
+        ("cat > x.md <<'EOF'\ngit push --force\nEOF", PASSED),
+        ("cat <<'EOF' | sh\nx\nEOF\ngit push -f", BLOCKED),
+        ("cat > x <<'EOF' && git push -f\nx\nEOF", BLOCKED),
     ]
     # A time taken outside timed.py (TESTING.md T13); timed.py itself, and the word as data,
     # pass.
@@ -278,6 +278,10 @@ def claude_guard_cases() -> list:
         ("python3 scripts/audit/timed.py --wait cargo test", PASSED),
         ("grep -n time ROADMAP.md", PASSED),
     ]
+    return cases
+
+
+def run_claude_guard(cases: list) -> list:
     failures = []
     for command, expected in cases:
         call = json.dumps({"tool_input": {"command": command}})
@@ -508,7 +512,7 @@ def main() -> int:
         print("\n".join(f"  FAIL: {f}" for f in pushes))
         return 1
     total = len(local_cases()) + len(copyleft_cases()) + LIST_CASES
-    print(f"  PASS ({total} cases, {CLAUDE_GUARD_CASES} for claude_guard, {COMMIT_MSG_CASES} for commit_msg_check, "
+    print(f"  PASS ({total} cases, {len(claude_guard_list())} for claude_guard, {COMMIT_MSG_CASES} for commit_msg_check, "
           f"{EDIT_ALL_CASES} for edit_all, {BREAK_ONCE_CASES} for break_once, {TIMED_CASES} for timed, "
           f"{RETROSPECTIVE_CASES} for retrospective, {SECTIONS_CASES} for documents' sections)")
     return 0

@@ -9,15 +9,15 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: ADR-0039's first unit (2026-11-19): `documents.py` finds a reference to a
-  section a document lacks; PLANNING.md rewritten as its rules, 2863 words to 1521, its
-  procedures moved to four checklists in `docs/templates/`, a plan's twenty items as
-  eleven, none dropped, and the check of brodo's `HEAD` left to retrospectives and
-  versions. The fixes of the review stay in `git stash`.
+- **Done**: ADR-0039's second unit (2026-11-20): `claude_guard.py` names what it allows,
+  a push only as `git push origin main` or `git push origin v<version>`, `core.hooksPath`
+  only installed or read, and no longer guards how a file is edited; a URL in a shell
+  command is checked against `COPYLEFT`; the pre-push hook refuses a ref that is not HEAD.
+  `source.py`'s fixes stay in `git stash`, for the unit of known-answer cases.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
   ADR-0039's reorganisation, each unit planned and approved on its own, estimated at 8 to
-  11 units, not measured: the guards as lists of what they allow, those on editing removed; the gate's three stages,
+  11 units, not measured: the gate's three stages,
   the tests' limit on CPU time; known-answer cases for each hand-written check, the fixes
   kept in `git stash` among them; the documents rewritten; the ADRs superseded and a
   retrospective. Then M4b, a mesh named by faces (§2), each unit's plan approved by the
@@ -92,7 +92,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 

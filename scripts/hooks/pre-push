@@ -7,6 +7,17 @@ if [ -n "$(git status --porcelain)" ]; then
     echo "pre-push: the working tree has changes not committed; commit or stash them first." >&2
     exit 1
 fi
+# The gate checks HEAD's tree, so what is pushed must be HEAD (ADR-0039 D1): git names
+# each ref on standard input, `<local ref> <local sha> <remote ref> <remote sha>`; a tag
+# is peeled to its commit, and a deletion, all zeros, is the Claude guard's to refuse.
+head=$(git rev-parse HEAD)
+while read -r _ local_sha _ _; do
+    case "$local_sha" in *[!0]*) ;; *) continue ;; esac
+    if [ "$(git rev-parse "$local_sha^{commit}")" != "$head" ]; then
+        echo "pre-push: $local_sha is not HEAD, the tree the gate checks; push HEAD alone." >&2
+        exit 1
+    fi
+done
 # The gate's whole output is kept, so that a refusal can be explained (ADR-0021).
 mkdir -p out
 log=out/pre-push.log

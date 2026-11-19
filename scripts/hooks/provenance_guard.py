@@ -15,7 +15,8 @@ segment, so its public documentation stays readable. A path inside this reposito
 Read: the path fields of Read, Grep, Glob and NotebookEdit (and Glob's pattern), WebFetch's
 URL, and Bash's command. In a command only a segment after a `/` counts, so that text
 mentioning a name passes, and only the local list is matched, since the shell also runs
-the tools `COPYLEFT` names. A name written another way, or a copyleft project not listed,
+the tools `COPYLEFT` names, but in a URL (`://`), which a command fetches as WebFetch
+does, where both are (ADR-0039 D1). A name written another way, or a copyleft project not listed,
 passes; the rules bind regardless. The message names the rule that applies: S2 for the
 local list, S1 for the rest.
 
@@ -151,7 +152,9 @@ def main() -> int:
     every = own + ([copyleft] if copyleft else [])
     checks = []
     if tool == "Bash":
-        checks += [(t, own, False) for t in TOKEN.findall(tool_input.get("command", ""))]
+        # A URL in a command is a fetch, `git clone` or `curl`, checked as WebFetch's is.
+        checks += [(t, every if "://" in t else own, False)
+                   for t in TOKEN.findall(tool_input.get("command", ""))]
     elif tool == "WebFetch":
         checks.append((tool_input.get("url", ""), every, False))
     else:
