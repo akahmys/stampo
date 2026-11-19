@@ -9,17 +9,16 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M4a's fuzz round (TESTING.md T6, 2026-11-19), each target 900 s, one after
-  another, with no finding: `read_graph` 81 308 193 runs, 412 of 22 018 accepted;
-  `parse_expression` 72 179 962, 5540 of 8206; `read_output` 8 407 859, 19 of 9699. No
-  target added for `Curve::through` or `Law::through`, which read no file, as the human
-  chose. Proposed and open: the input
+- **Done**: M4a's acceptance (2026-11-19, ADR-0037): two blades joined, one on a curve
+  through 33 points on an arc, one thickened by a law through a cubic's 9 values, both
+  spaced unevenly, their field the closed forms' within 2.385e-4 and 1.192e-7, their mesh
+  closed and written as STL; a curve at uniform parameters and a law at uniform abscissae
+  each failed it. No STEP written, as the human chose. Proposed and open: the input
   boundary's probe kept in the repository, its place to be put to the human with the gate
   run on a copy.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  M4a, a curve through given points (§2), the plan of its implementation approved by the
-  owner before it starts (the owner, 2026-11-17); then a mesh whose triangles are named by the face that made
+  0.6.0, closing M4a, a curve through given points (§2); then a mesh whose triangles are named by the face that made
   them, for a solver's boundaries, its time against the review proposed then (the owner,
   2026-11-18): how a triangle mixing faces' crossings at an edge or a seam is named, and
   what is measured to decide it, set before measuring; how names are written, binary STL
@@ -94,7 +93,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
@@ -217,7 +216,7 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
 - [x] Retrospective and refactoring (PLANNING.md §7)
 - [x] The input boundary reviewed (TESTING.md T10, ADR-0024)
 - [x] Every fuzz target 900 s with no finding (TESTING.md T6)
-- [ ] **Accepted when** points on an arc and a cubic's values give a curve and a law within
+- [x] **Accepted when** points on an arc and a cubic's values give a curve and a law within
       ADR-0037's bounds
 
 ### M5 — Measurements for making

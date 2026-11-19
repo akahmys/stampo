@@ -116,3 +116,28 @@ Planned and approved by the human (2026-11-19), M4a's third unit.
   so a law for one takes abscissae on 0 to 1. Values above zero can give control values
   that are not: through 1, 1, 0.01, 1, 1 at 0, 1, 1.1, 2, 3, one was −14.80, which a
   thickening and a scroll's scale refuse.
+
+## Amendment (2026-11-19, M4a's acceptance)
+
+Planned and approved by the human (2026-11-19), each proposal put.
+
+- **The part.** Two blades on discs' maps, joined
+  (`crates/stampino/tests/acceptance_m4a.rs`):
+  - one on the curve through 33 points of a 270° arc of radius 0.6 in (m′, θ), thickened
+    by 0.5;
+  - one on a line, thickened by the law through τ(t) = 0.8 + 4.8t² − 3.2t³ at 9
+    abscissae.
+
+  Both are spaced 1 over the first half and 10 over the second. A thickness from 0.4 left 8 pinched edges in the mesh, with the exact law too, at a voxel
+  of 0.5, so the cubic was doubled.
+- **The bound in space.** A3's 1e-3 of the radius is carried into space as 1e-3 times the
+  arc's radius times the largest ρ it reaches, 3.28e-3, the map stretching (m′, θ) by ρ.
+- **Measured (2026-11-19)**, at every voxel against the closed forms:
+  - The arc's blade was within 2.385e-4, and the cubic's within 1.192e-7. Against the
+    exact rational arc and Bézier cubic, the comparison was 0 and 1.192e-7 off.
+  - At uniform parameters the arc's blade was 1.194e-2 off. At uniform abscissae the
+    cubic's was 3.92e-1 off.
+  - The mesh was closed, of 1504 triangles.
+  - The whole took 1.90 s in the dev profile and held 5.0 MB.
+- **Not done.** No STEP is written for it, as the human chose. A thickening's B-rep is
+  fitted by `fit.rs`'s grids, whose error is not this ADR's.
