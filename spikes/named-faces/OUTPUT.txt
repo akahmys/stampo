@@ -1,0 +1,224 @@
+== A: rules against the exact solid
+cylinder h=0.5: triangles 4464 near-edge 556 mesh-area 456.252053 exact 471.238898 rel -3.1803e-2
+  R1 far-wrong 0 near-wrong 16 max-rel 3.9883e-2 time-ms 2.515 unknown [] [cylinder#0:side 305.4372/314.1593 2.7763e-2] [cylinder#0:bottom 75.4074/78.5398 3.9883e-2] [cylinder#0:top 75.4074/78.5398 3.9883e-2]
+  R2 far-wrong 0 near-wrong 0 max-rel 4.3988e-2 time-ms 0.509 unknown [] [cylinder#0:side 306.0820/314.1593 2.5711e-2] [cylinder#0:bottom 75.0850/78.5398 4.3988e-2] [cylinder#0:top 75.0850/78.5398 4.3988e-2]
+  R3 far-wrong 0 near-wrong 64 max-rel 5.6848e-2 time-ms 1.581 unknown [] [cylinder#0:side 308.1021/314.1593 1.9281e-2] [cylinder#0:bottom 74.0750/78.5398 5.6848e-2] [cylinder#0:top 74.0750/78.5398 5.6848e-2]
+box h=0.5: triangles 1664 near-edge 528 mesh-area 192.637256 exact 208.000000 rel -7.3859e-2
+  R1 far-wrong 0 near-wrong 0 max-rel 8.9233e-2 time-ms 1.238 unknown [] [extrusion#0:side 0 29.4395/32.0000 8.0014e-2] [extrusion#0:side 1 21.8584/24.0000 8.9233e-2] [extrusion#0:side 2 29.4395/32.0000 8.0014e-2] [extrusion#0:side 3 21.8584/24.0000 8.9233e-2] [extrusion#0:bottom 45.0207/48.0000 6.2069e-2] [extrusion#0:top 45.0207/48.0000 6.2069e-2]
+  R2 far-wrong 0 near-wrong 0 max-rel 8.9233e-2 time-ms 0.294 unknown [] [extrusion#0:side 0 29.4395/32.0000 8.0014e-2] [extrusion#0:side 1 21.8584/24.0000 8.9233e-2] [extrusion#0:side 2 29.4395/32.0000 8.0014e-2] [extrusion#0:side 3 21.8584/24.0000 8.9233e-2] [extrusion#0:bottom 45.0207/48.0000 6.2069e-2] [extrusion#0:top 45.0207/48.0000 6.2069e-2]
+  R3 far-wrong 0 near-wrong 144 max-rel 1.7201e-1 time-ms 0.893 unknown [] [extrusion#0:side 0 34.1712/32.0000 6.7851e-2] [extrusion#0:side 1 24.1018/24.0000 4.2396e-3] [extrusion#0:side 2 32.4735/32.0000 1.4796e-2] [extrusion#0:side 3 22.4040/24.0000 6.6500e-2] [extrusion#0:bottom 39.7434/48.0000 1.7201e-1] [extrusion#0:top 39.7434/48.0000 1.7201e-1]
+tube h=0.5: triangles 5936 near-edge 916 mesh-area 579.929618 exact 603.185789 rel -3.8556e-2
+  R1 far-wrong 0 near-wrong 36 max-rel 9.4652e-2 time-ms 3.710 unknown [] [cylinder#0:side 305.4372/314.1593 2.7763e-2] [cylinder#0:bottom 45.5077/50.2655 9.4652e-2] [cylinder#0:top 45.5077/50.2655 9.4652e-2] [cylinder#1:side 183.4769/188.4956 2.6625e-2]
+  R2 far-wrong 0 near-wrong 0 max-rel 1.0965e-1 time-ms 0.866 unknown [] [cylinder#0:side 306.0820/314.1593 2.5711e-2] [cylinder#0:bottom 44.7538/50.2655 1.0965e-1] [cylinder#0:top 44.7538/50.2655 1.0965e-1] [cylinder#1:side 184.3399/188.4956 2.2046e-2]
+  R3 far-wrong 0 near-wrong 84 max-rel 1.1038e-1 time-ms 2.934 unknown [] [cylinder#0:side 308.1021/314.1593 1.9281e-2] [cylinder#0:bottom 44.7172/50.2655 1.1038e-1] [cylinder#0:top 44.7172/50.2655 1.1038e-1] [cylinder#1:side 182.3931/188.4956 3.2375e-2]
+cylinder h=0.25: triangles 17856 near-edge 1148 mesh-area 464.088406 exact 471.238898 rel -1.5174e-2
+  R1 far-wrong 0 near-wrong 48 max-rel 1.7596e-2 time-ms 9.433 unknown [] [cylinder#0:side 309.7727/314.1593 1.3963e-2] [cylinder#0:bottom 77.1579/78.5398 1.7596e-2] [cylinder#0:top 77.1579/78.5398 1.7596e-2]
+  R2 far-wrong 0 near-wrong 0 max-rel 2.0680e-2 time-ms 2.002 unknown [] [cylinder#0:side 310.2571/314.1593 1.2421e-2] [cylinder#0:bottom 76.9156/78.5398 2.0680e-2] [cylinder#0:top 76.9156/78.5398 2.0680e-2]
+  R3 far-wrong 0 near-wrong 128 max-rel 2.8077e-2 time-ms 6.300 unknown [] [cylinder#0:side 311.4192/314.1593 8.7220e-3] [cylinder#0:bottom 76.3346/78.5398 2.8077e-2] [cylinder#0:top 76.3346/78.5398 2.8077e-2]
+box h=0.25: triangles 6656 near-edge 1104 mesh-area 200.389563 exact 208.000000 rel -3.6589e-2
+  R1 far-wrong 0 near-wrong 0 max-rel 4.4124e-2 time-ms 4.394 unknown [] [extrusion#0:side 0 30.7316/32.0000 3.9638e-2] [extrusion#0:side 1 22.9410/24.0000 4.4124e-2] [extrusion#0:side 2 30.7316/32.0000 3.9638e-2] [extrusion#0:side 3 22.9410/24.0000 4.4124e-2] [extrusion#0:bottom 46.5222/48.0000 3.0788e-2] [extrusion#0:top 46.5222/48.0000 3.0788e-2]
+  R2 far-wrong 0 near-wrong 0 max-rel 4.4124e-2 time-ms 1.135 unknown [] [extrusion#0:side 0 30.7316/32.0000 3.9638e-2] [extrusion#0:side 1 22.9410/24.0000 4.4124e-2] [extrusion#0:side 2 30.7316/32.0000 3.9638e-2] [extrusion#0:side 3 22.9410/24.0000 4.4124e-2] [extrusion#0:bottom 46.5222/48.0000 3.0788e-2] [extrusion#0:top 46.5222/48.0000 3.0788e-2]
+  R3 far-wrong 0 near-wrong 282 max-rel 8.7097e-2 time-ms 3.508 unknown [] [extrusion#0:side 0 33.0391/32.0000 3.2473e-2] [extrusion#0:side 1 24.0614/24.0000 2.5600e-3] [extrusion#0:side 2 32.2194/32.0000 6.8561e-3] [extrusion#0:side 3 23.3976/24.0000 2.5102e-2] [extrusion#0:bottom 43.8194/48.0000 8.7097e-2] [extrusion#0:top 43.8527/48.0000 8.6402e-2]
+tube h=0.25: triangles 23744 near-edge 1884 mesh-area 591.861510 exact 603.185789 rel -1.8774e-2
+  R1 far-wrong 0 near-wrong 92 max-rel 4.2893e-2 time-ms 14.365 unknown [] [cylinder#0:side 309.7727/314.1593 1.3963e-2] [cylinder#0:bottom 48.1094/50.2655 4.2893e-2] [cylinder#0:top 48.1094/50.2655 4.2893e-2] [cylinder#1:side 185.8700/188.4956 1.3929e-2]
+  R2 far-wrong 0 near-wrong 0 max-rel 5.2660e-2 time-ms 3.018 unknown [] [cylinder#0:side 310.2571/314.1593 1.2421e-2] [cylinder#0:bottom 47.6185/50.2655 5.2660e-2] [cylinder#0:top 47.6185/50.2655 5.2660e-2] [cylinder#1:side 186.3674/188.4956 1.1290e-2]
+  R3 far-wrong 0 near-wrong 212 max-rel 6.0047e-2 time-ms 9.693 unknown [] [cylinder#0:side 311.4192/314.1593 8.7220e-3] [cylinder#0:bottom 47.2472/50.2655 6.0047e-2] [cylinder#0:top 47.2472/50.2655 6.0047e-2] [cylinder#1:side 185.9480/188.4956 1.3515e-2]
+worst max-rel h=0.5: R1 9.4652e-2 R2 1.0965e-1 R3 1.7201e-1
+worst max-rel h=0.25: R1 4.4124e-2 R2 5.2660e-2 R3 8.7097e-2
+== B: B-rep faces read back by DRAWEXE, named by the deciding face
+cylinder: brep faces 3 read faces 3 triangles 196 one-to-one true
+  n0/c0/f0 (48): cylinder#0:bottom x48
+  n0/c0/f1 (100): cylinder#0:side x100
+  n0/c0/f2 (48): cylinder#0:top x48
+box: brep faces 6 read faces 6 triangles 12 one-to-one true
+  n0/c0/f0 (2): extrusion#0:bottom x2
+  n0/c0/f1 (2): extrusion#0:side 0 x2
+  n0/c0/f2 (2): extrusion#0:side 1 x2
+  n0/c0/f3 (2): extrusion#0:side 2 x2
+  n0/c0/f4 (2): extrusion#0:side 3 x2
+  n0/c0/f5 (2): extrusion#0:top x2
+box-clockwise: brep faces 6 read faces 6 triangles 12 one-to-one true
+  n0/c0/f0 (2): extrusion#0:bottom x2
+  n0/c0/f1 (2): extrusion#0:side 2 x2
+  n0/c0/f2 (2): extrusion#0:side 1 x2
+  n0/c0/f3 (2): extrusion#0:side 0 x2
+  n0/c0/f4 (2): extrusion#0:side 3 x2
+  n0/c0/f5 (2): extrusion#0:top x2
+ring: brep faces 4 read faces 4 triangles 260 one-to-one true
+  n0/c0/f0 (52): revolution#0:edge 3 x52
+  n0/c0/f1 (65): revolution#0:edge 0 x65
+  n0/c0/f2 (78): revolution#0:edge 1 x78
+  n0/c0/f3 (65): revolution#0:edge 2 x65
+curve-extrusion: brep faces 6 read faces 6 triangles 188 one-to-one true
+  n1/c0/f0 (46): extrusion#1:bottom x46
+  n1/c0/f1 (24): extrusion#1:side 0 x24
+  n1/c0/f2 (24): extrusion#1:side 1 x24
+  n1/c0/f3 (24): extrusion#1:side 2 x24
+  n1/c0/f4 (24): extrusion#1:side 3 x24
+  n1/c0/f5 (46): extrusion#1:top x46
+sphere: brep faces 2 read faces 2 triangles 6074 one-to-one true
+  n1/c0/f0 (3011): revolution#1:edge 0 x3011
+  n1/c0/f1 (3063): revolution#1:edge 1 x3063
+tube: brep faces 4 read faces 4 triangles 356 one-to-one true
+  n0/c0/f0 (89): cylinder#0:bottom x89
+  n0/c0/f1 (100): cylinder#0:side x100
+  n0/c0/f2 (89): cylinder#0:top x89
+  n1/c0/f1 (78): cylinder#1:side x78
+common: brep faces 3 read faces 3 triangles 152 one-to-one true
+  n0/c0/f0 (37): extrusion#0:bottom x37
+  n0/c0/f5 (37): extrusion#0:top x37
+  n1/c0/f1 (78): cylinder#1:side x78
+circular-pattern: brep faces 18 read faces 18 triangles 36 one-to-one true
+  n0/c0/f0 (2): copy 0 of #1/extrusion#0:bottom x2
+  n0/c0/f1 (2): copy 0 of #1/extrusion#0:side 0 x2
+  n0/c0/f2 (2): copy 0 of #1/extrusion#0:side 1 x2
+  n0/c0/f3 (2): copy 0 of #1/extrusion#0:side 2 x2
+  n0/c0/f4 (2): copy 0 of #1/extrusion#0:side 3 x2
+  n0/c0/f5 (2): copy 0 of #1/extrusion#0:top x2
+  n0/c1/f0 (2): copy 1 of #1/extrusion#0:bottom x2
+  n0/c1/f1 (2): copy 1 of #1/extrusion#0:side 0 x2
+  n0/c1/f2 (2): copy 1 of #1/extrusion#0:side 1 x2
+  n0/c1/f3 (2): copy 1 of #1/extrusion#0:side 2 x2
+  n0/c1/f4 (2): copy 1 of #1/extrusion#0:side 3 x2
+  n0/c1/f5 (2): copy 1 of #1/extrusion#0:top x2
+  n0/c2/f0 (2): copy 2 of #1/extrusion#0:bottom x2
+  n0/c2/f1 (2): copy 2 of #1/extrusion#0:side 0 x2
+  n0/c2/f2 (2): copy 2 of #1/extrusion#0:side 1 x2
+  n0/c2/f3 (2): copy 2 of #1/extrusion#0:side 2 x2
+  n0/c2/f4 (2): copy 2 of #1/extrusion#0:side 3 x2
+  n0/c2/f5 (2): copy 2 of #1/extrusion#0:top x2
+grid: brep faces 12 read faces 12 triangles 496 one-to-one true
+  n0/c0/f0 (30): copy 0 of #2/copy 0 of #1/cylinder#0:bottom x30
+  n0/c0/f1 (64): copy 0 of #2/copy 0 of #1/cylinder#0:side x64
+  n0/c0/f2 (30): copy 0 of #2/copy 0 of #1/cylinder#0:top x30
+  n0/c1/f0 (30): copy 1 of #2/copy 0 of #1/cylinder#0:bottom x30
+  n0/c1/f1 (64): copy 1 of #2/copy 0 of #1/cylinder#0:side x64
+  n0/c1/f2 (30): copy 1 of #2/copy 0 of #1/cylinder#0:top x30
+  n0/c2/f0 (30): copy 0 of #2/copy 1 of #1/cylinder#0:bottom x30
+  n0/c2/f1 (64): copy 0 of #2/copy 1 of #1/cylinder#0:side x64
+  n0/c2/f2 (30): copy 0 of #2/copy 1 of #1/cylinder#0:top x30
+  n0/c3/f0 (30): copy 1 of #2/copy 1 of #1/cylinder#0:bottom x30
+  n0/c3/f1 (64): copy 1 of #2/copy 1 of #1/cylinder#0:side x64
+  n0/c3/f2 (30): copy 1 of #2/copy 1 of #1/cylinder#0:top x30
+transform: brep faces 8 read faces 8 triangles 20 one-to-one true
+  n0/c0/f0 (4): moved by #1/extrusion#0:bottom x4
+  n0/c0/f1 (2): moved by #1/extrusion#0:side 0 x2
+  n0/c0/f2 (2): moved by #1/extrusion#0:side 1 x2
+  n0/c0/f3 (2): moved by #1/extrusion#0:side 2 x2
+  n0/c0/f4 (2): moved by #1/extrusion#0:side 3 x2
+  n0/c0/f5 (2): moved by #1/extrusion#0:side 4 x2
+  n0/c0/f6 (2): moved by #1/extrusion#0:side 5 x2
+  n0/c0/f7 (4): moved by #1/extrusion#0:top x4
+plate: brep faces 42 read faces 42 triangles 1232 one-to-one false
+  n9/c0/f0 (210): thickening#9:side + x210
+  n9/c0/f1 (208): thickening#9:side − x208
+  n9/c0/f10 (20): thickening#9:side + x20
+  n9/c0/f11 (20): thickening#9:side + x20
+  n9/c0/f12 (20): thickening#9:side − x20
+  n9/c0/f13 (20): thickening#9:side − x20
+  n9/c0/f14 (14): thickening#9:edge s1 x14
+  n9/c0/f15 (14): thickening#9:edge s1 x14
+  n9/c0/f16 (14): thickening#9:edge s1 x14
+  n9/c0/f17 (14): thickening#9:edge s1 x14
+  n9/c0/f18 (14): thickening#9:edge s1 x14
+  n9/c0/f19 (14): thickening#9:edge s1 x14
+  n9/c0/f2 (40): thickening#9:edge s1 x40
+  n9/c0/f20 (14): thickening#9:edge s0 x14
+  n9/c0/f21 (14): thickening#9:edge s0 x14
+  n9/c0/f22 (14): thickening#9:edge s0 x14
+  n9/c0/f23 (14): thickening#9:edge s0 x14
+  n9/c0/f24 (14): thickening#9:edge s0 x14
+  n9/c0/f25 (14): thickening#9:edge s0 x14
+  n9/c0/f26 (20): thickening#9:side + x20
+  n9/c0/f27 (20): thickening#9:side + x20
+  n9/c0/f28 (20): thickening#9:side − x20
+  n9/c0/f29 (20): thickening#9:side − x20
+  n9/c0/f3 (40): thickening#9:edge s1 x40
+  n9/c0/f30 (14): thickening#9:edge s1 x14
+  n9/c0/f31 (14): thickening#9:edge s1 x14
+  n9/c0/f32 (14): thickening#9:edge s1 x14
+  n9/c0/f33 (14): thickening#9:edge s1 x14
+  n9/c0/f34 (14): thickening#9:edge s1 x14
+  n9/c0/f35 (14): thickening#9:edge s1 x14
+  n9/c0/f36 (14): thickening#9:edge s0 x14
+  n9/c0/f37 (14): thickening#9:edge s0 x14
+  n9/c0/f38 (14): thickening#9:edge s0 x14
+  n9/c0/f39 (14): thickening#9:edge s0 x14
+  n9/c0/f4 (40): thickening#9:edge s1 x40
+  n9/c0/f40 (14): thickening#9:edge s0 x14
+  n9/c0/f41 (14): thickening#9:edge s0 x14
+  n9/c0/f5 (38): thickening#9:edge s1 x38
+  n9/c0/f6 (40): thickening#9:edge s0 x40
+  n9/c0/f7 (40): thickening#9:edge s0 x40
+  n9/c0/f8 (40): thickening#9:edge s0 x40
+  n9/c0/f9 (40): thickening#9:edge s0 x40
+scroll: brep faces 26 read faces 26 triangles 2566 one-to-one true
+  n2/c0/f0 (115): scroll#2:side 0 x115
+  n2/c0/f1 (114): scroll#2:side 1 x114
+  n2/c0/f10 (96): scroll#2:side 10 x96
+  n2/c0/f11 (95): scroll#2:side 11 x95
+  n2/c0/f12 (95): scroll#2:side 12 x95
+  n2/c0/f13 (96): scroll#2:side 13 x96
+  n2/c0/f14 (97): scroll#2:side 14 x97
+  n2/c0/f15 (99): scroll#2:side 15 x99
+  n2/c0/f16 (101): scroll#2:side 16 x101
+  n2/c0/f17 (104): scroll#2:side 17 x104
+  n2/c0/f18 (107): scroll#2:side 18 x107
+  n2/c0/f19 (109): scroll#2:side 19 x109
+  n2/c0/f2 (113): scroll#2:side 2 x113
+  n2/c0/f20 (111): scroll#2:side 20 x111
+  n2/c0/f21 (113): scroll#2:side 21 x113
+  n2/c0/f22 (114): scroll#2:side 22 x114
+  n2/c0/f23 (115): scroll#2:side 23 x115
+  n2/c0/f24 (22): scroll#2:start x22
+  n2/c0/f25 (22): scroll#2:end x22
+  n2/c0/f3 (111): scroll#2:side 3 x111
+  n2/c0/f4 (109): scroll#2:side 4 x109
+  n2/c0/f5 (107): scroll#2:side 5 x107
+  n2/c0/f6 (104): scroll#2:side 6 x104
+  n2/c0/f7 (101): scroll#2:side 7 x101
+  n2/c0/f8 (99): scroll#2:side 8 x99
+  n2/c0/f9 (97): scroll#2:side 9 x97
+scroll-knotted: brep faces 18 read faces 18 triangles 880 one-to-one false
+  n2/c0/f0 (55): scroll#2:side 0 x55
+  n2/c0/f1 (55): scroll#2:side 0 x55
+  n2/c0/f10 (50): scroll#2:side 5 x50
+  n2/c0/f11 (66): scroll#2:side 5 x66
+  n2/c0/f12 (53): scroll#2:side 6 x53
+  n2/c0/f13 (64): scroll#2:side 6 x64
+  n2/c0/f14 (55): scroll#2:side 7 x55
+  n2/c0/f15 (55): scroll#2:side 7 x55
+  n2/c0/f16 (6): scroll#2:start x6
+  n2/c0/f17 (6): scroll#2:end x6
+  n2/c0/f2 (53): scroll#2:side 1 x53
+  n2/c0/f3 (62): scroll#2:side 1 x62
+  n2/c0/f4 (50): scroll#2:side 2 x50
+  n2/c0/f5 (64): scroll#2:side 2 x64
+  n2/c0/f6 (48): scroll#2:side 3 x48
+  n2/c0/f7 (45): scroll#2:side 3 x45
+  n2/c0/f8 (48): scroll#2:side 4 x48
+  n2/c0/f9 (45): scroll#2:side 4 x45
+== C: R1's time against the mesh
+cylinder h=0.5: triangles 4464 evaluate+mesh-ms 1.657 R1-ms 2.481 R1-us-per-quad 1.1114
+cylinder h=0.25: triangles 17856 evaluate+mesh-ms 5.424 R1-ms 9.372 R1-us-per-quad 1.0497
+cylinder h=0.125: triangles 71296 evaluate+mesh-ms 22.528 R1-ms 38.144 R1-us-per-quad 1.0700
+cylinder h=0.0625: triangles 285232 evaluate+mesh-ms 89.905 R1-ms 151.923 R1-us-per-quad 1.0653
+        5.19 real         4.81 user         0.28 sys
+            98123776  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               66183  page reclaims
+                 523  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  25  voluntary context switches
+                1939  involuntary context switches
+         66121475067  instructions retired
+         13871944650  cycles elapsed
+            94634440  peak memory footprint
+timed: load at the start 1.71 3.97 4.79, at the end 1.81 3.95 4.78

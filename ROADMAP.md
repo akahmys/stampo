@@ -44,8 +44,9 @@ History is in git.
   crates.io (published 2026-11-18, the latest, none yanked), `brodo = "1"`, Cargo.lock
   holding it, raised from 1.2.0 at the owner's word (2026-11-18); its tag v1.4.0, commit
   `f0a9c44`, the crate's `src` the tag's `crates/brodo/src` (`diff -r`). Its remote `HEAD`,
-  `7c7ef49` (2026-11-19), adds to the tag three commits of documents only, P13 closed and
-  P14 set, none bearing on stampino.
+  `c1fff5f` (2026-11-19), adds to the tag four commits of documents only, P13 closed, P14
+  set and B-031 (a field's frames over time in one file) decided not now, none bearing on
+  stampino.
   1.1.0 to 1.4.0 add without breaking, no format version changing (their CHANGELOG).
   Reached by what stampino calls, its tests passing unchanged: `cache.rs`'s writing put
   in one function for `cache::Writer`, and `topology.rs`'s remap rebuilt for
@@ -259,6 +260,7 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q15 | What does a lattice of many struts cost to evaluate, and how are they binned? | struts binned by leaf-sized cells | a spike before M6 |
 | Q16 | Is Dual Contouring with a QEF on stampino's Hermite data closed and free of self-intersection on M1's parts? | a QEF clamped to its cell, measured against `surface_nets` | a spike before M7 |
 | Q17 | How is a smooth join's and a shell's B-rep made: a union's seam filleted by arris, which refuses NURBS pairs and some corners; a B-rep shell agreeing with the SDF's where the solid has a concave edge; and how a graph names an edge? | none yet (ADR-0035) | a spike before their B-rep is planned |
+| Q19 | How is a mesh's triangle named by the face that made it, where faces meet at an edge or a seam, and how do its names match the faces `stampino-brep` writes as STEP? | the face deciding the crossing on the edge its quad is made from (R1), the smallest error in each face's area of three rules measured (`spikes/named-faces/`, 2026-11-19); every B-rep face read back lies on one face of the SDF, one to one but a thickening's patches and a scroll cut at its laws' knots | an ADR on the spike's measurement |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 
 ## 4. Administrative items still open
