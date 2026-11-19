@@ -37,21 +37,21 @@ def walk() -> list[Path]:
     return list(walk_tree(ROOT, lambda n: Path(n).suffix in TEXT))
 
 
-def language(paths: list[Path]) -> list[str]:
+def language(paths: list[Path], root: Path = ROOT) -> list[str]:
     out = []
     for path in paths:
         for number, line in enumerate(path.read_text(errors="replace").split("\n"), 1):
             if JAPANESE.search(line):
-                out.append(f"  {path.relative_to(ROOT)}:{number}: Japanese text")
+                out.append(f"  {path.relative_to(root)}:{number}: Japanese text")
                 break
     return out
 
 
-def tense() -> list[str]:
+def tense(root: Path = ROOT) -> list[str]:
     out = []
     for name in PRESENT_TENSE:
         fence = False
-        for number, line in enumerate((ROOT / name).read_text().split("\n"), 1):
+        for number, line in enumerate((root / name).read_text().split("\n"), 1):
             if line.strip().startswith("```"):
                 fence = not fence
             elif not fence and DATE.search(line) and PAST.search(line):
@@ -59,7 +59,7 @@ def tense() -> list[str]:
     return out
 
 
-def links(paths: list[Path]) -> list[str]:
+def links(paths: list[Path], root: Path = ROOT) -> list[str]:
     out = []
     for path in paths:
         if path.suffix not in {".md", ".rs"}:
@@ -68,13 +68,13 @@ def links(paths: list[Path]) -> list[str]:
             if ":" in match.group(1):
                 continue
             if not (path.parent / match.group(1)).exists():
-                out.append(f"  {path.relative_to(ROOT)}: {match.group(1)} does not exist")
+                out.append(f"  {path.relative_to(root)}: {match.group(1)} does not exist")
     return out
 
 
-def adr_index() -> list[str]:
+def adr_index(root: Path = ROOT) -> list[str]:
     out = []
-    directory = ROOT / "docs" / "adr"
+    directory = root / "docs" / "adr"
     files = sorted(f for f in directory.glob("*.md") if f.name != "README.md")
     numbers = [int(f.name[:4]) for f in files]
     for number in sorted(set(numbers)):
@@ -116,10 +116,10 @@ def sections(paths: list[Path], root: Path = ROOT) -> list[str]:
     return out
 
 
-def instruction_files() -> list[str]:
+def instruction_files(root: Path = ROOT) -> list[str]:
     names = ["CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md"]
     return [f"  {n} exists; Claude Code would stop reading AGENTS.md" for n in names
-            if (ROOT / n).exists()]
+            if (root / n).exists()]
 
 
 def main() -> int:

@@ -47,9 +47,15 @@ CALL = re.compile(r"(?:(?<![\w.:])|(?<=self\.)|(?<=Self::))(\w+)\s*\(")
 
 
 def production(path: Path) -> list[str]:
+    """The file's lines before its test module: a `#[cfg(test)]` at the start of a line,
+    the next line not blank opening a `mod`. One on a field or a statement, indented, is
+    production code's, and is read (CODING.md Rule 2)."""
     lines = path.read_text().split("\n")
     for i, line in enumerate(lines):
-        if line.strip() == "#[cfg(test)]":
+        if line != "#[cfg(test)]":
+            continue
+        following = next((n for n in lines[i + 1:] if n.strip()), "")
+        if following.startswith(("mod ", "pub mod ", "pub(crate) mod ")):
             return lines[:i]
     return lines
 
@@ -100,6 +106,10 @@ def call_graph(files: list[Path]) -> tuple[dict, set, dict]:
                 if marked:
                     bounded.add(current)
                 marked = False
+                # A body begun on the signature's line: its calls count, the name's own not.
+                _, brace, body = line.partition("{")
+                if brace:
+                    calls[current] |= set(CALL.findall(body.split("//")[0]))
                 continue
             if stripped.startswith(("//", "#[")):
                 marked = marked or bool(MARKER.match(line))

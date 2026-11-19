@@ -9,18 +9,17 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: ADR-0039's third unit (2026-11-20): the gate in stages, `--version` reading
-  the whole history and a push the commits not on `origin/main`; `tests.py` runs each
-  test binary on its own and judges it on its CPU time, at most 80 s, and its memory, the
-  wait for a quiet machine gone. The fuzz round and the input boundary's probe are left
-  to a unit of their own; `source.py`'s fixes stay in `git stash`.
+- **Done**: ADR-0039's fourth unit (2026-11-20): known-answer cases for the six
+  hand-written checks, `source.py`, `workspace.py`, `documents.py`, `paths.py`,
+  `provenance.py` and `reports.py`, 77 in `selftest.py` on planted trees, each check
+  broken once; `source.py` cuts a file only at its test module and reads a body begun on
+  its signature's line, as the fixes kept in `git stash` did. The next unit is the
+  retrospective (PLANNING.md §7).
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
   ADR-0039's reorganisation, each unit planned and approved on its own, estimated at 8 to
   11 units, not measured: the version stage's fuzz round and input boundary probe;
-  known-answer cases for each hand-written check, the fixes
-  kept in `git stash` among them; the documents rewritten; the ADRs superseded and a
-  retrospective. Then M4b, a mesh named by faces (§2), each unit's plan approved by the
+  the documents rewritten; the ADRs superseded and a retrospective. Then M4b, a mesh named by faces (§2), each unit's plan approved by the
   owner before it starts (the owner,
   2026-11-18); then a review of the whole, code, documents and rules, which
   goes past the review's items to a verification of the project of its own, its method
@@ -92,7 +91,10 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 4 (at most 5)
+  - A check passing without checking: `reports.py`'s case of a section, `§5.1` before a
+    full stop, passed with the section's look-behind removed, the look-ahead dropping it
+    first; the section now stands before a word (2026-11-20).
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 

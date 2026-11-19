@@ -31,15 +31,15 @@ PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 TEXT_CHUNKS = {b"tEXt", b"zTXt", b"iTXt"}
 
 
-def png_text(path: Path) -> list[str]:
+def png_text(path: Path, root: Path = ROOT) -> list[str]:
     data = path.read_bytes()
     if not data.startswith(PNG_SIGNATURE):
-        return [f"  {path.relative_to(ROOT)}: not a PNG"]
+        return [f"  {path.relative_to(root)}: not a PNG"]
     out, at = [], len(PNG_SIGNATURE)
     while at + 8 <= len(data):
         (length,), kind = struct.unpack(">I", data[at:at + 4]), data[at + 4:at + 8]
         if kind in TEXT_CHUNKS:
-            out.append(f"  {path.relative_to(ROOT)}: a {kind.decode()} chunk; write the image without text")
+            out.append(f"  {path.relative_to(root)}: a {kind.decode()} chunk; write the image without text")
         at += 12 + length
     return out
 
@@ -48,16 +48,22 @@ def pngs() -> list[Path]:
     return list(walk(ROOT, lambda n: n.lower().endswith(".png")))
 
 
-def main() -> int:
-    failures = [f for png in pngs() for f in png_text(png)]
-    for path in files():
+def outside(paths: list[Path], root: Path = ROOT) -> list[str]:
+    """`file:line` for each relative path that, resolved against its file, leaves `root`."""
+    out = []
+    for path in paths:
         for number, line in enumerate(path.read_text(errors="replace").split("\n"), 1):
             for match in RELATIVE.finditer(line):
                 target = Path(os.path.normpath(path.parent / match.group(1)))
-                if not target.is_relative_to(ROOT):
-                    failures.append(
-                        f"  {path.relative_to(ROOT)}:{number}: {match.group(1)} leads outside the project"
+                if not target.is_relative_to(root):
+                    out.append(
+                        f"  {path.relative_to(root)}:{number}: {match.group(1)} leads outside the project"
                     )
+    return out
+
+
+def main() -> int:
+    failures = [f for png in pngs() for f in png_text(png)] + outside(files())
     if failures:
         print("\n".join(failures))
         return 1

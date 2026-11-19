@@ -149,6 +149,15 @@ The owner's working agreement, that files are edited by the Write and Edit tools
       `--version` or no `origin/main`;
     - the fuzz round and the input boundary's probe are left to a unit of their own,
       before the next version.
+  - D5's known-answer cases (2026-11-20), the owner approving the plan: `selftest.py`
+    runs `source.py` on 12 planted crates, `workspace.py` on 32 planted manifests,
+    `documents.py` on 16 trees beside its sections' 4, `paths.py` on 5, `provenance.py`
+    on 6 and `reports.py` on 6, each check taking its root, and each breaks once
+    (`break_once.py`, one break for each script, two for `source.py`). `source.py` cuts a
+    file only at a `#[cfg(test)]` opening a `mod`, and counts the calls of a body begun on
+    its signature's line: it reads 14833 lines of production code where it read 14496,
+    `point.rs`'s 418 where 81, and finds 261 calls in `stampino` where 240, no new
+    finding.
 - **The work is done in units of its own** before M4b, which waits. They are listed in
   ROADMAP.md §1, and estimated at 8 to 11 units, by M4a's pace of about an hour a unit,
   not measured.

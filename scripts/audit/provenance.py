@@ -10,21 +10,23 @@ Whether a row is true, nothing checks.
 
 import re
 import sys
+from pathlib import Path
+
 from common import ROOT
 from project import TOOLS
 
 ROW = re.compile(r"^\|\s*`([^`]+)`\s*\|([^|]*)\|([^|]*)\|\s*$")
 
 
-def sources() -> set[str]:
-    paths = list(ROOT.glob("crates/*/src/**/*.rs"))
+def sources(root: Path = ROOT) -> set[str]:
+    paths = list(root.glob("crates/*/src/**/*.rs"))
     for tool in TOOLS:
-        paths += ROOT.glob(f"{tool}/src/**/*.rs")
-    return {p.relative_to(ROOT).as_posix() for p in paths}
+        paths += root.glob(f"{tool}/src/**/*.rs")
+    return {p.relative_to(root).as_posix() for p in paths}
 
 
-def rows() -> tuple[dict, list[str]]:
-    text = (ROOT / "PROVENANCE.md").read_text()
+def rows(root: Path = ROOT) -> tuple[dict, list[str]]:
+    text = (root / "PROVENANCE.md").read_text()
     section = text.split("\n## Files", 1)
     if len(section) < 2:
         return {}, ["  PROVENANCE.md has no `## Files` section (S3)"]
@@ -42,11 +44,17 @@ def rows() -> tuple[dict, list[str]]:
     return found, out
 
 
+def problems(root: Path = ROOT) -> list[str]:
+    found, out = rows(root)
+    on_disk = sources(root)
+    out += [f"  {n} has no row in PROVENANCE.md (S3)" for n in sorted(on_disk - found.keys())]
+    out += [f"  PROVENANCE.md names {n}, which does not exist (S3)" for n in sorted(found.keys() - on_disk)]
+    return out
+
+
 def main() -> int:
-    found, failures = rows()
+    failures = problems()
     on_disk = sources()
-    failures += [f"  {n} has no row in PROVENANCE.md (S3)" for n in sorted(on_disk - found.keys())]
-    failures += [f"  PROVENANCE.md names {n}, which does not exist (S3)" for n in sorted(found.keys() - on_disk)]
     if failures:
         print("\n".join(failures))
         return 1

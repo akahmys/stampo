@@ -59,11 +59,11 @@ def metadata() -> dict:
     return json.loads(out.stdout)
 
 
-def check_package(pkg: dict) -> list[str]:
+def check_package(pkg: dict, root: Path = ROOT) -> list[str]:
     out = []
     name = pkg["name"]
     manifest = Path(pkg["manifest_path"])
-    rel = manifest.parent.relative_to(ROOT)
+    rel = manifest.parent.relative_to(root)
 
     if not (rel.parts[0] == "crates" or name in TOOLS):
         out.append(f"  {name}: member at {rel} is outside crates/ (L1)")
@@ -117,17 +117,17 @@ def dependencies(name: str, text: str) -> list[str]:
     return out
 
 
-def cargo_config() -> list[str]:
+def cargo_config(root: Path = ROOT) -> list[str]:
     out = []
-    for path in [ROOT / ".cargo" / "config", ROOT / ".cargo" / "config.toml"]:
+    for path in [root / ".cargo" / "config", root / ".cargo" / "config.toml"]:
         if path.is_file() and "rustflags" in path.read_text():
-            out.append(f"  {path.relative_to(ROOT)} sets rustflags (Rule 19)")
+            out.append(f"  {path.relative_to(root)} sets rustflags (Rule 19)")
     return out
 
 
-def release_table() -> list[str]:
-    stated = WORKSPACE_VERSION.search((ROOT / "Cargo.toml").read_text())
-    roadmap = (ROOT / "ROADMAP.md").read_text()
+def release_table(root: Path = ROOT) -> list[str]:
+    stated = WORKSPACE_VERSION.search((root / "Cargo.toml").read_text())
+    roadmap = (root / "ROADMAP.md").read_text()
     section = roadmap.split("## 5. Releases", 1)[-1].split("\n## ", 1)[0]
     rows = RELEASE_ROW.findall(section)
     expected = rows[-1] if rows else "0.0.0"
@@ -137,19 +137,19 @@ def release_table() -> list[str]:
     return []
 
 
-def fuzzer() -> list[str]:
-    if not UNTRUSTED_INPUT:
+def fuzzer(root: Path = ROOT, untrusted: list = UNTRUSTED_INPUT) -> list[str]:
+    if not untrusted:
         return []
-    manifest = ROOT / "fuzz" / "Cargo.toml"
+    manifest = root / "fuzz" / "Cargo.toml"
     if not manifest.is_file():
-        return [f"  fuzz/Cargo.toml is missing, and UNTRUSTED_INPUT lists {', '.join(UNTRUSTED_INPUT)} (T6)"]
+        return [f"  fuzz/Cargo.toml is missing, and UNTRUSTED_INPUT lists {', '.join(untrusted)} (T6)"]
     text = manifest.read_text()
     out = []
     if not re.search(r"^\[workspace\]", text, re.MULTILINE):
         out.append("  fuzz/Cargo.toml has no [workspace] table of its own (T6)")
     if not re.search(r"^\[\[bin\]\]", text, re.MULTILINE):
         out.append("  fuzz/Cargo.toml declares no target (T6)")
-    for crate in UNTRUSTED_INPUT:
+    for crate in untrusted:
         name, path = re.escape(crate), re.escape(f"../crates/{crate}")
         inline = rf'^{name}\s*=\s*\{{[^}}\n]*path\s*=\s*"{path}"'
         table = rf'^\[dependencies\.{name}\]\s*\n(?:[^\[\n].*\n)*?path\s*=\s*"{path}"'
@@ -158,8 +158,8 @@ def fuzzer() -> list[str]:
     return out
 
 
-def inline() -> list[str]:
-    text = (ROOT / "Cargo.toml").read_text()
+def inline(root: Path = ROOT) -> list[str]:
+    text = (root / "Cargo.toml").read_text()
     if re.search(r"^\[workspace\.dependencies\.[\w-]+\]", text, re.MULTILINE):
         return ["  Cargo.toml: write each workspace dependency inline, so its version can be "
                 "checked (Rule 20)"]
@@ -169,8 +169,8 @@ def inline() -> list[str]:
 EXACT = re.compile(r'^([\w-]+)\s*=\s*(?:"=|\{[^}\n]*\bversion\s*=\s*"=)', re.MULTILINE)
 
 
-def exact_pins() -> list[str]:
-    text = (ROOT / "Cargo.toml").read_text()
+def exact_pins(root: Path = ROOT) -> list[str]:
+    text = (root / "Cargo.toml").read_text()
     section = re.search(r"^\[workspace\.dependencies\]\s*$(.*?)(?=^\[|\Z)", text, re.MULTILINE | re.DOTALL)
     names = EXACT.findall(section.group(1)) if section else []
     return [f"  {name}: a workspace dependency is asked by a range, not an exact `=` version; "
@@ -180,14 +180,14 @@ def exact_pins() -> list[str]:
 FUZZ_MANIFESTS = ("fuzz/Cargo.toml", "fuzz/accepted/Cargo.toml")
 
 
-def fuzz_locks() -> list[str]:
+def fuzz_locks(root: Path = ROOT) -> list[str]:
     """Each fuzz manifest whose lock file does not hold what it resolves to."""
     out = []
     for manifest in FUZZ_MANIFESTS:
         run = subprocess.run(
             ["cargo", "metadata", "--locked", "--offline", "--format-version", "1",
              "--manifest-path", manifest],
-            cwd=ROOT, capture_output=True, text=True,
+            cwd=root, capture_output=True, text=True,
         )
         if run.returncode != 0:
             out.append(f"  {manifest}: its Cargo.lock is not current; refresh it with "
@@ -206,15 +206,15 @@ def locked(path: Path) -> dict[str, set[str]]:
     return out
 
 
-def fuzz_versions() -> list[str]:
+def fuzz_versions(root: Path = ROOT) -> list[str]:
     """Each crate a fuzz lock file holds at other versions than `Cargo.lock` does."""
-    workspace = locked(ROOT / "Cargo.lock")
+    workspace = locked(root / "Cargo.lock")
     out = []
     for manifest in FUZZ_MANIFESTS:
-        lock = (ROOT / manifest).with_name("Cargo.lock")
+        lock = (root / manifest).with_name("Cargo.lock")
         for name, versions in sorted(locked(lock).items()):
             if name in workspace and versions != workspace[name]:
-                out.append(f"  {lock.relative_to(ROOT)}: {name} {', '.join(sorted(versions))}, "
+                out.append(f"  {lock.relative_to(root)}: {name} {', '.join(sorted(versions))}, "
                            f"where Cargo.lock holds {', '.join(sorted(workspace[name]))}; "
                            f"`cargo update --manifest-path {manifest} -p {name} --precise "
                            "<the version>` (T6)")
