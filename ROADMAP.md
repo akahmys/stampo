@@ -9,12 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: ADR-0039's fourth unit (2026-11-20): known-answer cases for the six
-  hand-written checks, `source.py`, `workspace.py`, `documents.py`, `paths.py`,
-  `provenance.py` and `reports.py`, 77 in `selftest.py` on planted trees, each check
-  broken once; `source.py` cuts a file only at its test module and reads a body begun on
-  its signature's line, as the fixes kept in `git stash` did. The next unit is the
-  retrospective (PLANNING.md §7).
+- **Done**: the retrospective after ADR-0039's five units (2026-11-20). Its sessions' records
+  gave three things against the rules: a break reported with no run of it, a time taken
+  loaded set in a table as quiet, and scroll's CPU in the gate, 66.0 and 68.0 s, past
+  what was planned on and left untraceable. The owner chose both proposals: `tests.py`
+  prints the three runs of the most CPU and the load around them (6e85b6a), and a break a
+  report claims names its run, among D6's checks (ADR-0039). No code changed since 0.6.0,
+  so nothing was refactored. brodo's record holds. The count of units is set to 0.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
   ADR-0039's reorganisation, each unit planned and approved on its own, estimated at 8 to
@@ -39,7 +40,7 @@ History is in git.
   the same by a test and any change of time or memory measured; if not, its note says why
   and what brodo lacks goes to the owner as a general request (the owner, 2026-11-18).
   The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-11-19, its tags, remote `HEAD` and crates.io): 1.4.0 from
+- **brodo** (checked 2026-11-20, its tags, remote `HEAD` and crates.io): 1.4.0 from
   crates.io (published 2026-11-18, the latest, none yanked), `brodo = "1"`, Cargo.lock
   holding it, raised from 1.2.0 at the owner's word (2026-11-18); its tag v1.4.0, commit
   `f0a9c44`, the crate's `src` the tag's `crates/brodo/src` (`diff -r`). Its remote `HEAD`,
@@ -91,10 +92,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - A check passing without checking: `reports.py`'s case of a section, `§5.1` before a
-    full stop, passed with the section's look-behind removed, the look-ahead dropping it
-    first; the section now stands before a word (2026-11-20).
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
