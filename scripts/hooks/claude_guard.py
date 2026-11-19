@@ -22,6 +22,13 @@ standard input, a heredoc or `-c`/`-e`, write a file there: `open` for writing,
 wherever the file is (ADR-0022, the tenth retrospective). A script run from its own file,
 `edit_all.py` among them, passes, as does inline code that only reads; inline code
 holding such text as data, a string it searches for, is blocked too, and goes in a file.
+Nor does text written by hand, `cat`, `echo` or `printf` redirected (`>`, `>>`), go
+into a file in the repository that git does not ignore, from the command's working
+directory: a heredoc appended to an ADR got round the edit's rule so (ADR-0022, the
+retrospective before M4b's implementation). A program's output, a spike's `OUTPUT.txt`
+among it, passes, as does a redirection into `out/`, `target/` or outside the
+repository, `/dev/null` among them; a target named through a variable is not resolved,
+and passes.
 
 And it stops a time taken outside `scripts/audit/timed.py`: a segment run by `time` or
 `/usr/bin/time`, which takes no account of the machine's load (TESTING.md T13, ADR-0004,
@@ -36,6 +43,7 @@ scan is the backstop.
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -49,6 +57,10 @@ WRITES = re.compile(r"^\s*(touch|rm|mv|cp|chmod|chown|ln|tee|truncate|install|mk
 # An in-place edit: sed's -i or --in-place, perl's -i, as the segment's command.
 IN_PLACE = re.compile(r"^\s*(sed\s+(\S+\s+)*?(-[A-Za-z]*i|--in-place)|perl\s+(\S+\s+)*?-[A-Za-z]*i)\b")
 GIT = re.compile(r"^\s*(?:\w+=\S*\s+)*git\b(.*)$", re.DOTALL)
+# Text written by hand, as the segment's command, and a redirection's target: `>` or `>>`,
+# a descriptor's or `&`'s, not one to a descriptor.
+HAND = re.compile(r"^\s*(?:\w+=\S*\s+)*(?:cat|echo|printf)\b")
+REDIRECT = re.compile(r"(?<![<>])(?:&|\d)?>>?(?!&)\s*([^\s;&|<>()]+)")
 # A segment run by `time`, the shell's or the program.
 TIME = re.compile(r"^\s*(?:\w+=\S*\s+)*(?:/usr/bin/)?time\b")
 # An interpreter as the segment's command, and code that writes a file.
@@ -103,6 +115,24 @@ def repository_file(segment: str, cwd: Path) -> bool:
     return False
 
 
+def redirected_file(segment: str, cwd: Path) -> bool:
+    """Whether `segment` writes text by hand into a path under the repository's root that
+    git does not ignore."""
+    if not HAND.match(segment):
+        return False
+    for target in REDIRECT.findall(segment):
+        if target == "''" or "$" in target:
+            continue
+        path = (cwd / os.path.expanduser(target)).resolve()
+        if not path.is_relative_to(ROOT):
+            continue
+        ignored = subprocess.run(["git", "check-ignore", "-q", str(path)], cwd=ROOT,
+                                 capture_output=True).returncode
+        if ignored != 0:
+            return True
+    return False
+
+
 def main() -> int:
     call = json.load(sys.stdin)
     command = call.get("tool_input", {}).get("command", "")
@@ -116,6 +146,11 @@ def main() -> int:
         if IN_PLACE.search(segment) and repository_file(segment, cwd):
             print("Blocked by scripts/hooks/claude_guard.py: an in-place edit of a file in "
                   "the repository; use scripts/audit/edit_all.py (ADR-0022).", file=sys.stderr)
+            return 2
+        if redirected_file(segment, cwd):
+            print("Blocked by scripts/hooks/claude_guard.py: a redirection writes a file in "
+                  "the repository; use the Write and Edit tools, or "
+                  "scripts/audit/edit_all.py (ADR-0022).", file=sys.stderr)
             return 2
         if TIME.match(segment):
             print("Blocked by scripts/hooks/claude_guard.py: a time taken outside "

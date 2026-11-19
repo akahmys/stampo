@@ -100,7 +100,9 @@ cargo's copies of other projects, a redirection to `/dev/null` not counted (ADR-
 a file in the repository, which goes through `scripts/audit/edit_all.py` (ADR-0022), an
 interpreter given its code in the command that writes a file, anywhere (ADR-0022), and a
 command run by `time` or `/usr/bin/time`, which goes through `scripts/audit/timed.py`
-(TESTING.md T13, ADR-0004). The pre-push hook keeps the gate's whole output in
+(TESTING.md T13, ADR-0004), and text written by hand (`cat`, `echo`, `printf`) redirected
+into a file in the repository that git does not ignore (ADR-0022). The pre-push hook keeps
+the gate's whole output in
 `out/pre-push.log` (ADR-0021).
 
 **Forbidden sources.** The same file runs `scripts/hooks/provenance_guard.py` before every

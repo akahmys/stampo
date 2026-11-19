@@ -197,3 +197,15 @@ is not a Rust test is broken through `break_once.py` too, its spec naming the te
 whole output shows and its command exiting other than 0 (TESTING.md T3), held by
 `break_once.py` and its cases in `selftest.py`. The whole gate, run on a copy of the tree
 at b1f4149 with the change applied, passed (2026-11-17).
+
+## Amendment (2026-11-19, the retrospective before M4b's implementation)
+
+An amendment to ADR-0037 was appended by `cat >> … <<'EOF'`, getting round the rule that
+an edit of the repository goes through the Write and Edit tools or `edit_all.py`:
+`claude_guard.py` stopped `sed -i` and inline interpreters only. The human decided that it
+stops text written by hand, `cat`, `echo` or `printf`, redirected into a file in the
+repository that git does not ignore, held by `claude_guard.py` and its cases in
+`selftest.py`. A program's output, a spike's `OUTPUT.txt`, passes. Run over the 4313 shell
+commands of the last six sessions' transcripts (2026-11-19), each from the repository's
+root, it stopped 116: ADRs, sources, tests and fuzz seeds written so, and scripts a probe
+wrote in a scratch directory, which ran there and would have passed.

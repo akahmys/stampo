@@ -258,6 +258,18 @@ def claude_guard_cases() -> list:
         ("python3 scripts/audit/edit_all.py - <<'EOF'\n[('a.md', \"open(p, 'w')\", 'x')]\nEOF", PASSED),
         ("python3 -c \"print(open('x').read())\"", PASSED),
     ]
+    # Text written by hand and redirected into a file in the repository (ADR-0022); one into
+    # what git ignores, outside the repository, through a variable, to a descriptor, or within
+    # quotes or a heredoc's body, and a program's output, pass.
+    cases += [
+        ("cat >> ROADMAP.md <<'EOF'\nx\nEOF", BLOCKED), ("echo x > docs/adr/new.md", BLOCKED),
+        ("cd x && echo y >>AGENTS.md", BLOCKED), ("printf '%s' x 1> scripts/x.txt", BLOCKED),
+        ("cargo test > out/test.log 2>&1", PASSED), ("echo x > target/x", PASSED),
+        ("echo x > " + outside, PASSED), ("ls 2>/dev/null >&2", PASSED),
+        ("grep -c '>' ROADMAP.md", PASSED), ("cat > $S/spec.json <<'EOF'\n[]\nEOF", PASSED),
+        ("./scripts/audit/timed.py --wait ./run > spikes/x/OUTPUT.txt 2>&1", PASSED),
+        ("python3 x.py <<'EOF'\na > ROADMAP.md\nEOF", PASSED),
+    ]
     # A time taken outside timed.py (TESTING.md T13); timed.py itself, and the word as data,
     # pass.
     cases += [
