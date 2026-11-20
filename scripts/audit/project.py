@@ -55,6 +55,20 @@ REPORTS_BEFORE_TIMED = [
     "q11-arris-common",
 ]
 
+# Test binaries whose tests are ignored for needing OpenCASCADE's DRAWEXE, as
+# (package, target): `tests.py` runs them with `--ignored` at the push stage when DRAWEXE is
+# on the PATH, and at the version stage always, failing without it; those of
+# `OPENCASCADE_VERSION_TESTS`, too long for the push stage's CPU limit, at the version
+# stage alone (ADR-0040, the retrospective of 2026-11-21).
+OPENCASCADE_TESTS = [
+    ("stampino-brep", "names"),
+    ("stampino-brep", "occt"),
+    ("stampino-brep", "read"),
+]
+OPENCASCADE_VERSION_TESTS = [
+    ("stampino-brep", "acceptance"),
+]
+
 
 if __name__ == "__main__":
     import sys

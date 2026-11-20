@@ -448,7 +448,8 @@ def timed_cases() -> list:
     either limit is not, and a command on a machine that is not quiet is refused unrun,
     while one on a quiet machine runs; a `cargo` that says it compiles fails, one that does
     not passes; waiting, a machine quiet at the third look is waited for twice, and one never
-    quiet is given up on."""
+    quiet is given up on; its log holds the command's output, standard error and the load
+    line."""
     sys.path.insert(0, str(ROOT / "scripts" / "audit"))
     import timed  # noqa: E402
 
@@ -512,7 +513,7 @@ def sections_cases() -> list:
     return failures
 
 
-TESTS_CASES = 7
+TESTS_CASES = 14
 
 
 def tests_cases() -> list:
@@ -543,6 +544,26 @@ def tests_cases() -> list:
     said = tests.summary(runs, (1.0, 2.0, 3.0), (4.0, 5.0, 6.25))
     if said != "the most CPU: d 5.0 s, b 3.0 s, c 2.0 s; load at the start 1.00 2.00 3.00, at the end 4.00 5.00 6.25":
         failures.append(f"tests: the summary said {said!r}")
+    # A run's own CPU limit, just under and just past.
+    for cpu, expected in [(tests.OPENCASCADE_CPU_LIMIT, 0), (tests.OPENCASCADE_CPU_LIMIT + 0.1, 1)]:
+        found, _ = tests.judged([tests.Run("g", 0, cpu, 10**8, ok, tests.OPENCASCADE_CPU_LIMIT)])
+        if len(found) != expected:
+            failures.append(f"tests: {cpu} s against its own limit gave {len(found)} failures")
+    # The binaries needing DRAWEXE: which run again, under which limit, and what is said.
+    built = [(f"{t} (test)", t, "d", ("stampino-brep", t)) for t in ["acceptance", "names", "occt", "read", "write"]]
+    for version, present, runs, fails in [(False, True, 3, False), (False, False, 0, False),
+                                          (True, True, 4, False), (True, False, 0, True)]:
+        again, said = tests.opencascade(built, version, present)
+        labels = [b[0] for b, _ in again]
+        if len(again) != runs or said.startswith("FAIL") != fails or "write (test)" in labels:
+            failures.append(f"tests: DRAWEXE runs at version {version}, present {present}: "
+                            f"{labels}, {said!r}")
+        limits = {b[3][1]: limit for b, limit in again}
+        if version and present and limits.get("acceptance") != tests.OPENCASCADE_CPU_LIMIT:
+            failures.append(f"tests: acceptance's limit at the version stage {limits}")
+    again, said = tests.opencascade(built[1:], True, True)
+    if again or not said.startswith("FAIL"):
+        failures.append(f"tests: a binary named but not built gave {said!r}")
     return failures
 
 

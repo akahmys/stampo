@@ -220,8 +220,12 @@ python3 scripts/audit/retrospective.py || ERROR=1
 echo "[PLANNING §6, T13] A spike's report quotes only figures its output prints, its times timed..."
 python3 scripts/audit/reports.py || ERROR=1
 
-echo "[Gate] The tests, each binary at most 80 s of CPU and 2 GB held..."
-python3 scripts/audit/tests.py || ERROR=1
+echo "[Gate] The tests, each binary at most 80 s of CPU and 2 GB held, those needing DRAWEXE too..."
+if [ "$STAGE" = version ]; then
+    python3 scripts/audit/tests.py --version || ERROR=1
+else
+    python3 scripts/audit/tests.py || ERROR=1
+fi
 
 if [ "$STAGE" = version ]; then
     echo "[V4] Each release before the one being set has its tag, on a commit stating it..."
