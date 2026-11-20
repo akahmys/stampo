@@ -9,12 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: D6's commit stage (2026-11-20, ADR-0039): `commit_msg_check.py` refuses a
-  commit adding a test without `break_once.py`'s last line or `Breaks: none — <why>`
-  (T3), one removing a test without an ADR (T2), a rule's change with `crates/*/src/`,
-  and a golden image with anything but tests, ROADMAP.md and ADRs (PLANNING.md §1); 10
-  known-answer cases, 5 breaks. Next, a retrospective, then D6's push and version
-  stages: V4's tags, L4, and a spike report's times and breaks.
+- **Done**: the retrospective after ADR-0039's five units (2026-11-20): a plan reads its
+  decision's record first and lists the document lines its change makes untrue
+  (`docs/templates/plan.md` items 1 and 3), and a rule's copy commits HEAD's tree before
+  its hooks are installed (AGENTS.md), the owner choosing each. No code under
+  `crates/*/src` changed since 0.6.0, so nothing was refactored. Next, D6's push and
+  version stages: V4's tags, L4, and a spike report's times and breaks.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
   ADR-0039's reorganisation, each unit planned and approved on its own, estimated at 8 to
@@ -90,7 +90,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
