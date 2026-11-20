@@ -41,7 +41,9 @@ The version run is 7.9.3, Homebrew's bottle for arm64 macOS 27, installed on 202
   or a changed volume (7.9.3, 2026-10-27, the writing spike's report, step 3).
 - Faces' names reach a document only with `param read.stepcaf.subshapes.name 1` set
   before `ReadStep D <file>`; `XDumpDF D` then prints them (7.9.3, 2026-10-27,
-  `crates/stampino-brep/tests/occt.rs`).
+  `crates/stampino-brep/tests/occt.rs`). A name holding spaces, `#`, `/` and `−`, the last
+  written as an `\X4\` run, is printed whole, the `−` as UTF-8 (7.9.3, 2026-11-20, the same
+  test).
 
 - A file it cannot read is reported on standard output, "Could not read file … ,
   abandon", and DRAWEXE still exits with 0: a script's success is read from a line it

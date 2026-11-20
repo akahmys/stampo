@@ -436,9 +436,15 @@ doubled, a control character as `\X\`, and any other past ASCII as an `\X4\` run
 which a CAD reading them joins, unless the B-rep is fused (below).
 
 `stampino_brep::brep(&shape, unit)`, `shape` a `Brepable` (§4.3), gives a `Brep`: its solids in millimetres, the
-graph's lengths in `unit` converted, and its faces' names, `n<node>/c<j>/f<k>`, the shape
-node a face was built from, the solid's place among its node's copies and the face's place
-among that shape's faces. Its solids are the shape instances the root reaches, as evaluation takes them
+graph's lengths in `unit` converted, and its faces' names, each the name of the SDF's face
+it is built from, `{path}{kind}{node}:{face}`, as Hermite data and a named mesh give it
+(§5.4, `stampino::FaceNames`, ADR-0038): each shape numbers its faces as it builds them by
+the SDF's numbers, a profile wound the other way, a revolution's faces by the edge arris
+records each was turned from, a scroll's pieces and a thickening's patches sharing their
+face's number, and the instance's path is the one the SDF's walk finds, looked up by the
+node and its placement's value. A thickening's 42 faces carry four names: its sheets and
+its ends' half-cylinders its sides + and −, its tubes and its corners its edges s0 and s1,
+the SDF's nearest point never at t = 0 or 1. Its solids are the shape instances the root reaches, as evaluation takes them
 (§4.1), a difference or an intersection one: a union's operands and a composite's root at its place, a pattern's copies of its
 operand at theirs, a transform's operand moved, a linear pattern's copies each moved, the
 rows of their general parts taken in the copies' order, each

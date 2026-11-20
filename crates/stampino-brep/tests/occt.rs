@@ -42,8 +42,9 @@ set free [expr {[count [nbshapes s_1_c] WIRE] + [count [nbshapes s_1_o] WIRE]}]
 regexp {Mass\s*:\s*(\S+)} [vprops s_1 1.e-9] -> volume
 param read.stepcaf.subshapes.name 1
 ReadStep D $file
-set names [llength [lsort -unique [regexp -all -inline {"n[0-9]+/c[0-9]+/f[0-9]+"} [XDumpDF D]]]]
-puts "RESULT $valid [count $shapes FACE] [count $shapes SOLID] $free $volume $names"
+set names [lsort -unique [regexp -all -inline {"[^"]*#[0-9]+:[^"]*"} [XDumpDF D]]]
+foreach name $names { puts "NAME $name" }
+puts "RESULT $valid [count $shapes FACE] [count $shapes SOLID] $free $volume [llength $names]"
 "#;
 
 /// The plate of tests/write.rs: the rectangle 4.5 × 3 thickened to 1.
@@ -75,7 +76,9 @@ fn read(graph: &Graph, root: NodeId, stem: &str) -> ([u32; 5], f64) {
     read_brep(&brep(graph, root, Unit::Millimetre).unwrap(), stem)
 }
 
-/// What DRAWEXE reads of `brep`'s STEP, written to `<stem>.stp`, as [`read`] gives it.
+/// What DRAWEXE reads of `brep`'s STEP, written to `<stem>.stp`, as [`read`] gives it, its
+/// names its faces' names told apart, each written read back and no other, a name past ASCII
+/// among them (ADR-0038).
 fn read_brep(brep: &Brep, stem: &str) -> ([u32; 5], f64) {
     let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"));
     let (file, script) = (dir.join(format!("{stem}.stp")), dir.join(format!("{stem}.tcl")));
@@ -88,23 +91,29 @@ fn read_brep(brep: &Brep, stem: &str) -> ([u32; 5], f64) {
     let words: Vec<&str> = result.split_whitespace().collect();
     let [valid, faces, solids, free, volume, names] = words[..] else { panic!("{result}") };
     let counts = [valid, faces, solids, free, names].map(|w| w.parse().unwrap());
+    let found: std::collections::BTreeSet<&str> =
+        text.lines().filter_map(|l| l.strip_prefix("NAME \"")?.strip_suffix('"')).collect();
+    let written = brep.face_names().iter().map(String::as_str).collect();
+    assert_eq!(found, written, "{stem}: the names read back");
     (counts, volume.parse().unwrap())
 }
 
 /// OpenCASCADE reads the plate as one valid solid of 42 faces with no free edge, its
-/// volume the rectangle's swept by a ball, each face's name kept.
+/// volume the rectangle's swept by a ball, each face's name kept: the SDF's four, its two
+/// sides and its edges s0 and s1.
 #[test]
 #[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
 fn opencascade_reads_the_plate() {
     let (graph, root) = plate();
     let (counts, volume) = read(&graph, root, "plate");
-    assert_eq!(counts, [1, 42, 1, 0, 42], "valid, faces, solids, free wires, names");
+    assert_eq!(counts, [1, 42, 1, 0, 4], "valid, faces, solids, free wires, names");
     let exact = 2.0 * 0.5 * 13.5 + PI * 0.25 / 2.0 * 15.0 + 4.0 / 3.0 * PI * 0.125;
     assert!((volume - exact).abs() < VOLUME_TOLERANCE, "volume {volume}, exactly {exact}");
 }
 
 /// OpenCASCADE reads a pattern of three blades as three valid solids apart, 126 faces with
-/// no free edge, each name kept, three times the volume it reads of the blade alone.
+/// no free edge, each name kept, four for each copy, three times the volume it reads of the
+/// blade alone.
 #[test]
 #[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
 fn opencascade_reads_a_pattern() {
@@ -112,7 +121,7 @@ fn opencascade_reads_a_pattern() {
     let pattern = graph.add(Node::CircularPattern(CircularPattern::new(root, 3))).unwrap();
     let (_, alone) = read(&graph, root, "blade");
     let (counts, volume) = read(&graph, pattern, "pattern");
-    assert_eq!(counts, [1, 126, 3, 0, 126], "valid, faces, solids, free wires, names");
+    assert_eq!(counts, [1, 126, 3, 0, 12], "valid, faces, solids, free wires, names");
     assert!((volume - 3.0 * alone).abs() < 1e-3, "volume {volume}, three blades {alone}");
 }
 

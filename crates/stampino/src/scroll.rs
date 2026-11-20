@@ -118,24 +118,33 @@ impl<'g> Scrolled<'g> {
     /// are (ADR-0020). Its normal is not had here: NaN.
     pub(crate) fn face(&self, p: [f64; 3], search: &Search) -> Result<Face, EvalError> {
         let place = self.place(p)?;
-        let (d, k, sides) = match self.profile {
+        let (d, k) = match self.profile {
             Shape::Polygon(polygon) => {
                 let k = sdf::nearest_edge(place.local, polygon, |_, _| true).map_or(0, |(k, _)| k);
-                (sdf::polygon(place.local, polygon), k, polygon.len())
+                (sdf::polygon(place.local, polygon), k)
             }
             Shape::Curve(curve, turn) => {
                 let foot = curve::outward(curve, place.local, turn, search)?;
-                (foot.distance, foot.span, curve::spans(curve))
+                (foot.distance, foot.span)
             }
         };
+        let sides = self.sides();
         let normal = [f64::NAN; 3];
         Ok(if place.scale * d >= place.excess {
-            Face { ordinal: k, name: format!("side {k}"), normal }
+            Face { ordinal: k, normal }
         } else if place.start {
-            Face { ordinal: sides, name: "start".to_owned(), normal }
+            Face { ordinal: sides, normal }
         } else {
-            Face { ordinal: sides + 1, name: "end".to_owned(), normal }
+            Face { ordinal: sides + 1, normal }
         })
+    }
+
+    /// Its sides: its profile's edges or spans.
+    pub(crate) fn sides(&self) -> usize {
+        match self.profile {
+            Shape::Polygon(polygon) => polygon.len(),
+            Shape::Curve(curve, _) => curve::spans(curve),
+        }
     }
 
     /// The box the solid lies in, as (ρ, z) bounds: the centre's largest ρ plus the largest

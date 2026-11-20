@@ -356,8 +356,8 @@ fn the_same_graph_gives_the_same_bytes() {
     assert!(text.lines().any(|l| l == line), "no line {line}");
 }
 
-/// Each face is named `n<node>/c<j>/f<k>`, in the order arris writes them, and none is left
-/// empty.
+/// Each face is named as the SDF names the face it is built from (ADR-0038), in the order
+/// arris writes them, none left empty, the minus sign of `side −` written as an `\X4\` run.
 #[test]
 fn faces_are_named_in_order() {
     let (graph, root, _) = plate();
@@ -367,9 +367,22 @@ fn faces_are_named_in_order() {
         .skip(1)
         .map(|rest| rest.split('\'').next().unwrap())
         .collect();
-    let number = root.to_string().trim_start_matches('#').to_owned();
-    let expected: Vec<String> = (0..42).map(|k| format!("n{number}/c0/f{k}")).collect();
+    let expected: Vec<String> = thickening_faces("", root)
+        .iter()
+        .map(|name| name.replace('\u{2212}', "\\X4\\00002212\\X0\\"))
+        .collect();
     assert_eq!(names, expected);
+}
+
+/// A thickening's 42 faces' names as the SDF names them, each after `path` (ADR-0038): the
+/// sheets its sides + and −; the tubes about s = 1 and s = 0 its edges s1 and s0; and at each
+/// end the half-cylinder's quarters from +n to the surface its side +, the others its
+/// side −, then the corners at s = 1 and at s = 0 its edges s1 and s0.
+fn thickening_faces(path: &str, node: NodeId) -> Vec<String> {
+    let names = ["side +", "side \u{2212}", "edge s0", "edge s1"];
+    let end = [0, 0, 1, 1, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2];
+    let numbers = [0, 1, 3, 3, 3, 3, 2, 2, 2, 2].into_iter().chain(end).chain(end);
+    numbers.map(|k| format!("{path}thickening{node}:{}", names[k])).collect()
 }
 
 /// A difference no B-rep is built from, a cylinder less a union of two narrower ones, a
@@ -416,8 +429,7 @@ fn a_cylinder_is_its_radius_and_height() {
     let cylinder = graph.add(Node::Cylinder(Cylinder::new(0.16, -0.1, 0.4))).unwrap();
     let brep = brep(&graph, cylinder, Unit::Centimetre).unwrap();
     assert_eq!(brep.bodies().len(), 1);
-    let number = cylinder.to_string().trim_start_matches('#').to_owned();
-    let names: Vec<String> = (0..3).map(|k| format!("n{number}/c0/f{k}")).collect();
+    let names = ["bottom", "side", "top"].map(|f| format!("cylinder{cylinder}:{f}"));
     assert_eq!(brep.face_names(), names);
     let mesh = mesh(solid(&brep, 0));
     assert_eq!(holes(&mesh), (0, 0), "the triangulation is open or turned over");
@@ -435,23 +447,54 @@ fn a_cylinder_is_its_radius_and_height() {
     assert!((found - exact).abs() < 0.01 * exact, "volume {found}, exactly {exact}");
 }
 
-/// The solid `root` of `graph`, in `unit`, is one closed solid of `faces` faces, named in
-/// order: its triangulation, closed and not turned over, checked first, before the count.
-fn one_solid(graph: &Graph, root: NodeId, unit: Unit, faces: usize) -> Mesh {
-    one_solid_at(graph, root, unit, faces, MESH_TOLERANCE)
+/// The solid `root` of `graph`, in `unit`, is one closed solid of `count` faces, named by the
+/// SDF's faces `faces` of the shape, each at least once (ADR-0038): its triangulation,
+/// closed and not turned over, checked first, before the count.
+fn one_solid(graph: &Graph, root: NodeId, unit: Unit, (count, faces): (usize, &[String])) -> Mesh {
+    one_solid_at(graph, root, unit, (count, faces), MESH_TOLERANCE)
 }
 
 /// [`one_solid`], its triangulation at `tolerance`.
-fn one_solid_at(graph: &Graph, root: NodeId, unit: Unit, faces: usize, tolerance: f64) -> Mesh {
+fn one_solid_at(
+    graph: &Graph,
+    root: NodeId,
+    unit: Unit,
+    (count, faces): (usize, &[String]),
+    tolerance: f64,
+) -> Mesh {
     let brep = brep(graph, root, unit).unwrap_or_else(|e| panic!("refused: {e}"));
     assert_eq!(brep.bodies().len(), 1);
     let mesh = mesh_at(solid(&brep, 0), tolerance);
     assert_eq!(holes(&mesh), (0, 0), "the triangulation is open or turned over");
-    let number = root.to_string().trim_start_matches('#').to_owned();
-    let names: Vec<String> = (0..faces).map(|k| format!("n{number}/c0/f{k}")).collect();
-    assert_eq!(brep.face_names(), names);
+    assert_eq!(brep.face_names().len(), count, "the faces");
+    // Each name the root's kind, its node and its face, no path before it.
+    let after = format!("{root}:");
+    let face = |name: &String| {
+        let (kind, face) = name.split_once(&after).unwrap_or_default();
+        assert!(!kind.is_empty() && kind.chars().all(char::is_alphabetic), "{name}");
+        face.to_owned()
+    };
+    let found: BTreeSet<String> = brep.face_names().iter().map(face).collect();
+    assert_eq!(found, faces.iter().cloned().collect(), "the faces' names");
     mesh
 }
+
+/// An extrusion's or a scroll's faces as the SDF names them: `side 0` to `side <n − 1>`,
+/// then `ends`.
+fn sided(n: usize, ends: &[&str]) -> Vec<String> {
+    (0..n).map(|k| format!("side {k}")).chain(ends.iter().map(|e| (*e).to_owned())).collect()
+}
+
+/// A revolution's faces as the SDF names them: `edge <k>` for each k of `edges`.
+fn edges(edges: std::ops::Range<usize>) -> Vec<String> {
+    edges.map(|k| format!("edge {k}")).collect()
+}
+
+/// An extrusion's ends.
+const BOTTOM_TOP: &[&str] = &["bottom", "top"];
+
+/// A scroll's ends.
+const START_END: &[&str] = &["start", "end"];
 
 /// An L in millimetres, anticlockwise: the square [0, 2]² less its corner square [1, 2]²,
 /// of area 3.
@@ -472,7 +515,7 @@ fn an_extrusion_is_its_polygon_and_height() {
         }
         let mut graph = Graph::new();
         let root = graph.add(Node::Extrusion(Extrusion::new(ell, 0.1, 0.4))).unwrap();
-        let mesh = one_solid(&graph, root, Unit::Centimetre, 8);
+        let mesh = one_solid(&graph, root, Unit::Centimetre, (8, &sided(6, BOTTOM_TOP)));
         let points = mesh.positions();
         let near = |a: f64, b: f64| (a - b).abs() < 1e-12;
         for p in points {
@@ -505,7 +548,7 @@ fn a_revolution_clear_of_the_axis_is_a_ring() {
         }
         let mut graph = Graph::new();
         let root = graph.add(Node::Revolution(Revolution::new(square))).unwrap();
-        let mesh = one_solid(&graph, root, Unit::Millimetre, 4);
+        let mesh = one_solid(&graph, root, Unit::Millimetre, (4, &edges(0..4)));
         for p in mesh.positions() {
             let rho = p.x.hypot(p.y);
             assert!((2.0 - 1e-9..=3.0 + 1e-9).contains(&rho), "{p:?} lies outside its radii");
@@ -531,7 +574,7 @@ fn a_revolution_along_the_axis_is_capped() {
         }
         let mut graph = Graph::new();
         let root = graph.add(Node::Revolution(Revolution::new(profile))).unwrap();
-        let mesh = one_solid(&graph, root, Unit::Millimetre, 5);
+        let mesh = one_solid(&graph, root, Unit::Millimetre, (5, &edges(0..5)));
         for p in mesh.positions() {
             assert!(p.x.hypot(p.y) <= 40.0 + 1e-9, "{p:?} lies outside its radius");
             assert!((-3.0 - 1e-12..=6.0 + 1e-12).contains(&p.z), "{p:?} lies past the ends");
@@ -566,7 +609,7 @@ fn a_revolution_leaving_the_axis_at_an_apex_is_a_cone() {
             let built = brep(&graph, root, Unit::Millimetre).unwrap();
             let report = check(built.model(), built.bodies()[0], Level::Full);
             assert!(report.is_ok(), "the full check finds {report}");
-            let mesh = one_solid(&graph, root, Unit::Millimetre, 2);
+            let mesh = one_solid(&graph, root, Unit::Millimetre, (2, &edges(0..2)));
             let found = signed_volume(&mesh);
             assert!(found > 0.0, "volume {found}: the solid is turned inside out");
             assert!((found - exact).abs() < 0.01 * exact, "volume {found}, exactly {exact}");
@@ -638,7 +681,7 @@ fn a_curve_s_extrusion_is_its_curve_and_height() {
         let circle = add_circle(&mut graph, [0.0, 0.0], 0.16, clockwise);
         let extrusion = Extrusion::of(Profile::Curve(circle), 0.1, 0.4);
         let root = graph.add(Node::Extrusion(extrusion)).unwrap();
-        let mesh = one_solid(&graph, root, Unit::Centimetre, 6);
+        let mesh = one_solid(&graph, root, Unit::Centimetre, (6, &sided(4, BOTTOM_TOP)));
         let points = mesh.positions();
         for p in points {
             assert!(p.x.hypot(p.y) <= 1.6 + 1e-9, "{p:?} lies outside the radius");
@@ -662,7 +705,7 @@ fn a_curve_s_revolution_is_a_torus() {
         let mut graph = Graph::new();
         let circle = add_circle(&mut graph, [3.0, 0.0], 1.0, clockwise);
         let root = graph.add(Node::Revolution(Revolution::of(Profile::Curve(circle)))).unwrap();
-        let mesh = one_solid(&graph, root, Unit::Millimetre, 4);
+        let mesh = one_solid(&graph, root, Unit::Millimetre, (4, &edges(0..4)));
         for p in mesh.positions() {
             let tube = (p.x.hypot(p.y) - 3.0).hypot(p.z);
             assert!(tube <= 1.0 + 1e-9, "{p:?} lies outside the tube");
@@ -692,7 +735,7 @@ fn a_curve_meeting_the_axis_has_its_poles() {
     let cubic = graph.add(Node::Curve(Curve::new(3, knots, points, vec![1.0; 7]))).unwrap();
     let bulb = graph.add(Node::Revolution(Revolution::of(Profile::Curve(cubic)))).unwrap();
     for (root, faces, exact) in [(ball, 2, 4.0 * PI * 125.0 / 3.0), (bulb, 1, 1296.0 * PI / 35.0)] {
-        one_solid(&graph, root, Unit::Millimetre, faces);
+        one_solid(&graph, root, Unit::Millimetre, (faces, &edges(0..faces)));
         let b = brep(&graph, root, Unit::Millimetre).unwrap();
         let found = volume(solid(&b, 0));
         assert!((found - exact).abs() < 1e-8 * exact, "volume {found}, exactly {exact}");
@@ -711,7 +754,7 @@ fn a_curve_of_one_span_is_one_closed_edge() {
     let curve = graph.add(Node::Curve(Curve::new(3, knots, points, vec![1.0; 4]))).unwrap();
     let extrusion = Extrusion::of(Profile::Curve(curve), 0.0, 1.0);
     let root = graph.add(Node::Extrusion(extrusion)).unwrap();
-    let mesh = one_solid_at(&graph, root, Unit::Millimetre, 3, 1e-4);
+    let mesh = one_solid_at(&graph, root, Unit::Millimetre, (3, &sided(1, BOTTOM_TOP)), 1e-4);
     let found = signed_volume(&mesh);
     assert!(found > 0.0 && (found - 1.35).abs() < 0.01 * 1.35, "volume {found}, exactly 1.35");
 }
@@ -725,12 +768,9 @@ fn a_hub_and_blades_are_written_apart() {
     let union = graph.add(Node::Union(Union::new(vec![hub, pattern]))).unwrap();
     let joined = brep(&graph, union, Unit::Millimetre).unwrap();
     assert_eq!(joined.bodies().len(), 4);
-    let number = |node: NodeId| node.to_string().trim_start_matches('#').to_owned();
-    let (blade, cylinder) = (number(root), number(hub));
-    let blade = blade.as_str();
     let mut names: Vec<String> =
-        (0..3).flat_map(|j| (0..42).map(move |k| format!("n{blade}/c{j}/f{k}"))).collect();
-    names.extend((0..3).map(|k| format!("n{cylinder}/c0/f{k}")));
+        (0..3).flat_map(|j| thickening_faces(&format!("copy {j} of {pattern}/"), root)).collect();
+    names.extend(["bottom", "side", "top"].map(|f| format!("cylinder{hub}:{f}")));
     assert_eq!(joined.face_names(), names);
     let alone = brep(&graph, hub, Unit::Millimetre).unwrap();
     let bits = |s: Solid<'_>| points(s).iter().map(|p| p.map(f64::to_bits)).collect::<Vec<_>>();
@@ -842,7 +882,7 @@ fn pattern() -> (Graph, NodeId, NodeId) {
 }
 
 /// Copy j of three is the blade turned by 2πj/3, anticlockwise seen from +z, at the
-/// blade's vertices, closed and of its volume, its faces named `c<j>`. Turned the other way, copy 1 would lie
+/// blade's vertices, closed and of its volume, its faces named `copy <j> of <pattern>/`. Turned the other way, copy 1 would lie
 /// where copy 2 does: the copies are compared in order, and the blade, curved, is not
 /// symmetric about any plane through z. Each vertex is the blade's mapped by the sine and
 /// cosine of evaluation's angle for the copy, bit for bit.
@@ -852,10 +892,8 @@ fn a_pattern_turns_its_copies() {
     let alone = brep(&graph, root, Unit::Millimetre).unwrap();
     let copies = brep(&graph, pattern, Unit::Millimetre).unwrap();
     assert_eq!(copies.bodies().len(), 3);
-    let number = root.to_string();
-    let number = number.trim_start_matches('#');
     let names: Vec<String> =
-        (0..3).flat_map(|j| (0..42).map(move |k| format!("n{number}/c{j}/f{k}"))).collect();
+        (0..3).flat_map(|j| thickening_faces(&format!("copy {j} of {pattern}/"), root)).collect();
     assert_eq!(copies.face_names(), names, "the copies' names");
     let (base, size) = (points(solid(&alone, 0)), volume(solid(&alone, 0)));
     for (j, each) in solids(&copies).into_iter().enumerate() {
@@ -908,11 +946,8 @@ fn a_union_writes_its_operands_apart() {
         let bits = |s: Solid<'_>| points(s).iter().map(|p| p.map(f64::to_bits)).collect::<Vec<_>>();
         assert_eq!(bits(solid(&alone, 0)), bits(each), "node {node}'s solid, unturned");
     }
-    let number = |node: NodeId| node.to_string().trim_start_matches('#').to_owned();
-    let expected: Vec<String> = [first, second]
-        .iter()
-        .flat_map(|node| (0..42).map(move |k| format!("n{}/c0/f{k}", number(*node))))
-        .collect();
+    let expected: Vec<String> =
+        [first, second].iter().flat_map(|node| thickening_faces("", *node)).collect();
     assert_eq!(both.face_names(), expected);
 }
 
@@ -941,10 +976,10 @@ fn references(record: &str) -> Vec<u64> {
     record.split('#').skip(1).map(|part| digits(part).parse().unwrap()).collect()
 }
 
-/// Each face's name in the STEP text names the face it is written on: the surface its
-/// ADVANCED_FACE refers to begins at the first control point of the face the name gives,
-/// copy j of node n being the B-rep's solid of that place. The copies are turned apart, so
-/// that faces named in another solid's order begin elsewhere.
+/// Each face's name in the STEP text is the name of the face it is written on: the k-th
+/// ADVANCED_FACE carries the k-th name and its surface begins at the first control point of
+/// the k-th face. The copies are turned apart, so that faces named in another solid's order
+/// begin elsewhere, and their names differ by their paths.
 #[test]
 fn each_name_is_its_face_s() {
     let (graph, _, pattern) = pattern();
@@ -954,8 +989,9 @@ fn each_name_is_its_face_s() {
     for record in data.values() {
         let Some(rest) = record.strip_prefix("ADVANCED_FACE('") else { continue };
         let name = rest.split('\'').next().unwrap();
-        let place = copies.face_names().iter().position(|n| n == name).expect("a face's name");
-        let (face, _) = solids(&copies).into_iter().flat_map(Solid::faces).nth(place).unwrap();
+        let written = copies.face_names()[named].replace('\u{2212}', "\\X4\\00002212\\X0\\");
+        assert_eq!(name, written, "face {named}");
+        let (face, _) = solids(&copies).into_iter().flat_map(Solid::faces).nth(named).unwrap();
         let Surface::Nurbs(surface) = face else { panic!("{name}: no NURBS") };
         let want = surface.control_point(0, 0).unwrap();
         let surface = &data[references(rest).last().unwrap()];
@@ -1002,12 +1038,11 @@ fn a_cylinder_less_a_narrower_one_is_a_tube() {
     assert_eq!(holes(&mesh), (0, 0), "the triangulation is open or turned over");
     let (found, exact) = (signed_volume(&mesh), PI * 0.75 * 2.0);
     assert!(found > 0.0 && (found - exact).abs() < 0.01 * exact, "volume {found}, {exact}");
-    let n = |node: NodeId| node.to_string().trim_start_matches('#').to_owned();
-    let (o, i) = (n(outer), n(inner));
     let mut names = brep.face_names().to_vec();
     names.sort();
-    let mut expected: Vec<String> = ["f0", "f1", "f2"].map(|f| format!("n{o}/c0/{f}")).to_vec();
-    expected.push(format!("n{i}/c0/f1"));
+    let mut expected: Vec<String> =
+        ["bottom", "side", "top"].map(|f| format!("cylinder{outer}:{f}")).to_vec();
+    expected.push(format!("cylinder{inner}:side"));
     expected.sort();
     assert_eq!(names, expected);
 }
@@ -1027,7 +1062,6 @@ fn a_difference_nests_and_is_copied() {
     let copies = graph.add(Node::CircularPattern(CircularPattern::new(cut, 3))).unwrap();
     let brep = brep(&graph, copies, Unit::Millimetre).unwrap();
     assert_eq!(brep.bodies().len(), 3);
-    let n = |node: NodeId| format!("n{}/", node.to_string().trim_start_matches('#'));
     let (tube_volume, slot_volume) = (PI * 0.75 * 2.0, 0.5 * 0.2 * 1.0);
     let mut start = 0;
     for k in 0..3 {
@@ -1038,9 +1072,11 @@ fn a_difference_nests_and_is_copied() {
         let count = brep.model().faces(brep.bodies()[k]).unwrap().len();
         let names = &brep.face_names()[start..start + count];
         start += count;
-        assert!(names.iter().all(|name| name.contains(&format!("/c{k}/"))), "{names:?}");
+        let copy = format!("copy {k} of {copies}/");
+        assert!(names.iter().all(|name| name.starts_with(&copy)), "{names:?}");
         for shape in [outer, inner, slot] {
-            assert!(names.iter().any(|name| name.starts_with(&n(shape))), "{shape}: {names:?}");
+            let named = |name: &&String| name.contains(&format!("{shape}:"));
+            assert!(names.iter().any(|name| named(&name)), "{shape}: {names:?}");
         }
     }
     assert_eq!(start, brep.face_names().len());
@@ -1065,12 +1101,11 @@ fn two_cylinders_fused_are_one_solid() {
     assert_eq!(holes(&mesh), (0, 0), "the triangulation is open or turned over");
     let (found, exact) = (signed_volume(&mesh), 5.0 * PI);
     assert!(found > 0.0 && (found - exact).abs() < 0.01 * exact, "volume {found}, {exact}");
-    let n = |node: NodeId| node.to_string().trim_start_matches('#').to_owned();
-    let (w, s) = (n(wider), n(narrower));
     let mut names = fused.face_names().to_vec();
     names.sort();
-    let mut expected: Vec<String> = ["f0", "f1", "f2"].map(|f| format!("n{w}/c0/{f}")).to_vec();
-    expected.extend(["f1", "f2"].map(|f| format!("n{s}/c0/{f}")));
+    let mut expected: Vec<String> =
+        ["bottom", "side", "top"].map(|f| format!("cylinder{wider}:{f}")).to_vec();
+    expected.extend(["side", "top"].map(|f| format!("cylinder{narrower}:{f}")));
     expected.sort();
     assert_eq!(names, expected, "fused names");
 }
@@ -1095,18 +1130,14 @@ fn a_hub_and_a_pattern_fused_are_one_solid() {
     let outside = 1.5 - 2.0 * ((4.0_f64 - 1.0 / 16.0).sqrt() / 8.0 + 2.0 * (0.125_f64).asin());
     let (found, exact) = (signed_volume(&mesh), 4.0 * PI + 4.0 * 0.6 * outside);
     assert!(found > 0.0 && (found - exact).abs() < 0.01 * exact, "fused volume {found}, {exact}");
-    let n = |node: NodeId| node.to_string().trim_start_matches('#').to_owned();
     let names = fused.face_names();
-    let (h, b) = (n(hub), n(bar));
-    assert!(
-        names
-            .iter()
-            .all(|name| name.starts_with(&format!("n{h}/c0/"))
-                || name.starts_with(&format!("n{b}/"))),
-        "{names:?}"
-    );
+    let ours = |name: &String| {
+        name.starts_with(&format!("cylinder{hub}:"))
+            || (name.starts_with("copy ") && name.contains(&format!("/extrusion{bar}:")))
+    };
+    assert!(names.iter().all(ours), "{names:?}");
     for j in 0..4 {
-        let copy = format!("n{b}/c{j}/");
+        let copy = format!("copy {j} of {bars}/extrusion{bar}:");
         assert!(names.iter().any(|name| name.starts_with(&copy)), "copy {j}: {names:?}");
     }
 }
@@ -1175,11 +1206,10 @@ fn a_cube_and_a_cylinder_through_it_have_a_cylinder_in_common() {
     assert_eq!(holes(&mesh), (0, 0), "the triangulation is open or turned over");
     let (found, exact) = (signed_volume(&mesh), PI * 9.0 * 10.0);
     assert!(found > 0.0 && (found - exact).abs() < 0.01 * exact, "volume {found}, {exact}");
-    let n = |node: NodeId| node.to_string().trim_start_matches('#').to_owned();
-    let (c, s) = (n(cube), n(cylinder));
     let mut names = brep.face_names().to_vec();
     names.sort();
-    let mut expected = vec![format!("n{c}/c0/f0"), format!("n{c}/c0/f5"), format!("n{s}/c0/f1")];
+    let mut expected = ["bottom", "top"].map(|f| format!("extrusion{cube}:{f}")).to_vec();
+    expected.push(format!("cylinder{cylinder}:side"));
     expected.sort();
     assert_eq!(names, expected);
 }
@@ -1268,8 +1298,7 @@ fn a_transform_turns_and_moves_a_solid() {
     let root = graph.add(Node::Transform(t)).unwrap();
     let made = brep(&graph, root, Unit::Millimetre).unwrap();
     assert_eq!(made.bodies().len(), 1);
-    let number = c.to_string().trim_start_matches('#').to_owned();
-    let names: Vec<String> = (0..3).map(|k| format!("n{number}/c0/f{k}")).collect();
+    let names = ["bottom", "side", "top"].map(|f| format!("moved by {root}/cylinder{c}:{f}"));
     assert_eq!(made.face_names(), names);
     for [x, y, z] in vertices(&made) {
         assert!(((x - 5.0).hypot(z) - 1.0).abs() < 1e-12, "({x}, {y}, {z}) off the circles");
@@ -1333,9 +1362,9 @@ fn a_row_is_its_copies_moved_apart() {
     let root = graph.add(Node::LinearPattern(row)).unwrap();
     let made = brep(&graph, root, Unit::Millimetre).unwrap();
     assert_eq!(made.bodies().len(), 3);
-    let number = c.to_string().trim_start_matches('#').to_owned();
     for k in 0..3_u32 {
-        let names: Vec<String> = (0..3).map(|f| format!("n{number}/c{k}/f{f}")).collect();
+        let names =
+            ["bottom", "side", "top"].map(|f| format!("copy {k} of {root}/cylinder{c}:{f}"));
         let at = usize::try_from(3 * k).unwrap();
         assert_eq!(made.face_names()[at..at + 3], names[..], "copy {k}");
         let a = 10.0 * f64::from(k);
@@ -1354,7 +1383,7 @@ fn a_row_is_its_copies_moved_apart() {
 fn primitives_are_solids_of_their_volumes() {
     let mut graph = Graph::new();
     let b = cuboid(&mut graph, [8.0, 6.0, 4.0]).unwrap();
-    let mesh = one_solid(&graph, b, Unit::Millimetre, 6);
+    let mesh = one_solid(&graph, b, Unit::Millimetre, (6, &sided(4, BOTTOM_TOP)));
     assert!((signed_volume(&mesh) - 192.0).abs() < 1e-9, "box {}", signed_volume(&mesh));
     let curved = [
         (torus(&mut graph, 6.0, 2.0).unwrap(), 4, 2.0 * PI * PI * 6.0 * 4.0),
@@ -1362,12 +1391,13 @@ fn primitives_are_solids_of_their_volumes() {
         (cone(&mut graph, 4.0, 0.0, 6.0).unwrap(), 2, 32.0 * PI),
     ];
     for (root, faces, exact) in curved {
-        let found = signed_volume(&one_solid(&graph, root, Unit::Millimetre, faces));
+        let found =
+            signed_volume(&one_solid(&graph, root, Unit::Millimetre, (faces, &edges(0..faces))));
         assert!(found > 0.0 && (found - exact).abs() < 0.01 * exact, "{root}: {found}, {exact}");
     }
 }
 
-/// One cylinder placed by two transforms is two solids, its copies numbered by place.
+/// One cylinder placed by two transforms is two solids, each named by its transform.
 #[test]
 fn two_transforms_of_one_shape_are_two_copies() {
     let mut graph = Graph::new();
@@ -1377,11 +1407,12 @@ fn two_transforms_of_one_shape_are_two_copies() {
     let root = graph.add(Node::Union(Union::new(vec![up, down]))).unwrap();
     let made = brep(&graph, root, Unit::Millimetre).unwrap();
     assert_eq!(made.bodies().len(), 2);
-    let number = c.to_string().trim_start_matches('#').to_owned();
-    let copies: BTreeSet<&str> =
-        made.face_names().iter().map(|n| n.split('/').nth(1).unwrap_or("")).collect();
-    assert_eq!(copies, BTreeSet::from(["c0", "c1"]), "{:?}", made.face_names());
-    assert!(made.face_names().iter().all(|n| n.starts_with(&format!("n{number}/"))));
+    let names: BTreeSet<String> = made.face_names().iter().cloned().collect();
+    let expected: BTreeSet<String> = [up, down]
+        .iter()
+        .flat_map(|t| ["bottom", "side", "top"].map(|f| format!("moved by {t}/cylinder{c}:{f}")))
+        .collect();
+    assert_eq!(names, expected);
 }
 
 #[test]
@@ -1478,7 +1509,8 @@ fn bits(brep: &Brep) -> Vec<Vec<[u64; 3]>> {
 }
 
 /// A composite is written as its subgraph's root: the same solids, bit for bit, and the
-/// same faces' names, its file named by its own graph hash.
+/// same faces' names after the composite's template and node, as the SDF's path has them,
+/// its file named by its own graph hash.
 #[test]
 fn a_composite_is_its_root() {
     let mut graph = Graph::new();
@@ -1488,7 +1520,10 @@ fn a_composite_is_its_root() {
     let alone = brep(&graph, root, Unit::Millimetre).unwrap();
     assert_eq!(whole.bodies().len(), 3);
     assert_eq!(bits(&whole), bits(&alone), "the composite's solids are its root's");
-    assert_eq!(whole.face_names(), alone.face_names());
+    let Node::Composite(c) = graph.get(composite).unwrap() else { panic!("no composite") };
+    let path = format!("{}{composite}/", c.template());
+    let after: Vec<String> = alone.face_names().iter().map(|n| format!("{path}{n}")).collect();
+    assert_eq!(whole.face_names(), after);
     let hash = stampino_param::graph_hash(&graph, composite).unwrap();
     let hash: String = hash.iter().map(|b| format!("{b:02x}")).collect();
     assert_eq!(whole.name(), hash);
@@ -1578,7 +1613,13 @@ fn m1_s_scrolls_are_closed_solids_of_their_volume() {
     for (scale, integral, clockwise) in [([7.0, 12.0], 4680.0, false), ([4.0, 9.0], 2260.0, true)] {
         let mut graph = Graph::new();
         let root = add_m1_scroll(&mut graph, scale, clockwise);
-        let mesh = one_solid_at(&graph, root, Unit::Millimetre, 26, SCROLL_MESH_TOLERANCE);
+        let mesh = one_solid_at(
+            &graph,
+            root,
+            Unit::Millimetre,
+            (26, &sided(24, START_END)),
+            SCROLL_MESH_TOLERANCE,
+        );
         let exact = 12.0 * (PI / 12.0).sin() * 1.9 * PI * integral;
         let found = signed_volume(&mesh);
         assert!(found > 0.0, "volume {found}: the solid is turned inside out");
@@ -1647,7 +1688,13 @@ fn a_scroll_is_cut_where_its_laws_bend() {
     let brep = brep(&graph, root, Unit::Millimetre).unwrap();
     let worst = worst_on_sides(&brep, &gon(24, false), [&centre, &scale], 1.9 * PI);
     assert!(worst < FIT_TOLERANCE, "a side lies {worst} from the zero set");
-    one_solid_at(&graph, root, Unit::Millimetre, 50, SCROLL_MESH_TOLERANCE);
+    one_solid_at(
+        &graph,
+        root,
+        Unit::Millimetre,
+        (50, &sided(24, START_END)),
+        SCROLL_MESH_TOLERANCE,
+    );
 }
 
 /// A circle of radius 1 scaled by 2 at ρ 10, turned half a turn each way round, is a closed
@@ -1661,7 +1708,7 @@ fn a_curve_s_scroll_is_its_circle_turned() {
         let circle = add_circle(&mut graph, [0.0, 0.0], 1.0, clockwise);
         let laws = [Law::constant(10.0), Law::constant(2.0)];
         let root = add_scroll(&mut graph, Profile::Curve(circle), laws, PI);
-        let mesh = one_solid(&graph, root, Unit::Millimetre, 6);
+        let mesh = one_solid(&graph, root, Unit::Millimetre, (6, &sided(4, START_END)));
         let (found, exact) = (signed_volume(&mesh), PI * 4.0 * 10.0 * PI);
         assert!(found > 0.0, "volume {found}: the solid is turned inside out");
         assert!((found - exact).abs() < 0.01 * exact, "volume {found}, exactly {exact}");
@@ -1678,7 +1725,7 @@ fn a_full_turn_closes_on_itself_or_is_refused() {
     let circle = add_circle(&mut graph, [0.0, 0.0], 1.0, false);
     let laws = [Law::constant(10.0), Law::constant(2.0)];
     let root = add_scroll(&mut graph, Profile::Curve(circle), laws, TAU);
-    let mesh = one_solid(&graph, root, Unit::Millimetre, 4);
+    let mesh = one_solid(&graph, root, Unit::Millimetre, (4, &sided(4, &[])));
     let (found, exact) = (signed_volume(&mesh), PI * 4.0 * 10.0 * TAU);
     assert!(found > 0.0 && (found - exact).abs() < 0.01 * exact, "volume {found}, {exact}");
     let laws = [Law::linear(46.0, 54.0), Law::linear(7.0, 12.0)];
@@ -1702,7 +1749,7 @@ fn a_curve_of_one_span_is_one_side() {
         let curve = graph.add(Node::Curve(curve)).unwrap();
         let laws = [Law::constant(10.0), Law::constant(1.0)];
         let root = add_scroll(&mut graph, Profile::Curve(curve), laws, PI);
-        let mesh = one_solid(&graph, root, Unit::Millimetre, 3);
+        let mesh = one_solid(&graph, root, Unit::Millimetre, (3, &sided(1, START_END)));
         assert!(signed_volume(&mesh) > 0.0, "the solid is turned inside out");
     }
 }

@@ -12,7 +12,8 @@ use crate::{kernel, profile};
 /// The closed curve `curve`, the profile of `node`, cut into a row for each knot span of
 /// positive length, its control points multiplied by `scale` and set in space by `place`,
 /// and run anticlockwise in the plane of the curve's first coordinate across and its second
-/// up if `anticlockwise`, else clockwise.
+/// up if `anticlockwise`, else clockwise; each row with its span's number in knot order, as
+/// the SDF numbers it.
 ///
 /// # Errors
 ///
@@ -25,7 +26,7 @@ pub(crate) fn spans_of(
     scale: f64,
     place: impl Fn([f64; 2]) -> arris::math::Point3,
     anticlockwise: bool,
-) -> Result<Vec<Row>, BrepError> {
+) -> Result<(Vec<Row>, Vec<usize>), BrepError> {
     let id = curve;
     let Node::Curve(curve) = graph.get(id)? else {
         return Err(BrepError::Unsupported { node });
@@ -52,15 +53,17 @@ pub(crate) fn spans_of(
             weights: piece.weights().to_vec(),
         });
     }
+    let mut numbers: Vec<usize> = (0..rows.len()).collect();
     if (turn > 0.0) != anticlockwise {
         rows.reverse();
+        numbers.reverse();
         rows = rows
             .iter()
             .map(crate::nurbs::reversed)
             .collect::<Option<_>>()
             .ok_or(BrepError::Spline { node })?;
     }
-    Ok(rows)
+    Ok((rows, numbers))
 }
 
 /// The spans of the closed curve `id`: a face's each, swept.

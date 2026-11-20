@@ -17,9 +17,9 @@ use stampino::curve::Search;
 use stampino::surface::Ruled;
 use stampino_param::{Graph, Law, Node, NodeId, Thickening};
 
+use crate::Numbered;
 use crate::error::BrepError;
 use crate::fit;
-use crate::kernel::Spec;
 use crate::nurbs::{self, Patch};
 use crate::vector::{along, blend, cross, dot, finite, sub, unit};
 
@@ -336,14 +336,25 @@ fn face(node: NodeId, shared: &mut Shared, mut grid: Vec<Vec<[f64; 3]>>) -> Resu
     Ok(())
 }
 
-/// The thickening `node` as a solid in millimetres, its points multiplied by `scale`, and
-/// its faces in the order of their names.
+/// The SDF's number of each of [`patches`]'s faces, of the thickening's six
+/// (`stampino`'s `field::THICKENING`): the sheets its sides + and −, 0 and 1; the tubes
+/// about s = 1 and s = 0 its edges s1 and s0, 3 and 2; each end's half-cylinder its sides,
+/// the quarters from +n to the surface + and the others −, the SDF's nearest point within
+/// the surface there, never at t = 0 or 1; and each end's corners at s = 1 and s = 0 its
+/// edges s1 and s0 (ADR-0038).
+const NUMBERS: [usize; FACES] = [
+    0, 1, 3, 3, 3, 3, 2, 2, 2, 2, 0, 0, 1, 1, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 0, 0, 1, 1, 3, 3,
+    3, 3, 3, 3, 2, 2, 2, 2, 2, 2,
+];
+
+/// The thickening `node` as a solid in millimetres, its points multiplied by `scale`, each
+/// face with its number among the shape's faces as the SDF numbers them ([`NUMBERS`]).
 pub(crate) fn solid(
     graph: &Graph,
     node: NodeId,
     thickening: &Thickening,
     scale: f64,
-) -> Result<Spec, BrepError> {
+) -> Result<Numbered, BrepError> {
     let Node::Law(law) = graph.get(thickening.law())? else {
         return Err(BrepError::Unsupported { node: thickening.law() });
     };
@@ -352,5 +363,5 @@ pub(crate) fn solid(
     for patch in patches(&blade) {
         face(node, &mut shared, grid(&blade, &patch)?)?;
     }
-    Ok(shared.net.finish())
+    Ok((shared.net.finish(), NUMBERS.to_vec()))
 }

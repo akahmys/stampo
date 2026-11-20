@@ -14,9 +14,10 @@ use arris::math::{Frame, Point3, Vec3};
 use stampino::curve::{orientation, point};
 use stampino_param::{Graph, Law, Node, NodeId, Profile, Scroll};
 
+use crate::Numbered;
 use crate::error::{BrepError, ProfileProblem};
 use crate::fit::{self, Fits};
-use crate::kernel::{self, Spec};
+use crate::kernel;
 use crate::nurbs::{Net, Patch};
 use crate::{clear, curve, profile};
 
@@ -366,7 +367,8 @@ fn fitted(fits: &mut Fits, node: NodeId, grid: &[Vec<[f64; 3]>]) -> Result<Patch
 }
 
 /// The scroll `node` as a solid in millimetres, its lengths multiplied by `scale`, its faces
-/// the sides, each side's pieces in turn, then the start and the end. Each side is a patch
+/// the sides, each side's pieces in turn, then the start and the end, each with its number
+/// among the shape's faces as the SDF numbers them: a piece its side's. Each side is a patch
 /// fitted through its points, across the side along u and along the turn along v, so that
 /// S_u × S_v points out of a profile run clockwise in (ρ, z) and turned anticlockwise; the
 /// patches beside one another share their boundary rows, and a full turn's last ones its
@@ -383,7 +385,7 @@ pub(crate) fn solid(
     node: NodeId,
     scroll: &Scroll,
     scale: f64,
-) -> Result<Spec, BrepError> {
+) -> Result<Numbered, BrepError> {
     let turn = Turn::new(graph, node, scroll, scale)?;
     let outline = outline(graph, node, scroll.profile())?;
     turn.clear(graph, node, scroll.profile())?;
@@ -434,5 +436,7 @@ pub(crate) fn solid(
         net.plane(node, layout.plane(first, true)?, &start)?;
         net.plane(node, layout.plane(last, false)?, &end)?;
     }
-    Ok(net.finish())
+    // Each side's pieces its side's number, then the start's and the end's, as the SDF's.
+    let ends = if seam { 0..0 } else { count..count + 2 };
+    Ok((net.finish(), (0..count).flat_map(|k| vec![k; pieces]).chain(ends).collect()))
 }

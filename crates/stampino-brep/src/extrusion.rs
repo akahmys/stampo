@@ -11,23 +11,25 @@ use arris::topo::Model;
 use arris::topo::provenance::{Role, SweepPart};
 use stampino_param::{Extrusion, Graph, NodeId, Profile};
 
+use crate::Numbered;
 use crate::error::BrepError;
 use crate::kernel::{self, Spec};
 use crate::nurbs::{Net, Patch};
 use crate::{curve, profile};
 
-/// The extrusion `node` as a solid in millimetres, its lengths multiplied by `scale`.
+/// The extrusion `node` as a solid in millimetres, its lengths multiplied by `scale`, each
+/// face with its number among the shape's faces as the SDF numbers them.
 pub(crate) fn solid(
     graph: &Graph,
     node: NodeId,
     extrusion: &Extrusion,
     scale: f64,
-) -> Result<Spec, BrepError> {
+) -> Result<Numbered, BrepError> {
     let [z_min, z_max] =
         crate::lengths(graph, node, [extrusion.z_min(), extrusion.z_max()], scale)?;
     match extrusion.profile() {
         Profile::Polygon(points) => {
-            let polygon = profile::polygon(node, points, scale, true)?;
+            let (polygon, edges) = profile::polygon(node, points, scale, true)?;
             let point = |p: &[f64; 2]| Point2::new(p[0], p[1]);
             let first =
                 polygon.first().map(point).ok_or_else(|| kernel::refused(node, "no edge"))?;
@@ -37,14 +39,23 @@ pub(crate) fn solid(
                 .chain(polygon.first())
                 .map(|p| ProfileSegment::LineTo(point(p)));
             let outline = ProfileLoop::Path { start: first, segments: segments.collect() };
-            swept(node, outline, polygon.len(), [z_min, z_max])
+            let spec = swept(node, outline, polygon.len(), [z_min, z_max])?;
+            Ok((spec, ends(edges)))
         }
         Profile::Curve(id) => {
             let place = |[x, y]: [f64; 2]| Point3::new(x, y, z_min);
-            let rows = curve::spans_of(graph, node, *id, scale, place, true)?;
-            Ok(of_curve(node, &rows, z_max - z_min)?)
+            let (rows, spans) = curve::spans_of(graph, node, *id, scale, place, true)?;
+            Ok((of_curve(node, &rows, z_max - z_min)?, ends(spans)))
         }
     }
+}
+
+/// The SDF's numbers of an extrusion's faces in the order they are made, the bottom, the
+/// sides, numbered `sides`, and the top: the SDF numbers the sides first, then the bottom
+/// and the top.
+pub(crate) fn ends(sides: Vec<usize>) -> Vec<usize> {
+    let n = sides.len();
+    std::iter::once(n).chain(sides).chain([n + 1]).collect()
 }
 
 /// arris's extrusion of `outline` in the plane z = `z_min` up to `z_max`, of `edges` edges:

@@ -60,9 +60,23 @@ The human decided (2026-11-19):
   laws' knots, share its name, so Q19's many-to-one shapes are named with no exception.
 - **The mesh's faces with no B-rep** (a blend's fillet, a shell's inner surface, a TPMS
   sheet) are named as Hermite data names them, and no STEP holds them.
+- **Done so far** (2026-11-20). The SDF names a face from its number alone
+  (`ShapeField::face_name`), and one function makes every name (`named::face_name`).
+  `stampino::FaceNames` gives each shape instance's names, its path the SDF's walk's,
+  found by the node and its placement's value, so that the B-rep's walk, which numbers its
+  placements in another order, never decides a path. The builders number their faces by
+  the SDF's numbers: a profile wound the other way by its edges' given numbers, a
+  revolution of a polygon by the edge arris records each face was turned from, a
+  thickening's 42 patches by a table. The human chose (2026-11-20) to keep the SDF's
+  names for a thickening's ends, its sides + and −, over making the SDF name its edges t0
+  and t1, which it numbers but never decides, its nearest point's t found by a search that
+  stops short of 0 and 1: Hermite data's names stay as they were. Every triangle of Q19's
+  14 shapes, read back by OpenCASCADE, carried the name of the face deciding the field at
+  its centroid (`crates/stampino-brep/tests/names.rs`), and every name, `−` among them, read
+  back whole (`tests/occt.rs`).
 - **Not measured, and so not claimed:**
-  - that every B-rep face's name, worked out as it is built, is the one the spike found
-    by its centroid: the spike named 14 shapes by sampling, not by construction;
+  - a B-rep face's name on shapes past Q19's 14 and their deflections, where a centroid
+    near an edge may lie on the other face's side;
   - a shape at the evaluation's budget; R1 on TPMSs; R1 on blends and shells against a
     reference worked out apart, the first unit having only found a blend's fillet and a
     shell's inner surface among the mesh's names (2026-11-20,

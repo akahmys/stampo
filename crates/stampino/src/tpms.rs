@@ -217,8 +217,7 @@ impl SheetField {
             _ => [f64::NAN; 3],
         };
         let positive = self.sheet.field(self.rotation.invert(p)) >= 0.0;
-        let (ordinal, name) = if positive { (0, "side +") } else { (1, "side −") };
-        Face { ordinal, name: name.to_owned(), normal }
+        Face { ordinal: if positive { 0 } else { 1 }, normal }
     }
 }
 

@@ -370,7 +370,11 @@ type Paths = BTreeMap<Instance, String>;
 /// the instance is reached, and keeps a copy of it for shapes, TPMSs, shells and blends
 /// alone, the instances that name a crossing's group: a chain of nodes, as
 /// deep as a graph read holds, then holds one path, not one per node (TESTING.md T10).
-fn paths(graph: &Graph, root: Instance, placements: &mut Placements) -> Result<Paths, EvalError> {
+pub(crate) fn paths(
+    graph: &Graph,
+    root: Instance,
+    placements: &mut Placements,
+) -> Result<Paths, EvalError> {
     let (mut paths, mut seen, mut path) = (BTreeMap::new(), BTreeSet::new(), String::new());
     let mut stack = vec![(root, 0, String::new())];
     while let Some(((id, place), parent, step)) = stack.pop() {

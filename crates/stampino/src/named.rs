@@ -1,17 +1,104 @@
-//! A mesh whose triangles are named by the faces that made them (ADR-0038).
+//! Faces' names (ADR-0038): one scheme for Hermite data's groups, a mesh's triangles and a
+//! B-rep's faces, a shape instance's path from the root, then its kind, its node and its
+//! face, `{path}{kind}{node}:{face}` (ADR-0020).
 //!
-//! Both triangles of a quad are named by the face deciding the crossing on the edge the
-//! quad is made from, between two voxel centres, found as Hermite data finds a crossing
-//! and named as its group is (R1).
+//! A mesh's triangles are named by R1: both triangles of a quad by the face deciding the
+//! crossing on the edge the quad is made from, between two voxel centres, found as Hermite
+//! data finds a crossing and named as its group is.
 
 use std::collections::BTreeMap;
 
 use stampino_param::{Graph, NodeId};
 
 use crate::error::EvalError;
+use crate::field::shape_field;
+use crate::instance::{Place, Placements};
 use crate::mesh::{Mesh, nets};
 use crate::settings::Settings;
-use crate::{Sdf, Sheets, hermite, layers, meta};
+use crate::transform::Affine;
+use crate::{Sdf, Sheets, hermite, layers, meta, point};
+
+/// The name of face `face` of the shape `node` of `kind`, the instance at `path` from the
+/// root: the one place a face's name is made.
+pub(crate) fn face_name(path: &str, kind: &str, node: NodeId, face: &str) -> String {
+    format!("{path}{kind}{node}:{face}")
+}
+
+/// The name of the face deciding the field of `root` at each of `points`, in world
+/// coordinates, as Hermite data names a crossing's group there (ADR-0038); none where a
+/// shape names no face, a revolution with no edge off the axis.
+///
+/// # Errors
+///
+/// Those of [`crate::evaluate`], which it runs to keep each TPMS's sheet and each shell's
+/// surface.
+pub fn faces_at(
+    graph: &Graph,
+    root: NodeId,
+    settings: &Settings,
+    points: &[[f64; 3]],
+) -> Result<Vec<Option<String>>, EvalError> {
+    let mut sheets = Sheets::new();
+    layers(graph, root, settings, false, Some(&mut sheets))?;
+    let field = point::Pointwise::new(graph, root, settings, sheets)?;
+    let name = |p: &[f64; 3]| -> Result<Option<String>, EvalError> {
+        let (_, decider) = field.decided(*p)?;
+        Ok(hermite::group(&decider, *p)?.map(|(_, name)| name))
+    };
+    points.iter().map(name).collect()
+}
+
+/// The names a graph's root gives its shapes' faces, as its Hermite data and its named
+/// mesh give them: each shape instance's path, the first a walk from the root finds, by
+/// the instance's node and its placement's value.
+#[derive(Debug, Clone)]
+pub struct FaceNames<'g> {
+    graph: &'g Graph,
+    paths: BTreeMap<(NodeId, u64, [u64; 13]), String>,
+}
+
+impl<'g> FaceNames<'g> {
+    /// The faces' names of the shapes `root` reaches in `graph`.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`crate::evaluate`] in walking the instances, past
+    /// [`crate::MAX_PLACEMENTS`] among them.
+    pub fn new(graph: &'g Graph, root: NodeId) -> Result<Self, EvalError> {
+        let mut placements = Placements::new();
+        let found = point::paths(graph, (root, Place::ROOT), &mut placements)?;
+        let mut paths = BTreeMap::new();
+        for ((id, place), path) in found {
+            let general = placements.general(id, place.row)?.unwrap_or(Affine::IDENTITY);
+            paths.insert((id, place.angle, general.bits()), path);
+        }
+        Ok(Self { graph, paths })
+    }
+
+    /// The names of the faces of the shape `node` placed by `angle` about z, then by
+    /// `general`, by the faces' numbers (`ShapeField::face_name`); none if the root reaches
+    /// no such instance.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`crate::evaluate`] in making the shape's field, and
+    /// [`EvalError::WrongKind`] for a node that is no shape.
+    pub fn names(
+        &self,
+        node: NodeId,
+        angle: f64,
+        general: Option<&Affine>,
+    ) -> Result<Option<Vec<String>>, EvalError> {
+        let bits = general.unwrap_or(&Affine::IDENTITY).bits();
+        let Some(path) = self.paths.get(&(node, angle.to_bits(), bits)) else {
+            return Ok(None);
+        };
+        let field = shape_field(self.graph, node, self.graph.get(node)?)?;
+        let kind = field.kind();
+        let faces = (0..).map_while(|k| field.face_name(k));
+        Ok(Some(faces.map(|face| face_name(path, kind, node, &face)).collect()))
+    }
+}
 
 /// A mesh and the face naming each of its triangles.
 #[derive(Debug, Clone, Default, PartialEq)]

@@ -8,7 +8,8 @@ use crate::error::BrepError;
 
 /// The polygon `points`, the profile of `node`, its coordinates multiplied by `scale` and
 /// its vertices ordered anticlockwise if `anticlockwise`, else clockwise, in the plane of
-/// its first coordinate across and its second up.
+/// its first coordinate across and its second up; and for each of its edges, from its
+/// vertex j to the next, the number of that edge in `points`, as the SDF numbers it.
 ///
 /// # Errors
 ///
@@ -18,12 +19,17 @@ pub(crate) fn polygon(
     points: &[[f64; 2]],
     scale: f64,
     anticlockwise: bool,
-) -> Result<Vec<[f64; 2]>, BrepError> {
+) -> Result<(Vec<[f64; 2]>, Vec<usize>), BrepError> {
     let mut points = scaled(node, points, scale)?;
-    if turns_anticlockwise(&points) != anticlockwise {
+    let n = points.len();
+    let reversed = turns_anticlockwise(&points) != anticlockwise;
+    if reversed {
         points.reverse();
     }
-    Ok(points)
+    // Reversed, edge j runs from the given vertex n − 1 − j to n − 2 − j: the given edge
+    // n − 2 − j, modulo n.
+    let edges = (0..n).map(|j| if reversed { (2 * n - 2 - j) % n } else { j }).collect();
+    Ok((points, edges))
 }
 
 /// Whether the polygon `points`, one that does not cross itself, runs anticlockwise in the

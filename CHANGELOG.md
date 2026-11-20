@@ -6,6 +6,15 @@ they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
 ## Unreleased
 
+M4b names a B-rep's faces as the SDF names them (ADR-0038), which breaks a user:
+
+- `Brep::face_names` and the STEP's `ADVANCED_FACE` names are the SDF's face names,
+  `{path}{kind}{node}:{face}` as Hermite data's groups are, in place of
+  `n<node>/c<j>/f<k>`: `cylinder#0:side`, `copy 1 of #2/extrusion#0:side 3`. Pieces of one
+  face share its name, so a name no longer picks one face: a thickening's 42 faces carry
+  four, a scroll's pieces between its laws' knots their side's. A name may hold a space,
+  `#`, `/` and `−`, written as an `\X4\` run.
+
 ## 0.6.0 (2026-11-19)
 
 Nothing breaks a user: M4a adds `Curve::through`, `Law::through`, `Interpolation`,

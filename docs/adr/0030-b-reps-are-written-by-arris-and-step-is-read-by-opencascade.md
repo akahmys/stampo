@@ -126,6 +126,8 @@ many. The human decided (2026-10-28):
    ordered by node and then by angle, as evaluation orders them.
 3. A face is named `n<node>/c<j>/f<k>`, j the solid's place among the node's copies in
    that order; decision 5 above is so amended, a lone solid's faces now `n<node>/c0/f<k>`.
+   ADR-0038 replaced both on 2026-11-20 by the name of the SDF's face each face is built
+   from.
 4. A B-rep is built of at most 1024 solids, counted before any is built, past which it is
    refused by `BrepError::TooMany` naming the pattern whose copies pass the limit.
 5. A node's solid is fitted once, and each copy is it turned: truck's
@@ -594,7 +596,9 @@ searched for in the whole text, its header named first. Measured on a copy of th
 holding a line break read back without it, by that parser and by OpenCASCADE, and a file's
 name holding `ADVANCED_FACE(''` failed with `BrepError::Text`. No name reached either: the
 file's name is the graph hash in hex and a face's `n<node>/c<j>/f<k>`, digits, so the bytes
-written for every graph are unchanged.
+written for every graph are unchanged. ADR-0038's names, which hold spaces, `#`, `/` and
+`−`, the last as an `\X4\` run, were read back whole by OpenCASCADE on 2026-11-20
+(`crates/stampino-brep/tests/occt.rs`).
 
 1. **A name is encoded as ISO 10303-21 asks** (third edition, N304, 2015-07-30, read on
    steptools.com 2026-11-14, verified): an apostrophe and a reverse solidus doubled

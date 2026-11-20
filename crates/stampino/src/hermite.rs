@@ -220,8 +220,8 @@ impl Asked<'_> {
         let normal = unit_along(value.gradient, axis, inside)
             .or_else(|| unit_along(placement.direction(face.normal), axis, inside));
         let normal = self.differenced(normal, field.numeric(), at(mid), h, (axis, inside))?;
-        let normal = normal.ok_or(no_normal)?;
-        let name = group_name(&decider, kind, &face.name);
+        let name = field.face_name(face.ordinal).map(|f| group_name(&decider, kind, &f));
+        let (normal, name) = normal.zip(name).ok_or(no_normal)?;
         Ok(Found { fraction, normal, group: (decider.place, face.ordinal), name })
     }
 
@@ -259,26 +259,38 @@ impl Asked<'_> {
         (axis, h): (usize, f64),
         inside: bool,
         v: Coord,
-    ) -> Result<((usize, usize), String), EvalError> {
+    ) -> Result<Group, EvalError> {
         let at = along(p, axis, h);
         let q = at(self.bisect(&at, inside)?);
         let (_, decider) = self.field.decided(q)?;
-        Ok(match decider.by {
-            Decided::Shape(field, placement) => {
-                let none = EvalError::NoNormal { node: decider.node, at: v, axis };
-                let (kind, face) = field.face(placement.invert(q))?.ok_or(none)?;
-                ((decider.place, face.ordinal), group_name(&decider, kind, &face.name))
-            }
-            Decided::Inner(..) => ((decider.place, 0), group_name(&decider, "shell", "inner")),
-            Decided::Fillet => ((decider.place, 0), group_name(&decider, "blend", "fillet")),
-        })
+        group(&decider, q)?.ok_or(EvalError::NoNormal { node: decider.node, at: v, axis })
     }
 }
 
+/// A crossing's group: its key, the deciding step's place and its face's number, and its
+/// name.
+pub(crate) type Group = ((usize, usize), String);
+
+/// The group of a crossing at `q` that `decider` decides; none where a shape names no face
+/// there.
+pub(crate) fn group(decider: &Decider<'_, '_>, q: [f64; 3]) -> Result<Option<Group>, EvalError> {
+    let place = decider.place;
+    Ok(match decider.by {
+        Decided::Shape(field, placement) => {
+            field.face(placement.invert(q))?.and_then(|(kind, face)| {
+                let name = field.face_name(face.ordinal)?;
+                Some(((place, face.ordinal), group_name(decider, kind, &name)))
+            })
+        }
+        Decided::Inner(..) => Some(((place, 0), group_name(decider, "shell", "inner"))),
+        Decided::Fillet => Some(((place, 0), group_name(decider, "blend", "fillet"))),
+    })
+}
+
 /// The name of the group of the crossings `decider` decides on its face `face`, the shape
-/// of `kind`: its path, its kind and node, and the face (ADR-0020).
+/// of `kind`, as [`crate::named::face_name`] makes it.
 fn group_name(decider: &Decider<'_, '_>, kind: &str, face: &str) -> String {
-    format!("{}{kind}{}:{face}", decider.path, decider.node)
+    crate::named::face_name(decider.path, kind, decider.node, face)
 }
 
 /// The point at fraction `f` along `axis` from `p`, a step `h` long.

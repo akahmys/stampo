@@ -48,18 +48,18 @@ impl Thickened<'_> {
     /// Its normal is not had here: NaN.
     fn face(&self, p: [f64; 3]) -> Result<Face, EvalError> {
         let near = self.surface.nearest(p, &Self::SEARCH)?;
-        let (ordinal, name) = match (near.s, near.t) {
-            (s, _) if s <= 0.0 => (2, "edge s0"),
-            (s, _) if s >= 1.0 => (3, "edge s1"),
-            (_, t) if t <= 0.0 => (4, "edge t0"),
-            (_, t) if t >= 1.0 => (5, "edge t1"),
+        let ordinal = match (near.s, near.t) {
+            (s, _) if s <= 0.0 => 2,
+            (s, _) if s >= 1.0 => 3,
+            (_, t) if t <= 0.0 => 4,
+            (_, t) if t >= 1.0 => 5,
             (s, t) => {
                 let n = self.surface.normal(s, t)?;
                 let side: f64 = (0..3).map(|i| (p[i] - near.point[i]) * n[i]).sum();
-                if side >= 0.0 { (0, "side +") } else { (1, "side −") }
+                if side >= 0.0 { 0 } else { 1 }
             }
         };
-        Ok(Face { ordinal, name: name.to_owned(), normal: [f64::NAN; 3] })
+        Ok(Face { ordinal, normal: [f64::NAN; 3] })
     }
 }
 
@@ -99,7 +99,7 @@ impl Closed<'_> {
                 let rho = x.hypot(y);
                 if rho - radius >= sdf::axial(z, range[0], range[1]) {
                     let normal = if rho > 0.0 { [x / rho, y / rho, 0.0] } else { [1.0, 0.0, 0.0] };
-                    Face { ordinal: 0, name: "side".to_owned(), normal }
+                    Face { ordinal: 0, normal }
                 } else {
                     end(1, range)
                 }
@@ -108,7 +108,7 @@ impl Closed<'_> {
                 if sdf::polygon([x, y], polygon) >= sdf::axial(z, range[0], range[1]) {
                     let (k, t) = sdf::nearest_edge([x, y], polygon, |_, _| true)?;
                     let [nx, ny] = sdf::outward_normal(polygon, k, t);
-                    Face { ordinal: k, name: format!("side {k}"), normal: [nx, ny, 0.0] }
+                    Face { ordinal: k, normal: [nx, ny, 0.0] }
                 } else {
                     end(polygon.len(), range)
                 }
@@ -118,7 +118,7 @@ impl Closed<'_> {
                 let (k, t) = sdf::nearest_edge([rho, z], polygon, sdf::off_axis)?;
                 let [n_rho, nz] = sdf::outward_normal(polygon, k, t);
                 let [cx, cy] = if rho > 0.0 { [x / rho, y / rho] } else { [1.0, 0.0] };
-                Face { ordinal: k, name: format!("edge {k}"), normal: [n_rho * cx, n_rho * cy, nz] }
+                Face { ordinal: k, normal: [n_rho * cx, n_rho * cy, nz] }
             }
         })
     }
@@ -137,9 +137,8 @@ impl Closed<'_> {
 /// then its top.
 fn end_face(count: usize, [lo, hi]: [f64; 2], z: f64) -> Face {
     let top = z >= 0.5 * (lo + hi);
-    let ordinal = if top { count + 1 } else { count };
-    let (name, normal) = if top { ("top", 1.0) } else { ("bottom", -1.0) };
-    Face { ordinal, name: name.to_owned(), normal: [0.0, 0.0, normal] }
+    let (ordinal, normal) = if top { (count + 1, 1.0) } else { (count, -1.0) };
+    Face { ordinal, normal: [0.0, 0.0, normal] }
 }
 
 /// A closed curve extruded along z, from `z`'s first to its second, or turned about z in the
@@ -220,13 +219,11 @@ impl Profiled<'_> {
         let foot = self.off_axis_foot(self.plane(p))?;
         let k = foot.span;
         let normal = self.lift(foot.normal, p);
-        let side = |name: &str| Face { ordinal: k, name: format!("{name} {k}"), normal };
         Ok(match self.z {
             Some([lo, hi]) if foot.distance < sdf::axial(p[2], lo, hi) => {
                 end_face(curve::spans(self.curve), [lo, hi], p[2])
             }
-            Some(_) => side("side"),
-            None => side("edge"),
+            Some(_) | None => Face { ordinal: k, normal },
         })
     }
 
@@ -236,16 +233,34 @@ impl Profiled<'_> {
     }
 }
 
-/// A face of a shape in closed form: its number among the shape's faces, its name, and
-/// its outward unit normal at a point, in the shape's frame.
+/// A face of a shape: its number among the shape's faces, named by
+/// [`ShapeField::face_name`], and its outward unit normal at a point, in the shape's frame.
 pub(crate) struct Face {
     /// Its number: a cylinder's side 0, bottom 1, top 2; an extrusion's sides by their
     /// edges, then its bottom and top; a revolution's edges.
     pub(crate) ordinal: usize,
-    /// Its name within its shape.
-    pub(crate) name: String,
     /// Its outward unit normal.
     pub(crate) normal: [f64; 3],
+}
+
+/// A thickening's faces' names, by number: its surface's two sides, along S_s × S_t and
+/// against it, and its four edges.
+const THICKENING: [&str; 6] = ["side +", "side −", "edge s0", "edge s1", "edge t0", "edge t1"];
+
+/// A TPMS sheet's faces' names, by number: where its field is positive, and where not.
+const SHEET: [&str; 2] = ["side +", "side −"];
+
+/// Face `k` of a shape of `sides` sides, numbered first, and its two ends, named `ends`.
+fn sided(sides: usize, k: usize, ends: [&str; 2]) -> Option<String> {
+    match k.checked_sub(sides) {
+        None => Some(format!("side {k}")),
+        Some(end) => ends.get(end).map(|name| (*name).to_owned()),
+    }
+}
+
+/// Face `k` of a revolution of `edges` edges: an edge's.
+fn edge(edges: usize, k: usize) -> Option<String> {
+    (k < edges).then(|| format!("edge {k}"))
 }
 
 impl ShapeField<'_> {
@@ -297,15 +312,48 @@ impl ShapeField<'_> {
     /// The kind of shape and its face deciding at `p`, in the shape's frame; none for a
     /// revolution with no edge off the axis.
     pub(crate) fn face(&self, p: [f64; 3]) -> Result<Option<(&'static str, Face)>, EvalError> {
-        Ok(match self {
-            Self::Closed(closed) => closed.face(p).map(|face| (closed.kind(), face)),
-            Self::Profiled(profiled) => Some((profiled.kind(), profiled.face(p)?)),
-            Self::Thickened(thickened) => Some(("thickening", thickened.face(p)?)),
-            Self::Scrolled(scrolled) => {
-                Some(("scroll", scrolled.face(p, &curve::Search::DEFAULT)?))
+        let face = match self {
+            Self::Closed(closed) => closed.face(p),
+            Self::Profiled(profiled) => Some(profiled.face(p)?),
+            Self::Thickened(thickened) => Some(thickened.face(p)?),
+            Self::Scrolled(scrolled) => Some(scrolled.face(p, &curve::Search::DEFAULT)?),
+            Self::Sheet(sheet) => Some(sheet.face(p)),
+        };
+        Ok(face.map(|face| (self.kind(), face)))
+    }
+
+    /// The kind of shape, as a face's name gives it.
+    pub(crate) const fn kind(&self) -> &'static str {
+        match self {
+            Self::Closed(closed) => closed.kind(),
+            Self::Profiled(profiled) => profiled.kind(),
+            Self::Thickened(_) => "thickening",
+            Self::Scrolled(_) => "scroll",
+            Self::Sheet(_) => "tpms",
+        }
+    }
+
+    /// The name of face `k` within its shape (ADR-0020): a cylinder's `side`, `bottom` and
+    /// `top`; an extrusion's `side <k>` for each edge or span, then `bottom` and `top`; a
+    /// revolution's `edge <k>`, an edge on the axis numbered though it makes no face; a
+    /// thickening's [`THICKENING`]; a scroll's `side <k>`, then `start` and `end`; a TPMS
+    /// sheet's [`SHEET`]. None past its faces.
+    pub(crate) fn face_name(&self, k: usize) -> Option<String> {
+        let named = |names: &[&str]| names.get(k).map(|name| (*name).to_owned());
+        match self {
+            Self::Closed(Closed::Cylinder { .. }) => named(&["side", "bottom", "top"]),
+            Self::Closed(Closed::Extrusion { polygon, .. }) => {
+                sided(polygon.len(), k, ["bottom", "top"])
             }
-            Self::Sheet(sheet) => Some(("tpms", sheet.face(p))),
-        })
+            Self::Closed(Closed::Revolution { polygon }) => edge(polygon.len(), k),
+            Self::Profiled(profiled) => match profiled.z {
+                Some(_) => sided(curve::spans(profiled.curve), k, ["bottom", "top"]),
+                None => edge(curve::spans(profiled.curve), k),
+            },
+            Self::Thickened(_) => named(&THICKENING),
+            Self::Scrolled(scrolled) => sided(scrolled.sides(), k, ["start", "end"]),
+            Self::Sheet(_) => named(&SHEET),
+        }
     }
 }
 

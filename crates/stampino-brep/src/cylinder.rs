@@ -6,17 +6,19 @@ use arris::geom::ProfileLoop;
 use arris::math::Point2;
 use stampino_param::{Cylinder, Graph, NodeId};
 
+use crate::Numbered;
 use crate::error::BrepError;
 use crate::extrusion;
-use crate::kernel::Spec;
 
-/// The cylinder `node` as a solid in millimetres, its lengths multiplied by `scale`.
+/// The cylinder `node` as a solid in millimetres, its lengths multiplied by `scale`, each
+/// face with its number among the shape's faces as the SDF numbers them: the side 0, the
+/// bottom 1 and the top 2.
 pub(crate) fn solid(
     graph: &Graph,
     node: NodeId,
     cylinder: &Cylinder,
     scale: f64,
-) -> Result<Spec, BrepError> {
+) -> Result<Numbered, BrepError> {
     let [radius, z_min, z_max] = crate::lengths(
         graph,
         node,
@@ -24,5 +26,5 @@ pub(crate) fn solid(
         scale,
     )?;
     let circle = ProfileLoop::Circle { center: Point2::origin(), radius };
-    extrusion::swept(node, circle, 1, [z_min, z_max])
+    Ok((extrusion::swept(node, circle, 1, [z_min, z_max])?, vec![1, 0, 2]))
 }

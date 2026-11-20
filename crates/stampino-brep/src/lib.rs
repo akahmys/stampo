@@ -40,18 +40,22 @@ mod vector;
 pub use error::{BrepError, ReadError};
 pub use read::{Names, Part, ReadLimits, Reader, Triangulation, read, take};
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use arris::topo::{Body, Model};
-use stampino::Unit;
+use stampino::{FaceNames, Unit};
 use stampino_param::{Brepable, Graph, Node, NodeId, Profile, Value, graph_hash};
 
 use crate::instance::Instance;
 use crate::kernel::Spec;
 
 /// A solid and the name of each of its faces: the shape node it was made from and the face's
-/// place among that shape's faces.
+/// number among that shape's faces, as the SDF numbers them (ADR-0038).
 pub(crate) type Labelled = (Spec, Vec<(NodeId, usize)>);
+
+/// A shape's solid and each of its faces' number among the shape's faces, as the SDF
+/// numbers them: pieces of one face share its number.
+pub(crate) type Numbered = (Spec, Vec<usize>);
 
 /// A shape graph's B-rep: its solids in millimetres, arris's bodies in a model of their own,
 /// and the names of their faces.
@@ -83,9 +87,9 @@ impl Brep {
         &self.bodies
     }
 
-    /// The names of its faces, each solid's in its shell's order: `n<node>/c<j>/f<k>`, the
-    /// shape node the face was built from, the solid's place among its node's copies,
-    /// ordered by their angles, and the face's place among that shape's faces.
+    /// The names of its faces, each solid's in its shell's order: the name of the SDF's face
+    /// each was built from, as Hermite data and a named mesh give it ([`stampino::FaceNames`],
+    /// ADR-0038), so that pieces of one face share its name.
     #[must_use]
     pub fn face_names(&self) -> &[String] {
         &self.faces
@@ -167,14 +171,11 @@ pub fn brep(shape: &Brepable<'_>, unit: Unit) -> Result<Brep, BrepError> {
     let scale = unit.metres() * 1000.0;
     let (instances, placements) = instance::instances(graph, root)?;
     counted(graph, &instances)?;
+    let names = FaceNames::new(graph, root)?;
     let mut built: Option<(NodeId, u64, Labelled)> = None;
-    let (mut model, mut bodies, mut faces, mut copy, mut written) =
-        (Model::default(), Vec::new(), Vec::new(), 0, 0_usize);
-    let mut last = None;
+    let (mut model, mut bodies, mut faces, mut written) =
+        (Model::default(), Vec::new(), Vec::new(), 0_usize);
     for (node, bits, row) in instances {
-        if last != Some(node) {
-            (copy, last) = (0, Some(node));
-        }
         // A general part's scale is taken into the lengths the solid is built with.
         let general = placements.general(node, row)?;
         let size = general.map_or(1.0, |g| g.scale());
@@ -192,12 +193,20 @@ pub fn brep(shape: &Brepable<'_>, unit: Unit) -> Result<Brep, BrepError> {
         if written > MAX_FACES {
             return Err(BrepError::TooManyFaces { node, limit: MAX_FACES });
         }
-        faces.extend(base.1.iter().map(|(shape, k)| {
-            let number = shape.to_string();
-            format!("n{}/c{copy}/f{k}", number.trim_start_matches('#'))
-        }));
+        // Each face named as the SDF names its face: a difference's operands lie where it does.
+        let mut shapes: BTreeMap<NodeId, Vec<String>> = BTreeMap::new();
+        for (shape, k) in &base.1 {
+            if !shapes.contains_key(shape) {
+                let angle = f64::from_bits(bits);
+                let found = names.names(*shape, angle, general.as_ref())?;
+                let found = found.ok_or_else(|| kernel::refused(*shape, "an instance unnamed"))?;
+                shapes.insert(*shape, found);
+            }
+            let name = shapes.get(shape).and_then(|found| found.get(*k));
+            faces
+                .push(name.ok_or_else(|| kernel::refused(*shape, format!("no face {k}")))?.clone());
+        }
         bodies.push(body);
-        copy += 1;
     }
     let name = graph_hash(graph, root)?.iter().map(|b| format!("{b:02x}")).collect();
     Ok(Brep { name, root, model, bodies, faces })
@@ -298,8 +307,11 @@ fn solid(graph: &Graph, node: NodeId, scale: f64) -> Result<Labelled, BrepError>
         | Node::Blend(_)
         | Node::Shell(_) => Err(BrepError::Unsupported { node }),
     }?;
-    let names = (0..spec.faces.len()).map(|k| (node, k)).collect();
-    Ok((spec, names))
+    let (spec, numbers) = spec;
+    if numbers.len() != spec.faces.len() {
+        return Err(kernel::refused(node, "faces not each numbered"));
+    }
+    Ok((spec, numbers.into_iter().map(|k| (node, k)).collect()))
 }
 
 /// The most points a B-rep's faces are fitted through: 2²⁰, about 5 s to fit in the dev
