@@ -38,7 +38,10 @@
      `Plan: changed — <item> not done, approved <YYYY-MM-DD>` (ADR-0023). Enforced by
      **nothing**.
    - The message ends with the gate's last line.
-   - A change of rule, an ADR's acceptance and golden images go in commits of their own.
+   - A change of rule, an ADR's acceptance and golden images go in commits of their own:
+     a rule's commit may hold its own tests, not `crates/*/src/`, and a golden image's
+     nothing but `crates/*/tests/`, ROADMAP.md and ADRs. Enforced by `commit_msg_check.py`
+     but for an ADR's acceptance, held by **nothing** (ADR-0039 D6).
    - Each such commit is pushed; the pre-push hook runs the gate.
 5. **Stop when stuck.** After three attempts that fail to explain a failure or a mismatch,
    stop. Record in ROADMAP.md §1 what fails, where, by how much, what was tried, and the

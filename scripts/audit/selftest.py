@@ -152,7 +152,7 @@ LIST_CASES = 5
 CLAUDE_GUARD = HOOKS / "claude_guard.py"
 
 
-COMMIT_MSG_CASES = 18
+COMMIT_MSG_CASES = 28
 
 
 def commit_msg_cases() -> list:
@@ -161,7 +161,9 @@ def commit_msg_cases() -> list:
     a change under `crates/` without a `Plan:` line of either form (PLANNING.md §1), a
     ROADMAP.md whose Done entry is rewritten without its count of units (PLANNING.md §7),
     and a change to `crates/`, ROADMAP.md or Cargo.lock, not a rule's, that neither
-    rewrites the Done entry nor says `Unit: continues` (PLANNING.md §1)."""
+    rewrites the Done entry nor says `Unit: continues` (PLANNING.md §1); a test added
+    without its break's line (TESTING.md T3), a test removed without an ADR (T2), and a
+    rule or a golden image staged with what goes apart from it (PLANNING.md §1)."""
     failures = []
     with tempfile.TemporaryDirectory() as tmp:
         repo = Path(tmp)
@@ -178,8 +180,16 @@ def commit_msg_cases() -> list:
         (repo / "scripts" / "audit" / "x.py").write_text("check\n")
         roadmap = "- **Done**: {}\n- **Units since the last retrospective**: {}\n"
         (repo / "ROADMAP.md").write_text(roadmap.format("a", 1))
-        run("git", "add", "ROADMAP.md")
+        (repo / "crates" / "a" / "src").mkdir(parents=True)
+        (repo / "crates" / "a" / "tests" / "golden").mkdir(parents=True)
+        (repo / "crates" / "a" / "tests" / "old.rs").write_text("#[test]\nfn a() {}\n#[test]\nfn b() {}\n")
+        run("git", "add", "ROADMAP.md", "crates/a/tests/old.rs")
         run("git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "first")
+        (repo / "crates" / "a" / "tests" / "old.rs").write_text("#[test]\nfn a() {}\n")
+        (repo / "crates" / "a" / "tests" / "new.rs").write_text("#[test]\nfn c() {}\n")
+        (repo / "crates" / "a" / "src" / "x.rs").write_text("code\n")
+        (repo / "crates" / "a" / "tests" / "golden" / "g.png").write_text("image\n")
+        unit = "\n\nPlan: as approved\nUnit: continues — more"
         message = repo / "message"
         cases = [
             (["notes.md"], "Change notes", PASSED),
@@ -202,6 +212,19 @@ def commit_msg_cases() -> list:
             (["ROADMAP.md", ("b", 2)], "End a unit\n\nPlan: as approved", PASSED),
             (["ROADMAP.md", ("a", 0)], "Close a retrospective\n\nPlan: as approved", 1),
             (["ROADMAP.md", ("r", 0)], "Close a retrospective\n\nPlan: as approved", PASSED),
+            (["crates/a/tests/new.rs"], "Add a test" + unit, 1),
+            (["crates/a/tests/new.rs"], "Add a test" + unit + "\n1 of 1 breaks as expected", PASSED),
+            (["crates/a/tests/new.rs"], "Add a test" + unit + "\nBreaks: none — moved", PASSED),
+            (["crates/a/tests/new.rs"], "Add a test" + unit + "\n1 of 2 breaks as expected", 1),
+            (["crates/a/tests/old.rs"], "Remove a test" + unit, 1),
+            (["crates/a/tests/old.rs", "docs/adr/0001-x.md"], "Remove a test (ADR-0001)" + unit, PASSED),
+            (["scripts/audit/x.py", "crates/a/src/x.rs", "docs/adr/0001-x.md"],
+             "Change a rule and code (ADR-0001)" + unit, 1),
+            (["scripts/audit/x.py", "crates/a/tests/new.rs", "docs/adr/0001-x.md"],
+             "Change a rule with its test (ADR-0001)" + unit + "\n1 of 1 breaks as expected", PASSED),
+            (["crates/a/tests/golden/g.png", "crates/a/src/x.rs"], "Replace an image and code" + unit, 1),
+            (["crates/a/tests/golden/g.png", "crates/a/tests/new.rs"],
+             "Replace an image with its test" + unit + "\n1 of 1 breaks as expected", PASSED),
         ]
         for staged, text, expected in cases:
             run("git", "reset", "-q")

@@ -202,6 +202,19 @@ The owner's working agreement, that files are edited by the Write and Edit tools
     to 1873; CODING.md and AGENTS.md grew from 1097 to 1112 and 1234 to 1238 (`wc -w`),
     "the human's review" being longer than "nothing". With PLANNING.md's part, above, D4
     is done.
+  - D6's commit stage (2026-11-20), the owner approving the plan and both its choices as
+    proposed: `commit_msg_check.py` refuses a commit adding more `#[test]`s under
+    `crates/` than it removes unless its message holds `break_once.py`'s last line, `N of
+    N breaks as expected`, or `Breaks: none — <why>` (T3); one removing more than it adds
+    unless it names and stages an ADR (T2); a rule's change staged with `crates/*/src/`,
+    its own tests allowed; and a golden image staged with anything but `crates/*/tests/`,
+    ROADMAP.md and ADRs (PLANNING.md §1). A test `#[ignore]`d stays T1's, the 23 added
+    in the last 400 commits each an acceptance test needing local files. Over those 400
+    commits none removed a test, no golden image went with other files, and 11 joined a
+    rule and `crates/`, 6 of them `crates/*/src/`: a retrospective's refactoring, a
+    rename, the first commit; such a commit is now two. A lint tightened whose code must
+    change first lands that code in a commit before it. 10 known-answer cases and 5
+    breaks. D6's other checks, the push and version stages', are a unit of their own.
 - **The work is done in units of its own** before M4b, which waits. They are listed in
   ROADMAP.md §1, and estimated at 8 to 11 units, by M4a's pace of about an hour a unit,
   not measured.

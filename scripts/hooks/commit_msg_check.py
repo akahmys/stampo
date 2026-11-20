@@ -20,6 +20,16 @@
    commit that ends no unit. Two raises of brodo ended without it (ADR-0004, the
    retrospective after M4's close). Whether a commit so marked does end no unit, nothing
    checks.
+7. A test added is shown to fail (TESTING.md T3): when the staged change under `crates/`
+   adds more `#[test]` lines than it removes, the message holds `break_once.py`'s last
+   line, `N of N breaks as expected`, or `Breaks: none — <why>` (ADR-0039 D6). Whether
+   the line was copied from a run, nothing checks.
+8. A test removed carries its record (TESTING.md T2): when it removes more `#[test]` lines
+   than it adds, the message names an ADR and an ADR is staged (ADR-0039 D6). A test
+   `#[ignore]`d is T1's, checked by the audit.
+9. Commits kept apart (PLANNING.md §1): a change to a rule stages nothing under
+   `crates/*/src/`, the rule's own tests allowed; a golden image is staged with nothing
+   but `crates/*/tests/`, ROADMAP.md and ADRs (ADR-0039 D6).
 """
 
 import re
@@ -48,6 +58,14 @@ UNIT_FILES = re.compile(r"^(crates/|spikes/|ROADMAP\.md$|Cargo\.lock$)")
 CONTINUES_LINE = re.compile(r"^Unit: continues — .+$", re.MULTILINE)
 # A lint level in Cargo.toml is a rule too.
 LINT_LEVEL = re.compile(r'^[+-]\s*[\w:]+\s*=\s*"(allow|warn|deny|forbid)"', re.MULTILINE)
+# A test added or removed, and the lines that say how a test added was broken (T3).
+TEST_ADDED = re.compile(r"^\+\s*#\[test\]", re.MULTILINE)
+TEST_REMOVED = re.compile(r"^-\s*#\[test\]", re.MULTILINE)
+BREAK_LINE = re.compile(r"^(?:(\d+) of \1 breaks as expected|Breaks: none — .+)$", re.MULTILINE)
+# What a rule's commit and a golden image's keep apart from (PLANNING.md §1).
+SOURCE = re.compile(r"^crates/[^/]+/src/")
+GOLDEN = re.compile(r"/tests/golden/")
+BESIDE_GOLDEN = re.compile(r"^(crates/[^/]+/tests/|ROADMAP\.md$|docs/adr/)")
 
 
 def git(*args: str) -> str:
@@ -91,12 +109,27 @@ def main() -> int:
         return 1
     if LINT_LEVEL.search(git("diff", "--cached", "-U0", "--", "Cargo.toml")):
         rules.append("Cargo.toml (a lint level)")
-    design = [f for f in staged if DESIGN_FILES.search(f)]
+    apart = kept_apart(staged, rules)
+    if apart:
+        print(apart, file=sys.stderr)
+        return 1
+    code = git("diff", "--cached", "-U0", "--", "crates/")
+    added, removed = len(TEST_ADDED.findall(code)), len(TEST_REMOVED.findall(code))
+    if added > removed and not BREAK_LINE.search(message):
+        print(
+            "commit-msg: this adds a test, so the message must hold break_once.py's last line, "
+            "'N of N breaks as expected', or 'Breaks: none — <why>' (TESTING.md T3).",
+            file=sys.stderr,
+        )
+        return 1
+    design = ["the design (ARCHITECTURE.md)" for f in staged if DESIGN_FILES.search(f)]
+    if removed > added:
+        design.append("a test removed (TESTING.md T2)")
     if not rules and not design:
         return 0
     adr_staged = any(f.startswith("docs/adr/0") for f in staged)
     if not ADR_NAME.search(message) or not adr_staged:
-        what = "a rule (" + ", ".join(rules) + ")" if rules else "the design (ARCHITECTURE.md)"
+        what = "a rule (" + ", ".join(rules) + ")" if rules else ", ".join(design)
         print(
             "commit-msg: this changes " + what + ", so the message must name an ADR and an "
             "ADR must be staged (AGENTS.md, \"Changing the rules\"; PLANNING.md §2).",
@@ -104,6 +137,21 @@ def main() -> int:
         )
         return 1
     return 0
+
+
+def kept_apart(staged: list, rules: list) -> str:
+    """Why the staged files should be two commits (PLANNING.md §1), or an empty string."""
+    source = [f for f in staged if SOURCE.search(f)]
+    if rules and source:
+        return ("commit-msg: this changes a rule (" + ", ".join(rules) + ") and code ("
+                + ", ".join(source[:3]) + "); a change of rule goes in a commit of its own "
+                "(PLANNING.md §1).")
+    golden = [f for f in staged if GOLDEN.search(f)]
+    beside = [f for f in staged if not GOLDEN.search(f) and not BESIDE_GOLDEN.search(f)]
+    if golden and beside:
+        return ("commit-msg: this changes a golden image and " + ", ".join(beside[:3])
+                + "; golden images go in a commit of their own (PLANNING.md §1).")
+    return ""
 
 
 if __name__ == "__main__":

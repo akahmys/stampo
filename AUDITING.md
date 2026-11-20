@@ -18,7 +18,7 @@ The gate is three stages (ADR-0039 D3):
 
 | Stage | When | What |
 | :--- | :--- | :--- |
-| **commit** | each commit: `scripts/hooks/pre-commit` and `commit-msg` | betterleaks over the staged change and file names, `paths.py`; betterleaks over the message, the author and committer, and `commit_msg_check.py`'s checks of the message against the change (§2) |
+| **commit** | each commit: `scripts/hooks/pre-commit` and `commit-msg` | betterleaks over the staged change and file names, `paths.py`; betterleaks over the message, the author and committer, and `commit_msg_check.py`'s checks of the message against the change: an ADR for a rule or the design, the plan's line, a unit's end, a test's break, a test removed, commits kept apart, as its docstring lists |
 | **push** | each push: `scripts/hooks/pre-push`, or `./scripts/audit/verify_compliance.sh` | every step below, the history read from `origin/main` on, then the tests; the hook refuses a ref that is not HEAD and a tree with changes not committed, and keeps its output in `out/pre-push.log` (ADR-0021). Run it with no edit in flight |
 | **version** | before a version is set: `./scripts/audit/verify_compliance.sh --version` | the push stage with the whole history read, the fuzz round and the input boundary's probe, and the version's checklist ([docs/templates/version.md](docs/templates/version.md)) |
 
