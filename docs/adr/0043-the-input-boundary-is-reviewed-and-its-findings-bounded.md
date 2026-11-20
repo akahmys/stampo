@@ -60,7 +60,12 @@ makes every region a leaf, within the budget; `ReadLimits` and the reader's prog
 caller's; the scratch directory's name is foreseeable; a pattern's angle is not reduced by
 2π; a curve's B-rep costs about 17 ms a face; a solid moved past 10³⁰⁰ is written as a
 B-rep; Hermite data's work at a crossing, watched (ROADMAP.md); the lowest leaf's error
-returned, by nothing checked.
+returned, by nothing checked; a named mesh's work at a quad, every shape evaluated at each
+step of its bisection, serial and outside the budget, 41.92 s for a row of 1000 cubes
+whose SDF and one point's face took 0.27 s, and past 60 s for 10 000 (`xtask boundary n2`,
+`n3`), recorded by the owner's choice (2026-11-21) to be narrowed with Hermite data's
+(ROADMAP.md); `faces_at` evaluating the whole SDF for a TPMS's sheet or a shell's surface,
+within the budget, 2.17 s for 10 000 cubes.
 
 ## Retired
 

@@ -29,11 +29,12 @@ import timed
 
 MOST_SECONDS = 60
 MOST_BYTES = 4 * 10**9
-# The cases run at a version, sizes from M4's and M4a's reviews (ADR-0024).
+# The cases run at a version, sizes from M4's, M4a's and M4b's reviews (ADR-0024, ADR-0043).
 SUITE = [
     ("b1", "5"), ("b2", "1000"), ("b2", "1000", "h"), ("b3", "30"),
     ("s1", "2"), ("s1", "2", "h"), ("s2", "16"), ("s2", "16", "h"), ("s3", "10000"),
     ("r1", "10000"), ("t1", "256"), ("t2", "256"),
+    ("n1", "100000"), ("n2", "1000"), ("n3", "10000"),
 ]
 REAL = re.compile(r"([\d.]+) real")
 RESIDENT = re.compile(r"(\d+)\s+maximum resident set size")

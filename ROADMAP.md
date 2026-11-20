@@ -9,20 +9,22 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M4b's retrospective (2026-11-21): the tests ignored for needing DRAWEXE, run
-  for it, found four failing since a cylinder became three faces (2026-11-01) and two
-  writing one file, fixed (6388371). The owner chose two proposals, committed apart: the
-  gate runs those tests, at the push stage where DRAWEXE is and at the version stage
-  always (7a15f0e), and `timed.py` keeps its whole output in `out/timed.log` (18db80a),
-  ADR-0040. M4b's code was refactored, no behaviour changed (9f9b91c). brodo's record
-  holds. Next, M4b's input boundary review (§2).
+- **Done**: M4b's input boundary review (2026-11-21, ADR-0043): an instance's path, which
+  every face name carries, is at most `MAX_PATH`, 1024 bytes (`EvalError::PathTooLong`),
+  the names having grown with a chain's depth times the faces, 0.93 GB of STEP for 20000
+  transforms over 1000 cylinders. A named mesh's work at a quad, every shape evaluated,
+  41.92 s for 1000 cubes whose SDF took 0.27 s, is recorded, to be narrowed with Hermite
+  data's (the owner). `xtask boundary` gains n1 to n3, run at the version stage; 3 of 3
+  breaks failed. Next, M4b's fuzz round (§2).
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
   M4b, a mesh named by faces (§2), each unit's plan approved by the owner before it
   starts (the owner,
   2026-11-18); then a review of the whole, code, documents and rules, which
   goes past the review's items to a verification of the project of its own, its method
-  planned and approved first (the owner, 2026-11-09). It takes in: the 37 pairings of an
+  planned and approved first (the owner, 2026-11-09). It takes in: a point's field
+  evaluating only the shapes whose box holds it, for Hermite data and a named mesh, by a
+  spike and an ADR (the owner, 2026-11-21); the 37 pairings of an
   operand node, a kind of field and an output that no test checks (`docs/templates/plan.md`
   item 10, ADR-0023); the TPMS's foot and the shell's, one search behaving two ways; the test
   helpers written in several suites; ARCHITECTURE.md's `sdf.version` where brodo 1 writes
@@ -68,7 +70,9 @@ History is in git.
 - **Unresolved problems**:
   - Hermite data's work at a crossing, unchanged by its parallel walk: the field evaluated
     at each step of the bisection, every shape of the graph at each point, a shell's
-    nearest triangle searched at each (ADR-0024, amended 2026-11-17 and 2026-11-18).
+    nearest triangle searched at each (ADR-0024, amended 2026-11-17 and 2026-11-18). A
+    named mesh's work at a quad is the same, serial: 41.92 s for a row of 1000 cubes whose
+    SDF took 0.27 s (ADR-0043, 2026-11-21).
   - A field changing more than the band over √3/2 times as fast as the distance, 3.46 at a
     band of 3, may give a tile's neighbouring corner the other sign, by the bound worked
     out, which brodo's Hermite rule 9 refuses: none built; H4's three changed no sign.
@@ -90,7 +94,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 
@@ -223,7 +227,7 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
 - [x] A mesh whose triangles are named by R1, each face's mesh written as binary STL
 - [x] The B-rep's faces written under the SDF's names, pieces of one face sharing it
 - [x] Retrospective and refactoring (PLANNING.md §7)
-- [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
+- [x] The input boundary reviewed (TESTING.md T10, ADR-0024)
 - [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
 - [ ] **Accepted when** shapes whose faces are known give each named face's area within a
       bound measured first, and a STEP read back names its faces as the mesh does
