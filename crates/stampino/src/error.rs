@@ -67,6 +67,16 @@ pub enum EvalError {
         /// The most placements held.
         most: u32,
     },
+    /// An instance's path from the root, which names its faces, past
+    /// [`crate::MAX_PATH`] bytes (ADR-0043): found as the instances are walked, before any
+    /// name is made.
+    #[error("node {node}: its path from the root past {most} bytes")]
+    PathTooLong {
+        /// The node whose path passed the most.
+        node: NodeId,
+        /// The most bytes a path holds.
+        most: usize,
+    },
     /// A TPMS placed by a transform, which is not evaluated yet (ADR-0017).
     #[error("node {node}: a TPMS placed by a transform")]
     TransformedSheet {

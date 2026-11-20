@@ -392,7 +392,9 @@ from the shapes exactly, for every shape and join.
 - The group is the deciding face, named by the path to its shape and the face: a
   composite as its template and node, a pattern's copy, circular or linear, as `copy k of`
   its node, a
-  transform as `moved by` its node, then the shape's kind and node, and the face: a cylinder's `side`, `bottom` or `top`, whichever of
+  transform as `moved by` its node, the path at most `MAX_PATH`, 1024 bytes, refused past
+  it by `EvalError::PathTooLong` as the instances are walked (ADR-0043), then the shape's
+  kind and node, and the face: a cylinder's `side`, `bottom` or `top`, whichever of
   the distances in the plane and along z is the larger, the side on a tie; an extrusion's
   `side k`, its profile's nearest edge from vertex k, or its `bottom` or `top`; a
   revolution's `edge k`, its nearest edge off the axis; a closed curve's edges are its knot

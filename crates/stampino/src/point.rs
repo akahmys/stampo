@@ -362,6 +362,13 @@ fn cut<'g>(
 /// Each instance's path from the root, by the instance.
 type Paths = BTreeMap<Instance, String>;
 
+/// The most bytes an instance's path from the root holds, which every name of its faces
+/// carries (ADR-0043): the longest of the golden parts' face names is 57 bytes, and a path
+/// grows by about 15 a transform, so that a chain of 100 000, multiplied by 2^16 faces,
+/// would name a B-rep's faces in about 100 GB. At most 2^16 faces, a STEP's names then
+/// hold at most 64 MiB of paths.
+pub const MAX_PATH: usize = 1024;
+
 /// Each shape instance's path from `root`, the first a depth-first walk finds, operands in
 /// their order (ADR-0020): a composite adds its template and node, a pattern's copy its
 /// number and node, a transform its node.
@@ -370,6 +377,11 @@ type Paths = BTreeMap<Instance, String>;
 /// the instance is reached, and keeps a copy of it for shapes, TPMSs, shells and blends
 /// alone, the instances that name a crossing's group: a chain of nodes, as
 /// deep as a graph read holds, then holds one path, not one per node (TESTING.md T10).
+///
+/// # Errors
+///
+/// Those of [`crate::evaluate`] in finding the instances; [`EvalError::PathTooLong`] for a
+/// path past [`MAX_PATH`] bytes.
 pub(crate) fn paths(
     graph: &Graph,
     root: Instance,
@@ -380,6 +392,9 @@ pub(crate) fn paths(
     while let Some(((id, place), parent, step)) = stack.pop() {
         path.truncate(parent);
         path.push_str(&step);
+        if path.len() > MAX_PATH {
+            return Err(EvalError::PathTooLong { node: id, most: MAX_PATH });
+        }
         if !seen.insert((id, place)) {
             continue;
         }

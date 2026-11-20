@@ -1938,3 +1938,30 @@ fn each_pcurve_lies_where_its_edge_runs() {
         assert!(worst < tolerance, "node {root}: a pcurve is {worst} from its edge");
     }
 }
+
+/// A cube under transforms enough that its path passes `MAX_PATH` bytes is refused before
+/// any face is named, one transform fewer written (ADR-0043): the path, `moved by #<id>/`
+/// a transform, counted apart.
+#[test]
+fn a_path_past_the_most_bytes_names_no_face() {
+    let chained = |transforms: usize| {
+        let mut graph = Graph::new();
+        let mut x = cuboid(&mut graph, [1.0, 1.0, 1.0]).unwrap();
+        let mut bytes = 0;
+        for _ in 0..transforms {
+            x = graph.add(Node::Transform(Transform::new(x).moved([0.0, 0.0, 0.0]))).unwrap();
+            bytes += format!("moved by {x}/").len();
+        }
+        (graph, x, bytes)
+    };
+    let mut n = 1;
+    while chained(n + 1).2 <= stampino::MAX_PATH {
+        n += 1;
+    }
+    let (graph, root, _) = chained(n);
+    assert_eq!(brep(&graph, root, Unit::Millimetre).unwrap().face_names().len(), 6);
+    let (graph, root, bytes) = chained(n + 1);
+    assert!(bytes > stampino::MAX_PATH, "{bytes} bytes");
+    let refused = brep(&graph, root, Unit::Millimetre);
+    assert!(matches!(refused, Err(BrepError::Eval(EvalError::PathTooLong { .. }))), "{refused:?}");
+}

@@ -60,7 +60,7 @@ here (S1), and code with its version and file.
 | `crates/stampino/src/instance.rs` | none: moved from `lib.rs`; Q12's spike, the project's own | the instances a root reaches, their places and their table of general parts, their uses and the budget, the shapes' and the joins' |
 | `crates/stampino/src/bounds.rs` | none: moved from `lib.rs` | the boxes a shape's band lies in |
 | `crates/stampino/src/field.rs` | none: moved from `lib.rs` | each shape's field in its own frame |
-| `crates/stampino/src/point.rs` | none | the field at any point, its gradient, and the shape and path deciding it, the paths made on one string |
+| `crates/stampino/src/point.rs` | none | the field at any point, its gradient, and the shape and path deciding it, the paths made on one string and bounded in length |
 | `crates/stampino/src/scalar.rs` | forward-mode differentiation by dual numbers, as textbooks state it | the scalar trait, and a dual number for gradients |
 | `crates/stampino/src/sdf.rs` | textbook geometry: the distance to a rectangle in the (ρ, z) half-plane, the distance to a segment by clamped projection, and the even-odd rule by crossings of a ray; a polygon's outward normals by the sign of its area | the signed distances of the cylinder, the extrusion, the revolution and the polygon, and a polygon's nearest edge and normal |
 | `crates/stampino/src/layers.rs` | brodo's documented `Grid` and leaf numbering (its ARCHITECTURE.md §4.2, at a release before 1.0.0) | the SDF and its sources, edited alike |
@@ -80,4 +80,4 @@ here (S1), and code with its version and file.
 | `crates/stampino/src/shell.rs` | none: the shell's plan's probe (ADR-0036), the project's own; `offset.rs`'s mesh search | shells: a solid hollowed to a wall |
 | `crates/stampino/src/csg.rs` | brodo's `Topology::locate` and `TopologyEditor`, read in its source at a release before 1.0.0, and its documented `Grid::par_update_leaves` and `Grid::set_tile` at v0.6.0; its example `spheres.rs`, for the edits a union makes; the round union of distances, the rolling ball's, worked out in the Q13 spike (ADR-0035) | the union, the difference and the intersection of grids, hard or blended |
 | `xtask/src/main.rs` | none | the tooling's commands |
-| `xtask/src/boundary.rs` | the cases of M4's and M4a's input boundary reviews (ADR-0024), kept then outside the repository | the input boundary's probe |
+| `xtask/src/boundary.rs` | the cases of M4's and M4a's input boundary reviews (ADR-0024), kept then outside the repository, and M4b's (ADR-0043) | the input boundary's probe |

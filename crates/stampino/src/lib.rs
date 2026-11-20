@@ -59,6 +59,7 @@ pub use instance::{MAX_PLACEMENTS, Placements};
 pub use mesh::{Mesh, surface_nets};
 pub use named::{FaceNames, NamedMesh, faces_at, named_mesh};
 pub use offset::{closing, offset, opening};
+pub use point::MAX_PATH;
 pub use scalar::Scalar;
 pub use settings::Settings;
 pub use source::{Source, Sourced, evaluate_with_sources};

@@ -311,24 +311,37 @@ fn groups_are_named_by_their_paths() -> Result<(), BoxError> {
     Ok(())
 }
 
-/// A deep chain of single copies names its shape by its whole path, and is evaluated
-/// holding one path, not one per node: one per node, their lengths growing with the depth,
-/// held 0.9 GB at 10 000 deep and more than 4 GB at 99 998 (2026-11-04).
+/// A chain of single copies whose path fits `MAX_PATH` names its shape by its whole path;
+/// one of 30 000 is refused as its path passes it, before any name is made (ADR-0043): one
+/// path a node, their lengths growing with the depth, had held 0.9 GB at 10 000 deep and
+/// more than 4 GB at 99 998 (2026-11-04), and one path names of 2^16 faces of about 100 GB.
 #[test]
-fn a_deep_chain_is_named_holding_one_path() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
-    let cylinder = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0)))?;
-    let mut chain = vec![cylinder];
-    for _ in 0..30_000 {
-        let operand = chain.last().copied().ok_or("no operand")?;
-        chain.push(graph.add(Node::CircularPattern(CircularPattern::new(operand, 1)))?);
+fn a_deep_chain_is_named_by_its_path_or_refused() -> Result<(), BoxError> {
+    let chained = |depth: usize| -> Result<(Graph, NodeId, NodeId, String), BoxError> {
+        let mut graph = Graph::new();
+        let cylinder = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0)))?;
+        let mut chain = vec![cylinder];
+        for _ in 0..depth {
+            let operand = chain.last().copied().ok_or("no operand")?;
+            chain.push(graph.add(Node::CircularPattern(CircularPattern::new(operand, 1)))?);
+        }
+        let root = chain.last().copied().ok_or("no root")?;
+        let path = chain[1..].iter().rev().map(|id| format!("copy 0 of {id}/")).collect();
+        Ok((graph, root, cylinder, path))
+    };
+    let mut depth = 1;
+    while chained(depth + 1)?.3.len() <= stampino::MAX_PATH {
+        depth += 1;
     }
-    let root = chain.last().copied().ok_or("no root")?;
-    let mut path: String = chain[1..].iter().rev().map(|id| format!("copy 0 of {id}/")).collect();
-    path.push_str(&format!("cylinder{cylinder}:"));
+    let (graph, root, cylinder, path) = chained(depth)?;
+    let named = format!("{path}cylinder{cylinder}:");
     let names = hermite(&graph, root)?.group_names().to_vec();
     assert!(names.len() > 1, "no group past the first, {names:?}");
-    assert!(names[1..].iter().all(|n| n.starts_with(&path)), "{} groups", names.len());
+    assert!(names[1..].iter().all(|n| n.starts_with(&named)), "{} groups", names.len());
+    let (graph, root, _, _) = chained(30_000)?;
+    let refused = hermite(&graph, root).err();
+    let refused = refused.as_ref().and_then(|e| e.downcast_ref::<EvalError>());
+    assert!(matches!(refused, Some(EvalError::PathTooLong { .. })), "{refused:?}");
     Ok(())
 }
 

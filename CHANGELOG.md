@@ -14,6 +14,11 @@ M4b names a B-rep's faces as the SDF names them (ADR-0038), which breaks a user:
   face share its name, so a name no longer picks one face: a thickening's 42 faces carry
   four, a scroll's pieces between its laws' knots their side's. A name may hold a space,
   `#`, `/` and `−`, written as an `\X4\` run.
+- An instance's path from the root, which every name of its faces carries, is at most
+  `stampino::MAX_PATH`, 1024 bytes: Hermite data, a named mesh, `faces_at`,
+  `FaceNames` and `brep` refuse a deeper graph by the new `EvalError::PathTooLong`, where
+  they named it before; an exhaustive match on `EvalError` must take the new variant. The
+  SDF alone, which names nothing, is made as before (ADR-0043).
 
 ## 0.6.0 (2026-11-19)
 

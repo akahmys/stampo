@@ -109,3 +109,41 @@ fn the_faces_partition_the_mesh_and_write_as_stl() -> Result<(), BoxError> {
     assert!(named.face(u32::try_from(named.names().len())?).is_none());
     Ok(())
 }
+
+/// A cube under a chain of transforms, the transforms' steps of its path, outermost
+/// first, counted apart: `moved by #<id>/` each (ADR-0020).
+fn chained(transforms: usize) -> Result<(Graph, NodeId, usize), BoxError> {
+    let mut graph = Graph::new();
+    let mut x = cuboid(&mut graph, [10.0, 10.0, 10.0])?;
+    let mut bytes = 0;
+    for _ in 0..transforms {
+        x = graph.add(Node::Transform(Transform::new(x).moved([0.0, 0.0, 0.0])))?;
+        bytes += format!("moved by {x}/").len();
+    }
+    Ok((graph, x, bytes))
+}
+
+/// A path of `MAX_PATH` bytes or fewer names its faces, one transform more past it is
+/// refused before any name is made, by the faces' names, Hermite data and a named mesh
+/// alike (ADR-0043); the SDF alone, which names nothing, is made.
+#[test]
+fn a_path_past_the_most_bytes_is_refused() -> Result<(), BoxError> {
+    let mut n = 1;
+    while chained(n + 1)?.2 <= stampino::MAX_PATH {
+        n += 1;
+    }
+    let (graph, root, bytes) = chained(n)?;
+    assert!(bytes <= stampino::MAX_PATH && bytes > stampino::MAX_PATH - 20, "{bytes} bytes");
+    assert!(stampino::FaceNames::new(&graph, root).is_ok(), "{bytes} bytes refused");
+    let (graph, root, bytes) = chained(n + 1)?;
+    assert!(bytes > stampino::MAX_PATH, "{bytes} bytes");
+    let refused = |e: &stampino::EvalError| matches!(e, stampino::EvalError::PathTooLong { .. });
+    let names = stampino::FaceNames::new(&graph, root).err();
+    assert!(names.as_ref().is_some_and(refused), "faces' names: {names:?}");
+    let hermite = evaluate(&graph, root, &settings(true)?).err();
+    assert!(hermite.as_ref().is_some_and(refused), "Hermite data: {hermite:?}");
+    let mesh = named_mesh(&graph, root, &settings(false)?).err();
+    assert!(mesh.as_ref().is_some_and(refused), "named mesh: {mesh:?}");
+    evaluate(&graph, root, &settings(false)?)?;
+    Ok(())
+}

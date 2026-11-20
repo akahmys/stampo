@@ -48,6 +48,12 @@ stopped past 60 s or 4 GB: the probe runner had timed itself (2026-11-18); its c
   data made a leaf at a time in parallel, its bytes unchanged.
 - M4a's (2026-11-19): an overflow while interpolating refused as
   `InterpolationError::Overflow`, not `Singular`.
+- M4b's (2026-11-21): an instance's path from the root, which every name of its faces
+  carries, at most `MAX_PATH`, 1024 bytes (`EvalError::PathTooLong`), checked as the
+  instances are walked. The names had grown with a chain's depth times the faces: 20000
+  transforms over 1000 cylinders wrote a STEP of 0.93 GB holding 3.16 GB, about 100 GB at
+  the reader's limits, where the golden parts' longest name is 57 bytes; a chain of
+  100 000 is refused in 0.17 s (`xtask boundary n1`).
 
 **Recorded, not prevented:** a graph carries no unit (ADR-0019); a large Lipschitz constant
 makes every region a leaf, within the budget; `ReadLimits` and the reader's program are the
