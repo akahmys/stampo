@@ -72,3 +72,5 @@ A record is `Proposed` until the human accepts it.
 | [0039](0039-guards-stop-what-cannot-be-undone-and-checks-read-what-was-written.md) | Guards stop what cannot be undone, and checks read what was written |
 | [0040](0040-retrospectives-are-due-by-count-and-times-are-taken-quiet.md) | Retrospectives are due by count, and times are taken on a quiet machine (supersedes 0004) |
 | [0041](0041-tests-are-broken-by-a-tool-and-checked-independently.md) | Tests are broken by a tool and checked independently (supersedes 0022) |
+| [0042](0042-plans-and-spikes-measure-before-they-claim.md) | Plans and spikes measure before they claim (supersedes 0023) |
+| [0043](0043-the-input-boundary-is-reviewed-and-its-findings-bounded.md) | The input boundary is reviewed before each version, and its findings bounded (supersedes 0024) |

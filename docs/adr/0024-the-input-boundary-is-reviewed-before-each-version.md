@@ -1,6 +1,6 @@
 # ADR-0024: The input boundary is reviewed before each version
 
-- **Status**: Amended
+- **Status**: Superseded by ADR-0043
 - **Date**: 2026-10-24
 
 ## Context

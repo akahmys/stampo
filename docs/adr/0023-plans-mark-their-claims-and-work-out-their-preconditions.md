@@ -1,6 +1,6 @@
 # ADR-0023: Plans mark their claims and work out their preconditions
 
-- **Status**: Amended
+- **Status**: Superseded by ADR-0042
 - **Date**: 2026-10-24
 
 ## Context

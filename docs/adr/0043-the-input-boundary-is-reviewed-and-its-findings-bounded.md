@@ -1,0 +1,68 @@
+# ADR-0043: The input boundary is reviewed before each version, and its findings bounded
+
+- **Status**: Accepted
+- **Date**: 2026-11-20
+
+## Context
+
+ADR-0024 (2026-10-24) set the input boundary's review, after the owner asked that a
+published account of reducing attack surface be weighed, and gathered 15 amendments by
+2026-11-19, most of them a review's findings and the limits decided for them. This record
+states the rule and those limits as they stood on 2026-11-20, and supersedes ADR-0024,
+which keeps each finding's measurements (ADR-0039 D7). A later decision on these topics
+rewrites this record.
+
+## Decision
+
+**The review** (TESTING.md T10), chosen by the owner (2026-10-24): before each version, and
+when a way of reading untrusted input is added, three passes over each way in: what it
+reaches by default that nothing needs, what costly work runs before its limits, and which
+settings weaken a check together; each finding shown by a test or a fuzz input that fails
+before its fix. The ways in include each public function taking what a reader returns, a
+graph read, evaluated, written as a B-rep or STL, M2's review having first taken STEP
+reading alone (2026-10-31). The audit fails when stampino's normal build reaches `png`, so
+brodo's default output stays out (2026-10-24). A review's times are `timed.py`'s, each run
+stopped past 60 s or 4 GB: the probe runner had timed itself (2026-11-18); its cases are
+`xtask boundary`, run by `boundary.py` at the gate's version stage (ADR-0039).
+
+**The limits the reviews decided**, each still in the code:
+
+- M1's (2026-10-26): a formula's operands at most `MAX_OPERANDS`, 1024; a curve's and a
+  law's degree at most `MAX_DEGREE`, 25; the region budget counting a shape once per path
+  from the root, a union evaluating a repeated operand once.
+- STEP reading's (2026-10-30): faces counted and a deflection under 10⁻⁵ of the box's
+  diagonal refused before DRAWEXE triangulates (`ReadError::TooFine`), triangles counted
+  after, DRAWEXE stopped past `ReadLimits::seconds`, its output and each face read no
+  further than the limits, and four command sets loaded, not `pload ALL`.
+- Writing's (2026-10-31): a B-rep at most 2¹⁶ faces, counted before any is built; W6's
+  (2026-11-02): a B-rep's differences at most 200 faces between them
+  (`BrepError::TooManyToCut`), arris's writer's volume integration recorded and kept.
+- The SDF's walk (2026-11-04): a pattern's copies taken one at a time against the budget,
+  one path kept and cut back; the budget at most 2³² − 1 (`Settings::MOST_MAX_REGIONS`), so
+  that brodo's `ArenaFull` is reached by no input.
+- M3's (2026-11-09): a curve's span found by halving, at most 256 control points
+  (`ReadLimits::curve_points`); a pattern's copies joined in pairs, then pairs of pairs.
+- M4's (2026-11-17, closed 2026-11-18): the joins counted against the budget apart from the shapes
+  (`EvalError::JoinsOverBudget`); a shell's lookups through brodo's `ValueAccessor`; at
+  most 16 shells along a path (`Shell::MOST_NESTED`, `GraphError::NestedShells`); Hermite
+  data made a leaf at a time in parallel, its bytes unchanged.
+- M4a's (2026-11-19): an overflow while interpolating refused as
+  `InterpolationError::Overflow`, not `Singular`.
+
+**Recorded, not prevented:** a graph carries no unit (ADR-0019); a large Lipschitz constant
+makes every region a leaf, within the budget; `ReadLimits` and the reader's program are the
+caller's; the scratch directory's name is foreseeable; a pattern's angle is not reduced by
+2π; a curve's B-rep costs about 17 ms a face; a solid moved past 10³⁰⁰ is written as a
+B-rep; Hermite data's work at a crossing, watched (ROADMAP.md); the lowest leaf's error
+returned, by nothing checked.
+
+## Retired
+
+- The B-rep's 2.8 s and 0.74 GB at 2¹⁶ faces, truck's, which arris replaced (2026-11-02).
+- The review's probe runner kept outside the repository (2026-11-18): `xtask boundary`.
+
+## Consequences
+
+T10 is held by the version's checklist (`docs/templates/version.md` item 2), the `png`
+check by the audit, and each limit by its test. ADR-0024 keeps each finding's
+measurements, and is cited still where code and documents name it.

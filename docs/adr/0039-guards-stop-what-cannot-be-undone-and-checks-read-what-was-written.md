@@ -253,6 +253,10 @@ The owner's working agreement, that files are edited by the Write and Edit tools
     writing rule 5 and `docs/adr/README.md` say a later decision rewrites the record on
     its topic in place, records amended before keeping their amendments. ADR-0023 and
     ADR-0024 are the second part.
+  - D7's second part (2026-11-20), as the first: ADR-0042 supersedes ADR-0023 and
+    ADR-0043 ADR-0024, every one of the 34 and 15 amendments placed; 4264 and 4137
+    words to 1032 and 637 (`wc -w`), the input boundary's limits each found still in
+    the code. With this D7 is done, and ADR-0039's reorganisation with it.
 - **The work is done in units of its own** before M4b, which waits. They are listed in
   ROADMAP.md §1, and estimated at 8 to 11 units, by M4a's pace of about an hour a unit,
   not measured.

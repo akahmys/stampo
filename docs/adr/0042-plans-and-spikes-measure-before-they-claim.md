@@ -1,0 +1,99 @@
+# ADR-0042: Plans and spikes measure before they claim
+
+- **Status**: Accepted
+- **Date**: 2026-11-20
+
+## Context
+
+ADR-0023 (2026-10-24) made plans mark their claims and work out their preconditions, and
+gathered 34 amendments by 2026-11-19, each a retrospective's decision. This record states
+the rules they held on 2026-11-20, each with what made it, and supersedes ADR-0023, which
+keeps the history (ADR-0039 D7). Most are lines of `docs/templates/plan.md` (cited as P)
+and `docs/templates/spike.md` (S) since PLANNING.md's rewrite (ADR-0039). A later decision
+on these topics rewrites this record.
+
+## Decision
+
+**A plan's claims** (PLANNING.md §5):
+
+- A claim about anything outside the repository is marked verified, with where, or
+  unverified, and no decision rests on an unverified one (P5): num-dual's `Dual` was taken
+  to implement `Float` from memory (2026-10-24). An outside API relied on is quoted as read
+  (P5), a plan having rested on brodo following a grid's edits (2026-10-24); a property of
+  a dependency's output, run on a small case (P5), Surface Nets having been taken to share
+  each edge by two triangles (2026-10-26); an ADR marks its claims about an output so too
+  (P5), ADR-0029 having said files would change that did not (2026-10-26).
+- A decision on a measurement covers only the range measured (P5), a figure at lattice
+  points having been quoted for crossings (2026-11-10).
+- A quantity not measured is written so, no figure guessed, and a figure names its command
+  (PLANNING.md §5): "some hundreds of MB" was 1.95 GB (2026-11-08), and two of a
+  survey's figures were wrong (2026-11-08).
+- Each option put to the human is first checked against the rules (P2), a full check in
+  tests having been chosen that T1 forbade (2026-11-01).
+- The changes name each rule file touched and each ADR ARCHITECTURE.md's lines need (P3),
+  the plan raising brodo to 1.0.0 having left both out (2026-11-08).
+- A plan adding a dependency states what `cargo deny` finds and what default features turn
+  on (P6): truck's tree brought C back and failed two advisories (2026-10-27).
+
+**A plan's checks** (P4, P7–P11):
+
+- What makes each test's property hold is measured by running its fixture, and the test
+  asserts each property a break relies on: a cylinder's tiles never reached the depth a
+  break needed (2026-11-07), and steps said to swap rows swapped none (2026-11-19).
+- Each break is named by file and `break_once.py` label, one for each transform, operation
+  or part the test claims to check, with the other routes that could give the same result:
+  four planned breaks could not fail by another route (2026-10-27), and M3's plan listed
+  none, a mirror being left unchecked (2026-11-09).
+- A mechanism replaced names the property the old one held and a break undoing it: a
+  corner's sign went one-sided with every test passing (2026-10-24).
+- A bound, and each figure quoted for a test, is measured by the test's own comparison, its
+  error first on an exact case, and a bound on a part names and bounds that part: a normal
+  was bounded by another comparison (2026-11-07), a deviation quoted by another formula
+  (2026-11-19), a part's size drawn three times (2026-11-17).
+- Work whose cost grows faster than its input is run at the readers' limits, also work
+  already there that the plan feeds, and a limit added names the tests it fails: a check
+  of every pair (2026-10-28), a pattern's joins (2026-11-09), a test refused by a new
+  limit (2026-10-31). A claim that no input reaches a case names the check bounding it, not
+  a resource running out (2026-11-04).
+- A defect fixed names the code of the same shape, each measured or said why not
+  (2026-11-04); a node taking operands is checked with each kind of operand field, 37 of 81
+  pairings having had no test (2026-11-10); work to make something faster is first placed
+  by a whole run's profile, a shell's time having been put in a search (2026-11-18).
+
+**A plan's commit** (PLANNING.md §1): approving a plan approves only what it holds, a
+planned test made stronger within it, a new test or public item put to the human first
+(2026-10-24, 2026-10-28); a commit touching `crates/`, `spikes/` or ROADMAP.md says
+`Plan: as approved` or what changed and when it was approved (`commit_msg_check.py`),
+three commits having held unseen changes (2026-10-27); each item is set against the diff
+before the commit, two commits having said "as approved" with items undone (2026-11-08).
+
+**Spikes** (PLANNING.md §3, S): the agent decides when one is due and runs it once the human
+approves its plan (2026-10-29); it measures the failure its decision prevents (S1), a
+constant having been measured in place of misclassification (2026-10-24); a replacement at
+each limit along the product's path (S2), arris's having been weighed on M1's shapes alone
+(2026-11-01); through the product's own code (S3), the apex spike having missed a
+degenerate edge (2026-11-05); a copy of the workspace by `git archive`, a separate
+workspace taking `HEAD`'s toolchain, lock and profiles (S4), a hand-picked copy, a probe
+19.4 s without the dev profile and a spike on another `serde_json` (2026-10-28,
+2026-11-19); times and memory by `timed.py`, smaller first (S5), a run having held 6.9 GB
+unwatched (2026-10-27); its totals printed and its output kept as `OUTPUT.txt`, checked by
+`reports.py` (S6), hand tallies having been wrong twice (2026-11-05, 2026-11-07).
+
+**Finding out** (PLANNING.md §6): a result of nothing states its range and marks an
+unshown reason unverified (item 4), nine blades having stood for 54 thickenings
+(2026-11-05); what a program or library showed is kept in `docs/tools/<name>.md` and read
+first (item 8), DRAW's and truck's behaviours having been found twice (2026-10-28,
+2026-10-30); a document read in part or through a summary verifies only what was read
+word for word (item 9), a STEP clause having been quoted from a summary (2026-11-14).
+
+## Retired
+
+- A spike's time by `/usr/bin/time -l`: `timed.py` takes it (2026-11-19, ADR-0040).
+- PLANNING.md §5's numbered items 13 to 20 named by the amendments are `plan.md`'s items
+  since its rewrite (ADR-0039).
+
+## Consequences
+
+Most of these are held by the human's reading of the plan and the report; the commit's
+plan line by `commit_msg_check.py`, a spike's figures by `reports.py`. ADR-0023 keeps how
+each came, and is cited still where code and documents name it.
