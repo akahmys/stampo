@@ -63,5 +63,8 @@ The human decided (2026-11-19):
 - **Not measured, and so not claimed:**
   - that every B-rep face's name, worked out as it is built, is the one the spike found
     by its centroid: the spike named 14 shapes by sampling, not by construction;
-  - a shape at the evaluation's budget; R1 on blends, shells and TPMSs;
+  - a shape at the evaluation's budget; R1 on TPMSs; R1 on blends and shells against a
+    reference worked out apart, the first unit having only found a blend's fillet and a
+    shell's inner surface among the mesh's names (2026-11-20,
+    `crates/stampino/tests/named.rs`);
   - whether any solver reads the names.

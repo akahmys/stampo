@@ -199,33 +199,8 @@ impl Asked<'_> {
         inside: bool,
     ) -> Result<Found, EvalError> {
         let (h, p) = (settings.voxel_size(), settings.corner(v));
-        let at = |f: f64| {
-            let mut m = p;
-            if let Some(c) = m.get_mut(axis) {
-                *c += f * h;
-            }
-            m
-        };
-        let narrow = |lo: f64, hi: f64| {
-            let f = <f32 as Scalar>::from_f64(lo);
-            hi - lo <= f64::from(f.next_up() - f)
-        };
-        let (mut lo, mut hi) = (0.0_f64, 1.0_f64);
-        for _ in 0..self.steps {
-            if narrow(lo, hi) {
-                break;
-            }
-            let mid = 0.5 * (lo + hi);
-            if (self.field.phi(at(mid))? < 0.0) == inside {
-                lo = mid;
-            } else {
-                hi = mid;
-            }
-        }
-        if !narrow(lo, hi) {
-            return Err(EvalError::NotConverged { steps: self.steps });
-        }
-        let mid = 0.5 * (lo + hi);
+        let at = along(p, axis, h);
+        let mid = self.bisect(&at, inside)?;
         let (value, decider) = self.field.decided(at(mid))?;
         let no_normal = EvalError::NoNormal { node: decider.node, at: v, axis };
         let fraction = <f32 as Scalar>::from_f64(mid);
@@ -246,9 +221,91 @@ impl Asked<'_> {
             .or_else(|| unit_along(placement.direction(face.normal), axis, inside));
         let normal = self.differenced(normal, field.numeric(), at(mid), h, (axis, inside))?;
         let normal = normal.ok_or(no_normal)?;
-        let name = format!("{}{kind}{}:{}", decider.path, decider.node, face.name);
+        let name = group_name(&decider, kind, &face.name);
         Ok(Found { fraction, normal, group: (decider.place, face.ordinal), name })
     }
+
+    /// The fraction along `at`, from 0 to 1, where the field crosses zero, the end at 0
+    /// `inside` or not: bisection until the bracket is below an `f32`'s spacing there.
+    fn bisect(&self, at: &dyn Fn(f64) -> [f64; 3], inside: bool) -> Result<f64, EvalError> {
+        let narrow = |lo: f64, hi: f64| {
+            let f = <f32 as Scalar>::from_f64(lo);
+            hi - lo <= f64::from(f.next_up() - f)
+        };
+        let (mut lo, mut hi) = (0.0_f64, 1.0_f64);
+        for _ in 0..self.steps {
+            if narrow(lo, hi) {
+                break;
+            }
+            let mid = 0.5 * (lo + hi);
+            if (self.field.phi(at(mid))? < 0.0) == inside {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        if !narrow(lo, hi) {
+            return Err(EvalError::NotConverged { steps: self.steps });
+        }
+        Ok(0.5 * (lo + hi))
+    }
+
+    /// The group of the crossing on the edge from `p` along `axis`, a voxel `h` long, from
+    /// voxel `v`, `p` inside or not: its key and name, found and decided as a crossing's
+    /// group is, with no normal (ADR-0038).
+    pub(crate) fn face(
+        &self,
+        p: [f64; 3],
+        (axis, h): (usize, f64),
+        inside: bool,
+        v: Coord,
+    ) -> Result<((usize, usize), String), EvalError> {
+        let at = along(p, axis, h);
+        let q = at(self.bisect(&at, inside)?);
+        let (_, decider) = self.field.decided(q)?;
+        Ok(match decider.by {
+            Decided::Shape(field, placement) => {
+                let none = EvalError::NoNormal { node: decider.node, at: v, axis };
+                let (kind, face) = field.face(placement.invert(q))?.ok_or(none)?;
+                ((decider.place, face.ordinal), group_name(&decider, kind, &face.name))
+            }
+            Decided::Inner(..) => ((decider.place, 0), group_name(&decider, "shell", "inner")),
+            Decided::Fillet => ((decider.place, 0), group_name(&decider, "blend", "fillet")),
+        })
+    }
+}
+
+/// The name of the group of the crossings `decider` decides on its face `face`, the shape
+/// of `kind`: its path, its kind and node, and the face (ADR-0020).
+fn group_name(decider: &Decider<'_, '_>, kind: &str, face: &str) -> String {
+    format!("{}{kind}{}:{face}", decider.path, decider.node)
+}
+
+/// The point at fraction `f` along `axis` from `p`, a step `h` long.
+fn along(p: [f64; 3], axis: usize, h: f64) -> impl Fn(f64) -> [f64; 3] {
+    move |f: f64| {
+        let mut m = p;
+        if let Some(c) = m.get_mut(axis) {
+            *c += f * h;
+        }
+        m
+    }
+}
+
+/// The root's field kept for naming a mesh's faces (ADR-0038), its bisection's steps the
+/// settings' or the default.
+///
+/// # Errors
+///
+/// Those of [`Pointwise::new`].
+pub(crate) fn kept<'g>(
+    graph: &'g Graph,
+    root: NodeId,
+    settings: &Settings,
+    sheets: Sheets,
+) -> Result<Asked<'g>, EvalError> {
+    let steps = settings.hermite_steps().unwrap_or(Settings::DEFAULT_HERMITE_STEPS);
+    Ok(Asked { field: Pointwise::new(graph, root, settings, sheets)?, steps, root })
 }
 
 impl Asked<'_> {
@@ -289,11 +346,11 @@ impl Asked<'_> {
         Ok(match decider.by {
             Decided::Inner(hollow, solid) => {
                 let away = self.inner_normal(hollow, solid, p)?;
-                let name = format!("{}shell{}:inner", decider.path, decider.node);
+                let name = group_name(decider, "shell", "inner");
                 (away.and_then(|g| pointing(g, axis, inside)), name)
             }
             Decided::Fillet | Decided::Shape(..) => {
-                let name = format!("{}blend{}:fillet", decider.path, decider.node);
+                let name = group_name(decider, "blend", "fillet");
                 (pointing(gradient, axis, inside), name)
             }
         })

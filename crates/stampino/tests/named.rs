@@ -1,0 +1,111 @@
+//! A named mesh (ADR-0038): the mesh [`surface_nets`] makes of the SDF [`evaluate`] makes,
+//! each triangle's face among the names Hermite data gives its groups, the faces' meshes
+//! partitioning it, and each written as binary STL (TESTING.md T8).
+//!
+//! - **The mesh** is compared whole with `surface_nets` on `evaluate`'s SDF, and the SDF's
+//!   grid with `evaluate`'s, both with Hermite data asked for and without.
+//! - **The names** of a round union and a shell are their Hermite data's group names, the
+//!   blend's `blend<node>:fillet` and the shell's `shell<node>:inner` among them.
+//! - **The faces' meshes** hold every triangle once, each triangle's corners those of the
+//!   whole mesh, and write as STL of 84 + 50 bytes a triangle.
+
+use std::collections::BTreeSet;
+use std::error::Error;
+
+use brodo::frozen::freeze;
+use stampino::{Sdf, Settings, Unit, evaluate, named_mesh, surface_nets, write_stl};
+use stampino_param::primitives::cuboid;
+use stampino_param::{Blend, BlendOperation, Graph, Node, NodeId, Shell, Transform};
+
+type BoxError = Box<dyn Error + Send + Sync>;
+
+const H: f64 = 0.5;
+
+/// Two cubes of 10 apart by 5 along x and y, joined by a round union of 2.
+fn blend() -> Result<(Graph, NodeId), BoxError> {
+    let mut graph = Graph::new();
+    let a = cuboid(&mut graph, [10.0, 10.0, 10.0])?;
+    let moved = graph.add(Node::Transform(Transform::new(a).moved([5.0, 5.0, 0.0])))?;
+    let root = graph.add(Node::Blend(Blend::new(BlendOperation::Union, a, moved, 2.0)))?;
+    Ok((graph, root))
+}
+
+/// A cube of 20 shelled 2 thick.
+fn shell() -> Result<(Graph, NodeId), BoxError> {
+    let mut graph = Graph::new();
+    let b = cuboid(&mut graph, [20.0, 20.0, 20.0])?;
+    let root = graph.add(Node::Shell(Shell::new(b, 2.0)))?;
+    Ok((graph, root))
+}
+
+/// The bytes of `sdf`'s grid, frozen.
+fn frozen(sdf: &Sdf) -> Result<Vec<u8>, BoxError> {
+    Ok(freeze(sdf.grid.topology(), sdf.grid.field())?.as_bytes().to_vec())
+}
+
+fn settings(hermite: bool) -> Result<Settings, BoxError> {
+    let settings = Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?;
+    Ok(if hermite { settings.with_hermite(Settings::DEFAULT_HERMITE_STEPS)? } else { settings })
+}
+
+#[test]
+fn the_named_mesh_is_surface_nets_of_evaluate_s_sdf() -> Result<(), BoxError> {
+    let (graph, root) = blend()?;
+    for hermite in [false, true] {
+        let settings = settings(hermite)?;
+        let (sdf, named) = named_mesh(&graph, root, &settings)?;
+        let alone = evaluate(&graph, root, &settings)?;
+        assert!(frozen(&sdf)? == frozen(&alone)?, "hermite {hermite}: the grid");
+        let groups =
+            |s: &Sdf| s.hermite.as_ref().map(|h| (h.group_names().to_vec(), h.crossings().len()));
+        assert_eq!(groups(&sdf), groups(&alone), "hermite {hermite}: the Hermite data");
+        assert_eq!(*named.mesh(), surface_nets(&alone)?, "hermite {hermite}: the mesh");
+        assert_eq!(named.faces().len(), named.mesh().triangles.len());
+    }
+    Ok(())
+}
+
+#[test]
+fn the_faces_are_hermite_data_s_groups() -> Result<(), BoxError> {
+    for (label, (graph, root), own) in [("blend", blend()?, "fillet"), ("shell", shell()?, "inner")]
+    {
+        let settings = settings(true)?;
+        let (sdf, named) = named_mesh(&graph, root, &settings)?;
+        let hermite = sdf.hermite.as_ref().ok_or("no Hermite data")?;
+        let groups: BTreeSet<&str> = hermite.group_names().iter().map(String::as_str).collect();
+        let names: BTreeSet<&str> = named.names().iter().map(String::as_str).collect();
+        assert_eq!(names.len(), named.names().len(), "{label}: each name once");
+        assert!(names.is_subset(&groups), "{label}: {names:?} among {groups:?}");
+        let kind = if label == "blend" { "blend" } else { "shell" };
+        assert!(names.contains(format!("{kind}{root}:{own}").as_str()), "{label}: {names:?}");
+        let used: BTreeSet<u32> = named.faces().iter().copied().collect();
+        assert_eq!(used.len(), named.names().len(), "{label}: every face named a triangle");
+    }
+    Ok(())
+}
+
+#[test]
+fn the_faces_partition_the_mesh_and_write_as_stl() -> Result<(), BoxError> {
+    let (graph, root) = shell()?;
+    let (_, named) = named_mesh(&graph, root, &settings(false)?)?;
+    let whole = named.mesh();
+    let mut total = 0;
+    for k in 0..u32::try_from(named.names().len())? {
+        let face = named.face(k).ok_or("a face missing")?;
+        let mine = whole.triangles.iter().zip(named.faces()).filter(|(_, f)| **f == k);
+        for ((triangle, _), part) in mine.zip(&face.triangles) {
+            for (i, j) in triangle.iter().zip(part) {
+                let (a, b) = (
+                    whole.vertices.get(usize::try_from(*i)?),
+                    face.vertices.get(usize::try_from(*j)?),
+                );
+                assert!(a.is_some() && a == b, "face {k}: a corner");
+            }
+        }
+        total += face.triangles.len();
+        assert_eq!(write_stl(&face)?.len(), 84 + 50 * face.triangles.len(), "face {k}: STL");
+    }
+    assert_eq!(total, whole.triangles.len());
+    assert!(named.face(u32::try_from(named.names().len())?).is_none());
+    Ok(())
+}

@@ -9,9 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: D7's second part (2026-11-20, ADR-0039): ADR-0042 supersedes ADR-0023 and
-  ADR-0043 ADR-0024, every amendment placed, 4264 and 4137 words to 1032 and 637. D7 is
-  done, and ADR-0039's reorganisation with it. Next, M4b (§2).
+- **Done**: M4b's first unit (2026-11-20, ADR-0038): `named_mesh` names both triangles
+  of each quad of `surface_nets`'s mesh by R1, its crossing found by Hermite data's
+  bisection, shared, and named by its group's name, made in one place; `NamedMesh::face`
+  gives a face's mesh, written as binary STL. A cylinder's every triangle matched its face
+  worked out apart at voxels of 0.5 and 0.25, and 4 of 4 breaks failed it. The tests took
+  1.99 s and 0.045 GB, and 0.08 s and 0.045 GB (`timed.py`, load 2.38 3.00 2.42). Next,
+  the B-rep's faces under the SDF's names (§2).
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
   M4b, a mesh named by faces (§2), each unit's plan approved by the owner before it
@@ -86,7 +90,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 
@@ -216,7 +220,7 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
 
 - [x] Spike: three rules naming a triangle where faces meet, and the B-rep's faces read
       back against the SDF's (answers Q19, ADR-0038)
-- [ ] A mesh whose triangles are named by R1, each face's mesh written as binary STL
+- [x] A mesh whose triangles are named by R1, each face's mesh written as binary STL
 - [ ] The B-rep's faces written under the SDF's names, pieces of one face sharing it
 - [ ] Retrospective and refactoring (PLANNING.md §7)
 - [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)

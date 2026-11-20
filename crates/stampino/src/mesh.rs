@@ -55,9 +55,19 @@ const EDGES: [(usize, usize); 12] = [
 /// brodo's errors from reading the grid; [`EvalError::MeshTooLarge`] if the vertices
 /// outgrow `u32` indices or a cell lies past brodo's coordinates.
 pub fn surface_nets(sdf: &Sdf) -> Result<Mesh, EvalError> {
+    Ok(nets(sdf, false)?.0)
+}
+
+/// A quad's edge: its lower voxel, its axis, and whether that voxel is inside.
+pub(crate) type QuadEdge = (Coord, usize, bool);
+
+/// The mesh of `sdf` as [`surface_nets`] makes it, and if `keep` is asked, the edge each
+/// quad is made from, in the order of the quads.
+pub(crate) fn nets(sdf: &Sdf, keep: bool) -> Result<(Mesh, Vec<QuadEdge>), EvalError> {
     let t = sdf.grid.topology();
     let values = ValueAccessor::new(t, sdf.grid.field())?;
-    let mut nets = Nets { sdf, values, cells: BTreeMap::new(), mesh: Mesh::default() };
+    let (cells, mesh, edges) = (BTreeMap::new(), Mesh::default(), Vec::new());
+    let mut nets = Nets { sdf, values, cells, mesh, edges, keep };
     for n in t.leaf_numbers() {
         for v in t.leaf_voxels(n)? {
             for axis in 0..3 {
@@ -65,15 +75,18 @@ pub fn surface_nets(sdf: &Sdf) -> Result<Mesh, EvalError> {
             }
         }
     }
-    Ok(nets.mesh)
+    Ok((nets.mesh, nets.edges))
 }
 
-/// The mesh as it is built, and the vertex of each cell already met.
+/// The mesh as it is built, the vertex of each cell already met, and the quads' edges if
+/// they are kept.
 struct Nets<'a> {
     sdf: &'a Sdf,
     values: ValueAccessor<'a, f32>,
     cells: BTreeMap<Coord, u32>,
     mesh: Mesh,
+    edges: Vec<QuadEdge>,
+    keep: bool,
 }
 
 impl Nets<'_> {
@@ -103,6 +116,9 @@ impl Nets<'_> {
         let [q0, q1, q2, q3] = quad;
         self.mesh.triangles.push([q0, q1, q2]);
         self.mesh.triangles.push([q0, q2, q3]);
+        if self.keep {
+            self.edges.push((v, axis, a < 0.0));
+        }
         Ok(())
     }
 
