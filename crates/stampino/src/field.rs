@@ -236,8 +236,7 @@ impl Profiled<'_> {
 /// A face of a shape: its number among the shape's faces, named by
 /// [`ShapeField::face_name`], and its outward unit normal at a point, in the shape's frame.
 pub(crate) struct Face {
-    /// Its number: a cylinder's side 0, bottom 1, top 2; an extrusion's sides by their
-    /// edges, then its bottom and top; a revolution's edges.
+    /// Its number among its shape's faces, as [`ShapeField::face_name`] lists them.
     pub(crate) ordinal: usize,
     /// Its outward unit normal.
     pub(crate) normal: [f64; 3],

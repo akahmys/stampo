@@ -43,7 +43,7 @@ pub use read::{Names, Part, ReadLimits, Reader, Triangulation, read, take};
 use std::collections::{BTreeMap, BTreeSet};
 
 use arris::topo::{Body, Model};
-use stampino::{FaceNames, Unit};
+use stampino::{Affine, FaceNames, Unit};
 use stampino_param::{Brepable, Graph, Node, NodeId, Profile, Value, graph_hash};
 
 use crate::instance::Instance;
@@ -193,23 +193,39 @@ pub fn brep(shape: &Brepable<'_>, unit: Unit) -> Result<Brep, BrepError> {
         if written > MAX_FACES {
             return Err(BrepError::TooManyFaces { node, limit: MAX_FACES });
         }
-        // Each face named as the SDF names its face: a difference's operands lie where it does.
-        let mut shapes: BTreeMap<NodeId, Vec<String>> = BTreeMap::new();
-        for (shape, k) in &base.1 {
-            if !shapes.contains_key(shape) {
-                let angle = f64::from_bits(bits);
-                let found = names.names(*shape, angle, general.as_ref())?;
-                let found = found.ok_or_else(|| kernel::refused(*shape, "an instance unnamed"))?;
-                shapes.insert(*shape, found);
-            }
-            let name = shapes.get(shape).and_then(|found| found.get(*k));
-            faces
-                .push(name.ok_or_else(|| kernel::refused(*shape, format!("no face {k}")))?.clone());
-        }
+        faces.extend(named(&names, &base.1, f64::from_bits(bits), general.as_ref())?);
         bodies.push(body);
     }
     let name = graph_hash(graph, root)?.iter().map(|b| format!("{b:02x}")).collect();
     Ok(Brep { name, root, model, bodies, faces })
+}
+
+/// The names of a solid's faces, `labels` each face's shape node and number, the solid
+/// placed by `angle` about z, then by `general`: each named as the SDF names its face, a
+/// difference's operands lying where it does.
+///
+/// # Errors
+///
+/// Those of [`FaceNames::names`]; [`BrepError::Kernel`] for a shape the root reaches no
+/// instance of so placed, or a face it does not have.
+fn named(
+    names: &FaceNames<'_>,
+    labels: &[(NodeId, usize)],
+    angle: f64,
+    general: Option<&Affine>,
+) -> Result<Vec<String>, BrepError> {
+    let mut shapes: BTreeMap<NodeId, Vec<String>> = BTreeMap::new();
+    let mut out = Vec::with_capacity(labels.len());
+    for (shape, k) in labels {
+        if !shapes.contains_key(shape) {
+            let found = names.names(*shape, angle, general)?;
+            let found = found.ok_or_else(|| kernel::refused(*shape, "an instance unnamed"))?;
+            shapes.insert(*shape, found);
+        }
+        let name = shapes.get(shape).and_then(|found| found.get(*k));
+        out.push(name.ok_or_else(|| kernel::refused(*shape, format!("no face {k}")))?.clone());
+    }
+    Ok(out)
 }
 
 /// The points, faces and faces to cut of `instances`, counted before any is built: each
