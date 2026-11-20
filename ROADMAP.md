@@ -14,8 +14,8 @@ History is in git.
   review and V2 point to the version's checklist; what break_once.py, tests.py and
   fuzz.py do is left to their docstrings, each fact found there first; references to the
   gate point to AUDITING.md §1. 2055, 1097 and 1234 words to 1873, 1112 and 1238
-  (`wc -w`). The rules still held by nothing wait for D6's checks. Next, PLANNING.md
-  as PROCESS.md (D4c), then D6.
+  (`wc -w`). The rules still held by nothing wait for D6's checks. With PLANNING.md's
+  part (2026-11-19), D4 is done. Next, D6.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
   ADR-0039's reorganisation, each unit planned and approved on its own, estimated at 8 to

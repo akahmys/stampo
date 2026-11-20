@@ -200,8 +200,8 @@ The owner's working agreement, that files are edited by the Write and Edit tools
     `tests.py` and `fuzz.py` do left the rules for their docstrings, each fact found there
     first, and the gate is pointed to in AUDITING.md §1. TESTING.md went from 2055 words
     to 1873; CODING.md and AGENTS.md grew from 1097 to 1112 and 1234 to 1238 (`wc -w`),
-    "the human's review" being longer than "nothing". PLANNING.md as PROCESS.md is a unit
-    of its own, D4c, the owner choosing so.
+    "the human's review" being longer than "nothing". With PLANNING.md's part, above, D4
+    is done.
 - **The work is done in units of its own** before M4b, which waits. They are listed in
   ROADMAP.md §1, and estimated at 8 to 11 units, by M4a's pace of about an hour a unit,
   not measured.
