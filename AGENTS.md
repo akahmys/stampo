@@ -98,7 +98,9 @@ included.
    it only once the human approves it in the session. The proposal states what the rule
    finds when run on the present code and tests, measured with the whole gate on a copy of
    the tree (`git archive HEAD`) with the change applied, not the one check it touches, so
-   that the human approves what it does, not what it was meant to do (ADR-0004).
+   that the human approves what it does, not what it was meant to do (ADR-0004). The copy
+   commits HEAD's tree before its hooks are installed, then the change through them, so
+   that the commit hooks judge the change alone.
 2. **It is recorded** in the ADR on its topic, amended or new.
 3. **It lands whole**, in one commit: the rule's text, its enforcement, the AUDITING.md
    table, and the ADR. The check is shown to fire by breaking the rule once (TESTING.md T3).

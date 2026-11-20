@@ -223,7 +223,13 @@ The owner's working agreement, that files are edited by the Write and Edit tools
       corrected;
     - a plan lists the lines of the documents its change makes untrue, found by
       searching for the names of what it changes (`plan.md` item 3): the fuzz round
-      joined the version stage while AUDITING.md still said it ran outside the gate.
+      joined the version stage while AUDITING.md still said it ran outside the gate;
+    - a rule's copy is two commits, HEAD's tree before the copy's hooks are installed and
+      then the change through them (AGENTS.md, "Changing the rules"): with D6's commit
+      checks, a commit of the whole tree stages a rule's file with `crates/*/src/` and is
+      refused, which made the copy twice.
+    No check had passed without checking. No code under `crates/*/src` changed since
+    0.6.0, so nothing was refactored; brodo's record held (2026-11-20).
 - **The work is done in units of its own** before M4b, which waits. They are listed in
   ROADMAP.md §1, and estimated at 8 to 11 units, by M4a's pace of about an hour a unit,
   not measured.
