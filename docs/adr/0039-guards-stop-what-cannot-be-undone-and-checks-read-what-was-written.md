@@ -215,6 +215,12 @@ The owner's working agreement, that files are edited by the Write and Edit tools
     rename, the first commit; such a commit is now two. A lint tightened whose code must
     change first lands that code in a commit before it. 10 known-answer cases and 5
     breaks. D6's other checks, the push and version stages', are a unit of their own.
+  - The retrospective after these five units (2026-11-20), the owner choosing each
+    proposal as made:
+    - a plan reads the record of its decision first (`docs/templates/plan.md` item 1):
+      a unit was planned to rename PLANNING.md from D4's text, the owner having chosen
+      on 2026-11-19 to keep its name, and the plan's record said the opposite until
+      corrected.
 - **The work is done in units of its own** before M4b, which waits. They are listed in
   ROADMAP.md §1, and estimated at 8 to 11 units, by M4a's pace of about an hour a unit,
   not measured.

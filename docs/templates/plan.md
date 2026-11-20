@@ -4,7 +4,9 @@ What a plan covers (PLANNING.md §5). Each line that applies is worked out or me
 before the plan goes to the human, a figure naming the command that measured it; a line
 that does not apply says why not.
 
-1. [ ] **The goal**, and what outcome counts as reaching it.
+1. [ ] **The goal**, and what outcome counts as reaching it, after reading the record of the
+   decision the unit belongs to (its ADR's "Done so far", ROADMAP.md §1): nothing already
+   done, or decided otherwise, is planned.
 2. [ ] **What needs a decision** (PLANNING.md §2), as a question for the human, each option
    first checked against the phase documents' rules, one that a rule forbids said so,
    naming the rule.
