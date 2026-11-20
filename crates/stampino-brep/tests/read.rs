@@ -126,7 +126,7 @@ fn only_the_end_of_what_the_program_says_is_read() {
     assert_eq!(refused, Err(ReadError::NotRead { said }));
 }
 
-/// A cylinder, radius 1.6 from z = −1 to 4, read back as five faces named as written,
+/// A cylinder, radius 1.6 from z = −1 to 4, read back as its three faces named as written,
 /// closed, each face's triangles numbered by it, its volume under πr²h by its inscribed
 /// polygons at 0.01 mm; read in centimetres, every point a tenth, the volume a thousandth.
 #[test]
@@ -135,13 +135,13 @@ fn a_cylinder_reads_back_named_closed_and_in_the_unit_asked() {
     let (graph, root) = cylinder();
     let path = written(&graph, root, "cylinder");
     let mesh = read(&path, Unit::Millimetre, 0.01).unwrap();
-    assert_eq!(mesh.face_count(), 5);
+    assert_eq!(mesh.face_count(), 3);
     assert_eq!(
         mesh.names(),
         &Names::Named(brep(&graph, root, Unit::Millimetre).unwrap().face_names().to_vec())
     );
     let faces: std::collections::BTreeSet<u32> = mesh.faces().iter().copied().collect();
-    assert_eq!(faces, (0..5).collect());
+    assert_eq!(faces, (0..3).collect());
     let exact = PI * 1.6 * 1.6 * 5.0;
     let found = volume(&mesh);
     assert!(found < exact && found > 0.99 * exact, "volume {found}, exactly {exact}");
@@ -201,7 +201,7 @@ fn a_deflection_too_fine_for_the_shape_is_refused() {
         panic!("6e-6 cm read");
     };
     assert!((cm * 10.0 - least).abs() < 1e-12, "{cm} cm against {least} mm");
-    assert_eq!(read(&path, Unit::Millimetre, 7e-5).unwrap().face_count(), 5);
+    assert_eq!(read(&path, Unit::Millimetre, 7e-5).unwrap().face_count(), 3);
 }
 
 /// Faces and triangles past the limits are refused before any face is written: DRAWEXE run
@@ -219,8 +219,8 @@ fn faces_and_triangles_past_the_limits_are_refused_before_any_is_written() {
     let read_by = |limits| reader.clone().with_limits(limits).read(&path, Unit::Millimetre, 0.01);
     let written = Err(ReadError::NotRead { said: "RESULT written".to_owned() });
     assert_eq!(read_by(ReadLimits::DEFAULT), written);
-    let faces = ReadLimits { faces: 4, ..ReadLimits::DEFAULT };
-    assert_eq!(read_by(faces), Err(ReadError::TooLarge { what: Size::Faces, limit: 4 }));
+    let faces = ReadLimits { faces: 2, ..ReadLimits::DEFAULT };
+    assert_eq!(read_by(faces), Err(ReadError::TooLarge { what: Size::Faces, limit: 2 }));
     let triangles = ReadLimits { triangles: 100, ..ReadLimits::DEFAULT };
     assert_eq!(read_by(triangles), Err(ReadError::TooLarge { what: Size::Triangles, limit: 100 }));
 }
@@ -231,9 +231,9 @@ fn faces_and_triangles_past_the_limits_are_refused_before_any_is_written() {
 fn a_shell_with_a_face_left_out_is_refused() {
     let (graph, root) = cylinder();
     let text = brep(&graph, root, Unit::Millimetre).unwrap().step().unwrap();
-    let (before, after) = text.split_once("CLOSED_SHELL('', (").unwrap();
-    let (_, rest) = after.split_once(", ").unwrap();
-    let open = format!("{before}CLOSED_SHELL('', ({rest}");
+    let (before, after) = text.split_once("CLOSED_SHELL('',(").unwrap();
+    let (_, rest) = after.split_once(',').unwrap();
+    let open = format!("{before}CLOSED_SHELL('',({rest}");
     let path = Path::new(env!("CARGO_TARGET_TMPDIR")).join("read-open.stp");
     std::fs::write(&path, open).unwrap();
     let refused = read(&path, Unit::Millimetre, 0.01);

@@ -2,8 +2,10 @@
 //! curves, M1's outer scroll's and a tube's, a difference, a fusion, STEP read by another program: OpenCASCADE's DRAWEXE, run, its source never read (AGENTS.md S1;
 //! ADR-0030). The user installs it; without it the test is ignored.
 
+use std::collections::BTreeSet;
 use std::f64::consts::PI;
 use std::process::Command;
+use std::sync::{Mutex, PoisonError};
 
 use stampino::Unit;
 use stampino_brep::Brep;
@@ -78,8 +80,12 @@ fn read(graph: &Graph, root: NodeId, stem: &str) -> ([u32; 5], f64) {
 
 /// What DRAWEXE reads of `brep`'s STEP, written to `<stem>.stp`, as [`read`] gives it, its
 /// names its faces' names told apart, each written read back and no other, a name past ASCII
-/// among them (ADR-0038).
+/// among them (ADR-0038). Each `stem` is used once: the tests run in parallel, and two
+/// writing one file read each other's.
 fn read_brep(brep: &Brep, stem: &str) -> ([u32; 5], f64) {
+    static STEMS: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
+    let fresh = STEMS.lock().unwrap_or_else(PoisonError::into_inner).insert(stem.to_owned());
+    assert!(fresh, "{stem}: the file's stem used twice");
     let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"));
     let (file, script) = (dir.join(format!("{stem}.stp")), dir.join(format!("{stem}.tcl")));
     std::fs::write(&file, brep.step().unwrap()).unwrap();
@@ -244,7 +250,7 @@ fn opencascade_reads_curve_profiles() {
     let prism = Node::Extrusion(Extrusion::of(Profile::Curve(rounded), 0.0, 2.0));
     for (stem, node, faces, exact, tolerance) in [
         ("curve_extrusion", cylinder, 6, PI, 1e-4),
-        ("torus", torus, 4, 2.0 * PI * PI * 3.0, 1e-3),
+        ("curve_torus", torus, 4, 2.0 * PI * PI * 3.0, 1e-3),
         ("cubic_extrusion", prism, 5, 5.2, 1e-4),
     ] {
         let root = graph.add(node).unwrap();
