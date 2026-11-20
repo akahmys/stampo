@@ -9,11 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: D6's push and version stages (2026-11-20, ADR-0039): `workspace.py --tags`
-  checks each earlier release's tag at the version stage (V4), `paths.py` a script outside `scripts/` (L4), and `reports.py`
-  a spike report's times against `timed.py`'s load lines (T13), two spikes that timed
-  themselves listed as written before; 14 known-answer cases, 8 breaks. D6 is done.
-  Next, D7: ADRs 0004, 0022, 0023 and 0024 superseded.
+- **Done**: D7's first part (2026-11-20, ADR-0039): ADR-0040 supersedes ADR-0004 and
+  ADR-0041 ADR-0022, the rules in force with what made them, every amendment placed;
+  2842 and 2173 words to 746 and 652. A later decision rewrites the record on its topic
+  in place (AGENTS.md writing rule 5, `docs/adr/README.md`). Next, D7's second part:
+  ADR-0023 and ADR-0024.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
   ADR-0039's reorganisation, each unit planned and approved on its own, estimated at 8 to
@@ -89,7 +89,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 1 (at most 5)
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 

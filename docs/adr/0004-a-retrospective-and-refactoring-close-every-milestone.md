@@ -1,6 +1,6 @@
 # ADR-0004: A retrospective and refactoring close every milestone
 
-- **Status**: Amended
+- **Status**: Superseded by ADR-0040
 - **Date**: 2026-10-16
 
 ## Context

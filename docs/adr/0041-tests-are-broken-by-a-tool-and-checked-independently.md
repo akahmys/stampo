@@ -1,0 +1,73 @@
+# ADR-0041: Tests are broken by a tool and checked independently
+
+- **Status**: Accepted
+- **Date**: 2026-11-20
+
+## Context
+
+ADR-0022 (2026-10-24) made T3's breaks run through a tool and set T8 and T9, and gathered
+16 amendments by 2026-11-19. This record states the rules they held on 2026-11-20, each
+with what made it, and supersedes ADR-0022, which keeps the history (ADR-0039 D7). A later
+decision on these topics rewrites this record.
+
+## Decision
+
+**A break runs through `break_once.py`** (TESTING.md T3; its docstring holds the spec): a
+backup in zsh had failed silently and let breaks pile up, and a break whose text did not
+match had not applied (2026-10-24). The tool:
+
+- refuses a text that does not occur exactly once, keeps the file's bytes with their
+  SHA-256, and restores and compares them whatever happens;
+- maps each expected test to the text its failure shows where the check it guards fails:
+  three of nine breaks failed at an earlier `unwrap` or check and were reported as
+  expected (2026-10-28);
+- refuses a quiet command and fails output naming no test: `cargo test -q` reported every
+  break as passing (2026-10-24);
+- runs under `/usr/bin/time -l`, failing a break past its `memory`, 2 GB by default, and
+  reports an expected test never named: two breaks held 9.0 GB unforeseen, and three
+  tests named without their module looked weak, never run (2026-10-28);
+- takes `fails_by_memory` for a break only the gate's memory catches (2026-10-31);
+- leaves out a failure's `right:` lines, which show the value expected whatever the test
+  got (2026-11-01);
+- reads a `compile_fail` doctest's report under its name less ` - compile fail`
+  (2026-11-07);
+- breaks a check that is not a Rust test by the text of its whole output: two rule
+  changes' breaks were run by hand (2026-11-17).
+
+**What a break must show** (TESTING.md T3), held by review:
+
+- a test comparing two results is broken on one side only: a break both sides shared
+  passed (2026-10-25);
+- a test bounding a quantity says how far from the bound a break's nearest result lies: a
+  cube less a cylinder lay within the 1 % its volume was held to (2026-11-08);
+- a condition the code gains beyond its plan is shown by a break a test fails, one deciding
+  in no case built for it left out, and a break changing no output is named in the ADR with
+  why and not run: two of a shell's conditions decided in none of 30 shells (2026-11-10);
+- a test added for a defect fails on the code before the fix, by a break restoring that
+  code: one was said to by reasoning alone (2026-11-14).
+
+A commit adding a test names its break's run (ADR-0039 D6).
+
+**References and fixtures**, held by review: an integration test's reference is worked out
+by a method independent of the code under test (T8), a revolution's distance at its axis
+having been caught only so; code that builds a test's input asserts the properties it is
+meant to have (T9), the impeller's blades having been built wrong twice and seen only in
+its image (2026-10-24).
+
+**Edits of several places** go through `edit_all.py`, all or none, its spec on standard
+input a Python literal, refusing to run from outside its tree: scripted edits stopped
+halfway, were made twice, and once wrote a copy's break into the repository (2026-10-24,
+2026-11-01). That edits go through it, the Write tool or the Edit tool is the owner's
+working agreement.
+
+## Retired
+
+- `claude_guard.py`'s blocks on `sed -i` and `perl -i` (2026-10-24), on an interpreter given
+  code that writes (2026-10-27), and on text redirected into a file (2026-11-19): how a file
+  is edited is not guarded, what was written being read by the gate and review (ADR-0039
+  D2).
+
+## Consequences
+
+The rules above are held where each names; ADR-0022 keeps how each came, and is cited
+still where code and documents name it.

@@ -1,0 +1,76 @@
+# ADR-0040: Retrospectives are due by count, and times are taken on a quiet machine
+
+- **Status**: Accepted
+- **Date**: 2026-11-20
+
+## Context
+
+ADR-0004 (2026-10-16) made a retrospective and refactoring close every milestone, and
+gathered 23 amendments by 2026-11-18, each a retrospective's decision. Read through, they
+held the rules below in force and some since replaced. This record states them as they
+stood on 2026-11-20, each with what made it, and supersedes ADR-0004, which keeps the
+history (ADR-0039 D7). A later decision on these topics rewrites this record.
+
+## Decision
+
+**Retrospectives and refactoring** (PLANNING.md §1, §7; `docs/templates/retrospective.md`):
+
+- A retrospective is due before a milestone closes, and past 5 lines or 5 units in
+  ROADMAP.md §1 since the last; `retrospective.py` fails the audit past either. None had
+  been held by 2026-10-24, when eleven lines had gathered.
+- It turns each corrected claim, check passing without checking and procedure redone into
+  a proposal the human decides; what is decided rewrites the ADR on its topic.
+- Refactoring changes no behaviour and no public API, the tests unchanged and the gate
+  passing before and after. It reads the code the milestone changed for duplication,
+  names, shapes, code nothing needs and stale comments: read only for duplication since the
+  last one, M4's code gave 4 candidates, read so 20 (2026-11-18).
+- A unit's commit rewriting the Done entry changes the count of units, and a commit
+  changing `crates/`, `spikes/`, ROADMAP.md or Cargo.lock rewrites it or says
+  `Unit: continues — <what is left>` (`commit_msg_check.py`): three units left the count at
+  2 where it was 5 (2026-10-31), and two raises of brodo counted no unit (2026-11-18).
+- The Done entry is one unit's, chaining none and at most 20 lines (`retrospective.py`): it
+  had grown to 394 lines, 52 units (2026-11-08).
+- A retrospective checks brodo's record against its tags, remote `HEAD` and crates.io, and
+  a dependency's version and source are stated in `Cargo.toml` and that record alone:
+  v1.0.0 was tagged two hours after the record named v0.9.0 the latest, and brodo was called
+  private in five places, wrongly (2026-11-08).
+
+**A rule's proposal is measured** (AGENTS.md, "Changing the rules"): it states what the
+whole gate finds on a `git archive` copy with the change applied. T11 was approved as
+checking every part and narrowed once run, M1's blades being thin by design (2026-10-26);
+a change to `UNTRUSTED_INPUT` was measured on one check of the two it moves (2026-10-30).
+
+**The tests' build and limits** (`Cargo.toml`, TESTING.md §4, `tests.py`):
+
+- The dev profile builds the dependencies at opt-level 2 and stampino's crates at 1,
+  overflow checks and debug assertions on: the determinism test took 5 to 12 s with
+  brodo unoptimized, and M1's acceptance 16.4 s with stampino's crates so, 2.0 s at 1
+  (2026-10-24, 2026-10-25).
+- A plan states each new test's time and memory, measured on a smaller case and scaled
+  (`docs/templates/plan.md` item 7): three tests ran 112 s, 7.9 s and 88 s at 15.7 GB,
+  none measured first (2026-10-30).
+- The gate fails a test process holding over 2 GB, the tests built first and unmeasured:
+  read around `cargo test`, the figure was rustc's, 1.73 GB of 1.75 (2026-11-04).
+
+**Times** (TESTING.md T13): a time quoted is taken by `timed.py`, on a machine whose load
+averages over 1 and 5 minutes are under 2.5 and 4.0 at the start, quoted with the loads at
+start and end; arris's check took 136 s a blade loaded and 108 s quiet (2026-11-01).
+`timed.py --wait` waits for a quiet machine, a shell loop waiting so having passed a loaded
+start (2026-11-08); it fails a `cargo` command that compiles, a timed run having nearly
+held a rebuild (2026-11-07); `claude_guard.py` blocks `time` and `/usr/bin/time`, a time
+having been taken by one into a plan (2026-11-08). A time set against another is run in the
+same session, one after the other, never against another run's figure or one taken under
+a profiler (2026-11-18).
+
+## Retired
+
+- A test binary's 10 s in the dev profile (2026-10-24), and `timed.py --settle` waiting for
+  a 1-minute load under 6 before the tests were timed (2026-11-14): replaced by 80 s of
+  CPU time a binary, which the load does not stretch (ADR-0039).
+- The amendments of the first to sixth retrospectives listed their lines and the records
+  they amended; they held no rule of their own.
+
+## Consequences
+
+The rules above are held where each names; ADR-0004 keeps how each came, and is cited
+still where code and documents name it.

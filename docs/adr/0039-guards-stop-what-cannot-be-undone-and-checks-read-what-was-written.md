@@ -245,6 +245,14 @@ The owner's working agreement, that files are edited by the Write and Edit tools
     stage's check of a test's break; the spikes' four reports mentioning a break name
     none of `break_once.py`'s, so no check of them was made. 14 known-answer cases and
     8 breaks. With this D6 is done.
+  - D7's first part (2026-11-20), the owner approving the plan and its choices as
+    proposed: ADR-0040 supersedes ADR-0004 and ADR-0041 ADR-0022, each stating the rules
+    in force with what made them and those retired, every one of the 23 and 16
+    amendments placed on a line of one or the other; 2842 and 2173 words to 746 and 652
+    (`wc -w`). Citations of the old numbers stay, their records naming the new. AGENTS.md
+    writing rule 5 and `docs/adr/README.md` say a later decision rewrites the record on
+    its topic in place, records amended before keeping their amendments. ADR-0023 and
+    ADR-0024 are the second part.
 - **The work is done in units of its own** before M4b, which waits. They are listed in
   ROADMAP.md §1, and estimated at 8 to 11 units, by M4a's pace of about an hour a unit,
   not measured.

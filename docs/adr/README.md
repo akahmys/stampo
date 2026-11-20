@@ -5,12 +5,14 @@ Why a rule or the design is the way it is. The design itself is in
 
 ## Writing one
 
-- **One topic per record.** Before adding a record, check whether an existing one on the
-  topic can be amended: add a dated `## Amendment` section and set its Status to
-  `Amended`; `scripts/audit/documents.py` fails one marked `Accepted` holding an
-  amendment. A new record is for a new topic, or for reversing an old one.
+- **One topic per record.** A later decision on a topic rewrites the record on it in
+  place, its Date line adding the day it was rewritten; git keeps what it said before
+  (ADR-0039 D7). A new record is for a new topic, for reversing an old one, or for
+  superseding one whose amendments grew past reading, stating its rules as they stand.
+- Records amended before 2026-11-20 keep their `## Amendment` sections and the Status
+  `Amended`; `scripts/audit/documents.py` fails one marked `Accepted` holding an amendment.
 - **Past tense**, under a page. If it needs more, the design belongs in ARCHITECTURE.md.
-- A record is not deleted. A reversed one is marked `Superseded by ADR-NNNN`.
+- A record is not deleted. A reversed or superseded one is marked `Superseded by ADR-NNNN`.
 
 ```
 # ADR-NNNN: <the decision, as a statement>
@@ -68,3 +70,5 @@ A record is `Proposed` until the human accepts it.
 | [0037](0037-a-curve-through-points-is-interpolated-at-chord-length.md) | A curve through points is interpolated at chord length, a law at its abscissae |
 | [0038](0038-a-mesh-triangle-is-named-by-the-face-deciding-its-edge.md) | A mesh's triangle is named by the face deciding its edge's crossing |
 | [0039](0039-guards-stop-what-cannot-be-undone-and-checks-read-what-was-written.md) | Guards stop what cannot be undone, and checks read what was written |
+| [0040](0040-retrospectives-are-due-by-count-and-times-are-taken-quiet.md) | Retrospectives are due by count, and times are taken on a quiet machine (supersedes 0004) |
+| [0041](0041-tests-are-broken-by-a-tool-and-checked-independently.md) | Tests are broken by a tool and checked independently (supersedes 0022) |

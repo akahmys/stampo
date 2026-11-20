@@ -1,6 +1,6 @@
 # ADR-0022: Tests are broken mechanically and checked independently
 
-- **Status**: Amended
+- **Status**: Superseded by ADR-0041
 - **Date**: 2026-10-24
 
 ## Context

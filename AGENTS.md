@@ -68,7 +68,7 @@ something was written (ADR-0007).
    is recorded in an ADR, not narrated in the design.
 3. **A quoted figure carries its date or the command that derives it.**
 4. **A rule names what enforces it, or says "nothing".** An unchecked rule is a comment.
-5. **One ADR, one topic**, amended rather than multiplied
+5. **One ADR, one topic**, rewritten in place rather than multiplied or amended
    ([docs/adr/README.md](docs/adr/README.md)).
 6. **English** for code, comments, documents and commit messages.
 7. **Concise.** Say the rule and its reason; leave out history and alternatives (they
@@ -101,7 +101,7 @@ included.
    that the human approves what it does, not what it was meant to do (ADR-0004). The copy
    commits HEAD's tree before its hooks are installed, then the change through them, so
    that the commit hooks judge the change alone.
-2. **It is recorded** in the ADR on its topic, amended or new.
+2. **It is recorded** in the ADR on its topic, rewritten or new.
 3. **It lands whole**, in one commit: the rule's text, its enforcement, the AUDITING.md
    table, and the ADR. The check is shown to fire by breaking the rule once (TESTING.md T3).
 4. **Numbers are never reused.** A retired rule leaves a gap, and its ADR says why.
