@@ -9,12 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: D4's first part (2026-11-20, ADR-0039): AUDITING.md holds the gate's stages
-  and one line for each of its 26 steps, what each tool does left to its docstring or
-  its configuration's comments, each fact found there first; 1961 words to 1257, and
-  TESTING.md 2174 to 2055. A stale line, the fuzzer outside the gate, and an empty table
-  header in TESTING.md §4 went. Next, D4's second part: TESTING.md, CODING.md and
-  AGENTS.md, each fact in one place, each rule enforced by nothing sorted by D6.
+- **Done**: D4's second part (2026-11-20, ADR-0039): in TESTING.md, CODING.md and
+  AGENTS.md a rule held by review names the human's review, approval or decision; T10's
+  review and V2 point to the version's checklist; what break_once.py, tests.py and
+  fuzz.py do is left to their docstrings, each fact found there first; references to the
+  gate point to AUDITING.md §1. 2055, 1097 and 1234 words to 1873, 1112 and 1238
+  (`wc -w`). The rules still held by nothing wait for D6's checks. Next, PLANNING.md
+  as PROCESS.md (D4c), then D6.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
   ADR-0039's reorganisation, each unit planned and approved on its own, estimated at 8 to
@@ -90,7 +91,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 
