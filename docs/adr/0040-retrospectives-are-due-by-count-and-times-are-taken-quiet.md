@@ -64,7 +64,9 @@ start and end; arris's check took 136 s a blade loaded and 108 s quiet (2026-11-
 `timed.py --wait` waits for a quiet machine, a shell loop waiting so having passed a loaded
 start (2026-11-08); it fails a `cargo` command that compiles, a timed run having nearly
 held a rebuild (2026-11-07); `claude_guard.py` blocks `time` and `/usr/bin/time`, a time
-having been taken by one into a plan (2026-11-08). A time set against another is run in the
+having been taken by one into a plan (2026-11-08). It keeps a run's whole output in
+`out/timed.log`, a time having been cut off by `tail` and measured again (2026-11-21). A
+time set against another is run in the
 same session, one after the other, never against another run's figure or one taken under
 a profiler (2026-11-18).
 

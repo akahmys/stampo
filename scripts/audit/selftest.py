@@ -440,7 +440,7 @@ def retrospective_cases() -> list:
     return failures
 
 
-TIMED_CASES = 9
+TIMED_CASES = 10
 
 
 def timed_cases() -> list:
@@ -467,7 +467,8 @@ def timed_cases() -> list:
     with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stderr(io.StringIO()):
         for loads, status, ran in [((9.0, 9.0, 9.0), 2, False), ((0.1, 0.1, 0.1), 0, True)]:
             mark = Path(tmp) / f"ran{loads[0]}"
-            got = timed.run(["touch", str(mark)], loads=lambda: loads, report=subprocess.DEVNULL)
+            got = timed.run(["touch", str(mark)], loads=lambda: loads, report=subprocess.DEVNULL,
+                            log=Path(tmp) / "timed.log")
             if got != status or mark.exists() != ran:
                 failures.append(f"timed: at loads {loads} gave {got}, ran {mark.exists()}")
         for says, status in [("   Compiling stampino v0.3.0", timed.COMPILED), ("    Finished", 0)]:
@@ -475,9 +476,17 @@ def timed_cases() -> list:
             cargo.parent.mkdir(exist_ok=True)
             cargo.write_text(f"#!/bin/sh\necho '{says}' >&2\n")
             cargo.chmod(0o755)
-            got = timed.run([str(cargo)], loads=lambda: (0.1, 0.1, 0.1), report=subprocess.DEVNULL)
+            got = timed.run([str(cargo)], loads=lambda: (0.1, 0.1, 0.1), report=subprocess.DEVNULL,
+                            log=Path(tmp) / "timed.log")
             if got != status:
                 failures.append(f"timed: a cargo saying {says.strip()!r} gave {got}, not {status}")
+        log = Path(tmp) / "logs" / "timed.log"
+        timed.run(["sh", "-c", "echo out; echo err >&2"], loads=lambda: (0.1, 0.2, 0.3),
+                  report=subprocess.DEVNULL, log=log)
+        kept = log.read_text() if log.exists() else ""
+        if not ("out\n" in kept and "err\n" in kept and "real" in kept
+                and kept.endswith("timed: load at the start 0.10 0.20 0.30, at the end 0.10 0.20 0.30\n")):
+            failures.append(f"timed: its log held {kept!r}")
     return failures
 
 

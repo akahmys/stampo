@@ -16,6 +16,11 @@ its end counts the command's own work, and is not checked.
 The gate does not use it: it judges its tests on their CPU time, which the load leaves
 alone (`tests.py`, ADR-0039 D3).
 
+The command's whole output, standard output then standard error, and the load line are
+also kept in `out/timed.log`, overwritten by each run, so that output cut short where it
+was shown, by `tail`, still holds its time (the retrospective of 2026-11-21: a time cut
+off so was measured again). The command's output is shown once it ends.
+
 A `cargo` command whose output shows it compiling (`Compiling ...`) fails, status 3: its
 time holds rustc's, not the run's. Build first (`cargo test --no-run`), then time
 (ADR-0004, the twentieth retrospective).
@@ -33,6 +38,7 @@ WAIT_STEP = 30
 WAIT_MOST = 120
 COMPILING = re.compile(r"^\s*Compiling ", re.MULTILINE)
 COMPILED = 3
+LOG = Path(__file__).resolve().parent.parent.parent / "out" / "timed.log"
 
 
 def problem(loads: tuple):
@@ -58,30 +64,34 @@ def wait(loads=os.getloadavg, sleep=time.sleep, most=WAIT_MOST, why=problem) -> 
     return why(loads()) is None
 
 
-def run(command: list, loads=os.getloadavg, report=None) -> int:
+def run(command: list, loads=os.getloadavg, report=None, log: Path = LOG) -> int:
     """Runs `command` timed if the machine is quiet: its exit status, or 2 if refused.
-    `/usr/bin/time`'s report goes to `report`, standard error by default."""
+    Its output goes to standard output, and its standard error and `/usr/bin/time`'s
+    report to `report`, standard error by default, neither shown if `report` is
+    `subprocess.DEVNULL`; all of it, and the load line, to `log` too."""
     before = loads()
     refused = problem(before)
     if refused:
         print(f"timed: {refused}", file=sys.stderr)
         return 2
     timed = ["/usr/bin/time", "-l", *command]
-    if Path(command[0]).name != "cargo":
-        status = subprocess.run(timed, stderr=report).returncode
-    else:
-        # cargo says it compiles on standard error, which `time` shares: read it, then pass
-        # it on.
-        done = subprocess.run(timed, stderr=subprocess.PIPE, text=True)
-        if report != subprocess.DEVNULL:
-            (report or sys.stderr).write(done.stderr)
-        status = done.returncode
-        if COMPILING.search(done.stderr):
-            print("timed: cargo compiled during the run, so the time holds rustc's: build "
-                  "first (`cargo test --no-run`), then time it", file=sys.stderr)
-            status = COMPILED
-    print(f"timed: load at the start {shown(before)}, at the end {shown(loads())}",
-          file=sys.stderr)
+    done = subprocess.run(timed, capture_output=True, text=True, errors="replace")
+    status = done.returncode
+    said = []
+    # cargo says it compiles on standard error, which `time` shares.
+    if Path(command[0]).name == "cargo" and COMPILING.search(done.stderr):
+        said.append("timed: cargo compiled during the run, so the time holds rustc's: build "
+                    "first (`cargo test --no-run`), then time it")
+        status = COMPILED
+    said.append(f"timed: load at the start {shown(before)}, at the end {shown(loads())}")
+    tail = "".join(f"{line}\n" for line in said)
+    log.parent.mkdir(parents=True, exist_ok=True)
+    log.write_text(done.stdout + done.stderr + tail)
+    if report != subprocess.DEVNULL:
+        sys.stdout.write(done.stdout)
+        sys.stdout.flush()
+        (report or sys.stderr).write(done.stderr)
+    sys.stderr.write(tail)
     return status
 
 
