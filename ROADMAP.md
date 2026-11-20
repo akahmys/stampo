@@ -9,13 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M4b's second unit (2026-11-20, ADR-0038): the B-rep's faces are written under
-  the SDF's names, `stampino::FaceNames` giving each instance's, every name made in one
-  place; each builder numbers its faces by the SDF's numbers. Every triangle of Q19's 14
-  shapes read back by OpenCASCADE carried the name of the face deciding the field at its
-  centroid, in 6.06 s and 0.052 GB (`timed.py`, load 1.90 2.37 2.44), and 3 of 3 breaks
-  failed. The STEP's face names change (CHANGELOG.md). Next, the retrospective (§2), five
-  units done.
+- **Done**: M4b's retrospective (2026-11-21): the tests ignored for needing DRAWEXE, run
+  for it, found four failing since a cylinder became three faces (2026-11-01) and two
+  writing one file, fixed (6388371). The owner chose two proposals, committed apart: the
+  gate runs those tests, at the push stage where DRAWEXE is and at the version stage
+  always (7a15f0e), and `timed.py` keeps its whole output in `out/timed.log` (18db80a),
+  ADR-0040. M4b's code was refactored, no behaviour changed (9f9b91c). brodo's record
+  holds. Next, M4b's input boundary review (§2).
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
   M4b, a mesh named by faces (§2), each unit's plan approved by the owner before it
@@ -38,7 +38,7 @@ History is in git.
   the same by a test and any change of time or memory measured; if not, its note says why
   and what brodo lacks goes to the owner as a general request (the owner, 2026-11-18).
   The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-11-20, its tags, remote `HEAD` and crates.io): 1.4.0 from
+- **brodo** (checked 2026-11-21, its tags, remote `HEAD` and crates.io): 1.4.0 from
   crates.io (published 2026-11-18, the latest, none yanked), `brodo = "1"`, Cargo.lock
   holding it, raised from 1.2.0 at the owner's word (2026-11-18); its tag v1.4.0, commit
   `f0a9c44`, the crate's `src` the tag's `crates/brodo/src` (`diff -r`). Its remote `HEAD`,
@@ -90,7 +90,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
@@ -222,7 +222,7 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
       back against the SDF's (answers Q19, ADR-0038)
 - [x] A mesh whose triangles are named by R1, each face's mesh written as binary STL
 - [x] The B-rep's faces written under the SDF's names, pieces of one face sharing it
-- [ ] Retrospective and refactoring (PLANNING.md §7)
+- [x] Retrospective and refactoring (PLANNING.md §7)
 - [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
 - [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
 - [ ] **Accepted when** shapes whose faces are known give each named face's area within a
