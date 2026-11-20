@@ -9,6 +9,8 @@ all-features = true
 ignore = []
 
 [licenses]
+# An "unmatched license allowance" warning means no dependency uses that licence, expected
+# while the tree is small.
 # Permissive licences only, so that no dependency imposes copyleft terms on the project
 # (ADR-0005). Adding a copyleft licence (GPL, LGPL, AGPL, MPL, EPL and the like) is a rule
 # change and needs an ADR.
@@ -36,6 +38,7 @@ ignore = true
 
 [bans]
 multiple-versions = "warn"
+# No dependency asked by a wildcard version.
 wildcards = "deny"
 allow-wildcard-paths = true
 

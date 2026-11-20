@@ -9,15 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the input boundary's probe in the repository (2026-11-20, ADR-0039 D3,
-  ADR-0024): `xtask`, a member of its own as `project.py` already allowed, builds M4's
-  and M4a's review cases (`xtask boundary CASE SIZE [h]`), and `boundary.py` runs each at
-  the version stage through `timed.py`, stopped past 60 s or 4 GB, failing only a case
-  that does not run. Its 12 cases ran in 4 minutes, the longest 16 shells with Hermite
-  data, 43.98 s, where 71.72 s before Hermite data was parallel; a row of 10 000 cubes
-  hollowed 9.56 s holding 1.81 GB. The push stage took 118.57 s on a copy with it, 119.36
-  without. The example in `crates/stampino` the owner first chose would break Rule 18;
-  the owner chose `xtask` instead.
+- **Done**: D4's first part (2026-11-20, ADR-0039): AUDITING.md holds the gate's stages
+  and one line for each of its 26 steps, what each tool does left to its docstring or
+  its configuration's comments, each fact found there first; 1961 words to 1257, and
+  TESTING.md 2174 to 2055. A stale line, the fuzzer outside the gate, and an empty table
+  header in TESTING.md §4 went. Next, D4's second part: TESTING.md, CODING.md and
+  AGENTS.md, each fact in one place, each rule enforced by nothing sorted by D6.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
   ADR-0039's reorganisation, each unit planned and approved on its own, estimated at 8 to
@@ -93,7 +90,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 

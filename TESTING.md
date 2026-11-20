@@ -99,24 +99,15 @@ finding is a non-zero exit and an input written under `fuzz/artifacts/<target>/`
 
 ## 4. Before a change lands
 
-| Check | Requirement |
-| :--- | :--- |
-The gate is three stages (ADR-0039 D3):
-
-| Stage | When | What |
-| :--- | :--- | :--- |
-| **commit** | each commit, the hooks | the staged change and the message (AUDITING.md §2) |
-| **push** | each push, the pre-push hook; `./scripts/audit/verify_compliance.sh` | every check, the history read from `origin/main` on, then the tests; it ends `=== AUDIT PASSED ===`. Run it with no edit in flight |
-| **version** | before a version is set; `./scripts/audit/verify_compliance.sh --version` | the push stage with the whole history read, the fuzz round (`fuzz.py`, T6), the input boundary's probe (`boundary.py`, T10), and the version's checklist ([docs/templates/version.md](docs/templates/version.md)) |
+The gate's push stage passes before a change lands, and its version stage before a version
+is set; the stages are in AUDITING.md §1 (ADR-0039 D3).
 
 | Check | Requirement |
 | :--- | :--- |
 | ROADMAP.md §1 | updated (PLANNING.md §1) |
 | no test binary over 80 s of CPU in the dev profile | `scripts/audit/tests.py` runs each binary on its own, the doctests as one, and fails past it. CPU time, user and system, counts every thread, so the limit holds for the machine the gate runs on, of ten cores; a loaded machine stretches the wall time, not the CPU time (ADR-0039). stampino's crates are built there at opt-level 1, with overflow checks and debug assertions, its dependencies at 2 (`Cargo.toml`, ADR-0004) |
 | no test process holding over 2 GB, a GB being 10⁹ bytes | `tests.py` builds the tests first, unmeasured, reads each run's largest resident memory, and fails past it (ADR-0004) |
-| the push | the pre-push hook refuses a ref that is not HEAD and a tree with changes not committed, runs the gate, and refuses the push unless it passes (ADR-0021) |
-
-There is no hosted CI; this gate, run locally, is the CI.
+| the push | the pre-push hook runs the gate and refuses the push unless it passes (ADR-0021) |
 
 ## 5. Versions
 

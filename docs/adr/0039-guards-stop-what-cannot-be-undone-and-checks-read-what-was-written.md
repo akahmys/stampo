@@ -181,6 +181,13 @@ The owner's working agreement, that files are edited by the Write and Edit tools
     records; `boundary.py` runs the 12 at the version stage, with 9 known-answer cases
     and 2 breaks. The push stage, timed on copies, took 118.57 s with it and 119.36 s
     without.
+  - D4's first part (2026-11-20), the owner approving the plan: AUDITING.md holds the
+    gate's stages, moved from TESTING.md §4, and one line for each step; what a tool does
+    is its docstring's or its configuration's comments', each fact checked there before
+    its paragraph went. It went from 1961 words to 1257 and TESTING.md from 2174 to 2055
+    (`wc -w`); a line saying the fuzzer ran outside the gate, wrong since its round joined
+    the version stage, went, as did a table header TESTING.md §4 had left empty. D4's
+    second part rewrites TESTING.md, CODING.md and AGENTS.md, and D6's checks follow.
 - **The work is done in units of its own** before M4b, which waits. They are listed in
   ROADMAP.md §1, and estimated at 8 to 11 units, by M4a's pace of about an hour a unit,
   not measured.

@@ -2,7 +2,8 @@ title = "betterleaks config"
 
 # Load betterleaks' default rules as well. Without this line the rules below are the only
 # ones and every secret the defaults know would pass. The audit fails when fewer than 100
-# rules load (AUDITING.md §2).
+# rules load (AUDITING.md §2). betterleaks reads no configuration it is not given, so the
+# hooks and the audit each name this file with `-c` (ADR-0003).
 [extend]
 useDefault = true
 
