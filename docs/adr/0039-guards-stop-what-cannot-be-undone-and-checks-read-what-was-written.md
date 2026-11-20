@@ -220,7 +220,10 @@ The owner's working agreement, that files are edited by the Write and Edit tools
     - a plan reads the record of its decision first (`docs/templates/plan.md` item 1):
       a unit was planned to rename PLANNING.md from D4's text, the owner having chosen
       on 2026-11-19 to keep its name, and the plan's record said the opposite until
-      corrected.
+      corrected;
+    - a plan lists the lines of the documents its change makes untrue, found by
+      searching for the names of what it changes (`plan.md` item 3): the fuzz round
+      joined the version stage while AUDITING.md still said it ran outside the gate.
 - **The work is done in units of its own** before M4b, which waits. They are listed in
   ROADMAP.md §1, and estimated at 8 to 11 units, by M4a's pace of about an hour a unit,
   not measured.

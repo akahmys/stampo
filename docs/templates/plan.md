@@ -12,7 +12,8 @@ that does not apply says why not.
    naming the rule.
 3. [ ] **The changes**, by crate, marked `[NEW]`, `[MODIFY]` or `[DELETE]`, naming each rule
    file touched (AGENTS.md, "Changing the rules") and each ADR the lines of
-   ARCHITECTURE.md changed need.
+   ARCHITECTURE.md changed need; and each line of the documents the change makes untrue,
+   found by searching them for the names of what it changes, fixed in the same commit.
 4. [ ] **The check that would fail if the change were wrong**; a verification plan that
    cannot fail is a list of commands.
    - What makes each test's property hold, measured by running the fixture, its command
