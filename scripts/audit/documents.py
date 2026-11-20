@@ -13,6 +13,8 @@
 6. Sections: every `<DOCUMENT>.md §N` names a numbered section the document has, outside
    `docs/adr/` and `spikes/`, records of their day whose sections may since have moved
    (ADR-0039).
+7. Scripts: every file in `scripts/audit/` and `scripts/hooks/` is named in AUDITING.md,
+   which holds one line a step and is where a check is looked for (ADR-0039).
 """
 
 import re
@@ -31,6 +33,7 @@ NUMBERED = ["AGENTS", "PLANNING", "CODING", "TESTING", "AUDITING", "ARCHITECTURE
 REFERENCE = re.compile(r"\b(" + "|".join(NUMBERED) + r")(?:\.md)? §\s?(\d+(?:\.\d+)?)")
 HEADING = re.compile(r"^#{2,3} (\d+(?:\.\d+)?)\.? ", re.MULTILINE)
 RECORDS = ("docs/adr/", "spikes/")
+SCRIPTS = ("scripts/audit", "scripts/hooks")
 
 
 def walk() -> list[Path]:
@@ -116,6 +119,21 @@ def sections(paths: list[Path], root: Path = ROOT) -> list[str]:
     return out
 
 
+def scripts(root: Path = ROOT) -> list[str]:
+    """Each file of `SCRIPTS` whose name AUDITING.md does not hold."""
+    auditing = root / "AUDITING.md"
+    text = auditing.read_text() if auditing.exists() else ""
+    out = []
+    for folder in SCRIPTS:
+        directory = root / folder
+        files = sorted(directory.iterdir()) if directory.is_dir() else []
+        for path in files:
+            named = re.search(r"(?<![\w.-])" + re.escape(path.name) + r"(?![\w-])", text)
+            if path.is_file() and not path.name.startswith(".") and not named:
+                out.append(f"  {folder}/{path.name} is not named in AUDITING.md")
+    return out
+
+
 def instruction_files(root: Path = ROOT) -> list[str]:
     names = ["CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md"]
     return [f"  {n} exists; Claude Code would stop reading AGENTS.md" for n in names
@@ -132,6 +150,7 @@ def main() -> int:
         ("ADR index", adr_index),
         ("instruction files", instruction_files),
         ("sections", lambda: sections(paths)),
+        ("scripts", scripts),
     )
     for label, check in checks:
         found = check()

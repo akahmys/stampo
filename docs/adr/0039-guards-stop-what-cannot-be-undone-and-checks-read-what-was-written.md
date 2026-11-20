@@ -188,6 +188,10 @@ The owner's working agreement, that files are edited by the Write and Edit tools
     (`wc -w`); a line saying the fuzzer ran outside the gate, wrong since its round joined
     the version stage, went, as did a table header TESTING.md §4 had left empty. D4's
     second part rewrites TESTING.md, CODING.md and AGENTS.md, and D6's checks follow.
+  - With it, the owner approving (2026-11-20), `documents.py` fails a file in
+    `scripts/audit/` or `scripts/hooks/` that AUDITING.md does not name, so that a check
+    added is listed where checks are looked for. On the tree it found `edit_all.py`, now
+    named; it has 2 known-answer cases.
 - **The work is done in units of its own** before M4b, which waits. They are listed in
   ROADMAP.md §1, and estimated at 8 to 11 units, by M4a's pace of about an hour a unit,
   not measured.

@@ -756,6 +756,11 @@ def documents_list() -> list:
          documents.adr_index, None),
         ("a CLAUDE.md", {"CLAUDE.md": ""}, documents.instruction_files, "would stop reading AGENTS.md"),
         ("no instruction file", {"AGENTS.md": ""}, documents.instruction_files, None),
+        ("a script AUDITING does not name", {"AUDITING.md": "`scripts/audit/a.py`\n",
+                                             "scripts/audit/a.py": "", "scripts/hooks/b": ""},
+         documents.scripts, "scripts/hooks/b is not named"),
+        ("every script named", {"AUDITING.md": "`a.py` and `b`\n", "scripts/audit/a.py": "",
+                                "scripts/hooks/b": ""}, documents.scripts, None),
     ]
 
 
