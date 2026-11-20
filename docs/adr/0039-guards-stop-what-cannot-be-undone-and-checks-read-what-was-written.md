@@ -175,6 +175,12 @@ The owner's working agreement, that files are edited by the Write and Edit tools
     input boundary's probe is a unit of its own, the owner choosing its place as proposed:
     an example in `crates/stampino`, run by a script through `timed.py`, its times
     reported and judged by no limit.
+  - The probe (2026-11-20): an example of a library crate may not print (CODING.md Rule
+    18), so the owner chose `xtask` instead, which `project.py` names as tooling that may.
+    `xtask boundary` builds M4's and M4a's review cases, recovered from their sessions'
+    records; `boundary.py` runs the 12 at the version stage, with 9 known-answer cases
+    and 2 breaks. The push stage, timed on copies, took 118.57 s with it and 119.36 s
+    without.
 - **The work is done in units of its own** before M4b, which waits. They are listed in
   ROADMAP.md §1, and estimated at 8 to 11 units, by M4a's pace of about an hour a unit,
   not measured.

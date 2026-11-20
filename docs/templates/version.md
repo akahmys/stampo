@@ -4,7 +4,8 @@ Before a version is set, after the milestone's units: the rules are TESTING.md's
 here, not restated.
 
 1. [ ] **The retrospective and refactoring** ([retrospective.md](retrospective.md)).
-2. [ ] **The input boundary reviewed** (TESTING.md T10, ADR-0024).
+2. [ ] **The input boundary reviewed** (TESTING.md T10, ADR-0024), from the probe's times the
+   gate's version stage prints (`boundary.py`), cases added for a way in the version added.
 3. [ ] **Every fuzz target run 900 s with no finding** (TESTING.md T6), by the gate's
    version stage (`verify_compliance.sh --version`).
 4. [ ] **The milestone's acceptance** as ROADMAP.md §2 states it.

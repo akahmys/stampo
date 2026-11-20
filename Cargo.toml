@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/*"]
+members = ["crates/*", "xtask"]
 # Spikes are throwaway and never built with the workspace (PLANNING.md §3); the fuzzer
 # builds on nightly (ADR-0006).
 exclude = ["spikes", "fuzz"]

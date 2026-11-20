@@ -319,7 +319,9 @@ but the 71.72 s, were taken by the review's
 probe runner, kept outside the repository, which waits for a quiet machine by `timed.py`'s
 limits but times its run itself, not by `timed.py` as TESTING.md T13 asks; nothing
 checked it. The human decided (2026-11-18) that the rule stands, and that the probe's
-place in the repository, still open, gives it a runner timing through `timed.py`.
+place in the repository, still open, gives it a runner timing through `timed.py`. It is
+`xtask boundary`, run by `scripts/audit/boundary.py` in the gate's version stage
+(ADR-0039, 2026-11-20).
 
 ## Amendment (2026-11-19, M4a's review)
 

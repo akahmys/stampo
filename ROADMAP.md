@@ -9,17 +9,19 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the version stage's fuzz round (2026-11-20, ADR-0039 D3): `verify_compliance.sh
-  --version` runs `fuzz.py`, every target 900 s, failing on an exit other than 0, an
-  artifact, no run named or none of a corpus accepted. Its first run passed whole:
-  parse_expression 73 991 326 runs, 5947 of 8634 accepted; read_graph 81 395 911, 526 of
-  24 501; read_output 8 342 063, 20 of 10 620; no artifact. Next, the input boundary's
-  probe in the repository, its place chosen by the owner (ADR-0039).
+- **Done**: the input boundary's probe in the repository (2026-11-20, ADR-0039 D3,
+  ADR-0024): `xtask`, a member of its own as `project.py` already allowed, builds M4's
+  and M4a's review cases (`xtask boundary CASE SIZE [h]`), and `boundary.py` runs each at
+  the version stage through `timed.py`, stopped past 60 s or 4 GB, failing only a case
+  that does not run. Its 12 cases ran in 4 minutes, the longest 16 shells with Hermite
+  data, 43.98 s, where 71.72 s before Hermite data was parallel; a row of 10 000 cubes
+  hollowed 9.56 s holding 1.81 GB. The push stage took 118.57 s on a copy with it, 119.36
+  without. The example in `crates/stampino` the owner first chose would break Rule 18;
+  the owner chose `xtask` instead.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
   ADR-0039's reorganisation, each unit planned and approved on its own, estimated at 8 to
-  11 units, not measured: the input boundary's probe;
-  the documents rewritten; the ADRs superseded and a retrospective. Then M4b, a mesh named by faces (§2), each unit's plan approved by the
+  11 units, not measured: the documents rewritten; the ADRs superseded and a retrospective. Then M4b, a mesh named by faces (§2), each unit's plan approved by the
   owner before it starts (the owner,
   2026-11-18); then a review of the whole, code, documents and rules, which
   goes past the review's items to a verification of the project of its own, its method
@@ -91,7 +93,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 1 (at most 5)
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 

@@ -856,7 +856,33 @@ def fuzz_list() -> list:
     ]
 
 
-KNOWN = [("source", source_cases, source_list), ("fuzz", None, fuzz_list), ("workspace", None, workspace_list),
+def boundary_list() -> list:
+    """`boundary.py`'s judgement (TESTING.md T10) on runs given: a result or a stop passes,
+    a run refused, failed or naming no result fails; and its limits, at and past each."""
+    sys.path.insert(0, str(ROOT / "scripts" / "audit"))
+    import boundary  # noqa: E402
+
+    report = ("        0.14 real         0.01 user         0.01 sys\n"
+              "            21430272  maximum resident set size\n"
+              "timed: load at the start 1.00 1.00 1.00, at the end 1.00 1.00 1.00\n")
+    judge = lambda status, output: lambda root: boundary.judged("b1 5", status, output, report)[0]
+    halt = lambda seconds, resident: lambda root: [why] if (why := boundary.stopped(seconds, resident)) else []
+    most, held = boundary.MOST_SECONDS, boundary.MOST_BYTES
+    return [
+        ("a result", {}, judge(0, "RESULT ok 26 leaves\n"), None),
+        ("a refusal", {}, judge(0, "RESULT refused: 300 points\n"), None),
+        ("a case stopped", {}, judge(0, "STOPPED past 60 s\n"), None),
+        ("a case refused on load", {}, judge(2, ""), "exited 2"),
+        ("xtask failing", {}, judge(1, "xtask: no case zz\n"), "exited 1"),
+        ("no result named", {}, judge(0, "thread 'main' panicked\n"), "names no result"),
+        ("at the time", {}, halt(most, held), None),
+        ("past the time", {}, halt(most + 0.1, 0), "past 60 s"),
+        ("past the memory", {}, halt(1.0, held + 1), "past 4 GB"),
+    ]
+
+
+KNOWN = [("source", source_cases, source_list), ("fuzz", None, fuzz_list),
+         ("boundary", None, boundary_list), ("workspace", None, workspace_list),
          ("documents", None, documents_list), ("paths", None, paths_list),
          ("provenance", None, provenance_list), ("reports", None, reports_list)]
 

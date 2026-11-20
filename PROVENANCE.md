@@ -78,3 +78,5 @@ here (S1), and code with its version and file.
 | `crates/stampino/src/band.rs` | none: the Q13 spike (`spikes/q13-smooth`, ADR-0035), the project's own; brodo 1.0.0's `Grid::new`, read in its source, having no setter of a grid's background | the band a graph with blends is evaluated at, and its narrowing back |
 | `crates/stampino/src/shell.rs` | none: the shell's plan's probe (ADR-0036), the project's own; `offset.rs`'s mesh search | shells: a solid hollowed to a wall |
 | `crates/stampino/src/csg.rs` | brodo's `Topology::locate` and `TopologyEditor`, read in its source at a release before 1.0.0, and its documented `Grid::par_update_leaves` and `Grid::set_tile` at v0.6.0; its example `spheres.rs`, for the edits a union makes; the round union of distances, the rolling ball's, worked out in the Q13 spike (ADR-0035) | the union, the difference and the intersection of grids, hard or blended |
+| `xtask/src/main.rs` | none | the tooling's commands |
+| `xtask/src/boundary.rs` | the cases of M4's and M4a's input boundary reviews (ADR-0024), kept then outside the repository | the input boundary's probe |

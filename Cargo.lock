@@ -650,6 +650,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "xtask"
+version = "0.6.0"
+dependencies = [
+ "stampino",
+ "stampino-param",
+]
+
+[[package]]
 name = "zerocopy"
 version = "0.8.63"
 source = "registry+https://github.com/rust-lang/crates.io-index"

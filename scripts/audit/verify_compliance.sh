@@ -226,6 +226,8 @@ python3 scripts/audit/tests.py || ERROR=1
 if [ "$STAGE" = version ]; then
     echo "[T6] The fuzz round, every target 900 s with no finding..."
     python3 scripts/audit/fuzz.py || ERROR=1
+    echo "[T10] The input boundary's probe, each case timed, none failing to run..."
+    python3 scripts/audit/boundary.py || ERROR=1
 fi
 
 if [ $ERROR -ne 0 ]; then echo "=== AUDIT FAILED ==="; exit 1; fi
