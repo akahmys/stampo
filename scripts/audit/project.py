@@ -48,6 +48,13 @@ REPORTS_WITHOUT_OUTPUT = [
     "thin-walls",
 ]
 
+# Spikes whose reports quote times their own programs measured, written before a report's
+# times were checked against `timed.py`'s lines (`reports.py`, ADR-0039 D6).
+REPORTS_BEFORE_TIMED = [
+    "nearest-search",
+    "q11-arris-common",
+]
+
 
 if __name__ == "__main__":
     import sys

@@ -54,12 +54,13 @@ grep -E '^ *echo "\[' scripts/audit/verify_compliance.sh
 | `cargo tree --workspace -e normal -i png`: the workspace's normal build reaches no `png`, brodo's optional output left out | TESTING.md T10 |
 | `scripts/hooks/provenance_guard.py --check`: the local list of forbidden sources exists and names a project, and no text file or commit message names one | S2 |
 | `scripts/audit/provenance.py`: every source file has its row in PROVENANCE.md | S3 |
-| hooks installed; betterleaks over the tree and the history, personal rules, `scripts/audit/paths.py` | 14 |
+| hooks installed; betterleaks over the tree and the history, personal rules, `scripts/audit/paths.py`, which also finds a script outside `scripts/` | 14, L4 |
 | `scripts/audit/selftest.py`: every hand-written check, guard and tool of `scripts/` on cases with a known answer | S1, S2, ADR-0021, ADR-0039, T13, TESTING.md §4 |
 | `scripts/audit/controls.sh`: each check of `scripts/audit/checks.sh`, the ones that run a tool, on planted cases it must find, must pass, and, where it can, its tool failing | ADR-0003 |
 | `scripts/audit/retrospective.py`: ROADMAP.md §1's lines and units since the last retrospective, at most 5 each; its Done entry, one unit's, chaining none (`Before it,`) and at most 20 lines | PLANNING.md §1, §7 |
-| `scripts/audit/reports.py`: every decimal number in a spike's REPORT.md is printed in its OUTPUT.txt, but for the spikes `project.py` lists as written before | PLANNING.md §6 |
+| `scripts/audit/reports.py`: every decimal number in a spike's REPORT.md is printed in its OUTPUT.txt, each time there before a quiet `timed.py` load line, but for the spikes `project.py` lists as written before | PLANNING.md §6, T13 |
 | `scripts/audit/tests.py`: each test binary run on its own, the doctests as one, none failing, none over 80 s of CPU or 2 GB held, the tests built first, unmeasured; the three of the most CPU printed, with the load before and after | TESTING.md §4, PLANNING.md §7 |
+| `scripts/audit/workspace.py --tags`, at the version stage alone: each release before the one being set has its tag on a commit stating it; not at the push stage, since a copy made by `git archive` has no tags | V4 |
 | `scripts/audit/fuzz.py`, at the version stage alone: every fuzz target 900 s, none exiting other than 0 or writing an artifact, each corpus with an input accepted | T6 |
 | `scripts/audit/boundary.py`, at the version stage alone: each case of `xtask boundary` run through `timed.py`, stopped past 60 s or 4 GB, its time and memory printed, a case failing when it does not run | T10 |
 

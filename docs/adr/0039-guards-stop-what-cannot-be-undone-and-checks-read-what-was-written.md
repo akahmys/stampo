@@ -230,6 +230,21 @@ The owner's working agreement, that files are edited by the Write and Edit tools
       refused, which made the copy twice.
     No check had passed without checking. No code under `crates/*/src` changed since
     0.6.0, so nothing was refactored; brodo's record held (2026-11-20).
+  - D6's push and version stages (2026-11-20), the owner approving the plan and both its
+    choices as proposed: `workspace.py --tags`, at the version stage, fails a release in
+    ROADMAP.md §5 without its tag `v` + the version on a commit whose `Cargo.toml` states
+    it, the last row's tag excused while changes wait uncommitted, since the version
+    stage runs before the commit that sets a version (V4). It was planned for the push
+    stage; the gate on a `git archive` copy failed it there, a copy having no tags, and
+    the owner moved it to the version stage, so a version's tag is checked at the next; `paths.py` fails a tracked file outside `scripts/`
+    that is a script by its suffix or mode (L4); `reports.py` fails a time a spike's
+    report quotes that its output does not print before a quiet `timed.py` load line
+    (T13). On the tree they found nothing but the times of two spikes whose programs
+    timed themselves, nearest-search's 4 and q11-arris-common's 26, listed in
+    `project.py` as written before. A break a report claims is held by the commit
+    stage's check of a test's break; the spikes' four reports mentioning a break name
+    none of `break_once.py`'s, so no check of them was made. 14 known-answer cases and
+    8 breaks. With this D6 is done.
 - **The work is done in units of its own** before M4b, which waits. They are listed in
   ROADMAP.md §1, and estimated at 8 to 11 units, by M4a's pace of about an hour a unit,
   not measured.

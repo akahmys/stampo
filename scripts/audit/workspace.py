@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks on the workspace manifests (CODING.md Rules 4, 11, 13, 19, 20 and L1; TESTING.md V1, V3, T6).
+"""Checks on the workspace manifests (CODING.md Rules 4, 11, 13, 19, 20 and L1; TESTING.md V1, V3, V4, T6).
 
 1. Every member sits in `crates/` or is `xtask`, so `spikes/` never joins the build.
 2. Every member declares `[lints] workspace = true`. Without it a crate escapes every lint
@@ -31,6 +31,12 @@
    is held at the versions `Cargo.lock` holds, so that the fuzzer runs the code the
    workspace builds: check 10 passes a lock holding an older version its manifest's range
    still takes, as brodo 1.0.0 was held there while the workspace raised it (T6).
+12. With `--tags` alone, at the gate's version stage: each row of ROADMAP.md's release
+   table has its tag, `v` + the version, on a commit whose `Cargo.toml` states that
+   version (V4, ADR-0039 D6). The last row's tag may be missing while the working tree
+   has changes not committed, since the version stage runs before the commit that sets a
+   version, so a version's tag is checked at the next. Not at the push stage: a copy of
+   the tree made by `git archive` carries no tags.
 """
 
 import json
@@ -137,6 +143,26 @@ def release_table(root: Path = ROOT) -> list[str]:
     return []
 
 
+def tags(root: Path = ROOT) -> list[str]:
+    """Each release row whose tag is missing or on a commit stating another version (V4)."""
+    git = lambda *args: subprocess.run(["git", *args], cwd=root, capture_output=True, text=True)
+    section = (root / "ROADMAP.md").read_text().split("## 5. Releases", 1)[-1].split("\n## ", 1)[0]
+    rows = RELEASE_ROW.findall(section)
+    pending = bool(git("status", "--porcelain").stdout.strip())
+    out = []
+    for i, version in enumerate(rows):
+        manifest = git("show", f"refs/tags/v{version}:Cargo.toml")
+        if manifest.returncode != 0:
+            if not (pending and i == len(rows) - 1):
+                out.append(f"  ROADMAP.md's release {version} has no tag v{version} (V4)")
+            continue
+        stated = WORKSPACE_VERSION.search(manifest.stdout)
+        if not stated or stated.group(1) != version:
+            found = stated.group(1) if stated else "none"
+            out.append(f"  tag v{version} is on a commit whose Cargo.toml states {found} (V4)")
+    return out
+
+
 def fuzzer(root: Path = ROOT, untrusted: list = UNTRUSTED_INPUT) -> list[str]:
     if not untrusted:
         return []
@@ -222,6 +248,10 @@ def fuzz_versions(root: Path = ROOT) -> list[str]:
 
 
 def main() -> int:
+    if sys.argv[1:] == ["--tags"]:
+        failures = tags()
+        print("\n".join(failures) if failures else "  PASS")
+        return 1 if failures else 0
     failures = release_table() + cargo_config() + fuzzer() + inline() + exact_pins() \
         + fuzz_locks() + fuzz_versions()
     for pkg in metadata()["packages"]:

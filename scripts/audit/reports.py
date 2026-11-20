@@ -12,6 +12,11 @@ largest of a column misread, which only the program printing its own totals avoi
 
 The spikes in `project.py`'s `REPORTS_WITHOUT_OUTPUT`, written before the rule, kept no
 output, and are not checked.
+
+A time the report quotes, a decimal followed by `s`, `ms` or `µs`, is measured by
+`timed.py` (TESTING.md T13, ADR-0039 D6): where the output first prints it, a line
+`timed: load at the start …` follows, and that start is quiet by `timed.py`'s `LIMITS`.
+The spikes in `REPORTS_BEFORE_TIMED`, whose programs timed themselves, are not checked so.
 """
 
 import re
@@ -20,6 +25,7 @@ from pathlib import Path
 
 import project
 from common import ROOT
+from timed import LIMITS
 NUMBER = re.compile(r"(?<![\w.§])\d+\.\d+(?![\w.])")
 # In the output a unit may follow a number with no space (`26.88ms`).
 PRINTED = re.compile(r"(?<![\d.])\d+\.\d+(?![\d.])")
@@ -49,8 +55,39 @@ def problems(root: Path, exempt: list) -> list:
     return out
 
 
+TIME = re.compile(r"(?<![\w.§])(\d+\.\d+) ?(?:s|ms|µs)\b")
+LOAD = re.compile(r"^timed: load at the start ([\d.]+) ([\d.]+)", re.MULTILINE)
+
+
+def untimed(report: str, output: str) -> list[str]:
+    """Each time in `report` not printed in `output` before a quiet `timed.py` load line."""
+    loads = [(m.start(), float(m.group(1)), float(m.group(2))) for m in LOAD.finditer(output)]
+    out = []
+    for time in sorted({m.group(1) for m in TIME.finditer(report)}, key=float):
+        printed = re.search(r"(?<![\d.])" + re.escape(time) + r"(?![\d.])", output)
+        after = [l for l in loads if printed and l[0] > printed.start()]
+        if not after:
+            out.append(f"{time} (no timed.py load line after it)")
+        elif after[0][1] >= LIMITS[0] or after[0][2] >= LIMITS[1]:
+            out.append(f"{time} (started at load {after[0][1]} {after[0][2]})")
+    return out
+
+
+def times(root: Path, exempt: list) -> list:
+    out = []
+    for report in sorted((root / "spikes").glob("*/REPORT.md")):
+        output = report.parent / "OUTPUT.txt"
+        if report.parent.name in exempt or not output.is_file():
+            continue
+        found = untimed(report.read_text(), output.read_text())
+        if found:
+            out.append(f"spikes/{report.parent.name}/REPORT.md: times not timed: {', '.join(found)}")
+    return out
+
+
 def main() -> int:
-    found = problems(ROOT, project.REPORTS_WITHOUT_OUTPUT)
+    found = problems(ROOT, project.REPORTS_WITHOUT_OUTPUT) \
+        + times(ROOT, project.REPORTS_WITHOUT_OUTPUT + project.REPORTS_BEFORE_TIMED)
     for p in found:
         print(f"  FAIL: {p}")
     if not found:

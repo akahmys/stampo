@@ -10,11 +10,15 @@ that holds it and fails when the result is outside the root.
 betterleaks does not read binary files, so a PNG (a golden image, TESTING.md T7) is checked
 here too: it may carry no text chunk (`tEXt`, `zTXt`, `iTXt`), where an encoder can write a
 path, a user name or a date.
+
+A script lives in `scripts/` (CODING.md L4, ADR-0039 D6): no file git tracks elsewhere is
+a Python or shell script by its suffix, or executable by its mode.
 """
 
 import os
 import re
 import struct
+import subprocess
 import sys
 from pathlib import Path
 
@@ -62,8 +66,24 @@ def outside(paths: list[Path], root: Path = ROOT) -> list[str]:
     return out
 
 
+SCRIPT_SUFFIXES = (".py", ".sh", ".bash")
+
+
+def scripts_outside(root: Path = ROOT) -> list[str]:
+    """Each file git tracks outside `scripts/` that is a script (L4)."""
+    listed = subprocess.run(["git", "ls-files", "-s"], cwd=root, capture_output=True, text=True)
+    out = []
+    for line in listed.stdout.splitlines():
+        mode, path = line.split(" ", 1)[0], line.split("\t", 1)[-1]
+        if path.startswith("scripts/"):
+            continue
+        if path.endswith(SCRIPT_SUFFIXES) or mode == "100755":
+            out.append(f"  {path}: a script outside scripts/ (CODING.md L4)")
+    return out
+
+
 def main() -> int:
-    failures = [f for png in pngs() for f in png_text(png)] + outside(files())
+    failures = [f for png in pngs() for f in png_text(png)] + outside(files()) + scripts_outside()
     if failures:
         print("\n".join(failures))
         return 1

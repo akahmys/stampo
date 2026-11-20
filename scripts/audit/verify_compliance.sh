@@ -156,7 +156,7 @@ python3 scripts/hooks/provenance_guard.py --check || ERROR=1
 echo "[S3] Every source file has its row in PROVENANCE.md..."
 python3 scripts/audit/provenance.py || ERROR=1
 
-echo "[Rule 14] Secrets, personal data and paths outside the project..."
+echo "[Rule 14, L4] Secrets, personal data, paths outside the project and scripts outside scripts/..."
 ERROR_BEFORE=$ERROR; ERROR=0
 [ "$(git config core.hooksPath)" = "scripts/hooks" ] \
     || fail "the commit hooks are not installed: git config core.hooksPath scripts/hooks"
@@ -217,13 +217,15 @@ judged $? "the workspace's normal build reaches png (TESTING.md T10, ADR-0024)" 
 echo "[PLANNING §7] A retrospective is not overdue..."
 python3 scripts/audit/retrospective.py || ERROR=1
 
-echo "[PLANNING §6] A spike's report quotes only figures its output prints..."
+echo "[PLANNING §6, T13] A spike's report quotes only figures its output prints, its times timed..."
 python3 scripts/audit/reports.py || ERROR=1
 
 echo "[Gate] The tests, each binary at most 80 s of CPU and 2 GB held..."
 python3 scripts/audit/tests.py || ERROR=1
 
 if [ "$STAGE" = version ]; then
+    echo "[V4] Each release before the one being set has its tag, on a commit stating it..."
+    python3 scripts/audit/workspace.py --tags || ERROR=1
     echo "[T6] The fuzz round, every target 900 s with no finding..."
     python3 scripts/audit/fuzz.py || ERROR=1
     echo "[T10] The input boundary's probe, each case timed, none failing to run..."
