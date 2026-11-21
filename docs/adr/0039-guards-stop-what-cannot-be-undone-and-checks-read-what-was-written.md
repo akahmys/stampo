@@ -182,6 +182,13 @@ The owner's working agreement, that files are edited by the Write and Edit tools
     `rust-toolchain.toml`'s. The fuzzer's nightly is not pinned, the owner choosing
     (2026-11-21) to watch cargo-fuzz's version alone, a pin making each nightly a rule's change;
     4 cases and 2 breaks.
+  - The short retrospective opening the whole review (2026-11-21), the owner choosing
+    each as proposed: `copy_gate.py` makes a rule's copy as AGENTS.md says, HEAD's tree
+    committed before its hooks, the working tree's change, tracked and untracked, through
+    them, outside the tree, and runs the gate there, a copy's gate having run once in the
+    working tree when a shell left a list of paths one word; 3 cases and 2 breaks.
+    `docs/templates/plan.md` gained three lines, in ADR-0042. A gate failing on
+    `cargo fmt` changed nothing, the gate having caught it.
   - D3's version stage, its fuzz round (2026-11-20), the owner approving the plan:
     `verify_compliance.sh --version` runs `fuzz.py`, every target 900 s by TESTING.md
     §3's command, then `fuzz/accepted` on its corpus, failing on an exit other than 0, an

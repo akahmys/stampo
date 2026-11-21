@@ -100,7 +100,8 @@ included.
    the tree (`git archive HEAD`) with the change applied, not the one check it touches, so
    that the human approves what it does, not what it was meant to do (ADR-0004). The copy
    commits HEAD's tree before its hooks are installed, then the change through them, so
-   that the commit hooks judge the change alone.
+   that the commit hooks judge the change alone: `scripts/audit/copy_gate.py <message>`
+   does all of it and runs the gate there.
 2. **It is recorded** in the ADR on its topic, rewritten or new.
 3. **It lands whole**, in one commit: the rule's text, its enforcement, the AUDITING.md
    table, and the ADR. The check is shown to fire by breaking the rule once (TESTING.md T3).

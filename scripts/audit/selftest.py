@@ -540,6 +540,56 @@ def sections_cases() -> list:
 TESTS_CASES = 17
 
 
+COPY_GATE_CASES = 3
+
+
+def copy_gate_cases() -> list:
+    """`copy_gate.py`'s copy (AGENTS.md, "Changing the rules") of planted repositories: HEAD's
+    tree committed first, then a tracked change and an untracked file, an ignored one left
+    out; a commit its hook refuses stops; a directory with no repository makes no copy."""
+    sys.path.insert(0, str(ROOT / "scripts" / "audit"))
+    import copy_gate  # noqa: E402
+
+    failures = []
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp)
+        run = lambda cwd, *a: subprocess.run(a, cwd=cwd, capture_output=True, text=True)
+        source, copy = base / "source", base / "copy"
+        source.mkdir()
+        (source / "a.txt").write_text("one\n")
+        (source / ".gitignore").write_text("*.log\n")
+        run(source, "git", "init", "-q")
+        run(source, "git", "add", "-A")
+        run(source, "git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "base")
+        (source / "a.txt").write_text("two\n")
+        (source / "b.txt").write_text("new\n")
+        (source / "c.log").write_text("ignored\n")
+        status, said = copy_gate.make(source, "The change\n", copy)
+        tree = lambda cwd, rev: run(cwd, "git", "rev-parse", f"{rev}^{{tree}}").stdout
+        made = (status == 0 and tree(copy, "HEAD~1") == tree(source, "HEAD")
+                and (copy / "a.txt").read_text() == "two\n" and (copy / "b.txt").exists()
+                and not (copy / "c.log").exists())
+        if not made:
+            failures.append(f"copy_gate: a change was not copied as committed: {status} {said}")
+        hooks = source / "scripts" / "hooks"
+        hooks.mkdir(parents=True)
+        (hooks / "commit-msg").write_text("#!/bin/sh\nexit 1\n")
+        (hooks / "commit-msg").chmod(0o755)
+        run(source, "git", "add", "-A")
+        run(source, "git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.hooksPath=/dev/null",
+            "commit", "-qm", "hooks")
+        (source / "a.txt").write_text("three\n")
+        status, said = copy_gate.make(source, "The change\n", copy)
+        if status != 1:
+            failures.append(f"copy_gate: a commit its hook refuses gave {status}: {said}")
+        none = base / "none"
+        none.mkdir()
+        status, said = copy_gate.make(none, "The change\n", copy)
+        if status != 2:
+            failures.append(f"copy_gate: no repository gave {status}: {said}")
+    return failures
+
+
 TOOLS_CASES = 4
 
 
@@ -1111,7 +1161,7 @@ def main() -> int:
         listing.write_text("# a comment\n" + LISTED + "\n")
         failures = guard_cases(listing) + list_cases(listing, Path(tmp)) + scan_cases(Path(tmp))
     pushes = claude_guard_cases() + commit_msg_cases() + edit_all_cases() + break_once_cases() \
-        + timed_cases() + retrospective_cases() + sections_cases() + tests_cases() + tools_cases() \
+        + timed_cases() + retrospective_cases() + sections_cases() + tests_cases() + tools_cases() + copy_gate_cases() \
         + known_cases()
     if failures or pushes:
         print("\n".join(f"  FAIL: provenance_guard: {f}" for f in failures))
@@ -1120,7 +1170,7 @@ def main() -> int:
     total = len(local_cases()) + len(copyleft_cases()) + LIST_CASES
     print(f"  PASS ({total} cases, {len(claude_guard_list())} for claude_guard, {COMMIT_MSG_CASES} for commit_msg_check, "
           f"{EDIT_ALL_CASES} for edit_all, {BREAK_ONCE_CASES} for break_once, {TIMED_CASES} for timed, "
-          f"{RETROSPECTIVE_CASES} for retrospective, {SECTIONS_CASES} for documents' sections, {TESTS_CASES} for tests, {TOOLS_CASES} for tools, "
+          f"{RETROSPECTIVE_CASES} for retrospective, {SECTIONS_CASES} for documents' sections, {TESTS_CASES} for tests, {TOOLS_CASES} for tools, {COPY_GATE_CASES} for copy_gate, "
           + ", ".join(f"{len(cases())} for {check}" for check, _, cases in KNOWN) + ")")
     return 0
 

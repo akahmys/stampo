@@ -71,7 +71,9 @@ grep -E '^ *echo "\[' scripts/audit/verify_compliance.sh
 planted cases (ADR-0003). Every other hand-written check has known-answer cases in
 `selftest.py` (ADR-0039 D5). A changed check, and a test, is shown to fire by breaking the
 rule once (TESTING.md T3), through `scripts/audit/break_once.py`; an edit of several
-places, all or none, goes through `scripts/audit/edit_all.py` (ADR-0022). Every file in
+places, all or none, goes through `scripts/audit/edit_all.py` (ADR-0022); a rule's change is
+measured with the whole gate on a copy by `scripts/audit/copy_gate.py` (AGENTS.md, "Changing
+the rules"). Every file in
 `scripts/audit/` and `scripts/hooks/` is named here, checked by `documents.py`.
 
 ## 2. Secrets, personal data, paths outside the project, and forbidden sources
