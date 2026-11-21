@@ -19,8 +19,8 @@ targets) are listed once, in [`scripts/audit/project.py`](scripts/audit/project.
 | **5** | A structural absence is a type, not a sentinel or an `Option` | the human's review |
 | **6** | No `HashMap` or `HashSet`: their iteration order varies between runs. Use `BTreeMap`, `BTreeSet` or a `Vec` | clippy `disallowed_types` |
 | **7** | No wildcard arm (`_ =>`) in a `match` over an enum, so a new variant breaks every decision on it. Exception: an external `#[non_exhaustive]` enum, by `#[expect]` | clippy `wildcard_enum_match_arm` and `match_wildcard_for_single_variants` |
-| **8** | Library crates return typed errors (`thiserror`). No `Result<_, String>` and no `anyhow`, except in an application crate (`APPLICATIONS`) and `xtask` | grep, in the audit |
-| **9** | No error discarded: no `let _ =` on a `#[must_use]` value, no `filter_map(Result::ok)` | clippy `let_underscore_must_use`; grep |
+| **8** | Library crates return typed errors (`thiserror`). No `Result<_, String>` and no `anyhow`, except in an application crate (`APPLICATIONS`) and `xtask` | `scripts/audit/source.py --errors`, its strings and comments blanked |
+| **9** | No error discarded: no `let _ =` on a `#[must_use]` value, no `filter_map(Result::ok)` | clippy `let_underscore_must_use`; `scripts/audit/source.py --errors` |
 | **10** | `cargo fmt --all --check` passes; the build and clippy's default lints give no warning (`too_many_arguments` may be excepted); every public item has a doc comment, and every doc link resolves | the audit: `cargo fmt`, `cargo clippy -D warnings` with rustc `missing_docs`, `cargo doc -D warnings` |
 | **11** | A crate depends only on crates below it in `LAYERS`, in every dependency kind. `xtask` may depend on anything; nothing depends on it | `scripts/audit/workspace.py` |
 | **12** | Pure Rust: no dependency compiles C or C++ (none pulls `cc`) for any of `TARGETS`. Exception: by ADR, naming the crate that compiles C | `cargo tree`, in the audit |

@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Checks on production code that clippy has no lint for (CODING.md Rules 2, 15 and 19).
+"""Checks on code that clippy has no lint for (CODING.md Rules 2, 8, 9, 15 and 19).
+
+    source.py            Rules 2, 15 and 19, on production code
+    source.py --errors   Rules 8 and 9, on every `src/` file whole
 
 Production code is each `src/` file up to its `#[cfg(test)]` module, which clippy's
 `items_after_test_module` keeps at the end of the file.
@@ -12,6 +15,17 @@ Production code is each `src/` file up to its `#[cfg(test)]` module, which clipp
 3. Rule 19: an `#[expect]` names only a lint CODING.md lets an exception cover, and the
    print lints only in an application crate (`project.py`). clippy holds the rest of Rule 19 (`expect`
    rather than `allow`, and a reason).
+
+4. Rule 8, with `--errors`: in a library crate's `src/`, no `Result` whose error is
+   `String`, by any path, however its types nest or its lines break, and no `anyhow`.
+5. Rule 9, with `--errors`: no `filter_map` or `flat_map` of `Result::ok`, by any path, or
+   of a closure giving its argument's `.ok()`, however its lines break.
+
+Rules 8 and 9 read each file with its strings, characters and comments blanked by a
+lexer, `blank`, taken with `closing`, `arguments` and the patterns from brodo's
+`scripts/audit/source.py` (MIT OR Apache-2.0, PROVENANCE.md): a grep line by line had
+missed five of six cases with a known answer and found four of five that hold none
+(the retrospective of 2026-11-21, `selftest.py`).
 
 The call graph is built from names, so it is approximate. A call counts when it is a bare
 `name(`, `self.name(` or `Self::name(`; `Vec::new()` inside `fn new` is not a call to
@@ -44,6 +58,141 @@ EXEMPTABLE = {
 PRINTING = {"clippy::print_stdout", "clippy::print_stderr"}  # Rule 18
 MAY_PRINT = set(APPLICATIONS) | set(TOOLS)
 CALL = re.compile(r"(?:(?<![\w.:])|(?<=self\.)|(?<=Self::))(\w+)\s*\(")
+
+
+def blank(text: str) -> str:
+    """Text with each string's and character's contents and each comment made spaces, its
+    quotes and line ends kept: its code alone, every character where it was. Read by a
+    lexer, left to right, as rustc reads it: a line comment; a block comment, nested; a raw
+    string, `r#"…"#`, `br…` or `cr…`; a string or byte string, over lines too; a character
+    or byte, `'x'`, `'\\n'`, `'\\u{…}'`, told from a lifetime, `'a`, which is code."""
+    out = list(text)
+    n, i = len(text), 0
+
+    def empty(start: int, end: int) -> None:
+        for k in range(start, min(end, n)):
+            if out[k] != "\n":
+                out[k] = " "
+
+    while i < n:
+        c = text[i]
+        two = text[i : i + 2]
+        if two == "//":
+            end = text.find("\n", i)
+            end = n if end < 0 else end
+            empty(i, end)
+            i = end
+        elif two == "/*":
+            depth, k = 1, i + 2
+            while k < n and depth:
+                if text.startswith("/*", k):
+                    depth, k = depth + 1, k + 2
+                elif text.startswith("*/", k):
+                    depth, k = depth - 1, k + 2
+                else:
+                    k += 1
+            empty(i, k)
+            i = k
+        elif (raw := re.match(r'(?:b|c)?r(#*)"', text[i:])) and not ident_before(text, i):
+            close = '"' + raw.group(1)
+            start = i + raw.end()
+            end = text.find(close, start)
+            end = n if end < 0 else end
+            empty(start, end)
+            i = end + len(close)
+        elif c == '"' or (two in ('b"', 'c"') and not ident_before(text, i)):
+            k = i + (2 if c != '"' else 1)
+            start = k
+            while k < n and text[k] != '"':
+                k += 2 if text[k] == "\\" else 1
+            empty(start, k)
+            i = k + 1
+        elif c == "'" or (two == "b'" and not ident_before(text, i)):
+            k = i + (2 if c != "'" else 1)
+            char = re.match(r"\\(?:u\{[0-9A-Fa-f_]*\}|x[0-9A-Fa-f]{2}|.)'|[^\\']'", text[k:], re.DOTALL)
+            if char:
+                empty(k, k + char.end() - 1)
+                i = k + char.end()
+            else:
+                i = k  # a lifetime or a label: code
+        else:
+            i += 1
+    return "".join(out)
+
+
+def ident_before(text: str, i: int) -> bool:
+    """Whether the character before `i` continues an identifier, so that `b`, `c` or `r` at
+    `i` ends a name rather than prefixing a literal."""
+    return i > 0 and (text[i - 1].isalnum() or text[i - 1] == "_")
+
+
+def line_of(text: str, at: int) -> int:
+    return text.count("\n", 0, at) + 1
+
+
+def closing(text: str, at: int, open_: str, close: str) -> int:
+    """The index just past the bracket closing the one at `at`, or the text's end."""
+    depth = 0
+    for i in range(at, len(text)):
+        if text[i] == open_:
+            depth += 1
+        elif text[i] == close and not arrow(text, i):
+            depth -= 1
+            if depth == 0:
+                return i + 1
+    return len(text)
+
+
+def arrow(text: str, i: int) -> bool:
+    """Whether the `>` at `i` ends `->` or `=>`, not a bracket."""
+    return text[i] == ">" and i > 0 and text[i - 1] in "-="
+
+
+def arguments(inside: str) -> list[str]:
+    """Generic arguments split at their top-level commas."""
+    out, depth, start = [], 0, 0
+    for i, c in enumerate(inside):
+        if c in "<([":
+            depth += 1
+        elif c in ">)]" and not arrow(inside, i):
+            depth -= 1
+        elif c == "," and depth == 0:
+            out.append(inside[start:i])
+            start = i + 1
+    # A trailing comma, as `cargo fmt` writes one when the arguments break over lines.
+    return out + [inside[start:]] if inside[start:].strip() else out
+
+
+RESULT = re.compile(r"\bResult\s*<")
+# An error with no type of its own (Rule 8): `String`, by any path, read with its white
+# space removed.
+STRING_TYPE = re.compile(r"^(?:(?:std|alloc)::string::)?String$")
+ANYHOW = re.compile(r"\banyhow\b")
+OK_PATH = re.compile(
+    r"\b(?:filter_map|flat_map)\s*\(\s*(?:(?:std|core)\s*::\s*result\s*::\s*)?Result\s*"
+    r"(?:::\s*<[^>]*>\s*)?::\s*ok\s*,?\s*\)"
+)
+OK_CLOSURE = re.compile(
+    r"\b(?:filter_map|flat_map)\s*\(\s*(?:move\s*)?\|\s*(\w+)\s*(?::[^|]*)?\|\s*\1\s*\.\s*ok\s*\(\s*\)\s*,?\s*\)"
+)
+
+
+def errors(crate: Path, files: list[Path]) -> list[str]:
+    """Rule 8 in a library crate, and Rule 9 in every crate, each file read whole, its
+    strings and comments blanked."""
+    out = []
+    for path in files:
+        text, where = blank(path.read_text()), path.relative_to(ROOT)
+        if crate.name not in MAY_PRINT:
+            for m in RESULT.finditer(text):
+                end = closing(text, m.end() - 1, "<", ">")
+                parts = arguments(text[m.end() : end - 1])
+                if len(parts) == 2 and STRING_TYPE.match(re.sub(r"\s+", "", parts[1])):
+                    out.append(f"  {where}:{line_of(text, m.start())}: an error with no type of its own (Rule 8)")
+            out += [f"  {where}:{line_of(text, m.start())}: anyhow (Rule 8)" for m in ANYHOW.finditer(text)]
+        for m in [*OK_PATH.finditer(text), *OK_CLOSURE.finditer(text)]:
+            out.append(f"  {where}:{line_of(text, m.start())}: an error filtered away (Rule 9)")
+    return out
 
 
 def production(path: Path) -> list[str]:
@@ -172,9 +321,15 @@ def recursion(crate: Path) -> list[str]:
 
 
 def main() -> int:
+    if sys.argv[1:] not in ([], ["--errors"]):
+        print("usage: source.py [--errors]")
+        return 2
     failures = []
     for crate in crates():
         files = sorted(crate.rglob("src/**/*.rs"))
+        if sys.argv[1:] == ["--errors"]:
+            failures += errors(crate, files)
+            continue
         failures += asserts(files)
         failures += exceptions(crate, files)
         failures += recursion(crate)

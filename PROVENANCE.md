@@ -1,7 +1,7 @@
 # Provenance
 
 What each source file under `crates/*/src/` and `xtask/src/` drew on, and for what
-(AGENTS.md S3). Only papers, public documentation and permissively licensed code may appear
+(AGENTS.md S3), and the scripts that drew on code from outside (below). Only papers, public documentation and permissively licensed code may appear
 here (S1), and code with its version and file.
 
 ## References
@@ -81,3 +81,12 @@ here (S1), and code with its version and file.
 | `crates/stampino/src/csg.rs` | brodo's `Topology::locate` and `TopologyEditor`, read in its source at a release before 1.0.0, and its documented `Grid::par_update_leaves` and `Grid::set_tile` at v0.6.0; its example `spheres.rs`, for the edits a union makes; the round union of distances, the rolling ball's, worked out in the Q13 spike (ADR-0035) | the union, the difference and the intersection of grids, hard or blended |
 | `xtask/src/main.rs` | none | the tooling's commands |
 | `xtask/src/boundary.rs` | the cases of M4's and M4a's input boundary reviews (ADR-0024), kept then outside the repository, and M4b's (ADR-0043) | the input boundary's probe |
+
+## Scripts
+
+A script under `scripts/` that drew on code from outside the repository, which S3 does not
+ask of scripts but the owner asked of these (2026-11-21).
+
+| File | Draws on | For |
+| :--- | :--- | :--- |
+| `scripts/audit/source.py` | brodo's `scripts/audit/source.py` at d190057 (2026-11-17), MIT OR Apache-2.0: its lexer `blank` and `ident_before`, `closing`, `arrow`, `arguments`, and its Rule 8 and 9 patterns, its string types narrowed to `String` | Rules 8 and 9 read with strings and comments blanked |

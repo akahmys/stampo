@@ -168,6 +168,13 @@ The owner's working agreement, that files are edited by the Write and Edit tools
     - a break a report claims names its `break_once.py` run, joining D6's checks: one was
       reported as not failing with no run of it, and a time taken on a loaded machine was
       set in a table as quiet.
+  - The retrospective after M4b (2026-11-21), on brodo's audit practices, the owner
+    approving its plan: Rules 8 and 9 are read by `source.py --errors`, a hand-written
+    check with known-answer cases (D5), each file's strings and comments blanked by a
+    lexer taken from brodo's `source.py`, in place of `checks.sh`'s grep line by line,
+    which on the cases set before measuring missed five of the six it must find, across
+    lines, by paths and of a closure, and found four of the five it must not, in comments
+    and strings and among a type's other arguments; 15 cases and 4 breaks.
   - D3's version stage, its fuzz round (2026-11-20), the owner approving the plan:
     `verify_compliance.sh --version` runs `fuzz.py`, every target 900 s by TESTING.md
     §3's command, then `fuzz/accepted` on its corpus, failing on an exit other than 0, an

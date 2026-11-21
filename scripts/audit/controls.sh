@@ -50,19 +50,9 @@ $deps
     plant "$name/src/lib.rs" "$source"
 }
 
-# Rule 8, Rule 9: grep over Rust sources.
+# A crate with clean code, for the checks below. Rules 8 and 9 are `source.py --errors`,
+# its cases in `selftest.py`.
 plant clean/lib.rs 'pub fn f() -> Result<(), Error> { Ok(()) }'
-plant untyped/lib.rs 'pub fn f() -> Result<(), String> { Ok(()) }'
-plant filtered/lib.rs 'pub fn f() { let _ = it.filter_map(Result::ok).count(); }'
-plant unreadable/lib.rs 'pub fn f() {}'
-chmod 000 "$PLANT/unreadable/lib.rs"
-for pattern in UNTYPED FILTERED; do
-    expect 0 "$pattern on clean code" grep_rust "${!pattern}" "$PLANT/clean"
-    expect 2 "$pattern on a directory not there" grep_rust "${!pattern}" "$PLANT/none"
-    expect 2 "$pattern on a file grep cannot read" grep_rust "${!pattern}" "$PLANT/unreadable"
-done
-expect 1 "an untyped error" grep_rust "$UNTYPED" "$PLANT/untyped"
-expect 1 "an error filtered away" grep_rust "$FILTERED" "$PLANT/filtered"
 
 # T1: test files in src/, and tests switched off.
 plant stray/src/tests.rs ''

@@ -5,10 +5,6 @@
 # something, and 2 when its tool did not run: a tool that fails finds nothing, which must
 # not pass.
 
-# Rule 8's and Rule 9's patterns.
-UNTYPED='\bResult<[^;{]*, *String *>|anyhow'
-FILTERED='filter_map\(Result::ok\)|flat_map\(Result::ok\)|filter_map\(\|[a-z_]+\| *[a-z_]+\.ok\(\)\)'
-
 # Whether each of the directories $@ is there and readable. grep -r with --include skips a
 # path not there as not matching, silently and with status 1, "none found" (BSD grep,
 # measured 2026-11-09), so each directory is looked at first.
@@ -17,15 +13,6 @@ readable() {
     for dir in "$@"; do
         [ -d "$dir" ] && [ -r "$dir" ] || { echo "not a readable directory: $dir"; return 1; }
     done
-}
-
-# The lines of the Rust files under the directories $2... matching the pattern $1.
-grep_rust() {
-    local pattern=$1
-    shift
-    readable "$@" || return 2
-    grep -rnE "$pattern" "$@" --include='*.rs'
-    case $? in 0) return 1 ;; 1) return 0 ;; *) return 2 ;; esac
 }
 
 # Test files in the directories $@, which are src/ directories (T1).

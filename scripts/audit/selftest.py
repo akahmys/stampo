@@ -603,9 +603,11 @@ def known(check: str, cases: list, base: Path = None) -> list:
 
 
 def source_list() -> list:
-    """`source.py` (CODING.md Rules 2, 15, 19) on a planted crate: the cut at a test module,
-    asserts, calls on a signature's line and below it, the bound's mark, and the lints an
-    exception names, the print lints by crate."""
+    """`source.py` (CODING.md Rules 2, 8, 9, 15, 19) on a planted crate: untyped errors and
+    errors filtered away across lines, by paths and nested, none in comments, strings or a
+    type's other arguments, xtask's anyhow allowed; the cut at a test module, asserts,
+    calls on a signature's line and below it, the bound's mark, and the lints an exception
+    names, the print lints by crate."""
     sys.path.insert(0, str(ROOT / "scripts" / "audit"))
     import source  # noqa: E402
 
@@ -617,8 +619,38 @@ def source_list() -> list:
     recursion = lambda root: source.recursion(root / "planted")
     excepted = lambda root: source.exceptions(root / "planted", files(root))
     printing = lambda root: source.exceptions(root / "xtask", files(root, "xtask"))
+    errors = lambda root: source.errors(root / "planted", files(root))
+    tool_errors = lambda root: source.errors(root / "xtask", files(root, "xtask"))
+    untyped, filtered = "no type of its own (Rule 8)", "filtered away (Rule 9)"
     test_module = "fn f() {}\n\n#[cfg(test)]\nmod tests {\n    fn t() { assert!(true); t(); }\n}\n"
-    return [
+    # Rules 8 and 9: the retrospective's cases of 2026-11-21, where a grep line by line
+    # missed the first five it must find and found four of the five it must not.
+    rule_8_9 = [
+        ("a Result<_, String> across lines", lib("fn f() -> Result<u8,\n    String> { Ok(0) }\n"),
+         errors, untyped),
+        ("a Result<_, String> by its paths",
+         lib("fn f() -> std::result::Result<u8, std::string::String> { Ok(0) }\n"), errors, untyped),
+        ("a filter_map of Result::ok across lines",
+         lib("fn f() { v.into_iter().filter_map(\n    Result::ok).count(); }\n"), errors, filtered),
+        ("a filter_map of Result::ok by its path",
+         lib("fn f() { v.into_iter().filter_map(std::result::Result::ok).count(); }\n"), errors, filtered),
+        ("a flat_map of a closure's .ok()", lib("fn f() { v.into_iter().flat_map(|r| r.ok()).count(); }\n"),
+         errors, filtered),
+        ("a Result<_, String> of nested types",
+         lib("fn f() -> Result<Option<Vec<u8>>, String> { Ok(None) }\n"), errors, untyped),
+        ("anyhow in a comment", lib("// anyhow is not used here\nfn f() {}\n"), errors, None),
+        ("anyhow in a string", lib("fn f() -> &'static str { \"anyhow\" }\n"), errors, None),
+        ("a String among a type's arguments", lib("fn f() -> Result<Foo<u8, String>, E> { g() }\n"),
+         errors, None),
+        ("a String in the ok type", lib("fn f() -> Result<HashMap<String, u8>, E> { g() }\n"), errors, None),
+        ("a filter_map in a block comment", lib("/* filter_map(Result::ok) */\nfn f() {}\n"), errors, None),
+        ("a typed error", lib("pub fn f() -> Result<(), Error> { Ok(()) }\n"), errors, None),
+        ("anyhow in a library", lib("use anyhow::Result;\n"), errors, "anyhow (Rule 8)"),
+        ("anyhow in xtask", lib("use anyhow::Result;\n", "xtask"), tool_errors, None),
+        ("a filter_map in xtask", lib("fn f() { v.filter_map(Result::ok).count(); }\n", "xtask"),
+         tool_errors, filtered),
+    ]
+    return rule_8_9 + [
         ("an assert after a #[cfg(test)] on a field",
          lib("struct S {\n    #[cfg(test)]\n    x: u8,\n}\nfn f() { assert!(true); }\n"),
          asserts, "assert in production code"),

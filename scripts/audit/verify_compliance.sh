@@ -93,18 +93,8 @@ for crate in $UNTRUSTED_INPUT; do
 done
 [ -n "$checked" ] || echo "  PASS (no crate is listed in project.py)"
 
-echo "[Rule 8] No String or anyhow errors in library crates..."
-libraries=""
-for dir in $SRC_DIRS; do
-    grep -qw "$(basename "$(dirname "$dir")")" <<<"$APPLICATIONS" || libraries+=" $dir"
-done
-# $libraries is split into words.
-grep_rust "$UNTYPED" $libraries
-judged $? "untyped errors" "grep did not read the sources:$libraries"
-
-echo "[Rule 9] No errors filtered away..."
-grep_rust "$FILTERED" $SRC_DIRS
-judged $? "errors filtered away" "grep did not read the sources: $SRC_DIRS"
+echo "[Rules 8, 9] No String or anyhow errors in library crates, no errors filtered away..."
+python3 scripts/audit/source.py --errors || ERROR=1
 
 echo "[Rule 10] cargo fmt --all --check..."
 if cargo fmt --all --check >/dev/null 2>&1; then echo "  PASS"

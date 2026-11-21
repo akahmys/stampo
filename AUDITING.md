@@ -42,8 +42,7 @@ grep -E '^ *echo "\[' scripts/audit/verify_compliance.sh
 | clippy's panic lints over `--lib --bins`, filtered by `scripts/audit/lint_filter.py` | 2 |
 | `scripts/audit/source.py`: asserts, recursion and the lints an exception names, in production code | 2, 15, 18, 19 |
 | clippy's `indexing_slicing` over each crate in `UNTRUSTED_INPUT`, its findings kept to that crate's files by `scripts/audit/lint_filter.py --under` | 3 |
-| grep for `String` and `anyhow` errors | 8 |
-| grep for `filter_map(Result::ok)` and its forms | 9 |
+| `scripts/audit/source.py --errors`: `String` and `anyhow` errors, and `filter_map(Result::ok)` and its forms, each file read with its strings and comments blanked, across lines and nested types | 8, 9 |
 | `cargo fmt --all --check` | 10 |
 | `cargo tree … -i cc` per member and target | 12 |
 | test files in `src/` and `#[ignore]` reasons | T1 |
