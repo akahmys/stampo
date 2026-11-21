@@ -92,6 +92,33 @@ fn reading_is_refused_before_or_without_opencascade() {
     assert_eq!(silent, Err(ReadError::NotRead { said: String::new() }));
 }
 
+/// DRAWEXE runs in a scratch directory of its own, on a copy of the file, so that no path
+/// reaches its Tcl (ARCHITECTURE.md §6): a program in its place writes down where it ran,
+/// what lay there and its script, which hold a copy of the file's bytes and not its path.
+#[test]
+fn the_program_runs_apart_on_a_copy() {
+    let (graph, root) = cylinder();
+    let path = written(&graph, root, "apart");
+    let out = Path::new(env!("CARGO_TARGET_TMPDIR")).join("apart-out");
+    if out.exists() {
+        std::fs::remove_dir_all(&out).unwrap();
+    }
+    std::fs::create_dir_all(&out).unwrap();
+    let o = out.display();
+    let body = format!("pwd > {o}/cwd.txt\ncp in.stp {o}/in.stp\ncat read.tcl > {o}/tcl.txt");
+    let reader = Reader::default().with_program(program("apart", &body));
+    let refused = reader.read(&path, Unit::Millimetre, 0.1);
+    assert_eq!(refused, Err(ReadError::NotRead { said: String::new() }));
+    let ran = std::fs::read_to_string(out.join("cwd.txt")).unwrap();
+    let ran = Path::new(ran.trim());
+    assert!(ran != path.parent().unwrap(), "the program ran beside the file, in {ran:?}");
+    let copied = std::fs::read(out.join("in.stp")).unwrap();
+    assert!(copied == std::fs::read(&path).unwrap(), "the copy differs from the file");
+    let tcl = std::fs::read_to_string(out.join("tcl.txt")).unwrap();
+    let name = path.to_str().unwrap();
+    assert!(!tcl.is_empty() && !tcl.contains(name), "the script names the file's path");
+}
+
 /// A program that runs past the limit of seconds is stopped there, and refused.
 #[test]
 fn a_program_is_stopped_at_its_time() {

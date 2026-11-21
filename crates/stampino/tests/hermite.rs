@@ -360,6 +360,21 @@ fn too_few_steps_are_refused() -> Result<(), BoxError> {
     Ok(())
 }
 
+/// A difference less a thickening has Hermite data (CHANGELOG.md, 0.6.0, ADR-0020): the
+/// blade's field, changing faster than the distance, takes its gradient by the whole
+/// field's central differences where it decides a crossing, which failed as `NoNormal`
+/// before; a hub of radius 5 less the blade, at a voxel of 0.25.
+#[test]
+fn a_difference_less_a_thickening_has_hermite_data() -> Result<(), BoxError> {
+    let mut graph = Graph::new();
+    let (blade, _) = blade(&mut graph, 0.3, Law::constant(0.6), 1.5)?;
+    let hub = graph.add(Node::Cylinder(Cylinder::new(5.0, 0.5, 2.5)))?;
+    let cut = graph.add(Node::Difference(Difference::new(hub, blade)))?;
+    let made = hermite_at(&graph, cut, 0.25);
+    assert!(made.is_ok(), "the difference's Hermite data: {:?}", made.err());
+    Ok(())
+}
+
 /// The ln 4 of the blades' m′: ρ from 1.5 to 6 on discs, ρ = 1.5·e^{m′}.
 const LENGTH: f64 = 1.386_294_361_119_890_6;
 

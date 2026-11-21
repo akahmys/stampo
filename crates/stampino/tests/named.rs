@@ -48,6 +48,21 @@ fn settings(hermite: bool) -> Result<Settings, BoxError> {
     Ok(if hermite { settings.with_hermite(Settings::DEFAULT_HERMITE_STEPS)? } else { settings })
 }
 
+/// A cylinder's face at a point is its side, bottom or top by whichever of the distances in
+/// the plane and along z is the larger, the side on a tie (ARCHITECTURE.md §5.4): 0.5 out
+/// past its rim both ways is the side; 0.4 out and 0.5 up the top; 0.5 out and 0.4 up the
+/// side.
+#[test]
+fn a_cylinder_s_tie_goes_to_its_side() -> Result<(), BoxError> {
+    let mut graph = Graph::new();
+    let root = graph.add(Node::Cylinder(stampino_param::Cylinder::new(5.0, 0.0, 10.0)))?;
+    let points = [[5.5, 0.0, 10.5], [5.4, 0.0, 10.5], [5.5, 0.0, 10.4]];
+    let names = faces_at(&graph, root, &settings(false)?, &points)?;
+    let wanted = ["side", "top", "side"].map(|f| Some(format!("cylinder{root}:{f}")));
+    assert_eq!(names, wanted, "the faces at the tie and either side of it");
+    Ok(())
+}
+
 #[test]
 fn the_named_mesh_is_surface_nets_of_evaluate_s_sdf() -> Result<(), BoxError> {
     let (graph, root) = blend()?;

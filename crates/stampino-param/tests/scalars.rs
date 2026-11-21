@@ -5,10 +5,26 @@ use std::error::Error;
 
 use stampino_param::{
     CircularPattern, Cylinder, ExprErrorKind, Formula, Graph, GraphError, Kind, MAX_OPERANDS, Node,
-    Parameter, Requirement, Value, canonical, read,
+    Parameter, Requirement, Tpms, TpmsKind, Value, canonical, read,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
+
+/// `Node::operands` lists a node's scalars after its other operands, each in its order
+/// (ARCHITECTURE.md §4.1): a TPMS's body, then its period's and its thickness's scalars.
+#[test]
+fn a_node_s_scalars_come_after_its_other_operands() -> Result<(), BoxError> {
+    let mut graph = Graph::new();
+    let period = graph.add(Node::Parameter(Parameter::new("period", 10.0)))?;
+    let thickness = graph.add(Node::Parameter(Parameter::new("thickness", 1.0)))?;
+    let body = graph.add(Node::Cylinder(Cylinder::new(5.0, 0.0, 10.0)))?;
+    let sheet = Tpms::new(TpmsKind::Gyroid, body, Value::Scalar(period), Value::Scalar(thickness));
+    let sheet = Node::Tpms(sheet);
+    // Read before the node is added: adding checks each operand's kind by its place.
+    assert_eq!(sheet.operands(), vec![body, period, thickness], "the body, then the scalars");
+    graph.add(sheet)?;
+    Ok(())
+}
 
 #[test]
 fn a_formula_comes_to_its_expression_of_its_operands() -> Result<(), BoxError> {

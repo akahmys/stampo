@@ -8,6 +8,17 @@ use stampino_param::{Cylinder, FORMAT, Graph, Node, NodeId, graph_hash};
 
 type BoxError = Box<dyn Error + Send + Sync>;
 
+/// `stampino` re-exports brodo (ARCHITECTURE.md §7), so that its types are named at the
+/// revision stampino is built with: the SDF's grid is a `stampino::brodo` grid.
+#[test]
+fn brodo_is_named_through_stampino() -> Result<(), BoxError> {
+    let (graph, root) = graph()?;
+    let grid: stampino::brodo::grid::Grid<f32> =
+        evaluate(&graph, root, &Settings::new(0.5, 3, Unit::Millimetre)?)?.grid;
+    assert!(grid.topology().leaf_numbers().next().is_some(), "the grid holds no leaf");
+    Ok(())
+}
+
 /// The settings' defaults and the path's limit the documents state by value, each asserted,
 /// so that a changed value fails here as well as in the documents: the other tests use
 /// them by name and would pass at any value.

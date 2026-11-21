@@ -11,7 +11,8 @@ use std::time::{Duration, Instant};
 use stampino::{EvalError, Settings, Unit, evaluate, evaluate_with_sources};
 use stampino_param::primitives::cuboid;
 use stampino_param::{
-    CircularPattern, Cylinder, Difference, Graph, Node, NodeId, Requirement, Transform, Union,
+    CircularPattern, Cylinder, Difference, Graph, Node, NodeId, Requirement, Tpms, TpmsKind,
+    Transform, Union,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -38,6 +39,27 @@ fn a_cylinder_takes_its_216_regions_and_no_fewer() -> Result<(), BoxError> {
         matches!(refused, Err(EvalError::OverBudget { node, regions: 216, most: 215 }) if node == root),
         "{refused:?}"
     );
+    Ok(())
+}
+
+/// A TPMS's box, its solid's regions grown by the band, half its thickness and a leaf, is
+/// counted against the budget before anything is allocated (ARCHITECTURE.md §5.1): a
+/// gyroid cut by the cylinder of 216 regions counts 1944, refused at 1943 by its own node,
+/// at once, its solid alone fitting there; with the solid's own 216 the sheet takes 2160.
+#[test]
+fn a_tpms_s_box_is_counted_before_it_is_made() -> Result<(), BoxError> {
+    let (mut graph, body) = cylinder(10.0)?;
+    let sheet = graph.add(Node::Tpms(Tpms::new(TpmsKind::Gyroid, body, 5.0, 1.0)))?;
+    evaluate(&graph, body, &settings(1943)?)?;
+    let start = Instant::now();
+    let refused = evaluate(&graph, sheet, &settings(1943)?);
+    assert!(start.elapsed() < REFUSAL_TIME, "took {:?}", start.elapsed());
+    assert!(
+        matches!(refused, Err(EvalError::OverBudget { node, regions: 1944, most: 1943 }) if node == sheet),
+        "{:?}",
+        refused.err()
+    );
+    evaluate(&graph, sheet, &settings(2160)?)?;
     Ok(())
 }
 

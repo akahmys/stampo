@@ -9,12 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the retrospective after the register's four groups (2026-11-22): of six
-  things that happened, `break_once.py` shows a mismatch's `left:` value (ADR-0041), the
-  owner deciding; plans' miscounted figures need no rule, PLANNING.md §5 already asking a
-  figure's command; the rest the gate caught, review settles, or the review's documents
-  take. No code changed since 0.7.0 but five errors' documentation. Next, the register's
-  fifth group, behaviours stated without a test.
+- **Done**: the register's fifth group (2026-11-22), behaviours stated without a test:
+  seven now held by a test that a break fails, eight breaks (`Node::operands`' scalars last, a TPMS's box
+  counted first, a cylinder's tie to its side, brodo re-exported, a difference less a
+  thickening with Hermite data, one solid fused kept as it is, DRAWEXE apart on a copy);
+  lumps written apart found arris's; the rest to the rules stage, scope or the code's
+  reading. The register's groups are done. Next, the review's listed items, a unit each.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5), each
   unit's plan approved by the owner before it starts (the owner, 2026-11-18). Next, M4b
@@ -104,7 +104,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 

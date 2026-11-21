@@ -72,7 +72,7 @@ rows with nothing of stampino's to test to scope, and left eighteen to the code'
 | 36 | `stampino-param` holds nodes, canonical form and serialization | canonical.rs `a_graph_read_back_writes_the_same_bytes` | checks | |
 | 36 | …representability flags | represent.rs `a_tpms_is_sdf_only` | checks | |
 | 36 | …templates | template.rs `a_template_expanded_is_its_shape_built_by_hand` | checks | |
-| 36 | `stampino-param` depends on serde, serde_json, sha2, thiserror alone | — | none | no allow-list of outside dependencies |
+| 36 | `stampino-param` depends on serde, serde_json, sha2, thiserror alone | — | none | no allow-list of outside dependencies; the rules stage, group 5 |
 | 37 | `stampino` evaluates SDFs, Booleans, meshes, measurements, sources | union.rs, mesh.rs, thickness.rs, source.rs | checks | |
 | 37 | `stampino` slices | — | corrected | taken out, group 1: slicing is brodo's, used in tests alone |
 | 37 | `stampino` depends on `stampino-param` and brodo alone | `workspace.py` layers | scope | the layers' rule, the rules stage; group 4 |
@@ -125,7 +125,7 @@ rows with nothing of stampino's to test to scope, and left eighteen to the code'
 | 132 | A non-solid root is `NotASolid` | curve.rs, law.rs | checks | map, path, surface roots untested |
 | 133–139 | `curve::point`, `nearest` (and `NotConverged`), `tangent` | curve.rs, nearest.rs, tangent.rs | checks | |
 | 143–149 | Values and scalars; formulas: names, 1024 operands, checked on their value | scalars.rs | checks | |
-| 145 | `Node::operands` lists scalars after the rest | — | none | |
+| 145 | `Node::operands` lists scalars after the rest | scalars.rs `a_node_s_scalars_come_after_its_other_operands` | checks | group 5 |
 | 152 | Lists of numbers stay plain numbers | — | scope | the type's |
 | 153 | A cylinder on the z axis | cylinder.rs | checks | |
 | 157–166 | Profiles: polygon or closed curve; clamped, closed, ρ ≥ 0, one run on the axis; distance and sign | curves.rs, curve_profile.rs, sphere.rs, nearest.rs | checks | an unclamped curve untested |
@@ -146,7 +146,7 @@ rows with nothing of stampino's to test to scope, and left eighteen to the code'
 | 212–216 | Instances placed at G·Rz(α); copies' angles; a transform's operand; k·step | transform.rs, linear.rs, pattern.rs | checks | |
 | 218–220 | At most 2²⁰ placements; a transformed sheet refused | transform.rs, linear.rs | checks | |
 | 221 | Copies taken one at a time against the budget | budget.rs `a_pattern_of_many_copies_is_refused_holding_little` | checks | |
-| 222 | Instances evaluated in id order | — | none | |
+| 222 | Instances evaluated in id order | — | none | not observable but by the first error; left to the code's reading, group 5 |
 | 223 | A placed shape's box and band | transform.rs `a_scale_below_one_keeps_the_band` | checks | |
 | 224 | A grid moved to its last user | union.rs | scope | not observable; group 4 |
 
@@ -195,7 +195,7 @@ rows with nothing of stampino's to test to scope, and left eighteen to the code'
 | 306 | `offset`, `closing`, `opening`; no hash kept; refusals | offset.rs | checks | no Hermite data, untested |
 | 306 | Evaluation redistances nothing | union.rs | checks | |
 | 307 | TPMS: sheet distance, its box grown | tpms.rs | checks | |
-| 307 | The TPMS box counted before allocating | — | none | |
+| 307 | The TPMS box counted before allocating | budget.rs `a_tpms_s_box_is_counted_before_it_is_made` | checks | group 5 |
 | 307 | A lattice's beams binned per leaf | — | corrected | taken out, group 1 |
 | 308 | A surface's nearest point, then the thickness | thickening.rs, ruled.rs | checks | |
 | 309 | Surface nets: vertices, quads outward, closed | mesh.rs | checks | |
@@ -211,7 +211,7 @@ rows with nothing of stampino's to test to scope, and left eighteen to the code'
 | 331 | brodo's `Grid` holds one field | — | scope | brodo's, not read |
 | 332 | Sources a u32 grid edited alike | source.rs | touches | left to the code's reading, group 4 |
 | 333 | A mismatch is `SourcesApart` | source.rs `an_sdf_not_its_sources_is_refused` | checks | a `Sourced` given another SDF, group 2; within evaluation a defect's guard |
-| 334 | Sources double the edits | — | none | |
+| 334 | Sources double the edits | — | scope | performance; group 5 |
 | 339–340 | Shown through brodo's PNG or VTK, STL and STEP; no viewer | impeller.rs, mesh.rs, acceptance.rs | scope | brodo's outputs; group 4 |
 
 ## ARCHITECTURE.md §5.4 Hermite data
@@ -225,7 +225,7 @@ rows with nothing of stampino's to test to scope, and left eighteen to the code'
 | 349 | brodo's format version 3 | — | scope | brodo's writer's |
 | 350 | Made exactly for every shape and join | hermite.rs, hermite_blend.rs | checks | not every shape |
 | 353–361 | The pointwise evaluator: one field shared, bit for bit at voxel centres, sheets and shells kept | point.rs unit tests, tpms.rs | checks | |
-| 359 | A sheet's search through cubes of half its reach | — | none | |
+| 359 | A sheet's search through cubes of half its reach | — | none | left to the code's reading, group 5 |
 | 363–367 | Corners, signs, crossings by bisection, `NotConverged` | hermite.rs, hermite_blend.rs | checks | |
 | 364 | A tile's sign, the background outside | hermite.rs | touches | left to the code's reading, group 4 |
 | 367 | Taken at the bracket's middle | hermite.rs | touches | left to the code's reading, group 4 |
@@ -234,14 +234,14 @@ rows with nothing of stampino's to test to scope, and left eighteen to the code'
 | 373 | No candidate: `NoNormal` | — | none | reached by no input known, not shown unreachable, so documented, group 2 |
 | 373 | A closed curve's normal at its nearest point | hermite.rs, sphere.rs | checks | |
 | 377–379 | Thickenings, scrolls and their blends by central differences | hermite.rs, hermite_blend.rs | checks | |
-| 378 | Steps of 10⁻³ voxel, else 10⁻² | — | none | |
+| 378 | Steps of 10⁻³ voxel, else 10⁻² | — | none | left to the code's reading, group 5 |
 | 381 | A TPMS sheet's normal | tpms.rs | checks | |
-| 384 | A TPMS falls back to its face's normal | — | none | |
+| 384 | A TPMS falls back to its face's normal | — | none | left to the code's reading, group 5 |
 | 385–390 | A shell's outer and inner normals | hermite_shell.rs | checks | |
 | 392–397 | Groups by path: composite, copy, transform; `MAX_PATH` and `PathTooLong`; kind, node, face | hermite.rs, named.rs | checks | |
 | 395 | `MAX_PATH` is 1024 | interface.rs `the_documented_defaults_hold_their_values` | checks | group 3 |
 | 397–405 | Faces of cylinders, extrusions, revolutions, curves, thickenings, scrolls, TPMSs | hermite.rs, tpms.rs | checks | partly |
-| 398 | A cylinder's tie goes to the side | — | none | |
+| 398 | A cylinder's tie goes to the side | named.rs `a_cylinder_s_tie_goes_to_its_side` | checks | group 5 |
 | 405–410 | A blend's fillet and its normal; elsewhere its hard Boolean; a shell's inner group | hermite_blend.rs, hermite_shell.rs | checks | paths unexercised |
 | 412 | The first path depth-first | hermite.rs `groups_are_named_by_their_paths` | checks | |
 | 414–415 | One path kept; groups numbered from 1 | hermite.rs | touches | left to the code's reading, group 4 |
@@ -258,7 +258,7 @@ rows with nothing of stampino's to test to scope, and left eighteen to the code'
 | 424 | Each solid passes arris's fast check, else `Kernel` | write.rs `solids_apart_have_no_b_rep_in_common` | corrected | `Kernel` brought about by arris's Boolean; its fast check on a solid stampino assembled documented as a defect's guard, group 2 |
 | 425–432 | Full check in tests; sweeps' planes, cylinders, cones; faces per edge and span; fitted faces; pcurves exact | write.rs, fit.rs, occt.rs | checks | blade, scroll, torus too slow for the full check |
 | 430 | No fitted face folds at a corner | write.rs | touches | left to the code's reading, group 4 |
-| 433 | A plane's tolerance twice its farthest point | — | none | |
+| 433 | A plane's tolerance twice its farthest point | — | none | left to the code's reading, group 5 |
 | 434–437 | Names and FILE_NAME inserted, ISO 10303-21 encoding; parts apart unless fused | step.rs unit tests, write.rs | checks | |
 | 440–447 | Millimetres; faces named by the SDF's face, as Hermite data and the named mesh, numbered as the SDF numbers; paths by node and placement; a thickening's four names | write.rs, names.rs, acceptance_m4b.rs, occt.rs | checks | DRAWEXE for the read-back |
 | 449 | The SDF's nearest point never at t = 0 or 1 | names.rs | touches | left to the code's reading, group 4 |
@@ -269,7 +269,7 @@ rows with nothing of stampino's to test to scope, and left eighteen to the code'
 | 471 | A name does not say its composite | write.rs `a_composite_is_its_root` | corrected | false, taken out, group 1: the path names it, as the test asserts |
 | 472–473 | The same bytes; FILE_NAME the hash at 1970 | write.rs | checks | |
 | 474–476 | A thickening's 42 patches, six a corner; a cylinder's three faces | write.rs | checks | |
-| 475 | Bicubic patches through at most 17 × 33 points | — | none | |
+| 475 | Bicubic patches through at most 17 × 33 points | — | none | left to the code's reading, group 5 |
 | 477–482 | Profiles cut at spans; one span one edge; extrusions; revolutions, poles | write.rs | checks | |
 | 479 | An extrusion's face order: bottom, sides, top | write.rs `an_extrusion_s_faces_are_bottom_sides_top_in_order` | checks | names and planes in order, group 4 |
 | 485–495 | Scrolls: fitted sides, pieces at knots, ends, a full turn's seam, winding, crossing refused, cones at an apex | write.rs | checks | |
@@ -282,14 +282,14 @@ rows with nothing of stampino's to test to scope, and left eighteen to the code'
 | 514 | Nothing in common refused as `Kernel` | write.rs `solids_apart_have_no_b_rep_in_common` | checks | touching faces untested |
 | 515–519 | 200 faces to cut, 52 to intersect, counted first | write.rs | checks | |
 | 516 | A difference counted once however copied | write.rs | touches | left to the code's reading, group 4 |
-| 521 | Cut faces count toward 2¹⁶ | — | none | |
+| 521 | Cut faces count toward 2¹⁶ | — | none | a large shape needed; left to the code's reading, group 5 |
 | 522 | Any other node `Unsupported` | write.rs, acceptance.rs | checks | |
 | 526–531 | `Brep::fused`, 300 faces counted first | write.rs | checks | |
-| 529–533 | Lumps apart; one solid as is; faces not counted; a refused fusion | — | none | |
+| 529–533 | Lumps apart; one solid as is; faces not counted; a refused fusion | write.rs `one_solid_fused_is_kept_as_it_is` | checks | one solid as is alone, group 5; lumps written apart are arris's writer's; the inputs' faces not counted and a refused fusion left to the code's reading |
 | 535 | A union is no difference's operand | write.rs | checks | |
 | 538 | Only `stampino-brep` reads or writes STEP | — | scope | |
 | 539 | DRAWEXE from the PATH or `with_program`, else `NoProgram` | read.rs | checks | |
-| 540 | DRAWEXE in a scratch directory, on a copy | — | none | |
+| 540 | DRAWEXE in a scratch directory, on a copy | read.rs `the_program_runs_apart_on_a_copy` | checks | without DRAWEXE, group 5 |
 | 542–557 | Triangulated by face, names, f32 points by bits, units, degenerate triangles out, limits, result line, STL lengths, closure, `TooFine`, stopped at its seconds, files read within limits | read.rs unit and DRAWEXE tests, acceptance.rs, seeds.rs | checks | |
 | 550 | `ReadLimits::DEFAULT` 64 MiB, 2¹⁶ faces, 2²² triangles, 300 s | read.rs `the_documented_limits_hold_their_values` | checks | group 3, without DRAWEXE |
 | 558 | `take` public for fuzzing | seeds.rs | scope | visibility, the compiler's; group 4 |
@@ -305,7 +305,7 @@ rows with nothing of stampino's to test to scope, and left eighteen to the code'
 | 573 | `evaluate` gives a `Sdf`; units; voxel to corner; budget 2²², at most 2³² − 1, counted first, once a path; joins' budget | interface.rs, unit.rs, budget.rs | checks | |
 | 573 | The free pair `sdf.version` | interface.rs `the_metadata_carries_the_graphs_hash_and_format` | corrected | reworded to `brodo.sdf.version`, which the test asserts, group 1 |
 | 573 | `evaluate_with_sources` counts the budget alike | budget.rs `a_cylinder_with_its_sources_takes_its_216_regions_and_no_fewer` | checks | group 2 |
-| 573 | `stampino` re-exports brodo | — | none | |
+| 573 | `stampino` re-exports brodo | interface.rs `brodo_is_named_through_stampino` | checks | group 5 |
 | 574 | A failure names the node; brodo's refusals name none | laws.rs, budget.rs | checks | |
 | 582–587 | \|∇φ\| ≈ 1; φ = 0 on analytic shapes; Booleans, blends, shells by closed forms; determinism; golden images; thin walls; SDF-only refused at compile time | cylinder.rs, sphere.rs, primitives.rs, union.rs, blend.rs, shell.rs, determinism.rs, impeller.rs, thickness.rs, the `compile_fail` doctest | checks | \|∇φ\| on the cylinder alone |
 
@@ -314,7 +314,7 @@ rows with nothing of stampino's to test to scope, and left eighteen to the code'
 | Where | Claim | Held by | Strength | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | 3 | A pure-Rust engine evaluating graphs into an SDF, a mesh and a B-rep | `cc_reached`; convention.rs, mesh.rs, write.rs | checks | |
-| 9 | Apache-2.0 or MIT | `Cargo.toml` | none | the project's own licence unchecked |
+| 9 | Apache-2.0 or MIT | `Cargo.toml` | none | the project's own licence unchecked; the rules stage, group 5 |
 | 16–19 | Hooks installed, scanning commits, checking messages, gating pushes | the gate's hooks step; selftest | checks | the pre-push hook itself untested |
 | 22–27 | The toolchain pin; the tools; personal rules; the forbidden-sources list | the gate's Toolchain and Tools steps; selftest | checks | |
 | 32–38 | The gate's command; building and testing | — | scope | commands |
@@ -334,7 +334,7 @@ rows with nothing of stampino's to test to scope, and left eighteen to the code'
 | 45–55 | `JoinsOverBudget`; a long chain refused first; laws above zero; `NotFinite` | budget.rs, laws.rs, layers.rs | checks | read's refusal of a law tested on a cylinder |
 | 58–64 | Revolutions on the axis; a path's corner derivative | sphere.rs, path.rs | checks | |
 | 68 | A blend of a numeric shape has Hermite data | hermite_blend.rs | checks | |
-| 69 | A difference less a thickening or scroll has Hermite data | — | none | the blend's difference alone |
+| 69 | A difference less a thickening or scroll has Hermite data | hermite.rs `a_difference_less_a_thickening_has_hermite_data` | checks | a thickening's, group 5; a scroll's, by the same code, left to the code's reading |
 | 70–76 | Central differences; a thickening's B-rep turned right | hermite.rs, write.rs | scope | a version's record; group 4 |
 | 81–97 | brodo 1: its types, `brodo.sdf.version` 2, Hermite version 3, `hermite_meta`, readers | convention.rs, interface.rs, hermite.rs, sphere.rs | checks | `HermiteView::crossing` and `HermiteRefused`'s axis untested |
 | 103–116 | 0.4.0: Intersection, Transform, LinearPattern; errors; curve points; one run on the axis | intersection.rs, transform.rs, linear.rs, canonical.rs, curves.rs, sphere.rs | checks | |

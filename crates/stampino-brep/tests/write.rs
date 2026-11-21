@@ -1169,6 +1169,18 @@ fn a_difference_nests_and_is_copied() {
     assert_eq!(start, brep.face_names().len());
 }
 
+/// A B-rep of one solid is given as it is, fused, its STEP and names unchanged
+/// (ARCHITECTURE.md §6); arris refuses to fuse one body alone.
+#[test]
+fn one_solid_fused_is_kept_as_it_is() {
+    let mut graph = Graph::new();
+    let low = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 1.0))).unwrap();
+    let one = brep(&graph, low, Unit::Millimetre).unwrap();
+    let kept = one.fused().unwrap_or_else(|e| panic!("one solid refused: {e}"));
+    assert_eq!(kept.face_names(), one.face_names(), "one solid's names");
+    assert!(kept.step().unwrap() == one.step().unwrap(), "one solid's STEP differs");
+}
+
 /// A cylinder of radius 2 from z = 0 to 1 and one of radius 1 from 0.5 to 2, two solids
 /// apart, fused are one closed solid of volume 4π + π = 5π, a little under it for the
 /// triangulation's inscribed polygons, its faces the wider's bottom, side and top, the top
