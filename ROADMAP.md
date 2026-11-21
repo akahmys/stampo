@@ -9,12 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the register's fifth group (2026-11-22), behaviours stated without a test:
-  seven now held by a test that a break fails, eight breaks (`Node::operands`' scalars last, a TPMS's box
-  counted first, a cylinder's tie to its side, brodo re-exported, a difference less a
-  thickening with Hermite data, one solid fused kept as it is, DRAWEXE apart on a copy);
-  lumps written apart found arris's; the rest to the rules stage, scope or the code's
-  reading. The register's groups are done. Next, the review's listed items, a unit each.
+- **Done**: Q20's spike (2026-11-22), the review's first listed item, the owner setting
+  the items' order: the search along a curve refused knots shifted by 6 × 10⁵ and past, its
+  absolute tolerance narrower than an ulp; a tolerance of two ulps where wider made every
+  shift to 10⁷ within the closed form's bound, knots nearer zero keeping their bits, and the
+  owner decided on it (ADR-0012, spikes/q20-curve-knots). Next, its build, then the blend's
+  tie at its radius.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5), each
   unit's plan approved by the owner before it starts (the owner, 2026-11-18). Next, M4b
@@ -28,7 +28,11 @@ History is in git.
   then the items below, a unit each, a spike first where the item is open; then the code
   read crate by crate, by a subagent given the code alone as well as by the session, each
   finding a test failing before its fix; then the documents against measurement and the
-  rules enforced by nothing, about twenty units, each planned and approved. It takes in: a point's field
+  rules enforced by nothing, about twenty units, each planned and approved. The items'
+  order, set by the owner (2026-11-22): the curve's search, the blend's tie, a thickening's
+  law where its field jumps, a blade's quarter, the 37 pairings, the TPMS's and the shell's
+  foot, `layers.rs`'s sources grid, the test helpers, a point's field by its boxes, the
+  superseded ADRs, the last with the documents. It takes in: a point's field
   evaluating only the shapes whose box holds it, for Hermite data and a named mesh, by a
   spike and an ADR (the owner, 2026-11-21); the 37 pairings of an
   operand node, a kind of field and an output that no test checks (`docs/templates/plan.md`
@@ -36,7 +40,7 @@ History is in git.
   helpers written in several suites; the present-tense documents and the code citing a
   superseded ADR, ARCHITECTURE.md ADR-0024 five times, each kept for its measurements or
   moved to its successor (2026-11-22); the search along a curve not converging for knots of 6 × 10⁵ and
-  past, `NotConverged` (ADR-0012, amended 2026-11-12); a blend's operands tied at its radius,
+  past, its tolerance decided by Q20 and to be built (ADR-0012, amended 2026-11-22); a blend's operands tied at its radius,
   whose gradient 0 · NaN poisons (ADR-0020, amended 2026-11-13); more points across a
   blade's quarter, its corners fitted 5.69 × 10⁻⁴ off at a skew of 0.906 (ADR-0030,
   amended 2026-11-15); crossings of a thickening
@@ -104,7 +108,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 1 (at most 5)
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 

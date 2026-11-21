@@ -339,3 +339,22 @@ with m′ falling. A thickening asks a surface's normal only from after t, so it
 change only where its nearest point lies on a meridian's knot with m′ falling; whether a
 device reaches that was not measured (every test and golden image passes unchanged,
 verified).
+
+## Amendment (2026-11-22, Q20: the search's tolerance for knots far from zero)
+
+The whole review took up item 3 of the amendment of 2026-11-12 by a spike,
+[spikes/q20-curve-knots](../../spikes/q20-curve-knots/REPORT.md). The search's tolerance
+in the parameter is absolute, 10⁻¹⁰; past 2¹⁹ an ulp of the parameter is wider, the
+golden-section search's bracket cannot narrow to it, and every curve shifted by 6 × 10⁵ and
+more was refused, `EvalError::NotConverged`. The rule set before measuring took the
+tolerance the larger of 10⁻¹⁰ and two ulps of the parameter if every shift measured, to
+10⁷, gave the SDF and Hermite data within the closed form's 2 × 10⁻⁶ and a shift of 0 and
+M1's parts kept their bits; it did, the copy's whole test suite passing. The owner decided
+on it (2026-11-22): the golden-section search stops, and a knot is taken at a corner,
+within that tolerance. Refusing knots past 2¹⁸ when the curve is added was the other
+option, a break for graphs the reader takes now.
+
+What it changes in an output (measured, not yet built): a curve whose knots lie where two
+ulps pass 10⁻¹⁰, from 2¹⁸ on, changes its SDF within the bound (by up to 3 × 10⁻⁸ at shifts
+of 3 × 10⁵ and 4.5 × 10⁵), and one past 2¹⁹ is evaluated where it was refused; knots nearer
+zero, M1's among them, keep their bits.

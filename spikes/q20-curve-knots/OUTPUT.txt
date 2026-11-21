@@ -1,0 +1,96 @@
+== the present code, at a8bccbc
+shift 0e0, its ulp 5e-324
+  cylinder, seam on the axis false: 0 voxels off, largest 0e0; grid 348299c94d77eef0; 646 crossings, 0 off the surface, 0 normals off (82 ms)
+  cylinder, seam on the axis true: 0 voxels off, largest 0e0; grid 348299c94d77eef0; 646 crossings, 0 off the surface, 0 normals off (57 ms)
+  square from a curve: 0 voxels off the polygon's, largest 0e0; grid 2ecb211931142f27 (3 ms)
+shift 2.5e5, its ulp 2.9103830456733704e-11
+  cylinder, seam on the axis false: 0 voxels off, largest 0e0; grid 348299c94d77eef0; 634 crossings, 0 off the surface, 0 normals off (60 ms)
+  cylinder, seam on the axis true: 0 voxels off, largest 0e0; grid 348299c94d77eef0; 638 crossings, 0 off the surface, 0 normals off (59 ms)
+  square from a curve: 0 voxels off the polygon's, largest 0e0; grid 2ecb211931142f27 (3 ms)
+shift 3e5, its ulp 5.820766091346741e-11
+  cylinder, seam on the axis false: 0 voxels off, largest 0e0; grid 348299c94d77eef0; 638 crossings, 0 off the surface, 0 normals off (61 ms)
+  cylinder, seam on the axis true: 0 voxels off, largest 0e0; grid 348299c94d77eef0; 638 crossings, 0 off the surface, 0 normals off (59 ms)
+  square from a curve: 0 voxels off the polygon's, largest 0e0; grid 2ecb211931142f27 (3 ms)
+shift 4.5e5, its ulp 5.820766091346741e-11
+  cylinder, seam on the axis false: 0 voxels off, largest 0e0; grid 348299c94d77eef0; 638 crossings, 0 off the surface, 0 normals off (63 ms)
+  cylinder, seam on the axis true: 0 voxels off, largest 0e0; grid 348299c94d77eef0; 638 crossings, 0 off the surface, 0 normals off (57 ms)
+  square from a curve: 0 voxels off the polygon's, largest 0e0; grid 2ecb211931142f27 (3 ms)
+shift 6e5, its ulp 1.1641532182693481e-10
+  cylinder, seam on the axis false: SDF refused: not converged within 200 steps (0 ms)
+  cylinder, seam on the axis true: SDF refused: not converged within 200 steps (0 ms)
+  square from a curve: SDF refused: not converged within 200 steps (0 ms)
+shift 1e6, its ulp 1.1641532182693481e-10
+  cylinder, seam on the axis false: SDF refused: not converged within 200 steps (0 ms)
+  cylinder, seam on the axis true: SDF refused: not converged within 200 steps (0 ms)
+  square from a curve: SDF refused: not converged within 200 steps (0 ms)
+shift 1e7, its ulp 1.862645149230957e-9
+  cylinder, seam on the axis false: SDF refused: not converged within 200 steps (0 ms)
+  cylinder, seam on the axis true: SDF refused: not converged within 200 steps (0 ms)
+  square from a curve: SDF refused: not converged within 200 steps (0 ms)
+        0.78 real         3.71 user         0.18 sys
+             5783552  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 549  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               22388  involuntary context switches
+         66100129011  instructions retired
+         13509586233  cycles elapsed
+             4030896  peak memory footprint
+timed: load at the start 2.05 2.75 2.83, at the end 2.05 2.75 2.83
+== option A, a copy of a8bccbc with tolerance_at in crates/stampino/src/curve.rs
+shift 0e0, its ulp 5e-324
+  cylinder, seam on the axis false: 0 voxels off, largest 0e0; grid 348299c94d77eef0; 646 crossings, 0 off the surface, 0 normals off (83 ms)
+  cylinder, seam on the axis true: 0 voxels off, largest 0e0; grid 348299c94d77eef0; 646 crossings, 0 off the surface, 0 normals off (61 ms)
+  square from a curve: 0 voxels off the polygon's, largest 0e0; grid 2ecb211931142f27 (3 ms)
+shift 2.5e5, its ulp 2.9103830456733704e-11
+  cylinder, seam on the axis false: 0 voxels off, largest 0e0; grid 348299c94d77eef0; 634 crossings, 0 off the surface, 0 normals off (64 ms)
+  cylinder, seam on the axis true: 0 voxels off, largest 0e0; grid 348299c94d77eef0; 638 crossings, 0 off the surface, 0 normals off (58 ms)
+  square from a curve: 0 voxels off the polygon's, largest 0e0; grid 2ecb211931142f27 (3 ms)
+shift 3e5, its ulp 5.820766091346741e-11
+  cylinder, seam on the axis false: 0 voxels off, largest 2.9802322e-8; grid fefa74647e59c04d; 646 crossings, 0 off the surface, 0 normals off (63 ms)
+  cylinder, seam on the axis true: 0 voxels off, largest 2.9802322e-8; grid fefa74647e59c04d; 646 crossings, 0 off the surface, 0 normals off (62 ms)
+  square from a curve: 0 voxels off the polygon's, largest 0e0; grid 2ecb211931142f27 (3 ms)
+shift 4.5e5, its ulp 5.820766091346741e-11
+  cylinder, seam on the axis false: 0 voxels off, largest 2.9802322e-8; grid fefa74647e59c04d; 646 crossings, 0 off the surface, 0 normals off (58 ms)
+  cylinder, seam on the axis true: 0 voxels off, largest 2.9802322e-8; grid fefa74647e59c04d; 646 crossings, 0 off the surface, 0 normals off (59 ms)
+  square from a curve: 0 voxels off the polygon's, largest 0e0; grid 2ecb211931142f27 (3 ms)
+shift 6e5, its ulp 1.1641532182693481e-10
+  cylinder, seam on the axis false: 0 voxels off, largest 0e0; grid 348299c94d77eef0; 634 crossings, 0 off the surface, 0 normals off (65 ms)
+  cylinder, seam on the axis true: 0 voxels off, largest 0e0; grid 348299c94d77eef0; 638 crossings, 0 off the surface, 0 normals off (59 ms)
+  square from a curve: 0 voxels off the polygon's, largest 0e0; grid 2ecb211931142f27 (3 ms)
+shift 1e6, its ulp 1.1641532182693481e-10
+  cylinder, seam on the axis false: 0 voxels off, largest 0e0; grid 348299c94d77eef0; 634 crossings, 0 off the surface, 0 normals off (63 ms)
+  cylinder, seam on the axis true: 0 voxels off, largest 0e0; grid 348299c94d77eef0; 638 crossings, 0 off the surface, 0 normals off (64 ms)
+  square from a curve: 0 voxels off the polygon's, largest 0e0; grid 2ecb211931142f27 (3 ms)
+shift 1e7, its ulp 1.862645149230957e-9
+  cylinder, seam on the axis false: 0 voxels off, largest 2.9802322e-8; grid 2529509f3dc21c43; 638 crossings, 0 off the surface, 0 normals off (54 ms)
+  cylinder, seam on the axis true: 0 voxels off, largest 2.9802322e-8; grid 2529509f3dc21c43; 642 crossings, 0 off the surface, 0 normals off (54 ms)
+  square from a curve: 0 voxels off the polygon's, largest 0e0; grid 2ecb211931142f27 (3 ms)
+        1.13 real         6.67 user         0.24 sys
+             5931008  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 552  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               35273  involuntary context switches
+        112493642280  instructions retired
+         24228786303  cycles elapsed
+             4161968  peak memory footprint
+timed: load at the start 2.05 2.75 2.83, at the end 2.21 2.77 2.84
