@@ -9,12 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the retrospective after M4b, on three of brodo's audit practices (2026-11-21),
-  each found needed by cases with a known answer before it changed, the owner approving
-  each: Rules 8 and 9 read by a lexer, the grep having missed five of six and found four
-  of five (3ad626b); every test listed, a count of `#[test]` lines having passed a
-  rename, a swap, a `cfg` and a doctest (d879459, ADR-0041); the audit's tools at the
-  versions `project.py` states (e20e9dc), ADR-0039. Next, the whole review (below).
+- **Done**: the whole review's first units (2026-11-22): its short retrospective, three
+  lines of `docs/templates/plan.md` and `copy_gate.py`; and its register of claims,
+  `docs/review/claims.md`, about 470 claims of the four user documents in 249 rows, 144
+  held by a test that would fail, 39 touched, 47 held by none, 11 of features the code
+  lacks. Next, the register's findings planned in groups, then the review's listed items.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5), each
   unit's plan approved by the owner before it starts (the owner, 2026-11-18). Next, M4b
@@ -100,7 +99,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 

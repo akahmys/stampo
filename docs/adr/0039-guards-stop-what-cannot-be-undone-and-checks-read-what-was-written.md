@@ -189,6 +189,9 @@ The owner's working agreement, that files are edited by the Write and Edit tools
     working tree when a shell left a list of paths one word; 3 cases and 2 breaks.
     `docs/templates/plan.md` gained three lines, in ADR-0042. A gate failing on
     `cargo fmt` changed nothing, the gate having caught it.
+  - The whole review's register of claims (2026-11-22), the owner approving its place:
+    `docs/review/claims.md`, in AGENTS.md's table while the review lasts and removed
+    when it closes, its findings landing as tests, document changes and ADRs.
   - D3's version stage, its fuzz round (2026-11-20), the owner approving the plan:
     `verify_compliance.sh --version` runs `fuzz.py`, every target 900 s by TESTING.md
     §3's command, then `fuzz/accepted` on its corpus, failing on an exit other than 0, an

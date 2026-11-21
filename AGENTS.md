@@ -42,6 +42,7 @@ If a rule and the design seem to conflict, stop and ask the human.
 | [docs/templates/](docs/templates/plan.md) | What does a plan, a spike, a retrospective or a version go through, line by line? | Rules, which the phase documents hold |
 | [docs/tools/](docs/tools/opencascade.md) | How does a program or library from outside the repository behave, as run? | Rules, design |
 | [docs/adr/](docs/adr/README.md) | Why is a rule or the design the way it is? | The present design |
+| [docs/review/](docs/review/claims.md) | What does the whole review find, claim by claim? Removed when the review closes | Rules, design |
 
 Claude Code loads this file at the start of a session only while no `CLAUDE.md`,
 `.claude/CLAUDE.md` or `CLAUDE.local.md` exists, so the repository has none; the audit
