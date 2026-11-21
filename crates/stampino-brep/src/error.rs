@@ -91,7 +91,9 @@ pub enum BrepError {
         /// What the polygon does.
         problem: ProfileProblem,
     },
-    /// arris refused the node's solid: its geometry, its assembly, or its fast check.
+    /// arris refused the node's solid: its geometry, its assembly, or its fast check. An
+    /// intersection of solids with nothing in common reaches it; a solid stampino assembles
+    /// failing the fast check is a defect's, stampino's or arris's (ADR-0043).
     #[error("node {node}: arris refused its solid: {message}")]
     Kernel {
         /// The node.

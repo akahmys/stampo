@@ -27,7 +27,9 @@ pub enum EvalError {
         /// The node.
         node: NodeId,
     },
-    /// A grid holds a tile larger than a leaf, which Booleans do not take.
+    /// A grid holds a tile larger than a leaf, which Booleans do not take. No input reaches
+    /// it: Booleans join only the grids evaluation makes, whose every tile is added at a
+    /// leaf's level (`layers.rs`'s `apply`), so it is a defect's guard (ADR-0043).
     #[error("a tile at level {level:?} at {origin:?}: Booleans take leaf-sized tiles only")]
     UnsupportedTile {
         /// The tile's level.
@@ -133,7 +135,10 @@ pub enum EvalError {
         expected: Kind,
     },
     /// An SDF's grid and its sources' no longer match leaf for leaf, or one operand of a
-    /// union keeps sources and the other not.
+    /// union keeps sources and the other not. Within evaluation no input reaches it, the two
+    /// grids taking the same edits (`Layers::edit`) and every operand keeping sources or
+    /// none alike, so it is a defect's guard there (ADR-0043); a [`Sourced`](crate::Sourced)
+    /// whose public `sdf` is replaced by another reaches it from [`Sourced::source_at`](crate::Sourced::source_at).
     #[error("an SDF's grid and its sources' grid no longer match")]
     SourcesApart,
     /// A mesh outgrows `u32` indices, or reaches past brodo's coordinates.
@@ -152,7 +157,8 @@ pub enum EvalError {
     #[error(transparent)]
     Tree(#[from] TreeError),
     /// At a crossing, neither the gradient nor the face's own normal points from the
-    /// inside end of the edge to the outside end (ADR-0020).
+    /// inside end of the edge to the outside end (ADR-0020). No input known reaches it, nor
+    /// is one shown not to; it was reached once by a defect since fixed (2026-11-12).
     #[error("node {node}: no normal at the crossing on axis {axis} from {at:?}")]
     NoNormal {
         /// The node whose face decides the crossing.
@@ -162,7 +168,10 @@ pub enum EvalError {
         /// The edge's axis.
         axis: usize,
     },
-    /// brodo refused the Hermite data made: a rule it breaks, where, and brodo's words.
+    /// brodo refused the Hermite data made: a rule it breaks, where, and brodo's words. No
+    /// input reaches it: each crossing's fraction is a bisection's, within its edge, and its
+    /// normal a unit vector pointing along the edge's change of sign, so it is a defect's
+    /// guard (ADR-0043).
     #[error("brodo refused the Hermite data: {reason}")]
     HermiteRefused {
         /// The format's rule broken, if that is why.

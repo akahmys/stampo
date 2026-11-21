@@ -8,7 +8,7 @@
 use std::error::Error;
 use std::time::{Duration, Instant};
 
-use stampino::{EvalError, Settings, Unit, evaluate};
+use stampino::{EvalError, Settings, Unit, evaluate, evaluate_with_sources};
 use stampino_param::primitives::cuboid;
 use stampino_param::{
     CircularPattern, Cylinder, Difference, Graph, Node, NodeId, Requirement, Transform, Union,
@@ -37,6 +37,20 @@ fn a_cylinder_takes_its_216_regions_and_no_fewer() -> Result<(), BoxError> {
     assert!(
         matches!(refused, Err(EvalError::OverBudget { node, regions: 216, most: 215 }) if node == root),
         "{refused:?}"
+    );
+    Ok(())
+}
+
+/// Evaluating with sources counts the same budget, the same regions (ARCHITECTURE.md §7).
+#[test]
+fn a_cylinder_with_its_sources_takes_its_216_regions_and_no_fewer() -> Result<(), BoxError> {
+    let (graph, root) = cylinder(10.0)?;
+    evaluate_with_sources(&graph, root, &settings(216)?)?;
+    let refused = evaluate_with_sources(&graph, root, &settings(215)?);
+    assert!(
+        matches!(refused, Err(EvalError::OverBudget { node, regions: 216, most: 215 }) if node == root),
+        "{:?}",
+        refused.err()
     );
     Ok(())
 }

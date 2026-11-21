@@ -404,6 +404,24 @@ fn other_nodes_are_refused_by_name() {
     assert_eq!(refused, BrepError::Unsupported { node: difference });
 }
 
+/// A transform within a difference's or an intersection's operands is refused, naming the
+/// difference or the intersection, though a transform of the same cylinder alone is built.
+#[test]
+fn a_transform_cut_from_or_kept_in_is_refused() {
+    let mut graph = Graph::new();
+    let outer = graph.add(Node::Cylinder(Cylinder::new(2.0, 0.0, 2.0))).unwrap();
+    let inner = graph.add(Node::Cylinder(Cylinder::new(1.0, -1.0, 3.0))).unwrap();
+    let moved = Transform::new(inner).moved([0.5, 0.0, 0.0]);
+    let moved = graph.add(Node::Transform(moved)).unwrap();
+    brep(&graph, moved, Unit::Millimetre).unwrap_or_else(|e| panic!("refused: {e}"));
+    let difference = graph.add(Node::Difference(Difference::new(outer, moved))).unwrap();
+    let refused = brep(&graph, difference, Unit::Millimetre).unwrap_err();
+    assert_eq!(refused, BrepError::Unsupported { node: difference }, "the difference");
+    let common = graph.add(Node::Intersection(Intersection::new(moved, outer))).unwrap();
+    let refused = brep(&graph, common, Unit::Millimetre).unwrap_err();
+    assert_eq!(refused, BrepError::Unsupported { node: common }, "the intersection");
+}
+
 /// The signed volume a triangulation encloses, ⅙ Σ a · (b × c) over its triangles: positive
 /// when its faces point out.
 fn signed_volume(mesh: &Mesh) -> f64 {
@@ -628,7 +646,7 @@ fn a_revolution_leaving_the_axis_at_an_apex_is_a_cone() {
 }
 
 /// A profile no B-rep is built from is refused, named, with what it does: a revolution's
-/// meeting the axis at a lone vertex, and a curve crossing itself, a cubic figure of eight,
+/// meeting the axis at a lone vertex, or along two runs of edges, and a curve crossing itself, a cubic figure of eight,
 /// refused where its turn is taken and naming the curve; a polygon crossing itself is
 /// refused when its node is added (`stampino-param`'s tests).
 /// The refusal is compared whole, so that one built instead fails at the comparison too.
@@ -643,6 +661,19 @@ fn a_profile_with_no_b_rep_is_refused_by_name() {
     let pinched = vec![[0.0, 0.0], [1.0, -1.0], [1.0, 1.0]];
     let (node, error) = refused(Node::Revolution(Revolution::new(pinched)));
     assert_eq!(error, profile(node, ProfileProblem::Touch));
+    // Along the axis from z = 0 to 1 and from 2 to 3, a notch between them.
+    let notched = vec![
+        [0.0, 0.0],
+        [2.0, 0.0],
+        [2.0, 3.0],
+        [0.0, 3.0],
+        [0.0, 2.0],
+        [1.0, 2.0],
+        [1.0, 1.0],
+        [0.0, 1.0],
+    ];
+    let (node, error) = refused(Node::Revolution(Revolution::new(notched)));
+    assert_eq!(error, profile(node, ProfileProblem::Touch), "two runs along the axis");
     let (curve, _) = refused(Node::Curve(figure_of_eight()));
     let (_, error) = refused(Node::Extrusion(Extrusion::of(Profile::Curve(curve), 0.0, 1.0)));
     assert_eq!(error, Some(BrepError::Eval(EvalError::Crossing { node: curve })));

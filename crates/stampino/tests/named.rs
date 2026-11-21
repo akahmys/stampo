@@ -13,7 +13,7 @@ use std::collections::BTreeSet;
 use std::error::Error;
 
 use brodo::frozen::freeze;
-use stampino::{Sdf, Settings, Unit, evaluate, named_mesh, surface_nets, write_stl};
+use stampino::{Sdf, Settings, Unit, evaluate, faces_at, named_mesh, surface_nets, write_stl};
 use stampino_param::primitives::cuboid;
 use stampino_param::{Blend, BlendOperation, Graph, Node, NodeId, Shell, Transform};
 
@@ -124,8 +124,8 @@ fn chained(transforms: usize) -> Result<(Graph, NodeId, usize), BoxError> {
 }
 
 /// A path of `MAX_PATH` bytes or fewer names its faces, one transform more past it is
-/// refused before any name is made, by the faces' names, Hermite data and a named mesh
-/// alike (ADR-0043); the SDF alone, which names nothing, is made.
+/// refused before any name is made, by the faces' names, Hermite data, a named mesh and
+/// the faces at points alike (ADR-0043); the SDF alone, which names nothing, is made.
 #[test]
 fn a_path_past_the_most_bytes_is_refused() -> Result<(), BoxError> {
     let mut n = 1;
@@ -144,6 +144,8 @@ fn a_path_past_the_most_bytes_is_refused() -> Result<(), BoxError> {
     assert!(hermite.as_ref().is_some_and(refused), "Hermite data: {hermite:?}");
     let mesh = named_mesh(&graph, root, &settings(false)?).err();
     assert!(mesh.as_ref().is_some_and(refused), "named mesh: {mesh:?}");
+    let at = faces_at(&graph, root, &settings(false)?, &[[5.0, 5.0, 10.0]]).err();
+    assert!(at.as_ref().is_some_and(refused), "faces at points: {at:?}");
     evaluate(&graph, root, &settings(false)?)?;
     Ok(())
 }

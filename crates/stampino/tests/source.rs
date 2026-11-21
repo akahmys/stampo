@@ -11,7 +11,7 @@ use std::f64::consts::TAU;
 
 use brodo::frozen::freeze;
 use brodo::topology::Location;
-use stampino::{Settings, Source, Sourced, Unit, evaluate, evaluate_with_sources};
+use stampino::{EvalError, Settings, Source, Sourced, Unit, evaluate, evaluate_with_sources};
 use stampino_param::{CircularPattern, Cylinder, Extrusion, Graph, Node, NodeId, Union};
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -166,5 +166,27 @@ fn sources_are_the_same_at_any_thread_count() -> Result<(), BoxError> {
         })
     };
     assert_eq!(sources(1)?, sources(8)?);
+    Ok(())
+}
+
+/// An SDF put in a `Sourced` in place of the one its sources were made with leaves a voxel
+/// within its band whose sources name nothing: `SourcesApart`, not a source. The voxel
+/// (8, 0, 0) lies 3 mm from the cylinder of radius 1, past its band of 1.5 mm, and is
+/// within the band of the cylinder of radius 4.
+#[test]
+fn an_sdf_not_its_sources_is_refused() -> Result<(), BoxError> {
+    let mut graph = Graph::new();
+    let small = graph.add(Node::Cylinder(Cylinder::new(1.0, -1.0, 1.0)))?;
+    let large = graph.add(Node::Cylinder(Cylinder::new(4.0, -1.0, 1.0)))?;
+    let mut sourced = evaluate_with_sources(&graph, small, &settings()?)?;
+    let v = [8, 0, 0];
+    assert_eq!(sourced.source_at(v)?, Source::Beyond);
+    sourced.sdf = evaluate(&graph, large, &settings()?)?;
+    let value = sourced.sdf.grid.value_at(v)?;
+    assert!(value.abs() < 1.0, "the voxel lies {value} from the large cylinder");
+    let refused = sourced.source_at(v);
+    assert!(matches!(refused, Err(EvalError::SourcesApart)), "{refused:?}");
+    let placed = sourced.placement_at(v);
+    assert!(matches!(placed, Err(EvalError::SourcesApart)), "{placed:?}");
     Ok(())
 }

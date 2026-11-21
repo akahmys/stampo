@@ -115,6 +115,29 @@ fn a_shell_is_sdf_only() -> Result<(), BoxError> {
     Ok(())
 }
 
+/// A TPMS's period and thickness are each finite and positive, as their values come to.
+#[test]
+fn a_tpms_s_period_and_thickness_are_finite_and_positive() -> Result<(), BoxError> {
+    let mut graph = Graph::new();
+    let body = cylinder(&mut graph)?;
+    for (bad, wanted) in [
+        (0.0, Requirement::Positive),
+        (-1.0, Requirement::Positive),
+        (f64::NAN, Requirement::Finite),
+        (f64::INFINITY, Requirement::Finite),
+    ] {
+        for (parameter, period, thickness) in [("period", bad, 1.0), ("thickness", 10.0, bad)] {
+            let added = graph.add(Node::Tpms(Tpms::new(TpmsKind::Gyroid, body, period, thickness)));
+            assert!(
+                matches!(added, Err(GraphError::InvalidParameter { parameter: p, requirement, .. }) if p == parameter && requirement == wanted),
+                "{parameter} {bad}: {added:?}"
+            );
+        }
+    }
+    graph.add(Node::Tpms(Tpms::new(TpmsKind::Gyroid, body, 1e-9, 1e-9)))?;
+    Ok(())
+}
+
 /// A shell's thickness is finite and positive, as its value comes to.
 #[test]
 fn a_shell_s_thickness_is_finite_and_positive() -> Result<(), BoxError> {

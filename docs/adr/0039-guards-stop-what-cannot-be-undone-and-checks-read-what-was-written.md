@@ -199,7 +199,8 @@ The owner's working agreement, that files are edited by the Write and Edit tools
     check that bounds it; each documented default asserted by a test. The first group
     took out or reworded the register's eleven rows marked absent and corrected three
     more: `thiserror` unstated twice, and that a face's name does not say its composite,
-    false since names became paths.
+    false since names became paths. The second brought six errors about in tests, 7
+    breaks, and documented four as a defect's guards in ADR-0043.
   - D3's version stage, its fuzz round (2026-11-20), the owner approving the plan:
     `verify_compliance.sh --version` runs `fuzz.py`, every target 900 s by TESTING.md
     §3's command, then `fuzz/accepted` on its corpus, failing on an exit other than 0, an

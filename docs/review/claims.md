@@ -42,7 +42,8 @@ and `HermiteRefused`; a transform inside a difference's or an intersection's ope
 refused as `Unsupported` (470), and a revolution meeting the axis along two runs (499),
 each tested only by another route or not at all; `faces_at` refusing `PathTooLong`
 (CHANGELOG.md:19); `evaluate_with_sources`'s budget (573); a TPMS's period and thickness
-refused when not finite and positive (208).
+refused when not finite and positive (208). Group 2 (2026-11-22) brought six about in a
+test and documented four as a defect's guards; `NoNormal` stays held by none.
 
 **Public values no test states**: `ReadLimits::DEFAULT`'s nodes, profile vertices and
 pattern copies (277–278); `stampino_brep::ReadLimits::DEFAULT`, 64 MiB, 2¹⁶ faces, 2²²
@@ -139,7 +140,7 @@ millimetres (311).
 | 199–203 | Circular and linear patterns; a grid; the reader's copies limit | graph.rs, pattern.rs, linear.rs, canonical.rs | checks | zero step and count untested |
 | 204–206 | Primitives add extrusions and revolutions | primitives.rs, sphere.rs | checks | |
 | 207–210 | TPMS: kinds, max(solid, sheet), SDF-only, Hermite data | tpms.rs, represent.rs | checks | |
-| 208 | A TPMS's period and thickness finite and positive | — | none | no refusal tested |
+| 208 | A TPMS's period and thickness finite and positive | represent.rs `a_tpms_s_period_and_thickness_are_finite_and_positive` | checks | group 2 |
 | 212–216 | Instances placed at G·Rz(α); copies' angles; a transform's operand; k·step | transform.rs, linear.rs, pattern.rs | checks | |
 | 218–220 | At most 2²⁰ placements; a transformed sheet refused | transform.rs, linear.rs | checks | |
 | 221 | Copies taken one at a time against the budget | budget.rs `a_pattern_of_many_copies_is_refused_holding_little` | checks | |
@@ -183,7 +184,7 @@ millimetres (311).
 | 304 | Booleans per leaf; difference's and intersection's tiles and leaves | union.rs, difference.rs, intersection.rs | checks | |
 | 304 | A union's tiles made and split | union.rs | touches | an unsplit tile gives the same values |
 | 304 | A voxel's source decides, the first on a tie | source.rs, intersection.rs, difference.rs | checks | |
-| 304 | A tile larger than a leaf is an error naming it | — | none | `UnsupportedTile` never brought about |
+| 304 | A tile larger than a leaf is an error naming it | — | corrected | no input reaches it, every tile added at a leaf's level; documented as a defect's guard, group 2 |
 | 304 | Blends: radius, rolling ball, its band, budget, narrowing, sources, no B-rep | blend.rs, band.rs, represent.rs, hermite_blend.rs | checks | |
 | 304 | A blend computed in f64; it differs only within r | blend.rs | touches | |
 | 304 | No Lipschitz constant for a blend | — | scope | a stated non-property |
@@ -207,7 +208,7 @@ millimetres (311).
 | 319–330 | Sources: beside the SDF, recorded at each min/max, the same SDF, by instance and turn, placement, `Beyond`, ties | source.rs, difference.rs, intersection.rs, transform.rs | checks | a scaled placement untested |
 | 331 | brodo's `Grid` holds one field | — | scope | brodo's, not read |
 | 332 | Sources a u32 grid edited alike | source.rs | touches | |
-| 333 | A mismatch is `SourcesApart` | — | none | never brought about |
+| 333 | A mismatch is `SourcesApart` | source.rs `an_sdf_not_its_sources_is_refused` | checks | a `Sourced` given another SDF, group 2; within evaluation a defect's guard |
 | 334 | Sources double the edits | — | none | |
 | 339–340 | Shown through brodo's PNG or VTK, STL and STEP; no viewer | impeller.rs, mesh.rs, acceptance.rs | touches | VTK untested |
 
@@ -228,7 +229,7 @@ millimetres (311).
 | 367 | Taken at the bracket's middle | hermite.rs | touches | |
 | 369–370 | The normal: the chosen term's gradient by dual numbers, a unit within 10⁻⁶ | point.rs, hermite.rs, sphere.rs | checks | |
 | 370–372 | The face's normal as fallback; at a vertex the edges' sum | hermite.rs | touches | |
-| 373 | No candidate: `NoNormal` | — | none | never brought about |
+| 373 | No candidate: `NoNormal` | — | none | reached by no input known, not shown unreachable, so documented, group 2 |
 | 373 | A closed curve's normal at its nearest point | hermite.rs, sphere.rs | checks | |
 | 377–379 | Thickenings, scrolls and their blends by central differences | hermite.rs, hermite_blend.rs | checks | |
 | 378 | Steps of 10⁻³ voxel, else 10⁻² | — | none | |
@@ -245,14 +246,14 @@ millimetres (311).
 | 416 | Only faces crossed get groups | hermite.rs | checks | |
 | 417 | The same at any thread count | hermite.rs, tpms.rs | checks | |
 | 417 | brodo checks the set | hermite.rs | touches | |
-| 418 | brodo's refusal is `HermiteRefused` | — | none | never brought about |
+| 418 | brodo's refusal is `HermiteRefused` | — | corrected | no input reaches it; documented as a defect's guard, group 2 |
 
 ## ARCHITECTURE.md §6 B-rep and STEP
 
 | Where | Claim | Held by | Strength | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | 422–423 | Built and written by arris; vertices, edges, faces, pcurves | write.rs `the_step_text_is_an_exchange_structure`, `each_pcurve_lies_where_its_edge_runs` | checks | |
-| 424 | Each solid passes arris's fast check, else `Kernel` | write.rs | touches | no refusal brought about |
+| 424 | Each solid passes arris's fast check, else `Kernel` | write.rs `solids_apart_have_no_b_rep_in_common` | corrected | `Kernel` brought about by arris's Boolean; its fast check on a solid stampino assembled documented as a defect's guard, group 2 |
 | 425–432 | Full check in tests; sweeps' planes, cylinders, cones; faces per edge and span; fitted faces; pcurves exact | write.rs, fit.rs, occt.rs | checks | blade, scroll, torus too slow for the full check |
 | 430 | No fitted face folds at a corner | write.rs | touches | |
 | 433 | A plane's tolerance twice its farthest point | — | none | |
@@ -262,7 +263,7 @@ millimetres (311).
 | 449–453 | Solids are the instances reached, placed; each once; ordered | write.rs | checks | ordering by general part untested |
 | 453–459 | At most 1024 instances, 2²⁰ points, 2¹⁶ faces, counted first | write.rs, lib.rs unit test | checks | |
 | 461–469 | Replayed elimination; copies turned bit for bit; scaled; mirrored; names carried | interpolate.rs, write.rs, occt.rs, names.rs | checks | |
-| 470 | A transform within a difference's operands is `Unsupported` | — | none | tested with a union operand alone |
+| 470 | A transform within a difference's operands is `Unsupported` | write.rs `a_transform_cut_from_or_kept_in_is_refused` | checks | group 2 |
 | 471 | A name does not say its composite | write.rs `a_composite_is_its_root` | corrected | false, taken out, group 1: the path names it, as the test asserts |
 | 472–473 | The same bytes; FILE_NAME the hash at 1970 | write.rs | checks | |
 | 474–476 | A thickening's 42 patches, six a corner; a cylinder's three faces | write.rs | checks | |
@@ -273,7 +274,7 @@ millimetres (311).
 | 489 | At least a point every π/64 and five a piece | write.rs | touches | |
 | 491 | A scroll's face order | write.rs | touches | sets held, order not |
 | 498 | A lone vertex on the axis refused | write.rs | checks | |
-| 499 | Two runs along the axis refused | — | none | |
+| 499 | Two runs along the axis refused | write.rs `a_profile_with_no_b_rep_is_refused_by_name` | checks | group 2 |
 | 501–505 | A scroll near the axis, scaled to nothing, or not closing refused; the Bernstein bound | write.rs, clear.rs | checks | the 52 halvings untested |
 | 506–511 | Differences and intersections: one solid, names kept, operands refused by name | write.rs | checks | |
 | 514 | Nothing in common refused as `Kernel` | write.rs `solids_apart_have_no_b_rep_in_common` | checks | touching faces untested |
@@ -301,7 +302,7 @@ millimetres (311).
 | 570 | A GridView file | acceptance.rs | touches | brodo's writer |
 | 573 | `evaluate` gives a `Sdf`; units; voxel to corner; budget 2²², at most 2³² − 1, counted first, once a path; joins' budget | interface.rs, unit.rs, budget.rs | checks | |
 | 573 | The free pair `sdf.version` | interface.rs `the_metadata_carries_the_graphs_hash_and_format` | corrected | reworded to `brodo.sdf.version`, which the test asserts, group 1 |
-| 573 | `evaluate_with_sources` counts the budget alike | — | none | |
+| 573 | `evaluate_with_sources` counts the budget alike | budget.rs `a_cylinder_with_its_sources_takes_its_216_regions_and_no_fewer` | checks | group 2 |
 | 573 | `stampino` re-exports brodo | — | none | |
 | 574 | A failure names the node; brodo's refusals name none | laws.rs, budget.rs | checks | |
 | 582–587 | \|∇φ\| ≈ 1; φ = 0 on analytic shapes; Booleans, blends, shells by closed forms; determinism; golden images; thin walls; SDF-only refused at compile time | cylinder.rs, sphere.rs, primitives.rs, union.rs, blend.rs, shell.rs, determinism.rs, impeller.rs, thickness.rs, the `compile_fail` doctest | checks | \|∇φ\| on the cylinder alone |
@@ -323,7 +324,7 @@ millimetres (311).
 | 3 | Each break listed under its version | — | scope | |
 | 11–16 | 0.7.0: STEP face names are the SDF's; pieces share; encoded | write.rs, names.rs, acceptance_m4b.rs | checks | |
 | 17–18, 21 | `MAX_PATH`; Hermite data, the named mesh, `FaceNames`, `brep` refuse; the SDF made | named.rs, hermite.rs, write.rs | checks | the value 1024 unasserted |
-| 19 | `faces_at` refuses `PathTooLong` | — | none | |
+| 19 | `faces_at` refuses `PathTooLong` | named.rs `a_path_past_the_most_bytes_is_refused` | checks | group 2 |
 | 25–26 | 0.6.0: `through`, `InterpolationError`, `MAX_POINTS` | curve.rs, law.rs | checks | |
 | 26 | 0.6.0 changes no output | impeller.rs | touches | |
 | 32–40 | 0.5.0: Blend, Shell, the format 3, nested shells, Hermite groups of fillets and inner surfaces | blend.rs, shell.rs, canonical.rs, nested_shells.rs, hermite_blend.rs, hermite_shell.rs | checks | |

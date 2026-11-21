@@ -55,6 +55,17 @@ stopped past 60 s or 4 GB: the probe runner had timed itself (2026-11-18); its c
   the reader's limits, where the golden parts' longest name is 57 bytes; a chain of
   100 000 is refused in 0.17 s (`xtask boundary n1`).
 
+**Errors no input reaches** (the whole review's register, 2026-11-22, the owner approving
+that such an error is kept and named rather than removed): `EvalError::UnsupportedTile`,
+evaluation's every tile added at a leaf's level; `EvalError::SourcesApart` within
+evaluation, its two grids edited alike, a `Sourced` given another SDF reaching it, as a
+test shows; `EvalError::HermiteRefused`, each crossing's fraction a bisection's and its
+normal a unit vector along the edge's change of sign; `BrepError::Kernel` from arris's
+fast check on a solid stampino assembled. Each is a defect's guard, its documentation
+naming what keeps input from it. `EvalError::NoNormal` is reached by no input known and
+not shown unreachable: a defect reached it once (2026-11-12), and a blend's operands tied
+at its radius may (ROADMAP.md).
+
 **Recorded, not prevented:** a graph carries no unit (ADR-0019); a large Lipschitz constant
 makes every region a leaf, within the budget; `ReadLimits` and the reader's program are the
 caller's; the scratch directory's name is foreseeable; a pattern's angle is not reduced by
