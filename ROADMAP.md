@@ -9,12 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the register's fourth group (2026-11-22), claims tests touched without
-  failing: five now fail when false (a union's operands kept in order, an STL in the
-  settings' unit, a union's leaves both operands', an extrusion's faces bottom, sides, top
-  and a scroll's sides, start, end, names and geometry in order), each by a break; fifteen
-  rows with nothing of stampino's to test moved to scope; eighteen left to the code's
-  reading. Next, a short retrospective, then behaviours stated without a test.
+- **Done**: the retrospective after the register's four groups (2026-11-22): of six
+  things that happened, `break_once.py` shows a mismatch's `left:` value (ADR-0041), the
+  owner deciding; plans' miscounted figures need no rule, PLANNING.md §5 already asking a
+  figure's command; the rest the gate caught, review settles, or the review's documents
+  take. No code changed since 0.7.0 but five errors' documentation. Next, the register's
+  fifth group, behaviours stated without a test.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5), each
   unit's plan approved by the owner before it starts (the owner, 2026-11-18). Next, M4b
@@ -33,7 +33,9 @@ History is in git.
   spike and an ADR (the owner, 2026-11-21); the 37 pairings of an
   operand node, a kind of field and an output that no test checks (`docs/templates/plan.md`
   item 10, ADR-0023); the TPMS's foot and the shell's, one search behaving two ways; the test
-  helpers written in several suites; the search along a curve not converging for knots of 6 × 10⁵ and
+  helpers written in several suites; the present-tense documents and the code citing a
+  superseded ADR, ARCHITECTURE.md ADR-0024 five times, each kept for its measurements or
+  moved to its successor (2026-11-22); the search along a curve not converging for knots of 6 × 10⁵ and
   past, `NotConverged` (ADR-0012, amended 2026-11-12); a blend's operands tied at its radius,
   whose gradient 0 · NaN poisons (ADR-0020, amended 2026-11-13); more points across a
   blade's quarter, its corners fitted 5.69 × 10⁻⁴ off at a skew of 0.906 (ADR-0030,
@@ -45,13 +47,16 @@ History is in git.
   the same by a test and any change of time or memory measured; if not, its note says why
   and what brodo lacks goes to the owner as a general request (the owner, 2026-11-18).
   The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-11-21, its tags, remote `HEAD` and crates.io): 1.4.0 from
+- **brodo** (checked 2026-11-22, its tags, remote `HEAD` and crates.io): 1.4.0 from
   crates.io (published 2026-11-18, the latest, none yanked), `brodo = "1"`, Cargo.lock
   holding it, raised from 1.2.0 at the owner's word (2026-11-18); its tag v1.4.0, commit
   `f0a9c44`, the crate's `src` the tag's `crates/brodo/src` (`diff -r`). Its remote `HEAD`,
   `c1fff5f` (2026-11-19), adds to the tag four commits of documents only, P13 closed, P14
   set and B-031 (a field's frames over time in one file) decided not now, none bearing on
-  stampino.
+  stampino. Its remote `HEAD` since, `9dd0cdc` (2026-11-21), unreleased: a node's child
+  found by a table of counts, random access in less than half its time and an upper node
+  1 KiB larger (issue 19), which a release would bring to stampino's lookups unadapted;
+  colino's signs found for the band's leaves alone (issue 18); two records.
   1.1.0 to 1.4.0 add without breaking, no format version changing (their CHANGELOG).
   Reached by what stampino calls, its tests passing unchanged: `cache.rs`'s writing put
   in one function for `cache::Writer`, and `topology.rs`'s remap rebuilt for
@@ -99,7 +104,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
