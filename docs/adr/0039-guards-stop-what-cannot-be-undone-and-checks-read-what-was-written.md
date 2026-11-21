@@ -192,6 +192,14 @@ The owner's working agreement, that files are edited by the Write and Edit tools
   - The whole review's register of claims (2026-11-22), the owner approving its place:
     `docs/review/claims.md`, in AGENTS.md's table while the review lasts and removed
     when it closes, its findings landing as tests, document changes and ADRs.
+  - The register's findings in five groups (2026-11-22), the owner approving the order
+    and four decisions as proposed: features not built taken out of ARCHITECTURE.md, which
+    points to ROADMAP.md §2 for them; a claim the code does not meet reworded to what it
+    does rather than built; an error no input reaches kept, named as an invariant with the
+    check that bounds it; each documented default asserted by a test. The first group
+    took out or reworded the register's eleven rows marked absent and corrected three
+    more: `thiserror` unstated twice, and that a face's name does not say its composite,
+    false since names became paths.
   - D3's version stage, its fuzz round (2026-11-20), the owner approving the plan:
     `verify_compliance.sh --version` runs `fuzz.py`, every target 900 s by TESTING.md
     §3's command, then `fuzz/accepted` on its corpus, failing on an exit other than 0, an

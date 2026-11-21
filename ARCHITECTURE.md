@@ -34,8 +34,8 @@ data for making the part: a mesh, and a B-rep.
 | Crate | Contents | May depend on |
 | :--- | :--- | :--- |
 | `stampino-param` | Shape graphs: node definitions, canonicalization and serialization, representability flags, templates (§4) | nothing but `serde`, `serde_json`, `sha2` and `thiserror` |
-| `stampino` | Evaluating shape graphs: SDFs, Booleans, meshing, slicing, geometric measurements for making, the source-node field (§5) | `stampino-param`, brodo |
-| `stampino-brep` | Shape graph → B-rep → STEP, and STEP → its triangulation grouped by face (§6) | `stampino-param`, `stampino`, whose evaluators give the shapes' points, and arris (ADR-0030); OpenCASCADE run as a program, not linked |
+| `stampino` | Evaluating shape graphs: SDFs, Booleans, meshing, geometric measurements for making, the source-node field (§5) | `stampino-param`, brodo and `thiserror` |
+| `stampino-brep` | Shape graph → B-rep → STEP, and STEP → its triangulation grouped by face (§6) | `stampino-param`, `stampino`, whose evaluators give the shapes' points, arris (ADR-0030) and `thiserror`; OpenCASCADE run as a program, not linked |
 
 The dependency order between crates is CODING.md Rule 11, listed in
 `scripts/audit/project.py`.
@@ -81,11 +81,13 @@ A shape is a declarative graph of nodes, all of them generic (ADR-0012).
 | Scalars and parameters | design variables, constants, expressions in a small language: arithmetic and basic functions (ADR-0027) |
 | Curves | B-splines, Béziers, arcs, polylines |
 | Distributions (laws) | a value along a curve's parameter: thickness, angle |
-| Frames and maps | cylindrical coordinates, the conformal map from meridional coordinates (m', θ) to 3D, local frames |
-| Surfaces | sweeps, lofts, surfaces of revolution, mapped surfaces |
-| Solids | thickening a surface, solids of revolution, extrusions, CSG |
+| Frames and maps | cylindrical coordinates, the conformal map from meridional coordinates (m', θ) to 3D, curves carried by it into space |
+| Surfaces | the ruled surface between two paths |
+| Solids | cylinders, thickening a surface, solids of revolution, extrusions, scrolls (a plane profile swept about z), CSG, transforms |
 | Patterns | circular (blade count), linear |
-| SDF-only | TPMS, blends, shells, lattices, arbitrary implicit functions |
+| SDF-only | TPMS, blends, shells |
+
+The kinds not built yet are ROADMAP.md §2's.
 
 The node kinds are one closed `enum Node`, so that a new kind breaks every `match` that
 does not handle it (CODING.md Rule 7). A `Graph` holds its nodes in one `Vec`, appended
@@ -283,15 +285,13 @@ so that its hash is stable (ADR-0014). The serialized graph is input stampino di
 ### 4.5 Differentiability
 
 Evaluators are generic over the scalar type (`T: Scalar`, stampino's own trait, holding only
-the operations evaluators use). Given dual numbers, forward-mode
-automatic differentiation yields the shape sensitivity ∂φ/∂p with respect to a parameter,
-which converts an adjoint sensitivity (a normal velocity) into a gradient in the design
-parameters (ADR-0015).
+the operations evaluators use); the dual number they are given takes ∂/∂x, ∂/∂y and ∂/∂z
+alone. The shape sensitivity ∂φ/∂p with respect to a design parameter is M8's
+(ROADMAP.md §2, ADR-0015).
 
 ### 4.6 Scripts
 
-An embedded script (`rhai`) is an escape hatch (Q5). A graph that uses one is excluded from
-caching, comparison and differentiation.
+A graph holds no script; whether and when an embedded one arrives is Q5 (ROADMAP.md §4).
 
 ## 5. Evaluation (`stampino`)
 
@@ -304,15 +304,11 @@ caching, comparison and differentiation.
 | Booleans | min / max per leaf; the operation consumes its first operand and joins the other's leaves and tiles into it. A union makes a leaf where the first holds the background, splits its tile where the other has a leaf, and makes a tile where it holds the background. A difference, max(a, −b), leaves the first's background as it is, splits its tile where the other has a leaf, and leaves to the background a tile of it where the other has a tile (split, then the leaf removed). An intersection, max(a, b), leaves to the background a leaf or a tile of the first where the other holds the background, every value being clamped to the background's, splits its tile where the other has a leaf, and keeps it where the other has a tile. A voxel's source is the operand whose value decides it, the first on a tie. Operands hold leaves and leaf-sized tiles only; a larger tile is a typed error naming it. A blend (`Blend`) is a union, a difference or an intersection joined by the rolling ball of a radius r, finite and positive: the union max(r, min(a, b)) − \|(max(r − a, 0), max(r − b, 0))\|, the difference and the intersection of negated values the same, each computed in f64 from the operands' `f32` and clamped to the band; its topology and sources are its hard Boolean's. It differs from the hard Boolean only where both operands lie within r, so clamping commutes with it at any band of at least r: a graph holding blends is evaluated at a band of max(band, ⌈r·s/h⌉ for each blend placed at scale s), counted against the budget, and narrowed to the band at the root, every value clamped and a leaf holding no voxel within it made a tile or left to the background. No region is classified by a blend's value at its centre, so no Lipschitz constant is declared for it (ADR-0035). A blend has no B-rep (§4.3); its Hermite data is §5.4's |
 | Shells | a shell (`Shell`) hollows a solid to a closed wall of a thickness t, finite and positive, scaled with its placement: outside the solid its value is the solid's φ, inside max(d, −d − t), d the signed distance to the solid's zero set as `surface_nets` meshes it (`offset`'s search), so that the wall is t thick where φ is no distance inside, a union's seam among them, within about 0.35 of a voxel where the mesh cuts a sharp edge. The regions within t and the band of the solid's leaves are made leaves, its tiles farther in, split and removed, are the cavity, and a leaf holding no voxel within the band is made a tile or left to the background. Its source is the solid's where d ≥ −t/2, its own past it; its inner surface's regions are counted against the budget as the box of the shapes the solid reaches; it has no openings and no B-rep (§4.3), and its Hermite data is §5.4's (ADR-0036, amended). At most `Shell::MOST_NESTED`, 16, shells lie along one path through a graph, an operand reached twice counted once; `Graph::add`, and so `read`, refuses a node past it as `GraphError::NestedShells` (ADR-0024, amended 2026-11-18) |
 | Offset and smoothing | `offset(&sdf, r, max_regions)`, on an SDF, not a node: its values are the distance to the input's zero set less r, clamped to the band. Within the input's band that distance is φ as evaluated; past it, the distance to the zero set's `surface_nets` mesh, the nearest of its triangles binned in cubes of a leaf, signed by φ. First every leaf-sized region within \|r\| and the band of a leaf is made a leaf, the background's for r > 0, the tiles' for r < 0; last, a leaf holding no voxel within the band is made a tile inside or left to the background. The result keeps no graph hash and no Hermite data. Where the offset joins or parts surfaces, its values are not its own distance; so `closing` (r, then −r) and `opening` (−r, then r) take every value of the second offset from the first's mesh. Evaluation and the Booleans redistance nothing (ADR-0032) |
-| Implicit functions and lattices | rasterized into the narrow band; a TPMS sheet of thickness T is the distance to the `surface_nets` mesh of its field's zero set, less T/2 (ADR-0033): the field scaled by k√3 is rasterized with a leaf at every leaf-sized region of the box of its solid's regions grown by the band, T/2 and a leaf, meshed, and the sheet valued by the mesh's distance at each of the solid's leaves and tiles, then taken as the larger with the solid's; the box is counted against the budget before anything is allocated, from the boxes of the shapes the solid reaches; a lattice's beams are binned per leaf first, then processed leaf by leaf |
+| TPMS | rasterized into the narrow band; a TPMS sheet of thickness T is the distance to the `surface_nets` mesh of its field's zero set, less T/2 (ADR-0033): the field scaled by k√3 is rasterized with a leaf at every leaf-sized region of the box of its solid's regions grown by the band, T/2 and a leaf, meshed, and the sheet valued by the mesh's distance at each of the solid's leaves and tiles, then taken as the larger with the solid's; the box is counted against the budget before anything is allocated, from the boxes of the shapes the solid reaches |
 | Parametric surface → SDF | the closest point found numerically, then the thickness distribution applied |
 | SDF → mesh | Surface Nets (`surface_nets`): a vertex in each cell of eight voxel centres where φ changes sign, the mean of its edges' linear crossings; a quad of the four cells around each edge where φ changes sign, counter-clockwise seen from outside. Only cells whose lowest corner is in a leaf are looked at, since φ keeps its sign over any cell a tile or the background touches. Serial; Dual Contouring with a QEF replaces it in M3 (ROADMAP.md) |
-| Slicing | contours of a cross-section on any axis, written in the CLI format |
 | Mesh output | binary STL (`write_stl`), meshed from the SDF: a fixed header not beginning `solid`, unit normals, coordinates in the settings' unit, which STL does not carry. A mesh named by faces (`named_mesh`) is `surface_nets`'s, both triangles of a quad named by the face deciding the crossing on its edge, between voxel centres, found and named as §5.4's Hermite data's groups are; each face's mesh is written as an STL of its own (ADR-0038) |
 | Measurements for making | stampino measures the shape's geometry and holds no making process's rule or threshold; the user judges from the measurements (ADR-0011, amended). Walls thinner than a thickness the user gives (`thin_walls`): an inside voxel at least as deep as its 26 neighbours, on the medial axis, and shallower than half the minimum is on a wall too thin; the minimum is at most twice the band. Inside a union φ is shallower than the true depth, so a seam may be reported too. A medial voxel is shallower than the wall's half thickness by its distance from the medial surface, so a wall thicker than the minimum by less than twice that distance may be reported (0.28 of a voxel on M1's impeller, ADR-0025). The measurements not built yet are ROADMAP.md §2's |
-
-An implicit function whose Lipschitz constant exceeds 1 (not a true SDF) is handled either by
-narrowing the region with interval arithmetic or by a Lipschitz constant the user declares.
 
 ### 5.2 The source-node field
 
@@ -468,8 +464,7 @@ rest of G, `stampino::Affine`, composed as evaluation composes it: where G's ort
 part reverses, arris's `mirror` in the plane z = 0, then its `transform` by the turn left
 and the translation, each moving the body whole, its k-th face made from the body's k-th,
 so that names carry over (ADR-0030). A transform within a difference's or an
-intersection's operands is refused by `BrepError::Unsupported`. A face's name does not say which composite it lies in, as a voxel's source does not
-(§4.2). `Brep::step` writes its STEP text, the
+intersection's operands is refused by `BrepError::Unsupported`. `Brep::step` writes its STEP text, the
 same bytes for the same graph: the header's `FILE_NAME` names the file by the graph hash,
 its time stamp fixed at 1970-01-01T00:00:00. A thickening of a ruled surface is built, its
 zero set as 42 bicubic patches, each fitted through at most 17 × 33 of its points, each
@@ -559,7 +554,9 @@ read past what the limits let through. What DRAWEXE gives back is taken by `stam
 public so that it is fuzzed apart from the program. Turning the mesh into an SDF
 is `colino`'s, on the user's side. A B-rep read is not a node of a graph. A file is
 untrusted input: `stampino-brep` joins `UNTRUSTED_INPUT`, and what it cannot read is refused
-by a structured error naming the entity and its instance number. Booleans of B-reps, and
+by a structured `ReadError`: the limit passed, DRAWEXE's last line when it read no shape,
+the face by its number and what is wrong with its triangles, or the directed edges left
+unmatched. Booleans of B-reps, and
 writing a B-rep read back with generated shapes, are not in it.
 
 ## 7. Interface to users
@@ -570,7 +567,7 @@ writing a B-rep read back with generated shapes, are not in it.
 | **Output** | the SDF (a brodo `Grid` with its `GridMeta`, in the settings' unit, or a `GridView` file), Hermite data when the settings ask for it (§5.4), a mesh (STL), the measurements for making (§5.1), the source-node field, STEP (`stampino-brep`) |
 | **Determinism** | the same graph and settings give bit-identical output, in parallel as well (ADR-0014, CODING.md Rule 22), so a user can cache and reproduce results |
 | **Graph hash** | a function giving the stable hash of the canonical serialization (§4.4) |
-| **The call** | `evaluate(&graph, root, &settings)` gives an `Sdf`: the `Grid<f32>`, and its `GridMeta`, named `sdf`, in the settings' unit (`Unit`: µm, mm, cm, m, in) and voxel size, voxel `i` mapped to its corner as brodo's SDF convention has it, its free pairs `sdf.version`, `stampino.graph_hash` and `stampino.format`. `Settings::new(voxel_size, band, unit)` takes all three; `with_max_regions` sets the budget of leaf-sized regions all the shapes may consider together (2²² by default, at most 2³² − 1, the most leaves brodo numbers in a grid, so that no grid within it outgrows brodo's numbering), which `evaluate` (and `evaluate_with_sources`, §5.2) counts from each shape instance's turned box, once per path from the root to it, a union's repeated operand being one, before allocating anything, refusing past it by `EvalError::OverBudget` naming the node; it counts apart, against the same budget, the regions the joins go over, a node of k ≥ 2 parts going over the regions below it ⌈log₂ k⌉ times once per path, those regions at most its box's, refusing past it by `EvalError::JoinsOverBudget` naming the node (ADR-0024); since patterns nest and multiply instances, each costing at least a region, enumerating the instances stops as soon as they pass the budget. `with_hermite` asks for Hermite data beside the SDF (§5.4). `stampino` re-exports brodo, so that a user names brodo's types at the revision stampino is built with |
+| **The call** | `evaluate(&graph, root, &settings)` gives an `Sdf`: the `Grid<f32>`, and its `GridMeta`, named `sdf`, in the settings' unit (`Unit`: µm, mm, cm, m, in) and voxel size, voxel `i` mapped to its corner as brodo's SDF convention has it, its free pairs `brodo.sdf.version`, `stampino.graph_hash` and `stampino.format`. `Settings::new(voxel_size, band, unit)` takes all three; `with_max_regions` sets the budget of leaf-sized regions all the shapes may consider together (2²² by default, at most 2³² − 1, the most leaves brodo numbers in a grid, so that no grid within it outgrows brodo's numbering), which `evaluate` (and `evaluate_with_sources`, §5.2) counts from each shape instance's turned box, once per path from the root to it, a union's repeated operand being one, before allocating anything, refusing past it by `EvalError::OverBudget` naming the node; it counts apart, against the same budget, the regions the joins go over, a node of k ≥ 2 parts going over the regions below it ⌈log₂ k⌉ times once per path, those regions at most its box's, refusing past it by `EvalError::JoinsOverBudget` naming the node (ADR-0024); since patterns nest and multiply instances, each costing at least a region, enumerating the instances stops as soon as they pass the budget. `with_hermite` asks for Hermite data beside the SDF (§5.4). `stampino` re-exports brodo, so that a user names brodo's types at the revision stampino is built with |
 | **Errors** | a failure to build a shape is a structured error naming the node that caused it; brodo's refusals while a grid is built are stampino's own invariants broken, which no input reaches, and name no node (ADR-0024) |
 
 ## 8. What the tests show

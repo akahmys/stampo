@@ -9,11 +9,14 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the whole review's first units (2026-11-22): its short retrospective, three
-  lines of `docs/templates/plan.md` and `copy_gate.py`; and its register of claims,
-  `docs/review/claims.md`, about 470 claims of the four user documents in 249 rows, 144
-  held by a test that would fail, 39 touched, 47 held by none, 11 of features the code
-  lacks. Next, the register's findings planned in groups, then the review's listed items.
+- **Done**: the register's first group (2026-11-22), ARCHITECTURE.md brought to the code:
+  the node kinds, sections and rows of features not built taken out (local frames, sweeps
+  and lofts as surfaces, mapped surfaces, lattices, implicit functions, interval
+  arithmetic, slicing, a parameter's sensitivity, scripts), the dependencies stated whole,
+  a face's name said to name its composite, `ReadError` as it is, `brodo.sdf.version`.
+  Next, the register's four other groups in order (the owner, 2026-11-22): errors no test
+  brings about, the public defaults, tests that touch without failing, behaviours stated
+  without a test; a short retrospective before the fifth.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5), each
   unit's plan approved by the owner before it starts (the owner, 2026-11-18). Next, M4b
@@ -32,8 +35,7 @@ History is in git.
   spike and an ADR (the owner, 2026-11-21); the 37 pairings of an
   operand node, a kind of field and an output that no test checks (`docs/templates/plan.md`
   item 10, ADR-0023); the TPMS's foot and the shell's, one search behaving two ways; the test
-  helpers written in several suites; ARCHITECTURE.md's `sdf.version` where brodo 1 writes
-  `brodo.sdf.version`; the search along a curve not converging for knots of 6 × 10⁵ and
+  helpers written in several suites; the search along a curve not converging for knots of 6 × 10⁵ and
   past, `NotConverged` (ADR-0012, amended 2026-11-12); a blend's operands tied at its radius,
   whose gradient 0 · NaN poisons (ADR-0020, amended 2026-11-13); more points across a
   blade's quarter, its corners fitted 5.69 × 10⁻⁴ off at a skew of 0.906 (ADR-0030,
@@ -99,7 +101,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 1 (at most 5)
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 
