@@ -366,7 +366,7 @@ def edit_all_cases() -> list:
     return failures
 
 
-BREAK_ONCE_CASES = 21
+BREAK_ONCE_CASES = 22
 
 
 def break_once_cases() -> list:
@@ -375,7 +375,8 @@ def break_once_cases() -> list:
     test is unreadable, a named failure showing its text is read, and an expected test that
     passed, or failed elsewhere or with no report, or showing its text only as the value an
     assertion expected, or is never named, or a run past its
-    memory, is a mismatch, as is a memory that is not a number; a break failing by memory
+    memory, is a mismatch, as is a memory that is not a number, a mismatch showing the
+    `left:` value its test got past a long panic line; a break failing by memory
     alone must pass it, with nothing expected of a test; a `compile_fail` doctest's report,
     headed without its FAILED line's ` - compile fail`, is read; a check that is not a Rust
     test passes failing with its text, and is a mismatch exiting 0 or without its text, and
@@ -401,6 +402,10 @@ def break_once_cases() -> list:
             (["printf", report + "boom\n"], {"t": "boom"}, None),
             (["printf", report + "unwrap\n"], {"t": "boom"}, "not showing"),
             (["printf", report + "  left: bang\n right: boom\n"], {"t": "boom"}, "not showing"),
+            # A mismatch shows what the test got past a long panic line: its `left:` value.
+            (["printf", "test t ... FAILED\n\n---- t stdout ----\nthread 't' (12345) panicked"
+              f" at {'d/' * 40}f.rs:1:1:\nassertion `left == right` failed: it\n"
+              "  left: Ok(Beyond)\n right: boom\n"], {"t": "boom"}, "left: Ok(Beyond)"),
             (["printf", "test t ... FAILED\n"], {"t": "boom"}, "no report"),
             (["printf", "test d - compile fail ... FAILED\n\n---- d stdout ----\n"
               "Test compiled successfully\n"], {"d - compile fail": "compiled"}, None),

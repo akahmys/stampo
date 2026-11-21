@@ -95,11 +95,15 @@ def reports(output: str) -> dict[str, list[str]]:
 
 
 def where(report: str) -> str:
-    """Where a report says its test failed: the panic's line and the one after it."""
+    """Where a report says its test failed and what it got: the panic's place and the three
+    lines after it, an assertion's message and its `left:` value among them, so that a text
+    to expect is read from one run (the retrospective of 2026-11-22: two breaks were run
+    again, the panic's long first line having cut its message off)."""
     lines = report.strip().splitlines()
     for i, line in enumerate(lines):
         if " panicked at " in line:
-            return " ".join(lines[i:i + 2])[:160]
+            place = line.split(" panicked at ", 1)[1]
+            return " / ".join([place, *(l.strip() for l in lines[i + 1:i + 4])])[:400]
     return (lines[0] if lines else "nothing")[:160]
 
 

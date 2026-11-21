@@ -32,7 +32,11 @@ match had not applied (2026-10-24). The tool:
 - reads a `compile_fail` doctest's report under its name less ` - compile fail`
   (2026-11-07);
 - breaks a check that is not a Rust test by the text of its whole output: two rule
-  changes' breaks were run by hand (2026-11-17).
+  changes' breaks were run by hand (2026-11-17);
+- shows of a mismatch the panic's place and the three lines after it, an assertion's
+  message and its `left:` value among them: the panic's first line, long with its
+  thread and path, had cut the rest off, and two breaks were run again, placeholders
+  standing for texts that could not be read (the retrospective of 2026-11-22).
 
 **What a break must show** (TESTING.md T3), held by review:
 
