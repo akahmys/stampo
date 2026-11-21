@@ -70,6 +70,14 @@ OPENCASCADE_VERSION_TESTS = [
     ("stampino-brep", "acceptance"),
 ]
 
+# The versions the audit's tools run, checked by `tools.py` (ADR-0003): cargo-fuzz at the
+# version stage alone. stampino has no CI to install them; the owner installs these.
+TOOL_VERSIONS = {
+    "cargo-deny": "0.20.2",
+    "betterleaks": "1.10.0",
+    "cargo-fuzz": "0.13.2",
+}
+
 
 if __name__ == "__main__":
     import sys

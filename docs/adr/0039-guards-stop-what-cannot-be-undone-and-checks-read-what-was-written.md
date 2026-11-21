@@ -174,7 +174,13 @@ The owner's working agreement, that files are edited by the Write and Edit tools
     lexer taken from brodo's `source.py`, in place of `checks.sh`'s grep line by line,
     which on the cases set before measuring missed five of the six it must find, across
     lines, by paths and of a closure, and found four of the five it must not, in comments
-    and strings and among a type's other arguments; 15 cases and 4 breaks.
+    and strings and among a type's other arguments; 15 cases and 4 breaks. The audit's
+    tools run the versions `project.py`'s `TOOL_VERSIONS` states, cargo-deny 0.20.2 and
+    betterleaks 1.10.0, and cargo-fuzz 0.13.2 at the version stage (`tools.py`): a tool's
+    version changes what the gate finds on one commit, and with no CI to install them,
+    as brodo's workflow does, `project.py` is their one home; rustc's stays
+    `rust-toolchain.toml`'s. Whether to pin the fuzzer's nightly is left to the owner;
+    4 cases and 2 breaks.
   - D3's version stage, its fuzz round (2026-11-20), the owner approving the plan:
     `verify_compliance.sh --version` runs `fuzz.py`, every target 900 s by TESTING.md
     §3's command, then `fuzz/accepted` on its corpus, failing on an exit other than 0, an

@@ -6,7 +6,8 @@
 
 One script runs everything, the tests last: [`scripts/audit/verify_compliance.sh`](scripts/audit/verify_compliance.sh).
 It must end `=== AUDIT PASSED ===`. It needs `cargo`, `cargo-deny`, `betterleaks`,
-`python3` and `git`, and stops if one is missing. It runs with `RUSTFLAGS` empty (CODING.md
+`python3` and `git`, and stops if one is missing; cargo-deny's, betterleaks' and
+cargo-fuzz's versions are `project.py`'s. It runs with `RUSTFLAGS` empty (CODING.md
 Rule 19). The project's own settings (its name, crates, targets) are in
 [`scripts/audit/project.py`](scripts/audit/project.py); what the scripts share is
 [`scripts/audit/common.py`](scripts/audit/common.py) (ADR-0034). There is no hosted CI;
@@ -37,6 +38,7 @@ grep -E '^ *echo "\[' scripts/audit/verify_compliance.sh
 | Step | Rules |
 | :--- | :--- |
 | Toolchain: `rust-version`, `rust-toolchain.toml` and the running `rustc` agree | — |
+| `scripts/audit/tools.py`: cargo-deny and betterleaks, and at the version stage cargo-fuzz, run the versions `project.py`'s `TOOL_VERSIONS` states, the one home of each, there being no CI to install them | — |
 | `scripts/audit/workspace.py`: members, lint inheritance, layer order, dependencies written inline, version, dependency inheritance, no exact `=` version, `rustflags`, the fuzzer's reach, the fuzz lock files current and at `Cargo.lock`'s versions | 4, 11, 13, 19, 20, L1, V1, V3, T6 |
 | `cargo clippy --workspace --all-targets -- -D warnings`, with the lints in `Cargo.toml` and the bans in `clippy.toml` | 1, 6, 7, 9, 10, 16, 17, 18, 19 |
 | clippy's panic lints over `--lib --bins`, filtered by `scripts/audit/lint_filter.py` | 2 |

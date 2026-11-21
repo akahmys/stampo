@@ -540,6 +540,29 @@ def sections_cases() -> list:
 TESTS_CASES = 17
 
 
+TOOLS_CASES = 4
+
+
+def tools_cases() -> list:
+    """`tools.py` (ADR-0003) on versions given: alike passes; another version, a tool saying
+    none, and each of two tools differing are found."""
+    sys.path.insert(0, str(ROOT / "scripts" / "audit"))
+    import tools  # noqa: E402
+
+    pinned = {"cargo-deny": "0.20.2", "betterleaks": "1.10.0"}
+    failures = []
+    for found, expected in [
+        ({"cargo-deny": "0.20.2", "betterleaks": "1.10.0"}, []),
+        ({"cargo-deny": "0.20.3", "betterleaks": "1.10.0"}, ["cargo-deny 0.20.3 runs"]),
+        ({"cargo-deny": "0.20.2", "betterleaks": ""}, ["betterleaks none runs"]),
+        ({"cargo-deny": "0.19.0", "betterleaks": "1.9.0"}, ["betterleaks 1.9.0", "cargo-deny 0.19.0"]),
+    ]:
+        got = tools.mismatched(pinned, found)
+        if len(got) != len(expected) or any(e not in g for e, g in zip(expected, got)):
+            failures.append(f"tools: {found} gave {got}")
+    return failures
+
+
 def tests_cases() -> list:
     """`tests.py`'s judgement (TESTING.md §4) on runs with a known answer: a run that
     passes, one that fails, and each limit just under and just past; and its summary."""
@@ -1088,7 +1111,8 @@ def main() -> int:
         listing.write_text("# a comment\n" + LISTED + "\n")
         failures = guard_cases(listing) + list_cases(listing, Path(tmp)) + scan_cases(Path(tmp))
     pushes = claude_guard_cases() + commit_msg_cases() + edit_all_cases() + break_once_cases() \
-        + timed_cases() + retrospective_cases() + sections_cases() + tests_cases() + known_cases()
+        + timed_cases() + retrospective_cases() + sections_cases() + tests_cases() + tools_cases() \
+        + known_cases()
     if failures or pushes:
         print("\n".join(f"  FAIL: provenance_guard: {f}" for f in failures))
         print("\n".join(f"  FAIL: {f}" for f in pushes))
@@ -1096,7 +1120,7 @@ def main() -> int:
     total = len(local_cases()) + len(copyleft_cases()) + LIST_CASES
     print(f"  PASS ({total} cases, {len(claude_guard_list())} for claude_guard, {COMMIT_MSG_CASES} for commit_msg_check, "
           f"{EDIT_ALL_CASES} for edit_all, {BREAK_ONCE_CASES} for break_once, {TIMED_CASES} for timed, "
-          f"{RETROSPECTIVE_CASES} for retrospective, {SECTIONS_CASES} for documents' sections, {TESTS_CASES} for tests, "
+          f"{RETROSPECTIVE_CASES} for retrospective, {SECTIONS_CASES} for documents' sections, {TESTS_CASES} for tests, {TOOLS_CASES} for tools, "
           + ", ".join(f"{len(cases())} for {check}" for check, _, cases in KNOWN) + ")")
     return 0
 

@@ -59,6 +59,10 @@ if [ "${pin%.*}" != "$stated" ]; then fail "rust-version $stated, pin $pin"
 elif [ "$running" != "$pin" ]; then fail "rustc $running runs, $pin is pinned"
 else echo "  PASS ($pin)"; fi
 
+echo "[Tools] cargo-deny and betterleaks, and at a version cargo-fuzz, run the versions project.py states..."
+if [ "$STAGE" = version ]; then python3 scripts/audit/tools.py --version || ERROR=1
+else python3 scripts/audit/tools.py || ERROR=1; fi
+
 echo "[Rules 4, 11, 13, 19, 20, L1, V1, V3, T6] Workspace members, lint inheritance, layer order, git pins, version, fuzzer..."
 python3 scripts/audit/workspace.py || ERROR=1
 
