@@ -21,7 +21,14 @@ History is in git.
   closed (0.7.0) and its retrospective on brodo's audit practices held, a review of the
   whole, code, documents and rules, which
   goes past the review's items to a verification of the project of its own, its method
-  planned and approved first (the owner, 2026-11-09). It takes in: a point's field
+  planned and approved first (the owner, 2026-11-09). Its method, approved (2026-11-21):
+  first a short retrospective on the five lines below; then a register of every claim
+  README.md, ARCHITECTURE.md, CHANGELOG.md and TESTING.md make, each set against a test
+  that could fail, a claim with none tested against a reference made apart or taken out;
+  then the items below, a unit each, a spike first where the item is open; then the code
+  read crate by crate, by a subagent given the code alone as well as by the session, each
+  finding a test failing before its fix; then the documents against measurement and the
+  rules enforced by nothing, about twenty units, each planned and approved. It takes in: a point's field
   evaluating only the shapes whose box holds it, for Hermite data and a named mesh, by a
   spike and an ADR (the owner, 2026-11-21); the 37 pairings of an
   operand node, a kind of field and an output that no test checks (`docs/templates/plan.md`

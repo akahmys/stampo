@@ -179,7 +179,8 @@ The owner's working agreement, that files are edited by the Write and Edit tools
     betterleaks 1.10.0, and cargo-fuzz 0.13.2 at the version stage (`tools.py`): a tool's
     version changes what the gate finds on one commit, and with no CI to install them,
     as brodo's workflow does, `project.py` is their one home; rustc's stays
-    `rust-toolchain.toml`'s. Whether to pin the fuzzer's nightly is left to the owner;
+    `rust-toolchain.toml`'s. The fuzzer's nightly is not pinned, the owner choosing
+    (2026-11-21) to watch cargo-fuzz's version alone, a pin making each nightly a rule's change;
     4 cases and 2 breaks.
   - D3's version stage, its fuzz round (2026-11-20), the owner approving the plan:
     `verify_compliance.sh --version` runs `fuzz.py`, every target 900 s by TESTING.md
