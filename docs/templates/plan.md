@@ -13,7 +13,10 @@ that does not apply says why not.
 3. [ ] **The changes**, by crate, marked `[NEW]`, `[MODIFY]` or `[DELETE]`, naming each rule
    file touched (AGENTS.md, "Changing the rules") and each ADR the lines of
    ARCHITECTURE.md changed need; and each line of the documents the change makes untrue,
-   found by searching them for the names of what it changes, fixed in the same commit.
+   found by searching them for the names of what it changes, fixed in the same commit;
+   and each existing test whose assertion the change reverses, found by running the whole
+   suite on the prototype's copy before the plan goes to the human, named with what it
+   will assert instead.
 4. [ ] **The check that would fail if the change were wrong**; a verification plan that
    cannot fail is a list of commands.
    - What makes each test's property hold, measured by running the fixture, its command
@@ -46,7 +49,9 @@ that does not apply says why not.
    formula, as is each figure the plan quotes for the test, the comparison's own error
    first measured on a case whose answer is exact, so that the bound lies above it. A
    bound on a part of a test's input names that part, its size measured, and the test
-   asserts its size bounded.
+   asserts its size bounded. A bound is measured on every fixture the test holds, not some
+   of them. A test added to a binary whose CPU the gate judges states that binary's whole
+   CPU after it, against the binary's limit.
 8. [ ] **Work whose cost grows faster than its input** (a loop over pairs), run at the
    largest input the readers accept (`ReadLimits::DEFAULT`), its time stated, a test at
    that size holding it where one is written, for work the plan adds or gives a larger or

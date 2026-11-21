@@ -49,12 +49,19 @@ on these topics rewrites this record.
 - A bound, and each figure quoted for a test, is measured by the test's own comparison, its
   error first on an exact case, and a bound on a part names and bounds that part: a normal
   was bounded by another comparison (2026-11-07), a deviation quoted by another formula
-  (2026-11-19), a part's size drawn three times (2026-11-17).
+  (2026-11-19), a part's size drawn three times (2026-11-17). It is measured on every
+  fixture the test holds, and a test added to a binary the gate judges states the
+  binary's whole CPU against its limit: M4b's acceptance set its bounds from two of four
+  shapes, the third exceeding them, and put M2's binary at 254.8 s of CPU against 300,
+  each found after the test was written (2026-11-21).
 - Work whose cost grows faster than its input is run at the readers' limits, also work
   already there that the plan feeds, and a limit added names the tests it fails: a check
   of every pair (2026-10-28), a pattern's joins (2026-11-09), a test refused by a new
   limit (2026-10-31). A claim that no input reaches a case names the check bounding it, not
-  a resource running out (2026-11-04).
+  a resource running out (2026-11-04). Any change, a limit or not, names the existing
+  tests whose assertions it reverses, the whole suite run on the prototype's copy first:
+  M4b's path limit reversed a Hermite test naming a chain of 30 000, found by the gate
+  after the plan (2026-11-21).
 - A defect fixed names the code of the same shape, each measured or said why not
   (2026-11-04); a node taking operands is checked with each kind of operand field, 37 of 81
   pairings having had no test (2026-11-10); work to make something faster is first placed
