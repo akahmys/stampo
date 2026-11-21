@@ -4,7 +4,7 @@ Each change that breaks a user of stampino, newest first, under the version that
 or under Unreleased until a version does (TESTING.md V2). The versions and the milestones
 they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
-## Unreleased
+## 0.7.0 (2026-11-21)
 
 M4b names a B-rep's faces as the SDF names them (ADR-0038), which breaks a user:
 

@@ -9,18 +9,16 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M4b's acceptance (2026-11-21, ADR-0038): each named face's area within 0.1
-  and 0.05 of the exact face's at voxels of 0.5 and 0.25 for a cylinder, a box and a
-  tube, within 0.25 and 0.15 for three turned copies of a small box, the owner choosing
-  each bound; a STEP read back names its faces as the named mesh does, alike for those
-  four, the mesh's among the STEP's for M1's volute and M3's bracket. The names' test, a
-  binary of its own needing DRAWEXE, runs at the push stage (ADR-0040); 2 of 2 breaks
-  failed. Next, version 0.7.0, closing M4b (§2, TESTING.md V2).
+- **Done**: version 0.7.0 (2026-11-21), closing M4b, a mesh named by faces (ADR-0038):
+  its retrospective, its input boundary reviewed, a 900 s fuzz round with no finding and
+  its acceptance, the gate's version stage passed and tagged `v0.7.0`. Two changes break
+  a user (CHANGELOG.md): the STEP's face names are the SDF's, and a path past 1024 bytes
+  is refused. brodo's record holds. Next, the whole review set by the owner (below),
+  before M5.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
-  session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
-  M4b, a mesh named by faces (§2), each unit's plan approved by the owner before it
-  starts (the owner,
-  2026-11-18); then a review of the whole, code, documents and rules, which
+  session of its own, each unit planned and approved on its own (PLANNING.md §5), each
+  unit's plan approved by the owner before it starts (the owner, 2026-11-18). Next, M4b
+  closed (0.7.0), a review of the whole, code, documents and rules, which
   goes past the review's items to a verification of the project of its own, its method
   planned and approved first (the owner, 2026-11-09). It takes in: a point's field
   evaluating only the shapes whose box holds it, for Hermite data and a named mesh, by a
@@ -94,7 +92,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 
@@ -294,3 +292,4 @@ Each version, per TESTING.md V2 and V3.
 | 0.4.0 | 2026-11-09 | M3 |
 | 0.5.0 | 2026-11-19 | M4 |
 | 0.6.0 | 2026-11-19 | M4a |
+| 0.7.0 | 2026-11-21 | M4b |
