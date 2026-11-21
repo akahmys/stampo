@@ -99,16 +99,7 @@ History is in git.
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
-- **Since the last retrospective** (PLANNING.md §7; at most 5 lines), M4b's last units':
-  - The path limit's plan missed a test it reversed, a Hermite chain of 30 000 named,
-    found failing in the gate (5d597fe).
-  - The acceptance's area bounds were set from two of its four shapes; the turned pattern
-    passed them, measured after (5f5cf93).
-  - The names' acceptance put M2's binary at 254.8 s of CPU against 300, found after it
-    was written (5f5cf93).
-  - A copy's gate ran in the working tree, zsh leaving a list of paths one word, so that
-    its `git add -N` failed (d879459's measuring, redone).
-  - A gate failed on `cargo fmt` after edits, the format not run before it (5d597fe).
+- **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
 - **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
