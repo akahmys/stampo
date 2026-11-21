@@ -9,11 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M4b's fuzz round (2026-11-21): each target 900 s by `fuzz.py`, none exiting
-  other than 0 or writing an artifact: parse_expression 75 229 110 runs, read_graph
-  80 368 529, read_output 8 015 447; their corpora's accepted inputs 6268 of 8997, 644 of
-  26 453 and 20 of 11 284. No reader changed since M4a's round, and no target was added
-  for the faces' names, which read no input (the owner). Next, M4b's acceptance (§2).
+- **Done**: M4b's acceptance (2026-11-21, ADR-0038): each named face's area within 0.1
+  and 0.05 of the exact face's at voxels of 0.5 and 0.25 for a cylinder, a box and a
+  tube, within 0.25 and 0.15 for three turned copies of a small box, the owner choosing
+  each bound; a STEP read back names its faces as the named mesh does, alike for those
+  four, the mesh's among the STEP's for M1's volute and M3's bracket. The names' test, a
+  binary of its own needing DRAWEXE, runs at the push stage (ADR-0040); 2 of 2 breaks
+  failed. Next, version 0.7.0, closing M4b (§2, TESTING.md V2).
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5). Next,
   M4b, a mesh named by faces (§2), each unit's plan approved by the owner before it
@@ -92,7 +94,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
@@ -227,7 +229,7 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
 - [x] Retrospective and refactoring (PLANNING.md §7)
 - [x] The input boundary reviewed (TESTING.md T10, ADR-0024)
 - [x] Every fuzz target 900 s with no finding (TESTING.md T6)
-- [ ] **Accepted when** shapes whose faces are known give each named face's area within a
+- [x] **Accepted when** shapes whose faces are known give each named face's area within a
       bound measured first, and a STEP read back names its faces as the mesh does
 
 ### M5 — Measurements for making

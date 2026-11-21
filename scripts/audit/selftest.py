@@ -559,9 +559,10 @@ def tests_cases() -> list:
         if len(found) != expected:
             failures.append(f"tests: {cpu} s against its own limit gave {len(found)} failures")
     # The binaries needing DRAWEXE: which run again, under which limit, and what is said.
-    built = [(f"{t} (test)", t, "d", ("stampino-brep", t)) for t in ["acceptance", "names", "occt", "read", "write"]]
-    for version, present, runs, fails in [(False, True, 3, False), (False, False, 0, False),
-                                          (True, True, 4, False), (True, False, 0, True)]:
+    built = [(f"{t} (test)", t, "d", ("stampino-brep", t))
+             for t in ["acceptance", "acceptance_m4b", "names", "occt", "read", "write"]]
+    for version, present, runs, fails in [(False, True, 4, False), (False, False, 0, False),
+                                          (True, True, 5, False), (True, False, 0, True)]:
         again, said = tests.opencascade(built, version, present)
         labels = [b[0] for b, _ in again]
         if len(again) != runs or said.startswith("FAIL") != fails or "write (test)" in labels:

@@ -61,6 +61,7 @@ REPORTS_BEFORE_TIMED = [
 # `OPENCASCADE_VERSION_TESTS`, too long for the push stage's CPU limit, at the version
 # stage alone (ADR-0040, the retrospective of 2026-11-21).
 OPENCASCADE_TESTS = [
+    ("stampino-brep", "acceptance_m4b"),
     ("stampino-brep", "names"),
     ("stampino-brep", "occt"),
     ("stampino-brep", "read"),

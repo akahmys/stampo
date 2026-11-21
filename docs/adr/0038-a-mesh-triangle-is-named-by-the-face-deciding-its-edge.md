@@ -74,6 +74,15 @@ The human decided (2026-11-19):
   14 shapes, read back by OpenCASCADE, carried the name of the face deciding the field at
   its centroid (`crates/stampino-brep/tests/names.rs`), and every name, `−` among them, read
   back whole (`tests/occt.rs`).
+- **Accepted** (2026-11-21, ROADMAP.md): at voxels of 0.5 and 0.25, each named face's area
+  lies within 0.1 and 0.05 of the exact face's for a cylinder, a box and a tube, largest
+  9.4652e-2 and 4.4124e-2, and within 0.25 and 0.15 for three copies of a small box
+  turned off the voxels' axes, 2.0096e-1 and 1.2913e-1, the owner choosing a bound for
+  each (`crates/stampino/tests/acceptance_m4b.rs`); a STEP read back names its faces as
+  the named mesh does, alike for those four shapes, and for M1's volute and M3's bracket
+  the mesh's names among the STEP's, 48 of 50 and 30 of 37, their narrowest faces crossed
+  by no quad's edge at 0.5 (`crates/stampino-brep/tests/acceptance_m4b.rs`). M1's
+  impeller, whose named mesh took 230 s at 0.5, is left out (ADR-0043).
 - **Not measured, and so not claimed:**
   - a B-rep face's name on shapes past Q19's 14 and their deflections, where a centroid
     near an edge may lie on the other face's side;

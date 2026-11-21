@@ -56,7 +56,9 @@ a change to `UNTRUSTED_INPUT` was measured on one check of the two it moves (202
   PATH, and at the version stage always, failing without it, M2's acceptance, 203.7 s of
   CPU (`timed.py`, load 2.26 3.92 3.12 at the start), there alone under 300 s. Nothing ran them: four had failed since a cylinder became three
   faces (2026-11-01), across three versions, and two tests wrote one file, read by each
-  other in parallel (2026-11-21).
+  other in parallel (2026-11-21). M4b's acceptance of names, 45.3 s of CPU, is a binary
+  of its own at the push stage: in M2's it brought that one to 254.8 s, too near its 300
+  (2026-11-21).
 
 **Times** (TESTING.md T13): a time quoted is taken by `timed.py`, on a machine whose load
 averages over 1 and 5 minutes are under 2.5 and 4.0 at the start, quoted with the loads at
