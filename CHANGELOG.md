@@ -4,6 +4,16 @@ Each change that breaks a user of stampino, newest first, under the version that
 or under Unreleased until a version does (TESTING.md V2). The versions and the milestones
 they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
+## Unreleased
+
+The search along a curve stops within two ulps of the parameter where those are wider than
+its tolerance of 10⁻¹⁰ (ADR-0012, amended 2026-11-22), which changes an output:
+
+- A curve whose knots lie at 2¹⁸ and past, where two ulps pass the tolerance, changes its
+  SDF within the bound its tests hold (by up to 3 × 10⁻⁸ at shifts of 3 × 10⁵ and 4.5 × 10⁵,
+  spikes/q20-curve-knots); one past 2¹⁹ is evaluated where it was refused with
+  `EvalError::NotConverged`. Knots nearer zero keep their bits.
+
 ## 0.7.0 (2026-11-21)
 
 M4b names a B-rep's faces as the SDF names them (ADR-0038), which breaks a user:

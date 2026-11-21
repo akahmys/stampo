@@ -171,7 +171,8 @@ pub struct Search {
     pub samples_per_span: u32,
     /// The most steps of the golden-section search.
     pub max_steps: u32,
-    /// The bracket's width at which the search stops, in the parameter.
+    /// The bracket's width at which the search stops, in the parameter, or two ulps of the
+    /// parameter where those are wider (ADR-0012, amended 2026-11-22).
     pub tolerance: f64,
 }
 
@@ -197,7 +198,7 @@ pub struct Nearest {
 /// # Errors
 ///
 /// [`EvalError::InvalidCurve`] as [`point`]; [`EvalError::NotConverged`] if the bracket
-/// is still wider than the search's tolerance after its steps.
+/// is still wider than the search's tolerance, or two ulps of the parameter, after its steps.
 pub fn nearest(curve: &Curve, p: [f64; 2], search: &Search) -> Result<Nearest, EvalError> {
     // One buffer for every point the search takes, lent to each in turn.
     let buffer = std::cell::Cell::new(Vec::new());
@@ -447,9 +448,10 @@ pub(crate) fn outward_off_axis(
         .collect();
     // Within a span on the axis, or at a knot between two, the seam at its first knot: a pole,
     // where a span on the axis meets one off it, is a point of the spans off it. The search
-    // lands on a knot where an ulp of the parameter nears its tolerance; never on the last
-    // from within a span on the axis, whose inside is infinite and narrows toward its start
-    // (ADR-0012, amended 2026-11-12).
+    // landed on a knot where an ulp of the parameter neared its tolerance (ADR-0012, amended
+    // 2026-11-12); since the tolerance takes two ulps where wider, no shift of the knots
+    // measured lands it on one (amended 2026-11-22). It never lands on the last from within a
+    // span on the axis, whose inside is infinite and narrows toward its start.
     // Found by halving, not by walking the spans: the search calls it at every sample.
     let count = positive.len();
     let axis = |k: usize| on_axis.get(k) == Some(&true);
@@ -516,6 +518,15 @@ pub(crate) fn spans(curve: &Curve) -> usize {
     curve.knots().windows(2).filter(|pair| pair.first() < pair.last()).count()
 }
 
+/// The search's tolerance at the parameter `u`: its own, or two ulps of `u` where those are
+/// wider, so that a bracket an ulp wide stops the search however far from zero the knots lie
+/// (ADR-0012, amended 2026-11-22).
+fn tolerance_at(search: &Search, u: f64) -> f64 {
+    let u = u.abs();
+    let ulp = f64::from_bits(u.to_bits().saturating_add(1)) - u;
+    search.tolerance.max(2.0 * ulp)
+}
+
 /// The minimum of `f` on `[lo, hi]` by golden-section search.
 fn golden(
     f: &impl Fn(f64) -> Result<f64, EvalError>,
@@ -528,7 +539,7 @@ fn golden(
     let (mut c, mut d) = (b - ratio * (b - a), a + ratio * (b - a));
     let (mut fc, mut fd) = (f(c)?, f(d)?);
     for _ in 0..search.max_steps {
-        if b - a <= search.tolerance {
+        if b - a <= tolerance_at(search, a.abs().max(b.abs())) {
             return Ok(0.5 * (a + b));
         }
         if fc <= fd {
@@ -541,7 +552,7 @@ fn golden(
             fd = f(d)?;
         }
     }
-    if b - a <= search.tolerance {
+    if b - a <= tolerance_at(search, a.abs().max(b.abs())) {
         Ok(0.5 * (a + b))
     } else {
         Err(EvalError::NotConverged { steps: search.max_steps })

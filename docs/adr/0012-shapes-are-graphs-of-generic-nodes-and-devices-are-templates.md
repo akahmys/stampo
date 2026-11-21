@@ -350,11 +350,19 @@ more was refused, `EvalError::NotConverged`. The rule set before measuring took 
 tolerance the larger of 10⁻¹⁰ and two ulps of the parameter if every shift measured, to
 10⁷, gave the SDF and Hermite data within the closed form's 2 × 10⁻⁶ and a shift of 0 and
 M1's parts kept their bits; it did, the copy's whole test suite passing. The owner decided
-on it (2026-11-22): the golden-section search stops, and a knot is taken at a corner,
-within that tolerance. Refusing knots past 2¹⁸ when the curve is added was the other
-option, a break for graphs the reader takes now.
+on it (2026-11-22): the golden-section search stops within that tolerance. Refusing knots
+past 2¹⁸ when the curve is added was the other option, a break for graphs the reader takes
+now. As built, the knot taken at a corner keeps the absolute tolerance: the spike's copy
+widened it too, but a break putting it back failed no test, the shifted cylinder's normals
+held either way, so it was left as it was.
 
-What it changes in an output (measured, not yet built): a curve whose knots lie where two
-ulps pass 10⁻¹⁰, from 2¹⁸ on, changes its SDF within the bound (by up to 3 × 10⁻⁸ at shifts
-of 3 × 10⁵ and 4.5 × 10⁵), and one past 2¹⁹ is evaluated where it was refused; knots nearer
-zero, M1's among them, keep their bits.
+Under it no shift measured, 3 × 10⁵ to 10⁷, lands the search on a knot, so decision 1's
+rule, a knot between two spans on the axis left out, is reached by no input found: its
+break fails no test and is not run (ADR-0041), and the rule is kept, the owner deciding
+(2026-11-22), its test at 3 × 10⁵ holding the voxels still. Decision 2's test, at 2.5 × 10⁵,
+below 2¹⁸, fails its break as before.
+
+What it changes in an output: a curve whose knots lie where two ulps pass 10⁻¹⁰, from 2¹⁸
+on, changes its SDF within the bound (by up to 3 × 10⁻⁸ at shifts of 3 × 10⁵ and 4.5 × 10⁵),
+and one past 2¹⁹ is evaluated where it was refused; knots nearer zero, M1's among them,
+keep their bits (verified: every test and golden image passes unchanged).

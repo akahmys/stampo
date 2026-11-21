@@ -137,7 +137,9 @@ on homogeneous points, and
 `stampino::curve::nearest` finds its point nearest a given one: each span sampled evenly,
 every sample no farther than its neighbours bracketed between them, across a span's end or a
 closed curve's seam alike, each bracket narrowed by golden-section search within the
-search's steps (`EvalError::NotConverged` past them), the nearest kept.
+search's steps (`EvalError::NotConverged` past them) to its tolerance in the parameter, or
+two ulps of the parameter where those are wider, so that knots far from zero are searched
+(ADR-0012), the nearest kept.
 `stampino::curve::tangent` gives its derivative by its parameter, one-sided (`Side::Before`
 or `Side::After`, which differ at a corner), from the last level but one of de Boor's
 blends of the homogeneous curve and the quotient rule.

@@ -9,11 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q20's spike (2026-11-22), the review's first listed item, the owner setting
-  the items' order: the search along a curve refused knots shifted by 6 × 10⁵ and past, its
-  absolute tolerance narrower than an ulp; a tolerance of two ulps where wider made every
-  shift to 10⁷ within the closed form's bound, knots nearer zero keeping their bits, and the
-  owner decided on it (ADR-0012, spikes/q20-curve-knots). Next, its build, then the blend's
+- **Done**: Q20 built (2026-11-22): the golden-section search stops within two ulps of the
+  parameter where wider than its tolerance, so a curve's knots shifted by 6 × 10⁵ to 10⁷ are
+  evaluated, its SDF and Hermite data held by a new test that the absolute tolerance fails;
+  the corner's knot keeps the absolute tolerance, no test needing more; the knot rule of
+  2026-11-12 reached by no shift measured, kept (ADR-0012, CHANGELOG.md). Next, the blend's
   tie at its radius.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5), each
@@ -39,8 +39,7 @@ History is in git.
   item 10, ADR-0023); the TPMS's foot and the shell's, one search behaving two ways; the test
   helpers written in several suites; the present-tense documents and the code citing a
   superseded ADR, ARCHITECTURE.md ADR-0024 five times, each kept for its measurements or
-  moved to its successor (2026-11-22); the search along a curve not converging for knots of 6 × 10⁵ and
-  past, its tolerance decided by Q20 and to be built (ADR-0012, amended 2026-11-22); a blend's operands tied at its radius,
+  moved to its successor (2026-11-22); a blend's operands tied at its radius,
   whose gradient 0 · NaN poisons (ADR-0020, amended 2026-11-13); more points across a
   blade's quarter, its corners fitted 5.69 × 10⁻⁴ off at a skew of 0.906 (ADR-0030,
   amended 2026-11-15); crossings of a thickening
@@ -108,7 +107,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
