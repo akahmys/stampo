@@ -61,6 +61,34 @@ fn normal(mesh: &Mesh, t: [u32; 3]) -> ([f64; 3], [f64; 3]) {
     ([0, 1, 2].map(|k| (a[k] + b[k] + c[k]) / 3.0), n)
 }
 
+/// An STL's coordinates are in the settings' unit (ARCHITECTURE.md §5.1): a cylinder of
+/// radius 5 evaluated in millimetres, centimetres and inches gives the same bytes, its
+/// coordinates reaching about 5 whatever the unit, not 50 or 127.
+#[test]
+fn an_stl_is_in_the_settings_unit() -> Result<(), BoxError> {
+    let mut graph = Graph::new();
+    let root = graph.add(Node::Cylinder(Cylinder::new(5.0, 0.0, 2.0)))?;
+    let stl = |unit| -> Result<Vec<u8>, BoxError> {
+        let sdf = evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND, unit)?)?;
+        Ok(write_stl(&surface_nets(&sdf)?)?)
+    };
+    let millimetres = stl(Unit::Millimetre)?;
+    let mut most: f32 = 0.0;
+    let (records, _) = millimetres.get(84..).ok_or("no records")?.as_chunks::<50>();
+    for record in records {
+        for k in 0..9 {
+            let at = 12 + 4 * k;
+            let bytes = record.get(at..at + 4).ok_or("short record")?;
+            most = most.max(f32::from_le_bytes(bytes.try_into()?).abs());
+        }
+    }
+    assert!((4.5..=5.5).contains(&most), "the coordinates reach {most}, not about 5");
+    for unit in [Unit::Centimetre, Unit::Inch] {
+        assert!(stl(unit)? == millimetres, "the STL in {unit:?} differs from millimetres'");
+    }
+    Ok(())
+}
+
 #[test]
 fn a_cylinder_is_closed_outward_and_near_its_surface() -> Result<(), BoxError> {
     let mesh = surface_nets(&sdf(Node::Cylinder(Cylinder::new(5.0, 0.0, 10.0)))?)?;

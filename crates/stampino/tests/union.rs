@@ -78,6 +78,40 @@ fn every_voxel_is_the_smaller_reference_distance() -> Result<(), BoxError> {
     Ok(())
 }
 
+/// A union makes a leaf wherever either operand has one, splitting the first's tile where
+/// the second has a leaf (ARCHITECTURE.md §5.1), each way round: its values are the same
+/// unsplit, so only its topology shows it. A cylinder of radius 2 within one of radius 20
+/// puts some of its leaves in the large one's tiles, a count the test asserts.
+#[test]
+fn a_union_s_leaves_are_both_operands_leaves() -> Result<(), BoxError> {
+    let mut graph = Graph::new();
+    let large = add_cylinder(&mut graph, (20.0, -20.0, 20.0))?;
+    let small = add_cylinder(&mut graph, (2.0, -1.0, 1.0))?;
+    let settings = settings()?;
+    let grids =
+        [evaluate(&graph, large, &settings)?.grid, evaluate(&graph, small, &settings)?.grid];
+    let leaves = |grid: &Grid<f32>| -> Result<Vec<[i32; 3]>, BoxError> {
+        let t = grid.topology();
+        Ok(t.leaf_numbers().map(|n| t.leaf_origin(n)).collect::<Result<_, _>>()?)
+    };
+    let small_in_tiles = leaves(&grids[1])?
+        .into_iter()
+        .filter(|o| matches!(grids[0].topology().locate(*o), Location::Tile(..)))
+        .count();
+    assert!(small_in_tiles > 0, "no leaf of the small cylinder lies in a tile of the large");
+    for operands in [vec![large, small], vec![small, large]] {
+        let union = graph.add(Node::Union(Union::new(operands.clone())))?;
+        let joined = evaluate(&graph, union, &settings)?.grid;
+        for grid in &grids {
+            for o in leaves(grid)? {
+                let kind = kind(&joined, o);
+                assert_eq!(kind, 0, "the union {operands:?} holds no leaf at {o:?}");
+            }
+        }
+    }
+    Ok(())
+}
+
 #[test]
 fn a_node_used_twice_is_the_node_itself() -> Result<(), BoxError> {
     let mut graph = Graph::new();

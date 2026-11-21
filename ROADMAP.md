@@ -9,12 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the register's third group (2026-11-22), the public defaults: fifteen values
-  the documents state and tests used only by name, each asserted by value in one test a
-  crate (`ReadLimits::DEFAULT` of both readers, the settings' band, Hermite steps and
-  region budget, `MAX_PATH`, `MAX_POINTS`, `MAX_OPERANDS`), each failing a break that moves
-  it by one. Next, tests that touch without failing; a short retrospective, then
-  behaviours stated without a test.
+- **Done**: the register's fourth group (2026-11-22), claims tests touched without
+  failing: five now fail when false (a union's operands kept in order, an STL in the
+  settings' unit, a union's leaves both operands', an extrusion's faces bottom, sides, top
+  and a scroll's sides, start, end, names and geometry in order), each by a break; fifteen
+  rows with nothing of stampino's to test moved to scope; eighteen left to the code's
+  reading. Next, a short retrospective, then behaviours stated without a test.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5), each
   unit's plan approved by the owner before it starts (the owner, 2026-11-18). Next, M4b
@@ -99,7 +99,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 

@@ -55,7 +55,8 @@ name, so a changed value fails nothing. Group 3 (2026-11-22) asserted each by va
 **Claims held only by a weaker test** (`touches`) are listed in the tables; the ones a user
 relies on most: a union's operands keeping their order (267), the face numbering of a
 scroll's pieces (491) and of an extrusion (479), and STL coordinates in units other than
-millimetres (311).
+millimetres (311). Group 4 (2026-11-22) made those four and a union's split tiles (304) fail when false, moved fifteen
+rows with nothing of stampino's to test to scope, and left eighteen to the code's reading.
 
 ## ARCHITECTURE.md §1–3
 
@@ -74,19 +75,19 @@ millimetres (311).
 | 36 | `stampino-param` depends on serde, serde_json, sha2, thiserror alone | — | none | no allow-list of outside dependencies |
 | 37 | `stampino` evaluates SDFs, Booleans, meshes, measurements, sources | union.rs, mesh.rs, thickness.rs, source.rs | checks | |
 | 37 | `stampino` slices | — | corrected | taken out, group 1: slicing is brodo's, used in tests alone |
-| 37 | `stampino` depends on `stampino-param` and brodo alone | `workspace.py` layers | touches | `thiserror` stated, group 1 |
+| 37 | `stampino` depends on `stampino-param` and brodo alone | `workspace.py` layers | scope | the layers' rule, the rules stage; group 4 |
 | 38 | `stampino-brep` builds a B-rep and writes STEP | write.rs `the_step_text_is_an_exchange_structure` | checks | |
 | 38 | …reads STEP back as a triangulation by face | read.rs `a_cylinder_reads_back_named_closed_and_in_the_unit_asked` | checks | DRAWEXE, push stage |
-| 38 | …depends on `stampino-param`, `stampino` and arris | `workspace.py` layers | touches | arris unchecked; `thiserror` stated, group 1 |
+| 38 | …depends on `stampino-param`, `stampino` and arris | `workspace.py` layers | scope | the layers' rule, the rules stage; group 4 |
 | 38 | OpenCASCADE is run as a program, not linked | read.rs `reading_is_refused_before_or_without_opencascade`; `cc_reached` | checks | |
 | 40 | The crates' order is Rule 11's, in `project.py` | `workspace.py` (LAYERS), selftest | checks | |
 | 43 | brodo comes from crates.io | `deny.toml` sources; `workspace.py` | checks | |
 | 45 | brodo's release is recorded in ROADMAP.md §1 | — | scope | a record, by review |
-| 49 | brodo's Topology, Field, Grid, GridView and file format are used | union.rs | touches | no GridView file test |
-| 49 | PNG output in tests alone | impeller.rs `cross_sections_keep_their_golden_pixels` | touches | |
+| 49 | brodo's Topology, Field, Grid, GridView and file format are used | union.rs | scope | brodo's types and writer, tested by brodo; group 4 |
+| 49 | PNG output in tests alone | impeller.rs `cross_sections_keep_their_golden_pixels` | touches | left to the code's reading, group 4 |
 | 49 | brodo's PNG and VTK features are left out | gate's `png` step | checks | VTK unchecked |
 | 50 | colino imports meshes, on the user's side | — | scope | |
-| 54–62 | The documents, licences, settings and records lie where listed | `documents.py` | touches | |
+| 54–62 | The documents, licences, settings and records lie where listed | `documents.py` | scope | a layout, `documents.py`'s; group 4 |
 | 63 | `scripts/audit/` and `scripts/hooks/` hold the audit and hooks | `documents.py`, selftest | checks | |
 | 65 | `crates/` holds every member but xtask | `workspace.py` | checks | |
 | 66 | Golden images in `crates/*/tests/golden/` | impeller.rs golden test | checks | |
@@ -99,7 +100,7 @@ millimetres (311).
 
 | Where | Claim | Held by | Strength | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| 77 | A shape is a declarative graph of generic nodes | graph.rs `a_valid_cylinder_is_added_and_read_back_bit_for_bit` | touches | |
+| 77 | A shape is a declarative graph of generic nodes | graph.rs `a_valid_cylinder_is_added_and_read_back_bit_for_bit` | scope | a statement of design; group 4 |
 | 81 | Scalars: variables, constants, expressions | scalars.rs, expr.rs `values_are_as_worked_out_by_hand` | checks | |
 | 82 | Curves: B-splines, Béziers, arcs, polylines | curve.rs unit tests | checks | one NURBS kind; arcs as circles |
 | 83 | Laws: a value along a curve's parameter | law.rs `a_law_of_several_spans_is_its_basis_sum` | checks | |
@@ -116,11 +117,11 @@ millimetres (311).
 | 105–108 | A law is a scalar NURBS; `linear`, `constant`, `through`; `law::value` by de Boor | laws.rs, law.rs | checks | `constant`'s domain untested |
 | 109–111 | Interpolation: 2 to 256 points, parameters increasing, knots averaged, elimination replayed bit for bit | interpolate.rs unit tests; curve.rs; law.rs | checks | |
 | 113–116 | The meridional map: ρ above zero, dm′ = dm/ρ, conformal | meridional.rs | checks | |
-| 116–119 | m′ by Gauss–Legendre to 10⁻¹⁴; its inverse by Newton and Chebyshev | meridional.rs | touches | accuracy held, the scheme not |
+| 116–119 | m′ by Gauss–Legendre to 10⁻¹⁴; its inverse by Newton and Chebyshev | meridional.rs | touches | accuracy held, the scheme not; left to the code's reading, group 4 |
 | 120–122 | `OnMap` and a path's one-sided derivative | path.rs | checks | |
 | 124–125 | A ruled surface and its nearest point | ruled.rs | checks | |
 | 128–131 | Thickening: L ≥ 1, φ = d − τ/2, law above zero | thickening.rs, laws.rs | checks | |
-| 131 | A thickening's box | thickening.rs | touches | fails only if too small |
+| 131 | A thickening's box | thickening.rs | touches | fails only if too small; left to the code's reading, group 4 |
 | 132 | A non-solid root is `NotASolid` | curve.rs, law.rs | checks | map, path, surface roots untested |
 | 133–139 | `curve::point`, `nearest` (and `NotConverged`), `tangent` | curve.rs, nearest.rs, tangent.rs | checks | |
 | 143–149 | Values and scalars; formulas: names, 1024 operands, checked on their value | scalars.rs | checks | |
@@ -147,30 +148,30 @@ millimetres (311).
 | 221 | Copies taken one at a time against the budget | budget.rs `a_pattern_of_many_copies_is_refused_holding_little` | checks | |
 | 222 | Instances evaluated in id order | — | none | |
 | 223 | A placed shape's box and band | transform.rs `a_scale_below_one_keeps_the_band` | checks | |
-| 224 | A grid moved to its last user | union.rs | touches | not observable |
+| 224 | A grid moved to its last user | union.rs | scope | not observable; group 4 |
 
 ## ARCHITECTURE.md §4.2–4.6
 
 | Where | Claim | Held by | Strength | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | 229–233 | A composite is its template's subgraph; another parameter, another shape | template.rs `a_template_expanded_is_its_shape_built_by_hand` | checks | |
-| 234 | Any number a node holds may be a scalar | scalars.rs | touches | cylinder and pattern alone |
+| 234 | Any number a node holds may be a scalar | scalars.rs | touches | cylinder and pattern alone; left to the code's reading, group 4 |
 | 236–241 | Templates: solid root, defaults, overrides, `UnknownParameter`, `NotAParameter`, written expanded | template.rs, acceptance.rs | checks | a composite in a pattern untested |
 | 242 | A source does not say its composite | — | scope | a stated limit |
-| 248 | Every node has both evaluations or a flag | represent.rs | touches | |
+| 248 | Every node has both evaluations or a flag | represent.rs | touches | left to the code's reading, group 4 |
 | 249–254 | `has_brep`; the flag propagates; only reached nodes count; `brep` takes a `Brepable` alone | represent.rs; stampino-brep `brep` doctest and `compile_fail` doctest | checks | |
 | 254 | Only `representation` makes the two types | — | scope | privacy |
 | 261–262 | Canonical form, stable hash; untrusted | canonical.rs, acceptance.rs | checks | |
 | 265–266 | Only reached nodes, alike written once | canonical.rs | checks | |
 | 265 | Numbered in depth-first finish order | acceptance.rs golden bytes | checks | by regression alone |
-| 267 | A union keeps its operands' order | acceptance.rs | touches | no test swaps them |
+| 267 | A union keeps its operands' order | seeds.rs `a_union_s_operands_keep_their_order` | checks | operands swapped, group 4 |
 | 268–271 | Hex floats, −0 as +0, format 3, values, formulas' text, SHA-256 | canonical.rs, minus_zero.rs, scalars.rs, acceptance.rs | checks | |
 | 273–275 | Unknown fields and kinds, a bad float refused; nodes checked as added; non-canonical read | canonical.rs | checks | the name in the error unasserted |
 | 277 | `read_with` takes the caller's limits | canonical.rs `each_limit_takes_its_most_and_refuses_one_more` | checks | |
 | 277–278 | Defaults: 16 MiB, 100 000 nodes, 100 000 vertices, 10 000 copies | seeds.rs `the_documented_limits_hold_their_values` | checks | group 3, with 256 points a curve, `MAX_POINTS` and `MAX_OPERANDS` |
 | 278 | Default 256 control points | canonical.rs `a_curve_s_points_are_held_to_the_limit` | checks | |
 | 280–281 | Bytes refused before parsing; `OverLimit` naming the limit | canonical.rs | checks | |
-| 285 | Evaluators generic over `Scalar` | layers.rs, point.rs | touches | |
+| 285 | Evaluators generic over `Scalar` | layers.rs, point.rs | scope | the compiler's; group 4 |
 | 286–289 | Dual numbers give ∂φ/∂p for a design parameter | — | corrected | reworded to x, y and z, the parameter's sensitivity M8's, group 1 |
 | 291–294 | `rhai` scripts, excluded from caching | — | corrected | taken out, Q5's, group 1 |
 
@@ -183,14 +184,14 @@ millimetres (311).
 | 302 | A value not finite is `NotFinite` | layers.rs `a_value_not_finite_is_refused` | checks | a unit test |
 | 303 | Regions classified by φ at their centres; a thickening by L·R | convention.rs, thickening.rs, scroll.rs | checks | |
 | 304 | Booleans per leaf; difference's and intersection's tiles and leaves | union.rs, difference.rs, intersection.rs | checks | |
-| 304 | A union's tiles made and split | union.rs | touches | an unsplit tile gives the same values |
+| 304 | A union's tiles made and split | union.rs `a_union_s_leaves_are_both_operands_leaves` | checks | by the topology, group 4 |
 | 304 | A voxel's source decides, the first on a tie | source.rs, intersection.rs, difference.rs | checks | |
 | 304 | A tile larger than a leaf is an error naming it | — | corrected | no input reaches it, every tile added at a leaf's level; documented as a defect's guard, group 2 |
 | 304 | Blends: radius, rolling ball, its band, budget, narrowing, sources, no B-rep | blend.rs, band.rs, represent.rs, hermite_blend.rs | checks | |
-| 304 | A blend computed in f64; it differs only within r | blend.rs | touches | |
+| 304 | A blend computed in f64; it differs only within r | blend.rs | touches | left to the code's reading, group 4 |
 | 304 | No Lipschitz constant for a blend | — | scope | a stated non-property |
 | 305 | Shells: thickness, wall, 0.35 voxel at an edge, sources, budget, 16 nested | shell.rs, represent.rs, nested_shells.rs, hermite_shell.rs | checks | |
-| 305 | A shell's leaves past the band made tiles | shell.rs | touches | |
+| 305 | A shell's leaves past the band made tiles | shell.rs | touches | left to the code's reading, group 4 |
 | 306 | `offset`, `closing`, `opening`; no hash kept; refusals | offset.rs | checks | no Hermite data, untested |
 | 306 | Evaluation redistances nothing | union.rs | checks | |
 | 307 | TPMS: sheet distance, its box grown | tpms.rs | checks | |
@@ -198,20 +199,20 @@ millimetres (311).
 | 307 | A lattice's beams binned per leaf | — | corrected | taken out, group 1 |
 | 308 | A surface's nearest point, then the thickness | thickening.rs, ruled.rs | checks | |
 | 309 | Surface nets: vertices, quads outward, closed | mesh.rs | checks | |
-| 309 | Only cells whose lowest corner is in a leaf; serial | mesh.rs | touches | |
+| 309 | Only cells whose lowest corner is in a leaf; serial | mesh.rs | scope | structure and performance; group 4 |
 | 310 | Slicing to the CLI format on any axis | — | corrected | taken out, group 1 |
 | 311 | Binary STL, unit normals; a named mesh by R1; a face's own STL | mesh.rs, named.rs | checks | header unasserted |
-| 311 | STL in the settings' unit | mesh.rs | touches | millimetres alone |
+| 311 | STL in the settings' unit | mesh.rs `an_stl_is_in_the_settings_unit` | checks | mm, cm and in, group 4 |
 | 312 | No making rule or threshold held | — | scope | |
 | 312 | `thin_walls`, at most twice the band | thickness.rs | checks | |
 | 312 | A seam, and walls up to twice the offset, may be reported | — | scope | a stated caveat |
 | 314 | Lipschitz above 1 by interval arithmetic or a declared constant | thickening.rs | corrected | taken out, group 1: the declared constant, stated at the thickening and the scroll |
 | 319–330 | Sources: beside the SDF, recorded at each min/max, the same SDF, by instance and turn, placement, `Beyond`, ties | source.rs, difference.rs, intersection.rs, transform.rs | checks | a scaled placement untested |
 | 331 | brodo's `Grid` holds one field | — | scope | brodo's, not read |
-| 332 | Sources a u32 grid edited alike | source.rs | touches | |
+| 332 | Sources a u32 grid edited alike | source.rs | touches | left to the code's reading, group 4 |
 | 333 | A mismatch is `SourcesApart` | source.rs `an_sdf_not_its_sources_is_refused` | checks | a `Sourced` given another SDF, group 2; within evaluation a defect's guard |
 | 334 | Sources double the edits | — | none | |
-| 339–340 | Shown through brodo's PNG or VTK, STL and STEP; no viewer | impeller.rs, mesh.rs, acceptance.rs | touches | VTK untested |
+| 339–340 | Shown through brodo's PNG or VTK, STL and STEP; no viewer | impeller.rs, mesh.rs, acceptance.rs | scope | brodo's outputs; group 4 |
 
 ## ARCHITECTURE.md §5.4 Hermite data
 
@@ -219,17 +220,17 @@ millimetres (311).
 | :--- | :--- | :--- | :--- | :--- |
 | 345–346 | `with_hermite`, 0 steps refused; none without it; the SDF unchanged | hermite.rs `too_few_steps_are_refused`; blend.rs, shell.rs, named.rs | checks | |
 | 345 | 160 steps by default | interface.rs `the_documented_defaults_hold_their_values` | checks | group 3 |
-| 346 | On the SDF's topology | hermite.rs | touches | |
+| 346 | On the SDF's topology | hermite.rs | touches | left to the code's reading, group 4 |
 | 347–350 | brodo's `Hermite` in the `Sdf`; written by its cache writer; set metadata `hermite`, no `brodo.sdf.version`, else the SDF's | hermite.rs, sphere.rs | checks | |
 | 349 | brodo's format version 3 | — | scope | brodo's writer's |
 | 350 | Made exactly for every shape and join | hermite.rs, hermite_blend.rs | checks | not every shape |
 | 353–361 | The pointwise evaluator: one field shared, bit for bit at voxel centres, sheets and shells kept | point.rs unit tests, tpms.rs | checks | |
 | 359 | A sheet's search through cubes of half its reach | — | none | |
 | 363–367 | Corners, signs, crossings by bisection, `NotConverged` | hermite.rs, hermite_blend.rs | checks | |
-| 364 | A tile's sign, the background outside | hermite.rs | touches | |
-| 367 | Taken at the bracket's middle | hermite.rs | touches | |
+| 364 | A tile's sign, the background outside | hermite.rs | touches | left to the code's reading, group 4 |
+| 367 | Taken at the bracket's middle | hermite.rs | touches | left to the code's reading, group 4 |
 | 369–370 | The normal: the chosen term's gradient by dual numbers, a unit within 10⁻⁶ | point.rs, hermite.rs, sphere.rs | checks | |
-| 370–372 | The face's normal as fallback; at a vertex the edges' sum | hermite.rs | touches | |
+| 370–372 | The face's normal as fallback; at a vertex the edges' sum | hermite.rs | touches | left to the code's reading, group 4 |
 | 373 | No candidate: `NoNormal` | — | none | reached by no input known, not shown unreachable, so documented, group 2 |
 | 373 | A closed curve's normal at its nearest point | hermite.rs, sphere.rs | checks | |
 | 377–379 | Thickenings, scrolls and their blends by central differences | hermite.rs, hermite_blend.rs | checks | |
@@ -243,10 +244,10 @@ millimetres (311).
 | 398 | A cylinder's tie goes to the side | — | none | |
 | 405–410 | A blend's fillet and its normal; elsewhere its hard Boolean; a shell's inner group | hermite_blend.rs, hermite_shell.rs | checks | paths unexercised |
 | 412 | The first path depth-first | hermite.rs `groups_are_named_by_their_paths` | checks | |
-| 414–415 | One path kept; groups numbered from 1 | hermite.rs | touches | |
+| 414–415 | One path kept; groups numbered from 1 | hermite.rs | touches | left to the code's reading, group 4 |
 | 416 | Only faces crossed get groups | hermite.rs | checks | |
 | 417 | The same at any thread count | hermite.rs, tpms.rs | checks | |
-| 417 | brodo checks the set | hermite.rs | touches | |
+| 417 | brodo checks the set | hermite.rs | touches | left to the code's reading, group 4 |
 | 418 | brodo's refusal is `HermiteRefused` | — | corrected | no input reaches it; documented as a defect's guard, group 2 |
 
 ## ARCHITECTURE.md §6 B-rep and STEP
@@ -256,11 +257,11 @@ millimetres (311).
 | 422–423 | Built and written by arris; vertices, edges, faces, pcurves | write.rs `the_step_text_is_an_exchange_structure`, `each_pcurve_lies_where_its_edge_runs` | checks | |
 | 424 | Each solid passes arris's fast check, else `Kernel` | write.rs `solids_apart_have_no_b_rep_in_common` | corrected | `Kernel` brought about by arris's Boolean; its fast check on a solid stampino assembled documented as a defect's guard, group 2 |
 | 425–432 | Full check in tests; sweeps' planes, cylinders, cones; faces per edge and span; fitted faces; pcurves exact | write.rs, fit.rs, occt.rs | checks | blade, scroll, torus too slow for the full check |
-| 430 | No fitted face folds at a corner | write.rs | touches | |
+| 430 | No fitted face folds at a corner | write.rs | touches | left to the code's reading, group 4 |
 | 433 | A plane's tolerance twice its farthest point | — | none | |
 | 434–437 | Names and FILE_NAME inserted, ISO 10303-21 encoding; parts apart unless fused | step.rs unit tests, write.rs | checks | |
 | 440–447 | Millimetres; faces named by the SDF's face, as Hermite data and the named mesh, numbered as the SDF numbers; paths by node and placement; a thickening's four names | write.rs, names.rs, acceptance_m4b.rs, occt.rs | checks | DRAWEXE for the read-back |
-| 449 | The SDF's nearest point never at t = 0 or 1 | names.rs | touches | |
+| 449 | The SDF's nearest point never at t = 0 or 1 | names.rs | touches | left to the code's reading, group 4 |
 | 449–453 | Solids are the instances reached, placed; each once; ordered | write.rs | checks | ordering by general part untested |
 | 453–459 | At most 1024 instances, 2²⁰ points, 2¹⁶ faces, counted first | write.rs, lib.rs unit test | checks | |
 | 461–469 | Replayed elimination; copies turned bit for bit; scaled; mirrored; names carried | interpolate.rs, write.rs, occt.rs, names.rs | checks | |
@@ -270,17 +271,17 @@ millimetres (311).
 | 474–476 | A thickening's 42 patches, six a corner; a cylinder's three faces | write.rs | checks | |
 | 475 | Bicubic patches through at most 17 × 33 points | — | none | |
 | 477–482 | Profiles cut at spans; one span one edge; extrusions; revolutions, poles | write.rs | checks | |
-| 479 | An extrusion's face order: bottom, sides, top | write.rs | touches | windings held, order not |
+| 479 | An extrusion's face order: bottom, sides, top | write.rs `an_extrusion_s_faces_are_bottom_sides_top_in_order` | checks | names and planes in order, group 4 |
 | 485–495 | Scrolls: fitted sides, pieces at knots, ends, a full turn's seam, winding, crossing refused, cones at an apex | write.rs | checks | |
-| 489 | At least a point every π/64 and five a piece | write.rs | touches | |
-| 491 | A scroll's face order | write.rs | touches | sets held, order not |
+| 489 | At least a point every π/64 and five a piece | write.rs | touches | left to the code's reading, group 4 |
+| 491 | A scroll's face order | write.rs `a_scroll_s_faces_are_sides_start_end_in_order` | checks | names and corners in order, group 4 |
 | 498 | A lone vertex on the axis refused | write.rs | checks | |
 | 499 | Two runs along the axis refused | write.rs `a_profile_with_no_b_rep_is_refused_by_name` | checks | group 2 |
 | 501–505 | A scroll near the axis, scaled to nothing, or not closing refused; the Bernstein bound | write.rs, clear.rs | checks | the 52 halvings untested |
 | 506–511 | Differences and intersections: one solid, names kept, operands refused by name | write.rs | checks | |
 | 514 | Nothing in common refused as `Kernel` | write.rs `solids_apart_have_no_b_rep_in_common` | checks | touching faces untested |
 | 515–519 | 200 faces to cut, 52 to intersect, counted first | write.rs | checks | |
-| 516 | A difference counted once however copied | write.rs | touches | |
+| 516 | A difference counted once however copied | write.rs | touches | left to the code's reading, group 4 |
 | 521 | Cut faces count toward 2¹⁶ | — | none | |
 | 522 | Any other node `Unsupported` | write.rs, acceptance.rs | checks | |
 | 526–531 | `Brep::fused`, 300 faces counted first | write.rs | checks | |
@@ -291,7 +292,7 @@ millimetres (311).
 | 540 | DRAWEXE in a scratch directory, on a copy | — | none | |
 | 542–557 | Triangulated by face, names, f32 points by bits, units, degenerate triangles out, limits, result line, STL lengths, closure, `TooFine`, stopped at its seconds, files read within limits | read.rs unit and DRAWEXE tests, acceptance.rs, seeds.rs | checks | |
 | 550 | `ReadLimits::DEFAULT` 64 MiB, 2¹⁶ faces, 2²² triangles, 300 s | read.rs `the_documented_limits_hold_their_values` | checks | group 3, without DRAWEXE |
-| 558 | `take` public for fuzzing | seeds.rs | touches | |
+| 558 | `take` public for fuzzing | seeds.rs | scope | visibility, the compiler's; group 4 |
 | 559–562 | colino's meshes; no Booleans of read B-reps; `UNTRUSTED_INPUT` | — | scope | |
 | 561 | An unreadable file refused naming its entity and instance | — | corrected | reworded to `ReadError`'s variants, group 1 |
 
@@ -300,7 +301,7 @@ millimetres (311).
 | Where | Claim | Held by | Strength | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | 569–572 | Input graph and settings; outputs SDF, Hermite data, STL, measurements, sources, STEP; deterministic; a stable hash | interface.rs, hermite.rs, mesh.rs, thickness.rs, source.rs, write.rs, determinism.rs, impeller.rs | checks | "chosen outputs" is `with_hermite` alone |
-| 570 | A GridView file | acceptance.rs | touches | brodo's writer |
+| 570 | A GridView file | acceptance.rs | scope | brodo's writer; the round trip measured bit for bit (2026-11-22), nothing of stampino's to break; group 4 |
 | 573 | `evaluate` gives a `Sdf`; units; voxel to corner; budget 2²², at most 2³² − 1, counted first, once a path; joins' budget | interface.rs, unit.rs, budget.rs | checks | |
 | 573 | The free pair `sdf.version` | interface.rs `the_metadata_carries_the_graphs_hash_and_format` | corrected | reworded to `brodo.sdf.version`, which the test asserts, group 1 |
 | 573 | `evaluate_with_sources` counts the budget alike | budget.rs `a_cylinder_with_its_sources_takes_its_216_regions_and_no_fewer` | checks | group 2 |
@@ -327,14 +328,14 @@ millimetres (311).
 | 17–18, 21 | `MAX_PATH`; Hermite data, the named mesh, `FaceNames`, `brep` refuse; the SDF made | named.rs, hermite.rs, write.rs | checks | the value 1024 unasserted |
 | 19 | `faces_at` refuses `PathTooLong` | named.rs `a_path_past_the_most_bytes_is_refused` | checks | group 2 |
 | 25–26 | 0.6.0: `through`, `InterpolationError`, `MAX_POINTS` | curve.rs, law.rs | checks | |
-| 26 | 0.6.0 changes no output | impeller.rs | touches | |
+| 26 | 0.6.0 changes no output | impeller.rs | scope | a version's record; group 4 |
 | 32–40 | 0.5.0: Blend, Shell, the format 3, nested shells, Hermite groups of fillets and inner surfaces | blend.rs, shell.rs, canonical.rs, nested_shells.rs, hermite_blend.rs, hermite_shell.rs | checks | |
-| 33 | An earlier version refuses the new kinds by name | canonical.rs | touches | |
+| 33 | An earlier version refuses the new kinds by name | canonical.rs | scope | a version's record; group 4 |
 | 45–55 | `JoinsOverBudget`; a long chain refused first; laws above zero; `NotFinite` | budget.rs, laws.rs, layers.rs | checks | read's refusal of a law tested on a cylinder |
 | 58–64 | Revolutions on the axis; a path's corner derivative | sphere.rs, path.rs | checks | |
 | 68 | A blend of a numeric shape has Hermite data | hermite_blend.rs | checks | |
 | 69 | A difference less a thickening or scroll has Hermite data | — | none | the blend's difference alone |
-| 70–76 | Central differences; a thickening's B-rep turned right | hermite.rs, write.rs | touches | "the same bits" unasserted |
+| 70–76 | Central differences; a thickening's B-rep turned right | hermite.rs, write.rs | scope | a version's record; group 4 |
 | 81–97 | brodo 1: its types, `brodo.sdf.version` 2, Hermite version 3, `hermite_meta`, readers | convention.rs, interface.rs, hermite.rs, sphere.rs | checks | `HermiteView::crossing` and `HermiteRefused`'s axis untested |
 | 103–116 | 0.4.0: Intersection, Transform, LinearPattern; errors; curve points; one run on the axis | intersection.rs, transform.rs, linear.rs, canonical.rs, curves.rs, sphere.rs | checks | |
 
@@ -350,7 +351,7 @@ What a script or test it names does now; its rules are the review's later stage.
 | 27 | `break_once.py` refuses, restores, breaks scripts; the commit's break line | `break_once.py`, `commit_msg_check.py`, selftest | checks | a break that does not apply has no case |
 | 30 | Fuzz: 900 s, accepted counts, lock files, `fuzz/` checked | `fuzz.py`, `workspace.py`, selftest | checks | the 900 s held by nothing |
 | 34 | `png` not reached; the probe run and timed, stopped past 60 s or 4 GB | `checks.sh`, `boundary.py`, selftest | checks | |
-| 35 | T11: a test writing a template's STL calls `thin_walls` | the gate's T11 grep | touches | no known-answer case |
+| 35 | T11: a test writing a template's STL calls `thin_walls` | the gate's T11 grep | scope | a rule, the rules stage; group 4 |
 | 37 | `timed.py` refuses a loaded machine and a build, keeps its log, prints loads; `time` blocked; reports' times | `timed.py`, `claude_guard.py`, `reports.py`, selftest | checks | |
 | 47 | `fuzz/Cargo.toml` by hand; `cargo fuzz init`'s fault | — | scope | cargo-fuzz's behaviour, not read |
 | 79–98 | The fuzz command, dictionaries, seeds read as accepted, findings | `fuzz.py`, seeds.rs, expr.rs | checks | the command unchecked against the text |

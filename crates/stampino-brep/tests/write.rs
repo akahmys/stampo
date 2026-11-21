@@ -553,6 +553,62 @@ fn an_extrusion_is_its_polygon_and_height() {
     }
 }
 
+/// Each face's name after its node, in the B-rep's order of faces.
+fn face_kinds(brep: &Brep) -> Vec<String> {
+    brep.face_names().iter().map(|n| n.split_once(':').unwrap().1.to_owned()).collect()
+}
+
+/// Three points of a face's surface, at (0, 0), (1, 0) and (0, 1).
+fn three_points(surface: &Surface) -> [[f64; 3]; 3] {
+    [(0.0, 0.0), (1.0, 0.0), (0.0, 1.0)].map(|(u, v)| {
+        let p = surface.eval(u, v).point;
+        [p.x, p.y, p.z]
+    })
+}
+
+/// The distance of `q` from the plane through `p`.
+fn off_plane([a, b, c]: [[f64; 3]; 3], q: [f64; 3]) -> f64 {
+    let (u, v, w) = (
+        [0, 1, 2].map(|k| b[k] - a[k]),
+        [0, 1, 2].map(|k| c[k] - a[k]),
+        [0, 1, 2].map(|k| q[k] - a[k]),
+    );
+    let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    let length = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt();
+    (n[0] * w[0] + n[1] * w[1] + n[2] * w[2]).abs() / length
+}
+
+/// An extrusion's faces come in the order bottom, the sides in the outline's order, top
+/// (ARCHITECTURE.md §6), each named as it lies: the L from z = 1 to 4, its bottom the plane
+/// z = 1, its top z = 4, and its side k the plane through its edge k's ends.
+#[test]
+fn an_extrusion_s_faces_are_bottom_sides_top_in_order() {
+    let mut graph = Graph::new();
+    let root = graph.add(Node::Extrusion(Extrusion::new(ELL.to_vec(), 1.0, 4.0))).unwrap();
+    let brep = brep(&graph, root, Unit::Millimetre).unwrap();
+    let wanted: Vec<String> = std::iter::once("bottom".to_owned())
+        .chain((0..6).map(|k| format!("side {k}")))
+        .chain(["top".to_owned()])
+        .collect();
+    assert_eq!(face_kinds(&brep), wanted, "the faces' names in order");
+    for ((surface, _), name) in solid(&brep, 0).faces().iter().zip(&wanted) {
+        let plane = three_points(surface);
+        let on: Vec<[f64; 3]> = match name.as_str() {
+            "bottom" => ELL.iter().map(|[x, y]| [*x, *y, 1.0]).collect(),
+            "top" => ELL.iter().map(|[x, y]| [*x, *y, 4.0]).collect(),
+            side => {
+                let k: usize = side.trim_start_matches("side ").parse().unwrap();
+                let ([x0, y0], [x1, y1]) = (ELL[k], ELL[(k + 1) % 6]);
+                vec![[x0, y0, 1.0], [x1, y1, 1.0], [x0, y0, 4.0], [x1, y1, 4.0]]
+            }
+        };
+        for q in on {
+            let off = off_plane(plane, q);
+            assert!(off < 1e-12, "face {name} lies {off} from {q:?}");
+        }
+    }
+}
+
 /// A ring, the square [2, 3] × [0, 1] in (ρ, z) turned about z, each way round, is a closed
 /// solid of four faces, one for each edge. Its triangulation's points lie on it, so
 /// within its radii and its ends, and its volume, π(3² − 2²), a little under it for the
@@ -1726,6 +1782,42 @@ fn a_scroll_is_cut_where_its_laws_bend() {
         (50, &sided(24, START_END)),
         SCROLL_MESH_TOLERANCE,
     );
+}
+
+/// A scroll's faces come in the order its sides, in the profile's order, then its start and
+/// its end (ARCHITECTURE.md §6), each named as it lies: a square of side 2 at ρ 10, z 4,
+/// turned from 0 to 1 rad, its side k's corners on the square's edge k at both angles, its
+/// start the plane at angle 0, its end at 1.
+#[test]
+fn a_scroll_s_faces_are_sides_start_end_in_order() {
+    let square = [[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]];
+    let mut graph = Graph::new();
+    let laws = [Law::constant(10.0), Law::constant(1.0)];
+    let root = add_scroll(&mut graph, Profile::Polygon(square.to_vec()), laws, 1.0);
+    let brep = brep(&graph, root, Unit::Millimetre).unwrap();
+    let wanted: Vec<String> =
+        (0..4).map(|k| format!("side {k}")).chain(["start".to_owned(), "end".to_owned()]).collect();
+    assert_eq!(face_kinds(&brep), wanted, "the faces' names in order");
+    for ((surface, _), name) in solid(&brep, 0).faces().iter().zip(&wanted) {
+        let corners = [(0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0)].map(|(u, v)| {
+            let p = surface.eval(u, v).point;
+            (p.x.hypot(p.y) - 10.0, p.z - 4.0, p.y.atan2(p.x))
+        });
+        for (x, y, angle) in corners {
+            match name.as_str() {
+                "start" => assert!(angle.abs() < 1e-12, "the start at {angle} rad"),
+                "end" => assert!((angle - 1.0).abs() < 1e-12, "the end at {angle} rad"),
+                side => {
+                    let k: usize = side.trim_start_matches("side ").parse().unwrap();
+                    let ([x0, y0], [x1, y1]) = (square[k], square[(k + 1) % 4]);
+                    let off = ((x1 - x0) * (y - y0) - (y1 - y0) * (x - x0)).abs() / 2.0;
+                    assert!(off < 1e-9, "face {name}'s corner lies {off} from edge {k}");
+                    let near_end = (angle.abs() < 1e-9) || ((angle - 1.0).abs() < 1e-9);
+                    assert!(near_end, "face {name}'s corner at {angle} rad");
+                }
+            }
+        }
+    }
 }
 
 /// A circle of radius 1 scaled by 2 at ρ 10, turned half a turn each way round, is a closed

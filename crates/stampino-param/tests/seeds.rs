@@ -8,10 +8,34 @@ use std::error::Error;
 use std::path::Path;
 
 use stampino_param::{
-    FORMAT, Graph, MAX_OPERANDS, MAX_POINTS, Node, NodeId, ReadLimits, canonical, read,
+    Cylinder, FORMAT, Graph, MAX_OPERANDS, MAX_POINTS, Node, NodeId, ReadLimits, Union, Value,
+    canonical, graph_hash, read,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
+
+/// A union's operands keep their order in the canonical form (ARCHITECTURE.md §4.4): its
+/// operands swapped give other bytes and another hash, and each reads back with its own
+/// first operand first, the earlier operand deciding a tie in the SDF's sources.
+#[test]
+fn a_union_s_operands_keep_their_order() -> Result<(), BoxError> {
+    let mut graph = Graph::new();
+    let a = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 1.0)))?;
+    let b = graph.add(Node::Cylinder(Cylinder::new(2.0, 0.0, 1.0)))?;
+    let ab = graph.add(Node::Union(Union::new(vec![a, b])))?;
+    let ba = graph.add(Node::Union(Union::new(vec![b, a])))?;
+    let (first, second) = (canonical(&graph, ab)?, canonical(&graph, ba)?);
+    assert_ne!(first, second, "the swapped union's canonical bytes");
+    assert_ne!(graph_hash(&graph, ab)?, graph_hash(&graph, ba)?, "the swapped union's hash");
+    for (bytes, radius) in [(first, 1.0), (second, 2.0)] {
+        let (back, root) = read(&bytes)?;
+        let Node::Union(union) = back.get(root)? else { return Err("no union".into()) };
+        let operand = union.operands().first().copied().ok_or("no operand")?;
+        let Node::Cylinder(c) = back.get(operand)? else { return Err("no cylinder".into()) };
+        assert_eq!(c.radius(), Value::Number(radius), "the first operand read back");
+    }
+    Ok(())
+}
 
 /// The reader's defaults and the limits ARCHITECTURE.md states by value, each asserted, so
 /// that a changed value fails here as well as in the documents: the other tests use them by
