@@ -18,7 +18,18 @@ History is in git.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5), each
   unit's plan approved by the owner before it starts (the owner, 2026-11-18). Next, M4b
-  closed (0.7.0), a review of the whole, code, documents and rules, which
+  closed (0.7.0), a retrospective taking in three of brodo's audit practices, each
+  compared with stampino's, brodo's scripts read only, and recommended taken, left or
+  taken changed, then planned with its estimate and its passing condition, the owner
+  approving each before it starts and each needing an ADR (the owner, 2026-11-21):
+  Rules 8 and 9 read by a lexer that removes strings and comments and spans lines and
+  nested types (brodo's `source.py --errors`), changed only if cases with a known answer
+  show the present grep missing or wrongly finding, the cases kept in `selftest.py`; a
+  list of every test, checked both ways (brodo's `test-list.txt`, T2), needed only if
+  cases show a renamed test, a file of tests removed or a test left out by `cfg`
+  passing `commit_msg_check.py`; and cargo-deny's and betterleaks' versions written down
+  and checked by the gate, with where to write them, stampino having no CI. Then a review
+  of the whole, code, documents and rules, which
   goes past the review's items to a verification of the project of its own, its method
   planned and approved first (the owner, 2026-11-09). It takes in: a point's field
   evaluating only the shapes whose box holds it, for Hermite data and a named mesh, by a
@@ -279,6 +290,11 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 Decisions of scope for the human, each recorded in an ADR when made.
 
 - **Q5**: when the `rhai` escape hatch (ARCHITECTURE.md §4.6) arrives. Proposed: after 1.0.
+- **Before 1.0**, for its plan, set by the owner (2026-11-21), neither needed now:
+  mutation testing (brodo's TESTING.md T11 and `mutants.py`), hours long, its range and
+  when it runs written within the machine's limit of one heavy computation at a time;
+  and the public API's compatibility checked between versions (brodo's V9 and
+  `semver.py`, cargo-semver-checks).
 
 ## 5. Releases
 
