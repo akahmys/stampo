@@ -152,7 +152,7 @@ LIST_CASES = 5
 CLAUDE_GUARD = HOOKS / "claude_guard.py"
 
 
-COMMIT_MSG_CASES = 28
+COMMIT_MSG_CASES = 31
 
 
 def commit_msg_cases() -> list:
@@ -183,12 +183,23 @@ def commit_msg_cases() -> list:
         (repo / "crates" / "a" / "src").mkdir(parents=True)
         (repo / "crates" / "a" / "tests" / "golden").mkdir(parents=True)
         (repo / "crates" / "a" / "tests" / "old.rs").write_text("#[test]\nfn a() {}\n#[test]\nfn b() {}\n")
-        run("git", "add", "ROADMAP.md", "crates/a/tests/old.rs")
+        # Test lists (T2): a test removed, renamed, moved, and a doctest removed.
+        lists = {"removed": ("test old a\ntest old b\n", "test old a\n"),
+                 "renamed": ("test old a\ntest old b\n", "test old a\ntest old b2\n"),
+                 "moved": ("test old a\ntest old b\n", "test new b\ntest old a\n"),
+                 "doc": ("doc a src/lib.rs - f #1\ntest old a\n", "test old a\n")}
+        for name, (before, _) in lists.items():
+            (repo / "crates" / name).mkdir(exist_ok=True)
+            (repo / "crates" / name / "test-list.txt").write_text(before)
+        run("git", "add", "ROADMAP.md", "crates/a/tests/old.rs", "crates")
+        run("git", "reset", "-q", "crates/x.rs", "crates/a/src")
         run("git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "first")
         (repo / "crates" / "a" / "tests" / "old.rs").write_text("#[test]\nfn a() {}\n")
         (repo / "crates" / "a" / "tests" / "new.rs").write_text("#[test]\nfn c() {}\n")
         (repo / "crates" / "a" / "src" / "x.rs").write_text("code\n")
         (repo / "crates" / "a" / "tests" / "golden" / "g.png").write_text("image\n")
+        for name, (_, after) in lists.items():
+            (repo / "crates" / name / "test-list.txt").write_text(after)
         unit = "\n\nPlan: as approved\nUnit: continues — more"
         message = repo / "message"
         cases = [
@@ -216,8 +227,12 @@ def commit_msg_cases() -> list:
             (["crates/a/tests/new.rs"], "Add a test" + unit + "\n1 of 1 breaks as expected", PASSED),
             (["crates/a/tests/new.rs"], "Add a test" + unit + "\nBreaks: none — moved", PASSED),
             (["crates/a/tests/new.rs"], "Add a test" + unit + "\n1 of 2 breaks as expected", 1),
-            (["crates/a/tests/old.rs"], "Remove a test" + unit, 1),
-            (["crates/a/tests/old.rs", "docs/adr/0001-x.md"], "Remove a test (ADR-0001)" + unit, PASSED),
+            (["crates/a/tests/old.rs", "crates/removed/test-list.txt"], "Remove a test" + unit, 1),
+            (["crates/a/tests/old.rs", "crates/removed/test-list.txt", "docs/adr/0001-x.md"],
+             "Remove a test (ADR-0001)" + unit, PASSED),
+            (["crates/renamed/test-list.txt"], "Rename a test" + unit, 1),
+            (["crates/doc/test-list.txt"], "Remove a doctest" + unit, 1),
+            (["crates/moved/test-list.txt"], "Move a test" + unit, PASSED),
             (["scripts/audit/x.py", "crates/a/src/x.rs", "docs/adr/0001-x.md"],
              "Change a rule and code (ADR-0001)" + unit, 1),
             (["scripts/audit/x.py", "crates/a/tests/new.rs", "docs/adr/0001-x.md"],
@@ -522,7 +537,7 @@ def sections_cases() -> list:
     return failures
 
 
-TESTS_CASES = 14
+TESTS_CASES = 17
 
 
 def tests_cases() -> list:
@@ -574,6 +589,16 @@ def tests_cases() -> list:
     again, said = tests.opencascade(built[1:], True, True)
     if again or not said.startswith("FAIL"):
         failures.append(f"tests: a binary named but not built gave {said!r}")
+    # The test lists (T2): alike, a test not listed, and a test listed and not found.
+    p = Path("crates/x")
+    for actual, recorded, expected in [
+        ({p: ["test a one", "test a two"]}, {p: ["test a one", "test a two"]}, []),
+        ({p: ["test a one", "test a two"]}, {p: ["test a one"]}, ["not listed: test a two"]),
+        ({p: ["test a one"]}, {p: ["test a one", "test a two"]}, ["listed, not found: test a two"]),
+    ]:
+        got = tests.compared(actual, recorded)
+        if len(got) != len(expected) or any(e not in g for e, g in zip(expected, got)):
+            failures.append(f"tests: lists {actual} against {recorded} gave {got}")
     return failures
 
 

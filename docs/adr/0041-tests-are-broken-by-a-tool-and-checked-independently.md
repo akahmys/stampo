@@ -48,6 +48,14 @@ match had not applied (2026-10-24). The tool:
 
 A commit adding a test names its break's run (ADR-0039 D6).
 
+**Every test is listed** (T2), in its package's `test-list.txt`, doctests included, the
+gate's `tests.py` holding the lists and the tests alike, either way, and `commit_msg_check.py`
+asking an ADR of a commit whose lists lose a test's name; the listing is taken from
+brodo's `tests.py`. A count of `#[test]` lines, the check before, let through, on cases
+set before measuring, a test renamed, one swapped for another, one left out by `cfg` and a
+doctest removed, and caught only a file of tests removed; a test moved to another file
+passes both (the retrospective after M4b, 2026-11-21, the owner approving its plan).
+
 **References and fixtures**, held by review: an integration test's reference is worked out
 by a method independent of the code under test (T8), a revolution's distance at its axis
 having been caught only so; code that builds a test's input asserts the properties it is

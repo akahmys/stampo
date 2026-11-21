@@ -90,3 +90,4 @@ ask of scripts but the owner asked of these (2026-11-21).
 | File | Draws on | For |
 | :--- | :--- | :--- |
 | `scripts/audit/source.py` | brodo's `scripts/audit/source.py` at d190057 (2026-11-17), MIT OR Apache-2.0: its lexer `blank` and `ident_before`, `closing`, `arrow`, `arguments`, and its Rule 8 and 9 patterns, its string types narrowed to `String` | Rules 8 and 9 read with strings and comments blanked |
+| `scripts/audit/tests.py` | brodo's `scripts/audit/tests.py` at df061ce (2026-11-03), MIT OR Apache-2.0: its listing of each binary's tests by `--list` and of each crate's doctests by `cargo test --doc -- --list`, numbered within an item without rustdoc's line | every test listed in its package's `test-list.txt` (T2) |

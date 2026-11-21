@@ -3,6 +3,17 @@
 on its own, then the doctests as one, each judged on what the machine's load leaves alone.
 
     tests.py [--version]
+    tests.py --update    rewrites each package's `test-list.txt`
+
+Every test is in its package's `test-list.txt` (TESTING.md T2), one line each,
+`<kind> <target> <test>`, by each binary's `--list`, ignored ones included, and its
+doctests by `cargo test --doc -- --list` as `doc <crate> <file> - <item> #<k>`, the k-th of
+that item's, without the line rustdoc names, so that an edit above one does not rename it;
+the step fails when the lists and the tests differ, either way. A test renamed, swapped or
+left out by `cfg`, and a doctest removed, had passed `commit_msg_check.py`'s count of
+`#[test]` lines (the retrospective of 2026-11-21); a line removed from a list now needs an
+ADR there. The listing is taken from brodo's `scripts/audit/tests.py` (MIT OR Apache-2.0,
+PROVENANCE.md).
 
 The binaries are built first, unmeasured (`cargo test --no-run`), so that what is measured
 is the tests', not rustc's. Each runs from its package's directory, as `cargo test` runs
@@ -145,16 +156,77 @@ def opencascade(built: list, version: bool, present: bool) -> tuple:
         f"{len(wanted)} binaries' tests needing {DRAWEXE} run with --ignored"
 
 
+LIST = "test-list.txt"
+
+
+def doctests(package: Path) -> list:
+    """A package's doctests, each by its file, its item and its place among the item's."""
+    listed = subprocess.run(["cargo", "test", "-p", package.name, "--doc", "--", "--list",
+                             "--format", "terse"], cwd=ROOT, capture_output=True, text=True)
+    if listed.returncode != 0:
+        raise RuntimeError(f"the doctests of {package.name} were not listed")
+    out, seen = [], {}
+    for line in listed.stdout.splitlines():
+        if not line.endswith(": test"):
+            continue
+        name = re.sub(r" \(line \d+\)", "", line[: -len(": test")])
+        seen[name] = seen.get(name, 0) + 1
+        out.append(f"doc {package.name} {name} #{seen[name]}")
+    return out
+
+
+def listed(built: list) -> dict:
+    """Each package's tests, by its directory, as its `test-list.txt` lines, sorted."""
+    lists = {p.parent: [] for p in ROOT.glob(f"*/*/{LIST}")}
+    lists.update({p.parent: [] for p in ROOT.glob(f"*/{LIST}")})
+    for label, executable, package, (_, target) in built:
+        kind = label.rsplit("(", 1)[-1].rstrip(")")
+        run = subprocess.run([executable, "--list", "--format", "terse"], cwd=package,
+                             capture_output=True, text=True)
+        if run.returncode != 0:
+            raise RuntimeError(f"{label} did not list its tests")
+        names = [l[: -len(": test")] for l in run.stdout.splitlines() if l.endswith(": test")]
+        lists.setdefault(Path(package), []).extend(f"{kind} {target} {n}" for n in names)
+    for package in list(lists):
+        if (package / "src" / "lib.rs").exists():
+            lists[package].extend(doctests(package))
+    return {p: sorted(lines) for p, lines in lists.items()}
+
+
+def compared(actual: dict, recorded: dict) -> list:
+    """Where the tests, by package, and the lists recorded differ, either way."""
+    out = []
+    for package in sorted(set(actual) | set(recorded)):
+        found, kept = set(actual.get(package, [])), set(recorded.get(package, []))
+        out += [f"{package}/{LIST}: not listed: {l}" for l in sorted(found - kept)]
+        out += [f"{package}/{LIST}: listed, not found: {l}" for l in sorted(kept - found)]
+    return out
+
+
 def main() -> int:
     version = sys.argv[1:] == ["--version"]
-    if sys.argv[1:] not in ([], ["--version"]):
-        print("usage: tests.py [--version]")
+    if sys.argv[1:] not in ([], ["--version"], ["--update"]):
+        print("usage: tests.py [--version | --update]")
         return 2
     try:
         built = binaries()
+        lists = listed(built)
     except (RuntimeError, OSError, ValueError) as error:
-        print(f"  FAIL: the tests were not built: {error}")
+        print(f"  FAIL: the tests were not built or listed: {error}")
         return 2
+    if sys.argv[1:] == ["--update"]:
+        for package, lines in lists.items():
+            (package / LIST).write_text("".join(f"{l}\n" for l in lines))
+        return 0
+    recorded = {p: (p / LIST).read_text().splitlines() if (p / LIST).exists() else []
+                for p in lists}
+    differ = compared({p.relative_to(ROOT): l for p, l in lists.items()},
+                      {p.relative_to(ROOT): l for p, l in recorded.items()})
+    if differ:
+        print("\n".join(f"  FAIL: {d}" for d in differ[:40]))
+        print("  run 'python3 scripts/audit/tests.py --update'; a test removed needs an ADR (T2)")
+        return 1
+    print(f"  {sum(len(l) for l in lists.values())} tests listed, as in each {LIST}")
     again, said = opencascade(built, version, shutil.which(DRAWEXE) is not None)
     print(f"  {said}")
     if said.startswith("FAIL"):

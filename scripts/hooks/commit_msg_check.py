@@ -24,9 +24,13 @@
    adds more `#[test]` lines than it removes, the message holds `break_once.py`'s last
    line, `N of N breaks as expected`, or `Breaks: none — <why>` (ADR-0039 D6). Whether
    the line was copied from a run, nothing checks.
-8. A test removed carries its record (TESTING.md T2): when it removes more `#[test]` lines
-   than it adds, the message names an ADR and an ADR is staged (ADR-0039 D6). A test
-   `#[ignore]`d is T1's, checked by the audit.
+8. A test removed carries its record (TESTING.md T2): when a staged `test-list.txt` loses a
+   test's name, one no line it gains keeps, the message names an ADR and an ADR is staged
+   (ADR-0041): a test deleted, renamed, swapped for another or left out by `cfg`, and a
+   doctest removed, the lists being held to the tests by `tests.py`. A test moved to
+   another file keeps its name. A count of `#[test]` lines had let a rename, a swap, a
+   `cfg` and a doctest through (the retrospective of 2026-11-21). A test `#[ignore]`d is
+   T1's, checked by the audit.
 9. Commits kept apart (PLANNING.md §1): a change to a rule stages nothing under
    `crates/*/src/`, the rule's own tests allowed; a golden image is staged with nothing
    but `crates/*/tests/`, ROADMAP.md and ADRs (ADR-0039 D6).
@@ -60,7 +64,8 @@ CONTINUES_LINE = re.compile(r"^Unit: continues — .+$", re.MULTILINE)
 LINT_LEVEL = re.compile(r'^[+-]\s*[\w:]+\s*=\s*"(allow|warn|deny|forbid)"', re.MULTILINE)
 # A test added or removed, and the lines that say how a test added was broken (T3).
 TEST_ADDED = re.compile(r"^\+\s*#\[test\]", re.MULTILINE)
-TEST_REMOVED = re.compile(r"^-\s*#\[test\]", re.MULTILINE)
+# A test list's line, `<kind> <target> <test>`, its test's name the rest after the target.
+LISTED = re.compile(r"^([+-])(?![+-])\S+ \S+ (.+)$", re.MULTILINE)
 BREAK_LINE = re.compile(r"^(?:(\d+) of \1 breaks as expected|Breaks: none — .+)$", re.MULTILINE)
 # What a rule's commit and a golden image's keep apart from (PLANNING.md §1).
 SOURCE = re.compile(r"^crates/[^/]+/src/")
@@ -114,7 +119,11 @@ def main() -> int:
         print(apart, file=sys.stderr)
         return 1
     code = git("diff", "--cached", "-U0", "--", "crates/")
-    added, removed = len(TEST_ADDED.findall(code)), len(TEST_REMOVED.findall(code))
+    added = len(TEST_ADDED.findall(code))
+    removed = len(re.findall(r"^-\s*#\[test\]", code, re.MULTILINE))
+    lists = [f for f in staged if f.endswith("test-list.txt")]
+    changed = LISTED.findall(git("diff", "--cached", "-U0", "--", *lists)) if lists else []
+    lost = {n for s, n in changed if s == "-"} - {n for s, n in changed if s == "+"}
     if added > removed and not BREAK_LINE.search(message):
         print(
             "commit-msg: this adds a test, so the message must hold break_once.py's last line, "
@@ -123,8 +132,8 @@ def main() -> int:
         )
         return 1
     design = ["the design (ARCHITECTURE.md)" for f in staged if DESIGN_FILES.search(f)]
-    if removed > added:
-        design.append("a test removed (TESTING.md T2)")
+    if lost:
+        design.append("a test removed (TESTING.md T2): " + ", ".join(sorted(lost)[:5]))
     if not rules and not design:
         return 0
     adr_staged = any(f.startswith("docs/adr/0") for f in staged)
