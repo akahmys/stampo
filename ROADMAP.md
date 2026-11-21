@@ -9,27 +9,17 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: version 0.7.0 (2026-11-21), closing M4b, a mesh named by faces (ADR-0038):
-  its retrospective, its input boundary reviewed, a 900 s fuzz round with no finding and
-  its acceptance, the gate's version stage passed and tagged `v0.7.0`. Two changes break
-  a user (CHANGELOG.md): the STEP's face names are the SDF's, and a path past 1024 bytes
-  is refused. brodo's record holds. Next, the whole review set by the owner (below),
-  before M5.
+- **Done**: the retrospective after M4b, on three of brodo's audit practices (2026-11-21),
+  each found needed by cases with a known answer before it changed, the owner approving
+  each: Rules 8 and 9 read by a lexer, the grep having missed five of six and found four
+  of five (3ad626b); every test listed, a count of `#[test]` lines having passed a
+  rename, a swap, a `cfg` and a doctest (d879459, ADR-0041); the audit's tools at the
+  versions `project.py` states (e20e9dc), ADR-0039. Next, the whole review (below).
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5), each
   unit's plan approved by the owner before it starts (the owner, 2026-11-18). Next, M4b
-  closed (0.7.0), a retrospective taking in three of brodo's audit practices, each
-  compared with stampino's, brodo's scripts read only, and recommended taken, left or
-  taken changed, then planned with its estimate and its passing condition, the owner
-  approving each before it starts and each needing an ADR (the owner, 2026-11-21):
-  Rules 8 and 9 read by a lexer that removes strings and comments and spans lines and
-  nested types (brodo's `source.py --errors`), changed only if cases with a known answer
-  show the present grep missing or wrongly finding, the cases kept in `selftest.py`; a
-  list of every test, checked both ways (brodo's `test-list.txt`, T2), needed only if
-  cases show a renamed test, a file of tests removed or a test left out by `cfg`
-  passing `commit_msg_check.py`; and cargo-deny's and betterleaks' versions written down
-  and checked by the gate, with where to write them, stampino having no CI. Then a review
-  of the whole, code, documents and rules, which
+  closed (0.7.0) and its retrospective on brodo's audit practices held, a review of the
+  whole, code, documents and rules, which
   goes past the review's items to a verification of the project of its own, its method
   planned and approved first (the owner, 2026-11-09). It takes in: a point's field
   evaluating only the shapes whose box holds it, for Hermite data and a named mesh, by a
@@ -102,8 +92,17 @@ History is in git.
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
-- **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 4 (at most 5)
+- **Since the last retrospective** (PLANNING.md §7; at most 5 lines), M4b's last units':
+  - The path limit's plan missed a test it reversed, a Hermite chain of 30 000 named,
+    found failing in the gate (5d597fe).
+  - The acceptance's area bounds were set from two of its four shapes; the turned pattern
+    passed them, measured after (5f5cf93).
+  - The names' acceptance put M2's binary at 254.8 s of CPU against 300, found after it
+    was written (5f5cf93).
+  - A copy's gate ran in the working tree, zsh leaving a list of paths one word, so that
+    its `git add -N` failed (d879459's measuring, redone).
+  - A gate failed on `cargo fmt` after edits, the format not run before it (5d597fe).
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
