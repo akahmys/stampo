@@ -18,6 +18,17 @@ use stampino_param::{
     CircularPattern, Cylinder, Extrusion, Graph, Law, Node, NodeId, Profile, Scroll, Value,
 };
 
+/// The reader's default limits ARCHITECTURE.md §6 states by value, each asserted, so that
+/// a changed value fails here as well as in the document; it needs no DRAWEXE.
+#[test]
+fn the_documented_limits_hold_their_values() {
+    let limits = ReadLimits::DEFAULT;
+    assert_eq!(limits.bytes, 64 << 20, "64 MiB");
+    assert_eq!(limits.faces, 1 << 16, "2¹⁶ faces");
+    assert_eq!(limits.triangles, 1 << 22, "2²² triangles");
+    assert_eq!(limits.seconds, 300, "300 s");
+}
+
 /// `root`'s STEP written to `<stem>.stp` in the tests' scratch directory.
 fn written(graph: &Graph, root: NodeId, stem: &str) -> PathBuf {
     let path = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("read-{stem}.stp"));

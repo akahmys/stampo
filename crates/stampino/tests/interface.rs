@@ -8,6 +8,17 @@ use stampino_param::{Cylinder, FORMAT, Graph, Node, NodeId, graph_hash};
 
 type BoxError = Box<dyn Error + Send + Sync>;
 
+/// The settings' defaults and the path's limit the documents state by value, each asserted,
+/// so that a changed value fails here as well as in the documents: the other tests use
+/// them by name and would pass at any value.
+#[test]
+fn the_documented_defaults_hold_their_values() {
+    assert_eq!(Settings::DEFAULT_BAND, 3, "ARCHITECTURE.md §5.1: 3 voxels by default");
+    assert_eq!(Settings::DEFAULT_HERMITE_STEPS, 160, "ARCHITECTURE.md §5.4: 160 steps");
+    assert_eq!(Settings::DEFAULT_MAX_REGIONS, 1 << 22, "ARCHITECTURE.md §7: 2²² regions");
+    assert_eq!(stampino::MAX_PATH, 1024, "ARCHITECTURE.md §5.4, CHANGELOG.md: 1024 bytes");
+}
+
 fn graph() -> Result<(Graph, NodeId), BoxError> {
     let mut graph = Graph::new();
     graph.add(Node::Cylinder(Cylinder::new(9.0, 0.0, 1.0)))?;

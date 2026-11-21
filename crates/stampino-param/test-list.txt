@@ -71,3 +71,4 @@ test scalars each_refusal_names_the_node_and_what_is_wrong
 test scalars scalars_are_written_and_read_back
 test seeds every_seed_is_read_and_is_canonical
 test seeds the_dictionary_and_the_seeds_keep_step_with_the_format
+test seeds the_documented_limits_hold_their_values

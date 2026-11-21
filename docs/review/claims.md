@@ -49,7 +49,8 @@ test and documented four as a defect's guards; `NoNormal` stays held by none.
 pattern copies (277–278); `stampino_brep::ReadLimits::DEFAULT`, 64 MiB, 2¹⁶ faces, 2²²
 triangles, 300 s (550); `Settings::DEFAULT_BAND` of 3 (302); `DEFAULT_HERMITE_STEPS` of
 160 (345); `MAX_PATH` of 1024 (395); the cache file's version 3 (349). Tests use each by
-name, so a changed value fails nothing.
+name, so a changed value fails nothing. Group 3 (2026-11-22) asserted each by value, and
+`DEFAULT_MAX_REGIONS`, `MAX_POINTS`, `MAX_OPERANDS` and the curve's 256 points with them.
 
 **Claims held only by a weaker test** (`touches`) are listed in the tables; the ones a user
 relies on most: a union's operands keeping their order (267), the face numbering of a
@@ -166,7 +167,7 @@ millimetres (311).
 | 268–271 | Hex floats, −0 as +0, format 3, values, formulas' text, SHA-256 | canonical.rs, minus_zero.rs, scalars.rs, acceptance.rs | checks | |
 | 273–275 | Unknown fields and kinds, a bad float refused; nodes checked as added; non-canonical read | canonical.rs | checks | the name in the error unasserted |
 | 277 | `read_with` takes the caller's limits | canonical.rs `each_limit_takes_its_most_and_refuses_one_more` | checks | |
-| 277–278 | Defaults: 16 MiB, 100 000 nodes, 100 000 vertices, 10 000 copies | canonical.rs | none | used by name, values unasserted |
+| 277–278 | Defaults: 16 MiB, 100 000 nodes, 100 000 vertices, 10 000 copies | seeds.rs `the_documented_limits_hold_their_values` | checks | group 3, with 256 points a curve, `MAX_POINTS` and `MAX_OPERANDS` |
 | 278 | Default 256 control points | canonical.rs `a_curve_s_points_are_held_to_the_limit` | checks | |
 | 280–281 | Bytes refused before parsing; `OverLimit` naming the limit | canonical.rs | checks | |
 | 285 | Evaluators generic over `Scalar` | layers.rs, point.rs | touches | |
@@ -178,7 +179,7 @@ millimetres (311).
 | Where | Claim | Held by | Strength | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | 302 | f32 narrow band in brodo's convention 2, leaves and tiles; voxel i at i·h, sampled at its centre; clamped values; `brodo.sdf.version` = 2 | convention.rs `the_sdf_meets_brodo_s_convention`; interface.rs | checks | |
-| 302 | The band defaults to 3 voxels | — | none | used by name |
+| 302 | The band defaults to 3 voxels | interface.rs `the_documented_defaults_hold_their_values` | checks | group 3 |
 | 302 | A value not finite is `NotFinite` | layers.rs `a_value_not_finite_is_refused` | checks | a unit test |
 | 303 | Regions classified by φ at their centres; a thickening by L·R | convention.rs, thickening.rs, scroll.rs | checks | |
 | 304 | Booleans per leaf; difference's and intersection's tiles and leaves | union.rs, difference.rs, intersection.rs | checks | |
@@ -217,7 +218,7 @@ millimetres (311).
 | Where | Claim | Held by | Strength | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | 345–346 | `with_hermite`, 0 steps refused; none without it; the SDF unchanged | hermite.rs `too_few_steps_are_refused`; blend.rs, shell.rs, named.rs | checks | |
-| 345 | 160 steps by default | — | none | used by name |
+| 345 | 160 steps by default | interface.rs `the_documented_defaults_hold_their_values` | checks | group 3 |
 | 346 | On the SDF's topology | hermite.rs | touches | |
 | 347–350 | brodo's `Hermite` in the `Sdf`; written by its cache writer; set metadata `hermite`, no `brodo.sdf.version`, else the SDF's | hermite.rs, sphere.rs | checks | |
 | 349 | brodo's format version 3 | — | scope | brodo's writer's |
@@ -237,7 +238,7 @@ millimetres (311).
 | 384 | A TPMS falls back to its face's normal | — | none | |
 | 385–390 | A shell's outer and inner normals | hermite_shell.rs | checks | |
 | 392–397 | Groups by path: composite, copy, transform; `MAX_PATH` and `PathTooLong`; kind, node, face | hermite.rs, named.rs | checks | |
-| 395 | `MAX_PATH` is 1024 | — | none | used by name |
+| 395 | `MAX_PATH` is 1024 | interface.rs `the_documented_defaults_hold_their_values` | checks | group 3 |
 | 397–405 | Faces of cylinders, extrusions, revolutions, curves, thickenings, scrolls, TPMSs | hermite.rs, tpms.rs | checks | partly |
 | 398 | A cylinder's tie goes to the side | — | none | |
 | 405–410 | A blend's fillet and its normal; elsewhere its hard Boolean; a shell's inner group | hermite_blend.rs, hermite_shell.rs | checks | paths unexercised |
@@ -289,7 +290,7 @@ millimetres (311).
 | 539 | DRAWEXE from the PATH or `with_program`, else `NoProgram` | read.rs | checks | |
 | 540 | DRAWEXE in a scratch directory, on a copy | — | none | |
 | 542–557 | Triangulated by face, names, f32 points by bits, units, degenerate triangles out, limits, result line, STL lengths, closure, `TooFine`, stopped at its seconds, files read within limits | read.rs unit and DRAWEXE tests, acceptance.rs, seeds.rs | checks | |
-| 550 | `ReadLimits::DEFAULT` 64 MiB, 2¹⁶ faces, 2²² triangles, 300 s | — | none | used by name |
+| 550 | `ReadLimits::DEFAULT` 64 MiB, 2¹⁶ faces, 2²² triangles, 300 s | read.rs `the_documented_limits_hold_their_values` | checks | group 3, without DRAWEXE |
 | 558 | `take` public for fuzzing | seeds.rs | touches | |
 | 559–562 | colino's meshes; no Booleans of read B-reps; `UNTRUSTED_INPUT` | — | scope | |
 | 561 | An unreadable file refused naming its entity and instance | — | corrected | reworded to `ReadError`'s variants, group 1 |

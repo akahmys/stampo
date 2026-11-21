@@ -7,9 +7,26 @@ use std::collections::BTreeSet;
 use std::error::Error;
 use std::path::Path;
 
-use stampino_param::{FORMAT, Graph, Node, NodeId, canonical, read};
+use stampino_param::{
+    FORMAT, Graph, MAX_OPERANDS, MAX_POINTS, Node, NodeId, ReadLimits, canonical, read,
+};
 
 type BoxError = Box<dyn Error + Send + Sync>;
+
+/// The reader's defaults and the limits ARCHITECTURE.md states by value, each asserted, so
+/// that a changed value fails here as well as in the documents: the other tests use them by
+/// name and would pass at any value.
+#[test]
+fn the_documented_limits_hold_their_values() {
+    let limits = ReadLimits::DEFAULT;
+    assert_eq!(limits.bytes, 16 << 20, "§4.4: 16 MiB");
+    assert_eq!(limits.nodes, 100_000, "§4.4: 100 000 nodes");
+    assert_eq!(limits.profile_vertices, 100_000, "§4.4: 100 000 vertices a profile");
+    assert_eq!(limits.pattern_copies, 10_000, "§4.4: 10 000 copies a pattern");
+    assert_eq!(limits.curve_points, 256, "§4.4: 256 control points a curve");
+    assert_eq!(MAX_POINTS, 256, "§4.1: at most 256 points through");
+    assert_eq!(MAX_OPERANDS, 1024, "§4.1: at most 1024 operands a formula");
+}
 
 /// The seeds the repository holds; a count, so that losing them fails too.
 const SEEDS: usize = 23;
