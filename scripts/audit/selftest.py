@@ -163,7 +163,8 @@ def commit_msg_cases() -> list:
     and a change to `crates/`, ROADMAP.md or Cargo.lock, not a rule's, that neither
     rewrites the Done entry nor says `Unit: continues` (PLANNING.md §1); a test added
     without its break's line (TESTING.md T3), a test removed without an ADR (T2), and a
-    rule or a golden image staged with what goes apart from it (PLANNING.md §1)."""
+    rule staged with the code it goes apart from, a golden image with its code let through
+    (PLANNING.md §1)."""
     failures = []
     with tempfile.TemporaryDirectory() as tmp:
         repo = Path(tmp)
@@ -237,7 +238,8 @@ def commit_msg_cases() -> list:
              "Change a rule and code (ADR-0001)" + unit, 1),
             (["scripts/audit/x.py", "crates/a/tests/new.rs", "docs/adr/0001-x.md"],
              "Change a rule with its test (ADR-0001)" + unit + "\n1 of 1 breaks as expected", PASSED),
-            (["crates/a/tests/golden/g.png", "crates/a/src/x.rs"], "Replace an image and code" + unit, 1),
+            (["crates/a/tests/golden/g.png", "crates/a/src/x.rs"], "Replace an image and code" + unit,
+             PASSED),
             (["crates/a/tests/golden/g.png", "crates/a/tests/new.rs"],
              "Replace an image with its test" + unit + "\n1 of 1 breaks as expected", PASSED),
         ]

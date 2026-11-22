@@ -32,8 +32,10 @@
    `cfg` and a doctest through (the retrospective of 2026-11-21). A test `#[ignore]`d is
    T1's, checked by the audit.
 9. Commits kept apart (PLANNING.md §1): a change to a rule stages nothing under
-   `crates/*/src/`, the rule's own tests allowed; a golden image is staged with nothing
-   but `crates/*/tests/`, ROADMAP.md and ADRs (ADR-0039 D6).
+   `crates/*/src/`, the rule's own tests allowed (ADR-0039 D6). A golden file goes with the
+   code that changes it, so that each commit passes its tests alone: a graph's golden
+   files kept apart had left its code's commit failing three tests (the second
+   retrospective of 2026-11-22).
 """
 
 import re
@@ -67,10 +69,8 @@ TEST_ADDED = re.compile(r"^\+\s*#\[test\]", re.MULTILINE)
 # A test list's line, `<kind> <target> <test>`, its test's name the rest after the target.
 LISTED = re.compile(r"^([+-])(?![+-])\S+ \S+ (.+)$", re.MULTILINE)
 BREAK_LINE = re.compile(r"^(?:(\d+) of \1 breaks as expected|Breaks: none — .+)$", re.MULTILINE)
-# What a rule's commit and a golden image's keep apart from (PLANNING.md §1).
+# What a rule's commit keeps apart from (PLANNING.md §1).
 SOURCE = re.compile(r"^crates/[^/]+/src/")
-GOLDEN = re.compile(r"/tests/golden/")
-BESIDE_GOLDEN = re.compile(r"^(crates/[^/]+/tests/|ROADMAP\.md$|docs/adr/)")
 
 
 def git(*args: str) -> str:
@@ -155,11 +155,6 @@ def kept_apart(staged: list, rules: list) -> str:
         return ("commit-msg: this changes a rule (" + ", ".join(rules) + ") and code ("
                 + ", ".join(source[:3]) + "); a change of rule goes in a commit of its own "
                 "(PLANNING.md §1).")
-    golden = [f for f in staged if GOLDEN.search(f)]
-    beside = [f for f in staged if not GOLDEN.search(f) and not BESIDE_GOLDEN.search(f)]
-    if golden and beside:
-        return ("commit-msg: this changes a golden image and " + ", ".join(beside[:3])
-                + "; golden images go in a commit of their own (PLANNING.md §1).")
     return ""
 
 

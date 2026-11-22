@@ -1,7 +1,7 @@
 # ADR-0039: Guards stop what cannot be undone, and checks read what was written
 
 - **Status**: Accepted
-- **Date**: 2026-11-19
+- **Date**: 2026-11-19, rewritten 2026-11-22
 
 ## Context
 
@@ -248,6 +248,11 @@ The owner's working agreement, that files are edited by the Write and Edit tools
     rename, the first commit; such a commit is now two. A lint tightened whose code must
     change first lands that code in a commit before it. 10 known-answer cases and 5
     breaks. D6's other checks, the push and version stages', are a unit of their own.
+    The golden image's part was withdrawn at the second retrospective of 2026-11-22, the
+    owner deciding: a graph's four golden files, kept apart from the code writing them
+    (985cb7c after 3c29fe2), left that code's commit failing the three tests comparing
+    them, and a golden file now goes with its code. Of the seven commits touching a golden
+    file, that one alone had been split by it.
   - The retrospective after these five units (2026-11-20), the owner choosing each
     proposal as made:
     - a plan reads the record of its decision first (`docs/templates/plan.md` item 1):
