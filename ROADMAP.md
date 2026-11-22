@@ -9,12 +9,14 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q21 closed (2026-11-22): a second run of its spike, logging each normal's path,
-  found the tie's normal taken as an untied crossing's, the plate's by the field's central
-  differences, the beam's by its face, so the first run's reading of a fix due was wrong; no
-  defect of the tie, the item closed by the owner, the records corrected (ADR-0020,
-  spikes/q21-blend-tie). Next, a short retrospective, the units at five, then a
-  thickening's law where its field jumps.
+- **Done**: the retrospective after Q20 and Q21 (2026-11-22): of six things that happened,
+  one proposal, that a spike's rule compare figures by one measure at one kind of point and
+  decide nothing on a cause read and not measured (`docs/templates/spike.md` item 1,
+  ADR-0042), passed the whole gate on a copy and waits for the owner's decision; a plan's
+  change no break held, breaks run again, gates failing on clippy and a command waiting on
+  its input asked for no rule; a patch's absolute path is one betterleaks' rule finds,
+  measured. brodo unchanged; `crates/*/src` since 0.7.0 read, nothing to tidy. Next, the
+  owner's order of 2026-11-22, planned first.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5), each
   unit's plan approved by the owner before it starts (the owner, 2026-11-18). Next, M4b
@@ -108,7 +110,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
