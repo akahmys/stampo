@@ -641,8 +641,14 @@ M1's have a skew of 0, which is why no test found it.
 2. **What remains is the fit's**: the faces lie on the zero set at the points they are
    fitted through, 10⁻¹⁰ off; between them a corner's quadrilaterals, wider than a right
    angle on a skewed blade, are off by 1.19 × 10⁻⁴ at a skew of 0.354 and 5.69 × 10⁻⁴ at
-   0.906 (2026-11-15). The human decided (2026-11-15) that a skewed blade is checked within
-   10⁻³, and that more points across a quarter wait for a unit of their own.
+   0.906 at 17 points across (2026-11-15). The distance falls as the fourth power of the
+   points' spacing, a skew multiplying it, and at 29 points across both lie within 10⁻⁴,
+   4.84 × 10⁻⁵ at 0.906, M1's B-rep some tenth slower and its STEP text 1.8 times as large
+   as at 17 (spikes/quarter-points, 2026-11-22). The rule set before measuring gave 25, the
+   skewed blade there within 10⁻⁴ by a hundredth of it; the human chose 29 (2026-11-22),
+   and a skewed blade is checked within 10⁻⁴, as every face is. A blade skewed farther may
+   pass 10⁻⁴ at any fixed count (ROADMAP.md Q24).
 3. **What it changes in an output**: a skewed blade's faces move onto its zero set; one that
    is not keeps its shape, but its STEP bytes change, the new frame rounding otherwise
-   (measured: the hashes of `tests/write.rs`'s blade and of M1's changed, 2026-11-15).
+   (measured: the hashes of `tests/write.rs`'s blade and of M1's changed, 2026-11-15). The
+   29 points across move every blade's faces and change their STEP bytes (2026-11-22).

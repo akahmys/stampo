@@ -25,7 +25,7 @@ use crate::vector::{along, blend, cross, dot, finite, sub, unit};
 
 /// Points across a side's sheet or tube; less one, a multiple of 4, so that the quarters
 /// share their ends.
-const ACROSS: usize = 17;
+const ACROSS: usize = 29;
 
 /// Points along the surface's t.
 const ALONG: usize = 33;

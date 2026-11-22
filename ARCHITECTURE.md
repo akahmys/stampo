@@ -477,7 +477,7 @@ so that names carry over (ADR-0030). A transform within a difference's or an
 intersection's operands is refused by `BrepError::Unsupported`. `Brep::step` writes its STEP text, the
 same bytes for the same graph: the header's `FILE_NAME` names the file by the graph hash,
 its time stamp fixed at 1970-01-01T00:00:00. A thickening of a ruled surface is built, its
-zero set as 42 bicubic patches, each fitted through at most 17 × 33 of its points, each
+zero set as 42 bicubic patches, each fitted through at most 29 × 33 of its points, each
 corner's quarter sphere as six. A cylinder is its circle swept up by its height, three
 faces: the bottom, the side, the top. A profile is a polygon or a closed curve, the curve's
 NURBS set in space and cut at its knots into a piece for each knot span of positive length,

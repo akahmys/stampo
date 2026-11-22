@@ -27,15 +27,11 @@ use stampino_param::{
 /// m′ from ρ = 1.5 to 6 on a disc: ln 4.
 const LENGTH: f64 = 1.386_294_361_119_890_6;
 
-/// How far a face may lie from the zero set: the spike measured 5.5 × 10⁻⁵ at the fit's
-/// 17 × 33 points (spikes/q2-truck-write/REPORT.md), halving about fourfold per doubling.
+/// How far a face may lie from the zero set: the fit's points lie on it, and between them a
+/// blade's faces are off by the fourth power of their spacing, its corners' quadrilaterals
+/// most where the ruling leans on S_t; at 29 × 33 points, 6.06 × 10⁻⁶ on `blade` and
+/// 4.84 × 10⁻⁵ at a skew of 0.906 (spikes/quarter-points/REPORT.md).
 const FIT_TOLERANCE: f64 = 1e-4;
-
-/// How far a skewed blade's face may lie from the zero set: the fit's points lie on it, and
-/// between them its corners' quadrilaterals, wider than a right angle where the ruling leans
-/// on S_t, were measured 1.19 × 10⁻⁴ off at a skew of 0.354 and 5.69 × 10⁻⁴ at 0.906
-/// (2026-11-15, the review's defect #3).
-const SKEWED_FIT_TOLERANCE: f64 = 1e-3;
 
 /// How far the plate's volume may be from the exact one: at most the largest distance of a
 /// face from the zero set times the plate's area, 1e-4 × 54.
@@ -311,7 +307,7 @@ fn a_skewed_blade_s_faces_lie_on_its_zero_set() {
         let shell = solid(&brep, 0);
         assert_eq!(holes(&mesh(shell)), (0, 0), "the triangulation is open or turned over");
         let worst = farthest(shell, &ruled, &Law::linear(0.4, 1.2));
-        assert!(worst < SKEWED_FIT_TOLERANCE, "a skewed blade's face lies {worst} from it");
+        assert!(worst < FIT_TOLERANCE, "a skewed blade's face lies {worst} from it");
     }
 }
 

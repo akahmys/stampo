@@ -6,6 +6,11 @@ they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
 ## Unreleased
 
+A thickening's B-rep fits its faces through 29 points across, not 17 (ADR-0030, amended
+2026-11-22), which changes an output: every blade's faces move, a skewed blade's onto its
+zero set within 10⁻⁴ where they lay up to 5.69 × 10⁻⁴ off, and its STEP bytes change, M1's
+impeller's text 1.8 times as large (spikes/quarter-points).
+
 The search along a curve stops within two ulps of the parameter where those are wider than
 its tolerance of 10⁻¹⁰ (ADR-0012, amended 2026-11-22), which changes an output:
 

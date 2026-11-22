@@ -1,0 +1,120 @@
+== spikes/quarter-points at 059faaa, crates/stampino-brep/src/blade.rs with ACROSS = 17
+unskewed blade: farthest 6.0592877762943864e-5
+skewed 1 blade: farthest 1.1864577795672737e-4
+skewed 2 blade: farthest 5.686945491418793e-4
+M1's impeller: B-rep in 82 ms, 299 faces, STEP 3587344 bytes
+       10.14 real         9.78 user         0.05 sys
+            26673152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1806  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1165  involuntary context switches
+        209010267898  instructions retired
+         44944597928  cycles elapsed
+            23413144  peak memory footprint
+timed: load at the start 2.45 3.33 3.22, at the end 2.68 3.36 3.23
+== spikes/quarter-points at 059faaa, crates/stampino-brep/src/blade.rs with ACROSS = 21
+unskewed blade: farthest 2.347562156634897e-5
+skewed 1 blade: farthest 4.7502041268687734e-5
+skewed 2 blade: farthest 2.1751392082469678e-4
+M1's impeller: B-rep in 84 ms, 299 faces, STEP 4452925 bytes
+       12.06 real        11.69 user         0.06 sys
+            31014912  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2071  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1120  involuntary context switches
+        248894146629  instructions retired
+         53889405142  cycles elapsed
+            27705752  peak memory footprint
+timed: load at the start 2.44 3.13 3.15, at the end 2.61 3.14 3.16
+== spikes/quarter-points at 059faaa, crates/stampino-brep/src/blade.rs with ACROSS = 25
+unskewed blade: farthest 1.1235083337335361e-5
+skewed 1 blade: farthest 2.1423311375001752e-5
+skewed 2 blade: farthest 9.88543034433631e-5
+M1's impeller: B-rep in 87 ms, 299 faces, STEP 5366103 bytes
+       14.70 real        14.35 user         0.07 sys
+            35389440  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2338  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2670  involuntary context switches
+        303339370419  instructions retired
+         65651258079  cycles elapsed
+            32080280  peak memory footprint
+timed: load at the start 2.30 3.02 3.11, at the end 2.33 2.98 3.10
+== spikes/quarter-points at 059faaa, crates/stampino-brep/src/blade.rs with ACROSS = 29
+unskewed blade: farthest 6.0562726105217735e-6
+skewed 1 blade: farthest 1.0840290007751996e-5
+skewed 2 blade: farthest 4.839087981289847e-5
+M1's impeller: B-rep in 93 ms, 299 faces, STEP 6434219 bytes
+       19.13 real        18.73 user         0.10 sys
+            40124416  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2628  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                3241  involuntary context switches
+        389697344857  instructions retired
+         84748516932  cycles elapsed
+            36848072  peak memory footprint
+timed: load at the start 2.33 2.98 3.10, at the end 2.41 2.95 3.08
+== spikes/quarter-points at 059faaa, crates/stampino-brep/src/blade.rs with ACROSS = 33
+unskewed blade: farthest 3.5432496885423603e-6
+skewed 1 blade: farthest 6.496154026813805e-6
+skewed 2 blade: farthest 2.7282592919286586e-5
+M1's impeller: B-rep in 99 ms, 299 faces, STEP 7342237 bytes
+       17.74 real        17.35 user         0.09 sys
+            45301760  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2943  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                3122  involuntary context switches
+        354755804129  instructions retired
+         77647823552  cycles elapsed
+            42058160  peak memory footprint
+timed: load at the start 2.41 2.95 3.08, at the end 2.47 2.94 3.07

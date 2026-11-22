@@ -9,13 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q23 fixed (2026-11-22): a ruled surface's nearest t* is narrowed by its squared
-  distance's slope, kept unless larger beyond rounding, so a varying law's normals lie
-  within 8.2 × 10⁻⁷ rad of its field's gradient, a constant law's within 4.0 × 10⁻⁷, where
-  they reached 1.9 × 10⁻⁵; the first prototype's guard, refusing a narrowed t* at a flat
-  minimum's rounding, found by measuring again after its cause was reconsidered; one new
-  test, three breaks (ADR-0020, CHANGELOG.md, spikes/q23-thickening-law). Next, a blade's
-  quarter.
+- **Done**: a blade's quarter (2026-11-22): a thickening's B-rep fits 29 points across, not
+  17, so that a skewed blade's faces lie within 10⁻⁴ of its zero set, 4.84 × 10⁻⁵ at a skew
+  of 0.906, where they lay 5.69 × 10⁻⁴ off; the distance falls as the fourth power of the
+  spacing; the rule set before measuring gave 25, the owner chose 29 for its margin; the
+  skewed blades' tolerance of 10⁻³ gone, one break (ADR-0030, CHANGELOG.md,
+  spikes/quarter-points). Next, the short retrospective, then the 37 pairings.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -46,9 +45,7 @@ History is in git.
   item 10, ADR-0023); the TPMS's foot and the shell's, one search behaving two ways; the test
   helpers written in several suites; the present-tense documents and the code citing a
   superseded ADR, ARCHITECTURE.md ADR-0024 five times, each kept for its measurements or
-  moved to its successor (2026-11-22); more points across a
-  blade's quarter, its corners fitted 5.69 × 10⁻⁴ off at a skew of 0.906 (ADR-0030,
-  amended 2026-11-15); a scroll's
+  moved to its successor (2026-11-22); a scroll's
   curve search, not narrowed by its slope as a ruled surface's is, a scroll whose law
   varies not measured (Q23, ADR-0020, amended 2026-11-22), with a numerically found shape's normal by central differences
   near a point where its field is once differentiable and not twice, a fillet's edge or a
@@ -113,7 +110,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 
@@ -317,6 +314,7 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q16 | Is Dual Contouring with a QEF on stampino's Hermite data closed and free of self-intersection on M1's parts? | a QEF clamped to its cell, measured against `surface_nets` | a spike before M7 |
 | Q17 | How is a smooth join's and a shell's B-rep made: a union's seam filleted by arris, which refuses NURBS pairs and some corners; a B-rep shell agreeing with the SDF's where the solid has a concave edge; and how a graph names an edge? | none yet (ADR-0035) | a spike before their B-rep is planned |
 | Q22 | Which of a closed mesh by the divergence theorem and voxels' occupancy gives mass properties from the SDF within M5's bounds, and at what order of convergence? | the closed mesh of `surface_nets` | a spike before M5's mass properties |
+| Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 
 ## 4. Administrative items still open
