@@ -313,3 +313,16 @@ item (2026-11-22). What remains, as read and not measured, is the central differ
 error, of the order of their step, near a point where the field is once differentiable and
 not twice, a fillet's edge or a tie, which goes with the review's item on a thickening's
 law.
+
+## Amendment (2026-11-22, Q23: a thickening whose law varies)
+
+The whole review's item on a thickening's law, recorded on 2026-11-13 as 1325 of 17852
+crossings with a gradient past 2, its shape not kept, by a spike,
+[spikes/q23-thickening-law](../../spikes/q23-thickening-law/REPORT.md), its rule set before
+measuring. On hermite.rs's blade, twisted at k 0.3 and 1, its law constant, linear or bent,
+at voxels of 0.5 and 0.25, against the field's definition worked out apart from stampino's
+search: no voxel missed or of the wrong sign, every crossing on the definition's zero within
+5.5 × 10⁻⁸, and no gradient past 2, the record not reproduced. A varying law's normals,
+where the definition's field is smooth, lie up to 1.9 × 10⁻⁵ rad from its gradient, a
+constant law's within 4.0 × 10⁻⁷ rad: past ten times, so by the rule a fix follows, planned
+as a unit of its own, its cause measured first, not read.

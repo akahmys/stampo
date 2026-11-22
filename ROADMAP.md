@@ -9,13 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the graph's unit built (2026-11-22): `Graph::new(unit)`, `Unit` in
-  `stampino-param`, the canonical format 4 writing it and the hash covering it, format 3 and
-  an unknown unit refused; `Settings` and `brep` without a unit, every output in the
-  graph's; `Template::unit`, `instantiate` refusing a mismatch (ADR-0019, CHANGELOG.md).
-  Eleven tests tied to format 3 and pinned hashes took the new values, the golden images
-  unchanged; three new tests and three rewritten hold it, seven breaks. Next, the review's
-  remaining items: a thickening's law where its field jumps.
+- **Done**: Q23's spike (2026-11-22): hermite.rs's blade, twisted at k 0.3 and 1, its law
+  constant, linear or bent, at voxels of 0.5 and 0.25, against the field's definition
+  worked out apart: no voxel missed or of the wrong sign, every crossing on the
+  definition's zero within 5.5 × 10⁻⁸, no gradient past 2; a varying law's normals up to
+  1.9 × 10⁻⁵ rad off where smooth, forty times a constant law's, so by the rule set before
+  measuring a fix follows, its cause first measured (ADR-0020, spikes/q23-thickening-law).
+  Next, that fix's plan.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -49,8 +49,10 @@ History is in git.
   moved to its successor (2026-11-22); more points across a
   blade's quarter, its corners fitted 5.69 × 10⁻⁴ off at a skew of 0.906 (ADR-0030,
   amended 2026-11-15); crossings of a thickening
-  whose law varies where its field jumps, 1325 of 17852 with a gradient past 2 by central
-  differences (2026-11-13), with a numerically found shape's normal by central differences
+  whose law varies, its normals, where its field is smooth, up to 1.9 × 10⁻⁵ rad off the
+  definition's, forty times a constant law's, a fix to plan, its cause not yet measured; no
+  voxel or crossing wrong and no gradient past 2 (Q23, ADR-0020, amended 2026-11-22; the
+  record of 2026-11-13, 1325 of 17852 past 2, not reproduced), with a numerically found shape's normal by central differences
   near a point where its field is once differentiable and not twice, a fillet's edge or a
   tie, off by the order of their step (Q21, ADR-0020, amended 2026-11-22); whether brodo's `Grid::replace` and `Grid::from_parts`, given
   one editor's remap, leave `layers.rs`'s sources grid matched by Morton order unneeded:
@@ -113,7 +115,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
