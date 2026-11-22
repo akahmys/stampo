@@ -17,7 +17,13 @@ History is in git.
   its input asked for no rule; a patch's absolute path is one betterleaks' rule finds,
   measured. brodo unchanged; `crates/*/src` since 0.7.0 read, nothing to tidy. Next, the
   owner's order of 2026-11-22, planned first.
-- **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
+- **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
+  stampino's end is a general shape kernel, a pump's needs first while a general kernel's
+  basics are kept, and it goes ahead of the owner's other projects. The order: the review
+  of the whole, unnarrowed, the graph's unit (ADR-0019's u1) first among its remaining
+  items, since mass properties scale by the cube to the fifth of a length; M5, its mass
+  properties first; Q17's spike; M9; M7; then M6 and M8 (§2). Before it, set by the owner
+  (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5), each
   unit's plan approved by the owner before it starts (the owner, 2026-11-18). Next, M4b
   closed (0.7.0) and its retrospective on brodo's audit practices held, a review of the
@@ -178,9 +184,9 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
 - [x] TPMS: the node, the representability type and Hermite data (ADR-0033)
 - [x] Hermite data beside the SDF (ADR-0020), in four units, H1 to H4
 
-### M3 to M8 — A general kernel's basics, set by the owner (2026-11-08)
+### M3 to M9 — A general kernel's basics, set by the owner (2026-11-08, 2026-11-22)
 
-In this order; each unit planned and approved on its own (PLANNING.md §5), each milestone
+M3 to M4b in order (2026-11-08), then M5, M9, M7, M6 and M8 (2026-11-22); each unit planned and approved on its own (PLANNING.md §5), each milestone
 worked in a session of its own. Scaling is uniform only. Blends, shells and lattices are
 SDF only (ARCHITECTURE.md §4.3) until a spike shows arris builds their B-rep. Every
 milestone ends as M0 to M2 did: its retrospective and refactoring (PLANNING.md §7), the
@@ -250,14 +256,37 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
 
 ### M5 — Measurements for making
 
-Each process's rules and thresholds stay the user's (ADR-0011, amended).
+Each process's rules and thresholds stay the user's (ADR-0011, amended). Mass properties
+come first, for strength and output estimates, which stay the user's (the owner,
+2026-11-22).
 
+- [ ] Spike: mass properties from the SDF, a closed mesh by the divergence theorem against
+      voxels' occupancy and a smoothed delta, each against analytic references (a cylinder,
+      a sphere, a torus, a hollow cylinder) at voxels of 1/12.5 to 1/100 of the size, its
+      order of convergence measured (answers Q22)
+- [ ] Volume, surface area, centroid and inertia tensor from the SDF, for every shape, the
+      SDF-only ones among them, the density the user's: within 0.5 % for volume and mass,
+      0.5 % of the size for the centroid, and 1 % for inertia and area, at a voxel of 1/50
+      of the largest dimension (the owner, 2026-11-22, a target proposed, not derived)
+- [ ] The same from the B-rep by arris's `mass_properties`, where a shape has one, set
+      against the SDF's within those bounds
 - [ ] The slope of faces against a given direction (a draft angle, an overhang)
 - [ ] Whether a region is seen from a given direction (parting, cores; answers Q14)
 - [ ] Closed voids, by brodo's `analysis::label`
 - [ ] A field of wall thickness, without `thin_walls`'s limit of twice the band
 - [ ] **Accepted when** M1's parts are measured by each, against references worked out
       apart from the code
+
+### M9 — Curves in space, sweeps, lofts and chamfers, set by the owner (2026-11-22)
+
+Before M7, a pump's volute, inlet and outlet ducts and diffuser channels being sweeps and
+lofts (the owner, 2026-11-22); its content and order planned first.
+
+- [ ] A curve in space
+- [ ] A sweep along it, its frame planned by a spike
+- [ ] A loft through several sections, their correspondence planned by a spike
+- [ ] A chamfer
+- [ ] **Accepted when** set by its plan, before it is built
 
 ### M6 — Lattices
 
@@ -290,6 +319,7 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q15 | What does a lattice of many struts cost to evaluate, and how are they binned? | struts binned by leaf-sized cells | a spike before M6 |
 | Q16 | Is Dual Contouring with a QEF on stampino's Hermite data closed and free of self-intersection on M1's parts? | a QEF clamped to its cell, measured against `surface_nets` | a spike before M7 |
 | Q17 | How is a smooth join's and a shell's B-rep made: a union's seam filleted by arris, which refuses NURBS pairs and some corners; a B-rep shell agreeing with the SDF's where the solid has a concave edge; and how a graph names an edge? | none yet (ADR-0035) | a spike before their B-rep is planned |
+| Q22 | Which of a closed mesh by the divergence theorem and voxels' occupancy gives mass properties from the SDF within M5's bounds, and at what order of convergence? | the closed mesh of `surface_nets` | a spike before M5's mass properties |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 
 ## 4. Administrative items still open
