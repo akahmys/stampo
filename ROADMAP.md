@@ -9,13 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the second short retrospective of 2026-11-22, on the five units from the
-  graph's unit to a blade's quarter: a spike's rule sets its margin from a bound and its
-  reference's error is measured first (`docs/templates/spike.md` item 1, ADR-0042); a
-  golden file goes with the code that changes it, `commit_msg_check.py` no longer keeping
-  it apart (ADR-0039); brodo's record set against its tags, remote `HEAD` and crates.io,
-  unchanged; `curve.rs`'s float spacing found in one place, no behaviour changed. Next,
-  the 37 pairings.
+- **Done**: the pairings' SDFs (2026-11-23): `tests/operand_kinds.rs` sets each operand
+  node's SDF against its law over its operands evaluated alone, with a thickening's
+  operand and a sheet's or a shell's, 13 pairings, bit for bit but a shell's wall, within
+  0.07 of its mesh (0.0631 measured); nine breaks. The pairings counted afresh: 47 of the
+  81 had no independent test, not 37, the point field's bit-for-bit match not counted
+  (2026-11-22). Next, the pairings' sources, 19, then their Hermite data, 15.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -37,13 +36,13 @@ History is in git.
   finding a test failing before its fix; then the documents against measurement and the
   rules enforced by nothing, about twenty units, each planned and approved. The items'
   order, set by the owner (2026-11-22): the curve's search, the blend's tie, a thickening's
-  law where its field jumps, a blade's quarter, the 37 pairings, the TPMS's and the shell's
+  law where its field jumps, a blade's quarter, the 47 pairings, the TPMS's and the shell's
   foot, `layers.rs`'s sources grid, the test helpers, a point's field by its boxes, the
   superseded ADRs, the last with the documents. It takes in: a point's field
   evaluating only the shapes whose box holds it, for Hermite data and a named mesh, by a
-  spike and an ADR (the owner, 2026-11-21); the 37 pairings of an
+  spike and an ADR (the owner, 2026-11-21); the 47 pairings of an
   operand node, a kind of field and an output that no test checks (`docs/templates/plan.md`
-  item 10, ADR-0023); the TPMS's foot and the shell's, one search behaving two ways; the test
+  item 10, ADR-0023), in three units by output, the SDF's 13 done (2026-11-23); the TPMS's foot and the shell's, one search behaving two ways; the test
   helpers written in several suites; the present-tense documents and the code citing a
   superseded ADR, ARCHITECTURE.md ADR-0024 five times, each kept for its measurements or
   moved to its successor (2026-11-22); a scroll's
@@ -111,7 +110,9 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+  - The pairings' SDF: a TPMS's break as an intersection passed, its reference cut alike;
+    the test's first threshold, ten times its tolerance, passed the band (2026-11-23).
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 
