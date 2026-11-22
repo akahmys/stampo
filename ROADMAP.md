@@ -9,14 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the retrospective after Q20 and Q21 (2026-11-22): of six things that happened,
-  one proposal, that a spike's rule compare figures by one measure at one kind of point and
-  decide nothing on a cause read and not measured (`docs/templates/spike.md` item 1,
-  ADR-0042), passed the whole gate on a copy and waits for the owner's decision; a plan's
-  change no break held, breaks run again, gates failing on clippy and a command waiting on
-  its input asked for no rule; a patch's absolute path is one betterleaks' rule finds,
-  measured. brodo unchanged; `crates/*/src` since 0.7.0 read, nothing to tidy. Next, the
-  owner's order of 2026-11-22, planned first.
+- **Done**: the graph's unit decided (2026-11-22), after the owner's order was planned and
+  recorded and the retrospective's proposal decided (`docs/templates/spike.md` item 1): the
+  graph carries its unit, written in its canonical form and covered by its hash, format 4;
+  the settings and `brep` carry none, outputs in the graph's unit; a graph of format 3
+  refused; a template declares its unit, `instantiate` refusing a mismatch (ADR-0019,
+  amended). Next, its build.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -110,13 +108,14 @@ History is in git.
     (`spikes/thin-walls`, ADR-0025). How far the distance reaches, and whether the check
     allows for it, is the human's to decide.
   - A graph carries no unit (ADR-0019, u2): one written in millimetres and evaluated in
-    metres is a thousand times larger, with no error.
+    metres is a thousand times larger, with no error; decided to carry it (amended
+    2026-11-22), to be built.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 
