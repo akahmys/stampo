@@ -1,38 +1,38 @@
-== the spike against a copy of a88c500 carrying instrument.patch
+== main.rs, against a copy of dc2af8b carrying instrument.patch
 beam and plate, found numerically
-  h 0.25, r 0.25, Union: 1830 crossings; tied, not finite 98 (0 smooth, worst 0e0 rad; by 1e-7 alone 2.79396845613705e-4 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 554 (280 smooth, worst 6.322027276634106e-8 rad; by 1e-7 alone 1.678624598838338e-2 rad) (616 ms)
-  h 0.25, r 0.25, Difference: 1676 crossings; tied, not finite 138 (0 smooth, worst 0e0 rad; by 1e-7 alone 3.3071501780974005e-4 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 390 (302 smooth, worst 7.742870483855356e-8 rad; by 1e-7 alone 1.249500290107672e-4 rad) (618 ms)
-  h 0.25, r 0.25, Intersection: 558 crossings; tied, not finite 160 (0 smooth, worst 0e0 rad; by 1e-7 alone 3.304551447110939e-4 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 372 (328 smooth, worst 6.989264130329237e-8 rad; by 1e-7 alone 1.24950306232952e-4 rad) (322 ms)
-  h 0.25, r 0.5, Union: 1862 crossings; tied, not finite 124 (0 smooth, worst 0e0 rad; by 1e-7 alone 2.79397751602611e-4 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 728 (456 smooth, worst 6.989264130329237e-8 rad; by 1e-7 alone 6.3094097088144535e-3 rad) (610 ms)
-  h 0.25, r 0.5, Difference: 1564 crossings; tied, not finite 140 (36 smooth, worst 0e0 rad; by 1e-7 alone 1.249500290107672e-4 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 414 (390 smooth, worst 9.185692672385244e-8 rad; by 1e-7 alone 2.0504666322438683e-4 rad) (586 ms)
-  h 0.25, r 0.5, Intersection: 558 crossings; tied, not finite 88 (0 smooth, worst 0e0 rad; by 1e-7 alone 2.793971197948681e-4 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 470 (442 smooth, worst 5.960464477539064e-8 rad; by 1e-7 alone 1.2495003523050246e-4 rad) (304 ms)
-  h 0.25, r 0.75, Union: 1894 crossings; tied, not finite 124 (0 smooth, worst 0e0 rad; by 1e-7 alone 1.442599325107637e-4 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 872 (552 smooth, worst 2.0825576289327593e-5 rad; by 1e-7 alone 5.289677154036274e-3 rad) (587 ms)
-  h 0.25, r 0.75, Difference: 1564 crossings; tied, not finite 124 (0 smooth, worst 0e0 rad; by 1e-7 alone 1.1780402672252887e-4 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 542 (474 smooth, worst 2.082557095827144e-5 rad; by 1e-7 alone 1.1025601277352449e-4 rad) (523 ms)
-  h 0.25, r 0.75, Intersection: 550 crossings; tied, not finite 72 (0 smooth, worst 0e0 rad; by 1e-7 alone 1.1780402672252887e-4 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 478 (406 smooth, worst 4.4703483581542975e-8 rad; by 1e-7 alone 2.1678397301013686e-4 rad) (271 ms)
-  h 0.25, r 1, Union: 1990 crossings; tied, not finite 26 (0 smooth, worst 0e0 rad; by 1e-7 alone 2.1073424255447017e-8 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 1152 (800 smooth, worst 2.2963699872049817e-5 rad; by 1e-7 alone 5.212371651448147e-3 rad) (541 ms)
-  h 0.25, r 1, Difference: 1548 crossings; tied, not finite 82 (0 smooth, worst 0e0 rad; by 1e-7 alone 8.835301719224855e-5 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 654 (570 smooth, worst 1.2494994629664271e-5 rad; by 1e-7 alone 8.277952343805964e-5 rad) (507 ms)
-  h 0.25, r 1, Intersection: 486 crossings; tied, not finite 56 (0 smooth, worst 0e0 rad; by 1e-7 alone 8.835379877921611e-5 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 430 (358 smooth, worst 3.942476676500724e-8 rad; by 1e-7 alone 2.559707038019451e-4 rad) (239 ms)
-  h 0.5, r 0.25, Union: 434 crossings; tied, not finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 194 (46 smooth, worst 2.5895457263265276e-7 rad; by 1e-7 alone 3.3428014211920314e-2 rad) (216 ms)
-  h 0.5, r 0.25, Difference: 324 crossings; tied, not finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 84 (60 smooth, worst 0e0 rad; by 1e-7 alone 2.4994997400930747e-4 rad) (210 ms)
-  h 0.5, r 0.25, Intersection: 110 crossings; tied, not finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 96 (72 smooth, worst 0e0 rad; by 1e-7 alone 2.4995025117628586e-4 rad) (155 ms)
-  h 0.5, r 0.5, Union: 434 crossings; tied, not finite 60 (0 smooth, worst 0e0 rad; by 1e-7 alone 5.58906093155064e-4 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 162 (46 smooth, worst 1.1638178938488153e-7 rad; by 1e-7 alone 1.3149568201799074e-3 rad) (257 ms)
-  h 0.5, r 0.5, Difference: 324 crossings; tied, not finite 72 (16 smooth, worst 0e0 rad; by 1e-7 alone 2.4994997400930747e-4 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 40 (40 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad) (216 ms)
-  h 0.5, r 0.5, Intersection: 110 crossings; tied, not finite 44 (0 smooth, worst 0e0 rad; by 1e-7 alone 5.589053565894848e-4 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 66 (62 smooth, worst 0e0 rad; by 1e-7 alone 2.4994997400930747e-4 rad) (151 ms)
-  h 0.5, r 0.75, Union: 466 crossings; tied, not finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 278 (122 smooth, worst 4.165890587946866e-5 rad; by 1e-7 alone 1.0576955115193609e-2 rad) (237 ms)
-  h 0.5, r 0.75, Difference: 324 crossings; tied, not finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 136 (112 smooth, worst 4.165890587946866e-5 rad; by 1e-7 alone 2.046418516055905e-4 rad) (210 ms)
-  h 0.5, r 0.75, Intersection: 110 crossings; tied, not finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 110 (82 smooth, worst 4.942156062059701e-8 rad; by 1e-7 alone 4.335705507090424e-4 rad) (138 ms)
-  h 0.5, r 1, Union: 466 crossings; tied, not finite 14 (0 smooth, worst 0e0 rad; by 1e-7 alone 2.1073424255447017e-8 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 278 (114 smooth, worst 2.774715053000504e-5 rad; by 1e-7 alone 1.589349038490649e-3 rad) (241 ms)
-  h 0.5, r 1, Difference: 324 crossings; tied, not finite 42 (0 smooth, worst 0e0 rad; by 1e-7 alone 1.7674135464196196e-4 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 108 (76 smooth, worst 7.45058059692383e-8 rad; by 1e-7 alone 1.4787373173808926e-4 rad) (199 ms)
-  h 0.5, r 1, Intersection: 110 crossings; tied, not finite 28 (0 smooth, worst 0e0 rad; by 1e-7 alone 1.767421373307875e-4 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 82 (54 smooth, worst 4.2146848510894035e-8 rad; by 1e-7 alone 4.051773030716833e-4 rad) (138 ms)
+  h 0.25, r 0.25, Union: 1830 crossings; tied, not finite 98 (0 smooth, worst 0e0 rad; by 1e-7 alone 2.79396845613705e-4 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 554 (280 smooth, worst 6.322027276634106e-8 rad; by 1e-7 alone 1.678624598838338e-2 rad) (559 ms)
+  h 0.25, r 0.25, Difference: 1676 crossings; tied, not finite 138 (0 smooth, worst 0e0 rad; by 1e-7 alone 3.3071501780974005e-4 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 390 (302 smooth, worst 7.742870483855356e-8 rad; by 1e-7 alone 1.249500290107672e-4 rad) (491 ms)
+  h 0.25, r 0.25, Intersection: 558 crossings; tied, not finite 160 (0 smooth, worst 0e0 rad; by 1e-7 alone 3.304551447110939e-4 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 372 (328 smooth, worst 6.989264130329237e-8 rad; by 1e-7 alone 1.24950306232952e-4 rad) (271 ms)
+  h 0.25, r 0.5, Union: 1862 crossings; tied, not finite 124 (0 smooth, worst 0e0 rad; by 1e-7 alone 2.79397751602611e-4 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 728 (456 smooth, worst 6.989264130329237e-8 rad; by 1e-7 alone 6.3094097088144535e-3 rad) (462 ms)
+  h 0.25, r 0.5, Difference: 1564 crossings; tied, not finite 140 (36 smooth, worst 0e0 rad; by 1e-7 alone 1.249500290107672e-4 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 414 (390 smooth, worst 9.185692672385244e-8 rad; by 1e-7 alone 2.0504666322438683e-4 rad) (451 ms)
+  h 0.25, r 0.5, Intersection: 558 crossings; tied, not finite 88 (0 smooth, worst 0e0 rad; by 1e-7 alone 2.793971197948681e-4 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 470 (442 smooth, worst 5.960464477539064e-8 rad; by 1e-7 alone 1.2495003523050246e-4 rad) (249 ms)
+  h 0.25, r 0.75, Union: 1894 crossings; tied, not finite 124 (0 smooth, worst 0e0 rad; by 1e-7 alone 1.442599325107637e-4 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 872 (552 smooth, worst 2.0825576289327593e-5 rad; by 1e-7 alone 5.289677154036274e-3 rad) (467 ms)
+  h 0.25, r 0.75, Difference: 1564 crossings; tied, not finite 124 (0 smooth, worst 0e0 rad; by 1e-7 alone 1.1780402672252887e-4 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 542 (474 smooth, worst 2.082557095827144e-5 rad; by 1e-7 alone 1.1025601277352449e-4 rad) (445 ms)
+  h 0.25, r 0.75, Intersection: 550 crossings; tied, not finite 72 (0 smooth, worst 0e0 rad; by 1e-7 alone 1.1780402672252887e-4 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 478 (406 smooth, worst 4.4703483581542975e-8 rad; by 1e-7 alone 2.1678397301013686e-4 rad) (242 ms)
+  h 0.25, r 1, Union: 1990 crossings; tied, not finite 26 (0 smooth, worst 0e0 rad; by 1e-7 alone 2.1073424255447017e-8 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 1152 (800 smooth, worst 2.2963699872049817e-5 rad; by 1e-7 alone 5.212371651448147e-3 rad) (479 ms)
+  h 0.25, r 1, Difference: 1548 crossings; tied, not finite 82 (0 smooth, worst 0e0 rad; by 1e-7 alone 8.835301719224855e-5 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 654 (570 smooth, worst 1.2494994629664271e-5 rad; by 1e-7 alone 8.277952343805964e-5 rad) (436 ms)
+  h 0.25, r 1, Intersection: 486 crossings; tied, not finite 56 (0 smooth, worst 0e0 rad; by 1e-7 alone 8.835379877921611e-5 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 430 (358 smooth, worst 3.942476676500724e-8 rad; by 1e-7 alone 2.559707038019451e-4 rad) (218 ms)
+  h 0.5, r 0.25, Union: 434 crossings; tied, not finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 194 (46 smooth, worst 2.5895457263265276e-7 rad; by 1e-7 alone 3.3428014211920314e-2 rad) (193 ms)
+  h 0.5, r 0.25, Difference: 324 crossings; tied, not finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 84 (60 smooth, worst 0e0 rad; by 1e-7 alone 2.4994997400930747e-4 rad) (172 ms)
+  h 0.5, r 0.25, Intersection: 110 crossings; tied, not finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 96 (72 smooth, worst 0e0 rad; by 1e-7 alone 2.4995025117628586e-4 rad) (114 ms)
+  h 0.5, r 0.5, Union: 434 crossings; tied, not finite 60 (0 smooth, worst 0e0 rad; by 1e-7 alone 5.58906093155064e-4 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 162 (46 smooth, worst 1.1638178938488153e-7 rad; by 1e-7 alone 1.3149568201799074e-3 rad) (197 ms)
+  h 0.5, r 0.5, Difference: 324 crossings; tied, not finite 72 (16 smooth, worst 0e0 rad; by 1e-7 alone 2.4994997400930747e-4 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 40 (40 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad) (168 ms)
+  h 0.5, r 0.5, Intersection: 110 crossings; tied, not finite 44 (0 smooth, worst 0e0 rad; by 1e-7 alone 5.589053565894848e-4 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 66 (62 smooth, worst 0e0 rad; by 1e-7 alone 2.4994997400930747e-4 rad) (118 ms)
+  h 0.5, r 0.75, Union: 466 crossings; tied, not finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 278 (122 smooth, worst 4.165890587946866e-5 rad; by 1e-7 alone 1.0576955115193609e-2 rad) (184 ms)
+  h 0.5, r 0.75, Difference: 324 crossings; tied, not finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 136 (112 smooth, worst 4.165890587946866e-5 rad; by 1e-7 alone 2.046418516055905e-4 rad) (158 ms)
+  h 0.5, r 0.75, Intersection: 110 crossings; tied, not finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 110 (82 smooth, worst 4.942156062059701e-8 rad; by 1e-7 alone 4.335705507090424e-4 rad) (107 ms)
+  h 0.5, r 1, Union: 466 crossings; tied, not finite 14 (0 smooth, worst 0e0 rad; by 1e-7 alone 2.1073424255447017e-8 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 278 (114 smooth, worst 2.774715053000504e-5 rad; by 1e-7 alone 1.589349038490649e-3 rad) (180 ms)
+  h 0.5, r 1, Difference: 324 crossings; tied, not finite 42 (0 smooth, worst 0e0 rad; by 1e-7 alone 1.7674135464196196e-4 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 108 (76 smooth, worst 7.45058059692383e-8 rad; by 1e-7 alone 1.4787373173808926e-4 rad) (152 ms)
+  h 0.5, r 1, Intersection: 110 crossings; tied, not finite 28 (0 smooth, worst 0e0 rad; by 1e-7 alone 1.767421373307875e-4 rad); tied, finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); untied, not finite 82 (54 smooth, worst 4.2146848510894035e-8 rad; by 1e-7 alone 4.051773030716833e-4 rad) (106 ms)
 two blocks, a tie by construction
   h 0.25, r 1, Union: 2822 crossings; tied, not finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); tied, finite 46 (0 smooth, worst 0e0 rad; by 1e-7 alone 2.1073424255447017e-8 rad); untied, not finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad) (9 ms)
   h 0.5, r 1, Union: 658 crossings; tied, not finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad); tied, finite 22 (0 smooth, worst 0e0 rad; by 1e-7 alone 2.1073424255447017e-8 rad); untied, not finite 0 (0 smooth, worst 0e0 rad; by 1e-7 alone 0e0 rad) (2 ms)
-        8.34 real        59.72 user         0.17 sys
-             6930432  maximum resident set size
+        6.90 real        46.02 user         0.22 sys
+             7176192  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                 626  page reclaims
+                 635  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -41,8 +41,56 @@ two blocks, a tie by construction
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-               19903  involuntary context switches
-        746387400748  instructions retired
-        213672642763  cycles elapsed
-             5276080  peak memory footprint
-timed: load at the start 2.27 2.38 2.79, at the end 2.73 2.48 2.82
+               29907  involuntary context switches
+        750242311824  instructions retired
+        165789024909  cycles elapsed
+             5521840  peak memory footprint
+timed: load at the start 2.10 1.69 1.86, at the end 2.75 1.85 1.91
+== paths.rs, against the same copy
+beam and plate, found numerically
+  h 0.25, r 0.25, Union: 1830 crossings; (tied, path): count, worst rad {(false, 4): (320, 0.01678624598838338), (false, 13): (234, 0.00017670660378504762), (true, 2): (26, 9.884312124119404e-8), (true, 13): (72, 0.000279396845613705)} (636 ms)
+  h 0.25, r 0.25, Difference: 1676 crossings; (tied, path): count, worst rad {(false, 4): (60, 7.742870483855356e-8), (false, 13): (330, 0.0001249500290107672), (true, 2): (26, 9.884312124119404e-8), (true, 13): (112, 0.00033071501780974005)} (593 ms)
+  h 0.25, r 0.25, Intersection: 558 crossings; (tied, path): count, worst rad {(false, 4): (86, 6.989264130329237e-8), (false, 13): (286, 0.000124950306232952), (true, 2): (56, 9.996002811937589e-8), (true, 13): (104, 0.0003304551447110939)} (309 ms)
+  h 0.25, r 0.5, Union: 1862 crossings; (tied, path): count, worst rad {(false, 4): (566, 0.0063094097088144535), (false, 13): (162, 0.00012495003523050246), (true, 2): (52, 4.942156062059701e-8), (true, 13): (72, 0.000279397751602611)} (563 ms)
+  h 0.25, r 0.5, Difference: 1564 crossings; (tied, path): count, worst rad {(false, 4): (216, 0.00020504666322438683), (false, 13): (198, 0.0), (true, 2): (52, 4.942156062059701e-8), (true, 13): (88, 0.0001249500290107672)} (539 ms)
+  h 0.25, r 0.5, Intersection: 558 crossings; (tied, path): count, worst rad {(false, 4): (272, 0.00012495003523050246), (false, 13): (198, 0.0), (true, 13): (88, 0.0002793971197948681)} (290 ms)
+  h 0.25, r 0.75, Union: 1894 crossings; (tied, path): count, worst rad {(false, 4): (782, 0.005289677154036274), (false, 13): (90, 0.00012495003523050246), (true, 2): (52, 3.332000937312528e-8), (true, 13): (72, 0.0001442599325107637)} (560 ms)
+  h 0.25, r 0.75, Difference: 1564 crossings; (tied, path): count, worst rad {(false, 4): (416, 0.00011025601277352449), (false, 13): (126, 0.0), (true, 2): (52, 3.332000937312528e-8), (true, 13): (72, 0.00011780402672252887)} (514 ms)
+  h 0.25, r 0.75, Intersection: 550 crossings; (tied, path): count, worst rad {(false, 4): (352, 0.00021678397301013686), (false, 13): (126, 0.0), (true, 13): (72, 0.00011780402672252887)} (278 ms)
+  h 0.25, r 1, Union: 1990 crossings; (tied, path): count, worst rad {(false, 4): (1152, 0.005212371651448147), (true, 2): (26, 2.1073424255447017e-8)} (573 ms)
+  h 0.25, r 1, Difference: 1548 crossings; (tied, path): count, worst rad {(false, 4): (584, 8.277952343805964e-5), (false, 13): (70, 0.0), (true, 2): (26, 2.1073424255447017e-8), (true, 13): (56, 8.835301719224855e-5)} (525 ms)
+  h 0.25, r 1, Intersection: 486 crossings; (tied, path): count, worst rad {(false, 4): (360, 0.0002559707038019451), (false, 13): (70, 0.0), (true, 13): (56, 8.835379877921611e-5)} (234 ms)
+  h 0.5, r 0.25, Union: 434 crossings; (tied, path): count, worst rad {(false, 4): (148, 0.033428014211920314), (false, 13): (46, 0.0003534832131938661)} (205 ms)
+  h 0.5, r 0.25, Difference: 324 crossings; (tied, path): count, worst rad {(false, 13): (84, 0.00024994997400930747)} (176 ms)
+  h 0.5, r 0.25, Intersection: 110 crossings; (tied, path): count, worst rad {(false, 4): (12, 0.0), (false, 13): (84, 0.00024995025117628586)} (125 ms)
+  h 0.5, r 0.5, Union: 434 crossings; (tied, path): count, worst rad {(false, 4): (148, 0.0013149568201799074), (false, 13): (14, 0.00024994997356512935), (true, 2): (28, 4.942156062059701e-8), (true, 13): (32, 0.000558906093155064)} (207 ms)
+  h 0.5, r 0.5, Difference: 324 crossings; (tied, path): count, worst rad {(false, 13): (40, 0.0), (true, 2): (28, 4.942156062059701e-8), (true, 13): (44, 0.00024994997400930747)} (177 ms)
+  h 0.5, r 0.5, Intersection: 110 crossings; (tied, path): count, worst rad {(false, 4): (26, 0.00024994997400930747), (false, 13): (40, 0.0), (true, 13): (44, 0.0005589053565894848)} (123 ms)
+  h 0.5, r 0.75, Union: 466 crossings; (tied, path): count, worst rad {(false, 4): (264, 0.010576955115193609), (false, 13): (14, 0.00024994997356512935)} (191 ms)
+  h 0.5, r 0.75, Difference: 324 crossings; (tied, path): count, worst rad {(false, 4): (96, 0.0002046418516055905), (false, 13): (40, 0.0)} (166 ms)
+  h 0.5, r 0.75, Intersection: 110 crossings; (tied, path): count, worst rad {(false, 4): (70, 0.0004335705507090424), (false, 13): (40, 0.0)} (117 ms)
+  h 0.5, r 1, Union: 466 crossings; (tied, path): count, worst rad {(false, 4): (278, 0.001589349038490649), (true, 2): (14, 2.1073424255447017e-8)} (191 ms)
+  h 0.5, r 1, Difference: 324 crossings; (tied, path): count, worst rad {(false, 4): (96, 0.00014787373173808926), (false, 13): (12, 0.0), (true, 2): (14, 2.1073424255447017e-8), (true, 13): (28, 0.00017674135464196196)} (167 ms)
+  h 0.5, r 1, Intersection: 110 crossings; (tied, path): count, worst rad {(false, 4): (70, 0.0004051773030716833), (false, 13): (12, 0.0), (true, 13): (28, 0.0001767421373307875)} (113 ms)
+two blocks, a tie by construction
+  h 0.25, r 1, Union: 2822 crossings; (tied, path): count, worst rad {(true, 1): (46, 2.1073424255447017e-8)} (9 ms)
+  h 0.5, r 1, Union: 658 crossings; (tied, path): count, worst rad {(true, 1): (22, 2.1073424255447017e-8)} (2 ms)
+        7.82 real        55.96 user         0.22 sys
+             7241728  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 640  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               34398  involuntary context switches
+        747095606013  instructions retired
+        200302429103  cycles elapsed
+             5505456  peak memory footprint
+timed: load at the start 1.85 1.72 1.86, at the end 2.82 1.92 1.94

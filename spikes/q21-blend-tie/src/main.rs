@@ -150,7 +150,7 @@ fn case(a: Solid, b: Solid, operation: BlendOperation, r: f64, h: f64) -> Result
     let field = |p: [f64; 3]| blended(operation, a.distance(p), b.distance(p), r);
     let (mut tied_nan, mut tied_finite, mut untied_nan) =
         (Tally::default(), Tally::default(), Tally::default());
-    for (p, tie, finite, n) in &log {
+    for (p, tie, finite, n, _) in &log {
         match (tie, finite) {
             (true, false) => tied_nan.add(&field, *p, *n),
             (true, true) => tied_finite.add(&field, *p, *n),

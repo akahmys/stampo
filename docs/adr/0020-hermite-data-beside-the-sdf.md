@@ -302,8 +302,14 @@ test; past it, a fix. A copy logging each crossing found the tie reached by an o
 input: a beam whose faces lie on lattice planes, blended with a thickened plate found
 numerically, puts the beam at the radius exactly on lattice edges, 14 to 160 crossings a
 case, each gradient not finite. There the normal written lies up to 5.6 × 10⁻⁴ rad from the
-closed form's, where the plate's untied crossings, by the field's central differences, lie
-within 4.2 × 10⁻⁵ rad; two blocks tied in closed form, their gradient finite, lie within
-2.1 × 10⁻⁸ rad. As read, not measured: a gradient not finite takes the deciding face's own
-normal first, the field's central differences only where that is none. By the rule a fix
-follows, planned as a unit of its own.
+closed form's by steps of 10⁻⁷, which the first run set against the plate's untied
+crossings where the closed form is smooth, 4.2 × 10⁻⁵ rad, and read as a fix due. A second
+run, logging each normal's path, found that reading wrong: a tied crossing the plate decides
+takes the field's central differences, as its untied crossings do, its gradient and face
+normal both none, so the 0 · NaN changes nothing; one the beam decides takes the beam's face
+normal, within 10⁻⁷ rad; and the plate's untied crossings, by the same measure at every
+point, lie up to 3.5 × 10⁻⁴ rad off. No defect of the tie is found; the owner closed the
+item (2026-11-22). What remains, as read and not measured, is the central differences'
+error, of the order of their step, near a point where the field is once differentiable and
+not twice, a fillet's edge or a tie, which goes with the review's item on a thickening's
+law.

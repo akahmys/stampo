@@ -9,11 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q21's spike (2026-11-22): a blend's operands tied at its radius are reached by
-  a beam on lattice planes blended with a thickened plate, 14 to 160 crossings a case, the
-  value's gradient not finite there and the normal up to 5.6 × 10⁻⁴ rad off the closed
-  form's, against 4.2 × 10⁻⁵ rad for the plate's untied crossings; by the rule set before
-  measuring a fix follows (ADR-0020, spikes/q21-blend-tie). Next, that fix.
+- **Done**: Q21 closed (2026-11-22): a second run of its spike, logging each normal's path,
+  found the tie's normal taken as an untied crossing's, the plate's by the field's central
+  differences, the beam's by its face, so the first run's reading of a fix due was wrong; no
+  defect of the tie, the item closed by the owner, the records corrected (ADR-0020,
+  spikes/q21-blend-tie). Next, a short retrospective, the units at five, then a
+  thickening's law where its field jumps.
 - **Next**, set by the owner (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5), each
   unit's plan approved by the owner before it starts (the owner, 2026-11-18). Next, M4b
@@ -38,13 +39,13 @@ History is in git.
   item 10, ADR-0023); the TPMS's foot and the shell's, one search behaving two ways; the test
   helpers written in several suites; the present-tense documents and the code citing a
   superseded ADR, ARCHITECTURE.md ADR-0024 five times, each kept for its measurements or
-  moved to its successor (2026-11-22); a blend's operands tied at its radius,
-  whose gradient 0 · NaN poisons, reached and its normal off by up to 5.6 × 10⁻⁴ rad, to be
-  fixed (Q21, ADR-0020, amended 2026-11-22); more points across a
+  moved to its successor (2026-11-22); more points across a
   blade's quarter, its corners fitted 5.69 × 10⁻⁴ off at a skew of 0.906 (ADR-0030,
   amended 2026-11-15); crossings of a thickening
   whose law varies where its field jumps, 1325 of 17852 with a gradient past 2 by central
-  differences (2026-11-13); whether brodo's `Grid::replace` and `Grid::from_parts`, given
+  differences (2026-11-13), with a numerically found shape's normal by central differences
+  near a point where its field is once differentiable and not twice, a fillet's edge or a
+  tie, off by the order of their step (Q21, ADR-0020, amended 2026-11-22); whether brodo's `Grid::replace` and `Grid::from_parts`, given
   one editor's remap, leave `layers.rs`'s sources grid matched by Morton order unneeded:
   if so it is removed, as following brodo, no wider refactoring, the SDF and sources shown
   the same by a test and any change of time or memory measured; if not, its note says why
@@ -107,7 +108,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 
