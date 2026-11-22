@@ -1,7 +1,7 @@
 # ADR-0042: Plans and spikes measure before they claim
 
 - **Status**: Accepted
-- **Date**: 2026-11-20
+- **Date**: 2026-11-20, rewritten 2026-11-22
 
 ## Context
 
@@ -89,7 +89,13 @@ figures its rule compares are taken by one measure, at one kind of point, and a 
 and not measured decides nothing (S1): Q21 set a tie's normals, by steps of 10⁻⁷ at every
 point, against untied ones where the closed form is smooth, read a fix as due from a cause
 it had not measured, and a second run found both wrong (the retrospective of 2026-11-22,
-the owner deciding).
+the owner deciding). A rule choosing a setting by a bound sets its margin too (S1): a
+blade's quarter's rule chose 25 points across, its worse blade within the bound by a
+hundredth, and the owner took 29 for the margin. A spike's reference has its error
+measured first, by two of its settings agreeing (S1): Q23's reference, worked out apart
+and taken as exact, was itself imprecise, found only after a prototype's guard had
+refused a narrowed t* at a flat minimum's rounding (both the second retrospective of
+2026-11-22, the owner deciding).
 
 **Finding out** (PLANNING.md §6): a result of nothing states its range and marks an
 unshown reason unverified (item 4), nine blades having stood for 54 thickenings
