@@ -9,12 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the pairings' SDFs (2026-11-23): `tests/operand_kinds.rs` sets each operand
-  node's SDF against its law over its operands evaluated alone, with a thickening's
-  operand and a sheet's or a shell's, 13 pairings, bit for bit but a shell's wall, within
-  0.07 of its mesh (0.0631 measured); nine breaks. The pairings counted afresh: 47 of the
-  81 had no independent test, not 37, the point field's bit-for-bit match not counted
-  (2026-11-22). Next, the pairings' sources, 19, then their Hermite data, 15.
+- **Done**: the pairings' sources (2026-11-23): `tests/operand_sources.rs` sets each
+  operand node's sources against its law over its operands' sources alone, with a
+  thickening's operand and a sheet's or a shell's, and a TPMS in a cylinder, 19 pairings,
+  bit for bit, a row's and a move's placements too; a shell's voxels where its operand's
+  φ lies within 0.08 of −t/2 unchecked, its inner surface set by its mesh (0.0750 off
+  measured); seven breaks. Next, the pairings' Hermite data, 15.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -42,7 +42,8 @@ History is in git.
   evaluating only the shapes whose box holds it, for Hermite data and a named mesh, by a
   spike and an ADR (the owner, 2026-11-21); the 47 pairings of an
   operand node, a kind of field and an output that no test checks (`docs/templates/plan.md`
-  item 10, ADR-0023), in three units by output, the SDF's 13 done (2026-11-23); the TPMS's foot and the shell's, one search behaving two ways; the test
+  item 10, ADR-0023), in three units by output, the SDF's 13 and the sources' 19 done
+  (2026-11-23); the TPMS's foot and the shell's, one search behaving two ways; the test
   helpers written in several suites; the present-tense documents and the code citing a
   superseded ADR, ARCHITECTURE.md ADR-0024 five times, each kept for its measurements or
   moved to its successor (2026-11-22); a scroll's
@@ -112,7 +113,7 @@ History is in git.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - The pairings' SDF: a TPMS's break as an intersection passed, its reference cut alike;
     the test's first threshold, ten times its tolerance, passed the band (2026-11-23).
-- **Units since the last retrospective**: 1 (at most 5)
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 
