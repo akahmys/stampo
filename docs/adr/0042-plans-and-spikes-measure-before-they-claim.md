@@ -84,7 +84,12 @@ workspace taking `HEAD`'s toolchain, lock and profiles (S4), a hand-picked copy,
 19.4 s without the dev profile and a spike on another `serde_json` (2026-10-28,
 2026-11-19); times and memory by `timed.py`, smaller first (S5), a run having held 6.9 GB
 unwatched (2026-10-27); its totals printed and its output kept as `OUTPUT.txt`, checked by
-`reports.py` (S6), hand tallies having been wrong twice (2026-11-05, 2026-11-07).
+`reports.py` (S6), hand tallies having been wrong twice (2026-11-05, 2026-11-07). The
+figures its rule compares are taken by one measure, at one kind of point, and a cause read
+and not measured decides nothing (S1): Q21 set a tie's normals, by steps of 10⁻⁷ at every
+point, against untied ones where the closed form is smooth, read a fix as due from a cause
+it had not measured, and a second run found both wrong (the retrospective of 2026-11-22,
+the owner deciding).
 
 **Finding out** (PLANNING.md §6): a result of nothing states its range and marks an
 unshown reason unverified (item 4), nine blades having stood for 54 thickenings

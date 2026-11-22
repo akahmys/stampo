@@ -6,6 +6,8 @@ A spike (PLANNING.md §3) is planned with [plan.md](plan.md) and run by this lis
 
 1. [ ] **It measures the failure** the decision would prevent, not only a quantity that
    stands for it, its rule for deciding and its measure set before anything is measured.
+   Each figure the rule sets against another is taken by the same measure as that one, at
+   the same kind of point; a cause read and not measured decides nothing.
 2. [ ] **A spike weighing a replacement for a mechanism** measures it at each limit the code
    it replaces holds (`grep -rn 'const MAX_\|const DEFAULT' crates/*/src`), along the whole
    path the product takes it, built, checked and written, its time and memory stated.
