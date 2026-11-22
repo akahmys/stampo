@@ -264,9 +264,9 @@ pub(crate) fn minimum_by_slope(
 }
 
 /// `v`, the golden-section search's minimum on `[lo, hi]`, narrowed to where `slope`
-/// changes sign within a millionth of the bracket's width of it, by the secant kept within
-/// its bracket (the Illinois rule) until the bracket is two ulps wide; `v` itself where
-/// the slope does not change sign there.
+/// changes sign within a ten-thousandth of the bracket's width of it, by the secant kept
+/// within its bracket (the Illinois rule) until the bracket is two ulps wide; `v` itself
+/// where the slope does not change sign there.
 ///
 /// # Errors
 ///
@@ -284,9 +284,7 @@ fn refined(
     }
     let mut side = 0_i8;
     for _ in 0..60 {
-        let ulp =
-            f64::from_bits(b.abs().max(a.abs()).to_bits().saturating_add(1)) - b.abs().max(a.abs());
-        if b - a <= 2.0 * ulp {
+        if b - a <= 2.0 * ulp(a.abs().max(b.abs())) {
             break;
         }
         let c = (a * fb - b * fa) / (fb - fa);
@@ -597,9 +595,13 @@ pub(crate) fn spans(curve: &Curve) -> usize {
 /// wider, so that a bracket an ulp wide stops the search however far from zero the knots lie
 /// (ADR-0012, amended 2026-11-22).
 fn tolerance_at(search: &Search, u: f64) -> f64 {
+    search.tolerance.max(2.0 * ulp(u))
+}
+
+/// The spacing of `f64`s above `|u|`.
+fn ulp(u: f64) -> f64 {
     let u = u.abs();
-    let ulp = f64::from_bits(u.to_bits().saturating_add(1)) - u;
-    search.tolerance.max(2.0 * ulp)
+    f64::from_bits(u.to_bits().saturating_add(1)) - u
 }
 
 /// The minimum of `f` on `[lo, hi]` by golden-section search.
