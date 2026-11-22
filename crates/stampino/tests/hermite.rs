@@ -21,6 +21,7 @@ use brodo::hermite::{Hermite, HermiteView};
 use brodo::meta::{GridMeta, SDF_KEY};
 use brodo::tree::Axis;
 use brodo::view::ViewLocation;
+use stampino::surface::Ruled as SurfaceOf;
 use stampino::{EvalError, Settings, Unit, evaluate};
 use stampino_param::{
     CircularPattern, Composite, Curve, Cylinder, Difference, Extrusion, Graph, Intersection, Law,
@@ -372,6 +373,131 @@ fn a_difference_less_a_thickening_has_hermite_data() -> Result<(), BoxError> {
     let made = hermite_at(&graph, cut, 0.25);
     assert!(made.is_ok(), "the difference's Hermite data: {:?}", made.err());
     Ok(())
+}
+
+/// A thickening whose law varies has its normals within 2 × 10⁻⁶ rad of its field's gradient
+/// worked out apart (ADR-0020, amended 2026-11-22, spikes/q23-thickening-law): the nearest
+/// point's t*, which the law is read at, is narrowed by its squared distance's slope, so
+/// that the central differences of 10⁻³ of a voxel see no noise of τ′·δt/2. The blade at
+/// k 0.3, its law 0.2 to 2.0, at a voxel of 0.25, every eighth crossing where the reference
+/// is smooth, 167 of them: 4.16 × 10⁻⁷ rad at most measured (2026-11-22); 1.16 × 10⁻⁵ with
+/// t* not narrowed, and 6.56 × 10⁻⁶ when a narrowed t* was kept only if its squared distance
+/// was no larger, the rounding of a flat minimum refusing it.
+#[test]
+fn a_varying_law_s_normals_are_its_field_s() -> Result<(), BoxError> {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let law = Law::linear(0.2, 2.0);
+    let (root, surface) = blade(&mut graph, 0.3, law.clone(), 1.5)?;
+    let set = hermite_at(&graph, root, H)?;
+    let reference = Thickness::new(SurfaceOf::of(&graph, surface)?, &law)?;
+    let (mut checked, mut worst) = (0, 0.0_f64);
+    for c in crossings(&set)?.iter().step_by(8) {
+        let mut p = corner(c.v);
+        p[c.axis] += c.fraction * H;
+        let (fine, coarse) = (reference.gradient(p, 1e-5)?, reference.gradient(p, 1e-3)?);
+        if angle_between(fine, coarse) < 1e-5 {
+            checked += 1;
+            worst = worst.max(angle_between(c.normal, fine));
+        }
+    }
+    assert!(checked > 100, "{checked} crossings where the reference is smooth");
+    assert!(worst < 2e-6, "a normal {worst} rad off the field's gradient");
+    Ok(())
+}
+
+/// The angle between two vectors, in radians.
+fn angle_between(a: [f64; 3], b: [f64; 3]) -> f64 {
+    let dot: f64 = (0..3).map(|k| a[k] * b[k]).sum();
+    let n = |v: [f64; 3]| v.iter().map(|c| c * c).sum::<f64>().sqrt();
+    (dot / (n(a) * n(b))).clamp(-1.0, 1.0).acos()
+}
+
+/// A thickening's field by its definition, φ = d − τ(t*)/2, its nearest point found apart
+/// from stampino's search: the surface sampled on a grid of (s, t), the best sample's
+/// neighbourhood halved 30 times, then t narrowed where the squared distance's slope by t,
+/// at the nearest s in closed form, changes sign; the surface's points and the law's values
+/// are stampino's, the definition's parts.
+struct Thickness<'a> {
+    surface: SurfaceOf<'a>,
+    law: &'a Law,
+    samples: Vec<(f64, f64, [f64; 3])>,
+}
+
+impl<'a> Thickness<'a> {
+    fn new(surface: SurfaceOf<'a>, law: &'a Law) -> Result<Self, BoxError> {
+        let mut samples = Vec::new();
+        for i in 0..=24_u32 {
+            for j in 0..=240_u32 {
+                let (s, t) = (f64::from(i) / 24.0, f64::from(j) / 240.0);
+                samples.push((s, t, surface.point(s, t)?));
+            }
+        }
+        Ok(Self { surface, law, samples })
+    }
+
+    fn phi(&self, p: [f64; 3]) -> Result<f64, BoxError> {
+        let far = |q: [f64; 3]| (0..3).map(|i| (p[i] - q[i]).powi(2)).sum::<f64>();
+        let (mut s, mut t, mut best) = (0.0, 0.0, f64::INFINITY);
+        for &(si, ti, q) in &self.samples {
+            if far(q) < best {
+                (s, t, best) = (si, ti, far(q));
+            }
+        }
+        let (mut hs, mut ht) = (1.0 / 24.0, 1.0 / 240.0);
+        for _ in 0..30 {
+            let (mut bs, mut bt) = (s, t);
+            for a in -4..=4 {
+                for b in -4..=4 {
+                    let si = (s + f64::from(a) * hs / 4.0).clamp(0.0, 1.0);
+                    let ti = (t + f64::from(b) * ht / 4.0).clamp(0.0, 1.0);
+                    let d = far(self.surface.point(si, ti)?);
+                    if d < best {
+                        (bs, bt, best) = (si, ti, d);
+                    }
+                }
+            }
+            (s, t, hs, ht) = (bs, bt, hs / 2.0, ht / 2.0);
+        }
+        let foot = |t: f64| -> Result<f64, BoxError> {
+            let (a, b) = (self.surface.point(0.0, t)?, self.surface.point(1.0, t)?);
+            let d = [0, 1, 2].map(|i| b[i] - a[i]);
+            let along: f64 = (0..3).map(|i| (p[i] - a[i]) * d[i]).sum();
+            Ok((along / d.iter().map(|c| c * c).sum::<f64>()).clamp(0.0, 1.0))
+        };
+        let slope = |t: f64| -> Result<f64, BoxError> {
+            let s = foot(t)?;
+            let (lo, hi) = ((t - 1e-6).max(0.0), (t + 1e-6).min(1.0));
+            let (q, q0, q1) =
+                (self.surface.point(s, t)?, self.surface.point(s, lo)?, self.surface.point(s, hi)?);
+            Ok((0..3).map(|i| (q[i] - p[i]) * (q1[i] - q0[i])).sum::<f64>())
+        };
+        let (mut lo, mut hi) = ((t - 1e-6).max(0.0), (t + 1e-6).min(1.0));
+        if slope(lo)? < 0.0 && slope(hi)? > 0.0 {
+            for _ in 0..55 {
+                let mid = 0.5 * (lo + hi);
+                if slope(mid)? < 0.0 {
+                    lo = mid;
+                } else {
+                    hi = mid;
+                }
+            }
+            t = 0.5 * (lo + hi);
+            best = far(self.surface.point(foot(t)?, t)?);
+        }
+        let _ = s;
+        Ok(best.sqrt() - stampino::law::value::<f64>(self.law, t)? / 2.0)
+    }
+
+    fn gradient(&self, p: [f64; 3], step: f64) -> Result<[f64; 3], BoxError> {
+        let mut g = [0.0; 3];
+        for (k, gk) in g.iter_mut().enumerate() {
+            let (mut a, mut b) = (p, p);
+            a[k] += step;
+            b[k] -= step;
+            *gk = (self.phi(a)? - self.phi(b)?) / (2.0 * step);
+        }
+        Ok(g)
+    }
 }
 
 /// The ln 4 of the blades' m′: ρ from 1.5 to 6 on discs, ρ = 1.5·e^{m′}.

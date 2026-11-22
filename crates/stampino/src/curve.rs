@@ -225,16 +225,91 @@ pub(crate) fn minimum(
     search: &Search,
     f: &impl Fn(f64) -> Result<f64, EvalError>,
 ) -> Result<(f64, f64), EvalError> {
+    minimum_by_slope(breaks, search, f, None)
+}
+
+/// [`minimum`], each golden-section search's result narrowed further where `slope`, the
+/// derivative of `f`, changes sign about it ([`refined`]): near a minimum `f` is flat, so
+/// comparing its values places the minimum only within about the square root of a float's
+/// precision, where the slope still changes sign (ADR-0020, amended 2026-11-22).
+///
+/// # Errors
+///
+/// Those of `f` and `slope`; [`EvalError::NotConverged`] as [`nearest`].
+pub(crate) fn minimum_by_slope(
+    breaks: &[f64],
+    search: &Search,
+    f: &impl Fn(f64) -> Result<f64, EvalError>,
+    slope: Option<&dyn Fn(f64) -> Result<f64, EvalError>>,
+) -> Result<(f64, f64), EvalError> {
     let (samples, spans) = samples(breaks, search, f)?;
     let (mut best, mut at) = (f64::INFINITY, 0.0);
     for (lo, hi) in brackets(&samples, &spans) {
-        let v = golden(f, lo, hi, search)?;
-        let e = f(v)?;
+        let mut v = golden(f, lo, hi, search)?;
+        let mut e = f(v)?;
+        if let Some(slope) = slope {
+            let narrowed = refined(v, (lo, hi), slope)?;
+            let at_narrowed = f(narrowed)?;
+            // Kept only where it is no farther, but for the rounding of a squared distance
+            // flat at its least: at a corner the slope need not vanish.
+            if at_narrowed <= e + 1e3 * f64::EPSILON * e {
+                (v, e) = (narrowed, at_narrowed);
+            }
+        }
         if e < best {
             (best, at) = (e, v);
         }
     }
     Ok((at, best))
+}
+
+/// `v`, the golden-section search's minimum on `[lo, hi]`, narrowed to where `slope`
+/// changes sign within a millionth of the bracket's width of it, by the secant kept within
+/// its bracket (the Illinois rule) until the bracket is two ulps wide; `v` itself where
+/// the slope does not change sign there.
+///
+/// # Errors
+///
+/// Those of `slope`.
+fn refined(
+    v: f64,
+    (lo, hi): (f64, f64),
+    slope: &dyn Fn(f64) -> Result<f64, EvalError>,
+) -> Result<f64, EvalError> {
+    let reach = 1e-4 * (hi - lo);
+    let (mut a, mut b) = ((v - reach).max(lo), (v + reach).min(hi));
+    let (mut fa, mut fb) = (slope(a)?, slope(b)?);
+    if !(fa < 0.0 && fb > 0.0) {
+        return Ok(v);
+    }
+    let mut side = 0_i8;
+    for _ in 0..60 {
+        let ulp =
+            f64::from_bits(b.abs().max(a.abs()).to_bits().saturating_add(1)) - b.abs().max(a.abs());
+        if b - a <= 2.0 * ulp {
+            break;
+        }
+        let c = (a * fb - b * fa) / (fb - fa);
+        let c = if c > a && c < b { c } else { 0.5 * (a + b) };
+        let fc = slope(c)?;
+        if fc == 0.0 {
+            return Ok(c);
+        }
+        if fc < 0.0 {
+            (a, fa) = (c, fc);
+            if side == -1 {
+                fb /= 2.0;
+            }
+            side = -1;
+        } else {
+            (b, fb) = (c, fc);
+            if side == 1 {
+                fa /= 2.0;
+            }
+            side = 1;
+        }
+    }
+    Ok(0.5 * (a + b))
 }
 
 /// Samples, (parameter, squared distance) in the parameter's order, and each span's first

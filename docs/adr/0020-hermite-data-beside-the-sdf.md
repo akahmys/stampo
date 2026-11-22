@@ -331,3 +331,14 @@ shrinks, five to seven times at 10⁻⁴, and the nearest point's t*, found by g
 search on a squared distance flat at its least, scatters by up to 6.5 × 10⁻⁹ from the
 reference's, which times the law's slope over the step accounts for the error: the cause is
 t*'s precision.
+
+The owner chose to narrow t* by the squared distance's slope (2026-11-22), the ruled
+surface's search alone; a scroll's curve search is left as it was, no test reaching it.
+Built, the first prototype halved the error and stopped there: measured again with the
+reference narrowed the same way, its own t* having been as imprecise, the worst normals lay
+where t* was exact, and the error still grew as the central differences' step shrank. The
+cause was the prototype's guard, which kept a narrowed t* only when its squared distance was
+no larger: at a flat minimum the rounding refused it about half the time. Kept unless larger
+by more than a thousand times a float's precision, the varying laws' normals lie within
+8.2 × 10⁻⁷ rad, a constant law's within 4.0 × 10⁻⁷ rad, on every case of Q23, every voxel
+checked and crossing as before; the suite passes unchanged.

@@ -134,3 +134,39 @@ bent 0.3, 1.2, 0.4, k 1, h 0.25: voxels 184 checked, 0 missed, 0 of the wrong si
        2930659189627  cycles elapsed
              4669872  peak memory footprint
 timed: load at the start 1.87 2.30 2.48, at the end 2.63 2.54 2.52
+== main.rs, argument 20, its reference narrowed by its slope, on the fix: t* narrowed by its slope, the guard counting rounding
+constant 0.6, k 0.3, h 0.5: voxels 1156 checked, 0 missed, 0 of the wrong sign; crossings 232, all checked: 0 with no reference zero, offset 2.8740032576024532e-8, normals 170 smooth worst 3.153981341200592e-7 rad, gradient past 2 at 0, by a jump of t* 0 (13579 ms)
+linear 0.2 to 1.2, k 0.3, h 0.5: voxels 1156 checked, 0 missed, 0 of the wrong sign; crossings 298, all checked: 0 with no reference zero, offset 2.958404365926981e-8, normals 228 smooth worst 7.271094857904983e-7 rad, gradient past 2 at 0, by a jump of t* 0 (17040 ms)
+linear 0.2 to 2.0, k 0.3, h 0.5: voxels 1156 checked, 0 missed, 0 of the wrong sign; crossings 350, all checked: 0 with no reference zero, offset 2.911838237196207e-8, normals 280 smooth worst 4.828528090125265e-7 rad, gradient past 2 at 0, by a jump of t* 0 (20128 ms)
+bent 0.3, 1.2, 0.4, k 0.3, h 0.5: voxels 1156 checked, 0 missed, 0 of the wrong sign; crossings 250, all checked: 0 with no reference zero, offset 2.8536305762827396e-8, normals 186 smooth worst 8.126257779858324e-7 rad, gradient past 2 at 0, by a jump of t* 0 (14912 ms)
+constant 0.6, k 0.3, h 0.25: voxels 9248 checked, 0 missed, 0 of the wrong sign; crossings 1012, all checked: 0 with no reference zero, offset 1.4762917999178171e-8, normals 886 smooth worst 1.2467205919833125e-7 rad, gradient past 2 at 0, by a jump of t* 0 (65152 ms)
+linear 0.2 to 1.2, k 0.3, h 0.25: voxels 9248 checked, 0 missed, 0 of the wrong sign; crossings 1122, all checked: 0 with no reference zero, offset 1.4544639270752668e-8, normals 992 smooth worst 3.039252468104842e-7 rad, gradient past 2 at 0, by a jump of t* 0 (71556 ms)
+linear 0.2 to 2.0, k 0.3, h 0.25: voxels 9248 checked, 0 missed, 0 of the wrong sign; crossings 1432, all checked: 0 with no reference zero, offset 1.4893885236233473e-8, normals 1294 smooth worst 5.969770438674219e-7 rad, gradient past 2 at 0, by a jump of t* 0 (88458 ms)
+bent 0.3, 1.2, 0.4, k 0.3, h 0.25: voxels 9248 checked, 0 missed, 0 of the wrong sign; crossings 958, all checked: 0 with no reference zero, offset 1.4806573744863272e-8, normals 842 smooth worst 3.868566449209228e-7 rad, gradient past 2 at 0, by a jump of t* 0 (64296 ms)
+constant 0.6, k 1, h 0.5: voxels 1156 checked, 0 missed, 0 of the wrong sign; crossings 296, all checked: 0 with no reference zero, offset 2.9089278541505337e-8, normals 218 smooth worst 4.0288286908256607e-7 rad, gradient past 2 at 0, by a jump of t* 0 (18002 ms)
+linear 0.2 to 1.2, k 1, h 0.5: voxels 1156 checked, 0 missed, 0 of the wrong sign; crossings 330, all checked: 0 with no reference zero, offset 2.8856447897851467e-8, normals 256 smooth worst 4.716870722575355e-7 rad, gradient past 2 at 0, by a jump of t* 0 (19831 ms)
+linear 0.2 to 2.0, k 1, h 0.5: voxels 1156 checked, 0 missed, 0 of the wrong sign; crossings 414, all checked: 0 with no reference zero, offset 3.031163942068815e-8, normals 332 smooth worst 5.09480267682044e-7 rad, gradient past 2 at 0, by a jump of t* 0 (24380 ms)
+bent 0.3, 1.2, 0.4, k 1, h 0.5: voxels 1156 checked, 0 missed, 0 of the wrong sign; crossings 302, all checked: 0 with no reference zero, offset 2.9322109185159206e-8, normals 228 smooth worst 6.838318053236001e-7 rad, gradient past 2 at 0, by a jump of t* 0 (18282 ms)
+constant 0.6, k 1, h 0.25: voxels 9248 checked, 0 missed, 0 of the wrong sign; crossings 1224, all checked: 0 with no reference zero, offset 1.4893885236233473e-8, normals 1072 smooth worst 1.264405455326822e-7 rad, gradient past 2 at 0, by a jump of t* 0 (78325 ms)
+linear 0.2 to 1.2, k 1, h 0.25: voxels 9248 checked, 0 missed, 0 of the wrong sign; crossings 1280, all checked: 0 with no reference zero, offset 1.4879333321005106e-8, normals 1132 smooth worst 1.9428737179048833e-7 rad, gradient past 2 at 0, by a jump of t* 0 (81429 ms)
+linear 0.2 to 2.0, k 1, h 0.25: voxels 9248 checked, 0 missed, 0 of the wrong sign; crossings 1738, all checked: 0 with no reference zero, offset 1.5155819710344076e-8, normals 1570 smooth worst 5.09480267682044e-7 rad, gradient past 2 at 0, by a jump of t* 0 (105905 ms)
+bent 0.3, 1.2, 0.4, k 1, h 0.25: voxels 9248 checked, 0 missed, 0 of the wrong sign; crossings 1214, all checked: 0 with no reference zero, offset 1.467560650780797e-8, normals 1070 smooth worst 5.037826748006686e-7 rad, gradient past 2 at 0, by a jump of t* 0 (77954 ms)
+      779.51 real       826.95 user         2.55 sys
+             6455296  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 578  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+              118749  involuntary context switches
+      17460230565336  instructions retired
+       3577396290962  cycles elapsed
+             4784560  peak memory footprint
+timed: load at the start 2.49 2.67 2.25, at the end 1.24 1.72 2.10

@@ -8,7 +8,7 @@
 
 use stampino_param::{Graph, Kind, Node, NodeId};
 
-use crate::curve::{Search, Side, minimum};
+use crate::curve::{Search, Side, minimum_by_slope};
 use crate::error::EvalError;
 use crate::path::Path;
 
@@ -81,18 +81,24 @@ impl<'a> Ruled<'a> {
         Ok([0, 1, 2].map(|i| (1.0 - s) * a[i] + s * b[i]))
     }
 
-    /// The surface's normal at (`s`, `t`), S_s × S_t, of no set length: S_s = B(t) − A(t), and
-    /// S_t the paths' derivatives by t blended, from the side within the domain at its end.
-    pub(crate) fn normal(&self, s: f64, t: f64) -> Result<[f64; 3], EvalError> {
-        let [a, b] = self.ends(t)?;
+    /// S_t at (`s`, `t`): the paths' derivatives by t blended, from the side within the
+    /// domain at its end.
+    fn along(&self, s: f64, t: f64) -> Result<[f64; 3], EvalError> {
         let side = if t >= 1.0 { Side::Before } else { Side::After };
         let rate = |path: &Path<'_>| -> Result<[f64; 3], EvalError> {
             let [lo, hi] = path.domain();
             Ok(path.tangent(lo + t * (hi - lo), side)?.map(|d| d * (hi - lo)))
         };
         let (da, db) = (rate(&self.from)?, rate(&self.to)?);
+        Ok([0, 1, 2].map(|i| (1.0 - s) * da[i] + s * db[i]))
+    }
+
+    /// The surface's normal at (`s`, `t`), S_s × S_t, of no set length: S_s = B(t) − A(t), and
+    /// S_t as [`Ruled::along`] gives it.
+    pub(crate) fn normal(&self, s: f64, t: f64) -> Result<[f64; 3], EvalError> {
+        let [a, b] = self.ends(t)?;
         let across = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-        let along = [0, 1, 2].map(|i| (1.0 - s) * da[i] + s * db[i]);
+        let along = self.along(s, t)?;
         Ok([
             across[1] * along[2] - across[2] * along[1],
             across[2] * along[0] - across[0] * along[2],
@@ -110,7 +116,15 @@ impl<'a> Ruled<'a> {
             let [a, b] = self.ends(t)?;
             Ok(foot(p, a, b).2)
         };
-        let (t, best) = minimum(&self.breaks, search, &squared)?;
+        // The squared distance's derivative by t at the nearest s, 2 (S − p)·S_t, s held
+        // there since the derivative by s vanishes or s is clamped.
+        let slope = |t: f64| -> Result<f64, EvalError> {
+            let [a, b] = self.ends(t)?;
+            let (s, point, _) = foot(p, a, b);
+            let along = self.along(s, t)?;
+            Ok(2.0 * (0..3).map(|i| (point[i] - p[i]) * along[i]).sum::<f64>())
+        };
+        let (t, best) = minimum_by_slope(&self.breaks, search, &squared, Some(&slope))?;
         let [a, b] = self.ends(t)?;
         let (s, point, _) = foot(p, a, b);
         Ok(NearestOnSurface { s, t, point, distance: best.sqrt() })

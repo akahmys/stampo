@@ -127,7 +127,11 @@ other where m′ falls with t. A ruled surface (`Ruled`) spans two paths,
 (1 − s)·A(t) + s·B(t) with s and t in [0, 1]; `stampino::surface::Ruled` finds its point
 nearest p by the nearest s in closed form for each t, the foot on the segment from A(t) to
 B(t), and t by the curves' sampled brackets and golden-section search over the spans both
-paths' knots make. A thickening (`Thickening`) takes a surface, then a law, and a
+paths' knots make, then narrowed where the squared distance's slope by t, 2 (S − p)·S_t,
+changes sign within 10⁻⁴ of the bracket, by the secant kept in its bracket, and kept unless
+its squared distance is larger by more than a thousand times a float's precision: values
+alone place t only within about the square root of that precision, which a law read at t*
+would turn into noise (ADR-0020). A thickening (`Thickening`) takes a surface, then a law, and a
 Lipschitz constant L ≥ 1: its field is φ = d − τ(t*)/2, d the distance to the surface and
 t* its nearest point's t, so the solid is τ thick about the surface, its edges rounded by
 a ball; every control value of the law is above zero, so τ is (ADR-0012); its box is the solid of revolution of its meridians' control points, grown by half

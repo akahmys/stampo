@@ -95,15 +95,47 @@ impl<'a> Reference<'a> {
             hs /= 2.0;
             ht /= 2.0;
         }
+        // Values alone place t only within about the square root of a float's precision,
+        // the squared distance being flat at its least: t is narrowed where its derivative by
+        // t, at the nearest s in closed form, changes sign (the second run, 2026-11-22).
+        let foot = |t: f64| -> Result<f64, BoxError> {
+            let (a, b) = (self.surface.point(0.0, t)?, self.surface.point(1.0, t)?);
+            let d = [0, 1, 2].map(|i| b[i] - a[i]);
+            let length: f64 = d.iter().map(|c| c * c).sum();
+            let along: f64 = (0..3).map(|i| (p[i] - a[i]) * d[i]).sum();
+            Ok((along / length).clamp(0.0, 1.0))
+        };
+        let slope = |t: f64| -> Result<f64, BoxError> {
+            let s = foot(t)?;
+            let q = self.surface.point(s, t)?;
+            let delta = 1e-6;
+            let (lo, hi) = ((t - delta).max(0.0), (t + delta).min(1.0));
+            let (q0, q1) = (self.surface.point(s, lo)?, self.surface.point(s, hi)?);
+            Ok((0..3).map(|i| (q[i] - p[i]) * (q1[i] - q0[i]) / (hi - lo)).sum::<f64>())
+        };
+        let (mut lo, mut hi) = ((t - 1e-6).max(0.0), (t + 1e-6).min(1.0));
+        if slope(lo)? < 0.0 && slope(hi)? > 0.0 {
+            for _ in 0..55 {
+                let mid = 0.5 * (lo + hi);
+                if slope(mid)? < 0.0 {
+                    lo = mid;
+                } else {
+                    hi = mid;
+                }
+            }
+            t = 0.5 * (lo + hi);
+            s = foot(t)?;
+            best = Self::distance2(p, self.surface.point(s, t)?);
+        }
         Ok((s, t, best.sqrt()))
     }
 
-    fn phi(&self, p: [f64; 3]) -> Result<(f64, f64), BoxError> {
+    pub fn phi(&self, p: [f64; 3]) -> Result<(f64, f64), BoxError> {
         let (_, t, d) = self.nearest(p)?;
         Ok((d - law::value::<f64>(self.law, t)? / 2.0, t))
     }
 
-    fn gradient(&self, p: [f64; 3], step: f64) -> Result<[f64; 3], BoxError> {
+    pub fn gradient(&self, p: [f64; 3], step: f64) -> Result<[f64; 3], BoxError> {
         let mut g = [0.0; 3];
         for (k, gk) in g.iter_mut().enumerate() {
             let (mut a, mut b) = (p, p);
@@ -115,7 +147,7 @@ impl<'a> Reference<'a> {
     }
 }
 
-fn angle(a: [f64; 3], b: [f64; 3]) -> f64 {
+pub fn angle(a: [f64; 3], b: [f64; 3]) -> f64 {
     let dot: f64 = (0..3).map(|k| a[k] * b[k]).sum();
     let n = |v: [f64; 3]| v.iter().map(|c| c * c).sum::<f64>().sqrt();
     (dot / (n(a) * n(b))).clamp(-1.0, 1.0).acos()

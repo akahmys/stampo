@@ -9,13 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q23's spike (2026-11-22): hermite.rs's blade, twisted at k 0.3 and 1, its law
-  constant, linear or bent, at voxels of 0.5 and 0.25, against the field's definition
-  worked out apart: no voxel missed or of the wrong sign, every crossing on the
-  definition's zero within 5.5 × 10⁻⁸, no gradient past 2; a varying law's normals up to
-  1.9 × 10⁻⁵ rad off where smooth, forty times a constant law's, so by the rule set before
-  measuring a fix follows, its cause first measured (ADR-0020, spikes/q23-thickening-law).
-  Next, that fix's plan.
+- **Done**: Q23 fixed (2026-11-22): a ruled surface's nearest t* is narrowed by its squared
+  distance's slope, kept unless larger beyond rounding, so a varying law's normals lie
+  within 8.2 × 10⁻⁷ rad of its field's gradient, a constant law's within 4.0 × 10⁻⁷, where
+  they reached 1.9 × 10⁻⁵; the first prototype's guard, refusing a narrowed t* at a flat
+  minimum's rounding, found by measuring again after its cause was reconsidered; one new
+  test, three breaks (ADR-0020, CHANGELOG.md, spikes/q23-thickening-law). Next, a blade's
+  quarter.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -48,11 +48,9 @@ History is in git.
   superseded ADR, ARCHITECTURE.md ADR-0024 five times, each kept for its measurements or
   moved to its successor (2026-11-22); more points across a
   blade's quarter, its corners fitted 5.69 × 10⁻⁴ off at a skew of 0.906 (ADR-0030,
-  amended 2026-11-15); crossings of a thickening
-  whose law varies, its normals, where its field is smooth, up to 1.9 × 10⁻⁵ rad off the
-  definition's, forty times a constant law's, its cause measured as t*'s precision, about 10⁻⁹, a fix to decide; no
-  voxel or crossing wrong and no gradient past 2 (Q23, ADR-0020, amended 2026-11-22; the
-  record of 2026-11-13, 1325 of 17852 past 2, not reproduced), with a numerically found shape's normal by central differences
+  amended 2026-11-15); a scroll's
+  curve search, not narrowed by its slope as a ruled surface's is, a scroll whose law
+  varies not measured (Q23, ADR-0020, amended 2026-11-22), with a numerically found shape's normal by central differences
   near a point where its field is once differentiable and not twice, a fillet's edge or a
   tie, off by the order of their step (Q21, ADR-0020, amended 2026-11-22); whether brodo's `Grid::replace` and `Grid::from_parts`, given
   one editor's remap, leave `layers.rs`'s sources grid matched by Morton order unneeded:
@@ -115,7 +113,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 

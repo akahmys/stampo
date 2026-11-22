@@ -14,6 +14,12 @@ its tolerance of 10⁻¹⁰ (ADR-0012, amended 2026-11-22), which changes an out
   spikes/q20-curve-knots); one past 2¹⁹ is evaluated where it was refused with
   `EvalError::NotConverged`. Knots nearer zero keep their bits.
 
+A ruled surface's nearest point is narrowed by its squared distance's slope (ADR-0020,
+amended 2026-11-22), which changes an output: the Hermite normals of a thickening whose law
+varies, by up to 1.2 × 10⁻⁵ rad, now within 10⁻⁶ rad of its field's gradient; the golden
+images keep their pixels, and the tests holding a thickening's values within their bounds
+pass unchanged.
+
 A graph carries its unit of length (ADR-0019, amended 2026-11-22), which breaks a user:
 
 - `Graph::new` takes a `Unit`, and `Graph` has no `Default`; `Unit` is

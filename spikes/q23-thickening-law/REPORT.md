@@ -82,6 +82,21 @@ So the error grows as the step shrinks, though by five to seven times for ten, a
 scatter, about 10⁻⁹ in t, multiplied by the law's slope, accounts for it: **the cause is
 t*'s precision**, the golden-section search's on a squared distance, flat at its least.
 
+## The fix, measured (the same day, the owner choosing to narrow t* by its slope)
+
+The ruled surface's search narrows t* where its squared distance's slope changes sign. Its
+first prototype halved the error and stopped there, and two findings followed, each by a
+probe kept here: the reference's own nearest point had been as imprecise, its t placed by
+values alone, and is now narrowed by its slope too (`main.rs`), so that the figures above,
+taken before, mix its scatter in; and the worst normals lay where t* was exact
+(`outliers.rs`), the error growing as the step shrank, with the paths' points smooth in t
+(`paths.rs`): the prototype's guard, keeping a narrowed t* only when its squared distance was
+no larger, refused it at a flat minimum's rounding. Kept unless larger by more than a
+thousand times a float's precision, on every case, against the narrowed reference: no voxel
+missed or of the wrong sign, every crossing on the definition's zero, no gradient past 2,
+and the varying laws' worst normal `8.126257779858324e-7` rad (bent, k 0.3, h 0.5) against
+a constant law's `4.0288286908256607e-7` rad, within ten times; the run took 779.51 s.
+
 ## Not measured
 
 - Every voxel: one in 20 of the box.
