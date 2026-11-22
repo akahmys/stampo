@@ -50,7 +50,7 @@ History is in git.
   blade's quarter, its corners fitted 5.69 × 10⁻⁴ off at a skew of 0.906 (ADR-0030,
   amended 2026-11-15); crossings of a thickening
   whose law varies, its normals, where its field is smooth, up to 1.9 × 10⁻⁵ rad off the
-  definition's, forty times a constant law's, a fix to plan, its cause not yet measured; no
+  definition's, forty times a constant law's, its cause measured as t*'s precision, about 10⁻⁹, a fix to decide; no
   voxel or crossing wrong and no gradient past 2 (Q23, ADR-0020, amended 2026-11-22; the
   record of 2026-11-13, 1325 of 17852 past 2, not reproduced), with a numerically found shape's normal by central differences
   near a point where its field is once differentiable and not twice, a fillet's edge or a

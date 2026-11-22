@@ -325,4 +325,9 @@ search: no voxel missed or of the wrong sign, every crossing on the definition's
 5.5 × 10⁻⁸, and no gradient past 2, the record not reproduced. A varying law's normals,
 where the definition's field is smooth, lie up to 1.9 × 10⁻⁵ rad from its gradient, a
 constant law's within 4.0 × 10⁻⁷ rad: past ten times, so by the rule a fix follows, planned
-as a unit of its own, its cause measured first, not read.
+as a unit of its own, its cause measured first, not read. Measured the same day: the
+normal, the field's central differences of 10⁻³ of a voxel, errs more as their step
+shrinks, five to seven times at 10⁻⁴, and the nearest point's t*, found by golden-section
+search on a squared distance flat at its least, scatters by up to 6.5 × 10⁻⁹ from the
+reference's, which times the law's slope over the step accounts for the error: the cause is
+t*'s precision.

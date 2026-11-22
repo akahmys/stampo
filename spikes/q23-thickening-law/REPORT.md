@@ -59,9 +59,31 @@ By the rule, **a defect: a varying law's normals are worse than ten times a cons
 by up to `1.868308517525897e-5` rad. Its cause is not measured (docs/templates/spike.md
 item 1), so the fix's plan starts by finding it.
 
+## The cause, measured (the same day, the fix's plan approved)
+
+A thickening's face gives no normal, so a crossing's is always the field's central
+differences, of 10⁻³ of a voxel. The rule set before measuring: the nearest point's t* is
+the cause if the normals' error grows as the step shrinks and t*'s scatter accounts for it.
+
+- **(b) t*'s scatter.** `tstar.rs` sets `surface::Ruled::nearest`'s t, by `Search::DEFAULT`,
+  against the reference's at every crossing: its median `8.533683759637256e-10` and largest
+  `6.505547212043439e-9` (linear 0.2 to 2.0); τ′·δt/2 over the step comes to
+  `2.341996996335638e-5` at most at a voxel of 0.25, the order of the normals' error.
+- **(a) the step.** On copies whose central differences step 10⁻⁴ and 10⁻² of a voxel,
+  every crossing checked, one voxel in 1000: at 10⁻⁴ a varying law's worst is
+  `1.0923431269365507e-4` rad, five to seven times 10⁻³'s, and a constant law's
+  `5.575503985246929e-8` rad; at 10⁻² a varying law's lie from `9.83802829823881e-6` to
+  `7.883343392971868e-5` rad, as a constant law's do, from `9.164735054346614e-6` to
+  `3.836565774519391e-5`, the differences' own error there, one case `9.343804386982466e-3`
+  rad, not looked into.
+- The probes took 10.53 s, 643.04 s and 645.06 s.
+
+So the error grows as the step shrinks, though by five to seven times for ten, and t*'s
+scatter, about 10⁻⁹ in t, multiplied by the law's slope, accounts for it: **the cause is
+t*'s precision**, the golden-section search's on a squared distance, flat at its least.
+
 ## Not measured
 
-- The cause of the normals' error.
 - Every voxel: one in 20 of the box.
 - The scroll's law, and M1's impeller, whose shapes the record of 2026-11-13 may have been.
 - Why fewer crossings pass the reference's smoothness test with a varying law.

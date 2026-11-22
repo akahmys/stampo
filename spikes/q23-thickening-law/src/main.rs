@@ -20,14 +20,14 @@ use stampino_param::{
     Curve, Graph, Law, MeridionalMap, Node, NodeId, OnMap, Ruled, Thickening, Unit,
 };
 
-type BoxError = Box<dyn std::error::Error + Send + Sync>;
+pub type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
 /// The ln 4 of the blades' m′: ρ from 1.5 to 6 on discs, ρ = 1.5·e^{m′}.
 const LENGTH: f64 = 1.386_294_361_119_890_6;
 
 /// hermite.rs's blade: the surface between the lines θ = k·m′ on the discs at z = 0 and 3,
 /// thickened by `law` with Lipschitz constant `l`; the graph, the thickening, the surface.
-fn blade(k: f64, law: Law, l: f64) -> Result<(Graph, NodeId, NodeId), BoxError> {
+pub fn blade(k: f64, law: Law, l: f64) -> Result<(Graph, NodeId, NodeId), BoxError> {
     let mut graph = Graph::new(Unit::Millimetre);
     let line = graph.add(Node::Curve(Curve::polyline(vec![[0.0, 0.0], [LENGTH, k * LENGTH]])))?;
     let mut paths = Vec::new();
@@ -43,7 +43,7 @@ fn blade(k: f64, law: Law, l: f64) -> Result<(Graph, NodeId, NodeId), BoxError> 
 }
 
 /// The field's definition: φ = d − τ(t*)/2 by a sampled nearest point, and t*.
-struct Reference<'a> {
+pub struct Reference<'a> {
     surface: Surface<'a>,
     law: &'a Law,
     samples: Vec<(f64, f64, [f64; 3])>,
@@ -53,7 +53,7 @@ const NS: usize = 24;
 const NT: usize = 240;
 
 impl<'a> Reference<'a> {
-    fn new(surface: Surface<'a>, law: &'a Law) -> Result<Self, BoxError> {
+    pub fn new(surface: Surface<'a>, law: &'a Law) -> Result<Self, BoxError> {
         let mut samples = Vec::new();
         for i in 0..=NS {
             for j in 0..=NT {
@@ -70,7 +70,7 @@ impl<'a> Reference<'a> {
 
     /// The nearest point's (s, t) and distance: the best sample, its neighbourhood of a
     /// sample's spacing sampled 9 × 9 and halved 30 times about the best.
-    fn nearest(&self, p: [f64; 3]) -> Result<(f64, f64, f64), BoxError> {
+    pub fn nearest(&self, p: [f64; 3]) -> Result<(f64, f64, f64), BoxError> {
         let (mut s, mut t, mut best) = (0.0, 0.0, f64::INFINITY);
         for &(si, ti, q) in &self.samples {
             let d = Self::distance2(p, q);
