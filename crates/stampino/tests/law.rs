@@ -79,9 +79,9 @@ fn a_law_of_several_spans_is_its_basis_sum() -> Result<(), BoxError> {
 
 #[test]
 fn a_law_evaluated_alone_is_no_solid() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let law = graph.add(Node::Law(Law::linear(1.0, 2.0)))?;
-    let refused = evaluate(&graph, law, &Settings::new(0.5, 3, Unit::Millimetre)?);
+    let refused = evaluate(&graph, law, &Settings::new(0.5, 3)?);
     assert!(matches!(refused, Err(EvalError::NotASolid { node }) if node == law), "{refused:?}");
     Ok(())
 }
@@ -219,6 +219,6 @@ fn a_law_through_values_refuses_what_it_cannot_pass_through() -> Result<(), BoxE
     assert_eq!(Law::through(&past).err(), Some(InterpolationError::Overflow));
     let most: Vec<[f64; 2]> =
         abscissae("cluster", MAX_POINTS, 0.0, 1.0).iter().map(|&x| [x, x * x]).collect();
-    Graph::new().add(Node::Law(Law::through(&most)?))?;
+    Graph::new(Unit::Millimetre).add(Node::Law(Law::through(&most)?))?;
     Ok(())
 }

@@ -41,7 +41,12 @@ pub(crate) fn hollow(
     tag: Tag,
 ) -> Result<(Layers, Hollow), EvalError> {
     let Layers { sdf: grid, sources } = solid;
-    let sdf = Sdf { grid, meta: settings.meta(BTreeMap::new())?, hermite: None };
+    // An inner grid, meshed and dropped: its unit is never read.
+    let sdf = Sdf {
+        grid,
+        meta: settings.meta(stampino_param::Unit::Metre, BTreeMap::new())?,
+        hermite: None,
+    };
     let band = settings.band_width();
     let reach = thickness + band;
     let edits = cavity(sdf.grid.topology(), reach, settings)?;

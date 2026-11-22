@@ -248,14 +248,14 @@ fn check(
     bound: f64,
 ) -> Result<Found, BoxError> {
     let (a, b) = (a.moved(), b.moved());
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let (x, y) = (a.add(&mut graph)?, b.add(&mut graph)?);
     let root = match operation {
         Some(op) => graph.add(Node::Blend(Blend::new(op, x, y, R)))?,
         None => graph.add(Node::Union(Union::new(vec![x, y])))?,
     };
-    let settings = Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?
-        .with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;
+    let settings =
+        Settings::new(H, Settings::DEFAULT_BAND)?.with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;
     let set = evaluate(&graph, root, &settings)?.hermite.ok_or("no Hermite data")?;
     let field = |p: [f64; 3]| blended(operation, a.distance(p), b.distance(p)).1;
     let mut found = Found { fillet: 0, thickening: 0, normals: 0, fraction: 0.0, normal: 0.0 };

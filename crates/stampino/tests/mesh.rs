@@ -23,9 +23,9 @@ const VERTEX_TOLERANCE: f64 = (1.0 + 1.732_050_807_568_877_2) * H;
 const PLANE_TOLERANCE: f64 = 1e-5;
 
 fn sdf(node: Node) -> Result<Sdf, BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let root = graph.add(node)?;
-    Ok(evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)?)
+    Ok(evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND)?)?)
 }
 
 /// The cylinder of radius 5 from z = 0 to 10, by the nearest point of its (ρ, z) rectangle.
@@ -61,15 +61,15 @@ fn normal(mesh: &Mesh, t: [u32; 3]) -> ([f64; 3], [f64; 3]) {
     ([0, 1, 2].map(|k| (a[k] + b[k] + c[k]) / 3.0), n)
 }
 
-/// An STL's coordinates are in the settings' unit (ARCHITECTURE.md §5.1): a cylinder of
-/// radius 5 evaluated in millimetres, centimetres and inches gives the same bytes, its
-/// coordinates reaching about 5 whatever the unit, not 50 or 127.
+/// An STL's coordinates are in the graph's unit (ARCHITECTURE.md §5.1, ADR-0019, amended
+/// 2026-11-22): a cylinder of radius 5 in millimetres, centimetres and inches gives the
+/// same bytes, its coordinates reaching about 5 whatever the unit, not 50 or 127.
 #[test]
-fn an_stl_is_in_the_settings_unit() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
-    let root = graph.add(Node::Cylinder(Cylinder::new(5.0, 0.0, 2.0)))?;
+fn an_stl_is_in_the_graphs_unit() -> Result<(), BoxError> {
     let stl = |unit| -> Result<Vec<u8>, BoxError> {
-        let sdf = evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND, unit)?)?;
+        let mut graph = Graph::new(unit);
+        let root = graph.add(Node::Cylinder(Cylinder::new(5.0, 0.0, 2.0)))?;
+        let sdf = evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND)?)?;
         Ok(write_stl(&surface_nets(&sdf)?)?)
     };
     let millimetres = stl(Unit::Millimetre)?;

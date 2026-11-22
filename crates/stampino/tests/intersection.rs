@@ -37,7 +37,7 @@ fn cylinder_distance([x, y, z]: [f64; 3]) -> f64 {
 
 /// The box and the cylinder, intersected in the order given, `true` the box first.
 fn graph(box_first: bool) -> Result<(Graph, NodeId, NodeId, NodeId), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let square = vec![[-20.0, -20.0], [20.0, -20.0], [20.0, 20.0], [-20.0, 20.0]];
     let cube = graph.add(Node::Extrusion(Extrusion::new(square, 0.0, 12.0)))?;
     let cylinder = graph.add(Node::Cylinder(Cylinder::new(9.0, -1.0, 13.0)))?;
@@ -47,7 +47,7 @@ fn graph(box_first: bool) -> Result<(Graph, NodeId, NodeId, NodeId), BoxError> {
 }
 
 fn settings() -> Result<Settings, BoxError> {
-    Ok(Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)
+    Ok(Settings::new(H, Settings::DEFAULT_BAND)?)
 }
 
 fn centre(v: [i32; 3]) -> [f64; 3] {

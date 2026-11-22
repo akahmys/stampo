@@ -121,7 +121,7 @@ fn hard(operation: BlendOperation, a: f64, b: f64) -> f64 {
 }
 
 fn settings() -> Result<Settings, BoxError> {
-    Ok(Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)
+    Ok(Settings::new(H, Settings::DEFAULT_BAND)?)
 }
 
 fn centre(v: [i32; 3], h: f64) -> [f64; 3] {
@@ -194,7 +194,7 @@ fn a_blend_is_the_rolling_ball_s_join_of_its_operands() -> Result<(), BoxError> 
         let box_ = voxels(&[a, b], H, BAND);
         for operation in OPERATIONS {
             for r in [0.75, 3.0] {
-                let mut graph = Graph::new();
+                let mut graph = Graph::new(Unit::Millimetre);
                 let (x, y) = (a.add(&mut graph)?, b.add(&mut graph)?);
                 let root = graph.add(Node::Blend(Blend::new(operation, x, y, r)))?;
                 let grid = evaluate(&graph, root, &settings()?)?.grid;
@@ -218,7 +218,7 @@ fn a_blend_is_the_rolling_ball_s_join_of_its_operands() -> Result<(), BoxError> 
 /// the band of 12.
 #[test]
 fn a_blend_of_a_blend_is_the_join_of_the_joins() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let (x, y, c) = (BEAM_X.add(&mut graph)?, BEAM_Y.add(&mut graph)?, DISC_B.add(&mut graph)?);
     let inner = graph.add(Node::Blend(Blend::new(BlendOperation::Union, x, y, 3.0)))?;
     let outer = Blend::new(BlendOperation::Difference, c, inner, 0.75);
@@ -239,7 +239,7 @@ fn a_blend_of_a_blend_is_the_join_of_the_joins() -> Result<(), BoxError> {
 /// A blend placed at a scale of 2 is the blend of its operands scaled, by twice its radius.
 #[test]
 fn a_scaled_blend_scales_its_radius() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let (a, b) = (DISC_A.add(&mut graph)?, DISC_B.add(&mut graph)?);
     let blend = graph.add(Node::Blend(Blend::new(BlendOperation::Union, a, b, 0.75)))?;
     let root = graph.add(Node::Transform(Transform::new(blend).scaled(2.0)))?;
@@ -265,7 +265,7 @@ fn a_scaled_blend_scales_its_radius() -> Result<(), BoxError> {
 /// union, the first where both are equal.
 #[test]
 fn a_blend_s_sources_follow_the_nearer_operand() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let (a, b) = (DISC_A.add(&mut graph)?, DISC_B.add(&mut graph)?);
     let root = graph.add(Node::Blend(Blend::new(BlendOperation::Union, a, b, 3.0)))?;
     let sourced = evaluate_with_sources(&graph, root, &settings()?)?;
@@ -294,7 +294,7 @@ fn a_blend_s_sources_follow_the_nearer_operand() -> Result<(), BoxError> {
 /// leaves the SDF as it is, bit for bit at every voxel (ADR-0035, amended).
 #[test]
 fn asking_for_a_blend_s_hermite_data_leaves_its_sdf() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let (a, b) = (DISC_A.add(&mut graph)?, DISC_B.add(&mut graph)?);
     let root = graph.add(Node::Blend(Blend::new(BlendOperation::Union, a, b, 3.0)))?;
     let plain = evaluate(&graph, root, &settings()?)?;
@@ -311,7 +311,7 @@ fn asking_for_a_blend_s_hermite_data_leaves_its_sdf() -> Result<(), BoxError> {
 /// but whose regions pass the budget, by the budget, both before anything is allocated.
 #[test]
 fn a_radius_too_wide_is_refused_before_anything_is_allocated() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let (a, b) = (DISC_A.add(&mut graph)?, DISC_B.add(&mut graph)?);
     let huge = graph.add(Node::Blend(Blend::new(BlendOperation::Union, a, b, 1e300)))?;
     let refused = evaluate(&graph, huge, &settings()?);

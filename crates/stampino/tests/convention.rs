@@ -20,9 +20,9 @@ type BoxError = Box<dyn Error + Send + Sync>;
 
 #[test]
 fn the_sdf_meets_brodo_s_convention() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let root = graph.add(Node::Cylinder(Cylinder::new(10.0, 0.0, 20.0)))?;
-    let sdf = evaluate(&graph, root, &Settings::new(0.5, 3, Unit::Millimetre)?)?;
+    let sdf = evaluate(&graph, root, &Settings::new(0.5, 3)?)?;
     assert_eq!(sdf.meta.extra.get("brodo.sdf.version").map(String::as_str), Some("2"));
     let h = sdf.meta.voxel_size[0];
     let band = 3.0 * h;

@@ -105,10 +105,10 @@ mod tests {
 
     /// A cylinder's B-rep, of three faces.
     fn cylinder() -> Brep {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let root = graph.add(Node::Cylinder(Cylinder::new(5.0, 0.0, 10.0))).unwrap();
         let Ok(Representation::Brep(shape)) = graph.representation(root) else { panic!() };
-        brep(&shape, Unit::Millimetre).unwrap()
+        brep(&shape).unwrap()
     }
 
     /// `name` written as the file's name and every face's, read back by arris's Part 21

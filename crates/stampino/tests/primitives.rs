@@ -15,7 +15,7 @@ const H: f64 = 0.5;
 const BAND: f64 = 3.0 * H;
 
 fn settings() -> Result<Settings, BoxError> {
-    Ok(Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)
+    Ok(Settings::new(H, Settings::DEFAULT_BAND)?)
 }
 
 fn centre(v: [i32; 3]) -> [f64; 3] {
@@ -70,7 +70,7 @@ fn polygon(p: [f64; 2], vertices: &[[f64; 2]]) -> f64 {
 /// A box of 8 × 6 × 4 about the origin.
 #[test]
 fn a_cuboid_is_its_box() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let root = cuboid(&mut graph, [8.0, 6.0, 4.0])?;
     let want = |[x, y, z]: [f64; 3]| {
         let q = [x.abs() - 4.0, y.abs() - 3.0, z.abs() - 2.0];
@@ -86,7 +86,7 @@ fn a_cuboid_is_its_box() -> Result<(), BoxError> {
 /// that circle, less 2.
 #[test]
 fn a_torus_is_its_tube() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let root = torus(&mut graph, 6.0, 2.0)?;
     let want = |[x, y, z]: [f64; 3]| (x.hypot(y) - 6.0).hypot(z) - 2.0;
     let inside = compare(&graph, root, want, [[-22, -22, -8], [22, 22, 8]])?;
@@ -104,7 +104,7 @@ fn a_cone_is_its_section_turned() -> Result<(), BoxError> {
         (0.0, &[[-4.0, 0.0], [4.0, 0.0], [0.0, 6.0]]),
     ];
     for (top, section) in sections {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let root = cone(&mut graph, 4.0, top, 6.0)?;
         let want = |[x, y, z]: [f64; 3]| polygon([x.hypot(y), z], section);
         let inside = compare(&graph, root, want, [[-14, -14, -6], [14, 14, 18]])?;
@@ -117,7 +117,7 @@ fn a_cone_is_its_section_turned() -> Result<(), BoxError> {
 /// their nodes would be.
 #[test]
 fn primitives_out_of_shape_are_refused() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     assert!(torus(&mut graph, 2.0, 2.0).is_err(), "a tube meeting the axis");
     assert!(cone(&mut graph, 0.0, 0.0, 6.0).is_err(), "a cone of no radius");
     assert!(cuboid(&mut graph, [8.0, 0.0, 4.0]).is_err(), "a box of no width");

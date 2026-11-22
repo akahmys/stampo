@@ -8,9 +8,9 @@
 //! use stampino::{Settings, Unit, evaluate};
 //! use stampino_param::{Cylinder, Graph, Node};
 //!
-//! let mut graph = Graph::new();
+//! let mut graph = Graph::new(Unit::Millimetre);
 //! let root = graph.add(Node::Cylinder(Cylinder::new(5.0, 0.0, 10.0)))?;
-//! let settings = Settings::new(0.5, Settings::DEFAULT_BAND, Unit::Millimetre)?;
+//! let settings = Settings::new(0.5, Settings::DEFAULT_BAND)?;
 //! let sdf = evaluate(&graph, root, &settings)?;
 //! assert_eq!(sdf.meta.unit, "mm");
 //! // Voxel (0, 0, 10) has its centre at (0.25, 0.25, 5.25) mm, deep inside: the band's
@@ -51,7 +51,6 @@ pub mod surface;
 pub mod thickness;
 mod tpms;
 mod transform;
-pub mod unit;
 mod vector;
 
 pub use error::EvalError;
@@ -63,10 +62,10 @@ pub use point::MAX_PATH;
 pub use scalar::Scalar;
 pub use settings::Settings;
 pub use source::{Source, Sourced, evaluate_with_sources};
+pub use stampino_param::Unit;
 pub use stl::write_stl;
 pub use thickness::thin_walls;
 pub use transform::{Affine, copy_angle};
-pub use unit::Unit;
 
 use std::collections::BTreeMap;
 
@@ -148,7 +147,7 @@ fn meta(graph: &Graph, root: NodeId, settings: &Settings) -> Result<GridMeta, Ev
         ("stampino.format".to_owned(), FORMAT.to_string()),
         ("stampino.graph_hash".to_owned(), hash),
     ]);
-    settings.meta(extra)
+    settings.meta(graph.unit(), extra)
 }
 
 /// The narrow-band SDF of the node `root` of `graph`.

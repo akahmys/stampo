@@ -6,6 +6,7 @@ use crate::error::GraphError;
 use crate::graph::{Graph, NodeId};
 use crate::node::Node;
 use crate::scalar::{Parameter, check_name};
+use crate::unit::Unit;
 
 /// A template: a name, the parameters it declares with their defaults, and the procedure
 /// that builds its subgraph.
@@ -16,6 +17,10 @@ pub trait Template {
     /// The parameters it takes, each a name and its default, in the order `build` takes
     /// their nodes.
     fn parameters(&self) -> Vec<(String, f64)>;
+
+    /// The unit of length its numbers, its parameters' defaults among them, are in
+    /// (ADR-0019, amended 2026-11-22).
+    fn unit(&self) -> Unit;
 
     /// Builds the subgraph in `graph` from the parameter nodes `parameters`, in the order
     /// [`Template::parameters`] declares them, and returns its root, a solid.
@@ -32,6 +37,7 @@ pub trait Template {
 ///
 /// # Errors
 ///
+/// [`GraphError::UnitMismatch`] if the template's unit is not the graph's;
 /// [`GraphError::UnknownParameter`] for an override the template does not declare; any
 /// error of [`Template::build`] or [`Graph::add`].
 pub fn instantiate(
@@ -39,6 +45,13 @@ pub fn instantiate(
     template: &dyn Template,
     overrides: &[(&str, f64)],
 ) -> Result<NodeId, GraphError> {
+    if template.unit() != graph.unit() {
+        return Err(GraphError::UnitMismatch {
+            template: template.name().to_owned(),
+            unit: template.unit(),
+            graph: graph.unit(),
+        });
+    }
     let declared = template.parameters();
     if let Some((name, _)) = overrides.iter().find(|(n, _)| !declared.iter().any(|(d, _)| d == n)) {
         return Err(GraphError::UnknownParameter {

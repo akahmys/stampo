@@ -1,6 +1,7 @@
 //! Scalar nodes and values (ADR-0012): a value comes to its scalar's, checked where it is
 //! used; a formula's names are its operands'; refusals name the node; written and read.
 
+use stampino_param::Unit;
 use std::error::Error;
 
 use stampino_param::{
@@ -14,7 +15,7 @@ type BoxError = Box<dyn Error + Send + Sync>;
 /// (ARCHITECTURE.md §4.1): a TPMS's body, then its period's and its thickness's scalars.
 #[test]
 fn a_node_s_scalars_come_after_its_other_operands() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let period = graph.add(Node::Parameter(Parameter::new("period", 10.0)))?;
     let thickness = graph.add(Node::Parameter(Parameter::new("thickness", 1.0)))?;
     let body = graph.add(Node::Cylinder(Cylinder::new(5.0, 0.0, 10.0)))?;
@@ -28,7 +29,7 @@ fn a_node_s_scalars_come_after_its_other_operands() -> Result<(), BoxError> {
 
 #[test]
 fn a_formula_comes_to_its_expression_of_its_operands() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let r = graph.add(Node::Parameter(Parameter::new("r", 5.0)))?;
     let n = graph.add(Node::Parameter(Parameter::new("n", 7.0)))?;
     let d = graph.add(Node::Formula(Formula::new("d", "2 * r + n / 7", vec![r, n])?))?;
@@ -41,7 +42,7 @@ fn a_formula_comes_to_its_expression_of_its_operands() -> Result<(), BoxError> {
 
 #[test]
 fn each_refusal_names_the_node_and_what_is_wrong() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let r = graph.add(Node::Parameter(Parameter::new("r", -1.0)))?;
     let other_r = graph.add(Node::Parameter(Parameter::new("r", 2.0)))?;
     let half = graph.add(Node::Parameter(Parameter::new("half", 2.5)))?;
@@ -95,7 +96,7 @@ fn each_refusal_names_the_node_and_what_is_wrong() -> Result<(), BoxError> {
 /// read (2026-10-26).
 #[test]
 fn a_formula_takes_at_most_its_tokens_in_operands() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let mut operands = Vec::new();
     for k in 0..=MAX_OPERANDS {
         operands.push(graph.add(Node::Parameter(Parameter::new(&format!("a{k}"), 1.0)))?);
@@ -115,7 +116,7 @@ fn a_formula_takes_at_most_its_tokens_in_operands() -> Result<(), BoxError> {
 
 #[test]
 fn scalars_are_written_and_read_back() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let r = graph.add(Node::Parameter(Parameter::new("r", 5.0)))?;
     let d = graph.add(Node::Formula(Formula::new("d", " 2*r ", vec![r])?))?;
     let n = graph.add(Node::Parameter(Parameter::new("n", 3.0)))?;

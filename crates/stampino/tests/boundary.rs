@@ -23,12 +23,12 @@ const DEADLINE: Duration = Duration::from_secs(1);
 
 #[test]
 fn nested_patterns_past_the_budget_are_refused_at_once() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let mut node = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 1.0)))?;
     for _ in 0..3 {
         node = graph.add(Node::CircularPattern(CircularPattern::new(node, 1000)))?;
     }
-    let settings = Settings::new(0.5, 3, Unit::Millimetre)?.with_max_regions(1000)?;
+    let settings = Settings::new(0.5, 3)?.with_max_regions(1000)?;
     let (send, receive) = mpsc::channel();
     thread::spawn(move || {
         let refused =

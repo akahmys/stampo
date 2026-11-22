@@ -25,9 +25,9 @@ const RING_LO: [f64; 2] = [2.0, 0.0];
 const RING_HI: [f64; 2] = [14.0, 12.0];
 
 fn revolved(profile: Vec<[f64; 2]>) -> Result<Grid<f32>, BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let root = graph.add(Node::Revolution(Revolution::new(profile)))?;
-    Ok(evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)?.grid)
+    Ok(evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND)?)?.grid)
 }
 
 /// Every voxel of a box at least 8 voxels larger than either band, each side.

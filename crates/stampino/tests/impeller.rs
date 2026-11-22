@@ -70,7 +70,7 @@ fn blade() -> Vec<[f64; 2]> {
 
 /// The impeller's graph, and its root.
 fn graph() -> Result<(Graph, NodeId), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let hub = graph.add(Node::Revolution(Revolution::new(HUB.to_vec())))?;
     let blade = graph.add(Node::Extrusion(Extrusion::new(blade(), BLADE_Z.0, BLADE_Z.1)))?;
     let blades = graph.add(Node::CircularPattern(CircularPattern::new(blade, BLADES)))?;
@@ -80,7 +80,7 @@ fn graph() -> Result<(Graph, NodeId), BoxError> {
 
 fn impeller() -> Result<Grid<f32>, BoxError> {
     let (graph, root) = graph()?;
-    Ok(evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)?.grid)
+    Ok(evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND)?)?.grid)
 }
 
 /// The cross-sections kept: across the axis at z = 8.75, halfway up the blades, and along
@@ -132,11 +132,12 @@ fn the_blade_is_built_as_meant() {
     }
 }
 
-/// The impeller graph's hash, as written in format 3 (2026-10-25; format 1's was 8f49c0c7…,
+/// The impeller graph's hash, as written in format 4 (2026-11-22; format 1's was 8f49c0c7…,
 /// changed by ADR-0012's amendment on profiles, format 2's 2b285aaa…, changed by its
-/// amendment on scalars and templates). It changes only with the
+/// amendment on scalars and templates, format 3's 494054b4…, changed by ADR-0019's on the
+/// graph's unit). It changes only with the
 /// canonical format or the graph, and is changed like a tolerance: by ADR (TESTING.md T2).
-const IMPELLER_HASH: &str = "494054b48843b0bf3b6a304acab474e653f7140deb584f52ca39005bd65f7a73";
+const IMPELLER_HASH: &str = "6b122f157db4ab1728f93d0985b5e6e91302744386ecd8b5f70bf7ef13f6d8fa";
 
 #[test]
 fn the_impeller_keeps_its_hash() -> Result<(), BoxError> {
@@ -178,7 +179,7 @@ fn write_cross_sections_for_a_look() -> Result<(), BoxError> {
         std::fs::write(format!("{dir}/{name}.png"), to_bytes(&image)?)?;
     }
     let (graph, root) = graph()?;
-    let sdf = evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)?;
+    let sdf = evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND)?)?;
     let stl = format!("{}/../../out/impeller.stl", env!("CARGO_MANIFEST_DIR"));
     std::fs::write(stl, write_stl(&surface_nets(&sdf)?)?)?;
     Ok(())

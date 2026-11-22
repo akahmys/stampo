@@ -26,7 +26,7 @@ const BLADE_HI: [f64; 3] = [12.0, 3.0, 10.0];
 const HUB: (f64, f64, f64) = (5.0, 0.0, 10.0);
 
 fn settings() -> Result<Settings, BoxError> {
-    Ok(Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)
+    Ok(Settings::new(H, Settings::DEFAULT_BAND)?)
 }
 
 fn add_blade(graph: &mut Graph) -> Result<NodeId, BoxError> {
@@ -76,7 +76,7 @@ fn check(grid: &Grid<f32>, reference: impl Fn([f64; 3]) -> f64) -> Result<(), Bo
 
 #[test]
 fn five_blades_are_the_nearest_copy() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let blade = add_blade(&mut graph)?;
     let pattern = graph.add(Node::CircularPattern(CircularPattern::new(blade, 5)))?;
     check(&evaluate(&graph, pattern, &settings()?)?.grid, |p| blades_distance(p, 5))
@@ -84,7 +84,7 @@ fn five_blades_are_the_nearest_copy() -> Result<(), BoxError> {
 
 #[test]
 fn one_copy_is_the_operand_itself() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let blade = add_blade(&mut graph)?;
     let once = graph.add(Node::CircularPattern(CircularPattern::new(blade, 1)))?;
     let settings = settings()?;
@@ -98,7 +98,7 @@ fn one_copy_is_the_operand_itself() -> Result<(), BoxError> {
 
 #[test]
 fn a_pattern_turns_the_operands_of_a_union_beneath_it() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let blade = add_blade(&mut graph)?;
     let hub = graph.add(Node::Cylinder(Cylinder::new(HUB.0, HUB.1, HUB.2)))?;
     let part = graph.add(Node::Union(Union::new(vec![blade, hub])))?;

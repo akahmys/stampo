@@ -32,7 +32,7 @@ const BAND: f64 = 3.0 * H;
 
 /// The bracket's graph and its root.
 fn bracket() -> Result<(Graph, NodeId), GraphError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let base = cuboid(&mut graph, [60.0, 40.0, 6.0])?;
     let cylinder = graph.add(Node::Cylinder(Cylinder::new(12.0, -10.0, 10.0)))?;
     let block = cuboid(&mut graph, [30.0, 20.0, 30.0])?;
@@ -53,7 +53,7 @@ fn bracket() -> Result<(Graph, NodeId), GraphError> {
 }
 
 fn settings() -> Result<Settings, BoxError> {
-    Ok(Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)
+    Ok(Settings::new(H, Settings::DEFAULT_BAND)?)
 }
 
 /// The bracket's SDF, evaluated once for every test of the binary that reads it.
@@ -72,9 +72,9 @@ fn hex(hash: [u8; 32]) -> String {
     hash.iter().map(|b| format!("{b:02x}")).collect()
 }
 
-/// The bracket's graph's hash, written in format 3 (2026-11-09). It changes only with the
+/// The bracket's graph's hash, written in format 4 (2026-11-22; format 3's 934c16df…). It changes only with the
 /// canonical format or `bracket`, and is changed like a tolerance: by ADR (TESTING.md T2).
-const BRACKET_HASH: &str = "934c16dff98da7a8185cf2af69913aefebee07863e0f618df0003efe5ecbda0e";
+const BRACKET_HASH: &str = "b8e4f0f25473d0cbb5056857fac4192d8c4f877f0f1020214a11a506aea19969";
 
 /// The graph reads back to its own bytes, keeps its hash, and is the file checked in for
 /// `stampino-brep`'s acceptance, byte for byte.

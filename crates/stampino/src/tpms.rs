@@ -19,7 +19,7 @@ use std::f64::consts::TAU;
 use brodo::grid::Grid;
 use brodo::topology::Topology;
 use brodo::tree::Coord;
-use stampino_param::{NodeId, TpmsKind};
+use stampino_param::{NodeId, TpmsKind, Unit};
 
 use crate::csg;
 use crate::error::EvalError;
@@ -266,7 +266,8 @@ fn mid_surface(
         }
         Ok(())
     })?;
-    Ok(Sdf { grid, meta: settings.meta(BTreeMap::new())?, hermite: None })
+    // An inner grid, meshed and dropped: its unit is never read.
+    Ok(Sdf { grid, meta: settings.meta(Unit::Metre, BTreeMap::new())?, hermite: None })
 }
 
 /// The box of g's leaves for a solid within `body`, the turned box of the shapes it

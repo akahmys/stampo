@@ -22,7 +22,7 @@ const BAND: f64 = 3.0 * H;
 const TIE: f32 = 1e-6;
 
 fn settings() -> Result<Settings, BoxError> {
-    Ok(Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)
+    Ok(Settings::new(H, Settings::DEFAULT_BAND)?)
 }
 
 fn cylinder_distance([x, y, z]: [f64; 3], (r, z0, z1): (f64, f64, f64)) -> f64 {
@@ -88,7 +88,7 @@ fn check(
 #[test]
 fn a_union_names_its_nearer_operand_and_the_first_on_a_tie() -> Result<(), BoxError> {
     let (a, b) = ((10.0, -14.0, 14.0), (8.0, 0.0, 34.0));
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let na = graph.add(Node::Cylinder(Cylinder::new(a.0, a.1, a.2)))?;
     let nb = graph.add(Node::Cylinder(Cylinder::new(b.0, b.1, b.2)))?;
     let root = graph.add(Node::Union(Union::new(vec![na, nb])))?;
@@ -102,7 +102,7 @@ fn a_union_names_its_nearer_operand_and_the_first_on_a_tie() -> Result<(), BoxEr
 
 #[test]
 fn a_pattern_names_each_copy_by_its_angle() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let profile = vec![[4.0, 1.0], [12.0, 1.0], [12.0, 3.0], [4.0, 3.0]];
     let blade = graph.add(Node::Extrusion(Extrusion::new(profile, 0.0, 10.0)))?;
     let root = graph.add(Node::CircularPattern(CircularPattern::new(blade, 5)))?;
@@ -129,7 +129,7 @@ fn a_pattern_names_each_copy_by_its_angle() -> Result<(), BoxError> {
 
 #[test]
 fn keeping_sources_leaves_the_sdf_as_it_is() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let a = graph.add(Node::Cylinder(Cylinder::new(10.0, -14.0, 14.0)))?;
     let b = graph.add(Node::Cylinder(Cylinder::new(8.0, 0.0, 34.0)))?;
     let u = graph.add(Node::Union(Union::new(vec![a, b])))?;
@@ -149,7 +149,7 @@ fn sources_are_the_same_at_any_thread_count() -> Result<(), BoxError> {
     let sources = |threads: usize| -> Result<Vec<Source>, BoxError> {
         let pool = rayon::ThreadPoolBuilder::new().num_threads(threads).build()?;
         pool.install(|| -> Result<Vec<Source>, BoxError> {
-            let mut graph = Graph::new();
+            let mut graph = Graph::new(Unit::Millimetre);
             let a = graph.add(Node::Cylinder(Cylinder::new(10.0, -14.0, 14.0)))?;
             let b = graph.add(Node::Cylinder(Cylinder::new(8.0, 0.0, 34.0)))?;
             let root: NodeId = graph.add(Node::Union(Union::new(vec![a, b])))?;
@@ -175,7 +175,7 @@ fn sources_are_the_same_at_any_thread_count() -> Result<(), BoxError> {
 /// within the band of the cylinder of radius 4.
 #[test]
 fn an_sdf_not_its_sources_is_refused() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let small = graph.add(Node::Cylinder(Cylinder::new(1.0, -1.0, 1.0)))?;
     let large = graph.add(Node::Cylinder(Cylinder::new(4.0, -1.0, 1.0)))?;
     let mut sourced = evaluate_with_sources(&graph, small, &settings()?)?;

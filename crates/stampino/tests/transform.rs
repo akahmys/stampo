@@ -24,7 +24,7 @@ fn cylinder([x, y, z]: [f64; 3], r: f64, z0: f64, z1: f64) -> f64 {
 }
 
 fn settings() -> Result<Settings, BoxError> {
-    Ok(Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)
+    Ok(Settings::new(H, Settings::DEFAULT_BAND)?)
 }
 
 fn centre(v: [i32; 3]) -> [f64; 3] {
@@ -67,7 +67,7 @@ fn compare(
 /// centre needs for a tile.
 #[test]
 fn a_turn_about_x_and_a_move_place_the_cylinder() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let c = graph.add(Node::Cylinder(Cylinder::new(6.0, 0.0, 12.0)))?;
     let t = Transform::new(c).turned([1.0, 0.0, 0.0], FRAC_PI_2).moved([10.0, -4.0, 2.0]);
     let root = graph.add(Node::Transform(t))?;
@@ -85,7 +85,7 @@ fn a_turn_about_x_and_a_move_place_the_cylinder() -> Result<(), BoxError> {
 /// (2, 2, 6) lies 6 deep, past the 4.5 a tile needs.
 #[test]
 fn a_scale_multiplies_the_distance() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let c = graph.add(Node::Cylinder(Cylinder::new(4.5, 0.0, 9.0)))?;
     let root = graph.add(Node::Transform(Transform::new(c).scaled(2.0)))?;
     let want = |p: [f64; 3]| cylinder(p, 9.0, 0.0, 18.0);
@@ -100,7 +100,7 @@ fn a_scale_multiplies_the_distance() -> Result<(), BoxError> {
 /// at 7.65, within the regions ending at 8, and leave the band's voxels past it out.
 #[test]
 fn a_scale_below_one_keeps_the_band() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let c = graph.add(Node::Cylinder(Cylinder::new(75.0, 0.0, 75.0)))?;
     let root = graph.add(Node::Transform(Transform::new(c).scaled(0.1)))?;
     let want = |p: [f64; 3]| cylinder(p, 7.5, 0.0, 7.5);
@@ -114,10 +114,10 @@ fn a_scale_below_one_keeps_the_band() -> Result<(), BoxError> {
 #[test]
 fn a_mirror_is_the_shape_mirrored() -> Result<(), BoxError> {
     let ell = [[0.0, 0.0], [6.0, 0.0], [6.0, 2.0], [2.0, 2.0], [2.0, 6.0], [0.0, 6.0]];
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let e = graph.add(Node::Extrusion(Extrusion::new(ell.to_vec(), 0.0, 3.0)))?;
     let root = graph.add(Node::Transform(Transform::new(e).mirrored([1.0, 0.0, 0.0])))?;
-    let mut direct = Graph::new();
+    let mut direct = Graph::new(Unit::Millimetre);
     let mirrored: Vec<[f64; 2]> = ell.iter().rev().map(|[x, y]| [-x, *y]).collect();
     let d = direct.add(Node::Extrusion(Extrusion::new(mirrored, 0.0, 3.0)))?;
     let (got, want) =
@@ -142,7 +142,7 @@ fn a_mirror_is_the_shape_mirrored() -> Result<(), BoxError> {
 /// each copy's turn.
 #[test]
 fn a_pattern_turns_a_transform() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let c = graph.add(Node::Cylinder(Cylinder::new(2.0, 0.0, 4.0)))?;
     let moved = graph.add(Node::Transform(Transform::new(c).moved([8.0, 0.0, 0.0])))?;
     let root = graph.add(Node::CircularPattern(CircularPattern::new(moved, 4)))?;
@@ -161,7 +161,7 @@ fn a_pattern_turns_a_transform() -> Result<(), BoxError> {
 /// instance, the same bits.
 #[test]
 fn a_transform_doing_nothing_leaves_the_bits() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let c = graph.add(Node::Cylinder(Cylinder::new(3.0, 0.0, 6.0)))?;
     let root = graph.add(Node::Transform(Transform::new(c)))?;
     let (a, b) =
@@ -181,7 +181,7 @@ fn a_transform_doing_nothing_leaves_the_bits() -> Result<(), BoxError> {
 /// turn's matrix and the move, as `placement_at` gives them.
 #[test]
 fn a_source_s_placement_is_its_transform_s() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let c = graph.add(Node::Cylinder(Cylinder::new(3.0, 0.0, 6.0)))?;
     let t = Transform::new(c).turned([1.0, 0.0, 0.0], FRAC_PI_2).moved([10.0, -4.0, 2.0]);
     let root = graph.add(Node::Transform(t))?;
@@ -203,7 +203,7 @@ fn a_source_s_placement_is_its_transform_s() -> Result<(), BoxError> {
 /// A TPMS placed by a transform is refused, naming it.
 #[test]
 fn a_transformed_sheet_is_refused() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let c = graph.add(Node::Cylinder(Cylinder::new(3.0, 0.0, 6.0)))?;
     let sheet = graph.add(Node::Tpms(Tpms::new(TpmsKind::Gyroid, c, 4.0, 1.0)))?;
     let root = graph.add(Node::Transform(Transform::new(sheet).moved([1.0, 0.0, 0.0])))?;
@@ -217,7 +217,7 @@ fn a_transformed_sheet_is_refused() -> Result<(), BoxError> {
 /// instances are not reached.
 #[test]
 fn too_many_placements_are_refused() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let c = graph.add(Node::Cylinder(Cylinder::new(0.1, 0.0, 0.1)))?;
     let moved = graph.add(Node::Transform(Transform::new(c).moved([1.0, 0.0, 0.0])))?;
     let root = graph.add(Node::CircularPattern(CircularPattern::new(moved, (1 << 20) + 1)))?;

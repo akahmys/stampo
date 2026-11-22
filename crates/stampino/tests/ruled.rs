@@ -13,7 +13,7 @@ use std::error::Error;
 use stampino::curve::Search;
 use stampino::path::Path;
 use stampino::surface::Ruled;
-use stampino_param::{Curve, Graph, GraphError, Kind, Node, Ruled as RuledNode};
+use stampino_param::{Curve, Graph, GraphError, Kind, Node, Ruled as RuledNode, Unit};
 
 type BoxError = Box<dyn Error + Send + Sync>;
 
@@ -100,7 +100,7 @@ fn a_spiral_sheet_s_nearest_point_is_its_spiral_s_and_its_height() -> Result<(),
 
 #[test]
 fn a_ruled_surface_takes_paths() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let curve = graph.add(Node::Curve(Curve::polyline(vec![[1.0, 0.0], [2.0, 0.0]])))?;
     let refused = graph.add(Node::Ruled(RuledNode::new(curve, curve)));
     assert!(

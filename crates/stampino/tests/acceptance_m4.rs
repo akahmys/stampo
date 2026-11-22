@@ -27,7 +27,7 @@ const BAND: f64 = 3.0 * H;
 
 /// The housing's graph and its root.
 fn housing() -> Result<(Graph, NodeId), GraphError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let body = cuboid(&mut graph, [40.0, 30.0, 20.0])?;
     let hollow = graph.add(Node::Shell(Shell::new(body, 2.0)))?;
     let boss = graph.add(Node::Cylinder(Cylinder::new(6.0, 0.0, 16.0)))?;
@@ -39,7 +39,7 @@ fn housing() -> Result<(Graph, NodeId), GraphError> {
 }
 
 fn settings() -> Result<Settings, BoxError> {
-    Ok(Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)
+    Ok(Settings::new(H, Settings::DEFAULT_BAND)?)
 }
 
 /// The housing's SDF, evaluated once for every test of the binary that reads it.
@@ -58,9 +58,9 @@ fn hex(hash: [u8; 32]) -> String {
     hash.iter().map(|b| format!("{b:02x}")).collect()
 }
 
-/// The housing's graph's hash, written in format 3 (2026-11-17). It changes only with the
+/// The housing's graph's hash, written in format 4 (2026-11-22; format 3's f33c5b0e…). It changes only with the
 /// canonical format or `housing`, and is changed like a tolerance: by ADR (TESTING.md T2).
-const HOUSING_HASH: &str = "f33c5b0e36c074382b4ff3752ae53591bc0a9e4fb469fefbbf198577168b1ca7";
+const HOUSING_HASH: &str = "730dff4bd1d87363f87e39c9d1b55582b044efc9200f5766deeb2aad6b7f30d1";
 
 /// The graph reads back to its own bytes, keeps its hash, and is the file checked in for
 /// `stampino-brep`'s acceptance, byte for byte.

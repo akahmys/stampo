@@ -42,6 +42,7 @@ here (S1), and code with its version and file.
 | `crates/stampino-param/src/expr.rs` | the shunting-yard algorithm and stack evaluation of postfix programs, as textbooks state them | the expression language |
 | `crates/stampino-param/src/scalar.rs` | none | parameters, formulas and values |
 | `crates/stampino-param/src/template.rs` | none | templates, their expansion and composite nodes |
+| `crates/stampino-param/src/unit.rs` | the definitions of the units (the inch as exactly 0.0254 m); moved from `stampino`'s `unit.rs`, the project's own | units of length, a graph's |
 | `crates/stampino-param/src/law.rs` | NURBS as textbooks define them, of one dimension; interpolation at the abscissae, chosen by Q18's spike | laws, a value along a parameter, and the law through values |
 | `crates/stampino-param/src/error.rs` | none | errors in building a graph, and in interpolating |
 | `crates/stampino-param/src/interpolate.rs` | global B-spline interpolation with averaged knots, and Cox–de Boor's recurrence, as textbooks state them (Piegl and Tiller, The NURBS Book, §9.2.1, not read here); Gauss–Jordan elimination, textbook, recorded and replayed, the project's own; moved from `stampino-brep`'s `fit.rs` and given its parameters (ADR-0037, Q18's spike) | interpolation through points at given parameters |
@@ -73,7 +74,7 @@ here (S1), and code with its version and file.
 | `crates/stampino/src/vector.rs` | textbook vector algebra | vectors in space, for offsets and Hermite data |
 | `crates/stampino/src/offset.rs` | none: the Q3 spike (`spikes/q3-redistance`, ADR-0032), its distance to a binned mesh and its closest point on a triangle by the region of the plane it lies in, worked out there; the search's end and its skipping of cubes and triangles no nearer than the best, from `spikes/nearest-search` (ADR-0032), the project's own | offsets, closings and openings; a mesh's nearest point, for TPMS sheets |
 | `crates/stampino/src/thickness.rs` | none: thickness as twice the depth on the medial axis, the medial axis as the discrete local maxima of the depth, derived here | the minimum wall thickness check |
-| `crates/stampino/src/unit.rs` | the definitions of the units (the inch as exactly 0.0254 m) | units of length |
+
 | `crates/stampino/src/transform.rs` | textbook geometry: a turn about an axis by its sine and cosine, Rodrigues' formula, a mirror as I − 2nnᵀ, a similarity's inverse | turns, similarities and placements, and placed boxes |
 | `crates/stampino/src/settings.rs` | brodo's narrow-band SDF convention, version 1 (its `docs/formats.md` §5 at v0.6.0), and version 2 (§5 at v1.0.0) | settings, voxel centres and the grid's metadata; the budget's most, from brodo v0.7.0's `tree.rs` (`next_id`, leaves numbered below `u32::MAX`) and `topology.rs` (arenas rebuilt at each commit), MIT OR Apache-2.0 |
 | `crates/stampino/src/band.rs` | none: the Q13 spike (`spikes/q13-smooth`, ADR-0035), the project's own; brodo 1.0.0's `Grid::new`, read in its source, having no setter of a grid's background | the band a graph with blends is evaluated at, and its narrowing back |

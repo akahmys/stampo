@@ -25,7 +25,7 @@ fn nearest(p: [f64; 3], r: f64, centres: &[[f64; 2]]) -> f64 {
 }
 
 fn settings() -> Result<Settings, BoxError> {
-    Ok(Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)
+    Ok(Settings::new(H, Settings::DEFAULT_BAND)?)
 }
 
 fn centre(v: [i32; 3]) -> [f64; 3] {
@@ -63,7 +63,7 @@ fn compare(
 /// Three cylinders of radius 2, 10 apart along x: about (0, 0), (10, 0) and (20, 0).
 #[test]
 fn a_row_is_its_copies_moved() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let c = graph.add(Node::Cylinder(Cylinder::new(2.0, 0.0, 4.0)))?;
     let root = graph.add(Node::LinearPattern(LinearPattern::new(c, [10.0, 0.0, 0.0], 3.0)))?;
     let centres = [[0.0, 0.0], [10.0, 0.0], [20.0, 0.0]];
@@ -77,7 +77,7 @@ fn a_row_is_its_copies_moved() -> Result<(), BoxError> {
 /// along y.
 #[test]
 fn a_row_of_rows_is_a_grid() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let c = graph.add(Node::Cylinder(Cylinder::new(2.0, 0.0, 4.0)))?;
     let row = graph.add(Node::LinearPattern(LinearPattern::new(c, [10.0, 0.0, 0.0], 3.0)))?;
     let root = graph.add(Node::LinearPattern(LinearPattern::new(row, [0.0, 8.0, 0.0], 2.0)))?;
@@ -92,7 +92,7 @@ fn a_row_of_rows_is_a_grid() -> Result<(), BoxError> {
 /// four times, its second at (5, 0), (0, 5), (−5, 0) and (0, −5).
 #[test]
 fn a_circular_pattern_turns_a_row() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let c = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 4.0)))?;
     let row = graph.add(Node::LinearPattern(LinearPattern::new(c, [5.0, 0.0, 0.0], 2.0)))?;
     let root = graph.add(Node::CircularPattern(CircularPattern::new(row, 4)))?;
@@ -108,7 +108,7 @@ fn a_circular_pattern_turns_a_row() -> Result<(), BoxError> {
 /// of six 61.8.
 #[test]
 fn each_copy_is_moved_k_steps_at_once() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let c = graph.add(Node::Cylinder(Cylinder::new(2.0, 0.0, 4.0)))?;
     let root = graph.add(Node::LinearPattern(LinearPattern::new(c, [10.3, 0.0, 0.0], 8.0)))?;
     let sourced = evaluate_with_sources(&graph, root, &settings()?)?;
@@ -134,7 +134,7 @@ fn each_copy_is_moved_k_steps_at_once() -> Result<(), BoxError> {
 /// regions, a copy's four, are not reached first.
 #[test]
 fn too_many_copies_in_a_row_are_refused() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let c = graph.add(Node::Cylinder(Cylinder::new(0.1, 0.0, 0.1)))?;
     let count = f64::from((1_u32 << 20) + 2);
     let root = graph.add(Node::LinearPattern(LinearPattern::new(c, [1.0, 0.0, 0.0], count)))?;

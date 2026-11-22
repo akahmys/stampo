@@ -144,7 +144,7 @@ mod tests {
     /// out, and the background between.
     #[test]
     fn narrowing_gives_the_narrow_band_s_values() -> Result<(), BoxError> {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let square = vec![[-20.0, -20.0], [20.0, -20.0], [20.0, 20.0], [-20.0, 20.0]];
         let cube = graph.add(Node::Extrusion(Extrusion::new(square, 0.0, 12.0)))?;
         let through = graph.add(Node::Cylinder(Cylinder::new(9.0, -1.0, 13.0)))?;
@@ -152,8 +152,8 @@ mod tests {
         let beside = graph.add(Node::Cylinder(Cylinder::new(3.0, -4.0, 4.0)))?;
         let moved = graph.add(Node::Transform(Transform::new(beside).moved([16.0, 0.0, 6.0])))?;
         let root = graph.add(Node::Union(Union::new(vec![common, moved])))?;
-        let narrow = Settings::new(0.5, 3, Unit::Millimetre)?;
-        let wide = Settings::new(0.5, 9, Unit::Millimetre)?;
+        let narrow = Settings::new(0.5, 3)?;
+        let wide = Settings::new(0.5, 9)?;
         let direct = layers(&graph, root, &narrow, true, None)?.0;
         let made = narrowed(&layers(&graph, root, &wide, true, None)?.0, &narrow)?;
         let (Sources::On(want), Sources::On(got)) = (&direct.sources, &made.sources) else {

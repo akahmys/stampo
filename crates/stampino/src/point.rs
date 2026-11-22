@@ -453,7 +453,7 @@ mod tests {
 
     /// The field at every leaf voxel's centre is the SDF's value there, bit for bit.
     fn matches_the_grid(graph: &Graph, root: NodeId, h: f64) -> Result<usize, BoxError> {
-        let settings = Settings::new(h, Settings::DEFAULT_BAND, Unit::Millimetre)?;
+        let settings = Settings::new(h, Settings::DEFAULT_BAND)?;
         let mut sheets = Sheets::new();
         let grid: Grid<f32> = layers(graph, root, &settings, false, Some(&mut sheets))?.0.sdf;
         let field = Pointwise::new(graph, root, &settings, sheets)?;
@@ -476,7 +476,7 @@ mod tests {
 
     #[test]
     fn shapes_in_closed_form_match_the_grid() -> Result<(), BoxError> {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let cylinder = graph.add(Node::Cylinder(Cylinder::new(3.0, 0.0, 6.0)))?;
         let triangle = vec![[0.0, 0.0], [4.0, 1.0], [1.0, 3.5]];
         let extrusion = graph.add(Node::Extrusion(Extrusion::new(triangle, -1.0, 2.0)))?;
@@ -490,7 +490,7 @@ mod tests {
 
     #[test]
     fn joins_match_the_grid() -> Result<(), BoxError> {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let cylinder = graph.add(Node::Cylinder(Cylinder::new(3.0, 0.0, 6.0)))?;
         let block =
             graph.add(Node::Extrusion(Extrusion::new(square([2.0, 1.0], 2.5), 1.0, 7.0)))?;
@@ -519,7 +519,7 @@ mod tests {
     /// a union's operands (ADR-0035).
     #[test]
     fn blends_match_the_grid() -> Result<(), BoxError> {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let cylinder = graph.add(Node::Cylinder(Cylinder::new(3.0, 0.0, 6.0)))?;
         let block =
             graph.add(Node::Extrusion(Extrusion::new(square([2.0, 1.0], 2.5), 1.0, 4.0)))?;
@@ -548,7 +548,7 @@ mod tests {
     /// their walls come from their meshes, and a blend's band widens them (ADR-0036).
     #[test]
     fn shells_match_the_grid() -> Result<(), BoxError> {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let cylinder = graph.add(Node::Cylinder(Cylinder::new(3.0, 0.0, 6.0)))?;
         let block =
             graph.add(Node::Extrusion(Extrusion::new(square([2.0, 1.0], 2.5), 1.0, 4.0)))?;
@@ -571,7 +571,7 @@ mod tests {
 
     #[test]
     fn sheets_match_the_grid() -> Result<(), BoxError> {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let cube =
             graph.add(Node::Extrusion(Extrusion::new(square([5.0, 5.0], 5.0), 0.0, 10.0)))?;
         let mut roots = Vec::new();
@@ -585,7 +585,7 @@ mod tests {
         for root in roots.iter().copied().chain([pattern, union]) {
             assert!(matches_the_grid(&graph, root, 0.5)? > 1000);
         }
-        let settings = Settings::new(0.5, Settings::DEFAULT_BAND, Unit::Millimetre)?;
+        let settings = Settings::new(0.5, Settings::DEFAULT_BAND)?;
         let mut sheets = Sheets::new();
         let grid: Grid<f32> = layers(&graph, gyroid, &settings, false, Some(&mut sheets))?.0.sdf;
         let (sheet, body) = (
@@ -605,7 +605,7 @@ mod tests {
 
     #[test]
     fn fields_found_numerically_match_the_grid() -> Result<(), BoxError> {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let circle = graph.add(Node::Curve(Curve::circle([1.0, 0.5], 2.0)))?;
         let extruded =
             graph.add(Node::Extrusion(Extrusion::of(Profile::Curve(circle), 0.0, 2.0)))?;
@@ -681,8 +681,8 @@ mod tests {
 
     #[test]
     fn gradients_in_closed_form_are_the_field_s() -> Result<(), BoxError> {
-        let settings = Settings::new(0.5, Settings::DEFAULT_BAND, Unit::Millimetre)?;
-        let mut graph = Graph::new();
+        let settings = Settings::new(0.5, Settings::DEFAULT_BAND)?;
+        let mut graph = Graph::new(Unit::Millimetre);
         let cylinder = graph.add(Node::Cylinder(Cylinder::new(3.0, 0.0, 4.0)))?;
         let block =
             graph.add(Node::Extrusion(Extrusion::new(square([2.0, 1.0], 2.5), 1.0, 3.0)))?;
@@ -711,8 +711,8 @@ mod tests {
     /// point and the gradient turn with it.
     #[test]
     fn gradients_worked_out_by_hand() -> Result<(), BoxError> {
-        let settings = Settings::new(0.5, Settings::DEFAULT_BAND, Unit::Millimetre)?;
-        let mut graph = Graph::new();
+        let settings = Settings::new(0.5, Settings::DEFAULT_BAND)?;
+        let mut graph = Graph::new(Unit::Millimetre);
         let cylinder = graph.add(Node::Cylinder(Cylinder::new(3.0, 0.0, 6.0)))?;
         let pin = graph.add(Node::Extrusion(Extrusion::new(square([4.0, 0.5], 1.0), 0.0, 3.0)))?;
         let pattern = graph.add(Node::CircularPattern(CircularPattern::new(pin, 3)))?;

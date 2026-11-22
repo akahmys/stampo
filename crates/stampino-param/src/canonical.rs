@@ -24,9 +24,11 @@ use crate::node::{
 };
 use crate::scalar::{Formula, Parameter, Value};
 use crate::template::Composite;
+use crate::unit::Unit;
 
-/// The version of the canonical format. A change of the format raises it.
-pub const FORMAT: u32 = 3;
+/// The version of the canonical format. A change of the format raises it: 4 writes the
+/// graph's unit (ADR-0019, amended 2026-11-22).
+pub const FORMAT: u32 = 4;
 
 /// The canonical serialization of the nodes `root` reaches in `graph`.
 ///
@@ -36,7 +38,7 @@ pub const FORMAT: u32 = 3;
 /// [`GraphError::Serialization`] if the JSON writer fails.
 pub fn canonical(graph: &Graph, root: NodeId) -> Result<Vec<u8>, GraphError> {
     let nodes = canonical_nodes(graph, root)?;
-    to_json(&Document { format: FORMAT, nodes })
+    to_json(&Document { format: FORMAT, unit: graph.unit().symbol().to_owned(), nodes })
 }
 
 /// The SHA-256 of [`canonical`]: the same for every graph that serializes alike.
@@ -103,13 +105,17 @@ impl Default for ReadLimits {
 /// Those of [`read`], and [`GraphError::OverLimit`] past one of `limits`.
 pub fn read_with(bytes: &[u8], limits: &ReadLimits) -> Result<(Graph, NodeId), GraphError> {
     over(Limit::Bytes, bytes.len(), limits.bytes)?;
+    let header: Header = serde_json::from_slice(bytes)
+        .map_err(|e| GraphError::Deserialization { message: e.to_string() })?;
+    if header.format != FORMAT {
+        return Err(GraphError::UnsupportedFormat { found: header.format, supported: FORMAT });
+    }
     let document: Document = serde_json::from_slice(bytes)
         .map_err(|e| GraphError::Deserialization { message: e.to_string() })?;
-    if document.format != FORMAT {
-        return Err(GraphError::UnsupportedFormat { found: document.format, supported: FORMAT });
-    }
+    let unit = Unit::from_symbol(&document.unit)
+        .ok_or_else(|| GraphError::UnknownUnit { found: document.unit.clone() })?;
     within(&document, limits)?;
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(unit);
     let mut root = Err(GraphError::NoNodes);
     for entry in document.nodes {
         let id = NodeId::from_index(u32::try_from(graph.len()).map_err(|_| GraphError::Full)?);
@@ -325,12 +331,21 @@ enum ValueEntry {
     Scalar(u32),
 }
 
-/// The whole serialization: the format's version, then the nodes, the root last.
+/// The whole serialization: the format's version, the graph's unit, then the nodes, the
+/// root last.
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Document {
     format: u32,
+    unit: String,
     nodes: Vec<Entry>,
+}
+
+/// A serialization's version alone, read first, so that another version is refused as
+/// such whatever else it holds.
+#[derive(Deserialize)]
+struct Header {
+    format: u32,
 }
 
 /// One node as written, its operands by their canonical numbers.
@@ -754,6 +769,7 @@ fn entry(node: &Node, number: &BTreeMap<NodeId, u32>) -> Result<Entry, GraphErro
 #[cfg(test)]
 mod tests {
     use super::{FORMAT, ReadLimits, canonical, graph_hash, read, read_with};
+    use crate::Unit;
     use crate::error::GraphError;
     use crate::error::Limit;
     use crate::error::Requirement;
@@ -769,12 +785,12 @@ mod tests {
 
     #[test]
     fn the_order_nodes_were_added_in_and_unreached_nodes_do_not_count() -> Result<(), GraphError> {
-        let mut first = Graph::new();
+        let mut first = Graph::new(Unit::Millimetre);
         let a = first.add(cylinder(1.0, 0.0, 2.0))?;
         let b = first.add(cylinder(3.0, 1.0, 4.0))?;
         let root = first.add(Node::Union(Union::new(vec![a, b])))?;
 
-        let mut second = Graph::new();
+        let mut second = Graph::new(Unit::Millimetre);
         second.add(cylinder(9.0, 0.0, 1.0))?;
         let b2 = second.add(cylinder(3.0, 1.0, 4.0))?;
         let a2 = second.add(cylinder(1.0, 0.0, 2.0))?;
@@ -787,7 +803,7 @@ mod tests {
 
     #[test]
     fn alike_nodes_are_written_once() -> Result<(), GraphError> {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let a = graph.add(cylinder(1.0, 0.0, 2.0))?;
         let b = graph.add(cylinder(1.0, 0.0, 2.0))?;
         let twice = graph.add(Node::Union(Union::new(vec![a, b])))?;
@@ -798,7 +814,7 @@ mod tests {
 
     #[test]
     fn minus_zero_is_written_as_zero() -> Result<(), GraphError> {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let plus = graph.add(cylinder(1.0, 0.0, 2.0))?;
         let minus = graph.add(cylinder(1.0, -0.0, 2.0))?;
         assert_eq!(canonical(&graph, plus)?, canonical(&graph, minus)?);
@@ -807,7 +823,7 @@ mod tests {
 
     #[test]
     fn one_ulp_or_another_kind_changes_the_hash() -> Result<(), GraphError> {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let a = graph.add(cylinder(1.0, 0.0, 2.0))?;
         let b = graph.add(cylinder(f64::from_bits(1.0_f64.to_bits() + 1), 0.0, 2.0))?;
         assert_ne!(graph_hash(&graph, a)?, graph_hash(&graph, b)?);
@@ -824,10 +840,10 @@ mod tests {
 
     #[test]
     fn a_cylinder_is_written_out_so() -> Result<(), GraphError> {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let a = graph.add(cylinder(1.0, -0.0, 2.0))?;
         let want = concat!(
-            r#"{"format":3,"nodes":[{"Cylinder":{"radius":{"Number":"0x3ff0000000000000"},"#,
+            r#"{"format":4,"unit":"mm","nodes":[{"Cylinder":{"radius":{"Number":"0x3ff0000000000000"},"#,
             r#""z_min":{"Number":"0x0000000000000000"},"z_max":{"Number":"0x4000000000000000"}}}]}"#,
         );
         assert_eq!(String::from_utf8_lossy(&canonical(&graph, a)?), want);
@@ -836,7 +852,7 @@ mod tests {
 
     /// A graph of every kind of node, a node used twice and one not reached.
     fn every_kind() -> Result<(Graph, NodeId), GraphError> {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         graph.add(cylinder(9.0, 0.0, 1.0))?;
         let hub = graph.add(Node::Revolution(Revolution::new(vec![
             [0.0, 0.0],
@@ -872,10 +888,10 @@ mod tests {
         let z = "0x0000000000000000";
         let one = "0x3ff0000000000000";
         let json = format!(
-            r#"{{"format":{FORMAT},"nodes":[{{"Cylinder":{{"radius":{{"Number":"{one}"}},"z_min":{{"Number":"0x8000000000000000"}},"z_max":{{"Number":"{one}"}}}}}},{{"Cylinder":{{"radius":{{"Number":"{one}"}},"z_min":{{"Number":"{z}"}},"z_max":{{"Number":"{one}"}}}}}},{{"Union":{{"operands":[0,1]}}}}]}}"#
+            r#"{{"format":{FORMAT},"unit":"mm","nodes":[{{"Cylinder":{{"radius":{{"Number":"{one}"}},"z_min":{{"Number":"0x8000000000000000"}},"z_max":{{"Number":"{one}"}}}}}},{{"Cylinder":{{"radius":{{"Number":"{one}"}},"z_min":{{"Number":"{z}"}},"z_max":{{"Number":"{one}"}}}}}},{{"Union":{{"operands":[0,1]}}}}]}}"#
         );
         let (graph, root) = read(json.as_bytes())?;
-        let mut alike = Graph::new();
+        let mut alike = Graph::new(Unit::Millimetre);
         let a = alike.add(cylinder(1.0, 0.0, 1.0))?;
         let twice = alike.add(Node::Union(Union::new(vec![a, a])))?;
         assert_eq!(canonical(&graph, root)?, canonical(&alike, twice)?);
@@ -890,7 +906,9 @@ mod tests {
                 r#"{{"Cylinder":{{"radius":{{"Number":"{radius}"}},"z_min":{{"Number":"0x0000000000000000"}},"z_max":{{"Number":"{one}"}}}}}}"#
             )
         };
-        let doc = |nodes: &str| as_bytes(&format!(r#"{{"format":{FORMAT},"nodes":[{nodes}]}}"#));
+        let doc = |nodes: &str| {
+            as_bytes(&format!(r#"{{"format":{FORMAT},"unit":"mm","nodes":[{nodes}]}}"#))
+        };
         let deserialization = |r: Result<(Graph, NodeId), GraphError>| {
             matches!(r, Err(GraphError::Deserialization { .. }))
         };
@@ -909,7 +927,9 @@ mod tests {
             "an unknown kind"
         );
         assert!(
-            deserialization(read(&as_bytes(r#"{"format":2,"nodes":[],"root":0}"#))),
+            deserialization(read(&doc(
+                r#"{"Cylinder":{"radius":{"Number":"0x3ff0000000000000"},"z_min":{"Number":"0x0000000000000000"},"z_max":{"Number":"0x3ff0000000000000"}}}],"root":[0"#
+            ))),
             "an unknown top field"
         );
         assert_eq!(
@@ -921,7 +941,7 @@ mod tests {
 
     #[test]
     fn every_node_read_is_checked_as_when_added() {
-        let doc = |nodes: &str| format!(r#"{{"format":{FORMAT},"nodes":[{nodes}]}}"#);
+        let doc = |nodes: &str| format!(r#"{{"format":{FORMAT},"unit":"mm","nodes":[{nodes}]}}"#);
         let negative = r#"{"Cylinder":{"radius":{"Number":"0xbff0000000000000"},"z_min":{"Number":"0x0000000000000000"},"z_max":{"Number":"0x3ff0000000000000"}}}"#;
         assert_eq!(
             read(doc(negative).as_bytes()).err(),
@@ -944,7 +964,7 @@ mod tests {
 
     /// A graph of three nodes: an extrusion of four vertices, a pattern of seven, a union.
     fn three_nodes() -> Result<Vec<u8>, GraphError> {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let square = vec![[1.0, 0.0], [2.0, 0.0], [2.0, 1.0], [1.0, 1.0]];
         let e = graph.add(Node::Extrusion(Extrusion::new(square, 0.0, 1.0)))?;
         let p = graph.add(Node::CircularPattern(CircularPattern::new(e, 7)))?;
@@ -990,7 +1010,7 @@ mod tests {
                 .map(|a| [10.0 + a.cos(), a.sin()])
                 .chain([[11.0, 0.0]])
                 .collect();
-            let mut graph = Graph::new();
+            let mut graph = Graph::new(Unit::Millimetre);
             let root = graph.add(Node::Curve(crate::curve::Curve::polyline(points)))?;
             canonical(&graph, root)
         };
@@ -1005,7 +1025,7 @@ mod tests {
     /// at seven, refused at six.
     #[test]
     fn a_linear_pattern_s_copies_are_held_to_the_limit() -> Result<(), GraphError> {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let c = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 1.0)))?;
         let root = graph.add(Node::LinearPattern(LinearPattern::new(c, [3.0, 0.0, 0.0], 7.0)))?;
         let bytes = canonical(&graph, root)?;

@@ -8,18 +8,52 @@ use std::error::Error;
 use std::path::Path;
 
 use stampino_param::{
-    Cylinder, FORMAT, Graph, MAX_OPERANDS, MAX_POINTS, Node, NodeId, ReadLimits, Union, Value,
-    canonical, graph_hash, read,
+    Cylinder, FORMAT, Graph, GraphError, MAX_OPERANDS, MAX_POINTS, Node, NodeId, ReadLimits, Union,
+    Unit, Value, canonical, graph_hash, read,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
+
+/// A graph carries its unit (ADR-0019, amended 2026-11-22): the same cylinder in millimetres
+/// and in inches is other bytes and another hash, and each reads back in its own unit.
+#[test]
+fn a_graph_s_unit_is_written_hashed_and_read_back() -> Result<(), BoxError> {
+    let mut written = Vec::new();
+    for unit in [Unit::Millimetre, Unit::Inch] {
+        let mut graph = Graph::new(unit);
+        let root = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 1.0)))?;
+        let bytes = canonical(&graph, root)?;
+        let (back, _) = read(&bytes)?;
+        assert_eq!(back.unit(), unit, "the unit read back");
+        written.push((bytes, graph_hash(&graph, root)?));
+    }
+    assert_ne!(written[0].0, written[1].0, "the bytes in two units");
+    assert_ne!(written[0].1, written[1].1, "the hashes in two units");
+    Ok(())
+}
+
+/// A graph of format 3, which carried no unit, is refused as another format, and a unit not
+/// in the set by its symbol (ADR-0019, amended 2026-11-22).
+#[test]
+fn format_3_and_a_unit_unknown_are_refused() {
+    let nodes = r#""nodes":[{"Cylinder":{"radius":{"Number":"0x3ff0000000000000"},"z_min":{"Number":"0x0000000000000000"},"z_max":{"Number":"0x3ff0000000000000"}}}]}"#;
+    let old = format!(r#"{{"format":3,{nodes}"#);
+    let refused = read(old.as_bytes()).err();
+    assert_eq!(refused, Some(GraphError::UnsupportedFormat { found: 3, supported: FORMAT }));
+    let feet = format!(r#"{{"format":{FORMAT},"unit":"ft",{nodes}"#);
+    let refused = read(feet.as_bytes()).err();
+    let wanted = Some(GraphError::UnknownUnit { found: "ft".to_owned() });
+    assert_eq!(refused, wanted, "a unit unknown");
+    let inches = format!(r#"{{"format":{FORMAT},"unit":"in",{nodes}"#);
+    assert_eq!(read(inches.as_bytes()).map(|(g, _)| g.unit()).ok(), Some(Unit::Inch));
+}
 
 /// A union's operands keep their order in the canonical form (ARCHITECTURE.md §4.4): its
 /// operands swapped give other bytes and another hash, and each reads back with its own
 /// first operand first, the earlier operand deciding a tie in the SDF's sources.
 #[test]
 fn a_union_s_operands_keep_their_order() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let a = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 1.0)))?;
     let b = graph.add(Node::Cylinder(Cylinder::new(2.0, 0.0, 1.0)))?;
     let ab = graph.add(Node::Union(Union::new(vec![a, b])))?;
@@ -145,7 +179,7 @@ fn the_dictionary_and_the_seeds_keep_step_with_the_format() -> Result<(), BoxErr
         .filter_map(|l| l.strip_prefix('"').and_then(|l| l.strip_suffix('"')))
         .map(|t| t.replace("\\\"", "\""))
         .collect();
-    let opening = format!("{{\"format\":{FORMAT},\"nodes\":[");
+    let opening = format!("{{\"format\":{FORMAT},\"unit\":\"mm\",\"nodes\":[");
     assert!(tokens.contains(&opening), "no token {opening}");
     for name in KINDS {
         let start = format!("{{\"{name}\":");

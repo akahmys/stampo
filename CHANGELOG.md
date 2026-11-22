@@ -14,6 +14,23 @@ its tolerance of 10⁻¹⁰ (ADR-0012, amended 2026-11-22), which changes an out
   spikes/q20-curve-knots); one past 2¹⁹ is evaluated where it was refused with
   `EvalError::NotConverged`. Knots nearer zero keep their bits.
 
+A graph carries its unit of length (ADR-0019, amended 2026-11-22), which breaks a user:
+
+- `Graph::new` takes a `Unit`, and `Graph` has no `Default`; `Unit` is
+  `stampino_param::Unit`, re-exported as `stampino::Unit`, the module `stampino::unit`
+  gone, and it gains `Unit::ALL` and `Unit::from_symbol`.
+- `Settings::new(voxel_size, band)` and `stampino_brep::brep(&shape)` take no unit, and
+  `Settings::unit` is gone: the voxel size is in the graph's unit, and the SDF's `GridMeta`,
+  STL and STEP are written from it. Reading STEP still takes the unit its caller asks.
+- `Template` has the method `unit`, and `instantiate` refuses a template whose unit is not
+  the graph's by `GraphError::UnitMismatch`; a serialization naming a unit not in the set
+  is refused by `GraphError::UnknownUnit`: a `match` naming every error needs arms for
+  them.
+- The canonical format is version 4, writing the unit after the version, `"unit":"mm"`;
+  every graph hash changes, and a serialization of version 3 is refused as
+  `UnsupportedFormat`. To keep one, insert `"unit":"<symbol>"` after its version, written
+  as 4, the symbol the unit its numbers were evaluated in (`um`, `mm`, `cm`, `m`, `in`).
+
 ## 0.7.0 (2026-11-21)
 
 M4b names a B-rep's faces as the SDF names them (ADR-0038), which breaks a user:

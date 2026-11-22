@@ -1,6 +1,7 @@
 //! Curves as nodes (ADR-0012): checked when added, refused where a solid is taken, and
 //! written and read like any node.
 
+use stampino_param::Unit;
 use std::error::Error;
 
 use stampino_param::{
@@ -11,7 +12,7 @@ use stampino_param::{
 type BoxError = Box<dyn Error + Send + Sync>;
 
 fn add(curve: Curve) -> Result<NodeId, GraphError> {
-    Graph::new().add(Node::Curve(curve))
+    Graph::new(Unit::Millimetre).add(Node::Curve(curve))
 }
 
 #[test]
@@ -41,7 +42,8 @@ fn each_refusal_names_what_is_wrong() {
     let line = |knots: Vec<f64>, weights: Vec<f64>| {
         Curve::new(1, knots, vec![[0.0, 0.0], [1.0, 0.0], [1.0, 1.0]], weights)
     };
-    let first = Graph::new().add(Node::Curve(Curve::polyline(vec![[0.0, 0.0], [1.0, 0.0]])));
+    let first = Graph::new(Unit::Millimetre)
+        .add(Node::Curve(Curve::polyline(vec![[0.0, 0.0], [1.0, 0.0]])));
     let node = first.unwrap_or_else(|e| panic!("{e}"));
     let refused = |curve| add(curve).err();
     assert_eq!(
@@ -82,12 +84,17 @@ fn a_curve_and_a_law_take_at_most_the_highest_degree() -> Result<(), BoxError> {
         let (knots, n) = of_degree(degree);
         let points = (0..=degree).map(|k| [f64::from(k), 0.0]).collect();
         let curve = add(Curve::new(degree, knots.clone(), points, vec![1.0; n]));
-        let law = Graph::new().add(Node::Law(Law::new(degree, knots, vec![1.0; n], vec![1.0; n])));
+        let law = Graph::new(Unit::Millimetre).add(Node::Law(Law::new(
+            degree,
+            knots,
+            vec![1.0; n],
+            vec![1.0; n],
+        )));
         if degree == MAX_DEGREE {
             curve?;
             law?;
         } else {
-            let node = Graph::new().add(Node::Law(Law::constant(1.0)))?;
+            let node = Graph::new(Unit::Millimetre).add(Node::Law(Law::constant(1.0)))?;
             let error = Some(GraphError::DegreeTooHigh { node, degree, most: MAX_DEGREE });
             assert_eq!(curve.err(), error);
             assert_eq!(law.err(), error);
@@ -98,7 +105,7 @@ fn a_curve_and_a_law_take_at_most_the_highest_degree() -> Result<(), BoxError> {
 
 #[test]
 fn a_curve_is_no_operand_of_a_union() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let circle = graph.add(Node::Curve(Curve::circle([0.0, 0.0], 1.0)))?;
     let refused = graph.add(Node::Union(Union::new(vec![circle, circle])));
     assert!(
@@ -110,7 +117,7 @@ fn a_curve_is_no_operand_of_a_union() -> Result<(), BoxError> {
 
 #[test]
 fn a_curve_is_written_and_read_back() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let circle = graph.add(Node::Curve(Curve::circle([2.0, -1.0], 3.7)))?;
     let bytes = canonical(&graph, circle)?;
     let (back, root) = read(&bytes)?;
@@ -123,7 +130,7 @@ fn a_curve_is_written_and_read_back() -> Result<(), BoxError> {
 fn a_profile_s_curve_is_closed_and_turned_meets_the_axis_in_one_run_at_most() -> Result<(), BoxError>
 {
     use stampino_param::{Extrusion, Profile, Revolution};
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let open = graph.add(Node::Curve(Curve::polyline(vec![[1.0, 0.0], [2.0, 0.0], [2.0, 1.0]])))?;
     let refused = graph.add(Node::Extrusion(Extrusion::of(Profile::Curve(open), 0.0, 1.0)));
     assert!(
@@ -167,7 +174,7 @@ fn a_profile_s_curve_is_closed_and_turned_meets_the_axis_in_one_run_at_most() ->
 #[test]
 fn a_profile_s_curve_is_written_and_read_back() -> Result<(), BoxError> {
     use stampino_param::{Profile, Revolution};
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let circle = graph.add(Node::Curve(Curve::circle([8.0, 5.0], 3.0)))?;
     let torus = graph.add(Node::Revolution(Revolution::of(Profile::Curve(circle))))?;
     let bytes = canonical(&graph, torus)?;
@@ -183,7 +190,7 @@ fn a_profile_s_curve_is_written_and_read_back() -> Result<(), BoxError> {
 fn a_turned_profile_meets_the_axis_along_one_run_at_most() -> Result<(), BoxError> {
     use stampino_param::primitives::sphere;
     use stampino_param::{Profile, Revolution};
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     sphere(&mut graph, 5.0)?;
     let refusals = [
         // A run down the axis from (0, 4) to (0, 0), and a corner on it at (0, 2) besides.

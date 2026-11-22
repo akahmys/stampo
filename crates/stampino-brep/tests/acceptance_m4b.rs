@@ -16,18 +16,18 @@ use common::brep;
 /// The shapes, each with whether its mesh names every face its STEP does.
 fn shapes() -> Vec<(&'static str, Graph, NodeId, bool)> {
     let mut shapes = Vec::new();
-    let mut g = Graph::new();
+    let mut g = Graph::new(Unit::Millimetre);
     let c = g.add(Node::Cylinder(Cylinder::new(5.0, 0.0, 10.0))).unwrap();
     shapes.push(("cylinder", g, c, true));
-    let mut g = Graph::new();
+    let mut g = Graph::new(Unit::Millimetre);
     let b = cuboid(&mut g, [8.0, 6.0, 4.0]).unwrap();
     shapes.push(("box", g, b, true));
-    let mut g = Graph::new();
+    let mut g = Graph::new(Unit::Millimetre);
     let outer = g.add(Node::Cylinder(Cylinder::new(5.0, 0.0, 10.0))).unwrap();
     let inner = g.add(Node::Cylinder(Cylinder::new(3.0, -1.0, 11.0))).unwrap();
     let tube = g.add(Node::Difference(Difference::new(outer, inner))).unwrap();
     shapes.push(("tube", g, tube, true));
-    let mut g = Graph::new();
+    let mut g = Graph::new(Unit::Millimetre);
     let b = cuboid(&mut g, [4.0, 3.0, 2.0]).unwrap();
     let moved = g.add(Node::Transform(Transform::new(b).moved([10.0, 0.0, 0.0]))).unwrap();
     let pattern = g.add(Node::CircularPattern(CircularPattern::new(moved, 3))).unwrap();
@@ -49,13 +49,12 @@ fn shapes() -> Vec<(&'static str, Graph, NodeId, bool)> {
 #[test]
 #[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
 fn m4b_s_step_names_its_faces_as_the_named_mesh_does() {
-    let settings = Settings::new(0.5, Settings::DEFAULT_BAND, Unit::Millimetre).unwrap();
+    let settings = Settings::new(0.5, Settings::DEFAULT_BAND).unwrap();
     for (shape, graph, root, alike) in shapes() {
         let (_, named) = named_mesh(&graph, root, &settings).unwrap();
         let meshed: BTreeSet<&str> = named.names().iter().map(String::as_str).collect();
         let path = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("m4b-{shape}.stp"));
-        std::fs::write(&path, brep(&graph, root, Unit::Millimetre).unwrap().step().unwrap())
-            .unwrap();
+        std::fs::write(&path, brep(&graph, root).unwrap().step().unwrap()).unwrap();
         let Names::Named(read_back) = read(&path, Unit::Millimetre, 0.01).unwrap().names().clone()
         else {
             panic!("{shape}: the STEP's faces read back unnamed");

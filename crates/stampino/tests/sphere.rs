@@ -25,10 +25,9 @@ const BAND: f64 = 3.0 * H;
 /// distance from their centres to the axis: far past the bound.
 #[test]
 fn a_sphere_is_its_distance() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let root = sphere(&mut graph, R)?;
-    let grid =
-        evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)?.grid;
+    let grid = evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND)?)?.grid;
     let (mut inside, mut by_the_axis) = (0, 0);
     for z in -14..14 {
         for y in -14..14 {
@@ -60,10 +59,10 @@ fn a_sphere_is_its_distance() -> Result<(), BoxError> {
 /// off in a component.
 #[test]
 fn a_sphere_s_hermite_data_has_its_normals() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let root = sphere(&mut graph, R)?;
-    let settings = Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?
-        .with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;
+    let settings =
+        Settings::new(H, Settings::DEFAULT_BAND)?.with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;
     let sdf = evaluate(&graph, root, &settings)?;
     let meta = sdf.hermite_meta();
     let set: Hermite = sdf.hermite.ok_or("no Hermite data")?;
@@ -103,7 +102,7 @@ fn cylinder(seam_on_the_axis: bool, shift: f64) -> Result<(Graph, NodeId), BoxEr
     let polyline = Curve::polyline(points);
     let knots = polyline.knots().iter().map(|k| k + shift).collect();
     let curve = Curve::new(1, knots, polyline.points().to_vec(), polyline.weights().to_vec());
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let curve = graph.add(Node::Curve(curve))?;
     let root = graph.add(Node::Revolution(Revolution::of(Profile::Curve(curve))))?;
     Ok((graph, root))
@@ -142,9 +141,7 @@ fn a_knot_between_spans_on_the_axis_is_no_nearest_point() -> Result<(), BoxError
     assert!(lands_on_knots(shift), "{shift}'s ulp is where the search had landed on knots");
     for seam_on_the_axis in [false, true] {
         let (graph, root) = cylinder(seam_on_the_axis, shift)?;
-        let grid =
-            evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)?
-                .grid;
+        let grid = evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND)?)?.grid;
         let mut by_the_knot = 0;
         for z in -14..14 {
             for y in -14..14 {
@@ -184,7 +181,7 @@ fn knots_far_from_zero_are_searched_within_two_ulps() -> Result<(), BoxError> {
         for seam_on_the_axis in [false, true] {
             let label = format!("shift {shift}, seam on the axis {seam_on_the_axis}");
             let (graph, root) = cylinder(seam_on_the_axis, shift)?;
-            let settings = Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?
+            let settings = Settings::new(H, Settings::DEFAULT_BAND)?
                 .with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;
             let sdf = evaluate(&graph, root, &settings);
             let sdf = sdf.map_err(|e| format!("{label}: {e:?}"))?;
@@ -247,7 +244,7 @@ fn a_point_on_the_axis_within_the_run_is_inside() -> Result<(), BoxError> {
     let shift = 2.5e5;
     for seam_on_the_axis in [false, true] {
         let (graph, root) = cylinder(seam_on_the_axis, shift)?;
-        let settings = Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?
+        let settings = Settings::new(H, Settings::DEFAULT_BAND)?
             .with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;
         let set: Hermite = evaluate(&graph, root, &settings)?.hermite.ok_or("no Hermite data")?;
         let t = set.topology();

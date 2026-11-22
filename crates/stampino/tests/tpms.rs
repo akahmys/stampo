@@ -61,7 +61,7 @@ const fn case(kind: TpmsKind, period: f64, thickness: f64) -> Case {
 
 /// The sheet `c` in the cube.
 fn sheet(c: Case) -> Result<(Graph, NodeId), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let square = vec![[0.0, 0.0], [SIDE, 0.0], [SIDE, SIDE], [0.0, SIDE]];
     let cube = graph.add(Node::Extrusion(Extrusion::new(square, 0.0, SIDE)))?;
     let root = graph.add(Node::Tpms(Tpms::new(c.kind, cube, c.period, c.thickness)))?;
@@ -151,7 +151,7 @@ fn cube_inside(p: [f64; 3]) -> f64 {
 }
 
 fn settings() -> Result<Settings, BoxError> {
-    Ok(Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)
+    Ok(Settings::new(H, Settings::DEFAULT_BAND)?)
 }
 
 fn value(sdf: &Sdf, v: [i32; 3]) -> Result<f64, BoxError> {

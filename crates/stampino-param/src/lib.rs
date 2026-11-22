@@ -14,6 +14,7 @@ pub mod primitives;
 pub mod represent;
 pub mod scalar;
 pub mod template;
+pub mod unit;
 
 pub use canonical::{FORMAT, ReadLimits, canonical, graph_hash, read, read_with};
 pub use crossing::crosses;
@@ -31,3 +32,4 @@ pub use node::{
 pub use represent::{Brepable, Representation, SdfOnly};
 pub use scalar::{Formula, MAX_OPERANDS, Parameter, Value};
 pub use template::{Composite, Template, instantiate};
+pub use unit::Unit;

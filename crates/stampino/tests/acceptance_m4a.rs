@@ -101,7 +101,7 @@ fn blade(
 /// The part's graph and its root. The cubic's blade declares 1.7, as the quadratic law of
 /// `thickening.rs` does, whose τ′ reaches 3.2 where this one's reaches 2.4.
 fn part() -> Result<(Graph, NodeId), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let arc_blade =
         blade(&mut graph, Curve::through(&arc())?, Law::constant(0.5), 1.0, [0.0, 3.0])?;
     let line = Curve::polyline(vec![[0.0, 0.0], [LENGTH, 0.7 * LENGTH]]);
@@ -115,8 +115,7 @@ fn sdf() -> Result<&'static Sdf, BoxError> {
     static CELL: OnceLock<Result<Sdf, String>> = OnceLock::new();
     CELL.get_or_init(|| {
         let (graph, root) = part().map_err(|e| e.to_string())?;
-        let settings = Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)
-            .map_err(|e| e.to_string())?;
+        let settings = Settings::new(H, Settings::DEFAULT_BAND).map_err(|e| e.to_string())?;
         evaluate(&graph, root, &settings).map_err(|e| e.to_string())
     })
     .as_ref()
@@ -127,10 +126,10 @@ fn hex(hash: [u8; 32]) -> String {
     hash.iter().map(|b| format!("{b:02x}")).collect()
 }
 
-/// The part's graph's hash, written in format 3 (2026-11-19). It changes only with the
+/// The part's graph's hash, written in format 4 (2026-11-22; format 3's 82f2f4ed…). It changes only with the
 /// canonical format, `Curve::through`, `Law::through` or `part`, and is changed like a
 /// tolerance: by ADR (TESTING.md T2).
-const PART_HASH: &str = "82f2f4ed7a9dc0be0672635c31b5a70c62d2295fc9631854f60a26778640762d";
+const PART_HASH: &str = "b09e348148221e0a14080faa1a93ab0b21a9c31489101691a9b985922c51835a";
 
 /// The chord lengths of `points`, summed and divided by their total, worked out here apart
 /// from `Curve::through`.

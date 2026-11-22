@@ -10,14 +10,13 @@ use stampino_param::{Cylinder, Extrusion, Graph, Node, NodeId};
 type BoxError = Box<dyn Error + Send + Sync>;
 
 fn frozen(graph: &Graph, root: NodeId) -> Result<Vec<u8>, BoxError> {
-    let grid =
-        evaluate(graph, root, &Settings::new(0.5, Settings::DEFAULT_BAND, Unit::Millimetre)?)?.grid;
+    let grid = evaluate(graph, root, &Settings::new(0.5, Settings::DEFAULT_BAND)?)?.grid;
     Ok(freeze(grid.topology(), grid.field())?.as_bytes().to_vec())
 }
 
 #[test]
 fn minus_zero_and_zero_give_the_same_bytes() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let plus = graph.add(Node::Cylinder(Cylinder::new(6.0, 0.0, 9.0)))?;
     let minus = graph.add(Node::Cylinder(Cylinder::new(6.0, -0.0, 9.0)))?;
     assert!(frozen(&graph, plus)? == frozen(&graph, minus)?, "cylinder");

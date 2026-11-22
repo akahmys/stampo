@@ -48,6 +48,10 @@ impl Template for RadialImpeller {
             .collect()
     }
 
+    fn unit(&self) -> Unit {
+        Unit::Millimetre
+    }
+
     fn build(&self, graph: &mut Graph, parameters: &[NodeId]) -> Result<NodeId, GraphError> {
         let &[n, r1, r2, h, wrap, thickness] = parameters else { return Err(GraphError::NoNodes) };
         let [r1, r2, h, wrap, thickness] = [r1, r2, h, wrap, thickness].map(|id| value(graph, id));
@@ -107,6 +111,10 @@ impl Template for Volute {
         .collect()
     }
 
+    fn unit(&self) -> Unit {
+        Unit::Millimetre
+    }
+
     fn build(&self, graph: &mut Graph, parameters: &[NodeId]) -> Result<NodeId, GraphError> {
         let &[r_from, r_to, rho_from, rho_to, wall, z] = parameters else {
             return Err(GraphError::NoNodes);
@@ -134,13 +142,13 @@ impl Template for Volute {
 }
 
 fn expanded(template: &dyn Template) -> Result<(Graph, NodeId), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let root = instantiate(&mut graph, template, &[])?;
     Ok((graph, root))
 }
 
 fn sdf((graph, root): &(Graph, NodeId)) -> Result<Sdf, BoxError> {
-    Ok(evaluate(graph, *root, &Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)?)
+    Ok(evaluate(graph, *root, &Settings::new(H, Settings::DEFAULT_BAND)?)?)
 }
 
 /// A part's SDF, evaluated once for every test of the binary that reads it.
@@ -167,11 +175,12 @@ fn hex(hash: [u8; 32]) -> String {
     hash.iter().map(|b| format!("{b:02x}")).collect()
 }
 
-/// The parts' graphs' hashes, written in format 3 (2026-10-25). They change only with the
-/// canonical format or the templates, and are changed like a tolerance: by ADR (TESTING.md
-/// T2).
-const IMPELLER_HASH: &str = "a757f521702b3dc37bdaa8109fbbde014136efcf8b70292e6f6bb2f0eb191cc7";
-const VOLUTE_HASH: &str = "ecf6bd7eee226d335714bf9e3abed1350a1effba95071330869f54802eeed659";
+/// The parts' graphs' hashes, written in format 4 (2026-11-22; format 3's were a757f521… and
+/// ecf6bd7e…, changed by ADR-0019's amendment, the graph carrying its unit). They change only
+/// with the canonical format or the templates, and are changed like a tolerance: by ADR
+/// (TESTING.md T2).
+const IMPELLER_HASH: &str = "37f3d0edba1038851a0e36462212c8e9f1b0495577f48fffd3f78caf5bbfaeb4";
+const VOLUTE_HASH: &str = "04ab5c0079c6c685d05dabbb66a34cb3ab92d899aca7bd32523245c424f4ec10";
 
 #[test]
 fn the_parts_write_read_back_and_keep_their_hashes() -> Result<(), BoxError> {
@@ -296,8 +305,8 @@ fn cross_sections_keep_their_golden_pixels() -> Result<(), BoxError> {
 /// first, named `sdf` by brodo's SDF convention, then the set `impeller` (ADR-0020).
 fn impeller_entries() -> Result<Vec<CacheEntry>, BoxError> {
     let (graph, root) = expanded(&RadialImpeller)?;
-    let settings = Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?
-        .with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;
+    let settings =
+        Settings::new(H, Settings::DEFAULT_BAND)?.with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;
     let sdf = evaluate(&graph, root, &settings)?;
     let set = sdf.hermite.as_ref().ok_or("no Hermite data")?;
     let mut entries = vec![CacheEntry::new(&sdf.meta, sdf.grid.topology(), sdf.grid.field())?];

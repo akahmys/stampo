@@ -1,6 +1,7 @@
 //! How a graph's root is represented (ARCHITECTURE.md §4.3, ADR-0013): with a B-rep unless
 //! it reaches an SDF-only node, a TPMS, however deep, and only what it reaches counts.
 
+use stampino_param::Unit;
 use std::error::Error;
 
 use stampino_param::{
@@ -34,7 +35,7 @@ fn tpms(graph: &mut Graph, body: NodeId) -> Result<NodeId, BoxError> {
 
 #[test]
 fn a_cylinder_has_a_b_rep() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let root = cylinder(&mut graph)?;
     assert_eq!(sdf_only(&graph, root)?, None, "a cylinder is SDF-only");
     Ok(())
@@ -42,7 +43,7 @@ fn a_cylinder_has_a_b_rep() -> Result<(), BoxError> {
 
 #[test]
 fn a_tpms_is_sdf_only() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let body = cylinder(&mut graph)?;
     let root = tpms(&mut graph, body)?;
     assert_eq!(sdf_only(&graph, root)?, Some(root), "a TPMS has a B-rep");
@@ -51,7 +52,7 @@ fn a_tpms_is_sdf_only() -> Result<(), BoxError> {
 
 #[test]
 fn a_tpms_deep_below_makes_the_root_sdf_only() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let body = cylinder(&mut graph)?;
     let sheet = tpms(&mut graph, body)?;
     let other = cylinder(&mut graph)?;
@@ -63,7 +64,7 @@ fn a_tpms_deep_below_makes_the_root_sdf_only() -> Result<(), BoxError> {
 
 #[test]
 fn a_tpms_the_root_does_not_reach_does_not_count() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let body = cylinder(&mut graph)?;
     tpms(&mut graph, body)?;
     let root = cylinder(&mut graph)?;
@@ -74,7 +75,7 @@ fn a_tpms_the_root_does_not_reach_does_not_count() -> Result<(), BoxError> {
 /// A blend has no B-rep (ADR-0035): the root reaching one, deep below, is SDF-only by it.
 #[test]
 fn a_blend_makes_the_root_sdf_only() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let (a, b) = (cylinder(&mut graph)?, cylinder(&mut graph)?);
     let blend = Blend::new(BlendOperation::Intersection, a, b, 1.0);
     let blend = graph.add(Node::Blend(blend))?;
@@ -87,7 +88,7 @@ fn a_blend_makes_the_root_sdf_only() -> Result<(), BoxError> {
 /// A blend's radius is finite and positive, as its value comes to.
 #[test]
 fn a_blend_s_radius_is_finite_and_positive() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let (a, b) = (cylinder(&mut graph)?, cylinder(&mut graph)?);
     for (radius, wanted) in [
         (0.0, Requirement::Positive),
@@ -108,7 +109,7 @@ fn a_blend_s_radius_is_finite_and_positive() -> Result<(), BoxError> {
 /// A shell has no B-rep (ADR-0036).
 #[test]
 fn a_shell_is_sdf_only() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let body = cylinder(&mut graph)?;
     let root = graph.add(Node::Shell(Shell::new(body, 1.0)))?;
     assert_eq!(sdf_only(&graph, root)?, Some(root), "a shell has a B-rep");
@@ -118,7 +119,7 @@ fn a_shell_is_sdf_only() -> Result<(), BoxError> {
 /// A TPMS's period and thickness are each finite and positive, as their values come to.
 #[test]
 fn a_tpms_s_period_and_thickness_are_finite_and_positive() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let body = cylinder(&mut graph)?;
     for (bad, wanted) in [
         (0.0, Requirement::Positive),
@@ -141,7 +142,7 @@ fn a_tpms_s_period_and_thickness_are_finite_and_positive() -> Result<(), BoxErro
 /// A shell's thickness is finite and positive, as its value comes to.
 #[test]
 fn a_shell_s_thickness_is_finite_and_positive() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let body = cylinder(&mut graph)?;
     for (thickness, wanted) in [
         (0.0, Requirement::Positive),

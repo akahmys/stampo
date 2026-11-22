@@ -21,7 +21,7 @@ use stampino_param::primitives::{cone, cuboid, sphere, torus};
 use stampino_param::{
     CircularPattern, Curve, Cylinder, Difference, Extrusion, Graph, GraphError, Intersection, Law,
     LinearPattern, MeridionalMap, Node, NodeId, OnMap, Profile, Revolution, Ruled, Scroll,
-    Template, Thickening, Transform, Union, Value, instantiate,
+    Template, Thickening, Transform, Union, Value, canonical, instantiate, read,
 };
 
 /// m′ from ρ = 1.5 to 6 on a disc: ln 4.
@@ -51,7 +51,7 @@ const SCROLL_MESH_TOLERANCE: f64 = 0.1;
 /// The surface between θ = k·m′ on the discs z = 0 and 3, ρ from 1.5 to 6, thickened by
 /// `law`: the root, and the surface's node.
 fn blade(k: f64, law: Law) -> (Graph, NodeId, NodeId) {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let (root, surface) = add_blade(&mut graph, k, law);
     (graph, root, surface)
 }
@@ -222,7 +222,7 @@ fn holes(mesh: &Mesh) -> (usize, usize) {
 #[test]
 fn a_plate_is_a_closed_solid_of_its_volume() {
     let (graph, root, _) = plate();
-    let brep = brep(&graph, root, Unit::Millimetre).unwrap();
+    let brep = brep(&graph, root).unwrap();
     assert_eq!(brep.bodies().len(), 1);
     let shell = solid(&brep, 0);
     assert_eq!(shell.len(), 42);
@@ -238,7 +238,7 @@ fn a_plate_is_a_closed_solid_of_its_volume() {
 fn a_blade_s_faces_lie_on_its_zero_set() {
     let law = Law::linear(0.4, 1.2);
     let (graph, root, surface) = blade(0.7, law.clone());
-    let brep = brep(&graph, root, Unit::Millimetre).unwrap();
+    let brep = brep(&graph, root).unwrap();
     let shell = solid(&brep, 0);
     assert_eq!(holes(&mesh(shell)), (0, 0), "the triangulation is open or turned over");
     let worst = farthest(shell, &RuledSurface::of(&graph, surface).unwrap(), &law);
@@ -267,7 +267,7 @@ fn farthest(shell: Solid<'_>, ruled: &RuledSurface<'_>, law: &Law) -> f64 {
 /// θ = `phase` + k·m′ on the disc z = 3, ρ from `inner` to 4·`inner`, so that both paths
 /// span m′ from 0 to ln 4, thickened from 0.4 to 1.2: the root, and the surface's node.
 fn skewed_blade(k: f64, inner: f64, phase: f64) -> (Graph, NodeId, NodeId) {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let mut paths = Vec::new();
     for (z, rho, theta) in [(0.0, 1.5, 0.0), (3.0, inner, phase)] {
         let line = vec![[0.0, theta], [LENGTH, theta + k * LENGTH]];
@@ -307,7 +307,7 @@ fn a_skewed_blade_s_faces_lie_on_its_zero_set() {
         let (graph, root, surface) = skewed_blade(k, inner, phase);
         let ruled = RuledSurface::of(&graph, surface).unwrap();
         assert!(skew(&ruled) > 0.3, "the blade {k}, {inner}, {phase} is not skewed");
-        let brep = brep(&graph, root, Unit::Millimetre).unwrap();
+        let brep = brep(&graph, root).unwrap();
         let shell = solid(&brep, 0);
         assert_eq!(holes(&mesh(shell)), (0, 0), "the triangulation is open or turned over");
         let worst = farthest(shell, &ruled, &Law::linear(0.4, 1.2));
@@ -325,8 +325,13 @@ fn vertices(brep: &Brep) -> Vec<[f64; 3]> {
 #[test]
 fn the_unit_scales_the_solid() {
     let (graph, root, _) = plate();
-    let mm = vertices(&brep(&graph, root, Unit::Millimetre).unwrap());
-    let inch = vertices(&brep(&graph, root, Unit::Inch).unwrap());
+    let mm = vertices(&brep(&graph, root).unwrap());
+    // The same graph in inches: its canonical form with its unit written as inches.
+    let text = String::from_utf8(canonical(&graph, root).unwrap()).unwrap();
+    assert_eq!(text.matches(r#""unit":"mm""#).count(), 1, "the unit written once");
+    let (inches, root) = read(text.replace(r#""unit":"mm""#, r#""unit":"in""#).as_bytes()).unwrap();
+    assert_eq!(inches.unit(), Unit::Inch);
+    let inch = vertices(&brep(&inches, root).unwrap());
     assert_eq!(mm.len(), inch.len());
     for (a, b) in mm.iter().zip(&inch) {
         for (x, y) in a.iter().zip(b) {
@@ -340,8 +345,8 @@ fn the_unit_scales_the_solid() {
 #[test]
 fn the_same_graph_gives_the_same_bytes() {
     let (graph, root, _) = plate();
-    let first = brep(&graph, root, Unit::Millimetre).unwrap();
-    let second = brep(&graph, root, Unit::Millimetre).unwrap();
+    let first = brep(&graph, root).unwrap();
+    let second = brep(&graph, root).unwrap();
     let text = first.step().unwrap();
     assert_eq!(text, second.step().unwrap());
     let hash: String = stampino_param::graph_hash(&graph, root)
@@ -361,7 +366,7 @@ fn the_same_graph_gives_the_same_bytes() {
 #[test]
 fn faces_are_named_in_order() {
     let (graph, root, _) = plate();
-    let text = brep(&graph, root, Unit::Millimetre).unwrap().step().unwrap();
+    let text = brep(&graph, root).unwrap().step().unwrap();
     let names: Vec<&str> = text
         .split("ADVANCED_FACE('")
         .skip(1)
@@ -398,9 +403,9 @@ fn add_difference(graph: &mut Graph) -> NodeId {
 /// A node not built as a B-rep yet is refused, named.
 #[test]
 fn other_nodes_are_refused_by_name() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let difference = add_difference(&mut graph);
-    let refused = brep(&graph, difference, Unit::Millimetre).unwrap_err();
+    let refused = brep(&graph, difference).unwrap_err();
     assert_eq!(refused, BrepError::Unsupported { node: difference });
 }
 
@@ -408,17 +413,17 @@ fn other_nodes_are_refused_by_name() {
 /// difference or the intersection, though a transform of the same cylinder alone is built.
 #[test]
 fn a_transform_cut_from_or_kept_in_is_refused() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let outer = graph.add(Node::Cylinder(Cylinder::new(2.0, 0.0, 2.0))).unwrap();
     let inner = graph.add(Node::Cylinder(Cylinder::new(1.0, -1.0, 3.0))).unwrap();
     let moved = Transform::new(inner).moved([0.5, 0.0, 0.0]);
     let moved = graph.add(Node::Transform(moved)).unwrap();
-    brep(&graph, moved, Unit::Millimetre).unwrap_or_else(|e| panic!("refused: {e}"));
+    brep(&graph, moved).unwrap_or_else(|e| panic!("refused: {e}"));
     let difference = graph.add(Node::Difference(Difference::new(outer, moved))).unwrap();
-    let refused = brep(&graph, difference, Unit::Millimetre).unwrap_err();
+    let refused = brep(&graph, difference).unwrap_err();
     assert_eq!(refused, BrepError::Unsupported { node: difference }, "the difference");
     let common = graph.add(Node::Intersection(Intersection::new(moved, outer))).unwrap();
-    let refused = brep(&graph, common, Unit::Millimetre).unwrap_err();
+    let refused = brep(&graph, common).unwrap_err();
     assert_eq!(refused, BrepError::Unsupported { node: common }, "the intersection");
 }
 
@@ -443,9 +448,9 @@ fn signed_volume(mesh: &Mesh) -> f64 {
 /// not show: a solid turned inside out is closed too.
 #[test]
 fn a_cylinder_is_its_radius_and_height() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Centimetre);
     let cylinder = graph.add(Node::Cylinder(Cylinder::new(0.16, -0.1, 0.4))).unwrap();
-    let brep = brep(&graph, cylinder, Unit::Centimetre).unwrap();
+    let brep = brep(&graph, cylinder).unwrap();
     assert_eq!(brep.bodies().len(), 1);
     let names = ["bottom", "side", "top"].map(|f| format!("cylinder{cylinder}:{f}"));
     assert_eq!(brep.face_names(), names);
@@ -465,22 +470,21 @@ fn a_cylinder_is_its_radius_and_height() {
     assert!((found - exact).abs() < 0.01 * exact, "volume {found}, exactly {exact}");
 }
 
-/// The solid `root` of `graph`, in `unit`, is one closed solid of `count` faces, named by the
+/// The solid `root` of `graph`, in its unit, is one closed solid of `count` faces, named by the
 /// SDF's faces `faces` of the shape, each at least once (ADR-0038): its triangulation,
 /// closed and not turned over, checked first, before the count.
-fn one_solid(graph: &Graph, root: NodeId, unit: Unit, (count, faces): (usize, &[String])) -> Mesh {
-    one_solid_at(graph, root, unit, (count, faces), MESH_TOLERANCE)
+fn one_solid(graph: &Graph, root: NodeId, (count, faces): (usize, &[String])) -> Mesh {
+    one_solid_at(graph, root, (count, faces), MESH_TOLERANCE)
 }
 
 /// [`one_solid`], its triangulation at `tolerance`.
 fn one_solid_at(
     graph: &Graph,
     root: NodeId,
-    unit: Unit,
     (count, faces): (usize, &[String]),
     tolerance: f64,
 ) -> Mesh {
-    let brep = brep(graph, root, unit).unwrap_or_else(|e| panic!("refused: {e}"));
+    let brep = brep(graph, root).unwrap_or_else(|e| panic!("refused: {e}"));
     assert_eq!(brep.bodies().len(), 1);
     let mesh = mesh_at(solid(&brep, 0), tolerance);
     assert_eq!(holes(&mesh), (0, 0), "the triangulation is open or turned over");
@@ -531,9 +535,9 @@ fn an_extrusion_is_its_polygon_and_height() {
         if clockwise {
             ell.reverse();
         }
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Centimetre);
         let root = graph.add(Node::Extrusion(Extrusion::new(ell, 0.1, 0.4))).unwrap();
-        let mesh = one_solid(&graph, root, Unit::Centimetre, (8, &sided(6, BOTTOM_TOP)));
+        let mesh = one_solid(&graph, root, (8, &sided(6, BOTTOM_TOP)));
         let points = mesh.positions();
         let near = |a: f64, b: f64| (a - b).abs() < 1e-12;
         for p in points {
@@ -583,9 +587,9 @@ fn off_plane([a, b, c]: [[f64; 3]; 3], q: [f64; 3]) -> f64 {
 /// z = 1, its top z = 4, and its side k the plane through its edge k's ends.
 #[test]
 fn an_extrusion_s_faces_are_bottom_sides_top_in_order() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let root = graph.add(Node::Extrusion(Extrusion::new(ELL.to_vec(), 1.0, 4.0))).unwrap();
-    let brep = brep(&graph, root, Unit::Millimetre).unwrap();
+    let brep = brep(&graph, root).unwrap();
     let wanted: Vec<String> = std::iter::once("bottom".to_owned())
         .chain((0..6).map(|k| format!("side {k}")))
         .chain(["top".to_owned()])
@@ -620,9 +624,9 @@ fn a_revolution_clear_of_the_axis_is_a_ring() {
         if clockwise {
             square.reverse();
         }
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let root = graph.add(Node::Revolution(Revolution::new(square))).unwrap();
-        let mesh = one_solid(&graph, root, Unit::Millimetre, (4, &edges(0..4)));
+        let mesh = one_solid(&graph, root, (4, &edges(0..4)));
         for p in mesh.positions() {
             let rho = p.x.hypot(p.y);
             assert!((2.0 - 1e-9..=3.0 + 1e-9).contains(&rho), "{p:?} lies outside its radii");
@@ -646,9 +650,9 @@ fn a_revolution_along_the_axis_is_capped() {
         if clockwise {
             profile.reverse();
         }
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let root = graph.add(Node::Revolution(Revolution::new(profile))).unwrap();
-        let mesh = one_solid(&graph, root, Unit::Millimetre, (5, &edges(0..5)));
+        let mesh = one_solid(&graph, root, (5, &edges(0..5)));
         for p in mesh.positions() {
             assert!(p.x.hypot(p.y) <= 40.0 + 1e-9, "{p:?} lies outside its radius");
             assert!((-3.0 - 1e-12..=6.0 + 1e-12).contains(&p.z), "{p:?} lies past the ends");
@@ -678,22 +682,22 @@ fn a_revolution_leaving_the_axis_at_an_apex_is_a_cone() {
             if clockwise {
                 profile.reverse();
             }
-            let mut graph = Graph::new();
+            let mut graph = Graph::new(Unit::Millimetre);
             let root = graph.add(Node::Revolution(Revolution::new(profile))).unwrap();
-            let built = brep(&graph, root, Unit::Millimetre).unwrap();
+            let built = brep(&graph, root).unwrap();
             let report = check(built.model(), built.bodies()[0], Level::Full);
             assert!(report.is_ok(), "the full check finds {report}");
-            let mesh = one_solid(&graph, root, Unit::Millimetre, (2, &edges(0..2)));
+            let mesh = one_solid(&graph, root, (2, &edges(0..2)));
             let found = signed_volume(&mesh);
             assert!(found > 0.0, "volume {found}: the solid is turned inside out");
             assert!((found - exact).abs() < 0.01 * exact, "volume {found}, exactly {exact}");
         }
     }
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let cone = Revolution::new(vec![[0.0, 0.0], [10.0, 0.0], [0.0, 10.0]]);
     let cone = graph.add(Node::Revolution(cone)).unwrap();
     let pattern = graph.add(Node::CircularPattern(CircularPattern::new(cone, 3))).unwrap();
-    let built = brep(&graph, pattern, Unit::Millimetre).unwrap();
+    let built = brep(&graph, pattern).unwrap();
     assert_eq!(built.bodies().len(), 3, "a solid for each copy");
     for &body in built.bodies() {
         let report = check(built.model(), body, Level::Full);
@@ -708,10 +712,10 @@ fn a_revolution_leaving_the_axis_at_an_apex_is_a_cone() {
 /// The refusal is compared whole, so that one built instead fails at the comparison too.
 #[test]
 fn a_profile_with_no_b_rep_is_refused_by_name() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let mut refused = |node: Node| {
         let root = graph.add(node).unwrap();
-        (root, brep(&graph, root, Unit::Millimetre).err())
+        (root, brep(&graph, root).err())
     };
     let profile = |node, problem| Some(BrepError::Profile { node, problem });
     let pinched = vec![[0.0, 0.0], [1.0, -1.0], [1.0, 1.0]];
@@ -764,11 +768,11 @@ fn add_circle(graph: &mut Graph, centre: [f64; 2], radius: f64, clockwise: bool)
 #[test]
 fn a_curve_s_extrusion_is_its_curve_and_height() {
     for clockwise in [false, true] {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Centimetre);
         let circle = add_circle(&mut graph, [0.0, 0.0], 0.16, clockwise);
         let extrusion = Extrusion::of(Profile::Curve(circle), 0.1, 0.4);
         let root = graph.add(Node::Extrusion(extrusion)).unwrap();
-        let mesh = one_solid(&graph, root, Unit::Centimetre, (6, &sided(4, BOTTOM_TOP)));
+        let mesh = one_solid(&graph, root, (6, &sided(4, BOTTOM_TOP)));
         let points = mesh.positions();
         for p in points {
             assert!(p.x.hypot(p.y) <= 1.6 + 1e-9, "{p:?} lies outside the radius");
@@ -789,10 +793,10 @@ fn a_curve_s_extrusion_is_its_curve_and_height() {
 #[test]
 fn a_curve_s_revolution_is_a_torus() {
     for clockwise in [false, true] {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let circle = add_circle(&mut graph, [3.0, 0.0], 1.0, clockwise);
         let root = graph.add(Node::Revolution(Revolution::of(Profile::Curve(circle)))).unwrap();
-        let mesh = one_solid(&graph, root, Unit::Millimetre, (4, &edges(0..4)));
+        let mesh = one_solid(&graph, root, (4, &edges(0..4)));
         for p in mesh.positions() {
             let tube = (p.x.hypot(p.y) - 3.0).hypot(p.z);
             assert!(tube <= 1.0 + 1e-9, "{p:?} lies outside the tube");
@@ -814,7 +818,7 @@ fn a_curve_s_revolution_is_a_torus() {
 /// the axis turned by arris's surface of revolution, which refuses a curve on the axis.
 #[test]
 fn a_curve_meeting_the_axis_has_its_poles() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let ball = sphere(&mut graph, 5.0).unwrap();
     let points =
         vec![[0.0, 0.0], [4.0, 0.0], [4.0, 6.0], [0.0, 6.0], [0.0, 4.0], [0.0, 2.0], [0.0, 0.0]];
@@ -822,8 +826,8 @@ fn a_curve_meeting_the_axis_has_its_poles() {
     let cubic = graph.add(Node::Curve(Curve::new(3, knots, points, vec![1.0; 7]))).unwrap();
     let bulb = graph.add(Node::Revolution(Revolution::of(Profile::Curve(cubic)))).unwrap();
     for (root, faces, exact) in [(ball, 2, 4.0 * PI * 125.0 / 3.0), (bulb, 1, 1296.0 * PI / 35.0)] {
-        one_solid(&graph, root, Unit::Millimetre, (faces, &edges(0..faces)));
-        let b = brep(&graph, root, Unit::Millimetre).unwrap();
+        one_solid(&graph, root, (faces, &edges(0..faces)));
+        let b = brep(&graph, root).unwrap();
         let found = volume(solid(&b, 0));
         assert!((found - exact).abs() < 1e-8 * exact, "volume {found}, exactly {exact}");
     }
@@ -835,13 +839,13 @@ fn a_curve_meeting_the_axis_has_its_poles() {
 /// 10⁻⁴: at 0.01 arris's triangulation of its side was 1.5 % under (2026-10-31).
 #[test]
 fn a_curve_of_one_span_is_one_closed_edge() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let knots = vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0];
     let points = vec![[0.0, 0.0], [3.0, 0.0], [0.0, 3.0], [0.0, 0.0]];
     let curve = graph.add(Node::Curve(Curve::new(3, knots, points, vec![1.0; 4]))).unwrap();
     let extrusion = Extrusion::of(Profile::Curve(curve), 0.0, 1.0);
     let root = graph.add(Node::Extrusion(extrusion)).unwrap();
-    let mesh = one_solid_at(&graph, root, Unit::Millimetre, (3, &sided(1, BOTTOM_TOP)), 1e-4);
+    let mesh = one_solid_at(&graph, root, (3, &sided(1, BOTTOM_TOP)), 1e-4);
     let found = signed_volume(&mesh);
     assert!(found > 0.0 && (found - 1.35).abs() < 0.01 * 1.35, "volume {found}, exactly 1.35");
 }
@@ -853,13 +857,13 @@ fn a_hub_and_blades_are_written_apart() {
     let (mut graph, root, pattern) = pattern();
     let hub = graph.add(Node::Cylinder(Cylinder::new(1.6, -1.0, 4.0))).unwrap();
     let union = graph.add(Node::Union(Union::new(vec![hub, pattern]))).unwrap();
-    let joined = brep(&graph, union, Unit::Millimetre).unwrap();
+    let joined = brep(&graph, union).unwrap();
     assert_eq!(joined.bodies().len(), 4);
     let mut names: Vec<String> =
         (0..3).flat_map(|j| thickening_faces(&format!("copy {j} of {pattern}/"), root)).collect();
     names.extend(["bottom", "side", "top"].map(|f| format!("cylinder{hub}:{f}")));
     assert_eq!(joined.face_names(), names);
-    let alone = brep(&graph, hub, Unit::Millimetre).unwrap();
+    let alone = brep(&graph, hub).unwrap();
     let bits = |s: Solid<'_>| points(s).iter().map(|p| p.map(f64::to_bits)).collect::<Vec<_>>();
     assert_eq!(bits(solid(&alone, 0)), bits(solid(&joined, 3)), "the hub, unturned");
 }
@@ -875,7 +879,7 @@ fn a_hub_and_blades_are_written_apart() {
 #[test]
 fn the_step_text_is_an_exchange_structure() {
     let (graph, root, _) = plate();
-    let text = brep(&graph, root, Unit::Millimetre).unwrap().step().unwrap();
+    let text = brep(&graph, root).unwrap().step().unwrap();
     let lines: Vec<&str> = text.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
     assert_eq!(lines.first(), Some(&"ISO-10303-21;"));
     assert_eq!(lines.last(), Some(&"END-ISO-10303-21;"));
@@ -976,8 +980,8 @@ fn pattern() -> (Graph, NodeId, NodeId) {
 #[test]
 fn a_pattern_turns_its_copies() {
     let (graph, root, pattern) = pattern();
-    let alone = brep(&graph, root, Unit::Millimetre).unwrap();
-    let copies = brep(&graph, pattern, Unit::Millimetre).unwrap();
+    let alone = brep(&graph, root).unwrap();
+    let copies = brep(&graph, pattern).unwrap();
     assert_eq!(copies.bodies().len(), 3);
     let names: Vec<String> =
         (0..3).flat_map(|j| thickening_faces(&format!("copy {j} of {pattern}/"), root)).collect();
@@ -1003,9 +1007,9 @@ fn a_pattern_turns_its_copies() {
 fn nested_patterns_add_their_angles() {
     let (mut graph, root, inner) = pattern();
     let outer = graph.add(Node::CircularPattern(CircularPattern::new(inner, 2))).unwrap();
-    let alone = brep(&graph, root, Unit::Millimetre).unwrap();
+    let alone = brep(&graph, root).unwrap();
     let base = points(solid(&alone, 0));
-    let copies = brep(&graph, outer, Unit::Millimetre).unwrap();
+    let copies = brep(&graph, outer).unwrap();
     let mut angles: Vec<f64> = (0..2)
         .flat_map(|m| {
             (0..3).map(move |k| stampino::copy_angle(stampino::copy_angle(0.0, m, 2), k, 3))
@@ -1026,10 +1030,10 @@ fn a_union_writes_its_operands_apart() {
     let (mut graph, first, _) = blade(0.7, Law::linear(0.4, 1.2));
     let (second, _) = add_blade(&mut graph, -0.3, Law::constant(1.0));
     let union = graph.add(Node::Union(Union::new(vec![second, first, second]))).unwrap();
-    let both = brep(&graph, union, Unit::Millimetre).unwrap();
+    let both = brep(&graph, union).unwrap();
     assert_eq!(both.bodies().len(), 2);
     for (each, node) in solids(&both).into_iter().zip([first, second]) {
-        let alone = brep(&graph, node, Unit::Millimetre).unwrap();
+        let alone = brep(&graph, node).unwrap();
         let bits = |s: Solid<'_>| points(s).iter().map(|p| p.map(f64::to_bits)).collect::<Vec<_>>();
         assert_eq!(bits(solid(&alone, 0)), bits(each), "node {node}'s solid, unturned");
     }
@@ -1070,7 +1074,7 @@ fn references(record: &str) -> Vec<u64> {
 #[test]
 fn each_name_is_its_face_s() {
     let (graph, _, pattern) = pattern();
-    let copies = brep(&graph, pattern, Unit::Millimetre).unwrap();
+    let copies = brep(&graph, pattern).unwrap();
     let data = instances(&copies.step().unwrap());
     let mut named = 0;
     for record in data.values() {
@@ -1104,7 +1108,7 @@ fn each_name_is_its_face_s() {
 fn a_pattern_of_too_many_copies_is_refused() {
     let (mut graph, root, _) = blade(0.7, Law::constant(1.0));
     let pattern = graph.add(Node::CircularPattern(CircularPattern::new(root, 1025))).unwrap();
-    let refused = brep(&graph, pattern, Unit::Millimetre).unwrap_err();
+    let refused = brep(&graph, pattern).unwrap_err();
     assert_eq!(refused, BrepError::TooMany { node: pattern, limit: 1024 });
 }
 
@@ -1115,11 +1119,11 @@ fn a_pattern_of_too_many_copies_is_refused() {
 /// faces the outer's bottom, side and top, each cut, and the inner's side, by their names.
 #[test]
 fn a_cylinder_less_a_narrower_one_is_a_tube() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let outer = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0))).unwrap();
     let inner = graph.add(Node::Cylinder(Cylinder::new(0.5, -1.0, 3.0))).unwrap();
     let tube = graph.add(Node::Difference(Difference::new(outer, inner))).unwrap();
-    let brep = brep(&graph, tube, Unit::Millimetre).unwrap();
+    let brep = brep(&graph, tube).unwrap();
     assert_eq!(brep.bodies().len(), 1);
     let mesh = mesh_at(solid(&brep, 0), MESH_TOLERANCE);
     assert_eq!(holes(&mesh), (0, 0), "the triangulation is open or turned over");
@@ -1139,7 +1143,7 @@ fn a_cylinder_less_a_narrower_one_is_a_tube() {
 /// the slot's faces among them, and of a volume under the tube's by less than the slot's.
 #[test]
 fn a_difference_nests_and_is_copied() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let outer = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0))).unwrap();
     let inner = graph.add(Node::Cylinder(Cylinder::new(0.5, -1.0, 3.0))).unwrap();
     let tube = graph.add(Node::Difference(Difference::new(outer, inner))).unwrap();
@@ -1147,7 +1151,7 @@ fn a_difference_nests_and_is_copied() {
     let slot = graph.add(Node::Extrusion(Extrusion::new(square, 0.5, 1.5))).unwrap();
     let cut = graph.add(Node::Difference(Difference::new(tube, slot))).unwrap();
     let copies = graph.add(Node::CircularPattern(CircularPattern::new(cut, 3))).unwrap();
-    let brep = brep(&graph, copies, Unit::Millimetre).unwrap();
+    let brep = brep(&graph, copies).unwrap();
     assert_eq!(brep.bodies().len(), 3);
     let (tube_volume, slot_volume) = (PI * 0.75 * 2.0, 0.5 * 0.2 * 1.0);
     let mut start = 0;
@@ -1173,9 +1177,9 @@ fn a_difference_nests_and_is_copied() {
 /// (ARCHITECTURE.md §6); arris refuses to fuse one body alone.
 #[test]
 fn one_solid_fused_is_kept_as_it_is() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let low = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 1.0))).unwrap();
-    let one = brep(&graph, low, Unit::Millimetre).unwrap();
+    let one = brep(&graph, low).unwrap();
     let kept = one.fused().unwrap_or_else(|e| panic!("one solid refused: {e}"));
     assert_eq!(kept.face_names(), one.face_names(), "one solid's names");
     assert!(kept.step().unwrap() == one.step().unwrap(), "one solid's STEP differs");
@@ -1188,11 +1192,11 @@ fn one_solid_fused_is_kept_as_it_is() {
 /// narrower's bottom lies inside the wider.
 #[test]
 fn two_cylinders_fused_are_one_solid() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let wider = graph.add(Node::Cylinder(Cylinder::new(2.0, 0.0, 1.0))).unwrap();
     let narrower = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.5, 2.0))).unwrap();
     let union = graph.add(Node::Union(Union::new(vec![wider, narrower]))).unwrap();
-    let apart = brep(&graph, union, Unit::Millimetre).unwrap();
+    let apart = brep(&graph, union).unwrap();
     assert_eq!(apart.bodies().len(), 2);
     let fused = apart.fused().unwrap();
     assert_eq!(fused.bodies().len(), 1, "fused bodies");
@@ -1216,13 +1220,13 @@ fn two_cylinders_fused_are_one_solid() {
 /// for the triangulation; its faces named for the cylinder's and each copy's.
 #[test]
 fn a_hub_and_a_pattern_fused_are_one_solid() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let hub = graph.add(Node::Cylinder(Cylinder::new(2.0, 0.0, 1.0))).unwrap();
     let bar = vec![[1.0, -0.25], [3.0, -0.25], [3.0, 0.25], [1.0, 0.25]];
     let bar = graph.add(Node::Extrusion(Extrusion::new(bar, 0.2, 0.8))).unwrap();
     let bars = graph.add(Node::CircularPattern(CircularPattern::new(bar, 4))).unwrap();
     let union = graph.add(Node::Union(Union::new(vec![hub, bars]))).unwrap();
-    let fused = brep(&graph, union, Unit::Millimetre).unwrap().fused().unwrap();
+    let fused = brep(&graph, union).unwrap().fused().unwrap();
     assert_eq!(fused.bodies().len(), 1, "fused bodies");
     let mesh = mesh_at(solid(&fused, 0), MESH_TOLERANCE);
     assert_eq!(holes(&mesh), (0, 0), "the triangulation is open or turned over");
@@ -1245,11 +1249,11 @@ fn a_hub_and_a_pattern_fused_are_one_solid() {
 /// root, past 300.
 #[test]
 fn a_b_rep_past_its_faces_to_fuse_is_refused() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let cell = vec![[10.0, -0.1], [10.5, -0.1], [10.5, 0.1], [10.0, 0.1]];
     let cell = graph.add(Node::Extrusion(Extrusion::new(cell, 0.0, 1.0))).unwrap();
     let cells = graph.add(Node::CircularPattern(CircularPattern::new(cell, 51))).unwrap();
-    let apart = brep(&graph, cells, Unit::Millimetre).unwrap();
+    let apart = brep(&graph, cells).unwrap();
     assert_eq!(apart.face_names().len(), 306);
     let refused = apart.fused().err();
     let limit = BrepError::TooManyToFuse { node: cells, limit: 300 };
@@ -1260,12 +1264,12 @@ fn a_b_rep_past_its_faces_to_fuse_is_refused() {
 /// built, named, its shapes' faces past 200.
 #[test]
 fn a_difference_past_its_faces_is_refused() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let laws = || [Law::linear(46.0, 54.0), Law::linear(7.0, 12.0)];
     let outer = add_scroll(&mut graph, Profile::Polygon(gon(100, false)), laws(), PI);
     let inner = add_scroll(&mut graph, Profile::Polygon(gon(100, false)), laws(), PI);
     let cut = graph.add(Node::Difference(Difference::new(outer, inner))).unwrap();
-    let refused = brep(&graph, cut, Unit::Millimetre).err();
+    let refused = brep(&graph, cut).err();
     assert_eq!(refused, Some(BrepError::TooManyToCut { node: cut, limit: 200 }));
 }
 
@@ -1273,7 +1277,7 @@ fn a_difference_past_its_faces_is_refused() {
 /// and past it together: refused before any is cut, by the third, the last counted.
 #[test]
 fn differences_past_the_faces_together_are_refused() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let laws = || [Law::linear(46.0, 54.0), Law::linear(7.0, 12.0)];
     let mut cuts = Vec::new();
     for _ in 0..3 {
@@ -1282,7 +1286,7 @@ fn differences_past_the_faces_together_are_refused() {
         cuts.push(graph.add(Node::Difference(Difference::new(outer, inner))).unwrap());
     }
     let union = graph.add(Node::Union(Union::new(cuts.clone()))).unwrap();
-    let refused = brep(&graph, union, Unit::Millimetre).err();
+    let refused = brep(&graph, union).err();
     assert_eq!(refused, Some(BrepError::TooManyToCut { node: cuts[2], limit: 200 }));
 }
 
@@ -1294,12 +1298,12 @@ fn differences_past_the_faces_together_are_refused() {
 /// cube less the cylinder, 1000 − 90π, lies 154 % above.
 #[test]
 fn a_cube_and_a_cylinder_through_it_have_a_cylinder_in_common() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let square = vec![[-5.0, -5.0], [5.0, -5.0], [5.0, 5.0], [-5.0, 5.0]];
     let cube = graph.add(Node::Extrusion(Extrusion::new(square, -5.0, 5.0))).unwrap();
     let cylinder = graph.add(Node::Cylinder(Cylinder::new(3.0, -10.0, 10.0))).unwrap();
     let common = graph.add(Node::Intersection(Intersection::new(cube, cylinder))).unwrap();
-    let brep = brep(&graph, common, Unit::Millimetre).unwrap();
+    let brep = brep(&graph, common).unwrap();
     assert_eq!(brep.bodies().len(), 1);
     let mesh = mesh_at(solid(&brep, 0), MESH_TOLERANCE);
     assert_eq!(holes(&mesh), (0, 0), "the triangulation is open or turned over");
@@ -1318,7 +1322,7 @@ fn a_cube_and_a_cylinder_through_it_have_a_cylinder_in_common() {
 /// 52, they are made, two solids.
 #[test]
 fn intersections_and_differences_are_counted_apart() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let prism = graph.add(Node::Extrusion(Extrusion::new(gon(48, false), 0.0, 1.0))).unwrap();
     let hole = graph.add(Node::Cylinder(Cylinder::new(0.5, -1.0, 2.0))).unwrap();
     let cut = graph.add(Node::Difference(Difference::new(prism, hole))).unwrap();
@@ -1326,7 +1330,7 @@ fn intersections_and_differences_are_counted_apart() {
     let high = graph.add(Node::Cylinder(Cylinder::new(0.25, 4.0, 6.0))).unwrap();
     let common = graph.add(Node::Intersection(Intersection::new(low, high))).unwrap();
     let union = graph.add(Node::Union(Union::new(vec![cut, common]))).unwrap();
-    let made = brep(&graph, union, Unit::Millimetre).unwrap_or_else(|e| panic!("refused: {e}"));
+    let made = brep(&graph, union).unwrap_or_else(|e| panic!("refused: {e}"));
     assert_eq!(made.bodies().len(), 2);
 }
 
@@ -1334,11 +1338,11 @@ fn intersections_and_differences_are_counted_apart() {
 /// refusal names the intersection (ADR-0030).
 #[test]
 fn solids_apart_have_no_b_rep_in_common() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let low = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 1.0))).unwrap();
     let high = graph.add(Node::Cylinder(Cylinder::new(1.0, 2.0, 3.0))).unwrap();
     let common = graph.add(Node::Intersection(Intersection::new(low, high))).unwrap();
-    let refused = brep(&graph, common, Unit::Millimetre).err();
+    let refused = brep(&graph, common).err();
     assert!(
         matches!(refused, Some(BrepError::Kernel { node, .. }) if node == common),
         "{refused:?}"
@@ -1350,18 +1354,18 @@ fn solids_apart_have_no_b_rep_in_common() {
 /// intersection, though within the 200 a difference alone may cut.
 #[test]
 fn an_intersection_past_its_faces_is_refused() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let prism = |graph: &mut Graph, z: f64| {
         graph.add(Node::Extrusion(Extrusion::new(gon(25, false), z, z + 1.0))).unwrap()
     };
     let (a, b) = (prism(&mut graph, 0.0), prism(&mut graph, 0.5));
     let common = graph.add(Node::Intersection(Intersection::new(a, b))).unwrap();
-    let refused = brep(&graph, common, Unit::Millimetre).err();
+    let refused = brep(&graph, common).err();
     assert_eq!(refused, Some(BrepError::TooManyToCut { node: common, limit: 52 }));
     let cylinder = graph.add(Node::Cylinder(Cylinder::new(0.5, 0.0, 1.5))).unwrap();
     let narrow = graph.add(Node::Intersection(Intersection::new(a, cylinder))).unwrap();
     let cut = graph.add(Node::Difference(Difference::new(b, narrow))).unwrap();
-    let refused = brep(&graph, cut, Unit::Millimetre).err();
+    let refused = brep(&graph, cut).err();
     assert_eq!(refused, Some(BrepError::TooManyToCut { node: cut, limit: 52 }));
 }
 
@@ -1370,7 +1374,7 @@ fn an_intersection_past_its_faces_is_refused() {
 /// the last counted.
 #[test]
 fn intersections_past_the_faces_together_are_refused() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let mut commons = Vec::new();
     for k in 0..3 {
         let z = f64::from(k) * 3.0;
@@ -1380,7 +1384,7 @@ fn intersections_past_the_faces_together_are_refused() {
         commons.push(graph.add(Node::Intersection(Intersection::new(prism, cylinder))).unwrap());
     }
     let union = graph.add(Node::Union(Union::new(commons.clone()))).unwrap();
-    let refused = brep(&graph, union, Unit::Millimetre).err();
+    let refused = brep(&graph, union).err();
     assert_eq!(refused, Some(BrepError::TooManyToCut { node: commons[2], limit: 52 }));
 }
 
@@ -1391,11 +1395,11 @@ fn intersections_past_the_faces_together_are_refused() {
 /// (2026-11-08), to rounding.
 #[test]
 fn a_transform_turns_and_moves_a_solid() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let c = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0))).unwrap();
     let t = Transform::new(c).turned([1.0, 0.0, 0.0], PI / 2.0).moved([5.0, 0.0, 0.0]);
     let root = graph.add(Node::Transform(t)).unwrap();
-    let made = brep(&graph, root, Unit::Millimetre).unwrap();
+    let made = brep(&graph, root).unwrap();
     assert_eq!(made.bodies().len(), 1);
     let names = ["bottom", "side", "top"].map(|f| format!("moved by {root}/cylinder{c}:{f}"));
     assert_eq!(made.face_names(), names);
@@ -1405,7 +1409,7 @@ fn a_transform_turns_and_moves_a_solid() {
     }
     let mesh = mesh_at(solid(&made, 0), MESH_TOLERANCE);
     assert_eq!(holes(&mesh), (0, 0), "the triangulation is open or turned over");
-    let alone = brep(&graph, c, Unit::Millimetre).unwrap();
+    let alone = brep(&graph, c).unwrap();
     let (found, unplaced) =
         (signed_volume(&mesh), signed_volume(&mesh_at(solid(&alone, 0), MESH_TOLERANCE)));
     assert!(found > 0.0 && (found - unplaced).abs() < 1e-9, "volume {found}, unplaced {unplaced}");
@@ -1415,10 +1419,10 @@ fn a_transform_turns_and_moves_a_solid() {
 /// of volume 16π, its faces named as the cylinder's.
 #[test]
 fn a_scale_builds_the_solid_larger() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let c = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0))).unwrap();
     let root = graph.add(Node::Transform(Transform::new(c).scaled(2.0))).unwrap();
-    let made = brep(&graph, root, Unit::Millimetre).unwrap();
+    let made = brep(&graph, root).unwrap();
     for [x, y, z] in vertices(&made) {
         assert!((x.hypot(y) - 2.0).abs() < 1e-12, "({x}, {y}, {z}) off radius 2");
         assert!(z.abs() < 1e-12 || (z - 4.0).abs() < 1e-12, "({x}, {y}, {z}) off the ends");
@@ -1433,10 +1437,10 @@ fn a_scale_builds_the_solid_larger() {
 /// faces pointing out, every vertex the L's with x negated, each such reached.
 #[test]
 fn a_mirror_reflects_a_solid() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let e = graph.add(Node::Extrusion(Extrusion::new(ELL.to_vec(), 0.0, 1.0))).unwrap();
     let root = graph.add(Node::Transform(Transform::new(e).mirrored([1.0, 0.0, 0.0]))).unwrap();
-    let made = brep(&graph, root, Unit::Millimetre).unwrap();
+    let made = brep(&graph, root).unwrap();
     let found = vertices(&made);
     for [x, y] in ELL {
         for z in [0.0, 1.0] {
@@ -1455,11 +1459,11 @@ fn a_mirror_reflects_a_solid() {
 /// c2 in their order, each one's vertices on its own circles about x = 0, 10 and 20.
 #[test]
 fn a_row_is_its_copies_moved_apart() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let c = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0))).unwrap();
     let row = LinearPattern::new(c, [10.0, 0.0, 0.0], 3.0);
     let root = graph.add(Node::LinearPattern(row)).unwrap();
-    let made = brep(&graph, root, Unit::Millimetre).unwrap();
+    let made = brep(&graph, root).unwrap();
     assert_eq!(made.bodies().len(), 3);
     for k in 0..3_u32 {
         let names =
@@ -1480,9 +1484,9 @@ fn a_row_is_its_copies_moved_apart() {
 /// under, a tube 1 % wider or a radius 1 % longer being 2 % over.
 #[test]
 fn primitives_are_solids_of_their_volumes() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let b = cuboid(&mut graph, [8.0, 6.0, 4.0]).unwrap();
-    let mesh = one_solid(&graph, b, Unit::Millimetre, (6, &sided(4, BOTTOM_TOP)));
+    let mesh = one_solid(&graph, b, (6, &sided(4, BOTTOM_TOP)));
     assert!((signed_volume(&mesh) - 192.0).abs() < 1e-9, "box {}", signed_volume(&mesh));
     let curved = [
         (torus(&mut graph, 6.0, 2.0).unwrap(), 4, 2.0 * PI * PI * 6.0 * 4.0),
@@ -1490,8 +1494,7 @@ fn primitives_are_solids_of_their_volumes() {
         (cone(&mut graph, 4.0, 0.0, 6.0).unwrap(), 2, 32.0 * PI),
     ];
     for (root, faces, exact) in curved {
-        let found =
-            signed_volume(&one_solid(&graph, root, Unit::Millimetre, (faces, &edges(0..faces))));
+        let found = signed_volume(&one_solid(&graph, root, (faces, &edges(0..faces))));
         assert!(found > 0.0 && (found - exact).abs() < 0.01 * exact, "{root}: {found}, {exact}");
     }
 }
@@ -1499,12 +1502,12 @@ fn primitives_are_solids_of_their_volumes() {
 /// One cylinder placed by two transforms is two solids, each named by its transform.
 #[test]
 fn two_transforms_of_one_shape_are_two_copies() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let c = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0))).unwrap();
     let up = graph.add(Node::Transform(Transform::new(c).moved([0.0, 0.0, 5.0]))).unwrap();
     let down = graph.add(Node::Transform(Transform::new(c).moved([0.0, 0.0, -5.0]))).unwrap();
     let root = graph.add(Node::Union(Union::new(vec![up, down]))).unwrap();
-    let made = brep(&graph, root, Unit::Millimetre).unwrap();
+    let made = brep(&graph, root).unwrap();
     assert_eq!(made.bodies().len(), 2);
     let names: BTreeSet<String> = made.face_names().iter().cloned().collect();
     let expected: BTreeSet<String> = [up, down]
@@ -1519,7 +1522,7 @@ fn patterns_passing_the_limit_together_are_refused() {
     let (mut graph, root, _) = blade(0.7, Law::constant(1.0));
     let inner = graph.add(Node::CircularPattern(CircularPattern::new(root, 513))).unwrap();
     let outer = graph.add(Node::CircularPattern(CircularPattern::new(inner, 2))).unwrap();
-    let refused = brep(&graph, outer, Unit::Millimetre).unwrap_err();
+    let refused = brep(&graph, outer).unwrap_err();
     assert_eq!(refused, BrepError::TooMany { node: inner, limit: 1024 });
 }
 
@@ -1530,18 +1533,18 @@ fn patterns_passing_the_limit_together_are_refused() {
 /// once, the copies held 2.40 GB and 2.48 GB (2026-11-04).
 #[test]
 fn many_copies_are_refused_holding_little() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let triangle = vec![[1.0, 0.0], [0.0, 1.0], [-1.0, 0.0]];
     let prism = graph.add(Node::Extrusion(Extrusion::new(triangle, 0.0, 1.0))).unwrap();
     let wide = graph.add(Node::CircularPattern(CircularPattern::new(prism, 100_000_000))).unwrap();
-    let refused = brep(&graph, wide, Unit::Millimetre).unwrap_err();
+    let refused = brep(&graph, wide).unwrap_err();
     assert_eq!(refused, BrepError::TooMany { node: wide, limit: 1024 });
     let innermost = graph.add(Node::CircularPattern(CircularPattern::new(prism, 1024))).unwrap();
     let mut deep = innermost;
     for _ in 1..99_998 {
         deep = graph.add(Node::CircularPattern(CircularPattern::new(deep, 1024))).unwrap();
     }
-    let refused = brep(&graph, deep, Unit::Millimetre).unwrap_err();
+    let refused = brep(&graph, deep).unwrap_err();
     assert_eq!(refused, BrepError::TooMany { node: innermost, limit: 1024 });
 }
 
@@ -1551,7 +1554,7 @@ fn an_unsupported_operand_is_refused_by_name() {
     let (mut graph, root, _) = blade(0.7, Law::constant(1.0));
     let difference = add_difference(&mut graph);
     let union = graph.add(Node::Union(Union::new(vec![root, difference]))).unwrap();
-    let refused = brep(&graph, union, Unit::Millimetre).unwrap_err();
+    let refused = brep(&graph, union).unwrap_err();
     assert_eq!(refused, BrepError::Unsupported { node: difference });
 }
 
@@ -1568,6 +1571,10 @@ impl Template for BladeRow {
 
     fn parameters(&self) -> Vec<(String, f64)> {
         vec![("n".to_owned(), 3.0)]
+    }
+
+    fn unit(&self) -> Unit {
+        Unit::Millimetre
     }
 
     fn build(&self, graph: &mut Graph, parameters: &[NodeId]) -> Result<NodeId, GraphError> {
@@ -1612,11 +1619,11 @@ fn bits(brep: &Brep) -> Vec<Vec<[u64; 3]>> {
 /// its file named by its own graph hash.
 #[test]
 fn a_composite_is_its_root() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let composite = instantiate(&mut graph, &BladeRow { hub: false }, &[]).unwrap();
     let (root, _) = inside(&graph, composite);
-    let whole = brep(&graph, composite, Unit::Millimetre).unwrap();
-    let alone = brep(&graph, root, Unit::Millimetre).unwrap();
+    let whole = brep(&graph, composite).unwrap();
+    let alone = brep(&graph, root).unwrap();
     assert_eq!(whole.bodies().len(), 3);
     assert_eq!(bits(&whole), bits(&alone), "the composite's solids are its root's");
     let Node::Composite(c) = graph.get(composite).unwrap() else { panic!("no composite") };
@@ -1631,9 +1638,9 @@ fn a_composite_is_its_root() {
 /// A parameter given to a composite reaches its solids: five copies for n = 5.
 #[test]
 fn a_composite_s_parameters_reach_its_solids() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let composite = instantiate(&mut graph, &BladeRow { hub: false }, &[("n", 5.0)]).unwrap();
-    let solids = brep(&graph, composite, Unit::Millimetre).unwrap().bodies().len();
+    let solids = brep(&graph, composite).unwrap().bodies().len();
     assert_eq!(solids, 5, "n = 5 gives {solids} solids");
 }
 
@@ -1642,13 +1649,13 @@ fn a_composite_s_parameters_reach_its_solids() {
 /// one left unturned.
 #[test]
 fn a_composite_turns_with_its_pattern() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let composite = instantiate(&mut graph, &BladeRow { hub: false }, &[]).unwrap();
     let (_, blade) = inside(&graph, composite);
     let pair = graph.add(Node::CircularPattern(CircularPattern::new(composite, 2))).unwrap();
-    let alone = brep(&graph, blade, Unit::Millimetre).unwrap();
+    let alone = brep(&graph, blade).unwrap();
     let base = points(solid(&alone, 0));
-    let copies = brep(&graph, pair, Unit::Millimetre).unwrap();
+    let copies = brep(&graph, pair).unwrap();
     let mut angles: Vec<f64> = (0..2)
         .flat_map(|m| {
             (0..3).map(move |k| stampino::copy_angle(stampino::copy_angle(0.0, m, 2), k, 3))
@@ -1666,10 +1673,10 @@ fn a_composite_turns_with_its_pattern() {
 /// composite's.
 #[test]
 fn a_composite_s_unsupported_node_is_refused_by_name() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let composite = instantiate(&mut graph, &BladeRow { hub: true }, &[]).unwrap();
     let (_, hub) = inside(&graph, composite);
-    let refused = brep(&graph, composite, Unit::Millimetre).unwrap_err();
+    let refused = brep(&graph, composite).unwrap_err();
     assert_eq!(refused, BrepError::Unsupported { node: hub });
 }
 
@@ -1710,15 +1717,9 @@ fn add_m1_scroll(graph: &mut Graph, [from, to]: [f64; 2], clockwise: bool) -> No
 #[test]
 fn m1_s_scrolls_are_closed_solids_of_their_volume() {
     for (scale, integral, clockwise) in [([7.0, 12.0], 4680.0, false), ([4.0, 9.0], 2260.0, true)] {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let root = add_m1_scroll(&mut graph, scale, clockwise);
-        let mesh = one_solid_at(
-            &graph,
-            root,
-            Unit::Millimetre,
-            (26, &sided(24, START_END)),
-            SCROLL_MESH_TOLERANCE,
-        );
+        let mesh = one_solid_at(&graph, root, (26, &sided(24, START_END)), SCROLL_MESH_TOLERANCE);
         let exact = 12.0 * (PI / 12.0).sin() * 1.9 * PI * integral;
         let found = signed_volume(&mesh);
         assert!(found > 0.0, "volume {found}: the solid is turned inside out");
@@ -1766,9 +1767,9 @@ fn worst_on_sides(brep: &Brep, profile: &[[f64; 2]], laws: [&Law; 2], range: f64
 /// from the points the sides were fitted through.
 #[test]
 fn a_scroll_s_sides_lie_on_its_zero_set() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let root = add_m1_scroll(&mut graph, [7.0, 12.0], false);
-    let brep = brep(&graph, root, Unit::Millimetre).unwrap();
+    let brep = brep(&graph, root).unwrap();
     let laws = [Law::linear(46.0, 54.0), Law::linear(7.0, 12.0)];
     let worst = worst_on_sides(&brep, &gon(24, false), [&laws[0], &laws[1]], 1.9 * PI);
     assert!(worst < FIT_TOLERANCE, "a side lies {worst} from the zero set");
@@ -1781,19 +1782,13 @@ fn a_scroll_s_sides_lie_on_its_zero_set() {
 fn a_scroll_is_cut_where_its_laws_bend() {
     let centre = Law::new(1, vec![0.0, 0.0, 0.5, 1.0, 1.0], vec![46.0, 52.0, 48.0], vec![1.0; 3]);
     let scale = Law::linear(7.0, 12.0);
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let laws = [centre.clone(), scale.clone()];
     let root = add_scroll(&mut graph, Profile::Polygon(gon(24, false)), laws, 1.9 * PI);
-    let brep = brep(&graph, root, Unit::Millimetre).unwrap();
+    let brep = brep(&graph, root).unwrap();
     let worst = worst_on_sides(&brep, &gon(24, false), [&centre, &scale], 1.9 * PI);
     assert!(worst < FIT_TOLERANCE, "a side lies {worst} from the zero set");
-    one_solid_at(
-        &graph,
-        root,
-        Unit::Millimetre,
-        (50, &sided(24, START_END)),
-        SCROLL_MESH_TOLERANCE,
-    );
+    one_solid_at(&graph, root, (50, &sided(24, START_END)), SCROLL_MESH_TOLERANCE);
 }
 
 /// A scroll's faces come in the order its sides, in the profile's order, then its start and
@@ -1803,10 +1798,10 @@ fn a_scroll_is_cut_where_its_laws_bend() {
 #[test]
 fn a_scroll_s_faces_are_sides_start_end_in_order() {
     let square = [[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]];
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let laws = [Law::constant(10.0), Law::constant(1.0)];
     let root = add_scroll(&mut graph, Profile::Polygon(square.to_vec()), laws, 1.0);
-    let brep = brep(&graph, root, Unit::Millimetre).unwrap();
+    let brep = brep(&graph, root).unwrap();
     let wanted: Vec<String> =
         (0..4).map(|k| format!("side {k}")).chain(["start".to_owned(), "end".to_owned()]).collect();
     assert_eq!(face_kinds(&brep), wanted, "the faces' names in order");
@@ -1839,11 +1834,11 @@ fn a_scroll_s_faces_are_sides_start_end_in_order() {
 #[test]
 fn a_curve_s_scroll_is_its_circle_turned() {
     for clockwise in [false, true] {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let circle = add_circle(&mut graph, [0.0, 0.0], 1.0, clockwise);
         let laws = [Law::constant(10.0), Law::constant(2.0)];
         let root = add_scroll(&mut graph, Profile::Curve(circle), laws, PI);
-        let mesh = one_solid(&graph, root, Unit::Millimetre, (6, &sided(4, START_END)));
+        let mesh = one_solid(&graph, root, (6, &sided(4, START_END)));
         let (found, exact) = (signed_volume(&mesh), PI * 4.0 * 10.0 * PI);
         assert!(found > 0.0, "volume {found}: the solid is turned inside out");
         assert!((found - exact).abs() < 0.01 * exact, "volume {found}, exactly {exact}");
@@ -1856,16 +1851,16 @@ fn a_curve_s_scroll_is_its_circle_turned() {
 /// whose centre moves, M1's outer scroll's laws, ends elsewhere and is refused.
 #[test]
 fn a_full_turn_closes_on_itself_or_is_refused() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let circle = add_circle(&mut graph, [0.0, 0.0], 1.0, false);
     let laws = [Law::constant(10.0), Law::constant(2.0)];
     let root = add_scroll(&mut graph, Profile::Curve(circle), laws, TAU);
-    let mesh = one_solid(&graph, root, Unit::Millimetre, (4, &sided(4, &[])));
+    let mesh = one_solid(&graph, root, (4, &sided(4, &[])));
     let (found, exact) = (signed_volume(&mesh), PI * 4.0 * 10.0 * TAU);
     assert!(found > 0.0 && (found - exact).abs() < 0.01 * exact, "volume {found}, {exact}");
     let laws = [Law::linear(46.0, 54.0), Law::linear(7.0, 12.0)];
     let root = add_scroll(&mut graph, Profile::Polygon(gon(24, false)), laws, TAU);
-    let refused = brep(&graph, root, Unit::Millimetre).err();
+    let refused = brep(&graph, root).err();
     assert_eq!(refused, Some(BrepError::Profile { node: root, problem: ProfileProblem::Seam }));
 }
 
@@ -1878,13 +1873,13 @@ fn a_curve_of_one_span_is_one_side() {
         [[0.0, 0.0], [3.0, 0.0], [0.0, 3.0], [0.0, 0.0]],
         [[0.0, 0.0], [0.0, 3.0], [3.0, 0.0], [0.0, 0.0]],
     ] {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let knots = vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0];
         let curve = Curve::new(3, knots, points.to_vec(), vec![1.0; 4]);
         let curve = graph.add(Node::Curve(curve)).unwrap();
         let laws = [Law::constant(10.0), Law::constant(1.0)];
         let root = add_scroll(&mut graph, Profile::Curve(curve), laws, PI);
-        let mesh = one_solid(&graph, root, Unit::Millimetre, (3, &sided(1, START_END)));
+        let mesh = one_solid(&graph, root, (3, &sided(1, START_END)));
         assert!(signed_volume(&mesh) > 0.0, "the solid is turned inside out");
     }
 }
@@ -1906,11 +1901,11 @@ fn quadratic([a, b, c]: [f64; 3]) -> Law {
 /// 10⁻⁶ mm off it is built.
 #[test]
 fn a_scroll_reaching_the_axis_between_its_points_is_refused() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let mut built = |centre: Law, scale: Law| {
         let root =
             add_scroll(&mut graph, Profile::Polygon(gon(24, false)), [centre, scale], PI / 32.0);
-        (root, brep(&graph, root, Unit::Millimetre).err())
+        (root, brep(&graph, root).err())
     };
     let profile = |node, problem| Some(BrepError::Profile { node, problem });
     let (node, error) = built(quadratic([9.5, -14.5, 25.5]), Law::constant(1.0));
@@ -1931,14 +1926,14 @@ fn a_scroll_reaching_the_axis_between_its_points_is_refused() {
 /// scaled by 25 it reaches 2.5 past, refused.
 #[test]
 fn a_curve_s_scroll_is_checked_at_the_curve() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let points = vec![[1.0, 0.0], [1.0, 1.0], [-1.0, 0.0], [1.0, -1.0], [1.0, 0.0]];
     let knots = vec![0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 3.0, 3.0];
     let curve = graph.add(Node::Curve(Curve::new(2, knots, points, vec![1.0; 5]))).unwrap();
     let mut built = |scale: f64| {
         let laws = [Law::constant(10.0), Law::constant(scale)];
         let root = add_scroll(&mut graph, Profile::Curve(curve), laws, PI);
-        (root, brep(&graph, root, Unit::Millimetre).err())
+        (root, brep(&graph, root).err())
     };
     assert_eq!(built(15.0).1, None);
     let (node, error) = built(25.0);
@@ -1951,10 +1946,10 @@ fn a_curve_s_scroll_is_checked_at_the_curve() {
 /// 10⁻⁷ mm; and one whose curve crosses itself, a figure of eight, naming the curve.
 #[test]
 fn a_scroll_with_no_b_rep_is_refused_by_name() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let mut refused = |profile: Vec<[f64; 2]>, laws: [Law; 2]| {
         let root = add_scroll(&mut graph, Profile::Polygon(profile), laws, PI);
-        (root, brep(&graph, root, Unit::Millimetre).err())
+        (root, brep(&graph, root).err())
     };
     let profile = |node, problem| Some(BrepError::Profile { node, problem });
     let (node, error) = refused(gon(24, false), [Law::constant(1.0), Law::constant(2.0)]);
@@ -1964,7 +1959,7 @@ fn a_scroll_with_no_b_rep_is_refused_by_name() {
     let curve = graph.add(Node::Curve(figure_of_eight())).unwrap();
     let laws = [Law::constant(10.0), Law::constant(1.0)];
     let root = add_scroll(&mut graph, Profile::Curve(curve), laws, PI);
-    let error = brep(&graph, root, Unit::Millimetre).err();
+    let error = brep(&graph, root).err();
     assert_eq!(error, Some(BrepError::Eval(EvalError::Crossing { node: curve })));
 }
 
@@ -1973,15 +1968,15 @@ fn a_scroll_with_no_b_rep_is_refused_by_name() {
 /// extrusion, 65 each.
 #[test]
 fn faces_past_the_limit_are_refused_before_anything_is_built() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let ring = gon(65_537, true).into_iter().map(|[x, y]| [3.0 + x, y]).collect();
     let ring = graph.add(Node::Revolution(Revolution::new(ring))).unwrap();
     let started = std::time::Instant::now();
-    let refused = brep(&graph, ring, Unit::Millimetre).err();
+    let refused = brep(&graph, ring).err();
     assert_eq!(refused, Some(BrepError::TooManyFaces { node: ring, limit: 1 << 16 }));
     let prism = graph.add(Node::Extrusion(Extrusion::new(gon(63, false), 0.0, 1.0))).unwrap();
     let copies = graph.add(Node::CircularPattern(CircularPattern::new(prism, 1024))).unwrap();
-    let refused = brep(&graph, copies, Unit::Millimetre).err();
+    let refused = brep(&graph, copies).err();
     assert_eq!(refused, Some(BrepError::TooManyFaces { node: prism, limit: 1 << 16 }));
     assert!(started.elapsed().as_secs_f64() < 1.0, "refused after {:?}", started.elapsed());
 }
@@ -1994,15 +1989,15 @@ fn faces_past_the_limit_are_refused_before_anything_is_built() {
 fn a_scroll_at_the_limit_of_points_is_built_in_time() {
     let laws = || [Law::linear(46.0, 54.0), Law::linear(7.0, 12.0)];
     let range = 126.5 * PI / 64.0;
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let root = add_scroll(&mut graph, Profile::Polygon(gon(4096, false)), laws(), range);
     let started = std::time::Instant::now();
-    let built = brep(&graph, root, Unit::Millimetre);
+    let built = brep(&graph, root);
     let took = started.elapsed();
     assert!(built.is_ok(), "refused: {:?}", built.err());
     assert!(took.as_secs_f64() < 3.0, "built in {took:?}");
     let root = add_scroll(&mut graph, Profile::Polygon(gon(4097, false)), laws(), range);
-    let refused = brep(&graph, root, Unit::Millimetre).err();
+    let refused = brep(&graph, root).err();
     assert_eq!(refused, Some(BrepError::TooManyPoints { node: root, limit: 1 << 20 }));
 }
 
@@ -2014,7 +2009,7 @@ fn a_scroll_at_the_limit_of_points_is_built_in_time() {
 /// checked by hand (ADR-0030).
 #[test]
 fn exact_shapes_pass_arris_s_full_check() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let mut add = |node| graph.add(node).unwrap();
     let ell = add(Node::Extrusion(Extrusion::new(ELL.to_vec(), 0.0, 1.0)));
     let cylinder = add(Node::Cylinder(Cylinder::new(1.6, -1.0, 4.0)));
@@ -2034,7 +2029,7 @@ fn exact_shapes_pass_arris_s_full_check() {
     let loop_ = graph.add(Node::Curve(Curve::new(3, knots, points, vec![1.0; 4]))).unwrap();
     let cubic = graph.add(Node::Extrusion(Extrusion::of(Profile::Curve(loop_), 0.0, 1.0))).unwrap();
     for root in shapes.into_iter().chain([disc, cubic]) {
-        let brep = brep(&graph, root, Unit::Millimetre).unwrap();
+        let brep = brep(&graph, root).unwrap();
         let report = check(brep.model(), brep.bodies()[0], Level::Full);
         assert!(report.is_ok(), "node {root}: the full check finds {report}");
     }
@@ -2054,7 +2049,7 @@ fn each_pcurve_lies_where_its_edge_runs() {
     let torus = graph.add(Node::Revolution(Revolution::of(Profile::Curve(off)))).unwrap();
     let scroll = add_m1_scroll(&mut graph, [7.0, 12.0], false);
     for (root, tolerance) in [(blade, 1e-9), (disc, 1e-9), (torus, 1e-9), (scroll, 1e-6)] {
-        let brep = brep(&graph, root, Unit::Millimetre).unwrap();
+        let brep = brep(&graph, root).unwrap();
         let m = brep.model();
         let mut worst: f64 = 0.0;
         for handle in m.faces(brep.bodies()[0]).unwrap() {
@@ -2080,7 +2075,7 @@ fn each_pcurve_lies_where_its_edge_runs() {
 #[test]
 fn a_path_past_the_most_bytes_names_no_face() {
     let chained = |transforms: usize| {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let mut x = cuboid(&mut graph, [1.0, 1.0, 1.0]).unwrap();
         let mut bytes = 0;
         for _ in 0..transforms {
@@ -2094,9 +2089,9 @@ fn a_path_past_the_most_bytes_names_no_face() {
         n += 1;
     }
     let (graph, root, _) = chained(n);
-    assert_eq!(brep(&graph, root, Unit::Millimetre).unwrap().face_names().len(), 6);
+    assert_eq!(brep(&graph, root).unwrap().face_names().len(), 6);
     let (graph, root, bytes) = chained(n + 1);
     assert!(bytes > stampino::MAX_PATH, "{bytes} bytes");
-    let refused = brep(&graph, root, Unit::Millimetre);
+    let refused = brep(&graph, root);
     assert!(matches!(refused, Err(BrepError::Eval(EvalError::PathTooLong { .. }))), "{refused:?}");
 }

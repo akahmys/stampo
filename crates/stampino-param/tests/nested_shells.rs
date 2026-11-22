@@ -2,9 +2,12 @@
 //! graph is built and as it is read (ADR-0024, amended 2026-11-18): the most along any one
 //! path counts, itself included, an operand reached twice once.
 
+use stampino_param::Unit;
 use std::error::Error;
 
-use stampino_param::{Cylinder, Graph, GraphError, Node, NodeId, Shell, Union, canonical, read};
+use stampino_param::{
+    Cylinder, FORMAT, Graph, GraphError, Node, NodeId, Shell, Union, canonical, read,
+};
 
 type BoxError = Box<dyn Error + Send + Sync>;
 
@@ -42,7 +45,7 @@ fn refused(error: &GraphError, graph: &Graph, count: u32) {
 #[test]
 fn sixteen_shells_in_a_row_are_taken_and_a_seventeenth_refused() -> Result<(), BoxError> {
     assert_eq!(Shell::MOST_NESTED, 16, "the bound the owner set (2026-11-18)");
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let Ok(sixteen) = chain(&mut graph, 16) else {
         panic!("16 shells in a row were refused");
     };
@@ -57,7 +60,7 @@ fn sixteen_shells_in_a_row_are_taken_and_a_seventeenth_refused() -> Result<(), B
 
 #[test]
 fn a_path_through_a_union_s_second_operand_counts() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let plain = graph.add(Node::Cylinder(Cylinder::new(2.0, 0.0, 1.0)))?;
     let sixteen = chain(&mut graph, 16)?;
     let both = graph.add(Node::Union(Union::new(vec![plain, sixteen])))?;
@@ -70,7 +73,7 @@ fn a_path_through_a_union_s_second_operand_counts() -> Result<(), BoxError> {
 
 #[test]
 fn an_operand_reached_twice_counts_once() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let eight = chain(&mut graph, 8)?;
     let twice = graph.add(Node::Union(Union::new(vec![eight, eight])))?;
     let Ok(sixteen) = hollow(&mut graph, twice, 8) else {
@@ -96,7 +99,7 @@ fn bytes(levels: u32) -> Vec<u8> {
     for operand in 0..levels {
         nodes.push(format!(r#"{{"Shell":{{"operand":{operand},"thickness":{}}}}}"#, number(1.0)));
     }
-    format!(r#"{{"format":3,"nodes":[{}]}}"#, nodes.join(",")).into_bytes()
+    format!(r#"{{"format":{FORMAT},"unit":"mm","nodes":[{}]}}"#, nodes.join(",")).into_bytes()
 }
 
 #[test]
@@ -106,7 +109,7 @@ fn reading_takes_sixteen_shells_in_a_row_and_refuses_seventeen() -> Result<(), B
         panic!("16 shells in a row were not read");
     };
     assert_eq!(canonical(&graph, root)?, sixteen, "16 shells read back as written");
-    let mut built = Graph::new();
+    let mut built = Graph::new(Unit::Millimetre);
     let sixteen_built = chain(&mut built, 16)?;
     assert_eq!(canonical(&built, sixteen_built)?, sixteen, "the bytes are a built chain's");
     let Err(error) = read(&bytes(17)) else {

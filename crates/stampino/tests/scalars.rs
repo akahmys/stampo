@@ -14,15 +14,15 @@ use stampino_param::{
 type BoxError = Box<dyn Error + Send + Sync>;
 
 fn bytes(graph: &Graph, root: NodeId) -> Result<Vec<u8>, BoxError> {
-    let grid: Grid<f32> = evaluate(graph, root, &Settings::new(0.5, 3, Unit::Millimetre)?)?.grid;
+    let grid: Grid<f32> = evaluate(graph, root, &Settings::new(0.5, 3)?)?.grid;
     Ok(freeze(grid.topology(), grid.field())?.as_bytes().to_vec())
 }
 
 #[test]
 fn a_cylinder_of_a_formula_is_the_cylinder_of_its_value() -> Result<(), BoxError> {
-    let mut written = Graph::new();
+    let mut written = Graph::new(Unit::Millimetre);
     let plain = written.add(Node::Cylinder(Cylinder::new(10.0, -2.0, 6.0)))?;
-    let mut scalar = Graph::new();
+    let mut scalar = Graph::new(Unit::Millimetre);
     let r = scalar.add(Node::Parameter(Parameter::new("r", 5.0)))?;
     let top = scalar.add(Node::Parameter(Parameter::new("top", 6.0)))?;
     let d = scalar.add(Node::Formula(Formula::new("radius", "2 * r", vec![r])?))?;
@@ -34,10 +34,10 @@ fn a_cylinder_of_a_formula_is_the_cylinder_of_its_value() -> Result<(), BoxError
 #[test]
 fn a_pattern_of_a_counted_parameter_is_the_pattern_of_its_count() -> Result<(), BoxError> {
     let profile = vec![[4.0, 1.0], [12.0, 1.0], [12.0, 3.0], [4.0, 3.0]];
-    let mut written = Graph::new();
+    let mut written = Graph::new(Unit::Millimetre);
     let blade = written.add(Node::Extrusion(Extrusion::new(profile.clone(), 0.0, 10.0)))?;
     let plain = written.add(Node::CircularPattern(CircularPattern::new(blade, 5)))?;
-    let mut scalar = Graph::new();
+    let mut scalar = Graph::new(Unit::Millimetre);
     let n = scalar.add(Node::Parameter(Parameter::new("n", 5.0)))?;
     let count = scalar.add(Node::Formula(Formula::new("count", "360 / 72 * n / 5", vec![n])?))?;
     let h = scalar.add(Node::Parameter(Parameter::new("h", 10.0)))?;

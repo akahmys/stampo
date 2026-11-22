@@ -10,7 +10,7 @@ use std::error::Error;
 
 use stampino::EvalError;
 use stampino::curve::{Search, nearest, orientation, signed_distance};
-use stampino_param::{Curve, Graph, Node};
+use stampino_param::{Curve, Graph, Node, Unit};
 
 type BoxError = Box<dyn Error + Send + Sync>;
 
@@ -90,7 +90,7 @@ fn past_an_open_curve_s_end_its_end_is_nearest() -> Result<(), BoxError> {
 fn at_a_sharp_corner_the_sign_takes_the_corner_s_two_tangents() -> Result<(), BoxError> {
     let apex = [10.0 - 6.0 * 4.0_f64.to_radians().cos(), 6.0 * 4.0_f64.to_radians().sin()];
     let triangle = Curve::polyline(vec![[0.0, 0.0], [10.0, 0.0], apex, [0.0, 0.0]]);
-    let node = Graph::new().add(Node::Curve(triangle.clone()))?;
+    let node = Graph::new(Unit::Millimetre).add(Node::Curve(triangle.clone()))?;
     let turn = orientation(node, &triangle)?;
     // Inside: left of each edge, the triangle being anticlockwise.
     let left = |a: [f64; 2], b: [f64; 2], p: [f64; 2]| {

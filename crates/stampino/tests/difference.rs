@@ -33,7 +33,7 @@ fn cylinder_distance([x, y, z]: [f64; 3]) -> f64 {
 }
 
 fn graph() -> Result<(Graph, NodeId, NodeId, NodeId), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let square = vec![[-20.0, -20.0], [20.0, -20.0], [20.0, 20.0], [-20.0, 20.0]];
     let from = graph.add(Node::Extrusion(Extrusion::new(square, 0.0, 12.0)))?;
     let minus = graph.add(Node::Cylinder(Cylinder::new(9.0, -1.0, 13.0)))?;
@@ -53,8 +53,7 @@ fn clamped(d: f64) -> f32 {
 #[test]
 fn a_difference_is_the_larger_of_the_first_and_the_second_negated() -> Result<(), BoxError> {
     let (graph, root, _, _) = graph()?;
-    let grid =
-        evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)?.grid;
+    let grid = evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND)?)?.grid;
     let (mut tiles, mut removed) = (0, 0);
     for z in -6..30 {
         for y in -46..46 {
@@ -82,11 +81,7 @@ fn a_difference_is_the_larger_of_the_first_and_the_second_negated() -> Result<()
 #[test]
 fn a_difference_s_sources_are_the_operand_that_decides() -> Result<(), BoxError> {
     let (graph, root, from, minus) = graph()?;
-    let sourced = evaluate_with_sources(
-        &graph,
-        root,
-        &Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?,
-    )?;
+    let sourced = evaluate_with_sources(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND)?)?;
     let mut decided = 0;
     for z in (-6..30).step_by(2) {
         for y in (-46..46).step_by(2) {

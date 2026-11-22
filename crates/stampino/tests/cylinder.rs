@@ -23,11 +23,11 @@ const VALUE_TOLERANCE: f32 = 1e-6;
 const GRADIENT_TOLERANCE: f64 = 1.0 / 324.0;
 
 fn settings() -> Result<Settings, EvalError> {
-    Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)
+    Settings::new(H, Settings::DEFAULT_BAND)
 }
 
 fn grid() -> Result<Grid<f32>, EvalError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let root = graph.add(Node::Cylinder(Cylinder::new(RADIUS, Z_MIN, Z_MAX)))?;
     Ok(evaluate(&graph, root, &settings()?)?.grid)
 }
@@ -92,9 +92,9 @@ fn the_gradient_has_length_one_near_the_side() -> Result<(), EvalError> {
 
 #[test]
 fn an_unknown_root_is_the_graphs_error() -> Result<(), EvalError> {
-    let mut other = Graph::new();
+    let mut other = Graph::new(Unit::Millimetre);
     let root = other.add(Node::Cylinder(Cylinder::new(RADIUS, Z_MIN, Z_MAX)))?;
-    let refused = evaluate(&Graph::new(), root, &settings()?);
+    let refused = evaluate(&Graph::new(Unit::Millimetre), root, &settings()?);
     assert!(
         matches!(refused, Err(EvalError::Graph(GraphError::UnknownNode(id))) if id == root),
         "{refused:?}"

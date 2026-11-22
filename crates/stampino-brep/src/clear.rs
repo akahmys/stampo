@@ -275,6 +275,7 @@ pub(crate) fn least_u(curve: &Curve) -> Result<f64, BrepError> {
 
 #[cfg(test)]
 mod tests {
+    use stampino_param::Unit;
     use stampino_param::{Graph, Law, Node};
 
     use super::turn;
@@ -302,7 +303,7 @@ mod tests {
         assert_eq!(pieces.len(), 21_839);
         let started = std::time::Instant::now();
         let laws = [(&centre, (0.0, 1.0)), (&scale, (0.0, 1.0))];
-        let node = Graph::new().add(Node::Law(Law::constant(1.0))).unwrap();
+        let node = Graph::new(Unit::Millimetre).add(Node::Law(Law::constant(1.0))).unwrap();
         assert_eq!(turn(node, laws, 1.0, -0.5, pieces), Ok(()));
         let seconds = started.elapsed().as_secs_f64();
         assert!(seconds < 10.0, "checked in {seconds} s");

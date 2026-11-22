@@ -24,9 +24,9 @@ const BAND: f64 = 3.0 * H;
 const VALUE_TOLERANCE: f32 = 2e-6;
 
 fn grid(build: impl FnOnce(&mut Graph) -> Result<NodeId, BoxError>) -> Result<Grid<f32>, BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let root = build(&mut graph)?;
-    Ok(evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)?.grid)
+    Ok(evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND)?)?.grid)
 }
 
 fn check(
@@ -161,9 +161,9 @@ fn a_curve_crossing_itself_is_refused() -> Result<(), BoxError> {
     let points = [[0.0, 0.0], [2.0, 2.0], [2.0, -2.0], [-2.0, 2.0], [-2.0, -2.0], [0.0, 0.0]];
     let knots = vec![0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 3.0, 3.0, 3.0];
     let eight = Curve::new(3, knots, points.to_vec(), vec![1.0; 6]);
-    let settings = Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?;
+    let settings = Settings::new(H, Settings::DEFAULT_BAND)?;
     for (curve, crosses) in [(eight, true), (Curve::circle([0.0, 0.0], 2.0), false)] {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let c = graph.add(Node::Curve(curve))?;
         let laws =
             [graph.add(Node::Law(Law::constant(10.0)))?, graph.add(Node::Law(Law::constant(1.0)))?];

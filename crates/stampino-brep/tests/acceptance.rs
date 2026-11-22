@@ -40,7 +40,7 @@ fn m1_s_parts_are_written_as_step_and_read_back_through_opencascade() {
         let golden =
             format!("{}/../stampino/tests/golden/m1_{part}.json", env!("CARGO_MANIFEST_DIR"));
         let (graph, root) = stampino_param::read(&std::fs::read(golden).unwrap()).unwrap();
-        let b = brep(&graph, root, Unit::Millimetre).unwrap();
+        let b = brep(&graph, root).unwrap();
         let path = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("m2-{part}.stp"));
         std::fs::write(&path, b.step().unwrap()).unwrap();
         let mesh = read(&path, Unit::Millimetre, 0.01).unwrap();
@@ -82,7 +82,7 @@ fn m1_s_impeller_fused_is_read_back_as_opencascade_fuses_it() {
     let golden =
         format!("{}/../stampino/tests/golden/m1_radial_impeller.json", env!("CARGO_MANIFEST_DIR"));
     let (graph, root) = stampino_param::read(&std::fs::read(golden).unwrap()).unwrap();
-    let apart = brep(&graph, root, Unit::Millimetre).unwrap();
+    let apart = brep(&graph, root).unwrap();
     let fused = apart.fused().unwrap();
     assert_eq!((fused.bodies().len(), fused.face_names().len()), (1, 187), "fused");
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR"));
@@ -109,7 +109,7 @@ fn m1_s_impeller_fused_is_read_back_as_opencascade_fuses_it() {
 fn bracket() -> stampino_brep::Brep {
     let golden = format!("{}/../stampino/tests/golden/m3_bracket.json", env!("CARGO_MANIFEST_DIR"));
     let (graph, root) = stampino_param::read(&std::fs::read(golden).unwrap()).unwrap();
-    brep(&graph, root, Unit::Millimetre).unwrap()
+    brep(&graph, root).unwrap()
 }
 
 /// The bracket's solids' volumes, apart, by their closed forms: the base; the boss, a disc
@@ -187,8 +187,5 @@ fn m4_s_housing_s_step_is_refused() {
         panic!("the housing is said to have a B-rep");
     };
     assert_eq!(only.node(), root, "the node said to have none");
-    assert_eq!(
-        brep(&graph, root, Unit::Millimetre).err(),
-        Some(BrepError::Unsupported { node: root })
-    );
+    assert_eq!(brep(&graph, root).err(), Some(BrepError::Unsupported { node: root }));
 }

@@ -62,7 +62,7 @@ fn box_faces(prefix: &str, [x, y, z]: [f64; 3]) -> Vec<(String, f64)> {
 /// The shapes, each with its faces' exact areas by name and its bounds.
 fn shapes() -> Result<Vec<Shape>, BoxError> {
     let mut out = Vec::new();
-    let mut g = Graph::new();
+    let mut g = Graph::new(Unit::Millimetre);
     let c = g.add(Node::Cylinder(Cylinder::new(5.0, 0.0, 10.0)))?;
     let faces = vec![
         (format!("cylinder{c}:side"), 2.0 * PI * 5.0 * 10.0),
@@ -70,10 +70,10 @@ fn shapes() -> Result<Vec<Shape>, BoxError> {
         (format!("cylinder{c}:top"), PI * 25.0),
     ];
     out.push(("cylinder", g, c, faces, BOUNDS));
-    let mut g = Graph::new();
+    let mut g = Graph::new(Unit::Millimetre);
     let b = cuboid(&mut g, [8.0, 6.0, 4.0])?;
     out.push(("box", g, b, box_faces(&format!("extrusion{b}"), [8.0, 6.0, 4.0]), BOUNDS));
-    let mut g = Graph::new();
+    let mut g = Graph::new(Unit::Millimetre);
     let outer = g.add(Node::Cylinder(Cylinder::new(5.0, 0.0, 10.0)))?;
     let inner = g.add(Node::Cylinder(Cylinder::new(3.0, -1.0, 11.0)))?;
     let tube = g.add(Node::Difference(Difference::new(outer, inner)))?;
@@ -84,7 +84,7 @@ fn shapes() -> Result<Vec<Shape>, BoxError> {
         (format!("cylinder{outer}:top"), PI * (25.0 - 9.0)),
     ];
     out.push(("tube", g, tube, faces, BOUNDS));
-    let mut g = Graph::new();
+    let mut g = Graph::new(Unit::Millimetre);
     let b = cuboid(&mut g, [4.0, 3.0, 2.0])?;
     let moved = g.add(Node::Transform(Transform::new(b).moved([10.0, 0.0, 0.0])))?;
     let pattern = g.add(Node::CircularPattern(CircularPattern::new(moved, 3)))?;
@@ -105,7 +105,7 @@ fn each_named_face_s_area_is_within_its_bound() -> Result<(), BoxError> {
     let mut worst = BTreeMap::new();
     for (shape, graph, root, faces, bounds) in shapes()? {
         for (h, bound) in bounds {
-            let settings = Settings::new(h, Settings::DEFAULT_BAND, Unit::Millimetre)?;
+            let settings = Settings::new(h, Settings::DEFAULT_BAND)?;
             let (_, named) = named_mesh(&graph, root, &settings)?;
             let mut areas = BTreeMap::new();
             for (k, name) in named.names().iter().enumerate() {

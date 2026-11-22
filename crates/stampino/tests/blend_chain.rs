@@ -15,13 +15,13 @@ type BoxError = Box<dyn Error + Send + Sync>;
 
 #[test]
 fn a_chain_of_blends_as_long_as_the_reader_accepts() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let small = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 1.0)))?;
     let mut last = small;
     for _ in 1..ReadLimits::DEFAULT.nodes {
         last = graph.add(Node::Blend(Blend::new(BlendOperation::Union, last, small, 0.5)))?;
     }
-    let grid = evaluate(&graph, last, &Settings::new(0.25, 3, Unit::Millimetre)?)?.grid;
+    let grid = evaluate(&graph, last, &Settings::new(0.25, 3)?)?.grid;
     let inside = grid.value_at([0, 0, 1])?.to_bits();
     assert_eq!(inside, (-0.75_f32).to_bits(), "inside the cylinder");
     Ok(())

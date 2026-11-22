@@ -24,7 +24,7 @@ const H: f64 = 0.5;
 const BUDGET: u64 = 1 << 20;
 
 fn settings() -> Result<Settings, BoxError> {
-    Ok(Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)
+    Ok(Settings::new(H, Settings::DEFAULT_BAND)?)
 }
 
 /// The cylinder's distance in closed form.
@@ -39,7 +39,7 @@ fn shrunk([x, y, z]: [f64; 3], s: f64) -> f64 {
 }
 
 fn cylinder() -> Result<Sdf, BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let root = graph.add(Node::Cylinder(Cylinder::new(10.0, -10.0, 10.0)))?;
     Ok(evaluate(&graph, root, &settings()?)?)
 }
@@ -134,7 +134,7 @@ fn block(
 
 #[test]
 fn a_closing_fills_a_gap_and_an_opening_does_not() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let a = block(&mut graph, [-6.0, -3.0, -3.0], [-0.5, 3.0, 3.0])?;
     let b = block(&mut graph, [0.5, -3.0, -3.0], [6.0, 3.0, 3.0])?;
     let root = graph.add(Node::Union(Union::new(vec![a, b])))?;
@@ -149,7 +149,7 @@ fn a_closing_fills_a_gap_and_an_opening_does_not() -> Result<(), BoxError> {
 
 #[test]
 fn an_opening_removes_a_thin_fin_and_keeps_the_block() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let a = block(&mut graph, [-6.0, -3.0, -3.0], [0.0, 3.0, 3.0])?;
     let b = block(&mut graph, [0.0, -0.3, -3.0], [4.0, 0.3, 3.0])?;
     let root = graph.add(Node::Union(Union::new(vec![a, b])))?;

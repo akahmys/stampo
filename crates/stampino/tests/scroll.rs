@@ -45,7 +45,7 @@ fn scroll(
 }
 
 fn grid(graph: &Graph, root: NodeId) -> Result<Grid<f32>, BoxError> {
-    Ok(evaluate(graph, root, &Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)?.grid)
+    Ok(evaluate(graph, root, &Settings::new(H, Settings::DEFAULT_BAND)?)?.grid)
 }
 
 fn check(
@@ -78,10 +78,10 @@ fn clamped(d: f64) -> f32 {
 #[test]
 fn a_full_turn_unscaled_is_a_revolution() -> Result<(), BoxError> {
     let square = vec![[-2.0, -2.0], [2.0, -2.0], [2.0, 2.0], [-2.0, 2.0]];
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let laws = [Law::constant(10.0), Law::constant(1.0)];
     let root = scroll(&mut graph, Profile::Polygon(square), laws, TAU, 1.0)?;
-    let mut turned = Graph::new();
+    let mut turned = Graph::new(Unit::Millimetre);
     let ring = vec![[8.0, -2.0], [12.0, -2.0], [12.0, 2.0], [8.0, 2.0]];
     let revolution = turned.add(Node::Revolution(Revolution::new(ring)))?;
     let reference = grid(&turned, revolution)?;
@@ -92,7 +92,7 @@ fn a_full_turn_unscaled_is_a_revolution() -> Result<(), BoxError> {
 
 #[test]
 fn a_growing_circle_turned_three_quarters_is_its_field() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let circle = graph.add(Node::Curve(Curve::circle([0.0, 0.0], 1.0)))?;
     let laws = [Law::linear(10.0, 12.5), Law::linear(1.0, 2.5)];
     let range = 1.5 * std::f64::consts::PI;
@@ -125,7 +125,7 @@ fn a_scroll_needing_a_lipschitz_constant_above_one_is_its_wide_band() -> Result<
     let h = 0.5;
     let band = f64::from(Settings::DEFAULT_BAND) * h;
     let make = |lipschitz: f64| -> Result<(Graph, NodeId), BoxError> {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let circle = graph.add(Node::Curve(Curve::circle([0.0, 0.0], 1.0)))?;
         let laws = [Law::linear(10.0, 20.0), Law::linear(1.0, 10.0)];
         let root = scroll(
@@ -138,10 +138,9 @@ fn a_scroll_needing_a_lipschitz_constant_above_one_is_its_wide_band() -> Result<
         Ok((graph, root))
     };
     let (graph, root) = make(4.0)?;
-    let got =
-        evaluate(&graph, root, &Settings::new(h, Settings::DEFAULT_BAND, Unit::Millimetre)?)?.grid;
+    let got = evaluate(&graph, root, &Settings::new(h, Settings::DEFAULT_BAND)?)?.grid;
     let (wide, wide_root) = make(1.0)?;
-    let reference = evaluate(&wide, wide_root, &Settings::new(h, 24, Unit::Millimetre)?)?.grid;
+    let reference = evaluate(&wide, wide_root, &Settings::new(h, 24)?)?.grid;
     let (mut wrong, mut near) = (Vec::new(), 0);
     for z in -32..32 {
         for y in -72..72 {
@@ -166,7 +165,9 @@ fn a_scroll_needing_a_lipschitz_constant_above_one_is_its_wide_band() -> Result<
 fn a_scroll_turns_less_than_a_full_turn_onwards_and_declares_one_or_more() {
     let laws = || [Law::constant(10.0), Law::constant(1.0)];
     let square = || Profile::Polygon(vec![[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]]);
-    let refused = |to, lipschitz| scroll(&mut Graph::new(), square(), laws(), to, lipschitz).err();
+    let refused = |to, lipschitz| {
+        scroll(&mut Graph::new(Unit::Millimetre), square(), laws(), to, lipschitz).err()
+    };
     assert!(matches!(
         refused(0.0, 1.0),
         Some(GraphError::EmptyRange { lower: "from", upper: "to", .. })

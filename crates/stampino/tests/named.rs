@@ -23,7 +23,7 @@ const H: f64 = 0.5;
 
 /// Two cubes of 10 apart by 5 along x and y, joined by a round union of 2.
 fn blend() -> Result<(Graph, NodeId), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let a = cuboid(&mut graph, [10.0, 10.0, 10.0])?;
     let moved = graph.add(Node::Transform(Transform::new(a).moved([5.0, 5.0, 0.0])))?;
     let root = graph.add(Node::Blend(Blend::new(BlendOperation::Union, a, moved, 2.0)))?;
@@ -32,7 +32,7 @@ fn blend() -> Result<(Graph, NodeId), BoxError> {
 
 /// A cube of 20 shelled 2 thick.
 fn shell() -> Result<(Graph, NodeId), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let b = cuboid(&mut graph, [20.0, 20.0, 20.0])?;
     let root = graph.add(Node::Shell(Shell::new(b, 2.0)))?;
     Ok((graph, root))
@@ -44,7 +44,7 @@ fn frozen(sdf: &Sdf) -> Result<Vec<u8>, BoxError> {
 }
 
 fn settings(hermite: bool) -> Result<Settings, BoxError> {
-    let settings = Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?;
+    let settings = Settings::new(H, Settings::DEFAULT_BAND)?;
     Ok(if hermite { settings.with_hermite(Settings::DEFAULT_HERMITE_STEPS)? } else { settings })
 }
 
@@ -54,7 +54,7 @@ fn settings(hermite: bool) -> Result<Settings, BoxError> {
 /// side.
 #[test]
 fn a_cylinder_s_tie_goes_to_its_side() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let root = graph.add(Node::Cylinder(stampino_param::Cylinder::new(5.0, 0.0, 10.0)))?;
     let points = [[5.5, 0.0, 10.5], [5.4, 0.0, 10.5], [5.5, 0.0, 10.4]];
     let names = faces_at(&graph, root, &settings(false)?, &points)?;
@@ -128,7 +128,7 @@ fn the_faces_partition_the_mesh_and_write_as_stl() -> Result<(), BoxError> {
 /// A cube under a chain of transforms, the transforms' steps of its path, outermost
 /// first, counted apart: `moved by #<id>/` each (ADR-0020).
 fn chained(transforms: usize) -> Result<(Graph, NodeId, usize), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let mut x = cuboid(&mut graph, [10.0, 10.0, 10.0])?;
     let mut bytes = 0;
     for _ in 0..transforms {

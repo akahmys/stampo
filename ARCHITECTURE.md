@@ -270,8 +270,12 @@ so that its hash is stable (ADR-0014). The serialized graph is input stampino di
   walk finishes them, operands in their order, so the root is last. Nodes alike in kind,
   parameters and canonical operands are written once. A union's operands keep their order.
 - A float is written as the hex of its bits, −0 as +0, which gives the same SDF.
-- The format is JSON carrying its version, `stampino_param::FORMAT`, 3 since values may be
-  scalars; another version is refused. A value is written `{"Number": bits}` or
+- The format is JSON carrying its version, `stampino_param::FORMAT`, 4 since a graph
+  carries its unit of length (`Graph::new(unit)`, `Unit`: µm, mm, cm, m, in, a closed set,
+  ADR-0019), written after the version as its symbol; another version is refused, read
+  before anything else, and an unknown unit by `GraphError::UnknownUnit`. A template
+  declares its unit, and `instantiate` refuses one not the graph's
+  (`GraphError::UnitMismatch`). A value is written `{"Number": bits}` or
   `{"Scalar": number}`, a formula's expression as the text it was read from. The hash is the SHA-256
   of the serialization.
 - `stampino_param::read` reads the format, untrusted: another version, an unknown field or
@@ -309,7 +313,7 @@ A graph holds no script; whether and when an embedded one arrives is Q5 (ROADMAP
 | TPMS | rasterized into the narrow band; a TPMS sheet of thickness T is the distance to the `surface_nets` mesh of its field's zero set, less T/2 (ADR-0033): the field scaled by k√3 is rasterized with a leaf at every leaf-sized region of the box of its solid's regions grown by the band, T/2 and a leaf, meshed, and the sheet valued by the mesh's distance at each of the solid's leaves and tiles, then taken as the larger with the solid's; the box is counted against the budget before anything is allocated, from the boxes of the shapes the solid reaches |
 | Parametric surface → SDF | the closest point found numerically, then the thickness distribution applied |
 | SDF → mesh | Surface Nets (`surface_nets`): a vertex in each cell of eight voxel centres where φ changes sign, the mean of its edges' linear crossings; a quad of the four cells around each edge where φ changes sign, counter-clockwise seen from outside. Only cells whose lowest corner is in a leaf are looked at, since φ keeps its sign over any cell a tile or the background touches. Serial; Dual Contouring with a QEF replaces it in M3 (ROADMAP.md) |
-| Mesh output | binary STL (`write_stl`), meshed from the SDF: a fixed header not beginning `solid`, unit normals, coordinates in the settings' unit, which STL does not carry. A mesh named by faces (`named_mesh`) is `surface_nets`'s, both triangles of a quad named by the face deciding the crossing on its edge, between voxel centres, found and named as §5.4's Hermite data's groups are; each face's mesh is written as an STL of its own (ADR-0038) |
+| Mesh output | binary STL (`write_stl`), meshed from the SDF: a fixed header not beginning `solid`, unit normals, coordinates in the graph's unit, which STL does not carry. A mesh named by faces (`named_mesh`) is `surface_nets`'s, both triangles of a quad named by the face deciding the crossing on its edge, between voxel centres, found and named as §5.4's Hermite data's groups are; each face's mesh is written as an STL of its own (ADR-0038) |
 | Measurements for making | stampino measures the shape's geometry and holds no making process's rule or threshold; the user judges from the measurements (ADR-0011, amended). Walls thinner than a thickness the user gives (`thin_walls`): an inside voxel at least as deep as its 26 neighbours, on the medial axis, and shallower than half the minimum is on a wall too thin; the minimum is at most twice the band. Inside a union φ is shallower than the true depth, so a seam may be reported too. A medial voxel is shallower than the wall's half thickness by its distance from the medial surface, so a wall thicker than the minimum by less than twice that distance may be reported (0.28 of a voxel on M1's impeller, ADR-0025). The measurements not built yet are ROADMAP.md §2's |
 
 ### 5.2 The source-node field
@@ -435,8 +439,8 @@ or the data section, encoded as ISO 10303-21 asks: an apostrophe and a reverse s
 doubled, a control character as `\X\`, and any other past ASCII as an `\X4\` run (ADR-0030). Parts are written as solids apart, with no union,
 which a CAD reading them joins, unless the B-rep is fused (below).
 
-`stampino_brep::brep(&shape, unit)`, `shape` a `Brepable` (§4.3), gives a `Brep`: its solids in millimetres, the
-graph's lengths in `unit` converted, and its faces' names, each the name of the SDF's face
+`stampino_brep::brep(&shape)`, `shape` a `Brepable` (§4.3), gives a `Brep`: its solids in millimetres, the
+graph's lengths in its unit converted, and its faces' names, each the name of the SDF's face
 it is built from, `{path}{kind}{node}:{face}`, as Hermite data and a named mesh give it
 (§5.4, `stampino::FaceNames`, ADR-0038): each shape numbers its faces as it builds them by
 the SDF's numbers, a profile wound the other way, a revolution's faces by the edge arris
@@ -565,11 +569,11 @@ writing a B-rep read back with generated shapes, are not in it.
 
 | | |
 | :--- | :--- |
-| **Input** | a shape graph (`stampino-param`'s types, or their serialization) and evaluation settings: voxel size, band width, the unit of length (a closed set of units, ADR-0019), which outputs |
-| **Output** | the SDF (a brodo `Grid` with its `GridMeta`, in the settings' unit, or a `GridView` file), Hermite data when the settings ask for it (§5.4), a mesh (STL), the measurements for making (§5.1), the source-node field, STEP (`stampino-brep`) |
+| **Input** | a shape graph (`stampino-param`'s types, or their serialization), carrying its unit of length (a closed set of units, ADR-0019), and evaluation settings: voxel size, in the graph's unit, band width, which outputs |
+| **Output** | the SDF (a brodo `Grid` with its `GridMeta`, in the graph's unit, or a `GridView` file), Hermite data when the settings ask for it (§5.4), a mesh (STL), the measurements for making (§5.1), the source-node field, STEP (`stampino-brep`) |
 | **Determinism** | the same graph and settings give bit-identical output, in parallel as well (ADR-0014, CODING.md Rule 22), so a user can cache and reproduce results |
 | **Graph hash** | a function giving the stable hash of the canonical serialization (§4.4) |
-| **The call** | `evaluate(&graph, root, &settings)` gives an `Sdf`: the `Grid<f32>`, and its `GridMeta`, named `sdf`, in the settings' unit (`Unit`: µm, mm, cm, m, in) and voxel size, voxel `i` mapped to its corner as brodo's SDF convention has it, its free pairs `brodo.sdf.version`, `stampino.graph_hash` and `stampino.format`. `Settings::new(voxel_size, band, unit)` takes all three; `with_max_regions` sets the budget of leaf-sized regions all the shapes may consider together (2²² by default, at most 2³² − 1, the most leaves brodo numbers in a grid, so that no grid within it outgrows brodo's numbering), which `evaluate` (and `evaluate_with_sources`, §5.2) counts from each shape instance's turned box, once per path from the root to it, a union's repeated operand being one, before allocating anything, refusing past it by `EvalError::OverBudget` naming the node; it counts apart, against the same budget, the regions the joins go over, a node of k ≥ 2 parts going over the regions below it ⌈log₂ k⌉ times once per path, those regions at most its box's, refusing past it by `EvalError::JoinsOverBudget` naming the node (ADR-0024); since patterns nest and multiply instances, each costing at least a region, enumerating the instances stops as soon as they pass the budget. `with_hermite` asks for Hermite data beside the SDF (§5.4). `stampino` re-exports brodo, so that a user names brodo's types at the revision stampino is built with |
+| **The call** | `evaluate(&graph, root, &settings)` gives an `Sdf`: the `Grid<f32>`, and its `GridMeta`, named `sdf`, in the graph's unit and the settings' voxel size, voxel `i` mapped to its corner as brodo's SDF convention has it, its free pairs `brodo.sdf.version`, `stampino.graph_hash` and `stampino.format`. `Settings::new(voxel_size, band)` takes both; `with_max_regions` sets the budget of leaf-sized regions all the shapes may consider together (2²² by default, at most 2³² − 1, the most leaves brodo numbers in a grid, so that no grid within it outgrows brodo's numbering), which `evaluate` (and `evaluate_with_sources`, §5.2) counts from each shape instance's turned box, once per path from the root to it, a union's repeated operand being one, before allocating anything, refusing past it by `EvalError::OverBudget` naming the node; it counts apart, against the same budget, the regions the joins go over, a node of k ≥ 2 parts going over the regions below it ⌈log₂ k⌉ times once per path, those regions at most its box's, refusing past it by `EvalError::JoinsOverBudget` naming the node (ADR-0024); since patterns nest and multiply instances, each costing at least a region, enumerating the instances stops as soon as they pass the budget. `with_hermite` asks for Hermite data beside the SDF (§5.4). `stampino` re-exports brodo, so that a user names brodo's types at the revision stampino is built with |
 | **Errors** | a failure to build a shape is a structured error naming the node that caused it; brodo's refusals while a grid is built are stampino's own invariants broken, which no input reaches, and name no node (ADR-0024); so are `EvalError::UnsupportedTile`, `SourcesApart` within evaluation, `HermiteRefused` and arris's fast check refusing a solid stampino assembled, each variant's documentation naming what keeps input from it (ADR-0043). `NoNormal` is reached by no input known, and not shown unreachable |
 
 ## 8. What the tests show

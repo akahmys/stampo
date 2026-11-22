@@ -175,8 +175,8 @@ fn check(
     exact: &dyn Fn([f64; 3]) -> f64,
     inner_bound: f64,
 ) -> Result<Found, BoxError> {
-    let settings = Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?
-        .with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;
+    let settings =
+        Settings::new(H, Settings::DEFAULT_BAND)?.with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;
     let set = evaluate(graph, root, &settings)?.hermite.ok_or("no Hermite data")?;
     let wall = |p: [f64; 3]| {
         let e = exact(p);
@@ -221,7 +221,7 @@ fn check(
 
 #[test]
 fn a_hollowed_cylinder_s_crossings() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let c = graph.add(Node::Cylinder(Cylinder::new(5.0, 0.0, 8.0)))?;
     let moved = graph.add(Node::Transform(Transform::new(c).moved(SHIFT)))?;
     let root = graph.add(Node::Shell(Shell::new(moved, T)))?;
@@ -238,7 +238,7 @@ fn a_hollowed_cylinder_s_crossings() -> Result<(), BoxError> {
 
 #[test]
 fn a_hollowed_union_s_crossings() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let rect = |w: f64, d: f64| vec![[0.0, 0.0], [w, 0.0], [w, d], [0.0, d]];
     let x = graph.add(Node::Extrusion(Extrusion::new(rect(10.0, 3.0), 0.0, 6.0)))?;
     let y = graph.add(Node::Extrusion(Extrusion::new(rect(3.0, 10.0), 0.0, 6.0)))?;

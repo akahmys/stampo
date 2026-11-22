@@ -206,6 +206,22 @@ pub enum GraphError {
         /// The reader's message.
         message: String,
     },
+    /// A template in one unit of length expanded into a graph in another.
+    #[error("template {template}: its unit {unit:?} is not the graph's, {graph:?}")]
+    UnitMismatch {
+        /// The template's name.
+        template: String,
+        /// The template's unit.
+        unit: crate::Unit,
+        /// The graph's unit.
+        graph: crate::Unit,
+    },
+    /// The bytes read name a unit of length not in [`Unit`](crate::Unit)'s set.
+    #[error("unit {found:?} is not one of the units known")]
+    UnknownUnit {
+        /// The unit's symbol as written, at most as long as the reader's bytes.
+        found: String,
+    },
     /// The bytes read are another version of the canonical format.
     #[error("format version {found} is not the one read, {supported}")]
     UnsupportedFormat {

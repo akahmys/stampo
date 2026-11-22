@@ -67,5 +67,6 @@ proposed (2026-11-22):
   whose unit is not the graph's by a typed error.
 
 What it changes: every pinned graph hash and golden graph file, and the API above, a break
-recorded in CHANGELOG.md when built (a unit of its own); the golden images' pixels are
-expected unchanged, not yet measured.
+recorded in CHANGELOG.md, built the same day; the golden images' pixels unchanged (verified:
+every test and golden image passes, eleven tests tied to format 3 or a pinned hash taking
+the new values).

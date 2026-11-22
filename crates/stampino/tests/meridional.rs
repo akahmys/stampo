@@ -9,6 +9,7 @@
 //!
 //! And the map keeps angles: the line θ = k·m′ meets each meridian at atan k.
 
+use stampino_param::Unit;
 use std::error::Error;
 use std::f64::consts::PI;
 
@@ -138,7 +139,7 @@ fn the_map_keeps_angles() -> Result<(), BoxError> {
 
 #[test]
 fn a_meridian_on_the_axis_is_refused() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let touching = graph.add(Node::Curve(Curve::polyline(vec![[0.0, 0.0], [3.0, 1.0]])))?;
     let refused = graph.add(Node::MeridionalMap(MeridionalMap::new(touching)));
     assert!(

@@ -32,12 +32,12 @@ fn the_documented_limits_hold_their_values() {
 /// `root`'s STEP written to `<stem>.stp` in the tests' scratch directory.
 fn written(graph: &Graph, root: NodeId, stem: &str) -> PathBuf {
     let path = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("read-{stem}.stp"));
-    std::fs::write(&path, brep(graph, root, Unit::Millimetre).unwrap().step().unwrap()).unwrap();
+    std::fs::write(&path, brep(graph, root).unwrap().step().unwrap()).unwrap();
     path
 }
 
 fn cylinder() -> (Graph, NodeId) {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let root = graph.add(Node::Cylinder(Cylinder::new(1.6, -1.0, 4.0))).unwrap();
     (graph, root)
 }
@@ -174,10 +174,7 @@ fn a_cylinder_reads_back_named_closed_and_in_the_unit_asked() {
     let path = written(&graph, root, "cylinder");
     let mesh = read(&path, Unit::Millimetre, 0.01).unwrap();
     assert_eq!(mesh.face_count(), 3);
-    assert_eq!(
-        mesh.names(),
-        &Names::Named(brep(&graph, root, Unit::Millimetre).unwrap().face_names().to_vec())
-    );
+    assert_eq!(mesh.names(), &Names::Named(brep(&graph, root).unwrap().face_names().to_vec()));
     let faces: std::collections::BTreeSet<u32> = mesh.faces().iter().copied().collect();
     assert_eq!(faces, (0..3).collect());
     let exact = PI * 1.6 * 1.6 * 5.0;
@@ -194,7 +191,7 @@ fn a_cylinder_reads_back_named_closed_and_in_the_unit_asked() {
 #[test]
 #[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
 fn a_scroll_and_a_pattern_read_back_named_and_closed() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let laws =
         [Law::linear(46.0, 54.0), Law::linear(7.0, 12.0)].map(|l| graph.add(Node::Law(l)).unwrap());
     let polygon =
@@ -205,11 +202,8 @@ fn a_scroll_and_a_pattern_read_back_named_and_closed() {
         .unwrap();
     let mesh = read(&written(&graph, scroll, "scroll"), Unit::Millimetre, 0.1).unwrap();
     assert_eq!(mesh.face_count(), 26);
-    assert_eq!(
-        mesh.names(),
-        &Names::Named(brep(&graph, scroll, Unit::Millimetre).unwrap().face_names().to_vec())
-    );
-    let mut graph = Graph::new();
+    assert_eq!(mesh.names(), &Names::Named(brep(&graph, scroll).unwrap().face_names().to_vec()));
+    let mut graph = Graph::new(Unit::Millimetre);
     let square = vec![[10.0, 0.0], [11.0, 0.0], [11.0, 1.0], [10.0, 1.0]];
     let prism = graph.add(Node::Extrusion(Extrusion::new(square, 0.0, 2.0))).unwrap();
     let pattern = graph.add(Node::CircularPattern(CircularPattern::new(prism, 3))).unwrap();
@@ -217,10 +211,7 @@ fn a_scroll_and_a_pattern_read_back_named_and_closed() {
     assert!((volume(&alone) - 2.0).abs() < 1e-5, "volume {}", volume(&alone));
     let three = read(&written(&graph, pattern, "pattern"), Unit::Millimetre, 0.01).unwrap();
     assert_eq!(three.face_count(), 18);
-    assert_eq!(
-        three.names(),
-        &Names::Named(brep(&graph, pattern, Unit::Millimetre).unwrap().face_names().to_vec())
-    );
+    assert_eq!(three.names(), &Names::Named(brep(&graph, pattern).unwrap().face_names().to_vec()));
     assert!((volume(&three) - 6.0).abs() < 1e-4, "volume {}", volume(&three));
 }
 
@@ -268,7 +259,7 @@ fn faces_and_triangles_past_the_limits_are_refused_before_any_is_written() {
 #[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
 fn a_shell_with_a_face_left_out_is_refused() {
     let (graph, root) = cylinder();
-    let text = brep(&graph, root, Unit::Millimetre).unwrap().step().unwrap();
+    let text = brep(&graph, root).unwrap().step().unwrap();
     let (before, after) = text.split_once("CLOSED_SHELL('',(").unwrap();
     let (_, rest) = after.split_once(',').unwrap();
     let open = format!("{before}CLOSED_SHELL('',({rest}");

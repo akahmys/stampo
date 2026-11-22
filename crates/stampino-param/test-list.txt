@@ -34,6 +34,7 @@ lib stampino_param interpolate::tests::the_basis_sums_to_one
 lib stampino_param interpolate::tests::the_knots_average_the_parameters
 lib stampino_param interpolate::tests::the_parameters_are_checked
 lib stampino_param interpolate::tests::the_spline_interpolates
+lib stampino_param unit::tests::each_unit_has_its_symbol_and_factor
 test curves a_curve_and_a_law_take_at_most_the_highest_degree
 test curves a_curve_is_checked_when_added
 test curves a_curve_is_no_operand_of_a_union
@@ -70,7 +71,9 @@ test scalars a_formula_takes_at_most_its_tokens_in_operands
 test scalars a_node_s_scalars_come_after_its_other_operands
 test scalars each_refusal_names_the_node_and_what_is_wrong
 test scalars scalars_are_written_and_read_back
+test seeds a_graph_s_unit_is_written_hashed_and_read_back
 test seeds a_union_s_operands_keep_their_order
 test seeds every_seed_is_read_and_is_canonical
+test seeds format_3_and_a_unit_unknown_are_refused
 test seeds the_dictionary_and_the_seeds_keep_step_with_the_format
 test seeds the_documented_limits_hold_their_values

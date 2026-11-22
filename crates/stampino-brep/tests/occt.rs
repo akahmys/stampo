@@ -57,7 +57,7 @@ fn plate() -> (Graph, NodeId) {
 /// The blade of tests/write.rs: the surface between θ = k·m′ on the discs z = 0 and 3, ρ
 /// from 1.5 to 6, thickened by `law`.
 fn blade(k: f64, law: Law) -> (Graph, NodeId) {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let line = [[0.0, 0.0], [LENGTH, k * LENGTH]];
     let line = graph.add(Node::Curve(Curve::polyline(line.to_vec()))).unwrap();
     let mut paths = Vec::new();
@@ -75,7 +75,7 @@ fn blade(k: f64, law: Law) -> (Graph, NodeId) {
 /// What DRAWEXE reads of `root`'s STEP, written to `<stem>.stp`: whether it is valid, its
 /// faces, solids, free wires and names, and its volume.
 fn read(graph: &Graph, root: NodeId, stem: &str) -> ([u32; 5], f64) {
-    read_brep(&brep(graph, root, Unit::Millimetre).unwrap(), stem)
+    read_brep(&brep(graph, root).unwrap(), stem)
 }
 
 /// What DRAWEXE reads of `brep`'s STEP, written to `<stem>.stp`, as [`read`] gives it, its
@@ -138,7 +138,7 @@ fn opencascade_reads_a_pattern() {
 #[test]
 #[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
 fn opencascade_reads_the_primitives() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let t = torus(&mut graph, 6.0, 2.0).unwrap();
     let c = cone(&mut graph, 4.0, 0.0, 6.0).unwrap();
     let s = sphere(&mut graph, 5.0).unwrap();
@@ -158,7 +158,7 @@ fn opencascade_reads_the_primitives() {
 #[test]
 #[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
 fn opencascade_reads_a_grid() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let c = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0))).unwrap();
     let row = graph.add(Node::LinearPattern(LinearPattern::new(c, [4.0, 0.0, 0.0], 2.0))).unwrap();
     let grid =
@@ -177,7 +177,7 @@ fn opencascade_reads_a_grid() {
 #[test]
 #[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
 fn opencascade_reads_a_cylinder() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let root = graph.add(Node::Cylinder(Cylinder::new(1.6, -1.0, 4.0))).unwrap();
     let (counts, volume) = read(&graph, root, "cylinder");
     assert_eq!(counts, [1, 3, 1, 0, 3], "valid, faces, solids, free wires, names");
@@ -191,7 +191,7 @@ fn opencascade_reads_a_cylinder() {
 #[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
 fn opencascade_reads_an_extrusion() {
     let ell = vec![[0.0, 0.0], [2.0, 0.0], [2.0, 1.0], [1.0, 1.0], [1.0, 2.0], [0.0, 2.0]];
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let root = graph.add(Node::Extrusion(Extrusion::new(ell, 1.0, 4.0))).unwrap();
     let (counts, volume) = read(&graph, root, "extrusion");
     assert_eq!(counts, [1, 8, 1, 0, 8], "valid, faces, solids, free wires, names");
@@ -207,7 +207,7 @@ fn opencascade_reads_an_extrusion() {
 #[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
 fn opencascade_reads_a_revolution() {
     let hub = vec![[0.0, -3.0], [40.0, -3.0], [40.0, 0.0], [10.0, 0.0], [10.0, 6.0], [0.0, 6.0]];
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let root = graph.add(Node::Revolution(Revolution::new(hub))).unwrap();
     let (counts, volume) = read(&graph, root, "revolution");
     assert_eq!(counts, [1, 5, 1, 0, 5], "valid, faces, solids, free wires, names");
@@ -223,7 +223,7 @@ fn opencascade_reads_a_revolution() {
 #[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
 fn opencascade_reads_a_cone() {
     let cone = vec![[0.0, 0.0], [10.0, 0.0], [0.0, 10.0]];
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let root = graph.add(Node::Revolution(Revolution::new(cone))).unwrap();
     let (counts, volume) = read(&graph, root, "cone");
     assert_eq!(counts, [1, 2, 1, 0, 2], "valid, faces, solids, free wires, names");
@@ -239,7 +239,7 @@ fn opencascade_reads_a_cone() {
 #[test]
 #[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
 fn opencascade_reads_curve_profiles() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let disc = graph.add(Node::Curve(Curve::circle([0.0, 0.0], 1.0))).unwrap();
     let ring = graph.add(Node::Curve(Curve::circle([3.0, 0.0], 1.0))).unwrap();
     let square = vec![[1.0, 0.0], [1.0, 1.0], [-1.0, 1.0], [-1.0, -1.0], [1.0, -1.0], [1.0, 0.0]];
@@ -271,7 +271,7 @@ fn opencascade_reads_curve_profiles() {
 fn opencascade_reads_a_scroll() {
     let gon: Vec<[f64; 2]> =
         (0..24_u32).map(|k| f64::from(k) * PI / 12.0).map(|a| [a.cos(), a.sin()]).collect();
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let laws = [Law::linear(46.0, 54.0), Law::linear(7.0, 12.0)]
         .map(|law| graph.add(Node::Law(law)).unwrap());
     let angles = [Value::Number(0.0), Value::Number(1.9 * PI)];
@@ -288,7 +288,7 @@ fn opencascade_reads_a_scroll() {
 #[test]
 #[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
 fn opencascade_reads_a_difference() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let outer = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0))).unwrap();
     let inner = graph.add(Node::Cylinder(Cylinder::new(0.5, -1.0, 3.0))).unwrap();
     let root = graph.add(Node::Difference(Difference::new(outer, inner))).unwrap();
@@ -304,7 +304,7 @@ fn opencascade_reads_a_difference() {
 #[test]
 #[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
 fn opencascade_reads_an_intersection() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let square = vec![[-5.0, -5.0], [5.0, -5.0], [5.0, 5.0], [-5.0, 5.0]];
     let cube = graph.add(Node::Extrusion(Extrusion::new(square, -5.0, 5.0))).unwrap();
     let cylinder = graph.add(Node::Cylinder(Cylinder::new(3.0, -10.0, 10.0))).unwrap();
@@ -322,7 +322,7 @@ fn opencascade_reads_an_intersection() {
 #[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
 fn opencascade_reads_a_transform() {
     let ell = vec![[0.0, 0.0], [2.0, 0.0], [2.0, 1.0], [1.0, 1.0], [1.0, 2.0], [0.0, 2.0]];
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let e = graph.add(Node::Extrusion(Extrusion::new(ell, 0.0, 1.0))).unwrap();
     let t = Transform::new(e)
         .mirrored([1.0, 1.0, 0.0])
@@ -341,13 +341,13 @@ fn opencascade_reads_a_transform() {
 #[test]
 #[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
 fn opencascade_reads_a_fusion() {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let hub = graph.add(Node::Cylinder(Cylinder::new(2.0, 0.0, 1.0))).unwrap();
     let bar = vec![[1.0, -0.25], [3.0, -0.25], [3.0, 0.25], [1.0, 0.25]];
     let bar = graph.add(Node::Extrusion(Extrusion::new(bar, 0.2, 0.8))).unwrap();
     let bars = graph.add(Node::CircularPattern(CircularPattern::new(bar, 4))).unwrap();
     let union = graph.add(Node::Union(Union::new(vec![hub, bars]))).unwrap();
-    let fused = brep(&graph, union, Unit::Millimetre).unwrap().fused().unwrap();
+    let fused = brep(&graph, union).unwrap().fused().unwrap();
     let faces = u32::try_from(fused.face_names().len()).unwrap();
     let names = fused.face_names().iter().collect::<std::collections::BTreeSet<_>>().len();
     let (counts, volume) = read_brep(&fused, "fusion");

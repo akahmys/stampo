@@ -34,7 +34,7 @@ const LENGTH: f64 = 1.386_294_361_119_890_6; // ln 4
 
 /// The thickening of the surface between the line θ = k·m′ on the discs at z = 0 and 3.
 fn blade(k: f64, law: Law, lipschitz: f64) -> Result<(Graph, NodeId), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let line = graph.add(Node::Curve(Curve::polyline(vec![[0.0, 0.0], [LENGTH, k * LENGTH]])))?;
     let mut paths = Vec::new();
     for z in [0.0, 3.0] {
@@ -49,7 +49,7 @@ fn blade(k: f64, law: Law, lipschitz: f64) -> Result<(Graph, NodeId), BoxError> 
 }
 
 fn grid(graph: &Graph, root: NodeId) -> Result<Grid<f32>, BoxError> {
-    Ok(evaluate(graph, root, &Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)?.grid)
+    Ok(evaluate(graph, root, &Settings::new(H, Settings::DEFAULT_BAND)?)?.grid)
 }
 
 fn check(grid: &Grid<f32>, reference: impl Fn([f64; 3]) -> f64) -> Result<usize, BoxError> {
@@ -176,7 +176,7 @@ fn a_blade_needing_a_lipschitz_constant_above_one_is_its_field() -> Result<(), B
     let h = 0.25;
     let band = f64::from(Settings::DEFAULT_BAND) * h;
     let (graph, root) = blade(6.0, Law::linear(0.05, 4.0), 1.6)?;
-    let settings = Settings::new(h, Settings::DEFAULT_BAND, Unit::Millimetre)?;
+    let settings = Settings::new(h, Settings::DEFAULT_BAND)?;
     let grid = evaluate(&graph, root, &settings)?.grid;
     let (mut near, mut wrong) = (0_usize, Vec::new());
     // Within the band only within 2 + 0.75 of ρ ≤ 6 and z in [0, 3]: voxels −35 to 34 in x

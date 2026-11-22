@@ -26,11 +26,11 @@ fn rectangle(
 }
 
 fn sdf(graph: &Graph, root: NodeId) -> Result<Sdf, BoxError> {
-    Ok(evaluate(graph, root, &Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)?)
+    Ok(evaluate(graph, root, &Settings::new(H, Settings::DEFAULT_BAND)?)?)
 }
 
 fn thin_of_box(lo: [f64; 3], hi: [f64; 3]) -> Result<Vec<[f64; 3]>, BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let root = rectangle(&mut graph, lo, hi)?;
     Ok(thin_walls(&sdf(&graph, root)?, MIN_THICKNESS)?)
 }
@@ -53,7 +53,7 @@ fn a_thick_plate_and_its_edges_are_not() -> Result<(), BoxError> {
 
 #[test]
 fn a_cylinder_is_not() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let root = graph.add(Node::Cylinder(Cylinder::new(5.0, 0.0, 10.0)))?;
     assert_eq!(thin_walls(&sdf(&graph, root)?, MIN_THICKNESS)?, Vec::<[f64; 3]>::new());
     Ok(())
@@ -61,7 +61,7 @@ fn a_cylinder_is_not() -> Result<(), BoxError> {
 
 #[test]
 fn a_thin_fin_on_a_thick_block_is_reported_on_the_fin_alone() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let block = rectangle(&mut graph, [0.0, 0.0, 0.0], [8.0, 8.0, 4.0])?;
     let fin = rectangle(&mut graph, [8.0, 2.0, 1.5], [12.0, 6.0, 2.5])?;
     let root = graph.add(Node::Union(Union::new(vec![block, fin])))?;
@@ -75,7 +75,7 @@ fn a_thin_fin_on_a_thick_block_is_reported_on_the_fin_alone() -> Result<(), BoxE
 
 #[test]
 fn a_thickness_not_finite_positive_or_within_twice_the_band_is_refused() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let root = rectangle(&mut graph, [0.0, 0.0, 0.0], [8.0, 8.0, 4.0])?;
     let sdf = sdf(&graph, root)?;
     let invalid =

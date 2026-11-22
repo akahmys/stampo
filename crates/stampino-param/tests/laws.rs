@@ -1,6 +1,7 @@
 //! Laws as nodes (ADR-0012): checked when added, refused where a curve or a solid is taken,
 //! kept above zero where a thickness or a scale is, and written and read like any node.
 
+use stampino_param::Unit;
 use std::error::Error;
 
 use stampino_param::{
@@ -11,7 +12,7 @@ use stampino_param::{
 type BoxError = Box<dyn Error + Send + Sync>;
 
 fn add(law: Law) -> Result<NodeId, GraphError> {
-    Graph::new().add(Node::Law(law))
+    Graph::new(Unit::Millimetre).add(Node::Law(law))
 }
 
 #[test]
@@ -54,7 +55,7 @@ fn a_law_is_checked_when_added() {
 
 #[test]
 fn a_law_is_neither_a_profile_nor_an_operand_of_a_union() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let law = graph.add(Node::Law(Law::linear(1.0, 2.0)))?;
     let profile = graph.add(Node::Extrusion(Extrusion::of(Profile::Curve(law), 0.0, 1.0)));
     assert!(
@@ -74,7 +75,7 @@ fn a_law_is_neither_a_profile_nor_an_operand_of_a_union() -> Result<(), BoxError
 
 #[test]
 fn a_law_is_written_and_read_back() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let law = Law::new(
         2,
         vec![0.0, 0.0, 0.0, 0.3, 1.0, 1.0, 1.0],
@@ -103,7 +104,7 @@ fn a_law_is_written_and_read_back() -> Result<(), BoxError> {
 /// discs' maps, or the scale of a scroll of a unit circle about ρ 10; the id it would
 /// have, and the error, if any.
 fn taken(scroll: bool, law: Law) -> Result<(String, Option<GraphError>), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let law = graph.add(Node::Law(law))?;
     let node = if scroll {
         let circle = graph.add(Node::Curve(Curve::circle([0.0, 0.0], 1.0)))?;

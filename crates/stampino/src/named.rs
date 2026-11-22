@@ -208,7 +208,7 @@ mod tests {
     use stampino_param::{Cylinder, Node};
 
     use super::*;
-    use crate::unit::Unit;
+    use stampino_param::Unit;
 
     const R: f64 = 5.0;
     const Z: (f64, f64) = (0.0, 10.0);
@@ -253,9 +253,9 @@ mod tests {
     #[test]
     fn each_quad_is_named_by_its_edge_s_crossing() -> Result<(), Box<dyn std::error::Error>> {
         for h in [0.5, 0.25] {
-            let mut graph = Graph::new();
+            let mut graph = Graph::new(Unit::Millimetre);
             let root = graph.add(Node::Cylinder(Cylinder::new(R, Z.0, Z.1)))?;
-            let settings = Settings::new(h, Settings::DEFAULT_BAND, Unit::Millimetre)?;
+            let settings = Settings::new(h, Settings::DEFAULT_BAND)?;
             let (sdf, named) = named_mesh(&graph, root, &settings)?;
             let (_, edges) = nets(&sdf, true)?;
             assert_eq!(named.faces.len(), 2 * edges.len(), "h {h}: two triangles a quad");

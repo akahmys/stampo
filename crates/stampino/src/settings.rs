@@ -9,15 +9,14 @@ use stampino_param::Requirement;
 
 use crate::error::EvalError;
 use crate::scalar::Scalar;
-use crate::unit::Unit;
+use stampino_param::Unit;
 
-/// The settings of an evaluation: the voxel size, the band's half-width, and the unit of
-/// length both the graph's numbers and the voxel size are in.
+/// The settings of an evaluation: the voxel size, in the graph's unit of length, and the
+/// band's half-width (ADR-0019, amended 2026-11-22).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Settings {
     voxel_size: f64,
     band: u32,
-    unit: Unit,
     max_regions: u64,
     hermite: Option<u32>,
 }
@@ -40,14 +39,14 @@ impl Settings {
     /// fraction reaches the spacing of an `f32` at it, at worst 2⁻¹⁴⁹ by zero, within 149.
     pub const DEFAULT_HERMITE_STEPS: u32 = 160;
 
-    /// Settings of voxels `voxel_size` wide and a band `band` voxels each side of the
-    /// surface, lengths in `unit`.
+    /// Settings of voxels `voxel_size` wide, in the unit of the graph evaluated, and a band
+    /// `band` voxels each side of the surface.
     ///
     /// # Errors
     ///
     /// [`EvalError::InvalidSetting`] if `voxel_size` is not finite and positive or `band`
     /// is zero; [`EvalError::BandNotFinite`] if `band` voxels overflow an `f32`.
-    pub fn new(voxel_size: f64, band: u32, unit: Unit) -> Result<Self, EvalError> {
+    pub fn new(voxel_size: f64, band: u32) -> Result<Self, EvalError> {
         let invalid = |setting, requirement| EvalError::InvalidSetting { setting, requirement };
         if !voxel_size.is_finite() {
             return Err(invalid("voxel_size", Requirement::Finite));
@@ -59,7 +58,7 @@ impl Settings {
             return Err(invalid("band", Requirement::Positive));
         }
         let max_regions = Self::DEFAULT_MAX_REGIONS;
-        let settings = Self { voxel_size, band, unit, max_regions, hermite: None };
+        let settings = Self { voxel_size, band, max_regions, hermite: None };
         if !<f32 as Scalar>::from_f64(settings.band_width()).is_finite() {
             return Err(EvalError::BandNotFinite);
         }
@@ -135,12 +134,6 @@ impl Settings {
         self.max_regions
     }
 
-    /// The unit of length.
-    #[must_use]
-    pub const fn unit(&self) -> Unit {
-        self.unit
-    }
-
     /// The band's half-width, in voxels.
     #[must_use]
     pub const fn band(&self) -> u32 {
@@ -164,12 +157,17 @@ impl Settings {
         [[h, 0.0, 0.0, 0.0], [0.0, h, 0.0, 0.0], [0.0, 0.0, h, 0.0]]
     }
 
-    /// The metadata of a grid evaluated with these settings: named `sdf`, in their unit and
-    /// voxel size, voxel `i`'s corner at i·h, `extra` its free pairs and the key naming
-    /// brodo's SDF convention, `brodo.sdf.version`, at the version this brodo states.
-    pub(crate) fn meta(&self, mut extra: BTreeMap<String, String>) -> Result<GridMeta, EvalError> {
+    /// The metadata of a grid evaluated with these settings from a graph in `unit`: named
+    /// `sdf`, in that unit and their voxel size, voxel `i`'s corner at i·h, `extra` its free
+    /// pairs and the key naming brodo's SDF convention, `brodo.sdf.version`, at the version
+    /// this brodo states.
+    pub(crate) fn meta(
+        &self,
+        unit: Unit,
+        mut extra: BTreeMap<String, String>,
+    ) -> Result<GridMeta, EvalError> {
         let h = self.voxel_size;
-        let mut meta = GridMeta::new("sdf", [h; 3], self.unit.symbol())?;
+        let mut meta = GridMeta::new("sdf", [h; 3], unit.symbol())?;
         meta.transform = self.voxel_to_world();
         extra.insert(brodo::meta::SDF_KEY.to_owned(), brodo::meta::SDF_VERSION.to_owned());
         meta.extra = extra;
@@ -190,25 +188,23 @@ impl Settings {
 
 #[cfg(test)]
 mod tests {
-    use super::{EvalError, Requirement, Settings, Unit};
-
-    const MM: Unit = Unit::Millimetre;
+    use super::{EvalError, Requirement, Settings};
 
     #[test]
     fn an_invalid_setting_is_named() {
         let invalid =
             |setting, requirement| Err(EvalError::InvalidSetting { setting, requirement });
-        assert_eq!(Settings::new(0.0, 3, MM), invalid("voxel_size", Requirement::Positive));
-        assert_eq!(Settings::new(-1.0, 3, MM), invalid("voxel_size", Requirement::Positive));
-        assert_eq!(Settings::new(f64::NAN, 3, MM), invalid("voxel_size", Requirement::Finite));
-        assert_eq!(Settings::new(f64::INFINITY, 3, MM), invalid("voxel_size", Requirement::Finite));
-        assert_eq!(Settings::new(1.0, 0, MM), invalid("band", Requirement::Positive));
-        assert_eq!(Settings::new(1e300, 3, MM), Err(EvalError::BandNotFinite));
+        assert_eq!(Settings::new(0.0, 3), invalid("voxel_size", Requirement::Positive));
+        assert_eq!(Settings::new(-1.0, 3), invalid("voxel_size", Requirement::Positive));
+        assert_eq!(Settings::new(f64::NAN, 3), invalid("voxel_size", Requirement::Finite));
+        assert_eq!(Settings::new(f64::INFINITY, 3), invalid("voxel_size", Requirement::Finite));
+        assert_eq!(Settings::new(1.0, 0), invalid("band", Requirement::Positive));
+        assert_eq!(Settings::new(1e300, 3), Err(EvalError::BandNotFinite));
     }
 
     #[test]
     fn a_voxel_lies_at_its_centre() -> Result<(), EvalError> {
-        let settings = Settings::new(0.5, Settings::DEFAULT_BAND, MM)?;
+        let settings = Settings::new(0.5, Settings::DEFAULT_BAND)?;
         let want = [0.25, -0.25, 1.75].map(f64::to_bits);
         assert_eq!(settings.centre([0, -1, 3]).map(f64::to_bits), want);
         let rows = settings.voxel_to_world();

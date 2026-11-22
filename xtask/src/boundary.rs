@@ -46,10 +46,9 @@ pub fn run(args: &[String]) -> Result<String, String> {
         "n2" | "n3" => return row_named(case == "n2", size).map_err(|e| e.to_string()),
         _ => {}
     }
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let (root, voxel) = shape(&mut graph, case, size).map_err(|e| e.to_string())?;
-    let mut settings = Settings::new(voxel, Settings::DEFAULT_BAND, Unit::Millimetre)
-        .map_err(|e| e.to_string())?;
+    let mut settings = Settings::new(voxel, Settings::DEFAULT_BAND).map_err(|e| e.to_string())?;
     if hermite {
         settings =
             settings.with_hermite(Settings::DEFAULT_HERMITE_STEPS).map_err(|e| e.to_string())?;
@@ -128,7 +127,7 @@ fn blend(
 }
 
 fn representation(size: u32) -> Result<String, stampino_param::GraphError> {
-    let mut g = Graph::new();
+    let mut g = Graph::new(Unit::Millimetre);
     let c = cuboid(&mut g, [2.0, 2.0, 2.0])?;
     let a = moved(&mut g, c, 1.0, 0.0)?;
     let mut x = blend(&mut g, c, a, 0.5)?;
@@ -142,7 +141,7 @@ fn representation(size: u32) -> Result<String, stampino_param::GraphError> {
 
 /// The faces' names of a pattern of 1000 cubes under a chain of `size` transforms.
 fn face_names(size: u32) -> Result<String, Box<dyn std::error::Error>> {
-    let mut g = Graph::new();
+    let mut g = Graph::new(Unit::Millimetre);
     let c = cuboid(&mut g, [1.0, 1.0, 1.0])?;
     let mut x = g.add(Node::CircularPattern(stampino_param::CircularPattern::new(c, 1000)))?;
     for _ in 0..size {
@@ -157,11 +156,11 @@ fn face_names(size: u32) -> Result<String, Box<dyn std::error::Error>> {
 /// A row of `size` cubes of 2, 3 apart, at h = 0.5: its named mesh if `mesh`, else the face
 /// deciding at one point.
 fn row_named(mesh: bool, size: u32) -> Result<String, Box<dyn std::error::Error>> {
-    let mut g = Graph::new();
+    let mut g = Graph::new(Unit::Millimetre);
     let c = cuboid(&mut g, [2.0, 2.0, 2.0])?;
     let row =
         g.add(Node::LinearPattern(LinearPattern::new(c, [3.0, 0.0, 0.0], f64::from(size))))?;
-    let settings = Settings::new(0.5, Settings::DEFAULT_BAND, Unit::Millimetre)?;
+    let settings = Settings::new(0.5, Settings::DEFAULT_BAND)?;
     Ok(if mesh {
         match named_mesh(&g, row, &settings) {
             Ok((_, named)) => format!("RESULT ok {} triangles", named.faces().len()),

@@ -60,7 +60,7 @@ fn shape(
     h: f64,
     deflection: f64,
 ) -> Shape {
-    let mut g = Graph::new();
+    let mut g = Graph::new(Unit::Millimetre);
     let root = build(&mut g);
     (name, g, root, h, deflection)
 }
@@ -151,7 +151,7 @@ fn composed() -> Vec<Shape> {
 fn each_face_read_back_is_named_by_the_sdf_s_face_there() {
     let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"));
     for (name, graph, root, h, deflection) in single().into_iter().chain(composed()) {
-        let brep = brep(&graph, root, Unit::Millimetre).unwrap();
+        let brep = brep(&graph, root).unwrap();
         let file = dir.join(format!("names-{name}.stp"));
         std::fs::write(&file, brep.step().unwrap()).unwrap();
         let mesh = read(&file, Unit::Millimetre, deflection).unwrap();
@@ -165,7 +165,7 @@ fn each_face_read_back_is_named_by_the_sdf_s_face_there() {
                 [0, 1, 2].map(|i| (a[i] + b[i] + c[i]) / 3.0)
             })
             .collect();
-        let settings = Settings::new(h, Settings::DEFAULT_BAND, Unit::Millimetre).unwrap();
+        let settings = Settings::new(h, Settings::DEFAULT_BAND).unwrap();
         let sdf = faces_at(&graph, root, &settings, &centroids).unwrap();
         let mut wrong = Vec::new();
         for ((face, at), c) in mesh.faces().iter().zip(&sdf).zip(&centroids) {

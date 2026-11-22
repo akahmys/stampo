@@ -43,7 +43,7 @@ pub use read::{Names, Part, ReadLimits, Reader, Triangulation, read, take};
 use std::collections::{BTreeMap, BTreeSet};
 
 use arris::topo::{Body, Model};
-use stampino::{Affine, FaceNames, Unit};
+use stampino::{Affine, FaceNames};
 use stampino_param::{Brepable, Graph, Node, NodeId, Profile, Value, graph_hash};
 
 use crate::instance::Instance;
@@ -120,9 +120,9 @@ impl Brep {
     }
 }
 
-/// The B-rep of the solid `shape`, a graph's root checked to have one, whose lengths are in
-/// `unit`: a solid for each shape instance the root reaches, each once, ordered by node and
-/// then by angle.
+/// The B-rep of the solid `shape`, a graph's root checked to have one, its lengths in the
+/// graph's unit: a solid for each shape instance the root reaches, each once, ordered by node
+/// and then by angle.
 ///
 /// A root reaching an SDF-only node is an [`SdfOnly`](stampino_param::SdfOnly), which is not
 /// taken (ADR-0013):
@@ -132,10 +132,10 @@ impl Brep {
 /// use stampino_brep::brep;
 /// use stampino_param::{Cylinder, Graph, Node, Representation};
 ///
-/// let mut graph = Graph::new();
+/// let mut graph = Graph::new(Unit::Millimetre);
 /// let body = graph.add(Node::Cylinder(Cylinder::new(5.0, 0.0, 10.0)))?;
 /// let Representation::Brep(shape) = graph.representation(body)? else { panic!() };
-/// let _ = brep(&shape, Unit::Millimetre);
+/// let _ = brep(&shape);
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
 ///
@@ -147,11 +147,11 @@ impl Brep {
 /// use stampino_brep::brep;
 /// use stampino_param::{Cylinder, Graph, Node, Representation, Tpms, TpmsKind};
 ///
-/// let mut graph = Graph::new();
+/// let mut graph = Graph::new(Unit::Millimetre);
 /// let body = graph.add(Node::Cylinder(Cylinder::new(5.0, 0.0, 10.0)))?;
 /// let root = graph.add(Node::Tpms(Tpms::new(TpmsKind::Gyroid, body, 10.0, 1.0)))?;
 /// let Representation::SdfOnly(shape) = graph.representation(root)? else { panic!() };
-/// let _ = brep(&shape, Unit::Millimetre);
+/// let _ = brep(&shape);
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
 ///
@@ -165,10 +165,11 @@ impl Brep {
 /// any is built, and the errors in
 /// evaluating its geometry, fitting its faces and joining them as a solid, and arris's
 /// refusal of a solid, [`BrepError::Kernel`], each naming the node.
-pub fn brep(shape: &Brepable<'_>, unit: Unit) -> Result<Brep, BrepError> {
+pub fn brep(shape: &Brepable<'_>) -> Result<Brep, BrepError> {
     let (graph, root) = (shape.graph(), shape.root());
-    // 1 mm is 1e-3 m: the factor is exactly 1 for the millimetre.
-    let scale = unit.metres() * 1000.0;
+    // Written in millimetres, from the graph's unit (ADR-0019, amended 2026-11-22): 1 mm is
+    // 1e-3 m, so the factor is exactly 1 for the millimetre.
+    let scale = graph.unit().metres() * 1000.0;
     let (instances, placements) = instance::instances(graph, root)?;
     counted(graph, &instances)?;
     let names = FaceNames::new(graph, root)?;
@@ -427,7 +428,7 @@ mod tests {
         let Ok(Representation::Brep(shape)) = graph.representation(node) else {
             panic!("{node} has no B-rep");
         };
-        let built = brep(&shape, Unit::Millimetre).unwrap().face_names().len();
+        let built = brep(&shape).unwrap().face_names().len();
         (faces(graph, node).unwrap(), built)
     }
 
@@ -436,7 +437,7 @@ mod tests {
     /// along the axis, which loses its run there, a cone, its apex on the axis, and a scroll.
     #[test]
     fn faces_are_counted_as_built_or_more() {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let mut add = |node| graph.add(node).unwrap();
         let square = vec![[2.0, 0.0], [3.0, 0.0], [3.0, 1.0], [2.0, 1.0]];
         let cylinder = add(Node::Cylinder(Cylinder::new(1.0, 0.0, 1.0)));

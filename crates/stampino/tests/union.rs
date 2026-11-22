@@ -28,7 +28,7 @@ const B: (f64, f64, f64) = (8.0, 0.0, 34.0);
 const VALUE_TOLERANCE: f32 = 1e-6;
 
 fn settings() -> Result<Settings, BoxError> {
-    Ok(Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)
+    Ok(Settings::new(H, Settings::DEFAULT_BAND)?)
 }
 
 fn add_cylinder(graph: &mut Graph, (r, z_min, z_max): (f64, f64, f64)) -> Result<NodeId, BoxError> {
@@ -51,7 +51,7 @@ fn kind(grid: &Grid<f32>, v: [i32; 3]) -> u8 {
 
 #[test]
 fn every_voxel_is_the_smaller_reference_distance() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let a = add_cylinder(&mut graph, A)?;
     let b = add_cylinder(&mut graph, B)?;
     let union = graph.add(Node::Union(Union::new(vec![a, b])))?;
@@ -84,7 +84,7 @@ fn every_voxel_is_the_smaller_reference_distance() -> Result<(), BoxError> {
 /// puts some of its leaves in the large one's tiles, a count the test asserts.
 #[test]
 fn a_union_s_leaves_are_both_operands_leaves() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let large = add_cylinder(&mut graph, (20.0, -20.0, 20.0))?;
     let small = add_cylinder(&mut graph, (2.0, -1.0, 1.0))?;
     let settings = settings()?;
@@ -114,7 +114,7 @@ fn a_union_s_leaves_are_both_operands_leaves() -> Result<(), BoxError> {
 
 #[test]
 fn a_node_used_twice_is_the_node_itself() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let a = add_cylinder(&mut graph, A)?;
     let twice = graph.add(Node::Union(Union::new(vec![a, a])))?;
     let settings = settings()?;

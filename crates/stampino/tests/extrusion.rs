@@ -39,9 +39,9 @@ const L_EDGES: [(bool, f64, f64, f64); 6] = [
 ];
 
 fn extruded(profile: &[[f64; 2]], (z_min, z_max): (f64, f64)) -> Result<Grid<f32>, BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let root = graph.add(Node::Extrusion(Extrusion::new(profile.to_vec(), z_min, z_max)))?;
-    Ok(evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)?.grid)
+    Ok(evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND)?)?.grid)
 }
 
 /// The centre of voxel `v`: (v + ½)·h.

@@ -14,7 +14,7 @@ use std::error::Error;
 use stampino::EvalError;
 use stampino::curve::Side;
 use stampino::path::Path;
-use stampino_param::{Curve, Graph, GraphError, Kind, MeridionalMap, Node, OnMap};
+use stampino_param::{Curve, Graph, GraphError, Kind, MeridionalMap, Node, OnMap, Unit};
 
 type BoxError = Box<dyn Error + Send + Sync>;
 
@@ -97,7 +97,7 @@ fn a_path_s_derivative_at_a_corner_of_the_meridian_is_its_side_s() -> Result<(),
 
 #[test]
 fn a_path_takes_a_map_then_a_curve() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let meridian = graph.add(Node::Curve(Curve::polyline(vec![[1.0, 0.0], [3.0, 0.0]])))?;
     let map = graph.add(Node::MeridionalMap(MeridionalMap::new(meridian)))?;
     let line = graph.add(Node::Curve(Curve::polyline(vec![[0.0, 0.0], [1.0, 0.5]])))?;

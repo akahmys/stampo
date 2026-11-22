@@ -37,8 +37,7 @@ const FRACTION: f64 = 1e-6;
 const NORMAL: f64 = 1e-6;
 
 fn settings() -> Result<Settings, EvalError> {
-    Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?
-        .with_hermite(Settings::DEFAULT_HERMITE_STEPS)
+    Settings::new(H, Settings::DEFAULT_BAND)?.with_hermite(Settings::DEFAULT_HERMITE_STEPS)
 }
 
 fn hermite(graph: &Graph, root: NodeId) -> Result<Hermite, BoxError> {
@@ -120,7 +119,7 @@ fn box_crossing(v: [i32; 3], axis: usize, inside: bool, s: f64, angle: f64, z: [
 #[test]
 fn a_cube_turned_about_z_crosses_where_its_faces_are() -> Result<(), BoxError> {
     let (s, angle, z) = (2.0, 0.3, [0.1, 4.1]);
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let root =
         graph.add(Node::Extrusion(Extrusion::new(square([0.0; 2], s, angle), z[0], z[1])))?;
     let (sn, c) = angle.sin_cos();
@@ -174,7 +173,7 @@ fn a_revolved_polygon_crosses_where_its_edges_are() -> Result<(), BoxError> {
             [3.0 + a.cos(), a.sin()]
         })
         .collect();
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let root = graph.add(Node::Revolution(Revolution::new(section.clone())))?;
     let mut checked = 0;
     for x in crossings(&hermite(&graph, root)?)?.iter().filter(|x| x.axis == 2) {
@@ -217,7 +216,7 @@ fn a_revolved_polygon_crosses_where_its_edges_are() -> Result<(), BoxError> {
 #[test]
 fn a_union_s_signs_and_groups_are_its_shapes() -> Result<(), BoxError> {
     let (s, angle, centre) = (2.5, 0.2, [2.0, 1.0]);
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let cylinder = graph.add(Node::Cylinder(Cylinder::new(3.0, 0.0, 6.0)))?;
     let block = graph.add(Node::Extrusion(Extrusion::new(square(centre, s, angle), 1.0, 7.0)))?;
     let union = graph.add(Node::Union(Union::new(vec![block, cylinder])))?;
@@ -261,7 +260,7 @@ fn a_union_s_signs_and_groups_are_its_shapes() -> Result<(), BoxError> {
 /// an intersection's; a shape two transforms place, by each transform.
 #[test]
 fn groups_are_named_by_their_paths() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let pin = graph.add(Node::Extrusion(Extrusion::new(square([4.0, 0.5], 1.0, 0.0), 0.0, 3.0)))?;
     let pattern = graph.add(Node::CircularPattern(CircularPattern::new(pin, 3)))?;
     let r = graph.add(Node::Parameter(Parameter::new("r", 1.0)))?;
@@ -318,7 +317,7 @@ fn groups_are_named_by_their_paths() -> Result<(), BoxError> {
 #[test]
 fn a_deep_chain_is_named_by_its_path_or_refused() -> Result<(), BoxError> {
     let chained = |depth: usize| -> Result<(Graph, NodeId, NodeId, String), BoxError> {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let cylinder = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0)))?;
         let mut chain = vec![cylinder];
         for _ in 0..depth {
@@ -348,9 +347,9 @@ fn a_deep_chain_is_named_by_its_path_or_refused() -> Result<(), BoxError> {
 /// The bisection's steps are a setting, and too few is an error, not a crossing.
 #[test]
 fn too_few_steps_are_refused() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let cylinder = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0)))?;
-    let plain = Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?;
+    let plain = Settings::new(H, Settings::DEFAULT_BAND)?;
     assert!(evaluate(&graph, cylinder, &plain)?.hermite.is_none());
     let invalid =
         EvalError::InvalidSetting { setting: "hermite_steps", requirement: Requirement::Positive };
@@ -366,7 +365,7 @@ fn too_few_steps_are_refused() -> Result<(), BoxError> {
 /// before; a hub of radius 5 less the blade, at a voxel of 0.25.
 #[test]
 fn a_difference_less_a_thickening_has_hermite_data() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let (blade, _) = blade(&mut graph, 0.3, Law::constant(0.6), 1.5)?;
     let hub = graph.add(Node::Cylinder(Cylinder::new(5.0, 0.5, 2.5)))?;
     let cut = graph.add(Node::Difference(Difference::new(hub, blade)))?;
@@ -401,8 +400,8 @@ fn blade(
 /// Hermite data at voxels of `h`, written as brodo's cache file with its metadata and found
 /// by brodo's reader, which checks a set whole (its formats §4.2, rules 3 and 11 among them).
 fn hermite_at(graph: &Graph, root: NodeId, h: f64) -> Result<Hermite, BoxError> {
-    let settings = Settings::new(h, Settings::DEFAULT_BAND, Unit::Millimetre)?
-        .with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;
+    let settings =
+        Settings::new(h, Settings::DEFAULT_BAND)?.with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;
     let sdf = evaluate(graph, root, &settings)?;
     let meta = sdf.hermite_meta();
     let set = sdf.hermite.ok_or("no Hermite data")?;
@@ -453,7 +452,7 @@ const DIFFERENCED: f64 = 1e-4;
 #[test]
 fn a_thickened_plate_has_its_sides_and_edges() -> Result<(), BoxError> {
     let h = 0.5;
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let (root, _) = blade(&mut graph, 0.0, Law::constant(1.0), 1.0)?;
     let field = |[x, y, z]: [f64; 3]| {
         let q = [x.clamp(1.5, 6.0), 0.0, z.clamp(0.0, 3.0)];
@@ -491,7 +490,7 @@ fn a_thickened_plate_has_its_sides_and_edges() -> Result<(), BoxError> {
 #[test]
 fn a_blade_thickened_unevenly_keeps_its_thickness_s_change() -> Result<(), BoxError> {
     let h = 0.5;
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let (root, surface) = blade(&mut graph, 0.7, Law::linear(0.4, 1.2), 1.3)?;
     let ruled = stampino::surface::Ruled::of(&graph, surface)?;
     let mut most: f64 = 0.0;
@@ -545,7 +544,7 @@ fn scroll_field([x, y, z]: [f64; 3], range: f64) -> (f64, String) {
 #[test]
 fn a_scroll_has_its_sides_and_ends() -> Result<(), BoxError> {
     let (h, range) = (1.0, 1.5 * PI);
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let circle = graph.add(Node::Curve(Curve::circle([0.0, 0.0], 1.0)))?;
     let [rho, scale] =
         [Law::linear(10.0, 12.5), Law::linear(1.0, 2.5)].map(|l| graph.add(Node::Law(l)));
@@ -580,7 +579,7 @@ fn a_scroll_has_its_sides_and_ends() -> Result<(), BoxError> {
 /// SDF's own, the set is refused as `ClaimsSdf`.
 #[test]
 fn a_set_s_metadata_is_the_sdf_s_but_its_convention() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let root = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 1.0)))?;
     let sdf = evaluate(&graph, root, &settings()?)?;
     let meta = sdf.hermite_meta();
@@ -604,7 +603,7 @@ fn a_set_s_metadata_is_the_sdf_s_but_its_convention() -> Result<(), BoxError> {
 fn written(threads: usize) -> Result<(Vec<u8>, Vec<u8>), BoxError> {
     let pool = rayon::ThreadPoolBuilder::new().num_threads(threads).build()?;
     pool.install(|| -> Result<(Vec<u8>, Vec<u8>), BoxError> {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let cylinder = graph.add(Node::Cylinder(Cylinder::new(3.0, 0.0, 6.0)))?;
         let pin =
             graph.add(Node::Extrusion(Extrusion::new(square([4.0, 0.5], 1.0, 0.1), 0.0, 3.0)))?;
@@ -613,8 +612,7 @@ fn written(threads: usize) -> Result<(Vec<u8>, Vec<u8>), BoxError> {
         let sdf = evaluate(&graph, root, &settings()?)?;
         let meta = sdf.hermite_meta();
         let set = sdf.hermite.ok_or("no Hermite data")?;
-        let plain =
-            evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)?;
+        let plain = evaluate(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND)?)?;
         let frozen = |g: &brodo::grid::Grid<f32>| brodo::frozen::freeze(g.topology(), g.field());
         assert_eq!(
             frozen(&sdf.grid)?.as_bytes(),
@@ -681,7 +679,7 @@ fn circle_crossings(v: [i32; 3], axis: usize, centre: [f64; 2], radius: f64) -> 
 #[test]
 fn an_extruded_circle_crosses_where_the_circle_is() -> Result<(), BoxError> {
     let (centre, radius) = ([0.3, 0.1], 2.0);
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let circle = graph.add(Node::Curve(Curve::circle(centre, radius)))?;
     let root = graph.add(Node::Extrusion(Extrusion::of(Profile::Curve(circle), 0.0, 2.0)))?;
     let mut checked = 0;
@@ -726,7 +724,7 @@ fn an_extruded_circle_crosses_where_the_circle_is() -> Result<(), BoxError> {
 /// (ρ − 3, z) in its half-plane.
 #[test]
 fn a_revolved_circle_is_a_torus() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let section = graph.add(Node::Curve(Curve::circle([3.0, 0.0], 1.0)))?;
     let root = graph.add(Node::Revolution(Revolution::of(Profile::Curve(section))))?;
     let (mut on_z, mut normals) = (0, 0);
@@ -785,7 +783,7 @@ fn a_polyline_profile_crosses_as_its_polygon_does() -> Result<(), BoxError> {
         }
         let mut closed = corners.clone();
         closed.push(corners[0]);
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let polygon = graph.add(Node::Extrusion(Extrusion::new(corners, 0.0, 2.0)))?;
         let line = graph.add(Node::Curve(Curve::polyline(closed)))?;
         let curve = graph.add(Node::Extrusion(Extrusion::of(Profile::Curve(line), 0.0, 2.0)))?;

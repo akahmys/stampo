@@ -16,12 +16,11 @@ type BoxError = Box<dyn Error + Send + Sync>;
 #[test]
 fn a_row_of_as_many_copies_as_a_graph_holds_is_evaluated() -> Result<(), BoxError> {
     let copies = ReadLimits::DEFAULT.pattern_copies;
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let cylinder = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 1.0)))?;
     let row = LinearPattern::new(cylinder, [3.0, 0.0, 0.0], f64::from(copies));
     let root = graph.add(Node::LinearPattern(row))?;
-    let sdf =
-        evaluate(&graph, root, &Settings::new(1.0, Settings::DEFAULT_BAND, Unit::Millimetre)?)?;
+    let sdf = evaluate(&graph, root, &Settings::new(1.0, Settings::DEFAULT_BAND)?)?;
     let leaves = sdf.grid.topology().leaf_numbers().count();
     assert_eq!(leaves, 15_008, "the copies' leaves");
     // The last copy's axis, x = 3 · 9999, is inside: no copy was lost.

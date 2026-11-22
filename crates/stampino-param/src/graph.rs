@@ -3,6 +3,7 @@
 use crate::error::GraphError;
 use crate::node::{self, Node, Shell};
 use crate::scalar::Value;
+use crate::unit::Unit;
 
 /// The id of a node: its place in its graph, in the order nodes were added.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -28,9 +29,11 @@ impl core::fmt::Display for NodeId {
 
 /// A shape graph. Nodes are appended only, and each refers only to nodes added before it,
 /// so the graph is acyclic and the order of its ids is a topological order (ADR-0012). A
-/// scalar node's value is found when it is added, and never changes.
-#[derive(Debug, Clone, Default, PartialEq)]
+/// scalar node's value is found when it is added, and never changes. It carries the unit of
+/// length its numbers are in (ADR-0019, amended 2026-11-22).
+#[derive(Debug, Clone, PartialEq)]
 pub struct Graph {
+    unit: Unit,
     nodes: Vec<Node>,
     /// Each node's value, a scalar's; none for another kind.
     values: Vec<Option<f64>>,
@@ -39,10 +42,16 @@ pub struct Graph {
 }
 
 impl Graph {
-    /// An empty graph.
+    /// An empty graph whose numbers are in `unit`.
     #[must_use]
-    pub const fn new() -> Self {
-        Self { nodes: Vec::new(), values: Vec::new(), shells: Vec::new() }
+    pub const fn new(unit: Unit) -> Self {
+        Self { unit, nodes: Vec::new(), values: Vec::new(), shells: Vec::new() }
+    }
+
+    /// The unit of length its numbers are in.
+    #[must_use]
+    pub const fn unit(&self) -> Unit {
+        self.unit
     }
 
     /// What `value` comes to: the number, or the scalar node's value.
@@ -160,6 +169,7 @@ impl Graph {
 #[cfg(test)]
 mod tests {
     use super::{Graph, GraphError, NodeId};
+    use crate::Unit;
     use crate::error::Requirement;
     use crate::law::Law;
     use crate::node::{
@@ -173,7 +183,7 @@ mod tests {
 
     #[test]
     fn a_valid_cylinder_is_added_and_read_back_bit_for_bit() -> Result<(), GraphError> {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let id = graph.add(cylinder(0.3, -1.25, 2.5))?;
         assert_eq!(id, NodeId(0));
         let Node::Cylinder(read) = graph.get(id)? else {
@@ -196,7 +206,7 @@ mod tests {
             (f64::INFINITY, Requirement::Finite),
         ];
         for (radius, requirement) in cases {
-            let mut graph = Graph::new();
+            let mut graph = Graph::new(Unit::Millimetre);
             assert_eq!(
                 graph.add(cylinder(radius, 0.0, 1.0)),
                 Err(GraphError::InvalidParameter {
@@ -214,7 +224,7 @@ mod tests {
     fn an_empty_z_range_names_both_bounds() {
         for (z_min, z_max) in [(1.0, 1.0), (2.0, 1.0)] {
             assert_eq!(
-                Graph::new().add(cylinder(1.0, z_min, z_max)),
+                Graph::new(Unit::Millimetre).add(cylinder(1.0, z_min, z_max)),
                 Err(GraphError::EmptyRange { node: NodeId(0), lower: "z_min", upper: "z_max" }),
                 "z from {z_min} to {z_max}",
             );
@@ -223,7 +233,7 @@ mod tests {
 
     #[test]
     fn an_error_names_the_id_the_node_would_have_had() -> Result<(), GraphError> {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         graph.add(cylinder(1.0, 0.0, 1.0))?;
         assert_eq!(
             graph.add(cylinder(1.0, 0.0, f64::NEG_INFINITY)),
@@ -239,7 +249,7 @@ mod tests {
 
     #[test]
     fn a_union_takes_two_operands_or_more() -> Result<(), GraphError> {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let a = graph.add(cylinder(1.0, 0.0, 1.0))?;
         assert_eq!(
             graph.add(Node::Union(Union::new(vec![a]))),
@@ -251,7 +261,7 @@ mod tests {
 
     #[test]
     fn a_union_names_an_operand_not_added_before_it() -> Result<(), GraphError> {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let a = graph.add(cylinder(1.0, 0.0, 1.0))?;
         for operand in [NodeId(1), NodeId(7)] {
             assert_eq!(
@@ -283,9 +293,13 @@ mod tests {
             (vec![a, b, c, a], GraphError::ZeroLengthEdge { node, edge: 3 }),
         ];
         for (profile, error) in cases {
-            assert_eq!(Graph::new().add(extrusion(&profile)), Err(error), "{profile:?}");
+            assert_eq!(
+                Graph::new(Unit::Millimetre).add(extrusion(&profile)),
+                Err(error),
+                "{profile:?}"
+            );
         }
-        assert_eq!(Graph::new().add(extrusion(&[a, b, c])), Ok(node));
+        assert_eq!(Graph::new(Unit::Millimetre).add(extrusion(&[a, b, c])), Ok(node));
     }
 
     /// A profile crossing itself is refused, naming its node, as an extrusion's, a
@@ -316,7 +330,7 @@ mod tests {
             [1.0, 2.0],
         ];
         let square = vec![[1.0, 0.0], [2.0, 0.0], [2.0, 1.0], [1.0, 1.0]];
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let laws = [1.0, 0.5].map(|v| graph.add(Node::Law(Law::constant(v))).unwrap());
         let shapes = |profile: &Vec<[f64; 2]>| {
             let angles = [Value::Number(0.0), Value::Number(1.0)];
@@ -358,7 +372,7 @@ mod tests {
             })
             .collect();
         circle.swap(100, 101);
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let started = std::time::Instant::now();
         let error = graph.add(extrusion(&circle)).err();
         let took = started.elapsed();
@@ -370,14 +384,14 @@ mod tests {
     fn an_extrusion_names_an_empty_z_range() {
         let profile = vec![[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]];
         assert_eq!(
-            Graph::new().add(Node::Extrusion(Extrusion::new(profile, 2.0, 2.0))),
+            Graph::new(Unit::Millimetre).add(Node::Extrusion(Extrusion::new(profile, 2.0, 2.0))),
             Err(GraphError::EmptyRange { node: NodeId(0), lower: "z_min", upper: "z_max" }),
         );
     }
 
     #[test]
     fn a_pattern_takes_one_copy_or_more_of_a_node_added_before_it() -> Result<(), GraphError> {
-        let mut graph = Graph::new();
+        let mut graph = Graph::new(Unit::Millimetre);
         let a = graph.add(cylinder(1.0, 0.0, 1.0))?;
         assert_eq!(
             graph.add(Node::CircularPattern(CircularPattern::new(a, 0))),
@@ -414,10 +428,14 @@ mod tests {
             (vec![[0.0, 0.0], [1.0, 0.0], [-0.5, 1.0]], invalid(Requirement::NonNegative)),
         ];
         for (profile, error) in cases {
-            let refused = Graph::new().add(Node::Revolution(Revolution::new(profile.clone())));
+            let refused = Graph::new(Unit::Millimetre)
+                .add(Node::Revolution(Revolution::new(profile.clone())));
             assert_eq!(refused, Err(error), "{profile:?}");
         }
         let on_the_axis = vec![[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]];
-        assert_eq!(Graph::new().add(Node::Revolution(Revolution::new(on_the_axis))), Ok(node));
+        assert_eq!(
+            Graph::new(Unit::Millimetre).add(Node::Revolution(Revolution::new(on_the_axis))),
+            Ok(node)
+        );
     }
 }

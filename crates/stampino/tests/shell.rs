@@ -30,7 +30,7 @@ const BAND: f64 = 3.0 * H;
 const TOLERANCE: f64 = 0.09;
 
 fn settings() -> Result<Settings, BoxError> {
-    Ok(Settings::new(H, Settings::DEFAULT_BAND, Unit::Millimetre)?)
+    Ok(Settings::new(H, Settings::DEFAULT_BAND)?)
 }
 
 fn centre(v: [i32; 3]) -> [f64; 3] {
@@ -118,7 +118,7 @@ fn extrusion(graph: &mut Graph, polygon: &[[f64; 2]]) -> Result<NodeId, BoxError
 #[test]
 fn a_shell_of_a_union_is_as_thick_as_asked_at_its_seam() -> Result<(), BoxError> {
     let t = 1.0;
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let (x, y) = (extrusion(&mut graph, &ARM_X)?, extrusion(&mut graph, &ARM_Y)?);
     let union = graph.add(Node::Union(Union::new(vec![x, y])))?;
     let root = graph.add(Node::Shell(Shell::new(union, t)))?;
@@ -155,7 +155,7 @@ fn cylinder_distance(p: [f64; 3], r: f64, height: f64) -> f64 {
 
 #[test]
 fn a_shell_of_a_cylinder_and_of_one_scaled() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let cylinder = graph.add(Node::Cylinder(Cylinder::new(8.0, 0.0, 16.0)))?;
     let shell = graph.add(Node::Shell(Shell::new(cylinder, 1.0)))?;
     let half = graph.add(Node::Cylinder(Cylinder::new(4.0, 0.0, 8.0)))?;
@@ -178,7 +178,7 @@ fn a_shell_of_a_cylinder_and_of_one_scaled() -> Result<(), BoxError> {
 /// The outer surface's voxels are the cylinder's, the inner surface's the shell's own.
 #[test]
 fn a_shell_s_inner_surface_is_its_own_source() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let cylinder = graph.add(Node::Cylinder(Cylinder::new(5.0, 0.0, 10.0)))?;
     let root = graph.add(Node::Shell(Shell::new(cylinder, 1.0)))?;
     let sourced = evaluate_with_sources(&graph, root, &settings()?)?;
@@ -210,7 +210,7 @@ fn a_shell_s_inner_surface_is_its_own_source() -> Result<(), BoxError> {
 /// leaves the SDF as it is, bit for bit at every voxel (ADR-0036).
 #[test]
 fn asking_for_a_shell_s_hermite_data_leaves_its_sdf() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let cylinder = graph.add(Node::Cylinder(Cylinder::new(5.0, 0.0, 10.0)))?;
     let root = graph.add(Node::Shell(Shell::new(cylinder, 1.0)))?;
     let plain = evaluate(&graph, root, &settings()?)?;
@@ -231,7 +231,7 @@ fn asking_for_a_shell_s_hermite_data_leaves_its_sdf() -> Result<(), BoxError> {
 /// allocated: a budget the cylinder alone fits is refused for its shell.
 #[test]
 fn a_shell_counts_against_the_budget() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let cylinder = graph.add(Node::Cylinder(Cylinder::new(5.0, 0.0, 10.0)))?;
     let root = graph.add(Node::Shell(Shell::new(cylinder, 1.0)))?;
     let refused = evaluate(&graph, cylinder, &settings()?.with_max_regions(1)?);

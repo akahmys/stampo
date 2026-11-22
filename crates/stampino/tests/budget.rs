@@ -21,11 +21,11 @@ type BoxError = Box<dyn Error + Send + Sync>;
 const REFUSAL_TIME: Duration = Duration::from_secs(1);
 
 fn settings(most: u64) -> Result<Settings, BoxError> {
-    Ok(Settings::new(0.5, Settings::DEFAULT_BAND, Unit::Millimetre)?.with_max_regions(most)?)
+    Ok(Settings::new(0.5, Settings::DEFAULT_BAND)?.with_max_regions(most)?)
 }
 
 fn cylinder(radius: f64) -> Result<(Graph, NodeId), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let root = graph.add(Node::Cylinder(Cylinder::new(radius, -6.0, 14.0)))?;
     Ok((graph, root))
 }
@@ -110,7 +110,7 @@ fn a_shape_is_counted_once_per_path_to_it() -> Result<(), BoxError> {
 fn a_huge_shape_is_refused_before_anything_is_allocated() -> Result<(), BoxError> {
     let (graph, root) = cylinder(1e6)?;
     let start = Instant::now();
-    let refused = evaluate(&graph, root, &Settings::new(0.5, 3, Unit::Millimetre)?);
+    let refused = evaluate(&graph, root, &Settings::new(0.5, 3)?);
     assert!(start.elapsed() < REFUSAL_TIME, "took {:?}", start.elapsed());
     let most = Settings::DEFAULT_MAX_REGIONS;
     assert!(
@@ -139,7 +139,7 @@ fn a_pattern_of_many_copies_is_refused_holding_little() -> Result<(), BoxError> 
 
 #[test]
 fn a_budget_of_none_is_refused() -> Result<(), BoxError> {
-    let base = Settings::new(0.5, 3, Unit::Millimetre)?;
+    let base = Settings::new(0.5, 3)?;
     assert_eq!(base.max_regions(), 1 << 22);
     assert_eq!(
         base.with_max_regions(0),
@@ -155,7 +155,7 @@ fn a_budget_of_none_is_refused() -> Result<(), BoxError> {
 /// grid within it exhausts brodo's numbering (ADR-0024); 2³² − 1 itself is taken.
 #[test]
 fn a_budget_past_brodo_s_leaves_is_refused() -> Result<(), BoxError> {
-    let base = Settings::new(0.5, 3, Unit::Millimetre)?;
+    let base = Settings::new(0.5, 3)?;
     let most = u64::from(u32::MAX);
     assert_eq!(Settings::MOST_MAX_REGIONS, most);
     assert_eq!(base.with_max_regions(most)?.max_regions(), most);
@@ -226,7 +226,7 @@ fn joins_are_counted_once_a_path_within_their_box() -> Result<(), BoxError> {
 /// about 3340 links, and it is refused before anything is allocated.
 #[test]
 fn a_chain_growing_its_grid_is_refused_before_anything_is_allocated() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let cube = cuboid(&mut graph, [2.0, 2.0, 2.0])?;
     let mut chain = cube;
     for k in 1..=4000_u32 {
@@ -235,7 +235,7 @@ fn a_chain_growing_its_grid_is_refused_before_anything_is_allocated() -> Result<
         chain = graph.add(Node::Union(Union::new(vec![chain, next])))?;
     }
     let start = Instant::now();
-    let refused = evaluate(&graph, chain, &Settings::new(1.0, 3, Unit::Millimetre)?);
+    let refused = evaluate(&graph, chain, &Settings::new(1.0, 3)?);
     assert!(start.elapsed() < REFUSAL_TIME, "took {:?}", start.elapsed());
     let most = Settings::DEFAULT_MAX_REGIONS;
     assert!(

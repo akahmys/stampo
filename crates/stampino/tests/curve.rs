@@ -12,9 +12,9 @@ type BoxError = Box<dyn Error + Send + Sync>;
 
 #[test]
 fn a_curve_evaluated_alone_is_no_solid() -> Result<(), BoxError> {
-    let mut graph = Graph::new();
+    let mut graph = Graph::new(Unit::Millimetre);
     let circle = graph.add(Node::Curve(Curve::circle([0.0, 0.0], 3.0)))?;
-    let refused = evaluate(&graph, circle, &Settings::new(0.5, 3, Unit::Millimetre)?);
+    let refused = evaluate(&graph, circle, &Settings::new(0.5, 3)?);
     assert!(matches!(refused, Err(EvalError::NotASolid { node }) if node == circle), "{refused:?}");
     Ok(())
 }
@@ -192,6 +192,6 @@ fn a_curve_through_points_refuses_what_it_cannot_pass_through() -> Result<(), Bo
         assert_eq!(refused(&points), Some(error), "{} points", points.len());
     }
     let most = arc("cluster", MAX_POINTS);
-    Graph::new().add(Node::Curve(Curve::through(&most)?))?;
+    Graph::new(Unit::Millimetre).add(Node::Curve(Curve::through(&most)?))?;
     Ok(())
 }
