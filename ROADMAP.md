@@ -9,12 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: a blade's quarter (2026-11-22): a thickening's B-rep fits 29 points across, not
-  17, so that a skewed blade's faces lie within 10⁻⁴ of its zero set, 4.84 × 10⁻⁵ at a skew
-  of 0.906, where they lay 5.69 × 10⁻⁴ off; the distance falls as the fourth power of the
-  spacing; the rule set before measuring gave 25, the owner chose 29 for its margin; the
-  skewed blades' tolerance of 10⁻³ gone, one break (ADR-0030, CHANGELOG.md,
-  spikes/quarter-points). Next, the short retrospective, then the 37 pairings.
+- **Done**: the second short retrospective of 2026-11-22, on the five units from the
+  graph's unit to a blade's quarter: a spike's rule sets its margin from a bound and its
+  reference's error is measured first (`docs/templates/spike.md` item 1, ADR-0042); a
+  golden file goes with the code that changes it, `commit_msg_check.py` no longer keeping
+  it apart (ADR-0039); brodo's record set against its tags, remote `HEAD` and crates.io,
+  unchanged; `curve.rs`'s float spacing found in one place, no behaviour changed. Next,
+  the 37 pairings.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -110,7 +111,7 @@ History is in git.
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
