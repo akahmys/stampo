@@ -1,0 +1,70 @@
+--- a/crates/stampino/src/csg.rs
++++ b/crates/stampino/src/csg.rs
+@@ -159,6 +159,10 @@
+ /// planes is the circle of radius `r` tangent to both (ADR-0035).
+ fn round<T: Scalar>(a: T, b: T, r: f64) -> T {
+     let (r, zero) = (T::from_f64(r), T::zero());
++    let tie = |x: T| !(x < r) && !(r < x);
++    if tie(a) || tie(b) {
++        crate::Q21_TIED.with(|t| t.set(true));
++    }
+     r.larger(a.smaller(b)) - (r - a).larger(zero).hypotenuse((r - b).larger(zero))
+ }
+ 
+--- a/crates/stampino/src/hermite.rs
++++ b/crates/stampino/src/hermite.rs
+@@ -151,8 +151,16 @@
+                 if (at.get(w) == 1) == inside {
+                     continue;
+                 }
++                crate::Q21_TIED.with(|t| t.set(false));
+                 let Found { fraction, normal, group, name } =
+                     self.cross(settings, v, axis, inside)?;
++                crate::Q21_LAST.with(|last| {
++                    let (point, finite, tied) = last.get();
++                    crate::Q21_LOG
++                        .lock()
++                        .unwrap_or_else(std::sync::PoisonError::into_inner)
++                        .push((point, tied, finite, normal));
++                });
+                 list.push((index, Crossing { fraction, normal, group }));
+                 out.names.push((group, name));
+             }
+@@ -201,7 +209,11 @@
+         let (h, p) = (settings.voxel_size(), settings.corner(v));
+         let at = along(p, axis, h);
+         let mid = self.bisect(&at, inside)?;
++        crate::Q21_TIED.with(|t| t.set(false));
+         let (value, decider) = self.field.decided(at(mid))?;
++        let finite = value.gradient.iter().all(|g| g.is_finite());
++        let tied = crate::Q21_TIED.with(std::cell::Cell::get);
++        crate::Q21_LAST.with(|last| last.set((at(mid), finite, tied)));
+         let no_normal = EvalError::NoNormal { node: decider.node, at: v, axis };
+         let fraction = <f32 as Scalar>::from_f64(mid);
+         let Decided::Shape(field, placement) = decider.by else {
+--- a/crates/stampino/src/lib.rs
++++ b/crates/stampino/src/lib.rs
+@@ -23,6 +23,23 @@
+ /// returns.
+ pub use brodo;
+ 
++thread_local! {
++    /// Q21: whether a round union met an operand at its radius exactly since last reset.
++    pub(crate) static Q21_TIED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
++    /// Q21: the last crossing's point and whether its value's gradient was finite.
++    pub(crate) static Q21_LAST: std::cell::Cell<([f64; 3], bool, bool)> =
++        const { std::cell::Cell::new(([0.0; 3], true, false)) };
++}
++
++/// Q21: each crossing made: its point, tied, gradient finite, its normal.
++pub(crate) static Q21_LOG: std::sync::Mutex<Vec<([f64; 3], bool, bool, [f32; 3])>> =
++    std::sync::Mutex::new(Vec::new());
++
++/// Q21: the crossings made since the last call.
++pub fn q21_take() -> Vec<([f64; 3], bool, bool, [f32; 3])> {
++    std::mem::take(&mut *Q21_LOG.lock().unwrap_or_else(std::sync::PoisonError::into_inner))
++}
++
+ mod band;
+ mod bounds;
+ mod csg;

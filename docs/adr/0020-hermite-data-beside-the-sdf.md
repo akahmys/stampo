@@ -292,3 +292,18 @@ beam and a thickened plate, joined three ways, have every crossing a normal, wit
 scroll, 4882 crossings, are the same bits as before. Not changed: a tie of a blend's operands
 at its radius, where 0 · NaN makes the gradient not finite, falls back to the face's normal
 and is not a fillet; no test reaches it.
+
+## Amendment (2026-11-22, Q21: a blend's operands tied at its radius)
+
+The whole review's second listed item, by a spike,
+[spikes/q21-blend-tie](../../spikes/q21-blend-tie/REPORT.md), its rule set before measuring:
+none reached closes the item; reached with normals within 10⁻⁵ of the closed form's adds a
+test; past it, a fix. A copy logging each crossing found the tie reached by an ordinary
+input: a beam whose faces lie on lattice planes, blended with a thickened plate found
+numerically, puts the beam at the radius exactly on lattice edges, 14 to 160 crossings a
+case, each gradient not finite. There the normal written lies up to 5.6 × 10⁻⁴ rad from the
+closed form's, where the plate's untied crossings, by the field's central differences, lie
+within 4.2 × 10⁻⁵ rad; two blocks tied in closed form, their gradient finite, lie within
+2.1 × 10⁻⁸ rad. As read, not measured: a gradient not finite takes the deciding face's own
+normal first, the field's central differences only where that is none. By the rule a fix
+follows, planned as a unit of its own.
