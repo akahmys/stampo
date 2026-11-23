@@ -1,0 +1,30 @@
+[package]
+name = "q25-shell-normal"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
+# stampino's Hermite data for shells of operands found numerically; nothing from outside the
+# repository but what the workspace already takes. Built against HEAD's crates as they are,
+# and against a copy of the workspace whose patch (REPORT.md) the `instrumented` feature
+# reads.
+[workspace]
+
+[features]
+instrumented = []
+
+[dependencies]
+stampino = { path = "../../crates/stampino" }
+stampino-param = { path = "../../crates/stampino-param" }
+brodo = "1"
+
+# The workspace's own profiles (docs/templates/spike.md item 4).
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev.package.stampino]
+opt-level = 1
+
+[profile.dev.package.stampino-param]
+opt-level = 1

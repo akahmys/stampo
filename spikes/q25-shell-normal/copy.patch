@@ -1,0 +1,65 @@
+--- a/crates/stampino/src/hermite.rs
++++ b/crates/stampino/src/hermite.rs
+@@ -335,7 +335,22 @@
+         (axis, inside): (usize, bool),
+     ) -> Result<Option<[f32; 3]>, EvalError> {
++        let terms = std::env::var_os("Q25_TERMS").is_some();
++        if numeric && normal.is_none() {
++            let step = DIFFERENCE_STEPS[0] * h;
++            let straddles = (0..3).any(|k| {
++                [-1.0, 1.0].iter().any(|s| {
++                    let mut q = p;
++                    q[k] += s * step;
++                    self.field.phi(q).ok().map(f64::to_bits) != self.field.phi_terms(q).ok().map(f64::to_bits)
++                })
++            });
++            if straddles {
++                Q25_STRADDLES.lock().unwrap_or_else(std::sync::PoisonError::into_inner).push(p);
++            }
++        }
+         for step in DIFFERENCE_STEPS.iter().filter(|_| numeric) {
+             if normal.is_none() {
+-                let g = differences(|q| self.field.phi(q), p, step * h)?;
++                let field = |q| if terms { self.field.phi_terms(q) } else { self.field.phi(q) };
++                let g = differences(field, p, step * h)?;
+                 normal = pointing(g, axis, inside);
+             }
+@@ -442,4 +457,7 @@
+ const DIFFERENCE_STEPS: [f64; 2] = [1e-3, 1e-2];
+ 
++/// Q25's spike: the points whose central differences straddle a shell's mesh distance.
++pub static Q25_STRADDLES: std::sync::Mutex<Vec<[f64; 3]>> = std::sync::Mutex::new(Vec::new());
++
+ /// The gradient of `field` at `p` by central differences of step `step`.
+ fn differences(
+--- a/crates/stampino/src/lib.rs
++++ b/crates/stampino/src/lib.rs
+@@ -55,4 +55,8 @@
+ 
+ pub use error::EvalError;
++/// Q25's spike: the crossings whose central differences straddled, drained.
++pub fn q25_straddles() -> Vec<[f64; 3]> {
++    std::mem::take(&mut *hermite::Q25_STRADDLES.lock().unwrap_or_else(std::sync::PoisonError::into_inner))
++}
+ pub use instance::{MAX_PLACEMENTS, Placements};
+ pub use mesh::{Mesh, surface_nets};
+--- a/crates/stampino/src/point.rs
++++ b/crates/stampino/src/point.rs
+@@ -206,4 +206,17 @@
+     }
+ 
++    /// Q25's spike: the field at `p`, a shell's outer region by its solid's φ, as
++    /// [`Hollow::dual`] decides it, not by the mesh's distance.
++    pub(crate) fn phi_terms(&self, p: [f64; 3]) -> Result<f64, EvalError> {
++        let shape = |field: &ShapeField<'g>, placement: Placement| {
++            Ok(placement.scale() * field.at(placement.invert(p))?)
++        };
++        let wall = |hollow: &Hollow, solid: f64| {
++            let (w, inner) = hollow.wall(solid, p);
++            Ok(if inner { (w, true) } else { (solid, false) })
++        };
++        Ok(self.join(shape, csg::blended, wall)?.0)
++    }
++
+     /// The value and gradient of the step at `place` alone at `p`: a shell's solid's, where
+     /// its inner surface's normal is found (ADR-0036).
