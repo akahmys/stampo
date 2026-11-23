@@ -1,0 +1,69 @@
+# HEAD 327fb19, two runs through timed.py (REPORT.md)
+## HEAD's build
+Q26, HEAD's build
+(a) gyroid hollowed to 0.2, h 0.5: refused: NoNormal { node: NodeId(2), at: [-9, -8, -2], axis: 0 }; 0 would-be NoNormal, {}; 0 with inner_normal against the edge; the solid's |φ| 0e0 at most; the mesh inf away at least, 0 past t/2; 0.28 s
+(b) gyroid hollowed to 0.2, h 0.25: made, 38718 crossings; 0 would-be NoNormal, {}; 0 with inner_normal against the edge; the solid's |φ| 0e0 at most; the mesh inf away at least, 0 past t/2; 6.02 s
+(c) gyroid hollowed to 0.1, h 0.5: made, 0 crossings; 0 would-be NoNormal, {}; 0 with inner_normal against the edge; the solid's |φ| 0e0 at most; the mesh inf away at least, 0 past t/2; 0.16 s
+(c) gyroid hollowed to 0.4, h 0.5: made, 7434 crossings; 0 would-be NoNormal, {}; 0 with inner_normal against the edge; the solid's |φ| 0e0 at most; the mesh inf away at least, 0 past t/2; 1.38 s
+(d) Schwarz's D hollowed to 0.2, h 0.5: refused: NoNormal { node: NodeId(7), at: [-7, -8, 9], axis: 2 }; 0 would-be NoNormal, {}; 0 with inner_normal against the edge; the solid's |φ| 0e0 at most; the mesh inf away at least, 0 past t/2; 0.70 s
+(d) Schwarz's P hollowed to 0.2, h 0.5: made, 5400 crossings; 0 would-be NoNormal, {}; 0 with inner_normal against the edge; the solid's |φ| 0e0 at most; the mesh inf away at least, 0 past t/2; 0.68 s
+(e) cylinder hollowed to 1, h 0.25: made, 12316 crossings; 0 would-be NoNormal, {}; 0 with inner_normal against the edge; the solid's |φ| 0e0 at most; the mesh inf away at least, 0 past t/2; 0.31 s
+        9.81 real        73.38 user         0.31 sys
+            73629696  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                6800  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               68405  involuntary context switches
+        978734838783  instructions retired
+        262612853853  cycles elapsed
+            72024592  peak memory footprint
+timed: load at the start 2.15 3.11 4.45, at the end 3.19 3.30 4.50
+## the patched copy's build
+Q26, the patched copy's build
+(a) gyroid hollowed to 0.2, h 0.5: made, 3186 crossings; 258 would-be NoNormal, {"own face by inner": 258}; 258 with inner_normal against the edge; the solid's |φ| 1.2818751782273097e-8 at most; the mesh 1.0017656928669726e-1 away at least, 258 past t/2; 0.85 s
+  own face|inner|v [-2, -9, 8] axis 1 inside false|p [-1.0, -4.014955565333366, 4.0]|value -4.322364602698889e-2|solid φ -1.2818751726761946e-8|mesh 1.5677635397301112e-1|away Some([0.020582953776296042, 0.15327660724755532, -0.025718647895883073])
+  own face|inner|v [6, -9, 0] axis 1 inside false|p [3.0, -4.014955565333366, 0.0]|value -4.322364602698894e-2|solid φ -1.2818751782273097e-8|mesh 1.5677635397301107e-1|away Some([0.02058295377629582, 0.15327660724755532, -0.025718647895882945])
+  own face|inner|v [-2, -9, 0] axis 1 inside false|p [-1.0, -4.014955565333366, 0.0]|value -4.3223646026988916e-2|solid φ -1.2818751726761946e-8|mesh 1.567763539730111e-1|away Some([-0.020582953776296042, 0.15327660724755532, 0.025718647895882876])
+  own face|inner|v [-9, -4, 2] axis 0 inside false|p [-4.014955565333366, -2.0, 1.0]|value -4.233461748087314e-2|solid φ -1.2818751726761946e-8|mesh 1.5766538251912687e-1|away Some([0.15501990130822563, 0.02845559112124274, 0.004181193278387396])
+  own face|inner|v [-9, -8, -2] axis 0 inside false|p [-4.014955565333366, -4.0, -1.0]|value -4.322364602698889e-2|solid φ -1.2818751726761946e-8|mesh 1.5677635397301112e-1|away Some([0.15327660724755532, -0.025718647895883073, 0.020582953776296042])
+  own face|inner|v [2, -9, 4] axis 1 inside false|p [1.0, -4.014955565333366, 2.0]|value -4.233461748087311e-2|solid φ -1.2818751726761946e-8|mesh 1.576653825191269e-1|away Some([0.004181193278387396, 0.15501990130822563, 0.028455591121242962])
+(b) gyroid hollowed to 0.2, h 0.25: made, 38718 crossings; 0 would-be NoNormal, {}; 0 with inner_normal against the edge; the solid's |φ| 0e0 at most; the mesh inf away at least, 0 past t/2; 6.05 s
+(c) gyroid hollowed to 0.1, h 0.5: made, 0 crossings; 0 would-be NoNormal, {}; 0 with inner_normal against the edge; the solid's |φ| 0e0 at most; the mesh inf away at least, 0 past t/2; 0.16 s
+(c) gyroid hollowed to 0.4, h 0.5: made, 7434 crossings; 0 would-be NoNormal, {}; 0 with inner_normal against the edge; the solid's |φ| 0e0 at most; the mesh inf away at least, 0 past t/2; 1.35 s
+(d) Schwarz's D hollowed to 0.2, h 0.5: made, 2802 crossings; 46 would-be NoNormal, {"own face by inner": 46}; 46 with inner_normal against the edge; the solid's |φ| 1.4901161193847656e-8 at most; the mesh 1.2519237132311015e-1 away at least, 46 past t/2; 0.76 s
+  own face|inner|v [1, -8, 9] axis 2 inside true|p [0.5, -4.0, 4.999999985098839]|value -7.480762867688984e-2|solid φ -1.4901161193847656e-8|mesh 1.2519237132311017e-1|away Some([0.0, 0.0, -1.4901161193847656e-8])
+  own face|inner|v [0, -7, 9] axis 2 inside true|p [0.0, -3.5, 4.999999985098839]|value -7.480762867688978e-2|solid φ -1.4901161193847656e-8|mesh 1.2519237132311023e-1|away Some([0.0, 0.0, -1.4901161193847656e-8])
+  own face|inner|v [2, -7, 9] axis 2 inside true|p [1.0, -3.5, 4.999999985098839]|value -7.480762867688981e-2|solid φ -1.4901161193847656e-8|mesh 1.251923713231102e-1|away Some([0.0, 0.0, -1.4901161193847656e-8])
+  own face|inner|v [1, -6, 9] axis 2 inside true|p [0.5, -3.0, 4.999999985098839]|value -7.480762867688986e-2|solid φ -1.4901161193847656e-8|mesh 1.2519237132311015e-1|away Some([0.0, 0.0, -1.4901161193847656e-8])
+  own face|inner|v [-7, 0, 9] axis 2 inside true|p [-3.5, 0.0, 4.999999985098839]|value -7.480762867688981e-2|solid φ -1.4901161193847656e-8|mesh 1.251923713231102e-1|away Some([0.0, 0.0, -1.4901161193847656e-8])
+  own face|inner|v [5, -4, 9] axis 2 inside true|p [2.5, -2.0, 4.999999985098839]|value -7.480762867688975e-2|solid φ -1.4901161193847656e-8|mesh 1.2519237132311026e-1|away Some([0.0, 0.0, -1.4901161193847656e-8])
+(d) Schwarz's P hollowed to 0.2, h 0.5: made, 5400 crossings; 0 would-be NoNormal, {}; 0 with inner_normal against the edge; the solid's |φ| 0e0 at most; the mesh inf away at least, 0 past t/2; 0.67 s
+(e) cylinder hollowed to 1, h 0.25: made, 12316 crossings; 0 would-be NoNormal, {}; 0 with inner_normal against the edge; the solid's |φ| 0e0 at most; the mesh inf away at least, 0 past t/2; 0.30 s
+       10.41 real        76.54 user         0.32 sys
+            73809920  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                6787  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               70790  involuntary context switches
+       1031875977427  instructions retired
+        274363180741  cycles elapsed
+            72122896  peak memory footprint
+timed: load at the start 2.05 2.92 4.24, at the end 3.26 3.15 4.30

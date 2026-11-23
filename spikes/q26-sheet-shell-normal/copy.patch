@@ -1,0 +1,104 @@
+--- a/crates/stampino/src/hermite.rs
++++ b/crates/stampino/src/hermite.rs
+@@ -212,15 +212,37 @@
+             let numeric = value.gradient.iter().any(|g| !g.is_finite());
+             let fillet = matches!(decider.by, Decided::Fillet) && numeric;
++            let own = normal;
+             let normal = self.differenced(normal, fillet, at(mid), h, (axis, inside))?;
+-            let normal = normal.ok_or(no_normal)?;
++            let Some(normal) = normal else {
++                let kind = if matches!(decider.by, Decided::Inner(..)) { "inner" } else { "fillet" };
++                let (away, solid_phi, mesh) = match decider.by {
++                    Decided::Inner(hollow, solid) => (
++                        self.inner_normal(hollow, solid, at(mid))?,
++                        self.field.step_dual(solid, at(mid))?.value,
++                        hollow.nearest.distance(at(mid), hollow.reach),
++                    ),
++                    _ => (None, f64::NAN, f64::NAN),
++                };
++                q26_record(Q26Miss { site: "own face", kind, v, axis, p: at(mid), value: value.value, gradient: value.gradient, own: own.is_some(), face_normal: away, inside, solid_phi, mesh });
++                let _ = no_normal;
++                return Ok(Found { fraction, normal: q26_edge(axis, inside), group: (decider.place, 0), name });
++            };
+             return Ok(Found { fraction, normal, group: (decider.place, 0), name });
+         };
+         let local = placement.invert(at(mid));
+-        let (kind, face) = field.face(local)?.ok_or(no_normal.clone())?;
++        let Some((kind, face)) = field.face(local)? else {
++            q26_record(Q26Miss { site: "no face", kind: "shape", v, axis, p: at(mid), value: value.value, gradient: value.gradient, own: false, face_normal: None, inside, solid_phi: f64::NAN, mesh: f64::NAN });
++            return Ok(Found { fraction, normal: q26_edge(axis, inside), group: (decider.place, 0), name: "q26:none".to_owned() });
++        };
+         let normal = unit_along(value.gradient, axis, inside)
+             .or_else(|| unit_along(placement.direction(face.normal), axis, inside));
+         let normal = self.differenced(normal, field.numeric(), at(mid), h, (axis, inside))?;
+         let name = field.face_name(face.ordinal).map(|f| group_name(&decider, kind, &f));
+-        let (normal, name) = normal.zip(name).ok_or(no_normal)?;
++        let (Some(normal), Some(name)) = (normal, name.clone()) else {
++            let site = if normal.is_none() { "shape normal" } else { "shape name" };
++            q26_record(Q26Miss { site, kind: "shape", v, axis, p: at(mid), value: value.value, gradient: value.gradient, own: false, face_normal: Some(placement.direction(face.normal)), inside, solid_phi: f64::NAN, mesh: f64::NAN });
++            let _ = no_normal;
++            return Ok(Found { fraction, normal: normal.unwrap_or(q26_edge(axis, inside)), group: (decider.place, face.ordinal), name: name.unwrap_or_else(|| "q26:none".to_owned()) });
++        };
+         Ok(Found { fraction, normal, group: (decider.place, face.ordinal), name })
+     }
+@@ -445,4 +467,48 @@
+ const DIFFERENCE_STEPS: [f64; 2] = [1e-3, 1e-2];
+ 
++/// Q26's spike: a crossing that would have been `NoNormal`.
++#[derive(Debug, Clone)]
++pub struct Q26Miss {
++    /// Where: "own face", "no face", "shape normal" or "shape name".
++    pub site: &'static str,
++    /// The decider: "inner", "fillet" or "shape".
++    pub kind: &'static str,
++    /// The edge's lower end and axis.
++    pub v: Coord,
++    /// The axis.
++    pub axis: usize,
++    /// The crossing.
++    pub p: [f64; 3],
++    /// The decider's value there.
++    pub value: f64,
++    /// Its gradient by the dual number.
++    pub gradient: [f64; 3],
++    /// Whether the own face gave a normal before the differences.
++    pub own: bool,
++    /// The face's normal, placed, where a shape's face was found; for the inner surface,
++    /// `inner_normal`'s direction.
++    pub face_normal: Option<[f64; 3]>,
++    /// Whether the edge's lower end is inside.
++    pub inside: bool,
++    /// For the inner surface: the shell's solid's φ at the crossing.
++    pub solid_phi: f64,
++    /// For the inner surface: the distance to the solid's mesh there.
++    pub mesh: f64,
++}
++
++/// Q26's spike: the misses recorded.
++pub static Q26_MISSES: std::sync::Mutex<Vec<Q26Miss>> = std::sync::Mutex::new(Vec::new());
++
++fn q26_record(miss: Q26Miss) {
++    Q26_MISSES.lock().unwrap_or_else(std::sync::PoisonError::into_inner).push(miss);
++}
++
++/// Q26's spike: the edge's direction, out of the inside end, a stand-in normal.
++fn q26_edge(axis: usize, inside: bool) -> [f32; 3] {
++    let mut n = [0.0_f32; 3];
++    n[axis] = if inside { 1.0 } else { -1.0 };
++    n
++}
++
+ /// The gradient of `field` at `p` by central differences of step `step`.
+ fn differences(
+--- a/crates/stampino/src/lib.rs
++++ b/crates/stampino/src/lib.rs
+@@ -55,4 +55,9 @@
+ 
+ pub use error::EvalError;
++pub use hermite::Q26Miss;
++/// Q26's spike: the crossings that would have been `NoNormal`, drained.
++pub fn q26_misses() -> Vec<Q26Miss> {
++    std::mem::take(&mut *hermite::Q26_MISSES.lock().unwrap_or_else(std::sync::PoisonError::into_inner))
++}
+ pub use instance::{MAX_PLACEMENTS, Placements};
+ pub use mesh::{Mesh, surface_nets};
