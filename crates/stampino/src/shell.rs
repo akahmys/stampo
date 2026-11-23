@@ -118,12 +118,29 @@ pub(crate) struct Hollow {
     pub(crate) thickness: f64,
 }
 
+/// The layer inside a solid's surface, as a part of a shell's thickness, where the shell
+/// takes the solid's φ, not the mesh's distance: where the mesh lies more than t/2 inside
+/// the surface, the wall would jump there from φ to −d − t, its crossings settling on the
+/// jump with the inner surface's normal, against the edge or a right angle off. A
+/// thousandth of t gave every crossing of Q26's sheets and Q25's thin blade and scroll its
+/// solid's normal and changed no wall's value farther in; half of t failed a union's seam,
+/// where φ is shallower than the depth (2026-11-23, `spikes/q26-sheet-shell-normal`,
+/// ADR-0036).
+const SOLID_LAYER: f64 = 1e-3;
+
 impl Hollow {
+    /// Whether `solid`, the solid's φ, lies outside the solid or within
+    /// [`SOLID_LAYER`] of t inside its surface, where the shell is the solid.
+    fn by_solid(&self, solid: f64) -> bool {
+        solid >= -SOLID_LAYER * self.thickness
+    }
+
     /// The shell's value at `p` from its solid's there, `solid`, as the grid takes it: the
-    /// solid's outside it, max(d, −d − t) inside, d the distance to the mesh made negative;
-    /// and whether the inner surface decides it, d below −t/2.
+    /// solid's outside it and within [`SOLID_LAYER`] of t inside it, max(d, −d − t) deeper,
+    /// d the distance to the mesh made negative; and whether the inner surface decides it,
+    /// d below −t/2.
     pub(crate) fn wall(&self, solid: f64, p: [f64; 3]) -> (f64, bool) {
-        if solid >= 0.0 {
+        if self.by_solid(solid) {
             return (solid, false);
         }
         let d = -self.nearest.distance(p, self.reach);
@@ -131,12 +148,12 @@ impl Hollow {
     }
 
     /// The term deciding the shell at `p`, for a crossing's normal and group: the solid's
-    /// own, value and gradient, outside it and where d is above −t/2, the outer surface
-    /// being the solid's; the inner surface's, −d − t, its gradient the direction from the
-    /// mesh's nearest point, where d is below. [`Hollow::wall`] gives the value crossings
-    /// are found by.
+    /// own, value and gradient, outside it, within [`SOLID_LAYER`] of t inside it and where
+    /// d is above −t/2, the outer surface being the solid's; the inner surface's, −d − t, its
+    /// gradient the direction from the mesh's nearest point, where d is below.
+    /// [`Hollow::wall`] gives the value crossings are found by.
     pub(crate) fn dual(&self, solid: Dual, p: [f64; 3]) -> Result<(Dual, bool), EvalError> {
-        if solid.value >= 0.0 {
+        if self.by_solid(solid.value) {
             return Ok((solid, false));
         }
         let (distance, foot) = self.nearest.nearest(p, self.reach);

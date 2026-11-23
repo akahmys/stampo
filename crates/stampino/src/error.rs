@@ -158,7 +158,8 @@ pub enum EvalError {
     Tree(#[from] TreeError),
     /// At a crossing, neither the gradient nor the face's own normal points from the
     /// inside end of the edge to the outside end (ADR-0020). No input known reaches it, nor
-    /// is one shown not to; it was reached once by a defect since fixed (2026-11-12).
+    /// is one shown not to; it was reached by defects since fixed, once (2026-11-12) and by
+    /// a sheet's shell whose wall jumped at its solid's surface (2026-11-23, ADR-0036).
     #[error("node {node}: no normal at the crossing on axis {axis} from {at:?}")]
     NoNormal {
         /// The node whose face decides the crossing.

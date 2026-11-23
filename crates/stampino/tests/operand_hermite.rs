@@ -16,8 +16,8 @@
 //!   normal, a right angle off, at 26 crossings of the blade's union and 37 of the sheet's.
 //! - **A shell** of the blade has its outer crossings' normals, at the blade's fractions,
 //!   the blade's own; and the blade through a shell's cavity keeps its normals there
-//!   (ADR-0036, Q25). A wall about a voxel thick, whose inner surface may decide an outer
-//!   crossing, is not checked.
+//!   (ADR-0036, Q25); so too a wall about a voxel thick, its solid deciding at its surface
+//!   (ADR-0036, Q26).
 //!
 //! The law is blind to an error in the operand's own Hermite data, which both sides share:
 //! `hermite.rs` and each node's tests check those.
@@ -280,5 +280,30 @@ fn a_blade_through_a_shell_s_cavity_keeps_its_normals() -> Result<(), BoxError> 
     #[expect(clippy::cast_precision_loss, reason = "counts far below 2^52")]
     let share = (judged - off) as f64 / judged as f64;
     assert!(share >= 0.9, "{off} of {judged} of the blade's crossings off its normal");
+    Ok(())
+}
+
+/// The blade thickened by 0.6 hollowed to 0.2 at a voxel of 0.5, a wall about a voxel thick:
+/// each outer crossing has the blade's normal, the solid deciding within a thousandth of t
+/// of its surface (ADR-0036, Q26). The mesh lying past t/2 inside the surface, the wall
+/// jumped there and the inner surface decided 24 of 181, up to 0.705 rad off; none when
+/// planned (2026-11-23, `spikes/q26-sheet-shell-normal`).
+#[test]
+fn a_thin_shell_of_a_blade_crosses_outside_where_the_blade_does() -> Result<(), BoxError> {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let line = graph.add(Node::Curve(Curve::polyline(vec![[0.0, 0.0], [LENGTH, 0.3 * LENGTH]])))?;
+    let mut paths = Vec::new();
+    for z in [0.0, 3.0] {
+        let disc = graph.add(Node::Curve(Curve::polyline(vec![[1.5, z], [6.0, z]])))?;
+        let map = graph.add(Node::MeridionalMap(MeridionalMap::new(disc)))?;
+        paths.push(graph.add(Node::OnMap(OnMap::new(map, line)))?);
+    }
+    let surface = graph.add(Node::Ruled(Ruled::new(paths[0], paths[1])))?;
+    let law = graph.add(Node::Law(Law::constant(0.6)))?;
+    let thin = graph.add(Node::Thickening(Thickening::new(surface, law, 1.5)))?;
+    let root = graph.add(Node::Shell(Shell::new(thin, 0.2)))?;
+    let (judged, off) = outer(&hermite(&graph, root)?, &hermite(&graph, thin)?);
+    assert!(judged >= 150, "only {judged} outer crossings judged");
+    assert_eq!(off, 0, "{off} of {judged} outer crossings off their operand's normal");
     Ok(())
 }

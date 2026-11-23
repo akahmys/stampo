@@ -9,9 +9,15 @@ they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 A crossing's normal for a field found numerically holds each shell in its region at the
 crossing (ADR-0036, rewritten 2026-11-23), which changes an output: the Hermite normals of
 a shell's outer surface over a thickening or a scroll, which lay up to 0.936 rad off the
-solid's, are now the solid's own, bit for bit, but where a wall about a voxel thick lets
-its inner surface decide an outer crossing (`spikes/q25-shell-normal`). Shells over
+solid's, are now the solid's own, bit for bit (`spikes/q25-shell-normal`). Shells over
 closed-form and mesh-valued solids, and every graph without a shell, keep their bits.
+
+A shell is its solid within a thousandth of its thickness inside the solid's surface
+(ADR-0036, rewritten 2026-11-23), which changes an output: a wall's value within that
+layer, 34 voxels among six shells by up to 4.8 × 10⁻⁴ (`spikes/q26-sheet-shell-normal`);
+and the Hermite data of a wall about a voxel thick, whose mesh lies more than half its
+thickness from the surface, where a sheet's shell was refused as `EvalError::NoNormal` and
+outer normals lay off: it is now made, those normals the solid's own.
 
 A thickening's B-rep fits its faces through 29 points across, not 17 (ADR-0030, amended
 2026-11-22), which changes an output: every blade's faces move, a skewed blade's onto its

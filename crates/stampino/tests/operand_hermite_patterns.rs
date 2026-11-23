@@ -14,8 +14,8 @@
 //! - **The fixtures** lie off the lattice of 0.5, every plane face and radius: where a face
 //!   lay on it both operands were zero at a lattice point, and the node took the other's
 //!   normal, a right angle off, at 26 crossings of the blade's union and 37 of the sheet's.
-//! - **A shell** of the blade is `operand_hermite.rs`'s; a sheet's shell is left to its own
-//!   unit, a sheet's shell at a voxel of 0.5 having reached `NoNormal` (ROADMAP.md §1).
+//! - **A shell** of the blade is `operand_hermite.rs`'s; a sheet's shell, its wall about a
+//!   voxel thick, has its outer crossings' normals its sheet's (ADR-0036, Q26).
 //!
 //! The law is blind to an error in the operand's own Hermite data, which both sides share:
 //! `hermite.rs` and each node's tests check those.
@@ -272,4 +272,34 @@ fn a_tpms_in_a_shell_crosses_where_its_sheet_or_the_shell_does() -> Result<(), B
     let solid = cylinder(&mut graph, 3.9, -0.9, 4.9)?;
     let body = graph.add(Node::Shell(Shell::new(solid, 1.5)))?;
     tpms(&mut graph, "M", body)
+}
+
+/// The crossings of `node` whose fraction is the operand's alone on the same edge, within
+/// [`FRACTION`], and how many of them have a normal more than [`NORMAL`] off the operand's.
+fn outer(node: &Crossings, alone: &Crossings) -> (usize, usize) {
+    let (mut judged, mut off) = (0, 0);
+    for (edge, &(fraction, normal)) in node {
+        let Some(&(f, n)) = alone.get(edge) else { continue };
+        if (f - fraction).abs() <= FRACTION {
+            judged += 1;
+            off += usize::from(angle(normal, n) > NORMAL);
+        }
+    }
+    (judged, off)
+}
+
+/// The sheet hollowed to 0.2 at a voxel of 0.5, a wall about a voxel thick: its Hermite
+/// data is made, and each outer crossing has the sheet's normal, the solid deciding within
+/// a thousandth of t of its surface (ADR-0036, Q26). Where the mesh lay past t/2 inside the
+/// surface the wall jumped there, the inner surface deciding the crossing on the jump: a
+/// sheet so hollowed was refused as `NoNormal`, another's normals lay off.
+#[test]
+fn a_thin_shell_of_a_sheet_crosses_outside_where_the_sheet_does() -> Result<(), BoxError> {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let m = sheet(&mut graph)?;
+    let root = graph.add(Node::Shell(Shell::new(m, 0.2)))?;
+    let (judged, off) = outer(&hermite(&graph, root)?, &hermite(&graph, m)?);
+    assert!(judged >= 1000, "only {judged} outer crossings judged");
+    assert_eq!(off, 0, "{off} of {judged} outer crossings off their operand's normal");
+    Ok(())
 }

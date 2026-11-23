@@ -49,9 +49,21 @@ The human decided (2026-11-09), each the proposal put:
    a blade through a shell's cavity it took the cavity's crossings to `NoNormal`, and the
    owner then chose the region held, which gave the solid's φ's bits on every hollowed
    fixture and HEAD's on the cavity, a sheet's shell and a cylinder's. A wall about a
-   voxel thick, whose mesh lies past t/2 from the solid's surface, has its inner surface
+   voxel thick, whose mesh lies past t/2 from the solid's surface, had its inner surface
    decide some outer crossings, 24 of 181 on a blade 0.6 thick at a voxel of 0.5 and 6 of
-   2958 on a scroll: the owner recorded it as a limit.
+   2958 on a scroll, which the owner first recorded as a limit; the fifth decision removed
+   it.
+5. **The solid within a thousandth of t of its surface** (2026-11-23, the owner deciding on
+   Q26). Where the mesh lay past t/2 inside the solid's surface the wall jumped there, from
+   φ to −d − t; the bisection settled on the jump and the inner surface decided it, its
+   normal into the cavity: a gyroid's sheet hollowed to 0.2 at a voxel of 0.5 was refused
+   as `NoNormal`, 258 crossings so, Schwarz's D 46, and the sheets' and Q25's outer normals
+   lay off (`spikes/q26-sheet-shell-normal`). The shell now takes the solid's value and term
+   within a thousandth of t inside its surface, the mesh's distance deeper, the inner
+   surface's place unchanged. The owner chose a fix at the root; the solid's φ within t/2,
+   measured first, failed a union's seam, φ there shallower than the depth, and grew the
+   gyroid's `NoNormal`; a thousandth left no crossing `NoNormal` or off, changed no wall's
+   value but 34 voxels by 4.8 × 10⁻⁴ at most among six shells, and passed the suite.
 
 ## Consequences
 

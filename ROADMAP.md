@@ -9,11 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q26's spike extended (2026-11-23), at the owner's word for a fix at the root:
-  the solid's φ within t/2 of its surface (K2f) failed `shell.rs`'s seam and grew the
-  gyroid's `NoNormal`; within a thousandth of t (K2g) no crossing is `NoNormal`, no outer
-  crossing lies off its operand's, Q25's limit among them, the suite passes and the walls
-  keep their values but 34 voxels by 4.8 × 10⁻⁴ at most. The owner chose K2g. Next, its fix.
+- **Done**: Q26's fix (2026-11-23): a shell is its solid within a thousandth of t inside
+  the solid's surface (K2g), so that its wall no longer jumps there where the mesh lies
+  past t/2: a sheet's shell refused as `NoNormal` is made, and every outer crossing of the
+  sheet's and the thin blade's shells has its solid's normal, Q25's limit gone; the
+  pairings' last, the sheet's shell's Hermite data, filled; two breaks (ADR-0036,
+  CHANGELOG.md). Next, the TPMS's and the shell's foot.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -45,10 +46,10 @@ History is in git.
   (2026-11-23); then two findings of theirs, a unit each, a spike on the cause first and a
   test failing before the fix, a shell's two Hermite pairings with them (the owner,
   2026-11-23): a shell's outer normal for an operand found numerically, and a sheet's
-  shell reaching `NoNormal`, the first fixed by holding each shell's region in a
-  crossing's differences (Q25, ADR-0036), a wall about a voxel thick whose inner surface
-  decides an outer crossing recorded as a limit, the second under the unresolved problems
-  below (the owner, 2026-11-23); the
+  shell reaching `NoNormal`, both done: the first by holding each shell's region in a
+  crossing's differences (Q25), the second, and the first's limit on a wall about a voxel
+  thick, by the shell being its solid within a thousandth of t of its surface (Q26), both
+  ADR-0036 (the owner, 2026-11-23); the
   TPMS's foot and the shell's, one search behaving two ways; the test helpers written in
   several suites, the pairings' four binaries among them, each writing the blade, the sheet
   and the shell (2026-11-23); the present-tense documents and the code citing a
@@ -117,20 +118,10 @@ History is in git.
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
-  - A shell whose wall is about a voxel thick may have its mesh past t/2 from the solid's
-    surface, its inner surface then deciding an outer crossing and giving its normal: 24 of
-    181 on a blade 0.6 thick hollowed to 0.2 at a voxel of 0.5, up to 0.705 rad off, and 6
-    of 2958 on a scroll (2026-11-23, `spikes/q25-shell-normal`), a limit the owner chose
-    (ADR-0036).
-  - A gyroid's sheet, of period 4 and thickness 1 in a box 10 by 10 by 7, hollowed to 0.2,
-    at a voxel of 0.5 and 160 steps, fails as `NoNormal` at [−9, −8, −2] along x, which
-    `error.rs` says no input known reaches (2026-11-23); at a voxel of 0.25 it does not.
-    Q26 measured the cause: the mesh past t/2 inside the true surface, the wall jumping
-    there and the inner surface's normal on the jump pointing against the edge.
   - A shell's wall thinner than the voxel may vanish: the gyroid hollowed to 0.1 at a voxel
     of 0.5 has no crossing, and nothing says so (2026-11-23, Q26).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 
@@ -335,7 +326,6 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q17 | How is a smooth join's and a shell's B-rep made: a union's seam filleted by arris, which refuses NURBS pairs and some corners; a B-rep shell agreeing with the SDF's where the solid has a concave edge; and how a graph names an edge? | none yet (ADR-0035) | a spike before their B-rep is planned |
 | Q22 | Which of a closed mesh by the divergence theorem and voxels' occupancy gives mass properties from the SDF within M5's bounds, and at what order of convergence? | the closed mesh of `surface_nets` | a spike before M5's mass properties |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
-| Q26 | What gives a shell's crossing on the jump of its wall, where its mesh lies past t/2 inside the solid's surface, a normal, a sheet's shell reaching `NoNormal` there? | the solid's φ within a thousandth of t of its surface (K2g), chosen by the owner (`spikes/q26-sheet-shell-normal`) | its fix and ADR-0036 |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 
 ## 4. Administrative items still open
