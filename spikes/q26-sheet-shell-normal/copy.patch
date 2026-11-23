@@ -92,13 +92,62 @@
  fn differences(
 --- a/crates/stampino/src/lib.rs
 +++ b/crates/stampino/src/lib.rs
-@@ -55,4 +55,9 @@
+@@ -55,4 +55,10 @@
  
  pub use error::EvalError;
 +pub use hermite::Q26Miss;
++pub use shell::q26_set_k2;
 +/// Q26's spike: the crossings that would have been `NoNormal`, drained.
 +pub fn q26_misses() -> Vec<Q26Miss> {
 +    std::mem::take(&mut *hermite::Q26_MISSES.lock().unwrap_or_else(std::sync::PoisonError::into_inner))
 +}
  pub use instance::{MAX_PLACEMENTS, Placements};
  pub use mesh::{Mesh, surface_nets};
+--- a/crates/stampino/src/shell.rs
++++ b/crates/stampino/src/shell.rs
+@@ -124,5 +124,5 @@
+     /// and whether the inner surface decides it, d below −t/2.
+     pub(crate) fn wall(&self, solid: f64, p: [f64; 3]) -> (f64, bool) {
+-        if solid >= 0.0 {
++        if solid >= 0.0 || solid >= -q26_layer() * self.thickness {
+             return (solid, false);
+         }
+@@ -137,5 +137,5 @@
+     /// are found by.
+     pub(crate) fn dual(&self, solid: Dual, p: [f64; 3]) -> Result<(Dual, bool), EvalError> {
+-        if solid.value >= 0.0 {
++        if solid.value >= 0.0 || solid.value >= -q26_layer() * self.thickness {
+             return Ok((solid, false));
+         }
+@@ -198,2 +198,31 @@
+     Ok(())
+ }
++
++/// Q26's spike: the layer within which the solid's φ is taken, as a part of t: 0 at
++/// HEAD, a half for K2f, a thousandth for K2g; 0 unread, 1 HEAD, 2 K2f, 3 K2g.
++static Q26_K2: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
++
++/// Q26's spike: the layer as a part of t, `Q26_K2` (`f` or `g`) in the environment unless
++/// set otherwise.
++pub(crate) fn q26_layer() -> f64 {
++    use std::sync::atomic::Ordering;
++    let mut state = Q26_K2.load(Ordering::Relaxed);
++    if state == 0 {
++        state = match std::env::var("Q26_K2").as_deref() {
++            Ok("f") => 2,
++            Ok("g") => 3,
++            _ => 1,
++        };
++        Q26_K2.store(state, Ordering::Relaxed);
++    }
++    match state {
++        2 => 0.5,
++        3 => 1e-3,
++        _ => 0.0,
++    }
++}
++
++/// Q26's spike: HEAD (0), K2f (1) or K2g (2) from now.
++pub fn q26_set_k2(mode: u8) {
++    Q26_K2.store(mode + 1, std::sync::atomic::Ordering::Relaxed);
++}

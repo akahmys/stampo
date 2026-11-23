@@ -67,8 +67,36 @@ python3 scripts/audit/timed.py --wait spikes/q26-sheet-shell-normal/target/debug
 - **Time**: 9.81 s for HEAD's build and 10.41 s for the copy's, the loads at their starts in
   `OUTPUT.txt`.
 
+## The extension: a wall without its jump
+
+The owner chose a fix at the root, the wall's jump (2026-11-23), and approved measuring
+**K2f**: the solid's φ, not the mesh's distance, within t/2 of the solid's surface, in
+`Hollow::wall` and `Hollow::dual` alike, the inner surface's place left to the mesh. Its
+rule, set before measuring: chosen if (a) and Schwarz's D have no crossing `NoNormal`,
+Q25's thin blade and scroll have no outer crossing off their operand's, and the copy's
+whole suite of `stampino` passes; the voxels whose value changes counted. The plan named a
+thinner layer as the next to discuss should K2f fail; **K2g**, the solid's φ within a
+thousandth of t of its surface, was measured beside it for that, its choice the owner's.
+The copy's `copy.patch` switches between them, and the program's `--k2f` sets HEAD's wall
+against each on six shells, `OUTPUT.txt`'s last runs:
+
+- **K2f fails its rule.** The copy's suite fails `shell.rs`'s seam of the L, a voxel at
+  −0.375 where the exact wall is −0.4696699141100894, φ shallower than the depth there; on
+  (a) the crossings `NoNormal` grow from 258 to 424; and it changes the walls' values, 1400
+  voxels on (a) by up to `1.7308416217565536e-1`, 7575 on the cylinder.
+- **K2g meets K2f's rule.** On (a) and Schwarz's D no crossing is `NoNormal`; the outer
+  crossings off their operand's, 158 of 1277 on (a), 126 of 683 on D, 24 of 181 on Q25's
+  blade and 6 of 2958 on its scroll, are none; the copy's suite passes, its 54 binaries.
+  The walls keep their values but within a thousandth of t of the surface: none changes on
+  (a), D, the blade or the L, 2 voxels on the scroll by up to `1.3586011482402682e-4` and 32
+  on the cylinder by up to `4.820255271624774e-4`.
+- **The sheets' outer normals were off at HEAD too**, 158 and 126 crossings past
+  5 × 10⁻¹⁰ rad of the sheet's own on (a) and D, their inner surface deciding where the
+  mesh lies past t/2: the same root, not seen before.
+
 ## Not measured
 
 - How far the mesh lies from the true surface across the whole shell, not only at the
   crossings lost; where the sheet's sharp cuts by its box are among them.
-- A candidate fix: none tried until the owner chooses one.
+- K2g's layer at other parts of t than a thousandth, and its sources, which follow `wall`'s
+  inner flag, set against HEAD's voxel by voxel.

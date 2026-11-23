@@ -67,3 +67,49 @@ Q26, the patched copy's build
         274363180741  cycles elapsed
             72122896  peak memory footprint
 timed: load at the start 2.05 2.92 4.24, at the end 3.26 3.15 4.30
+
+## the patched copy's build, --k2f: HEAD's wall against K2f and K2g, one run through timed.py
+Q26, the patched copy's build
+K2f (a) gyroid hollowed to 0.2, h 0.5: 1400 of 10368 voxels changed, by 1.7308416217565536e-1 at most; NoNormal 258 -> 424; outer crossings off 158 of 1277 -> 0 of 1277; crossings 3186 -> 3186; 1.71 s
+K2g (a) gyroid hollowed to 0.2, h 0.5: 0 of 10368 voxels changed, by 0e0 at most; NoNormal 258 -> 0; outer crossings off 158 of 1277 -> 0 of 1277; crossings 3186 -> 3186; 2.40 s
+K2f (d) Schwarz's D hollowed to 0.2, h 0.5: 700 of 10368 voxels changed, by 1.8777967989444733e-1 at most; NoNormal 46 -> 0; outer crossings off 126 of 683 -> 0 of 683; crossings 2802 -> 2802; 1.62 s
+K2g (d) Schwarz's D hollowed to 0.2, h 0.5: 0 of 10368 voxels changed, by 0e0 at most; NoNormal 46 -> 0; outer crossings off 126 of 683 -> 0 of 683; crossings 2802 -> 2802; 2.34 s
+K2f Q25 (b) blade 0.6 hollowed to 0.2, h 0.5: 32 of 14336 voxels changed, by 3.303589019924402e-2 at most; NoNormal 0 -> 0; outer crossings off 24 of 181 -> 0 of 213; crossings 228 -> 228; 0.65 s
+K2g Q25 (b) blade 0.6 hollowed to 0.2, h 0.5: 0 of 14336 voxels changed, by 0e0 at most; NoNormal 0 -> 0; outer crossings off 24 of 181 -> 0 of 181; crossings 228 -> 228; 0.86 s
+K2f Q25 (d) scroll hollowed to 0.3, h 0.5: 676 of 65536 voxels changed, by 6.675390154123306e-2 at most; NoNormal 0 -> 0; outer crossings off 6 of 2958 -> 0 of 2958; crossings 5280 -> 5280; 2.66 s
+K2g Q25 (d) scroll hollowed to 0.3, h 0.5: 2 of 65536 voxels changed, by 1.3586011482402682e-4 at most; NoNormal 0 -> 0; outer crossings off 6 of 2958 -> 0 of 2958; crossings 5280 -> 5280; 3.57 s
+K2f shell.rs's L hollowed to 1, h 0.25: 692 of 150528 voxels changed, by 1.401650309562683e-1 at most; NoNormal 0 -> 0; outer crossings off 0 of 6310 -> 0 of 6310; crossings 10222 -> 10222; 0.95 s
+K2g shell.rs's L hollowed to 1, h 0.25: 0 of 150528 voxels changed, by 0e0 at most; NoNormal 0 -> 0; outer crossings off 0 of 6310 -> 0 of 6310; crossings 10222 -> 10222; 1.36 s
+K2f (e) cylinder hollowed to 1, h 0.25: 7575 of 150528 voxels changed, by 7.513724267482758e-2 at most; NoNormal 0 -> 0; outer crossings off 0 of 7636 -> 0 of 7636; crossings 12316 -> 12316; 0.64 s
+K2g (e) cylinder hollowed to 1, h 0.25: 32 of 150528 voxels changed, by 4.820255271624774e-4 at most; NoNormal 0 -> 0; outer crossings off 0 of 7636 -> 0 of 7636; crossings 12316 -> 12316; 0.95 s
+       11.75 real        76.66 user         0.37 sys
+            93077504  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                7729  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               66182  involuntary context switches
+       1310230771130  instructions retired
+        277481317655  cycles elapsed
+            91406888  peak memory footprint
+timed: load at the start 2.27 3.37 3.53, at the end 3.70 3.64 3.62
+
+## the copy's suite, cargo test -p stampino, Q26_K2=f, through timed.py: its failures and its count of binaries passing
+test a_shell_of_a_union_is_as_thick_as_asked_at_its_seam ... FAILED
+thread 'a_shell_of_a_union_is_as_thick_as_asked_at_its_seam' (11076942) panicked at crates/stampino/tests/shell.rs:89:17:
+union [10, 10, 2]: -0.375 instead of -0.4696699141100894
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s
+binaries passing: 53
+timed: load at the start 2.46 2.47 3.20, at the end 8.28 4.31 3.84
+
+## the copy's suite, Q26_K2=g
+binaries passing: 54
+timed: load at the start 2.29 3.22 3.47, at the end 7.35 4.61 3.97
