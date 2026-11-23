@@ -208,6 +208,10 @@ fn main() -> Result<(), BoxError> {
     let m = sheet(&mut graph)?;
     let m_shell = graph.add(Node::Shell(Shell::new(m, 0.2)))?;
     measure("(e) sheet hollowed to 0.2, h 0.25", &graph, m, m_shell, 0.25)?;
+    let hollow = graph.add(Node::Cylinder(Cylinder::new(4.5, -1.0, 4.5)))?;
+    let hollowed = graph.add(Node::Shell(Shell::new(hollow, 0.5)))?;
+    let through = graph.add(Node::Union(stampino_param::Union::new(vec![hollowed, thick])))?;
+    measure("(g) blade 1.6 through a cylinder hollowed to 0.5, h 0.5", &graph, thick, through, 0.5)?;
     let c = cylinder(&mut graph)?;
     let c_shell = graph.add(Node::Shell(Shell::new(c, 1.0)))?;
     measure("(f) cylinder hollowed to 1, h 0.25", &graph, c, c_shell, 0.25)?;

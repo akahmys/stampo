@@ -9,12 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the retrospective of 2026-11-23, on the five units from the pairings' SDF to
-  Q25's extension: a fixture compared at its crossings keeps its faces off the lattice
-  (`docs/templates/plan.md` item 4) and a spike's cause is measured by every route it acts
-  through (`docs/templates/spike.md` item 1), both ADR-0042; brodo's record set against its
-  tags, remote `HEAD` and crates.io, unchanged; no source changed since the last, the
-  pairings' repeated fixtures left to the test helpers' item. Next, Q25's fix by C2.
+- **Done**: Q25's fix (2026-11-23): a crossing's differences, where a field is found
+  numerically, hold each shell in its region at the crossing, its wall where its inner
+  surface decides and its solid's φ elsewhere, so that a shell's outer normals over a
+  thickening or a scroll are the solid's own; differencing the solid's φ alone, chosen
+  first, took a blade through a shell's cavity to `NoNormal` and was replaced at the
+  owner's word; a wall about a voxel thick a limit; the shell's numerical Hermite pairing
+  filled; two breaks (ADR-0036, CHANGELOG.md). Next, the sheet's shell reaching `NoNormal`.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -46,9 +47,10 @@ History is in git.
   (2026-11-23); then two findings of theirs, a unit each, a spike on the cause first and a
   test failing before the fix, a shell's two Hermite pairings with them (the owner,
   2026-11-23): a shell's outer normal for an operand found numerically, and a sheet's
-  shell reaching `NoNormal`, both under the unresolved problems below, the first fixed by
-  differencing the solid's φ alone (Q25's C2), a wall about a voxel thick whose inner
-  surface decides an outer crossing recorded as a limit (the owner, 2026-11-23); the
+  shell reaching `NoNormal`, the first fixed by holding each shell's region in a
+  crossing's differences (Q25, ADR-0036), a wall about a voxel thick whose inner surface
+  decides an outer crossing recorded as a limit, the second under the unresolved problems
+  below (the owner, 2026-11-23); the
   TPMS's foot and the shell's, one search behaving two ways; the test helpers written in
   several suites, the pairings' four binaries among them, each writing the blade, the sheet
   and the shell (2026-11-23); the present-tense documents and the code citing a
@@ -117,17 +119,16 @@ History is in git.
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
-  - A shell's outer normal, for an operand whose field is found numerically, lies far off
-    its operand's at the same crossing: the blade thickened by 0.6 and hollowed to 0.2,
-    159 of 182 crossings past 0.1 rad at a voxel of 0.25, 0.905 rad at most, their fractions
-    the same bits (2026-11-23, the Hermite pairings' probe). Q25 measured two causes: the
-    whole field's central differences reaching a field not the solid's inside the true
-    surface, and, on a wall about a voxel thick, the inner surface deciding the crossing.
+  - A shell whose wall is about a voxel thick may have its mesh past t/2 from the solid's
+    surface, its inner surface then deciding an outer crossing and giving its normal: 24 of
+    181 on a blade 0.6 thick hollowed to 0.2 at a voxel of 0.5, up to 0.705 rad off, and 6
+    of 2958 on a scroll (2026-11-23, `spikes/q25-shell-normal`), a limit the owner chose
+    (ADR-0036).
   - A gyroid's sheet, of period 4 and thickness 1 in a box 10 by 10 by 7, hollowed to 0.2,
     at a voxel of 0.5 and 160 steps, fails as `NoNormal` at [−9, −8, −2] along x, which
     `error.rs` says no input known reaches (2026-11-23); at a voxel of 0.25 it does not.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 
@@ -332,7 +333,6 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q17 | How is a smooth join's and a shell's B-rep made: a union's seam filleted by arris, which refuses NURBS pairs and some corners; a B-rep shell agreeing with the SDF's where the solid has a concave edge; and how a graph names an edge? | none yet (ADR-0035) | a spike before their B-rep is planned |
 | Q22 | Which of a closed mesh by the divergence theorem and voxels' occupancy gives mass properties from the SDF within M5's bounds, and at what order of convergence? | the closed mesh of `surface_nets` | a spike before M5's mass properties |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
-| Q25 | Why does a shell's outer normal lie off its operand's where the operand is found numerically, and what change brings it to the operand's? | the differences of the solid's φ alone, which fix every crossing the differences put off; the inner surface deciding an outer crossing on a wall about a voxel thick is left (`spikes/q25-shell-normal`) | the owner's decision on the spike, then an ADR and the fix |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 
 ## 4. Administrative items still open

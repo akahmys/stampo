@@ -1,7 +1,7 @@
 # ADR-0036: A shell is hollowed by the distance to its mesh
 
 - **Status**: Amended
-- **Date**: 2026-11-09
+- **Date**: 2026-11-09, rewritten 2026-11-23
 
 ## Context
 
@@ -38,6 +38,20 @@ The human decided (2026-11-09), each the proposal put:
    a face to open is Q17's question of naming.
 3. **No Hermite data** for a graph holding a shell (`EvalError::NoHermite`), until its
    unit, as a blend's.
+4. **A crossing's differences hold each shell in its region** (2026-11-23, the owner
+   deciding on Q25). Where a field is found numerically a crossing's normal is the whole
+   field's central differences (ADR-0020); a shell's wall there took the solid's φ outside
+   it and the mesh's distance inside, so that an outer crossing's differences reached the
+   mesh's distance and its normal lay up to 0.936 rad off the solid's, every one off on a
+   blade hollowed at a voxel of 0.25 (`spikes/q25-shell-normal`). The differences now take
+   each shell as it is at the crossing: its wall where its inner surface decides there,
+   its solid's φ elsewhere. The owner chose differencing the solid's φ alone; measured on
+   a blade through a shell's cavity it took the cavity's crossings to `NoNormal`, and the
+   owner then chose the region held, which gave the solid's φ's bits on every hollowed
+   fixture and HEAD's on the cavity, a sheet's shell and a cylinder's. A wall about a
+   voxel thick, whose mesh lies past t/2 from the solid's surface, has its inner surface
+   decide some outer crossings, 24 of 181 on a blade 0.6 thick at a voxel of 0.5 and 6 of
+   2958 on a scroll: the owner recorded it as a limit.
 
 ## Consequences
 

@@ -325,7 +325,8 @@ impl Asked<'_> {
     /// field's gradient at `p` by central differences, of 10⁻³ of the voxel `h`, then 10⁻²,
     /// pointing the right way along the edge `axis` whose lower end is `inside` or not: the
     /// whole field's, which a difference or a blend later in the tree turns (ADR-0020,
-    /// amended 2026-11-13).
+    /// amended 2026-11-13), each shell held in its region at `p`, so that an outer crossing
+    /// differences its solid's φ, not the mesh's distance just inside it (ADR-0036).
     fn differenced(
         &self,
         mut normal: Option<[f32; 3]>,
@@ -334,9 +335,11 @@ impl Asked<'_> {
         h: f64,
         (axis, inside): (usize, bool),
     ) -> Result<Option<[f32; 3]>, EvalError> {
+        let regions =
+            if numeric && normal.is_none() { self.field.regions(p)? } else { BTreeMap::new() };
         for step in DIFFERENCE_STEPS.iter().filter(|_| numeric) {
             if normal.is_none() {
-                let g = differences(|q| self.field.phi(q), p, step * h)?;
+                let g = differences(|q| self.field.phi_held(&regions, q), p, step * h)?;
                 normal = pointing(g, axis, inside);
             }
         }

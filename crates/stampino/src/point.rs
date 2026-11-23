@@ -189,7 +189,7 @@ impl<'g> Pointwise<'g> {
             let wide = <f32 as Scalar>::from_f64(wide);
             <f32 as Scalar>::from_f64(joined).clamp(-wide, wide)
         };
-        let wall = |hollow: &Hollow, solid: f32| {
+        let wall = |_, hollow: &Hollow, solid: f32| {
             let (w, inner) = hollow.wall(f64::from(solid), p);
             Ok((<f32 as Scalar>::from_f64(w.clamp(-wide, wide)), inner))
         };
@@ -202,13 +202,46 @@ impl<'g> Pointwise<'g> {
         let shape = |field: &ShapeField<'g>, placement: Placement| {
             Ok(placement.scale() * field.at(placement.invert(p))?)
         };
-        Ok(self.join(shape, csg::blended, |hollow: &Hollow, solid| Ok(hollow.wall(solid, p)))?.0)
+        Ok(self.join(shape, csg::blended, |_, hollow: &Hollow, solid| Ok(hollow.wall(solid, p)))?.0)
+    }
+
+    /// Each shell's region at `p`, by its step's place: true where its inner surface decides
+    /// the wall, d below −t/2, as [`Hollow::wall`] has it.
+    pub(crate) fn regions(&self, p: [f64; 3]) -> Result<BTreeMap<usize, bool>, EvalError> {
+        let regions = std::cell::RefCell::new(BTreeMap::new());
+        let shape = |field: &ShapeField<'g>, placement: Placement| {
+            Ok(placement.scale() * field.at(placement.invert(p))?)
+        };
+        self.join(shape, csg::blended, |k, hollow: &Hollow, solid| {
+            let (wall, inner) = hollow.wall(solid, p);
+            regions.borrow_mut().insert(k, inner);
+            Ok((wall, inner))
+        })?;
+        Ok(regions.into_inner())
+    }
+
+    /// The field at `q`, unclamped, each shell taken in its region of `regions`: its wall
+    /// where its inner surface decides there, its solid's φ elsewhere, so that a crossing's
+    /// differences take the term deciding it, not the mesh's distance just inside a solid's
+    /// surface (ADR-0036, Q25).
+    pub(crate) fn phi_held(
+        &self,
+        regions: &BTreeMap<usize, bool>,
+        q: [f64; 3],
+    ) -> Result<f64, EvalError> {
+        let shape = |field: &ShapeField<'g>, placement: Placement| {
+            Ok(placement.scale() * field.at(placement.invert(q))?)
+        };
+        let wall = |k, hollow: &Hollow, solid| {
+            Ok(if regions.get(&k) == Some(&true) { hollow.wall(solid, q) } else { (solid, false) })
+        };
+        Ok(self.join(shape, csg::blended, wall)?.0)
     }
 
     /// The value and gradient of the step at `place` alone at `p`: a shell's solid's, where
     /// its inner surface's normal is found (ADR-0036).
     pub(crate) fn step_dual(&self, place: usize, p: [f64; 3]) -> Result<Dual, EvalError> {
-        let dual = |h: &Hollow, s| h.dual(s, p);
+        let dual = |_, h: &Hollow, s| h.dual(s, p);
         let values = self.values(|f, g| dual_at(f, g, p), csg::blended, dual, place + 1)?;
         Ok(values.get(place).ok_or(GraphError::UnknownNode(self.root))?.0)
     }
@@ -219,7 +252,7 @@ impl<'g> Pointwise<'g> {
     pub(crate) fn decided(&self, p: [f64; 3]) -> Result<(Dual, Decider<'_, 'g>), EvalError> {
         let shape = |field: &ShapeField<'g>, placement: Placement| dual_at(field, placement, p);
         let (value, place) =
-            self.join(shape, csg::blended, |hollow: &Hollow, solid| hollow.dual(solid, p))?;
+            self.join(shape, csg::blended, |_, hollow: &Hollow, solid| hollow.dual(solid, p))?;
         let decider = match self.steps.get(place) {
             Some((node, Step::Shape(field, placement, path))) => {
                 let by = Decided::Shape(field, **placement);
@@ -247,7 +280,7 @@ impl<'g> Pointwise<'g> {
         &self,
         shape: impl Fn(&ShapeField<'g>, Placement) -> Result<T, EvalError>,
         blend: impl Fn(BlendOperation, T, T, f64) -> T,
-        wall: impl Fn(&Hollow, T) -> Result<(T, bool), EvalError>,
+        wall: impl Fn(usize, &Hollow, T) -> Result<(T, bool), EvalError>,
     ) -> Result<(T, usize), EvalError> {
         let values = self.values(shape, blend, wall, self.steps.len())?;
         Ok(values.last().copied().ok_or(GraphError::UnknownNode(self.root))?)
@@ -260,7 +293,7 @@ impl<'g> Pointwise<'g> {
         &self,
         shape: impl Fn(&ShapeField<'g>, Placement) -> Result<T, EvalError>,
         blend: impl Fn(BlendOperation, T, T, f64) -> T,
-        wall: impl Fn(&Hollow, T) -> Result<(T, bool), EvalError>,
+        wall: impl Fn(usize, &Hollow, T) -> Result<(T, bool), EvalError>,
         steps: usize,
     ) -> Result<Vec<(T, usize)>, EvalError> {
         let mut values: Vec<(T, usize)> = Vec::with_capacity(steps);
@@ -299,7 +332,7 @@ impl<'g> Pointwise<'g> {
                 }
                 Step::Shell(solid, hollow, _) => {
                     let (s, by) = at(solid)?;
-                    let (w, inner) = wall(hollow, s)?;
+                    let (w, inner) = wall(k, hollow, s)?;
                     (w, if inner { k } else { by })
                 }
             };

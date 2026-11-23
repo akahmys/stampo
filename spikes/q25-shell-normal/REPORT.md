@@ -97,9 +97,27 @@ the solid's φ, the crossings' place unchanged. `OUTPUT.txt` holds this run's fo
   fixture the crossings not judged outer, the inner surface's among them, keep C0's digest.
 - **By the rule, neither is chosen**: the second cause is no matter of the differences, and
   no change to them reaches it. What to do with it is the owner's.
-- **Time**, each run of the six fixtures through `timed.py`: 10.94 s for HEAD's build,
-  26.96 s, 26.07 s and 26.54 s for the copy's as C0, C1 and C2, its recording searched at
-  every crossing; the loads at their starts in `OUTPUT.txt`.
+- **Time**, each run of the seven fixtures through `timed.py`, as `OUTPUT.txt` now holds
+  it: 12.88 s for HEAD's build, 27.80 s and 27.80 s for the copy's as C0 and C1, 26.11 s
+  for C2 until it stopped at (g), and 28.57 s for C3, its recording searched at every
+  crossing; the loads at their starts there.
+
+## The fix's plan: the region held (C3)
+
+Planning the fix by C2, the owner's choice, a blade through a shell's cavity was measured,
+fixture (g): the blade thickened by 1.6 in a union with a hollowed cylinder its cavity
+holds, as `src/main.rs` builds it, its crossings judged against the blade's alone. C2, the solid's φ in place of every wall, takes the cavity's crossings to the
+solid's field: it fails as `NoNormal`. **C3** holds each shell in its region at the
+crossing, `Pointwise::phi_frozen` in the copy: its wall where its inner surface decides
+there, its solid's φ elsewhere. `OUTPUT.txt` holds the five builds of this run, HEAD's and
+the copy's with `Q25_TERMS` unset, 1, 2 and 3:
+
+- C3 gives C2's digests on (a) to (e), every crossing of the first cause the operand's;
+- on (g) and (f) it gives HEAD's digests; C2 stops at (g) with `NoNormal`;
+- (g) keeps 16 of its 354 judged crossings off under HEAD and C3 alike, at the wall.
+
+The owner chose C3 (2026-11-23); the product holds the regions by the shells' steps, not
+by the meshes' addresses as the copy does.
 
 ## Not measured
 

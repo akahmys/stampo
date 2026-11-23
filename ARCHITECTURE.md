@@ -383,13 +383,19 @@ from the shapes exactly, for every shape and join.
   thickening's and a scroll's fields, changing faster than the distance, have their
   gradient by the whole field's central differences, of a thousandth of a voxel, or a
   hundredth where that points the wrong way, as has a blend's fillet where an operand is
-  one of them; their length is not 1, so only their
+  one of them, each shell in the field held in its region at the crossing, its wall where
+  its inner surface decides there and its solid's φ elsewhere (ADR-0036); their length is
+  not 1, so only their
   direction is checked. A TPMS sheet's gradient is the sheet's as defined, the distance
   to the surface f = 0 less T/2: the unit direction to the crossing from the surface's
   nearest point, found from the mesh's nearest point by projecting onto f = 0 and moving
   along it; its face's normal, the direction from the mesh's nearest point, is the
   fallback. A shell's outer surface, where d ≥ −t/2, is its solid's, value, gradient and
-  group. Its inner surface's normal points into the cavity, from the point's foot on the
+  group: a solid found numerically has its outer normals its own, since its differences
+  are held in the solid's φ. Where a wall is about a voxel thick, its mesh may lie past t/2
+  from the solid's surface, and the inner surface then decides an outer crossing and
+  gives its normal, up to 0.705 rad off the solid's (ADR-0036, `spikes/q25-shell-normal`). Its inner
+  surface's normal points into the cavity, from the point's foot on the
   solid's surface: the mesh's nearest point projected onto it by Newton's steps on the
   solid's own φ and gradient and moved along it until settled, taken where the direction
   lies within 10⁻⁶ rad of the surface's normal there; the direction from the mesh's

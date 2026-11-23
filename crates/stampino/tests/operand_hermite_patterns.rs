@@ -14,9 +14,8 @@
 //! - **The fixtures** lie off the lattice of 0.5, every plane face and radius: where a face
 //!   lay on it both operands were zero at a lattice point, and the node took the other's
 //!   normal, a right angle off, at 26 crossings of the blade's union and 37 of the sheet's.
-//! - **A shell** is left to its own unit: a shell's outer normal for an operand found
-//!   numerically lay up to 0.905 rad off its operand's, and a sheet's shell at a voxel of 0.5
-//!   reached `NoNormal` (ROADMAP.md §1).
+//! - **A shell** of the blade is `operand_hermite.rs`'s; a sheet's shell is left to its own
+//!   unit, a sheet's shell at a voxel of 0.5 having reached `NoNormal` (ROADMAP.md §1).
 //!
 //! The law is blind to an error in the operand's own Hermite data, which both sides share:
 //! `hermite.rs` and each node's tests check those.

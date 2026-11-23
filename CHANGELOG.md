@@ -6,6 +6,13 @@ they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
 ## Unreleased
 
+A crossing's normal for a field found numerically holds each shell in its region at the
+crossing (ADR-0036, rewritten 2026-11-23), which changes an output: the Hermite normals of
+a shell's outer surface over a thickening or a scroll, which lay up to 0.936 rad off the
+solid's, are now the solid's own, bit for bit, but where a wall about a voxel thick lets
+its inner surface decide an outer crossing (`spikes/q25-shell-normal`). Shells over
+closed-form and mesh-valued solids, and every graph without a shell, keep their bits.
+
 A thickening's B-rep fits its faces through 29 points across, not 17 (ADR-0030, amended
 2026-11-22), which changes an output: every blade's faces move, a skewed blade's onto its
 zero set within 10⁻⁴ where they lay up to 5.69 × 10⁻⁴ off, and its STEP bytes change, M1's

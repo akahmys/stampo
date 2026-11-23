@@ -8,7 +8,7 @@
 +            }
              let (normal, name) =
                  self.own_face(&decider, value.gradient, at(mid), (axis, inside))?;
-@@ -335,7 +338,29 @@
+@@ -335,7 +338,30 @@
          (axis, inside): (usize, bool),
      ) -> Result<Option<[f32; 3]>, EvalError> {
 -        for step in DIFFERENCE_STEPS.iter().filter(|_| numeric) {
@@ -35,12 +35,13 @@
 +                let field = |q| match mode.as_str() {
 +                    "1" => self.field.phi_terms(q),
 +                    "2" => self.field.phi_solid(q),
++                    "3" => self.field.phi_frozen(p, q),
 +                    _ => self.field.phi(q),
 +                };
 +                let g = differences(field, p, step * h)?;
                  normal = pointing(g, axis, inside);
              }
-@@ -442,4 +467,13 @@
+@@ -442,4 +468,13 @@
  const DIFFERENCE_STEPS: [f64; 2] = [1e-3, 1e-2];
  
 +/// Q25's spike: the crossings whose normal took the second step.
@@ -75,7 +76,7 @@
  pub use mesh::{Mesh, surface_nets};
 --- a/crates/stampino/src/point.rs
 +++ b/crates/stampino/src/point.rs
-@@ -206,4 +206,25 @@
+@@ -206,4 +206,48 @@
      }
  
 +    /// Q25's spike: the field at `p`, a shell's outer region by its solid's φ, as
@@ -97,6 +98,29 @@
 +            Ok(placement.scale() * field.at(placement.invert(p))?)
 +        };
 +        Ok(self.join(shape, csg::blended, |_: &Hollow, solid: f64| Ok((solid, false)))?.0)
++    }
++
++    /// Q25's spike: the field at `q` with each shell's region, inner surface or solid, fixed
++    /// as it is at `p0`, the crossing whose normal is differenced.
++    pub(crate) fn phi_frozen(&self, p0: [f64; 3], q: [f64; 3]) -> Result<f64, EvalError> {
++        let regions = std::cell::RefCell::new(std::collections::BTreeMap::new());
++        let at_p0 = |field: &ShapeField<'g>, placement: Placement| {
++            Ok(placement.scale() * field.at(placement.invert(p0))?)
++        };
++        self.join(at_p0, csg::blended, |hollow: &Hollow, solid: f64| {
++            let (w, inner) = hollow.wall(solid, p0);
++            regions.borrow_mut().insert(std::ptr::from_ref(hollow) as usize, inner);
++            Ok((w, inner))
++        })?;
++        let at_q = |field: &ShapeField<'g>, placement: Placement| {
++            Ok(placement.scale() * field.at(placement.invert(q))?)
++        };
++        let regions = regions.into_inner();
++        let wall = |hollow: &Hollow, solid: f64| {
++            let inner = regions.get(&(std::ptr::from_ref(hollow) as usize)).copied().unwrap_or(false);
++            Ok(if inner { hollow.wall(solid, q) } else { (solid, false) })
++        };
++        Ok(self.join(at_q, csg::blended, wall)?.0)
 +    }
 +
      /// The value and gradient of the step at `place` alone at `p`: a shell's solid's, where

@@ -14,9 +14,10 @@
 //! - **The fixtures** lie off the lattice of 0.5, every plane face and radius: where a face
 //!   lay on it both operands were zero at a lattice point, and the node took the other's
 //!   normal, a right angle off, at 26 crossings of the blade's union and 37 of the sheet's.
-//! - **A shell** is left to its own unit: a shell's outer normal for an operand found
-//!   numerically lay up to 0.905 rad off its operand's, and a sheet's shell at a voxel of 0.5
-//!   reached `NoNormal` (ROADMAP.md §1).
+//! - **A shell** of the blade has its outer crossings' normals, at the blade's fractions,
+//!   the blade's own; and the blade through a shell's cavity keeps its normals there
+//!   (ADR-0036, Q25). A wall about a voxel thick, whose inner surface may decide an outer
+//!   crossing, is not checked.
 //!
 //! The law is blind to an error in the operand's own Hermite data, which both sides share:
 //! `hermite.rs` and each node's tests check those.
@@ -29,7 +30,7 @@ use brodo::tree::Axis;
 use stampino::{Settings, Unit, evaluate};
 use stampino_param::{
     Blend, BlendOperation, Curve, Cylinder, Difference, Extrusion, Graph, Intersection, Law,
-    LinearPattern, MeridionalMap, Node, NodeId, OnMap, Ruled, Thickening, Tpms, TpmsKind,
+    LinearPattern, MeridionalMap, Node, NodeId, OnMap, Ruled, Shell, Thickening, Tpms, TpmsKind,
     Transform, Union,
 };
 
@@ -232,4 +233,52 @@ fn a_tpms_in_a_blade_crosses_where_its_sheet_or_the_blade_does() -> Result<(), B
     let mut graph = Graph::new(Unit::Millimetre);
     let n = blade(&mut graph)?;
     tpms(&mut graph, "N", n)
+}
+
+/// The crossings of `node` whose fraction is the operand's alone on the same edge, within
+/// [`FRACTION`], and how many of them have a normal more than [`NORMAL`] off the operand's.
+fn outer(node: &Crossings, alone: &Crossings) -> (usize, usize) {
+    let (mut judged, mut off) = (0, 0);
+    for (edge, &(fraction, normal)) in node {
+        let Some(&(f, n)) = alone.get(edge) else { continue };
+        if (f - fraction).abs() <= FRACTION {
+            judged += 1;
+            off += usize::from(angle(normal, n) > NORMAL);
+        }
+    }
+    (judged, off)
+}
+
+/// The blade hollowed to 0.5: each outer crossing, at its operand's fraction, has its
+/// operand's normal (ADR-0036, Q25). Its differences once reached the mesh's distance just
+/// inside the solid, 410 of 420 a right angle off at most; 420 within 10⁻⁹ rad, none off,
+/// when planned (2026-11-23, `spikes/q25-shell-normal`).
+#[test]
+fn a_shell_of_a_blade_crosses_outside_where_the_blade_does() -> Result<(), BoxError> {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let n = blade(&mut graph)?;
+    let root = graph.add(Node::Shell(Shell::new(n, 0.5)))?;
+    let (judged, off) = outer(&hermite(&graph, root)?, &hermite(&graph, n)?);
+    assert!(judged >= 300, "only {judged} outer crossings judged");
+    assert_eq!(off, 0, "{off} of {judged} outer crossings off their operand's normal");
+    Ok(())
+}
+
+/// The blade through a cylinder of radius 4.5 from z −1 to 4.5, hollowed to 0.5: within
+/// the cavity the blade's crossings keep its normals, the shell's wall held there, not its
+/// solid, whose φ took the cavity's crossings to `NoNormal` (Q25's C2). 338 of 354 matched
+/// when planned, the rest at the wall.
+#[test]
+fn a_blade_through_a_shell_s_cavity_keeps_its_normals() -> Result<(), BoxError> {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let n = blade(&mut graph)?;
+    let solid = cylinder(&mut graph, 4.5, -1.0, 4.5)?;
+    let hollowed = graph.add(Node::Shell(Shell::new(solid, 0.5)))?;
+    let root = graph.add(Node::Union(Union::new(vec![hollowed, n])))?;
+    let (judged, off) = outer(&hermite(&graph, root)?, &hermite(&graph, n)?);
+    assert!(judged >= 300, "only {judged} of the blade's crossings judged");
+    #[expect(clippy::cast_precision_loss, reason = "counts far below 2^52")]
+    let share = (judged - off) as f64 / judged as f64;
+    assert!(share >= 0.9, "{off} of {judged} of the blade's crossings off its normal");
+    Ok(())
 }
