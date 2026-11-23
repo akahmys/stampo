@@ -10,7 +10,9 @@ A spike (PLANNING.md §3) is planned with [plan.md](plan.md) and run by this lis
    the same kind of point; a cause read and not measured decides nothing. A rule choosing
    a setting by a bound sets the margin it needs from the bound too, such as lying within
    half of it. A reference the figures are set against has its own error measured first,
-   by two of its settings agreeing, and the rule's bounds lie above that error.
+   by two of its settings agreeing, and the rule's bounds lie above that error. A cause's
+   measure counts every route by which the cause acts, not one mechanism of it, and the
+   failures it leaves unexplained are counted before the rule decides.
 2. [ ] **A spike weighing a replacement for a mechanism** measures it at each limit the code
    it replaces holds (`grep -rn 'const MAX_\|const DEFAULT' crates/*/src`), along the whole
    path the product takes it, built, checked and written, its time and memory stated.

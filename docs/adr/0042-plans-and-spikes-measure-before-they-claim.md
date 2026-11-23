@@ -1,7 +1,7 @@
 # ADR-0042: Plans and spikes measure before they claim
 
 - **Status**: Accepted
-- **Date**: 2026-11-20, rewritten 2026-11-22
+- **Date**: 2026-11-20, rewritten 2026-11-22 and 2026-11-23
 
 ## Context
 
@@ -95,7 +95,11 @@ hundredth, and the owner took 29 for the margin. A spike's reference has its err
 measured first, by two of its settings agreeing (S1): Q23's reference, worked out apart
 and taken as exact, was itself imprecise, found only after a prototype's guard had
 refused a narrowed t* at a flat minimum's rounding (both the second retrospective of
-2026-11-22, the owner deciding).
+2026-11-22, the owner deciding). A cause's measure counts every route by which it acts,
+and the failures it leaves are counted before the rule decides (S1): Q25 counted a shell's
+differences straddling as `wall` against `dual`'s terms, one mechanism, and left 30 of
+the thin blade's crossings unexplained until a wider measure, the shell's field against
+its solid's, was run again (the retrospective of 2026-11-23, the owner deciding).
 
 **Finding out** (PLANNING.md §6): a result of nothing states its range and marks an
 unshown reason unverified (item 4), nine blades having stood for 54 thickenings
