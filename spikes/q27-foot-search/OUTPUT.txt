@@ -1,0 +1,105 @@
+# HEAD 414dc8d, four runs through timed.py (REPORT.md)
+## HEAD's build
+Q27, HEAD's build, Q27 ""
+gyroid sheet, h 0.5: 3228 checked, worst 4.0583314123803865e-8 rad, 0 past 1e-6, 0 past 1e-3; searches 0: 0 found, 0 none, 0 rejected; moves 0.00 on average, 0 at most; the reference's two settings 4.552533191730199e-12 rad apart at most, its certificate 3.534440763919874e-12; 5.39 s
+Schwarz's P sheet, h 0.5: 2736 checked, worst 3.7758102002108926e-8 rad, 0 past 1e-6, 0 past 1e-3; searches 0: 0 found, 0 none, 0 rejected; moves 0.00 on average, 0 at most; the reference's two settings 3.4150290142795988e-12 rad apart at most, its certificate 2.9985710921932407e-12; 3.47 s
+Schwarz's D sheet, h 0.5: 3780 checked, worst 3.9632468988011103e-8 rad, 0 past 1e-6, 0 past 1e-3; searches 0: 0 found, 0 none, 0 rejected; moves 0.00 on average, 0 at most; the reference's two settings 5.807140568134302e-12 rad apart at most, its certificate 3.9603756695959875e-12; 6.46 s
+cylinder hollowed to 1, h 0.25: inner 4610 checked, worst 3.974164509294206e-8 rad, 0 past 1e-6, 0 past 1e-3; searches 0: 0 found, 0 none, 0 rejected; moves 0.00 on average, 0 at most; 0.32 s
+L hollowed to 1, h 0.25: inner 2192 checked, worst 5.897913687563544e-2 rad, 16 past 1e-6, 16 past 1e-3; searches 0: 0 found, 0 none, 0 rejected; moves 0.00 on average, 0 at most; 0.24 s
+       16.15 real        20.95 user         0.10 sys
+            30244864  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2033  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                7951  involuntary context switches
+        301066451186  instructions retired
+         90167032297  cycles elapsed
+            28525000  peak memory footprint
+timed: load at the start 1.92 2.48 2.46, at the end 1.93 2.45 2.45
+## the patched copy's build, Q27=T
+Q27, the patched copy's build, Q27 "T"
+gyroid sheet, h 0.5: 3228 checked, worst 4.0583314123803865e-8 rad, 0 past 1e-6, 0 past 1e-3; searches 3642: 3642 found, 0 none, 0 rejected; moves 38.40 on average, 49 at most; the reference's two settings 4.552533191730199e-12 rad apart at most, its certificate 3.534440763919874e-12; 5.49 s
+Schwarz's P sheet, h 0.5: 2736 checked, worst 3.7758102002108926e-8 rad, 0 past 1e-6, 0 past 1e-3; searches 3072: 3072 found, 0 none, 0 rejected; moves 35.40 on average, 52 at most; the reference's two settings 3.4150290142795988e-12 rad apart at most, its certificate 2.9985710921932407e-12; 3.54 s
+Schwarz's D sheet, h 0.5: 3780 checked, worst 3.9632468988011103e-8 rad, 0 past 1e-6, 0 past 1e-3; searches 4266: 4266 found, 0 none, 0 rejected; moves 40.70 on average, 54 at most; the reference's two settings 5.807140568134302e-12 rad apart at most, its certificate 3.9603756695959875e-12; 6.59 s
+cylinder hollowed to 1, h 0.25: inner 4610 checked, worst 3.974164509294206e-8 rad, 0 past 1e-6, 0 past 1e-3; searches 4680: 4680 found, 0 none, 0 rejected; moves 27.59 on average, 45 at most; 0.34 s
+L hollowed to 1, h 0.25: inner 2192 checked, worst 5.897913687563544e-2 rad, 16 past 1e-6, 16 past 1e-3; searches 2534: 486 found, 2048 none, 0 rejected; moves 0.00 on average, 0 at most; 0.25 s
+       16.42 real        21.32 user         0.11 sys
+            30162944  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2038  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                9184  involuntary context switches
+        301761280543  instructions retired
+         90959403579  cycles elapsed
+            28426696  peak memory footprint
+timed: load at the start 1.93 2.45 2.45, at the end 2.38 2.53 2.47
+## the patched copy's build, Q27=S
+Q27, the patched copy's build, Q27 "S"
+gyroid sheet, h 0.5: 3228 checked, worst 1.4978974950755716e-1 rad, 48 past 1e-6, 48 past 1e-3; searches 3642: 3588 found, 54 none, 0 rejected; moves 14.93 on average, 20 at most; the reference's two settings 4.552533191730199e-12 rad apart at most, its certificate 3.534440763919874e-12; 5.50 s
+Schwarz's P sheet, h 0.5: 2736 checked, worst 1.7205354051440916e-1 rad, 192 past 1e-6, 192 past 1e-3; searches 3072: 2844 found, 228 none, 0 rejected; moves 13.17 on average, 20 at most; the reference's two settings 3.4150290142795988e-12 rad apart at most, its certificate 2.9985710921932407e-12; 3.57 s
+Schwarz's D sheet, h 0.5: 3780 checked, worst 2.417410021242917e-1 rad, 1769 past 1e-6, 1769 past 1e-3; searches 4266: 2275 found, 1991 none, 0 rejected; moves 17.82 on average, 20 at most; the reference's two settings 5.807140568134302e-12 rad apart at most, its certificate 3.9603756695959875e-12; 6.62 s
+cylinder hollowed to 1, h 0.25: inner 4610 checked, worst 3.974164509294206e-8 rad, 0 past 1e-6, 0 past 1e-3; searches 4680: 4680 found, 0 none, 0 rejected; moves 9.53 on average, 15 at most; 0.33 s
+L hollowed to 1, h 0.25: inner 2192 checked, worst 5.897913687563544e-2 rad, 16 past 1e-6, 16 past 1e-3; searches 2534: 486 found, 2048 none, 0 rejected; moves 0.00 on average, 0 at most; 0.24 s
+       16.24 real        21.21 user         0.10 sys
+            26492928  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1806  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                7489  involuntary context switches
+        300447300222  instructions retired
+         89957994154  cycles elapsed
+            24756680  peak memory footprint
+timed: load at the start 2.38 2.53 2.47, at the end 2.93 2.63 2.51
+## the patched copy's build, Q27=U
+Q27, the patched copy's build, Q27 "U"
+gyroid sheet, h 0.5: 3228 checked, worst 4.0583314123803865e-8 rad, 0 past 1e-6, 0 past 1e-3; searches 3642: 3636 found, 6 none, 0 rejected; moves 46.32 on average, 200 at most; the reference's two settings 4.552533191730199e-12 rad apart at most, its certificate 3.534440763919874e-12; 5.45 s
+Schwarz's P sheet, h 0.5: 2736 checked, worst 3.7758102002108926e-8 rad, 0 past 1e-6, 0 past 1e-3; searches 3072: 3053 found, 19 none, 0 rejected; moves 43.46 on average, 200 at most; the reference's two settings 3.4150290142795988e-12 rad apart at most, its certificate 2.9985710921932407e-12; 3.52 s
+Schwarz's D sheet, h 0.5: 3780 checked, worst 3.9632468988011103e-8 rad, 0 past 1e-6, 0 past 1e-3; searches 4266: 4044 found, 222 none, 0 rejected; moves 59.03 on average, 200 at most; the reference's two settings 5.807140568134302e-12 rad apart at most, its certificate 3.9603756695959875e-12; 6.56 s
+cylinder hollowed to 1, h 0.25: inner 4610 checked, worst 3.974164509294206e-8 rad, 0 past 1e-6, 0 past 1e-3; searches 4680: 4680 found, 0 none, 0 rejected; moves 29.35 on average, 47 at most; 0.33 s
+L hollowed to 1, h 0.25: inner 2192 checked, worst 5.897913687563544e-2 rad, 16 past 1e-6, 16 past 1e-3; searches 2534: 486 found, 2048 none, 0 rejected; moves 0.00 on average, 0 at most; 0.24 s
+       16.09 real        21.24 user         0.10 sys
+            29720576  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2007  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                8394  involuntary context switches
+        302143722238  instructions retired
+         90831420738  cycles elapsed
+            27984328  peak memory footprint
+timed: load at the start 2.25 2.49 2.46, at the end 2.39 2.51 2.47

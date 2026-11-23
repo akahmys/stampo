@@ -1,0 +1,165 @@
+--- a/crates/stampino/src/hermite.rs
++++ b/crates/stampino/src/hermite.rs
+@@ -403,23 +403,45 @@
+             Ok(Some((s, g)))
+         };
++        let v = crate::q27::variant();
+         let Some((mut s, mut foot)) = project(q)? else {
++            crate::q27::count(1, crate::q27::NONE, 0);
+             return from_mesh;
+         };
+-        for _ in 0..MOVES {
++        let mut moves = 0;
++        let mut settled = false;
++        while moves < v.moves {
+             let w = sub(p, s);
+             let outward = unit(foot.gradient);
+             let along = dot(w, outward);
+             let tangent = [0, 1, 2].map(|k| w[k] - along * outward[k]);
+-            // Settled: a move would not turn p − s by more than its rounding.
+-            if dot(tangent, tangent) <= SETTLED * SETTLED * dot(w, w) {
++            settled = if v.relative {
++                dot(tangent, tangent) <= SETTLED * SETTLED * dot(w, w)
++            } else {
++                tangent.iter().all(|t| (v.factor * t).abs() < 1e-12 * hollow.reach)
++            };
++            if settled {
+                 break;
+             }
+-            let Some(moved) = project([0, 1, 2].map(|k| s[k] + tangent[k]))? else {
++            let Some(moved) = project([0, 1, 2].map(|k| s[k] + v.factor * tangent[k]))? else {
++                crate::q27::count(1, crate::q27::NONE, moves);
+                 return from_mesh;
+             };
+             (s, foot) = moved;
++            moves += 1;
++        }
++        // The TPMS's search takes no foot that has not settled; the shell's checks its
++        // alignment whether or not.
++        if !settled && !v.aligned {
++            crate::q27::count(1, crate::q27::NONE, moves);
++            return from_mesh;
+         }
+         let aligned = angle(sub(p, s), unit(foot.gradient).map(|c| -c)) < ALIGNED;
+-        if aligned { Ok(Some(sub(p, s))) } else { from_mesh }
++        if aligned || !v.aligned {
++            crate::q27::count(1, crate::q27::FOUND, moves);
++            Ok(Some(sub(p, s)))
++        } else {
++            crate::q27::count(1, crate::q27::REJECTED, moves);
++            from_mesh
++        }
+     }
+ }
+--- a/crates/stampino/src/lib.rs
++++ b/crates/stampino/src/lib.rs
+@@ -46,4 +46,5 @@
+ pub mod settings;
+ mod shell;
++pub mod q27;
+ pub mod source;
+ pub mod stl;
+--- a/crates/stampino/src/tpms.rs
++++ b/crates/stampino/src/tpms.rs
+@@ -91,24 +91,49 @@
+     /// period; none if that takes more than [`FOOT_STEPS`] moves or ∇f vanishes.
+     fn foot(&self, p: [f64; 3], start: [f64; 3]) -> Option<[f64; 3]> {
++        let v = crate::q27::variant();
+         let mut x = start;
+-        for _ in 0..FOOT_STEPS {
++        for m in 0..v.moves {
+             for _ in 0..4 {
+                 let (f, g) = (self.field(x), self.gradient(x));
+                 let gg: f64 = g.iter().map(|c| c * c).sum();
+-                (gg > 0.0).then_some(())?;
++                if !(gg > 0.0) {
++                    crate::q27::count(0, crate::q27::NONE, m);
++                    return None;
++                }
+                 x = [0, 1, 2].map(|k| x[k] - f * g[k] / gg);
+             }
+             let g = self.gradient(x);
+             let length = g.iter().map(|c| c * c).sum::<f64>().sqrt();
+-            (length > 0.0).then_some(())?;
++            if !(length > 0.0) {
++                crate::q27::count(0, crate::q27::NONE, m);
++                return None;
++            }
+             let n = g.map(|c| c / length);
+             let away = [0, 1, 2].map(|k| p[k] - x[k]);
+             let along: f64 = (0..3).map(|k| away[k] * n[k]).sum();
+-            let step = [0, 1, 2].map(|k| 0.5 * (away[k] - along * n[k]));
+-            x = [0, 1, 2].map(|k| x[k] + step[k]);
+-            if step.iter().all(|s| s.abs() < FOOT_STEP * self.period) {
++            let tangent = [0, 1, 2].map(|k| away[k] - along * n[k]);
++            let step = tangent.map(|t| v.factor * t);
++            let settled = if v.relative {
++                let tt: f64 = tangent.iter().map(|c| c * c).sum();
++                let ww: f64 = away.iter().map(|c| c * c).sum();
++                tt <= 1e-24 * ww
++            } else {
++                step.iter().all(|s| s.abs() < FOOT_STEP * self.period)
++            };
++            if settled {
++                if v.aligned {
++                    let ww: f64 = away.iter().map(|c| c * c).sum::<f64>().sqrt();
++                    let cos = (along / ww).abs().min(1.0);
++                    if !(cos.acos() < 1e-6) {
++                        crate::q27::count(0, crate::q27::REJECTED, m);
++                        return None;
++                    }
++                }
++                crate::q27::count(0, crate::q27::FOUND, m);
+                 return Some(x);
+             }
+-        }
++            x = [0, 1, 2].map(|k| x[k] + step[k]);
++        }
++        crate::q27::count(0, crate::q27::NONE, v.moves);
+         None
+     }
+--- a/crates/stampino/src/q27.rs
++++ b/crates/stampino/src/q27.rs
+@@ -0,0 +1,42 @@
++//! Q27's spike: which foot search, and what it did.
++
++use std::sync::atomic::{AtomicU64, Ordering};
++
++/// A search's shape.
++#[derive(Clone, Copy)]
++pub(crate) struct Variant {
++    pub(crate) factor: f64,
++    pub(crate) relative: bool,
++    pub(crate) moves: u32,
++    pub(crate) aligned: bool,
++}
++
++/// `Q27`: `S` the shell's, `U` the union of both, else the TPMS's.
++pub(crate) fn variant() -> Variant {
++    match std::env::var("Q27").as_deref() {
++        Ok("S") => Variant { factor: 1.0, relative: true, moves: 20, aligned: true },
++        Ok("U") => Variant { factor: 0.5, relative: true, moves: 200, aligned: true },
++        _ => Variant { factor: 0.5, relative: false, moves: 200, aligned: false },
++    }
++}
++
++pub(crate) const FOUND: usize = 0;
++pub(crate) const NONE: usize = 1;
++pub(crate) const REJECTED: usize = 2;
++
++/// By site (0 the TPMS's, 1 the shell's): found, none, rejected, moves in all, most moves.
++static COUNTS: [[AtomicU64; 5]; 2] = [
++    [AtomicU64::new(0), AtomicU64::new(0), AtomicU64::new(0), AtomicU64::new(0), AtomicU64::new(0)],
++    [AtomicU64::new(0), AtomicU64::new(0), AtomicU64::new(0), AtomicU64::new(0), AtomicU64::new(0)],
++];
++
++pub(crate) fn count(site: usize, outcome: usize, moves: u32) {
++    COUNTS[site][outcome].fetch_add(1, Ordering::Relaxed);
++    COUNTS[site][3].fetch_add(u64::from(moves), Ordering::Relaxed);
++    COUNTS[site][4].fetch_max(u64::from(moves), Ordering::Relaxed);
++}
++
++/// The counts of `site`, drained: found, none, rejected, moves in all, most moves.
++pub fn take(site: usize) -> [u64; 5] {
++    COUNTS[site].each_ref().map(|c| c.swap(0, Ordering::Relaxed))
++}

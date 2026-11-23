@@ -9,12 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q26's fix (2026-11-23): a shell is its solid within a thousandth of t inside
-  the solid's surface (K2g), so that its wall no longer jumps there where the mesh lies
-  past t/2: a sheet's shell refused as `NoNormal` is made, and every outer crossing of the
-  sheet's and the thin blade's shells has its solid's normal, Q25's limit gone; the
-  pairings' last, the sheet's shell's Hermite data, filled; two breaks (ADR-0036,
-  CHANGELOG.md). Next, the TPMS's and the shell's foot.
+- **Done**: Q27's spike (2026-11-23, `spikes/q27-foot-search`): the TPMS's and the shell's
+  foot searches, set against feet worked out apart, each used for both: the TPMS's keeps
+  every figure of both uses, while the shell's, 20 moves too few, lost feet and turned the
+  sheets' normals up to 0.242 rad, and the two joined lost feet near the surface; by its
+  rule the TPMS's search serves both. Next, the retrospective, then its unification.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -121,7 +120,7 @@ History is in git.
   - A shell's wall thinner than the voxel may vanish: the gyroid hollowed to 0.1 at a voxel
     of 0.5 has no crossing, and nothing says so (2026-11-23, Q26).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 
@@ -326,6 +325,7 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q17 | How is a smooth join's and a shell's B-rep made: a union's seam filleted by arris, which refuses NURBS pairs and some corners; a B-rep shell agreeing with the SDF's where the solid has a concave edge; and how a graph names an edge? | none yet (ADR-0035) | a spike before their B-rep is planned |
 | Q22 | Which of a closed mesh by the divergence theorem and voxels' occupancy gives mass properties from the SDF within M5's bounds, and at what order of convergence? | the closed mesh of `surface_nets` | a spike before M5's mass properties |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
+| Q27 | Which one foot search serves both a TPMS sheet's gradient and a shell's inner normal? | the TPMS's, half moves, an absolute stop, 200 moves (`spikes/q27-foot-search`) | the owner's approval, then an ADR and the unification |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 
 ## 4. Administrative items still open
