@@ -9,12 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the pairings' sources (2026-11-23): `tests/operand_sources.rs` sets each
-  operand node's sources against its law over its operands' sources alone, with a
-  thickening's operand and a sheet's or a shell's, and a TPMS in a cylinder, 19 pairings,
-  bit for bit, a row's and a move's placements too; a shell's voxels where its operand's
-  φ lies within 0.08 of −t/2 unchecked, its inner surface set by its mesh (0.0750 off
-  measured); seven breaks. Next, the pairings' Hermite data, 15.
+- **Done**: the pairings' Hermite data (2026-11-23): `tests/operand_hermite.rs` and
+  `operand_hermite_patterns.rs` set each crossing of an operand node against its operand's
+  own on the same edge, the one at the same fraction, its normal within 10⁻⁹ rad, with a
+  thickening's operand and a sheet's or a shell's, 13 pairings; the fixtures off the
+  lattice, where a face on it gave ties a right angle off; seven breaks. A shell's two are
+  left to the two findings below (the owner, 2026-11-23). Next, those two findings.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -42,8 +42,11 @@ History is in git.
   evaluating only the shapes whose box holds it, for Hermite data and a named mesh, by a
   spike and an ADR (the owner, 2026-11-21); the 47 pairings of an
   operand node, a kind of field and an output that no test checks (`docs/templates/plan.md`
-  item 10, ADR-0023), in three units by output, the SDF's 13 and the sources' 19 done
-  (2026-11-23); the TPMS's foot and the shell's, one search behaving two ways; the test
+  item 10, ADR-0023), in three units by output, done but a shell's two Hermite pairings
+  (2026-11-23); then two findings of theirs, a unit each, a spike on the cause first and a
+  test failing before the fix, a shell's two Hermite pairings with them (the owner,
+  2026-11-23): a shell's outer normal for an operand found numerically, and a sheet's
+  shell reaching `NoNormal`, both under the unresolved problems below; the TPMS's foot and the shell's, one search behaving two ways; the test
   helpers written in several suites; the present-tense documents and the code citing a
   superseded ADR, ARCHITECTURE.md ADR-0024 five times, each kept for its measurements or
   moved to its successor (2026-11-22); a scroll's
@@ -110,10 +113,20 @@ History is in git.
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
+  - A shell's outer normal, for an operand whose field is found numerically, lies far off
+    its operand's at the same crossing: the blade thickened by 0.6 and hollowed to 0.2,
+    159 of 182 crossings past 0.1 rad at a voxel of 0.25, 0.905 rad at most, their fractions
+    the same bits (2026-11-23, the Hermite pairings' probe). Unmeasured hypothesis: the
+    whole field's central differences straddle φ outside and the mesh's distance inside.
+  - A gyroid's sheet, of period 4 and thickness 1 in a box 10 by 10 by 7, hollowed to 0.2,
+    at a voxel of 0.5 and 160 steps, fails as `NoNormal` at [−9, −8, −2] along x, which
+    `error.rs` says no input known reaches (2026-11-23); at a voxel of 0.25 it does not.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - The pairings' SDF: a TPMS's break as an intersection passed, its reference cut alike;
     the test's first threshold, ten times its tolerance, passed the band (2026-11-23).
-- **Units since the last retrospective**: 2 (at most 5)
+  - The pairings' Hermite data: a break turning copies the other way passed, five copies
+    alike either way; four breaks failed by `NoNormal`, not the test's own (2026-11-23).
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
