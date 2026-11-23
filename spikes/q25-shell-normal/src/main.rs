@@ -116,14 +116,35 @@ fn straddles() -> Vec<[f64; 3]> {
     Vec::new()
 }
 
+#[cfg(feature = "instrumented")]
+fn second() -> Vec<[f64; 3]> {
+    stampino::q25_second()
+}
+
+#[cfg(not(feature = "instrumented"))]
+fn second() -> Vec<[f64; 3]> {
+    Vec::new()
+}
+
+#[cfg(feature = "instrumented")]
+fn inner() -> Vec<[f64; 3]> {
+    stampino::q25_inner()
+}
+
+#[cfg(not(feature = "instrumented"))]
+fn inner() -> Vec<[f64; 3]> {
+    Vec::new()
+}
+
 fn measure(name: &str, graph: &Graph, operand: NodeId, root: NodeId, h: f64) -> Result<(), BoxError> {
     let started = std::time::Instant::now();
     let alone = hermite(graph, operand, h)?;
-    let _ = straddles();
+    let (_, _, _) = (straddles(), inner(), second());
     let node = hermite(graph, root, h)?;
-    let straddled = straddles();
+    let (straddled, inners, seconds) = (straddles(), inner(), second());
     let (mut judged, mut past_bound, mut past_tenth, mut worst) = (0, 0, 0, 0.0_f64);
-    let (mut off_straddled, mut on_straddled) = (0, 0);
+    let (mut off_straddled, mut on_straddled, mut off_inner, mut on_inner) = (0, 0, 0, 0);
+    let (mut off_second, mut off_neither) = (0, 0);
     let mut rest = Crossings::new();
     for (&(v, axis), &(f, n)) in &node {
         let judge = alone.get(&(v, axis)).filter(|(af, _)| (f64::from(*af) - f64::from(f)).abs() <= 1e-14);
@@ -136,19 +157,25 @@ fn measure(name: &str, graph: &Graph, operand: NodeId, root: NodeId, h: f64) -> 
         worst = worst.max(off);
         let mut p = v.map(|c| f64::from(c) * h);
         p[axis] += f64::from(f) * h;
-        let straddle = straddled.iter().any(|q| q.iter().zip(p).all(|(a, b)| (a - b).abs() < 1e-6));
+        let near = |q: &[f64; 3]| q.iter().zip(p).all(|(a, b)| (a - b).abs() < 1e-6);
+        let (straddle, by_inner) = (straddled.iter().any(near), inners.iter().any(near));
         if off > 5e-10 {
             past_bound += 1;
             off_straddled += usize::from(straddle);
+            off_inner += usize::from(by_inner);
+            let by_second = seconds.iter().any(near);
+            off_second += usize::from(by_second);
+            off_neither += usize::from(!straddle && !by_inner && !by_second);
         } else {
             on_straddled += usize::from(straddle);
+            on_inner += usize::from(by_inner);
         }
         past_tenth += usize::from(off > 0.1);
     }
     println!(
         "{name}: {} crossings, digest {:016x}, the rest's {:016x}; {judged} outer judged, {past_bound} past 5e-10 rad \
-         ({off_straddled} of them straddling), {past_tenth} past 0.1 rad, worst {worst:e} rad; \
-         {on_straddled} within 5e-10 straddling; {:.2} s",
+         ({off_straddled} of them straddling, {off_inner} decided by the inner surface, {off_second} by the second step, {off_neither} by none of these), {past_tenth} past 0.1 rad, worst {worst:e} rad; \
+         {on_straddled} within 5e-10 straddling, {on_inner} decided by the inner surface; {:.2} s",
         node.len(),
         digest(&node),
         digest(&rest),
@@ -159,9 +186,9 @@ fn measure(name: &str, graph: &Graph, operand: NodeId, root: NodeId, h: f64) -> 
 
 fn main() -> Result<(), BoxError> {
     println!(
-        "Q25, {} build, Q25_TERMS {}",
+        "Q25, {} build, Q25_TERMS {:?}",
         if cfg!(feature = "instrumented") { "the patched copy's" } else { "HEAD's" },
-        if std::env::var_os("Q25_TERMS").is_some() { "set" } else { "unset" }
+        std::env::var("Q25_TERMS").unwrap_or_default()
     );
     let small = std::env::args().any(|a| a == "--small");
     let mut graph = Graph::new(Unit::Millimetre);

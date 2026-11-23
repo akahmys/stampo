@@ -1,32 +1,54 @@
 --- a/crates/stampino/src/hermite.rs
 +++ b/crates/stampino/src/hermite.rs
-@@ -335,7 +335,22 @@
+@@ -206,4 +206,7 @@
+         let fraction = <f32 as Scalar>::from_f64(mid);
+         let Decided::Shape(field, placement) = decider.by else {
++            if matches!(decider.by, Decided::Inner(..)) {
++                Q25_INNER.lock().unwrap_or_else(std::sync::PoisonError::into_inner).push(at(mid));
++            }
+             let (normal, name) =
+                 self.own_face(&decider, value.gradient, at(mid), (axis, inside))?;
+@@ -335,7 +338,29 @@
          (axis, inside): (usize, bool),
      ) -> Result<Option<[f32; 3]>, EvalError> {
-+        let terms = std::env::var_os("Q25_TERMS").is_some();
+-        for step in DIFFERENCE_STEPS.iter().filter(|_| numeric) {
++        let mode = std::env::var("Q25_TERMS").unwrap_or_default();
 +        if numeric && normal.is_none() {
 +            let step = DIFFERENCE_STEPS[0] * h;
 +            let straddles = (0..3).any(|k| {
 +                [-1.0, 1.0].iter().any(|s| {
 +                    let mut q = p;
 +                    q[k] += s * step;
-+                    self.field.phi(q).ok().map(f64::to_bits) != self.field.phi_terms(q).ok().map(f64::to_bits)
++                    self.field.phi(q).ok().map(f64::to_bits) != self.field.phi_solid(q).ok().map(f64::to_bits)
 +                })
 +            });
 +            if straddles {
 +                Q25_STRADDLES.lock().unwrap_or_else(std::sync::PoisonError::into_inner).push(p);
 +            }
 +        }
-         for step in DIFFERENCE_STEPS.iter().filter(|_| numeric) {
++        for (k, step) in DIFFERENCE_STEPS.iter().enumerate().filter(|_| numeric) {
              if normal.is_none() {
 -                let g = differences(|q| self.field.phi(q), p, step * h)?;
-+                let field = |q| if terms { self.field.phi_terms(q) } else { self.field.phi(q) };
++                if k == 1 {
++                    Q25_SECOND.lock().unwrap_or_else(std::sync::PoisonError::into_inner).push(p);
++                }
++                let field = |q| match mode.as_str() {
++                    "1" => self.field.phi_terms(q),
++                    "2" => self.field.phi_solid(q),
++                    _ => self.field.phi(q),
++                };
 +                let g = differences(field, p, step * h)?;
                  normal = pointing(g, axis, inside);
              }
-@@ -442,4 +457,7 @@
+@@ -442,4 +467,13 @@
  const DIFFERENCE_STEPS: [f64; 2] = [1e-3, 1e-2];
  
++/// Q25's spike: the crossings whose normal took the second step.
++pub static Q25_SECOND: std::sync::Mutex<Vec<[f64; 3]>> = std::sync::Mutex::new(Vec::new());
++
++/// Q25's spike: the crossings a shell's inner surface decides.
++pub static Q25_INNER: std::sync::Mutex<Vec<[f64; 3]>> = std::sync::Mutex::new(Vec::new());
++
 +/// Q25's spike: the points whose central differences straddle a shell's mesh distance.
 +pub static Q25_STRADDLES: std::sync::Mutex<Vec<[f64; 3]>> = std::sync::Mutex::new(Vec::new());
 +
@@ -34,18 +56,26 @@
  fn differences(
 --- a/crates/stampino/src/lib.rs
 +++ b/crates/stampino/src/lib.rs
-@@ -55,4 +55,8 @@
+@@ -55,4 +55,16 @@
  
  pub use error::EvalError;
 +/// Q25's spike: the crossings whose central differences straddled, drained.
 +pub fn q25_straddles() -> Vec<[f64; 3]> {
 +    std::mem::take(&mut *hermite::Q25_STRADDLES.lock().unwrap_or_else(std::sync::PoisonError::into_inner))
 +}
++/// Q25's spike: the crossings a shell's inner surface decided, drained.
++pub fn q25_inner() -> Vec<[f64; 3]> {
++    std::mem::take(&mut *hermite::Q25_INNER.lock().unwrap_or_else(std::sync::PoisonError::into_inner))
++}
++/// Q25's spike: the crossings whose normal took the second step, drained.
++pub fn q25_second() -> Vec<[f64; 3]> {
++    std::mem::take(&mut *hermite::Q25_SECOND.lock().unwrap_or_else(std::sync::PoisonError::into_inner))
++}
  pub use instance::{MAX_PLACEMENTS, Placements};
  pub use mesh::{Mesh, surface_nets};
 --- a/crates/stampino/src/point.rs
 +++ b/crates/stampino/src/point.rs
-@@ -206,4 +206,17 @@
+@@ -206,4 +206,25 @@
      }
  
 +    /// Q25's spike: the field at `p`, a shell's outer region by its solid's φ, as
@@ -59,6 +89,14 @@
 +            Ok(if inner { (w, true) } else { (solid, false) })
 +        };
 +        Ok(self.join(shape, csg::blended, wall)?.0)
++    }
++
++    /// Q25's spike: the field at `p` with every shell's wall left out, its solid's φ.
++    pub(crate) fn phi_solid(&self, p: [f64; 3]) -> Result<f64, EvalError> {
++        let shape = |field: &ShapeField<'g>, placement: Placement| {
++            Ok(placement.scale() * field.at(placement.invert(p))?)
++        };
++        Ok(self.join(shape, csg::blended, |_: &Hollow, solid: f64| Ok((solid, false)))?.0)
 +    }
 +
      /// The value and gradient of the step at `place` alone at `p`: a shell's solid's, where

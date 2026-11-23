@@ -9,13 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q25's spike (2026-11-23, `spikes/q25-shell-normal`): a shell's outer normals
-  for an operand found numerically lie off where the whole field's central differences
-  straddle the mesh's distance, every one off on the blade at a voxel of 0.25, on the thick
-  blade and all but 8 on the scroll; differencing `Hollow::dual`'s terms brings those to the
-  operand's bit for bit, nothing else changing, but leaves 54 on the thin blade at 0.5 and
-  8 on the scroll off, unexplained, so by its rule it is not chosen. Next, the owner's
-  decision on it.
+- **Done**: Q25's spike extended (2026-11-23, `spikes/q25-shell-normal`), at the owner's
+  word: every outer normal off has one of two causes, the whole field's central differences
+  reaching a field not the solid's inside the true surface, which differencing the solid's
+  φ alone (C2) brings to the operand's bit for bit, nothing else changing; or the inner
+  surface deciding an outer crossing where a wall about a voxel thick has its mesh past t/2
+  from the surface, 24 on the thin blade at a voxel of 0.5 and 6 on the scroll, which no
+  change to the differences reaches. Next, the owner's decision, then the retrospective.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -117,9 +117,9 @@ History is in git.
   - A shell's outer normal, for an operand whose field is found numerically, lies far off
     its operand's at the same crossing: the blade thickened by 0.6 and hollowed to 0.2,
     159 of 182 crossings past 0.1 rad at a voxel of 0.25, 0.905 rad at most, their fractions
-    the same bits (2026-11-23, the Hermite pairings' probe). The whole field's central
-    differences straddle φ outside and the mesh's distance inside, measured by Q25, but for
-    some crossings on a wall about a voxel thick, whose cause is not measured.
+    the same bits (2026-11-23, the Hermite pairings' probe). Q25 measured two causes: the
+    whole field's central differences reaching a field not the solid's inside the true
+    surface, and, on a wall about a voxel thick, the inner surface deciding the crossing.
   - A gyroid's sheet, of period 4 and thickness 1 in a box 10 by 10 by 7, hollowed to 0.2,
     at a voxel of 0.5 and 160 steps, fails as `NoNormal` at [−9, −8, −2] along x, which
     `error.rs` says no input known reaches (2026-11-23); at a voxel of 0.25 it does not.
@@ -128,7 +128,7 @@ History is in git.
     the test's first threshold, ten times its tolerance, passed the band (2026-11-23).
   - The pairings' Hermite data: a break turning copies the other way passed, five copies
     alike either way; four breaks failed by `NoNormal`, not the test's own (2026-11-23).
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 
@@ -333,7 +333,7 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q17 | How is a smooth join's and a shell's B-rep made: a union's seam filleted by arris, which refuses NURBS pairs and some corners; a B-rep shell agreeing with the SDF's where the solid has a concave edge; and how a graph names an edge? | none yet (ADR-0035) | a spike before their B-rep is planned |
 | Q22 | Which of a closed mesh by the divergence theorem and voxels' occupancy gives mass properties from the SDF within M5's bounds, and at what order of convergence? | the closed mesh of `surface_nets` | a spike before M5's mass properties |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
-| Q25 | Why does a shell's outer normal lie off its operand's where the operand is found numerically, and what change brings it to the operand's? | the differences of `Hollow::dual`'s terms, which fix the crossings straddling the mesh's distance and leave some on a thin wall off (`spikes/q25-shell-normal`) | the owner's decision on the spike, then an ADR and the fix |
+| Q25 | Why does a shell's outer normal lie off its operand's where the operand is found numerically, and what change brings it to the operand's? | the differences of the solid's φ alone, which fix every crossing the differences put off; the inner surface deciding an outer crossing on a wall about a voxel thick is left (`spikes/q25-shell-normal`) | the owner's decision on the spike, then an ADR and the fix |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 
 ## 4. Administrative items still open

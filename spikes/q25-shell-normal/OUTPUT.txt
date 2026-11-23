@@ -1,18 +1,18 @@
-# HEAD 6029a20, three runs through timed.py (REPORT.md)
+# HEAD 5a20cfb, four runs through timed.py (REPORT.md)
 ## HEAD's build
-Q25, HEAD's build, Q25_TERMS unset
-(b) blade 0.6 hollowed to 0.2, h 0.5: 228 crossings, digest 489556a2cc4c4343, the rest's 1506a8e925f170a8; 181 outer judged, 181 past 5e-10 rad (0 of them straddling), 157 past 0.1 rad, worst 9.046764606447241e-1 rad; 0 within 5e-10 straddling; 0.47 s
-(a) blade 0.6 hollowed to 0.2, h 0.25: 1586 crossings, digest 68f8e109bdb9bf2d, the rest's c6bc5ced1ba2dbf2; 953 outer judged, 931 past 5e-10 rad (0 of them straddling), 811 past 0.1 rad, worst 9.050802048910385e-1 rad; 0 within 5e-10 straddling; 1.04 s
-(c) blade 1.6 hollowed to 0.5, h 0.5: 656 crossings, digest 2a9873da493a1620, the rest's aeab854d0037ac53; 420 outer judged, 410 past 5e-10 rad (0 of them straddling), 371 past 0.1 rad, worst 9.348809997699822e-1 rad; 0 within 5e-10 straddling; 0.71 s
-(d) scroll hollowed to 0.3, h 0.5: 5280 crossings, digest 8131aec97cbab896, the rest's 1a5e2b1598b077b4; 2958 outer judged, 2958 past 5e-10 rad (0 of them straddling), 2853 past 0.1 rad, worst 9.361181027750002e-1 rad; 0 within 5e-10 straddling; 1.81 s
-(e) sheet hollowed to 0.2, h 0.25: 38718 crossings, digest 2f1490dd07d22501, the rest's de0fd987cc715fb8; 18679 outer judged, 0 past 5e-10 rad (0 of them straddling), 0 past 0.1 rad, worst 0e0 rad; 0 within 5e-10 straddling; 6.88 s
-(f) cylinder hollowed to 1, h 0.25: 12316 crossings, digest 603b785162195c61, the rest's 7063bb0e154f0735; 7636 outer judged, 0 past 5e-10 rad (0 of them straddling), 0 past 0.1 rad, worst 0e0 rad; 0 within 5e-10 straddling; 0.37 s
-       11.57 real        87.42 user         0.43 sys
-            52019200  maximum resident set size
+Q25, HEAD's build, Q25_TERMS ""
+(b) blade 0.6 hollowed to 0.2, h 0.5: 228 crossings, digest 489556a2cc4c4343, the rest's 1506a8e925f170a8; 181 outer judged, 181 past 5e-10 rad (0 of them straddling, 0 decided by the inner surface, 0 by the second step, 181 by none of these), 157 past 0.1 rad, worst 9.046764606447241e-1 rad; 0 within 5e-10 straddling, 0 decided by the inner surface; 0.46 s
+(a) blade 0.6 hollowed to 0.2, h 0.25: 1586 crossings, digest 68f8e109bdb9bf2d, the rest's c6bc5ced1ba2dbf2; 953 outer judged, 931 past 5e-10 rad (0 of them straddling, 0 decided by the inner surface, 0 by the second step, 931 by none of these), 811 past 0.1 rad, worst 9.050802048910385e-1 rad; 0 within 5e-10 straddling, 0 decided by the inner surface; 0.94 s
+(c) blade 1.6 hollowed to 0.5, h 0.5: 656 crossings, digest 2a9873da493a1620, the rest's aeab854d0037ac53; 420 outer judged, 410 past 5e-10 rad (0 of them straddling, 0 decided by the inner surface, 0 by the second step, 410 by none of these), 371 past 0.1 rad, worst 9.348809997699822e-1 rad; 0 within 5e-10 straddling, 0 decided by the inner surface; 0.73 s
+(d) scroll hollowed to 0.3, h 0.5: 5280 crossings, digest 8131aec97cbab896, the rest's 1a5e2b1598b077b4; 2958 outer judged, 2958 past 5e-10 rad (0 of them straddling, 0 decided by the inner surface, 0 by the second step, 2958 by none of these), 2853 past 0.1 rad, worst 9.361181027750002e-1 rad; 0 within 5e-10 straddling, 0 decided by the inner surface; 1.76 s
+(e) sheet hollowed to 0.2, h 0.25: 38718 crossings, digest 2f1490dd07d22501, the rest's de0fd987cc715fb8; 18679 outer judged, 0 past 5e-10 rad (0 of them straddling, 0 decided by the inner surface, 0 by the second step, 0 by none of these), 0 past 0.1 rad, worst 0e0 rad; 0 within 5e-10 straddling, 0 decided by the inner surface; 6.44 s
+(f) cylinder hollowed to 1, h 0.25: 12316 crossings, digest 603b785162195c61, the rest's 7063bb0e154f0735; 7636 outer judged, 0 past 5e-10 rad (0 of them straddling, 0 decided by the inner surface, 0 by the second step, 0 by none of these), 0 past 0.1 rad, worst 0e0 rad; 0 within 5e-10 straddling, 0 decided by the inner surface; 0.34 s
+       10.94 real        87.08 user         0.18 sys
+            52379648  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                4249  page reclaims
+                4261  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -21,25 +21,25 @@ Q25, HEAD's build, Q25_TERMS unset
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-              101979  involuntary context switches
-       1294767532770  instructions retired
-        312046835107  cycles elapsed
-            50348536  peak memory footprint
-timed: load at the start 1.94 3.96 4.36, at the end 3.94 4.32 4.49
-## the patched copy's build, Q25_TERMS unset (C0)
-Q25, the patched copy's build, Q25_TERMS unset
-(b) blade 0.6 hollowed to 0.2, h 0.5: 228 crossings, digest 489556a2cc4c4343, the rest's 1506a8e925f170a8; 181 outer judged, 181 past 5e-10 rad (127 of them straddling), 157 past 0.1 rad, worst 9.046764606447241e-1 rad; 0 within 5e-10 straddling; 0.52 s
-(a) blade 0.6 hollowed to 0.2, h 0.25: 1586 crossings, digest 68f8e109bdb9bf2d, the rest's c6bc5ced1ba2dbf2; 953 outer judged, 931 past 5e-10 rad (931 of them straddling), 811 past 0.1 rad, worst 9.050802048910385e-1 rad; 22 within 5e-10 straddling; 1.16 s
-(c) blade 1.6 hollowed to 0.5, h 0.5: 656 crossings, digest 2a9873da493a1620, the rest's aeab854d0037ac53; 420 outer judged, 410 past 5e-10 rad (410 of them straddling), 371 past 0.1 rad, worst 9.348809997699822e-1 rad; 10 within 5e-10 straddling; 0.78 s
-(d) scroll hollowed to 0.3, h 0.5: 5280 crossings, digest 8131aec97cbab896, the rest's 1a5e2b1598b077b4; 2958 outer judged, 2958 past 5e-10 rad (2950 of them straddling), 2853 past 0.1 rad, worst 9.361181027750002e-1 rad; 0 within 5e-10 straddling; 2.30 s
-(e) sheet hollowed to 0.2, h 0.25: 38718 crossings, digest 2f1490dd07d22501, the rest's de0fd987cc715fb8; 18679 outer judged, 0 past 5e-10 rad (0 of them straddling), 0 past 0.1 rad, worst 0e0 rad; 0 within 5e-10 straddling; 6.75 s
-(f) cylinder hollowed to 1, h 0.25: 12316 crossings, digest 603b785162195c61, the rest's 7063bb0e154f0735; 7636 outer judged, 0 past 5e-10 rad (0 of them straddling), 0 past 0.1 rad, worst 0e0 rad; 0 within 5e-10 straddling; 0.36 s
-       12.13 real        91.63 user         0.42 sys
-            51888128  maximum resident set size
+               34860  involuntary context switches
+       1294259536335  instructions retired
+        307501643647  cycles elapsed
+            50708984  peak memory footprint
+timed: load at the start 1.88 2.80 3.60, at the end 2.75 2.94 3.63
+## the patched copy's build, C0
+Q25, the patched copy's build, Q25_TERMS ""
+(b) blade 0.6 hollowed to 0.2, h 0.5: 228 crossings, digest 489556a2cc4c4343, the rest's 1506a8e925f170a8; 181 outer judged, 181 past 5e-10 rad (157 of them straddling, 24 decided by the inner surface, 0 by the second step, 0 by none of these), 157 past 0.1 rad, worst 9.046764606447241e-1 rad; 0 within 5e-10 straddling, 0 decided by the inner surface; 0.49 s
+(a) blade 0.6 hollowed to 0.2, h 0.25: 1586 crossings, digest 68f8e109bdb9bf2d, the rest's c6bc5ced1ba2dbf2; 953 outer judged, 931 past 5e-10 rad (931 of them straddling, 0 decided by the inner surface, 0 by the second step, 0 by none of these), 811 past 0.1 rad, worst 9.050802048910385e-1 rad; 22 within 5e-10 straddling, 0 decided by the inner surface; 1.09 s
+(c) blade 1.6 hollowed to 0.5, h 0.5: 656 crossings, digest 2a9873da493a1620, the rest's aeab854d0037ac53; 420 outer judged, 410 past 5e-10 rad (410 of them straddling, 0 decided by the inner surface, 0 by the second step, 0 by none of these), 371 past 0.1 rad, worst 9.348809997699822e-1 rad; 10 within 5e-10 straddling, 0 decided by the inner surface; 0.78 s
+(d) scroll hollowed to 0.3, h 0.5: 5280 crossings, digest 8131aec97cbab896, the rest's 1a5e2b1598b077b4; 2958 outer judged, 2958 past 5e-10 rad (2952 of them straddling, 6 decided by the inner surface, 0 by the second step, 0 by none of these), 2853 past 0.1 rad, worst 9.361181027750002e-1 rad; 0 within 5e-10 straddling, 0 decided by the inner surface; 2.79 s
+(e) sheet hollowed to 0.2, h 0.25: 38718 crossings, digest 2f1490dd07d22501, the rest's de0fd987cc715fb8; 18679 outer judged, 0 past 5e-10 rad (0 of them straddling, 0 decided by the inner surface, 0 by the second step, 0 by none of these), 0 past 0.1 rad, worst 0e0 rad; 0 within 5e-10 straddling, 0 decided by the inner surface; 19.96 s
+(f) cylinder hollowed to 1, h 0.25: 12316 crossings, digest 603b785162195c61, the rest's 7063bb0e154f0735; 7636 outer judged, 0 past 5e-10 rad (0 of them straddling, 0 decided by the inner surface, 0 by the second step, 0 by none of these), 0 past 0.1 rad, worst 0e0 rad; 0 within 5e-10 straddling, 0 decided by the inner surface; 1.62 s
+       26.96 real       110.37 user         0.17 sys
+            53100544  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                4223  page reclaims
+                4244  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -48,25 +48,25 @@ Q25, the patched copy's build, Q25_TERMS unset
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-              101746  involuntary context switches
-       1337698170875  instructions retired
-        326656829160  cycles elapsed
-            50233848  peak memory footprint
-timed: load at the start 2.34 3.69 4.22, at the end 3.97 3.99 4.32
-## the patched copy's build, Q25_TERMS set (C1)
-Q25, the patched copy's build, Q25_TERMS set
-(b) blade 0.6 hollowed to 0.2, h 0.5: 228 crossings, digest 625f4510dfe37592, the rest's 1506a8e925f170a8; 181 outer judged, 54 past 5e-10 rad (0 of them straddling), 50 past 0.1 rad, worst 7.051385674512605e-1 rad; 127 within 5e-10 straddling; 0.53 s
-(a) blade 0.6 hollowed to 0.2, h 0.25: 1586 crossings, digest a68c4acb5b181d62, the rest's c6bc5ced1ba2dbf2; 953 outer judged, 0 past 5e-10 rad (0 of them straddling), 0 past 0.1 rad, worst 0e0 rad; 953 within 5e-10 straddling; 1.16 s
-(c) blade 1.6 hollowed to 0.5, h 0.5: 656 crossings, digest 524124f1af90c944, the rest's aeab854d0037ac53; 420 outer judged, 0 past 5e-10 rad (0 of them straddling), 0 past 0.1 rad, worst 0e0 rad; 420 within 5e-10 straddling; 0.76 s
-(d) scroll hollowed to 0.3, h 0.5: 5280 crossings, digest cbad80b395720235, the rest's 1a5e2b1598b077b4; 2958 outer judged, 8 past 5e-10 rad (0 of them straddling), 4 past 0.1 rad, worst 1.9903254388467642e-1 rad; 2950 within 5e-10 straddling; 2.06 s
-(e) sheet hollowed to 0.2, h 0.25: 38718 crossings, digest 2f1490dd07d22501, the rest's de0fd987cc715fb8; 18679 outer judged, 0 past 5e-10 rad (0 of them straddling), 0 past 0.1 rad, worst 0e0 rad; 0 within 5e-10 straddling; 6.81 s
-(f) cylinder hollowed to 1, h 0.25: 12316 crossings, digest 603b785162195c61, the rest's 7063bb0e154f0735; 7636 outer judged, 0 past 5e-10 rad (0 of them straddling), 0 past 0.1 rad, worst 0e0 rad; 0 within 5e-10 straddling; 0.36 s
-       11.68 real        89.26 user         0.44 sys
-            51773440  maximum resident set size
+               25709  involuntary context switches
+       1620739838934  instructions retired
+        401668987749  cycles elapsed
+            50676192  peak memory footprint
+timed: load at the start 1.99 2.73 3.53, at the end 2.79 2.89 3.57
+## the patched copy's build, C1
+Q25, the patched copy's build, Q25_TERMS "1"
+(b) blade 0.6 hollowed to 0.2, h 0.5: 228 crossings, digest 625f4510dfe37592, the rest's 1506a8e925f170a8; 181 outer judged, 54 past 5e-10 rad (30 of them straddling, 24 decided by the inner surface, 0 by the second step, 0 by none of these), 50 past 0.1 rad, worst 7.051385674512605e-1 rad; 127 within 5e-10 straddling, 0 decided by the inner surface; 0.49 s
+(a) blade 0.6 hollowed to 0.2, h 0.25: 1586 crossings, digest a68c4acb5b181d62, the rest's c6bc5ced1ba2dbf2; 953 outer judged, 0 past 5e-10 rad (0 of them straddling, 0 decided by the inner surface, 0 by the second step, 0 by none of these), 0 past 0.1 rad, worst 0e0 rad; 953 within 5e-10 straddling, 0 decided by the inner surface; 1.08 s
+(c) blade 1.6 hollowed to 0.5, h 0.5: 656 crossings, digest 524124f1af90c944, the rest's aeab854d0037ac53; 420 outer judged, 0 past 5e-10 rad (0 of them straddling, 0 decided by the inner surface, 0 by the second step, 0 by none of these), 0 past 0.1 rad, worst 0e0 rad; 420 within 5e-10 straddling, 0 decided by the inner surface; 0.72 s
+(d) scroll hollowed to 0.3, h 0.5: 5280 crossings, digest cbad80b395720235, the rest's 1a5e2b1598b077b4; 2958 outer judged, 8 past 5e-10 rad (2 of them straddling, 6 decided by the inner surface, 0 by the second step, 0 by none of these), 4 past 0.1 rad, worst 1.9903254388467642e-1 rad; 2950 within 5e-10 straddling, 0 decided by the inner surface; 2.26 s
+(e) sheet hollowed to 0.2, h 0.25: 38718 crossings, digest 2f1490dd07d22501, the rest's de0fd987cc715fb8; 18679 outer judged, 0 past 5e-10 rad (0 of them straddling, 0 decided by the inner surface, 0 by the second step, 0 by none of these), 0 past 0.1 rad, worst 0e0 rad; 0 within 5e-10 straddling, 0 decided by the inner surface; 19.90 s
+(f) cylinder hollowed to 1, h 0.25: 12316 crossings, digest 603b785162195c61, the rest's 7063bb0e154f0735; 7636 outer judged, 0 past 5e-10 rad (0 of them straddling, 0 decided by the inner surface, 0 by the second step, 0 by none of these), 0 past 0.1 rad, worst 0e0 rad; 0 within 5e-10 straddling, 0 decided by the inner surface; 1.62 s
+       26.07 real       104.60 user         0.17 sys
+            52887552  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                4228  page reclaims
+                4243  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -75,8 +75,35 @@ Q25, the patched copy's build, Q25_TERMS set
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-              101803  involuntary context switches
-       1337832894623  instructions retired
-        318685703022  cycles elapsed
-            50119160  peak memory footprint
-timed: load at the start 2.41 3.48 4.09, at the end 3.37 3.64 4.14
+               25719  involuntary context switches
+       1620698905400  instructions retired
+        381992621990  cycles elapsed
+            50577912  peak memory footprint
+timed: load at the start 2.14 2.71 3.45, at the end 3.28 2.96 3.52
+## the patched copy's build, C2
+Q25, the patched copy's build, Q25_TERMS "2"
+(b) blade 0.6 hollowed to 0.2, h 0.5: 228 crossings, digest f7d74907d049f06a, the rest's 1506a8e925f170a8; 181 outer judged, 24 past 5e-10 rad (0 of them straddling, 24 decided by the inner surface, 0 by the second step, 0 by none of these), 24 past 0.1 rad, worst 7.051385674512605e-1 rad; 157 within 5e-10 straddling, 0 decided by the inner surface; 0.52 s
+(a) blade 0.6 hollowed to 0.2, h 0.25: 1586 crossings, digest a68c4acb5b181d62, the rest's c6bc5ced1ba2dbf2; 953 outer judged, 0 past 5e-10 rad (0 of them straddling, 0 decided by the inner surface, 0 by the second step, 0 by none of these), 0 past 0.1 rad, worst 0e0 rad; 953 within 5e-10 straddling, 0 decided by the inner surface; 1.31 s
+(c) blade 1.6 hollowed to 0.5, h 0.5: 656 crossings, digest 524124f1af90c944, the rest's aeab854d0037ac53; 420 outer judged, 0 past 5e-10 rad (0 of them straddling, 0 decided by the inner surface, 0 by the second step, 0 by none of these), 0 past 0.1 rad, worst 0e0 rad; 420 within 5e-10 straddling, 0 decided by the inner surface; 0.75 s
+(d) scroll hollowed to 0.3, h 0.5: 5280 crossings, digest e4a5ffca4431832d, the rest's 1a5e2b1598b077b4; 2958 outer judged, 6 past 5e-10 rad (0 of them straddling, 6 decided by the inner surface, 0 by the second step, 0 by none of these), 2 past 0.1 rad, worst 1.4497233389767747e-1 rad; 2952 within 5e-10 straddling, 0 decided by the inner surface; 2.41 s
+(e) sheet hollowed to 0.2, h 0.25: 38718 crossings, digest 2f1490dd07d22501, the rest's de0fd987cc715fb8; 18679 outer judged, 0 past 5e-10 rad (0 of them straddling, 0 decided by the inner surface, 0 by the second step, 0 by none of these), 0 past 0.1 rad, worst 0e0 rad; 0 within 5e-10 straddling, 0 decided by the inner surface; 19.92 s
+(f) cylinder hollowed to 1, h 0.25: 12316 crossings, digest 603b785162195c61, the rest's 7063bb0e154f0735; 7636 outer judged, 0 past 5e-10 rad (0 of them straddling, 0 decided by the inner surface, 0 by the second step, 0 by none of these), 0 past 0.1 rad, worst 0e0 rad; 0 within 5e-10 straddling, 0 decided by the inner surface; 1.62 s
+       26.54 real       109.45 user         0.16 sys
+            53018624  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                4237  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               25844  involuntary context switches
+       1617318111967  instructions retired
+        398890134667  cycles elapsed
+            50889208  peak memory footprint
+timed: load at the start 2.13 2.69 3.38, at the end 3.01 2.88 3.43

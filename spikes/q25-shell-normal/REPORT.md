@@ -35,8 +35,10 @@ operand's?
 
 `q25-shell-normal` builds each fixture's operand and shell, takes both Hermite data at a
 band of 3 and 160 steps, and prints, per fixture, the outer crossings judged, how many lie
-past 5 × 10⁻¹⁰ rad and past 0.1 rad, the worst angle, how many straddled, and an FNV-1a
-digest of every crossing's bits and of those not judged. The fixtures:
+past 5 × 10⁻¹⁰ rad and past 0.1 rad, the worst angle, and of those past it how many
+straddled, how many the inner surface decided, how many took the second step of 10⁻² of
+the voxel and how many none of these, and an FNV-1a digest of every crossing's bits and of
+those not judged. The fixtures:
 
 - (a) and (b): the blade of `hermite.rs`, thickened by 0.6, hollowed to 0.2, at voxels of
   0.25 and 0.5;
@@ -48,8 +50,9 @@ digest of every crossing's bits and of those not judged. The fixtures:
   to 1, at 0.25, an operand in closed form.
 
 It is built against HEAD's crates, and, with the feature `instrumented`, against a copy of
-the workspace (`git archive HEAD`) patched by `copy.patch`: `Pointwise::phi_terms`, the
-differences' field when `Q25_TERMS` is set, and the straddling crossings recorded for the
+the workspace (`git archive HEAD`) patched by `copy.patch`: `Pointwise::phi_terms` and
+`Pointwise::phi_solid`, the differences' field chosen by `Q25_TERMS`, and the crossings that
+straddled, that the inner surface decided and that took the second step recorded for the
 program to read. With `Q25_TERMS` unset the copy is C0, its digests HEAD's.
 
 ```bash
@@ -57,36 +60,53 @@ cd spikes/q25-shell-normal && cargo build && cd ../..
 python3 scripts/audit/timed.py --wait spikes/q25-shell-normal/target/debug/q25-shell-normal
 # then in a copy: git archive HEAD | tar -x -C <copy>; cd <copy>; patch -p1 < copy.patch;
 # cp -R spikes/q25-shell-normal there, cargo build --features instrumented, run it with
-# Q25_TERMS unset and set
+# Q25_TERMS unset, 1 and 2
 ```
+
+## The run, extended at the owner's word
+
+The first run, by the rule above, left C1 unchosen: 54 crossings on (b) and 8 on (d) off,
+none straddling by the first measure, which set `wall` against `dual`'s terms. The owner
+chose to measure them (2026-11-23). The copy then recorded the crossings the inner surface
+decided and those taking the second step, and straddling was measured more widely, as a
+difference point where the shell's field is not its solid's φ (`phi_solid`), the inner
+surface's region reaching inside the true surface where the mesh lies far from it. A third
+candidate was added, **C2**: the differences of the field with each shell's wall left out,
+the solid's φ, the crossings' place unchanged. `OUTPUT.txt` holds this run's four builds.
 
 ## Findings
 
 - **C0, HEAD**: every fixture of an operand found numerically has outer normals far off:
   931 of 953 judged past 5 × 10⁻¹⁰ rad on (a), the worst `9.050802048910385e-1` rad; 181
   of 181 on (b); 410 of 420 on (c); 2958 of 2958 on (d), the worst
-  `9.361181027750002e-1` rad. (e) and (f) have none.
-- **The cause holds where the mesh is fine enough**: on (a) every one of the 931 off
-  straddles, on (c) all 410, on (d) 2950 of 2958; on (b) 127 of 181. The copy with
-  `Q25_TERMS` unset gives HEAD's digests on every fixture.
-- **C1 brings the straddling ones to the operand's, bit for bit**: (a) and (c) have no
-  crossing past 5 × 10⁻¹⁰ rad, the worst `0e0`. Left off are those that did not straddle: 54
-  on (b), the worst `7.051385674512605e-1` rad, and 8 on (d), the worst
+  `9.361181027750002e-1` rad. (e) and (f) have none. The copy with `Q25_TERMS` unset gives
+  HEAD's digests on every fixture.
+- **Every crossing off has one of two causes**, none taking the second step and none left:
+  - **the differences reach a field not the solid's**, inside the true surface: on (a) all
+    931, on (c) all 410, on (b) 157 of 181, on (d) 2952 of 2958;
+  - **the inner surface decides an outer crossing**: 24 on (b), 6 on (d), walls about a
+    voxel thick where the mesh lies farther than t/2 from the true surface, so that `dual`
+    takes −d − t there.
+- **C2 brings every crossing of the first cause to the operand's, bit for bit**: none past
+  5 × 10⁻¹⁰ rad on (a) and (c); on (b) the 24 and on (d) the 6 of the second cause alone
+  are left, the worst `7.051385674512605e-1` and `1.4497233389767747e-1` rad.
+- **C1 fixes fewer**: on (b) 54 are left, 30 of them reaching the inner surface's region
+  inside the true surface, where `wall` and `dual`'s terms agree; on (d) 8, the worst
   `1.9903254388467642e-1` rad.
-- **Nothing else changes**: (e) and (f) keep C0's digests, and on every fixture the
-  crossings not judged outer, the inner surface's among them, keep C0's digest.
-- **By the rule, C1 is not chosen**: (b) and (d) keep crossings off. Their cause is not
-  measured; the copy records only straddling.
-- **Time**, each run of the six fixtures through `timed.py`: 11.57 s for HEAD's build,
-  12.13 s and 11.68 s for the copy's with `Q25_TERMS` unset and set, the loads at their
-  starts in `OUTPUT.txt`.
+- **Nothing else changes** under C1 or C2: (e) and (f) keep C0's digests, and on every
+  fixture the crossings not judged outer, the inner surface's among them, keep C0's digest.
+- **By the rule, neither is chosen**: the second cause is no matter of the differences, and
+  no change to them reaches it. What to do with it is the owner's.
+- **Time**, each run of the six fixtures through `timed.py`: 10.94 s for HEAD's build,
+  26.96 s, 26.07 s and 26.54 s for the copy's as C0, C1 and C2, its recording searched at
+  every crossing; the loads at their starts in `OUTPUT.txt`.
 
 ## Not measured
 
-- Why (b)'s 54 and (d)'s 8 outer crossings, none straddling, lie off. Unmeasured
-  hypothesis: the decider at the crossing is the inner surface, the mesh lying farther than
-  t/2 from the true surface where the wall is about a voxel thick, (b)'s 0.6 at a voxel of
-  0.5.
-- The second step of 10⁻² of the voxel, taken where the first gives no normal.
+- How far the mesh lies from the true surface at the 30 crossings the inner surface
+  decides, which the copy does not print: that it lies past t/2 is read from `dual`'s rule.
+- Whether deciding the inner surface by the solid's φ, not the mesh's distance, would keep
+  the crossings, the sources and the walls' values the tests hold.
+- The second step of 10⁻² of the voxel, which no judged crossing took, under C2.
 - Shells of operands found numerically under a pattern, a transform or a blend, and of a
   thickening whose law varies.
