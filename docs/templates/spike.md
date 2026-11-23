@@ -15,7 +15,9 @@ A spike (PLANNING.md §3) is planned with [plan.md](plan.md) and run by this lis
    failures it leaves unexplained are counted before the rule decides.
 2. [ ] **A spike weighing a replacement for a mechanism** measures it at each limit the code
    it replaces holds (`grep -rn 'const MAX_\|const DEFAULT' crates/*/src`), along the whole
-   path the product takes it, built, checked and written, its time and memory stated.
+   path the product takes it, built, checked and written, its time and memory stated; at
+   each reason the mechanism's ADR records for its shape, each made a fixture; and with the
+   nodes it meets above and around it, an operand of each kind and a shape within it.
 3. [ ] **A spike whose answer the product will rely on** runs through the product's own
    code where it exists, not a library alone.
 4. [ ] **A copy of the workspace** takes every committed file,

@@ -82,7 +82,11 @@ before the commit, two commits having said "as approved" with items undone (2026
 approves its plan (2026-10-29); it measures the failure its decision prevents (S1), a
 constant having been measured in place of misclassification (2026-10-24); a replacement at
 each limit along the product's path (S2), arris's having been weighed on M1's shapes alone
-(2026-11-01); through the product's own code (S3), the apex spike having missed a
+(2026-11-01), at each reason its ADR records and with the nodes it meets (S2), a shell's
+differences without its walls having taken a shape in its cavity to `NoNormal` and its
+solid's φ within t/2 having failed the union's seam ADR-0036 had chosen the mesh for, each
+found after the owner chose it (the retrospective of 2026-11-23 after Q27, the owner
+deciding); through the product's own code (S3), the apex spike having missed a
 degenerate edge (2026-11-05); a copy of the workspace by `git archive`, a separate
 workspace taking `HEAD`'s toolchain, lock and profiles (S4), a hand-picked copy, a probe
 19.4 s without the dev profile and a spike on another `serde_json` (2026-10-28,
