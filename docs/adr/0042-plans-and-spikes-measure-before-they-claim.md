@@ -61,7 +61,11 @@ on these topics rewrites this record.
   a resource running out (2026-11-04). Any change, a limit or not, names the existing
   tests whose assertions it reverses, the whole suite run on the prototype's copy first:
   M4b's path limit reversed a Hermite test naming a chain of 30 000, found by the gate
-  after the plan (2026-11-21).
+  after the plan (2026-11-21). A fixture whose crossings or normals are set against a
+  reference keeps its plane faces and radii off the lattice (P4): the pairings' Hermite
+  probe found 26 and 37 crossings a right angle off where a cylinder's faces lay on the
+  lattice of 0.5, both operands zero at a lattice point (the retrospective of 2026-11-23,
+  the owner deciding).
 - A defect fixed names the code of the same shape, each measured or said why not
   (2026-11-04); a node taking operands is checked with each kind of operand field, 37 of 81
   pairings having had no test (2026-11-10); work to make something faster is first placed

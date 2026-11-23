@@ -22,7 +22,9 @@ that does not apply says why not.
    - What makes each test's property hold, measured by running the fixture, its command
      named (a shape deep enough for a tile, a plane that cuts a blade, a spacing that swaps
      rows); reasoning alone does not establish it. The test asserts each such property a
-     break relies on, where it is cheap to.
+     break relies on, where it is cheap to. A fixture whose crossings or normals are set
+     against a reference keeps its plane faces and radii off the lattice, where two
+     operands both zero at a lattice point give a normal of neither.
    - Each break the test is expected to fail, named by its file and its label in
      `break_once.py`'s spec, one for each transform, operation or part the test claims to
      check, in each crate that builds it; the other routes that could give the same result
