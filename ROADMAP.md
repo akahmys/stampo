@@ -9,13 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q25's spike extended (2026-11-23, `spikes/q25-shell-normal`), at the owner's
-  word: every outer normal off has one of two causes, the whole field's central differences
-  reaching a field not the solid's inside the true surface, which differencing the solid's
-  φ alone (C2) brings to the operand's bit for bit, nothing else changing; or the inner
-  surface deciding an outer crossing where a wall about a voxel thick has its mesh past t/2
-  from the surface, 24 on the thin blade at a voxel of 0.5 and 6 on the scroll, which no
-  change to the differences reaches. Next, the owner's decision, then the retrospective.
+- **Done**: the retrospective of 2026-11-23, on the five units from the pairings' SDF to
+  Q25's extension: a fixture compared at its crossings keeps its faces off the lattice
+  (`docs/templates/plan.md` item 4) and a spike's cause is measured by every route it acts
+  through (`docs/templates/spike.md` item 1), both ADR-0042; brodo's record set against its
+  tags, remote `HEAD` and crates.io, unchanged; no source changed since the last, the
+  pairings' repeated fixtures left to the test helpers' item. Next, Q25's fix by C2.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -47,8 +46,12 @@ History is in git.
   (2026-11-23); then two findings of theirs, a unit each, a spike on the cause first and a
   test failing before the fix, a shell's two Hermite pairings with them (the owner,
   2026-11-23): a shell's outer normal for an operand found numerically, and a sheet's
-  shell reaching `NoNormal`, both under the unresolved problems below; the TPMS's foot and the shell's, one search behaving two ways; the test
-  helpers written in several suites; the present-tense documents and the code citing a
+  shell reaching `NoNormal`, both under the unresolved problems below, the first fixed by
+  differencing the solid's φ alone (Q25's C2), a wall about a voxel thick whose inner
+  surface decides an outer crossing recorded as a limit (the owner, 2026-11-23); the
+  TPMS's foot and the shell's, one search behaving two ways; the test helpers written in
+  several suites, the pairings' four binaries among them, each writing the blade, the sheet
+  and the shell (2026-11-23); the present-tense documents and the code citing a
   superseded ADR, ARCHITECTURE.md ADR-0024 five times, each kept for its measurements or
   moved to its successor (2026-11-22); a scroll's
   curve search, not narrowed by its slope as a ruled surface's is, a scroll whose law
@@ -60,7 +63,7 @@ History is in git.
   the same by a test and any change of time or memory measured; if not, its note says why
   and what brodo lacks goes to the owner as a general request (the owner, 2026-11-18).
   The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-11-22, its tags, remote `HEAD` and crates.io): 1.4.0 from
+- **brodo** (checked 2026-11-23, its tags, remote `HEAD` and crates.io): 1.4.0 from
   crates.io (published 2026-11-18, the latest, none yanked), `brodo = "1"`, Cargo.lock
   holding it, raised from 1.2.0 at the owner's word (2026-11-18); its tag v1.4.0, commit
   `f0a9c44`, the crate's `src` the tag's `crates/brodo/src` (`diff -r`). Its remote `HEAD`,
@@ -124,11 +127,7 @@ History is in git.
     at a voxel of 0.5 and 160 steps, fails as `NoNormal` at [−9, −8, −2] along x, which
     `error.rs` says no input known reaches (2026-11-23); at a voxel of 0.25 it does not.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - The pairings' SDF: a TPMS's break as an intersection passed, its reference cut alike;
-    the test's first threshold, ten times its tolerance, passed the band (2026-11-23).
-  - The pairings' Hermite data: a break turning copies the other way passed, five copies
-    alike either way; four breaks failed by `NoNormal`, not the test's own (2026-11-23).
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
