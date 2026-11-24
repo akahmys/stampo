@@ -1,0 +1,185 @@
+--- a/crates/stampino/src/point.rs
++++ b/crates/stampino/src/point.rs
+@@ -76,4 +76,6 @@
+     /// The steps, each after those it joins, the root's last, each with its node.
+     steps: Vec<(NodeId, Step<'g>)>,
++    /// Q28's spike: each shape step's placed box, grown by the widened band.
++    boxes: Vec<Option<crate::raster::Bounds>>,
+     /// The root.
+     root: NodeId,
+@@ -128,4 +130,6 @@
+         let mut places: BTreeMap<Instance, usize> = BTreeMap::new();
+         let mut steps = Vec::with_capacity(order.len());
++        let mut boxes = Vec::with_capacity(order.len());
++        let widened = crate::band::widened(graph, root, settings)?;
+         for (id, place) in order.into_keys() {
+             let node = graph.get(id)?;
+@@ -161,4 +165,14 @@
+                 }
+             };
++            let placed_box = if matches!(step, Step::Shape(..)) {
++                crate::bounds::shape_bounds(node, graph, &widened)?
++                    .map(|b| placement.bounds(&b, widened.band_width()))
++            } else {
++                None
++            };
++            while boxes.len() < steps.len() {
++                boxes.push(None);
++            }
++            boxes.push(placed_box);
+             places.insert((id, place), steps.len());
+             steps.push((id, step));
+@@ -166,6 +180,10 @@
+         #[cfg(test)]
+         let wide = crate::band::widened(graph, root, settings)?.band_width();
++        while boxes.len() < steps.len() {
++            boxes.push(None);
++        }
+         Ok(Self {
+             steps,
++            boxes,
+             root,
+             #[cfg(test)]
+@@ -195,4 +213,5 @@
+         };
+         let band = <f32 as Scalar>::from_f64(band);
++        crate::q28::set_point(p);
+         Ok(self.join(clamped, blend, wall)?.0.clamp(-band, band))
+     }
+@@ -201,4 +220,5 @@
+     pub(crate) fn phi(&self, p: [f64; 3]) -> Result<f64, EvalError> {
+         let shape = |field: &ShapeField<'g>, placement: Placement| value_at(field, placement, p);
++        crate::q28::set_point(p);
+         Ok(self.join(shape, csg::blended, |_, hollow: &Hollow, solid| Ok(hollow.wall(solid, p)))?.0)
+     }
+@@ -209,4 +229,5 @@
+         let regions = std::cell::RefCell::new(BTreeMap::new());
+         let shape = |field: &ShapeField<'g>, placement: Placement| value_at(field, placement, p);
++        crate::q28::set_point(p);
+         self.join(shape, csg::blended, |k, hollow: &Hollow, solid| {
+             let (wall, inner) = hollow.wall(solid, p);
+@@ -230,4 +251,5 @@
+             Ok(if regions.get(&k) == Some(&true) { hollow.wall(solid, q) } else { (solid, false) })
+         };
++        crate::q28::set_point(q);
+         Ok(self.join(shape, csg::blended, wall)?.0)
+     }
+@@ -237,4 +259,5 @@
+     pub(crate) fn step_dual(&self, place: usize, p: [f64; 3]) -> Result<Dual, EvalError> {
+         let dual = |_, h: &Hollow, s| h.dual(s, p);
++        crate::q28::set_point(p);
+         let values = self.values(|f, g| dual_at(f, g, p), csg::blended, dual, place + 1)?;
+         Ok(values.get(place).ok_or(GraphError::UnknownNode(self.root))?.0)
+@@ -246,4 +269,5 @@
+     pub(crate) fn decided(&self, p: [f64; 3]) -> Result<(Dual, Decider<'_, 'g>), EvalError> {
+         let shape = |field: &ShapeField<'g>, placement: Placement| dual_at(field, placement, p);
++        crate::q28::set_point(p);
+         let (value, place) =
+             self.join(shape, csg::blended, |_, hollow: &Hollow, solid| hollow.dual(solid, p))?;
+@@ -295,5 +319,22 @@
+             let at = |k: &usize| values.get(*k).copied().ok_or(GraphError::UnknownNode(*id));
+             let value = match step {
+-                Step::Shape(field, placement, _) => (shape(field, **placement)?, k),
++                Step::Shape(field, placement, _) => {
++                    let far = crate::q28::mode() > 0
++                        && self.boxes.get(k).copied().flatten().is_some_and(|b| {
++                            let p = crate::q28::point();
++                            (0..3).any(|i| p[i] < b.lo[i] || p[i] > b.hi[i])
++                        });
++                    if far {
++                        if crate::q28::mode() == 2 {
++                            let v = shape(field, **placement)?;
++                            crate::q28::skipped(v.value_f64());
++                        } else {
++                            crate::q28::skipped(f64::NAN);
++                        }
++                        (T::from_f64(f64::INFINITY), k)
++                    } else {
++                        (shape(field, **placement)?, k)
++                    }
++                }
+                 Step::Union(parts) => {
+                     let mut parts = parts.iter();
+--- a/crates/stampino/src/lib.rs
++++ b/crates/stampino/src/lib.rs
+@@ -47,4 +47,5 @@
+ pub mod settings;
+ mod shell;
++pub mod q28;
+ pub mod source;
+ pub mod stl;
+--- a/crates/stampino/src/scalar.rs
++++ b/crates/stampino/src/scalar.rs
+@@ -17,4 +17,6 @@
+     /// Zero.
+     fn zero() -> Self;
++    /// Q28's spike: its value as an f64.
++    fn value_f64(self) -> f64;
+     /// `value`, rounded to the nearest value of `Self`.
+     fn from_f64(value: f64) -> Self;
+@@ -37,4 +39,7 @@
+ 
+ impl Scalar for f64 {
++    fn value_f64(self) -> f64 {
++        self
++    }
+     fn zero() -> Self {
+         0.0
+@@ -61,4 +66,7 @@
+ 
+ impl Scalar for f32 {
++    fn value_f64(self) -> f64 {
++        f64::from(self)
++    }
+     fn zero() -> Self {
+         0.0
+@@ -182,4 +190,7 @@
+ 
+ impl Scalar for Dual {
++    fn value_f64(self) -> f64 {
++        self.value
++    }
+     fn zero() -> Self {
+         Self::from_f64(0.0)
+--- a/crates/stampino/src/q28.rs
++++ b/crates/stampino/src/q28.rs
+@@ -0,0 +1,39 @@
++//! Q28's spike: shapes whose box does not hold the point, skipped.
++use std::cell::Cell;
++use std::sync::Mutex;
++use std::sync::atomic::{AtomicU8, AtomicU64, Ordering};
++
++thread_local! { static POINT: Cell<[f64; 3]> = const { Cell::new([0.0; 3]) }; }
++static MODE: AtomicU8 = AtomicU8::new(255);
++static SKIPPED: AtomicU64 = AtomicU64::new(0);
++static EVALUATED: AtomicU64 = AtomicU64::new(0);
++static LEAST: Mutex<f64> = Mutex::new(f64::INFINITY);
++
++/// 0 HEAD, 1 skip, 2 skip and check the value skipped.
++pub fn set_mode(mode: u8) { MODE.store(mode, Ordering::Relaxed); }
++pub(crate) fn mode() -> u8 {
++    let m = MODE.load(Ordering::Relaxed);
++    if m != 255 {
++        return m;
++    }
++    let m = match std::env::var("Q28").as_deref() { Ok("1") => 1, Ok("2") => 2, _ => 0 };
++    MODE.store(m, Ordering::Relaxed);
++    m
++}
++pub(crate) fn set_point(p: [f64; 3]) { POINT.with(|c| c.set(p)); }
++pub(crate) fn point() -> [f64; 3] { POINT.with(Cell::get) }
++pub(crate) fn skipped(value: f64) {
++    SKIPPED.fetch_add(1, Ordering::Relaxed);
++    if !value.is_nan() {
++        let mut l = LEAST.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
++        *l = l.min(value);
++    }
++}
++/// Skipped, and the least value a skipped shape held, drained.
++pub fn take() -> (u64, f64) {
++    let mut l = LEAST.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
++    let out = (SKIPPED.swap(0, Ordering::Relaxed), *l);
++    *l = f64::INFINITY;
++    let _ = EVALUATED.load(Ordering::Relaxed);
++    out
++}
