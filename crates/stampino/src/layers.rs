@@ -1,13 +1,15 @@
 //! The grids an evaluation builds (ARCHITECTURE.md §5.2): the SDF and, when asked, its
-//! sources, edited alike.
+//! sources, on one topology.
 //!
-//! brodo's `Grid` holds one field and does not hand out the remap of its edits, so the
-//! sources are a grid of their own. Given the same edits, two topologies number their
-//! leaves alike, in the Morton order of their origins; a leaf's origin is still checked
-//! wherever one grid's leaf is matched with the other's.
+//! brodo's `Grid` holds one field, so the sources are a grid of their own; it is made on
+//! the SDF's topology (`Grid::from_parts`), and each edit is committed once and its remap
+//! given to both (`Grid::replace`), so that the two hold one topology, leaf for leaf. A
+//! leaf's origin is still checked wherever one grid's leaf is matched with the other's.
+
+use std::sync::Arc;
 
 use brodo::error::TreeError;
-use brodo::field::Value;
+use brodo::field::{Field, Value, uniform};
 use brodo::grid::Grid;
 use brodo::topology::{Location, Topology, TopologyEditor};
 use brodo::tree::{Coord, TileLevel};
@@ -131,29 +133,46 @@ pub(crate) struct Layers {
 
 impl Layers {
     /// Empty grids: the SDF's background `background`, the sources' 0.
-    pub(crate) fn new(background: f32, tag: Tag) -> Self {
-        let sources = match tag {
-            Tag::Off => Sources::Off,
-            Tag::On(_) => Sources::On(Box::new(Grid::new(0))),
-        };
-        Self { sdf: Grid::new(background), sources }
-    }
-
-    /// Applies `edits` to both grids.
     ///
     /// # Errors
     ///
-    /// brodo's errors; [`EvalError::SourcesApart`] if the grids no longer hold as many
-    /// leaves and tiles.
+    /// Those of [`Layers::empty`].
+    pub(crate) fn new(background: f32, tag: Tag) -> Result<Self, EvalError> {
+        Self::empty(background, matches!(tag, Tag::On(_)))
+    }
+
+    /// Empty grids: the SDF's background `background`, and the sources', 0, on its
+    /// topology where `sourced`.
+    ///
+    /// # Errors
+    ///
+    /// brodo's, should it refuse a field made on its topology.
+    pub(crate) fn empty(background: f32, sourced: bool) -> Result<Self, EvalError> {
+        let sdf = Grid::new(background);
+        let sources = if sourced {
+            let t = sdf.topology();
+            let field = Field::new(t, 0);
+            Sources::On(Box::new(Grid::from_parts(t.clone(), field, Arc::new(uniform::<u32>))?))
+        } else {
+            Sources::Off
+        };
+        Ok(Self { sdf, sources })
+    }
+
+    /// Applies `edits` to the SDF's topology, committed once, and gives its remap to both
+    /// grids.
+    ///
+    /// # Errors
+    ///
+    /// brodo's errors: the sources' refusing the remap, should they hold another topology.
     pub(crate) fn edit(&mut self, edits: &[Edit]) -> Result<(), EvalError> {
-        self.sdf.edit(|e| apply(e, edits))?;
+        let mut editor = self.sdf.topology().edit();
+        apply(&mut editor, edits)?;
+        let (topology, remap) = editor.commit()?;
         if let Sources::On(sources) = &mut self.sources {
-            sources.edit(|e| apply(e, edits))?;
-            let (a, b) = (self.sdf.topology(), sources.topology());
-            if a.leaf_count() != b.leaf_count() || a.tile_count() != b.tile_count() {
-                return Err(EvalError::SourcesApart);
-            }
+            sources.replace(topology.clone(), &remap)?;
         }
+        self.sdf.replace(topology, &remap)?;
         Ok(())
     }
 }
@@ -174,8 +193,56 @@ pub(crate) fn region_values<T: Value>(
 
 #[cfg(test)]
 mod tests {
-    use super::sampled;
+    use stampino_param::{
+        Blend, BlendOperation, Cylinder, Difference, Extrusion, Graph, Node, Shell, Tpms, TpmsKind,
+        Transform, Union, Unit,
+    };
+
+    use super::{Sources, sampled};
     use crate::error::EvalError;
+    use crate::settings::Settings;
+
+    type BoxError = Box<dyn std::error::Error + Send + Sync>;
+
+    /// The SDF and its sources hold one topology, leaf for leaf and tile for tile, through
+    /// rasterizing, a union, a difference, a blend's band widened and narrowed, a shell's
+    /// hollowing and a TPMS's cut (ADR-0026): the sources take the SDF's edits by the remap
+    /// of one commit, not by edits of their own numbered alike. Each root holds 180 leaves at
+    /// least, the TPMS's the fewest, and the union of them all 40 tiles, as written
+    /// (2026-11-24).
+    #[test]
+    fn the_sources_hold_the_sdf_s_topology() -> Result<(), BoxError> {
+        let mut graph = Graph::new(Unit::Millimetre);
+        let a = graph.add(Node::Cylinder(Cylinder::new(6.0, 0.0, 8.0)))?;
+        let square = vec![[2.0, -4.0], [10.0, -4.0], [10.0, 4.0], [2.0, 4.0]];
+        let b = graph.add(Node::Extrusion(Extrusion::new(square, 1.0, 9.0)))?;
+        let roots = [
+            graph.add(Node::Union(Union::new(vec![a, b])))?,
+            graph.add(Node::Difference(Difference::new(a, b)))?,
+            graph.add(Node::Blend(Blend::new(BlendOperation::Union, a, b, 1.0)))?,
+            graph.add(Node::Shell(Shell::new(a, 0.5)))?,
+            graph.add(Node::Tpms(Tpms::new(TpmsKind::Gyroid, b, 2.0, 0.5)))?,
+        ];
+        let moved = graph.add(Node::Transform(Transform::new(roots[3]).moved([20.0, 0.0, 0.0])))?;
+        let all = graph.add(Node::Union(Union::new(vec![roots[1], roots[2], moved, roots[4]])))?;
+        let settings = Settings::new(0.25, Settings::DEFAULT_BAND)?;
+        for root in roots.into_iter().chain([all]) {
+            let layers = crate::layers(&graph, root, &settings, true, None)?.0;
+            let Sources::On(sources) = &layers.sources else { panic!("{root}: no sources") };
+            let (s, t) = (layers.sdf.topology(), sources.topology());
+            assert!(s.leaf_count() > 150, "{root}: {} leaves", s.leaf_count());
+            assert!(root != all || s.tile_count() > 0, "the union of them all: no tile");
+            assert_eq!(s.leaf_count(), t.leaf_count(), "{root}: the leaves");
+            assert_eq!(s.tile_count(), t.tile_count(), "{root}: the tiles");
+            for n in s.leaf_numbers() {
+                assert_eq!(s.leaf_origin(n)?, t.leaf_origin(n)?, "{root}: leaf {n:?}");
+            }
+            for n in s.tile_numbers() {
+                assert_eq!(s.tile(n)?, t.tile(n)?, "{root}: tile {n:?}");
+            }
+        }
+        Ok(())
+    }
 
     /// A value not finite is refused, NaN and either infinity; a finite one is clamped to
     /// the band, its sign kept at zero.

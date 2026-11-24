@@ -9,11 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: one foot search (2026-11-23): `foot.rs` holds the TPMS sheet's search, which
-  the shell's inner surface now takes too, its own whole moves, 20 moves and check gone;
-  the Hermite data of three sheets and three shells the same bits as before; `vector.rs`'s
-  `unit` and `angle`, used by nothing after, gone; two breaks (ADR-0036, Q27). Next,
-  `layers.rs`'s sources grid.
+- **Done**: one topology for the SDF and its sources (2026-11-24): the sources grid is
+  made on the SDF's topology and each edit committed once, its remap given to both by
+  brodo's `Grid::replace`, so that the two hold one topology; the Morton order's
+  assumption and the counts' check gone; a test shows them alike through five nodes; two
+  breaks; time and memory as before (ADR-0026). Next, the test helpers.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -57,11 +57,9 @@ History is in git.
   curve search, not narrowed by its slope as a ruled surface's is, a scroll whose law
   varies not measured (Q23, ADR-0020, amended 2026-11-22), with a numerically found shape's normal by central differences
   near a point where its field is once differentiable and not twice, a fillet's edge or a
-  tie, off by the order of their step (Q21, ADR-0020, amended 2026-11-22); whether brodo's `Grid::replace` and `Grid::from_parts`, given
-  one editor's remap, leave `layers.rs`'s sources grid matched by Morton order unneeded:
-  if so it is removed, as following brodo, no wider refactoring, the SDF and sources shown
-  the same by a test and any change of time or memory measured; if not, its note says why
-  and what brodo lacks goes to the owner as a general request (the owner, 2026-11-18).
+  tie, off by the order of their step (Q21, ADR-0020, amended 2026-11-22); whether brodo's `Grid::replace` and `Grid::from_parts` leave
+  `layers.rs`'s sources grid matched by Morton order unneeded: they do, done (2026-11-24,
+  ADR-0026).
   The unresolved problems below are watched, not worked.
 - **brodo** (checked 2026-11-23 again, its tags, remote `HEAD` and crates.io): 1.4.0 from
   crates.io (published 2026-11-18, the latest, none yanked), `brodo = "1"`, Cargo.lock
@@ -120,7 +118,7 @@ History is in git.
   - A shell's wall thinner than the voxel may vanish: the gyroid hollowed to 0.1 at a voxel
     of 0.5 has no crossing, and nothing says so (2026-11-23, Q26).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 1 (at most 5)
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 

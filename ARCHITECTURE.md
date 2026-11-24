@@ -334,11 +334,12 @@ a surface in 3D with it and finds the node that made it.
   source is `Source::Beyond`.
 - A union takes the source of the operand whose value is strictly smaller; on a tie, the
   earlier operand's. Shapes rasterized carry their own number in their leaves and tiles.
-- brodo's `Grid` holds one field and does not hand out the remap of its edits, so the
-  sources are a grid of their own (`u32`, a shape's number from 1), edited with the same
-  edits as the SDF's; two topologies given the same edits number their leaves alike, and a
-  mismatch is `EvalError::SourcesApart`. Keeping sources doubles the edits; `evaluate`
-  keeps none (ADR-0026).
+- brodo's `Grid` holds one field, so the sources are a grid of their own (`u32`, a
+  shape's number from 1) on the SDF's topology: made from it (`Grid::from_parts`), and each
+  edit committed once and its remap given to both (`Grid::replace`), so that the two hold
+  one topology, leaf for leaf; a leaf matched across grids is still checked, a mismatch
+  `EvalError::SourcesApart`. Keeping sources adds four bytes a voxel and a remap of a
+  second field; `evaluate` keeps none (ADR-0026).
 
 ### 5.3 Viewing
 

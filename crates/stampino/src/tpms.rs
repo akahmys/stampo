@@ -129,7 +129,7 @@ pub(crate) fn cut(
     // Cubes of half the reach, which set the search's speed and no value: of eight voxels,
     // two, one, the reach and half of it, the fastest across five sheets (ADR-0033).
     let nearest = Nearest::new(mesh, 0.5 * reach);
-    let mut negated = Layers::new(to_f32(band), tag);
+    let mut negated = Layers::new(to_f32(band), tag)?;
     let edits: Vec<Edit> = origins.iter().copied().map(Edit::Activate).collect();
     negated.edit(&edits)?;
     if let (Sources::On(sources), Tag::On(number)) = (&mut negated.sources, tag) {
