@@ -15,6 +15,11 @@
 //! - **The topology.** A voxel in a tile is inside past the band, one in the background
 //!   outside past it. Each solid has a cavity, voxels inside it above zero.
 
+/// What the tests share.
+pub mod common;
+
+use common::{extruded, polygon};
+
 use std::error::Error;
 
 use brodo::grid::Grid;
@@ -30,32 +35,11 @@ const BAND: f64 = 3.0 * H;
 const TOLERANCE: f64 = 0.09;
 
 fn settings() -> Result<Settings, BoxError> {
-    Ok(Settings::new(H, Settings::DEFAULT_BAND)?)
+    common::settings(H)
 }
 
 fn centre(v: [i32; 3]) -> [f64; 3] {
-    v.map(|i| (f64::from(i) + 0.5) * H)
-}
-
-/// The signed distance in the plane to the closed polygon `vertices`, negative inside.
-fn polygon(p: [f64; 2], vertices: &[[f64; 2]]) -> f64 {
-    let (mut nearest, mut inside) = (f64::INFINITY, false);
-    for (k, a) in vertices.iter().enumerate() {
-        let b = vertices[(k + 1) % vertices.len()];
-        let (e, w) = ([b[0] - a[0], b[1] - a[1]], [p[0] - a[0], p[1] - a[1]]);
-        let t = ((w[0] * e[0] + w[1] * e[1]) / (e[0] * e[0] + e[1] * e[1])).clamp(0.0, 1.0);
-        nearest = nearest.min((w[0] - t * e[0]).hypot(w[1] - t * e[1]));
-        if (a[1] > p[1]) != (b[1] > p[1]) && p[0] < a[0] + (p[1] - a[1]) / (b[1] - a[1]) * e[0] {
-            inside = !inside;
-        }
-    }
-    if inside { -nearest } else { nearest }
-}
-
-/// A plane distance `d` extruded from z0 to z1.
-fn extruded(d: f64, z: f64, (z0, z1): (f64, f64)) -> f64 {
-    let q = [d, (z - 0.5 * (z0 + z1)).abs() - 0.5 * (z1 - z0)];
-    q[0].max(0.0).hypot(q[1].max(0.0)) + q[0].max(q[1]).min(0.0)
+    common::centre(v, H)
 }
 
 const ELL: [[f64; 2]; 6] =

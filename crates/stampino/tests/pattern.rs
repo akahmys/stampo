@@ -1,7 +1,8 @@
 //! Circular patterns against the smallest of their copies' reference distances, each copy
 //! turned by the test's own rotation (ARCHITECTURE.md §4.1, ADR-0017).
 
-mod common;
+/// What the tests share.
+pub mod common;
 
 use std::error::Error;
 use std::f64::consts::TAU;
@@ -26,7 +27,7 @@ const BLADE_HI: [f64; 3] = [12.0, 3.0, 10.0];
 const HUB: (f64, f64, f64) = (5.0, 0.0, 10.0);
 
 fn settings() -> Result<Settings, BoxError> {
-    Ok(Settings::new(H, Settings::DEFAULT_BAND)?)
+    common::settings(H)
 }
 
 fn add_blade(graph: &mut Graph) -> Result<NodeId, BoxError> {

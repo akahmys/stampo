@@ -9,6 +9,11 @@
 //! - a hole, a cylinder of radius 3 from z = −20 to 30, taken out by the round difference of
 //!   radius 1, which rounds its rim on the boss's top and on the box's floor.
 
+/// What the tests share.
+pub mod common;
+
+use common::hex;
+
 use std::error::Error;
 use std::sync::OnceLock;
 
@@ -39,7 +44,7 @@ fn housing() -> Result<(Graph, NodeId), GraphError> {
 }
 
 fn settings() -> Result<Settings, BoxError> {
-    Ok(Settings::new(H, Settings::DEFAULT_BAND)?)
+    common::settings(H)
 }
 
 /// The housing's SDF, evaluated once for every test of the binary that reads it.
@@ -52,10 +57,6 @@ fn sdf() -> Result<&'static Sdf, BoxError> {
     })
     .as_ref()
     .map_err(|e| e.clone().into())
-}
-
-fn hex(hash: [u8; 32]) -> String {
-    hash.iter().map(|b| format!("{b:02x}")).collect()
 }
 
 /// The housing's graph's hash, written in format 4 (2026-11-22; format 3's f33c5b0e…). It changes only with the

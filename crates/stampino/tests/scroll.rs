@@ -12,6 +12,11 @@
 //!   closed form, against the same scroll at L = 1 with a band of 24 voxels, which does not
 //!   rest on the scaling, its values clamped to the band.
 
+/// What the tests share.
+pub mod common;
+
+use common::clamped;
+
 use std::error::Error;
 use std::f64::consts::{FRAC_PI_2, TAU};
 
@@ -70,11 +75,6 @@ fn check(
     Ok(near)
 }
 
-#[expect(clippy::cast_possible_truncation, reason = "the SDF stores f32")]
-fn clamped(d: f64) -> f32 {
-    d.clamp(-BAND, BAND) as f32
-}
-
 #[test]
 fn a_full_turn_unscaled_is_a_revolution() -> Result<(), BoxError> {
     let square = vec![[-2.0, -2.0], [2.0, -2.0], [2.0, 2.0], [-2.0, 2.0]];
@@ -112,7 +112,7 @@ fn a_growing_circle_turned_three_quarters_is_its_field() -> Result<(), BoxError>
         if d > 0.0 && excess > 0.0 { d.hypot(excess) } else { d.max(excess) }
     };
     let near = check(&grid(&graph, root)?, 18, 5, |v| {
-        clamped(field(v.map(|i| (f64::from(i) + 0.5) * H)))
+        clamped(BAND, field(v.map(|i| (f64::from(i) + 0.5) * H)))
     })?;
     assert!(near > 1000, "{near} voxels within the band");
     Ok(())

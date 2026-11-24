@@ -1,7 +1,8 @@
 //! The cylinder's narrow-band SDF against a reference distance worked out another way, and
 //! the length of its gradient (ARCHITECTURE.md §8).
 
-mod common;
+/// What the tests share.
+pub mod common;
 
 use brodo::grid::Grid;
 use stampino::{EvalError, Settings, Unit, evaluate};

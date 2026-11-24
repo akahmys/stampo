@@ -8,6 +8,11 @@
 //! - the cubic's, from z = 6 to 9: the line θ = 0.7·m′, thickened by the law through the
 //!   values of τ(t) = 0.8 + 4.8t² − 3.2t³ at 9 abscissae from 0 to 1, spaced alike.
 
+/// What the tests share.
+pub mod common;
+
+use common::{float, hex};
+
 use std::error::Error;
 use std::f64::consts::PI;
 use std::sync::OnceLock;
@@ -35,11 +40,6 @@ const CUBIC_Z: [f64; 2] = [6.0, 9.0];
 const ARC: f32 = 3.28e-3;
 /// A value's error: f32's rounding at the band's largest value, and the searches'.
 const TOLERANCE: f32 = 2e-6;
-
-/// A count as a float.
-fn float(count: usize) -> f64 {
-    f64::from(u32::try_from(count).unwrap_or(u32::MAX))
-}
 
 /// `n` positions from `a` to `b`, the steps 1 over the first half and 10 over the second,
 /// the last `b` exactly: Q18's spike's "cluster".
@@ -120,10 +120,6 @@ fn sdf() -> Result<&'static Sdf, BoxError> {
     })
     .as_ref()
     .map_err(|e| e.clone().into())
-}
-
-fn hex(hash: [u8; 32]) -> String {
-    hash.iter().map(|b| format!("{b:02x}")).collect()
 }
 
 /// The part's graph's hash, written in format 4 (2026-11-22; format 3's 82f2f4ed…). It changes only with the

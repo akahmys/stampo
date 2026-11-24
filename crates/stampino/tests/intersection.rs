@@ -11,6 +11,11 @@
 //! cylinder, and are left to the background too. Every value is clamped to the band, so
 //! where either operand is the background the larger value is the background's.
 
+/// What the tests share.
+pub mod common;
+
+use common::clamped;
+
 use std::error::Error;
 
 use brodo::topology::Location;
@@ -47,16 +52,11 @@ fn graph(box_first: bool) -> Result<(Graph, NodeId, NodeId, NodeId), BoxError> {
 }
 
 fn settings() -> Result<Settings, BoxError> {
-    Ok(Settings::new(H, Settings::DEFAULT_BAND)?)
+    common::settings(H)
 }
 
 fn centre(v: [i32; 3]) -> [f64; 3] {
-    v.map(|i| (f64::from(i) + 0.5) * H)
-}
-
-#[expect(clippy::cast_possible_truncation, reason = "the SDF stores f32")]
-fn clamped(d: f64) -> f32 {
-    d.clamp(-BAND, BAND) as f32
+    common::centre(v, H)
 }
 
 #[test]
@@ -70,7 +70,7 @@ fn an_intersection_is_the_larger_of_its_operands() -> Result<(), BoxError> {
                 let v = [x, y, z];
                 let p = centre(v);
                 let (a, b) = (box_distance(p), cylinder_distance(p));
-                let want = clamped(a.max(b));
+                let want = clamped(BAND, a.max(b));
                 let got = grid.value_at(v)?;
                 assert!((got - want).abs() <= 2e-6, "{v:?}: {got} instead of {want}");
                 match grid.topology().locate(v) {
@@ -149,9 +149,10 @@ fn an_intersection_s_sources_are_the_farther_operand_and_the_first_on_a_tie() ->
                 for x in -46..46 {
                     let v = [x, y, z];
                     let p = centre(v);
-                    let (c, d) = (clamped(box_distance(p)), clamped(cylinder_distance(p)));
+                    let (c, d) =
+                        (clamped(BAND, box_distance(p)), clamped(BAND, cylinder_distance(p)));
                     let (a, b) = if box_first { (c, d) } else { (d, c) };
-                    if a.max(b) >= clamped(BAND)
+                    if a.max(b) >= clamped(BAND, BAND)
                         || (a.to_bits() != b.to_bits() && (a - b).abs() < 1e-6)
                     {
                         continue;

@@ -1,6 +1,9 @@
 //! Extruded polygons against reference distances worked out another way: a box, and an
 //! L-shaped profile that is not convex (ARCHITECTURE.md §4.1).
 
+/// What the tests share.
+pub mod common;
+
 use std::error::Error;
 
 use brodo::grid::Grid;
@@ -46,7 +49,7 @@ fn extruded(profile: &[[f64; 2]], (z_min, z_max): (f64, f64)) -> Result<Grid<f32
 
 /// The centre of voxel `v`: (v + ½)·h.
 fn centre(v: [i32; 3]) -> [f64; 3] {
-    v.map(|i| (f64::from(i) + 0.5) * H)
+    common::centre(v, H)
 }
 
 /// Every voxel of a box at least 8 voxels larger than either band, each side.

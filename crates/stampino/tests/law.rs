@@ -2,6 +2,11 @@
 //! T8): Bernstein polynomials for one span, the Cox–de Boor recursion of the basis
 //! functions for several, both divided by the weighted basis's sum.
 
+/// What the tests share.
+pub mod common;
+
+use common::float;
+
 use std::error::Error;
 
 use stampino::law::value;
@@ -84,11 +89,6 @@ fn a_law_evaluated_alone_is_no_solid() -> Result<(), BoxError> {
     let refused = evaluate(&graph, law, &Settings::new(0.5, 3)?);
     assert!(matches!(refused, Err(EvalError::NotASolid { node }) if node == law), "{refused:?}");
     Ok(())
-}
-
-/// A count as a float.
-fn float(count: usize) -> f64 {
-    f64::from(u32::try_from(count).unwrap_or(u32::MAX))
 }
 
 /// Q18's spacings: the n − 1 steps between n points, 1 each, alternating 1 and 4, rising

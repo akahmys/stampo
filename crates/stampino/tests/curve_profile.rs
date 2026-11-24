@@ -6,7 +6,8 @@
 //! pseudo-normal of the one-sided tangents was right at 20 000 points about a square
 //! (either way round) and an L.
 
-mod common;
+/// What the tests share.
+pub mod common;
 
 use std::error::Error;
 

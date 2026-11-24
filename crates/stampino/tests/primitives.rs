@@ -3,6 +3,12 @@
 //! closed forms, a cone's by the distance in its meridian plane to its section, a polygon
 //! mirrored about the axis, found edge by edge.
 
+/// What the tests share.
+pub mod common;
+use common::clamped;
+
+use common::polygon;
+
 use std::error::Error;
 
 use stampino::{Settings, Unit, evaluate};
@@ -15,16 +21,11 @@ const H: f64 = 0.5;
 const BAND: f64 = 3.0 * H;
 
 fn settings() -> Result<Settings, BoxError> {
-    Ok(Settings::new(H, Settings::DEFAULT_BAND)?)
+    common::settings(H)
 }
 
 fn centre(v: [i32; 3]) -> [f64; 3] {
-    v.map(|i| (f64::from(i) + 0.5) * H)
-}
-
-#[expect(clippy::cast_possible_truncation, reason = "the SDF stores f32")]
-fn clamped(d: f64) -> f32 {
-    d.clamp(-BAND, BAND) as f32
+    common::centre(v, H)
 }
 
 /// The grid of `root` against `want` at every voxel from `lo` to `hi`, within 2 × 10⁻⁶
@@ -42,29 +43,13 @@ fn compare(
         for y in lo[1]..hi[1] {
             for x in lo[0]..hi[0] {
                 let v = [x, y, z];
-                let (got, want) = (grid.value_at(v)?, clamped(want(centre(v))));
+                let (got, want) = (grid.value_at(v)?, clamped(BAND, want(centre(v))));
                 assert!((got - want).abs() <= 2e-6, "{v:?}: {got} instead of {want}");
                 inside += usize::from(want < 0.0);
             }
         }
     }
     Ok(inside)
-}
-
-/// The signed distance in the plane to the closed polygon `vertices`, negative inside: the
-/// nearest of its edges, the sign by the crossings of a ray along +x.
-fn polygon(p: [f64; 2], vertices: &[[f64; 2]]) -> f64 {
-    let (mut nearest, mut inside) = (f64::INFINITY, false);
-    for (k, a) in vertices.iter().enumerate() {
-        let b = vertices[(k + 1) % vertices.len()];
-        let (e, w) = ([b[0] - a[0], b[1] - a[1]], [p[0] - a[0], p[1] - a[1]]);
-        let t = ((w[0] * e[0] + w[1] * e[1]) / (e[0] * e[0] + e[1] * e[1])).clamp(0.0, 1.0);
-        nearest = nearest.min((w[0] - t * e[0]).hypot(w[1] - t * e[1]));
-        if (a[1] > p[1]) != (b[1] > p[1]) && p[0] < a[0] + (p[1] - a[1]) / (b[1] - a[1]) * e[0] {
-            inside = !inside;
-        }
-    }
-    if inside { -nearest } else { nearest }
 }
 
 /// A box of 8 × 6 × 4 about the origin.

@@ -1,6 +1,11 @@
 //! A curve is evaluated as part of a solid, never as one (ADR-0012), and a curve through
 //! points passes through them at chord length (ADR-0037).
 
+/// What the tests share.
+pub mod common;
+
+use common::float;
+
 use std::error::Error;
 use std::f64::consts::PI;
 
@@ -17,11 +22,6 @@ fn a_curve_evaluated_alone_is_no_solid() -> Result<(), BoxError> {
     let refused = evaluate(&graph, circle, &Settings::new(0.5, 3)?);
     assert!(matches!(refused, Err(EvalError::NotASolid { node }) if node == circle), "{refused:?}");
     Ok(())
-}
-
-/// A count as a float.
-fn float(count: usize) -> f64 {
-    f64::from(u32::try_from(count).unwrap_or(u32::MAX))
 }
 
 /// The spacings of Q18's spike: the n − 1 steps between n points, 1 each, alternating 1 and

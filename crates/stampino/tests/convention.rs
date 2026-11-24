@@ -8,7 +8,8 @@
 //! axis, 10 against the 1.5 + 3.03 a region's centre needs, for tiles; its distance by the
 //! nearest point of its (ρ, z) rectangle (`common::cylinder_distance`).
 
-mod common;
+/// What the tests share.
+pub mod common;
 
 use std::error::Error;
 

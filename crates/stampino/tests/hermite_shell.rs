@@ -15,6 +15,11 @@
 //!   direction is taken (0.0590 at most, 2026-11-10; 0.0768 at lattice points when
 //!   planned); its group `shell<node>:inner`.
 
+/// What the tests share.
+pub mod common;
+
+use common::{extruded, gradient, polygon};
+
 use std::error::Error;
 
 use brodo::hermite::Hermite;
@@ -32,25 +37,6 @@ const SHIFT: [f64; 3] = [0.03, 0.07, 0.11];
 const EXACT: f64 = 1e-6;
 /// How far an inner crossing lies from e = −t: the mesh's error, 0.0884 when planned.
 const INNER_PLACE: f64 = 0.09;
-
-fn polygon(p: [f64; 2], vertices: &[[f64; 2]]) -> f64 {
-    let (mut nearest, mut inside) = (f64::INFINITY, false);
-    for (k, a) in vertices.iter().enumerate() {
-        let b = vertices[(k + 1) % vertices.len()];
-        let (e, w) = ([b[0] - a[0], b[1] - a[1]], [p[0] - a[0], p[1] - a[1]]);
-        let t = ((w[0] * e[0] + w[1] * e[1]) / (e[0] * e[0] + e[1] * e[1])).clamp(0.0, 1.0);
-        nearest = nearest.min((w[0] - t * e[0]).hypot(w[1] - t * e[1]));
-        if (a[1] > p[1]) != (b[1] > p[1]) && p[0] < a[0] + (p[1] - a[1]) / (b[1] - a[1]) * e[0] {
-            inside = !inside;
-        }
-    }
-    if inside { -nearest } else { nearest }
-}
-
-fn extruded(d: f64, z: f64, (z0, z1): (f64, f64)) -> f64 {
-    let q = [d, (z - 0.5 * (z0 + z1)).abs() - 0.5 * (z1 - z0)];
-    q[0].max(0.0).hypot(q[1].max(0.0)) + q[0].max(q[1]).min(0.0)
-}
 
 fn local(p: [f64; 3]) -> [f64; 3] {
     [p[0] - SHIFT[0], p[1] - SHIFT[1], p[2] - SHIFT[2]]
@@ -125,15 +111,6 @@ fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
 
 fn angle(a: [f64; 3], b: [f64; 3]) -> f64 {
     (dot(a, b) / (dot(a, a) * dot(b, b)).sqrt()).clamp(-1.0, 1.0).acos()
-}
-
-fn gradient(f: &dyn Fn([f64; 3]) -> f64, p: [f64; 3], step: f64) -> [f64; 3] {
-    [0, 1, 2].map(|a| {
-        let (mut ahead, mut behind) = (p, p);
-        ahead[a] += step;
-        behind[a] -= step;
-        (f(ahead) - f(behind)) / (2.0 * step)
-    })
 }
 
 /// A distance's gradient where it is smooth: steps of 10⁻⁷ and 10⁻⁵ agreeing within 10⁻⁶

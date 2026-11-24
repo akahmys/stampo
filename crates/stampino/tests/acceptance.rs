@@ -9,6 +9,11 @@
 //!   room, a cylinder; both scrolls a regular 24-gon turned 1.9π about z, its centre from
 //!   ρ = 46 to 54 and its radius growing from 4 to 9, the outer by the wall's thickness more.
 
+/// What the tests share.
+pub mod common;
+
+use common::hex;
+
 use std::error::Error;
 use std::f64::consts::PI;
 use std::sync::OnceLock;
@@ -169,10 +174,6 @@ fn impeller() -> Result<&'static Sdf, BoxError> {
 fn volute() -> Result<&'static Sdf, BoxError> {
     static CELL: OnceLock<Result<Sdf, String>> = OnceLock::new();
     part(&CELL, &Volute)
-}
-
-fn hex(hash: [u8; 32]) -> String {
-    hash.iter().map(|b| format!("{b:02x}")).collect()
 }
 
 /// The parts' graphs' hashes, written in format 4 (2026-11-22; format 3's were a757f521… and

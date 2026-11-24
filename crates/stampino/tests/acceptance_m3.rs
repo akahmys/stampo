@@ -14,6 +14,11 @@
 //! - two lugs: a torus of radius 8, its tube 2, turned 90° about y and moved to x = −31, so
 //!   that its tube crosses the base's end at x = −30; and that lug mirrored in x = 0.
 
+/// What the tests share.
+pub mod common;
+
+use common::{hex, polygon};
+
 use std::error::Error;
 use std::sync::OnceLock;
 
@@ -53,7 +58,7 @@ fn bracket() -> Result<(Graph, NodeId), GraphError> {
 }
 
 fn settings() -> Result<Settings, BoxError> {
-    Ok(Settings::new(H, Settings::DEFAULT_BAND)?)
+    common::settings(H)
 }
 
 /// The bracket's SDF, evaluated once for every test of the binary that reads it.
@@ -66,10 +71,6 @@ fn sdf() -> Result<&'static Sdf, BoxError> {
     })
     .as_ref()
     .map_err(|e| e.clone().into())
-}
-
-fn hex(hash: [u8; 32]) -> String {
-    hash.iter().map(|b| format!("{b:02x}")).collect()
 }
 
 /// The bracket's graph's hash, written in format 4 (2026-11-22; format 3's 934c16df…). It changes only with the
@@ -88,22 +89,6 @@ fn the_bracket_s_graph_is_the_file_checked_in() -> Result<(), BoxError> {
     let name = format!("{}/tests/golden/m3_bracket.json", env!("CARGO_MANIFEST_DIR"));
     assert!(std::fs::read(&name)? == bytes, "{name}");
     Ok(())
-}
-
-/// The signed distance in the plane to the closed polygon `vertices`, negative inside
-/// (tests/primitives.rs's).
-fn polygon(p: [f64; 2], vertices: &[[f64; 2]]) -> f64 {
-    let (mut nearest, mut inside) = (f64::INFINITY, false);
-    for (k, a) in vertices.iter().enumerate() {
-        let b = vertices[(k + 1) % vertices.len()];
-        let (e, w) = ([b[0] - a[0], b[1] - a[1]], [p[0] - a[0], p[1] - a[1]]);
-        let t = ((w[0] * e[0] + w[1] * e[1]) / (e[0] * e[0] + e[1] * e[1])).clamp(0.0, 1.0);
-        nearest = nearest.min((w[0] - t * e[0]).hypot(w[1] - t * e[1]));
-        if (a[1] > p[1]) != (b[1] > p[1]) && p[0] < a[0] + (p[1] - a[1]) / (b[1] - a[1]) * e[0] {
-            inside = !inside;
-        }
-    }
-    if inside { -nearest } else { nearest }
 }
 
 /// The distance to a box of half sizes `half` about the origin.

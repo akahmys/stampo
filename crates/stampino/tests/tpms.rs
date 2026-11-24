@@ -30,6 +30,9 @@
 //!   (2026-11-07). The cube's crossings are its faces'. The SDF is the same bytes with
 //!   Hermite data asked for and without, and both the same at one thread and four.
 
+/// What the tests share.
+pub mod common;
+
 use std::error::Error;
 use std::f64::consts::TAU;
 
@@ -142,7 +145,7 @@ fn foot(c: Case, q: [f64; 3], start: [f64; 3]) -> [f64; 3] {
 }
 
 fn centre(v: [i32; 3]) -> [f64; 3] {
-    v.map(|i| (f64::from(i) + 0.5) * H)
+    common::centre(v, H)
 }
 
 /// The cube's signed distance at `p` inside it: less the distance to its nearest face.
@@ -151,7 +154,7 @@ fn cube_inside(p: [f64; 3]) -> f64 {
 }
 
 fn settings() -> Result<Settings, BoxError> {
-    Ok(Settings::new(H, Settings::DEFAULT_BAND)?)
+    common::settings(H)
 }
 
 fn value(sdf: &Sdf, v: [i32; 3]) -> Result<f64, BoxError> {

@@ -13,6 +13,9 @@
 //! - **A closing** fills a gap of 1.0 between two blocks, by a radius of 1.0; an opening by
 //!   0.5 removes a fin 0.6 thick from a block and keeps the block.
 
+/// What the tests share.
+pub mod common;
+
 use std::error::Error;
 
 use stampino::{EvalError, Sdf, Settings, Unit, closing, evaluate, offset, opening};
@@ -24,7 +27,7 @@ const H: f64 = 0.5;
 const BUDGET: u64 = 1 << 20;
 
 fn settings() -> Result<Settings, BoxError> {
-    Ok(Settings::new(H, Settings::DEFAULT_BAND)?)
+    common::settings(H)
 }
 
 /// The cylinder's distance in closed form.
@@ -45,7 +48,7 @@ fn cylinder() -> Result<Sdf, BoxError> {
 }
 
 fn centre(v: [i32; 3]) -> [f64; 3] {
-    v.map(|i| (f64::from(i) + 0.5) * H)
+    common::centre(v, H)
 }
 
 /// The largest error within the input's band and past it, against the closed form less r.

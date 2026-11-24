@@ -15,6 +15,11 @@
 //!   margin, the crossing is the blend's own, `blend<node>:fillet`; where either lies past
 //!   it by a margin, an operand's face. Each case has fillet crossings.
 
+/// What the tests share.
+pub mod common;
+
+use common::{angle, smooth_gradient};
+
 use std::error::Error;
 
 use brodo::hermite::Hermite;
@@ -206,27 +211,6 @@ fn exact_fraction(field: &dyn Fn([f64; 3]) -> f64, v: [i32; 3], axis: usize) -> 
         }
     }
     0.5 * (lo + hi)
-}
-
-fn angle(a: [f64; 3], b: [f64; 3]) -> f64 {
-    let dot: f64 = a.iter().zip(b).map(|(x, y)| x * y).sum();
-    let length = |v: [f64; 3]| v.iter().map(|c| c * c).sum::<f64>().sqrt();
-    (dot / (length(a) * length(b))).clamp(-1.0, 1.0).acos()
-}
-
-fn gradient(f: &dyn Fn([f64; 3]) -> f64, p: [f64; 3], step: f64) -> [f64; 3] {
-    [0, 1, 2].map(|a| {
-        let (mut ahead, mut behind) = (p, p);
-        ahead[a] += step;
-        behind[a] -= step;
-        (f(ahead) - f(behind)) / (2.0 * step)
-    })
-}
-
-/// The reference's gradient where steps of 10⁻⁷ and 10⁻⁵ agree within 10⁻⁶ rad.
-fn smooth_gradient(f: &dyn Fn([f64; 3]) -> f64, p: [f64; 3]) -> Option<[f64; 3]> {
-    let fine = gradient(f, p, 1e-7);
-    (angle(fine, gradient(f, p, 1e-5)) < 1e-6).then_some(fine)
 }
 
 /// What the checks of one set found: its fillet crossings, a thickening's, the normals

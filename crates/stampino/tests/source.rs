@@ -6,6 +6,11 @@
 //! box of voxels, comparing f32 clamped distances: 135 556 voxels decided (85 976 the
 //! first, 49 580 the second), 355 964 exactly equal, none within 10⁻⁶ but unequal.
 
+/// What the tests share.
+pub mod common;
+
+use common::clamped;
+
 use std::error::Error;
 use std::f64::consts::TAU;
 
@@ -22,7 +27,7 @@ const BAND: f64 = 3.0 * H;
 const TIE: f32 = 1e-6;
 
 fn settings() -> Result<Settings, BoxError> {
-    Ok(Settings::new(H, Settings::DEFAULT_BAND)?)
+    common::settings(H)
 }
 
 fn cylinder_distance([x, y, z]: [f64; 3], (r, z0, z1): (f64, f64, f64)) -> f64 {
@@ -34,13 +39,8 @@ fn cylinder_distance([x, y, z]: [f64; 3], (r, z0, z1): (f64, f64, f64)) -> f64 {
     }
 }
 
-#[expect(clippy::cast_possible_truncation, reason = "the SDF stores f32")]
-fn clamped(d: f64) -> f32 {
-    d.clamp(-BAND, BAND) as f32
-}
-
 fn centre(v: [i32; 3]) -> [f64; 3] {
-    v.map(|i| (f64::from(i) + 0.5) * H)
+    common::centre(v, H)
 }
 
 /// The shape a voxel's clamped distances choose: the first of the smallest, or none if two
@@ -94,7 +94,8 @@ fn a_union_names_its_nearer_operand_and_the_first_on_a_tie() -> Result<(), BoxEr
     let root = graph.add(Node::Union(Union::new(vec![na, nb])))?;
     let sourced = evaluate_with_sources(&graph, root, &settings()?)?;
     let shapes = [Source::Shape { node: na, angle: 0.0 }, Source::Shape { node: nb, angle: 0.0 }];
-    let distances = |p| vec![clamped(cylinder_distance(p, a)), clamped(cylinder_distance(p, b))];
+    let distances =
+        |p| vec![clamped(BAND, cylinder_distance(p, a)), clamped(BAND, cylinder_distance(p, b))];
     let decided = check(&sourced, &shapes, distances, [-32..32, -32..32, -40..80])?;
     assert!(decided > 100_000, "{decided} voxels decided");
     Ok(())
@@ -118,7 +119,7 @@ fn a_pattern_names_each_copy_by_its_angle() -> Result<(), BoxError> {
                 let [u, w] = [c * x + s * y, c * y - s * x];
                 let q = [(u - 8.0).abs() - 4.0, (w - 2.0).abs() - 1.0, (z - 5.0).abs() - 5.0];
                 let out = q.iter().map(|e| e.max(0.0).powi(2)).sum::<f64>().sqrt();
-                clamped(out + q[0].max(q[1]).max(q[2]).min(0.0))
+                clamped(BAND, out + q[0].max(q[1]).max(q[2]).min(0.0))
             })
             .collect()
     };

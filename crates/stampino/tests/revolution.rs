@@ -1,7 +1,8 @@
 //! Revolved profiles against reference distances worked out another way: a rectangle on
 //! the axis, which is a cylinder, and one off it, which is a ring (ARCHITECTURE.md §4.1).
 
-mod common;
+/// What the tests share.
+pub mod common;
 
 use std::error::Error;
 

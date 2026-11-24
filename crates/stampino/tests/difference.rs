@@ -10,6 +10,11 @@
 //! box of ±12 less a cylinder of radius 6, first tried, had neither: every tile of the box
 //! met a leaf of the cylinder, which was nowhere deep enough for a tile.)
 
+/// What the tests share.
+pub mod common;
+
+use common::clamped;
+
 use std::error::Error;
 
 use brodo::topology::Location;
@@ -42,12 +47,7 @@ fn graph() -> Result<(Graph, NodeId, NodeId, NodeId), BoxError> {
 }
 
 fn centre(v: [i32; 3]) -> [f64; 3] {
-    v.map(|i| (f64::from(i) + 0.5) * H)
-}
-
-#[expect(clippy::cast_possible_truncation, reason = "the SDF stores f32")]
-fn clamped(d: f64) -> f32 {
-    d.clamp(-BAND, BAND) as f32
+    common::centre(v, H)
 }
 
 #[test]
@@ -60,7 +60,7 @@ fn a_difference_is_the_larger_of_the_first_and_the_second_negated() -> Result<()
             for x in -46..46 {
                 let v = [x, y, z];
                 let p = centre(v);
-                let want = clamped(box_distance(p).max(-cylinder_distance(p)));
+                let want = clamped(BAND, box_distance(p).max(-cylinder_distance(p)));
                 let got = grid.value_at(v)?;
                 assert!((got - want).abs() <= 2e-6, "{v:?}: {got} instead of {want}");
                 match grid.topology().locate(v) {
@@ -88,9 +88,9 @@ fn a_difference_s_sources_are_the_operand_that_decides() -> Result<(), BoxError>
             for x in (-46..46).step_by(2) {
                 let v = [x, y, z];
                 let p = centre(v);
-                let (a, b) = (clamped(box_distance(p)), clamped(-cylinder_distance(p)));
+                let (a, b) = (clamped(BAND, box_distance(p)), clamped(BAND, -cylinder_distance(p)));
                 let got = sourced.source_at(v)?;
-                if a.max(b) >= clamped(BAND) || (a - b).abs() < 1e-6 {
+                if a.max(b) >= clamped(BAND, BAND) || (a - b).abs() < 1e-6 {
                     continue;
                 }
                 let node = if b > a { minus } else { from };

@@ -23,14 +23,18 @@
 //! kind of field has tests of its own for that. So too a TPMS's sheet, which its reference
 //! takes through the same cut: the law checks how the body enters it, `tpms.rs` the sheet.
 
+/// What the operand nodes' tests share.
+pub mod operands;
+
+use operands::{blade, settings, sheet, sheet_alone, shell, voxels};
+
 use std::error::Error;
 
 use brodo::grid::Grid;
 use stampino::{Settings, Unit, evaluate};
 use stampino_param::{
-    Blend, BlendOperation, CircularPattern, Curve, Cylinder, Difference, Extrusion, Graph,
-    Intersection, Law, LinearPattern, MeridionalMap, Node, NodeId, OnMap, Ruled, Shell, Thickening,
-    Tpms, TpmsKind, Transform, Union,
+    Blend, BlendOperation, CircularPattern, Cylinder, Difference, Graph, Intersection,
+    LinearPattern, Node, NodeId, Shell, Tpms, TpmsKind, Transform, Union,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -42,57 +46,6 @@ const BAND: f64 = 3.0 * H;
 const SHELL_TOLERANCE: f64 = 0.07;
 /// The fewest voxels within the band where the wrong law is told apart.
 const APART: usize = 100;
-/// The meridional length of the blade's disc, from ρ 1.5 to 6 on z constant: ln 4, its m′.
-const LENGTH: f64 = 1.386_294_361_119_890_6;
-
-fn settings(h: f64, band: u32) -> Result<Settings, BoxError> {
-    Ok(Settings::new(h, band)?)
-}
-
-/// N: the blade of `hermite.rs`, the thickening by 0.6 of the surface between the lines
-/// θ = 0.3·m′ on the discs at z = 0 and 3, ρ from 1.5 to 6.
-fn blade(graph: &mut Graph) -> Result<NodeId, BoxError> {
-    let line = graph.add(Node::Curve(Curve::polyline(vec![[0.0, 0.0], [LENGTH, 0.3 * LENGTH]])))?;
-    let mut paths = Vec::new();
-    for z in [0.0, 3.0] {
-        let disc = graph.add(Node::Curve(Curve::polyline(vec![[1.5, z], [6.0, z]])))?;
-        let map = graph.add(Node::MeridionalMap(MeridionalMap::new(disc)))?;
-        paths.push(graph.add(Node::OnMap(OnMap::new(map, line)))?);
-    }
-    let surface = graph.add(Node::Ruled(Ruled::new(paths[0], paths[1])))?;
-    let law = graph.add(Node::Law(Law::constant(0.6)))?;
-    Ok(graph.add(Node::Thickening(Thickening::new(surface, law, 1.5)))?)
-}
-
-/// A box from (x0, y0, z0) to (x1, y1, z1).
-fn block(
-    graph: &mut Graph,
-    [x0, y0, z0]: [f64; 3],
-    [x1, y1, z1]: [f64; 3],
-) -> Result<NodeId, BoxError> {
-    let square = vec![[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
-    Ok(graph.add(Node::Extrusion(Extrusion::new(square, z0, z1)))?)
-}
-
-/// M: a gyroid's sheet of period 4 and thickness 1 in a box 10 by 10 by 7.
-fn sheet(graph: &mut Graph) -> Result<NodeId, BoxError> {
-    let cube = block(graph, [-5.0, -5.0, -2.0], [5.0, 5.0, 5.0])?;
-    Ok(graph.add(Node::Tpms(Tpms::new(TpmsKind::Gyroid, cube, 4.0, 1.0)))?)
-}
-
-/// M where a sheet cannot be placed: a cylinder of `radius` from z 0 to `height`, moved by
-/// `x`, hollowed to a wall of 0.5.
-fn shell(graph: &mut Graph, radius: f64, height: f64, x: f64) -> Result<NodeId, BoxError> {
-    let solid = graph.add(Node::Cylinder(Cylinder::new(radius, 0.0, height)))?;
-    let moved = graph.add(Node::Transform(Transform::new(solid).moved([x, 0.0, 0.0])))?;
-    Ok(graph.add(Node::Shell(Shell::new(moved, 0.5)))?)
-}
-
-/// A TPMS whose body is so large that it decides nothing near `body`: the sheet alone there.
-fn sheet_alone(graph: &mut Graph) -> Result<NodeId, BoxError> {
-    let large = block(graph, [-8.0, -8.0, -4.0], [8.0, 8.0, 7.0])?;
-    Ok(graph.add(Node::Tpms(Tpms::new(TpmsKind::Gyroid, large, 2.0, 0.4)))?)
-}
 
 fn grid(graph: &Graph, root: NodeId, settings: &Settings) -> Result<Grid<f32>, BoxError> {
     Ok(evaluate(graph, root, settings)?.grid)
@@ -107,12 +60,6 @@ fn held(value: f64) -> f64 {
     #[expect(clippy::cast_possible_truncation, reason = "the grid holds f32")]
     let rounded = value.clamp(-BAND, BAND) as f32;
     f64::from(rounded)
-}
-
-/// Every voxel of the box from (−34, −34, −12) to (34, 34, 28), cells of H: x and y from
-/// −8.5 to 8.5, z from −3 to 7, holding every shape and the band past it.
-fn voxels() -> impl Iterator<Item = [i32; 3]> {
-    (-12..28).flat_map(|z| (-34..34).flat_map(move |y| (-34..34).map(move |x| [x, y, z])))
 }
 
 /// `node`'s value at every voxel of the box within `tolerance` of `law`'s, and at least
@@ -153,7 +100,10 @@ fn least(grids: &[(&Grid<f32>, [i32; 3])], v: [i32; 3]) -> f64 {
 #[test]
 fn a_union_of_a_sheet_is_the_smaller() -> Result<(), BoxError> {
     let mut graph = Graph::new(Unit::Millimetre);
-    let (m, c) = (sheet(&mut graph)?, graph.add(Node::Cylinder(Cylinder::new(3.0, 0.0, 3.5)))?);
+    let (m, c) = (
+        sheet(&mut graph, [-5.0, -5.0, -2.0], [5.0, 5.0, 5.0])?,
+        graph.add(Node::Cylinder(Cylinder::new(3.0, 0.0, 3.5)))?,
+    );
     let root = graph.add(Node::Union(Union::new(vec![m, c])))?;
     let s = settings(H, 3)?;
     let (gm, gc, node) = (grid(&graph, m, &s)?, grid(&graph, c, &s)?, grid(&graph, root, &s)?);
@@ -164,7 +114,10 @@ fn a_union_of_a_sheet_is_the_smaller() -> Result<(), BoxError> {
 #[test]
 fn a_difference_of_a_sheet_is_the_larger_of_it_and_the_second_negated() -> Result<(), BoxError> {
     let mut graph = Graph::new(Unit::Millimetre);
-    let (m, c) = (sheet(&mut graph)?, graph.add(Node::Cylinder(Cylinder::new(3.0, 0.0, 3.5)))?);
+    let (m, c) = (
+        sheet(&mut graph, [-5.0, -5.0, -2.0], [5.0, 5.0, 5.0])?,
+        graph.add(Node::Cylinder(Cylinder::new(3.0, 0.0, 3.5)))?,
+    );
     let root = graph.add(Node::Difference(Difference::new(m, c)))?;
     let s = settings(H, 3)?;
     let (gm, gc, node) = (grid(&graph, m, &s)?, grid(&graph, c, &s)?, grid(&graph, root, &s)?);
@@ -175,8 +128,8 @@ fn a_difference_of_a_sheet_is_the_larger_of_it_and_the_second_negated() -> Resul
 #[test]
 fn an_intersection_of_a_blade_or_a_sheet_is_the_larger() -> Result<(), BoxError> {
     let mut graph = Graph::new(Unit::Millimetre);
-    let n = blade(&mut graph)?;
-    let m = sheet(&mut graph)?;
+    let n = blade(&mut graph, 0.6)?;
+    let m = sheet(&mut graph, [-5.0, -5.0, -2.0], [5.0, 5.0, 5.0])?;
     let hub = graph.add(Node::Cylinder(Cylinder::new(3.0, 0.5, 2.5)))?;
     let c = graph.add(Node::Cylinder(Cylinder::new(3.0, 0.0, 3.5)))?;
     let s = settings(H, 3)?;
@@ -192,7 +145,7 @@ fn an_intersection_of_a_blade_or_a_sheet_is_the_larger() -> Result<(), BoxError>
 #[test]
 fn a_row_of_a_blade_or_a_shell_is_its_nearest_copy() -> Result<(), BoxError> {
     let mut graph = Graph::new(Unit::Millimetre);
-    let n = blade(&mut graph)?;
+    let n = blade(&mut graph, 0.6)?;
     let m = shell(&mut graph, 1.5, 3.0, 3.0)?;
     let s = settings(H, 3)?;
     for (name, operand) in [("N row", n), ("M row", m)] {
@@ -230,7 +183,7 @@ fn a_circular_pattern_of_a_shell_is_its_nearest_copy() -> Result<(), BoxError> {
 #[test]
 fn a_transformed_blade_is_its_grid_moved_or_scaled() -> Result<(), BoxError> {
     let mut graph = Graph::new(Unit::Millimetre);
-    let n = blade(&mut graph)?;
+    let n = blade(&mut graph, 0.6)?;
     let moved = graph.add(Node::Transform(Transform::new(n).moved([1.0, -0.5, 0.25])))?;
     let scaled = graph.add(Node::Transform(Transform::new(n).scaled(2.0)))?;
     let s = settings(H, 3)?;
@@ -247,7 +200,7 @@ fn a_transformed_blade_is_its_grid_moved_or_scaled() -> Result<(), BoxError> {
 #[test]
 fn a_blend_of_a_blade_is_the_rolling_ball_s_join() -> Result<(), BoxError> {
     let mut graph = Graph::new(Unit::Millimetre);
-    let n = blade(&mut graph)?;
+    let n = blade(&mut graph, 0.6)?;
     let hub = graph.add(Node::Cylinder(Cylinder::new(3.0, 0.5, 2.5)))?;
     let root = graph.add(Node::Blend(Blend::new(BlendOperation::Union, n, hub, 0.5)))?;
     let s = settings(H, 3)?;
@@ -267,8 +220,8 @@ fn a_blend_of_a_blade_is_the_rolling_ball_s_join() -> Result<(), BoxError> {
 #[test]
 fn a_shell_of_a_blade_or_a_sheet_is_its_wall() -> Result<(), BoxError> {
     let mut graph = Graph::new(Unit::Millimetre);
-    let n = blade(&mut graph)?;
-    let m = sheet(&mut graph)?;
+    let n = blade(&mut graph, 0.6)?;
+    let m = sheet(&mut graph, [-5.0, -5.0, -2.0], [5.0, 5.0, 5.0])?;
     let (s, wide) = (settings(H, 3)?, settings(H, 12)?);
     for (name, operand) in [("N shell", n), ("M shell", m)] {
         let root = graph.add(Node::Shell(Shell::new(operand, 0.2)))?;
@@ -284,9 +237,9 @@ fn a_shell_of_a_blade_or_a_sheet_is_its_wall() -> Result<(), BoxError> {
 #[test]
 fn a_tpms_in_a_blade_or_a_shell_is_its_sheet_cut_by_it() -> Result<(), BoxError> {
     let mut graph = Graph::new(Unit::Millimetre);
-    let n = blade(&mut graph)?;
+    let n = blade(&mut graph, 0.6)?;
     let m = shell(&mut graph, 4.0, 4.0, 0.0)?;
-    let alone = sheet_alone(&mut graph)?;
+    let alone = sheet_alone(&mut graph, 2.0, 0.4)?;
     let s = settings(H, 3)?;
     let ga = grid(&graph, alone, &s)?;
     for (name, body) in [("N tpms", n), ("M tpms", m)] {

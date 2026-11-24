@@ -9,11 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: one topology for the SDF and its sources (2026-11-24): the sources grid is
-  made on the SDF's topology and each edit committed once, its remap given to both by
-  brodo's `Grid::replace`, so that the two hold one topology; the Morton order's
-  assumption and the counts' check gone; a test shows them alike through five nodes; two
-  breaks; time and memory as before (ADR-0026). Next, the test helpers.
+- **Done**: the test helpers (2026-11-24): those alike in several suites, the same
+  expression in each, gathered in `tests/common`, each suite declaring it `pub` so that a
+  helper it does not take is no dead code, and the pairings' fixtures and Hermite checks in
+  `tests/operands`, their sizes arguments; helpers alike in name but not in expression,
+  two angles among them, left, the bits they give kept; the test lists unchanged, the suite
+  passing and the pairings' 25 breaks failing as before. Next, a point's field by its boxes.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -50,8 +51,7 @@ History is in git.
   thick, by the shell being its solid within a thousandth of t of its surface (Q26), both
   ADR-0036 (the owner, 2026-11-23); the
   TPMS's foot and the shell's, one search since Q27 (2026-11-23); the test helpers written in
-  several suites, the pairings' four binaries among them, each writing the blade, the sheet
-  and the shell (2026-11-23); the present-tense documents and the code citing a
+  several suites, gathered where alike (2026-11-24); the present-tense documents and the code citing a
   superseded ADR, ARCHITECTURE.md ADR-0024 five times, each kept for its measurements or
   moved to its successor (2026-11-22); a scroll's
   curve search, not narrowed by its slope as a ruled surface's is, a scroll whose law
@@ -118,7 +118,7 @@ History is in git.
   - A shell's wall thinner than the voxel may vanish: the gyroid hollowed to 0.1 at a voxel
     of 0.5 has no crossing, and nothing says so (2026-11-23, Q26).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 

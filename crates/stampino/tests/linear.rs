@@ -2,6 +2,11 @@
 //! distances, each worked out by its closed form at the copy's own place (TESTING.md T8):
 //! a row, a grid as a row of rows, and a circular pattern of a row.
 
+/// What the tests share.
+pub mod common;
+
+use common::clamped;
+
 use std::error::Error;
 
 use stampino::{EvalError, Settings, Source, Unit, evaluate, evaluate_with_sources};
@@ -25,16 +30,11 @@ fn nearest(p: [f64; 3], r: f64, centres: &[[f64; 2]]) -> f64 {
 }
 
 fn settings() -> Result<Settings, BoxError> {
-    Ok(Settings::new(H, Settings::DEFAULT_BAND)?)
+    common::settings(H)
 }
 
 fn centre(v: [i32; 3]) -> [f64; 3] {
-    v.map(|i| (f64::from(i) + 0.5) * H)
-}
-
-#[expect(clippy::cast_possible_truncation, reason = "the SDF stores f32")]
-fn clamped(d: f64) -> f32 {
-    d.clamp(-BAND, BAND) as f32
+    common::centre(v, H)
 }
 
 /// The grid of `root` against `want` at every voxel from `lo` to `hi`, within 2 × 10⁻⁶
@@ -51,7 +51,7 @@ fn compare(
         for y in lo[1]..hi[1] {
             for x in lo[0]..hi[0] {
                 let v = [x, y, z];
-                let (got, want) = (grid.value_at(v)?, clamped(want(centre(v))));
+                let (got, want) = (grid.value_at(v)?, clamped(BAND, want(centre(v))));
                 assert!((got - want).abs() <= 2e-6, "{v:?}: {got} instead of {want}");
                 inside += usize::from(want < 0.0);
             }

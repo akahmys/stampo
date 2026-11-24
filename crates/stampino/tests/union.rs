@@ -1,7 +1,8 @@
 //! The union of two cylinders against the smaller of their reference distances, and a union
 //! that uses one node twice (ARCHITECTURE.md §5.1).
 
-mod common;
+/// What the tests share.
+pub mod common;
 
 use std::collections::BTreeSet;
 use std::error::Error;
@@ -28,7 +29,7 @@ const B: (f64, f64, f64) = (8.0, 0.0, 34.0);
 const VALUE_TOLERANCE: f32 = 1e-6;
 
 fn settings() -> Result<Settings, BoxError> {
-    Ok(Settings::new(H, Settings::DEFAULT_BAND)?)
+    common::settings(H)
 }
 
 fn add_cylinder(graph: &mut Graph, (r, z_min, z_max): (f64, f64, f64)) -> Result<NodeId, BoxError> {

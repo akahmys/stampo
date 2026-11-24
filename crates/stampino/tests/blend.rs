@@ -20,6 +20,9 @@
 //! - **The seam.** Each case has voxels within the band where the blend and the hard
 //!   Boolean differ by more than ten times the tolerance, so that the hard Boolean fails it.
 
+/// What the tests share.
+pub mod common;
+
 use std::error::Error;
 
 use brodo::topology::Location;
@@ -121,7 +124,7 @@ fn hard(operation: BlendOperation, a: f64, b: f64) -> f64 {
 }
 
 fn settings() -> Result<Settings, BoxError> {
-    Ok(Settings::new(H, Settings::DEFAULT_BAND)?)
+    common::settings(H)
 }
 
 fn centre(v: [i32; 3], h: f64) -> [f64; 3] {

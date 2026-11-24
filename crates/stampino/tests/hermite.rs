@@ -12,6 +12,11 @@
 //! z edges as where a line of constant ρ meets the polygon's edges, and signs as inside the
 //! cylinder or the box by their own inequalities.
 
+/// What the tests share.
+pub mod common;
+
+use common::{angle, smooth_gradient};
+
 use std::error::Error;
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
@@ -542,30 +547,6 @@ fn crossing_at(x: &Crossing, h: f64) -> [f64; 3] {
     let mut p = x.v.map(|c| f64::from(c) * h);
     p[x.axis] += x.fraction * h;
     p
-}
-
-/// The angle between two vectors.
-fn angle(a: [f64; 3], b: [f64; 3]) -> f64 {
-    let dot: f64 = a.iter().zip(b).map(|(x, y)| x * y).sum();
-    let length = |v: [f64; 3]| v.iter().map(|c| c * c).sum::<f64>().sqrt();
-    (dot / (length(a) * length(b))).clamp(-1.0, 1.0).acos()
-}
-
-/// The gradient of `f` at `p` by central differences of step `step`, for a reference.
-fn gradient(f: &dyn Fn([f64; 3]) -> f64, p: [f64; 3], step: f64) -> [f64; 3] {
-    [0, 1, 2].map(|a| {
-        let (mut ahead, mut behind) = (p, p);
-        ahead[a] += step;
-        behind[a] -= step;
-        (f(ahead) - f(behind)) / (2.0 * step)
-    })
-}
-
-/// The gradient of a closed-form reference `f`, where steps of 10⁻⁷ and 10⁻⁵ agree within
-/// 10⁻⁶ rad: where it is smooth, away from its edges' and ends' kinks.
-fn smooth_gradient(f: &dyn Fn([f64; 3]) -> f64, p: [f64; 3]) -> Option<[f64; 3]> {
-    let fine = gradient(f, p, 1e-7);
-    (angle(fine, gradient(f, p, 1e-5)) < 1e-6).then_some(fine)
 }
 
 /// How far a numerical field's normal, by central differences, may be from its reference:
