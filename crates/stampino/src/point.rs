@@ -199,9 +199,7 @@ impl<'g> Pointwise<'g> {
 
     /// The field at `p`, unclamped.
     pub(crate) fn phi(&self, p: [f64; 3]) -> Result<f64, EvalError> {
-        let shape = |field: &ShapeField<'g>, placement: Placement| {
-            Ok(placement.scale() * field.at(placement.invert(p))?)
-        };
+        let shape = |field: &ShapeField<'g>, placement: Placement| value_at(field, placement, p);
         Ok(self.join(shape, csg::blended, |_, hollow: &Hollow, solid| Ok(hollow.wall(solid, p)))?.0)
     }
 
@@ -209,9 +207,7 @@ impl<'g> Pointwise<'g> {
     /// the wall, d below −t/2, as [`Hollow::wall`] has it.
     pub(crate) fn regions(&self, p: [f64; 3]) -> Result<BTreeMap<usize, bool>, EvalError> {
         let regions = std::cell::RefCell::new(BTreeMap::new());
-        let shape = |field: &ShapeField<'g>, placement: Placement| {
-            Ok(placement.scale() * field.at(placement.invert(p))?)
-        };
+        let shape = |field: &ShapeField<'g>, placement: Placement| value_at(field, placement, p);
         self.join(shape, csg::blended, |k, hollow: &Hollow, solid| {
             let (wall, inner) = hollow.wall(solid, p);
             regions.borrow_mut().insert(k, inner);
@@ -229,9 +225,7 @@ impl<'g> Pointwise<'g> {
         regions: &BTreeMap<usize, bool>,
         q: [f64; 3],
     ) -> Result<f64, EvalError> {
-        let shape = |field: &ShapeField<'g>, placement: Placement| {
-            Ok(placement.scale() * field.at(placement.invert(q))?)
-        };
+        let shape = |field: &ShapeField<'g>, placement: Placement| value_at(field, placement, q);
         let wall = |k, hollow: &Hollow, solid| {
             Ok(if regions.get(&k) == Some(&true) { hollow.wall(solid, q) } else { (solid, false) })
         };
@@ -340,6 +334,11 @@ impl<'g> Pointwise<'g> {
         }
         Ok(values)
     }
+}
+
+/// `field` placed by `placement` at `p`: s · φ(G⁻¹ p), G = s · Q · (·) + t.
+fn value_at(field: &ShapeField<'_>, placement: Placement, p: [f64; 3]) -> Result<f64, EvalError> {
+    Ok(placement.scale() * field.at(placement.invert(p))?)
 }
 
 /// `field` placed by `placement` at `p`, with its gradient: ∇(s · φ ∘ G⁻¹) = Q ∇φ,
