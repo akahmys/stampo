@@ -354,3 +354,501 @@ M1's impeller's Hermite data at 1, mode 1: 20268 crossings, 22.831 s
         760102617936  cycles elapsed
             10666416  peak memory footprint
 timed: load at the start 2.22 3.29 2.69, at the end 4.93 3.84 2.91
+
+# Extended (R1 and the edges in parallel), HEAD 41ce383, runs through timed.py (REPORT.md)
+## HEAD's build, a row of 1000 cubes' named mesh, sample's top of stack, the heaviest
+Sort by top of stack, same collapsed (when >= 5):
+__psynch_cvwait  (in libsystem_kernel.dylib)        41640
+_RINvNtCsg1g6Sod6ZRQ_8stampino3sdf10polygon_todNCINvB2_7polygondE0EB4_  (in q28-point-boxes)        1691
+_RINvMNtCsg1g6Sod6ZRQ_8stampino5pointNtB3_9Pointwise4joindNCNvB2_3phi0INvNtB5_3csg7blendeddENCBV_s_0EB5_  (in q28-point-boxes)        595
+_RNvMs0_NtCsg1g6Sod6ZRQ_8stampino9transformNtB5_9Placement6invert  (in q28-point-boxes)        423
+_RINvMs_NtCsg1g6Sod6ZRQ_8stampino5fieldNtB5_6Closed2atdEB7_  (in q28-point-boxes)        237
+_RINvNtCsg1g6Sod6ZRQ_8stampino3sdf10polygon_toNtNtB4_6scalar4DualNCINvB2_7polygonBH_E0EB4_  (in q28-point-boxes)        203
+DYLD-STUB$$hypot  (in q28-point-boxes)        195
+_RINvNtCs8Mbv00yxnRz_4core3ptr9drop_glueNtNtCsnmVRTJvnvi_14stampino_param5error10GraphErrorECsg1g6Sod6ZRQ_8stampino  (in q28-point-boxes)        190
+_RNvMs1_NtCsg1g6Sod6ZRQ_8stampino5fieldNtB5_10ShapeField2at  (in q28-point-boxes)        141
+_RINvNtCsg1g6Sod6ZRQ_8stampino3sdf9extrusionNtNtB4_6scalar4DualEB4_  (in q28-point-boxes)        124
+hypot  (in libsystem_m.dylib)        116
+## the copy's build: the suite, R1 on (Q28R1=1)
+passed 418 failed 1
+---- point::tests::gradients_in_closed_form_are_the_field_s stdout ----
+8092 points compared
+## the copy's build: the suite, R1 and the edges in parallel on (Q28R1=1 Q28PAR=1)
+suite: passed 418 failed 1
+---- point::tests::gradients_in_closed_form_are_the_field_s stdout ----
+8092 points compared
+## the copy's build: digests2
+Q28, the patched copy's build, ["digests2"]
+m1_radial_impeller, h 1: Hermite 94e265618c2ab77b of 20268 crossings, named mesh 4171270571131e51 of 34300 faces; 0 the same 93.91 s, r the same 104.27 s, p the same 45.70 s, rp the same 45.98 s
+m1_volute, h 2: Hermite 673c80231f7dd7be of 10164 crossings, named mesh 49c254d66faa1848 of 19260 faces; 0 the same 0.18 s, r the same 0.21 s, p the same 0.12 s, rp the same 0.12 s
+m3_bracket, h 1: Hermite d030764816fca053 of 10612 crossings, named mesh e26906d9f958ecd1 of 21040 faces; 0 the same 5.15 s, r the same 0.70 s, p the same 2.12 s, rp the same 0.37 s
+m4_housing, h 1: Hermite 2477bc951e470aff of 10016 crossings, named mesh 1dd79b1d8b60acb9 of 20096 faces; 0 the same 0.74 s, r the same 0.76 s, p the same 0.32 s, rp the same 0.33 s
+union with a far box, h 0.25: Hermite 44abe887778f7586 of 4276 crossings, named mesh 8c85668204ccfcd7 of 9408 faces; 0 the same 0.03 s, r the same 0.04 s, p the same 0.03 s, rp the same 0.03 s
+difference, h 0.25: Hermite a7ea976c33fdcac5 of 2254 crossings, named mesh 531481c59830a47a of 4864 faces; 0 the same 0.01 s, r the same 0.02 s, p the same 0.01 s, rp the same 0.01 s
+intersection, h 0.25: Hermite 7b84ab74c6c9a1cc of 678 crossings, named mesh d2bc11a3bf05e5dd of 1600 faces; 0 the same 0.01 s, r the same 0.01 s, p the same 0.00 s, rp the same 0.01 s
+blend by 1, h 0.25: Hermite a1b372c24e529867 of 3026 crossings, named mesh 934d635774ddeda7 of 6432 faces; 0 the same 0.02 s, r the same 0.02 s, p the same 0.02 s, rp the same 0.02 s
+shell, h 0.25: Hermite 6ba9a9fc390bfe22 of 3852 crossings, named mesh 1c2206f3903adae6 of 8048 faces; 0 the same 0.33 s, r the same 0.34 s, p the same 0.15 s, rp the same 0.16 s
+tpms in the box, h 0.25: Hermite d0c64a0fc2a84942 of 3582 crossings, named mesh d741263e1949cea8 of 8064 faces; 0 the same 0.53 s, r the same 0.53 s, p the same 0.33 s, rp the same 0.33 s
+row of 10 boxes, h 0.25: Hermite 008699bdaaf24903 of 13500 crossings, named mesh 8a31021bdc9ff08b of 30720 faces; 0 the same 0.16 s, r the same 0.17 s, p the same 0.09 s, rp the same 0.12 s
+a scaled cylinder and a box, h 0.25: Hermite 773958cceba5df1e of 10756 crossings, named mesh f6a43eea8c5f7439 of 22576 faces; 0 the same 0.07 s, r the same 0.10 s, p the same 0.06 s, rp the same 0.08 s
+a chain of 10 000 unions of one cube, h 0.25: Hermite 6ec1f1a12344717f of 438 crossings, named mesh 8a3db914f75120e1 of 1104 faces; 0 the same 4.07 s, r the same 2.30 s, p the same 3.52 s, rp the same 2.30 s
+a chain of 200 unions along a row, h 0.5: Hermite e30ee9958ba371e6 of 10800 crossings, named mesh c1bf9a3691d3e7d1 of 38400 faces; 0 the same 2.60 s, r the same 0.49 s, p the same 1.18 s, rp the same 0.38 s
+a row of rings of pins, h 0.25: Hermite 01a9729d3e1a5a41 of 8736 crossings, named mesh 95800d5abe7cc410 of 18560 faces; 0 the same 0.39 s, r the same 0.16 s, p the same 0.21 s, rp the same 0.13 s
+a row of each join and a TPMS, h 0.25: Hermite 42c793e761af3933 of 28676 crossings, named mesh ee2cadfacf6154bb of 65896 faces; 0 the same 5.93 s, r the same 1.91 s, p the same 2.50 s, rp the same 1.04 s
+a row of a composite, h 0.25: Hermite bf86733404e9e836 of 22952 crossings, named mesh 0c616561b4f423ea of 53172 faces; 0 the same 4.60 s, r the same 1.67 s, p the same 1.93 s, rp the same 0.91 s
+16 shells nested, h 0.25: Hermite 39f57d2dbe4d008c of 14916 crossings, named mesh d0772410da7df553 of 31120 faces; 0 the same 7.21 s, r the same 7.51 s, p the same 2.73 s, rp the same 2.72 s
+      363.23 real      1883.69 user        52.00 sys
+           226672640  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               21820  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+             4947809  involuntary context switches
+      25862277376792  instructions retired
+       6882829371472  cycles elapsed
+           175719096  peak memory footprint
+timed: load at the start 1.97 3.36 3.42, at the end 7.67 6.20 4.70
+## the copy's build: timings
+## row 1000 r
+Q28, the patched copy's build, ["row", "1000", "r"]
+row of 1000 cubes, mode r: 192000 faces, 1.136 s
+        1.14 real         1.36 user         0.88 sys
+           133414912  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                8322  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               79914  involuntary context switches
+         35777472133  instructions retired
+          8870466746  cycles elapsed
+           131547664  peak memory footprint
+timed: load at the start 1.77 3.12 3.34, at the end 1.77 3.12 3.34
+## row 1000 r
+Q28, the patched copy's build, ["row", "1000", "r"]
+row of 1000 cubes, mode r: 192000 faces, 1.153 s
+        1.15 real         1.37 user         0.86 sys
+           133578752  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                8329  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               73474  involuntary context switches
+         35832716246  instructions retired
+          8856637930  cycles elapsed
+           131727912  peak memory footprint
+timed: load at the start 1.77 3.12 3.34, at the end 1.71 3.08 3.33
+## row 1000 r
+Q28, the patched copy's build, ["row", "1000", "r"]
+row of 1000 cubes, mode r: 192000 faces, 1.123 s
+        1.12 real         1.35 user         0.86 sys
+           133627904  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                8331  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               74097  involuntary context switches
+         35564348477  instructions retired
+          8765646289  cycles elapsed
+           131760656  peak memory footprint
+timed: load at the start 1.71 3.08 3.33, at the end 1.71 3.08 3.33
+## row 1000 p
+Q28, the patched copy's build, ["row", "1000", "p"]
+row of 1000 cubes, mode p: 192000 faces, 7.781 s
+        7.78 real        72.09 user         0.99 sys
+           138084352  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                8636  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+              111991  involuntary context switches
+       1200281825322  instructions retired
+        255408887864  cycles elapsed
+           136217104  peak memory footprint
+timed: load at the start 1.71 3.08 3.33, at the end 2.86 3.30 3.40
+## row 1000 p
+Q28, the patched copy's build, ["row", "1000", "p"]
+row of 1000 cubes, mode p: 192000 faces, 7.701 s
+        7.70 real        72.37 user         0.96 sys
+           138166272  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                8632  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               87550  involuntary context switches
+       1200099643645  instructions retired
+        255829034041  cycles elapsed
+           136299024  peak memory footprint
+timed: load at the start 2.16 3.09 3.32, at the end 3.59 3.37 3.42
+## row 1000 p
+Q28, the patched copy's build, ["row", "1000", "p"]
+row of 1000 cubes, mode p: 192000 faces, 7.657 s
+        7.66 real        72.01 user         0.95 sys
+           138051584  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                8630  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               86500  involuntary context switches
+       1200085696160  instructions retired
+        254443161970  cycles elapsed
+           136184336  peak memory footprint
+timed: load at the start 2.25 3.00 3.27, at the end 2.95 3.13 3.32
+## row 1000 rp
+Q28, the patched copy's build, ["row", "1000", "rp"]
+row of 1000 cubes, mode rp: 192000 faces, 0.605 s
+        0.61 real         2.81 user         0.92 sys
+           137609216  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                8697  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               75643  involuntary context switches
+         35984341240  instructions retired
+         13080290104  cycles elapsed
+           135758376  peak memory footprint
+timed: load at the start 2.24 2.94 3.24, at the end 2.24 2.94 3.24
+## row 1000 rp
+Q28, the patched copy's build, ["row", "1000", "rp"]
+row of 1000 cubes, mode rp: 192000 faces, 0.587 s
+        0.59 real         2.77 user         0.86 sys
+           138674176  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                8740  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               80450  involuntary context switches
+         35748637838  instructions retired
+         13016731721  cycles elapsed
+           136806928  peak memory footprint
+timed: load at the start 2.24 2.94 3.24, at the end 2.24 2.94 3.24
+## row 1000 rp
+Q28, the patched copy's build, ["row", "1000", "rp"]
+row of 1000 cubes, mode rp: 192000 faces, 0.590 s
+        0.59 real         2.87 user         0.85 sys
+           136953856  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                8622  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               75751  involuntary context switches
+         35782187606  instructions retired
+         13342130538  cycles elapsed
+           135086608  peak memory footprint
+timed: load at the start 2.24 2.94 3.24, at the end 2.94 3.07 3.29
+## m1 0
+Q28, the patched copy's build, ["m1", "0"]
+M1's impeller's Hermite data at 1, mode 0: 20268 crossings, 27.986 s
+       27.99 real       259.00 user         0.30 sys
+            12713984  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 968  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               69894  involuntary context switches
+       3578337345547  instructions retired
+        906336721758  cycles elapsed
+            10666416  peak memory footprint
+timed: load at the start 2.39 2.89 3.21, at the end 5.75 3.66 3.47
+## m1 0
+Q28, the patched copy's build, ["m1", "0"]
+M1's impeller's Hermite data at 1, mode 0: 20268 crossings, 24.217 s
+       24.22 real       223.61 user         0.20 sys
+            12763136  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 970  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               42459  involuntary context switches
+       3577568862096  instructions retired
+        782624397819  cycles elapsed
+            10715568  peak memory footprint
+timed: load at the start 2.31 3.04 3.25, at the end 4.85 3.57 3.43
+## m1 0
+Q28, the patched copy's build, ["m1", "0"]
+M1's impeller's Hermite data at 1, mode 0: 20268 crossings, 27.755 s
+       27.76 real       264.30 user         0.24 sys
+            12730368  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 969  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               54864  involuntary context switches
+       3686792209613  instructions retired
+        922844206590  cycles elapsed
+            10682800  peak memory footprint
+timed: load at the start 2.30 3.07 3.25, at the end 5.31 3.70 3.47
+## m1 r
+Q28, the patched copy's build, ["m1", "r"]
+M1's impeller's Hermite data at 1, mode r: 20268 crossings, 32.795 s
+       32.79 real       306.93 user         0.28 sys
+            12648448  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 962  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               62854  involuntary context switches
+       3520169884010  instructions retired
+       1073727105389  cycles elapsed
+            10600880  peak memory footprint
+timed: load at the start 2.17 3.03 3.23, at the end 6.42 4.02 3.58
+## m1 r
+Q28, the patched copy's build, ["m1", "r"]
+M1's impeller's Hermite data at 1, mode r: 20268 crossings, 23.808 s
+       23.81 real       218.43 user         0.20 sys
+            12828672  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 994  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               43766  involuntary context switches
+       3520805274620  instructions retired
+        763898024647  cycles elapsed
+            10781104  peak memory footprint
+timed: load at the start 2.21 3.21 3.31, at the end 5.33 3.90 3.56
+## m1 r
+Q28, the patched copy's build, ["m1", "r"]
+M1's impeller's Hermite data at 1, mode r: 20268 crossings, 23.663 s
+       23.66 real       217.77 user         0.20 sys
+            12713984  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 979  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               43936  involuntary context switches
+       3520098286777  instructions retired
+        762434189021  cycles elapsed
+            10666416  peak memory footprint
+timed: load at the start 2.08 3.16 3.31, at the end 5.18 3.80 3.54
+## chain 1000 r
+Q28, the patched copy's build, ["chain", "1000", "r"]
+chain of 1000 unions along a row, mode r: 192000 faces, 2.689 s
+        2.70 real         3.33 user         1.23 sys
+           415236096  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              127352  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               77931  involuntary context switches
+         87469913145  instructions retired
+         18034843076  cycles elapsed
+           412517192  peak memory footprint
+timed: load at the start 2.22 3.18 3.32, at the end 2.22 3.18 3.32
+## chain 10000 r
+Q28, the patched copy's build, ["chain", "10000", "r"]
+Error: JoinsOverBudget { node: NodeId(3339), regions: 4196700, most: 4194304 }
+        0.04 real         0.04 user         0.00 sys
+            36372480  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2401  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                   8  involuntary context switches
+          1102262890  instructions retired
+           195165014  cycles elapsed
+            34750872  peak memory footprint
+timed: load at the start 2.22 3.18 3.32, at the end 2.22 3.18 3.32
+## row 30000 r
+Q28, the patched copy's build, ["row", "30000", "r"]
+row of 30000 cubes, mode r: 5760000 faces, 40.854 s
+       40.89 real        47.98 user        26.10 sys
+          3970367488  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              286029  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+             2122011  involuntary context switches
+       1251052928920  instructions retired
+        295815417488  cycles elapsed
+          2802584912  peak memory footprint
+timed: load at the start 2.22 3.18 3.32, at the end 2.17 3.08 3.28
+## the copy's build: a row of 10 000 under R1, the machine quiet
+Q28, the patched copy's build, ["row", "10000", "r"]
+row of 10000 cubes, mode r: 1920000 faces, 12.902 s
+       12.92 real        15.20 user         8.66 sys
+          1383743488  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               88679  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+              725944  involuntary context switches
+        406111043946  instructions retired
+         96017408376  cycles elapsed
+           848725432  peak memory footprint
+timed: load at the start 1.52 2.93 3.60, at the end 1.48 2.86 3.56
+## the copy's build, R1: a row of 10 000 cubes' named mesh, sample's top of stack, the heaviest
+Sort by top of stack, same collapsed (when >= 5):
+__psynch_cvwait  (in libsystem_kernel.dylib)        38610
+mach_absolute_time  (in libsystem_kernel.dylib)        821
+_RINvMsj_NtCshxvaOLs88l5_5alloc3vecINtB6_3VecjE14extend_trustedINtNtNtCs8Mbv00yxnRz_4core5array4iter8IntoIterjKj2_EECseRBXYs2Cdjr_8stampino  (in q28-point-boxes)        341
+_xzm_xzone_malloc_tiny  (in libsystem_malloc.dylib)        249
+_RINvMNtCseRBXYs2Cdjr_8stampino3q28NtB3_4Tree5queryNCINvMs0_NtB5_5pointNtBV_9Pointwise9values_r1dNCNvMBV_B16_3phi0INvNtB5_3csg7blendeddENCB1y_s_0Es0_0EB5_  (in q28-point-boxes)        236
+_RINvMNtCseRBXYs2Cdjr_8stampino3q28NtB3_4Tree5queryNCNCINvMs0_NtB5_5pointNtBX_9Pointwise9values_r1dNCNvMBX_B18_3phi0INvNtB5_3csg7blendeddENCB1A_s_0E0s0_0EB5_  (in q28-point-boxes)        216
+_xzm_free_main  (in libsystem_malloc.dylib)        192
+_xzm_free  (in libsystem_malloc.dylib)        186
+xzm_malloc_zone_malloc_type_realloc  (in libsystem_malloc.dylib)        151
+_xzm_malloc  (in libsystem_malloc.dylib)        132
+_RINvMNtCseRBXYs2Cdjr_8stampino5pointNtB3_9Pointwise4joindNCNvB2_3phi0INvNtB5_3csg7blendeddENCBV_s_0EB5_  (in q28-point-boxes)        89
+_realloc  (in libsystem_malloc.dylib)        85
+xzm_malloc_zone_size  (in libsystem_malloc.dylib)        85
+_platform_memmove  (in libsystem_platform.dylib)        82
+_RINvMs2_NtNtCs82bWklYMk3w_3std6thread5localINtB6_8LocalKeyINtNtCs8Mbv00yxnRz_4core4cell7RefCellNtNtCseRBXYs2Cdjr_8stampino3q287ScratchEE4withNCINvB1x_4walkNCINvMs0_NtB1z_5pointNtB2C_9Pointwise9values_r1dNCNvMB2C_B2O_3phi0INvNtB1z_3csg7blendeddENCB3h_s_0E0E0INtNtCshxvaOLs88l5_5alloc3vec3VecjEEB1z_  (in q28-point-boxes)        70

@@ -9,12 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q28's spike (2026-11-25, `spikes/q28-point-boxes`): the point field taking a
-  shape whose box, grown by the widened band, does not hold the point as +∞ unevaluated
-  keeps every Hermite data's and named mesh's bits on twelve fixtures, M1's to M4's parts
-  among them, no skipped value below the band, and makes a row of 1000 cubes' named mesh
-  more than three times as fast; a row of 10 000 is still slow, each point set against
-  every box; one test of the field far from its shapes changes. Next, the owner's choice.
+- **Done**: Q28's spike extended (2026-11-25, `spikes/q28-point-boxes`): the point field
+  taken from the root down, a step whose reach does not hold the point left out and a
+  union of many parts searched by a tree of their reaches (R1), and the named mesh's edges
+  in parallel, keep every Hermite data's and named mesh's bits on eighteen fixtures, the
+  work now growing about linearly with the shapes' number, a row of 10 000 cubes' named
+  mesh on one thread in 12.902 s; one test of the field far from its shapes changes, as
+  under B1. Next, the owner's choice of the fix, then a retrospective.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -118,7 +119,7 @@ History is in git.
   - A shell's wall thinner than the voxel may vanish: the gyroid hollowed to 0.1 at a voxel
     of 0.5 has no crossing, and nothing says so (2026-11-23, Q26).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 
@@ -323,7 +324,7 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q17 | How is a smooth join's and a shell's B-rep made: a union's seam filleted by arris, which refuses NURBS pairs and some corners; a B-rep shell agreeing with the SDF's where the solid has a concave edge; and how a graph names an edge? | none yet (ADR-0035) | a spike before their B-rep is planned |
 | Q22 | Which of a closed mesh by the divergence theorem and voxels' occupancy gives mass properties from the SDF within M5's bounds, and at what order of convergence? | the closed mesh of `surface_nets` | a spike before M5's mass properties |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
-| Q28 | Can the point field leave unevaluated a shape whose box does not hold the point, its outputs unchanged? | the shape's value taken as +∞ outside its box grown by the widened band (B1), every output the same bits, a row of 1000 more than three times as fast (`spikes/q28-point-boxes`) | the owner's choice, then an ADR and the fix |
+| Q28 | Can the point field leave unevaluated a shape whose box does not hold the point, its outputs unchanged? | each step's reach, the field taken from the root down and a union's parts found by a tree of their reaches (R1), and the named mesh's edges in parallel, every output the same bits, a row of 10 000 about eleven times a row of 1000 (`spikes/q28-point-boxes`) | the owner's choice, then an ADR and the fix |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 
 ## 4. Administrative items still open

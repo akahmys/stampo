@@ -1,20 +1,72 @@
+--- a/crates/stampino/src/lib.rs
++++ b/crates/stampino/src/lib.rs
+@@ -46,6 +46,7 @@
+ pub mod sdf;
+ pub mod settings;
+ mod shell;
++pub mod q28;
+ pub mod source;
+ pub mod stl;
+ pub mod surface;
+--- a/crates/stampino/src/named.rs
++++ b/crates/stampino/src/named.rs
+@@ -180,8 +180,28 @@
+     let h = settings.voxel_size();
+     let mut keys = Vec::with_capacity(edges.len());
+     let mut found = BTreeMap::new();
+-    for (v, axis, inside) in edges {
+-        let (key, name) = field.face(settings.centre(v), (axis, h), inside, v)?;
++    let groups: Vec<Result<crate::hermite::Group, EvalError>> = if crate::q28::par() {
++        let threads = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
++        let chunk = edges.len().div_ceil(threads).max(1);
++        std::thread::scope(|scope| {
++            let handles: Vec<_> = edges
++                .chunks(chunk)
++                .map(|part| {
++                    let field = &field;
++                    scope.spawn(move || {
++                        part.iter()
++                            .map(|&(v, axis, inside)| field.face(settings.centre(v), (axis, h), inside, v))
++                            .collect::<Vec<_>>()
++                    })
++                })
++                .collect();
++            handles.into_iter().flat_map(|j| j.join().unwrap_or_default()).collect()
++        })
++    } else {
++        edges.iter().map(|&(v, axis, inside)| field.face(settings.centre(v), (axis, h), inside, v)).collect()
++    };
++    for group in groups {
++        let (key, name) = group?;
+         found.entry(key).or_insert(name);
+         keys.push(key);
+     }
 --- a/crates/stampino/src/point.rs
 +++ b/crates/stampino/src/point.rs
-@@ -76,4 +76,6 @@
+@@ -75,6 +75,12 @@
+ pub(crate) struct Pointwise<'g> {
      /// The steps, each after those it joins, the root's last, each with its node.
      steps: Vec<(NodeId, Step<'g>)>,
 +    /// Q28's spike: each shape step's placed box, grown by the widened band.
 +    boxes: Vec<Option<crate::raster::Bounds>>,
++    /// Q28's R1: each step's reach, outside which its value is at least the widened band.
++    reach: Vec<Option<crate::raster::Bounds>>,
++    /// Q28's R1: a tree of its parts' reaches for each union of many parts.
++    trees: BTreeMap<usize, crate::q28::Tree>,
      /// The root.
      root: NodeId,
-@@ -128,4 +130,6 @@
+     /// The band the grids were evaluated at, a blend's operands' (ADR-0035), in world units,
+@@ -127,6 +133,8 @@
+         let mut paths = paths(graph, (root, Place::ROOT), &mut placements)?;
          let mut places: BTreeMap<Instance, usize> = BTreeMap::new();
          let mut steps = Vec::with_capacity(order.len());
 +        let mut boxes = Vec::with_capacity(order.len());
 +        let widened = crate::band::widened(graph, root, settings)?;
          for (id, place) in order.into_keys() {
              let node = graph.get(id)?;
-@@ -161,4 +165,14 @@
+             let joined = placed(&places, parts(graph, id, node, place, &mut placements)?)?;
+@@ -160,13 +168,30 @@
+                     Step::Shape(shape_field(graph, id, node)?, Box::new(placement), path)
                  }
              };
 +            let placed_box = if matches!(step, Step::Shape(..)) {
@@ -29,54 +81,84 @@
 +            boxes.push(placed_box);
              places.insert((id, place), steps.len());
              steps.push((id, step));
-@@ -166,6 +180,10 @@
+         }
          #[cfg(test)]
          let wide = crate::band::widened(graph, root, settings)?.band_width();
 +        while boxes.len() < steps.len() {
 +            boxes.push(None);
 +        }
++        let (reach, trees) = crate::q28::reaches(&Self::kinds(&steps), &boxes);
          Ok(Self {
              steps,
 +            boxes,
++            reach,
++            trees,
              root,
              #[cfg(test)]
-@@ -195,4 +213,5 @@
+             wide,
+@@ -194,12 +219,14 @@
+             Ok((<f32 as Scalar>::from_f64(w.clamp(-wide, wide)), inner))
          };
          let band = <f32 as Scalar>::from_f64(band);
 +        crate::q28::set_point(p);
          Ok(self.join(clamped, blend, wall)?.0.clamp(-band, band))
      }
-@@ -201,4 +220,5 @@
+ 
+     /// The field at `p`, unclamped.
      pub(crate) fn phi(&self, p: [f64; 3]) -> Result<f64, EvalError> {
          let shape = |field: &ShapeField<'g>, placement: Placement| value_at(field, placement, p);
 +        crate::q28::set_point(p);
          Ok(self.join(shape, csg::blended, |_, hollow: &Hollow, solid| Ok(hollow.wall(solid, p)))?.0)
      }
-@@ -209,4 +229,5 @@
+ 
+@@ -208,6 +235,7 @@
+     pub(crate) fn regions(&self, p: [f64; 3]) -> Result<BTreeMap<usize, bool>, EvalError> {
          let regions = std::cell::RefCell::new(BTreeMap::new());
          let shape = |field: &ShapeField<'g>, placement: Placement| value_at(field, placement, p);
 +        crate::q28::set_point(p);
          self.join(shape, csg::blended, |k, hollow: &Hollow, solid| {
              let (wall, inner) = hollow.wall(solid, p);
-@@ -230,4 +251,5 @@
+             regions.borrow_mut().insert(k, inner);
+@@ -229,6 +257,7 @@
+         let wall = |k, hollow: &Hollow, solid| {
              Ok(if regions.get(&k) == Some(&true) { hollow.wall(solid, q) } else { (solid, false) })
          };
 +        crate::q28::set_point(q);
          Ok(self.join(shape, csg::blended, wall)?.0)
      }
-@@ -237,4 +259,5 @@
+ 
+@@ -236,6 +265,10 @@
+     /// its inner surface's normal is found (ADR-0036).
      pub(crate) fn step_dual(&self, place: usize, p: [f64; 3]) -> Result<Dual, EvalError> {
          let dual = |_, h: &Hollow, s| h.dual(s, p);
 +        crate::q28::set_point(p);
++        if crate::q28::r1() {
++            return Ok(self.values_r1(|f, g| dual_at(f, g, p), csg::blended, dual, place)?.0);
++        }
          let values = self.values(|f, g| dual_at(f, g, p), csg::blended, dual, place + 1)?;
          Ok(values.get(place).ok_or(GraphError::UnknownNode(self.root))?.0)
-@@ -246,4 +269,5 @@
+     }
+@@ -245,6 +278,7 @@
+     /// taken for one.
      pub(crate) fn decided(&self, p: [f64; 3]) -> Result<(Dual, Decider<'_, 'g>), EvalError> {
          let shape = |field: &ShapeField<'g>, placement: Placement| dual_at(field, placement, p);
 +        crate::q28::set_point(p);
          let (value, place) =
              self.join(shape, csg::blended, |_, hollow: &Hollow, solid| hollow.dual(solid, p))?;
-@@ -295,5 +319,22 @@
+         let decider = match self.steps.get(place) {
+@@ -276,6 +310,10 @@
+         blend: impl Fn(BlendOperation, T, T, f64) -> T,
+         wall: impl Fn(usize, &Hollow, T) -> Result<(T, bool), EvalError>,
+     ) -> Result<(T, usize), EvalError> {
++        if crate::q28::r1() {
++            let top = self.steps.len().checked_sub(1).ok_or(GraphError::UnknownNode(self.root))?;
++            return self.values_r1(shape, blend, wall, top);
++        }
+         let values = self.values(shape, blend, wall, self.steps.len())?;
+         Ok(values.last().copied().ok_or(GraphError::UnknownNode(self.root))?)
+     }
+@@ -294,7 +332,24 @@
+         for (k, (id, step)) in self.steps.iter().enumerate().take(steps) {
              let at = |k: &usize| values.get(*k).copied().ok_or(GraphError::UnknownNode(*id));
              let value = match step {
 -                Step::Shape(field, placement, _) => (shape(field, **placement)?, k),
@@ -100,50 +182,139 @@
 +                }
                  Step::Union(parts) => {
                      let mut parts = parts.iter();
---- a/crates/stampino/src/lib.rs
-+++ b/crates/stampino/src/lib.rs
-@@ -47,4 +47,5 @@
- pub mod settings;
- mod shell;
-+pub mod q28;
- pub mod source;
- pub mod stl;
---- a/crates/stampino/src/scalar.rs
-+++ b/crates/stampino/src/scalar.rs
-@@ -17,4 +17,6 @@
-     /// Zero.
-     fn zero() -> Self;
-+    /// Q28's spike: its value as an f64.
-+    fn value_f64(self) -> f64;
-     /// `value`, rounded to the nearest value of `Self`.
-     fn from_f64(value: f64) -> Self;
-@@ -37,4 +39,7 @@
- 
- impl Scalar for f64 {
-+    fn value_f64(self) -> f64 {
-+        self
+                     let first = at(parts.next().ok_or(GraphError::UnknownNode(*id))?)?;
+@@ -333,6 +388,128 @@
+             values.push(value);
+         }
+         Ok(values)
 +    }
-     fn zero() -> Self {
-         0.0
-@@ -61,4 +66,7 @@
- 
- impl Scalar for f32 {
-+    fn value_f64(self) -> f64 {
-+        f64::from(self)
++}
++
++/// Q28's R1: the steps, as the q28 module reads them.
++pub(crate) enum Kind<'a> {
++    Leaf,
++    Parts(&'a [usize]),
++    Two([usize; 2], Option<BlendOperation>, bool),
++    One(usize),
++}
++
++impl Pointwise<'_> {
++    /// Q28's R1: each step's kind, for its reach.
++    fn kinds<'a>(steps: &'a [(NodeId, Step<'_>)]) -> Vec<Kind<'a>> {
++        steps
++            .iter()
++            .map(|(_, step)| match step {
++                Step::Shape(..) => Kind::Leaf,
++                Step::Union(parts) => Kind::Parts(parts),
++                Step::Difference(two) => Kind::Two(*two, None, true),
++                Step::Larger(two) => Kind::Two(*two, None, false),
++                Step::Blend(operation, _, two, _) => Kind::Two(*two, Some(*operation), false),
++                Step::Shell(solid, ..) => Kind::One(*solid),
++            })
++            .collect()
 +    }
-     fn zero() -> Self {
-         0.0
-@@ -182,4 +190,7 @@
++}
++
++impl<'g> Pointwise<'g> {
++    /// Q28's R1: the value of the step `top` at the point `q28::point` holds, walking down
++    /// from it and leaving out each step whose reach does not hold the point, +∞.
++    fn values_r1<T: Scalar>(
++        &self,
++        shape: impl Fn(&ShapeField<'g>, Placement) -> Result<T, EvalError>,
++        blend: impl Fn(BlendOperation, T, T, f64) -> T,
++        wall: impl Fn(usize, &Hollow, T) -> Result<(T, bool), EvalError>,
++        top: usize,
++    ) -> Result<(T, usize), EvalError> {
++        let p = crate::q28::point();
++        let order = crate::q28::walk(self.steps.len(), top, |k, out| {
++            if self.reach.get(k).copied().flatten().is_some_and(|b| crate::q28::outside(&b, p)) {
++                return false;
++            }
++            match self.steps.get(k).map(|s| &s.1) {
++                Some(Step::Union(parts)) => match self.trees.get(&k) {
++                    Some(tree) => tree.query(p, |i| out.extend(tree.flat.get(i).copied())),
++                    None => out.extend_from_slice(parts),
++                },
++                Some(Step::Difference([a, b]) | Step::Larger([a, b]) | Step::Blend(_, _, [a, b], _)) => {
++                    out.extend([*a, *b]);
++                }
++                Some(Step::Shell(solid, ..)) => out.push(*solid),
++                Some(Step::Shape(..)) | None => {}
++            }
++            true
++        });
++        let mut values: Vec<(usize, (T, usize))> = Vec::with_capacity(order.len());
++        let mut contained = Vec::new();
++        for &k in &order {
++            let (id, step) = self.steps.get(k).ok_or(GraphError::UnknownNode(self.root))?;
++            let at = |k: &usize| -> Result<(T, usize), GraphError> {
++                Ok(match values.binary_search_by_key(k, |e| e.0) {
++                    Ok(i) => values.get(i).map_or((T::from_f64(f64::INFINITY), *k), |e| e.1),
++                    Err(_) => (T::from_f64(f64::INFINITY), *k),
++                })
++            };
++            let value = match step {
++                Step::Shape(field, placement, _) => (shape(field, **placement)?, k),
++                Step::Union(parts) => {
++                    contained.clear();
++                    match self.trees.get(&k) {
++                        Some(tree) => tree.query(p, |i| contained.push(i)),
++                        None => contained.extend(0..parts.len()),
++                    }
++                    contained.sort_unstable();
++                    let list: &[usize] = self.trees.get(&k).map_or(parts, |t| &t.flat);
++                    let mut chosen = contained.iter().filter_map(|i| list.get(*i));
++                    match chosen.next() {
++                        None => {
++                            let first = list.first().ok_or(GraphError::UnknownNode(*id))?;
++                            (T::from_f64(f64::INFINITY), *first)
++                        }
++                        Some(first) => {
++                            let first = at(first)?;
++                            chosen.try_fold(first, |(joined, by), k| {
++                                at(k).map(|(v, from)| {
++                                    let takes = Hard::Union.takes_other(joined, v);
++                                    (joined.smaller(v), if takes { from } else { by })
++                                })
++                            })?
++                        }
++                    }
++                }
++                Step::Difference([from, minus]) => {
++                    let ((a, by), (b, other)) = (at(from)?, at(minus)?);
++                    (a.larger(-b), if Hard::Difference.takes_other(a, b) { other } else { by })
++                }
++                Step::Larger([first, second]) => {
++                    let ((a, by), (b, other)) = (at(first)?, at(second)?);
++                    (a.larger(b), if Hard::Intersection.takes_other(a, b) { other } else { by })
++                }
++                Step::Blend(operation, r, [first, second], _) => {
++                    let ((a, by), (b, other)) = (at(first)?, at(second)?);
++                    let decides = if csg::rounded(*operation, a, b, *r) {
++                        k
++                    } else if Hard::from(*operation).takes_other(a, b) {
++                        other
++                    } else {
++                        by
++                    };
++                    (blend(*operation, a, b, *r), decides)
++                }
++                Step::Shell(solid, hollow, _) => {
++                    let (s, by) = at(solid)?;
++                    let (w, inner) = wall(k, hollow, s)?;
++                    (w, if inner { k } else { by })
++                }
++            };
++            values.push((k, value));
++        }
++        crate::q28::give_back(order);
++        Ok(values.last().filter(|e| e.0 == top).map_or((T::from_f64(f64::INFINITY), top), |e| e.1))
+     }
+ }
  
- impl Scalar for Dual {
-+    fn value_f64(self) -> f64 {
-+        self.value
-+    }
-     fn zero() -> Self {
-         Self::from_f64(0.0)
 --- a/crates/stampino/src/q28.rs
 +++ b/crates/stampino/src/q28.rs
-@@ -0,0 +1,39 @@
+@@ -0,0 +1,296 @@
 +//! Q28's spike: shapes whose box does not hold the point, skipped.
 +use std::cell::Cell;
 +use std::sync::Mutex;
@@ -183,3 +354,301 @@
 +    let _ = EVALUATED.load(Ordering::Relaxed);
 +    out
 +}
++
++// R1: each step's reach, a tree of the parts' reaches for a union of many, and a walk down
++// from the root leaving out each step whose reach does not hold the point.
++
++use std::cell::RefCell;
++use std::collections::BTreeMap;
++
++use stampino_param::BlendOperation;
++
++use crate::point::Kind;
++use crate::raster::Bounds;
++
++static R1: AtomicU8 = AtomicU8::new(255);
++static PAR: AtomicU8 = AtomicU8::new(255);
++
++fn flag(cell: &AtomicU8, name: &str) -> bool {
++    let m = cell.load(Ordering::Relaxed);
++    if m != 255 {
++        return m == 1;
++    }
++    let m = u8::from(std::env::var(name).as_deref() == Ok("1"));
++    cell.store(m, Ordering::Relaxed);
++    m == 1
++}
++/// R1 on or off.
++pub fn set_r1(on: bool) { R1.store(u8::from(on), Ordering::Relaxed); }
++/// The named mesh's edges in parallel or not.
++pub fn set_par(on: bool) { PAR.store(u8::from(on), Ordering::Relaxed); }
++pub(crate) fn r1() -> bool { flag(&R1, "Q28R1") }
++pub(crate) fn par() -> bool { flag(&PAR, "Q28PAR") }
++
++/// Whether `p` lies outside `b`.
++pub(crate) fn outside(b: &Bounds, p: [f64; 3]) -> bool {
++    (0..3).any(|i| p[i] < b.lo[i] || p[i] > b.hi[i])
++}
++
++fn meet(a: Option<Bounds>, b: Option<Bounds>) -> Option<Bounds> {
++    match (a, b) {
++        (Some(a), Some(b)) => Some(Bounds {
++            lo: [0, 1, 2].map(|i| a.lo[i].max(b.lo[i])),
++            hi: [0, 1, 2].map(|i| a.hi[i].min(b.hi[i])),
++        }),
++        (a, None) => a,
++        (None, b) => b,
++    }
++}
++
++fn join(a: Option<Bounds>, b: Option<Bounds>) -> Option<Bounds> {
++    a.zip(b).map(|(a, b)| a.hull(b))
++}
++
++/// The unions of at least this many parts take a tree.
++const TREE_PARTS: usize = 8;
++/// A tree's leaf holds at most this many parts.
++const LEAF_PARTS: usize = 4;
++
++/// A tree of a union's parts' reaches.
++pub(crate) struct Tree {
++    /// Each node's box and either its two children or its parts' range in `items`.
++    nodes: Vec<(Bounds, Result<(usize, usize), (usize, usize)>)>,
++    /// The parts with a reach, by their position, with it.
++    items: Vec<(usize, Bounds)>,
++    /// The parts with none, always taken.
++    always: Vec<usize>,
++    /// The union's parts, unions among them opened into theirs, in their order.
++    pub(crate) flat: Vec<usize>,
++}
++
++impl Tree {
++    fn new(flat: Vec<usize>, reach: &[Option<Bounds>]) -> Self {
++        let parts = &flat;
++        let mut items = Vec::new();
++        let mut always = Vec::new();
++        for (i, k) in parts.iter().enumerate() {
++            match reach.get(*k).copied().flatten() {
++                Some(b) => items.push((i, b)),
++                None => always.push(i),
++            }
++        }
++        let mut tree = Self { nodes: Vec::new(), items, always, flat: Vec::new() };
++        tree.flat = flat;
++        if !tree.items.is_empty() {
++            let n = tree.items.len();
++            tree.build(0, n);
++        }
++        tree
++    }
++
++    fn build(&mut self, start: usize, end: usize) -> usize {
++        let b = self.items[start..end].iter().map(|e| e.1).reduce(Bounds::hull).unwrap_or(Bounds { lo: [0.0; 3], hi: [0.0; 3] });
++        let at = self.nodes.len();
++        if end - start <= LEAF_PARTS {
++            self.nodes.push((b, Err((start, end))));
++            return at;
++        }
++        self.nodes.push((b, Err((start, end))));
++        let axis = (0..3).max_by(|x, y| (b.hi[*x] - b.lo[*x]).total_cmp(&(b.hi[*y] - b.lo[*y]))).unwrap_or(0);
++        let centre = |e: &(usize, Bounds)| e.1.lo[axis] + e.1.hi[axis];
++        self.items[start..end].sort_by(|x, y| centre(x).total_cmp(&centre(y)).then(x.0.cmp(&y.0)));
++        let mid = start + (end - start) / 2;
++        let left = self.build(start, mid);
++        let right = self.build(mid, end);
++        if let Some(node) = self.nodes.get_mut(at) {
++            node.1 = Ok((left, right));
++        }
++        at
++    }
++
++    /// Gives `f` the position of each part whose reach holds `p`, or that has none.
++    pub(crate) fn query(&self, p: [f64; 3], mut f: impl FnMut(usize)) {
++        self.always.iter().for_each(|i| f(*i));
++        if self.nodes.is_empty() {
++            return;
++        }
++        let mut stack = vec![0];
++        while let Some(n) = stack.pop() {
++            let Some((b, kind)) = self.nodes.get(n) else { continue };
++            if outside(b, p) {
++                continue;
++            }
++            match kind {
++                Ok((l, r)) => stack.extend([*l, *r]),
++                Err((s, e)) => {
++                    for (i, b) in self.items.get(*s..*e).unwrap_or(&[]) {
++                        if !outside(b, p) {
++                            f(*i);
++                        }
++                    }
++                }
++            }
++        }
++    }
++}
++
++/// Each step's reach, from the shapes' `boxes`, and a tree for each union of many parts.
++pub(crate) fn reaches(kinds: &[Kind<'_>], boxes: &[Option<Bounds>]) -> (Vec<Option<Bounds>>, BTreeMap<usize, Tree>) {
++    let mut reach: Vec<Option<Bounds>> = Vec::with_capacity(kinds.len());
++    let mut trees = BTreeMap::new();
++    let mut in_union = vec![false; kinds.len()];
++    for kind in kinds {
++        if let Kind::Parts(parts) = kind {
++            for k in *parts {
++                if let Some(x) = in_union.get_mut(*k) {
++                    *x = true;
++                }
++            }
++        }
++    }
++    // A union's parts, a union among them opened into its own, depth first, in order.
++    let open = |parts: &[usize]| {
++        let mut flat = Vec::new();
++        let mut seen = std::collections::BTreeSet::new();
++        let mut stack: Vec<usize> = parts.iter().rev().copied().collect();
++        while let Some(k) = stack.pop() {
++            // A part reached again joins nothing new: the smaller of a value and itself.
++            if !seen.insert(k) {
++                continue;
++            }
++            match kinds.get(k) {
++                Some(Kind::Parts(inner)) => stack.extend(inner.iter().rev()),
++                _ => flat.push(k),
++            }
++            // A part reached by many paths, opened as often: the union kept as it is.
++            if flat.len() + stack.len() > 4 * kinds.len() {
++                return parts.to_vec();
++            }
++        }
++        flat
++    };
++    for (k, kind) in kinds.iter().enumerate() {
++        let of = |i: usize| reach.get(i).copied().flatten();
++        let r = match kind {
++            Kind::Leaf => boxes.get(k).copied().flatten(),
++            Kind::Parts(parts) => {
++                let mut it = parts.iter();
++                let first = it.next().and_then(|i| of(*i));
++                let mut all = first.is_some();
++                let hull = it.fold(first, |acc, i| { let b = of(*i); all &= b.is_some(); join(acc, b) });
++                if all { hull } else { None }
++            }
++            Kind::Two([a, _], None, true) => of(*a),
++            Kind::Two([a, b], None, false) => meet(of(*a), of(*b)),
++            Kind::Two([a, b], Some(op), _) => match op {
++                BlendOperation::Union => join(of(*a), of(*b)),
++                BlendOperation::Difference => of(*a),
++                BlendOperation::Intersection => meet(of(*a), of(*b)),
++            },
++            Kind::One(solid) => of(*solid),
++        };
++        if let Kind::Parts(parts) = kind {
++            if !in_union.get(k).copied().unwrap_or(true) {
++                let flat = open(parts);
++                if flat.len() >= TREE_PARTS || flat.as_slice() != *parts {
++                    trees.insert(k, Tree::new(flat, &reach));
++                }
++            }
++        }
++        reach.push(r);
++    }
++    (reach, trees)
++}
++
++struct Scratch {
++    stamps: Vec<u32>,
++    stamp: u32,
++    stack: Vec<usize>,
++    order: Vec<usize>,
++}
++
++thread_local! {
++    static SCRATCH: RefCell<Scratch> = const { RefCell::new(Scratch { stamps: Vec::new(), stamp: 0, stack: Vec::new(), order: Vec::new() }) };
++}
++
++/// The steps reached from `top` that `visit` keeps, each once, ascending: `visit` is given a
++/// step and a list to push the steps it joins onto, and says whether it is kept.
++pub(crate) fn walk(n: usize, top: usize, mut visit: impl FnMut(usize, &mut Vec<usize>) -> bool) -> Vec<usize> {
++    SCRATCH.with(|s| {
++        let mut s = s.borrow_mut();
++        let s = &mut *s;
++        if s.stamps.len() < n {
++            s.stamps.resize(n, 0);
++        }
++        s.stamp = s.stamp.wrapping_add(1);
++        if s.stamp == 0 {
++            s.stamps.iter_mut().for_each(|x| *x = 0);
++            s.stamp = 1;
++        }
++        let mut order = std::mem::take(&mut s.order);
++        order.clear();
++        s.stack.clear();
++        s.stack.push(top);
++        let mut children = Vec::new();
++        while let Some(k) = s.stack.pop() {
++            let Some(mark) = s.stamps.get_mut(k) else { continue };
++            if *mark == s.stamp {
++                continue;
++            }
++            *mark = s.stamp;
++            children.clear();
++            if visit(k, &mut children) {
++                order.push(k);
++                s.stack.extend_from_slice(&children);
++            }
++        }
++        order.sort_unstable();
++        order
++    })
++}
++
++/// Hands the walk's list back for the next.
++pub(crate) fn give_back(order: Vec<usize>) {
++    SCRATCH.with(|s| {
++        if let Ok(mut s) = s.try_borrow_mut() {
++            s.order = order;
++        }
++    });
++}
+--- a/crates/stampino/src/scalar.rs
++++ b/crates/stampino/src/scalar.rs
+@@ -16,6 +16,8 @@
+ {
+     /// Zero.
+     fn zero() -> Self;
++    /// Q28's spike: its value as an f64.
++    fn value_f64(self) -> f64;
+     /// `value`, rounded to the nearest value of `Self`.
+     fn from_f64(value: f64) -> Self;
+     /// The absolute value.
+@@ -36,6 +38,9 @@
+ }
+ 
+ impl Scalar for f64 {
++    fn value_f64(self) -> f64 {
++        self
++    }
+     fn zero() -> Self {
+         0.0
+     }
+@@ -60,6 +65,9 @@
+ }
+ 
+ impl Scalar for f32 {
++    fn value_f64(self) -> f64 {
++        f64::from(self)
++    }
+     fn zero() -> Self {
+         0.0
+     }
+@@ -181,6 +189,9 @@
+ }
+ 
+ impl Scalar for Dual {
++    fn value_f64(self) -> f64 {
++        self.value
++    }
+     fn zero() -> Self {
+         Self::from_f64(0.0)
+     }
