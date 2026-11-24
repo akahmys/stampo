@@ -113,6 +113,25 @@ pub(crate) enum Tag {
     On(u32),
 }
 
+/// Whether new grids keep the sources beside the SDF.
+#[derive(Clone, Copy)]
+pub(crate) enum Kept {
+    /// The SDF alone.
+    Sdf,
+    /// The SDF and its sources.
+    SdfAndSources,
+}
+
+impl Tag {
+    /// Whether a shape tagged so keeps its sources.
+    pub(crate) fn kept(self) -> Kept {
+        match self {
+            Self::Off => Kept::Sdf,
+            Self::On(_) => Kept::SdfAndSources,
+        }
+    }
+}
+
 /// The sources of an evaluation, kept or not.
 #[derive(Clone)]
 pub(crate) enum Sources {
@@ -120,6 +139,16 @@ pub(crate) enum Sources {
     Off,
     /// Kept: at each voxel the number of the shape that decides it, 0 beyond the band.
     On(Box<Grid<u32>>),
+}
+
+impl Sources {
+    /// Whether these sources are kept.
+    pub(crate) fn kept(&self) -> Kept {
+        match self {
+            Self::Off => Kept::Sdf,
+            Self::On(_) => Kept::SdfAndSources,
+        }
+    }
 }
 
 /// The SDF and its sources.
@@ -138,23 +167,24 @@ impl Layers {
     ///
     /// Those of [`Layers::empty`].
     pub(crate) fn new(background: f32, tag: Tag) -> Result<Self, EvalError> {
-        Self::empty(background, matches!(tag, Tag::On(_)))
+        Self::empty(background, tag.kept())
     }
 
-    /// Empty grids: the SDF's background `background`, and the sources', 0, on its
-    /// topology where `sourced`.
+    /// Empty grids: the SDF's background `background`, and, where `kept` says so, the
+    /// sources', 0, on its topology.
     ///
     /// # Errors
     ///
     /// brodo's, should it refuse a field made on its topology.
-    pub(crate) fn empty(background: f32, sourced: bool) -> Result<Self, EvalError> {
+    pub(crate) fn empty(background: f32, kept: Kept) -> Result<Self, EvalError> {
         let sdf = Grid::new(background);
-        let sources = if sourced {
-            let t = sdf.topology();
-            let field = Field::new(t, 0);
-            Sources::On(Box::new(Grid::from_parts(t.clone(), field, Arc::new(uniform::<u32>))?))
-        } else {
-            Sources::Off
+        let sources = match kept {
+            Kept::SdfAndSources => {
+                let t = sdf.topology();
+                let field = Field::new(t, 0);
+                Sources::On(Box::new(Grid::from_parts(t.clone(), field, Arc::new(uniform::<u32>))?))
+            }
+            Kept::Sdf => Sources::Off,
         };
         Ok(Self { sdf, sources })
     }

@@ -85,7 +85,7 @@ pub(crate) fn narrowed(wide: &Layers, settings: &Settings) -> Result<Layers, Eva
     }
     let mut edits: Vec<Edit> = leaves.iter().map(|o| Edit::Activate(*o)).collect();
     edits.extend(tiles.iter().map(|o| Edit::AddTile(*o)));
-    let mut out = Layers::empty(band, matches!(wide.sources, Sources::On(_)))?;
+    let mut out = Layers::empty(band, wide.sources.kept())?;
     out.edit(&edits)?;
     out.sdf.par_update_leaves(|t, n, values| -> Result<(), EvalError> {
         for (v, value) in t.leaf_voxels(n)?.zip(values.iter_mut()) {

@@ -2,6 +2,8 @@
 //! for its gradient and a shell's solid's for its inner surface's normal, by one search
 //! (ADR-0036, Q27).
 
+use crate::vector::{dot, sub};
+
 /// Newton's steps onto the surface before each move.
 const PROJECTIONS: usize = 4;
 
@@ -37,20 +39,20 @@ pub(crate) fn foot<E>(
     for _ in 0..MOVES {
         for _ in 0..PROJECTIONS {
             let Some((f, g)) = surface(x)? else { return Ok(None) };
-            let gg: f64 = g.iter().map(|c| c * c).sum();
+            let gg = dot(g, g);
             if !(gg > 0.0 && gg.is_finite()) {
                 return Ok(None);
             }
             x = [0, 1, 2].map(|k| x[k] - f * g[k] / gg);
         }
         let Some((_, g)) = surface(x)? else { return Ok(None) };
-        let norm = g.iter().map(|c| c * c).sum::<f64>().sqrt();
+        let norm = dot(g, g).sqrt();
         if !(norm > 0.0 && norm.is_finite()) {
             return Ok(None);
         }
         let n = g.map(|c| c / norm);
-        let away = [0, 1, 2].map(|k| p[k] - x[k]);
-        let along: f64 = (0..3).map(|k| away[k] * n[k]).sum();
+        let away = sub(p, x);
+        let along = dot(away, n);
         let step = [0, 1, 2].map(|k| 0.5 * (away[k] - along * n[k]));
         x = [0, 1, 2].map(|k| x[k] + step[k]);
         if step.iter().all(|s| s.abs() < SETTLED * length) {
