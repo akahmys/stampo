@@ -15,7 +15,8 @@ A spike (PLANNING.md §3) is planned with [plan.md](plan.md) and run by this lis
    failures it leaves unexplained are counted before the rule decides. A spike to make
    something faster first places its time by a whole run's profile (macOS `sample`), and
    its rule bounds how the time grows between two sizes ten times apart at least, not a
-   ratio at one size.
+   ratio at one size. A rule setting a ratio names the two measurements it compares, each
+   mode and setting.
 2. [ ] **A spike weighing a replacement for a mechanism** measures it at each limit the code
    it replaces holds (`grep -rn 'const MAX_\|const DEFAULT' crates/*/src`), along the whole
    path the product takes it, built, checked and written, its time and memory stated; at

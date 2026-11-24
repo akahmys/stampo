@@ -114,7 +114,12 @@ to be twice as fast, and B1 passed it at three times while a row of 10 000 still
 1248.848 s, each point set against every shape; a profile taken only after the owner asked
 twice for a fundamental fix found the named mesh on one thread and each point's work
 growing with the shapes' number (the retrospective of 2026-11-25, the owner deciding).
-A spike's fixtures keep their plane faces and radii off the lattice, and each runs at
+A rule setting a ratio names the two measurements it compares (S1): Q28's extension asked
+the edges in parallel to make a row of 1000 twice as fast, naming no measure to set them
+against, and they were more than five times as fast as `HEAD` on one thread (7.657 to
+7.781 s against 41.644 to 43.311 s) but a little under twice as fast as R1 on one thread
+(0.587 to 0.605 s against 1.123 to 1.153 s) (the retrospective of 2026-11-25, the owner
+deciding). A spike's fixtures keep their plane faces and radii off the lattice, and each runs at
 `HEAD` alone before any mode is set against it (S3): Q28's extension added a row of rings
 of pins with faces on the lattice of 0.25, which `HEAD` failed with `NoNormal`, and a TPMS
 under a transform, which `HEAD` refuses as `TransformedSheet`, both found only when the
