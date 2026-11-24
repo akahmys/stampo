@@ -1,7 +1,7 @@
 # ADR-0039: Guards stop what cannot be undone, and checks read what was written
 
 - **Status**: Accepted
-- **Date**: 2026-11-19, rewritten 2026-11-22
+- **Date**: 2026-11-19, rewritten 2026-11-22 and 2026-11-25
 
 ## Context
 
@@ -79,7 +79,7 @@ The owner decided (2026-11-19), each the proposal put:
    - Every hand-written check has known-answer cases.
 6. **D6. A rule enforced by nothing goes one of three ways:**
    - **Checked by a machine**, where that is cheap:
-     - a time's load lines in a report;
+     - a time's load lines in a report, and the `run.sh` that ran it;
      - a test's break named in its commit;
      - a version's tag;
      - scripts outside `scripts/`;
@@ -295,6 +295,18 @@ The owner's working agreement, that files are edited by the Write and Edit tools
     ADR-0043 ADR-0024, every one of the 34 and 15 amendments placed; 4264 and 4137
     words to 1032 and 637 (`wc -w`), the input boundary's limits each found still in
     the code. With this D7 is done, and ADR-0039's reorganisation with it.
+  - The retrospective after Q28 (2026-11-25), the owner choosing each proposal as made:
+    a spike's report quoting a time has `spikes/<name>/run.sh`, which makes the copy,
+    first prints `## run.sh <HEAD's hash> <date>` and runs every command it times one
+    after the other, and `reports.py` fails a report whose times are not printed after
+    the last such line in its `OUTPUT.txt`, their load lines read there (T13). Q28's
+    extension set R1's row of 1000 against HEAD's and B1's times from the first Q28 run,
+    not run one after the other, which no check held; and a set of timed commands held in
+    a zsh variable ran nothing, one word, unseen until its results were read. CODING.md
+    L4 allows a spike's `run.sh`, not executable, the owner choosing it over a place in
+    `scripts/`. On the tree it found q28-point-boxes alone, corrected by its own run; the
+    13 other spikes quoting times are listed in `project.py`'s `REPORTS_BEFORE_RUN`. 14
+    known-answer cases and 4 breaks.
 - **The work is done in units of its own** before M4b, which waits. They are listed in
   ROADMAP.md §1, and estimated at 8 to 11 units, by M4a's pace of about an hour a unit,
   not measured.

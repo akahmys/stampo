@@ -55,6 +55,24 @@ REPORTS_BEFORE_TIMED = [
     "q11-arris-common",
 ]
 
+# Spikes whose reports quote times, written before a report's times were checked against
+# the last `## run.sh` line its run printed (`reports.py`, ADR-0039 D6).
+REPORTS_BEFORE_RUN = [
+    "named-faces",
+    "q10-tpms",
+    "q12-placement",
+    "q13-smooth",
+    "q17-pole",
+    "q18-curve-through-points",
+    "q20-curve-knots",
+    "q21-blend-tie",
+    "q23-thickening-law",
+    "q25-shell-normal",
+    "q26-sheet-shell-normal",
+    "q27-foot-search",
+    "q3-redistance",
+]
+
 # Test binaries whose tests are ignored for needing OpenCASCADE's DRAWEXE, as
 # (package, target): `tests.py` runs them with `--ignored` at the push stage when DRAWEXE is
 # on the PATH, and at the version stage always, failing without it; those of

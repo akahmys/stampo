@@ -1033,6 +1033,12 @@ def paths_list() -> list:
         ("a Python script elsewhere", {"tools/a.py": ""}, scripts(), "tools/a.py: a script outside scripts/"),
         ("an executable elsewhere", {"tools/run": ""}, scripts(("tools/run",)),
          "tools/run: a script outside scripts/"),
+        ("a spike's run.sh", {"spikes/s/run.sh": ""}, scripts(), None),
+        ("a spike's run.sh executable", {"spikes/s/run.sh": ""}, scripts(("spikes/s/run.sh",)),
+         "spikes/s/run.sh: a script outside scripts/"),
+        ("a spike's other script", {"spikes/s/go.sh": ""}, scripts(), "spikes/s/go.sh: a script outside scripts/"),
+        ("a run.sh deeper in a spike", {"spikes/s/a/run.sh": ""}, scripts(),
+         "spikes/s/a/run.sh: a script outside scripts/"),
     ]
 
 
@@ -1074,7 +1080,8 @@ def provenance_list() -> list:
 def reports_list() -> list:
     """`reports.py` (PLANNING.md §6) on planted spikes: a report's decimal numbers, each
     printed or not, a version and a section not taken for one; the spikes exempted; a time
-    and the `timed.py` load line after it (TESTING.md T13)."""
+    and the `timed.py` load line after it, and the last `## run.sh` line before it, with
+    `run.sh` beside the report (TESTING.md T13)."""
     sys.path.insert(0, str(ROOT / "scripts" / "audit"))
     import reports  # noqa: E402
 
@@ -1083,6 +1090,9 @@ def reports_list() -> list:
     checked = lambda root: reports.problems(root, [])
     timed = lambda root: reports.times(root, [])
     quiet = "timed: load at the start 1.00 2.00 2.00, at the end 1.00 2.00 2.00\n"
+    ran = lambda report, output: {**spike(report, output), "spikes/s/run.sh": "\n"}
+    runs = lambda root: reports.runs(root, [])
+    mark = "## run.sh 0123abc 2026-11-25\n"
     return [
         ("a figure printed", spike("It took 1.25 s.\n", "time 1.25s\n"), checked, None),
         ("a figure not printed", spike("It took 1.26 s.\n", "time 1.25s\n"), checked,
@@ -1103,6 +1113,26 @@ def reports_list() -> list:
         ("a decimal that is no time", spike("A ratio of 1.25.\n", "ratio 1.25\n"), timed, None),
         ("a spike's times exempted", spike("It took 1.25 s.\n", "time 1.25s\n"),
          lambda root: reports.times(root, ["s"]), None),
+        ("a time after the run.sh line", ran("It took 1.25 s.\n", mark + "time 1.25s\n" + quiet), runs, None),
+        ("a time before the run.sh line", ran("It took 1.25 s.\n", "time 1.25s\n" + quiet + mark), runs,
+         "not printed after the last run.sh line: 1.25"),
+        ("a time before the last of two run.sh lines",
+         ran("It took 1.25 s.\n", mark + "time 1.25s\n" + quiet + mark), runs,
+         "not printed after the last run.sh line: 1.25"),
+        ("times without run.sh", spike("It took 1.25 s.\n", mark + "time 1.25s\n" + quiet), runs,
+         "quotes times without run.sh"),
+        ("run.sh printing no line", ran("It took 1.25 s.\n", "time 1.25s\n" + quiet), runs,
+         "no `## run.sh <hash> <date>` line"),
+        ("a run.sh line without its hash", ran("It took 1.25 s.\n", "## run.sh\ntime 1.25s\n" + quiet), runs,
+         "no `## run.sh <hash> <date>` line"),
+        ("a report quoting no time", spike("A ratio of 1.25.\n", "ratio 1.25\n"), runs, None),
+        ("a spike's run exempted", spike("It took 1.25 s.\n", "time 1.25s\n"),
+         lambda root: reports.runs(root, ["s"]), None),
+        ("an exemption from the run naming no report", spike("x\n", "\n"),
+         lambda root: reports.runs(root, ["t"]), "names t, which has no report"),
+        ("a time timed before the run.sh line only",
+         ran("It took 1.25 s.\n", "time 1.25s\n" + quiet + mark + "time 1.25s\n"), timed,
+         "1.25 (no timed.py load line after it)"),
     ]
 
 

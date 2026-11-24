@@ -2,7 +2,12 @@
 
 Q28 (ROADMAP.md §3), run 2026-11-24 and 2026-11-25 against stampino at the commit
 `OUTPUT.txt` names, its plan approved by the owner in the session. It reads no code from
-outside the repository.
+outside the repository. Every time and memory below, in both parts, was measured again by
+`run.sh`, one run on one copy at b5e0e76 (2026-11-25), the last part of `OUTPUT.txt`:
+
+```bash
+sh spikes/q28-point-boxes/run.sh >> spikes/q28-point-boxes/OUTPUT.txt 2>&1
+```
 
 ## The question
 
@@ -36,11 +41,11 @@ on and checking (`stampino::q28::set_mode`); the suite reads `Q28` from the envi
 
 ```bash
 # in a copy: git archive HEAD | tar -x -C <copy>; cd <copy>; patch -p1 < copy.patch;
-# cp -R spikes/q28-point-boxes there, cargo build --features instrumented, then
+# cargo build --features instrumented in spikes/q28-point-boxes, then
 python3 scripts/audit/timed.py --wait <copy>/spikes/q28-point-boxes/target/debug/q28-point-boxes digests
-python3 scripts/audit/timed.py --wait <copy>/spikes/q28-point-boxes/target/debug/q28-point-boxes row 1000 0
-python3 scripts/audit/timed.py --wait <copy>/spikes/q28-point-boxes/target/debug/q28-point-boxes m1 1
 ```
+
+The times are `run.sh`'s.
 
 ## Findings
 
@@ -49,11 +54,12 @@ python3 scripts/audit/timed.py --wait <copy>/spikes/q28-point-boxes/target/debug
   among them.
 - **No skipped value lies below the widened band**: the least, at a voxel of 0.25 and a
   band of three voxels, was `7.65625e-1`; on M1's impeller at 1, `3.9970510451081926e0`.
-- **The row of 1000 is more than three times as fast**: 41.644 s, 42.577 s and 43.311 s at HEAD,
-  12.593 s, 12.781 s and 12.840 s under B1, its memory the same, about 121 MB. M1's
-  impeller's Hermite data took 27.718 s, 27.560 s and 28.761 s at HEAD and 24.141 s,
-  32.995 s and 22.831 s under B1, the load rising during the runs: no difference shown.
-- **The row of 10 000 is still slow**: 1248.848 s under B1, holding `1248034816` bytes at most; each point
+- **The row of 1000 is about three times as fast**: 43.052 s, 43.840 s and 44.074 s at
+  HEAD, 14.718 s, 14.409 s and 14.482 s under B1, holding `126861312` to `129843200` bytes
+  at HEAD and `133382144` to `133545984` under B1. M1's impeller's Hermite data took
+  25.835 s, 27.909 s and 25.425 s at HEAD and 25.510 s, 25.425 s and 25.247 s under B1, the
+  load rising during each run: no difference shown.
+- **The row of 10 000 is still slow**: 1401.339 s under B1, holding `1249574912` bytes at most; each point
   still sets itself against every shape's box, so the work still grows with their number.
 - **The suite under B1 fails one test**: `point.rs`'s
   `gradients_in_closed_form_are_the_field_s`, which sets the point field's gradient
@@ -112,14 +118,13 @@ new fixtures' planes lie off the lattice.
 
 ```bash
 # in a copy: git archive HEAD | tar -x -C <copy>; cd <copy>; patch -p1 < copy.patch;
-# cp -R spikes/q28-point-boxes there, cargo build --features instrumented, then
+# cargo build --features instrumented in spikes/q28-point-boxes, then
 Q28R1=1 python3 scripts/audit/timed.py --wait cargo test -q --workspace --no-fail-fast
 Q28R1=1 Q28PAR=1 python3 scripts/audit/timed.py --wait cargo test -q --workspace --no-fail-fast
-python3 scripts/audit/timed.py --wait <copy>/spikes/q28-point-boxes/target/debug/q28-point-boxes digests2
-python3 scripts/audit/timed.py --wait <copy>/spikes/q28-point-boxes/target/debug/q28-point-boxes row 1000 r   # and p, rp; 10000 r, 30000 r
-python3 scripts/audit/timed.py --wait <copy>/spikes/q28-point-boxes/target/debug/q28-point-boxes m1 r         # and 0
-python3 scripts/audit/timed.py --wait <copy>/spikes/q28-point-boxes/target/debug/q28-point-boxes chain 1000 r  # and 10000
+<copy>/spikes/q28-point-boxes/target/debug/q28-point-boxes chain 10000 0
 ```
+
+The times, the digests' among them (`digests2`), are `run.sh`'s.
 
 ### What the profile showed first
 
@@ -137,33 +142,39 @@ shapes' own fields the largest part, then turning the point back (`Placement::in
   `gradients_in_closed_form_are_the_field_s`, which compared 8092 points where it asks
   for more than 20 000. 418 pass.
 - **The work grows about linearly with the shapes' number**: on one thread a row of 1000
-  took 1.136 s, 1.153 s and 1.123 s, a row of 10 000 12.902 s, about eleven times as long,
-  and a row of 30 000 40.854 s, about three times that; HEAD's row of 1000 took 41.644 s
-  to 43.311 s and B1's 12.593 s to 12.840 s. A row of 100 000 was not run: 10 000 held
-  `1383743488` bytes at most, nearly all the mesh, and 30 000 `3970367488`.
-- **M1's impeller's Hermite data is not slower**: 27.986 s, 24.217 s and 27.755 s at HEAD,
-  32.795 s, 23.808 s and 23.663 s under R1, the load rising during each run.
-- **Memory**: a row of 1000 held `133414912` to `133627904` bytes under R1, against
-  `121061376` to `124583936` at HEAD.
-- **In parallel**: a row of 1000 took 7.781 s, 7.701 s and 7.657 s on ten threads with
-  HEAD's field, more than five times as fast as HEAD's one; under R1 and in parallel
-  0.605 s, 0.587 s and 0.590 s, a little under twice as fast as R1 on one thread, the
-  rest of a named mesh's work (the SDF, its mesh) now as large as the edges'.
+  took 1.154 s, 1.142 s and 1.151 s, a row of 10 000 12.837 s, about eleven times as long,
+  and a row of 30 000 40.695 s, about three times that; HEAD's row of 1000 took 43.052 s
+  to 44.074 s and B1's 14.409 s to 14.718 s. A row of 100 000 was not run: 10 000 held
+  `1382744064` bytes at most, nearly all the mesh, and 30 000 `3969957888`.
+- **M1's impeller's Hermite data is slower under R1 in this run, by more than a tenth on
+  the medians**: 25.835 s, 27.909 s and 25.425 s at HEAD, 35.120 s, 28.837 s and 26.037 s
+  under R1, the medians 25.835 s and 28.837 s, the load over one minute rising during each
+  run to between 4.63 and 5.58 at its end. The runs' ranges overlap; in `digests2`, one run setting the modes side by
+  side, the impeller's Hermite data and named mesh took 91.53 s at HEAD and 92.99 s under
+  R1. The first run of this spike had R1's medians below HEAD's.
+- **Memory**: a row of 1000 held `133644288` to `133726208` bytes under R1, against
+  `126861312` to `129843200` at HEAD.
+- **In parallel**: a row of 1000 took 7.796 s, 7.815 s and 7.765 s on ten threads with
+  HEAD's field, more than five times as fast as HEAD on one thread; under R1 and in
+  parallel 0.542 s, 0.542 s and 0.538 s, a little over twice as fast as R1 on one thread,
+  the rest of a named mesh's work (the SDF, its mesh) now as large as the edges'. The
+  first run had the second ratio a little under twice.
 - **What it took for R1 to be linear**: nested unions are opened into the outermost's
   parts, each part once, a union kept whole should opening it pass four times the steps'
   number. Before opening, 10 000 unions of one cube were slower under R1 than at HEAD,
-  each step walked down to (a run before the change, not kept); opened, 2.30 s against
-  4.07 s.
+  each step walked down to (a run before the change, not kept); opened, 2.33 s against
+  4.09 s.
 - **Where R1's time goes**: a row of 10 000, sampled for 5 s, its top of stack the trees'
   queries (`Tree::query`, 236 and 216 samples), allocations by the walk's and the
   values' lists, and the shapes' fields little (57 for `polygon_to`).
 - **Limits**: 10 000 unions nested along a row are refused by HEAD's budget before the
-  point field (`JoinsOverBudget`, 4196700 regions of 4194304); 1000 took 2.689 s under R1
-  and `415236096` bytes. 16 shells nested are not faster under R1 (7.51 s against
-  7.21 s), their own meshes' searches the larger part, but in parallel (2.73 s).
-- **By the rule, R1 and the edges in parallel are put to the owner**, R1 meeting (1) to
-  (5), and the edges in parallel more than twice as fast as HEAD's one thread, under R1
-  a little under twice; with that test's change.
+  point field (`JoinsOverBudget`, 4196700 regions of 4194304); 1000 took 2.739 s under R1
+  and `415186944` bytes. 16 shells nested are not faster under R1 (7.10 s against
+  6.98 s), their own meshes' searches the larger part, but in parallel (2.68 s).
+- **By the rule**, the edges in parallel are put to the owner, more than twice as fast as
+  HEAD on one thread and, under R1, as R1 on one thread. R1 meets (1), (2), (3) and (5);
+  (4) it met in the first run and fails in this one, so R1 goes to the owner with that
+  failure, and with that test's change.
 
 ### Not measured
 

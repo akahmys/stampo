@@ -69,13 +69,17 @@ def outside(paths: list[Path], root: Path = ROOT) -> list[str]:
 SCRIPT_SUFFIXES = (".py", ".sh", ".bash")
 
 
+SPIKE_RUN = re.compile(r"^spikes/[^/]+/run\.sh$")
+
+
 def scripts_outside(root: Path = ROOT) -> list[str]:
-    """Each file git tracks outside `scripts/` that is a script (L4)."""
+    """Each file git tracks outside `scripts/` that is a script (L4), but a spike's
+    `spikes/<name>/run.sh` that is not executable (TESTING.md T13)."""
     listed = subprocess.run(["git", "ls-files", "-s"], cwd=root, capture_output=True, text=True)
     out = []
     for line in listed.stdout.splitlines():
         mode, path = line.split(" ", 1)[0], line.split("\t", 1)[-1]
-        if path.startswith("scripts/"):
+        if path.startswith("scripts/") or (SPIKE_RUN.match(path) and mode != "100755"):
             continue
         if path.endswith(SCRIPT_SUFFIXES) or mode == "100755":
             out.append(f"  {path}: a script outside scripts/ (CODING.md L4)")

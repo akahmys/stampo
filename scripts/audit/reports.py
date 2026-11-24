@@ -17,6 +17,13 @@ A time the report quotes, a decimal followed by `s`, `ms` or `µs`, is measured 
 `timed.py` (TESTING.md T13, ADR-0039 D6): where the output first prints it, a line
 `timed: load at the start …` follows, and that start is quiet by `timed.py`'s `LIMITS`.
 The spikes in `REPORTS_BEFORE_TIMED`, whose programs timed themselves, are not checked so.
+
+A report that quotes a time has `spikes/<name>/run.sh`, which builds the copy and runs
+every command it times one after the other, its first line printing `## run.sh <HEAD's
+hash> <date>` (TESTING.md T13, ADR-0039 D6); each time the report quotes is printed after
+the last such line in `OUTPUT.txt`, and is checked against `timed.py`'s load line there,
+so that the times set against each other come from one run. The spikes in
+`REPORTS_BEFORE_RUN`, written before the rule, are not checked so.
 """
 
 import re
@@ -73,21 +80,58 @@ def untimed(report: str, output: str) -> list[str]:
     return out
 
 
+RUN = re.compile(r"^## run\.sh [0-9a-f]{7,40} \d{4}-\d{2}-\d{2}$", re.MULTILINE)
+
+
+def last_run(output: str) -> str:
+    """`output` from its last `## run.sh` line, or all of it where there is none."""
+    marks = list(RUN.finditer(output))
+    return output[marks[-1].start():] if marks else output
+
+
 def times(root: Path, exempt: list) -> list:
     out = []
     for report in sorted((root / "spikes").glob("*/REPORT.md")):
         output = report.parent / "OUTPUT.txt"
         if report.parent.name in exempt or not output.is_file():
             continue
-        found = untimed(report.read_text(), output.read_text())
+        found = untimed(report.read_text(), last_run(output.read_text()))
         if found:
             out.append(f"spikes/{report.parent.name}/REPORT.md: times not timed: {', '.join(found)}")
     return out
 
 
+def runs(root: Path, exempt: list) -> list:
+    """Each report quoting a time without `run.sh`, or a time not printed after its last
+    `## run.sh` line."""
+    out = []
+    for report in sorted((root / "spikes").glob("*/REPORT.md")):
+        name, text = report.parent.name, report.read_text()
+        quoted = sorted({m.group(1) for m in TIME.finditer(text)}, key=float)
+        if name in exempt or not quoted:
+            continue
+        if not (report.parent / "run.sh").is_file():
+            out.append(f"spikes/{name}: REPORT.md quotes times without run.sh")
+            continue
+        output = report.parent / "OUTPUT.txt"
+        full = output.read_text() if output.is_file() else ""
+        if not RUN.search(full):
+            out.append(f"spikes/{name}/OUTPUT.txt: no `## run.sh <hash> <date>` line")
+            continue
+        run = last_run(full)
+        before = [t for t in quoted if not re.search(r"(?<![\d.])" + re.escape(t) + r"(?![\d.])", run)]
+        if before:
+            out.append(f"spikes/{name}/REPORT.md: times not printed after the last run.sh line: {', '.join(before)}")
+    for name in exempt:
+        if not (root / "spikes" / name / "REPORT.md").is_file():
+            out.append(f"project.py names {name}, which has no report")
+    return out
+
+
 def main() -> int:
-    found = problems(ROOT, project.REPORTS_WITHOUT_OUTPUT) \
-        + times(ROOT, project.REPORTS_WITHOUT_OUTPUT + project.REPORTS_BEFORE_TIMED)
+    timed = project.REPORTS_WITHOUT_OUTPUT + project.REPORTS_BEFORE_TIMED
+    found = problems(ROOT, project.REPORTS_WITHOUT_OUTPUT) + times(ROOT, timed) \
+        + runs(ROOT, timed + project.REPORTS_BEFORE_RUN)
     for p in found:
         print(f"  FAIL: {p}")
     if not found:

@@ -14,7 +14,7 @@ History is in git.
   union of many parts searched by a tree of their reaches (R1), and the named mesh's edges
   in parallel, keep every Hermite data's and named mesh's bits on eighteen fixtures, the
   work now growing about linearly with the shapes' number, a row of 10 000 cubes' named
-  mesh on one thread in 12.902 s; one test of the field far from its shapes changes, as
+  mesh on one thread in 12.837 s; one test of the field far from its shapes changes, as
   under B1. Next, the owner's choice of the fix, then a retrospective.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
