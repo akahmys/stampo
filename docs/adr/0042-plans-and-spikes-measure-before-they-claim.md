@@ -114,6 +114,11 @@ to be twice as fast, and B1 passed it at three times while a row of 10 000 still
 1248.848 s, each point set against every shape; a profile taken only after the owner asked
 twice for a fundamental fix found the named mesh on one thread and each point's work
 growing with the shapes' number (the retrospective of 2026-11-25, the owner deciding).
+A spike's fixtures keep their plane faces and radii off the lattice, and each runs at
+`HEAD` alone before any mode is set against it (S3): Q28's extension added a row of rings
+of pins with faces on the lattice of 0.25, which `HEAD` failed with `NoNormal`, and a TPMS
+under a transform, which `HEAD` refuses as `TransformedSheet`, both found only when the
+comparison ran (the retrospective of 2026-11-25, the owner deciding).
 
 **Finding out** (PLANNING.md §6): a result of nothing states its range and marks an
 unshown reason unverified (item 4), nine blades having stood for 54 thickenings
