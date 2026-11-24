@@ -9,13 +9,15 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q28's spike extended (2026-11-25, `spikes/q28-point-boxes`): the point field
-  taken from the root down, a step whose reach does not hold the point left out and a
-  union of many parts searched by a tree of their reaches (R1), and the named mesh's edges
-  in parallel, keep every Hermite data's and named mesh's bits on eighteen fixtures, the
-  work now growing about linearly with the shapes' number, a row of 10 000 cubes' named
-  mesh on one thread in 12.837 s; one test of the field far from its shapes changes, as
-  under B1. Next, the owner's choice of the fix, then a retrospective.
+- **Done**: the retrospective after Q28 (2026-11-25), on the five units from the feet's
+  one search to Q28's spike extended: a spike to make something faster is placed by a
+  profile first and bounds its time's growth (`docs/templates/spike.md` item 1); a ratio
+  names the two measurements it compares (item 1); a spike's fixtures stay off the lattice
+  and run at `HEAD` first (item 3), all ADR-0042; a report's times are run by its
+  `run.sh`, checked by `reports.py` (ADR-0039), Q28's measured again so, R1 failing in
+  that run its condition on M1's impeller; brodo's record unchanged; `foot.rs` by
+  `vector`'s helpers and `Layers::empty` by a `Kept`, no behaviour changed. Next, R1's fix,
+  its plan first.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -62,7 +64,7 @@ History is in git.
   `layers.rs`'s sources grid matched by Morton order unneeded: they do, done (2026-11-24,
   ADR-0026).
   The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-11-23 again, its tags, remote `HEAD` and crates.io): 1.4.0 from
+- **brodo** (checked 2026-11-25 again, its tags, remote `HEAD` and crates.io): 1.4.0 from
   crates.io (published 2026-11-18, the latest, none yanked), `brodo = "1"`, Cargo.lock
   holding it, raised from 1.2.0 at the owner's word (2026-11-18); its tag v1.4.0, commit
   `f0a9c44`, the crate's `src` the tag's `crates/brodo/src` (`diff -r`). Its remote `HEAD`,
@@ -119,7 +121,7 @@ History is in git.
   - A shell's wall thinner than the voxel may vanish: the gyroid hollowed to 0.1 at a voxel
     of 0.5 has no crossing, and nothing says so (2026-11-23, Q26).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
