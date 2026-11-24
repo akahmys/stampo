@@ -9,12 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the retrospective after Q27 (2026-11-23), on the five units from Q25's fix to
-  Q27's spike: a spike weighing a replacement measures it at each reason its mechanism's
-  ADR records and with the nodes it meets (`docs/templates/spike.md` item 2, ADR-0042);
-  brodo's record set against its tags, remote `HEAD` and crates.io, unchanged; the point
-  field's value of a placed shape found in one place, no behaviour changed. The owner chose
-  Q27's answer, the TPMS's foot search for both. Next, that unification.
+- **Done**: one foot search (2026-11-23): `foot.rs` holds the TPMS sheet's search, which
+  the shell's inner surface now takes too, its own whole moves, 20 moves and check gone;
+  the Hermite data of three sheets and three shells the same bits as before; `vector.rs`'s
+  `unit` and `angle`, used by nothing after, gone; two breaks (ADR-0036, Q27). Next,
+  `layers.rs`'s sources grid.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -50,7 +49,7 @@ History is in git.
   crossing's differences (Q25), the second, and the first's limit on a wall about a voxel
   thick, by the shell being its solid within a thousandth of t of its surface (Q26), both
   ADR-0036 (the owner, 2026-11-23); the
-  TPMS's foot and the shell's, one search behaving two ways; the test helpers written in
+  TPMS's foot and the shell's, one search since Q27 (2026-11-23); the test helpers written in
   several suites, the pairings' four binaries among them, each writing the blade, the sheet
   and the shell (2026-11-23); the present-tense documents and the code citing a
   superseded ADR, ARCHITECTURE.md ADR-0024 five times, each kept for its measurements or
@@ -121,7 +120,7 @@ History is in git.
   - A shell's wall thinner than the voxel may vanish: the gyroid hollowed to 0.1 at a voxel
     of 0.5 has no crossing, and nothing says so (2026-11-23, Q26).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 
@@ -326,7 +325,6 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q17 | How is a smooth join's and a shell's B-rep made: a union's seam filleted by arris, which refuses NURBS pairs and some corners; a B-rep shell agreeing with the SDF's where the solid has a concave edge; and how a graph names an edge? | none yet (ADR-0035) | a spike before their B-rep is planned |
 | Q22 | Which of a closed mesh by the divergence theorem and voxels' occupancy gives mass properties from the SDF within M5's bounds, and at what order of convergence? | the closed mesh of `surface_nets` | a spike before M5's mass properties |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
-| Q27 | Which one foot search serves both a TPMS sheet's gradient and a shell's inner normal? | the TPMS's, half moves, an absolute stop, 200 moves, chosen by the owner (2026-11-23, `spikes/q27-foot-search`) | its unification and an ADR |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 
 ## 4. Administrative items still open

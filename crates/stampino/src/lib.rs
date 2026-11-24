@@ -29,6 +29,7 @@ mod csg;
 pub mod curve;
 pub mod error;
 mod field;
+mod foot;
 mod hermite;
 mod instance;
 pub mod law;

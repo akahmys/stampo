@@ -64,6 +64,16 @@ The human decided (2026-11-09), each the proposal put:
    measured first, failed a union's seam, φ there shallower than the depth, and grew the
    gyroid's `NoNormal`; a thousandth left no crossing `NoNormal` or off, changed no wall's
    value but 34 voxels by 4.8 × 10⁻⁴ at most among six shells, and passed the suite.
+6. **One foot search** (2026-11-23, the owner deciding on Q27). The inner surface's foot
+   was found by a search of its own beside the TPMS sheet's: whole moves, a stop relative
+   to the distance, 20 moves and a check that the foot's direction lie within 10⁻⁶ rad of
+   the surface's normal, the amendment's (iv) below. `foot.rs` now holds one, the sheet's:
+   half moves, a stop of 10⁻¹² of a length its caller gives, the period or the search's
+   reach, and 200 moves, no check, a foot taken only once settled, which lies along the
+   normal. Used for both, it kept every figure of both, HEAD's Hermite data to the bit on
+   three sheets and three shells; the shell's search lost feet on the sheets and turned
+   their normals up to 0.242 rad (`spikes/q27-foot-search`). The amendment's 20 moves and
+   its check are no longer used.
 
 ## Consequences
 

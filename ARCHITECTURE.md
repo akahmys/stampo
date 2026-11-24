@@ -396,11 +396,11 @@ from the shapes exactly, for every shape and join.
   shell is the solid, so that a wall about a voxel thick, whose mesh lies past t/2 from the
   surface, does not jump there (ADR-0036). Its inner
   surface's normal points into the cavity, from the point's foot on the
-  solid's surface: the mesh's nearest point projected onto it by Newton's steps on the
-  solid's own φ and gradient and moved along it until settled, taken where the direction
-  lies within 10⁻⁶ rad of the surface's normal there; the direction from the mesh's
-  nearest point otherwise, as at a concave edge or where the solid's gradient is none
-  (ADR-0036, amended).
+  solid's surface, found from the mesh's nearest point by the one foot search a TPMS
+  sheet's gradient takes too, Newton's steps on the solid's own φ and gradient and half
+  moves along it until a move is below 10⁻¹² of the search's reach, within 200 moves; the
+  direction from the mesh's nearest point where it does not settle, as at a concave edge,
+  or where the solid's gradient is none (ADR-0036).
 - The group is the deciding face, named by the path to its shape and the face: a
   composite as its template and node, a pattern's copy, circular or linear, as `copy k of`
   its node, a

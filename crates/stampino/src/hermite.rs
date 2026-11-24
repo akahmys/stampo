@@ -23,11 +23,12 @@ use stampino_param::{Graph, NodeId};
 
 use crate::Sheets;
 use crate::error::EvalError;
+use crate::foot;
 use crate::point::{Decided, Decider, Pointwise};
-use crate::scalar::{Dual, Scalar};
+use crate::scalar::Scalar;
 use crate::settings::Settings;
 use crate::shell::Hollow;
-use crate::vector::{angle, dot, sub, unit};
+use crate::vector::sub;
 
 /// Hermite data asked for: the root's field at any point, and the bisection's steps.
 pub(crate) struct Asked<'g> {
@@ -373,11 +374,10 @@ impl Asked<'_> {
 
     /// A shell's inner surface's normal at `p`, pointing into its cavity: the direction to
     /// `p` from its foot on the solid's surface, the place `solid` among the steps, found
-    /// from the mesh's nearest point by projecting onto the surface and moving along it,
-    /// where that direction then lies within `ALIGNED` of the surface's normal there; the
-    /// direction from the mesh's nearest point otherwise, as at a concave edge, whose foot
-    /// the move does not reach, or where the solid's gradient is none or zero (ADR-0036,
-    /// amended). None where `p` has no nearest point within the search's reach.
+    /// from the mesh's nearest point by [`foot::foot`], its stop a part of the search's
+    /// reach; the direction from the mesh's nearest point where it finds none, as at a
+    /// concave edge, whose foot the moves do not settle on, or where the solid's gradient is
+    /// none or zero (ADR-0036). None where `p` has no nearest point within the reach.
     fn inner_normal(
         &self,
         hollow: &Hollow,
@@ -387,57 +387,18 @@ impl Asked<'_> {
         let (_, Some(q)) = hollow.nearest.nearest(p, hollow.reach) else {
             return Ok(None);
         };
-        let from_mesh = Ok(Some(sub(p, q)));
-        // Newton's steps onto the surface; none where the solid's gradient is none, a field
-        // found numerically, or zero.
-        let project = |mut s: [f64; 3]| -> Result<Option<([f64; 3], Dual)>, EvalError> {
-            let mut g = self.field.step_dual(solid, s)?;
-            for _ in 0..PROJECTIONS {
-                let length = dot(g.gradient, g.gradient);
-                if !(length > 0.0 && length.is_finite()) {
-                    return Ok(None);
-                }
-                s = [0, 1, 2].map(|k| s[k] - g.value * g.gradient[k] / length);
-                g = self.field.step_dual(solid, s)?;
-            }
-            Ok(Some((s, g)))
+        // The solid's field and gradient; none where its gradient is none, a field found
+        // numerically.
+        let surface = |s: [f64; 3]| -> Result<Option<(f64, [f64; 3])>, EvalError> {
+            let g = self.field.step_dual(solid, s)?;
+            Ok(g.gradient.iter().all(|c| c.is_finite()).then_some((g.value, g.gradient)))
         };
-        let Some((mut s, mut foot)) = project(q)? else {
-            return from_mesh;
-        };
-        for _ in 0..MOVES {
-            let w = sub(p, s);
-            let outward = unit(foot.gradient);
-            let along = dot(w, outward);
-            let tangent = [0, 1, 2].map(|k| w[k] - along * outward[k]);
-            // Settled: a move would not turn p − s by more than its rounding.
-            if dot(tangent, tangent) <= SETTLED * SETTLED * dot(w, w) {
-                break;
-            }
-            let Some(moved) = project([0, 1, 2].map(|k| s[k] + tangent[k]))? else {
-                return from_mesh;
-            };
-            (s, foot) = moved;
-        }
-        let aligned = angle(sub(p, s), unit(foot.gradient).map(|c| -c)) < ALIGNED;
-        if aligned { Ok(Some(sub(p, s))) } else { from_mesh }
+        Ok(Some(match foot::foot(surface, p, q, hollow.reach)? {
+            Some(s) => sub(p, s),
+            None => sub(p, q),
+        }))
     }
 }
-
-/// Newton's steps projecting a point onto a shell's solid's surface, after each move too:
-/// with [`MOVES`], on `tests/hermite_shell.rs`'s cylinder, of radius 5 hollowed to 1 at a
-/// voxel of 0.25, the normal came within 3.65e-8 rad of the exact one (2026-11-10,
-/// ADR-0036, amended).
-const PROJECTIONS: usize = 4;
-/// The most moves along the surface towards a point's foot, each followed by
-/// [`PROJECTIONS`] steps.
-const MOVES: usize = 20;
-/// How near the surface's normal at a foot the direction from it to the point must lie for
-/// the foot to be taken.
-const ALIGNED: f64 = 1e-6;
-/// The moves stop once the next would move the foot by less than this part of its distance
-/// from the point.
-const SETTLED: f64 = 1e-12;
 
 /// The steps of the central differences giving a numerical field's gradient, in voxels, the
 /// second where the first's points the wrong way: measured on a plate and a scroll, the first

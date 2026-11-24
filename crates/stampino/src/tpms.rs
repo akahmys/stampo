@@ -23,6 +23,7 @@ use stampino_param::{NodeId, TpmsKind, Unit};
 
 use crate::csg;
 use crate::error::EvalError;
+use crate::foot;
 use crate::layers::{
     self, Edit, LEAF_EDGE, Layers, Sources, Tag, apply, region_origin, sampled, to_f32,
 };
@@ -38,12 +39,6 @@ use crate::{Face, Sdf};
 /// all three surfaces (`spikes/q10-tpms`), a bound on Schwarz P alone. It sets no region's
 /// class, so it need not be one.
 const SCALE: f64 = 1.732_050_807_568_877_2;
-
-/// The moves [`Sheet::foot`] may take.
-const FOOT_STEPS: u32 = 200;
-
-/// The move, as a fraction of the period, below which [`Sheet::foot`] has converged.
-const FOOT_STEP: f64 = 1e-12;
 
 /// A sheet's parameters, as its graph's values came to.
 #[derive(Clone, Copy)]
@@ -85,32 +80,12 @@ impl Sheet {
         g.map(|c| c * k)
     }
 
-    /// The point of the surface f = 0 nearest `p`, unturned, found from `start` near it, by
-    /// projecting onto the surface along ∇f and moving half the way along it towards the
-    /// point whose normal passes through `p`, until a move is below [`FOOT_STEP`] of the
-    /// period; none if that takes more than [`FOOT_STEPS`] moves or ∇f vanishes.
+    /// The point of the surface f = 0 nearest `p`, unturned, found from `start` near it by
+    /// [`foot::foot`], its stop a part of the period; none where it finds none.
     fn foot(&self, p: [f64; 3], start: [f64; 3]) -> Option<[f64; 3]> {
-        let mut x = start;
-        for _ in 0..FOOT_STEPS {
-            for _ in 0..4 {
-                let (f, g) = (self.field(x), self.gradient(x));
-                let gg: f64 = g.iter().map(|c| c * c).sum();
-                (gg > 0.0).then_some(())?;
-                x = [0, 1, 2].map(|k| x[k] - f * g[k] / gg);
-            }
-            let g = self.gradient(x);
-            let length = g.iter().map(|c| c * c).sum::<f64>().sqrt();
-            (length > 0.0).then_some(())?;
-            let n = g.map(|c| c / length);
-            let away = [0, 1, 2].map(|k| p[k] - x[k]);
-            let along: f64 = (0..3).map(|k| away[k] * n[k]).sum();
-            let step = [0, 1, 2].map(|k| 0.5 * (away[k] - along * n[k]));
-            x = [0, 1, 2].map(|k| x[k] + step[k]);
-            if step.iter().all(|s| s.abs() < FOOT_STEP * self.period) {
-                return Some(x);
-            }
-        }
-        None
+        let surface =
+            |x| Ok::<_, std::convert::Infallible>(Some((self.field(x), self.gradient(x))));
+        foot::foot(surface, p, start, self.period).unwrap_or_else(|never| match never {})
     }
 
     /// How far past a solid's regions the box of g's leaves reaches: the band, half the
