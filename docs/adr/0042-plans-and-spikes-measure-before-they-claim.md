@@ -1,7 +1,7 @@
 # ADR-0042: Plans and spikes measure before they claim
 
 - **Status**: Accepted
-- **Date**: 2026-11-20, rewritten 2026-11-22 and 2026-11-23
+- **Date**: 2026-11-20, rewritten 2026-11-22, 2026-11-23 and 2026-11-25
 
 ## Context
 
@@ -107,7 +107,13 @@ refused a narrowed t* at a flat minimum's rounding (both the second retrospectiv
 and the failures it leaves are counted before the rule decides (S1): Q25 counted a shell's
 differences straddling as `wall` against `dual`'s terms, one mechanism, and left 30 of
 the thin blade's crossings unexplained until a wider measure, the shell's field against
-its solid's, was run again (the retrospective of 2026-11-23, the owner deciding).
+its solid's, was run again (the retrospective of 2026-11-23, the owner deciding). A spike
+to make something faster is first placed by a whole run's profile, and its rule bounds the
+time's growth between sizes ten times apart (S1): Q28's rule asked a row of 1000 shapes
+to be twice as fast, and B1 passed it at three times while a row of 10 000 still took
+1248.848 s, each point set against every shape; a profile taken only after the owner asked
+twice for a fundamental fix found the named mesh on one thread and each point's work
+growing with the shapes' number (the retrospective of 2026-11-25, the owner deciding).
 
 **Finding out** (PLANNING.md §6): a result of nothing states its range and marks an
 unshown reason unverified (item 4), nine blades having stood for 54 thickenings
