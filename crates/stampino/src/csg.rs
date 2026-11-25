@@ -16,7 +16,7 @@ use brodo::tree::TileLevel;
 use stampino_param::{BlendOperation, Graph, Joined};
 
 use crate::error::EvalError;
-use crate::layers::{Edit, Layers, Sources, region_values, to_f32};
+use crate::layers::{Edit, Layers, Sources, region_values, set_tiles, to_f32};
 use crate::scalar::Scalar;
 
 /// A boolean: how a voxel's value comes from its two operands', and whether it takes the
@@ -214,14 +214,13 @@ fn join_sources(
         }
         Ok(())
     })?;
-    let tiles: Vec<_> = a_sources.topology().tile_numbers().collect();
-    for n in tiles {
-        let (_, o) = a_sources.topology().tile(n)?;
-        if boolean.takes_other(a.value_at(o)?, b.value_at(o)?) {
-            a_sources.set_tile(n, b_sources.value_at(o)?)?;
-        }
-    }
-    Ok(())
+    set_tiles(a_sources, |o, source| {
+        Ok(if boolean.takes_other(a.value_at(o)?, b.value_at(o)?) {
+            b_sources.value_at(o)?
+        } else {
+            source
+        })
+    })
 }
 
 /// At every voxel of `a`, its value and `b`'s joined by `boolean`.
@@ -244,13 +243,7 @@ fn join_values(a: &mut Grid<f32>, b: &Grid<f32>, boolean: Boolean) -> Result<(),
         }
         Ok(())
     })?;
-    let tiles: Vec<_> = a.topology().tile_numbers().collect();
-    for n in tiles {
-        let (_, o) = a.topology().tile(n)?;
-        let value = boolean.value(a.field().tile(a.topology(), n)?, b.value_at(o)?, band);
-        a.set_tile(n, value)?;
-    }
-    Ok(())
+    set_tiles(a, |o, value| Ok(boolean.value(value, b.value_at(o)?, band)))
 }
 
 /// The edits that take `b` out of `a`: a tile of `a` split where `b` has a leaf, and left to

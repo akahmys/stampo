@@ -20,7 +20,7 @@ use stampino_param::Requirement;
 
 use crate::Sdf;
 use crate::error::EvalError;
-use crate::layers::{Edit, LEAF_EDGE, apply, origins, region_origin, sampled, to_f32};
+use crate::layers::{Edit, Fate, LEAF_EDGE, apply, fate, origins, region_origin, sampled, to_f32};
 use crate::mesh::{Mesh, surface_nets, world};
 use crate::vector::{along, dot, sub};
 
@@ -76,7 +76,7 @@ fn shift(sdf: &Sdf, distance: f64, max_regions: u64, within: Band) -> Result<Sdf
             let d = if within == Band::Kept && before.abs() < band {
                 before
             } else {
-                let unsigned = nearest.distance(world(meta, v.map(f64::from)), reach);
+                let unsigned = nearest.distance(world(&meta.transform, v.map(f64::from)), reach);
                 if before < 0.0 { -unsigned } else { unsigned }
             };
             *value = sampled(d - distance, band)?;
@@ -197,18 +197,14 @@ fn prune(grid: &mut brodo::grid::Grid<f32>, band: f64) -> Result<(), EvalError> 
     let t = grid.topology();
     let (mut edits, mut tiles) = (Vec::new(), Vec::new());
     for n in t.leaf_numbers() {
-        let values = grid.field().leaf(t, n)?;
-        if values.iter().any(|v| f64::from(*v).abs() < band) {
-            continue;
-        }
         let o = t.leaf_origin(n)?;
-        let inside = values.iter().all(|v| *v < 0.0);
-        let outside = values.iter().all(|v| *v > 0.0);
-        if inside {
-            edits.push(Edit::Deactivate(o));
-            tiles.push(o);
-        } else if outside {
-            edits.push(Edit::Deactivate(o));
+        match fate(grid.field().leaf(t, n)?, |v| f64::from(v).abs() < band) {
+            Fate::Leaf => {}
+            Fate::Tile => {
+                edits.push(Edit::Deactivate(o));
+                tiles.push(o);
+            }
+            Fate::Background => edits.push(Edit::Deactivate(o)),
         }
     }
     let adds: Vec<Edit> = tiles.iter().map(|o| Edit::AddTile(*o)).collect();

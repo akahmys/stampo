@@ -13,28 +13,27 @@
 //! The mesh is kept, as a [`SheetField`], where Hermite data is asked for: the sheet's
 //! value at any point is the same distance, and its normal the surface's own (ADR-0020).
 
-use std::collections::BTreeMap;
 use std::f64::consts::TAU;
 
 use brodo::grid::Grid;
 use brodo::topology::Topology;
 use brodo::tree::Coord;
-use stampino_param::{NodeId, TpmsKind, Unit};
+use stampino_param::{NodeId, TpmsKind};
 
+use crate::Face;
 use crate::csg;
 use crate::error::EvalError;
 use crate::foot;
 use crate::layers::{
     self, Edit, LEAF_EDGE, Layers, Sources, Tag, apply, region_origin, sampled, to_f32,
 };
-use crate::mesh::surface_nets;
+use crate::mesh::grid_mesh;
 use crate::offset::Nearest;
 use crate::raster::Bounds;
 use crate::scalar::Dual;
 use crate::settings::Settings;
 use crate::transform::Rotation;
 use crate::vector::{SQRT_3, sub};
-use crate::{Face, Sdf};
 
 /// √3, by which g is scaled below f's change: the largest |∇f|/k sampled over a period on
 /// all three surfaces (`spikes/q10-tpms`), a bound on Schwarz P alone. It sets no region's
@@ -125,7 +124,7 @@ pub(crate) fn cut(
     };
     let (band, rotation) = (settings.band_width(), Rotation::about_z(angle));
     let g = mid_surface(node, &origins, sheet, rotation, settings)?;
-    let mesh = surface_nets(&g)?;
+    let mesh = grid_mesh(&g, &settings.voxel_to_world())?;
     let (half, reach) = (0.5 * sheet.thickness, band + 0.5 * sheet.thickness);
     // Cubes of half the reach, which set the search's speed and no value: of eight voxels,
     // two, one, the reach and half of it, the fastest across five sheets (ADR-0033).
@@ -204,14 +203,14 @@ fn regions_of(t: &Topology) -> Result<Option<Vec<Coord>>, EvalError> {
 }
 
 /// g turned by `rotation`, rasterized with a leaf at every leaf-sized region of the box of
-/// `origins`' regions grown by the sheet's margin, as an SDF to mesh.
+/// `origins`' regions grown by the sheet's margin, a grid to mesh.
 fn mid_surface(
     node: NodeId,
     origins: &[Coord],
     sheet: Sheet,
     rotation: Rotation,
     settings: &Settings,
-) -> Result<Sdf, EvalError> {
+) -> Result<Grid<f32>, EvalError> {
     let (h, band) = (settings.voxel_size(), settings.band_width());
     let steps = (sheet.margin(settings) / (LEAF_EDGE as f64 * h)).ceil();
     #[expect(clippy::cast_possible_truncation, reason = "a margin of a few leaves")]
@@ -223,11 +222,14 @@ fn mid_surface(
             hi[axis] = hi[axis].max(i64::from(o[axis]) + grow);
         }
     }
+    // Each origin is a leaf's, and so is `grow`: the regions are those of leaf-sized steps.
+    let [lo, hi] = [lo, hi].map(|c| c.map(|c| c.div_euclid(LEAF_EDGE)));
     let mut edits = Vec::new();
-    for z in (lo[2]..=hi[2]).step_by(8) {
-        for y in (lo[1]..=hi[1]).step_by(8) {
-            for x in (lo[0]..=hi[0]).step_by(8) {
-                let origin = region_origin([x, y, z]).ok_or(EvalError::OutOfRange { node })?;
+    for z in lo[2]..=hi[2] {
+        for y in lo[1]..=hi[1] {
+            for x in lo[0]..=hi[0] {
+                let o = [x, y, z].map(|r| r * LEAF_EDGE);
+                let origin = region_origin(o).ok_or(EvalError::OutOfRange { node })?;
                 edits.push(Edit::Activate(origin));
             }
         }
@@ -242,8 +244,7 @@ fn mid_surface(
         }
         Ok(())
     })?;
-    // An inner grid, meshed and dropped: its unit is never read.
-    Ok(Sdf { grid, meta: settings.meta(Unit::Metre, BTreeMap::new())?, hermite: None })
+    Ok(grid)
 }
 
 /// The box of g's leaves for a solid within `body`, the turned box of the shapes it

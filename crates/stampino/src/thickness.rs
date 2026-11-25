@@ -48,7 +48,7 @@ pub fn thin_walls(sdf: &Sdf, min_thickness: f64) -> Result<Vec<[f64; 3]>, EvalEr
                 deepest &= depth(step(v, offset)?)? <= d;
             }
             if deepest {
-                thin.push(world(&sdf.meta, v.map(f64::from)));
+                thin.push(world(&sdf.meta.transform, v.map(f64::from)));
             }
         }
     }

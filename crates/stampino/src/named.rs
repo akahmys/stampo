@@ -186,7 +186,7 @@ pub fn named_mesh(
         None => None,
     };
     let sdf = Sdf { grid, meta, hermite };
-    let (mesh, edges) = nets(&sdf, true)?;
+    let (mesh, edges) = nets(&sdf.grid, &sdf.meta.transform, true)?;
     let h = settings.voxel_size();
     // Each leaf's edges named in parallel and joined in leaf order, so that the names and
     // the first error, the lowest leaf's, are those of a walk of the edges in turn.
@@ -286,7 +286,7 @@ mod tests {
             let root = graph.add(Node::Cylinder(Cylinder::new(R, Z.0, Z.1)))?;
             let settings = Settings::new(h, Settings::DEFAULT_BAND)?;
             let (sdf, named) = named_mesh(&graph, root, &settings)?;
-            let (_, edges) = nets(&sdf, true)?;
+            let (_, edges) = nets(&sdf.grid, &sdf.meta.transform, true)?;
             let edges: Vec<_> = edges.into_iter().flatten().collect();
             assert_eq!(named.faces.len(), 2 * edges.len(), "h {h}: two triangles a quad");
             let mut faces = named.faces.iter();

@@ -13,7 +13,7 @@
 use std::collections::BTreeMap;
 
 use brodo::accessor::ValueAccessor;
-use brodo::meta::GridMeta;
+use brodo::grid::Grid;
 use brodo::tree::Coord;
 
 use crate::Sdf;
@@ -55,19 +55,33 @@ const EDGES: [(usize, usize); 12] = [
 /// brodo's errors from reading the grid; [`EvalError::MeshTooLarge`] if the vertices
 /// outgrow `u32` indices or a cell lies past brodo's coordinates.
 pub fn surface_nets(sdf: &Sdf) -> Result<Mesh, EvalError> {
-    Ok(nets(sdf, false)?.0)
+    grid_mesh(&sdf.grid, &sdf.meta.transform)
+}
+
+/// The zero set of `grid` as [`surface_nets`] makes it, `transform` taking voxel indices to
+/// world coordinates as `GridMeta::transform` does: for a grid that is no [`Sdf`].
+pub(crate) fn grid_mesh(grid: &Grid<f32>, transform: &Transform) -> Result<Mesh, EvalError> {
+    Ok(nets(grid, transform, false)?.0)
 }
 
 /// A quad's edge: its lower voxel, its axis, and whether that voxel is inside.
 pub(crate) type QuadEdge = (Coord, usize, bool);
 
-/// The mesh of `sdf` as [`surface_nets`] makes it, and if `keep` is asked, the edge each
+/// The rows of an affine map from voxel indices to world coordinates, as
+/// `GridMeta::transform`.
+pub(crate) type Transform = [[f64; 4]; 3];
+
+/// The mesh of `grid` as [`surface_nets`] makes it, and if `keep` is asked, the edge each
 /// quad is made from, in the order of the quads, a list for each leaf in leaf order.
-pub(crate) fn nets(sdf: &Sdf, keep: bool) -> Result<(Mesh, Vec<Vec<QuadEdge>>), EvalError> {
-    let t = sdf.grid.topology();
-    let values = ValueAccessor::new(t, sdf.grid.field())?;
+pub(crate) fn nets(
+    grid: &Grid<f32>,
+    transform: &Transform,
+    keep: bool,
+) -> Result<(Mesh, Vec<Vec<QuadEdge>>), EvalError> {
+    let t = grid.topology();
+    let values = ValueAccessor::new(t, grid.field())?;
     let (cells, mesh, edges) = (BTreeMap::new(), Mesh::default(), Vec::new());
-    let mut nets = Nets { sdf, values, cells, mesh, edges, keep };
+    let mut nets = Nets { transform, values, cells, mesh, edges, keep };
     let mut leaves = Vec::new();
     for n in t.leaf_numbers() {
         for v in t.leaf_voxels(n)? {
@@ -85,7 +99,7 @@ pub(crate) fn nets(sdf: &Sdf, keep: bool) -> Result<(Mesh, Vec<Vec<QuadEdge>>), 
 /// The mesh as it is built, the vertex of each cell already met, and the quads' edges if
 /// they are kept.
 struct Nets<'a> {
-    sdf: &'a Sdf,
+    transform: &'a Transform,
     values: ValueAccessor<'a, f32>,
     cells: BTreeMap<Coord, u32>,
     mesh: Mesh,
@@ -151,7 +165,7 @@ impl Nets<'_> {
         let n = f64::from(crossings.max(1));
         let index: [f64; 3] = [0, 1, 2].map(|k| f64::from(cell[k]) + sum[k] / n);
         let next = u32::try_from(self.mesh.vertices.len()).map_err(|_| EvalError::MeshTooLarge)?;
-        self.mesh.vertices.push(world(&self.sdf.meta, index));
+        self.mesh.vertices.push(world(self.transform, index));
         self.cells.insert(cell, next);
         Ok(next)
     }
@@ -174,7 +188,7 @@ pub(crate) fn step(v: Coord, offset: Coord) -> Result<Coord, EvalError> {
 /// A point in voxel indices, voxel `i`'s sample at `i`, in world coordinates: the image of
 /// the point moved by ½ under the grid's transform, which takes a voxel's corner (brodo's
 /// SDF convention).
-pub(crate) fn world(meta: &GridMeta, index: [f64; 3]) -> [f64; 3] {
+pub(crate) fn world(transform: &Transform, index: [f64; 3]) -> [f64; 3] {
     let [x, y, z] = index.map(|i| i + 0.5);
-    meta.transform.map(|[a, b, c, t]| a * x + b * y + c * z + t)
+    transform.map(|[a, b, c, t]| a * x + b * y + c * z + t)
 }

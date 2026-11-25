@@ -14,7 +14,7 @@ use stampino_param::{Graph, Node, NodeId};
 
 use crate::error::EvalError;
 use crate::instance::{Place, Placements, uses};
-use crate::layers::{Edit, Fate, Layers, Sources, fate, to_f32};
+use crate::layers::{Edit, Fate, Layers, Sources, fate, set_tiles, to_f32};
 use crate::settings::Settings;
 
 /// `settings` with the band `root`'s blends need: its own, or ⌈r·s/h⌉ for the widest blend
@@ -93,10 +93,7 @@ pub(crate) fn narrowed(wide: &Layers, settings: &Settings) -> Result<Layers, Eva
         }
         Ok(())
     })?;
-    let inside: Vec<_> = out.sdf.topology().tile_numbers().collect();
-    for n in inside {
-        out.sdf.set_tile(n, -band)?;
-    }
+    set_tiles(&mut out.sdf, |_, _| Ok(-band))?;
     if let (Sources::On(narrow), Sources::On(kept)) = (&mut out.sources, &wide.sources) {
         copy_sources(narrow, kept)?;
     }
@@ -111,13 +108,7 @@ fn copy_sources(narrow: &mut Grid<u32>, kept: &Grid<u32>) -> Result<(), EvalErro
         }
         Ok(())
     })?;
-    let numbers: Vec<_> = narrow.topology().tile_numbers().collect();
-    for n in numbers {
-        let (_, o) = narrow.topology().tile(n)?;
-        let source = kept.value_at(o)?;
-        narrow.set_tile(n, source)?;
-    }
-    Ok(())
+    set_tiles(narrow, |o, _| Ok(kept.value_at(o)?))
 }
 
 #[cfg(test)]
@@ -151,7 +142,8 @@ mod tests {
         let narrow = Settings::new(0.5, 3)?;
         let wide = Settings::new(0.5, 9)?;
         let direct = layers(&graph, root, &narrow, true, None)?.0;
-        let made = narrowed(&layers(&graph, root, &wide, true, None)?.0, &narrow)?;
+        let evaluated = layers(&graph, root, &wide, true, None)?.0;
+        let made = narrowed(&evaluated, &narrow)?;
         let (Sources::On(want), Sources::On(got)) = (&direct.sources, &made.sources) else {
             return Err("no sources".into());
         };
@@ -178,6 +170,16 @@ mod tests {
         assert!(inside > 0 && outside > 0 && within > 0, "{inside} {outside} {within}");
         kept_leaves_reach_the_band(&made.sdf)?;
         assert!(made.sdf.topology().tile_count() > 0, "no tile");
+        // Deep inside, which operand decides depends on the band, the values clamped to it
+        // tying: a tile's source is the wide band's at its origin, not the narrow's.
+        let Sources::On(kept) = &evaluated.sources else { return Err("no sources".into()) };
+        let t = got.topology();
+        for n in t.tile_numbers() {
+            let o = t.tile(n)?.1;
+            let source = kept.value_at(o)?;
+            assert!(source > 0, "{o:?}: no source to keep");
+            assert_eq!(got.value_at(o)?, source, "{o:?}: a tile's source");
+        }
         Ok(())
     }
 

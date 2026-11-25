@@ -15,12 +15,11 @@ use brodo::accessor::ValueAccessor;
 use brodo::grid::Grid;
 use brodo::topology::{Location, Topology};
 
-use crate::Sdf;
 use crate::error::EvalError;
 use crate::layers::{
     Edit, Fate, LEAF_EDGE, LEAF_VOXELS, Layers, Sources, Tag, fate, sampled, to_f32,
 };
-use crate::mesh::{surface_nets, world};
+use crate::mesh::{grid_mesh, world};
 use crate::offset::{Nearest, grown};
 use crate::scalar::{Dual, Scalar};
 use crate::settings::Settings;
@@ -41,21 +40,17 @@ pub(crate) fn hollow(
     tag: Tag,
 ) -> Result<(Layers, Hollow), EvalError> {
     let Layers { sdf: grid, sources } = solid;
-    // An inner grid, meshed and dropped: its unit is never read.
-    let sdf = Sdf {
-        grid,
-        meta: settings.meta(stampino_param::Unit::Metre, BTreeMap::new())?,
-        hermite: None,
-    };
+    let transform = settings.voxel_to_world();
     let band = settings.band_width();
     let reach = thickness + band;
-    let edits = cavity(sdf.grid.topology(), reach, settings)?;
-    let nearest = Nearest::new(surface_nets(&sdf)?, LEAF_EDGE as f64 * settings.voxel_size());
+    let edits = cavity(grid.topology(), reach, settings)?;
+    let nearest =
+        Nearest::new(grid_mesh(&grid, &transform)?, LEAF_EDGE as f64 * settings.voxel_size());
     let hollow = Hollow { nearest, reach, thickness };
-    let solid = &sdf.grid;
+    let solid = &grid;
     // The wall at the corner of voxel `v`, from the solid's value there, `phi`.
     let wall =
-        |phi: f32, v: [i32; 3]| hollow.wall(f64::from(phi), world(&sdf.meta, v.map(f64::from)));
+        |phi: f32, v: [i32; 3]| hollow.wall(f64::from(phi), world(&transform, v.map(f64::from)));
     let mut out = Layers { sdf: solid.clone(), sources: sources.clone() };
     out.edit(&edits)?;
     // Each leaf's voxels the inner surface decides, by its origin, found as its values are,

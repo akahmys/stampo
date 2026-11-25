@@ -16,19 +16,34 @@ use brodo::tree::{Coord, TileLevel};
 
 use crate::error::EvalError;
 
-/// The number of voxels in a leaf.
-pub(crate) const LEAF_VOXELS: usize = 512;
+pub(crate) use brodo::field::LEAF_VOXELS;
 
-/// A leaf's edge, in voxels.
+/// A leaf's edge, in voxels: brodo's `TileLevel::Lower.edge()`, which is no `const`.
 pub(crate) const LEAF_EDGE: i64 = 8;
 
 /// A leaf-sized region's origin, if all of its voxels lie in brodo's coordinates.
 pub(crate) fn region_origin(o: [i64; 3]) -> Option<Coord> {
     let mut out = [0; 3];
     for (c, o) in out.iter_mut().zip(o) {
-        *c = i32::try_from(o).ok().filter(|c| c.checked_add(7).is_some())?;
+        *c = i32::try_from(o)
+            .ok()
+            .filter(|c| i64::from(*c) + LEAF_EDGE - 1 <= i64::from(i32::MAX))?;
     }
     Some(out)
+}
+
+/// Each tile of `grid` set to what `value` gives from its origin and its value.
+pub(crate) fn set_tiles<T: Value>(
+    grid: &mut Grid<T>,
+    value: impl Fn(Coord, T) -> Result<T, EvalError>,
+) -> Result<(), EvalError> {
+    let tiles: Vec<_> = grid.topology().tile_numbers().collect();
+    for n in tiles {
+        let (_, o) = grid.topology().tile(n)?;
+        let new = value(o, grid.field().tile(grid.topology(), n)?)?;
+        grid.set_tile(n, new)?;
+    }
+    Ok(())
 }
 
 /// The origins of a topology's leaves, then of its tiles, each in its numbering's order.
@@ -228,11 +243,54 @@ mod tests {
         Transform, Union, Unit,
     };
 
-    use super::{Sources, sampled};
+    use brodo::grid::Grid;
+    use brodo::tree::TileLevel;
+
+    use super::{
+        Edit, LEAF_EDGE, LEAF_VOXELS, Layers, Sources, Tag, region_origin, sampled, set_tiles,
+    };
     use crate::error::EvalError;
     use crate::settings::Settings;
 
     type BoxError = Box<dyn std::error::Error + Send + Sync>;
+
+    /// A leaf's edge is brodo's, and its voxels its cube.
+    #[test]
+    fn a_leaf_s_edge_is_brodo_s() {
+        assert_eq!(LEAF_EDGE, i64::from(TileLevel::Lower.edge()), "brodo's lower tile's edge");
+        assert_eq!(usize::try_from(LEAF_EDGE.pow(3)).ok(), Some(LEAF_VOXELS), "the cube");
+    }
+
+    /// A region is held only if its last voxel is: i32::MAX − 7 is the last origin along
+    /// an axis.
+    #[test]
+    fn a_region_is_held_only_to_brodo_s_last_voxel() {
+        let last = i64::from(i32::MAX) - 7;
+        let held = region_origin([last, 0, -8]);
+        assert_eq!(held, Some([i32::MAX - 7, 0, -8]), "the last origin");
+        assert_eq!(region_origin([0, last + 1, 0]), None, "one past the last");
+        assert_eq!(region_origin([0, 0, i64::from(i32::MIN) - 8]), None, "below the first");
+    }
+
+    /// Each tile is given what its origin and value give, the leaves left: worked out by
+    /// hand on three tiles beside a leaf.
+    #[test]
+    fn each_tile_is_set_from_its_origin_and_value() -> Result<(), BoxError> {
+        let mut layers = Layers::new(1.0, Tag::Off)?;
+        let tiles = [[0, 0, 0], [8, 0, 0], [0, 16, -8]];
+        let mut edits: Vec<Edit> = tiles.iter().map(|o| Edit::AddTile(*o)).collect();
+        edits.push(Edit::Activate([16, 0, 0]));
+        layers.edit(&edits)?;
+        let mut grid: Grid<f32> = layers.sdf;
+        set_tiles(&mut grid, |_, _| Ok(-2.0))?;
+        let sum = |o: [i32; 3]| f32::from(u8::try_from(o[0] + o[1] - o[2]).unwrap_or(u8::MAX));
+        set_tiles(&mut grid, |o, v| Ok(v + 0.5 * sum(o)))?;
+        let got = tiles.map(|o| grid.value_at(o).ok().map(f32::to_bits));
+        let want = [-2.0_f32, 2.0, 10.0].map(|v| Some(v.to_bits()));
+        assert_eq!(got, want, "−2 + (x + y − z)/2");
+        assert_eq!(grid.value_at([16, 0, 0])?.to_bits(), 1.0_f32.to_bits(), "the leaf is left");
+        Ok(())
+    }
 
     /// The SDF and its sources hold one topology, leaf for leaf and tile for tile, through
     /// rasterizing, a union, a difference, a blend's band widened and narrowed, a shell's

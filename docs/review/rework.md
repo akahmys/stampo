@@ -200,17 +200,20 @@ from the unit is open: a spike first.
   again by any search. A box's hull was gathered at the retrospective after R1. A voxel's
   place in space was left: `Settings` while evaluating and a grid's `meta` once read are
   two inputs, not one purpose served twice.
-- **Constants:** `LEAF_VOXELS` and `LEAF_EDGE` beside brodo's (`layers.rs` 20–23).
+- **Done (R8b, 2026-11-26):** a grid's shared operations. `LEAF_VOXELS` is brodo's;
+  `LEAF_EDGE` stays, brodo's `TileLevel::Lower.edge()` being no `const`, a test holding
+  them equal, and two literals found by `git grep -nwE "512|8|7"` over
+  `crates/stampino/src/*.rs` go through it (`region_origin`'s 7, `tpms.rs`'s
+  `step_by(8)`). A leaf's fate: three of the four already called `layers::fate`, and
+  `offset.rs`'s `prune` does now. Each tile set: the six of `git grep -nE
+  "tile_numbers\(\)"`'s 15 lines that set every tile of a grid go through
+  `layers::set_tiles`. An inner grid is meshed by `mesh::grid_mesh` with a transform, no
+  `Sdf` dressed; `nets` and `world` take the transform. The eighteen fixtures' digests
+  are unchanged. A leaf's flags keep their `Mutex<BTreeMap>`: brodo has no update writing
+  two fields at once, `par_reduce` only reads, and a second pass would search the mesh
+  twice; the map is keyed by origin, so its result does not depend on the threads.
 - **Sources on or off** are said by three enums: `Tag`, `Kept` and `Sources`
   (`layers.rs` 108–152). `lib.rs` has a second `Kept`.
-- **A leaf's fate** is written out four times: `layers::fate`; `offset.rs` `prune`
-  196–224; `shell.rs` `prune` 175–216; `band.rs` 75–85.
-- **"Each tile set to a value"** is written out six times: `raster.rs`, `fill`,
-  `band.rs` (twice), `csg.rs` (twice).
-- **An inner grid** is dressed as an `Sdf` in metres "never read", to call
-  `surface_nets` (`shell.rs` 45–49, `tpms.rs` 244–245).
-- **A leaf's flags** are carried out of `par_update_leaves` through a `Mutex<BTreeMap>`
-  (`shell.rs` 63–76), where `par_reduce` joins in order.
 - **A shell's wall** is written for `f64` and for duals apart (`shell.rs` 142–169).
 - **A face count** is stated before the B-rep is built and checked after
   (`stampino-brep` `lib.rs` 328–330, 347–412).

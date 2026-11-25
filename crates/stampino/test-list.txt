@@ -4,7 +4,10 @@ lib stampino curve::tests::a_circle_s_points_lie_on_it
 lib stampino curve::tests::a_curve_whose_parts_do_not_fit_is_refused
 lib stampino curve::tests::a_polyline_passes_through_its_points_and_straight_between
 lib stampino curve::tests::a_span_found_by_halving_is_the_one_walked_to
+lib stampino layers::tests::a_leaf_s_edge_is_brodo_s
+lib stampino layers::tests::a_region_is_held_only_to_brodo_s_last_voxel
 lib stampino layers::tests::a_value_not_finite_is_refused
+lib stampino layers::tests::each_tile_is_set_from_its_origin_and_value
 lib stampino layers::tests::the_sources_hold_the_sdf_s_topology
 lib stampino named::tests::each_quad_is_named_by_its_edge_s_crossing
 lib stampino point::tests::blends_match_the_grid
