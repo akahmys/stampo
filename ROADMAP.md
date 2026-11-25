@@ -9,12 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q28's fix, R1 (2026-11-25, ADR-0020): the point field taken from the root
-  down, each step left out whose reach does not hold the point, nested unions opened and a
-  union's parts found by a tree of their reaches (`reach.rs`), its lists a caller's; every
-  output the same bits, a row of 1000 cubes' named mesh 0.835 to 0.849 s against `HEAD`'s
-  41.528 to 42.865 s, M1's impeller's Hermite data no slower. Next, the named mesh's edges
-  in parallel, its plan first.
+- **Done**: the named mesh's edges in parallel (2026-11-25): each leaf's edges named on
+  brodo's threads and joined in leaf order (`par_reduce`), the same faces and names at 1, 2
+  and 8 threads; M1's impeller's named mesh at 1 took 19.3 s against 64.9 s, a row of
+  10 000 cubes' 4.641 s against 9.588 s, held 1.52 GB against 1.39 GB (`out/named-par`,
+  one run each). Next, the rework of the whole code, its plan first.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -101,7 +100,11 @@ History is in git.
   - Hermite data's work at a crossing, unchanged by its parallel walk: the field evaluated
     at each step of the bisection, the steps whose reach holds the point (ADR-0020,
     amended 2026-11-25), a shell's nearest triangle searched at each (ADR-0024, amended
-    2026-11-17 and 2026-11-18). A named mesh's work at a quad is the same, serial.
+    2026-11-17 and 2026-11-18). A named mesh's work at a quad is the same, its leaves in
+    parallel.
+  - Errors built where no error is returned: `ok_or(EvalError::InvalidCurve)` and its kind
+    build and drop one at each call; of a profile of M1's impeller's named mesh in the dev
+    profile, 10 007 of 29 048 samples dropped an `EvalError` (2026-11-25), for the rework.
   - A field changing more than the band over √3/2 times as fast as the distance, 3.46 at a
     band of 3, may give a tile's neighbouring corner the other sign, by the bound worked
     out, which brodo's Hermite rule 9 refuses: none built; H4's three changed no sign.
@@ -128,7 +131,7 @@ History is in git.
     that differs, so the test asserts it where its magnitude lies within the band.
   - A planned break, a tree's parts with no reach not read, could not fail: no step a
     union takes lacks a reach; it was not run. One break first failed to build.
-- **Units since the last retrospective**: 1 (at most 5)
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 

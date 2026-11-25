@@ -8,6 +8,7 @@
 //!   blend's `blend<node>:fillet` and the shell's `shell<node>:inner` among them.
 //! - **The faces' meshes** hold every triangle once, each triangle's corners those of the
 //!   whole mesh, and write as STL of 84 + 50 bytes a triangle.
+//! - **The faces and names** are the same whatever the thread count.
 
 use std::collections::BTreeSet;
 use std::error::Error;
@@ -162,5 +163,46 @@ fn a_path_past_the_most_bytes_is_refused() -> Result<(), BoxError> {
     let at = faces_at(&graph, root, &settings(false)?, &[[5.0, 5.0, 10.0]]).err();
     assert!(at.as_ref().is_some_and(refused), "faces at points: {at:?}");
     evaluate(&graph, root, &settings(false)?)?;
+    Ok(())
+}
+
+/// A named mesh's faces, a face's number for each triangle, and their names.
+type Faces = (Vec<u32>, Vec<String>);
+
+/// The named meshes of the round union, the shell, and a union of a cylinder with five
+/// cubes turned about it, made in a pool of `threads` threads: each one's faces and names,
+/// each mesh over 16 leaves or more.
+fn named_in(threads: usize) -> Result<Vec<Faces>, BoxError> {
+    let pool = rayon::ThreadPoolBuilder::new().num_threads(threads).build()?;
+    pool.install(|| -> Result<_, BoxError> {
+        let mut graph = Graph::new(Unit::Millimetre);
+        let cylinder = graph.add(Node::Cylinder(stampino_param::Cylinder::new(3.1, 0.1, 6.1)))?;
+        let pin = cuboid(&mut graph, [1.1, 1.1, 3.1])?;
+        let pin = graph.add(Node::Transform(Transform::new(pin).moved([3.6, -0.55, 0.1])))?;
+        let pattern =
+            graph.add(Node::CircularPattern(stampino_param::CircularPattern::new(pin, 5)))?;
+        let union = graph.add(Node::Union(stampino_param::Union::new(vec![cylinder, pattern])))?;
+        let mut out = Vec::new();
+        for (graph, root) in [blend()?, shell()?, (graph, union)] {
+            let (sdf, named) = named_mesh(&graph, root, &settings(false)?)?;
+            // Leaves enough for the threads to take them out of order.
+            let leaves = sdf.grid.topology().leaf_numbers().count();
+            assert!(leaves >= 16, "node {root}: {leaves} leaves");
+            out.push((named.faces().to_vec(), named.names().to_vec()));
+        }
+        Ok(out)
+    })
+}
+
+/// A named mesh's faces and names are the same whatever the thread count (TESTING.md §1,
+/// CODING.md Rule 22).
+#[test]
+fn serial_and_parallel_named_meshes_are_the_same() -> Result<(), BoxError> {
+    let serial = named_in(1)?;
+    for threads in [1, 2, 8] {
+        for run in 0..2 {
+            assert!(named_in(threads)? == serial, "{threads} threads, run {run}");
+        }
+    }
     Ok(())
 }

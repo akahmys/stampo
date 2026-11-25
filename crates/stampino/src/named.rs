@@ -8,6 +8,9 @@
 
 use std::collections::BTreeMap;
 
+use brodo::field::LEAF_VOXELS;
+use brodo::parallel::par_reduce;
+use brodo::topology::LeafNumber;
 use stampino_param::{Graph, NodeId};
 
 use crate::error::EvalError;
@@ -182,11 +185,29 @@ pub fn named_mesh(
     let sdf = Sdf { grid, meta, hermite };
     let (mesh, edges) = nets(&sdf, true)?;
     let h = settings.voxel_size();
-    let mut keys = Vec::with_capacity(edges.len());
+    // Each leaf's edges named in parallel and joined in leaf order, so that the names and
+    // the first error, the lowest leaf's, are those of a walk of the edges in turn.
+    let each = |n: LeafNumber, _: &[f32; LEAF_VOXELS]| {
+        let mut walk = Walk::default();
+        let leaf = usize::try_from(n.get()).ok().and_then(|i| edges.get(i));
+        let named: Result<Vec<_>, EvalError> = leaf
+            .into_iter()
+            .flatten()
+            .map(|&(v, axis, inside)| {
+                field.face(&mut walk, settings.centre(v), (axis, h), inside, v)
+            })
+            .collect();
+        named.map(|named| vec![named])
+    };
+    let joined = |a: Result<Vec<_>, EvalError>, b: Result<Vec<_>, EvalError>| {
+        let mut a = a?;
+        a.extend(b?);
+        Ok(a)
+    };
+    let leaves = par_reduce(sdf.grid.topology(), sdf.grid.field(), Ok(Vec::new()), each, joined)??;
+    let mut keys = Vec::with_capacity(edges.iter().map(Vec::len).sum());
     let mut found = BTreeMap::new();
-    let mut walk = Walk::default();
-    for (v, axis, inside) in edges {
-        let (key, name) = field.face(&mut walk, settings.centre(v), (axis, h), inside, v)?;
+    for (key, name) in leaves.into_iter().flatten() {
         found.entry(key).or_insert(name);
         keys.push(key);
     }
@@ -263,6 +284,7 @@ mod tests {
             let settings = Settings::new(h, Settings::DEFAULT_BAND)?;
             let (sdf, named) = named_mesh(&graph, root, &settings)?;
             let (_, edges) = nets(&sdf, true)?;
+            let edges: Vec<_> = edges.into_iter().flatten().collect();
             assert_eq!(named.faces.len(), 2 * edges.len(), "h {h}: two triangles a quad");
             let mut faces = named.faces.iter();
             for (v, axis, _) in edges {

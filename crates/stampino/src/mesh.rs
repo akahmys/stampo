@@ -62,20 +62,24 @@ pub fn surface_nets(sdf: &Sdf) -> Result<Mesh, EvalError> {
 pub(crate) type QuadEdge = (Coord, usize, bool);
 
 /// The mesh of `sdf` as [`surface_nets`] makes it, and if `keep` is asked, the edge each
-/// quad is made from, in the order of the quads.
-pub(crate) fn nets(sdf: &Sdf, keep: bool) -> Result<(Mesh, Vec<QuadEdge>), EvalError> {
+/// quad is made from, in the order of the quads, a list for each leaf in leaf order.
+pub(crate) fn nets(sdf: &Sdf, keep: bool) -> Result<(Mesh, Vec<Vec<QuadEdge>>), EvalError> {
     let t = sdf.grid.topology();
     let values = ValueAccessor::new(t, sdf.grid.field())?;
     let (cells, mesh, edges) = (BTreeMap::new(), Mesh::default(), Vec::new());
     let mut nets = Nets { sdf, values, cells, mesh, edges, keep };
+    let mut leaves = Vec::new();
     for n in t.leaf_numbers() {
         for v in t.leaf_voxels(n)? {
             for axis in 0..3 {
                 nets.edge(v, axis)?;
             }
         }
+        if keep {
+            leaves.push(std::mem::take(&mut nets.edges));
+        }
     }
-    Ok((nets.mesh, nets.edges))
+    Ok((nets.mesh, leaves))
 }
 
 /// The mesh as it is built, the vertex of each cell already met, and the quads' edges if
