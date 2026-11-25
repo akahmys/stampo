@@ -8,7 +8,8 @@ A spec is a JSON list of breaks, each:
      "command": ["cargo", "test", ...], "memory": 6}
 
 `command` is optional; by default the whole workspace's tests run, none stopping the
-others. `memory` is optional, the most resident memory in GB the run may hold, 2 by
+others, as do those of a `cargo test` command given, `--no-fail-fast` added where it lacks
+it. `memory` is optional, the most resident memory in GB the run may hold, 2 by
 default. `fails_by_memory` is optional, `true` for a break that only the memory catches, as
 the gate's 2 GB does (TESTING.md §4): its `expect` is then `{}`, and the run must hold more
 than `memory` (ADR-0022, M2's retrospective). For each break, in order:
@@ -107,6 +108,16 @@ def where(report: str) -> str:
     return (lines[0] if lines else "nothing")[:160]
 
 
+def unstopped(command: list) -> list:
+    """`command`, a `cargo test` given `--no-fail-fast` where it lacks it, so that a test
+    binary failing first does not leave an expected test in a later one unrun (the
+    retrospective after R1: a break's expected test was never run, a library's tests
+    failing before it)."""
+    if command[:2] == ["cargo", "test"] and "--no-fail-fast" not in command:
+        return [*command[:2], "--no-fail-fast", *command[2:]]
+    return command
+
+
 def run(spec: dict) -> list[str]:
     """One break: the problems found, none if it went as expected."""
     expect = spec["expect"]
@@ -118,7 +129,7 @@ def run(spec: dict) -> list[str]:
     if not isinstance(expect, dict) or not all(isinstance(t, str) and t for t in expect.values()):
         return ["`expect` does not map each test to the text its failure must show: "
                 "nothing was run"]
-    command = spec.get("command", DEFAULT)
+    command = unstopped(spec.get("command", DEFAULT))
     whole = OUTPUT in expect
     if whole and (len(expect) != 1 or by_memory or "command" not in spec
                   or command[:2] == ["cargo", "test"]):

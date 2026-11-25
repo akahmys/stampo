@@ -36,7 +36,10 @@ match had not applied (2026-10-24). The tool:
 - shows of a mismatch the panic's place and the three lines after it, an assertion's
   message and its `left:` value among them: the panic's first line, long with its
   thread and path, had cut the rest off, and two breaks were run again, placeholders
-  standing for texts that could not be read (the retrospective of 2026-11-22).
+  standing for texts that could not be read (the retrospective of 2026-11-22);
+- gives a `cargo test` command `--no-fail-fast` where it lacks it: a break's expected test
+  in one binary was never run, another binary's tests failing first and cargo stopping
+  there (the retrospective after R1, 2026-11-25).
 
 **What a break must show** (TESTING.md T3), held by review:
 

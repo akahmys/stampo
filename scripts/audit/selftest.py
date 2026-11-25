@@ -368,7 +368,7 @@ def edit_all_cases() -> list:
     return failures
 
 
-BREAK_ONCE_CASES = 22
+BREAK_ONCE_CASES = 24
 
 
 def break_once_cases() -> list:
@@ -382,7 +382,8 @@ def break_once_cases() -> list:
     alone must pass it, with nothing expected of a test; a `compile_fail` doctest's report,
     headed without its FAILED line's ` - compile fail`, is read; a check that is not a Rust
     test passes failing with its text, and is a mismatch exiting 0 or without its text, and
-    `<output>` is refused beside a test or for `cargo test`."""
+    `<output>` is refused beside a test or for `cargo test`; a `cargo test` is given
+    `--no-fail-fast`, another command left as it is."""
     sys.path.insert(0, str(ROOT / "scripts" / "audit"))
     import break_once  # noqa: E402
 
@@ -429,6 +430,13 @@ def break_once_cases() -> list:
             got = break_once.run(spec(command, expect, *memory))
             if (problem is None) != (got == []) or (problem and not any(problem in g for g in got)):
                 failures.append(f"break_once: {command} gave {got}, not {problem or 'no problem'}")
+        # A `cargo test` runs on past a failing binary; another command is left as it is.
+        for command, want in [
+            (["cargo", "test", "-p", "x"], ["cargo", "test", "--no-fail-fast", "-p", "x"]),
+            (["touch", "ran"], ["touch", "ran"]),
+        ]:
+            if break_once.unstopped(command) != want:
+                failures.append(f"break_once: {command} ran as {break_once.unstopped(command)}")
         if (Path(tmp) / "ran").exists() or (Path(tmp) / "f.rs").read_text() != "good\n":
             failures.append("break_once: a refused command ran, or the file was not restored")
     return failures
