@@ -9,16 +9,14 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the retrospective after R1 (2026-11-25), on the five units from Q28's fix to
-  R1's second part, the owner taking every proposal: `break_once.py` gives a `cargo test`
-  `--no-fail-fast` (ADR-0041); a plan's breaks are run on its prototype before it is shown
-  (`docs/templates/plan.md` item 4); a planned break replaced, or a place changed beyond
-  those counted, is put to the human before the commit (PLANNING.md §1); places gathered
-  into one mechanism are found by a named search (item 9), all ADR-0042. Edits of several
-  places had been made by scripts, not `edit_all.py`, against the working agreement.
-  brodo's record unchanged (v1.4.0 at `f0a9c44`, `HEAD` `9dd0cdc`). The refactoring put
-  a box's meet and its test of a point beside its hull in `raster::Bounds`, used by
-  `reach.rs` and `bounds.rs`, no behaviour changed. Next, the rework's R8, its plan first.
+- **Done**: the rework's R8a (2026-11-25, the owner's plan; R8 split in four): the vector
+  helpers and √3 in one home, `stampino::vector`, public, which `stampino-brep` uses, its
+  own `vector.rs` removed; eight hand-written sites of three components in four files
+  through them, each the same arithmetic in the same order, the eighteen fixtures'
+  digests unchanged. Two sites no test holds, a ruling's derivative and a shell's `away`,
+  keep their arithmetic, registered under R6. Tests of each helper and of an STL normal's
+  right-hand rule, worked out by hand. Next, R8b, a grid's shared operations, its plan
+  first.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -130,7 +128,7 @@ History is in git.
   - A shell's wall thinner than the voxel may vanish: the gyroid hollowed to 0.1 at a voxel
     of 0.5 has no crossing, and nothing says so (2026-11-23, Q26).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 

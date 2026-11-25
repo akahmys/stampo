@@ -53,7 +53,7 @@ pub mod surface;
 pub mod thickness;
 mod tpms;
 mod transform;
-mod vector;
+pub mod vector;
 
 pub use error::EvalError;
 pub use instance::{MAX_PLACEMENTS, Placements};

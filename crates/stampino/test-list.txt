@@ -22,6 +22,9 @@ lib stampino sdf::tests::distances_worked_out_by_hand
 lib stampino sdf::tests::square_distances_worked_out_by_hand
 lib stampino settings::tests::a_voxel_lies_at_its_centre
 lib stampino settings::tests::an_invalid_setting_is_named
+lib stampino stl::tests::a_normal_follows_the_right_hand_rule
+lib stampino vector::tests::each_helper_gives_the_values_worked_out_by_hand
+lib stampino vector::tests::sqrt_3_is_the_correctly_rounded_root
 test acceptance cross_sections_keep_their_golden_pixels
 test acceptance the_casing_s_walls_are_thick_enough
 test acceptance the_impeller_has_its_blades

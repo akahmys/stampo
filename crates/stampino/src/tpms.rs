@@ -33,12 +33,13 @@ use crate::raster::Bounds;
 use crate::scalar::Dual;
 use crate::settings::Settings;
 use crate::transform::Rotation;
+use crate::vector::{SQRT_3, sub};
 use crate::{Face, Sdf};
 
 /// √3, by which g is scaled below f's change: the largest |∇f|/k sampled over a period on
 /// all three surfaces (`spikes/q10-tpms`), a bound on Schwarz P alone. It sets no region's
 /// class, so it need not be one.
-const SCALE: f64 = 1.732_050_807_568_877_2;
+const SCALE: f64 = SQRT_3;
 
 /// A sheet's parameters, as its graph's values came to.
 #[derive(Clone, Copy)]
@@ -174,7 +175,7 @@ impl SheetField {
         let local = self.rotation.invert(p);
         let found = foot.and_then(|q| self.sheet.foot(local, self.rotation.invert(q)));
         let gradient = found.map_or([f64::NAN; 3], |x| {
-            let away = [0, 1, 2].map(|k| local[k] - x[k]);
+            let away = sub(local, x);
             let length = away.iter().map(|c| c * c).sum::<f64>().sqrt();
             self.rotation.apply(away.map(|c| c / length))
         });
@@ -188,7 +189,7 @@ impl SheetField {
     pub(crate) fn face(&self, p: [f64; 3]) -> Face {
         let (d, foot) = self.nearest.nearest(p, self.reach);
         let normal = match foot {
-            Some(q) if d > 0.0 => [0, 1, 2].map(|k| (p[k] - q[k]) / d),
+            Some(q) if d > 0.0 => sub(p, q).map(|c| c / d),
             _ => [f64::NAN; 3],
         };
         let positive = self.sheet.field(self.rotation.invert(p)) >= 0.0;

@@ -22,7 +22,7 @@ use crate::Sdf;
 use crate::error::EvalError;
 use crate::layers::{Edit, LEAF_EDGE, apply, origins, region_origin, sampled, to_f32};
 use crate::mesh::{Mesh, surface_nets, world};
-use crate::vector::{dot, sub};
+use crate::vector::{along, dot, sub};
 
 /// The metadata key of the graph's hash, which an offset's result no longer has.
 const GRAPH_HASH: &str = "stampino.graph_hash";
@@ -369,7 +369,7 @@ fn triangle(p: [f64; 3], a: [f64; 3], b: [f64; 3], c: [f64; 3]) -> (f64, [f64; 3
     let va = d3 * d6 - d5 * d4;
     if va <= 0.0 && d4 - d3 >= 0.0 && d5 - d6 >= 0.0 {
         let w = (d4 - d3) / ((d4 - d3) + (d5 - d6));
-        let q = [0, 1, 2].map(|k| b[k] + w * (c[k] - b[k]));
+        let q = along(b, sub(c, b), w);
         let d = sub(p, q);
         return (dot(d, d), q);
     }

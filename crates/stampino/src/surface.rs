@@ -11,6 +11,7 @@ use stampino_param::{Graph, Kind, Node, NodeId};
 use crate::curve::{Search, Side, minimum_by_slope};
 use crate::error::EvalError;
 use crate::path::Path;
+use crate::vector::{self, blend, cross, sub};
 
 /// The ruled surface between two paths.
 #[derive(Debug, Clone)]
@@ -78,7 +79,7 @@ impl<'a> Ruled<'a> {
     /// Those of [`Path::point`].
     pub fn point(&self, s: f64, t: f64) -> Result<[f64; 3], EvalError> {
         let [a, b] = self.ends(t)?;
-        Ok([0, 1, 2].map(|i| (1.0 - s) * a[i] + s * b[i]))
+        Ok(blend(1.0 - s, a, s, b))
     }
 
     /// S_t at (`s`, `t`): the paths' derivatives by t blended, from the side within the
@@ -97,13 +98,7 @@ impl<'a> Ruled<'a> {
     /// S_t as [`Ruled::along`] gives it.
     pub(crate) fn normal(&self, s: f64, t: f64) -> Result<[f64; 3], EvalError> {
         let [a, b] = self.ends(t)?;
-        let across = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-        let along = self.along(s, t)?;
-        Ok([
-            across[1] * along[2] - across[2] * along[1],
-            across[2] * along[0] - across[0] * along[2],
-            across[0] * along[1] - across[1] * along[0],
-        ])
+        Ok(cross(sub(b, a), self.along(s, t)?))
     }
 
     /// The point of the surface nearest `p`, by `search`.
@@ -134,11 +129,11 @@ impl<'a> Ruled<'a> {
 /// The point of the segment from `a` to `b` nearest `p`: its parameter, the point, and its
 /// squared distance from `p`.
 fn foot(p: [f64; 3], a: [f64; 3], b: [f64; 3]) -> (f64, [f64; 3], f64) {
-    let d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    let d = sub(b, a);
     let length = d.iter().map(|c| c * c).sum::<f64>();
     let along: f64 = (0..3).map(|i| (p[i] - a[i]) * d[i]).sum();
     let s = if length > 0.0 { (along / length).clamp(0.0, 1.0) } else { 0.0 };
-    let point = [0, 1, 2].map(|i| a[i] + s * d[i]);
+    let point = vector::along(a, d, s);
     let squared = (0..3).map(|i| (p[i] - point[i]).powi(2)).sum();
     (s, point, squared)
 }

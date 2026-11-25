@@ -7,6 +7,7 @@
 use crate::error::EvalError;
 use crate::mesh::Mesh;
 use crate::scalar::Scalar;
+use crate::vector::{cross, length, sub};
 
 /// The header's text, padded with zeros to 80 bytes. It must not begin with `solid`, which
 /// marks ASCII STL; it holds no date or path, so the same mesh gives the same bytes.
@@ -48,8 +49,25 @@ pub fn write_stl(mesh: &Mesh) -> Result<Vec<u8>, EvalError> {
 /// The unit normal of the triangle `a`, `b`, `c` by the right-hand rule; zero if it has no
 /// area.
 fn normal(a: [f64; 3], b: [f64; 3], c: [f64; 3]) -> [f64; 3] {
-    let (u, v) = ([0, 1, 2].map(|k| b[k] - a[k]), [0, 1, 2].map(|k| c[k] - a[k]));
-    let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-    let length = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt();
+    let n = cross(sub(b, a), sub(c, a));
+    let length = length(n);
     if length > 0.0 { n.map(|x| x / length) } else { [0.0; 3] }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::normal;
+
+    /// A triangle's normal by the right-hand rule, worked out by hand (TESTING.md T8): its
+    /// corners counter-clockwise seen from where it points.
+    #[test]
+    fn a_normal_follows_the_right_hand_rule() {
+        let bits = |v: [f64; 3]| v.map(f64::to_bits);
+        let o = [0.0; 3];
+        let up = normal(o, [3.0, 0.0, 0.0], [0.0, 4.0, 0.0]);
+        assert_eq!(bits(up), bits([0.0, 0.0, 1.0]), "x then y: +z");
+        let back = normal(o, [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]);
+        assert_eq!(bits(back), bits([0.0, -1.0, 0.0]), "x then z: −y");
+        assert_eq!(bits(normal(o, o, [1.0, 0.0, 0.0])), bits([0.0; 3]), "no area: zero");
+    }
 }

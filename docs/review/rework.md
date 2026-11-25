@@ -160,6 +160,10 @@ second way, with its own `Instance`, kept in step by a comment (87–88).
 - **C1.** A TPMS sheet's face normal comes from the mesh, its dual gradient from the
   analytic foot (`tpms.rs` 171–196).
 
+- **Untested, found by R8a's breaks:** a ruling's derivative with its two weights
+  swapped (`surface.rs` `along`) and a shell's `away` reversed (`shell.rs`) fail no test;
+  they keep their hand-written arithmetic until a test holds them.
+
 Whether one normal can serve every output is open: a spike first.
 
 ### R7. Searches and their tolerances
@@ -190,20 +194,19 @@ from the unit is open: a spike first.
 
 **C1.**
 
-- **Vector helpers:** `stampino/vector.rs` (2) and `stampino-brep/vector.rs` (7), with
-  hand-written vector arithmetic in 15 files.
-- **Constants:**
-  - √3 written twice (`tpms.rs` 41, `raster.rs` 14);
-  - `LEAF_VOXELS` and `LEAF_EDGE` beside brodo's (`layers.rs` 20–23).
+- **Done (R8a, 2026-11-25):** the vector helpers and √3 in `stampino::vector`, which
+  `stampino-brep` uses, and 8 hand-written sites of 3 components in 4 files through them,
+  each the same arithmetic in the same order; the 15 files counted here were not found
+  again by any search. A box's hull was gathered at the retrospective after R1. A voxel's
+  place in space was left: `Settings` while evaluating and a grid's `meta` once read are
+  two inputs, not one purpose served twice.
+- **Constants:** `LEAF_VOXELS` and `LEAF_EDGE` beside brodo's (`layers.rs` 20–23).
 - **Sources on or off** are said by three enums: `Tag`, `Kept` and `Sources`
   (`layers.rs` 108–152). `lib.rs` has a second `Kept`.
 - **A leaf's fate** is written out four times: `layers::fate`; `offset.rs` `prune`
   196–224; `shell.rs` `prune` 175–216; `band.rs` 75–85.
 - **"Each tile set to a value"** is written out six times: `raster.rs`, `fill`,
   `band.rs` (twice), `csg.rs` (twice).
-- **A box's hull** is written out in `bounds.rs` 28–34, beside `raster::Bounds::hull`.
-- **A voxel's place in space** is worked out three ways: `Settings::corner` and `centre`;
-  `mesh::world`; `offset.rs` 62.
 - **An inner grid** is dressed as an `Sdf` in metres "never read", to call
   `surface_nets` (`shell.rs` 45–49, `tpms.rs` 244–245).
 - **A leaf's flags** are carried out of `par_update_leaves` through a `Mutex<BTreeMap>`

@@ -35,7 +35,6 @@ mod read;
 mod revolution;
 mod scroll;
 mod step;
-mod vector;
 
 pub use error::{BrepError, ReadError};
 pub use read::{Names, Part, ReadLimits, Reader, Triangulation, read, take};

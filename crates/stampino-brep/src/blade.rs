@@ -21,7 +21,7 @@ use crate::Numbered;
 use crate::error::BrepError;
 use crate::fit;
 use crate::nurbs::{self, Patch};
-use crate::vector::{along, blend, cross, dot, finite, sub, unit};
+use stampino::vector::{along, blend, cross, dot, finite, sub, unit};
 
 /// Points across a side's sheet or tube; less one, a multiple of 4, so that the quarters
 /// share their ends.

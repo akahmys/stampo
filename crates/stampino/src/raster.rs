@@ -8,10 +8,11 @@ use stampino_param::NodeId;
 use crate::error::EvalError;
 use crate::layers::{Edit, LEAF_EDGE, Layers, Sources, Tag, region_origin, sampled, to_f32};
 use crate::settings::Settings;
+use crate::vector::SQRT_3;
 
 /// The distance from a leaf-sized region's centre to its farthest sample, in voxels:
 /// 3.5 voxels along each axis.
-const REACH_VOXELS: f64 = 3.5 * 1.732_050_807_568_877_2;
+const REACH_VOXELS: f64 = 3.5 * SQRT_3;
 
 /// A box in world coordinates outside which the distance is at least the band's
 /// half-width: the node's own bounding box, grown by it.
