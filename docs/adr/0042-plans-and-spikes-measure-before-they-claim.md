@@ -81,6 +81,10 @@ planned test made stronger within it, a new test or public item put to the human
 `Plan: as approved` or what changed and when it was approved (`commit_msg_check.py`),
 three commits having held unseen changes (2026-10-27); each item is set against the diff
 before the commit, two commits having said "as approved" with items undone (2026-11-08).
+A planned break replaced, and a place changed beyond those the plan counts, are changes
+put to the human before the commit: R1's first part said "as approved" with a fourteenth
+place where its plan counted thirteen and two breaks replaced, and named both after
+(the retrospective after R1, 2026-11-25, the owner deciding).
 
 **Spikes** (PLANNING.md §3, S): the agent decides when one is due and runs it once the human
 approves its plan (2026-10-29); it measures the failure its decision prevents (S1), a

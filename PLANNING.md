@@ -27,7 +27,8 @@
    - Approving the plan approves its commit, and only what the plan holds: a change outside
      it is put to the human before the commit. A planned test made stronger (a check added,
      its checks reordered) is within the plan and named in the unit's report; a new public
-     item (an error's variant) or a new test is outside it.
+     item (an error's variant) or a new test is outside it, as is a planned break replaced
+     and a place changed beyond those the plan counts. Enforced by **nothing**.
    - A commit touching `crates/`, `spikes/` or ROADMAP.md holds a line `Plan: as approved`,
      or `Plan: changed — <what>, approved <YYYY-MM-DD>` for a change the human approved
      outside the plan; `scripts/hooks/commit_msg_check.py` refuses one without it. The line
