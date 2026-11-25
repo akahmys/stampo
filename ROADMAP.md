@@ -23,7 +23,10 @@ History is in git.
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
   of the whole, unnarrowed, the graph's unit (ADR-0019's u1) first among its remaining
   items, since mass properties scale by the cube to the fifth of a length; M5, its mass
-  properties first; Q17's spike; M9; M7; then M6 and M8 (§2). Before it, set by the owner
+  properties first; Q17's spike; M9; M7; then M6 and M8 (§2). Within the review, set by
+  the owner (2026-11-25): after Q28's fix and the named mesh's edges in parallel, a
+  refactoring of the whole code (PLANNING.md §7 item 2), its plan approved first, then the
+  review's remaining items. Before it, set by the owner
   (2026-11-08): M3 to M8 in order (§2), each milestone in a
   session of its own, each unit planned and approved on its own (PLANNING.md §5), each
   unit's plan approved by the owner before it starts (the owner, 2026-11-18). Next, M4b
