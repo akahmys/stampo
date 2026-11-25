@@ -1,0 +1,258 @@
+# The rework register
+
+The whole code's rework (ROADMAP.md §1, set by the owner on 2026-11-25), its register: each
+place where the code handles a thing ad hoc, then each place where work could run in
+parallel and does not. It is the rework's working record, removed when the review closes;
+what it finds lands as units of their own, each planned and approved, each change tested
+and one that breaks a user in CHANGELOG.md.
+
+Read on 2026-11-25 by the session, at commit 141fd16: every production file of
+`stampino-param`, `stampino` and `stampino-brep` and of `xtask`, test modules left out,
+11 996 lines of code once comments and blank lines are left out. `stampino-brep`'s
+`kernel.rs`, `read.rs`, `step.rs`, `fuse.rs`, `intersection.rs`, `cylinder.rs`,
+`extrusion.rs`, `difference.rs` and `fit.rs` were read by their functions and constants
+alone, `xtask` as the measuring program it is. Line numbers are those of the files at
+141fd16.
+
+## Criteria
+
+| Mark | Handling counted as ad hoc |
+| :--- | :--- |
+| **C1** | One purpose served by two mechanisms or more: two helpers, two constants of one meaning, one rule written in two places |
+| **C2** | A constant or tolerance with no derivation stated, or absolute where the unit of length makes it relative |
+| **C3** | A case decided by kind where a general rule would do, or one rule applied differently to two forms of one thing |
+| **C4** | A case that cannot happen reported by a made-up error, whose fields say nothing true |
+| **C5** | A fallback or a retry that hides a failure |
+| **C6** | Work done and discarded at each call: a value built to be dropped, a buffer allocated, a walk repeated |
+| **P** | Work on one thread that could run on several, its share of a whole run measured by `sample` (ADR-0023) |
+
+A finding marked **to verify** is read from the code and not yet shown by a run; its
+unit first writes the test that fails.
+
+## Measurements
+
+Whole runs profiled with macOS `sample` in the dev profile, by `out/named-par` and
+`out/profile` (2026-11-25, uncommitted):
+
+- **M1's impeller's named mesh at 1**, 40 s sampled before its edges ran in parallel: all
+  29 048 of the main thread's samples under `Asked::face`, 25 934 under `Ruled::ends`,
+  10 007 with an `EvalError`'s drop at the top of the stack.
+- **M1's impeller's Hermite data at 1** (23.3 s, 218 s of CPU, already in parallel): of
+  56 796 samples, 5716 waiting, 9422 dropping an `EvalError` and 21 265 in allocation
+  (`malloc`, `free`, a `Vec`'s growth, and `mach_absolute_time` under `free`).
+- **A row of 10 000 cubes' named mesh**: 4.641 s, of which `surface_nets` took 1.442 s
+  on one thread.
+- Already parallel or not costly, so no unit: M1's impeller's SDF at 0.5, 3.197 s with
+  25.72 s of CPU; its B-rep, 0.116 s.
+
+## What it finds, by the unit proposed
+
+### R1. A node's role in one place
+
+**C1, C3.** Which kinds are a shape, a join, a mesh's or no solid is decided apart in
+eleven places, besides the closed set's own matches that ADR-0012 asks for:
+
+- `lib.rs`: `joined_layers` 200–232, `meshed` 244–268, `tag` 327–363;
+- `point.rs`: `Pointwise::new` 145–171, `paths` 671–697;
+- `csg.rs` `Boolean::of` 78–103, `field.rs` `shape_field` 365–408, `bounds.rs`
+  `shape_bounds` 60–99, `instance.rs` `parts` 154–196;
+- `stampino-brep`: `lib.rs` `solid` 300–326, `faces` 347–384, `points` 388–412,
+  `instance.rs` `instances` 114–152.
+
+They disagree in form. A pattern, a transform and a composite are a union of one part in
+`point.rs` and a `Boolean` in `lib.rs`. `Boolean::of` makes every kind that is not a
+difference, an intersection or a blend a union, shapes, shells and TPMSs among them.
+
+In `stampino-param`, `node.rs` states each kind's operands twice:
+
+- `operands` and `value_operands`, 336–404;
+- `operand_kind`, 200–251, with a scroll's own at 624–633.
+
+**Check:** every output's bits unchanged. That is the eighteen fixtures' digests (the
+Q28 spike's `digests2`) and the suites. ADR-0012 is kept: a new kind still breaks every
+match.
+
+### R2. Errors and the cost of each point
+
+- **C6.** 48 `ok_or(Error::…)` build their error at each call, 10 in `curve.rs`'s de Boor
+  loop (49–53, 111–160).
+- **C6.** Each evaluation allocates a buffer:
+  - `curve.rs` `point` 23–25, `law.rs` `value` 29–37 and `path.rs`'s `point` and
+    `tangent`, each a de Boor buffer;
+  - a thickening's nearest point evaluates both paths at each step of its search
+    (`surface.rs` 66–72, 115–126).
+- **C6.** `field.rs` `Memo` 414–433 is a `Mutex<BTreeMap>` keyed by a point's bits. It is
+  never emptied and shared by every thread that evaluates a profiled shape. Its hits are
+  not measured.
+- **C6.** `curve.rs` `outward_off_axis` 505–570 runs a whole search (512), then a second
+  over the spans off the axis (548). It does this for every point of a revolved curve
+  touching the axis, a sphere's among them. Not measured.
+- **C4.** A case that cannot happen is reported as `UnknownNode` or `NoNormal { at: [0; 3] }`:
+  - `point.rs` `placed`, `two`, `mesh_step`;
+  - `instance.rs` 82–83, 183, 273, 382, 385;
+  - `hermite.rs` 124; `named.rs` 218;
+  - `graph.rs` 93–97, where a number's error is mapped to `UnknownNode`.
+
+**Check:** the bits unchanged; the profiles above, taken again. The plan of the unit sets
+the share it must remove.
+
+### R3. One profile, one axis rule, one crossing rule
+
+**C1.** A profile is a polygon or a curve. A polygon is a curve of degree 1
+(`Curve::polyline`). Each form has its own field and faces:
+
+- `field.rs`: `Closed` 67–134 against `Profiled` 147–234;
+- `scroll.rs` `Shape` 48–140;
+- `sdf.rs` 15–149 against `curve.rs` 446–570.
+
+**C3.** The two forms are checked apart, and differently:
+
+- **Crossing:** a polygon is refused when added (`check_profile`, `GraphError::Crossing`).
+  A curve is refused only when evaluated, on its samples (`curve.rs` `orientation`
+  387–406, `EvalError::Crossing`).
+- **Axis:** a curve meeting the axis in two runs is refused when added
+  (`meets_axis_in_one_run`). A polygon doing so is accepted by the graph and by the SDF,
+  and refused by the B-rep (`stampino-brep` `revolution.rs` `off_axis` 108–128). **To
+  verify:** a test that adds such a polygon and expects the graph to refuse it.
+
+The shoelace sum is written three times:
+
+- `sdf.rs` 126–131;
+- `curve.rs` 400–405;
+- `stampino-brep` `profile.rs` 37–41.
+
+Whether one form can serve both, at the polygon's closed form's cost, is open: a spike
+first.
+
+### R4. One placement
+
+**C1, C3.**
+
+- A placement is an angle about z and a row of `Affine`s (`instance.rs` `Place` 27–42,
+  `transform.rs` `Rotation`, `Affine` and `Placement`). A circular pattern keeps the
+  angle; a linear pattern and a transform fold into a row.
+- A TPMS refuses a row but not an angle (`instance.rs` 177–179).
+- `Placement::bounds` takes the band off and puts it back for an `Affine` (264–266), but
+  not for a rotation alone (261–262).
+- `Rotation::bounds` and `Affine::bounds` each turn a box's corners.
+- The matrix helpers `product`, `times` and `times_transposed` sit beside `vector.rs`.
+
+**Check:** the bits unchanged, unless the unit's plan shows a change and its ADR.
+
+### R5. One walk of the instances
+
+**C6.** One evaluation walks a graph's instances several times:
+
+- `instance.rs` `uses`; `parts`, again in `within_budget`;
+- `band.rs` `widened`;
+- `point.rs`'s `uses` and `paths`;
+- `bounds.rs` `reached_bounds`.
+
+Within it, `uses` 232–237 takes a circular pattern's copies apart from `parts`, which
+gives the same. **C1:** `stampino-brep` `instance.rs` `instances` 102–155 walks them a
+second way, with its own `Instance`, kept in step by a comment (87–88).
+
+**C3, to verify.** `Source::Shape` names the node and the angle but not the row
+(`source.rs` 16–27, 48–56). So two copies of a linear pattern give the same `Source`.
+`source_at` and `placement_at` look the voxel up alike; `evaluate_with_sources` repeats
+`evaluate`.
+
+### R6. Normals found numerically, and their fallbacks
+
+- **C5, C2.** A crossing's normal (`hermite.rs` `cross` 198–231) is tried in turn:
+  1. the dual gradient, if it is a unit;
+  2. else the face's normal;
+  3. else differences at 1e-3·h;
+  4. else differences at 1e-2·h (`DIFFERENCE_STEPS` 422).
+- **C5.** `inner_normal` 412–415 falls back to the mesh's nearest point.
+- **C1.** A crossing's group and name are worked out in `cross` (223–230) and again in
+  `group` (287–299). `asked` and `kept` are one constructor twice (47–57, 324–332).
+- **C1.** `stampino-brep` `blade.rs` writes a thickening's field again (`phi` 103–106,
+  beside `field.rs` 40–43). Its gradient and frame are differences at 1e-5 and 1e-6
+  (109–119, 78–95).
+- **C1.** A TPMS sheet's face normal comes from the mesh, its dual gradient from the
+  analytic foot (`tpms.rs` 171–196).
+
+Whether one normal can serve every output is open: a spike first.
+
+### R7. Searches and their tolerances
+
+**C1, C2.** Six searches, each with its own stopping rule:
+
+- `curve.rs` golden section and `refined`;
+- `map.rs` `solve`;
+- `foot.rs`;
+- `hermite.rs` `bisect`;
+- `offset.rs` `Nearest`'s rings;
+- `stampino-param` `interpolate.rs` `eliminate`.
+
+Constants with no derivation stated:
+
+- `curve.rs`: `Search::DEFAULT` (16 samples, 200 steps, 1e-10); `refined`'s 1e-4, 60
+  steps and 1e3·ε.
+- `stampino-brep`: `SAME_POINT` 1e-9, three times (`nurbs.rs` 18, `blade.rs` 47,
+  `scroll.rs` 48); `CELL` 1e-6; `SAME_KNOT` 1e-12; `clear.rs`'s `MARGIN` 1e-7 and
+  `BELOW` 1e-12.
+
+**C2.** These are absolute, in the graph's unit or in millimetres, where ADR-0019's unit
+makes a length relative. Spline evaluation is written four times: `interpolate.rs`
+`basis`, `curve.rs` de Boor, `clear.rs`'s blossoms, and arris. Which constants follow
+from the unit is open: a spike first.
+
+### R8. Small shared pieces
+
+**C1.**
+
+- **Vector helpers:** `stampino/vector.rs` (2) and `stampino-brep/vector.rs` (7), with
+  hand-written vector arithmetic in 15 files.
+- **Constants:**
+  - √3 written twice (`tpms.rs` 41, `raster.rs` 14);
+  - `LEAF_VOXELS` and `LEAF_EDGE` beside brodo's (`layers.rs` 20–23).
+- **Sources on or off** are said by three enums: `Tag`, `Kept` and `Sources`
+  (`layers.rs` 108–152). `lib.rs` has a second `Kept`.
+- **A leaf's fate** is written out four times: `layers::fate`; `offset.rs` `prune`
+  196–224; `shell.rs` `prune` 175–216; `band.rs` 75–85.
+- **"Each tile set to a value"** is written out six times: `raster.rs`, `fill`,
+  `band.rs` (twice), `csg.rs` (twice).
+- **A box's hull** is written out in `bounds.rs` 28–34, beside `raster::Bounds::hull`.
+- **A voxel's place in space** is worked out three ways: `Settings::corner` and `centre`;
+  `mesh::world`; `offset.rs` 62.
+- **An inner grid** is dressed as an `Sdf` in metres "never read", to call
+  `surface_nets` (`shell.rs` 45–49, `tpms.rs` 244–245).
+- **A leaf's flags** are carried out of `par_update_leaves` through a `Mutex<BTreeMap>`
+  (`shell.rs` 63–76), where `par_reduce` joins in order.
+- **A shell's wall** is written for `f64` and for duals apart (`shell.rs` 142–169).
+- **A face count** is stated before the B-rep is built and checked after
+  (`stampino-brep` `lib.rs` 328–330, 347–412).
+- **`stampino-param`:**
+  - a value's finiteness is checked per struct in five ways (`node.rs`);
+  - `lipschitz ≥ 1` is checked twice;
+  - `canonical.rs` `within` 139–182 holds a curve's and a law's knots to
+    `Limit::ProfileVertices`, a limit named for a polygon's vertices.
+
+**Check:** the bits unchanged.
+
+### R9. The public API
+
+**C3.** What reads as internal is public:
+
+- `Placements`, `MAX_PLACEMENTS`, `Affine`, `copy_angle` and `pub use brodo`;
+- the modules `curve`, `law`, `map`, `path`, `surface`, `scalar` and `sdf`, whole.
+
+The unit decides what a user needs and records each removal in CHANGELOG.md.
+
+### R10. Work in parallel
+
+- **P.** `mesh.rs` `nets` 66–83 makes the whole mesh on one thread, its vertices found
+  through a `BTreeMap` of cells. On the row of 10 000 it takes 1.442 s of 4.641 s.
+- **P, not measured:** each needs its share measured first.
+  - `raster.rs` `rasterize` 54–61 evaluates each region's centre in turn;
+  - `offset.rs` `grown` 156–174 visits each leaf's neighbours in turn;
+  - `thickness.rs` `thin_walls` 40–54 reads every voxel and its 26 neighbours;
+  - `stampino-brep` `brep` 179–199 builds each instance's solid in turn.
+
+## Order proposed
+
+R1 first, since R3 to R6 change the matches it gathers. Then R8, small pieces that the
+later units share. Then R2, the largest share of a whole run measured. Then R3 to R7,
+each open part a spike before its unit. Then R9, and R10 last.

@@ -9,11 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the named mesh's edges in parallel (2026-11-25): each leaf's edges named on
-  brodo's threads and joined in leaf order (`par_reduce`), the same faces and names at 1, 2
-  and 8 threads; M1's impeller's named mesh at 1 took 19.3 s against 64.9 s, a row of
-  10 000 cubes' 4.641 s against 9.588 s, held 1.52 GB against 1.39 GB (`out/named-par`,
-  one run each). Next, the rework of the whole code, its plan first.
+- **Done**: the rework's register (2026-11-25, the owner's plan): every production file
+  read at 141fd16 against six marks of ad hoc handling and one of work left on one thread,
+  whole runs profiled, the findings gathered into ten units in an order
+  ([docs/review/rework.md](docs/review/rework.md)). Next, its R1, a node's role in one
+  place, its plan first.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -102,9 +102,8 @@ History is in git.
     amended 2026-11-25), a shell's nearest triangle searched at each (ADR-0024, amended
     2026-11-17 and 2026-11-18). A named mesh's work at a quad is the same, its leaves in
     parallel.
-  - Errors built where no error is returned: `ok_or(EvalError::InvalidCurve)` and its kind
-    build and drop one at each call; of a profile of M1's impeller's named mesh in the dev
-    profile, 10 007 of 29 048 samples dropped an `EvalError` (2026-11-25), for the rework.
+  - The rework's findings, ad hoc handling and work left on one thread, each a unit to
+    come ([docs/review/rework.md](docs/review/rework.md)).
   - A field changing more than the band over √3/2 times as fast as the distance, 3.46 at a
     band of 3, may give a tile's neighbouring corner the other sign, by the bound worked
     out, which brodo's Hermite rule 9 refuses: none built; H4's three changed no sign.
@@ -131,7 +130,7 @@ History is in git.
     that differs, so the test asserts it where its magnitude lies within the band.
   - A planned break, a tree's parts with no reach not read, could not fail: no step a
     union takes lacks a reach; it was not run. One break first failed to build.
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
