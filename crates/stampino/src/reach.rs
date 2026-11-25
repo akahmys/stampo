@@ -9,8 +9,8 @@
 //! a round one's and a TPMS's body and sheet the boxes' meet, the larger being at least
 //! each; a difference's, round or not, its first operand's; a shell's its solid's, the
 //! wall being the solid's value outside it. A value left out is +∞: the smaller and the
-//! larger, a blend beyond its radius and a shell's wall keep a value at least the band at
-//! least the band, and leave one below it as it was.
+//! larger, a blend beyond its radius and a shell's wall keep a value at least the band no
+//! smaller than the band, and leave one below it as it was.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -96,7 +96,7 @@ impl Reaches {
 
     /// Whether the step at `k` can matter at `p`: `p` lies in its reach, or it has none.
     pub(crate) fn holds(&self, k: usize, p: [f64; 3]) -> bool {
-        self.reach.get(k).copied().flatten().is_none_or(|b| inside(&b, p))
+        self.reach.get(k).copied().flatten().is_none_or(|b| b.holds(p))
     }
 
     /// The step deciding the step at `k` where it is left out.
@@ -110,21 +110,10 @@ impl Reaches {
     }
 }
 
-/// Whether `p` lies in `b`, its faces included.
-fn inside(b: &Bounds, p: [f64; 3]) -> bool {
-    (0..3).all(|i| {
-        let (lo, hi, x) = (b.lo.get(i), b.hi.get(i), p.get(i));
-        lo.zip(hi).zip(x).is_some_and(|((lo, hi), x)| lo <= x && x <= hi)
-    })
-}
-
 /// The box both hold, empty where they do not meet; one where the other is none.
 fn meet(a: Option<Bounds>, b: Option<Bounds>) -> Option<Bounds> {
     match (a, b) {
-        (Some(a), Some(b)) => Some(Bounds {
-            lo: [0, 1, 2].map(|i| a.lo[i].max(b.lo[i])),
-            hi: [0, 1, 2].map(|i| a.hi[i].min(b.hi[i])),
-        }),
+        (Some(a), Some(b)) => Some(a.meet(b)),
         (a, None) => a,
         (None, b) => b,
     }
@@ -267,14 +256,14 @@ impl Tree {
         }
         while let Some(n) = stack.pop() {
             let Some((b, node)) = self.nodes.get(n) else { continue };
-            if !inside(b, p) {
+            if !b.holds(p) {
                 continue;
             }
             match *node {
                 Node::Split(l, r) => stack.extend([r, l]),
                 Node::Items(s, e) => {
                     for (i, b) in self.items.get(s..e).unwrap_or_default() {
-                        if inside(b, p) {
+                        if b.holds(p) {
                             found(*i);
                         }
                     }

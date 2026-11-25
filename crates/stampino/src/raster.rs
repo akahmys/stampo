@@ -31,6 +31,19 @@ impl Bounds {
             hi: [0, 1, 2].map(|a| self.hi[a].max(other.hi[a])),
         }
     }
+
+    /// The box both hold, empty where they do not meet.
+    pub(crate) fn meet(self, other: Self) -> Self {
+        Self {
+            lo: [0, 1, 2].map(|a| self.lo[a].max(other.lo[a])),
+            hi: [0, 1, 2].map(|a| self.hi[a].min(other.hi[a])),
+        }
+    }
+
+    /// Whether `p` lies in the box, its faces included.
+    pub(crate) fn holds(&self, p: [f64; 3]) -> bool {
+        (0..3).all(|a| self.lo[a] <= p[a] && p[a] <= self.hi[a])
+    }
 }
 
 /// Rasterizes `phi`, the field of `node`, changing at most `lipschitz` times as fast as

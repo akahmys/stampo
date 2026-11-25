@@ -25,13 +25,7 @@ pub(crate) fn reached_bounds(
         let node = graph.get(id)?;
         if let Some(bounds) = shape_bounds(node, graph, settings)? {
             let turned = placements.placement(id, place)?.bounds(&bounds, settings.band_width());
-            out = Some(match out {
-                None => turned,
-                Some(b) => raster::Bounds {
-                    lo: [0, 1, 2].map(|a| b.lo[a].min(turned.lo[a])),
-                    hi: [0, 1, 2].map(|a| b.hi[a].max(turned.hi[a])),
-                },
-            });
+            out = Some(out.map_or(turned, |b| b.hull(turned)));
         }
         for part in parts(graph, id, node, place, placements)? {
             if seen.insert(part) {

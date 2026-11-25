@@ -9,12 +9,16 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the rework's R1, its second part (2026-11-25, the owner's plan): a node's
-  operands are one list, each with the kind it must make, which `Node::operands` and
-  `Graph::add`'s check of kinds read; `Node::operand_kind` is removed (ADR-0012, amended
-  2026-11-25; CHANGELOG.md). A test gives each of the 68 places of the kinds taking
-  operands a node of another kind, where eight assertions tested a wrong kind. Next, the retrospective
-  (PLANNING.md §7), five units since the last; then the rework's R8, its plan first.
+- **Done**: the retrospective after R1 (2026-11-25), on the five units from Q28's fix to
+  R1's second part, the owner taking every proposal: `break_once.py` gives a `cargo test`
+  `--no-fail-fast` (ADR-0041); a plan's breaks are run on its prototype before it is shown
+  (`docs/templates/plan.md` item 4); a planned break replaced, or a place changed beyond
+  those counted, is put to the human before the commit (PLANNING.md §1); places gathered
+  into one mechanism are found by a named search (item 9), all ADR-0042. Edits of several
+  places had been made by scripts, not `edit_all.py`, against the working agreement.
+  brodo's record unchanged (v1.4.0 at `f0a9c44`, `HEAD` `9dd0cdc`). The refactoring put
+  a box's meet and its test of a point beside its hull in `raster::Bounds`, used by
+  `reach.rs` and `bounds.rs`, no behaviour changed. Next, the rework's R8, its plan first.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -126,12 +130,7 @@ History is in git.
   - A shell's wall thinner than the voxel may vanish: the gyroid hollowed to 0.1 at a voxel
     of 0.5 has no crossing, and nothing says so (2026-11-23, Q26).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - R1's plan asserted the walk's value every step's wherever every step's lies below the
-    widened band; a difference whose second operand is left out keeps a value below −band
-    that differs, so the test asserts it where its magnitude lies within the band.
-  - A planned break, a tree's parts with no reach not read, could not fail: no step a
-    union takes lacks a reach; it was not run. One break first failed to build.
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
