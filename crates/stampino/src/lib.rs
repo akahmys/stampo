@@ -296,10 +296,10 @@ fn tag(
     match node.role() {
         Role::Shape(_) | Role::Meshed(_) if sourced => {
             table.push(instance);
-            Ok(Tag::On(u32::try_from(table.len()).map_err(|_| EvalError::MeshTooLarge)?))
+            Ok(Some(u32::try_from(table.len()).map_err(|_| EvalError::MeshTooLarge)?))
         }
         Role::Shape(_) | Role::Meshed(_) | Role::Placed(_) | Role::Joined(_) | Role::Other(_) => {
-            Ok(Tag::Off)
+            Ok(None)
         }
     }
 }

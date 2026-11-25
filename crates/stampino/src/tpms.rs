@@ -24,9 +24,7 @@ use crate::Face;
 use crate::csg;
 use crate::error::EvalError;
 use crate::foot;
-use crate::layers::{
-    self, Edit, LEAF_EDGE, Layers, Sources, Tag, apply, region_origin, sampled, to_f32,
-};
+use crate::layers::{self, Edit, LEAF_EDGE, Layers, Tag, apply, region_origin, sampled, to_f32};
 use crate::mesh::grid_mesh;
 use crate::offset::Nearest;
 use crate::raster::Bounds;
@@ -129,10 +127,10 @@ pub(crate) fn cut(
     // Cubes of half the reach, which set the search's speed and no value: of eight voxels,
     // two, one, the reach and half of it, the fastest across five sheets (ADR-0033).
     let nearest = Nearest::new(mesh, 0.5 * reach);
-    let mut negated = Layers::new(to_f32(band), tag)?;
+    let mut negated = Layers::new(to_f32(band), tag.is_some())?;
     let edits: Vec<Edit> = origins.iter().copied().map(Edit::Activate).collect();
     negated.edit(&edits)?;
-    if let (Sources::On(sources), Tag::On(number)) = (&mut negated.sources, tag) {
+    if let (Some(sources), Some(number)) = (&mut negated.sources, tag) {
         sources.par_update_leaves(|_, _, out| -> Result<(), EvalError> {
             out.fill(number);
             Ok(())

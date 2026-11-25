@@ -176,7 +176,7 @@ pub fn brep(shape: &Brepable<'_>) -> Result<Brep, BrepError> {
     let names = FaceNames::new(graph, root)?;
     let mut built: Option<(NodeId, u64, Labelled)> = None;
     let (mut model, mut bodies, mut faces, mut written) =
-        (Model::default(), Vec::new(), Vec::new(), 0_usize);
+        (Model::default(), Vec::new(), Vec::new(), Written::default());
     for (node, bits, row) in instances {
         // A general part's scale is taken into the lengths the solid is built with.
         let general = placements.general(node, row)?;
@@ -190,11 +190,9 @@ pub fn brep(shape: &Brepable<'_>) -> Result<Brep, BrepError> {
             Some(g) => place::placed(&mut model, node, body, &g, scale)?,
             None => body,
         };
-        // A difference's faces are known once it is cut: those written are counted again.
-        written = written.saturating_add(base.0.faces.len());
-        if written > MAX_FACES {
-            return Err(BrepError::TooManyFaces { node, limit: MAX_FACES });
-        }
+        // A difference's faces are known once it is cut, and may be more than its shapes'
+        // counted before: those written are counted again.
+        written.add(node, base.0.faces.len())?;
         faces.extend(named(&names, &base.1, f64::from_bits(bits), general.as_ref())?);
         bodies.push(body);
     }
@@ -238,7 +236,7 @@ fn named(
 /// [`BrepError::TooManyPoints`], [`BrepError::TooManyToCut`] and [`BrepError::TooManyFaces`]
 /// past their limits, naming the node that passes it, and the errors in counting a node.
 fn counted(graph: &Graph, instances: &BTreeSet<Instance>) -> Result<(), BrepError> {
-    let (mut fitted, mut written): (usize, usize) = (0, 0);
+    let (mut fitted, mut written) = (0_usize, Written::default());
     let (mut cut, mut common): (usize, usize) = (0, 0);
     let mut last = None;
     for (node, _, _) in instances {
@@ -264,12 +262,29 @@ fn counted(graph: &Graph, instances: &BTreeSet<Instance>) -> Result<(), BrepErro
             }
         };
         last = Some((*node, each));
-        written = written.saturating_add(each);
-        if written > MAX_FACES {
-            return Err(BrepError::TooManyFaces { node: *node, limit: MAX_FACES });
-        }
+        written.add(*node, each)?;
     }
     Ok(())
+}
+
+/// The faces a B-rep is written with so far, held to [`MAX_FACES`]: counted before any
+/// solid is built, and again as each is.
+#[derive(Default)]
+struct Written(usize);
+
+impl Written {
+    /// Adds `faces`, the shape `node`'s.
+    ///
+    /// # Errors
+    ///
+    /// [`BrepError::TooManyFaces`] past [`MAX_FACES`], naming `node`.
+    fn add(&mut self, node: NodeId, faces: usize) -> Result<(), BrepError> {
+        self.0 = self.0.saturating_add(faces);
+        if self.0 > MAX_FACES {
+            return Err(BrepError::TooManyFaces { node, limit: MAX_FACES });
+        }
+        Ok(())
+    }
 }
 
 /// The lengths `values` of `node`, multiplied by `scale`.
@@ -387,11 +402,40 @@ mod tests {
 
     use stampino::Unit;
     use stampino_param::{
-        Curve, Cylinder, Extrusion, Graph, Law, Node, NodeId, Profile, Representation, Revolution,
-        Scroll, Value,
+        CircularPattern, Curve, Cylinder, Difference, Extrusion, Graph, Law, Node, NodeId, Profile,
+        Representation, Revolution, Scroll, Value,
     };
 
-    use super::{brep, faces};
+    use super::{MAX_FACES, brep, faces};
+    use crate::BrepError;
+
+    /// A cut may be built with more faces than its shapes have: a comb of 12 teeth, 54
+    /// faces, less a box of 6 across the teeth's upper ends, 60 counted, is built with 78,
+    /// each tooth keeping its end below the box and gaining a piece of two of the box's
+    /// faces. So 1024 copies, 61 440 faces counted, within 2¹⁶, are refused once built past
+    /// it, naming the cut.
+    #[test]
+    fn faces_past_the_limit_once_cut_are_refused() {
+        let mut graph = Graph::new(Unit::Millimetre);
+        let mut comb = vec![[6.5, 7.0], [-6.5, 7.0], [-6.5, 6.0]];
+        for k in 0..12_u32 {
+            let a = -5.8 + f64::from(k);
+            comb.extend([[a, 6.0], [a, -6.0], [a + 0.4, -6.0], [a + 0.4, 6.0]]);
+        }
+        comb.push([6.5, 6.0]);
+        let comb = graph.add(Node::Extrusion(Extrusion::new(comb, 0.0, 1.0))).unwrap();
+        let across = vec![[-7.3, -7.3], [7.3, -7.3], [7.3, -2.9], [-7.3, -2.9]];
+        let across = graph.add(Node::Extrusion(Extrusion::new(across, 0.55, 2.0))).unwrap();
+        let cut = graph.add(Node::Difference(Difference::new(comb, across))).unwrap();
+        assert_eq!(counted(&graph, cut), (60, 78), "faces counted and built");
+        const { assert!(1024 * 60 <= MAX_FACES && 1024 * 78 > MAX_FACES, "the copies' faces") };
+        let copies = graph.add(Node::CircularPattern(CircularPattern::new(cut, 1024))).unwrap();
+        let Ok(Representation::Brep(shape)) = graph.representation(copies) else {
+            panic!("the copies have no B-rep");
+        };
+        let refused = brep(&shape).err();
+        assert_eq!(refused, Some(BrepError::TooManyFaces { node: cut, limit: MAX_FACES }));
+    }
 
     /// A shape's faces as counted before it is built, and as built.
     fn counted(graph: &Graph, node: NodeId) -> (usize, usize) {

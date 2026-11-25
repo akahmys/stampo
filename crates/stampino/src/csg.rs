@@ -16,7 +16,7 @@ use brodo::tree::TileLevel;
 use stampino_param::{BlendOperation, Graph, Joined};
 
 use crate::error::EvalError;
-use crate::layers::{Edit, Layers, Sources, region_values, set_tiles, to_f32};
+use crate::layers::{Edit, Layers, region_values, set_tiles, to_f32};
 use crate::scalar::Scalar;
 
 /// A boolean: how a voxel's value comes from its two operands', and whether it takes the
@@ -177,11 +177,11 @@ pub(crate) fn join(boolean: Boolean, mut a: Layers, b: &Layers) -> Result<Layers
     a.edit(&edits)?;
     let Layers { sdf, sources } = &mut a;
     match (sources, &b.sources) {
-        (Sources::On(a_sources), Sources::On(b_sources)) => {
+        (Some(a_sources), Some(b_sources)) => {
             join_sources(sdf, a_sources, &b.sdf, b_sources, boolean)?;
         }
-        (Sources::Off, Sources::Off) => {}
-        (Sources::On(_), Sources::Off) | (Sources::Off, Sources::On(_)) => {
+        (None, None) => {}
+        (Some(_), None) | (None, Some(_)) => {
             return Err(EvalError::SourcesApart);
         }
     }

@@ -16,9 +16,7 @@ use brodo::grid::Grid;
 use brodo::topology::{Location, Topology};
 
 use crate::error::EvalError;
-use crate::layers::{
-    Edit, Fate, LEAF_EDGE, LEAF_VOXELS, Layers, Sources, Tag, fate, sampled, to_f32,
-};
+use crate::layers::{Edit, Fate, LEAF_EDGE, LEAF_VOXELS, Layers, Tag, fate, sampled, to_f32};
 use crate::mesh::{grid_mesh, world};
 use crate::offset::{Nearest, grown};
 use crate::scalar::{Dual, Scalar};
@@ -70,9 +68,7 @@ pub(crate) fn hollow(
     })?;
     let inners = inners.into_inner().unwrap_or_else(std::sync::PoisonError::into_inner);
     let inner = |v| -> Result<bool, EvalError> { Ok(wall(solid.value_at(v)?, v).1) };
-    if let (Sources::On(numbers), Sources::On(kept), Tag::On(number)) =
-        (&mut out.sources, &sources, tag)
-    {
+    if let (Some(numbers), Some(kept), Some(number)) = (&mut out.sources, &sources, tag) {
         numbers.par_update_leaves(|t, n, values| -> Result<(), EvalError> {
             let by_inner = inners.get(&t.leaf_origin(n)?).ok_or(EvalError::SourcesApart)?;
             let mut at = ValueAccessor::new(kept.topology(), kept.field())?;
@@ -123,44 +119,57 @@ pub(crate) struct Hollow {
 /// ADR-0036).
 const SOLID_LAYER: f64 = 1e-3;
 
+/// Where a point lies in a shell, which decides its value: [`Hollow::side`].
+enum Side {
+    /// Outside the solid, or within [`SOLID_LAYER`] of t inside its surface: the shell is
+    /// the solid.
+    Solid,
+    /// Deeper, d, the distance to the mesh made negative, above −t/2: nearer the outer
+    /// surface.
+    Outer(f64),
+    /// Deeper, d below −t/2: nearer the inner surface. The distance to the mesh, and the
+    /// mesh's nearest point, if any lies within the search's reach.
+    Inner(f64, Option<[f64; 3]>),
+}
+
 impl Hollow {
-    /// Whether `solid`, the solid's φ, lies outside the solid or within
-    /// [`SOLID_LAYER`] of t inside its surface, where the shell is the solid.
-    fn by_solid(&self, solid: f64) -> bool {
-        solid >= -SOLID_LAYER * self.thickness
-    }
-
-    /// The shell's value at `p` from its solid's there, `solid`, as the grid takes it: the
-    /// solid's outside it and within [`SOLID_LAYER`] of t inside it, max(d, −d − t) deeper,
-    /// d the distance to the mesh made negative; and whether the inner surface decides it,
-    /// d below −t/2.
-    pub(crate) fn wall(&self, solid: f64, p: [f64; 3]) -> (f64, bool) {
-        if self.by_solid(solid) {
-            return (solid, false);
-        }
-        let d = -self.nearest.distance(p, self.reach);
-        (d.max(-d - self.thickness), d < -0.5 * self.thickness)
-    }
-
-    /// The term deciding the shell at `p`, for a crossing's normal and group: the solid's
-    /// own, value and gradient, outside it, within [`SOLID_LAYER`] of t inside it and where
-    /// d is above −t/2, the outer surface being the solid's; the inner surface's, −d − t, its
-    /// gradient the direction from the mesh's nearest point, where d is below.
-    /// [`Hollow::wall`] gives the value crossings are found by.
-    pub(crate) fn dual(&self, solid: Dual, p: [f64; 3]) -> Result<(Dual, bool), EvalError> {
-        if self.by_solid(solid.value) {
-            return Ok((solid, false));
+    /// Where `p` lies in the shell, `solid` the solid's φ there.
+    fn side(&self, solid: f64, p: [f64; 3]) -> Side {
+        if solid >= -SOLID_LAYER * self.thickness {
+            return Side::Solid;
         }
         let (distance, foot) = self.nearest.nearest(p, self.reach);
         let d = -distance;
-        if d >= -0.5 * self.thickness {
+        if d >= -0.5 * self.thickness { Side::Outer(d) } else { Side::Inner(distance, foot) }
+    }
+
+    /// The shell's value at `p` from its solid's there, `solid`, as the grid takes it: the
+    /// solid's on its [`Side::Solid`], max(d, −d − t) deeper; and whether the inner surface
+    /// decides it, on its [`Side::Inner`].
+    pub(crate) fn wall(&self, solid: f64, p: [f64; 3]) -> (f64, bool) {
+        let (d, inner) = match self.side(solid, p) {
+            Side::Solid => return (solid, false),
+            Side::Outer(d) => (d, false),
+            Side::Inner(distance, _) => (-distance, true),
+        };
+        (d.max(-d - self.thickness), inner)
+    }
+
+    /// The term deciding the shell at `p`, for a crossing's normal and group: the solid's
+    /// own, value and gradient, on its [`Side::Solid`] and [`Side::Outer`], the outer
+    /// surface being the solid's; the inner surface's, −d − t, its gradient the direction
+    /// from the mesh's nearest point, on its [`Side::Inner`]. [`Hollow::wall`] gives the
+    /// value crossings are found by.
+    pub(crate) fn dual(&self, solid: Dual, p: [f64; 3]) -> Result<(Dual, bool), EvalError> {
+        let Side::Inner(distance, foot) = self.side(solid.value, p) else {
             return Ok((solid, false));
-        }
+        };
+        let value = distance - self.thickness;
         let Some(q) = foot.filter(|_| distance > 0.0) else {
-            return Ok((Dual::from_f64(-d - self.thickness), true));
+            return Ok((Dual::from_f64(value), true));
         };
         let away = [0, 1, 2].map(|k| (p[k] - q[k]) / distance);
-        Ok((Dual { value: -d - self.thickness, gradient: away }, true))
+        Ok((Dual { value, gradient: away }, true))
     }
 }
 
@@ -189,18 +198,15 @@ fn prune(
     }
     edits.extend(tiles.iter().map(|o| Edit::AddTile(*o)));
     // The sources before the edits, read only where a tile takes the solid's.
-    let kept: Option<Grid<u32>> = if let (Sources::On(s), Tag::On(_)) = (&layers.sources, tag) {
-        Some((**s).clone())
-    } else {
-        None
-    };
+    let kept: Option<Grid<u32>> =
+        if let (Some(s), Some(_)) = (&layers.sources, tag) { Some((**s).clone()) } else { None };
     layers.edit(&edits)?;
     let inside = to_f32(-band);
     for o in tiles {
         if let Location::Tile(n, _) = layers.sdf.topology().locate(o) {
             layers.sdf.set_tile(n, inside)?;
         }
-        if let (Sources::On(s), Some(kept), Tag::On(number)) = (&mut layers.sources, &kept, tag)
+        if let (Some(s), Some(kept), Some(number)) = (&mut layers.sources, &kept, tag)
             && let Location::Tile(n, _) = s.topology().locate(o)
         {
             let source = if inner(o)? { number } else { kept.value_at(o)? };

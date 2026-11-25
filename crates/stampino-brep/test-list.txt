@@ -9,6 +9,7 @@ lib stampino_brep read::tests::faces_join_by_their_points_and_must_close
 lib stampino_brep step::tests::names_are_read_back_as_written
 lib stampino_brep step::tests::names_holding_what_is_searched_for_are_written
 lib stampino_brep tests::faces_are_counted_as_built_or_more
+lib stampino_brep tests::faces_past_the_limit_once_cut_are_refused
 test acceptance m1_s_impeller_fused_is_read_back_as_opencascade_fuses_it
 test acceptance m1_s_parts_are_written_as_step_and_read_back_through_opencascade
 test acceptance m3_s_bracket_is_built_as_its_solids

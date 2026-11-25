@@ -6,9 +6,7 @@ use brodo::tree::Coord;
 use stampino_param::NodeId;
 
 use crate::error::EvalError;
-use crate::layers::{
-    Edit, LEAF_EDGE, Layers, Sources, Tag, region_origin, sampled, set_tiles, to_f32,
-};
+use crate::layers::{Edit, LEAF_EDGE, Layers, Tag, region_origin, sampled, set_tiles, to_f32};
 use crate::settings::Settings;
 use crate::vector::SQRT_3;
 
@@ -76,9 +74,9 @@ where
         }
     }
     leaves.append(&mut tiles);
-    let mut layers = Layers::new(to_f32(band), tag)?;
+    let mut layers = Layers::new(to_f32(band), tag.is_some())?;
     layers.edit(&leaves)?;
-    if let (Sources::On(sources), Tag::On(number)) = (&mut layers.sources, tag) {
+    if let (Some(sources), Some(number)) = (&mut layers.sources, tag) {
         fill(sources, number)?;
     }
     layers.sdf.par_update_leaves(|t, n, out| -> Result<(), EvalError> {

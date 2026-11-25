@@ -6,7 +6,6 @@ use brodo::tree::Coord;
 use stampino_param::{Graph, NodeId};
 
 use crate::error::EvalError;
-use crate::layers::Sources;
 use crate::settings::Settings;
 use crate::transform::Affine;
 use crate::{Instance, Placements, Sdf, hermite, layers, meta};
@@ -103,7 +102,7 @@ pub fn evaluate_with_sources(
     let (layers, table, placements) =
         layers(graph, root, settings, true, keep.then_some(&mut sheets))?;
     let asked = hermite::asked(graph, root, settings, sheets)?;
-    let Sources::On(sources) = layers.sources else {
+    let Some(sources) = layers.sources else {
         return Err(EvalError::SourcesApart);
     };
     let hermite = asked.map(|asked| asked.make(&layers.sdf, settings)).transpose()?;

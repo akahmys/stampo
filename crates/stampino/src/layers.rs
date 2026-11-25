@@ -118,53 +118,13 @@ pub(crate) fn apply(e: &mut TopologyEditor<'_>, edits: &[Edit]) -> Result<(), Tr
     })
 }
 
-/// Whether a shape rasterized records its source, and under which number (from 1; 0 is
-/// beyond the band).
-#[derive(Clone, Copy)]
-pub(crate) enum Tag {
-    /// No sources are kept.
-    Off,
-    /// The shape's number in the table of sources.
-    On(u32),
-}
+/// The number a shape rasterized records as its source, from 1 (0 is beyond the band), or
+/// none where no sources are kept.
+pub(crate) type Tag = Option<u32>;
 
-/// Whether new grids keep the sources beside the SDF.
-#[derive(Clone, Copy)]
-pub(crate) enum Kept {
-    /// The SDF alone.
-    Sdf,
-    /// The SDF and its sources.
-    SdfAndSources,
-}
-
-impl Tag {
-    /// Whether a shape tagged so keeps its sources.
-    pub(crate) fn kept(self) -> Kept {
-        match self {
-            Self::Off => Kept::Sdf,
-            Self::On(_) => Kept::SdfAndSources,
-        }
-    }
-}
-
-/// The sources of an evaluation, kept or not.
-#[derive(Clone)]
-pub(crate) enum Sources {
-    /// Not kept.
-    Off,
-    /// Kept: at each voxel the number of the shape that decides it, 0 beyond the band.
-    On(Box<Grid<u32>>),
-}
-
-impl Sources {
-    /// Whether these sources are kept.
-    pub(crate) fn kept(&self) -> Kept {
-        match self {
-            Self::Off => Kept::Sdf,
-            Self::On(_) => Kept::SdfAndSources,
-        }
-    }
-}
+/// The sources of an evaluation, where they are kept: at each voxel the number of the
+/// shape that decides it, 0 beyond the band.
+pub(crate) type Sources = Option<Box<Grid<u32>>>;
 
 /// The SDF and its sources.
 #[derive(Clone)]
@@ -176,30 +136,20 @@ pub(crate) struct Layers {
 }
 
 impl Layers {
-    /// Empty grids: the SDF's background `background`, the sources' 0.
-    ///
-    /// # Errors
-    ///
-    /// Those of [`Layers::empty`].
-    pub(crate) fn new(background: f32, tag: Tag) -> Result<Self, EvalError> {
-        Self::empty(background, tag.kept())
-    }
-
-    /// Empty grids: the SDF's background `background`, and, where `kept` says so, the
-    /// sources', 0, on its topology.
+    /// Empty grids: the SDF's background `background`, and, where `sourced`, the sources',
+    /// 0, on its topology.
     ///
     /// # Errors
     ///
     /// brodo's, should it refuse a field made on its topology.
-    pub(crate) fn empty(background: f32, kept: Kept) -> Result<Self, EvalError> {
+    pub(crate) fn new(background: f32, sourced: bool) -> Result<Self, EvalError> {
         let sdf = Grid::new(background);
-        let sources = match kept {
-            Kept::SdfAndSources => {
-                let t = sdf.topology();
-                let field = Field::new(t, 0);
-                Sources::On(Box::new(Grid::from_parts(t.clone(), field, Arc::new(uniform::<u32>))?))
-            }
-            Kept::Sdf => Sources::Off,
+        let sources = if sourced {
+            let t = sdf.topology();
+            let field = Field::new(t, 0);
+            Some(Box::new(Grid::from_parts(t.clone(), field, Arc::new(uniform::<u32>))?))
+        } else {
+            None
         };
         Ok(Self { sdf, sources })
     }
@@ -214,7 +164,7 @@ impl Layers {
         let mut editor = self.sdf.topology().edit();
         apply(&mut editor, edits)?;
         let (topology, remap) = editor.commit()?;
-        if let Sources::On(sources) = &mut self.sources {
+        if let Some(sources) = &mut self.sources {
             sources.replace(topology.clone(), &remap)?;
         }
         self.sdf.replace(topology, &remap)?;
@@ -246,9 +196,7 @@ mod tests {
     use brodo::grid::Grid;
     use brodo::tree::TileLevel;
 
-    use super::{
-        Edit, LEAF_EDGE, LEAF_VOXELS, Layers, Sources, Tag, region_origin, sampled, set_tiles,
-    };
+    use super::{Edit, LEAF_EDGE, LEAF_VOXELS, Layers, region_origin, sampled, set_tiles};
     use crate::error::EvalError;
     use crate::settings::Settings;
 
@@ -276,7 +224,7 @@ mod tests {
     /// hand on three tiles beside a leaf.
     #[test]
     fn each_tile_is_set_from_its_origin_and_value() -> Result<(), BoxError> {
-        let mut layers = Layers::new(1.0, Tag::Off)?;
+        let mut layers = Layers::new(1.0, false)?;
         let tiles = [[0, 0, 0], [8, 0, 0], [0, 16, -8]];
         let mut edits: Vec<Edit> = tiles.iter().map(|o| Edit::AddTile(*o)).collect();
         edits.push(Edit::Activate([16, 0, 0]));
@@ -316,7 +264,7 @@ mod tests {
         let settings = Settings::new(0.25, Settings::DEFAULT_BAND)?;
         for root in roots.into_iter().chain([all]) {
             let layers = crate::layers(&graph, root, &settings, true, None)?.0;
-            let Sources::On(sources) = &layers.sources else { panic!("{root}: no sources") };
+            let Some(sources) = &layers.sources else { panic!("{root}: no sources") };
             let (s, t) = (layers.sdf.topology(), sources.topology());
             assert!(s.leaf_count() > 150, "{root}: {} leaves", s.leaf_count());
             assert!(root != all || s.tile_count() > 0, "the union of them all: no tile");

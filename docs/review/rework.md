@@ -212,11 +212,17 @@ from the unit is open: a spike first.
   are unchanged. A leaf's flags keep their `Mutex<BTreeMap>`: brodo has no update writing
   two fields at once, `par_reduce` only reads, and a second pass would search the mesh
   twice; the map is keyed by origin, so its result does not depend on the threads.
-- **Sources on or off** are said by three enums: `Tag`, `Kept` and `Sources`
-  (`layers.rs` 108–152). `lib.rs` has a second `Kept`.
-- **A shell's wall** is written for `f64` and for duals apart (`shell.rs` 142–169).
-- **A face count** is stated before the B-rep is built and checked after
-  (`stampino-brep` `lib.rs` 328–330, 347–412).
+- **Done (R8c, 2026-11-26):** sources and shells. Sources on or off are an `Option`:
+  `layers::Tag` and `layers::Sources` name `Option<u32>` and `Option<Box<Grid<u32>>>`,
+  `layers::Kept` is removed and `Layers::new` takes whether to keep them; the 28 lines of
+  `git grep -nP '(Sources|Tag|Kept)::(On|Off|Sdf|SdfAndSources)\b|\.kept\(\)|Layers::(new|empty)\('`
+  over `crates/*/src/*.rs` at 37caed0 changed. `lib.rs`'s `Kept`, a mesh kept for
+  Hermite data, is another purpose and keeps its name. A shell's wall and its dual take
+  where a point lies from `Hollow::side`, its two bounds written once. A B-rep's faces
+  are counted by one `Written`, before any solid is built and again as each is: a comb
+  less a box across its teeth is counted 60 faces and built with 78, so the second
+  count stays, and a test of 1024 such copies holds it, which none did. The eighteen
+  fixtures' digests are unchanged.
 - **`stampino-param`:**
   - a value's finiteness is checked per struct in five ways (`node.rs`);
   - `lipschitz ≥ 1` is checked twice;
