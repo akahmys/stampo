@@ -63,7 +63,9 @@ that does not apply says why not.
    them with it; **each claim that no input reaches a case**, naming the check in the code
    that bounds it, never a resource that would run out first.
 9. [ ] **For a defect fixed**, the other code of the same shape (a walk, a check, a
-   conversion doing the same elsewhere), each measured in the unit or said why not.
+   conversion doing the same elsewhere), each measured in the unit or said why not. **For
+   places gathered into one mechanism**, the places found by a search, its command named
+   with the count it gives, not by reading alone.
 10. [ ] **A node that takes shapes as operands** (a Boolean, a blend, a shell, a pattern, a
     transform), checked for each output it makes (the SDF, Hermite data, sources) with an
     operand of each kind of field: one in closed form, one whose gradient is found

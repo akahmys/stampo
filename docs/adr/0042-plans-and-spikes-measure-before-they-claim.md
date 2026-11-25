@@ -71,7 +71,11 @@ on these topics rewrites this record.
   lattice of 0.5, both operands zero at a lattice point (the retrospective of 2026-11-23,
   the owner deciding).
 - A defect fixed names the code of the same shape, each measured or said why not
-  (2026-11-04); a node taking operands is checked with each kind of operand field, 37 of 81
+  (2026-11-04); places gathered into one mechanism are found by a search, its command and
+  count named: the rework's register, read by eye, counted eleven places deciding a node's
+  role where fourteen were, and `git grep -E "(Node|Self)::Shell\(_\)"` over
+  `crates/*/src/*.rs` at 141fd16 gives 21 lines in 10 files, the three missed among them
+  (the retrospective after R1, 2026-11-25, the owner deciding); a node taking operands is checked with each kind of operand field, 37 of 81
   pairings having had no test (2026-11-10); work to make something faster is first placed
   by a whole run's profile, a shell's time having been put in a search (2026-11-18).
 
