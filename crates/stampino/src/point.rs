@@ -7,13 +7,21 @@
 //! of the second, as `csg` joins grids. Each shape's value clamped to the band and rounded
 //! to `f32`, it is the SDF's value at a voxel's centre, bit for bit: clamping and rounding
 //! keep order, so they commute with the smaller and the larger.
+//!
+//! A point is evaluated by walking down from the root and leaving out each step whose reach
+//! does not hold it (`reach`): its value is then at least the widened band, which the grids
+//! clamp to, and +∞ stands for it. Where the field lies within the band, its value and the
+//! step deciding it are those of every step's, bit for bit; beyond, it lies beyond on the
+//! same side.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use stampino_param::{Blend, BlendOperation, Graph, GraphError, Node, NodeId};
 
+use crate::bounds::shape_bounds;
 use crate::csg::{self, Hard};
 use crate::error::EvalError;
+use crate::reach::{Held, Kind, Reaches, Walk};
 use crate::scalar::{Dual, Scalar};
 use crate::settings::Settings;
 use crate::shell::Hollow;
@@ -75,6 +83,8 @@ fn blended<'g>(
 pub(crate) struct Pointwise<'g> {
     /// The steps, each after those it joins, the root's last, each with its node.
     steps: Vec<(NodeId, Step<'g>)>,
+    /// Each step's reach, and the trees of the unions' parts.
+    reaches: Reaches,
     /// The root.
     root: NodeId,
     /// The band the grids were evaluated at, a blend's operands' (ADR-0035), in world units,
@@ -163,13 +173,14 @@ impl<'g> Pointwise<'g> {
             places.insert((id, place), steps.len());
             steps.push((id, step));
         }
-        #[cfg(test)]
-        let wide = crate::band::widened(graph, root, settings)?.band_width();
+        let widened = crate::band::widened(graph, root, settings)?;
+        let reaches = Reaches::new(&kinds(graph, &steps, &widened)?);
         Ok(Self {
             steps,
+            reaches,
             root,
             #[cfg(test)]
-            wide,
+            wide: widened.band_width(),
         })
     }
 
@@ -178,7 +189,12 @@ impl<'g> Pointwise<'g> {
     /// blend's taken in `f64` from its operands' `f32` and clamped so too, the root's
     /// clamped to `band`.
     #[cfg(test)]
-    pub(crate) fn sampled(&self, p: [f64; 3], band: f64) -> Result<f32, EvalError> {
+    pub(crate) fn sampled(
+        &self,
+        walk: &mut Walk,
+        p: [f64; 3],
+        band: f64,
+    ) -> Result<f32, EvalError> {
         let wide = self.wide;
         let clamped = |field: &ShapeField<'g>, placement: Placement| {
             let d = placement.scale() * field.at(placement.invert(p))?;
@@ -194,34 +210,40 @@ impl<'g> Pointwise<'g> {
             Ok((<f32 as Scalar>::from_f64(w.clamp(-wide, wide)), inner))
         };
         let band = <f32 as Scalar>::from_f64(band);
-        Ok(self.join(clamped, blend, wall)?.0.clamp(-band, band))
+        let terms = Closures { shape: clamped, blend, wall };
+        Ok(self.join(walk, p, &terms)?.0.clamp(-band, band))
     }
 
-    /// The field at `p`, unclamped.
-    pub(crate) fn phi(&self, p: [f64; 3]) -> Result<f64, EvalError> {
-        let shape = |field: &ShapeField<'g>, placement: Placement| value_at(field, placement, p);
-        Ok(self.join(shape, csg::blended, |_, hollow: &Hollow, solid| Ok(hollow.wall(solid, p)))?.0)
+    /// The field at `p`, unclamped within the band.
+    pub(crate) fn phi(&self, walk: &mut Walk, p: [f64; 3]) -> Result<f64, EvalError> {
+        Ok(self.join(walk, p, &Plain(p))?.0)
     }
 
     /// Each shell's region at `p`, by its step's place: true where its inner surface decides
     /// the wall, d below −t/2, as [`Hollow::wall`] has it.
-    pub(crate) fn regions(&self, p: [f64; 3]) -> Result<BTreeMap<usize, bool>, EvalError> {
+    pub(crate) fn regions(
+        &self,
+        walk: &mut Walk,
+        p: [f64; 3],
+    ) -> Result<BTreeMap<usize, bool>, EvalError> {
         let regions = std::cell::RefCell::new(BTreeMap::new());
         let shape = |field: &ShapeField<'g>, placement: Placement| value_at(field, placement, p);
-        self.join(shape, csg::blended, |k, hollow: &Hollow, solid| {
+        let wall = |k, hollow: &Hollow, solid| {
             let (wall, inner) = hollow.wall(solid, p);
             regions.borrow_mut().insert(k, inner);
             Ok((wall, inner))
-        })?;
+        };
+        self.join(walk, p, &Closures { shape, blend: csg::blended, wall })?;
         Ok(regions.into_inner())
     }
 
-    /// The field at `q`, unclamped, each shell taken in its region of `regions`: its wall
-    /// where its inner surface decides there, its solid's φ elsewhere, so that a crossing's
-    /// differences take the term deciding it, not the mesh's distance just inside a solid's
-    /// surface (ADR-0036, Q25).
+    /// The field at `q`, unclamped within the band, each shell taken in its region of
+    /// `regions`: its wall where its inner surface decides there, its solid's φ elsewhere, so
+    /// that a crossing's differences take the term deciding it, not the mesh's distance just
+    /// inside a solid's surface (ADR-0036, Q25).
     pub(crate) fn phi_held(
         &self,
+        walk: &mut Walk,
         regions: &BTreeMap<usize, bool>,
         q: [f64; 3],
     ) -> Result<f64, EvalError> {
@@ -229,24 +251,29 @@ impl<'g> Pointwise<'g> {
         let wall = |k, hollow: &Hollow, solid| {
             Ok(if regions.get(&k) == Some(&true) { hollow.wall(solid, q) } else { (solid, false) })
         };
-        Ok(self.join(shape, csg::blended, wall)?.0)
+        Ok(self.join(walk, q, &Closures { shape, blend: csg::blended, wall })?.0)
     }
 
     /// The value and gradient of the step at `place` alone at `p`: a shell's solid's, where
     /// its inner surface's normal is found (ADR-0036).
-    pub(crate) fn step_dual(&self, place: usize, p: [f64; 3]) -> Result<Dual, EvalError> {
-        let dual = |_, h: &Hollow, s| h.dual(s, p);
-        let values = self.values(|f, g| dual_at(f, g, p), csg::blended, dual, place + 1)?;
-        Ok(values.get(place).ok_or(GraphError::UnknownNode(self.root))?.0)
+    pub(crate) fn step_dual(
+        &self,
+        walk: &mut Walk,
+        place: usize,
+        p: [f64; 3],
+    ) -> Result<Dual, EvalError> {
+        Ok(self.reached(walk, p, place, &Duals(p))?.0)
     }
 
     /// The field at `p` with its gradient, of the term the joins chose, and the shape whose
     /// term it is. A field found numerically has no gradient here: NaN, so that it is never
     /// taken for one.
-    pub(crate) fn decided(&self, p: [f64; 3]) -> Result<(Dual, Decider<'_, 'g>), EvalError> {
-        let shape = |field: &ShapeField<'g>, placement: Placement| dual_at(field, placement, p);
-        let (value, place) =
-            self.join(shape, csg::blended, |_, hollow: &Hollow, solid| hollow.dual(solid, p))?;
+    pub(crate) fn decided(
+        &self,
+        walk: &mut Walk,
+        p: [f64; 3],
+    ) -> Result<(Dual, Decider<'_, 'g>), EvalError> {
+        let (value, place) = self.join(walk, p, &Duals(p))?;
         let decider = match self.steps.get(place) {
             Some((node, Step::Shape(field, placement, path))) => {
                 let by = Decided::Shape(field, **placement);
@@ -264,75 +291,259 @@ impl<'g> Pointwise<'g> {
         Ok((value, decider))
     }
 
-    /// The root's value, each shape's by `shape` and each blend's by `blend`, joined step by
-    /// step, and the place of the shape that decides it: a union's operand strictly smaller
-    /// than those before it, a difference's second where its negation is strictly larger,
-    /// an intersection's second where it is strictly larger, as `csg` takes sources; a
-    /// blend's as its hard Boolean's, but the blend itself where both its round union's
-    /// operands lie within its radius.
-    fn join<T: Scalar>(
+    /// The root's value at `p`, each shape's by `terms.shape` and each blend's by
+    /// `terms.blend`, joined step by step, and the place of the shape that decides it: a
+    /// union's operand strictly smaller than those before it, a difference's second where
+    /// its negation is strictly larger, an intersection's second where it is strictly
+    /// larger, as `csg` takes sources; a blend's as its hard Boolean's, but the blend itself
+    /// where both its round union's operands lie within its radius.
+    fn join<T: Held>(
         &self,
-        shape: impl Fn(&ShapeField<'g>, Placement) -> Result<T, EvalError>,
-        blend: impl Fn(BlendOperation, T, T, f64) -> T,
-        wall: impl Fn(usize, &Hollow, T) -> Result<(T, bool), EvalError>,
+        walk: &mut Walk,
+        p: [f64; 3],
+        terms: &impl Terms<'g, T>,
     ) -> Result<(T, usize), EvalError> {
-        let values = self.values(shape, blend, wall, self.steps.len())?;
-        Ok(values.last().copied().ok_or(GraphError::UnknownNode(self.root))?)
+        let top = self.steps.len().checked_sub(1).ok_or(GraphError::UnknownNode(self.root))?;
+        self.reached(walk, p, top, terms)
     }
 
-    /// The first `steps` steps' values, as [`Pointwise::join`] takes them, and the place
-    /// deciding each; a shell's its inner surface where `wall` says so, its solid's
-    /// otherwise.
-    fn values<T: Scalar>(
+    /// The value at `p` of the step at `top`, as [`Pointwise::join`] takes it, walking down
+    /// from it and leaving out each step whose reach does not hold `p`, +∞, decided by its
+    /// first part (`reach`).
+    fn reached<T: Held>(
         &self,
-        shape: impl Fn(&ShapeField<'g>, Placement) -> Result<T, EvalError>,
-        blend: impl Fn(BlendOperation, T, T, f64) -> T,
-        wall: impl Fn(usize, &Hollow, T) -> Result<(T, bool), EvalError>,
+        walk: &mut Walk,
+        p: [f64; 3],
+        top: usize,
+        terms: &impl Terms<'g, T>,
+    ) -> Result<(T, usize), EvalError> {
+        walk.walk(self.steps.len(), top, |k, joined, nodes| self.visit(k, p, joined, nodes));
+        let order = std::mem::take(&mut walk.order);
+        let mut lists = (std::mem::take(&mut walk.contained), std::mem::take(&mut walk.nodes));
+        let mut values = std::mem::take(T::held(walk));
+        values.clear();
+        let found = self.evaluate(&order, p, &mut lists, &mut values, terms);
+        let far = (T::from_f64(f64::INFINITY), self.reaches.first(top));
+        let value = values.last().filter(|e| e.0 == top).map_or(far, |e| e.1);
+        (walk.order, walk.contained, walk.nodes) = (order, lists.0, lists.1);
+        *T::held(walk) = values;
+        found.map(|()| value)
+    }
+
+    /// Whether the step at `k` is kept at `p`, its reach holding it, and if so, the steps it
+    /// joins there pushed onto `joined`: a union's by its tree, which walks on `nodes`.
+    fn visit(
+        &self,
+        k: usize,
+        p: [f64; 3],
+        joined: &mut Vec<usize>,
+        nodes: &mut Vec<usize>,
+    ) -> bool {
+        if !self.reaches.holds(k, p) {
+            return false;
+        }
+        match self.steps.get(k).map(|s| &s.1) {
+            Some(Step::Union(parts)) => match self.reaches.tree(k) {
+                Some(tree) => tree.query(p, nodes, |i| joined.extend(tree.parts().get(i))),
+                None => joined.extend_from_slice(parts),
+            },
+            Some(Step::Difference(two) | Step::Larger(two) | Step::Blend(_, _, two, _)) => {
+                joined.extend(two);
+            }
+            Some(Step::Shell(solid, ..)) => joined.push(*solid),
+            Some(Step::Shape(..)) | None => {}
+        }
+        true
+    }
+
+    /// The values at `p` of the steps in `order`, ascending, pushed onto `values`: those
+    /// not among them +∞; a union with a tree of the parts it finds, in their order, on the
+    /// lists `contained` and `nodes`.
+    fn evaluate<T: Scalar>(
+        &self,
+        order: &[usize],
+        p: [f64; 3],
+        (contained, nodes): &mut (Vec<usize>, Vec<usize>),
+        values: &mut Vec<(usize, (T, usize))>,
+        terms: &impl Terms<'g, T>,
+    ) -> Result<(), EvalError> {
+        for &k in order {
+            let (_, step) = self.steps.get(k).ok_or(GraphError::UnknownNode(self.root))?;
+            let at = |i: usize| match values.binary_search_by_key(&i, |e| e.0) {
+                Ok(j) => values.get(j).map_or((T::from_f64(f64::INFINITY), i), |e| e.1),
+                Err(_) => (T::from_f64(f64::INFINITY), self.reaches.first(i)),
+            };
+            let value = match (step, self.reaches.tree(k)) {
+                (Step::Union(_), Some(tree)) => {
+                    contained.clear();
+                    tree.query(p, nodes, |i| contained.push(i));
+                    contained.sort_unstable();
+                    let parts = contained.iter().filter_map(|i| tree.parts().get(*i).copied());
+                    self.union(k, parts, at)
+                }
+                _ => self.step(k, step, at, terms)?,
+            };
+            values.push((k, value));
+        }
+        Ok(())
+    }
+
+    /// The value of `step`, the step at `k`, its parts' values and the steps deciding them
+    /// given by `at`; a shell's its inner surface where `terms.wall` says so, its solid's
+    /// otherwise.
+    fn step<T: Scalar>(
+        &self,
+        k: usize,
+        step: &Step<'g>,
+        at: impl Fn(usize) -> (T, usize),
+        terms: &impl Terms<'g, T>,
+    ) -> Result<(T, usize), EvalError> {
+        Ok(match step {
+            Step::Shape(field, placement, _) => (terms.shape(field, **placement)?, k),
+            Step::Union(parts) => self.union(k, parts.iter().copied(), at),
+            Step::Difference([from, minus]) => {
+                let ((a, by), (b, other)) = (at(*from), at(*minus));
+                (a.larger(-b), if Hard::Difference.takes_other(a, b) { other } else { by })
+            }
+            Step::Larger([first, second]) => {
+                let ((a, by), (b, other)) = (at(*first), at(*second));
+                (a.larger(b), if Hard::Intersection.takes_other(a, b) { other } else { by })
+            }
+            Step::Blend(operation, r, [first, second], _) => {
+                let ((a, by), (b, other)) = (at(*first), at(*second));
+                let decides = if csg::rounded(*operation, a, b, *r) {
+                    k
+                } else if Hard::from(*operation).takes_other(a, b) {
+                    other
+                } else {
+                    by
+                };
+                (terms.blend(*operation, a, b, *r), decides)
+            }
+            Step::Shell(solid, hollow, _) => {
+                let (s, by) = at(*solid);
+                let (w, inner) = terms.wall(k, hollow, s)?;
+                (w, if inner { k } else { by })
+            }
+        })
+    }
+
+    /// The smaller of `parts`, the union at `k`'s, in their order, and the step deciding
+    /// it: a part strictly smaller than those before it; +∞ where there are none.
+    fn union<T: Scalar>(
+        &self,
+        k: usize,
+        mut parts: impl Iterator<Item = usize>,
+        at: impl Fn(usize) -> (T, usize),
+    ) -> (T, usize) {
+        let Some(first) = parts.next() else {
+            return (T::from_f64(f64::INFINITY), self.reaches.first(k));
+        };
+        parts.fold(at(first), |(joined, by), i| {
+            let (v, from) = at(i);
+            let takes = Hard::Union.takes_other(joined, v);
+            (joined.smaller(v), if takes { from } else { by })
+        })
+    }
+
+    /// The first `steps` steps' values at `p`, every step taken, none left out: the
+    /// reference the walk is checked against.
+    #[cfg(test)]
+    fn every<T: Scalar>(
+        &self,
+        terms: &impl Terms<'g, T>,
         steps: usize,
     ) -> Result<Vec<(T, usize)>, EvalError> {
         let mut values: Vec<(T, usize)> = Vec::with_capacity(steps);
-        for (k, (id, step)) in self.steps.iter().enumerate().take(steps) {
-            let at = |k: &usize| values.get(*k).copied().ok_or(GraphError::UnknownNode(*id));
-            let value = match step {
-                Step::Shape(field, placement, _) => (shape(field, **placement)?, k),
-                Step::Union(parts) => {
-                    let mut parts = parts.iter();
-                    let first = at(parts.next().ok_or(GraphError::UnknownNode(*id))?)?;
-                    parts.try_fold(first, |(joined, by), k| {
-                        at(k).map(|(v, from)| {
-                            let takes = Hard::Union.takes_other(joined, v);
-                            (joined.smaller(v), if takes { from } else { by })
-                        })
-                    })?
-                }
-                Step::Difference([from, minus]) => {
-                    let ((a, by), (b, other)) = (at(from)?, at(minus)?);
-                    (a.larger(-b), if Hard::Difference.takes_other(a, b) { other } else { by })
-                }
-                Step::Larger([first, second]) => {
-                    let ((a, by), (b, other)) = (at(first)?, at(second)?);
-                    (a.larger(b), if Hard::Intersection.takes_other(a, b) { other } else { by })
-                }
-                Step::Blend(operation, r, [first, second], _) => {
-                    let ((a, by), (b, other)) = (at(first)?, at(second)?);
-                    let decides = if csg::rounded(*operation, a, b, *r) {
-                        k
-                    } else if Hard::from(*operation).takes_other(a, b) {
-                        other
-                    } else {
-                        by
-                    };
-                    (blend(*operation, a, b, *r), decides)
-                }
-                Step::Shell(solid, hollow, _) => {
-                    let (s, by) = at(solid)?;
-                    let (w, inner) = wall(k, hollow, s)?;
-                    (w, if inner { k } else { by })
-                }
-            };
+        for (k, (_, step)) in self.steps.iter().enumerate().take(steps) {
+            let at = |i: usize| values.get(i).copied().unwrap_or((T::from_f64(f64::INFINITY), i));
+            let value = self.step(k, step, at, terms)?;
             values.push(value);
         }
         Ok(values)
+    }
+
+    /// The root's value at `p` and the step deciding it, every step taken, in `f64` and
+    /// with its gradient.
+    #[cfg(test)]
+    fn everywhere(&self, p: [f64; 3]) -> Result<(Valued<f64>, Valued<Dual>), EvalError> {
+        let n = self.steps.len();
+        let missing = GraphError::UnknownNode(self.root);
+        let plain = self.every(&Plain(p), n)?.last().copied().ok_or(missing.clone())?;
+        let dual = self.every(&Duals(p), n)?.last().copied().ok_or(missing)?;
+        Ok((plain, dual))
+    }
+}
+
+/// A value and the step deciding it.
+#[cfg(test)]
+type Valued<T> = (T, usize);
+
+/// How a walk takes a shape's value, a blend's and a shell's wall, in `T`.
+trait Terms<'g, T> {
+    /// A shape's value, by its field and placement.
+    fn shape(&self, field: &ShapeField<'g>, placement: Placement) -> Result<T, EvalError>;
+    /// A blend's, by its operation, operands and radius.
+    fn blend(&self, operation: BlendOperation, a: T, b: T, r: f64) -> T;
+    /// A shell's wall and whether its inner surface decides it, by its place, its surface
+    /// and its solid's value.
+    fn wall(&self, k: usize, hollow: &Hollow, solid: T) -> Result<(T, bool), EvalError>;
+}
+
+/// The terms of the field's value at a point, in `f64`.
+struct Plain([f64; 3]);
+
+impl<'g> Terms<'g, f64> for Plain {
+    fn shape(&self, field: &ShapeField<'g>, placement: Placement) -> Result<f64, EvalError> {
+        value_at(field, placement, self.0)
+    }
+    fn blend(&self, operation: BlendOperation, a: f64, b: f64, r: f64) -> f64 {
+        csg::blended(operation, a, b, r)
+    }
+    fn wall(&self, _: usize, hollow: &Hollow, solid: f64) -> Result<(f64, bool), EvalError> {
+        Ok(hollow.wall(solid, self.0))
+    }
+}
+
+/// The terms of the field's value at a point with its gradient.
+struct Duals([f64; 3]);
+
+impl<'g> Terms<'g, Dual> for Duals {
+    fn shape(&self, field: &ShapeField<'g>, placement: Placement) -> Result<Dual, EvalError> {
+        dual_at(field, placement, self.0)
+    }
+    fn blend(&self, operation: BlendOperation, a: Dual, b: Dual, r: f64) -> Dual {
+        csg::blended(operation, a, b, r)
+    }
+    fn wall(&self, _: usize, hollow: &Hollow, solid: Dual) -> Result<(Dual, bool), EvalError> {
+        hollow.dual(solid, self.0)
+    }
+}
+
+/// Terms by closures, a shape's, a blend's and a shell's wall.
+struct Closures<S, B, W> {
+    /// A shape's value.
+    shape: S,
+    /// A blend's.
+    blend: B,
+    /// A shell's wall.
+    wall: W,
+}
+
+impl<'g, T, S, B, W> Terms<'g, T> for Closures<S, B, W>
+where
+    S: Fn(&ShapeField<'g>, Placement) -> Result<T, EvalError>,
+    B: Fn(BlendOperation, T, T, f64) -> T,
+    W: Fn(usize, &Hollow, T) -> Result<(T, bool), EvalError>,
+{
+    fn shape(&self, field: &ShapeField<'g>, placement: Placement) -> Result<T, EvalError> {
+        (self.shape)(field, placement)
+    }
+    fn blend(&self, operation: BlendOperation, a: T, b: T, r: f64) -> T {
+        (self.blend)(operation, a, b, r)
+    }
+    fn wall(&self, k: usize, hollow: &Hollow, solid: T) -> Result<(T, bool), EvalError> {
+        (self.wall)(k, hollow, solid)
     }
 }
 
@@ -347,6 +558,29 @@ fn dual_at(field: &ShapeField<'_>, placement: Placement, p: [f64; 3]) -> Result<
     let local = field.dual(placement.invert(p))?;
     let value = placement.scale() * local.value;
     Ok(Dual { value, gradient: placement.direction(local.gradient) })
+}
+
+/// Each step's kind, as its reach is found from its parts', a shape's with its box grown by
+/// the band of `widened`, placed: none for a TPMS's sheet, its node's.
+fn kinds<'s>(
+    graph: &Graph,
+    steps: &'s [(NodeId, Step<'_>)],
+    widened: &Settings,
+) -> Result<Vec<Kind<'s>>, EvalError> {
+    let kind = |(id, step): &'s (NodeId, Step<'_>)| -> Result<Kind<'s>, EvalError> {
+        Ok(match step {
+            Step::Shape(_, placement, _) => {
+                let b = shape_bounds(graph.get(*id)?, graph, widened)?;
+                Kind::Shape(b.map(|b| placement.bounds(&b, widened.band_width())))
+            }
+            Step::Union(parts) => Kind::Union(parts),
+            Step::Difference(two) => Kind::Difference(*two),
+            Step::Larger(two) => Kind::Larger(*two),
+            Step::Blend(operation, _, two, _) => Kind::Blend(*operation, *two),
+            Step::Shell(solid, ..) => Kind::Shell(*solid),
+        })
+    };
+    steps.iter().map(kind).collect()
 }
 
 /// A TPMS's or a shell's step, the node `id`, of its parts, from what evaluation `kept` of
@@ -478,7 +712,8 @@ mod tests {
         Revolution, Ruled, Scroll, Shell, Thickening, Tpms, TpmsKind, Transform, Union, Value,
     };
 
-    use super::Pointwise;
+    use super::{Duals, Plain, Pointwise};
+    use crate::reach::Walk;
     use crate::{Settings, Sheets, Unit, layers};
 
     type BoxError = Box<dyn Error + Send + Sync>;
@@ -490,15 +725,185 @@ mod tests {
         let grid: Grid<f32> = layers(graph, root, &settings, false, Some(&mut sheets))?.0.sdf;
         let field = Pointwise::new(graph, root, &settings, sheets)?;
         let (t, f) = (grid.topology(), grid.field());
-        let mut voxels = 0;
+        let (mut voxels, mut walk) = (0, Walk::default());
         for n in t.leaf_numbers() {
             for (v, want) in t.leaf_voxels(n)?.zip(f.leaf(t, n)?) {
-                let got = field.sampled(settings.centre(v), settings.band_width())?;
+                let got = field.sampled(&mut walk, settings.centre(v), settings.band_width())?;
                 assert_eq!(got.to_bits(), want.to_bits(), "{v:?}: {got} instead of {want}");
                 voxels += 1;
             }
         }
         Ok(voxels)
+    }
+
+    /// At the points of a lattice from `lo`, `step` apart and `n` along each axis, off the
+    /// grid's, the walk's value and the step deciding it, in `f64` and with its gradient,
+    /// are every step's, bit for bit, where every step's lies within the widened band; and
+    /// lie beyond it on the same side elsewhere. The points within the band, those beyond
+    /// and those where the walk left steps out, counted.
+    fn walks_match_every_step(
+        graph: &Graph,
+        root: NodeId,
+        (lo, step, n): ([f64; 3], f64, [u32; 3]),
+    ) -> Result<[usize; 3], BoxError> {
+        let settings = Settings::new(0.5, Settings::DEFAULT_BAND)?;
+        let mut sheets = Sheets::new();
+        layers(graph, root, &settings, false, Some(&mut sheets))?;
+        let field = Pointwise::new(graph, root, &settings, sheets)?;
+        let (wide, mut walk, mut counts) = (field.wide, Walk::default(), [0; 3]);
+        let side = |v: f64| {
+            if v >= wide {
+                1
+            } else if v <= -wide {
+                -1
+            } else {
+                0
+            }
+        };
+        let bits = |d: super::Dual| (d.value.to_bits(), d.gradient.map(f64::to_bits));
+        let [nx, ny, nz] = n;
+        for k in 0..nx * ny * nz {
+            let i = [k % nx, k / nx % ny, k / (nx * ny)];
+            let p = [0, 1, 2].map(|a| lo[a] + step * (f64::from(i[a]) + 0.0113));
+            let ((value, place), (dual, dual_place)) = field.everywhere(p)?;
+            let (got, by) = field.join(&mut walk, p, &Plain(p))?;
+            let (got_dual, dual_by) = field.join(&mut walk, p, &Duals(p))?;
+            counts[2] += usize::from(walk.order.len() < field.steps.len());
+            if value.abs() < wide {
+                assert_eq!((got.to_bits(), by), (value.to_bits(), place), "{p:?}: {got}, {value}");
+                assert_eq!((bits(got_dual), dual_by), (bits(dual), dual_place), "{p:?}");
+                counts[0] += 1;
+            } else {
+                assert!(side(value) != 0, "{p:?}: {value}");
+                assert_eq!((side(got), side(got_dual.value)), (side(value), side(value)), "{p:?}");
+                counts[1] += 1;
+            }
+        }
+        Ok(counts)
+    }
+
+    /// A graph of each step: a row of cubes in nested unions, one cube twice; a difference
+    /// and an intersection; blends of each operation; a shell; a TPMS in a box; a pattern; a
+    /// transform; a composite; those [`found_numerically`]; and the union of them all.
+    /// Faces and radii off the lattice of 0.5.
+    fn every_kind(graph: &mut Graph) -> Result<Vec<NodeId>, BoxError> {
+        let mut cubes = Vec::new();
+        for i in 0..10 {
+            let x = 0.13 + 1.61 * f64::from(i);
+            let square = vec![[x, 0.13], [x + 1.21, 0.13], [x + 1.21, 1.37], [x, 1.37]];
+            cubes.push(graph.add(Node::Extrusion(Extrusion::new(square, 0.21, 1.43)))?);
+        }
+        let (left, right) = cubes.split_at(5);
+        let left = graph.add(Node::Union(Union::new(left.to_vec())))?;
+        let right = graph.add(Node::Union(Union::new(right.to_vec())))?;
+        let again = *cubes.get(3).ok_or("no cube")?;
+        let row = graph.add(Node::Union(Union::new(vec![left, right, again])))?;
+        let cylinder = graph.add(Node::Cylinder(Cylinder::new(2.13, 0.31, 4.23)))?;
+        let block =
+            graph.add(Node::Extrusion(Extrusion::new(square([2.07, 1.03], 2.43), 1.11, 3.29)))?;
+        let mut roots = vec![row];
+        roots.push(graph.add(Node::Difference(Difference::new(row, cylinder)))?);
+        roots.push(graph.add(Node::Intersection(Intersection::new(cylinder, block)))?);
+        for operation in
+            [BlendOperation::Union, BlendOperation::Difference, BlendOperation::Intersection]
+        {
+            roots.push(graph.add(Node::Blend(Blend::new(operation, cylinder, block, 1.33)))?);
+        }
+        roots.push(graph.add(Node::Shell(Shell::new(cylinder, 0.91)))?);
+        let cell = square([-3.03, -3.03], 2.97);
+        let body = graph.add(Node::Extrusion(Extrusion::new(cell, -4.93, 0.07)))?;
+        roots.push(graph.add(Node::Tpms(Tpms::new(TpmsKind::Gyroid, body, 4.07, 0.83)))?);
+        let pin = square([4.03, 0.51], 0.97);
+        let pin = graph.add(Node::Extrusion(Extrusion::new(pin, 0.03, 2.93)))?;
+        let pattern = graph.add(Node::CircularPattern(CircularPattern::new(pin, 3)))?;
+        roots.push(pattern);
+        let t = Transform::new(block).turned([1.0, 2.0, 3.0], 0.7).moved([1.03, -2.07, 0.51]);
+        roots.push(graph.add(Node::Transform(t.scaled(1.37)))?);
+        let r = graph.add(Node::Parameter(Parameter::new("r", 1.0)))?;
+        let hub = graph.add(Node::Union(Union::new(vec![pattern, cylinder])))?;
+        roots.push(graph.add(Node::Composite(Composite::new("ring", vec![r, hub])))?);
+        roots.extend(found_numerically(graph)?);
+        let all = roots.clone();
+        roots.push(graph.add(Node::Union(Union::new(all)))?);
+        Ok(roots)
+    }
+
+    /// A thickening and a scroll, found numerically, faces off the lattice of 0.5.
+    fn found_numerically(graph: &mut Graph) -> Result<[NodeId; 2], BoxError> {
+        let line = graph.add(Node::Curve(Curve::polyline(vec![[0.0, 0.0], [1.4, 1.0]])))?;
+        let mut paths = Vec::new();
+        for z in [-3.03, -0.07] {
+            let disc = graph.add(Node::Curve(Curve::polyline(vec![[1.53, z], [6.03, z]])))?;
+            let map = graph.add(Node::MeridionalMap(MeridionalMap::new(disc)))?;
+            paths.push(graph.add(Node::OnMap(OnMap::new(map, line)))?);
+        }
+        let surface = graph.add(Node::Ruled(Ruled::new(paths[0], paths[1])))?;
+        let law = graph.add(Node::Law(Law::linear(0.41, 1.23)))?;
+        let blade = graph.add(Node::Thickening(Thickening::new(surface, law, 1.31)))?;
+        let circle = graph.add(Node::Curve(Curve::circle([1.03, 0.51], 1.97)))?;
+        let [rho, scale] =
+            [Law::linear(6.03, 7.07), Law::linear(1.0, 1.5)].map(|l| graph.add(Node::Law(l)));
+        let scroll = graph.add(Node::Scroll(Scroll::new(
+            Profile::Curve(circle),
+            [rho?, scale?],
+            -2.03,
+            [Value::Number(0.0), Value::Number(4.0)],
+            1.53,
+        )))?;
+        Ok([blade, scroll])
+    }
+
+    /// Each step's reach leaves it out only where its value lies beyond the band: the walk
+    /// is every step's within it, on a graph of every kind of step (ADR-0020, Q28).
+    #[test]
+    fn reaches_leave_out_only_steps_beyond_the_band() -> Result<(), BoxError> {
+        let mut graph = Graph::new(Unit::Millimetre);
+        for root in every_kind(&mut graph)? {
+            let lattice = ([-9.0, -9.0, -6.0], 0.61, [42, 30, 22]);
+            let [within, beyond, left_out] = walks_match_every_step(&graph, root, lattice)?;
+            assert!(within > 300 && beyond > 10_000, "node {root}: {within}, {beyond}");
+            assert!(left_out > 5000, "node {root}: steps left out at {left_out} points");
+        }
+        Ok(())
+    }
+
+    /// Nested unions are opened into one list, each part once: a chain of 10 000 unions,
+    /// each of the last and of a row's next cube and one cube taken by every union, gives
+    /// its root's tree each cube once, and the walk is every step's.
+    #[test]
+    fn nested_unions_open_each_part_once() -> Result<(), BoxError> {
+        let mut graph = Graph::new(Unit::Millimetre);
+        let cube = |graph: &mut Graph, x: f64| {
+            let square = vec![[x, 0.13], [x + 1.21, 0.13], [x + 1.21, 1.37], [x, 1.37]];
+            graph.add(Node::Extrusion(Extrusion::new(square, 0.21, 1.43)))
+        };
+        let every = cube(&mut graph, -2.03)?;
+        let mut last = cube(&mut graph, 0.13)?;
+        for i in 1..10_000 {
+            let next = cube(&mut graph, 0.13 + 1.61 * f64::from(i))?;
+            last = graph.add(Node::Union(Union::new(vec![last, next, every])))?;
+        }
+        let settings = Settings::new(0.5, Settings::DEFAULT_BAND)?;
+        let field = Pointwise::new(&graph, last, &settings, Sheets::new())?;
+        let top = field.steps.len() - 1;
+        let tree = field.reaches.tree(top).ok_or("the root has no tree")?;
+        let mut parts = tree.parts().to_vec();
+        assert_eq!(parts.len(), 10_001, "the root's parts");
+        parts.sort_unstable();
+        parts.dedup();
+        assert_eq!(parts.len(), 10_001, "the root's parts, each once");
+        let (mut walk, mut within) = (Walk::default(), 0);
+        for k in 0..400 {
+            let p = [-3.0 + 0.0413 * f64::from(k), 0.71, 0.83 + 0.0037 * f64::from(k % 7)];
+            let ((value, place), _) = field.everywhere(p)?;
+            let (got, by) = field.join(&mut walk, p, &Plain(p))?;
+            if value.abs() < field.wide {
+                assert_eq!((got.to_bits(), by), (value.to_bits(), place), "{p:?}");
+                within += 1;
+            }
+        }
+        assert!(within > 300, "{within} points within the band");
+        Ok(())
     }
 
     fn square(c: [f64; 2], s: f64) -> Vec<[f64; 2]> {
@@ -624,11 +1029,11 @@ mod tests {
             Pointwise::new(&graph, gyroid, &settings, sheets)?,
             Pointwise::new(&graph, cube, &settings, Sheets::new())?,
         );
-        let (t, mut decided) = (grid.topology(), 0);
+        let (t, mut decided, mut walk) = (grid.topology(), 0, Walk::default());
         for n in t.leaf_numbers() {
             for v in t.leaf_voxels(n)? {
                 let p = settings.centre(v);
-                decided += usize::from(sheet.phi(p)? > body.phi(p)?);
+                decided += usize::from(sheet.phi(&mut walk, p)? > body.phi(&mut walk, p)?);
             }
         }
         assert!(decided > 1000, "the sheet decides {decided} voxels");
@@ -678,20 +1083,20 @@ mod tests {
     /// where the field has no gradient.
     fn gradients_match_differences(field: &Pointwise<'_>) -> Result<usize, BoxError> {
         let e = 1e-6;
-        let mut compared = 0;
+        let (mut compared, mut walk) = (0, Walk::default());
         for k in 0..(40 * 40 * 20) {
             let p = [k % 40, k / 40 % 40, k / 1600].map(|i| -5.0 + 0.27 * f64::from(i) + 0.013);
-            let got = field.decided(p)?.0;
-            assert_eq!(got.value.to_bits(), field.phi(p)?.to_bits(), "{p:?}");
+            let got = field.decided(&mut walk, p)?.0;
+            assert_eq!(got.value.to_bits(), field.phi(&mut walk, p)?.to_bits(), "{p:?}");
             let mut smooth = true;
             let mut central = [0.0; 3];
             for (axis, c) in central.iter_mut().enumerate() {
-                let moved = |by: f64| {
+                let mut moved = |by: f64| {
                     let mut q = p;
                     if let Some(x) = q.get_mut(axis) {
                         *x += by;
                     }
-                    field.phi(q)
+                    field.phi(&mut walk, q)
                 };
                 let (ahead, here, behind) = (moved(e)?, moved(0.0)?, moved(-e)?);
                 smooth &= ((ahead - here) - (here - behind)).abs() < 0.1 * e;
@@ -711,9 +1116,13 @@ mod tests {
         Ok(compared)
     }
 
+    /// At a band of 12 voxels: the walk leaves out a shape whose value lies beyond the band,
+    /// where the field's differences are not its gradient's: at 12 voxels each root has all
+    /// 32 000 of the lattice's points compared, at 3 voxels one 8092 (Q28's copy,
+    /// 2026-11-25).
     #[test]
     fn gradients_in_closed_form_are_the_field_s() -> Result<(), BoxError> {
-        let settings = Settings::new(0.5, Settings::DEFAULT_BAND)?;
+        let settings = Settings::new(0.5, 12)?;
         let mut graph = Graph::new(Unit::Millimetre);
         let cylinder = graph.add(Node::Cylinder(Cylinder::new(3.0, 0.0, 4.0)))?;
         let block =
@@ -749,15 +1158,16 @@ mod tests {
         let pin = graph.add(Node::Extrusion(Extrusion::new(square([4.0, 0.5], 1.0), 0.0, 3.0)))?;
         let pattern = graph.add(Node::CircularPattern(CircularPattern::new(pin, 3)))?;
         let (s, c) = 0.7_f64.sin_cos();
+        let mut walk = Walk::default();
         let side = Pointwise::new(&graph, cylinder, &settings, Sheets::new())?
-            .decided([3.5 * c, 3.5 * s, 2.0])?
+            .decided(&mut walk, [3.5 * c, 3.5 * s, 2.0])?
             .0;
         let near = |a: [f64; 3], b: [f64; 3]| a.iter().zip(b).all(|(x, y)| (x - y).abs() < 1e-12);
         assert!(near(side.gradient, [c, s, 0.0]), "{:?}", side.gradient);
         let (s, c) = (std::f64::consts::TAU / 3.0).sin_cos();
         let turn = |[x, y, z]: [f64; 3]| [c * x - s * y, s * x + c * y, z];
         let face = Pointwise::new(&graph, pattern, &settings, Sheets::new())?
-            .decided(turn([5.5, 0.5, 1.5]))?
+            .decided(&mut walk, turn([5.5, 0.5, 1.5]))?
             .0;
         assert!(near(face.gradient, turn([1.0, 0.0, 0.0])), "{:?}", face.gradient);
         assert!((face.value - 0.5).abs() < 1e-12, "{}", face.value);

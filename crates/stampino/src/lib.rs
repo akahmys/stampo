@@ -41,6 +41,7 @@ pub mod offset;
 pub mod path;
 mod point;
 mod raster;
+mod reach;
 pub mod scalar;
 mod scroll;
 pub mod sdf;

@@ -12,6 +12,8 @@ lib stampino point::tests::fields_found_numerically_match_the_grid
 lib stampino point::tests::gradients_in_closed_form_are_the_field_s
 lib stampino point::tests::gradients_worked_out_by_hand
 lib stampino point::tests::joins_match_the_grid
+lib stampino point::tests::nested_unions_open_each_part_once
+lib stampino point::tests::reaches_leave_out_only_steps_beyond_the_band
 lib stampino point::tests::shapes_in_closed_form_match_the_grid
 lib stampino point::tests::sheets_match_the_grid
 lib stampino point::tests::shells_match_the_grid

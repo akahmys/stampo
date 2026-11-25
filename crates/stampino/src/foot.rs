@@ -30,7 +30,7 @@ const SETTLED: f64 = 1e-12;
 ///
 /// Those of `surface`.
 pub(crate) fn foot<E>(
-    surface: impl Fn([f64; 3]) -> Result<Option<(f64, [f64; 3])>, E>,
+    mut surface: impl FnMut([f64; 3]) -> Result<Option<(f64, [f64; 3])>, E>,
     p: [f64; 3],
     start: [f64; 3],
     length: f64,

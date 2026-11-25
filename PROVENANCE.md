@@ -61,7 +61,8 @@ here (S1), and code with its version and file.
 | `crates/stampino/src/instance.rs` | none: moved from `lib.rs`; Q12's spike, the project's own | the instances a root reaches, their places and their table of general parts, their uses and the budget, the shapes' and the joins' |
 | `crates/stampino/src/bounds.rs` | none: moved from `lib.rs` | the boxes a shape's band lies in |
 | `crates/stampino/src/field.rs` | none: moved from `lib.rs` | each shape's field in its own frame |
-| `crates/stampino/src/point.rs` | none | the field at any point, its gradient, and the shape and path deciding it, the paths made on one string and bounded in length |
+| `crates/stampino/src/point.rs` | none | the field at any point, its gradient, and the shape and path deciding it, taken from the root down by each step's reach, the paths made on one string and bounded in length |
+| `crates/stampino/src/reach.rs` | a bounding-box tree split at the median along the longest side, textbook; Q28's spike (`spikes/q28-point-boxes`), the project's own | each step's reach, nested unions opened, a tree of a union's parts' reaches, and the walk's lists |
 | `crates/stampino/src/scalar.rs` | forward-mode differentiation by dual numbers, as textbooks state it | the scalar trait, and a dual number for gradients |
 | `crates/stampino/src/sdf.rs` | textbook geometry: the distance to a rectangle in the (ρ, z) half-plane, the distance to a segment by clamped projection, and the even-odd rule by crossings of a ray; a polygon's outward normals by the sign of its area | the signed distances of the cylinder, the extrusion, the revolution and the polygon, and a polygon's nearest edge and normal |
 | `crates/stampino/src/layers.rs` | brodo's documented `Grid` and leaf numbering (its ARCHITECTURE.md §4.2, at a release before 1.0.0) | the SDF and its sources, edited alike |

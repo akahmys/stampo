@@ -362,7 +362,14 @@ from the shapes exactly, for every shape and join.
   one function, which rasterizing and the evaluator share; the evaluator walks the
   instances as evaluation does and joins their fields as `csg` joins grids, so that each
   shape's value clamped to the band and rounded to `f32` gives the SDF's value at a voxel's
-  centre, bit for bit. A TPMS's sheet is valued from its mid-surface's mesh, which
+  centre, bit for bit. A point is taken from the root down, each step left out whose reach
+  does not hold it, a box outside which its value is at least the widened band: a shape's
+  box as it is rasterized, a union's the hull of its parts', an intersection's their meet,
+  a difference's its first operand's, a shell's its solid's. Nested unions are opened into
+  one list, each part once, at most four times as many parts as steps in all, and a
+  union's parts found by a tree of their reaches. Within the band the value and the step
+  deciding it are every step's, bit for bit; beyond, the value lies beyond on the same
+  side (`reach.rs`, ADR-0020). A TPMS's sheet is valued from its mid-surface's mesh, which
   evaluation keeps where Hermite data is asked for, its search through cubes of half the
   sheet's reach; the evaluator takes the larger of the solid and that same distance less
   T/2. A shell's solid's mesh is kept so too, and the evaluator takes its wall from it as

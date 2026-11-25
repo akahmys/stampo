@@ -6,6 +6,12 @@ they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
 ## Unreleased
 
+The point field leaves out each step whose reach does not hold the point (ADR-0020, amended
+2026-11-25), which changes an output: `faces_at` at a point beyond the widened band, where
+every part of a union is left out, names the union's first part's face, not the nearest
+shape's; two cubes 5.8 and 8.6 mm from a point named the nearer, now the first. Within the
+band every output keeps its bits: Hermite data, named meshes and `faces_at` on a mesh.
+
 A crossing's normal for a field found numerically holds each shell in its region at the
 crossing (ADR-0036, rewritten 2026-11-23), which changes an output: the Hermite normals of
 a shell's outer surface over a thickening or a scroll, which lay up to 0.936 rad off the

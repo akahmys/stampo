@@ -25,6 +25,7 @@ use crate::Sheets;
 use crate::error::EvalError;
 use crate::foot;
 use crate::point::{Decided, Decider, Pointwise};
+use crate::reach::Walk;
 use crate::scalar::Scalar;
 use crate::settings::Settings;
 use crate::shell::Hollow;
@@ -145,6 +146,7 @@ impl Asked<'_> {
     ) -> Result<Leaf, EvalError> {
         let mut at = ValueAccessor::new(t, signs)?;
         let mut out = Leaf { axes: Default::default(), names: Vec::new() };
+        let mut walk = Walk::default();
         for ((index, v), sign) in t.leaf_voxels(leaf)?.enumerate().zip(own) {
             let inside = *sign == 1;
             for (axis, list) in out.axes.iter_mut().enumerate() {
@@ -153,7 +155,7 @@ impl Asked<'_> {
                     continue;
                 }
                 let Found { fraction, normal, group, name } =
-                    self.cross(settings, v, axis, inside)?;
+                    self.cross(&mut walk, settings, v, axis, inside)?;
                 list.push((index, Crossing { fraction, normal, group }));
                 out.names.push((group, name));
             }
@@ -174,8 +176,9 @@ impl Asked<'_> {
             signs.set_tile(t, n, u8::from(sdf.field().tile(t, n)? < 0.0))?;
         }
         par_update(t, &mut signs, |n, out| -> Result<(), EvalError> {
+            let mut walk = Walk::default();
             for (v, sign) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
-                *sign = u8::from(self.field.phi(settings.corner(v))? < 0.0);
+                *sign = u8::from(self.field.phi(&mut walk, settings.corner(v))? < 0.0);
             }
             Ok(())
         })?;
@@ -191,9 +194,10 @@ impl Asked<'_> {
     }
 
     /// The crossing on the edge from `v` along `axis`, `v` inside or not: its fraction, its
-    /// normal, its group's key and name.
+    /// normal, its group's key and name, on the lists of `walk`.
     fn cross(
         &self,
+        walk: &mut Walk,
         settings: &Settings,
         v: Coord,
         axis: usize,
@@ -201,18 +205,18 @@ impl Asked<'_> {
     ) -> Result<Found, EvalError> {
         let (h, p) = (settings.voxel_size(), settings.corner(v));
         let at = along(p, axis, h);
-        let mid = self.bisect(&at, inside)?;
-        let (value, decider) = self.field.decided(at(mid))?;
+        let mid = self.bisect(walk, &at, inside)?;
+        let (value, decider) = self.field.decided(walk, at(mid))?;
         let no_normal = EvalError::NoNormal { node: decider.node, at: v, axis };
         let fraction = <f32 as Scalar>::from_f64(mid);
         let Decided::Shape(field, placement) = decider.by else {
             let (normal, name) =
-                self.own_face(&decider, value.gradient, at(mid), (axis, inside))?;
+                self.own_face(walk, &decider, value.gradient, at(mid), (axis, inside))?;
             // A fillet of an operand found numerically has no gradient by the dual number,
             // and takes the whole field's as such a shape does.
             let numeric = value.gradient.iter().any(|g| !g.is_finite());
             let fillet = matches!(decider.by, Decided::Fillet) && numeric;
-            let normal = self.differenced(normal, fillet, at(mid), h, (axis, inside))?;
+            let normal = self.differenced(walk, normal, fillet, at(mid), h, (axis, inside))?;
             let normal = normal.ok_or(no_normal)?;
             return Ok(Found { fraction, normal, group: (decider.place, 0), name });
         };
@@ -220,7 +224,7 @@ impl Asked<'_> {
         let (kind, face) = field.face(local)?.ok_or(no_normal.clone())?;
         let normal = unit_along(value.gradient, axis, inside)
             .or_else(|| unit_along(placement.direction(face.normal), axis, inside));
-        let normal = self.differenced(normal, field.numeric(), at(mid), h, (axis, inside))?;
+        let normal = self.differenced(walk, normal, field.numeric(), at(mid), h, (axis, inside))?;
         let name = field.face_name(face.ordinal).map(|f| group_name(&decider, kind, &f));
         let (normal, name) = normal.zip(name).ok_or(no_normal)?;
         Ok(Found { fraction, normal, group: (decider.place, face.ordinal), name })
@@ -228,7 +232,12 @@ impl Asked<'_> {
 
     /// The fraction along `at`, from 0 to 1, where the field crosses zero, the end at 0
     /// `inside` or not: bisection until the bracket is below an `f32`'s spacing there.
-    fn bisect(&self, at: &dyn Fn(f64) -> [f64; 3], inside: bool) -> Result<f64, EvalError> {
+    fn bisect(
+        &self,
+        walk: &mut Walk,
+        at: &dyn Fn(f64) -> [f64; 3],
+        inside: bool,
+    ) -> Result<f64, EvalError> {
         let narrow = |lo: f64, hi: f64| {
             let f = <f32 as Scalar>::from_f64(lo);
             hi - lo <= f64::from(f.next_up() - f)
@@ -239,7 +248,7 @@ impl Asked<'_> {
                 break;
             }
             let mid = 0.5 * (lo + hi);
-            if (self.field.phi(at(mid))? < 0.0) == inside {
+            if (self.field.phi(walk, at(mid))? < 0.0) == inside {
                 lo = mid;
             } else {
                 hi = mid;
@@ -253,17 +262,18 @@ impl Asked<'_> {
 
     /// The group of the crossing on the edge from `p` along `axis`, a voxel `h` long, from
     /// voxel `v`, `p` inside or not: its key and name, found and decided as a crossing's
-    /// group is, with no normal (ADR-0038).
+    /// group is, with no normal (ADR-0038), on the lists of `walk`.
     pub(crate) fn face(
         &self,
+        walk: &mut Walk,
         p: [f64; 3],
         (axis, h): (usize, f64),
         inside: bool,
         v: Coord,
     ) -> Result<Group, EvalError> {
         let at = along(p, axis, h);
-        let q = at(self.bisect(&at, inside)?);
-        let (_, decider) = self.field.decided(q)?;
+        let q = at(self.bisect(walk, &at, inside)?);
+        let (_, decider) = self.field.decided(walk, q)?;
         group(&decider, q)?.ok_or(EvalError::NoNormal { node: decider.node, at: v, axis })
     }
 }
@@ -330,17 +340,21 @@ impl Asked<'_> {
     /// differences its solid's φ, not the mesh's distance just inside it (ADR-0036).
     fn differenced(
         &self,
+        walk: &mut Walk,
         mut normal: Option<[f32; 3]>,
         numeric: bool,
         p: [f64; 3],
         h: f64,
         (axis, inside): (usize, bool),
     ) -> Result<Option<[f32; 3]>, EvalError> {
-        let regions =
-            if numeric && normal.is_none() { self.field.regions(p)? } else { BTreeMap::new() };
+        let regions = if numeric && normal.is_none() {
+            self.field.regions(walk, p)?
+        } else {
+            BTreeMap::new()
+        };
         for step in DIFFERENCE_STEPS.iter().filter(|_| numeric) {
             if normal.is_none() {
-                let g = differences(|q| self.field.phi_held(&regions, q), p, step * h)?;
+                let g = differences(|q| self.field.phi_held(walk, &regions, q), p, step * h)?;
                 normal = pointing(g, axis, inside);
             }
         }
@@ -354,6 +368,7 @@ impl Asked<'_> {
     /// wrong way along the edge `axis` whose lower end is `inside` or not.
     fn own_face(
         &self,
+        walk: &mut Walk,
         decider: &Decider<'_, '_>,
         gradient: [f64; 3],
         p: [f64; 3],
@@ -361,7 +376,7 @@ impl Asked<'_> {
     ) -> Result<(Option<[f32; 3]>, String), EvalError> {
         Ok(match decider.by {
             Decided::Inner(hollow, solid) => {
-                let away = self.inner_normal(hollow, solid, p)?;
+                let away = self.inner_normal(walk, hollow, solid, p)?;
                 let name = group_name(decider, "shell", "inner");
                 (away.and_then(|g| pointing(g, axis, inside)), name)
             }
@@ -380,6 +395,7 @@ impl Asked<'_> {
     /// none or zero (ADR-0036). None where `p` has no nearest point within the reach.
     fn inner_normal(
         &self,
+        walk: &mut Walk,
         hollow: &Hollow,
         solid: usize,
         p: [f64; 3],
@@ -390,7 +406,7 @@ impl Asked<'_> {
         // The solid's field and gradient; none where its gradient is none, a field found
         // numerically.
         let surface = |s: [f64; 3]| -> Result<Option<(f64, [f64; 3])>, EvalError> {
-            let g = self.field.step_dual(solid, s)?;
+            let g = self.field.step_dual(walk, solid, s)?;
             Ok(g.gradient.iter().all(|c| c.is_finite()).then_some((g.value, g.gradient)))
         };
         Ok(Some(match foot::foot(surface, p, q, hollow.reach)? {
@@ -407,7 +423,7 @@ const DIFFERENCE_STEPS: [f64; 2] = [1e-3, 1e-2];
 
 /// The gradient of `field` at `p` by central differences of step `step`.
 fn differences(
-    field: impl Fn([f64; 3]) -> Result<f64, EvalError>,
+    mut field: impl FnMut([f64; 3]) -> Result<f64, EvalError>,
     p: [f64; 3],
     step: f64,
 ) -> Result<[f64; 3], EvalError> {

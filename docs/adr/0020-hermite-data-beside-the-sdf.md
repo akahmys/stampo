@@ -1,7 +1,7 @@
 # ADR-0020: Hermite data beside the SDF
 
 - **Status**: Amended
-- **Date**: 2026-10-22
+- **Date**: 2026-10-22, amended through 2026-11-25
 
 ## Context
 
@@ -342,3 +342,27 @@ no larger: at a flat minimum the rounding refused it about half the time. Kept u
 by more than a thousand times a float's precision, the varying laws' normals lie within
 8.2 × 10⁻⁷ rad, a constant law's within 4.0 × 10⁻⁷ rad, on every case of Q23, every voxel
 checked and crossing as before; the suite passes unchanged.
+
+## Amendment (2026-11-25, Q28: each step's reach)
+
+The point field walked every step for each point, so that each point's work grew with the
+shapes' number: a row of 10 000 cubes' named mesh took 1248.848 s, a row of 1000 about
+42 s, by Q28's spike ([spikes/q28-point-boxes](../../spikes/q28-point-boxes/REPORT.md)),
+placed by a profile. The owner chose its R1 (2026-11-25): each step has a reach, a box
+outside which its value is at least the widened band, and a point is taken from the root
+down, each step left out whose reach does not hold it, +∞ standing for its value
+(ARCHITECTURE.md §5.4). Nested unions are opened into one list, each part once, at most four
+times as many parts as steps in all, and a union's parts are found by a box tree of their
+reaches. The lists a walk uses are a caller's, one a leaf's run of points, not a thread's.
+
+Within the band a point's value and the step deciding it are every step's, bit for bit,
+which the grids and Hermite data take; beyond it the value lies beyond on the same side,
+and the step deciding it is the first part's where every part is left out, whose face
+`faces_at` names there, the owner choosing it over every step's (2026-11-25). Measured on
+2026-11-25 by the spike's program against `HEAD`'s, in turn in one run (`out/acceptance.sh`,
+not kept): the eighteen fixtures' Hermite data and named meshes the same bits; a row of
+1000 0.835 to 0.849 s against 41.528 to 42.865 s, the same 0.12 GB held; a row of 10 000
+9.853 s; M1's impeller's Hermite data a median of 26.383 s of five against 30.013 s. A
+graph of 100 000 nodes, a chain of unions, is evaluated and named in 14.340 s against
+14.452 s, holding 0.14 GB against 0.12 GB.
+

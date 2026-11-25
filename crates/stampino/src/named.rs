@@ -14,6 +14,7 @@ use crate::error::EvalError;
 use crate::field::shape_field;
 use crate::instance::{Place, Placements};
 use crate::mesh::{Mesh, nets};
+use crate::reach::Walk;
 use crate::settings::Settings;
 use crate::transform::Affine;
 use crate::{Sdf, Sheets, hermite, layers, meta, point};
@@ -26,7 +27,9 @@ pub(crate) fn face_name(path: &str, kind: &str, node: NodeId, face: &str) -> Str
 
 /// The name of the face deciding the field of `root` at each of `points`, in world
 /// coordinates, as Hermite data names a crossing's group there (ADR-0038); none where a
-/// shape names no face, a revolution with no edge off the axis.
+/// shape names no face, a revolution with no edge off the axis. Beyond the widened band,
+/// where the field takes no step whose reach holds the point, the face is a union's first
+/// part's, not the nearest shape's (ADR-0020, amended 2026-11-25).
 ///
 /// # Errors
 ///
@@ -41,8 +44,9 @@ pub fn faces_at(
     let mut sheets = Sheets::new();
     layers(graph, root, settings, false, Some(&mut sheets))?;
     let field = point::Pointwise::new(graph, root, settings, sheets)?;
+    let mut walk = Walk::default();
     let name = |p: &[f64; 3]| -> Result<Option<String>, EvalError> {
-        let (_, decider) = field.decided(*p)?;
+        let (_, decider) = field.decided(&mut walk, *p)?;
         Ok(hermite::group(&decider, *p)?.map(|(_, name)| name))
     };
     points.iter().map(name).collect()
@@ -180,8 +184,9 @@ pub fn named_mesh(
     let h = settings.voxel_size();
     let mut keys = Vec::with_capacity(edges.len());
     let mut found = BTreeMap::new();
+    let mut walk = Walk::default();
     for (v, axis, inside) in edges {
-        let (key, name) = field.face(settings.centre(v), (axis, h), inside, v)?;
+        let (key, name) = field.face(&mut walk, settings.centre(v), (axis, h), inside, v)?;
         found.entry(key).or_insert(name);
         keys.push(key);
     }
