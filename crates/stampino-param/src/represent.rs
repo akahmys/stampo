@@ -10,6 +10,7 @@ use std::collections::BTreeSet;
 use crate::error::GraphError;
 use crate::graph::{Graph, NodeId};
 use crate::node::Node;
+use crate::role::Role;
 
 /// A graph's root that reaches no SDF-only node: it has a B-rep.
 #[derive(Debug, Clone, Copy)]
@@ -76,8 +77,12 @@ impl Graph {
     ///
     /// # Errors
     ///
-    /// [`GraphError::UnknownNode`] if the graph holds no node `root`.
+    /// [`GraphError::UnknownNode`] if the graph holds no node `root`, and
+    /// [`GraphError::NotASolid`] if it makes no solid.
     pub fn representation(&self, root: NodeId) -> Result<Representation<'_>, GraphError> {
+        if let Role::Other(found) = self.get(root)?.role() {
+            return Err(GraphError::NotASolid { node: root, found });
+        }
         let (mut stack, mut seen) = (vec![root], BTreeSet::new());
         while let Some(id) = stack.pop() {
             if !seen.insert(id) {

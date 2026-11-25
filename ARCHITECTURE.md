@@ -89,6 +89,14 @@ A shape is a declarative graph of nodes, all of them generic (ADR-0012).
 
 The kinds not built yet are ROADMAP.md §2's.
 
+What a node does in making a solid is decided once, by `Node::role`: a shape (a cylinder,
+an extrusion, a revolution, a thickening, a scroll), its parts placed and united (a union,
+the two patterns, a transform, a composite), two parts joined by an operation (a
+difference, an intersection, a blend), a solid made from its operand's grid and mesh (a
+TPMS, a shell), or no solid, with what it makes instead. Every walk of a graph's solids,
+evaluation's and the B-rep's, takes its cases from it, and `Node::kind` and
+`Node::has_brep` are read from it (ADR-0012).
+
 The node kinds are one closed `enum Node`, so that a new kind breaks every `match` that
 does not handle it (CODING.md Rule 7). A `Graph` holds its nodes in one `Vec`, appended
 only, each named by a `NodeId(u32)`, its place in that `Vec`; a node refers only to nodes
@@ -257,7 +265,8 @@ Every node implements both SDF evaluation and B-rep evaluation, or carries a fla
 cannot (TPMS and the other SDF-only nodes): `Node::has_brep`, false for a TPMS, a blend (ADR-0035) and a shell (ADR-0036). The flag
 propagates through the graph, and a graph containing an SDF-only node is a different type,
 "SDF only: no B-rep, no STEP", which `stampino-brep` does not accept (ADR-0013):
-`Graph::representation(root)` walks the nodes the root reaches and gives a
+`Graph::representation(root)` refuses a root that makes no solid (`GraphError::NotASolid`),
+walks the nodes the root reaches and gives a
 `Representation`, a `Brepable` if none lacks a B-rep, else an `SdfOnly` naming the first
 found; only it makes either, and `stampino_brep::brep` takes a `Brepable`, so passing an
 `SdfOnly` does not compile, which a `compile_fail` doctest beside its compiling twin shows. The type says how a shape is represented, not

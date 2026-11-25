@@ -71,6 +71,7 @@ here (S1), and code with its version and file.
 | `crates/stampino/src/source.rs` | none | the source-node field's API |
 | `crates/stampino/src/stl.rs` | Wikipedia, "STL (file format)", read 2026-10-24: the binary layout, the header not beginning `solid`, the normal and the vertex order | binary STL |
 | `crates/stampino-param/src/represent.rs` | none | a graph's root as a `Brepable` or an `SdfOnly` |
+| `crates/stampino-param/src/role.rs` | none | what a node does in making a solid, the one match the walks of solids take their cases from |
 | `crates/stampino/src/foot.rs` | the nearest point on an implicit surface by projection along the gradient and a tangential move, `tpms.rs`'s and `hermite.rs`'s, the project's own; the Q27 spike (`spikes/q27-foot-search`, ADR-0036) | one foot search for a TPMS sheet's gradient and a shell's inner normal |
 | `crates/stampino/src/tpms.rs` | the gyroid's, Schwarz P's and the diamond's fields and their gradients, published mathematics; the Q10 spike (`spikes/q10-tpms`, ADR-0033), the project's own; the nearest point on an implicit surface by projection along the gradient and a tangential move, worked out in the project's TPMS test (ADR-0020) | TPMS sheets cut by a solid, and their field and normal at any point |
 | `crates/stampino/src/vector.rs` | textbook vector algebra | vectors in space, for offsets and Hermite data |

@@ -13,7 +13,7 @@ use brodo::grid::Grid;
 use brodo::topology::{Location, Topology};
 use brodo::tree::TileLevel;
 
-use stampino_param::{BlendOperation, Graph, Node};
+use stampino_param::{BlendOperation, Graph, Joined};
 
 use crate::error::EvalError;
 use crate::layers::{Edit, Layers, Sources, region_values, to_f32};
@@ -68,37 +68,18 @@ impl From<BlendOperation> for Hard {
 }
 
 impl Boolean {
-    /// How `node`, placed at `scale`, joins its parts: a difference's second taken out of
-    /// its first, an intersection's two intersected, a blend's by its operation and radius
-    /// times `scale`, as its operands' distances are, any other's united.
+    /// How `joined`, placed at `scale`, joins its parts: a difference's second taken out
+    /// of its first, an intersection's two intersected, a blend's by its operation and
+    /// radius times `scale`, as its operands' distances are.
     ///
     /// # Errors
     ///
     /// The graph's, finding a blend's radius.
-    pub(crate) fn of(graph: &Graph, node: &Node, scale: f64) -> Result<Self, EvalError> {
-        Ok(match node {
-            Node::Difference(_) => Self::Difference,
-            Node::Intersection(_) => Self::Intersection,
-            Node::Blend(b) => Self::Blend(b.operation(), scale * graph.number(b.radius())?),
-            Node::Union(_)
-            | Node::CircularPattern(_)
-            | Node::LinearPattern(_)
-            | Node::Composite(_)
-            | Node::Transform(_)
-            | Node::Tpms(_)
-            | Node::Shell(_)
-            | Node::Cylinder(_)
-            | Node::Extrusion(_)
-            | Node::Revolution(_)
-            | Node::Thickening(_)
-            | Node::Scroll(_)
-            | Node::Curve(_)
-            | Node::Law(_)
-            | Node::MeridionalMap(_)
-            | Node::OnMap(_)
-            | Node::Ruled(_)
-            | Node::Parameter(_)
-            | Node::Formula(_) => Self::Union,
+    pub(crate) fn of(graph: &Graph, joined: Joined<'_>, scale: f64) -> Result<Self, EvalError> {
+        Ok(match joined {
+            Joined::Difference(_) => Self::Difference,
+            Joined::Intersection(_) => Self::Intersection,
+            Joined::Blend(b) => Self::Blend(b.operation(), scale * graph.number(b.radius())?),
         })
     }
 

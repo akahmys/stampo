@@ -366,3 +366,31 @@ What it changes in an output: a curve whose knots lie where two ulps pass 10⁻�
 on, changes its SDF within the bound (by up to 3 × 10⁻⁸ at shifts of 3 × 10⁵ and 4.5 × 10⁵),
 and one past 2¹⁹ is evaluated where it was refused; knots nearer zero, M1's among them,
 keep their bits (verified: every test and golden image passes unchanged).
+
+## Amendment (2026-11-25, a node's role)
+
+The rework's register ([docs/review/rework.md](../review/rework.md), R1) found which kinds
+are a shape, a join, a mesh's or no solid decided apart in fourteen places, each a `match`
+over every kind, and in disagreement: a pattern, a transform and a composite a union of
+one part in the point field and a Boolean in evaluation; `Boolean::of` making every kind
+not a difference, an intersection or a blend a union, shapes among them. Two outputs
+disagreed, measured on a copy of 92a6227 (2026-11-25): a curve or a parameter as a root had
+a `Brepable` representation, `Node::has_brep` being true for them, and `brep` refused it as
+not built yet, where evaluation refuses it as no solid; and `FaceNames::names` refused a
+TPMS and a shell as no solid, where it gave none for a union and its documentation named
+another error.
+
+The owner decided (2026-11-25):
+
+1. What a node does in making a solid is one `match`, `Node::role`, giving a `Role`: a
+   `Shape`, a `Placed` node, a `Joined` one, a `Meshed` one, or `Other` with its `Kind`.
+   Each of the first four is a closed enum of its kinds with their data, so that a new kind
+   still breaks every `match` that does not handle it. `Node::kind` and `Node::has_brep`
+   are read from it.
+2. A root that makes no solid has no representation: `Graph::representation` refuses it,
+   `GraphError::NotASolid` naming what it makes.
+3. `FaceNames::names` gives none for a node that is no shape.
+
+What it changes in an output: those two refusals alone. Every other output keeps its bits
+(verified: the eighteen fixtures' digests of `spikes/q28-point-boxes` and the whole suite,
+on 2026-11-25).

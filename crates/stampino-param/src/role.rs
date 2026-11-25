@@ -1,0 +1,103 @@
+//! What a node does in making a solid (ARCHITECTURE.md §4.1): the one `match` over every
+//! node kind that the walks of a graph's solids take their cases from (ADR-0012).
+
+use crate::node::{
+    Blend, CircularPattern, Cylinder, Difference, Extrusion, Intersection, Kind, LinearPattern,
+    Node, Revolution, Scroll, Shell, Thickening, Tpms, Transform, Union,
+};
+use crate::template::Composite;
+
+/// What a node does in making a solid.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Role<'n> {
+    /// A shape: a solid with a field and faces of its own.
+    Shape(Shape<'n>),
+    /// Its parts united, each placed by the node.
+    Placed(Placed<'n>),
+    /// Its two parts joined by an operation.
+    Joined(Joined<'n>),
+    /// A solid made from its operand's grid and mesh.
+    Meshed(Meshed<'n>),
+    /// No solid: what the node makes instead.
+    Other(Kind),
+}
+
+/// A shape's node.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Shape<'n> {
+    /// A cylinder.
+    Cylinder(&'n Cylinder),
+    /// An extrusion.
+    Extrusion(&'n Extrusion),
+    /// A revolution.
+    Revolution(&'n Revolution),
+    /// A thickening.
+    Thickening(&'n Thickening),
+    /// A scroll.
+    Scroll(&'n Scroll),
+}
+
+/// A node uniting its parts, each placed.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Placed<'n> {
+    /// A union, its operands where they are.
+    Union(&'n Union),
+    /// Copies turned about the z axis.
+    CircularPattern(&'n CircularPattern),
+    /// Copies moved along a step.
+    LinearPattern(&'n LinearPattern),
+    /// A template's instance, its root where it is.
+    Composite(&'n Composite),
+    /// Its operand moved.
+    Transform(&'n Transform),
+}
+
+/// A node joining two parts by an operation.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Joined<'n> {
+    /// The second taken out of the first.
+    Difference(&'n Difference),
+    /// The two intersected.
+    Intersection(&'n Intersection),
+    /// The two blended.
+    Blend(&'n Blend),
+}
+
+/// A node made from its operand's grid and mesh.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Meshed<'n> {
+    /// A sheet cut by its body.
+    Tpms(&'n Tpms),
+    /// A solid's wall.
+    Shell(&'n Shell),
+}
+
+impl Node {
+    /// What the node does in making a solid.
+    #[must_use]
+    pub const fn role(&self) -> Role<'_> {
+        match self {
+            Self::Cylinder(c) => Role::Shape(Shape::Cylinder(c)),
+            Self::Extrusion(e) => Role::Shape(Shape::Extrusion(e)),
+            Self::Revolution(r) => Role::Shape(Shape::Revolution(r)),
+            Self::Thickening(t) => Role::Shape(Shape::Thickening(t)),
+            Self::Scroll(s) => Role::Shape(Shape::Scroll(s)),
+            Self::Union(u) => Role::Placed(Placed::Union(u)),
+            Self::CircularPattern(p) => Role::Placed(Placed::CircularPattern(p)),
+            Self::LinearPattern(p) => Role::Placed(Placed::LinearPattern(p)),
+            Self::Composite(c) => Role::Placed(Placed::Composite(c)),
+            Self::Transform(t) => Role::Placed(Placed::Transform(t)),
+            Self::Difference(d) => Role::Joined(Joined::Difference(d)),
+            Self::Intersection(i) => Role::Joined(Joined::Intersection(i)),
+            Self::Blend(b) => Role::Joined(Joined::Blend(b)),
+            Self::Tpms(t) => Role::Meshed(Meshed::Tpms(t)),
+            Self::Shell(s) => Role::Meshed(Meshed::Shell(s)),
+            Self::Curve(_) => Role::Other(Kind::Curve),
+            Self::Law(_) => Role::Other(Kind::Law),
+            Self::MeridionalMap(_) => Role::Other(Kind::Map),
+            Self::OnMap(_) => Role::Other(Kind::Path),
+            Self::Ruled(_) => Role::Other(Kind::Surface),
+            Self::Parameter(_) | Self::Formula(_) => Role::Other(Kind::Scalar),
+        }
+    }
+}

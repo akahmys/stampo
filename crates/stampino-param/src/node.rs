@@ -4,6 +4,7 @@ use crate::curve::Curve;
 use crate::error::{GraphError, Requirement};
 use crate::graph::NodeId;
 use crate::law::Law;
+use crate::role::{Joined, Role};
 use crate::scalar::{Formula, Parameter, Value};
 use crate::template::Composite;
 
@@ -142,55 +143,15 @@ impl Node {
     /// node, whose graphs are [`SdfOnly`](crate::SdfOnly) (ADR-0013).
     #[must_use]
     pub const fn has_brep(&self) -> bool {
-        match self {
-            Self::Cylinder(_)
-            | Self::Union(_)
-            | Self::Extrusion(_)
-            | Self::Revolution(_)
-            | Self::CircularPattern(_)
-            | Self::Curve(_)
-            | Self::Law(_)
-            | Self::MeridionalMap(_)
-            | Self::OnMap(_)
-            | Self::Ruled(_)
-            | Self::Thickening(_)
-            | Self::Parameter(_)
-            | Self::Formula(_)
-            | Self::Composite(_)
-            | Self::Difference(_)
-            | Self::Intersection(_)
-            | Self::Transform(_)
-            | Self::LinearPattern(_)
-            | Self::Scroll(_) => true,
-            Self::Tpms(_) | Self::Blend(_) | Self::Shell(_) => false,
-        }
+        !matches!(self.role(), Role::Joined(Joined::Blend(_)) | Role::Meshed(_))
     }
 
     /// What the node makes.
     #[must_use]
     pub const fn kind(&self) -> Kind {
-        match self {
-            Self::Cylinder(_)
-            | Self::Union(_)
-            | Self::Extrusion(_)
-            | Self::Revolution(_)
-            | Self::CircularPattern(_)
-            | Self::Thickening(_)
-            | Self::Composite(_)
-            | Self::Difference(_)
-            | Self::Intersection(_)
-            | Self::Transform(_)
-            | Self::LinearPattern(_)
-            | Self::Scroll(_)
-            | Self::Tpms(_)
-            | Self::Blend(_)
-            | Self::Shell(_) => Kind::Solid,
-            Self::Curve(_) => Kind::Curve,
-            Self::Law(_) => Kind::Law,
-            Self::MeridionalMap(_) => Kind::Map,
-            Self::OnMap(_) => Kind::Path,
-            Self::Ruled(_) => Kind::Surface,
-            Self::Parameter(_) | Self::Formula(_) => Kind::Scalar,
+        match self.role() {
+            Role::Other(kind) => kind,
+            Role::Shape(_) | Role::Placed(_) | Role::Joined(_) | Role::Meshed(_) => Kind::Solid,
         }
     }
 

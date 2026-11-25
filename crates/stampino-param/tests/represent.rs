@@ -1,12 +1,13 @@
 //! How a graph's root is represented (ARCHITECTURE.md §4.3, ADR-0013): with a B-rep unless
-//! it reaches an SDF-only node, a TPMS, however deep, and only what it reaches counts.
+//! it reaches an SDF-only node, a TPMS, however deep, and only what it reaches counts; none
+//! for a root that makes no solid.
 
 use stampino_param::Unit;
 use std::error::Error;
 
 use stampino_param::{
-    Blend, BlendOperation, CircularPattern, Cylinder, Graph, GraphError, Node, NodeId,
-    Representation, Requirement, Shell, Tpms, TpmsKind, Union,
+    Blend, BlendOperation, CircularPattern, Curve, Cylinder, Graph, GraphError, Kind, Node, NodeId,
+    Parameter, Representation, Requirement, Shell, Tpms, TpmsKind, Union,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -157,5 +158,17 @@ fn a_shell_s_thickness_is_finite_and_positive() -> Result<(), BoxError> {
         );
     }
     graph.add(Node::Shell(Shell::new(body, 1e-9)))?;
+    Ok(())
+}
+
+#[test]
+fn a_root_that_makes_no_solid_has_no_representation() -> Result<(), BoxError> {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let curve = graph.add(Node::Curve(Curve::circle([0.0, 0.0], 3.0)))?;
+    let parameter = graph.add(Node::Parameter(Parameter::new("r", 2.0)))?;
+    for (root, found) in [(curve, Kind::Curve), (parameter, Kind::Scalar)] {
+        let refused = graph.representation(root).err();
+        assert_eq!(refused, Some(GraphError::NotASolid { node: root, found }), "{found:?}");
+    }
     Ok(())
 }

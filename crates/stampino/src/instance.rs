@@ -4,9 +4,11 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use stampino_param::{CircularPattern, Graph, GraphError, Node, NodeId};
+use stampino_param::{
+    CircularPattern, Graph, GraphError, Joined, Meshed, Node, NodeId, Placed, Role,
+};
 
-use crate::bounds::{reached_bounds, shape_bounds};
+use crate::bounds::{reached_bounds, shape_box};
 use crate::error::EvalError;
 use crate::layers::Layers;
 use crate::settings::Settings;
@@ -151,45 +153,38 @@ pub(crate) fn parts(
     place: Place,
     placements: &mut Placements,
 ) -> Result<Vec<Instance>, EvalError> {
-    Ok(match node {
-        Node::Cylinder(_)
-        | Node::Extrusion(_)
-        | Node::Revolution(_)
-        | Node::Curve(_)
-        | Node::Law(_)
-        | Node::MeridionalMap(_)
-        | Node::OnMap(_)
-        | Node::Ruled(_)
-        | Node::Parameter(_)
-        | Node::Formula(_)
-        | Node::Thickening(_)
-        | Node::Scroll(_) => Vec::new(),
-        Node::Union(union) => {
+    Ok(match node.role() {
+        Role::Shape(_) | Role::Other(_) => Vec::new(),
+        Role::Placed(Placed::Union(union)) => {
             let mut seen = BTreeSet::new();
             let operands = union.operands().iter().map(|id| (*id, place));
             operands.filter(|part| seen.insert(*part)).collect()
         }
-        Node::Difference(d) => vec![(d.from(), place), (d.minus(), place)],
-        Node::Intersection(i) => i.operands().map(|operand| (operand, place)).to_vec(),
-        Node::Blend(b) => b.operands().map(|operand| (operand, place)).to_vec(),
-        Node::Shell(s) => vec![(s.operand(), place)],
-        Node::Tpms(t) => {
+        Role::Joined(Joined::Difference(d)) => vec![(d.from(), place), (d.minus(), place)],
+        Role::Joined(Joined::Intersection(i)) => {
+            i.operands().map(|operand| (operand, place)).to_vec()
+        }
+        Role::Joined(Joined::Blend(b)) => b.operands().map(|operand| (operand, place)).to_vec(),
+        Role::Meshed(Meshed::Shell(s)) => vec![(s.operand(), place)],
+        Role::Meshed(Meshed::Tpms(t)) => {
             if place.row != 0 {
                 return Err(EvalError::TransformedSheet { node: id });
             }
             vec![(t.body(), place)]
         }
-        Node::Composite(composite) => {
+        Role::Placed(Placed::Composite(composite)) => {
             vec![(composite.root().ok_or(GraphError::UnknownNode(id))?, place)]
         }
-        Node::CircularPattern(pattern) => copies(graph, id, pattern, place)?.collect(),
-        Node::LinearPattern(pattern) => {
+        Role::Placed(Placed::CircularPattern(pattern)) => {
+            copies(graph, id, pattern, place)?.collect()
+        }
+        Role::Placed(Placed::LinearPattern(pattern)) => {
             let (count, [x, y, z]) = (graph.copies(id, pattern.count())?, pattern.step());
             let step = [graph.number(x)?, graph.number(y)?, graph.number(z)?];
             let rows = placements.linear(id, (place.angle(), place.row), step, count)?;
             rows.into_iter().map(|row| (pattern.operand(), Place { angle: 0, row })).collect()
         }
-        Node::Transform(t) => {
+        Role::Placed(Placed::Transform(t)) => {
             let row = placements.moved(id, place.angle(), place.row, &Affine::of(graph, t)?)?;
             vec![(t.operand(), Place { angle: 0, row })]
         }
@@ -330,28 +325,32 @@ fn own_regions(
     placements: &mut Placements,
 ) -> Result<Option<(u64, raster::Bounds)>, EvalError> {
     let node = graph.get(id)?;
-    Ok(Some(if let Node::Shell(s) = node {
-        // The inner surface's leaves, split from the solid's tiles, at most the regions
-        // of the box of the solid's shapes.
-        let Some(solid) = reached_bounds(graph, (s.operand(), place), settings, placements)? else {
-            return Ok(None);
-        };
-        (raster::region_count(id, &solid, settings)?, solid)
-    } else if let Node::Tpms(t) = node {
-        // g's leaves in the box of the body's shapes grown, and the sheet's leaves at the
-        // body's regions, at most as many as the box holds.
-        let Some(body) = reached_bounds(graph, (t.body(), place), settings, placements)? else {
-            return Ok(None);
-        };
-        let mesh = tpms::mesh_bounds(&body, sheet(graph, t)?, settings);
-        let leaves = raster::region_count(id, &mesh, settings)?;
-        (leaves.saturating_add(raster::region_count(id, &body, settings)?), mesh)
-    } else {
-        let Some(bounds) = shape_bounds(node, graph, settings)? else {
-            return Ok(None);
-        };
-        let placed = placements.placement(id, place)?.bounds(&bounds, settings.band_width());
-        (raster::region_count(id, &placed, settings)?, placed)
+    Ok(Some(match node.role() {
+        Role::Meshed(Meshed::Shell(s)) => {
+            // The inner surface's leaves, split from the solid's tiles, at most the regions
+            // of the box of the solid's shapes.
+            let Some(solid) = reached_bounds(graph, (s.operand(), place), settings, placements)?
+            else {
+                return Ok(None);
+            };
+            (raster::region_count(id, &solid, settings)?, solid)
+        }
+        Role::Meshed(Meshed::Tpms(t)) => {
+            // g's leaves in the box of the body's shapes grown, and the sheet's leaves at the
+            // body's regions, at most as many as the box holds.
+            let Some(body) = reached_bounds(graph, (t.body(), place), settings, placements)? else {
+                return Ok(None);
+            };
+            let mesh = tpms::mesh_bounds(&body, sheet(graph, t)?, settings);
+            let leaves = raster::region_count(id, &mesh, settings)?;
+            (leaves.saturating_add(raster::region_count(id, &body, settings)?), mesh)
+        }
+        Role::Shape(shape) => {
+            let bounds = shape_box(shape, graph, settings)?;
+            let placed = placements.placement(id, place)?.bounds(&bounds, settings.band_width());
+            (raster::region_count(id, &placed, settings)?, placed)
+        }
+        Role::Placed(_) | Role::Joined(_) | Role::Other(_) => return Ok(None),
     }))
 }
 

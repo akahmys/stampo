@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 use arris::Control;
 use arris::ops::cut;
 use arris::topo::{Body, Model, Provenance};
-use stampino_param::{Difference, Graph, Node, NodeId};
+use stampino_param::{Difference, Graph, Joined, NodeId, Role};
 
 use crate::Labelled;
 use crate::error::BrepError;
@@ -56,37 +56,21 @@ pub(crate) fn counts(graph: &Graph, node: NodeId) -> Result<Counts, BrepError> {
     let mut counts = Counts { faces: 0, points: 0, common: false };
     let mut stack = vec![node];
     while let Some(id) = stack.pop() {
-        match graph.get(id)? {
-            Node::Difference(difference) => {
+        match graph.get(id)?.role() {
+            Role::Joined(Joined::Difference(difference)) => {
                 stack.extend([difference.minus(), difference.from()]);
             }
-            Node::Intersection(intersection) => {
+            Role::Joined(Joined::Intersection(intersection)) => {
                 counts.common = true;
                 stack.extend(intersection.operands().into_iter().rev());
             }
-            Node::Thickening(_)
-            | Node::Cylinder(_)
-            | Node::Extrusion(_)
-            | Node::Revolution(_)
-            | Node::Scroll(_) => {
+            Role::Shape(_) => {
                 counts.faces = counts.faces.saturating_add(crate::faces(graph, id)?.max(1));
                 counts.points = counts.points.saturating_add(crate::points(graph, id)?);
             }
-            Node::Union(_)
-            | Node::CircularPattern(_)
-            | Node::LinearPattern(_)
-            | Node::Composite(_)
-            | Node::Curve(_)
-            | Node::Law(_)
-            | Node::MeridionalMap(_)
-            | Node::OnMap(_)
-            | Node::Ruled(_)
-            | Node::Parameter(_)
-            | Node::Formula(_)
-            | Node::Transform(_)
-            | Node::Tpms(_)
-            | Node::Blend(_)
-            | Node::Shell(_) => return Err(BrepError::Unsupported { node }),
+            Role::Joined(Joined::Blend(_)) | Role::Placed(_) | Role::Meshed(_) | Role::Other(_) => {
+                return Err(BrepError::Unsupported { node });
+            }
         }
         if counts.faces > counts.limit() {
             return Err(BrepError::TooManyToCut { node, limit: counts.limit() });

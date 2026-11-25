@@ -12,6 +12,7 @@ pub mod law;
 pub mod node;
 pub mod primitives;
 pub mod represent;
+pub mod role;
 pub mod scalar;
 pub mod template;
 pub mod unit;
@@ -30,6 +31,7 @@ pub use node::{
     Scroll, Shell, Thickening, Tpms, TpmsKind, Transform, Union,
 };
 pub use represent::{Brepable, Representation, SdfOnly};
+pub use role::{Joined, Meshed, Placed, Role, Shape};
 pub use scalar::{Formula, MAX_OPERANDS, Parameter, Value};
 pub use template::{Composite, Template, instantiate};
 pub use unit::Unit;

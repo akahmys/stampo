@@ -44,7 +44,9 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use arris::topo::{Body, Model};
 use stampino::{Affine, FaceNames};
-use stampino_param::{Brepable, Graph, Node, NodeId, Profile, Value, graph_hash};
+use stampino_param::{
+    Brepable, Graph, Joined, Node, NodeId, Profile, Role, Shape, Value, graph_hash,
+};
 
 use crate::instance::Instance;
 use crate::kernel::Spec;
@@ -298,31 +300,23 @@ fn lengths<const N: usize>(
 // Bounded recursion: a difference or an intersection builds its operands, at most
 // `difference::MAX_CUT` shapes in all, counted before any is built.
 fn solid(graph: &Graph, node: NodeId, scale: f64) -> Result<Labelled, BrepError> {
-    let spec = match graph.get(node)? {
-        Node::Difference(difference) => return difference::solid(graph, node, difference, scale),
-        Node::Intersection(intersection) => {
+    let spec = match graph.get(node)?.role() {
+        Role::Joined(Joined::Difference(difference)) => {
+            return difference::solid(graph, node, difference, scale);
+        }
+        Role::Joined(Joined::Intersection(intersection)) => {
             return intersection::solid(graph, node, intersection, scale);
         }
-        Node::Thickening(thickening) => blade::solid(graph, node, thickening, scale),
-        Node::Cylinder(cylinder) => cylinder::solid(graph, node, cylinder, scale),
-        Node::Extrusion(extrusion) => extrusion::solid(graph, node, extrusion, scale),
-        Node::Revolution(revolution) => revolution::solid(graph, node, revolution, scale),
-        Node::Scroll(scroll) => scroll::solid(graph, node, scroll, scale),
-        Node::Union(_)
-        | Node::CircularPattern(_)
-        | Node::LinearPattern(_)
-        | Node::Curve(_)
-        | Node::Law(_)
-        | Node::MeridionalMap(_)
-        | Node::OnMap(_)
-        | Node::Ruled(_)
-        | Node::Parameter(_)
-        | Node::Formula(_)
-        | Node::Composite(_)
-        | Node::Transform(_)
-        | Node::Tpms(_)
-        | Node::Blend(_)
-        | Node::Shell(_) => Err(BrepError::Unsupported { node }),
+        Role::Shape(Shape::Thickening(thickening)) => blade::solid(graph, node, thickening, scale),
+        Role::Shape(Shape::Cylinder(cylinder)) => cylinder::solid(graph, node, cylinder, scale),
+        Role::Shape(Shape::Extrusion(extrusion)) => extrusion::solid(graph, node, extrusion, scale),
+        Role::Shape(Shape::Revolution(revolution)) => {
+            revolution::solid(graph, node, revolution, scale)
+        }
+        Role::Shape(Shape::Scroll(scroll)) => scroll::solid(graph, node, scroll, scale),
+        Role::Joined(Joined::Blend(_)) | Role::Placed(_) | Role::Meshed(_) | Role::Other(_) => {
+            Err(BrepError::Unsupported { node })
+        }
     }?;
     let (spec, numbers) = spec;
     if numbers.len() != spec.faces.len() {
@@ -349,65 +343,42 @@ fn faces(graph: &Graph, node: NodeId) -> Result<usize, BrepError> {
         Profile::Polygon(points) => Ok(points.len()),
         Profile::Curve(id) => curve::span_count(graph, node, *id),
     };
-    Ok(match graph.get(node)? {
-        Node::Thickening(_) => blade::FACES,
+    Ok(match graph.get(node)?.role() {
+        Role::Shape(Shape::Thickening(_)) => blade::FACES,
         // Its bottom, its side, its top.
-        Node::Cylinder(_) => 3,
-        Node::Extrusion(extrusion) => edges(extrusion.profile())?.saturating_add(2),
+        Role::Shape(Shape::Cylinder(_)) => 3,
+        Role::Shape(Shape::Extrusion(extrusion)) => edges(extrusion.profile())?.saturating_add(2),
         // A face for each edge turned off the axis.
-        Node::Revolution(revolution) => match revolution.profile() {
+        Role::Shape(Shape::Revolution(revolution)) => match revolution.profile() {
             Profile::Polygon(points) => {
                 let next = points.iter().cycle().skip(1);
                 points.iter().zip(next).filter(|(a, b)| a[0] != 0.0 || b[0] != 0.0).count()
             }
             Profile::Curve(id) => curve::span_count(graph, node, *id)?,
         },
-        Node::Scroll(scroll) => scroll::faces(graph, node, scroll)?,
+        Role::Shape(Shape::Scroll(scroll)) => scroll::faces(graph, node, scroll)?,
         // Its operands' faces, before it is cut; those it is written with are counted again.
-        Node::Difference(_) | Node::Intersection(_) => difference::counts(graph, node)?.faces,
-        Node::Union(_)
-        | Node::CircularPattern(_)
-        | Node::LinearPattern(_)
-        | Node::Curve(_)
-        | Node::Law(_)
-        | Node::MeridionalMap(_)
-        | Node::OnMap(_)
-        | Node::Ruled(_)
-        | Node::Parameter(_)
-        | Node::Formula(_)
-        | Node::Composite(_)
-        | Node::Transform(_)
-        | Node::Tpms(_)
-        | Node::Blend(_)
-        | Node::Shell(_) => 0,
+        Role::Joined(Joined::Difference(_) | Joined::Intersection(_)) => {
+            difference::counts(graph, node)?.faces
+        }
+        Role::Joined(Joined::Blend(_)) | Role::Placed(_) | Role::Meshed(_) | Role::Other(_) => 0,
     })
 }
 
 /// The number of points the faces of the shape `node` are fitted through: none for a shape
 /// whose faces are exact.
 fn points(graph: &Graph, node: NodeId) -> Result<usize, BrepError> {
-    Ok(match graph.get(node)? {
-        Node::Thickening(_) => blade::POINTS,
-        Node::Scroll(scroll) => scroll::points(graph, node, scroll)?,
-        Node::Difference(_) | Node::Intersection(_) => difference::counts(graph, node)?.points,
-        Node::Cylinder(_)
-        | Node::Extrusion(_)
-        | Node::Revolution(_)
-        | Node::Union(_)
-        | Node::CircularPattern(_)
-        | Node::LinearPattern(_)
-        | Node::Curve(_)
-        | Node::Law(_)
-        | Node::MeridionalMap(_)
-        | Node::OnMap(_)
-        | Node::Ruled(_)
-        | Node::Parameter(_)
-        | Node::Formula(_)
-        | Node::Composite(_)
-        | Node::Transform(_)
-        | Node::Tpms(_)
-        | Node::Blend(_)
-        | Node::Shell(_) => 0,
+    Ok(match graph.get(node)?.role() {
+        Role::Shape(Shape::Thickening(_)) => blade::POINTS,
+        Role::Shape(Shape::Scroll(scroll)) => scroll::points(graph, node, scroll)?,
+        Role::Joined(Joined::Difference(_) | Joined::Intersection(_)) => {
+            difference::counts(graph, node)?.points
+        }
+        Role::Shape(Shape::Cylinder(_) | Shape::Extrusion(_) | Shape::Revolution(_))
+        | Role::Joined(Joined::Blend(_))
+        | Role::Placed(_)
+        | Role::Meshed(_)
+        | Role::Other(_) => 0,
     })
 }
 

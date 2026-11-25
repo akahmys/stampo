@@ -9,6 +9,8 @@
 //! - **The faces' meshes** hold every triangle once, each triangle's corners those of the
 //!   whole mesh, and write as STL of 84 + 50 bytes a triangle.
 //! - **The faces and names** are the same whatever the thread count.
+//! - **A node that is no shape** has no faces' names of its own in [`stampino::FaceNames`]:
+//!   a TPMS, a shell, a blend and a union reached from the root, where a shape has them.
 
 use std::collections::BTreeSet;
 use std::error::Error;
@@ -16,7 +18,9 @@ use std::error::Error;
 use brodo::frozen::freeze;
 use stampino::{Sdf, Settings, Unit, evaluate, faces_at, named_mesh, surface_nets, write_stl};
 use stampino_param::primitives::cuboid;
-use stampino_param::{Blend, BlendOperation, Graph, Node, NodeId, Shell, Transform};
+use stampino_param::{
+    Blend, BlendOperation, Graph, Node, NodeId, Shell, Tpms, TpmsKind, Transform, Union,
+};
 
 type BoxError = Box<dyn Error + Send + Sync>;
 
@@ -203,6 +207,24 @@ fn serial_and_parallel_named_meshes_are_the_same() -> Result<(), BoxError> {
         for run in 0..2 {
             assert!(named_in(threads)? == serial, "{threads} threads, run {run}");
         }
+    }
+    Ok(())
+}
+
+#[test]
+fn a_node_that_is_no_shape_names_no_faces() -> Result<(), BoxError> {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let body = graph.add(Node::Cylinder(stampino_param::Cylinder::new(5.0, 0.0, 10.0)))?;
+    let tpms = graph.add(Node::Tpms(Tpms::new(TpmsKind::Gyroid, body, 10.0, 1.0)))?;
+    let shell = graph.add(Node::Shell(Shell::new(body, 1.0)))?;
+    let blend = graph.add(Node::Blend(Blend::new(BlendOperation::Union, tpms, shell, 1.0)))?;
+    let root = graph.add(Node::Union(Union::new(vec![blend, body])))?;
+    let names = stampino::FaceNames::new(&graph, root)?;
+    let side = format!("cylinder{body}:side");
+    let found = names.names(body, 0.0, None)?;
+    assert_eq!(found.as_deref().and_then(<[String]>::first), Some(&side), "the cylinder");
+    for (node, what) in [(tpms, "TPMS"), (shell, "shell"), (blend, "blend"), (root, "union")] {
+        assert_eq!(names.names(node, 0.0, None)?, None, "the {what}");
     }
     Ok(())
 }

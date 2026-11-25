@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 use brodo::field::LEAF_VOXELS;
 use brodo::parallel::par_reduce;
 use brodo::topology::LeafNumber;
-use stampino_param::{Graph, NodeId};
+use stampino_param::{Graph, NodeId, Role};
 
 use crate::error::EvalError;
 use crate::field::shape_field;
@@ -84,12 +84,12 @@ impl<'g> FaceNames<'g> {
 
     /// The names of the faces of the shape `node` placed by `angle` about z, then by
     /// `general`, by the faces' numbers (`ShapeField::face_name`); none if the root reaches
-    /// no such instance.
+    /// no such instance, or if `node` is no shape (a TPMS's sheet and a shell's and a
+    /// blend's surfaces are named by Hermite data and named meshes alone).
     ///
     /// # Errors
     ///
-    /// Those of [`crate::evaluate`] in making the shape's field, and
-    /// [`EvalError::WrongKind`] for a node that is no shape.
+    /// Those of [`crate::evaluate`] in making the shape's field.
     pub fn names(
         &self,
         node: NodeId,
@@ -100,7 +100,10 @@ impl<'g> FaceNames<'g> {
         let Some(path) = self.paths.get(&(node, angle.to_bits(), bits)) else {
             return Ok(None);
         };
-        let field = shape_field(self.graph, node, self.graph.get(node)?)?;
+        let Role::Shape(shape) = self.graph.get(node)?.role() else {
+            return Ok(None);
+        };
+        let field = shape_field(self.graph, shape)?;
         let kind = field.kind();
         let faces = (0..).map_while(|k| field.face_name(k));
         Ok(Some(faces.map(|face| face_name(path, kind, node, &face)).collect()))

@@ -73,9 +73,11 @@ use std::collections::BTreeMap;
 
 use brodo::grid::Grid;
 use brodo::meta::GridMeta;
-use stampino_param::{FORMAT, Graph, GraphError, Node, NodeId, Tpms, graph_hash};
+use stampino_param::{
+    FORMAT, Graph, GraphError, Meshed, Node, NodeId, Role, Shape, Tpms, graph_hash,
+};
 
-use crate::bounds::shape_bounds;
+use crate::bounds::shape_box;
 use crate::instance::{take, walked};
 use crate::layers::{Layers, Tag};
 use crate::transform::Placement;
@@ -197,33 +199,20 @@ fn joined_layers(
         let node = graph.get(id)?;
         let tag = tag(node, (id, place), sourced, &mut table)?;
         let placement = placements.placement(id, place)?;
-        let grid = match node {
-            Node::Curve(_)
-            | Node::Law(_)
-            | Node::MeridionalMap(_)
-            | Node::OnMap(_)
-            | Node::Ruled(_)
-            | Node::Parameter(_)
-            | Node::Formula(_) => return Err(EvalError::NotASolid { node: id }),
-            Node::Cylinder(_)
-            | Node::Extrusion(_)
-            | Node::Revolution(_)
-            | Node::Thickening(_)
-            | Node::Scroll(_) => rasterize_shape(graph, id, node, placement, settings, tag)?,
-            Node::Union(_)
-            | Node::CircularPattern(_)
-            | Node::LinearPattern(_)
-            | Node::Composite(_)
-            | Node::Difference(_)
-            | Node::Intersection(_)
-            | Node::Blend(_)
-            | Node::Transform(_) => {
+        let grid = match node.role() {
+            Role::Other(_) => return Err(EvalError::NotASolid { node: id }),
+            Role::Shape(shape) => rasterize_shape(graph, (id, shape), placement, settings, tag)?,
+            Role::Placed(_) => {
                 let parts = parts(graph, id, node, place, &mut placements)?;
-                made.joined(id, csg::Boolean::of(graph, node, placement.scale())?, parts)?
+                made.joined(id, csg::Boolean::Union, parts)?
             }
-            Node::Tpms(_) | Node::Shell(_) => {
+            Role::Joined(joined) => {
+                let parts = parts(graph, id, node, place, &mut placements)?;
+                made.joined(id, csg::Boolean::of(graph, joined, placement.scale())?, parts)?
+            }
+            Role::Meshed(meshed) => {
                 let at = (id, place, placement.scale());
-                meshed(graph, node, at, &mut made, (settings, tag), sheets.as_deref_mut())?
+                meshed_grid(graph, meshed, at, &mut made, (settings, tag), sheets.as_deref_mut())?
             }
         };
         made.grids.insert((id, place), grid);
@@ -233,47 +222,27 @@ fn joined_layers(
 
 /// A TPMS's or a shell's grid, the node `node` at the instance and scale `at`, from its
 /// operand's in `made`; its mesh kept in `sheets` where they are asked for.
-fn meshed(
+fn meshed_grid(
     graph: &Graph,
-    node: &Node,
+    meshed: Meshed<'_>,
     (id, place, scale): (NodeId, Place, f64),
     made: &mut Made,
     (settings, tag): (&Settings, Tag),
     sheets: Option<&mut Sheets>,
 ) -> Result<Layers, EvalError> {
-    let (grid, kept) = match node {
-        Node::Tpms(t) => {
+    let (grid, kept) = match meshed {
+        Meshed::Tpms(t) => {
             let body = made.handed((t.body(), place))?;
             let (cut, field) =
                 tpms::cut(id, body, (sheet(graph, t)?, place.angle()), settings, tag)?;
             (cut, field.map(Kept::Sheet))
         }
-        Node::Shell(s) => {
+        Meshed::Shell(s) => {
             let thickness = scale * graph.number(s.thickness())?;
             let solid = made.handed((s.operand(), place))?;
             let (wall, hollow) = shell::hollow(solid, thickness, settings, tag)?;
             (wall, Some(Kept::Hollow(Box::new(hollow))))
         }
-        Node::Cylinder(_)
-        | Node::Union(_)
-        | Node::Extrusion(_)
-        | Node::Revolution(_)
-        | Node::CircularPattern(_)
-        | Node::LinearPattern(_)
-        | Node::Curve(_)
-        | Node::Law(_)
-        | Node::MeridionalMap(_)
-        | Node::OnMap(_)
-        | Node::Ruled(_)
-        | Node::Thickening(_)
-        | Node::Parameter(_)
-        | Node::Formula(_)
-        | Node::Composite(_)
-        | Node::Difference(_)
-        | Node::Intersection(_)
-        | Node::Transform(_)
-        | Node::Scroll(_)
-        | Node::Blend(_) => return Err(EvalError::NotASolid { node: id }),
     };
     if let (Some(sheets), Some(kept)) = (sheets, kept) {
         sheets.insert((id, place), kept);
@@ -324,41 +293,14 @@ fn tag(
     sourced: bool,
     table: &mut Vec<Instance>,
 ) -> Result<Tag, EvalError> {
-    match node {
-        Node::Union(_)
-        | Node::CircularPattern(_)
-        | Node::LinearPattern(_)
-        | Node::Curve(_)
-        | Node::Law(_)
-        | Node::MeridionalMap(_)
-        | Node::OnMap(_)
-        | Node::Ruled(_)
-        | Node::Parameter(_)
-        | Node::Formula(_)
-        | Node::Composite(_)
-        | Node::Difference(_)
-        | Node::Intersection(_)
-        | Node::Blend(_)
-        | Node::Transform(_) => Ok(Tag::Off),
-        Node::Cylinder(_)
-        | Node::Extrusion(_)
-        | Node::Revolution(_)
-        | Node::Thickening(_)
-        | Node::Scroll(_)
-        | Node::Tpms(_)
-        | Node::Shell(_)
-            if sourced =>
-        {
+    match node.role() {
+        Role::Shape(_) | Role::Meshed(_) if sourced => {
             table.push(instance);
             Ok(Tag::On(u32::try_from(table.len()).map_err(|_| EvalError::MeshTooLarge)?))
         }
-        Node::Cylinder(_)
-        | Node::Extrusion(_)
-        | Node::Revolution(_)
-        | Node::Thickening(_)
-        | Node::Scroll(_)
-        | Node::Tpms(_)
-        | Node::Shell(_) => Ok(Tag::Off),
+        Role::Shape(_) | Role::Meshed(_) | Role::Placed(_) | Role::Joined(_) | Role::Other(_) => {
+            Ok(Tag::Off)
+        }
     }
 }
 
@@ -372,14 +314,13 @@ pub(crate) fn sheet(graph: &Graph, t: &Tpms) -> Result<tpms::Sheet, EvalError> {
 /// point mapped back, times the placement's scale.
 fn rasterize_shape(
     graph: &Graph,
-    id: NodeId,
-    node: &Node,
+    (id, shape): (NodeId, Shape<'_>),
     placement: Placement,
     settings: &Settings,
     tag: Tag,
 ) -> Result<Layers, EvalError> {
-    let field = shape_field(graph, id, node)?;
-    let bounds = shape_bounds(node, graph, settings)?.ok_or(GraphError::UnknownNode(id))?;
+    let field = shape_field(graph, shape)?;
+    let bounds = shape_box(shape, graph, settings)?;
     let placed = placement.bounds(&bounds, settings.band_width());
     let scale = placement.scale();
     let phi = (|p| field.at(placement.invert(p)).map(|d| scale * d), field.lipschitz());

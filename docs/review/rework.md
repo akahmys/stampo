@@ -49,31 +49,24 @@ Whole runs profiled with macOS `sample` in the dev profile, by `out/named-par` a
 
 ### R1. A node's role in one place
 
-**C1, C3.** Which kinds are a shape, a join, a mesh's or no solid is decided apart in
-eleven places, besides the closed set's own matches that ADR-0012 asks for:
+**Done, its first part (2026-11-25):** `Node::role` decides once what a node does in making
+a solid, and the fourteen places that decided it apart take their cases from it, among
+them `Node::kind`, `Node::has_brep` and `stampino-brep`'s `difference::counts`, which the
+register missed (ADR-0012, amended 2026-11-25).
 
-- `lib.rs`: `joined_layers` 200–232, `meshed` 244–268, `tag` 327–363;
-- `point.rs`: `Pointwise::new` 145–171, `paths` 671–697;
-- `csg.rs` `Boolean::of` 78–103, `field.rs` `shape_field` 365–408, `bounds.rs`
-  `shape_bounds` 60–99, `instance.rs` `parts` 154–196;
-- `stampino-brep`: `lib.rs` `solid` 300–326, `faces` 347–384, `points` 388–412,
-  `instance.rs` `instances` 114–152.
+**Left, its second part.** In `stampino-param`, `node.rs` states each kind's operands
+twice: `operands` and `value_operands`; `operand_kind`, with a scroll's own. They become
+one list of each operand with the kind it must make, `operand_kind` removed (the owner,
+2026-11-25).
 
-They disagree in form. A pattern, a transform and a composite are a union of one part in
-`point.rs` and a `Boolean` in `lib.rs`. `Boolean::of` makes every kind that is not a
-difference, an intersection or a blend a union, shapes, shells and TPMSs among them.
-
-In `stampino-param`, `node.rs` states each kind's operands twice:
-
-- `operands` and `value_operands`, 336–404;
-- `operand_kind`, 200–251, with a scroll's own at 624–633.
-
-**Check:** every output's bits unchanged. That is the eighteen fixtures' digests (the
-Q28 spike's `digests2`) and the suites. ADR-0012 is kept: a new kind still breaks every
-match.
+**Check:** every output's bits unchanged: the suites, and `Graph::add`'s refusals of a
+wrong kind.
 
 ### R2. Errors and the cost of each point
 
+- **C4, to verify.** `stampino-brep`'s `solid` and `instance::instances` refuse as
+  `BrepError::Unsupported` the roles a `Brepable` holds none of: a blend, a TPMS, a shell,
+  a node making no solid (ADR-0012, amended 2026-11-25).
 - **C6.** 48 `ok_or(Error::…)` build their error at each call, 10 in `curve.rs`'s de Boor
   loop (49–53, 111–160).
 - **C6.** Each evaluation allocates a buffer:

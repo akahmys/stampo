@@ -6,7 +6,7 @@
 use std::collections::BTreeSet;
 
 use stampino::{Affine, Placements};
-use stampino_param::{Graph, GraphError, Node, NodeId};
+use stampino_param::{Graph, GraphError, Joined, Node, NodeId, Placed, Role};
 
 use crate::error::BrepError;
 
@@ -111,44 +111,31 @@ pub(crate) fn instances(
         if !seen.insert((id, bits, row)) {
             continue;
         }
-        match graph.get(id)? {
-            Node::Thickening(_)
-            | Node::Cylinder(_)
-            | Node::Extrusion(_)
-            | Node::Revolution(_)
-            | Node::Scroll(_)
-            | Node::Difference(_)
-            | Node::Intersection(_) => {
+        match graph.get(id)?.role() {
+            Role::Shape(_) | Role::Joined(Joined::Difference(_) | Joined::Intersection(_)) => {
                 shapes.insert((id, bits, row));
                 if shapes.len() > MAX_SOLIDS {
                     return Err(too_many(by));
                 }
             }
-            Node::Union(union) => {
+            Role::Placed(Placed::Union(union)) => {
                 stack.extend(union.operands().iter().map(|o| ((*o, bits, row), by)));
             }
-            Node::Composite(composite) => {
+            Role::Placed(Placed::Composite(composite)) => {
                 let root = composite.root().ok_or(GraphError::UnknownNode(id))?;
                 stack.push(((root, bits, row), by));
             }
-            Node::Transform(_) | Node::LinearPattern(_) => {
+            Role::Placed(Placed::Transform(_) | Placed::LinearPattern(_)) => {
                 stack.extend(moved(graph, (id, bits, row), by, &mut placements)?);
             }
-            Node::CircularPattern(pattern) => {
+            Role::Placed(Placed::CircularPattern(pattern)) => {
                 let count = graph.copies(id, pattern.count())?;
                 let operand = pattern.operand();
                 patterns.push(Copies { pattern: id, bits, row, operand, count, next: 0 });
             }
-            Node::Curve(_)
-            | Node::Law(_)
-            | Node::MeridionalMap(_)
-            | Node::OnMap(_)
-            | Node::Ruled(_)
-            | Node::Parameter(_)
-            | Node::Formula(_)
-            | Node::Tpms(_)
-            | Node::Blend(_)
-            | Node::Shell(_) => return Err(BrepError::Unsupported { node: id }),
+            Role::Joined(Joined::Blend(_)) | Role::Meshed(_) | Role::Other(_) => {
+                return Err(BrepError::Unsupported { node: id });
+            }
         }
     }
     Ok((shapes, placements))

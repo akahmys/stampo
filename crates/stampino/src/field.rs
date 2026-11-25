@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use stampino_param::{Curve, Graph, Kind, Law, Node, NodeId, Profile, Thickening};
+use stampino_param::{Curve, Graph, Kind, Law, Node, NodeId, Profile, Shape, Thickening};
 
 use crate::error::EvalError;
 use crate::scalar::Dual;
@@ -356,18 +356,17 @@ impl ShapeField<'_> {
     }
 }
 
-/// The field of the shape `node`, the node `id` of `graph`.
+/// The field of `shape`, a node of `graph`.
 pub(crate) fn shape_field<'g>(
     graph: &'g Graph,
-    id: NodeId,
-    node: &'g Node,
+    shape: Shape<'g>,
 ) -> Result<ShapeField<'g>, EvalError> {
-    Ok(match node {
-        Node::Cylinder(c) => {
+    Ok(match shape {
+        Shape::Cylinder(c) => {
             let [r, z_min, z_max] = [c.radius(), c.z_min(), c.z_max()].map(|v| graph.number(v));
             ShapeField::Closed(Closed::Cylinder { radius: r?, z: [z_min?, z_max?] })
         }
-        Node::Extrusion(e) => {
+        Shape::Extrusion(e) => {
             let (z_min, z_max) = (graph.number(e.z_min())?, graph.number(e.z_max())?);
             match e.profile() {
                 Profile::Polygon(polygon) => {
@@ -378,34 +377,16 @@ pub(crate) fn shape_field<'g>(
                 }
             }
         }
-        Node::Thickening(t) => {
+        Shape::Thickening(t) => {
             let (surface, law) = thickening(graph, t)?;
             let lipschitz = graph.number(t.lipschitz())?;
             ShapeField::Thickened(Box::new(Thickened { surface, law, lipschitz }))
         }
-        Node::Scroll(s) => ShapeField::Scrolled(Box::new(scroll::Scrolled::new(graph, s)?)),
-        Node::Revolution(r) => match r.profile() {
+        Shape::Scroll(s) => ShapeField::Scrolled(Box::new(scroll::Scrolled::new(graph, s)?)),
+        Shape::Revolution(r) => match r.profile() {
             Profile::Polygon(polygon) => ShapeField::Closed(Closed::Revolution { polygon }),
             Profile::Curve(c) => ShapeField::Profiled(Profiled::new(graph, *c, None)?),
         },
-        Node::Union(_)
-        | Node::CircularPattern(_)
-        | Node::LinearPattern(_)
-        | Node::Curve(_)
-        | Node::Law(_)
-        | Node::MeridionalMap(_)
-        | Node::OnMap(_)
-        | Node::Ruled(_)
-        | Node::Parameter(_)
-        | Node::Formula(_)
-        | Node::Composite(_)
-        | Node::Difference(_)
-        | Node::Intersection(_)
-        | Node::Blend(_)
-        | Node::Shell(_)
-        | Node::Transform(_) => return Err(EvalError::NotASolid { node: id }),
-        // A sheet's field is had from its mesh, kept from evaluation (`Sheets`), not alone.
-        Node::Tpms(_) => return Err(EvalError::NotASolid { node: id }),
     })
 }
 

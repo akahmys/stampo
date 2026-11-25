@@ -3,7 +3,7 @@
 
 use std::collections::BTreeSet;
 
-use stampino_param::{Graph, Node, Profile, Thickening};
+use stampino_param::{Graph, Node, Profile, Role, Shape, Thickening};
 
 use crate::error::EvalError;
 use crate::field::{closed_curve, meridians, thickening};
@@ -42,13 +42,27 @@ pub(crate) fn reached_bounds(
     Ok(out)
 }
 
-/// The box outside which a shape's distance is at least the band's half-width, unturned;
-/// none for a union or a pattern, which rasterize nothing of their own.
+/// The box outside which the distance of the shape `node` is at least the band's
+/// half-width, unturned; none for a node that is no shape, which rasterizes nothing of its
+/// own.
 pub(crate) fn shape_bounds(
     node: &Node,
     graph: &Graph,
     settings: &Settings,
 ) -> Result<Option<raster::Bounds>, EvalError> {
+    match node.role() {
+        Role::Shape(shape) => shape_box(shape, graph, settings).map(Some),
+        Role::Placed(_) | Role::Joined(_) | Role::Meshed(_) | Role::Other(_) => Ok(None),
+    }
+}
+
+/// The box outside which the distance of `shape` is at least the band's half-width,
+/// unturned.
+pub(crate) fn shape_box(
+    shape: Shape<'_>,
+    graph: &Graph,
+    settings: &Settings,
+) -> Result<raster::Bounds, EvalError> {
     let band = settings.band_width();
     // A curve lies within its control points' hull, its weights being positive.
     let points = |profile: &Profile| -> Result<Vec<[f64; 2]>, EvalError> {
@@ -57,16 +71,16 @@ pub(crate) fn shape_bounds(
             Profile::Curve(c) => Ok(closed_curve(graph, *c)?.0.points().to_vec()),
         }
     };
-    let (lo, hi, z_min, z_max) = match node {
-        Node::Cylinder(c) => {
+    let (lo, hi, z_min, z_max) = match shape {
+        Shape::Cylinder(c) => {
             let r = graph.number(c.radius())?;
             ([-r; 2], [r; 2], graph.number(c.z_min())?, graph.number(c.z_max())?)
         }
-        Node::Extrusion(e) => {
+        Shape::Extrusion(e) => {
             let (lo, hi) = profile_box(&points(e.profile())?);
             (lo, hi, graph.number(e.z_min())?, graph.number(e.z_max())?)
         }
-        Node::Revolution(r) => {
+        Shape::Revolution(r) => {
             let ([_, z_min], [rho, z_max]) = profile_box(&points(r.profile())?);
             let rho = rho.max(0.0);
             ([-rho; 2], [rho; 2], z_min, z_max)
@@ -74,33 +88,16 @@ pub(crate) fn shape_bounds(
         // The surface lies within the solid of revolution of its meridians' control points,
         // and the solid within half the largest thickness of it, the law within its control
         // values' hull.
-        Node::Scroll(s) => {
+        Shape::Scroll(s) => {
             let (rho, [z_min, z_max]) = scroll::Scrolled::new(graph, s)?.reach();
             ([-rho; 2], [rho; 2], z_min, z_max)
         }
-        Node::Thickening(t) => thickening_box(graph, t)?,
-        Node::Union(_)
-        | Node::CircularPattern(_)
-        | Node::LinearPattern(_)
-        | Node::Curve(_)
-        | Node::Law(_)
-        | Node::MeridionalMap(_)
-        | Node::OnMap(_)
-        | Node::Ruled(_)
-        | Node::Parameter(_)
-        | Node::Formula(_)
-        | Node::Composite(_)
-        | Node::Difference(_)
-        | Node::Intersection(_)
-        | Node::Transform(_)
-        | Node::Tpms(_)
-        | Node::Blend(_)
-        | Node::Shell(_) => return Ok(None),
+        Shape::Thickening(t) => thickening_box(graph, t)?,
     };
-    Ok(Some(raster::Bounds {
+    Ok(raster::Bounds {
         lo: [lo[0] - band, lo[1] - band, z_min - band],
         hi: [hi[0] + band, hi[1] + band, z_max + band],
-    }))
+    })
 }
 
 /// The smallest and largest of a profile's coordinates, each axis apart.

@@ -16,7 +16,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use stampino_param::{Blend, BlendOperation, Graph, GraphError, Node, NodeId};
+use stampino_param::{
+    Blend, BlendOperation, Graph, GraphError, Joined, Meshed, NodeId, Placed, Role,
+};
 
 use crate::bounds::shape_bounds;
 use crate::csg::{self, Hard};
@@ -142,33 +144,21 @@ impl<'g> Pointwise<'g> {
             let joined = placed(&places, parts(graph, id, node, place, &mut placements)?)?;
             let path = paths.remove(&(id, place)).unwrap_or_default();
             let placement = placements.placement(id, place)?;
-            let step = match node {
-                Node::Union(_)
-                | Node::CircularPattern(_)
-                | Node::LinearPattern(_)
-                | Node::Composite(_)
-                | Node::Transform(_) => Step::Union(joined),
-                Node::Tpms(_) | Node::Shell(_) => {
+            let step = match node.role() {
+                Role::Placed(_) => Step::Union(joined),
+                Role::Meshed(meshed) => {
                     let kept = sheets.remove(&(id, place));
-                    mesh_step(&mut steps, (id, node), joined, kept, path)?
+                    mesh_step(&mut steps, (id, meshed), joined, kept, path)?
                 }
-                Node::Difference(_) => Step::Difference(two(id, &joined)?),
-                Node::Intersection(_) => Step::Larger(two(id, &joined)?),
-                Node::Blend(b) => blended(graph, (id, b), &joined, placement.scale(), path)?,
-                Node::Cylinder(_)
-                | Node::Extrusion(_)
-                | Node::Revolution(_)
-                | Node::Thickening(_)
-                | Node::Scroll(_)
-                | Node::Curve(_)
-                | Node::Law(_)
-                | Node::MeridionalMap(_)
-                | Node::OnMap(_)
-                | Node::Ruled(_)
-                | Node::Parameter(_)
-                | Node::Formula(_) => {
-                    Step::Shape(shape_field(graph, id, node)?, Box::new(placement), path)
+                Role::Joined(Joined::Difference(_)) => Step::Difference(two(id, &joined)?),
+                Role::Joined(Joined::Intersection(_)) => Step::Larger(two(id, &joined)?),
+                Role::Joined(Joined::Blend(b)) => {
+                    blended(graph, (id, b), &joined, placement.scale(), path)?
                 }
+                Role::Shape(shape) => {
+                    Step::Shape(shape_field(graph, shape)?, Box::new(placement), path)
+                }
+                Role::Other(_) => return Err(EvalError::NotASolid { node: id }),
             };
             places.insert((id, place), steps.len());
             steps.push((id, step));
@@ -587,12 +577,12 @@ fn kinds<'s>(
 /// its mesh.
 fn mesh_step<'g>(
     steps: &mut Vec<(NodeId, Step<'g>)>,
-    (id, node): (NodeId, &Node),
+    (id, meshed): (NodeId, Meshed<'_>),
     parts: Vec<usize>,
     kept: Option<Kept>,
     path: String,
 ) -> Result<Step<'g>, EvalError> {
-    if let Node::Tpms(_) = node {
+    if let Meshed::Tpms(_) = meshed {
         let sheet = match kept {
             Some(Kept::Sheet(field)) => Some((field, path)),
             Some(Kept::Hollow(_)) | None => None,
@@ -668,32 +658,23 @@ pub(crate) fn paths(
         let below = parts(graph, id, node, place, placements)?;
         // A TPMS's sheet is a shape below its own node; a shell's inner surface and a
         // blend's rolling ball are named by their own.
-        if below.is_empty() || matches!(node, Node::Tpms(_) | Node::Shell(_) | Node::Blend(_)) {
+        if below.is_empty()
+            || matches!(node.role(), Role::Meshed(_) | Role::Joined(Joined::Blend(_)))
+        {
             paths.insert((id, place), path.clone());
         }
         for (k, part) in below.into_iter().enumerate().rev() {
-            let step = match node {
-                Node::Composite(c) => format!("{}{id}/", c.template()),
-                Node::CircularPattern(_) | Node::LinearPattern(_) => format!("copy {k} of {id}/"),
-                Node::Transform(_) => format!("moved by {id}/"),
-                Node::Union(_)
-                | Node::Difference(_)
-                | Node::Intersection(_)
-                | Node::Blend(_)
-                | Node::Shell(_)
-                | Node::Tpms(_)
-                | Node::Cylinder(_)
-                | Node::Extrusion(_)
-                | Node::Revolution(_)
-                | Node::Thickening(_)
-                | Node::Scroll(_)
-                | Node::Curve(_)
-                | Node::Law(_)
-                | Node::MeridionalMap(_)
-                | Node::OnMap(_)
-                | Node::Ruled(_)
-                | Node::Parameter(_)
-                | Node::Formula(_) => String::new(),
+            let step = match node.role() {
+                Role::Placed(Placed::Composite(c)) => format!("{}{id}/", c.template()),
+                Role::Placed(Placed::CircularPattern(_) | Placed::LinearPattern(_)) => {
+                    format!("copy {k} of {id}/")
+                }
+                Role::Placed(Placed::Transform(_)) => format!("moved by {id}/"),
+                Role::Placed(Placed::Union(_))
+                | Role::Joined(_)
+                | Role::Meshed(_)
+                | Role::Shape(_)
+                | Role::Other(_) => String::new(),
             };
             stack.push((part, path.len(), step));
         }

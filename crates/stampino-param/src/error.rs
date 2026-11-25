@@ -164,6 +164,14 @@ pub enum GraphError {
         /// What the operand makes.
         found: Kind,
     },
+    /// A graph's root asked for a solid makes none, what it makes `found`.
+    #[error("node {node} is a {found:?}, not a solid")]
+    NotASolid {
+        /// The root.
+        node: NodeId,
+        /// What it makes.
+        found: Kind,
+    },
     /// A turned profile's curve meets the axis other than along one run of its spans: at a
     /// lone point, along two runs, or along all of it (ADR-0012).
     #[error(

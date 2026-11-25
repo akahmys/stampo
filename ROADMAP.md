@@ -9,11 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the rework's register (2026-11-25, the owner's plan): every production file
-  read at 141fd16 against six marks of ad hoc handling and one of work left on one thread,
-  whole runs profiled, the findings gathered into ten units in an order
-  ([docs/review/rework.md](docs/review/rework.md)). Next, its R1, a node's role in one
-  place, its plan first.
+- **Done**: the rework's R1, its first part (2026-11-25, the owner's plan): `Node::role`
+  decides once what a node does in making a solid, and the fourteen places that decided it
+  apart take their cases from it (ADR-0012, amended 2026-11-25). A root that makes no solid
+  is refused by `Graph::representation`, `GraphError::NotASolid`, and
+  `FaceNames::names` gives none for a node that is no shape (CHANGELOG.md); every other
+  output keeps its bits. Next, R1's second part, a node's operands in one list, its plan
+  first.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -130,7 +132,7 @@ History is in git.
     that differs, so the test asserts it where its magnitude lies within the band.
   - A planned break, a tree's parts with no reach not read, could not fail: no step a
     union takes lacks a reach; it was not run. One break first failed to build.
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 

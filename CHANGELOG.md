@@ -6,6 +6,13 @@ they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
 ## Unreleased
 
+What a node does in making a solid is decided once, `Node::role` (ADR-0012, amended
+2026-11-25), which changes two outputs. `Graph::representation` refuses a root that makes
+no solid, a curve or a parameter among them, as `GraphError::NotASolid`, a new variant,
+where it gave a `Brepable` that `brep` refused as `BrepError::Unsupported`.
+`FaceNames::names` gives none for a node that is no shape, where it refused a TPMS and a
+shell as `EvalError::NotASolid`. Every other output keeps its bits.
+
 The point field leaves out each step whose reach does not hold the point (ADR-0020, amended
 2026-11-25), which changes an output: `faces_at` at a point beyond the widened band, where
 every part of a union is left out, names the union's first part's face, not the nearest
