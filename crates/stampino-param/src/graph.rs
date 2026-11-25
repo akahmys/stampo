@@ -96,11 +96,10 @@ impl Graph {
                 Value::Number(_) => GraphError::UnknownNode(id),
             })
         };
-        for (place, operand) in node.operands().iter().enumerate() {
-            let expected = node.operand_kind(place);
-            let found = self.get(*operand).map(Node::kind).unwrap_or(expected);
+        for (operand, expected) in node.typed_operands() {
+            let found = self.get(operand).map(Node::kind).unwrap_or(expected);
             if found != expected {
-                return Err(GraphError::WrongKind { node: id, operand: *operand, expected, found });
+                return Err(GraphError::WrongKind { node: id, operand, expected, found });
             }
         }
         node.check(id, &number)?;

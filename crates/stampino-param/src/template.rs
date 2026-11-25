@@ -103,11 +103,6 @@ impl Composite {
         self.operands.last().copied()
     }
 
-    /// Its operands: its parameters, then its root.
-    pub(crate) const fn operands(&self) -> &Vec<NodeId> {
-        &self.operands
-    }
-
     pub(crate) fn check(&self, node: NodeId) -> Result<(), GraphError> {
         check_name(node, &self.template)?;
         if self.operands.is_empty() {

@@ -49,18 +49,12 @@ Whole runs profiled with macOS `sample` in the dev profile, by `out/named-par` a
 
 ### R1. A node's role in one place
 
-**Done, its first part (2026-11-25):** `Node::role` decides once what a node does in making
-a solid, and the fourteen places that decided it apart take their cases from it, among
-them `Node::kind`, `Node::has_brep` and `stampino-brep`'s `difference::counts`, which the
-register missed (ADR-0012, amended 2026-11-25).
-
-**Left, its second part.** In `stampino-param`, `node.rs` states each kind's operands
-twice: `operands` and `value_operands`; `operand_kind`, with a scroll's own. They become
-one list of each operand with the kind it must make, `operand_kind` removed (the owner,
+**Done (2026-11-25).** `Node::role` decides once what a node does in making a solid, and
+the fourteen places that decided it apart take their cases from it, among them
+`Node::kind`, `Node::has_brep` and `stampino-brep`'s `difference::counts`, which the
+register missed. A node's operands are one list, each with the kind it must make, which
+`Node::operands` and `Graph::add` read; `Node::operand_kind` is removed (ADR-0012, amended
 2026-11-25).
-
-**Check:** every output's bits unchanged: the suites, and `Graph::add`'s refusals of a
-wrong kind.
 
 ### R2. Errors and the cost of each point
 

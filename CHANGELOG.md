@@ -6,6 +6,10 @@ they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
 ## Unreleased
 
+A node's operands are one list, each with the kind it must make (ADR-0012, amended
+2026-11-25): `Node::operand_kind` is removed. `Node::operands` keeps its order, and
+`Graph::add` refuses the same operands as before.
+
 What a node does in making a solid is decided once, `Node::role` (ADR-0012, amended
 2026-11-25), which changes two outputs. `Graph::representation` refuses a root that makes
 no solid, a curve or a parameter among them, as `GraphError::NotASolid`, a new variant,

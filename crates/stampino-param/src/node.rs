@@ -155,62 +155,6 @@ impl Node {
         }
     }
 
-    /// What the node's operand at `place`, in [`Node::operands`]' order, must make: its
-    /// structural operands come first, then the scalars its values refer to.
-    #[must_use]
-    pub const fn operand_kind(&self, place: usize) -> Kind {
-        match self {
-            Self::Extrusion(Extrusion { profile: Profile::Curve(_), .. }) if place == 0 => {
-                Kind::Curve
-            }
-            Self::CircularPattern(_)
-            | Self::LinearPattern(_)
-            | Self::Tpms(_)
-            | Self::Shell(_)
-            | Self::Transform(_)
-                if place == 0 =>
-            {
-                Kind::Solid
-            }
-            Self::Blend(_) if place < 2 => Kind::Solid,
-            Self::Scroll(s) => s.operand_kind(place),
-            Self::Composite(c) if place + 1 == c.operands().len() => Kind::Solid,
-            Self::Thickening(_) if place >= 2 => Kind::Scalar,
-            Self::Cylinder(_)
-            | Self::Extrusion(_)
-            | Self::CircularPattern(_)
-            | Self::Formula(_)
-            | Self::Parameter(_)
-            | Self::Composite(_)
-            | Self::Transform(_)
-            | Self::LinearPattern(_)
-            | Self::Tpms(_)
-            | Self::Blend(_)
-            | Self::Shell(_) => Kind::Scalar,
-            Self::Revolution(_) | Self::MeridionalMap(_) => Kind::Curve,
-            Self::Ruled(_) => Kind::Path,
-            Self::Thickening(_) => {
-                if place == 0 {
-                    Kind::Surface
-                } else {
-                    Kind::Law
-                }
-            }
-            Self::OnMap(_) => {
-                if place == 0 {
-                    Kind::Map
-                } else {
-                    Kind::Curve
-                }
-            }
-            Self::Union(_)
-            | Self::Curve(_)
-            | Self::Law(_)
-            | Self::Difference(_)
-            | Self::Intersection(_) => Kind::Solid,
-        }
-    }
-
     /// Checks that a thickening's law and a scroll's scale keep above zero by every control
     /// value's doing so: with its weights positive, a law lies within its control values'
     /// range (ADR-0012, amended 2026-11-10).
@@ -292,76 +236,63 @@ impl Node {
         if turned { turned_curve(id, curve, c, closed) } else { Ok(()) }
     }
 
-    /// The nodes this node refers to, in its order.
+    /// The nodes this node refers to, in its order: its structural operands, then the
+    /// scalars its values refer to.
     #[must_use]
     pub fn operands(&self) -> Vec<NodeId> {
-        let mut out: Vec<NodeId> = match self {
-            Self::Extrusion(Extrusion { profile: Profile::Curve(curve), .. })
-            | Self::Revolution(Revolution { profile: Profile::Curve(curve) }) => vec![*curve],
-            Self::Cylinder(_)
-            | Self::Extrusion(_)
-            | Self::Revolution(_)
-            | Self::Curve(_)
-            | Self::Law(_)
-            | Self::Parameter(_) => Vec::new(),
-            Self::Union(union) => union.operands().to_vec(),
-            Self::CircularPattern(pattern) => pattern.operand.to_vec(),
-            Self::Transform(transform) => transform.operand.to_vec(),
-            Self::LinearPattern(pattern) => pattern.operand.to_vec(),
-            Self::MeridionalMap(map) => map.meridian.to_vec(),
-            Self::OnMap(on) => on.operands.to_vec(),
-            Self::Ruled(ruled) => ruled.operands.to_vec(),
-            Self::Thickening(thickening) => thickening.operands.to_vec(),
-            Self::Formula(formula) => formula.operands().to_vec(),
-            Self::Composite(composite) => composite.operands().to_vec(),
-            Self::Difference(difference) => difference.operands.to_vec(),
-            Self::Intersection(intersection) => intersection.operands.to_vec(),
-            Self::Tpms(tpms) => tpms.body.to_vec(),
-            Self::Blend(blend) => blend.operands.to_vec(),
-            Self::Shell(shell) => shell.operand.to_vec(),
-            Self::Scroll(scroll) => {
-                let mut out = match scroll.profile {
-                    Profile::Curve(c) => vec![c],
-                    Profile::Polygon(_) => Vec::new(),
-                };
-                out.extend(scroll.laws);
-                out
-            }
-        };
-        out.extend(self.value_operands());
-        out
+        self.typed_operands().into_iter().map(|(id, _)| id).collect()
     }
 
-    /// The scalars this node's values refer to, in its order.
-    fn value_operands(&self) -> Vec<NodeId> {
-        let scalars = |values: &[Value]| values.iter().filter_map(|v| v.scalar()).collect();
-        match self {
-            Self::Cylinder(c) => scalars(&[c.radius, c.z_min, c.z_max]),
-            Self::Extrusion(e) => scalars(&[e.z_min, e.z_max]),
-            Self::CircularPattern(p) => scalars(&[p.count]),
-            Self::Transform(t) => scalars(&t.values()),
+    /// Each node this node refers to, in [`Node::operands`]' order, with what it must make.
+    pub(crate) fn typed_operands(&self) -> Vec<(NodeId, Kind)> {
+        let of = |kind: Kind, ids: &[NodeId]| ids.iter().map(|id| (*id, kind)).collect::<Vec<_>>();
+        let scalars = |values: &[Value]| -> Vec<(NodeId, Kind)> {
+            values.iter().filter_map(|v| v.scalar()).map(|id| (id, Kind::Scalar)).collect()
+        };
+        let curve = |profile: &Profile| match profile {
+            Profile::Curve(c) => vec![(*c, Kind::Curve)],
+            Profile::Polygon(_) => Vec::new(),
+        };
+        let parts: [Vec<(NodeId, Kind)>; 2] = match self {
+            Self::Cylinder(c) => [Vec::new(), scalars(&[c.radius, c.z_min, c.z_max])],
+            Self::Union(union) => [of(Kind::Solid, union.operands()), Vec::new()],
+            Self::Extrusion(e) => [curve(&e.profile), scalars(&[e.z_min, e.z_max])],
+            Self::Revolution(r) => [curve(&r.profile), Vec::new()],
+            Self::CircularPattern(p) => [of(Kind::Solid, &p.operand), scalars(&[p.count])],
             Self::LinearPattern(p) => {
                 let [x, y, z] = p.step;
-                scalars(&[x, y, z, p.count])
+                [of(Kind::Solid, &p.operand), scalars(&[x, y, z, p.count])]
             }
-            Self::Thickening(t) => scalars(&[t.lipschitz]),
-            Self::Scroll(s) => scalars(&[s.centre_z, s.from, s.to, s.lipschitz]),
-            Self::Tpms(t) => scalars(&[t.period, t.thickness]),
-            Self::Blend(b) => scalars(&[b.radius]),
-            Self::Shell(s) => scalars(&[s.thickness]),
-            Self::Union(_)
-            | Self::Revolution(_)
-            | Self::Curve(_)
-            | Self::Law(_)
-            | Self::MeridionalMap(_)
-            | Self::OnMap(_)
-            | Self::Ruled(_)
-            | Self::Parameter(_)
-            | Self::Formula(_)
-            | Self::Composite(_)
-            | Self::Difference(_)
-            | Self::Intersection(_) => Vec::new(),
-        }
+            Self::Curve(_) | Self::Law(_) | Self::Parameter(_) => [Vec::new(), Vec::new()],
+            Self::MeridionalMap(map) => [of(Kind::Curve, &map.meridian), Vec::new()],
+            Self::OnMap(on) => {
+                let [map, curve] = on.operands;
+                [vec![(map, Kind::Map), (curve, Kind::Curve)], Vec::new()]
+            }
+            Self::Ruled(ruled) => [of(Kind::Path, &ruled.operands), Vec::new()],
+            Self::Thickening(t) => {
+                let [surface, law] = t.operands;
+                [vec![(surface, Kind::Surface), (law, Kind::Law)], scalars(&[t.lipschitz])]
+            }
+            Self::Formula(formula) => [of(Kind::Scalar, formula.operands()), Vec::new()],
+            Self::Composite(composite) => {
+                let mut out = of(Kind::Scalar, composite.parameters());
+                out.extend(composite.root().map(|root| (root, Kind::Solid)));
+                [out, Vec::new()]
+            }
+            Self::Difference(d) => [of(Kind::Solid, &d.operands), Vec::new()],
+            Self::Intersection(i) => [of(Kind::Solid, &i.operands), Vec::new()],
+            Self::Transform(t) => [of(Kind::Solid, &t.operand), scalars(&t.values())],
+            Self::Scroll(s) => {
+                let mut out = curve(&s.profile);
+                out.extend(of(Kind::Law, &s.laws));
+                [out, scalars(&[s.centre_z, s.from, s.to, s.lipschitz])]
+            }
+            Self::Tpms(t) => [of(Kind::Solid, &t.body), scalars(&[t.period, t.thickness])],
+            Self::Blend(b) => [of(Kind::Solid, &b.operands), scalars(&[b.radius])],
+            Self::Shell(s) => [of(Kind::Solid, &s.operand), scalars(&[s.thickness])],
+        };
+        parts.into_iter().flatten().collect()
     }
 }
 
@@ -580,17 +511,6 @@ impl Scroll {
     #[must_use]
     pub const fn lipschitz(&self) -> Value {
         self.lipschitz
-    }
-
-    const fn operand_kind(&self, place: usize) -> Kind {
-        let curves = if matches!(self.profile, Profile::Curve(_)) { 1 } else { 0 };
-        if place < curves {
-            Kind::Curve
-        } else if place < curves + 2 {
-            Kind::Law
-        } else {
-            Kind::Scalar
-        }
     }
 
     fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {

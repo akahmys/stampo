@@ -390,7 +390,12 @@ The owner decided (2026-11-25):
 2. A root that makes no solid has no representation: `Graph::representation` refuses it,
    `GraphError::NotASolid` naming what it makes.
 3. `FaceNames::names` gives none for a node that is no shape.
+4. A node's operands are one list, each operand with the kind it must make, from which
+   `Node::operands` and `Graph::add`'s check of kinds are read; `Node::operand_kind`, a
+   third statement of each kind's operands by their place, is removed. Of the 68 places
+   of the 21 forms of the kinds taking operands, eight assertions in six suites tested a
+   wrong kind; a test now gives each place a node of another kind.
 
-What it changes in an output: those two refusals alone. Every other output keeps its bits
+What it changes in an output: those two refusals alone; the fourth changes none. Every other output keeps its bits
 (verified: the eighteen fixtures' digests of `spikes/q28-point-boxes` and the whole suite,
 on 2026-11-25).
