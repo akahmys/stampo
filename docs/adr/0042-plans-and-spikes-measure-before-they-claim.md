@@ -43,7 +43,11 @@ on these topics rewrites this record.
 - Each break is named by file and `break_once.py` label, one for each transform, operation
   or part the test claims to check, with the other routes that could give the same result:
   four planned breaks could not fail by another route (2026-10-27), and M3's plan listed
-  none, a mirror being left unchecked (2026-11-09).
+  none, a mirror being left unchecked (2026-11-09). Each is run on the prototype before
+  the plan goes to the human, the tests it fails named from that run: of five units'
+  planned breaks, two could not be built, one could not fail, one was caught by its
+  fixture before the table it was planned for, and one interfered with tests running
+  beside it (the retrospective after R1, 2026-11-25, the owner deciding).
 - A mechanism replaced names the property the old one held and a break undoing it: a
   corner's sign went one-sided with every test passing (2026-10-24).
 - A bound, and each figure quoted for a test, is measured by the test's own comparison, its

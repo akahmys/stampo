@@ -29,7 +29,9 @@ that does not apply says why not.
      `break_once.py`'s spec, one for each transform, operation or part the test claims to
      check, in each crate that builds it; the other routes that could give the same result
      (a later check, a fallback, a symmetry or a flatness of the fixture), and why the test
-     fails anyway.
+     fails anyway. Each break is run through `break_once.py` on the prototype before the
+     plan goes to the human, and the tests it fails, with the text they show, are named
+     from that run.
    - For a mechanism replaced, the property the old one held, a break of the new one
      undoing it that a test must fail, and the replacement measured at the limits as a
      spike does ([spike.md](spike.md)), unless its spike has.
