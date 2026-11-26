@@ -88,8 +88,8 @@ A relative path leading outside the root, and a PNG's text chunk, which betterle
 not read, are found by `scripts/audit/paths.py`.
 
 **The guards**, in Claude Code ([`.claude/settings.json`](.claude/settings.json)):
-`scripts/hooks/claude_guard.py` before every shell command stops only what cannot be
-undone after it, naming what it allows (ADR-0039); `scripts/hooks/provenance_guard.py`
+`scripts/hooks/claude_guard.py` before every shell command stops what cannot be undone
+after it, naming what it allows, and an in-place edit by a pattern (ADR-0039 D2); `scripts/hooks/provenance_guard.py`
 before every read, search, fetch and shell command stops a path or URL naming a forbidden
 source (AGENTS.md S1, S2). Their docstrings say what each matches. A command inside quotes
 (`sh -c "…"`) or a variable is not seen; the version stage's scan of the whole history is

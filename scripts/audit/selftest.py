@@ -302,9 +302,21 @@ def claude_guard_list() -> list:
         ("ls " + registry + " 2>/dev/null", PASSED), ("echo x >> " + registry, BLOCKED),
         ("head -1 " + registry + " > /dev/nullx", BLOCKED),
     ]
-    # How a file is edited is not guarded (ADR-0039 D2), nor is git named in a heredoc's body.
+    # An in-place edit by a pattern, on any path, in any of its spellings (ADR-0039 D2); a
+    # sed that only reads, and the words as data, pass.
     cases += [
-        ("sed -i '' 's/a/b/' ROADMAP.md", PASSED), ("cat >> ROADMAP.md <<'EOF'\nx\nEOF", PASSED),
+        ("sed -i '' 's/a/b/' ROADMAP.md", BLOCKED), ("cd x && sed -i.bak s/a/b/ y", BLOCKED),
+        ("sed -E -i '' 's/a/b/' y", BLOCKED), ("sed --in-place s/a/b/ y", BLOCKED),
+        ("X=1 sed -ni '/a/p' y", BLOCKED), ("perl -pi -e 's/a/b/' y", BLOCKED),
+        ("perl -i -pe 's/a/b/' y", BLOCKED), ("ls; sed -i '' d /tmp/y", BLOCKED),
+        ("sed -n 1,9p ROADMAP.md", PASSED), ("sed 's/a/b/' y > z", PASSED),
+        ("grep -n 'sed -i' ROADMAP.md", PASSED), ("perl -ne 'print' y", PASSED),
+        ("sed -n '/-i/p' y", PASSED),
+    ]
+    # How a file is otherwise edited is not guarded (ADR-0039 D2), nor is git named in a
+    # heredoc's body.
+    cases += [
+        ("cat >> ROADMAP.md <<'EOF'\nx\nEOF", PASSED),
         ("python3 -c \"open('x', 'a').write('y')\"", PASSED), ("echo x | tee AGENTS.md", PASSED),
         ("cat > x.md <<'EOF'\ngit push --force\nEOF", PASSED),
         ("cat <<'EOF' | sh\nx\nEOF\ngit push -f", BLOCKED),

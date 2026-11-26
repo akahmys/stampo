@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Claude Code PreToolUse hook on Bash (`.claude/settings.json`). Exit 2 blocks the call.
 
-It stops only what cannot be undone after it, and of git it names what it allows rather
-than what it forbids (ADR-0039 D1, AUDITING.md §2):
+It stops what cannot be undone after it, and an in-place edit by a pattern; of git it
+names what it allows rather than what it forbids (ADR-0039 D1 and D2, AUDITING.md §2):
 
 - **A push** passes only as `git push origin main` or `git push origin v<major>.<minor>.<patch>`,
   redirections after it allowed; any other push is blocked, so a shortened option or a
@@ -22,8 +22,12 @@ than what it forbids (ADR-0039 D1, AUDITING.md §2):
   `/usr/bin/time`, which takes no account of the machine's load (TESTING.md T13). How a
   time was taken leaves no trace in what was written, so it is stopped here.
 
-How a file is edited is not guarded (ADR-0039 D2): what was written is read in the diff by
-the gate and by review.
+- **An in-place edit by a pattern**: `sed -i` (`--in-place`) or `perl -i`, on any path. A
+  pattern can match where it was not meant to, and nothing shows what it changed until the
+  diff is read: files are edited by the Edit and Write tools or `edit_all.py` (ADR-0039 D2).
+
+How a file is otherwise edited is not guarded (ADR-0039 D2): what was written is read in
+the diff by the gate and by review.
 
 Only an invocation is read: once heredoc bodies and quoted strings are removed, a segment
 of the command, split at `;`, `&`, `|` and line ends, whose first word is `git` (after
@@ -41,6 +45,10 @@ CHECKOUTS = re.compile(r"\.cargo/(git/checkouts|registry)\b")
 WRITES = re.compile(r"^\s*(touch|rm|mv|cp|chmod|chown|ln|tee|truncate|install|mkdir)\b"
                     r"|\bsed\s+(-[A-Za-z]*i|--in-place)|(?<!>)>(?!>?\s*/dev/null\b)")
 GIT = re.compile(r"^\s*(?:\w+=\S*\s+)*git\b(.*)$", re.DOTALL)
+# A segment editing a file in place by a pattern: `sed -i`, `sed --in-place`, `perl -i`,
+# its short options joined or not (`-pi`, `-i.bak`).
+IN_PLACE = re.compile(r"^\s*(?:\w+=\S*\s+)*(?:sed\s+(?:\S+\s+)*?(?:-[A-Za-z]*i|--in-place)"
+                      r"|perl\s+(?:\S+\s+)*?-[A-Za-z]*i)")
 # A segment run by `time`, the shell's or the program.
 TIME = re.compile(r"^\s*(?:\w+=\S*\s+)*(?:/usr/bin/)?time\b")
 # A redirection and its target: `>`, `>>`, `2>`, `2>&1`. The segments are split at `&`,
@@ -107,6 +115,11 @@ def main() -> int:
             print("Blocked by scripts/hooks/claude_guard.py: a time taken outside "
                   "scripts/audit/timed.py, which checks the load (TESTING.md T13).",
                   file=sys.stderr)
+            return 2
+        if IN_PLACE.match(segment):
+            print("Blocked by scripts/hooks/claude_guard.py: an in-place edit by a pattern "
+                  "(sed -i, perl -i); edit with the Edit or Write tool or edit_all.py "
+                  "(ADR-0039 D2).", file=sys.stderr)
             return 2
         if CHECKOUTS.search(segment) and WRITES.search(segment):
             print("Blocked by scripts/hooks/claude_guard.py: a write under cargo's copies of "

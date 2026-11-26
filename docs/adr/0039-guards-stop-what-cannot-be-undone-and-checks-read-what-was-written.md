@@ -1,7 +1,7 @@
 # ADR-0039: Guards stop what cannot be undone, and checks read what was written
 
 - **Status**: Accepted
-- **Date**: 2026-11-19, rewritten 2026-11-22 and 2026-11-25
+- **Date**: 2026-11-19, rewritten 2026-11-22, 2026-11-25 and 2026-11-26
 
 ## Context
 
@@ -50,10 +50,16 @@ The owner decided (2026-11-19), each the proposal put:
    - writing into cargo's copies of other projects.
 
    The pre-push hook pushes HEAD alone.
-2. **D2. How a file was edited is not guarded.** The guards on `sed -i`, inline
-   interpreters, redirections and `tee` go; what was written is read in the diff by the
-   gate and review. `edit_all.py` stays as a tool. The guard on `time` stays, since how a
-   time was taken leaves no trace.
+2. **D2. How a file was edited is not guarded, but for an in-place edit by a pattern.**
+   The guards on inline interpreters, redirections and `tee` go; what was written is read
+   in the diff by the gate and review. `edit_all.py` stays as a tool. The guard on `time`
+   stays, since how a time was taken leaves no trace. `sed -i` and `perl -i` are refused
+   on any path (2026-11-26, the owner deciding at the retrospective after R2a): a pattern
+   can match where it was not meant to, a destructive mistake nothing shows until the diff
+   is read, and the owner's agreement that files are edited by the Edit and Write tools or
+   `edit_all.py`, kept on 2026-11-20 with no check, was broken by 33 in-place `sed` edits
+   of the repository's files in the session records from 2026-11-20 to 2026-11-26, against
+   the two the agent reported.
 3. **D3. The gate is three stages:**
    - **commit**, the hooks: the staged change and the message;
    - **push**, the pre-push hook: the whole gate, betterleaks over the commits not yet
@@ -92,7 +98,8 @@ The owner decided (2026-11-19), each the proposal put:
    add amendments.
 
 The owner's working agreement, that files are edited by the Write and Edit tools or
-`edit_all.py`, is the owner's to keep or drop; this record does not change it.
+`edit_all.py`, is the owner's to keep or drop; the guard of D2 holds its in-place pattern
+edits, and nothing holds its other forms.
 
 ## Consequences
 
@@ -135,7 +142,9 @@ The owner's working agreement, that files are edited by the Write and Edit tools
     - the pre-push hook refuses a ref that is not HEAD, a tag peeled to its commit.
 
     The owner's working agreement on how files are edited stays, the owner's choice; no
-    check holds it.
+    check held it until D2's guard on `sed -i` and `perl -i` (2026-11-26), whose 13
+    known-answer cases in `selftest.py` a guard never matching fails 8 of. Of 17 523 shell
+    commands in the session records, it refuses 123, 75 of them on the repository's files.
   - D3's push and version stages (2026-11-20), the owner choosing each as proposed:
     - `tests.py` runs each test binary on its own, the doctests as one, and judges each on
       its CPU time, at most 80 s on this machine's ten cores, and its memory, at most
