@@ -93,6 +93,19 @@ register missed. A node's operands are one list, each with the kind it must make
   2026-11-26). Left for R2b to R2d: the `ok_or` sites, `Ruled::nearest`'s allocation and
   the search on both paths; `Memo` and `outward_off_axis`, measured first; the cases that
   cannot happen.
+- **Done (R2b, 2026-11-26):** de Boor's `blend` reads its knots and rows through `Option`,
+  one `EvalError` made only where the spline does not fit, by `match`, since `ok_or` makes
+  and drops one at every point; a search's brackets are a sorted `Vec`, in a set's order,
+  and its samples' room is taken first. M1's impeller's Hermite data at 1 (`sample`,
+  release): an error's drop was 3.1% of the samples and is none, allocation 2.6% and is
+  0.5%; by `timed.py`, one after the other, 14.83, 14.50 and 14.43 s were 12.70, 12.89 and
+  12.62 s, CPU 132.5 to 133.3 s 117.3 to 117.6 s. The eighteen fixtures' digests are
+  unchanged. `git grep -cE "ok_or\((EvalError|Error)::"` over `crates/*/src/*.rs` gives
+  27 at HEAD, 18 after; the 48 counted here was not found again, and the 18 left cost no
+  sample. The search on both paths is not waste: `Ruled::nearest` is 89% of the samples,
+  `Ruled::ends` 77%, but S(s, t) needs both paths at every t, and fewer steps or a cache
+  of them changes the bits. Left: the rows' zeroing (`memset`, 4.4%),
+  `Meridional::parameter`'s Clenshaw (16%), `Memo` and `outward_off_axis`.
 
 **Check:** the bits unchanged; the profiles above, taken again. The plan of the unit sets
 the share it must remove.

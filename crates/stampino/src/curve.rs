@@ -102,8 +102,10 @@ pub(crate) fn de_boor<T: Scalar>(
 ) -> Result<[T; 3], EvalError> {
     let d = &mut rows_of();
     blend(spline, u, Side::After, spline.degree, d)?;
-    let p = usize::try_from(spline.degree).map_err(|_| EvalError::InvalidCurve)?;
-    d.get(p).copied().ok_or(EvalError::InvalidCurve)
+    match usize::try_from(spline.degree).ok().and_then(|p| d.get(p)) {
+        Some(row) => Ok(*row),
+        None => Err(EvalError::InvalidCurve),
+    }
 }
 
 /// De Boor's blends of `spline` at `u` clamped to the domain, to the level `levels`, kept in
@@ -115,20 +117,37 @@ fn blend<T: Scalar>(
     levels: u32,
     d: &mut Rows<T>,
 ) -> Result<(usize, f64), EvalError> {
-    let knot = |i: usize| spline.knots.get(i).copied().ok_or(EvalError::InvalidCurve);
-    let p = usize::try_from(spline.degree).map_err(|_| EvalError::InvalidCurve)?;
-    let levels = usize::try_from(levels).map_err(|_| EvalError::InvalidCurve)?.min(p);
-    let n = spline.count.checked_sub(1).ok_or(EvalError::InvalidCurve)?;
+    // An error is made only where there is one: `ok_or` would make it, and drop it, at
+    // every point.
+    match blended(spline, u, side, levels, d) {
+        Some(found) => Ok(found),
+        None => Err(EvalError::InvalidCurve),
+    }
+}
+
+/// [`blend`], none where the spline's parts do not fit together: an index out of range is
+/// found by `?` on an `Option`, so that no error is made, and dropped, at each read.
+fn blended<T: Scalar>(
+    spline: &Spline<'_, impl Fn(usize) -> Option<[f64; 3]>>,
+    u: f64,
+    side: Side,
+    levels: u32,
+    d: &mut Rows<T>,
+) -> Option<(usize, f64)> {
+    let knot = |i: usize| spline.knots.get(i).copied();
+    let p = usize::try_from(spline.degree).ok()?;
+    let levels = usize::try_from(levels).ok()?.min(p);
+    let n = spline.count.checked_sub(1)?;
     if n < p {
-        return Err(EvalError::InvalidCurve);
+        return None;
     }
     let u = u.clamp(knot(p)?, knot(n + 1)?.max(knot(p)?));
     // After: the last span k in p..=n, knots[k] < knots[k + 1], with knots[k] ≤ u. Before:
     // the first with u ≤ knots[k + 1]. Found by halving the knots, which never decrease:
     // the last knot no greater than u, or the first end no less, is the span when it has a
     // length; else, at a knot repeated, the walk below finds it (ADR-0024, M3's review).
-    let positive = |j: usize| -> Result<bool, EvalError> { Ok(knot(j)? < knot(j + 1)?) };
-    let ends = spline.knots.get(p..=n + 1).ok_or(EvalError::InvalidCurve)?;
+    let positive = |j: usize| -> Option<bool> { Some(knot(j)? < knot(j + 1)?) };
+    let ends = spline.knots.get(p..=n + 1)?;
     let halved = match side {
         Side::After => {
             let j = p + ends.partition_point(|k| *k <= u).saturating_sub(1).min(n - p);
@@ -153,21 +172,20 @@ fn blend<T: Scalar>(
         }
     }
     for j in 0..=p {
-        let r = (spline.row)(j + k - p).ok_or(EvalError::InvalidCurve)?;
-        *d.get_mut(j).ok_or(EvalError::InvalidCurve)? = r.map(T::from_f64);
+        let r = (spline.row)(j + k - p)?;
+        *d.get_mut(j)? = r.map(T::from_f64);
     }
     for r in 1..=levels {
         for j in (r..=p).rev() {
             let (lo, hi) = (knot(j + k - p)?, knot(j + 1 + k - r)?);
             let alpha = T::from_f64((u - lo) / (hi - lo));
             let one_less = T::from_f64(1.0) - alpha;
-            let a = *d.get(j - 1).ok_or(EvalError::InvalidCurve)?;
-            let b = *d.get(j).ok_or(EvalError::InvalidCurve)?;
-            *d.get_mut(j).ok_or(EvalError::InvalidCurve)? =
-                [0, 1, 2].map(|c| one_less * a[c] + alpha * b[c]);
+            let a = *d.get(j - 1)?;
+            let b = *d.get(j)?;
+            *d.get_mut(j)? = [0, 1, 2].map(|c| one_less * a[c] + alpha * b[c]);
         }
     }
-    Ok((k, u))
+    Some((k, u))
 }
 
 /// How the nearest point is searched for.
@@ -320,10 +338,9 @@ type Samples = (Vec<(f64, f64)>, Vec<(usize, usize)>);
 /// span's end no farther than its neighbour within the span, between the two, since at a
 /// corner a minimum inside one span can lie past samples that only fall.
 fn brackets(samples: &[(f64, f64)], spans: &[(usize, usize)]) -> Vec<(f64, f64)> {
-    let mut out = std::collections::BTreeSet::new();
-    let mut add = |lo: f64, hi: f64| {
-        out.insert((lo.to_bits(), hi.to_bits()));
-    };
+    // Each bracket once, in the order of its ends' bits, as a set of them would hold it.
+    let mut out: Vec<(u64, u64)> = Vec::new();
+    let mut add = |lo: f64, hi: f64| out.push((lo.to_bits(), hi.to_bits()));
     for (k, (u, d)) in samples.iter().enumerate() {
         let before = k.checked_sub(1).and_then(|i| samples.get(i)).copied();
         let after = samples.get(k + 1).copied();
@@ -344,6 +361,8 @@ fn brackets(samples: &[(f64, f64)], spans: &[(usize, usize)]) -> Vec<(f64, f64)>
             add(u0, u1);
         }
     }
+    out.sort_unstable();
+    out.dedup();
     out.into_iter().map(|(lo, hi)| (f64::from_bits(lo), f64::from_bits(hi))).collect()
 }
 
@@ -356,7 +375,13 @@ fn samples(
     squared: &impl Fn(f64) -> Result<f64, EvalError>,
 ) -> Result<Samples, EvalError> {
     let per_span = search.samples_per_span.max(1);
-    let (mut out, mut spans) = (Vec::new(), Vec::new());
+    // Room for every sample and span, so that neither grows while the search samples.
+    let spans_at_most = breaks.len().saturating_sub(1);
+    let samples_at_most = spans_at_most
+        .saturating_mul(usize::try_from(per_span).unwrap_or(usize::MAX))
+        .saturating_add(1);
+    let (mut out, mut spans) =
+        (Vec::with_capacity(samples_at_most), Vec::with_capacity(spans_at_most));
     for pair in breaks.windows(2) {
         let [a, b] = [pair.first().copied().unwrap_or(0.0), pair.last().copied().unwrap_or(0.0)];
         if b <= a {

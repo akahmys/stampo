@@ -9,16 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the retrospective after R2a (2026-11-26), on the five units from R8a to R2a,
-  the owner taking both proposals: `claude_guard.py` refuses `sed -i` and `perl -i` on any
-  path, 33 in-place edits of the repository's files having broken the owner's agreement
-  since 2026-11-20 (ADR-0039 D2); a plan's profile is taken in the build its claim is
-  about, the register's dev-only cost having stood for release's (ADR-0042). brodo's record
-  was set against its tags, remote `HEAD` and crates.io (v1.4.0, `HEAD` `a67dd36`): nothing
-  stampino calls changed. The refactoring gave `stampino-param` one
-  `GraphError::invalid` for its 12 hand-written `InvalidParameter`s, and took 7 lines of
-  vector arithmetic R8a's search missed through `stampino::vector`; no behaviour changed,
-  the tests unchanged. Next, R2b, its plan first.
+- **Done**: the rework's R2b (2026-11-26, the owner's plan): de Boor's `blend` makes an
+  error only where there is one, and a search's brackets allocate no set. M1's impeller's
+  Hermite data in release takes 12.6 to 12.9 s where it took 14.4 to 14.8 s, an error's
+  drop none of the samples where it was 3.1%; the bits unchanged, no test added. Next,
+  R2c, its plan first.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -133,7 +128,7 @@ History is in git.
   - A shell's wall thinner than the voxel may vanish: the gyroid hollowed to 0.1 at a voxel
     of 0.5 has no crossing, and nothing says so (2026-11-23, Q26).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 

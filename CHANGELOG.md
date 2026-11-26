@@ -6,6 +6,11 @@ they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
 ## Unreleased
 
+A curve's and a law's points cost less to evaluate, every output keeping its bits: no
+allocation in de Boor's algorithm, and no error made where none is returned. Hermite data
+of a revolved shape's ruled surfaces is the most helped: M1's impeller's at a voxel of
+1 mm took 14.4 to 14.8 s in the release profile and takes 12.6 to 12.9 s.
+
 A curve or a law of a degree above `MAX_DEGREE`, which no graph takes, is refused by
 `curve::point`, `curve::tangent` and `law::value` as `EvalError::InvalidCurve`, where it
 was evaluated. Every other output keeps its bits.
