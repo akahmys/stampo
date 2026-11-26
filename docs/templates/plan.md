@@ -73,4 +73,5 @@ that does not apply says why not.
     shell); a form of input a reader newly accepts, in each form its check lets through.
 11. [ ] **For work planned to make something faster**, where its time goes, by a profile of
     a whole run (macOS `sample`), its largest frames with their counts, before the plan
-    names what to change (ADR-0023).
+    names what to change (ADR-0023); taken in the build the claim is about, the release
+    profile for a user's time, and a figure from the dev profile named so (ADR-0042).

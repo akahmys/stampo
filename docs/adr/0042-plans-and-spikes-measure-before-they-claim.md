@@ -1,7 +1,7 @@
 # ADR-0042: Plans and spikes measure before they claim
 
 - **Status**: Accepted
-- **Date**: 2026-11-20, rewritten 2026-11-22, 2026-11-23 and 2026-11-25
+- **Date**: 2026-11-20, rewritten 2026-11-22, 2026-11-23, 2026-11-25 and 2026-11-26
 
 ## Context
 
@@ -77,7 +77,11 @@ on these topics rewrites this record.
   `crates/*/src/*.rs` at 141fd16 gives 21 lines in 10 files, the three missed among them
   (the retrospective after R1, 2026-11-25, the owner deciding); a node taking operands is checked with each kind of operand field, 37 of 81
   pairings having had no test (2026-11-10); work to make something faster is first placed
-  by a whole run's profile, a shell's time having been put in a search (2026-11-18).
+  by a whole run's profile, a shell's time having been put in a search (2026-11-18), taken
+  in the build the claim is about, the release profile for a user's time (P11): the
+  rework's register put an error's drop as a point's cost, 16% of the dev profile's
+  samples of M1's impeller's Hermite data but 1.4% of release's, where allocation was 66%
+  (the retrospective after R2a, 2026-11-26, the owner deciding).
 
 **A plan's commit** (PLANNING.md §1): approving a plan approves only what it holds, a
 planned test made stronger within it, a new test or public item put to the human first
