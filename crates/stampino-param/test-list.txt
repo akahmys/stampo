@@ -1,3 +1,4 @@
+lib stampino_param canonical::tests::a_curve_s_and_a_law_s_lists_are_held_to_the_list_limit
 lib stampino_param canonical::tests::a_curve_s_points_are_held_to_the_limit
 lib stampino_param canonical::tests::a_cylinder_is_written_out_so
 lib stampino_param canonical::tests::a_graph_read_back_writes_the_same_bytes
@@ -49,6 +50,8 @@ test expr names_are_listed_once_in_order
 test expr past_the_limits_is_refused_without_overflowing_the_stack
 test expr values_are_as_worked_out_by_hand
 test expr what_is_written_reads_back_the_same
+test finite every_list_not_finite_names_its_node_and_its_list
+test finite every_value_not_finite_names_its_node_and_its_parameter
 test laws a_law_is_checked_when_added
 test laws a_law_is_neither_a_profile_nor_an_operand_of_a_union
 test laws a_law_is_written_and_read_back

@@ -73,15 +73,7 @@ impl Parameter {
 
     pub(crate) fn check(&self, node: NodeId) -> Result<(), GraphError> {
         check_name(node, &self.name)?;
-        if self.value.is_finite() {
-            Ok(())
-        } else {
-            Err(GraphError::InvalidParameter {
-                node,
-                parameter: "value",
-                requirement: crate::error::Requirement::Finite,
-            })
-        }
+        crate::node::finite_number(node, "value", self.value).map(|_| ())
     }
 }
 

@@ -335,18 +335,8 @@ impl Thickening {
     }
 
     fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
-        let invalid = |requirement| GraphError::InvalidParameter {
-            node,
-            parameter: "lipschitz",
-            requirement,
-        };
-        let lipschitz = number(self.lipschitz)?;
-        if !lipschitz.is_finite() {
-            return Err(invalid(Requirement::Finite));
-        }
-        if lipschitz < 1.0 {
-            return Err(invalid(Requirement::AtLeastOne));
-        }
+        let [lipschitz] = finite(node, number, [("lipschitz", self.lipschitz)])?;
+        at_least_one_lipschitz(node, lipschitz)?;
         check_operands(node, &self.operands)
     }
 }
@@ -517,28 +507,27 @@ impl Scroll {
         if let Profile::Polygon(polygon) = &self.profile {
             check_profile(node, polygon)?;
         }
-        let invalid =
-            |parameter, requirement| GraphError::InvalidParameter { node, parameter, requirement };
-        let [z, from, to, lipschitz] =
-            [self.centre_z, self.from, self.to, self.lipschitz].map(number);
-        let (z, from, to, lipschitz) = (z?, from?, to?, lipschitz?);
-        for (parameter, value) in
-            [("centre_z", z), ("from", from), ("to", to), ("lipschitz", lipschitz)]
-        {
-            if !value.is_finite() {
-                return Err(invalid(parameter, Requirement::Finite));
-            }
-        }
+        let [_, from, to, lipschitz] = finite(
+            node,
+            number,
+            [
+                ("centre_z", self.centre_z),
+                ("from", self.from),
+                ("to", self.to),
+                ("lipschitz", self.lipschitz),
+            ],
+        )?;
         if from >= to {
             return Err(GraphError::EmptyRange { node, lower: "from", upper: "to" });
         }
         if to - from > core::f64::consts::TAU {
-            return Err(invalid("to", Requirement::AtMostATurn));
+            return Err(GraphError::InvalidParameter {
+                node,
+                parameter: "to",
+                requirement: Requirement::AtMostATurn,
+            });
         }
-        if lipschitz < 1.0 {
-            return Err(invalid("lipschitz", Requirement::AtLeastOne));
-        }
-        Ok(())
+        at_least_one_lipschitz(node, lipschitz)
     }
 }
 
@@ -605,10 +594,8 @@ impl Tpms {
     }
 
     fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
-        for (parameter, value) in [("period", self.period), ("thickness", self.thickness)] {
-            finite_positive(node, parameter, number(value)?)?;
-        }
-        Ok(())
+        finite_positive(node, number, ("period", self.period))?;
+        finite_positive(node, number, ("thickness", self.thickness)).map(|_| ())
     }
 }
 
@@ -647,7 +634,7 @@ impl Shell {
     }
 
     fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
-        finite_positive(node, "thickness", number(self.thickness)?)
+        finite_positive(node, number, ("thickness", self.thickness)).map(|_| ())
     }
 }
 
@@ -701,7 +688,7 @@ impl Blend {
     }
 
     fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
-        finite_positive(node, "radius", number(self.radius)?)
+        finite_positive(node, number, ("radius", self.radius)).map(|_| ())
     }
 }
 
@@ -791,17 +778,17 @@ impl Cylinder {
     }
 
     fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
-        let invalid =
-            |parameter, requirement| GraphError::InvalidParameter { node, parameter, requirement };
-        let (radius, z_min, z_max) =
-            (number(self.radius)?, number(self.z_min)?, number(self.z_max)?);
-        for (parameter, value) in [("radius", radius), ("z_min", z_min), ("z_max", z_max)] {
-            if !value.is_finite() {
-                return Err(invalid(parameter, Requirement::Finite));
-            }
-        }
+        let [radius, z_min, z_max] = finite(
+            node,
+            number,
+            [("radius", self.radius), ("z_min", self.z_min), ("z_max", self.z_max)],
+        )?;
         if radius <= 0.0 {
-            return Err(invalid("radius", Requirement::Positive));
+            return Err(GraphError::InvalidParameter {
+                node,
+                parameter: "radius",
+                requirement: Requirement::Positive,
+            });
         }
         check_z_range(node, z_min, z_max)
     }
@@ -913,16 +900,7 @@ impl Extrusion {
         if let Profile::Polygon(polygon) = &self.profile {
             check_profile(node, polygon)?;
         }
-        let (z_min, z_max) = (number(self.z_min)?, number(self.z_max)?);
-        for (parameter, value) in [("z_min", z_min), ("z_max", z_max)] {
-            if !value.is_finite() {
-                return Err(GraphError::InvalidParameter {
-                    node,
-                    parameter,
-                    requirement: Requirement::Finite,
-                });
-            }
-        }
+        let [z_min, z_max] = finite(node, number, [("z_min", self.z_min), ("z_max", self.z_max)])?;
         check_z_range(node, z_min, z_max)
     }
 }
@@ -938,13 +916,7 @@ fn check_profile(node: NodeId, profile: &[[f64; 2]]) -> Result<(), GraphError> {
     if count < MIN_PROFILE_VERTICES {
         return Err(GraphError::TooFewVertices { node, count, minimum: MIN_PROFILE_VERTICES });
     }
-    if !profile.iter().flatten().all(|c| c.is_finite()) {
-        return Err(GraphError::InvalidParameter {
-            node,
-            parameter: "profile",
-            requirement: Requirement::Finite,
-        });
-    }
+    finite_all(node, "profile", profile.iter().flatten())?;
     for (edge, (a, b)) in profile.iter().zip(profile.iter().cycle().skip(1)).enumerate() {
         if (b[0] - a[0]).abs() + (b[1] - a[1]).abs() <= 0.0 {
             return Err(GraphError::ZeroLengthEdge { node, edge });
@@ -1106,22 +1078,23 @@ impl Transform {
     fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
         let invalid =
             |parameter, requirement| GraphError::InvalidParameter { node, parameter, requirement };
-        for value in self.values() {
-            if !number(value)?.is_finite() {
-                return Err(invalid("transform", Requirement::Finite));
-            }
-        }
-        if number(self.scale)? <= 0.0 {
+        let [scale] = finite(node, number, [("scale", self.scale)])?;
+        let mirror = self
+            .mirror
+            .map(|normal| finite(node, number, normal.map(|v| ("mirror", v))))
+            .transpose()?;
+        let axis = finite(node, number, self.axis.map(|v| ("axis", v)))?;
+        finite(node, number, [("angle", self.angle)])?;
+        finite(node, number, self.translation.map(|v| ("translation", v)))?;
+        if scale <= 0.0 {
             return Err(invalid("scale", Requirement::Positive));
         }
-        let length = |[x, y, z]: [Value; 3]| -> Result<f64, GraphError> {
-            Ok(number(x)?.hypot(number(y)?).hypot(number(z)?))
-        };
-        if length(self.axis)? <= 0.0 {
+        let length = |[x, y, z]: [f64; 3]| x.hypot(y).hypot(z);
+        if length(axis) <= 0.0 {
             return Err(invalid("axis", Requirement::Positive));
         }
-        if let Some(normal) = self.mirror
-            && length(normal)? <= 0.0
+        if let Some(normal) = mirror
+            && length(normal) <= 0.0
         {
             return Err(invalid("mirror", Requirement::Positive));
         }
@@ -1169,29 +1142,84 @@ impl LinearPattern {
     }
 
     fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
-        let invalid =
-            |requirement| GraphError::InvalidParameter { node, parameter: "step", requirement };
-        let [x, y, z] = self.step;
-        let [x, y, z] = [number(x)?, number(y)?, number(z)?];
-        if ![x, y, z].iter().all(|e| e.is_finite()) {
-            return Err(invalid(Requirement::Finite));
-        }
+        let [x, y, z] = finite(node, number, self.step.map(|v| ("step", v)))?;
         if x.hypot(y).hypot(z) <= 0.0 {
-            return Err(invalid(Requirement::Positive));
+            return Err(GraphError::InvalidParameter {
+                node,
+                parameter: "step",
+                requirement: Requirement::Positive,
+            });
         }
         copies(node, number(self.count)?)?;
         check_operands(node, &self.operand)
     }
 }
 
-/// `value`, the node's `parameter`, refused unless finite, then unless positive.
-fn finite_positive(node: NodeId, parameter: &'static str, value: f64) -> Result<(), GraphError> {
-    let invalid = |requirement| GraphError::InvalidParameter { node, parameter, requirement };
-    if !value.is_finite() {
-        return Err(invalid(Requirement::Finite));
+/// `value`, the node's `parameter`, refused unless finite: the one check of finiteness every
+/// value and list of a node goes through ([`finite`], [`finite_all`]).
+pub(crate) fn finite_number(
+    node: NodeId,
+    parameter: &'static str,
+    value: f64,
+) -> Result<f64, GraphError> {
+    if value.is_finite() {
+        Ok(value)
+    } else {
+        Err(GraphError::InvalidParameter { node, parameter, requirement: Requirement::Finite })
     }
+}
+
+/// What the node's named values come to, all of them found by `number` before any is
+/// checked, then each refused in order unless finite, naming its parameter.
+fn finite<const N: usize>(
+    node: NodeId,
+    number: Numbers<'_>,
+    named: [(&'static str, Value); N],
+) -> Result<[f64; N], GraphError> {
+    let mut out = [0.0; N];
+    for (slot, (_, value)) in out.iter_mut().zip(named) {
+        *slot = number(value)?;
+    }
+    for ((parameter, _), value) in named.iter().zip(out) {
+        finite_number(node, parameter, value)?;
+    }
+    Ok(out)
+}
+
+/// Refuses the node's list `parameter` unless each of its numbers is finite.
+pub(crate) fn finite_all<'a>(
+    node: NodeId,
+    parameter: &'static str,
+    values: impl IntoIterator<Item = &'a f64>,
+) -> Result<(), GraphError> {
+    values.into_iter().try_for_each(|v| finite_number(node, parameter, *v).map(|_| ()))
+}
+
+/// The node's named value, refused unless finite, then unless positive.
+fn finite_positive(
+    node: NodeId,
+    number: Numbers<'_>,
+    named: (&'static str, Value),
+) -> Result<f64, GraphError> {
+    let [value] = finite(node, number, [named])?;
     if value <= 0.0 {
-        return Err(invalid(Requirement::Positive));
+        return Err(GraphError::InvalidParameter {
+            node,
+            parameter: named.0,
+            requirement: Requirement::Positive,
+        });
+    }
+    Ok(value)
+}
+
+/// A declared Lipschitz constant, refused below one: no distance changes more slowly.
+fn at_least_one_lipschitz(node: NodeId, lipschitz: f64) -> Result<(), GraphError> {
+    if lipschitz < 1.0 {
+        return Err(GraphError::InvalidParameter {
+            node,
+            parameter: "lipschitz",
+            requirement: Requirement::AtLeastOne,
+        });
     }
     Ok(())
 }
@@ -1200,9 +1228,7 @@ fn finite_positive(node: NodeId, parameter: &'static str, value: f64) -> Result<
 pub(crate) fn copies(node: NodeId, count: f64) -> Result<u32, GraphError> {
     let invalid =
         |requirement| GraphError::InvalidParameter { node, parameter: "count", requirement };
-    if !count.is_finite() {
-        return Err(invalid(Requirement::Finite));
-    }
+    finite_number(node, "count", count)?;
     if count < 1.0 {
         return Err(invalid(Requirement::Positive));
     }

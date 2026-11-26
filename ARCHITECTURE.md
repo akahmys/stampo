@@ -296,7 +296,8 @@ so that its hash is stable (ADR-0014). The serialized graph is input stampino di
   and every node is checked as `Graph::add` checks it. A serialization need not be
   canonical to be read; written again, it is.
 - Reading is bounded by `ReadLimits` (`read` takes the default: 16 MiB, 100 000 nodes,
-  100 000 vertices a profile, 10 000 copies a pattern, 256 control points a curve, its
+  100 000 entries a list of numbers, a profile's vertices or a curve's or a law's knots,
+  points, weights or values, 10 000 copies a pattern, 256 control points a curve, its
   nearest point searched over all its spans; `read_with` takes the caller's): the
   bytes are refused before they are parsed, and the rest before a node is built, each by
   `GraphError::OverLimit` naming the limit.

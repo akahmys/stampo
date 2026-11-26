@@ -5,6 +5,7 @@
 use crate::error::{GraphError, InterpolationError, Requirement};
 use crate::graph::NodeId;
 use crate::interpolate::{Spline, spline};
+use crate::node::finite_all;
 
 /// The highest degree a curve or a law may have: evaluating a point blends the degree
 /// squared, so an untrusted degree is bounded before any point is found (TESTING.md T10).
@@ -201,14 +202,7 @@ impl Curve {
 
     pub(crate) fn check(&self, node: NodeId) -> Result<(), GraphError> {
         check_spline(node, self.degree, &self.knots, self.points.len(), &self.weights)?;
-        if !self.points.iter().flatten().all(|c| c.is_finite()) {
-            return Err(GraphError::InvalidParameter {
-                node,
-                parameter: "points",
-                requirement: Requirement::Finite,
-            });
-        }
-        Ok(())
+        finite_all(node, "points", self.points.iter().flatten())
     }
 }
 
@@ -243,11 +237,8 @@ pub(crate) fn check_spline(
             return Err(GraphError::Mismatch { node, what, found, expected });
         }
     }
-    for (parameter, values) in [("knots", knots), ("weights", weights)] {
-        if !values.iter().all(|v| v.is_finite()) {
-            return Err(invalid(parameter, Requirement::Finite));
-        }
-    }
+    finite_all(node, "knots", knots)?;
+    finite_all(node, "weights", weights)?;
     if !weights.iter().all(|w| *w > 0.0) {
         return Err(invalid("weights", Requirement::Positive));
     }

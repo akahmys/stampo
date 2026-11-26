@@ -54,6 +54,11 @@ stopped past 60 s or 4 GB: the probe runner had timed itself (2026-11-18); its c
   transforms over 1000 cylinders wrote a STEP of 0.93 GB holding 3.16 GB, about 100 GB at
   the reader's limits, where the golden parts' longest name is 57 bytes; a chain of
   100 000 is refused in 0.17 s (`xtask boundary n1`).
+- The reader's limit on one list of numbers, a profile's vertices and a curve's or a law's
+  knots, points, weights or values, 100 000 entries: named `ReadLimits::profile_vertices`
+  and `Limit::ProfileVertices` though it held every list, it was renamed `list_entries`
+  and `ListEntries` (R8d, 2026-11-26), and a test holds a curve's lists and a law's to
+  it, which none had.
 
 **Errors no input reaches** (the whole review's register, 2026-11-22, the owner approving
 that such an error is kept and named rather than removed): `EvalError::UnsupportedTile`,

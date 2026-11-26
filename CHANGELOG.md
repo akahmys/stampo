@@ -6,6 +6,15 @@ they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
 ## Unreleased
 
+A reader's limit on a list's length is named for what it bounds: `ReadLimits::profile_vertices`
+is `ReadLimits::list_entries` and `Limit::ProfileVertices` is `Limit::ListEntries`, holding
+a profile's vertices and a curve's or a law's knots, points, weights and values to 100 000
+as before. A transform's value not finite is refused naming its part, `scale`, `mirror`,
+`axis`, `angle` or `translation`, where every one was named `transform`; and within its
+axis, its mirror's normal or its translation, a component naming an unknown scalar is
+reported before an earlier component not finite, as a linear pattern's step already was.
+Every other refusal is the same.
+
 A node's operands are one list, each with the kind it must make (ADR-0012, amended
 2026-11-25): `Node::operand_kind` is removed. `Node::operands` keeps its order, and
 `Graph::add` refuses the same operands as before.

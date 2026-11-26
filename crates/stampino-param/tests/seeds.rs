@@ -79,7 +79,7 @@ fn the_documented_limits_hold_their_values() {
     let limits = ReadLimits::DEFAULT;
     assert_eq!(limits.bytes, 16 << 20, "§4.4: 16 MiB");
     assert_eq!(limits.nodes, 100_000, "§4.4: 100 000 nodes");
-    assert_eq!(limits.profile_vertices, 100_000, "§4.4: 100 000 vertices a profile");
+    assert_eq!(limits.list_entries, 100_000, "§4.4: 100 000 entries a list");
     assert_eq!(limits.pattern_copies, 10_000, "§4.4: 10 000 copies a pattern");
     assert_eq!(limits.curve_points, 256, "§4.4: 256 control points a curve");
     assert_eq!(MAX_POINTS, 256, "§4.1: at most 256 points through");

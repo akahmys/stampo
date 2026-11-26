@@ -223,11 +223,16 @@ from the unit is open: a spike first.
   less a box across its teeth is counted 60 faces and built with 78, so the second
   count stays, and a test of 1024 such copies holds it, which none did. The eighteen
   fixtures' digests are unchanged.
-- **`stampino-param`:**
-  - a value's finiteness is checked per struct in five ways (`node.rs`);
-  - `lipschitz ≥ 1` is checked twice;
-  - `canonical.rs` `within` 139–182 holds a curve's and a law's knots to
-    `Limit::ProfileVertices`, a limit named for a polygon's vertices.
+- **Done (R8d, 2026-11-26):** `stampino-param`'s checks. Every number a node holds, and
+  every list of them, is checked finite by one `node::finite_number`, by name through
+  `finite`, in a list through `finite_all`: `git grep -nE "is_finite\(\)"` over
+  `crates/stampino-param/src/` found 9 lines in `node.rs` and 19 in the crate at d2c1ff4,
+  and leaves one checking a node; those of `expr.rs`, `interpolate.rs` and `law.rs`'s
+  interpolation check other inputs. A Transform names its part not finite. `lipschitz ≥
+  1` is checked by one `at_least_one_lipschitz` (`git grep -n "lipschitz < 1.0"`: 2, now
+  1). A reader's limit on a list, which held every list of a curve and a law already, is
+  named for them, `ListEntries` (ADR-0043), a test holding those lists to it. The breaks found that no test held a
+  curve's points finite; `tests/finite.rs` holds every value and every list.
 
 **Check:** the bits unchanged.
 

@@ -71,8 +71,9 @@ pub struct ReadLimits {
     pub bytes: usize,
     /// The most nodes.
     pub nodes: usize,
-    /// The most vertices in one profile.
-    pub profile_vertices: usize,
+    /// The most entries in one list of numbers: a profile's vertices, a curve's or a law's
+    /// knots, control points or weights, a law's values.
+    pub list_entries: usize,
     /// The most copies in one circular or linear pattern.
     pub pattern_copies: u32,
     /// The most control points in one curve: the nearest point of a curve profile is
@@ -81,12 +82,12 @@ pub struct ReadLimits {
 }
 
 impl ReadLimits {
-    /// What [`read`] takes: 16 MiB, 100 000 nodes, 100 000 vertices a profile, 10 000
+    /// What [`read`] takes: 16 MiB, 100 000 nodes, 100 000 entries a list, 10 000
     /// copies a pattern, 256 control points a curve.
     pub const DEFAULT: Self = Self {
         bytes: 16 << 20,
         nodes: 100_000,
-        profile_vertices: 100_000,
+        list_entries: 100_000,
         pattern_copies: 10_000,
         curve_points: 256,
     };
@@ -143,20 +144,20 @@ fn within(document: &Document, limits: &ReadLimits) -> Result<(), GraphError> {
             Entry::Extrusion { profile: ProfileEntry::Polygon(profile), .. }
             | Entry::Scroll { profile: ProfileEntry::Polygon(profile), .. }
             | Entry::Revolution { profile: ProfileEntry::Polygon(profile) } => {
-                over(Limit::ProfileVertices, profile.len(), limits.profile_vertices)?;
+                over(Limit::ListEntries, profile.len(), limits.list_entries)?;
             }
             Entry::Extrusion { profile: ProfileEntry::Curve(_), .. }
             | Entry::Scroll { profile: ProfileEntry::Curve(_), .. }
             | Entry::Revolution { profile: ProfileEntry::Curve(_) } => {}
             Entry::Curve { knots, points, weights, .. } => {
                 for count in [knots.len(), points.len(), weights.len()] {
-                    over(Limit::ProfileVertices, count, limits.profile_vertices)?;
+                    over(Limit::ListEntries, count, limits.list_entries)?;
                 }
                 over(Limit::CurvePoints, points.len(), limits.curve_points)?;
             }
             Entry::Law { knots, values, weights, .. } => {
                 for count in [knots.len(), values.len(), weights.len()] {
-                    over(Limit::ProfileVertices, count, limits.profile_vertices)?;
+                    over(Limit::ListEntries, count, limits.list_entries)?;
                 }
             }
             Entry::Cylinder { .. }
@@ -775,6 +776,7 @@ mod tests {
     use crate::error::Requirement;
     use crate::graph::Graph;
     use crate::graph::NodeId;
+    use crate::law::Law;
     use crate::node::{
         CircularPattern, Cylinder, Extrusion, LinearPattern, Node, Revolution, Union,
     };
@@ -979,7 +981,7 @@ mod tests {
         let at = ReadLimits {
             bytes: bytes.len(),
             nodes: 3,
-            profile_vertices: 4,
+            list_entries: 4,
             pattern_copies: 7,
             curve_points: 0,
         };
@@ -987,7 +989,7 @@ mod tests {
         let cases = [
             (ReadLimits { bytes: bytes.len() - 1, ..at }, Limit::Bytes, size, size - 1),
             (ReadLimits { nodes: 2, ..at }, Limit::Nodes, 3, 2),
-            (ReadLimits { profile_vertices: 3, ..at }, Limit::ProfileVertices, 4, 3),
+            (ReadLimits { list_entries: 3, ..at }, Limit::ListEntries, 4, 3),
             (ReadLimits { pattern_copies: 6, ..at }, Limit::PatternCopies, 7, 6),
         ];
         for (limits, limit, found, most) in cases {
@@ -1018,6 +1020,34 @@ mod tests {
         let refused = read(&curve(256)?).err();
         let over = GraphError::OverLimit { limit: Limit::CurvePoints, found: 257, most: 256 };
         assert_eq!(refused, Some(over));
+        Ok(())
+    }
+
+    /// A curve's and a law's lists are held to the limit a profile's vertices are, each read
+    /// at its longest list's length and refused at one less.
+    #[test]
+    fn a_curve_s_and_a_law_s_lists_are_held_to_the_list_limit() -> Result<(), GraphError> {
+        let square = vec![[1.0, 0.0], [2.0, 0.0], [2.0, 1.0], [1.0, 1.0], [1.0, 0.0]];
+        let curve = crate::curve::Curve::polyline(square);
+        let law = Law::linear(1.0, 2.0);
+        let longest = [
+            curve.knots().len().max(curve.points().len()),
+            law.knots().len().max(law.values().len()),
+        ];
+        let nodes = [("a curve's lists", Node::Curve(curve)), ("a law's lists", Node::Law(law))];
+        for ((what, node), longest) in nodes.into_iter().zip(longest) {
+            let mut graph = Graph::new(Unit::Millimetre);
+            let root = graph.add(node)?;
+            let bytes = canonical(&graph, root)?;
+            let at = ReadLimits { list_entries: longest, ..ReadLimits::DEFAULT };
+            read_with(&bytes, &at)?;
+            let found = u64::try_from(longest).unwrap_or(u64::MAX);
+            assert_eq!(
+                read_with(&bytes, &ReadLimits { list_entries: longest - 1, ..at }).err(),
+                Some(GraphError::OverLimit { limit: Limit::ListEntries, found, most: found - 1 }),
+                "{what} at {longest}",
+            );
+        }
         Ok(())
     }
 

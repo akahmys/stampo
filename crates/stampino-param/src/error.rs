@@ -45,8 +45,9 @@ pub enum Limit {
     Bytes,
     /// The nodes.
     Nodes,
-    /// The vertices of one profile.
-    ProfileVertices,
+    /// The entries of one list of numbers: a profile's vertices, a curve's or a law's knots,
+    /// control points or weights, a law's values.
+    ListEntries,
     /// The copies of one circular or linear pattern.
     PatternCopies,
     /// The control points of one curve.

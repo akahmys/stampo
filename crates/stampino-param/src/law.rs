@@ -3,9 +3,10 @@
 //! a value for each control point and their weights.
 
 use crate::curve::check_spline;
-use crate::error::{GraphError, InterpolationError, Requirement};
+use crate::error::{GraphError, InterpolationError};
 use crate::graph::NodeId;
 use crate::interpolate::{Spline, spline};
+use crate::node::finite_all;
 
 /// A scalar NURBS of its parameter, which runs from its first knot to its last.
 #[derive(Debug, Clone, PartialEq)]
@@ -89,13 +90,6 @@ impl Law {
 
     pub(crate) fn check(&self, node: NodeId) -> Result<(), GraphError> {
         check_spline(node, self.degree, &self.knots, self.values.len(), &self.weights)?;
-        if !self.values.iter().all(|v| v.is_finite()) {
-            return Err(GraphError::InvalidParameter {
-                node,
-                parameter: "values",
-                requirement: Requirement::Finite,
-            });
-        }
-        Ok(())
+        finite_all(node, "values", &self.values)
     }
 }
