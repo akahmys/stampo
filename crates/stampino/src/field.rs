@@ -8,6 +8,7 @@ use stampino_param::{Curve, Graph, Kind, Law, Node, NodeId, Profile, Shape, Thic
 use crate::error::EvalError;
 use crate::scalar::Dual;
 use crate::surface::Ruled;
+use crate::vector::{dot, sub};
 use crate::{Scalar, curve, law, path, scroll, sdf, tpms};
 
 /// A shape's field in its own frame, unturned: the one both rasterizing and evaluating at a
@@ -55,7 +56,7 @@ impl Thickened<'_> {
             (_, t) if t >= 1.0 => 5,
             (s, t) => {
                 let n = self.surface.normal(s, t)?;
-                let side: f64 = (0..3).map(|i| (p[i] - near.point[i]) * n[i]).sum();
+                let side = dot(sub(p, near.point), n);
                 if side >= 0.0 { 0 } else { 1 }
             }
         };

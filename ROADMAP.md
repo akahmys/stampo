@@ -9,11 +9,16 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the rework's R2a (2026-11-26, the owner's plan): de Boor's rows on the
-  stack. A point, a tangent and a law's value allocate nothing; allocation fell from 66%
-  to 2.7% of M1's impeller's Hermite data's samples in release. A curve and a law of the
-  highest degree are evaluated by a test, one degree more refused as `InvalidCurve`.
-  Next, the retrospective (5 units), then R2b.
+- **Done**: the retrospective after R2a (2026-11-26), on the five units from R8a to R2a,
+  the owner taking both proposals: `claude_guard.py` refuses `sed -i` and `perl -i` on any
+  path, 33 in-place edits of the repository's files having broken the owner's agreement
+  since 2026-11-20 (ADR-0039 D2); a plan's profile is taken in the build its claim is
+  about, the register's dev-only cost having stood for release's (ADR-0042). brodo's record
+  was set against its tags, remote `HEAD` and crates.io (v1.4.0, `HEAD` `a67dd36`): nothing
+  stampino calls changed. The refactoring gave `stampino-param` one
+  `GraphError::invalid` for its 12 hand-written `InvalidParameter`s, and took 7 lines of
+  vector arithmetic R8a's search missed through `stampino::vector`; no behaviour changed,
+  the tests unchanged. Next, R2b, its plan first.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -66,7 +71,7 @@ History is in git.
   `layers.rs`'s sources grid matched by Morton order unneeded: they do, done (2026-11-24,
   ADR-0026).
   The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-11-25 again, its tags, remote `HEAD` and crates.io): 1.4.0 from
+- **brodo** (checked 2026-11-26 again, its tags, remote `HEAD` and crates.io): 1.4.0 from
   crates.io (published 2026-11-18, the latest, none yanked), `brodo = "1"`, Cargo.lock
   holding it, raised from 1.2.0 at the owner's word (2026-11-18); its tag v1.4.0, commit
   `f0a9c44`, the crate's `src` the tag's `crates/brodo/src` (`diff -r`). Its remote `HEAD`,
@@ -75,7 +80,10 @@ History is in git.
   stampino. Its remote `HEAD` since, `9dd0cdc` (2026-11-21), unreleased: a node's child
   found by a table of counts, random access in less than half its time and an upper node
   1 KiB larger (issue 19), which a release would bring to stampino's lookups unadapted;
-  colino's signs found for the band's leaves alone (issue 18); two records.
+  colino's signs found for the band's leaves alone (issue 18); two records. Its remote
+  `HEAD` since, `a67dd36` (2026-11-26), unreleased: `gather` and `gather_wide` copying a
+  leaf's rows as runs (issue 21) and colino's signs, walks and candidates repeating less
+  work (issue 22), neither called by stampino (`git grep` over `crates/*/src`).
   1.1.0 to 1.4.0 add without breaking, no format version changing (their CHANGELOG).
   Reached by what stampino calls, its tests passing unchanged: `cache.rs`'s writing put
   in one function for `cache::Writer`, and `topology.rs`'s remap rebuilt for
@@ -125,7 +133,7 @@ History is in git.
   - A shell's wall thinner than the voxel may vanish: the gyroid hollowed to 0.1 at a voxel
     of 0.5 has no crossing, and nothing says so (2026-11-23, Q26).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 

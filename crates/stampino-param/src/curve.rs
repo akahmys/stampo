@@ -217,10 +217,8 @@ pub(crate) fn check_spline(
     count: usize,
     weights: &[f64],
 ) -> Result<(), GraphError> {
-    let invalid =
-        |parameter, requirement| GraphError::InvalidParameter { node, parameter, requirement };
     if degree == 0 {
-        return Err(invalid("degree", Requirement::Positive));
+        return Err(GraphError::invalid(node, "degree", Requirement::Positive));
     }
     if degree > MAX_DEGREE {
         return Err(GraphError::DegreeTooHigh { node, degree, most: MAX_DEGREE });
@@ -240,7 +238,7 @@ pub(crate) fn check_spline(
     finite_all(node, "knots", knots)?;
     finite_all(node, "weights", weights)?;
     if !weights.iter().all(|w| *w > 0.0) {
-        return Err(invalid("weights", Requirement::Positive));
+        return Err(GraphError::invalid(node, "weights", Requirement::Positive));
     }
     if let Some(at) = knots.windows(2).position(|pair| matches!(pair, [a, b] if b < a)) {
         return Err(GraphError::DecreasingKnots { node, at: at + 1 });

@@ -31,7 +31,7 @@ use crate::raster::Bounds;
 use crate::scalar::Dual;
 use crate::settings::Settings;
 use crate::transform::Rotation;
-use crate::vector::{SQRT_3, sub};
+use crate::vector::{SQRT_3, sub, unit};
 
 /// √3, by which g is scaled below f's change: the largest |∇f|/k sampled over a period on
 /// all three surfaces (`spikes/q10-tpms`), a bound on Schwarz P alone. It sets no region's
@@ -171,11 +171,7 @@ impl SheetField {
         let value = d - 0.5 * self.sheet.thickness;
         let local = self.rotation.invert(p);
         let found = foot.and_then(|q| self.sheet.foot(local, self.rotation.invert(q)));
-        let gradient = found.map_or([f64::NAN; 3], |x| {
-            let away = sub(local, x);
-            let length = away.iter().map(|c| c * c).sum::<f64>().sqrt();
-            self.rotation.apply(away.map(|c| c / length))
-        });
+        let gradient = found.map_or([f64::NAN; 3], |x| self.rotation.apply(unit(sub(local, x))));
         Dual { value, gradient }
     }
 

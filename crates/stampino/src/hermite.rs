@@ -29,7 +29,7 @@ use crate::reach::Walk;
 use crate::scalar::Scalar;
 use crate::settings::Settings;
 use crate::shell::Hollow;
-use crate::vector::sub;
+use crate::vector::{length, sub};
 
 /// Hermite data asked for: the root's field at any point, and the bisection's steps.
 pub(crate) struct Asked<'g> {
@@ -443,7 +443,7 @@ fn differences(
 /// points from the inside end of an edge along `axis` to the outside end: along the axis
 /// where the lower end is inside, against it where outside.
 fn unit_along(g: [f64; 3], axis: usize, inside: bool) -> Option<[f32; 3]> {
-    let length = g.iter().map(|c| c * c).sum::<f64>().sqrt();
+    let length = length(g);
     // A NaN length fails the comparison, so is refused too.
     ((length - 1.0).abs() <= NORMAL_TOLERANCE).then_some(())?;
     pointing(g, axis, inside)
@@ -453,7 +453,7 @@ fn unit_along(g: [f64; 3], axis: usize, inside: bool) -> Option<[f32; 3]> {
 /// numerical field's gradient, which changes faster than the distance, so is longer than 1
 /// (ADR-0028).
 fn pointing(g: [f64; 3], axis: usize, inside: bool) -> Option<[f32; 3]> {
-    let length = g.iter().map(|c| c * c).sum::<f64>().sqrt();
+    let length = length(g);
     (length.is_finite() && length > 0.0).then_some(())?;
     let along = g.get(axis).copied()?;
     if (inside && along < 0.0) || (!inside && along > 0.0) {

@@ -11,7 +11,7 @@ use stampino_param::{Graph, Kind, Node, NodeId};
 use crate::curve::{Search, Side, minimum_by_slope};
 use crate::error::EvalError;
 use crate::path::Path;
-use crate::vector::{self, blend, cross, sub};
+use crate::vector::{self, blend, cross, dot, sub};
 
 /// The ruled surface between two paths.
 #[derive(Debug, Clone)]
@@ -130,10 +130,11 @@ impl<'a> Ruled<'a> {
 /// squared distance from `p`.
 fn foot(p: [f64; 3], a: [f64; 3], b: [f64; 3]) -> (f64, [f64; 3], f64) {
     let d = sub(b, a);
-    let length = d.iter().map(|c| c * c).sum::<f64>();
-    let along: f64 = (0..3).map(|i| (p[i] - a[i]) * d[i]).sum();
+    let length = dot(d, d);
+    let along = dot(sub(p, a), d);
     let s = if length > 0.0 { (along / length).clamp(0.0, 1.0) } else { 0.0 };
     let point = vector::along(a, d, s);
-    let squared = (0..3).map(|i| (p[i] - point[i]).powi(2)).sum();
+    let off = sub(p, point);
+    let squared = dot(off, off);
     (s, point, squared)
 }

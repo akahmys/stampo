@@ -309,6 +309,17 @@ pub enum GraphError {
     Full,
 }
 
+impl GraphError {
+    /// [`GraphError::InvalidParameter`]: `node`'s `parameter` fails `requirement`.
+    pub(crate) const fn invalid(
+        node: NodeId,
+        parameter: &'static str,
+        requirement: Requirement,
+    ) -> Self {
+        Self::InvalidParameter { node, parameter, requirement }
+    }
+}
+
 /// Why points are not interpolated (ADR-0037).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum InterpolationError {
