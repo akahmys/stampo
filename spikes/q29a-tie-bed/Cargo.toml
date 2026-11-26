@@ -1,0 +1,32 @@
+[package]
+name = "q29a-tie-bed"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
+# Q29a's test bed: CAD-like fixtures holding ties of the joins, at placements on the
+# lattice and off it, each output path set against references written apart from the code
+# (REPORT.md). Built against HEAD's crates as they are; nothing from outside the
+# repository but what the workspace already takes.
+[workspace]
+
+[dependencies]
+stampino = { path = "../../crates/stampino" }
+stampino-param = { path = "../../crates/stampino-param" }
+stampino-brep = { path = "../../crates/stampino-brep" }
+brodo = "1"
+serde_json = "=1.0.151"
+
+# The workspace's own profiles (docs/templates/spike.md item 4).
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev.package.stampino]
+opt-level = 1
+
+[profile.dev.package.stampino-param]
+opt-level = 1
+
+[profile.dev.package.stampino-brep]
+opt-level = 1

@@ -9,18 +9,17 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q29's first spike, `spikes/q29-lattice-position` (2026-11-27, the owner's
-  plan), withdrawn. Measuring R2c found M3's bracket refusing its Hermite data at a voxel
-  of 0.5, since 0.5.0 at least, where its plate's top and the faces set on it meet on the
-  lattice. The spike moved the lattice by θ voxels alike along each axis: at θ 0, 7 of
-  its 42 runs refuse Hermite data and 5 give wrong signs, the SDF's or Hermite data's,
-  none refused or wrong at 2^-10, 0.618… or 0.118…. Its rule chose nothing: the tests
-  taken back onto the lattice fail at every θ, and at θ 0 too, their fixtures moved alike
-  along each axis, which leaves a plane x − y = c where it was, and moved unlike; their
-  bounds hold at the placement they were measured at. Moving the samples avoids a tie of
-  the joins and defines nothing there: the question restated (§3), the owner deciding.
-  Next, Q29's spike, its plan first; then R2c, Clenshaw's sums and the rows' zeroing
-  (the owner, 2026-11-26).
+- **Done**: Q29a, a test bed of where operands meet, `spikes/q29a-tie-bed` (2026-11-27,
+  the owner's plan, a named mesh's groups against R's not done): eight CAD-like fixtures,
+  each at ten placements on the lattice and off it, every path that reads the field set
+  against references written apart (a closed set, the same solid with no meeting faces, a
+  plane face's normal). Two problems: I, φ zero off the solid's boundary where operands
+  touch or a cut is flush, wrong only where a sample meets it, the SDF's and Hermite
+  data's signs, a skin, Hermite data refused, on six fixtures; II, φ no distance where
+  operands meet, at any placement and with no tie: an inward offset by 0.5 parts two boxes
+  overlapping by up to 0.6, an outward one lids a flush cut, a shell differs. No normal
+  checked is wrong. Two references were mended while it ran. The owner parted II off as
+  Q30. Next, Q29b on I, its plan first; then Q30; then R2c (the owner, 2026-11-26).
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -139,6 +138,10 @@ History is in git.
     Hermite data (`NoNormal`) at 7 of 14 voxels, holds a surface inside its SDF at 4 and
     gives wrong Hermite signs silently at 1 (`spikes/q29-lattice-position`). The tests
     keep their fixtures off the lattice (ADR-0042), and pass at that placement alone. Q29.
+  - Where operands meet, φ is no distance, since 0.4.0 at least: an inward offset by 0.5,
+    under the band, parts two boxes overlapping by up to 0.6 at any placement, an outward
+    one lids a flush cut, and a shell, an opening and a closing differ from the same solid
+    made whole (`spikes/q29a-tie-bed`). ADR-0032 measured no union whose operands met. Q30.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - Q29: claims.md held `NoNormal` reached by no input known; ADR-0042 had recorded a
     fixture reaching it (2026-11-25), and M3's bracket at 0.5 does.
@@ -146,7 +149,9 @@ History is in git.
     measured at and fail at others: a bound of one placement, not a bound.
   - Q29: a move alike along each axis was taken for any placement, and measured again
     by moves unlike.
-- **Units since the last retrospective**: 2 (at most 5)
+  - Q29a: two references were mended after running, a mesh's skin and a plane face's
+    test, each having taken a correct output for an error; measured again.
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
@@ -352,7 +357,8 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q22 | Which of a closed mesh by the divergence theorem and voxels' occupancy gives mass properties from the SDF within M5's bounds, and at what order of convergence? | the closed mesh of `surface_nets` | a spike before M5's mass properties |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
-| Q29 | At a tie of the joins, where the field is not smooth (two operands' faces meeting, an edge of an operand, two faces of a shape as near), how are a sample's sign and a crossing's face and normal defined, so that Hermite data and the SDF are right at any placement, and how is a test shown to hold at any placement? | the face a crossing's edge leaves the solid by, its one-sided limit along the edge, and a sign by the solid's interior; tests at several placements moved unlike along the axes (the owner, 2026-11-27, restating it) | a spike, its plan first; the first, moving the lattice, withdrawn (`spikes/q29-lattice-position`) |
+| Q29 | Where φ is zero off the solid's boundary (operands touching on a face, a cut flush with one) or a tie of the joins is not smooth, how are a sample's sign and a crossing's face and normal defined, so that the SDF's mesh and Hermite data are right at any placement, and how is a test shown to hold at any placement? | the solid a regularized set; a sign by a fixed direction's perturbation (Simulation of Simplicity), a crossing's face by its one-sided limit along the edge (Danskin's theorem); tests on `spikes/q29a-tie-bed`'s fixtures at placements on and off the lattice | Q29b, a spike set against `spikes/q29a-tie-bed`, its plan first; the first, moving the lattice, withdrawn (`spikes/q29-lattice-position`) |
+| Q30 | Where operands meet, φ is no distance (a union's inside, a difference's outside): which paths take it for one (an offset under the band, an opening and a closing, a shell, thin walls), and how is a distance found there? | none yet: ADR-0032 keeps φ within the band, measured on no union whose operands met; a distance from the zero set's mesh needs Q29's mesh right first (the owner, 2026-11-27, parting it from Q29) | a spike after Q29b, set against `spikes/q29a-tie-bed` |
 
 ## 4. Administrative items still open
 

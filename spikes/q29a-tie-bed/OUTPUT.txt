@@ -1,0 +1,505 @@
+## run.sh f07f94c 2026-11-27
+## every fixture at each voxel and placement, then the B-reps, then totals
+stack h 0.250000 on: R offset in 576, R opening 136, hermite normals checked 1290, hermite sign 225, seam offset in outside 1; faces_at [Some("extrusion#0:top")]
+stack h 0.250000 alike 0.5: M boundary 1538, R offset in 605, R opening 325, R sdf sign 225, R shell sign 630, hermite normals checked 1536, sdf sign 225, sdf skin 392, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+stack h 0.250000 alike 0.25 (control): R offset in 576, R opening 228, hermite normals checked 1536, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+stack h 0.250000 alike 0.6180339887498949 (control): R offset in 576, R opening 225, hermite normals checked 1536, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+stack h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 576, R opening 222, hermite normals checked 1472, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+stack h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 576, R opening 222, hermite normals checked 1472, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+stack h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 576, R opening 211, hermite normals checked 1410, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+stack h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 576, R opening 209, hermite normals checked 1350, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+stack h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 576, R opening 213, hermite normals checked 1410, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+stack h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 576, R opening 176, hermite normals checked 1410, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+stack h 0.500000 on: R offset in 72, R opening 48, hermite normals checked 266, hermite sign 49, seam offset in outside 1; faces_at [Some("extrusion#0:top")]
+stack h 0.500000 alike 0.5: M boundary 386, R offset in 75, R opening 57, R sdf sign 49, R shell sign 74, hermite normals checked 384, sdf sign 49, sdf skin 72, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+stack h 0.500000 alike 0.25 (control): R offset in 72, R opening 43, hermite normals checked 384, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+stack h 0.500000 alike 0.6180339887498949 (control): R offset in 72, R opening 41, hermite normals checked 384, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+stack h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 72, R opening 45, hermite normals checked 352, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+stack h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 72, R opening 36, hermite normals checked 352, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+stack h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 72, R opening 46, hermite normals checked 322, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+stack h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 72, R opening 44, hermite normals checked 294, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+stack h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 72, R opening 43, hermite normals checked 322, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+stack h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 72, R opening 48, hermite normals checked 322, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+stack h 1.000000 on: R offset in 8, R opening 32, hermite normals checked 42, hermite sign 9, seam offset in outside 1; faces_at [Some("extrusion#0:top")]
+stack h 1.000000 alike 0.5: M boundary 98, R offset in 9, R opening 9, R sdf sign 9, R shell sign 4, hermite normals checked 96, sdf sign 9, sdf skin 8, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+stack h 1.000000 alike 0.25 (control): R offset in 9, R opening 18, hermite normals checked 96, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+stack h 1.000000 alike 0.6180339887498949 (control): R offset in 9, R opening 12, hermite normals checked 96, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+stack h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 9, R opening 17, hermite normals checked 80, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+stack h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 9, R opening 16, hermite normals checked 80, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+stack h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 9, R opening 16, hermite normals checked 66, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+stack h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 9, R opening 18, hermite normals checked 54, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+stack h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 9, R opening 15, hermite normals checked 66, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+stack h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 9, R opening 21, hermite normals checked 66, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+edge h 0.250000 on: hermite normals checked 1036, hermite sign 15; faces_at [Some("extrusion#0:side 1")]
+edge h 0.250000 alike 0.5: M boundary 1252, hermite normals checked 1280, sdf sign 15; faces_at [Some("moved by #3/extrusion#0:side 1")]
+edge h 0.250000 alike 0.25 (control): hermite normals checked 1248; faces_at [Some("moved by #3/extrusion#0:side 1")]
+edge h 0.250000 alike 0.6180339887498949 (control): hermite normals checked 1280; faces_at [Some("moved by #3/extrusion#0:side 1")]
+edge h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): hermite normals checked 1184; faces_at [Some("moved by #3/extrusion#0:side 1")]
+edge h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): hermite normals checked 1216; faces_at [Some("moved by #3/extrusion#0:side 1")]
+edge h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): hermite normals checked 1092; faces_at [Some("moved by #3/extrusion#0:side 1")]
+edge h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521) (control): hermite normals checked 1036; faces_at [Some("moved by #3/extrusion#0:side 1")]
+edge h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): hermite normals checked 1092; faces_at [Some("moved by #3/extrusion#0:side 1")]
+edge h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): hermite normals checked 1092; faces_at [Some("moved by #3/extrusion#0:side 1")]
+edge h 0.500000 on: hermite normals checked 204, hermite sign 7; faces_at [Some("extrusion#0:side 1")]
+edge h 0.500000 alike 0.5: M boundary 308, hermite normals checked 320, sdf sign 7; faces_at [Some("moved by #3/extrusion#0:side 1")]
+edge h 0.500000 alike 0.25 (control): hermite normals checked 304; faces_at [Some("moved by #3/extrusion#0:side 1")]
+edge h 0.500000 alike 0.6180339887498949 (control): hermite normals checked 320; faces_at [Some("moved by #3/extrusion#0:side 1")]
+edge h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): hermite normals checked 272; faces_at [Some("moved by #3/extrusion#0:side 1")]
+edge h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): hermite normals checked 288; faces_at [Some("moved by #3/extrusion#0:side 1")]
+edge h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): hermite normals checked 228; faces_at [Some("moved by #3/extrusion#0:side 1")]
+edge h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): hermite normals checked 204; faces_at [Some("moved by #3/extrusion#0:side 1")]
+edge h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): hermite normals checked 228; faces_at [Some("moved by #3/extrusion#0:side 1")]
+edge h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): hermite normals checked 228; faces_at [Some("moved by #3/extrusion#0:side 1")]
+edge h 1.000000 on: hermite normals checked 28, hermite sign 3; faces_at [Some("extrusion#0:side 1")]
+edge h 1.000000 alike 0.5: M boundary 76, hermite normals checked 80, sdf sign 3; faces_at [Some("moved by #3/extrusion#0:side 1")]
+edge h 1.000000 alike 0.25 (control): hermite normals checked 72; faces_at [Some("moved by #3/extrusion#0:side 1")]
+edge h 1.000000 alike 0.6180339887498949 (control): hermite normals checked 80; faces_at [Some("moved by #3/extrusion#0:side 1")]
+edge h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): hermite normals checked 56; faces_at [Some("moved by #3/extrusion#0:side 1")]
+edge h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): hermite normals checked 64; faces_at [Some("moved by #3/extrusion#0:side 1")]
+edge h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): hermite normals checked 36; faces_at [Some("moved by #3/extrusion#0:side 1")]
+edge h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): hermite normals checked 28; faces_at [Some("moved by #3/extrusion#0:side 1")]
+edge h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): hermite normals checked 36; faces_at [Some("moved by #3/extrusion#0:side 1")]
+edge h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): hermite normals checked 36; faces_at [Some("moved by #3/extrusion#0:side 1")]
+flush h 0.250000 on: R closing 36, R offset out 64, hermite refused 1, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("extrusion#0:top")]
+flush h 0.250000 alike 0.5: M boundary 2886, R closing 20, R offset out 75, hermite normals checked 2944, sdf sign 60, sdf skin 8, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:top")]
+flush h 0.250000 alike 0.25 (control): R closing 42, R offset out 64, hermite normals checked 2897, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:top")]
+flush h 0.250000 alike 0.6180339887498949 (control): R closing 58, R offset out 64, hermite normals checked 2944, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:top")]
+flush h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R closing 48, R offset out 64, hermite normals checked 2816, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:top")]
+flush h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R closing 64, R offset out 64, hermite normals checked 2832, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:top")]
+flush h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R closing 47, R offset out 64, hermite normals checked 2708, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:top")]
+flush h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R closing 61, R offset out 64, hermite normals checked 2602, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:top")]
+flush h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R closing 45, R offset out 64, hermite normals checked 2708, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#1:side 1")]
+flush h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): R closing 40, R offset out 64, hermite normals checked 2708, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:top")]
+flush h 0.500000 on: R closing 8, R offset out 8, hermite refused 1, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("extrusion#0:top")]
+flush h 0.500000 alike 0.5: M boundary 710, R offset out 9, hermite normals checked 736, sdf sign 28, sdf skin 4, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:top")]
+flush h 0.500000 alike 0.25 (control): R closing 10, R offset out 8, hermite normals checked 713, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:top")]
+flush h 0.500000 alike 0.6180339887498949 (control): R closing 10, R offset out 8, hermite normals checked 736, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:top")]
+flush h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R closing 11, R offset out 8, hermite normals checked 672, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:top")]
+flush h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R closing 10, R offset out 8, hermite normals checked 680, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:top")]
+flush h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R closing 11, R offset out 8, hermite normals checked 620, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:top")]
+flush h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R closing 10, R offset out 8, hermite normals checked 570, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:top")]
+flush h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R closing 10, R offset out 8, hermite normals checked 620, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:top")]
+flush h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): R closing 12, R offset out 8, hermite normals checked 620, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:top")]
+flush h 1.000000 on: hermite refused 1, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("extrusion#0:top")]
+flush h 1.000000 alike 0.5: M boundary 174, R offset out 1, hermite normals checked 184, sdf sign 12, sdf skin 2, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:top")]
+flush h 1.000000 alike 0.25 (control): R offset out 1, hermite normals checked 173, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:top")]
+flush h 1.000000 alike 0.6180339887498949 (control): R closing 7, R offset out 1, hermite normals checked 184, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:top")]
+flush h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R closing 1, R offset out 1, R shell sign 1, hermite normals checked 152, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:top")]
+flush h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R closing 12, R offset out 1, R shell sign 2, hermite normals checked 156, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#1:side 1")]
+flush h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R closing 1, R offset out 1, R shell sign 1, hermite normals checked 128, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:top")]
+flush h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R closing 3, R offset out 1, hermite normals checked 106, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:top")]
+flush h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset out 1, R shell sign 1, hermite normals checked 128, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:top")]
+flush h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): R closing 1, R offset out 1, hermite normals checked 128, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#1:side 1")]
+coplanar h 0.250000 on: hermite normals checked 870, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("extrusion#0:side 2")]
+coplanar h 0.250000 alike 0.5: M boundary 1026, hermite normals checked 1024, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:side 2")]
+coplanar h 0.250000 alike 0.25 (control): hermite normals checked 1024, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:side 2")]
+coplanar h 0.250000 alike 0.6180339887498949 (control): hermite normals checked 1024, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:side 2")]
+coplanar h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): hermite normals checked 976, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:side 2")]
+coplanar h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): hermite normals checked 976, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:side 2")]
+coplanar h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): hermite normals checked 914, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:side 2")]
+coplanar h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521) (control): hermite normals checked 870, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:side 2")]
+coplanar h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): hermite normals checked 914, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:side 2")]
+coplanar h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): hermite normals checked 914, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:side 2")]
+coplanar h 0.500000 on: hermite normals checked 182, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("extrusion#0:side 2")]
+coplanar h 0.500000 alike 0.5: M boundary 258, hermite normals checked 256, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:side 2")]
+coplanar h 0.500000 alike 0.25 (control): hermite normals checked 256, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:side 2")]
+coplanar h 0.500000 alike 0.6180339887498949 (control): hermite normals checked 256, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:side 2")]
+coplanar h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): hermite normals checked 232, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:side 2")]
+coplanar h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): hermite normals checked 232, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:side 2")]
+coplanar h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): hermite normals checked 202, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:side 2")]
+coplanar h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): hermite normals checked 182, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:side 2")]
+coplanar h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): hermite normals checked 202, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:side 2")]
+coplanar h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): hermite normals checked 202, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:side 2")]
+coplanar h 1.000000 on: hermite normals checked 30, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("extrusion#0:side 2")]
+coplanar h 1.000000 alike 0.5: M boundary 66, hermite normals checked 64, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:side 2")]
+coplanar h 1.000000 alike 0.25 (control): hermite normals checked 64, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:side 2")]
+coplanar h 1.000000 alike 0.6180339887498949 (control): hermite normals checked 64, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:side 2")]
+coplanar h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): hermite normals checked 52, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:side 2")]
+coplanar h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): hermite normals checked 52, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:side 2")]
+coplanar h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): hermite normals checked 38, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:side 2")]
+coplanar h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): hermite normals checked 30, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:side 2")]
+coplanar h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): hermite normals checked 38, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:side 2")]
+coplanar h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): hermite normals checked 38, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:side 2")]
+ring h 0.250000 on: R offset in 320, R opening 248, hermite refused 1, seam offset in outside 1; faces_at [Some("copy 1 of #1/extrusion#0:side 0")]
+ring h 0.250000 alike 0.5: M boundary 1026, R offset in 255, R opening 343, R sdf sign 119, R shell sign 166, hermite normals checked 1024, sdf sign 56, sdf skin 96, seam offset in outside 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 0")]
+ring h 0.250000 alike 0.25 (control): R offset in 320, R opening 364, hermite normals checked 1024, seam offset in outside 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 0")]
+ring h 0.250000 alike 0.6180339887498949 (control): R offset in 320, R opening 355, hermite normals checked 1024, seam offset in outside 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 0")]
+ring h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 320, R opening 346, hermite normals checked 960, seam offset in outside 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 0")]
+ring h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 320, R opening 346, hermite normals checked 976, seam offset in outside 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 0")]
+ring h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 320, R opening 345, hermite normals checked 914, seam offset in outside 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 0")]
+ring h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 320, R opening 347, hermite normals checked 870, seam offset in outside 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 0")]
+ring h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 320, R opening 351, hermite normals checked 914, seam offset in outside 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 0")]
+ring h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 320, R opening 336, hermite normals checked 914, seam offset in outside 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 0")]
+ring h 0.500000 on: R offset in 40, R opening 64, hermite refused 1, seam offset in outside 1; faces_at [Some("copy 1 of #1/extrusion#0:side 0")]
+ring h 0.500000 alike 0.5: M boundary 258, R offset in 21, R opening 63, R sdf sign 24, R shell sign 33, hermite normals checked 256, sdf sign 12, sdf skin 16, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 0")]
+ring h 0.500000 alike 0.25 (control): R offset in 40, R opening 74, hermite normals checked 256, seam offset in outside 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 0")]
+ring h 0.500000 alike 0.6180339887498949 (control): R offset in 40, R opening 63, hermite normals checked 256, seam offset in outside 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 0")]
+ring h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 40, R opening 72, hermite normals checked 224, seam offset in outside 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 0")]
+ring h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 40, R opening 71, hermite normals checked 232, seam offset in outside 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 0")]
+ring h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 40, R opening 71, hermite normals checked 202, seam offset in outside 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 0")]
+ring h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 40, R opening 72, hermite normals checked 182, seam offset in outside 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 0")]
+ring h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 40, R opening 70, hermite normals checked 202, seam offset in outside 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 0")]
+ring h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 40, R opening 72, hermite normals checked 202, seam offset in outside 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 0")]
+ring h 1.000000 on: hermite refused 1, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("copy 1 of #1/extrusion#0:side 0")]
+ring h 1.000000 alike 0.5: M boundary 66, R offset in 5, R opening 5, R sdf sign 4, R shell sign 3, hermite normals checked 64, sdf sign 2, seam offset in outside 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 0")]
+ring h 1.000000 alike 0.25 (control): R offset in 5, R opening 5, hermite normals checked 64, seam offset in outside 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 0")]
+ring h 1.000000 alike 0.6180339887498949 (control): R offset in 5, R opening 5, hermite normals checked 64, seam offset in outside 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 0")]
+ring h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 5, R opening 6, hermite normals checked 48, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 0")]
+ring h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 5, R opening 5, hermite normals checked 52, seam offset in outside 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 0")]
+ring h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 5, R opening 6, hermite normals checked 38, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 0")]
+ring h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 5, R opening 5, hermite normals checked 30, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 0")]
+ring h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R closing 1, R offset in 5, R opening 5, hermite normals checked 38, seam offset in outside 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 0")]
+ring h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 5, R opening 5, hermite normals checked 38, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 0")]
+row h 0.250000 on: R thin walls fewer 4, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("copy 1 of #1/extrusion#0:side 3")]
+row h 0.250000 alike 0.5: M boundary 23, R sdf sign 1, R shell sign 1, hermite normals checked 26, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 3")]
+row h 0.250000 alike 0.25 (control): R thin walls fewer 2, hermite normals checked 26, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 3")]
+row h 0.250000 alike 0.6180339887498949 (control): R thin walls fewer 1, hermite normals checked 26, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 3")]
+row h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R thin walls fewer 2, hermite normals checked 12, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 3")]
+row h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R thin walls fewer 1, hermite normals checked 26, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 3")]
+row h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R thin walls fewer 2, hermite normals checked 10, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 3")]
+row h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521): R thin walls fewer 2, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 0 of #1/extrusion#0:side 1")]
+row h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R thin walls fewer 1, hermite normals checked 22, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 3")]
+row h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): R thin walls fewer 3, hermite normals checked 10, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 3")]
+row h 0.500000 on: seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("copy 1 of #1/extrusion#0:side 3")]
+row h 0.500000 alike 0.5: M boundary 4, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 3")]
+row h 0.500000 alike 0.25 (control): R thin walls fewer 1, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 3")]
+row h 0.500000 alike 0.6180339887498949 (control): seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 3")]
+row h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): hermite normals checked 6, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 3")]
+row h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 3")]
+row h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 3")]
+row h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521): seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 3")]
+row h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 3")]
+row h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 3")]
+row h 1.000000 on: seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("copy 1 of #1/extrusion#0:side 3")]
+row h 1.000000 alike 0.5: M boundary 2, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 3")]
+row h 1.000000 alike 0.25 (control): seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 3")]
+row h 1.000000 alike 0.6180339887498949 (control): seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 3")]
+row h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 0 of #1/extrusion#0:side 1")]
+row h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 3")]
+row h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 3")]
+row h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521): seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 3")]
+row h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 3")]
+row h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #2/copy 1 of #1/extrusion#0:side 3")]
+boss h 0.250000 on: R offset in 208, R opening 60, hermite normals checked 1678, hermite sign 113, seam offset in outside 1; faces_at [Some("extrusion#0:top")]
+boss h 0.250000 alike 0.5: M boundary 1966, R offset in 180, R opening 161, R sdf sign 109, R shell sign 218, hermite normals checked 1896, sdf sign 113, sdf skin 176, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+boss h 0.250000 alike 0.25 (control): R offset in 208, R opening 78, R shell sign 6, hermite normals checked 1895, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+boss h 0.250000 alike 0.6180339887498949 (control): R offset in 196, R opening 56, hermite normals checked 1901, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+boss h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 208, R opening 63, hermite normals checked 1801, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+boss h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 200, R opening 44, hermite normals checked 1833, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+boss h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 204, R opening 59, R shell sign 3, hermite normals checked 1737, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+boss h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 200, R opening 58, hermite normals checked 1676, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+boss h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 200, R opening 68, R shell sign 7, hermite normals checked 1738, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+boss h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 204, R opening 62, R shell sign 5, hermite normals checked 1738, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+boss h 0.500000 on: R offset in 24, R opening 24, hermite normals checked 358, hermite sign 29, seam offset in outside 1; faces_at [Some("extrusion#0:top")]
+boss h 0.500000 alike 0.5: M boundary 502, R offset in 18, R opening 29, R sdf sign 25, R shell sign 34, hermite normals checked 472, sdf sign 29, sdf skin 32, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+boss h 0.500000 alike 0.25 (control): R offset in 26, R opening 17, R shell sign 4, hermite normals checked 467, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+boss h 0.500000 alike 0.6180339887498949 (control): R offset in 22, R opening 5, hermite normals checked 472, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+boss h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 26, R opening 15, hermite normals checked 421, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+boss h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 28, R opening 9, hermite normals checked 437, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+boss h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 26, R opening 14, R shell sign 1, hermite normals checked 391, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+boss h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 26, R opening 15, hermite normals checked 362, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+boss h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 24, R opening 15, R shell sign 2, hermite normals checked 389, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+boss h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 26, R opening 13, hermite normals checked 390, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+boss h 1.000000 on: R offset in 4, R opening 4, hermite normals checked 66, hermite sign 9, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("extrusion#0:top")]
+boss h 1.000000 alike 0.5: M boundary 122, R offset in 1, R opening 9, R sdf sign 9, R shell sign 8, hermite normals checked 112, sdf sign 9, sdf skin 8, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #3/extrusion#0:top")]
+boss h 1.000000 alike 0.25 (control): R offset in 3, R opening 8, hermite normals checked 113, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+boss h 1.000000 alike 0.6180339887498949 (control): R offset in 3, R opening 10, hermite normals checked 112, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+boss h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 3, hermite normals checked 89, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+boss h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 3, R opening 12, hermite normals checked 99, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+boss h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 3, hermite normals checked 76, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+boss h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 4, R opening 12, hermite normals checked 65, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+boss h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 3, R opening 8, hermite normals checked 76, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+boss h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 2, R opening 13, hermite normals checked 76, seam offset in outside 1; faces_at [Some("moved by #3/extrusion#0:top")]
+m3 h 0.250000 on: R offset in 21368, R opening 1084, hermite refused 1, seam offset in outside 1; faces_at [Some("extrusion#0:top"), Some("moved by #4/extrusion#2:side 0")]
+m3 h 0.250000 alike 0.5: M boundary 106374, R offset in 21294, R opening 7575, R sdf sign 6250, R shell sign 31099, hermite normals checked 105584, sdf sign 6356, sdf skin 12768, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.250000 alike 0.25 (control): R offset in 21076, R opening 1487, R shell sign 133, hermite normals checked 105434, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.250000 alike 0.6180339887498949 (control): R offset in 21522, R opening 916, hermite normals checked 105510, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 21414, R opening 1130, R shell sign 6, hermite normals checked 104722, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 21658, R opening 878, R shell sign 18, hermite normals checked 104846, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 21338, R opening 1134, R shell sign 53, hermite normals checked 104424, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 21484, R opening 1027, hermite normals checked 103726, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 21140, R opening 1239, R shell sign 138, hermite normals checked 104249, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 21262, R opening 1173, R shell sign 30, hermite normals checked 104518, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.300000 on: R offset in 14760, R opening 956, hermite refused 1, seam offset in outside 1; faces_at [Some("extrusion#0:top"), Some("moved by #4/extrusion#2:side 0")]
+m3 h 0.300000 alike 0.5: M boundary 52483, R offset in 11049, R opening 334, R sdf sign 3548, R shell sign 22821, hermite normals checked 72416, sdf sign 3543, sdf skin 8830, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.300000 alike 0.25 (control): R offset in 11206, R opening 1254, R shell sign 96, hermite normals checked 72923, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.300000 alike 0.6180339887498949 (control): R offset in 10945, R opening 385, hermite normals checked 73004, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.300000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 14841, R opening 921, R shell sign 6, hermite normals checked 72373, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.300000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 11120, R opening 322, R shell sign 8, hermite normals checked 72959, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.300000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 14737, R opening 954, R shell sign 6, hermite normals checked 72099, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.300000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 10974, R opening 382, hermite normals checked 72105, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.300000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 14541, R opening 1156, R shell sign 92, hermite normals checked 71481, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.300000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 14698, R opening 1095, R shell sign 16, hermite normals checked 71542, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.400000 on: M boundary 29324, R offset in 6264, R opening 168, R sdf sign 2080, R shell sign 8924, hermite normals checked 40470, sdf sign 2076, sdf skin 4696, seam offset in outside 1; faces_at [Some("extrusion#0:top"), Some("moved by #4/extrusion#2:side 0")]
+m3 h 0.400000 alike 0.5: M boundary 6063, R offset in 4214, R opening 384, hermite refused 1, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.400000 alike 0.25 (control): R offset in 4166, R opening 230, hermite normals checked 40564, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.400000 alike 0.6180339887498949 (control): R offset in 4073, R opening 440, R shell sign 12, hermite normals checked 40431, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.400000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 6226, R opening 861, R shell sign 36, hermite normals checked 41060, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.400000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 4206, R opening 322, R shell sign 13, hermite normals checked 40075, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.400000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 6220, R opening 994, R shell sign 30, hermite normals checked 40870, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.400000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 6354, R opening 647, R shell sign 42, hermite normals checked 40472, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.400000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 6097, R opening 237, hermite normals checked 40923, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.400000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 6108, R opening 1358, R shell sign 1832, hermite normals checked 40859, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.500000 on: R offset in 2608, R opening 292, hermite refused 1, seam offset in outside 1; faces_at [Some("extrusion#0:top"), Some("moved by #4/extrusion#2:side 0")]
+m3 h 0.500000 alike 0.5: M boundary 26670, R offset in 2604, R opening 1847, R sdf sign 1524, R shell sign 3033, hermite normals checked 26248, sdf sign 1578, sdf skin 3032, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.500000 alike 0.25 (control): R offset in 2632, R opening 307, R shell sign 66, hermite normals checked 26154, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.500000 alike 0.6180339887498949 (control): R offset in 2712, R opening 145, hermite normals checked 26256, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 2672, R opening 213, R shell sign 1, hermite normals checked 25849, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 2792, R opening 145, hermite normals checked 25909, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 2690, R opening 218, R shell sign 18, hermite normals checked 25678, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 2722, R opening 201, hermite normals checked 25354, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 2602, R opening 319, R shell sign 42, hermite normals checked 25603, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 2646, R opening 199, R shell sign 6, hermite normals checked 25656, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.600000 on: R offset in 1864, R opening 232, hermite refused 1, seam offset in outside 1; faces_at [Some("extrusion#0:top"), Some("moved by #4/extrusion#2:side 0")]
+m3 h 0.600000 alike 0.5: M boundary 13257, R offset in 919, R opening 44, R sdf sign 882, R shell sign 2259, hermite normals checked 17972, sdf sign 878, sdf skin 1938, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.600000 alike 0.25 (control): R offset in 1804, R opening 297, R shell sign 16, hermite normals checked 17986, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.600000 alike 0.6180339887498949 (control): R offset in 917, R opening 65, hermite normals checked 18016, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.600000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 1856, R opening 177, hermite normals checked 17661, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.600000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 932, R opening 85, R shell sign 4, hermite normals checked 18210, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.600000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 1866, R opening 186, R shell sign 2, hermite normals checked 17534, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.600000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 1896, R opening 210, hermite normals checked 17517, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.600000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 1782, R opening 242, R shell sign 40, hermite normals checked 17531, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.600000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 1805, R opening 221, R shell sign 2, hermite normals checked 17545, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.750000 on: R offset in 1188, R opening 178, hermite refused 1, seam offset in outside 1; faces_at [Some("extrusion#0:top"), Some("moved by #4/extrusion#2:side 0")]
+m3 h 0.750000 alike 0.5: M boundary 8411, R offset in 585, R opening 1057, R sdf sign 693, R shell sign 1472, hermite normals checked 11284, sdf sign 693, sdf skin 1212, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.750000 alike 0.25 (control): R offset in 604, R opening 273, R shell sign 6, hermite normals checked 11461, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.750000 alike 0.6180339887498949 (control): R offset in 591, R opening 49, hermite normals checked 11522, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.750000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 1191, R opening 150, hermite normals checked 11280, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.750000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 594, R opening 42, hermite normals checked 11500, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.750000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 1195, R opening 149, hermite normals checked 11178, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.750000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 572, R opening 100, hermite normals checked 11128, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.750000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 1159, R opening 206, R shell sign 6, hermite normals checked 10922, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.750000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 1182, R opening 158, hermite normals checked 10952, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.800000 on: M boundary 1960, R offset in 528, R opening 88, hermite normals checked 9922, seam offset in outside 1; faces_at [Some("extrusion#0:top"), Some("moved by #4/extrusion#2:side 0")]
+m3 h 0.800000 alike 0.5: M boundary 525, R offset in 525, R opening 256, R shell sign 24, hermite normals checked 9660, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.800000 alike 0.25: R offset in 1044, R opening 133, hermite refused 1, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.800000 alike 0.6180339887498949 (control): R offset in 525, R opening 354, R shell sign 110, hermite normals checked 9923, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.800000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 522, R opening 57, hermite normals checked 9930, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.800000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 540, R opening 274, R shell sign 75, hermite normals checked 9794, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.800000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 522, R opening 58, hermite normals checked 10015, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.800000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 522, R opening 47, R shell sign 12, hermite normals checked 9882, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.800000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 1024, R opening 134, R shell sign 3, hermite normals checked 10004, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.800000 unlike 5 (0.0852, 0.5804, 0.9995) (control): R offset in 505, R opening 50, hermite normals checked 10058, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.857143 on: M boundary 5808, R offset in 456, R opening 92, R sdf sign 424, R shell sign 1082, hermite normals checked 8778, sdf sign 420, sdf skin 814, seam offset in outside 1; faces_at [Some("extrusion#0:top"), Some("moved by #4/extrusion#2:side 0")]
+m3 h 0.857143 alike 0.5: M boundary 546, R offset in 926, R opening 84, hermite refused 1, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.857143 alike 0.25 (control): R offset in 428, R opening 46, hermite normals checked 8711, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.857143 alike 0.6180339887498949 (control): R offset in 490, R opening 201, R shell sign 6, hermite normals checked 8491, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.857143 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 470, R opening 361, R shell sign 32, hermite normals checked 8712, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.857143 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 882, R opening 154, R shell sign 2, hermite normals checked 8634, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.857143 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 470, R opening 397, R shell sign 50, hermite normals checked 8630, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.857143 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 462, R opening 243, R shell sign 38, hermite normals checked 8618, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.857143 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 463, R opening 26, hermite normals checked 8636, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.857143 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 486, R opening 590, R shell sign 420, hermite normals checked 8616, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.900000 on (control): R offset in 448, R opening 320, R shell sign 20, hermite normals checked 7844, seam offset in outside 1; faces_at [Some("extrusion#0:top"), Some("moved by #4/extrusion#2:side 0")]
+m3 h 0.900000 alike 0.5 (control): R offset in 383, R opening 58, hermite normals checked 7708, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.900000 alike 0.25 (control): R offset in 400, R opening 34, hermite normals checked 7734, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.900000 alike 0.6180339887498949 (control): R offset in 839, R opening 108, R shell sign 5, hermite normals checked 7719, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.900000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 435, R opening 233, R shell sign 10, hermite normals checked 7712, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.900000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 376, R opening 56, hermite normals checked 7721, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.900000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 437, R opening 244, R shell sign 7, hermite normals checked 7708, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.900000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 435, R opening 163, R shell sign 3, hermite normals checked 7717, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.900000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 419, R opening 548, R shell sign 23, hermite normals checked 7747, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 0.900000 unlike 5 (0.0852, 0.5804, 0.9995) (control): R offset in 437, R opening 318, R shell sign 31, hermite normals checked 7944, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 1.000000 on: R offset in 312, R opening 120, hermite normals checked 6066, hermite sign 423, seam offset in outside 1; faces_at [Some("extrusion#0:top"), Some("moved by #4/extrusion#2:side 0")]
+m3 h 1.000000 alike 0.5: M boundary 6702, R offset in 335, R opening 609, R sdf sign 397, R shell sign 122, hermite normals checked 6512, sdf sign 423, sdf skin 624, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 1.000000 alike 0.25 (control): R offset in 342, R opening 217, R shell sign 6, hermite normals checked 6461, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 1.000000 alike 0.6180339887498949 (control): R offset in 335, R opening 16, hermite normals checked 6520, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 310, R opening 30, hermite normals checked 6288, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 323, R opening 45, hermite normals checked 6349, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 316, R opening 35, hermite normals checked 6218, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 310, R opening 37, hermite normals checked 6049, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 348, R opening 175, hermite normals checked 6198, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 310, R opening 80, hermite normals checked 6218, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 1.200000 on: M boundary 3076, R offset in 240, R opening 36, R sdf sign 204, R shell sign 162, hermite normals checked 4332, sdf sign 200, sdf skin 380, seam offset in outside 1; faces_at [Some("extrusion#0:top"), Some("moved by #4/extrusion#2:side 0")]
+m3 h 1.200000 alike 0.5: M boundary 270, R opening 14, R shell sign 4, hermite normals checked 4128; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 1.200000 alike 0.25 (control): R offset in 228, R opening 21, hermite normals checked 4438, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 1.200000 alike 0.6180339887498949 (control): R offset in 258, R opening 74, hermite normals checked 4241, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 1.200000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 242, R opening 201, R shell sign 19, hermite normals checked 4425, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 1.200000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R opening 61, R shell sign 11, hermite normals checked 4216; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 1.200000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 240, R opening 226, R shell sign 29, hermite normals checked 4359, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 1.200000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 238, R opening 123, R shell sign 15, hermite normals checked 4343, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 1.200000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 217, R opening 23, hermite normals checked 4278, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 1.200000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 232, R opening 308, R shell sign 244, hermite normals checked 4248, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 1.500000 on: R opening 6, hermite refused 1; faces_at [Some("extrusion#0:top"), Some("moved by #4/extrusion#2:side 0")]
+m3 h 1.500000 alike 0.5: M boundary 2145, R offset in 137, R opening 319, R sdf sign 167, R shell sign 48, hermite normals checked 2776, sdf sign 167, sdf skin 240, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 1.500000 alike 0.25 (control): R offset in 154, R opening 53, R shell sign 14, hermite normals checked 2764, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 1.500000 alike 0.6180339887498949 (control): R offset in 143, R opening 13, hermite normals checked 2772, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 1.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R opening 12, hermite normals checked 2650; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 1.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 144, R opening 43, hermite normals checked 2856, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 1.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R opening 4, hermite normals checked 2602; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 1.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 140, R opening 17, hermite normals checked 2598, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 1.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R opening 27, R shell sign 8, hermite normals checked 2584; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 1.500000 unlike 5 (0.0852, 0.5804, 0.9995): R opening 6, R shell sign 3, hermite normals checked 2634; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 2.000000 on: M boundary 1176, R offset in 96, R opening 184, R sdf sign 96, R shell sign 22, hermite normals checked 1476, sdf sign 96, sdf skin 114, seam offset in outside 1; faces_at [Some("extrusion#0:top"), Some("moved by #4/extrusion#2:side 0")]
+m3 h 2.000000 alike 0.5: M boundary 476, R opening 24, hermite normals checked 1472, hermite sign 96; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 2.000000 alike 0.25 (control): hermite normals checked 1573, seam offset in outside 1, seam offset in outside in R 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 2.000000 alike 0.6180339887498949 (control): R opening 11, hermite normals checked 1482; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 2.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 78, R opening 43, R shell sign 1, hermite normals checked 1576, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 2.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R shell sign 6, hermite normals checked 1369; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 2.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 78, R opening 60, R shell sign 8, hermite normals checked 1550, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 2.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 90, R opening 30, R shell sign 6, hermite normals checked 1455, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 2.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 69, R opening 10, hermite normals checked 1550, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 2.000000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 78, R opening 119, R shell sign 84, hermite normals checked 1554, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 3.000000 on: hermite refused 1; faces_at [Some("extrusion#0:top"), Some("moved by #4/extrusion#2:side 0")]
+m3 h 3.000000 alike 0.5: M boundary 507, R offset in 31, R opening 101, R sdf sign 45, R shell sign 8, hermite normals checked 616, sdf sign 45, sdf skin 48, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 3.000000 alike 0.25 (control): R opening 3, hermite normals checked 661; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 3.000000 alike 0.6180339887498949 (control): R offset in 31, hermite normals checked 675, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 3.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): hermite normals checked 610; faces_at [Some("moved by #14/moved by #8/copy 1 of #7/copy 1 of #6/revolution#5:edge 0"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 3.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 40, R opening 8, R shell sign 2, hermite normals checked 658, seam offset in outside 1; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 3.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): hermite normals checked 585; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 3.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): hermite normals checked 581; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 3.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): hermite normals checked 538; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+m3 h 3.000000 unlike 5 (0.0852, 0.5804, 0.9995): hermite normals checked 544; faces_at [Some("moved by #14/extrusion#0:top"), Some("moved by #14/moved by #4/extrusion#2:side 0")]
+brep stack: made, 12 faces; its R made, 6 faces
+brep edge: made, 12 faces; its R none
+brep flush: made, 11 faces; its R made, 11 faces
+brep coplanar: made, 6 faces; its R made, 6 faces
+brep ring: made, 24 faces; its R made, 6 faces
+brep row: made, 30 faces; its R made, 6 faces
+brep boss: made, 9 faces; its R made, 9 faces
+brep m3: made, 39 faces; its R made, 39 faces
+overlap one box: φ at the middle -0.75, inward offset -0.75, opening -0.75
+overlap 0: φ at the middle -0.0637, inward offset 0.4363 (outside, parted), opening -0.06370001 (inside)
+overlap 0.2: φ at the middle -0.1637, inward offset 0.33630002 (outside, parted), opening -0.1637 (inside)
+overlap 0.6: φ at the middle -0.3637, inward offset 0.1363 (outside, parted), opening -0.36369997 (inside)
+overlap 0.9: φ at the middle -0.5137, inward offset -0.013700008 (inside), opening -0.75 (inside)
+overlap 1.2: φ at the middle -0.6637, inward offset -0.16369998 (inside), opening -0.75 (inside)
+## totals: runs failing and count, by fixture and path
+boss: 30 runs, 21 of them control placements
+coplanar: 30 runs, 21 of them control placements
+edge: 30 runs, 21 of them control placements
+flush: 30 runs, 21 of them control placements
+m3: 140 runs, 101 of them control placements
+ring: 30 runs, 21 of them control placements
+row: 30 runs, 18 of them control placements
+stack: 30 runs, 21 of them control placements
+boss M boundary: 3 runs, 2590
+boss M unsure: 0 runs, 0
+boss R closing: 0 runs, 0
+boss R offset in: 30 runs, 2283
+boss R offset out: 0 runs, 0
+boss R opening: 28 runs, 941
+boss R sdf sign: 3 runs, 143
+boss R shell sign: 10 runs, 288
+boss R thin walls fewer: 0 runs, 0
+boss R thin walls more: 0 runs, 0
+boss hermite normals checked: 30 runs, 22936
+boss hermite sign: 3 runs, 151
+boss sdf sign: 3 runs, 151
+boss sdf skin: 3 runs, 216
+boss seam offset in outside: 30 runs, 30
+boss seam offset in outside in R: 2 runs, 2
+coplanar M boundary: 3 runs, 1350
+coplanar M unsure: 0 runs, 0
+coplanar R closing: 0 runs, 0
+coplanar R offset in: 0 runs, 0
+coplanar R offset out: 0 runs, 0
+coplanar R opening: 0 runs, 0
+coplanar R sdf sign: 0 runs, 0
+coplanar R shell sign: 0 runs, 0
+coplanar R thin walls fewer: 0 runs, 0
+coplanar R thin walls more: 0 runs, 0
+coplanar hermite normals checked: 30 runs, 12178
+coplanar sdf skin: 0 runs, 0
+coplanar seam offset in outside: 30 runs, 30
+coplanar seam offset in outside in R: 30 runs, 30
+edge M boundary: 3 runs, 1636
+edge M unsure: 0 runs, 0
+edge hermite normals checked: 30 runs, 14668
+edge hermite sign: 3 runs, 25
+edge sdf sign: 3 runs, 25
+edge sdf skin: 0 runs, 0
+flush M boundary: 3 runs, 3770
+flush M unsure: 0 runs, 0
+flush R closing: 25 runs, 578
+flush R offset in: 0 runs, 0
+flush R offset out: 29 runs, 741
+flush R opening: 0 runs, 0
+flush R sdf sign: 0 runs, 0
+flush R shell sign: 4 runs, 5
+flush R thin walls fewer: 0 runs, 0
+flush R thin walls more: 0 runs, 0
+flush hermite normals checked: 27 runs, 32465
+flush hermite refused: 3 runs, 3
+flush sdf sign: 3 runs, 100
+flush sdf skin: 3 runs, 14
+flush seam offset in outside: 30 runs, 30
+flush seam offset in outside in R: 30 runs, 30
+m3 M boundary: 18 runs, 265773
+m3 M unsure: 0 runs, 0
+m3 R closing: 0 runs, 0
+m3 R offset in: 122 runs, 470381
+m3 R offset out: 0 runs, 0
+m3 R opening: 131 runs, 48321
+m3 R sdf sign: 12 runs, 16310
+m3 R shell sign: 76 runs, 75159
+m3 R thin walls fewer: 0 runs, 0
+m3 R thin walls more: 0 runs, 0
+m3 hermite normals checked: 130 runs, 2848761
+m3 hermite refused: 10 runs, 10
+m3 hermite sign: 2 runs, 519
+m3 sdf sign: 12 runs, 16475
+m3 sdf skin: 12 runs, 34696
+m3 seam offset in outside: 123 runs, 123
+m3 seam offset in outside in R: 1 runs, 1
+ring M boundary: 3 runs, 1350
+ring M unsure: 0 runs, 0
+ring R closing: 1 runs, 1
+ring R offset in: 29 runs, 3561
+ring R offset out: 0 runs, 0
+ring R opening: 29 runs, 4120
+ring R sdf sign: 3 runs, 147
+ring R shell sign: 3 runs, 202
+ring R thin walls fewer: 0 runs, 0
+ring R thin walls more: 0 runs, 0
+ring hermite normals checked: 27 runs, 11068
+ring hermite refused: 3 runs, 3
+ring sdf sign: 3 runs, 70
+ring sdf skin: 2 runs, 112
+ring seam offset in outside: 30 runs, 30
+ring seam offset in outside in R: 6 runs, 6
+row M boundary: 3 runs, 29
+row M unsure: 0 runs, 0
+row R closing: 0 runs, 0
+row R offset in: 0 runs, 0
+row R offset out: 0 runs, 0
+row R opening: 0 runs, 0
+row R sdf sign: 1 runs, 1
+row R shell sign: 1 runs, 1
+row R thin walls fewer: 10 runs, 19
+row R thin walls more: 0 runs, 0
+row hermite normals checked: 9 runs, 164
+row sdf skin: 0 runs, 0
+row seam offset in outside: 30 runs, 30
+row seam offset in outside in R: 30 runs, 30
+stack M boundary: 3 runs, 2022
+stack M unsure: 0 runs, 0
+stack R closing: 0 runs, 0
+stack R offset in: 30 runs, 6601
+stack R offset out: 0 runs, 0
+stack R opening: 30 runs, 2792
+stack R sdf sign: 3 runs, 283
+stack R shell sign: 3 runs, 708
+stack R thin walls fewer: 0 runs, 0
+stack R thin walls more: 0 runs, 0
+stack hermite normals checked: 30 runs, 18546
+stack hermite sign: 3 runs, 283
+stack sdf sign: 3 runs, 283
+stack sdf skin: 3 runs, 472
+stack seam offset in outside: 30 runs, 30
+stack seam offset in outside in R: 0 runs, 0
+## totals over the control placements, by path
+control M boundary: 0 runs, 0
+control M unsure: 0 runs, 0
+control R closing: 20 runs, 462
+control R offset in: 152 runs, 336997
+control R offset out: 21 runs, 511
+control R opening: 155 runs, 32287
+control R sdf sign: 0 runs, 0
+control R shell sign: 63 runs, 1470
+control R thin walls fewer: 7 runs, 10
+control R thin walls more: 0 runs, 0
+control hermite normals checked: 234 runs, 2306252
+control sdf skin: 0 runs, 0
+control seam offset in outside: 213 runs, 213
+control seam offset in outside in R: 64 runs, 64
