@@ -9,7 +9,7 @@
 //! neighbours, the bracket narrowed by golden-section search on the squared distance, in
 //! at most the search's steps (CODING.md Rule 16). No derivative is needed.
 
-use stampino_param::{Curve, NodeId, crosses};
+use stampino_param::{Curve, MAX_DEGREE, NodeId, crosses};
 
 use crate::error::EvalError;
 use crate::scalar::Scalar;
@@ -21,13 +21,20 @@ use crate::scalar::Scalar;
 /// [`EvalError::InvalidCurve`] if the curve's degree, knots, points and weights do not fit
 /// together, as one a graph has checked always does.
 pub fn point<T: Scalar>(curve: &Curve, u: f64) -> Result<[T; 2], EvalError> {
-    point_into(curve, u, &mut Vec::new())
+    let [x, y, w]: [T; 3] = de_boor(&rows(curve), u)?;
+    Ok([x / w, y / w])
 }
 
-/// [`point`], its homogeneous blends kept in `d`, so that a search reuses one buffer.
-fn point_into<T: Scalar>(curve: &Curve, u: f64, d: &mut Vec<[T; 3]>) -> Result<[T; 2], EvalError> {
-    let [x, y, w] = de_boor(&rows(curve), u, d)?;
-    Ok([x / w, y / w])
+/// The most rows de Boor's algorithm blends, a checked curve's or law's order at most: its
+/// rows are held on the stack, so that a point allocates nothing.
+const MOST_ROWS: usize = MAX_DEGREE as usize + 1;
+
+/// De Boor's rows, each homogeneous: room for [`MOST_ROWS`], the degree's order used.
+type Rows<T> = [[T; 3]; MOST_ROWS];
+
+/// Rows of zero, to be blended into.
+fn rows_of<T: Scalar>() -> Rows<T> {
+    [[T::zero(); 3]; MOST_ROWS]
 }
 
 /// The derivative of `curve` by its parameter at `u`, clamped to its first and last knot,
@@ -44,7 +51,7 @@ fn point_into<T: Scalar>(curve: &Curve, u: f64, d: &mut Vec<[T; 3]>) -> Result<[
 /// [`EvalError::InvalidCurve`] as [`point`].
 pub fn tangent<T: Scalar>(curve: &Curve, u: f64, side: Side) -> Result<[T; 2], EvalError> {
     let spline = rows(curve);
-    let d = &mut Vec::new();
+    let d = &mut rows_of();
     let (k, u) = blend(&spline, u, side, spline.degree.saturating_sub(1), d)?;
     let knot = |i: usize| curve.knots().get(i).copied().ok_or(EvalError::InvalidCurve);
     let p = usize::try_from(curve.degree()).map_err(|_| EvalError::InvalidCurve)?;
@@ -92,8 +99,8 @@ fn rows(curve: &Curve) -> Spline<'_, impl Fn(usize) -> Option<[f64; 3]> + '_> {
 pub(crate) fn de_boor<T: Scalar>(
     spline: &Spline<'_, impl Fn(usize) -> Option<[f64; 3]>>,
     u: f64,
-    d: &mut Vec<[T; 3]>,
 ) -> Result<[T; 3], EvalError> {
+    let d = &mut rows_of();
     blend(spline, u, Side::After, spline.degree, d)?;
     let p = usize::try_from(spline.degree).map_err(|_| EvalError::InvalidCurve)?;
     d.get(p).copied().ok_or(EvalError::InvalidCurve)
@@ -106,7 +113,7 @@ fn blend<T: Scalar>(
     u: f64,
     side: Side,
     levels: u32,
-    d: &mut Vec<[T; 3]>,
+    d: &mut Rows<T>,
 ) -> Result<(usize, f64), EvalError> {
     let knot = |i: usize| spline.knots.get(i).copied().ok_or(EvalError::InvalidCurve);
     let p = usize::try_from(spline.degree).map_err(|_| EvalError::InvalidCurve)?;
@@ -145,10 +152,9 @@ fn blend<T: Scalar>(
             }
         }
     }
-    d.clear();
     for j in 0..=p {
         let r = (spline.row)(j + k - p).ok_or(EvalError::InvalidCurve)?;
-        d.push(r.map(T::from_f64));
+        *d.get_mut(j).ok_or(EvalError::InvalidCurve)? = r.map(T::from_f64);
     }
     for r in 1..=levels {
         for j in (r..=p).rev() {
@@ -200,13 +206,8 @@ pub struct Nearest {
 /// [`EvalError::InvalidCurve`] as [`point`]; [`EvalError::NotConverged`] if the bracket
 /// is still wider than the search's tolerance, or two ulps of the parameter, after its steps.
 pub fn nearest(curve: &Curve, p: [f64; 2], search: &Search) -> Result<Nearest, EvalError> {
-    // One buffer for every point the search takes, lent to each in turn.
-    let buffer = std::cell::Cell::new(Vec::new());
     let squared = |u: f64| -> Result<f64, EvalError> {
-        let mut d = buffer.take();
-        let at: Result<[f64; 2], EvalError> = point_into(curve, u, &mut d);
-        buffer.set(d);
-        let [x, y] = at?;
+        let [x, y]: [f64; 2] = point(curve, u)?;
         Ok((x - p[0]).powi(2) + (y - p[1]).powi(2))
     };
     let (at, best) = minimum(curve.knots(), search, &squared)?;
@@ -534,15 +535,11 @@ pub(crate) fn outward_off_axis(
             if *a < u { axis(k) } else { axis(k) && axis((k + count - 1) % count.max(1)) }
         })
     };
-    let buffer = std::cell::Cell::new(Vec::new());
     let squared = |u: f64| -> Result<f64, EvalError> {
         if on(u) {
             return Ok(f64::INFINITY);
         }
-        let mut d = buffer.take();
-        let at: Result<[f64; 2], EvalError> = point_into(curve, u, &mut d);
-        buffer.set(d);
-        let [x, y] = at?;
+        let [x, y]: [f64; 2] = point(curve, u)?;
         Ok((x - p[0]).powi(2) + (y - p[1]).powi(2))
     };
     let (u, best) = minimum(knots, search, &squared)?;
@@ -640,7 +637,7 @@ fn golden(
 mod tests {
     use stampino_param::Curve;
 
-    use super::{Side, blend, point, rows};
+    use super::{Side, blend, point, rows, rows_of};
 
     /// A point's distance from where it should be: the rounding of a few operations.
     const TOLERANCE: f64 = 1e-12;
@@ -688,7 +685,7 @@ mod tests {
             for u in us {
                 for side in [Side::After, Side::Before] {
                     let clamped = u.clamp(knots[p], knots[n + 1]);
-                    let (k, _) = blend::<f64>(&rows(curve), u, side, 0, &mut Vec::new())?;
+                    let (k, _) = blend::<f64>(&rows(curve), u, side, 0, &mut rows_of())?;
                     assert_eq!(k, walked(knots, p, n, clamped, side), "u {u}, {side:?}");
                     checked += 1;
                 }

@@ -9,11 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the rework's R8d (2026-11-26, the owner's plan): `stampino-param`'s checks.
-  Every number and list of numbers a node holds is checked finite in one place, a
-  Transform naming its part; `lipschitz ≥ 1` in one place; a reader's list limit, which
-  held every list of a curve and a law, is named for them, `ListEntries`. A curve's points finite, which
-  no test held, are held by `tests/finite.rs`. Next, R2, its plan first.
+- **Done**: the rework's R2a (2026-11-26, the owner's plan): de Boor's rows on the
+  stack. A point, a tangent and a law's value allocate nothing; allocation fell from 66%
+  to 2.7% of M1's impeller's Hermite data's samples in release. A curve and a law of the
+  highest degree are evaluated by a test, one degree more refused as `InvalidCurve`.
+  Next, the retrospective (5 units), then R2b.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -125,7 +125,7 @@ History is in git.
   - A shell's wall thinner than the voxel may vanish: the gyroid hollowed to 0.1 at a voxel
     of 0.5 has no crossing, and nothing says so (2026-11-23, Q26).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 

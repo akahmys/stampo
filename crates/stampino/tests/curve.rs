@@ -10,8 +10,9 @@ use std::error::Error;
 use std::f64::consts::PI;
 
 use stampino::curve::{Side, point, tangent};
+use stampino::law::value;
 use stampino::{EvalError, Settings, Unit, evaluate};
-use stampino_param::{Curve, Graph, InterpolationError, MAX_POINTS, Node};
+use stampino_param::{Curve, Graph, InterpolationError, Law, MAX_DEGREE, MAX_POINTS, Node};
 
 type BoxError = Box<dyn Error + Send + Sync>;
 
@@ -193,5 +194,39 @@ fn a_curve_through_points_refuses_what_it_cannot_pass_through() -> Result<(), Bo
     }
     let most = arc("cluster", MAX_POINTS);
     Graph::new(Unit::Millimetre).add(Node::Curve(Curve::through(&most)?))?;
+    Ok(())
+}
+
+/// A curve and a law of the highest degree a graph takes, [`MAX_DEGREE`], are evaluated, de
+/// Boor's rows held for every one of its order: each a Bézier whose control points lie evenly
+/// on a line, so that it is the line at its parameter (linear precision), its derivative the
+/// line's. One degree more, which no graph takes, is refused.
+#[test]
+fn a_curve_and_a_law_of_the_highest_degree_are_evaluated() -> Result<(), BoxError> {
+    let bezier = |degree: u32| {
+        let n = usize::try_from(degree).unwrap_or(usize::MAX);
+        let at: Vec<f64> = (0..=n).map(|i| float(i) / float(n)).collect();
+        let knots = [vec![0.0; n + 1], vec![1.0; n + 1]].concat();
+        let points = at.iter().map(|x| [*x, 1.0 - *x]).collect();
+        let curve = Curve::new(degree, knots.clone(), points, vec![1.0; n + 1]);
+        (curve, Law::new(degree, knots, at, vec![1.0; n + 1]))
+    };
+    let (curve, law) = bezier(MAX_DEGREE);
+    let mut worst: f64 = 0.0;
+    for k in 0..=40_u32 {
+        let t = f64::from(k) / 40.0;
+        let [x, y]: [f64; 2] = point(&curve, t)?;
+        let [dx, dy]: [f64; 2] = tangent(&curve, t, Side::After)?;
+        let v: f64 = value(&law, t)?;
+        for off in [x - t, y - (1.0 - t), dx - 1.0, dy + 1.0, v - t] {
+            worst = worst.max(off.abs());
+        }
+    }
+    // Measured 7.4e-15 at most, the derivative's (2026-11-26).
+    assert!(worst < 1e-13, "worst {worst:e}");
+    let (curve, law) = bezier(MAX_DEGREE + 1);
+    assert_eq!(point::<f64>(&curve, 0.5), Err(EvalError::InvalidCurve));
+    assert_eq!(tangent::<f64>(&curve, 0.5, Side::After), Err(EvalError::InvalidCurve));
+    assert_eq!(value::<f64>(&law, 0.5), Err(EvalError::InvalidCurve));
     Ok(())
 }

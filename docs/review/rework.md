@@ -79,6 +79,20 @@ register missed. A node's operands are one list, each with the kind it must make
   - `instance.rs` 82–83, 183, 273, 382, 385;
   - `hermite.rs` 124; `named.rs` 218;
   - `graph.rs` 93–97, where a number's error is mapped to `UnknownNode`.
+- **Done (R2a, 2026-11-26):** de Boor's rows are held on the stack, room for
+  `MAX_DEGREE + 1`, so a point, a tangent and a law's value allocate nothing; `point_into`
+  and the two `Cell<Vec>` buffers of `nearest` and the axis search are removed. M1's
+  impeller's Hermite data at 1 (`sample`, release): allocation was 66% of the samples
+  (129 740 of 195 239), from `curve::point` and `blend`, and is 2.7% (2 850 of 106 690);
+  unsampled, 15.7, 18.8 and 16.3 s were 13.6, 13.9 and 14.0 s, and in the dev profile
+  23.3, 28.8 and 30.6 s were 21.4, 22.3 and 22.3 s. An error's drop is 16% of the dev
+  profile's samples but 1.4% of release's at HEAD, 3.1% after. Filling the rows with zero
+  (`memset`) is 4.4%, left. A test evaluates a curve and a law of degree `MAX_DEGREE`,
+  which none did; one degree more, unchecked, is refused as `InvalidCurve`. That no
+  evaluation allocates is held by no test, the profile being its check (the owner,
+  2026-11-26). Left for R2b to R2d: the `ok_or` sites, `Ruled::nearest`'s allocation and
+  the search on both paths; `Memo` and `outward_off_axis`, measured first; the cases that
+  cannot happen.
 
 **Check:** the bits unchanged; the profiles above, taken again. The plan of the unit sets
 the share it must remove.

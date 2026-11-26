@@ -32,6 +32,6 @@ pub fn value<T: Scalar>(law: &Law, t: f64) -> Result<T, EvalError> {
     };
     let spline =
         Spline { degree: law.degree(), knots: law.knots(), count: law.values().len(), row };
-    let [v, _, w]: [T; 3] = de_boor(&spline, t, &mut Vec::new())?;
+    let [v, _, w]: [T; 3] = de_boor(&spline, t)?;
     Ok(v / w)
 }

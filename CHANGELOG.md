@@ -6,6 +6,10 @@ they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
 ## Unreleased
 
+A curve or a law of a degree above `MAX_DEGREE`, which no graph takes, is refused by
+`curve::point`, `curve::tangent` and `law::value` as `EvalError::InvalidCurve`, where it
+was evaluated. Every other output keeps its bits.
+
 A reader's limit on a list's length is named for what it bounds: `ReadLimits::profile_vertices`
 is `ReadLimits::list_entries` and `Limit::ProfileVertices` is `Limit::ListEntries`, holding
 a profile's vertices and a curve's or a law's knots, points, weights and values to 100 000
