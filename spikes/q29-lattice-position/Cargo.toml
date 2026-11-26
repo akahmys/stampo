@@ -1,0 +1,40 @@
+[package]
+name = "q29-lattice-position"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
+# Where the sampling lattice lies, moved by θ voxels along each axis, so that no sample
+# falls on a face two operands share. Built only in a copy of the workspace patched by
+# `copy.patch`, whose `stampino::q29` reads θ from `Q29_SHIFT` (REPORT.md); nothing from
+# outside the repository but what the workspace already takes.
+[workspace]
+
+[features]
+# The patched copy's `stampino::q29`; without it only `m1` builds, against HEAD as it is.
+patched = []
+
+[[bin]]
+name = "q29"
+path = "src/main.rs"
+required-features = ["patched"]
+
+[[bin]]
+name = "m1"
+path = "src/m1.rs"
+
+[dependencies]
+stampino = { path = "../../crates/stampino" }
+stampino-param = { path = "../../crates/stampino-param" }
+brodo = "1"
+
+# The workspace's own profiles (docs/templates/spike.md item 4).
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev.package.stampino]
+opt-level = 1
+
+[profile.dev.package.stampino-param]
+opt-level = 1

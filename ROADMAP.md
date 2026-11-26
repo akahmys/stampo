@@ -9,11 +9,18 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the rework's R2b (2026-11-26, the owner's plan): de Boor's `blend` makes an
-  error only where there is one, and a search's brackets allocate no set. M1's impeller's
-  Hermite data in release takes 12.6 to 12.9 s where it took 14.4 to 14.8 s, an error's
-  drop none of the samples where it was 3.1%; the bits unchanged, no test added. Next,
-  R2c, its plan first.
+- **Done**: Q29's first spike, `spikes/q29-lattice-position` (2026-11-27, the owner's
+  plan), withdrawn. Measuring R2c found M3's bracket refusing its Hermite data at a voxel
+  of 0.5, since 0.5.0 at least, where its plate's top and the faces set on it meet on the
+  lattice. The spike moved the lattice by θ voxels alike along each axis: at θ 0, 7 of
+  its 42 runs refuse Hermite data and 5 give wrong signs, the SDF's or Hermite data's,
+  none refused or wrong at 2^-10, 0.618… or 0.118…. Its rule chose nothing: the tests
+  taken back onto the lattice fail at every θ, and at θ 0 too, their fixtures moved alike
+  along each axis, which leaves a plane x − y = c where it was, and moved unlike; their
+  bounds hold at the placement they were measured at. Moving the samples avoids a tie of
+  the joins and defines nothing there: the question restated (§3), the owner deciding.
+  Next, Q29's spike, its plan first; then R2c, Clenshaw's sums and the rows' zeroing
+  (the owner, 2026-11-26).
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -127,8 +134,19 @@ History is in git.
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
   - A shell's wall thinner than the voxel may vanish: the gyroid hollowed to 0.1 at a voxel
     of 0.5 has no crossing, and nothing says so (2026-11-23, Q26).
+  - At a tie of the joins on a sample the outputs are wrong, since 0.5.0 at least: M3's
+    bracket, its plate's top meeting the faces set on it on the lattice, refuses its
+    Hermite data (`NoNormal`) at 7 of 14 voxels, holds a surface inside its SDF at 4 and
+    gives wrong Hermite signs silently at 1 (`spikes/q29-lattice-position`). The tests
+    keep their fixtures off the lattice (ADR-0042), and pass at that placement alone. Q29.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 1 (at most 5)
+  - Q29: claims.md held `NoNormal` reached by no input known; ADR-0042 had recorded a
+    fixture reaching it (2026-11-25), and M3's bracket at 0.5 does.
+  - Q29: the Hermite tests of a blend and a shell pass at the placement their bounds were
+    measured at and fail at others: a bound of one placement, not a bound.
+  - Q29: a move alike along each axis was taken for any placement, and measured again
+    by moves unlike.
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 
@@ -334,6 +352,7 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q22 | Which of a closed mesh by the divergence theorem and voxels' occupancy gives mass properties from the SDF within M5's bounds, and at what order of convergence? | the closed mesh of `surface_nets` | a spike before M5's mass properties |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
+| Q29 | At a tie of the joins, where the field is not smooth (two operands' faces meeting, an edge of an operand, two faces of a shape as near), how are a sample's sign and a crossing's face and normal defined, so that Hermite data and the SDF are right at any placement, and how is a test shown to hold at any placement? | the face a crossing's edge leaves the solid by, its one-sided limit along the edge, and a sign by the solid's interior; tests at several placements moved unlike along the axes (the owner, 2026-11-27, restating it) | a spike, its plan first; the first, moving the lattice, withdrawn (`spikes/q29-lattice-position`) |
 
 ## 4. Administrative items still open
 

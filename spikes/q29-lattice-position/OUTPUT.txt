@@ -1,0 +1,1075 @@
+## run.sh fb9c22b 2026-11-27
+## the sweep: M3, M4 and M1's volute at each voxel, each θ
+m3_bracket h 0.250000 θ 0: F1 refused NoNormal { node: NodeId(2), at: [2, 39, 12], axis: 1 }; Z sdf 0 hermite 112365; D 0.000000; F2 sdf 0 wrong of 2414592 (0 unsure); feet 0
+m3_bracket h 0.300000 θ 0: F1 refused NoNormal { node: NodeId(2), at: [-16, 33, 10], axis: 1 }; Z sdf 0 hermite 55267; D 0.000000; F2 sdf 0 wrong of 1626112 (0 unsure); feet 0
+m3_bracket h 0.400000 θ 0: F1 made; Z sdf 53197 hermite 10656; D 0.000000; F2 sdf 2076 wrong of 865652 (0 unsure); F2 hermite 0 wrong of 882820 (0 unsure); feet 2690
+m3_bracket h 0.500000 θ 0: F1 refused NoNormal { node: NodeId(2), at: [1, 19, 6], axis: 1 }; Z sdf 0 hermite 28115; D 0.000000; F2 sdf 0 wrong of 585728 (0 unsure); feet 0
+m3_bracket h 0.600000 θ 0: F1 refused NoNormal { node: NodeId(2), at: [-8, 16, 5], axis: 1 }; Z sdf 0 hermite 13889; D 0.000000; F2 sdf 0 wrong of 323584 (0 unsure); feet 0
+m3_bracket h 0.750000 θ 0: F1 refused NoNormal { node: NodeId(0), at: [-29, -23, 4], axis: 2 }; Z sdf 0 hermite 9104; D 0.000000; F2 sdf 0 wrong of 188416 (0 unsure); feet 0
+m3_bracket h 0.800000 θ 0: F1 made; Z sdf 2028 hermite 798; D 0.000000; F2 sdf 0 wrong of 163928 (0 unsure); F2 hermite 0 wrong of 164838 (0 unsure); feet 0
+m3_bracket h 0.857143 θ 0: F1 made; Z sdf 10482 hermite 486; D 0.000000; F2 sdf 420 wrong of 147792 (0 unsure); F2 hermite 0 wrong of 153054 (0 unsure); feet 606
+m3_bracket h 0.900000 θ 0: F1 made; Z sdf 0 hermite 0; D 0.055556; F2 sdf 0 wrong of 131072 (0 unsure); F2 hermite 0 wrong of 131072 (0 unsure); feet 0
+m3_bracket h 1.000000 θ 0: F1 made; Z sdf 0 hermite 7069; D 0.000000; F2 sdf 0 wrong of 112640 (0 unsure); F2 hermite 423 wrong of 105938 (0 unsure); feet 0
+m3_bracket h 1.200000 θ 0: F1 made; Z sdf 5460 hermite 200; D 0.000000; F2 sdf 200 wrong of 82940 (0 unsure); F2 hermite 0 wrong of 85746 (0 unsure); feet 290
+m3_bracket h 1.500000 θ 0: F1 refused NoNormal { node: NodeId(0), at: [-13, -11, 2], axis: 2 }; Z sdf 0 hermite 2312; D 0.000000; F2 sdf 0 wrong of 57344 (0 unsure); feet 0
+m3_bracket h 2.000000 θ 0: F1 made; Z sdf 2270 hermite 476; D 0.000000; F2 sdf 96 wrong of 31592 (0 unsure); F2 hermite 0 wrong of 32292 (0 unsure); feet 118
+m3_bracket h 3.000000 θ 0: F1 refused NoNormal { node: NodeId(0), at: [-7, -5, 1], axis: 2 }; Z sdf 0 hermite 552; D 0.000000; F2 sdf 0 wrong of 18432 (0 unsure); feet 0
+m4_housing h 0.250000 θ 0: F1 made; Z sdf 0 hermite 138976; D 0.000000
+m4_housing h 0.300000 θ 0: F1 made; Z sdf 0 hermite 15758; D 0.000000
+m4_housing h 0.400000 θ 0: F1 made; Z sdf 7700 hermite 35445; D 0.000000
+m4_housing h 0.500000 θ 0: F1 made; Z sdf 0 hermite 34872; D 0.000000
+m4_housing h 0.600000 θ 0: F1 made; Z sdf 0 hermite 4248; D 0.000000
+m4_housing h 0.750000 θ 0: F1 made; Z sdf 0 hermite 4576; D 0.000000
+m4_housing h 0.800000 θ 0: F1 made; Z sdf 3844 hermite 4262; D 0.000000
+m4_housing h 0.857143 θ 0: F1 made; Z sdf 1680 hermite 128; D 0.000000
+m4_housing h 0.900000 θ 0: F1 made; Z sdf 0 hermite 76; D 0.000000
+m4_housing h 1.000000 θ 0: F1 made; Z sdf 0 hermite 8824; D 0.000000
+m4_housing h 1.200000 θ 0: F1 made; Z sdf 928 hermite 152; D 0.000000
+m4_housing h 1.500000 θ 0: F1 made; Z sdf 0 hermite 1072; D 0.000000
+m4_housing h 2.000000 θ 0: F1 made; Z sdf 400 hermite 1380; D 0.000000
+m4_housing h 3.000000 θ 0: F1 made; Z sdf 0 hermite 272; D 0.000000
+m1_volute h 0.250000 θ 0: F1 made; Z sdf 0 hermite 28629; D 0.000000
+m1_volute h 0.300000 θ 0: F1 made; Z sdf 0 hermite 1240; D 0.166667
+m1_volute h 0.400000 θ 0: F1 made; Z sdf 83128 hermite 704; D 0.000000
+m1_volute h 0.500000 θ 0: F1 made; Z sdf 0 hermite 7171; D 0.000000
+m1_volute h 0.600000 θ 0: F1 made; Z sdf 0 hermite 313; D 0.166667
+m1_volute h 0.750000 θ 0: F1 made; Z sdf 0 hermite 193; D 0.166667
+m1_volute h 0.800000 θ 0: F1 made; Z sdf 0 hermite 175; D 0.250000
+m1_volute h 0.857143 θ 0: F1 made; Z sdf 0 hermite 152; D 0.166667
+m1_volute h 0.900000 θ 0: F1 made; Z sdf 0 hermite 143; D 0.111111
+m1_volute h 1.000000 θ 0: F1 made; Z sdf 0 hermite 1796; D 0.000000
+m1_volute h 1.200000 θ 0: F1 made; Z sdf 0 hermite 77; D 0.166667
+m1_volute h 1.500000 θ 0: F1 made; Z sdf 0 hermite 50; D 0.166667
+m1_volute h 2.000000 θ 0: F1 made; Z sdf 3328 hermite 28; D 0.000000
+m1_volute h 3.000000 θ 0: F1 made; Z sdf 0 hermite 11; D 0.166667
+m3_bracket h 0.250000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977; F2 sdf 0 wrong of 2414592 (0 unsure); F2 hermite 0 wrong of 2414592 (0 unsure); feet 0
+m3_bracket h 0.300000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977; F2 sdf 0 wrong of 1626112 (0 unsure); F2 hermite 0 wrong of 1626112 (0 unsure); feet 0
+m3_bracket h 0.400000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977; F2 sdf 0 wrong of 893952 (0 unsure); F2 hermite 0 wrong of 893952 (0 unsure); feet 0
+m3_bracket h 0.500000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977; F2 sdf 0 wrong of 585728 (0 unsure); F2 hermite 0 wrong of 585728 (0 unsure); feet 0
+m3_bracket h 0.600000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977; F2 sdf 0 wrong of 323584 (0 unsure); F2 hermite 0 wrong of 323584 (0 unsure); feet 0
+m3_bracket h 0.750000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977; F2 sdf 0 wrong of 188416 (0 unsure); F2 hermite 0 wrong of 188416 (0 unsure); feet 0
+m3_bracket h 0.800000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977; F2 sdf 0 wrong of 169984 (0 unsure); F2 hermite 0 wrong of 169984 (0 unsure); feet 0
+m3_bracket h 0.857143 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977; F2 sdf 0 wrong of 153600 (0 unsure); F2 hermite 0 wrong of 153600 (0 unsure); feet 0
+m3_bracket h 0.900000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.054579; F2 sdf 0 wrong of 131072 (0 unsure); F2 hermite 0 wrong of 131072 (0 unsure); feet 0
+m3_bracket h 1.000000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977; F2 sdf 0 wrong of 112640 (0 unsure); F2 hermite 0 wrong of 112640 (0 unsure); feet 0
+m3_bracket h 1.200000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977; F2 sdf 0 wrong of 86016 (0 unsure); F2 hermite 0 wrong of 86016 (0 unsure); feet 0
+m3_bracket h 1.500000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977; F2 sdf 0 wrong of 57344 (0 unsure); F2 hermite 0 wrong of 57344 (0 unsure); feet 0
+m3_bracket h 2.000000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977; F2 sdf 0 wrong of 28672 (0 unsure); F2 hermite 0 wrong of 28672 (0 unsure); feet 0
+m3_bracket h 3.000000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977; F2 sdf 0 wrong of 18432 (0 unsure); F2 hermite 0 wrong of 18432 (0 unsure); feet 0
+m4_housing h 0.250000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977
+m4_housing h 0.300000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977
+m4_housing h 0.400000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977
+m4_housing h 0.500000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977
+m4_housing h 0.600000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977
+m4_housing h 0.750000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977
+m4_housing h 0.800000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977
+m4_housing h 0.857143 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977
+m4_housing h 0.900000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977
+m4_housing h 1.000000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977
+m4_housing h 1.200000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977
+m4_housing h 1.500000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977
+m4_housing h 2.000000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977
+m4_housing h 3.000000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977
+m1_volute h 0.250000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977
+m1_volute h 0.300000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.167643
+m1_volute h 0.400000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977
+m1_volute h 0.500000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977
+m1_volute h 0.600000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.165690
+m1_volute h 0.750000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.167643
+m1_volute h 0.800000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.249023
+m1_volute h 0.857143 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.165690
+m1_volute h 0.900000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.110135
+m1_volute h 1.000000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977
+m1_volute h 1.200000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.167643
+m1_volute h 1.500000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.165690
+m1_volute h 2.000000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.000977
+m1_volute h 3.000000 θ 0.0009765625: F1 made; Z sdf 0 hermite 0; D 0.167643
+m3_bracket h 0.250000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034; F2 sdf 0 wrong of 2408960 (0 unsure); F2 hermite 0 wrong of 2408960 (0 unsure); feet 0
+m3_bracket h 0.300000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633; F2 sdf 0 wrong of 1599488 (0 unsure); F2 hermite 0 wrong of 1599488 (0 unsure); feet 0
+m3_bracket h 0.400000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034; F2 sdf 0 wrong of 889344 (0 unsure); F2 hermite 0 wrong of 889344 (0 unsure); feet 0
+m3_bracket h 0.500000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034; F2 sdf 0 wrong of 504320 (0 unsure); F2 hermite 0 wrong of 504320 (0 unsure); feet 0
+m3_bracket h 0.600000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633; F2 sdf 0 wrong of 382464 (0 unsure); F2 hermite 0 wrong of 382464 (0 unsure); feet 0
+m3_bracket h 0.750000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633; F2 sdf 0 wrong of 198656 (0 unsure); F2 hermite 0 wrong of 198656 (0 unsure); feet 0
+m3_bracket h 0.800000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034; F2 sdf 0 wrong of 161792 (0 unsure); F2 hermite 0 wrong of 161792 (0 unsure); feet 0
+m3_bracket h 0.857143 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633; F2 sdf 0 wrong of 151552 (0 unsure); F2 hermite 0 wrong of 151552 (0 unsure); feet 0
+m3_bracket h 0.900000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.006923; F2 sdf 0 wrong of 135168 (0 unsure); F2 hermite 0 wrong of 135168 (0 unsure); feet 0
+m3_bracket h 1.000000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034; F2 sdf 0 wrong of 110080 (0 unsure); F2 hermite 0 wrong of 110080 (0 unsure); feet 0
+m3_bracket h 1.200000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633; F2 sdf 0 wrong of 84992 (0 unsure); F2 hermite 0 wrong of 84992 (0 unsure); feet 0
+m3_bracket h 1.500000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633; F2 sdf 0 wrong of 55296 (0 unsure); F2 hermite 0 wrong of 55296 (0 unsure); feet 0
+m3_bracket h 2.000000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034; F2 sdf 0 wrong of 32768 (0 unsure); F2 hermite 0 wrong of 32768 (0 unsure); feet 0
+m3_bracket h 3.000000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633; F2 sdf 0 wrong of 18432 (0 unsure); F2 hermite 0 wrong of 18432 (0 unsure); feet 0
+m4_housing h 0.250000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034
+m4_housing h 0.300000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633
+m4_housing h 0.400000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034
+m4_housing h 0.500000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034
+m4_housing h 0.600000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633
+m4_housing h 0.750000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633
+m4_housing h 0.800000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034
+m4_housing h 0.857143 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633
+m4_housing h 0.900000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.006923
+m4_housing h 1.000000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034
+m4_housing h 1.200000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633
+m4_housing h 1.500000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633
+m4_housing h 2.000000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034
+m4_housing h 3.000000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633
+m1_volute h 0.250000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034
+m1_volute h 0.300000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.215299
+m1_volute h 0.400000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034
+m1_volute h 0.500000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034
+m1_volute h 0.600000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633
+m1_volute h 0.750000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.215299
+m1_volute h 0.800000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.131966
+m1_volute h 0.857143 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633
+m1_volute h 0.900000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.006923
+m1_volute h 1.000000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034
+m1_volute h 1.200000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.215299
+m1_volute h 1.500000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633
+m1_volute h 2.000000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034
+m1_volute h 3.000000 θ 0.6180339887498949: F1 made; Z sdf 0 hermite 0; D 0.215299
+m3_bracket h 0.250000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034; F2 sdf 0 wrong of 2409984 (0 unsure); F2 hermite 0 wrong of 2409984 (0 unsure); feet 0
+m3_bracket h 0.300000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633; F2 sdf 0 wrong of 1625088 (0 unsure); F2 hermite 0 wrong of 1625088 (0 unsure); feet 0
+m3_bracket h 0.400000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034; F2 sdf 0 wrong of 896000 (0 unsure); F2 hermite 0 wrong of 896000 (0 unsure); feet 0
+m3_bracket h 0.500000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034; F2 sdf 0 wrong of 585728 (0 unsure); F2 hermite 0 wrong of 585728 (0 unsure); feet 0
+m3_bracket h 0.600000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633; F2 sdf 0 wrong of 323584 (0 unsure); F2 hermite 0 wrong of 323584 (0 unsure); feet 0
+m3_bracket h 0.750000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633; F2 sdf 0 wrong of 188416 (0 unsure); F2 hermite 0 wrong of 188416 (0 unsure); feet 0
+m3_bracket h 0.800000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034; F2 sdf 0 wrong of 169984 (0 unsure); F2 hermite 0 wrong of 169984 (0 unsure); feet 0
+m3_bracket h 0.857143 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633; F2 sdf 0 wrong of 153600 (0 unsure); F2 hermite 0 wrong of 153600 (0 unsure); feet 0
+m3_bracket h 0.900000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.006923; F2 sdf 0 wrong of 131072 (0 unsure); F2 hermite 0 wrong of 131072 (0 unsure); feet 0
+m3_bracket h 1.000000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034; F2 sdf 0 wrong of 112640 (0 unsure); F2 hermite 0 wrong of 112640 (0 unsure); feet 0
+m3_bracket h 1.200000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633; F2 sdf 0 wrong of 86016 (0 unsure); F2 hermite 0 wrong of 86016 (0 unsure); feet 0
+m3_bracket h 1.500000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633; F2 sdf 0 wrong of 55296 (0 unsure); F2 hermite 0 wrong of 55296 (0 unsure); feet 0
+m3_bracket h 2.000000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034; F2 sdf 0 wrong of 28672 (0 unsure); F2 hermite 0 wrong of 28672 (0 unsure); feet 0
+m3_bracket h 3.000000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633; F2 sdf 0 wrong of 18432 (0 unsure); F2 hermite 0 wrong of 18432 (0 unsure); feet 0
+m4_housing h 0.250000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034
+m4_housing h 0.300000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633
+m4_housing h 0.400000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034
+m4_housing h 0.500000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034
+m4_housing h 0.600000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633
+m4_housing h 0.750000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633
+m4_housing h 0.800000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034
+m4_housing h 0.857143 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633
+m4_housing h 0.900000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.006923
+m4_housing h 1.000000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034
+m4_housing h 1.200000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633
+m4_housing h 1.500000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633
+m4_housing h 2.000000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034
+m4_housing h 3.000000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633
+m1_volute h 0.250000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034
+m1_volute h 0.300000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.215299
+m1_volute h 0.400000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034
+m1_volute h 0.500000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034
+m1_volute h 0.600000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633
+m1_volute h 0.750000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.215299
+m1_volute h 0.800000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.131966
+m1_volute h 0.857143 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633
+m1_volute h 0.900000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.006923
+m1_volute h 1.000000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034
+m1_volute h 1.200000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.215299
+m1_volute h 1.500000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.048633
+m1_volute h 2.000000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.118034
+m1_volute h 3.000000 θ 0.1180339887498949: F1 made; Z sdf 0 hermite 0; D 0.215299
+## Q28's eighteen fixtures, each θ
+q28 θ 0: 18 fixtures
+m1_radial_impeller, h 1 θ 0: Hermite made, 345 leaves; named mesh made, 34300 faces; Z sdf 0 hermite 7663
+m1_volute, h 2 θ 0: Hermite made, 228 leaves; named mesh made, 19260 faces; Z sdf 6656 hermite 28
+m3_bracket, h 1 θ 0: Hermite made, 220 leaves; named mesh made, 21040 faces; Z sdf 0 hermite 7069
+m4_housing, h 1 θ 0: Hermite made, 156 leaves; named mesh made, 20096 faces; Z sdf 0 hermite 8824
+union with a far box, h 0.25 θ 0: Hermite made, 140 leaves; named mesh made, 9408 faces; Z sdf 0 hermite 3486
+difference, h 0.25 θ 0: Hermite made, 64 leaves; named mesh made, 4864 faces; Z sdf 0 hermite 1230
+intersection, h 0.25 θ 0: Hermite made, 24 leaves; named mesh made, 1600 faces; Z sdf 0 hermite 532
+blend by 1, h 0.25 θ 0: Hermite made, 76 leaves; named mesh made, 6432 faces; Z sdf 0 hermite 1540
+shell, h 0.25 θ 0: Hermite made, 64 leaves; named mesh made, 8048 faces; Z sdf 0 hermite 1532
+tpms in the box, h 0.25 θ 0: Hermite made, 36 leaves; named mesh made, 8064 faces; Z sdf 0 hermite 1250
+row of 10 boxes, h 0.25 θ 0: Hermite made, 360 leaves; named mesh made, 30720 faces; Z sdf 0 hermite 15380
+a scaled cylinder and a box, h 0.25 θ 0: Hermite made, 324 leaves; named mesh made, 22576 faces; Z sdf 0 hermite 5248
+a chain of 10 000 unions of one cube, h 0.25 θ 0: Hermite made, 27 leaves; named mesh made, 1104 faces; Z sdf 0 hermite 554
+a chain of 200 unions along a row, h 0.5 θ 0: Hermite made, 608 leaves; named mesh made, 38400 faces; Z sdf 0 hermite 19600
+a row of rings of pins, h 0.25 θ 0: Hermite made, 576 leaves; named mesh made, 18560 faces; Z sdf 0 hermite 0
+a row of each join and a TPMS, h 0.25 θ 0: Hermite made, 960 leaves; named mesh made, 65896 faces; Z sdf 0 hermite 6348
+a row of a composite, h 0.25 θ 0: Hermite made, 740 leaves; named mesh made, 53172 faces; Z sdf 0 hermite 4761
+16 shells nested, h 0.25 θ 0: Hermite made, 248 leaves; named mesh made, 31120 faces; Z sdf 0 hermite 3678
+q28 θ 0.0009765625: 18 fixtures
+m1_radial_impeller, h 1 θ 0.0009765625: Hermite made, 345 leaves; named mesh made, 34300 faces; Z sdf 0 hermite 0
+m1_volute, h 2 θ 0.0009765625: Hermite made, 228 leaves; named mesh made, 20160 faces; Z sdf 0 hermite 0
+m3_bracket, h 1 θ 0.0009765625: Hermite made, 220 leaves; named mesh made, 21040 faces; Z sdf 0 hermite 0
+m4_housing, h 1 θ 0.0009765625: Hermite made, 156 leaves; named mesh made, 20096 faces; Z sdf 0 hermite 0
+union with a far box, h 0.25 θ 0.0009765625: Hermite made, 140 leaves; named mesh made, 9408 faces; Z sdf 0 hermite 0
+difference, h 0.25 θ 0.0009765625: Hermite made, 64 leaves; named mesh made, 4864 faces; Z sdf 0 hermite 0
+intersection, h 0.25 θ 0.0009765625: Hermite made, 24 leaves; named mesh made, 1600 faces; Z sdf 0 hermite 0
+blend by 1, h 0.25 θ 0.0009765625: Hermite made, 76 leaves; named mesh made, 6432 faces; Z sdf 0 hermite 0
+shell, h 0.25 θ 0.0009765625: Hermite made, 64 leaves; named mesh made, 8048 faces; Z sdf 0 hermite 0
+tpms in the box, h 0.25 θ 0.0009765625: Hermite made, 36 leaves; named mesh made, 8064 faces; Z sdf 0 hermite 0
+row of 10 boxes, h 0.25 θ 0.0009765625: Hermite made, 360 leaves; named mesh made, 30720 faces; Z sdf 0 hermite 0
+a scaled cylinder and a box, h 0.25 θ 0.0009765625: Hermite made, 324 leaves; named mesh made, 22576 faces; Z sdf 0 hermite 0
+a chain of 10 000 unions of one cube, h 0.25 θ 0.0009765625: Hermite made, 27 leaves; named mesh made, 1104 faces; Z sdf 0 hermite 0
+a chain of 200 unions along a row, h 0.5 θ 0.0009765625: Hermite made, 608 leaves; named mesh made, 38400 faces; Z sdf 0 hermite 0
+a row of rings of pins, h 0.25 θ 0.0009765625: Hermite made, 576 leaves; named mesh made, 18560 faces; Z sdf 0 hermite 0
+a row of each join and a TPMS, h 0.25 θ 0.0009765625: Hermite made, 960 leaves; named mesh made, 65896 faces; Z sdf 0 hermite 0
+a row of a composite, h 0.25 θ 0.0009765625: Hermite made, 740 leaves; named mesh made, 53172 faces; Z sdf 0 hermite 0
+16 shells nested, h 0.25 θ 0.0009765625: Hermite made, 248 leaves; named mesh made, 31120 faces; Z sdf 0 hermite 0
+q28 θ 0.6180339887498949: 18 fixtures
+m1_radial_impeller, h 1 θ 0.6180339887498949: Hermite made, 340 leaves; named mesh made, 34540 faces; Z sdf 0 hermite 0
+m1_volute, h 2 θ 0.6180339887498949: Hermite made, 221 leaves; named mesh made, 20348 faces; Z sdf 0 hermite 0
+m3_bracket, h 1 θ 0.6180339887498949: Hermite made, 215 leaves; named mesh made, 21148 faces; Z sdf 0 hermite 0
+m4_housing, h 1 θ 0.6180339887498949: Hermite made, 152 leaves; named mesh made, 20160 faces; Z sdf 0 hermite 0
+union with a far box, h 0.25 θ 0.6180339887498949: Hermite made, 140 leaves; named mesh made, 9384 faces; Z sdf 0 hermite 0
+difference, h 0.25 θ 0.6180339887498949: Hermite made, 64 leaves; named mesh made, 4908 faces; Z sdf 0 hermite 0
+intersection, h 0.25 θ 0.6180339887498949: Hermite made, 24 leaves; named mesh made, 1620 faces; Z sdf 0 hermite 0
+blend by 1, h 0.25 θ 0.6180339887498949: Hermite made, 76 leaves; named mesh made, 6432 faces; Z sdf 0 hermite 0
+shell, h 0.25 θ 0.6180339887498949: Hermite made, 64 leaves; named mesh made, 8028 faces; Z sdf 0 hermite 0
+tpms in the box, h 0.25 θ 0.6180339887498949: Hermite made, 36 leaves; named mesh made, 8928 faces; Z sdf 0 hermite 0
+row of 10 boxes, h 0.25 θ 0.6180339887498949: Hermite made, 360 leaves; named mesh made, 30720 faces; Z sdf 0 hermite 0
+a scaled cylinder and a box, h 0.25 θ 0.6180339887498949: Hermite made, 324 leaves; named mesh made, 22576 faces; Z sdf 0 hermite 0
+a chain of 10 000 unions of one cube, h 0.25 θ 0.6180339887498949: Hermite made, 27 leaves; named mesh made, 1104 faces; Z sdf 0 hermite 0
+a chain of 200 unions along a row, h 0.5 θ 0.6180339887498949: Hermite made, 604 leaves; named mesh made, 38400 faces; Z sdf 0 hermite 0
+a row of rings of pins, h 0.25 θ 0.6180339887498949: Hermite made, 579 leaves; named mesh made, 18016 faces; Z sdf 0 hermite 0
+a row of each join and a TPMS, h 0.25 θ 0.6180339887498949: Hermite made, 940 leaves; named mesh made, 62632 faces; Z sdf 0 hermite 0
+a row of a composite, h 0.25 θ 0.6180339887498949: Hermite made, 725 leaves; named mesh made, 50160 faces; Z sdf 0 hermite 0
+16 shells nested, h 0.25 θ 0.6180339887498949: Hermite made, 248 leaves; named mesh made, 30516 faces; Z sdf 0 hermite 0
+q28 θ 0.1180339887498949: 18 fixtures
+m1_radial_impeller, h 1 θ 0.1180339887498949: Hermite made, 344 leaves; named mesh made, 34272 faces; Z sdf 0 hermite 0
+m1_volute, h 2 θ 0.1180339887498949: Hermite made, 228 leaves; named mesh made, 20300 faces; Z sdf 0 hermite 0
+m3_bracket, h 1 θ 0.1180339887498949: Hermite made, 220 leaves; named mesh made, 20980 faces; Z sdf 0 hermite 0
+m4_housing, h 1 θ 0.1180339887498949: Hermite made, 156 leaves; named mesh made, 20104 faces; Z sdf 0 hermite 0
+union with a far box, h 0.25 θ 0.1180339887498949: Hermite made, 140 leaves; named mesh made, 9432 faces; Z sdf 0 hermite 0
+difference, h 0.25 θ 0.1180339887498949: Hermite made, 64 leaves; named mesh made, 4884 faces; Z sdf 0 hermite 0
+intersection, h 0.25 θ 0.1180339887498949: Hermite made, 24 leaves; named mesh made, 1596 faces; Z sdf 0 hermite 0
+blend by 1, h 0.25 θ 0.1180339887498949: Hermite made, 76 leaves; named mesh made, 6452 faces; Z sdf 0 hermite 0
+shell, h 0.25 θ 0.1180339887498949: Hermite made, 64 leaves; named mesh made, 8076 faces; Z sdf 0 hermite 0
+tpms in the box, h 0.25 θ 0.1180339887498949: Hermite made, 36 leaves; named mesh made, 8640 faces; Z sdf 0 hermite 0
+row of 10 boxes, h 0.25 θ 0.1180339887498949: Hermite made, 360 leaves; named mesh made, 30720 faces; Z sdf 0 hermite 0
+a scaled cylinder and a box, h 0.25 θ 0.1180339887498949: Hermite made, 324 leaves; named mesh made, 22608 faces; Z sdf 0 hermite 0
+a chain of 10 000 unions of one cube, h 0.25 θ 0.1180339887498949: Hermite made, 27 leaves; named mesh made, 1104 faces; Z sdf 0 hermite 0
+a chain of 200 unions along a row, h 0.5 θ 0.1180339887498949: Hermite made, 608 leaves; named mesh made, 38400 faces; Z sdf 0 hermite 0
+a row of rings of pins, h 0.25 θ 0.1180339887498949: Hermite made, 576 leaves; named mesh made, 17952 faces; Z sdf 0 hermite 0
+a row of each join and a TPMS, h 0.25 θ 0.1180339887498949: Hermite made, 928 leaves; named mesh made, 64936 faces; Z sdf 0 hermite 0
+a row of a composite, h 0.25 θ 0.1180339887498949: Hermite made, 716 leaves; named mesh made, 52452 faces; Z sdf 0 hermite 0
+16 shells nested, h 0.25 θ 0.1180339887498949: Hermite made, 248 leaves; named mesh made, 31104 faces; Z sdf 0 hermite 0
+## M3 written to a cache file and read back, each θ
+roundtrip θ 0: file is to_bytes's true; SDF read back the same true; Hermite set found and checked; transform [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0]]
+roundtrip θ 0.0009765625: file is to_bytes's true; SDF read back the same true; Hermite set found and checked; transform [[1.0, 0.0, 0.0, 0.0009765625], [0.0, 1.0, 0.0, 0.0009765625], [0.0, 0.0, 1.0, 0.0009765625]]
+roundtrip θ 0.6180339887498949: file is to_bytes's true; SDF read back the same true; Hermite set found and checked; transform [[1.0, 0.0, 0.0, 0.6180339887498949], [0.0, 1.0, 0.0, 0.6180339887498949], [0.0, 0.0, 1.0, 0.6180339887498949]]
+roundtrip θ 0.1180339887498949: file is to_bytes's true; SDF read back the same true; Hermite set found and checked; transform [[1.0, 0.0, 0.0, 0.1180339887498949], [0.0, 1.0, 0.0, 0.1180339887498949], [0.0, 0.0, 1.0, 0.1180339887498949]]
+## stampino's tests, each θ, the fixtures as they are and back on the lattice
+### tests θ 0, fixtures off the lattice
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.97s
+test result: ok. 6 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.71s
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.25s
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.38s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.66s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.18s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.23s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.89s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.14s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.96s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.35s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.79s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.41s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.62s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+### tests θ 0, fixtures on the lattice
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.91s
+test result: ok. 6 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.69s
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.23s
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.37s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.63s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.16s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.74s
+a_hard_union_s_crossings_are_its_operands --- FAILED
+a_blend_of_a_shape_found_numerically_has_its_normals --- FAILED
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.95s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.02s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.12s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.94s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.37s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.80s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.36s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.62s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+### tests θ 0.0009765625, fixtures off the lattice
+settings::tests::a_voxel_lies_at_its_centre --- FAILED
+test result: FAILED. 28 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.92s
+cross_sections_keep_their_golden_pixels --- FAILED
+test result: FAILED. 5 passed; 1 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.69s
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.29s
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.34s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.64s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.18s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+a_set_read_back_is_the_one_made_at_any_thread_count --- FAILED
+a_thickened_plate_has_its_sides_and_edges --- FAILED
+a_scroll_has_its_sides_and_ends --- FAILED
+test result: FAILED. 13 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.70s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+cross_sections_keep_their_golden_pixels --- FAILED
+test result: FAILED. 3 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+the_transform_takes_a_voxel_to_its_corner_and_its_middle_to_its_centre --- FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.05s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.99s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.07s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.91s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.33s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.80s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.36s
+a_thin_plate_is_reported_where_it_is --- FAILED
+a_thin_fin_on_a_thick_block_is_reported_on_the_fin_alone --- FAILED
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.62s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+### tests θ 0.0009765625, fixtures on the lattice
+settings::tests::a_voxel_lies_at_its_centre --- FAILED
+test result: FAILED. 28 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.95s
+cross_sections_keep_their_golden_pixels --- FAILED
+test result: FAILED. 5 passed; 1 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.68s
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.29s
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.35s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.62s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.17s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+a_set_read_back_is_the_one_made_at_any_thread_count --- FAILED
+a_thickened_plate_has_its_sides_and_edges --- FAILED
+a_scroll_has_its_sides_and_ends --- FAILED
+test result: FAILED. 13 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.80s
+a_blend_s_crossings_are_the_rolling_ball_s --- FAILED
+a_blend_of_a_shape_found_numerically_has_its_normals --- FAILED
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+cross_sections_keep_their_golden_pixels --- FAILED
+test result: FAILED. 3 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+the_transform_takes_a_voxel_to_its_corner_and_its_middle_to_its_centre --- FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.04s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.87s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.35s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.80s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.36s
+a_thin_fin_on_a_thick_block_is_reported_on_the_fin_alone --- FAILED
+a_thin_plate_is_reported_where_it_is --- FAILED
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.63s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+### tests θ 0.6180339887498949, fixtures off the lattice
+settings::tests::a_voxel_lies_at_its_centre --- FAILED
+test result: FAILED. 28 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.90s
+cross_sections_keep_their_golden_pixels --- FAILED
+test result: FAILED. 5 passed; 1 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.69s
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.27s
+the_housing_s_sdf_is_its_parts_worked_out --- FAILED
+test result: FAILED. 2 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.11s
+the_part_s_mesh_is_closed_and_written_as_stl --- FAILED
+test result: FAILED. 2 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.16s
+each_named_face_s_area_is_within_its_bound --- FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+a_blend_s_sources_follow_the_nearer_operand --- FAILED
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.62s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+a_row_of_as_many_copies_as_a_graph_holds_is_evaluated --- FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.16s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+an_acute_corner_takes_the_pseudo_normal --- FAILED
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+a_set_read_back_is_the_one_made_at_any_thread_count --- FAILED
+a_thickened_plate_has_its_sides_and_edges --- FAILED
+test result: FAILED. 14 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.10s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+a_hollowed_union_s_crossings --- FAILED
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+cross_sections_keep_their_golden_pixels --- FAILED
+test result: FAILED. 3 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+the_transform_takes_a_voxel_to_its_corner_and_its_middle_to_its_centre --- FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.09s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+an_opening_removes_a_thin_fin_and_keeps_the_block --- FAILED
+a_closing_fills_a_gap_and_an_opening_does_not --- FAILED
+a_cylinder_offset_is_its_distance_less_r --- FAILED
+a_cylinder_closed_is_itself_and_opened_is_rounded --- FAILED
+test result: FAILED. 2 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.84s
+a_thin_shell_of_a_sheet_crosses_outside_where_the_sheet_does --- FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.64s
+a_shell_of_a_blade_or_a_sheet_is_its_wall --- FAILED
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.83s
+a_shell_s_source_is_itself_inside_its_wall --- FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.29s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.80s
+a_shell_of_a_union_is_as_thick_as_asked_at_its_seam --- FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+a_blade_needing_a_lipschitz_constant_above_one_is_its_field --- FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.39s
+a_thin_plate_is_reported_where_it_is --- FAILED
+a_thin_fin_on_a_thick_block_is_reported_on_the_fin_alone --- FAILED
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+the_sheet_stays_within_its_body --- FAILED
+a_sheet_s_wall_is_its_thickness --- FAILED
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.88s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+### tests θ 0.6180339887498949, fixtures on the lattice
+settings::tests::a_voxel_lies_at_its_centre --- FAILED
+test result: FAILED. 28 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.92s
+cross_sections_keep_their_golden_pixels --- FAILED
+test result: FAILED. 5 passed; 1 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.69s
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.27s
+the_housing_s_sdf_is_its_parts_worked_out --- FAILED
+test result: FAILED. 2 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.11s
+the_part_s_mesh_is_closed_and_written_as_stl --- FAILED
+test result: FAILED. 2 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.17s
+each_named_face_s_area_is_within_its_bound --- FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+a_blend_s_sources_follow_the_nearer_operand --- FAILED
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.62s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+a_row_of_as_many_copies_as_a_graph_holds_is_evaluated --- FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.16s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+an_acute_corner_takes_the_pseudo_normal --- FAILED
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+a_set_read_back_is_the_one_made_at_any_thread_count --- FAILED
+a_thickened_plate_has_its_sides_and_edges --- FAILED
+test result: FAILED. 14 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.90s
+a_blend_s_crossings_are_the_rolling_ball_s --- FAILED
+a_blend_of_a_shape_found_numerically_has_its_normals --- FAILED
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+cross_sections_keep_their_golden_pixels --- FAILED
+test result: FAILED. 3 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+the_transform_takes_a_voxel_to_its_corner_and_its_middle_to_its_centre --- FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.08s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+an_opening_removes_a_thin_fin_and_keeps_the_block --- FAILED
+a_closing_fills_a_gap_and_an_opening_does_not --- FAILED
+a_cylinder_offset_is_its_distance_less_r --- FAILED
+a_cylinder_closed_is_itself_and_opened_is_rounded --- FAILED
+test result: FAILED. 2 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.84s
+a_thin_shell_of_a_sheet_crosses_outside_where_the_sheet_does --- FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.66s
+a_shell_of_a_blade_or_a_sheet_is_its_wall --- FAILED
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.78s
+a_shell_s_source_is_itself_inside_its_wall --- FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.20s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.80s
+a_shell_of_a_union_is_as_thick_as_asked_at_its_seam --- FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+a_blade_needing_a_lipschitz_constant_above_one_is_its_field --- FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.38s
+a_thin_plate_is_reported_where_it_is --- FAILED
+a_thin_fin_on_a_thick_block_is_reported_on_the_fin_alone --- FAILED
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+the_sheet_stays_within_its_body --- FAILED
+a_sheet_s_wall_is_its_thickness --- FAILED
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.89s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+### tests θ 0.1180339887498949, fixtures off the lattice
+settings::tests::a_voxel_lies_at_its_centre --- FAILED
+test result: FAILED. 28 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.94s
+cross_sections_keep_their_golden_pixels --- FAILED
+test result: FAILED. 5 passed; 1 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.68s
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.29s
+the_housing_s_sdf_is_its_parts_worked_out --- FAILED
+test result: FAILED. 2 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.11s
+the_part_s_mesh_is_closed_and_written_as_stl --- FAILED
+test result: FAILED. 2 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.36s
+each_named_face_s_area_is_within_its_bound --- FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.63s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.18s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+a_set_read_back_is_the_one_made_at_any_thread_count --- FAILED
+a_thickened_plate_has_its_sides_and_edges --- FAILED
+test result: FAILED. 14 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.03s
+a_blend_of_a_shape_found_numerically_has_its_normals --- FAILED
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+cross_sections_keep_their_golden_pixels --- FAILED
+test result: FAILED. 3 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+the_transform_takes_a_voxel_to_its_corner_and_its_middle_to_its_centre --- FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.14s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+an_opening_removes_a_thin_fin_and_keeps_the_block --- FAILED
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.95s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.25s
+a_shell_of_a_blade_or_a_sheet_is_its_wall --- FAILED
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.74s
+a_shell_s_source_is_itself_inside_its_wall --- FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.15s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.81s
+a_shell_of_a_union_is_as_thick_as_asked_at_its_seam --- FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.40s
+a_thin_fin_on_a_thick_block_is_reported_on_the_fin_alone --- FAILED
+a_thin_plate_is_reported_where_it_is --- FAILED
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+a_sheet_s_wall_is_its_thickness --- FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.27s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+### tests θ 0.1180339887498949, fixtures on the lattice
+settings::tests::a_voxel_lies_at_its_centre --- FAILED
+test result: FAILED. 28 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.93s
+cross_sections_keep_their_golden_pixels --- FAILED
+test result: FAILED. 5 passed; 1 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.69s
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.29s
+the_housing_s_sdf_is_its_parts_worked_out --- FAILED
+test result: FAILED. 2 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.11s
+the_part_s_mesh_is_closed_and_written_as_stl --- FAILED
+test result: FAILED. 2 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.35s
+each_named_face_s_area_is_within_its_bound --- FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.62s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.17s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+a_set_read_back_is_the_one_made_at_any_thread_count --- FAILED
+a_thickened_plate_has_its_sides_and_edges --- FAILED
+test result: FAILED. 14 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.07s
+a_blend_of_a_shape_found_numerically_has_its_normals --- FAILED
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+a_hollowed_union_s_crossings --- FAILED
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+cross_sections_keep_their_golden_pixels --- FAILED
+test result: FAILED. 3 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+the_transform_takes_a_voxel_to_its_corner_and_its_middle_to_its_centre --- FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.12s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+an_opening_removes_a_thin_fin_and_keeps_the_block --- FAILED
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.79s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.95s
+a_shell_of_a_blade_or_a_sheet_is_its_wall --- FAILED
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.74s
+a_shell_s_source_is_itself_inside_its_wall --- FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.16s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.82s
+a_shell_of_a_union_is_as_thick_as_asked_at_its_seam --- FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.36s
+a_thin_plate_is_reported_where_it_is --- FAILED
+a_thin_fin_on_a_thick_block_is_reported_on_the_fin_alone --- FAILED
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+a_sheet_s_wall_is_its_thickness --- FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.27s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+## HEAD's lattice (θ 0), the two tests' fixtures moved by −θ·h along each axis alike, then by unlike moves
+### θ 0, fixtures moved by (-0.000244140625)
+thread 'a_blend_s_crossings_are_the_rolling_ball_s' (3381650) panicked at crates/stampino/tests/hermite_blend.rs:270:13:
+beams Some(Difference) [-7, -4, -4] 0: normal [0.0186166949570179, -0.9996744990348816, 0.0174457598477602] against [0.018616699848372775, -0.4998372393760775, -0.48239147676376604]
+thread 'a_blend_of_a_shape_found_numerically_has_its_normals' (3381649) panicked at crates/stampino/tests/hermite_blend.rs:270:13:
+beam-plate Some(Union) [22, -5, -2] 1: normal [0.9996730089187622, -0.023315781727433205, -0.010499502532184124] against [0.9996744815277125, -0.02331582704684365, -0.010358972568624836]
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+### θ 0, fixtures moved by (-0.15450849718747373)
+thread 'a_blend_s_crossings_are_the_rolling_ball_s' (3381686) panicked at crates/stampino/tests/hermite_blend.rs:270:13:
+beams Some(Difference) [-7, 3, 3] 0: normal [0.48829612135887146, 0.8726779818534851, -0.0] against [0.4882961429641952, 0.4363390032624537, 0.4363390032624537]
+thread 'a_blend_of_a_shape_found_numerically_has_its_normals' (3381685) panicked at crates/stampino/tests/hermite_blend.rs:270:13:
+beam-plate Some(Intersection) [8, 1, -1] 0: normal [-0.3379475474357605, 0.8783553838729858, -0.33805814385414124] against [-0.4608027226460365, 0.8637609999473383, -0.2039063129455343]
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+### θ 0, fixtures moved by (-0.029508497187473725)
+thread 'a_blend_of_a_shape_found_numerically_has_its_normals' (3381721) panicked at crates/stampino/tests/hermite_blend.rs:270:13:
+beam-plate Some(Intersection) [21, 0, -2] 2: normal [0.25033852458000183, 0.0641137957572937, -0.9660331606864929] against [0.0, 0.07433560600400568, -1.410299629855949]
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+### θ 0, fixtures moved by (-0.000244140625,-0.0911,-0.0377)
+thread 'a_blend_of_a_shape_found_numerically_has_its_normals' (3381762) panicked at crates/stampino/tests/hermite_blend.rs:270:13:
+beam-plate Some(Union) [8, 4, -3] 2: normal [-2.0716965082101524e-5, 0.057945746928453445, -0.9983197450637817] against [0.0, 0.059506541361109555, -1.0252098603391602]
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+### θ 0, fixtures moved by (-0.15450849718747373,-0.0295084971874737,-0.0712)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+thread 'a_hollowed_union_s_crossings' (3381814) panicked at crates/stampino/tests/hermite_shell.rs:192:17:
+union [12, 8, 4] 0: inner normal [-0.18759247660636902, -0.9822469353675842, 0.0] 0.18871053532534565 rad off
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+### θ 0, fixtures moved by (-0.0295084971874737,-0.1132,-0.0477)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+thread 'a_hollowed_union_s_crossings' (3381866) panicked at crates/stampino/tests/hermite_shell.rs:188:13:
+union [11, 8, 4] 0: inner crossing at e = -0.9042724933404632
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+## M1's impeller's Hermite data at 1, release: HEAD, then each θ, three rounds
+m1: 345 leaves of Hermite data
+       13.20 real       118.18 user         0.13 sys
+            11780096  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 912  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               25481  involuntary context switches
+        868100196736  instructions retired
+        413638469689  cycles elapsed
+            10174896  peak memory footprint
+timed: load at the start 1.62 3.92 4.15, at the end 3.77 4.28 4.27
+m1: 345 leaves of Hermite data
+        9.02 real        82.44 user         0.10 sys
+            11501568  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1009  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               17962  involuntary context switches
+        605976444017  instructions retired
+        288347211737  cycles elapsed
+             9896368  peak memory footprint
+timed: load at the start 2.41 3.80 4.09, at the end 3.65 4.02 4.17
+m1: 340 leaves of Hermite data
+        8.92 real        82.91 user         0.09 sys
+            11468800  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1007  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               16581  involuntary context switches
+        611988360391  instructions retired
+        290414294089  cycles elapsed
+             9863600  peak memory footprint
+timed: load at the start 2.35 3.50 3.95, at the end 4.24 3.86 4.07
+m1: 344 leaves of Hermite data
+        8.74 real        82.42 user         0.09 sys
+            11403264  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1002  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               16326  involuntary context switches
+        606807854661  instructions retired
+        288196401887  cycles elapsed
+             9781656  peak memory footprint
+timed: load at the start 2.25 3.28 3.82, at the end 3.60 3.53 3.91
+m1: 345 leaves of Hermite data
+       12.46 real       118.59 user         0.12 sys
+            12124160  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 929  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               24326  involuntary context switches
+        868014562816  instructions retired
+        414622633952  cycles elapsed
+            10518960  peak memory footprint
+timed: load at the start 2.27 3.16 3.74, at the end 3.86 3.47 3.84
+m1: 345 leaves of Hermite data
+        8.70 real        82.33 user         0.09 sys
+            11583488  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1013  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               16596  involuntary context switches
+        605768966353  instructions retired
+        287741445092  cycles elapsed
+             9978288  peak memory footprint
+timed: load at the start 2.31 3.09 3.67, at the end 4.60 3.56 3.83
+m1: 340 leaves of Hermite data
+        8.70 real        83.17 user         0.08 sys
+            11501568  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1005  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               16559  involuntary context switches
+        611836768878  instructions retired
+        290513856736  cycles elapsed
+             9896368  peak memory footprint
+timed: load at the start 2.45 3.07 3.57, at the end 3.76 3.33 3.66
+m1: 344 leaves of Hermite data
+        9.04 real        82.28 user         0.09 sys
+            11517952  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1006  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               16609  involuntary context switches
+        606983295005  instructions retired
+        288467128137  cycles elapsed
+             9912752  peak memory footprint
+timed: load at the start 2.17 2.91 3.46, at the end 3.60 3.19 3.55
+m1: 345 leaves of Hermite data
+       12.46 real       118.87 user         0.12 sys
+            11878400  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 916  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               24190  involuntary context switches
+        867905180059  instructions retired
+        415651430815  cycles elapsed
+            10273200  peak memory footprint
+timed: load at the start 2.22 2.82 3.37, at the end 4.08 3.21 3.50
+m1: 345 leaves of Hermite data
+        8.60 real        82.22 user         0.09 sys
+            11485184  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1004  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               16567  involuntary context switches
+        605873065059  instructions retired
+        287023915811  cycles elapsed
+             9879984  peak memory footprint
+timed: load at the start 2.27 2.85 3.34, at the end 3.29 3.05 3.41
+m1: 340 leaves of Hermite data
+        8.71 real        82.93 user         0.09 sys
+            11567104  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1012  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               16687  involuntary context switches
+        611897574417  instructions retired
+        289802175619  cycles elapsed
+             9961904  peak memory footprint
+timed: load at the start 2.41 2.83 3.30, at the end 3.73 3.09 3.39
+m1: 344 leaves of Hermite data
+        8.86 real        82.11 user         0.09 sys
+            11386880  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1000  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               17921  involuntary context switches
+        606995514680  instructions retired
+        287384714057  cycles elapsed
+             9781680  peak memory footprint
+timed: load at the start 2.29 2.77 3.23, at the end 3.47 3.00 3.31

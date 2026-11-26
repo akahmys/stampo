@@ -43,7 +43,9 @@ refused as `Unsupported` (470), and a revolution meeting the axis along two runs
 each tested only by another route or not at all; `faces_at` refusing `PathTooLong`
 (CHANGELOG.md:19); `evaluate_with_sources`'s budget (573); a TPMS's period and thickness
 refused when not finite and positive (208). Group 2 (2026-11-22) brought six about in a
-test and documented four as a defect's guards; `NoNormal` stays held by none.
+test and documented four as a defect's guards; `NoNormal` stays held by none. M3's
+bracket at a voxel of 0.5 reaches it, where two operands' faces meet on the lattice
+(Q29, 2026-11-27).
 
 **Public values no test states**: `ReadLimits::DEFAULT`'s nodes, profile vertices and
 pattern copies (277–278); `stampino_brep::ReadLimits::DEFAULT`, 64 MiB, 2¹⁶ faces, 2²²
@@ -231,7 +233,7 @@ rows with nothing of stampino's to test to scope, and left eighteen to the code'
 | 367 | Taken at the bracket's middle | hermite.rs | touches | left to the code's reading, group 4 |
 | 369–370 | The normal: the chosen term's gradient by dual numbers, a unit within 10⁻⁶ | point.rs, hermite.rs, sphere.rs | checks | |
 | 370–372 | The face's normal as fallback; at a vertex the edges' sum | hermite.rs | touches | left to the code's reading, group 4 |
-| 373 | No candidate: `NoNormal` | — | none | reached by no input known, not shown unreachable, so documented, group 2 |
+| 373 | No candidate: `NoNormal` | — | none | documented, group 2; reached by M3's bracket at 0.5 and six voxels more, held by no test (Q29, 2026-11-27) |
 | 373 | A closed curve's normal at its nearest point | hermite.rs, sphere.rs | checks | |
 | 377–379 | Thickenings, scrolls and their blends by central differences | hermite.rs, hermite_blend.rs | checks | |
 | 378 | Steps of 10⁻³ voxel, else 10⁻² | — | none | left to the code's reading, group 5 |
