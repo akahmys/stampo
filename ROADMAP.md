@@ -9,17 +9,20 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q29c, ADR-0044's open parts, `spikes/q29c-bounds` (2026-11-27, the owner's
-  plan, changed once with the owner's approval). A quarter turn is known as the f64
-  nearest a quarter's multiple (B), which gives what Q29b's tolerance gives on the bed and
-  Q28's digests. Where faces meet samples, 3lx's crossings are M_d's, `HEAD`'s not. No
-  bound on P3 is set: a residual in f64 explains all but 150 of 3lx's samples on `m3`, of
-  which 132 lie on a torus exactly where stampino's value is off zero past a rounding (a
-  curve's nearest point searched for, its cause unverified), 16 are P3 that M's own
-  rounding hides, and 2 lie on an edge exactly. Q29b took the torus's for P3; its REPORT is
-  corrected. On the same work, M1 moved off the lattice, 3lx is more than a twentieth
-  slower than `HEAD`. Next, the owner's decisions on a reference for P3, on the torus's
-  error and on the cost, ADR-0044 rewritten by them; then the retrospective, due.
+- **Done**: the retrospective after Q29c (2026-11-27), on the five units from R2b to
+  Q29c, the owner taking three proposals: `claude_guard.py` refuses a write into the
+  repository by the shell, a redirection, `tee` or an inline Python script, an inline
+  script having rewritten a spike's source and two heredocs its manifests after the guard
+  on `sed -i` (ADR-0039 D2); a spike compares two modes' times on the same work, and sets
+  a failure down to rounding only by exact arithmetic of its stored inputs, Q29b having
+  done neither (ADR-0042). brodo's record was set against its tags, remote `HEAD` and
+  crates.io (v1.4.0, `HEAD` `b4a5b5d`): nothing stampino calls changed. The refactoring
+  read R2b's `curve.rs` and changed nothing. Next, set by the owner on Q29c's open parts
+  (2026-11-27): a test's reference finds P3 by exact rational arithmetic of the stored
+  inputs, the product taking none; a spike, Q29d, measures the torus's error, its cause
+  and its bound, and where 3lx's time and its digest differ from `HEAD`'s on M1 moved off
+  the lattice, before the cost is accepted or not; then ADR-0044 rewritten by both, and
+  U1 to U4 planned.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -72,7 +75,7 @@ History is in git.
   `layers.rs`'s sources grid matched by Morton order unneeded: they do, done (2026-11-24,
   ADR-0026).
   The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-11-26 again, its tags, remote `HEAD` and crates.io): 1.4.0 from
+- **brodo** (checked 2026-11-27 again, its tags, remote `HEAD` and crates.io): 1.4.0 from
   crates.io (published 2026-11-18, the latest, none yanked), `brodo = "1"`, Cargo.lock
   holding it, raised from 1.2.0 at the owner's word (2026-11-18); its tag v1.4.0, commit
   `f0a9c44`, the crate's `src` the tag's `crates/brodo/src` (`diff -r`). Its remote `HEAD`,
@@ -84,7 +87,9 @@ History is in git.
   colino's signs found for the band's leaves alone (issue 18); two records. Its remote
   `HEAD` since, `a67dd36` (2026-11-26), unreleased: `gather` and `gather_wide` copying a
   leaf's rows as runs (issue 21) and colino's signs, walks and candidates repeating less
-  work (issue 22), neither called by stampino (`git grep` over `crates/*/src`).
+  work (issue 22), neither called by stampino (`git grep` over `crates/*/src`). Its remote
+  `HEAD` since, `b4a5b5d` (2026-11-26), unreleased: parity's line crossings shared along a
+  leaf's lines (issue 23), in colino alone, which stampino does not depend on.
   1.1.0 to 1.4.0 add without breaking, no format version changing (their CHANGELOG).
   Reached by what stampino calls, its tests passing unchanged: `cache.rs`'s writing put
   in one function for `cache::Writer`, and `topology.rs`'s remap rebuilt for
@@ -143,18 +148,7 @@ History is in git.
     one lids a flush cut, and a shell, an opening and a closing differ from the same solid
     made whole (`spikes/q29a-tie-bed`). ADR-0032 measured no union whose operands met. Q30.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - Q29: claims.md held `NoNormal` reached by no input known; ADR-0042 had recorded a
-    fixture reaching it (2026-11-25), and M3's bracket at 0.5 does.
-  - Q29: the Hermite tests of a blend and a shell pass at the placement their bounds were
-    measured at and fail at others: a bound of one placement, not a bound.
-  - Q29: a move alike along each axis was taken for any placement, and measured again
-    by moves unlike.
-  - Q29a: two references were mended after running, a mesh's skin and a plane face's
-    test, each having taken a correct output for an error; measured again.
-  - Q29b: M's side, mended in Q29a, still took its own rounding and a concave edge for
-    errors, and residuals were reported as P3 before they were traced; one was not, and
-    Q29c found a torus's taken for P3 by a trace read without exact arithmetic.
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
