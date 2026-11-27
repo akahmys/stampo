@@ -1,0 +1,47 @@
+[package]
+name = "q29c-bounds"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
+# Q29c: ADR-0044's open parts, how a reference finds P3's points, how a quarter turn is
+# known, the cost on the same work and which crossings are right, on Q29b's bed. Built only
+# in a copy of the workspace patched by `copy.patch`, Q29b's with a mode `3lb`, whose
+# `stampino::q29b` reads the procedure from `Q29B` (REPORT.md); `m1`
+# also against HEAD as it is. Nothing from outside the repository but what the workspace
+# already takes.
+[workspace]
+
+[features]
+# The patched copy's `stampino::q29b`; without it only `m1` builds.
+patched = []
+
+[[bin]]
+name = "q29c"
+path = "src/main.rs"
+required-features = ["patched"]
+
+[[bin]]
+name = "m1"
+path = "src/m1.rs"
+
+[dependencies]
+stampino = { path = "../../crates/stampino" }
+stampino-param = { path = "../../crates/stampino-param" }
+stampino-brep = { path = "../../crates/stampino-brep" }
+brodo = "1"
+serde_json = "=1.0.151"
+
+# The workspace's own profiles (docs/templates/spike.md item 4).
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev.package.stampino]
+opt-level = 1
+
+[profile.dev.package.stampino-param]
+opt-level = 1
+
+[profile.dev.package.stampino-brep]
+opt-level = 1

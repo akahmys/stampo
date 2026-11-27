@@ -11,6 +11,12 @@ and Danskin's theorem on the directional derivative of a minimum. Every figure b
 sh spikes/q29b-ties/run.sh >> spikes/q29b-ties/OUTPUT.txt 2>&1
 ```
 
+**Corrected by Q29c** (`spikes/q29c-bounds/REPORT.md`, 2026-11-27): not all of 3lx's
+residuals on `m3` are P3's. Of those no residual in f64 explains, 132 lie on a torus exactly,
+where stampino's value is off zero by more than a rounding, the torus a revolution of a
+curve whose nearest point is searched for; the torus's point named below is one. The
+figures below are left as run.
+
 ## The question
 
 Which procedure for a sample's sign and a crossing's face and normal, where φ is zero off
