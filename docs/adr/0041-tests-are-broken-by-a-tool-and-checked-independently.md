@@ -78,9 +78,9 @@ working agreement.
 ## Retired
 
 - `claude_guard.py`'s blocks on `sed -i` and `perl -i` (2026-10-24), on an interpreter given
-  code that writes (2026-10-27), and on text redirected into a file (2026-11-19): how a file
-  is edited is not guarded, what was written being read by the gate and review (ADR-0039
-  D2).
+  code that writes (2026-10-27), and on text redirected into a file (2026-11-19), from this
+  record: how a file is edited is ADR-0039 D2's, which guards an in-place edit by a
+  pattern and a write into the repository by the shell.
 
 ## Consequences
 

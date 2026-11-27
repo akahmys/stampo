@@ -309,18 +309,41 @@ def claude_guard_list() -> list:
         ("sed -E -i '' 's/a/b/' y", BLOCKED), ("sed --in-place s/a/b/ y", BLOCKED),
         ("X=1 sed -ni '/a/p' y", BLOCKED), ("perl -pi -e 's/a/b/' y", BLOCKED),
         ("perl -i -pe 's/a/b/' y", BLOCKED), ("ls; sed -i '' d /tmp/y", BLOCKED),
-        ("sed -n 1,9p ROADMAP.md", PASSED), ("sed 's/a/b/' y > z", PASSED),
+        ("sed -n 1,9p ROADMAP.md", PASSED), ("sed 's/a/b/' y > /tmp/z", PASSED),
         ("grep -n 'sed -i' ROADMAP.md", PASSED), ("perl -ne 'print' y", PASSED),
         ("sed -n '/-i/p' y", PASSED),
     ]
-    # How a file is otherwise edited is not guarded (ADR-0039 D2), nor is git named in a
-    # heredoc's body.
+    # A write into the repository by the shell (ADR-0039 D2): a redirection or `tee` into the
+    # working tree, from where a `cd` left it, and an inline Python script writing a file.
     cases += [
-        ("cat >> ROADMAP.md <<'EOF'\nx\nEOF", PASSED),
-        ("python3 -c \"open('x', 'a').write('y')\"", PASSED), ("echo x | tee AGENTS.md", PASSED),
-        ("cat > x.md <<'EOF'\ngit push --force\nEOF", PASSED),
+        ("cat >> ROADMAP.md <<'EOF'\nx\nEOF", BLOCKED), ("echo x | tee AGENTS.md", BLOCKED),
+        ("echo x | tee -a crates/a/src/b.rs > /dev/null", BLOCKED),
+        ("cat > x.md <<'EOF'\ngit push --force\nEOF", BLOCKED),
+        ("cd crates && printf x > a.rs", BLOCKED), ("echo x>docs/a.md", BLOCKED),
+        ("python3 -c \"open('x', 'a').write('y')\"", BLOCKED),
+        ("python3 - <<'EOF'\np='a.rs'; s=open(p).read()\nopen(p,'w').write(s)\nEOF", BLOCKED),
+        ("python3 -I - <<'EOF'\nfrom pathlib import Path\nPath('m.rs').write_text('')\nEOF",
+         BLOCKED),
+        ("python3 <<'EOF'\njson.dump(d, open(p, mode='w'))\nEOF", BLOCKED),
+        ("{ echo a; cat out/r.txt; } > spikes/q/OUTPUT.txt", BLOCKED),
+        ("sh spikes/a/run.sh >> spikes/b/OUTPUT.txt", BLOCKED),
+        ("cat a.diff > spikes/q/copy.patch", BLOCKED),
+    ]
+    # Passing: a spike's run kept as its record, a path outside the tree or ignored by git, a
+    # variable's, a descriptor, a script run from a file, and Python that only reads.
+    cases += [
+        ("sh spikes/q/run.sh >> spikes/q/OUTPUT.txt 2>&1", PASSED),
+        (": > spikes/q/OUTPUT.txt && sh spikes/q/run.sh >> spikes/q/OUTPUT.txt 2>&1", PASSED),
+        ("(cd $S && diff -ruN a/crates b/crates) > spikes/q/copy.patch", PASSED),
+        ("./scripts/audit/verify_compliance.sh > /tmp/x/gate.log 2>&1", PASSED),
+        ("cargo test > out/t.log 2>&1", PASSED), ("cd /tmp && echo x > y.txt", PASSED),
+        ("echo x > $S/y", PASSED), ("ls 2>/dev/null; echo x >&2", PASSED),
+        ("cat > /tmp/x.md <<'EOF'\ngit push --force\nEOF", PASSED),
+        ("python3 -I - a.jsonl <<'EOF'\nimport json\nprint(open('a').read())\nEOF", PASSED),
+        ("python3 scripts/audit/edit_all.py - <<'EOF'\n[]\nEOF", PASSED),
+        ("python3 $S/x.py", PASSED), ("grep -n 'open(p, \"w\")' x.py", PASSED),
         ("cat <<'EOF' | sh\nx\nEOF\ngit push -f", BLOCKED),
-        ("cat > x <<'EOF' && git push -f\nx\nEOF", BLOCKED),
+        ("cat > /tmp/x <<'EOF' && git push -f\nx\nEOF", BLOCKED),
     ]
     # A time taken outside timed.py (TESTING.md T13); timed.py itself, and the word as data,
     # pass.

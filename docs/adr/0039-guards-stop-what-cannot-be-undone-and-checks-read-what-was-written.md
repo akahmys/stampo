@@ -1,7 +1,7 @@
 # ADR-0039: Guards stop what cannot be undone, and checks read what was written
 
 - **Status**: Accepted
-- **Date**: 2026-11-19, rewritten 2026-11-22, 2026-11-25 and 2026-11-26
+- **Date**: 2026-11-19, rewritten 2026-11-22, 2026-11-25, 2026-11-26 and 2026-11-27
 
 ## Context
 
@@ -50,16 +50,22 @@ The owner decided (2026-11-19), each the proposal put:
    - writing into cargo's copies of other projects.
 
    The pre-push hook pushes HEAD alone.
-2. **D2. How a file was edited is not guarded, but for an in-place edit by a pattern.**
-   The guards on inline interpreters, redirections and `tee` go; what was written is read
-   in the diff by the gate and review. `edit_all.py` stays as a tool. The guard on `time`
-   stays, since how a time was taken leaves no trace. `sed -i` and `perl -i` are refused
-   on any path (2026-11-26, the owner deciding at the retrospective after R2a): a pattern
-   can match where it was not meant to, a destructive mistake nothing shows until the diff
-   is read, and the owner's agreement that files are edited by the Edit and Write tools or
+2. **D2. How a file was edited is not guarded, but for an in-place edit by a pattern and
+   a write into the repository by the shell.** What was written is read in the diff by
+   the gate and review. `edit_all.py` stays as a tool. The guard on `time` stays, since
+   how a time was taken leaves no trace. `sed -i` and `perl -i` are refused on any path
+   (2026-11-26, the owner deciding at the retrospective after R2a): a pattern can match
+   where it was not meant to, a destructive mistake nothing shows until the diff is read,
+   and the owner's agreement that files are edited by the Edit and Write tools or
    `edit_all.py`, kept on 2026-11-20 with no check, was broken by 33 in-place `sed` edits
    of the repository's files in the session records from 2026-11-20 to 2026-11-26, against
-   the two the agent reported.
+   the two the agent reported. A redirection or `tee` into the working tree, not ignored
+   by git, and an inline Python script that opens a file for writing are refused
+   (2026-11-27, the owner deciding at the retrospective after Q29c): the agreement was
+   broken again after the guard on `sed -i`, by an inline Python script rewriting
+   `spikes/q29c-bounds/src/main.rs` and two heredocs writing spikes' `Cargo.toml`. A
+   spike's run kept as its record passes, `sh spikes/<name>/run.sh` into its `OUTPUT.txt`
+   and `diff` into its patch.
 3. **D3. The gate is three stages:**
    - **commit**, the hooks: the staged change and the message;
    - **push**, the pre-push hook: the whole gate, betterleaks over the commits not yet
@@ -99,7 +105,8 @@ The owner decided (2026-11-19), each the proposal put:
 
 The owner's working agreement, that files are edited by the Write and Edit tools or
 `edit_all.py`, is the owner's to keep or drop; the guard of D2 holds its in-place pattern
-edits, and nothing holds its other forms.
+edits and its writes by the shell into the tree, and nothing holds `cp`, `mv`, a script
+run from a file, or a target named by a variable.
 
 ## Consequences
 
@@ -145,6 +152,14 @@ edits, and nothing holds its other forms.
     check held it until D2's guard on `sed -i` and `perl -i` (2026-11-26), whose 13
     known-answer cases in `selftest.py` a guard never matching fails 8 of. Of 17 523 shell
     commands in the session records, it refuses 123, 75 of them on the repository's files.
+    D2's guard on writes by the shell (2026-11-27): of 9879 shell commands in this
+    project's session records it refuses 437 more, none passing that was refused. 160 are
+    redirections and `tee` into the tree: `crates` 62, `docs` 46, `spikes` 43 (an
+    `OUTPUT.txt` put together by hand among them), `fuzz` 7, `PROVENANCE.md` 2. 277 are
+    inline Python scripts writing a file: 132 name no path outside the tree, nearly all
+    rewriting its files, and 145 name the scratchpad or a temporary directory, many of them
+    writing only there, which a script run from a file or the Write tool does instead. Its
+    13 known-answer cases that block fail under the guard without it.
   - D3's push and version stages (2026-11-20), the owner choosing each as proposed:
     - `tests.py` runs each test binary on its own, the doctests as one, and judges each on
       its CPU time, at most 80 s on this machine's ten cores, and its memory, at most
