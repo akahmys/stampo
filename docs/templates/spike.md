@@ -16,7 +16,10 @@ A spike (PLANNING.md §3) is planned with [plan.md](plan.md) and run by this lis
    something faster first places its time by a whole run's profile (macOS `sample`), and
    its rule bounds how the time grows between two sizes ten times apart at least, not a
    ratio at one size. A rule setting a ratio names the two measurements it compares, each
-   mode and setting.
+   mode and setting. Two modes' times are compared on the same work, the counts of what
+   each makes equal, or the comparison says nothing of cost. A failure set down to
+   rounding is shown so by computing it exactly from the inputs as stored, not by a trace
+   in f64.
 2. [ ] **A spike weighing a replacement for a mechanism** measures it at each limit the code
    it replaces holds (`grep -rn 'const MAX_\|const DEFAULT' crates/*/src`), along the whole
    path the product takes it, built, checked and written, its time and memory stated; at

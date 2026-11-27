@@ -1,7 +1,8 @@
 # ADR-0042: Plans and spikes measure before they claim
 
 - **Status**: Accepted
-- **Date**: 2026-11-20, rewritten 2026-11-22, 2026-11-23, 2026-11-25 and 2026-11-26
+- **Date**: 2026-11-20, rewritten 2026-11-22, 2026-11-23, 2026-11-25, 2026-11-26 and
+  2026-11-27
 
 ## Context
 
@@ -141,7 +142,15 @@ keep their plane faces and radii off the lattice, and each runs at `HEAD` alone 
 any mode is set against it (S3): Q28's extension added a row of rings of pins with faces
 on the lattice of 0.25, which `HEAD` failed with `NoNormal`, and a TPMS under a
 transform, which `HEAD` refuses as `TransformedSheet`, both found only when the
-comparison ran (the retrospective of 2026-11-25, the owner deciding).
+comparison ran (the retrospective of 2026-11-25, the owner deciding). Two modes' times
+are compared on the same work, the counts of what each makes equal (S1): Q29b found 3lx
+no slower than `HEAD`, 9.17 to 9.63 s against 12.44 to 12.69 s, on 17224 crossings
+against 20268, and Q29c, with M1 moved so that both made 16726, found it more than a
+twentieth slower (the retrospective after Q29c, 2026-11-27, the owner deciding). A
+failure set down to rounding is shown so by exact arithmetic of the inputs as stored
+(S1): Q29b took a sample on a torus for rounding by a trace in f64, and Q29c, computing
+the torus exactly, found the sample on it and stampino's value off by 1.8·10⁻¹⁰ to
+3.9·10⁻¹⁰ (the same retrospective, the owner deciding).
 
 **Finding out** (PLANNING.md §6): a result of nothing states its range and marks an
 unshown reason unverified (item 4), nine blades having stood for 54 thickenings
