@@ -9,6 +9,12 @@ Q29a (ROADMAP.md §3, Q29 and Q30), run 2026-11-27 against stampino at the commi
 sh spikes/q29a-tie-bed/run.sh >> spikes/q29a-tie-bed/OUTPUT.txt 2>&1
 ```
 
+**Corrected by Q29b** (`spikes/q29b-ties/REPORT.md`, 2026-11-27): M's side below, by six
+axis neighbours and outside by the point alone, took a point on a concave edge for inside
+and counted its own rounding as outside. By the 27 points of a cube about the point, `edge`
+and `flush` have no wrong sign, not 25 and 100, `boss` 143 and `m3` 16288 SDF signs wrong,
+and Hermite's signs `boss` 143 and `m3` 493. The figures below are left as run.
+
 ## The question
 
 Where, and how often, does HEAD go wrong where operands meet, on each path that reads the
