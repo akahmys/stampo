@@ -21,7 +21,13 @@ History is in git.
   them, φ never taken for a distance. Next, Q30b, its plan first: that query's error,
   time and settling. Untested by U3 and U4: a numeric gradient kept at a crossing's middle
   and `faces_at` inside on a shared face.
-- **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
+- **Next**, set by the owner (2026-11-29): Q30's redesign, ahead of M5. Offsets, openings,
+  closings and shells become operations on the graph, the public API changing as it must; a
+  point's computed quantities (a distance, a crossing, a normal, a nearest point, a B-rep's
+  geometry) are held to the model's box's diagonal times 10⁻⁹, and a grid's (a mesh's shape, a
+  volume by voxels) state their error by the resolution, its constants measured; neither
+  promise is measured yet, and a record follows the measurement. Until then a union's seams'
+  error is a known limit (§1). Before it, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
   of the whole, unnarrowed, the graph's unit (ADR-0019's u1) first among its remaining
