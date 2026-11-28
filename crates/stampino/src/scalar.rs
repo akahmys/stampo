@@ -95,9 +95,9 @@ impl Scalar for f32 {
 pub(crate) type Probe = [[f64; 3]; 2];
 
 /// `value`, a shape's, as ADR-0044 item 1 takes it: where it is zero, ε signed by the first
-/// of `slopes` not zero, and zero where both are zero or either is not a number.
-pub(crate) fn signed(value: f64, [first, second]: [f64; 2]) -> f64 {
-    let along = if first == 0.0 { second } else { first };
+/// of `slopes` not zero, and zero where the deciding slope is zero or not a number.
+pub(crate) fn signed(value: f64, slopes: [f64; 2]) -> f64 {
+    let along = deciding(slopes);
     if value != 0.0 || along.is_nan() || along == 0.0 {
         value
     } else {
@@ -184,13 +184,12 @@ impl Dual {
         let (u, v) = (self.value, other.value);
         self.joined(other, u / v, |a, b| (a * v - u * b) / (v * v))
     }
+}
 
-    /// The slope that decides a tie: along the first direction, or the second where the
-    /// first is zero.
-    fn deciding(self) -> f64 {
-        let [a, b] = self.slopes;
-        if a == 0.0 { b } else { a }
-    }
+/// The slope that decides a tie: along the first direction, or the second where the first
+/// is zero.
+fn deciding([first, second]: [f64; 2]) -> f64 {
+    if first == 0.0 { second } else { first }
 }
 
 impl PartialEq for Dual {
@@ -262,7 +261,11 @@ impl Scalar for Dual {
     }
     /// At zero, one-sided along the probe: negated where the deciding slope is negative.
     fn absolute(self) -> Self {
-        if self.value < 0.0 || (self.value == 0.0 && self.deciding() < 0.0) { -self } else { self }
+        if self.value < 0.0 || (self.value == 0.0 && deciding(self.slopes) < 0.0) {
+            -self
+        } else {
+            self
+        }
     }
     fn larger(self, other: Self) -> Self {
         if other > self { other } else { self }

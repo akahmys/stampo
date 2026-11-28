@@ -9,15 +9,18 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: U4, Q29a's bed made a test, and Q29 closed (2026-11-28, the owner's plan).
-  `tests/ties.rs` holds six fixtures, their faces on voxels' corners and centres at 0.25
-  and 0.5: every SDF and Hermite sign is M_d's, decided exactly in f64, every plane
-  crossing's normal its face's; it fails before U1 and at U2, and under 5 breaks of U1 to
-  U3. Q29b's bed, its references mended, finds nothing wrong at `HEAD` on seven fixtures at
-  any placement; `flush`'s 36 and `boss`'s 4 were Q29a's M's. The lattice rule (ADR-0042,
-  plan.md item 4) lets a fixture set against M_d lie on the lattice, measured with the
-  whole gate on a copy. Untested: `row` and `m3`, needing exact arithmetic; skins,
-  offsets, shells and named meshes on the lattice. Next, Q30, then R2c (§1 Next).
+- **Done**: the retrospective after U4 (2026-11-28), on the five units from Q29d to U4,
+  the owner taking four proposals, each in a commit of its own (ADR-0042): a search for
+  places gathered into one mechanism by what takes the value as well as what makes it,
+  U2's having missed a TPMS sheet's writer; the whole gate run on a prototype before its
+  plan, U2's having failed `cargo doc`; a mode of several parts measured with each taken
+  out alone before a decision takes them, ADR-0044's item 4 having taken two parts of
+  3lx's that decided nothing; a bed's figures quoted by its mended reference, U2's and
+  U3's having quoted Q29a's M's errors. brodo's record was set against its tags, remote
+  `HEAD` and crates.io (v1.4.0, `HEAD` `7019770`): nothing stampino calls changed. The
+  refactoring read the units' code and put the deciding slope in one function, `signed`'s
+  comment mended. Next, Q30, then R2c (§1 Next); untested by U3 and U4, a numeric
+  gradient kept at a crossing's middle and `faces_at` inside on a shared face.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -70,7 +73,7 @@ History is in git.
   `layers.rs`'s sources grid matched by Morton order unneeded: they do, done (2026-11-24,
   ADR-0026).
   The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-11-27 again, its tags, remote `HEAD` and crates.io): 1.4.0 from
+- **brodo** (checked 2026-11-28 again, its tags, remote `HEAD` and crates.io): 1.4.0 from
   crates.io (published 2026-11-18, the latest, none yanked), `brodo = "1"`, Cargo.lock
   holding it, raised from 1.2.0 at the owner's word (2026-11-18); its tag v1.4.0, commit
   `f0a9c44`, the crate's `src` the tag's `crates/brodo/src` (`diff -r`). Its remote `HEAD`,
@@ -84,7 +87,10 @@ History is in git.
   leaf's rows as runs (issue 21) and colino's signs, walks and candidates repeating less
   work (issue 22), neither called by stampino (`git grep` over `crates/*/src`). Its remote
   `HEAD` since, `b4a5b5d` (2026-11-26), unreleased: parity's line crossings shared along a
-  leaf's lines (issue 23), in colino alone, which stampino does not depend on.
+  leaf's lines (issue 23), in colino alone, which stampino does not depend on. Its remote
+  `HEAD` since, `7019770` (2026-11-27), unreleased: an archive at a path read one entry at
+  a time (issue 24), in `archive.rs` and `quantise.rs`, neither called by stampino
+  (`git grep` over `crates/*/src`).
   1.1.0 to 1.4.0 add without breaking, no format version changing (their CHANGELOG).
   Reached by what stampino calls, its tests passing unchanged: `cache.rs`'s writing put
   in one function for `cache::Writer`, and `topology.rs`'s remap rebuilt for
@@ -143,12 +149,7 @@ History is in git.
     one lids a flush cut, and a shell, an opening and a closing differ from the same solid
     made whole (`spikes/q29a-tie-bed`). ADR-0032 measured no union whose operands met. Q30.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - U1: Q29d's digest change was the patch's polygon path, not the order, which keeps M1's bits.
-  - Q29d: its first full run set two sizes four times apart in voxels, not ten, and
-    compared profiles whose frames' names differed by the build's crate hash; both mended
-    and run again, the sizes changed with the owner to confirm. Its reference, a Python
-    script, broke L4 at the commit; ported to `src/reference.rs` and run again whole.
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
