@@ -261,6 +261,59 @@ fn a_union_s_signs_and_groups_are_its_shapes() -> Result<(), BoxError> {
     Ok(())
 }
 
+/// Two blocks stacked, x and y from −2 to 2, one z from −2 to 0 and one from 0 to 2: on the
+/// face z = 0 they share, inside the union, each block's own value is zero, so that the
+/// middle of a crossing's bracket there lies on the upper block's bottom face, the field
+/// flat along the edge. Every crossing on a side, x or y ±2, has the side's own normal and
+/// is named for a side, the normal and face taken at the bracket's outside end where the
+/// middle's term does not rise (ADR-0044 item 4); on z = 0, 15 lattice points along each
+/// of the four sides, y or x from −1.75 to 1.75, each one crossing. No group of the Hermite
+/// data or the named mesh is the shared face, the lower block's top or the upper's bottom,
+/// at that placement or moved by half a voxel, where the named mesh's edges, between voxels'
+/// centres, cross the faces.
+#[test]
+fn a_crossing_on_a_shared_face_takes_its_side_s_normal() -> Result<(), BoxError> {
+    let set = stacked(0.0)?;
+    stacked(0.5 * H)?;
+    let (mut sides, mut shared) = (0, 0);
+    for c in crossings(&set)? {
+        let mut q = corner(c.v);
+        q[c.axis] += c.fraction * H;
+        let across = [0, 1].into_iter().find(|&a| a != c.axis).unwrap_or(0);
+        if c.axis == 2 || (q[c.axis].abs() - 2.0).abs() > FRACTION || q[across].abs() >= 2.0 {
+            continue;
+        }
+        if q[2].abs() >= 2.0 {
+            continue;
+        }
+        let mut want = [0.0; 3];
+        want[c.axis] = q[c.axis].signum();
+        assert!(close(c.normal, want, NORMAL), "{q:?} axis {}: {:?}", c.axis, c.normal);
+        assert!(c.group.contains(":side "), "{q:?} axis {}: {}", c.axis, c.group);
+        sides += 1;
+        shared += usize::from(q[2].to_bits() == 0.0_f64.to_bits());
+    }
+    assert_eq!(shared, 60, "{sides} crossings on the sides");
+    Ok(())
+}
+
+/// The two blocks stacked, moved by `shift` along each axis: their Hermite data, each group
+/// of it and of their named mesh asserted not their shared face.
+fn stacked(shift: f64) -> Result<Hermite, BoxError> {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let square = square([shift, shift], 2.0, 0.0);
+    let below = graph.add(Node::Extrusion(Extrusion::new(square.clone(), shift - 2.0, shift)))?;
+    let above = graph.add(Node::Extrusion(Extrusion::new(square, shift, shift + 2.0)))?;
+    let stack = graph.add(Node::Union(Union::new(vec![below, above])))?;
+    let set = hermite(&graph, stack)?;
+    let (_, named) = stampino::named_mesh(&graph, stack, &settings()?)?;
+    let inside = [format!("extrusion{below}:top"), format!("extrusion{above}:bottom")];
+    for name in set.group_names().iter().chain(named.names()) {
+        assert!(!inside.contains(name), "{shift}: {name} among {:?}", named.names());
+    }
+    Ok(set)
+}
+
 /// Groups are named by their paths: a pattern's copies within a composite apart, and a shape
 /// two composites reach by the first one's (ADR-0020); a difference's both shapes named, and
 /// an intersection's; a shape two transforms place, by each transform.

@@ -9,17 +9,16 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: U2, a sample's sign and exact quarter turns (2026-11-28, the owner's plan).
-  A shape's value exactly zero is ±ε by its slope along the probe on every path, the
-  grid, a TPMS sheet's, a point in f64 and in Dual, and `f32`'s rounding keeps a sign;
-  a field whose gradient is found numerically keeps its zero (ADR-0044 item 1). A turn
-  at the `f64` nearest a quarter's multiple is exact, the B-rep's too, `stampino::sin_cos`
-  (item 5). Four tests, 14 breaks failing them. M1's dump keeps its bits at h 1 and 0.33,
-  its time unchanged. Q29a's bed at placements on the lattice: no skin, SDF signs wrong
-  on `m3` 94 where 16475, `boss` 4, `flush` 36, none elsewhere, none refused; Hermite
-  normals newly wrong on `ring` (69) and `stack` (50), until U3, the owner accepting;
-  control placements unchanged. Untested: a sign by the probe's second direction. Next,
-  U3 and U4, each planned and approved: a crossing's face and normal, the bed made tests.
+- **Done**: U3, a crossing's face and normal (2026-11-28, the owner's plan, ADR-0044 item 4
+  rewritten). A crossing's normal and group are taken at its bracket's middle, but where
+  the term there is flat along the edge, at the outside end; the edge probe and the end
+  whose term changes sign, tried first, decided nothing measured and are left out. One
+  test, two stacked blocks at two placements, failing at `HEAD` and under 4 breaks.
+  M1's dump keeps its bits at h 1 and 0.33, its time unchanged. Q29a's bed loses its
+  wrong Hermite normals on `ring` (69) and `stack` (50), nothing else changing; SDF signs
+  still wrong on `m3` 94, `boss` 4, `flush` 36. Untested: a numeric gradient kept at the
+  middle, which M1's digest alone shows; `faces_at` at a point inside on a shared face.
+  Next, U4, planned and approved: the bed made tests.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -150,7 +149,7 @@ History is in git.
     compared profiles whose frames' names differed by the build's crate hash; both mended
     and run again, the sizes changed with the owner to confirm. Its reference, a Python
     script, broke L4 at the commit; ported to `src/reference.rs` and run again whole.
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 

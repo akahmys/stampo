@@ -6,6 +6,11 @@ they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
 ## Unreleased
 
+A crossing whose term at the middle of its bracket is flat along its edge, as on two
+blocks' shared face inside their union, takes its normal and group at the bracket's
+outside end (ADR-0044 item 4): its Hermite normal and group and a named mesh's face there
+are the side's, where they were the shared face's. Every other output keeps its bits.
+
 A shape's value exactly zero at a sample is ±ε, `f32`'s least positive value, signed by
 its slope along a fixed direction, and a value rounding to zero in `f32` keeps its sign so
 (ADR-0044 item 1): the SDF, its mesh, a named mesh's faces and Hermite data change where a

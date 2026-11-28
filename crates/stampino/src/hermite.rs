@@ -26,7 +26,7 @@ use crate::error::EvalError;
 use crate::foot;
 use crate::point::{Decided, Decider, Pointwise};
 use crate::reach::Walk;
-use crate::scalar::Scalar;
+use crate::scalar::{Dual, Scalar};
 use crate::settings::Settings;
 use crate::shell::Hollow;
 use crate::vector::{length, sub};
@@ -79,7 +79,7 @@ struct Leaf {
     names: Vec<((usize, usize), String)>,
 }
 
-impl Asked<'_> {
+impl<'g> Asked<'g> {
     /// The Hermite data on `sdf`'s topology.
     ///
     /// # Errors
@@ -205,39 +205,63 @@ impl Asked<'_> {
     ) -> Result<Found, EvalError> {
         let (h, p) = (settings.voxel_size(), settings.corner(v));
         let at = along(p, axis, h);
-        let mid = self.bisect(walk, &at, inside)?;
-        let (value, decider) = self.field.decided(walk, at(mid))?;
+        let (mid, taken, value, decider) = self.crossing(walk, &at, (axis, inside))?;
         let no_normal = EvalError::NoNormal { node: decider.node, at: v, axis };
         let fraction = <f32 as Scalar>::from_f64(mid);
+        let q = at(taken);
         let Decided::Shape(field, placement) = decider.by else {
             let (normal, name) =
-                self.own_face(walk, &decider, value.gradient, at(mid), (axis, inside))?;
+                self.own_face(walk, &decider, value.gradient, q, (axis, inside))?;
             // A fillet of an operand found numerically has no gradient by the dual number,
             // and takes the whole field's as such a shape does.
             let numeric = value.gradient.iter().any(|g| !g.is_finite());
             let fillet = matches!(decider.by, Decided::Fillet) && numeric;
-            let normal = self.differenced(walk, normal, fillet, at(mid), h, (axis, inside))?;
+            let normal = self.differenced(walk, normal, fillet, q, h, (axis, inside))?;
             let normal = normal.ok_or(no_normal)?;
             return Ok(Found { fraction, normal, group: (decider.place, 0), name });
         };
-        let local = placement.invert(at(mid));
+        let local = placement.invert(q);
         let (kind, face) = field.face(local)?.ok_or(no_normal.clone())?;
         let normal = unit_along(value.gradient, axis, inside)
             .or_else(|| unit_along(placement.direction(face.normal), axis, inside));
-        let normal = self.differenced(walk, normal, field.numeric(), at(mid), h, (axis, inside))?;
+        let normal = self.differenced(walk, normal, field.numeric(), q, h, (axis, inside))?;
         let name = field.face_name(face.ordinal).map(|f| group_name(&decider, kind, &f));
         let (normal, name) = normal.zip(name).ok_or(no_normal)?;
         Ok(Found { fraction, normal, group: (decider.place, face.ordinal), name })
     }
 
-    /// The fraction along `at`, from 0 to 1, where the field crosses zero, the end at 0
-    /// `inside` or not: bisection until the bracket is below an `f32`'s spacing there.
-    fn bisect(
+    /// The crossing along `at`, an edge along `axis` from an end `inside` or not: its
+    /// fraction, the bracket's middle; the fraction its face and normal are taken at; and the
+    /// term deciding there, with its value and gradient (ADR-0044 item 4). That is the
+    /// middle, but where the term deciding there is flat along the edge, φ zero there on a
+    /// face of its own inside the solid, the bracket's outside end, past which it rises.
+    fn crossing(
+        &self,
+        walk: &mut Walk,
+        at: &dyn Fn(f64) -> [f64; 3],
+        (axis, inside): (usize, bool),
+    ) -> Result<(f64, f64, Dual, Decider<'_, 'g>), EvalError> {
+        let (lo, hi) = self.bracket(walk, at, inside)?;
+        let mid = 0.5 * (lo + hi);
+        let (value, decider) = self.field.decided(walk, at(mid))?;
+        // A gradient found numerically, NaN here, is not flat: the middle's, its differences
+        // taken there.
+        if value.gradient.get(axis).is_some_and(|g| g.abs() < f64::MIN_POSITIVE) {
+            let out = if inside { hi } else { lo };
+            let (value, decider) = self.field.decided(walk, at(out))?;
+            return Ok((mid, out, value, decider));
+        }
+        Ok((mid, mid, value, decider))
+    }
+
+    /// The bracket along `at`, from 0 to 1, holding the field's crossing of zero, the end at
+    /// 0 `inside` or not: bisection until it is below an `f32`'s spacing there.
+    fn bracket(
         &self,
         walk: &mut Walk,
         at: &dyn Fn(f64) -> [f64; 3],
         inside: bool,
-    ) -> Result<f64, EvalError> {
+    ) -> Result<(f64, f64), EvalError> {
         let narrow = |lo: f64, hi: f64| {
             let f = <f32 as Scalar>::from_f64(lo);
             hi - lo <= f64::from(f.next_up() - f)
@@ -257,7 +281,7 @@ impl Asked<'_> {
         if !narrow(lo, hi) {
             return Err(EvalError::NotConverged { steps: self.steps });
         }
-        Ok(0.5 * (lo + hi))
+        Ok((lo, hi))
     }
 
     /// The group of the crossing on the edge from `p` along `axis`, a voxel `h` long, from
@@ -272,8 +296,8 @@ impl Asked<'_> {
         v: Coord,
     ) -> Result<Group, EvalError> {
         let at = along(p, axis, h);
-        let q = at(self.bisect(walk, &at, inside)?);
-        let (_, decider) = self.field.decided(walk, q)?;
+        let (_, taken, _, decider) = self.crossing(walk, &at, (axis, inside))?;
+        let q = at(taken);
         group(&decider, q)?.ok_or(EvalError::NoNormal { node: decider.node, at: v, axis })
     }
 }

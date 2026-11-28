@@ -38,7 +38,7 @@ measurement); and its time is a fixed share above
 ## Decision
 
 The human decided (2026-11-27, items 1 to 4 and 6; 2026-11-28, items 7 to 9, item 6
-rewritten, and items 1 and 5 completed with U2's plan), item 5 by Q29c's rule, set before measuring and approved with its plan,
+rewritten, items 1 and 5 completed with U2's plan, and item 4 rewritten with U3's), item 5 by Q29c's rule, set before measuring and approved with its plan,
 accepting this record:
 
 1. **A sample is signed by Simulation of Simplicity along a fixed probe** (3lx): a shape's
@@ -52,8 +52,14 @@ accepting this record:
    of its nearest edge's offset.
 3. **The probe is turned into each placed shape's own frame** before its comparisons, by
    the transpose of the placement's direction.
-4. **A crossing's face and normal are decided with the probe the edge, outwards, then d**,
-   by the term whose own value changes sign across the bracket.
+4. **A crossing's face and normal are taken at its bracket's middle, but where the term
+   deciding there is flat along the edge, at the bracket's outside end**: there φ is zero
+   on a face of the term's own inside the solid, as on two blocks' shared face, and the
+   term rises just beyond. A gradient found numerically, NaN, is not flat. The probe the
+   edge, outwards, and the term whose own value changes sign across the bracket, which
+   U3's prototype tried first, decided no crossing of the suite or Q29a's bed, each
+   broken alone changing neither by a byte, and are not taken (TESTING.md T3); the
+   outside end always, the patch's, moved a sheet's normal 4e-8 rad off its operand's.
 5. **A turn is a quarter turn when its angle is the f64 nearest a quarter's multiple**, its
    sine and cosine then 0 and ±1 exactly (Q29c's B); any other angle is turned as written.
    A B-rep's copy is turned by the same sine and cosine, `stampino::sin_cos`.
@@ -82,7 +88,7 @@ accepting this record:
   than M3's, or a scroll whose law varies, is measured before a test relies on it.
 - **The patch's three shortcuts are mended in the implementation**: the polygon's
   distance one path in Dual and f64, every path taking a sample through the perturbation,
-  and the normal taken at the crossing, not the bracket's outside end.
+  and the normal taken at the bracket's outside end only where the middle's term is flat.
 - **Tests may then hold at any placement**: the fixtures' rule of plane faces off the
   lattice (ADR-0042) is a rule, changed only as AGENTS.md sets, once the units land.
 - **Where 3lx's added time goes** (`Meridional::point`, `EvalError`'s drop) is not known.

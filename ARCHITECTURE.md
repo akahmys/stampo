@@ -393,8 +393,10 @@ from the shapes exactly, for every shape and join.
   tile's sign is its value's, the background's outside.
 - On each edge a leaf point owns whose ends' signs differ, the crossing is found by
   bisection until its bracket is below the spacing of an `f32` at its fraction, past the
-  steps `EvalError::NotConverged`; its fraction, normal and group are taken at the
-  bracket's middle.
+  steps `EvalError::NotConverged`; its fraction is the bracket's middle, and its normal
+  and group are taken there, but where the term deciding there is flat along the edge, φ
+  zero on a face of its own inside the solid, at the bracket's outside end (ADR-0044
+  item 4).
 - The normal is the gradient of the term the joins chose, by a dual number implementing
   `Scalar`; on a tie of values, the term whose slope along the probe decides, so the
   one-sided gradient there (ADR-0044 item 2). Where that is not of unit length within brodo's 10⁻⁶, or points against the
