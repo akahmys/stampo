@@ -28,7 +28,7 @@ use crate::layers::{self, Edit, LEAF_EDGE, Layers, Tag, apply, region_origin, sa
 use crate::mesh::grid_mesh;
 use crate::offset::Nearest;
 use crate::raster::Bounds;
-use crate::scalar::{Dual, Probe};
+use crate::scalar::{self, Dual, Probe};
 use crate::settings::Settings;
 use crate::transform::Rotation;
 use crate::vector::{SQRT_3, sub, unit};
@@ -123,7 +123,7 @@ pub(crate) fn cut(
     let (band, rotation) = (settings.band_width(), Rotation::about_z(angle));
     let g = mid_surface(node, &origins, sheet, rotation, settings)?;
     let mesh = grid_mesh(&g, &settings.voxel_to_world())?;
-    let (half, reach) = (0.5 * sheet.thickness, band + 0.5 * sheet.thickness);
+    let reach = band + 0.5 * sheet.thickness;
     // Cubes of half the reach, which set the search's speed and no value: of eight voxels,
     // two, one, the reach and half of it, the fastest across five sheets (ADR-0033).
     let nearest = Nearest::new(mesh, 0.5 * reach);
@@ -136,14 +136,13 @@ pub(crate) fn cut(
             Ok(())
         })?;
     }
+    let field = SheetField { sheet, rotation, nearest, reach };
     negated.sdf.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
         for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
-            let d = nearest.distance(settings.centre(v), reach) - half;
-            *value = sampled(-d, band)?;
+            *value = sampled(-field.signed(settings.centre(v)), band)?;
         }
         Ok(())
     })?;
-    let field = SheetField { sheet, rotation, nearest, reach };
     Ok((csg::join(csg::Boolean::Difference, body, &negated)?, Some(field)))
 }
 
@@ -160,6 +159,16 @@ impl SheetField {
     /// The field at `p`, as the sheet's voxels have it before clamping.
     pub(crate) fn at(&self, p: [f64; 3]) -> f64 {
         self.nearest.distance(p, self.reach) - 0.5 * self.sheet.thickness
+    }
+
+    /// The field at `p` as a shape's is taken (ADR-0044 item 1): where it is zero, ±ε by its
+    /// slope along the probe, the sheet being in place.
+    pub(crate) fn signed(&self, p: [f64; 3]) -> f64 {
+        let value = self.at(p);
+        if value != 0.0 {
+            return value;
+        }
+        scalar::signed(value, self.dual(p, &scalar::probe()).slopes)
     }
 
     /// The field at `p`, as evaluated, and as its gradient the sheet's as defined, the

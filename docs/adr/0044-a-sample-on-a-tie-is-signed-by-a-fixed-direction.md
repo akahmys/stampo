@@ -30,20 +30,22 @@ reference of the stored inputs. The torus's error is the curve search's toleranc
 3.863e-10 on M3's curve; neither a tolerance of 10⁻¹² nor a search narrowed by the slope
 leaves the bed without such samples, and the narrowed one costs more than a twentieth.
 Q29c's 18 other samples lie within rounding of a face, none on one: f64 decides their sign,
-and M_d's move crosses the face. 3lx's digest differs from `HEAD`'s by the lexicographic
-order alone, normals under 1e-05 degrees apart, and its time is a fixed share above
+and M_d's move crosses the face. 3lx's digest differs from `HEAD`'s, normals under 1e-05
+degrees apart, by the patch's polygon distance, the order alone keeping M1's bits (U1's
+measurement); and its time is a fixed share above
 `HEAD`'s at two sizes more than ten times apart in voxels, more than a twentieth.
 
 ## Decision
 
-The human decided (2026-11-27, items 1 to 4 and 6; 2026-11-28, items 7 to 9 and item 6
-rewritten), item 5 by Q29c's rule, set before measuring and approved with its plan,
+The human decided (2026-11-27, items 1 to 4 and 6; 2026-11-28, items 7 to 9, item 6
+rewritten, and items 1 and 5 completed with U2's plan), item 5 by Q29c's rule, set before measuring and approved with its plan,
 accepting this record:
 
 1. **A sample is signed by Simulation of Simplicity along a fixed probe** (3lx): a shape's
    value exactly zero is ±ε, f32's least positive value, by the sign of its slope along
    d = (1, √2, √3)/√6, then along (√5, √7, √11) made a unit where that slope is zero; a
-   value rounding to zero in f32 keeps its sign as ±ε.
+   value rounding to zero in f32 keeps its sign as ±ε. A field whose gradient is found
+   numerically has no slope, and its zero stays zero, in the grid as at a point.
 2. **Dual's order is lexicographic** on its value, then its slopes along the probe, so that a
    min or max of tied terms takes the one-sided derivative (Danskin's theorem); `absolute`,
    `hypotenuse` and `square_root` are one-sided at zero; a polygon's distance is the length
@@ -54,6 +56,7 @@ accepting this record:
    by the term whose own value changes sign across the bracket.
 5. **A turn is a quarter turn when its angle is the f64 nearest a quarter's multiple**, its
    sine and cosine then 0 and ±1 exactly (Q29c's B); any other angle is turned as written.
+   A B-rep's copy is turned by the same sine and cosine, `stampino::sin_cos`.
 6. **No exact arithmetic library is taken, and a test's reference judges no sign at P3**:
    a sample within rounding of a face and not on it in exact arithmetic of the stored
    inputs, where f64 decides the sign; and a sample whose φ lies within 3.863e-10 of zero

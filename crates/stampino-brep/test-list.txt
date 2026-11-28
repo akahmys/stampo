@@ -2,6 +2,7 @@ doc stampino-brep crates/stampino-brep/src/lib.rs - brep #1
 doc stampino-brep crates/stampino-brep/src/lib.rs - brep #2
 lib stampino_brep clear::tests::a_turn_at_the_limit_is_checked_in_time
 lib stampino_brep fit::tests::the_curve_interpolates
+lib stampino_brep kernel::tests::a_quarter_turn_is_exact
 lib stampino_brep read::tests::a_degenerate_triangle_is_left_out_and_zero_has_one_sign
 lib stampino_brep read::tests::a_face_s_stl_is_checked
 lib stampino_brep read::tests::drawexe_s_result_line_is_read

@@ -257,7 +257,7 @@ impl Spec {
         if angle == 0.0 {
             return Ok(self.clone());
         }
-        let (sin, cos) = angle.sin_cos();
+        let (sin, cos) = stampino::sin_cos(angle);
         let turn = Turn { sin, cos };
         let edges = self
             .edges
@@ -309,5 +309,31 @@ impl Spec {
             return Err(refused(node, report));
         }
         Ok(built.body)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::f64::consts::FRAC_PI_2;
+
+    use stampino::Unit;
+    use stampino_param::{Extrusion, Graph, Node};
+
+    /// A solid turned by the `f64` nearest a quarter turn takes each vertex (x, y, z) to
+    /// (−y, x, z) bit for bit, as the SDF's copy does: its sine and cosine 1 and 0 exactly
+    /// (ADR-0044 item 5), where `FRAC_PI_2.sin_cos()`'s cosine is 6.1e-17.
+    #[test]
+    fn a_quarter_turn_is_exact() {
+        let mut graph = Graph::new(Unit::Millimetre);
+        let square = vec![[2.0, 0.5], [3.0, 0.5], [3.0, 1.5], [2.0, 1.5]];
+        let node = graph.add(Node::Extrusion(Extrusion::new(square, 0.0, 1.0))).unwrap();
+        let Ok(Node::Extrusion(extrusion)) = graph.get(node) else { panic!("no extrusion") };
+        let spec = crate::extrusion::solid(&graph, node, extrusion, 1.0).unwrap().0;
+        let turned = spec.turned(node, FRAC_PI_2).unwrap();
+        assert_eq!(spec.vertices.len(), 8);
+        for ((p, _), (q, _)) in spec.vertices.iter().zip(&turned.vertices) {
+            let want = [-p.y, p.x, p.z].map(f64::to_bits);
+            assert_eq!([q.x, q.y, q.z].map(f64::to_bits), want, "{p:?}");
+        }
     }
 }

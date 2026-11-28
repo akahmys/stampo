@@ -228,6 +228,8 @@ its Hermite data is made as every shape's (§5.4).
 Evaluation walks with a stack the instances the root reaches, each a node placed at
 G · Rz(α): an angle α about z, and a general part G, a similarity, none where no transform
 is reached, so that such an instance is placed as by α alone, bit for bit (ADR-0017). A
+turn's sine and cosine are `stampino::sin_cos`'s: 0 and ±1 exactly where its angle is the
+`f64` nearest a multiple of a quarter turn (ADR-0044 item 5). A
 pattern's copies are its operand at their angles added to α; a union's operands take its
 place; a transform's operand is placed at G · Rz(α) · T, its angle zero, and a linear
 pattern's copy k as by a transform moving it k times the step, the product, not a sum of
@@ -372,7 +374,9 @@ from the shapes exactly, for every shape and join.
   of §5.1: an exception, for Hermite data alone, that ADR-0020 states. Each shape's field is
   one function, which rasterizing and the evaluator share; the evaluator walks the
   instances as evaluation does and joins their fields as `csg` joins grids, so that each
-  shape's value clamped to the band and rounded to `f32` gives the SDF's value at a voxel's
+  shape's value, ±ε where it is exactly zero by its slope along the probe, ε `f32`'s least
+  positive value, clamped to the band and rounded to `f32`, a value rounding to zero
+  keeping its sign as ±ε (ADR-0044 item 1), gives the SDF's value at a voxel's
   centre, bit for bit. A point is taken from the root down, each step left out whose reach
   does not hold it, a box outside which its value is at least the widened band: a shape's
   box as it is rasterized, a union's the hull of its parts', an intersection's their meet,
@@ -493,7 +497,7 @@ too (`BrepError::TooManyPoints`, naming the node whose points pass it), and it h
 matrix depends on its parameters alone, so its elimination is recorded once for each
 number of points and replayed on each set of them, the same bits as eliminating with them. A
 node's solid is built once and each copy turned from it, its points, its curves' and
-surfaces' points and frames mapped by the angle's sine and cosine; the angles are `stampino::copy_angle`'s, public so that they are the SDF's bit for
+surfaces' points and frames mapped by the angle's sine and cosine, `stampino::sin_cos`'s; the angles are `stampino::copy_angle`'s, public so that they are the SDF's bit for
 bit. A copy placed by a transform is built at its general part's scale, the scale taken
 into the lengths it is built with as the unit is, turned by its angle, and moved by the
 rest of G, `stampino::Affine`, composed as evaluation composes it: where G's orthogonal

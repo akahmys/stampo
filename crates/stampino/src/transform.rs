@@ -2,7 +2,7 @@
 //! general part a transform gives, the placement G · Rz(α) (ARCHITECTURE.md §5.1,
 //! ADR-0017).
 
-use std::f64::consts::TAU;
+use std::f64::consts::{FRAC_PI_2, TAU};
 
 use stampino_param::{Graph, Transform};
 
@@ -16,6 +16,42 @@ pub fn copy_angle(angle: f64, k: u32, count: u32) -> f64 {
     angle + TAU * f64::from(k) / f64::from(count)
 }
 
+/// The sine and cosine of a turn by `angle`: 0 and ±1 exactly where `angle` is the `f64`
+/// nearest a multiple of a quarter turn, `angle.sin_cos()` otherwise (ADR-0044 item 5). A
+/// solid's turn and a B-rep's take theirs here, so that a copy turned a quarter takes a
+/// point on the lattice to one.
+#[must_use]
+pub fn sin_cos(angle: f64) -> (f64, f64) {
+    let k = (angle / FRAC_PI_2).round();
+    if angle.is_finite() && angle.to_bits() == nearest_quarters(k).to_bits() {
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "the count's residue, a whole number from 0 to 3"
+        )]
+        return match k.rem_euclid(4.0) as u8 {
+            0 => (0.0, 1.0),
+            1 => (1.0, 0.0),
+            2 => (0.0, -1.0),
+            _ => (-1.0, 0.0),
+        };
+    }
+    angle.sin_cos()
+}
+
+/// The `f64` nearest k · π/2: of k · (π/2)'s rounding and its two neighbours, the one
+/// nearest k · π/2 held as k times π/2's `f64` and that `f64`'s error, 6.123233995736766e-17,
+/// the product's own rounding taken by a fused multiply-add.
+fn nearest_quarters(k: f64) -> f64 {
+    const LOW: f64 = 6.123_233_995_736_766e-17;
+    let c = k * FRAC_PI_2;
+    let error = k.mul_add(FRAC_PI_2, -c) + k * LOW;
+    let off = |x: f64| ((x - c) - error).abs();
+    [c.next_down(), c.next_up()]
+        .into_iter()
+        .fold(c, |best, x| if off(x) < off(best) { x } else { best })
+}
+
 /// A turn about the z axis by an angle, anticlockwise seen from +z.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Rotation {
@@ -26,7 +62,7 @@ pub(crate) struct Rotation {
 impl Rotation {
     /// The turn by `angle`, in radians.
     pub(crate) fn about_z(angle: f64) -> Self {
-        let (sin, cos) = angle.sin_cos();
+        let (sin, cos) = sin_cos(angle);
         Self { cos, sin }
     }
 
@@ -116,7 +152,7 @@ impl Affine {
         let [ax, ay, az] = three(t.axis())?;
         let length = ax.hypot(ay).hypot(az);
         let [x, y, z] = [ax / length, ay / length, az / length];
-        let (sin, cos) = graph.number(t.angle())?.sin_cos();
+        let (sin, cos) = sin_cos(graph.number(t.angle())?);
         let k = 1.0 - cos;
         let turn = [
             [cos + x * x * k, x * y * k - z * sin, x * z * k + y * sin],
@@ -271,5 +307,44 @@ impl Placement {
         let shape = Bounds { lo: bounds.lo.map(|e| e + band), hi: bounds.hi.map(|e| e - band) };
         let placed = g.bounds(&self.rotation.bounds(&shape));
         Bounds { lo: placed.lo.map(|e| e - band), hi: placed.hi.map(|e| e + band) }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::f64::consts::FRAC_PI_2;
+
+    use super::{copy_angle, sin_cos};
+
+    /// k · π/2's nearest `f64`, for k from −8 to 12: k · (π/2)'s rounding, but at k = 11 its
+    /// neighbour above, 17.278759594743864 (π to 60 digits in exact rationals, 2026-11-28).
+    fn quarters() -> impl Iterator<Item = (i32, f64)> {
+        (-8..=12)
+            .map(|k| (k, if k == 11 { 17.278_759_594_743_864 } else { f64::from(k) * FRAC_PI_2 }))
+    }
+
+    /// At the `f64` nearest each multiple of a quarter turn the sine and cosine are 0 and ±1
+    /// exactly, and at its two neighbours `sin_cos`'s (ADR-0044 item 5); a pattern's copies
+    /// of 4, 8 and 12 take quarter turns at those angles.
+    #[test]
+    fn a_quarter_turn_is_exact_at_the_nearest_f64() {
+        let bits = |(s, c): (f64, f64)| [s.to_bits(), c.to_bits()];
+        let exact = [(0.0, 1.0), (1.0, 0.0), (0.0, -1.0), (-1.0, 0.0)];
+        let neighbour = (11.0 * FRAC_PI_2).next_up().to_bits();
+        assert_eq!(neighbour, 17.278_759_594_743_864_f64.to_bits(), "k · (π/2)'s neighbour");
+        for (k, angle) in quarters() {
+            let want = exact.get(k.rem_euclid(4) as usize).copied().unwrap_or_default();
+            assert_eq!(bits(sin_cos(angle)), bits(want), "{k}: {angle}");
+            for off in [angle.next_up(), angle.next_down()] {
+                assert_eq!(bits(sin_cos(off)), bits(off.sin_cos()), "{k}: {off}");
+            }
+        }
+        for count in [4_u32, 8, 12] {
+            for quarter in 0..4 {
+                let angle = copy_angle(0.0, quarter * count / 4, count);
+                let want = exact.get(quarter as usize).copied().unwrap_or_default();
+                assert_eq!(bits(sin_cos(angle)), bits(want), "{quarter} of {count}");
+            }
+        }
     }
 }

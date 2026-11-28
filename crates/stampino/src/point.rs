@@ -24,7 +24,7 @@ use crate::bounds::shape_bounds;
 use crate::csg::{self, Hard};
 use crate::error::EvalError;
 use crate::reach::{Held, Kind, Reaches, Walk};
-use crate::scalar::{Dual, Probe, Scalar, probe};
+use crate::scalar::{Dual, Probe, Scalar, probe, signed};
 use crate::settings::Settings;
 use crate::shell::Hollow;
 use crate::tpms::SheetField;
@@ -187,7 +187,7 @@ impl<'g> Pointwise<'g> {
     ) -> Result<f32, EvalError> {
         let wide = self.wide;
         let clamped = |field: &ShapeField<'g>, placement: Placement| {
-            let d = placement.scale() * field.at(placement.invert(p))?;
+            let d = value_at(field, placement, p)?;
             Ok(<f32 as Scalar>::from_f64(d.clamp(-wide, wide)))
         };
         let blend = |operation, a: f32, b: f32, r| {
@@ -538,9 +538,19 @@ where
     }
 }
 
-/// `field` placed by `placement` at `p`: s · φ(G⁻¹ p), G = s · Q · (·) + t.
-fn value_at(field: &ShapeField<'_>, placement: Placement, p: [f64; 3]) -> Result<f64, EvalError> {
-    Ok(placement.scale() * field.at(placement.invert(p))?)
+/// `field` placed by `placement` at `p`: s · φ(G⁻¹ p), G = s · Q · (·) + t; where that is
+/// zero, `dual_at`'s, ±ε by its slope along the probe (ADR-0044 item 1). Every path taking
+/// a shape's value takes it here.
+pub(crate) fn value_at(
+    field: &ShapeField<'_>,
+    placement: Placement,
+    p: [f64; 3],
+) -> Result<f64, EvalError> {
+    let value = placement.scale() * field.at(placement.invert(p))?;
+    if value != 0.0 {
+        return Ok(value);
+    }
+    Ok(dual_at(field, placement, p, &probe())?.value)
 }
 
 /// `field` placed by `placement` at `p`, with its gradient: ∇(s · φ ∘ G⁻¹) = Q ∇φ,
@@ -553,7 +563,7 @@ fn dual_at(
     probe: &Probe,
 ) -> Result<Dual, EvalError> {
     let local = field.dual(placement.invert(p), &probe.map(|d| placement.back(d)))?;
-    let value = placement.scale() * local.value;
+    let value = signed(placement.scale() * local.value, local.slopes);
     Ok(Dual { value, gradient: placement.direction(local.gradient), slopes: local.slopes })
 }
 
@@ -702,6 +712,7 @@ mod tests {
 
     use super::{Duals, Plain, Pointwise};
     use crate::reach::Walk;
+    use crate::scalar::{EPSILON, probe};
     use crate::{Settings, Sheets, Unit, layers};
 
     type BoxError = Box<dyn Error + Send + Sync>;
@@ -1209,8 +1220,8 @@ mod tests {
     }
 
     /// At each of `points`, the field's gradient as `along_the_probe` has it, and its
-    /// value the field's, bit for bit: each point asserted on its tie, the field exactly
-    /// zero there, or, `turned`, the point turned by the field's third step's placement and
+    /// value the field's, bit for bit: each point asserted on its tie, the field ±ε there,
+    /// a shape's value exactly zero, or, `turned`, the point turned by the field's third step's placement and
     /// asserted to turn back to it exactly. The points compared, counted.
     fn on_the_tie(
         field: &Pointwise<'_>,
@@ -1229,7 +1240,7 @@ mod tests {
                 p
             } else {
                 let zero = field.phi(&mut walk, local)?.abs().to_bits();
-                assert_eq!(zero, 0, "{local:?} is not on the tie");
+                assert_eq!(zero, f64::from(EPSILON).to_bits(), "{local:?} is not on the tie");
                 local
             };
             let got = field.decided(&mut walk, p)?.0;
@@ -1239,6 +1250,59 @@ mod tests {
             assert!(close, "{p:?}: {:?} against {want:?}", got.gradient);
         }
         Ok(points.len())
+    }
+
+    /// Where a shape's value is exactly zero, at a grid's voxels of 1 whose centres lie on a
+    /// block's side faces, every path takes it as ±ε by its slope along the probe (ADR-0044
+    /// item 1): the grid, the field in `f64`, with its gradient and as sampled, the sign the
+    /// field takes 10⁻⁶ along the probe's first direction. The block, x from −0.5 to 4.5, y
+    /// from −1.5 to 3.5 and z from 1 to 3, has 40 centres on those faces, 12 on each of four,
+    /// less two on each of its four vertical edges counted twice; and so has it turned a
+    /// quarter about z by a transform, its centres turned to centres (item 5). A pattern of
+    /// four copies of a block from x 5.5 to 8.5 and y −0.5 to 2.5, apart, has 24 each.
+    #[test]
+    fn a_zero_is_signed_along_the_probe() -> Result<(), BoxError> {
+        let mut graph = Graph::new(Unit::Millimetre);
+        let block =
+            graph.add(Node::Extrusion(Extrusion::new(square([2.0, 1.0], 2.5), 1.0, 3.0)))?;
+        let quarter = Transform::new(block).turned([0.0, 0.0, 1.0], std::f64::consts::FRAC_PI_2);
+        let turned = graph.add(Node::Transform(quarter))?;
+        let apart =
+            graph.add(Node::Extrusion(Extrusion::new(square([7.0, 1.0], 1.5), 1.0, 3.0)))?;
+        let pattern = graph.add(Node::CircularPattern(CircularPattern::new(apart, 4)))?;
+        for (root, signed) in [(block, 40), (turned, 40), (pattern, 96)] {
+            assert_eq!(signed_on_the_grid(&graph, root)?, signed, "{root}");
+            assert!(matches_the_grid(&graph, root, 1.0)? > 0);
+        }
+        Ok(())
+    }
+
+    /// The voxels of `root`'s grid at a voxel of 1 whose value is ±ε, counted, each asserted
+    /// the field's sign 10⁻⁶ along the probe, in `f64` and with its gradient; and no voxel
+    /// asserted zero.
+    fn signed_on_the_grid(graph: &Graph, root: NodeId) -> Result<usize, BoxError> {
+        let settings = Settings::new(1.0, Settings::DEFAULT_BAND)?;
+        let mut sheets = Sheets::new();
+        let grid: Grid<f32> = layers(graph, root, &settings, false, Some(&mut sheets))?.0.sdf;
+        let field = Pointwise::new(graph, root, &settings, sheets)?;
+        let (t, f, d) = (grid.topology(), grid.field(), probe()[0]);
+        let (mut signed, mut walk) = (0, Walk::default());
+        for n in t.leaf_numbers() {
+            for (v, got) in t.leaf_voxels(n)?.zip(f.leaf(t, n)?) {
+                assert!(got.abs().to_bits() != 0, "{v:?} is zero");
+                if got.abs().to_bits() != EPSILON.to_bits() {
+                    continue;
+                }
+                let p = settings.centre(v);
+                let ahead = field.phi(&mut walk, [0, 1, 2].map(|a| p[a] + 1e-6 * d[a]))?;
+                let phi = field.phi(&mut walk, p)?;
+                assert_eq!(phi.to_bits(), f64::from(EPSILON).copysign(ahead).to_bits(), "{p:?}");
+                assert_eq!(f64::from(*got).to_bits(), phi.to_bits(), "{p:?}");
+                assert_eq!(field.decided(&mut walk, p)?.0.value.to_bits(), phi.to_bits(), "{p:?}");
+                signed += 1;
+            }
+        }
+        Ok(signed)
     }
 
     /// Worked out by hand: on a cylinder's side the gradient is (x, y, 0)/ρ; outside the

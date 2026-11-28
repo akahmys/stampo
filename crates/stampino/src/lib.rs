@@ -67,7 +67,7 @@ pub use source::{Source, Sourced, evaluate_with_sources};
 pub use stampino_param::Unit;
 pub use stl::write_stl;
 pub use thickness::thin_walls;
-pub use transform::{Affine, copy_angle};
+pub use transform::{Affine, copy_angle, sin_cos};
 
 use std::collections::BTreeMap;
 
@@ -322,7 +322,6 @@ fn rasterize_shape(
     let field = shape_field(graph, shape)?;
     let bounds = shape_box(shape, graph, settings)?;
     let placed = placement.bounds(&bounds, settings.band_width());
-    let scale = placement.scale();
-    let phi = (|p| field.at(placement.invert(p)).map(|d| scale * d), field.lipschitz());
+    let phi = (|p| point::value_at(&field, placement, p), field.lipschitz());
     raster::rasterize(id, &placed, settings, phi, tag)
 }

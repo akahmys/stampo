@@ -6,6 +6,14 @@ they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
 ## Unreleased
 
+A shape's value exactly zero at a sample is ±ε, `f32`'s least positive value, signed by
+its slope along a fixed direction, and a value rounding to zero in `f32` keeps its sign so
+(ADR-0044 item 1): the SDF, its mesh, a named mesh's faces and Hermite data change where a
+face meets a sample, there signed as the solid lies. A turn whose angle is the `f64`
+nearest a multiple of a quarter turn has its sine and cosine 0 and ±1 exactly, in the SDF
+and the B-rep alike (item 5), where they were rounded: a copy or a transform turned so
+changes in its last bits. `stampino::sin_cos` is new, giving that turn.
+
 Where a sample's value ties between a node's terms, the face named and the normal are the
 term's whose slope along a fixed direction decides (ADR-0044 item 2), where they were the
 first term's: a named mesh's faces and Hermite data change there. Hermite data refused as

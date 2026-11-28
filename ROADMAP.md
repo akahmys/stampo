@@ -9,18 +9,17 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: U1, Dual's order (2026-11-28, the owner's plan, the probe's turn into each
-  placed frame taken from U2). Dual carries its slopes along the probe's two directions,
-  the probe passed explicitly and turned back at each placement (ADR-0044 item 9); it
-  compares by value, then those slopes, and `absolute`, `hypotenuse` and `square_root`
-  are one-sided at zero; a polygon's distance at zero is its offset's length. Three tests
-  check it, at 20 tied points against differences along the probe, and 13 breaks fail
-  them. M1's dump keeps its bits at h 1 and 0.33, its time unchanged. Q29a's bed names
-  other faces at ties, and 3 runs of `flush` and 3 of `m3` refused as `NoNormal` give
-  Hermite data, with the SDF's signs already wrong there (the owner accepting, until U2).
-  Untested: a tie on a field taken from a mesh, which no fixture makes exactly. Next, U2
-  to U4, each planned and approved: a sample's sign, a crossing's face and normal, the bed
-  made tests.
+- **Done**: U2, a sample's sign and exact quarter turns (2026-11-28, the owner's plan).
+  A shape's value exactly zero is ±ε by its slope along the probe on every path, the
+  grid, a TPMS sheet's, a point in f64 and in Dual, and `f32`'s rounding keeps a sign;
+  a field whose gradient is found numerically keeps its zero (ADR-0044 item 1). A turn
+  at the `f64` nearest a quarter's multiple is exact, the B-rep's too, `stampino::sin_cos`
+  (item 5). Four tests, 14 breaks failing them. M1's dump keeps its bits at h 1 and 0.33,
+  its time unchanged. Q29a's bed at placements on the lattice: no skin, SDF signs wrong
+  on `m3` 94 where 16475, `boss` 4, `flush` 36, none elsewhere, none refused; Hermite
+  normals newly wrong on `ring` (69) and `stack` (50), until U3, the owner accepting;
+  control placements unchanged. Untested: a sign by the probe's second direction. Next,
+  U3 and U4, each planned and approved: a crossing's face and normal, the bed made tests.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -151,7 +150,7 @@ History is in git.
     compared profiles whose frames' names differed by the build's crate hash; both mended
     and run again, the sizes changed with the owner to confirm. Its reference, a Python
     script, broke L4 at the commit; ported to `src/reference.rs` and run again whole.
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 

@@ -63,12 +63,15 @@ impl Scalar for f32 {
     fn zero() -> Self {
         0.0
     }
+    /// The nearest `f32`, but ±ε, `f32`'s least positive value, for a value not zero that
+    /// rounds to zero, so that it keeps its sign (ADR-0044 item 1).
     #[expect(
         clippy::cast_possible_truncation,
         reason = "rounding to the nearest f32 is the conversion this function states"
     )]
     fn from_f64(value: f64) -> Self {
-        value as Self
+        let rounded = value as Self;
+        if rounded == 0.0 && value != 0.0 { EPSILON.copysign(rounded) } else { rounded }
     }
     fn absolute(self) -> Self {
         Self::abs(self)
@@ -90,6 +93,21 @@ impl Scalar for f32 {
 /// The two directions a tie is broken along, first then second, in the frame of the point a
 /// dual number is differentiated by (ADR-0044 items 2 and 3).
 pub(crate) type Probe = [[f64; 3]; 2];
+
+/// `value`, a shape's, as ADR-0044 item 1 takes it: where it is zero, ε signed by the first
+/// of `slopes` not zero, and zero where both are zero or either is not a number.
+pub(crate) fn signed(value: f64, [first, second]: [f64; 2]) -> f64 {
+    let along = if first == 0.0 { second } else { first };
+    if value != 0.0 || along.is_nan() || along == 0.0 {
+        value
+    } else {
+        f64::from(EPSILON).copysign(along)
+    }
+}
+
+/// ε, `f32`'s least positive value, the magnitude a sign is held by where a shape's value is
+/// zero or rounds to zero (ADR-0044 item 1).
+pub(crate) const EPSILON: f32 = f32::from_bits(1);
 
 /// The fixed probe: d = (1, √2, √3)/√6, then (√5, √7, √11) made a unit (ADR-0044 item 1).
 pub(crate) fn probe() -> Probe {
@@ -317,5 +335,26 @@ mod tests {
         let want = [dx / n, dy / n, 0.0];
         assert!(h.iter().zip(want).all(|(a, b)| (a - b).abs() < 1e-15), "{h:?} against {want:?}");
         assert_eq!(bits(x.square_root()), bits(x));
+    }
+
+    /// A value rounding to zero in `f32` keeps its sign as ±ε, ε `f32`'s least positive
+    /// value, and zero stays zero of its sign; a value that rounds to `f32`'s least
+    /// subnormal or above rounds as `as` does (ADR-0044 item 1).
+    #[test]
+    fn a_value_rounding_to_zero_keeps_its_sign() {
+        let f = <f32 as Scalar>::from_f64;
+        let cases = [
+            (1e-50, 1),
+            (-1e-50, 0x8000_0001),
+            (0.0, 0),
+            (-0.0, 0x8000_0000),
+            (1e-45, 1),
+            (1e-40, 71_362),
+            (f64::MIN_POSITIVE, 1),
+        ];
+        for (value, want) in cases {
+            assert_eq!(f(value).to_bits(), want, "{value:e}");
+        }
+        assert!(f(f64::NAN).is_nan());
     }
 }
