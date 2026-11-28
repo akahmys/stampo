@@ -46,6 +46,8 @@ that does not apply says why not.
      shared, an order, a range), verified by running it on a small case.
    - A decision resting on a measurement covers only the range measured; past it, the
      part is measured first or marked **unverified**.
+   - A figure from a test bed or a spike names the reference it is set against; one a
+     later spike mended is taken from that spike's reference, not the first.
    - An ADR marks so too each claim it makes about what its decision changes in an output
      (a file's bytes, an image, a hash).
 6. [ ] **For a dependency added**, what `cargo deny check` finds in the tree with it, and

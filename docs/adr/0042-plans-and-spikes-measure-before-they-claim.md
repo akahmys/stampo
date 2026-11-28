@@ -25,7 +25,10 @@ on these topics rewrites this record.
   each edge by two triangles (2026-10-26); an ADR marks its claims about an output so too
   (P5), ADR-0029 having said files would change that did not (2026-10-26).
 - A decision on a measurement covers only the range measured (P5), a figure at lattice
-  points having been quoted for crossings (2026-11-10).
+  points having been quoted for crossings (2026-11-10). A figure from a test bed names its
+  reference, one a later spike mended taken from the mended one (P5): U2's and U3's plans
+  quoted Q29a's wrong signs on `flush` (36) and `boss` (4), Q29a's M's errors Q29b had
+  mended, found in U4 (the retrospective after U4, 2026-11-28, the owner deciding).
 - A quantity not measured is written so, no figure guessed, and a figure names its command
   (PLANNING.md §5): "some hundreds of MB" was 1.95 GB (2026-11-08), and two of a
   survey's figures were wrong (2026-11-08).
