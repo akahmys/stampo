@@ -15,8 +15,9 @@ that does not apply says why not.
    ARCHITECTURE.md changed need; and each line of the documents the change makes untrue,
    found by searching them for the names of what it changes, fixed in the same commit;
    and each existing test whose assertion the change reverses, found by running the whole
-   suite on the prototype's copy before the plan goes to the human, named with what it
-   will assert instead.
+   gate (`verify_compliance.sh`) in the prototype's copy, a repository committed from
+   `HEAD`'s tree, before the plan goes to the human, named with what it will assert
+   instead, and the gate's last line quoted.
 4. [ ] **The check that would fail if the change were wrong**; a verification plan that
    cannot fail is a list of commands.
    - What makes each test's property hold, measured by running the fixture, its command

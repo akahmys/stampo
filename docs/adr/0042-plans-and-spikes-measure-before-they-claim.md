@@ -64,9 +64,11 @@ on these topics rewrites this record.
   of every pair (2026-10-28), a pattern's joins (2026-11-09), a test refused by a new
   limit (2026-10-31). A claim that no input reaches a case names the check bounding it, not
   a resource running out (2026-11-04). Any change, a limit or not, names the existing
-  tests whose assertions it reverses, the whole suite run on the prototype's copy first:
+  tests whose assertions it reverses, the whole gate run in the prototype's copy first:
   M4b's path limit reversed a Hermite test naming a chain of 30 000, found by the gate
-  after the plan (2026-11-21). A fixture whose signs, crossings or normals are set against
+  after the plan (2026-11-21), and U2's prototype, its suite passing, failed the gate's
+  `cargo doc` by a link to a private item (the retrospective after U4, 2026-11-28, the
+  owner deciding). A fixture whose signs, crossings or normals are set against
   a reference keeps its plane faces and radii off the lattice (P4): the pairings' Hermite
   probe found 26 and 37 crossings a right angle off where a cylinder's faces lay on the
   lattice of 0.5, both operands zero at a lattice point (the retrospective of 2026-11-23,
