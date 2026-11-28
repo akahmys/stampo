@@ -1,0 +1,394 @@
+diff --git a/crates/stampino/src/lib.rs b/crates/stampino/src/lib.rs
+index 9b682fd..d0375a1 100644
+--- a/crates/stampino/src/lib.rs
++++ b/crates/stampino/src/lib.rs
+@@ -39,6 +39,8 @@ pub mod mesh;
+ pub mod named;
+ pub mod offset;
+ pub mod path;
++pub mod q30c;
++pub mod q30e;
+ mod point;
+ mod raster;
+ mod reach;
+diff --git a/crates/stampino/src/point.rs b/crates/stampino/src/point.rs
+index c840549..e343e8f 100644
+--- a/crates/stampino/src/point.rs
++++ b/crates/stampino/src/point.rs
+@@ -244,6 +244,25 @@ impl<'g> Pointwise<'g> {
+         Ok(self.join(walk, q, &Closures { shape, blend: csg::blended, wall })?.0)
+     }
+ 
++    /// The shape at `place` alone at `p`: its own value and gradient, its reach not asked,
++    /// so that a point far from it has them too (Q30e).
++    pub(crate) fn term_dual(&self, place: usize, p: [f64; 3]) -> Result<Option<Dual>, EvalError> {
++        match self.steps.get(place) {
++            Some((_, Step::Shape(field, placement, _))) => Ok(Some(dual_at(field, **placement, p, &probe())?)),
++            _ => Ok(None),
++        }
++    }
++
++    /// The places of the shapes' steps, each a term of its own (Q30c).
++    pub(crate) fn shapes(&self) -> Vec<usize> {
++        self.steps
++            .iter()
++            .enumerate()
++            .filter(|(_, (_, s))| matches!(s, Step::Shape(..)))
++            .map(|(k, _)| k)
++            .collect()
++    }
++
+     /// The value and gradient of the step at `place` alone at `p`: a shell's solid's, where
+     /// its inner surface's normal is found (ADR-0036).
+     pub(crate) fn step_dual(
+diff --git a/crates/stampino/src/q30c.rs b/crates/stampino/src/q30c.rs
+new file mode 100644
+index 0000000..5bd99b6
+--- /dev/null
++++ b/crates/stampino/src/q30c.rs
+@@ -0,0 +1,124 @@
++//! Q30c's spike: at a point, whether φ is shown to be its distance to the boundary, and by
++//! which stage. φ, joined by min and max from terms each a distance (Lipschitz constant 1,
++//! found in closed form), is at most the distance in magnitude; where its deciding term `a`
++//! is such a term and every other shape's own value exceeds |a| in magnitude, the ball of
++//! radius |a| about p holds every other term's sign, so that its sign is a's throughout and
++//! a's nearest point lies on the boundary: φ is the distance, stage 1, from the values the
++//! join already took. Elsewhere a's nearest point, one projection, tested on the boundary as
++//! seen from p, stage 2 (`spikes/q30b-nearest`'s test). What neither shows is stage 3: a
++//! term not a distance deciding (a thickening, a scroll, a blend's fillet, a shell's inner
++//! surface), or a's nearest point hidden.
++
++use crate::error::EvalError;
++use crate::point::{Decided, Pointwise};
++use crate::reach::Walk;
++use crate::vector::{dot, sub};
++
++/// How φ at a point was shown, or not.
++#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
++pub enum Stage {
++    /// By the other terms' values alone.
++    Values,
++    /// By the deciding term's nearest point, on the boundary.
++    Witness,
++    /// Not shown: the deciding term's nearest point not on the boundary.
++    Hidden,
++    /// Not shown: the deciding term is no distance.
++    NotDistance,
++}
++
++/// The stage φ at `p` is shown by, at a voxel of `h`.
++///
++/// # Errors
++///
++/// Those of the field's evaluation.
++pub(crate) fn stage(field: &Pointwise<'_>, walk: &mut Walk, p: [f64; 3], h: f64) -> Result<Stage, EvalError> {
++    let (root, decider) = field.decided(walk, p)?;
++    let Decided::Shape(shape, _) = decider.by else { return Ok(Stage::NotDistance) };
++    if shape.numeric() || shape.lipschitz() > 1.0 {
++        return Ok(Stage::NotDistance);
++    }
++    let a = root.value.abs();
++    let mut near = false;
++    for k in field.shapes() {
++        if k != decider.place && field.step_dual(walk, k, p)?.value.abs() <= a {
++            near = true;
++            break;
++        }
++    }
++    if !near {
++        return Ok(Stage::Values);
++    }
++    let g = root.gradient;
++    let x = [0, 1, 2].map(|k| p[k] - root.value * g[k]);
++    Ok(if on_boundary(field, walk, p, x, h)? { Stage::Witness } else { Stage::Hidden })
++}
++
++/// Whether `x`, a candidate for `p`'s nearest boundary point, lies on the boundary as seen
++/// from `p`: a millionth of a voxel from it towards `p` the side is `p`'s, and the other
++/// side lies beyond it along the line, an axis or a diagonal; at `p` itself, the other side
++/// among those.
++pub(crate) fn on_boundary(field: &Pointwise<'_>, walk: &mut Walk, p: [f64; 3], x: [f64; 3], h: f64) -> Result<bool, EvalError> {
++    let away = sub(p, x);
++    let d = dot(away, away).sqrt();
++    let side = |walk: &mut Walk, q: [f64; 3]| field.phi(walk, q).map(|v| v < 0.0);
++    let mine = side(walk, p)?;
++    let e = 1e-6 * h;
++    let at_p = !(d > 1e-9 * h);
++    let u = if at_p { [0.0; 3] } else { away.map(|v| e * v / d) };
++    if !at_p {
++        if side(walk, [0, 1, 2].map(|k| x[k] + u[k]))? != mine {
++            return Ok(false);
++        }
++        if side(walk, [0, 1, 2].map(|k| x[k] - u[k]))? != mine {
++            return Ok(true);
++        }
++    }
++    for k in 0..3 {
++        for s in [-e, e] {
++            let mut q = x;
++            q[k] += s;
++            if side(walk, q)? != mine {
++                return Ok(true);
++            }
++        }
++    }
++    for k in 0..8 {
++        let q = [0, 1, 2].map(|a| x[a] + if (k >> a) & 1 == 1 { e } else { -e });
++        if side(walk, q)? != mine {
++            return Ok(true);
++        }
++    }
++    Ok(false)
++}
++
++/// The stages at every leaf voxel's centre of `graph`'s `root` evaluated at `settings`
++/// whose value lies within `within` of zero, with each one's point and φ, in the grid's
++/// order.
++///
++/// # Errors
++///
++/// Those of evaluating the graph and its field.
++pub fn stages(
++    graph: &stampino_param::Graph,
++    root: stampino_param::NodeId,
++    settings: &crate::Settings,
++    within: f64,
++) -> Result<Vec<([f64; 3], f64, Stage)>, EvalError> {
++    let mut sheets = crate::Sheets::new();
++    let (made, ..) = crate::layers(graph, root, settings, false, Some(&mut sheets))?;
++    let field = Pointwise::new(graph, root, settings, sheets)?;
++    let (h, t) = (settings.voxel_size(), made.sdf.topology());
++    let (mut walk, mut out) = (Walk::default(), Vec::new());
++    for n in t.leaf_numbers() {
++        for (v, value) in t.leaf_voxels(n)?.zip(made.sdf.field().leaf(t, n)?) {
++            if f64::from(value.abs()) >= within {
++                continue;
++            }
++            let p = settings.centre(v);
++            let phi = field.phi(&mut walk, p)?;
++            out.push((p, phi, stage(&field, &mut walk, p, h)?));
++        }
++    }
++    Ok(out)
++}
+diff --git a/crates/stampino/src/q30e.rs b/crates/stampino/src/q30e.rs
+new file mode 100644
+index 0000000..05abd6b
+--- /dev/null
++++ b/crates/stampino/src/q30e.rs
+@@ -0,0 +1,215 @@
++//! Q30e's spike: the distance from a point inside a union near its seams to the union's
++//! boundary, the nearest point of a face not hidden in another operand. Method 1, by the
++//! terms: each shape near enough's own nearest point, one projection, exact where the shape
++//! is a distance; where it is hidden, the nearest point on its meeting curve with each other
++//! shape near enough, by Newton's method on both constraints and a move along the curve;
++//! and the point three meet at. The nearest of those on the boundary, as seen from p
++//! (`q30c`'s test). `stages` takes 1 the own points alone, 2 and the curves, 3 and the
++//! vertices. The search, for comparison where no exact distance is had: `foot`'s on the
++//! root's field from the zero set's mesh's nearest point (Q30b's first stage).
++
++use crate::error::EvalError;
++use crate::offset::Nearest;
++use crate::point::Pointwise;
++use crate::reach::Walk;
++use crate::vector::{cross, dot, sub};
++
++fn length(v: [f64; 3]) -> f64 {
++    dot(v, v).sqrt()
++}
++
++/// The shapes' own value and gradient at `x`, none for a step that is no shape.
++fn own(field: &Pointwise<'_>, k: usize, x: [f64; 3]) -> Result<Option<(f64, [f64; 3])>, EvalError> {
++    Ok(field.term_dual(k, x)?.map(|d| (d.value, d.gradient)))
++}
++
++/// Method 1 at `p`, a voxel of `h`, the shapes considered those whose own value lies within
++/// `reach` of zero: the distance to the nearest point found on the boundary, or none.
++///
++/// # Errors
++///
++/// Those of the field's evaluation.
++pub(crate) fn by_terms(field: &Pointwise<'_>, p: [f64; 3], h: f64, reach: f64, stages: u8) -> Result<Option<f64>, EvalError> {
++    let mut walk = Walk::default();
++    let mut terms = Vec::new();
++    for k in field.shapes() {
++        if let Some((v, g)) = own(field, k, p)? {
++            if v.abs() <= reach && g.iter().all(|c| c.is_finite()) {
++                terms.push((k, v, g));
++            }
++        }
++    }
++    let mut best: Option<f64> = None;
++    let mut take = |walk: &mut Walk, x: [f64; 3]| -> Result<(), EvalError> {
++        if crate::q30c::on_boundary(field, walk, p, x, h)? {
++            let d = length(sub(p, x));
++            if best.is_none_or(|b| d < b) {
++                best = Some(d);
++            }
++        }
++        Ok(())
++    };
++    let mut feet = Vec::new();
++    for &(_, v, g) in &terms {
++        let gg = dot(g, g);
++        let x = [0, 1, 2].map(|i| p[i] - v * g[i] / gg);
++        feet.push(x);
++        take(&mut walk, x)?;
++    }
++    if stages >= 2 {
++        for i in 0..terms.len() {
++            for j in (i + 1)..terms.len() {
++                for start in [feet[i], feet[j]] {
++                    if let Some(x) = on_two(field, [terms[i].0, terms[j].0], p, start, h)? {
++                        take(&mut walk, x)?;
++                    }
++                }
++                if stages >= 3 {
++                    for l in (j + 1)..terms.len() {
++                        if let Some(x) = on_three(field, [terms[i].0, terms[j].0, terms[l].0], feet[i], h)? {
++                            take(&mut walk, x)?;
++                        }
++                    }
++                }
++            }
++        }
++    }
++    Ok(best)
++}
++
++/// The point nearest `p` on two shapes' zero sets, from `start`: projected onto both by the
++/// least-norm Newton step, then moved half the way along their meeting curve towards `p`'s
++/// foot on it, until a move is below 10⁻¹³ of a voxel; none where it does not settle within
++/// 400 moves or the gradients are parallel.
++fn on_two(field: &Pointwise<'_>, [a, b]: [usize; 2], p: [f64; 3], start: [f64; 3], h: f64) -> Result<Option<[f64; 3]>, EvalError> {
++    let mut x = start;
++    for _ in 0..400 {
++        for _ in 0..4 {
++            let (Some((fa, ga)), Some((fb, gb))) = (own(field, a, x)?, own(field, b, x)?) else { return Ok(None) };
++            let (aa, ab, bb) = (dot(ga, ga), dot(ga, gb), dot(gb, gb));
++            let det = aa * bb - ab * ab;
++            if !(det > 1e-12 * aa * bb) {
++                return Ok(None);
++            }
++            let (la, lb) = ((bb * fa - ab * fb) / det, (aa * fb - ab * fa) / det);
++            x = [0, 1, 2].map(|k| x[k] - la * ga[k] - lb * gb[k]);
++        }
++        let (Some((_, ga)), Some((_, gb))) = (own(field, a, x)?, own(field, b, x)?) else { return Ok(None) };
++        let t = cross(ga, gb);
++        let tl = length(t);
++        if !(tl > 0.0) {
++            return Ok(None);
++        }
++        let t = t.map(|v| v / tl);
++        let along = dot(sub(p, x), t);
++        let step = t.map(|v| 0.5 * along * v);
++        x = [0, 1, 2].map(|k| x[k] + step[k]);
++        if step.iter().all(|s| s.abs() < 1e-13 * h) {
++            return Ok(Some(x));
++        }
++    }
++    Ok(None)
++}
++
++/// The point three shapes' zero sets meet at, from `start`, by Newton's method, until a step
++/// is below 10⁻¹³ of a voxel; none where it does not settle within 50 steps.
++fn on_three(field: &Pointwise<'_>, terms: [usize; 3], start: [f64; 3], h: f64) -> Result<Option<[f64; 3]>, EvalError> {
++    let mut x = start;
++    for _ in 0..50 {
++        let mut f = [0.0; 3];
++        let mut j = [[0.0; 3]; 3];
++        for (r, &k) in terms.iter().enumerate() {
++            let Some((v, g)) = own(field, k, x)? else { return Ok(None) };
++            f[r] = v;
++            j[r] = g;
++        }
++        let det = dot(j[0], cross(j[1], j[2]));
++        if !(det.abs() > 1e-12) {
++            return Ok(None);
++        }
++        let col = |r: usize| {
++            let mut m = j;
++            for (row, value) in m.iter_mut().zip(f) {
++                row[r] = value;
++            }
++            dot(m[0], cross(m[1], m[2])) / det
++        };
++        let d = [col(0), col(1), col(2)];
++        x = [0, 1, 2].map(|k| x[k] - d[k]);
++        if d.iter().all(|s| s.abs() < 1e-13 * h) {
++            return Ok(Some(x));
++        }
++    }
++    Ok(None)
++}
++
++/// The search at `p`: `foot` on the root's field from the mesh's nearest point, on the
++/// boundary; none where it does not settle or lands off it.
++///
++/// # Errors
++///
++/// Those of the field's evaluation.
++pub(crate) fn by_search(field: &Pointwise<'_>, mesh: &Nearest, p: [f64; 3], h: f64, cap: f64) -> Result<Option<f64>, EvalError> {
++    let (_, Some(q)) = mesh.nearest(p, cap) else { return Ok(None) };
++    let mut walk = Walk::default();
++    let surface = |x: [f64; 3]| -> Result<Option<(f64, [f64; 3])>, EvalError> {
++        let mut w = Walk::default();
++        let (d, _) = field.decided(&mut w, x)?;
++        Ok(Some((d.value, d.gradient)))
++    };
++    let Some(x) = crate::foot::foot(surface, p, q, h)? else { return Ok(None) };
++    Ok(if crate::q30c::on_boundary(field, &mut walk, p, x, h)? { Some(length(sub(p, x))) } else { None })
++}
++
++/// Every hidden point inside `graph`'s `root` at `settings`: its point, φ, method 1's
++/// distance at each of three stages, the search's, and the fine mesh's distance at an
++/// eighth of the voxel where `fine`.
++///
++/// # Errors
++///
++/// Those of evaluating the graph, its field and its meshes.
++#[expect(clippy::type_complexity, reason = "a spike's tuple")]
++pub fn hidden(
++    graph: &stampino_param::Graph,
++    root: stampino_param::NodeId,
++    settings: &crate::Settings,
++    fine: bool,
++) -> Result<Vec<([f64; 3], f64, [Option<f64>; 3], Option<f64>, Option<f64>)>, EvalError> {
++    let mut sheets = crate::Sheets::new();
++    let (made, ..) = crate::layers(graph, root, settings, false, Some(&mut sheets))?;
++    let field = Pointwise::new(graph, root, settings, sheets)?;
++    let h = settings.voxel_size();
++    let band = settings.band_width();
++    let transform = settings.voxel_to_world();
++    let coarse = Nearest::new(crate::mesh::grid_mesh(&made.sdf, &transform)?, crate::layers::LEAF_EDGE as f64 * h);
++    let fine = if fine {
++        let s = crate::Settings::new(h / 8.0, settings.band())?;
++        let (f, ..) = crate::layers(graph, root, &s, false, None)?;
++        Some(Nearest::new(crate::mesh::grid_mesh(&f.sdf, &s.voxel_to_world())?, crate::layers::LEAF_EDGE as f64 * h / 8.0))
++    } else {
++        None
++    };
++    let cap = 8.0 * band;
++    let t = made.sdf.topology();
++    let mut walk = Walk::default();
++    let mut out = Vec::new();
++    for n in t.leaf_numbers() {
++        for (v, value) in t.leaf_voxels(n)?.zip(made.sdf.field().leaf(t, n)?) {
++            if !(f64::from(*value) < 0.0 && f64::from(value.abs()) < band) {
++                continue;
++            }
++            let p = settings.centre(v);
++            if crate::q30c::stage(&field, &mut walk, p, h)? != crate::q30c::Stage::Hidden {
++                continue;
++            }
++            let phi = field.phi(&mut walk, p)?;
++            let upper = coarse.distance(p, cap) + 2.0 * h;
++            let m = [1, 2, 3].map(|s| by_terms(&field, p, h, upper, s));
++            let m = [m[0].clone()?, m[1].clone()?, m[2].clone()?];
++            let search = by_search(&field, &coarse, p, h, cap)?;
++            let fine = fine.as_ref().map(|f| f.distance(p, cap));
++            out.push((p, phi, m, search, fine));
++        }
++    }
++    Ok(out)
++}

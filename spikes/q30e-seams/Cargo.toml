@@ -1,0 +1,27 @@
+[package]
+name = "q30e-seams"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
+# Q30e: the distance from inside a union near its seams to its boundary, by the terms' own
+# points, their meeting curves and vertices, against exact references made apart. Built only
+# in a copy of the workspace patched by `copy.patch`, whose `stampino::q30e` holds the
+# method (REPORT.md). Nothing from outside the repository but what the workspace already
+# takes.
+[workspace]
+
+[dependencies]
+stampino = { path = "../../crates/stampino" }
+stampino-param = { path = "../../crates/stampino-param" }
+
+# The workspace's own profiles (docs/templates/spike.md item 4).
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev.package.stampino]
+opt-level = 1
+
+[profile.dev.package.stampino-param]
+opt-level = 1

@@ -1,0 +1,43 @@
+## run.sh 1ec3821 2026-11-29
+stack h 0.25, three placements: 2981 hidden points, the tolerance 6.928203230275509e-9
+stack h 0.25, three placements own points: 0 found, 0 past the tolerance, the largest 0e0
+stack h 0.25, three placements and curves: 0 found, 0 past the tolerance, the largest 0e0
+stack h 0.25, three placements and vertices: 0 found, 0 past the tolerance, the largest 0e0
+edge h 0.25, three placements: 0 hidden points, the tolerance 6.928203230275509e-9
+edge h 0.25, three placements own points: 0 found
+edge h 0.25, three placements and curves: 0 found
+edge h 0.25, three placements and vertices: 0 found
+edge h 0.25, three placements against the search: 0 both found, 0 past the tolerance, the largest 0e0
+edge h 0.25, three placements against the fine mesh: 0 nearer past its error, the largest d − mesh 0e0
+flush h 0.25, three placements: 0 hidden points, the tolerance 9.38083151964686e-9
+flush h 0.25, three placements own points: 0 found
+flush h 0.25, three placements and curves: 0 found
+flush h 0.25, three placements and vertices: 0 found
+flush h 0.25, three placements against the search: 0 both found, 0 past the tolerance, the largest 0e0
+flush h 0.25, three placements against the fine mesh: 0 nearer past its error, the largest d − mesh 0e0
+coplanar h 0.25, three placements: 0 hidden points, the tolerance 4.898979485566356e-9
+coplanar h 0.25, three placements own points: 0 found
+coplanar h 0.25, three placements and curves: 0 found
+coplanar h 0.25, three placements and vertices: 0 found
+coplanar h 0.25, three placements against the search: 0 both found, 0 past the tolerance, the largest 0e0
+coplanar h 0.25, three placements against the fine mesh: 0 nearer past its error, the largest d − mesh 0e0
+ring h 0.25, three placements: 1947 hidden points, the tolerance 6.000000000000001e-9
+ring h 0.25, three placements own points: 0 found, 0 past the tolerance, the largest 0e0
+ring h 0.25, three placements and curves: 0 found, 0 past the tolerance, the largest 0e0
+ring h 0.25, three placements and vertices: 0 found, 0 past the tolerance, the largest 0e0
+boss h 0.25, three placements: 1496 hidden points, the tolerance 9.848857801796104e-9
+boss h 0.25, three placements own points: 0 found, 0 past the tolerance, the largest 0e0
+boss h 0.25, three placements and curves: 0 found, 0 past the tolerance, the largest 0e0
+boss h 0.25, three placements and vertices: 0 found, 0 past the tolerance, the largest 0e0
+m3 h 0.5: 10000 hidden points, the tolerance 8.310685892271468e-8
+m3 h 0.5 own points: 384 found
+m3 h 0.5 and curves: 5726 found
+m3 h 0.5 and vertices: 5726 found
+m3 h 0.5 against the search: 1298 both found, 914 past the tolerance, the largest 1.8505923858261202e1
+m3 h 0.5 against the fine mesh: 1324 nearer past its error, the largest d − mesh 1.9592861789309428e1
+m1 h 1: 657 hidden points, the tolerance 1.1226308386998819e-7
+m1 h 1 own points: 0 found
+m1 h 1 and curves: 0 found
+m1 h 1 and vertices: 0 found
+m1 h 1 against the search: 0 both found, 0 past the tolerance, the largest 0e0
+m1 h 1 against the fine mesh: 0 nearer past its error, the largest d − mesh 0e0
