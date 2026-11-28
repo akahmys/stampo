@@ -1,0 +1,27 @@
+[package]
+name = "q30d-processing"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
+# Q30d: Q30 from the consumers' side, what is left where a dilation or an erosion does not
+# distribute, and a thickening dilated by its thickness. Built only in a copy of the
+# workspace patched by `copy.patch`, whose `stampino::q30c` holds Q30c's stages and a mesh's
+# distances (REPORT.md). Nothing from outside the repository but what the workspace already
+# takes.
+[workspace]
+
+[dependencies]
+stampino = { path = "../../crates/stampino" }
+stampino-param = { path = "../../crates/stampino-param" }
+
+# The workspace's own profiles (docs/templates/spike.md item 4).
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev.package.stampino]
+opt-level = 1
+
+[profile.dev.package.stampino-param]
+opt-level = 1

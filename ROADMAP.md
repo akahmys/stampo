@@ -150,6 +150,8 @@ History is in git.
     made whole (`spikes/q29a-tie-bed`); the mesh's distance in φ's place parts no seam but
     cuts a box's edges by up to 1.1547 voxels (`spikes/q30-distance`). Q30, ADR-0045.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
+  - Q30: ADR-0045 was written and accepted before its premise was measured; Q30b and Q30c
+    then failed it, the nearest boundary point too slow everywhere and needed at seams alone.
 - **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
