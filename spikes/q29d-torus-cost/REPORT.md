@@ -38,7 +38,7 @@ on a boss's base circle lie on it exactly.
 
 **Changed before the last run**: (B)'s smaller size was a coarser voxel than 1, whose
 voxels the first run found about four times fewer, not ten. The sizes are 1 and 0.33, whose
-voxels are 176640 and 1949184. The change is to be confirmed by the owner. The reference was first a Python
+voxels are 176640 and 1949184. The owner confirmed the change (2026-11-28). The reference was first a Python
 script, Decimal at 40 and 60 digits; CODING.md L4 keeps a script out of a spike, so it is
 `src/reference.rs`, binary fixed point of 266 and 400 bits, the owner choosing (2026-11-28).
 On the same inputs it printed what the script printed, line for line, but the reference's
@@ -110,8 +110,8 @@ on it, where f64 decides the sign and M_d's move, 10⁻⁹·h, crosses the face.
   every round, the two sizes' ratios differ by less than two hundredths. In round three
   `HEAD` at 0.33 took 88.67 s of real time on 804.03 s of user time, no more work than its
   other rounds, so something other than its work slowed it, and that round's real-time
-  ratios differ by more; the rule holds on the rest, which is **to be confirmed by the
-  owner**. 3lx's cost is a fixed share, not one growing with the voxels. It is more than a
+  ratios differ by more; the rule holds on the rest, as the owner
+  confirmed (2026-11-28). 3lx's cost is a fixed share, not one growing with the voxels. It is more than a
   twentieth, as Q29c found.
 
 **Time, memory, load.** M1 at 0.33 takes at most 69074944 bytes resident, the curve
@@ -125,8 +125,10 @@ By its rules: the torus's error is the curve search's tolerance (rule 1), bounde
 the bed without torus samples, and `s` costs more than a twentieth. 3lx's cost is a fixed
 share, its digest's difference f32 rounding of normals by the lexicographic order alone.
 Whether to change the search, or have a test's reference leave a sample within the bound
-unjudged, and whether 3lx's cost is accepted, go to the owner, with P3 now a sample within
-rounding of a face rather than one on it.
+unjudged, and whether 3lx's cost is accepted, went to the owner, with P3 now a sample within
+rounding of a face rather than one on it. The owner decided (2026-11-28): the search kept,
+a test's reference leaving such a sample unjudged, 3lx's cost accepted, P3 so defined
+(ADR-0044).
 
 ## What it did not measure
 

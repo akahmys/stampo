@@ -11,7 +11,7 @@ History is in git.
 
 - **Done**: Q29d, a torus's error, 3lx's cost and two samples on an edge,
   `spikes/q29d-torus-cost` (2026-11-28, the owner's plan, its second size changed before
-  the last run, the owner to confirm). The torus's error is the curve search's tolerance:
+  the last run, the owner confirming). The torus's error is the curve search's tolerance:
   at most 3.863e-10 on M3's curve at `HEAD`, 5.082e-12 with a tolerance of 10⁻¹²; a search
   narrowed by the slope keeps the knots' error and costs more than a twentieth, and
   neither leaves `m3`'s bed without samples on a torus that M_d's sign is not taken at
@@ -19,10 +19,11 @@ History is in git.
   on one, its two edge samples inside; stampino's sign is right at 13, M_d's at 5. 3lx's
   digest differs by the lexicographic order alone, normals under 1e-05 degrees apart; its
   time is a fixed share above `HEAD`'s at two sizes more than ten times apart in voxels, more than
-  a twentieth, but for one round of `HEAD`'s slowed from outside its work, the owner to
-  confirm. Next, the owner's decisions: change the search or have a test's reference
-  leave a sample within the bound unjudged; accept 3lx's cost or not; P3 a sample within
-  rounding of a face. Then ADR-0044 rewritten by them, and U1 to U4 planned.
+  a twentieth, but for one round of `HEAD`'s slowed from outside its work, the owner
+  confirming. The owner decided (2026-11-28), ADR-0044 rewritten: the search kept, a test's
+  reference leaving a sample within the bound unjudged, 3lx's cost accepted, P3 a sample
+  within rounding of a face. Next, U1 to U4, each planned and approved: Dual's order,
+  a sample's sign, a crossing's face and normal, the bed made tests.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -358,7 +359,7 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q22 | Which of a closed mesh by the divergence theorem and voxels' occupancy gives mass properties from the SDF within M5's bounds, and at what order of convergence? | the closed mesh of `surface_nets` | a spike before M5's mass properties |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
-| Q29 | Where φ is zero off the solid's boundary (operands touching on a face, a cut flush with one) or a tie of the joins is not smooth, how are a sample's sign and a crossing's face and normal defined, so that the SDF's mesh and Hermite data are right at any placement, and how is a test shown to hold at any placement? | the solid a regularized set; a sign by a fixed direction's perturbation (Simulation of Simplicity), a crossing's face by its one-sided limit along the edge (Danskin's theorem); tests on `spikes/q29a-tie-bed`'s fixtures at placements on and off the lattice; measured by Q29b (`spikes/q29b-ties`): Dual's order lexicographic along a probe in each shape's frame, quarter turns exact, all right but P3's, a face through a sample in real numbers and not in f64, which a test's reference leaves unjudged (the owner, 2026-11-27) | ADR-0044 (accepted 2026-11-27); its open parts measured by Q29c (`spikes/q29c-bounds`), a quarter turn known as the nearest f64, and Q29d (`spikes/q29d-torus-cost`), a torus's error the curve search's tolerance, at most 3.863e-10, and 3lx's cost a fixed share more than a twentieth, the search, P3's reference and the cost left to the owner; then its units; the first spike, moving the lattice, withdrawn (`spikes/q29-lattice-position`) |
+| Q29 | Where φ is zero off the solid's boundary (operands touching on a face, a cut flush with one) or a tie of the joins is not smooth, how are a sample's sign and a crossing's face and normal defined, so that the SDF's mesh and Hermite data are right at any placement, and how is a test shown to hold at any placement? | the solid a regularized set; a sign by a fixed direction's perturbation (Simulation of Simplicity), a crossing's face by its one-sided limit along the edge (Danskin's theorem); tests on `spikes/q29a-tie-bed`'s fixtures at placements on and off the lattice; measured by Q29b (`spikes/q29b-ties`): Dual's order lexicographic along a probe in each shape's frame, quarter turns exact, all right but P3's, a sample within rounding of a face and not on it, or within the curve search's bound, which a test's reference leaves unjudged (the owner, 2026-11-28; Q29c, Q29d) | ADR-0044 (accepted 2026-11-27, rewritten 2026-11-28); U1 to U4 measured by Q29c (`spikes/q29c-bounds`), a quarter turn known as the nearest f64, and Q29d (`spikes/q29d-torus-cost`), a torus's error the curve search's tolerance, at most 3.863e-10, and 3lx's cost a fixed share more than a twentieth, the search, P3's reference and the cost left to the owner; then its units; the first spike, moving the lattice, withdrawn (`spikes/q29-lattice-position`) |
 | Q30 | Where operands meet, φ is no distance (a union's inside, a difference's outside): which paths take it for one (an offset under the band, an opening and a closing, a shell, thin walls), and how is a distance found there? | none yet: ADR-0032 keeps φ within the band, measured on no union whose operands met; a distance from the zero set's mesh needs Q29's mesh right first (the owner, 2026-11-27, parting it from Q29) | a spike after Q29b, set against `spikes/q29a-tie-bed` |
 
 ## 4. Administrative items still open
