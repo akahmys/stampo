@@ -1,0 +1,163 @@
+diff --git a/crates/stampino/src/lib.rs b/crates/stampino/src/lib.rs
+index 9b682fd..56f0c81 100644
+--- a/crates/stampino/src/lib.rs
++++ b/crates/stampino/src/lib.rs
+@@ -39,6 +39,7 @@ pub mod mesh;
+ pub mod named;
+ pub mod offset;
+ pub mod path;
++pub mod q30c;
+ mod point;
+ mod raster;
+ mod reach;
+diff --git a/crates/stampino/src/point.rs b/crates/stampino/src/point.rs
+index c840549..9492559 100644
+--- a/crates/stampino/src/point.rs
++++ b/crates/stampino/src/point.rs
+@@ -244,6 +244,16 @@ impl<'g> Pointwise<'g> {
+         Ok(self.join(walk, q, &Closures { shape, blend: csg::blended, wall })?.0)
+     }
+ 
++    /// The places of the shapes' steps, each a term of its own (Q30c).
++    pub(crate) fn shapes(&self) -> Vec<usize> {
++        self.steps
++            .iter()
++            .enumerate()
++            .filter(|(_, (_, s))| matches!(s, Step::Shape(..)))
++            .map(|(k, _)| k)
++            .collect()
++    }
++
+     /// The value and gradient of the step at `place` alone at `p`: a shell's solid's, where
+     /// its inner surface's normal is found (ADR-0036).
+     pub(crate) fn step_dual(
+diff --git a/crates/stampino/src/q30c.rs b/crates/stampino/src/q30c.rs
+new file mode 100644
+index 0000000..3038214
+--- /dev/null
++++ b/crates/stampino/src/q30c.rs
+@@ -0,0 +1,124 @@
++//! Q30c's spike: at a point, whether φ is shown to be its distance to the boundary, and by
++//! which stage. φ, joined by min and max from terms each a distance (Lipschitz constant 1,
++//! found in closed form), is at most the distance in magnitude; where its deciding term `a`
++//! is such a term and every other shape's own value exceeds |a| in magnitude, the ball of
++//! radius |a| about p holds every other term's sign, so that its sign is a's throughout and
++//! a's nearest point lies on the boundary: φ is the distance, stage 1, from the values the
++//! join already took. Elsewhere a's nearest point, one projection, tested on the boundary as
++//! seen from p, stage 2 (`spikes/q30b-nearest`'s test). What neither shows is stage 3: a
++//! term not a distance deciding (a thickening, a scroll, a blend's fillet, a shell's inner
++//! surface), or a's nearest point hidden.
++
++use crate::error::EvalError;
++use crate::point::{Decided, Pointwise};
++use crate::reach::Walk;
++use crate::vector::{dot, sub};
++
++/// How φ at a point was shown, or not.
++#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
++pub enum Stage {
++    /// By the other terms' values alone.
++    Values,
++    /// By the deciding term's nearest point, on the boundary.
++    Witness,
++    /// Not shown: the deciding term's nearest point not on the boundary.
++    Hidden,
++    /// Not shown: the deciding term is no distance.
++    NotDistance,
++}
++
++/// The stage φ at `p` is shown by, at a voxel of `h`.
++///
++/// # Errors
++///
++/// Those of the field's evaluation.
++pub(crate) fn stage(field: &Pointwise<'_>, walk: &mut Walk, p: [f64; 3], h: f64) -> Result<Stage, EvalError> {
++    let (root, decider) = field.decided(walk, p)?;
++    let Decided::Shape(shape, _) = decider.by else { return Ok(Stage::NotDistance) };
++    if shape.numeric() || shape.lipschitz() > 1.0 {
++        return Ok(Stage::NotDistance);
++    }
++    let a = root.value.abs();
++    let mut near = false;
++    for k in field.shapes() {
++        if k != decider.place && field.step_dual(walk, k, p)?.value.abs() <= a {
++            near = true;
++            break;
++        }
++    }
++    if !near {
++        return Ok(Stage::Values);
++    }
++    let g = root.gradient;
++    let x = [0, 1, 2].map(|k| p[k] - root.value * g[k]);
++    Ok(if on_boundary(field, walk, p, x, h)? { Stage::Witness } else { Stage::Hidden })
++}
++
++/// Whether `x`, a candidate for `p`'s nearest boundary point, lies on the boundary as seen
++/// from `p`: a millionth of a voxel from it towards `p` the side is `p`'s, and the other
++/// side lies beyond it along the line, an axis or a diagonal; at `p` itself, the other side
++/// among those.
++fn on_boundary(field: &Pointwise<'_>, walk: &mut Walk, p: [f64; 3], x: [f64; 3], h: f64) -> Result<bool, EvalError> {
++    let away = sub(p, x);
++    let d = dot(away, away).sqrt();
++    let side = |walk: &mut Walk, q: [f64; 3]| field.phi(walk, q).map(|v| v < 0.0);
++    let mine = side(walk, p)?;
++    let e = 1e-6 * h;
++    let at_p = !(d > 1e-9 * h);
++    let u = if at_p { [0.0; 3] } else { away.map(|v| e * v / d) };
++    if !at_p {
++        if side(walk, [0, 1, 2].map(|k| x[k] + u[k]))? != mine {
++            return Ok(false);
++        }
++        if side(walk, [0, 1, 2].map(|k| x[k] - u[k]))? != mine {
++            return Ok(true);
++        }
++    }
++    for k in 0..3 {
++        for s in [-e, e] {
++            let mut q = x;
++            q[k] += s;
++            if side(walk, q)? != mine {
++                return Ok(true);
++            }
++        }
++    }
++    for k in 0..8 {
++        let q = [0, 1, 2].map(|a| x[a] + if (k >> a) & 1 == 1 { e } else { -e });
++        if side(walk, q)? != mine {
++            return Ok(true);
++        }
++    }
++    Ok(false)
++}
++
++/// The stages at every leaf voxel's centre of `graph`'s `root` evaluated at `settings`
++/// whose value lies within `within` of zero, with each one's point and φ, in the grid's
++/// order.
++///
++/// # Errors
++///
++/// Those of evaluating the graph and its field.
++pub fn stages(
++    graph: &stampino_param::Graph,
++    root: stampino_param::NodeId,
++    settings: &crate::Settings,
++    within: f64,
++) -> Result<Vec<([f64; 3], f64, Stage)>, EvalError> {
++    let mut sheets = crate::Sheets::new();
++    let (made, ..) = crate::layers(graph, root, settings, false, Some(&mut sheets))?;
++    let field = Pointwise::new(graph, root, settings, sheets)?;
++    let (h, t) = (settings.voxel_size(), made.sdf.topology());
++    let (mut walk, mut out) = (Walk::default(), Vec::new());
++    for n in t.leaf_numbers() {
++        for (v, value) in t.leaf_voxels(n)?.zip(made.sdf.field().leaf(t, n)?) {
++            if f64::from(value.abs()) >= within {
++                continue;
++            }
++            let p = settings.centre(v);
++            let phi = field.phi(&mut walk, p)?;
++            out.push((p, phi, stage(&field, &mut walk, p, h)?));
++        }
++    }
++    Ok(out)
++}
