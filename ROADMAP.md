@@ -9,18 +9,18 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the retrospective after U4 (2026-11-28), on the five units from Q29d to U4,
-  the owner taking four proposals, each in a commit of its own (ADR-0042): a search for
-  places gathered into one mechanism by what takes the value as well as what makes it,
-  U2's having missed a TPMS sheet's writer; the whole gate run on a prototype before its
-  plan, U2's having failed `cargo doc`; a mode of several parts measured with each taken
-  out alone before a decision takes them, ADR-0044's item 4 having taken two parts of
-  3lx's that decided nothing; a bed's figures quoted by its mended reference, U2's and
-  U3's having quoted Q29a's M's errors. brodo's record was set against its tags, remote
-  `HEAD` and crates.io (v1.4.0, `HEAD` `7019770`): nothing stampino calls changed. The
-  refactoring read the units' code and put the deciding slope in one function, `signed`'s
-  comment mended. Next, Q30, then R2c (§1 Next); untested by U3 and U4, a numeric
-  gradient kept at a crossing's middle and `faces_at` inside on a shared face.
+- **Done**: Q30, `spikes/q30-distance` (2026-11-28, the owner's plan), and ADR-0045. On
+  every path that takes φ for a distance, the mesh's distance in its place parts no seam,
+  `m3`'s inward offset off R by 470381 voxels at `HEAD` and 3080 under it, but makes
+  `m3`'s closing and outward offset differ where `HEAD`'s did not, and no mode, `HEAD`
+  among them, meets ADR-0032's bound against a box's exact distance, its outward offset
+  1.1547 voxels off; by the rule set before measuring, none is chosen. `Nearest` agrees
+  with parry3d-f64 to 6.966649479522857e-15. Not measured: R's own error. The owner asked
+  what a kernel's design should be, and accepted ADR-0045 (2026-11-28): the kernel
+  answers a point's side and its nearest boundary point, every distance path derived from
+  them, φ never taken for a distance. Next, Q30b, its plan first: that query's error,
+  time and settling. Untested by U3 and U4: a numeric gradient kept at a crossing's middle
+  and `faces_at` inside on a shared face.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -147,9 +147,10 @@ History is in git.
   - Where operands meet, φ is no distance, since 0.4.0 at least: an inward offset by 0.5,
     under the band, parts two boxes overlapping by up to 0.6 at any placement, an outward
     one lids a flush cut, and a shell, an opening and a closing differ from the same solid
-    made whole (`spikes/q29a-tie-bed`). ADR-0032 measured no union whose operands met. Q30.
+    made whole (`spikes/q29a-tie-bed`); the mesh's distance in φ's place parts no seam but
+    cuts a box's edges by up to 1.1547 voxels (`spikes/q30-distance`). Q30, ADR-0045.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 
@@ -355,7 +356,7 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q22 | Which of a closed mesh by the divergence theorem and voxels' occupancy gives mass properties from the SDF within M5's bounds, and at what order of convergence? | the closed mesh of `surface_nets` | a spike before M5's mass properties |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
-| Q30 | Where operands meet, φ is no distance (a union's inside, a difference's outside): which paths take it for one (an offset under the band, an opening and a closing, a shell, thin walls), and how is a distance found there? | none yet: ADR-0032 keeps φ within the band, measured on no union whose operands met; a distance from the zero set's mesh needs Q29's mesh right first (the owner, 2026-11-27, parting it from Q29) | a spike after Q29b, set against `spikes/q29a-tie-bed` |
+| Q30 | Where operands meet, φ is no distance (a union's inside, a difference's outside): which paths take it for one (an offset under the band, an opening and a closing, a shell, thin walls), and how is a distance found there? | ADR-0045 (accepted 2026-11-28): φ taken for its sign alone, a distance the nearest boundary point's, found by the mesh for its face and on the face's own surface for its point; Q30 (`spikes/q30-distance`) found φ parting seams and the mesh's distance cutting edges, no mode meeting ADR-0032's bound | Q30b, a spike of that query's error under a bound far below a voxel, R's own error first, its time on M1 and its settling on a blend, a thickening, a scroll and a TPMS sheet; then the paths moved, a unit each |
 
 ## 4. Administrative items still open
 
