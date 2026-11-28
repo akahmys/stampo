@@ -19,7 +19,8 @@ A spike (PLANNING.md §3) is planned with [plan.md](plan.md) and run by this lis
    mode and setting. Two modes' times are compared on the same work, the counts of what
    each makes equal, or the comparison says nothing of cost. A failure set down to
    rounding is shown so by computing it exactly from the inputs as stored, not by a trace
-   in f64.
+   in f64. A mode made of several parts, measured as one, is measured again with each part
+   taken out alone before a decision takes the parts.
 2. [ ] **A spike weighing a replacement for a mechanism** measures it at each limit the code
    it replaces holds (`grep -rn 'const MAX_\|const DEFAULT' crates/*/src`), along the whole
    path the product takes it, built, checked and written, its time and memory stated; at
@@ -28,8 +29,7 @@ A spike (PLANNING.md §3) is planned with [plan.md](plan.md) and run by this lis
 3. [ ] **A spike whose answer the product will rely on** runs through the product's own
    code where it exists, not a library alone. Its fixtures keep plane faces and radii off
    the lattice unless set against M_d, as a test's do ([plan.md](plan.md) item 4), and each
-   is run at `HEAD` alone
-   before any mode is set against it.
+   is run at `HEAD` alone before any mode is set against it.
 4. [ ] **A copy of the workspace** takes every committed file,
    `git archive HEAD | tar -x -C <dir>`, never directories chosen by hand, and a copied
    file it damages is copied again, not rebuilt. A spike built as a workspace of its own

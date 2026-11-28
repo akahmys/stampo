@@ -158,7 +158,12 @@ twentieth slower (the retrospective after Q29c, 2026-11-27, the owner deciding).
 failure set down to rounding is shown so by exact arithmetic of the inputs as stored
 (S1): Q29b took a sample on a torus for rounding by a trace in f64, and Q29c, computing
 the torus exactly, found the sample on it and stampino's value off by 1.8·10⁻¹⁰ to
-3.9·10⁻¹⁰ (the same retrospective, the owner deciding).
+3.9·10⁻¹⁰ (the same retrospective, the owner deciding). A mode of several parts measured
+as one is measured with each part taken out alone before a decision takes them (S1): Q29b
+measured 3lx's crossing as one, the edge probe, the end whose term changes sign and the
+gradient at the bracket's outside end, ADR-0044 took the first two, and U3 found them
+deciding nothing, each taken out alone changing no byte of the suite or the bed (the
+retrospective after U4, 2026-11-28, the owner deciding).
 
 **Finding out** (PLANNING.md §6): a result of nothing states its range and marks an
 unshown reason unverified (item 4), nine blades having stood for 54 thickenings
