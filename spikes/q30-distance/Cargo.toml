@@ -1,0 +1,38 @@
+[package]
+name = "q30-distance"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
+# Q30: where a path takes φ for a distance (an offset, an opening and a closing, a shell,
+# thin walls), the distance to the zero set's mesh in its place, set against Q29b's bed.
+# Built only in a copy of the workspace patched by `copy.patch`, whose `stampino::q30`
+# reads the mode from `Q30` (REPORT.md). From outside the repository, parry3d-f64
+# (Apache-2.0), to set `Nearest`'s distances against, for comparison alone.
+[workspace]
+
+[[bin]]
+name = "q30-distance"
+path = "src/main.rs"
+
+[[bin]]
+name = "m1"
+path = "src/m1.rs"
+
+[dependencies]
+stampino = { path = "../../crates/stampino" }
+stampino-param = { path = "../../crates/stampino-param" }
+brodo = "1"
+serde_json = "=1.0.151"
+parry3d-f64 = "=0.31.1"
+
+# The workspace's own profiles (docs/templates/spike.md item 4).
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev.package.stampino]
+opt-level = 1
+
+[profile.dev.package.stampino-param]
+opt-level = 1

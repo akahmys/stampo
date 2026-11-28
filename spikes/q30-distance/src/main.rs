@@ -1,0 +1,735 @@
+//! Q30: `spikes/q29b-ties`' test bed, copied, its references as Q29b mended them (M, M_d
+//! and R), under the mode `Q30` names in the patched copy's `stampino::q30`, the paths it
+//! takes by `Q30_PATHS`; Hermite data, named meshes and `faces_at`, which no mode touches,
+//! left out. Each path where φ is taken for a distance, an offset outwards and inwards, a
+//! closing, an opening, a shell and thin walls, set against R, the same solid with no
+//! meeting faces, under the same mode; and, where R is one box, against the box's exact
+//! distance, in voxels, at every leaf voxel's centre within the band. `parry` sets
+//! `Nearest`'s distance to a fixture's mesh against parry3d-f64's, for comparison alone.
+
+use std::collections::BTreeMap;
+
+use stampino::{Sdf, Settings, Unit, closing, evaluate, offset, opening};
+use stampino::{surface_nets, thin_walls};
+use stampino_param::{
+    CircularPattern, Cylinder, Difference, Extrusion, Graph, Intersection, LinearPattern, Node,
+    NodeId, Shell, Transform, Union,
+};
+
+type BoxError = Box<dyn std::error::Error + Send + Sync>;
+type Build = fn(&mut Graph) -> Result<NodeId, BoxError>;
+
+const M3_VOXELS: [f64; 14] =
+    [0.25, 0.3, 0.4, 0.5, 0.6, 0.75, 0.8, 6.0 / 7.0, 0.9, 1.0, 1.2, 1.5, 2.0, 3.0];
+const SMALL_VOXELS: [f64; 3] = [0.25, 0.5, 1.0];
+/// The offsets, closing and opening's distance, and the shell's wall and thin walls' least.
+const R_OFFSET: f64 = 0.5;
+const WALL: f64 = 1.0;
+
+struct Fixture {
+    name: &'static str,
+    voxels: &'static [f64],
+    build: Build,
+    /// The same solid with no tie, for R; none where no simple one is written.
+    merged: Option<Build>,
+    /// The intended solid, a closed set, in the fixture's own frame.
+    inside: fn([f64; 3]) -> bool,
+    /// Its plane faces along each axis, in its own frame.
+    planes: [&'static [f64]; 3],
+    /// Points on a face two operands share, in its own frame.
+    ties: &'static [[f64; 3]],
+    /// R as one box, its lower and upper corners in the fixture's own frame, where it is.
+    boxed: Option<([f64; 3], [f64; 3])>,
+}
+
+fn cuboid(g: &mut Graph, lo: [f64; 3], hi: [f64; 3]) -> Result<NodeId, BoxError> {
+    let square = vec![[lo[0], lo[1]], [hi[0], lo[1]], [hi[0], hi[1]], [lo[0], hi[1]]];
+    Ok(g.add(Node::Extrusion(Extrusion::new(square, lo[2], hi[2])))?)
+}
+
+fn in_cuboid(p: [f64; 3], lo: [f64; 3], hi: [f64; 3]) -> bool {
+    (0..3).all(|i| lo[i] <= p[i] && p[i] <= hi[i])
+}
+
+/// Strictly inside, an open set: what a difference takes out.
+fn in_open_cuboid(p: [f64; 3], lo: [f64; 3], hi: [f64; 3]) -> bool {
+    (0..3).all(|i| lo[i] < p[i] && p[i] < hi[i])
+}
+
+fn stack(g: &mut Graph) -> Result<NodeId, BoxError> {
+    let a = cuboid(g, [-2.0, -2.0, -2.0], [2.0, 2.0, 0.0])?;
+    let b = cuboid(g, [-2.0, -2.0, 0.0], [2.0, 2.0, 2.0])?;
+    Ok(g.add(Node::Union(Union::new(vec![a, b])))?)
+}
+fn stack_merged(g: &mut Graph) -> Result<NodeId, BoxError> {
+    cuboid(g, [-2.0, -2.0, -2.0], [2.0, 2.0, 2.0])
+}
+fn in_stack(p: [f64; 3]) -> bool {
+    in_cuboid(p, [-2.0, -2.0, -2.0], [2.0, 2.0, 2.0])
+}
+
+fn edge(g: &mut Graph) -> Result<NodeId, BoxError> {
+    let a = cuboid(g, [-2.0, -2.0, -2.0], [0.0, 2.0, 0.0])?;
+    let b = cuboid(g, [0.0, -2.0, 0.0], [2.0, 2.0, 2.0])?;
+    Ok(g.add(Node::Union(Union::new(vec![a, b])))?)
+}
+fn in_edge(p: [f64; 3]) -> bool {
+    in_cuboid(p, [-2.0, -2.0, -2.0], [0.0, 2.0, 0.0])
+        || in_cuboid(p, [0.0, -2.0, 0.0], [2.0, 2.0, 2.0])
+}
+
+fn flush(g: &mut Graph) -> Result<NodeId, BoxError> {
+    let a = cuboid(g, [-3.0, -3.0, -2.0], [3.0, 3.0, 2.0])?;
+    let b = cuboid(g, [-1.0, -1.0, 0.0], [1.0, 1.0, 2.0])?;
+    Ok(g.add(Node::Difference(Difference::new(a, b)))?)
+}
+fn flush_merged(g: &mut Graph) -> Result<NodeId, BoxError> {
+    let a = cuboid(g, [-3.0, -3.0, -2.0], [3.0, 3.0, 2.0])?;
+    let b = cuboid(g, [-1.0, -1.0, 0.0], [1.0, 1.0, 3.0])?;
+    Ok(g.add(Node::Difference(Difference::new(a, b)))?)
+}
+fn in_flush(p: [f64; 3]) -> bool {
+    in_cuboid(p, [-3.0, -3.0, -2.0], [3.0, 3.0, 2.0])
+        && !in_open_cuboid(p, [-1.0, -1.0, 0.0], [1.0, 1.0, 3.0])
+}
+
+fn coplanar(g: &mut Graph) -> Result<NodeId, BoxError> {
+    let a = cuboid(g, [-2.0, -2.0, -2.0], [2.0, 2.0, 2.0])?;
+    let b = cuboid(g, [0.0, -2.0, -2.0], [4.0, 2.0, 2.0])?;
+    Ok(g.add(Node::Intersection(Intersection::new(a, b)))?)
+}
+fn coplanar_merged(g: &mut Graph) -> Result<NodeId, BoxError> {
+    cuboid(g, [0.0, -2.0, -2.0], [2.0, 2.0, 2.0])
+}
+fn in_coplanar(p: [f64; 3]) -> bool {
+    in_cuboid(p, [0.0, -2.0, -2.0], [2.0, 2.0, 2.0])
+}
+
+fn ring(g: &mut Graph) -> Result<NodeId, BoxError> {
+    let block = cuboid(g, [0.0, 0.0, -1.0], [2.0, 2.0, 1.0])?;
+    Ok(g.add(Node::CircularPattern(CircularPattern::new(block, 4)))?)
+}
+fn ring_merged(g: &mut Graph) -> Result<NodeId, BoxError> {
+    cuboid(g, [-2.0, -2.0, -1.0], [2.0, 2.0, 1.0])
+}
+fn in_ring(p: [f64; 3]) -> bool {
+    in_cuboid(p, [-2.0, -2.0, -1.0], [2.0, 2.0, 1.0])
+}
+
+fn row(g: &mut Graph) -> Result<NodeId, BoxError> {
+    let cube = cuboid(g, [0.0, 0.0, 0.0], [0.3, 0.3, 0.3])?;
+    Ok(g.add(Node::LinearPattern(LinearPattern::new(cube, [0.3, 0.0, 0.0], 5.0)))?)
+}
+fn row_merged(g: &mut Graph) -> Result<NodeId, BoxError> {
+    cuboid(g, [0.0, 0.0, 0.0], [1.5, 0.3, 0.3])
+}
+fn in_row(p: [f64; 3]) -> bool {
+    in_cuboid(p, [0.0, 0.0, 0.0], [1.5, 0.3, 0.3])
+}
+
+fn boss(g: &mut Graph) -> Result<NodeId, BoxError> {
+    let a = cuboid(g, [-3.0, -3.0, -2.0], [3.0, 3.0, 0.0])?;
+    let c = g.add(Node::Cylinder(Cylinder::new(1.5, 0.0, 3.0)))?;
+    Ok(g.add(Node::Union(Union::new(vec![a, c])))?)
+}
+fn boss_merged(g: &mut Graph) -> Result<NodeId, BoxError> {
+    let a = cuboid(g, [-3.0, -3.0, -2.0], [3.0, 3.0, 0.0])?;
+    let c = g.add(Node::Cylinder(Cylinder::new(1.5, -1.0, 3.0)))?;
+    Ok(g.add(Node::Union(Union::new(vec![a, c])))?)
+}
+fn in_boss(p: [f64; 3]) -> bool {
+    in_cuboid(p, [-3.0, -3.0, -2.0], [3.0, 3.0, 0.0])
+        || (p[0].hypot(p[1]) <= 1.5 && (0.0..=3.0).contains(&p[2]))
+}
+
+/// M3's golden graph's JSON, as read from the repository.
+fn m3_json() -> Result<serde_json::Value, BoxError> {
+    let path = format!(
+        "{}/../../crates/stampino/tests/golden/m3_bracket.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    Ok(serde_json::from_slice(&std::fs::read(path)?)?)
+}
+
+/// `value`'s graph added to `g`: its nodes read, then copied in by reading the JSON again
+/// into `g`'s place. Read as a whole, so the golden graph's root is returned in a graph of
+/// its own; `g` is replaced by it.
+fn read_into(g: &mut Graph, value: &serde_json::Value) -> Result<NodeId, BoxError> {
+    let (graph, root) = stampino_param::read(&serde_json::to_vec(value)?)?;
+    *g = graph;
+    Ok(root)
+}
+
+fn m3(g: &mut Graph) -> Result<NodeId, BoxError> {
+    read_into(g, &m3_json()?)
+}
+
+/// M3 with no tie: the upright's box taken down from −10 to −11 in its own y, into the
+/// plate, and the bosses' profile from z 0 to −1 along the same cone, radius 3.125.
+fn m3_merged(g: &mut Graph) -> Result<NodeId, BoxError> {
+    let hex = |x: f64| format!("0x{:016x}", x.to_bits());
+    let mut v = m3_json()?;
+    let nodes = v["nodes"].as_array_mut().ok_or("no nodes")?;
+    let upright = nodes[2]["Extrusion"]["profile"]["Polygon"].as_array_mut().ok_or("node 2")?;
+    for point in upright.iter_mut() {
+        if point[1] == serde_json::Value::String(hex(-10.0)) {
+            point[1] = serde_json::Value::String(hex(-11.0));
+        }
+    }
+    let cone = nodes[5]["Revolution"]["profile"]["Polygon"].as_array_mut().ok_or("node 5")?;
+    *cone = vec![
+        serde_json::json!([hex(0.0), hex(-1.0)]),
+        serde_json::json!([hex(3.125), hex(-1.0)]),
+        serde_json::json!([hex(2.0), hex(8.0)]),
+        serde_json::json!([hex(0.0), hex(8.0)]),
+    ];
+    read_into(g, &v)
+}
+
+/// M3's bracket, each operand a closed set (as `spikes/q29-lattice-position` has it).
+fn in_m3([x, y, z]: [f64; 3]) -> bool {
+    let plate = x.abs() <= 30.0 && y.abs() <= 20.0 && z.abs() <= 3.0;
+    let [lx, ly, lz] = [x, z - 13.0, -y];
+    let upright = lx.abs() <= 15.0
+        && ly.abs() <= 10.0
+        && lz.abs() <= 15.0
+        && lx.hypot(ly) <= 12.0
+        && lz.abs() <= 10.0;
+    let boss = |cx: f64, cy: f64| {
+        let h = z - 3.0;
+        (0.0..=8.0).contains(&h) && (x - cx).hypot(y - cy) <= 3.0 - h / 8.0
+    };
+    let bosses = [-20.0, 0.0, 20.0].iter().any(|cx| [-15.0, 15.0].iter().any(|cy| boss(*cx, *cy)));
+    let torus = |cx: f64| (y.hypot(z) - 8.0).powi(2) + (x - cx).powi(2) <= 4.0;
+    plate || upright || bosses || torus(-31.0) || torus(31.0)
+}
+
+fn fixtures() -> Vec<Fixture> {
+    vec![
+        Fixture {
+            name: "stack",
+            voxels: &SMALL_VOXELS,
+            build: stack,
+            merged: Some(stack_merged),
+            inside: in_stack,
+            planes: [&[-2.0, 2.0], &[-2.0, 2.0], &[-2.0, 0.0, 2.0]],
+            ties: &[[0.5, 0.25, 0.0]],
+            boxed: Some(([-2.0, -2.0, -2.0], [2.0, 2.0, 2.0])),
+        },
+        Fixture {
+            name: "edge",
+            voxels: &SMALL_VOXELS,
+            build: edge,
+            merged: None,
+            inside: in_edge,
+            planes: [&[-2.0, 0.0, 2.0], &[-2.0, 2.0], &[-2.0, 0.0, 2.0]],
+            ties: &[[0.0, 0.5, 0.0]],
+            boxed: None,
+        },
+        Fixture {
+            name: "flush",
+            voxels: &SMALL_VOXELS,
+            build: flush,
+            merged: Some(flush_merged),
+            inside: in_flush,
+            planes: [&[-3.0, -1.0, 1.0, 3.0], &[-3.0, -1.0, 1.0, 3.0], &[-2.0, 0.0, 2.0]],
+            ties: &[[1.0, 0.5, 2.0]],
+            boxed: None,
+        },
+        Fixture {
+            name: "coplanar",
+            voxels: &SMALL_VOXELS,
+            build: coplanar,
+            merged: Some(coplanar_merged),
+            inside: in_coplanar,
+            planes: [&[-2.0, 0.0, 2.0, 4.0], &[-2.0, 2.0], &[-2.0, 2.0]],
+            ties: &[[1.0, 2.0, 0.5]],
+            boxed: Some(([0.0, -2.0, -2.0], [2.0, 2.0, 2.0])),
+        },
+        Fixture {
+            name: "ring",
+            voxels: &SMALL_VOXELS,
+            build: ring,
+            merged: Some(ring_merged),
+            inside: in_ring,
+            planes: [&[-2.0, 0.0, 2.0], &[-2.0, 0.0, 2.0], &[-1.0, 1.0]],
+            ties: &[[0.0, 1.0, 0.25]],
+            boxed: Some(([-2.0, -2.0, -1.0], [2.0, 2.0, 1.0])),
+        },
+        Fixture {
+            name: "row",
+            voxels: &SMALL_VOXELS,
+            build: row,
+            merged: Some(row_merged),
+            inside: in_row,
+            planes: [&[0.0, 0.3, 0.6, 0.8999999999999999, 1.2, 1.5], &[0.0, 0.3], &[0.0, 0.3]],
+            ties: &[[0.3, 0.1, 0.1]],
+            boxed: Some(([0.0, 0.0, 0.0], [1.5, 0.3, 0.3])),
+        },
+        Fixture {
+            name: "boss",
+            voxels: &SMALL_VOXELS,
+            build: boss,
+            merged: Some(boss_merged),
+            inside: in_boss,
+            planes: [&[-3.0, 3.0], &[-3.0, 3.0], &[-2.0, 0.0, 3.0]],
+            ties: &[[0.5, 0.25, 0.0]],
+            boxed: None,
+        },
+        Fixture {
+            name: "m3",
+            voxels: &M3_VOXELS,
+            build: m3,
+            merged: Some(m3_merged),
+            inside: in_m3,
+            planes: [&[-30.0, 30.0, -15.0, 15.0], &[-20.0, 20.0, -10.0, 10.0], &[-3.0, 3.0, 11.0, 23.0]],
+            ties: &[[0.0, 15.0, 3.0], [0.5, 5.0, 3.0]],
+            boxed: None,
+        },
+    ]
+}
+
+/// The fixture's placements, as fractions of a voxel along x, y and z: on the lattice; alike
+/// along the axes by ½, ¼ and the golden ratio's fraction; unlike, six from a seeded
+/// SplitMix64.
+fn placements() -> Vec<(String, [f64; 3])> {
+    let mut out = vec![("on".to_owned(), [0.0; 3])];
+    for f in [0.5, 0.25, 0.6180339887498949] {
+        out.push((format!("alike {f}"), [f; 3]));
+    }
+    let mut state: u64 = 29;
+    let mut next = || {
+        state = state.wrapping_add(0x9e37_79b9_7f4a_7c15);
+        let mut z = state;
+        z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+        z ^= z >> 31;
+        let f = (z >> 11) as f64 / (1u64 << 53) as f64;
+        f
+    };
+    for k in 0..6 {
+        let m = [next(), next(), next()];
+        out.push((format!("unlike {k} ({:.4}, {:.4}, {:.4})", m[0], m[1], m[2]), m));
+    }
+    out
+}
+
+/// Where `p` lies against `inside`: inside where it and its 26 neighbours on the cube of
+/// `e` all are (−1), outside where none is (+1), else on the boundary within `e` (0). Q29a
+/// took inside by the six along the axes alone, which a point on a concave edge passes, and
+/// outside by `p` alone, which a point the reference rounds off its own face passes.
+fn side(inside: &dyn Fn([f64; 3]) -> bool, p: [f64; 3], e: f64) -> i8 {
+    let mut count = 0;
+    for k in 0..27 {
+        let offset = [k % 3, (k / 3) % 3, k / 9].map(|i| (f64::from(i) - 1.0) * e);
+        count += u32::from(inside([p[0] + offset[0], p[1] + offset[1], p[2] + offset[2]]));
+    }
+    match count {
+        27 => -1,
+        0 => 1,
+        _ => 0,
+    }
+}
+
+/// Whether `p` moved 10⁻⁹ of a voxel along Q29b's direction d, (1, √2, √3)/√6, is inside.
+fn in_d(inside: &dyn Fn([f64; 3]) -> bool, p: [f64; 3], h: f64) -> bool {
+    let n = 6.0_f64.sqrt();
+    let d = [1.0 / n, 2.0_f64.sqrt() / n, 3.0_f64.sqrt() / n];
+    inside([0, 1, 2].map(|a| p[a] + 1e-9 * h * d[a]))
+}
+
+/// The least distance, in voxels, from a voxel corner or centre to a plane face, moved.
+fn least_distance(f: &Fixture, h: f64, m: [f64; 3]) -> f64 {
+    let mut least = f64::INFINITY;
+    for (axis, planes) in f.planes.iter().enumerate() {
+        for c in planes.iter() {
+            for offset in [0.0, 0.5] {
+                let x = (c + m[axis]) / h - offset;
+                least = least.min((x - x.round()).abs());
+            }
+        }
+    }
+    least
+}
+
+/// Whether `local`, a point before the fixture is moved, lies exactly on one of its plane
+/// faces' planes: a tie M_d decides, not one a rounding of the point leaves within 10⁻⁹·h.
+fn on_a_plane(f: &Fixture, local: [f64; 3]) -> bool {
+    f.planes.iter().zip(local).any(|(planes, x)| planes.contains(&x))
+}
+
+/// Counts of one run, by path.
+#[derive(Default, Clone)]
+struct Counts(BTreeMap<&'static str, u64>);
+
+impl Counts {
+    fn add(&mut self, path: &'static str, n: u64) {
+        *self.0.entry(path).or_insert(0) += n;
+    }
+}
+
+fn sign_of(v: f32) -> bool {
+    v < 0.0
+}
+
+/// Voxels whose sign differs between `a` and `b`, over either's leaves, each counted once.
+fn sign_mismatches(a: &Sdf, b: &Sdf) -> Result<u64, BoxError> {
+    let mut found = std::collections::BTreeSet::new();
+    for (x, y) in [(a, b), (b, a)] {
+        let t = x.grid.topology();
+        for leaf in t.leaf_numbers() {
+            for v in t.leaf_voxels(leaf)? {
+                if sign_of(x.grid.value_at(v)?) != sign_of(y.grid.value_at(v)?) {
+                    if std::env::var_os("Q29A_TRACE").is_some() && found.len() < 3 {
+                        println!("trace sign differs at voxel {v:?}");
+                    }
+                    found.insert(v);
+                }
+            }
+        }
+    }
+    Ok(found.len() as u64)
+}
+
+/// The mesh's vertices in a cell whose eight voxel centres all lie inside by the reference:
+/// a surface where the solid has none. A vertex lies in the cell of eight centres whose
+/// signs it was made from.
+fn skin(sdf: &Sdf, inside: &dyn Fn([f64; 3]) -> bool, h: f64) -> Result<u64, BoxError> {
+    let mesh = surface_nets(sdf)?;
+    let deep = |p: &[f64; 3]| {
+        let lo = p.map(|x| (x / h - 0.5).floor());
+        (0..8).all(|k| {
+            let c = [0, 1, 2].map(|a| (lo[a] + f64::from((k >> a) & 1) + 0.5) * h);
+            side(inside, c, 1e-6 * h) < 0
+        })
+    };
+    let found: Vec<&[f64; 3]> = mesh.vertices.iter().filter(|p| deep(p)).collect();
+    if std::env::var_os("Q29A_TRACE").is_some() {
+        for p in found.iter().take(5) {
+            println!("trace skin vertex {p:?}");
+        }
+    }
+    Ok(found.len() as u64)
+}
+
+fn moved(g: &mut Graph, root: NodeId, m: [f64; 3]) -> Result<NodeId, BoxError> {
+    if m == [0.0; 3] {
+        return Ok(root);
+    }
+    Ok(g.add(Node::Transform(Transform::new(root).moved(m)))?)
+}
+
+fn run(f: &Fixture, h: f64, label: &str, frac: [f64; 3], totals: &mut Totals) -> Result<(), BoxError> {
+    let m = frac.map(|x| x * h);
+    let inside = |p: [f64; 3]| (f.inside)([p[0] - m[0], p[1] - m[1], p[2] - m[2]]);
+    let control = least_distance(f, h, m) >= 1e-3;
+    let mut c = Counts::default();
+    let mut g = Graph::new(Unit::Millimetre);
+    let local = (f.build)(&mut g)?;
+    let root = moved(&mut g, local, m)?;
+    let plain = Settings::new(h, Settings::DEFAULT_BAND)?;
+    let sdf = evaluate(&g, root, &plain)?;
+    let t = sdf.grid.topology();
+    for leaf in t.leaf_numbers() {
+        for v in t.leaf_voxels(leaf)? {
+            let p = v.map(|i| (f64::from(i) + 0.5) * h);
+            let (a, b) = (side(&inside, p, 1e-6 * h), side(&inside, p, 1e-7 * h));
+            c.add("M unsure", u64::from(a != b));
+            c.add("M boundary", u64::from(a == 0));
+            let value = sdf.grid.value_at(v)?;
+            let decided = value == 0.0 || value.abs().to_bits() == 1;
+            if a == 0 && !decided && f64::from(value.abs()) < 1e-9 * h
+                && in_d(&inside, p, h) != sign_of(value)
+            {
+                c.add("sdf sign near a tie, by rounding", 1);
+            }
+            if a == 0 && decided && in_d(&inside, p, h) != sign_of(value) {
+                let local = [p[0] - m[0], p[1] - m[1], p[2] - m[2]];
+                if std::env::var_os("Q29A_TRACE").is_some() && c.0.get("sdf sign on the boundary, decided (M_d)").copied().unwrap_or(0) < 3 {
+                    println!("trace decided M_d at local {local:?}: inside by d {}, value {value}, on a plane {}", in_d(&inside, p, h), on_a_plane(f, local));
+                }
+                if on_a_plane(f, local) {
+                    c.add("sdf sign on the boundary, decided, on a plane exactly (M_d)", 1);
+                }
+                c.add("sdf sign on the boundary, decided (M_d)", 1);
+            }
+            if a == 0 && in_d(&inside, p, h) != sign_of(sdf.grid.value_at(v)?) {
+                if std::env::var_os("Q29A_TRACE").is_some() && c.0.get("sdf sign on the boundary (M_d)").copied().unwrap_or(0) < 3 {
+                    println!("trace M_d at {p:?}: inside by d {}, value {}", in_d(&inside, p, h), sdf.grid.value_at(v)?);
+                }
+                c.add("sdf sign on the boundary (M_d)", 1);
+            }
+            if a != 0 && (a < 0) != sign_of(sdf.grid.value_at(v)?) {
+                if std::env::var_os("Q29A_TRACE").is_some() && c.0.get("sdf sign").copied().unwrap_or(0) < 3 {
+                    println!("trace sdf sign at {p:?}: M {a}, value {}", sdf.grid.value_at(v)?);
+                }
+                c.add("sdf sign", 1);
+            }
+        }
+    }
+    c.add("sdf skin", skin(&sdf, &inside, h)?);
+    let mut g2 = g.clone();
+    let shell = g2.add(Node::Shell(Shell::new(root, WALL)))?;
+    let shelled = evaluate(&g2, shell, &plain)?;
+    let shifted = [
+        offset(&sdf, R_OFFSET, Settings::DEFAULT_MAX_REGIONS)?,
+        offset(&sdf, -R_OFFSET, Settings::DEFAULT_MAX_REGIONS)?,
+        closing(&sdf, R_OFFSET, Settings::DEFAULT_MAX_REGIONS)?,
+        opening(&sdf, R_OFFSET, Settings::DEFAULT_MAX_REGIONS)?,
+    ];
+    let thin = thin_walls(&sdf, WALL)?.len() as u64;
+    if let Some((lo, hi)) = f.boxed {
+        let (lo, hi) = ([0, 1, 2].map(|a| lo[a] + m[a]), [0, 1, 2].map(|a| hi[a] + m[a]));
+        // Each path's exact distance: the box inset by the first, less the second, none where
+        // the inset box is empty; an outward offset and an opening round its edges.
+        let exact: [(&'static str, f64, f64, &Sdf); 4] = [
+            ("X offset out", 0.0, R_OFFSET, &shifted[0]),
+            ("X offset in", R_OFFSET, 0.0, &shifted[1]),
+            ("X closing", 0.0, 0.0, &shifted[2]),
+            ("X opening", R_OFFSET, R_OFFSET, &shifted[3]),
+        ];
+        for (name, inset, less, s) in exact {
+            let want = |p: [f64; 3]| {
+                (0..3).all(|a| hi[a] - lo[a] > 2.0 * inset).then(|| box_sdf(p, lo, hi, inset) - less)
+            };
+            let (worst, past) = errors(s, h, &want)?;
+            c.add(name, past);
+            let w = totals.worst.entry((f.name, name)).or_insert(0.0);
+            *w = w.max(worst);
+        }
+    }
+    if let Some(merged) = f.merged {
+        let mut r = Graph::new(Unit::Millimetre);
+        let rl = merged(&mut r)?;
+        let rr = moved(&mut r, rl, m)?;
+        let rsdf = evaluate(&r, rr, &plain)?;
+        c.add("R sdf sign", sign_mismatches(&sdf, &rsdf)?);
+        let rshell = r.add(Node::Shell(Shell::new(rr, WALL)))?;
+        c.add("R shell sign", sign_mismatches(&shelled, &evaluate(&r, rshell, &plain)?)?);
+        let rshifted = [
+            offset(&rsdf, R_OFFSET, Settings::DEFAULT_MAX_REGIONS)?,
+            offset(&rsdf, -R_OFFSET, Settings::DEFAULT_MAX_REGIONS)?,
+            closing(&rsdf, R_OFFSET, Settings::DEFAULT_MAX_REGIONS)?,
+            opening(&rsdf, R_OFFSET, Settings::DEFAULT_MAX_REGIONS)?,
+        ];
+        for (name, (a, b)) in ["R offset out", "R offset in", "R closing", "R opening"]
+            .into_iter()
+            .zip(shifted.iter().zip(rshifted.iter()))
+        {
+            c.add(name, sign_mismatches(a, b)?);
+        }
+        let rthin = thin_walls(&rsdf, WALL)?.len() as u64;
+        c.add("R thin walls more", thin.saturating_sub(rthin));
+        c.add("R thin walls fewer", rthin.saturating_sub(thin));
+        // The seam's middle, a voxel's centre nearest the fixture's first shared point:
+        // the inward offset's sign there, and R's.
+        if let Some(tie) = f.ties.first() {
+            let q = [tie[0] + m[0], tie[1] + m[1], tie[2] + m[2]];
+            let v = q.map(|x| {
+                let i = (x / h - 0.5).round();
+                #[allow(clippy::cast_possible_truncation)]
+                let i = i as i32;
+                i
+            });
+            let (mine, theirs) = (shifted[1].grid.value_at(v)?, rshifted[1].grid.value_at(v)?);
+            c.add("seam offset in outside", u64::from(!sign_of(mine)));
+            c.add("seam offset in outside in R", u64::from(!sign_of(theirs)));
+        }
+    }
+    let line: Vec<String> = c.0.iter().filter(|(_, n)| **n > 0).map(|(k, n)| format!("{k} {n}")).collect();
+    println!(
+        "{} h {h:.6} {label}{}: {}",
+        f.name,
+        if control { " (control)" } else { "" },
+        if line.is_empty() { "nothing".to_owned() } else { line.join(", ") },
+    );
+    totals.add(f.name, control, &c);
+    Ok(())
+}
+
+/// Totals by fixture and path, and over the control placements by path.
+#[derive(Default)]
+struct Totals {
+    by: BTreeMap<(&'static str, &'static str), (u64, u64)>,
+    worst: BTreeMap<(&'static str, &'static str), f64>,
+    control: BTreeMap<&'static str, (u64, u64)>,
+    runs: BTreeMap<&'static str, (u64, u64)>,
+}
+
+impl Totals {
+    fn add(&mut self, fixture: &'static str, control: bool, c: &Counts) {
+        let runs = self.runs.entry(fixture).or_insert((0, 0));
+        runs.0 += 1;
+        runs.1 += u64::from(control);
+        for (path, n) in &c.0 {
+            let e = self.by.entry((fixture, path)).or_insert((0, 0));
+            e.0 += u64::from(*n > 0);
+            e.1 += n;
+            if control {
+                let e = self.control.entry(path).or_insert((0, 0));
+                e.0 += u64::from(*n > 0);
+                e.1 += n;
+            }
+        }
+    }
+}
+
+/// Two boxes, one on the other, overlapping by `o` along z, moved off the lattice: φ at the
+/// overlap's middle, which the solid, one box, holds 2 deep, and the inward offset and the
+/// opening there by `R_OFFSET`, against the one box's. No tie but at `o` zero.
+fn overlaps() -> Result<(), BoxError> {
+    let h = 0.25;
+    let m = [0.0371, 0.0529, 0.0613];
+    let v = m.map(|x: f64| {
+        #[allow(clippy::cast_possible_truncation)]
+        let i = (x / h - 0.5).round() as i32;
+        i
+    });
+    let mut r = Graph::new(Unit::Millimetre);
+    let one = cuboid(&mut r, [-2.0, -2.0, -2.0], [2.0, 2.0, 2.0])?;
+    let one = moved(&mut r, one, m)?;
+    let rsdf = evaluate(&r, one, &Settings::new(h, Settings::DEFAULT_BAND)?)?;
+    let rin = offset(&rsdf, -R_OFFSET, Settings::DEFAULT_MAX_REGIONS)?.grid.value_at(v)?;
+    let ropen = opening(&rsdf, R_OFFSET, Settings::DEFAULT_MAX_REGIONS)?.grid.value_at(v)?;
+    println!("overlap one box: φ at the middle {}, inward offset {rin}, opening {ropen}", rsdf.grid.value_at(v)?);
+    for o in [0.0_f64, 0.2, 0.6, 0.9, 1.2] {
+        let mut g = Graph::new(Unit::Millimetre);
+        let a = cuboid(&mut g, [-2.0, -2.0, -2.0], [2.0, 2.0, 0.5 * o])?;
+        let b = cuboid(&mut g, [-2.0, -2.0, -0.5 * o], [2.0, 2.0, 2.0])?;
+        let u = g.add(Node::Union(Union::new(vec![a, b])))?;
+        let root = moved(&mut g, u, m)?;
+        let sdf = evaluate(&g, root, &Settings::new(h, Settings::DEFAULT_BAND)?)?;
+        let inward = offset(&sdf, -R_OFFSET, Settings::DEFAULT_MAX_REGIONS)?.grid.value_at(v)?;
+        let open = opening(&sdf, R_OFFSET, Settings::DEFAULT_MAX_REGIONS)?.grid.value_at(v)?;
+        let said = |x: f32| if x < 0.0 { "inside" } else { "outside, parted" };
+        println!(
+            "overlap {o}: φ at the middle {}, inward offset {inward} ({}), opening {open} ({})",
+            sdf.grid.value_at(v)?,
+            said(inward),
+            said(open)
+        );
+    }
+    Ok(())
+}
+
+/// The exact signed distance from `p` to the box from `lo` to `hi` shrunk by `inset` on
+/// every side, its edges and corners rounded by nothing: |max(q, 0)| + min(max q, 0).
+fn box_sdf(p: [f64; 3], lo: [f64; 3], hi: [f64; 3], inset: f64) -> f64 {
+    let q: [f64; 3] = [0, 1, 2].map(|a| (p[a] - 0.5 * (lo[a] + hi[a])).abs() - (0.5 * (hi[a] - lo[a]) - inset));
+    let outside = q.iter().map(|x| x.max(0.0).powi(2)).sum::<f64>().sqrt();
+    outside + q[0].max(q[1]).max(q[2]).min(0.0)
+}
+
+/// `sdf`'s largest difference from `want` in voxels of `h`, and the count past 0.646, at
+/// every leaf voxel's centre where `want` lies within the band less a voxel; none where
+/// `want` is empty.
+fn errors(sdf: &Sdf, h: f64, want: &dyn Fn([f64; 3]) -> Option<f64>) -> Result<(f64, u64), BoxError> {
+    let band = f64::from(sdf.grid.field().background());
+    let (mut worst, mut past) = (0.0_f64, 0);
+    let t = sdf.grid.topology();
+    for leaf in t.leaf_numbers() {
+        for (v, value) in t.leaf_voxels(leaf)?.zip(sdf.grid.field().leaf(t, leaf)?) {
+            let p = v.map(|i| (f64::from(i) + 0.5) * h);
+            let Some(w) = want(p) else { return Ok((0.0, 0)) };
+            if w.abs() >= band - h {
+                continue;
+            }
+            let e = (f64::from(*value) - w).abs() / h;
+            worst = worst.max(e);
+            past += u64::from(e > 0.646);
+        }
+    }
+    Ok((worst, past))
+}
+
+/// `Nearest`'s distance to each fixture's mesh at h 0.25, unmoved, set against
+/// parry3d-f64's at every leaf voxel's centre within the band: the largest difference and
+/// the points compared.
+fn parry() -> Result<(), BoxError> {
+    use parry3d_f64::math::{Pose, Vector};
+    use parry3d_f64::query::PointQuery;
+    use parry3d_f64::shape::TriMesh;
+    let h = 0.25;
+    for f in fixtures() {
+        let mut g = Graph::new(Unit::Millimetre);
+        let root = (f.build)(&mut g)?;
+        let sdf = evaluate(&g, root, &Settings::new(h, Settings::DEFAULT_BAND)?)?;
+        let band = f64::from(sdf.grid.field().background());
+        let mesh = surface_nets(&sdf)?;
+        let vertices = mesh.vertices.iter().map(|v| Vector::new(v[0], v[1], v[2])).collect();
+        let theirs = TriMesh::new(vertices, mesh.triangles.clone())?;
+        let t = sdf.grid.topology();
+        let mut points = Vec::new();
+        for leaf in t.leaf_numbers() {
+            for (v, value) in t.leaf_voxels(leaf)?.zip(sdf.grid.field().leaf(t, leaf)?) {
+                if f64::from(value.abs()) < band {
+                    points.push(v.map(|i| (f64::from(i) + 0.5) * h));
+                }
+            }
+        }
+        let cap = 2.0 * band;
+        let ours = stampino::q30::nearest_distances(mesh, 16.0 * h, &points, cap);
+        let (mut worst, mut capped, mut far) = (0.0_f64, 0, 0.0_f64);
+        for (p, d) in points.iter().zip(&ours) {
+            let other = theirs.distance_to_point(&Pose::IDENTITY, Vector::new(p[0], p[1], p[2]), false);
+            if *d < cap {
+                worst = worst.max((d - other).abs());
+            } else {
+                capped += 1;
+                far = far.max(other);
+            }
+        }
+        println!(
+            "parry {}: {} points, the largest difference {worst:e}; {capped} past the cap of {cap}, φ within the band, the farthest {far} from the mesh",
+            f.name,
+            points.len()
+        );
+    }
+    Ok(())
+}
+
+fn main() -> Result<(), BoxError> {
+    println!("## mode {} paths {}", stampino::q30::mode(), std::env::var("Q30_PATHS").unwrap_or_else(|_| "ost".to_owned()));
+    if std::env::args().nth(1).as_deref() == Some("parry") {
+        return parry();
+    }
+    let only = std::env::args().nth(1);
+    let mut totals = Totals::default();
+    for f in fixtures() {
+        if only.as_deref().is_some_and(|o| o != f.name && o != "brep") {
+            continue;
+        }
+        if matches!(only.as_deref(), Some("brep" | "overlaps")) {
+            break;
+        }
+        for &h in f.voxels {
+            if let Ok(only_h) = std::env::var("Q30_ONLY_H") {
+                if format!("{h:.6}") != only_h {
+                    continue;
+                }
+            }
+            for (label, frac) in placements() {
+                run(&f, h, &label, frac, &mut totals)?;
+            }
+        }
+    }
+    if only.is_none() || only.as_deref() == Some("overlaps") {
+        overlaps()?;
+    }
+    println!("## totals: runs failing and count, by fixture and path");
+    for (fixture, (runs, control)) in &totals.runs {
+        println!("{fixture}: {runs} runs, {control} of them control placements");
+    }
+    for ((fixture, path), (runs, n)) in &totals.by {
+        println!("{fixture} {path}: {runs} runs, {n}");
+    }
+    println!("## totals over the control placements, by path");
+    for (path, (runs, n)) in &totals.control {
+        println!("control {path}: {runs} runs, {n}");
+    }
+    println!("## the largest error against the exact distance, in voxels, by fixture and path");
+    for ((fixture, path), worst) in &totals.worst {
+        println!("{fixture} {path}: {worst:.4}");
+    }
+    Ok(())
+}

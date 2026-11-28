@@ -1,0 +1,149 @@
+diff --git a/crates/stampino/src/lib.rs b/crates/stampino/src/lib.rs
+index 9b682fd..74ab02f 100644
+--- a/crates/stampino/src/lib.rs
++++ b/crates/stampino/src/lib.rs
+@@ -39,6 +39,7 @@ pub mod mesh;
+ pub mod named;
+ pub mod offset;
+ pub mod path;
++pub mod q30;
+ mod point;
+ mod raster;
+ mod reach;
+diff --git a/crates/stampino/src/offset.rs b/crates/stampino/src/offset.rs
+index 008ed88..f4b38df 100644
+--- a/crates/stampino/src/offset.rs
++++ b/crates/stampino/src/offset.rs
+@@ -74,7 +74,12 @@ fn shift(sdf: &Sdf, distance: f64, max_regions: u64, within: Band) -> Result<Sdf
+         for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
+             let before = f64::from(at.get(v));
+             let d = if within == Band::Kept && before.abs() < band {
+-                before
++                if crate::q30::meshed('o') {
++                    let p = world(&meta.transform, v.map(f64::from));
++                    crate::q30::distance('o', before, nearest.distance(p, reach), h)
++                } else {
++                    before
++                }
+             } else {
+                 let unsigned = nearest.distance(world(&meta.transform, v.map(f64::from)), reach);
+                 if before < 0.0 { -unsigned } else { unsigned }
+diff --git a/crates/stampino/src/q30.rs b/crates/stampino/src/q30.rs
+new file mode 100644
+index 0000000..2127720
+--- /dev/null
++++ b/crates/stampino/src/q30.rs
+@@ -0,0 +1,56 @@
++//! Q30's spike: where a path takes φ for a distance, the mode `Q30` names. `0` HEAD's, φ as
++//! evaluated; `1` the distance to the zero set's `surface_nets` mesh, signed by φ, within
++//! the band as past it; `2` φ where it lies within the mesh's error of that distance, the
++//! distance elsewhere. `Q30_PATHS` names the paths the mode takes, any of `o` (offset,
++//! opening and closing), `s` (shell) and `t` (thin walls), all by default.
++
++use std::sync::OnceLock;
++
++use crate::mesh::Mesh;
++use crate::offset::Nearest;
++
++/// The mesh's error near its surface, in voxels (ADR-0032, Q3's 0.646).
++const MESH_ERROR: f64 = 0.646;
++
++/// The mode: 0, 1 or 2.
++#[must_use]
++pub fn mode() -> u8 {
++    static MODE: OnceLock<u8> = OnceLock::new();
++    *MODE.get_or_init(|| match std::env::var("Q30").as_deref() {
++        Ok("1") => 1,
++        Ok("2") => 2,
++        _ => 0,
++    })
++}
++
++/// Whether the mode takes the path `path`, `o`, `s` or `t`.
++fn takes(path: char) -> bool {
++    static PATHS: OnceLock<String> = OnceLock::new();
++    PATHS.get_or_init(|| std::env::var("Q30_PATHS").unwrap_or_else(|_| "ost".to_owned())).contains(path)
++}
++
++/// Whether the path `path` takes the mesh's distance under the mode.
++pub(crate) fn meshed(path: char) -> bool {
++    mode() > 0 && takes(path)
++}
++
++/// `phi`, φ at a voxel of `h`, as the path `path` takes it under the mode, `mesh` the
++/// unsigned distance there to the zero set's mesh.
++pub(crate) fn distance(path: char, phi: f64, mesh: f64, h: f64) -> f64 {
++    if !meshed(path) {
++        return phi;
++    }
++    let signed = if phi < 0.0 { -mesh } else { mesh };
++    match mode() {
++        2 if (phi.abs() - mesh).abs() <= MESH_ERROR * h => phi,
++        _ => signed,
++    }
++}
++
++/// The distance from each of `points` to `mesh`, as `Nearest` finds it, capped at `cap`:
++/// for Parry's comparison.
++#[must_use]
++pub fn nearest_distances(mesh: Mesh, cell: f64, points: &[[f64; 3]], cap: f64) -> Vec<f64> {
++    let nearest = Nearest::new(mesh, cell);
++    points.iter().map(|p| nearest.distance(*p, cap)).collect()
++}
+diff --git a/crates/stampino/src/shell.rs b/crates/stampino/src/shell.rs
+index c4533bf..34d2793 100644
+--- a/crates/stampino/src/shell.rs
++++ b/crates/stampino/src/shell.rs
+@@ -47,8 +47,15 @@ pub(crate) fn hollow(
+     let hollow = Hollow { nearest, reach, thickness };
+     let solid = &grid;
+     // The wall at the corner of voxel `v`, from the solid's value there, `phi`.
+-    let wall =
+-        |phi: f32, v: [i32; 3]| hollow.wall(f64::from(phi), world(&transform, v.map(f64::from)));
++    let h = settings.voxel_size();
++    let wall = |phi: f32, v: [i32; 3]| {
++        let p = world(&transform, v.map(f64::from));
++        let mut phi = f64::from(phi);
++        if crate::q30::meshed('s') {
++            phi = crate::q30::distance('s', phi, hollow.nearest.distance(p, hollow.reach), h);
++        }
++        hollow.wall(phi, p)
++    };
+     let mut out = Layers { sdf: solid.clone(), sources: sources.clone() };
+     out.edit(&edits)?;
+     // Each leaf's voxels the inner surface decides, by its origin, found as its values are,
+diff --git a/crates/stampino/src/thickness.rs b/crates/stampino/src/thickness.rs
+index fe1ade6..db61ac7 100644
+--- a/crates/stampino/src/thickness.rs
++++ b/crates/stampino/src/thickness.rs
+@@ -34,7 +34,29 @@ pub fn thin_walls(sdf: &Sdf, min_thickness: f64) -> Result<Vec<[f64; 3]>, EvalEr
+     if half > f64::from(sdf.grid.field().background()) {
+         return Err(EvalError::ThicknessPastBand);
+     }
+-    let depth = |v| sdf.grid.value_at(v).map(|value| -f64::from(value));
++    let h = sdf.meta.transform[0][0];
++    let band = f64::from(sdf.grid.field().background());
++    let nearest = if crate::q30::meshed('t') {
++        Some(crate::offset::Nearest::new(crate::mesh::surface_nets(sdf)?, crate::layers::LEAF_EDGE as f64 * h))
++    } else {
++        None
++    };
++    let depths = std::cell::RefCell::new(std::collections::HashMap::new());
++    let depth = |v: [i32; 3]| -> Result<f64, EvalError> {
++        if let Some(d) = depths.borrow().get(&v) {
++            return Ok(*d);
++        }
++        let phi = f64::from(sdf.grid.value_at(v)?);
++        let d = match &nearest {
++            Some(n) if phi.abs() < band => {
++                let p = world(&sdf.meta.transform, v.map(f64::from));
++                -crate::q30::distance('t', phi, n.distance(p, band), h)
++            }
++            _ => -phi,
++        };
++        depths.borrow_mut().insert(v, d);
++        Ok(d)
++    };
+     let t = sdf.grid.topology();
+     let mut thin = Vec::new();
+     for n in t.leaf_numbers() {

@@ -1,0 +1,1765 @@
+## run.sh d8e8808 2026-11-28
+## Nearest against parry3d-f64 on each fixture's mesh
+## mode 0 paths ost
+parry stack: 9976 points, the largest difference 2.220446049250313e-16; 64 past the cap of 1.5, φ within the band, the farthest 1.875 from the mesh
+parry edge: 7428 points, the largest difference 2.220446049250313e-16; 0 past the cap of 1.5, φ within the band, the farthest 0 from the mesh
+parry flush: 17692 points, the largest difference 2.220446049250313e-16; 0 past the cap of 1.5, φ within the band, the farthest 0 from the mesh
+parry coplanar: 6336 points, the largest difference 2.220446049250313e-16; 0 past the cap of 1.5, φ within the band, the farthest 0 from the mesh
+parry ring: 6504 points, the largest difference 2.220446049250313e-16; 0 past the cap of 1.5, φ within the band, the farthest 0 from the mesh
+parry row: 476 points, the largest difference 1.1102230246251565e-16; 0 past the cap of 1.5, φ within the band, the farthest 0 from the mesh
+parry boss: 14436 points, the largest difference 5.551115123125783e-16; 0 past the cap of 1.5, φ within the band, the farthest 0 from the mesh
+parry m3: 936320 points, the largest difference 6.966649479522857e-15; 22388 past the cap of 1.5, φ within the band, the farthest 6.625 from the mesh
+## the bed under each mode
+## mode 0 paths ost
+stack h 0.250000 on: R offset in 576, R opening 136, X offset in 496, X opening 416, seam offset in outside 1
+stack h 0.250000 alike 0.5: M boundary 1538, R offset in 605, R opening 325, R shell sign 115, X offset in 404, X offset out 208, X opening 1812, seam offset in outside 1
+stack h 0.250000 alike 0.25 (control): R offset in 576, R opening 228, X offset in 430, X offset out 61, X opening 644, seam offset in outside 1
+stack h 0.250000 alike 0.6180339887498949 (control): R offset in 576, R opening 225, X offset in 502, X offset out 104, X opening 727, seam offset in outside 1
+stack h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 576, R opening 222, X offset in 426, X offset out 54, X opening 640, seam offset in outside 1
+stack h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 576, R opening 222, X offset in 430, X offset out 87, X opening 741, seam offset in outside 1
+stack h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 576, R opening 211, X offset in 459, X offset out 56, X opening 650, seam offset in outside 1
+stack h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 576, R opening 209, X offset in 427, X offset out 48, X opening 608, seam offset in outside 1
+stack h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 576, R opening 213, X offset in 426, X offset out 74, X opening 679, seam offset in outside 1
+stack h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 576, R opening 176, X offset in 424, X offset out 54, X opening 614, seam offset in outside 1
+stack h 0.500000 on: R offset in 72, R opening 48, X offset in 96, X opening 48, seam offset in outside 1
+stack h 0.500000 alike 0.5: M boundary 386, R offset in 75, R opening 57, R shell sign 43, X offset in 80, X opening 696, seam offset in outside 1
+stack h 0.500000 alike 0.25 (control): R offset in 72, R opening 43, X offset in 69, X opening 169, seam offset in outside 1
+stack h 0.500000 alike 0.6180339887498949 (control): R offset in 72, R opening 41, X offset in 92, X offset out 13, X opening 246, seam offset in outside 1
+stack h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 72, R opening 45, X offset in 78, X opening 170, seam offset in outside 1
+stack h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 72, R opening 36, X offset in 74, X offset out 6, X opening 235, seam offset in outside 1
+stack h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 72, R opening 46, X offset in 86, X opening 174, seam offset in outside 1
+stack h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 72, R opening 44, X offset in 69, X opening 143, seam offset in outside 1
+stack h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 72, R opening 43, X offset in 78, X opening 202, seam offset in outside 1
+stack h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 72, R opening 48, X offset in 76, X opening 146, seam offset in outside 1
+stack h 1.000000 on: R offset in 8, R opening 32, X closing 32, X offset in 8, seam offset in outside 1
+stack h 1.000000 alike 0.5: M boundary 98, R offset in 9, R opening 9, R shell sign 6, X offset in 9, X offset out 8, X opening 12, seam offset in outside 1
+stack h 1.000000 alike 0.25 (control): R offset in 9, R opening 18, X offset in 4, X offset out 3, X opening 97, seam offset in outside 1
+stack h 1.000000 alike 0.6180339887498949 (control): R offset in 9, R opening 12, X offset in 9, X offset out 8, X opening 36, seam offset in outside 1
+stack h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 9, R opening 17, X offset in 5, X offset out 4, X opening 156, seam offset in outside 1
+stack h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 9, R opening 16, X offset in 6, X offset out 5, X opening 79, seam offset in outside 1
+stack h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 9, R opening 16, X offset in 6, X offset out 5, X opening 176, seam offset in outside 1
+stack h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 9, R opening 18, X offset in 4, X offset out 3, X opening 127, seam offset in outside 1
+stack h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 9, R opening 15, X offset in 5, X offset out 4, X opening 127, seam offset in outside 1
+stack h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 9, R opening 21, X offset in 4, X offset out 3, X opening 208, seam offset in outside 1
+edge h 0.250000 on: nothing
+edge h 0.250000 alike 0.5: M boundary 1267
+edge h 0.250000 alike 0.25 (control): nothing
+edge h 0.250000 alike 0.6180339887498949 (control): nothing
+edge h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): nothing
+edge h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): nothing
+edge h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): nothing
+edge h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521) (control): nothing
+edge h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): nothing
+edge h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): nothing
+edge h 0.500000 on: nothing
+edge h 0.500000 alike 0.5: M boundary 315
+edge h 0.500000 alike 0.25 (control): nothing
+edge h 0.500000 alike 0.6180339887498949 (control): nothing
+edge h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): nothing
+edge h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): nothing
+edge h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): nothing
+edge h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): nothing
+edge h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): nothing
+edge h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): nothing
+edge h 1.000000 on: nothing
+edge h 1.000000 alike 0.5: M boundary 79
+edge h 1.000000 alike 0.25 (control): nothing
+edge h 1.000000 alike 0.6180339887498949 (control): nothing
+edge h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): nothing
+edge h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): nothing
+edge h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): nothing
+edge h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): nothing
+edge h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): nothing
+edge h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): nothing
+flush h 0.250000 on: R closing 36, R offset out 64, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.250000 alike 0.5: M boundary 2946, R closing 20, R offset out 75, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.250000 alike 0.25 (control): R closing 42, R offset out 64, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.250000 alike 0.6180339887498949 (control): R closing 58, R offset out 64, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R closing 48, R offset out 64, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R closing 64, R offset out 64, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R closing 47, R offset out 64, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R closing 61, R offset out 64, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R closing 45, R offset out 64, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): R closing 40, R offset out 64, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 on: R closing 8, R offset out 8, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 alike 0.5: M boundary 738, R offset out 9, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 alike 0.25 (control): R closing 10, R offset out 8, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 alike 0.6180339887498949 (control): R closing 10, R offset out 8, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R closing 11, R offset out 8, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R closing 10, R offset out 8, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R closing 11, R offset out 8, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R closing 10, R offset out 8, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R closing 10, R offset out 8, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): R closing 12, R offset out 8, seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 on: seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 alike 0.5: M boundary 186, R offset out 1, seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 alike 0.25 (control): R offset out 1, seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 alike 0.6180339887498949 (control): R closing 7, R offset out 1, seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R closing 1, R offset out 1, R shell sign 1, seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R closing 12, R offset out 1, R shell sign 2, seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R closing 1, R offset out 1, R shell sign 1, seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R closing 3, R offset out 1, seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset out 1, R shell sign 1, seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): R closing 1, R offset out 1, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 on: seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 alike 0.5: M boundary 1026, X offset in 8, X offset out 186, X opening 1048, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 alike 0.25 (control): X offset in 3, X offset out 61, X opening 120, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 alike 0.6180339887498949 (control): X offset in 4, X offset out 100, X opening 198, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): X offset out 54, X opening 113, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): X offset out 83, X opening 173, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): X offset out 56, X opening 115, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521) (control): X offset out 48, X opening 95, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): X offset out 74, X opening 147, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): X offset out 54, X opening 96, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 on: seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 alike 0.5: M boundary 258, X offset in 8, X opening 436, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 alike 0.25 (control): X opening 61, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 alike 0.6180339887498949 (control): X offset in 1, X opening 101, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): X opening 59, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): X opening 93, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): X opening 59, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): X opening 47, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): X opening 77, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): X opening 42, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 on: X closing 32, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 alike 0.5: M boundary 66, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 alike 0.25 (control): X opening 58, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 alike 0.6180339887498949 (control): X opening 11, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): X opening 73, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): X opening 54, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): X opening 81, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): X opening 87, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): X opening 64, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): X opening 117, seam offset in outside 1, seam offset in outside in R 1
+ring h 0.250000 on: R offset in 320, R opening 248, X offset in 496, X opening 672, seam offset in outside 1
+ring h 0.250000 alike 0.5: M boundary 1026, R offset in 255, R opening 343, R shell sign 45, X offset in 442, X offset out 198, X opening 1874, seam offset in outside 1
+ring h 0.250000 alike 0.25 (control): R offset in 320, R opening 364, X offset in 430, X offset out 61, X opening 933, seam offset in outside 1
+ring h 0.250000 alike 0.6180339887498949 (control): R offset in 320, R opening 355, X offset in 510, X offset out 108, X opening 1016, seam offset in outside 1
+ring h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 320, R opening 346, X offset in 427, X offset out 54, X opening 911, seam offset in outside 1
+ring h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 320, R opening 346, X offset in 430, X offset out 87, X opening 1000, seam offset in outside 1
+ring h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 320, R opening 345, X offset in 451, X offset out 56, X opening 925, seam offset in outside 1
+ring h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 320, R opening 347, X offset in 442, X offset out 48, X opening 903, seam offset in outside 1
+ring h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 320, R opening 351, X offset in 446, X offset out 75, X opening 995, seam offset in outside 1
+ring h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 320, R opening 336, X offset in 428, X offset out 54, X opening 921, seam offset in outside 1
+ring h 0.500000 on: R offset in 40, R opening 64, X offset in 40, X opening 72, seam offset in outside 1
+ring h 0.500000 alike 0.5: M boundary 258, R offset in 21, R opening 63, R shell sign 21, X offset in 59, X opening 790, seam offset in outside 1, seam offset in outside in R 1
+ring h 0.500000 alike 0.25 (control): R offset in 40, R opening 74, X offset in 29, X opening 233, seam offset in outside 1
+ring h 0.500000 alike 0.6180339887498949 (control): R offset in 40, R opening 63, X offset in 52, X offset out 17, X opening 344, seam offset in outside 1
+ring h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 40, R opening 72, X offset in 29, X opening 230, seam offset in outside 1
+ring h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 40, R opening 71, X offset in 32, X offset out 6, X opening 306, seam offset in outside 1
+ring h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 40, R opening 71, X offset in 33, X opening 227, seam offset in outside 1
+ring h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 40, R opening 72, X offset in 31, X opening 208, seam offset in outside 1
+ring h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 40, R opening 70, X offset in 33, X offset out 4, X opening 276, seam offset in outside 1
+ring h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 40, R opening 72, X offset in 30, X opening 206, seam offset in outside 1
+ring h 1.000000 on: X closing 32, seam offset in outside 1, seam offset in outside in R 1
+ring h 1.000000 alike 0.5: M boundary 66, R offset in 5, R opening 5, R shell sign 1, X offset in 5, X offset out 5, X opening 29, seam offset in outside 1
+ring h 1.000000 alike 0.25 (control): R offset in 5, R opening 5, X opening 113, seam offset in outside 1
+ring h 1.000000 alike 0.6180339887498949 (control): R offset in 5, R opening 5, X offset in 5, X offset out 5, X opening 46, seam offset in outside 1
+ring h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 5, R opening 6, X opening 153, seam offset in outside 1, seam offset in outside in R 1
+ring h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 5, R opening 5, X offset in 2, X offset out 2, X opening 146, seam offset in outside 1
+ring h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 5, R opening 6, X opening 167, seam offset in outside 1, seam offset in outside in R 1
+ring h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 5, R opening 5, X opening 150, seam offset in outside 1, seam offset in outside in R 1
+ring h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R closing 1, R offset in 5, R opening 5, X opening 143, seam offset in outside 1
+ring h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 5, R opening 5, X opening 178, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 on: R thin walls fewer 4, X offset out 48, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 alike 0.5: M boundary 23, X offset out 43, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 alike 0.25 (control): R thin walls fewer 2, X offset out 139, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 alike 0.6180339887498949 (control): R thin walls fewer 1, X offset out 154, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R thin walls fewer 2, X offset out 115, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R thin walls fewer 1, X offset out 159, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R thin walls fewer 2, X offset out 55, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521): R thin walls fewer 2, X offset out 93, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R thin walls fewer 1, X offset out 140, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): R thin walls fewer 3, X offset out 133, seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 on: seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 alike 0.5: M boundary 4, seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 alike 0.25 (control): R thin walls fewer 1, seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 alike 0.6180339887498949 (control): seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521): seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 on: X closing 20, seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 alike 0.5: M boundary 2, X closing 8, seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 alike 0.25 (control): seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 alike 0.6180339887498949 (control): X closing 6, seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): X closing 19, seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): X closing 8, seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521): X closing 22, seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): X closing 15, seam offset in outside 1, seam offset in outside in R 1
+boss h 0.250000 on: R offset in 208, R opening 60, seam offset in outside 1
+boss h 0.250000 alike 0.5: M boundary 1970, R offset in 180, R opening 161, R shell sign 33, seam offset in outside 1
+boss h 0.250000 alike 0.25 (control): R offset in 208, R opening 78, R shell sign 6, seam offset in outside 1
+boss h 0.250000 alike 0.6180339887498949 (control): R offset in 196, R opening 56, seam offset in outside 1
+boss h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 208, R opening 63, seam offset in outside 1
+boss h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 200, R opening 44, seam offset in outside 1
+boss h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 204, R opening 59, R shell sign 3, seam offset in outside 1
+boss h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 200, R opening 58, seam offset in outside 1
+boss h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 200, R opening 68, R shell sign 7, seam offset in outside 1
+boss h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 204, R opening 62, R shell sign 5, seam offset in outside 1
+boss h 0.500000 on: R offset in 24, R opening 24, seam offset in outside 1
+boss h 0.500000 alike 0.5: M boundary 506, R offset in 18, R opening 29, R shell sign 3, seam offset in outside 1
+boss h 0.500000 alike 0.25 (control): R offset in 26, R opening 17, R shell sign 4, seam offset in outside 1
+boss h 0.500000 alike 0.6180339887498949 (control): R offset in 22, R opening 5, seam offset in outside 1
+boss h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 26, R opening 15, seam offset in outside 1
+boss h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 28, R opening 9, seam offset in outside 1
+boss h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 26, R opening 14, R shell sign 1, seam offset in outside 1
+boss h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 26, R opening 15, seam offset in outside 1
+boss h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 24, R opening 15, R shell sign 2, seam offset in outside 1
+boss h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 26, R opening 13, seam offset in outside 1
+boss h 1.000000 on: R offset in 4, R opening 4, seam offset in outside 1, seam offset in outside in R 1
+boss h 1.000000 alike 0.5: M boundary 122, R offset in 1, R opening 9, R shell sign 1, seam offset in outside 1, seam offset in outside in R 1
+boss h 1.000000 alike 0.25 (control): R offset in 3, R opening 8, seam offset in outside 1
+boss h 1.000000 alike 0.6180339887498949 (control): R offset in 3, R opening 10, seam offset in outside 1
+boss h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 3, seam offset in outside 1
+boss h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 3, R opening 12, seam offset in outside 1
+boss h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 3, seam offset in outside 1
+boss h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 4, R opening 12, seam offset in outside 1
+boss h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 3, R opening 8, seam offset in outside 1
+boss h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 2, R opening 13, seam offset in outside 1
+m3 h 0.250000 on: R offset in 21368, R opening 1084, seam offset in outside 1
+m3 h 0.250000 alike 0.5: M boundary 106480, R offset in 21294, R opening 7575, R shell sign 5270, sdf sign near a tie, by rounding 10, sdf sign on the boundary (M_d) 22, seam offset in outside 1
+m3 h 0.250000 alike 0.25 (control): R offset in 21076, R opening 1487, R shell sign 133, seam offset in outside 1
+m3 h 0.250000 alike 0.6180339887498949 (control): R offset in 21522, R opening 916, seam offset in outside 1
+m3 h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 21414, R opening 1130, R shell sign 6, seam offset in outside 1
+m3 h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 21658, R opening 878, R shell sign 18, seam offset in outside 1
+m3 h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 21338, R opening 1134, R shell sign 53, seam offset in outside 1
+m3 h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 21484, R opening 1027, seam offset in outside 1
+m3 h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 21140, R opening 1239, R shell sign 138, seam offset in outside 1
+m3 h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 21262, R opening 1173, R shell sign 30, seam offset in outside 1
+m3 h 0.300000 on: R offset in 14760, R opening 956, seam offset in outside 1
+m3 h 0.300000 alike 0.5: M boundary 52487, R offset in 11049, R opening 334, R shell sign 3303, sdf sign near a tie, by rounding 12, sdf sign on the boundary (M_d) 16, sdf sign on the boundary, decided (M_d) 4, sdf sign on the boundary, decided, on a plane exactly (M_d) 4, seam offset in outside 1
+m3 h 0.300000 alike 0.25 (control): R offset in 11206, R opening 1254, R shell sign 96, seam offset in outside 1
+m3 h 0.300000 alike 0.6180339887498949 (control): R offset in 10945, R opening 385, seam offset in outside 1
+m3 h 0.300000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 14841, R opening 921, R shell sign 6, seam offset in outside 1
+m3 h 0.300000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 11120, R opening 322, R shell sign 8, seam offset in outside 1
+m3 h 0.300000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 14737, R opening 954, R shell sign 6, seam offset in outside 1
+m3 h 0.300000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 10974, R opening 382, seam offset in outside 1
+m3 h 0.300000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 14541, R opening 1156, R shell sign 92, seam offset in outside 1
+m3 h 0.300000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 14698, R opening 1095, R shell sign 16, seam offset in outside 1
+m3 h 0.400000 on: M boundary 29344, R offset in 6264, R opening 168, R shell sign 1872, sdf sign near a tie, by rounding 28, sdf sign on the boundary (M_d) 36, sdf sign on the boundary, decided (M_d) 8, sdf sign on the boundary, decided, on a plane exactly (M_d) 8, seam offset in outside 1
+m3 h 0.400000 alike 0.5: M boundary 12156, R offset in 4214, R opening 384, seam offset in outside 1
+m3 h 0.400000 alike 0.25 (control): R offset in 4166, R opening 230, seam offset in outside 1
+m3 h 0.400000 alike 0.6180339887498949 (control): R offset in 4073, R opening 440, R shell sign 12, seam offset in outside 1
+m3 h 0.400000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 6226, R opening 861, R shell sign 36, seam offset in outside 1
+m3 h 0.400000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 4206, R opening 322, R shell sign 13, seam offset in outside 1
+m3 h 0.400000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 6220, R opening 994, R shell sign 30, seam offset in outside 1
+m3 h 0.400000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 6354, R opening 647, R shell sign 42, seam offset in outside 1
+m3 h 0.400000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 6097, R opening 237, seam offset in outside 1
+m3 h 0.400000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 6108, R opening 1358, R shell sign 1832, seam offset in outside 1
+m3 h 0.500000 on: R offset in 2608, R opening 292, seam offset in outside 1
+m3 h 0.500000 alike 0.5: M boundary 26724, R offset in 2604, R opening 1847, R shell sign 1220, sdf sign near a tie, by rounding 22, sdf sign on the boundary (M_d) 22, seam offset in outside 1
+m3 h 0.500000 alike 0.25 (control): R offset in 2632, R opening 307, R shell sign 66, seam offset in outside 1
+m3 h 0.500000 alike 0.6180339887498949 (control): R offset in 2712, R opening 145, seam offset in outside 1
+m3 h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 2672, R opening 213, R shell sign 1, seam offset in outside 1
+m3 h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 2792, R opening 145, seam offset in outside 1
+m3 h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 2690, R opening 218, R shell sign 18, seam offset in outside 1
+m3 h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 2722, R opening 201, seam offset in outside 1
+m3 h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): M boundary 2, M unsure 2, R offset in 2602, R opening 319, R shell sign 42, seam offset in outside 1
+m3 h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 2646, R opening 199, R shell sign 6, seam offset in outside 1
+m3 h 0.600000 on: R offset in 1864, R opening 232, seam offset in outside 1
+m3 h 0.600000 alike 0.5: M boundary 13259, R offset in 919, R opening 44, R shell sign 963, sdf sign near a tie, by rounding 566, sdf sign on the boundary (M_d) 575, sdf sign on the boundary, decided (M_d) 9, sdf sign on the boundary, decided, on a plane exactly (M_d) 9, seam offset in outside 1
+m3 h 0.600000 alike 0.25 (control): R offset in 1804, R opening 297, R shell sign 16, seam offset in outside 1
+m3 h 0.600000 alike 0.6180339887498949 (control): R offset in 917, R opening 65, seam offset in outside 1
+m3 h 0.600000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 1856, R opening 177, seam offset in outside 1
+m3 h 0.600000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 932, R opening 85, R shell sign 4, seam offset in outside 1
+m3 h 0.600000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 1866, R opening 186, R shell sign 2, seam offset in outside 1
+m3 h 0.600000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 1896, R opening 210, seam offset in outside 1
+m3 h 0.600000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 1782, R opening 242, R shell sign 40, seam offset in outside 1
+m3 h 0.600000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 1805, R opening 221, R shell sign 2, seam offset in outside 1
+m3 h 0.750000 on: R offset in 1188, R opening 178, seam offset in outside 1
+m3 h 0.750000 alike 0.5: M boundary 8411, R offset in 585, R opening 1057, R shell sign 699, seam offset in outside 1
+m3 h 0.750000 alike 0.25 (control): R offset in 604, R opening 273, R shell sign 6, seam offset in outside 1
+m3 h 0.750000 alike 0.6180339887498949 (control): R offset in 591, R opening 49, seam offset in outside 1
+m3 h 0.750000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 1191, R opening 150, seam offset in outside 1
+m3 h 0.750000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 594, R opening 42, seam offset in outside 1
+m3 h 0.750000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 1195, R opening 149, seam offset in outside 1
+m3 h 0.750000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 572, R opening 100, seam offset in outside 1
+m3 h 0.750000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 1159, R opening 206, R shell sign 6, seam offset in outside 1
+m3 h 0.750000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 1182, R opening 158, seam offset in outside 1
+m3 h 0.800000 on: M boundary 1960, R offset in 528, R opening 88, seam offset in outside 1
+m3 h 0.800000 alike 0.5: M boundary 1050, R offset in 525, R opening 256, R shell sign 24, seam offset in outside 1
+m3 h 0.800000 alike 0.25: M boundary 3734, R offset in 1044, R opening 133, sdf sign near a tie, by rounding 3734, sdf sign on the boundary (M_d) 3734, seam offset in outside 1
+m3 h 0.800000 alike 0.6180339887498949 (control): R offset in 525, R opening 354, R shell sign 110, seam offset in outside 1
+m3 h 0.800000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 522, R opening 57, seam offset in outside 1
+m3 h 0.800000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 540, R opening 274, R shell sign 75, seam offset in outside 1
+m3 h 0.800000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 522, R opening 58, seam offset in outside 1
+m3 h 0.800000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 522, R opening 47, R shell sign 12, seam offset in outside 1
+m3 h 0.800000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 1024, R opening 134, R shell sign 3, seam offset in outside 1
+m3 h 0.800000 unlike 5 (0.0852, 0.5804, 0.9995) (control): R offset in 505, R opening 50, seam offset in outside 1
+m3 h 0.857143 on: M boundary 5812, R offset in 456, R opening 92, R sdf sign 4, R shell sign 450, sdf sign near a tie, by rounding 6, sdf sign on the boundary (M_d) 6, seam offset in outside 1
+m3 h 0.857143 alike 0.5: M boundary 546, R offset in 926, R opening 84, seam offset in outside 1
+m3 h 0.857143 alike 0.25 (control): R offset in 428, R opening 46, seam offset in outside 1
+m3 h 0.857143 alike 0.6180339887498949 (control): R offset in 490, R opening 201, R shell sign 6, seam offset in outside 1
+m3 h 0.857143 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 470, R opening 361, R shell sign 32, seam offset in outside 1
+m3 h 0.857143 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 882, R opening 154, R shell sign 2, seam offset in outside 1
+m3 h 0.857143 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 470, R opening 397, R shell sign 50, seam offset in outside 1
+m3 h 0.857143 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 462, R opening 243, R shell sign 38, seam offset in outside 1
+m3 h 0.857143 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 463, R opening 26, seam offset in outside 1
+m3 h 0.857143 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 486, R opening 590, R shell sign 420, seam offset in outside 1
+m3 h 0.900000 on (control): R offset in 448, R opening 320, R shell sign 20, seam offset in outside 1
+m3 h 0.900000 alike 0.5 (control): R offset in 383, R opening 58, seam offset in outside 1
+m3 h 0.900000 alike 0.25 (control): R offset in 400, R opening 34, seam offset in outside 1
+m3 h 0.900000 alike 0.6180339887498949 (control): R offset in 839, R opening 108, R shell sign 5, seam offset in outside 1
+m3 h 0.900000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 435, R opening 233, R shell sign 10, seam offset in outside 1
+m3 h 0.900000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 376, R opening 56, seam offset in outside 1
+m3 h 0.900000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 437, R opening 244, R shell sign 7, seam offset in outside 1
+m3 h 0.900000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 435, R opening 163, R shell sign 3, seam offset in outside 1
+m3 h 0.900000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 419, R opening 548, R shell sign 23, seam offset in outside 1
+m3 h 0.900000 unlike 5 (0.0852, 0.5804, 0.9995) (control): R offset in 437, R opening 318, R shell sign 31, seam offset in outside 1
+m3 h 1.000000 on: R offset in 312, R opening 120, seam offset in outside 1
+m3 h 1.000000 alike 0.5: M boundary 6728, R offset in 335, R opening 609, R shell sign 308, sdf sign near a tie, by rounding 22, sdf sign on the boundary (M_d) 22, seam offset in outside 1
+m3 h 1.000000 alike 0.25 (control): R offset in 342, R opening 217, R shell sign 6, seam offset in outside 1
+m3 h 1.000000 alike 0.6180339887498949 (control): R offset in 335, R opening 16, seam offset in outside 1
+m3 h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 310, R opening 30, seam offset in outside 1
+m3 h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 323, R opening 45, seam offset in outside 1
+m3 h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 316, R opening 35, seam offset in outside 1
+m3 h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 310, R opening 37, seam offset in outside 1
+m3 h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 348, R opening 175, seam offset in outside 1
+m3 h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 310, R opening 80, seam offset in outside 1
+m3 h 1.200000 on: M boundary 3076, R offset in 240, R opening 36, R shell sign 261, sdf sign on the boundary (M_d) 4, sdf sign on the boundary, decided (M_d) 4, sdf sign on the boundary, decided, on a plane exactly (M_d) 4, seam offset in outside 1
+m3 h 1.200000 alike 0.5: M boundary 270, R opening 14, R shell sign 4, sdf sign near a tie, by rounding 135, sdf sign on the boundary (M_d) 135
+m3 h 1.200000 alike 0.25 (control): R offset in 228, R opening 21, seam offset in outside 1
+m3 h 1.200000 alike 0.6180339887498949 (control): R offset in 258, R opening 74, seam offset in outside 1
+m3 h 1.200000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 242, R opening 201, R shell sign 19, seam offset in outside 1
+m3 h 1.200000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R opening 61, R shell sign 11
+m3 h 1.200000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 240, R opening 226, R shell sign 29, seam offset in outside 1
+m3 h 1.200000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 238, R opening 123, R shell sign 15, seam offset in outside 1
+m3 h 1.200000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 217, R opening 23, seam offset in outside 1
+m3 h 1.200000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 232, R opening 308, R shell sign 244, seam offset in outside 1
+m3 h 1.500000 on: R opening 6
+m3 h 1.500000 alike 0.5: M boundary 2145, R offset in 137, R opening 319, R shell sign 187, seam offset in outside 1
+m3 h 1.500000 alike 0.25 (control): R offset in 154, R opening 53, R shell sign 14, seam offset in outside 1
+m3 h 1.500000 alike 0.6180339887498949 (control): R offset in 143, R opening 13, seam offset in outside 1
+m3 h 1.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R opening 12
+m3 h 1.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 144, R opening 43, seam offset in outside 1
+m3 h 1.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R opening 4
+m3 h 1.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 140, R opening 17, seam offset in outside 1
+m3 h 1.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R opening 27, R shell sign 8
+m3 h 1.500000 unlike 5 (0.0852, 0.5804, 0.9995): R opening 6, R shell sign 3
+m3 h 2.000000 on: M boundary 1176, R offset in 96, R opening 184, R shell sign 98, seam offset in outside 1
+m3 h 2.000000 alike 0.5: M boundary 476, R opening 24
+m3 h 2.000000 alike 0.25 (control): seam offset in outside 1, seam offset in outside in R 1
+m3 h 2.000000 alike 0.6180339887498949 (control): R opening 11
+m3 h 2.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 78, R opening 43, R shell sign 1, seam offset in outside 1
+m3 h 2.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R shell sign 6
+m3 h 2.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 78, R opening 60, R shell sign 8, seam offset in outside 1
+m3 h 2.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 90, R opening 30, R shell sign 6, seam offset in outside 1
+m3 h 2.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 69, R opening 10, seam offset in outside 1
+m3 h 2.000000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 78, R opening 119, R shell sign 84, seam offset in outside 1
+m3 h 3.000000 on: nothing
+m3 h 3.000000 alike 0.5: M boundary 507, R offset in 31, R opening 101, R shell sign 45, seam offset in outside 1
+m3 h 3.000000 alike 0.25 (control): R opening 3
+m3 h 3.000000 alike 0.6180339887498949 (control): R offset in 31, seam offset in outside 1
+m3 h 3.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): nothing
+m3 h 3.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 40, R opening 8, R shell sign 2, seam offset in outside 1
+m3 h 3.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): nothing
+m3 h 3.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): nothing
+m3 h 3.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): nothing
+m3 h 3.000000 unlike 5 (0.0852, 0.5804, 0.9995): nothing
+overlap one box: φ at the middle -0.75, inward offset -0.75, opening -0.75
+overlap 0: φ at the middle -0.0637, inward offset 0.4363 (outside, parted), opening -0.06370001 (inside)
+overlap 0.2: φ at the middle -0.1637, inward offset 0.33630002 (outside, parted), opening -0.1637 (inside)
+overlap 0.6: φ at the middle -0.3637, inward offset 0.1363 (outside, parted), opening -0.36369997 (inside)
+overlap 0.9: φ at the middle -0.5137, inward offset -0.013700008 (inside), opening -0.75 (inside)
+overlap 1.2: φ at the middle -0.6637, inward offset -0.16369998 (inside), opening -0.75 (inside)
+## totals: runs failing and count, by fixture and path
+boss: 30 runs, 21 of them control placements
+coplanar: 30 runs, 21 of them control placements
+edge: 30 runs, 21 of them control placements
+flush: 30 runs, 21 of them control placements
+m3: 140 runs, 101 of them control placements
+ring: 30 runs, 21 of them control placements
+row: 30 runs, 18 of them control placements
+stack: 30 runs, 21 of them control placements
+boss M boundary: 3 runs, 2598
+boss M unsure: 0 runs, 0
+boss R closing: 0 runs, 0
+boss R offset in: 30 runs, 2283
+boss R offset out: 0 runs, 0
+boss R opening: 28 runs, 941
+boss R sdf sign: 0 runs, 0
+boss R shell sign: 10 runs, 65
+boss R thin walls fewer: 0 runs, 0
+boss R thin walls more: 0 runs, 0
+boss sdf skin: 0 runs, 0
+boss seam offset in outside: 30 runs, 30
+boss seam offset in outside in R: 2 runs, 2
+coplanar M boundary: 3 runs, 1350
+coplanar M unsure: 0 runs, 0
+coplanar R closing: 0 runs, 0
+coplanar R offset in: 0 runs, 0
+coplanar R offset out: 0 runs, 0
+coplanar R opening: 0 runs, 0
+coplanar R sdf sign: 0 runs, 0
+coplanar R shell sign: 0 runs, 0
+coplanar R thin walls fewer: 0 runs, 0
+coplanar R thin walls more: 0 runs, 0
+coplanar X closing: 1 runs, 32
+coplanar X offset in: 5 runs, 24
+coplanar X offset out: 9 runs, 716
+coplanar X opening: 26 runs, 3625
+coplanar sdf skin: 0 runs, 0
+coplanar seam offset in outside: 30 runs, 30
+coplanar seam offset in outside in R: 30 runs, 30
+edge M boundary: 3 runs, 1661
+edge M unsure: 0 runs, 0
+edge sdf skin: 0 runs, 0
+flush M boundary: 3 runs, 3870
+flush M unsure: 0 runs, 0
+flush R closing: 25 runs, 578
+flush R offset in: 0 runs, 0
+flush R offset out: 29 runs, 741
+flush R opening: 0 runs, 0
+flush R sdf sign: 0 runs, 0
+flush R shell sign: 4 runs, 5
+flush R thin walls fewer: 0 runs, 0
+flush R thin walls more: 0 runs, 0
+flush sdf skin: 0 runs, 0
+flush seam offset in outside: 30 runs, 30
+flush seam offset in outside in R: 30 runs, 30
+m3 M boundary: 20 runs, 276343
+m3 M unsure: 1 runs, 2
+m3 R closing: 0 runs, 0
+m3 R offset in: 122 runs, 470381
+m3 R offset out: 0 runs, 0
+m3 R opening: 131 runs, 48321
+m3 R sdf sign: 1 runs, 4
+m3 R shell sign: 76 runs, 18783
+m3 R thin walls fewer: 0 runs, 0
+m3 R thin walls more: 0 runs, 0
+m3 sdf sign near a tie, by rounding: 9 runs, 4535
+m3 sdf sign on the boundary (M_d): 10 runs, 4572
+m3 sdf sign on the boundary, decided (M_d): 4 runs, 25
+m3 sdf sign on the boundary, decided, on a plane exactly (M_d): 4 runs, 25
+m3 sdf skin: 0 runs, 0
+m3 seam offset in outside: 123 runs, 123
+m3 seam offset in outside in R: 1 runs, 1
+ring M boundary: 3 runs, 1350
+ring M unsure: 0 runs, 0
+ring R closing: 1 runs, 1
+ring R offset in: 29 runs, 3561
+ring R offset out: 0 runs, 0
+ring R opening: 29 runs, 4120
+ring R sdf sign: 0 runs, 0
+ring R shell sign: 3 runs, 67
+ring R thin walls fewer: 0 runs, 0
+ring R thin walls more: 0 runs, 0
+ring X closing: 1 runs, 32
+ring X offset in: 23 runs, 4882
+ring X offset out: 15 runs, 780
+ring X opening: 29 runs, 14167
+ring sdf skin: 0 runs, 0
+ring seam offset in outside: 30 runs, 30
+ring seam offset in outside in R: 6 runs, 6
+row M boundary: 3 runs, 29
+row M unsure: 0 runs, 0
+row R closing: 0 runs, 0
+row R offset in: 0 runs, 0
+row R offset out: 0 runs, 0
+row R opening: 0 runs, 0
+row R sdf sign: 0 runs, 0
+row R shell sign: 0 runs, 0
+row R thin walls fewer: 10 runs, 19
+row R thin walls more: 0 runs, 0
+row X closing: 7 runs, 98
+row X offset in: 0 runs, 0
+row X offset out: 10 runs, 1079
+row X opening: 0 runs, 0
+row sdf skin: 0 runs, 0
+row seam offset in outside: 30 runs, 30
+row seam offset in outside in R: 30 runs, 30
+stack M boundary: 3 runs, 2022
+stack M unsure: 0 runs, 0
+stack R closing: 0 runs, 0
+stack R offset in: 30 runs, 6601
+stack R offset out: 0 runs, 0
+stack R opening: 30 runs, 2792
+stack R sdf sign: 0 runs, 0
+stack R shell sign: 3 runs, 164
+stack R thin walls fewer: 0 runs, 0
+stack R thin walls more: 0 runs, 0
+stack X closing: 1 runs, 32
+stack X offset in: 30 runs, 5282
+stack X offset out: 20 runs, 808
+stack X opening: 29 runs, 10778
+stack sdf skin: 0 runs, 0
+stack seam offset in outside: 30 runs, 30
+stack seam offset in outside in R: 0 runs, 0
+## totals over the control placements, by path
+control M boundary: 1 runs, 2
+control M unsure: 1 runs, 2
+control R closing: 20 runs, 462
+control R offset in: 152 runs, 336997
+control R offset out: 21 runs, 511
+control R opening: 155 runs, 32287
+control R sdf sign: 0 runs, 0
+control R shell sign: 63 runs, 1470
+control R thin walls fewer: 7 runs, 10
+control R thin walls more: 0 runs, 0
+control X closing: 3 runs, 33
+control X offset in: 40 runs, 7075
+control X offset out: 41 runs, 2296
+control X opening: 63 runs, 18137
+control sdf skin: 0 runs, 0
+control seam offset in outside: 213 runs, 213
+control seam offset in outside in R: 64 runs, 64
+## the largest error against the exact distance, in voxels, by fixture and path
+coplanar X closing: 0.7887
+coplanar X offset in: 0.8185
+coplanar X offset out: 1.1547
+coplanar X opening: 1.1547
+ring X closing: 0.7887
+ring X offset in: 3.7994
+ring X offset out: 1.1547
+ring X opening: 3.1231
+row X closing: 0.8961
+row X offset in: 0.0000
+row X offset out: 1.1102
+row X opening: 0.0000
+stack X closing: 0.7887
+stack X offset in: 3.7994
+stack X offset out: 1.3950
+stack X opening: 2.2088
+## mode 1 paths ost
+stack h 0.250000 on: X closing 32
+stack h 0.250000 alike 0.5: M boundary 1538, R shell sign 51, X closing 161, X offset in 1, X offset out 471, X opening 1278
+stack h 0.250000 alike 0.25 (control): X closing 55, X offset out 120, X opening 120
+stack h 0.250000 alike 0.6180339887498949 (control): R opening 6, X closing 144, X offset out 215, X opening 223
+stack h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): X closing 55, X offset out 113, X opening 113
+stack h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R closing 5, R offset out 1, R opening 2, X closing 105, X offset out 186, X opening 191
+stack h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R opening 1, X closing 58, X offset out 115, X opening 115
+stack h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521) (control): X closing 41, X offset out 95, X opening 95
+stack h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): X closing 79, X offset out 147, X opening 147
+stack h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): X closing 58, X offset out 96, X opening 96
+stack h 0.500000 on: X closing 44
+stack h 0.500000 alike 0.5: M boundary 386, R shell sign 27, X closing 119, X offset in 1, X offset out 201, X opening 512
+stack h 0.500000 alike 0.25 (control): X closing 71, X offset out 59, X opening 68
+stack h 0.500000 alike 0.6180339887498949 (control): X closing 115, X offset out 111, X opening 163
+stack h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): X closing 70, X offset out 59, X opening 71
+stack h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset out 3, R opening 3, X closing 97, X offset out 99, X opening 107
+stack h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R opening 1, X closing 73, X offset out 59, X opening 67
+stack h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset out 1, R opening 1, X closing 65, X offset out 47, X opening 55
+stack h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): X closing 74, X offset out 73, X opening 85
+stack h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): R opening 3, X closing 58, X offset out 42, X opening 42
+stack h 1.000000 on: X closing 108, X opening 256
+stack h 1.000000 alike 0.5: M boundary 98, R offset in 3, R shell sign 2, X closing 118, X offset in 22, X offset out 130, X opening 81
+stack h 1.000000 alike 0.25 (control): R closing 1, R offset out 6, R opening 4, X closing 120, X offset out 40, X opening 140
+stack h 1.000000 alike 0.6180339887498949 (control): R closing 1, R offset in 4, R offset out 2, R opening 1, X closing 123, X offset in 1, X offset out 87, X opening 104
+stack h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset out 2, R opening 2, X closing 125, X offset out 37, X opening 144
+stack h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R closing 3, R offset in 8, R offset out 10, R opening 7, X closing 134, X offset out 78, X opening 215
+stack h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset out 3, X closing 129, X offset out 37, X opening 159
+stack h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R closing 2, R offset out 2, R opening 6, X closing 127, X offset out 28, X opening 166
+stack h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R closing 1, R offset in 1, X closing 117, X offset out 49, X opening 136
+stack h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): R offset out 1, R opening 1, X closing 120, X offset out 24, X opening 190
+edge h 0.250000 on: nothing
+edge h 0.250000 alike 0.5: M boundary 1267
+edge h 0.250000 alike 0.25 (control): nothing
+edge h 0.250000 alike 0.6180339887498949 (control): nothing
+edge h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): nothing
+edge h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): nothing
+edge h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): nothing
+edge h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521) (control): nothing
+edge h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): nothing
+edge h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): nothing
+edge h 0.500000 on: nothing
+edge h 0.500000 alike 0.5: M boundary 315
+edge h 0.500000 alike 0.25 (control): nothing
+edge h 0.500000 alike 0.6180339887498949 (control): nothing
+edge h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): nothing
+edge h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): nothing
+edge h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): nothing
+edge h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): nothing
+edge h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): nothing
+edge h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): nothing
+edge h 1.000000 on: nothing
+edge h 1.000000 alike 0.5: M boundary 79
+edge h 1.000000 alike 0.25 (control): nothing
+edge h 1.000000 alike 0.6180339887498949 (control): nothing
+edge h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): nothing
+edge h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): nothing
+edge h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): nothing
+edge h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): nothing
+edge h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): nothing
+edge h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): nothing
+flush h 0.250000 on: seam offset in outside 1, seam offset in outside in R 1
+flush h 0.250000 alike 0.5: M boundary 2946, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.250000 alike 0.25 (control): seam offset in outside 1, seam offset in outside in R 1
+flush h 0.250000 alike 0.6180339887498949 (control): R closing 10, R offset out 9, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R closing 3, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R closing 4, R offset out 6, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset out 6, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset out 9, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R closing 2, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 on: seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 alike 0.5: M boundary 738, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 alike 0.25 (control): seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 alike 0.6180339887498949 (control): R closing 4, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R closing 8, R offset in 1, R opening 1, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R closing 1, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 on: seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 alike 0.5: M boundary 186, seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 alike 0.25 (control): seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 alike 0.6180339887498949 (control): seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R shell sign 1, seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 1, R offset out 2, R opening 2, R shell sign 2, seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R shell sign 1, seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R opening 1, seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R shell sign 1, seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 on: X closing 32, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 alike 0.5: M boundary 1026, X closing 139, X offset in 1, X offset out 413, X opening 1048, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 alike 0.25 (control): X closing 49, X offset out 120, X opening 120, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 alike 0.6180339887498949 (control): X closing 126, X offset out 198, X opening 198, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): X closing 49, X offset out 113, X opening 113, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): X closing 94, X offset out 173, X opening 173, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): X closing 52, X offset out 115, X opening 115, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521) (control): X closing 41, X offset out 95, X opening 95, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): X closing 74, X offset out 147, X opening 147, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): X closing 58, X offset out 96, X opening 96, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 on: X closing 44, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 alike 0.5: M boundary 258, X closing 105, X offset in 1, X offset out 177, X opening 436, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 alike 0.25 (control): X closing 71, X offset out 59, X opening 72, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 alike 0.6180339887498949 (control): X closing 105, X offset out 98, X opening 149, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): X closing 70, X offset out 59, X opening 71, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): X closing 90, X offset out 90, X opening 101, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): X closing 73, X offset out 59, X opening 67, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): X closing 65, X offset out 47, X opening 55, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): X closing 72, X offset out 73, X opening 87, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): X closing 58, X offset out 42, X opening 42, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 on: X closing 108, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 alike 0.5: M boundary 66, X closing 106, X offset in 16, X offset out 114, X opening 83, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 alike 0.25 (control): X closing 110, X offset out 40, X opening 216, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 alike 0.6180339887498949 (control): X closing 117, X offset in 1, X offset out 75, X opening 153, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): X closing 115, X offset out 36, X opening 222, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): X closing 109, X offset out 63, X opening 190, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): X closing 121, X offset out 35, X opening 229, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): X closing 115, X offset out 28, X opening 234, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): X closing 111, X offset out 51, X opening 208, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): X closing 118, X offset out 24, X opening 262, seam offset in outside 1, seam offset in outside in R 1
+ring h 0.250000 on: X closing 32
+ring h 0.250000 alike 0.5: M boundary 1026, R offset out 2, R shell sign 45, X closing 151, X offset in 1, X offset out 433, X opening 1124
+ring h 0.250000 alike 0.25 (control): X closing 61, X offset out 120, X opening 120
+ring h 0.250000 alike 0.6180339887498949 (control): R opening 12, X closing 131, X offset out 232, X opening 248
+ring h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): X closing 53, X offset out 113, X opening 113
+ring h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R opening 2, X closing 97, X offset out 185, X opening 188
+ring h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset out 3, R opening 5, X closing 55, X offset out 115, X opening 115
+ring h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R opening 3, X closing 45, X offset out 95, X opening 95
+ring h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset out 5, R opening 9, X closing 76, X offset out 151, X opening 151
+ring h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): R offset out 8, R opening 12, X closing 58, X offset out 96, X opening 96
+ring h 0.500000 on: X closing 44
+ring h 0.500000 alike 0.5: M boundary 258, R shell sign 21, X closing 117, X offset in 1, X offset out 185, X opening 468, seam offset in outside 1, seam offset in outside in R 1
+ring h 0.500000 alike 0.25 (control): X closing 71, X offset out 59, X opening 72
+ring h 0.500000 alike 0.6180339887498949 (control): X closing 109, X offset out 124, X opening 195
+ring h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R closing 4, R offset out 2, R opening 4, X closing 70, X offset out 59, X opening 74
+ring h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R opening 1, X closing 91, X offset out 98, X opening 116
+ring h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset out 3, R opening 4, X closing 73, X offset out 59, X opening 70
+ring h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): X closing 65, X offset out 47, X opening 55
+ring h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R closing 5, R offset out 1, R opening 3, X closing 75, X offset out 76, X opening 87
+ring h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): X closing 58, X offset out 42, X opening 44
+ring h 1.000000 on: X closing 108, seam offset in outside 1, seam offset in outside in R 1
+ring h 1.000000 alike 0.5: M boundary 66, R closing 1, R offset in 4, R offset out 3, R opening 4, R shell sign 1, X closing 125, X offset in 34, X offset out 136, X opening 161, seam offset in outside 1
+ring h 1.000000 alike 0.25 (control): R offset out 6, X closing 121, X offset out 44, X opening 251, seam offset in outside 1, seam offset in outside in R 1
+ring h 1.000000 alike 0.6180339887498949 (control): R offset in 2, R offset out 9, R opening 2, X closing 134, X offset in 1, X offset out 107, X opening 222
+ring h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R closing 4, R offset in 3, R offset out 6, R opening 3, R thin walls more 4, X closing 124, X offset out 37, seam offset in outside 1, seam offset in outside in R 1
+ring h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R closing 1, R offset out 1, X closing 125, X offset out 73, X opening 187, seam offset in outside 1, seam offset in outside in R 1
+ring h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R closing 2, R offset in 3, R offset out 7, R opening 3, R thin walls more 4, X closing 128, X offset out 37, seam offset in outside 1, seam offset in outside in R 1
+ring h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset out 4, X closing 125, X offset out 28, X opening 241, seam offset in outside 1, seam offset in outside in R 1
+ring h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R closing 4, R offset in 3, R offset out 7, R opening 3, R thin walls more 4, X closing 127, X offset out 59, seam offset in outside 1
+ring h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): R closing 5, R offset in 1, R offset out 1, R opening 1, R thin walls more 2, X closing 136, X offset out 24, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 on: R offset out 16, R thin walls fewer 2, X closing 92, X offset out 130, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 alike 0.5: M boundary 23, R offset out 2, X closing 22, X offset out 85, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 alike 0.25 (control): R closing 2, R offset out 4, R thin walls fewer 2, X closing 86, X offset out 281, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 alike 0.6180339887498949 (control): R closing 1, R offset out 4, R thin walls fewer 2, X closing 91, X offset out 311, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset out 17, R thin walls fewer 2, X closing 107, X offset out 240, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R closing 1, R offset out 3, R thin walls fewer 2, X closing 109, X offset out 307, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R closing 2, R thin walls fewer 2, X closing 56, X offset out 118, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521): R offset out 20, R thin walls fewer 1, X closing 106, X offset out 207, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R closing 2, R offset out 6, R thin walls fewer 1, X closing 96, X offset out 289, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): R closing 1, R offset out 6, R thin walls fewer 2, X closing 116, X offset out 272, seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 on: X closing 53, X offset out 28, seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 alike 0.5: M boundary 4, R offset out 1, X closing 81, X offset out 101, seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 alike 0.25 (control): X closing 49, X offset out 29, seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 alike 0.6180339887498949 (control): seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): X closing 58, X offset out 82, seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521): seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 on: seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 alike 0.5: M boundary 2, X closing 16, X offset out 1, seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 alike 0.25 (control): seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 alike 0.6180339887498949 (control): seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521): seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): seam offset in outside 1, seam offset in outside in R 1
+boss h 0.250000 on: nothing
+boss h 0.250000 alike 0.5: M boundary 1970, R offset in 4, R opening 10, R shell sign 24
+boss h 0.250000 alike 0.25 (control): R offset in 10, R opening 2, R shell sign 6
+boss h 0.250000 alike 0.6180339887498949 (control): nothing
+boss h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): nothing
+boss h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): nothing
+boss h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 1, R shell sign 3
+boss h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521) (control): nothing
+boss h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 6, R opening 2, R shell sign 7
+boss h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 2, R shell sign 5
+boss h 0.500000 on: nothing
+boss h 0.500000 alike 0.5: M boundary 506, R offset in 2, R opening 6, R shell sign 2
+boss h 0.500000 alike 0.25 (control): R offset out 2, R opening 2, R shell sign 4
+boss h 0.500000 alike 0.6180339887498949 (control): nothing
+boss h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset out 1
+boss h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): nothing
+boss h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R shell sign 1
+boss h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): nothing
+boss h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R shell sign 2
+boss h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 1, R opening 1
+boss h 1.000000 on: nothing
+boss h 1.000000 alike 0.5: M boundary 122, R closing 4, R offset in 4, R offset out 4, R opening 2
+boss h 1.000000 alike 0.25 (control): R offset in 3, R opening 2
+boss h 1.000000 alike 0.6180339887498949 (control): nothing
+boss h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): nothing
+boss h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): nothing
+boss h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): nothing
+boss h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): nothing
+boss h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): nothing
+boss h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): R offset out 1
+m3 h 0.250000 on: nothing
+m3 h 0.250000 alike 0.5: M boundary 106480, R offset in 96, R opening 53, R shell sign 872, sdf sign near a tie, by rounding 10, sdf sign on the boundary (M_d) 22
+m3 h 0.250000 alike 0.25 (control): R offset in 299, R opening 25, R shell sign 133
+m3 h 0.250000 alike 0.6180339887498949 (control): nothing
+m3 h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 12, R opening 6, R shell sign 6
+m3 h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R opening 6, R shell sign 18
+m3 h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 18, R shell sign 53
+m3 h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521) (control): nothing
+m3 h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 102, R opening 25, R shell sign 138
+m3 h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 12, R opening 6, R shell sign 30
+m3 h 0.300000 on: nothing
+m3 h 0.300000 alike 0.5: M boundary 52487, R offset in 254, R opening 16, R shell sign 97, sdf sign near a tie, by rounding 12, sdf sign on the boundary (M_d) 16, sdf sign on the boundary, decided (M_d) 4, sdf sign on the boundary, decided, on a plane exactly (M_d) 4
+m3 h 0.300000 alike 0.25 (control): R offset in 87, R opening 87, R shell sign 96
+m3 h 0.300000 alike 0.6180339887498949 (control): nothing
+m3 h 0.300000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 8, R shell sign 6
+m3 h 0.300000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 6, R opening 6, R shell sign 8
+m3 h 0.300000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 6, R opening 2, R shell sign 6
+m3 h 0.300000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 2
+m3 h 0.300000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 28, R opening 4, R shell sign 92
+m3 h 0.300000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 6, R opening 10, R shell sign 16
+m3 h 0.400000 on: M boundary 29344, R offset in 84, R opening 12, sdf sign near a tie, by rounding 28, sdf sign on the boundary (M_d) 36, sdf sign on the boundary, decided (M_d) 8, sdf sign on the boundary, decided, on a plane exactly (M_d) 8
+m3 h 0.400000 alike 0.5: M boundary 12156, R offset in 24
+m3 h 0.400000 alike 0.25 (control): nothing
+m3 h 0.400000 alike 0.6180339887498949 (control): R closing 6, R offset in 36, R opening 48, R shell sign 12
+m3 h 0.400000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 253, R opening 192, R shell sign 36
+m3 h 0.400000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R shell sign 13
+m3 h 0.400000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 302, R opening 66, R shell sign 30
+m3 h 0.400000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 18, R opening 45, R shell sign 42
+m3 h 0.400000 unlike 4 (0.7559, 0.5823, 0.1583) (control): nothing
+m3 h 0.400000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 466, R opening 49, R shell sign 65
+m3 h 0.500000 on: nothing
+m3 h 0.500000 alike 0.5: M boundary 26724, R offset in 12, R opening 3, R shell sign 122, sdf sign near a tie, by rounding 22, sdf sign on the boundary (M_d) 22
+m3 h 0.500000 alike 0.25 (control): R closing 12, R offset in 12, R opening 35, R shell sign 66
+m3 h 0.500000 alike 0.6180339887498949 (control): nothing
+m3 h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R shell sign 1
+m3 h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): nothing
+m3 h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R opening 22, R shell sign 18
+m3 h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): nothing
+m3 h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): M boundary 2, M unsure 2, R opening 13, R shell sign 42
+m3 h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): R shell sign 6
+m3 h 0.600000 on: nothing
+m3 h 0.600000 alike 0.5: M boundary 13259, R closing 14, R offset in 138, R offset out 10, R opening 4, R shell sign 127, sdf sign near a tie, by rounding 566, sdf sign on the boundary (M_d) 575, sdf sign on the boundary, decided (M_d) 9, sdf sign on the boundary, decided, on a plane exactly (M_d) 9
+m3 h 0.600000 alike 0.25 (control): R closing 6, R offset in 45, R offset out 4, R opening 42, R shell sign 16
+m3 h 0.600000 alike 0.6180339887498949 (control): nothing
+m3 h 0.600000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R closing 2
+m3 h 0.600000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 4, R opening 4, R shell sign 4
+m3 h 0.600000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R closing 2, R offset in 23, R offset out 2, R opening 3, R shell sign 2
+m3 h 0.600000 unlike 3 (0.1993, 0.8471, 0.7521) (control): nothing
+m3 h 0.600000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 22, R offset out 2, R opening 17, R shell sign 40
+m3 h 0.600000 unlike 5 (0.0852, 0.5804, 0.9995): R closing 2, R offset in 12, R offset out 2, R opening 30, R shell sign 2
+m3 h 0.750000 on: R closing 4, R offset out 4
+m3 h 0.750000 alike 0.5: M boundary 8411, R closing 12, R offset in 70, R offset out 26, R opening 14, R shell sign 194
+m3 h 0.750000 alike 0.25 (control): R closing 7, R offset in 26, R offset out 10, R opening 14, R shell sign 6
+m3 h 0.750000 alike 0.6180339887498949 (control): nothing
+m3 h 0.750000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 2, R opening 2
+m3 h 0.750000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset out 2
+m3 h 0.750000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 2
+m3 h 0.750000 unlike 3 (0.1993, 0.8471, 0.7521) (control): nothing
+m3 h 0.750000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R closing 4, R offset in 8, R opening 13, R shell sign 6
+m3 h 0.750000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 2, R opening 6
+m3 h 0.800000 on: M boundary 1960
+m3 h 0.800000 alike 0.5: M boundary 1050, R offset in 12, R opening 12, R shell sign 24
+m3 h 0.800000 alike 0.25: M boundary 3734, R closing 1, R offset in 6, R opening 4, sdf sign near a tie, by rounding 3734, sdf sign on the boundary (M_d) 3734
+m3 h 0.800000 alike 0.6180339887498949 (control): R closing 8, R offset in 49, R offset out 12, R opening 16, R shell sign 110
+m3 h 0.800000 unlike 0 (0.7323, 0.7279, 0.8817) (control): nothing
+m3 h 0.800000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R closing 12, R offset in 18, R offset out 12, R opening 20, R shell sign 75
+m3 h 0.800000 unlike 2 (0.7763, 0.3204, 0.9144) (control): nothing
+m3 h 0.800000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset out 3, R opening 6, R shell sign 12
+m3 h 0.800000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 3, R shell sign 3
+m3 h 0.800000 unlike 5 (0.0852, 0.5804, 0.9995) (control): nothing
+m3 h 0.857143 on: M boundary 5812, R closing 16, R offset in 60, R offset out 56, R opening 14, R sdf sign 4, R shell sign 36, sdf sign near a tie, by rounding 6, sdf sign on the boundary (M_d) 6
+m3 h 0.857143 alike 0.5: M boundary 546, R opening 2
+m3 h 0.857143 alike 0.25 (control): nothing
+m3 h 0.857143 alike 0.6180339887498949 (control): R closing 2, R offset in 12, R offset out 2, R opening 14, R shell sign 6
+m3 h 0.857143 unlike 0 (0.7323, 0.7279, 0.8817) (control): R closing 24, R offset in 19, R offset out 10, R opening 18, R shell sign 32
+m3 h 0.857143 unlike 1 (0.3250, 0.0794, 0.5256) (control): R closing 4, R offset out 2, R shell sign 2
+m3 h 0.857143 unlike 2 (0.7763, 0.3204, 0.9144) (control): R closing 32, R offset in 37, R offset out 13, R opening 21, R shell sign 50
+m3 h 0.857143 unlike 3 (0.1993, 0.8471, 0.7521) (control): R closing 3, R offset in 16, R offset out 12, R opening 9, R shell sign 38
+m3 h 0.857143 unlike 4 (0.7559, 0.5823, 0.1583) (control): nothing
+m3 h 0.857143 unlike 5 (0.0852, 0.5804, 0.9995): R closing 29, R offset in 69, R offset out 24, R opening 18, R shell sign 36
+m3 h 0.900000 on (control): R closing 4, R offset in 22, R offset out 8, R opening 14, R shell sign 20
+m3 h 0.900000 alike 0.5 (control): nothing
+m3 h 0.900000 alike 0.25 (control): nothing
+m3 h 0.900000 alike 0.6180339887498949 (control): R offset in 1, R shell sign 5
+m3 h 0.900000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R closing 8, R offset in 8, R offset out 4, R opening 8, R shell sign 10
+m3 h 0.900000 unlike 1 (0.3250, 0.0794, 0.5256) (control): nothing
+m3 h 0.900000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R closing 7, R offset in 15, R offset out 4, R opening 4, R shell sign 7
+m3 h 0.900000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R closing 2, R offset in 4, R offset out 4, R opening 5, R shell sign 3
+m3 h 0.900000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R closing 22, R offset in 67, R offset out 24, R opening 18, R shell sign 23
+m3 h 0.900000 unlike 5 (0.0852, 0.5804, 0.9995) (control): R closing 9, R offset in 17, R offset out 11, R opening 16, R shell sign 31
+m3 h 1.000000 on: nothing
+m3 h 1.000000 alike 0.5: M boundary 6728, R closing 3, R offset in 36, R opening 15, R shell sign 56, sdf sign near a tie, by rounding 22, sdf sign on the boundary (M_d) 22
+m3 h 1.000000 alike 0.25 (control): R closing 8, R offset in 12, R offset out 25, R opening 3, R shell sign 6
+m3 h 1.000000 alike 0.6180339887498949 (control): nothing
+m3 h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): nothing
+m3 h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): nothing
+m3 h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): nothing
+m3 h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): nothing
+m3 h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R closing 6, R offset in 6, R opening 6
+m3 h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): nothing
+m3 h 1.200000 on: M boundary 3076, R closing 16, R offset in 15, R offset out 13, R opening 18, R shell sign 49, sdf sign on the boundary (M_d) 4, sdf sign on the boundary, decided (M_d) 4, sdf sign on the boundary, decided, on a plane exactly (M_d) 4
+m3 h 1.200000 alike 0.5: M boundary 270, R offset out 4, R shell sign 4, sdf sign near a tie, by rounding 135, sdf sign on the boundary (M_d) 135
+m3 h 1.200000 alike 0.25 (control): nothing
+m3 h 1.200000 alike 0.6180339887498949 (control): R closing 3, R offset in 2, R offset out 6, R opening 6
+m3 h 1.200000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R closing 13, R offset in 4, R offset out 14, R opening 11, R shell sign 19
+m3 h 1.200000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R closing 1, R opening 2, R shell sign 11
+m3 h 1.200000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R closing 12, R offset in 9, R offset out 19, R opening 6, R shell sign 29
+m3 h 1.200000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R closing 4, R offset in 2, R offset out 4, R opening 6, R shell sign 15
+m3 h 1.200000 unlike 4 (0.7559, 0.5823, 0.1583) (control): nothing
+m3 h 1.200000 unlike 5 (0.0852, 0.5804, 0.9995): R closing 12, R offset in 9, R offset out 18, R opening 16, R shell sign 65
+m3 h 1.500000 on: R offset out 4
+m3 h 1.500000 alike 0.5: M boundary 2145, R closing 22, R offset in 4, R offset out 32, R opening 4, R shell sign 40
+m3 h 1.500000 alike 0.25 (control): R closing 3, R offset in 2, R offset out 2, R opening 6, R shell sign 14
+m3 h 1.500000 alike 0.6180339887498949 (control): nothing
+m3 h 1.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): nothing
+m3 h 1.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R closing 2
+m3 h 1.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R closing 1, R opening 1
+m3 h 1.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): nothing
+m3 h 1.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R closing 2, R offset in 2, R opening 8, R shell sign 8
+m3 h 1.500000 unlike 5 (0.0852, 0.5804, 0.9995): R closing 3, R offset out 1, R opening 5, R shell sign 3
+m3 h 2.000000 on: M boundary 1176, R closing 3, R offset in 14, R offset out 12, R opening 24, R shell sign 24
+m3 h 2.000000 alike 0.5: M boundary 476
+m3 h 2.000000 alike 0.25 (control): nothing
+m3 h 2.000000 alike 0.6180339887498949 (control): R closing 5, R offset in 6, R offset out 3, R opening 6
+m3 h 2.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R closing 6, R offset in 6, R offset out 11, R opening 1, R shell sign 1
+m3 h 2.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R shell sign 6
+m3 h 2.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R closing 7, R offset out 6, R opening 11, R shell sign 8
+m3 h 2.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R opening 9, R shell sign 6
+m3 h 2.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): nothing
+m3 h 2.000000 unlike 5 (0.0852, 0.5804, 0.9995): R closing 10, R offset in 15, R offset out 1, R opening 8, R shell sign 2
+m3 h 3.000000 on: R closing 4, R opening 2
+m3 h 3.000000 alike 0.5: M boundary 507, R closing 2, R offset in 4, R offset out 9, R opening 6
+m3 h 3.000000 alike 0.25 (control): R offset out 1
+m3 h 3.000000 alike 0.6180339887498949 (control): nothing
+m3 h 3.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): nothing
+m3 h 3.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R shell sign 2
+m3 h 3.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): nothing
+m3 h 3.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): nothing
+m3 h 3.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): nothing
+m3 h 3.000000 unlike 5 (0.0852, 0.5804, 0.9995): nothing
+overlap one box: φ at the middle -0.75, inward offset -0.75, opening -0.75
+overlap 0: φ at the middle -0.0637, inward offset -0.75 (inside), opening -0.75 (inside)
+overlap 0.2: φ at the middle -0.1637, inward offset -0.75 (inside), opening -0.75 (inside)
+overlap 0.6: φ at the middle -0.3637, inward offset -0.75 (inside), opening -0.75 (inside)
+overlap 0.9: φ at the middle -0.5137, inward offset -0.75 (inside), opening -0.75 (inside)
+overlap 1.2: φ at the middle -0.6637, inward offset -0.75 (inside), opening -0.75 (inside)
+## totals: runs failing and count, by fixture and path
+boss: 30 runs, 21 of them control placements
+coplanar: 30 runs, 21 of them control placements
+edge: 30 runs, 21 of them control placements
+flush: 30 runs, 21 of them control placements
+m3: 140 runs, 101 of them control placements
+ring: 30 runs, 21 of them control placements
+row: 30 runs, 18 of them control placements
+stack: 30 runs, 21 of them control placements
+boss M boundary: 3 runs, 2598
+boss M unsure: 0 runs, 0
+boss R closing: 1 runs, 4
+boss R offset in: 9 runs, 33
+boss R offset out: 4 runs, 8
+boss R opening: 8 runs, 27
+boss R sdf sign: 0 runs, 0
+boss R shell sign: 9 runs, 54
+boss R thin walls fewer: 0 runs, 0
+boss R thin walls more: 0 runs, 0
+boss sdf skin: 0 runs, 0
+boss seam offset in outside: 0 runs, 0
+boss seam offset in outside in R: 0 runs, 0
+coplanar M boundary: 3 runs, 1350
+coplanar M unsure: 0 runs, 0
+coplanar R closing: 0 runs, 0
+coplanar R offset in: 0 runs, 0
+coplanar R offset out: 0 runs, 0
+coplanar R opening: 0 runs, 0
+coplanar R sdf sign: 0 runs, 0
+coplanar R shell sign: 0 runs, 0
+coplanar R thin walls fewer: 0 runs, 0
+coplanar R thin walls more: 0 runs, 0
+coplanar X closing: 30 runs, 2597
+coplanar X offset in: 4 runs, 19
+coplanar X offset out: 27 runs, 2640
+coplanar X opening: 27 runs, 4982
+coplanar sdf skin: 0 runs, 0
+coplanar seam offset in outside: 30 runs, 30
+coplanar seam offset in outside in R: 30 runs, 30
+edge M boundary: 3 runs, 1661
+edge M unsure: 0 runs, 0
+edge sdf skin: 0 runs, 0
+flush M boundary: 3 runs, 3870
+flush M unsure: 0 runs, 0
+flush R closing: 7 runs, 32
+flush R offset in: 2 runs, 2
+flush R offset out: 5 runs, 32
+flush R opening: 3 runs, 4
+flush R sdf sign: 0 runs, 0
+flush R shell sign: 4 runs, 5
+flush R thin walls fewer: 0 runs, 0
+flush R thin walls more: 0 runs, 0
+flush sdf skin: 0 runs, 0
+flush seam offset in outside: 30 runs, 30
+flush seam offset in outside in R: 30 runs, 30
+m3 M boundary: 20 runs, 276343
+m3 M unsure: 1 runs, 2
+m3 R closing: 50 runs, 402
+m3 R offset in: 70 runs, 3080
+m3 R offset out: 44 runs, 448
+m3 R opening: 74 runs, 1279
+m3 R sdf sign: 1 runs, 4
+m3 R shell sign: 74 runs, 3312
+m3 R thin walls fewer: 0 runs, 0
+m3 R thin walls more: 0 runs, 0
+m3 sdf sign near a tie, by rounding: 9 runs, 4535
+m3 sdf sign on the boundary (M_d): 10 runs, 4572
+m3 sdf sign on the boundary, decided (M_d): 4 runs, 25
+m3 sdf sign on the boundary, decided, on a plane exactly (M_d): 4 runs, 25
+m3 sdf skin: 0 runs, 0
+m3 seam offset in outside: 0 runs, 0
+m3 seam offset in outside in R: 0 runs, 0
+ring M boundary: 3 runs, 1350
+ring M unsure: 0 runs, 0
+ring R closing: 8 runs, 26
+ring R offset in: 6 runs, 16
+ring R offset out: 16 runs, 68
+ring R opening: 16 runs, 71
+ring R sdf sign: 0 runs, 0
+ring R shell sign: 3 runs, 67
+ring R thin walls fewer: 0 runs, 0
+ring R thin walls more: 4 runs, 14
+ring X closing: 30 runs, 2785
+ring X offset in: 4 runs, 37
+ring X offset out: 27 runs, 2834
+ring X opening: 23 runs, 4493
+ring sdf skin: 0 runs, 0
+ring seam offset in outside: 10 runs, 10
+ring seam offset in outside in R: 8 runs, 8
+row M boundary: 3 runs, 29
+row M unsure: 0 runs, 0
+row R closing: 6 runs, 9
+row R offset in: 0 runs, 0
+row R offset out: 10 runs, 79
+row R opening: 0 runs, 0
+row R sdf sign: 0 runs, 0
+row R shell sign: 0 runs, 0
+row R thin walls fewer: 9 runs, 16
+row R thin walls more: 0 runs, 0
+row X closing: 15 runs, 1138
+row X offset in: 0 runs, 0
+row X offset out: 15 runs, 2481
+row X opening: 0 runs, 0
+row sdf skin: 0 runs, 0
+row seam offset in outside: 30 runs, 30
+row seam offset in outside in R: 30 runs, 30
+stack M boundary: 3 runs, 2022
+stack M unsure: 0 runs, 0
+stack R closing: 6 runs, 13
+stack R offset in: 4 runs, 16
+stack R offset out: 10 runs, 31
+stack R opening: 13 runs, 38
+stack R sdf sign: 0 runs, 0
+stack R shell sign: 3 runs, 80
+stack R thin walls fewer: 0 runs, 0
+stack R thin walls more: 0 runs, 0
+stack X closing: 30 runs, 2795
+stack X offset in: 4 runs, 25
+stack X offset out: 27 runs, 2818
+stack X opening: 28 runs, 5139
+stack sdf skin: 0 runs, 0
+stack seam offset in outside: 0 runs, 0
+stack seam offset in outside in R: 0 runs, 0
+## totals over the control placements, by path
+control M boundary: 1 runs, 2
+control M unsure: 1 runs, 2
+control R closing: 58 runs, 322
+control R offset in: 60 runs, 1706
+control R offset out: 62 runs, 385
+control R opening: 80 runs, 1028
+control R sdf sign: 0 runs, 0
+control R shell sign: 63 runs, 1470
+control R thin walls fewer: 6 runs, 11
+control R thin walls more: 3 runs, 12
+control X closing: 71 runs, 6414
+control X offset in: 3 runs, 3
+control X offset out: 71 runs, 7203
+control X opening: 60 runs, 8299
+control sdf skin: 0 runs, 0
+control seam offset in outside: 66 runs, 66
+control seam offset in outside in R: 65 runs, 65
+## the largest error against the exact distance, in voxels, by fixture and path
+coplanar X closing: 1.5577
+coplanar X offset in: 0.7887
+coplanar X offset out: 1.1547
+coplanar X opening: 1.7393
+ring X closing: 1.6750
+ring X offset in: 0.7887
+ring X offset out: 1.1547
+ring X opening: 1.7772
+row X closing: 1.7659
+row X offset in: 0.0000
+row X offset out: 1.3006
+row X opening: 0.0000
+stack X closing: 1.5577
+stack X offset in: 0.7887
+stack X offset out: 1.1547
+stack X opening: 1.3497
+## mode 2 paths ost
+stack h 0.250000 on: nothing
+stack h 0.250000 alike 0.5: M boundary 1538, R shell sign 51, X closing 119, X offset in 8, X offset out 471, X opening 1278
+stack h 0.250000 alike 0.25 (control): R offset in 23, R opening 34, X closing 19, X offset in 3, X offset out 120, X opening 138
+stack h 0.250000 alike 0.6180339887498949 (control): R offset in 23, R offset out 3, R opening 36, X closing 36, X offset in 55, X offset out 215, X opening 253
+stack h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 23, R opening 34, X closing 12, X offset out 113, X opening 128
+stack h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 34, R offset out 1, R opening 22, X closing 21, X offset in 38, X offset out 186, X opening 258
+stack h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 12, R opening 17, X closing 11, X offset out 115, X opening 124
+stack h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 23, R opening 18, X closing 12, X offset out 95, X opening 100
+stack h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 23, R opening 30, X closing 20, X offset out 147, X opening 189
+stack h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 24, R opening 24, X closing 4, X offset out 96, X opening 106
+stack h 0.500000 on: nothing
+stack h 0.500000 alike 0.5: M boundary 386, R shell sign 27, X closing 32, X offset in 2, X offset out 201, X opening 486
+stack h 0.500000 alike 0.25 (control): R offset in 11, R opening 15, X closing 16, X offset out 59, X opening 74
+stack h 0.500000 alike 0.6180339887498949 (control): R offset in 11, R opening 13, X closing 14, X offset in 22, X offset out 124, X opening 142
+stack h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 11, R opening 14, X closing 9, X offset out 59, X opening 73
+stack h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 20, R offset out 1, R opening 12, X closing 14, X offset in 14, X offset out 105, X opening 158
+stack h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 6, R opening 8, X closing 10, X offset out 59, X opening 68
+stack h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 11, R opening 14, X closing 7, X offset out 47, X opening 53
+stack h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 11, R opening 13, X closing 11, X offset out 73, X opening 103
+stack h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 12, R opening 20, X offset out 42, X opening 52
+stack h 1.000000 on: X closing 32, X opening 256
+stack h 1.000000 alike 0.5: M boundary 98, R offset in 1, R shell sign 2, X closing 58, X offset in 23, X offset out 131, X opening 2
+stack h 1.000000 alike 0.25 (control): R offset in 5, R offset out 1, R opening 8, X closing 8, X offset out 40, X opening 63
+stack h 1.000000 alike 0.6180339887498949 (control): R offset in 5, R offset out 1, R opening 4, X closing 26, X offset in 6, X offset out 92, X opening 21
+stack h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 5, R opening 10, X closing 6, X offset out 37, X opening 113
+stack h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 5, R offset out 3, R opening 5, X closing 19, X offset in 2, X offset out 80, X opening 56
+stack h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 5, R opening 8, X closing 7, X offset out 37, X opening 117
+stack h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 5, R opening 7, X closing 5, X offset out 28, X opening 91
+stack h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 5, R opening 6, X closing 6, X offset out 49, X opening 93
+stack h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 7, R opening 12, X offset out 24, X opening 175
+edge h 0.250000 on: nothing
+edge h 0.250000 alike 0.5: M boundary 1267
+edge h 0.250000 alike 0.25 (control): nothing
+edge h 0.250000 alike 0.6180339887498949 (control): nothing
+edge h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): nothing
+edge h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): nothing
+edge h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): nothing
+edge h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521) (control): nothing
+edge h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): nothing
+edge h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): nothing
+edge h 0.500000 on: nothing
+edge h 0.500000 alike 0.5: M boundary 315
+edge h 0.500000 alike 0.25 (control): nothing
+edge h 0.500000 alike 0.6180339887498949 (control): nothing
+edge h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): nothing
+edge h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): nothing
+edge h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): nothing
+edge h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): nothing
+edge h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): nothing
+edge h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): nothing
+edge h 1.000000 on: nothing
+edge h 1.000000 alike 0.5: M boundary 79
+edge h 1.000000 alike 0.25 (control): nothing
+edge h 1.000000 alike 0.6180339887498949 (control): nothing
+edge h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): nothing
+edge h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): nothing
+edge h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): nothing
+edge h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): nothing
+edge h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): nothing
+edge h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): nothing
+flush h 0.250000 on: seam offset in outside 1, seam offset in outside in R 1
+flush h 0.250000 alike 0.5: M boundary 2946, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.250000 alike 0.25 (control): R closing 17, R offset out 16, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.250000 alike 0.6180339887498949 (control): R closing 2, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R closing 1, R offset out 9, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R closing 3, R offset out 15, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset out 4, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R closing 2, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R closing 16, R offset out 16, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): R closing 4, R offset out 14, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 on: seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 alike 0.5: M boundary 738, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 alike 0.25 (control): R closing 4, R offset out 7, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 alike 0.6180339887498949 (control): seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R closing 1, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R closing 1, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R closing 1, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R closing 2, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R closing 4, R offset out 7, seam offset in outside 1, seam offset in outside in R 1
+flush h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): R closing 1, R offset out 2, seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 on: seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 alike 0.5: M boundary 186, seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 alike 0.25 (control): seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 alike 0.6180339887498949 (control): R closing 7, R offset out 1, seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R closing 1, R offset out 1, R shell sign 1, seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R closing 12, R offset out 1, R shell sign 2, seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R closing 1, R offset out 1, R opening 1, R shell sign 1, seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R closing 3, R offset out 1, seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R shell sign 1, seam offset in outside 1, seam offset in outside in R 1
+flush h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): R closing 1, R offset out 1, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 on: seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 alike 0.5: M boundary 1026, X closing 103, X offset in 8, X offset out 413, X opening 1048, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 alike 0.25 (control): X closing 19, X offset in 3, X offset out 120, X opening 120, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 alike 0.6180339887498949 (control): X closing 34, X offset in 4, X offset out 198, X opening 198, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): X closing 12, X offset out 113, X opening 113, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): X closing 21, X offset out 173, X opening 173, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): X closing 11, X offset out 115, X opening 115, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521) (control): X closing 12, X offset out 95, X opening 95, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): X closing 20, X offset out 147, X opening 147, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): X closing 4, X offset out 96, X opening 96, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 on: seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 alike 0.5: M boundary 258, X closing 32, X offset in 1, X offset out 177, X opening 436, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 alike 0.25 (control): X closing 16, X offset out 59, X opening 61, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 alike 0.6180339887498949 (control): X closing 14, X offset out 98, X opening 101, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): X closing 9, X offset out 59, X opening 59, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): X closing 14, X offset out 90, X opening 93, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): X closing 10, X offset out 59, X opening 59, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): X closing 7, X offset out 47, X opening 47, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): X closing 11, X offset out 73, X opening 77, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): X offset out 42, X opening 42, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 on: X closing 32, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 alike 0.5: M boundary 66, X closing 61, X offset in 16, X offset out 114, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 alike 0.25 (control): X closing 12, X offset out 40, X opening 58, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 alike 0.6180339887498949 (control): X closing 22, X offset in 1, X offset out 75, X opening 11, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): X closing 6, X offset out 36, X opening 73, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): X closing 13, X offset out 63, X opening 54, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): X closing 7, X offset out 35, X opening 81, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): X closing 5, X offset out 28, X opening 87, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): X closing 12, X offset out 51, X opening 64, seam offset in outside 1, seam offset in outside in R 1
+coplanar h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): X offset out 24, X opening 117, seam offset in outside 1, seam offset in outside in R 1
+ring h 0.250000 on: nothing
+ring h 0.250000 alike 0.5: M boundary 1026, R shell sign 45, X closing 103, X offset in 9, X offset out 433, X opening 1124
+ring h 0.250000 alike 0.25 (control): R offset in 23, R opening 42, X closing 19, X offset in 3, X offset out 120, X opening 156
+ring h 0.250000 alike 0.6180339887498949 (control): R offset in 23, R offset out 6, R opening 47, X closing 39, X offset in 68, X offset out 232, X opening 308
+ring h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 23, R opening 21, X closing 12, X offset out 113, X opening 138
+ring h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 32, R offset out 3, R opening 41, X closing 21, X offset out 185, X opening 271
+ring h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 15, R opening 21, X closing 11, X offset in 3, X offset out 115, X opening 128
+ring h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 17, R opening 32, X closing 12, X offset in 4, X offset out 95, X opening 101
+ring h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 23, R offset out 1, R opening 32, X closing 20, X offset in 27, X offset out 151, X opening 210
+ring h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 22, R opening 44, X closing 4, X offset in 4, X offset out 96, X opening 104
+ring h 0.500000 on: nothing
+ring h 0.500000 alike 0.5: M boundary 258, R shell sign 21, X closing 32, X offset in 4, X offset out 185, X opening 440, seam offset in outside 1, seam offset in outside in R 1
+ring h 0.500000 alike 0.25 (control): R offset in 11, R opening 17, X closing 16, X offset out 59, X opening 93
+ring h 0.500000 alike 0.6180339887498949 (control): R offset in 11, R opening 15, X closing 14, X offset in 22, X offset out 141, X opening 193
+ring h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 11, R opening 15, X closing 9, X offset out 59, X opening 87
+ring h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 16, R opening 24, X closing 14, X offset out 98, X opening 160
+ring h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 10, R opening 13, X closing 10, X offset in 3, X offset out 59, X opening 78
+ring h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 10, R opening 13, X closing 7, X offset in 1, X offset out 47, X opening 60
+ring h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 14, R offset out 1, R opening 21, X closing 11, X offset in 7, X offset out 80, X opening 149
+ring h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 10, R opening 14, X offset out 42, X opening 60
+ring h 1.000000 on: X closing 32, seam offset in outside 1, seam offset in outside in R 1
+ring h 1.000000 alike 0.5: M boundary 66, R offset in 5, R opening 5, R shell sign 1, X closing 65, X offset in 39, X offset out 141, X opening 29, seam offset in outside 1
+ring h 1.000000 alike 0.25 (control): R offset in 5, R offset out 2, R opening 5, X closing 17, X offset out 44, X opening 113, seam offset in outside 1
+ring h 1.000000 alike 0.6180339887498949 (control): R offset in 5, R offset out 2, R opening 5, X closing 34, X offset in 6, X offset out 112, X opening 46, seam offset in outside 1
+ring h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 5, R opening 6, X closing 10, X offset out 37, X opening 153, seam offset in outside 1, seam offset in outside in R 1
+ring h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 3, R offset out 1, X closing 22, X offset out 73, X opening 119, seam offset in outside 1
+ring h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 5, R opening 6, X closing 11, X offset out 37, X opening 167, seam offset in outside 1, seam offset in outside in R 1
+ring h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 5, R opening 5, X closing 5, X offset out 28, X opening 150, seam offset in outside 1, seam offset in outside in R 1
+ring h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R closing 1, R offset in 5, R offset out 4, R opening 5, X closing 19, X offset out 59, X opening 143, seam offset in outside 1
+ring h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 5, R opening 5, X offset out 24, X opening 178, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 on: R offset out 14, R thin walls fewer 4, X closing 16, X offset out 130, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 alike 0.5: M boundary 23, R offset out 5, X closing 17, X offset out 85, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 alike 0.25 (control): R thin walls fewer 2, X closing 53, X offset out 281, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 alike 0.6180339887498949 (control): R offset out 2, R thin walls fewer 1, X closing 53, X offset out 311, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset out 12, R thin walls fewer 2, X closing 47, X offset out 240, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset out 2, R thin walls fewer 1, X closing 53, X offset out 307, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R thin walls fewer 2, X closing 22, X offset out 118, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521): R offset out 12, R thin walls fewer 2, X closing 35, X offset out 207, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset out 2, R thin walls fewer 1, X closing 53, X offset out 289, seam offset in outside 1, seam offset in outside in R 1
+row h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): R offset out 6, R thin walls fewer 3, X closing 49, X offset out 272, seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 on: X offset out 28, seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 alike 0.5: M boundary 4, R offset out 1, X closing 38, X offset out 101, seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 alike 0.25 (control): R thin walls fewer 1, X offset out 29, seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 alike 0.6180339887498949 (control): seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): X closing 20, X offset out 82, seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521): seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): seam offset in outside 1, seam offset in outside in R 1
+row h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 on: X offset out 103, seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 alike 0.5: M boundary 2, X closing 8, X offset out 1, seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 alike 0.25 (control): seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 alike 0.6180339887498949 (control): X offset out 110, seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): X offset out 39, seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): X offset out 89, seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): X offset out 94, seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521): X offset out 110, seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): X offset out 110, seam offset in outside 1, seam offset in outside in R 1
+row h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): X offset out 106, seam offset in outside 1, seam offset in outside in R 1
+boss h 0.250000 on: R offset in 8, R opening 8
+boss h 0.250000 alike 0.5: M boundary 1970, R offset in 20, R opening 8, R shell sign 24
+boss h 0.250000 alike 0.25 (control): R offset in 12, R opening 5, R shell sign 6
+boss h 0.250000 alike 0.6180339887498949 (control): R offset in 17, R opening 13
+boss h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 15, R opening 9
+boss h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 22, R opening 14
+boss h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 15, R opening 8, R shell sign 3
+boss h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 18, R opening 18
+boss h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 13, R opening 7, R shell sign 7
+boss h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 13, R opening 10, R shell sign 5
+boss h 0.500000 on: R offset in 4, R opening 8
+boss h 0.500000 alike 0.5: M boundary 506, R offset in 6, R opening 6, R shell sign 2
+boss h 0.500000 alike 0.25 (control): R opening 2, R shell sign 4
+boss h 0.500000 alike 0.6180339887498949 (control): R offset in 11, R opening 2
+boss h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 10, R opening 4
+boss h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 9
+boss h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 8, R opening 3, R shell sign 1
+boss h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 11, R opening 4
+boss h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 3, R shell sign 2
+boss h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 5, R opening 1
+boss h 1.000000 on: R offset in 4, R opening 4, seam offset in outside 1, seam offset in outside in R 1
+boss h 1.000000 alike 0.5: M boundary 122, seam offset in outside 1, seam offset in outside in R 1
+boss h 1.000000 alike 0.25 (control): R offset in 2, R opening 2
+boss h 1.000000 alike 0.6180339887498949 (control): R offset in 3, R opening 6
+boss h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): nothing
+boss h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 3, R opening 4
+boss h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 1, R opening 2
+boss h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): nothing
+boss h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 2, R opening 3, seam offset in outside 1
+boss h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): R opening 5
+m3 h 0.250000 on: R offset in 96, R opening 120
+m3 h 0.250000 alike 0.5: M boundary 106480, R offset in 675, R opening 406, R shell sign 872, sdf sign near a tie, by rounding 10, sdf sign on the boundary (M_d) 22
+m3 h 0.250000 alike 0.25 (control): R offset in 197, R opening 44, R shell sign 133
+m3 h 0.250000 alike 0.6180339887498949 (control): R offset in 471, R opening 171
+m3 h 0.250000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 303, R opening 129, R shell sign 6
+m3 h 0.250000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 518, R opening 114, R shell sign 18
+m3 h 0.250000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 383, R opening 179, R shell sign 53
+m3 h 0.250000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 346, R opening 181
+m3 h 0.250000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 272, R opening 49, R shell sign 138
+m3 h 0.250000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 417, R opening 201, R shell sign 30
+m3 h 0.300000 on: R offset in 360, R opening 128
+m3 h 0.300000 alike 0.5: M boundary 52487, R offset in 84, R opening 57, R shell sign 97, sdf sign near a tie, by rounding 12, sdf sign on the boundary (M_d) 16, sdf sign on the boundary, decided (M_d) 4, sdf sign on the boundary, decided, on a plane exactly (M_d) 4
+m3 h 0.300000 alike 0.25 (control): R offset in 230, R opening 69, R shell sign 96
+m3 h 0.300000 alike 0.6180339887498949 (control): R offset in 149, R opening 83
+m3 h 0.300000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 456, R opening 150, R shell sign 6
+m3 h 0.300000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 132, R opening 64, R shell sign 8
+m3 h 0.300000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 438, R opening 151, R shell sign 6
+m3 h 0.300000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 115, R opening 177
+m3 h 0.300000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 249, R opening 68, R shell sign 92
+m3 h 0.300000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 318, R opening 121, R shell sign 16
+m3 h 0.400000 on: M boundary 29344, R offset in 210, R opening 36, sdf sign near a tie, by rounding 28, sdf sign on the boundary (M_d) 36, sdf sign on the boundary, decided (M_d) 8, sdf sign on the boundary, decided, on a plane exactly (M_d) 8
+m3 h 0.400000 alike 0.5: M boundary 12156, R offset in 89, R opening 221
+m3 h 0.400000 alike 0.25 (control): R offset in 118
+m3 h 0.400000 alike 0.6180339887498949 (control): R offset in 134, R opening 60, R shell sign 12
+m3 h 0.400000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 270, R opening 106, R shell sign 36
+m3 h 0.400000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 104, R opening 54, R shell sign 13
+m3 h 0.400000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 282, R opening 117, R shell sign 30
+m3 h 0.400000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 304, R opening 43, R shell sign 42
+m3 h 0.400000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 173, R opening 31
+m3 h 0.400000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 233, R opening 281, R shell sign 65
+m3 h 0.500000 on: R offset in 48
+m3 h 0.500000 alike 0.5: M boundary 26724, R offset in 203, R opening 121, R shell sign 122, sdf sign near a tie, by rounding 22, sdf sign on the boundary (M_d) 22
+m3 h 0.500000 alike 0.25 (control): R offset in 24, R opening 49, R shell sign 66
+m3 h 0.500000 alike 0.6180339887498949 (control): R offset in 187, R opening 18
+m3 h 0.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 162, R opening 61, R shell sign 1
+m3 h 0.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 158, R opening 37
+m3 h 0.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 150, R opening 49, R shell sign 18
+m3 h 0.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 157, R opening 37
+m3 h 0.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): M boundary 2, M unsure 2, R offset in 29, R opening 18, R shell sign 42
+m3 h 0.500000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 78, R opening 12, R shell sign 6
+m3 h 0.600000 on: R offset in 36, R opening 46
+m3 h 0.600000 alike 0.5: M boundary 13259, R offset in 74, R opening 18, R shell sign 126, sdf sign near a tie, by rounding 566, sdf sign on the boundary (M_d) 575, sdf sign on the boundary, decided (M_d) 9, sdf sign on the boundary, decided, on a plane exactly (M_d) 9
+m3 h 0.600000 alike 0.25 (control): R offset in 68, R opening 32, R shell sign 16
+m3 h 0.600000 alike 0.6180339887498949 (control): R offset in 109, R opening 12
+m3 h 0.600000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 126, R opening 36
+m3 h 0.600000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 50, R opening 5, R shell sign 4
+m3 h 0.600000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 112, R opening 29, R shell sign 2
+m3 h 0.600000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 190, R opening 87
+m3 h 0.600000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 62, R opening 17, R shell sign 40
+m3 h 0.600000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 75, R opening 27, R shell sign 2
+m3 h 0.750000 on: R offset in 96, R opening 28
+m3 h 0.750000 alike 0.5: M boundary 8411, R offset in 66, R opening 122, R shell sign 194
+m3 h 0.750000 alike 0.25 (control): R offset in 51, R opening 75, R shell sign 6
+m3 h 0.750000 alike 0.6180339887498949 (control): R offset in 74, R opening 4
+m3 h 0.750000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 100, R opening 55
+m3 h 0.750000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 78, R opening 12
+m3 h 0.750000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 70, R opening 29
+m3 h 0.750000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 29, R opening 41
+m3 h 0.750000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 102, R opening 24, R shell sign 6
+m3 h 0.750000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 86, R opening 24
+m3 h 0.800000 on: M boundary 1960, R offset in 12, R opening 86
+m3 h 0.800000 alike 0.5: M boundary 1050, R offset in 42, R opening 60, R shell sign 24
+m3 h 0.800000 alike 0.25: M boundary 3734, R offset in 98, R opening 34, sdf sign near a tie, by rounding 3734, sdf sign on the boundary (M_d) 3734
+m3 h 0.800000 alike 0.6180339887498949 (control): R offset in 30, R opening 86, R shell sign 110
+m3 h 0.800000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 55, R opening 9
+m3 h 0.800000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 48, R opening 45, R shell sign 75
+m3 h 0.800000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 42, R opening 9
+m3 h 0.800000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 71, R opening 6, R shell sign 12
+m3 h 0.800000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 70, R opening 18, R shell sign 3
+m3 h 0.800000 unlike 5 (0.0852, 0.5804, 0.9995) (control): R offset in 46, R opening 21
+m3 h 0.857143 on: M boundary 5812, R offset in 22, R opening 24, R sdf sign 4, R shell sign 40, sdf sign near a tie, by rounding 6, sdf sign on the boundary (M_d) 6
+m3 h 0.857143 alike 0.5: M boundary 546, R offset in 140, R opening 26
+m3 h 0.857143 alike 0.25 (control): R offset in 23, R opening 17
+m3 h 0.857143 alike 0.6180339887498949 (control): R offset in 69, R opening 59, R shell sign 6
+m3 h 0.857143 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 48, R opening 83, R shell sign 32
+m3 h 0.857143 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 70, R opening 34, R shell sign 2
+m3 h 0.857143 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 49, R opening 96, R shell sign 50
+m3 h 0.857143 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 28, R opening 42, R shell sign 38
+m3 h 0.857143 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 25, R opening 10
+m3 h 0.857143 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 7, R opening 84, R shell sign 36
+m3 h 0.900000 on (control): R offset in 58, R opening 70, R shell sign 20
+m3 h 0.900000 alike 0.5 (control): R offset in 8, R opening 22
+m3 h 0.900000 alike 0.25 (control): R offset in 43, R opening 10
+m3 h 0.900000 alike 0.6180339887498949 (control): R offset in 95, R opening 51, R shell sign 5
+m3 h 0.900000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 49, R opening 50, R shell sign 10
+m3 h 0.900000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 20, R opening 27
+m3 h 0.900000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 53, R opening 52, R shell sign 7
+m3 h 0.900000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 62, R opening 56, R shell sign 3
+m3 h 0.900000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 36, R opening 86, R shell sign 23
+m3 h 0.900000 unlike 5 (0.0852, 0.5804, 0.9995) (control): R offset in 38, R opening 57, R shell sign 31
+m3 h 1.000000 on: R offset in 24, R opening 24
+m3 h 1.000000 alike 0.5: M boundary 6728, R offset in 14, R opening 48, R shell sign 56, sdf sign near a tie, by rounding 22, sdf sign on the boundary (M_d) 22
+m3 h 1.000000 alike 0.25 (control): R offset in 48, R opening 53, R shell sign 6
+m3 h 1.000000 alike 0.6180339887498949 (control): R offset in 6
+m3 h 1.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 6, R opening 24
+m3 h 1.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 49, R opening 9
+m3 h 1.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 18, R opening 18
+m3 h 1.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 12, R opening 24
+m3 h 1.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 72, R opening 60
+m3 h 1.000000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 24, R opening 42
+m3 h 1.200000 on: M boundary 3076, R offset in 10, R opening 5, R shell sign 49, sdf sign on the boundary (M_d) 4, sdf sign on the boundary, decided (M_d) 4, sdf sign on the boundary, decided, on a plane exactly (M_d) 4
+m3 h 1.200000 alike 0.5: M boundary 270, R opening 4, R shell sign 4, sdf sign near a tie, by rounding 135, sdf sign on the boundary (M_d) 135
+m3 h 1.200000 alike 0.25 (control): R offset in 8, R opening 10
+m3 h 1.200000 alike 0.6180339887498949 (control): R offset in 76, R opening 32
+m3 h 1.200000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 44, R opening 51, R shell sign 19
+m3 h 1.200000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R opening 34, R shell sign 11
+m3 h 1.200000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 55, R opening 79, R shell sign 29
+m3 h 1.200000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 40, R opening 17, R shell sign 15
+m3 h 1.200000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R offset in 23
+m3 h 1.200000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 27, R opening 76, R shell sign 65
+m3 h 1.500000 on: R opening 4
+m3 h 1.500000 alike 0.5: M boundary 2145, R offset in 12, R opening 54, R shell sign 40
+m3 h 1.500000 alike 0.25 (control): R offset in 46, R opening 19, R shell sign 14
+m3 h 1.500000 alike 0.6180339887498949 (control): R opening 1
+m3 h 1.500000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R opening 12
+m3 h 1.500000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 9, R opening 1
+m3 h 1.500000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R opening 4
+m3 h 1.500000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 25, R opening 14
+m3 h 1.500000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R opening 16, R shell sign 8
+m3 h 1.500000 unlike 5 (0.0852, 0.5804, 0.9995): R opening 4, R shell sign 3
+m3 h 2.000000 on: M boundary 1176, R offset in 28, R opening 32, R shell sign 30
+m3 h 2.000000 alike 0.5: M boundary 476, R opening 24
+m3 h 2.000000 alike 0.25 (control): nothing
+m3 h 2.000000 alike 0.6180339887498949 (control): R opening 11
+m3 h 2.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): R offset in 32, R opening 19, R shell sign 1
+m3 h 2.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R shell sign 6
+m3 h 2.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): R offset in 19, R opening 26, R shell sign 8
+m3 h 2.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): R offset in 36, R opening 14, R shell sign 6
+m3 h 2.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): R opening 3
+m3 h 2.000000 unlike 5 (0.0852, 0.5804, 0.9995): R offset in 24, R opening 48, R shell sign 26
+m3 h 3.000000 on: nothing
+m3 h 3.000000 alike 0.5: M boundary 507, R offset in 11, R opening 43, R shell sign 15, seam offset in outside 1
+m3 h 3.000000 alike 0.25 (control): nothing
+m3 h 3.000000 alike 0.6180339887498949 (control): R offset in 7
+m3 h 3.000000 unlike 0 (0.7323, 0.7279, 0.8817) (control): nothing
+m3 h 3.000000 unlike 1 (0.3250, 0.0794, 0.5256) (control): R offset in 10, R opening 6, R shell sign 2, seam offset in outside 1
+m3 h 3.000000 unlike 2 (0.7763, 0.3204, 0.9144) (control): nothing
+m3 h 3.000000 unlike 3 (0.1993, 0.8471, 0.7521) (control): nothing
+m3 h 3.000000 unlike 4 (0.7559, 0.5823, 0.1583) (control): nothing
+m3 h 3.000000 unlike 5 (0.0852, 0.5804, 0.9995): nothing
+overlap one box: φ at the middle -0.75, inward offset -0.75, opening -0.75
+overlap 0: φ at the middle -0.0637, inward offset -0.75 (inside), opening -0.75 (inside)
+overlap 0.2: φ at the middle -0.1637, inward offset -0.75 (inside), opening -0.75 (inside)
+overlap 0.6: φ at the middle -0.3637, inward offset -0.75 (inside), opening -0.75 (inside)
+overlap 0.9: φ at the middle -0.5137, inward offset -0.75 (inside), opening -0.75 (inside)
+overlap 1.2: φ at the middle -0.6637, inward offset -0.75 (inside), opening -0.75 (inside)
+## totals: runs failing and count, by fixture and path
+boss: 30 runs, 21 of them control placements
+coplanar: 30 runs, 21 of them control placements
+edge: 30 runs, 21 of them control placements
+flush: 30 runs, 21 of them control placements
+m3: 140 runs, 101 of them control placements
+ring: 30 runs, 21 of them control placements
+row: 30 runs, 18 of them control placements
+stack: 30 runs, 21 of them control placements
+boss M boundary: 3 runs, 2598
+boss M unsure: 0 runs, 0
+boss R closing: 0 runs, 0
+boss R offset in: 25 runs, 235
+boss R offset out: 0 runs, 0
+boss R opening: 25 runs, 156
+boss R sdf sign: 0 runs, 0
+boss R shell sign: 9 runs, 54
+boss R thin walls fewer: 0 runs, 0
+boss R thin walls more: 0 runs, 0
+boss sdf skin: 0 runs, 0
+boss seam offset in outside: 3 runs, 3
+boss seam offset in outside in R: 2 runs, 2
+coplanar M boundary: 3 runs, 1350
+coplanar M unsure: 0 runs, 0
+coplanar R closing: 0 runs, 0
+coplanar R offset in: 0 runs, 0
+coplanar R offset out: 0 runs, 0
+coplanar R opening: 0 runs, 0
+coplanar R sdf sign: 0 runs, 0
+coplanar R shell sign: 0 runs, 0
+coplanar R thin walls fewer: 0 runs, 0
+coplanar R thin walls more: 0 runs, 0
+coplanar X closing: 26 runs, 519
+coplanar X offset in: 6 runs, 33
+coplanar X offset out: 27 runs, 2640
+coplanar X opening: 26 runs, 3625
+coplanar sdf skin: 0 runs, 0
+coplanar seam offset in outside: 30 runs, 30
+coplanar seam offset in outside in R: 30 runs, 30
+edge M boundary: 3 runs, 1661
+edge M unsure: 0 runs, 0
+edge sdf skin: 0 runs, 0
+flush M boundary: 3 runs, 3870
+flush M unsure: 0 runs, 0
+flush R closing: 20 runs, 84
+flush R offset in: 0 runs, 0
+flush R offset out: 15 runs, 96
+flush R opening: 1 runs, 1
+flush R sdf sign: 0 runs, 0
+flush R shell sign: 4 runs, 5
+flush R thin walls fewer: 0 runs, 0
+flush R thin walls more: 0 runs, 0
+flush sdf skin: 0 runs, 0
+flush seam offset in outside: 30 runs, 30
+flush seam offset in outside in R: 30 runs, 30
+m3 M boundary: 20 runs, 276343
+m3 M unsure: 1 runs, 2
+m3 R closing: 0 runs, 0
+m3 R offset in: 120 runs, 13248
+m3 R offset out: 0 runs, 0
+m3 R opening: 126 runs, 7031
+m3 R sdf sign: 1 runs, 4
+m3 R shell sign: 75 runs, 3360
+m3 R thin walls fewer: 0 runs, 0
+m3 R thin walls more: 0 runs, 0
+m3 sdf sign near a tie, by rounding: 9 runs, 4535
+m3 sdf sign on the boundary (M_d): 10 runs, 4572
+m3 sdf sign on the boundary, decided (M_d): 4 runs, 25
+m3 sdf sign on the boundary, decided, on a plane exactly (M_d): 4 runs, 25
+m3 sdf skin: 0 runs, 0
+m3 seam offset in outside: 2 runs, 2
+m3 seam offset in outside in R: 0 runs, 0
+ring M boundary: 3 runs, 1350
+ring M unsure: 0 runs, 0
+ring R closing: 1 runs, 1
+ring R offset in: 25 runs, 314
+ring R offset out: 8 runs, 20
+ring R opening: 24 runs, 454
+ring R sdf sign: 0 runs, 0
+ring R shell sign: 3 runs, 67
+ring R thin walls fewer: 0 runs, 0
+ring R thin walls more: 0 runs, 0
+ring X closing: 26 runs, 569
+ring X offset in: 14 runs, 200
+ring X offset out: 27 runs, 2865
+ring X opening: 27 runs, 4958
+ring sdf skin: 0 runs, 0
+ring seam offset in outside: 11 runs, 11
+ring seam offset in outside in R: 6 runs, 6
+row M boundary: 3 runs, 29
+row M unsure: 0 runs, 0
+row R closing: 0 runs, 0
+row R offset in: 0 runs, 0
+row R offset out: 9 runs, 56
+row R opening: 0 runs, 0
+row R sdf sign: 0 runs, 0
+row R shell sign: 0 runs, 0
+row R thin walls fewer: 10 runs, 19
+row R thin walls more: 0 runs, 0
+row X closing: 13 runs, 464
+row X offset in: 0 runs, 0
+row X offset out: 23 runs, 3242
+row X opening: 0 runs, 0
+row sdf skin: 0 runs, 0
+row seam offset in outside: 30 runs, 30
+row seam offset in outside in R: 30 runs, 30
+stack M boundary: 3 runs, 2022
+stack M unsure: 0 runs, 0
+stack R closing: 0 runs, 0
+stack R offset in: 25 runs, 321
+stack R offset out: 6 runs, 10
+stack R opening: 24 runs, 384
+stack R sdf sign: 0 runs, 0
+stack R shell sign: 3 runs, 80
+stack R thin walls fewer: 0 runs, 0
+stack R thin walls more: 0 runs, 0
+stack X closing: 26 runs, 534
+stack X offset in: 10 runs, 173
+stack X offset out: 27 runs, 2845
+stack X opening: 28 runs, 4770
+stack sdf skin: 0 runs, 0
+stack seam offset in outside: 0 runs, 0
+stack seam offset in outside in R: 0 runs, 0
+## totals over the control placements, by path
+control M boundary: 1 runs, 2
+control M unsure: 1 runs, 2
+control R closing: 18 runs, 79
+control R offset in: 147 runs, 10233
+control R offset out: 30 runs, 127
+control R opening: 149 runs, 5161
+control R sdf sign: 0 runs, 0
+control R shell sign: 63 runs, 1470
+control R thin walls fewer: 7 runs, 10
+control R thin walls more: 0 runs, 0
+control X closing: 70 runs, 1210
+control X offset in: 20 runs, 292
+control X offset out: 76 runs, 7697
+control X opening: 63 runs, 7324
+control sdf skin: 0 runs, 0
+control seam offset in outside: 69 runs, 69
+control seam offset in outside in R: 63 runs, 63
+## the largest error against the exact distance, in voxels, by fixture and path
+coplanar X closing: 1.3333
+coplanar X offset in: 0.8185
+coplanar X offset out: 1.1547
+coplanar X opening: 1.1547
+ring X closing: 1.3399
+ring X offset in: 1.0000
+ring X offset out: 1.1547
+ring X opening: 1.6785
+row X closing: 1.6236
+row X offset in: 0.0000
+row X offset out: 3.4078
+row X opening: 0.0000
+stack X closing: 1.3333
+stack X offset in: 1.0000
+stack X offset out: 1.1547
+stack X opening: 1.3214
+## M1's impeller at 1, evaluated, offset inwards by 0.5 and opened by 0.5, each mode three times
+## mode 0 round 1
+m1 h 1 mode 0 sdf: 345 leaves, digest 198a000eb707c2bc
+m1 h 1 mode 0 offset in: 290 leaves, digest 2943ec9baad6175f
+m1 h 1 mode 0 opening: 289 leaves, digest 299038cc877c977a
+        1.00 real         5.44 user         0.03 sys
+            12271616  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1065  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2082  involuntary context switches
+         47826387059  instructions retired
+         19142041351  cycles elapsed
+            10617264  peak memory footprint
+timed: load at the start 1.74 3.94 5.02, at the end 1.74 3.94 5.02
+## mode 1 round 1
+m1 h 1 mode 1 sdf: 345 leaves, digest 198a000eb707c2bc
+m1 h 1 mode 1 offset in: 286 leaves, digest 1f7e8825fd26eef8
+m1 h 1 mode 1 opening: 288 leaves, digest 8866b64fcee01ef3
+        0.73 real         5.64 user         0.02 sys
+            11845632  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1027  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2125  involuntary context switches
+         52363923008  instructions retired
+         19998200384  cycles elapsed
+            10191280  peak memory footprint
+timed: load at the start 1.74 3.94 5.02, at the end 1.74 3.94 5.02
+## mode 2 round 1
+m1 h 1 mode 2 sdf: 345 leaves, digest 198a000eb707c2bc
+m1 h 1 mode 2 offset in: 289 leaves, digest 2b519260fc645916
+m1 h 1 mode 2 opening: 289 leaves, digest 299038cc877c977a
+        0.73 real         5.65 user         0.02 sys
+            12255232  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1058  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2121  involuntary context switches
+         52328837604  instructions retired
+         20005545364  cycles elapsed
+            10600880  peak memory footprint
+timed: load at the start 1.74 3.94 5.02, at the end 1.74 3.94 5.02
+## mode 0 round 2
+m1 h 1 mode 0 sdf: 345 leaves, digest 198a000eb707c2bc
+m1 h 1 mode 0 offset in: 290 leaves, digest 2943ec9baad6175f
+m1 h 1 mode 0 opening: 289 leaves, digest 299038cc877c977a
+        0.70 real         5.39 user         0.02 sys
+            12156928  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1045  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2063  involuntary context switches
+         47836019130  instructions retired
+         19128679352  cycles elapsed
+            10502576  peak memory footprint
+timed: load at the start 1.74 3.94 5.02, at the end 2.73 4.11 5.07
+## mode 1 round 2
+m1 h 1 mode 1 sdf: 345 leaves, digest 198a000eb707c2bc
+m1 h 1 mode 1 offset in: 286 leaves, digest 1f7e8825fd26eef8
+m1 h 1 mode 1 opening: 288 leaves, digest 8866b64fcee01ef3
+        0.75 real         5.68 user         0.02 sys
+            12451840  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1071  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1916  involuntary context switches
+         52366178332  instructions retired
+         20038176707  cycles elapsed
+            10813896  peak memory footprint
+timed: load at the start 2.46 3.91 4.96, at the end 2.46 3.91 4.96
+## mode 2 round 2
+m1 h 1 mode 2 sdf: 345 leaves, digest 198a000eb707c2bc
+m1 h 1 mode 2 offset in: 289 leaves, digest 2b519260fc645916
+m1 h 1 mode 2 opening: 289 leaves, digest 299038cc877c977a
+        0.73 real         5.64 user         0.02 sys
+            12238848  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1055  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2252  involuntary context switches
+         52327101229  instructions retired
+         19994555478  cycles elapsed
+            10584496  peak memory footprint
+timed: load at the start 2.46 3.91 4.96, at the end 2.46 3.91 4.96
+## mode 0 round 3
+m1 h 1 mode 0 sdf: 345 leaves, digest 198a000eb707c2bc
+m1 h 1 mode 0 offset in: 290 leaves, digest 2943ec9baad6175f
+m1 h 1 mode 0 opening: 289 leaves, digest 299038cc877c977a
+        0.70 real         5.40 user         0.02 sys
+            12320768  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1061  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2009  involuntary context switches
+         47822047021  instructions retired
+         19120215165  cycles elapsed
+            10666416  peak memory footprint
+timed: load at the start 2.46 3.91 4.96, at the end 2.46 3.91 4.96
+## mode 1 round 3
+m1 h 1 mode 1 sdf: 345 leaves, digest 198a000eb707c2bc
+m1 h 1 mode 1 offset in: 286 leaves, digest 1f7e8825fd26eef8
+m1 h 1 mode 1 opening: 288 leaves, digest 8866b64fcee01ef3
+        0.73 real         5.65 user         0.02 sys
+            11911168  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1039  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1973  involuntary context switches
+         52370381545  instructions retired
+         20018114416  cycles elapsed
+            10256816  peak memory footprint
+timed: load at the start 2.46 3.91 4.96, at the end 2.46 3.91 4.96
+## mode 2 round 3
+m1 h 1 mode 2 sdf: 345 leaves, digest 198a000eb707c2bc
+m1 h 1 mode 2 offset in: 289 leaves, digest 2b519260fc645916
+m1 h 1 mode 2 opening: 289 leaves, digest 299038cc877c977a
+        0.73 real         5.64 user         0.02 sys
+            12271616  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1058  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2116  involuntary context switches
+         52323484676  instructions retired
+         19986731243  cycles elapsed
+            10617264  peak memory footprint
+timed: load at the start 2.46 3.91 4.96, at the end 2.46 3.91 4.96
