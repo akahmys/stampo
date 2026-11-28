@@ -9,20 +9,20 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the retrospective after Q29c (2026-11-27), on the five units from R2b to
-  Q29c, the owner taking three proposals: `claude_guard.py` refuses a write into the
-  repository by the shell, a redirection, `tee` or an inline Python script, an inline
-  script having rewritten a spike's source and two heredocs its manifests after the guard
-  on `sed -i` (ADR-0039 D2); a spike compares two modes' times on the same work, and sets
-  a failure down to rounding only by exact arithmetic of its stored inputs, Q29b having
-  done neither (ADR-0042). brodo's record was set against its tags, remote `HEAD` and
-  crates.io (v1.4.0, `HEAD` `b4a5b5d`): nothing stampino calls changed. The refactoring
-  read R2b's `curve.rs` and changed nothing. Next, set by the owner on Q29c's open parts
-  (2026-11-27): a test's reference finds P3 by exact rational arithmetic of the stored
-  inputs, the product taking none; a spike, Q29d, measures the torus's error, its cause
-  and its bound, and where 3lx's time and its digest differ from `HEAD`'s on M1 moved off
-  the lattice, before the cost is accepted or not; then ADR-0044 rewritten by both, and
-  U1 to U4 planned.
+- **Done**: Q29d, a torus's error, 3lx's cost and two samples on an edge,
+  `spikes/q29d-torus-cost` (2026-11-28, the owner's plan, its second size changed before
+  the last run, the owner to confirm). The torus's error is the curve search's tolerance:
+  at most 3.863e-10 on M3's curve at `HEAD`, 5.082e-12 with a tolerance of 10⁻¹²; a search
+  narrowed by the slope keeps the knots' error and costs more than a twentieth, and
+  neither leaves `m3`'s bed without samples on a torus that M_d's sign is not taken at
+  (132 at `HEAD`, 72 and 84). Q29c's 18 other samples lie within rounding of a face, none
+  on one, its two edge samples inside; stampino's sign is right at 13, M_d's at 5. 3lx's
+  digest differs by the lexicographic order alone, normals under 1e-05 degrees apart; its
+  time is a fixed share above `HEAD`'s at two sizes more than ten times apart in voxels, more than
+  a twentieth, but for one round of `HEAD`'s slowed from outside its work, the owner to
+  confirm. Next, the owner's decisions: change the search or have a test's reference
+  leave a sample within the bound unjudged; accept 3lx's cost or not; P3 a sample within
+  rounding of a face. Then ADR-0044 rewritten by them, and U1 to U4 planned.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -148,7 +148,11 @@ History is in git.
     one lids a flush cut, and a shell, an opening and a closing differ from the same solid
     made whole (`spikes/q29a-tie-bed`). ADR-0032 measured no union whose operands met. Q30.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+  - Q29d: its first full run set two sizes four times apart in voxels, not ten, and
+    compared profiles whose frames' names differed by the build's crate hash; both mended
+    and run again, the sizes changed with the owner to confirm. Its reference, a Python
+    script, broke L4 at the commit; ported to `src/reference.rs` and run again whole.
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 
@@ -354,7 +358,7 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q22 | Which of a closed mesh by the divergence theorem and voxels' occupancy gives mass properties from the SDF within M5's bounds, and at what order of convergence? | the closed mesh of `surface_nets` | a spike before M5's mass properties |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
-| Q29 | Where φ is zero off the solid's boundary (operands touching on a face, a cut flush with one) or a tie of the joins is not smooth, how are a sample's sign and a crossing's face and normal defined, so that the SDF's mesh and Hermite data are right at any placement, and how is a test shown to hold at any placement? | the solid a regularized set; a sign by a fixed direction's perturbation (Simulation of Simplicity), a crossing's face by its one-sided limit along the edge (Danskin's theorem); tests on `spikes/q29a-tie-bed`'s fixtures at placements on and off the lattice; measured by Q29b (`spikes/q29b-ties`): Dual's order lexicographic along a probe in each shape's frame, quarter turns exact, all right but P3's, a face through a sample in real numbers and not in f64, which a test's reference leaves unjudged (the owner, 2026-11-27) | ADR-0044 (accepted 2026-11-27); its open parts measured by Q29c (`spikes/q29c-bounds`), a quarter turn known as the nearest f64, P3's reference, a torus's error and the cost on the same work left to the owner; then its units; the first spike, moving the lattice, withdrawn (`spikes/q29-lattice-position`) |
+| Q29 | Where φ is zero off the solid's boundary (operands touching on a face, a cut flush with one) or a tie of the joins is not smooth, how are a sample's sign and a crossing's face and normal defined, so that the SDF's mesh and Hermite data are right at any placement, and how is a test shown to hold at any placement? | the solid a regularized set; a sign by a fixed direction's perturbation (Simulation of Simplicity), a crossing's face by its one-sided limit along the edge (Danskin's theorem); tests on `spikes/q29a-tie-bed`'s fixtures at placements on and off the lattice; measured by Q29b (`spikes/q29b-ties`): Dual's order lexicographic along a probe in each shape's frame, quarter turns exact, all right but P3's, a face through a sample in real numbers and not in f64, which a test's reference leaves unjudged (the owner, 2026-11-27) | ADR-0044 (accepted 2026-11-27); its open parts measured by Q29c (`spikes/q29c-bounds`), a quarter turn known as the nearest f64, and Q29d (`spikes/q29d-torus-cost`), a torus's error the curve search's tolerance, at most 3.863e-10, and 3lx's cost a fixed share more than a twentieth, the search, P3's reference and the cost left to the owner; then its units; the first spike, moving the lattice, withdrawn (`spikes/q29-lattice-position`) |
 | Q30 | Where operands meet, φ is no distance (a union's inside, a difference's outside): which paths take it for one (an offset under the band, an opening and a closing, a shell, thin walls), and how is a distance found there? | none yet: ADR-0032 keeps φ within the band, measured on no union whose operands met; a distance from the zero set's mesh needs Q29's mesh right first (the owner, 2026-11-27, parting it from Q29) | a spike after Q29b, set against `spikes/q29a-tie-bed` |
 
 ## 4. Administrative items still open

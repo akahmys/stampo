@@ -1,0 +1,643 @@
+diff -ruN a/crates/stampino/src/curve.rs b/crates/stampino/src/curve.rs
+--- a/crates/stampino/src/curve.rs	2026-11-27 22:24:03
++++ b/crates/stampino/src/curve.rs	2026-11-28 04:14:20
+@@ -228,7 +228,7 @@
+         let [x, y]: [f64; 2] = point(curve, u)?;
+         Ok((x - p[0]).powi(2) + (y - p[1]).powi(2))
+     };
+-    let (at, best) = minimum(curve.knots(), search, &squared)?;
++    let (at, best) = q29d_minimum(curve, p, curve.knots(), search, &squared)?;
+     Ok(Nearest { u: at, point: point(curve, at)?, distance: best.sqrt() })
+ }
+ 
+@@ -247,6 +247,30 @@
+     minimum_by_slope(breaks, search, f, None)
+ }
+ 
++/// Q29d: the nearest point's search as `Q29D` names it: HEAD's [`minimum`]; `t12` its
++/// tolerance 10⁻¹²; `s` narrowed by the squared distance's slope, 2 (C − p)·C′, as a
++/// surface's is ([`minimum_by_slope`]).
++fn q29d_minimum(
++    curve: &Curve,
++    p: [f64; 2],
++    breaks: &[f64],
++    search: &Search,
++    f: &impl Fn(f64) -> Result<f64, EvalError>,
++) -> Result<(f64, f64), EvalError> {
++    match crate::q29b::search_mode() {
++        1 => minimum(breaks, &Search { tolerance: 1e-12, ..*search }, f),
++        2 => {
++            let slope = |u: f64| -> Result<f64, EvalError> {
++                let [x, y]: [f64; 2] = point(curve, u)?;
++                let [dx, dy]: [f64; 2] = tangent(curve, u, Side::After)?;
++                Ok(2.0 * ((x - p[0]) * dx + (y - p[1]) * dy))
++            };
++            minimum_by_slope(breaks, search, f, Some(&slope))
++        }
++        _ => minimum(breaks, search, f),
++    }
++}
++
+ /// [`minimum`], each golden-section search's result narrowed further where `slope`, the
+ /// derivative of `f`, changes sign about it ([`refined`]): near a minimum `f` is flat, so
+ /// comparing its values places the minimum only within about the square root of a float's
+@@ -567,7 +591,7 @@
+         let [x, y]: [f64; 2] = point(curve, u)?;
+         Ok((x - p[0]).powi(2) + (y - p[1]).powi(2))
+     };
+-    let (u, best) = minimum(knots, search, &squared)?;
++    let (u, best) = q29d_minimum(curve, p, knots, search, &squared)?;
+     let before = |k: usize| (k + count - 1) % count.max(1);
+     let (last, mut k) = (knots.last().copied().unwrap_or(u), span(knots, u));
+     // A pole is where a span on the axis meets one off it: the tangent there is the span
+diff -ruN a/crates/stampino/src/hermite.rs b/crates/stampino/src/hermite.rs
+--- a/crates/stampino/src/hermite.rs	2026-11-27 22:24:03
++++ b/crates/stampino/src/hermite.rs	2026-11-28 04:13:52
+@@ -79,7 +79,7 @@
+     names: Vec<((usize, usize), String)>,
+ }
+ 
+-impl Asked<'_> {
++impl<'g> Asked<'g> {
+     /// The Hermite data on `sdf`'s topology.
+     ///
+     /// # Errors
+@@ -205,10 +205,12 @@
+     ) -> Result<Found, EvalError> {
+         let (h, p) = (settings.voxel_size(), settings.corner(v));
+         let at = along(p, axis, h);
+-        let mid = self.bisect(walk, &at, inside)?;
+-        let (value, decider) = self.field.decided(walk, at(mid))?;
++        let (lo, hi) = self.bracket(walk, &at, inside)?;
++        let mid = 0.5 * (lo + hi);
++        let (t, value, decider) = self.chosen(walk, &at, lo, hi, (axis, inside))?;
+         let no_normal = EvalError::NoNormal { node: decider.node, at: v, axis };
+         let fraction = <f32 as Scalar>::from_f64(mid);
++        let at = |f: f64| if f == mid { at(t) } else { at(f) };
+         let Decided::Shape(field, placement) = decider.by else {
+             let (normal, name) =
+                 self.own_face(walk, &decider, value.gradient, at(mid), (axis, inside))?;
+@@ -226,12 +228,111 @@
+             .or_else(|| unit_along(placement.direction(face.normal), axis, inside));
+         let normal = self.differenced(walk, normal, field.numeric(), at(mid), h, (axis, inside))?;
+         let name = field.face_name(face.ordinal).map(|f| group_name(&decider, kind, &f));
++        if normal.is_none() && std::env::var_os("Q29B_DEBUG").is_some() {
++            eprintln!("debug no normal at v {v:?} axis {axis} inside {inside} t {t} mid {mid} p {:?} value {:?} face {:?} {:?}", at(mid), value, face.ordinal, placement.direction(face.normal));
++        }
+         let (normal, name) = normal.zip(name).ok_or(no_normal)?;
+         Ok(Found { fraction, normal, group: (decider.place, face.ordinal), name })
+     }
+ 
++    /// The bracket's ends `bracket` found, and the point and term deciding the crossing:
++    /// under Q29B's procedure 2 the end whose decider's own value changes sign across the
++    /// bracket, where one alone does; else the middle's.
++    fn chosen(
++        &self,
++        walk: &mut Walk,
++        at: &dyn Fn(f64) -> [f64; 3],
++        lo: f64,
++        hi: f64,
++        (axis, inside): (usize, bool),
++    ) -> Result<(f64, crate::scalar::Dual, crate::point::Decider<'_, 'g>), EvalError> {
++        let mid = 0.5 * (lo + hi);
++        if crate::q29b::lexicographic() {
++            // Ties broken along the edge, outwards, then along d: the term whose own value
++            // changes sign across the bracket decides, its gradient taken at the outside end.
++            let mut outward = [0.0; 3];
++            if let Some(c) = outward.get_mut(axis) {
++                *c = if inside { 1.0 } else { -1.0 };
++            }
++            let out = if inside { hi } else { lo };
++            return crate::q29b::probing(outward, || {
++                let (_, da) = self.field.decided(walk, at(lo))?;
++                let (_, db) = self.field.decided(walk, at(hi))?;
++                let mut crosses = |place: usize| -> Result<bool, EvalError> {
++                    let x = self.field.step_dual(walk, place, at(lo))?.value;
++                    let y = self.field.step_dual(walk, place, at(hi))?.value;
++                    Ok((x < 0.0) != (y < 0.0))
++                };
++                let (ca, cb) = (crosses(da.place)?, crosses(db.place)?);
++                let decider = if ca && !cb {
++                    da
++                } else if cb && !ca {
++                    db
++                } else {
++                    self.field.decided(walk, at(out))?.1
++                };
++                // The term's own gradient, turned as the tree turns it: the field rises
++                // outwards across the crossing, so a difference's second, negated, is turned
++                // back by its slope along the edge.
++                let own = self.field.step_dual(walk, decider.place, at(out))?;
++                let along = own.gradient.get(axis).copied().unwrap_or(0.0);
++                let rising = if inside { along } else { -along };
++                let value = if rising < 0.0 { -own } else { own };
++                Ok((out, value, decider))
++            });
++        }
++        if crate::q29b::by_ends() {
++            let (a, da) = self.field.decided(walk, at(lo))?;
++            let (b, db) = self.field.decided(walk, at(hi))?;
++            let mut crosses = |place: usize| -> Result<bool, EvalError> {
++                let x = self.field.step_dual(walk, place, at(lo))?.value;
++                let y = self.field.step_dual(walk, place, at(hi))?.value;
++                Ok((x < 0.0) != (y < 0.0))
++            };
++            let (ca, cb) = (crosses(da.place)?, crosses(db.place)?);
++            if ca && !cb {
++                return Ok((lo, a, da));
++            }
++            if cb && !ca {
++                return Ok((hi, b, db));
++            }
++        }
++        let (value, decider) = self.field.decided(walk, at(mid))?;
++        Ok((mid, value, decider))
++    }
++
++    /// The bracket [lo, hi] along `at` holding the crossing, as [`Asked::bisect`] narrows it.
++    fn bracket(
++        &self,
++        walk: &mut Walk,
++        at: &dyn Fn(f64) -> [f64; 3],
++        inside: bool,
++    ) -> Result<(f64, f64), EvalError> {
++        let narrow = |lo: f64, hi: f64| {
++            let f = <f32 as Scalar>::from_f64(lo);
++            hi - lo <= f64::from(f.next_up() - f)
++        };
++        let (mut lo, mut hi) = (0.0_f64, 1.0_f64);
++        for _ in 0..self.steps {
++            if narrow(lo, hi) {
++                break;
++            }
++            let mid = 0.5 * (lo + hi);
++            if (self.field.phi(walk, at(mid))? < 0.0) == inside {
++                lo = mid;
++            } else {
++                hi = mid;
++            }
++        }
++        if !narrow(lo, hi) {
++            return Err(EvalError::NotConverged { steps: self.steps });
++        }
++        Ok((lo, hi))
++    }
++
+     /// The fraction along `at`, from 0 to 1, where the field crosses zero, the end at 0
+     /// `inside` or not: bisection until the bracket is below an `f32`'s spacing there.
++    #[expect(dead_code, reason = "Q29b's spike decides crossings by `bracket` and `chosen`")]
+     fn bisect(
+         &self,
+         walk: &mut Walk,
+@@ -272,8 +373,9 @@
+         v: Coord,
+     ) -> Result<Group, EvalError> {
+         let at = along(p, axis, h);
+-        let q = at(self.bisect(walk, &at, inside)?);
+-        let (_, decider) = self.field.decided(walk, q)?;
++        let (lo, hi) = self.bracket(walk, &at, inside)?;
++        let (t, _, decider) = self.chosen(walk, &at, lo, hi, (axis, inside))?;
++        let q = at(t);
+         group(&decider, q)?.ok_or(EvalError::NoNormal { node: decider.node, at: v, axis })
+     }
+ }
+diff -ruN a/crates/stampino/src/lib.rs b/crates/stampino/src/lib.rs
+--- a/crates/stampino/src/lib.rs	2026-11-27 22:24:03
++++ b/crates/stampino/src/lib.rs	2026-11-28 04:13:52
+@@ -40,6 +40,7 @@
+ pub mod offset;
+ pub mod path;
+ mod point;
++pub mod q29b;
+ mod raster;
+ mod reach;
+ pub mod scalar;
+@@ -323,6 +324,7 @@
+     let bounds = shape_box(shape, graph, settings)?;
+     let placed = placement.bounds(&bounds, settings.band_width());
+     let scale = placement.scale();
+-    let phi = (|p| field.at(placement.invert(p)).map(|d| scale * d), field.lipschitz());
++    let _ = scale;
++    let phi = (|p| q29b::placed(&field, placement, p), field.lipschitz());
+     raster::rasterize(id, &placed, settings, phi, tag)
+ }
+diff -ruN a/crates/stampino/src/point.rs b/crates/stampino/src/point.rs
+--- a/crates/stampino/src/point.rs	2026-11-27 22:24:03
++++ b/crates/stampino/src/point.rs	2026-11-28 04:13:52
+@@ -187,7 +187,7 @@
+     ) -> Result<f32, EvalError> {
+         let wide = self.wide;
+         let clamped = |field: &ShapeField<'g>, placement: Placement| {
+-            let d = placement.scale() * field.at(placement.invert(p))?;
++            let d = crate::q29b::placed(field, placement, p)?;
+             Ok(<f32 as Scalar>::from_f64(d.clamp(-wide, wide)))
+         };
+         let blend = |operation, a: f32, b: f32, r| {
+@@ -539,15 +539,16 @@
+ 
+ /// `field` placed by `placement` at `p`: s · φ(G⁻¹ p), G = s · Q · (·) + t.
+ fn value_at(field: &ShapeField<'_>, placement: Placement, p: [f64; 3]) -> Result<f64, EvalError> {
+-    Ok(placement.scale() * field.at(placement.invert(p))?)
++    crate::q29b::placed(field, placement, p)
+ }
+ 
+ /// `field` placed by `placement` at `p`, with its gradient: ∇(s · φ ∘ G⁻¹) = Q ∇φ,
+ /// G = s · Q · (·) + t.
+ fn dual_at(field: &ShapeField<'_>, placement: Placement, p: [f64; 3]) -> Result<Dual, EvalError> {
+-    let local = field.dual(placement.invert(p))?;
+-    let value = placement.scale() * local.value;
+-    Ok(Dual { value, gradient: placement.direction(local.gradient) })
++    let local = crate::q29b::unplaced(placement, || field.dual(placement.invert(p)))?;
++    let gradient = placement.direction(local.gradient);
++    let value = crate::q29b::perturbed_dual(placement.scale() * local.value, gradient)?;
++    Ok(Dual { value, gradient })
+ }
+ 
+ /// Each step's kind, as its reach is found from its parts', a shape's with its box grown by
+diff -ruN a/crates/stampino/src/q29b.rs b/crates/stampino/src/q29b.rs
+--- a/crates/stampino/src/q29b.rs	1970-01-01 09:00:00
++++ b/crates/stampino/src/q29b.rs	2026-11-28 04:14:29
+@@ -0,0 +1,227 @@
++//! Q29b's spike: the procedure `Q29B` names. `0` HEAD; `1` a shape's value exactly zero
++//! taken as ±ε by its gradient along a fixed direction d, and a value rounded to `f32`
++//! keeping its sign; `2` also a crossing's face by the end of its bracket whose own value
++//! changes sign; `x` also a turn by a multiple of a quarter exact.
++
++use std::sync::OnceLock;
++use std::sync::atomic::{AtomicU64, Ordering};
++
++use crate::error::EvalError;
++use crate::ShapeField;
++use crate::transform::Placement;
++
++/// The procedure: 0, 1, 2, or 3 for `x`.
++#[must_use]
++pub fn mode() -> u8 {
++    static MODE: OnceLock<u8> = OnceLock::new();
++    *MODE.get_or_init(|| match std::env::var("Q29B").as_deref() {
++        Ok("1") => 1,
++        Ok("2") => 2,
++        Ok("x") => 3,
++        Ok("3") => 4,
++        Ok("3x") => 5,
++        Ok("3l") => 6,
++        Ok("3lx") => 7,
++        Ok("3lb") => 8,
++        _ => 0,
++    })
++}
++
++/// Q29d's search of a curve's nearest point: 0 HEAD's, 1 for `t12`, 2 for `s`.
++#[must_use]
++pub fn search_mode() -> u8 {
++    static MODE: OnceLock<u8> = OnceLock::new();
++    *MODE.get_or_init(|| match std::env::var("Q29D").as_deref() {
++        Ok("t12") => 1,
++        Ok("s") => 2,
++        _ => 0,
++    })
++}
++
++/// Q29d: φ of `root` at each of `points`, in f64, unclamped within the band, as a sample's
++/// value is found before its rounding to f32.
++///
++/// # Errors
++///
++/// Those of [`crate::evaluate`].
++pub fn phi_at(
++    graph: &stampino_param::Graph,
++    root: stampino_param::NodeId,
++    settings: &crate::Settings,
++    points: &[[f64; 3]],
++) -> Result<Vec<f64>, EvalError> {
++    let field = crate::point::Pointwise::new(graph, root, settings, crate::Sheets::new())?;
++    let mut walk = crate::reach::Walk::default();
++    points.iter().map(|p| field.phi(&mut walk, *p)).collect()
++}
++
++/// Whether Dual's order and its kinks take one-sided derivatives along the probe (C3).
++pub(crate) fn lexicographic() -> bool {
++    mode() >= 4
++}
++
++thread_local! {
++    /// The directions a tie is broken along, first then second: d, and a second generic one.
++    static PROBE: std::cell::Cell<[[f64; 3]; 2]> = std::cell::Cell::new([direction(), second()]);
++}
++
++/// A second generic direction, (√5, √7, √11) made a unit.
++fn second() -> [f64; 3] {
++    let v = [5.0_f64.sqrt(), 7.0_f64.sqrt(), 11.0_f64.sqrt()];
++    let n = (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt();
++    v.map(|x| x / n)
++}
++
++/// The probe's directions now.
++pub(crate) fn probe() -> [[f64; 3]; 2] {
++    PROBE.with(std::cell::Cell::get)
++}
++
++/// Runs `f` with the probe `first`, then d, restoring it after.
++pub(crate) fn probing<R>(first: [f64; 3], f: impl FnOnce() -> R) -> R {
++    let before = probe();
++    PROBE.with(|p| p.set([first, direction()]));
++    let out = f();
++    PROBE.with(|p| p.set(before));
++    out
++}
++
++/// Runs `f`, a shape's evaluation in its own frame, with the probe turned back into that
++/// frame, restoring it after (C3 with the probe placed; mode `3l` and `3lx`).
++pub(crate) fn unplaced<R>(placement: Placement, f: impl FnOnce() -> R) -> R {
++    if !local() {
++        return f();
++    }
++    let before = probe();
++    PROBE.with(|p| p.set(before.map(|d| placement.back(d))));
++    let out = f();
++    PROBE.with(|p| p.set(before));
++    out
++}
++
++/// Whether a shape's own comparisons take the probe in its frame (modes 6 and 7).
++fn local() -> bool {
++    mode() >= 6
++}
++
++/// The slopes of `g` along the probe's two directions.
++pub(crate) fn slopes(g: [f64; 3]) -> [f64; 2] {
++    probe().map(|d| g[0] * d[0] + g[1] * d[1] + g[2] * d[2])
++}
++
++/// The values exactly zero whose sign the direction could not decide: a gradient
++/// perpendicular to d or not a number.
++static UNRESOLVED: AtomicU64 = AtomicU64::new(0);
++
++/// The count of values left unresolved since the last call, and the count reset.
++#[must_use]
++pub fn take_unresolved() -> u64 {
++    UNRESOLVED.swap(0, Ordering::Relaxed)
++}
++
++/// f32's least positive value, the ε a sign is held by.
++pub const EPSILON: f32 = 1.4e-45;
++
++/// The fixed direction, (1, √2, √3)/√6.
++fn direction() -> [f64; 3] {
++    let n = 6.0_f64.sqrt();
++    [1.0 / n, 2.0_f64.sqrt() / n, 3.0_f64.sqrt() / n]
++}
++
++/// `value`, the shape's at a point, as procedure 1 takes it: ±ε where exactly zero, by the
++/// sign of the gradient `gradient` gives along d.
++fn perturbed(
++    value: f64,
++    gradient: impl FnOnce() -> Result<[f64; 3], EvalError>,
++) -> Result<f64, EvalError> {
++    if mode() < 1 || value != 0.0 {
++        return Ok(value);
++    }
++    let g = gradient()?;
++    let along = if lexicographic() {
++        let [a, b] = slopes(g);
++        if a == 0.0 { b } else { a }
++    } else {
++        let d = direction();
++        g[0] * d[0] + g[1] * d[1] + g[2] * d[2]
++    };
++    Ok(if along > 0.0 {
++        f64::from(EPSILON)
++    } else if along < 0.0 {
++        -f64::from(EPSILON)
++    } else {
++        UNRESOLVED.fetch_add(1, Ordering::Relaxed);
++        value
++    })
++}
++
++/// `field` placed by `placement` at `p`, as every path takes a shape's value.
++pub(crate) fn placed(
++    field: &ShapeField<'_>,
++    placement: Placement,
++    p: [f64; 3],
++) -> Result<f64, EvalError> {
++    let value = placement.scale() * field.at(placement.invert(p))?;
++    perturbed(value, || {
++        let local = unplaced(placement, || field.dual(placement.invert(p)))?;
++        Ok(placement.direction(local.gradient))
++    })
++}
++
++/// A dual's value as procedure 1 takes it, its gradient given.
++pub(crate) fn perturbed_dual(value: f64, gradient: [f64; 3]) -> Result<f64, EvalError> {
++    perturbed(value, || Ok(gradient))
++}
++
++/// `value` rounded to `f32`, keeping its sign under procedure 1: a value that would round
++/// to zero is ±ε.
++#[expect(clippy::cast_possible_truncation, reason = "rounding to f32 is what this states")]
++pub(crate) fn rounded(value: f64) -> f32 {
++    let f = value as f32;
++    if mode() >= 1 && f == 0.0 && value != 0.0 {
++        if value > 0.0 { EPSILON } else { -EPSILON }
++    } else {
++        f
++    }
++}
++
++/// Whether a crossing's face is taken by its bracket's ends (procedure 2).
++pub(crate) fn by_ends() -> bool {
++    mode() >= 2
++}
++
++/// The sine and cosine of `angle`, exact at a multiple of a quarter turn: under `x`, `3x`
++/// and `3lx` (A) an angle within 10⁻¹² of one as a fraction of a quarter; under `3lb` (B)
++/// an angle that is the f64 nearest one.
++#[must_use]
++pub fn sin_cos(angle: f64) -> (f64, f64) {
++    let q = angle / std::f64::consts::FRAC_PI_2;
++    let k = q.round();
++    let exact = match mode() {
++        3 | 5 | 7 => (q - k).abs() < 1e-12,
++        8 => angle == nearest_quarters(k),
++        _ => false,
++    };
++    {
++        if exact {
++            #[expect(clippy::cast_possible_truncation, reason = "a quarter's count, small")]
++            return match (k as i64).rem_euclid(4) {
++                0 => (0.0, 1.0),
++                1 => (1.0, 0.0),
++                2 => (0.0, -1.0),
++                _ => (-1.0, 0.0),
++            };
++        }
++    }
++    angle.sin_cos()
++}
++
++/// The f64 nearest k·π/2: k·(π/2)'s rounding or a neighbour, each set against k·π/2 held as
++/// k times π/2's f64 and its error, 6.123233995736766e-17, by a fused multiply-add.
++fn nearest_quarters(k: f64) -> f64 {
++    const LOW: f64 = 6.123_233_995_736_766e-17;
++    let c = k * std::f64::consts::FRAC_PI_2;
++    let error = k.mul_add(std::f64::consts::FRAC_PI_2, -c) + k * LOW;
++    let off = |x: f64| ((x - c) - error).abs();
++    [c.next_down(), c, c.next_up()].into_iter().fold(c, |best, x| if off(x) < off(best) { x } else { best })
++}
+diff -ruN a/crates/stampino/src/scalar.rs b/crates/stampino/src/scalar.rs
+--- a/crates/stampino/src/scalar.rs	2026-11-27 22:24:03
++++ b/crates/stampino/src/scalar.rs	2026-11-28 04:13:52
+@@ -68,7 +68,7 @@
+         reason = "rounding to the nearest f32 is the conversion this function states"
+     )]
+     fn from_f64(value: f64) -> Self {
+-        value as Self
++        crate::q29b::rounded(value)
+     }
+     fn absolute(self) -> Self {
+         Self::abs(self)
+@@ -135,13 +135,22 @@
+ 
+ impl PartialEq for Dual {
+     fn eq(&self, other: &Self) -> bool {
+-        self.value.partial_cmp(&other.value) == Some(core::cmp::Ordering::Equal)
++        self.partial_cmp(other) == Some(core::cmp::Ordering::Equal)
+     }
+ }
+ 
+ impl PartialOrd for Dual {
++    /// By value; under Q29b's C3, a tie by the slopes along the probe, one-sided.
+     fn partial_cmp(&self, other: &Self) -> Option<core::cmp::Ordering> {
+-        self.value.partial_cmp(&other.value)
++        let by_value = self.value.partial_cmp(&other.value);
++        if by_value != Some(core::cmp::Ordering::Equal) || !crate::q29b::lexicographic() {
++            return by_value;
++        }
++        let (a, b) = (crate::q29b::slopes(self.gradient), crate::q29b::slopes(other.gradient));
++        match a[0].partial_cmp(&b[0]) {
++            Some(core::cmp::Ordering::Equal) => a[1].partial_cmp(&b[1]),
++            unequal => unequal,
++        }
+     }
+ }
+ 
+@@ -189,6 +198,10 @@
+     }
+     /// At zero, the gradient as it is: the derivative from the right.
+     fn absolute(self) -> Self {
++        if self.value == 0.0 && crate::q29b::lexicographic() {
++            let [a, b] = crate::q29b::slopes(self.gradient);
++            return if a < 0.0 || (a == 0.0 && b < 0.0) { -self } else { self };
++        }
+         if self.value < 0.0 { -self } else { self }
+     }
+     fn larger(self, other: Self) -> Self {
+@@ -204,6 +217,20 @@
+         if h > 0.0 {
+             let gradient = self.joined(other, |a, b| (self.value * a + other.value * b) / h);
+             Self { value: h, gradient }
++        } else if crate::q29b::lexicographic() {
++            // hypot(ε a′, ε b′) = ε hypot(a′, b′): the gradient whose slope along the probe
++            // is that, the arguments' gradients weighted by their slopes.
++            let ([a1, a2], [b1, b2]) =
++                (crate::q29b::slopes(self.gradient), crate::q29b::slopes(other.gradient));
++            // Along the first direction, or the second where the first gives neither a slope.
++            let (a, b) = if a1 == 0.0 && b1 == 0.0 { (a2, b2) } else { (a1, b1) };
++            let s = a.hypot(b);
++            if s > 0.0 {
++                let gradient = self.joined(other, |x, y| (a * x + b * y) / s);
++                Self { value: h, gradient }
++            } else {
++                Self::from_f64(h)
++            }
+         } else {
+             Self::from_f64(h)
+         }
+@@ -211,6 +238,13 @@
+     /// At zero, a zero gradient, the derivative being unbounded there.
+     fn square_root(self) -> Self {
+         let s = self.value.sqrt();
+-        if s > 0.0 { Self::scaled(s, self.gradient, 0.5 / s) } else { Self::from_f64(s) }
++        if s > 0.0 {
++            Self::scaled(s, self.gradient, 0.5 / s)
++        } else if crate::q29b::lexicographic() {
++            // √(ε s′) is of a lower order than ε: its sign is s′'s, its slope unbounded.
++            Self { value: s, gradient: self.gradient }
++        } else {
++            Self::from_f64(s)
++        }
+     }
+ }
+diff -ruN a/crates/stampino/src/sdf.rs b/crates/stampino/src/sdf.rs
+--- a/crates/stampino/src/sdf.rs	2026-11-27 22:24:03
++++ b/crates/stampino/src/sdf.rs	2026-11-28 04:13:52
+@@ -49,6 +49,8 @@
+     let [x, y] = p;
+     let (zero, one) = (T::zero(), T::from_f64(1.0));
+     let mut nearest = T::from_f64(f64::INFINITY);
++    // Under Q29b's C3, the nearest edge's offset, so that its length keeps a slope at zero.
++    let mut offset: Option<(T, T)> = None;
+     let mut inside = false;
+     // The edges from the last vertex round to it, each vertex converted once: their order
+     // changes neither the least squared distance nor the parity of the crossings.
+@@ -63,7 +65,11 @@
+             // The nearest point of the edge: the projection, clamped to the edge's ends.
+             let t = ((wx * ex + wy * ey) / (ex * ex + ey * ey)).larger(zero).smaller(one);
+             let (dx, dy) = (wx - ex * t, wy - ey * t);
+-            nearest = nearest.smaller(dx * dx + dy * dy);
++            let squared = dx * dx + dy * dy;
++            if squared < nearest {
++                offset = Some((dx, dy));
++            }
++            nearest = nearest.smaller(squared);
+         }
+         // A ray from p towards +x crosses the edge: once per crossing, the even-odd rule.
+         if (ay > y) != (by > y) && x < ax + (y - ay) * ex / ey {
+@@ -71,7 +77,10 @@
+         }
+         (a, ax, ay) = (b, bx, by);
+     }
+-    let distance = nearest.square_root();
++    let distance = match offset {
++        Some((dx, dy)) if crate::q29b::lexicographic() => dx.hypotenuse(dy),
++        _ => nearest.square_root(),
++    };
+     if inside { -distance } else { distance }
+ }
+ 
+diff -ruN a/crates/stampino/src/transform.rs b/crates/stampino/src/transform.rs
+--- a/crates/stampino/src/transform.rs	2026-11-27 22:24:03
++++ b/crates/stampino/src/transform.rs	2026-11-28 04:13:52
+@@ -26,7 +26,7 @@
+ impl Rotation {
+     /// The turn by `angle`, in radians.
+     pub(crate) fn about_z(angle: f64) -> Self {
+-        let (sin, cos) = angle.sin_cos();
++        let (sin, cos) = crate::q29b::sin_cos(angle);
+         Self { cos, sin }
+     }
+ 
+@@ -116,7 +116,7 @@
+         let [ax, ay, az] = three(t.axis())?;
+         let length = ax.hypot(ay).hypot(az);
+         let [x, y, z] = [ax / length, ay / length, az / length];
+-        let (sin, cos) = graph.number(t.angle())?.sin_cos();
++        let (sin, cos) = crate::q29b::sin_cos(graph.number(t.angle())?);
+         let k = 1.0 - cos;
+         let turn = [
+             [cos + x * x * k, x * y * k - z * sin, x * z * k + y * sin],
+@@ -252,6 +252,13 @@
+     pub(crate) fn direction(self, v: [f64; 3]) -> [f64; 3] {
+         let v = self.rotation.apply(v);
+         self.general.map_or(v, |g| times(&g.q, v))
++    }
++
++    /// A direction turned back, `direction`'s transpose: a probe's in the unplaced shape,
++    /// along which a gradient there has the slope its turn has along the probe placed.
++    pub(crate) fn back(self, v: [f64; 3]) -> [f64; 3] {
++        let v = self.general.map_or(v, |g| times_transposed(&g.q, v));
++        self.rotation.invert(v)
+     }
+ 
+     /// A box holding `bounds`, the shape's box grown by `band`, placed: turned as before
