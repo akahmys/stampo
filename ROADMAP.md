@@ -21,13 +21,17 @@ History is in git.
   them, φ never taken for a distance. Next, Q30b, its plan first: that query's error,
   time and settling. Untested by U3 and U4: a numeric gradient kept at a crossing's middle
   and `faces_at` inside on a shared face.
-- **Next**, set by the owner (2026-11-29): Q30's redesign, ahead of M5. Offsets, openings,
-  closings and shells become operations on the graph, the public API changing as it must; a
-  point's computed quantities (a distance, a crossing, a normal, a nearest point, a B-rep's
-  geometry) are held to the model's box's diagonal times 10⁻⁹, and a grid's (a mesh's shape, a
-  volume by voxels) state their error by the resolution, its constants measured; neither
-  promise is measured yet, and a record follows the measurement. Until then a union's seams'
-  error is a known limit (§1). Before it, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
+- **Next**, set by the owner (2026-11-29, after Q30e): M5's first half (§2), its plan
+  approved first; then Q30f, D first, B built only if D fails §4 of its plan and the owner
+  decides so; then Q30's redesign; then M5's second half. Offsets, openings, closings and
+  shells become operations on the graph, the public API changing as it must; the model's
+  box's diagonal times 10⁻⁹ holds f64's geometry (Hermite data's crossings and normals, a
+  nearest point, a B-rep's geometry), a grid's stored values are held to f32's rounding, and
+  a sign is P3's where it cannot be decided; a mesh's shape and a volume by voxels state their
+  error by the resolution. Until the redesign a union's seams' error is a known limit (§1),
+  the measurements of an offset's and a shell's results carrying it. This replaces the
+  owner's order of the same day, Q30's redesign ahead of M5. Before it, set by the owner
+  (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
   of the whole, unnarrowed, the graph's unit (ADR-0019's u1) first among its remaining
@@ -300,7 +304,13 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
 
 Each process's rules and thresholds stay the user's (ADR-0011, amended). Mass properties
 come first, for strength and output estimates, which stay the user's (the owner,
-2026-11-22).
+2026-11-22). In two halves (the owner, 2026-11-29): the first, a solid's own measurements,
+ahead of Q30f, since they take its sign and zero set alone; the second, those of an
+offset's, an opening's, a closing's and a shell's results, after Q30's redesign, which
+those take. Which half each of the slope, the view, the voids and the thickness field joins
+is the first half's plan's to propose.
+
+**The first half**
 
 - [ ] Spike: mass properties from the SDF, a closed mesh by the divergence theorem against
       voxels' occupancy and a smoothed delta, each against analytic references (a cylinder,
@@ -318,6 +328,11 @@ come first, for strength and output estimates, which stay the user's (the owner,
 - [ ] A field of wall thickness, without `thin_walls`'s limit of twice the band
 - [ ] **Accepted when** M1's parts are measured by each, against references worked out
       apart from the code
+
+**The second half**
+
+- [ ] The measurements of an offset's, an opening's, a closing's and a shell's results,
+      within the first half's bounds, after Q30's redesign
 
 ### M9 — Curves in space, sweeps, lofts and chamfers, set by the owner (2026-11-22)
 

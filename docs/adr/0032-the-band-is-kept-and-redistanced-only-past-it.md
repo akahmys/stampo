@@ -1,7 +1,7 @@
 # ADR-0032: The band is kept, and redistanced only past it
 
 - **Status**: Amended
-- **Date**: 2026-11-05
+- **Date**: 2026-11-05, rewritten 2026-11-29
 
 ## Context
 
@@ -55,6 +55,13 @@ Not taken:
 ## Consequences
 
 ARCHITECTURE.md §5.1 says so, and Q3 leaves ROADMAP.md §3.
+
+Where operands meet, φ kept within the band is no distance, inside a union near its seams
+and outside a difference near its cut's rim (Q30, `spikes/q30-distance` to
+`spikes/q30e-seams`, 2026-11-28 and 2026-11-29): an inward offset, an opening and a shell
+may part a seam there, an outward offset and a closing lid a cut. ARCHITECTURE.md and the
+API's documentation state it as a known limit, mass properties of such a result carrying
+it, until Q30's redesign (the owner, 2026-11-29).
 
 Not measured:
 

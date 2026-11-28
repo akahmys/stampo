@@ -32,6 +32,11 @@ const GRAPH_HASH: &str = "stampino.graph_hash";
 /// The result has no graph hash in its metadata, since it is no graph's evaluation, and no
 /// Hermite data. `max_regions` bounds the leaf-sized regions the offset adds.
 ///
+/// A known limit, until Q30's redesign (ROADMAP.md §1): where operands meet, φ is no
+/// distance, inside a union near its seams and outside a difference near its cut's rim, so
+/// that an inward offset may part a union's seam and an outward one lid a cut; what is
+/// measured of the result, its mass properties among them, carries that error.
+///
 /// # Errors
 ///
 /// [`EvalError::InvalidSetting`] if `distance` is not finite;
@@ -90,7 +95,7 @@ fn shift(sdf: &Sdf, distance: f64, max_regions: u64, within: Band) -> Result<Sdf
 }
 
 /// `sdf` closed by `radius`: offset outwards by it and back, filling what is concave and
-/// narrower than twice the radius.
+/// narrower than twice the radius. [`offset`]'s known limit holds.
 ///
 /// # Errors
 ///
@@ -101,7 +106,7 @@ pub fn closing(sdf: &Sdf, radius: f64, max_regions: u64) -> Result<Sdf, EvalErro
 }
 
 /// `sdf` opened by `radius`: offset inwards by it and back, removing what is thinner than
-/// twice the radius.
+/// twice the radius. [`offset`]'s known limit holds.
 ///
 /// # Errors
 ///
