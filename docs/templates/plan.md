@@ -67,7 +67,8 @@ that does not apply says why not.
 9. [ ] **For a defect fixed**, the other code of the same shape (a walk, a check, a
    conversion doing the same elsewhere), each measured in the unit or said why not. **For
    places gathered into one mechanism**, the places found by a search, its command named
-   with the count it gives, not by reading alone.
+   with the count it gives, not by reading alone: one by what makes the value and one by
+   what takes it, its writers as well as its spelling (a grid's values by `sampled(`).
 10. [ ] **A node that takes shapes as operands** (a Boolean, a blend, a shell, a pattern, a
     transform), checked for each output it makes (the SDF, Hermite data, sources) with an
     operand of each kind of field: one in closed form, one whose gradient is found

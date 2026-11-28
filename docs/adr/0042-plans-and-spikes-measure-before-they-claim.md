@@ -78,7 +78,11 @@ on these topics rewrites this record.
   count named: the rework's register, read by eye, counted eleven places deciding a node's
   role where fourteen were, and `git grep -E "(Node|Self)::Shell\(_\)"` over
   `crates/*/src/*.rs` at 141fd16 gives 21 lines in 10 files, the three missed among them
-  (the retrospective after R1, 2026-11-25, the owner deciding); a node taking operands is checked with each kind of operand field, 37 of 81
+  (the retrospective after R1, 2026-11-25, the owner deciding), searched for by what takes
+  the value as well as by what makes it: U2's search for `field.at(placement.invert` found
+  one path where `sampled(` finds the grid's six writers, a TPMS sheet's among them, which
+  the suite then failed (the retrospective after U4, 2026-11-28, the owner deciding); a
+  node taking operands is checked with each kind of operand field, 37 of 81
   pairings having had no test (2026-11-10); work to make something faster is first placed
   by a whole run's profile, a shell's time having been put in a search (2026-11-18), taken
   in the build the claim is about, the release profile for a user's time (P11): the
