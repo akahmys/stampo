@@ -621,6 +621,7 @@ The tiers and rules are TESTING.md's; these are the properties they establish.
 | SDF | \|∇φ\| ≈ 1 within the band, and φ = 0 where the analytic shape's surface is: sphere, cylinder, torus |
 | Booleans | agreement at every voxel with the smaller or the larger of the operands' distances, each worked out by its closed form (`tests/union.rs`, `tests/difference.rs`, `tests/intersection.rs`, TESTING.md T8); a blend's with the rolling ball's join of them (`tests/blend.rs`); a shell's with the exact wall, max(e, −e − t) (`tests/shell.rs`) |
 | Determinism | the same graph gives the same bytes; canonicalization and the hash are stable |
+| Ties on the lattice | each sample's sign, the SDF's and Hermite data's, the solid's at the sample moved along the probe, decided exactly, and each plane crossing's normal its face's, on six fixtures of shared faces, a shared edge, a flush cut, coplanar faces, copies a quarter turn apart and a cylinder on a box, their faces on the lattice's corners and centres (`tests/ties.rs`, ADR-0044) |
 | Cross-sections | golden images of representative shapes (an example impeller), which the agent also reads and inspects |
 | Measurements for making | a shape with a known thin wall is reported where the wall is thinner than the thickness given |
 | Representability | a graph with an SDF-only node is refused by `stampino-brep` at compile time |

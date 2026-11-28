@@ -89,7 +89,11 @@ accepting this record:
 - **The patch's three shortcuts are mended in the implementation**: the polygon's
   distance one path in Dual and f64, every path taking a sample through the perturbation,
   and the normal taken at the bracket's outside end only where the middle's term is flat.
-- **Tests may then hold at any placement**: the fixtures' rule of plane faces off the
-  lattice (ADR-0042) is a rule, changed only as AGENTS.md sets, once the units land.
+- **Tests hold at placements on the lattice** where their reference is M_d, decided
+  exactly: six of Q29a's fixtures, their faces on voxels' corners and centres
+  (`tests/ties.rs`, U4); `row`, whose step 0.3 is no dyadic rational, and `m3`, whose
+  curve's distance needs Q29d's reference in fixed point, are not among them. The
+  fixtures' rule of plane faces off the lattice (ADR-0042) is a rule, changed only as
+  AGENTS.md sets.
 - **Where 3lx's added time goes** (`Meridional::point`, `EvalError`'s drop) is not known.
 - **Problem II, where φ is no distance, is untouched**: Q30.
