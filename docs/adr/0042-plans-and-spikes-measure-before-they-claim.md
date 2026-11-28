@@ -1,8 +1,8 @@
 # ADR-0042: Plans and spikes measure before they claim
 
 - **Status**: Accepted
-- **Date**: 2026-11-20, rewritten 2026-11-22, 2026-11-23, 2026-11-25, 2026-11-26 and
-  2026-11-27
+- **Date**: 2026-11-20, rewritten 2026-11-22, 2026-11-23, 2026-11-25, 2026-11-26,
+  2026-11-27 and 2026-11-28
 
 ## Context
 
@@ -66,11 +66,13 @@ on these topics rewrites this record.
   a resource running out (2026-11-04). Any change, a limit or not, names the existing
   tests whose assertions it reverses, the whole suite run on the prototype's copy first:
   M4b's path limit reversed a Hermite test naming a chain of 30 000, found by the gate
-  after the plan (2026-11-21). A fixture whose crossings or normals are set against a
-  reference keeps its plane faces and radii off the lattice (P4): the pairings' Hermite
+  after the plan (2026-11-21). A fixture whose signs, crossings or normals are set against
+  a reference keeps its plane faces and radii off the lattice (P4): the pairings' Hermite
   probe found 26 and 37 crossings a right angle off where a cylinder's faces lay on the
   lattice of 0.5, both operands zero at a lattice point (the retrospective of 2026-11-23,
-  the owner deciding).
+  the owner deciding). Since ADR-0044's units signed a sample on a face along d, one set
+  against M_d, decided exactly, may lie on the lattice (`tests/ties.rs`, the owner
+  deciding, 2026-11-28).
 - A defect fixed names the code of the same shape, each measured or said why not
   (2026-11-04); places gathered into one mechanism are found by a search, its command and
   count named: the rework's register, read by eye, counted eleven places deciding a node's

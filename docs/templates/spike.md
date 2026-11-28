@@ -27,7 +27,8 @@ A spike (PLANNING.md §3) is planned with [plan.md](plan.md) and run by this lis
    nodes it meets above and around it, an operand of each kind and a shape within it.
 3. [ ] **A spike whose answer the product will rely on** runs through the product's own
    code where it exists, not a library alone. Its fixtures keep plane faces and radii off
-   the lattice, as a test's do ([plan.md](plan.md) item 4), and each is run at `HEAD` alone
+   the lattice unless set against M_d, as a test's do ([plan.md](plan.md) item 4), and each
+   is run at `HEAD` alone
    before any mode is set against it.
 4. [ ] **A copy of the workspace** takes every committed file,
    `git archive HEAD | tar -x -C <dir>`, never directories chosen by hand, and a copied
