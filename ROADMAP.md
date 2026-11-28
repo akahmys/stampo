@@ -9,21 +9,18 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q29d, a torus's error, 3lx's cost and two samples on an edge,
-  `spikes/q29d-torus-cost` (2026-11-28, the owner's plan, its second size changed before
-  the last run, the owner confirming). The torus's error is the curve search's tolerance:
-  at most 3.863e-10 on M3's curve at `HEAD`, 5.082e-12 with a tolerance of 10⁻¹²; a search
-  narrowed by the slope keeps the knots' error and costs more than a twentieth, and
-  neither leaves `m3`'s bed without samples on a torus that M_d's sign is not taken at
-  (132 at `HEAD`, 72 and 84). Q29c's 18 other samples lie within rounding of a face, none
-  on one, its two edge samples inside; stampino's sign is right at 13, M_d's at 5. 3lx's
-  digest differs by the lexicographic order alone, normals under 1e-05 degrees apart; its
-  time is a fixed share above `HEAD`'s at two sizes more than ten times apart in voxels, more than
-  a twentieth, but for one round of `HEAD`'s slowed from outside its work, the owner
-  confirming. The owner decided (2026-11-28), ADR-0044 rewritten: the search kept, a test's
-  reference leaving a sample within the bound unjudged, 3lx's cost accepted, P3 a sample
-  within rounding of a face. Next, U1 to U4, each planned and approved: Dual's order,
-  a sample's sign, a crossing's face and normal, the bed made tests.
+- **Done**: U1, Dual's order (2026-11-28, the owner's plan, the probe's turn into each
+  placed frame taken from U2). Dual carries its slopes along the probe's two directions,
+  the probe passed explicitly and turned back at each placement (ADR-0044 item 9); it
+  compares by value, then those slopes, and `absolute`, `hypotenuse` and `square_root`
+  are one-sided at zero; a polygon's distance at zero is its offset's length. Three tests
+  check it, at 20 tied points against differences along the probe, and 13 breaks fail
+  them. M1's dump keeps its bits at h 1 and 0.33, its time unchanged. Q29a's bed names
+  other faces at ties, and 3 runs of `flush` and 3 of `m3` refused as `NoNormal` give
+  Hermite data, with the SDF's signs already wrong there (the owner accepting, until U2).
+  Untested: a tie on a field taken from a mesh, which no fixture makes exactly. Next, U2
+  to U4, each planned and approved: a sample's sign, a crossing's face and normal, the bed
+  made tests.
 - **Next**, set by the owner (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
   basics are kept, and it goes ahead of the owner's other projects. The order: the review
@@ -149,11 +146,12 @@ History is in git.
     one lids a flush cut, and a shell, an opening and a closing differ from the same solid
     made whole (`spikes/q29a-tie-bed`). ADR-0032 measured no union whose operands met. Q30.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
+  - U1: Q29d's digest change was the patch's polygon path, not the order, which keeps M1's bits.
   - Q29d: its first full run set two sizes four times apart in voxels, not ten, and
     compared profiles whose frames' names differed by the build's crate hash; both mended
     and run again, the sizes changed with the owner to confirm. Its reference, a Python
     script, broke L4 at the commit; ported to `src/reference.rs` and run again whole.
-- **Units since the last retrospective**: 1 (at most 5)
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 

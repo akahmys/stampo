@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use stampino_param::{Curve, Graph, Kind, Law, Node, NodeId, Profile, Shape, Thickening};
 
 use crate::error::EvalError;
-use crate::scalar::Dual;
+use crate::scalar::{Dual, Probe};
 use crate::surface::Ruled;
 use crate::vector::{dot, sub};
 use crate::{Scalar, curve, law, path, scroll, sdf, tpms};
@@ -205,11 +205,11 @@ impl Profiled<'_> {
     /// at its nearest point, the distance's gradient where that point is smooth; the
     /// derivative through the moving point, which the search finds only within its
     /// tolerance, points nowhere at a crossing (ADR-0020).
-    fn dual(&self, p: [f64; 3]) -> Result<Dual, EvalError> {
+    fn dual(&self, p: [f64; 3], probe: &Probe) -> Result<Dual, EvalError> {
         let foot = self.off_axis_foot(self.plane(p))?;
-        let d = Dual { value: foot.distance, gradient: self.lift(foot.normal, p) };
+        let d = Dual::new(foot.distance, self.lift(foot.normal, p), probe);
         Ok(self.z.map_or(d, |[lo, hi]| {
-            let z = Dual::variable(p[2], 2);
+            let z = Dual::variable(p[2], 2, probe);
             sdf::extruded(d, z, Dual::from_f64(lo), Dual::from_f64(hi))
         }))
     }
@@ -293,19 +293,18 @@ impl ShapeField<'_> {
         }
     }
 
-    /// The field at `p` and its gradient, in the shape's frame; NaN for a field found
-    /// numerically, so that it is never taken for one.
-    pub(crate) fn dual(&self, p: [f64; 3]) -> Result<Dual, EvalError> {
+    /// The field at `p`, its gradient and its slopes along `probe`, in the shape's frame;
+    /// NaN for a field found numerically, so that it is never taken for one.
+    pub(crate) fn dual(&self, p: [f64; 3], probe: &Probe) -> Result<Dual, EvalError> {
         Ok(match self {
             Self::Closed(closed) => {
                 let [x, y, z] = p;
-                closed.at([Dual::variable(x, 0), Dual::variable(y, 1), Dual::variable(z, 2)])
+                let v = |value, axis| Dual::variable(value, axis, probe);
+                closed.at([v(x, 0), v(y, 1), v(z, 2)])
             }
-            Self::Profiled(profiled) => profiled.dual(p)?,
-            Self::Sheet(sheet) => sheet.dual(p),
-            Self::Thickened(_) | Self::Scrolled(_) => {
-                Dual { value: self.at(p)?, gradient: [f64::NAN; 3] }
-            }
+            Self::Profiled(profiled) => profiled.dual(p, probe)?,
+            Self::Sheet(sheet) => sheet.dual(p, probe),
+            Self::Thickened(_) | Self::Scrolled(_) => Dual::new(self.at(p)?, [f64::NAN; 3], probe),
         })
     }
 

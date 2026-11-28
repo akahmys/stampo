@@ -254,6 +254,13 @@ impl Placement {
         self.general.map_or(v, |g| times(&g.q, v))
     }
 
+    /// A direction turned back, `direction`'s transpose: a probe's in the unplaced shape,
+    /// along which a gradient there has the slope its turn has along the probe placed.
+    pub(crate) fn back(self, v: [f64; 3]) -> [f64; 3] {
+        let v = self.general.map_or(v, |g| times_transposed(&g.q, v));
+        self.rotation.invert(v)
+    }
+
     /// A box holding `bounds`, the shape's box grown by `band`, placed: turned as before
     /// where there is no general part; else the shape's box, the band taken off, placed,
     /// and grown by the band again, so that a scale under one keeps it.

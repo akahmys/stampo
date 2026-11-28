@@ -28,7 +28,7 @@ use crate::layers::{self, Edit, LEAF_EDGE, Layers, Tag, apply, region_origin, sa
 use crate::mesh::grid_mesh;
 use crate::offset::Nearest;
 use crate::raster::Bounds;
-use crate::scalar::Dual;
+use crate::scalar::{Dual, Probe};
 use crate::settings::Settings;
 use crate::transform::Rotation;
 use crate::vector::{SQRT_3, sub, unit};
@@ -166,13 +166,13 @@ impl SheetField {
     /// distance to the surface f = 0 less T/2: the unit direction from the surface's point
     /// nearest `p` to `p` (ADR-0020). That point is found from the mesh's nearest point;
     /// NaN where it is not found, or `p` lies on the surface.
-    pub(crate) fn dual(&self, p: [f64; 3]) -> Dual {
+    pub(crate) fn dual(&self, p: [f64; 3], probe: &Probe) -> Dual {
         let (d, foot) = self.nearest.nearest(p, self.reach);
         let value = d - 0.5 * self.sheet.thickness;
         let local = self.rotation.invert(p);
         let found = foot.and_then(|q| self.sheet.foot(local, self.rotation.invert(q)));
         let gradient = found.map_or([f64::NAN; 3], |x| self.rotation.apply(unit(sub(local, x))));
-        Dual { value, gradient }
+        Dual::new(value, gradient, probe)
     }
 
     /// The face deciding at `p`: the side of the surface it lies on, `side +` where f ≥ 0,

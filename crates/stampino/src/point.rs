@@ -24,7 +24,7 @@ use crate::bounds::shape_bounds;
 use crate::csg::{self, Hard};
 use crate::error::EvalError;
 use crate::reach::{Held, Kind, Reaches, Walk};
-use crate::scalar::{Dual, Scalar};
+use crate::scalar::{Dual, Probe, Scalar, probe};
 use crate::settings::Settings;
 use crate::shell::Hollow;
 use crate::tpms::SheetField;
@@ -252,7 +252,7 @@ impl<'g> Pointwise<'g> {
         place: usize,
         p: [f64; 3],
     ) -> Result<Dual, EvalError> {
-        Ok(self.reached(walk, p, place, &Duals(p))?.0)
+        Ok(self.reached(walk, p, place, &Duals(p, probe()))?.0)
     }
 
     /// The field at `p` with its gradient, of the term the joins chose, and the shape whose
@@ -263,7 +263,7 @@ impl<'g> Pointwise<'g> {
         walk: &mut Walk,
         p: [f64; 3],
     ) -> Result<(Dual, Decider<'_, 'g>), EvalError> {
-        let (value, place) = self.join(walk, p, &Duals(p))?;
+        let (value, place) = self.join(walk, p, &Duals(p, probe()))?;
         let decider = match self.steps.get(place) {
             Some((node, Step::Shape(field, placement, path))) => {
                 let by = Decided::Shape(field, **placement);
@@ -460,7 +460,7 @@ impl<'g> Pointwise<'g> {
         let n = self.steps.len();
         let missing = GraphError::UnknownNode(self.root);
         let plain = self.every(&Plain(p), n)?.last().copied().ok_or(missing.clone())?;
-        let dual = self.every(&Duals(p), n)?.last().copied().ok_or(missing)?;
+        let dual = self.every(&Duals(p, probe()), n)?.last().copied().ok_or(missing)?;
         Ok((plain, dual))
     }
 }
@@ -495,18 +495,19 @@ impl<'g> Terms<'g, f64> for Plain {
     }
 }
 
-/// The terms of the field's value at a point with its gradient.
-struct Duals([f64; 3]);
+/// The terms of the field's value at a point with its gradient and its slopes along a
+/// probe, in the world's frame.
+struct Duals([f64; 3], Probe);
 
 impl<'g> Terms<'g, Dual> for Duals {
     fn shape(&self, field: &ShapeField<'g>, placement: Placement) -> Result<Dual, EvalError> {
-        dual_at(field, placement, self.0)
+        dual_at(field, placement, self.0, &self.1)
     }
     fn blend(&self, operation: BlendOperation, a: Dual, b: Dual, r: f64) -> Dual {
         csg::blended(operation, a, b, r)
     }
     fn wall(&self, _: usize, hollow: &Hollow, solid: Dual) -> Result<(Dual, bool), EvalError> {
-        hollow.dual(solid, self.0)
+        hollow.dual(solid, self.0, &self.1)
     }
 }
 
@@ -543,11 +544,17 @@ fn value_at(field: &ShapeField<'_>, placement: Placement, p: [f64; 3]) -> Result
 }
 
 /// `field` placed by `placement` at `p`, with its gradient: ∇(s · φ ∘ G⁻¹) = Q ∇φ,
-/// G = s · Q · (·) + t.
-fn dual_at(field: &ShapeField<'_>, placement: Placement, p: [f64; 3]) -> Result<Dual, EvalError> {
-    let local = field.dual(placement.invert(p))?;
+/// G = s · Q · (·) + t; and its slopes along `probe`, evaluated along the probe turned
+/// back, Qᵀ d, the slope ∇φ · Qᵀ d being s · φ ∘ G⁻¹'s along d (ADR-0044 item 3).
+fn dual_at(
+    field: &ShapeField<'_>,
+    placement: Placement,
+    p: [f64; 3],
+    probe: &Probe,
+) -> Result<Dual, EvalError> {
+    let local = field.dual(placement.invert(p), &probe.map(|d| placement.back(d)))?;
     let value = placement.scale() * local.value;
-    Ok(Dual { value, gradient: placement.direction(local.gradient) })
+    Ok(Dual { value, gradient: placement.direction(local.gradient), slopes: local.slopes })
 }
 
 /// Each step's kind, as its reach is found from its parts', a shape's with its box grown by
@@ -748,7 +755,8 @@ mod tests {
             let p = [0, 1, 2].map(|a| lo[a] + step * (f64::from(i[a]) + 0.0113));
             let ((value, place), (dual, dual_place)) = field.everywhere(p)?;
             let (got, by) = field.join(&mut walk, p, &Plain(p))?;
-            let (got_dual, dual_by) = field.join(&mut walk, p, &Duals(p))?;
+            let (got_dual, dual_by) =
+                field.join(&mut walk, p, &Duals(p, crate::scalar::probe()))?;
             counts[2] += usize::from(walk.order.len() < field.steps.len());
             if value.abs() < wide {
                 assert_eq!((got.to_bits(), by), (value.to_bits(), place), "{p:?}: {got}, {value}");
@@ -1126,6 +1134,111 @@ mod tests {
             assert!(compared > 20_000, "{compared} points compared");
         }
         Ok(())
+    }
+
+    /// The field's gradient at `p`, as the field has it along the probe: its central
+    /// differences of step 10⁻⁹ at `p` moved 10⁻⁶ along the probe's first direction, where
+    /// one term decides on both sides; none where the one-sided differences there disagree.
+    fn along_the_probe(
+        field: &Pointwise<'_>,
+        walk: &mut Walk,
+        p: [f64; 3],
+    ) -> Result<Option<[f64; 3]>, BoxError> {
+        let (d, e) = (crate::scalar::probe()[0], 1e-9);
+        let q = [0, 1, 2].map(|a| p[a] + 1e-6 * d[a]);
+        let mut central = [0.0; 3];
+        for (axis, c) in central.iter_mut().enumerate() {
+            let mut moved = |by: f64| {
+                let mut r = q;
+                if let Some(x) = r.get_mut(axis) {
+                    *x += by;
+                }
+                field.phi(walk, r)
+            };
+            let (ahead, here, behind) = (moved(e)?, moved(0.0)?, moved(-e)?);
+            if ((ahead - here) - (here - behind)).abs() > 0.1 * e {
+                return Ok(None);
+            }
+            *c = (ahead - behind) / (2.0 * e);
+        }
+        Ok(Some(central))
+    }
+
+    /// Where terms tie or a distance is zero, on a box's faces, edges and corners, a
+    /// cylinder's rim, two boxes' shared face and a pattern's turned copy, the gradient is
+    /// the one-sided derivative along the probe (ADR-0044 items 2 and 3): the field's
+    /// differences there, and its value the field's, bit for bit. Each point is asserted on
+    /// the tie: its value exactly zero, or, on the turned copy, its point turned back
+    /// exactly the copy's.
+    #[test]
+    fn ties_take_the_derivative_along_the_probe() -> Result<(), BoxError> {
+        let settings = Settings::new(0.5, Settings::DEFAULT_BAND)?;
+        let mut graph = Graph::new(Unit::Millimetre);
+        let block =
+            graph.add(Node::Extrusion(Extrusion::new(square([2.0, 1.0], 2.5), 1.0, 3.0)))?;
+        let next = graph.add(Node::Extrusion(Extrusion::new(square([7.0, 1.0], 2.5), 1.0, 3.0)))?;
+        let pair = graph.add(Node::Union(Union::new(vec![block, next])))?;
+        let cylinder = graph.add(Node::Cylinder(Cylinder::new(3.0, 0.0, 4.0)))?;
+        let pattern = graph.add(Node::CircularPattern(CircularPattern::new(block, 3)))?;
+        let circle = graph.add(Node::Curve(Curve::circle([1.0, 0.5], 2.0)))?;
+        let disc = graph.add(Node::Extrusion(Extrusion::of(Profile::Curve(circle), 0.0, 2.0)))?;
+        // The block's faces, edges and corners, each on x = 4.5, y = 3.5 or z = 3.
+        let on_block = [
+            [4.5, 1.0, 2.0],
+            [4.5, 3.5, 2.0],
+            [4.5, 1.0, 3.0],
+            [2.0, 3.5, 3.0],
+            [4.5, 3.5, 3.0],
+            [3.0, 2.0, 3.0],
+        ];
+        let rim = [[3.0, 0.0, 4.0], [0.0, -3.0, 0.0], [-3.0, 0.0, 2.0]];
+        let shared = [[4.5, 1.0, 2.0], [4.5, -1.5, 2.0], [4.5, 1.0, 3.0]];
+        let mut compared = 0;
+        for (root, points, turned) in [
+            (block, &on_block[..], false),
+            (pair, &shared[..], false),
+            (cylinder, &rim[..], false),
+            (pattern, &on_block[..], true),
+            (disc, &[[1.0, 0.5, 2.0], [1.0, -0.5, 0.0]][..], false),
+        ] {
+            let field = Pointwise::new(&graph, root, &settings, Sheets::new())?;
+            compared += on_the_tie(&field, points, turned)?;
+        }
+        assert_eq!(compared, 20);
+        Ok(())
+    }
+
+    /// At each of `points`, the field's gradient as `along_the_probe` has it, and its
+    /// value the field's, bit for bit: each point asserted on its tie, the field exactly
+    /// zero there, or, `turned`, the point turned by the field's third step's placement and
+    /// asserted to turn back to it exactly. The points compared, counted.
+    fn on_the_tie(
+        field: &Pointwise<'_>,
+        points: &[[f64; 3]],
+        turned: bool,
+    ) -> Result<usize, BoxError> {
+        let mut walk = Walk::default();
+        for &local in points {
+            let p = if turned {
+                let Some((_, super::Step::Shape(_, placement, _))) = field.steps.get(2) else {
+                    return Err("no third copy".into());
+                };
+                let p = placement.direction(local);
+                let back = placement.invert(p).map(f64::to_bits);
+                assert_eq!(back, local.map(f64::to_bits), "{local:?} turned is not on the tie");
+                p
+            } else {
+                let zero = field.phi(&mut walk, local)?.abs().to_bits();
+                assert_eq!(zero, 0, "{local:?} is not on the tie");
+                local
+            };
+            let got = field.decided(&mut walk, p)?.0;
+            assert_eq!(got.value.to_bits(), field.phi(&mut walk, p)?.to_bits(), "{p:?}");
+            let want = along_the_probe(field, &mut walk, p)?.ok_or("not smooth")?;
+            let close = got.gradient.iter().zip(want).all(|(g, w)| (g - w).abs() < DIFFERENCES);
+            assert!(close, "{p:?}: {:?} against {want:?}", got.gradient);
+        }
+        Ok(points.len())
     }
 
     /// Worked out by hand: on a cylinder's side the gradient is (x, y, 0)/ρ; outside the

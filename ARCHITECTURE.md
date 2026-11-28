@@ -305,8 +305,9 @@ so that its hash is stable (ADR-0014). The serialized graph is input stampino di
 ### 4.5 Differentiability
 
 Evaluators are generic over the scalar type (`T: Scalar`, stampino's own trait, holding only
-the operations evaluators use); the dual number they are given takes ∂/∂x, ∂/∂y and ∂/∂z
-alone. The shape sensitivity ∂φ/∂p with respect to a design parameter is M8's
+the operations evaluators use); the dual number they are given takes ∂/∂x, ∂/∂y and ∂/∂z,
+and the slopes along the probe's two directions, turned into each placed shape's frame and
+passed to its field, by which it compares on a tie of values (ADR-0044 items 2, 3 and 9). The shape sensitivity ∂φ/∂p with respect to a design parameter is M8's
 (ROADMAP.md §2, ADR-0015).
 
 ### 4.6 Scripts
@@ -391,7 +392,8 @@ from the shapes exactly, for every shape and join.
   steps `EvalError::NotConverged`; its fraction, normal and group are taken at the
   bracket's middle.
 - The normal is the gradient of the term the joins chose, by a dual number implementing
-  `Scalar`. Where that is not of unit length within brodo's 10⁻⁶, or points against the
+  `Scalar`; on a tie of values, the term whose slope along the probe decides, so the
+  one-sided gradient there (ADR-0044 item 2). Where that is not of unit length within brodo's 10⁻⁶, or points against the
   edge's change of sign, as within rounding of a polygon's surface, it is the deciding
   face's own outward normal, at a polygon's vertex the sum of its two edges' made a unit;
   where neither points the right way, `EvalError::NoNormal`. A closed curve's distance

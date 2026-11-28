@@ -20,6 +20,9 @@ lib stampino point::tests::reaches_leave_out_only_steps_beyond_the_band
 lib stampino point::tests::shapes_in_closed_form_match_the_grid
 lib stampino point::tests::sheets_match_the_grid
 lib stampino point::tests::shells_match_the_grid
+lib stampino point::tests::ties_take_the_derivative_along_the_probe
+lib stampino scalar::tests::slopes_are_the_gradient_along_the_probe
+lib stampino scalar::tests::ties_and_kinks_take_the_slope_along_the_probe
 lib stampino sdf::tests::a_profile_on_the_axis_alone_is_empty
 lib stampino sdf::tests::distances_worked_out_by_hand
 lib stampino sdf::tests::square_distances_worked_out_by_hand

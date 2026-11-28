@@ -36,7 +36,7 @@ order alone, normals under 1e-05 degrees apart, and its time is a fixed share ab
 
 ## Decision
 
-The human decided (2026-11-27, items 1 to 4 and 6; 2026-11-28, items 7 and 8 and item 6
+The human decided (2026-11-27, items 1 to 4 and 6; 2026-11-28, items 7 to 9 and item 6
 rewritten), item 5 by Q29c's rule, set before measuring and approved with its plan,
 accepting this record:
 
@@ -61,6 +61,10 @@ accepting this record:
    `HEAD`'s tolerance.
 7. **The curve's search is kept** as it is at `HEAD`.
 8. **3lx's cost is accepted**, a fixed share above `HEAD`'s; reducing it is later work.
+9. **Dual carries its slopes along the probe's two directions**, the probe passed to each
+   field as an argument and turned at each placement, no state held per thread; a
+   polygon's distance is the root of its least square, or where that is zero, of the same
+   zero, its offset's length, which keeps a slope.
 
 ## Consequences
 

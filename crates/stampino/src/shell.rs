@@ -19,7 +19,7 @@ use crate::error::EvalError;
 use crate::layers::{Edit, Fate, LEAF_EDGE, LEAF_VOXELS, Layers, Tag, fate, sampled, to_f32};
 use crate::mesh::{grid_mesh, world};
 use crate::offset::{Nearest, grown};
-use crate::scalar::{Dual, Scalar};
+use crate::scalar::{Dual, Probe, Scalar};
 use crate::settings::Settings;
 
 /// `solid` hollowed to a wall `thickness` thick, in world units. Where the inner surface
@@ -160,7 +160,12 @@ impl Hollow {
     /// surface being the solid's; the inner surface's, −d − t, its gradient the direction
     /// from the mesh's nearest point, on its [`Side::Inner`]. [`Hollow::wall`] gives the
     /// value crossings are found by.
-    pub(crate) fn dual(&self, solid: Dual, p: [f64; 3]) -> Result<(Dual, bool), EvalError> {
+    pub(crate) fn dual(
+        &self,
+        solid: Dual,
+        p: [f64; 3],
+        probe: &Probe,
+    ) -> Result<(Dual, bool), EvalError> {
         let Side::Inner(distance, foot) = self.side(solid.value, p) else {
             return Ok((solid, false));
         };
@@ -169,7 +174,7 @@ impl Hollow {
             return Ok((Dual::from_f64(value), true));
         };
         let away = [0, 1, 2].map(|k| (p[k] - q[k]) / distance);
-        Ok((Dual { value, gradient: away }, true))
+        Ok((Dual::new(value, away, probe), true))
     }
 }
 

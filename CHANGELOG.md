@@ -6,6 +6,12 @@ they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
 ## Unreleased
 
+Where a sample's value ties between a node's terms, the face named and the normal are the
+term's whose slope along a fixed direction decides (ADR-0044 item 2), where they were the
+first term's: a named mesh's faces and Hermite data change there. Hermite data refused as
+`EvalError::NoNormal` at such a tie is given; its sign is wrong where the SDF's is, until a
+sample's sign is decided too (ADR-0044 item 1). Every other output keeps its bits.
+
 A curve's and a law's points cost less to evaluate, every output keeping its bits: no
 allocation in de Boor's algorithm, and no error made where none is returned. Hermite data
 of a revolved shape's ruled surfaces is the most helped: M1's impeller's at a voxel of

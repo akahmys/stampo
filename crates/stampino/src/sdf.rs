@@ -48,12 +48,14 @@ fn polygon_to<T: Scalar>(
 ) -> T {
     let [x, y] = p;
     let (zero, one) = (T::zero(), T::from_f64(1.0));
-    let mut nearest = T::from_f64(f64::INFINITY);
+    let infinite = T::from_f64(f64::INFINITY);
+    // The nearest edge's offset from p and its square, the first of the least.
+    let mut nearest: Option<(T, T, T)> = None;
     let mut inside = false;
     // The edges from the last vertex round to it, each vertex converted once: their order
     // changes neither the least squared distance nor the parity of the crossings.
     let Some(mut a) = profile.last() else {
-        return nearest;
+        return infinite;
     };
     let (mut ax, mut ay) = (T::from_f64(a[0]), T::from_f64(a[1]));
     for b in profile {
@@ -63,7 +65,16 @@ fn polygon_to<T: Scalar>(
             // The nearest point of the edge: the projection, clamped to the edge's ends.
             let t = ((wx * ex + wy * ey) / (ex * ex + ey * ey)).larger(zero).smaller(one);
             let (dx, dy) = (wx - ex * t, wy - ey * t);
-            nearest = nearest.smaller(dx * dx + dy * dy);
+            let squared = dx * dx + dy * dy;
+            // Where both squares are zero, their slopes are too: the offsets' lengths, whose
+            // slopes are not, decide (ADR-0044 item 2).
+            let nearer = |(ox, oy, least): (T, T, T)| {
+                squared < least
+                    || (squared <= zero && least <= zero && dx.hypotenuse(dy) < ox.hypotenuse(oy))
+            };
+            if nearest.is_none_or(nearer) {
+                nearest = Some((dx, dy, squared));
+            }
         }
         // A ray from p towards +x crosses the edge: once per crossing, the even-odd rule.
         if (ay > y) != (by > y) && x < ax + (y - ay) * ex / ey {
@@ -71,7 +82,12 @@ fn polygon_to<T: Scalar>(
         }
         (a, ax, ay) = (b, bx, by);
     }
-    let distance = nearest.square_root();
+    // The least square's root, for every scalar the same value; where it is zero, the
+    // offset's length, the same zero, so that a dual number keeps a slope there, which the
+    // square's root has not (ADR-0044 item 2).
+    let distance = nearest.map_or(infinite, |(dx, dy, squared)| {
+        if squared > zero { squared.square_root() } else { dx.hypotenuse(dy) }
+    });
     if inside { -distance } else { distance }
 }
 
