@@ -59,7 +59,7 @@ pub mod vector;
 
 pub use error::EvalError;
 pub use instance::{MAX_PLACEMENTS, Placements};
-pub use mass::{MassProperties, mass_properties};
+pub use mass::{MassProperties, mass_properties, surface_area};
 pub use mesh::{Mesh, surface_nets};
 pub use named::{FaceNames, NamedMesh, faces_at, named_mesh};
 pub use point::MAX_PATH;

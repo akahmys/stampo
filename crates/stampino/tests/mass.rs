@@ -7,9 +7,13 @@
 pub mod common;
 
 use stampino::mass::{Estimated, Matrix3, estimated};
-use stampino::{EvalError, MassProperties, Unit, evaluate, mass_properties};
+use stampino::{
+    EvalError, MassProperties, Settings, Unit, evaluate, mass_properties, surface_area,
+};
 use stampino_param::primitives::{cuboid, sphere, torus};
-use stampino_param::{Cylinder, Graph, Intersection, Node, NodeId, Revolution, Transform, Union};
+use stampino_param::{
+    Cylinder, Graph, Intersection, Node, NodeId, Revolution, Shell, Transform, Union,
+};
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
@@ -448,5 +452,89 @@ fn a_solid_holding_nothing_is_refused() -> Result<(), BoxError> {
     let root = g.add(Node::Intersection(Intersection::new(a, b)))?;
     let sdf = evaluate(&g, root, &common::settings(0.1)?)?;
     assert!(matches!(mass_properties(&sdf), Err(EvalError::NoVolume)));
+    Ok(())
+}
+
+/// Closed-form surface area for each of the eight non-plate Q22 fixtures (TESTING.md T8).
+fn closed_form_area(name: &str) -> f64 {
+    match name {
+        "cylinder" => 6.0 * PI,
+        "sphere" => 4.0 * PI,
+        "torus" => 4.0 * PI * PI * 1.5 * 0.5,
+        "hollow cylinder" => 2.0 * PI * (1.0 - 0.25) + 2.0 * PI * 2.0 * (0.5 + 1.0),
+        "boss" => 120.0 + 9.0 * PI,
+        "L" => 56.0,
+        "box" | "box turned" => 2.0 * (0.8 + 0.6 * 0.8 + 0.6),
+        other => panic!("unexpected fixture {other}"),
+    }
+}
+
+/// ADR-0047's surface-area bound (1 % at 1/50) across all eight non-plate Q22 references
+/// placed off the lattice (`spikes/q22b-area`, 2026-11-30).
+#[test]
+fn surface_area_matches_closed_forms() -> Result<(), BoxError> {
+    for f in fixtures().into_iter().filter(|f| f.plate.is_none()) {
+        let (g, root, _, h) = graph(&f)?;
+        let settings = common::settings(h)?.with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;
+        let sdf = evaluate(&g, root, &settings)?;
+        let got = surface_area(&sdf)?;
+        let want = closed_form_area(&f.name);
+        let rel = (got - want).abs() / want;
+        assert!(rel <= 0.01, "{}: surface_area got {got:.6}, want {want:.6}, rel {rel:e}", f.name);
+    }
+    Ok(())
+}
+
+/// Thin plates of thickness `t/h = 2` (axis-aligned and turned) stay within 1 % of their
+/// closed-form area (`spikes/q22b-area`, 2026-11-30).
+#[test]
+fn surface_area_holds_on_thin_plates() -> Result<(), BoxError> {
+    for f in fixtures().into_iter().filter(|f| f.plate.is_some_and(|k| (k - 2.0).abs() < 1e-12)) {
+        let (g, root, _, h) = graph(&f)?;
+        let t = 2.0 / ACROSS;
+        let want = 2.0 * (1.0 + 2.0 * t);
+        let settings = common::settings(h)?.with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;
+        let sdf = evaluate(&g, root, &settings)?;
+        let got = surface_area(&sdf)?;
+        let rel = (got - want).abs() / want;
+        assert!(rel <= 0.01, "{}: surface_area got {got:.6}, want {want:.6}, rel {rel:e}", f.name);
+    }
+    Ok(())
+}
+
+/// An `SdfOnly` hollowed cube (`Node::Shell` of a 2 × 2 × 2 box, wall 0.25) has closed-form
+/// area `6 · 2² + 6 · 1.5² = 37.5`; `surface_area` matches within 1 % at `1/50`.
+#[test]
+fn surface_area_of_a_shell() -> Result<(), BoxError> {
+    let mut g = Graph::new(Unit::Millimetre);
+    let outer = cuboid(&mut g, [2.0, 2.0, 2.0])?;
+    let root = g.add(Node::Shell(Shell::new(outer, 0.25)))?;
+    let h = 2.0 / ACROSS;
+    let m = OFF.map(|o| o * h);
+    let root = g.add(Node::Transform(Transform::new(root).moved(m)))?;
+    let settings = common::settings(h)?.with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;
+    let sdf = evaluate(&g, root, &settings)?;
+    let got = surface_area(&sdf)?;
+    let want = 6.0 * 4.0 + 6.0 * 2.25;
+    let rel = (got - want).abs() / want;
+    assert!(rel <= 0.01, "shell surface_area got {got:.6}, want {want:.6}, rel {rel:e}");
+    Ok(())
+}
+
+/// `surface_area` refuses an SDF evaluated without Hermite data (`EvalError::NoHermite`) and
+/// an empty solid (`EvalError::NoVolume`).
+#[test]
+fn surface_area_refuses_missing_hermite_and_empty_solid() -> Result<(), BoxError> {
+    let mut g = Graph::new(Unit::Millimetre);
+    let box_node = cuboid(&mut g, [1.0, 1.0, 1.0])?;
+    let no_hermite = evaluate(&g, box_node, &common::settings(0.1)?)?;
+    assert!(matches!(surface_area(&no_hermite), Err(EvalError::NoHermite)));
+
+    let a = g.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 1.0)))?;
+    let b = g.add(Node::Cylinder(Cylinder::new(1.0, 5.0, 6.0)))?;
+    let empty_root = g.add(Node::Intersection(Intersection::new(a, b)))?;
+    let with_hermite = common::settings(0.1)?.with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;
+    let empty = evaluate(&g, empty_root, &with_hermite)?;
+    assert!(matches!(surface_area(&empty), Err(EvalError::NoVolume)));
     Ok(())
 }

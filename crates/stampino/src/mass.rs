@@ -25,6 +25,7 @@
 //! the estimate can then fall under the error.
 
 use crate::error::EvalError;
+use crate::qef::dc_mesh;
 use crate::{Sdf, Settings, evaluate};
 use stampino_param::{Graph, Node, NodeId, Transform};
 
@@ -127,6 +128,45 @@ pub fn mass_properties(sdf: &Sdf) -> Result<MassProperties, EvalError> {
         return Err(EvalError::NoVolume);
     }
     Ok(to_world(&sums, &a, &linear, det))
+}
+
+/// The surface area of the solid `sdf` holds, in the SDF's unit squared, from its
+/// Hermite-derived QEF Dual Contouring mesh (ARCHITECTURE.md §5.1, ADR-0045, ADR-0047).
+///
+/// Measured on closed forms (`spikes/q22b-area`, 2026-11-30), the relative error at a voxel
+/// of 1/50 of the largest dimension is within 1 % across all eight non-plate references
+/// (worst 2.32·10⁻³ on a torus, O(h²) on smooth curved surfaces, 1.08·10⁻¹³ on an
+/// axis-aligned box, 3.49·10⁻⁴ on a rotated box) and within 1 % on thin plates from t/h = 2
+/// (4.29·10⁻⁴).
+///
+/// # Errors
+///
+/// [`EvalError::NoHermite`] if `sdf` was evaluated without [`Settings::with_hermite`],
+/// [`EvalError::NoVolume`] if the QEF mesh has no triangles, [`EvalError::MeshTooLarge`] if
+/// the mesh overflows `u32` vertex indices or `i32` cell coordinates, and brodo's errors from
+/// reading the Hermite grid.
+pub fn surface_area(sdf: &Sdf) -> Result<f64, EvalError> {
+    let hermite = sdf.hermite.as_ref().ok_or(EvalError::NoHermite)?;
+    let a = sdf.meta.transform;
+    let linear: Matrix3 = [0, 1, 2].map(|i| [a[i][0], a[i][1], a[i][2]]);
+    let h = determinant(&linear).abs().cbrt();
+    let mesh = dc_mesh(hermite, h)?;
+    if mesh.triangles.is_empty() {
+        return Err(EvalError::NoVolume);
+    }
+    let mut area = 0.0;
+    for tri in &mesh.triangles {
+        let [p, q, r] = tri.map(|i| mesh.vertices[i as usize]);
+        let e1 = [q[0] - p[0], q[1] - p[1], q[2] - p[2]];
+        let e2 = [r[0] - p[0], r[1] - p[1], r[2] - p[2]];
+        let n = [
+            e1[1] * e2[2] - e1[2] * e2[1],
+            e1[2] * e2[0] - e1[0] * e2[2],
+            e1[0] * e2[1] - e1[1] * e2[0],
+        ];
+        area += 0.5 * (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt();
+    }
+    Ok(area)
 }
 
 /// The moments in voxel coordinates carried to the world by x = A u + t.

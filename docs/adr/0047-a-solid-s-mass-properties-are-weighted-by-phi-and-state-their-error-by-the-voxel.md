@@ -1,7 +1,7 @@
 # ADR-0047: A solid's mass properties are weighted by φ, and state their error by the voxel
 
 - **Status**: Accepted
-- **Date**: 2026-11-29, rewritten 2026-11-29 (the estimate)
+- **Date**: 2026-11-29, rewritten 2026-11-29 (the estimate), rewritten 2026-11-30 (surface area, Q22b)
 
 ## Context
 
@@ -41,10 +41,22 @@ The owner decided (2026-11-29):
 4. **M5's target is rewritten so**: the errors within the bounds the resolution states,
    their constants measured, the estimate at least the error on every reference; the
    figures at 1/50 kept as what shapes without thin walls reach.
-5. **Area waits for a spike of its own** (Q22b): the derivative of the weighted volume by
-   φ's threshold alone, one-sided and two-sided, and arris's area where a B-rep exists.
+5. **Surface area from the SDF is the triangle area sum of the Hermite-QEF Dual Contouring
+   mesh (`qef::dc_mesh`, ADR-0045)** (`surface_area(&sdf)`, returning `EvalError::NoHermite`
+   when `sdf` lacks Hermite data and `EvalError::NoVolume` when empty). Q22b
+   (`spikes/q22b-area`, 2026-11-30) compared four volume-derivative means along φ's threshold
+   against `qef::dc_mesh` and `arris`'s B-rep area on Q22's eight non-plate references and
+   thin plates: `qef::dc_mesh` was the only SDF means within 1 % at 1/50 across all eight
+   non-plate references (worst `2.321014e-3` on the torus, order ~2 on smooth curved
+   surfaces, `1.075971e-13` on the axis-aligned box, `3.487956e-4` on the turned box), and
+   stayed within 1 % on thin plates from `t/h = 2` (`4.2936e-4`). All four volume-derivative
+   means failed at 1/50 (`3.690509e-2` to `5.622855e-2` worst), with an O(1) bias on touching
+   unions (`boss`, where `min` reaches 0 on the internal shared disk and `V(−ε)` carves a
+   slit along it). Keeping `surface_area(&sdf)` separate from `mass_properties(&sdf)` avoids
+   imposing Hermite evaluation cost on callers that need volume, centroid and inertia alone.
 
-Not taken: a voxel from the thinnest part, and Q22's mesh or plain occupancy.
+Not taken: a voxel from the thinnest part, Q22's `surface_nets` mesh or plain occupancy, and
+Q22b's volume-derivative area means.
 
 ## Consequences
 

@@ -9,13 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Spike Q22b (`spikes/q22b-area`, 2026-11-30): measured five SDF surface-area means
-  and `arris_brep` across Q22's eight non-plate references and thin plates. `qef_mesh`
-  (`qef::dc_mesh` triangle area sum, ADR-0045) is the only SDF means within `0.01` at `1/50`
-  (worst `2.321014e-3` on `torus`, order ~2 on curved solids, `1.075971e-13` on `box`,
-  `3.487956e-4` on `box turned`, and within `0.01` on plates from `t/h = 2`); all four
-  volume-derivative means fail at `1/50` (worst `3.690509e-2` to `5.622855e-2`, with an O(1)
-  bias on touching unions like `boss`). Next: Q22b ADR decision and M5 surface-area unit.
+- **Done**: M5 surface area from the SDF (`stampino::surface_area(&sdf)`, 2026-11-30,
+  ADR-0047 rewritten for Q22b): sums the triangles of the Hermite-QEF Dual Contouring mesh
+  (`qef::dc_mesh`, ADR-0045), refusing an SDF without Hermite data (`EvalError::NoHermite`)
+  or an empty solid (`EvalError::NoVolume`). Verified within 1 % at 1/50 across all eight
+  non-plate Q22 references, thin plates (`t/h = 2`), and an `SdfOnly` `Node::Shell` against
+  closed forms. Next: M5's B-rep mass properties and surface area in `stampino-brep`.
 - **Next**, set by the owner (2026-11-29, after Q30f and ADR-0045's rewrite): Q30's redesign
   units in order (Q30-2 `Node::Shell`, Q30-3 `Node::Offset`/`Opening`/`Closing`, Q30-4
   `thin_walls`), ahead of M5's remaining first half (Q22b surface area) and second half. Offsets, openings, closings and
@@ -157,7 +156,7 @@ History is in git.
     made whole (`spikes/q29a-tie-bed`); the mesh's distance in φ's place parts no seam but
     cuts a box's edges by up to 1.1547 voxels (`spikes/q30-distance`). Q30, ADR-0045.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
@@ -318,10 +317,11 @@ is the first half's plan's to propose.
       measured, the estimate at least the error on every reference; shapes without thin
       walls within 0.5 % for volume and mass, 0.5 % of the size for the centroid and 1 % for
       inertia at a voxel of 1/50 of the largest dimension (ADR-0047)
-- [ ] Spike: surface area, by the weighted volume's derivative along φ's threshold, one-sided
+- [x] Spike: surface area, by the weighted volume's derivative along φ's threshold, one-sided
       and two-sided, and by arris where a B-rep exists, against Q22's references, within 1 %
-      at 1/50 or its order and constant stated (answers Q22b)
-- [ ] Surface area from the SDF, by what Q22b chooses
+      at 1/50 or its order and constant stated (`spikes/q22b-area`, ADR-0047)
+- [x] Surface area from the SDF, by what Q22b chooses (`surface_area(&sdf)`, `qef::dc_mesh`,
+      ADR-0047)
 - [ ] The same from the B-rep by arris's `mass_properties`, where a shape has one, set
       against the SDF's within those bounds
 - [ ] The slope of faces against a given direction (a draft angle, an overhang)
@@ -378,7 +378,6 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q15 | What does a lattice of many struts cost to evaluate, and how are they binned? | struts binned by leaf-sized cells | a spike before M6 |
 | Q16 | Is Dual Contouring with a QEF on stampino's Hermite data closed and free of self-intersection on M1's parts? | a QEF clamped to its cell, measured against `surface_nets` | a spike before M7 |
 | Q17 | How is a smooth join's and a shell's B-rep made: a union's seam filleted by arris, which refuses NURBS pairs and some corners; a B-rep shell agreeing with the SDF's where the solid has a concave edge; and how a graph names an edge? | none yet (ADR-0035) | a spike before their B-rep is planned |
-| Q22b | Which means gives a solid's surface area from its SDF within 1 % at a voxel of 1/50 of its size, sharp edges and unions among the references, or at what order and constant? | the weighted volume's derivative along φ's threshold | a spike before M5's surface area |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 | Q30 | Where operands meet, φ is no distance (a union's inside, a difference's outside): which paths take it for one (an offset under the band, an opening and a closing, a shell, thin walls), and how is a distance found there? | ADR-0045 (rewritten 2026-11-29 after Q30f): φ defines sign, zero set and Hermite data only (Tier 1); Euclidean distance comes from one shared Hermite-QEF surface (`Nearest`, signed by φ, Tier 2, error stated by `h`), serving `Offset`, `Opening`, `Closing`, `Shell` and wall thickness | Q30f (`spikes/q30f-qef-distance`); torus `0.0780h` tuning, quiet timing on `m1`/`m3`, and `Node::Offset` Hermite data settled in the redesign units |
