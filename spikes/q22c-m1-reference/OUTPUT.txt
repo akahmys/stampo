@@ -1,0 +1,41 @@
+## run.sh 4fb045e 2026-11-29
+hub profile (rho, z): [[0.0, -3.0], [40.0, -3.0], [40.0, 0.0], [10.0, 0.0], [10.0, 6.0], [0.0, 6.0]]
+B-rep: 8 solids
+hub by arris: volume 16964.600329385, area 11184.069846780, centroid 0.000000000 -0.000000000 -1.000000000, inertia diagonal 6129875.585684 6129875.585684 12157963.569393, off -1.364242e-12 -8.597567e-12 -6.233957e-12
+hub by Pappus: volume 16964.600329385, area 11184.069846780, centroid 0.000000000 0.000000000 -1.000000000, inertia diagonal 6129875.585684 6129875.585684 12157963.569393, off 0.000000e0 0.000000e0 0.000000e0
+hub arris against Pappus: errors [0.0, 9.979416744677891e-18, 1.5277953882325638e-16, 0.0]
+hub top z 0 from rho 10 to 40, bottom z -3, rim rho 40
+chord 0.05: blade 0: 3040 points, largest |phi| of the uncopied blade 4.754730e-6, least phi -3.443507e-6
+chord 0.05: blade 1: 3040 points, largest |phi| of the uncopied blade 1.920998e1, least phi 8.418044e0
+chord 0.05: blade 2: 3040 points, largest |phi| of the uncopied blade 3.052251e1, least phi 1.816396e1
+chord 0.05: blade 3: 3040 points, largest |phi| of the uncopied blade 4.089582e1, least phi 2.279833e1
+chord 0.05: blade 4: 3040 points, largest |phi| of the uncopied blade 4.858931e1, least phi 2.279847e1
+chord 0.05: blade 5: 3040 points, largest |phi| of the uncopied blade 4.979281e1, least phi 1.816399e1
+chord 0.05: blade 6: 3040 points, largest |phi| of the uncopied blade 3.297515e1, least phi 8.436235e0
+chord 0.05: blades' points below z 0: rho from 11.700144 to 38.499770; lowest z -2.004000; the blade on its definition Some(0), its largest |phi| 4.754730e-6; the least phi of the others' points 8.418044e0
+chord 0.05: premises: foot within the flat top true, above the bottom true, within the rim true, the blades apart true
+chord 0.025: blade 0: 4577 points, largest |phi| of the uncopied blade 4.754730e-6, least phi -3.443507e-6
+chord 0.025: blade 1: 4577 points, largest |phi| of the uncopied blade 1.920998e1, least phi 8.418044e0
+chord 0.025: blade 2: 4577 points, largest |phi| of the uncopied blade 3.052251e1, least phi 1.816396e1
+chord 0.025: blade 3: 4577 points, largest |phi| of the uncopied blade 4.089582e1, least phi 2.279833e1
+chord 0.025: blade 4: 4577 points, largest |phi| of the uncopied blade 4.858931e1, least phi 2.279847e1
+chord 0.025: blade 5: 4577 points, largest |phi| of the uncopied blade 4.979281e1, least phi 1.816399e1
+chord 0.025: blade 6: 4577 points, largest |phi| of the uncopied blade 3.297515e1, least phi 8.436235e0
+chord 0.025: blades' points below z 0: rho from 11.700144 to 38.499770; lowest z -2.004000; the blade on its definition Some(0), its largest |phi| 4.754730e-6; the least phi of the others' points 8.418044e0
+chord 0.025: premises: foot within the flat top true, above the bottom true, within the rim true, the blades apart true
+blade 0: whole volume 593.200148964, less the hub 497.694282806, its foot F 57.444713338 at chord 0.05 and 57.444713338 at 0.025
+blade 1: whole volume 593.200148964, less the hub 497.694282806, its foot F 57.444713338 at chord 0.05 and 57.444713338 at 0.025
+blade 2: whole volume 593.200148964, less the hub 497.694282806, its foot F 57.444713338 at chord 0.05 and 57.444713338 at 0.025
+blade 3: whole volume 593.200148964, less the hub 497.694282806, its foot F 57.444713338 at chord 0.05 and 57.444713338 at 0.025
+blade 4: whole volume 593.200148964, less the hub 497.694282806, its foot F 57.444713338 at chord 0.05 and 57.444713338 at 0.025
+blade 5: whole volume 593.200148964, less the hub 497.694282806, its foot F 57.444713338 at chord 0.05 and 57.444713338 at 0.025
+blade 6: whole volume 593.200148964, less the hub 497.694282806, its foot F 57.444713338 at chord 0.05 and 57.444713338 at 0.025
+M1 by parts: volume 20448.460309024, area 15494.820426717, centroid 0.000000000 -0.000000000 -0.091202698, inertia diagonal 7390948.849038 7390948.849038 14471881.842411, off -2.764864e-10 -3.167752e-11 -5.654869e-11
+M1 fused: volume 20448.460309024, area 15494.669580159, centroid 0.000000000 -0.000000000 -0.091202698, inertia diagonal 7390948.849038 7390948.849038 14471881.842411, off -2.360991e-10 -2.746958e-11 2.908962e-11
+M1 fused against by parts: errors [1.4232773527643084e-15, 1.0561309225967864e-16, 5.112163087345075e-16, 9.735289211810895e-6]
+reference error bounds: d 4.754730e-6, blade area 836.639879, farthest point 39.332302; volume 1.361764e-6, centroid 1.161190e-6 of the size 80, inertia 1.459530e-5; area not bounded by d alone (d times area 1.797133e-6)
+feet: 402.112993368 in all
+M1 at h 1: corrected volume 2.614857e-3, centroid 2.642213e-4, inertia 3.025982e-3; area by mesh 4.505646e-2, by delta 1.068836e-1
+M1 at h 0.5: corrected volume 5.100714e-4, centroid 5.477927e-5, inertia 7.364100e-4; area by mesh 2.049834e-2, by delta 2.840264e-2
+M1 at h 0.25: corrected volume 1.289399e-4, centroid 1.550516e-5, inertia 1.693400e-4; area by mesh 9.314578e-3, by delta 8.174692e-3
+M1 at h 0.125: corrected volume 4.672993e-5, centroid 6.809157e-6, inertia 4.549472e-5; area by mesh 4.393924e-3, by delta 3.654516e-3
