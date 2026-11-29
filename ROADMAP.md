@@ -9,15 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the distance contract's records set against the code (2026-11-30, the owner's
-  plan, ADR-0045): ADR-0045 no longer says Q25's and Q26's workarounds were removed, which
-  ADR-0036 measured kept; it states the QEF paths' time unmeasured, and the two paths not
-  following it yet: a blend, reading φ as a distance (a probe on a copy of `39910a8`, not
-  kept: a difference blended with a union changed sign at 30 voxels at r 0.75 against the
-  same solid made whole), and a TPMS sheet, distanced by `surface_nets`. ARCHITECTURE.md
-  states the blend's limit; Q30 leaves §3, answered by ADR-0045, and Q31, a blend's
-  operands' distances, joins it. Next: Q31's spike, its plan first; then the TPMS sheet's
-  distance measured, its plan first; then M7.
+- **Done**: `Shell`'s documentation in `stampino-param` set to the code (2026-11-30, the
+  owner's word): it no longer calls a union's seams a known limit until Q30's redesign, the
+  wall being the distance to the solid's Hermite-QEF surface (ADR-0036, ADR-0045);
+  `git grep -n "until Q30\|Q30's redesign"` over `crates/*/src` and `crates/*/tests` finds
+  no other. Next: Q31's spike, its plan first; then the TPMS sheet's distance measured, its
+  plan first; then M7.
 - **Next**, set by the owner (2026-11-30, reordered by general shape-kernel priority):
   M5's core measurements first (B-rep mass properties and surface area, closed voids, wall
   thickness field, and M5's second half on `Offset`/`Opening`/`Closing`/`Shell`), then M7
@@ -169,7 +166,7 @@ History is in git.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - ADR-0045 kept saying Q25's and Q26's workarounds were removed after ADR-0036 measured
     them kept, and §3 said the QEF paths' time was settled, which nothing measured.
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 

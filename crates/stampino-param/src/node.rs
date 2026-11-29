@@ -633,11 +633,10 @@ impl Tpms {
 }
 
 /// A solid hollowed to a closed wall `thickness` thick: the solid less its inward offset by
-/// the thickness, the offset's values the distance to the solid's surface as meshed
-/// (ADR-0036). It has no B-rep. Its thickness is checked as its value comes to: finite and
-/// positive. A known limit, until Q30's redesign: inside a union near its seams the solid's
-/// φ is no distance, so that the wall may differ there from the same solid's made whole, and
-/// what is measured of the shell, its mass properties among them, carries that error.
+/// the thickness, the offset's values the distance to the solid's Hermite-QEF surface, so
+/// that a union's seams keep the wall as the same solid made whole does, its error stated by
+/// the voxel (ADR-0036, ADR-0045). It has no B-rep. Its thickness is checked as its value
+/// comes to: finite and positive.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Shell {
     operand: [NodeId; 1],
