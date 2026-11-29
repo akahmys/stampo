@@ -54,6 +54,11 @@ The owner decided (2026-11-29):
    unions (`boss`, where `min` reaches 0 on the internal shared disk and `V(−ε)` carves a
    slit along it). Keeping `surface_area(&sdf)` separate from `mass_properties(&sdf)` avoids
    imposing Hermite evaluation cost on callers that need volume, centroid and inertia alone.
+6. **Where a shape has a B-rep, `Brep::mass_properties` and `Brep::surface_area` integrate
+   over its faces in millimetres by arris's `ops::measure::mass_properties`**, fusing
+   multi-solid B-reps first so overlapping operands are not double-counted and combining any
+   separate bodies by the parallel-axis theorem; they agree with the 1/50 SDF within items
+   3–5's bounds (`crates/stampino-brep/tests/mass.rs`).
 
 Not taken: a voxel from the thinnest part, Q22's `surface_nets` mesh or plain occupancy, and
 Q22b's volume-derivative area means.

@@ -28,6 +28,7 @@ mod fuse;
 mod instance;
 mod intersection;
 mod kernel;
+mod mass;
 mod nurbs;
 mod place;
 mod profile;
@@ -118,6 +119,36 @@ impl Brep {
     /// naming the graph's root.
     pub fn fused(&self) -> Result<Self, BrepError> {
         fuse::fused(self)
+    }
+
+    /// Its mass properties at unit density (volume in mm³, centroid in mm, inertia tensor
+    /// about the centroid in mm⁵), integrated over its faces by arris (ARCHITECTURE.md §6,
+    /// ADR-0047).
+    ///
+    /// A B-rep of several solids is fused first so overlapping operands are not double-counted;
+    /// disjoint lumps are combined by the parallel-axis theorem.
+    ///
+    /// # Errors
+    ///
+    /// [`Brep::fused`]'s when fusing multiple solids, [`BrepError::Kernel`] if arris refuses
+    /// the measurement, and [`BrepError::Eval`] with [`stampino::EvalError::NoVolume`] if the
+    /// B-rep holds no positive volume.
+    pub fn mass_properties(&self) -> Result<stampino::MassProperties, BrepError> {
+        mass::measure(self).map(|(props, _)| props)
+    }
+
+    /// Its surface area in mm², integrated over its faces by arris (ARCHITECTURE.md §6,
+    /// ADR-0047).
+    ///
+    /// A B-rep of several solids is fused first so overlapping operands are not double-counted.
+    ///
+    /// # Errors
+    ///
+    /// [`Brep::fused`]'s when fusing multiple solids, [`BrepError::Kernel`] if arris refuses
+    /// the measurement, and [`BrepError::Eval`] with [`stampino::EvalError::NoVolume`] if the
+    /// B-rep holds no positive volume.
+    pub fn surface_area(&self) -> Result<f64, BrepError> {
+        mass::measure(self).map(|(_, area)| area)
     }
 }
 

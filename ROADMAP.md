@@ -9,13 +9,19 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M5 surface area from the SDF (`stampino::surface_area(&sdf)`, 2026-11-30,
-  ADR-0047 rewritten for Q22b): sums the triangles of the Hermite-QEF Dual Contouring mesh
-  (`qef::dc_mesh`, ADR-0045), refusing an SDF without Hermite data (`EvalError::NoHermite`)
-  or an empty solid (`EvalError::NoVolume`). Verified within 1 % at 1/50 across all eight
-  non-plate Q22 references, thin plates (`t/h = 2`), and an `SdfOnly` `Node::Shell` against
-  closed forms. Next: M5's B-rep mass properties and surface area in `stampino-brep`.
-- **Next**, set by the owner (2026-11-29, after Q30f and ADR-0045's rewrite): Q30's redesign
+- **Done**: M5 B-rep mass properties and surface area (`Brep::mass_properties`,
+  `Brep::surface_area`, 2026-11-30, ADR-0047): integrates over faces in millimetres via
+  arris's `ops::measure::mass_properties`, fusing multi-solid B-reps first and combining
+  disjoint lumps by the parallel-axis theorem. Verified to `1e-12` against closed forms and
+  within ADR-0047's bounds against 1/50 SDF across Q22's eight references, disjoint lumps,
+  and centimetre-unit graphs. Next: M5 closed voids (`brodo::analysis::label`).
+- **Next**, set by the owner (2026-11-30, reordered by general shape-kernel priority):
+  M5's core measurements first (B-rep mass properties and surface area, closed voids, wall
+  thickness field, and M5's second half on `Offset`/`Opening`/`Closing`/`Shell`), then M7
+  (Q16 and public QEF Dual Contouring mesher), then M9 (3D curves, sweeps, lofts, chamfers),
+  then Q17 (blend/shell B-rep spike), then M8 (shape sensitivities by dual numbers), then
+  M5's process-specific DFM measurements (face slope, Q14 visibility), then M6 (Q15 beam
+  lattices). Before it, set by the owner (2026-11-29, after Q30f and ADR-0045's rewrite): Q30's redesign
   units in order (Q30-2 `Node::Shell`, Q30-3 `Node::Offset`/`Opening`/`Closing`, Q30-4
   `thin_walls`), ahead of M5's remaining first half (Q22b surface area) and second half. Offsets, openings, closings and
   shells become operations on the graph, the public API changing as it must; the model's
@@ -156,7 +162,7 @@ History is in git.
     made whole (`spikes/q29a-tie-bed`); the mesh's distance in φ's place parts no seam but
     cuts a box's edges by up to 1.1547 voxels (`spikes/q30-distance`). Q30, ADR-0045.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 
@@ -322,8 +328,9 @@ is the first half's plan's to propose.
       at 1/50 or its order and constant stated (`spikes/q22b-area`, ADR-0047)
 - [x] Surface area from the SDF, by what Q22b chooses (`surface_area(&sdf)`, `qef::dc_mesh`,
       ADR-0047)
-- [ ] The same from the B-rep by arris's `mass_properties`, where a shape has one, set
-      against the SDF's within those bounds
+- [x] The same from the B-rep by arris's `mass_properties`, where a shape has one, set
+      against the SDF's within those bounds (`Brep::mass_properties`, `Brep::surface_area`,
+      ADR-0047)
 - [ ] The slope of faces against a given direction (a draft angle, an overhang)
 - [ ] Whether a region is seen from a given direction (parting, cores; answers Q14)
 - [ ] Closed voids, by brodo's `analysis::label`

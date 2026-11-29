@@ -577,6 +577,13 @@ as of solids crossing one another along faces of fitted surfaces, is `BrepError:
 naming the root, and the B-rep is still written apart by `Brep::step`. A union is not a
 difference's operand.
 
+`Brep::mass_properties` and `Brep::surface_area` integrate volume, centroid, inertia tensor
+about the centroid and surface area over the B-rep's faces in millimetres by arris's
+`ops::measure::mass_properties` (ADR-0047): a B-rep of more than one solid is fused first so
+overlapping operands are not double-counted, and any separate bodies are combined by the
+parallel-axis theorem; a B-rep with no positive volume is refused by
+`BrepError::Eval(EvalError::NoVolume)`.
+
 `stampino-brep` also reads STEP, and is the only crate that reads or writes it (ADR-0018).
 `stampino_brep::read(path, unit, deflection)` runs OpenCASCADE's DRAWEXE, which the user
 installs, found on the `PATH` or named by `Reader::with_program`, as a child process in a
