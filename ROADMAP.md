@@ -312,14 +312,21 @@ is the first half's plan's to propose.
 
 **The first half**
 
-- [ ] Spike: mass properties from the SDF, a closed mesh by the divergence theorem against
+- [x] Spike: mass properties from the SDF, a closed mesh by the divergence theorem against
       voxels' occupancy and a smoothed delta, each against analytic references (a cylinder,
       a sphere, a torus, a hollow cylinder) at voxels of 1/12.5 to 1/100 of the size, its
-      order of convergence measured (answers Q22)
-- [ ] Volume, surface area, centroid and inertia tensor from the SDF, for every shape, the
-      SDF-only ones among them, the density the user's: within 0.5 % for volume and mass,
-      0.5 % of the size for the centroid, and 1 % for inertia and area, at a voxel of 1/50
-      of the largest dimension (the owner, 2026-11-22, a target proposed, not derived)
+      order of convergence measured (`spikes/q22-mass`; M1 against arris,
+      `spikes/q22c-m1-reference`; ADR-0047)
+- [ ] Volume, centroid and inertia tensor from the SDF by occupancy weighted by φ, for
+      every shape, the SDF-only ones among them, the density the user's, each with an
+      estimate of its error: within the error the resolution states, its constants
+      measured, the estimate at least the error on every reference; shapes without thin
+      walls within 0.5 % for volume and mass, 0.5 % of the size for the centroid and 1 % for
+      inertia at a voxel of 1/50 of the largest dimension (ADR-0047)
+- [ ] Spike: surface area, by the weighted volume's derivative along φ's threshold, one-sided
+      and two-sided, and by arris where a B-rep exists, against Q22's references, within 1 %
+      at 1/50 or its order and constant stated (answers Q22b)
+- [ ] Surface area from the SDF, by what Q22b chooses
 - [ ] The same from the B-rep by arris's `mass_properties`, where a shape has one, set
       against the SDF's within those bounds
 - [ ] The slope of faces against a given direction (a draft angle, an overhang)
@@ -376,7 +383,7 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q15 | What does a lattice of many struts cost to evaluate, and how are they binned? | struts binned by leaf-sized cells | a spike before M6 |
 | Q16 | Is Dual Contouring with a QEF on stampino's Hermite data closed and free of self-intersection on M1's parts? | a QEF clamped to its cell, measured against `surface_nets` | a spike before M7 |
 | Q17 | How is a smooth join's and a shell's B-rep made: a union's seam filleted by arris, which refuses NURBS pairs and some corners; a B-rep shell agreeing with the SDF's where the solid has a concave edge; and how a graph names an edge? | none yet (ADR-0035) | a spike before their B-rep is planned |
-| Q22 | Which of a closed mesh by the divergence theorem and voxels' occupancy gives mass properties from the SDF within M5's bounds, and at what order of convergence? | the closed mesh of `surface_nets` | a spike before M5's mass properties |
+| Q22b | Which means gives a solid's surface area from its SDF within 1 % at a voxel of 1/50 of its size, sharp edges and unions among the references, or at what order and constant? | the weighted volume's derivative along φ's threshold | a spike before M5's surface area |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 | Q30 | Where operands meet, φ is no distance (a union's inside, a difference's outside): which paths take it for one (an offset under the band, an opening and a closing, a shell, thin walls), and how is a distance found there? | ADR-0045 (accepted 2026-11-28): φ taken for its sign alone, a distance the nearest boundary point's, found by the mesh for its face and on the face's own surface for its point; Q30 (`spikes/q30-distance`) found φ parting seams and the mesh's distance cutting edges, no mode meeting ADR-0032's bound | Q30b, a spike of that query's error under a bound far below a voxel, R's own error first, its time on M1 and its settling on a blend, a thickening, a scroll and a TPMS sheet; then the paths moved, a unit each |
