@@ -75,6 +75,6 @@ A record is `Proposed` until the human accepts it.
 | [0042](0042-plans-and-spikes-measure-before-they-claim.md) | Plans and spikes measure before they claim (supersedes 0023) |
 | [0043](0043-the-input-boundary-is-reviewed-and-its-findings-bounded.md) | The input boundary is reviewed before each version, and its findings bounded (supersedes 0024) |
 | [0044](0044-a-sample-on-a-tie-is-signed-by-a-fixed-direction.md) | A sample where φ is zero is signed by a fixed direction, and a test leaves P3 unjudged |
-| [0045](0045-the-kernel-answers-a-point-s-side-and-its-nearest-boundary-point.md) | The kernel answers two queries, a point's side and its nearest boundary point |
+| [0045](0045-the-kernel-answers-a-point-s-side-and-its-nearest-boundary-point.md) | φ defines sign and zero set; Euclidean distance comes from the Hermite-QEF surface |
 | [0046](0046-geometry-is-held-to-the-model-s-size-and-a-grid-to-its-resolution.md) | Computed geometry is held to the model's size, a grid's values to f32, and a grid's shapes to its resolution |
 | [0047](0047-a-solid-s-mass-properties-are-weighted-by-phi-and-state-their-error-by-the-voxel.md) | A solid's mass properties are weighted by φ, and state their error by the voxel |

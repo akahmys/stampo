@@ -19,15 +19,17 @@ History is in git.
   voxel to eight among them, and on a box whose faces lie on the lattice. Not measured: the
   estimate on shapes past the fixtures, and the error formula's constants past Q22's forms.
   Next, Q22b, surface area, its plan first.
-- **Next**, set by the owner (2026-11-29, after Q30e): M5's first half (§2), its plan
-  approved first; then Q30f, D first, B built only if D fails §4 of its plan and the owner
-  decides so; then Q30's redesign; then M5's second half. Offsets, openings, closings and
+- **Next**, set by the owner (2026-11-29, after Q30f and ADR-0045's rewrite): M5's first
+  half (§2), its plan approved first; then Q30's redesign by ADR-0045 (Hermite-QEF
+  redistancing as one mechanism for `Offset`, `Opening`, `Closing`, `Shell` and wall
+  thickness, D/B no longer needed); then M5's second half. Offsets, openings, closings and
   shells become operations on the graph, the public API changing as it must; the model's
   box's diagonal times 10⁻⁹ holds f64's geometry (Hermite data's crossings and normals, a
   nearest point, a B-rep's geometry), a grid's stored values are held to f32's rounding, and
-  a sign is P3's where it cannot be decided; a mesh's shape and a volume by voxels state their
-  error by the resolution. Until the redesign a union's seams' error is a known limit (§1),
-  the measurements of an offset's and a shell's results carrying it. This replaces the
+  a sign is P3's where it cannot be decided; a mesh's shape, distance-derived solids
+  (ADR-0045) and a volume by voxels state their error by the resolution. Until the redesign
+  a union's seams' error is a known limit (§1), the measurements of an offset's and a
+  shell's results carrying it. This replaces the
   owner's order of the same day, Q30's redesign ahead of M5. Before it, set by the owner
   (2026-11-22), in place of M3 to M8 in order (2026-11-08):
   stampino's end is a general shape kernel, a pump's needs first while a general kernel's
@@ -387,7 +389,7 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q22b | Which means gives a solid's surface area from its SDF within 1 % at a voxel of 1/50 of its size, sharp edges and unions among the references, or at what order and constant? | the weighted volume's derivative along φ's threshold | a spike before M5's surface area |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
-| Q30 | Where operands meet, φ is no distance (a union's inside, a difference's outside): which paths take it for one (an offset under the band, an opening and a closing, a shell, thin walls), and how is a distance found there? | ADR-0045 (accepted 2026-11-28): φ taken for its sign alone, a distance the nearest boundary point's, found by the mesh for its face and on the face's own surface for its point; Q30 (`spikes/q30-distance`) found φ parting seams and the mesh's distance cutting edges, no mode meeting ADR-0032's bound | Q30b, a spike of that query's error under a bound far below a voxel, R's own error first, its time on M1 and its settling on a blend, a thickening, a scroll and a TPMS sheet; then the paths moved, a unit each |
+| Q30 | Where operands meet, φ is no distance (a union's inside, a difference's outside): which paths take it for one (an offset under the band, an opening and a closing, a shell, thin walls), and how is a distance found there? | ADR-0045 (rewritten 2026-11-29 after Q30f): φ defines sign, zero set and Hermite data only (Tier 1); Euclidean distance comes from one shared Hermite-QEF surface (`Nearest`, signed by φ, Tier 2, error stated by `h`), serving `Offset`, `Opening`, `Closing`, `Shell` and wall thickness | Q30f (`spikes/q30f-qef-distance`); torus `0.0780h` tuning, quiet timing on `m1`/`m3`, and `Node::Offset` Hermite data settled in the redesign units |
 
 ## 4. Administrative items still open
 
