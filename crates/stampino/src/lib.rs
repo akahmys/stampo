@@ -38,7 +38,7 @@ pub mod map;
 pub mod mass;
 pub mod mesh;
 pub mod named;
-pub mod offset;
+mod offset;
 pub mod path;
 mod point;
 mod qef;
@@ -62,7 +62,6 @@ pub use instance::{MAX_PLACEMENTS, Placements};
 pub use mass::{MassProperties, mass_properties};
 pub use mesh::{Mesh, surface_nets};
 pub use named::{FaceNames, NamedMesh, faces_at, named_mesh};
-pub use offset::{closing, offset, opening};
 pub use point::MAX_PATH;
 pub use qef::redistance;
 pub use scalar::Scalar;
@@ -94,14 +93,18 @@ pub(crate) use instance::{Instance, Place, parts, uses};
 /// (ADR-0020, ADR-0036).
 pub(crate) type Sheets = BTreeMap<Instance, Kept>;
 
-/// What evaluation keeps of an instance's mesh for Hermite data: a TPMS's sheet, or a
-/// shell's surface (ADR-0036).
+/// What evaluation keeps of an instance's mesh for Hermite data: a TPMS's sheet, a shell's
+/// surface, an offset's surface, or a two-step opening/closing (ADR-0032, ADR-0036, ADR-0045).
 #[derive(Clone)]
 pub(crate) enum Kept {
     /// A TPMS's sheet's field.
     Sheet(Arc<tpms::SheetField>),
     /// A shell's solid's surface, meshed.
     Hollow(Arc<shell::Hollow>),
+    /// An offset's operand's QEF surface.
+    Offset(Arc<offset::Shifted>),
+    /// A two-step opening or closing: first offset, then second offset.
+    TwoStep(Arc<offset::Shifted>, Arc<offset::Shifted>),
 }
 
 /// An SDF evaluated, and its metadata.
@@ -199,11 +202,16 @@ fn joined_layers(
 ) -> Result<(Layers, Vec<Instance>, Placements), EvalError> {
     let (uses, mut placements) = walked(graph, (root, Place::ROOT), settings)?;
     let order: Vec<Instance> = uses.keys().copied().collect();
-    let has_shell = order.iter().any(|(id, _)| matches!(graph.get(*id), Ok(Node::Shell(_))));
+    let needs_sheets = order.iter().any(|(id, _)| {
+        matches!(
+            graph.get(*id),
+            Ok(Node::Shell(_) | Node::Offset(_) | Node::Opening(_) | Node::Closing(_))
+        )
+    });
     let mut local_sheets = Sheets::new();
     let mut sheets = match sheets {
         Some(ext) => Some(ext),
-        None if has_shell => Some(&mut local_sheets),
+        None if needs_sheets => Some(&mut local_sheets),
         None => None,
     };
     let mut made = Made { grids: BTreeMap::new(), uses };
@@ -252,6 +260,7 @@ fn meshed_grid(
     (settings, tag): (&Settings, Tag),
     sheets: Option<&mut Sheets>,
 ) -> Result<Layers, EvalError> {
+    let sref = sheets.as_deref();
     let (grid, kept) = match meshed {
         Meshed::Tpms(t) => {
             let body = made.handed((t.body(), place))?;
@@ -261,22 +270,76 @@ fn meshed_grid(
         }
         Meshed::Shell(s) => {
             let thickness = scale * graph.number(s.thickness())?;
-            let operand = (s.operand(), place);
-            let solid = made.handed(operand)?;
-            let empty = Sheets::new();
-            let kept_ref = sheets.as_deref().unwrap_or(&empty);
-            let field =
-                point::Pointwise::for_instance(graph, operand, placements, settings, kept_ref)?;
-            let hermite = hermite::for_field(field, operand.0, Settings::DEFAULT_HERMITE_STEPS)
-                .make(&solid.sdf, settings)?;
+            let op = (s.operand(), place);
+            let solid = made.handed(op)?;
+            let hermite = operand_hermite(graph, op, &solid.sdf, placements, settings, sref)?;
             let (wall, hollow) = shell::hollow(solid, &hermite, thickness, settings, tag)?;
             (wall, Some(Kept::Hollow(Arc::new(hollow))))
+        }
+        Meshed::Offset(o) => {
+            let distance = scale * graph.number(o.distance())?;
+            let op = (o.operand(), place);
+            let solid = made.handed(op)?;
+            let hermite = operand_hermite(graph, op, &solid.sdf, placements, settings, sref)?;
+            let (out, shifted) = offset::shift(solid, &hermite, distance, settings, tag)?;
+            (out, Some(Kept::Offset(Arc::new(shifted))))
+        }
+        Meshed::Opening(o) => {
+            let r = scale * graph.number(o.radius())?;
+            let args = ((id, (o.operand(), place)), (-r, r, "opening"));
+            two_step_offset(graph, args, placements, made, (settings, tag), sref)?
+        }
+        Meshed::Closing(c) => {
+            let r = scale * graph.number(c.radius())?;
+            let args = ((id, (c.operand(), place)), (r, -r, "closing"));
+            two_step_offset(graph, args, placements, made, (settings, tag), sref)?
         }
     };
     if let (Some(sheets), Some(kept)) = (sheets, kept) {
         sheets.insert((id, place), kept);
     }
     Ok(grid)
+}
+
+/// Builds the Hermite data of `operand` on `grid` using `placements` and `sheets`.
+fn operand_hermite(
+    graph: &Graph,
+    operand: Instance,
+    grid: &Grid<f32>,
+    placements: &Placements,
+    settings: &Settings,
+    sheets: Option<&Sheets>,
+) -> Result<brodo::hermite::Hermite, EvalError> {
+    let empty = Sheets::new();
+    let kept_ref = sheets.unwrap_or(&empty);
+    let field = point::Pointwise::for_instance(graph, operand, placements, settings, kept_ref)?;
+    hermite::for_field(field, operand.0, Settings::DEFAULT_HERMITE_STEPS).make(grid, settings)
+}
+
+/// Evaluates a two-step morphological operation (`Opening` or `Closing`): first offset by `d1`,
+/// rebuild Hermite-QEF on the intermediate result, then offset by `d2`.
+fn two_step_offset(
+    graph: &Graph,
+    ((id, operand), (d1, d2, kind)): ((NodeId, Instance), (f64, f64, &'static str)),
+    placements: &Placements,
+    made: &mut Made,
+    (settings, tag): (&Settings, Tag),
+    sheets: Option<&Sheets>,
+) -> Result<(Layers, Option<Kept>), EvalError> {
+    let solid = made.handed(operand)?;
+    let empty = Sheets::new();
+    let kept_ref = sheets.unwrap_or(&empty);
+    let field1 = point::Pointwise::for_instance(graph, operand, placements, settings, kept_ref)?;
+    let h1 = hermite::for_field(field1, operand.0, Settings::DEFAULT_HERMITE_STEPS)
+        .make(&solid.sdf, settings)?;
+    let (mid, shifted1) = offset::shift(solid, &h1, d1, settings, tag)?;
+    let shifted1 = Arc::new(shifted1);
+    let field2 = point::Pointwise::for_instance(graph, operand, placements, settings, kept_ref)?
+        .with_offset(id, Arc::clone(&shifted1), kind, String::new());
+    let h2 =
+        hermite::for_field(field2, id, Settings::DEFAULT_HERMITE_STEPS).make(&mid.sdf, settings)?;
+    let (out, shifted2) = offset::shift(mid, &h2, d2, settings, tag)?;
+    Ok((out, Some(Kept::TwoStep(shifted1, Arc::new(shifted2)))))
 }
 
 /// The grids made so far, and each instance's users left.

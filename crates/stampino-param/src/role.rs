@@ -2,8 +2,9 @@
 //! node kind that the walks of a graph's solids take their cases from (ADR-0012).
 
 use crate::node::{
-    Blend, CircularPattern, Cylinder, Difference, Extrusion, Intersection, Kind, LinearPattern,
-    Node, Revolution, Scroll, Shell, Thickening, Tpms, Transform, Union,
+    Blend, CircularPattern, Closing, Cylinder, Difference, Extrusion, Intersection, Kind,
+    LinearPattern, Node, Offset, Opening, Revolution, Scroll, Shell, Thickening, Tpms, Transform,
+    Union,
 };
 use crate::template::Composite;
 
@@ -70,6 +71,12 @@ pub enum Meshed<'n> {
     Tpms(&'n Tpms),
     /// A solid's wall.
     Shell(&'n Shell),
+    /// A solid offset by a signed distance.
+    Offset(&'n Offset),
+    /// A solid opened by a radius.
+    Opening(&'n Opening),
+    /// A solid closed by a radius.
+    Closing(&'n Closing),
 }
 
 impl Node {
@@ -92,6 +99,9 @@ impl Node {
             Self::Blend(b) => Role::Joined(Joined::Blend(b)),
             Self::Tpms(t) => Role::Meshed(Meshed::Tpms(t)),
             Self::Shell(s) => Role::Meshed(Meshed::Shell(s)),
+            Self::Offset(o) => Role::Meshed(Meshed::Offset(o)),
+            Self::Opening(o) => Role::Meshed(Meshed::Opening(o)),
+            Self::Closing(c) => Role::Meshed(Meshed::Closing(c)),
             Self::Curve(_) => Role::Other(Kind::Curve),
             Self::Law(_) => Role::Other(Kind::Law),
             Self::MeridionalMap(_) => Role::Other(Kind::Map),

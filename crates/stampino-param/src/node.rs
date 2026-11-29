@@ -78,6 +78,12 @@ pub enum Node {
     Blend(Blend),
     /// A solid hollowed to a wall of a thickness, closed (ADR-0036).
     Shell(Shell),
+    /// A solid offset by a signed distance (ADR-0032, ADR-0045).
+    Offset(Offset),
+    /// A solid opened by a radius: inward then outward offset (ADR-0032, ADR-0045).
+    Opening(Opening),
+    /// A solid closed by a radius: outward then inward offset (ADR-0032, ADR-0045).
+    Closing(Closing),
 }
 
 impl Node {
@@ -101,6 +107,9 @@ impl Node {
             Self::Tpms(tpms) => tpms.check(id, number),
             Self::Blend(blend) => blend.check(id, number),
             Self::Shell(shell) => shell.check(id, number),
+            Self::Offset(offset) => offset.check(id, number),
+            Self::Opening(opening) => opening.check(id, number),
+            Self::Closing(closing) => closing.check(id, number),
             Self::Curve(curve) => curve.check(id),
             Self::Law(law) => law.check(id),
             Self::MeridionalMap(map) => check_operands(id, &map.meridian),
@@ -135,7 +144,10 @@ impl Node {
             | Self::Scroll(_)
             | Self::Tpms(_)
             | Self::Blend(_)
-            | Self::Shell(_) => None,
+            | Self::Shell(_)
+            | Self::Offset(_)
+            | Self::Opening(_)
+            | Self::Closing(_) => None,
         }
     }
 
@@ -213,7 +225,10 @@ impl Node {
             | Self::Scroll(_)
             | Self::Tpms(_)
             | Self::Blend(_)
-            | Self::Shell(_) => return Ok(()),
+            | Self::Shell(_)
+            | Self::Offset(_)
+            | Self::Opening(_)
+            | Self::Closing(_) => return Ok(()),
             Self::Composite(composite) => {
                 for operand in composite.parameters() {
                     if !matches!(get(*operand), Some(Self::Parameter(_))) {
@@ -286,9 +301,35 @@ impl Node {
             }
             Self::Tpms(t) => [of(Kind::Solid, &t.body), scalars(&[t.period, t.thickness])],
             Self::Blend(b) => [of(Kind::Solid, &b.operands), scalars(&[b.radius])],
-            Self::Shell(s) => [of(Kind::Solid, &s.operand), scalars(&[s.thickness])],
+            Self::Shell(_) | Self::Offset(_) | Self::Opening(_) | Self::Closing(_) => {
+                self.meshed_operands(&of, &scalars)
+            }
         };
         parts.into_iter().flatten().collect()
+    }
+
+    /// Operands of `Shell`, `Offset`, `Opening`, and `Closing`.
+    fn meshed_operands(
+        &self,
+        of: &impl Fn(Kind, &[NodeId]) -> Vec<(NodeId, Kind)>,
+        scalars: &impl Fn(&[Value]) -> Vec<(NodeId, Kind)>,
+    ) -> [Vec<(NodeId, Kind)>; 2] {
+        use crate::role::Meshed;
+        match self.role() {
+            Role::Meshed(Meshed::Shell(s)) => {
+                [of(Kind::Solid, &s.operand), scalars(&[s.thickness])]
+            }
+            Role::Meshed(Meshed::Offset(o)) => {
+                [of(Kind::Solid, &o.operand), scalars(&[o.distance])]
+            }
+            Role::Meshed(Meshed::Opening(o)) => [of(Kind::Solid, &o.operand), scalars(&[o.radius])],
+            Role::Meshed(Meshed::Closing(c)) => [of(Kind::Solid, &c.operand), scalars(&[c.radius])],
+            Role::Meshed(Meshed::Tpms(_))
+            | Role::Shape(_)
+            | Role::Placed(_)
+            | Role::Joined(_)
+            | Role::Other(_) => [Vec::new(), Vec::new()],
+        }
     }
 }
 
@@ -629,6 +670,108 @@ impl Shell {
 
     fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
         finite_positive(node, number, ("thickness", self.thickness)).map(|_| ())
+    }
+}
+
+/// A solid offset by `distance`: positive outwards, negative inwards, zero redistanced
+/// (ADR-0032, ADR-0045). It has no B-rep. Its distance is checked as its value comes to:
+/// finite.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Offset {
+    operand: [NodeId; 1],
+    distance: Value,
+}
+
+impl Offset {
+    /// `operand` offset by `distance`; not yet checked.
+    #[must_use]
+    pub fn new(operand: NodeId, distance: impl Into<Value>) -> Self {
+        Self { operand: [operand], distance: distance.into() }
+    }
+
+    /// The solid offset.
+    #[must_use]
+    pub const fn operand(&self) -> NodeId {
+        let [operand] = self.operand;
+        operand
+    }
+
+    /// The signed offset distance.
+    #[must_use]
+    pub const fn distance(&self) -> Value {
+        self.distance
+    }
+
+    fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
+        finite(node, number, [("distance", self.distance)]).map(|_| ())
+    }
+}
+
+/// A solid opened by `radius`: offset inwards by `radius` and back outwards, removing
+/// features thinner than twice the radius (ADR-0032, ADR-0045). It has no B-rep. Its radius
+/// is checked as its value comes to: finite and positive.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Opening {
+    operand: [NodeId; 1],
+    radius: Value,
+}
+
+impl Opening {
+    /// `operand` opened by `radius`; not yet checked.
+    #[must_use]
+    pub fn new(operand: NodeId, radius: impl Into<Value>) -> Self {
+        Self { operand: [operand], radius: radius.into() }
+    }
+
+    /// The solid opened.
+    #[must_use]
+    pub const fn operand(&self) -> NodeId {
+        let [operand] = self.operand;
+        operand
+    }
+
+    /// The opening radius.
+    #[must_use]
+    pub const fn radius(&self) -> Value {
+        self.radius
+    }
+
+    fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
+        finite_positive(node, number, ("radius", self.radius)).map(|_| ())
+    }
+}
+
+/// A solid closed by `radius`: offset outwards by `radius` and back inwards, filling
+/// concavities narrower than twice the radius (ADR-0032, ADR-0045). It has no B-rep. Its
+/// radius is checked as its value comes to: finite and positive.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Closing {
+    operand: [NodeId; 1],
+    radius: Value,
+}
+
+impl Closing {
+    /// `operand` closed by `radius`; not yet checked.
+    #[must_use]
+    pub fn new(operand: NodeId, radius: impl Into<Value>) -> Self {
+        Self { operand: [operand], radius: radius.into() }
+    }
+
+    /// The solid closed.
+    #[must_use]
+    pub const fn operand(&self) -> NodeId {
+        let [operand] = self.operand;
+        operand
+    }
+
+    /// The closing radius.
+    #[must_use]
+    pub const fn radius(&self) -> Value {
+        self.radius
+    }
+
+    fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
+        finite_positive(node, number, ("radius", self.radius)).map(|_| ())
     }
 }
 

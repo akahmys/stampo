@@ -5,9 +5,9 @@
 use stampino_param::Unit;
 
 use stampino_param::{
-    Blend, BlendOperation, CircularPattern, Curve, Cylinder, Extrusion, Graph, GraphError, Law,
-    LinearPattern, Node, NodeId, Parameter, Profile, Requirement, Scroll, Shell, Tpms, TpmsKind,
-    Transform,
+    Blend, BlendOperation, CircularPattern, Closing, Curve, Cylinder, Extrusion, Graph, GraphError,
+    Law, LinearPattern, Node, NodeId, Offset, Opening, Parameter, Profile, Requirement, Scroll,
+    Shell, Tpms, TpmsKind, Transform,
 };
 
 /// The node a case adds, given a solid, a constant law and the value tried.
@@ -41,6 +41,9 @@ fn cases() -> Vec<(&'static str, Build)> {
         ("period", |s, _, v| Node::Tpms(Tpms::new(TpmsKind::Gyroid, s, v, 1.0))),
         ("thickness", |s, _, v| Node::Tpms(Tpms::new(TpmsKind::Gyroid, s, 10.0, v))),
         ("thickness", |s, _, v| Node::Shell(Shell::new(s, v))),
+        ("distance", |s, _, v| Node::Offset(Offset::new(s, v))),
+        ("radius", |s, _, v| Node::Opening(Opening::new(s, v))),
+        ("radius", |s, _, v| Node::Closing(Closing::new(s, v))),
         ("radius", |s, _, v| Node::Blend(Blend::new(BlendOperation::Union, s, s, v))),
         ("count", |s, _, v| Node::CircularPattern(CircularPattern::of(s, v))),
         ("step", |s, _, v| Node::LinearPattern(LinearPattern::new(s, [1.0, v, 0.0], 2.0))),

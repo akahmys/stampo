@@ -24,6 +24,7 @@ use stampino_param::{
 use crate::bounds::shape_bounds;
 use crate::csg::{self, Hard};
 use crate::error::EvalError;
+use crate::offset::Shifted;
 use crate::reach::{Held, Kind, Reaches, Walk};
 use crate::scalar::{Dual, Probe, Scalar, probe, signed};
 use crate::settings::Settings;
@@ -49,6 +50,10 @@ enum Step<'g> {
     /// A shell of the solid at its place: its wall from the solid's Hermite-QEF surface,
     /// and the shell's path from the root (ADR-0036, ADR-0045).
     Shell(usize, Arc<Hollow>, String),
+    /// An offset of the solid at its place by `Shifted::distance` from its Hermite-QEF surface,
+    /// its kind (`"offset"`, `"opening"`, or `"closing"`), and its path from the root
+    /// (ADR-0032, ADR-0045).
+    Offset(usize, Arc<Shifted>, &'static str, String),
 }
 
 /// The places among the steps of the instances `parts`, each made a step before.
@@ -118,6 +123,9 @@ pub(crate) enum Decided<'p, 'g> {
     /// A shell's inner surface: its solid's surface as meshed, and its solid's place
     /// (ADR-0036).
     Inner(&'p Hollow, usize),
+    /// An offset, opening or closing surface: its operand's QEF surface, its operand's place,
+    /// and its kind (`"offset"`, `"opening"`, or `"closing"`).
+    Offset(&'p Shifted, usize, &'static str),
 }
 
 impl<'g> Pointwise<'g> {
@@ -187,6 +195,23 @@ impl<'g> Pointwise<'g> {
         })
     }
 
+    /// Appends an offset step on top of the current root step (used for the intermediate
+    /// Hermite reconstruction of two-step `Opening` and `Closing`).
+    pub(crate) fn with_offset(
+        mut self,
+        id: NodeId,
+        shifted: Arc<Shifted>,
+        kind: &'static str,
+        path: String,
+    ) -> Self {
+        let solid = self.steps.len().saturating_sub(1);
+        let distance = shifted.distance;
+        self.steps.push((id, Step::Offset(solid, shifted, kind, path)));
+        self.reaches.push_offset(solid, distance);
+        self.root = id;
+        self
+    }
+
     /// The field at `p` as the grids hold it, the SDF's value where `p` is a voxel's centre:
     /// each shape's value clamped to the band they were evaluated at and rounded to `f32`, a
     /// blend's taken in `f64` from its operands' `f32` and clamped so too, the root's
@@ -212,8 +237,12 @@ impl<'g> Pointwise<'g> {
             let (w, inner) = hollow.wall(f64::from(solid), p);
             Ok((<f32 as Scalar>::from_f64(w.clamp(-wide, wide)), inner))
         };
+        let shifted = |s: &Shifted, solid: f32| {
+            let v = s.value(f64::from(solid), p);
+            (<f32 as Scalar>::from_f64(v.clamp(-wide, wide)), s.distance != 0.0)
+        };
         let band = <f32 as Scalar>::from_f64(band);
-        let terms = Closures { shape: clamped, blend, wall };
+        let terms = Closures { shape: clamped, blend, wall, shifted };
         Ok(self.join(walk, p, &terms)?.0.clamp(-band, band))
     }
 
@@ -236,7 +265,8 @@ impl<'g> Pointwise<'g> {
             regions.borrow_mut().insert(k, inner);
             Ok((wall, inner))
         };
-        self.join(walk, p, &Closures { shape, blend: csg::blended, wall })?;
+        let shifted = |s: &Shifted, solid| (s.value(solid, p), s.distance != 0.0);
+        self.join(walk, p, &Closures { shape, blend: csg::blended, wall, shifted })?;
         Ok(regions.into_inner())
     }
 
@@ -254,7 +284,8 @@ impl<'g> Pointwise<'g> {
         let wall = |k, hollow: &Hollow, solid| {
             Ok(if regions.get(&k) == Some(&true) { hollow.wall(solid, q) } else { (solid, false) })
         };
-        Ok(self.join(walk, q, &Closures { shape, blend: csg::blended, wall })?.0)
+        let shifted = |s: &Shifted, solid| (s.value(solid, q), s.distance != 0.0);
+        Ok(self.join(walk, q, &Closures { shape, blend: csg::blended, wall, shifted })?.0)
     }
 
     /// The value and gradient of the step at `place` alone at `p`: a shell's solid's, where
@@ -287,6 +318,10 @@ impl<'g> Pointwise<'g> {
             }
             Some((node, Step::Shell(solid, hollow, path))) => {
                 let by = Decided::Inner(hollow, *solid);
+                Decider { place, node: *node, by, path }
+            }
+            Some((node, Step::Offset(solid, shifted, kind, path))) => {
+                let by = Decided::Offset(shifted, *solid, kind);
                 Decider { place, node: *node, by, path }
             }
             _ => return Err(GraphError::UnknownNode(self.root).into()),
@@ -353,7 +388,7 @@ impl<'g> Pointwise<'g> {
             Some(Step::Difference(two) | Step::Larger(two) | Step::Blend(_, _, two, _)) => {
                 joined.extend(two);
             }
-            Some(Step::Shell(solid, ..)) => joined.push(*solid),
+            Some(Step::Shell(solid, ..) | Step::Offset(solid, ..)) => joined.push(*solid),
             Some(Step::Shape(..)) | None => {}
         }
         true
@@ -428,6 +463,11 @@ impl<'g> Pointwise<'g> {
                 let (w, inner) = terms.wall(k, hollow, s)?;
                 (w, if inner { k } else { by })
             }
+            Step::Offset(solid, shifted, ..) => {
+                let (s, by) = at(*solid);
+                let (v, own) = terms.shifted(shifted, s);
+                (v, if own { k } else { by })
+            }
         })
     }
 
@@ -491,6 +531,8 @@ trait Terms<'g, T> {
     /// A shell's wall and whether its inner surface decides it, by its place, its surface
     /// and its solid's value.
     fn wall(&self, k: usize, hollow: &Hollow, solid: T) -> Result<(T, bool), EvalError>;
+    /// An offset's value and whether the offset surface decides it (false when distance == 0).
+    fn shifted(&self, shifted: &Shifted, solid: T) -> (T, bool);
 }
 
 /// The terms of the field's value at a point, in `f64`.
@@ -505,6 +547,9 @@ impl<'g> Terms<'g, f64> for Plain {
     }
     fn wall(&self, _: usize, hollow: &Hollow, solid: f64) -> Result<(f64, bool), EvalError> {
         Ok(hollow.wall(solid, self.0))
+    }
+    fn shifted(&self, shifted: &Shifted, solid: f64) -> (f64, bool) {
+        (shifted.value(solid, self.0), shifted.distance != 0.0)
     }
 }
 
@@ -522,23 +567,29 @@ impl<'g> Terms<'g, Dual> for Duals {
     fn wall(&self, _: usize, hollow: &Hollow, solid: Dual) -> Result<(Dual, bool), EvalError> {
         hollow.dual(solid, self.0, &self.1)
     }
+    fn shifted(&self, shifted: &Shifted, solid: Dual) -> (Dual, bool) {
+        shifted.dual(solid, self.0, &self.1)
+    }
 }
 
-/// Terms by closures, a shape's, a blend's and a shell's wall.
-struct Closures<S, B, W> {
+/// Terms by closures, a shape's, a blend's, a shell's wall and an offset's surface.
+struct Closures<S, B, W, O> {
     /// A shape's value.
     shape: S,
     /// A blend's.
     blend: B,
     /// A shell's wall.
     wall: W,
+    /// An offset's value.
+    shifted: O,
 }
 
-impl<'g, T, S, B, W> Terms<'g, T> for Closures<S, B, W>
+impl<'g, T, S, B, W, O> Terms<'g, T> for Closures<S, B, W, O>
 where
     S: Fn(&ShapeField<'g>, Placement) -> Result<T, EvalError>,
     B: Fn(BlendOperation, T, T, f64) -> T,
     W: Fn(usize, &Hollow, T) -> Result<(T, bool), EvalError>,
+    O: Fn(&Shifted, T) -> (T, bool),
 {
     fn shape(&self, field: &ShapeField<'g>, placement: Placement) -> Result<T, EvalError> {
         (self.shape)(field, placement)
@@ -548,6 +599,9 @@ where
     }
     fn wall(&self, k: usize, hollow: &Hollow, solid: T) -> Result<(T, bool), EvalError> {
         (self.wall)(k, hollow, solid)
+    }
+    fn shifted(&self, shifted: &Shifted, solid: T) -> (T, bool) {
+        (self.shifted)(shifted, solid)
     }
 }
 
@@ -598,6 +652,7 @@ fn kinds<'s>(
             Step::Larger(two) => Kind::Larger(*two),
             Step::Blend(operation, _, two, _) => Kind::Blend(*operation, *two),
             Step::Shell(solid, ..) => Kind::Shell(*solid),
+            Step::Offset(solid, shifted, ..) => Kind::Offset(*solid, shifted.distance),
         })
     };
     steps.iter().map(kind).collect()
@@ -612,17 +667,35 @@ fn mesh_step<'g>(
     kept: Option<Kept>,
     path: String,
 ) -> Result<Step<'g>, EvalError> {
-    if let Meshed::Tpms(_) = meshed {
-        let sheet = match kept {
-            Some(Kept::Sheet(field)) => Some((field, path)),
-            Some(Kept::Hollow(_)) | None => None,
-        };
-        return Ok(cut(steps, id, parts, sheet));
+    match meshed {
+        Meshed::Tpms(_) => {
+            let sheet = match kept {
+                Some(Kept::Sheet(field)) => Some((field, path)),
+                _ => None,
+            };
+            Ok(cut(steps, id, parts, sheet))
+        }
+        Meshed::Shell(_) => {
+            let (Some(Kept::Hollow(hollow)), &[solid]) = (kept, &parts[..]) else {
+                return Err(GraphError::UnknownNode(id).into());
+            };
+            Ok(Step::Shell(solid, hollow, path))
+        }
+        Meshed::Offset(_) => {
+            let (Some(Kept::Offset(shifted)), &[solid]) = (kept, &parts[..]) else {
+                return Err(GraphError::UnknownNode(id).into());
+            };
+            Ok(Step::Offset(solid, shifted, "offset", path))
+        }
+        Meshed::Opening(_) | Meshed::Closing(_) => {
+            let kind = if matches!(meshed, Meshed::Opening(_)) { "opening" } else { "closing" };
+            let (Some(Kept::TwoStep(first, second)), &[solid]) = (kept, &parts[..]) else {
+                return Err(GraphError::UnknownNode(id).into());
+            };
+            steps.push((id, Step::Offset(solid, first, kind, path.clone())));
+            Ok(Step::Offset(steps.len() - 1, second, kind, path))
+        }
     }
-    let (Some(Kept::Hollow(hollow)), &[solid]) = (kept, &parts[..]) else {
-        return Err(GraphError::UnknownNode(id).into());
-    };
-    Ok(Step::Shell(solid, hollow, path))
 }
 
 /// A TPMS's step, its body at the one place in `parts`: the larger of the body and its

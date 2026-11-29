@@ -6,6 +6,13 @@ they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
 ## Unreleased
 
+`stampino::{offset, opening, closing}` and the public `stampino::offset` module are removed
+and replaced by `SdfOnly` graph nodes `Node::Offset`, `Node::Opening` and `Node::Closing` in
+`stampino-param` (`Role::Meshed`), evaluated via the operand's Hermite-QEF surface
+(`d_QEF(S) − r`, ADR-0032, ADR-0045). A `match` on `Node` or `Meshed` without a wildcard arm
+must handle the three new variants. `Graph::shells` counts `Offset` (+1), `Opening` (+2) and
+`Closing` (+2) with `Shell` against `Shell::MOST_NESTED` (16).
+
 `EvalError` has a new variant, `NoVolume`, which `mass_properties` returns for a solid
 holding nothing inside (ADR-0047): a `match` on `EvalError` without a wildcard arm must
 take it. `stampino::mass`, `mass_properties` and `MassProperties` are new.

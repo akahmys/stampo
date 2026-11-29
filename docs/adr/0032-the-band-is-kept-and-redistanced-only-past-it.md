@@ -1,7 +1,7 @@
 # ADR-0032: The band is kept, and redistanced only past it
 
 - **Status**: Amended
-- **Date**: 2026-11-05, rewritten 2026-11-29
+- **Date**: 2026-11-05, rewritten 2026-11-29, amended 2026-11-29
 
 ## Context
 
@@ -151,3 +151,32 @@ quiet machine (the review's `t10` probe, waiting as `timed.py --wait` does, stop
 f32, rounded outwards, was not measured. A break of the search's end, of a cube's or a
 triangle's skip, or of the walk of a ring's cubes each failed the offset's, the shell's and
 the TPMS's tests (`break_once.py`).
+
+
+## Amendment (2026-11-29, graph nodes on the Hermite-QEF surface, Unit Q30-3)
+
+Under ADR-0045, `offset`, `opening` and `closing` moved from standalone `&Sdf` functions to
+`SdfOnly` graph nodes (`Node::Offset`, `Node::Opening`, `Node::Closing`, `Role::Meshed`) in
+`stampino-param`, and the old `stampino::{offset, opening, closing}` API and `Band::Kept` /
+`Band::Redistanced` split were removed:
+
+- **Single mechanism**: `Offset(S, r)` evaluates `d_QEF(S) − r` clamped to the band, where
+  `d_QEF(S)` is the signed Euclidean distance to the operand's Hermite-QEF Dual Contouring
+  surface `qef::dc_mesh` signed by the operand's φ. `Opening(S, r)` and `Closing(S, r)`
+  compose two offsets (`−r` then `+r`, and `+r` then `−r`), rebuilding Hermite-QEF on the
+  intermediate result. Distances and radii scale with placement.
+- **Hermite data and nesting**: `Step::Offset` supplies pointwise evaluation and Hermite
+  crossings (group `<kind><node>:surface`, outward normal `±(p − q)` from the QEF mesh's
+  nearest point `q`, zeroing tangential rounding noise below `1e-12·dist` along the edge
+  axis), enabling second-step `Opening`/`Closing` and nested `Offset`/`Shell` at every depth.
+  `Graph::shells` counts `Offset` (+1), `Opening` (+2) and `Closing` (+2) alongside `Shell`
+  against `Shell::MOST_NESTED` (16) to bound untrusted graphs (T10).
+- **Measured accuracy** (`tests/offset.rs`, `h = 0.5`):
+  - cylinder `Offset` (`r = ±0.5, ±2.0, −4.0`): max error `5.16e-3` (`0.010h`, down from
+    `0.243` = `0.49h`);
+  - cylinder `Opening` (`r = 0.5, 2.0`): `1.04e-2` / `1.06e-2` (`0.021h`, down from `0.250`);
+  - cylinder `Closing`: `2.27e-2` at `r = 2.0` (`0.045h`), `0.2047` at `r = 0.5` (`0.41h`,
+    1-voxel sub-cell fillet);
+  - union seam of two touching boxes eroded by `−0.5` (under the band): `−1.250000` at
+    `[0, 0, 0]` (exact `−1.25`, seam intact); flush-cut difference dilated by `+0.5` stays
+    open (not lidded).

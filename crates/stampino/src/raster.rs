@@ -41,6 +41,11 @@ impl Bounds {
         }
     }
 
+    /// The box grown outwards by `margin` along every axis.
+    pub(crate) fn grown(self, margin: f64) -> Self {
+        Self { lo: self.lo.map(|c| c - margin), hi: self.hi.map(|c| c + margin) }
+    }
+
     /// Whether `p` lies in the box, its faces included.
     pub(crate) fn holds(&self, p: [f64; 3]) -> bool {
         (0..3).all(|a| self.lo[a] <= p[a] && p[a] <= self.hi[a])

@@ -18,9 +18,9 @@ use crate::error::{GraphError, Limit};
 use crate::graph::{Graph, NodeId};
 use crate::law::Law;
 use crate::node::{
-    Blend, BlendOperation, CircularPattern, Cylinder, Difference, Extrusion, Intersection,
-    LinearPattern, MeridionalMap, Node, OnMap, Profile, Revolution, Ruled, Scroll, Shell,
-    Thickening, Tpms, TpmsKind, Transform, Union,
+    Blend, BlendOperation, CircularPattern, Closing, Cylinder, Difference, Extrusion, Intersection,
+    LinearPattern, MeridionalMap, Node, Offset, OnMap, Opening, Profile, Revolution, Ruled, Scroll,
+    Shell, Thickening, Tpms, TpmsKind, Transform, Union,
 };
 use crate::scalar::{Formula, Parameter, Value};
 use crate::template::Composite;
@@ -176,7 +176,10 @@ fn within(document: &Document, limits: &ReadLimits) -> Result<(), GraphError> {
             | Entry::Transform { .. }
             | Entry::Tpms { .. }
             | Entry::Blend { .. }
-            | Entry::Shell { .. } => {}
+            | Entry::Shell { .. }
+            | Entry::Offset { .. }
+            | Entry::Opening { .. }
+            | Entry::Closing { .. } => {}
         }
     }
     Ok(())
@@ -260,6 +263,30 @@ fn shell(operand: u32, thickness: ValueEntry) -> Node {
     Node::Shell(Shell::new(NodeId::from_index(operand), value(thickness)))
 }
 
+/// An offset as written.
+fn offset_node(operand: u32, distance: ValueEntry) -> Node {
+    Node::Offset(Offset::new(NodeId::from_index(operand), value(distance)))
+}
+
+/// An opening as written.
+fn opening_node(operand: u32, radius: ValueEntry) -> Node {
+    Node::Opening(Opening::new(NodeId::from_index(operand), value(radius)))
+}
+
+/// A closing as written.
+fn closing_node(operand: u32, radius: ValueEntry) -> Node {
+    Node::Closing(Closing::new(NodeId::from_index(operand), value(radius)))
+}
+
+/// A thickening as written.
+fn thickening_node(surface: u32, law: u32, lipschitz: ValueEntry) -> Node {
+    Node::Thickening(Thickening::new(
+        NodeId::from_index(surface),
+        NodeId::from_index(law),
+        value(lipschitz),
+    ))
+}
+
 /// An extrusion as written.
 fn extrusion(profile: ProfileEntry, z_min: ValueEntry, z_max: ValueEntry) -> Node {
     Node::Extrusion(Extrusion::of(read_profile(profile), value(z_min), value(z_max)))
@@ -302,6 +329,9 @@ fn node(entry: Entry, id: NodeId) -> Result<Node, GraphError> {
         Entry::Tpms { kind, body, period, thickness } => tpms_node(kind, body, period, thickness),
         Entry::Blend { operation, operands: [a, b], radius } => blend(operation, [a, b], radius),
         Entry::Shell { operand, thickness } => shell(operand, thickness),
+        Entry::Offset { operand, distance } => offset_node(operand, distance),
+        Entry::Opening { operand, radius } => opening_node(operand, radius),
+        Entry::Closing { operand, radius } => closing_node(operand, radius),
         Entry::Extrusion { profile: p, z_min, z_max } => extrusion(p, z_min, z_max),
         Entry::Revolution { profile: p } => Node::Revolution(Revolution::of(read_profile(p))),
         Entry::Transform { operand, scale, mirror, axis, angle, translation } => {
@@ -309,9 +339,7 @@ fn node(entry: Entry, id: NodeId) -> Result<Node, GraphError> {
         }
         Entry::Curve { degree, knots, points, weights } => curve(degree, knots, points, weights),
         Entry::MeridionalMap { meridian } => Node::MeridionalMap(MeridionalMap::new(at(meridian))),
-        Entry::Thickening { surface, law, lipschitz } => {
-            Node::Thickening(Thickening::new(at(surface), at(law), value(lipschitz)))
-        }
+        Entry::Thickening { surface, law, lipschitz } => thickening_node(surface, law, lipschitz),
         Entry::Ruled { from, to } => Node::Ruled(Ruled::new(at(from), at(to))),
         Entry::OnMap { map, curve } => Node::OnMap(OnMap::new(at(map), at(curve))),
         Entry::Law { degree, knots, values, weights } => {
@@ -458,6 +486,18 @@ enum Entry {
     Shell {
         operand: u32,
         thickness: ValueEntry,
+    },
+    Offset {
+        operand: u32,
+        distance: ValueEntry,
+    },
+    Opening {
+        operand: u32,
+        radius: ValueEntry,
+    },
+    Closing {
+        operand: u32,
+        radius: ValueEntry,
     },
 }
 
@@ -665,6 +705,22 @@ impl Numbering<'_> {
         })
     }
 
+    fn shell(&self, s: &Shell) -> Result<Entry, GraphError> {
+        Ok(Entry::Shell { operand: self.id(&s.operand())?, thickness: self.value(s.thickness())? })
+    }
+
+    fn offset(&self, o: &Offset) -> Result<Entry, GraphError> {
+        Ok(Entry::Offset { operand: self.id(&o.operand())?, distance: self.value(o.distance())? })
+    }
+
+    fn opening(&self, o: &Opening) -> Result<Entry, GraphError> {
+        Ok(Entry::Opening { operand: self.id(&o.operand())?, radius: self.value(o.radius())? })
+    }
+
+    fn closing(&self, c: &Closing) -> Result<Entry, GraphError> {
+        Ok(Entry::Closing { operand: self.id(&c.operand())?, radius: self.value(c.radius())? })
+    }
+
     fn transform(&self, t: &Transform) -> Result<Entry, GraphError> {
         let three = |v: [Value; 3]| -> Result<[ValueEntry; 3], GraphError> {
             let [x, y, z] = v;
@@ -740,9 +796,10 @@ fn entry(node: &Node, number: &BTreeMap<NodeId, u32>) -> Result<Entry, GraphErro
         Node::Intersection(i) => Entry::Intersection { operands: n.pair(i.operands())? },
         Node::Transform(t) => n.transform(t)?,
         Node::Blend(b) => n.blend(b)?,
-        Node::Shell(s) => {
-            Entry::Shell { operand: n.id(&s.operand())?, thickness: n.value(s.thickness())? }
-        }
+        Node::Shell(s) => n.shell(s)?,
+        Node::Offset(o) => n.offset(o)?,
+        Node::Opening(o) => n.opening(o)?,
+        Node::Closing(c) => n.closing(c)?,
         Node::Tpms(t) => n.tpms(t)?,
         Node::Extrusion(e) => Entry::Extrusion {
             profile: n.profile(e.profile())?,

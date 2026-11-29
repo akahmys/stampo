@@ -3,7 +3,7 @@
 
 use std::collections::BTreeSet;
 
-use stampino_param::{Graph, Node, Profile, Role, Shape, Thickening};
+use stampino_param::{Graph, Meshed, Node, Profile, Role, Shape, Thickening};
 
 use crate::error::EvalError;
 use crate::field::{closed_curve, meridians, thickening};
@@ -20,17 +20,36 @@ pub(crate) fn reached_bounds(
     placements: &mut Placements,
 ) -> Result<Option<raster::Bounds>, EvalError> {
     let (mut out, mut seen, mut stack): (Option<raster::Bounds>, _, _) =
-        (None, BTreeSet::from([instance]), vec![instance]);
-    while let Some((id, place)) = stack.pop() {
+        (None, BTreeSet::new(), vec![(instance, 0.0_f64)]);
+    while let Some(((id, place), margin)) = stack.pop() {
+        let key = (id, place, margin.to_bits());
+        if !seen.insert(key) {
+            continue;
+        }
         let node = graph.get(id)?;
         if let Some(bounds) = shape_bounds(node, graph, settings)? {
-            let turned = placements.placement(id, place)?.bounds(&bounds, settings.band_width());
+            let turned = placements
+                .placement(id, place)?
+                .bounds(&bounds, settings.band_width())
+                .grown(margin);
             out = Some(out.map_or(turned, |b| b.hull(turned)));
         }
-        for part in parts(graph, id, node, place, placements)? {
-            if seen.insert(part) {
-                stack.push(part);
+        let extra = match node.role() {
+            Role::Meshed(Meshed::Offset(o)) => {
+                (placements.placement(id, place)?.scale() * graph.number(o.distance())?).max(0.0)
             }
+            Role::Meshed(Meshed::Closing(c)) => {
+                placements.placement(id, place)?.scale() * graph.number(c.radius())?
+            }
+            Role::Meshed(Meshed::Tpms(_) | Meshed::Shell(_) | Meshed::Opening(_))
+            | Role::Shape(_)
+            | Role::Placed(_)
+            | Role::Joined(_)
+            | Role::Other(_) => 0.0,
+        };
+        let next_margin = margin + extra;
+        for part in parts(graph, id, node, place, placements)? {
+            stack.push((part, next_margin));
         }
     }
     Ok(out)

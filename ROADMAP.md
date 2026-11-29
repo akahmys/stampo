@@ -9,15 +9,15 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: `Node::Shell` moved from `surface_nets` to `qef::dc_mesh` (`max(d_QEF(S), −d_QEF(S) − t)`,
-  Unit Q30-2, 2026-11-29, ADR-0036, ADR-0045): `meshed_grid` builds the operand's `Hermite`
-  data via `Pointwise::for_instance` (sharing `Kept` via `Arc` for nested shells and TPMS
-  sheets); L-union SDF error dropped from `0.0884` to `2.69e-8`, M4 housing edge error from
-  `0.1450` to `5.31e-8`, cylinder to `1.64e-3`, and L-union inner Hermite crossings to
-  `7.15e-9` / `0 rad`. Measurement showed Q25 (`phi_held`) and Q26 (`SOLID_LAYER = 1e-3`,
-  inner layer only) are still required for curved numerical and sub-voxel operands, and
-  `inner_normal` takes `−∇φ(s)` at settled feet to avoid `~1e-16` noise on exact flat caps.
-  Next, Unit Q30-3 (`Node::Offset`/`Opening`/`Closing`), its plan first.
+- **Done**: `Node::Offset`, `Node::Opening` and `Node::Closing` added as `SdfOnly` graph
+  nodes (`Role::Meshed`, Unit Q30-3, 2026-11-29, ADR-0032, ADR-0045), replacing the `&Sdf`
+  `offset`/`opening`/`closing` API and its `Band::Kept`/`Band::Redistanced` split. Evaluated
+  via `qef::dc_mesh` (`d_QEF(S) − r`) with full `Step::Offset` Hermite data (`±(p − q)`),
+  two-step Hermite-QEF reconstruction for `Opening`/`Closing`, placement scaling, and nesting
+  counted in `Graph::shells`. Cylinder offset error dropped from `0.243` to `5.16e-3`,
+  opening to `1.06e-2`, closing (`r = 2.0`) to `2.27e-2`, and union seams / flush-cut
+  differences stay intact. Next, retrospective (5 of 5 units reached), then Unit Q30-4
+  (`thin_walls` moved to `d_QEF(S)`).
 - **Next**, set by the owner (2026-11-29, after Q30f and ADR-0045's rewrite): Q30's redesign
   units in order (Q30-2 `Node::Shell`, Q30-3 `Node::Offset`/`Opening`/`Closing`, Q30-4
   `thin_walls`), ahead of M5's remaining first half (Q22b surface area) and second half. Offsets, openings, closings and
@@ -166,7 +166,7 @@ History is in git.
   - Q30-2: ADR-0045 expected Q25 (`phi_held`) and Q26 (`SOLID_LAYER`) to become unnecessary
     under `d_QEF(S)`; measurement showed both are still needed for curved numerical fields
     (387/420 off without Q25) and sub-voxel thin blades (`NoNormal` without Q26).
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 

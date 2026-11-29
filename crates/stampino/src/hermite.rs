@@ -24,6 +24,7 @@ use stampino_param::{Graph, NodeId};
 use crate::Sheets;
 use crate::error::EvalError;
 use crate::foot;
+use crate::offset::Shifted;
 use crate::point::{Decided, Decider, Pointwise};
 use crate::reach::Walk;
 use crate::scalar::{Dual, Scalar};
@@ -323,6 +324,7 @@ pub(crate) fn group(decider: &Decider<'_, '_>, q: [f64; 3]) -> Result<Option<Gro
             })
         }
         Decided::Inner(..) => Some(((place, 0), group_name(decider, "shell", "inner"))),
+        Decided::Offset(_, _, kind) => Some(((place, 0), group_name(decider, kind, "surface"))),
         Decided::Fillet => Some(((place, 0), group_name(decider, "blend", "fillet"))),
     })
 }
@@ -405,9 +407,26 @@ impl Asked<'_> {
     ) -> Result<(Option<[f32; 3]>, String), EvalError> {
         Ok(match decider.by {
             Decided::Inner(hollow, solid) => {
-                let away = self.inner_normal(walk, hollow, solid, p)?;
+                let away = self.inner_normal(walk, hollow, solid, p, axis)?;
                 let name = group_name(decider, "shell", "inner");
-                (away.and_then(|g| pointing(g, axis, inside)), name)
+                let normal = away.and_then(|g| pointing(g, axis, inside)).or_else(|| {
+                    let (dist, q) = hollow.nearest.nearest(p, hollow.reach);
+                    q.filter(|_| dist > 0.0).and_then(|q| {
+                        let mut g = sub(p, q);
+                        if let Some(c) = g.get_mut(axis)
+                            && c.abs() <= 1e-12 * dist
+                        {
+                            *c = 0.0;
+                        }
+                        pointing(g, axis, inside)
+                    })
+                });
+                (normal, name)
+            }
+            Decided::Offset(shifted, _solid, kind) => {
+                let outward = self.offset_normal(shifted, p, axis);
+                let name = group_name(decider, kind, "surface");
+                (outward.and_then(|g| pointing(g, axis, inside)), name)
             }
             Decided::Fillet | Decided::Shape(..) => {
                 let name = group_name(decider, "blend", "fillet");
@@ -428,8 +447,9 @@ impl Asked<'_> {
         hollow: &Hollow,
         solid: usize,
         p: [f64; 3],
+        axis: usize,
     ) -> Result<Option<[f64; 3]>, EvalError> {
-        let (_, Some(q)) = hollow.nearest.nearest(p, hollow.reach) else {
+        let (dist, Some(q)) = hollow.nearest.nearest(p, hollow.reach) else {
             return Ok(None);
         };
         // The solid's field and gradient; none where its gradient is none, a field found
@@ -438,7 +458,7 @@ impl Asked<'_> {
             let g = self.field.step_dual(walk, solid, s)?;
             Ok(g.gradient.iter().all(|c| c.is_finite()).then_some((g.value, g.gradient)))
         };
-        Ok(Some(match foot::foot(surface, p, q, hollow.reach)? {
+        let mut away = match foot::foot(surface, p, q, hollow.reach)? {
             Some(s) => {
                 // At the settled foot, p − s is along −∇φ(s); taking −∇φ(s) avoids the
                 // ~1e-16 tangential residual of p − s on a flat face parallel to an edge.
@@ -450,7 +470,36 @@ impl Asked<'_> {
                 }
             }
             None => sub(p, q),
-        }))
+        };
+        let scale = dist.max(length(away));
+        if let Some(c) = away.get_mut(axis)
+            && c.abs() <= 1e-12 * scale
+        {
+            *c = 0.0;
+        }
+        Ok(Some(away))
+    }
+
+    /// An offset surface's outward normal at `p`: the exact gradient of `d_QEF(S) − r`,
+    /// `p − q` for outward offsets (`r > 0`) and `q − p` for inward offsets (`r < 0`), where
+    /// `q` is the nearest point on the operand's QEF mesh. This gives exact radial normals on
+    /// rounded convex/concave rims and exact face normals on flat/curved faces. A tangential
+    /// rounding residual along `axis` below `1e-12` of the length is zeroed so flat faces on
+    /// lattice planes do not fail sign consistency.
+    fn offset_normal(&self, shifted: &Shifted, p: [f64; 3], axis: usize) -> Option<[f64; 3]> {
+        let (dist, Some(q)) = shifted.nearest.nearest(p, shifted.reach) else {
+            return None;
+        };
+        if dist <= 0.0 || !dist.is_finite() {
+            return None;
+        }
+        let mut g = if shifted.distance > 0.0 { sub(p, q) } else { sub(q, p) };
+        if let Some(c) = g.get_mut(axis)
+            && c.abs() <= 1e-12 * dist
+        {
+            *c = 0.0;
+        }
+        Some(g)
     }
 }
 

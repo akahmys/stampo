@@ -1,128 +1,145 @@
-//! Offsets, closings and openings of an SDF (ARCHITECTURE.md §5.1, ADR-0032).
+//! Offsets, openings and closings of a solid via its Hermite-QEF surface
+//! (ARCHITECTURE.md §5.1, ADR-0032, ADR-0045).
 //!
-//! An offset by r moves the zero set r outwards, or inwards for r below zero: the result's
-//! value at a voxel is the distance to the zero set less r, clamped to the band. Within the
-//! band the distance is φ as evaluated. Past it, where the result's band reaches, it is the
-//! distance to the zero set's surface-nets mesh, signed by φ: the regions within reach of a
-//! leaf are made leaves first, the background's outwards and the tiles' inwards. Leaves left
-//! holding no voxel within the band are then made tiles or left to the background.
-//!
-//! An offset's values are the distance to the input's zero set less r: the result's own
-//! distance only where no surfaces joined or parted. A closing is an offset by r and one
-//! back, an opening by −r and back, the second offset taking every value from the first's
-//! mesh (ADR-0032).
+//! `Offset(S, r)` evaluates `d_QEF(S) - r` clamped to the band, where `d_QEF(S)` is the
+//! signed Euclidean distance to the operand's Hermite-QEF Dual Contouring mesh (`qef::dc_mesh`),
+//! signed by the operand's φ. `Opening(S, r)` and `Closing(S, r)` compose two offsets with
+//! fresh Hermite-QEF reconstruction in between.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use brodo::accessor::ValueAccessor;
+use brodo::hermite::Hermite;
 use brodo::topology::{Location, Topology};
-use stampino_param::Requirement;
 
-use crate::Sdf;
 use crate::error::EvalError;
-use crate::layers::{Edit, Fate, LEAF_EDGE, apply, fate, origins, region_origin, sampled, to_f32};
-use crate::mesh::{Mesh, surface_nets, world};
+use crate::layers::{
+    Edit, Fate, LEAF_EDGE, Layers, Tag, apply, fate, origins, region_origin, sampled, to_f32,
+};
+use crate::mesh::{Mesh, world};
+use crate::qef;
+use crate::scalar::{Dual, EPSILON, Probe, Scalar};
+use crate::settings::Settings;
 use crate::vector::{along, dot, sub};
 
-/// The metadata key of the graph's hash, which an offset's result no longer has.
-const GRAPH_HASH: &str = "stampino.graph_hash";
-
-/// `sdf` offset by `distance`, in its unit: outwards when positive, inwards when negative.
-///
-/// The result has no graph hash in its metadata, since it is no graph's evaluation, and no
-/// Hermite data. `max_regions` bounds the leaf-sized regions the offset adds.
-///
-/// A known limit, until Q30's redesign (ROADMAP.md §1): where operands meet, φ is no
-/// distance, inside a union near its seams and outside a difference near its cut's rim, so
-/// that an inward offset may part a union's seam and an outward one lid a cut; what is
-/// measured of the result, its mass properties among them, carries that error.
-///
-/// # Errors
-///
-/// [`EvalError::InvalidSetting`] if `distance` is not finite;
-/// [`EvalError::OffsetOverBudget`] if the offset would add more than `max_regions` regions,
-/// or its reach passes brodo's coordinates; brodo's errors from reading and editing the grid.
-pub fn offset(sdf: &Sdf, distance: f64, max_regions: u64) -> Result<Sdf, EvalError> {
-    shift(sdf, distance, max_regions, Band::Kept)
+/// An offset's operand's Hermite-QEF surface, kept for pointwise evaluation and Hermite data
+/// (ADR-0032, ADR-0045).
+pub(crate) struct Shifted {
+    /// The QEF mesh's nearest point search.
+    pub(crate) nearest: Nearest,
+    /// Search reach: `|distance| + band`.
+    pub(crate) reach: f64,
+    /// Signed offset distance in world units (positive outwards, negative inwards).
+    pub(crate) distance: f64,
 }
 
-/// Where an offset's values come from within the input's band.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Band {
-    /// φ as evaluated, a distance to its zero set.
-    Kept,
-    /// The distance to the zero set's mesh, as past the band: φ is an offset's, the distance
-    /// to the zero set before it less r, not to its own where the offset joined or parted
-    /// surfaces.
-    Redistanced,
-}
-
-fn shift(sdf: &Sdf, distance: f64, max_regions: u64, within: Band) -> Result<Sdf, EvalError> {
-    if !distance.is_finite() {
-        return Err(EvalError::InvalidSetting {
-            setting: "distance",
-            requirement: Requirement::Finite,
-        });
+impl Shifted {
+    /// The offset's value `d_QEF(S) - distance` at `p`, from its operand's value `solid`.
+    pub(crate) fn value(&self, solid: f64, p: [f64; 3]) -> f64 {
+        let unsigned = self.nearest.distance(p, self.reach);
+        let d = if solid < 0.0 {
+            if unsigned == 0.0 { -f64::from(EPSILON) } else { -unsigned }
+        } else {
+            unsigned
+        };
+        d - self.distance
     }
-    let h = sdf.meta.transform[0][0];
-    let band = f64::from(sdf.grid.field().background());
+
+    /// The offset's value and gradient at `p` for Hermite crossings and `decided`.
+    /// When `distance == 0.0`, the surface is the operand's own (returns `(solid, false)`).
+    pub(crate) fn dual(&self, solid: Dual, p: [f64; 3], probe: &Probe) -> (Dual, bool) {
+        if self.distance == 0.0 {
+            return (solid, false);
+        }
+        let (unsigned, foot) = self.nearest.nearest(p, self.reach);
+        let d = if solid.value < 0.0 {
+            if unsigned == 0.0 { -f64::from(EPSILON) } else { -unsigned }
+        } else {
+            unsigned
+        };
+        let value = d - self.distance;
+        let Some(q) = foot.filter(|_| unsigned > 0.0) else {
+            return (Dual::from_f64(value), true);
+        };
+        let sign = if solid.value < 0.0 { -1.0 } else { 1.0 };
+        let grad = [0, 1, 2].map(|k| sign * (p[k] - q[k]) / unsigned);
+        (Dual::new(value, grad, probe), true)
+    }
+}
+
+/// Offsets `solid` by `distance` (world units) using its Hermite-QEF surface built from
+/// `hermite`.
+pub(crate) fn shift(
+    solid: Layers,
+    hermite: &Hermite,
+    distance: f64,
+    settings: &Settings,
+    tag: Tag,
+) -> Result<(Layers, Shifted), EvalError> {
+    let Layers { sdf: grid, sources } = solid;
+    let transform = settings.voxel_to_world();
+    let h = settings.voxel_size();
+    let band = settings.band_width();
     let reach = distance.abs() + band;
-    let edits = grown(sdf.grid.topology(), reach, h, distance > 0.0, max_regions)?;
-    let mesh = surface_nets(sdf)?;
+    let edits = if distance == 0.0 {
+        Vec::new()
+    } else {
+        grown(grid.topology(), reach, h, distance > 0.0, settings.max_regions())?
+    };
+    let mesh = qef::dc_mesh(hermite, h)?;
     let nearest = Nearest::new(mesh, LEAF_EDGE as f64 * h);
-    let mut grid = sdf.grid.clone();
-    grid.edit(|e| apply(e, &edits))?;
-    let original = &sdf.grid;
-    let meta = &sdf.meta;
-    grid.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
+    let shifted = Shifted { nearest, reach, distance };
+    let original = &grid;
+    let mut out = Layers { sdf: original.clone(), sources };
+    out.edit(&edits)?;
+    out.sdf.par_update_leaves(|t, n, values| -> Result<(), EvalError> {
         let mut at = ValueAccessor::new(original.topology(), original.field())?;
-        for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
+        for (v, value) in t.leaf_voxels(n)?.zip(values.iter_mut()) {
             let before = f64::from(at.get(v));
-            let d = if within == Band::Kept && before.abs() < band {
-                before
-            } else {
-                let unsigned = nearest.distance(world(&meta.transform, v.map(f64::from)), reach);
-                if before < 0.0 { -unsigned } else { unsigned }
-            };
-            *value = sampled(d - distance, band)?;
+            let val = shifted.value(before, world(&transform, v.map(f64::from)));
+            *value = sampled(val, band)?;
         }
         Ok(())
     })?;
-    prune(&mut grid, band)?;
-    let mut meta = sdf.meta.clone();
-    meta.extra.remove(GRAPH_HASH);
-    Ok(Sdf { grid, meta, hermite: None })
-}
-
-/// `sdf` closed by `radius`: offset outwards by it and back, filling what is concave and
-/// narrower than twice the radius. [`offset`]'s known limit holds.
-///
-/// # Errors
-///
-/// [`EvalError::InvalidSetting`] if `radius` is not finite and positive; those of [`offset`].
-pub fn closing(sdf: &Sdf, radius: f64, max_regions: u64) -> Result<Sdf, EvalError> {
-    positive(radius)?;
-    shift(&offset(sdf, radius, max_regions)?, -radius, max_regions, Band::Redistanced)
-}
-
-/// `sdf` opened by `radius`: offset inwards by it and back, removing what is thinner than
-/// twice the radius. [`offset`]'s known limit holds.
-///
-/// # Errors
-///
-/// Those of [`closing`].
-pub fn opening(sdf: &Sdf, radius: f64, max_regions: u64) -> Result<Sdf, EvalError> {
-    positive(radius)?;
-    shift(&offset(sdf, -radius, max_regions)?, radius, max_regions, Band::Redistanced)
-}
-
-fn positive(radius: f64) -> Result<(), EvalError> {
-    let invalid = |requirement| EvalError::InvalidSetting { setting: "radius", requirement };
-    if !radius.is_finite() {
-        return Err(invalid(Requirement::Finite));
+    if let (Some(numbers), Some(number)) = (&mut out.sources, tag) {
+        numbers.par_update_leaves(|_, _, values| -> Result<(), EvalError> {
+            values.fill(number);
+            Ok(())
+        })?;
     }
-    if radius <= 0.0 {
-        return Err(invalid(Requirement::Positive));
+    prune_layers(&mut out, band, tag)?;
+    Ok((out, shifted))
+}
+
+/// Every leaf holding no voxel within the band made a tile inside or left to the background,
+/// keeping `sources` on the same topology.
+fn prune_layers(layers: &mut Layers, band: f64, tag: Tag) -> Result<(), EvalError> {
+    let grid = &layers.sdf;
+    let t = grid.topology();
+    let (mut edits, mut tiles) = (Vec::new(), Vec::new());
+    for n in t.leaf_numbers() {
+        let o = t.leaf_origin(n)?;
+        match fate(grid.field().leaf(t, n)?, |v| f64::from(v).abs() < band) {
+            Fate::Leaf => {}
+            Fate::Tile => {
+                edits.push(Edit::Deactivate(o));
+                tiles.push(o);
+            }
+            Fate::Background => edits.push(Edit::Deactivate(o)),
+        }
+    }
+    edits.extend(tiles.iter().map(|o| Edit::AddTile(*o)));
+    layers.edit(&edits)?;
+    let inside = to_f32(-band);
+    for o in tiles {
+        if let Location::Tile(n, _) = layers.sdf.topology().locate(o) {
+            layers.sdf.set_tile(n, inside)?;
+        }
+        if let (Some(s), Some(number)) = (&mut layers.sources, tag)
+            && let Location::Tile(n, _) = s.topology().locate(o)
+        {
+            s.set_tile(n, number)?;
+        }
     }
     Ok(())
 }

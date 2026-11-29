@@ -166,6 +166,9 @@ pub(crate) fn parts(
         }
         Role::Joined(Joined::Blend(b)) => b.operands().map(|operand| (operand, place)).to_vec(),
         Role::Meshed(Meshed::Shell(s)) => vec![(s.operand(), place)],
+        Role::Meshed(Meshed::Offset(o)) => vec![(o.operand(), place)],
+        Role::Meshed(Meshed::Opening(o)) => vec![(o.operand(), place)],
+        Role::Meshed(Meshed::Closing(c)) => vec![(c.operand(), place)],
         Role::Meshed(Meshed::Tpms(t)) => {
             if place.row != 0 {
                 return Err(EvalError::TransformedSheet { node: id });
@@ -334,6 +337,32 @@ fn own_regions(
                 return Ok(None);
             };
             (raster::region_count(id, &solid, settings)?, solid)
+        }
+        Role::Meshed(Meshed::Offset(o)) => {
+            let Some(solid) = reached_bounds(graph, (o.operand(), place), settings, placements)?
+            else {
+                return Ok(None);
+            };
+            let d =
+                (placements.placement(id, place)?.scale() * graph.number(o.distance())?).max(0.0);
+            let grown = solid.grown(d);
+            (raster::region_count(id, &grown, settings)?, grown)
+        }
+        Role::Meshed(Meshed::Opening(o)) => {
+            let Some(solid) = reached_bounds(graph, (o.operand(), place), settings, placements)?
+            else {
+                return Ok(None);
+            };
+            (raster::region_count(id, &solid, settings)?.saturating_mul(2), solid)
+        }
+        Role::Meshed(Meshed::Closing(c)) => {
+            let Some(solid) = reached_bounds(graph, (c.operand(), place), settings, placements)?
+            else {
+                return Ok(None);
+            };
+            let r = placements.placement(id, place)?.scale() * graph.number(c.radius())?;
+            let grown = solid.grown(r);
+            (raster::region_count(id, &grown, settings)?.saturating_mul(2), grown)
         }
         Role::Meshed(Meshed::Tpms(t)) => {
             // g's leaves in the box of the body's shapes grown, and the sheet's leaves at the

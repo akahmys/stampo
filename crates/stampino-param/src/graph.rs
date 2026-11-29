@@ -2,6 +2,7 @@
 
 use crate::error::GraphError;
 use crate::node::{self, Node, Shell};
+use crate::role::{Meshed, Role};
 use crate::scalar::Value;
 use crate::unit::Unit;
 
@@ -140,7 +141,16 @@ impl Graph {
             .into_iter()
             .filter_map(|operand| self.shells.get(operand.place()?).copied())
             .max();
-        u32::from(matches!(node, Node::Shell(_))) + most.unwrap_or(0)
+        let own = match node.role() {
+            Role::Meshed(Meshed::Shell(_) | Meshed::Offset(_)) => 1,
+            Role::Meshed(Meshed::Opening(_) | Meshed::Closing(_)) => 2,
+            Role::Meshed(Meshed::Tpms(_))
+            | Role::Shape(_)
+            | Role::Placed(_)
+            | Role::Joined(_)
+            | Role::Other(_) => 0,
+        };
+        own + most.unwrap_or(0)
     }
 
     /// The node with `id`.

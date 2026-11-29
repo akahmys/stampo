@@ -34,6 +34,8 @@ pub(crate) enum Kind<'a> {
     Blend(BlendOperation, [usize; 2]),
     /// A shell of the solid.
     Shell(usize),
+    /// An offset of the solid by a signed distance.
+    Offset(usize, f64),
 }
 
 /// A union whose parts, opened, number at least this many has a tree of their reaches.
@@ -86,6 +88,9 @@ impl Reaches {
                     (r, k)
                 }
                 Kind::Shell(solid) => (reach_at(solid), k),
+                Kind::Offset(solid, distance) => {
+                    (reach_at(solid).map(|b| b.grown(distance.max(0.0))), k)
+                }
             };
             reach.push(r);
             first.push(f);
@@ -102,6 +107,14 @@ impl Reaches {
     /// The step deciding the step at `k` where it is left out.
     pub(crate) fn first(&self, k: usize) -> usize {
         self.first.get(k).copied().unwrap_or(k)
+    }
+
+    /// Appends an offset step on top of `solid` by `distance`, extending the reaches in place.
+    pub(crate) fn push_offset(&mut self, solid: usize, distance: f64) {
+        let k = self.reach.len();
+        let r = self.reach.get(solid).copied().flatten().map(|b| b.grown(distance.max(0.0)));
+        self.reach.push(r);
+        self.first.push(k);
     }
 
     /// The tree of the union at `k`, if it has one.
@@ -128,7 +141,7 @@ fn trees(kinds: &[Kind<'_>], reach: &[Option<Bounds>]) -> BTreeMap<usize, Tree> 
             Kind::Shape(_) => (&[], false),
             Kind::Union(parts) => (parts, true),
             Kind::Difference(two) | Kind::Larger(two) | Kind::Blend(_, two) => (two, false),
-            Kind::Shell(solid) => (std::slice::from_ref(solid), false),
+            Kind::Shell(solid) | Kind::Offset(solid, _) => (std::slice::from_ref(solid), false),
         };
         let marks = if by_union { &mut in_union } else { &mut elsewhere };
         for k in parts {
