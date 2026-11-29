@@ -221,8 +221,9 @@ impl<'g> Asked<'g> {
             // A fillet of an operand found numerically has no gradient by the dual number,
             // and takes the whole field's as such a shape does.
             let numeric = value.gradient.iter().any(|g| !g.is_finite());
-            let fillet = matches!(decider.by, Decided::Fillet) && numeric;
-            let normal = self.differenced(walk, normal, fillet, q, h, (axis, inside))?;
+            let fallback = (matches!(decider.by, Decided::Fillet) && numeric)
+                || matches!(decider.by, Decided::Offset(..));
+            let normal = self.differenced(walk, normal, fallback, q, h, (axis, inside))?;
             let normal = normal.ok_or(no_normal)?;
             return Ok(Found { fraction, normal, group: (decider.place, 0), name });
         };

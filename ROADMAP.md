@@ -9,12 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M5 wall thickness field (`stampino::thickness_field`, `ThicknessField`,
-  2026-11-30, ADR-0025, ADR-0045): splits every inside tile (bounded by `max_regions`),
-  evaluates `d_QEF(S)` and stamps maximal inscribed sphere diameter (`2r` of descending
-  medial balls, at least `2 · d_QEF(p)`) in parallel across leaves with `0` outside and no
-  `2 × band` cap. Verified on a 12 mm plate (`>> 2 × band`), fin-on-block, union seam, and
-  M1's impeller. Next: M5's second half (measurements on `Offset`/`Opening`/`Closing`/`Shell`).
+- **Done**: M5 second half (`crates/stampino/tests/m5_{offset,opening,closing,shell}.rs`,
+  2026-11-30): verified `mass_properties`, `surface_area`, `closed_voids` and
+  `thickness_field` on `Node::Offset`, `Node::Opening`, `Node::Closing` and `Node::Shell`
+  against closed forms (spheres, Steiner rounded cubes, bridged plates, hollow box/sphere),
+  fixing `hermite.rs` so `Decided::Offset` falls back to central differences on grazing
+  QEF-rim crossings (`Closing` bridged plates). Next: M7 (Q16 spike for public QEF mesher).
 - **Next**, set by the owner (2026-11-30, reordered by general shape-kernel priority):
   M5's core measurements first (B-rep mass properties and surface area, closed voids, wall
   thickness field, and M5's second half on `Offset`/`Opening`/`Closing`/`Shell`), then M7
@@ -162,7 +162,7 @@ History is in git.
     made whole (`spikes/q29a-tie-bed`); the mesh's distance in φ's place parts no seam but
     cuts a box's edges by up to 1.1547 voxels (`spikes/q30-distance`). Q30, ADR-0045.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 1 (at most 5)
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 
@@ -341,8 +341,8 @@ is the first half's plan's to propose.
 
 **The second half**
 
-- [ ] The measurements of an offset's, an opening's, a closing's and a shell's results,
-      within the first half's bounds, after Q30's redesign
+- [x] The measurements of an offset's, an opening's, a closing's and a shell's results,
+      within the first half's bounds, after Q30's redesign (`tests/m5_{offset,opening,closing,shell}.rs`)
 
 ### M9 — Curves in space, sweeps, lofts and chamfers, set by the owner (2026-11-22)
 
