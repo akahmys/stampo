@@ -10,6 +10,7 @@ use brodo::tree::Coord;
 use crate::Sdf;
 use crate::error::EvalError;
 use crate::layers::LEAF_EDGE;
+use crate::mass::voxel_volume;
 use crate::mesh::world;
 
 /// A closed void inside a solid: an enclosed air region (`φ ≥ 0`) not reachable from the
@@ -80,13 +81,6 @@ pub fn closed_voids(sdf: &Sdf) -> Result<Vec<Void>, EvalError> {
         });
     }
     Ok(out)
-}
-
-fn voxel_volume(a: &[[f64; 4]; 3]) -> f64 {
-    let det = a[0][0] * (a[1][1] * a[2][2] - a[1][2] * a[2][1])
-        - a[0][1] * (a[1][0] * a[2][2] - a[1][2] * a[2][0])
-        + a[0][2] * (a[1][0] * a[2][1] - a[1][1] * a[2][0]);
-    det.abs()
 }
 
 fn record(voids: &mut BTreeMap<u32, Accum>, id: u32, lo: Coord, hi: Coord, count: u64) {

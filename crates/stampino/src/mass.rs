@@ -147,9 +147,7 @@ pub fn mass_properties(sdf: &Sdf) -> Result<MassProperties, EvalError> {
 /// reading the Hermite grid.
 pub fn surface_area(sdf: &Sdf) -> Result<f64, EvalError> {
     let hermite = sdf.hermite.as_ref().ok_or(EvalError::NoHermite)?;
-    let a = sdf.meta.transform;
-    let linear: Matrix3 = [0, 1, 2].map(|i| [a[i][0], a[i][1], a[i][2]]);
-    let h = determinant(&linear).abs().cbrt();
+    let h = voxel_volume(&sdf.meta.transform).cbrt();
     let mesh = dc_mesh(hermite, h)?;
     if mesh.triangles.is_empty() {
         return Err(EvalError::NoVolume);
@@ -210,6 +208,12 @@ fn determinant(m: &Matrix3) -> f64 {
     m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1])
         - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0])
         + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0])
+}
+
+/// The world-space volume of one voxel under an SDF's grid transform (`|det A|`).
+pub(crate) fn voxel_volume(a: &[[f64; 4]; 3]) -> f64 {
+    let linear: Matrix3 = [0, 1, 2].map(|i| [a[i][0], a[i][1], a[i][2]]);
+    determinant(&linear).abs()
 }
 
 /// The factor on the larger of the two spreads [`estimated`] takes: the largest ratio of

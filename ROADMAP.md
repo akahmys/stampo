@@ -9,12 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M5 closed voids (`stampino::closed_voids(&sdf)`, 2026-11-30, ADR-0048): labels
-  air (`φ ≥ 0`) under 6-connectivity via `brodo::analysis::label`, returns every component
-  not reaching the exterior with voxel count (including enclosed unallocated background
-  blocks), approximate volume, world bounds and an interior point. Verified on solid/open
-  shapes, large hollowed `Node::Shell`, two separate/drained cavities, and M1's impeller.
-  Next: retrospective (5/5 units reached), then M5 wall thickness field.
+- **Done**: Retrospective and refactoring (2026-11-30, after 5 units: Q30-4, Q22b spike,
+  M5 SDF surface area, M5 B-rep mass/area, M5 closed voids): deduplicated `voxel_volume`
+  between `mass.rs` and `voids.rs` with zero behaviour, API or test changes; verified
+  `brodo` (`v1.4.0` = `f0a9c44`, remote `HEAD` = `0181c78`, unchanged) and reset the
+  retrospective count to 0. Next: M5 wall thickness field.
 - **Next**, set by the owner (2026-11-30, reordered by general shape-kernel priority):
   M5's core measurements first (B-rep mass properties and surface area, closed voids, wall
   thickness field, and M5's second half on `Offset`/`Opening`/`Closing`/`Shell`), then M7
@@ -106,9 +105,9 @@ History is in git.
   1.1.0 to 1.4.0 add without breaking, no format version changing (their CHANGELOG).
   Reached by what stampino calls, its tests passing unchanged: `cache.rs`'s writing put
   in one function for `cache::Writer`, and `topology.rs`'s remap rebuilt for
-  `Remap::between` (1.3.0). Bearing on later work, not used yet: `Labels::leaf`, `tile`
-  and `outside` (1.4.0) and `analysis::label` no longer refusing leaves spread far apart
-  (1.3.0), for M5's closed voids, weighed at its plan; `Remap::between` and
+  `Remap::between` (1.3.0). Used by `voids.rs` (M5 closed voids, ADR-0048): `Labels::leaf`,
+  `tile` and `outside` (1.4.0) and `analysis::label` no longer refusing leaves spread far
+  apart (1.3.0). Bearing on later work, not used yet: `Remap::between` and
   `Topology::union` (1.3.0), for the review's check of `layers.rs`. The rest is behind
   the `archive` and `vdb` features stampino leaves off (1.3.1's fix among it), or in
   colino and mestolo. The repository is public. What its releases
@@ -162,7 +161,7 @@ History is in git.
     made whole (`spikes/q29a-tie-bed`); the mesh's distance in φ's place parts no seam but
     cuts a box's edges by up to 1.1547 voxels (`spikes/q30-distance`). Q30, ADR-0045.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
