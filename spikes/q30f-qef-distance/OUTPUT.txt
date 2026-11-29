@@ -1,0 +1,54 @@
+## run.sh 7b0bc9a 2026-11-29
+## Accuracy, sign mismatches, convergence and universality
+=== 1. Polyhedral CSG exact distance error (in voxels, h = 0.25) ===
+stack axis-aligned max_err_voxels: phi=1.799374e0 sn=1.154701e0 qef_clamped=7.075193e-8 qef_relaxed=7.075193e-8
+stack rotated      max_err_voxels: phi=1.872585e0 sn=9.669190e-1 qef_clamped=2.788357e-1 qef_relaxed=2.476475e-1
+ring axis-aligned max_err_voxels: phi=1.799374e0 sn=1.154701e0 qef_clamped=7.075193e-8 qef_relaxed=7.075193e-8
+ring rotated      max_err_voxels: phi=1.910657e0 sn=9.669190e-1 qef_clamped=4.750384e-1 qef_relaxed=4.750384e-1
+coplanar axis-aligned max_err_voxels: phi=5.914878e-8 sn=1.154701e0 qef_clamped=7.075193e-8 qef_relaxed=7.075193e-8
+coplanar rotated      max_err_voxels: phi=5.957110e-8 sn=9.959519e-1 qef_clamped=2.476475e-1 qef_relaxed=2.476475e-1
+boss axis-aligned max_err_voxels: phi=1.956818e0 sn=1.154701e0 qef_clamped=3.982481e-2 qef_relaxed=3.982481e-2
+boss rotated      max_err_voxels: phi=1.893409e0 sn=9.243459e-1 qef_clamped=2.639343e-1 qef_relaxed=7.257825e-2
+
+=== 2. Sign disagreements vs R (merged) across 13 placements (h = 0.25) ===
+stack offset_in  sign_diff vs R: head=7487 sn=21 qef_clamped=0 qef_relaxed=0
+stack offset_out sign_diff vs R: head=0 sn=13 qef_clamped=0 qef_relaxed=0
+stack shell      sign_diff vs R: head=132 sn=68 qef_clamped=0 qef_relaxed=0
+ring offset_in  sign_diff vs R: head=4107 sn=19 qef_clamped=0 qef_relaxed=0
+ring offset_out sign_diff vs R: head=0 sn=30 qef_clamped=0 qef_relaxed=0
+ring shell      sign_diff vs R: head=45 sn=45 qef_clamped=0 qef_relaxed=0
+coplanar offset_in  sign_diff vs R: head=0 sn=0 qef_clamped=0 qef_relaxed=0
+coplanar offset_out sign_diff vs R: head=0 sn=0 qef_clamped=0 qef_relaxed=0
+coplanar shell      sign_diff vs R: head=0 sn=0 qef_clamped=0 qef_relaxed=0
+flush offset_in  sign_diff vs R: head=0 sn=0 qef_clamped=0 qef_relaxed=0
+flush offset_out sign_diff vs R: head=851 sn=34 qef_clamped=0 qef_relaxed=0
+flush shell      sign_diff vs R: head=0 sn=0 qef_clamped=0 qef_relaxed=0
+boss offset_in  sign_diff vs R: head=2619 sn=51 qef_clamped=0 qef_relaxed=0
+boss offset_out sign_diff vs R: head=0 sn=0 qef_clamped=0 qef_relaxed=0
+boss shell      sign_diff vs R: head=95 sn=86 qef_clamped=0 qef_relaxed=0
+edge all_13_placements_finite=true
+
+=== 3. Curved analytic solids convergence (h = 1.0, 0.5, 0.25) ===
+cylinder h=1.00: sn=6.462927e-1 (0.6463h) qef_clamped=3.892358e-2 (0.0389h) qef_relaxed=3.892358e-2 (0.0389h)
+cylinder h=0.50: sn=3.213621e-1 (0.6427h) qef_clamped=1.457555e-2 (0.0292h) qef_relaxed=1.145191e-2 (0.0229h)
+cylinder h=0.25: sn=1.578022e-1 (0.6312h) qef_clamped=9.262852e-3 (0.0371h) qef_relaxed=2.477478e-3 (0.0099h)
+cylinder ratio (world err): qef_clamped 1->0.5=2.67x 0.5->0.25=1.57x | qef_relaxed 1->0.5=3.40x 0.5->0.25=4.62x
+sphere h=1.00: sn=1.177997e-1 (0.1178h) qef_clamped=6.500473e-2 (0.0650h) qef_relaxed=6.560348e-2 (0.0656h)
+sphere h=0.50: sn=3.231907e-2 (0.0646h) qef_clamped=1.719823e-2 (0.0344h) qef_relaxed=1.719823e-2 (0.0344h)
+sphere h=0.25: sn=8.008954e-3 (0.0320h) qef_clamped=4.417455e-3 (0.0177h) qef_relaxed=4.417455e-3 (0.0177h)
+sphere ratio (world err): qef_clamped 1->0.5=3.78x 0.5->0.25=3.89x | qef_relaxed 1->0.5=3.81x 0.5->0.25=3.89x
+torus h=1.00: sn=2.499124e-1 (0.2499h) qef_clamped=1.441885e-1 (0.1442h) qef_relaxed=1.441885e-1 (0.1442h)
+torus h=0.50: sn=5.821677e-2 (0.1164h) qef_clamped=3.735470e-2 (0.0747h) qef_relaxed=3.735470e-2 (0.0747h)
+torus h=0.25: sn=1.549906e-2 (0.0620h) qef_clamped=1.949925e-2 (0.0780h) qef_relaxed=1.949925e-2 (0.0780h)
+torus ratio (world err): qef_clamped 1->0.5=3.86x 0.5->0.25=1.92x | qef_relaxed 1->0.5=3.86x 0.5->0.25=1.92x
+
+=== 4. M3 bracket (h = 0.5) against R ===
+m3 h=0.5 HEAD       offset_in=2712 offset_out=0
+m3 h=0.5 sn          offset_in=0 offset_out=0 shell=0 opening=0 closing=0 seam_intact=true
+m3 h=0.5 qef_clamped offset_in=0 offset_out=0 shell=0 opening=0 closing=0 seam_intact=true
+m3 h=0.5 qef_relaxed offset_in=0 offset_out=0 shell=0 opening=0 closing=0 seam_intact=true
+
+=== 5. Universality: Blend, Tpms, M1 impeller, 2-step opening/closing ===
+blend: mesh=(1588v,3172t,finite=true) off_in=(16, 1616, true) shell=(46, 2968, true) opening=(46, 3656, true)
+tpms: mesh=(18328v,36864t,finite=true) off_out=(215, 30703, true) shell=(215, 16566, true)
+m1 h=1.0: mesh=(17154v,34448t,finite=true) off_in=(287, 8160, true) shell=(297, 14170, true)

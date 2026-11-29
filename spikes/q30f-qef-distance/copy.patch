@@ -1,0 +1,138 @@
+diff --git a/crates/stampino/src/lib.rs b/crates/stampino/src/lib.rs
+index 246f5c9..7f33a8a 100644
+--- a/crates/stampino/src/lib.rs
++++ b/crates/stampino/src/lib.rs
+@@ -40,6 +40,7 @@ pub mod mesh;
+ pub mod named;
+ pub mod offset;
+ pub mod path;
++pub mod q30f;
+ mod point;
+ mod raster;
+ mod reach;
+diff --git a/crates/stampino/src/offset.rs b/crates/stampino/src/offset.rs
+index 008ed88..1b77c2c 100644
+--- a/crates/stampino/src/offset.rs
++++ b/crates/stampino/src/offset.rs
+@@ -198,7 +198,7 @@ fn span(t: &Topology) -> Result<i64, EvalError> {
+ 
+ /// Every leaf holding no voxel within the band made a tile inside, or left to the
+ /// background outside.
+-fn prune(grid: &mut brodo::grid::Grid<f32>, band: f64) -> Result<(), EvalError> {
++pub(crate) fn prune(grid: &mut brodo::grid::Grid<f32>, band: f64) -> Result<(), EvalError> {
+     let t = grid.topology();
+     let (mut edits, mut tiles) = (Vec::new(), Vec::new());
+     for n in t.leaf_numbers() {
+diff --git a/crates/stampino/src/q30f.rs b/crates/stampino/src/q30f.rs
+new file mode 100644
+index 0000000..4780d40
+--- /dev/null
++++ b/crates/stampino/src/q30f.rs
+@@ -0,0 +1,107 @@
++//! Q30f spike helpers: expose `Nearest` and mesh-backed offset/shell using stampino's own
++//! grid edits, `Nearest`, `sampled`, and `prune`.
++
++use std::collections::BTreeSet;
++
++use brodo::accessor::ValueAccessor;
++
++use crate::Sdf;
++use crate::error::EvalError;
++use crate::layers::{Edit, LEAF_EDGE, apply, sampled};
++use crate::mesh::{Mesh, world};
++use crate::offset::{Nearest, grown, prune};
++
++/// Wrapper exposing `stampino`'s own `Nearest` search.
++pub struct MeshDistance(Nearest);
++
++impl MeshDistance {
++    /// Build from `mesh` with cube side `cell`.
++    #[must_use]
++    pub fn new(mesh: Mesh, cell: f64) -> Self {
++        Self(Nearest::new(mesh, cell))
++    }
++
++    /// Unsigned distance from `p` to nearest triangle, capped at `cap`.
++    #[must_use]
++    pub fn distance(&self, p: [f64; 3], cap: f64) -> f64 {
++        self.0.distance(p, cap)
++    }
++}
++
++/// Offset `sdf` by `distance` using `mesh` everywhere (within and past the band), signed by
++/// `sdf`'s φ.
++pub fn offset_with_mesh(
++    sdf: &Sdf,
++    mesh: Mesh,
++    distance: f64,
++    max_regions: u64,
++) -> Result<Sdf, EvalError> {
++    let h = sdf.meta.transform[0][0];
++    let band = f64::from(sdf.grid.field().background());
++    let reach = distance.abs() + band;
++    let edits = grown(sdf.grid.topology(), reach, h, distance > 0.0, max_regions)?;
++    let nearest = Nearest::new(mesh, LEAF_EDGE as f64 * h);
++    let mut grid = sdf.grid.clone();
++    grid.edit(|e| apply(e, &edits))?;
++    let original = &sdf.grid;
++    let meta = &sdf.meta;
++    grid.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
++        let mut at = ValueAccessor::new(original.topology(), original.field())?;
++        for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
++            let before = f64::from(at.get(v));
++            let unsigned = nearest.distance(world(&meta.transform, v.map(f64::from)), reach);
++            let d = if before < 0.0 { -unsigned } else { unsigned };
++            *value = sampled(d - distance, band)?;
++        }
++        Ok(())
++    })?;
++    prune(&mut grid, band)?;
++    let mut meta = sdf.meta.clone();
++    meta.extra.remove("stampino.graph_hash");
++    Ok(Sdf { grid, meta, hermite: None })
++}
++
++/// Shell `sdf` to wall `thickness` using `max(d, -d - thickness)` everywhere from `mesh`,
++/// signed by `sdf`'s φ.
++pub fn shell_with_mesh(
++    sdf: &Sdf,
++    mesh: Mesh,
++    thickness: f64,
++    max_regions: u64,
++) -> Result<Sdf, EvalError> {
++    let h = sdf.meta.transform[0][0];
++    let band = f64::from(sdf.grid.field().background());
++    let reach = thickness + band;
++    let mut edits = grown(sdf.grid.topology(), reach, h, false, max_regions)?;
++    let split: BTreeSet<_> = edits
++        .iter()
++        .filter_map(|e| if let Edit::Split(o) = e { Some(*o) } else { None })
++        .collect();
++    for n in sdf.grid.topology().tile_numbers() {
++        let o = sdf.grid.topology().tile(n)?.1;
++        if !split.contains(&o) {
++            edits.push(Edit::Split(o));
++            edits.push(Edit::Deactivate(o));
++        }
++    }
++    let nearest = Nearest::new(mesh, LEAF_EDGE as f64 * h);
++    let mut grid = sdf.grid.clone();
++    grid.edit(|e| apply(e, &edits))?;
++    let original = &sdf.grid;
++    let meta = &sdf.meta;
++    grid.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
++        let mut at = ValueAccessor::new(original.topology(), original.field())?;
++        for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
++            let before = f64::from(at.get(v));
++            let unsigned = nearest.distance(world(&meta.transform, v.map(f64::from)), reach);
++            let d = if before < 0.0 { -unsigned } else { unsigned };
++            let wall = d.max(-d - thickness);
++            *value = sampled(wall, band)?;
++        }
++        Ok(())
++    })?;
++    prune(&mut grid, band)?;
++    let mut meta = sdf.meta.clone();
++    meta.extra.remove("stampino.graph_hash");
++    Ok(Sdf { grid, meta, hermite: None })
++}
