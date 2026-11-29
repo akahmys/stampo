@@ -4,7 +4,7 @@
 
 use std::error::Error;
 
-use stampino::{EvalError, Settings, Unit, thin_walls};
+use stampino::{EvalError, Settings, Unit, thickness_field, thin_walls};
 use stampino_param::{Cylinder, Extrusion, Graph, Node, NodeId, Requirement, Union};
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -120,5 +120,80 @@ fn a_thickness_not_finite_or_not_positive_is_refused() -> Result<(), BoxError> {
     assert_eq!(thin_walls(&graph, root, &s, f64::NAN), invalid(Requirement::Finite));
     assert_eq!(thin_walls(&graph, root, &s, 0.0), invalid(Requirement::Positive));
     assert_eq!(thin_walls(&graph, root, &s, -1.0), invalid(Requirement::Positive));
+    Ok(())
+}
+
+/// A 12 mm thick plate (`h = 0.5`, `band = 1.5`, so `12 mm >> 2 × band = 3 mm`) reports
+/// `≈ 12.0` both at its mid-plane and near its surface, and `0.0` outside.
+#[test]
+fn thickness_field_of_thick_plate_past_twice_band() -> Result<(), BoxError> {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let root = rectangle(&mut graph, [0.0, 0.0, 0.0], [24.0, 24.0, 12.0])?;
+    let field = thickness_field(&graph, root, &settings()?)?;
+    // Voxel [24, 24, 12] is near the plate centre (12.25, 12.25, 6.25); [24, 24, 1] is near z = 0.
+    let mid = f64::from(field.grid.value_at([24, 24, 12])?);
+    let near_face = f64::from(field.grid.value_at([24, 24, 1])?);
+    let outside = f64::from(field.grid.value_at([24, 24, -2])?);
+    assert!((mid - 12.0).abs() <= H, "mid thickness got {mid}, want 12.0 ± {H}");
+    assert!((near_face - 12.0).abs() <= H, "near-face thickness got {near_face}, want 12.0 ± {H}");
+    assert!(outside.abs() < 1e-12, "outside thickness got {outside}, want 0.0");
+    Ok(())
+}
+
+/// A 1 mm fin attached to an 8 mm thick block separates cleanly: fin voxels report `≈ 1.0`,
+/// block voxels report `≈ 8.0`.
+#[test]
+fn thickness_field_separates_fin_and_block() -> Result<(), BoxError> {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let block = rectangle(&mut graph, [0.0, 0.0, 0.0], [8.0, 8.0, 8.0])?;
+    let fin = rectangle(&mut graph, [8.0, 0.0, 3.5], [12.0, 8.0, 4.5])?;
+    let root = graph.add(Node::Union(Union::new(vec![block, fin])))?;
+    let field = thickness_field(&graph, root, &settings()?)?;
+    // Fin interior at x = 10.25, y = 4.25, z = 3.75 -> voxel [20, 8, 7].
+    let fin_t = f64::from(field.grid.value_at([20, 8, 7])?);
+    // Block centre at x = 4.25, y = 4.25, z = 4.25 -> voxel [8, 8, 8].
+    let block_t = f64::from(field.grid.value_at([8, 8, 8])?);
+    assert!((fin_t - 1.0).abs() <= H, "fin thickness got {fin_t}, want 1.0 ± {H}");
+    assert!((block_t - 8.0).abs() <= H, "block thickness got {block_t}, want 8.0 ± {H}");
+    Ok(())
+}
+
+/// Two overlapping 1.6 mm plates forming a 2.6 mm plate report `≈ 2.6` across the union seam,
+/// with no false drop to `1.6`.
+#[test]
+fn thickness_field_ignores_union_seam() -> Result<(), BoxError> {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let a = rectangle(&mut graph, [0.0, 0.0, 0.0], [8.0, 8.0, 1.6])?;
+    let b = rectangle(&mut graph, [0.0, 0.0, 1.0], [8.0, 8.0, 2.6])?;
+    let root = graph.add(Node::Union(Union::new(vec![a, b])))?;
+    let field = thickness_field(&graph, root, &settings()?)?;
+    // At z = 1.25 (inside the overlap [1.0, 1.6], voxel [8, 8, 2]).
+    let seam_t = f64::from(field.grid.value_at([8, 8, 2])?);
+    assert!((seam_t - 2.6).abs() <= H, "union-seam thickness got {seam_t}, want 2.6 ± {H}");
+    Ok(())
+}
+
+/// M1's radial impeller at `h = 2.0` builds a wall thickness field with `0` outside and hub
+/// maximum thickness well above the thin blade thickness.
+#[test]
+fn thickness_field_of_m1_impeller() -> Result<(), BoxError> {
+    let path = format!("{}/tests/golden/m1_radial_impeller.json", env!("CARGO_MANIFEST_DIR"));
+    let (graph, root) = stampino_param::read(&std::fs::read(path)?)?;
+    let field = thickness_field(&graph, root, &Settings::new(2.0, Settings::DEFAULT_BAND)?)?;
+    let mut max_t = 0.0_f64;
+    let mut min_pos_t = f64::INFINITY;
+    let t = field.grid.topology();
+    for n in t.leaf_numbers() {
+        for &val in field.grid.field().leaf(t, n)? {
+            let v = f64::from(val);
+            if v > 0.0 {
+                max_t = max_t.max(v);
+                min_pos_t = min_pos_t.min(v);
+            }
+        }
+    }
+    assert!(min_pos_t < 3.0, "expected thin blade voxels < 3 mm, got min {min_pos_t}");
+    assert!(max_t > 6.0, "expected thick hub voxels > 6 mm, got max {max_t}");
+    assert!(f64::from(field.grid.value_at([0, 0, -20])?).abs() < 1e-12, "outside not 0");
     Ok(())
 }

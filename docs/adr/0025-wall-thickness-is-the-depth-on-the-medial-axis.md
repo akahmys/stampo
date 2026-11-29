@@ -74,3 +74,18 @@ depth `d_QEF(S)` from the solid's Hermite-QEF Dual Contouring surface (`qef::dc_
   tiles set to `reach` (`a_thickness_past_twice_the_band_is_checked`: a 12 mm plate with
   inside tiles at `band = 1.5` reports its medial layer under `min_thickness = 13.0`, while
   a 16 mm plate reports nothing).
+
+## Amendment (2026-11-30, wall thickness field, M5)
+
+`stampino::thickness_field(graph, root, settings)` returns a `ThicknessField` (`grid: Grid<f32>`,
+`meta: GridMeta`) giving the local wall thickness at every inside voxel (and `0` outside),
+defined as the diameter of the largest inscribed sphere covering that voxel (Hildebrand &
+Rüegsegger, 1997):
+
+- Every inside tile is split into leaves (counted against `settings.max_regions()` before
+  allocation, refusing overflow with `EvalError::OffsetOverBudget`), and `d_QEF(S)` is
+  evaluated at every inside voxel, so there is no `2 × band` thickness cap and no
+  union-seam false thinning.
+- Discrete medial balls `(m, r = d_QEF(m))` are sorted by descending radius `r` and binned
+  by overlapping active leaves; each inside voxel `p` takes `max(2·d_QEF(p), max_{m: |p−m| ≤ r} 2r)`
+  with early exit in parallel across leaves.

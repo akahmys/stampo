@@ -9,11 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Retrospective and refactoring (2026-11-30, after 5 units: Q30-4, Q22b spike,
-  M5 SDF surface area, M5 B-rep mass/area, M5 closed voids): deduplicated `voxel_volume`
-  between `mass.rs` and `voids.rs` with zero behaviour, API or test changes; verified
-  `brodo` (`v1.4.0` = `f0a9c44`, remote `HEAD` = `0181c78`, unchanged) and reset the
-  retrospective count to 0. Next: M5 wall thickness field.
+- **Done**: M5 wall thickness field (`stampino::thickness_field`, `ThicknessField`,
+  2026-11-30, ADR-0025, ADR-0045): splits every inside tile (bounded by `max_regions`),
+  evaluates `d_QEF(S)` and stamps maximal inscribed sphere diameter (`2r` of descending
+  medial balls, at least `2 · d_QEF(p)`) in parallel across leaves with `0` outside and no
+  `2 × band` cap. Verified on a 12 mm plate (`>> 2 × band`), fin-on-block, union seam, and
+  M1's impeller. Next: M5's second half (measurements on `Offset`/`Opening`/`Closing`/`Shell`).
 - **Next**, set by the owner (2026-11-30, reordered by general shape-kernel priority):
   M5's core measurements first (B-rep mass properties and surface area, closed voids, wall
   thickness field, and M5's second half on `Offset`/`Opening`/`Closing`/`Shell`), then M7
@@ -161,7 +162,7 @@ History is in git.
     made whole (`spikes/q29a-tie-bed`); the mesh's distance in φ's place parts no seam but
     cuts a box's edges by up to 1.1547 voxels (`spikes/q30-distance`). Q30, ADR-0045.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 
@@ -333,7 +334,8 @@ is the first half's plan's to propose.
 - [ ] The slope of faces against a given direction (a draft angle, an overhang)
 - [ ] Whether a region is seen from a given direction (parting, cores; answers Q14)
 - [x] Closed voids, by brodo's `analysis::label` (`closed_voids(&sdf)`, ADR-0048)
-- [ ] A field of wall thickness, without `thin_walls`'s limit of twice the band
+- [x] A field of wall thickness, without `thin_walls`'s limit of twice the band
+      (`thickness_field`, `ThicknessField`, ADR-0025, ADR-0045)
 - [ ] **Accepted when** M1's parts are measured by each, against references worked out
       apart from the code
 
