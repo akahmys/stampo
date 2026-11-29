@@ -9,13 +9,15 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Hermite-QEF surface builder (`qef::dc_mesh`) and Euclidean redistancing API
-  (`stampino::redistance`, Unit Q30-1, 2026-11-29, ADR-0045): raising the QEF eigenvalue
-  threshold to 10⁻² (singular value 0.1) brought torus error at h = 0.25 from 0.0780h to
-  0.0305h (4.16×), matching cylinder (0.0111h, 4.13×), sphere (0.0175h, 3.71×) and
-  axis-aligned CSG boxes (≤ 10⁻⁵h) with zero union-seam shallowness and sign preservation
-  across `Blend`, `Tpms`, `Shell`, `Thickening` and `Scroll`. Next, Unit Q30-2 (`Node::Shell`
-  moved to `d_QEF(S)`), its plan first.
+- **Done**: `Node::Shell` moved from `surface_nets` to `qef::dc_mesh` (`max(d_QEF(S), −d_QEF(S) − t)`,
+  Unit Q30-2, 2026-11-29, ADR-0036, ADR-0045): `meshed_grid` builds the operand's `Hermite`
+  data via `Pointwise::for_instance` (sharing `Kept` via `Arc` for nested shells and TPMS
+  sheets); L-union SDF error dropped from `0.0884` to `2.69e-8`, M4 housing edge error from
+  `0.1450` to `5.31e-8`, cylinder to `1.64e-3`, and L-union inner Hermite crossings to
+  `7.15e-9` / `0 rad`. Measurement showed Q25 (`phi_held`) and Q26 (`SOLID_LAYER = 1e-3`,
+  inner layer only) are still required for curved numerical and sub-voxel operands, and
+  `inner_normal` takes `−∇φ(s)` at settled feet to avoid `~1e-16` noise on exact flat caps.
+  Next, Unit Q30-3 (`Node::Offset`/`Opening`/`Closing`), its plan first.
 - **Next**, set by the owner (2026-11-29, after Q30f and ADR-0045's rewrite): Q30's redesign
   units in order (Q30-2 `Node::Shell`, Q30-3 `Node::Offset`/`Opening`/`Closing`, Q30-4
   `thin_walls`), ahead of M5's remaining first half (Q22b surface area) and second half. Offsets, openings, closings and
@@ -161,7 +163,10 @@ History is in git.
   - M5's mass: the plan took the difference at 2h for an estimate unmeasured; it fell under
     the error along the lattice, and a spike (Q22d) followed. A push failed: files were
     written while the pre-push gate read the tree.
-- **Units since the last retrospective**: 3 (at most 5)
+  - Q30-2: ADR-0045 expected Q25 (`phi_held`) and Q26 (`SOLID_LAYER`) to become unnecessary
+    under `d_QEF(S)`; measurement showed both are still needed for curved numerical fields
+    (387/420 off without Q25) and sub-voxel thin blades (`NoNormal` without Q26).
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 

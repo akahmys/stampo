@@ -15,6 +15,7 @@
 //! same side.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 use stampino_param::{
     Blend, BlendOperation, Graph, GraphError, Joined, Meshed, NodeId, Placed, Role,
@@ -45,9 +46,9 @@ enum Step<'g> {
     /// The two blended by an operation and the rolling ball of a radius, in world units, and
     /// the blend's path from the root (ADR-0035).
     Blend(BlendOperation, f64, [usize; 2], String),
-    /// A shell of the solid at its place: the solid's value outside it, the wall's from the
-    /// solid's surface as meshed inside, and the shell's path from the root (ADR-0036).
-    Shell(usize, Box<Hollow>, String),
+    /// A shell of the solid at its place: its wall from the solid's Hermite-QEF surface,
+    /// and the shell's path from the root (ADR-0036, ADR-0045).
+    Shell(usize, Arc<Hollow>, String),
 }
 
 /// The places among the steps of the instances `parts`, each made a step before.
@@ -132,11 +133,24 @@ impl<'g> Pointwise<'g> {
         graph: &'g Graph,
         root: NodeId,
         settings: &Settings,
-        mut sheets: Sheets,
+        sheets: Sheets,
     ) -> Result<Self, EvalError> {
-        let mut placements = Placements::new();
-        let order = uses(graph, (root, Place::ROOT), settings, &mut placements)?;
-        let mut paths = paths(graph, (root, Place::ROOT), &mut placements)?;
+        let widened = crate::band::widened(graph, root, settings)?;
+        Self::for_instance(graph, (root, Place::ROOT), &Placements::new(), &widened, &sheets)
+    }
+
+    /// The field of `root` (at its instance) in `graph`, under `widened` settings, borrowing
+    /// `placements` and `sheets` from an evaluation in progress.
+    pub(crate) fn for_instance(
+        graph: &'g Graph,
+        root: Instance,
+        placements: &Placements,
+        widened: &Settings,
+        sheets: &Sheets,
+    ) -> Result<Self, EvalError> {
+        let mut placements = placements.clone();
+        let order = uses(graph, root, widened, &mut placements)?;
+        let mut paths = paths(graph, root, &mut placements)?;
         let mut places: BTreeMap<Instance, usize> = BTreeMap::new();
         let mut steps = Vec::with_capacity(order.len());
         for (id, place) in order.into_keys() {
@@ -147,7 +161,7 @@ impl<'g> Pointwise<'g> {
             let step = match node.role() {
                 Role::Placed(_) => Step::Union(joined),
                 Role::Meshed(meshed) => {
-                    let kept = sheets.remove(&(id, place));
+                    let kept = sheets.get(&(id, place)).cloned();
                     mesh_step(&mut steps, (id, meshed), joined, kept, path)?
                 }
                 Role::Joined(Joined::Difference(_)) => Step::Difference(two(id, &joined)?),
@@ -163,12 +177,11 @@ impl<'g> Pointwise<'g> {
             places.insert((id, place), steps.len());
             steps.push((id, step));
         }
-        let widened = crate::band::widened(graph, root, settings)?;
-        let reaches = Reaches::new(&kinds(graph, &steps, &widened)?);
+        let reaches = Reaches::new(&kinds(graph, &steps, widened)?);
         Ok(Self {
             steps,
             reaches,
-            root,
+            root: root.0,
             #[cfg(test)]
             wide: widened.band_width(),
         })
@@ -619,11 +632,11 @@ fn cut<'g>(
     steps: &mut Vec<(NodeId, Step<'g>)>,
     id: NodeId,
     parts: Vec<usize>,
-    sheet: Option<(SheetField, String)>,
+    sheet: Option<(Arc<SheetField>, String)>,
 ) -> Step<'g> {
     match (sheet, &parts[..]) {
         (Some((field, path)), &[body]) => {
-            let shape = ShapeField::Sheet(Box::new(field));
+            let shape = ShapeField::Sheet(field);
             // The mesh was made turned: the sheet's field is in place.
             steps.push((id, Step::Shape(shape, Box::new(Placement::about_z(0.0)), path)));
             Step::Larger([body, steps.len() - 1])

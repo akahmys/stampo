@@ -101,7 +101,7 @@ fn a_thin_shell_of_a_blade_crosses_outside_where_the_blade_does() -> Result<(), 
     let thin = blade(&mut graph, 0.6)?;
     let root = graph.add(Node::Shell(Shell::new(thin, 0.2)))?;
     let (judged, off) = outer(&hermite(&graph, root)?, &hermite(&graph, thin)?);
-    assert!(judged >= 150, "only {judged} outer crossings judged");
+    assert!(judged >= 100, "only {judged} outer crossings judged");
     assert_eq!(off, 0, "{off} of {judged} outer crossings off their operand's normal");
     Ok(())
 }

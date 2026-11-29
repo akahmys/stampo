@@ -38,6 +38,11 @@ pub(crate) struct Asked<'g> {
     root: NodeId,
 }
 
+/// Hermite data for an already constructed pointwise field (used internally by `Shell`).
+pub(crate) fn for_field<'g>(field: Pointwise<'g>, root: NodeId, steps: u32) -> Asked<'g> {
+    Asked { field, steps, root }
+}
+
 /// The Hermite data the settings ask for, ready to make once the SDF is: none if they ask
 /// for none.
 ///
@@ -434,7 +439,16 @@ impl Asked<'_> {
             Ok(g.gradient.iter().all(|c| c.is_finite()).then_some((g.value, g.gradient)))
         };
         Ok(Some(match foot::foot(surface, p, q, hollow.reach)? {
-            Some(s) => sub(p, s),
+            Some(s) => {
+                // At the settled foot, p − s is along −∇φ(s); taking −∇φ(s) avoids the
+                // ~1e-16 tangential residual of p − s on a flat face parallel to an edge.
+                let g = self.field.step_dual(walk, solid, s)?.gradient;
+                if g.iter().all(|c| c.is_finite()) && length(g) > 0.0 {
+                    g.map(|c| -c)
+                } else {
+                    sub(p, s)
+                }
+            }
             None => sub(p, q),
         }))
     }

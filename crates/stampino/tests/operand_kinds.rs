@@ -31,7 +31,7 @@ use operands::{blade, settings, sheet, sheet_alone, shell, voxels};
 use std::error::Error;
 
 use brodo::grid::Grid;
-use stampino::{Settings, Unit, evaluate};
+use stampino::{Settings, Unit, evaluate, redistance};
 use stampino_param::{
     Blend, BlendOperation, CircularPattern, Cylinder, Difference, Graph, Intersection,
     LinearPattern, Node, NodeId, Shell, Tpms, TpmsKind, Transform, Union,
@@ -41,9 +41,9 @@ type BoxError = Box<dyn Error + Send + Sync>;
 
 const H: f64 = 0.25;
 const BAND: f64 = 3.0 * H;
-/// The most a shell's wall lies off max(a, −a − t), its mesh's triangles cutting the
-/// curved surface: 0.0631 at most when planned (2026-11-22), and a little more.
-const SHELL_TOLERANCE: f64 = 0.07;
+/// The most a shell's wall lies off max(d_QEF, −d_QEF − t) from `redistance`: `f32` rounding
+/// (measured 2.98e-8 at most, 2026-11-29).
+const SHELL_TOLERANCE: f64 = 1e-6;
 /// The fewest voxels within the band where the wrong law is told apart.
 const APART: usize = 100;
 
@@ -225,7 +225,7 @@ fn a_shell_of_a_blade_or_a_sheet_is_its_wall() -> Result<(), BoxError> {
     let (s, wide) = (settings(H, 3)?, settings(H, 12)?);
     for (name, operand) in [("N shell", n), ("M shell", m)] {
         let root = graph.add(Node::Shell(Shell::new(operand, 0.2)))?;
-        let (alone, node) = (grid(&graph, operand, &wide)?, grid(&graph, root, &s)?);
+        let (alone, node) = (redistance(&graph, operand, &wide)?.grid, grid(&graph, root, &s)?);
         let wall = |v| at(&alone, v).max(-at(&alone, v) - 0.2);
         check(name, &node, SHELL_TOLERANCE, wall, |v| at(&alone, v));
     }

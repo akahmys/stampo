@@ -35,8 +35,9 @@ const T: f64 = 1.0;
 const SHIFT: [f64; 3] = [0.03, 0.07, 0.11];
 /// An outer crossing's fraction and normal error: an `f32`'s rounding.
 const EXACT: f64 = 1e-6;
-/// How far an inner crossing lies from e = −t: the mesh's error, 0.0884 when planned.
-const INNER_PLACE: f64 = 0.09;
+/// How far an inner crossing lies from e = −t: QEF surface error, 1.71e-3 at most on the
+/// cylinder and 7.15e-9 on the L (2026-11-29).
+const INNER_PLACE: f64 = 5e-3;
 
 fn local(p: [f64; 3]) -> [f64; 3] {
     [p[0] - SHIFT[0], p[1] - SHIFT[1], p[2] - SHIFT[2]]
@@ -222,8 +223,8 @@ fn a_hollowed_union_s_crossings() -> Result<(), BoxError> {
     let union = graph.add(Node::Union(Union::new(vec![x, y])))?;
     let moved = graph.add(Node::Transform(Transform::new(union).moved(SHIFT)))?;
     let root = graph.add(Node::Shell(Shell::new(moved, T)))?;
-    // At the concave edge the mesh's direction is taken: 0.0768 rad off at most as planned.
-    let found = check("union", (&graph, root), &ell, 0.08)?;
+    // With QEF, flat inner faces and concave edges settle to exact normals (0 rad measured).
+    let found = check("union", (&graph, root), &ell, EXACT)?;
     assert!(found.outer > 100 && found.inner > 100, "{} outer, {} inner", found.outer, found.inner);
     Ok(())
 }

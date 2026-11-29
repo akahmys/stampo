@@ -1,10 +1,10 @@
-//! Shells: a solid hollowed to a closed wall (ADR-0036).
+//! Shells: a solid hollowed to a closed wall (ADR-0036, ADR-0045).
 //!
-//! Outside the solid the wall's value is the solid's own φ. Inside it is max(d, −d − t), d
-//! the signed distance to the solid's zero set as meshed by `surface_nets`, within the band
-//! as past it, and t the thickness: the solid's surface and its inward offset by t, each a
-//! distance where the solid's φ is not one inside, a union's seams, a blend, a thickening.
-//! Outside, the mesh cuts a convex edge, and φ is kept. The regions within
+//! The wall's value is max(d, −d − t), d the signed Euclidean distance to the solid's
+//! Hermite-QEF surface (`qef::dc_mesh`, signed by the solid's φ), and t the thickness: the
+//! solid's surface and its inward offset by t, accurate across union seams, blends,
+//! thickenings and sharp edges. Within [`SOLID_LAYER`] of t inside the solid's surface, φ is
+//! kept so that a sub-voxel wall does not jump to the inner surface (Q26). The regions within
 //! t and the band of the solid's leaves are made leaves, as an inward offset's are; the
 //! solid's tiles farther in are the cavity, left to the background; a leaf holding no
 //! voxel within the band is made a tile or left to the background.
@@ -13,26 +13,29 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use brodo::accessor::ValueAccessor;
 use brodo::grid::Grid;
+use brodo::hermite::Hermite;
 use brodo::topology::{Location, Topology};
 
 use crate::error::EvalError;
 use crate::layers::{Edit, Fate, LEAF_EDGE, LEAF_VOXELS, Layers, Tag, fate, sampled, to_f32};
-use crate::mesh::{grid_mesh, world};
+use crate::mesh::world;
 use crate::offset::{Nearest, grown};
-use crate::scalar::{Dual, Probe, Scalar};
+use crate::qef;
+use crate::scalar::{Dual, EPSILON, Probe, Scalar};
 use crate::settings::Settings;
 
-/// `solid` hollowed to a wall `thickness` thick, in world units. Where the inner surface
-/// decides a voxel, d below −t/2, its source is `tag`'s number, if kept; elsewhere the
-/// solid's.
+/// `solid` hollowed to a wall `thickness` thick, in world units, from its Hermite-QEF surface
+/// built out of `hermite`. Where the inner surface decides a voxel, d below −t/2, its source
+/// is `tag`'s number, if kept; elsewhere the solid's.
 ///
 /// # Errors
 ///
 /// [`EvalError::OffsetOverBudget`] if the inner surface would make more regions leaves
-/// than the settings allow; those of [`crate::surface_nets`]; brodo's errors from editing
+/// than the settings allow; those of [`crate::qef::dc_mesh`]; brodo's errors from editing
 /// and reading the grids.
 pub(crate) fn hollow(
     solid: Layers,
+    hermite: &Hermite,
     thickness: f64,
     settings: &Settings,
     tag: Tag,
@@ -42,8 +45,10 @@ pub(crate) fn hollow(
     let band = settings.band_width();
     let reach = thickness + band;
     let edits = cavity(grid.topology(), reach, settings)?;
-    let nearest =
-        Nearest::new(grid_mesh(&grid, &transform)?, LEAF_EDGE as f64 * settings.voxel_size());
+    let nearest = Nearest::new(
+        qef::dc_mesh(hermite, settings.voxel_size())?,
+        LEAF_EDGE as f64 * settings.voxel_size(),
+    );
     let hollow = Hollow { nearest, reach, thickness };
     let solid = &grid;
     // The wall at the corner of voxel `v`, from the solid's value there, `phi`.
@@ -121,11 +126,9 @@ const SOLID_LAYER: f64 = 1e-3;
 
 /// Where a point lies in a shell, which decides its value: [`Hollow::side`].
 enum Side {
-    /// Outside the solid, or within [`SOLID_LAYER`] of t inside its surface: the shell is
-    /// the solid.
+    /// Within [`SOLID_LAYER`] of t inside the solid's surface: the shell is the solid.
     Solid,
-    /// Deeper, d, the distance to the mesh made negative, above −t/2: nearer the outer
-    /// surface.
+    /// Outside the solid, or inside with d ≥ −t/2: nearer the outer surface.
     Outer(f64),
     /// Deeper, d below −t/2: nearer the inner surface. The distance to the mesh, and the
     /// mesh's nearest point, if any lies within the search's reach.
@@ -135,11 +138,14 @@ enum Side {
 impl Hollow {
     /// Where `p` lies in the shell, `solid` the solid's φ there.
     fn side(&self, solid: f64, p: [f64; 3]) -> Side {
-        if solid >= -SOLID_LAYER * self.thickness {
+        if solid < 0.0 && solid >= -SOLID_LAYER * self.thickness {
             return Side::Solid;
         }
         let (distance, foot) = self.nearest.nearest(p, self.reach);
-        let d = -distance;
+        if solid >= 0.0 {
+            return Side::Outer(distance);
+        }
+        let d = if distance == 0.0 { -f64::from(EPSILON) } else { -distance };
         if d >= -0.5 * self.thickness { Side::Outer(d) } else { Side::Inner(distance, foot) }
     }
 

@@ -31,8 +31,11 @@ type BoxError = Box<dyn Error + Send + Sync>;
 
 const H: f64 = 0.25;
 const BAND: f64 = 3.0 * H;
-/// The most the mesh's cut edges put a value off, 0.0884 when planned, and a little more.
-const TOLERANCE: f64 = 0.09;
+/// The most the QEF surface puts a curved cylinder's shell off: 1.64e-3 measured (2026-11-29).
+const TOLERANCE: f64 = 5e-3;
+/// The most the QEF surface puts an axis-aligned polyhedral shell off: `f32` rounding,
+/// 2.69e-8 measured on the L union (2026-11-29).
+const FLAT_TOLERANCE: f64 = 1e-5;
 
 fn settings() -> Result<Settings, BoxError> {
     common::settings(H)
@@ -60,6 +63,7 @@ fn check(
     grid: &Grid<f32>,
     (lo, hi): ([i32; 3], [i32; 3]),
     exact: impl Fn([f64; 3]) -> (f64, f64),
+    tolerance: f64,
     name: &str,
 ) -> Result<(u32, u32), BoxError> {
     let (mut cavity, mut deep) = (0, 0);
@@ -71,16 +75,16 @@ fn check(
                 let wanted = shell.clamp(-BAND, BAND);
                 let got = f64::from(grid.value_at(v)?);
                 assert!(
-                    (got - wanted).abs() <= TOLERANCE,
+                    (got - wanted).abs() <= tolerance,
                     "{name} {v:?}: {got} instead of {wanted}"
                 );
                 match grid.topology().locate(v) {
                     Location::Leaf(_) => {}
                     Location::Tile(..) => {
-                        assert!(wanted <= -BAND + TOLERANCE, "{name} {v:?}: a tile");
+                        assert!(wanted <= -BAND + tolerance, "{name} {v:?}: a tile");
                     }
                     Location::Background => {
-                        assert!(wanted >= BAND - TOLERANCE, "{name} {v:?}: the background");
+                        assert!(wanted >= BAND - tolerance, "{name} {v:?}: the background");
                     }
                 }
                 if solid < 0.0 && got > 0.0 {
@@ -111,7 +115,7 @@ fn a_shell_of_a_union_is_as_thick_as_asked_at_its_seam() -> Result<(), BoxError>
         let e = extruded(polygon([p[0], p[1]], &ELL), p[2], HEIGHT);
         (e, wall(e, t))
     };
-    let (cavity, _) = check(&grid, ([-8, -8, -8], [48, 48, 40]), exact, "union")?;
+    let (cavity, _) = check(&grid, ([-8, -8, -8], [48, 48, 40]), exact, FLAT_TOLERANCE, "union")?;
     assert!(cavity > 0, "no cavity");
     // The shell from φ is past the tolerance at the seam: the fixture tells the two apart.
     let mut seam = 0;
@@ -151,7 +155,7 @@ fn a_shell_of_a_cylinder_and_of_one_scaled() -> Result<(), BoxError> {
     };
     for (root, name) in [(shell, "cylinder"), (scaled, "scaled")] {
         let grid = evaluate(&graph, root, &settings()?)?.grid;
-        let (cavity, deep) = check(&grid, ([-40, -40, -8], [40, 40, 72]), exact, name)?;
+        let (cavity, deep) = check(&grid, ([-40, -40, -8], [40, 40, 72]), exact, TOLERANCE, name)?;
         // The cylinder is deep enough that tiles of it lie farther in than the inner
         // surface reaches: the cavity has voxels in the background.
         assert!(cavity > 0 && deep > 0, "{name}: {cavity} voxels in the cavity, {deep} deep");

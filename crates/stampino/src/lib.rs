@@ -74,6 +74,7 @@ pub use thickness::thin_walls;
 pub use transform::{Affine, copy_angle, sin_cos};
 
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 use brodo::grid::Grid;
 use brodo::meta::GridMeta;
@@ -95,11 +96,12 @@ pub(crate) type Sheets = BTreeMap<Instance, Kept>;
 
 /// What evaluation keeps of an instance's mesh for Hermite data: a TPMS's sheet, or a
 /// shell's surface (ADR-0036).
+#[derive(Clone)]
 pub(crate) enum Kept {
     /// A TPMS's sheet's field.
-    Sheet(tpms::SheetField),
+    Sheet(Arc<tpms::SheetField>),
     /// A shell's solid's surface, meshed.
-    Hollow(Box<shell::Hollow>),
+    Hollow(Arc<shell::Hollow>),
 }
 
 /// An SDF evaluated, and its metadata.
@@ -193,10 +195,17 @@ fn joined_layers(
     root: NodeId,
     settings: &Settings,
     sourced: bool,
-    mut sheets: Option<&mut Sheets>,
+    sheets: Option<&mut Sheets>,
 ) -> Result<(Layers, Vec<Instance>, Placements), EvalError> {
     let (uses, mut placements) = walked(graph, (root, Place::ROOT), settings)?;
     let order: Vec<Instance> = uses.keys().copied().collect();
+    let has_shell = order.iter().any(|(id, _)| matches!(graph.get(*id), Ok(Node::Shell(_))));
+    let mut local_sheets = Sheets::new();
+    let mut sheets = match sheets {
+        Some(ext) => Some(ext),
+        None if has_shell => Some(&mut local_sheets),
+        None => None,
+    };
     let mut made = Made { grids: BTreeMap::new(), uses };
     let mut table = Vec::new();
     for (id, place) in order {
@@ -216,7 +225,15 @@ fn joined_layers(
             }
             Role::Meshed(meshed) => {
                 let at = (id, place, placement.scale());
-                meshed_grid(graph, meshed, at, &mut made, (settings, tag), sheets.as_deref_mut())?
+                meshed_grid(
+                    graph,
+                    meshed,
+                    at,
+                    &placements,
+                    &mut made,
+                    (settings, tag),
+                    sheets.as_deref_mut(),
+                )?
             }
         };
         made.grids.insert((id, place), grid);
@@ -230,6 +247,7 @@ fn meshed_grid(
     graph: &Graph,
     meshed: Meshed<'_>,
     (id, place, scale): (NodeId, Place, f64),
+    placements: &Placements,
     made: &mut Made,
     (settings, tag): (&Settings, Tag),
     sheets: Option<&mut Sheets>,
@@ -239,13 +257,20 @@ fn meshed_grid(
             let body = made.handed((t.body(), place))?;
             let (cut, field) =
                 tpms::cut(id, body, (sheet(graph, t)?, place.angle()), settings, tag)?;
-            (cut, field.map(Kept::Sheet))
+            (cut, field.map(|f| Kept::Sheet(Arc::new(f))))
         }
         Meshed::Shell(s) => {
             let thickness = scale * graph.number(s.thickness())?;
-            let solid = made.handed((s.operand(), place))?;
-            let (wall, hollow) = shell::hollow(solid, thickness, settings, tag)?;
-            (wall, Some(Kept::Hollow(Box::new(hollow))))
+            let operand = (s.operand(), place);
+            let solid = made.handed(operand)?;
+            let empty = Sheets::new();
+            let kept_ref = sheets.as_deref().unwrap_or(&empty);
+            let field =
+                point::Pointwise::for_instance(graph, operand, placements, settings, kept_ref)?;
+            let hermite = hermite::for_field(field, operand.0, Settings::DEFAULT_HERMITE_STEPS)
+                .make(&solid.sdf, settings)?;
+            let (wall, hollow) = shell::hollow(solid, &hermite, thickness, settings, tag)?;
+            (wall, Some(Kept::Hollow(Arc::new(hollow))))
         }
     };
     if let (Some(sheets), Some(kept)) = (sheets, kept) {

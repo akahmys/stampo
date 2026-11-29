@@ -2,6 +2,7 @@
 //! (ADR-0020).
 
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 use stampino_param::{Curve, Graph, Kind, Law, Node, NodeId, Profile, Shape, Thickening};
 
@@ -23,7 +24,7 @@ pub(crate) enum ShapeField<'g> {
     /// A scroll's field, changing faster than the distance (ADR-0028).
     Scrolled(Box<scroll::Scrolled<'g>>),
     /// A TPMS sheet's field, from the mesh its voxels were valued from (ADR-0020).
-    Sheet(Box<tpms::SheetField>),
+    Sheet(Arc<tpms::SheetField>),
 }
 
 /// A thickening ready to evaluate: its field d − τ(t*)/2, d the distance to the surface and

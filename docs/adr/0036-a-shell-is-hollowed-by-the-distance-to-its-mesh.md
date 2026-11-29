@@ -1,7 +1,7 @@
 # ADR-0036: A shell is hollowed by the distance to its mesh
 
 - **Status**: Amended
-- **Date**: 2026-11-09, rewritten 2026-11-23
+- **Date**: 2026-11-09, rewritten 2026-11-23, amended 2026-11-29
 
 ## Context
 
@@ -133,3 +133,35 @@ lattice:
 The point field clamps the wall to the band at each step as the grid does. Since clamping
 commutes with every join at the band and wider (ADR-0035), no value at the root changes
 without it: a break removing it is not caught, and none is kept.
+
+## Amendment (2026-11-29, Hermite-QEF surface, Unit Q30-2)
+
+Under ADR-0045, `Shell(S, t)` moved from `surface_nets` to the shared Hermite-QEF Dual
+Contouring surface `qef::dc_mesh` built from the operand's `Hermite` data, evaluated as
+`max(d_QEF(S), −d_QEF(S) − t)` both outside and inside the solid (`d_QEF` signed by the
+operand's φ, preserving sign as `−EPSILON` when `solid < 0` and `distance == 0`):
+
+- **Sharp-feature accuracy**: on the L union of two boxes at `h = 0.25` (`tests/shell.rs`),
+  maximum SDF error dropped from `0.0884` to `2.69e-8` (`f32` rounding); on M4's housing
+  box (`tests/acceptance_m4.rs`, `h = 0.5`), edge error dropped from `0.1450` to `5.31e-8`;
+  on the hollowed cylinder (`h = 0.25`), error dropped to `1.64e-3` (O(h²)). Inner Hermite
+  crossings on the L union dropped from `0.0884` / `0.0590 rad` to `7.15e-9` / `0.0 rad`,
+  and on the cylinder to `1.71e-3` / `3.33e-8 rad`.
+- **Q25 and Q26 retained by measurement**: ADR-0045 expected both workarounds to become
+  unnecessary, but measurement on the prototype corrected that claim:
+  - removing Q25 (`phi_held`) failed `a_shell_of_a_blade_crosses_outside_where_the_blade_does`
+    on `387` of `420` outer crossings, because on a curved numerical field `∂S_QEF` lies O(h²)
+    from `{φ = 0}` so `d_QEF` jumps by `2·dist` across `{φ = 0}` and breaks central
+    differences;
+  - removing Q26 (`SOLID_LAYER = 1e-3`) failed `a_thin_shell_of_a_blade_crosses_outside_where_the_blade_does`
+    with `NoNormal`, because on a sub-voxel feature (`0.6` thick at `h = 0.5`, `t = 0.2`)
+    `∂S_QEF` can still lie more than `t/2` from `{φ = 0}`.
+  `Side::Solid` now applies only within `−SOLID_LAYER·t ≤ solid < 0` (the outside uses
+  `d_QEF`), and Q25's `phi_held` remains in place.
+- **Inner normal at settled foot**: because `qef::dc_mesh` places flat caps at machine
+  precision, an inner offset face can lie on a lattice plane where `p − s` retains `~1e-16`
+  tangential noise from `foot::foot`'s stopping tolerance (`1e-12`), causing `pointing` to
+  reject the normal as `NoNormal` on `a_blade_through_a_shell_s_cavity_keeps_its_normals`
+  and `a_pattern_or_a_move_of_a_shell_crosses_where_its_copies_do`. At a settled foot `s`,
+  `inner_normal` now takes `−∇φ(s)` directly (falling back to `p − s` when the gradient is
+  not finite or zero).
