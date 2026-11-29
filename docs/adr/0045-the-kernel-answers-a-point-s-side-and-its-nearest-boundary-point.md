@@ -1,7 +1,7 @@
 # ADR-0045: φ defines sign and zero set; Euclidean distance comes from the Hermite-QEF surface
 
 - **Status**: Amended
-- **Date**: 2026-11-28, rewritten 2026-11-29
+- **Date**: 2026-11-28, rewritten 2026-11-29 and 2026-11-30
 
 ## Context
 
@@ -68,9 +68,9 @@ nearest-boundary-point contract with the two-tier contract aligned with ADR-0046
    - `Offset`, `Opening` and `Closing` become `SdfOnly` graph nodes (`Role::Meshed`):
      `Offset(S, r) = d_QEF(S) - r`, with `Opening` and `Closing` as two-step compositions,
      removing `offset.rs`'s `Band::Kept` / `Band::Redistanced` split.
-   - `Shell(S, t)` becomes `max(d_QEF(S), -d_QEF(S) - t)`, removing the discontinuity at
-     ∂S and the workarounds it required (Q25's region-held differences and Q26's
-     `SOLID_LAYER`).
+   - `Shell(S, t)` becomes `max(d_QEF(S), -d_QEF(S) - t)`. Q25's region-held differences
+     and Q26's `SOLID_LAYER`, expected here to become unnecessary, were kept by measurement
+     (ADR-0036).
    - `thin_walls` and M5's wall-thickness field read `d_QEF(S)` rather than raw φ, removing
      union-seam false positives and the twice-the-band cap.
    - An explicit redistancing operation is provided when an external consumer needs a true
@@ -89,8 +89,22 @@ nearest-boundary-point contract with the two-tier contract aligned with ADR-0046
     value `0.1`, Ju et al. 2002) reduced torus error to `0.0305h` (`4.16x`), keeping
     cylinder (`0.0111h`, `4.13x`), sphere (`0.0175h`, `3.71x`) and axis-aligned boxes
     (`7.075193e-8h`), and landed with `qef::dc_mesh` and `stampino::redistance` (Unit Q30-1);
-  - quiet-machine timing via `timed.py` on `m3` and `m1`, and whether `Sdf::hermite`'s
-    bisection on `Thickening` (`Ruled::nearest`) needs acceleration;
-  - Hermite data of `Node::Offset` so that a second-step `Opening`/`Closing` or nested
-    `Offset`/`Shell` uses QEF at every depth.
+  - Hermite data of `Node::Offset` (`Decided::Offset`), so that a second-step
+    `Opening`/`Closing` or nested `Offset`/`Shell` uses QEF at every depth.
+- **Not measured**: the QEF paths' time on `m3` and `m1` by `timed.py` on a quiet machine
+  (Q30f's host load was over the limit), and whether `Sdf::hermite`'s bisection on
+  `Thickening` (`Ruled::nearest`) needs acceleration.
+- **Two paths do not follow items 1 and 2 yet** (found 2026-11-30):
+  - **A blend** joins its operands' φ by the rolling ball's formula (ADR-0035), reading φ
+    as a distance within its radius, which item 1 forbids. A probe on a copy of `39910a8`,
+    not kept, blended a box [−3, 3] × [−1.1, 1.1]² with a box [−0.5, 0.5] × [−3, 3] ×
+    [−0.4, 1.6] at h 0.25, the first made whole and again as the union of [−3, 0.9] and
+    [0.6, 3]: the difference changed sign at 30 voxels at r 0.75 (largest difference
+    0.92 voxels) and 26 at r 1.5 (1.69), the intersection at 4 at each, the union at
+    none, its inside values alone apart. One solid so takes two shapes by how it is built.
+    `tests/blend.rs` builds its references by the same formula on φ, so it cannot see
+    this. How a blend's operands take a distance is Q31 (ROADMAP.md §3).
+  - **A TPMS sheet** takes its distance from `surface_nets`' mesh of its field's zero set
+    (ADR-0033), not from a Hermite-QEF surface as item 2 has every distance; its error
+    against QEF's is not measured.
 - ARCHITECTURE.md is updated as each unit lands, not before.
