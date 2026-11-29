@@ -1,0 +1,799 @@
+## run.sh e0ce2ef 2026-11-29
+cylinder 1/12.5 mesh: volume 2.943523e-2, centroid 1.953962e-3, inertia 5.807609e-2, area 6.381050e-2
+cylinder 1/12.5 occupancy: volume 6.126595e-2, centroid 2.000000e-2, inertia 1.023383e-1
+cylinder 1/12.5 corrected: volume 9.352401e-3, centroid 2.547924e-3, inertia 3.138924e-2
+cylinder 1/12.5 delta: area 3.558484e-2
+cylinder 1/25 mesh: volume 7.056399e-3, centroid 5.754463e-4, inertia 1.449679e-2, area 2.694652e-2
+cylinder 1/25 occupancy: volume 1.400330e-2, centroid 2.000000e-2, inertia 2.104192e-2
+cylinder 1/25 corrected: volume 1.486092e-3, centroid 2.555888e-4, inertia 7.672211e-3
+cylinder 1/25 delta: area 1.949353e-2
+cylinder 1/50 mesh: volume 1.901026e-3, centroid 1.715658e-4, inertia 4.012978e-3, area 1.359181e-2
+cylinder 1/50 occupancy: volume 6.368536e-3, centroid 1.013454e-2, inertia 1.049841e-2
+cylinder 1/50 corrected: volume 1.524613e-4, centroid 2.864315e-5, inertia 1.297852e-3
+cylinder 1/50 delta: area 1.050449e-2
+cylinder 1/100 mesh: volume 4.699208e-4, centroid 4.165244e-5, inertia 1.002420e-3, area 6.575864e-3
+cylinder 1/100 occupancy: volume 2.416817e-3, centroid 5.016769e-3, inertia 3.784100e-3
+cylinder 1/100 corrected: volume 2.204836e-4, centroid 1.858487e-5, inertia 6.512368e-4
+cylinder 1/100 delta: area 5.010638e-3
+cylinder at 1/50 mesh volume: 1.901026e-3, within the bound 0.005, order 1.980
+cylinder at 1/50 mesh centroid: 1.715658e-4, within the bound 0.005, order 1.840
+cylinder at 1/50 mesh inertia: 4.012978e-3, within the bound 0.01, order 1.942
+cylinder at 1/50 mesh area: 1.359181e-2, past the bound 0.01, order 1.082
+cylinder at 1/50 occupancy volume: 6.368536e-3, past the bound 0.005, order 1.513
+cylinder at 1/50 occupancy centroid: 1.013454e-2, past the bound 0.005, order 0.697
+cylinder at 1/50 occupancy inertia: 1.049841e-2, past the bound 0.01, order 1.527
+cylinder at 1/50 corrected volume: 1.524613e-4, within the bound 0.005, order 1.950
+cylinder at 1/50 corrected centroid: 2.864315e-5, within the bound 0.005, order 2.445
+cylinder at 1/50 corrected inertia: 1.297852e-3, within the bound 0.01, order 1.934
+cylinder at 1/50 delta area: 1.050449e-2, past the bound 0.01, order 0.938
+sphere 1/12.5 mesh: volume 2.900139e-2, centroid 2.070878e-5, inertia 4.784294e-2, area 1.605222e-2
+sphere 1/12.5 occupancy: volume 4.043024e-2, centroid 3.529135e-3, inertia 7.775013e-2
+sphere 1/12.5 corrected: volume 9.076796e-3, centroid 3.442344e-4, inertia 3.556648e-2
+sphere 1/12.5 delta: area 3.356386e-3
+sphere 1/25 mesh: volume 7.347377e-3, centroid 2.916427e-6, inertia 1.221404e-2, area 3.953040e-3
+sphere 1/25 occupancy: volume 4.550766e-3, centroid 1.042512e-3, inertia 9.799153e-3
+sphere 1/25 corrected: volume 1.679959e-3, centroid 6.409082e-5, inertia 8.143252e-3
+sphere 1/25 delta: area 8.410502e-4
+sphere 1/50 mesh: volume 1.833007e-3, centroid 1.830659e-7, inertia 3.053044e-3, area 9.802167e-4
+sphere 1/50 occupancy: volume 4.616559e-3, centroid 1.281340e-4, inertia 8.378014e-3
+sphere 1/50 corrected: volume 3.397500e-4, centroid 5.638595e-6, inertia 1.900590e-3
+sphere 1/50 delta: area 8.975577e-5
+sphere 1/100 mesh: volume 4.577180e-4, centroid 2.009334e-8, inertia 7.627407e-4, area 2.456030e-4
+sphere 1/100 occupancy: volume 7.357244e-4, centroid 6.370455e-6, inertia 1.392553e-3
+sphere 1/100 corrected: volume 1.371250e-4, centroid 5.213907e-6, inertia 5.618462e-4
+sphere 1/100 delta: area 1.184432e-4
+sphere at 1/50 mesh volume: 1.833007e-3, within the bound 0.005, order 1.996
+sphere at 1/50 mesh centroid: 1.830659e-7, within the bound 0.005, order 3.402
+sphere at 1/50 mesh inertia: 3.053044e-3, within the bound 0.01, order 1.991
+sphere at 1/50 mesh area: 9.802167e-4, within the bound 0.01, order 2.010
+sphere at 1/50 occupancy volume: 4.616559e-3, within the bound 0.005, order 1.732
+sphere at 1/50 occupancy centroid: 1.281340e-4, within the bound 0.005, order 3.037
+sphere at 1/50 occupancy inertia: 8.378014e-3, within the bound 0.01, order 1.764
+sphere at 1/50 corrected volume: 3.397500e-4, within the bound 0.005, order 2.045
+sphere at 1/50 corrected centroid: 5.638595e-6, within the bound 0.005, order 2.164
+sphere at 1/50 corrected inertia: 1.900590e-3, within the bound 0.01, order 2.005
+sphere at 1/50 delta area: 8.975577e-5, within the bound 0.01, order 1.770
+torus 1/12.5 mesh: volume 1.574112e-1, centroid 2.578328e-3, inertia 1.830102e-1, area 6.374103e-2
+torus 1/12.5 occupancy: volume 4.472245e-2, centroid 1.291028e-2, inertia 4.179183e-2
+torus 1/12.5 corrected: volume 4.694327e-2, centroid 9.521596e-4, inertia 7.441824e-2
+torus 1/12.5 delta: area 6.554118e-2
+torus 1/25 mesh: volume 3.884268e-2, centroid 5.440037e-5, inertia 4.617530e-2, area 1.476581e-2
+torus 1/25 occupancy: volume 2.701529e-2, centroid 1.718381e-3, inertia 3.083830e-2
+torus 1/25 corrected: volume 8.362639e-3, centroid 1.366961e-4, inertia 1.544251e-2
+torus 1/25 delta: area 1.254312e-2
+torus 1/50 mesh: volume 9.798608e-3, centroid 8.918840e-6, inertia 1.163941e-2, area 3.603882e-3
+torus 1/50 occupancy: volume 1.221321e-2, centroid 5.761087e-4, inertia 1.197452e-2
+torus 1/50 corrected: volume 1.645969e-3, centroid 4.254027e-5, inertia 3.241936e-3
+torus 1/50 delta: area 3.379035e-3
+torus 1/100 mesh: volume 2.458061e-3, centroid 4.252661e-6, inertia 2.926870e-3, area 9.016316e-4
+torus 1/100 occupancy: volume 8.260689e-3, centroid 4.746596e-4, inertia 8.117224e-3
+torus 1/100 corrected: volume 5.473933e-4, centroid 3.854342e-6, inertia 1.026919e-3
+torus 1/100 delta: area 8.460477e-4
+torus at 1/50 mesh volume: 9.798608e-3, past the bound 0.005, order 1.999
+torus at 1/50 mesh centroid: 8.918840e-6, within the bound 0.005, order 3.034
+torus at 1/50 mesh inertia: 1.163941e-2, past the bound 0.01, order 1.989
+torus at 1/50 mesh area: 3.603882e-3, within the bound 0.01, order 2.047
+torus at 1/50 occupancy volume: 1.221321e-2, past the bound 0.005, order 0.846
+torus at 1/50 occupancy centroid: 5.761087e-4, within the bound 0.005, order 1.587
+torus at 1/50 occupancy inertia: 1.197452e-2, past the bound 0.01, order 0.846
+torus at 1/50 corrected volume: 1.645969e-3, within the bound 0.005, order 2.161
+torus at 1/50 corrected centroid: 4.254027e-5, within the bound 0.005, order 2.553
+torus at 1/50 corrected inertia: 3.241936e-3, within the bound 0.01, order 2.079
+torus at 1/50 delta area: 3.379035e-3, within the bound 0.01, order 2.072
+hollow cylinder 1/12.5 mesh: volume 4.191469e-2, centroid 4.305853e-3, inertia 7.998334e-2, area 7.245429e-2
+hollow cylinder 1/12.5 occupancy: volume 8.212671e-2, centroid 2.000000e-2, inertia 1.113304e-1
+hollow cylinder 1/12.5 corrected: volume 1.412945e-2, centroid 4.435453e-3, inertia 3.494682e-2
+hollow cylinder 1/12.5 delta: area 7.785090e-2
+hollow cylinder 1/25 mesh: volume 9.377458e-3, centroid 1.242023e-3, inertia 1.895790e-2, area 3.087388e-2
+hollow cylinder 1/25 occupancy: volume 1.128705e-2, centroid 2.000000e-2, inertia 2.035661e-2
+hollow cylinder 1/25 corrected: volume 1.840625e-3, centroid 3.859958e-4, inertia 8.361124e-3
+hollow cylinder 1/25 delta: area 2.683961e-2
+hollow cylinder 1/50 mesh: volume 2.511898e-3, centroid 3.351918e-4, inertia 5.208923e-3, area 1.550361e-2
+hollow cylinder 1/50 occupancy: volume 1.315915e-2, centroid 1.023836e-2, inertia 1.489329e-2
+hollow cylinder 1/50 corrected: volume 6.342746e-4, centroid 8.025645e-5, inertia 1.501586e-3
+hollow cylinder 1/50 delta: area 1.329184e-2
+hollow cylinder 1/100 mesh: volume 6.011442e-4, centroid 8.723742e-5, inertia 1.278690e-3, area 7.410583e-3
+hollow cylinder 1/100 occupancy: volume 1.101136e-3, centroid 5.007440e-3, inertia 3.195917e-3
+hollow cylinder 1/100 corrected: volume 5.020079e-4, centroid 2.899127e-5, inertia 8.963562e-4
+hollow cylinder 1/100 delta: area 6.363517e-3
+hollow cylinder at 1/50 mesh volume: 2.511898e-3, within the bound 0.005, order 2.027
+hollow cylinder at 1/50 mesh centroid: 3.351918e-4, within the bound 0.005, order 1.877
+hollow cylinder at 1/50 mesh inertia: 5.208923e-3, within the bound 0.01, order 1.976
+hollow cylinder at 1/50 mesh area: 1.550361e-2, past the bound 0.01, order 1.086
+hollow cylinder at 1/50 occupancy volume: 1.315915e-2, past the bound 0.005, order 1.844
+hollow cylinder at 1/50 occupancy centroid: 1.023836e-2, past the bound 0.005, order 0.696
+hollow cylinder at 1/50 occupancy inertia: 1.489329e-2, past the bound 0.01, order 1.582
+hollow cylinder at 1/50 corrected volume: 6.342746e-4, within the bound 0.005, order 1.598
+hollow cylinder at 1/50 corrected centroid: 8.025645e-5, within the bound 0.005, order 2.404
+hollow cylinder at 1/50 corrected inertia: 1.501586e-3, within the bound 0.01, order 1.833
+hollow cylinder at 1/50 delta area: 1.329184e-2, past the bound 0.01, order 1.185
+boss 1/12.5 mesh: volume 6.451761e-2, centroid 4.060194e-3, inertia 1.284212e-1, area 1.378996e-1
+boss 1/12.5 occupancy: volume 8.874017e-2, centroid 2.651598e-2, inertia 1.597142e-1
+boss 1/12.5 corrected: volume 5.150722e-3, centroid 2.256710e-3, inertia 6.349159e-2
+boss 1/12.5 delta: area 8.825721e-2
+boss 1/25 mesh: volume 1.837497e-2, centroid 1.257961e-3, inertia 3.807864e-2, area 6.677065e-2
+boss 1/25 occupancy: volume 4.483833e-2, centroid 2.199885e-2, inertia 6.365256e-2
+boss 1/25 corrected: volume 8.237853e-3, centroid 2.625335e-4, inertia 1.801126e-2
+boss 1/25 delta: area 3.928444e-2
+boss 1/50 mesh: volume 5.274373e-3, centroid 5.325813e-4, inertia 1.062053e-2, area 3.189843e-2
+boss 1/50 occupancy: volume 3.176789e-2, centroid 1.104444e-2, inertia 4.152417e-2
+boss 1/50 corrected: volume 2.820532e-3, centroid 2.238491e-4, inertia 4.257971e-3
+boss 1/50 delta: area 1.358762e-2
+boss 1/100 mesh: volume 1.046340e-3, centroid 1.944891e-4, inertia 2.062359e-3, area 1.459969e-2
+boss 1/100 occupancy: volume 9.172722e-3, centroid 6.605968e-3, inertia 1.196925e-2
+boss 1/100 corrected: volume 1.971928e-3, centroid 1.762296e-4, inertia 7.196170e-4
+boss 1/100 delta: area 9.049305e-3
+boss at 1/50 mesh volume: 5.274373e-3, past the bound 0.005, order 1.964
+boss at 1/50 mesh centroid: 5.325813e-4, within the bound 0.005, order 1.439
+boss at 1/50 mesh inertia: 1.062053e-2, past the bound 0.01, order 1.972
+boss at 1/50 mesh area: 3.189843e-2, past the bound 0.01, order 1.078
+boss at 1/50 occupancy volume: 3.176789e-2, past the bound 0.005, order 1.032
+boss at 1/50 occupancy centroid: 1.104444e-2, past the bound 0.005, order 0.701
+boss at 1/50 occupancy inertia: 4.152417e-2, past the bound 0.01, order 1.183
+boss at 1/50 corrected volume: 2.820532e-3, within the bound 0.005, order 0.570
+boss at 1/50 corrected centroid: 2.238491e-4, within the bound 0.005, order 1.127
+boss at 1/50 corrected inertia: 4.257971e-3, within the bound 0.01, order 2.147
+boss at 1/50 delta area: 1.358762e-2, past the bound 0.01, order 1.139
+L 1/12.5 mesh: volume 6.660551e-2, centroid 7.235752e-3, inertia 1.203531e-1, area 1.369193e-1
+L 1/12.5 occupancy: volume 2.711253e-1, centroid 2.560382e-2, inertia 3.883228e-1
+L 1/12.5 corrected: volume 1.888000e-2, centroid 4.007869e-3, inertia 5.087259e-2
+L 1/12.5 delta: area 8.735925e-2
+L 1/25 mesh: volume 1.673375e-2, centroid 2.062011e-3, inertia 2.914494e-2, area 6.348386e-2
+L 1/25 occupancy: volume 6.717867e-2, centroid 2.282020e-2, inertia 7.292468e-2
+L 1/25 corrected: volume 4.800000e-3, centroid 1.321016e-3, inertia 1.657533e-2
+L 1/25 delta: area 4.737527e-2
+L 1/50 mesh: volume 4.296689e-3, centroid 9.743132e-4, inertia 8.315004e-3, area 2.804324e-2
+L 1/50 occupancy: volume 5.594044e-13, centroid 1.732051e-2, inertia 1.268545e-12
+L 1/50 corrected: volume 2.666667e-3, centroid 1.253735e-4, inertia 7.188347e-3
+L 1/50 delta: area 2.358721e-2
+L 1/100 mesh: volume 1.184568e-3, centroid 2.631564e-4, inertia 2.433319e-3, area 1.464671e-2
+L 1/100 occupancy: volume 8.306985e-12, centroid 8.660254e-3, inertia 2.145243e-11
+L 1/100 corrected: volume 6.666667e-4, centroid 3.140604e-5, inertia 1.796646e-3
+L 1/100 delta: area 1.209072e-2
+L at 1/50 mesh volume: 4.296689e-3, within the bound 0.005, order 1.940
+L at 1/50 mesh centroid: 9.743132e-4, within the bound 0.005, order 1.543
+L at 1/50 mesh inertia: 8.315004e-3, within the bound 0.01, order 1.869
+L at 1/50 mesh area: 2.804324e-2, past the bound 0.01, order 1.085
+L at 1/50 occupancy volume: 5.594044e-13, within the bound 0.005, order 14.158
+L at 1/50 occupancy centroid: 1.732051e-2, past the bound 0.005, order 0.509
+L at 1/50 occupancy inertia: 1.268545e-12, within the bound 0.01, order 13.797
+L at 1/50 corrected volume: 2.666667e-3, within the bound 0.005, order 1.532
+L at 1/50 corrected centroid: 1.253735e-4, within the bound 0.005, order 2.438
+L at 1/50 corrected inertia: 7.188347e-3, within the bound 0.01, order 1.568
+L at 1/50 delta area: 2.358721e-2, past the bound 0.01, order 0.957
+box 1/12.5 mesh: volume 4.764167e-2, centroid 1.939610e-3, inertia 9.036000e-2, area 1.077626e-1
+box 1/12.5 occupancy: volume 2.933333e-2, centroid 4.000000e-2, inertia 3.624811e-2
+box 1/12.5 corrected: volume 1.333333e-2, centroid 7.322389e-4, inertia 5.356689e-2
+box 1/12.5 delta: area 7.468303e-2
+box 1/25 mesh: volume 1.154722e-2, centroid 1.674672e-3, inertia 2.454686e-2, area 4.961572e-2
+box 1/25 occupancy: volume 5.000000e-2, centroid 2.828427e-2, inertia 8.657880e-2
+box 1/25 corrected: volume 2.858617e-3, centroid 1.295114e-5, inertia 1.201952e-2
+box 1/25 delta: area 4.043955e-2
+box 1/50 mesh: volume 2.953472e-3, centroid 7.085283e-4, inertia 6.471040e-3, area 2.301282e-2
+box 1/50 occupancy: volume 6.558411e-13, centroid 1.732051e-2, inertia 9.209761e-14
+box 1/50 corrected: volume 2.000000e-3, centroid 3.773954e-5, inertia 6.288956e-3
+box 1/50 delta: area 1.930802e-2
+box 1/100 mesh: volume 7.436632e-4, centroid 1.780665e-4, inertia 1.657725e-3, area 1.142598e-2
+box 1/100 occupancy: volume 1.234256e-11, centroid 8.660254e-3, inertia 5.107472e-13
+box 1/100 corrected: volume 5.000000e-4, centroid 9.594027e-6, inertia 1.571872e-3
+box 1/100 delta: area 9.920371e-3
+box at 1/50 mesh volume: 2.953472e-3, within the bound 0.005, order 1.997
+box at 1/50 mesh centroid: 7.085283e-4, within the bound 0.005, order 1.158
+box at 1/50 mesh inertia: 6.471040e-3, within the bound 0.01, order 1.923
+box at 1/50 mesh area: 2.301282e-2, past the bound 0.01, order 1.082
+box at 1/50 occupancy volume: 6.558411e-13, within the bound 0.005, order 12.959
+box at 1/50 occupancy centroid: 1.732051e-2, past the bound 0.005, order 0.733
+box at 1/50 occupancy inertia: 9.209761e-14, within the bound 0.01, order 14.791
+box at 1/50 corrected volume: 2.000000e-3, within the bound 0.005, order 1.473
+box at 1/50 corrected centroid: 3.773954e-5, within the bound 0.005, order 1.722
+box at 1/50 corrected inertia: 6.288956e-3, within the bound 0.01, order 1.621
+box at 1/50 delta area: 1.930802e-2, past the bound 0.01, order 0.980
+box turned 1/12.5 mesh: volume 3.789959e-2, centroid 7.416217e-4, inertia 7.628539e-2, area 9.035125e-2
+box turned 1/12.5 occupancy: volume 3.733333e-3, centroid 1.157271e-3, inertia 1.432472e-2
+box turned 1/12.5 corrected: volume 1.024852e-2, centroid 1.142959e-4, inertia 4.207739e-2
+box turned 1/12.5 delta: area 7.214262e-2
+box turned 1/25 mesh: volume 9.660967e-3, centroid 1.027786e-4, inertia 2.051871e-2, area 4.355714e-2
+box turned 1/25 occupancy: volume 6.666667e-4, centroid 1.885655e-4, inertia 1.967966e-3
+box turned 1/25 corrected: volume 2.409022e-3, centroid 2.547820e-5, inertia 1.011613e-2
+box turned 1/25 delta: area 3.916475e-2
+box turned 1/50 mesh: volume 2.435156e-3, centroid 2.559896e-5, inertia 5.351257e-3, area 2.167608e-2
+box turned 1/50 occupancy: volume 1.000000e-4, centroid 2.921665e-5, inertia 7.755511e-4
+box turned 1/50 corrected: volume 6.039752e-4, centroid 2.642838e-6, inertia 2.539205e-3
+box turned 1/50 delta: area 2.045931e-2
+box turned 1/100 mesh: volume 6.113020e-4, centroid 6.268730e-6, inertia 1.362593e-3, area 1.054790e-2
+box turned 1/100 occupancy: volume 8.333346e-6, centroid 8.402545e-6, inertia 1.615205e-4
+box turned 1/100 corrected: volume 1.489774e-4, centroid 2.248542e-7, inertia 6.295097e-4
+box turned 1/100 delta: area 1.044502e-2
+box turned at 1/50 mesh volume: 2.435156e-3, within the bound 0.005, order 1.985
+box turned at 1/50 mesh centroid: 2.559896e-5, within the bound 0.005, order 2.266
+box turned at 1/50 mesh inertia: 5.351257e-3, within the bound 0.01, order 1.936
+box turned at 1/50 mesh area: 2.167608e-2, past the bound 0.01, order 1.030
+box turned at 1/50 occupancy volume: 1.000000e-4, within the bound 0.005, order 2.916
+box turned at 1/50 occupancy centroid: 2.921665e-5, within the bound 0.005, order 2.401
+box turned at 1/50 occupancy inertia: 7.755511e-4, within the bound 0.01, order 2.076
+box turned at 1/50 corrected volume: 6.039752e-4, within the bound 0.005, order 2.031
+box turned at 1/50 corrected centroid: 2.642838e-6, within the bound 0.005, order 3.024
+box turned at 1/50 corrected inertia: 2.539205e-3, within the bound 0.01, order 2.018
+box turned at 1/50 delta area: 2.045931e-2, past the bound 0.01, order 0.930
+plate 0.5 voxels 1/12.5 mesh: volume 1.000000e0, area 1.000000e0
+plate 0.5 voxels 1/12.5 occupancy: volume 7.652800e0
+plate 0.5 voxels 1/12.5 corrected: volume 3.867200e0, centroid 3.867932e-2, inertia 4.274596e0
+plate 0.5 voxels 1/12.5 delta: area 6.708405e-1
+plate 0.5 voxels 1/25 mesh: volume 1.000000e0, area 1.000000e0
+plate 0.5 voxels 1/25 occupancy: volume 3.000000e0
+plate 0.5 voxels 1/25 corrected: volume 1.500000e0, centroid 7.618622e-3, inertia 1.501251e0
+plate 0.5 voxels 1/25 delta: area 6.874031e-1
+plate 0.5 voxels 1/50 mesh: volume 1.000000e0, area 1.000000e0
+plate 0.5 voxels 1/50 occupancy: volume 1.000000e0
+plate 0.5 voxels 1/50 corrected: volume 5.206000e-1, centroid 1.623522e-3, inertia 5.437676e-1
+plate 0.5 voxels 1/50 delta: area 6.332521e-1
+plate 0.5 voxels 1/100 mesh: volume 5.124208e-1, centroid 2.508432e-3, inertia 5.245287e-1, area 3.313254e-2
+plate 0.5 voxels 1/100 occupancy: volume 8.951173e-14, centroid 7.071068e-3, inertia 4.040285e-14
+plate 0.5 voxels 1/100 corrected: volume 1.717761e-3, centroid 2.406683e-5, inertia 3.591247e-3
+plate 0.5 voxels 1/100 delta: area 4.887290e-1
+plate 0.5 voxels at 1/50 mesh volume: 1.000000e0, past the bound 0.005, order 0.289
+plate 0.5 voxels at 1/50 mesh area: 1.000000e0, past the bound 0.01, order 1.475
+plate 0.5 voxels at 1/50 occupancy volume: 1.000000e0, past the bound 0.005, order 14.043
+plate 0.5 voxels at 1/50 corrected volume: 5.206000e-1, past the bound 0.005, order 3.494
+plate 0.5 voxels at 1/50 corrected centroid: 1.623522e-3, within the bound 0.005, order 3.418
+plate 0.5 voxels at 1/50 corrected inertia: 5.437676e-1, past the bound 0.01, order 3.212
+plate 0.5 voxels at 1/50 delta area: 6.332521e-1, past the bound 0.01, order 0.149
+plate 0.5 voxels turned 1/12.5 mesh: volume 9.989576e-1, centroid 4.921684e-2, inertia 9.991282e-1, area 9.937382e-1
+plate 0.5 voxels turned 1/12.5 occupancy: volume 7.840000e-2, centroid 2.898450e-2, inertia 1.777513e-1
+plate 0.5 voxels turned 1/12.5 corrected: volume 1.743338e0, centroid 2.471056e-3, inertia 1.996997e0
+plate 0.5 voxels turned 1/12.5 delta: area 6.070139e-1
+plate 0.5 voxels turned 1/25 mesh: volume 9.892518e-1, centroid 1.200302e-2, inertia 9.903881e-1, area 9.528358e-1
+plate 0.5 voxels turned 1/25 occupancy: volume 2.400000e-2, centroid 1.151474e-2, inertia 5.282627e-2
+plate 0.5 voxels turned 1/25 corrected: volume 6.258383e-1, centroid 8.062714e-4, inertia 6.988339e-1
+plate 0.5 voxels turned 1/25 delta: area 6.172370e-1
+plate 0.5 voxels turned 1/50 mesh: volume 8.958591e-1, centroid 1.366278e-3, inertia 9.008180e-1, area 6.197376e-1
+plate 0.5 voxels turned 1/50 occupancy: volume 4.000000e-3, centroid 1.798741e-3, inertia 7.174879e-3
+plate 0.5 voxels turned 1/50 corrected: volume 1.450371e-1, centroid 1.060704e-4, inertia 1.664940e-1
+plate 0.5 voxels turned 1/50 delta: area 5.664116e-1
+plate 0.5 voxels turned 1/100 mesh: volume 2.966435e-1, centroid 2.629581e-4, inertia 3.109766e-1, area 9.721562e-2
+plate 0.5 voxels turned 1/100 occupancy: volume 2.000000e-4, centroid 2.783324e-4, inertia 7.220421e-4
+plate 0.5 voxels turned 1/100 corrected: volume 5.996960e-3, centroid 1.683951e-5, inertia 1.227619e-2
+plate 0.5 voxels turned 1/100 delta: area 4.268483e-1
+plate 0.5 voxels turned at 1/50 mesh volume: 8.958591e-1, past the bound 0.005, order 0.540
+plate 0.5 voxels turned at 1/50 mesh centroid: 1.366278e-3, within the bound 0.005, order 2.578
+plate 0.5 voxels turned at 1/50 mesh inertia: 9.008180e-1, past the bound 0.01, order 0.519
+plate 0.5 voxels turned at 1/50 mesh area: 6.197376e-1, past the bound 0.01, order 1.068
+plate 0.5 voxels turned at 1/50 occupancy volume: 4.000000e-3, within the bound 0.005, order 2.843
+plate 0.5 voxels turned at 1/50 occupancy centroid: 1.798741e-3, within the bound 0.005, order 2.279
+plate 0.5 voxels turned at 1/50 occupancy inertia: 7.174879e-3, within the bound 0.01, order 2.671
+plate 0.5 voxels turned at 1/50 corrected volume: 1.450371e-1, past the bound 0.005, order 2.666
+plate 0.5 voxels turned at 1/50 corrected centroid: 1.060704e-4, within the bound 0.005, order 2.452
+plate 0.5 voxels turned at 1/50 corrected inertia: 1.664940e-1, past the bound 0.01, order 2.411
+plate 0.5 voxels turned at 1/50 delta area: 5.664116e-1, past the bound 0.01, order 0.165
+plate 1 voxels 1/12.5 mesh: volume 1.000000e0, area 1.000000e0
+plate 1 voxels 1/12.5 occupancy: volume 3.326400e0
+plate 1 voxels 1/12.5 corrected: volume 1.704000e0, centroid 2.048462e-2, inertia 1.930041e0
+plate 1 voxels 1/12.5 delta: area 6.242574e-1
+plate 1 voxels 1/25 mesh: volume 1.000000e0, area 1.000000e0
+plate 1 voxels 1/25 occupancy: volume 1.000000e0
+plate 1 voxels 1/25 corrected: volume 5.000000e-1, centroid 3.220364e-3, inertia 5.006008e-1
+plate 1 voxels 1/25 delta: area 5.980505e-1
+plate 1 voxels 1/50 mesh: volume 5.246833e-1, centroid 5.034129e-3, inertia 5.481294e-1, area 6.494369e-2
+plate 1 voxels 1/50 occupancy: volume 2.949030e-15, centroid 1.414214e-2, inertia 6.066618e-15
+plate 1 voxels 1/50 corrected: volume 3.435521e-3, centroid 3.828011e-5, inertia 7.496031e-3
+plate 1 voxels 1/50 delta: area 4.776269e-1
+plate 1 voxels 1/100 mesh: volume 1.078480e-2, centroid 1.796028e-3, inertia 2.139635e-2, area 1.695176e-2
+plate 1 voxels 1/100 occupancy: volume 5.000000e-1, centroid 7.071068e-3, inertia 5.002502e-1
+plate 1 voxels 1/100 corrected: volume 1.010000e-2, centroid 1.614345e-4, inertia 2.070413e-2
+plate 1 voxels 1/100 delta: area 2.445651e-1
+plate 1 voxels at 1/50 mesh volume: 5.246833e-1, past the bound 0.005, order 2.054
+plate 1 voxels at 1/50 mesh centroid: 5.034129e-3, past the bound 0.005, order 1.487
+plate 1 voxels at 1/50 mesh inertia: 5.481294e-1, past the bound 0.01, order 4.679
+plate 1 voxels at 1/50 mesh area: 6.494369e-2, past the bound 0.01, order 2.159
+plate 1 voxels at 1/50 occupancy volume: 2.949030e-15, within the bound 0.005, order 5.647
+plate 1 voxels at 1/50 occupancy centroid: 1.414214e-2, past the bound 0.005, order 1.000
+plate 1 voxels at 1/50 occupancy inertia: 6.066618e-15, within the bound 0.01, order -46.229
+plate 1 voxels at 1/50 corrected volume: 3.435521e-3, within the bound 0.005, order 2.938
+plate 1 voxels at 1/50 corrected centroid: 3.828011e-5, within the bound 0.005, order 2.736
+plate 1 voxels at 1/50 corrected inertia: 7.496031e-3, within the bound 0.01, order 2.569
+plate 1 voxels at 1/50 delta area: 4.776269e-1, past the bound 0.01, order 0.438
+plate 1 voxels turned 1/12.5 mesh: volume 9.908361e-1, centroid 4.267343e-2, inertia 9.927256e-1, area 9.588382e-1
+plate 1 voxels turned 1/12.5 occupancy: volume 2.720000e-2, centroid 4.527501e-2, inertia 9.341693e-2
+plate 1 voxels turned 1/12.5 corrected: volume 6.915798e-1, centroid 3.326554e-3, inertia 8.465877e-1
+plate 1 voxels turned 1/12.5 delta: area 5.704623e-1
+plate 1 voxels turned 1/25 mesh: volume 9.006861e-1, centroid 4.178630e-3, inertia 9.081929e-1, area 6.390325e-1
+plate 1 voxels turned 1/25 occupancy: volume 1.120000e-2, centroid 2.129967e-3, inertia 2.592236e-2
+plate 1 voxels turned 1/25 corrected: volume 1.656708e-1, centroid 4.059888e-4, inertia 2.123536e-1
+plate 1 voxels turned 1/25 delta: area 5.431952e-1
+plate 1 voxels turned 1/50 mesh: volume 3.126913e-1, centroid 2.470643e-4, inertia 3.420573e-1, area 6.897734e-2
+plate 1 voxels turned 1/50 occupancy: volume 4.000000e-3, centroid 6.209509e-4, inertia 8.036949e-3
+plate 1 voxels turned 1/50 corrected: volume 1.219023e-2, centroid 2.506492e-5, inertia 2.565098e-2
+plate 1 voxels turned 1/50 delta: area 4.170725e-1
+plate 1 voxels turned 1/100 mesh: volume 1.256684e-2, centroid 1.283383e-4, inertia 2.496413e-2, area 1.635855e-2
+plate 1 voxels turned 1/100 occupancy: volume 5.000000e-5, centroid 1.647245e-4, inertia 6.059222e-4
+plate 1 voxels turned 1/100 corrected: volume 3.035333e-3, centroid 1.056359e-5, inertia 6.397914e-3
+plate 1 voxels turned 1/100 delta: area 1.717562e-1
+plate 1 voxels turned at 1/50 mesh volume: 3.126913e-1, past the bound 0.005, order 2.043
+plate 1 voxels turned at 1/50 mesh centroid: 2.470643e-4, within the bound 0.005, order 2.921
+plate 1 voxels turned at 1/50 mesh inertia: 3.420573e-1, past the bound 0.01, order 1.735
+plate 1 voxels turned at 1/50 mesh area: 6.897734e-2, past the bound 0.01, order 2.083
+plate 1 voxels turned at 1/50 occupancy volume: 4.000000e-3, within the bound 0.005, order 2.875
+plate 1 voxels turned at 1/50 occupancy centroid: 6.209509e-4, within the bound 0.005, order 2.609
+plate 1 voxels turned at 1/50 occupancy inertia: 8.036949e-3, within the bound 0.01, order 2.349
+plate 1 voxels turned at 1/50 corrected volume: 1.219023e-2, past the bound 0.005, order 2.726
+plate 1 voxels turned at 1/50 corrected centroid: 2.506492e-5, within the bound 0.005, order 2.891
+plate 1 voxels turned at 1/50 corrected inertia: 2.565098e-2, past the bound 0.01, order 2.419
+plate 1 voxels turned at 1/50 delta area: 4.170725e-1, past the bound 0.01, order 0.558
+plate 2 voxels 1/12.5 mesh: volume 1.000000e0, area 1.000000e0
+plate 2 voxels 1/12.5 occupancy: volume 1.163200e0
+plate 2 voxels 1/12.5 corrected: volume 6.224000e-1, centroid 1.108919e-2, inertia 7.573228e-1
+plate 2 voxels 1/12.5 delta: area 5.497708e-1
+plate 2 voxels 1/25 mesh: volume 5.416148e-1, centroid 2.512185e-2, inertia 5.795771e-1, area 1.076949e-1
+plate 2 voxels 1/25 occupancy: volume 1.387779e-14, centroid 3.464102e-2, inertia 1.068143e-15
+plate 2 voxels 1/25 corrected: volume 8.160000e-2, centroid 3.063283e-4, inertia 1.715594e-1
+plate 2 voxels 1/25 delta: area 4.522589e-1
+plate 2 voxels 1/50 mesh: volume 2.156936e-2, centroid 3.648695e-3, inertia 4.244820e-2, area 3.307323e-2
+plate 2 voxels 1/50 occupancy: volume 5.000000e-1, centroid 1.414214e-2, inertia 5.010025e-1
+plate 2 voxels 1/50 corrected: volume 2.040000e-2, centroid 3.227042e-4, inertia 4.283276e-2
+plate 2 voxels 1/50 delta: area 2.391832e-1
+plate 2 voxels 1/100 mesh: volume 7.561458e-3, centroid 1.354672e-3, inertia 1.502952e-2, area 1.701272e-2
+plate 2 voxels 1/100 occupancy: volume 4.836409e-13, centroid 8.660254e-3, inertia 1.210163e-14
+plate 2 voxels 1/100 corrected: volume 5.100000e-3, centroid 8.208067e-5, inertia 1.070462e-2
+plate 2 voxels 1/100 delta: area 1.460893e-2
+plate 2 voxels at 1/50 mesh volume: 2.156936e-2, past the bound 0.005, order 2.579
+plate 2 voxels at 1/50 mesh centroid: 3.648695e-3, within the bound 0.005, order 2.106
+plate 2 voxels at 1/50 mesh inertia: 4.244820e-2, past the bound 0.01, order 2.635
+plate 2 voxels at 1/50 mesh area: 3.307323e-2, past the bound 0.01, order 1.933
+plate 2 voxels at 1/50 occupancy volume: 5.000000e-1, past the bound 0.005, order 7.835
+plate 2 voxels at 1/50 occupancy centroid: 1.414214e-2, past the bound 0.005, order 1.000
+plate 2 voxels at 1/50 occupancy inertia: 5.010025e-1, past the bound 0.01, order -1.751
+plate 2 voxels at 1/50 corrected volume: 2.040000e-2, past the bound 0.005, order 2.279
+plate 2 voxels at 1/50 corrected centroid: 3.227042e-4, within the bound 0.005, order 2.116
+plate 2 voxels at 1/50 corrected inertia: 4.283276e-2, past the bound 0.01, order 2.044
+plate 2 voxels at 1/50 delta area: 2.391832e-1, past the bound 0.01, order 1.662
+plate 2 voxels turned 1/12.5 mesh: volume 9.118034e-1, centroid 1.332892e-2, inertia 9.295077e-1, area 6.832908e-1
+plate 2 voxels turned 1/12.5 occupancy: volume 2.400000e-2, centroid 7.443410e-3, inertia 9.771703e-2
+plate 2 voxels turned 1/12.5 corrected: volume 2.092355e-1, centroid 1.317942e-3, inertia 3.136268e-1
+plate 2 voxels turned 1/12.5 delta: area 4.981392e-1
+plate 2 voxels turned 1/25 mesh: volume 3.409878e-1, centroid 2.521480e-3, inertia 3.951904e-1, area 2.003620e-2
+plate 2 voxels turned 1/25 occupancy: volume 8.000000e-3, centroid 5.095617e-3, inertia 1.559633e-2
+plate 2 voxels turned 1/25 corrected: volume 2.488850e-2, centroid 7.184252e-5, inertia 5.445024e-2
+plate 2 voxels turned 1/25 delta: area 3.981456e-1
+plate 2 voxels turned 1/50 mesh: volume 2.510284e-2, centroid 2.651656e-4, inertia 4.946068e-2, area 3.223931e-2
+plate 2 voxels turned 1/50 occupancy: volume 1.200000e-3, centroid 2.358187e-4, inertia 2.188699e-3
+plate 2 voxels turned 1/50 corrected: volume 6.111180e-3, centroid 1.274808e-5, inertia 1.352601e-2
+plate 2 voxels turned 1/50 delta: area 1.723526e-1
+plate 2 voxels turned 1/100 mesh: volume 6.288905e-3, centroid 5.752203e-5, inertia 1.252549e-2, area 1.571380e-2
+plate 2 voxels turned 1/100 occupancy: volume 1.000000e-4, centroid 3.703377e-5, inertia 4.836293e-4
+plate 2 voxels turned 1/100 corrected: volume 1.533051e-3, centroid 3.804709e-6, inertia 3.374379e-3
+plate 2 voxels turned 1/100 delta: area 1.624376e-2
+plate 2 voxels turned at 1/50 mesh volume: 2.510284e-2, past the bound 0.005, order 2.530
+plate 2 voxels turned at 1/50 mesh centroid: 2.651656e-4, within the bound 0.005, order 2.682
+plate 2 voxels turned at 1/50 mesh inertia: 4.946068e-2, past the bound 0.01, order 2.164
+plate 2 voxels turned at 1/50 mesh area: 3.223931e-2, past the bound 0.01, order 1.564
+plate 2 voxels turned at 1/50 occupancy volume: 1.200000e-3, within the bound 0.005, order 2.646
+plate 2 voxels turned at 1/50 occupancy centroid: 2.358187e-4, within the bound 0.005, order 2.739
+plate 2 voxels turned at 1/50 occupancy inertia: 2.188699e-3, within the bound 0.01, order 2.581
+plate 2 voxels turned at 1/50 corrected volume: 6.111180e-3, past the bound 0.005, order 2.330
+plate 2 voxels turned at 1/50 corrected centroid: 1.274808e-5, within the bound 0.005, order 2.780
+plate 2 voxels turned at 1/50 corrected inertia: 1.352601e-2, past the bound 0.01, order 2.162
+plate 2 voxels turned at 1/50 delta area: 1.723526e-1, past the bound 0.01, order 1.602
+plate 4 voxels 1/12.5 mesh: volume 6.301333e-1, centroid 2.061524e-2, inertia 7.260115e-1, area 2.956628e-1
+plate 4 voxels 1/12.5 occupancy: volume 8.160000e-2, centroid 4.000000e-2, inertia 1.696701e-1
+plate 4 voxels 1/12.5 corrected: volume 8.269807e-2, centroid 5.398329e-3, inertia 2.011217e-1
+plate 4 voxels 1/12.5 delta: area 4.153066e-1
+plate 4 voxels 1/25 mesh: volume 5.968333e-2, centroid 4.652114e-3, inertia 1.133587e-1, area 7.192609e-2
+plate 4 voxels 1/25 occupancy: volume 5.000000e-1, centroid 2.828427e-2, inertia 5.040399e-1
+plate 4 voxels 1/25 corrected: volume 6.217316e-3, centroid 8.698485e-5, inertia 1.899850e-2
+plate 4 voxels 1/25 delta: area 2.348313e-1
+plate 4 voxels 1/50 mesh: volume 1.524583e-2, centroid 2.772850e-3, inertia 3.011271e-2, area 3.252729e-2
+plate 4 voxels 1/50 occupancy: volume 8.951173e-14, centroid 1.732051e-2, inertia 4.143961e-15
+plate 4 voxels 1/50 corrected: volume 1.040000e-2, centroid 1.670058e-4, inertia 2.283519e-2
+plate 4 voxels 1/50 delta: area 2.688976e-2
+plate 4 voxels 1/100 mesh: volume 3.855729e-3, centroid 7.038948e-4, inertia 7.737414e-3, area 1.614774e-2
+plate 4 voxels 1/100 occupancy: volume 7.417678e-13, centroid 8.660254e-3, inertia 1.224380e-13
+plate 4 voxels 1/100 corrected: volume 2.600000e-3, centroid 4.247708e-5, inertia 5.706982e-3
+plate 4 voxels 1/100 delta: area 1.387657e-2
+plate 4 voxels at 1/50 mesh volume: 1.524583e-2, past the bound 0.005, order 2.403
+plate 4 voxels at 1/50 mesh centroid: 2.772850e-3, within the bound 0.005, order 1.536
+plate 4 voxels at 1/50 mesh inertia: 3.011271e-2, past the bound 0.01, order 2.157
+plate 4 voxels at 1/50 mesh area: 3.252729e-2, past the bound 0.01, order 1.373
+plate 4 voxels at 1/50 occupancy volume: 8.951173e-14, within the bound 0.005, order 15.238
+plate 4 voxels at 1/50 occupancy centroid: 1.732051e-2, past the bound 0.005, order 0.733
+plate 4 voxels at 1/50 occupancy inertia: 4.143961e-15, within the bound 0.01, order 16.779
+plate 4 voxels at 1/50 corrected volume: 1.040000e-2, past the bound 0.005, order 1.423
+plate 4 voxels at 1/50 corrected centroid: 1.670058e-4, within the bound 0.005, order 2.003
+plate 4 voxels at 1/50 corrected inertia: 2.283519e-2, past the bound 0.01, order 1.515
+plate 4 voxels at 1/50 delta area: 2.688976e-2, past the bound 0.01, order 1.784
+plate 4 voxels turned 1/12.5 mesh: volume 3.952004e-1, centroid 4.544117e-3, inertia 4.910335e-1, area 8.220108e-2
+plate 4 voxels turned 1/12.5 occupancy: volume 3.040000e-2, centroid 6.876858e-3, inertia 8.216902e-2
+plate 4 voxels turned 1/12.5 corrected: volume 5.279738e-2, centroid 1.342481e-4, inertia 1.262205e-1
+plate 4 voxels turned 1/12.5 delta: area 3.628015e-1
+plate 4 voxels turned 1/25 mesh: volume 4.931625e-2, centroid 5.770032e-4, inertia 9.484906e-2, area 6.187797e-2
+plate 4 voxels turned 1/25 occupancy: volume 4.000000e-3, centroid 1.281801e-3, inertia 1.543907e-2
+plate 4 voxels turned 1/25 corrected: volume 1.272129e-2, centroid 7.593912e-5, inertia 3.002434e-2
+plate 4 voxels turned 1/25 delta: area 1.729354e-1
+plate 4 voxels turned 1/50 mesh: volume 1.285857e-2, centroid 1.381300e-4, inertia 2.559822e-2, area 3.030374e-2
+plate 4 voxels turned 1/50 occupancy: volume 3.000000e-4, centroid 1.280847e-4, inertia 1.024195e-3
+plate 4 voxels turned 1/50 corrected: volume 3.140125e-3, centroid 1.246093e-5, inertia 7.521106e-3
+plate 4 voxels turned 1/50 delta: area 2.886709e-2
+plate 4 voxels turned 1/100 mesh: volume 3.206861e-3, centroid 3.298970e-5, inertia 6.452954e-3, area 1.497412e-2
+plate 4 voxels turned 1/100 occupancy: volume 7.500000e-5, centroid 7.083270e-5, inertia 1.520128e-4
+plate 4 voxels turned 1/100 corrected: volume 7.798118e-4, centroid 5.193722e-8, inertia 1.864522e-3
+plate 4 voxels turned 1/100 delta: area 1.417631e-2
+plate 4 voxels turned at 1/50 mesh volume: 1.285857e-2, past the bound 0.005, order 2.278
+plate 4 voxels turned at 1/50 mesh centroid: 1.381300e-4, within the bound 0.005, order 2.338
+plate 4 voxels turned at 1/50 mesh inertia: 2.559822e-2, past the bound 0.01, order 2.064
+plate 4 voxels turned at 1/50 mesh area: 3.030374e-2, past the bound 0.01, order 0.840
+plate 4 voxels turned at 1/50 occupancy volume: 3.000000e-4, within the bound 0.005, order 2.973
+plate 4 voxels turned at 1/50 occupancy centroid: 1.280847e-4, within the bound 0.005, order 2.313
+plate 4 voxels turned at 1/50 occupancy inertia: 1.024195e-3, within the bound 0.01, order 3.115
+plate 4 voxels turned at 1/50 corrected volume: 3.140125e-3, within the bound 0.005, order 2.026
+plate 4 voxels turned at 1/50 corrected centroid: 1.246093e-5, within the bound 0.005, order 3.661
+plate 4 voxels turned at 1/50 corrected inertia: 7.521106e-3, within the bound 0.01, order 2.024
+plate 4 voxels turned at 1/50 delta area: 2.886709e-2, past the bound 0.01, order 1.662
+plate 8 voxels 1/12.5 mesh: volume 1.257975e-1, centroid 2.363346e-3, inertia 2.324335e-1, area 1.513261e-1
+plate 8 voxels 1/12.5 occupancy: volume 6.224000e-1, centroid 7.125171e-3, inertia 7.714238e-1
+plate 8 voxels 1/12.5 corrected: volume 4.320000e-2, centroid 1.063466e-3, inertia 1.057487e-1
+plate 8 voxels 1/12.5 delta: area 2.198915e-1
+plate 8 voxels 1/25 mesh: volume 3.104167e-2, centroid 2.683635e-3, inertia 6.015736e-2, area 6.497737e-2
+plate 8 voxels 1/25 occupancy: volume 2.949030e-15, centroid 2.828427e-2, inertia 4.349323e-15
+plate 8 voxels 1/25 corrected: volume 3.814648e-3, centroid 4.403455e-5, inertia 1.414758e-2
+plate 8 voxels 1/25 delta: area 5.275653e-2
+plate 8 voxels 1/50 mesh: volume 7.922917e-3, centroid 1.501104e-3, inertia 1.594554e-2, area 2.966833e-2
+plate 8 voxels 1/50 occupancy: volume 3.261280e-14, centroid 1.732051e-2, inertia 1.173270e-13
+plate 8 voxels 1/50 corrected: volume 5.400000e-3, centroid 8.973478e-5, inertia 1.284772e-2
+plate 8 voxels 1/50 delta: area 2.459762e-2
+plate 8 voxels 1/100 mesh: volume 2.002865e-3, centroid 3.827516e-4, inertia 4.097832e-3, area 1.473230e-2
+plate 8 voxels 1/100 occupancy: volume 8.708312e-13, centroid 8.660254e-3, inertia 1.254461e-13
+plate 8 voxels 1/100 corrected: volume 1.350000e-3, centroid 2.282570e-5, inertia 3.210991e-3
+plate 8 voxels 1/100 delta: area 1.267818e-2
+plate 8 voxels at 1/50 mesh volume: 7.922917e-3, past the bound 0.005, order 1.989
+plate 8 voxels at 1/50 mesh centroid: 1.501104e-3, within the bound 0.005, order 0.872
+plate 8 voxels at 1/50 mesh inertia: 1.594554e-2, past the bound 0.01, order 1.939
+plate 8 voxels at 1/50 mesh area: 2.966833e-2, past the bound 0.01, order 1.121
+plate 8 voxels at 1/50 occupancy volume: 3.261280e-14, within the bound 0.005, order 11.467
+plate 8 voxels at 1/50 occupancy centroid: 1.732051e-2, past the bound 0.005, order -0.014
+plate 8 voxels at 1/50 occupancy inertia: 1.173270e-13, within the bound 0.01, order 12.270
+plate 8 voxels at 1/50 corrected volume: 5.400000e-3, past the bound 0.005, order 1.450
+plate 8 voxels at 1/50 corrected centroid: 8.973478e-5, within the bound 0.005, order 1.560
+plate 8 voxels at 1/50 corrected inertia: 1.284772e-2, past the bound 0.01, order 1.526
+plate 8 voxels at 1/50 delta area: 2.459762e-2, past the bound 0.01, order 1.345
+plate 8 voxels turned 1/12.5 mesh: volume 1.005214e-1, centroid 2.395860e-3, inertia 1.868927e-1, area 1.167221e-1
+plate 8 voxels turned 1/12.5 occupancy: volume 1.120000e-2, centroid 3.475343e-3, inertia 3.438848e-2
+plate 8 voxels turned 1/12.5 corrected: volume 2.619601e-2, centroid 3.903928e-4, inertia 6.984927e-2
+plate 8 voxels turned 1/12.5 delta: area 1.713563e-1
+plate 8 voxels turned 1/25 mesh: volume 2.574544e-2, centroid 2.552550e-4, inertia 5.008604e-2, area 5.498448e-2
+plate 8 voxels turned 1/25 occupancy: volume 2.000000e-3, centroid 5.833465e-4, inertia 8.042171e-3
+plate 8 voxels turned 1/25 corrected: volume 6.516369e-3, centroid 3.714000e-5, inertia 1.804279e-2
+plate 8 voxels turned 1/25 delta: area 4.908724e-2
+plate 8 voxels turned 1/50 mesh: volume 6.675132e-3, centroid 6.973712e-5, inertia 1.354614e-2, area 2.774812e-2
+plate 8 voxels turned 1/50 occupancy: volume 7.000000e-4, centroid 1.066371e-5, inertia 1.286908e-3
+plate 8 voxels turned 1/50 corrected: volume 1.631569e-3, centroid 8.271077e-6, inertia 4.482729e-3
+plate 8 voxels turned 1/50 delta: area 2.541698e-2
+plate 8 voxels turned 1/100 mesh: volume 1.661542e-3, centroid 1.706769e-5, inertia 3.403037e-3, area 1.371663e-2
+plate 8 voxels turned 1/100 occupancy: volume 2.500000e-5, centroid 1.578773e-5, inertia 1.832179e-4
+plate 8 voxels turned 1/100 corrected: volume 4.020897e-4, centroid 5.862917e-7, inertia 1.104813e-3
+plate 8 voxels turned 1/100 delta: area 1.300978e-2
+plate 8 voxels turned at 1/50 mesh volume: 6.675132e-3, past the bound 0.005, order 1.970
+plate 8 voxels turned at 1/50 mesh centroid: 6.973712e-5, within the bound 0.005, order 2.327
+plate 8 voxels turned at 1/50 mesh inertia: 1.354614e-2, past the bound 0.01, order 1.922
+plate 8 voxels turned at 1/50 mesh area: 2.774812e-2, past the bound 0.01, order 1.025
+plate 8 voxels turned at 1/50 occupancy volume: 7.000000e-4, within the bound 0.005, order 2.794
+plate 8 voxels turned at 1/50 occupancy centroid: 1.066371e-5, within the bound 0.005, order 2.912
+plate 8 voxels turned at 1/50 occupancy inertia: 1.286908e-3, within the bound 0.01, order 2.530
+plate 8 voxels turned at 1/50 corrected volume: 1.631569e-3, within the bound 0.005, order 2.007
+plate 8 voxels turned at 1/50 corrected centroid: 8.271077e-6, within the bound 0.005, order 3.030
+plate 8 voxels turned at 1/50 corrected inertia: 4.482729e-3, within the bound 0.01, order 1.996
+plate 8 voxels turned at 1/50 delta area: 2.541698e-2, past the bound 0.01, order 1.211
+## plates by t/h
+t/h 0.1250 plate 0.5 voxels at 1/12.5: mesh volume 1.0000e0, mesh area 1.0000e0, occupancy volume 1.0000e0, corrected volume 7.8400e-2, corrected centroid 2.1084e-18, corrected inertia 1.4325e-1, delta area 6.4109e-1
+t/h 0.1250 plate 0.5 voxels at 1/12.5: mesh volume 1.0764e-1, mesh centroid 3.6322e-16, mesh inertia 2.0159e-1, mesh area 7.5444e-2, occupancy volume 7.6528e0, occupancy centroid 1.4654e-16, occupancy inertia 8.3771e0, corrected volume 3.8672e0, corrected centroid 8.0324e-17, corrected inertia 4.2746e0, delta area 6.7084e-1
+t/h 0.1250 plate 0.5 voxels at 1/12.5: mesh volume 1.0000e0, mesh area 1.0000e0, occupancy volume 1.0000e0, corrected volume 3.7651e-2, corrected centroid 3.8679e-2, corrected inertia 9.2196e-2, delta area 6.4058e-1
+t/h 0.1250 plate 0.5 voxels turned at 1/12.5: mesh volume 9.9896e-1, mesh centroid 5.4023e-14, mesh inertia 9.9913e-1, mesh area 9.9361e-1, occupancy volume 2.4000e-2, occupancy centroid 1.6741e-17, occupancy inertia 1.0251e-1, corrected volume 1.7339e0, corrected centroid 9.2670e-18, corrected inertia 1.9750e0, delta area 6.0680e-1
+t/h 0.1250 plate 0.5 voxels turned at 1/12.5: mesh volume 9.9873e-1, mesh centroid 1.8484e-14, mesh inertia 9.9889e-1, mesh area 9.9281e-1, occupancy volume 2.7200e-2, occupancy centroid 4.2208e-17, occupancy inertia 1.3305e-1, corrected volume 1.7433e0, corrected centroid 6.5461e-17, corrected inertia 1.9970e0, delta area 6.0696e-1
+t/h 0.1250 plate 0.5 voxels turned at 1/12.5: mesh volume 9.9887e-1, mesh centroid 4.9217e-2, mesh inertia 9.9901e-1, mesh area 9.9374e-1, occupancy volume 7.8400e-2, occupancy centroid 2.8985e-2, occupancy inertia 1.7775e-1, corrected volume 1.7324e0, corrected centroid 2.4711e-3, corrected inertia 1.9717e0, delta area 6.0701e-1
+t/h 0.2500 plate 0.5 voxels at 1/25: mesh volume 1.0000e0, mesh area 1.0000e0, occupancy volume 1.0000e0, corrected volume 8.1600e-2, corrected centroid 4.0503e-18, corrected inertia 1.7216e-1, delta area 6.5774e-1
+t/h 0.2500 plate 0.5 voxels at 1/25: mesh volume 8.6084e-2, mesh centroid 6.1599e-16, mesh inertia 1.6412e-1, mesh area 7.1602e-2, occupancy volume 3.0000e0, occupancy centroid 5.7144e-16, occupancy inertia 3.0020e0, corrected volume 1.5000e0, corrected centroid 1.3938e-16, corrected inertia 1.5013e0, delta area 6.8740e-1
+t/h 0.2500 plate 0.5 voxels at 1/25: mesh volume 1.0000e0, mesh area 1.0000e0, occupancy volume 1.0000e0, corrected volume 7.9706e-2, corrected centroid 7.6186e-3, corrected inertia 1.6786e-1, delta area 6.5771e-1
+t/h 0.2500 plate 0.5 voxels turned at 1/25: mesh volume 9.8879e-1, mesh centroid 9.4638e-15, mesh inertia 9.8907e-1, mesh area 9.5097e-1, occupancy volume 2.4000e-2, occupancy centroid 1.7213e-17, occupancy inertia 5.2826e-2, corrected volume 6.2584e-1, corrected centroid 1.3622e-17, corrected inertia 6.9883e-1, delta area 6.1724e-1
+t/h 0.2500 plate 0.5 voxels turned at 1/25: mesh volume 9.8925e-1, mesh centroid 5.5682e-15, mesh inertia 9.9039e-1, mesh area 9.5284e-1, occupancy volume 8.0000e-3, occupancy centroid 6.6374e-17, occupancy inertia 1.0188e-2, corrected volume 6.2421e-1, corrected centroid 1.0523e-16, corrected inertia 6.9099e-1, delta area 6.1721e-1
+t/h 0.2500 plate 0.5 voxels turned at 1/25: mesh volume 9.8892e-1, mesh centroid 1.2003e-2, mesh inertia 9.8948e-1, mesh area 9.5136e-1, occupancy volume 4.8000e-3, occupancy centroid 1.1515e-2, occupancy inertia 2.7657e-2, corrected volume 6.2583e-1, corrected centroid 8.0627e-4, corrected inertia 6.9771e-1, delta area 6.1715e-1
+t/h 0.2500 plate 1 voxels at 1/12.5: mesh volume 1.0000e0, mesh area 1.0000e0, occupancy volume 1.0000e0, corrected volume 4.2775e-2, corrected centroid 7.3181e-18, corrected inertia 1.1161e-1, delta area 6.1349e-1
+t/h 0.2500 plate 1 voxels at 1/12.5: mesh volume 1.0022e-1, mesh centroid 1.4204e-16, mesh inertia 1.8808e-1, mesh area 7.3652e-2, occupancy volume 3.3264e0, occupancy centroid 1.4654e-16, occupancy inertia 3.6881e0, corrected volume 1.7040e0, corrected centroid 3.2331e-16, corrected inertia 1.9300e0, delta area 6.2426e-1
+t/h 0.2500 plate 1 voxels at 1/12.5: mesh volume 1.0000e0, mesh area 1.0000e0, occupancy volume 1.0000e0, corrected volume 5.5155e-2, corrected centroid 2.0485e-2, corrected inertia 1.3691e-1, delta area 6.1297e-1
+t/h 0.2500 plate 1 voxels turned at 1/12.5: mesh volume 9.9084e-1, mesh centroid 1.4386e-15, mesh inertia 9.9273e-1, mesh area 9.5884e-1, occupancy volume 2.7200e-2, occupancy centroid 1.5638e-17, occupancy inertia 9.3417e-2, corrected volume 6.7913e-1, corrected centroid 2.2245e-17, corrected inertia 8.2477e-1, delta area 5.7046e-1
+t/h 0.2500 plate 1 voxels turned at 1/12.5: mesh volume 9.8925e-1, mesh centroid 3.6284e-15, mesh inertia 9.9056e-1, mesh area 9.5443e-1, occupancy volume 1.6000e-3, occupancy centroid 5.8878e-17, occupancy inertia 6.8739e-2, corrected volume 6.9158e-1, corrected centroid 1.2471e-16, corrected inertia 8.4659e-1, delta area 5.6979e-1
+t/h 0.2500 plate 1 voxels turned at 1/12.5: mesh volume 9.9008e-1, mesh centroid 4.2673e-2, mesh inertia 9.9165e-1, mesh area 9.5736e-1, occupancy volume 2.7200e-2, occupancy centroid 4.5275e-2, occupancy inertia 6.2679e-2, corrected volume 6.8007e-1, corrected centroid 3.3266e-3, corrected inertia 8.2479e-1, delta area 5.7031e-1
+t/h 0.5000 plate 0.5 voxels at 1/50: mesh volume 1.0000e0, mesh area 1.0000e0, occupancy volume 1.0000e0, corrected volume 2.2352e-8, corrected centroid 4.1110e-18, corrected inertia 8.6601e-4, delta area 6.2132e-1
+t/h 0.5000 plate 0.5 voxels at 1/50: mesh volume 5.4310e-2, mesh centroid 1.8131e-3, mesh inertia 1.0506e-1, mesh area 3.3386e-2, occupancy volume 1.0000e0, occupancy centroid 1.4142e-2, occupancy inertia 1.0002e0, corrected volume 5.2060e-1, corrected centroid 5.5547e-16, corrected inertia 5.4377e-1, delta area 6.3325e-1
+t/h 0.5000 plate 0.5 voxels at 1/50: mesh volume 1.0000e0, mesh area 1.0000e0, occupancy volume 1.0000e0, corrected volume 5.9305e-4, corrected centroid 1.6235e-3, corrected inertia 1.8611e-3, delta area 6.2127e-1
+t/h 0.5000 plate 0.5 voxels turned at 1/50: mesh volume 8.9586e-1, mesh centroid 5.7949e-4, mesh inertia 9.0082e-1, mesh area 6.1974e-1, occupancy volume 4.6838e-15, occupancy centroid 1.8648e-17, occupancy inertia 5.0289e-3, corrected volume 1.4504e-1, corrected centroid 9.5409e-18, corrected inertia 1.6649e-1, delta area 5.6640e-1
+t/h 0.5000 plate 0.5 voxels turned at 1/50: mesh volume 8.9541e-1, mesh centroid 9.9396e-5, mesh inertia 8.9965e-1, mesh area 6.1771e-1, occupancy volume 4.0000e-3, occupancy centroid 1.0733e-16, occupancy inertia 7.1749e-3, corrected volume 1.4458e-1, corrected centroid 2.7430e-16, corrected inertia 1.6532e-1, delta area 5.6641e-1
+t/h 0.5000 plate 0.5 voxels turned at 1/50: mesh volume 8.9571e-1, mesh centroid 1.3663e-3, mesh inertia 9.0042e-1, mesh area 6.1906e-1, occupancy volume 4.6838e-15, occupancy centroid 1.7987e-3, occupancy inertia 1.4316e-3, corrected volume 1.4497e-1, corrected centroid 1.0607e-4, corrected inertia 1.6637e-1, delta area 5.6640e-1
+t/h 0.5000 plate 1 voxels at 1/25: mesh volume 1.0000e0, mesh area 1.0000e0, occupancy volume 1.0000e0, corrected volume 8.1600e-2, corrected centroid 1.7337e-17, corrected inertia 1.7204e-1, delta area 5.9464e-1
+t/h 0.5000 plate 1 voxels at 1/25: mesh volume 7.8466e-2, mesh centroid 2.3108e-16, mesh inertia 1.5002e-1, mesh area 6.9111e-2, occupancy volume 1.0000e0, occupancy centroid 5.7144e-16, occupancy inertia 1.0008e0, corrected volume 5.0000e-1, corrected centroid 1.4076e-16, corrected inertia 5.0060e-1, delta area 5.9805e-1
+t/h 0.5000 plate 1 voxels at 1/25: mesh volume 1.0000e0, mesh area 1.0000e0, occupancy volume 1.0000e0, corrected volume 8.0140e-2, corrected centroid 3.2204e-3, corrected inertia 1.6895e-1, delta area 5.9464e-1
+t/h 0.5000 plate 1 voxels turned at 1/25: mesh volume 8.9866e-1, mesh centroid 4.1586e-4, mesh inertia 9.0680e-1, mesh area 6.3433e-1, occupancy volume 1.1200e-2, occupancy centroid 1.1123e-17, occupancy inertia 1.4234e-2, corrected volume 1.6567e-1, corrected centroid 2.1254e-18, corrected inertia 2.1235e-1, delta area 5.4311e-1
+t/h 0.5000 plate 1 voxels turned at 1/25: mesh volume 9.0069e-1, mesh centroid 1.0426e-3, mesh inertia 9.0819e-1, mesh area 6.3903e-1, occupancy volume 8.0000e-3, occupancy centroid 1.2143e-16, occupancy inertia 2.3521e-2, corrected volume 1.6456e-1, corrected centroid 4.8572e-17, corrected inertia 2.0892e-1, delta area 5.4320e-1
+t/h 0.5000 plate 1 voxels turned at 1/25: mesh volume 9.0010e-1, mesh centroid 4.1786e-3, mesh inertia 9.0786e-1, mesh area 6.3772e-1, occupancy volume 1.1200e-2, occupancy centroid 2.1300e-3, occupancy inertia 2.5922e-2, corrected volume 1.6510e-1, corrected centroid 4.0599e-4, corrected inertia 2.1073e-1, delta area 5.4317e-1
+t/h 0.5000 plate 2 voxels at 1/12.5: mesh volume 1.0000e0, mesh area 1.0000e0, occupancy volume 1.0000e0, corrected volume 1.0841e-1, corrected centroid 8.3443e-18, corrected inertia 2.5620e-1, delta area 5.4977e-1
+t/h 0.5000 plate 2 voxels at 1/12.5: mesh volume 8.8119e-2, mesh centroid 2.7738e-16, mesh inertia 1.6578e-1, mesh area 7.2446e-2, occupancy volume 1.1632e0, occupancy centroid 1.4654e-16, occupancy inertia 1.3431e0, corrected volume 6.2240e-1, corrected centroid 1.5838e-16, corrected inertia 7.5732e-1, delta area 5.3277e-1
+t/h 0.5000 plate 2 voxels at 1/12.5: mesh volume 1.0000e0, mesh area 1.0000e0, occupancy volume 1.0000e0, corrected volume 1.0302e-1, corrected centroid 1.1089e-2, corrected inertia 2.4255e-1, delta area 5.4942e-1
+t/h 0.5000 plate 2 voxels turned at 1/12.5: mesh volume 9.1180e-1, mesh centroid 5.1649e-3, mesh inertia 9.2951e-1, mesh area 6.7987e-1, occupancy volume 2.4000e-2, occupancy centroid 1.2984e-17, occupancy inertia 6.7776e-2, corrected volume 1.9826e-1, corrected centroid 9.6053e-18, corrected inertia 2.9319e-1, delta area 4.9814e-1
+t/h 0.5000 plate 2 voxels turned at 1/12.5: mesh volume 9.1053e-1, mesh centroid 5.1321e-4, mesh inertia 9.1994e-1, mesh area 6.8329e-1, occupancy volume 1.1200e-2, occupancy centroid 1.4720e-16, occupancy inertia 9.7717e-2, corrected volume 2.0924e-1, corrected centroid 3.5382e-17, corrected inertia 3.1363e-1, delta area 4.9593e-1
+t/h 0.5000 plate 2 voxels turned at 1/12.5: mesh volume 9.1033e-1, mesh centroid 1.3329e-2, mesh inertia 9.2704e-1, mesh area 6.7908e-1, occupancy volume 1.1200e-2, occupancy centroid 7.4434e-3, occupancy inertia 3.1609e-2, corrected volume 2.0128e-1, corrected centroid 1.3179e-3, corrected inertia 2.9814e-1, delta area 4.9762e-1
+t/h 1.0000 plate 0.5 voxels at 1/100: mesh volume 5.1242e-1, mesh centroid 2.5084e-3, mesh inertia 5.2453e-1, mesh area 3.3133e-2, occupancy volume 8.9512e-14, occupancy centroid 5.0000e-3, occupancy inertia 4.0403e-14, corrected volume 8.9403e-10, corrected centroid 3.3361e-18, corrected inertia 1.7320e-4, delta area 4.8873e-1
+t/h 1.0000 plate 0.5 voxels at 1/100: mesh volume 2.7328e-2, mesh centroid 8.9505e-4, mesh inertia 5.3751e-2, mesh area 2.2282e-2, occupancy volume 8.9512e-14, occupancy centroid 7.0711e-3, occupancy inertia 4.0403e-14, corrected volume 1.0001e-4, corrected centroid 6.2554e-15, corrected inertia 6.0001e-4, delta area 4.8461e-1
+t/h 1.0000 plate 0.5 voxels at 1/100: mesh volume 4.5173e-1, mesh centroid 2.2816e-3, mesh inertia 4.6445e-1, mesh area 3.0489e-2, occupancy volume 8.9512e-14, occupancy centroid 4.4343e-3, occupancy inertia 4.0403e-14, corrected volume 1.7178e-3, corrected centroid 2.4067e-5, corrected inertia 3.5912e-3, delta area 4.8864e-1
+t/h 1.0000 plate 0.5 voxels turned at 1/100: mesh volume 2.9664e-1, mesh centroid 6.6791e-5, mesh inertia 3.1098e-1, mesh area 9.7216e-2, occupancy volume 2.0000e-4, occupancy centroid 5.9808e-18, occupancy inertia 6.6518e-4, corrected volume 5.9970e-3, corrected centroid 1.3974e-17, corrected inertia 1.2276e-2, delta area 4.2684e-1
+t/h 1.0000 plate 0.5 voxels turned at 1/100: mesh volume 2.9653e-1, mesh centroid 6.1980e-5, mesh inertia 3.1055e-1, mesh area 9.6961e-2, occupancy volume 1.0000e-4, occupancy centroid 8.0826e-16, occupancy inertia 7.2204e-4, corrected volume 5.9822e-3, corrected centroid 1.1940e-15, corrected inertia 1.2258e-2, delta area 4.2684e-1
+t/h 1.0000 plate 0.5 voxels turned at 1/100: mesh volume 2.9657e-1, mesh centroid 2.6296e-4, mesh inertia 3.1070e-1, mesh area 9.6857e-2, occupancy volume 1.0000e-4, occupancy centroid 2.7833e-4, occupancy inertia 3.3254e-4, corrected volume 5.9737e-3, corrected centroid 1.6840e-5, corrected inertia 1.2226e-2, delta area 4.2685e-1
+t/h 1.0000 plate 1 voxels at 1/50: mesh volume 5.2468e-1, mesh centroid 5.0341e-3, mesh inertia 5.4813e-1, mesh area 6.4944e-2, occupancy volume 2.9490e-15, occupancy centroid 1.0000e-2, occupancy inertia 6.0666e-15, corrected volume 1.7882e-9, corrected centroid 5.4977e-19, corrected inertia 6.9273e-4, delta area 4.7763e-1
+t/h 1.0000 plate 1 voxels at 1/50: mesh volume 5.4310e-2, mesh centroid 1.8131e-3, mesh inertia 1.0506e-1, mesh area 4.3975e-2, occupancy volume 2.9490e-15, occupancy centroid 1.4142e-2, occupancy inertia 6.0666e-15, corrected volume 4.0001e-4, corrected centroid 2.5131e-15, corrected inertia 2.3999e-3, delta area 4.6965e-1
+t/h 1.0000 plate 1 voxels at 1/50: mesh volume 4.6461e-1, mesh centroid 4.5794e-3, mesh inertia 4.8928e-1, mesh area 5.9810e-2, occupancy volume 2.9490e-15, occupancy centroid 8.8687e-3, occupancy inertia 6.0666e-15, corrected volume 3.4355e-3, corrected centroid 3.8280e-5, corrected inertia 7.4960e-3, delta area 4.7746e-1
+t/h 1.0000 plate 1 voxels turned at 1/50: mesh volume 3.1269e-1, mesh centroid 1.3035e-4, mesh inertia 3.4206e-1, mesh area 6.8719e-2, occupancy volume 4.0000e-3, occupancy centroid 1.3132e-17, occupancy inertia 8.0369e-3, corrected volume 1.2190e-2, corrected centroid 1.2136e-17, corrected inertia 2.5651e-2, delta area 4.1705e-1
+t/h 1.0000 plate 1 voxels turned at 1/50: mesh volume 3.0932e-1, mesh centroid 1.3621e-4, mesh inertia 3.3505e-1, mesh area 6.8977e-2, occupancy volume 3.6000e-3, occupancy centroid 1.0854e-16, occupancy inertia 7.7529e-3, corrected volume 1.1944e-2, corrected centroid 1.2584e-16, corrected inertia 2.4954e-2, delta area 4.1707e-1
+t/h 1.0000 plate 1 voxels turned at 1/50: mesh volume 3.1060e-1, mesh centroid 2.4706e-4, mesh inertia 3.3827e-1, mesh area 6.8351e-2, occupancy volume 2.9490e-15, occupancy centroid 6.2095e-4, occupancy inertia 2.0342e-3, corrected volume 1.2178e-2, corrected centroid 2.5065e-5, corrected inertia 2.5638e-2, delta area 4.1706e-1
+t/h 1.0000 plate 2 voxels at 1/25: mesh volume 5.4161e-1, mesh centroid 2.5122e-2, mesh inertia 5.7958e-1, mesh area 1.0769e-1, occupancy volume 1.3878e-14, occupancy centroid 3.4641e-2, occupancy inertia 5.7982e-16, corrected volume 8.1600e-2, corrected centroid 1.8947e-18, corrected inertia 1.7156e-1, delta area 4.5062e-1
+t/h 1.0000 plate 2 voxels at 1/25: mesh volume 6.8911e-2, mesh centroid 9.8661e-16, mesh inertia 1.3214e-1, mesh area 6.9648e-2, occupancy volume 1.3878e-14, occupancy centroid 5.7144e-16, occupancy inertia 1.0681e-15, corrected volume 1.2964e-8, corrected centroid 5.9688e-16, corrected inertia 1.5116e-8, delta area 4.3829e-1
+t/h 1.0000 plate 2 voxels at 1/25: mesh volume 4.8716e-1, mesh centroid 1.9884e-2, mesh inertia 5.3088e-1, mesh area 1.0295e-1, occupancy volume 1.3878e-14, occupancy centroid 3.1155e-2, occupancy inertia 1.0681e-15, corrected volume 7.0359e-2, corrected centroid 3.0633e-4, corrected inertia 1.4872e-1, delta area 4.5226e-1
+t/h 1.0000 plate 2 voxels turned at 1/25: mesh volume 3.3478e-1, mesh centroid 2.5296e-4, mesh inertia 3.8528e-1, mesh area 1.4973e-2, occupancy volume 8.0000e-3, occupancy centroid 2.1944e-17, occupancy inertia 1.0991e-2, corrected volume 2.4875e-2, corrected centroid 1.2186e-17, corrected inertia 5.4290e-2, delta area 3.9778e-1
+t/h 1.0000 plate 2 voxels turned at 1/25: mesh volume 3.4099e-1, mesh centroid 3.2953e-4, mesh inertia 3.9519e-1, mesh area 2.0036e-2, occupancy volume 3.2000e-3, occupancy centroid 4.6678e-16, occupancy inertia 1.1076e-2, corrected volume 2.3757e-2, corrected centroid 2.7518e-16, corrected inertia 5.1616e-2, delta area 3.9815e-1
+t/h 1.0000 plate 2 voxels turned at 1/25: mesh volume 3.3722e-1, mesh centroid 2.5215e-3, mesh inertia 3.8736e-1, mesh area 1.7865e-2, occupancy volume 6.4000e-3, occupancy centroid 5.0956e-3, occupancy inertia 1.5596e-2, corrected volume 2.4889e-2, corrected centroid 7.1843e-5, corrected inertia 5.4450e-2, delta area 3.9790e-1
+t/h 1.0000 plate 4 voxels at 1/12.5: mesh volume 6.3013e-1, mesh centroid 2.0615e-2, mesh inertia 7.2601e-1, mesh area 2.9566e-1, occupancy volume 7.8400e-2, occupancy centroid 4.0000e-2, occupancy inertia 1.5050e-1, corrected volume 8.2698e-2, corrected centroid 4.0497e-18, corrected inertia 2.0112e-1, delta area 4.1531e-1
+t/h 1.0000 plate 4 voxels at 1/12.5: mesh volume 1.4268e-1, mesh centroid 2.5267e-16, mesh inertia 2.5302e-1, mesh area 1.1594e-1, occupancy volume 8.1600e-2, occupancy centroid 1.4654e-16, occupancy inertia 1.6967e-1, corrected volume 4.8000e-3, corrected centroid 3.0198e-16, corrected inertia 2.7270e-2, delta area 3.8417e-1
+t/h 1.0000 plate 4 voxels at 1/12.5: mesh volume 5.7317e-1, mesh centroid 1.8600e-2, mesh inertia 6.7466e-1, mesh area 2.6834e-1, occupancy volume 7.8400e-2, occupancy centroid 3.5475e-2, occupancy inertia 1.5050e-1, corrected volume 8.0064e-2, corrected centroid 5.3983e-3, corrected inertia 1.9449e-1, delta area 4.1496e-1
+t/h 1.0000 plate 4 voxels turned at 1/12.5: mesh volume 3.9520e-1, mesh centroid 5.7172e-4, mesh inertia 4.9103e-1, mesh area 7.8159e-2, occupancy volume 1.1200e-2, occupancy centroid 1.6837e-17, occupancy inertia 3.8940e-2, corrected volume 4.7330e-2, corrected centroid 7.4419e-18, corrected inertia 1.1308e-1, delta area 3.6280e-1
+t/h 1.0000 plate 4 voxels turned at 1/12.5: mesh volume 3.8608e-1, mesh centroid 7.8003e-4, mesh inertia 4.6382e-1, mesh area 6.2315e-2, occupancy volume 3.0400e-2, occupancy centroid 1.6095e-16, occupancy inertia 8.2169e-2, corrected volume 5.2797e-2, corrected centroid 2.8610e-17, corrected inertia 1.2622e-1, delta area 3.5947e-1
+t/h 1.0000 plate 4 voxels turned at 1/12.5: mesh volume 3.9334e-1, mesh centroid 4.5441e-3, mesh inertia 4.8839e-1, mesh area 8.2201e-2, occupancy volume 4.8000e-3, occupancy centroid 6.8769e-3, occupancy inertia 1.4954e-2, corrected volume 4.7970e-2, corrected centroid 1.3425e-4, corrected inertia 1.1352e-1, delta area 3.6244e-1
+t/h 2.0000 plate 1 voxels at 1/100: mesh volume 1.0006e-2, mesh centroid 2.4336e-16, mesh inertia 1.9869e-2, mesh area 1.6326e-2, occupancy volume 3.2613e-14, occupancy centroid 3.3140e-18, occupancy inertia 2.5462e-14, corrected volume 4.4629e-10, corrected centroid 2.6155e-18, corrected inertia 9.1657e-10, delta area 2.4457e-1
+t/h 2.0000 plate 1 voxels at 1/100: mesh volume 5.0852e-3, mesh centroid 1.7960e-3, mesh inertia 1.0211e-2, mesh area 8.0209e-3, occupancy volume 5.0000e-1, occupancy centroid 7.0711e-3, occupancy inertia 5.0025e-1, corrected volume 1.0100e-2, corrected centroid 1.4859e-16, corrected inertia 2.0704e-2, delta area 1.6555e-1
+t/h 2.0000 plate 1 voxels at 1/100: mesh volume 1.0785e-2, mesh centroid 2.3667e-4, mesh inertia 2.1396e-2, mesh area 1.6952e-2, occupancy volume 3.2613e-14, occupancy centroid 8.9065e-4, occupancy inertia 2.5462e-14, corrected volume 4.5186e-4, corrected centroid 1.6143e-4, corrected inertia 9.6942e-4, delta area 2.4340e-1
+t/h 2.0000 plate 1 voxels turned at 1/100: mesh volume 1.2456e-2, mesh centroid 1.2129e-4, mesh inertia 2.4663e-2, mesh area 1.6329e-2, occupancy volume 3.2613e-14, occupancy centroid 5.2214e-18, occupancy inertia 6.0592e-4, corrected volume 2.9867e-3, corrected centroid 1.8459e-17, corrected inertia 6.2509e-3, delta area 1.7176e-1
+t/h 2.0000 plate 1 voxels turned at 1/100: mesh volume 1.2567e-2, mesh centroid 1.2834e-4, mesh inertia 2.4964e-2, mesh area 1.6292e-2, occupancy volume 5.0000e-5, occupancy centroid 4.6701e-16, occupancy inertia 4.0213e-4, corrected volume 3.0353e-3, corrected centroid 4.7272e-16, corrected inertia 6.3979e-3, delta area 1.7172e-1
+t/h 2.0000 plate 1 voxels turned at 1/100: mesh volume 1.2514e-2, mesh centroid 1.1253e-4, mesh inertia 2.4815e-2, mesh area 1.6359e-2, occupancy volume 5.0000e-5, occupancy centroid 1.6472e-4, occupancy inertia 2.5717e-4, corrected volume 2.9846e-3, corrected centroid 1.0564e-5, corrected inertia 6.2384e-3, delta area 1.7175e-1
+t/h 2.0000 plate 2 voxels at 1/50: mesh volume 2.0025e-2, mesh centroid 1.8000e-16, mesh inertia 3.9476e-2, mesh area 3.1857e-2, occupancy volume 6.7828e-14, occupancy centroid 7.2813e-19, occupancy inertia 5.3216e-15, corrected volume 8.9416e-10, corrected centroid 2.1229e-18, corrected inertia 1.8784e-9, delta area 2.3918e-1
+t/h 2.0000 plate 2 voxels at 1/50: mesh volume 1.0341e-2, mesh centroid 3.6487e-3, mesh inertia 2.0826e-2, mesh area 1.5988e-2, occupancy volume 5.0000e-1, occupancy centroid 1.4142e-2, occupancy inertia 5.0100e-1, corrected volume 2.0400e-2, corrected centroid 1.8800e-15, corrected inertia 4.2833e-2, delta area 1.6419e-1
+t/h 2.0000 plate 2 voxels at 1/50: mesh volume 2.1569e-2, mesh centroid 4.7978e-4, mesh inertia 4.2448e-2, mesh area 3.3073e-2, occupancy volume 6.7828e-14, occupancy centroid 1.7813e-3, occupancy inertia 5.3216e-15, corrected volume 9.0742e-4, corrected centroid 3.2270e-4, corrected inertia 2.0769e-3, delta area 2.3842e-1
+t/h 2.0000 plate 2 voxels turned at 1/50: mesh volume 2.5035e-2, mesh centroid 2.3493e-4, mesh inertia 4.9461e-2, mesh area 3.1702e-2, occupancy volume 1.2000e-3, occupancy centroid 3.0426e-18, occupancy inertia 1.8569e-3, corrected volume 6.0015e-3, corrected centroid 1.3817e-17, corrected inertia 1.3092e-2, delta area 1.7233e-1
+t/h 2.0000 plate 2 voxels turned at 1/50: mesh volume 2.4951e-2, mesh centroid 2.6517e-4, mesh inertia 4.8861e-2, mesh area 3.1986e-2, occupancy volume 6.0000e-4, occupancy centroid 8.4320e-16, occupancy inertia 2.1887e-3, corrected volume 6.1112e-3, corrected centroid 5.1336e-16, corrected inertia 1.3526e-2, delta area 1.7233e-1
+t/h 2.0000 plate 2 voxels turned at 1/50: mesh volume 2.5103e-2, mesh centroid 2.5640e-4, mesh inertia 4.9303e-2, mesh area 3.2239e-2, occupancy volume 2.0000e-4, occupancy centroid 2.3582e-4, occupancy inertia 9.7995e-4, corrected volume 5.9866e-3, corrected centroid 1.2748e-5, corrected inertia 1.3086e-2, delta area 1.7235e-1
+t/h 2.0000 plate 4 voxels at 1/25: mesh volume 5.9683e-2, mesh centroid 3.9862e-3, mesh inertia 1.1336e-1, mesh area 7.1473e-2, occupancy volume 4.6838e-15, occupancy centroid 2.8284e-2, occupancy inertia 5.4404e-15, corrected volume 1.6000e-3, corrected centroid 4.4401e-18, corrected inertia 9.5855e-3, delta area 2.3483e-1
+t/h 2.0000 plate 4 voxels at 1/25: mesh volume 4.9767e-2, mesh centroid 2.7844e-16, mesh inertia 9.7209e-2, mesh area 6.4238e-2, occupancy volume 5.0000e-1, occupancy centroid 1.0961e-15, occupancy inertia 5.0404e-1, corrected volume 1.8239e-9, corrected centroid 1.3405e-15, corrected inertia 2.7654e-3, delta area 1.6720e-1
+t/h 2.0000 plate 4 voxels at 1/25: mesh volume 5.8799e-2, mesh centroid 4.6521e-3, mesh inertia 1.1188e-1, mesh area 7.1926e-2, occupancy volume 4.6838e-15, occupancy centroid 2.5859e-2, occupancy inertia 3.6617e-15, corrected volume 6.2173e-3, corrected centroid 8.6985e-5, corrected inertia 1.8998e-2, delta area 2.3346e-1
+t/h 2.0000 plate 4 voxels turned at 1/25: mesh volume 4.9259e-2, mesh centroid 3.9380e-4, mesh inertia 9.4849e-2, mesh area 6.1878e-2, occupancy volume 3.2000e-3, occupancy centroid 1.0956e-17, occupancy inertia 6.9040e-3, corrected volume 1.2721e-2, corrected centroid 8.3238e-18, corrected inertia 2.9943e-2, delta area 1.7231e-1
+t/h 2.0000 plate 4 voxels turned at 1/25: mesh volume 4.9316e-2, mesh centroid 5.7225e-4, mesh inertia 9.4193e-2, mesh area 6.0056e-2, occupancy volume 4.0000e-3, occupancy centroid 1.9727e-16, occupancy inertia 1.5439e-2, corrected volume 1.2316e-2, corrected centroid 1.6292e-16, corrected inertia 2.9370e-2, delta area 1.7294e-1
+t/h 2.0000 plate 4 voxels turned at 1/25: mesh volume 4.9171e-2, mesh centroid 5.7700e-4, mesh inertia 9.4352e-2, mesh area 5.9771e-2, occupancy volume 2.4000e-3, occupancy centroid 1.2818e-3, occupancy inertia 9.2889e-3, corrected volume 1.2668e-2, corrected centroid 7.5939e-5, corrected inertia 3.0024e-2, delta area 1.7237e-1
+t/h 2.0000 plate 8 voxels at 1/12.5: mesh volume 1.2580e-1, mesh centroid 1.6319e-17, mesh inertia 2.3243e-1, mesh area 1.5133e-1, occupancy volume 7.8400e-2, occupancy centroid 1.1477e-17, occupancy inertia 1.5003e-1, corrected volume 2.1490e-3, corrected centroid 7.0308e-18, corrected inertia 2.1603e-2, delta area 2.1989e-1
+t/h 2.0000 plate 8 voxels at 1/12.5: mesh volume 5.0067e-2, mesh centroid 1.9736e-16, mesh inertia 9.7778e-2, mesh area 6.3686e-2, occupancy volume 6.2240e-1, occupancy centroid 7.7533e-16, occupancy inertia 7.7142e-1, corrected volume 4.3200e-2, corrected centroid 3.6724e-16, corrected inertia 1.0575e-1, delta area 1.5747e-1
+t/h 2.0000 plate 8 voxels at 1/12.5: mesh volume 1.2563e-1, mesh centroid 2.3633e-3, mesh inertia 2.3214e-1, mesh area 1.5106e-1, occupancy volume 7.8400e-2, occupancy centroid 7.1252e-3, occupancy inertia 1.5003e-1, corrected volume 3.2807e-3, corrected centroid 1.0635e-3, corrected inertia 2.5130e-2, delta area 2.1849e-1
+t/h 2.0000 plate 8 voxels turned at 1/12.5: mesh volume 9.9987e-2, mesh centroid 1.2588e-3, mesh inertia 1.8465e-1, mesh area 1.1437e-1, occupancy volume 1.1200e-2, occupancy centroid 7.8239e-18, occupancy inertia 3.4388e-2, corrected volume 2.4298e-2, corrected centroid 7.6946e-18, corrected inertia 6.8473e-2, delta area 1.7122e-1
+t/h 2.0000 plate 8 voxels turned at 1/12.5: mesh volume 1.0017e-1, mesh centroid 9.8143e-4, mesh inertia 1.8689e-1, mesh area 1.1672e-1, occupancy volume 1.6000e-3, occupancy centroid 2.2442e-16, occupancy inertia 1.0180e-2, corrected volume 2.6196e-2, corrected centroid 1.3562e-16, corrected inertia 6.9849e-2, delta area 1.7136e-1
+t/h 2.0000 plate 8 voxels turned at 1/12.5: mesh volume 1.0052e-1, mesh centroid 2.3959e-3, mesh inertia 1.8609e-1, mesh area 1.1545e-1, occupancy volume 1.6000e-3, occupancy centroid 3.4753e-3, occupancy inertia 1.7433e-2, corrected volume 2.4859e-2, corrected centroid 3.9039e-4, corrected inertia 6.9214e-2, delta area 1.7093e-1
+t/h 4.0000 plate 2 voxels at 1/100: mesh volume 5.0531e-3, mesh centroid 3.1448e-16, mesh inertia 1.0084e-2, mesh area 1.5876e-2, occupancy volume 4.8364e-13, occupancy centroid 1.6951e-18, occupancy inertia 1.2102e-14, corrected volume 2.2623e-10, corrected centroid 1.3416e-18, corrected inertia 4.8270e-10, delta area 1.3327e-2
+t/h 4.0000 plate 2 voxels at 1/100: mesh volume 7.5615e-3, mesh centroid 1.3547e-3, mesh inertia 1.5030e-2, mesh area 1.7013e-2, occupancy volume 4.8364e-13, occupancy centroid 8.6603e-3, occupancy inertia 1.2102e-14, corrected volume 5.1000e-3, corrected centroid 3.8264e-15, corrected inertia 1.0705e-2, delta area 1.4609e-2
+t/h 4.0000 plate 2 voxels at 1/100: mesh volume 5.4636e-3, mesh centroid 1.2480e-4, mesh inertia 1.0893e-2, mesh area 1.6391e-2, occupancy volume 4.8364e-13, occupancy centroid 8.9065e-4, occupancy inertia 1.2102e-14, corrected volume 2.2778e-4, corrected centroid 8.2081e-5, corrected inertia 5.2830e-4, delta area 1.4506e-2
+t/h 4.0000 plate 2 voxels turned at 1/100: mesh volume 6.2835e-3, mesh centroid 5.7522e-5, mesh inertia 1.2493e-2, mesh area 1.5665e-2, occupancy volume 1.0000e-4, occupancy centroid 9.1852e-18, occupancy inertia 4.8363e-4, corrected volume 1.5052e-3, corrected centroid 5.3043e-18, corrected inertia 3.2920e-3, delta area 1.6234e-2
+t/h 4.0000 plate 2 voxels turned at 1/100: mesh volume 6.2889e-3, mesh centroid 5.7316e-5, mesh inertia 1.2525e-2, mesh area 1.5714e-2, occupancy volume 2.5000e-5, occupancy centroid 4.1330e-15, occupancy inertia 2.9601e-4, corrected volume 1.5331e-3, corrected centroid 3.1701e-15, corrected inertia 3.3744e-3, delta area 1.6244e-2
+t/h 4.0000 plate 2 voxels turned at 1/100: mesh volume 6.2674e-3, mesh centroid 4.3426e-5, mesh inertia 1.2464e-2, mesh area 1.5653e-2, occupancy volume 4.8364e-13, occupancy centroid 3.7034e-5, occupancy inertia 1.5677e-4, corrected volume 1.5056e-3, corrected centroid 3.8047e-6, corrected inertia 3.2938e-3, delta area 1.6235e-2
+t/h 4.0000 plate 4 voxels at 1/50: mesh volume 1.0213e-2, mesh centroid 1.8705e-16, mesh inertia 2.0333e-2, mesh area 3.0238e-2, occupancy volume 8.9512e-14, occupancy centroid 3.9290e-19, occupancy inertia 4.1440e-15, corrected volume 4.5586e-10, corrected centroid 1.3670e-18, corrected inertia 1.0373e-9, delta area 2.4568e-2
+t/h 4.0000 plate 4 voxels at 1/50: mesh volume 1.5246e-2, mesh centroid 2.7728e-3, mesh inertia 3.0113e-2, mesh area 3.2527e-2, occupancy volume 8.9512e-14, occupancy centroid 1.7321e-2, occupancy inertia 4.1440e-15, corrected volume 1.0400e-2, corrected centroid 2.0067e-15, corrected inertia 2.2835e-2, delta area 2.6890e-2
+t/h 4.0000 plate 4 voxels at 1/50: mesh volume 1.1034e-2, mesh centroid 2.5771e-4, mesh inertia 2.1930e-2, mesh area 3.1217e-2, occupancy volume 8.9512e-14, occupancy centroid 1.7813e-3, occupancy inertia 4.1440e-15, corrected volume 4.6113e-4, corrected centroid 1.6701e-4, corrected inertia 1.2144e-3, delta area 2.6242e-2
+t/h 4.0000 plate 4 voxels turned at 1/50: mesh volume 1.2832e-2, mesh centroid 1.1473e-4, mesh inertia 2.5575e-2, mesh area 3.0304e-2, occupancy volume 2.0000e-4, occupancy centroid 4.8822e-18, occupancy inertia 8.9859e-4, corrected volume 3.0220e-3, corrected centroid 5.6454e-18, corrected inertia 7.1806e-3, delta area 2.8867e-2
+t/h 4.0000 plate 4 voxels turned at 1/50: mesh volume 1.2570e-2, mesh centroid 1.2266e-4, mesh inertia 2.4695e-2, mesh area 2.9412e-2, occupancy volume 1.0000e-4, occupancy centroid 1.5144e-15, occupancy inertia 1.0242e-3, corrected volume 3.1401e-3, corrected centroid 7.5989e-16, corrected inertia 7.5211e-3, delta area 2.8687e-2
+t/h 4.0000 plate 4 voxels turned at 1/50: mesh volume 1.2859e-2, mesh centroid 1.3813e-4, mesh inertia 2.5598e-2, mesh area 3.0261e-2, occupancy volume 3.0000e-4, occupancy centroid 1.2808e-4, occupancy inertia 3.6582e-4, corrected volume 3.0378e-3, corrected centroid 1.2461e-5, corrected inertia 7.2146e-3, delta area 2.8861e-2
+t/h 4.0000 plate 8 voxels at 1/25: mesh volume 3.1042e-2, mesh centroid 2.3611e-3, mesh inertia 6.0157e-2, mesh area 6.4977e-2, occupancy volume 2.9490e-15, occupancy centroid 2.8284e-2, occupancy inertia 4.0618e-15, corrected volume 1.6000e-3, corrected centroid 2.3120e-18, corrected inertia 9.5342e-3, delta area 5.2448e-2
+t/h 4.0000 plate 8 voxels at 1/25: mesh volume 3.0497e-2, mesh centroid 3.6249e-4, mesh inertia 5.9829e-2, mesh area 6.4506e-2, occupancy volume 2.9490e-15, occupancy centroid 2.0000e-2, occupancy inertia 4.3493e-15, corrected volume 9.4773e-10, corrected centroid 6.4539e-16, corrected inertia 2.7476e-3, delta area 5.2390e-2
+t/h 4.0000 plate 8 voxels at 1/25: mesh volume 3.0673e-2, mesh centroid 2.6836e-3, mesh inertia 5.9548e-2, mesh area 6.4835e-2, occupancy volume 2.9490e-15, occupancy centroid 2.5859e-2, occupancy inertia 4.3493e-15, corrected volume 3.8146e-3, corrected centroid 4.4035e-5, corrected inertia 1.4148e-2, delta area 5.2757e-2
+t/h 4.0000 plate 8 voxels turned at 1/25: mesh volume 2.5745e-2, mesh centroid 2.2748e-4, mesh inertia 5.0086e-2, mesh area 5.4984e-2, occupancy volume 2.9490e-15, occupancy centroid 1.0337e-17, occupancy inertia 5.4522e-3, corrected volume 6.4204e-3, corrected centroid 4.3229e-18, corrected inertia 1.7828e-2, delta area 4.9075e-2
+t/h 4.0000 plate 8 voxels turned at 1/25: mesh volume 2.5706e-2, mesh centroid 2.4150e-4, mesh inertia 5.0083e-2, mesh area 5.4350e-2, occupancy volume 2.0000e-3, occupancy centroid 2.0762e-16, occupancy inertia 8.0422e-3, corrected volume 6.0728e-3, corrected centroid 3.3559e-16, corrected inertia 1.6787e-2, delta area 4.9086e-2
+t/h 4.0000 plate 8 voxels turned at 1/25: mesh volume 2.5496e-2, mesh centroid 2.5526e-4, mesh inertia 4.9700e-2, mesh area 5.4417e-2, occupancy volume 1.2000e-3, occupancy centroid 5.8335e-4, occupancy inertia 6.1605e-3, corrected volume 6.5164e-3, corrected centroid 3.7140e-5, corrected inertia 1.8043e-2, delta area 4.9087e-2
+t/h 8.0000 plate 4 voxels at 1/100: mesh volume 2.5766e-3, mesh centroid 2.5229e-16, mesh inertia 5.1932e-3, mesh area 1.5070e-2, occupancy volume 7.4177e-13, occupancy centroid 9.0007e-19, occupancy inertia 1.2244e-13, corrected volume 1.1582e-10, corrected centroid 8.8941e-19, corrected inertia 2.6610e-10, delta area 1.2658e-2
+t/h 8.0000 plate 4 voxels at 1/100: mesh volume 3.8557e-3, mesh centroid 7.0389e-4, mesh inertia 7.7374e-3, mesh area 1.6148e-2, occupancy volume 7.4177e-13, occupancy centroid 8.6603e-3, occupancy inertia 1.2244e-13, corrected volume 2.6000e-3, corrected centroid 7.8520e-15, corrected inertia 5.7070e-3, delta area 1.3877e-2
+t/h 8.0000 plate 4 voxels at 1/100: mesh volume 2.7854e-3, mesh centroid 6.5066e-5, mesh inertia 5.6085e-3, mesh area 1.5557e-2, occupancy volume 7.4177e-13, occupancy centroid 8.9065e-4, occupancy inertia 1.2244e-13, corrected volume 1.1575e-4, corrected centroid 4.2477e-5, corrected inertia 3.0828e-4, delta area 1.3289e-2
+t/h 8.0000 plate 4 voxels turned at 1/100: mesh volume 3.2059e-3, mesh centroid 2.9418e-5, mesh inertia 6.4530e-3, mesh area 1.4805e-2, occupancy volume 7.5000e-5, occupancy centroid 1.1978e-17, occupancy inertia 1.5201e-4, corrected volume 7.7034e-4, corrected centroid 7.8957e-18, corrected inertia 1.8346e-3, delta area 1.4176e-2
+t/h 8.0000 plate 4 voxels turned at 1/100: mesh volume 3.1979e-3, mesh centroid 3.2990e-5, mesh inertia 6.4235e-3, mesh area 1.4974e-2, occupancy volume 3.7500e-5, occupancy centroid 8.6046e-15, occupancy inertia 1.2157e-4, corrected volume 7.7981e-4, corrected centroid 7.7955e-15, corrected inertia 1.8645e-3, delta area 1.4164e-2
+t/h 8.0000 plate 4 voxels turned at 1/100: mesh volume 3.2069e-3, mesh centroid 2.2064e-5, mesh inertia 6.4406e-3, mesh area 1.4853e-2, occupancy volume 1.2500e-5, occupancy centroid 7.0833e-5, occupancy inertia 1.3602e-4, corrected volume 7.6833e-4, corrected centroid 5.1937e-8, corrected inertia 1.8301e-3, delta area 1.4174e-2
+t/h 8.0000 plate 8 voxels at 1/50: mesh volume 5.3063e-3, mesh centroid 1.0222e-16, mesh inertia 1.0774e-2, mesh area 2.7588e-2, occupancy volume 3.2613e-14, occupancy centroid 1.4698e-18, occupancy inertia 1.1733e-13, corrected volume 2.3644e-10, corrected centroid 8.8014e-19, corrected inertia 6.1728e-10, delta area 2.2471e-2
+t/h 8.0000 plate 8 voxels at 1/50: mesh volume 7.9229e-3, mesh centroid 1.5011e-3, mesh inertia 1.5946e-2, mesh area 2.9668e-2, occupancy volume 3.2613e-14, occupancy centroid 1.7321e-2, occupancy inertia 1.1733e-13, corrected volume 5.4000e-3, corrected centroid 7.0009e-16, corrected inertia 1.2848e-2, delta area 2.4598e-2
+t/h 8.0000 plate 8 voxels at 1/50: mesh volume 5.7311e-3, mesh centroid 1.4097e-4, mesh inertia 1.1615e-2, mesh area 2.8477e-2, occupancy volume 3.2613e-14, occupancy centroid 1.7813e-3, occupancy inertia 1.1733e-13, corrected volume 2.3799e-4, corrected centroid 8.9735e-5, corrected inertia 7.8509e-4, delta area 2.3594e-2
+t/h 8.0000 plate 8 voxels turned at 1/50: mesh volume 6.6751e-3, mesh centroid 6.9737e-5, mesh inertia 1.3546e-2, mesh area 2.7748e-2, occupancy volume 7.0000e-4, occupancy centroid 1.3013e-17, occupancy inertia 8.9641e-4, corrected volume 1.5987e-3, corrected centroid 9.5973e-18, corrected inertia 4.3858e-3, delta area 2.5417e-2
+t/h 8.0000 plate 8 voxels turned at 1/50: mesh volume 6.5302e-3, mesh centroid 5.6704e-5, mesh inertia 1.3127e-2, mesh area 2.6943e-2, occupancy volume 2.5000e-4, occupancy centroid 6.5765e-16, occupancy inertia 1.2869e-3, corrected volume 1.6316e-3, corrected centroid 1.4744e-15, corrected inertia 4.4827e-3, delta area 2.5358e-2
+t/h 8.0000 plate 8 voxels turned at 1/50: mesh volume 6.6289e-3, mesh centroid 6.0287e-5, mesh inertia 1.3437e-2, mesh area 2.7470e-2, occupancy volume 1.5000e-4, occupancy centroid 1.0664e-5, occupancy inertia 2.7052e-4, corrected volume 1.5986e-3, corrected centroid 8.2711e-6, corrected inertia 4.3852e-3, delta area 2.5412e-2
+t/h 16.0000 plate 8 voxels at 1/100: mesh volume 1.3383e-3, mesh centroid 3.0234e-16, mesh inertia 2.7508e-3, mesh area 1.3751e-2, occupancy volume 8.7083e-13, occupancy centroid 1.4623e-18, occupancy inertia 1.2545e-13, corrected volume 6.0679e-11, corrected centroid 3.3797e-19, corrected inertia 1.5786e-10, delta area 1.1565e-2
+t/h 16.0000 plate 8 voxels at 1/100: mesh volume 2.0029e-3, mesh centroid 3.8275e-4, mesh inertia 4.0978e-3, mesh area 1.4732e-2, occupancy volume 8.7083e-13, occupancy centroid 8.6603e-3, occupancy inertia 1.2545e-13, corrected volume 1.3500e-3, corrected centroid 1.1310e-15, corrected inertia 3.2110e-3, delta area 1.2678e-2
+t/h 16.0000 plate 8 voxels at 1/100: mesh volume 1.4462e-3, mesh centroid 3.5697e-5, mesh inertia 2.9694e-3, mesh area 1.4194e-2, occupancy volume 8.7083e-13, occupancy centroid 8.9065e-4, occupancy inertia 1.2545e-13, corrected volume 5.9728e-5, corrected centroid 2.2826e-5, corrected inertia 1.9880e-4, delta area 1.2137e-2
+t/h 16.0000 plate 8 voxels turned at 1/100: mesh volume 1.6615e-3, mesh centroid 1.4520e-5, mesh inertia 3.4030e-3, mesh area 1.3717e-2, occupancy volume 2.5000e-5, occupancy centroid 2.7722e-17, occupancy inertia 1.8322e-4, corrected volume 4.0209e-4, corrected centroid 2.7393e-17, corrected inertia 1.1047e-3, delta area 1.3007e-2
+t/h 16.0000 plate 8 voxels turned at 1/100: mesh volume 1.6578e-3, mesh centroid 1.6157e-5, mesh inertia 3.3872e-3, mesh area 1.3539e-2, occupancy volume 6.2500e-6, occupancy centroid 8.2258e-15, occupancy inertia 1.2821e-4, corrected volume 4.0111e-4, corrected centroid 7.3597e-15, corrected inertia 1.1026e-3, delta area 1.2999e-2
+t/h 16.0000 plate 8 voxels turned at 1/100: mesh volume 1.6598e-3, mesh centroid 1.7068e-5, mesh inertia 3.3976e-3, mesh area 1.3650e-2, occupancy volume 1.8750e-5, occupancy centroid 1.5788e-5, occupancy inertia 1.0292e-4, corrected volume 4.0178e-4, corrected centroid 5.8629e-7, corrected inertia 1.1048e-3, delta area 1.3010e-2
+plates all mesh volume by t/h: 0.125 1.0000e0, 0.25 1.0000e0, 0.5 1.0000e0, 1 6.3013e-1, 2 1.2580e-1, 4 3.1042e-2, 8 7.9229e-3, 16 2.0029e-3; the bound 0.005, within it from t/h 16
+plates 1/12.5 mesh volume by t/h: 0.125 1.0000e0, 0.25 1.0000e0, 0.5 1.0000e0, 1 6.3013e-1, 2 1.2580e-1; the bound 0.005, past it at every t/h
+plates 1/12.5 mesh volume times (t/h)(L/h) by t/h: 0.125 1.562, 0.25 3.125, 0.5 6.250, 1 7.877, 2 3.145
+plates 1/25 mesh volume by t/h: 0.25 1.0000e0, 0.5 1.0000e0, 1 5.4161e-1, 2 5.9683e-2, 4 3.1042e-2; the bound 0.005, past it at every t/h
+plates 1/25 mesh volume times (t/h)(L/h) by t/h: 0.25 6.250, 0.5 12.500, 1 13.540, 2 2.984, 4 3.104
+plates 1/50 mesh volume by t/h: 0.5 1.0000e0, 1 5.2468e-1, 2 2.5103e-2, 4 1.5246e-2, 8 7.9229e-3; the bound 0.005, past it at every t/h
+plates 1/50 mesh volume times (t/h)(L/h) by t/h: 0.5 25.000, 1 26.234, 2 2.510, 4 3.049, 8 3.169
+plates 1/100 mesh volume by t/h: 1 5.1242e-1, 2 1.2567e-2, 4 7.5615e-3, 8 3.8557e-3, 16 2.0029e-3; the bound 0.005, within it from t/h 8
+plates 1/100 mesh volume times (t/h)(L/h) by t/h: 1 51.242, 2 2.513, 4 3.025, 8 3.085, 16 3.205
+plates all mesh centroid by t/h: 0.125 4.9217e-2, 0.25 4.2673e-2, 0.5 1.3329e-2, 1 2.5122e-2, 2 4.6521e-3, 4 2.7728e-3, 8 1.5011e-3, 16 3.8275e-4; the bound 0.005, within it from t/h 2
+plates 1/12.5 mesh centroid by t/h: 0.125 4.9217e-2, 0.25 4.2673e-2, 0.5 1.3329e-2, 1 2.0615e-2, 2 2.3959e-3; the bound 0.005, within it from t/h 2
+plates 1/12.5 mesh centroid times (t/h)(L/h) by t/h: 0.125 0.077, 0.25 0.133, 0.5 0.083, 1 0.258, 2 0.060
+plates 1/25 mesh centroid by t/h: 0.25 1.2003e-2, 0.5 4.1786e-3, 1 2.5122e-2, 2 4.6521e-3, 4 2.6836e-3; the bound 0.005, within it from t/h 2
+plates 1/25 mesh centroid times (t/h)(L/h) by t/h: 0.25 0.075, 0.5 0.052, 1 0.628, 2 0.233, 4 0.268
+plates 1/50 mesh centroid by t/h: 0.5 1.8131e-3, 1 5.0341e-3, 2 3.6487e-3, 4 2.7728e-3, 8 1.5011e-3; the bound 0.005, within it from t/h 2
+plates 1/50 mesh centroid times (t/h)(L/h) by t/h: 0.5 0.045, 1 0.252, 2 0.365, 4 0.555, 8 0.600
+plates 1/100 mesh centroid by t/h: 1 2.5084e-3, 2 1.7960e-3, 4 1.3547e-3, 8 7.0389e-4, 16 3.8275e-4; the bound 0.005, within it from t/h 1
+plates 1/100 mesh centroid times (t/h)(L/h) by t/h: 1 0.251, 2 0.359, 4 0.542, 8 0.563, 16 0.612
+plates all mesh inertia by t/h: 0.125 9.9913e-1, 0.25 9.9273e-1, 0.5 9.2951e-1, 1 7.2601e-1, 2 2.3243e-1, 4 6.0157e-2, 8 1.5946e-2, 16 4.0978e-3; the bound 0.01, within it from t/h 16
+plates 1/12.5 mesh inertia by t/h: 0.125 9.9913e-1, 0.25 9.9273e-1, 0.5 9.2951e-1, 1 7.2601e-1, 2 2.3243e-1; the bound 0.01, past it at every t/h
+plates 1/12.5 mesh inertia times (t/h)(L/h) by t/h: 0.125 1.561, 0.25 3.102, 0.5 5.809, 1 9.075, 2 5.811
+plates 1/25 mesh inertia by t/h: 0.25 9.9039e-1, 0.5 9.0819e-1, 1 5.7958e-1, 2 1.1336e-1, 4 6.0157e-2; the bound 0.01, past it at every t/h
+plates 1/25 mesh inertia times (t/h)(L/h) by t/h: 0.25 6.190, 0.5 11.352, 1 14.489, 2 5.668, 4 6.016
+plates 1/50 mesh inertia by t/h: 0.5 9.0082e-1, 1 5.4813e-1, 2 4.9461e-2, 4 3.0113e-2, 8 1.5946e-2; the bound 0.01, past it at every t/h
+plates 1/50 mesh inertia times (t/h)(L/h) by t/h: 0.5 22.520, 1 27.406, 2 4.946, 4 6.023, 8 6.378
+plates 1/100 mesh inertia by t/h: 1 5.2453e-1, 2 2.4964e-2, 4 1.5030e-2, 8 7.7374e-3, 16 4.0978e-3; the bound 0.01, within it from t/h 8
+plates 1/100 mesh inertia times (t/h)(L/h) by t/h: 1 52.453, 2 4.993, 4 6.012, 8 6.190, 16 6.557
+plates all mesh area by t/h: 0.125 1.0000e0, 0.25 1.0000e0, 0.5 1.0000e0, 1 2.9566e-1, 2 1.5133e-1, 4 6.4977e-2, 8 2.9668e-2, 16 1.4732e-2; the bound 0.01, past it at every t/h
+plates 1/12.5 mesh area by t/h: 0.125 1.0000e0, 0.25 1.0000e0, 0.5 1.0000e0, 1 2.9566e-1, 2 1.5133e-1; the bound 0.01, past it at every t/h
+plates 1/12.5 mesh area times (t/h)(L/h) by t/h: 0.125 1.562, 0.25 3.125, 0.5 6.250, 1 3.696, 2 3.783
+plates 1/25 mesh area by t/h: 0.25 1.0000e0, 0.5 1.0000e0, 1 1.0769e-1, 2 7.1926e-2, 4 6.4977e-2; the bound 0.01, past it at every t/h
+plates 1/25 mesh area times (t/h)(L/h) by t/h: 0.25 6.250, 0.5 12.500, 1 2.692, 2 3.596, 4 6.498
+plates 1/50 mesh area by t/h: 0.5 1.0000e0, 1 6.8977e-2, 2 3.3073e-2, 4 3.2527e-2, 8 2.9668e-2; the bound 0.01, past it at every t/h
+plates 1/50 mesh area times (t/h)(L/h) by t/h: 0.5 25.000, 1 3.449, 2 3.307, 4 6.505, 8 11.867
+plates 1/100 mesh area by t/h: 1 9.7216e-2, 2 1.6952e-2, 4 1.7013e-2, 8 1.6148e-2, 16 1.4732e-2; the bound 0.01, past it at every t/h
+plates 1/100 mesh area times (t/h)(L/h) by t/h: 1 9.722, 2 3.390, 4 6.805, 8 12.918, 16 23.572
+plates all occupancy volume by t/h: 0.125 7.6528e0, 0.25 3.3264e0, 0.5 1.1632e0, 1 8.1600e-2, 2 6.2240e-1, 4 2.0000e-3, 8 7.0000e-4, 16 2.5000e-5; the bound 0.005, within it from t/h 4
+plates 1/12.5 occupancy volume by t/h: 0.125 7.6528e0, 0.25 3.3264e0, 0.5 1.1632e0, 1 8.1600e-2, 2 6.2240e-1; the bound 0.005, past it at every t/h
+plates 1/12.5 occupancy volume times (t/h)(L/h) by t/h: 0.125 11.957, 0.25 10.395, 0.5 7.270, 1 1.020, 2 15.560
+plates 1/25 occupancy volume by t/h: 0.25 3.0000e0, 0.5 1.0000e0, 1 8.0000e-3, 2 5.0000e-1, 4 2.0000e-3; the bound 0.005, within it from t/h 4
+plates 1/25 occupancy volume times (t/h)(L/h) by t/h: 0.25 18.750, 0.5 12.500, 1 0.200, 2 25.000, 4 0.200
+plates 1/50 occupancy volume by t/h: 0.5 1.0000e0, 1 4.0000e-3, 2 5.0000e-1, 4 3.0000e-4, 8 7.0000e-4; the bound 0.005, within it from t/h 4
+plates 1/50 occupancy volume times (t/h)(L/h) by t/h: 0.5 25.000, 1 0.200, 2 50.000, 4 0.060, 8 0.280
+plates 1/100 occupancy volume by t/h: 1 2.0000e-4, 2 5.0000e-1, 4 1.0000e-4, 8 7.5000e-5, 16 2.5000e-5; the bound 0.005, within it from t/h 4
+plates 1/100 occupancy volume times (t/h)(L/h) by t/h: 1 0.020, 2 100.000, 4 0.040, 8 0.060, 16 0.040
+plates all occupancy centroid by t/h: 0.125 2.8985e-2, 0.25 4.5275e-2, 0.5 1.4142e-2, 1 4.0000e-2, 2 2.8284e-2, 4 2.8284e-2, 8 1.7321e-2, 16 8.6603e-3; the bound 0.005, past it at every t/h
+plates 1/12.5 occupancy centroid by t/h: 0.125 2.8985e-2, 0.25 4.5275e-2, 0.5 7.4434e-3, 1 4.0000e-2, 2 7.1252e-3; the bound 0.005, past it at every t/h
+plates 1/12.5 occupancy centroid times (t/h)(L/h) by t/h: 0.125 0.045, 0.25 0.141, 0.5 0.047, 1 0.500, 2 0.178
+plates 1/25 occupancy centroid by t/h: 0.25 1.1515e-2, 0.5 2.1300e-3, 1 3.4641e-2, 2 2.8284e-2, 4 2.8284e-2; the bound 0.005, past it at every t/h
+plates 1/25 occupancy centroid times (t/h)(L/h) by t/h: 0.25 0.072, 0.5 0.027, 1 0.866, 2 1.414, 4 2.828
+plates 1/50 occupancy centroid by t/h: 0.5 1.4142e-2, 1 1.4142e-2, 2 1.4142e-2, 4 1.7321e-2, 8 1.7321e-2; the bound 0.005, past it at every t/h
+plates 1/50 occupancy centroid times (t/h)(L/h) by t/h: 0.5 0.354, 1 0.707, 2 1.414, 4 3.464, 8 6.928
+plates 1/100 occupancy centroid by t/h: 1 7.0711e-3, 2 7.0711e-3, 4 8.6603e-3, 8 8.6603e-3, 16 8.6603e-3; the bound 0.005, past it at every t/h
+plates 1/100 occupancy centroid times (t/h)(L/h) by t/h: 1 0.707, 2 1.414, 4 3.464, 8 6.928, 16 13.856
+plates all occupancy inertia by t/h: 0.125 8.3771e0, 0.25 3.6881e0, 0.5 1.3431e0, 1 1.6967e-1, 2 7.7142e-1, 4 8.0422e-3, 8 1.2869e-3, 16 1.8322e-4; the bound 0.01, within it from t/h 4
+plates 1/12.5 occupancy inertia by t/h: 0.125 8.3771e0, 0.25 3.6881e0, 0.5 1.3431e0, 1 1.6967e-1, 2 7.7142e-1; the bound 0.01, past it at every t/h
+plates 1/12.5 occupancy inertia times (t/h)(L/h) by t/h: 0.125 13.089, 0.25 11.525, 0.5 8.394, 1 2.121, 2 19.286
+plates 1/25 occupancy inertia by t/h: 0.25 3.0020e0, 0.5 1.0008e0, 1 1.5596e-2, 2 5.0404e-1, 4 8.0422e-3; the bound 0.01, within it from t/h 4
+plates 1/25 occupancy inertia times (t/h)(L/h) by t/h: 0.25 18.763, 0.5 12.510, 1 0.390, 2 25.202, 4 0.804
+plates 1/50 occupancy inertia by t/h: 0.5 1.0002e0, 1 8.0369e-3, 2 5.0100e-1, 4 1.0242e-3, 8 1.2869e-3; the bound 0.01, within it from t/h 4
+plates 1/50 occupancy inertia times (t/h)(L/h) by t/h: 0.5 25.005, 1 0.402, 2 50.100, 4 0.205, 8 0.515
+plates 1/100 occupancy inertia by t/h: 1 7.2204e-4, 2 5.0025e-1, 4 4.8363e-4, 8 1.5201e-4, 16 1.8322e-4; the bound 0.01, within it from t/h 4
+plates 1/100 occupancy inertia times (t/h)(L/h) by t/h: 1 0.072, 2 100.050, 4 0.193, 8 0.122, 16 0.293
+plates all corrected volume by t/h: 0.125 3.8672e0, 0.25 1.7040e0, 0.5 6.2240e-1, 1 8.2698e-2, 2 4.3200e-2, 4 1.0400e-2, 8 5.4000e-3, 16 1.3500e-3; the bound 0.005, within it from t/h 16
+plates 1/12.5 corrected volume by t/h: 0.125 3.8672e0, 0.25 1.7040e0, 0.5 6.2240e-1, 1 8.2698e-2, 2 4.3200e-2; the bound 0.005, past it at every t/h
+plates 1/12.5 corrected volume times (t/h)(L/h) by t/h: 0.125 6.042, 0.25 5.325, 0.5 3.890, 1 1.034, 2 1.080
+plates 1/25 corrected volume by t/h: 0.25 1.5000e0, 0.5 5.0000e-1, 1 8.1600e-2, 2 1.2721e-2, 4 6.5164e-3; the bound 0.005, past it at every t/h
+plates 1/25 corrected volume times (t/h)(L/h) by t/h: 0.25 9.375, 0.5 6.250, 1 2.040, 2 0.636, 4 0.652
+plates 1/50 corrected volume by t/h: 0.5 5.2060e-1, 1 1.2190e-2, 2 2.0400e-2, 4 1.0400e-2, 8 5.4000e-3; the bound 0.005, past it at every t/h
+plates 1/50 corrected volume times (t/h)(L/h) by t/h: 0.5 13.015, 1 0.610, 2 2.040, 4 2.080, 8 2.160
+plates 1/100 corrected volume by t/h: 1 5.9970e-3, 2 1.0100e-2, 4 5.1000e-3, 8 2.6000e-3, 16 1.3500e-3; the bound 0.005, within it from t/h 8
+plates 1/100 corrected volume times (t/h)(L/h) by t/h: 1 0.600, 2 2.020, 4 2.040, 8 2.080, 16 2.160
+plates all corrected centroid by t/h: 0.125 3.8679e-2, 0.25 2.0485e-2, 0.5 1.1089e-2, 1 5.3983e-3, 2 1.0635e-3, 4 1.6701e-4, 8 8.9735e-5, 16 2.2826e-5; the bound 0.005, within it from t/h 2
+plates 1/12.5 corrected centroid by t/h: 0.125 3.8679e-2, 0.25 2.0485e-2, 0.5 1.1089e-2, 1 5.3983e-3, 2 1.0635e-3; the bound 0.005, within it from t/h 2
+plates 1/12.5 corrected centroid times (t/h)(L/h) by t/h: 0.125 0.060, 0.25 0.064, 0.5 0.069, 1 0.067, 2 0.027
+plates 1/25 corrected centroid by t/h: 0.25 7.6186e-3, 0.5 3.2204e-3, 1 3.0633e-4, 2 8.6985e-5, 4 4.4035e-5; the bound 0.005, within it from t/h 0.5
+plates 1/25 corrected centroid times (t/h)(L/h) by t/h: 0.25 0.048, 0.5 0.040, 1 0.008, 2 0.004, 4 0.004
+plates 1/50 corrected centroid by t/h: 0.5 1.6235e-3, 1 3.8280e-5, 2 3.2270e-4, 4 1.6701e-4, 8 8.9735e-5; the bound 0.005, within it from t/h 0.5
+plates 1/50 corrected centroid times (t/h)(L/h) by t/h: 0.5 0.041, 1 0.002, 2 0.032, 4 0.033, 8 0.036
+plates 1/100 corrected centroid by t/h: 1 2.4067e-5, 2 1.6143e-4, 4 8.2081e-5, 8 4.2477e-5, 16 2.2826e-5; the bound 0.005, within it from t/h 1
+plates 1/100 corrected centroid times (t/h)(L/h) by t/h: 1 0.002, 2 0.032, 4 0.033, 8 0.034, 16 0.037
+plates all corrected inertia by t/h: 0.125 4.2746e0, 0.25 1.9300e0, 0.5 7.5732e-1, 1 2.0112e-1, 2 1.0575e-1, 4 2.2835e-2, 8 1.2848e-2, 16 3.2110e-3; the bound 0.01, within it from t/h 16
+plates 1/12.5 corrected inertia by t/h: 0.125 4.2746e0, 0.25 1.9300e0, 0.5 7.5732e-1, 1 2.0112e-1, 2 1.0575e-1; the bound 0.01, past it at every t/h
+plates 1/12.5 corrected inertia times (t/h)(L/h) by t/h: 0.125 6.679, 0.25 6.031, 0.5 4.733, 1 2.514, 2 2.644
+plates 1/25 corrected inertia by t/h: 0.25 1.5013e0, 0.5 5.0060e-1, 1 1.7156e-1, 2 3.0024e-2, 4 1.8043e-2; the bound 0.01, past it at every t/h
+plates 1/25 corrected inertia times (t/h)(L/h) by t/h: 0.25 9.383, 0.5 6.258, 1 4.289, 2 1.501, 4 1.804
+plates 1/50 corrected inertia by t/h: 0.5 5.4377e-1, 1 2.5651e-2, 2 4.2833e-2, 4 2.2835e-2, 8 1.2848e-2; the bound 0.01, past it at every t/h
+plates 1/50 corrected inertia times (t/h)(L/h) by t/h: 0.5 13.594, 1 1.283, 2 4.283, 4 4.567, 8 5.139
+plates 1/100 corrected inertia by t/h: 1 1.2276e-2, 2 2.0704e-2, 4 1.0705e-2, 8 5.7070e-3, 16 3.2110e-3; the bound 0.01, within it from t/h 8
+plates 1/100 corrected inertia times (t/h)(L/h) by t/h: 1 1.228, 2 4.141, 4 4.282, 8 4.566, 16 5.138
+plates all delta area by t/h: 0.125 6.7084e-1, 0.25 6.8740e-1, 0.5 6.3325e-1, 1 4.8873e-1, 2 2.4457e-1, 4 5.2757e-2, 8 2.5417e-2, 16 1.3010e-2; the bound 0.01, past it at every t/h
+plates 1/12.5 delta area by t/h: 0.125 6.7084e-1, 0.25 6.2426e-1, 0.5 5.4977e-1, 1 4.1531e-1, 2 2.1989e-1; the bound 0.01, past it at every t/h
+plates 1/12.5 delta area times (t/h)(L/h) by t/h: 0.125 1.048, 0.25 1.951, 0.5 3.436, 1 5.191, 2 5.497
+plates 1/25 delta area by t/h: 0.25 6.8740e-1, 0.5 5.9805e-1, 1 4.5226e-1, 2 2.3483e-1, 4 5.2757e-2; the bound 0.01, past it at every t/h
+plates 1/25 delta area times (t/h)(L/h) by t/h: 0.25 4.296, 0.5 7.476, 1 11.306, 2 11.742, 4 5.276
+plates 1/50 delta area by t/h: 0.5 6.3325e-1, 1 4.7763e-1, 2 2.3918e-1, 4 2.8867e-2, 8 2.5417e-2; the bound 0.01, past it at every t/h
+plates 1/50 delta area times (t/h)(L/h) by t/h: 0.5 15.831, 1 23.881, 2 23.918, 4 5.773, 8 10.167
+plates 1/100 delta area by t/h: 1 4.8873e-1, 2 2.4457e-1, 4 1.6244e-2, 8 1.4176e-2, 16 1.3010e-2; the bound 0.01, past it at every t/h
+plates 1/100 delta area times (t/h)(L/h) by t/h: 1 48.873, 2 48.913, 4 6.498, 8 11.341, 16 20.816
+m1 at h 2: the least budget of regions it passes 912
+m1 at h 1: the least budget of regions it passes 5112
+m1 at h 0.5: the least budget of regions it passes 22752
+m1 at h 0.25: the least budget of regions it passes 165176
+m1 at h 0.125: the least budget of regions it passes 1037940
+m1 at h 1: 345 leaves; volume by mesh 20179.997885, occupancy 20516.000000, corrected 20501.930104; area by mesh 14796.534624, delta 13838.543027
+        0.68 real         4.93 user         0.03 sys
+             8814592  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 715  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                4401  involuntary context switches
+         37755124633  instructions retired
+         17464686971  cycles elapsed
+             7127472  peak memory footprint
+timed: load at the start 1.82 3.87 5.58, at the end 1.92 3.86 5.57
+m1 at h 0.5: 1701 leaves; volume by mesh 20395.771906, occupancy 20481.500000, corrected 20458.890484; area by mesh 15177.054618, delta 15054.579982
+        1.75 real        12.24 user         0.05 sys
+            27344896  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1852  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               10976  involuntary context switches
+         94906648686  instructions retired
+         43436616517  cycles elapsed
+            25674184  peak memory footprint
+timed: load at the start 1.92 3.86 5.57, at the end 1.92 3.86 5.57
+m1 at h 0.25: 7007 leaves; volume by mesh 20434.504294, occupancy 20451.375000, corrected 20451.096931; area by mesh 15350.343276, delta 15368.005432
+        7.77 real        50.40 user         0.18 sys
+            85442560  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                6163  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               51489  involuntary context switches
+        366389798480  instructions retired
+        178870097423  cycles elapsed
+            83821072  peak memory footprint
+timed: load at the start 1.92 3.86 5.57, at the end 2.80 4.01 5.61
+m1 at h 0.125: 35136 leaves; volume by mesh 20444.954617, occupancy 20446.773438, corrected 20449.415864; area by mesh 15426.587185, delta 15438.044060
+       32.91 real       185.36 user         0.31 sys
+           330137600  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               25970  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               68870  involuntary context switches
+       1460039211275  instructions retired
+        663862209824  cycles elapsed
+           328696552  peak memory footprint
+timed: load at the start 2.10 3.72 5.45, at the end 4.16 4.06 5.50
+regions from h 2 to 1: exponent 2.487
+regions from h 1 to 0.5: exponent 2.154
+regions from h 0.5 to 0.25: exponent 2.860
+regions from h 0.25 to 0.125: exponent 2.652
+regions at h 0.075, from h 0.125 at the exponent 2.652: 4021952
+regions at h 0.075, from h 0.125 at the exponent 3.000: 4805278
+leaves from h 1 to 0.5: exponent 2.302
+leaves from h 0.5 to 0.25: exponent 2.042
+leaves from h 0.25 to 0.125: exponent 2.326
+leaves at h 0.075, from h 0.125 at the exponent 2.326: 115290
+leaves at h 0.075, from h 0.125 at the exponent 3.000: 162667

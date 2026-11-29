@@ -1,0 +1,25 @@
+[package]
+name = "q22-mass"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
+# Q22: mass properties from the SDF by a closed mesh, voxels' occupancy, occupancy weighted
+# by φ and a smoothed delta, against closed forms (REPORT.md). HEAD's crates as they are.
+# Nothing from outside the repository but what the workspace already takes.
+[workspace]
+
+[dependencies]
+stampino = { path = "../../crates/stampino" }
+stampino-param = { path = "../../crates/stampino-param" }
+
+# The workspace's own profiles (docs/templates/spike.md item 4).
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev.package.stampino]
+opt-level = 1
+
+[profile.dev.package.stampino-param]
+opt-level = 1
