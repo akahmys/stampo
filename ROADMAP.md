@@ -9,12 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M5 B-rep mass properties and surface area (`Brep::mass_properties`,
-  `Brep::surface_area`, 2026-11-30, ADR-0047): integrates over faces in millimetres via
-  arris's `ops::measure::mass_properties`, fusing multi-solid B-reps first and combining
-  disjoint lumps by the parallel-axis theorem. Verified to `1e-12` against closed forms and
-  within ADR-0047's bounds against 1/50 SDF across Q22's eight references, disjoint lumps,
-  and centimetre-unit graphs. Next: M5 closed voids (`brodo::analysis::label`).
+- **Done**: M5 closed voids (`stampino::closed_voids(&sdf)`, 2026-11-30, ADR-0048): labels
+  air (`φ ≥ 0`) under 6-connectivity via `brodo::analysis::label`, returns every component
+  not reaching the exterior with voxel count (including enclosed unallocated background
+  blocks), approximate volume, world bounds and an interior point. Verified on solid/open
+  shapes, large hollowed `Node::Shell`, two separate/drained cavities, and M1's impeller.
+  Next: retrospective (5/5 units reached), then M5 wall thickness field.
 - **Next**, set by the owner (2026-11-30, reordered by general shape-kernel priority):
   M5's core measurements first (B-rep mass properties and surface area, closed voids, wall
   thickness field, and M5's second half on `Offset`/`Opening`/`Closing`/`Shell`), then M7
@@ -162,7 +162,7 @@ History is in git.
     made whole (`spikes/q29a-tie-bed`); the mesh's distance in φ's place parts no seam but
     cuts a box's edges by up to 1.1547 voxels (`spikes/q30-distance`). Q30, ADR-0045.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 
@@ -333,7 +333,7 @@ is the first half's plan's to propose.
       ADR-0047)
 - [ ] The slope of faces against a given direction (a draft angle, an overhang)
 - [ ] Whether a region is seen from a given direction (parting, cores; answers Q14)
-- [ ] Closed voids, by brodo's `analysis::label`
+- [x] Closed voids, by brodo's `analysis::label` (`closed_voids(&sdf)`, ADR-0048)
 - [ ] A field of wall thickness, without `thin_walls`'s limit of twice the band
 - [ ] **Accepted when** M1's parts are measured by each, against references worked out
       apart from the code

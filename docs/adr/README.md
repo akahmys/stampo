@@ -78,3 +78,4 @@ A record is `Proposed` until the human accepts it.
 | [0045](0045-the-kernel-answers-a-point-s-side-and-its-nearest-boundary-point.md) | φ defines sign and zero set; Euclidean distance comes from the Hermite-QEF surface |
 | [0046](0046-geometry-is-held-to-the-model-s-size-and-a-grid-to-its-resolution.md) | Computed geometry is held to the model's size, a grid's values to f32, and a grid's shapes to its resolution |
 | [0047](0047-a-solid-s-mass-properties-are-weighted-by-phi-and-state-their-error-by-the-voxel.md) | A solid's mass properties are weighted by φ, and state their error by the voxel |
+| [0048](0048-closed-voids-are-interior-air-components-of-the-sdf.md) | Closed voids are 6-connected interior air components of the SDF |

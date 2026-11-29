@@ -1,6 +1,8 @@
 //! Errors in evaluating a shape graph.
 
-use brodo::error::{FieldError, GridError, HermiteError, MetaError, Rule, TreeError};
+use brodo::error::{
+    AnalysisError, FieldError, GridError, HermiteError, MetaError, Rule, TreeError,
+};
 use brodo::tree::{Axis, Coord, TileLevel};
 use stampino_param::{GraphError, Kind, NodeId, Requirement};
 
@@ -158,6 +160,9 @@ pub enum EvalError {
     /// brodo refused an access to the topology.
     #[error(transparent)]
     Tree(#[from] TreeError),
+    /// brodo refused a topology analysis (ADR-0048).
+    #[error(transparent)]
+    Analysis(#[from] AnalysisError),
     /// At a crossing, neither the gradient nor the face's own normal points from the
     /// inside end of the edge to the outside end (ADR-0020). No input known reaches it, nor
     /// is one shown not to; it was reached by defects since fixed, once (2026-11-12) and by

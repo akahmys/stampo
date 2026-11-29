@@ -56,6 +56,7 @@ pub mod thickness;
 mod tpms;
 mod transform;
 pub mod vector;
+pub mod voids;
 
 pub use error::EvalError;
 pub use instance::{MAX_PLACEMENTS, Placements};
@@ -71,6 +72,7 @@ pub use stampino_param::Unit;
 pub use stl::write_stl;
 pub use thickness::thin_walls;
 pub use transform::{Affine, copy_angle, sin_cos};
+pub use voids::{Void, closed_voids};
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
