@@ -413,11 +413,7 @@ impl Asked<'_> {
                     let (dist, q) = hollow.nearest.nearest(p, hollow.reach);
                     q.filter(|_| dist > 0.0).and_then(|q| {
                         let mut g = sub(p, q);
-                        if let Some(c) = g.get_mut(axis)
-                            && c.abs() <= 1e-12 * dist
-                        {
-                            *c = 0.0;
-                        }
+                        snap_axis(&mut g, axis, dist);
                         pointing(g, axis, inside)
                     })
                 });
@@ -472,11 +468,7 @@ impl Asked<'_> {
             None => sub(p, q),
         };
         let scale = dist.max(length(away));
-        if let Some(c) = away.get_mut(axis)
-            && c.abs() <= 1e-12 * scale
-        {
-            *c = 0.0;
-        }
+        snap_axis(&mut away, axis, scale);
         Ok(Some(away))
     }
 
@@ -484,8 +476,8 @@ impl Asked<'_> {
     /// `p − q` for outward offsets (`r > 0`) and `q − p` for inward offsets (`r < 0`), where
     /// `q` is the nearest point on the operand's QEF mesh. This gives exact radial normals on
     /// rounded convex/concave rims and exact face normals on flat/curved faces. A tangential
-    /// rounding residual along `axis` below `1e-12` of the length is zeroed so flat faces on
-    /// lattice planes do not fail sign consistency.
+    /// rounding residual along `axis` below `AXIS_SNAP` of the length is zeroed so flat faces
+    /// on lattice planes do not fail sign consistency.
     fn offset_normal(&self, shifted: &Shifted, p: [f64; 3], axis: usize) -> Option<[f64; 3]> {
         let (dist, Some(q)) = shifted.nearest.nearest(p, shifted.reach) else {
             return None;
@@ -494,12 +486,21 @@ impl Asked<'_> {
             return None;
         }
         let mut g = if shifted.distance > 0.0 { sub(p, q) } else { sub(q, p) };
-        if let Some(c) = g.get_mut(axis)
-            && c.abs() <= 1e-12 * dist
-        {
-            *c = 0.0;
-        }
+        snap_axis(&mut g, axis, dist);
         Some(g)
+    }
+}
+
+/// Relative threshold below which a mesh-derived normal's component along an edge axis is
+/// treated as zero (tangential rounding residual on flat faces lying on lattice planes).
+const AXIS_SNAP: f64 = 1e-12;
+
+/// Zeroes `g[axis]` when its magnitude is within `AXIS_SNAP * scale`.
+fn snap_axis(g: &mut [f64; 3], axis: usize, scale: f64) {
+    if let Some(c) = g.get_mut(axis)
+        && c.abs() <= AXIS_SNAP * scale
+    {
+        *c = 0.0;
     }
 }
 

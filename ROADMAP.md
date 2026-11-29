@@ -9,15 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: `Node::Offset`, `Node::Opening` and `Node::Closing` added as `SdfOnly` graph
-  nodes (`Role::Meshed`, Unit Q30-3, 2026-11-29, ADR-0032, ADR-0045), replacing the `&Sdf`
-  `offset`/`opening`/`closing` API and its `Band::Kept`/`Band::Redistanced` split. Evaluated
-  via `qef::dc_mesh` (`d_QEF(S) − r`) with full `Step::Offset` Hermite data (`±(p − q)`),
-  two-step Hermite-QEF reconstruction for `Opening`/`Closing`, placement scaling, and nesting
-  counted in `Graph::shells`. Cylinder offset error dropped from `0.243` to `5.16e-3`,
-  opening to `1.06e-2`, closing (`r = 2.0`) to `2.27e-2`, and union seams / flush-cut
-  differences stay intact. Next, retrospective (5 of 5 units reached), then Unit Q30-4
-  (`thin_walls` moved to `d_QEF(S)`).
+- **Done**: Retrospective and refactoring after Q30-3 (2026-11-30, PLANNING.md §7): reviewed
+  the five units since `d8e8808` (M5 mass, Q30f/ADR-0045, Q30-1, Q30-2, Q30-3) and the three
+  retrospective lines — existing rules (PLANNING.md §2 item 2, §5, prototype-before-plan)
+  covered all three with no new rule needed. Checked `brodo` (crates.io `1.4.0`, remote
+  `HEAD` `0181c78` hooks-only, nothing bearing on stampino). Extracted `snap_axis` in
+  `hermite.rs` with no behaviour, public API or test changes. Next, Unit Q30-4 (`thin_walls`
+  moved to `d_QEF(S)`), its plan first.
 - **Next**, set by the owner (2026-11-29, after Q30f and ADR-0045's rewrite): Q30's redesign
   units in order (Q30-2 `Node::Shell`, Q30-3 `Node::Offset`/`Opening`/`Closing`, Q30-4
   `thin_walls`), ahead of M5's remaining first half (Q22b surface area) and second half. Offsets, openings, closings and
@@ -81,7 +79,7 @@ History is in git.
   `layers.rs`'s sources grid matched by Morton order unneeded: they do, done (2026-11-24,
   ADR-0026).
   The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-11-28 again, its tags, remote `HEAD` and crates.io): 1.4.0 from
+- **brodo** (checked 2026-11-30 again, its tags, remote `HEAD` and crates.io): 1.4.0 from
   crates.io (published 2026-11-18, the latest, none yanked), `brodo = "1"`, Cargo.lock
   holding it, raised from 1.2.0 at the owner's word (2026-11-18); its tag v1.4.0, commit
   `f0a9c44`, the crate's `src` the tag's `crates/brodo/src` (`diff -r`). Its remote `HEAD`,
@@ -98,7 +96,8 @@ History is in git.
   leaf's lines (issue 23), in colino alone, which stampino does not depend on. Its remote
   `HEAD` since, `7019770` (2026-11-27), unreleased: an archive at a path read one entry at
   a time (issue 24), in `archive.rs` and `quantise.rs`, neither called by stampino
-  (`git grep` over `crates/*/src`).
+  (`git grep` over `crates/*/src`). Its remote `HEAD` since, `0181c78` (2026-11-30),
+  unreleased: Antigravity PreToolUse hooks only, nothing bearing on stampino.
   1.1.0 to 1.4.0 add without breaking, no format version changing (their CHANGELOG).
   Reached by what stampino calls, its tests passing unchanged: `cache.rs`'s writing put
   in one function for `cache::Writer`, and `topology.rs`'s remap rebuilt for
@@ -158,15 +157,7 @@ History is in git.
     made whole (`spikes/q29a-tie-bed`); the mesh's distance in φ's place parts no seam but
     cuts a box's edges by up to 1.1547 voxels (`spikes/q30-distance`). Q30, ADR-0045.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - Q30: ADR-0045 was written and accepted before its premise was measured; Q30b and Q30c
-    then failed it, the nearest boundary point too slow everywhere and needed at seams alone.
-  - M5's mass: the plan took the difference at 2h for an estimate unmeasured; it fell under
-    the error along the lattice, and a spike (Q22d) followed. A push failed: files were
-    written while the pre-push gate read the tree.
-  - Q30-2: ADR-0045 expected Q25 (`phi_held`) and Q26 (`SOLID_LAYER`) to become unnecessary
-    under `d_QEF(S)`; measurement showed both are still needed for curved numerical fields
-    (387/420 off without Q25) and sub-voxel thin blades (`NoNormal` without Q26).
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
