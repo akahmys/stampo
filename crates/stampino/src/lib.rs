@@ -35,6 +35,7 @@ mod instance;
 pub mod law;
 mod layers;
 pub mod map;
+pub mod mass;
 pub mod mesh;
 pub mod named;
 pub mod offset;
@@ -57,6 +58,7 @@ pub mod vector;
 
 pub use error::EvalError;
 pub use instance::{MAX_PLACEMENTS, Placements};
+pub use mass::{MassProperties, mass_properties};
 pub use mesh::{Mesh, surface_nets};
 pub use named::{FaceNames, NamedMesh, faces_at, named_mesh};
 pub use offset::{closing, offset, opening};

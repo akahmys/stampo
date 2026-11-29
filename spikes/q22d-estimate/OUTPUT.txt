@@ -1,0 +1,664 @@
+## run.sh 0a4c688 2026-11-29
+fit E1 cylinder 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.1646 0.0000 0.1942
+fit E2 cylinder 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.1646 0.0000 0.1942
+fit E3 cylinder 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.1646 0.0000 0.1942
+fit E1 cylinder 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.2833 0.0000 0.3513
+fit E2 cylinder 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.2833 0.0000 0.3513
+fit E3 cylinder 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.2833 0.0000 0.3513
+fit E1 cylinder 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.1819 0.1296 0.2248
+fit E2 cylinder 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.1819 0.1296 0.2248
+fit E3 cylinder 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.1819 0.1296 0.2248
+fit E1 cylinder 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0991 1.0000 0.0892
+fit E2 cylinder 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0991 0.3339 0.0892
+fit E3 cylinder 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0991 0.0000 0.0892
+fit E1 cylinder 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.0770 0.0000 0.1991
+fit E2 cylinder 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.0770 0.0000 0.1991
+fit E3 cylinder 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.0770 0.0000 0.1991
+fit E1 cylinder 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0347 0.1399 0.1449
+fit E2 cylinder 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0347 0.1399 0.1449
+fit E3 cylinder 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0347 0.1399 0.1449
+fit E1 cylinder 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.6027 1.0060 2.9155
+fit E2 cylinder 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.6027 0.8524 2.4932
+fit E3 cylinder 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.6027 0.0000 2.4932
+fit E1 cylinder 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.7182 0.0000 0.5136
+fit E2 cylinder 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.7182 0.0000 0.5136
+fit E3 cylinder 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.7182 0.0000 0.5136
+fit E1 cylinder 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.6279 0.7711 5.8393
+fit E2 cylinder 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.6279 0.7711 3.1850
+fit E3 cylinder 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.6279 0.3541 3.1850
+fit E1 sphere 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.1972 NaN 0.2818
+fit E2 sphere 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.1972 NaN 0.2818
+fit E3 sphere 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.1972 0.0000 0.2818
+fit E1 sphere 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.1926 0.0000 0.2848
+fit E2 sphere 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.1926 0.0000 0.2848
+fit E3 sphere 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.1926 0.0000 0.2848
+fit E1 sphere 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.2347 3.5556 0.3018
+fit E2 sphere 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.2347 3.5556 0.3018
+fit E3 sphere 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.2347 0.7631 0.3018
+fit E1 sphere 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.2317 1.0000 0.2999
+fit E2 sphere 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.2317 0.0163 0.2999
+fit E3 sphere 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.2317 0.0000 0.2999
+fit E1 sphere 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.1367 0.0000 0.2568
+fit E2 sphere 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.1367 0.0000 0.2568
+fit E3 sphere 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.1367 0.0000 0.2568
+fit E1 sphere 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.2599 0.0999 0.3077
+fit E2 sphere 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.2599 0.0999 0.3077
+fit E3 sphere 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.2599 0.0999 0.3077
+fit E1 sphere 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.9516 0.7902 0.4524
+fit E2 sphere 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.9516 0.1491 0.4524
+fit E3 sphere 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.9516 0.0000 0.4524
+fit E1 sphere 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.3316 0.0000 0.3328
+fit E2 sphere 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.3316 0.0000 0.3328
+fit E3 sphere 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.3316 0.0000 0.3328
+fit E1 sphere 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.6468 2.3640 0.4075
+fit E2 sphere 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.6468 2.3640 0.4075
+fit E3 sphere 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.6468 0.9236 0.4075
+fit E1 torus 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.1947 NaN 0.2347
+fit E2 torus 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.1947 NaN 0.2347
+fit E3 torus 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.1947 0.0000 0.2347
+fit E1 torus 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.3132 0.0000 0.3397
+fit E2 torus 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.3132 0.0000 0.3397
+fit E3 torus 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.3132 0.0000 0.3397
+fit E1 torus 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.1835 0.2247 0.2265
+fit E2 torus 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.1835 0.2247 0.2265
+fit E3 torus 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.1835 0.2247 0.2265
+fit E1 torus 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.2435 1.0000 0.2661
+fit E2 torus 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.2435 0.0020 0.2661
+fit E3 torus 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.2435 0.0000 0.2661
+fit E1 torus 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.2301 0.0000 0.2698
+fit E2 torus 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.2301 0.0000 0.2698
+fit E3 torus 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.2301 0.0000 0.2698
+fit E1 torus 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.2838 1.8056 0.2911
+fit E2 torus 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.2838 0.6551 0.2911
+fit E3 torus 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.2838 0.5240 0.2911
+fit E1 torus 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.5756 1.0002 0.5285
+fit E2 torus 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.5756 0.1592 0.5285
+fit E3 torus 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.5756 0.0000 0.5285
+fit E1 torus 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.3090 0.0000 0.3244
+fit E2 torus 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.3090 0.0000 0.3244
+fit E3 torus 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.3090 0.0000 0.3244
+fit E1 torus 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.5557 0.1258 0.5065
+fit E2 torus 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.5557 0.1258 0.5065
+fit E3 torus 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.5557 0.1258 0.5065
+fit E1 hollow cylinder 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.0340 0.0000 0.1297
+fit E2 hollow cylinder 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.0340 0.0000 0.1297
+fit E3 hollow cylinder 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.0340 0.0000 0.1297
+fit E1 hollow cylinder 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.2420 0.0000 0.3502
+fit E2 hollow cylinder 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.2420 0.0000 0.3502
+fit E3 hollow cylinder 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.2420 0.0000 0.3502
+fit E1 hollow cylinder 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0028 0.1287 0.1629
+fit E2 hollow cylinder 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0028 0.1287 0.1629
+fit E3 hollow cylinder 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0028 0.1287 0.1629
+fit E1 hollow cylinder 1/50 at [0.0, 0.0, 0.0]: error over estimate 3.7313 1.0000 0.0578
+fit E2 hollow cylinder 1/50 at [0.0, 0.0, 0.0]: error over estimate 1.0457 0.8990 0.0578
+fit E3 hollow cylinder 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.5009 0.0000 0.0578
+fit E1 hollow cylinder 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.0115 0.0000 0.2174
+fit E2 hollow cylinder 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.0115 0.0000 0.2174
+fit E3 hollow cylinder 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.0115 0.0000 0.2174
+fit E1 hollow cylinder 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 2.3259 0.2329 0.0958
+fit E2 hollow cylinder 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.8836 0.2329 0.0958
+fit E3 hollow cylinder 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.5826 0.2329 0.0958
+fit E1 hollow cylinder 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.3506 0.9954 0.9109
+fit E2 hollow cylinder 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.3506 0.8392 0.9109
+fit E3 hollow cylinder 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.3506 0.0000 0.9109
+fit E1 hollow cylinder 1/100 at [0.5, 0.5, 0.5]: error over estimate 15.3609 0.0000 0.7844
+fit E2 hollow cylinder 1/100 at [0.5, 0.5, 0.5]: error over estimate 3.1457 0.0000 0.7844
+fit E3 hollow cylinder 1/100 at [0.5, 0.5, 0.5]: error over estimate 1.1916 0.0000 0.7844
+fit E1 hollow cylinder 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3500 0.4357 1.2521
+fit E2 hollow cylinder 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3500 0.4357 1.2521
+fit E3 hollow cylinder 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3500 0.3899 1.2521
+fit E1 boss 1/25 at [0.0, 0.0, 0.0]: error over estimate 8.5191 0.3419 1.4230
+fit E2 boss 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.4147 0.3419 1.0407
+fit E3 boss 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.4147 0.3419 1.0407
+fit E1 boss 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.8172 0.0597 0.0429
+fit E2 boss 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.5853 0.0597 0.0429
+fit E3 boss 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.5853 0.0597 0.0429
+fit E1 boss 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 2.4343 0.2032 1.6363
+fit E2 boss 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.4070 0.2032 1.2687
+fit E3 boss 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.4070 0.2032 1.2687
+fit E1 boss 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0543 0.0243 0.0484
+fit E2 boss 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0543 0.0243 0.0484
+fit E3 boss 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0543 0.0243 0.0484
+fit E1 boss 1/50 at [0.5, 0.5, 0.5]: error over estimate 3.0080 0.4224 0.9594
+fit E2 boss 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.9037 0.4224 0.9594
+fit E3 boss 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.9037 0.4224 0.9594
+fit E1 boss 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0341 0.4196 0.0698
+fit E2 boss 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0341 0.4196 0.0698
+fit E3 boss 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0341 0.4196 0.0698
+fit E1 boss 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.0991 1.2063 0.1133
+fit E2 boss 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.0171 0.2603 0.1133
+fit E3 boss 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.0171 0.2603 0.0988
+fit E1 boss 1/100 at [0.5, 0.5, 0.5]: error over estimate 2.4649 4.5608 0.3005
+fit E2 boss 1/100 at [0.5, 0.5, 0.5]: error over estimate 1.0171 1.2603 0.3005
+fit E3 boss 1/100 at [0.5, 0.5, 0.5]: error over estimate 1.0171 1.2603 0.3005
+fit E1 boss 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.8228 1.7744 0.1047
+fit E2 boss 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.2173 0.3942 0.1047
+fit E3 boss 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.2173 0.3942 0.1047
+fit E1 L 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.1507 0.2556 0.1324
+fit E2 L 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.1250 0.2556 0.1324
+fit E3 L 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.1250 0.2556 0.1324
+fit E1 L 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.2223 0.5248 0.2953
+fit E2 L 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.2223 0.5248 0.2953
+fit E3 L 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.2223 0.5248 0.2953
+fit E1 L 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3215 0.2016 0.2256
+fit E2 L 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3215 0.2016 0.2256
+fit E3 L 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3215 0.2016 0.2256
+fit E1 L 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0000 0.0000 0.0000
+fit E2 L 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0000 0.0000 0.0000
+fit E3 L 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0000 0.0000 0.0000
+fit E1 L 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.8446 0.3725 0.8599
+fit E2 L 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.8446 0.3725 0.8599
+fit E3 L 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.8446 0.3725 0.8599
+fit E1 L 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.1020 0.0565 0.1523
+fit E2 L 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0428 0.0565 0.0875
+fit E3 L 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0428 0.0565 0.0875
+fit E1 L 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.3372 0.3484 0.3684
+fit E2 L 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.0000 0.0000 0.0000
+fit E3 L 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.0000 0.0000 0.0000
+fit E1 L 1/100 at [0.5, 0.5, 0.5]: error over estimate 2.0221 0.3306 1.1592
+fit E2 L 1/100 at [0.5, 0.5, 0.5]: error over estimate 1.0000 0.3306 1.0000
+fit E3 L 1/100 at [0.5, 0.5, 0.5]: error over estimate 1.0000 0.3306 1.0000
+fit E1 L 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 1.0083 1.0375 0.9864
+fit E2 L 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0430 0.2720 0.0884
+fit E3 L 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0430 0.2720 0.0884
+fit E1 box 1/25 at [0.0, 0.0, 0.0]: error over estimate 18641346.4670 NaN 1.1348
+fit E2 box 1/25 at [0.0, 0.0, 0.0]: error over estimate 1.0000 NaN 1.1348
+fit E3 box 1/25 at [0.0, 0.0, 0.0]: error over estimate 1.0000 0.0000 1.1348
+fit E1 box 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.0000 0.0000 0.0893
+fit E2 box 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.0000 0.0000 0.0893
+fit E3 box 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.0000 0.0000 0.0893
+fit E1 box 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 5.8920 0.0354 1.0736
+fit E2 box 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 1.2852 0.0354 1.0736
+fit E3 box 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 1.2852 0.0354 1.0736
+fit E1 box 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0000 NaN 0.0000
+fit E2 box 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0000 NaN 0.0000
+fit E3 box 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0000 0.0000 0.0000
+fit E1 box 1/50 at [0.5, 0.5, 0.5]: error over estimate 1.7434 0.0000 1.0355
+fit E2 box 1/50 at [0.5, 0.5, 0.5]: error over estimate 1.0000 0.0000 1.0000
+fit E3 box 1/50 at [0.5, 0.5, 0.5]: error over estimate 1.0000 0.0000 1.0000
+fit E1 box 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0324 0.8567 0.0465
+fit E2 box 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0324 0.7885 0.0465
+fit E3 box 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0324 0.7885 0.0465
+fit E1 box 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.3371 NaN 0.3496
+fit E2 box 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.0000 NaN 0.0000
+fit E3 box 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.0000 0.0000 0.0000
+fit E1 box 1/100 at [0.5, 0.5, 0.5]: error over estimate 1.7251 0.0000 1.0241
+fit E2 box 1/100 at [0.5, 0.5, 0.5]: error over estimate 1.0000 0.0000 1.0000
+fit E3 box 1/100 at [0.5, 0.5, 0.5]: error over estimate 1.0000 0.0000 1.0000
+fit E1 box 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 1.0072 1.0384 0.9814
+fit E2 box 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0529 0.7687 0.1022
+fit E3 box 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0529 0.7687 0.1022
+fit E1 box turned 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.3093 1.0000 0.3164
+fit E2 box turned 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.3093 0.6972 0.3164
+fit E3 box turned 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.3093 0.0000 0.3164
+fit E1 box turned 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.3375 0.0000 0.3388
+fit E2 box turned 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.3375 0.0000 0.3388
+fit E3 box turned 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.3375 0.0000 0.3388
+fit E1 box turned 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3077 0.5874 0.3164
+fit E2 box turned 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3077 0.5874 0.3164
+fit E3 box turned 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3077 0.5874 0.3164
+fit E1 box turned 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.3283 1.3942 0.3315
+fit E2 box turned 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.3283 1.3942 0.3315
+fit E3 box turned 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.3283 0.0000 0.3315
+fit E1 box turned 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.3360 0.0000 0.3373
+fit E2 box turned 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.3360 0.0000 0.3373
+fit E3 box turned 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.3360 0.0000 0.3373
+fit E1 box turned 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3280 0.1736 0.3308
+fit E2 box turned 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3280 0.1736 0.3308
+fit E3 box turned 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3280 0.1736 0.3308
+fit E1 box turned 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.3283 1.2254 0.3302
+fit E2 box turned 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.3283 1.2254 0.3302
+fit E3 box turned 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.3283 0.0000 0.3302
+fit E1 box turned 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.3354 0.0000 0.3348
+fit E2 box turned 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.3354 0.0000 0.3348
+fit E3 box turned 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.3354 0.0000 0.3348
+fit E1 box turned 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3314 0.1643 0.3322
+fit E2 box turned 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3314 0.1643 0.3322
+fit E3 box turned 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3314 0.1643 0.3322
+fit E1 plate 0.5 voxels 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.5100 NaN 0.5465
+fit E2 plate 0.5 voxels 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.0575 NaN 0.1295
+fit E3 plate 0.5 voxels 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.0575 0.0000 0.1295
+fit E1 plate 0.5 voxels 1/25 at [0.5, 0.5, 0.5]: error over estimate 7.3529 0.0000 3.4985
+fit E2 plate 0.5 voxels 1/25 at [0.5, 0.5, 0.5]: error over estimate 1.0575 0.0000 1.1295
+fit E3 plate 0.5 voxels 1/25 at [0.5, 0.5, 0.5]: error over estimate 1.0575 0.0000 1.1295
+fit E1 plate 0.5 voxels 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.7676 0.5046 0.8414
+fit E2 plate 0.5 voxels 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0670 0.5046 0.1501
+fit E3 plate 0.5 voxels 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0670 0.3842 0.1501
+fit E1 plate 0.5 voxels 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0000 NaN 0.0050
+fit E2 plate 0.5 voxels 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0000 NaN 0.0016
+fit E3 plate 0.5 voxels 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0000 0.0000 0.0016
+fit E1 plate 0.5 voxels 1/50 at [0.5, 0.5, 0.5]: error over estimate 10.2567 0.0000 5.0945
+fit E2 plate 0.5 voxels 1/50 at [0.5, 0.5, 0.5]: error over estimate 1.0000 0.0000 1.0009
+fit E3 plate 0.5 voxels 1/50 at [0.5, 0.5, 0.5]: error over estimate 1.0000 0.0000 1.0009
+fit E1 plate 0.5 voxels 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0074 0.6614 0.0110
+fit E2 plate 0.5 voxels 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0015 0.5528 0.0043
+fit E3 plate 0.5 voxels 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0015 0.3184 0.0043
+fit E1 plate 0.5 voxels 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.0417 NaN 0.2500
+fit E2 plate 0.5 voxels 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.0000 NaN 0.2500
+fit E3 plate 0.5 voxels 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.0000 0.0000 0.0095
+fit E1 plate 0.5 voxels 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.0050 0.0000 0.0147
+fit E2 plate 0.5 voxels 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.0050 0.0000 0.0147
+fit E3 plate 0.5 voxels 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.0050 0.0000 0.0147
+fit E1 plate 0.5 voxels 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 1.0000 0.0275 1.1417
+fit E2 plate 0.5 voxels 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 1.0000 0.0275 1.1417
+fit E3 plate 0.5 voxels 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.1806 0.0275 0.1863
+fit E1 plate 0.5 voxels turned 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.5648 NaN 0.5476
+fit E2 plate 0.5 voxels turned 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.5648 NaN 0.5476
+fit E3 plate 0.5 voxels turned 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.5648 0.0000 0.5476
+fit E1 plate 0.5 voxels turned 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.5571 0.0000 0.5221
+fit E2 plate 0.5 voxels turned 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.5571 0.0000 0.5221
+fit E3 plate 0.5 voxels turned 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.5571 0.0000 0.5221
+fit E1 plate 0.5 voxels turned 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.5663 0.5044 0.5500
+fit E2 plate 0.5 voxels turned 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.5663 0.5044 0.5500
+fit E3 plate 0.5 voxels turned 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.5663 0.5044 0.5500
+fit E1 plate 0.5 voxels turned 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.3017 NaN 0.3128
+fit E2 plate 0.5 voxels turned 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.3017 0.0000 0.3128
+fit E3 plate 0.5 voxels turned 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.3017 0.0000 0.3128
+fit E1 plate 0.5 voxels turned 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.3013 0.0000 0.3130
+fit E2 plate 0.5 voxels turned 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.3013 0.0000 0.3130
+fit E3 plate 0.5 voxels turned 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.3013 0.0000 0.3130
+fit E1 plate 0.5 voxels turned 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3011 0.1864 0.3120
+fit E2 plate 0.5 voxels turned 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3011 0.1864 0.3120
+fit E3 plate 0.5 voxels turned 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3011 0.1864 0.3120
+fit E1 plate 0.5 voxels turned 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.0431 1.0000 0.0796
+fit E2 plate 0.5 voxels turned 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.0431 1.0000 0.0796
+fit E3 plate 0.5 voxels turned 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.0431 0.0000 0.0796
+fit E1 plate 0.5 voxels turned 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.0431 0.0000 0.0797
+fit E2 plate 0.5 voxels turned 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.0431 0.0000 0.0797
+fit E3 plate 0.5 voxels turned 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.0431 0.0000 0.0797
+fit E1 plate 0.5 voxels turned 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0430 0.3203 0.0793
+fit E2 plate 0.5 voxels turned 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0430 0.3203 0.0793
+fit E3 plate 0.5 voxels turned 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0430 0.3203 0.0793
+fit E1 plate 1 voxels 1/25 at [0.0, 0.0, 0.0]: error over estimate 2.1017 NaN 2.7837
+fit E2 plate 1 voxels 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.1950 NaN 0.5236
+fit E3 plate 1 voxels 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.1950 0.0000 0.5236
+fit E1 plate 1 voxels 1/25 at [0.5, 0.5, 0.5]: error over estimate 4.0850 0.0000 1.9445
+fit E2 plate 1 voxels 1/25 at [0.5, 0.5, 0.5]: error over estimate 1.1950 0.0000 1.5234
+fit E3 plate 1 voxels 1/25 at [0.5, 0.5, 0.5]: error over estimate 1.1384 0.0000 1.3400
+fit E1 plate 1 voxels 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 2.1021 0.2542 2.7970
+fit E2 plate 1 voxels 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.2632 0.2542 0.7532
+fit E3 plate 1 voxels 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.2632 0.2542 0.7532
+fit E1 plate 1 voxels 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0000 NaN 0.0040
+fit E2 plate 1 voxels 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0000 NaN 0.0040
+fit E3 plate 1 voxels 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0000 0.0000 0.0040
+fit E1 plate 1 voxels 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.0100 0.0000 0.0289
+fit E2 plate 1 voxels 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.0100 0.0000 0.0289
+fit E3 plate 1 voxels 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.0100 0.0000 0.0289
+fit E1 plate 1 voxels 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0442 0.0229 0.0458
+fit E2 plate 1 voxels 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0442 0.0229 0.0458
+fit E3 plate 1 voxels 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0442 0.0229 0.0458
+fit E1 plate 1 voxels 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.3333 NaN 0.0000
+fit E2 plate 1 voxels 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.0000 NaN 0.0000
+fit E3 plate 1 voxels 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.0000 0.0000 0.0000
+fit E1 plate 1 voxels 1/100 at [0.5, 0.5, 0.5]: error over estimate 1.7285 0.0000 1.6760
+fit E2 plate 1 voxels 1/100 at [0.5, 0.5, 0.5]: error over estimate 1.0000 0.0000 1.0000
+fit E3 plate 1 voxels 1/100 at [0.5, 0.5, 0.5]: error over estimate 1.0000 0.0000 1.0000
+fit E1 plate 1 voxels 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3452 1.0137 0.3121
+fit E2 plate 1 voxels 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0547 0.7620 0.0572
+fit E3 plate 1 voxels 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0547 0.7620 0.0572
+fit E1 plate 1 voxels turned 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.3227 NaN 0.3467
+fit E2 plate 1 voxels turned 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.3227 0.0000 0.3467
+fit E3 plate 1 voxels turned 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.3227 0.0000 0.3467
+fit E1 plate 1 voxels turned 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.3130 0.0000 0.3241
+fit E2 plate 1 voxels turned 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.3130 0.0000 0.3241
+fit E3 plate 1 voxels turned 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.3130 0.0000 0.3241
+fit E1 plate 1 voxels turned 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3212 0.1915 0.3441
+fit E2 plate 1 voxels turned 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3212 0.1915 0.3441
+fit E3 plate 1 voxels turned 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3212 0.1915 0.3441
+fit E1 plate 1 voxels turned 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0794 1.0000 0.1374
+fit E2 plate 1 voxels turned 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0794 0.9996 0.1374
+fit E3 plate 1 voxels turned 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0794 0.0000 0.1374
+fit E1 plate 1 voxels turned 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.0783 0.0000 0.1353
+fit E2 plate 1 voxels turned 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.0783 0.0000 0.1353
+fit E3 plate 1 voxels turned 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.0783 0.0000 0.1353
+fit E1 plate 1 voxels turned 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0793 0.0954 0.1373
+fit E2 plate 1 voxels turned 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0793 0.0954 0.1373
+fit E3 plate 1 voxels turned 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0793 0.0954 0.1373
+fit E1 plate 1 voxels turned 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.3245 0.5660 0.3222
+fit E2 plate 1 voxels turned 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.3245 0.3029 0.3222
+fit E3 plate 1 voxels turned 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.3245 0.0000 0.3222
+fit E1 plate 1 voxels turned 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.3382 0.0000 0.3408
+fit E2 plate 1 voxels turned 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.3382 0.0000 0.3408
+fit E3 plate 1 voxels turned 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.3382 0.0000 0.3408
+fit E1 plate 1 voxels turned 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3240 0.3683 0.3212
+fit E2 plate 1 voxels turned 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3240 0.3683 0.3212
+fit E3 plate 1 voxels turned 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3240 0.3683 0.3212
+fit E1 plate 2 voxels 1/25 at [0.0, 0.0, 0.0]: error over estimate 3.0433 NaN 2.0194
+fit E2 plate 2 voxels 1/25 at [0.0, 0.0, 0.0]: error over estimate 1.0000 NaN 1.0000
+fit E3 plate 2 voxels 1/25 at [0.0, 0.0, 0.0]: error over estimate 1.0000 0.0000 1.0000
+fit E1 plate 2 voxels 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.0000 0.0000 0.0000
+fit E2 plate 2 voxels 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.0000 0.0000 0.0000
+fit E3 plate 2 voxels 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.0000 0.0000 0.0000
+fit E1 plate 2 voxels 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 1.9207 0.0565 1.4297
+fit E2 plate 2 voxels 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 1.0539 0.0565 1.0569
+fit E3 plate 2 voxels 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 1.0539 0.0565 1.0569
+fit E1 plate 2 voxels 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0000 NaN 0.0000
+fit E2 plate 2 voxels 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0000 NaN 0.0000
+fit E3 plate 2 voxels 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0000 0.0000 0.0000
+fit E1 plate 2 voxels 1/50 at [0.5, 0.5, 0.5]: error over estimate 1.7500 0.0000 1.6439
+fit E2 plate 2 voxels 1/50 at [0.5, 0.5, 0.5]: error over estimate 1.0000 0.0000 1.0000
+fit E3 plate 2 voxels 1/50 at [0.5, 0.5, 0.5]: error over estimate 1.0000 0.0000 1.0000
+fit E1 plate 2 voxels 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0121 0.7097 0.0131
+fit E2 plate 2 voxels 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0121 0.7097 0.0131
+fit E3 plate 2 voxels 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0121 0.7097 0.0131
+fit E1 plate 2 voxels 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.3378 NaN 0.3446
+fit E2 plate 2 voxels 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.0000 NaN 0.0000
+fit E3 plate 2 voxels 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.0000 0.0000 0.0000
+fit E1 plate 2 voxels 1/100 at [0.5, 0.5, 0.5]: error over estimate 1.7283 0.0000 1.6044
+fit E2 plate 2 voxels 1/100 at [0.5, 0.5, 0.5]: error over estimate 1.0000 0.0000 1.0000
+fit E3 plate 2 voxels 1/100 at [0.5, 0.5, 0.5]: error over estimate 1.0000 0.0000 1.0000
+fit E1 plate 2 voxels 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 1.0082 1.0382 1.0294
+fit E2 plate 2 voxels 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0546 0.7619 0.0603
+fit E3 plate 2 voxels 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0546 0.7619 0.0603
+fit E1 plate 2 voxels turned 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.1435 NaN 0.2272
+fit E2 plate 2 voxels turned 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.1435 0.0000 0.2272
+fit E3 plate 2 voxels turned 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.1435 0.0000 0.2272
+fit E1 plate 2 voxels turned 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.1294 0.0000 0.1979
+fit E2 plate 2 voxels turned 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.1294 0.0000 0.1979
+fit E3 plate 2 voxels turned 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.1294 0.0000 0.1979
+fit E1 plate 2 voxels turned 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.1428 0.1033 0.2273
+fit E2 plate 2 voxels turned 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.1428 0.1033 0.2273
+fit E3 plate 2 voxels turned 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.1428 0.1033 0.2273
+fit E1 plate 2 voxels turned 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.3180 1.0000 0.3178
+fit E2 plate 2 voxels turned 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.3180 0.7352 0.3178
+fit E3 plate 2 voxels turned 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.3180 0.0000 0.3178
+fit E1 plate 2 voxels turned 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.3487 0.0000 0.3533
+fit E2 plate 2 voxels turned 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.3487 0.0000 0.3533
+fit E3 plate 2 voxels turned 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.3487 0.0000 0.3533
+fit E1 plate 2 voxels turned 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3166 0.1692 0.3169
+fit E2 plate 2 voxels turned 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3166 0.1692 0.3169
+fit E3 plate 2 voxels turned 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3166 0.1692 0.3169
+fit E1 plate 2 voxels turned 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.3348 0.7324 0.3359
+fit E2 plate 2 voxels turned 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.3348 0.2324 0.3359
+fit E3 plate 2 voxels turned 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.3348 0.0000 0.3359
+fit E1 plate 2 voxels turned 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.3373 0.0000 0.3395
+fit E2 plate 2 voxels turned 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.3373 0.0000 0.3395
+fit E3 plate 2 voxels turned 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.3373 0.0000 0.3395
+fit E1 plate 2 voxels turned 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3340 0.2391 0.3347
+fit E2 plate 2 voxels turned 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3340 0.2391 0.3347
+fit E3 plate 2 voxels turned 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3340 0.2391 0.3347
+fit E1 plate 4 voxels 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.0197 NaN 0.0500
+fit E2 plate 4 voxels 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.0197 NaN 0.0500
+fit E3 plate 4 voxels 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.0197 0.0000 0.0500
+fit E1 plate 4 voxels 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.0000 0.0000 0.0286
+fit E2 plate 4 voxels 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.0000 0.0000 0.0286
+fit E3 plate 4 voxels 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.0000 0.0000 0.0286
+fit E1 plate 4 voxels 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0820 0.0319 0.1053
+fit E2 plate 4 voxels 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0820 0.0319 0.1053
+fit E3 plate 4 voxels 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0820 0.0319 0.1053
+fit E1 plate 4 voxels 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0000 NaN 0.0000
+fit E2 plate 4 voxels 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0000 NaN 0.0000
+fit E3 plate 4 voxels 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0000 0.0000 0.0000
+fit E1 plate 4 voxels 1/50 at [0.5, 0.5, 0.5]: error over estimate 1.7491 0.0000 1.5206
+fit E2 plate 4 voxels 1/50 at [0.5, 0.5, 0.5]: error over estimate 1.0000 0.0000 1.0000
+fit E3 plate 4 voxels 1/50 at [0.5, 0.5, 0.5]: error over estimate 1.0000 0.0000 1.0000
+fit E1 plate 4 voxels 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.1327 0.8987 0.0923
+fit E2 plate 4 voxels 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0542 0.7805 0.0649
+fit E3 plate 4 voxels 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0542 0.7805 0.0649
+fit E1 plate 4 voxels 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.3377 NaN 0.3500
+fit E2 plate 4 voxels 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.0000 NaN 0.0000
+fit E3 plate 4 voxels 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.0000 0.0000 0.0000
+fit E1 plate 4 voxels 1/100 at [0.5, 0.5, 0.5]: error over estimate 1.7279 0.0000 1.4886
+fit E2 plate 4 voxels 1/100 at [0.5, 0.5, 0.5]: error over estimate 1.0000 0.0000 1.0000
+fit E3 plate 4 voxels 1/100 at [0.5, 0.5, 0.5]: error over estimate 1.0000 0.0000 1.0000
+fit E1 plate 4 voxels 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 1.0081 1.0388 1.0190
+fit E2 plate 4 voxels 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0544 0.7627 0.0660
+fit E3 plate 4 voxels 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0544 0.7627 0.0660
+fit E1 plate 4 voxels turned 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.3676 1.0000 0.3601
+fit E2 plate 4 voxels turned 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.3676 1.0000 0.3601
+fit E3 plate 4 voxels turned 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.3676 0.0000 0.3601
+fit E1 plate 4 voxels turned 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.3355 0.0000 0.3334
+fit E2 plate 4 voxels turned 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.3355 0.0000 0.3334
+fit E3 plate 4 voxels turned 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.3355 0.0000 0.3334
+fit E1 plate 4 voxels turned 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3626 0.7681 0.3613
+fit E2 plate 4 voxels turned 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3626 0.4272 0.3613
+fit E3 plate 4 voxels turned 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3626 0.4272 0.3613
+fit E1 plate 4 voxels turned 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.3116 2.0494 0.3154
+fit E2 plate 4 voxels turned 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.3116 0.5681 0.3154
+fit E3 plate 4 voxels turned 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.3116 0.0000 0.3154
+fit E1 plate 4 voxels turned 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.3603 0.0000 0.3651
+fit E2 plate 4 voxels turned 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.3603 0.0000 0.3651
+fit E3 plate 4 voxels turned 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.3603 0.0000 0.3651
+fit E1 plate 4 voxels turned 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3156 0.4306 0.3176
+fit E2 plate 4 voxels turned 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3156 0.4306 0.3176
+fit E3 plate 4 voxels turned 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3156 0.4306 0.3176
+fit E1 plate 4 voxels turned 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.3421 0.9724 0.3431
+fit E2 plate 4 voxels turned 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.3421 0.6143 0.3431
+fit E3 plate 4 voxels turned 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.3421 0.0000 0.3431
+fit E1 plate 4 voxels turned 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.3346 0.0000 0.3363
+fit E2 plate 4 voxels turned 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.3346 0.0000 0.3363
+fit E3 plate 4 voxels turned 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.3346 0.0000 0.3363
+fit E1 plate 4 voxels turned 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3407 0.0090 0.3417
+fit E2 plate 4 voxels turned 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3407 0.0090 0.3417
+fit E3 plate 4 voxels turned 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3407 0.0090 0.3417
+fit E1 plate 8 voxels 1/25 at [0.0, 0.0, 0.0]: error over estimate 2.9142 NaN 0.7900
+fit E2 plate 8 voxels 1/25 at [0.0, 0.0, 0.0]: error over estimate 1.0000 NaN 0.7900
+fit E3 plate 8 voxels 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.6767 0.0000 0.7900
+fit E1 plate 8 voxels 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.0000 0.0000 0.0476
+fit E2 plate 8 voxels 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.0000 0.0000 0.0476
+fit E3 plate 8 voxels 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.0000 0.0000 0.0476
+fit E1 plate 8 voxels 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 2.2646 0.1223 1.7537
+fit E2 plate 8 voxels 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 1.8587 0.1223 1.6937
+fit E3 plate 8 voxels 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 1.8587 0.0694 1.6937
+fit E1 plate 8 voxels 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0000 NaN 0.0000
+fit E2 plate 8 voxels 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0000 NaN 0.0000
+fit E3 plate 8 voxels 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.0000 0.0000 0.0000
+fit E1 plate 8 voxels 1/50 at [0.5, 0.5, 0.5]: error over estimate 1.7475 0.0000 1.3512
+fit E2 plate 8 voxels 1/50 at [0.5, 0.5, 0.5]: error over estimate 1.0000 0.0000 1.0000
+fit E3 plate 8 voxels 1/50 at [0.5, 0.5, 0.5]: error over estimate 1.0000 0.0000 1.0000
+fit E1 plate 8 voxels 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0959 0.8730 0.0707
+fit E2 plate 8 voxels 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0538 0.7828 0.0707
+fit E3 plate 8 voxels 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0538 0.7828 0.0707
+fit E1 plate 8 voxels 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.3375 NaN 0.3298
+fit E2 plate 8 voxels 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.0000 NaN 0.0000
+fit E3 plate 8 voxels 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.0000 0.0000 0.0000
+fit E1 plate 8 voxels 1/100 at [0.5, 0.5, 0.5]: error over estimate 1.7271 0.0000 1.3277
+fit E2 plate 8 voxels 1/100 at [0.5, 0.5, 0.5]: error over estimate 1.0000 0.0000 1.0000
+fit E3 plate 8 voxels 1/100 at [0.5, 0.5, 0.5]: error over estimate 1.0000 0.0000 1.0000
+fit E1 plate 8 voxels 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 1.0078 1.0394 1.0050
+fit E2 plate 8 voxels 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0540 0.7645 0.0756
+fit E3 plate 8 voxels 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.0540 0.7645 0.0756
+fit E1 plate 8 voxels turned 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.3591 1.0000 0.3519
+fit E2 plate 8 voxels turned 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.3591 0.6322 0.3519
+fit E3 plate 8 voxels turned 1/25 at [0.0, 0.0, 0.0]: error over estimate 0.3591 0.0000 0.3519
+fit E1 plate 8 voxels turned 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.3206 0.0000 0.3185
+fit E2 plate 8 voxels turned 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.3206 0.0000 0.3185
+fit E3 plate 8 voxels turned 1/25 at [0.5, 0.5, 0.5]: error over estimate 0.3206 0.0000 0.3185
+fit E1 plate 8 voxels turned 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3634 0.1416 0.3558
+fit E2 plate 8 voxels turned 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3634 0.1416 0.3558
+fit E3 plate 8 voxels turned 1/25 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3634 0.1416 0.3558
+fit E1 plate 8 voxels turned 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.3316 0.6923 0.3262
+fit E2 plate 8 voxels turned 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.3316 0.2745 0.3262
+fit E3 plate 8 voxels turned 1/50 at [0.0, 0.0, 0.0]: error over estimate 0.3316 0.0000 0.3262
+fit E1 plate 8 voxels turned 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.3370 0.0000 0.3414
+fit E2 plate 8 voxels turned 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.3370 0.0000 0.3414
+fit E3 plate 8 voxels turned 1/50 at [0.5, 0.5, 0.5]: error over estimate 0.3370 0.0000 0.3414
+fit E1 plate 8 voxels turned 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3287 0.2970 0.3235
+fit E2 plate 8 voxels turned 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3287 0.2970 0.3235
+fit E3 plate 8 voxels turned 1/50 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3287 0.2970 0.3235
+fit E1 plate 8 voxels turned 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.3360 0.8571 0.3367
+fit E2 plate 8 voxels turned 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.3360 0.3529 0.3367
+fit E3 plate 8 voxels turned 1/100 at [0.0, 0.0, 0.0]: error over estimate 0.3360 0.0000 0.3367
+fit E1 plate 8 voxels turned 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.3330 0.0000 0.3328
+fit E2 plate 8 voxels turned 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.3330 0.0000 0.3328
+fit E3 plate 8 voxels turned 1/100 at [0.5, 0.5, 0.5]: error over estimate 0.3330 0.0000 0.3328
+fit E1 plate 8 voxels turned 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3360 0.0862 0.3366
+fit E2 plate 8 voxels turned 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3360 0.0862 0.3366
+fit E3 plate 8 voxels turned 1/100 at [0.0371, 0.0529, 0.0613]: error over estimate 0.3360 0.0862 0.3366
+E1 volume: the largest error over estimate 18641346.4670, at box 1/25 at [0.0, 0.0, 0.0]; k 27962020.0
+E1 centroid: the largest error over estimate 4.5608, at boss 1/100 at [0.5, 0.5, 0.5]; k 7.0
+E1 inertia: the largest error over estimate 5.8393, at cylinder 1/100 at [0.0371, 0.0529, 0.0613]; k 9.0
+E1 k for every quantity: 27962020.0
+E2 volume: the largest error over estimate 3.1457, at hollow cylinder 1/100 at [0.5, 0.5, 0.5]; k 5.0
+E2 centroid: the largest error over estimate 3.5556, at sphere 1/25 at [0.0371, 0.0529, 0.0613]; k 5.5
+E2 inertia: the largest error over estimate 3.1850, at cylinder 1/100 at [0.0371, 0.0529, 0.0613]; k 5.0
+E2 k for every quantity: 5.5
+E3 volume: the largest error over estimate 1.8587, at plate 8 voxels 1/25 at [0.0371, 0.0529, 0.0613]; k 3.0
+E3 centroid: the largest error over estimate 1.2603, at boss 1/100 at [0.5, 0.5, 0.5]; k 2.0
+E3 inertia: the largest error over estimate 3.1850, at cylinder 1/100 at [0.0371, 0.0529, 0.0613]; k 5.0
+E3 k for every quantity: 5.0
+check E1 cylinder 1/25: error over estimate 0.5956 0.3562 0.4737
+check E2 cylinder 1/25: error over estimate 0.5956 0.3562 0.4737
+check E3 cylinder 1/25: error over estimate 0.5956 0.3562 0.4737
+check E1 cylinder 1/50: error over estimate 0.7801 0.1449 0.5500
+check E2 cylinder 1/50: error over estimate 0.7801 0.1449 0.5500
+check E3 cylinder 1/50: error over estimate 0.7801 0.1449 0.5500
+check E1 cylinder 1/100: error over estimate 0.5348 0.7719 0.4861
+check E2 cylinder 1/100: error over estimate 0.5348 0.7719 0.4861
+check E3 cylinder 1/100: error over estimate 0.5348 0.6591 0.4861
+check E1 sphere 1/25: error over estimate 0.3296 0.6860 0.3340
+check E2 sphere 1/25: error over estimate 0.3296 0.6860 0.3340
+check E3 sphere 1/25: error over estimate 0.3296 0.6860 0.3340
+check E1 sphere 1/50: error over estimate 0.3117 0.2875 0.3254
+check E2 sphere 1/50: error over estimate 0.3117 0.2875 0.3254
+check E3 sphere 1/50: error over estimate 0.3117 0.2875 0.3254
+check E1 sphere 1/100: error over estimate 0.3101 0.4044 0.3254
+check E2 sphere 1/100: error over estimate 0.3101 0.4044 0.3254
+check E3 sphere 1/100: error over estimate 0.3101 0.4044 0.3254
+check E1 torus 1/25: error over estimate 0.3533 0.6889 0.3515
+check E2 torus 1/25: error over estimate 0.3533 0.6889 0.3515
+check E3 torus 1/25: error over estimate 0.3533 0.6889 0.3515
+check E1 torus 1/50: error over estimate 0.3271 0.1457 0.3360
+check E2 torus 1/50: error over estimate 0.3271 0.1457 0.3360
+check E3 torus 1/50: error over estimate 0.3271 0.1457 0.3360
+check E1 torus 1/100: error over estimate 0.3218 0.1930 0.3280
+check E2 torus 1/100: error over estimate 0.3218 0.1930 0.3280
+check E3 torus 1/100: error over estimate 0.3218 0.1930 0.3280
+check E1 hollow cylinder 1/25: error over estimate 0.6688 0.3222 0.4995
+check E2 hollow cylinder 1/25: error over estimate 0.6688 0.3222 0.4995
+check E3 hollow cylinder 1/25: error over estimate 0.6688 0.3222 0.4995
+check E1 hollow cylinder 1/50: error over estimate 0.6739 0.1314 0.5771
+check E2 hollow cylinder 1/50: error over estimate 0.6739 0.1314 0.5771
+check E3 hollow cylinder 1/50: error over estimate 0.6739 0.1314 0.5771
+check E1 hollow cylinder 1/100: error over estimate 0.5606 0.5134 0.5195
+check E2 hollow cylinder 1/100: error over estimate 0.5606 0.5134 0.5195
+check E3 hollow cylinder 1/100: error over estimate 0.5606 0.5134 0.5195
+check E1 boss 1/25: error over estimate 0.6302 0.0453 0.2688
+check E2 boss 1/25: error over estimate 0.6060 0.0453 0.2688
+check E3 boss 1/25: error over estimate 0.6060 0.0453 0.2688
+check E1 boss 1/50: error over estimate 1.9431 0.5536 0.5892
+check E2 boss 1/50: error over estimate 1.0552 0.5536 0.5892
+check E3 boss 1/50: error over estimate 1.0552 0.5536 0.5892
+check E1 boss 1/100: error over estimate 3.1771 0.6225 0.2567
+check E2 boss 1/100: error over estimate 1.1836 0.6225 0.2567
+check E3 boss 1/100: error over estimate 1.1836 0.6225 0.2567
+check E1 L 1/25: error over estimate 0.1955 0.1722 0.2617
+check E2 L 1/25: error over estimate 0.1955 0.1722 0.2617
+check E3 L 1/25: error over estimate 0.1955 0.1722 0.2617
+check E1 L 1/50: error over estimate 0.6520 0.2984 0.7134
+check E2 L 1/50: error over estimate 0.6520 0.2984 0.7134
+check E3 L 1/50: error over estimate 0.6520 0.2984 0.7134
+check E1 L 1/100: error over estimate 1.6115 0.2285 0.9739
+check E2 L 1/100: error over estimate 1.2276 0.2285 0.9739
+check E3 L 1/100: error over estimate 1.2276 0.2285 0.9739
+check E1 box 1/25: error over estimate 0.1890 0.0414 0.2463
+check E2 box 1/25: error over estimate 0.1890 0.0414 0.2463
+check E3 box 1/25: error over estimate 0.1890 0.0414 0.2463
+check E1 box 1/50: error over estimate 0.3980 0.1029 0.3695
+check E2 box 1/50: error over estimate 0.3980 0.1029 0.3695
+check E3 box 1/50: error over estimate 0.3980 0.1029 0.3695
+check E1 box 1/100: error over estimate 1.4232 0.0822 0.8703
+check E2 box 1/100: error over estimate 1.2022 0.0822 0.8703
+check E3 box 1/100: error over estimate 1.2022 0.0822 0.8703
+check E1 box turned 1/25: error over estimate 0.3488 0.0435 0.3404
+check E2 box turned 1/25: error over estimate 0.3488 0.0435 0.3404
+check E3 box turned 1/25: error over estimate 0.3488 0.0435 0.3404
+check E1 box turned 1/50: error over estimate 0.3240 0.0457 0.3279
+check E2 box turned 1/50: error over estimate 0.3240 0.0457 0.3279
+check E3 box turned 1/50: error over estimate 0.3240 0.0457 0.3279
+check E1 box turned 1/100: error over estimate 0.3384 0.0680 0.3367
+check E2 box turned 1/100: error over estimate 0.3384 0.0680 0.3367
+check E3 box turned 1/100: error over estimate 0.3384 0.0680 0.3367
+check E1 plate 0.5 voxels 1/25: error over estimate 8.8966 0.1141 4.2679
+check E2 plate 0.5 voxels 1/25: error over estimate 1.0482 0.1141 1.1018
+check E3 plate 0.5 voxels 1/25: error over estimate 1.0482 0.1141 1.1018
+check E1 plate 0.5 voxels 1/50: error over estimate 7.7628 0.2317 3.8875
+check E2 plate 0.5 voxels 1/50: error over estimate 1.0394 0.2317 1.0793
+check E3 plate 0.5 voxels 1/50: error over estimate 1.0394 0.2317 1.0793
+check E1 plate 0.5 voxels 1/100: error over estimate 0.1812 0.0722 0.1860
+check E2 plate 0.5 voxels 1/100: error over estimate 0.1812 0.0722 0.1860
+check E3 plate 0.5 voxels 1/100: error over estimate 0.1812 0.0722 0.1860
+check E1 plate 0.5 voxels turned 1/25: error over estimate 0.5584 0.2799 0.5310
+check E2 plate 0.5 voxels turned 1/25: error over estimate 0.5584 0.2799 0.5310
+check E3 plate 0.5 voxels turned 1/25: error over estimate 0.5584 0.2799 0.5310
+check E1 plate 0.5 voxels turned 1/50: error over estimate 0.3019 0.0505 0.3144
+check E2 plate 0.5 voxels turned 1/50: error over estimate 0.3019 0.0505 0.3144
+check E3 plate 0.5 voxels turned 1/50: error over estimate 0.3019 0.0505 0.3144
+check E1 plate 0.5 voxels turned 1/100: error over estimate 0.0431 0.2388 0.0797
+check E2 plate 0.5 voxels turned 1/100: error over estimate 0.0431 0.2388 0.0797
+check E3 plate 0.5 voxels turned 1/100: error over estimate 0.0431 0.2388 0.0797
+check E1 plate 1 voxels 1/25: error over estimate 3.7391 0.1437 1.8524
+check E2 plate 1 voxels 1/25: error over estimate 1.2077 0.1437 1.5028
+check E3 plate 1 voxels 1/25: error over estimate 1.1090 0.1437 1.2315
+check E1 plate 1 voxels 1/50: error over estimate 0.1368 0.0712 0.1450
+check E2 plate 1 voxels 1/50: error over estimate 0.1368 0.0712 0.1450
+check E3 plate 1 voxels 1/50: error over estimate 0.1368 0.0712 0.1450
+check E1 plate 1 voxels 1/100: error over estimate 0.7725 0.0792 0.7548
+check E2 plate 1 voxels 1/100: error over estimate 0.7725 0.0792 0.7548
+check E3 plate 1 voxels 1/100: error over estimate 0.7725 0.0792 0.7548
+check E1 plate 1 voxels turned 1/25: error over estimate 0.3117 0.2365 0.3257
+check E2 plate 1 voxels turned 1/25: error over estimate 0.3117 0.2365 0.3257
+check E3 plate 1 voxels turned 1/25: error over estimate 0.3117 0.2365 0.3257
+check E1 plate 1 voxels turned 1/50: error over estimate 0.0784 0.0413 0.1362
+check E2 plate 1 voxels turned 1/50: error over estimate 0.0784 0.0413 0.1362
+check E3 plate 1 voxels turned 1/50: error over estimate 0.0784 0.0413 0.1362
+check E1 plate 1 voxels turned 1/100: error over estimate 0.3341 0.4712 0.3349
+check E2 plate 1 voxels turned 1/100: error over estimate 0.3341 0.4712 0.3349
+check E3 plate 1 voxels turned 1/100: error over estimate 0.3341 0.4712 0.3349
+check E1 plate 2 voxels 1/25: error over estimate 0.0922 0.0881 0.1002
+check E2 plate 2 voxels 1/25: error over estimate 0.0922 0.0881 0.1002
+check E3 plate 2 voxels 1/25: error over estimate 0.0922 0.0881 0.1002
+check E1 plate 2 voxels 1/50: error over estimate 0.5795 0.1097 0.5632
+check E2 plate 2 voxels 1/50: error over estimate 0.5795 0.1097 0.5632
+check E3 plate 2 voxels 1/50: error over estimate 0.5795 0.1097 0.5632
+check E1 plate 2 voxels 1/100: error over estimate 1.5199 0.0634 1.3748
+check E2 plate 2 voxels 1/100: error over estimate 1.1644 0.0634 1.1932
+check E3 plate 2 voxels 1/100: error over estimate 1.1644 0.0634 1.1932
+check E1 plate 2 voxels turned 1/25: error over estimate 0.1320 0.1715 0.2085
+check E2 plate 2 voxels turned 1/25: error over estimate 0.1320 0.1715 0.2085
+check E3 plate 2 voxels turned 1/25: error over estimate 0.1320 0.1715 0.2085
+check E1 plate 2 voxels turned 1/50: error over estimate 0.3407 0.0441 0.3403
+check E2 plate 2 voxels turned 1/50: error over estimate 0.3407 0.0441 0.3403
+check E3 plate 2 voxels turned 1/50: error over estimate 0.3407 0.0441 0.3403
+check E1 plate 2 voxels turned 1/100: error over estimate 0.3398 0.4302 0.3417
+check E2 plate 2 voxels turned 1/100: error over estimate 0.3398 0.4302 0.3417
+check E3 plate 2 voxels turned 1/100: error over estimate 0.3398 0.4302 0.3417
+check E1 plate 4 voxels 1/25: error over estimate 0.3216 0.0090 0.3192
+check E2 plate 4 voxels 1/25: error over estimate 0.3216 0.0090 0.3192
+check E3 plate 4 voxels 1/25: error over estimate 0.3216 0.0090 0.3192
+check E1 plate 4 voxels 1/50: error over estimate 0.9423 0.0638 0.8412
+check E2 plate 4 voxels 1/50: error over estimate 0.9423 0.0638 0.8412
+check E3 plate 4 voxels 1/50: error over estimate 0.9423 0.0638 0.8412
+check E1 plate 4 voxels 1/100: error over estimate 1.5167 0.0651 1.2660
+check E2 plate 4 voxels 1/100: error over estimate 1.1676 0.0651 1.2249
+check E3 plate 4 voxels 1/100: error over estimate 1.1676 0.0651 1.2249
+check E1 plate 4 voxels turned 1/25: error over estimate 0.3496 0.1908 0.3601
+check E2 plate 4 voxels turned 1/25: error over estimate 0.3496 0.1908 0.3601
+check E3 plate 4 voxels turned 1/25: error over estimate 0.3496 0.1908 0.3601
+check E1 plate 4 voxels turned 1/50: error over estimate 0.3590 0.0782 0.3633
+check E2 plate 4 voxels turned 1/50: error over estimate 0.3590 0.0782 0.3633
+check E3 plate 4 voxels turned 1/50: error over estimate 0.3590 0.0782 0.3633
+check E1 plate 4 voxels turned 1/100: error over estimate 0.3370 0.1434 0.3381
+check E2 plate 4 voxels turned 1/100: error over estimate 0.3370 0.1434 0.3381
+check E3 plate 4 voxels turned 1/100: error over estimate 0.3370 0.1434 0.3381
+check E1 plate 8 voxels 1/25: error over estimate 0.5190 0.0177 0.4577
+check E2 plate 8 voxels 1/25: error over estimate 0.5190 0.0177 0.4577
+check E3 plate 8 voxels 1/25: error over estimate 0.5190 0.0177 0.4577
+check E1 plate 8 voxels 1/50: error over estimate 0.9240 0.0690 0.7652
+check E2 plate 8 voxels 1/50: error over estimate 0.9240 0.0690 0.7652
+check E3 plate 8 voxels 1/50: error over estimate 0.9240 0.0690 0.7652
+check E1 plate 8 voxels 1/100: error over estimate 1.5107 0.0685 1.1216
+check E2 plate 8 voxels 1/100: error over estimate 1.1737 0.0685 1.1216
+check E3 plate 8 voxels 1/100: error over estimate 1.1737 0.0685 1.1216
+check E1 plate 8 voxels turned 1/25: error over estimate 0.3424 0.0615 0.3353
+check E2 plate 8 voxels turned 1/25: error over estimate 0.3424 0.0615 0.3353
+check E3 plate 8 voxels turned 1/25: error over estimate 0.3424 0.0615 0.3353
+check E1 plate 8 voxels turned 1/50: error over estimate 0.3409 0.0727 0.3438
+check E2 plate 8 voxels turned 1/50: error over estimate 0.3409 0.0727 0.3438
+check E3 plate 8 voxels turned 1/50: error over estimate 0.3409 0.0727 0.3438
+check E1 plate 8 voxels turned 1/100: error over estimate 0.3335 0.0603 0.3334
+check E2 plate 8 voxels turned 1/100: error over estimate 0.3335 0.0603 0.3334
+check E3 plate 8 voxels turned 1/100: error over estimate 0.3335 0.0603 0.3334
+check E1: the largest error over estimate 8.8966 0.7719 4.2679; 0 past k 27962020.0
+check E2: the largest error over estimate 1.2276 0.7719 1.5028; 0 past k 5.5
+check E3: the largest error over estimate 1.2276 0.6889 1.2315; 0 past k 5.0

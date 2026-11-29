@@ -98,6 +98,9 @@ pub enum EvalError {
     /// are clamped; a wider band is needed.
     #[error("the minimum thickness is past twice the band's half-width")]
     ThicknessPastBand,
+    /// A solid to be measured that holds no volume (ADR-0047).
+    #[error("the solid holds no volume")]
+    NoVolume,
     /// A field's value at a voxel is not finite: the grid would hold no distance there
     /// (ADR-0016, amended 2026-11-10).
     #[error("a field's value at a voxel is not finite")]

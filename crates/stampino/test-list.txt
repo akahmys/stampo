@@ -9,6 +9,7 @@ lib stampino layers::tests::a_region_is_held_only_to_brodo_s_last_voxel
 lib stampino layers::tests::a_value_not_finite_is_refused
 lib stampino layers::tests::each_tile_is_set_from_its_origin_and_value
 lib stampino layers::tests::the_sources_hold_the_sdf_s_topology
+lib stampino mass::tests::a_cube_s_second_moment_is_its_own
 lib stampino named::tests::each_quad_is_named_by_its_edge_s_crossing
 lib stampino point::tests::a_zero_is_signed_along_the_probe
 lib stampino point::tests::blends_match_the_grid
@@ -146,6 +147,13 @@ test linear a_row_is_its_copies_moved
 test linear a_row_of_rows_is_a_grid
 test linear each_copy_is_moved_k_steps_at_once
 test linear too_many_copies_in_a_row_are_refused
+test mass a_solid_holding_nothing_is_refused
+test mass m1_is_within_the_bounds_at_a_millimetre_against_arris
+test mass shapes_without_thin_walls_are_within_the_bounds_at_a_fiftieth
+test mass the_estimate_holds_on_a_coarse_sphere
+test mass the_estimate_holds_on_the_lattice
+test mass the_estimate_is_at_least_the_error
+test mass the_estimate_s_properties_are_the_sdf_s
 test meridional a_circle_s_coordinate_is_its_closed_form
 test meridional a_cone_s_coordinate_is_the_logarithm_over_its_sine
 test meridional a_cylinder_s_coordinate_is_its_height_over_its_radius

@@ -1,0 +1,26 @@
+[package]
+name = "q22d-estimate"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
+# Q22d: the factor by which three estimates of a solid's mass properties' error must be
+# taken to bound it, on closed forms (REPORT.md). Built only in a copy of the workspace
+# patched by `copy.patch`, which adds `stampino::mass` as it stood. Nothing from outside the
+# repository but what the workspace already takes.
+[workspace]
+
+[dependencies]
+stampino = { path = "../../crates/stampino" }
+stampino-param = { path = "../../crates/stampino-param" }
+
+# The workspace's own profiles (docs/templates/spike.md item 4).
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev.package.stampino]
+opt-level = 1
+
+[profile.dev.package.stampino-param]
+opt-level = 1

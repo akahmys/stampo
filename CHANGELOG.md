@@ -6,6 +6,10 @@ they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
 ## Unreleased
 
+`EvalError` has a new variant, `NoVolume`, which `mass_properties` returns for a solid
+holding nothing inside (ADR-0047): a `match` on `EvalError` without a wildcard arm must
+take it. `stampino::mass`, `mass_properties` and `MassProperties` are new.
+
 A crossing whose term at the middle of its bracket is flat along its edge, as on two
 blocks' shared face inside their union, takes its normal and group at the bracket's
 outside end (ADR-0044 item 4): its Hermite normal and group and a named mesh's face there

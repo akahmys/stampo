@@ -9,18 +9,16 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q30, `spikes/q30-distance` (2026-11-28, the owner's plan), and ADR-0045. On
-  every path that takes φ for a distance, the mesh's distance in its place parts no seam,
-  `m3`'s inward offset off R by 470381 voxels at `HEAD` and 3080 under it, but makes
-  `m3`'s closing and outward offset differ where `HEAD`'s did not, and no mode, `HEAD`
-  among them, meets ADR-0032's bound against a box's exact distance, its outward offset
-  1.1547 voxels off; by the rule set before measuring, none is chosen. `Nearest` agrees
-  with parry3d-f64 to 6.966649479522857e-15. Not measured: R's own error. The owner asked
-  what a kernel's design should be, and accepted ADR-0045 (2026-11-28): the kernel
-  answers a point's side and its nearest boundary point, every distance path derived from
-  them, φ never taken for a distance. Next, Q30b, its plan first: that query's error,
-  time and settling. Untested by U3 and U4: a numeric gradient kept at a crossing's middle
-  and `faces_at` inside on a shared face.
+- **Done**: a solid's volume, centroid and inertia from its SDF (`stampino::mass`,
+  2026-11-29, the owner's plan, ADR-0047): occupancy weighted by clamp(½ − φ/h, 0, 1),
+  tiles whole, within 0.5 %, 0.5 % of the size and 1 % at a voxel of 1/50 on closed forms
+  without thin walls, unions among them, and M1 at a millimetre against arris's integral
+  over its fused B-rep (`spikes/q22c-m1-reference`); `mass::estimated` gives each one's
+  error as 5.5 times the larger spread from the same at twice the voxel and moved by half a
+  voxel (`spikes/q22d-estimate`), at least the error on every fixture, the plates of half a
+  voxel to eight among them, and on a box whose faces lie on the lattice. Not measured: the
+  estimate on shapes past the fixtures, and the error formula's constants past Q22's forms.
+  Next, Q22b, surface area, its plan first.
 - **Next**, set by the owner (2026-11-29, after Q30e): M5's first half (§2), its plan
   approved first; then Q30f, D first, B built only if D fails §4 of its plan and the owner
   decides so; then Q30's redesign; then M5's second half. Offsets, openings, closings and
@@ -162,7 +160,10 @@ History is in git.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - Q30: ADR-0045 was written and accepted before its premise was measured; Q30b and Q30c
     then failed it, the nearest boundary point too slow everywhere and needed at seams alone.
-- **Units since the last retrospective**: 1 (at most 5)
+  - M5's mass: the plan took the difference at 2h for an estimate unmeasured; it fell under
+    the error along the lattice, and a spike (Q22d) followed. A push failed: files were
+    written while the pre-push gate read the tree.
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 
@@ -317,7 +318,7 @@ is the first half's plan's to propose.
       a sphere, a torus, a hollow cylinder) at voxels of 1/12.5 to 1/100 of the size, its
       order of convergence measured (`spikes/q22-mass`; M1 against arris,
       `spikes/q22c-m1-reference`; ADR-0047)
-- [ ] Volume, centroid and inertia tensor from the SDF by occupancy weighted by φ, for
+- [x] Volume, centroid and inertia tensor from the SDF by occupancy weighted by φ, for
       every shape, the SDF-only ones among them, the density the user's, each with an
       estimate of its error: within the error the resolution states, its constants
       measured, the estimate at least the error on every reference; shapes without thin
