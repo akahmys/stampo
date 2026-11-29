@@ -111,6 +111,57 @@ def guard_cases(listing: Path) -> list:
     return out
 
 
+def antigravity_provenance_cases(listing: Path) -> list:
+    """`provenance_guard.py --antigravity` run from `.agents/` with known-answer payloads."""
+    out = []
+    listed = SIBLING / LISTED
+    env = {**os.environ, LIST_VARIABLE: str(listing)}
+    cases = [
+        ("Antigravity read_file listed", "read_file",
+         {"Path": str(listed / "src" / "x.rs")}, "deny", "S2"),
+        ("Antigravity read_file copyleft", "read_file",
+         {"Path": "/usr/lib/opencascade/src/x.c"}, "deny", "S1"),
+        ("Antigravity read_file inside repo", "read_file",
+         {"Path": str(ROOT / "crates" / LISTED / "src" / "lib.rs")}, "allow", ""),
+        ("Antigravity run_command listed", "run_command",
+         {"CommandLine": "cat " + UP + LISTED + "/src/x.rs"}, "deny", "S2"),
+        ("Antigravity run_command clone copyleft", "run_command",
+         {"CommandLine": "git clone https://github.com/someone/opencascade"}, "deny", "S1"),
+        ("Antigravity run_command copyleft version", "run_command",
+         {"CommandLine": "opencascade --version"}, "allow", ""),
+        ("Antigravity MCP execute_command listed", "call_mcp_tool",
+         {"ServerName": "core-utilities-mcp", "ToolName": "execute_command",
+          "Arguments": {"command": "cat " + HOME + "projects/" + LISTED + "/src/x.rs"}},
+         "deny", "S2"),
+        ("Antigravity MCP web_fetch copyleft source", "call_mcp_tool",
+         {"ServerName": "web-access-mcp", "ToolName": "web_fetch",
+          "Arguments": {"url": "https://github.com/someone/cgal/blob/main/x.h"}},
+         "deny", "S1"),
+        ("Antigravity MCP web_fetch copyleft docs", "call_mcp_tool",
+         {"ServerName": "web-access-mcp", "ToolName": "web_fetch",
+          "Arguments": {"url": "https://www.cgal.org/documentation"}},
+         "allow", ""),
+    ]
+    for label, name, args, expected, rule in cases:
+        call = {"toolCall": {"id": "t1", "name": name, "args": args}, "cwd": str(ROOT)}
+        result = subprocess.run(
+            [sys.executable, UP + "scripts/hooks/provenance_guard.py", "--antigravity"],
+            input=json.dumps(call), capture_output=True, text=True,
+            cwd=ROOT / ".agents", env=env)
+        if result.returncode != 0:
+            out.append(f"{label}: exit {result.returncode}, expected 0")
+            continue
+        body = json.loads(result.stdout)
+        if body.get("decision") != expected:
+            out.append(f"{label}: decision {body.get('decision')!r}, expected {expected!r}")
+        elif rule and f"(AGENTS.md {rule})" not in body.get("reason", ""):
+            out.append(f"{label}: reason does not name {rule}")
+    return out
+
+
+ANTIGRAVITY_PROVENANCE_CASES = 9
+
+
 def list_cases(listing: Path, tmp: Path) -> list:
     """Without the list a listed name passes, and `--check` fails; with it, `--check` passes."""
     out = []
@@ -152,7 +203,7 @@ LIST_CASES = 5
 CLAUDE_GUARD = HOOKS / "claude_guard.py"
 
 
-COMMIT_MSG_CASES = 31
+COMMIT_MSG_CASES = 33
 
 
 def commit_msg_cases() -> list:
@@ -179,6 +230,8 @@ def commit_msg_cases() -> list:
         (repo / "Cargo.lock").write_text("lock\n")
         (repo / "scripts" / "audit").mkdir(parents=True)
         (repo / "scripts" / "audit" / "x.py").write_text("check\n")
+        (repo / ".agents").mkdir()
+        (repo / ".agents" / "hooks.json").write_text("{}\n")
         roadmap = "- **Done**: {}\n- **Units since the last retrospective**: {}\n"
         (repo / "ROADMAP.md").write_text(roadmap.format("a", 1))
         (repo / "crates" / "a" / "src").mkdir(parents=True)
@@ -242,6 +295,9 @@ def commit_msg_cases() -> list:
              PASSED),
             (["crates/a/tests/golden/g.png", "crates/a/tests/new.rs"],
              "Replace an image with its test" + unit + "\n1 of 1 breaks as expected", PASSED),
+            ([".agents/hooks.json"], "Change Antigravity hooks", 1),
+            ([".agents/hooks.json", "docs/adr/0001-x.md"], "Change Antigravity hooks (ADR-0001)",
+             PASSED),
         ]
         for staged, text, expected in cases:
             run("git", "reset", "-q")
@@ -365,6 +421,48 @@ def run_claude_guard(cases: list) -> list:
         if got != expected:
             failures.append(f"claude_guard: {command!r} gave {got}, not {expected}")
     return failures
+
+
+def antigravity_claude_guard_cases() -> list:
+    """`claude_guard.py --antigravity` run from `.agents/` on CommandLine, command, and MCP
+    Arguments forms."""
+    cases = [
+        ("CommandLine blocked", {"CommandLine": "git push --force origin main"}, "deny"),
+        ("CommandLine allowed", {"CommandLine": "git push origin main"}, "allow"),
+        ("command blocked", {"command": "sed -i '' 's/a/b/' ROADMAP.md"}, "deny"),
+        ("command allowed", {"command": "sed -n 1,5p ROADMAP.md"}, "allow"),
+        ("MCP Arguments.command blocked",
+         {"ServerName": "core-utilities-mcp", "ToolName": "execute_command",
+          "Arguments": {"command": "time cargo test"}}, "deny"),
+        ("MCP Arguments.CommandLine blocked",
+         {"ServerName": "core-utilities-mcp", "ToolName": "execute_command",
+          "Arguments": {"CommandLine": "echo x > ROADMAP.md"}}, "deny"),
+        ("MCP Arguments.command allowed",
+         {"ServerName": "core-utilities-mcp", "ToolName": "execute_command",
+          "Arguments": {"command": "git status"}}, "allow"),
+        ("MCP non-shell tool allowed",
+         {"ServerName": "core-utilities-mcp", "ToolName": "read_file",
+          "Arguments": {"path": "AGENTS.md"}}, "allow"),
+    ]
+    failures = []
+    for label, args, expected in cases:
+        call = {"toolCall": {"id": "t1", "name": "run_command", "args": args}, "cwd": str(ROOT)}
+        result = subprocess.run(
+            [sys.executable, UP + "scripts/hooks/claude_guard.py", "--antigravity"],
+            input=json.dumps(call), capture_output=True, text=True, cwd=ROOT / ".agents")
+        if result.returncode != 0:
+            failures.append(f"claude_guard --antigravity ({label}): exit {result.returncode}, expected 0")
+            continue
+        body = json.loads(result.stdout)
+        if body.get("decision") != expected:
+            failures.append(
+                f"claude_guard --antigravity ({label}): decision {body.get('decision')!r}, expected {expected!r}")
+        elif expected == "deny" and not body.get("reason"):
+            failures.append(f"claude_guard --antigravity ({label}): missing reason")
+    return failures
+
+
+ANTIGRAVITY_CLAUDE_GUARD_CASES = 8
 
 
 EDIT_ALL_CASES = 5
@@ -1239,16 +1337,18 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         listing = Path(tmp) / "forbidden-sources"
         listing.write_text("# a comment\n" + LISTED + "\n")
-        failures = guard_cases(listing) + list_cases(listing, Path(tmp)) + scan_cases(Path(tmp))
-    pushes = claude_guard_cases() + commit_msg_cases() + edit_all_cases() + break_once_cases() \
+        failures = guard_cases(listing) + antigravity_provenance_cases(listing) \
+            + list_cases(listing, Path(tmp)) + scan_cases(Path(tmp))
+    pushes = claude_guard_cases() + antigravity_claude_guard_cases() + commit_msg_cases() \
+        + edit_all_cases() + break_once_cases() \
         + timed_cases() + retrospective_cases() + sections_cases() + tests_cases() + tools_cases() + copy_gate_cases() \
         + known_cases()
     if failures or pushes:
         print("\n".join(f"  FAIL: provenance_guard: {f}" for f in failures))
         print("\n".join(f"  FAIL: {f}" for f in pushes))
         return 1
-    total = len(local_cases()) + len(copyleft_cases()) + LIST_CASES
-    print(f"  PASS ({total} cases, {len(claude_guard_list())} for claude_guard, {COMMIT_MSG_CASES} for commit_msg_check, "
+    total = len(local_cases()) + len(copyleft_cases()) + ANTIGRAVITY_PROVENANCE_CASES + LIST_CASES
+    print(f"  PASS ({total} cases, {len(claude_guard_list()) + ANTIGRAVITY_CLAUDE_GUARD_CASES} for claude_guard, {COMMIT_MSG_CASES} for commit_msg_check, "
           f"{EDIT_ALL_CASES} for edit_all, {BREAK_ONCE_CASES} for break_once, {TIMED_CASES} for timed, "
           f"{RETROSPECTIVE_CASES} for retrospective, {SECTIONS_CASES} for documents' sections, {TESTS_CASES} for tests, {TOOLS_CASES} for tools, {COPY_GATE_CASES} for copy_gate, "
           + ", ".join(f"{len(cases())} for {check}" for check, _, cases in KNOWN) + ")")

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Claude Code PreToolUse hook on reading tools and the shell (`.claude/settings.json`).
-Exit 2 blocks the call.
+"""PreToolUse hook on reading tools and the shell (`.claude/settings.json`, `.agents/hooks.json`).
+Exit 2 blocks the call in Claude Code; with `--antigravity`, writes a JSON decision and exits 0.
 
 It stops an agent from reading what AGENTS.md S2 forbids: the source and design documents
 of the projects in the owner's local list, one name a line, `#` starting a comment, at
@@ -139,37 +139,86 @@ def check() -> int:
     return 0
 
 
+SHELL_TOOLS = {"run_command", "execute_command"}
+
+
+def iter_strings(value):
+    """Yield every non-empty string nested inside `value` (dicts, lists, strings)."""
+    if isinstance(value, str):
+        if value:
+            yield value
+    elif isinstance(value, dict):
+        for item in value.values():
+            yield from iter_strings(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from iter_strings(item)
+
+
+def is_antigravity_shell(tool_call: dict) -> bool:
+    """Whether an Antigravity `toolCall` invokes a shell command."""
+    name = tool_call.get("name", "")
+    if name in SHELL_TOOLS:
+        return True
+    if name == "call_mcp_tool":
+        args = tool_call.get("args")
+        if isinstance(args, dict) and args.get("ToolName") in SHELL_TOOLS:
+            return True
+    return False
+
+
 def main() -> int:
     if sys.argv[1:] == ["--check"]:
         return check()
+    antigravity = sys.argv[1:] == ["--antigravity"]
     call = json.load(sys.stdin)
-    tool = call.get("tool_name", "")
-    tool_input = call.get("tool_input", {})
-    cwd = call.get("cwd") or os.getcwd()
     local = pattern(local_names())
     copyleft = pattern(COPYLEFT)
     own = [local] if local else []
     every = own + ([copyleft] if copyleft else [])
     checks = []
-    if tool == "Bash":
-        # A URL in a command is a fetch, `git clone` or `curl`, checked as WebFetch's is.
-        checks += [(t, every if "://" in t else own, False)
-                   for t in TOKEN.findall(tool_input.get("command", ""))]
-    elif tool == "WebFetch":
-        checks.append((tool_input.get("url", ""), every, False))
+    if antigravity:
+        tool_call = call.get("toolCall", {})
+        args = tool_call.get("args", {})
+        cwd = call.get("cwd") or str(ROOT)
+        if is_antigravity_shell(tool_call):
+            for text in iter_strings(args):
+                checks += [(t, every if "://" in t else own, False)
+                           for t in TOKEN.findall(text)]
+        else:
+            for text in iter_strings(args):
+                if "://" in text:
+                    checks += [(t, every, False) for t in TOKEN.findall(text)]
+                else:
+                    checks.append((text, every, True))
     else:
-        values = [tool_input.get(f, "") for f in PATH_FIELDS]
-        if tool == "Glob":
-            values.append(tool_input.get("pattern", ""))
-        checks += [(v, every, True) for v in values if isinstance(v, str) and v]
+        tool = call.get("tool_name", "")
+        tool_input = call.get("tool_input", {})
+        cwd = call.get("cwd") or os.getcwd()
+        if tool == "Bash":
+            # A URL in a command is a fetch, `git clone` or `curl`, checked as WebFetch's is.
+            checks += [(t, every if "://" in t else own, False)
+                       for t in TOKEN.findall(tool_input.get("command", ""))]
+        elif tool == "WebFetch":
+            checks.append((tool_input.get("url", ""), every, False))
+        else:
+            values = [tool_input.get(f, "") for f in PATH_FIELDS]
+            if tool == "Glob":
+                values.append(tool_input.get("pattern", ""))
+            checks += [(v, every, True) for v in values if isinstance(v, str) and v]
     for token, names, whole_path in checks:
         hit = forbidden(token, cwd, names, whole_path)
         if hit:
             rule = "S2" if local and local.match(hit) else "S1"
-            print(f"Blocked by scripts/hooks/provenance_guard.py: {hit} is a source "
-                  f"{project.NAME} may not read (AGENTS.md {rule}). Ask the human.",
-                  file=sys.stderr)
+            reason = (f"Blocked by scripts/hooks/provenance_guard.py: {hit} is a source "
+                      f"{project.NAME} may not read (AGENTS.md {rule}). Ask the human.")
+            if antigravity:
+                print(json.dumps({"decision": "deny", "reason": reason}))
+                return 0
+            print(reason, file=sys.stderr)
             return 2
+    if antigravity:
+        print(json.dumps({"decision": "allow"}))
     return 0
 
 

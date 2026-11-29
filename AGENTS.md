@@ -91,7 +91,7 @@ Read its last line, not the first. Its stages and steps are in [AUDITING.md](AUD
 
 A rule is anything that states or enforces one: the phase documents, the lint levels in
 `Cargo.toml`, `clippy.toml`, `rustfmt.toml`, `rust-toolchain.toml`, `deny.toml`,
-`.betterleaks.toml`, `.claude/settings.json`, `.cargo/config.toml`, and everything in
+`.betterleaks.toml`, `.claude/settings.json`, `.agents/hooks.json`, `.cargo/config.toml`, and everything in
 `scripts/audit/` and `scripts/hooks/`, `scripts/audit/project.py` and exemption lists
 included.
 

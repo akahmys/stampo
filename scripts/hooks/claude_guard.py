@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Claude Code PreToolUse hook on Bash (`.claude/settings.json`). Exit 2 blocks the call.
+"""PreToolUse hook on shell commands (`.claude/settings.json`, `.agents/hooks.json`).
+Exit 2 blocks the call in Claude Code; with `--antigravity`, writes a JSON decision and exits 0.
 
 It stops what cannot be undone after it, an in-place edit by a pattern, and a write into
 the repository by the shell; of git it
@@ -224,42 +225,67 @@ def inline_python(segment: str) -> bool:
     return True
 
 
-def main() -> int:
-    call = json.load(sys.stdin)
-    command = call.get("tool_input", {}).get("command", "")
-    cwd = Path(call["cwd"]) if call.get("cwd") else ROOT
+def extract_antigravity_command(call: dict) -> str:
+    """Shell command from an Antigravity PreToolUse payload, or an empty string."""
+    args = call.get("toolCall", {}).get("args")
+    if not isinstance(args, dict):
+        return ""
+    for key in ("CommandLine", "command"):
+        value = args.get(key)
+        if isinstance(value, str) and value:
+            return value
+    nested = args.get("Arguments")
+    if isinstance(nested, dict):
+        for key in ("CommandLine", "command"):
+            value = nested.get(key)
+            if isinstance(value, str) and value:
+                return value
+    return ""
+
+
+def check_command(command: str, cwd: Path) -> str:
+    """Why `command` is blocked, or an empty string when it passes."""
     for segment in SEGMENT.findall(code_only(command)):
         written = written_in_tree(segment, cwd)
         if written or (inline_python(segment) and PYTHON_WRITE.search(command)):
             what = f"`{written}`" if written else "a file, by an inline Python script"
-            print(f"Blocked by scripts/hooks/claude_guard.py: a write into {what} by the "
-                  "shell; edit with the Edit or Write tool or edit_all.py, and write "
-                  "scratch files outside the repository by a path named in full "
-                  "(ADR-0039 D2).", file=sys.stderr)
-            return 2
+            return (f"Blocked by scripts/hooks/claude_guard.py: a write into {what} by the "
+                    "shell; edit with the Edit or Write tool or edit_all.py, and write "
+                    "scratch files outside the repository by a path named in full "
+                    "(ADR-0039 D2).")
         cwd = moved(cwd, segment)
         if TIME.match(segment):
-            print("Blocked by scripts/hooks/claude_guard.py: a time taken outside "
-                  "scripts/audit/timed.py, which checks the load (TESTING.md T13).",
-                  file=sys.stderr)
-            return 2
+            return ("Blocked by scripts/hooks/claude_guard.py: a time taken outside "
+                    "scripts/audit/timed.py, which checks the load (TESTING.md T13).")
         if IN_PLACE.match(segment):
-            print("Blocked by scripts/hooks/claude_guard.py: an in-place edit by a pattern "
-                  "(sed -i, perl -i); edit with the Edit or Write tool or edit_all.py "
-                  "(ADR-0039 D2).", file=sys.stderr)
-            return 2
+            return ("Blocked by scripts/hooks/claude_guard.py: an in-place edit by a pattern "
+                    "(sed -i, perl -i); edit with the Edit or Write tool or edit_all.py "
+                    "(ADR-0039 D2).")
         if CHECKOUTS.search(segment) and WRITES.search(segment):
-            print("Blocked by scripts/hooks/claude_guard.py: a write under cargo's copies of "
-                  "other projects (ADR-0003). Ask the human.", file=sys.stderr)
-            return 2
+            return ("Blocked by scripts/hooks/claude_guard.py: a write under cargo's copies of "
+                    "other projects (ADR-0003). Ask the human.")
         invocation = GIT.match(segment)
         if not invocation:
             continue
         what = refusal(invocation.group(1))
         if what:
-            print(f"Blocked by scripts/hooks/claude_guard.py: {what}. Ask the human.",
-                  file=sys.stderr)
-            return 2
+            return f"Blocked by scripts/hooks/claude_guard.py: {what}. Ask the human."
+    return ""
+
+
+def main() -> int:
+    antigravity = sys.argv[1:] == ["--antigravity"]
+    call = json.load(sys.stdin)
+    command = extract_antigravity_command(call) if antigravity else call.get("tool_input", {}).get("command", "")
+    cwd = Path(call["cwd"]) if call.get("cwd") else ROOT
+    reason = check_command(command, cwd)
+    if antigravity:
+        decision = {"decision": "deny", "reason": reason} if reason else {"decision": "allow"}
+        print(json.dumps(decision))
+        return 0
+    if reason:
+        print(reason, file=sys.stderr)
+        return 2
     return 0
 
 

@@ -59,9 +59,10 @@ recorded in ROADMAP.md §1, with its crates and tools:
 ├── Cargo.toml, Cargo.lock, rust-toolchain.toml, clippy.toml, rustfmt.toml,
 │   deny.toml, .betterleaks.toml
 ├── .claude/settings.json        # Claude Code: the guard hooks
+├── .agents/hooks.json           # Antigravity: the guard hooks
 ├── docs/adr/                    # decision records
 ├── scripts/audit/               # the audit, and project.py, its settings
-├── scripts/hooks/               # git and Claude Code hooks
+├── scripts/hooks/               # git, Claude Code and Antigravity hooks
 ├── crates/                      # every workspace member but xtask
 │   └── */tests/golden/          # accepted cross-section images (TESTING.md §1)
 ├── xtask/                       # project tooling, when there is any

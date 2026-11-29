@@ -49,7 +49,7 @@ ADR_NAME = re.compile(r"\bADR-\d{4}\b")
 RULE_FILES = re.compile(
     r"^(AGENTS|PLANNING|CODING|TESTING|AUDITING)\.md$"
     r"|^(clippy|rustfmt|rust-toolchain|deny)\.toml$|^\.betterleaks\.toml$"
-    r"|^scripts/(audit|hooks)/|^\.claude/settings\.json$|^\.cargo/config\.toml$"
+    r"|^scripts/(audit|hooks)/|^\.claude/settings\.json$|^\.agents/hooks\.json$|^\.cargo/config\.toml$"
 )
 # The design, which changes through an ADR first (PLANNING.md §2).
 DESIGN_FILES = re.compile(r"^ARCHITECTURE\.md$")

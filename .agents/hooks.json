@@ -1,0 +1,28 @@
+{
+  "claude-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command|call_mcp_tool|mcp_.*|execute_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "../scripts/hooks/claude_guard.py --antigravity"
+          }
+        ]
+      }
+    ]
+  },
+  "provenance-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command|read_file|view_file|view_file_outline|view_code_item|grep_search|find_by_name|list_dir|search_web|read_url_content|call_mcp_tool|mcp_.*|read_resource|execute_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "../scripts/hooks/provenance_guard.py --antigravity"
+          }
+        ]
+      }
+    ]
+  }
+}

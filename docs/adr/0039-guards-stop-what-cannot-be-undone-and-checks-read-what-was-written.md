@@ -1,7 +1,7 @@
 # ADR-0039: Guards stop what cannot be undone, and checks read what was written
 
 - **Status**: Accepted
-- **Date**: 2026-11-19, rewritten 2026-11-22, 2026-11-25, 2026-11-26 and 2026-11-27
+- **Date**: 2026-11-19, rewritten 2026-11-22, 2026-11-25, 2026-11-26, 2026-11-27 and 2026-11-29
 
 ## Context
 
@@ -331,6 +331,18 @@ run from a file, or a target named by a variable.
     `scripts/`. On the tree it found q28-point-boxes alone, corrected by its own run; the
     13 other spikes quoting times are listed in `project.py`'s `REPORTS_BEFORE_RUN`. 14
     known-answer cases and 4 breaks.
+  - Antigravity `PreToolUse` hooks (2026-11-29), the owner approving: `.agents/hooks.json`
+    registers `claude_guard.py --antigravity` and `provenance_guard.py --antigravity` by
+    relative paths from `.agents/`, sharing the guards' logic with `.claude/settings.json`
+    without duplicating it. Under `--antigravity`, both scripts read `toolCall.args`
+    (`CommandLine`, `command`, and MCP `Arguments.CommandLine`/`Arguments.command` for
+    `claude_guard.py`; all nested strings recursively for `provenance_guard.py`) and write
+    `{"decision": "deny", "reason": "..."}` or `{"decision": "allow"}` on stdout with exit
+    0, leaving the Claude Code mode (exit 2 / 0) unchanged. `.agents/hooks.json` is listed
+    as a rule file alongside `.claude/settings.json` in `AGENTS.md`, `CODING.md`,
+    `AUDITING.md`, `ARCHITECTURE.md` §3 and `commit_msg_check.py`, with 19 new
+    known-answer cases in `selftest.py` (9 for `provenance_guard.py --antigravity`, 8 for
+    `claude_guard.py --antigravity`, and 2 for `commit_msg_check.py`).
 - **The work is done in units of its own** before M4b, which waits. They are listed in
   ROADMAP.md §1, and estimated at 8 to 11 units, by M4a's pace of about an hour a unit,
   not measured.
