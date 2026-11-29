@@ -9,20 +9,16 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: a solid's volume, centroid and inertia from its SDF (`stampino::mass`,
-  2026-11-29, the owner's plan, ADR-0047): occupancy weighted by clamp(½ − φ/h, 0, 1),
-  tiles whole, within 0.5 %, 0.5 % of the size and 1 % at a voxel of 1/50 on closed forms
-  without thin walls, unions among them, and M1 at a millimetre against arris's integral
-  over its fused B-rep (`spikes/q22c-m1-reference`); `mass::estimated` gives each one's
-  error as 5.5 times the larger spread from the same at twice the voxel and moved by half a
-  voxel (`spikes/q22d-estimate`), at least the error on every fixture, the plates of half a
-  voxel to eight among them, and on a box whose faces lie on the lattice. Not measured: the
-  estimate on shapes past the fixtures, and the error formula's constants past Q22's forms.
-  Next, Q22b, surface area, its plan first.
-- **Next**, set by the owner (2026-11-29, after Q30f and ADR-0045's rewrite): M5's first
-  half (§2), its plan approved first; then Q30's redesign by ADR-0045 (Hermite-QEF
-  redistancing as one mechanism for `Offset`, `Opening`, `Closing`, `Shell` and wall
-  thickness, D/B no longer needed); then M5's second half. Offsets, openings, closings and
+- **Done**: Hermite-QEF surface builder (`qef::dc_mesh`) and Euclidean redistancing API
+  (`stampino::redistance`, Unit Q30-1, 2026-11-29, ADR-0045): raising the QEF eigenvalue
+  threshold to 10⁻² (singular value 0.1) brought torus error at h = 0.25 from 0.0780h to
+  0.0305h (4.16×), matching cylinder (0.0111h, 4.13×), sphere (0.0175h, 3.71×) and
+  axis-aligned CSG boxes (≤ 10⁻⁵h) with zero union-seam shallowness and sign preservation
+  across `Blend`, `Tpms`, `Shell`, `Thickening` and `Scroll`. Next, Unit Q30-2 (`Node::Shell`
+  moved to `d_QEF(S)`), its plan first.
+- **Next**, set by the owner (2026-11-29, after Q30f and ADR-0045's rewrite): Q30's redesign
+  units in order (Q30-2 `Node::Shell`, Q30-3 `Node::Offset`/`Opening`/`Closing`, Q30-4
+  `thin_walls`), ahead of M5's remaining first half (Q22b surface area) and second half. Offsets, openings, closings and
   shells become operations on the graph, the public API changing as it must; the model's
   box's diagonal times 10⁻⁹ holds f64's geometry (Hermite data's crossings and normals, a
   nearest point, a B-rep's geometry), a grid's stored values are held to f32's rounding, and
@@ -165,7 +161,7 @@ History is in git.
   - M5's mass: the plan took the difference at 2h for an estimate unmeasured; it fell under
     the error along the lattice, and a spike (Q22d) followed. A push failed: files were
     written while the pre-push gate read the tree.
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 

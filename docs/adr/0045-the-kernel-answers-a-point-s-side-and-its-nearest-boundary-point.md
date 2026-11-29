@@ -84,8 +84,11 @@ nearest-boundary-point contract with the two-tier contract aligned with ADR-0046
   redistancing (which needs no manifoldness guarantee, since sign comes from φ) and M7's
   mesher.
 - **Measured before or during the implementation units**:
-  - the cause of the torus's `0.0780h` error at `h = 0.25` and the QEF threshold/clamping
-    rule;
+  - the torus's `0.0780h` error at `h = 0.25` was traced to the `1e-6` eigenvalue threshold
+    fitting sharp corners on smooth saddle cells; raising the threshold to `1e-2` (singular
+    value `0.1`, Ju et al. 2002) reduced torus error to `0.0305h` (`4.16x`), keeping
+    cylinder (`0.0111h`, `4.13x`), sphere (`0.0175h`, `3.71x`) and axis-aligned boxes
+    (`7.075193e-8h`), and landed with `qef::dc_mesh` and `stampino::redistance` (Unit Q30-1);
   - quiet-machine timing via `timed.py` on `m3` and `m1`, and whether `Sdf::hermite`'s
     bisection on `Thickening` (`Ruled::nearest`) needs acceleration;
   - Hermite data of `Node::Offset` so that a second-step `Opening`/`Closing` or nested

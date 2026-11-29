@@ -61,6 +61,7 @@ here (S1), and code with its version and file.
 | `crates/stampino/src/bounds.rs` | none: moved from `lib.rs` | the boxes a shape's band lies in |
 | `crates/stampino/src/field.rs` | none: moved from `lib.rs` | each shape's field in its own frame |
 | `crates/stampino/src/point.rs` | none | the field at any point, its gradient, and the shape and path deciding it, taken from the root down by each step's reach, the paths made on one string and bounded in length |
+| `crates/stampino/src/qef.rs` | Dual Contouring of Hermite Data (Ju, Losasso, Schaefer and Warren, 2002, paper); 3×3 symmetric Jacobi eigendecomposition, textbook; Q30f's spike (`spikes/q30f-qef-distance`, ADR-0045), the project's own | Hermite-QEF surface reconstruction and Euclidean redistancing |
 | `crates/stampino/src/reach.rs` | a bounding-box tree split at the median along the longest side, textbook; Q28's spike (`spikes/q28-point-boxes`), the project's own | each step's reach, nested unions opened, a tree of a union's parts' reaches, and the walk's lists |
 | `crates/stampino/src/scalar.rs` | forward-mode differentiation by dual numbers, as textbooks state it | the scalar trait, and a dual number for gradients |
 | `crates/stampino/src/sdf.rs` | textbook geometry: the distance to a rectangle in the (ρ, z) half-plane, the distance to a segment by clamped projection, and the even-odd rule by crossings of a ray; a polygon's outward normals by the sign of its area | the signed distances of the cylinder, the extrusion, the revolution and the polygon, and a polygon's nearest edge and normal |

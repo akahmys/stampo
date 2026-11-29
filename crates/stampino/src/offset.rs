@@ -198,7 +198,7 @@ fn extent(t: &Topology) -> Result<i64, EvalError> {
 
 /// Every leaf holding no voxel within the band made a tile inside, or left to the
 /// background outside.
-fn prune(grid: &mut brodo::grid::Grid<f32>, band: f64) -> Result<(), EvalError> {
+pub(crate) fn prune(grid: &mut brodo::grid::Grid<f32>, band: f64) -> Result<(), EvalError> {
     let t = grid.topology();
     let (mut edits, mut tiles) = (Vec::new(), Vec::new());
     for n in t.leaf_numbers() {
