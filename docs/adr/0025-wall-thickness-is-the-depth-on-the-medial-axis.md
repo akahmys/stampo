@@ -1,7 +1,7 @@
 # ADR-0025: Wall thickness is the depth on the medial axis
 
 - **Status**: Amended
-- **Date**: 2026-10-24
+- **Date**: 2026-10-24, amended 2026-11-30
 
 ## Context
 
@@ -51,3 +51,26 @@ wall's half thickness by its distance from the medial surface, so a wall thicker
 minimum by less than twice that distance may be reported. How far that distance can reach,
 and whether the check should allow for it, were left open for the human; `thin_walls` was
 not changed.
+
+
+## Amendment (2026-11-30, Euclidean depth from the Hermite-QEF surface, Unit Q30-4)
+
+Under ADR-0045, `thin_walls` moved from reading raw φ on an `&Sdf` to reading Euclidean
+depth `d_QEF(S)` from the solid's Hermite-QEF Dual Contouring surface (`qef::dc_mesh`):
+
+- **Signature**: `thin_walls(graph, root, settings, min_thickness)`, matching `redistance`
+  and `mass::estimated`. `EvalError::ThicknessPastBand` is removed.
+- **No union-seam false positives**: overlapping or touching operands in a union share no
+  internal boundary in `qef::dc_mesh`, so union seams are not falsely reported as thin
+  (`a_union_seam_in_a_thick_solid_is_not_reported`: two 1.6 mm plates overlapping to 2.6 mm
+  report 0 thin voxels under `min_thickness = 2.0`). On the fin-on-block fixture
+  (`a_thin_fin_on_a_thick_block_is_reported_on_the_fin_alone`), the 16 root voxels at
+  `x = 8.25` (depth 0.25) now see the true Euclidean depth `√(0.25² + 0.25²) ≈ 0.354 > 0.25`
+  at their block-side neighbour `x = 7.75` rather than the raw-φ union-seam tie of 0.25,
+  reducing the reported medial count from 128 to the exact 112 (`7 × 8 × 2`) fin voxels.
+- **No `2 × band` cap**: when `min_thickness / 2 + 2h` exceeds the band's half-width,
+  inside tiles within that reach of leaves are split on demand via `offset::grown` (bounded
+  by `settings.max_regions()`) and evaluated against `qef::dc_mesh`, with unsplit deeper
+  tiles set to `reach` (`a_thickness_past_twice_the_band_is_checked`: a 12 mm plate with
+  inside tiles at `band = 1.5` reports its medial layer under `min_thickness = 13.0`, while
+  a 16 mm plate reports nothing).

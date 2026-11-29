@@ -9,13 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Retrospective and refactoring after Q30-3 (2026-11-30, PLANNING.md §7): reviewed
-  the five units since `d8e8808` (M5 mass, Q30f/ADR-0045, Q30-1, Q30-2, Q30-3) and the three
-  retrospective lines — existing rules (PLANNING.md §2 item 2, §5, prototype-before-plan)
-  covered all three with no new rule needed. Checked `brodo` (crates.io `1.4.0`, remote
-  `HEAD` `0181c78` hooks-only, nothing bearing on stampino). Extracted `snap_axis` in
-  `hermite.rs` with no behaviour, public API or test changes. Next, Unit Q30-4 (`thin_walls`
-  moved to `d_QEF(S)`), its plan first.
+- **Done**: `thin_walls` moved to `d_QEF(S)` (`thin_walls(graph, root, settings, min_thickness)`,
+  Unit Q30-4, 2026-11-30, ADR-0025, ADR-0045), completing all four Q30 redesign units
+  (Q30-1..Q30-4): Euclidean depth from `qef::dc_mesh` eliminates union-seam false positives,
+  removes the `2 × band` cap and `EvalError::ThicknessPastBand` by splitting inside tiles on
+  demand within `min_thickness / 2 + 2h` of leaves, and resolves the fin-on-block medial
+  count to the exact 112 voxels (M1 volute acceptance passes in 1.10 s). Next, M5's
+  remaining first half (Q22b surface area) and second half, its plan first.
 - **Next**, set by the owner (2026-11-29, after Q30f and ADR-0045's rewrite): Q30's redesign
   units in order (Q30-2 `Node::Shell`, Q30-3 `Node::Offset`/`Opening`/`Closing`, Q30-4
   `thin_walls`), ahead of M5's remaining first half (Q22b surface area) and second half. Offsets, openings, closings and
@@ -157,7 +157,7 @@ History is in git.
     made whole (`spikes/q29a-tie-bed`); the mesh's distance in φ's place parts no seam but
     cuts a box's edges by up to 1.1547 voxels (`spikes/q30-distance`). Q30, ADR-0045.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 

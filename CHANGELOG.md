@@ -6,6 +6,12 @@ they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
 ## Unreleased
 
+`stampino::thin_walls` now takes `(graph, root, settings, min_thickness)` instead of
+`(&Sdf, min_thickness)` and measures Euclidean depth `d_QEF(S)` from the solid's
+Hermite-QEF surface, eliminating union-seam false positives and the twice-the-band cap
+(ADR-0025, ADR-0045). `EvalError::ThicknessPastBand` is removed; a `match` on `EvalError`
+naming it must remove that arm.
+
 `stampino::{offset, opening, closing}` and the public `stampino::offset` module are removed
 and replaced by `SdfOnly` graph nodes `Node::Offset`, `Node::Opening` and `Node::Closing` in
 `stampino-param` (`Role::Meshed`), evaluated via the operand's Hermite-QEF surface

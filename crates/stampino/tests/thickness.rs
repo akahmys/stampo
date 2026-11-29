@@ -1,14 +1,10 @@
-//! The minimum wall thickness check (ARCHITECTURE.md §5.1, §8): a known thin wall is
-//! reported where it is, and thick shapes, their convex edges included, are not.
-//!
-//! Worked out first (2026-10-24) by the same rule on exact distances, at h = 0.5 and a
-//! minimum of 2.0: a plate 8 × 8 × 1 reports all its 512 voxels; one 8 × 8 × 4 none; a
-//! cylinder of radius 5 and height 10 none; a block 8 × 8 × 4 with a fin 4 × 4 × 1 joined
-//! to its side reports the fin's 128 voxels and nothing else.
+//! The minimum wall thickness check (ARCHITECTURE.md §5.1, §8, ADR-0025, ADR-0045): a known
+//! thin wall is reported where it is, thick shapes (convex edges and union seams included) are
+//! not, and thicknesses past twice the band work without clamping.
 
 use std::error::Error;
 
-use stampino::{EvalError, Sdf, Settings, Unit, evaluate, thin_walls};
+use stampino::{EvalError, Settings, Unit, thin_walls};
 use stampino_param::{Cylinder, Extrusion, Graph, Node, NodeId, Requirement, Union};
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -25,14 +21,14 @@ fn rectangle(
     Ok(graph.add(Node::Extrusion(Extrusion::new(profile, z0, z1)))?)
 }
 
-fn sdf(graph: &Graph, root: NodeId) -> Result<Sdf, BoxError> {
-    Ok(evaluate(graph, root, &Settings::new(H, Settings::DEFAULT_BAND)?)?)
+fn settings() -> Result<Settings, BoxError> {
+    Ok(Settings::new(H, Settings::DEFAULT_BAND)?)
 }
 
 fn thin_of_box(lo: [f64; 3], hi: [f64; 3]) -> Result<Vec<[f64; 3]>, BoxError> {
     let mut graph = Graph::new(Unit::Millimetre);
     let root = rectangle(&mut graph, lo, hi)?;
-    Ok(thin_walls(&sdf(&graph, root)?, MIN_THICKNESS)?)
+    Ok(thin_walls(&graph, root, &settings()?, MIN_THICKNESS)?)
 }
 
 #[test]
@@ -55,7 +51,7 @@ fn a_thick_plate_and_its_edges_are_not() -> Result<(), BoxError> {
 fn a_cylinder_is_not() -> Result<(), BoxError> {
     let mut graph = Graph::new(Unit::Millimetre);
     let root = graph.add(Node::Cylinder(Cylinder::new(5.0, 0.0, 10.0)))?;
-    assert_eq!(thin_walls(&sdf(&graph, root)?, MIN_THICKNESS)?, Vec::<[f64; 3]>::new());
+    assert_eq!(thin_walls(&graph, root, &settings()?, MIN_THICKNESS)?, Vec::<[f64; 3]>::new());
     Ok(())
 }
 
@@ -65,25 +61,64 @@ fn a_thin_fin_on_a_thick_block_is_reported_on_the_fin_alone() -> Result<(), BoxE
     let block = rectangle(&mut graph, [0.0, 0.0, 0.0], [8.0, 8.0, 4.0])?;
     let fin = rectangle(&mut graph, [8.0, 2.0, 1.5], [12.0, 6.0, 2.5])?;
     let root = graph.add(Node::Union(Union::new(vec![block, fin])))?;
-    let thin = thin_walls(&sdf(&graph, root)?, MIN_THICKNESS)?;
-    assert_eq!(thin.len(), 128);
+    let thin = thin_walls(&graph, root, &settings()?, MIN_THICKNESS)?;
+    // The fin has 8 × 8 × 2 = 128 voxels; its first layer at x = 8.25 (16 voxels, depth 0.25)
+    // neighbours x = 7.75 inside the block (true Euclidean depth √(0.25² + 0.25²) ≈ 0.354 > 0.25),
+    // leaving 7 × 8 × 2 = 112 medial voxels on the fin.
+    assert_eq!(thin.len(), 112);
     for [x, y, z] in &thin {
         assert!((8.0..12.0).contains(x) && (2.0..6.0).contains(y) && (1.5..2.5).contains(z));
     }
     Ok(())
 }
 
+/// Q30 core property: two overlapping plates (`[0, 1.6]` and `[1.0, 2.6]` in z) form a 2.6 mm
+/// thick solid (> 2.0 mm). Raw φ = min(a, b) has two false medial planes at depth 0.75 < 1.0;
+/// `d_QEF` sees the true 2.6 mm thickness and reports nothing.
 #[test]
-fn a_thickness_not_finite_positive_or_within_twice_the_band_is_refused() -> Result<(), BoxError> {
+fn a_union_seam_in_a_thick_solid_is_not_reported() -> Result<(), BoxError> {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let a = rectangle(&mut graph, [0.0, 0.0, 0.0], [8.0, 8.0, 1.6])?;
+    let b = rectangle(&mut graph, [0.0, 0.0, 1.0], [8.0, 8.0, 2.6])?;
+    let root = graph.add(Node::Union(Union::new(vec![a, b])))?;
+    let thin = thin_walls(&graph, root, &settings()?, MIN_THICKNESS)?;
+    assert!(thin.is_empty(), "seam falsely reported: {} voxels", thin.len());
+    Ok(())
+}
+
+/// Q30 core property: `min_thickness` past twice the band splits inside tiles on demand.
+/// A 24 × 24 × 12 plate at h = 0.5 (band = 1.5, 2×band = 3.0) has inside tiles (centre depth
+/// 6.0 > 1.5 + 3.5√3·0.5 ≈ 4.53); checking at `min_thickness = 13.0` reports its medial layer
+/// (depth 5.75 < 6.5), whereas a 24 × 24 × 16 plate (medial depth 7.75 > 6.5) reports nothing.
+#[test]
+fn a_thickness_past_twice_the_band_is_checked() -> Result<(), BoxError> {
+    let s = settings()?;
+    let min_t = 13.0; // > 2 * band = 3.0
+    let mut graph = Graph::new(Unit::Millimetre);
+    let plate12 = rectangle(&mut graph, [0.0, 0.0, 0.0], [24.0, 24.0, 12.0])?;
+    assert!(
+        stampino::evaluate(&graph, plate12, &s)?.grid.topology().tile_count() > 0,
+        "plate12 has no inside tiles to split"
+    );
+    let thin = thin_walls(&graph, plate12, &s, min_t)?;
+    assert!(!thin.is_empty(), "12 mm plate not reported under min_thickness = 13 mm");
+    for [x, y, z] in &thin {
+        assert!((0.0..24.0).contains(x) && (0.0..24.0).contains(y) && (0.0..12.0).contains(z));
+    }
+    let plate16 = rectangle(&mut graph, [0.0, 0.0, 0.0], [24.0, 24.0, 16.0])?;
+    assert!(thin_walls(&graph, plate16, &s, min_t)?.is_empty(), "16 mm plate reported under 13 mm");
+    Ok(())
+}
+
+#[test]
+fn a_thickness_not_finite_or_not_positive_is_refused() -> Result<(), BoxError> {
     let mut graph = Graph::new(Unit::Millimetre);
     let root = rectangle(&mut graph, [0.0, 0.0, 0.0], [8.0, 8.0, 4.0])?;
-    let sdf = sdf(&graph, root)?;
+    let s = settings()?;
     let invalid =
         |requirement| Err(EvalError::InvalidSetting { setting: "min_thickness", requirement });
-    assert_eq!(thin_walls(&sdf, f64::NAN), invalid(Requirement::Finite));
-    assert_eq!(thin_walls(&sdf, 0.0), invalid(Requirement::Positive));
-    let most = 2.0 * f64::from(Settings::DEFAULT_BAND) * H;
-    thin_walls(&sdf, most)?;
-    assert_eq!(thin_walls(&sdf, most + 1e-9), Err(EvalError::ThicknessPastBand));
+    assert_eq!(thin_walls(&graph, root, &s, f64::NAN), invalid(Requirement::Finite));
+    assert_eq!(thin_walls(&graph, root, &s, 0.0), invalid(Requirement::Positive));
+    assert_eq!(thin_walls(&graph, root, &s, -1.0), invalid(Requirement::Positive));
     Ok(())
 }

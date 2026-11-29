@@ -239,7 +239,9 @@ fn the_impeller_has_its_blades() -> Result<(), BoxError> {
 /// design, under a voxel at 1 mm, so the check would report their edges.
 #[test]
 fn the_casing_s_walls_are_thick_enough() -> Result<(), BoxError> {
-    let thin = thin_walls(volute()?, 1.5)?;
+    let (graph, root) = expanded(&Volute)?;
+    let s = Settings::new(1.0, Settings::DEFAULT_BAND)?;
+    let thin = thin_walls(&graph, root, &s, 1.5)?;
     assert!(thin.is_empty(), "{} thin voxels, the first at {:?}", thin.len(), thin.first());
     Ok(())
 }

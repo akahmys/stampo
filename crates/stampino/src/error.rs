@@ -94,10 +94,6 @@ pub enum EvalError {
         /// The most allowed.
         most: u64,
     },
-    /// A minimum wall thickness past twice the band's half-width, where the SDF's values
-    /// are clamped; a wider band is needed.
-    #[error("the minimum thickness is past twice the band's half-width")]
-    ThicknessPastBand,
     /// A solid to be measured that holds no volume (ADR-0047).
     #[error("the solid holds no volume")]
     NoVolume,

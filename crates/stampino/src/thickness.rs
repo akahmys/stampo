@@ -1,54 +1,118 @@
-//! The minimum wall thickness check (ARCHITECTURE.md §5.1): a wall is thinner than `t`
-//! where the depth on its medial axis is under `t`/2.
+//! The minimum wall thickness check (ARCHITECTURE.md §5.1, ADR-0025, ADR-0045): a wall is
+//! thinner than `t` where the Euclidean depth `d_QEF` on its medial axis is under `t`/2.
 //!
-//! An inside voxel is on the medial axis, discretely, where its depth −φ is at least that
-//! of each of its 26 neighbours. A ball's opening would also remove the region around every
-//! convex edge, however thick the shape; the depth on the medial axis rises away from such
-//! an edge, so no voxel there is a local maximum. Only leaf voxels are looked at: a tile
-//! lies at least the band deep, and the check takes no thickness past twice the band.
+//! An inside voxel is on the medial axis, discretely, where its Euclidean depth (distance to
+//! the solid's Hermite-QEF surface `qef::dc_mesh`) is at least that of each of its 26
+//! neighbours. Using `d_QEF` instead of raw φ eliminates union-seam false positives and
+//! removes the `2 × band` thickness cap (inside tiles within `t/2 + 2h` of leaves are split
+//! on demand and evaluated against the QEF mesh).
 
-use crate::Sdf;
+use brodo::accessor::ValueAccessor;
+use brodo::grid::Grid;
+use stampino_param::{Graph, NodeId, Requirement};
+
 use crate::error::EvalError;
+use crate::layers::{Edit, LEAF_EDGE, apply, set_tiles, to_f32};
 use crate::mesh::{step, world};
+use crate::offset::{Nearest, grown};
+use crate::settings::Settings;
+use crate::{Sdf, evaluate, qef};
 
 /// The centres, in world coordinates, of the voxels on the medial axis of walls thinner than
-/// `min_thickness`, in the order of the grid's leaves.
+/// `min_thickness`, in the order of the grid's leaves (ADR-0025, ADR-0045).
 ///
-/// Inside a union, φ is the smaller of its operands', shallower than the true depth, so a
-/// seam may be reported where the true wall is thick: the report errs towards too much.
+/// Depth is measured from the solid's Hermite-QEF surface (`qef::dc_mesh`), so union seams
+/// are not falsely reported and `min_thickness` is not capped at twice the band.
 ///
 /// # Errors
 ///
 /// [`EvalError::InvalidSetting`] if `min_thickness` is not finite and positive;
-/// [`EvalError::ThicknessPastBand`] if it is more than twice the band's half-width, past
-/// which the SDF's values are clamped; brodo's errors from reading the grid.
-pub fn thin_walls(sdf: &Sdf, min_thickness: f64) -> Result<Vec<[f64; 3]>, EvalError> {
+/// [`EvalError::OffsetOverBudget`] if splitting inside tiles to reach `min_thickness / 2`
+/// exceeds `settings.max_regions()`; those of [`evaluate`] and [`EvalError::MeshTooLarge`]; brodo's
+/// errors from reading and editing the grid.
+pub fn thin_walls(
+    graph: &Graph,
+    root: NodeId,
+    settings: &Settings,
+    min_thickness: f64,
+) -> Result<Vec<[f64; 3]>, EvalError> {
     let invalid = |requirement| EvalError::InvalidSetting { setting: "min_thickness", requirement };
     if !min_thickness.is_finite() {
-        return Err(invalid(stampino_param::Requirement::Finite));
+        return Err(invalid(Requirement::Finite));
     }
     if min_thickness <= 0.0 {
-        return Err(invalid(stampino_param::Requirement::Positive));
+        return Err(invalid(Requirement::Positive));
     }
+    let eval_settings = if settings.hermite_steps().is_some() {
+        *settings
+    } else {
+        (*settings).with_hermite(Settings::DEFAULT_HERMITE_STEPS)?
+    };
+    let sdf = evaluate(graph, root, &eval_settings)?;
     let half = 0.5 * min_thickness;
-    if half > f64::from(sdf.grid.field().background()) {
-        return Err(EvalError::ThicknessPastBand);
+    let depths = depth_grid(&sdf, settings, half)?;
+    medial_thin(&depths, &sdf.meta.transform, half)
+}
+
+/// Builds a depth grid (`> 0` inside, `0` outside, `reach` on unsplit deep tiles) from
+/// `sdf`'s Hermite-QEF surface, splitting inside tiles within `half + 2h` of leaves.
+fn depth_grid(sdf: &Sdf, settings: &Settings, half: f64) -> Result<Grid<f32>, EvalError> {
+    let hermite = sdf.hermite.as_ref().ok_or(EvalError::MeshTooLarge)?;
+    let h = settings.voxel_size();
+    let band = settings.band_width();
+    let reach = half + 2.0 * h;
+    let nearest = Nearest::new(qef::dc_mesh(hermite, h)?, LEAF_EDGE as f64 * h);
+    let mut depths = Grid::new(0.0_f32);
+    let original = &sdf.grid;
+    let mut edits = Vec::new();
+    for n in original.topology().leaf_numbers() {
+        edits.push(Edit::Activate(original.topology().leaf_origin(n)?));
     }
-    let depth = |v| sdf.grid.value_at(v).map(|value| -f64::from(value));
-    let t = sdf.grid.topology();
+    for n in original.topology().tile_numbers() {
+        edits.push(Edit::AddTile(original.topology().tile(n)?.1));
+    }
+    depths.edit(|e| apply(e, &edits))?;
+    if reach > band {
+        let splits = grown(depths.topology(), reach, h, false, settings.max_regions())?;
+        depths.edit(|e| apply(e, &splits))?;
+    }
+    let deep_tile = to_f32(reach);
+    set_tiles(&mut depths, |_, _| Ok(deep_tile))?;
+    let transform = &sdf.meta.transform;
+    depths.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
+        let mut at = ValueAccessor::new(original.topology(), original.field())?;
+        for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
+            *value = if at.get(v) < 0.0 {
+                to_f32(nearest.distance(world(transform, v.map(f64::from)), reach))
+            } else {
+                0.0
+            };
+        }
+        Ok(())
+    })?;
+    Ok(depths)
+}
+
+/// Collects leaf voxels on the discrete medial axis whose depth lies in `(0, half)`.
+fn medial_thin(
+    depths: &Grid<f32>,
+    transform: &[[f64; 4]; 3],
+    half: f64,
+) -> Result<Vec<[f64; 3]>, EvalError> {
+    let t = depths.topology();
     let mut thin = Vec::new();
     for n in t.leaf_numbers() {
         for v in t.leaf_voxels(n)? {
-            let d = depth(v)?;
+            let d = f64::from(depths.value_at(v)?);
             if d <= 0.0 || d >= half {
                 continue;
             }
             let mut deepest = true;
             for offset in NEIGHBOURS {
-                deepest &= depth(step(v, offset)?)? <= d;
+                deepest &= f64::from(depths.value_at(step(v, offset)?)?) <= d;
             }
             if deepest {
-                thin.push(world(&sdf.meta.transform, v.map(f64::from)));
+                thin.push(world(transform, v.map(f64::from)));
             }
         }
     }
