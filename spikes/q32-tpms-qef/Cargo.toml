@@ -1,0 +1,21 @@
+[workspace]
+
+[package]
+name = "q32-tpms-qef"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+brodo = "1"
+stampino = { path = "../../crates/stampino" }
+stampino-param = { path = "../../crates/stampino-param" }
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev.package.stampino]
+opt-level = 1
+
+[profile.dev.package.stampino-param]
+opt-level = 1

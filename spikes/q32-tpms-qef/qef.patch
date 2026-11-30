@@ -1,0 +1,245 @@
+diff --git a/crates/stampino/src/qef.rs b/crates/stampino/src/qef.rs
+index 0000000..1111111 100644
+--- a/crates/stampino/src/qef.rs
++++ b/crates/stampino/src/qef.rs
+@@ -33,9 +33,9 @@ const JACOBI_SWEEPS: usize = 30;
+ /// Off-diagonal stopping tolerance for Jacobi sweeps.
+ const JACOBI_TOL: f64 = 1e-15;
+ 
+-type Sample = ([f64; 3], [f64; 3]);
+-type Quad = [[i32; 3]; 4];
+-type CellSamples = BTreeMap<[i32; 3], Vec<Sample>>;
++pub(crate) type Sample = ([f64; 3], [f64; 3]);
++pub(crate) type Quad = [[i32; 3]; 4];
++pub(crate) type CellSamples = BTreeMap<[i32; 3], Vec<Sample>>;
+ 
+ /// Re-evaluates `root` of `graph` into a narrow-band Euclidean SDF via its Hermite-QEF
+ /// surface (ARCHITECTURE.md §5.1, ADR-0045).
+@@ -83,9 +83,18 @@ pub fn redistance(graph: &Graph, root: NodeId, settings: &Settings) -> Result<Sd
+ /// spacing `h` (ADR-0045).
+ pub(crate) fn dc_mesh(hermite: &Hermite, h: f64) -> Result<Mesh, EvalError> {
+     let (cell_samples, quads) = collect_crossings(hermite)?;
++    dc_mesh_from_samples(&cell_samples, &quads, h)
++}
++
++/// Builds a QEF Dual Contouring triangle mesh from pre-collected dual-cell samples and quads.
++pub(crate) fn dc_mesh_from_samples(
++    cell_samples: &CellSamples,
++    quads: &[Quad],
++    h: f64,
++) -> Result<Mesh, EvalError> {
+     let mut indices: BTreeMap<[i32; 3], u32> = BTreeMap::new();
+     let mut vertices = Vec::with_capacity(cell_samples.len());
+-    for (cell, samples) in &cell_samples {
++    for (cell, samples) in cell_samples {
+         let idx = u32::try_from(vertices.len()).map_err(|_| EvalError::MeshTooLarge)?;
+         indices.insert(*cell, idx);
+         let u = solve_qef(*cell, samples);
+@@ -96,7 +104,7 @@ pub(crate) fn dc_mesh(hermite: &Hermite, h: f64) -> Result<Mesh, EvalError> {
+         ]);
+     }
+     let mut triangles = Vec::with_capacity(quads.len().saturating_mul(2));
+-    for quad in quads {
++    for &quad in quads {
+         let [i0, i1, i2, i3] = [
+             *indices.get(&quad[0]).ok_or(EvalError::MeshTooLarge)?,
+             *indices.get(&quad[1]).ok_or(EvalError::MeshTooLarge)?,
+@@ -136,7 +144,7 @@ fn collect_crossings(hermite: &Hermite) -> Result<(CellSamples, Vec<Quad>), Eval
+ }
+ 
+ /// The four dual cells around edge `(v, axis)`, ordered counter-clockwise seen from outside.
+-fn edge_quad(v: [i32; 3], axis: usize, inside: bool) -> Result<Quad, EvalError> {
++pub(crate) fn edge_quad(v: [i32; 3], axis: usize, inside: bool) -> Result<Quad, EvalError> {
+     let x1 = v[0].checked_sub(1).ok_or(EvalError::MeshTooLarge)?;
+     let y1 = v[1].checked_sub(1).ok_or(EvalError::MeshTooLarge)?;
+     let z1 = v[2].checked_sub(1).ok_or(EvalError::MeshTooLarge)?;
+diff --git a/crates/stampino/src/tpms.rs b/crates/stampino/src/tpms.rs
+index 0000000..1111111 100644
+--- a/crates/stampino/src/tpms.rs
++++ b/crates/stampino/src/tpms.rs
+@@ -15,29 +15,26 @@
+ 
+ use std::f64::consts::TAU;
+ 
+-use brodo::grid::Grid;
+ use brodo::topology::Topology;
+ use brodo::tree::Coord;
+ use stampino_param::{NodeId, TpmsKind};
+ 
++use std::collections::BTreeMap;
++
+ use crate::Face;
+ use crate::csg;
+ use crate::error::EvalError;
+ use crate::foot;
+-use crate::layers::{self, Edit, LEAF_EDGE, Layers, Tag, apply, region_origin, sampled, to_f32};
+-use crate::mesh::grid_mesh;
++use crate::layers::{self, Edit, LEAF_EDGE, Layers, Tag, region_origin, sampled, to_f32};
++use crate::mesh::Mesh;
+ use crate::offset::Nearest;
++use crate::qef::{self, CellSamples, Quad};
+ use crate::raster::Bounds;
+ use crate::scalar::{self, Dual, Probe};
+ use crate::settings::Settings;
+ use crate::transform::Rotation;
+-use crate::vector::{SQRT_3, sub, unit};
++use crate::vector::{sub, unit};
+ 
+-/// √3, by which g is scaled below f's change: the largest |∇f|/k sampled over a period on
+-/// all three surfaces (`spikes/q10-tpms`), a bound on Schwarz P alone. It sets no region's
+-/// class, so it need not be one.
+-const SCALE: f64 = SQRT_3;
+-
+ /// A sheet's parameters, as its graph's values came to.
+ #[derive(Clone, Copy)]
+ pub(crate) struct Sheet {
+@@ -121,8 +116,7 @@ pub(crate) fn cut(
+         return Ok((body, None));
+     };
+     let (band, rotation) = (settings.band_width(), Rotation::about_z(angle));
+-    let g = mid_surface(node, &origins, sheet, rotation, settings)?;
+-    let mesh = grid_mesh(&g, &settings.voxel_to_world())?;
++    let mesh = mid_surface_qef(node, &origins, sheet, rotation, settings)?;
+     let reach = band + 0.5 * sheet.thickness;
+     // Cubes of half the reach, which set the search's speed and no value: of eight voxels,
+     // two, one, the reach and half of it, the fastest across five sheets (ADR-0033).
+@@ -205,16 +199,16 @@ fn regions_of(t: &Topology) -> Result<Option<Vec<Coord>>, EvalError> {
+     Ok(if origins.is_empty() { None } else { Some(origins) })
+ }
+ 
+-/// g turned by `rotation`, rasterized with a leaf at every leaf-sized region of the box of
+-/// `origins`' regions grown by the sheet's margin, a grid to mesh.
+-fn mid_surface(
++/// Hermite-QEF mesh of the mid-surface f = 0 over the box of `origins`' regions grown by
++/// the sheet's margin (Q32 spike).
++fn mid_surface_qef(
+     node: NodeId,
+     origins: &[Coord],
+     sheet: Sheet,
+     rotation: Rotation,
+     settings: &Settings,
+-) -> Result<Grid<f32>, EvalError> {
+-    let (h, band) = (settings.voxel_size(), settings.band_width());
++) -> Result<Mesh, EvalError> {
++    let h = settings.voxel_size();
+     let steps = (sheet.margin(settings) / (LEAF_EDGE as f64 * h)).ceil();
+     #[expect(clippy::cast_possible_truncation, reason = "a margin of a few leaves")]
+     let grow = steps as i64 * LEAF_EDGE;
+@@ -225,29 +218,99 @@ fn mid_surface(
+             hi[axis] = hi[axis].max(i64::from(o[axis]) + grow);
+         }
+     }
+-    // Each origin is a leaf's, and so is `grow`: the regions are those of leaf-sized steps.
+     let [lo, hi] = [lo, hi].map(|c| c.map(|c| c.div_euclid(LEAF_EDGE)));
+-    let mut edits = Vec::new();
+-    for z in lo[2]..=hi[2] {
+-        for y in lo[1]..=hi[1] {
+-            for x in lo[0]..=hi[0] {
+-                let o = [x, y, z].map(|r| r * LEAF_EDGE);
+-                let origin = region_origin(o).ok_or(EvalError::OutOfRange { node })?;
+-                edits.push(Edit::Activate(origin));
++    let lo_c_i64 = lo.map(|r| r * LEAF_EDGE);
++    let hi_c_i64 = hi.map(|r| (r + 1) * LEAF_EDGE);
++    let _ = region_origin(lo_c_i64).ok_or(EvalError::OutOfRange { node })?;
++    let _ = region_origin(hi_c_i64).ok_or(EvalError::OutOfRange { node })?;
++    let lo_c = [
++        i32::try_from(lo_c_i64[0]).map_err(|_| EvalError::OutOfRange { node })?,
++        i32::try_from(lo_c_i64[1]).map_err(|_| EvalError::OutOfRange { node })?,
++        i32::try_from(lo_c_i64[2]).map_err(|_| EvalError::OutOfRange { node })?,
++    ];
++    let hi_c = [
++        i32::try_from(hi_c_i64[0]).map_err(|_| EvalError::OutOfRange { node })?,
++        i32::try_from(hi_c_i64[1]).map_err(|_| EvalError::OutOfRange { node })?,
++        i32::try_from(hi_c_i64[2]).map_err(|_| EvalError::OutOfRange { node })?,
++    ];
++    let nx = usize::try_from(hi_c_i64[0] - lo_c_i64[0] + 1).map_err(|_| EvalError::OutOfRange { node })?;
++    let ny = usize::try_from(hi_c_i64[1] - lo_c_i64[1] + 1).map_err(|_| EvalError::OutOfRange { node })?;
++    let nz = usize::try_from(hi_c_i64[2] - lo_c_i64[2] + 1).map_err(|_| EvalError::OutOfRange { node })?;
++    let total = nx.checked_mul(ny).and_then(|n| n.checked_mul(nz)).ok_or(EvalError::MeshTooLarge)?;
++    let mut vals = Vec::with_capacity(total);
++    for iz in 0..nz {
++        let z = f64::from(lo_c[2] + iz as i32) * h;
++        for iy in 0..ny {
++            let y = f64::from(lo_c[1] + iy as i32) * h;
++            for ix in 0..nx {
++                let x = f64::from(lo_c[0] + ix as i32) * h;
++                vals.push(sheet.field(rotation.invert([x, y, z])));
+             }
+         }
+     }
+-    let mut grid = Grid::new(to_f32(band));
+-    grid.edit(|e| apply(e, &edits))?;
+-    let k = TAU / sheet.period;
+-    grid.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
+-        for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
+-            let g = sheet.field(rotation.invert(settings.centre(v))) / (k * SCALE);
+-            *value = sampled(g, band)?;
++    let idx = |ix: usize, iy: usize, iz: usize| (iz * ny + iy) * nx + ix;
++    let mut cell_samples: CellSamples = BTreeMap::new();
++    let mut quads: Vec<Quad> = Vec::new();
++    for iz in 0..nz {
++        let vz = lo_c[2] + iz as i32;
++        for iy in 0..ny {
++            let vy = lo_c[1] + iy as i32;
++            for ix in 0..nx {
++                let vx = lo_c[0] + ix as i32;
++                let v = [vx, vy, vz];
++                let f0 = vals[idx(ix, iy, iz)];
++                let in0 = f0 < 0.0;
++                let neighbors = [
++                    (0usize, ix + 1 < nx, if ix + 1 < nx { idx(ix + 1, iy, iz) } else { 0 }),
++                    (1usize, iy + 1 < ny, if iy + 1 < ny { idx(ix, iy + 1, iz) } else { 0 }),
++                    (2usize, iz + 1 < nz, if iz + 1 < nz { idx(ix, iy, iz + 1) } else { 0 }),
++                ];
++                for (axis, has_next, next_i) in neighbors {
++                    if !has_next {
++                        continue;
++                    }
++                    let f1 = vals[next_i];
++                    if in0 == (f1 < 0.0) {
++                        continue;
++                    }
++                    let mut lo_t = 0.0_f64;
++                    let mut hi_t = 1.0_f64;
++                    let mut p = [f64::from(vx) * h, f64::from(vy) * h, f64::from(vz) * h];
++                    let base = p[axis];
++                    for _ in 0..Settings::DEFAULT_HERMITE_STEPS {
++                        let mid = 0.5 * (lo_t + hi_t);
++                        let m32 = mid as f32;
++                        if (hi_t - lo_t) <= f64::from(m32.next_up() - m32) {
++                            break;
++                        }
++                        p[axis] = base + mid * h;
++                        let fm = sheet.field(rotation.invert(p));
++                        if (fm < 0.0) == in0 {
++                            lo_t = mid;
++                        } else {
++                            hi_t = mid;
++                        }
++                    }
++                    let t = 0.5 * (lo_t + hi_t);
++                    p[axis] = base + t * h;
++                    let g = rotation.apply(sheet.gradient(rotation.invert(p)));
++                    let mut n = unit(g);
++                    if !n[0].is_finite() {
++                        n = [0.0; 3];
++                        n[axis] = if in0 { 1.0 } else { -1.0 };
++                    }
++                    let mut pos = [f64::from(vx), f64::from(vy), f64::from(vz)];
++                    pos[axis] += t;
++                    let quad = qef::edge_quad(v, axis, in0)?;
++                    for cell in quad {
++                        cell_samples.entry(cell).or_default().push((pos, n));
++                    }
++                    quads.push(quad);
++                }
++            }
+         }
+-        Ok(())
+-    })?;
+-    Ok(grid)
++    }
++    qef::dc_mesh_from_samples(&cell_samples, &quads, h)
+ }
+ 
+ /// The box of g's leaves for a solid within `body`, the turned box of the shapes it
