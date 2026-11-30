@@ -1,0 +1,414 @@
+## run.sh 17e7613 2026-11-30
+     Locking 1 package to latest Rust 1.98.1 compatible version
+      Adding memmap2 v0.9.12
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling crossbeam-utils v0.8.23
+   Compiling typenum v1.20.1
+   Compiling crossbeam-epoch v0.9.21
+   Compiling serde_core v1.0.229
+   Compiling crossbeam-deque v0.8.8
+   Compiling zmij v1.0.23
+   Compiling rayon-core v1.13.0
+   Compiling thiserror v2.0.21
+   Compiling zerocopy v0.8.63
+   Compiling hybrid-array v0.4.15
+   Compiling serde_json v1.0.151
+   Compiling const-oid v0.10.2
+   Compiling serde v1.0.229
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling syn v3.0.9
+   Compiling syn v2.0.119
+   Compiling either v1.19.0
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.18
+   Compiling cfg-if v1.0.5
+   Compiling digest v0.11.3
+   Compiling cpufeatures v0.3.1
+   Compiling memmap2 v0.9.12
+   Compiling sha2 v0.11.0
+   Compiling rayon v1.12.0
+   Compiling thiserror-impl v2.0.21
+   Compiling serde_derive v1.0.229
+   Compiling zerocopy-derive v0.8.63
+   Compiling stampino-param v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16b-dc-repair.8CJbJe/crates/stampino-param)
+   Compiling brodo v1.4.0
+   Compiling stampino v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16b-dc-repair.8CJbJe/crates/stampino)
+warning: missing documentation for a struct field
+   --> /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16b-dc-repair.8CJbJe/crates/stampino/src/qef.rs:114:5
+    |
+114 |     pub mass: Vec<[f64; 3]>,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: requested on the command line with `-W missing-docs`
+
+warning: missing documentation for a struct field
+   --> /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16b-dc-repair.8CJbJe/crates/stampino/src/qef.rs:115:5
+    |
+115 |     pub clamped: Vec<[f64; 3]>,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+   --> /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16b-dc-repair.8CJbJe/crates/stampino/src/qef.rs:116:5
+    |
+116 |     pub relaxed: Vec<[f64; 3]>,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+   --> /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16b-dc-repair.8CJbJe/crates/stampino/src/qef.rs:117:5
+    |
+117 |     pub inset: Vec<[f64; 3]>,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: missing documentation for a struct field
+   --> /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16b-dc-repair.8CJbJe/crates/stampino/src/qef.rs:118:5
+    |
+118 |     pub quads: Vec<[u32; 4]>,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `stampino` (lib) generated 5 warnings
+   Compiling q16b-dc-repair v0.0.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16b-dc-repair.8CJbJe/spikes/q16b-dc-repair)
+    Finished `release` profile [optimized] target(s) in 9.36s
+## Group 1: M1, M3 and M4 parts
+g1 m1_impeller mass_point h=1.00 degen=0 boundary=0 nm_e=72 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=2.004890e4 ms=0.059
+g1 m1_impeller qef_clamped h=1.00 degen=20 boundary=0 nm_e=72 flipped=0 si_total=1189 si_d=775 si_v=107 si_e=307 iters=0 moved=0 moved_pct=0.00 vol=2.040778e4 ms=0.061
+g1 m1_impeller qef_relaxed h=1.00 degen=4 boundary=0 nm_e=72 flipped=0 si_total=1594 si_d=995 si_v=402 si_e=197 iters=0 moved=0 moved_pct=0.00 vol=2.040822e4 ms=0.060
+g1 m1_impeller diag h=1.00 degen=4 boundary=0 nm_e=72 flipped=0 si_total=1214 si_d=802 si_v=283 si_e=129 iters=0 moved=0 moved_pct=0.00 vol=2.040744e4 ms=0.146
+g1 m1_impeller inset h=1.00 degen=0 boundary=0 nm_e=72 flipped=0 si_total=87 si_d=27 si_v=28 si_e=32 iters=0 moved=0 moved_pct=0.00 vol=2.041038e4 ms=0.060
+g1 m1_impeller local_relax_clamped h=1.00 degen=0 boundary=0 nm_e=72 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=2 moved=1511 moved_pct=8.81 vol=2.039892e4 ms=88.251
+g1 m1_impeller local_relax_relaxed h=1.00 degen=0 boundary=0 nm_e=72 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=2 moved=1831 moved_pct=10.67 vol=2.040015e4 ms=88.365
+g1 m1_impeller diag_local_relax h=1.00 degen=0 boundary=0 nm_e=72 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=1 moved=1541 moved_pct=8.98 vol=2.040013e4 ms=63.161
+g1 m1_volute mass_point h=1.00 degen=0 boundary=0 nm_e=8 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=3.987131e4 ms=0.185
+g1 m1_volute qef_clamped h=1.00 degen=4 boundary=0 nm_e=8 flipped=0 si_total=2724 si_d=1398 si_v=918 si_e=408 iters=0 moved=0 moved_pct=0.00 vol=4.018611e4 ms=0.149
+g1 m1_volute qef_relaxed h=1.00 degen=0 boundary=0 nm_e=8 flipped=0 si_total=4820 si_d=2658 si_v=2001 si_e=161 iters=0 moved=0 moved_pct=0.00 vol=4.020069e4 ms=0.156
+g1 m1_volute diag h=1.00 degen=0 boundary=0 nm_e=8 flipped=0 si_total=1587 si_d=1120 si_v=398 si_e=69 iters=0 moved=0 moved_pct=0.00 vol=4.019902e4 ms=0.525
+g1 m1_volute inset h=1.00 degen=0 boundary=0 nm_e=8 flipped=0 si_total=1594 si_d=761 si_v=748 si_e=85 iters=0 moved=0 moved_pct=0.00 vol=4.018592e4 ms=0.155
+g1 m1_volute local_relax_clamped h=1.00 degen=0 boundary=0 nm_e=8 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=3 moved=3208 moved_pct=7.82 vol=4.017689e4 ms=258.219
+g1 m1_volute local_relax_relaxed h=1.00 degen=0 boundary=0 nm_e=8 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=3 moved=5447 moved_pct=13.28 vol=4.015920e4 ms=253.119
+g1 m1_volute diag_local_relax h=1.00 degen=0 boundary=0 nm_e=8 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=2 moved=1682 moved_pct=4.10 vol=4.019680e4 ms=185.344
+g1 m3_bracket mass_point h=0.50 degen=0 boundary=0 nm_e=6 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=2.480889e4 ms=0.147
+g1 m3_bracket qef_clamped h=0.50 degen=9 boundary=0 nm_e=6 flipped=0 si_total=70 si_d=37 si_v=20 si_e=13 iters=0 moved=0 moved_pct=0.00 vol=2.489481e4 ms=0.138
+g1 m3_bracket qef_relaxed h=0.50 degen=5 boundary=0 nm_e=6 flipped=0 si_total=86 si_d=39 si_v=30 si_e=17 iters=0 moved=0 moved_pct=0.00 vol=2.489489e4 ms=0.139
+g1 m3_bracket diag h=0.50 degen=4 boundary=0 nm_e=6 flipped=0 si_total=47 si_d=32 si_v=6 si_e=9 iters=0 moved=0 moved_pct=0.00 vol=2.489576e4 ms=0.400
+g1 m3_bracket inset h=0.50 degen=0 boundary=0 nm_e=6 flipped=0 si_total=54 si_d=13 si_v=28 si_e=13 iters=0 moved=0 moved_pct=0.00 vol=2.489447e4 ms=0.139
+g1 m3_bracket local_relax_clamped h=0.50 degen=0 boundary=0 nm_e=6 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=1 moved=138 moved_pct=0.33 vol=2.489467e4 ms=170.152
+g1 m3_bracket local_relax_relaxed h=0.50 degen=0 boundary=0 nm_e=6 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=1 moved=158 moved_pct=0.38 vol=2.489476e4 ms=170.930
+g1 m3_bracket diag_local_relax h=0.50 degen=0 boundary=0 nm_e=6 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=1 moved=71 moved_pct=0.17 vol=2.489549e4 ms=150.119
+g1 m4_housing mass_point h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=1.007332e4 ms=0.143
+g1 m4_housing qef_clamped h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=32 si_d=8 si_v=16 si_e=8 iters=0 moved=0 moved_pct=0.00 vol=1.015301e4 ms=0.146
+g1 m4_housing qef_relaxed h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=32 si_d=8 si_v=16 si_e=8 iters=0 moved=0 moved_pct=0.00 vol=1.015302e4 ms=0.134
+g1 m4_housing diag h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=1.015293e4 ms=0.298
+g1 m4_housing inset h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=24 si_d=0 si_v=16 si_e=8 iters=0 moved=0 moved_pct=0.00 vol=1.010952e4 ms=0.132
+g1 m4_housing local_relax_clamped h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=1 moved=88 moved_pct=0.22 vol=1.015305e4 ms=173.674
+g1 m4_housing local_relax_relaxed h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=1 moved=88 moved_pct=0.22 vol=1.015307e4 ms=174.177
+g1 m4_housing diag_local_relax h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=1.015293e4 ms=85.554
+## Group 2: Sharp-edge and corner accuracy (h=0.50)
+g2 box_off mass_point h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=9.927344e2 ms=0.008
+g2 box_off qef_clamped h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=1.000000e3 ms=0.009
+g2 box_off qef_relaxed h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=1.000000e3 ms=0.009
+g2 box_off diag h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=1.000000e3 ms=0.016
+g2 box_off inset h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=1.000000e3 ms=0.009
+g2 box_off local_relax_clamped h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=1.000000e3 ms=2.897
+g2 box_off local_relax_relaxed h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=1.000000e3 ms=2.780
+g2 box_off diag_local_relax h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=1.000000e3 ms=2.948
+g2_err box_off mass_point max_surf=1.933333e-1 max_edge=2.790161e-1 max_corner=4.158525e-1
+g2_err box_off qef_clamped max_surf=3.421950e-8 max_edge=3.388565e-8 max_corner=3.421950e-8
+g2_err box_off qef_relaxed max_surf=3.421950e-8 max_edge=3.388565e-8 max_corner=3.421950e-8
+g2_err box_off diag max_surf=3.421950e-8 max_edge=3.388565e-8 max_corner=3.421950e-8
+g2_err box_off inset max_surf=3.421950e-8 max_edge=3.388565e-8 max_corner=3.421950e-8
+g2_err box_off local_relax_clamped max_surf=3.421950e-8 max_edge=3.388565e-8 max_corner=3.421950e-8
+g2_err box_off local_relax_relaxed max_surf=3.421950e-8 max_edge=3.388565e-8 max_corner=3.421950e-8
+g2_err box_off diag_local_relax max_surf=3.421950e-8 max_edge=3.388565e-8 max_corner=3.421950e-8
+g2 box_rot mass_point h=0.50 degen=0 boundary=0 nm_e=1 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=9.921996e2 ms=0.011
+g2 box_rot qef_clamped h=0.50 degen=0 boundary=0 nm_e=1 flipped=0 si_total=20 si_d=6 si_v=14 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=9.997683e2 ms=0.012
+g2 box_rot qef_relaxed h=0.50 degen=0 boundary=0 nm_e=1 flipped=0 si_total=54 si_d=17 si_v=32 si_e=5 iters=0 moved=0 moved_pct=0.00 vol=1.000000e3 ms=0.011
+g2 box_rot diag h=0.50 degen=0 boundary=0 nm_e=1 flipped=0 si_total=6 si_d=1 si_v=2 si_e=3 iters=0 moved=0 moved_pct=0.00 vol=1.000000e3 ms=0.044
+g2 box_rot inset h=0.50 degen=0 boundary=0 nm_e=1 flipped=0 si_total=6 si_d=0 si_v=6 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=9.997491e2 ms=0.011
+g2 box_rot local_relax_clamped h=0.50 degen=0 boundary=0 nm_e=1 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=1 moved=41 moved_pct=1.29 vol=9.995517e2 ms=7.842
+g2 box_rot local_relax_relaxed h=0.50 degen=0 boundary=0 nm_e=1 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=1 moved=98 moved_pct=3.09 vol=9.995575e2 ms=7.782
+g2 box_rot diag_local_relax h=0.50 degen=0 boundary=0 nm_e=1 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=1 moved=8 moved_pct=0.25 vol=9.999820e2 ms=7.523
+g2_err box_rot mass_point max_surf=2.045346e-1 max_edge=3.431166e-1 max_corner=4.774459e-1
+g2_err box_rot qef_clamped max_surf=3.542111e-2 max_edge=1.138851e-1 max_corner=7.528745e-2
+g2_err box_rot qef_relaxed max_surf=2.774144e-8 max_edge=2.258790e-8 max_corner=2.139628e-8
+g2_err box_rot diag max_surf=2.774144e-8 max_edge=2.258790e-8 max_corner=2.139628e-8
+g2_err box_rot inset max_surf=3.743490e-2 max_edge=1.172954e-1 max_corner=8.028745e-2
+g2_err box_rot local_relax_clamped max_surf=8.747728e-2 max_edge=1.194903e-1 max_corner=7.528745e-2
+g2_err box_rot local_relax_relaxed max_surf=9.305372e-2 max_edge=1.307914e-1 max_corner=2.139628e-8
+g2_err box_rot diag_local_relax max_surf=5.730221e-2 max_edge=1.064213e-1 max_corner=2.139628e-8
+g2 cyl_off mass_point h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=8.205231e2 ms=0.008
+g2 cyl_off qef_clamped h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=8.273264e2 ms=0.009
+g2 cyl_off qef_relaxed h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=8.273559e2 ms=0.008
+g2 cyl_off diag h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=8.273598e2 ms=0.018
+g2 cyl_off inset h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=8.273203e2 ms=0.008
+g2 cyl_off local_relax_clamped h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=8.273264e2 ms=3.228
+g2 cyl_off local_relax_relaxed h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=8.273559e2 ms=3.187
+g2 cyl_off diag_local_relax h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=8.273598e2 ms=3.087
+g2_err cyl_off mass_point max_surf=1.640000e-1 max_edge=2.977123e-1
+g2_err cyl_off qef_clamped max_surf=9.301360e-3 max_edge=1.983797e-2
+g2_err cyl_off qef_relaxed max_surf=9.301360e-3 max_edge=1.536635e-3
+g2_err cyl_off diag max_surf=9.301360e-3 max_edge=1.536628e-3
+g2_err cyl_off inset max_surf=9.301360e-3 max_edge=2.383900e-2
+g2_err cyl_off local_relax_clamped max_surf=9.301360e-3 max_edge=1.983797e-2
+g2_err cyl_off local_relax_relaxed max_surf=9.301360e-3 max_edge=1.536635e-3
+g2_err cyl_off diag_local_relax max_surf=9.301360e-3 max_edge=1.536628e-3
+## Group 3: Thin-wall and saddle stress cases (h=0.50)
+g3 tpms_gyroid mass_point h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=2.892386e2 ms=0.014
+g3 tpms_gyroid qef_clamped h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=3.032224e2 ms=0.015
+g3 tpms_gyroid qef_relaxed h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=4 si_d=2 si_v=1 si_e=1 iters=0 moved=0 moved_pct=0.00 vol=3.033550e2 ms=0.015
+g3 tpms_gyroid diag h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=4 si_d=2 si_v=1 si_e=1 iters=0 moved=0 moved_pct=0.00 vol=3.030292e2 ms=0.065
+g3 tpms_gyroid inset h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=3.032428e2 ms=0.015
+g3 tpms_gyroid local_relax_clamped h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=3.032224e2 ms=5.951
+g3 tpms_gyroid local_relax_relaxed h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=1 moved=7 moved_pct=0.17 vol=3.032771e2 ms=12.480
+g3 tpms_gyroid diag_local_relax h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=1 moved=7 moved_pct=0.17 vol=3.029454e2 ms=10.728
+g3 shell_thin06 mass_point h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=3.166822e2 ms=0.015
+g3 shell_thin06 qef_clamped h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=3.185280e2 ms=0.015
+g3 shell_thin06 qef_relaxed h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=3.185280e2 ms=0.015
+g3 shell_thin06 diag h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=3.185280e2 ms=0.038
+g3 shell_thin06 inset h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=3.185280e2 ms=0.015
+g3 shell_thin06 local_relax_clamped h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=3.185280e2 ms=5.631
+g3 shell_thin06 local_relax_relaxed h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=3.185280e2 ms=5.414
+g3 shell_thin06 diag_local_relax h=0.50 degen=0 boundary=0 nm_e=0 flipped=0 si_total=0 si_d=0 si_v=0 si_e=0 iters=0 moved=0 moved_pct=0.00 vol=3.185280e2 ms=5.416
+## Group 4: full pipeline timings (timed.py)
+time_done m1_impeller qef_relaxed tris=34448 stl_bytes=1722484
+        9.24 real        82.37 user         0.35 sys
+            20430848  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1438  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               97320  involuntary context switches
+        621777493325  instructions retired
+        289463535738  cycles elapsed
+            18694600  peak memory footprint
+timed: load at the start 2.07 2.13 2.08, at the end 2.79 2.29 2.13
+time_done m1_impeller local_relax_relaxed tris=34448 stl_bytes=1722484
+        9.37 real        82.60 user         0.34 sys
+            39714816  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2611  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               92664  involuntary context switches
+        623259110247  instructions retired
+        290484787362  cycles elapsed
+            37978568  peak memory footprint
+timed: load at the start 1.84 2.17 2.10, at the end 2.66 2.33 2.16
+time_done m1_impeller diag_local_relax tris=34448 stl_bytes=1722484
+        9.28 real        82.43 user         0.35 sys
+            39714816  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2608  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               99019  involuntary context switches
+        622711211260  instructions retired
+        289848495183  cycles elapsed
+            37978568  peak memory footprint
+timed: load at the start 2.38 2.34 2.17, at the end 4.00 2.69 2.30
+time_done m1_volute qef_relaxed tris=82036 stl_bytes=4101884
+        0.18 real         1.12 user         0.01 sys
+            44187648  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2920  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1996  involuntary context switches
+         13882229646  instructions retired
+          3847215319  cycles elapsed
+            42467808  peak memory footprint
+timed: load at the start 2.35 2.53 2.31, at the end 2.35 2.53 2.31
+time_done m1_volute local_relax_relaxed tris=82036 stl_bytes=4101884
+        0.41 real         1.29 user         0.02 sys
+            79757312  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                7389  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1959  involuntary context switches
+         17814217167  instructions retired
+          4914809368  cycles elapsed
+            78004728  peak memory footprint
+timed: load at the start 2.35 2.53 2.31, at the end 2.35 2.53 2.31
+time_done m1_volute diag_local_relax tris=82036 stl_bytes=4101884
+        0.35 real         1.24 user         0.02 sys
+            79790080  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                7400  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2443  involuntary context switches
+         16689762855  instructions retired
+          4667005648  cycles elapsed
+            78021112  peak memory footprint
+timed: load at the start 2.35 2.53 2.31, at the end 2.35 2.53 2.31
+time_done m3_bracket qef_relaxed tris=84028 stl_bytes=4201484
+        0.20 real         0.96 user         0.28 sys
+            44023808  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                3159  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               27049  involuntary context switches
+         14547997073  instructions retired
+          4471920238  cycles elapsed
+            40288736  peak memory footprint
+timed: load at the start 2.35 2.53 2.31, at the end 2.35 2.53 2.31
+time_done m3_bracket local_relax_relaxed tris=84028 stl_bytes=4201484
+        0.38 real         1.14 user         0.34 sys
+            85245952  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                5694  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               33142  involuntary context switches
+         17276568650  instructions retired
+          5485682286  cycles elapsed
+            66093560  peak memory footprint
+timed: load at the start 2.35 2.53 2.31, at the end 2.32 2.52 2.31
+time_done m3_bracket diag_local_relax tris=84028 stl_bytes=4201484
+        0.34 real         1.11 user         0.29 sys
+            85245952  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                5681  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               28591  involuntary context switches
+         17161893034  instructions retired
+          5175607451  cycles elapsed
+            66044384  peak memory footprint
+timed: load at the start 2.32 2.52 2.31, at the end 2.32 2.52 2.31
+time_done m4_housing qef_relaxed tris=80320 stl_bytes=4016084
+        2.27 real        19.53 user         0.10 sys
+            44564480  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2993  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               24498  involuntary context switches
+        391211734019  instructions retired
+         68753445388  cycles elapsed
+            42877408  peak memory footprint
+timed: load at the start 2.32 2.52 2.31, at the end 2.32 2.52 2.31
+time_done m4_housing local_relax_relaxed tris=80320 stl_bytes=4016084
+        2.43 real        19.70 user         0.13 sys
+            83771392  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                7663  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               31144  involuntary context switches
+        394003921863  instructions retired
+         69575458154  cycles elapsed
+            82018784  peak memory footprint
+timed: load at the start 2.32 2.52 2.31, at the end 2.38 2.53 2.31
+time_done m4_housing diag_local_relax tris=80320 stl_bytes=4016084
+        2.34 real        19.67 user         0.11 sys
+            83574784  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                5622  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               27980  involuntary context switches
+        392625707524  instructions retired
+         69350955297  cycles elapsed
+            81936888  peak memory footprint
+timed: load at the start 2.38 2.53 2.31, at the end 2.38 2.53 2.31

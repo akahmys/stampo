@@ -1,0 +1,120 @@
+diff --git a/crates/stampino/src/lib.rs b/crates/stampino/src/lib.rs
+index 0000000..1111111 100644
+--- a/crates/stampino/src/lib.rs
++++ b/crates/stampino/src/lib.rs
+@@ -64,6 +64,6 @@ pub use mesh::{Mesh, surface_nets};
+ pub use named::{FaceNames, NamedMesh, faces_at, named_mesh};
+ pub use point::MAX_PATH;
+-pub use qef::redistance;
++pub use qef::{DcParts, dc_parts, redistance};
+ pub use scalar::Scalar;
+ pub use settings::Settings;
+ pub use source::{Source, Sourced, evaluate_with_sources};
+diff --git a/crates/stampino/src/qef.rs b/crates/stampino/src/qef.rs
+index 0000000..1111111 100644
+--- a/crates/stampino/src/qef.rs
++++ b/crates/stampino/src/qef.rs
+@@ -82,6 +82,76 @@ pub fn redistance(graph: &Graph, root: NodeId, settings: &Settings) -> Result<Sd
+ /// Builds a sharp-feature-preserving Dual Contouring triangle mesh from `hermite` at voxel
+ /// spacing `h` (ADR-0045).
+ pub(crate) fn dc_mesh(hermite: &Hermite, h: f64) -> Result<Mesh, EvalError> {
++    let (cell_samples, quads) = collect_crossings(hermite)?;
++    let mut indices: BTreeMap<[i32; 3], u32> = BTreeMap::new();
++    let mut vertices = Vec::with_capacity(cell_samples.len());
++    for (cell, samples) in &cell_samples {
++        let idx = u32::try_from(vertices.len()).map_err(|_| EvalError::MeshTooLarge)?;
++        indices.insert(*cell, idx);
++        let u = solve_qef(*cell, samples);
++        vertices.push([
++            (f64::from(cell[0]) + u[0]) * h,
++            (f64::from(cell[1]) + u[1]) * h,
++            (f64::from(cell[2]) + u[2]) * h,
++        ]);
++    }
++    let mut triangles = Vec::with_capacity(quads.len().saturating_mul(2));
++    for quad in quads {
++        let [i0, i1, i2, i3] = [
++            *indices.get(&quad[0]).ok_or(EvalError::MeshTooLarge)?,
++            *indices.get(&quad[1]).ok_or(EvalError::MeshTooLarge)?,
++            *indices.get(&quad[2]).ok_or(EvalError::MeshTooLarge)?,
++            *indices.get(&quad[3]).ok_or(EvalError::MeshTooLarge)?,
++        ];
++        triangles.push([i0, i1, i2]);
++        triangles.push([i0, i2, i3]);
++    }
++    Ok(Mesh { vertices, triangles })
++}
++
++/// Spike-exposed QEF Dual Contouring candidate vertex sets and quad topology.
++pub struct DcParts {
++    pub mass: Vec<[f64; 3]>,
++    pub clamped: Vec<[f64; 3]>,
++    pub relaxed: Vec<[f64; 3]>,
++    pub inset: Vec<[f64; 3]>,
++    pub quads: Vec<[u32; 4]>,
++}
++
++/// Extracts candidate QEF vertices and quad topology from `sdf.hermite` for Q16b.
++pub fn dc_parts(sdf: &Sdf) -> Result<DcParts, EvalError> {
++    let hermite = sdf.hermite.as_ref().ok_or(EvalError::NoHermite)?;
++    let h = sdf.meta.transform[0][0];
++    let (cell_samples, raw_quads) = collect_crossings(hermite)?;
++    let mut indices: BTreeMap<[i32; 3], u32> = BTreeMap::new();
++    let n = cell_samples.len();
++    let (mut mass, mut clamped, mut relaxed, mut inset) =
++        (Vec::with_capacity(n), Vec::with_capacity(n), Vec::with_capacity(n), Vec::with_capacity(n));
++    for (cell, samples) in &cell_samples {
++        let idx = u32::try_from(mass.len()).map_err(|_| EvalError::MeshTooLarge)?;
++        indices.insert(*cell, idx);
++        let c0 = [f64::from(cell[0]), f64::from(cell[1]), f64::from(cell[2])];
++        let (m, u_raw, u_rel) = solve_qef_all(*cell, samples);
++        let to_w = |u: [f64; 3]| [(c0[0] + u[0]) * h, (c0[1] + u[1]) * h, (c0[2] + u[2]) * h];
++        mass.push(to_w(m));
++        clamped.push(to_w(u_raw.map(|v| v.clamp(0.0, 1.0))));
++        relaxed.push(to_w(u_rel));
++        inset.push(to_w(u_raw.map(|v| v.clamp(0.01, 0.99))));
++    }
++    let mut quads = Vec::with_capacity(raw_quads.len());
++    for q in raw_quads {
++        quads.push([
++            *indices.get(&q[0]).ok_or(EvalError::MeshTooLarge)?,
++            *indices.get(&q[1]).ok_or(EvalError::MeshTooLarge)?,
++            *indices.get(&q[2]).ok_or(EvalError::MeshTooLarge)?,
++            *indices.get(&q[3]).ok_or(EvalError::MeshTooLarge)?,
++        ]);
++    }
++    Ok(DcParts { mass, clamped, relaxed, inset, quads })
++}
++
++#[allow(dead_code)]
++fn dc_mesh_unused_placeholder(hermite: &Hermite, h: f64) -> Result<Mesh, EvalError> {
+     let (cell_samples, quads) = collect_crossings(hermite)?;
+     let mut indices: BTreeMap<[i32; 3], u32> = BTreeMap::new();
+     let mut vertices = Vec::with_capacity(cell_samples.len());
+@@ -152,7 +222,11 @@ fn edge_quad(v: [i32; 3], axis: usize, inside: bool) -> Result<Quad, EvalError>
+ }
+ 
+ /// Solves the 3×3 QEF for `cell` in unit-cell coordinates `[0, 1]³`.
+ fn solve_qef(cell: [i32; 3], samples: &[Sample]) -> [f64; 3] {
++    solve_qef_all(cell, samples).2
++}
++
++fn solve_qef_all(cell: [i32; 3], samples: &[Sample]) -> ([f64; 3], [f64; 3], [f64; 3]) {
+     let c0 = [f64::from(cell[0]), f64::from(cell[1]), f64::from(cell[2])];
+     let mass = mass_point(c0, samples);
+     let (a_mat, b_vec) = normal_equations(c0, mass, samples);
+@@ -174,11 +248,12 @@ fn solve_qef(cell: [i32; 3], samples: &[Sample]) -> [f64; 3] {
+     let u = [mass[0] + x[0], mass[1] + x[1], mass[2] + x[2]];
+     let lo = -RELAXED_LIMIT;
+     let hi = 1.0 + RELAXED_LIMIT;
+-    if u.iter().all(|&v| (lo..=hi).contains(&v)) && rms_residual(c0, u, samples) <= RELAXED_RMS {
++    let rel = if u.iter().all(|&v| (lo..=hi).contains(&v)) && rms_residual(c0, u, samples) <= RELAXED_RMS {
+         u
+     } else {
+         u.map(|v| v.clamp(0.0, 1.0))
+-    }
++    };
++    (mass, u, rel)
+ }
+ 
+ /// The mean of `samples`' positions in local cell coordinates relative to `c0`.
