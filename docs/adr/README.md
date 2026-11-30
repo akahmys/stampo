@@ -80,3 +80,4 @@ A record is `Proposed` until the human accepts it.
 | [0047](0047-a-solid-s-mass-properties-are-weighted-by-phi-and-state-their-error-by-the-voxel.md) | A solid's mass properties are weighted by φ, and state their error by the voxel |
 | [0048](0048-closed-voids-are-interior-air-components-of-the-sdf.md) | Closed voids are 6-connected interior air components of the SDF |
 | [0049](0049-dual-contouring-with-qef-and-local-repair.md) | Dual Contouring with a QEF repairs self-intersections locally toward the cell mass point |
+| [0050](0050-curves-in-space-are-3d-nurbs-producing-paths.md) | Curves in space are 3D NURBS producing Kind::Path |

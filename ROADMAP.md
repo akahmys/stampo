@@ -350,13 +350,25 @@ is the first half's plan's to propose.
 
 ### M9 — Curves in space, sweeps, lofts and chamfers, set by the owner (2026-11-22)
 
-After M7 (reordered by the owner, 2026-11-30); its content and order planned first.
+After M7 (reordered by the owner, 2026-11-30); plan approved by the owner (2026-11-30):
+`Curve3d` as `Kind::Path` (ADR-0050), `Sweep` (SDF + B-rep, optional scale/twist `Law`),
+`Loft` (SDF + B-rep), and `Chamfer` (CSG join, SDF-only, counterpart of `Blend`, symmetric
+`c` and asymmetric `(c1, c2)` considered).
 
-- [ ] A curve in space
-- [ ] A sweep along it, its frame planned by a spike
-- [ ] A loft through several sections, their correspondence planned by a spike
-- [ ] A chamfer
-- [ ] **Accepted when** set by its plan, before it is built
+- [ ] A curve in space (`Curve3d`, `Node::Curve3d` producing `Kind::Path`, ADR-0050)
+- [ ] Spike: a sweep's moving frame, SDF evaluation, Hermite data and B-rep fitting
+- [ ] A sweep along a `Kind::Path`, with optional scale and twist laws (SDF and B-rep)
+- [ ] Spike: a loft's section correspondence, interpolation, SDF evaluation and B-rep fitting
+- [ ] A loft through several sections (SDF and B-rep)
+- [ ] A chamfer (CSG join node, SDF-only)
+- [ ] Retrospective and refactoring (PLANNING.md §7)
+- [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
+- [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
+- [ ] **Accepted when** `Curve3d` (including `through`) works as `Kind::Path` in `Ruled` and
+      `Sweep`, `Sweep` and `Loft` output SDF, Hermite, STL and STEP within their spikes'
+      bounds against analytic or reference shapes, `Chamfer` bevels unions, differences and
+      intersections with sharp bevel edges preserved by `dual_contouring`, and the gate and
+      fuzz targets pass
 
 ### M8 — Shape sensitivities by dual numbers
 
