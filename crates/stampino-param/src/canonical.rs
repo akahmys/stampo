@@ -13,7 +13,7 @@ use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use sha2::{Digest, Sha256};
 
-use crate::curve::Curve;
+use crate::curve::{Curve, Curve3d};
 use crate::error::{GraphError, Limit};
 use crate::graph::{Graph, NodeId};
 use crate::law::Law;
@@ -150,10 +150,10 @@ fn within(document: &Document, limits: &ReadLimits) -> Result<(), GraphError> {
             | Entry::Scroll { profile: ProfileEntry::Curve(_), .. }
             | Entry::Revolution { profile: ProfileEntry::Curve(_) } => {}
             Entry::Curve { knots, points, weights, .. } => {
-                for count in [knots.len(), points.len(), weights.len()] {
-                    over(Limit::ListEntries, count, limits.list_entries)?;
-                }
-                over(Limit::CurvePoints, points.len(), limits.curve_points)?;
+                check_curve_limits(knots.len(), points.len(), weights.len(), limits)?;
+            }
+            Entry::Curve3d { knots, points, weights, .. } => {
+                check_curve_limits(knots.len(), points.len(), weights.len(), limits)?;
             }
             Entry::Law { knots, values, weights, .. } => {
                 for count in [knots.len(), values.len(), weights.len()] {
@@ -183,6 +183,19 @@ fn within(document: &Document, limits: &ReadLimits) -> Result<(), GraphError> {
         }
     }
     Ok(())
+}
+
+/// Checks list and control-point limits shared by `Entry::Curve` and `Entry::Curve3d`.
+fn check_curve_limits(
+    knots: usize,
+    points: usize,
+    weights: usize,
+    limits: &ReadLimits,
+) -> Result<(), GraphError> {
+    for count in [knots, points, weights] {
+        over(Limit::ListEntries, count, limits.list_entries)?;
+    }
+    over(Limit::CurvePoints, points, limits.curve_points)
 }
 
 /// Refuses `found` past `most`.
@@ -224,6 +237,22 @@ fn linear(operand: u32, step: [ValueEntry; 3], count: ValueEntry) -> Node {
 fn curve(degree: u32, knots: Vec<Bits>, points: Vec<[Bits; 2]>, weights: Vec<Bits>) -> Node {
     let points = points.into_iter().map(|v| v.map(|b| b.0)).collect();
     Node::Curve(Curve::new(degree, floats(knots), points, floats(weights)))
+}
+
+/// A 3D curve read.
+fn curve3d(degree: u32, knots: Vec<Bits>, points: Vec<[Bits; 3]>, weights: Vec<Bits>) -> Node {
+    let points = points.into_iter().map(|v| v.map(|b| b.0)).collect();
+    Node::Curve3d(Curve3d::new(degree, floats(knots), points, floats(weights)))
+}
+
+/// A law read.
+fn law_node(degree: u32, knots: Vec<Bits>, values: Vec<Bits>, weights: Vec<Bits>) -> Node {
+    Node::Law(Law::new(degree, floats(knots), floats(values), floats(weights)))
+}
+
+/// A circular pattern read.
+fn circular_node(operand: u32, count: ValueEntry) -> Node {
+    Node::CircularPattern(CircularPattern::of(NodeId::from_index(operand), value(count)))
 }
 
 /// A transform read: its operand's number taken as an id, its values read.
@@ -338,16 +367,15 @@ fn node(entry: Entry, id: NodeId) -> Result<Node, GraphError> {
             transform(operand, scale, mirror, (axis, angle), translation)
         }
         Entry::Curve { degree, knots, points, weights } => curve(degree, knots, points, weights),
+        Entry::Curve3d { degree, knots, points, weights } => {
+            curve3d(degree, knots, points, weights)
+        }
         Entry::MeridionalMap { meridian } => Node::MeridionalMap(MeridionalMap::new(at(meridian))),
         Entry::Thickening { surface, law, lipschitz } => thickening_node(surface, law, lipschitz),
         Entry::Ruled { from, to } => Node::Ruled(Ruled::new(at(from), at(to))),
         Entry::OnMap { map, curve } => Node::OnMap(OnMap::new(at(map), at(curve))),
-        Entry::Law { degree, knots, values, weights } => {
-            Node::Law(Law::new(degree, floats(knots), floats(values), floats(weights)))
-        }
-        Entry::CircularPattern { operand, count } => {
-            Node::CircularPattern(CircularPattern::of(at(operand), value(count)))
-        }
+        Entry::Law { degree, knots, values, weights } => law_node(degree, knots, values, weights),
+        Entry::CircularPattern { operand, count } => circular_node(operand, count),
         Entry::LinearPattern { operand, step, count } => linear(operand, step, count),
     })
 }
@@ -424,6 +452,12 @@ enum Entry {
         degree: u32,
         knots: Vec<Bits>,
         values: Vec<Bits>,
+        weights: Vec<Bits>,
+    },
+    Curve3d {
+        degree: u32,
+        knots: Vec<Bits>,
+        points: Vec<[Bits; 3]>,
         weights: Vec<Bits>,
     },
     MeridionalMap {
@@ -651,6 +685,16 @@ fn law_entry(l: &Law) -> Entry {
     }
 }
 
+/// A 3D curve as written.
+fn curve3d_entry(c: &Curve3d) -> Entry {
+    Entry::Curve3d {
+        degree: c.degree(),
+        knots: bits(c.knots()),
+        points: c.points().iter().map(|v| v.map(Bits)).collect(),
+        weights: bits(c.weights()),
+    }
+}
+
 /// Floats as written.
 fn bits(values: &[f64]) -> Vec<Bits> {
     values.iter().map(|v| Bits(*v)).collect()
@@ -676,6 +720,13 @@ impl Numbering<'_> {
         Ok(match v {
             Value::Number(n) => ValueEntry::Number(Bits(n)),
             Value::Scalar(id) => ValueEntry::Scalar(self.id(&id)?),
+        })
+    }
+
+    fn circular(&self, p: &CircularPattern) -> Result<Entry, GraphError> {
+        Ok(Entry::CircularPattern {
+            operand: self.id(&p.operand())?,
+            count: self.value(p.count())?,
         })
     }
 
@@ -808,9 +859,8 @@ fn entry(node: &Node, number: &BTreeMap<NodeId, u32>) -> Result<Entry, GraphErro
         },
         Node::Revolution(r) => Entry::Revolution { profile: n.profile(r.profile())? },
         Node::Curve(c) => curve_entry(c),
-        Node::CircularPattern(p) => {
-            Entry::CircularPattern { operand: n.id(&p.operand())?, count: n.value(p.count())? }
-        }
+        Node::Curve3d(c) => curve3d_entry(c),
+        Node::CircularPattern(p) => n.circular(p)?,
         Node::LinearPattern(p) => n.linear(p)?,
         Node::Law(l) => law_entry(l),
         Node::MeridionalMap(m) => Entry::MeridionalMap { meridian: n.id(&m.meridian())? },

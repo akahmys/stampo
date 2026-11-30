@@ -107,13 +107,13 @@ is added, and a lookup by an id the graph does not hold is an error, not an inde
 (ADR-0012).
 
 Each node makes one kind of thing (`Kind`): a solid, with a signed distance, a plane
-curve, a law, a map, a path, a curve in space, or a surface; `Graph::add` refuses an operand of a kind its node does not take
-(`GraphError::WrongKind`). A curve is a NURBS: a degree, knots, control points and their
+curve, a law, a map, a path (a curve in space), or a surface; `Graph::add` refuses an operand of a kind its node does not take
+(`GraphError::WrongKind`). A curve (`Curve`) is a plane NURBS, and a curve in space (`Curve3d`, producing `Kind::Path`, ADR-0050) is a 3D NURBS: a degree, knots, control points and their
 weights, checked when added (degree from 1 to 25, as many knots as points and degree plus
 one, knots finite and never decreasing over a domain of some length, weights finite and
-positive). Weights make conics exact; `Curve::circle` and `Curve::polyline` build the
-usual ones, and `Curve::through` the cubic through points at their chord lengths,
-summed and divided by their total (ADR-0037). A law is a scalar NURBS of its parameter, checked as a curve is, its values
+positive). Weights make conics exact; `Curve::circle`, `Curve::polyline` and `Curve3d::polyline` build the
+usual ones, and `Curve::through` and `Curve3d::through` the cubic through points at their chord lengths,
+summed and divided by their total (ADR-0037, ADR-0050). A law is a scalar NURBS of its parameter, checked as a curve is, its values
 in place of points; `Law::linear` and `Law::constant` build the usual ones, on 0 to 1,
 `Law::through` the cubic through values at their abscissae, on the first to the last (ADR-0037), and
 `stampino::law::value` evaluates one by the same de Boor's algorithm.
@@ -129,10 +129,10 @@ m′ over each span cut into 32 pieces, by Gauss–Legendre quadrature of 8 poin
 interval halved until its halves agree with it within 10⁻¹⁴, and keeps m′ at each piece's
 start. It inverts m′ by Newton's method kept in a bracket at each piece's 16 Chebyshev
 nodes, once, and between them by the Chebyshev interpolant through them. A path
-(`OnMap`) takes a map, then a plane curve it reads as (m′, θ), and carries the curve into
-space; `stampino::path::Path` gives its points and, by the chain rule through
-du/dm′ = ρ/|C′|, its one-sided derivative, from the meridian's span on that side of t, the
-other where m′ falls with t. A ruled surface (`Ruled`) spans two paths,
+(`OnMap` or `Curve3d`) is a curve in space: `OnMap` takes a map, then a plane curve it reads as (m′, θ), and carries the curve into
+space; `Curve3d` is a 3D NURBS directly in space (ADR-0050). `stampino::path::Path` gives either's points and one-sided derivative: for `OnMap`, by the chain rule through
+du/dm′ = ρ/|C′|, from the meridian's span on that side of t, the
+other where m′ falls with t; for `Curve3d`, by `stampino::curve::point_3d` and `tangent_3d` (de Boor's algorithm on 4D homogeneous points, with `nearest_3d` searching its spans as `nearest` does). A ruled surface (`Ruled`) spans two paths,
 (1 − s)·A(t) + s·B(t) with s and t in [0, 1]; `stampino::surface::Ruled` finds its point
 nearest p by the nearest s in closed form for each t, the foot on the segment from A(t) to
 B(t), and t by the curves' sampled brackets and golden-section search over the spans both
@@ -143,7 +143,7 @@ alone place t only within about the square root of that precision, which a law r
 would turn into noise (ADR-0020). A thickening (`Thickening`) takes a surface, then a law, and a
 Lipschitz constant L ≥ 1: its field is φ = d − τ(t*)/2, d the distance to the surface and
 t* its nearest point's t, so the solid is τ thick about the surface, its edges rounded by
-a ball; every control value of the law is above zero, so τ is (ADR-0012); its box is the solid of revolution of its meridians' control points, grown by half
+a ball; every control value of the law is above zero, so τ is (ADR-0012); its box is the hull of its two paths' boxes (the solid of revolution of its meridian's control points for `OnMap`, and the control points' box for `Curve3d`), grown by half
 the law's largest control value. A curve, a law, a map, a path or a surface is evaluated as part of a solid, never as one
 (`EvalError::NotASolid`); `stampino::curve::point` evaluates a curve by de Boor's algorithm
 on homogeneous points, and

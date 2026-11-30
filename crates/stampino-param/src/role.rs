@@ -103,6 +103,7 @@ impl Node {
             Self::Opening(o) => Role::Meshed(Meshed::Opening(o)),
             Self::Closing(c) => Role::Meshed(Meshed::Closing(c)),
             Self::Curve(_) => Role::Other(Kind::Curve),
+            Self::Curve3d(_) => Role::Other(Kind::Path),
             Self::Law(_) => Role::Other(Kind::Law),
             Self::MeridionalMap(_) => Role::Other(Kind::Map),
             Self::OnMap(_) => Role::Other(Kind::Path),

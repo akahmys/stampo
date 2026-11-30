@@ -6,8 +6,9 @@ use std::collections::BTreeSet;
 use stampino_param::{Graph, Meshed, Node, Profile, Role, Shape, Thickening};
 
 use crate::error::EvalError;
-use crate::field::{closed_curve, meridians, thickening};
+use crate::field::{closed_curve, thickening};
 use crate::instance::{Instance, Placements, parts};
+use crate::path;
 use crate::settings::Settings;
 use crate::{raster, scroll};
 
@@ -128,16 +129,20 @@ fn profile_box(profile: &[[f64; 2]]) -> ([f64; 2], [f64; 2]) {
 /// A box as its lowest and highest x and y, then its lowest and highest z.
 type Box2 = ([f64; 2], [f64; 2], f64, f64);
 
-/// A thickening's box: the solid of revolution of its meridians' control points, grown by
-/// half the law's largest control value.
+/// A thickening's box: the hull of its ruled surface's two paths' boxes, grown by half the
+/// law's largest control value.
 fn thickening_box(graph: &Graph, t: &Thickening) -> Result<Box2, EvalError> {
     let (_, law) = thickening(graph, t)?;
     let half = 0.5 * law.values().iter().copied().fold(0.0, f64::max);
-    let mut hull = Vec::new();
-    for meridian in meridians(graph, t.surface())? {
-        hull.extend_from_slice(meridian.points());
-    }
-    let ([_, z_min], [rho, z_max]) = profile_box(&hull);
-    let rho = rho.max(0.0) + half;
-    Ok(([-rho; 2], [rho; 2], z_min - half, z_max + half))
+    let Node::Ruled(ruled) = graph.get(t.surface())? else {
+        return Err(EvalError::WrongKind {
+            node: t.surface(),
+            expected: stampino_param::Kind::Surface,
+        });
+    };
+    let (lo0, hi0) = path::bounds(graph, ruled.from())?;
+    let (lo1, hi1) = path::bounds(graph, ruled.to())?;
+    let lo = [lo0[0].min(lo1[0]) - half, lo0[1].min(lo1[1]) - half];
+    let hi = [hi0[0].max(hi1[0]) + half, hi0[1].max(hi1[1]) + half];
+    Ok((lo, hi, lo0[2].min(lo1[2]) - half, hi0[2].max(hi1[2]) + half))
 }

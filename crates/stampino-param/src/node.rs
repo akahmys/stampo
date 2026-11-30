@@ -1,6 +1,6 @@
 //! The node kinds of a shape graph (ARCHITECTURE.md §4.1).
 
-use crate::curve::Curve;
+use crate::curve::{Curve, Curve3d};
 use crate::error::{GraphError, Requirement};
 use crate::graph::NodeId;
 use crate::law::Law;
@@ -48,6 +48,8 @@ pub enum Node {
     LinearPattern(LinearPattern),
     /// A plane NURBS curve.
     Curve(Curve),
+    /// A 3D NURBS curve in space (ADR-0050).
+    Curve3d(Curve3d),
     /// A scalar NURBS of a parameter, a law.
     Law(Law),
     /// The conformal map of meridional coordinates (m′, θ) about a meridian curve.
@@ -111,6 +113,7 @@ impl Node {
             Self::Opening(opening) => opening.check(id, number),
             Self::Closing(closing) => closing.check(id, number),
             Self::Curve(curve) => curve.check(id),
+            Self::Curve3d(curve) => curve.check(id),
             Self::Law(law) => law.check(id),
             Self::MeridionalMap(map) => check_operands(id, &map.meridian),
             Self::OnMap(on) => check_operands(id, &on.operands),
@@ -131,6 +134,7 @@ impl Node {
             | Self::Revolution(_)
             | Self::CircularPattern(_)
             | Self::Curve(_)
+            | Self::Curve3d(_)
             | Self::Law(_)
             | Self::MeridionalMap(_)
             | Self::OnMap(_)
@@ -212,6 +216,7 @@ impl Node {
             | Self::Revolution(_)
             | Self::CircularPattern(_)
             | Self::Curve(_)
+            | Self::Curve3d(_)
             | Self::Law(_)
             | Self::OnMap(_)
             | Self::Ruled(_)
@@ -274,16 +279,14 @@ impl Node {
                 let [x, y, z] = p.step;
                 [of(Kind::Solid, &p.operand), scalars(&[x, y, z, p.count])]
             }
-            Self::Curve(_) | Self::Law(_) | Self::Parameter(_) => [Vec::new(), Vec::new()],
-            Self::MeridionalMap(map) => [of(Kind::Curve, &map.meridian), Vec::new()],
-            Self::OnMap(on) => {
-                let [map, curve] = on.operands;
-                [vec![(map, Kind::Map), (curve, Kind::Curve)], Vec::new()]
+            Self::Curve(_) | Self::Curve3d(_) | Self::Law(_) | Self::Parameter(_) => {
+                [Vec::new(), Vec::new()]
             }
+            Self::MeridionalMap(map) => [of(Kind::Curve, &map.meridian), Vec::new()],
+            Self::OnMap(on) => [vec![(on.map(), Kind::Map), (on.curve(), Kind::Curve)], Vec::new()],
             Self::Ruled(ruled) => [of(Kind::Path, &ruled.operands), Vec::new()],
             Self::Thickening(t) => {
-                let [surface, law] = t.operands;
-                [vec![(surface, Kind::Surface), (law, Kind::Law)], scalars(&[t.lipschitz])]
+                [vec![(t.surface(), Kind::Surface), (t.law(), Kind::Law)], scalars(&[t.lipschitz])]
             }
             Self::Formula(formula) => [of(Kind::Scalar, formula.operands()), Vec::new()],
             Self::Composite(composite) => {

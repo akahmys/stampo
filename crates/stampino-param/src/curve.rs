@@ -206,6 +206,113 @@ impl Curve {
     }
 }
 
+/// A 3D NURBS curve in space (ARCHITECTURE.md §4.1, ADR-0050). Its parameter runs from its
+/// first knot to its last.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Curve3d {
+    degree: u32,
+    knots: Vec<f64>,
+    points: Vec<[f64; 3]>,
+    weights: Vec<f64>,
+}
+
+impl Curve3d {
+    /// A 3D curve of `degree` on `knots`, through the weighted `points`, not yet checked.
+    #[must_use]
+    pub const fn new(
+        degree: u32,
+        knots: Vec<f64>,
+        points: Vec<[f64; 3]>,
+        weights: Vec<f64>,
+    ) -> Self {
+        Self { degree, knots, points, weights }
+    }
+
+    /// The 3D polyline through `points`, in order: degree 1, its knots clamped and uniform,
+    /// its weights 1.
+    #[must_use]
+    pub fn polyline(points: Vec<[f64; 3]>) -> Self {
+        let n = points.len();
+        let mut knots = vec![0.0];
+        knots.extend((0..n).map(|k| f64::from(u32::try_from(k).unwrap_or(u32::MAX))));
+        knots.push(knots.last().copied().unwrap_or(0.0));
+        Self { degree: 1, weights: vec![1.0; n], knots, points }
+    }
+
+    /// The 3D cubic through `points`, in order, at their Euclidean chord lengths summed and
+    /// divided by their total, its parameter running from 0 to 1 (ADR-0037, ADR-0050): of
+    /// degree n − 1 below four points, its knots the parameters' averages, its weights 1. It
+    /// passes through each point; it is not made closed, nor given end tangents.
+    ///
+    /// # Errors
+    ///
+    /// [`InterpolationError`], its index naming a point: fewer than 2 points or more than
+    /// [`MAX_POINTS`](crate::MAX_POINTS); a point not finite, or one at which the chords'
+    /// sum passes the largest float; a point not past the one before it, the same point or
+    /// too near it for its parameter to rise; a spline past the largest float; a system too
+    /// near singular to solve.
+    pub fn through(points: &[[f64; 3]]) -> Result<Self, InterpolationError> {
+        let chords: Vec<f64> = points
+            .iter()
+            .zip(points.iter().skip(1))
+            .map(|([x0, y0, z0], [x1, y1, z1])| (x1 - x0).hypot(y1 - y0).hypot(z1 - z0))
+            .collect();
+        let total: f64 = chords.iter().sum();
+        let mut parameters: Vec<f64> = points.first().map(|_| 0.0).into_iter().collect();
+        let mut sum = 0.0;
+        for chord in &chords {
+            sum += chord;
+            parameters.push(sum / total);
+        }
+        let Spline { degree, knots, controls, weights } = spline(&parameters, points)?;
+        Ok(Self { degree, knots, points: controls, weights })
+    }
+
+    /// The degree.
+    #[must_use]
+    pub const fn degree(&self) -> u32 {
+        self.degree
+    }
+
+    /// The knots, in order.
+    #[must_use]
+    pub fn knots(&self) -> &[f64] {
+        &self.knots
+    }
+
+    /// The 3D control points, in order.
+    #[must_use]
+    pub fn points(&self) -> &[[f64; 3]] {
+        &self.points
+    }
+
+    /// The weights, one a control point.
+    #[must_use]
+    pub fn weights(&self) -> &[f64] {
+        &self.weights
+    }
+
+    /// Whether the curve is closed: its knots clamped at both ends, the degree's order of
+    /// them alike, and its first and last control points equal, −0 as +0.
+    #[must_use]
+    pub fn is_closed(&self) -> bool {
+        let order = usize::try_from(self.degree).unwrap_or(usize::MAX).saturating_add(1);
+        let alike = |knots: &mut dyn Iterator<Item = &f64>| {
+            let first = knots.next().map(|k| (k + 0.0).to_bits());
+            knots.take(order.saturating_sub(1)).all(|k| Some((k + 0.0).to_bits()) == first)
+        };
+        let bits = |p: &[f64; 3]| p.map(|c| (c + 0.0).to_bits());
+        alike(&mut self.knots.iter())
+            && alike(&mut self.knots.iter().rev())
+            && self.points.first().map(bits) == self.points.last().map(bits)
+    }
+
+    pub(crate) fn check(&self, node: NodeId) -> Result<(), GraphError> {
+        check_spline(node, self.degree, &self.knots, self.points.len(), &self.weights)?;
+        finite_all(node, "points", self.points.iter().flatten())
+    }
+}
+
 /// Checks what a curve and a law share: the degree from 1 to [`MAX_DEGREE`], at least its order of
 /// control points, `count`, as many knots as points and order, as many weights as points,
 /// knots and weights finite, weights positive, knots never decreasing over a domain of

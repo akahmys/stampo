@@ -30,3 +30,10 @@ them, lofts, and chamfers.
 
 Every node taking `Kind::Path` works on both meridional-mapped paths and direct 3D NURBS
 curves. `FORMAT` stays at 4, and `read_graph` gains a `Curve3d` seed and dictionary token.
+
+## Done so far
+
+- `Curve3d` (`new`, `polyline`, `through`, `is_closed`), `Node::Curve3d` (`Kind::Path`),
+  canonical serialization + `read_graph` seed/dict, 3D de Boor evaluation (`point_3d`,
+  `tangent_3d`, `nearest_3d`), `Path` dispatch, `Thickening` 3D path bounds, and tests in
+  `stampino` and `stampino-brep` (2026-11-30).

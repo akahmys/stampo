@@ -19,7 +19,7 @@ pub mod unit;
 
 pub use canonical::{FORMAT, ReadLimits, canonical, graph_hash, read, read_with};
 pub use crossing::crosses;
-pub use curve::{Curve, MAX_DEGREE};
+pub use curve::{Curve, Curve3d, MAX_DEGREE};
 pub use error::{GraphError, InterpolationError, Limit, Requirement};
 pub use expr::{ExprError, ExprErrorKind, Expression};
 pub use graph::{Graph, NodeId};

@@ -1,24 +1,20 @@
-//! Curves in space (ARCHITECTURE.md §4.1): a plane curve read as meridional coordinates
-//! (m′, θ), carried into space by a meridional map.
+//! Curves in space (ARCHITECTURE.md §4.1, ADR-0050): either a plane curve read as
+//! meridional coordinates (m′, θ) carried into space by a meridional map, or a 3D NURBS curve
+//! directly in space.
 //!
-//! Its point at t is the map's at c(t) = (m′, θ). Its derivative, by the chain rule:
-//! with u the meridian's parameter at m′, du/dm′ = 1/(dm′/du) = ρ/|C′(u)|, so
-//! dρ/dt = ρ_u·(du/dm′)·m′_t and dz/dt alike, and
+//! For an `OnMap` path, its point at t is the map's at c(t) = (m′, θ). Its derivative, by
+//! the chain rule: with u the meridian's parameter at m′, du/dm′ = 1/(dm′/du) = ρ/|C′(u)|,
+//! so dρ/dt = ρ_u·(du/dm′)·m′_t and dz/dt alike, and
 //! dP/dt = (ρ′ cos θ − ρ sin θ·θ′, ρ′ sin θ + ρ cos θ·θ′, z′).
 
-use stampino_param::{Curve, Graph, Kind, Node, NodeId};
+use stampino_param::{Curve, Curve3d, Graph, Kind, Node, NodeId};
 
 use crate::curve::{self, Side};
 use crate::error::EvalError;
 use crate::map::Meridional;
 
 /// The meridian and the curve of the `OnMap` node `id`, without building its map.
-///
-/// # Errors
-///
-/// [`EvalError::WrongKind`] if `id` or its operands are not what an `OnMap` node and its map
-/// take.
-pub(crate) fn parts(graph: &Graph, id: NodeId) -> Result<(&Curve, &Curve), EvalError> {
+fn on_map_parts(graph: &Graph, id: NodeId) -> Result<(&Curve, &Curve), EvalError> {
     let wrong = |node, expected| EvalError::WrongKind { node, expected };
     let Node::OnMap(on) = graph.get(id)? else {
         return Err(wrong(id, Kind::Path));
@@ -35,11 +31,69 @@ pub(crate) fn parts(graph: &Graph, id: NodeId) -> Result<(&Curve, &Curve), EvalE
     Ok((meridian, curve))
 }
 
-/// A plane curve on a meridional map.
+/// An axis-aligned bounding box enclosing the path node `id` in space: for an `OnMap`, the
+/// solid of revolution of its meridian's control points; for a `Curve3d`, the hull of its
+/// 3D control points.
+pub(crate) fn bounds(graph: &Graph, id: NodeId) -> Result<([f64; 3], [f64; 3]), EvalError> {
+    match graph.get(id)? {
+        Node::OnMap(_) => {
+            let (meridian, _) = on_map_parts(graph, id)?;
+            let (mut rho, mut z_min, mut z_max) = (0.0_f64, f64::INFINITY, f64::NEG_INFINITY);
+            for &[r, z] in meridian.points() {
+                rho = rho.max(r);
+                z_min = z_min.min(z);
+                z_max = z_max.max(z);
+            }
+            Ok(([-rho, -rho, z_min], [rho, rho, z_max]))
+        }
+        Node::Curve3d(c) => {
+            let (mut lo, mut hi) = ([f64::INFINITY; 3], [f64::NEG_INFINITY; 3]);
+            for p in c.points() {
+                for ((l, h), &v) in lo.iter_mut().zip(hi.iter_mut()).zip(p) {
+                    *l = l.min(v);
+                    *h = h.max(v);
+                }
+            }
+            Ok((lo, hi))
+        }
+        Node::Cylinder(_)
+        | Node::Union(_)
+        | Node::Extrusion(_)
+        | Node::Revolution(_)
+        | Node::CircularPattern(_)
+        | Node::LinearPattern(_)
+        | Node::Curve(_)
+        | Node::Law(_)
+        | Node::MeridionalMap(_)
+        | Node::Ruled(_)
+        | Node::Thickening(_)
+        | Node::Parameter(_)
+        | Node::Formula(_)
+        | Node::Composite(_)
+        | Node::Difference(_)
+        | Node::Intersection(_)
+        | Node::Transform(_)
+        | Node::Scroll(_)
+        | Node::Tpms(_)
+        | Node::Blend(_)
+        | Node::Shell(_)
+        | Node::Offset(_)
+        | Node::Opening(_)
+        | Node::Closing(_) => Err(EvalError::WrongKind { node: id, expected: Kind::Path }),
+    }
+}
+
+/// The representation behind a [`Path`].
+#[derive(Debug, Clone)]
+enum PathKind<'a> {
+    OnMap { map: Meridional<'a>, curve: &'a Curve },
+    Curve3d(&'a Curve3d),
+}
+
+/// A curve in space: either a plane curve on a meridional map or a 3D NURBS curve.
 #[derive(Debug, Clone)]
 pub struct Path<'a> {
-    map: Meridional<'a>,
-    curve: &'a Curve,
+    kind: PathKind<'a>,
 }
 
 impl<'a> Path<'a> {
@@ -49,30 +103,68 @@ impl<'a> Path<'a> {
     ///
     /// Those of [`Meridional::new`].
     pub fn new(meridian: &'a Curve, curve: &'a Curve) -> Result<Self, EvalError> {
-        Ok(Self { map: Meridional::new(meridian)?, curve })
+        Ok(Self { kind: PathKind::OnMap { map: Meridional::new(meridian)?, curve } })
     }
 
-    /// The path node `id` of `graph` makes.
+    /// A 3D NURBS curve directly in space.
+    #[must_use]
+    pub const fn from_curve3d(curve: &'a Curve3d) -> Self {
+        Self { kind: PathKind::Curve3d(curve) }
+    }
+
+    /// The path node `id` of `graph` makes (`OnMap` or `Curve3d`).
     ///
     /// # Errors
     ///
-    /// [`EvalError::WrongKind`] if `id` or its operands are not what an `OnMap` node and
-    /// its map take; those of [`Path::new`].
+    /// [`EvalError::WrongKind`] if `id` is neither an `OnMap` nor a `Curve3d`, or an `OnMap`'s
+    /// operands are not what it takes; those of [`Path::new`].
     pub fn of(graph: &'a Graph, id: NodeId) -> Result<Self, EvalError> {
-        let (meridian, curve) = parts(graph, id)?;
-        Self::new(meridian, curve)
+        match graph.get(id)? {
+            Node::OnMap(_) => {
+                let (meridian, curve) = on_map_parts(graph, id)?;
+                Self::new(meridian, curve)
+            }
+            Node::Curve3d(curve) => Ok(Self::from_curve3d(curve)),
+            Node::Cylinder(_)
+            | Node::Union(_)
+            | Node::Extrusion(_)
+            | Node::Revolution(_)
+            | Node::CircularPattern(_)
+            | Node::LinearPattern(_)
+            | Node::Curve(_)
+            | Node::Law(_)
+            | Node::MeridionalMap(_)
+            | Node::Ruled(_)
+            | Node::Thickening(_)
+            | Node::Parameter(_)
+            | Node::Formula(_)
+            | Node::Composite(_)
+            | Node::Difference(_)
+            | Node::Intersection(_)
+            | Node::Transform(_)
+            | Node::Scroll(_)
+            | Node::Tpms(_)
+            | Node::Blend(_)
+            | Node::Shell(_)
+            | Node::Offset(_)
+            | Node::Opening(_)
+            | Node::Closing(_) => Err(EvalError::WrongKind { node: id, expected: Kind::Path }),
+        }
     }
 
     /// The curve's knots, which break its parameter into spans.
     #[must_use]
     pub fn knots(&self) -> &[f64] {
-        self.curve.knots()
+        match &self.kind {
+            PathKind::OnMap { curve, .. } => curve.knots(),
+            PathKind::Curve3d(curve) => curve.knots(),
+        }
     }
 
     /// The curve's first and last parameter.
     #[must_use]
     pub fn domain(&self) -> [f64; 2] {
-        let knots = self.curve.knots();
+        let knots = self.knots();
         [knots.first().copied().unwrap_or(0.0), knots.last().copied().unwrap_or(0.0)]
     }
 
@@ -80,33 +172,51 @@ impl<'a> Path<'a> {
     ///
     /// # Errors
     ///
-    /// Those of [`Meridional::point`].
+    /// Those of [`Meridional::point`] or [`curve::point_3d`].
     pub fn point(&self, t: f64) -> Result<[f64; 3], EvalError> {
-        let [m, theta]: [f64; 2] = curve::point(self.curve, t)?;
-        self.map.point(m, theta)
+        match &self.kind {
+            PathKind::OnMap { map, curve } => {
+                let [m, theta]: [f64; 2] = curve::point(curve, t)?;
+                map.point(m, theta)
+            }
+            PathKind::Curve3d(curve) => curve::point_3d(curve, t),
+        }
     }
 
     /// The derivative by `t`, one-sided as [`curve::tangent`] is.
     ///
     /// # Errors
     ///
-    /// Those of [`Meridional::parameter`].
+    /// Those of [`Meridional::parameter`] or [`curve::tangent_3d`].
     pub fn tangent(&self, t: f64, side: Side) -> Result<[f64; 3], EvalError> {
-        let [m, theta]: [f64; 2] = curve::point(self.curve, t)?;
-        let [dm, dtheta]: [f64; 2] = curve::tangent(self.curve, t, side)?;
-        let u = self.map.parameter(m)?;
-        let [rho, _]: [f64; 2] = curve::point(self.map.meridian(), u)?;
-        // The meridian's span on `side` of t: where m′ falls with t, the other one.
-        let along = match (side, dm < 0.0) {
-            (Side::Before, true) | (Side::After, false) => Side::After,
-            (Side::After, true) | (Side::Before, false) => Side::Before,
-        };
-        let [rho_u, z_u]: [f64; 2] = curve::tangent(self.map.meridian(), u, along)?;
-        // Where m′ is clamped, the point does not move with it. du/dm′ = ρ/|C′| of that span.
-        let moving = (0.0..=self.map.length()).contains(&m);
-        let du = if moving { dm * rho / rho_u.hypot(z_u) } else { 0.0 };
-        let (drho, dz) = (rho_u * du, z_u * du);
-        let (sin, cos) = theta.sin_cos();
-        Ok([drho * cos - rho * sin * dtheta, drho * sin + rho * cos * dtheta, dz])
+        match &self.kind {
+            PathKind::OnMap { map, curve } => on_map_tangent(map, curve, t, side),
+            PathKind::Curve3d(curve) => curve::tangent_3d(curve, t, side),
+        }
     }
+}
+
+/// Derivative of an `OnMap` path by `t`, one-sided.
+fn on_map_tangent(
+    map: &Meridional<'_>,
+    curve: &Curve,
+    t: f64,
+    side: Side,
+) -> Result<[f64; 3], EvalError> {
+    let [m, theta]: [f64; 2] = curve::point(curve, t)?;
+    let [dm, dtheta]: [f64; 2] = curve::tangent(curve, t, side)?;
+    let u = map.parameter(m)?;
+    let [rho, _]: [f64; 2] = curve::point(map.meridian(), u)?;
+    // The meridian's span on `side` of t: where m′ falls with t, the other one.
+    let along = match (side, dm < 0.0) {
+        (Side::Before, true) | (Side::After, false) => Side::After,
+        (Side::After, true) | (Side::Before, false) => Side::Before,
+    };
+    let [rho_u, z_u]: [f64; 2] = curve::tangent(map.meridian(), u, along)?;
+    // Where m′ is clamped, the point does not move with it. du/dm′ = ρ/|C′| of that span.
+    let moving = (0.0..=map.length()).contains(&m);
+    let du = if moving { dm * rho / rho_u.hypot(z_u) } else { 0.0 };
+    let (drho, dz) = (rho_u * du, z_u * du);
+    let (sin, cos) = theta.sin_cos();
+    Ok([drho * cos - rho * sin * dtheta, drho * sin + rho * cos * dtheta, dz])
 }

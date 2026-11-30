@@ -192,6 +192,7 @@ impl Graph {
                 | Node::Opening(_)
                 | Node::Closing(_)
                 | Node::Curve(_)
+                | Node::Curve3d(_)
                 | Node::Law(_)
                 | Node::MeridionalMap(_)
                 | Node::OnMap(_)

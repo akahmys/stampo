@@ -4,13 +4,13 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use stampino_param::{Curve, Graph, Kind, Law, Node, NodeId, Profile, Shape, Thickening};
+use stampino_param::{Curve, Graph, Law, Node, NodeId, Profile, Shape, Thickening};
 
 use crate::error::EvalError;
 use crate::scalar::{Dual, Probe};
 use crate::surface::Ruled;
 use crate::vector::{dot, sub};
-use crate::{Scalar, curve, law, path, scroll, sdf, tpms};
+use crate::{Scalar, curve, law, scroll, sdf, tpms};
 
 /// A shape's field in its own frame, unturned: the one both rasterizing and evaluating at a
 /// point use (ADR-0020).
@@ -428,17 +428,4 @@ pub(crate) fn thickening<'g>(
     t: &Thickening,
 ) -> Result<(Ruled<'g>, &'g Law), EvalError> {
     Ok((Ruled::of(graph, t.surface())?, law::of(graph, t.law())?))
-}
-
-/// The meridians of a ruled surface node's two paths.
-pub(crate) fn meridians(graph: &Graph, surface: NodeId) -> Result<Vec<&Curve>, EvalError> {
-    let wrong = |node, expected| EvalError::WrongKind { node, expected };
-    let Node::Ruled(ruled) = graph.get(surface)? else {
-        return Err(wrong(surface, Kind::Surface));
-    };
-    let mut out = Vec::new();
-    for path in [ruled.from(), ruled.to()] {
-        out.push(path::parts(graph, path)?.0);
-    }
-    Ok(out)
 }
