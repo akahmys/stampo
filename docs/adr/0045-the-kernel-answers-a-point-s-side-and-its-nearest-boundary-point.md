@@ -102,8 +102,11 @@ nearest-boundary-point contract with the two-tier contract aligned with ADR-0046
   exact-distance primitives and redistancing every other operand via Hermite-QEF at the
   widened band (counting +1 against `Shell::MOST_NESTED`), eliminating seam and nesting
   disagreements.
-- **One path does not follow item 2 yet** (found 2026-11-30):
-  - **A TPMS sheet** takes its distance from `surface_nets`' mesh of its field's zero set
-    (ADR-0033), not from a Hermite-QEF surface as item 2 has every distance; its error
-    against QEF's is not measured.
+- **One measured exception to item 2** (settled by Q32, 2026-11-30):
+  - **A TPMS sheet's mid-surface** keeps `surface_nets` (ADR-0033). Q32
+    (`spikes/q32-tpms-qef/REPORT.md`) measured Hermite-QEF on `f = 0` across Gyroid,
+    Schwarz P and Diamond and found `surface_nets` more accurate in worst-case half-wall
+    error at `h = 0.25` (`5.80e-3`–`9.35e-3` vs `5.91e-3`–`1.03e-2`), faster converging
+    (`4.57x`–`4.71x` vs `2.61x`–`2.84x`), faster (`0.04`–`0.13` s vs `0.11`–`0.29` s) and
+    roughly half the peak RSS, because `f = 0` is C∞ smooth with no sharp seams or corners.
 - ARCHITECTURE.md is updated as each unit lands, not before.

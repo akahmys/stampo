@@ -9,13 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Retrospective and refactoring after 5 units (`9b982db` through `9103793`,
-  2026-11-30): reviewed ADR-0045/doc-sync finding (no rule change; keep `git grep` check),
-  rechecked brodo (`v1.4.0 = f0a9c44`, remote `HEAD = 0181c78` unchanged), deduplicated
-  `Settings::ensure_hermite` across `thickness.rs` and `qef.rs`, replaced bare `bool` flags
-  with `FilletGradient` and `Difference` in `point.rs`/`hermite.rs`, reordered §2 headings
-  to `M5 → M7 → M9 → M8 → M6`, and reset the retrospective counter. Next: TPMS sheet
-  distance spike (ADR-0045 item 2), then M7 (Q16 spike for public QEF mesher).
+- **Done**: Q32 spike (`spikes/q32-tpms-qef`, `1cce5ef`, 2026-11-30) and ADR-0033/ADR-0045
+  update: measured TPMS mid-surface `surface_nets` against Hermite-QEF across Gyroid,
+  Schwarz P and Diamond (`h = 1.0, 0.5, 0.25`), ADR-0033 cases, rotation, Hermite data and
+  compositions; `surface_nets` beat QEF in worst-case `h = 0.25` half-wall error, convergence
+  rate, release time and peak RSS, so the owner kept `surface_nets` as a measured exception
+  to ADR-0045 item 2. Next: M7 (Q16 spike for public QEF Dual Contouring mesher).
 - **Next**, set by the owner (2026-11-30, reordered by general shape-kernel priority):
   M5's core measurements first (B-rep mass properties and surface area, closed voids, wall
   thickness field, and M5's second half on `Offset`/`Opening`/`Closing`/`Shell`), then M7
@@ -157,10 +156,8 @@ History is in git.
     unjudged (ADR-0044 item 6): M3's bracket has 25 such SDF samples and 17072 of Hermite
     data's in Q29b's bed at `HEAD` (2026-11-28). `tests/ties.rs` holds neither `m3` nor
     `row`, whose step 0.3 is no dyadic rational, their references needing exact arithmetic.
-  - A TPMS sheet takes its distance from `surface_nets`' mesh, not a Hermite-QEF surface as
-    ADR-0045 item 2 has every distance; the difference is not measured (ADR-0045, ADR-0033).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 

@@ -93,3 +93,24 @@ profile at a load of 3.4 to 4; of eight voxels, two, one, the reach and half the
 the reach was the fastest on four and 0.01 s behind two voxels on the fifth, the gyroid at
 0.5 mm, where two voxels took 18.06 s for Schwarz P of 20 mm. The mesh is kept, where Hermite data is asked for,
 for the field at any point, and `EvalError::NoHermite` was removed.
+
+## Amendment (2026-11-30, Q32: `surface_nets` kept over Hermite-QEF)
+
+Measured in Q32 (`spikes/q32-tpms-qef/REPORT.md`, 2026-11-30) against ADR-0045 item 2's
+Hermite-QEF Dual Contouring surface (`qef.rs`), across Gyroid, Schwarz P and Diamond
+(`period = 10`, `T = 1`, on- and off-lattice at `h = 1.0`, `0.5`, `0.25`), ADR-0033's
+margin/thickness cases, `CircularPattern` rotation, Hermite data and surrounding nodes
+(`Union`, `Shell`, `Offset`, `Blend`):
+
+- **Accuracy**: at `h = 0.25` (off-lattice), `surface_nets` had lower worst-case half-wall
+  error on all three surfaces (`5.802147e-3` vs `8.839374e-3` on Gyroid, `5.737406e-3` vs
+  `5.909572e-3` on Schwarz P, `9.347522e-3` vs `1.029882e-2` on Diamond), lower worst-case
+  band SDF error on Gyroid and Diamond, and faster `0.50` to `0.25` convergence (`4.570` to
+  `4.714` vs `2.612` to `2.835`).
+- **Cost (`timed.py --wait`, `--release`)**: Hermite-QEF took `0.11` to `0.29` s vs `0.04`
+  to `0.13` s for `surface_nets`, and roughly twice the peak RSS (`29442048` to `57737216`
+  bytes vs `14319616` to `27033600` bytes).
+
+Decided by the owner (2026-11-30): **keep `surface_nets` for the TPMS mid-surface `f = 0`**
+as an explicit measured exception to ADR-0045 item 2, because `f = 0` is a single C∞ smooth
+surface with no sharp CSG seams or corners.
