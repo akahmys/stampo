@@ -341,9 +341,9 @@ is the first half's plan's to propose.
 
 ### M7 — Dual Contouring with a QEF
 
-- [ ] Spike: the mesh's manifoldness and self-intersection against `surface_nets`
-      (answers Q16)
-- [ ] A mesher from Hermite data
+- [x] Spike: the mesh's manifoldness and self-intersection against `surface_nets`
+      (answers Q16; `spikes/q16-dc-qef`, `spikes/q16b-dc-repair`, ADR-0049)
+- [ ] A mesher from Hermite data (`dual_contouring(&sdf)`, ADR-0049)
 - [ ] **Accepted when** M1's parts are meshed with their sharp edges kept, the mesh closed
 
 ### M9 — Curves in space, sweeps, lofts and chamfers, set by the owner (2026-11-22)
@@ -378,7 +378,6 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | :--- | :--- | :--- | :--- |
 | Q14 | How is a region seen from a direction found on a sparse grid, and at what cost? | a sweep along the direction over the topology | a spike before M5's visibility |
 | Q15 | What does a lattice of many struts cost to evaluate, and how are they binned? | struts binned by leaf-sized cells | a spike before M6 |
-| Q16 | Is Dual Contouring with a QEF on stampino's Hermite data closed and free of self-intersection on M1's parts? | a QEF clamped to its cell, measured against `surface_nets` | a spike before M7 |
 | Q17 | How is a smooth join's and a shell's B-rep made: a union's seam filleted by arris, which refuses NURBS pairs and some corners; a B-rep shell agreeing with the SDF's where the solid has a concave edge; and how a graph names an edge? | none yet (ADR-0035) | a spike before their B-rep is planned |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |

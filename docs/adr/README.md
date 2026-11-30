@@ -79,3 +79,4 @@ A record is `Proposed` until the human accepts it.
 | [0046](0046-geometry-is-held-to-the-model-s-size-and-a-grid-to-its-resolution.md) | Computed geometry is held to the model's size, a grid's values to f32, and a grid's shapes to its resolution |
 | [0047](0047-a-solid-s-mass-properties-are-weighted-by-phi-and-state-their-error-by-the-voxel.md) | A solid's mass properties are weighted by φ, and state their error by the voxel |
 | [0048](0048-closed-voids-are-interior-air-components-of-the-sdf.md) | Closed voids are 6-connected interior air components of the SDF |
+| [0049](0049-dual-contouring-with-qef-and-local-repair.md) | Dual Contouring with a QEF repairs self-intersections locally toward the cell mass point |
