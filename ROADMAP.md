@@ -354,7 +354,8 @@ After M7 (reordered by the owner, 2026-11-30); plan approved by the owner (2026-
 `c` and asymmetric `(c1, c2)` considered).
 
 - [x] A curve in space (`Curve3d`, `Node::Curve3d` producing `Kind::Path`, ADR-0050)
-- [ ] Spike: a sweep's moving frame, SDF evaluation, Hermite data and B-rep fitting
+- [x] Spike: a sweep's moving frame, SDF evaluation, Hermite data and B-rep fitting
+      (answers Q33; `spikes/q33-sweep-frame`, ADR-0051)
 - [ ] A sweep along a `Kind::Path`, with optional scale and twist laws (SDF and B-rep)
 - [ ] Spike: a loft's section correspondence, interpolation, SDF evaluation and B-rep fitting
 - [ ] A loft through several sections (SDF and B-rep)

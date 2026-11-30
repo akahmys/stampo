@@ -81,3 +81,4 @@ A record is `Proposed` until the human accepts it.
 | [0048](0048-closed-voids-are-interior-air-components-of-the-sdf.md) | Closed voids are 6-connected interior air components of the SDF |
 | [0049](0049-dual-contouring-with-qef-and-local-repair.md) | Dual Contouring with a QEF repairs self-intersections locally toward the cell mass point |
 | [0050](0050-curves-in-space-are-3d-nurbs-producing-paths.md) | Curves in space are 3D NURBS producing Kind::Path |
+| [0051](0051-a-sweep-follows-a-rotation-minimizing-frame.md) | A sweep follows a rotation-minimizing frame |

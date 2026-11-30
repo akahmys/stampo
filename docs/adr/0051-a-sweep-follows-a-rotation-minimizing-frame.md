@@ -1,0 +1,54 @@
+# ADR-0051: A sweep follows a rotation-minimizing frame
+
+- **Status**: Accepted
+- **Date**: 2026-12-01
+
+## Context
+
+M9 adds a 3D `Sweep` node that sweeps a closed 2D `Profile` along any `Kind::Path`
+(`Curve3d` or `OnMap`, ADR-0050), with optional `scale` and `twist` `Law`s and both SDF
+and B-rep output. Q33 (`spikes/q33-sweep-frame`) measured Frenet-Serret, fixed-up and
+double-reflection Rotation-Minimizing Frames (RMF), SDF accuracy, empirical Lipschitz
+constants, Hermite normals, and bicubic NURBS B-rep assembly in `arris`.
+
+## Decision
+
+- `Node::Sweep(Sweep)` (`Role::Shape(Shape::Sweep)`, `has_brep() == true`) holds a closed
+  `Profile`, a `path: NodeId` (`Kind::Path`), optional `scale: Option<NodeId>` (`Kind::Law`,
+  every control value positive) and `twist: Option<NodeId>` (`Kind::Law`, radians), and
+  `lipschitz: Value` (at least 1, ADR-0028, since Q33 measured `|∇φ|` up to 1.2247 on
+  steep scale and 1.7348 on steep twist). Canonical serialization adds `"Sweep"` within
+  `FORMAT = 4`.
+- The moving frame is the Wang et al. (2008) double-reflection RMF built on 64 stations
+  along the path's parameter domain (Q33: 0 failures and 0 flips across all 7 fixtures,
+  max angle error vs `M=2048` at most `2.813e-5` rad, on a 48-span trefoil), evaluated
+  continuously by double reflection from the bracketing stations. On a C1-closed path
+  (end points and end tangents equal), the holonomy `Δθ` is removed by rotating the frame
+  by `−Δθ·t` along the domain (Q33: `Δθ = −2.226` rad on the trefoil, residual `0` after).
+- A closed path must be C1-closed: one whose end points meet but whose end tangents differ
+  is an error, since the frame cannot close there (Q33: a residual equal to the tangent gap,
+  `7.608e-3` rad). On a closed path, `scale` must take the same value at both ends and
+  `twist` must change by a whole number of turns, or the profile would not meet itself;
+  otherwise it is an error.
+- SDF evaluation finds the nearest point on the path (`Path::nearest`), projects the offset
+  into the twisted and scaled RMF, evaluates the 2D profile signed distance, and joins with
+  open-end plane excess via `sdf::extrude` on an open path, and alone on a closed one (Q33:
+  max band error `3.224e-10` on a straight cylinder, `3.997e-15` on a quarter torus and
+  `2.665e-15` on a full torus). Hermite normals use central differences and faces are
+  named `side k`, `start`, and `end` as `Scroll` does (Q33: 0 `no_normal`, the closed
+  trefoil included).
+- B-rep construction in `stampino-brep` fits bicubic NURBS side patches via `Interpolation`,
+  one patch per profile edge or curve knot span and each piece between path and law knots,
+  with exact plane end caps on an open path and none on a closed one, whose side patches
+  meet themselves (Q33: all 11 solids passed `arris` `Level::Full`; max surface deviation
+  `7.234e-5` open and `3.617e-5` on a full torus, volume relative error `2.076e-7` on both
+  tori). Splitting at the path's knots is required: one patch across them deviated by up to
+  `1.438e-3` on a closed trefoil, against `9.350e-6` split at its knots with 9 stations each.
+
+## Consequences
+
+`Sweep` shares `Kind::Path`, `Profile`, `Law`, `Interpolation`, and `Scroll`'s face-naming
+and central-difference Hermite conventions, with both SDF and STEP output. A path with many
+knots yields many faces: 192 on the closed trefoil, whose assembly and `Level::Full` check
+took most of Q33's 483 s B-rep run. Closed sweeps with a `scale` law, C0 corners inside a
+path, and self-intersecting sweeps were not measured.

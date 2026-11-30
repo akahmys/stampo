@@ -262,7 +262,36 @@ fn fixtures() -> Vec<(&'static str, Curve3d)> {
         ("F4_vertical_loop", f4),
         ("F5_closed_3d", f5),
         ("F5b_closed_c1_circle", f5b),
+        ("F5c_closed_c1_trefoil", trefoil_c1()),
     ]
+}
+
+/// F5c: a non-planar C1-closed clamped cubic whose control polygon follows a trefoil knot
+/// (x = sin t + 2 sin 2t, y = cos t - 2 cos 2t, z = -sin 3t). Uniform knots make the end
+/// derivatives `3/h (Q1 - Q0)` and `3/h (Qn - Qn-1)`, equal since Q1 - Q0 = Qn - Qn-1 = e.
+fn trefoil_c1() -> Curve3d {
+    let n = 48;
+    let c: Vec<Vec3f> = (0..n)
+        .map(|k| {
+            let t = TAU * k as f64 / n as f64;
+            [t.sin() + 2.0 * (2.0 * t).sin(), t.cos() - 2.0 * (2.0 * t).cos(), -(3.0 * t).sin()]
+        })
+        .collect();
+    let e = scale(sub(c[1], c[n - 1]), 0.25);
+    let mut pts = vec![c[0], add(c[0], e)];
+    pts.extend_from_slice(&c[1..]);
+    pts.push(sub(c[0], e));
+    pts.push(c[0]);
+    let count = pts.len();
+    let spans = count - 3;
+    let mut knots = vec![0.0; 4];
+    knots.extend((1..spans).map(|i| i as f64 / spans as f64));
+    knots.extend([1.0; 4]);
+    Curve3d::new(3, knots, pts, vec![1.0; count])
+}
+
+fn fixture(name: &str) -> Curve3d {
+    fixtures().into_iter().find(|(n, _)| *n == name).unwrap().1
 }
 
 fn quarter_arc(r: f64) -> Curve3d {
@@ -321,8 +350,14 @@ fn run_frames() {
             let first = rmf_table[0].1;
             let last = rmf_table[rmf_table.len() - 1].1;
             let residual = dot(first.u, last.u).clamp(-1.0, 1.0).acos();
+            let tangent_gap = dot(first.t, last.t).clamp(-1.0, 1.0).acos();
+            // The frame as evaluated continuously at both ends of the domain.
+            let e0 = eval_rmf(&curve, &rmf_table, u0);
+            let e1 = eval_rmf(&curve, &rmf_table, u1);
+            let eval_residual = dot(e0.u, e1.u).clamp(-1.0, 1.0).acos();
             println!(
-                "closed {name}: holonomy_rad={holonomy:.6} closed_residual_rad={residual:.3e}"
+                "closed {name}: holonomy_rad={holonomy:.6} closed_residual_rad={residual:.3e} \
+                 tangent_gap_rad={tangent_gap:.3e} eval_residual_rad={eval_residual:.3e}"
             );
         }
     }
@@ -580,6 +615,106 @@ fn run_sdf() {
         }
         println!("sdf {label}: max_grad={max_grad:.4}");
     }
+
+    run_sdf_closed();
+}
+
+/// Central-difference gradient of `f` at `p`.
+fn grad(f: &dyn Fn(Vec3f) -> f64, p: Vec3f, eps: f64) -> Vec3f {
+    let d = |k: usize| {
+        let mut e = [0.0; 3];
+        e[k] = eps;
+        (f(add(p, e)) - f(sub(p, e))) / (2.0 * eps)
+    };
+    [d(0), d(1), d(2)]
+}
+
+/// Part 2b: sweeps along closed paths, where no end plane joins the profile distance.
+fn run_sdf_closed() {
+    println!("## Part 2b: closed-path SDF and Hermite check");
+    // Full torus: tilted C1-closed circle F5b (R = 5, plane y = z), circle profile r = 1.5.
+    let circle = fixture("F5b_closed_c1_circle");
+    let (circle_rmf, _) = build_rmf(&circle, 128, true);
+    let n = [0.0, -FRAC_1_SQRT_2, FRAC_1_SQRT_2];
+    let torus = |p: Vec3f| sweep_sdf(&circle, &circle_rmf, p, |q| circle_sdf(q, 1.5), |_| 1.0, |_| 0.0);
+    let mut max_err = 0.0_f64;
+    let mut max_grad = 0.0_f64;
+    let h = 0.4;
+    for ix in -18..=18 {
+        for iy in -18..=18 {
+            for iz in -18..=18 {
+                let p = [(ix as f64 + 0.5) * h, (iy as f64 + 0.5) * h, (iz as f64 + 0.5) * h];
+                let axial = dot(p, n);
+                let rho = norm(sub(p, scale(n, axial)));
+                let exact = (rho - 5.0).hypot(axial) - 1.5;
+                if exact.abs() <= 1.0 {
+                    let got = torus(p);
+                    max_err = max_err.max((got - exact).abs());
+                    max_grad = max_grad.max(norm(grad(&torus, p, 1e-4)));
+                }
+            }
+        }
+    }
+    println!("sdf F5b_full_torus: max_band_err={max_err:.3e} max_grad={max_grad:.4}");
+
+    // Trefoil F5c with a square profile (a = 0.25), without and with a 2*pi twist.
+    let knot = fixture("F5c_closed_c1_trefoil");
+    let (knot_rmf, _) = build_rmf(&knot, 128, true);
+    for (label, total_twist) in [("F5c_trefoil_sq", 0.0), ("F5c_trefoil_sq_twist_tau", TAU)] {
+        let f = |p: Vec3f| {
+            sweep_sdf(&knot, &knot_rmf, p, |q| square_sdf(q, 0.25), |_| 1.0, |t| total_twist * t)
+        };
+        let step = 0.15;
+        let (nx, ny, nz) = (44usize, 44usize, 18usize);
+        let at = |ix: usize, iy: usize, iz: usize| {
+            [-3.3 + ix as f64 * step, -3.3 + iy as f64 * step, -1.3 + iz as f64 * step]
+        };
+        let mut vals = vec![0.0_f64; nx * ny * nz];
+        let mut max_grad = 0.0_f64;
+        for ix in 0..nx {
+            for iy in 0..ny {
+                for iz in 0..nz {
+                    let p = at(ix, iy, iz);
+                    let v = f(p);
+                    vals[(ix * ny + iy) * nz + iz] = v;
+                    if v.abs() <= 0.3 {
+                        max_grad = max_grad.max(norm(grad(&f, p, 1e-5)));
+                    }
+                }
+            }
+        }
+        let (mut crossings, mut no_normal) = (0usize, 0usize);
+        for ix in 0..nx - 1 {
+            for iy in 0..ny {
+                for iz in 0..nz {
+                    let va = vals[(ix * ny + iy) * nz + iz];
+                    let vb = vals[((ix + 1) * ny + iy) * nz + iz];
+                    if (va < 0.0) == (vb < 0.0) {
+                        continue;
+                    }
+                    crossings += 1;
+                    let (pa, pb) = (at(ix, iy, iz), at(ix + 1, iy, iz));
+                    let (mut lo, mut hi) = (0.0_f64, 1.0_f64);
+                    for _ in 0..40 {
+                        let mid = 0.5 * (lo + hi);
+                        let vm = f(add(scale(pa, 1.0 - mid), scale(pb, mid)));
+                        if (vm < 0.0) == (va < 0.0) {
+                            lo = mid;
+                        } else {
+                            hi = mid;
+                        }
+                    }
+                    let m = 0.5 * (lo + hi);
+                    let g = grad(&f, add(scale(pa, 1.0 - m), scale(pb, m)), step * 1e-3);
+                    let expected_sign = if vb > va { 1.0 } else { -1.0 };
+                    if !g[0].is_finite() || g[0] * expected_sign <= 0.0 {
+                        no_normal += 1;
+                    }
+                }
+            }
+        }
+        println!("sdf {label}: max_grad={max_grad:.4} crossings={crossings} no_normal={no_normal}");
+    }
 }
 
 /// Fit a bicubic B-spline surface through a regular grid `pts[i][j]` (nu x nv) at uniform parameters.
@@ -818,6 +953,200 @@ fn build_sweep_brep(
     (m, built.body, max_dev)
 }
 
+/// A closed B-rep solid for a sweep of the square [-a, a]^2 along the C1-closed `curve`,
+/// without end caps. The spine is split into `segs` segments of `stations` stations each, so
+/// that every edge joins two distinct vertices: 4 * segs vertices, 4 * segs longitudinal and
+/// 4 * segs cross edges, and 4 * segs side faces. The twist runs from 0 to `total_twist`, a
+/// multiple of a quarter turn, so that the profile's vertices meet themselves at the seam.
+/// Returns the model, the body, the max side-surface deviation, and the seam gap.
+fn build_closed_sweep_brep(
+    curve: &Curve3d,
+    a: f64,
+    breaks: &[f64],
+    stations: usize,
+    total_twist: f64,
+) -> (Model, arris::topo::Body, f64, f64) {
+    let segs = breaks.len() - 1;
+    let poly: [[f64; 2]; 4] = [[-a, -a], [-a, a], [a, a], [a, -a]];
+    let (rmf_table, _) = build_rmf(curve, 128, true);
+    let knots = curve.knots();
+    let (u0, u1) = (knots[0], knots[knots.len() - 1]);
+    let eval_pt = |t: f64, q: [f64; 2]| -> Vec3f {
+        let f = eval_rmf(curve, &rmf_table, u0 + t * (u1 - u0));
+        let (sa, ca) = (total_twist * t).sin_cos();
+        let u_tw = add(scale(f.u, ca), scale(f.v, sa));
+        let v_tw = add(scale(f.u, -sa), scale(f.v, ca));
+        add(f.p, add(scale(u_tw, q[0]), scale(v_tw, q[1])))
+    };
+    // How far the profile's corners at t = 1 land from where they started at t = 0.
+    let seam_gap = poly
+        .iter()
+        .map(|&q| {
+            // After a quarter-turn multiple, corner i lands on corner i + k.
+            let k = (total_twist / FRAC_PI_2).round() as usize % 4;
+            let back = poly.iter().position(|&r| r == q).unwrap();
+            norm(sub(eval_pt(1.0, q), eval_pt(0.0, poly[(back + 4 - k) % 4])))
+        })
+        .fold(0.0_f64, f64::max);
+
+    // side[k][i]: segment k, profile edge i (corner i to corner i + 1).
+    let mut side = Vec::with_capacity(segs);
+    let mut max_dev = 0.0_f64;
+    for k in 0..segs {
+        let mut row = Vec::with_capacity(4);
+        for e in 0..4 {
+            let (p0, p1) = (poly[e], poly[(e + 1) % 4]);
+            let t_of = |j: f64| breaks[k] + (breaks[k + 1] - breaks[k]) * j / (stations - 1) as f64;
+            let mut grid = vec![vec![[0.0; 3]; stations]; 2];
+            for j in 0..stations {
+                grid[0][j] = eval_pt(t_of(j as f64), p0);
+                grid[1][j] = eval_pt(t_of(j as f64), p1);
+            }
+            let surf = fit_surface(&grid);
+            let nv = surf.counts()[1];
+            let row_of = |r: usize| -> Vec<Vec3f> {
+                (0..nv).map(|j| { let p = surf.control_points()[r * nv + j]; [p.x, p.y, p.z] }).collect()
+            };
+            let c0 = Curve3d::new(surf.degree()[1] as u32, surf.knots()[1].to_vec(), row_of(0), vec![1.0; nv]);
+            let c1 = Curve3d::new(surf.degree()[1] as u32, surf.knots()[1].to_vec(), row_of(1), vec![1.0; nv]);
+            for j in 0..(stations - 1) {
+                let s = (j as f64 + 0.5) / (stations - 1) as f64;
+                let exact = eval_pt(t_of(j as f64 + 0.5), [0.5 * (p0[0] + p1[0]), 0.5 * (p0[1] + p1[1])]);
+                let a0: Vec3f = point_3d(&c0, s).unwrap();
+                let a1: Vec3f = point_3d(&c1, s).unwrap();
+                max_dev = max_dev.max(norm(sub(scale(add(a0, a1), 0.5), exact)));
+            }
+            row.push(surf);
+        }
+        side.push(row);
+    }
+
+    let mut m = Model::new(Precision::default()).unwrap();
+    let tol = m.precision().default_tolerance;
+    // Vertex (k, i): corner i at t = k / segs.
+    let vtx = |k: usize, i: usize| (k % segs) * 4 + i;
+    let mut vertices = Vec::with_capacity(4 * segs);
+    for k in 0..segs {
+        for q in poly {
+            let p = eval_pt(breaks[k], q);
+            vertices.push(VertexSpec::New { point: Point3::new(p[0], p[1], p[2]), tolerance: tol });
+        }
+    }
+    // At the seam a quarter-turn twist k_tw carries corner i of the last segment's end onto
+    // corner i - k_tw of the first station.
+    let k_tw = (total_twist / FRAC_PI_2).round() as usize % 4;
+    let end_vtx = |k: usize, i: usize| if k + 1 == segs { vtx(0, (i + 4 - k_tw) % 4) } else { vtx(k + 1, i) };
+    let mut edges = Vec::with_capacity(8 * segs);
+    // Longitudinal edge (k, i) = edges[k * 4 + i], the u = 0 row of side[k][i].
+    for k in 0..segs {
+        for i in 0..4 {
+            let s = &side[k][i];
+            let nv = s.counts()[1];
+            let ctrl: Vec<Point3> = (0..nv).map(|j| s.control_points()[j]).collect();
+            let nc = NurbsCurve::new(s.degree()[1], s.knots()[1].to_vec(), ctrl, vec![1.0; nv]).unwrap();
+            let cid = m.add_curve(Curve::Nurbs(nc));
+            edges.push(EdgeSpec::New {
+                geometry: EdgeGeometry::Curve { curve: cid, range: Interval::new(0.0, 1.0).unwrap() },
+                start: VertexKey::New(vtx(k, i)),
+                end: VertexKey::New(end_vtx(k, i)),
+                tolerance: tol,
+            });
+        }
+    }
+    // Cross edge (k, i) = edges[4 * segs + k * 4 + i], corner i to i + 1 at t = k / segs.
+    for k in 0..segs {
+        for i in 0..4 {
+            let s = &side[k][i];
+            let nv = s.counts()[1];
+            let (p0, p1) = (s.control_points()[0], s.control_points()[nv]);
+            let nc = NurbsCurve::new(1, vec![0.0, 0.0, 1.0, 1.0], vec![p0, p1], vec![1.0, 1.0]).unwrap();
+            let cid = m.add_curve(Curve::Nurbs(nc));
+            edges.push(EdgeSpec::New {
+                geometry: EdgeGeometry::Curve { curve: cid, range: Interval::new(0.0, 1.0).unwrap() },
+                start: VertexKey::New(vtx(k, i)),
+                end: VertexKey::New(vtx(k, (i + 1) % 4)),
+                tolerance: tol,
+            });
+        }
+    }
+    let cross = |k: usize, i: usize| 4 * segs + (k % segs) * 4 + i;
+    let line2 = |o: [f64; 2], d: [f64; 2]| -> Curve2 {
+        Curve2::Line { origin: Point2::new(o[0], o[1]), direction: UnitVec2::new_normalize(Vec2::new(d[0], d[1])) }
+    };
+    let mut faces = Vec::with_capacity(4 * segs);
+    for k in 0..segs {
+        for i in 0..4 {
+            let sid = m.add_surface(Surface::Nurbs(side[k][i].clone()));
+            let p0 = m.add_curve2(line2([0.0, 0.0], [1.0, 0.0]));
+            let p1 = m.add_curve2(line2([1.0, 0.0], [0.0, 1.0]));
+            let p2 = m.add_curve2(line2([0.0, 1.0], [1.0, 0.0]));
+            let p3 = m.add_curve2(line2([0.0, 0.0], [0.0, 1.0]));
+            // The far cross edge: at the seam, the first station's edge i - k_tw.
+            let far = if k + 1 == segs { cross(0, (i + 4 - k_tw) % 4) } else { cross(k + 1, i) };
+            faces.push(FaceSpec::New {
+                surface: sid,
+                orientation: Orientation::Reversed,
+                loops: vec![vec![
+                    UseSpec { edge: EdgeKey::New(k * 4 + i), orientation: Orientation::Forward, pcurve: p3 },
+                    UseSpec { edge: EdgeKey::New(far), orientation: Orientation::Forward, pcurve: p2 },
+                    UseSpec { edge: EdgeKey::New(k * 4 + (i + 1) % 4), orientation: Orientation::Reversed, pcurve: p1 },
+                    UseSpec { edge: EdgeKey::New(cross(k, i)), orientation: Orientation::Reversed, pcurve: p0 },
+                ]],
+                tolerance: tol,
+            });
+        }
+    }
+    let assembly = Assembly { vertices, edges, shells: vec![faces], ..Assembly::default() };
+    let (builder, _) = Builder::assemble(&mut m, tol, assembly).unwrap();
+    let built = builder.finish(&mut m, BodyKind::Solid).unwrap();
+    (m, built.body, max_dev, seam_gap)
+}
+
+fn run_brep_closed() {
+    println!("## Part 3b: closed-path B-rep without caps");
+    // `split`: "halves" splits the spine at t = 0.5 only, as fixed before the first trial;
+    // "knots" splits it at every distinct knot of the path, as ADR-0051 proposes, added after
+    // the halves missed `max_dev` (see REPORT.md).
+    let cases: Vec<(&str, Curve3d, f64, &str, usize, f64, Option<f64>)> = vec![
+        // Pappus: square area 4 a^2 = 1 swept around R = 5.
+        ("F5b_full_torus_sq", fixture("F5b_closed_c1_circle"), 0.5, "halves", 33, 0.0, Some(TAU * 5.0)),
+        ("F5c_trefoil_sq", fixture("F5c_closed_c1_trefoil"), 0.25, "halves", 65, 0.0, None),
+        ("F5c_trefoil_sq_twist_tau", fixture("F5c_closed_c1_trefoil"), 0.25, "halves", 65, TAU, None),
+        ("F5b_full_torus_sq", fixture("F5b_closed_c1_circle"), 0.5, "knots", 17, 0.0, Some(TAU * 5.0)),
+        ("F5c_trefoil_sq", fixture("F5c_closed_c1_trefoil"), 0.25, "knots", 5, 0.0, None),
+        ("F5c_trefoil_sq", fixture("F5c_closed_c1_trefoil"), 0.25, "knots", 9, 0.0, None),
+        ("F5c_trefoil_sq_twist_tau", fixture("F5c_closed_c1_trefoil"), 0.25, "knots", 9, TAU, None),
+    ];
+    for (name, curve, a, split, stations, twist, exact_vol) in cases {
+        let knots = curve.knots();
+        let (u0, u1) = (knots[0], knots[knots.len() - 1]);
+        let breaks: Vec<f64> = if split == "halves" {
+            vec![0.0, 0.5, 1.0]
+        } else {
+            let mut b: Vec<f64> = knots.iter().map(|k| (k - u0) / (u1 - u0)).collect();
+            b.dedup();
+            b
+        };
+        let segs = breaks.len() - 1;
+        let (m, body, max_dev, seam_gap) = build_closed_sweep_brep(&curve, a, &breaks, stations, twist);
+        let fast_ok = check(&m, body, Level::Fast).is_ok();
+        let full = check(&m, body, Level::Full);
+        let full_ok = full.is_ok();
+        if !full_ok {
+            println!("brep {name}: full_check_report={full:?}");
+        }
+        let props = mass_properties(&m, body, &Control::NONE).unwrap();
+        let tail = exact_vol.map_or(String::new(), |ev| {
+            format!(" exact={ev:.6} rel_err={:.3e}", (props.volume - ev).abs() / ev)
+        });
+        println!(
+            "brep {name}: split={split} segs={segs} stations={stations} max_dev={max_dev:.3e} seam_gap={seam_gap:.3e} \
+             fast_ok={fast_ok} full_ok={full_ok} vol={:.6}{tail}",
+            props.volume
+        );
+    }
+}
+
 fn run_brep() {
     println!("## Part 3: B-rep fitting, arris Level::Full check, and mass_properties");
     let cases: Vec<(&str, Curve3d, f64, usize, bool, bool, Option<f64>)> = vec![
@@ -853,13 +1182,16 @@ fn main() {
     match mode.as_str() {
         "frames" => run_frames(),
         "sdf" => run_sdf(),
-        "brep" => run_brep(),
+        "brep" | "time_brep" => {
+            run_brep();
+            run_brep_closed();
+        }
         "time_sdf" => run_sdf(),
-        "time_brep" => run_brep(),
         _ => {
             run_frames();
             run_sdf();
             run_brep();
+            run_brep_closed();
         }
     }
 }
