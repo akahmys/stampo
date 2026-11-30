@@ -1,0 +1,179 @@
+## run.sh 8d531db 2026-11-30
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling autocfg v1.5.1
+   Compiling quote v1.0.47
+   Compiling typenum v1.20.1
+   Compiling thiserror v2.0.21
+   Compiling libm v0.2.16
+   Compiling bytemuck v1.25.2
+   Compiling rawpointer v0.2.1
+   Compiling crossbeam-utils v0.8.23
+   Compiling robust v1.2.0
+   Compiling crossbeam-epoch v0.9.21
+   Compiling wide v1.7.1
+   Compiling num-traits v0.2.19
+   Compiling matrixmultiply v0.3.11
+   Compiling hybrid-array v0.4.15
+   Compiling crossbeam-deque v0.8.8
+   Compiling libc v0.2.191
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling syn v3.0.9
+   Compiling rayon-core v1.13.0
+   Compiling num-complex v0.4.6
+   Compiling num-integer v0.1.47
+   Compiling approx v0.5.1
+   Compiling syn v2.0.119
+   Compiling num-rational v0.4.2
+   Compiling block-buffer v0.12.1
+   Compiling crypto-common v0.2.2
+   Compiling serde_json v1.0.151
+   Compiling serde v1.0.229
+   Compiling zerocopy v0.8.63
+   Compiling const-oid v0.10.2
+   Compiling cpufeatures v0.3.1
+   Compiling digest v0.11.3
+   Compiling cfg-if v1.0.5
+   Compiling either v1.19.0
+   Compiling itoa v1.0.18
+   Compiling memchr v2.8.3
+   Compiling sha2 v0.11.0
+   Compiling rayon v1.12.0
+   Compiling thiserror-impl v2.0.21
+   Compiling serde_derive v1.0.229
+   Compiling zerocopy-derive v0.8.63
+   Compiling simba v0.10.2
+   Compiling stampino-param v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q33-sweep-frame.gLYS0X/crates/stampino-param)
+   Compiling nalgebra v0.35.0
+   Compiling brodo v1.4.0
+   Compiling stampino v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q33-sweep-frame.gLYS0X/crates/stampino)
+   Compiling arris-math v0.9.1
+   Compiling arris-geom v0.9.1
+   Compiling arris-topo v0.9.1
+   Compiling arris-check v0.9.1
+   Compiling arris-mesh v0.9.1
+   Compiling arris-ops v0.9.1
+   Compiling arris-io v0.9.1
+   Compiling arris v0.9.1
+   Compiling q33-sweep-frame v0.0.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q33-sweep-frame.gLYS0X/spikes/q33-sweep-frame)
+    Finished `release` profile [optimized] target(s) in 24.27s
+## Part 1: Frame comparison on F1-F5
+frame F1_straight frenet: failures=201 flips=0 total_twist=0.000000
+frame F1_straight fixed_up: failures=201 flips=0 total_twist=0.000000
+frame F1_straight rmf: failures=0 flips=0 total_twist=0.000000
+frame F2_inflection_S frenet: failures=0 flips=1 total_twist=0.000000
+frame F2_inflection_S fixed_up: failures=0 flips=0 total_twist=0.000000
+frame F2_inflection_S rmf: failures=0 flips=0 total_twist=0.000000
+frame F3_helix frenet: failures=0 flips=0 total_twist=1.176783
+frame F3_helix fixed_up: failures=0 flips=0 total_twist=1.179002
+frame F3_helix rmf: failures=0 flips=0 total_twist=0.034415
+frame F4_vertical_loop frenet: failures=0 flips=0 total_twist=5.482732
+frame F4_vertical_loop fixed_up: failures=0 flips=0 total_twist=6.263744
+frame F4_vertical_loop rmf: failures=0 flips=0 total_twist=0.076605
+frame F5_closed_3d frenet: failures=0 flips=0 total_twist=5.208157
+frame F5_closed_3d fixed_up: failures=0 flips=0 total_twist=2.345692
+frame F5_closed_3d rmf: failures=0 flips=0 total_twist=0.066958
+closed F5_closed_3d: holonomy_rad=0.000041 closed_residual_rad=7.608e-3
+frame F5b_closed_c1_circle frenet: failures=0 flips=0 total_twist=0.000000
+frame F5b_closed_c1_circle fixed_up: failures=0 flips=0 total_twist=3.140532
+frame F5b_closed_c1_circle rmf: failures=0 flips=0 total_twist=0.000000
+closed F5b_closed_c1_circle: holonomy_rad=0.000000 closed_residual_rad=0.000e0
+## Part 1b: RMF station convergence vs M=2048
+rmf_conv F1_straight M=32: max_angle_rad=0.000e0
+rmf_conv F1_straight M=64: max_angle_rad=0.000e0
+rmf_conv F1_straight M=128: max_angle_rad=0.000e0
+rmf_conv F1_straight M=256: max_angle_rad=0.000e0
+rmf_conv F1_straight M=512: max_angle_rad=0.000e0
+rmf_conv F2_inflection_S M=32: max_angle_rad=0.000e0
+rmf_conv F2_inflection_S M=64: max_angle_rad=0.000e0
+rmf_conv F2_inflection_S M=128: max_angle_rad=0.000e0
+rmf_conv F2_inflection_S M=256: max_angle_rad=0.000e0
+rmf_conv F2_inflection_S M=512: max_angle_rad=0.000e0
+rmf_conv F3_helix M=32: max_angle_rad=2.274e-6
+rmf_conv F3_helix M=64: max_angle_rad=1.414e-7
+rmf_conv F3_helix M=128: max_angle_rad=2.107e-8
+rmf_conv F3_helix M=256: max_angle_rad=1.490e-8
+rmf_conv F3_helix M=512: max_angle_rad=1.490e-8
+rmf_conv F4_vertical_loop M=32: max_angle_rad=4.170e-6
+rmf_conv F4_vertical_loop M=64: max_angle_rad=2.792e-7
+rmf_conv F4_vertical_loop M=128: max_angle_rad=2.107e-8
+rmf_conv F4_vertical_loop M=256: max_angle_rad=2.107e-8
+rmf_conv F4_vertical_loop M=512: max_angle_rad=1.490e-8
+rmf_conv F5_closed_3d M=32: max_angle_rad=3.139e-6
+rmf_conv F5_closed_3d M=64: max_angle_rad=2.086e-7
+rmf_conv F5_closed_3d M=128: max_angle_rad=2.107e-8
+rmf_conv F5_closed_3d M=256: max_angle_rad=1.490e-8
+rmf_conv F5_closed_3d M=512: max_angle_rad=2.107e-8
+rmf_conv F5b_closed_c1_circle M=32: max_angle_rad=0.000e0
+rmf_conv F5b_closed_c1_circle M=64: max_angle_rad=0.000e0
+rmf_conv F5b_closed_c1_circle M=128: max_angle_rad=0.000e0
+rmf_conv F5b_closed_c1_circle M=256: max_angle_rad=0.000e0
+rmf_conv F5b_closed_c1_circle M=512: max_angle_rad=0.000e0
+## Part 2: SDF accuracy, Lipschitz |grad phi|, and Hermite check
+sdf F1_straight_cyl: max_band_err=3.224e-10
+sdf F3_quarter_torus: max_band_err=3.997e-15 max_grad=1.0000
+sdf helix_const_sq: max_grad=1.0000 crossings=24 no_normal=0
+sdf helix_scale_sq: max_grad=1.0006 crossings=18 no_normal=0
+sdf helix_twist_sq: max_grad=1.0027 crossings=24 no_normal=0
+sdf helix_scale_twist_sq: max_grad=1.0037 crossings=16 no_normal=0
+sdf steep_scale: max_grad=1.2247
+sdf steep_twist: max_grad=1.7348
+## Part 3: B-rep fitting, arris Level::Full check, and mass_properties
+brep F1_straight_sq: stations=5 max_dev=1.776e-15 fast_ok=true full_ok=true vol=40.000000 exact=40.000000 rel_err=3.553e-16
+brep F3_quarter_torus_sq: stations=17 max_dev=7.234e-5 fast_ok=true full_ok=true vol=62.831840 exact=62.831853 rel_err=2.076e-7
+brep F3_helix_const_sq: stations=65 max_dev=4.918e-5 fast_ok=true full_ok=true vol=71.963382
+brep F3_helix_scale_twist_sq: stations=65 max_dev=4.763e-5 fast_ok=true full_ok=true vol=41.978643
+## Timings (timed.py)
+## Part 2: SDF accuracy, Lipschitz |grad phi|, and Hermite check
+sdf F1_straight_cyl: max_band_err=3.224e-10
+sdf F3_quarter_torus: max_band_err=3.997e-15 max_grad=1.0000
+sdf helix_const_sq: max_grad=1.0000 crossings=24 no_normal=0
+sdf helix_scale_sq: max_grad=1.0006 crossings=18 no_normal=0
+sdf helix_twist_sq: max_grad=1.0027 crossings=24 no_normal=0
+sdf helix_scale_twist_sq: max_grad=1.0037 crossings=16 no_normal=0
+sdf steep_scale: max_grad=1.2247
+sdf steep_twist: max_grad=1.7348
+        2.33 real         2.31 user         0.02 sys
+             2637824  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 339  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 455  involuntary context switches
+         47724343072  instructions retired
+         10394858653  cycles elapsed
+             1704344  peak memory footprint
+timed: load at the start 2.44 3.05 2.71, at the end 2.57 3.07 2.72
+## Part 3: B-rep fitting, arris Level::Full check, and mass_properties
+brep F1_straight_sq: stations=5 max_dev=1.776e-15 fast_ok=true full_ok=true vol=40.000000 exact=40.000000 rel_err=3.553e-16
+brep F3_quarter_torus_sq: stations=17 max_dev=7.234e-5 fast_ok=true full_ok=true vol=62.831840 exact=62.831853 rel_err=2.076e-7
+brep F3_helix_const_sq: stations=65 max_dev=4.918e-5 fast_ok=true full_ok=true vol=71.963382
+brep F3_helix_scale_twist_sq: stations=65 max_dev=4.763e-5 fast_ok=true full_ok=true vol=41.978643
+       38.32 real        38.03 user         0.26 sys
+            21348352  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1480  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                5943  involuntary context switches
+       1182256047356  instructions retired
+        167178861584  cycles elapsed
+            19202480  peak memory footprint
+timed: load at the start 2.25 2.92 2.69, at the end 2.54 2.91 2.69
