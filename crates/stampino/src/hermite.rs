@@ -25,7 +25,7 @@ use crate::Sheets;
 use crate::error::EvalError;
 use crate::foot;
 use crate::offset::Shifted;
-use crate::point::{Decided, Decider, Pointwise};
+use crate::point::{Decided, Decider, FilletGradient, Pointwise};
 use crate::reach::Walk;
 use crate::scalar::{Dual, Scalar};
 use crate::settings::Settings;
@@ -60,6 +60,17 @@ pub(crate) fn asked<'g>(
         return Ok(None);
     };
     Ok(Some(Asked { field: Pointwise::new(graph, root, settings, sheets)?, steps, root }))
+}
+
+/// How [`Asked::differenced`] computes fallback normals by central differences.
+#[derive(Clone, Copy)]
+enum Difference {
+    /// No central-difference fallback.
+    Off,
+    /// Central differences on the operand's own field (outside blend fillets).
+    Field,
+    /// Central differences including QEF-redistanced blend operands (on blend fillets/offsets).
+    BlendQef,
 }
 
 /// A crossing found on an edge: its fraction, its normal, and its group's key, the deciding
@@ -218,13 +229,16 @@ impl<'g> Asked<'g> {
         let Decided::Shape(field, placement) = decider.by else {
             let (mut normal, name) =
                 self.own_face(walk, &decider, value.gradient, q, (axis, inside))?;
-            if matches!(decider.by, Decided::Fillet(true)) {
+            if matches!(decider.by, Decided::Fillet(FilletGradient::Redistanced)) {
                 normal = None;
             }
             // A fillet of an operand found numerically (or redistanced by QEF, ADR-0035) has no
             // usable analytic gradient, so fall back to central differences on the whole field.
-            let fallback = matches!(decider.by, Decided::Fillet(_) | Decided::Offset(..));
-            let normal = self.differenced(walk, normal, (fallback, true), q, h, (axis, inside))?;
+            let mode = match decider.by {
+                Decided::Fillet(_) | Decided::Offset(..) => Difference::BlendQef,
+                Decided::Inner(..) | Decided::Shape(..) => Difference::Off,
+            };
+            let normal = self.differenced(walk, normal, mode, q, h, (axis, inside))?;
             let normal = normal.ok_or(no_normal)?;
             return Ok(Found { fraction, normal, group: (decider.place, 0), name });
         };
@@ -232,8 +246,8 @@ impl<'g> Asked<'g> {
         let (kind, face) = field.face(local)?.ok_or(no_normal.clone())?;
         let normal = unit_along(value.gradient, axis, inside)
             .or_else(|| unit_along(placement.direction(face.normal), axis, inside));
-        let normal =
-            self.differenced(walk, normal, (field.numeric(), false), q, h, (axis, inside))?;
+        let mode = if field.numeric() { Difference::Field } else { Difference::Off };
+        let normal = self.differenced(walk, normal, mode, q, h, (axis, inside))?;
         let name = field.face_name(face.ordinal).map(|f| group_name(&decider, kind, &f));
         let (normal, name) = normal.zip(name).ok_or(no_normal)?;
         Ok(Found { fraction, normal, group: (decider.place, face.ordinal), name })
@@ -376,17 +390,19 @@ impl Asked<'_> {
         &self,
         walk: &mut Walk,
         mut normal: Option<[f32; 3]>,
-        (numeric, use_blend_qef): (bool, bool),
+        mode: Difference,
         p: [f64; 3],
         h: f64,
         (axis, inside): (usize, bool),
     ) -> Result<Option<[f32; 3]>, EvalError> {
-        let regions = if numeric && normal.is_none() {
+        let enabled = !matches!(mode, Difference::Off);
+        let use_blend_qef = matches!(mode, Difference::BlendQef);
+        let regions = if enabled && normal.is_none() {
             self.field.regions(walk, p)?
         } else {
             BTreeMap::new()
         };
-        for step in DIFFERENCE_STEPS.iter().filter(|_| numeric) {
+        for step in DIFFERENCE_STEPS.iter().filter(|_| enabled) {
             if normal.is_none() {
                 let g = differences(
                     |q| self.field.phi_held(walk, &regions, use_blend_qef, q),

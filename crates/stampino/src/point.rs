@@ -114,13 +114,21 @@ pub(crate) struct Decider<'p, 'g> {
     pub(crate) path: &'p str,
 }
 
+/// How a blend fillet's normal is obtained (ADR-0035, Q31).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum FilletGradient {
+    /// Both operands are exact-distance primitives: use the rolling ball's analytic gradient.
+    Analytic,
+    /// At least one operand was redistanced via Hermite-QEF: use central differences.
+    Redistanced,
+}
+
 /// What decides the field at a point.
 pub(crate) enum Decided<'p, 'g> {
     /// A shape's face: its field, and where it is placed.
     Shape(&'p ShapeField<'g>, Placement),
     /// A blend's rolling ball, both its operands within the radius (ADR-0035).
-    /// The flag is true when at least one operand was redistanced via QEF.
-    Fillet(bool),
+    Fillet(FilletGradient),
     /// A shell's inner surface: its solid's surface as meshed, and its solid's place
     /// (ADR-0036).
     Inner(&'p Hollow, usize),
@@ -335,14 +343,19 @@ impl<'g> Pointwise<'g> {
                 Decider { place, node: *node, by, path }
             }
             Some((node, Step::Blend(_, _, [a, b], path))) => {
-                let qef = matches!(
+                let redistanced = matches!(
                     self.steps.get(*a),
                     Some((_, Step::Offset(_, s, ..))) if s.for_blend
                 ) || matches!(
                     self.steps.get(*b),
                     Some((_, Step::Offset(_, s, ..))) if s.for_blend
                 );
-                Decider { place, node: *node, by: Decided::Fillet(qef), path }
+                let gradient = if redistanced {
+                    FilletGradient::Redistanced
+                } else {
+                    FilletGradient::Analytic
+                };
+                Decider { place, node: *node, by: Decided::Fillet(gradient), path }
             }
             Some((node, Step::Shell(solid, hollow, path))) => {
                 let by = Decided::Inner(hollow, *solid);

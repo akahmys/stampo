@@ -128,6 +128,17 @@ impl Settings {
         self.hermite
     }
 
+    /// These settings with Hermite data enabled at [`Self::DEFAULT_HERMITE_STEPS`] when not
+    /// already requested.
+    #[must_use]
+    pub(crate) const fn ensure_hermite(self) -> Self {
+        if self.hermite.is_some() {
+            self
+        } else {
+            Self { hermite: Some(Self::DEFAULT_HERMITE_STEPS), ..self }
+        }
+    }
+
     /// The most leaf-sized regions an evaluation considers, all its shapes together.
     #[must_use]
     pub const fn max_regions(&self) -> u64 {

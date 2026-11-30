@@ -9,13 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q31 blend operand distance (ADR-0035 option d, ADR-0045, 2026-11-30): added
-  exhaustive structural classifier `Graph::is_exact_distance` in `stampino-param`, counted
-  QEF-backed `Blend` (+1) against `Shell::MOST_NESTED` (16), redistanced non-exact-distance
-  blend operands via Hermite-QEF (`offset::shift_blend`, keeping sources and matching
-  Hermite data), added the seam probe test (`tests/blend.rs`) and updated affected blend
-  tests, `ARCHITECTURE.md` and `ADR-0045`. Next: retrospective and refactoring (unit count
-  reached 5), then the TPMS sheet's distance spike, then M7 (Q16).
+- **Done**: Retrospective and refactoring after 5 units (`9b982db` through `9103793`,
+  2026-11-30): reviewed ADR-0045/doc-sync finding (no rule change; keep `git grep` check),
+  rechecked brodo (`v1.4.0 = f0a9c44`, remote `HEAD = 0181c78` unchanged), deduplicated
+  `Settings::ensure_hermite` across `thickness.rs` and `qef.rs`, replaced bare `bool` flags
+  with `FilletGradient` and `Difference` in `point.rs`/`hermite.rs`, reordered §2 headings
+  to `M5 → M7 → M9 → M8 → M6`, and reset the retrospective counter. Next: TPMS sheet
+  distance spike (ADR-0045 item 2), then M7 (Q16 spike for public QEF mesher).
 - **Next**, set by the owner (2026-11-30, reordered by general shape-kernel priority):
   M5's core measurements first (B-rep mass properties and surface area, closed voids, wall
   thickness field, and M5's second half on `Offset`/`Opening`/`Closing`/`Shell`), then M7
@@ -160,9 +160,7 @@ History is in git.
   - A TPMS sheet takes its distance from `surface_nets`' mesh, not a Hermite-QEF surface as
     ADR-0045 item 2 has every distance; the difference is not measured (ADR-0045, ADR-0033).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - ADR-0045 kept saying Q25's and Q26's workarounds were removed after ADR-0036 measured
-    them kept, and §3 said the QEF paths' time was settled, which nothing measured.
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
@@ -344,23 +342,6 @@ is the first half's plan's to propose.
 - [x] The measurements of an offset's, an opening's, a closing's and a shell's results,
       within the first half's bounds, after Q30's redesign (`tests/m5_{offset,opening,closing,shell}.rs`)
 
-### M9 — Curves in space, sweeps, lofts and chamfers, set by the owner (2026-11-22)
-
-Before M7, a pump's volute, inlet and outlet ducts and diffuser channels being sweeps and
-lofts (the owner, 2026-11-22); its content and order planned first.
-
-- [ ] A curve in space
-- [ ] A sweep along it, its frame planned by a spike
-- [ ] A loft through several sections, their correspondence planned by a spike
-- [ ] A chamfer
-- [ ] **Accepted when** set by its plan, before it is built
-
-### M6 — Lattices
-
-- [ ] Spike: the cost of evaluating many struts (answers Q15)
-- [ ] A beam lattice node: its unit cells and a law of strut radius, SDF only
-- [ ] **Accepted when** a part filled with a graded lattice is written as SDF and STL
-
 ### M7 — Dual Contouring with a QEF
 
 - [ ] Spike: the mesh's manifoldness and self-intersection against `surface_nets`
@@ -368,11 +349,27 @@ lofts (the owner, 2026-11-22); its content and order planned first.
 - [ ] A mesher from Hermite data
 - [ ] **Accepted when** M1's parts are meshed with their sharp edges kept, the mesh closed
 
+### M9 — Curves in space, sweeps, lofts and chamfers, set by the owner (2026-11-22)
+
+After M7 (reordered by the owner, 2026-11-30); its content and order planned first.
+
+- [ ] A curve in space
+- [ ] A sweep along it, its frame planned by a spike
+- [ ] A loft through several sections, their correspondence planned by a spike
+- [ ] A chamfer
+- [ ] **Accepted when** set by its plan, before it is built
+
 ### M8 — Shape sensitivities by dual numbers
 
 - [ ] ∂φ/∂p for a parameter p, in the public API (ARCHITECTURE.md §4.5, ADR-0015)
 - [ ] **Accepted when** a sensitivity matches a finite difference of the SDF within a bound
       measured first
+
+### M6 — Lattices
+
+- [ ] Spike: the cost of evaluating many struts (answers Q15)
+- [ ] A beam lattice node: its unit cells and a law of strut radius, SDF only
+- [ ] **Accepted when** a part filled with a graded lattice is written as SDF and STL
 
 ## 3. Open questions and spikes
 

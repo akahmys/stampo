@@ -58,11 +58,7 @@ pub fn thin_walls(
     if min_thickness <= 0.0 {
         return Err(invalid(Requirement::Positive));
     }
-    let eval_settings = if settings.hermite_steps().is_some() {
-        *settings
-    } else {
-        (*settings).with_hermite(Settings::DEFAULT_HERMITE_STEPS)?
-    };
+    let eval_settings = settings.ensure_hermite();
     let sdf = evaluate(graph, root, &eval_settings)?;
     let half = 0.5 * min_thickness;
     let depths = depth_grid(&sdf, settings, half)?;
@@ -88,11 +84,7 @@ pub fn thickness_field(
     root: NodeId,
     settings: &Settings,
 ) -> Result<ThicknessField, EvalError> {
-    let eval_settings = if settings.hermite_steps().is_some() {
-        *settings
-    } else {
-        (*settings).with_hermite(Settings::DEFAULT_HERMITE_STEPS)?
-    };
+    let eval_settings = settings.ensure_hermite();
     let sdf = evaluate(graph, root, &eval_settings)?;
     let depths = full_depth_grid(&sdf, settings)?;
     let balls = medial_balls(&depths, &sdf.meta.transform)?;

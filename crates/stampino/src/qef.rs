@@ -54,11 +54,7 @@ type CellSamples = BTreeMap<[i32; 3], Vec<Sample>>;
 /// mesh overflows `u32` vertex indices or `i32` cell coordinates, and brodo's grid errors.
 pub fn redistance(graph: &Graph, root: NodeId, settings: &Settings) -> Result<Sdf, EvalError> {
     let keep_hermite = settings.hermite_steps().is_some();
-    let eval_settings = if keep_hermite {
-        *settings
-    } else {
-        (*settings).with_hermite(Settings::DEFAULT_HERMITE_STEPS)?
-    };
+    let eval_settings = settings.ensure_hermite();
     let sdf = evaluate(graph, root, &eval_settings)?;
     let hermite = sdf.hermite.as_ref().ok_or(EvalError::MeshTooLarge)?;
     let h = settings.voxel_size();
