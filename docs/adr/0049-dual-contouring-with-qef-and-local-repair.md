@@ -71,8 +71,8 @@ Accepted by the owner on 2026-11-30:
 
 ## Consequences
 
-- Q16 leaves ROADMAP.md §3, and M7's Q16 spike item is checked off.
-- `ARCHITECTURE.md` §5.1 is updated when the M7 implementation unit lands, not before.
-- The M7 implementation unit adds `dual_contouring` in `stampino` (with `write_stl`
-  compatibility) and verifies closedness, zero self-intersection, zero degeneracy and sharp
-  edge preservation on M1's parts and analytic sharp-edge fixtures.
+- Q16 left ROADMAP.md §3, and M7's Q16 spike item was checked off.
+- `dual_contouring` (`qef.rs`, `repair.rs`, `tests/dual_contouring.rs`) and `ARCHITECTURE.md`
+  §5.1 landed on 2026-11-30, using a flat sorted spatial grid with canonical-cell pair
+  deduplication (zero global pair `HashSet`, `68059136` bytes peak RSS on
+  `tests/dual_contouring.rs`).

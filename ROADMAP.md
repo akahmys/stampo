@@ -9,12 +9,14 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q32 spike (`spikes/q32-tpms-qef`, `1cce5ef`, 2026-11-30) and ADR-0033/ADR-0045
-  update: measured TPMS mid-surface `surface_nets` against Hermite-QEF across Gyroid,
-  Schwarz P and Diamond (`h = 1.0, 0.5, 0.25`), ADR-0033 cases, rotation, Hermite data and
-  compositions; `surface_nets` beat QEF in worst-case `h = 0.25` half-wall error, convergence
-  rate, release time and peak RSS, so the owner kept `surface_nets` as a measured exception
-  to ADR-0045 item 2. Next: M7 (Q16 spike for public QEF Dual Contouring mesher).
+- **Done**: M7 Dual Contouring with a QEF (`dual_contouring(&sdf)`, `qef.rs`, `repair.rs`,
+  `tests/dual_contouring.rs`, `ARCHITECTURE.md` §5.1, ADR-0049, 2026-11-30): Q16/Q16b
+  spikes (`17e7613`, `da6f77f`), ADR-0049 (`7bedd99`), and public `dual_contouring` with
+  optimal quad-diagonal selection and bounded local self-intersection repair (flat sorted
+  spatial grid with canonical-cell deduplication), verified closed, zero-degeneracy,
+  self-intersection-free and sharp-edge-preserving on boxes, cylinder, M1 impeller/volute,
+  M4 housing and TPMS gyroid (`42.83 s` user CPU, `64.9 MB` RSS). Next: M9 (3D curves,
+  sweeps, lofts, chamfers) — or M7 closure (retrospective, boundary review, fuzz, version).
 - **Next**, set by the owner (2026-11-30, reordered by general shape-kernel priority):
   M5's core measurements first (B-rep mass properties and surface area, closed voids, wall
   thickness field, and M5's second half on `Offset`/`Opening`/`Closing`/`Shell`), then M7
@@ -157,7 +159,7 @@ History is in git.
     data's in Q29b's bed at `HEAD` (2026-11-28). `tests/ties.rs` holds neither `m3` nor
     `row`, whose step 0.3 is no dyadic rational, their references needing exact arithmetic.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 1 (at most 5)
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 
@@ -343,8 +345,8 @@ is the first half's plan's to propose.
 
 - [x] Spike: the mesh's manifoldness and self-intersection against `surface_nets`
       (answers Q16; `spikes/q16-dc-qef`, `spikes/q16b-dc-repair`, ADR-0049)
-- [ ] A mesher from Hermite data (`dual_contouring(&sdf)`, ADR-0049)
-- [ ] **Accepted when** M1's parts are meshed with their sharp edges kept, the mesh closed
+- [x] A mesher from Hermite data (`dual_contouring(&sdf)`, ADR-0049)
+- [x] **Accepted when** M1's parts are meshed with their sharp edges kept, the mesh closed
 
 ### M9 — Curves in space, sweeps, lofts and chamfers, set by the owner (2026-11-22)
 

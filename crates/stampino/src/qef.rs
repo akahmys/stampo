@@ -19,6 +19,7 @@ use crate::error::EvalError;
 use crate::layers::{LEAF_EDGE, sampled};
 use crate::mesh::{Mesh, world};
 use crate::offset::{Nearest, prune};
+use crate::repair::repair_mesh;
 use crate::vector::dot;
 use crate::{Sdf, Settings, evaluate};
 
@@ -77,6 +78,51 @@ pub fn redistance(graph: &Graph, root: NodeId, settings: &Settings) -> Result<Sd
     })?;
     prune(&mut grid, band)?;
     Ok(Sdf { grid, meta: sdf.meta, hermite: if keep_hermite { sdf.hermite } else { None } })
+}
+
+/// Builds a closed, sharp-feature-preserving Dual Contouring (QEF) triangle mesh from
+/// `sdf`'s Hermite data (ARCHITECTURE.md §5.1, ADR-0049).
+///
+/// Each dual cell solves the 3×3 QEF about its crossings' mass point, splits each quad along
+/// the diagonal with better normal alignment, and locally relaxes any vertex belonging to a
+/// degenerate or self-intersecting triangle toward its cell's mass point.
+///
+/// # Errors
+///
+/// [`EvalError::NoHermite`] if `sdf` holds no Hermite data; [`EvalError::MeshTooLarge`] if
+/// vertices overflow `u32` or a cell overflows `i32`; brodo's errors from reading Hermite
+/// data.
+pub fn dual_contouring(sdf: &Sdf) -> Result<Mesh, EvalError> {
+    let hermite = sdf.hermite.as_ref().ok_or(EvalError::NoHermite)?;
+    let h = sdf.meta.transform[0][0];
+    let (cell_samples, raw_quads) = collect_crossings(hermite)?;
+    let mut indices: BTreeMap<[i32; 3], u32> = BTreeMap::new();
+    let mut vertices = Vec::with_capacity(cell_samples.len());
+    let mut mass = Vec::with_capacity(cell_samples.len());
+    for (cell, samples) in &cell_samples {
+        let idx = u32::try_from(vertices.len()).map_err(|_| EvalError::MeshTooLarge)?;
+        indices.insert(*cell, idx);
+        let (m, u) = solve_qef_with_mass(*cell, samples);
+        let to_w = |p: [f64; 3]| {
+            [
+                (f64::from(cell[0]) + p[0]) * h,
+                (f64::from(cell[1]) + p[1]) * h,
+                (f64::from(cell[2]) + p[2]) * h,
+            ]
+        };
+        mass.push(to_w(m));
+        vertices.push(to_w(u));
+    }
+    let mut quads = Vec::with_capacity(raw_quads.len());
+    for q in raw_quads {
+        quads.push([
+            *indices.get(&q[0]).ok_or(EvalError::MeshTooLarge)?,
+            *indices.get(&q[1]).ok_or(EvalError::MeshTooLarge)?,
+            *indices.get(&q[2]).ok_or(EvalError::MeshTooLarge)?,
+            *indices.get(&q[3]).ok_or(EvalError::MeshTooLarge)?,
+        ]);
+    }
+    Ok(repair_mesh(vertices, &mass, &quads, h))
 }
 
 /// Builds a sharp-feature-preserving Dual Contouring triangle mesh from `hermite` at voxel
@@ -153,6 +199,11 @@ fn edge_quad(v: [i32; 3], axis: usize, inside: bool) -> Result<Quad, EvalError> 
 
 /// Solves the 3×3 QEF for `cell` in unit-cell coordinates `[0, 1]³`.
 fn solve_qef(cell: [i32; 3], samples: &[Sample]) -> [f64; 3] {
+    solve_qef_with_mass(cell, samples).1
+}
+
+/// Solves the 3×3 QEF for `cell`, returning `(mass_point, qef_vertex)` in unit-cell coordinates.
+fn solve_qef_with_mass(cell: [i32; 3], samples: &[Sample]) -> ([f64; 3], [f64; 3]) {
     let c0 = [f64::from(cell[0]), f64::from(cell[1]), f64::from(cell[2])];
     let mass = mass_point(c0, samples);
     let (a_mat, b_vec) = normal_equations(c0, mass, samples);
@@ -174,11 +225,14 @@ fn solve_qef(cell: [i32; 3], samples: &[Sample]) -> [f64; 3] {
     let u = [mass[0] + x[0], mass[1] + x[1], mass[2] + x[2]];
     let lo = -RELAXED_LIMIT;
     let hi = 1.0 + RELAXED_LIMIT;
-    if u.iter().all(|&v| (lo..=hi).contains(&v)) && rms_residual(c0, u, samples) <= RELAXED_RMS {
+    let placed = if u.iter().all(|&v| (lo..=hi).contains(&v))
+        && rms_residual(c0, u, samples) <= RELAXED_RMS
+    {
         u
     } else {
         u.map(|v| v.clamp(0.0, 1.0))
-    }
+    };
+    (mass, placed)
 }
 
 /// The mean of `samples`' positions in local cell coordinates relative to `c0`.
