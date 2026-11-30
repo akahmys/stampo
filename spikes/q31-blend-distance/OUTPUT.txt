@@ -1,0 +1,362 @@
+## run.sh ca89203 2026-11-30
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling typenum v1.20.1
+   Compiling serde_core v1.0.229
+   Compiling crossbeam-deque v0.8.8
+   Compiling thiserror v2.0.21
+   Compiling zmij v1.0.23
+   Compiling rayon-core v1.13.0
+   Compiling serde v1.0.229
+   Compiling zerocopy v0.8.63
+   Compiling const-oid v0.10.2
+   Compiling serde_json v1.0.151
+   Compiling hybrid-array v0.4.15
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.18
+   Compiling either v1.19.0
+   Compiling cfg-if v1.0.5
+   Compiling syn v3.0.9
+   Compiling syn v2.0.119
+   Compiling block-buffer v0.12.1
+   Compiling crypto-common v0.2.2
+   Compiling cpufeatures v0.3.1
+   Compiling memmap2 v0.9.12
+   Compiling rayon v1.12.0
+   Compiling digest v0.11.3
+   Compiling sha2 v0.11.0
+   Compiling thiserror-impl v2.0.21
+   Compiling serde_derive v1.0.229
+   Compiling zerocopy-derive v0.8.63
+   Compiling stampino-param v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q31-blend-distance.eg3fKi/crates/stampino-param)
+   Compiling brodo v1.4.0
+   Compiling stampino v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q31-blend-distance.eg3fKi/crates/stampino)
+   Compiling q31-blend-distance v0.0.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q31-blend-distance.eg3fKi/spikes/q31-blend-distance)
+    Finished `release` profile [optimized] target(s) in 9.38s
+## Group 1: Seam probe (union vs single box, h=0.25, band=3)
+seam on-lattice r=0.75 op=union mode=current: sign_diffs=0 max_err=4.085560e-1 (1.634224h) rms_band=2.797296e-2 (0.111892h)
+seam on-lattice r=0.75 op=union mode=always_qef: sign_diffs=0 max_err=3.795725e-8 (0.000000h) rms_band=1.230974e-8 (0.000000h)
+seam on-lattice r=0.75 op=union mode=structural: sign_diffs=0 max_err=3.795725e-8 (0.000000h) rms_band=1.230701e-8 (0.000000h)
+seam on-lattice r=0.75 op=diff mode=current: sign_diffs=30 max_err=2.301859e-1 (0.920744h) rms_band=1.969968e-2 (0.078799h)
+seam on-lattice r=0.75 op=diff mode=always_qef: sign_diffs=0 max_err=5.419159e-8 (0.000000h) rms_band=1.424194e-8 (0.000000h)
+seam on-lattice r=0.75 op=diff mode=structural: sign_diffs=0 max_err=5.419159e-8 (0.000000h) rms_band=1.421580e-8 (0.000000h)
+seam on-lattice r=0.75 op=inter mode=current: sign_diffs=4 max_err=1.206154e-1 (0.482462h) rms_band=2.338613e-2 (0.093545h)
+seam on-lattice r=0.75 op=inter mode=always_qef: sign_diffs=0 max_err=5.195479e-8 (0.000000h) rms_band=1.637517e-8 (0.000000h)
+seam on-lattice r=0.75 op=inter mode=structural: sign_diffs=0 max_err=5.195479e-8 (0.000000h) rms_band=1.614513e-8 (0.000000h)
+seam on-lattice r=1.50 op=union mode=current: sign_diffs=0 max_err=1.739517e-1 (0.695807h) rms_band=1.078348e-2 (0.043134h)
+seam on-lattice r=1.50 op=union mode=always_qef: sign_diffs=0 max_err=6.146235e-8 (0.000000h) rms_band=1.546428e-8 (0.000000h)
+seam on-lattice r=1.50 op=union mode=structural: sign_diffs=0 max_err=6.146235e-8 (0.000000h) rms_band=1.556932e-8 (0.000000h)
+seam on-lattice r=1.50 op=diff mode=current: sign_diffs=26 max_err=4.217338e-1 (1.686935h) rms_band=3.024910e-2 (0.120996h)
+seam on-lattice r=1.50 op=diff mode=always_qef: sign_diffs=0 max_err=5.585371e-8 (0.000000h) rms_band=1.428320e-8 (0.000000h)
+seam on-lattice r=1.50 op=diff mode=structural: sign_diffs=0 max_err=5.585371e-8 (0.000000h) rms_band=1.419128e-8 (0.000000h)
+seam on-lattice r=1.50 op=inter mode=current: sign_diffs=4 max_err=3.273030e-1 (1.309212h) rms_band=6.576619e-2 (0.263065h)
+seam on-lattice r=1.50 op=inter mode=always_qef: sign_diffs=0 max_err=4.380671e-8 (0.000000h) rms_band=1.339365e-8 (0.000000h)
+seam on-lattice r=1.50 op=inter mode=structural: sign_diffs=0 max_err=4.380671e-8 (0.000000h) rms_band=1.400104e-8 (0.000000h)
+seam off-lattice r=0.75 op=union mode=current: sign_diffs=0 max_err=4.140145e-1 (1.656058h) rms_band=2.803865e-2 (0.112155h)
+seam off-lattice r=0.75 op=union mode=always_qef: sign_diffs=0 max_err=5.295694e-8 (0.000000h) rms_band=1.386312e-8 (0.000000h)
+seam off-lattice r=0.75 op=union mode=structural: sign_diffs=0 max_err=5.295694e-8 (0.000000h) rms_band=1.380905e-8 (0.000000h)
+seam off-lattice r=0.75 op=diff mode=current: sign_diffs=30 max_err=2.339398e-1 (0.935759h) rms_band=1.971583e-2 (0.078863h)
+seam off-lattice r=0.75 op=diff mode=always_qef: sign_diffs=0 max_err=5.328431e-8 (0.000000h) rms_band=1.453010e-8 (0.000000h)
+seam off-lattice r=0.75 op=diff mode=structural: sign_diffs=0 max_err=5.328431e-8 (0.000000h) rms_band=1.447427e-8 (0.000000h)
+seam off-lattice r=0.75 op=inter mode=current: sign_diffs=4 max_err=1.173211e-1 (0.469284h) rms_band=2.329978e-2 (0.093199h)
+seam off-lattice r=0.75 op=inter mode=always_qef: sign_diffs=0 max_err=5.474044e-8 (0.000000h) rms_band=1.656111e-8 (0.000000h)
+seam off-lattice r=0.75 op=inter mode=structural: sign_diffs=0 max_err=5.474044e-8 (0.000000h) rms_band=1.644143e-8 (0.000000h)
+seam off-lattice r=1.50 op=union mode=current: sign_diffs=0 max_err=1.684321e-1 (0.673728h) rms_band=1.089704e-2 (0.043588h)
+seam off-lattice r=1.50 op=union mode=always_qef: sign_diffs=0 max_err=7.791977e-8 (0.000000h) rms_band=1.700586e-8 (0.000000h)
+seam off-lattice r=1.50 op=union mode=structural: sign_diffs=0 max_err=7.956767e-8 (0.000000h) rms_band=1.712235e-8 (0.000000h)
+seam off-lattice r=1.50 op=diff mode=current: sign_diffs=26 max_err=4.319251e-1 (1.727700h) rms_band=3.012423e-2 (0.120497h)
+seam off-lattice r=1.50 op=diff mode=always_qef: sign_diffs=0 max_err=6.381258e-8 (0.000000h) rms_band=1.547814e-8 (0.000000h)
+seam off-lattice r=1.50 op=diff mode=structural: sign_diffs=0 max_err=6.381258e-8 (0.000000h) rms_band=1.533089e-8 (0.000000h)
+seam off-lattice r=1.50 op=inter mode=current: sign_diffs=4 max_err=3.271780e-1 (1.308712h) rms_band=6.555069e-2 (0.262203h)
+seam off-lattice r=1.50 op=inter mode=always_qef: sign_diffs=0 max_err=4.081200e-8 (0.000000h) rms_band=1.409575e-8 (0.000000h)
+seam off-lattice r=1.50 op=inter mode=structural: sign_diffs=0 max_err=4.081200e-8 (0.000000h) rms_band=1.399906e-8 (0.000000h)
+
+## Group 2: Existing Q13 pairs (tests/blend.rs, h=0.25, band=3)
+q13 beams r=0.75 op=union: cur_max=2.864560e-8 qef_sign=0 qef_max=2.864560e-8 (0.000000h) struct_bit_diffs=0
+q13 beams r=0.75 op=diff: cur_max=3.902940e-8 qef_sign=0 qef_max=3.902940e-8 (0.000000h) struct_bit_diffs=0
+q13 beams r=0.75 op=inter: cur_max=3.902940e-8 qef_sign=0 qef_max=3.902940e-8 (0.000000h) struct_bit_diffs=0
+q13 beams r=3.00 op=union: cur_max=9.439641e-8 qef_sign=0 qef_max=9.439641e-8 (0.000000h) struct_bit_diffs=0
+q13 beams r=3.00 op=diff: cur_max=5.474524e-8 qef_sign=0 qef_max=5.474524e-8 (0.000000h) struct_bit_diffs=0
+q13 beams r=3.00 op=inter: cur_max=1.974714e-8 qef_sign=0 qef_max=1.974714e-8 (0.000000h) struct_bit_diffs=0
+q13 discs r=0.75 op=union: cur_max=5.137664e-8 qef_sign=0 qef_max=4.783320e-3 (0.019133h) struct_bit_diffs=0
+q13 discs r=0.75 op=diff: cur_max=5.675169e-8 qef_sign=0 qef_max=4.783320e-3 (0.019133h) struct_bit_diffs=0
+q13 discs r=0.75 op=inter: cur_max=5.195824e-8 qef_sign=0 qef_max=4.886448e-3 (0.019546h) struct_bit_diffs=0
+q13 discs r=3.00 op=union: cur_max=9.748625e-8 qef_sign=16 qef_max=5.854281e-3 (0.023417h) struct_bit_diffs=0
+q13 discs r=3.00 op=diff: cur_max=6.457517e-8 qef_sign=0 qef_max=4.693915e-3 (0.018776h) struct_bit_diffs=0
+q13 discs r=3.00 op=inter: cur_max=3.806156e-8 qef_sign=0 qef_max=4.203738e-3 (0.016815h) struct_bit_diffs=0
+q13 beam-disc r=0.75 op=union: cur_max=3.723260e-8 qef_sign=4 qef_max=6.359187e-3 (0.025437h) struct_bit_diffs=0
+q13 beam-disc r=0.75 op=diff: cur_max=4.835970e-8 qef_sign=0 qef_max=5.074458e-3 (0.020298h) struct_bit_diffs=0
+q13 beam-disc r=0.75 op=inter: cur_max=4.757522e-8 qef_sign=0 qef_max=5.679238e-3 (0.022717h) struct_bit_diffs=0
+q13 beam-disc r=3.00 op=union: cur_max=7.778834e-8 qef_sign=16 qef_max=5.195340e-3 (0.020781h) struct_bit_diffs=0
+q13 beam-disc r=3.00 op=diff: cur_max=5.140996e-8 qef_sign=4 qef_max=3.859406e-3 (0.015438h) struct_bit_diffs=0
+q13 beam-disc r=3.00 op=inter: cur_max=3.819713e-8 qef_sign=0 qef_max=3.273235e-3 (0.013093h) struct_bit_diffs=0
+q13 summary: worst_qef_sign=16 worst_qef_max=6.359187e-3 (0.025437h) total_struct_bit_diffs=0
+
+## Group 3: Non-distance operand (Thickening + Cylinder, h=0.5, r=1.0)
+thickening op=union ref_check(h=0.25 vs h=0.125): sign_diffs=6 max_err=7.957028e-2 (0.159141h_coarse) rms_band=1.045598e-2
+thickening op=union mode=current: sign_diffs=0 max_err=4.036723e-2 (0.080734h) rms_band=6.982655e-3 (0.013965h)
+thickening op=union mode=always_qef: sign_diffs=8 max_err=1.575656e-1 (0.315131h) rms_band=2.541087e-2 (0.050822h)
+thickening op=union mode=structural: sign_diffs=0 max_err=1.575656e-1 (0.315131h) rms_band=2.448132e-2 (0.048963h)
+thickening op=diff ref_check(h=0.25 vs h=0.125): sign_diffs=3 max_err=7.957028e-2 (0.159141h_coarse) rms_band=1.454587e-2
+thickening op=diff mode=current: sign_diffs=0 max_err=4.593788e-2 (0.091876h) rms_band=1.156886e-2 (0.023138h)
+thickening op=diff mode=always_qef: sign_diffs=0 max_err=1.575656e-1 (0.315131h) rms_band=3.814897e-2 (0.076298h)
+thickening op=diff mode=structural: sign_diffs=0 max_err=1.575656e-1 (0.315131h) rms_band=3.831533e-2 (0.076631h)
+
+## Group 4a: Nested 3-box blend (h=0.25, r1=0.75, r2=0.75)
+nested3 ref_check(h=0.125 vs h=0.0625): sign_diffs=8 max_err=2.031250e-2 (0.081250h_coarse) rms_band=3.254619e-3
+nested3 single-A mode=current: sign_diffs=28 max_err=6.991853e-2 (0.279674h) rms_band=6.772803e-3 (0.027091h)
+nested3 single-A mode=always_qef: sign_diffs=4 max_err=1.809858e-2 (0.072394h) rms_band=4.027319e-3 (0.016109h)
+nested3 single-A mode=structural: sign_diffs=4 max_err=1.809858e-2 (0.072394h) rms_band=4.027398e-3 (0.016110h)
+nested3 union-A mode=current: sign_diffs=52 max_err=1.515325e-1 (0.606130h) rms_band=1.161753e-2 (0.046470h)
+nested3 union-A mode=always_qef: sign_diffs=4 max_err=1.809858e-2 (0.072394h) rms_band=4.027319e-3 (0.016109h)
+nested3 union-A mode=structural: sign_diffs=4 max_err=1.809858e-2 (0.072394h) rms_band=4.027399e-3 (0.016110h)
+
+## Group 4b: m4_housing.json (h=0.5, band=3)
+housing current vs always_qef: sign_diffs=0 max_diff=5.000000e-1 (1.000000h) rms_band=1.941874e-2
+housing current vs structural: sign_diffs=0 max_diff=5.000000e-1 (1.000000h) rms_band=1.939342e-2
+housing always_qef vs structural: sign_diffs=0 max_diff=1.257432e-2 (0.025149h) rms_band=1.080810e-3
+## timings (timed.py)
+time seam current: leaves=16
+        0.01 real         0.00 user         0.00 sys
+             4145152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 366  page reclaims
+                  72  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 375  involuntary context switches
+            51400044  instructions retired
+            31890538  cycles elapsed
+             2490800  peak memory footprint
+timed: load at the start 2.24 2.86 3.32, at the end 2.24 2.86 3.32
+time seam always_qef: leaves=16
+        0.00 real         0.03 user         0.00 sys
+             5472256  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 527  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 757  involuntary context switches
+           536122366  instructions retired
+           150109998  cycles elapsed
+             3785136  peak memory footprint
+timed: load at the start 2.24 2.86 3.32, at the end 2.24 2.86 3.32
+time seam structural: leaves=16
+        0.00 real         0.02 user         0.00 sys
+             5324800  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 517  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 386  involuntary context switches
+           307617053  instructions retired
+            93213334  cycles elapsed
+             3637680  peak memory footprint
+timed: load at the start 2.24 2.86 3.32, at the end 2.24 2.86 3.32
+time housing current: leaves=720
+        0.13 real         0.95 user         0.01 sys
+            22855680  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1652  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1090  involuntary context switches
+         18437740178  instructions retired
+          3396550610  cycles elapsed
+            21168560  peak memory footprint
+timed: load at the start 2.24 2.86 3.32, at the end 2.24 2.86 3.32
+time housing always_qef: leaves=720
+        1.29 real        11.16 user         0.03 sys
+            40845312  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2767  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                4445  involuntary context switches
+        221891239873  instructions retired
+         39156971300  cycles elapsed
+            39191008  peak memory footprint
+timed: load at the start 2.24 2.86 3.32, at the end 2.24 2.86 3.32
+time housing structural: leaves=720
+        1.28 real        10.60 user         0.07 sys
+            39256064  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2665  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               16844  involuntary context switches
+        212935379014  instructions retired
+         37418546555  cycles elapsed
+            37601760  peak memory footprint
+timed: load at the start 2.24 2.86 3.32, at the end 2.24 2.86 3.32
+time m3 eval h=0.5: leaves=1144
+        0.03 real         0.14 user         0.13 sys
+            16596992  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1191  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   2  voluntary context switches
+                7865  involuntary context switches
+          2035621147  instructions retired
+           957901083  cycles elapsed
+            14877104  peak memory footprint
+timed: load at the start 2.24 2.86 3.32, at the end 2.24 2.86 3.32
+time m3 eval_hermite h=0.5: leaves=1144
+        0.17 real         0.93 user         0.30 sys
+            25395200  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1762  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               28314  involuntary context switches
+         14065677175  instructions retired
+          4386450085  cycles elapsed
+            23675336  peak memory footprint
+timed: load at the start 2.24 2.86 3.32, at the end 2.24 2.86 3.32
+time m3 redistance h=0.5: leaves=1060
+        0.28 real         1.84 user         0.29 sys
+            41041920  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2976  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               29126  involuntary context switches
+         31392648539  instructions retired
+          7546972966  cycles elapsed
+            38371808  peak memory footprint
+timed: load at the start 2.24 2.86 3.32, at the end 2.24 2.86 3.32
+time m1 eval h=1: leaves=345
+        0.63 real         4.90 user         0.02 sys
+             8617984  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 720  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   2  voluntary context switches
+                2386  involuntary context switches
+         41338925583  instructions retired
+         17356295569  cycles elapsed
+             6898096  peak memory footprint
+timed: load at the start 2.24 2.86 3.32, at the end 3.03 3.01 3.37
+time m1 eval_hermite h=1: leaves=345
+        8.97 real        82.48 user         0.43 sys
+            11599872  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 890  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+              120690  involuntary context switches
+        674208989606  instructions retired
+        289677306773  cycles elapsed
+             9863600  peak memory footprint
+timed: load at the start 2.50 2.89 3.23, at the end 3.96 3.19 3.33
+time m1 redistance h=1: leaves=295
+        9.21 real        82.13 user         0.44 sys
+            18448384  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1318  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+              120481  involuntary context switches
+        679578643926  instructions retired
+        289177505073  cycles elapsed
+            16728520  peak memory footprint
+timed: load at the start 2.28 2.82 3.17, at the end 4.02 3.17 3.29
