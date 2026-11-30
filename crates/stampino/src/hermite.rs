@@ -216,14 +216,15 @@ impl<'g> Asked<'g> {
         let fraction = <f32 as Scalar>::from_f64(mid);
         let q = at(taken);
         let Decided::Shape(field, placement) = decider.by else {
-            let (normal, name) =
+            let (mut normal, name) =
                 self.own_face(walk, &decider, value.gradient, q, (axis, inside))?;
-            // A fillet of an operand found numerically has no gradient by the dual number,
-            // and takes the whole field's as such a shape does.
-            let numeric = value.gradient.iter().any(|g| !g.is_finite());
-            let fallback = (matches!(decider.by, Decided::Fillet) && numeric)
-                || matches!(decider.by, Decided::Offset(..));
-            let normal = self.differenced(walk, normal, fallback, q, h, (axis, inside))?;
+            if matches!(decider.by, Decided::Fillet(true)) {
+                normal = None;
+            }
+            // A fillet of an operand found numerically (or redistanced by QEF, ADR-0035) has no
+            // usable analytic gradient, so fall back to central differences on the whole field.
+            let fallback = matches!(decider.by, Decided::Fillet(_) | Decided::Offset(..));
+            let normal = self.differenced(walk, normal, (fallback, true), q, h, (axis, inside))?;
             let normal = normal.ok_or(no_normal)?;
             return Ok(Found { fraction, normal, group: (decider.place, 0), name });
         };
@@ -231,7 +232,8 @@ impl<'g> Asked<'g> {
         let (kind, face) = field.face(local)?.ok_or(no_normal.clone())?;
         let normal = unit_along(value.gradient, axis, inside)
             .or_else(|| unit_along(placement.direction(face.normal), axis, inside));
-        let normal = self.differenced(walk, normal, field.numeric(), q, h, (axis, inside))?;
+        let normal =
+            self.differenced(walk, normal, (field.numeric(), false), q, h, (axis, inside))?;
         let name = field.face_name(face.ordinal).map(|f| group_name(&decider, kind, &f));
         let (normal, name) = normal.zip(name).ok_or(no_normal)?;
         Ok(Found { fraction, normal, group: (decider.place, face.ordinal), name })
@@ -326,7 +328,7 @@ pub(crate) fn group(decider: &Decider<'_, '_>, q: [f64; 3]) -> Result<Option<Gro
         }
         Decided::Inner(..) => Some(((place, 0), group_name(decider, "shell", "inner"))),
         Decided::Offset(_, _, kind) => Some(((place, 0), group_name(decider, kind, "surface"))),
-        Decided::Fillet => Some(((place, 0), group_name(decider, "blend", "fillet"))),
+        Decided::Fillet(_) => Some(((place, 0), group_name(decider, "blend", "fillet"))),
     })
 }
 
@@ -374,7 +376,7 @@ impl Asked<'_> {
         &self,
         walk: &mut Walk,
         mut normal: Option<[f32; 3]>,
-        numeric: bool,
+        (numeric, use_blend_qef): (bool, bool),
         p: [f64; 3],
         h: f64,
         (axis, inside): (usize, bool),
@@ -386,7 +388,11 @@ impl Asked<'_> {
         };
         for step in DIFFERENCE_STEPS.iter().filter(|_| numeric) {
             if normal.is_none() {
-                let g = differences(|q| self.field.phi_held(walk, &regions, q), p, step * h)?;
+                let g = differences(
+                    |q| self.field.phi_held(walk, &regions, use_blend_qef, q),
+                    p,
+                    step * h,
+                )?;
                 normal = pointing(g, axis, inside);
             }
         }
@@ -425,7 +431,7 @@ impl Asked<'_> {
                 let name = group_name(decider, kind, "surface");
                 (outward.and_then(|g| pointing(g, axis, inside)), name)
             }
-            Decided::Fillet | Decided::Shape(..) => {
+            Decided::Fillet(_) | Decided::Shape(..) => {
                 let name = group_name(decider, "blend", "fillet");
                 (pointing(gradient, axis, inside), name)
             }

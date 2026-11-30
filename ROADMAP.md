@@ -9,12 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: `Shell`'s documentation in `stampino-param` set to the code (2026-11-30, the
-  owner's word): it no longer calls a union's seams a known limit until Q30's redesign, the
-  wall being the distance to the solid's Hermite-QEF surface (ADR-0036, ADR-0045);
-  `git grep -n "until Q30\|Q30's redesign"` over `crates/*/src` and `crates/*/tests` finds
-  no other. Next: Q31's spike, its plan first; then the TPMS sheet's distance measured, its
-  plan first; then M7.
+- **Done**: Q31 blend operand distance (ADR-0035 option d, ADR-0045, 2026-11-30): added
+  exhaustive structural classifier `Graph::is_exact_distance` in `stampino-param`, counted
+  QEF-backed `Blend` (+1) against `Shell::MOST_NESTED` (16), redistanced non-exact-distance
+  blend operands via Hermite-QEF (`offset::shift_blend`, keeping sources and matching
+  Hermite data), added the seam probe test (`tests/blend.rs`) and updated affected blend
+  tests, `ARCHITECTURE.md` and `ADR-0045`. Next: retrospective and refactoring (unit count
+  reached 5), then the TPMS sheet's distance spike, then M7 (Q16).
 - **Next**, set by the owner (2026-11-30, reordered by general shape-kernel priority):
   M5's core measurements first (B-rep mass properties and surface area, closed voids, wall
   thickness field, and M5's second half on `Offset`/`Opening`/`Closing`/`Shell`), then M7
@@ -156,17 +157,12 @@ History is in git.
     unjudged (ADR-0044 item 6): M3's bracket has 25 such SDF samples and 17072 of Hermite
     data's in Q29b's bed at `HEAD` (2026-11-28). `tests/ties.rs` holds neither `m3` nor
     `row`, whose step 0.3 is no dyadic rational, their references needing exact arithmetic.
-  - A blend reads its operands' φ as distances, which inside a union near its seams they
-    are not: a difference or an intersection blended with a union takes another shape than
-    with the same solid made whole, 30 voxels of another sign at r 0.75 on a probe
-    (2026-11-30, ADR-0045). Q31.
   - A TPMS sheet takes its distance from `surface_nets`' mesh, not a Hermite-QEF surface as
     ADR-0045 item 2 has every distance; the difference is not measured (ADR-0045, ADR-0033).
-  - The QEF paths' time on M1 and M3 is not measured on a quiet machine (ADR-0045).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - ADR-0045 kept saying Q25's and Q26's workarounds were removed after ADR-0036 measured
     them kept, and §3 said the QEF paths' time was settled, which nothing measured.
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 
@@ -392,7 +388,6 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q17 | How is a smooth join's and a shell's B-rep made: a union's seam filleted by arris, which refuses NURBS pairs and some corners; a B-rep shell agreeing with the SDF's where the solid has a concave edge; and how a graph names an edge? | none yet (ADR-0035) | a spike before their B-rep is planned |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
-| Q31 | How does a blend take its operands' distances, so that one solid blends to one shape however it is built, a union among its operands (ADR-0045 item 1, ADR-0035)? | none yet: their Hermite-QEF distance always, or φ where it is shown to be the distance (`spikes/q30c-stages`) and the QEF's elsewhere, or the formula on φ kept and stated | a spike before a blend's operands change, its time on M1 and M3 among what it measures |
 
 ## 4. Administrative items still open
 

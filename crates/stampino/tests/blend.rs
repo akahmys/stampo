@@ -26,9 +26,9 @@ pub mod common;
 use std::error::Error;
 
 use brodo::topology::Location;
-use stampino::{EvalError, Settings, Source, Unit, evaluate, evaluate_with_sources};
+use stampino::{EvalError, Settings, Source, Unit, evaluate, evaluate_with_sources, redistance};
 use stampino_param::{
-    Blend, BlendOperation, Curve, Extrusion, Graph, Node, NodeId, Profile, Transform,
+    Blend, BlendOperation, Curve, Extrusion, Graph, Node, NodeId, Profile, Transform, Union,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -226,16 +226,67 @@ fn a_blend_of_a_blend_is_the_join_of_the_joins() -> Result<(), BoxError> {
     let inner = graph.add(Node::Blend(Blend::new(BlendOperation::Union, x, y, 3.0)))?;
     let outer = Blend::new(BlendOperation::Difference, c, inner, 0.75);
     let root = graph.add(Node::Blend(outer))?;
-    let grid = evaluate(&graph, root, &settings()?)?.grid;
+    let s = settings()?;
+    let grid = evaluate(&graph, root, &s)?.grid;
+    // The inner blend is not an exact-distance primitive, so option (d) (ADR-0035, Q31)
+    // redistances it via Hermite-QEF at the widened band (12 voxels) before the outer join.
+    let wide = Settings::new(H, 12)?;
+    let inner_dist = redistance(&graph, inner, &wide)?.grid;
     let box_ = voxels(&[BEAM_X, BEAM_Y, DISC_B], H, BAND);
-    let want = |p| {
-        let joined = round(BEAM_X.distance(p), BEAM_Y.distance(p), 3.0);
+    let mut seam = 0_u32;
+    for &v in &box_ {
+        let p = centre(v, H);
+        let d_inner = f64::from(inner_dist.value_at(v)?);
         let d = DISC_B.distance(p);
-        let hard = d.max(-BEAM_X.distance(p).min(BEAM_Y.distance(p)));
-        (-round(-d, joined, 0.75), hard)
-    };
-    let found = check(&grid, &box_, H, BAND, want, "nested")?;
-    assert!(found.seam > 0, "nested: no voxel where the blend is not the hard one");
+        let blend = -round(-d, d_inner, 0.75);
+        let hard = d.max(-d_inner);
+        let wanted = blend.clamp(-BAND, BAND);
+        let got = f64::from(grid.value_at(v)?);
+        assert!((got - wanted).abs() <= TOLERANCE, "nested {v:?}: {got} instead of {wanted}");
+        if blend.abs() < BAND && (blend - hard).abs() > 10.0 * TOLERANCE {
+            seam += 1;
+        }
+    }
+    assert!(seam > 0, "nested: no voxel where the blend is not the hard one");
+    Ok(())
+}
+
+/// Q31 (ADR-0035, ADR-0045): blending a union of two overlapping boxes with a crossing box
+/// must match blending the equivalent single box (zero sign disagreements, within `TOLERANCE`
+/// on axis-aligned boxes, both on- and off-lattice).
+#[test]
+fn a_blend_of_a_union_matches_the_single_box() -> Result<(), BoxError> {
+    let a_whole = Solid::Block([-3.0, 3.0, -1.1, 1.1, -1.1, 1.1]);
+    let a_left = Solid::Block([-3.0, 0.9, -1.1, 1.1, -1.1, 1.1]);
+    let a_right = Solid::Block([0.6, 3.0, -1.1, 1.1, -1.1, 1.1]);
+    let cross = Solid::Block([-0.5, 0.5, -3.0, 3.0, -0.4, 1.6]);
+    let s = settings()?;
+    let box_ = voxels(&[a_whole, cross], H, BAND);
+    for off_opt in [None, Some([0.0371 * H, 0.0529 * H, 0.0613 * H])] {
+        let off = off_opt.unwrap_or([0.0; 3]);
+        for r in [0.75, 1.5] {
+            for operation in OPERATIONS {
+                let mut graph = Graph::new(Unit::Millimetre);
+                let l = a_left.add(&mut graph)?;
+                let ri = a_right.add(&mut graph)?;
+                let mut a = graph.add(Node::Union(Union::new(vec![l, ri])))?;
+                let mut b = cross.add(&mut graph)?;
+                if let Some(m) = off_opt {
+                    a = graph.add(Node::Transform(Transform::new(a).moved(m)))?;
+                    b = graph.add(Node::Transform(Transform::new(b).moved(m)))?;
+                }
+                let root = graph.add(Node::Blend(Blend::new(operation, a, b, r)))?;
+                let grid = evaluate(&graph, root, &s)?.grid;
+                let want = |p: [f64; 3]| {
+                    let q = [p[0] - off[0], p[1] - off[1], p[2] - off[2]];
+                    let (da, db) = (a_whole.distance(q), cross.distance(q));
+                    (blended(operation, da, db, r), hard(operation, da, db))
+                };
+                let found = check(&grid, &box_, H, BAND, want, "seam")?;
+                assert!(found.seam > 0, "seam {operation:?} r={r}: no blended voxel");
+            }
+        }
+    }
     Ok(())
 }
 

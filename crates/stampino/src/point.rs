@@ -119,7 +119,8 @@ pub(crate) enum Decided<'p, 'g> {
     /// A shape's face: its field, and where it is placed.
     Shape(&'p ShapeField<'g>, Placement),
     /// A blend's rolling ball, both its operands within the radius (ADR-0035).
-    Fillet,
+    /// The flag is true when at least one operand was redistanced via QEF.
+    Fillet(bool),
     /// A shell's inner surface: its solid's surface as meshed, and its solid's place
     /// (ADR-0036).
     Inner(&'p Hollow, usize),
@@ -175,7 +176,20 @@ impl<'g> Pointwise<'g> {
                 Role::Joined(Joined::Difference(_)) => Step::Difference(two(id, &joined)?),
                 Role::Joined(Joined::Intersection(_)) => Step::Larger(two(id, &joined)?),
                 Role::Joined(Joined::Blend(b)) => {
-                    blended(graph, (id, b), &joined, placement.scale(), path)?
+                    let mut pair = two(id, &joined)?;
+                    if let Some(Kept::BlendOperands(ops)) = sheets.get(&(id, place)) {
+                        for (slot, shifted) in ops.iter().enumerate() {
+                            if let Some(s) = shifted {
+                                let child = pair[slot];
+                                steps.push((
+                                    id,
+                                    Step::Offset(child, Arc::clone(s), "blend", String::new()),
+                                ));
+                                pair[slot] = steps.len() - 1;
+                            }
+                        }
+                    }
+                    blended(graph, (id, b), &pair, placement.scale(), path)?
                 }
                 Role::Shape(shape) => {
                     Step::Shape(shape_field(graph, shape)?, Box::new(placement), path)
@@ -278,13 +292,20 @@ impl<'g> Pointwise<'g> {
         &self,
         walk: &mut Walk,
         regions: &BTreeMap<usize, bool>,
+        use_blend_qef: bool,
         q: [f64; 3],
     ) -> Result<f64, EvalError> {
         let shape = |field: &ShapeField<'g>, placement: Placement| value_at(field, placement, q);
         let wall = |k, hollow: &Hollow, solid| {
             Ok(if regions.get(&k) == Some(&true) { hollow.wall(solid, q) } else { (solid, false) })
         };
-        let shifted = |s: &Shifted, solid| (s.value(solid, q), s.distance != 0.0);
+        let shifted = |s: &Shifted, solid| {
+            if s.for_blend && !use_blend_qef {
+                (solid, false)
+            } else {
+                (s.value(solid, q), s.distance != 0.0)
+            }
+        };
         Ok(self.join(walk, q, &Closures { shape, blend: csg::blended, wall, shifted })?.0)
     }
 
@@ -313,8 +334,15 @@ impl<'g> Pointwise<'g> {
                 let by = Decided::Shape(field, **placement);
                 Decider { place, node: *node, by, path }
             }
-            Some((node, Step::Blend(.., path))) => {
-                Decider { place, node: *node, by: Decided::Fillet, path }
+            Some((node, Step::Blend(_, _, [a, b], path))) => {
+                let qef = matches!(
+                    self.steps.get(*a),
+                    Some((_, Step::Offset(_, s, ..))) if s.for_blend
+                ) || matches!(
+                    self.steps.get(*b),
+                    Some((_, Step::Offset(_, s, ..))) if s.for_blend
+                );
+                Decider { place, node: *node, by: Decided::Fillet(qef), path }
             }
             Some((node, Step::Shell(solid, hollow, path))) => {
                 let by = Decided::Inner(hollow, *solid);

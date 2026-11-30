@@ -91,19 +91,18 @@ nearest-boundary-point contract with the two-tier contract aligned with ADR-0046
     (`7.075193e-8h`), and landed with `qef::dc_mesh` and `stampino::redistance` (Unit Q30-1);
   - Hermite data of `Node::Offset` (`Decided::Offset`), so that a second-step
     `Opening`/`Closing` or nested `Offset`/`Shell` uses QEF at every depth.
-- **Not measured**: the QEF paths' time on `m3` and `m1` by `timed.py` on a quiet machine
-  (Q30f's host load was over the limit), and whether `Sdf::hermite`'s bisection on
-  `Thickening` (`Ruled::nearest`) needs acceleration.
-- **Two paths do not follow items 1 and 2 yet** (found 2026-11-30):
-  - **A blend** joins its operands' φ by the rolling ball's formula (ADR-0035), reading φ
-    as a distance within its radius, which item 1 forbids. A probe on a copy of `39910a8`,
-    not kept, blended a box [−3, 3] × [−1.1, 1.1]² with a box [−0.5, 0.5] × [−3, 3] ×
-    [−0.4, 1.6] at h 0.25, the first made whole and again as the union of [−3, 0.9] and
-    [0.6, 3]: the difference changed sign at 30 voxels at r 0.75 (largest difference
-    0.92 voxels) and 26 at r 1.5 (1.69), the intersection at 4 at each, the union at
-    none, its inside values alone apart. One solid so takes two shapes by how it is built.
-    `tests/blend.rs` builds its references by the same formula on φ, so it cannot see
-    this. How a blend's operands take a distance is Q31 (ROADMAP.md §3).
+- **Quiet timings measured in Q31** (`spikes/q31-blend-distance/REPORT.md`, 2026-11-30,
+  `timed.py --wait`): `m3` (`h = 0.5`) ran `eval` in `0.03` s, `eval_hermite` in `0.17` s and
+  `redistance` in `0.28` s (`41041920` bytes RSS); `m1` (`h = 1`) ran `eval` in `0.63` s,
+  `eval_hermite` in `8.97` s and `redistance` in `9.21` s (`18448384` bytes RSS, dominated by
+  `Thickening` Hermite bisection). Whether `Sdf::hermite`'s bisection on `Thickening`
+  (`Ruled::nearest`) needs acceleration remains open.
+- **Blend operands settled by ADR-0035 (Q31, 2026-11-30)**: `Node::Blend` now selects
+  operand distances structurally (`Graph::is_exact_distance`), passing analytic φ for single
+  exact-distance primitives and redistancing every other operand via Hermite-QEF at the
+  widened band (counting +1 against `Shell::MOST_NESTED`), eliminating seam and nesting
+  disagreements.
+- **One path does not follow item 2 yet** (found 2026-11-30):
   - **A TPMS sheet** takes its distance from `surface_nets`' mesh of its field's zero set
     (ADR-0033), not from a Hermite-QEF surface as item 2 has every distance; its error
     against QEF's is not measured.

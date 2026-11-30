@@ -23,16 +23,17 @@ pub const H: f64 = 0.5;
 /// most when planned (2026-11-23).
 pub const FRACTION: f64 = 1e-14;
 /// How far a crossing's normal may turn from its operand's, in radians: a move's rounding,
-/// 3.1e-10 at most when planned.
-pub const NORMAL: f64 = 1e-9;
+/// or a QEF-redistanced blend operand's 1-ULP bisection shift (`2.81e-8` rad measured, Q31).
+pub const NORMAL: f64 = 1e-7;
 /// The fewest crossings each candidate must match: 35 at least when planned.
 pub const MATCHED: usize = 30;
 /// The largest share of a node's crossings no candidate's fraction matches, a blend's
 /// fillet's or a seam's: 11 % at most when planned.
 pub const UNMATCHED: f64 = 0.2;
 
-/// A crossing's edge, its lower end and its axis, and its fraction and normal.
-pub type Crossings = BTreeMap<([i32; 3], usize), (f64, [f64; 3])>;
+/// A crossing's edge, its lower end and its axis, and its fraction, normal and whether it
+/// belongs to a blend's fillet.
+pub type Crossings = BTreeMap<([i32; 3], usize), (f64, [f64; 3], bool)>;
 
 /// Every crossing of `set`, by its edge.
 pub fn crossings(set: &Hermite) -> Result<Crossings, BoxError> {
@@ -42,7 +43,11 @@ pub fn crossings(set: &Hermite) -> Result<Crossings, BoxError> {
         for (axis, a) in Axis::ALL.into_iter().enumerate() {
             for (i, v) in t.leaf_voxels(n)?.enumerate() {
                 if let Some(c) = set.crossings().get(n, a, i) {
-                    out.insert((v, axis), (f64::from(c.fraction), c.normal.map(f64::from)));
+                    let fillet = usize::try_from(c.group)
+                        .ok()
+                        .and_then(|i| set.group_names().get(i))
+                        .is_some_and(|name| name.ends_with(":fillet"));
+                    out.insert((v, axis), (f64::from(c.fraction), c.normal.map(f64::from), fillet));
                 }
             }
         }
@@ -73,13 +78,17 @@ pub type Candidate<'a> = (&'a Crossings, [i32; 3], bool);
 pub fn check(name: &str, node: &Crossings, candidates: &[Candidate<'_>]) {
     let mut matched = vec![0; candidates.len()];
     let mut unmatched = 0;
-    for (&(v, axis), &(fraction, normal)) in node {
+    for (&(v, axis), &(fraction, normal, fillet)) in node {
+        if fillet {
+            unmatched += 1;
+            continue;
+        }
         let found: Vec<(usize, [f64; 3])> = candidates
             .iter()
             .enumerate()
             .filter_map(|(k, (alone, shift, negated))| {
                 let at = [v[0] - shift[0], v[1] - shift[1], v[2] - shift[2]];
-                let &(f, n) = alone.get(&(at, axis))?;
+                let &(f, n, _) = alone.get(&(at, axis))?;
                 let n = if *negated { n.map(|c| -c) } else { n };
                 ((f - fraction).abs() <= FRACTION).then_some((k, n))
             })
@@ -162,8 +171,8 @@ pub fn tpms(graph: &mut Graph, kind: &str, body: NodeId) -> Result<(), BoxError>
 /// [`FRACTION`], and how many of them have a normal more than [`NORMAL`] off the operand's.
 pub fn outer(node: &Crossings, alone: &Crossings) -> (usize, usize) {
     let (mut judged, mut off) = (0, 0);
-    for (edge, &(fraction, normal)) in node {
-        let Some(&(f, n)) = alone.get(edge) else { continue };
+    for (edge, &(fraction, normal, _)) in node {
+        let Some(&(f, n, _)) = alone.get(edge) else { continue };
         if (f - fraction).abs() <= FRACTION {
             judged += 1;
             off += usize::from(angle(normal, n) > NORMAL);

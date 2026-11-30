@@ -31,6 +31,8 @@ pub(crate) struct Shifted {
     pub(crate) reach: f64,
     /// Signed offset distance in world units (positive outwards, negative inwards).
     pub(crate) distance: f64,
+    /// Whether this redistanced surface serves as a `Blend` operand (ADR-0035, Q31).
+    pub(crate) for_blend: bool,
 }
 
 impl Shifted {
@@ -46,7 +48,10 @@ impl Shifted {
     }
 
     /// The offset's value and gradient at `p` for Hermite crossings and `decided`.
-    /// When `distance == 0.0`, the surface is the operand's own (returns `(solid, false)`).
+    /// When `distance == 0.0` for a standalone `Offset`, the surface is the operand's own
+    /// (returns `(solid, false)`). For a `Blend` operand (`for_blend`), returns `d_QEF` and
+    /// its gradient away from the operand's zero set so the fillet matches the redistanced
+    /// grid while keeping `decides = false`.
     pub(crate) fn dual(&self, solid: Dual, p: [f64; 3], probe: &Probe) -> (Dual, bool) {
         if self.distance == 0.0 {
             return (solid, false);
@@ -76,6 +81,26 @@ pub(crate) fn shift(
     settings: &Settings,
     tag: Tag,
 ) -> Result<(Layers, Shifted), EvalError> {
+    shift_inner(solid, hermite, distance, settings, tag, false)
+}
+
+/// Redistances a non-exact-distance `Blend` operand via its Hermite-QEF surface (ADR-0035, Q31).
+pub(crate) fn shift_blend(
+    solid: Layers,
+    hermite: &Hermite,
+    settings: &Settings,
+) -> Result<(Layers, Shifted), EvalError> {
+    shift_inner(solid, hermite, 0.0, settings, None, true)
+}
+
+fn shift_inner(
+    solid: Layers,
+    hermite: &Hermite,
+    distance: f64,
+    settings: &Settings,
+    tag: Tag,
+    for_blend: bool,
+) -> Result<(Layers, Shifted), EvalError> {
     let Layers { sdf: grid, sources } = solid;
     let transform = settings.voxel_to_world();
     let h = settings.voxel_size();
@@ -88,7 +113,7 @@ pub(crate) fn shift(
     };
     let mesh = qef::dc_mesh(hermite, h)?;
     let nearest = Nearest::new(mesh, LEAF_EDGE as f64 * h);
-    let shifted = Shifted { nearest, reach, distance };
+    let shifted = Shifted { nearest, reach, distance, for_blend };
     let original = &grid;
     let mut out = Layers { sdf: original.clone(), sources };
     out.edit(&edits)?;

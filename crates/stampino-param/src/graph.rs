@@ -2,7 +2,7 @@
 
 use crate::error::GraphError;
 use crate::node::{self, Node, Shell};
-use crate::role::{Meshed, Role};
+use crate::role::{Joined, Meshed, Role};
 use crate::scalar::Value;
 use crate::unit::Unit;
 
@@ -144,6 +144,11 @@ impl Graph {
         let own = match node.role() {
             Role::Meshed(Meshed::Shell(_) | Meshed::Offset(_)) => 1,
             Role::Meshed(Meshed::Opening(_) | Meshed::Closing(_)) => 2,
+            Role::Joined(Joined::Blend(b))
+                if b.operands().into_iter().any(|op| !self.is_exact_distance(op)) =>
+            {
+                1
+            }
             Role::Meshed(Meshed::Tpms(_))
             | Role::Shape(_)
             | Role::Placed(_)
@@ -151,6 +156,51 @@ impl Graph {
             | Role::Other(_) => 0,
         };
         own + most.unwrap_or(0)
+    }
+
+    /// Whether `id`'s subgraph is structurally a single exact-distance primitive (`Cylinder`,
+    /// `Extrusion` or `Revolution`, wrapped only in `Transform` or `Composite`) (ADR-0035, Q31).
+    ///
+    /// Matches every [`Node`] variant exhaustively so new node kinds cannot be silently
+    /// misclassified.
+    #[must_use]
+    pub fn is_exact_distance(&self, mut id: NodeId) -> bool {
+        let mut remaining = self.nodes.len();
+        while remaining > 0 {
+            remaining -= 1;
+            let Ok(node) = self.get(id) else {
+                return false;
+            };
+            match node {
+                Node::Cylinder(_) | Node::Extrusion(_) | Node::Revolution(_) => return true,
+                Node::Transform(t) => id = t.operand(),
+                Node::Composite(c) => match c.root() {
+                    Some(root) => id = root,
+                    None => return false,
+                },
+                Node::Union(_)
+                | Node::Difference(_)
+                | Node::Intersection(_)
+                | Node::CircularPattern(_)
+                | Node::LinearPattern(_)
+                | Node::Thickening(_)
+                | Node::Scroll(_)
+                | Node::Tpms(_)
+                | Node::Blend(_)
+                | Node::Shell(_)
+                | Node::Offset(_)
+                | Node::Opening(_)
+                | Node::Closing(_)
+                | Node::Curve(_)
+                | Node::Law(_)
+                | Node::MeridionalMap(_)
+                | Node::OnMap(_)
+                | Node::Ruled(_)
+                | Node::Parameter(_)
+                | Node::Formula(_) => return false,
+            }
+        }
+        false
     }
 
     /// The node with `id`.

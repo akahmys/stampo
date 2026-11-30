@@ -204,7 +204,8 @@ fn a_blend_of_a_blade_is_the_rolling_ball_s_join() -> Result<(), BoxError> {
     let hub = graph.add(Node::Cylinder(Cylinder::new(3.0, 0.5, 2.5)))?;
     let root = graph.add(Node::Blend(Blend::new(BlendOperation::Union, n, hub, 0.5)))?;
     let s = settings(H, 3)?;
-    let (gn, gh, node) = (grid(&graph, n, &s)?, grid(&graph, hub, &s)?, grid(&graph, root, &s)?);
+    let (gn, gh, node) =
+        (redistance(&graph, n, &s)?.grid, grid(&graph, hub, &s)?, grid(&graph, root, &s)?);
     check(
         "N blend",
         &node,

@@ -34,7 +34,8 @@ use operands::{blade, settings, sheet, sheet_alone, shell, voxels};
 use std::error::Error;
 use std::f64::consts::TAU;
 
-use stampino::{Settings, Source, Sourced, Unit, evaluate_with_sources};
+use brodo::grid::Grid;
+use stampino::{Settings, Source, Sourced, Unit, evaluate_with_sources, redistance};
 use stampino_param::{
     Blend, BlendOperation, CircularPattern, Cylinder, Difference, Graph, Intersection,
     LinearPattern, Node, NodeId, Shell, Tpms, TpmsKind, Transform, Union,
@@ -128,19 +129,24 @@ fn check_placements(name: &str, node: &Sourced, alone: &Sourced, shifts: &[[i32;
     }
 }
 
-/// The two operands' law for a Boolean or a blend's `operation`.
-fn boolean(
+fn boolean_with<'a>(
     operation: BlendOperation,
-    (a, b): (&Sourced, &Sourced),
-) -> impl Fn([i32; 3]) -> Option<(Source, usize)> {
+    (a, ga): (&'a Sourced, &'a Grid<f32>),
+    (b, gb): (&'a Sourced, &'a Grid<f32>),
+) -> impl Fn([i32; 3]) -> Option<(Source, usize)> + 'a {
     move |v| {
-        let (va, vb) = (value(a, v), value(b, v));
+        let va = f64::from(ga.value_at(v).expect("valid voxel"));
+        let vb = f64::from(gb.value_at(v).expect("valid voxel"));
         let other = match operation {
             BlendOperation::Union => vb < va,
             BlendOperation::Difference => -vb > va,
             BlendOperation::Intersection => vb > va,
         };
-        Some(if other { (source(b, v), 1) } else { (source(a, v), 0) })
+        let (src, idx) = if other { (source(b, v), 1) } else { (source(a, v), 0) };
+        if src == Source::Beyond {
+            return None;
+        }
+        Some((src, idx))
     }
 }
 
@@ -159,6 +165,16 @@ fn booleans(blended: bool) -> Result<(), BoxError> {
     let s = settings(H, 3)?;
     for (kind, a, b) in pairs(&mut graph)? {
         let (sa, sb) = (sourced(&graph, a, &s)?, sourced(&graph, b, &s)?);
+        let ga = if blended && !graph.is_exact_distance(a) {
+            redistance(&graph, a, &s)?.grid
+        } else {
+            sa.sdf.grid.clone()
+        };
+        let gb = if blended && !graph.is_exact_distance(b) {
+            redistance(&graph, b, &s)?.grid
+        } else {
+            sb.sdf.grid.clone()
+        };
         for operation in
             [BlendOperation::Union, BlendOperation::Difference, BlendOperation::Intersection]
         {
@@ -172,7 +188,12 @@ fn booleans(blended: bool) -> Result<(), BoxError> {
             };
             let root = graph.add(node)?;
             let name = format!("{kind} {operation:?}, blended {blended}");
-            check(&name, &sourced(&graph, root, &s)?, 2, boolean(operation, (&sa, &sb)));
+            check(
+                &name,
+                &sourced(&graph, root, &s)?,
+                2,
+                boolean_with(operation, (&sa, &ga), (&sb, &gb)),
+            );
         }
     }
     Ok(())

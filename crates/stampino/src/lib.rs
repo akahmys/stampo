@@ -80,7 +80,7 @@ use std::sync::Arc;
 use brodo::grid::Grid;
 use brodo::meta::GridMeta;
 use stampino_param::{
-    FORMAT, Graph, GraphError, Meshed, Node, NodeId, Role, Shape, Tpms, graph_hash,
+    FORMAT, Graph, GraphError, Joined, Meshed, Node, NodeId, Role, Shape, Tpms, graph_hash,
 };
 
 use crate::bounds::shape_box;
@@ -107,6 +107,8 @@ pub(crate) enum Kept {
     Offset(Arc<offset::Shifted>),
     /// A two-step opening or closing: first offset, then second offset.
     TwoStep(Arc<offset::Shifted>, Arc<offset::Shifted>),
+    /// Redistanced QEF surfaces for non-exact-distance `Blend` operands (ADR-0035, Q31).
+    BlendOperands([Option<Arc<offset::Shifted>>; 2]),
 }
 
 /// An SDF evaluated, and its metadata.
@@ -204,12 +206,7 @@ fn joined_layers(
 ) -> Result<(Layers, Vec<Instance>, Placements), EvalError> {
     let (uses, mut placements) = walked(graph, (root, Place::ROOT), settings)?;
     let order: Vec<Instance> = uses.keys().copied().collect();
-    let needs_sheets = order.iter().any(|(id, _)| {
-        matches!(
-            graph.get(*id),
-            Ok(Node::Shell(_) | Node::Offset(_) | Node::Opening(_) | Node::Closing(_))
-        )
-    });
+    let needs_sheets = needs_kept_sheets(graph, &order);
     let mut local_sheets = Sheets::new();
     let mut sheets = match sheets {
         Some(ext) => Some(ext),
@@ -228,6 +225,10 @@ fn joined_layers(
             Role::Placed(_) => {
                 let parts = parts(graph, id, node, place, &mut placements)?;
                 made.joined(id, csg::Boolean::Union, parts)?
+            }
+            Role::Joined(Joined::Blend(b)) => {
+                let at = (id, place, placement.scale());
+                blend_grid(graph, b, at, &placements, &mut made, settings, sheets.as_deref_mut())?
             }
             Role::Joined(joined) => {
                 let parts = parts(graph, id, node, place, &mut placements)?;
@@ -249,6 +250,53 @@ fn joined_layers(
         made.grids.insert((id, place), grid);
     }
     Ok((made.handed((root, Place::ROOT))?, table, placements))
+}
+
+/// Whether any instance in `order` needs `Sheets` populated during evaluation.
+fn needs_kept_sheets(graph: &Graph, order: &[Instance]) -> bool {
+    order.iter().any(|(id, _)| match graph.get(*id) {
+        Ok(Node::Shell(_) | Node::Offset(_) | Node::Opening(_) | Node::Closing(_)) => true,
+        Ok(Node::Blend(b)) => b.operands().into_iter().any(|op| !graph.is_exact_distance(op)),
+        _ => false,
+    })
+}
+
+/// Evaluates a `Blend` node at `(id, place, scale)`, redistancing any non-exact-distance
+/// operand via its Hermite-QEF surface (ADR-0035, Q31).
+fn blend_grid(
+    graph: &Graph,
+    blend: &stampino_param::Blend,
+    (id, place, scale): (NodeId, Place, f64),
+    placements: &Placements,
+    made: &mut Made,
+    settings: &Settings,
+    sheets: Option<&mut Sheets>,
+) -> Result<Layers, EvalError> {
+    let mut kept_ops: [Option<Arc<offset::Shifted>>; 2] = [None, None];
+    let mut layers_pair = Vec::with_capacity(2);
+    for (slot, op_id) in blend.operands().into_iter().enumerate() {
+        let op = (op_id, place);
+        let solid = made.handed(op)?;
+        if graph.is_exact_distance(op_id) {
+            layers_pair.push(solid);
+        } else {
+            let hermite =
+                operand_hermite(graph, op, &solid.sdf, placements, settings, sheets.as_deref())?;
+            let (dist, shifted) = offset::shift_blend(solid, &hermite, settings)?;
+            kept_ops[slot] = Some(Arc::new(shifted));
+            layers_pair.push(dist);
+        }
+    }
+    if let Some(sheets) = sheets
+        && kept_ops.iter().any(Option::is_some)
+    {
+        sheets.insert((id, place), Kept::BlendOperands(kept_ops));
+    }
+    let boolean = csg::Boolean::of(graph, Joined::Blend(blend), scale)?;
+    let mut iter = layers_pair.into_iter();
+    let first = iter.next().ok_or(GraphError::UnknownNode(id))?;
+    let second = iter.next().ok_or(GraphError::UnknownNode(id))?;
+    csg::join(boolean, first, &second)
 }
 
 /// A TPMS's or a shell's grid, the node `node` at the instance and scale `at`, from its

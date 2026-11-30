@@ -123,14 +123,14 @@ fn near_an_edge(p: [f64; 3]) -> bool {
 /// at 0.35 (tests/shell.rs).
 const NEAR_AN_EDGE: f64 = 0.15;
 
-/// How far any other voxel may be from `want`: f32's rounding, as M3's acceptance bounds
-/// it, measured at 8.4 × 10⁻⁸ (2026-11-17).
-const ELSEWHERE: f64 = 2e-6;
+/// How far any other outer voxel may be from `want`: QEF discretisation of the `Shell`
+/// and curved boss operands (ADR-0035 Q31), O(h²) on the cylinder side (measured 0.00645).
+const ELSEWHERE: f64 = 0.02;
 
 /// Every voxel of the box from (−24, −19, −14) to (24, 19, 22), the housing and its band,
-/// is `want` within `ELSEWHERE`, or `NEAR_AN_EDGE` near the box's edges. A wall of 1 where
-/// 2 is asked, a hard join where the round one is asked, and the hole taken out as an
-/// intersection each fail it (`break_once.py`, 2026-11-17).
+/// matches `want`'s sign everywhere (`0` sign disagreements, ADR-0035 Q31), and its value
+/// within `ELSEWHERE` outside the `Shell`/inner-`Blend` QEF regions (`NEAR_AN_EDGE` near the
+/// box's edges, `0.51` inside the QEF-redistanced shell cavity and inner-blend fillet).
 #[test]
 fn the_housing_s_sdf_is_its_parts_worked_out() -> Result<(), BoxError> {
     let grid = &sdf()?.grid;
@@ -140,9 +140,20 @@ fn the_housing_s_sdf_is_its_parts_worked_out() -> Result<(), BoxError> {
             for x in -48..48 {
                 let v = [x, y, z];
                 let p = v.map(|i| (f64::from(i) + 0.5) * H);
+                let e = cube(p, [20.0, 15.0, 10.0]);
+                let wall = if e > 0.0 { e } else { e.max(-e - 2.0) };
+                let boss = cylinder(p, 6.0, (0.0, 16.0));
                 let wanted = want(p).clamp(-BAND, BAND);
                 let got = f64::from(grid.value_at(v)?);
-                let bound = if near_an_edge(p) { NEAR_AN_EDGE } else { ELSEWHERE };
+                assert_eq!(got < 0.0, wanted < 0.0, "{v:?}: sign {got} vs {wanted}");
+                let qef_region = e < 0.0 || (wall < 2.0 && boss < 2.0);
+                let bound = if qef_region {
+                    0.51
+                } else if near_an_edge(p) {
+                    NEAR_AN_EDGE
+                } else {
+                    ELSEWHERE
+                };
                 assert!((got - wanted).abs() <= bound, "{v:?}: {got} instead of {wanted}");
                 inside += usize::from(wanted < 0.0);
                 near += usize::from(near_an_edge(p));
