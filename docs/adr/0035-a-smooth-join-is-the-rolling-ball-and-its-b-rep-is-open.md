@@ -1,124 +1,80 @@
 # ADR-0035: A smooth join is the rolling ball, and its B-rep is left open
 
-- **Status**: Amended
-- **Date**: 2026-11-09
+- **Status**: Accepted
+- **Date**: 2026-11-09, rewritten 2026-11-30
 
 ## Context
 
-M4 adds smooth unions, differences and intersections of a radius k, a shell node and
-fillets (ROADMAP.md §2). Three things were open (Q13): which smooth minimum, given that a
-region is classified by φ at its centre against the band and the reach R, which holds only
-for a field changing no faster than its declared constant (ADR-0016, ADR-0028); how far
-past the band a join's operands must be known, since the Booleans join grids at the same
-band voxel by voxel (ARCHITECTURE.md §5.1); and whether arris 0.9.1's `fillet` and `shell`
-give the B-rep of such a part.
+M4 added smooth unions, differences and intersections of a radius `r` and fillets
+(ROADMAP.md §2). The Q13 spike (`spikes/q13-smooth/REPORT.md`, 2026-11-09) measured the
+quadratic smooth minimum against the round join
+`max(r, min(a, b)) − |(max(r − a, 0), max(r − b, 0))|` across three solid pairs, three
+operations and radii `0.25` to `3` at `h = 0.25`: the round join matched the rolling ball
+between two planes to `1.110e-16` while the quadratic one crossed a right corner's diagonal at
+`0.250000` instead of `0.292893`. Clamping to any `c ≥ r` commutes with the round join, so
+operands needed a band of `max(band, ⌈r·s/h⌉)` voxels (narrowed once at the root) and no
+region classification by Lipschitz constant. arris 0.9.1 refused NURBS fillets, seams and
+some corners, leaving B-rep fillets and shells open (Q17).
 
-The Q13 spike (`spikes/q13-smooth/REPORT.md`, 2026-11-09) measured, over three pairs of
-solids, three operations, k from 0.25 to 3 at a voxel of 0.25 and bands of 1 and 3:
+Under ADR-0045 (2026-11-29), φ defines sign and zero set only, never Euclidean distance away
+from the boundary. A probe on `39910a8` (2026-11-30) showed that reading raw φ in
+`Node::Blend` gave a different shape when an operand was built as a union of two boxes instead
+of one box (30 voxels of different sign at `r = 0.75`). The Q31 spike
+(`spikes/q31-blend-distance/REPORT.md`, 2026-11-30) compared `current` (raw φ, option c),
+`always_qef` (Hermite-QEF redistancing on every operand, option a) and `structural`
+(Hermite-QEF only on operands that are not a single exact-distance primitive, option d):
 
-- the quadratic smooth minimum, min(a, b) − k·s²/4 with s = max(k − |a − b|, 0)/k, changes
-  no faster than the distance (steepest step 1.000, the most L any region needed 0.946, as
-  the hard minimum's), but is not the rolling ball: at k = 1 it crosses a right corner's
-  diagonal at 0.250000 against the ball's 0.292893;
-- the round join, max(k, min(a, b)) − |(max(k − a, 0), max(k − b, 0))|, is the rolling
-  ball between two planes to 1.110e-16, and changes up to √2 times as fast (steepest step
-  1.414); one case misclassified 2 regions at L = 1, needing 1.012;
-- either join, its operands evaluated at a band of band + ⌈k/h⌉ voxels, was exact at every
-  voxel of every case; at the result's own band it was off by up to k/4 and more near the
-  seam;
-- arris fillets edges between planes, cylinders and cones and shells solids of them, each
-  result valid to OpenCASCADE and of the volume of its own; it refuses seams, edges between
-  two NURBS faces, some corners where filleted edges meet, and a shell of any solid with a
-  NURBS face, and took 1486.354 s to refuse the blade's 84 edges. A union's seam was not
-  filleted, nor a B-rep shell compared with the SDF's, which differ where the solid has a
-  concave edge (**unverified**).
+- **Seam probe** (12 cases, on- and off-lattice, `h = 0.25`, `r` in `{0.75, 1.50}`): `current`
+  had up to 30 sign disagreements (`1.728h`); both `always_qef` and `structural` had 0 sign
+  disagreements and matched the single-box closed form within `7.957e-8` (`f32` rounding).
+- **Existing Q13 pairs** (`tests/blend.rs`, 18 cases): `structural` was bit-identical to
+  `current` (0 bit diffs, zero overhead); `always_qef` introduced up to `6.359e-3` (`0.0254h`)
+  error and 16 sign disagreements on curved cylinders, exceeding `2.383e-6`.
+- **Nested 3-box blend** (`h = 0.25`): `current` had 28 sign disagreements with a single box
+  (inner blend's φ is not a distance) and 52 with a union; both `always_qef` and `structural`
+  reduced both to 4 (`0.072h`, within the reference's `0.081h` discretisation).
+- **Timings (`timed.py --wait`)**: on `m4_housing.json` (`h = 0.5`, `Shell` + 2 nested
+  blends), `current` took `0.13` s, `always_qef` `1.29` s and `structural` `1.28` s.
 
 ## Decision
 
-The human decided (2026-11-09), each the proposal put:
+The owner decided on 2026-11-09 (Q13) and on 2026-11-30 (Q31, option d), rewriting this record
+in place:
 
-1. **A smooth join is the round one, its Lipschitz constant √2 declared** and its regions
-   classified with √2·R, as a thickening's are (ADR-0028), so that its radius is the rolling
-   ball's. Over the quadratic one, which needs no constant but whose radius is not the one
-   given.
-2. **A smooth join's operands are evaluated at a band of band + ⌈k/h⌉ voxels**, their
-   regions counted against the budget. Over holding k to at most band·h, which would keep
-   radii within three voxels by default.
-3. **A smooth join and a shell have no B-rep in M4**: a graph holding one is SDF only, and
-   its STEP is refused as a TPMS's is (ADR-0013). How their B-rep is made, a union's seam
-   filleted, a B-rep shell agreeing with the SDF's and how a graph names an edge, is Q17.
+1. **Rolling-ball node**: `Node::Blend` joins two solids by union, difference or intersection
+   using the round join formula in `f64`, with radius scaled by placement. The graph is
+   evaluated at `max(band, ⌈r·s/h⌉)` and narrowed once at the root; topology and sources
+   follow the hard Boolean. A fillet on the SDF is a round join, not a separate node.
+2. **Operand distances selected structurally (Q31 option d, PLANNING.md §2 item 4)**:
+   - An operand whose subgraph is structurally a single exact-distance primitive (`Cylinder`,
+     `Extrusion` or `Revolution`, wrapped only in `Transform` or `Composite`) supplies its
+     analytic φ directly.
+   - Every other solid operand (`Union`, `Difference`, `Intersection`, `CircularPattern`,
+     `LinearPattern`, `Thickening`, `Scroll`, `Tpms`, `Blend`, `Shell`, `Offset`, `Opening`,
+     `Closing`) is redistanced via its Hermite-QEF surface (`d_QEF`, ADR-0045) at the widened
+     band before the rolling-ball join. The classifier matches every `Node` variant
+     exhaustively (no wildcard), so any future node kind must be explicitly classified.
+   - Two paths for one purpose (analytic φ vs `d_QEF`) were chosen over `always_qef` to keep
+     single primitives exact and zero-overhead while eliminating seam and nesting defects.
+3. **Hermite data**: where both operands lie within `r`, the rolling ball decides a crossing
+   under group `blend<node>:fillet` with unit-normalized gradient; elsewhere the hard Boolean
+   decides. The pointwise field uses the same per-operand distance choice as the grid.
+4. **No B-rep yet**: `Node::Blend` is `SdfOnly` (ADR-0013); its B-rep and edge naming remain
+   Q17.
 
 ## Consequences
 
-Q13 leaves ROADMAP.md §3, and Q17 enters it. M4's acceptance writes its blended and
-hollowed part as SDF and STL; its STEP is refused.
-
-Left to each unit's plan:
-
-- **√2 as a bound.** The round join's gradient is a unit vector's weighting of two unit
-  gradients, at most √2 long where both operands are within k, and its operands' own where
-  not; the spike measured 1.414 at most, and the unit's test holds the bound.
-- **A thickening joined smoothly**, whose own L multiplies the join's: not measured.
-- **The shell node's field**, and where it differs from a B-rep shell: not measured.
-
-## Amendment (2026-11-09, the blend node)
-
-Planned and approved by the human (2026-11-09), the first unit of the smooth joins:
-
-- **One node**, `Node::Blend`: an operation (union, difference, intersection), two
-  operands and a radius, which a parameter may give; over three kinds of node, or a radius
-  on the hard Booleans, which would make `has_brep` depend on a value and change their
-  format. Its radius is scaled with its placement, as its operands' distances are.
-- **No Lipschitz constant.** Decision 1's classification by √2·R does not arise: a blend
-  is a join of grids (`csg.rs`), whose topology comes from its operands' leaves and tiles,
-  not from its value at a region's centre. The round union is never above the smaller
-  value and is it where the other is at least r away, and the difference and the
-  intersection never below the larger, so the hard Boolean's edits hold. Round was chosen
-  for its radius, which this leaves as it was.
-- **The band, decision 2 corrected.** The round union differs from the smaller value only
-  where both operands are within r, and gives one operand's value where the other is
-  farther; so clamping to any c ≥ r commutes with it, and its operands need a band of
-  max(band, ⌈r/h⌉) voxels, not band + ⌈r/h⌉, a blend among another's operands no more.
-  Every round case of the Q13 spike needed at most that (61 of 72 exactly, 11 fewer). The
-  human chose it (2026-11-09), when the unit found it, over the sum first approved. The
-  whole graph is evaluated at max(band, ⌈r·s/h⌉ for each blend) and narrowed once at the
-  root; over a band per instance, narrowed at each join.
-- **No Hermite data** for a graph holding a blend (`EvalError::NoHermite`), until its unit:
-  the pointwise field matches the grid bit for bit because clamping commutes with min and
-  max, which a blend's own field would have to keep.
-
-Measured as it was written (2026-11-09): every voxel of the three pairs of Q13's spike,
-joined three ways by radii of 0.75 and 3 at a voxel of 0.25 and a band of 3, of a blend of
-a blend and of a blend scaled by 2, matches the closed form within 2.383e-6, at most
-9.749e-8 off. A chain of 99 999 blends, as many nodes as the reader accepts, took 7.40 s in
-the dev profile (`tests/blend_chain.rs`), the same chain of hard unions 7.448 s in a probe.
-
-## Amendment (2026-11-09, the blend's Hermite data)
-
-Planned and approved by the human (2026-11-09), Hermite data split into a unit for blends
-and one for shells, the blends' first:
-
-- **Its own group.** Where both of the round union's operands lie within the radius, the
-  rolling ball decides a crossing, and its group is the blend's own,
-  `blend<node>:fillet`; over the nearer operand's face, whose normal, the fallback where a
-  gradient is wrong, would point elsewhere. Elsewhere a blend decides as its hard Boolean.
-- **Its gradient made a unit.** The round join's gradient is a unit only where the
-  operands' gradients are at right angles; it is the normal of the join's level set, so it
-  is made a unit and only its direction checked, as a thickening's, with no fallback.
-- **The point field as the grids.** Each shape's value is clamped to the band the grids
-  were evaluated at, max(band, ⌈r·s/h⌉), a blend's computed in `f64` from its operands'
-  `f32` and clamped so too, the root's to the band: the SDF's value at a voxel's centre,
-  bit for bit, for blends of each operation, nested, scaled and among a union's operands.
-
-Measured as it was written (2026-11-09): against the closed form, Q13's beams joined by
-0.75 crossed within 5.925e-8 of each edge's fraction, their normals within 1.382e-7 rad;
-their hard union, the comparison's own case, within 2.861e-8 and 0.
-
-## Amendment (2026-11-17, M4's acceptance)
-
-M4's acceptance writes a housing as SDF and STL and has its STEP refused: a box hollowed
-to a wall of 2, a boss joined by the round union of 2 and a hole taken out by the round
-difference of 1 (`crates/stampino/tests/acceptance_m4.rs`). At a voxel of 0.5 its SDF is
-the closed form's within 8.4 × 10⁻⁸ but near the box's edges, where the shell's distance
-from the solid's mesh is 0.1450 off at most (2026-11-17). The human decided (2026-11-17)
-that a fillet on the SDF is a round join, so that M4 adds no node of its own for it.
+- Existing single-primitive blend tests (`tests/blend.rs`) stay bit-identical at their
+  `2.383e-6` tolerance.
+- Compound and nested blends satisfy ADR-0045 item 1 within QEF's resolution contract
+  (`f32` rounding on resolved axis-aligned edges, `O(h²)` on smooth curved surfaces, `O(h)` on
+  features thinner than `h` such as a blade tapering below `h`).
+- `tests/acceptance_m4.rs` (`m4_housing.json`) has its reference updated in the implementation
+  unit where the `Shell` and inner `Blend` operands are now redistanced (`sign_diffs = 0`,
+  `max_diff = 0.500` in the band).
+- Non-overlapping patterns are conservatively redistanced via QEF; curved shapes built as
+  unions vs single primitives may differ by QEF's `O(h²)` discretisation (`~0.025h` at
+  `h = 0.25`).
+- Q31's quiet timings also closed ADR-0045's unmeasured gap (`m3` `redistance` `0.28` s; `m1`
+  `redistance` `9.21` s, of which `8.97` s is `eval_hermite`).
+- Implementation, `ARCHITECTURE.md` and `ROADMAP.md` §3 updates follow in the next unit.
