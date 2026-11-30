@@ -1,0 +1,67 @@
+diff --git a/crates/stampino/src/lib.rs b/crates/stampino/src/lib.rs
+index 0000000..1111111 100644
+--- a/crates/stampino/src/lib.rs
++++ b/crates/stampino/src/lib.rs
+@@ -64,6 +64,6 @@ pub use mesh::{Mesh, surface_nets};
+ pub use named::{FaceNames, NamedMesh, faces_at, named_mesh};
+ pub use point::MAX_PATH;
+-pub use qef::redistance;
++pub use qef::{dc_mesh_clamped, dc_mesh_relaxed, redistance};
+ pub use scalar::Scalar;
+ pub use settings::Settings;
+ pub use source::{Source, Sourced, evaluate_with_sources};
+diff --git a/crates/stampino/src/qef.rs b/crates/stampino/src/qef.rs
+index 0000000..1111111 100644
+--- a/crates/stampino/src/qef.rs
++++ b/crates/stampino/src/qef.rs
+@@ -82,13 +82,31 @@ pub fn redistance(graph: &Graph, root: NodeId, settings: &Settings) -> Result<Sd
+ /// Builds a sharp-feature-preserving Dual Contouring triangle mesh from `hermite` at voxel
+ /// spacing `h` (ADR-0045).
+ pub(crate) fn dc_mesh(hermite: &Hermite, h: f64) -> Result<Mesh, EvalError> {
++    dc_mesh_mode(hermite, h, true)
++}
++
++/// Spike-exposed relaxed QEF Dual Contouring mesh from `sdf.hermite`.
++pub fn dc_mesh_relaxed(sdf: &Sdf) -> Result<Mesh, EvalError> {
++    let hermite = sdf.hermite.as_ref().ok_or(EvalError::NoHermite)?;
++    let h = sdf.meta.transform[0][0];
++    dc_mesh_mode(hermite, h, true)
++}
++
++/// Spike-exposed cell-clamped QEF Dual Contouring mesh from `sdf.hermite`.
++pub fn dc_mesh_clamped(sdf: &Sdf) -> Result<Mesh, EvalError> {
++    let hermite = sdf.hermite.as_ref().ok_or(EvalError::NoHermite)?;
++    let h = sdf.meta.transform[0][0];
++    dc_mesh_mode(hermite, h, false)
++}
++
++fn dc_mesh_mode(hermite: &Hermite, h: f64, relaxed: bool) -> Result<Mesh, EvalError> {
+     let (cell_samples, quads) = collect_crossings(hermite)?;
+     let mut indices: BTreeMap<[i32; 3], u32> = BTreeMap::new();
+     let mut vertices = Vec::with_capacity(cell_samples.len());
+     for (cell, samples) in &cell_samples {
+         let idx = u32::try_from(vertices.len()).map_err(|_| EvalError::MeshTooLarge)?;
+         indices.insert(*cell, idx);
+-        let u = solve_qef(*cell, samples);
++        let u = solve_qef(*cell, samples, relaxed);
+         vertices.push([
+             (f64::from(cell[0]) + u[0]) * h,
+             (f64::from(cell[1]) + u[1]) * h,
+@@ -152,7 +170,7 @@ fn edge_quad(v: [i32; 3], axis: usize, inside: bool) -> Result<Quad, EvalError>
+ }
+ 
+ /// Solves the 3×3 QEF for `cell` in unit-cell coordinates `[0, 1]³`.
+-fn solve_qef(cell: [i32; 3], samples: &[Sample]) -> [f64; 3] {
++fn solve_qef(cell: [i32; 3], samples: &[Sample], relaxed: bool) -> [f64; 3] {
+     let c0 = [f64::from(cell[0]), f64::from(cell[1]), f64::from(cell[2])];
+     let mass = mass_point(c0, samples);
+     let (a_mat, b_vec) = normal_equations(c0, mass, samples);
+@@ -174,7 +192,7 @@ fn solve_qef(cell: [i32; 3], samples: &[Sample]) -> [f64; 3] {
+     let u = [mass[0] + x[0], mass[1] + x[1], mass[2] + x[2]];
+     let lo = -RELAXED_LIMIT;
+     let hi = 1.0 + RELAXED_LIMIT;
+-    if u.iter().all(|&v| (lo..=hi).contains(&v)) && rms_residual(c0, u, samples) <= RELAXED_RMS {
++    if relaxed && u.iter().all(|&v| (lo..=hi).contains(&v)) && rms_residual(c0, u, samples) <= RELAXED_RMS {
+         u
+     } else {
+         u.map(|v| v.clamp(0.0, 1.0))

@@ -1,0 +1,328 @@
+## run.sh 12ef35a 2026-11-30
+     Locking 1 package to latest Rust 1.98.1 compatible version
+      Adding memmap2 v0.9.12
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling crossbeam-utils v0.8.23
+   Compiling typenum v1.20.1
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling serde_core v1.0.229
+   Compiling thiserror v2.0.21
+   Compiling zmij v1.0.23
+   Compiling rayon-core v1.13.0
+   Compiling hybrid-array v0.4.15
+   Compiling serde v1.0.229
+   Compiling zerocopy v0.8.63
+   Compiling serde_json v1.0.151
+   Compiling const-oid v0.10.2
+   Compiling either v1.19.0
+   Compiling block-buffer v0.12.1
+   Compiling crypto-common v0.2.2
+   Compiling memchr v2.8.3
+   Compiling cpufeatures v0.3.1
+   Compiling itoa v1.0.18
+   Compiling syn v3.0.9
+   Compiling syn v2.0.119
+   Compiling cfg-if v1.0.5
+   Compiling memmap2 v0.9.12
+   Compiling digest v0.11.3
+   Compiling rayon v1.12.0
+   Compiling sha2 v0.11.0
+   Compiling thiserror-impl v2.0.21
+   Compiling serde_derive v1.0.229
+   Compiling zerocopy-derive v0.8.63
+   Compiling stampino-param v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16-dc-qef.kmMV0F/crates/stampino-param)
+   Compiling brodo v1.4.0
+   Compiling stampino v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16-dc-qef.kmMV0F/crates/stampino)
+   Compiling q16-dc-qef v0.0.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16-dc-qef.kmMV0F/spikes/q16-dc-qef)
+    Finished `release` profile [optimized] target(s) in 9.00s
+## Checker self-verification
+verify_checker ok=true cube_vol=1.000000 open_b=3 flip_f=3 pinch_nmv=1 cross_sid=1 pierce_siv=1 fold_sie=1
+## Group 1: M1, M3 and M4 parts
+g1 m1_impeller surface_nets h=1.00 verts=17064 tris=34300 degen=0 boundary=0 nm_e=88 flipped=0 nm_v=110 si_total=0 si_d=0 si_v=0 si_e=0 vol=2.018000e4 stl_bytes=1715084
+g1 m1_impeller qef_clamped h=1.00 verts=17154 tris=34448 degen=20 boundary=0 nm_e=72 flipped=0 nm_v=80 si_total=1189 si_d=775 si_v=107 si_e=307 vol=2.040778e4 stl_bytes=1722484
+g1 m1_impeller qef_relaxed h=1.00 verts=17154 tris=34448 degen=4 boundary=0 nm_e=72 flipped=0 nm_v=80 si_total=1594 si_d=995 si_v=402 si_e=197 vol=2.040822e4 stl_bytes=1722484
+g1 m1_volute surface_nets h=1.00 verts=41022 tris=82080 degen=0 boundary=0 nm_e=20 flipped=0 nm_v=40 si_total=0 si_d=0 si_v=0 si_e=0 vol=3.983978e4 stl_bytes=4104084
+g1 m1_volute qef_clamped h=1.00 verts=41012 tris=82036 degen=4 boundary=0 nm_e=8 flipped=0 nm_v=16 si_total=2724 si_d=1398 si_v=918 si_e=408 vol=4.018611e4 stl_bytes=4101884
+g1 m1_volute qef_relaxed h=1.00 verts=41012 tris=82036 degen=0 boundary=0 nm_e=8 flipped=0 nm_v=16 si_total=4820 si_d=2658 si_v=2001 si_e=161 vol=4.020069e4 stl_bytes=4101884
+g1 m3_bracket surface_nets h=0.50 verts=42170 tris=84368 degen=0 boundary=0 nm_e=8 flipped=0 nm_v=16 si_total=0 si_d=0 si_v=0 si_e=0 vol=2.482665e4 stl_bytes=4218484
+g1 m3_bracket qef_clamped h=0.50 verts=42002 tris=84028 degen=9 boundary=0 nm_e=6 flipped=0 nm_v=12 si_total=70 si_d=37 si_v=20 si_e=13 vol=2.489481e4 stl_bytes=4201484
+g1 m3_bracket qef_relaxed h=0.50 verts=42002 tris=84028 degen=5 boundary=0 nm_e=6 flipped=0 nm_v=12 si_total=86 si_d=39 si_v=30 si_e=17 vol=2.489489e4 stl_bytes=4201484
+g1 m4_housing surface_nets h=0.50 verts=40256 tris=80512 degen=0 boundary=0 nm_e=0 flipped=0 nm_v=0 si_total=0 si_d=0 si_v=0 si_e=0 vol=1.014225e4 stl_bytes=4025684
+g1 m4_housing qef_clamped h=0.50 verts=40160 tris=80320 degen=0 boundary=0 nm_e=0 flipped=0 nm_v=0 si_total=32 si_d=8 si_v=16 si_e=8 vol=1.015301e4 stl_bytes=4016084
+g1 m4_housing qef_relaxed h=0.50 verts=40160 tris=80320 degen=0 boundary=0 nm_e=0 flipped=0 nm_v=0 si_total=32 si_d=8 si_v=16 si_e=8 vol=1.015302e4 stl_bytes=4016084
+## Group 2: Sharp-edge and corner accuracy (h=0.50)
+g2 box_off surface_nets h=0.50 verts=2402 tris=4800 degen=0 boundary=0 nm_e=0 flipped=0 nm_v=0 si_total=0 si_d=0 si_v=0 si_e=0 vol=9.898065e2 stl_bytes=240084
+g2 box_off qef_clamped h=0.50 verts=2402 tris=4800 degen=0 boundary=0 nm_e=0 flipped=0 nm_v=0 si_total=0 si_d=0 si_v=0 si_e=0 vol=1.000000e3 stl_bytes=240084
+g2 box_off qef_relaxed h=0.50 verts=2402 tris=4800 degen=0 boundary=0 nm_e=0 flipped=0 nm_v=0 si_total=0 si_d=0 si_v=0 si_e=0 vol=1.000000e3 stl_bytes=240084
+g2_err box_off surface_nets max_surf=2.300000e-1 max_edge=3.214933e-1 max_corner=4.625739e-1
+g2_err box_off qef_clamped max_surf=3.421950e-8 max_edge=3.388565e-8 max_corner=3.421950e-8
+g2_err box_off qef_relaxed max_surf=3.421950e-8 max_edge=3.388565e-8 max_corner=3.421950e-8
+g2 box_rot surface_nets h=0.50 verts=3167 tris=6332 degen=0 boundary=0 nm_e=1 flipped=0 nm_v=2 si_total=0 si_d=0 si_v=0 si_e=0 vol=9.907067e2 stl_bytes=316684
+g2 box_rot qef_clamped h=0.50 verts=3173 tris=6344 degen=0 boundary=0 nm_e=1 flipped=0 nm_v=2 si_total=20 si_d=6 si_v=14 si_e=0 vol=9.997683e2 stl_bytes=317284
+g2 box_rot qef_relaxed h=0.50 verts=3173 tris=6344 degen=0 boundary=0 nm_e=1 flipped=0 nm_v=2 si_total=54 si_d=17 si_v=32 si_e=5 vol=1.000000e3 stl_bytes=317284
+g2_err box_rot surface_nets max_surf=2.076156e-1 max_edge=3.104517e-1 max_corner=4.267574e-1
+g2_err box_rot qef_clamped max_surf=3.542111e-2 max_edge=1.138851e-1 max_corner=7.528745e-2
+g2_err box_rot qef_relaxed max_surf=2.774144e-8 max_edge=2.258790e-8 max_corner=2.139628e-8
+g2 cyl_off surface_nets h=0.50 verts=2266 tris=4528 degen=0 boundary=0 nm_e=0 flipped=0 nm_v=0 si_total=0 si_d=0 si_v=0 si_e=0 vol=8.188702e2 stl_bytes=226484
+g2 cyl_off qef_clamped h=0.50 verts=2348 tris=4692 degen=0 boundary=0 nm_e=0 flipped=0 nm_v=0 si_total=0 si_d=0 si_v=0 si_e=0 vol=8.273264e2 stl_bytes=234684
+g2 cyl_off qef_relaxed h=0.50 verts=2348 tris=4692 degen=0 boundary=0 nm_e=0 flipped=0 nm_v=0 si_total=0 si_d=0 si_v=0 si_e=0 vol=8.273559e2 stl_bytes=234684
+g2_err cyl_off surface_nets max_surf=1.754640e-1 max_edge=2.606463e-1
+g2_err cyl_off qef_clamped max_surf=9.301360e-3 max_edge=1.983797e-2
+g2_err cyl_off qef_relaxed max_surf=9.301360e-3 max_edge=1.536635e-3
+## Group 3: Thin-wall and saddle stress cases (h=0.50)
+g3 tpms_gyroid surface_nets h=0.50 verts=4436 tris=8960 degen=0 boundary=0 nm_e=40 flipped=0 nm_v=80 si_total=56 si_d=0 si_v=0 si_e=56 vol=2.892996e2 stl_bytes=448084
+g3 tpms_gyroid qef_clamped h=0.50 verts=4148 tris=8304 degen=0 boundary=0 nm_e=0 flipped=0 nm_v=0 si_total=0 si_d=0 si_v=0 si_e=0 vol=3.032224e2 stl_bytes=415284
+g3 tpms_gyroid qef_relaxed h=0.50 verts=4148 tris=8304 degen=0 boundary=0 nm_e=0 flipped=0 nm_v=0 si_total=4 si_d=2 si_v=1 si_e=1 vol=3.033550e2 stl_bytes=415284
+g3 shell_thin06 surface_nets h=0.50 verts=4276 tris=8544 degen=0 boundary=0 nm_e=0 flipped=0 nm_v=0 si_total=0 si_d=0 si_v=0 si_e=0 vol=2.953869e2 stl_bytes=427284
+g3 shell_thin06 qef_clamped h=0.50 verts=4276 tris=8544 degen=0 boundary=0 nm_e=0 flipped=0 nm_v=0 si_total=0 si_d=0 si_v=0 si_e=0 vol=3.185280e2 stl_bytes=427284
+g3 shell_thin06 qef_relaxed h=0.50 verts=4276 tris=8544 degen=0 boundary=0 nm_e=0 flipped=0 nm_v=0 si_total=0 si_d=0 si_v=0 si_e=0 vol=3.185280e2 stl_bytes=427284
+## Group 4a: Mesher-only time (ms, single run after evaluate)
+mesh_only m1_impeller h=1.00 sn_ms=9.317 qef_clamped_ms=9.952 qef_relaxed_ms=9.923
+mesh_only m1_volute h=1.00 sn_ms=22.884 qef_clamped_ms=31.726 qef_relaxed_ms=30.996
+mesh_only m3_bracket h=0.50 sn_ms=24.979 qef_clamped_ms=26.535 qef_relaxed_ms=26.165
+mesh_only m4_housing h=0.50 sn_ms=19.919 qef_clamped_ms=22.583 qef_relaxed_ms=22.274
+## Group 4b: full pipeline timings (timed.py)
+time_done m1_impeller surface_nets tris=34300 stl_bytes=1715084
+        0.66 real         4.94 user         0.03 sys
+            11091968  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 862  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                4976  involuntary context switches
+         38261675860  instructions retired
+         17446912436  cycles elapsed
+             9355696  peak memory footprint
+timed: load at the start 2.30 2.99 2.48, at the end 2.30 2.99 2.48
+time_done m1_impeller qef_clamped tris=34448 stl_bytes=1722484
+        8.87 real        82.87 user         0.22 sys
+            19218432  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1356  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               62658  involuntary context switches
+        621661139248  instructions retired
+        290053070391  cycles elapsed
+            17465800  peak memory footprint
+timed: load at the start 2.30 2.99 2.48, at the end 3.63 3.25 2.58
+time_done m1_impeller qef_relaxed tris=34448 stl_bytes=1722484
+        8.89 real        82.77 user         0.22 sys
+            19218432  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1360  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               60152  involuntary context switches
+        621663847600  instructions retired
+        289459323239  cycles elapsed
+            17465800  peak memory footprint
+timed: load at the start 2.31 2.94 2.51, at the end 3.94 3.27 2.63
+time_done m1_volute surface_nets tris=82080 stl_bytes=4104084
+        0.06 real         0.21 user         0.01 sys
+            17809408  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1268  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 659  involuntary context switches
+          2335738238  instructions retired
+           633277882  cycles elapsed
+            16105904  peak memory footprint
+timed: load at the start 2.38 2.97 2.56, at the end 2.38 2.97 2.56
+time_done m1_volute qef_clamped tris=82036 stl_bytes=4101884
+        0.17 real         1.06 user         0.01 sys
+            40026112  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2686  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1811  involuntary context switches
+         13693542213  instructions retired
+          3835292255  cycles elapsed
+            38273480  peak memory footprint
+timed: load at the start 2.38 2.97 2.56, at the end 2.38 2.97 2.56
+time_done m1_volute qef_relaxed tris=82036 stl_bytes=4101884
+        0.17 real         1.07 user         0.01 sys
+            40026112  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2669  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2010  involuntary context switches
+         13697435259  instructions retired
+          3868452403  cycles elapsed
+            38273480  peak memory footprint
+timed: load at the start 2.38 2.97 2.56, at the end 2.38 2.97 2.56
+time_done m3_bracket surface_nets tris=84368 stl_bytes=4218484
+        0.06 real         0.16 user         0.12 sys
+            22396928  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1555  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                7660  involuntary context switches
+          2636549629  instructions retired
+          1061815506  cycles elapsed
+            20660656  peak memory footprint
+timed: load at the start 2.38 2.97 2.56, at the end 2.38 2.97 2.56
+time_done m3_bracket qef_clamped tris=84028 stl_bytes=4201484
+        0.20 real         0.95 user         0.30 sys
+            40271872  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2924  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               30141  involuntary context switches
+         14579172305  instructions retired
+          4502937038  cycles elapsed
+            38552008  peak memory footprint
+timed: load at the start 2.38 2.97 2.56, at the end 2.38 2.97 2.56
+time_done m3_bracket qef_relaxed tris=84028 stl_bytes=4201484
+        0.20 real         0.95 user         0.27 sys
+            40681472  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2981  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               27010  involuntary context switches
+         14580202158  instructions retired
+          4410726283  cycles elapsed
+            38961608  peak memory footprint
+timed: load at the start 2.38 2.97 2.56, at the end 2.38 2.97 2.56
+time_done m4_housing surface_nets tris=80512 stl_bytes=4025684
+        1.31 real        10.60 user         0.07 sys
+            43646976  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2928  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               15939  involuntary context switches
+        214214369655  instructions retired
+         37443391330  cycles elapsed
+            41927112  peak memory footprint
+timed: load at the start 2.38 2.97 2.56, at the end 2.38 2.97 2.56
+time_done m4_housing qef_clamped tris=80320 stl_bytes=4016084
+        2.31 real        19.56 user         0.11 sys
+            45449216  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                3046  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               28445  involuntary context switches
+        391269275007  instructions retired
+         68838899329  cycles elapsed
+            43729352  peak memory footprint
+timed: load at the start 2.38 2.97 2.56, at the end 3.15 3.12 2.61
+time_done m4_housing qef_relaxed tris=80320 stl_bytes=4016084
+        2.20 real        19.69 user         0.06 sys
+            44662784  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                3007  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               13677  involuntary context switches
+        391089110826  instructions retired
+         68845264409  cycles elapsed
+            42942920  peak memory footprint
+timed: load at the start 2.15 2.81 2.56, at the end 2.15 2.81 2.56
