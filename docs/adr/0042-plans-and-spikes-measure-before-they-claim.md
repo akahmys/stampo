@@ -2,7 +2,7 @@
 
 - **Status**: Accepted
 - **Date**: 2026-11-20, rewritten 2026-11-22, 2026-11-23, 2026-11-25, 2026-11-26,
-  2026-11-27 and 2026-11-28
+  2026-11-27, 2026-11-28 and 2026-12-01
 
 ## Context
 
@@ -166,7 +166,15 @@ as one is measured with each part taken out alone before a decision takes them (
 measured 3lx's crossing as one, the edge probe, the end whose term changes sign and the
 gradient at the bracket's outside end, ADR-0044 took the first two, and U3 found them
 deciding nothing, each taken out alone changing no byte of the suite or the bed (the
-retrospective after U4, 2026-11-28, the owner deciding).
+retrospective after U4, 2026-11-28, the owner deciding). Each fixture states the property
+it exercises and the spike prints a figure showing that it does, and a field's quoted
+figures are set against a reference worked out apart on every fixture they come from
+(S1): Q33's rule asked a sweep's frame to close on a C1-closed path, and its one such path
+was a plane circle, whose holonomy is 0, so that the correction was never exercised until
+a trefoil of −2.226 rad was added; and its helix's Hermite figures (0 `no_normal`) were
+taken on a field no reference was set against, which Unit 3a's prototype found 0 or above
+at 178 of 199 points of the helix's own path, inside (the retrospective after M9 Unit 3b,
+2026-12-01, the owner deciding).
 
 **Finding out** (PLANNING.md §6): a result of nothing states its range and marks an
 unshown reason unverified (item 4), nine blades having stood for 54 thickenings

@@ -20,7 +20,11 @@ A spike (PLANNING.md §3) is planned with [plan.md](plan.md) and run by this lis
    each makes equal, or the comparison says nothing of cost. A failure set down to
    rounding is shown so by computing it exactly from the inputs as stored, not by a trace
    in f64. A mode made of several parts, measured as one, is measured again with each part
-   taken out alone before a decision takes the parts.
+   taken out alone before a decision takes the parts. Each fixture the rule decides on
+   states the property it is chosen to exercise, and the program prints a figure showing
+   that it does, a correction past a floor or a case past a bound, which the report
+   quotes; a field's figures that the decision quotes are set against a reference worked
+   out apart on every fixture whose figures it quotes, not on some.
 2. [ ] **A spike weighing a replacement for a mechanism** measures it at each limit the code
    it replaces holds (`grep -rn 'const MAX_\|const DEFAULT' crates/*/src`), along the whole
    path the product takes it, built, checked and written, its time and memory stated; at
