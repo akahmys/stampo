@@ -360,7 +360,8 @@ After M7 (reordered by the owner, 2026-11-30); plan approved by the owner (2026-
       (answers Q33; `spikes/q33-sweep-frame`, ADR-0051)
 - [x] A sweep along a `Kind::Path`, with optional scale and twist laws: its SDF (ADR-0051)
 - [x] A sweep's B-rep, its sides fitted between the path's and laws' knots (ADR-0051)
-- [ ] Spike: a loft's section correspondence, interpolation, SDF evaluation and B-rep fitting
+- [x] Spike: a loft's section correspondence, interpolation, SDF evaluation and B-rep fitting
+      (answers Q34; `spikes/q34-loft`, ADR-0052)
 - [ ] A loft through several sections (SDF and B-rep)
 - [ ] A chamfer (CSG join node, SDF-only)
 - [ ] Retrospective and refactoring (PLANNING.md §7)
