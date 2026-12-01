@@ -17,7 +17,7 @@
 //! plane. A closed path has no ends. The field changes faster than the distance where the
 //! profile changes with t, so the node declares its Lipschitz constant (ADR-0028).
 
-use stampino_param::{Curve, Graph, Kind, Law, Node, Profile, Sweep};
+use stampino_param::{Curve, Graph, Kind, Law, Loft, Node, Profile, Sweep};
 
 use crate::curve::{self, Search, Side};
 use crate::error::EvalError;
@@ -82,15 +82,162 @@ pub struct Swept<'g> {
     pub(crate) lipschitz: f64,
 }
 
-/// A profile and how its local distance is found.
+/// A profile and how its local distance is found: a sweep's one profile, or a loft's
+/// sections, the profile at t blended from them.
 enum Shape<'g> {
     Polygon(&'g [[f64; 2]]),
     Curve(&'g Curve, f64),
+    Sections(Sections),
 }
 
-/// Where a point lies against a sweep: the scale at its path's nearest point, the point in
-/// the profile's local plane, and the excess over the ends with whether the start decides it.
+/// A loft's sections, ready to blend (ADR-0052): each one's fraction of the way, control
+/// points and weights; the degree and knots they share, none where every section is a
+/// polygon; and the way they turn.
+struct Sections {
+    at: Vec<f64>,
+    points: Vec<Vec<[f64; 2]>>,
+    weights: Vec<Vec<f64>>,
+    curve: Option<(u32, Vec<f64>)>,
+    turn: f64,
+}
+
+/// A loft's section at a fraction of the way: a polygon where every section is one, or a
+/// curve.
+enum Blended {
+    Polygon(Vec<[f64; 2]>),
+    Curve(Curve),
+}
+
+impl Sections {
+    /// The sections of `loft`, a polygon read as a curve of degree 1 on uniform knots, its
+    /// first vertex repeated last, where any section is a curve.
+    fn new(graph: &Graph, loft: &Loft) -> Result<Self, EvalError> {
+        let any_curve = loft.sections().iter().any(|s| matches!(s.profile(), Profile::Curve(_)));
+        let (mut at, mut points, mut weights, mut turns) =
+            (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+        let mut curve = None;
+        for section in loft.sections() {
+            at.push(graph.number(section.at())?);
+            let (p, w, turn) = match section.profile() {
+                Profile::Curve(c) => {
+                    let Node::Curve(read) = graph.get(*c)? else {
+                        return Err(EvalError::WrongKind { node: *c, expected: Kind::Curve });
+                    };
+                    curve.get_or_insert_with(|| (read.degree(), read.knots().to_vec()));
+                    let turn = curve::orientation(*c, read)?;
+                    (read.points().to_vec(), read.weights().to_vec(), turn)
+                }
+                Profile::Polygon(polygon) => {
+                    let mut p = polygon.clone();
+                    if any_curve {
+                        p.extend(polygon.first().copied());
+                    }
+                    let w = vec![1.0; p.len()];
+                    (p, w, turn_of(polygon))
+                }
+            };
+            points.push(p);
+            weights.push(w);
+            turns.push(turn);
+        }
+        let turn = turns.first().copied().unwrap_or(1.0);
+        if let Some(section) = turns.iter().position(|t| (*t > 0.0) != (turn > 0.0)) {
+            return Err(EvalError::TurnsApart { section });
+        }
+        Ok(Self { at, points, weights, curve, turn })
+    }
+
+    /// The section at the fraction `t` of the way: its two neighbours' homogeneous control
+    /// coordinates blended linearly, a section itself where `t` is its fraction.
+    fn at(&self, t: f64) -> Blended {
+        let i = self.at.partition_point(|a| *a <= t).clamp(1, self.at.len().saturating_sub(1));
+        let (lo, hi) = (i - 1, i);
+        let (a, b) =
+            (self.at.get(lo).copied().unwrap_or(0.0), self.at.get(hi).copied().unwrap_or(1.0));
+        let alpha = if b > a { ((t - a) / (b - a)).clamp(0.0, 1.0) } else { 0.0 };
+        let pick = |k: usize| {
+            (
+                self.points.get(k).cloned().unwrap_or_default(),
+                self.weights.get(k).cloned().unwrap_or_default(),
+            )
+        };
+        let (points, weights) = if alpha <= 0.0 {
+            pick(lo)
+        } else if alpha >= 1.0 {
+            pick(hi)
+        } else {
+            let (pa, wa) = pick(lo);
+            let (pb, wb) = pick(hi);
+            pa.iter()
+                .zip(&wa)
+                .zip(pb.iter().zip(&wb))
+                .map(|((p, wp), (q, wq))| {
+                    let (x, y) = ((1.0 - alpha) * wp, alpha * wq);
+                    let w = x + y;
+                    ([(x * p[0] + y * q[0]) / w, (x * p[1] + y * q[1]) / w], w)
+                })
+                .unzip()
+        };
+        match &self.curve {
+            None => Blended::Polygon(points),
+            Some((degree, knots)) => {
+                Blended::Curve(Curve::new(*degree, knots.clone(), points, weights))
+            }
+        }
+    }
+
+    /// The signed distance of the section at `t` at its local point `q`.
+    fn distance(&self, q: [f64; 2], t: f64, search: &Search) -> Result<f64, EvalError> {
+        match self.at(t) {
+            Blended::Polygon(polygon) => Ok(sdf::polygon(q, &polygon)),
+            Blended::Curve(curve) => curve::signed_distance(&curve, q, self.turn, search),
+        }
+    }
+
+    /// The signed distance of the section at `t` at `q`, and its edge or span nearest.
+    fn nearest(&self, q: [f64; 2], t: f64, search: &Search) -> Result<(f64, usize), EvalError> {
+        match self.at(t) {
+            Blended::Polygon(polygon) => {
+                let k = sdf::nearest_edge(q, &polygon, |_, _| true).map_or(0, |(k, _)| k);
+                Ok((sdf::polygon(q, &polygon), k))
+            }
+            Blended::Curve(curve) => {
+                let foot = curve::outward(&curve, q, self.turn, search)?;
+                Ok((foot.distance, foot.span))
+            }
+        }
+    }
+
+    /// Their sides: a polygon's edges, or the curve's spans of positive length.
+    fn sides(&self) -> usize {
+        match &self.curve {
+            None => self.points.first().map_or(0, Vec::len),
+            Some((_, knots)) => knots.windows(2).filter(|pair| pair.first() < pair.last()).count(),
+        }
+    }
+
+    /// The farthest any section's control point lies from the path: a section between two
+    /// lies within their control points' blends, each a convex combination of the two.
+    fn reach(&self) -> f64 {
+        self.points.iter().flatten().map(|[a, b]| a.hypot(*b)).fold(0.0, f64::max)
+    }
+}
+
+/// The way a polygon turns: +1 anticlockwise, −1 clockwise, by the sign of its area.
+fn turn_of(polygon: &[[f64; 2]]) -> f64 {
+    let area: f64 = polygon
+        .iter()
+        .zip(polygon.iter().cycle().skip(1))
+        .map(|([x0, y0], [x1, y1])| x0 * y1 - x1 * y0)
+        .sum();
+    if area < 0.0 { -1.0 } else { 1.0 }
+}
+
+/// Where a point lies against a sweep: the fraction of the way and the scale at its path's
+/// nearest point, the point in the profile's local plane, and the excess over the ends with
+/// whether the start decides it.
 struct Place {
+    t: f64,
     scale: f64,
     local: [f64; 2],
     excess: f64,
@@ -127,6 +274,30 @@ impl<'g> Swept<'g> {
             twist: law(s.twist())?,
             closed,
             lipschitz: graph.number(s.lipschitz())?,
+        })
+    }
+
+    /// The loft `l` of `graph`, its frames built: the sweep's, unscaled and untwisted, its
+    /// profile at t blended from its sections (ADR-0052).
+    ///
+    /// # Errors
+    ///
+    /// [`EvalError::WrongKind`] for an operand of the wrong kind; those of evaluating its
+    /// sections' curves and values and its path; [`EvalError::TurnsApart`] where a section
+    /// turns the other way from the first; [`EvalError::NotFinite`] where the path's tangent
+    /// or the frame is not.
+    pub fn loft(graph: &'g Graph, l: &'g Loft) -> Result<Self, EvalError> {
+        let path = Path::of(graph, l.path())?;
+        let closed = path.is_closed();
+        let frames = frames(&path, closed)?;
+        Ok(Self {
+            profile: Shape::Sections(Sections::new(graph, l)?),
+            path,
+            frames,
+            scale: None,
+            twist: None,
+            closed,
+            lipschitz: graph.number(l.lipschitz())?,
         })
     }
 
@@ -190,11 +361,12 @@ impl<'g> Swept<'g> {
         out
     }
 
-    /// The profile's signed distance at its local point `q`.
-    fn profile_distance(&self, q: [f64; 2], search: &Search) -> Result<f64, EvalError> {
-        match self.profile {
+    /// The profile's signed distance at its local point `q`, at the fraction `t` of the way.
+    fn profile_distance(&self, q: [f64; 2], t: f64, search: &Search) -> Result<f64, EvalError> {
+        match &self.profile {
             Shape::Polygon(polygon) => Ok(sdf::polygon(q, polygon)),
-            Shape::Curve(curve, turn) => curve::signed_distance(curve, q, turn, search),
+            Shape::Curve(curve, turn) => curve::signed_distance(curve, q, *turn, search),
+            Shape::Sections(sections) => sections.distance(q, t, search),
         }
     }
 
@@ -210,7 +382,7 @@ impl<'g> Swept<'g> {
     fn to_end(&self, p: [f64; 3], u: f64, search: &Search) -> Result<f64, EvalError> {
         let (f, scale) = self.twisted(u)?;
         let (along, q) = Self::local(p, &f, scale);
-        let across = scale * self.profile_distance(q, search)?;
+        let across = scale * self.profile_distance(q, self.fraction(u), search)?;
         Ok(along.hypot(across.max(0.0)))
     }
 
@@ -240,13 +412,13 @@ impl<'g> Swept<'g> {
                 (self.to_end(p, first, search)?, self.to_end(p, last, search)?);
             (-to_start.min(to_end), to_start <= to_end)
         };
-        Ok(Place { scale, local, excess, start })
+        Ok(Place { t: self.fraction(near.t), scale, local, excess, start })
     }
 
     /// The field at `p`.
     pub(crate) fn field(&self, p: [f64; 3], search: &Search) -> Result<f64, EvalError> {
         let place = self.place(p, search)?;
-        let d = place.scale * self.profile_distance(place.local, search)?;
+        let d = place.scale * self.profile_distance(place.local, place.t, search)?;
         Ok(sdf::extrude(d, place.excess))
     }
 
@@ -255,15 +427,16 @@ impl<'g> Swept<'g> {
     /// are (ADR-0020). Its normal is not had here: NaN.
     pub(crate) fn face(&self, p: [f64; 3], search: &Search) -> Result<Face, EvalError> {
         let place = self.place(p, search)?;
-        let (d, k) = match self.profile {
+        let (d, k) = match &self.profile {
             Shape::Polygon(polygon) => {
                 let k = sdf::nearest_edge(place.local, polygon, |_, _| true).map_or(0, |(k, _)| k);
                 (sdf::polygon(place.local, polygon), k)
             }
             Shape::Curve(curve, turn) => {
-                let foot = curve::outward(curve, place.local, turn, search)?;
+                let foot = curve::outward(curve, place.local, *turn, search)?;
                 (foot.distance, foot.span)
             }
+            Shape::Sections(sections) => sections.nearest(place.local, place.t, search)?,
         };
         let sides = self.sides();
         let normal = [f64::NAN; 3];
@@ -276,20 +449,30 @@ impl<'g> Swept<'g> {
         })
     }
 
+    /// Its faces' kind (ADR-0020): `loft` for a loft's, `sweep` for a sweep's.
+    pub(crate) const fn kind(&self) -> &'static str {
+        match self.profile {
+            Shape::Sections(_) => "loft",
+            Shape::Polygon(_) | Shape::Curve(..) => "sweep",
+        }
+    }
+
     /// Its sides: its profile's edges or spans.
     pub(crate) fn sides(&self) -> usize {
-        match self.profile {
+        match &self.profile {
             Shape::Polygon(polygon) => polygon.len(),
             Shape::Curve(curve, _) => curve::spans(curve),
+            Shape::Sections(sections) => sections.sides(),
         }
     }
 
     /// The farthest the solid reaches from its path: the largest scale times the profile's
     /// farthest point, its control points' for a curve, a law within its control values.
     pub(crate) fn reach(&self) -> f64 {
-        let points: &[[f64; 2]] = match self.profile {
+        let points: &[[f64; 2]] = match &self.profile {
             Shape::Polygon(polygon) => polygon,
             Shape::Curve(curve, _) => curve.points(),
+            Shape::Sections(sections) => return sections.reach(),
         };
         let far = points.iter().map(|[a, b]| a.hypot(*b)).fold(0.0, f64::max);
         let largest =

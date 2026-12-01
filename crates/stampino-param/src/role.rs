@@ -3,7 +3,7 @@
 
 use crate::node::{
     Blend, CircularPattern, Closing, Cylinder, Difference, Extrusion, Intersection, Kind,
-    LinearPattern, Node, Offset, Opening, Revolution, Scroll, Shell, Sweep, Thickening, Tpms,
+    LinearPattern, Loft, Node, Offset, Opening, Revolution, Scroll, Shell, Sweep, Thickening, Tpms,
     Transform, Union,
 };
 use crate::template::Composite;
@@ -38,6 +38,8 @@ pub enum Shape<'n> {
     Scroll(&'n Scroll),
     /// A sweep.
     Sweep(&'n Sweep),
+    /// A loft.
+    Loft(&'n Loft),
 }
 
 /// A node uniting its parts, each placed.
@@ -92,6 +94,7 @@ impl Node {
             Self::Thickening(t) => Role::Shape(Shape::Thickening(t)),
             Self::Scroll(s) => Role::Shape(Shape::Scroll(s)),
             Self::Sweep(s) => Role::Shape(Shape::Sweep(s)),
+            Self::Loft(l) => Role::Shape(Shape::Loft(l)),
             Self::Union(u) => Role::Placed(Placed::Union(u)),
             Self::CircularPattern(p) => Role::Placed(Placed::CircularPattern(p)),
             Self::LinearPattern(p) => Role::Placed(Placed::LinearPattern(p)),

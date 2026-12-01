@@ -114,6 +114,13 @@ pub(crate) fn shape_box(
             let r = sweep::Swept::new(graph, s)?.reach();
             ([lo[0] - r, lo[1] - r], [hi[0] + r, hi[1] + r], lo[2] - r, hi[2] + r)
         }
+        // The path lies within its box, and the solid within the farthest any section's
+        // control point reaches from it.
+        Shape::Loft(l) => {
+            let (lo, hi) = path::bounds(graph, l.path())?;
+            let r = sweep::Swept::loft(graph, l)?.reach();
+            ([lo[0] - r, lo[1] - r], [hi[0] + r, hi[1] + r], lo[2] - r, hi[2] + r)
+        }
     };
     Ok(raster::Bounds {
         lo: [lo[0] - band, lo[1] - band, z_min - band],

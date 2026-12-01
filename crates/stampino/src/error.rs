@@ -124,6 +124,13 @@ pub enum EvalError {
         /// The curve's node.
         node: NodeId,
     },
+    /// A loft's section turns the other way from its first, so that the two cannot blend
+    /// control point by control point (ADR-0052).
+    #[error("a loft's section {section} turns the other way from its first")]
+    TurnsApart {
+        /// The section, by its place.
+        section: usize,
+    },
     /// The node evaluated makes no solid, so has no signed distance.
     #[error("node {node} is not a solid")]
     NotASolid {

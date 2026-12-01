@@ -19,8 +19,8 @@ use crate::graph::{Graph, NodeId};
 use crate::law::Law;
 use crate::node::{
     Blend, BlendOperation, CircularPattern, Closing, Cylinder, Difference, Extrusion, Intersection,
-    LinearPattern, MeridionalMap, Node, Offset, OnMap, Opening, Profile, Revolution, Ruled, Scroll,
-    Shell, Sweep, Thickening, Tpms, TpmsKind, Transform, Union,
+    LinearPattern, Loft, MeridionalMap, Node, Offset, OnMap, Opening, Profile, Revolution, Ruled,
+    Scroll, Section, Shell, Sweep, Thickening, Tpms, TpmsKind, Transform, Union,
 };
 use crate::scalar::{Formula, Parameter, Value};
 use crate::template::Composite;
@@ -151,6 +151,7 @@ fn within(document: &Document, limits: &ReadLimits) -> Result<(), GraphError> {
             | Entry::Scroll { profile: ProfileEntry::Curve(_), .. }
             | Entry::Sweep(SweepEntry { profile: ProfileEntry::Curve(_), .. })
             | Entry::Revolution { profile: ProfileEntry::Curve(_) } => {}
+            Entry::Loft(loft) => loft.within(limits)?,
             Entry::Curve { knots, points, weights, .. } => {
                 check_curve_limits(knots.len(), points.len(), weights.len(), limits)?;
             }
@@ -355,6 +356,46 @@ impl SweepEntry {
     }
 }
 
+/// A loft as written: `{"Loft":{"path":…,"sections":[{"at":…,"profile":…},…],…}}`.
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LoftEntry {
+    path: u32,
+    sections: Vec<SectionEntry>,
+    lipschitz: ValueEntry,
+}
+
+/// A loft's section as written.
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SectionEntry {
+    at: ValueEntry,
+    profile: ProfileEntry,
+}
+
+impl LoftEntry {
+    /// Refuses its sections, or a section's polygon, past the limit of a list's entries.
+    fn within(&self, limits: &ReadLimits) -> Result<(), GraphError> {
+        over(Limit::ListEntries, self.sections.len(), limits.list_entries)?;
+        for section in &self.sections {
+            if let ProfileEntry::Polygon(profile) = &section.profile {
+                over(Limit::ListEntries, profile.len(), limits.list_entries)?;
+            }
+        }
+        Ok(())
+    }
+
+    /// The loft read: its operands' numbers taken as ids.
+    fn node(self) -> Node {
+        let sections = self
+            .sections
+            .into_iter()
+            .map(|s| Section::new(value(s.at), read_profile(s.profile)))
+            .collect();
+        Node::Loft(Loft::new(NodeId::from_index(self.path), sections, value(self.lipschitz)))
+    }
+}
+
 /// The node an entry describes, its operands' numbers taken as ids: nodes are added in the
 /// entries' order, so number k is the k-th node added; `id` is the one it is to have.
 fn node(entry: Entry, id: NodeId) -> Result<Node, GraphError> {
@@ -380,6 +421,7 @@ fn node(entry: Entry, id: NodeId) -> Result<Node, GraphError> {
             ))
         }
         Entry::Sweep(sweep) => sweep.node(),
+        Entry::Loft(loft) => loft.node(),
         Entry::Difference { from, minus } => Node::Difference(Difference::new(at(from), at(minus))),
         Entry::Intersection { operands: [a, b] } => {
             Node::Intersection(Intersection::new(at(a), at(b)))
@@ -536,6 +578,7 @@ enum Entry {
         lipschitz: ValueEntry,
     },
     Sweep(SweepEntry),
+    Loft(LoftEntry),
     Tpms {
         kind: TpmsKindEntry,
         body: u32,
@@ -840,6 +883,25 @@ impl Numbering<'_> {
         }))
     }
 
+    fn difference(&self, d: &Difference) -> Result<Entry, GraphError> {
+        Ok(Entry::Difference { from: self.id(&d.from())?, minus: self.id(&d.minus())? })
+    }
+
+    fn loft(&self, l: &Loft) -> Result<Entry, GraphError> {
+        let sections = l
+            .sections()
+            .iter()
+            .map(|s| {
+                Ok(SectionEntry { at: self.value(s.at())?, profile: self.profile(s.profile())? })
+            })
+            .collect::<Result<_, GraphError>>()?;
+        Ok(Entry::Loft(LoftEntry {
+            path: self.id(&l.path())?,
+            sections,
+            lipschitz: self.value(l.lipschitz())?,
+        }))
+    }
+
     fn composite(&self, c: &Composite) -> Result<Entry, GraphError> {
         Ok(Entry::Composite {
             template: c.template().to_owned(),
@@ -882,9 +944,8 @@ fn entry(node: &Node, number: &BTreeMap<NodeId, u32>) -> Result<Entry, GraphErro
         Node::Composite(c) => n.composite(c)?,
         Node::Scroll(s) => n.scroll(s)?,
         Node::Sweep(s) => n.sweep(s)?,
-        Node::Difference(d) => {
-            Entry::Difference { from: n.id(&d.from())?, minus: n.id(&d.minus())? }
-        }
+        Node::Loft(l) => n.loft(l)?,
+        Node::Difference(d) => n.difference(d)?,
         Node::Intersection(i) => Entry::Intersection { operands: n.pair(i.operands())? },
         Node::Transform(t) => n.transform(t)?,
         Node::Blend(b) => n.blend(b)?,

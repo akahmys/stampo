@@ -186,6 +186,7 @@ impl Graph {
                 | Node::Thickening(_)
                 | Node::Scroll(_)
                 | Node::Sweep(_)
+                | Node::Loft(_)
                 | Node::Tpms(_)
                 | Node::Blend(_)
                 | Node::Shell(_)

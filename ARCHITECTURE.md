@@ -84,7 +84,7 @@ A shape is a declarative graph of nodes, all of them generic (ADR-0012).
 | Distributions (laws) | a value along a curve's parameter: thickness, angle |
 | Frames and maps | cylindrical coordinates, the conformal map from meridional coordinates (m', θ) to 3D, curves carried by it into space |
 | Surfaces | the ruled surface between two paths |
-| Solids | cylinders, thickening a surface, solids of revolution, extrusions, scrolls (a plane profile swept about z), sweeps (a plane profile along a path), CSG, transforms |
+| Solids | cylinders, thickening a surface, solids of revolution, extrusions, scrolls (a plane profile swept about z), sweeps (a plane profile along a path), lofts (plane sections blended along a path), CSG, transforms |
 | Patterns | circular (blade count), linear |
 | SDF-only | TPMS, blends, shells |
 
@@ -229,7 +229,22 @@ near as the point found, the distance beyond its plane, and within, less the dis
 the nearer end face, the profile at its end in its plane. Its box is its path's grown by the
 largest scale times the profile's farthest point. It declares a Lipschitz constant (ADR-0028);
 that it keeps clear of itself is not checked. `stampino::sweep::Swept` gives its plane at
-each fraction of the way and its breaks, which its B-rep is built from (§6). A circular pattern takes one operand
+each fraction of the way and its breaks, which its B-rep is built from (§6). A loft
+(`Loft`) takes an open path, a `Curve3d` whose ends do not meet or an `OnMap`, two
+sections or more, each a closed profile at a fraction of the path's parameter, the first
+at 0, the last at 1 and the fractions rising, and a Lipschitz constant (ADR-0052). Its
+sections correspond control point by control point: a polygon is read as a curve of degree
+1 on `Curve::polyline`'s knots, its first vertex repeated last, wherever a section is a
+curve, and every section has the first's degree, knots, bit for bit, and count of control
+points, else the graph refuses it; one turning the other way from the first is refused
+when evaluated (`EvalError::TurnsApart`). Its profile at t blends the two sections about t
+linearly in t, their homogeneous control coordinates (w·x, w·y, w), a section itself at its
+fraction; where every section is a polygon its vertices blend and its distance is the
+polygon's. Its frame and field are the sweep's, unscaled and untwisted, the profile at the
+point's fraction taking the profile's place and each end face its end section; its box is
+its path's grown by the farthest control point of any section, a blend of two lying within
+their control points' blends. It declares a Lipschitz constant (ADR-0028); that it keeps
+clear of itself is not checked, and its B-rep is not built (`BrepError::Unsupported`). A circular pattern takes one operand
 and a count of copies, one or more, copy k turned about z by 2πk/count, anticlockwise seen
 from +z. A linear pattern (`LinearPattern`) takes one operand, a step, a vector of a length
 above zero, and a count of copies, one or more, copy k moved by k times the step; a grid is
@@ -457,9 +472,10 @@ from the shapes exactly, for every shape and join.
   revolution's `edge k`, its nearest edge off the axis; a closed curve's edges are its knot
   spans of positive length, numbered from 0 in the knots' order; a thickening's are its
   surface's two sides, `side +` along S_s × S_t and `side −`, or, where its nearest point
-  is on the surface's edge, `edge s0`, `edge s1`, `edge t0` or `edge t1`; a scroll's and a
-  sweep's are its profile's as an extrusion's sides, and `start` and `end` where an end's
-  excess is the larger, their kinds `scroll` and `sweep`; a TPMS sheet's are `side +` where f ≥ 0 and `side −`, its kind `tpms`. Where
+  is on the surface's edge, `edge s0`, `edge s1`, `edge t0` or `edge t1`; a scroll's, a
+  sweep's and a loft's are its profile's as an extrusion's sides, a loft's its sections'
+  edges or spans, and `start` and `end` where an end's excess is the larger, their kinds
+  `scroll`, `sweep` and `loft`; a TPMS sheet's are `side +` where f ≥ 0 and `side −`, its kind `tpms`. Where
   both of a blend's round union's operands lie within its radius, its rolling ball decides
   the crossing: its group is the blend's own, `blend<node>:fillet` after its path, and its
   normal the blend's gradient, which is a unit only where the operands' gradients are at

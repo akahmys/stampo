@@ -9,14 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Retrospective and refactoring after 5 units (`1cce5ef` through `3f996c3`,
-  2026-12-01): that a spike's fixtures show the property they exercise put to the owner as
-  a change of `docs/templates/spike.md` and ADR-0042; brodo rechecked (`v1.4.0 = f0a9c44`, remote `HEAD = 0181c78` unchanged); the
-  code since `1f32647` read, the owner narrowing it from `v0.7.0`: the two Dual Contouring
-  meshers' cells built once (`qef::cells`), a law read along the way once
-  (`law::at_fraction`), `vector::finite` in `sweep.rs`, a piece's parameters once
-  (`fit::along`); `dual_contouring` reporting a quad's cell missing, which cannot happen, as
-  `MeshTooLarge` left, a variant of its own changing the public API. Next: M9's loft spike.
+- **Done**: M9 Unit 4a — Q34's spike and ADR-0052, then a loft's SDF (`Node::Loft`,
+  `Loft::new`, `Section`, `MIN_LOFT_SECTIONS`, its sections' correspondence, fractions and
+  open path checked, canonical serialization + `read_graph` seed/dict,
+  `stampino::sweep::Swept::loft` blending the sections' homogeneous control coordinates in
+  the sweep's frame, `EvalError::TurnsApart`, `tests/loft.rs`, `ARCHITECTURE.md` §4.1,
+  2026-12-02); its B-rep is refused as `BrepError::Unsupported`. Next: M9 Unit 4b, a
+  loft's B-rep (ADR-0052).
 - **Next**, set by the owner (2026-11-30, reordered by general shape-kernel priority):
   M5's core measurements first (B-rep mass properties and surface area, closed voids, wall
   thickness field, and M5's second half on `Offset`/`Opening`/`Closing`/`Shell`), then M7
@@ -159,7 +158,7 @@ History is in git.
     data's in Q29b's bed at `HEAD` (2026-11-28). `tests/ties.rs` holds neither `m3` nor
     `row`, whose step 0.3 is no dyadic rational, their references needing exact arithmetic.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 

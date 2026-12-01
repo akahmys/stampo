@@ -56,3 +56,11 @@ not check that it keeps clear of itself, nor that an interpolated section does. 
 measured by Q34: sections of differing counts or degrees, a closed path, sections crossing
 one another along a tight bend, more than three sections, a path with interior knots, the
 field's cost against a sweep's, and Hermite data.
+
+## Done so far
+
+- `Node::Loft` (`Loft::new`, `Section`, `MIN_LOFT_SECTIONS`), its checks, canonical
+  serialization and `read_graph` seed and dictionary, its field, faces and box in
+  `stampino` by `stampino::sweep::Swept::loft`, a section turning the other way refused as
+  `EvalError::TurnsApart`, and `tests/loft.rs` (2026-12-02); its B-rep is refused as
+  `BrepError::Unsupported`.

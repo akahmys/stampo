@@ -28,6 +28,12 @@ pub enum Requirement {
     SameAtBothEnds,
     /// A whole number of turns from end to end.
     WholeTurns,
+    /// Fractions increasing from 0 at the first to 1 at the last (ADR-0052).
+    FromZeroToOne,
+    /// Of the first section's degree, knots and count of control points (ADR-0052).
+    Corresponding,
+    /// An open path, its ends not meeting (ADR-0052).
+    Open,
 }
 
 impl core::fmt::Display for Requirement {
@@ -43,6 +49,11 @@ impl core::fmt::Display for Requirement {
             Self::MeetsSmoothly => f.write_str("closed with its ends in one direction"),
             Self::SameAtBothEnds => f.write_str("the same at both ends of a closed path"),
             Self::WholeTurns => f.write_str("a whole number of turns along a closed path"),
+            Self::FromZeroToOne => f.write_str("increasing from 0 at the first to 1 at the last"),
+            Self::Corresponding => {
+                f.write_str("of the first section's degree, knots and count of control points")
+            }
+            Self::Open => f.write_str("open, its ends not meeting"),
         }
     }
 }
@@ -112,6 +123,16 @@ pub enum GraphError {
         /// The node.
         node: NodeId,
         /// How many vertices it has.
+        count: usize,
+        /// How many it takes at least.
+        minimum: usize,
+    },
+    /// A loft has fewer sections than it takes.
+    #[error("node {node}: {count} sections, fewer than {minimum}")]
+    TooFewSections {
+        /// The node.
+        node: NodeId,
+        /// How many sections it has.
         count: usize,
         /// How many it takes at least.
         minimum: usize,

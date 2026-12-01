@@ -336,7 +336,7 @@ impl ShapeField<'_> {
             Self::Profiled(profiled) => profiled.kind(),
             Self::Thickened(_) => "thickening",
             Self::Scrolled(_) => "scroll",
-            Self::Swept(_) => "sweep",
+            Self::Swept(swept) => swept.kind(),
             Self::Sheet(_) => "tpms",
         }
     }
@@ -394,6 +394,7 @@ pub(crate) fn shape_field<'g>(
         }
         Shape::Scroll(s) => ShapeField::Scrolled(Box::new(scroll::Scrolled::new(graph, s)?)),
         Shape::Sweep(s) => ShapeField::Swept(Box::new(sweep::Swept::new(graph, s)?)),
+        Shape::Loft(l) => ShapeField::Swept(Box::new(sweep::Swept::loft(graph, l)?)),
         Shape::Revolution(r) => match r.profile() {
             Profile::Polygon(polygon) => ShapeField::Closed(Closed::Revolution { polygon }),
             Profile::Curve(c) => ShapeField::Profiled(Profiled::new(graph, *c, None)?),

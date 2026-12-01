@@ -833,9 +833,9 @@ mod tests {
     use brodo::grid::Grid;
     use stampino_param::{
         Blend, BlendOperation, CircularPattern, Composite, Curve, Curve3d, Cylinder, Difference,
-        Extrusion, Graph, Intersection, Law, MeridionalMap, Node, NodeId, OnMap, Parameter,
-        Profile, Revolution, Ruled, Scroll, Shell, Sweep, Thickening, Tpms, TpmsKind, Transform,
-        Union, Value,
+        Extrusion, Graph, Intersection, Law, Loft, MeridionalMap, Node, NodeId, OnMap, Parameter,
+        Profile, Revolution, Ruled, Scroll, Section, Shell, Sweep, Thickening, Tpms, TpmsKind,
+        Transform, Union, Value,
     };
 
     use super::{Duals, Plain, Pointwise};
@@ -956,8 +956,9 @@ mod tests {
         Ok(roots)
     }
 
-    /// A thickening, a scroll and a sweep, found numerically, faces off the lattice of 0.5.
-    fn found_numerically(graph: &mut Graph) -> Result<[NodeId; 3], BoxError> {
+    /// A thickening, a scroll, a sweep and a loft, found numerically, faces off the lattice
+    /// of 0.5.
+    fn found_numerically(graph: &mut Graph) -> Result<[NodeId; 4], BoxError> {
         let line = graph.add(Node::Curve(Curve::polyline(vec![[0.0, 0.0], [1.4, 1.0]])))?;
         let mut paths = Vec::new();
         for z in [-3.03, -0.07] {
@@ -996,7 +997,26 @@ mod tests {
         let sweep = graph.add(Node::Sweep(
             Sweep::new(Profile::Polygon(square), path, 1.53).scaled(scale?).twisted(twist?),
         ))?;
-        Ok([blade, scroll, sweep])
+        Ok([blade, scroll, sweep, bent_loft(graph)?])
+    }
+
+    /// A loft along a bent path through three squares, its middle one, a third of the way,
+    /// the widest and turned, all off the lattice of 0.5.
+    fn bent_loft(graph: &mut Graph) -> Result<NodeId, BoxError> {
+        let bent = graph.add(Node::Curve3d(Curve3d::new(
+            2,
+            vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0],
+            vec![[5.03, -6.07, -3.03], [5.97, 1.03, -0.97], [-1.03, 5.03, 2.03]],
+            vec![1.0, 0.83, 1.0],
+        )))?;
+        let squares = [
+            (0.0, [[-0.61, -0.53], [0.67, -0.53], [0.67, 0.59], [-0.61, 0.59]]),
+            (0.37, [[-0.29, -1.43], [1.41, -0.31], [0.33, 1.37], [-1.39, 0.27]]),
+            (1.0, [[-0.43, -0.41], [0.47, -0.41], [0.47, 0.39], [-0.43, 0.39]]),
+        ];
+        let sections =
+            squares.map(|(at, square)| Section::new(at, Profile::Polygon(square.to_vec())));
+        Ok(graph.add(Node::Loft(Loft::new(bent, sections.to_vec(), 2.03)))?)
     }
 
     /// Each step's reach leaves it out only where its value lies beyond the band: the walk
@@ -1220,7 +1240,14 @@ mod tests {
             vec![1.0, core::f64::consts::FRAC_1_SQRT_2, 1.0],
         )))?;
         let sweep = graph.add(Node::Sweep(Sweep::new(Profile::Curve(circle), arc, 1.0)))?;
-        for root in [extruded, torus, scroll, blade, sweep] {
+        // A loft along the same arc from that circle to a wider one about another centre.
+        let wider = graph.add(Node::Curve(Curve::circle([0.5, 0.0], 2.5)))?;
+        let sections = vec![
+            Section::new(0.0, Profile::Curve(circle)),
+            Section::new(1.0, Profile::Curve(wider)),
+        ];
+        let loft = graph.add(Node::Loft(Loft::new(arc, sections, 1.5)))?;
+        for root in [extruded, torus, scroll, blade, sweep, loft] {
             assert!(matches_the_grid(&graph, root, 1.0)? > 1000);
         }
         Ok(())

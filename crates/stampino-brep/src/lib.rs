@@ -361,9 +361,12 @@ fn solid(graph: &Graph, node: NodeId, scale: f64) -> Result<Labelled, BrepError>
         }
         Role::Shape(Shape::Scroll(scroll)) => scroll::solid(graph, node, scroll, scale),
         Role::Shape(Shape::Sweep(sweep)) => sweep::solid(graph, node, sweep, scale),
-        Role::Joined(Joined::Blend(_)) | Role::Placed(_) | Role::Meshed(_) | Role::Other(_) => {
-            Err(BrepError::Unsupported { node })
-        }
+        // A loft's B-rep is not yet built (ADR-0052).
+        Role::Shape(Shape::Loft(_))
+        | Role::Joined(Joined::Blend(_))
+        | Role::Placed(_)
+        | Role::Meshed(_)
+        | Role::Other(_) => Err(BrepError::Unsupported { node }),
     }?;
     let (spec, numbers) = spec;
     if numbers.len() != spec.faces.len() {
@@ -409,7 +412,11 @@ fn faces(graph: &Graph, node: NodeId) -> Result<usize, BrepError> {
             difference::counts(graph, node)?.faces
         }
         Role::Shape(Shape::Sweep(sweep)) => sweep::faces(graph, node, sweep)?,
-        Role::Joined(Joined::Blend(_)) | Role::Placed(_) | Role::Meshed(_) | Role::Other(_) => 0,
+        Role::Shape(Shape::Loft(_))
+        | Role::Joined(Joined::Blend(_))
+        | Role::Placed(_)
+        | Role::Meshed(_)
+        | Role::Other(_) => 0,
     })
 }
 
@@ -423,7 +430,9 @@ fn points(graph: &Graph, node: NodeId) -> Result<usize, BrepError> {
         Role::Joined(Joined::Difference(_) | Joined::Intersection(_)) => {
             difference::counts(graph, node)?.points
         }
-        Role::Shape(Shape::Cylinder(_) | Shape::Extrusion(_) | Shape::Revolution(_))
+        Role::Shape(
+            Shape::Cylinder(_) | Shape::Extrusion(_) | Shape::Revolution(_) | Shape::Loft(_),
+        )
         | Role::Joined(Joined::Blend(_))
         | Role::Placed(_)
         | Role::Meshed(_)

@@ -76,6 +76,8 @@ pub enum Node {
     Scroll(Scroll),
     /// A plane profile swept along a path, scaled and twisted as it goes (ADR-0051).
     Sweep(Sweep),
+    /// Plane sections blended along a path (ADR-0052).
+    Loft(Loft),
     /// A sheet of a triply periodic minimal surface, cut by a solid (ADR-0033).
     Tpms(Tpms),
     /// Two solids joined smoothly by a radius, the rolling ball's (ADR-0035).
@@ -109,6 +111,7 @@ impl Node {
             Self::Difference(_) | Self::Intersection(_) => Ok(()),
             Self::Scroll(scroll) => scroll.check(id, number),
             Self::Sweep(sweep) => sweep.check(id, number),
+            Self::Loft(loft) => loft.check(id, number),
             Self::Tpms(tpms) => tpms.check(id, number),
             Self::Blend(blend) => blend.check(id, number),
             Self::Shell(shell) => shell.check(id, number),
@@ -150,6 +153,7 @@ impl Node {
             | Self::LinearPattern(_)
             | Self::Scroll(_)
             | Self::Sweep(_)
+            | Self::Loft(_)
             | Self::Tpms(_)
             | Self::Blend(_)
             | Self::Shell(_)
@@ -201,6 +205,9 @@ impl Node {
             }
             sweep.check_seam(id, get)?;
         }
+        if let Self::Loft(loft) = self {
+            loft.check_operands(id, get)?;
+        }
         Ok(())
     }
 
@@ -240,6 +247,7 @@ impl Node {
             | Self::LinearPattern(_)
             | Self::Scroll(_)
             | Self::Sweep(_)
+            | Self::Loft(_)
             | Self::Tpms(_)
             | Self::Blend(_)
             | Self::Shell(_)
@@ -315,6 +323,7 @@ impl Node {
                 [out, scalars(&[s.centre_z, s.from, s.to, s.lipschitz])]
             }
             Self::Sweep(s) => s.operands(&scalars),
+            Self::Loft(l) => l.operands(&scalars),
             Self::Tpms(t) => [of(Kind::Solid, &t.body), scalars(&[t.period, t.thickness])],
             Self::Blend(b) => [of(Kind::Solid, &b.operands), scalars(&[b.radius])],
             Self::Shell(_) | Self::Offset(_) | Self::Opening(_) | Self::Closing(_) => {
@@ -728,6 +737,172 @@ fn angle(a: [f64; 3], b: [f64; 3]) -> Option<f64> {
     let cross = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
     let sine = cross[0].hypot(cross[1]).hypot(cross[2]);
     (dot != 0.0 || sine != 0.0).then(|| sine.atan2(dot))
+}
+
+/// The fewest sections a loft takes.
+pub const MIN_LOFT_SECTIONS: usize = 2;
+
+/// A loft's section: a closed profile at a fraction of the way along its path's parameter.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Section {
+    at: Value,
+    profile: Profile,
+}
+
+impl Section {
+    /// The section `profile` at the fraction `at` of the way along the path; not yet checked.
+    #[must_use]
+    pub fn new(at: impl Into<Value>, profile: Profile) -> Self {
+        Self { at: at.into(), profile }
+    }
+
+    /// The fraction of the way along the path's parameter.
+    #[must_use]
+    pub const fn at(&self) -> Value {
+        self.at
+    }
+
+    /// The profile, in its local plane.
+    #[must_use]
+    pub const fn profile(&self) -> &Profile {
+        &self.profile
+    }
+}
+
+/// Closed plane sections placed along an open path in its rotation-minimizing frame, the
+/// solid between them blending each pair of neighbours linearly in the fraction of the way
+/// (ADR-0052): their homogeneous control coordinates (w·x, w·y, w), a polygon read as a
+/// curve of degree 1 on uniform knots, its first vertex repeated last. The sections
+/// correspond control point by control point: every one has the first's degree, knots and
+/// count of control points, and turns the same way. The first section lies at 0, the last
+/// at 1, the fractions increasing. Its field may change faster than the distance, so it
+/// declares a Lipschitz constant, at least 1 (ADR-0028). That it keeps clear of itself is
+/// not checked.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Loft {
+    path: [NodeId; 1],
+    sections: Vec<Section>,
+    lipschitz: Value,
+}
+
+impl Loft {
+    /// The loft through `sections` along the path node `path`, its field changing at most
+    /// `lipschitz` times as fast as the distance; not yet checked.
+    #[must_use]
+    pub fn new(path: NodeId, sections: Vec<Section>, lipschitz: impl Into<Value>) -> Self {
+        Self { path: [path], sections, lipschitz: lipschitz.into() }
+    }
+
+    /// The path.
+    #[must_use]
+    pub const fn path(&self) -> NodeId {
+        let [path] = self.path;
+        path
+    }
+
+    /// The sections, in order along the path.
+    #[must_use]
+    pub fn sections(&self) -> &[Section] {
+        &self.sections
+    }
+
+    /// The declared Lipschitz constant.
+    #[must_use]
+    pub const fn lipschitz(&self) -> Value {
+        self.lipschitz
+    }
+
+    /// Its operands with their kinds, as [`Node::typed_operands`] gives them: the sections'
+    /// curves and the path, then the scalars of its values.
+    fn operands(
+        &self,
+        scalars: &impl Fn(&[Value]) -> Vec<(NodeId, Kind)>,
+    ) -> [Vec<(NodeId, Kind)>; 2] {
+        let mut out: Vec<(NodeId, Kind)> = self
+            .sections
+            .iter()
+            .filter_map(|s| match s.profile {
+                Profile::Curve(c) => Some((c, Kind::Curve)),
+                Profile::Polygon(_) => None,
+            })
+            .collect();
+        out.push((self.path(), Kind::Path));
+        let mut values: Vec<Value> = self.sections.iter().map(|s| s.at).collect();
+        values.push(self.lipschitz);
+        [out, scalars(&values)]
+    }
+
+    /// Checks its sections' count, polygons and fractions, and its Lipschitz constant.
+    fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
+        let count = self.sections.len();
+        if count < MIN_LOFT_SECTIONS {
+            return Err(GraphError::TooFewSections { node, count, minimum: MIN_LOFT_SECTIONS });
+        }
+        let mut before: Option<f64> = None;
+        for section in &self.sections {
+            if let Profile::Polygon(polygon) = &section.profile {
+                check_profile(node, polygon)?;
+            }
+            let [at] = finite(node, number, [("at", section.at)])?;
+            let first = before.is_none();
+            if (first && at != 0.0) || before.is_some_and(|b| at <= b) {
+                return Err(GraphError::invalid(node, "at", Requirement::FromZeroToOne));
+            }
+            before = Some(at);
+        }
+        if before != Some(1.0) {
+            return Err(GraphError::invalid(node, "at", Requirement::FromZeroToOne));
+        }
+        let [lipschitz] = finite(node, number, [("lipschitz", self.lipschitz)])?;
+        at_least_one_lipschitz(node, lipschitz)
+    }
+
+    /// Checks what it asks of its operands: each section's curve closed, every section of
+    /// the first's degree, knots and count of control points, and its path open.
+    fn check_operands<'g>(
+        &self,
+        id: NodeId,
+        get: &impl Fn(NodeId) -> Option<&'g Node>,
+    ) -> Result<(), GraphError> {
+        if let Some(Node::Curve3d(path)) = get(self.path())
+            && path.is_closed()
+        {
+            return Err(GraphError::invalid(id, "path", Requirement::Open));
+        }
+        let mut first: Option<(u32, Vec<u64>, usize)> = None;
+        for section in &self.sections {
+            let reading = match &section.profile {
+                Profile::Polygon(polygon) => {
+                    let mut closed = polygon.clone();
+                    closed.extend(polygon.first().copied());
+                    let curve = Curve::polyline(closed);
+                    (curve.degree(), knot_bits(curve.knots()), curve.points().len())
+                }
+                Profile::Curve(c) => {
+                    let Some(Node::Curve(curve)) = get(*c) else {
+                        return Err(GraphError::UnknownOperand { node: id, operand: *c });
+                    };
+                    if !curve.is_closed() {
+                        return Err(GraphError::OpenProfile { node: id, operand: *c });
+                    }
+                    (curve.degree(), knot_bits(curve.knots()), curve.points().len())
+                }
+            };
+            match &first {
+                None => first = Some(reading),
+                Some(f) if *f == reading => {}
+                Some(_) => {
+                    return Err(GraphError::invalid(id, "sections", Requirement::Corresponding));
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Knots as bits, −0 as +0, so that equal knots compare equal.
+fn knot_bits(knots: &[f64]) -> Vec<u64> {
+    knots.iter().map(|k| (k + 0.0).to_bits()).collect()
 }
 
 /// Which triply periodic minimal surface a [`Tpms`] is a sheet of: its field f at
