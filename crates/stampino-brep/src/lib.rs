@@ -36,6 +36,7 @@ mod read;
 mod revolution;
 mod scroll;
 mod step;
+mod sweep;
 
 pub use error::{BrepError, ReadError};
 pub use read::{Names, Part, ReadLimits, Reader, Triangulation, read, take};
@@ -359,12 +360,10 @@ fn solid(graph: &Graph, node: NodeId, scale: f64) -> Result<Labelled, BrepError>
             revolution::solid(graph, node, revolution, scale)
         }
         Role::Shape(Shape::Scroll(scroll)) => scroll::solid(graph, node, scroll, scale),
-        // A sweep's B-rep is not yet built (ADR-0051).
-        Role::Shape(Shape::Sweep(_))
-        | Role::Joined(Joined::Blend(_))
-        | Role::Placed(_)
-        | Role::Meshed(_)
-        | Role::Other(_) => Err(BrepError::Unsupported { node }),
+        Role::Shape(Shape::Sweep(sweep)) => sweep::solid(graph, node, sweep, scale),
+        Role::Joined(Joined::Blend(_)) | Role::Placed(_) | Role::Meshed(_) | Role::Other(_) => {
+            Err(BrepError::Unsupported { node })
+        }
     }?;
     let (spec, numbers) = spec;
     if numbers.len() != spec.faces.len() {
@@ -409,11 +408,8 @@ fn faces(graph: &Graph, node: NodeId) -> Result<usize, BrepError> {
         Role::Joined(Joined::Difference(_) | Joined::Intersection(_)) => {
             difference::counts(graph, node)?.faces
         }
-        Role::Shape(Shape::Sweep(_))
-        | Role::Joined(Joined::Blend(_))
-        | Role::Placed(_)
-        | Role::Meshed(_)
-        | Role::Other(_) => 0,
+        Role::Shape(Shape::Sweep(sweep)) => sweep::faces(graph, node, sweep)?,
+        Role::Joined(Joined::Blend(_)) | Role::Placed(_) | Role::Meshed(_) | Role::Other(_) => 0,
     })
 }
 
@@ -423,12 +419,11 @@ fn points(graph: &Graph, node: NodeId) -> Result<usize, BrepError> {
     Ok(match graph.get(node)?.role() {
         Role::Shape(Shape::Thickening(_)) => blade::POINTS,
         Role::Shape(Shape::Scroll(scroll)) => scroll::points(graph, node, scroll)?,
+        Role::Shape(Shape::Sweep(sweep)) => sweep::points(graph, node, sweep)?,
         Role::Joined(Joined::Difference(_) | Joined::Intersection(_)) => {
             difference::counts(graph, node)?.points
         }
-        Role::Shape(
-            Shape::Cylinder(_) | Shape::Extrusion(_) | Shape::Revolution(_) | Shape::Sweep(_),
-        )
+        Role::Shape(Shape::Cylinder(_) | Shape::Extrusion(_) | Shape::Revolution(_))
         | Role::Joined(Joined::Blend(_))
         | Role::Placed(_)
         | Role::Meshed(_)
@@ -442,8 +437,8 @@ mod tests {
 
     use stampino::Unit;
     use stampino_param::{
-        CircularPattern, Curve, Cylinder, Difference, Extrusion, Graph, Law, Node, NodeId, Profile,
-        Representation, Revolution, Scroll, Value,
+        CircularPattern, Curve, Curve3d, Cylinder, Difference, Extrusion, Graph, Law, Node, NodeId,
+        Profile, Representation, Revolution, Scroll, Sweep, Value,
     };
 
     use super::{MAX_FACES, brep, faces};
@@ -486,9 +481,35 @@ mod tests {
         (faces(graph, node).unwrap(), built)
     }
 
+    /// A square swept along the quarter circle of radius 10 about z, one span, and along the
+    /// closed circle, four, added to `graph`.
+    fn sweeps(graph: &mut Graph) -> [NodeId; 2] {
+        let w = core::f64::consts::FRAC_1_SQRT_2;
+        let r = 10.0;
+        let quarter = Curve3d::new(
+            2,
+            vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0],
+            vec![[r, 0.0, 0.0], [r, r, 0.0], [0.0, r, 0.0]],
+            vec![1.0, w, 1.0],
+        );
+        let corners =
+            [[r, 0.0], [r, r], [0.0, r], [-r, r], [-r, 0.0], [-r, -r], [0.0, -r], [r, -r]];
+        let mut points: Vec<[f64; 3]> = corners.iter().map(|[x, y]| [*x, *y, 0.0]).collect();
+        points.push([r, 0.0, 0.0]);
+        let knots = vec![0.0, 0.0, 0.0, 0.25, 0.25, 0.5, 0.5, 0.75, 0.75, 1.0, 1.0, 1.0];
+        let full = Curve3d::new(2, knots, points, vec![1.0, w, 1.0, w, 1.0, w, 1.0, w, 1.0]);
+        let square = vec![[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]];
+        [quarter, full].map(|path| {
+            let path = graph.add(Node::Curve3d(path)).unwrap();
+            let sweep = Sweep::new(Profile::Polygon(square.clone()), path, 1.0);
+            graph.add(Node::Sweep(sweep)).unwrap()
+        })
+    }
+
     /// The count is the faces built for a cylinder, an extrusion of a polygon and of a
     /// circle's four spans, a revolution clear of the axis, of a polygon and of a circle, one
-    /// along the axis, which loses its run there, a cone, its apex on the axis, and a scroll.
+    /// along the axis, which loses its run there, a cone, its apex on the axis, a scroll, and
+    /// a sweep along an open path and a closed one.
     #[test]
     fn faces_are_counted_as_built_or_more() {
         let mut graph = Graph::new(Unit::Millimetre);
@@ -510,9 +531,10 @@ mod tests {
         let angles = [Value::Number(0.0), Value::Number(1.9 * PI)];
         let profile = Profile::Polygon(gon.collect());
         let scroll = add(Node::Scroll(Scroll::new(profile, laws, 4.0, angles, 1.5)));
+        let [open, closed] = sweeps(&mut graph);
         let shapes =
             [(cylinder, 3), (prism, 6), (disc, 6), (ring, 4), (torus, 4), (hub, 5), (cone, 2)];
-        let shapes = shapes.into_iter().chain([(scroll, 26)]);
+        let shapes = shapes.into_iter().chain([(scroll, 26), (open, 6), (closed, 16)]);
         for (node, faces) in shapes {
             assert_eq!(counted(&graph, node), (faces, faces), "node {node}");
         }

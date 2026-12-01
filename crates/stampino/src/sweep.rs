@@ -2,7 +2,7 @@
 //! its rotation-minimizing frame, at the path's parameter's fraction t of the way scaled by
 //! s(t) and turned by τ(t) about the path's tangent.
 //!
-//! The frame is Wang et al.'s (2008) double reflection on [`STATIONS`] stations evenly along
+//! The frame is Wang et al.'s (2008) double reflection on 64 stations (`STATIONS`) evenly along
 //! the path's parameter, its first normal the axis least along the first tangent made
 //! normal to it; between two stations it is the mean of the two carried there by the same
 //! reflections. On a closed path the frame's turn about the tangent once round, its
@@ -40,8 +40,37 @@ struct Frame {
     v: [f64; 3],
 }
 
-/// A sweep ready to evaluate: its profile, path, frames, laws and numbers found.
-pub(crate) struct Swept<'g> {
+/// The profile's plane at a fraction t of the way along a sweep, in the graph's unit: its
+/// origin on the path, the path's unit tangent, the two unit axes the profile's local u and
+/// v lie along, turned by the twist there, and the scale there. A local point q lies at
+/// `origin + scale·(q₀·u + q₁·v)`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Station {
+    /// The path's point.
+    pub origin: [f64; 3],
+    /// The path's unit tangent.
+    pub tangent: [f64; 3],
+    /// The profile's local u axis, a unit normal to the tangent.
+    pub u: [f64; 3],
+    /// The profile's local v axis, the tangent × `u`.
+    pub v: [f64; 3],
+    /// The scale.
+    pub scale: f64,
+    /// The twist, in radians.
+    pub twist: f64,
+}
+
+impl Station {
+    /// The point of the profile's local point `q` here.
+    #[must_use]
+    pub fn place(&self, [a, b]: [f64; 2]) -> [f64; 3] {
+        blend(1.0, self.origin, self.scale, blend(a, self.u, b, self.v))
+    }
+}
+
+/// A sweep ready to evaluate (ADR-0051): its profile, path, frames, laws and numbers found,
+/// shared by its field and, through [`Swept::station`], its B-rep.
+pub struct Swept<'g> {
     profile: Shape<'g>,
     path: Path<'g>,
     /// The frame at each station, at the parameter given with it.
@@ -69,7 +98,14 @@ struct Place {
 }
 
 impl<'g> Swept<'g> {
-    pub(crate) fn new(graph: &'g Graph, s: &'g Sweep) -> Result<Self, EvalError> {
+    /// The sweep `s` of `graph`, its frames built.
+    ///
+    /// # Errors
+    ///
+    /// [`EvalError::WrongKind`] for an operand of the wrong kind; those of evaluating its
+    /// profile's curve, its path and its laws; [`EvalError::NotFinite`] where the path's
+    /// tangent or the frame is not.
+    pub fn new(graph: &'g Graph, s: &'g Sweep) -> Result<Self, EvalError> {
         let profile = match s.profile() {
             Profile::Polygon(polygon) => Shape::Polygon(polygon),
             Profile::Curve(c) => {
@@ -116,6 +152,45 @@ impl<'g> Swept<'g> {
         let u_axis = blend(cos, f.u, sin, f.v);
         let v_axis = blend(-sin, f.u, cos, f.v);
         Ok((Frame { u: u_axis, v: v_axis, ..f }, Self::at(self.scale, t, 1.0)?))
+    }
+
+    /// The profile's plane at the fraction `t` of the way, as the field places it.
+    ///
+    /// # Errors
+    ///
+    /// Those of evaluating the path and the laws; [`EvalError::NotFinite`] where the
+    /// path's tangent or the frame is not.
+    pub fn station(&self, t: f64) -> Result<Station, EvalError> {
+        let [a, b] = self.path.domain();
+        let u = a + (b - a) * t.clamp(0.0, 1.0);
+        let (f, scale) = self.twisted(u)?;
+        let twist = Self::at(self.twist, self.fraction(u), 0.0)?;
+        Ok(Station { origin: f.point, tangent: f.tangent, u: f.u, v: f.v, scale, twist })
+    }
+
+    /// Whether its path closes on itself, its ends meeting with no faces at them.
+    #[must_use]
+    pub const fn is_closed(&self) -> bool {
+        self.closed
+    }
+
+    /// The fractions of the way where it may bend, in order from 0 to 1: its ends and each
+    /// knot inside its path's or its laws' domains.
+    #[must_use]
+    pub fn breaks(&self) -> Vec<f64> {
+        let inside = |knots: &[f64]| -> Vec<f64> {
+            let (a, b) =
+                (knots.first().copied().unwrap_or(0.0), knots.last().copied().unwrap_or(1.0));
+            knots.iter().filter(|k| a < **k && **k < b).map(|k| (k - a) / (b - a)).collect()
+        };
+        let mut out = vec![0.0, 1.0];
+        out.extend(inside(self.path.knots()));
+        for law in self.scale.iter().chain(&self.twist) {
+            out.extend(inside(law.knots()));
+        }
+        out.sort_by(f64::total_cmp);
+        out.dedup();
+        out
     }
 
     /// The profile's signed distance at its local point `q`.

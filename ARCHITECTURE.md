@@ -84,7 +84,7 @@ A shape is a declarative graph of nodes, all of them generic (ADR-0012).
 | Distributions (laws) | a value along a curve's parameter: thickness, angle |
 | Frames and maps | cylindrical coordinates, the conformal map from meridional coordinates (m', θ) to 3D, curves carried by it into space |
 | Surfaces | the ruled surface between two paths |
-| Solids | cylinders, thickening a surface, solids of revolution, extrusions, scrolls (a plane profile swept about z), CSG, transforms |
+| Solids | cylinders, thickening a surface, solids of revolution, extrusions, scrolls (a plane profile swept about z), sweeps (a plane profile along a path), CSG, transforms |
 | Patterns | circular (blade count), linear |
 | SDF-only | TPMS, blends, shells |
 
@@ -228,7 +228,8 @@ joined, as an extrusion's, with the excess over the ends: past an end, where tha
 near as the point found, the distance beyond its plane, and within, less the distance to
 the nearer end face, the profile at its end in its plane. Its box is its path's grown by the
 largest scale times the profile's farthest point. It declares a Lipschitz constant (ADR-0028);
-that it keeps clear of itself is not checked, and its B-rep is not built (`BrepError::Unsupported`). A circular pattern takes one operand
+that it keeps clear of itself is not checked. `stampino::sweep::Swept` gives its plane at
+each fraction of the way and its breaks, which its B-rep is built from (§6). A circular pattern takes one operand
 and a count of copies, one or more, copy k turned about z by 2πk/count, anticlockwise seen
 from +z. A linear pattern (`LinearPattern`) takes one operand, a step, a vector of a length
 above zero, and a count of copies, one or more, copy k moved by k times the step; a grid is
@@ -500,7 +501,7 @@ graph's lengths in its unit converted, and its faces' names, each the name of th
 it is built from, `{path}{kind}{node}:{face}`, as Hermite data and a named mesh give it
 (§5.4, `stampino::FaceNames`, ADR-0038): each shape numbers its faces as it builds them by
 the SDF's numbers, a profile wound the other way, a revolution's faces by the edge arris
-records each was turned from, a scroll's pieces and a thickening's patches sharing their
+records each was turned from, a scroll's and a sweep's pieces and a thickening's patches sharing their
 face's number, and the instance's path is the one the SDF's walk finds, looked up by the
 node and its placement's value. A thickening's 42 faces carry four names: its sheets and
 its ends' half-cylinders its sides + and −, its tubes and its corners its edges s0 and s1,
@@ -547,7 +548,16 @@ knots inside, where a law may bend, a point at least every π/64 of turn and fiv
 piece, each edge made once from where it lies; its ends are planes attached to the sides'
 edges there. Its faces are the sides, numbered as the SDF's, each's pieces in turn, then
 the start and the end. A full turn has no ends if they meet
-within 10⁻⁹ mm, its last sides sharing its first's edges. Each is wound so, whichever way its profile runs, a polygon by the sign
+within 10⁻⁹ mm, its last sides sharing its first's edges. A sweep, its profile
+anticlockwise in (u, v), is carried along its path in the frame its field takes
+(`stampino::sweep::Swept::station`, §4.1), so that the B-rep and the SDF share one frame:
+its sides are fitted as a scroll's are, a face for each edge or knot span and each piece of
+the path between its own and its laws' knots (`Swept::breaks`), a point at least every π/64
+of the tangent's turn and the twist's together, summed at 33 points of the piece, at least
+five and at most 129 along it; its ends are planes normal to the path's tangent there, and
+a closed path has none, its last sides sharing its first's edges where they meet within
+10⁻⁹ mm and `SEAM_ANGLE` times their distance from the path, which the graph lets through,
+and refused as a seam otherwise. Each is wound so, whichever way its profile runs, a polygon by the sign
 of its area and a curve by the SDF's turn (§4.1), because a solid wound the other way is
 closed too, turned inside out. A profile crossing itself is refused before (§4.1). A
 revolution leaving the axis by an edge not perpendicular to it is a cone with its apex on

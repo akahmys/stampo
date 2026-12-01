@@ -9,11 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M9 Unit 3a — a sweep's SDF (`Node::Sweep`, `Sweep::new`/`scaled`/`twisted`,
-  `SEAM_ANGLE` and a closed path's seam checks, canonical serialization + `read_graph`
-  seed/dict, `Path::nearest`/`is_closed`, `stampino/src/sweep.rs` with the end faces'
-  excess, `tests/sweep.rs`, `ARCHITECTURE.md` §4.1, ADR-0051, 2026-12-01); its B-rep is
-  refused as `BrepError::Unsupported`. Next: M9 Unit 3b, a sweep's B-rep (ADR-0051).
+- **Done**: M9 Unit 3b — a sweep's B-rep (`stampino-brep/src/sweep.rs` from the public
+  `stampino::sweep::Swept`'s `station` and `breaks`, the scroll's outline and patches
+  shared, a closed path's seam within `SEAM_ANGLE`, six tests in `tests/write.rs` and the
+  counted faces in `lib.rs`, `ARCHITECTURE.md` §4.1 and §6, ADR-0051, 2026-12-01). Next: the
+  retrospective, five units since the last (PLANNING.md §7), then M9's loft spike.
 - **Next**, set by the owner (2026-11-30, reordered by general shape-kernel priority):
   M5's core measurements first (B-rep mass properties and surface area, closed voids, wall
   thickness field, and M5's second half on `Offset`/`Opening`/`Closing`/`Shell`), then M7
@@ -159,7 +159,7 @@ History is in git.
   - Claim corrected: Q33's end excess within a sweep, the end planes' (ADR-0051), left the
     field at 0 at 178 of 199 points of its helix's path, inside; the spike checked it on a
     straight path and a quarter arc only (Unit 3a's prototype, 2026-12-01).
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 
@@ -359,7 +359,7 @@ After M7 (reordered by the owner, 2026-11-30); plan approved by the owner (2026-
 - [x] Spike: a sweep's moving frame, SDF evaluation, Hermite data and B-rep fitting
       (answers Q33; `spikes/q33-sweep-frame`, ADR-0051)
 - [x] A sweep along a `Kind::Path`, with optional scale and twist laws: its SDF (ADR-0051)
-- [ ] A sweep's B-rep, its sides fitted between the path's and laws' knots (ADR-0051)
+- [x] A sweep's B-rep, its sides fitted between the path's and laws' knots (ADR-0051)
 - [ ] Spike: a loft's section correspondence, interpolation, SDF evaluation and B-rep fitting
 - [ ] A loft through several sections (SDF and B-rep)
 - [ ] A chamfer (CSG join node, SDF-only)

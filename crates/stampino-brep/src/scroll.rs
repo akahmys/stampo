@@ -41,7 +41,7 @@ const STEP: f64 = PI / 64.0;
 const ALONG: usize = 5;
 
 /// Points across a knot span of a curve, as across a blade's side.
-const ACROSS: usize = 17;
+pub(crate) const ACROSS: usize = 17;
 
 /// Two points of a full turn's ends closer than this, in the sum of the coordinates'
 /// differences in millimetres, are one.
@@ -70,18 +70,18 @@ struct Station {
 
 /// One of the profile's edges or knot spans in its local plane: its points, and the
 /// numbers of the vertices it runs from and to.
-struct Side {
-    points: Vec<[f64; 2]>,
+pub(crate) struct Side {
+    pub(crate) points: Vec<[f64; 2]>,
     front: usize,
     back: usize,
 }
 
-/// The profile run clockwise: its vertices, its sides as the field numbers them, and the
+/// The profile as it runs: its vertices, its sides as the field numbers them, and the
 /// sides in the order they run.
-struct Outline {
+pub(crate) struct Outline {
     vertices: Vec<[f64; 2]>,
-    sides: Vec<Side>,
-    order: Vec<usize>,
+    pub(crate) sides: Vec<Side>,
+    pub(crate) order: Vec<usize>,
 }
 
 /// The law node `id`.
@@ -211,13 +211,20 @@ impl Station {
     }
 }
 
-/// The profile of `node` run clockwise.
+/// The profile of `node` run clockwise, or anticlockwise if not `clockwise`: a scroll's runs
+/// clockwise in (ρ, z), turned anticlockwise; a sweep's anticlockwise in (u, v), along its
+/// tangent u × v.
 ///
 /// # Errors
 ///
 /// The errors in taking a curve's turn, a curve crossing itself among them, and in
 /// evaluating it.
-fn outline(graph: &Graph, node: NodeId, profile: &Profile) -> Result<Outline, BrepError> {
+pub(crate) fn outline(
+    graph: &Graph,
+    node: NodeId,
+    profile: &Profile,
+    clockwise: bool,
+) -> Result<Outline, BrepError> {
     let (Outline { vertices, mut sides, mut order }, anticlockwise) = match profile {
         Profile::Polygon(points) => {
             let count = points.len();
@@ -233,7 +240,7 @@ fn outline(graph: &Graph, node: NodeId, profile: &Profile) -> Result<Outline, Br
         }
         Profile::Curve(id) => curve_outline(graph, node, *id)?,
     };
-    if anticlockwise {
+    if anticlockwise == clockwise {
         for side in &mut sides {
             side.points.reverse();
             std::mem::swap(&mut side.front, &mut side.back);
@@ -275,18 +282,23 @@ fn curve_outline(graph: &Graph, node: NodeId, id: NodeId) -> Result<(Outline, bo
 /// The number of points the faces of the scroll `node` are fitted through, as
 /// [`solid`] fits them, counted from its numbers alone.
 pub(crate) fn points(graph: &Graph, node: NodeId, scroll: &Scroll) -> Result<usize, BrepError> {
-    let across = match scroll.profile() {
+    let across = across(graph, node, scroll.profile())?;
+    let along: usize = Turn::new(graph, node, scroll, 1.0)?.pieces().iter().map(|p| p.2).sum();
+    Ok(across.saturating_mul(along))
+}
+
+/// The points across `profile`, the profile of `node`, its sides are fitted through at each
+/// station: two for each of a polygon's edges, [`ACROSS`] for each of a curve's knot spans.
+pub(crate) fn across(graph: &Graph, node: NodeId, profile: &Profile) -> Result<usize, BrepError> {
+    Ok(match profile {
         Profile::Polygon(points) => 2 * points.len(),
         Profile::Curve(id) => {
             let Node::Curve(c) = graph.get(*id)? else {
                 return Err(BrepError::Unsupported { node });
             };
-            let spans = curve::spans(c.knots()).count();
-            ACROSS * spans
+            ACROSS * curve::spans(c.knots()).count()
         }
-    };
-    let along: usize = Turn::new(graph, node, scroll, 1.0)?.pieces().iter().map(|p| p.2).sum();
-    Ok(across.saturating_mul(along))
+    })
 }
 
 /// The scroll laid out: its node, its profile run clockwise, the stations of each piece of
@@ -353,7 +365,11 @@ impl Layout {
 }
 
 /// The patch fitted through `grid`, `[i][j]`, of `node`.
-fn fitted(fits: &mut Fits, node: NodeId, grid: &[Vec<[f64; 3]>]) -> Result<Patch, BrepError> {
+pub(crate) fn fitted(
+    fits: &mut Fits,
+    node: NodeId,
+    grid: &[Vec<[f64; 3]>],
+) -> Result<Patch, BrepError> {
     let ([u, v], controls) = fits.net(grid).ok_or(BrepError::Fit { node })?;
     Ok(Patch {
         degrees: [fit::degree(grid.len()), fit::degree(grid.first().map_or(0, Vec::len))],
@@ -387,7 +403,7 @@ pub(crate) fn solid(
     scale: f64,
 ) -> Result<Numbered, BrepError> {
     let turn = Turn::new(graph, node, scroll, scale)?;
-    let outline = outline(graph, node, scroll.profile())?;
+    let outline = outline(graph, node, scroll.profile(), true)?;
     turn.clear(graph, node, scroll.profile())?;
     let (stations, seam) = (turn.stations(node)?, turn.full());
     let mut layout = Layout { node, outline, stations, centre_z: turn.centre_z };

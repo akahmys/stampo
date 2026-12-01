@@ -75,5 +75,8 @@ takes two more profile distances at each point.
 
 - `Node::Sweep` (`Sweep::new`, `scaled`, `twisted`, `SEAM_ANGLE`), its checks, canonical
   serialization and `read_graph` seed and dictionary, `Path::nearest` and `Path::is_closed`,
-  its field, faces and box in `stampino`, and `tests/sweep.rs`; its B-rep is refused as
-  `BrepError::Unsupported` until its own unit (2026-12-01).
+  its field, faces and box in `stampino`, and `tests/sweep.rs` (2026-12-01).
+- Its B-rep in `stampino-brep`, from `stampino::sweep::Swept`'s stations and breaks, a point
+  at least every π/64 of the tangent's turn and the twist's, as a scroll's; its sides within
+  2.13 × 10⁻⁶ mm of the torus along a circle and 2.35 × 10⁻⁷ mm of the zero set scaled and
+  twisted, and a closed trefoil a closed solid (`tests/write.rs`, 2026-12-01).

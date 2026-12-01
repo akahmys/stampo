@@ -19,9 +19,10 @@ mod common;
 use common::brep;
 use stampino_param::primitives::{cone, cuboid, sphere, torus};
 use stampino_param::{
-    CircularPattern, Curve, Cylinder, Difference, Extrusion, Graph, GraphError, Intersection, Law,
-    LinearPattern, MeridionalMap, Node, NodeId, OnMap, Profile, Revolution, Ruled, Scroll,
-    Template, Thickening, Transform, Union, Value, canonical, instantiate, read,
+    CircularPattern, Curve, Curve3d, Cylinder, Difference, Extrusion, Graph, GraphError,
+    Intersection, Law, LinearPattern, MeridionalMap, Node, NodeId, OnMap, Profile, Revolution,
+    Ruled, Scroll, Sweep, Template, Thickening, Transform, Union, Value, canonical, instantiate,
+    read,
 };
 
 /// m′ from ρ = 1.5 to 6 on a disc: ln 4.
@@ -2090,4 +2091,277 @@ fn a_path_past_the_most_bytes_names_no_face() {
     assert!(bytes > stampino::MAX_PATH, "{bytes} bytes");
     let refused = brep(&graph, root);
     assert!(matches!(refused, Err(BrepError::Eval(EvalError::PathTooLong { .. }))), "{refused:?}");
+}
+
+/// A quarter circle of radius `r` about z at height 0, from (r, 0, 0) to (0, r, 0), one
+/// rational span.
+fn quarter_arc(r: f64) -> Curve3d {
+    let w = std::f64::consts::FRAC_1_SQRT_2;
+    Curve3d::new(
+        2,
+        vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0],
+        vec![[r, 0.0, 0.0], [r, r, 0.0], [0.0, r, 0.0]],
+        vec![1.0, w, 1.0],
+    )
+}
+
+/// The full circle of radius `r` about z at height 0, four rational quarters, closed.
+fn full_arc(r: f64) -> Curve3d {
+    let w = std::f64::consts::FRAC_1_SQRT_2;
+    Curve3d::new(
+        2,
+        vec![0.0, 0.0, 0.0, 0.25, 0.25, 0.5, 0.5, 0.75, 0.75, 1.0, 1.0, 1.0],
+        vec![
+            [r, 0.0, 0.0],
+            [r, r, 0.0],
+            [0.0, r, 0.0],
+            [-r, r, 0.0],
+            [-r, 0.0, 0.0],
+            [-r, -r, 0.0],
+            [0.0, -r, 0.0],
+            [r, -r, 0.0],
+            [r, 0.0, 0.0],
+        ],
+        vec![1.0, w, 1.0, w, 1.0, w, 1.0, w, 1.0],
+    )
+}
+
+/// The sweep of `profile` along `path`, scaled and twisted by `laws` where given, added to
+/// `graph`.
+fn add_sweep(graph: &mut Graph, profile: Profile, path: Curve3d, laws: [Option<Law>; 2]) -> NodeId {
+    let path = graph.add(Node::Curve3d(path)).unwrap();
+    let [scale, twist] = laws.map(|law| law.map(|l| graph.add(Node::Law(l)).unwrap()));
+    let mut sweep = Sweep::new(profile, path, 2.0);
+    if let Some(law) = scale {
+        sweep = sweep.scaled(law);
+    }
+    if let Some(law) = twist {
+        sweep = sweep.twisted(law);
+    }
+    graph.add(Node::Sweep(sweep)).unwrap()
+}
+
+/// The largest |field| on the side faces of `brep` of a sweep along a circle of radius 10
+/// about z, by `field`, each side sampled at 17 × 257 parameters, between the points it was
+/// fitted through: the ends, planes, are left out.
+fn worst_on_sweep_sides(brep: &Brep, field: &dyn Fn([f64; 3]) -> f64) -> f64 {
+    let mut worst: f64 = 0.0;
+    for (surface, _) in solid(brep, 0).faces() {
+        let Surface::Nurbs(surface) = surface else { continue };
+        for i in 0..=16 {
+            for j in 0..=256 {
+                let p = surface.eval(f64::from(i) / 16.0, f64::from(j) / 256.0).point;
+                worst = worst.max(field([p.x, p.y, p.z]).abs());
+            }
+        }
+    }
+    worst
+}
+
+/// A square of side 2 cm along a straight `Curve3d` from z = 0.3 cm to 4.3 cm, in a graph in
+/// centimetres, is a closed solid in millimetres of six faces, its sides in the profile's
+/// order, then its start and its end (ARCHITECTURE.md §6), of volume 20 · 20 · 40 mm³, which
+/// arris's full check passes; its start the plane z = 3 mm, its end z = 43 mm.
+#[test]
+fn a_straight_sweep_is_its_prism() {
+    let square = vec![[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]];
+    let mut graph = Graph::new(Unit::Centimetre);
+    let line = Curve3d::polyline(vec![[0.0, 0.0, 0.3], [0.0, 0.0, 4.3]]);
+    let root = add_sweep(&mut graph, Profile::Polygon(square), line, [None, None]);
+    let built = brep(&graph, root).unwrap();
+    let wanted: Vec<String> =
+        (0..4).map(|k| format!("side {k}")).chain(["start".to_owned(), "end".to_owned()]).collect();
+    assert_eq!(face_kinds(&built), wanted, "the faces' names in order");
+    let report = check(built.model(), built.bodies()[0], Level::Full);
+    assert!(report.is_ok(), "the full check finds {report}");
+    for ((surface, _), name) in solid(&built, 0).faces().iter().zip(&wanted) {
+        let z = surface.eval(0.5, 0.5).point.z;
+        match name.as_str() {
+            "start" => assert!((z - 3.0).abs() < 1e-9, "the start at z = {z}"),
+            "end" => assert!((z - 43.0).abs() < 1e-9, "the end at z = {z}"),
+            _ => {}
+        }
+    }
+    let mesh = one_solid(&graph, root, (6, &sided(4, START_END)));
+    let found = signed_volume(&mesh);
+    assert!((found - 16_000.0).abs() < 1e-6, "volume {found}, exactly 16 000");
+}
+
+/// A square of side 2 along a straight path from z = 0.3 to 4.3, twisted a full turn and
+/// scaled from 1 up to 1.5 at half way and down to 1.2, a law bending there: its sides lie on
+/// its zero set within 10⁻⁴ mm, the field worked out from the line's frame, u = x and v = y,
+/// the axis least along the tangent z being x; at height z, t = (z − 0.3)/4, the point turned
+/// back by the twist and scaled down, against the square. The twist alone sets its points
+/// along, the tangent not turning, and the law's knot cuts it in two pieces: eight faces and
+/// the two ends.
+#[test]
+fn a_twisted_straight_sweep_s_sides_lie_on_its_zero_set() {
+    let square = vec![[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]];
+    let mut graph = Graph::new(Unit::Millimetre);
+    let line = Curve3d::polyline(vec![[0.0, 0.0, 0.3], [0.0, 0.0, 4.3]]);
+    let scale = Law::new(1, vec![0.0, 0.0, 0.5, 1.0, 1.0], vec![1.0, 1.5, 1.2], vec![1.0; 3]);
+    let laws = [Some(scale), Some(Law::linear(0.0, TAU))];
+    let root = add_sweep(&mut graph, Profile::Polygon(square.clone()), line, laws);
+    let field = |[x, y, z]: [f64; 3]| {
+        let t = ((z - 0.3) / 4.0).clamp(0.0, 1.0);
+        let s = if t < 0.5 { 1.0 + t } else { 1.5 - 0.6 * (t - 0.5) };
+        let (sin, cos) = (TAU * t).sin_cos();
+        let (a, b) = (cos * x + sin * y, -sin * x + cos * y);
+        s * stampino::sdf::polygon([a / s, b / s], &square)
+    };
+    let worst = worst_on_sweep_sides(&brep(&graph, root).unwrap(), &field);
+    assert!(worst < FIT_TOLERANCE, "a side lies {worst} from the zero set");
+    one_solid(&graph, root, (10, &sided(4, START_END)));
+}
+
+/// A circle of radius 2 along the quarter circle of radius 10 about z, as a `Curve3d` and as
+/// an `OnMap` on the cylinder ρ = 10, is a closed solid of six faces, the circle's four
+/// quarters and the two ends, of volume 2² π · 10 π/2 by Pappus's theorem, a little under it
+/// for the triangulation's inscribed polygons, and above zero only if its faces point out;
+/// its sides lie on the torus, (ρ − 10)² + z² = 2², within 10⁻⁴ mm.
+#[test]
+fn a_sweep_along_a_quarter_circle_is_a_quarter_torus() {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let circle = add_circle(&mut graph, [0.0, 0.0], 2.0, false);
+    let arc = add_sweep(&mut graph, Profile::Curve(circle), quarter_arc(10.0), [None, None]);
+    let meridian = graph.add(Node::Curve(Curve::polyline(vec![[10.0, -5.0], [10.0, 5.0]])));
+    let map = graph.add(Node::MeridionalMap(MeridionalMap::new(meridian.unwrap()))).unwrap();
+    let line = graph.add(Node::Curve(Curve::polyline(vec![[0.5, 0.0], [0.5, PI / 2.0]])));
+    let on_map = graph.add(Node::OnMap(OnMap::new(map, line.unwrap()))).unwrap();
+    let mapped = graph.add(Node::Sweep(Sweep::new(Profile::Curve(circle), on_map, 2.0))).unwrap();
+    let torus = |[x, y, z]: [f64; 3]| (x.hypot(y) - 10.0).hypot(z) - 2.0;
+    for root in [arc, mapped] {
+        let mesh = one_solid(&graph, root, (6, &sided(4, START_END)));
+        let (found, exact) = (signed_volume(&mesh), 4.0 * PI * 10.0 * PI / 2.0);
+        assert!(found > 0.0, "node {root}: volume {found}: the solid is turned inside out");
+        assert!((found - exact).abs() < 0.01 * exact, "node {root}: volume {found}, {exact}");
+        let worst = worst_on_sweep_sides(&brep(&graph, root).unwrap(), &torus);
+        assert!(worst < FIT_TOLERANCE, "node {root}: a side lies {worst} from the torus");
+    }
+}
+
+/// A circle of radius 2 along the closed circle of radius 10 is a closed solid of its four
+/// quarters along each of the path's four spans, 16 faces, without ends, of volume
+/// 2² π · 2π · 10, its sides on the torus within 10⁻⁴ mm.
+#[test]
+fn a_sweep_along_a_closed_circle_is_a_torus_without_ends() {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let circle = add_circle(&mut graph, [0.0, 0.0], 2.0, false);
+    let root = add_sweep(&mut graph, Profile::Curve(circle), full_arc(10.0), [None, None]);
+    let mesh = one_solid(&graph, root, (16, &sided(4, &[])));
+    let (found, exact) = (signed_volume(&mesh), 4.0 * PI * TAU * 10.0);
+    assert!(found > 0.0 && (found - exact).abs() < 0.01 * exact, "volume {found}, {exact}");
+    let torus = |[x, y, z]: [f64; 3]| (x.hypot(y) - 10.0).hypot(z) - 2.0;
+    let worst = worst_on_sweep_sides(&brep(&graph, root).unwrap(), &torus);
+    assert!(worst < FIT_TOLERANCE, "a side lies {worst} from the torus");
+}
+
+/// A square of side 2 along the quarter circle of radius 10, scaled from 1 to 1.5 and
+/// turned a quarter turn along the way: its sides lie on its zero set within 10⁻⁴ mm, the
+/// field worked out from the arc's own frame, u = e_ρ and v = −e_z there, the axis least
+/// along the first tangent (0, 1, 0) being x; at a point of angle θ, t the arc's parameter
+/// there, the angle of ((1 − t)² + √2 t(1 − t), √2 t(1 − t) + t²) found by halving, its
+/// offset from the arc read in the twisted frame and scaled down, against the square.
+#[test]
+fn a_scaled_twisted_sweep_s_sides_lie_on_its_zero_set() {
+    let square = vec![[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]];
+    let mut graph = Graph::new(Unit::Millimetre);
+    let laws = [Some(Law::linear(1.0, 1.5)), Some(Law::linear(0.0, PI / 2.0))];
+    let root = add_sweep(&mut graph, Profile::Polygon(square.clone()), quarter_arc(10.0), laws);
+    let angle_at = |t: f64| {
+        let middle = std::f64::consts::SQRT_2 * t * (1.0 - t);
+        (middle + t * t).atan2((1.0 - t) * (1.0 - t) + middle)
+    };
+    let field = |[x, y, z]: [f64; 3]| {
+        let theta = y.atan2(x).clamp(0.0, PI / 2.0);
+        let (mut lo, mut hi) = (0.0_f64, 1.0_f64);
+        for _ in 0..64 {
+            let mid = 0.5 * (lo + hi);
+            if angle_at(mid) < theta { lo = mid } else { hi = mid }
+        }
+        let t = 0.5 * (lo + hi);
+        let (s, (sin, cos)) = (1.0 + 0.5 * t, (PI / 2.0 * t).sin_cos());
+        let (r, down) = (x.hypot(y) - 10.0, -z);
+        let (a, b) = (cos * r + sin * down, -sin * r + cos * down);
+        s * stampino::sdf::polygon([a / s, b / s], &square)
+    };
+    let built = brep(&graph, root).unwrap();
+    let worst = worst_on_sweep_sides(&built, &field);
+    assert!(worst < FIT_TOLERANCE, "a side lies {worst} from the zero set");
+    one_solid(&graph, root, (6, &sided(4, START_END)));
+}
+
+/// A square of half-side 100 around the closed circle of radius 300, twisted a turn and
+/// 5 × 10⁻¹⁰ rad, within the graph's `SEAM_ANGLE`, which moves its corners about 7 × 10⁻⁸ mm
+/// at the seam, past the 10⁻⁹ that makes two points one: it is closed there all the same, a
+/// solid of its four sides along each of the path's four spans.
+#[test]
+fn a_closed_sweep_within_its_seam_angle_closes() {
+    let square = vec![[-100.0, -100.0], [100.0, -100.0], [100.0, 100.0], [-100.0, 100.0]];
+    let mut graph = Graph::new(Unit::Millimetre);
+    let twist = Law::linear(0.0, TAU + 5e-10);
+    let root =
+        add_sweep(&mut graph, Profile::Polygon(square), full_arc(300.0), [None, Some(twist)]);
+    one_solid_at(&graph, root, (16, &sided(4, &[])), 1.0);
+}
+
+/// A closed C1 cubic whose control polygon follows a trefoil at 12 points, three times
+/// (x = sin t + 2 sin 2t, y = cos t − 2 cos 2t, z = −sin 3t), its first and last legs alike:
+/// 12 spans.
+fn trefoil_path() -> Curve3d {
+    let n = 12;
+    let c: Vec<[f64; 3]> = (0..n)
+        .map(|k| {
+            let t = TAU * f64::from(k) / f64::from(n);
+            [t.sin() + 2.0 * (2.0 * t).sin(), t.cos() - 2.0 * (2.0 * t).cos(), -(3.0 * t).sin()]
+                .map(|v| 3.0 * v)
+        })
+        .collect();
+    let e = [0, 1, 2].map(|i| 0.25 * (c[1][i] - c[c.len() - 1][i]));
+    let mut points = vec![c[0], [0, 1, 2].map(|i| c[0][i] + e[i])];
+    points.extend_from_slice(&c[1..]);
+    points.push([0, 1, 2].map(|i| c[0][i] - e[i]));
+    points.push(c[0]);
+    let spans = points.len() - 3;
+    let mut knots = vec![0.0; 4];
+    knots.extend((1..spans).map(|i| f64::from(u32::try_from(i).unwrap()) / 12.0));
+    knots.extend([1.0; 4]);
+    let count = points.len();
+    Curve3d::new(3, knots, points, vec![1.0; count])
+}
+
+/// A rectangle of half-sides 1 and 0.2 along the closed trefoil, whose frame meets itself
+/// only once its holonomy is undone, is a closed solid of its four sides along each of the
+/// path's 12 spans, 48 faces, without ends, of volume the rectangle's area 0.8 times the
+/// path's length (its centroid on the path, its plane normal to it: Pappus's theorem along
+/// a curve), the length by Simpson's rule on the tangent's length at 4097 points.
+#[test]
+fn a_sweep_along_a_closed_trefoil_is_closed() {
+    let rectangle = vec![[-1.0, -0.2], [1.0, -0.2], [1.0, 0.2], [-1.0, 0.2]];
+    let mut graph = Graph::new(Unit::Millimetre);
+    let path = trefoil_path();
+    let root = add_sweep(&mut graph, Profile::Polygon(rectangle), path.clone(), [None, None]);
+    let mesh = one_solid(&graph, root, (48, &sided(4, &[])));
+    let speed = |u: f64| {
+        let side =
+            if u < 1.0 { stampino::curve::Side::After } else { stampino::curve::Side::Before };
+        let [a, b, c]: [f64; 3] = stampino::curve::tangent_3d(&path, u, side).unwrap();
+        a.hypot(b).hypot(c)
+    };
+    let n = 4096;
+    let length: f64 = (0..=n)
+        .map(|k| {
+            let weight = if k == 0 || k == n {
+                1.0
+            } else if k % 2 == 1 {
+                4.0
+            } else {
+                2.0
+            };
+            weight * speed(f64::from(k) / f64::from(n))
+        })
+        .sum::<f64>()
+        / (3.0 * f64::from(n));
+    let (found, exact) = (signed_volume(&mesh), 0.8 * length);
+    assert!(found > 0.0 && (found - exact).abs() < 0.01 * exact, "volume {found}, {exact}");
 }
