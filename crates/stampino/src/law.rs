@@ -20,6 +20,18 @@ pub(crate) fn of(graph: &Graph, id: NodeId) -> Result<&Law, EvalError> {
     Ok(law)
 }
 
+/// The value of `law` at the fraction `t` of its domain, from its first knot at 0 to its
+/// last at 1: as a scroll and a sweep read their laws along their way.
+///
+/// # Errors
+///
+/// Those of [`value`].
+pub(crate) fn at_fraction(law: &Law, t: f64) -> Result<f64, EvalError> {
+    let knots = law.knots();
+    let (a, b) = (knots.first().copied().unwrap_or(0.0), knots.last().copied().unwrap_or(1.0));
+    value(law, a + t * (b - a))
+}
+
 /// The value of `law` at parameter `t`, clamped to its first and last knot.
 ///
 /// # Errors

@@ -9,11 +9,14 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M9 Unit 3b — a sweep's B-rep (`stampino-brep/src/sweep.rs` from the public
-  `stampino::sweep::Swept`'s `station` and `breaks`, the scroll's outline and patches
-  shared, a closed path's seam within `SEAM_ANGLE`, six tests in `tests/write.rs` and the
-  counted faces in `lib.rs`, `ARCHITECTURE.md` §4.1 and §6, ADR-0051, 2026-12-01). Next: the
-  retrospective, five units since the last (PLANNING.md §7), then M9's loft spike.
+- **Done**: Retrospective and refactoring after 5 units (`1cce5ef` through `3f996c3`,
+  2026-12-01): that a spike's fixtures show the property they exercise put to the owner as
+  a change of `docs/templates/spike.md` and ADR-0042; brodo rechecked (`v1.4.0 = f0a9c44`, remote `HEAD = 0181c78` unchanged); the
+  code since `1f32647` read, the owner narrowing it from `v0.7.0`: the two Dual Contouring
+  meshers' cells built once (`qef::cells`), a law read along the way once
+  (`law::at_fraction`), `vector::finite` in `sweep.rs`, a piece's parameters once
+  (`fit::along`); `dual_contouring` reporting a quad's cell missing, which cannot happen, as
+  `MeshTooLarge` left, a variant of its own changing the public API. Next: M9's loft spike.
 - **Next**, set by the owner (2026-11-30, reordered by general shape-kernel priority):
   M5's core measurements first (B-rep mass properties and surface area, closed voids, wall
   thickness field, and M5's second half on `Offset`/`Opening`/`Closing`/`Shell`), then M7
@@ -83,7 +86,7 @@ History is in git.
   `layers.rs`'s sources grid matched by Morton order unneeded: they do, done (2026-11-24,
   ADR-0026).
   The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-11-30 again, its tags, remote `HEAD` and crates.io): 1.4.0 from
+- **brodo** (checked 2026-12-01 again, its tags, remote `HEAD` and crates.io): 1.4.0 from
   crates.io (published 2026-11-18, the latest, none yanked), `brodo = "1"`, Cargo.lock
   holding it, raised from 1.2.0 at the owner's word (2026-11-18); its tag v1.4.0, commit
   `f0a9c44`, the crate's `src` the tag's `crates/brodo/src` (`diff -r`). Its remote `HEAD`,
@@ -156,10 +159,7 @@ History is in git.
     data's in Q29b's bed at `HEAD` (2026-11-28). `tests/ties.rs` holds neither `m3` nor
     `row`, whose step 0.3 is no dyadic rational, their references needing exact arithmetic.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - Claim corrected: Q33's end excess within a sweep, the end planes' (ADR-0051), left the
-    field at 0 at 178 of 199 points of its helix's path, inside; the spike checked it on a
-    straight path and a quarter arc only (Unit 3a's prototype, 2026-12-01).
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 

@@ -21,6 +21,16 @@ pub(crate) fn parameter(i: usize, n: usize) -> f64 {
     float(i) / float(n.saturating_sub(1))
 }
 
+/// The parameters of `count` points along a piece from `t0` to `t1`, at i/(n − 1) of the
+/// way, its ends at `t0`'s and `t1`'s own bits, which the pieces beside share.
+pub(crate) fn along(t0: f64, t1: f64, count: usize) -> impl Iterator<Item = f64> {
+    (0..count).map(move |i| match i {
+        0 => t0,
+        _ if i + 1 == count => t1,
+        _ => t0 + (t1 - t0) * parameter(i, count),
+    })
+}
+
 /// A tensor-product spline's knots along u and v, and its control points, `[i][j]`.
 pub(crate) type Net = ([Vec<f64>; 2], Vec<Vec<[f64; 3]>>);
 

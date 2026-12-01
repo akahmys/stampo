@@ -132,10 +132,7 @@ impl<'g> Swept<'g> {
 
     /// A law's value at t, its domain taken as [0, 1]; `none` where there is no law.
     fn at(law: Option<&Law>, t: f64, none: f64) -> Result<f64, EvalError> {
-        let Some(law) = law else { return Ok(none) };
-        let knots = law.knots();
-        let (a, b) = (knots.first().copied().unwrap_or(0.0), knots.last().copied().unwrap_or(1.0));
-        law::value(law, a + t * (b - a))
+        law.map_or(Ok(none), |law| law::at_fraction(law, t))
     }
 
     /// The path's parameter's fraction of the way at `u`.
@@ -306,7 +303,7 @@ fn tangent(path: &Path<'_>, u: f64) -> Result<[f64; 3], EvalError> {
     let [_, last] = path.domain();
     let side = if u >= last { Side::Before } else { Side::After };
     let t = unit(path.tangent(u, side)?);
-    if t.iter().all(|c| c.is_finite()) { Ok(t) } else { Err(EvalError::NotFinite) }
+    if vector::finite(t) { Ok(t) } else { Err(EvalError::NotFinite) }
 }
 
 /// `r` reflected in the plane through the origin normal to `n`; `r` itself for a zero `n`.
@@ -322,7 +319,7 @@ fn carry(from: &Frame, to: [f64; 3], t: [f64; 3]) -> Result<[f64; 3], EvalError>
     let (r, tangent) = (reflect(from.u, step), reflect(from.tangent, step));
     let r = reflect(r, sub(t, tangent));
     let r = unit(blend(1.0, r, -dot(r, t), t));
-    if r.iter().all(|c| c.is_finite()) { Ok(r) } else { Err(EvalError::NotFinite) }
+    if vector::finite(r) { Ok(r) } else { Err(EvalError::NotFinite) }
 }
 
 /// The frames at [`STATIONS`] + 1 stations evenly along the path's parameter, the holonomy
@@ -361,7 +358,7 @@ fn first_normal(t: [f64; 3]) -> Result<[f64; 3], EvalError> {
         [0.0, 0.0, 1.0]
     };
     let r = unit(blend(1.0, axis, -dot(axis, t), t));
-    if r.iter().all(|c| c.is_finite()) { Ok(r) } else { Err(EvalError::NotFinite) }
+    if vector::finite(r) { Ok(r) } else { Err(EvalError::NotFinite) }
 }
 
 /// The frame at the path's parameter `u`: the mean of the normals carried there from the
@@ -377,6 +374,6 @@ fn frame_at(path: &Path<'_>, frames: &[(f64, Frame)], u: f64) -> Result<Frame, E
     let (ra, rb) = (carry(a, point, t)?, carry(b, point, t)?);
     let mean = blend(1.0 - alpha, ra, alpha, rb);
     let r = unit(blend(1.0, mean, -dot(mean, t), t));
-    let r = if length(r).is_finite() && r.iter().all(|c| c.is_finite()) { r } else { ra };
+    let r = if length(r).is_finite() && vector::finite(r) { r } else { ra };
     Ok(Frame { point, tangent: t, u: r, v: vector::cross(t, r) })
 }

@@ -74,13 +74,6 @@ impl<'g> Scrolled<'g> {
         })
     }
 
-    /// A law's value at t, its domain taken as [0, 1].
-    fn at(law: &Law, t: f64) -> Result<f64, EvalError> {
-        let knots = law.knots();
-        let (a, b) = (knots.first().copied().unwrap_or(0.0), knots.last().copied().unwrap_or(1.0));
-        law::value(law, a + t * (b - a))
-    }
-
     /// The field at `p`.
     pub(crate) fn field(&self, p: [f64; 3], search: &Search) -> Result<f64, EvalError> {
         let place = self.place(p)?;
@@ -108,7 +101,7 @@ impl<'g> Scrolled<'g> {
             let beta = beta.min(FRAC_PI_2);
             (t, rho * beta.cos(), rho * beta.sin(), past_end > before_start)
         };
-        let (c, scale) = (Self::at(self.centre_rho, t)?, Self::at(self.scale, t)?);
+        let (c, scale) = (law::at_fraction(self.centre_rho, t)?, law::at_fraction(self.scale, t)?);
         let local = [(plane_rho - c) / scale, (z - self.centre_z) / scale];
         Ok(Place { local, scale, excess, start })
     }

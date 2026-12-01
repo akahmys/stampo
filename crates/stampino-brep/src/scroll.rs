@@ -188,16 +188,7 @@ impl<'g> Turn<'g> {
         self.pieces()
             .into_iter()
             .map(|(t0, t1, count)| {
-                (0..count)
-                    .map(|i| {
-                        let t = match i {
-                            0 => t0,
-                            _ if i + 1 == count => t1,
-                            _ => t0 + (t1 - t0) * fit::parameter(i, count),
-                        };
-                        self.station(node, t)
-                    })
-                    .collect()
+                fit::along(t0, t1, count).map(|t| self.station(node, t)).collect()
             })
             .collect()
     }

@@ -76,18 +76,7 @@ fn stations(
 ) -> Result<Vec<Vec<Station>>, BrepError> {
     pieces
         .iter()
-        .map(|&(t0, t1, count)| {
-            (0..count)
-                .map(|i| {
-                    let t = match i {
-                        0 => t0,
-                        _ if i + 1 == count => t1,
-                        _ => t0 + (t1 - t0) * fit::parameter(i, count),
-                    };
-                    Ok(swept.station(t)?)
-                })
-                .collect()
-        })
+        .map(|&(t0, t1, count)| fit::along(t0, t1, count).map(|t| Ok(swept.station(t)?)).collect())
         .collect()
 }
 
