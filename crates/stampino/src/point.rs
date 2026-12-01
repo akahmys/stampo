@@ -832,9 +832,10 @@ mod tests {
 
     use brodo::grid::Grid;
     use stampino_param::{
-        Blend, BlendOperation, CircularPattern, Composite, Curve, Cylinder, Difference, Extrusion,
-        Graph, Intersection, Law, MeridionalMap, Node, NodeId, OnMap, Parameter, Profile,
-        Revolution, Ruled, Scroll, Shell, Thickening, Tpms, TpmsKind, Transform, Union, Value,
+        Blend, BlendOperation, CircularPattern, Composite, Curve, Curve3d, Cylinder, Difference,
+        Extrusion, Graph, Intersection, Law, MeridionalMap, Node, NodeId, OnMap, Parameter,
+        Profile, Revolution, Ruled, Scroll, Shell, Sweep, Thickening, Tpms, TpmsKind, Transform,
+        Union, Value,
     };
 
     use super::{Duals, Plain, Pointwise};
@@ -955,8 +956,8 @@ mod tests {
         Ok(roots)
     }
 
-    /// A thickening and a scroll, found numerically, faces off the lattice of 0.5.
-    fn found_numerically(graph: &mut Graph) -> Result<[NodeId; 2], BoxError> {
+    /// A thickening, a scroll and a sweep, found numerically, faces off the lattice of 0.5.
+    fn found_numerically(graph: &mut Graph) -> Result<[NodeId; 3], BoxError> {
         let line = graph.add(Node::Curve(Curve::polyline(vec![[0.0, 0.0], [1.4, 1.0]])))?;
         let mut paths = Vec::new();
         for z in [-3.03, -0.07] {
@@ -977,7 +978,25 @@ mod tests {
             [Value::Number(0.0), Value::Number(4.0)],
             1.53,
         )))?;
-        Ok([blade, scroll])
+        // A sweep along a bent path, scaled and twisted, its square off the lattice.
+        let path = graph.add(Node::Curve3d(Curve3d::new(
+            3,
+            vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0],
+            vec![
+                [-6.03, -5.07, -2.03],
+                [-2.03, -5.07, 0.97],
+                [1.97, -1.03, 0.97],
+                [4.97, 2.03, -1.03],
+            ],
+            vec![1.0; 4],
+        )))?;
+        let [scale, twist] =
+            [Law::linear(1.0, 0.61), Law::linear(0.0, 1.57)].map(|l| graph.add(Node::Law(l)));
+        let square = vec![[-0.83, -0.71], [0.79, -0.71], [0.79, 0.87], [-0.83, 0.87]];
+        let sweep = graph.add(Node::Sweep(
+            Sweep::new(Profile::Polygon(square), path, 1.53).scaled(scale?).twisted(twist?),
+        ))?;
+        Ok([blade, scroll, sweep])
     }
 
     /// Each step's reach leaves it out only where its value lies beyond the band: the walk
@@ -1194,7 +1213,14 @@ mod tests {
         let surface = graph.add(Node::Ruled(Ruled::new(paths[0], paths[1])))?;
         let law = graph.add(Node::Law(Law::linear(0.4, 1.2)))?;
         let blade = graph.add(Node::Thickening(Thickening::new(surface, law, 1.3)))?;
-        for root in [extruded, torus, scroll, blade] {
+        let arc = graph.add(Node::Curve3d(Curve3d::new(
+            2,
+            vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0],
+            vec![[6.0, 0.0, 1.0], [6.0, 6.0, 1.0], [0.0, 6.0, 1.0]],
+            vec![1.0, core::f64::consts::FRAC_1_SQRT_2, 1.0],
+        )))?;
+        let sweep = graph.add(Node::Sweep(Sweep::new(Profile::Curve(circle), arc, 1.0)))?;
+        for root in [extruded, torus, scroll, blade, sweep] {
             assert!(matches_the_grid(&graph, root, 1.0)? > 1000);
         }
         Ok(())

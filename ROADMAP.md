@@ -9,12 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M9 Unit 1 — 3D NURBS curves in space (`Curve3d`, `Node::Curve3d` producing
-  `Kind::Path`, `point_3d`, `tangent_3d`, `nearest_3d`, `Path::from_curve3d`,
-  `Thickening` 3D path bounds, `FORMAT = 4` canonicalization + `read_graph` seed/dict,
-  `tests/curve3d.rs` in `stampino` and `stampino-brep`, `ARCHITECTURE.md` §4.1, ADR-0050,
-  2026-11-30). Next: M9 Unit 2 (Spike: `Sweep` moving frame, SDF evaluation, Hermite data
-  and B-rep fitting).
+- **Done**: M9 Unit 3a — a sweep's SDF (`Node::Sweep`, `Sweep::new`/`scaled`/`twisted`,
+  `SEAM_ANGLE` and a closed path's seam checks, canonical serialization + `read_graph`
+  seed/dict, `Path::nearest`/`is_closed`, `stampino/src/sweep.rs` with the end faces'
+  excess, `tests/sweep.rs`, `ARCHITECTURE.md` §4.1, ADR-0051, 2026-12-01); its B-rep is
+  refused as `BrepError::Unsupported`. Next: M9 Unit 3b, a sweep's B-rep (ADR-0051).
 - **Next**, set by the owner (2026-11-30, reordered by general shape-kernel priority):
   M5's core measurements first (B-rep mass properties and surface area, closed voids, wall
   thickness field, and M5's second half on `Offset`/`Opening`/`Closing`/`Shell`), then M7
@@ -157,7 +156,10 @@ History is in git.
     data's in Q29b's bed at `HEAD` (2026-11-28). `tests/ties.rs` holds neither `m3` nor
     `row`, whose step 0.3 is no dyadic rational, their references needing exact arithmetic.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 3 (at most 5)
+  - Claim corrected: Q33's end excess within a sweep, the end planes' (ADR-0051), left the
+    field at 0 at 178 of 199 points of its helix's path, inside; the spike checked it on a
+    straight path and a quarter arc only (Unit 3a's prototype, 2026-12-01).
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 
@@ -356,7 +358,8 @@ After M7 (reordered by the owner, 2026-11-30); plan approved by the owner (2026-
 - [x] A curve in space (`Curve3d`, `Node::Curve3d` producing `Kind::Path`, ADR-0050)
 - [x] Spike: a sweep's moving frame, SDF evaluation, Hermite data and B-rep fitting
       (answers Q33; `spikes/q33-sweep-frame`, ADR-0051)
-- [ ] A sweep along a `Kind::Path`, with optional scale and twist laws (SDF and B-rep)
+- [x] A sweep along a `Kind::Path`, with optional scale and twist laws: its SDF (ADR-0051)
+- [ ] A sweep's B-rep, its sides fitted between the path's and laws' knots (ADR-0051)
 - [ ] Spike: a loft's section correspondence, interpolation, SDF evaluation and B-rep fitting
 - [ ] A loft through several sections (SDF and B-rep)
 - [ ] A chamfer (CSG join node, SDF-only)

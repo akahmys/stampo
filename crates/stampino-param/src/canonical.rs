@@ -20,7 +20,7 @@ use crate::law::Law;
 use crate::node::{
     Blend, BlendOperation, CircularPattern, Closing, Cylinder, Difference, Extrusion, Intersection,
     LinearPattern, MeridionalMap, Node, Offset, OnMap, Opening, Profile, Revolution, Ruled, Scroll,
-    Shell, Thickening, Tpms, TpmsKind, Transform, Union,
+    Shell, Sweep, Thickening, Tpms, TpmsKind, Transform, Union,
 };
 use crate::scalar::{Formula, Parameter, Value};
 use crate::template::Composite;
@@ -143,11 +143,13 @@ fn within(document: &Document, limits: &ReadLimits) -> Result<(), GraphError> {
         match entry {
             Entry::Extrusion { profile: ProfileEntry::Polygon(profile), .. }
             | Entry::Scroll { profile: ProfileEntry::Polygon(profile), .. }
+            | Entry::Sweep(SweepEntry { profile: ProfileEntry::Polygon(profile), .. })
             | Entry::Revolution { profile: ProfileEntry::Polygon(profile) } => {
                 over(Limit::ListEntries, profile.len(), limits.list_entries)?;
             }
             Entry::Extrusion { profile: ProfileEntry::Curve(_), .. }
             | Entry::Scroll { profile: ProfileEntry::Curve(_), .. }
+            | Entry::Sweep(SweepEntry { profile: ProfileEntry::Curve(_), .. })
             | Entry::Revolution { profile: ProfileEntry::Curve(_) } => {}
             Entry::Curve { knots, points, weights, .. } => {
                 check_curve_limits(knots.len(), points.len(), weights.len(), limits)?;
@@ -327,6 +329,32 @@ fn blend(operation: BlendOperationEntry, [a, b]: [u32; 2], radius: ValueEntry) -
     Node::Blend(Blend::new(operation.read(), a, b, value(radius)))
 }
 
+/// A sweep as written: written as a struct variant of [`Entry`] is, `{"Sweep":{…}}`.
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SweepEntry {
+    profile: ProfileEntry,
+    path: u32,
+    scale: Option<u32>,
+    twist: Option<u32>,
+    lipschitz: ValueEntry,
+}
+
+impl SweepEntry {
+    /// The sweep read: its operands' numbers taken as ids, its laws where it has them.
+    fn node(self) -> Node {
+        let at = NodeId::from_index;
+        let mut s = Sweep::new(read_profile(self.profile), at(self.path), value(self.lipschitz));
+        if let Some(law) = self.scale {
+            s = s.scaled(at(law));
+        }
+        if let Some(law) = self.twist {
+            s = s.twisted(at(law));
+        }
+        Node::Sweep(s)
+    }
+}
+
 /// The node an entry describes, its operands' numbers taken as ids: nodes are added in the
 /// entries' order, so number k is the k-th node added; `id` is the one it is to have.
 fn node(entry: Entry, id: NodeId) -> Result<Node, GraphError> {
@@ -351,6 +379,7 @@ fn node(entry: Entry, id: NodeId) -> Result<Node, GraphError> {
                 value(lipschitz),
             ))
         }
+        Entry::Sweep(sweep) => sweep.node(),
         Entry::Difference { from, minus } => Node::Difference(Difference::new(at(from), at(minus))),
         Entry::Intersection { operands: [a, b] } => {
             Node::Intersection(Intersection::new(at(a), at(b)))
@@ -506,6 +535,7 @@ enum Entry {
         to: ValueEntry,
         lipschitz: ValueEntry,
     },
+    Sweep(SweepEntry),
     Tpms {
         kind: TpmsKindEntry,
         body: u32,
@@ -800,6 +830,16 @@ impl Numbering<'_> {
         })
     }
 
+    fn sweep(&self, s: &Sweep) -> Result<Entry, GraphError> {
+        Ok(Entry::Sweep(SweepEntry {
+            profile: self.profile(s.profile())?,
+            path: self.id(&s.path())?,
+            scale: s.scale().map(|law| self.id(&law)).transpose()?,
+            twist: s.twist().map(|law| self.id(&law)).transpose()?,
+            lipschitz: self.value(s.lipschitz())?,
+        }))
+    }
+
     fn composite(&self, c: &Composite) -> Result<Entry, GraphError> {
         Ok(Entry::Composite {
             template: c.template().to_owned(),
@@ -841,6 +881,7 @@ fn entry(node: &Node, number: &BTreeMap<NodeId, u32>) -> Result<Entry, GraphErro
         Node::Union(u) => Entry::Union { operands: n.ids(u.operands())? },
         Node::Composite(c) => n.composite(c)?,
         Node::Scroll(s) => n.scroll(s)?,
+        Node::Sweep(s) => n.sweep(s)?,
         Node::Difference(d) => {
             Entry::Difference { from: n.id(&d.from())?, minus: n.id(&d.minus())? }
         }

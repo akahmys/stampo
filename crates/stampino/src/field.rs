@@ -10,7 +10,7 @@ use crate::error::EvalError;
 use crate::scalar::{Dual, Probe};
 use crate::surface::Ruled;
 use crate::vector::{dot, sub};
-use crate::{Scalar, curve, law, scroll, sdf, tpms};
+use crate::{Scalar, curve, law, scroll, sdf, sweep, tpms};
 
 /// A shape's field in its own frame, unturned: the one both rasterizing and evaluating at a
 /// point use (ADR-0020).
@@ -23,6 +23,8 @@ pub(crate) enum ShapeField<'g> {
     Thickened(Box<Thickened<'g>>),
     /// A scroll's field, changing faster than the distance (ADR-0028).
     Scrolled(Box<scroll::Scrolled<'g>>),
+    /// A sweep's field, changing faster than the distance (ADR-0028, ADR-0051).
+    Swept(Box<sweep::Swept<'g>>),
     /// A TPMS sheet's field, from the mesh its voxels were valued from (ADR-0020).
     Sheet(Arc<tpms::SheetField>),
 }
@@ -272,6 +274,7 @@ impl ShapeField<'_> {
             Self::Profiled(profiled) => profiled.at(p),
             Self::Thickened(thickened) => thickened.at(p),
             Self::Scrolled(scrolled) => scrolled.field(p, &curve::Search::DEFAULT),
+            Self::Swept(swept) => swept.field(p, &curve::Search::DEFAULT),
             Self::Sheet(sheet) => Ok(sheet.at(p)),
         }
     }
@@ -281,7 +284,7 @@ impl ShapeField<'_> {
     pub(crate) const fn numeric(&self) -> bool {
         match self {
             Self::Closed(_) | Self::Profiled(_) | Self::Sheet(_) => false,
-            Self::Thickened(_) | Self::Scrolled(_) => true,
+            Self::Thickened(_) | Self::Scrolled(_) | Self::Swept(_) => true,
         }
     }
 
@@ -291,6 +294,7 @@ impl ShapeField<'_> {
             Self::Closed(_) | Self::Profiled(_) | Self::Sheet(_) => 1.0,
             Self::Thickened(thickened) => thickened.lipschitz,
             Self::Scrolled(scrolled) => scrolled.lipschitz,
+            Self::Swept(swept) => swept.lipschitz,
         }
     }
 
@@ -305,7 +309,9 @@ impl ShapeField<'_> {
             }
             Self::Profiled(profiled) => profiled.dual(p, probe)?,
             Self::Sheet(sheet) => sheet.dual(p, probe),
-            Self::Thickened(_) | Self::Scrolled(_) => Dual::new(self.at(p)?, [f64::NAN; 3], probe),
+            Self::Thickened(_) | Self::Scrolled(_) | Self::Swept(_) => {
+                Dual::new(self.at(p)?, [f64::NAN; 3], probe)
+            }
         })
     }
 
@@ -317,6 +323,7 @@ impl ShapeField<'_> {
             Self::Profiled(profiled) => Some(profiled.face(p)?),
             Self::Thickened(thickened) => Some(thickened.face(p)?),
             Self::Scrolled(scrolled) => Some(scrolled.face(p, &curve::Search::DEFAULT)?),
+            Self::Swept(swept) => Some(swept.face(p, &curve::Search::DEFAULT)?),
             Self::Sheet(sheet) => Some(sheet.face(p)),
         };
         Ok(face.map(|face| (self.kind(), face)))
@@ -329,6 +336,7 @@ impl ShapeField<'_> {
             Self::Profiled(profiled) => profiled.kind(),
             Self::Thickened(_) => "thickening",
             Self::Scrolled(_) => "scroll",
+            Self::Swept(_) => "sweep",
             Self::Sheet(_) => "tpms",
         }
     }
@@ -352,6 +360,7 @@ impl ShapeField<'_> {
             },
             Self::Thickened(_) => named(&THICKENING),
             Self::Scrolled(scrolled) => sided(scrolled.sides(), k, ["start", "end"]),
+            Self::Swept(swept) => sided(swept.sides(), k, ["start", "end"]),
             Self::Sheet(_) => named(&SHEET),
         }
     }
@@ -384,6 +393,7 @@ pub(crate) fn shape_field<'g>(
             ShapeField::Thickened(Box::new(Thickened { surface, law, lipschitz }))
         }
         Shape::Scroll(s) => ShapeField::Scrolled(Box::new(scroll::Scrolled::new(graph, s)?)),
+        Shape::Sweep(s) => ShapeField::Swept(Box::new(sweep::Swept::new(graph, s)?)),
         Shape::Revolution(r) => match r.profile() {
             Profile::Polygon(polygon) => ShapeField::Closed(Closed::Revolution { polygon }),
             Profile::Curve(c) => ShapeField::Profiled(Profiled::new(graph, *c, None)?),

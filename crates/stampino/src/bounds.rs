@@ -10,7 +10,7 @@ use crate::field::{closed_curve, thickening};
 use crate::instance::{Instance, Placements, parts};
 use crate::path;
 use crate::settings::Settings;
-use crate::{raster, scroll};
+use crate::{raster, scroll, sweep};
 
 /// The box holding every shape `instance` reaches, each placed as it is reached; none if it
 /// reaches none. Walked with a stack, each instance once.
@@ -107,6 +107,13 @@ pub(crate) fn shape_box(
             ([-rho; 2], [rho; 2], z_min, z_max)
         }
         Shape::Thickening(t) => thickening_box(graph, t)?,
+        // The path lies within its box, and the solid within the farthest the profile
+        // reaches from it.
+        Shape::Sweep(s) => {
+            let (lo, hi) = path::bounds(graph, s.path())?;
+            let r = sweep::Swept::new(graph, s)?.reach();
+            ([lo[0] - r, lo[1] - r], [hi[0] + r, hi[1] + r], lo[2] - r, hi[2] + r)
+        }
     };
     Ok(raster::Bounds {
         lo: [lo[0] - band, lo[1] - band, z_min - band],

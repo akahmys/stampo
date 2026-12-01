@@ -74,6 +74,8 @@ pub enum Node {
     Transform(Transform),
     /// A plane profile turned about z through an angle, moved and scaled as it turns.
     Scroll(Scroll),
+    /// A plane profile swept along a path, scaled and twisted as it goes (ADR-0051).
+    Sweep(Sweep),
     /// A sheet of a triply periodic minimal surface, cut by a solid (ADR-0033).
     Tpms(Tpms),
     /// Two solids joined smoothly by a radius, the rolling ball's (ADR-0035).
@@ -106,6 +108,7 @@ impl Node {
             Self::Composite(composite) => composite.check(id),
             Self::Difference(_) | Self::Intersection(_) => Ok(()),
             Self::Scroll(scroll) => scroll.check(id, number),
+            Self::Sweep(sweep) => sweep.check(id, number),
             Self::Tpms(tpms) => tpms.check(id, number),
             Self::Blend(blend) => blend.check(id, number),
             Self::Shell(shell) => shell.check(id, number),
@@ -146,6 +149,7 @@ impl Node {
             | Self::Transform(_)
             | Self::LinearPattern(_)
             | Self::Scroll(_)
+            | Self::Sweep(_)
             | Self::Tpms(_)
             | Self::Blend(_)
             | Self::Shell(_)
@@ -191,6 +195,12 @@ impl Node {
         if let Self::Scroll(scroll) = self {
             positive(scroll.scale(), "scale")?;
         }
+        if let Self::Sweep(sweep) = self {
+            if let Some(scale) = sweep.scale() {
+                positive(scale, "scale")?;
+            }
+            sweep.check_seam(id, get)?;
+        }
         Ok(())
     }
 
@@ -207,7 +217,8 @@ impl Node {
         self.check_laws(id, &get)?;
         let (curve, turned, closed) = match self {
             Self::Extrusion(Extrusion { profile: Profile::Curve(c), .. })
-            | Self::Scroll(Scroll { profile: Profile::Curve(c), .. }) => (*c, false, true),
+            | Self::Scroll(Scroll { profile: Profile::Curve(c), .. })
+            | Self::Sweep(Sweep { profile: Profile::Curve(c), .. }) => (*c, false, true),
             Self::Revolution(Revolution { profile: Profile::Curve(c) }) => (*c, true, true),
             Self::MeridionalMap(MeridionalMap { meridian: [c] }) => (*c, true, false),
             Self::Cylinder(_)
@@ -228,6 +239,7 @@ impl Node {
             | Self::Transform(_)
             | Self::LinearPattern(_)
             | Self::Scroll(_)
+            | Self::Sweep(_)
             | Self::Tpms(_)
             | Self::Blend(_)
             | Self::Shell(_)
@@ -302,6 +314,7 @@ impl Node {
                 out.extend(of(Kind::Law, &s.laws));
                 [out, scalars(&[s.centre_z, s.from, s.to, s.lipschitz])]
             }
+            Self::Sweep(s) => s.operands(&scalars),
             Self::Tpms(t) => [of(Kind::Solid, &t.body), scalars(&[t.period, t.thickness])],
             Self::Blend(b) => [of(Kind::Solid, &b.operands), scalars(&[b.radius])],
             Self::Shell(_) | Self::Offset(_) | Self::Opening(_) | Self::Closing(_) => {
@@ -565,6 +578,156 @@ impl Scroll {
         }
         at_least_one_lipschitz(node, lipschitz)
     }
+}
+
+/// The most two directions or two angles of a closed sweep's ends may differ by and still
+/// meet, in radians: turned at a distance r, a point moves r·10⁻⁹, within the 10⁻⁹ of the
+/// model's box's diagonal that holds f64's geometry (ADR-0051).
+pub const SEAM_ANGLE: f64 = 1e-9;
+
+/// A closed plane profile swept along a path (ADR-0051): at the path's parameter's fraction
+/// t of the way, the profile, scaled by s(t) and turned by τ(t) within the path's
+/// rotation-minimizing frame there, s and τ laws over t (each law's domain taken as t's
+/// [0, 1]), s ≡ 1 and τ ≡ 0 where none is given. Its field may change faster than the
+/// distance, so it declares a Lipschitz constant, at least 1 (ADR-0028). A closed path, a
+/// `Curve3d` whose ends meet, must meet smoothly, its scale the same at both ends and its
+/// twist a whole number of turns; that the swept profile keeps clear of itself is not
+/// checked.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Sweep {
+    profile: Profile,
+    path: [NodeId; 1],
+    scale: Option<NodeId>,
+    twist: Option<NodeId>,
+    lipschitz: Value,
+}
+
+impl Sweep {
+    /// The sweep of `profile` along the path node `path`, unscaled and untwisted, its field
+    /// changing at most `lipschitz` times as fast as the distance; not yet checked.
+    #[must_use]
+    pub fn new(profile: Profile, path: NodeId, lipschitz: impl Into<Value>) -> Self {
+        Self { profile, path: [path], scale: None, twist: None, lipschitz: lipschitz.into() }
+    }
+
+    /// The sweep scaled along the way by the law node `law`.
+    #[must_use]
+    pub const fn scaled(mut self, law: NodeId) -> Self {
+        self.scale = Some(law);
+        self
+    }
+
+    /// The sweep twisted along the way by the law node `law`, in radians.
+    #[must_use]
+    pub const fn twisted(mut self, law: NodeId) -> Self {
+        self.twist = Some(law);
+        self
+    }
+
+    /// The profile, in its local plane.
+    #[must_use]
+    pub const fn profile(&self) -> &Profile {
+        &self.profile
+    }
+
+    /// The path.
+    #[must_use]
+    pub const fn path(&self) -> NodeId {
+        let [path] = self.path;
+        path
+    }
+
+    /// The law of the scale, if any.
+    #[must_use]
+    pub const fn scale(&self) -> Option<NodeId> {
+        self.scale
+    }
+
+    /// The law of the twist, if any.
+    #[must_use]
+    pub const fn twist(&self) -> Option<NodeId> {
+        self.twist
+    }
+
+    /// The declared Lipschitz constant.
+    #[must_use]
+    pub const fn lipschitz(&self) -> Value {
+        self.lipschitz
+    }
+
+    /// Its operands with their kinds, as [`Node::typed_operands`] gives them: the profile's
+    /// curve, the path and the laws, then the scalars of its values.
+    fn operands(
+        &self,
+        scalars: &impl Fn(&[Value]) -> Vec<(NodeId, Kind)>,
+    ) -> [Vec<(NodeId, Kind)>; 2] {
+        let mut out = match self.profile {
+            Profile::Curve(c) => vec![(c, Kind::Curve)],
+            Profile::Polygon(_) => Vec::new(),
+        };
+        out.push((self.path(), Kind::Path));
+        out.extend(self.scale.iter().chain(&self.twist).map(|id| (*id, Kind::Law)));
+        [out, scalars(&[self.lipschitz])]
+    }
+
+    fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
+        if let Profile::Polygon(polygon) = &self.profile {
+            check_profile(node, polygon)?;
+        }
+        let [lipschitz] = finite(node, number, [("lipschitz", self.lipschitz)])?;
+        at_least_one_lipschitz(node, lipschitz)
+    }
+
+    /// Checks a closed path's seam: its ends' directions within [`SEAM_ANGLE`], the scale's
+    /// first and last control values equal, and the twist's last less its first a whole
+    /// number of turns within [`SEAM_ANGLE`]. A clamped curve's or law's ends are its first
+    /// and last control points or values, its direction there along its first or last leg.
+    fn check_seam<'g>(
+        &self,
+        id: NodeId,
+        get: &impl Fn(NodeId) -> Option<&'g Node>,
+    ) -> Result<(), GraphError> {
+        let Some(Node::Curve3d(path)) = get(self.path()) else {
+            return Ok(());
+        };
+        if !path.is_closed() {
+            return Ok(());
+        }
+        let points = path.points();
+        let leg = |a: &[f64; 3], b: &[f64; 3]| [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+        let before = points.len().checked_sub(2).and_then(|k| points.get(k));
+        let (first, last) = match (points.first(), points.get(1), before, points.last()) {
+            (Some(p0), Some(p1), Some(q0), Some(q1)) => (leg(p0, p1), leg(q0, q1)),
+            _ => return Err(GraphError::invalid(id, "path", Requirement::MeetsSmoothly)),
+        };
+        if angle(first, last).is_none_or(|a| a > SEAM_ANGLE) {
+            return Err(GraphError::invalid(id, "path", Requirement::MeetsSmoothly));
+        }
+        let ends = |law: Option<NodeId>| match law.and_then(get) {
+            Some(Node::Law(law)) => law.values().first().zip(law.values().last()),
+            Some(_) | None => None,
+        };
+        if let Some((a, b)) = ends(self.scale)
+            && a.to_bits() != b.to_bits()
+        {
+            return Err(GraphError::invalid(id, "scale", Requirement::SameAtBothEnds));
+        }
+        if let Some((a, b)) = ends(self.twist) {
+            let turns = (b - a) / core::f64::consts::TAU;
+            if ((turns - turns.round()) * core::f64::consts::TAU).abs() > SEAM_ANGLE {
+                return Err(GraphError::invalid(id, "twist", Requirement::WholeTurns));
+            }
+        }
+        Ok(())
+    }
+}
+
+/// The angle between `a` and `b`, in radians; none where either is of zero length.
+fn angle(a: [f64; 3], b: [f64; 3]) -> Option<f64> {
+    let dot = a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    let cross = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    let sine = cross[0].hypot(cross[1]).hypot(cross[2]);
+    (dot != 0.0 || sine != 0.0).then(|| sine.atan2(dot))
 }
 
 /// Which triply periodic minimal surface a [`Tpms`] is a sheet of: its field f at

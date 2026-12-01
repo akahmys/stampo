@@ -87,7 +87,7 @@ fn the_documented_limits_hold_their_values() {
 }
 
 /// The seeds the repository holds; a count, so that losing them fails too.
-const SEEDS: usize = 27;
+const SEEDS: usize = 28;
 
 #[test]
 fn every_seed_is_read_and_is_canonical() -> Result<(), BoxError> {
@@ -106,7 +106,7 @@ fn every_seed_is_read_and_is_canonical() -> Result<(), BoxError> {
 
 /// Every kind of node, as the format names it. A new kind breaks `kind`'s `match`, which
 /// sends whoever adds it here, to a seed and to the dictionary.
-const KINDS: [&str; 26] = [
+const KINDS: [&str; 27] = [
     "Cylinder",
     "Union",
     "Extrusion",
@@ -127,6 +127,7 @@ const KINDS: [&str; 26] = [
     "Transform",
     "LinearPattern",
     "Scroll",
+    "Sweep",
     "Tpms",
     "Blend",
     "Shell",
@@ -157,6 +158,7 @@ const fn kind(node: &Node) -> &'static str {
         Node::Transform(_) => "Transform",
         Node::LinearPattern(_) => "LinearPattern",
         Node::Scroll(_) => "Scroll",
+        Node::Sweep(_) => "Sweep",
         Node::Tpms(_) => "Tpms",
         Node::Blend(_) => "Blend",
         Node::Shell(_) => "Shell",

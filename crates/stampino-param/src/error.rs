@@ -22,6 +22,12 @@ pub enum Requirement {
     AtMostATurn,
     /// This number at most.
     AtMost(u64),
+    /// A closed path's ends meeting in one direction (ADR-0051).
+    MeetsSmoothly,
+    /// A law's value the same at both ends.
+    SameAtBothEnds,
+    /// A whole number of turns from end to end.
+    WholeTurns,
 }
 
 impl core::fmt::Display for Requirement {
@@ -34,6 +40,9 @@ impl core::fmt::Display for Requirement {
             Self::Whole => f.write_str("a whole number within its type"),
             Self::AtMostATurn => f.write_str("at most a full turn from the first angle"),
             Self::AtMost(most) => write!(f, "at most {most}"),
+            Self::MeetsSmoothly => f.write_str("closed with its ends in one direction"),
+            Self::SameAtBothEnds => f.write_str("the same at both ends of a closed path"),
+            Self::WholeTurns => f.write_str("a whole number of turns along a closed path"),
         }
     }
 }

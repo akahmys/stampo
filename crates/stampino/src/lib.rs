@@ -53,6 +53,7 @@ mod shell;
 pub mod source;
 pub mod stl;
 pub mod surface;
+mod sweep;
 pub mod thickness;
 mod tpms;
 mod transform;

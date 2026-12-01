@@ -64,3 +64,10 @@ knots yields many faces: 192 on the closed trefoil, whose assembly and `Level::F
 took most of Q33's 483 s B-rep run. Closed sweeps with a `scale` law, C0 corners inside a
 path, and self-intersecting sweeps were not measured. Within the path, the end faces' excess
 takes two more profile distances at each point.
+
+## Done so far
+
+- `Node::Sweep` (`Sweep::new`, `scaled`, `twisted`, `SEAM_ANGLE`), its checks, canonical
+  serialization and `read_graph` seed and dictionary, `Path::nearest` and `Path::is_closed`,
+  its field, faces and box in `stampino`, and `tests/sweep.rs`; its B-rep is refused as
+  `BrepError::Unsupported` until its own unit (2026-12-01).

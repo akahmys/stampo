@@ -130,7 +130,7 @@ interval halved until its halves agree with it within 10⁻¹⁴, and keeps m′
 start. It inverts m′ by Newton's method kept in a bracket at each piece's 16 Chebyshev
 nodes, once, and between them by the Chebyshev interpolant through them. A path
 (`OnMap` or `Curve3d`) is a curve in space: `OnMap` takes a map, then a plane curve it reads as (m′, θ), and carries the curve into
-space; `Curve3d` is a 3D NURBS directly in space (ADR-0050). `stampino::path::Path` gives either's points and one-sided derivative: for `OnMap`, by the chain rule through
+space; `Curve3d` is a 3D NURBS directly in space (ADR-0050). `stampino::path::Path` gives either's points, its point nearest a given one (the search `curve::nearest` makes, over its knot spans), whether it closes (a `Curve3d` whose ends meet; an `OnMap` never) and one-sided derivative: for `OnMap`, by the chain rule through
 du/dm′ = ρ/|C′|, from the meridian's span on that side of t, the
 other where m′ falls with t; for `Curve3d`, by `stampino::curve::point_3d` and `tangent_3d` (de Boor's algorithm on 4D homogeneous points, with `nearest_3d` searching its spans as `nearest` does). A ruled surface (`Ruled`) spans two paths,
 (1 − s)·A(t) + s·B(t) with s and t in [0, 1]; `stampino::surface::Ruled` finds its point
@@ -213,7 +213,22 @@ s above zero, so s is (ADR-0012): within the turn its field
 is the profile's distance there joined, as an extrusion's, with the excess over the ends
 (−ρ·sin of the angle to the nearer, at most a right angle), and past it the nearer end's
 profile at the point turned into its half-plane. It declares a Lipschitz constant, as a
-thickening does (ADR-0028); that its profile keeps off the axis is not checked. A circular pattern takes one operand
+thickening does (ADR-0028); that its profile keeps off the axis is not checked. A sweep
+(`Sweep`) carries a closed profile, a polygon or a closed curve, along a path, at the path's
+parameter's fraction t scaled by s(t) and turned by τ(t) about the tangent, s and τ optional
+laws (1 and 0 without), every control value of s above zero (ADR-0051). Its frame is the
+path's rotation-minimizing frame by double reflection on 64 stations evenly along the
+parameter, between two stations the mean of the normals carried from each; on a closed
+path, a `Curve3d` whose ends meet, its holonomy Δθ is undone by turning the frame at t by
+−Δθ·t, and the path must meet in one direction, s be the same at both ends and τ change by
+whole turns, each within `SEAM_ANGLE` (10⁻⁹ radians) or exactly for s's control values. Its
+field at p is s(t) times the profile's distance at p's offset in the normal plane at the
+path's nearest point (`Path::nearest`), turned back and scaled down; on an open path it is
+joined, as an extrusion's, with the excess over the ends: past an end, where that end is as
+near as the point found, the distance beyond its plane, and within, less the distance to
+the nearer end face, the profile at its end in its plane. Its box is its path's grown by the
+largest scale times the profile's farthest point. It declares a Lipschitz constant (ADR-0028);
+that it keeps clear of itself is not checked, and its B-rep is not built (`BrepError::Unsupported`). A circular pattern takes one operand
 and a count of copies, one or more, copy k turned about z by 2πk/count, anticlockwise seen
 from +z. A linear pattern (`LinearPattern`) takes one operand, a step, a vector of a length
 above zero, and a count of copies, one or more, copy k moved by k times the step; a grid is
@@ -441,9 +456,9 @@ from the shapes exactly, for every shape and join.
   revolution's `edge k`, its nearest edge off the axis; a closed curve's edges are its knot
   spans of positive length, numbered from 0 in the knots' order; a thickening's are its
   surface's two sides, `side +` along S_s × S_t and `side −`, or, where its nearest point
-  is on the surface's edge, `edge s0`, `edge s1`, `edge t0` or `edge t1`; a scroll's are its
-  profile's as an extrusion's sides, and `start` and `end` where an end's excess is the
-  larger; a TPMS sheet's are `side +` where f ≥ 0 and `side −`, its kind `tpms`. Where
+  is on the surface's edge, `edge s0`, `edge s1`, `edge t0` or `edge t1`; a scroll's and a
+  sweep's are its profile's as an extrusion's sides, and `start` and `end` where an end's
+  excess is the larger, their kinds `scroll` and `sweep`; a TPMS sheet's are `side +` where f ≥ 0 and `side −`, its kind `tpms`. Where
   both of a blend's round union's operands lie within its radius, its rolling ball decides
   the crossing: its group is the blend's own, `blend<node>:fillet` after its path, and its
   normal the blend's gradient, which is a unit only where the operands' gradients are at

@@ -28,7 +28,8 @@ pub use law::Law;
 pub use node::{
     Blend, BlendOperation, CircularPattern, Closing, Cylinder, Difference, Extrusion, Intersection,
     Kind, LinearPattern, MIN_PROFILE_VERTICES, MeridionalMap, Node, Offset, OnMap, Opening,
-    Profile, Revolution, Ruled, Scroll, Shell, Thickening, Tpms, TpmsKind, Transform, Union,
+    Profile, Revolution, Ruled, SEAM_ANGLE, Scroll, Shell, Sweep, Thickening, Tpms, TpmsKind,
+    Transform, Union,
 };
 pub use represent::{Brepable, Representation, SdfOnly};
 pub use role::{Joined, Meshed, Placed, Role, Shape};

@@ -74,6 +74,7 @@ pub(crate) fn bounds(graph: &Graph, id: NodeId) -> Result<([f64; 3], [f64; 3]), 
         | Node::Intersection(_)
         | Node::Transform(_)
         | Node::Scroll(_)
+        | Node::Sweep(_)
         | Node::Tpms(_)
         | Node::Blend(_)
         | Node::Shell(_)
@@ -81,6 +82,17 @@ pub(crate) fn bounds(graph: &Graph, id: NodeId) -> Result<([f64; 3], [f64; 3]), 
         | Node::Opening(_)
         | Node::Closing(_) => Err(EvalError::WrongKind { node: id, expected: Kind::Path }),
     }
+}
+
+/// A path's point nearest a given point.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Nearest {
+    /// Its parameter.
+    pub t: f64,
+    /// The point.
+    pub point: [f64; 3],
+    /// Its distance from the given point.
+    pub distance: f64,
 }
 
 /// The representation behind a [`Path`].
@@ -143,6 +155,7 @@ impl<'a> Path<'a> {
             | Node::Intersection(_)
             | Node::Transform(_)
             | Node::Scroll(_)
+            | Node::Sweep(_)
             | Node::Tpms(_)
             | Node::Blend(_)
             | Node::Shell(_)
@@ -181,6 +194,31 @@ impl<'a> Path<'a> {
             }
             PathKind::Curve3d(curve) => curve::point_3d(curve, t),
         }
+    }
+
+    /// Whether the path closes on itself: a `Curve3d` whose ends meet; an `OnMap` never,
+    /// though its ends may meet in space.
+    #[must_use]
+    pub fn is_closed(&self) -> bool {
+        match &self.kind {
+            PathKind::OnMap { .. } => false,
+            PathKind::Curve3d(curve) => curve.is_closed(),
+        }
+    }
+
+    /// The point of the path nearest `p`: its parameter, the point and its distance, by the
+    /// search [`curve::nearest`] makes, of the squared distance over the path's knot spans.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`Path::point`]; [`EvalError::NotConverged`] as [`curve::nearest`].
+    pub fn nearest(&self, p: [f64; 3], search: &curve::Search) -> Result<Nearest, EvalError> {
+        let squared = |t: f64| -> Result<f64, EvalError> {
+            let [x, y, z] = self.point(t)?;
+            Ok((x - p[0]).powi(2) + (y - p[1]).powi(2) + (z - p[2]).powi(2))
+        };
+        let (t, best) = curve::minimum(self.knots(), search, &squared)?;
+        Ok(Nearest { t, point: self.point(t)?, distance: best.sqrt() })
     }
 
     /// The derivative by `t`, one-sided as [`curve::tangent`] is.
