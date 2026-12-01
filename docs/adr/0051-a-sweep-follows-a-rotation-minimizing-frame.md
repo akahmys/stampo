@@ -29,14 +29,25 @@ constants, Hermite normals, and bicubic NURBS B-rep assembly in `arris`.
   is an error, since the frame cannot close there (Q33: a residual equal to the tangent gap,
   `7.608e-3` rad). On a closed path, `scale` must take the same value at both ends and
   `twist` must change by a whole number of turns, or the profile would not meet itself;
-  otherwise it is an error.
-- SDF evaluation finds the nearest point on the path (`Path::nearest`), projects the offset
-  into the twisted and scaled RMF, evaluates the 2D profile signed distance, and joins with
-  open-end plane excess via `sdf::extrude` on an open path, and alone on a closed one (Q33:
-  max band error `3.224e-10` on a straight cylinder, `3.997e-15` on a quarter torus and
-  `2.665e-15` on a full torus). Hermite normals use central differences and faces are
-  named `side k`, `start`, and `end` as `Scroll` does (Q33: 0 `no_normal`, the closed
-  trefoil included).
+  otherwise it is an error. The ends' directions and the twist's turns are held within
+  `SEAM_ANGLE`, 10⁻⁹ rad, which moves a point r away by r·10⁻⁹, within the model's box's
+  diagonal times 10⁻⁹ that holds f64's geometry; the scale's first and last control values
+  are held equal exactly. A closed path is a `Curve3d` whose ends meet (`is_closed`); an
+  `OnMap` path is always open.
+- SDF evaluation finds the nearest point on the path (`Path::nearest`, the search
+  `curve::nearest` makes, over the path's knot spans, for either kind of path), projects
+  the offset into the twisted and scaled RMF, evaluates the 2D profile signed distance, and
+  joins it via `sdf::extrude` with the excess over the ends on an open path, and alone on a
+  closed one (Q33: max band error `3.224e-10` on a straight cylinder, `3.997e-15` on a
+  quarter torus and `2.665e-15` on a full torus). Past an end, where that end is as near as
+  the point the search found, the excess is the distance beyond the end's plane; within
+  the path, it is less the distance to the nearer end face, the profile at that end in its
+  plane. Q33's excess within the path, the larger of the two end planes' signed distances
+  capped at 0, left the field at 0 inside a helix where its end plane lay behind the point:
+  at 178 of 199 points of Q33's helix's own path, against 0 with the end faces' distance
+  (the Unit 3 prototype, 2026-12-01); Q33's helix figures were taken on that field. Hermite
+  normals use central differences and faces are named `side k`, `start`, and `end` as
+  `Scroll` does (Q33: 0 `no_normal`, the closed trefoil included).
 - B-rep construction in `stampino-brep` fits bicubic NURBS side patches via `Interpolation`,
   one patch per profile edge or curve knot span and each piece between path and law knots,
   with exact plane end caps on an open path and none on a closed one, whose side patches
@@ -51,4 +62,5 @@ constants, Hermite normals, and bicubic NURBS B-rep assembly in `arris`.
 and central-difference Hermite conventions, with both SDF and STEP output. A path with many
 knots yields many faces: 192 on the closed trefoil, whose assembly and `Level::Full` check
 took most of Q33's 483 s B-rep run. Closed sweeps with a `scale` law, C0 corners inside a
-path, and self-intersecting sweeps were not measured.
+path, and self-intersecting sweeps were not measured. Within the path, the end faces' excess
+takes two more profile distances at each point.
