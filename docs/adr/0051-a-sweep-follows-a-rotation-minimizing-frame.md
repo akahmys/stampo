@@ -55,6 +55,12 @@ constants, Hermite normals, and bicubic NURBS B-rep assembly in `arris`.
   `7.234e-5` open and `3.617e-5` on a full torus, volume relative error `2.076e-7` on both
   tori). Splitting at the path's knots is required: one patch across them deviated by up to
   `1.438e-3` on a closed trefoil, against `9.350e-6` split at its knots with 9 stations each.
+  The B-rep takes the SDF's own frame through `stampino::sweep::Swept`, made public, rather
+  than a copy of it; it places a point at least every π/64 of the tangent's turn and the
+  twist's together, a scroll's step, from 5 to 129 along a piece; and a closed path's ends
+  meet within 10⁻⁹ mm plus `SEAM_ANGLE` times a point's distance from the path, so that it
+  refuses no seam the graph lets through (the Unit 3b prototype, 2026-12-01: its sides
+  within 2.13 × 10⁻⁶ mm of a torus and 2.35 × 10⁻⁷ mm of a scaled, twisted zero set).
 
 ## Consequences
 
