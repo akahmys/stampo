@@ -12,6 +12,14 @@ arm must handle the new variant, as must one on `GraphError`, which has
 `TooFewSections`, on `Requirement`, which has `FromZeroToOne`, `Corresponding` and `Open`,
 and on `EvalError`, which has `TurnsApart`.
 
+A sweep is new (ADR-0051): `Node::Sweep` and `Shape::Sweep`, with `Sweep` in
+`stampino-param`. A `match` on `Node` or `Shape` without a wildcard arm must handle the new
+variant, as must one on `Requirement`, which has `MeetsSmoothly`, `SameAtBothEnds` and
+`WholeTurns`.
+
+A curve in space is new (ADR-0050): `Node::Curve3d`, with `Curve3d` in `stampino-param`. A
+`match` on `Node` without a wildcard arm must handle the new variant.
+
 `stampino::thin_walls` now takes `(graph, root, settings, min_thickness)` instead of
 `(&Sdf, min_thickness)` and measures Euclidean depth `d_QEF(S)` from the solid's
 Hermite-QEF surface, eliminating union-seam false positives and the twice-the-band cap
