@@ -9,12 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M9 Unit 5a — a chamfer's SDF and Hermite data (`Node::Chamfer`, ADR-0054):
-  the bevel's join in the grid and the pointwise field, its band by its reach, its
-  crossings in `chamfer<node>:bevel`; its sources' test in a binary of its own,
-  `operand_sources` past 80 s of CPU with it (2026-12-02). Next: Unit 5b, the M9
-  acceptance's bevel edges kept by `dual_contouring`, its plan approved first; then the
-  retrospective, five units since the last.
+- **Done**: the retrospective and refactoring after 5 units (Q34 through M9 Unit 5a,
+  2026-12-02): `break_once.py` runs each command unbroken first (ADR-0041), a patching
+  spike copies its base (ADR-0042), a plan's prototype copy is made with its hooks
+  (ADR-0042); a polygon's turn found once (`sdf::turn`); brodo rechecked. Next: M9 Unit
+  5b, the M9 acceptance's bevel edges kept by `dual_contouring`, its plan approved first.
 - **Next**, set by the owner (2026-11-30, reordered by general shape-kernel priority):
   M5's core measurements first (B-rep mass properties and surface area, closed voids, wall
   thickness field, and M5's second half on `Offset`/`Opening`/`Closing`/`Shell`), then M7
@@ -84,7 +83,7 @@ History is in git.
   `layers.rs`'s sources grid matched by Morton order unneeded: they do, done (2026-11-24,
   ADR-0026).
   The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-12-01 again, its tags, remote `HEAD` and crates.io): 1.4.0 from
+- **brodo** (checked 2026-12-02 again, its tags, remote `HEAD` and crates.io): 1.4.0 from
   crates.io (published 2026-11-18, the latest, none yanked), `brodo = "1"`, Cargo.lock
   holding it, raised from 1.2.0 at the owner's word (2026-11-18); its tag v1.4.0, commit
   `f0a9c44`, the crate's `src` the tag's `crates/brodo/src` (`diff -r`). Its remote `HEAD`,
@@ -102,7 +101,11 @@ History is in git.
   `HEAD` since, `7019770` (2026-11-27), unreleased: an archive at a path read one entry at
   a time (issue 24), in `archive.rs` and `quantise.rs`, neither called by stampino
   (`git grep` over `crates/*/src`). Its remote `HEAD` since, `0181c78` (2026-11-30),
-  unreleased: Antigravity PreToolUse hooks only, nothing bearing on stampino.
+  unreleased: Antigravity PreToolUse hooks only, nothing bearing on stampino. Its remote
+  `HEAD` since, `1ccf1e0` (2026-12-02), unreleased: `analysis::label` finding each
+  leaf's components from a mask on rayon's threads, its labels and their numbering those
+  of before by its own test (issue 25), which a release would bring to `voids.rs`'s
+  `closed_voids` unadapted.
   1.1.0 to 1.4.0 add without breaking, no format version changing (their CHANGELOG).
   Reached by what stampino calls, its tests passing unchanged: `cache.rs`'s writing put
   in one function for `cache::Writer`, and `topology.rs`'s remap rebuilt for
@@ -157,7 +160,7 @@ History is in git.
     data's in Q29b's bed at `HEAD` (2026-11-28). `tests/ties.rs` holds neither `m3` nor
     `row`, whose step 0.3 is no dyadic rational, their references needing exact arithmetic.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 

@@ -134,17 +134,22 @@ pub(crate) fn nearest_edge(
     best.map(|(_, k, t)| (k, t))
 }
 
+/// The way a polygon turns: +1 anticlockwise, −1 clockwise, by the sign of its area.
+pub(crate) fn turn(polygon: &[[f64; 2]]) -> f64 {
+    let area: f64 = polygon
+        .iter()
+        .zip(polygon.iter().cycle().skip(1))
+        .map(|([x0, y0], [x1, y1])| x0 * y1 - x1 * y0)
+        .sum();
+    if area < 0.0 { -1.0 } else { 1.0 }
+}
+
 /// The outward unit normal of the closed polygon `profile` at the nearest point of its edge
 /// `k`, at parameter `t`: the edge's own, or at a vertex the sum of its two edges' made a
-/// unit. Outward is to the right of an anticlockwise polygon, its turn by its area.
+/// unit. Outward is to the right of an anticlockwise polygon, its turn by [`turn`].
 pub(crate) fn outward_normal(profile: &[[f64; 2]], k: usize, t: f64) -> [f64; 2] {
     let n = profile.len();
-    let area: f64 = profile
-        .iter()
-        .zip(profile.iter().cycle().skip(1))
-        .map(|(a, b)| a[0] * b[1] - b[0] * a[1])
-        .sum();
-    let turn = if area < 0.0 { -1.0 } else { 1.0 };
+    let turn = turn(profile);
     let edge = |k: usize| {
         let (a, b) = (profile.get(k % n), profile.get((k + 1) % n));
         let ([ax, ay], [bx, by]) = (a.copied().unwrap_or_default(), b.copied().unwrap_or_default());

@@ -501,12 +501,7 @@ pub fn orientation(node: NodeId, curve: &Curve) -> Result<f64, EvalError> {
     if crosses(&polygon) {
         return Err(EvalError::Crossing { node });
     }
-    let area: f64 = points
-        .iter()
-        .zip(points.iter().cycle().skip(1))
-        .map(|([x0, y0], [x1, y1])| x0 * y1 - x1 * y0)
-        .sum();
-    Ok(if area < 0.0 { -1.0 } else { 1.0 })
+    Ok(crate::sdf::turn(&points))
 }
 
 /// The signed distance from `p` to the region a closed curve bounds, negative inside, for a

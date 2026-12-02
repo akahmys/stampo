@@ -136,7 +136,7 @@ impl Sections {
                         p.extend(polygon.first().copied());
                     }
                     let w = vec![1.0; p.len()];
-                    (p, w, turn_of(polygon))
+                    (p, w, sdf::turn(polygon))
                 }
             };
             points.push(p);
@@ -224,16 +224,6 @@ impl Sections {
     fn reach(&self) -> f64 {
         self.points.iter().flatten().map(|[a, b]| a.hypot(*b)).fold(0.0, f64::max)
     }
-}
-
-/// The way a polygon turns: +1 anticlockwise, −1 clockwise, by the sign of its area.
-fn turn_of(polygon: &[[f64; 2]]) -> f64 {
-    let area: f64 = polygon
-        .iter()
-        .zip(polygon.iter().cycle().skip(1))
-        .map(|([x0, y0], [x1, y1])| x0 * y1 - x1 * y0)
-        .sum();
-    if area < 0.0 { -1.0 } else { 1.0 }
 }
 
 /// Where a point lies against a sweep: the fraction of the way and the scale at its path's
