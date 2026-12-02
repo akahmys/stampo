@@ -410,6 +410,7 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q15 | What does a lattice of many struts cost to evaluate, and how are they binned? | struts binned by leaf-sized cells | a spike before M6 |
 | Q17 | How is a smooth join's and a shell's B-rep made: a union's seam filleted by arris, which refuses NURBS pairs and some corners; a B-rep shell agreeing with the SDF's where the solid has a concave edge; and how a graph names an edge? | none yet (ADR-0035) | a spike before their B-rep is planned |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
+| Q36 | How do shells nested k deep cost about k levels, not k², their bits unchanged (M9's finding F4)? | neither a shell's solid's φ from its grid nor a narrower search does (`spikes/q36-nested-shells`, 2026-12-03); `Shell::MOST_NESTED` lowered is put to the owner | an ADR, the owner's choice |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 
 ## 4. Administrative items still open

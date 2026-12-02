@@ -1,0 +1,16 @@
+diff --git a/crates/stampino/src/grid/shell.rs b/crates/stampino/src/grid/shell.rs
+index dc40a1c..3c883e0 100644
+--- a/crates/stampino/src/grid/shell.rs
++++ b/crates/stampino/src/grid/shell.rs
+@@ -140,7 +140,10 @@ impl Hollow {
+         if solid < 0.0 && solid >= -SOLID_LAYER * self.thickness {
+             return Side::Solid;
+         }
+-        let (distance, foot) = self.nearest.nearest(p, self.reach);
++        // Q36 B: outside the solid the wall is the distance alone, read within the band;
++        // inside, the inner surface t farther in.
++        let cap = if solid >= 0.0 { self.reach - self.thickness } else { self.reach };
++        let (distance, foot) = self.nearest.nearest(p, cap);
+         if solid >= 0.0 {
+             return Side::Outer(distance);
+         }

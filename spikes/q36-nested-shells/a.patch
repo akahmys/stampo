@@ -1,0 +1,177 @@
+diff --git a/crates/stampino/src/grid/shell.rs b/crates/stampino/src/grid/shell.rs
+index dc40a1c..42cc3e5 100644
+--- a/crates/stampino/src/grid/shell.rs
++++ b/crates/stampino/src/grid/shell.rs
+@@ -48,7 +48,7 @@ pub(crate) fn hollow(
+         qef::dc_mesh(hermite, lattice.voxel_size())?,
+         LEAF_EDGE as f64 * lattice.voxel_size(),
+     );
+-    let hollow = Hollow { nearest, reach, thickness };
++    let hollow = Hollow { nearest, reach, thickness, solid: grid.clone(), h: lattice.voxel_size() };
+     let solid = &grid;
+     // The wall at the corner of voxel `v`, from the solid's value there, `phi`.
+     let wall =
+@@ -111,8 +111,17 @@ pub(crate) struct Hollow {
+     pub(crate) reach: f64,
+     /// The wall's thickness, in world units.
+     pub(crate) thickness: f64,
++    /// Q36 A: the solid's grid, its φ read where it decides the wall's side with a margin.
++    pub(crate) solid: Grid<f32>,
++    /// Q36 A: the voxel size.
++    pub(crate) h: f64,
+ }
+ 
++/// Q36 A: the shell steps a value's walk asked of.
++pub static Q36_ASKED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
++/// Q36 A: those whose solid's φ it took from the grid.
++pub static Q36_TAKEN: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
++
+ /// The layer inside a solid's surface, as a part of a shell's thickness, where the shell
+ /// takes the solid's φ, not the mesh's distance: where the mesh lies more than t/2 inside
+ /// the surface, the wall would jump there from φ to −d − t, its crossings settling on the
+@@ -135,6 +144,25 @@ enum Side {
+ }
+ 
+ impl Hollow {
++    /// Q36 A: the solid's φ at `p` interpolated on its grid, where it lies 2h or more from
++    /// 0 and from the solid layer's floor, so that it decides `side` as the point's φ does
++    /// for a field of slope at most 2/√3; none nearer, or off the grid.
++    pub(crate) fn decided(&self, p: [f64; 3]) -> Option<f64> {
++        let x = p.map(|c| c / self.h);
++        let lo = x.map(f64::floor);
++        let f = [0, 1, 2].map(|k| x[k] - lo[k]);
++        let base: [i32; 3] = [0, 1, 2].map(|k| lo[k] as i32);
++        let mut g = 0.0;
++        for c in 0..8_i32 {
++            let bit = [c & 1, (c >> 1) & 1, (c >> 2) & 1];
++            let v = [0, 1, 2].map(|k| base[k] + bit[k]);
++            let w: f64 = (0..3).map(|k| if bit[k] == 1 { f[k] } else { 1.0 - f[k] }).product();
++            g += w * f64::from(self.solid.value_at(v).ok()?);
++        }
++        let margin = 2.0 * self.h;
++        (g >= margin || g <= -SOLID_LAYER * self.thickness - margin).then_some(g)
++    }
++
+     /// Where `p` lies in the shell, `solid` the solid's φ there.
+     fn side(&self, solid: f64, p: [f64; 3]) -> Side {
+         if solid < 0.0 && solid >= -SOLID_LAYER * self.thickness {
+diff --git a/crates/stampino/src/lib.rs b/crates/stampino/src/lib.rs
+index b93aa1f..7dc036d 100644
+--- a/crates/stampino/src/lib.rs
++++ b/crates/stampino/src/lib.rs
+@@ -112,6 +112,13 @@ pub(crate) enum Kept {
+     BlendOperands([Option<Arc<offset::Shifted>>; 2]),
+ }
+ 
++/// Q36 A: the shell steps value walks asked of, and those taken from the solid's grid.
++#[must_use]
++pub fn q36_counts() -> [u64; 2] {
++    let o = std::sync::atomic::Ordering::Relaxed;
++    [grid::shell::Q36_ASKED.load(o), grid::shell::Q36_TAKEN.load(o)]
++}
++
+ /// An SDF evaluated, and its metadata.
+ #[derive(Debug, Clone)]
+ pub struct Sdf {
+diff --git a/crates/stampino/src/point.rs b/crates/stampino/src/point.rs
+index f82dc6c..ee7620b 100644
+--- a/crates/stampino/src/point.rs
++++ b/crates/stampino/src/point.rs
+@@ -405,7 +405,8 @@ impl<'g> Pointwise<'g> {
+         top: usize,
+         terms: &impl Terms<'g, T>,
+     ) -> Result<(T, usize), EvalError> {
+-        walk.walk(self.steps.len(), top, |k, joined, nodes| self.visit(k, p, joined, nodes));
++        let lazy = terms.lazy();
++        walk.walk(self.steps.len(), top, |k, joined, nodes| self.visit(k, (p, lazy), joined, nodes));
+         let order = std::mem::take(&mut walk.order);
+         let mut lists = (std::mem::take(&mut walk.contained), std::mem::take(&mut walk.nodes));
+         let mut values = std::mem::take(T::held(walk));
+@@ -423,7 +424,7 @@ impl<'g> Pointwise<'g> {
+     fn visit(
+         &self,
+         k: usize,
+-        p: [f64; 3],
++        (p, lazy): ([f64; 3], bool),
+         joined: &mut Vec<usize>,
+         nodes: &mut Vec<usize>,
+     ) -> bool {
+@@ -438,7 +439,18 @@ impl<'g> Pointwise<'g> {
+             Some(Step::Difference(two) | Step::Larger(two) | Step::Blend(_, _, two, _)) => {
+                 joined.extend(two);
+             }
+-            Some(Step::Shell(solid, ..) | Step::Offset(solid, ..)) => joined.push(*solid),
++            Some(Step::Shell(solid, hollow, _)) => {
++                let taken = lazy && hollow.decided(p).is_some();
++                if lazy {
++                    crate::grid::shell::Q36_ASKED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
++                }
++                if taken {
++                    crate::grid::shell::Q36_TAKEN.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
++                } else {
++                    joined.push(*solid);
++                }
++            }
++            Some(Step::Offset(solid, ..)) => joined.push(*solid),
+             Some(Step::Shape(..)) | None => {}
+         }
+         true
+@@ -469,7 +481,7 @@ impl<'g> Pointwise<'g> {
+                     let parts = contained.iter().filter_map(|i| tree.parts().get(*i).copied());
+                     self.union(k, parts, at)
+                 }
+-                _ => self.step(k, step, at, terms)?,
++                _ => self.step(k, step, at, terms, terms.lazy().then_some(p))?,
+             };
+             values.push((k, value));
+         }
+@@ -485,6 +497,7 @@ impl<'g> Pointwise<'g> {
+         step: &Step<'g>,
+         at: impl Fn(usize) -> (T, usize),
+         terms: &impl Terms<'g, T>,
++        lazy_at: Option<[f64; 3]>,
+     ) -> Result<(T, usize), EvalError> {
+         Ok(match step {
+             Step::Shape(field, placement, _) => (terms.shape(field, **placement)?, k),
+@@ -509,7 +522,10 @@ impl<'g> Pointwise<'g> {
+                 (terms.blend(*operation, a, b, *join), decides)
+             }
+             Step::Shell(solid, hollow, _) => {
+-                let (s, by) = at(*solid);
++                let (s, by) = match lazy_at.and_then(|p| hollow.decided(p)) {
++                    Some(g) => (T::from_f64(g), self.reaches.first(*solid)),
++                    None => at(*solid),
++                };
+                 let (w, inner) = terms.wall(k, hollow, s)?;
+                 (w, if inner { k } else { by })
+             }
+@@ -550,7 +566,7 @@ impl<'g> Pointwise<'g> {
+         let mut values: Vec<(T, usize)> = Vec::with_capacity(steps);
+         for (k, (_, step)) in self.steps.iter().enumerate().take(steps) {
+             let at = |i: usize| values.get(i).copied().unwrap_or((T::from_f64(f64::INFINITY), i));
+-            let value = self.step(k, step, at, terms)?;
++            let value = self.step(k, step, at, terms, None)?;
+             values.push(value);
+         }
+         Ok(values)
+@@ -583,6 +599,10 @@ trait Terms<'g, T> {
+     fn wall(&self, k: usize, hollow: &Hollow, solid: T) -> Result<(T, bool), EvalError>;
+     /// An offset's value and whether the offset surface decides it (false when distance == 0).
+     fn shifted(&self, shifted: &Shifted, solid: T) -> (T, bool);
++    /// Q36 A: whether a shell's solid's φ may be taken from its grid, a value alone asked.
++    fn lazy(&self) -> bool {
++        true
++    }
+ }
+ 
+ /// The terms of the field's value at a point, in `f64`.
+@@ -620,6 +640,9 @@ impl<'g> Terms<'g, Dual> for Duals {
+     fn shifted(&self, shifted: &Shifted, solid: Dual) -> (Dual, bool) {
+         shifted.dual(solid, self.0, &self.1)
+     }
++    fn lazy(&self) -> bool {
++        false
++    }
+ }
+ 
+ /// Terms by closures, a shape's, a blend's, a shell's wall and an offset's surface.

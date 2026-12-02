@@ -1,0 +1,523 @@
+## run.sh 83b8d9b 2026-12-03
+patching file 'crates/stampino/src/grid/shell.rs'
+patching file 'crates/stampino/src/lib.rs'
+patching file 'crates/stampino/src/point.rs'
+patching file 'crates/stampino/src/grid/shell.rs'
+## The bits: each fixture at the base twice, then with A and with B
+dump nested (four levels, each the one before hollowed to 2), h 0.5: 768 leaves, 37824 crossings, groups {"moved by #1/extrusion#0:bottom": 3600, "moved by #1/extrusion#0:side 0": 3600, "moved by #1/extrusion#0:side 1": 3600, "moved by #1/extrusion#0:side 2": 3600, "moved by #1/extrusion#0:side 3": 3600, "moved by #1/extrusion#0:top": 3600, "shell#2:inner": 16224}
+dump nested (four levels, each the one before hollowed to 2), h 0.5: 768 leaves, 37824 crossings, groups {"moved by #1/extrusion#0:bottom": 3600, "moved by #1/extrusion#0:side 0": 3600, "moved by #1/extrusion#0:side 1": 3600, "moved by #1/extrusion#0:side 2": 3600, "moved by #1/extrusion#0:side 3": 3600, "moved by #1/extrusion#0:top": 3600, "shell#2:inner": 16224}
+dump nested (four levels, each the one before hollowed to 2), h 0.5: 768 leaves, 37824 crossings, groups {"moved by #1/extrusion#0:bottom": 3600, "moved by #1/extrusion#0:side 0": 3600, "moved by #1/extrusion#0:side 1": 3600, "moved by #1/extrusion#0:side 2": 3600, "moved by #1/extrusion#0:side 3": 3600, "moved by #1/extrusion#0:top": 3600, "shell#2:inner": 16224}; A's counters: 11220162 shell steps asked, 2242516 taken from the grid
+dump nested (four levels, each the one before hollowed to 2), h 0.5: 768 leaves, 37824 crossings, groups {"moved by #1/extrusion#0:bottom": 3600, "moved by #1/extrusion#0:side 0": 3600, "moved by #1/extrusion#0:side 1": 3600, "moved by #1/extrusion#0:side 2": 3600, "moved by #1/extrusion#0:side 3": 3600, "moved by #1/extrusion#0:top": 3600, "shell#2:inner": 16224}
+compare /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/base-nested /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/again-nested:
+  C: 37824 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  L: 768 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  S: 768 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  T: 0 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+compare /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/base-nested /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/a-nested:
+  C: 37824 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  L: 768 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  S: 768 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  T: 0 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+compare /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/base-nested /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/b-nested:
+  C: 37824 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  L: 768 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  S: 768 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  T: 0 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+dump seam (a union's seam hollowed to 1, then to 0.5), h 0.5: 101 leaves, 6294 crossings, groups {"moved by #2/extrusion#0:bottom": 400, "moved by #2/extrusion#0:side 0": 400, "moved by #2/extrusion#0:side 1": 190, "moved by #2/extrusion#0:side 2": 220, "moved by #2/extrusion#0:side 3": 400, "moved by #2/extrusion#0:top": 232, "moved by #3/extrusion#1:bottom": 232, "moved by #3/extrusion#1:side 0": 220, "moved by #3/extrusion#1:side 1": 400, "moved by #3/extrusion#1:side 2": 400, "moved by #3/extrusion#1:side 3": 190, "moved by #3/extrusion#1:top": 400, "shell#5:inner": 2524, "shell#6:inner": 86}, 170 crossings within h of both boxes' surfaces
+dump seam (a union's seam hollowed to 1, then to 0.5), h 0.5: 101 leaves, 6294 crossings, groups {"moved by #2/extrusion#0:bottom": 400, "moved by #2/extrusion#0:side 0": 400, "moved by #2/extrusion#0:side 1": 190, "moved by #2/extrusion#0:side 2": 220, "moved by #2/extrusion#0:side 3": 400, "moved by #2/extrusion#0:top": 232, "moved by #3/extrusion#1:bottom": 232, "moved by #3/extrusion#1:side 0": 220, "moved by #3/extrusion#1:side 1": 400, "moved by #3/extrusion#1:side 2": 400, "moved by #3/extrusion#1:side 3": 190, "moved by #3/extrusion#1:top": 400, "shell#5:inner": 2524, "shell#6:inner": 86}, 170 crossings within h of both boxes' surfaces
+dump seam (a union's seam hollowed to 1, then to 0.5), h 0.5: 101 leaves, 6294 crossings, groups {"moved by #2/extrusion#0:bottom": 400, "moved by #2/extrusion#0:side 0": 400, "moved by #2/extrusion#0:side 1": 190, "moved by #2/extrusion#0:side 2": 220, "moved by #2/extrusion#0:side 3": 400, "moved by #2/extrusion#0:top": 232, "moved by #3/extrusion#1:bottom": 232, "moved by #3/extrusion#1:side 0": 220, "moved by #3/extrusion#1:side 1": 400, "moved by #3/extrusion#1:side 2": 400, "moved by #3/extrusion#1:side 3": 190, "moved by #3/extrusion#1:top": 400, "shell#5:inner": 2524, "shell#6:inner": 86}, 170 crossings within h of both boxes' surfaces; A's counters: 544069 shell steps asked, 88914 taken from the grid
+dump seam (a union's seam hollowed to 1, then to 0.5), h 0.5: 101 leaves, 6294 crossings, groups {"moved by #2/extrusion#0:bottom": 400, "moved by #2/extrusion#0:side 0": 400, "moved by #2/extrusion#0:side 1": 190, "moved by #2/extrusion#0:side 2": 220, "moved by #2/extrusion#0:side 3": 400, "moved by #2/extrusion#0:top": 232, "moved by #3/extrusion#1:bottom": 232, "moved by #3/extrusion#1:side 0": 220, "moved by #3/extrusion#1:side 1": 400, "moved by #3/extrusion#1:side 2": 400, "moved by #3/extrusion#1:side 3": 190, "moved by #3/extrusion#1:top": 400, "shell#5:inner": 2524, "shell#6:inner": 86}, 170 crossings within h of both boxes' surfaces
+compare /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/base-seam /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/again-seam:
+  C: 6294 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  L: 101 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  S: 101 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  T: 0 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+compare /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/base-seam /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/a-seam:
+  C: 6294 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  L: 101 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  S: 101 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  T: 0 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+compare /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/base-seam /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/b-seam:
+  C: 6294 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  L: 101 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  S: 101 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  T: 0 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+dump blade (a thickening's numerical field, 0.5 then 0.2), h 0.5: 21 leaves, 648 crossings, groups {"shell#10:inner": 152, "shell#11:inner": 124, "thickening#9:edge s0": 100, "thickening#9:edge s1": 108, "thickening#9:side +": 85, "thickening#9:side −": 79}
+dump blade (a thickening's numerical field, 0.5 then 0.2), h 0.5: 21 leaves, 648 crossings, groups {"shell#10:inner": 152, "shell#11:inner": 124, "thickening#9:edge s0": 100, "thickening#9:edge s1": 108, "thickening#9:side +": 85, "thickening#9:side −": 79}
+dump blade (a thickening's numerical field, 0.5 then 0.2), h 0.5: 21 leaves, 648 crossings, groups {"shell#10:inner": 152, "shell#11:inner": 124, "thickening#9:edge s0": 100, "thickening#9:edge s1": 108, "thickening#9:side +": 85, "thickening#9:side −": 79}; A's counters: 71453 shell steps asked, 10964 taken from the grid
+dump blade (a thickening's numerical field, 0.5 then 0.2), h 0.5: 21 leaves, 648 crossings, groups {"shell#10:inner": 152, "shell#11:inner": 124, "thickening#9:edge s0": 100, "thickening#9:edge s1": 108, "thickening#9:side +": 85, "thickening#9:side −": 79}
+compare /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/base-blade /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/again-blade:
+  C: 648 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  L: 21 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  S: 21 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  T: 0 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+compare /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/base-blade /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/a-blade:
+  C: 648 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  L: 21 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  S: 21 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  T: 0 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+compare /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/base-blade /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/b-blade:
+  C: 648 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  L: 21 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  S: 21 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  T: 0 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+dump thin (walls of 0.2 at h 0.25, within the margin), h 0.25: 27 leaves, 1618 crossings, groups {"shell#10:inner": 684, "thickening#9:edge s0": 159, "thickening#9:edge s1": 159, "thickening#9:side +": 275, "thickening#9:side −": 341}
+dump thin (walls of 0.2 at h 0.25, within the margin), h 0.25: 27 leaves, 1618 crossings, groups {"shell#10:inner": 684, "thickening#9:edge s0": 159, "thickening#9:edge s1": 159, "thickening#9:side +": 275, "thickening#9:side −": 341}
+dump thin (walls of 0.2 at h 0.25, within the margin), h 0.25: 27 leaves, 1618 crossings, groups {"shell#10:inner": 684, "thickening#9:edge s0": 159, "thickening#9:edge s1": 159, "thickening#9:side +": 275, "thickening#9:side −": 341}; A's counters: 164250 shell steps asked, 15964 taken from the grid
+dump thin (walls of 0.2 at h 0.25, within the margin), h 0.25: 27 leaves, 1618 crossings, groups {"shell#10:inner": 684, "thickening#9:edge s0": 159, "thickening#9:edge s1": 159, "thickening#9:side +": 275, "thickening#9:side −": 341}
+compare /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/base-thin /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/again-thin:
+  C: 1618 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  L: 27 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  S: 27 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  T: 0 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+compare /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/base-thin /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/a-thin:
+  C: 1618 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  L: 27 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  S: 27 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  T: 0 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+compare /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/base-thin /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/b-thin:
+  C: 1618 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  L: 27 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  S: 27 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  T: 0 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+dump sheet (a gyroid's sheet, its surface meshed, 0.2 twice), h 0.5: 48 leaves, 5074 crossings, groups {"extrusion#0:bottom": 325, "extrusion#0:side 0": 264, "extrusion#0:side 1": 10, "extrusion#0:side 2": 21, "extrusion#0:side 3": 220, "shell#2:inner": 1611, "shell#3:inner": 755, "tpms#1:side +": 882, "tpms#1:side −": 986}
+dump sheet (a gyroid's sheet, its surface meshed, 0.2 twice), h 0.5: 48 leaves, 5074 crossings, groups {"extrusion#0:bottom": 325, "extrusion#0:side 0": 264, "extrusion#0:side 1": 10, "extrusion#0:side 2": 21, "extrusion#0:side 3": 220, "shell#2:inner": 1611, "shell#3:inner": 755, "tpms#1:side +": 882, "tpms#1:side −": 986}
+dump sheet (a gyroid's sheet, its surface meshed, 0.2 twice), h 0.5: 48 leaves, 5074 crossings, groups {"extrusion#0:bottom": 325, "extrusion#0:side 0": 264, "extrusion#0:side 1": 10, "extrusion#0:side 2": 21, "extrusion#0:side 3": 220, "shell#2:inner": 1611, "shell#3:inner": 755, "tpms#1:side +": 882, "tpms#1:side −": 986}; A's counters: 422424 shell steps asked, 10410 taken from the grid
+dump sheet (a gyroid's sheet, its surface meshed, 0.2 twice), h 0.5: 48 leaves, 5074 crossings, groups {"extrusion#0:bottom": 325, "extrusion#0:side 0": 264, "extrusion#0:side 1": 10, "extrusion#0:side 2": 21, "extrusion#0:side 3": 220, "shell#2:inner": 1611, "shell#3:inner": 755, "tpms#1:side +": 882, "tpms#1:side −": 986}
+compare /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/base-sheet /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/again-sheet:
+  C: 5074 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  L: 48 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  S: 48 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  T: 0 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+compare /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/base-sheet /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/a-sheet:
+  C: 5074 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  L: 48 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  S: 48 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  T: 0 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+compare /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/base-sheet /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T//q36-nested-shells.1jTgs4/b-sheet:
+  C: 5074 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  L: 48 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  S: 48 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+  T: 0 records, 0 on the first side only, 0 on the second only, 0 fields differing (0 values, 0 groups), largest |Δ| 0e0
+## The times: a box of 100 hollowed 1 to 16 times, at the base, with A, with B
+time 1: 1744 leaves, 0 crossings
+        0.63 real         4.90 user         0.01 sys
+            54067200  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                3849  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1139  involuntary context switches
+         72178742938  instructions retired
+         16936708751  cycles elapsed
+            43549176  peak memory footprint
+timed: load at the start 1.62 3.97 3.86, at the end 1.62 3.97 3.86
+time 2: 1744 leaves, 0 crossings
+        3.48 real        27.85 user         0.12 sys
+            91062272  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                6434  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               32644  involuntary context switches
+        416868500009  instructions retired
+         97994275790  cycles elapsed
+            68502032  peak memory footprint
+timed: load at the start 1.62 3.97 3.86, at the end 1.62 3.97 3.86
+time 4: 1744 leaves, 0 crossings
+       11.35 real       102.52 user         0.17 sys
+           112033792  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                8134  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               40584  involuntary context switches
+       1519311879764  instructions retired
+        359131776711  cycles elapsed
+            68551136  peak memory footprint
+timed: load at the start 1.62 3.97 3.86, at the end 4.07 4.41 4.02
+time 8: 1744 leaves, 0 crossings
+       39.34 real       374.50 user         0.43 sys
+           151945216  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               11503  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               92679  involuntary context switches
+       5382843705188  instructions retired
+       1294297852237  cycles elapsed
+            93094464  peak memory footprint
+timed: load at the start 2.32 3.85 3.83, at the end 5.65 4.50 4.07
+time 16: 1744 leaves, 0 crossings
+      145.93 real      1411.17 user         1.45 sys
+           207536128  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               18487  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+              289869  involuntary context switches
+      19765477207488  instructions retired
+       4788940446694  cycles elapsed
+           143901296  peak memory footprint
+timed: load at the start 2.31 3.69 3.80, at the end 11.78 7.02 5.12
+time 1: 1744 leaves, 0 crossings; A's counters: 0 shell steps asked, 0 taken from the grid
+        0.64 real         4.92 user         0.01 sys
+            57606144  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                4050  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1093  involuntary context switches
+         72199167824  instructions retired
+         17053475855  cycles elapsed
+            43155936  peak memory footprint
+timed: load at the start 1.47 3.97 4.24, at the end 1.47 3.97 4.24
+time 2: 1744 leaves, 0 crossings; A's counters: 4834608 shell steps asked, 1110051 taken from the grid
+        4.36 real        37.37 user         0.09 sys
+            98189312  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                6885  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               24287  involuntary context switches
+        605089983566  instructions retired
+        130830532605  cycles elapsed
+            72090104  peak memory footprint
+timed: load at the start 1.47 3.97 4.24, at the end 2.39 4.12 4.29
+time 4: 1744 leaves, 0 crossings; A's counters: 27903351 shell steps asked, 3330153 taken from the grid
+       16.67 real       158.21 user         0.16 sys
+           129187840  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                9191  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               29910  involuntary context switches
+       2533341288849  instructions retired
+        551857179405  cycles elapsed
+            77677120  peak memory footprint
+timed: load at the start 1.89 3.84 4.18, at the end 3.90 4.19 4.30
+time 8: 1744 leaves, 0 crossings; A's counters: 127638945 shell steps asked, 7770357 taken from the grid
+       60.58 real       584.56 user         0.57 sys
+           183320576  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               14491  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+              117512  involuntary context switches
+       9740288761621  instructions retired
+       2022506153375  cycles elapsed
+           126468720  peak memory footprint
+timed: load at the start 2.19 3.52 4.03, at the end 7.92 4.92 4.52
+time 16: 1744 leaves, 0 crossings; A's counters: 541502565 shell steps asked, 16650765 taken from the grid
+      234.98 real      2289.43 user         2.20 sys
+           297975808  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               23630  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+              456282  involuntary context switches
+      37574649632806  instructions retired
+       7872409665942  cycles elapsed
+           231932624  peak memory footprint
+timed: load at the start 2.40 3.85 4.14, at the end 11.38 8.04 5.92
+time 1: 1744 leaves, 0 crossings
+        0.60 real         4.52 user         0.01 sys
+            53985280  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                3866  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 939  involuntary context switches
+         67011335730  instructions retired
+         15643429144  cycles elapsed
+            44237304  peak memory footprint
+timed: load at the start 1.25 3.78 4.55, at the end 1.25 3.78 4.55
+time 2: 1744 leaves, 0 crossings
+        3.21 real        25.97 user         0.08 sys
+            90750976  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                6460  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               22978  involuntary context switches
+        392229479219  instructions retired
+         91251845520  cycles elapsed
+            68338168  peak memory footprint
+timed: load at the start 1.25 3.78 4.55, at the end 1.23 3.73 4.53
+time 4: 1744 leaves, 0 crossings
+       10.56 real        95.34 user         0.17 sys
+           111706112  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                8151  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               40025  involuntary context switches
+       1420868485772  instructions retired
+        333913706962  cycles elapsed
+            68223480  peak memory footprint
+timed: load at the start 1.23 3.73 4.53, at the end 3.04 4.04 4.62
+time 8: 1744 leaves, 0 crossings
+       36.40 real       344.67 user         0.36 sys
+           149913600  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               11209  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               70538  involuntary context switches
+       4995475646634  instructions retired
+       1192241032446  cycles elapsed
+            94044736  peak memory footprint
+timed: load at the start 2.48 3.81 4.52, at the end 6.36 4.63 4.79
+time 16: 1744 leaves, 0 crossings
+      134.25 real      1296.75 user         1.34 sys
+           208355328  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               18041  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+              263734  involuntary context switches
+      18237604750114  instructions retired
+       4410358978146  cycles elapsed
+           145293960  peak memory footprint
+timed: load at the start 2.14 3.59 4.35, at the end 10.50 6.40 5.37
+## The times with Hermite data, 1 and 8 levels
+time 1 h: 1744 leaves, 116454 crossings
+        2.48 real        22.10 user         0.03 sys
+            64520192  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                4477  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                4345  involuntary context switches
+        329138538511  instructions retired
+         77162553197  cycles elapsed
+            44827128  peak memory footprint
+timed: load at the start 1.85 3.83 4.47, at the end 3.06 4.05 4.55
+time 8 h: 1744 leaves, 116454 crossings
+       47.96 real       459.54 user         0.46 sys
+           144818176  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               11611  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               91572  involuntary context switches
+       6607170147533  instructions retired
+       1588337983042  cycles elapsed
+            90636864  peak memory footprint
+timed: load at the start 2.41 3.58 4.31, at the end 7.17 4.68 4.68
+time 1 h: 1744 leaves, 116454 crossings; A's counters: 4834608 shell steps asked, 1110051 taken from the grid
+        3.42 real        31.66 user         0.04 sys
+            67371008  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                4634  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                6323  involuntary context switches
+        517487857832  instructions retired
+        110389109638  cycles elapsed
+            48480736  peak memory footprint
+timed: load at the start 2.17 3.54 4.21, at the end 3.35 3.77 4.29
+time 8 h: 1744 leaves, 116454 crossings; A's counters: 163739116 shell steps asked, 8880408 taken from the grid
+       75.48 real       731.38 user         0.70 sys
+           186073088  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               13768  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+              145736  involuntary context switches
+      12153074200421  instructions retired
+       2524465374579  cycles elapsed
+           127124080  peak memory footprint
+timed: load at the start 2.46 3.44 4.13, at the end 9.29 5.35 4.79
+time 1 h: 1744 leaves, 116454 crossings
+        2.41 real        21.63 user         0.03 sys
+            63537152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                4436  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                4283  involuntary context switches
+        323649930490  instructions retired
+         75469034708  cycles elapsed
+            44745208  peak memory footprint
+timed: load at the start 1.97 3.83 4.26, at the end 2.77 3.96 4.31
+time 8 h: 1744 leaves, 116454 crossings
+       44.44 real       425.03 user         0.42 sys
+           151699456  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               11512  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               85235  involuntary context switches
+       6137548744392  instructions retired
+       1467634989046  cycles elapsed
+            94126656  peak memory footprint
+timed: load at the start 2.43 3.76 4.22, at the end 7.22 4.82 4.58
