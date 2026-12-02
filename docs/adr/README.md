@@ -83,3 +83,4 @@ A record is `Proposed` until the human accepts it.
 | [0050](0050-curves-in-space-are-3d-nurbs-producing-paths.md) | Curves in space are 3D NURBS producing Kind::Path |
 | [0051](0051-a-sweep-follows-a-rotation-minimizing-frame.md) | A sweep follows a rotation-minimizing frame |
 | [0052](0052-a-loft-blends-its-sections-linearly-in-a-sweep-s-frame.md) | A loft blends its sections linearly, in a sweep's frame |
+| [0053](0053-grid-operations-sit-in-a-module-that-knows-no-graph.md) | Grid operations sit in a module of stampino that names nothing outside it, ready to move to brodo |
