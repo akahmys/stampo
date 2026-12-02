@@ -1,7 +1,7 @@
 # ADR-0043: The input boundary is reviewed before each version, and its findings bounded
 
 - **Status**: Accepted
-- **Date**: 2026-11-20
+- **Date**: 2026-11-20, rewritten 2026-12-02
 
 ## Context
 
@@ -59,6 +59,23 @@ stopped past 60 s or 4 GB: the probe runner had timed itself (2026-11-18); its c
   and `Limit::ProfileVertices` though it held every list, it was renamed `list_entries`
   and `ListEntries` (R8d, 2026-11-26), and a test holds a curve's lists and a law's to
   it, which none had.
+- M9's (2026-12-02), of a curve in space, a sweep, a loft and a chamfer: no limit added.
+  The reader holds a path to 256 control points and a section's polygon and a loft's
+  sections to 100 000; a chamfer's band and its nesting are a blend's. Three findings of
+  M9's, the owner deciding that each is fixed in a unit of its own: a chain of 8 chamfers or 16
+  blends of cubes whose faces lie on the lattice refused with `EvalError::NoNormal`
+  (`xtask boundary c2 8`, `b2 16`); a sweep's field searching every span of its path at
+  each point, 0.97 s, 5.69 s and 53.49 s along a helix of 16, 64 and 256 points over 359
+  to 411 leaves (`w1`); and a sweep's or a loft's B-rep within `MAX_POINTS` and
+  `MAX_FACES` taking 234 s and 1.14 GB for a polygon of 10 000 sides swept, 208 s and
+  1.32 GB for two sections of 9000 lofted, where `MAX_POINTS` was set at about 5 µs a
+  scroll's point. The probe had stopped running: `b2 1000`, refused as the graph was
+  built since a blend's redistanced operands count as shells (ADR-0035), left no result;
+  a graph refused so is now a result. It found a fourth, in M4's cases, to be fixed so
+  too: shells nested on a box of 100 at h = 1, 1.23 s for 16 when bounded (2026-11-18),
+  took 1.05, 3.32, 11.33 and 40.12 s for 1, 2, 4 and 8 and past 60 s for 16 since a
+  shell's wall comes from its operand's mesh (ADR-0036, ADR-0045), each level's nearest
+  triangles searched again at every level above it (`s2`, macOS `sample`).
 
 **Errors no input reaches** (the whole review's register, 2026-11-22, the owner approving
 that such an error is kept and named rather than removed): `EvalError::UnsupportedTile`,
@@ -67,9 +84,9 @@ evaluation, its two grids edited alike, a `Sourced` given another SDF reaching i
 test shows; `EvalError::HermiteRefused`, each crossing's fraction a bisection's and its
 normal a unit vector along the edge's change of sign; `BrepError::Kernel` from arris's
 fast check on a solid stampino assembled. Each is a defect's guard, its documentation
-naming what keeps input from it. `EvalError::NoNormal` is reached by no input known and
-not shown unreachable: a defect reached it once (2026-11-12), and a blend's operands tied
-at its radius may (ROADMAP.md).
+naming what keeps input from it. `EvalError::NoNormal`, not among them, is reached since
+M9's review by the chains above, to be fixed (ROADMAP.md); a defect had reached it once
+(2026-11-12).
 
 **Recorded, not prevented:** a graph carries no unit (ADR-0019); a large Lipschitz constant
 makes every region a leaf, within the budget; `ReadLimits` and the reader's program are the

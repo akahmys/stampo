@@ -1,18 +1,18 @@
 //! The input boundary's probe cases (TESTING.md T10, ADR-0024): graphs a reader could
 //! return whose work grows with a size, M4's review's, the curves and laws through points
-//! of M4a's, and the faces' names of M4b's.
+//! of M4a's, the faces' names of M4b's, and M9's chamfers, sweeps and lofts.
 
 use std::f64::consts::PI;
 
 use stampino::{FaceNames, Settings, Unit, evaluate, faces_at, named_mesh};
 use stampino_param::primitives::cuboid;
 use stampino_param::{
-    Blend, BlendOperation, Curve, Graph, Law, LinearPattern, Node, NodeId, Representation, Shell,
-    Transform, Union,
+    Blend, BlendOperation, Chamfer, Curve, Curve3d, Graph, Law, LinearPattern, Loft, Node, NodeId,
+    Profile, Representation, Section, Shell, Sweep, Transform, Union,
 };
 
 /// The cases, each with what it builds from `size`.
-pub const CASES: [(&str, &str); 12] = [
+pub const CASES: [(&str, &str); 18] = [
     ("b1", "two cubes of 10 blended by radius SIZE"),
     ("b2", "a chain of SIZE blends, each joining a cube moved along x"),
     ("b3", "SIZE blends, each of the one before with itself"),
@@ -25,6 +25,12 @@ pub const CASES: [(&str, &str); 12] = [
     ("n1", "a pattern of 1000 cubes under a chain of SIZE transforms: its faces' names"),
     ("n2", "a row of SIZE cubes of 2, 3 apart: its named mesh"),
     ("n3", "a row of SIZE cubes of 2, 3 apart: the face deciding at one point"),
+    ("c1", "two cubes of 10 chamfered by SIZE"),
+    ("c2", "a chain of SIZE chamfers, each joining a cube moved along x"),
+    ("w1", "a square of 1 swept along a helix through SIZE points, at h = 0.25"),
+    ("w2", "a SIZE-gon of radius 1 swept along a bend of 4 points, at h = 0.25"),
+    ("l1", "a loft of SIZE squares of 1 along a bend of 4 points, at h = 0.25"),
+    ("l2", "a loft of two SIZE-gons of radius 1 along a bend of 4 points, at h = 0.25"),
 ];
 
 /// Runs `CASE SIZE [h]`: the line to print, or what was wrong with the arguments.
@@ -38,6 +44,9 @@ pub fn run(args: &[String]) -> Result<String, String> {
         [h] if h == "h" => true,
         _ => return Err(format!("after SIZE only `h`, not {rest:?}")),
     };
+    if !CASES.iter().any(|(name, _)| name == case) {
+        return Err(format!("no case {case}; one of {}", names()));
+    }
     match case.as_str() {
         "t1" => return Ok(curve(size)),
         "t2" => return Ok(law(size)),
@@ -47,7 +56,11 @@ pub fn run(args: &[String]) -> Result<String, String> {
         _ => {}
     }
     let mut graph = Graph::new(Unit::Millimetre);
-    let (root, voxel) = shape(&mut graph, case, size).map_err(|e| e.to_string())?;
+    // A graph its own checks refuse, a chain past the shells' nesting, is a result too.
+    let (root, voxel) = match shape(&mut graph, case, size) {
+        Ok(built) => built,
+        Err(error) => return Ok(format!("RESULT refused: {error}")),
+    };
     let mut settings = Settings::new(voxel, Settings::DEFAULT_BAND).map_err(|e| e.to_string())?;
     if hermite {
         settings =
@@ -108,9 +121,68 @@ fn shape(
             let row = g.add(Node::LinearPattern(LinearPattern::new(c, [3.0, 0.0, 0.0], wide)))?;
             return Ok((g.add(Node::Shell(Shell::new(row, 0.5)))?, 0.25));
         }
+        "c1" | "c2" => chamfered(g, case, size)?,
+        "w1" | "w2" | "l1" | "l2" => return Ok((swept(g, case, size)?, 0.25)),
         _ => return Err(format!("no case {case}; one of {}", names()).into()),
     };
     Ok((root, 1.0))
+}
+
+/// A chamfer's case: `c1` two cubes of 10 chamfered by `size`, `c2` a chain of `size`
+/// chamfers by 0.5, each joining a cube of 2 moved along x.
+fn chamfered(g: &mut Graph, case: &str, size: u32) -> Result<NodeId, Box<dyn std::error::Error>> {
+    let chamfer = |a, b, c| Node::Chamfer(Chamfer::new(BlendOperation::Union, a, b, c));
+    if case == "c1" {
+        let a = cuboid(g, [10.0, 10.0, 10.0])?;
+        let b = moved(g, a, 5.0, 5.0)?;
+        return Ok(g.add(chamfer(a, b, f64::from(size)))?);
+    }
+    let c = cuboid(g, [2.0, 2.0, 2.0])?;
+    let mut x = c;
+    for i in 1..=size {
+        let next = moved(g, c, f64::from(i) * 1.5, 0.0)?;
+        x = g.add(chamfer(x, next, 0.5))?;
+    }
+    Ok(x)
+}
+
+/// A regular `n`-gon of radius `r` about the origin, anticlockwise.
+fn gon(n: u32, r: f64) -> Vec<[f64; 2]> {
+    (0..n)
+        .map(|k| f64::from(k) * 2.0 * PI / f64::from(n))
+        .map(|a| [r * a.cos(), r * a.sin()])
+        .collect()
+}
+
+/// A sweep's or a loft's case: `w1` along a helix of radius 5 rising 10 over three turns
+/// through `size` points, the others along a bend of 4 points.
+fn swept(g: &mut Graph, case: &str, size: u32) -> Result<NodeId, Box<dyn std::error::Error>> {
+    let path = if case == "w1" {
+        let n = size.max(2);
+        let at = |k: u32| f64::from(k) / f64::from(n - 1);
+        let helix = (0..n).map(|k| {
+            let t = 6.0 * PI * at(k);
+            [5.0 * t.cos(), 5.0 * t.sin(), 10.0 * at(k)]
+        });
+        Curve3d::polyline(helix.collect())
+    } else {
+        Curve3d::polyline(vec![[0.0, 0.0, 0.0], [0.0, 0.0, 4.0], [3.0, 0.0, 7.0], [7.0, 0.0, 8.0]])
+    };
+    let path = g.add(Node::Curve3d(path))?;
+    let square = || Profile::Polygon(gon(4, 1.0));
+    Ok(match case {
+        "w1" => g.add(Node::Sweep(Sweep::new(square(), path, 2.0)))?,
+        "w2" => g.add(Node::Sweep(Sweep::new(Profile::Polygon(gon(size, 1.0)), path, 2.0)))?,
+        "l1" => {
+            let n = size.max(2);
+            let sections = (0..n).map(|k| Section::new(f64::from(k) / f64::from(n - 1), square()));
+            g.add(Node::Loft(Loft::new(path, sections.collect(), 2.0)))?
+        }
+        _ => {
+            let sections = [0.0, 1.0].map(|at| Section::new(at, Profile::Polygon(gon(size, 1.0))));
+            g.add(Node::Loft(Loft::new(path, sections.to_vec(), 2.0)))?
+        }
+    })
 }
 
 fn moved(g: &mut Graph, id: NodeId, x: f64, y: f64) -> Result<NodeId, stampino_param::GraphError> {
