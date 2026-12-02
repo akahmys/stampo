@@ -23,7 +23,11 @@ graph read, evaluated, written as a B-rep or STL, M2's review having first taken
 reading alone (2026-10-31). The audit fails when stampino's normal build reaches `png`, so
 brodo's default output stays out (2026-10-24). A review's times are `timed.py`'s, each run
 stopped past 60 s or 4 GB: the probe runner had timed itself (2026-11-18); its cases are
-`xtask boundary`, run by `boundary.py` at the gate's version stage (ADR-0039).
+`xtask boundary`, run by `boundary.py` at the gate's version stage (ADR-0039). A finding
+whose fix is not known is recorded as an open question (ROADMAP.md §3), answered by a spike
+and an ADR, not as a fix to come (the owner, 2026-12-03, at the retrospective): M9's review
+recorded its fourth finding, nested shells' time, as to be fixed in a unit of its own, and
+Q36 then found no way that kept the bits, the time accepted instead.
 
 **The limits the reviews decided**, each still in the code:
 
