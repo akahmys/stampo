@@ -68,7 +68,10 @@ pub(crate) fn counts(graph: &Graph, node: NodeId) -> Result<Counts, BrepError> {
                 counts.faces = counts.faces.saturating_add(crate::faces(graph, id)?.max(1));
                 counts.points = counts.points.saturating_add(crate::points(graph, id)?);
             }
-            Role::Joined(Joined::Blend(_)) | Role::Placed(_) | Role::Meshed(_) | Role::Other(_) => {
+            Role::Joined(Joined::Blend(_) | Joined::Chamfer(_))
+            | Role::Placed(_)
+            | Role::Meshed(_)
+            | Role::Other(_) => {
                 return Err(BrepError::Unsupported { node });
             }
         }

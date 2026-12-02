@@ -42,6 +42,8 @@
 "\"Difference\""
 "\"Intersection\""
 ",\"radius\":"
+"{\"Chamfer\":{\"operation\":"
+",\"distances\":["
 "{\"Shell\":{\"operand\":"
 "{\"Offset\":{\"operand\":"
 "{\"Opening\":{\"operand\":"

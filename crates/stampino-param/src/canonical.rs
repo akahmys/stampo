@@ -18,9 +18,9 @@ use crate::error::{GraphError, Limit};
 use crate::graph::{Graph, NodeId};
 use crate::law::Law;
 use crate::node::{
-    Blend, BlendOperation, CircularPattern, Closing, Cylinder, Difference, Extrusion, Intersection,
-    LinearPattern, Loft, MeridionalMap, Node, Offset, OnMap, Opening, Profile, Revolution, Ruled,
-    Scroll, Section, Shell, Sweep, Thickening, Tpms, TpmsKind, Transform, Union,
+    Blend, BlendOperation, Chamfer, CircularPattern, Closing, Cylinder, Difference, Extrusion,
+    Intersection, LinearPattern, Loft, MeridionalMap, Node, Offset, OnMap, Opening, Profile,
+    Revolution, Ruled, Scroll, Section, Shell, Sweep, Thickening, Tpms, TpmsKind, Transform, Union,
 };
 use crate::scalar::{Formula, Parameter, Value};
 use crate::template::Composite;
@@ -179,6 +179,7 @@ fn within(document: &Document, limits: &ReadLimits) -> Result<(), GraphError> {
             | Entry::Transform { .. }
             | Entry::Tpms { .. }
             | Entry::Blend { .. }
+            | Entry::Chamfer { .. }
             | Entry::Shell { .. }
             | Entry::Offset { .. }
             | Entry::Opening { .. }
@@ -330,6 +331,12 @@ fn blend(operation: BlendOperationEntry, [a, b]: [u32; 2], radius: ValueEntry) -
     Node::Blend(Blend::new(operation.read(), a, b, value(radius)))
 }
 
+/// A chamfer as written.
+fn chamfer(operation: BlendOperationEntry, [a, b]: [u32; 2], [c1, c2]: [ValueEntry; 2]) -> Node {
+    let operands = [NodeId::from_index(a), NodeId::from_index(b)];
+    Node::Chamfer(Chamfer::asymmetric(operation.read(), operands, [value(c1), value(c2)]))
+}
+
 /// A sweep as written: written as a struct variant of [`Entry`] is, `{"Sweep":{…}}`.
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -428,6 +435,7 @@ fn node(entry: Entry, id: NodeId) -> Result<Node, GraphError> {
         }
         Entry::Tpms { kind, body, period, thickness } => tpms_node(kind, body, period, thickness),
         Entry::Blend { operation, operands: [a, b], radius } => blend(operation, [a, b], radius),
+        Entry::Chamfer { operation, operands, distances: c } => chamfer(operation, operands, c),
         Entry::Shell { operand, thickness } => shell(operand, thickness),
         Entry::Offset { operand, distance } => offset_node(operand, distance),
         Entry::Opening { operand, radius } => opening_node(operand, radius),
@@ -438,9 +446,7 @@ fn node(entry: Entry, id: NodeId) -> Result<Node, GraphError> {
             transform(operand, scale, mirror, (axis, angle), translation)
         }
         Entry::Curve { degree, knots, points, weights } => curve(degree, knots, points, weights),
-        Entry::Curve3d { degree, knots, points, weights } => {
-            curve3d(degree, knots, points, weights)
-        }
+        Entry::Curve3d { degree: d, knots: k, points: p, weights: w } => curve3d(d, k, p, w),
         Entry::MeridionalMap { meridian } => Node::MeridionalMap(MeridionalMap::new(at(meridian))),
         Entry::Thickening { surface, law, lipschitz } => thickening_node(surface, law, lipschitz),
         Entry::Ruled { from, to } => Node::Ruled(Ruled::new(at(from), at(to))),
@@ -589,6 +595,11 @@ enum Entry {
         operation: BlendOperationEntry,
         operands: [u32; 2],
         radius: ValueEntry,
+    },
+    Chamfer {
+        operation: BlendOperationEntry,
+        operands: [u32; 2],
+        distances: [ValueEntry; 2],
     },
     Shell {
         operand: u32,
@@ -820,6 +831,15 @@ impl Numbering<'_> {
         })
     }
 
+    fn chamfer(&self, c: &Chamfer) -> Result<Entry, GraphError> {
+        let [c1, c2] = c.distances();
+        Ok(Entry::Chamfer {
+            operation: BlendOperationEntry::of(c.operation()),
+            operands: self.pair(c.operands())?,
+            distances: [self.value(c1)?, self.value(c2)?],
+        })
+    }
+
     fn tpms(&self, t: &Tpms) -> Result<Entry, GraphError> {
         Ok(Entry::Tpms {
             kind: TpmsKindEntry::of(t.kind()),
@@ -949,6 +969,7 @@ fn entry(node: &Node, number: &BTreeMap<NodeId, u32>) -> Result<Entry, GraphErro
         Node::Intersection(i) => Entry::Intersection { operands: n.pair(i.operands())? },
         Node::Transform(t) => n.transform(t)?,
         Node::Blend(b) => n.blend(b)?,
+        Node::Chamfer(c) => n.chamfer(c)?,
         Node::Shell(s) => n.shell(s)?,
         Node::Offset(o) => n.offset(o)?,
         Node::Opening(o) => n.opening(o)?,

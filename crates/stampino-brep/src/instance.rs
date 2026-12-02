@@ -133,7 +133,9 @@ pub(crate) fn instances(
                 let operand = pattern.operand();
                 patterns.push(Copies { pattern: id, bits, row, operand, count, next: 0 });
             }
-            Role::Joined(Joined::Blend(_)) | Role::Meshed(_) | Role::Other(_) => {
+            Role::Joined(Joined::Blend(_) | Joined::Chamfer(_))
+            | Role::Meshed(_)
+            | Role::Other(_) => {
                 return Err(BrepError::Unsupported { node: id });
             }
         }

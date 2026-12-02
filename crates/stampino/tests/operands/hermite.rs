@@ -9,8 +9,8 @@ use brodo::hermite::Hermite;
 use brodo::tree::Axis;
 use stampino::{Settings, evaluate};
 use stampino_param::{
-    Blend, BlendOperation, CircularPattern, Difference, Graph, Intersection, LinearPattern, Node,
-    NodeId, Tpms, TpmsKind, Transform, Union,
+    Blend, BlendOperation, Chamfer, CircularPattern, Difference, Graph, Intersection,
+    LinearPattern, Node, NodeId, Tpms, TpmsKind, Transform, Union,
 };
 
 use super::sheet_alone;
@@ -28,11 +28,11 @@ pub const NORMAL: f64 = 1e-7;
 /// The fewest crossings each candidate must match: 35 at least when planned.
 pub const MATCHED: usize = 30;
 /// The largest share of a node's crossings no candidate's fraction matches, a blend's
-/// fillet's or a seam's: 11 % at most when planned.
+/// fillet's, a chamfer's bevel's or a seam's: 11 % at most when planned.
 pub const UNMATCHED: f64 = 0.2;
 
 /// A crossing's edge, its lower end and its axis, and its fraction, normal and whether it
-/// belongs to a blend's fillet.
+/// belongs to a blend's fillet or a chamfer's bevel.
 pub type Crossings = BTreeMap<([i32; 3], usize), (f64, [f64; 3], bool)>;
 
 /// Every crossing of `set`, by its edge.
@@ -46,7 +46,7 @@ pub fn crossings(set: &Hermite) -> Result<Crossings, BoxError> {
                     let fillet = usize::try_from(c.group)
                         .ok()
                         .and_then(|i| set.group_names().get(i))
-                        .is_some_and(|name| name.ends_with(":fillet"));
+                        .is_some_and(|name| name.ends_with(":fillet") || name.ends_with(":bevel"));
                     out.insert((v, axis), (f64::from(c.fraction), c.normal.map(f64::from), fillet));
                 }
             }
@@ -115,8 +115,8 @@ pub fn voxels(length: f64) -> i32 {
     (length / H).round() as i32
 }
 
-/// A union, an intersection, a difference and a blend by 0.5 of `a` and `b`, each against
-/// the operands alone.
+/// A union, an intersection, a difference, a blend by 0.5 and a chamfer by 0.5 of `a` and
+/// `b`, each against the operands alone.
 pub fn booleans(graph: &mut Graph, kind: &str, a: NodeId, b: NodeId) -> Result<(), BoxError> {
     let (ha, hb) = (hermite(graph, a)?, hermite(graph, b)?);
     let z = [0; 3];
@@ -125,6 +125,7 @@ pub fn booleans(graph: &mut Graph, kind: &str, a: NodeId, b: NodeId) -> Result<(
         ("intersection", Node::Intersection(Intersection::new(a, b)), false),
         ("difference", Node::Difference(Difference::new(a, b)), true),
         ("blend", Node::Blend(Blend::new(BlendOperation::Union, a, b, 0.5)), false),
+        ("chamfer", Node::Chamfer(Chamfer::new(BlendOperation::Union, a, b, 0.5)), false),
     ];
     for (name, node, negated) in nodes {
         let root = graph.add(node)?;

@@ -5,9 +5,9 @@
 use stampino_param::Unit;
 
 use stampino_param::{
-    Blend, BlendOperation, CircularPattern, Closing, Curve, Cylinder, Extrusion, Graph, GraphError,
-    Law, LinearPattern, Node, NodeId, Offset, Opening, Parameter, Profile, Requirement, Scroll,
-    Shell, Tpms, TpmsKind, Transform,
+    Blend, BlendOperation, Chamfer, CircularPattern, Closing, Curve, Cylinder, Extrusion, Graph,
+    GraphError, Law, LinearPattern, Node, NodeId, Offset, Opening, Parameter, Profile, Requirement,
+    Scroll, Shell, Tpms, TpmsKind, Transform,
 };
 
 /// The node a case adds, given a solid, a constant law and the value tried.
@@ -24,6 +24,10 @@ fn scroll(law: NodeId, [centre_z, from, to, lipschitz]: [f64; 4]) -> Node {
 
 fn turned(s: NodeId, axis: [f64; 3], angle: f64) -> Node {
     Node::Transform(Transform::new(s).turned(axis, angle))
+}
+
+fn chamfer(s: NodeId, distances: [f64; 2]) -> Node {
+    Node::Chamfer(Chamfer::asymmetric(BlendOperation::Union, [s, s], distances))
 }
 
 /// Each parameter a single number of a node, by its name, and the node holding the value.
@@ -45,6 +49,8 @@ fn cases() -> Vec<(&'static str, Build)> {
         ("radius", |s, _, v| Node::Opening(Opening::new(s, v))),
         ("radius", |s, _, v| Node::Closing(Closing::new(s, v))),
         ("radius", |s, _, v| Node::Blend(Blend::new(BlendOperation::Union, s, s, v))),
+        ("c1", |s, _, v| chamfer(s, [v, 1.0])),
+        ("c2", |s, _, v| chamfer(s, [1.0, v])),
         ("count", |s, _, v| Node::CircularPattern(CircularPattern::of(s, v))),
         ("step", |s, _, v| Node::LinearPattern(LinearPattern::new(s, [1.0, v, 0.0], 2.0))),
         ("count", |s, _, v| Node::LinearPattern(LinearPattern::new(s, [1.0, 0.0, 0.0], v))),

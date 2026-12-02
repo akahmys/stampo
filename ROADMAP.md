@@ -9,10 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: ADR-0054 — Q35 (`spikes/q35-chamfer`) answered: a chamfer's `c` is its edge's
-  distance from the other face, `Node::Chamfer` a node of its own with `c1` and `c2`, its
-  field min(a, b, β) along a blend's paths (2026-12-02). Next: M9's chamfer built to
-  ADR-0054, its plan approved first.
+- **Done**: M9 Unit 5a — a chamfer's SDF and Hermite data (`Node::Chamfer`, ADR-0054):
+  the bevel's join in the grid and the pointwise field, its band by its reach, its
+  crossings in `chamfer<node>:bevel`; its sources' test in a binary of its own,
+  `operand_sources` past 80 s of CPU with it (2026-12-02). Next: Unit 5b, the M9
+  acceptance's bevel edges kept by `dual_contouring`, its plan approved first; then the
+  retrospective, five units since the last.
 - **Next**, set by the owner (2026-11-30, reordered by general shape-kernel priority):
   M5's core measurements first (B-rep mass properties and surface area, closed voids, wall
   thickness field, and M5's second half on `Offset`/`Opening`/`Closing`/`Shell`), then M7
@@ -155,7 +157,7 @@ History is in git.
     data's in Q29b's bed at `HEAD` (2026-11-28). `tests/ties.rs` holds neither `m3` nor
     `row`, whose step 0.3 is no dyadic rational, their references needing exact arithmetic.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 

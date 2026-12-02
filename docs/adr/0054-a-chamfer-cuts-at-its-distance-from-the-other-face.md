@@ -61,3 +61,13 @@ length along a face, is not offered: it needs the operands' gradients where the 
 and the pointwise field take values alone, and moved past 10⁻⁴ where they are found on a
 grid. Not measured by Q35: asymmetric distances, angles but 60°, 90° and 120° on planes,
 nested chamfers, a chamfer of a blend, and the time a chamfer costs against a blend's.
+
+## Done so far
+
+- `Node::Chamfer` (`Chamfer::new`, `Chamfer::asymmetric`, `Joined::Chamfer`), its checks,
+  canonical serialization and `read_graph` seed and dictionary; in `stampino` the grid
+  join's `Join::Bevel`, its band by `Join::reach`, the pointwise field and Hermite data's
+  `chamfer<node>:bevel`, the blend's and the chamfer's operands redistanced by one test,
+  `Joined::smooth`; `tests/chamfer.rs`, against the reference on Q35's four fixtures, two
+  with distances apart and one wider than the band: every leaf voxel within `5.96e-8`,
+  fractions within `5.94e-8`, normals within `1.31e-7` rad (2026-12-02).

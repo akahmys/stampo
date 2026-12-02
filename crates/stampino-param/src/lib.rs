@@ -26,10 +26,10 @@ pub use graph::{Graph, NodeId};
 pub use interpolate::{Interpolation, MAX_POINTS};
 pub use law::Law;
 pub use node::{
-    Blend, BlendOperation, CircularPattern, Closing, Cylinder, Difference, Extrusion, Intersection,
-    Kind, LinearPattern, Loft, MIN_LOFT_SECTIONS, MIN_PROFILE_VERTICES, MeridionalMap, Node,
-    Offset, OnMap, Opening, Profile, Revolution, Ruled, SEAM_ANGLE, Scroll, Section, Shell, Sweep,
-    Thickening, Tpms, TpmsKind, Transform, Union,
+    Blend, BlendOperation, Chamfer, CircularPattern, Closing, Cylinder, Difference, Extrusion,
+    Intersection, Kind, LinearPattern, Loft, MIN_LOFT_SECTIONS, MIN_PROFILE_VERTICES,
+    MeridionalMap, Node, Offset, OnMap, Opening, Profile, Revolution, Ruled, SEAM_ANGLE, Scroll,
+    Section, Shell, Sweep, Thickening, Tpms, TpmsKind, Transform, Union,
 };
 pub use represent::{Brepable, Representation, SdfOnly};
 pub use role::{Joined, Meshed, Placed, Role, Shape};

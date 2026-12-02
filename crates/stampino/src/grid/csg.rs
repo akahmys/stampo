@@ -1,5 +1,6 @@
-//! Booleans of grids (ARCHITECTURE.md §5.1), union, difference and intersection, hard or
-//! blended by a rolling ball (ADR-0035): the first operand is consumed and the other's
+//! Booleans of grids (ARCHITECTURE.md §5.1), union, difference and intersection, hard,
+//! blended by a rolling ball (ADR-0035) or chamfered by a bevel (ADR-0054): the first
+//! operand is consumed and the other's
 //! leaves and tiles are joined into it, value by value; its sources, when kept, follow the
 //! operand chosen (§5.2).
 //!
@@ -7,7 +8,7 @@
 //! is the smaller where the other is at least the radius away, and its difference and
 //! intersection never below the larger, so that with its operands evaluated at a band at
 //! least the radius wide (`band::widened`) every region the hard Boolean leaves to the
-//! background or a tile is so in the blend too.
+//! background or a tile is so in the blend too; a chamfer's alike, its band [`Join::reach`].
 
 use brodo::grid::Grid;
 use brodo::topology::{Location, Topology};
@@ -27,8 +28,33 @@ pub(crate) enum Boolean {
     Difference,
     /// The larger value: `a`'s where both are equal, the earlier operand's.
     Intersection,
-    /// The operation blended by the rolling ball of the radius, in world units.
-    Blend(Hard, f64),
+    /// The operation joined, near where its operands meet, by the join's own term, in
+    /// world units.
+    Blend(Hard, Join),
+}
+
+/// How a blend or a chamfer joins its operands near where they meet: its own term, which
+/// takes the hard Boolean's place there.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) enum Join {
+    /// The rolling ball of the radius (ADR-0035).
+    Round(f64),
+    /// The bevel at `c1` from the second's face on the first's and `c2` from the first's
+    /// on the second's (ADR-0054).
+    Bevel(f64, f64),
+}
+
+impl Join {
+    /// How far from its surface an operand's value is needed: where both of the union's
+    /// operands are past it, its own term is neither's value. The round's radius; the
+    /// bevel's c1·c2 / (c1 + c2 − √(c1² + c2²)), (1 + 1/√2)·c when symmetric, where the
+    /// bevel's term meets the smaller operand's along the diagonal of the two.
+    pub(crate) fn reach(self) -> f64 {
+        match self {
+            Self::Round(r) => r,
+            Self::Bevel(c1, c2) => c1 * c2 / (c1 + c2 - c1.hypot(c2)),
+        }
+    }
 }
 
 /// A hard Boolean: how a blend joins away from its rolling ball, and the topology it makes;
@@ -73,9 +99,9 @@ impl Boolean {
             Self::Union => v.min(w),
             Self::Difference => v.max(-w),
             Self::Intersection => v.max(w),
-            Self::Blend(operation, r) => {
+            Self::Blend(operation, join) => {
                 let (a, b) = (f64::from(v), f64::from(w));
-                to_f32(blended(operation, a, b, r)).clamp(-band, band)
+                to_f32(blended(operation, a, b, join)).clamp(-band, band)
             }
         }
     }
@@ -86,27 +112,44 @@ impl Boolean {
     }
 }
 
-/// `a` and `b` joined by `operation` blended by the rolling ball of `r`: the union's round
-/// join, the difference's and the intersection's of negated values. The grids take it in
-/// `f64`, the pointwise field in its scalar, a dual number's gradient through it (ADR-0035).
-pub(crate) fn blended<T: Scalar>(operation: Hard, a: T, b: T, r: f64) -> T {
+/// `a` and `b` joined by `operation` and `join`: the union's join, the difference's and the
+/// intersection's of negated values. The grids take it in `f64`, the pointwise field in its
+/// scalar, a dual number's gradient through it (ADR-0035, ADR-0054).
+pub(crate) fn blended<T: Scalar>(operation: Hard, a: T, b: T, join: Join) -> T {
+    let union = |a: T, b: T| match join {
+        Join::Round(r) => round(a, b, r),
+        Join::Bevel(c1, c2) => a.smaller(b).smaller(bevel(a, b, c1, c2)),
+    };
     match operation {
-        Hard::Union => round(a, b, r),
-        Hard::Difference => -round(-a, b, r),
-        Hard::Intersection => -round(-a, -b, r),
+        Hard::Union => union(a, b),
+        Hard::Difference => -union(-a, b),
+        Hard::Intersection => -union(-a, -b),
     }
 }
 
-/// Whether the rolling ball decides a blend of `a` and `b`: both of the round union's
-/// operands within `r`, where it is neither's value.
-pub(crate) fn rounded<T: Scalar>(operation: Hard, a: T, b: T, r: f64) -> bool {
+/// Whether the join's own term decides a join of `a` and `b`, where it is neither's value:
+/// the rolling ball's with both of the union's operands within `r`, the bevel's below both.
+pub(crate) fn rounded<T: Scalar>(operation: Hard, a: T, b: T, join: Join) -> bool {
     let (x, y) = match operation {
         Hard::Union => (a, b),
         Hard::Difference => (-a, b),
         Hard::Intersection => (-a, -b),
     };
-    let r = T::from_f64(r);
-    x < r && y < r
+    match join {
+        Join::Round(r) => {
+            let r = T::from_f64(r);
+            x < r && y < r
+        }
+        Join::Bevel(c1, c2) => bevel(x, y, c1, c2) < x.smaller(y),
+    }
+}
+
+/// The bevel's term of the union of distances `a` and `b`, (c1·a + c2·b − c1·c2) /
+/// √(c1² + c2²): zero at (a, b) = (0, c1) and (c2, 0), the distance to the bevel's plane
+/// where the faces meet at right angles (ADR-0054).
+fn bevel<T: Scalar>(a: T, b: T, c1: f64, c2: f64) -> T {
+    let scale = c1.hypot(c2).recip();
+    T::from_f64(c1 * scale) * a + T::from_f64(c2 * scale) * b - T::from_f64(c1 * c2 * scale)
 }
 
 /// The round union of distances `a` and `b` by radius `r`: the smaller where either is at

@@ -165,6 +165,7 @@ pub(crate) fn parts(
             i.operands().map(|operand| (operand, place)).to_vec()
         }
         Role::Joined(Joined::Blend(b)) => b.operands().map(|operand| (operand, place)).to_vec(),
+        Role::Joined(Joined::Chamfer(c)) => c.operands().map(|operand| (operand, place)).to_vec(),
         Role::Meshed(Meshed::Shell(s)) => vec![(s.operand(), place)],
         Role::Meshed(Meshed::Offset(o)) => vec![(o.operand(), place)],
         Role::Meshed(Meshed::Opening(o)) => vec![(o.operand(), place)],

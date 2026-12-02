@@ -1,8 +1,10 @@
 //! What a node does in making a solid (ARCHITECTURE.md §4.1): the one `match` over every
 //! node kind that the walks of a graph's solids take their cases from (ADR-0012).
 
+use crate::graph::NodeId;
+use crate::node::BlendOperation;
 use crate::node::{
-    Blend, CircularPattern, Closing, Cylinder, Difference, Extrusion, Intersection, Kind,
+    Blend, Chamfer, CircularPattern, Closing, Cylinder, Difference, Extrusion, Intersection, Kind,
     LinearPattern, Loft, Node, Offset, Opening, Revolution, Scroll, Shell, Sweep, Thickening, Tpms,
     Transform, Union,
 };
@@ -66,6 +68,21 @@ pub enum Joined<'n> {
     Intersection(&'n Intersection),
     /// The two blended.
     Blend(&'n Blend),
+    /// The two chamfered.
+    Chamfer(&'n Chamfer),
+}
+
+impl Joined<'_> {
+    /// A blend's or a chamfer's operation and operands: the joins whose operands are
+    /// redistanced where they are no exact distance (ADR-0035, ADR-0054); none for another.
+    #[must_use]
+    pub const fn smooth(&self) -> Option<(BlendOperation, [NodeId; 2])> {
+        match self {
+            Self::Blend(b) => Some((b.operation(), b.operands())),
+            Self::Chamfer(c) => Some((c.operation(), c.operands())),
+            Self::Difference(_) | Self::Intersection(_) => None,
+        }
+    }
 }
 
 /// A node made from its operand's grid and mesh.
@@ -103,6 +120,7 @@ impl Node {
             Self::Difference(d) => Role::Joined(Joined::Difference(d)),
             Self::Intersection(i) => Role::Joined(Joined::Intersection(i)),
             Self::Blend(b) => Role::Joined(Joined::Blend(b)),
+            Self::Chamfer(c) => Role::Joined(Joined::Chamfer(c)),
             Self::Tpms(t) => Role::Meshed(Meshed::Tpms(t)),
             Self::Shell(s) => Role::Meshed(Meshed::Shell(s)),
             Self::Offset(o) => Role::Meshed(Meshed::Offset(o)),

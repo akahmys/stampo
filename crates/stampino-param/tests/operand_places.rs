@@ -7,10 +7,10 @@
 use std::error::Error;
 
 use stampino_param::{
-    Blend, BlendOperation, CircularPattern, Closing, Composite, Curve, Cylinder, Difference,
-    Extrusion, Formula, Graph, GraphError, Intersection, Kind, Law, LinearPattern, MeridionalMap,
-    Node, NodeId, Offset, OnMap, Opening, Parameter, Profile, Revolution, Ruled, Scroll, Shell,
-    Thickening, Tpms, TpmsKind, Transform, Union, Unit,
+    Blend, BlendOperation, Chamfer, CircularPattern, Closing, Composite, Curve, Cylinder,
+    Difference, Extrusion, Formula, Graph, GraphError, Intersection, Kind, Law, LinearPattern,
+    MeridionalMap, Node, NodeId, Offset, OnMap, Opening, Parameter, Profile, Revolution, Ruled,
+    Scroll, Shell, Thickening, Tpms, TpmsKind, Transform, Union, Unit,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -93,6 +93,9 @@ fn later_places() -> Vec<Place> {
         ("blend", vec![D, D, S], |i| {
             Node::Blend(Blend::new(BlendOperation::Union, i[0], i[1], i[2]))
         }),
+        ("chamfer", vec![D, D, S, S], |i| {
+            Node::Chamfer(Chamfer::asymmetric(BlendOperation::Union, [i[0], i[1]], [i[2], i[3]]))
+        }),
         ("shell", vec![D, S], |i| Node::Shell(Shell::new(i[0], i[1]))),
         ("offset", vec![D, S], |i| Node::Offset(Offset::new(i[0], i[1]))),
         ("opening", vec![D, S], |i| Node::Opening(Opening::new(i[0], i[1]))),
@@ -166,6 +169,6 @@ fn every_operand_place_takes_its_kind() -> Result<(), BoxError> {
             checked += 1;
         }
     }
-    assert_eq!(checked, 74, "the places checked");
+    assert_eq!(checked, 78, "the places checked");
     Ok(())
 }

@@ -17,11 +17,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use stampino_param::{Blend, Graph, GraphError, Joined, Meshed, NodeId, Placed, Role};
+use stampino_param::{Graph, GraphError, Joined, Meshed, NodeId, Placed, Role};
 
 use crate::bounds::shape_bounds;
 use crate::error::EvalError;
-use crate::grid::csg::{self, Hard};
+use crate::grid::csg::{self, Hard, Join};
 use crate::grid::offset::Shifted;
 use crate::grid::shell::Hollow;
 use crate::reach::{Held, Kind, Reaches, Walk};
@@ -42,9 +42,9 @@ enum Step<'g> {
     /// The larger of the two: an intersection's operands, in their order, or a TPMS's body
     /// and its sheet, as `csg::join`'s difference takes the sheet's negation out of the body.
     Larger([usize; 2]),
-    /// The two blended by an operation and the rolling ball of a radius, in world units, and
-    /// the blend's path from the root (ADR-0035).
-    Blend(Hard, f64, [usize; 2], String),
+    /// The two joined by an operation and a blend's rolling ball or a chamfer's bevel, in
+    /// world units, and the node's path from the root (ADR-0035, ADR-0054).
+    Blend(Hard, Join, [usize; 2], String),
     /// A shell of the solid at its place: its wall from the solid's Hermite-QEF surface,
     /// and the shell's path from the root (ADR-0036, ADR-0045).
     Shell(usize, Arc<Hollow>, String),
@@ -71,18 +71,28 @@ fn two(id: NodeId, parts: &[usize]) -> Result<[usize; 2], EvalError> {
     Ok([a, b])
 }
 
-/// The step of `blend`, the node `id`, of its two parts, its radius scaled by its
-/// placement's `scale`, and its `path`.
+/// The step of a blend or a chamfer, the node `id`, of its two parts, its lengths scaled by
+/// its placement's `scale`, and its `path`.
 fn blended<'g>(
     graph: &Graph,
-    (id, blend): (NodeId, &Blend),
+    (id, joined): (NodeId, Joined<'_>),
     parts: &[usize],
     scale: f64,
     path: String,
 ) -> Result<Step<'g>, EvalError> {
     let pair = two(id, parts)?;
-    let r = scale * graph.number(blend.radius())?;
-    Ok(Step::Blend(crate::hard(blend.operation()), r, pair, path))
+    let (operation, join) =
+        crate::smooth(graph, joined, scale)?.ok_or(GraphError::UnknownNode(id))?;
+    Ok(Step::Blend(operation, join, pair, path))
+}
+
+/// The kind and the face a join's own term is named by: a blend's fillet, a chamfer's bevel
+/// (ADR-0035, ADR-0054).
+pub(crate) const fn join_face(join: Join) -> (&'static str, &'static str) {
+    match join {
+        Join::Round(_) => ("blend", "fillet"),
+        Join::Bevel(..) => ("chamfer", "bevel"),
+    }
 }
 
 /// The field of a graph's root, ready to evaluate at any point.
@@ -112,7 +122,7 @@ pub(crate) struct Decider<'p, 'g> {
     pub(crate) path: &'p str,
 }
 
-/// How a blend fillet's normal is obtained (ADR-0035, Q31).
+/// How a blend's fillet's or a chamfer's bevel's normal is obtained (ADR-0035, Q31).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum FilletGradient {
     /// Both operands are exact-distance primitives: use the rolling ball's analytic gradient.
@@ -125,8 +135,9 @@ pub(crate) enum FilletGradient {
 pub(crate) enum Decided<'p, 'g> {
     /// A shape's face: its field, and where it is placed.
     Shape(&'p ShapeField<'g>, Placement),
-    /// A blend's rolling ball, both its operands within the radius (ADR-0035).
-    Fillet(FilletGradient),
+    /// A blend's rolling ball, both its operands within the radius, or a chamfer's bevel,
+    /// below both (ADR-0035, ADR-0054); its join.
+    Fillet(FilletGradient, Join),
     /// A shell's inner surface: its solid's surface as meshed, and its solid's place
     /// (ADR-0036).
     Inner(&'p Hollow, usize),
@@ -181,7 +192,7 @@ impl<'g> Pointwise<'g> {
                 }
                 Role::Joined(Joined::Difference(_)) => Step::Difference(two(id, &joined)?),
                 Role::Joined(Joined::Intersection(_)) => Step::Larger(two(id, &joined)?),
-                Role::Joined(Joined::Blend(b)) => {
+                Role::Joined(smooth @ (Joined::Blend(_) | Joined::Chamfer(_))) => {
                     let mut pair = two(id, &joined)?;
                     if let Some(Kept::BlendOperands(ops)) = sheets.get(&(id, place)) {
                         for (slot, shifted) in ops.iter().enumerate() {
@@ -195,7 +206,7 @@ impl<'g> Pointwise<'g> {
                             }
                         }
                     }
-                    blended(graph, (id, b), &pair, placement.scale(), path)?
+                    blended(graph, (id, smooth), &pair, placement.scale(), path)?
                 }
                 Role::Shape(shape) => {
                     Step::Shape(shape_field(graph, shape)?, Box::new(placement), path)
@@ -248,8 +259,8 @@ impl<'g> Pointwise<'g> {
             let d = value_at(field, placement, p)?;
             Ok(<f32 as Scalar>::from_f64(d.clamp(-wide, wide)))
         };
-        let blend = |operation, a: f32, b: f32, r| {
-            let joined = csg::blended(operation, f64::from(a), f64::from(b), r);
+        let blend = |operation, a: f32, b: f32, join| {
+            let joined = csg::blended(operation, f64::from(a), f64::from(b), join);
             let wide = <f32 as Scalar>::from_f64(wide);
             <f32 as Scalar>::from_f64(joined).clamp(-wide, wide)
         };
@@ -340,7 +351,7 @@ impl<'g> Pointwise<'g> {
                 let by = Decided::Shape(field, **placement);
                 Decider { place, node: *node, by, path }
             }
-            Some((node, Step::Blend(_, _, [a, b], path))) => {
+            Some((node, Step::Blend(_, join, [a, b], path))) => {
                 let redistanced = matches!(
                     self.steps.get(*a),
                     Some((_, Step::Offset(_, s, ..))) if s.for_blend
@@ -353,7 +364,7 @@ impl<'g> Pointwise<'g> {
                 } else {
                     FilletGradient::Analytic
                 };
-                Decider { place, node: *node, by: Decided::Fillet(gradient), path }
+                Decider { place, node: *node, by: Decided::Fillet(gradient, *join), path }
             }
             Some((node, Step::Shell(solid, hollow, path))) => {
                 let by = Decided::Inner(hollow, *solid);
@@ -486,16 +497,16 @@ impl<'g> Pointwise<'g> {
                 let ((a, by), (b, other)) = (at(*first), at(*second));
                 (a.larger(b), if Hard::Intersection.takes_other(a, b) { other } else { by })
             }
-            Step::Blend(operation, r, [first, second], _) => {
+            Step::Blend(operation, join, [first, second], _) => {
                 let ((a, by), (b, other)) = (at(*first), at(*second));
-                let decides = if csg::rounded(*operation, a, b, *r) {
+                let decides = if csg::rounded(*operation, a, b, *join) {
                     k
                 } else if operation.takes_other(a, b) {
                     other
                 } else {
                     by
                 };
-                (terms.blend(*operation, a, b, *r), decides)
+                (terms.blend(*operation, a, b, *join), decides)
             }
             Step::Shell(solid, hollow, _) => {
                 let (s, by) = at(*solid);
@@ -565,8 +576,8 @@ type Valued<T> = (T, usize);
 trait Terms<'g, T> {
     /// A shape's value, by its field and placement.
     fn shape(&self, field: &ShapeField<'g>, placement: Placement) -> Result<T, EvalError>;
-    /// A blend's, by its operation, operands and radius.
-    fn blend(&self, operation: Hard, a: T, b: T, r: f64) -> T;
+    /// A blend's or a chamfer's, by its operation, operands and join.
+    fn blend(&self, operation: Hard, a: T, b: T, join: Join) -> T;
     /// A shell's wall and whether its inner surface decides it, by its place, its surface
     /// and its solid's value.
     fn wall(&self, k: usize, hollow: &Hollow, solid: T) -> Result<(T, bool), EvalError>;
@@ -581,8 +592,8 @@ impl<'g> Terms<'g, f64> for Plain {
     fn shape(&self, field: &ShapeField<'g>, placement: Placement) -> Result<f64, EvalError> {
         value_at(field, placement, self.0)
     }
-    fn blend(&self, operation: Hard, a: f64, b: f64, r: f64) -> f64 {
-        csg::blended(operation, a, b, r)
+    fn blend(&self, operation: Hard, a: f64, b: f64, join: Join) -> f64 {
+        csg::blended(operation, a, b, join)
     }
     fn wall(&self, _: usize, hollow: &Hollow, solid: f64) -> Result<(f64, bool), EvalError> {
         Ok(hollow.wall(solid, self.0))
@@ -600,8 +611,8 @@ impl<'g> Terms<'g, Dual> for Duals {
     fn shape(&self, field: &ShapeField<'g>, placement: Placement) -> Result<Dual, EvalError> {
         dual_at(field, placement, self.0, &self.1)
     }
-    fn blend(&self, operation: Hard, a: Dual, b: Dual, r: f64) -> Dual {
-        csg::blended(operation, a, b, r)
+    fn blend(&self, operation: Hard, a: Dual, b: Dual, join: Join) -> Dual {
+        csg::blended(operation, a, b, join)
     }
     fn wall(&self, _: usize, hollow: &Hollow, solid: Dual) -> Result<(Dual, bool), EvalError> {
         Ok(hollow.dual(solid, self.0, &self.1)?)
@@ -626,15 +637,15 @@ struct Closures<S, B, W, O> {
 impl<'g, T, S, B, W, O> Terms<'g, T> for Closures<S, B, W, O>
 where
     S: Fn(&ShapeField<'g>, Placement) -> Result<T, EvalError>,
-    B: Fn(Hard, T, T, f64) -> T,
+    B: Fn(Hard, T, T, Join) -> T,
     W: Fn(usize, &Hollow, T) -> Result<(T, bool), EvalError>,
     O: Fn(&Shifted, T) -> (T, bool),
 {
     fn shape(&self, field: &ShapeField<'g>, placement: Placement) -> Result<T, EvalError> {
         (self.shape)(field, placement)
     }
-    fn blend(&self, operation: Hard, a: T, b: T, r: f64) -> T {
-        (self.blend)(operation, a, b, r)
+    fn blend(&self, operation: Hard, a: T, b: T, join: Join) -> T {
+        (self.blend)(operation, a, b, join)
     }
     fn wall(&self, k: usize, hollow: &Hollow, solid: T) -> Result<(T, bool), EvalError> {
         (self.wall)(k, hollow, solid)
@@ -801,7 +812,10 @@ pub(crate) fn paths(
         // A TPMS's sheet is a shape below its own node; a shell's inner surface and a
         // blend's rolling ball are named by their own.
         if below.is_empty()
-            || matches!(node.role(), Role::Meshed(_) | Role::Joined(Joined::Blend(_)))
+            || matches!(
+                node.role(),
+                Role::Meshed(_) | Role::Joined(Joined::Blend(_) | Joined::Chamfer(_))
+            )
         {
             paths.insert((id, place), path.clone());
         }
@@ -830,10 +844,10 @@ mod tests {
 
     use brodo::grid::Grid;
     use stampino_param::{
-        Blend, BlendOperation, CircularPattern, Composite, Curve, Curve3d, Cylinder, Difference,
-        Extrusion, Graph, Intersection, Law, Loft, MeridionalMap, Node, NodeId, OnMap, Parameter,
-        Profile, Revolution, Ruled, Scroll, Section, Shell, Sweep, Thickening, Tpms, TpmsKind,
-        Transform, Union, Value,
+        Blend, BlendOperation, Chamfer, CircularPattern, Composite, Curve, Curve3d, Cylinder,
+        Difference, Extrusion, Graph, Intersection, Law, Loft, MeridionalMap, Node, NodeId, OnMap,
+        Parameter, Profile, Revolution, Ruled, Scroll, Section, Shell, Sweep, Thickening, Tpms,
+        TpmsKind, Transform, Union, Value,
     };
 
     use super::{Duals, Plain, Pointwise};
@@ -1136,6 +1150,42 @@ mod tests {
         let inner = roots[1];
         let nested = Blend::new(BlendOperation::Difference, inner, cylinder, 1.0);
         roots.push(graph.add(Node::Blend(nested))?);
+        roots.push(graph.add(Node::Transform(Transform::new(inner).scaled(1.5)))?);
+        let beside = graph.add(Node::Cylinder(Cylinder::new(1.0, -2.0, 0.5)))?;
+        roots.push(graph.add(Node::Union(Union::new(vec![beside, inner])))?);
+        for root in roots {
+            assert!(matches_the_grid(&graph, root, 0.5)? > 1000, "node {root}");
+        }
+        Ok(())
+    }
+
+    /// Chamfers of each operation, their reach as wide as the band and twice as wide, so that
+    /// the grids are evaluated at a wider band and narrowed; one with its distances apart; a
+    /// chamfer of a blend and a blend of a chamfer; one scaled; one among a union's operands
+    /// (ADR-0054).
+    #[test]
+    fn chamfers_match_the_grid() -> Result<(), BoxError> {
+        let mut graph = Graph::new(Unit::Millimetre);
+        let cylinder = graph.add(Node::Cylinder(Cylinder::new(3.0, 0.0, 6.0)))?;
+        let block =
+            graph.add(Node::Extrusion(Extrusion::new(square([2.0, 1.0], 2.5), 1.0, 4.0)))?;
+        let mut roots = Vec::new();
+        for operation in
+            [BlendOperation::Union, BlendOperation::Difference, BlendOperation::Intersection]
+        {
+            for c in [0.9, 1.8] {
+                roots.push(graph.add(Node::Chamfer(Chamfer::new(operation, cylinder, block, c)))?);
+            }
+        }
+        let apart = Chamfer::asymmetric(BlendOperation::Union, [cylinder, block], [0.6, 1.5]);
+        roots.push(graph.add(Node::Chamfer(apart))?);
+        let inner = roots[1];
+        let blend =
+            graph.add(Node::Blend(Blend::new(BlendOperation::Union, cylinder, block, 1.0)))?;
+        let of_blend = Chamfer::new(BlendOperation::Difference, blend, cylinder, 0.5);
+        roots.push(graph.add(Node::Chamfer(of_blend))?);
+        let of_chamfer = Blend::new(BlendOperation::Difference, inner, cylinder, 1.0);
+        roots.push(graph.add(Node::Blend(of_chamfer))?);
         roots.push(graph.add(Node::Transform(Transform::new(inner).scaled(1.5)))?);
         let beside = graph.add(Node::Cylinder(Cylinder::new(1.0, -2.0, 0.5)))?;
         roots.push(graph.add(Node::Union(Union::new(vec![beside, inner])))?);

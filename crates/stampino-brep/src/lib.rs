@@ -362,9 +362,10 @@ fn solid(graph: &Graph, node: NodeId, scale: f64) -> Result<Labelled, BrepError>
         Role::Shape(Shape::Scroll(scroll)) => scroll::solid(graph, node, scroll, scale),
         Role::Shape(Shape::Sweep(sweep)) => sweep::solid(graph, node, sweep, scale),
         Role::Shape(Shape::Loft(loft)) => sweep::loft_solid(graph, node, loft, scale),
-        Role::Joined(Joined::Blend(_)) | Role::Placed(_) | Role::Meshed(_) | Role::Other(_) => {
-            Err(BrepError::Unsupported { node })
-        }
+        Role::Joined(Joined::Blend(_) | Joined::Chamfer(_))
+        | Role::Placed(_)
+        | Role::Meshed(_)
+        | Role::Other(_) => Err(BrepError::Unsupported { node }),
     }?;
     let (spec, numbers) = spec;
     if numbers.len() != spec.faces.len() {
@@ -411,7 +412,10 @@ fn faces(graph: &Graph, node: NodeId) -> Result<usize, BrepError> {
         }
         Role::Shape(Shape::Sweep(sweep)) => sweep::faces(graph, node, sweep)?,
         Role::Shape(Shape::Loft(loft)) => sweep::loft_faces(graph, node, loft)?,
-        Role::Joined(Joined::Blend(_)) | Role::Placed(_) | Role::Meshed(_) | Role::Other(_) => 0,
+        Role::Joined(Joined::Blend(_) | Joined::Chamfer(_))
+        | Role::Placed(_)
+        | Role::Meshed(_)
+        | Role::Other(_) => 0,
     })
 }
 
@@ -427,7 +431,7 @@ fn points(graph: &Graph, node: NodeId) -> Result<usize, BrepError> {
             difference::counts(graph, node)?.points
         }
         Role::Shape(Shape::Cylinder(_) | Shape::Extrusion(_) | Shape::Revolution(_))
-        | Role::Joined(Joined::Blend(_))
+        | Role::Joined(Joined::Blend(_) | Joined::Chamfer(_))
         | Role::Placed(_)
         | Role::Meshed(_)
         | Role::Other(_) => 0,

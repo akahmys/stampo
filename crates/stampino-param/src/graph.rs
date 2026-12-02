@@ -2,7 +2,7 @@
 
 use crate::error::GraphError;
 use crate::node::{self, Node, Shell};
-use crate::role::{Joined, Meshed, Role};
+use crate::role::{Meshed, Role};
 use crate::scalar::Value;
 use crate::unit::Unit;
 
@@ -144,8 +144,10 @@ impl Graph {
         let own = match node.role() {
             Role::Meshed(Meshed::Shell(_) | Meshed::Offset(_)) => 1,
             Role::Meshed(Meshed::Opening(_) | Meshed::Closing(_)) => 2,
-            Role::Joined(Joined::Blend(b))
-                if b.operands().into_iter().any(|op| !self.is_exact_distance(op)) =>
+            Role::Joined(joined)
+                if joined.smooth().is_some_and(|(_, operands)| {
+                    operands.into_iter().any(|op| !self.is_exact_distance(op))
+                }) =>
             {
                 1
             }
@@ -189,6 +191,7 @@ impl Graph {
                 | Node::Loft(_)
                 | Node::Tpms(_)
                 | Node::Blend(_)
+                | Node::Chamfer(_)
                 | Node::Shell(_)
                 | Node::Offset(_)
                 | Node::Opening(_)

@@ -83,7 +83,7 @@ use stampino_param::{
 };
 
 use crate::bounds::shape_box;
-use crate::grid::csg::{self, Hard};
+use crate::grid::csg::{self, Hard, Join};
 use crate::grid::layers::{Layers, Tag};
 use crate::grid::{offset, shell};
 use crate::instance::{take, walked};
@@ -227,9 +227,10 @@ fn joined_layers(
                 let parts = parts(graph, id, node, place, &mut placements)?;
                 made.joined(id, csg::Boolean::Union, parts)?
             }
-            Role::Joined(Joined::Blend(b)) => {
+            Role::Joined(joined @ (Joined::Blend(_) | Joined::Chamfer(_))) => {
                 let at = (id, place, placement.scale());
-                blend_grid(graph, b, at, &placements, &mut made, settings, sheets.as_deref_mut())?
+                let sheets = sheets.as_deref_mut();
+                blend_grid(graph, joined, at, &placements, &mut made, settings, sheets)?
             }
             Role::Joined(joined) => {
                 let parts = parts(graph, id, node, place, &mut placements)?;
@@ -257,16 +258,21 @@ fn joined_layers(
 fn needs_kept_sheets(graph: &Graph, order: &[Instance]) -> bool {
     order.iter().any(|(id, _)| match graph.get(*id) {
         Ok(Node::Shell(_) | Node::Offset(_) | Node::Opening(_) | Node::Closing(_)) => true,
-        Ok(Node::Blend(b)) => b.operands().into_iter().any(|op| !graph.is_exact_distance(op)),
-        _ => false,
+        Ok(node) => match node.role() {
+            Role::Joined(joined) => joined.smooth().is_some_and(|(_, operands)| {
+                operands.into_iter().any(|op| !graph.is_exact_distance(op))
+            }),
+            Role::Shape(_) | Role::Placed(_) | Role::Meshed(_) | Role::Other(_) => false,
+        },
+        Err(_) => false,
     })
 }
 
-/// Evaluates a `Blend` node at `(id, place, scale)`, redistancing any non-exact-distance
-/// operand via its Hermite-QEF surface (ADR-0035, Q31).
+/// Evaluates a `Blend` or a `Chamfer` node at `(id, place, scale)`, redistancing any
+/// non-exact-distance operand via its Hermite-QEF surface (ADR-0035, Q31, ADR-0054).
 fn blend_grid(
     graph: &Graph,
-    blend: &stampino_param::Blend,
+    joined: Joined<'_>,
     (id, place, scale): (NodeId, Place, f64),
     placements: &Placements,
     made: &mut Made,
@@ -275,7 +281,10 @@ fn blend_grid(
 ) -> Result<Layers, EvalError> {
     let mut kept_ops: [Option<Arc<offset::Shifted>>; 2] = [None, None];
     let mut layers_pair = Vec::with_capacity(2);
-    for (slot, op_id) in blend.operands().into_iter().enumerate() {
+    let Some((_, operands)) = joined.smooth() else {
+        return Err(GraphError::UnknownNode(id).into());
+    };
+    for (slot, op_id) in operands.into_iter().enumerate() {
         let op = (op_id, place);
         let solid = made.handed(op)?;
         if graph.is_exact_distance(op_id) {
@@ -293,7 +302,7 @@ fn blend_grid(
     {
         sheets.insert((id, place), Kept::BlendOperands(kept_ops));
     }
-    let boolean = boolean(graph, Joined::Blend(blend), scale)?;
+    let boolean = boolean(graph, joined, scale)?;
     let mut iter = layers_pair.into_iter();
     let first = iter.next().ok_or(GraphError::UnknownNode(id))?;
     let second = iter.next().ok_or(GraphError::UnknownNode(id))?;
@@ -301,18 +310,40 @@ fn blend_grid(
 }
 
 /// How `joined`, placed at `scale`, joins its parts: a difference's second taken out of
-/// its first, an intersection's two intersected, a blend's by its operation and radius
-/// times `scale`, as its operands' distances are.
+/// its first, an intersection's two intersected, a blend's and a chamfer's by [`smooth`].
 ///
 /// # Errors
 ///
-/// The graph's, finding a blend's radius.
+/// The graph's, finding a blend's radius or a chamfer's distances.
 fn boolean(graph: &Graph, joined: Joined<'_>, scale: f64) -> Result<csg::Boolean, EvalError> {
+    Ok(match smooth(graph, joined, scale)? {
+        Some((operation, join)) => csg::Boolean::Blend(operation, join),
+        None if matches!(joined, Joined::Difference(_)) => csg::Boolean::Difference,
+        None => csg::Boolean::Intersection,
+    })
+}
+
+/// A blend's or a chamfer's operation and join, its lengths times `scale`, as its operands'
+/// distances are: a blend's rolling ball of its radius, a chamfer's bevel at its distances
+/// (ADR-0035, ADR-0054); none for another join.
+///
+/// # Errors
+///
+/// The graph's, finding a blend's radius or a chamfer's distances.
+pub(crate) fn smooth(
+    graph: &Graph,
+    joined: Joined<'_>,
+    scale: f64,
+) -> Result<Option<(Hard, Join)>, EvalError> {
     Ok(match joined {
-        Joined::Difference(_) => csg::Boolean::Difference,
-        Joined::Intersection(_) => csg::Boolean::Intersection,
+        Joined::Difference(_) | Joined::Intersection(_) => None,
         Joined::Blend(b) => {
-            csg::Boolean::Blend(hard(b.operation()), scale * graph.number(b.radius())?)
+            Some((hard(b.operation()), Join::Round(scale * graph.number(b.radius())?)))
+        }
+        Joined::Chamfer(c) => {
+            let [c1, c2] = c.distances();
+            let bevel = Join::Bevel(scale * graph.number(c1)?, scale * graph.number(c2)?);
+            Some((hard(c.operation()), bevel))
         }
     })
 }

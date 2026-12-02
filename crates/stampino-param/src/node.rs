@@ -82,6 +82,8 @@ pub enum Node {
     Tpms(Tpms),
     /// Two solids joined smoothly by a radius, the rolling ball's (ADR-0035).
     Blend(Blend),
+    /// Two solids joined by a bevel at its distances from their faces (ADR-0054).
+    Chamfer(Chamfer),
     /// A solid hollowed to a wall of a thickness, closed (ADR-0036).
     Shell(Shell),
     /// A solid offset by a signed distance (ADR-0032, ADR-0045).
@@ -114,6 +116,7 @@ impl Node {
             Self::Loft(loft) => loft.check(id, number),
             Self::Tpms(tpms) => tpms.check(id, number),
             Self::Blend(blend) => blend.check(id, number),
+            Self::Chamfer(chamfer) => chamfer.check(id, number),
             Self::Shell(shell) => shell.check(id, number),
             Self::Offset(offset) => offset.check(id, number),
             Self::Opening(opening) => opening.check(id, number),
@@ -156,6 +159,7 @@ impl Node {
             | Self::Loft(_)
             | Self::Tpms(_)
             | Self::Blend(_)
+            | Self::Chamfer(_)
             | Self::Shell(_)
             | Self::Offset(_)
             | Self::Opening(_)
@@ -167,7 +171,10 @@ impl Node {
     /// node, whose graphs are [`SdfOnly`](crate::SdfOnly) (ADR-0013).
     #[must_use]
     pub const fn has_brep(&self) -> bool {
-        !matches!(self.role(), Role::Joined(Joined::Blend(_)) | Role::Meshed(_))
+        !matches!(
+            self.role(),
+            Role::Joined(Joined::Blend(_) | Joined::Chamfer(_)) | Role::Meshed(_)
+        )
     }
 
     /// What the node makes.
@@ -250,6 +257,7 @@ impl Node {
             | Self::Loft(_)
             | Self::Tpms(_)
             | Self::Blend(_)
+            | Self::Chamfer(_)
             | Self::Shell(_)
             | Self::Offset(_)
             | Self::Opening(_)
@@ -281,13 +289,10 @@ impl Node {
 
     /// Each node this node refers to, in [`Node::operands`]' order, with what it must make.
     pub(crate) fn typed_operands(&self) -> Vec<(NodeId, Kind)> {
+        let curve = profile_curve;
         let of = |kind: Kind, ids: &[NodeId]| ids.iter().map(|id| (*id, kind)).collect::<Vec<_>>();
         let scalars = |values: &[Value]| -> Vec<(NodeId, Kind)> {
             values.iter().filter_map(|v| v.scalar()).map(|id| (id, Kind::Scalar)).collect()
-        };
-        let curve = |profile: &Profile| match profile {
-            Profile::Curve(c) => vec![(*c, Kind::Curve)],
-            Profile::Polygon(_) => Vec::new(),
         };
         let parts: [Vec<(NodeId, Kind)>; 2] = match self {
             Self::Cylinder(c) => [Vec::new(), scalars(&[c.radius, c.z_min, c.z_max])],
@@ -326,6 +331,7 @@ impl Node {
             Self::Loft(l) => l.operands(&scalars),
             Self::Tpms(t) => [of(Kind::Solid, &t.body), scalars(&[t.period, t.thickness])],
             Self::Blend(b) => [of(Kind::Solid, &b.operands), scalars(&[b.radius])],
+            Self::Chamfer(c) => [of(Kind::Solid, &c.operands), scalars(&c.distances)],
             Self::Shell(_) | Self::Offset(_) | Self::Opening(_) | Self::Closing(_) => {
                 self.meshed_operands(&of, &scalars)
             }
@@ -1169,6 +1175,64 @@ impl Blend {
     }
 }
 
+/// Two solids `a` and `b` joined by `operation` with a bevel, its edge on `a`'s face at
+/// `c1` from `b`'s and on `b`'s at `c2` from `a`'s: for the union, min(a, b, β),
+/// β = (c1·a + c2·b − c1·c2) / √(c1² + c2²), the distance to the bevel's plane where the
+/// faces meet at right angles; the difference and the intersection by the same of negated
+/// distances, as a [`Blend`]'s (ADR-0054). Along a face meeting the other at an angle α,
+/// the bevel's edge lies `c / sin α` from the edge. It has no B-rep. Its distances are
+/// checked as their values come to: finite and positive.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Chamfer {
+    operation: BlendOperation,
+    operands: [NodeId; 2],
+    distances: [Value; 2],
+}
+
+impl Chamfer {
+    /// `a` and `b` joined by `operation` with a bevel at `c` from each face; not yet checked.
+    #[must_use]
+    pub fn new(operation: BlendOperation, a: NodeId, b: NodeId, c: impl Into<Value>) -> Self {
+        let c = c.into();
+        Self { operation, operands: [a, b], distances: [c, c] }
+    }
+
+    /// `a` and `b` joined by `operation` with a bevel at `c1` from `b`'s face on `a`'s and
+    /// at `c2` from `a`'s on `b`'s; not yet checked.
+    #[must_use]
+    pub fn asymmetric(
+        operation: BlendOperation,
+        [a, b]: [NodeId; 2],
+        [c1, c2]: [impl Into<Value>; 2],
+    ) -> Self {
+        Self { operation, operands: [a, b], distances: [c1.into(), c2.into()] }
+    }
+
+    /// How the two are joined.
+    #[must_use]
+    pub const fn operation(&self) -> BlendOperation {
+        self.operation
+    }
+
+    /// The two solids, in their order: where both are as near, the first is the source.
+    #[must_use]
+    pub const fn operands(&self) -> [NodeId; 2] {
+        self.operands
+    }
+
+    /// The bevel's distances, `c1` on the first's face and `c2` on the second's.
+    #[must_use]
+    pub const fn distances(&self) -> [Value; 2] {
+        self.distances
+    }
+
+    fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
+        let [c1, c2] = self.distances;
+        finite_positive(node, number, ("c1", c1))?;
+        finite_positive(node, number, ("c2", c2)).map(|_| ())
+    }
+}
+
 /// The solid `from` with the solid `minus` taken out: its signed distance the larger of
 /// `from`'s and the negation of `minus`'s.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1674,6 +1738,14 @@ fn finite_positive(
         return Err(GraphError::invalid(node, named.0, Requirement::Positive));
     }
     Ok(value)
+}
+
+/// A profile's curve, an operand making a curve; none for a polygon.
+fn profile_curve(profile: &Profile) -> Vec<(NodeId, Kind)> {
+    match profile {
+        Profile::Curve(c) => vec![(*c, Kind::Curve)],
+        Profile::Polygon(_) => Vec::new(),
+    }
 }
 
 /// A declared Lipschitz constant, refused below one: no distance changes more slowly.

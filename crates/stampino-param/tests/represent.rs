@@ -6,8 +6,8 @@ use stampino_param::Unit;
 use std::error::Error;
 
 use stampino_param::{
-    Blend, BlendOperation, CircularPattern, Curve, Cylinder, Graph, GraphError, Kind, Node, NodeId,
-    Parameter, Representation, Requirement, Shell, Tpms, TpmsKind, Union,
+    Blend, BlendOperation, Chamfer, CircularPattern, Curve, Cylinder, Graph, GraphError, Kind,
+    Node, NodeId, Parameter, Representation, Requirement, Shell, Tpms, TpmsKind, Union,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -104,6 +104,42 @@ fn a_blend_s_radius_is_finite_and_positive() -> Result<(), BoxError> {
         );
     }
     graph.add(Node::Blend(Blend::new(BlendOperation::Union, a, b, 1e-9)))?;
+    Ok(())
+}
+
+/// A chamfer has no B-rep (ADR-0054): the root reaching one is SDF-only by it.
+#[test]
+fn a_chamfer_makes_the_root_sdf_only() -> Result<(), BoxError> {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let (a, b) = (cylinder(&mut graph)?, cylinder(&mut graph)?);
+    let chamfer = graph.add(Node::Chamfer(Chamfer::new(BlendOperation::Difference, a, b, 1.0)))?;
+    let other = cylinder(&mut graph)?;
+    let root = graph.add(Node::Union(Union::new(vec![other, chamfer])))?;
+    assert_eq!(sdf_only(&graph, root)?, Some(chamfer), "a union of a chamfer has a B-rep");
+    Ok(())
+}
+
+/// A chamfer's distances are each finite and positive, as their values come to.
+#[test]
+fn a_chamfer_s_distances_are_finite_and_positive() -> Result<(), BoxError> {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let (a, b) = (cylinder(&mut graph)?, cylinder(&mut graph)?);
+    for (bad, wanted) in [
+        (0.0, Requirement::Positive),
+        (-1.0, Requirement::Positive),
+        (f64::NAN, Requirement::Finite),
+        (f64::INFINITY, Requirement::Finite),
+    ] {
+        for (distances, name) in [([bad, 1.0], "c1"), ([1.0, bad], "c2")] {
+            let chamfer = Chamfer::asymmetric(BlendOperation::Union, [a, b], distances);
+            let added = graph.add(Node::Chamfer(chamfer));
+            assert!(
+                matches!(added, Err(GraphError::InvalidParameter { parameter, requirement, .. }) if parameter == name && requirement == wanted),
+                "{name} {bad}: {added:?}"
+            );
+        }
+    }
+    graph.add(Node::Chamfer(Chamfer::asymmetric(BlendOperation::Union, [a, b], [1e-9, 2.0])))?;
     Ok(())
 }
 

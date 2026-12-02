@@ -6,6 +6,10 @@ they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
 ## Unreleased
 
+A chamfer is new (ADR-0054): `Node::Chamfer` and `Joined::Chamfer`, with `Chamfer` in
+`stampino-param`. A `match` on `Node` or `Joined` without a wildcard arm must handle the new
+variant.
+
 A loft is new (ADR-0052): `Node::Loft` and `Shape::Loft`, with `Loft`, `Section` and
 `MIN_LOFT_SECTIONS` in `stampino-param`. A `match` on `Node` or `Shape` without a wildcard
 arm must handle the new variant, as must one on `GraphError`, which has

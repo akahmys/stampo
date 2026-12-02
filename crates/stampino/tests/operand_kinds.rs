@@ -33,7 +33,7 @@ use std::error::Error;
 use brodo::grid::Grid;
 use stampino::{Settings, Unit, evaluate, redistance};
 use stampino_param::{
-    Blend, BlendOperation, CircularPattern, Cylinder, Difference, Graph, Intersection,
+    Blend, BlendOperation, Chamfer, CircularPattern, Cylinder, Difference, Graph, Intersection,
     LinearPattern, Node, NodeId, Shell, Tpms, TpmsKind, Transform, Union,
 };
 
@@ -213,6 +213,38 @@ fn a_blend_of_a_blade_is_the_rolling_ball_s_join() -> Result<(), BoxError> {
         |v| round(at(&gn, v), at(&gh, v), 0.5),
         |v| at(&gn, v).min(at(&gh, v)),
     );
+    Ok(())
+}
+
+/// The bevel's union of distances at `c` from each face, written apart from the code.
+fn bevelled(a: f64, b: f64, c: f64) -> f64 {
+    a.min(b).min((a + b - c) * core::f64::consts::FRAC_1_SQRT_2)
+}
+
+/// A blade and a hub, and a sheet and a cylinder, joined by a bevel at 0.5, within the
+/// band: each operand found numerically or from a mesh redistanced, as a blend's is, and
+/// evaluated alone at a band of 4 voxels, past the bevel's reach, (1 + 1/√2)·0.5 = 0.854,
+/// as the chamfer's are (ADR-0035, ADR-0054).
+#[test]
+fn a_chamfer_of_a_blade_or_a_sheet_is_the_bevel_s_join() -> Result<(), BoxError> {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let n = blade(&mut graph, 0.6)?;
+    let hub = graph.add(Node::Cylinder(Cylinder::new(3.0, 0.5, 2.5)))?;
+    let m = sheet(&mut graph, [-5.0, -5.0, -2.0], [5.0, 5.0, 5.0])?;
+    let c = graph.add(Node::Cylinder(Cylinder::new(3.0, 0.0, 3.5)))?;
+    let (s, wide) = (settings(H, 3)?, settings(H, 4)?);
+    for (name, a, b) in [("N chamfer", n, hub), ("M chamfer", m, c)] {
+        let root = graph.add(Node::Chamfer(Chamfer::new(BlendOperation::Union, a, b, 0.5)))?;
+        let (ga, gb, node) =
+            (redistance(&graph, a, &wide)?.grid, grid(&graph, b, &wide)?, grid(&graph, root, &s)?);
+        check(
+            name,
+            &node,
+            0.0,
+            |v| bevelled(at(&ga, v), at(&gb, v), 0.5),
+            |v| at(&ga, v).min(at(&gb, v)),
+        );
+    }
     Ok(())
 }
 

@@ -7,18 +7,19 @@
 //! within that band; a blend among another's operands is so too, so no path needs more
 //! than its widest blend. The whole graph is evaluated at the band, or at ⌈r·s/h⌉ for the
 //! widest of its blends if wider, r placed at scale s, and the result narrowed to the band
-//! once, at the root.
+//! once, at the root. A chamfer is held so by its reach, `Join::reach`, in r's place
+//! (ADR-0054).
 
 use brodo::grid::Grid;
-use stampino_param::{Graph, Node, NodeId};
+use stampino_param::{Graph, NodeId, Role};
 
 use crate::error::EvalError;
 use crate::grid::layers::{Edit, Fate, Layers, fate, set_tiles, to_f32};
 use crate::instance::{Place, Placements, uses};
 use crate::settings::Settings;
 
-/// `settings` with the band `root`'s blends need: its own, or ⌈r·s/h⌉ for the widest blend
-/// `root` reaches, a radius r placed at scale s, if wider.
+/// `settings` with the band `root`'s blends and chamfers need: its own, or ⌈r·s/h⌉ for the
+/// widest `root` reaches, a radius or a chamfer's reach r placed at scale s, if wider.
 ///
 /// # Errors
 ///
@@ -34,10 +35,11 @@ pub(crate) fn widened(
     let mut band = settings.band();
     for &(id, place) in instances.keys() {
         let node = graph.get(id)?;
-        if let Node::Blend(blend) = node {
+        if let Role::Joined(joined) = node.role() {
             let scale = placements.placement(id, place)?.scale();
-            let r = scale * graph.number(blend.radius())?;
-            band = band.max(voxels(r, settings.voxel_size())?);
+            if let Some((_, join)) = crate::smooth(graph, joined, scale)? {
+                band = band.max(voxels(join.reach(), settings.voxel_size())?);
+            }
         }
     }
     if band == settings.band() {

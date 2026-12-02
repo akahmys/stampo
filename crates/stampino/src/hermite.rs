@@ -26,7 +26,7 @@ use crate::error::EvalError;
 use crate::foot;
 use crate::grid::offset::Shifted;
 use crate::grid::shell::Hollow;
-use crate::point::{Decided, Decider, FilletGradient, Pointwise};
+use crate::point::{Decided, Decider, FilletGradient, Pointwise, join_face};
 use crate::reach::Walk;
 use crate::scalar::{Dual, Scalar};
 use crate::settings::Settings;
@@ -229,13 +229,13 @@ impl<'g> Asked<'g> {
         let Decided::Shape(field, placement) = decider.by else {
             let (mut normal, name) =
                 self.own_face(walk, &decider, value.gradient, q, (axis, inside))?;
-            if matches!(decider.by, Decided::Fillet(FilletGradient::Redistanced)) {
+            if matches!(decider.by, Decided::Fillet(FilletGradient::Redistanced, _)) {
                 normal = None;
             }
             // A fillet of an operand found numerically (or redistanced by QEF, ADR-0035) has no
             // usable analytic gradient, so fall back to central differences on the whole field.
             let mode = match decider.by {
-                Decided::Fillet(_) | Decided::Offset(..) => Difference::BlendQef,
+                Decided::Fillet(..) | Decided::Offset(..) => Difference::BlendQef,
                 Decided::Inner(..) | Decided::Shape(..) => Difference::Off,
             };
             let normal = self.differenced(walk, normal, mode, q, h, (axis, inside))?;
@@ -342,7 +342,10 @@ pub(crate) fn group(decider: &Decider<'_, '_>, q: [f64; 3]) -> Result<Option<Gro
         }
         Decided::Inner(..) => Some(((place, 0), group_name(decider, "shell", "inner"))),
         Decided::Offset(_, _, kind) => Some(((place, 0), group_name(decider, kind, "surface"))),
-        Decided::Fillet(_) => Some(((place, 0), group_name(decider, "blend", "fillet"))),
+        Decided::Fillet(_, join) => {
+            let (kind, face) = join_face(join);
+            Some(((place, 0), group_name(decider, kind, face)))
+        }
     })
 }
 
@@ -447,7 +450,11 @@ impl Asked<'_> {
                 let name = group_name(decider, kind, "surface");
                 (outward.and_then(|g| pointing(g, axis, inside)), name)
             }
-            Decided::Fillet(_) | Decided::Shape(..) => {
+            Decided::Fillet(_, join) => {
+                let (kind, face) = join_face(join);
+                (pointing(gradient, axis, inside), group_name(decider, kind, face))
+            }
+            Decided::Shape(..) => {
                 let name = group_name(decider, "blend", "fillet");
                 (pointing(gradient, axis, inside), name)
             }
