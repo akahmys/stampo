@@ -1,14 +1,14 @@
---- a/crates/stampino/src/csg.rs
-+++ b/crates/stampino/src/csg.rs
-@@ -131,16 +131,17 @@
-         BlendOperation::Difference => (-a, b),
-         BlendOperation::Intersection => (-a, -b),
+--- a/crates/stampino/src/grid/csg.rs
++++ b/crates/stampino/src/grid/csg.rs
+@@ -105,16 +105,17 @@
+         Hard::Difference => (-a, b),
+         Hard::Intersection => (-a, -b),
      };
 -    let r = T::from_f64(r);
 -    x < r && y < r
 +    bevel(x, y, r) < x.smaller(y)
  }
- 
+
 -/// The round union of distances `a` and `b` by radius `r`: the smaller where either is at
 -/// least `r`, else `r` less the distance from (a, b) to (r, r), whose zero set between two
 -/// planes is the circle of radius `r` tangent to both (ADR-0035).
@@ -23,5 +23,5 @@
 -    r.larger(a.smaller(b)) - (r - a).larger(zero).hypotenuse((r - b).larger(zero))
 +    a.smaller(b).smaller(bevel(a, b, r))
  }
- 
+
  /// `a` joined with `b`, the next of a node's parts, by `boolean`: a union keeps at every

@@ -73,8 +73,9 @@ meaning's own field from either side of the box's medial plane.
 
 ## How to run it
 
-Every figure below is in `OUTPUT.txt`, the last run (`## run.sh 47e06f1 2026-12-02`) of
-the two, part 1's figures the same in both:
+Every figure below is in `OUTPUT.txt`, the last run (`## run.sh aa134c8 2026-12-02`) of
+the three, part 1's figures the same in all and part 2's in the last two; the last ran
+once ADR-0053 had moved the grid join to `grid/csg.rs`, `csg.patch` rewritten to match:
 
 ```bash
 sh spikes/q35-chamfer/run.sh >> spikes/q35-chamfer/OUTPUT.txt 2>&1
