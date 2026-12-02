@@ -1,6 +1,6 @@
 # ADR-0053: Grid operations sit in a module of `stampino` that names nothing outside it, ready to move to brodo
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-02
 
 ## Context
@@ -35,30 +35,37 @@ while their shape is still changing.
   `qef`, `repair`, `offset`, `shell`, `thickness`, `voids`, `mass`, `stl`, `vector` and
   `scalar`. Their public paths stay by `pub use` in `lib.rs`, so no user's code changes.
 - `grid/` is written as brodo would hold it. Its production code, each file up to its
-  `#[cfg(test)]` module, names no `crate::` path outside `crate::grid`, no
-  `stampino_param`, and no crate but `std`, `brodo` and `thiserror`. Test modules may build
-  graphs.
-- It has its own error, `grid::GridError`, holding the variants its code raises, and
-  `EvalError` wraps it by `From`; its own parameters, `grid::Lattice` (voxel size, the
-  voxel-to-world transform, band width and most regions), which `Settings` gives. Its
-  functions take brodo's types (`Grid`, `GridMeta`, `Hermite`) in place of `Sdf`.
-- What takes a graph or an `Sdf` stays on the graph side, calling `grid/`: `evaluate`'s
-  joins, `redistance`, `thin_walls`, `thickness_field`, `mass::estimated`, and the public
-  `mass_properties`, `surface_area`, `surface_nets`, `dual_contouring` and `closed_voids`
-  as they are now. `Blend::of` takes the blend's operation and radius in place of the graph.
+  `#[cfg(test)]` module, names no `crate::` path outside `crate::grid`, no `super::` past
+  it, and of the crates `stampino`'s manifest names `brodo` and `thiserror` alone. Test
+  modules may build graphs.
+- It has its own error, `grid::OpError`, holding the ten variants its code raises, each
+  like `EvalError`'s of the same name, which `EvalError` takes variant for variant by
+  `From`, so that a user matches what they matched before; its own parameters,
+  `grid::Lattice` (voxel size, band width and most regions, the voxel-to-world transform
+  worked out from them), which `Settings::lattice` gives; and a blend's operation as its
+  own `csg::Hard`, which `stampino_param::BlendOperation` is mapped to outside it. Its
+  functions take brodo's types (`Grid`, `Hermite`) and a transform in place of `Sdf`.
+- What takes a graph, the settings or an `Sdf` stays outside, calling `grid/`: `evaluate`'s
+  joins and a Boolean's kind (`Boolean::of`, now `boolean` in `lib.rs`); and the public
+  modules `mass`, `mesh`, `stl`, `thickness` and `voids` and the root's `redistance` and
+  `dual_contouring`, each its signature unchanged, its types re-exported from `grid/`.
+  `scalar` and `vector` are re-exported whole.
 - The rule is CODING.md Rule 23, enforced by a check in `scripts/audit/source.py` reading
-  production code as Rules 2, 15 and 19 do, the module and the crates it may name set in
-  `scripts/audit/project.py`.
+  production code with its strings and comments blanked, the module and the crates it may
+  name set in `scripts/audit/project.py`'s `SEALED`.
 
 ## Consequences
 
-The boundary is held by the audit, and the public API does not change. Moving `grid/` to
+The boundary is held by the audit, and the public API does not change. After the move
+`grid/` holds 3,521 lines of the crate's 12,279 (`wc -l`, 2026-12-02), the error and the
+lattice among them; the crate grew by 339 lines, the wrappers' six files holding 323,
+most of them the doc comments the public functions keep. Moving `grid/` to
 brodo later is moving files, their tests and their PROVENANCE.md rows, and replacing
 `crate::grid` by `brodo`'s path; when is decided by the count of commits touching `grid/`
 alone, in an ADR of its own, which also moves "The sparse volume data structure itself"
 in ARCHITECTURE.md §1 to cover them. Until then, a grid module needing more of the graph
 side fails the gate: the need is met by passing the value in. Comments in `grid/` naming
 stampino's ADRs and sections are rewritten at the move, which this ADR does not check.
-Before acceptance, the move and the check are measured with the whole gate on a copy of
-the tree (`scripts/audit/copy_gate.py`), and the check is shown to fire once
-(TESTING.md T3).
+The move and the rule land as two commits, the move first, since a change to a rule
+stages nothing under `crates/*/src/` (`commit_msg_check.py` item 9); both were measured
+with the whole gate on a copy of the tree, one after the other, before acceptance.
