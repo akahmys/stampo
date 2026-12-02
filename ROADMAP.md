@@ -9,11 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M9's second finding fixed (ADR-0050, 2026-12-03): a `Curve3d` path's nearest
-  point searched only over the spans whose control points' box may hold it, `w1 256` from
-  52.76 s to 1.83 s, its bits HEAD's on five sweeps and lofts (`tests/path.rs`). Next: the
-  retrospective, due at 5 units, then M9's third finding (`w1 256` in the probe's suite
-  proposed as a rule change), its fuzz round and its acceptance, each plan approved first.
+- **Done**: the retrospective and refactoring after 5 units (M9 Unit 5b through F2,
+  2026-12-03): a review's finding without a known fix recorded as an open question, each
+  probe case held to twice its accepted figure (ADR-0043); a path's control points' box
+  found once (`path::boxed`); brodo rechecked. Next: a shared tool writing and comparing a
+  grid's and Hermite data's bits, used where a plan claims them unchanged (the owner,
+  2026-12-03); then M9's third finding (`w1 256` in the probe's suite proposed as a rule
+  change), its fuzz round and its acceptance, each plan approved first.
 - **Next**, set by the owner (2026-11-30, reordered by general shape-kernel priority):
   M5's core measurements first (B-rep mass properties and surface area, closed voids, wall
   thickness field, and M5's second half on `Offset`/`Opening`/`Closing`/`Shell`), then M7
@@ -83,7 +85,7 @@ History is in git.
   `layers.rs`'s sources grid matched by Morton order unneeded: they do, done (2026-11-24,
   ADR-0026).
   The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-12-02 again, its tags, remote `HEAD` and crates.io): 1.4.0 from
+- **brodo** (checked 2026-12-03 again, its tags, remote `HEAD` and crates.io): 1.4.0 from
   crates.io (published 2026-11-18, the latest, none yanked), `brodo = "1"`, Cargo.lock
   holding it, raised from 1.2.0 at the owner's word (2026-11-18); its tag v1.4.0, commit
   `f0a9c44`, the crate's `src` the tag's `crates/brodo/src` (`diff -r`). Its remote `HEAD`,
@@ -163,17 +165,17 @@ History is in git.
   - The other searches over every span at each point, unmeasured since a path's was
     narrowed (ADR-0050): a profile curve's nearest point (`curve::nearest`), a thickening's
     or a scroll's surface (`surface.rs`), and a revolution's meridian off its axis.
+  - A row of 10 000 cubes hollowed (`xtask boundary s3 10000`) took 28.38 s and 3.46 GB at
+    the retrospective (2026-12-03), 9.66 s and 1.81 GB when last reviewed (2026-11-18,
+    ADR-0024), near the probe's 4 GB; the probe fails on it (ADR-0043) until it is fixed or
+    its figure raised, its cause unmeasured.
   - A sample within rounding of a face and not on it, or within 3.863e-10 of a torus whose
     curve's nearest point is searched, has its sign taken by f64, which a test leaves
     unjudged (ADR-0044 item 6): M3's bracket has 25 such SDF samples and 17072 of Hermite
     data's in Q29b's bed at `HEAD` (2026-11-28). `tests/ties.rs` holds neither `m3` nor
     `row`, whose step 0.3 is no dyadic rational, their references needing exact arithmetic.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - ADR-0043 held `NoNormal` reached by no input known; chains of 8 chamfers or 16
-    blends of cubes on the lattice reach it (M9's review, 2026-12-02).
-  - The probe ran at no version since ADR-0035's shells' count, `b2 1000` leaving no
-    result, and 16 nested shells passed 60 s unseen, 1.23 s when bounded (2026-12-02).
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 

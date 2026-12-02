@@ -46,16 +46,7 @@ pub(crate) fn bounds(graph: &Graph, id: NodeId) -> Result<([f64; 3], [f64; 3]), 
             }
             Ok(([-rho, -rho, z_min], [rho, rho, z_max]))
         }
-        Node::Curve3d(c) => {
-            let (mut lo, mut hi) = ([f64::INFINITY; 3], [f64::NEG_INFINITY; 3]);
-            for p in c.points() {
-                for ((l, h), &v) in lo.iter_mut().zip(hi.iter_mut()).zip(p) {
-                    *l = l.min(v);
-                    *h = h.max(v);
-                }
-            }
-            Ok((lo, hi))
-        }
+        Node::Curve3d(c) => Ok(boxed(c.points())),
         Node::Cylinder(_)
         | Node::Union(_)
         | Node::Extrusion(_)
@@ -84,6 +75,18 @@ pub(crate) fn bounds(graph: &Graph, id: NodeId) -> Result<([f64; 3], [f64; 3]), 
         | Node::Opening(_)
         | Node::Closing(_) => Err(EvalError::WrongKind { node: id, expected: Kind::Path }),
     }
+}
+
+/// The axis-aligned box of `points`: empty, each low end +∞ and high end −∞, for none.
+fn boxed(points: &[[f64; 3]]) -> ([f64; 3], [f64; 3]) {
+    let (mut lo, mut hi) = ([f64::INFINITY; 3], [f64::NEG_INFINITY; 3]);
+    for p in points {
+        for ((l, h), &v) in lo.iter_mut().zip(hi.iter_mut()).zip(p) {
+            *l = l.min(v);
+            *h = h.max(v);
+        }
+    }
+    (lo, hi)
 }
 
 /// A path's point nearest a given point.
@@ -278,11 +281,10 @@ fn below(curve: &Curve3d, window: usize, p: [f64; 3]) -> f64 {
     let last = curve.points().len().saturating_sub(1);
     let span = window.clamp(degree, last.max(degree));
     let points = curve.points().get(span.saturating_sub(degree)..=span.min(last)).unwrap_or(&[]);
+    let (lo, hi) = boxed(points);
     let mut sum = 0.0;
-    for axis in 0..3 {
-        let lo = points.iter().map(|q| q[axis]).fold(f64::INFINITY, f64::min);
-        let hi = points.iter().map(|q| q[axis]).fold(f64::NEG_INFINITY, f64::max);
-        let d = (lo - p[axis]).max(p[axis] - hi).max(0.0);
+    for ((l, h), v) in lo.iter().zip(&hi).zip(p) {
+        let d = (l - v).max(v - h).max(0.0);
         sum += d * d;
     }
     sum
