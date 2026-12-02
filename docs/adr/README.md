@@ -84,3 +84,4 @@ A record is `Proposed` until the human accepts it.
 | [0051](0051-a-sweep-follows-a-rotation-minimizing-frame.md) | A sweep follows a rotation-minimizing frame |
 | [0052](0052-a-loft-blends-its-sections-linearly-in-a-sweep-s-frame.md) | A loft blends its sections linearly, in a sweep's frame |
 | [0053](0053-grid-operations-sit-in-a-module-that-knows-no-graph.md) | Grid operations sit in a module of stampino that names nothing outside it, ready to move to brodo |
+| [0054](0054-a-chamfer-cuts-at-its-distance-from-the-other-face.md) | A chamfer cuts at its distance from the other face, as a node of its own |
