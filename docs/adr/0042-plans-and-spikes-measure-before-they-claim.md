@@ -71,7 +71,11 @@ on these topics rewrites this record.
   M4b's path limit reversed a Hermite test naming a chain of 30 000, found by the gate
   after the plan (2026-11-21), and U2's prototype, its suite passing, failed the gate's
   `cargo doc` by a link to a private item (the retrospective after U4, 2026-11-28, the
-  owner deciding). A fixture whose signs, crossings or normals are set against
+  owner deciding). The prototype's copy is `HEAD`'s tree under `out/<name>` with the
+  repository's `.git` copied in, its hooks standing (P3): M9 Unit 4's prototype was
+  twice to be committed with its hooks skipped (`--no-verify`, `core.hooksPath=/dev/null`),
+  `claude_guard.py` refusing both, the way being kept nowhere in the repository (the
+  retrospective of 2026-12-02, the owner deciding). A fixture whose signs, crossings or normals are set against
   a reference keeps its plane faces and radii off the lattice (P4): the pairings' Hermite
   probe found 26 and 37 crossings a right angle off where a cylinder's faces lay on the
   lattice of 0.5, both operands zero at a lattice point (the retrospective of 2026-11-23,

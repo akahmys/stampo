@@ -17,7 +17,10 @@ that does not apply says why not.
    and each existing test whose assertion the change reverses, found by running the whole
    gate (`verify_compliance.sh`) in the prototype's copy, a repository committed from
    `HEAD`'s tree, before the plan goes to the human, named with what it will assert
-   instead, and the gate's last line quoted.
+   instead, and the gate's last line quoted. The copy is made under the git-ignored
+   `out/<name>`, `git archive HEAD | tar -x -C out/<name>` and the repository's `.git`
+   copied into it, so that it stands at `HEAD` with its hooks; nothing in it is committed
+   with the hooks skipped.
 4. [ ] **The check that would fail if the change were wrong**; a verification plan that
    cannot fail is a list of commands.
    - What makes each test's property hold, measured by running the fixture, its command
