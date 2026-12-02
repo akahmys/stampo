@@ -45,9 +45,12 @@ A spike (PLANNING.md §3) is planned with [plan.md](plan.md) and run by this lis
 5. [ ] **Its time and largest resident memory** are taken by `scripts/audit/timed.py`, on a
    quiet machine (TESTING.md T13); one that may pass a minute or 2 GB runs first on a
    smaller case. A report that quotes a time is measured by `spikes/<name>/run.sh`, run by
-   `sh`: it makes the copy (`git archive HEAD`, the patch, the build), first prints
-   `## run.sh <HEAD's hash> <date>`, and runs every command it times one after the other,
-   each written out, not held in a shell variable (`reports.py`).
+   `sh`: it makes the copy (`git archive` of its base, the patch, the build), first prints
+   `## run.sh <its base's hash> <date>`, and runs every command it times one after the other,
+   each written out, not held in a shell variable (`reports.py`). A `run.sh` that patches
+   the product names its base, the commit its patch was written against, and copies that,
+   not `HEAD`, so that a later change to the code it patches leaves it running as
+   measured.
 6. [ ] **Its program prints every total** the report quotes; its whole output, as run for
    the report, is kept beside it as `OUTPUT.txt` (PLANNING.md §6 item 6).
 

@@ -19,8 +19,8 @@ A time the report quotes, a decimal followed by `s`, `ms` or `µs`, is measured 
 The spikes in `REPORTS_BEFORE_TIMED`, whose programs timed themselves, are not checked so.
 
 A report that quotes a time has `spikes/<name>/run.sh`, which builds the copy and runs
-every command it times one after the other, its first line printing `## run.sh <HEAD's
-hash> <date>` (TESTING.md T13, ADR-0039 D6); each time the report quotes is printed after
+every command it times one after the other, its first line printing `## run.sh <its
+base's hash> <date>`, the commit it copies (TESTING.md T13, ADR-0039 D6, ADR-0042); each time the report quotes is printed after
 the last such line in `OUTPUT.txt`, and is checked against `timed.py`'s load line there,
 so that the times set against each other come from one run. The spikes in
 `REPORTS_BEFORE_RUN`, written before the rule, are not checked so.
