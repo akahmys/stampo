@@ -1362,7 +1362,9 @@ def fuzz_list() -> list:
 
 def boundary_list() -> list:
     """`boundary.py`'s judgement (TESTING.md T10) on runs given: a result or a stop passes,
-    a run refused, failed or naming no result fails; and its limits, at and past each."""
+    a run refused, failed or naming no result fails; a case past twice its accepted figure,
+    stopped where its figure is a time, or without a figure, fails; and its limits, at and
+    past each."""
     sys.path.insert(0, str(ROOT / "scripts" / "audit"))
     import boundary  # noqa: E402
 
@@ -1370,15 +1372,26 @@ def boundary_list() -> list:
               "            21430272  maximum resident set size\n"
               "timed: load at the start 1.00 1.00 1.00, at the end 1.00 1.00 1.00\n")
     judge = lambda status, output: lambda root: boundary.judged("b1 5", status, output, report)[0]
+    timed_at = lambda seconds, gigabytes: report.replace("0.14 real", f"{seconds} real").replace(
+        "21430272", str(int(gigabytes * 1e9)))
+    figured = lambda label, output, seconds, gigabytes: lambda root: boundary.judged(
+        label, 0, output, timed_at(seconds, gigabytes))[0]
     halt = lambda seconds, resident: lambda root: [why] if (why := boundary.stopped(seconds, resident)) else []
     most, held = boundary.MOST_SECONDS, boundary.MOST_BYTES
     return [
         ("a result", {}, judge(0, "RESULT ok 26 leaves\n"), None),
         ("a refusal", {}, judge(0, "RESULT refused: 300 points\n"), None),
-        ("a case stopped", {}, judge(0, "STOPPED past 60 s\n"), None),
+        ("a case stopped", {}, judge(0, "STOPPED past 60 s\n"), "stopped, its accepted time 0.46 s"),
         ("a case refused on load", {}, judge(2, ""), "exited 2"),
         ("xtask failing", {}, judge(1, "xtask: no case zz\n"), "exited 1"),
         ("no result named", {}, judge(0, "thread 'main' panicked\n"), "names no result"),
+        ("within twice its figure", {}, figured("s3 10000", "RESULT ok\n", 19.3, 3.6), None),
+        ("past twice its time", {}, figured("s3 10000", "RESULT ok\n", 19.4, 1.0), "past twice its accepted 9.66 s"),
+        ("past twice by less than the slack", {}, figured("b1 5", "RESULT ok\n", 1.4, 0.02), None),
+        ("past twice its memory", {}, figured("s3 10000", "RESULT ok\n", 1.0, 3.7), "past twice its accepted 1.81 GB"),
+        ("stopped against a time", {}, figured("s3 10000", "STOPPED past 60 s\n", 60.1, 1.0), "stopped, its accepted time"),
+        ("stopped as accepted", {}, figured("s2 16", "STOPPED past 60 s\n", 60.1, 0.16), None),
+        ("no figure", {}, figured("zz 1", "RESULT ok\n", 0.1, 0.01), "no accepted figure"),
         ("at the time", {}, halt(most, held), None),
         ("past the time", {}, halt(most + 0.1, 0), "past 60 s"),
         ("past the memory", {}, halt(1.0, held + 1), "past 4 GB"),

@@ -8,9 +8,14 @@ Each case is `xtask boundary CASE SIZE [h]`, built first, unmeasured, in the dev
 the tests use. It waits for a quiet machine by `timed.py`'s wait and runs through
 `timed.py`, which gives its time and largest resident memory and the loads at its start
 and end (TESTING.md T13); it is stopped past `MOST_SECONDS` or `MOST_BYTES`, as the
-reviews stopped theirs. Its line is printed; what the times mean is the review's to judge,
-and no time fails the probe. A case fails it when it does not run: the machine never
-quiet, `xtask` failing, or its output naming no result.
+reviews stopped theirs. Its line is printed. A case fails it when it does not run: the
+machine never quiet, `xtask` failing, or its output naming no result; and when it passes
+its accepted figure in `FIGURES` twice over, by more than `SLACK_SECONDS` or `SLACK_BYTES`,
+is stopped where its figure is not a stop, or has no figure (ADR-0043). A figure is the
+last a review accepted: a case past it is a review's to judge, then fixed or its figure
+raised in a commit naming ADR-0043. Nested shells' time grew from 1.23 s to past 60 s,
+and a row of 10 000 cubes hollowed from 9.66 s and 1.81 GB to 29.21 s and 3.50 GB, unseen
+between reviews that set no time against the last (the retrospective of 2026-12-03).
 
     boundary.py --one BINARY CASE SIZE [h]   one case under the limits, as `timed.py` runs it
 """
@@ -39,6 +44,21 @@ SUITE = [
     ("c1", "500"), ("c2", "8"), ("c2", "1000"),
     ("w1", "64"), ("w2", "100000"), ("l1", "100000"), ("l2", "100000"),
 ]
+# Each case's accepted time in seconds, or None for a stop the review accepted, and its
+# memory in GB: M9's review's run (2026-12-02, ADR-0043), but `s3`'s, the last a review set
+# against its search (2026-11-18, ADR-0024), and `s2`'s, its time accepted (2026-12-03).
+FIGURES = {
+    "b1 5": (0.46, 0.02), "b2 1000": (0.15, 0.02), "b2 1000 h": (0.14, 0.02),
+    "b3 30": (0.14, 0.02), "s1 2": (0.73, 0.05), "s1 2 h": (2.63, 0.06),
+    "s2 16": (None, 0.16), "s2 16 h": (None, 0.17), "s3 10000": (9.66, 1.81),
+    "r1 10000": (0.16, 0.02), "t1 256": (0.14, 0.02), "t2 256": (0.14, 0.02),
+    "n1 100000": (0.13, 0.02), "n2 1000": (0.57, 0.14), "n3 10000": (2.35, 1.19),
+    "c1 500": (0.16, 0.02), "c2 8": (0.14, 0.02), "c2 1000": (0.14, 0.02),
+    "w1 64": (5.63, 0.02), "w2 100000": (2.35, 0.02), "l1 100000": (0.34, 0.10),
+    "l2 100000": (3.76, 0.11),
+}
+SLACK_SECONDS = 1.0
+SLACK_BYTES = 0.1
 REAL = re.compile(r"([\d.]+) real")
 RESIDENT = re.compile(r"(\d+)\s+maximum resident set size")
 STOPPED = "STOPPED"
@@ -81,10 +101,29 @@ def judged(label: str, status: int, output: str, report: str) -> tuple:
         problems.append(f"{label}: exited {status}: {output.strip()[-200:] or report.strip()[-200:]}")
     elif result is None:
         problems.append(f"{label}: its output names no result: {output.strip()[-200:]}")
+    elif real and resident:
+        problems += past(label, result, float(real.group(1)), int(resident.group(1)) / 1e9)
     held = f"{int(resident.group(1)) / 1e9:.2f} GB" if resident else "memory not read"
     line = (f"{label}: {result or 'no result'}; {real.group(1) + ' s' if real else 'time not read'}, "
             f"{held}; {loads.removeprefix('timed: ')}")
     return problems, line
+
+
+def past(label: str, result: str, seconds: float, gigabytes: float) -> list:
+    """How a case that ran, its line beginning `result`, passes its figure (`FIGURES`)."""
+    if label not in FIGURES:
+        return [f"{label}: no accepted figure in FIGURES"]
+    time_was, memory_was = FIGURES[label]
+    problems = []
+    if time_was is None:
+        pass
+    elif result.startswith(STOPPED):
+        problems.append(f"{label}: stopped, its accepted time {time_was} s")
+    elif seconds > 2 * time_was and seconds > time_was + SLACK_SECONDS:
+        problems.append(f"{label}: {seconds} s, past twice its accepted {time_was} s")
+    if gigabytes > 2 * memory_was and gigabytes > memory_was + SLACK_BYTES:
+        problems.append(f"{label}: {gigabytes:.2f} GB, past twice its accepted {memory_was} GB")
+    return problems
 
 
 def main() -> int:
