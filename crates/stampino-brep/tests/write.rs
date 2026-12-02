@@ -20,9 +20,9 @@ use common::brep;
 use stampino_param::primitives::{cone, cuboid, sphere, torus};
 use stampino_param::{
     CircularPattern, Curve, Curve3d, Cylinder, Difference, Extrusion, Graph, GraphError,
-    Intersection, Law, LinearPattern, MeridionalMap, Node, NodeId, OnMap, Profile, Revolution,
-    Ruled, Scroll, Sweep, Template, Thickening, Transform, Union, Value, canonical, instantiate,
-    read,
+    Intersection, Law, LinearPattern, Loft, MeridionalMap, Node, NodeId, OnMap, Profile,
+    Revolution, Ruled, Scroll, Section, Sweep, Template, Thickening, Transform, Union, Value,
+    canonical, instantiate, read,
 };
 
 /// m′ from ρ = 1.5 to 6 on a disc: ln 4.
@@ -2364,4 +2364,173 @@ fn a_sweep_along_a_closed_trefoil_is_closed() {
         / (3.0 * f64::from(n));
     let (found, exact) = (signed_volume(&mesh), 0.8 * length);
     assert!(found > 0.0 && (found - exact).abs() < 0.01 * exact, "volume {found}, {exact}");
+}
+
+/// The loft of `sections`, each a fraction and a profile, along `path`, added to `graph`.
+fn add_loft(graph: &mut Graph, path: Curve3d, sections: Vec<(f64, Profile)>) -> NodeId {
+    let path = graph.add(Node::Curve3d(path)).unwrap();
+    let sections = sections.into_iter().map(|(at, profile)| Section::new(at, profile)).collect();
+    graph.add(Node::Loft(Loft::new(path, sections, 4.0))).unwrap()
+}
+
+/// The square of half-side `s` about the origin, anticlockwise, or clockwise if `clockwise`.
+fn square_of(s: f64, clockwise: bool) -> Vec<[f64; 2]> {
+    let mut square = vec![[-s, -s], [s, -s], [s, s], [-s, s]];
+    if clockwise {
+        square.reverse();
+    }
+    square
+}
+
+/// Squares of half-sides 1 cm and 2 cm along a straight `Curve3d` from z = 0.3 cm to 4.3 cm,
+/// in a graph in centimetres, the sections both anticlockwise, both clockwise, or the second
+/// the same square as a polyline curve, so that the first is read as a curve of degree 1:
+/// each a closed solid in millimetres of six faces, its sides then its start and its end,
+/// its start the plane z = 3 mm, its end z = 43 mm, and of the frustum's volume,
+/// 40/3 · (20² + 40² + 20 · 40) mm³, its sides planes; the clockwise one, rewound, passes
+/// arris's full check, which takes most of the test's time.
+#[test]
+fn a_straight_loft_of_two_squares_is_its_frustum() {
+    let line = || Curve3d::polyline(vec![[0.0, 0.0, 0.3], [0.0, 0.0, 4.3]]);
+    let wanted = sided(4, START_END);
+    let mut closed = square_of(2.0, false);
+    closed.extend(closed.first().copied());
+    let fixtures = [
+        (Profile::Polygon(square_of(1.0, false)), Some(square_of(2.0, false)), false),
+        (Profile::Polygon(square_of(1.0, true)), Some(square_of(2.0, true)), true),
+        (Profile::Polygon(square_of(1.0, false)), None, false),
+    ];
+    for (first, second, full) in fixtures {
+        let mut graph = Graph::new(Unit::Centimetre);
+        let second = match second {
+            Some(square) => Profile::Polygon(square),
+            None => {
+                Profile::Curve(graph.add(Node::Curve(Curve::polyline(closed.clone()))).unwrap())
+            }
+        };
+        let root = add_loft(&mut graph, line(), vec![(0.0, first), (1.0, second)]);
+        let built = brep(&graph, root).unwrap();
+        assert_eq!(face_kinds(&built), wanted, "the faces' names in order");
+        if full {
+            let report = check(built.model(), built.bodies()[0], Level::Full);
+            assert!(report.is_ok(), "the full check finds {report}");
+        }
+        for ((surface, _), name) in solid(&built, 0).faces().iter().zip(&wanted) {
+            let z = surface.eval(0.5, 0.5).point.z;
+            match name.as_str() {
+                "start" => assert!((z - 3.0).abs() < 1e-9, "the start at z = {z}"),
+                "end" => assert!((z - 43.0).abs() < 1e-9, "the end at z = {z}"),
+                _ => {}
+            }
+        }
+        let mesh = one_solid(&graph, root, (6, &wanted));
+        let (found, exact) = (signed_volume(&mesh), 40.0 / 3.0 * (400.0 + 1600.0 + 800.0));
+        assert!((found - exact).abs() < 1e-6, "volume {found}, exactly {exact}");
+    }
+}
+
+/// Squares of half-sides 1, 2 and 1 at 0, a tenth of the way and the end along a straight
+/// path from z = 0.3 to 4.3, Q34's F4: a piece each side of the middle section, eight sides
+/// and two ends, their sides on the zero set within 10⁻⁴ mm, the field at height z, t =
+/// (z − 0.3)/4, the square of half-side s(t) rising linearly to 2 at t = 0.1 and falling
+/// back to 1; and of the two frusta's volume, 0.4/3 · 28 + 3.6/3 · 28.
+#[test]
+fn a_loft_through_three_squares_bends_at_its_middle_section() {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let line = Curve3d::polyline(vec![[0.0, 0.0, 0.3], [0.0, 0.0, 4.3]]);
+    let sections = [(0.0, 1.0), (0.1, 2.0), (1.0, 1.0)]
+        .map(|(at, s)| (at, Profile::Polygon(square_of(s, false))));
+    let root = add_loft(&mut graph, line, sections.to_vec());
+    let unit = square_of(1.0, false);
+    let field = |[x, y, z]: [f64; 3]| {
+        let t = ((z - 0.3) / 4.0).clamp(0.0, 1.0);
+        let s = if t < 0.1 { 1.0 + 10.0 * t } else { 2.0 - (t - 0.1) / 0.9 };
+        s * stampino::sdf::polygon([x / s, y / s], &unit)
+    };
+    let worst = worst_on_sweep_sides(&brep(&graph, root).unwrap(), &field);
+    assert!(worst < FIT_TOLERANCE, "a side lies {worst} from the zero set");
+    let mesh = one_solid(&graph, root, (10, &sided(4, START_END)));
+    let (found, exact) = (signed_volume(&mesh), 0.4 / 3.0 * 28.0 + 3.6 / 3.0 * 28.0);
+    assert!((found - exact).abs() < 1e-9, "volume {found}, exactly {exact}");
+}
+
+/// The circle of radius `r` lofted, by `alpha`, towards the diamond of radius `r` on its
+/// knots, its middle control points at the midpoints of its sides: their homogeneous
+/// control coordinates blended linearly (ADR-0052).
+fn circle_to_diamond(r: f64, alpha: f64) -> Curve {
+    let circle = Curve::circle([0.0, 0.0], r);
+    let (points, weights) = circle
+        .points()
+        .iter()
+        .zip(circle.weights())
+        .enumerate()
+        .map(|(k, ([x, y], w))| {
+            let diamond = if k % 2 == 1 { [x / 2.0, y / 2.0] } else { [*x, *y] };
+            let (a, b) = ((1.0 - alpha) * w, alpha);
+            let weight = a + b;
+            ([(a * x + b * diamond[0]) / weight, (a * y + b * diamond[1]) / weight], weight)
+        })
+        .unzip();
+    Curve::new(2, circle.knots().to_vec(), points, weights)
+}
+
+/// The fraction t of the way along the quarter circle of radius 10 about z at the point
+/// `p`, its angle found by halving, and `p` in the arc's own frame there, u = e_ρ and
+/// v = −e_z, the axis least along the first tangent (0, 1, 0) being x.
+fn on_quarter_arc([x, y, z]: [f64; 3]) -> (f64, [f64; 2]) {
+    let angle_at = |t: f64| {
+        let middle = std::f64::consts::SQRT_2 * t * (1.0 - t);
+        (middle + t * t).atan2((1.0 - t) * (1.0 - t) + middle)
+    };
+    let theta = y.atan2(x).clamp(0.0, PI / 2.0);
+    let (mut lo, mut hi) = (0.0_f64, 1.0_f64);
+    for _ in 0..64 {
+        let mid = 0.5 * (lo + hi);
+        if angle_at(mid) < theta { lo = mid } else { hi = mid }
+    }
+    (0.5 * (lo + hi), [x.hypot(y) - 10.0, -z])
+}
+
+/// The fraction t of the way along the straight path from z = 0.3 to 4.3 at the point
+/// `p`, and `p` in its frame, u = x and v = y, the axis least along the tangent z being x.
+fn on_straight_line([x, y, z]: [f64; 3]) -> (f64, [f64; 2]) {
+    (((z - 0.3) / 4.0).clamp(0.0, 1.0), [x, y])
+}
+
+/// A circle of radius 2 lofted to the diamond of radius 2 at 0.4 of the way and back to the
+/// circle, along the quarter circle of radius 10 about z and along the straight path from
+/// z = 0.3 to 4.3, where the tangent does not turn and a piece has the fewest points: a
+/// piece each side of the diamond, eight sides and two ends, their sides within 10⁻⁴ mm of
+/// the zero set along the arc, and within 10⁻⁶ mm along the line, where a loft's 17 points
+/// along a piece leave 3.393 × 10⁻⁸ and a sweep's 5 would leave 6.991 × 10⁻⁶ (2026-12-02),
+/// the field worked out from the path's own frame, the section at the point's fraction t
+/// the two neighbours' homogeneous control coordinates blended, against the curve's signed
+/// distance at the point's offset in that frame.
+#[test]
+fn a_circle_lofted_to_a_diamond_and_back_lies_on_its_zero_set() {
+    let line = Curve3d::polyline(vec![[0.0, 0.0, 0.3], [0.0, 0.0, 4.3]]);
+    type Place = fn([f64; 3]) -> (f64, [f64; 2]);
+    let fixtures: [(Curve3d, Place, f64); 2] =
+        [(quarter_arc(10.0), on_quarter_arc, FIT_TOLERANCE), (line, on_straight_line, 1e-6)];
+    for (path, place, bound) in fixtures {
+        let mut graph = Graph::new(Unit::Millimetre);
+        let diamond = graph.add(Node::Curve(circle_to_diamond(2.0, 1.0))).unwrap();
+        let circle = add_circle(&mut graph, [0.0, 0.0], 2.0, false);
+        let sections = vec![
+            (0.0, Profile::Curve(circle)),
+            (0.4, Profile::Curve(diamond)),
+            (1.0, Profile::Curve(circle)),
+        ];
+        let root = add_loft(&mut graph, path, sections);
+        let field = |p: [f64; 3]| {
+            let (t, q) = place(p);
+            let alpha = if t < 0.4 { t / 0.4 } else { (1.0 - t) / 0.6 };
+            let curve = circle_to_diamond(2.0, alpha);
+            stampino::curve::signed_distance(&curve, q, 1.0, &Search::DEFAULT).unwrap()
+        };
+        let worst = worst_on_sweep_sides(&brep(&graph, root).unwrap(), &field);
+        assert!(worst < bound, "a side lies {worst} from the zero set, past {bound}");
+        let mesh = one_solid(&graph, root, (10, &sided(4, START_END)));
+        assert!(signed_volume(&mesh) > 0.0, "the solid is turned inside out");
+    }
 }

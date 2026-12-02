@@ -244,7 +244,8 @@ polygon's. Its frame and field are the sweep's, unscaled and untwisted, the prof
 point's fraction taking the profile's place and each end face its end section; its box is
 its path's grown by the farthest control point of any section, a blend of two lying within
 their control points' blends. It declares a Lipschitz constant (ADR-0028); that it keeps
-clear of itself is not checked, and its B-rep is not built (`BrepError::Unsupported`). A circular pattern takes one operand
+clear of itself is not checked. `stampino::sweep::Swept::section` gives its section at
+each fraction of the way, which its B-rep is built from (§6). A circular pattern takes one operand
 and a count of copies, one or more, copy k turned about z by 2πk/count, anticlockwise seen
 from +z. A linear pattern (`LinearPattern`) takes one operand, a step, a vector of a length
 above zero, and a count of copies, one or more, copy k moved by k times the step; a grid is
@@ -517,7 +518,7 @@ graph's lengths in its unit converted, and its faces' names, each the name of th
 it is built from, `{path}{kind}{node}:{face}`, as Hermite data and a named mesh give it
 (§5.4, `stampino::FaceNames`, ADR-0038): each shape numbers its faces as it builds them by
 the SDF's numbers, a profile wound the other way, a revolution's faces by the edge arris
-records each was turned from, a scroll's and a sweep's pieces and a thickening's patches sharing their
+records each was turned from, a scroll's, a sweep's and a loft's pieces and a thickening's patches sharing their
 face's number, and the instance's path is the one the SDF's walk finds, looked up by the
 node and its placement's value. A thickening's 42 faces carry four names: its sheets and
 its ends' half-cylinders its sides + and −, its tubes and its corners its edges s0 and s1,
@@ -573,7 +574,10 @@ of the tangent's turn and the twist's together, summed at 33 points of the piece
 five and at most 129 along it; its ends are planes normal to the path's tangent there, and
 a closed path has none, its last sides sharing its first's edges where they meet within
 10⁻⁹ mm and `SEAM_ANGLE` times their distance from the path, which the graph lets through,
-and refused as a seam otherwise. Each is wound so, whichever way its profile runs, a polygon by the sign
+and refused as a seam otherwise. A loft is built as a sweep is, its profile at each point
+along it its section there as its field blends it (`Swept::section`, §4.1), a polygon's
+edges or a curve's spans, wound by the way its sections turn; its pieces break at its
+sections' fractions too, and take at least 17 points along each (ADR-0052). Each is wound so, whichever way its profile runs, a polygon by the sign
 of its area and a curve by the SDF's turn (§4.1), because a solid wound the other way is
 closed too, turned inside out. A profile crossing itself is refused before (§4.1). A
 revolution leaving the axis by an edge not perpendicular to it is a cone with its apex on

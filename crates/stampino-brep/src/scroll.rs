@@ -12,7 +12,7 @@ use std::f64::consts::{PI, TAU};
 
 use arris::math::{Frame, Point3, Vec3};
 use stampino::curve::{orientation, point};
-use stampino_param::{Graph, Law, Node, NodeId, Profile, Scroll};
+use stampino_param::{Curve, Graph, Law, Node, NodeId, Profile, Scroll};
 
 use crate::Numbered;
 use crate::error::{BrepError, ProfileProblem};
@@ -70,6 +70,7 @@ struct Station {
 
 /// One of the profile's edges or knot spans in its local plane: its points, and the
 /// numbers of the vertices it runs from and to.
+#[derive(Clone)]
 pub(crate) struct Side {
     pub(crate) points: Vec<[f64; 2]>,
     front: usize,
@@ -78,6 +79,7 @@ pub(crate) struct Side {
 
 /// The profile as it runs: its vertices, its sides as the field numbers them, and the
 /// sides in the order they run.
+#[derive(Clone)]
 pub(crate) struct Outline {
     vertices: Vec<[f64; 2]>,
     pub(crate) sides: Vec<Side>,
@@ -216,39 +218,49 @@ pub(crate) fn outline(
     profile: &Profile,
     clockwise: bool,
 ) -> Result<Outline, BrepError> {
-    let (Outline { vertices, mut sides, mut order }, anticlockwise) = match profile {
-        Profile::Polygon(points) => {
-            let count = points.len();
-            let sides = points
-                .iter()
-                .zip(points.iter().cycle().skip(1))
-                .enumerate()
-                .map(|(k, (&a, &b))| Side { points: vec![a, b], front: k, back: (k + 1) % count })
-                .collect();
-            let order = (0..count).collect();
-            let outline = Outline { vertices: points.clone(), sides, order };
-            (outline, profile::turns_anticlockwise(points))
+    let (outline, anticlockwise) = match profile {
+        Profile::Polygon(points) => (polygon_outline(points), profile::turns_anticlockwise(points)),
+        Profile::Curve(id) => {
+            let Node::Curve(c) = graph.get(*id)? else {
+                return Err(BrepError::Unsupported { node });
+            };
+            (curve_outline(c)?, orientation(*id, c)? > 0.0)
         }
-        Profile::Curve(id) => curve_outline(graph, node, *id)?,
     };
-    if anticlockwise == clockwise {
-        for side in &mut sides {
-            side.points.reverse();
-            std::mem::swap(&mut side.front, &mut side.back);
-        }
-        order.reverse();
-    }
-    Ok(Outline { vertices, sides, order })
+    Ok(outline.wound(anticlockwise, clockwise))
 }
 
-/// The curve node `id`, the profile of `node`, as it runs: its vertices at the starts of
-/// its knot spans, its sides, [`ACROSS`] points along each span; and whether it runs
-/// anticlockwise.
-fn curve_outline(graph: &Graph, node: NodeId, id: NodeId) -> Result<(Outline, bool), BrepError> {
-    let Node::Curve(c) = graph.get(id)? else {
-        return Err(BrepError::Unsupported { node });
-    };
-    let anticlockwise = orientation(id, c)? > 0.0;
+impl Outline {
+    /// The outline, running anticlockwise if `anticlockwise`, run clockwise, or anticlockwise
+    /// if not `clockwise`.
+    pub(crate) fn wound(self, anticlockwise: bool, clockwise: bool) -> Self {
+        let Outline { vertices, mut sides, mut order } = self;
+        if anticlockwise == clockwise {
+            for side in &mut sides {
+                side.points.reverse();
+                std::mem::swap(&mut side.front, &mut side.back);
+            }
+            order.reverse();
+        }
+        Outline { vertices, sides, order }
+    }
+}
+
+/// The polygon `points` as it runs: its vertices, a side from each to the next.
+pub(crate) fn polygon_outline(points: &[[f64; 2]]) -> Outline {
+    let count = points.len();
+    let sides = points
+        .iter()
+        .zip(points.iter().cycle().skip(1))
+        .enumerate()
+        .map(|(k, (&a, &b))| Side { points: vec![a, b], front: k, back: (k + 1) % count })
+        .collect();
+    Outline { vertices: points.to_vec(), sides, order: (0..count).collect() }
+}
+
+/// The closed curve `c` as it runs: its vertices at the starts of its knot spans, its
+/// sides, [`ACROSS`] points along each span.
+pub(crate) fn curve_outline(c: &Curve) -> Result<Outline, BrepError> {
     let knots = c.knots();
     let starts: Vec<f64> = curve::spans(knots).map(|(a, _)| a).collect();
     let last = knots.last().copied().unwrap_or(0.0);
@@ -266,8 +278,7 @@ fn curve_outline(graph: &Graph, node: NodeId, id: NodeId) -> Result<(Outline, bo
         points.push(next);
         sides.push(Side { points, front: k, back: (k + 1) % count });
     }
-    let outline = Outline { vertices, sides, order: (0..count).collect() };
-    Ok((outline, anticlockwise))
+    Ok(Outline { vertices, sides, order: (0..count).collect() })
 }
 
 /// The number of points the faces of the scroll `node` are fitted through, as

@@ -101,10 +101,13 @@ struct Sections {
     turn: f64,
 }
 
-/// A loft's section at a fraction of the way: a polygon where every section is one, or a
-/// curve.
-enum Blended {
+/// A loft's section at a fraction of the way (ADR-0052): a polygon where every section is
+/// one, or a curve.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Blended {
+    /// The polygon's vertices.
     Polygon(Vec<[f64; 2]>),
+    /// The curve, of the sections' degree and knots.
     Curve(Curve),
 }
 
@@ -342,8 +345,8 @@ impl<'g> Swept<'g> {
         self.closed
     }
 
-    /// The fractions of the way where it may bend, in order from 0 to 1: its ends and each
-    /// knot inside its path's or its laws' domains.
+    /// The fractions of the way where it may bend, in order from 0 to 1: its ends, each
+    /// knot inside its path's or its laws' domains, and a loft's sections' fractions.
     #[must_use]
     pub fn breaks(&self) -> Vec<f64> {
         let inside = |knots: &[f64]| -> Vec<f64> {
@@ -356,9 +359,22 @@ impl<'g> Swept<'g> {
         for law in self.scale.iter().chain(&self.twist) {
             out.extend(inside(law.knots()));
         }
+        if let Shape::Sections(sections) = &self.profile {
+            out.extend(sections.at.iter().filter(|a| 0.0 < **a && **a < 1.0));
+        }
         out.sort_by(f64::total_cmp);
         out.dedup();
         out
+    }
+
+    /// A loft's section at the fraction `t` of the way, as its field blends it, and whether
+    /// its sections run anticlockwise; none for a sweep.
+    #[must_use]
+    pub fn section(&self, t: f64) -> Option<(Blended, bool)> {
+        match &self.profile {
+            Shape::Sections(sections) => Some((sections.at(t), sections.turn > 0.0)),
+            Shape::Polygon(_) | Shape::Curve(..) => None,
+        }
     }
 
     /// The profile's signed distance at its local point `q`, at the fraction `t` of the way.

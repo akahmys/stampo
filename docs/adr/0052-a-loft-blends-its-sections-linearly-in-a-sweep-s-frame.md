@@ -62,5 +62,7 @@ field's cost against a sweep's, and Hermite data.
 - `Node::Loft` (`Loft::new`, `Section`, `MIN_LOFT_SECTIONS`), its checks, canonical
   serialization and `read_graph` seed and dictionary, its field, faces and box in
   `stampino` by `stampino::sweep::Swept::loft`, a section turning the other way refused as
-  `EvalError::TurnsApart`, and `tests/loft.rs` (2026-12-02); its B-rep is refused as
-  `BrepError::Unsupported`.
+  `EvalError::TurnsApart`, and `tests/loft.rs` (2026-12-02).
+- Its B-rep in `stampino-brep`, built by the sweep's from its section at each point along
+  it (`stampino::sweep::Swept::section`, `Blended`), its pieces broken at its sections'
+  fractions too (`Swept::breaks`), and three tests in `tests/write.rs` (2026-12-02).

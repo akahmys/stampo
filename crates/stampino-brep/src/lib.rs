@@ -361,12 +361,10 @@ fn solid(graph: &Graph, node: NodeId, scale: f64) -> Result<Labelled, BrepError>
         }
         Role::Shape(Shape::Scroll(scroll)) => scroll::solid(graph, node, scroll, scale),
         Role::Shape(Shape::Sweep(sweep)) => sweep::solid(graph, node, sweep, scale),
-        // A loft's B-rep is not yet built (ADR-0052).
-        Role::Shape(Shape::Loft(_))
-        | Role::Joined(Joined::Blend(_))
-        | Role::Placed(_)
-        | Role::Meshed(_)
-        | Role::Other(_) => Err(BrepError::Unsupported { node }),
+        Role::Shape(Shape::Loft(loft)) => sweep::loft_solid(graph, node, loft, scale),
+        Role::Joined(Joined::Blend(_)) | Role::Placed(_) | Role::Meshed(_) | Role::Other(_) => {
+            Err(BrepError::Unsupported { node })
+        }
     }?;
     let (spec, numbers) = spec;
     if numbers.len() != spec.faces.len() {
@@ -412,11 +410,8 @@ fn faces(graph: &Graph, node: NodeId) -> Result<usize, BrepError> {
             difference::counts(graph, node)?.faces
         }
         Role::Shape(Shape::Sweep(sweep)) => sweep::faces(graph, node, sweep)?,
-        Role::Shape(Shape::Loft(_))
-        | Role::Joined(Joined::Blend(_))
-        | Role::Placed(_)
-        | Role::Meshed(_)
-        | Role::Other(_) => 0,
+        Role::Shape(Shape::Loft(loft)) => sweep::loft_faces(graph, node, loft)?,
+        Role::Joined(Joined::Blend(_)) | Role::Placed(_) | Role::Meshed(_) | Role::Other(_) => 0,
     })
 }
 
@@ -427,12 +422,11 @@ fn points(graph: &Graph, node: NodeId) -> Result<usize, BrepError> {
         Role::Shape(Shape::Thickening(_)) => blade::POINTS,
         Role::Shape(Shape::Scroll(scroll)) => scroll::points(graph, node, scroll)?,
         Role::Shape(Shape::Sweep(sweep)) => sweep::points(graph, node, sweep)?,
+        Role::Shape(Shape::Loft(loft)) => sweep::loft_points(graph, node, loft)?,
         Role::Joined(Joined::Difference(_) | Joined::Intersection(_)) => {
             difference::counts(graph, node)?.points
         }
-        Role::Shape(
-            Shape::Cylinder(_) | Shape::Extrusion(_) | Shape::Revolution(_) | Shape::Loft(_),
-        )
+        Role::Shape(Shape::Cylinder(_) | Shape::Extrusion(_) | Shape::Revolution(_))
         | Role::Joined(Joined::Blend(_))
         | Role::Placed(_)
         | Role::Meshed(_)
@@ -446,8 +440,8 @@ mod tests {
 
     use stampino::Unit;
     use stampino_param::{
-        CircularPattern, Curve, Curve3d, Cylinder, Difference, Extrusion, Graph, Law, Node, NodeId,
-        Profile, Representation, Revolution, Scroll, Sweep, Value,
+        CircularPattern, Curve, Curve3d, Cylinder, Difference, Extrusion, Graph, Law, Loft, Node,
+        NodeId, Profile, Representation, Revolution, Scroll, Section, Sweep, Value,
     };
 
     use super::{MAX_FACES, brep, faces};
@@ -515,10 +509,31 @@ mod tests {
         })
     }
 
+    /// Lofts along the straight path from z = 0 to 4: a square to a square twice its size
+    /// to the first again, a piece each side of the middle, and a square to the same square
+    /// as a polyline curve, its sides the curve's spans, added to `graph`.
+    fn lofts(graph: &mut Graph) -> [NodeId; 2] {
+        let square = |s: f64| vec![[-s, -s], [s, -s], [s, s], [-s, s]];
+        let mut closed = square(1.0);
+        closed.extend(closed.first().copied());
+        let curve = graph.add(Node::Curve(Curve::polyline(closed))).unwrap();
+        let three = [(0.0, Profile::Polygon(square(1.0))), (0.4, Profile::Polygon(square(2.0)))]
+            .into_iter()
+            .chain([(1.0, Profile::Polygon(square(1.0)))]);
+        let mixed = [(0.0, Profile::Polygon(square(1.0))), (1.0, Profile::Curve(curve))];
+        [three.collect::<Vec<_>>(), mixed.to_vec()].map(|sections| {
+            let path = Curve3d::polyline(vec![[0.0, 0.0, 0.0], [0.0, 0.0, 4.0]]);
+            let path = graph.add(Node::Curve3d(path)).unwrap();
+            let sections = sections.into_iter().map(|(at, p)| Section::new(at, p)).collect();
+            graph.add(Node::Loft(Loft::new(path, sections, 2.0))).unwrap()
+        })
+    }
+
     /// The count is the faces built for a cylinder, an extrusion of a polygon and of a
     /// circle's four spans, a revolution clear of the axis, of a polygon and of a circle, one
     /// along the axis, which loses its run there, a cone, its apex on the axis, a scroll, and
-    /// a sweep along an open path and a closed one.
+    /// a sweep along an open path and a closed one, and a loft of three polygons and of a
+    /// polygon and a curve.
     #[test]
     fn faces_are_counted_as_built_or_more() {
         let mut graph = Graph::new(Unit::Millimetre);
@@ -541,9 +556,11 @@ mod tests {
         let profile = Profile::Polygon(gon.collect());
         let scroll = add(Node::Scroll(Scroll::new(profile, laws, 4.0, angles, 1.5)));
         let [open, closed] = sweeps(&mut graph);
+        let [three, mixed] = lofts(&mut graph);
         let shapes =
             [(cylinder, 3), (prism, 6), (disc, 6), (ring, 4), (torus, 4), (hub, 5), (cone, 2)];
-        let shapes = shapes.into_iter().chain([(scroll, 26), (open, 6), (closed, 16)]);
+        let lofts = [(three, 10), (mixed, 6)];
+        let shapes = shapes.into_iter().chain([(scroll, 26), (open, 6), (closed, 16)]).chain(lofts);
         for (node, faces) in shapes {
             assert_eq!(counted(&graph, node), (faces, faces), "node {node}");
         }
