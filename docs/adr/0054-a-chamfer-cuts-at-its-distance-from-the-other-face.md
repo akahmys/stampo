@@ -1,6 +1,6 @@
 # ADR-0054: A chamfer cuts at its distance from the other face, as a node of its own
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-02
 
 ## Context

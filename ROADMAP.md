@@ -9,11 +9,10 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: ADR-0053 — `stampino`'s grid operations moved to the module `grid`, which
-  names nothing of the crate outside it and of its crates brodo and `thiserror` alone, its
-  own `OpError` and `Lattice`, ready to move to brodo; the public API unchanged; CODING.md
-  Rule 23, held by `scripts/audit/source.py` (2026-12-02). Next: M9's chamfer (CSG join
-  node, SDF-only), Q35's ADR first.
+- **Done**: ADR-0054 — Q35 (`spikes/q35-chamfer`) answered: a chamfer's `c` is its edge's
+  distance from the other face, `Node::Chamfer` a node of its own with `c1` and `c2`, its
+  field min(a, b, β) along a blend's paths (2026-12-02). Next: M9's chamfer built to
+  ADR-0054, its plan approved first.
 - **Next**, set by the owner (2026-11-30, reordered by general shape-kernel priority):
   M5's core measurements first (B-rep mass properties and surface area, closed voids, wall
   thickness field, and M5's second half on `Offset`/`Opening`/`Closing`/`Shell`), then M7
@@ -156,7 +155,7 @@ History is in git.
     data's in Q29b's bed at `HEAD` (2026-11-28). `tests/ties.rs` holds neither `m3` nor
     `row`, whose step 0.3 is no dyadic rational, their references needing exact arithmetic.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 
@@ -360,7 +359,9 @@ After M7 (reordered by the owner, 2026-11-30); plan approved by the owner (2026-
 - [x] Spike: a loft's section correspondence, interpolation, SDF evaluation and B-rep fitting
       (answers Q34; `spikes/q34-loft`, ADR-0052)
 - [x] A loft through several sections (SDF and B-rep)
-- [ ] A chamfer (CSG join node, SDF-only)
+- [x] Spike: a chamfer's distance, field, band, Hermite data and mesh
+      (answers Q35; `spikes/q35-chamfer`, ADR-0054)
+- [ ] A chamfer (CSG join node, SDF-only, ADR-0054)
 - [ ] Retrospective and refactoring (PLANNING.md §7)
 - [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
 - [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
