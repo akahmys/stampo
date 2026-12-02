@@ -21,12 +21,14 @@ use brodo::tree::Coord;
 use stampino_param::{NodeId, TpmsKind};
 
 use crate::Face;
-use crate::csg;
 use crate::error::EvalError;
 use crate::foot;
-use crate::layers::{self, Edit, LEAF_EDGE, Layers, Tag, apply, region_origin, sampled, to_f32};
-use crate::mesh::grid_mesh;
-use crate::offset::Nearest;
+use crate::grid::csg;
+use crate::grid::layers::{
+    self, Edit, LEAF_EDGE, Layers, Tag, apply, region_origin, sampled, to_f32,
+};
+use crate::grid::mesh::grid_mesh;
+use crate::grid::offset::Nearest;
 use crate::raster::Bounds;
 use crate::scalar::{self, Dual, Probe};
 use crate::settings::Settings;

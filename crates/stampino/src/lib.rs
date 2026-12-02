@@ -25,31 +25,26 @@ pub use brodo;
 
 mod band;
 mod bounds;
-mod csg;
 pub mod curve;
 pub mod error;
 mod field;
 mod foot;
+mod grid;
 mod hermite;
 mod instance;
 pub mod law;
-mod layers;
 pub mod map;
 pub mod mass;
 pub mod mesh;
 pub mod named;
-mod offset;
 pub mod path;
 mod point;
 mod qef;
 mod raster;
 mod reach;
-mod repair;
-pub mod scalar;
 mod scroll;
 pub mod sdf;
 pub mod settings;
-mod shell;
 pub mod source;
 pub mod stl;
 pub mod surface;
@@ -57,8 +52,9 @@ pub mod sweep;
 pub mod thickness;
 mod tpms;
 mod transform;
-pub mod vector;
 pub mod voids;
+
+pub use grid::{scalar, vector};
 
 pub use error::EvalError;
 pub use instance::{MAX_PLACEMENTS, Placements};
@@ -82,12 +78,15 @@ use std::sync::Arc;
 use brodo::grid::Grid;
 use brodo::meta::GridMeta;
 use stampino_param::{
-    FORMAT, Graph, GraphError, Joined, Meshed, Node, NodeId, Role, Shape, Tpms, graph_hash,
+    BlendOperation, FORMAT, Graph, GraphError, Joined, Meshed, Node, NodeId, Role, Shape, Tpms,
+    graph_hash,
 };
 
 use crate::bounds::shape_box;
+use crate::grid::csg::{self, Hard};
+use crate::grid::layers::{Layers, Tag};
+use crate::grid::{offset, shell};
 use crate::instance::{take, walked};
-use crate::layers::{Layers, Tag};
 use crate::transform::Placement;
 
 pub(crate) use field::{Face, ShapeField, shape_field};
@@ -234,7 +233,7 @@ fn joined_layers(
             }
             Role::Joined(joined) => {
                 let parts = parts(graph, id, node, place, &mut placements)?;
-                made.joined(id, csg::Boolean::of(graph, joined, placement.scale())?, parts)?
+                made.joined(id, boolean(graph, joined, placement.scale())?, parts)?
             }
             Role::Meshed(meshed) => {
                 let at = (id, place, placement.scale());
@@ -284,7 +283,7 @@ fn blend_grid(
         } else {
             let hermite =
                 operand_hermite(graph, op, &solid.sdf, placements, settings, sheets.as_deref())?;
-            let (dist, shifted) = offset::shift_blend(solid, &hermite, settings)?;
+            let (dist, shifted) = offset::shift_blend(solid, &hermite, &settings.lattice())?;
             kept_ops[slot] = Some(Arc::new(shifted));
             layers_pair.push(dist);
         }
@@ -294,11 +293,37 @@ fn blend_grid(
     {
         sheets.insert((id, place), Kept::BlendOperands(kept_ops));
     }
-    let boolean = csg::Boolean::of(graph, Joined::Blend(blend), scale)?;
+    let boolean = boolean(graph, Joined::Blend(blend), scale)?;
     let mut iter = layers_pair.into_iter();
     let first = iter.next().ok_or(GraphError::UnknownNode(id))?;
     let second = iter.next().ok_or(GraphError::UnknownNode(id))?;
-    csg::join(boolean, first, &second)
+    Ok(csg::join(boolean, first, &second)?)
+}
+
+/// How `joined`, placed at `scale`, joins its parts: a difference's second taken out of
+/// its first, an intersection's two intersected, a blend's by its operation and radius
+/// times `scale`, as its operands' distances are.
+///
+/// # Errors
+///
+/// The graph's, finding a blend's radius.
+fn boolean(graph: &Graph, joined: Joined<'_>, scale: f64) -> Result<csg::Boolean, EvalError> {
+    Ok(match joined {
+        Joined::Difference(_) => csg::Boolean::Difference,
+        Joined::Intersection(_) => csg::Boolean::Intersection,
+        Joined::Blend(b) => {
+            csg::Boolean::Blend(hard(b.operation()), scale * graph.number(b.radius())?)
+        }
+    })
+}
+
+/// A blend's operation, as the grid operations take it.
+pub(crate) const fn hard(operation: BlendOperation) -> Hard {
+    match operation {
+        BlendOperation::Union => Hard::Union,
+        BlendOperation::Difference => Hard::Difference,
+        BlendOperation::Intersection => Hard::Intersection,
+    }
 }
 
 /// A TPMS's or a shell's grid, the node `node` at the instance and scale `at`, from its
@@ -325,7 +350,8 @@ fn meshed_grid(
             let op = (s.operand(), place);
             let solid = made.handed(op)?;
             let hermite = operand_hermite(graph, op, &solid.sdf, placements, settings, sref)?;
-            let (wall, hollow) = shell::hollow(solid, &hermite, thickness, settings, tag)?;
+            let (wall, hollow) =
+                shell::hollow(solid, &hermite, thickness, &settings.lattice(), tag)?;
             (wall, Some(Kept::Hollow(Arc::new(hollow))))
         }
         Meshed::Offset(o) => {
@@ -333,7 +359,8 @@ fn meshed_grid(
             let op = (o.operand(), place);
             let solid = made.handed(op)?;
             let hermite = operand_hermite(graph, op, &solid.sdf, placements, settings, sref)?;
-            let (out, shifted) = offset::shift(solid, &hermite, distance, settings, tag)?;
+            let (out, shifted) =
+                offset::shift(solid, &hermite, distance, &settings.lattice(), tag)?;
             (out, Some(Kept::Offset(Arc::new(shifted))))
         }
         Meshed::Opening(o) => {
@@ -384,13 +411,13 @@ fn two_step_offset(
     let field1 = point::Pointwise::for_instance(graph, operand, placements, settings, kept_ref)?;
     let h1 = hermite::for_field(field1, operand.0, Settings::DEFAULT_HERMITE_STEPS)
         .make(&solid.sdf, settings)?;
-    let (mid, shifted1) = offset::shift(solid, &h1, d1, settings, tag)?;
+    let (mid, shifted1) = offset::shift(solid, &h1, d1, &settings.lattice(), tag)?;
     let shifted1 = Arc::new(shifted1);
     let field2 = point::Pointwise::for_instance(graph, operand, placements, settings, kept_ref)?
         .with_offset(id, Arc::clone(&shifted1), kind, String::new());
     let h2 =
         hermite::for_field(field2, id, Settings::DEFAULT_HERMITE_STEPS).make(&mid.sdf, settings)?;
-    let (out, shifted2) = offset::shift(mid, &h2, d2, settings, tag)?;
+    let (out, shifted2) = offset::shift(mid, &h2, d2, &settings.lattice(), tag)?;
     Ok((out, Some(Kept::TwoStep(shifted1, Arc::new(shifted2)))))
 }
 
@@ -425,7 +452,7 @@ impl Made {
         }
         let mut held = held.into_iter().map(|(grid, _)| grid);
         let first = held.next().ok_or(GraphError::UnknownNode(id))?;
-        held.try_fold(first, |grid, next| csg::join(boolean, grid, &next))
+        Ok(held.try_fold(first, |grid, next| csg::join(boolean, grid, &next))?)
     }
 }
 

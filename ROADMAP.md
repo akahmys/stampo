@@ -9,11 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M9 Unit 4b — a loft's B-rep (ADR-0052): built by the sweep's from its
-  section at each point along it (`stampino::sweep::Swept::section`, `Blended`), wound by
-  its sections' turn, its pieces broken at its sections' fractions (`Swept::breaks`), at
-  least 17 points along each; three tests in `tests/write.rs` and the face count's test
-  (2026-12-02). Next: M9's chamfer (CSG join node, SDF-only).
+- **Done**: ADR-0053 — `stampino`'s grid operations moved to the module `grid`, which
+  names nothing of the crate outside it and of its crates brodo and `thiserror` alone, its
+  own `OpError` and `Lattice`, ready to move to brodo; the public API unchanged; CODING.md
+  Rule 23, held by `scripts/audit/source.py` (2026-12-02). Next: M9's chamfer (CSG join
+  node, SDF-only), Q35's ADR first.
 - **Next**, set by the owner (2026-11-30, reordered by general shape-kernel priority):
   M5's core measurements first (B-rep mass properties and surface area, closed voids, wall
   thickness field, and M5's second half on `Offset`/`Opening`/`Closing`/`Shell`), then M7
@@ -156,7 +156,7 @@ History is in git.
     data's in Q29b's bed at `HEAD` (2026-11-28). `tests/ties.rs` holds neither `m3` nor
     `row`, whose step 0.3 is no dyadic rational, their references needing exact arithmetic.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 

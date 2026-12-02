@@ -14,7 +14,8 @@ use brodo::grid::Grid;
 use brodo::topology::{Location, Topology, TopologyEditor};
 use brodo::tree::{Coord, TileLevel};
 
-use crate::error::EvalError;
+use super::OpError;
+use super::scalar::Scalar;
 
 pub(crate) use brodo::field::LEAF_VOXELS;
 
@@ -35,8 +36,8 @@ pub(crate) fn region_origin(o: [i64; 3]) -> Option<Coord> {
 /// Each tile of `grid` set to what `value` gives from its origin and its value.
 pub(crate) fn set_tiles<T: Value>(
     grid: &mut Grid<T>,
-    value: impl Fn(Coord, T) -> Result<T, EvalError>,
-) -> Result<(), EvalError> {
+    value: impl Fn(Coord, T) -> Result<T, OpError>,
+) -> Result<(), OpError> {
     let tiles: Vec<_> = grid.topology().tile_numbers().collect();
     for n in tiles {
         let (_, o) = grid.topology().tile(n)?;
@@ -47,7 +48,7 @@ pub(crate) fn set_tiles<T: Value>(
 }
 
 /// The origins of a topology's leaves, then of its tiles, each in its numbering's order.
-pub(crate) fn origins(t: &Topology) -> Result<Vec<Coord>, EvalError> {
+pub(crate) fn origins(t: &Topology) -> Result<Vec<Coord>, OpError> {
     let mut out: Vec<Coord> = Vec::with_capacity(t.leaf_count() + t.tile_count());
     for n in t.leaf_numbers() {
         out.push(t.leaf_origin(n)?);
@@ -60,15 +61,15 @@ pub(crate) fn origins(t: &Topology) -> Result<Vec<Coord>, EvalError> {
 
 /// A value as the grid's `f32`.
 pub(crate) fn to_f32(value: f64) -> f32 {
-    <f32 as crate::Scalar>::from_f64(value)
+    <f32 as Scalar>::from_f64(value)
 }
 
 /// A field's value at a voxel as the grid's `f32`, at most `band` either way; refused if not
 /// finite, which a clamp would keep and the grid hold as no distance (ADR-0016, amended
 /// 2026-11-10).
-pub(crate) fn sampled(value: f64, band: f64) -> Result<f32, EvalError> {
+pub(crate) fn sampled(value: f64, band: f64) -> Result<f32, OpError> {
     if !value.is_finite() {
-        return Err(EvalError::NotFinite);
+        return Err(OpError::NotFinite);
     }
     Ok(to_f32(value.clamp(-band, band)))
 }
@@ -142,7 +143,7 @@ impl Layers {
     /// # Errors
     ///
     /// brodo's, should it refuse a field made on its topology.
-    pub(crate) fn new(background: f32, sourced: bool) -> Result<Self, EvalError> {
+    pub(crate) fn new(background: f32, sourced: bool) -> Result<Self, OpError> {
         let sdf = Grid::new(background);
         let sources = if sourced {
             let t = sdf.topology();
@@ -160,7 +161,7 @@ impl Layers {
     /// # Errors
     ///
     /// brodo's errors: the sources' refusing the remap, should they hold another topology.
-    pub(crate) fn edit(&mut self, edits: &[Edit]) -> Result<(), EvalError> {
+    pub(crate) fn edit(&mut self, edits: &[Edit]) -> Result<(), OpError> {
         let mut editor = self.sdf.topology().edit();
         apply(&mut editor, edits)?;
         let (topology, remap) = editor.commit()?;
@@ -177,7 +178,7 @@ impl Layers {
 pub(crate) fn region_values<T: Value>(
     grid: &Grid<T>,
     origin: Coord,
-) -> Result<[T; LEAF_VOXELS], EvalError> {
+) -> Result<[T; LEAF_VOXELS], OpError> {
     let (t, f) = (grid.topology(), grid.field());
     Ok(match t.locate(origin) {
         Location::Leaf(n) => *f.leaf(t, n)?,
@@ -197,7 +198,7 @@ mod tests {
     use brodo::tree::TileLevel;
 
     use super::{Edit, LEAF_EDGE, LEAF_VOXELS, Layers, region_origin, sampled, set_tiles};
-    use crate::error::EvalError;
+    use crate::grid::OpError;
     use crate::settings::Settings;
 
     type BoxError = Box<dyn std::error::Error + Send + Sync>;
@@ -285,7 +286,7 @@ mod tests {
     #[test]
     fn a_value_not_finite_is_refused() {
         for value in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-            assert!(matches!(sampled(value, 3.0), Err(EvalError::NotFinite)), "{value}");
+            assert!(matches!(sampled(value, 3.0), Err(OpError::NotFinite)), "{value}");
         }
         let got = [5.0, -5.0, 1.25, -0.0].map(|v| sampled(v, 3.0).map(f32::to_bits).ok());
         assert_eq!(got, [3.0_f32, -3.0, 1.25, -0.0].map(|v| Some(v.to_bits())));

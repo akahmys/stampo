@@ -8,7 +8,8 @@ use brodo::tree::Coord;
 use stampino_param::Requirement;
 
 use crate::error::EvalError;
-use crate::scalar::Scalar;
+use crate::grid::Lattice;
+use crate::grid::scalar::Scalar;
 use stampino_param::Unit;
 
 /// The settings of an evaluation: the voxel size, in the graph's unit of length, and the
@@ -184,6 +185,15 @@ impl Settings {
         meta.extra = extra;
         meta.check()?;
         Ok(meta)
+    }
+
+    /// What the grid operations take of these settings (ADR-0053).
+    pub(crate) fn lattice(&self) -> Lattice {
+        Lattice {
+            voxel_size: self.voxel_size,
+            band_width: self.band_width(),
+            max_regions: self.max_regions,
+        }
     }
 
     /// The corner of voxel `v`, in world coordinates: Hermite data's point v (ADR-0020).

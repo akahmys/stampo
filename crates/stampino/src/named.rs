@@ -15,8 +15,8 @@ use stampino_param::{Graph, NodeId, Role};
 
 use crate::error::EvalError;
 use crate::field::shape_field;
+use crate::grid::mesh::{Mesh, nets};
 use crate::instance::{Place, Placements};
-use crate::mesh::{Mesh, nets};
 use crate::reach::Walk;
 use crate::settings::Settings;
 use crate::transform::Affine;

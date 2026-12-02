@@ -13,8 +13,8 @@ use brodo::grid::Grid;
 use stampino_param::{Graph, Node, NodeId};
 
 use crate::error::EvalError;
+use crate::grid::layers::{Edit, Fate, Layers, fate, set_tiles, to_f32};
 use crate::instance::{Place, Placements, uses};
-use crate::layers::{Edit, Fate, Layers, fate, set_tiles, to_f32};
 use crate::settings::Settings;
 
 /// `settings` with the band `root`'s blends need: its own, or ⌈r·s/h⌉ for the widest blend
@@ -108,7 +108,7 @@ fn copy_sources(narrow: &mut Grid<u32>, kept: &Grid<u32>) -> Result<(), EvalErro
         }
         Ok(())
     })?;
-    set_tiles(narrow, |o, _| Ok(kept.value_at(o)?))
+    Ok(set_tiles(narrow, |o, _| Ok(kept.value_at(o)?))?)
 }
 
 #[cfg(test)]

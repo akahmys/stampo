@@ -17,18 +17,16 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use stampino_param::{
-    Blend, BlendOperation, Graph, GraphError, Joined, Meshed, NodeId, Placed, Role,
-};
+use stampino_param::{Blend, Graph, GraphError, Joined, Meshed, NodeId, Placed, Role};
 
 use crate::bounds::shape_bounds;
-use crate::csg::{self, Hard};
 use crate::error::EvalError;
-use crate::offset::Shifted;
+use crate::grid::csg::{self, Hard};
+use crate::grid::offset::Shifted;
+use crate::grid::shell::Hollow;
 use crate::reach::{Held, Kind, Reaches, Walk};
 use crate::scalar::{Dual, Probe, Scalar, probe, signed};
 use crate::settings::Settings;
-use crate::shell::Hollow;
 use crate::tpms::SheetField;
 use crate::transform::Placement;
 use crate::{Instance, Kept, Place, Placements, ShapeField, Sheets, parts, shape_field, uses};
@@ -46,7 +44,7 @@ enum Step<'g> {
     Larger([usize; 2]),
     /// The two blended by an operation and the rolling ball of a radius, in world units, and
     /// the blend's path from the root (ADR-0035).
-    Blend(BlendOperation, f64, [usize; 2], String),
+    Blend(Hard, f64, [usize; 2], String),
     /// A shell of the solid at its place: its wall from the solid's Hermite-QEF surface,
     /// and the shell's path from the root (ADR-0036, ADR-0045).
     Shell(usize, Arc<Hollow>, String),
@@ -84,7 +82,7 @@ fn blended<'g>(
 ) -> Result<Step<'g>, EvalError> {
     let pair = two(id, parts)?;
     let r = scale * graph.number(blend.radius())?;
-    Ok(Step::Blend(blend.operation(), r, pair, path))
+    Ok(Step::Blend(crate::hard(blend.operation()), r, pair, path))
 }
 
 /// The field of a graph's root, ready to evaluate at any point.
@@ -492,7 +490,7 @@ impl<'g> Pointwise<'g> {
                 let ((a, by), (b, other)) = (at(*first), at(*second));
                 let decides = if csg::rounded(*operation, a, b, *r) {
                     k
-                } else if Hard::from(*operation).takes_other(a, b) {
+                } else if operation.takes_other(a, b) {
                     other
                 } else {
                     by
@@ -568,7 +566,7 @@ trait Terms<'g, T> {
     /// A shape's value, by its field and placement.
     fn shape(&self, field: &ShapeField<'g>, placement: Placement) -> Result<T, EvalError>;
     /// A blend's, by its operation, operands and radius.
-    fn blend(&self, operation: BlendOperation, a: T, b: T, r: f64) -> T;
+    fn blend(&self, operation: Hard, a: T, b: T, r: f64) -> T;
     /// A shell's wall and whether its inner surface decides it, by its place, its surface
     /// and its solid's value.
     fn wall(&self, k: usize, hollow: &Hollow, solid: T) -> Result<(T, bool), EvalError>;
@@ -583,7 +581,7 @@ impl<'g> Terms<'g, f64> for Plain {
     fn shape(&self, field: &ShapeField<'g>, placement: Placement) -> Result<f64, EvalError> {
         value_at(field, placement, self.0)
     }
-    fn blend(&self, operation: BlendOperation, a: f64, b: f64, r: f64) -> f64 {
+    fn blend(&self, operation: Hard, a: f64, b: f64, r: f64) -> f64 {
         csg::blended(operation, a, b, r)
     }
     fn wall(&self, _: usize, hollow: &Hollow, solid: f64) -> Result<(f64, bool), EvalError> {
@@ -602,11 +600,11 @@ impl<'g> Terms<'g, Dual> for Duals {
     fn shape(&self, field: &ShapeField<'g>, placement: Placement) -> Result<Dual, EvalError> {
         dual_at(field, placement, self.0, &self.1)
     }
-    fn blend(&self, operation: BlendOperation, a: Dual, b: Dual, r: f64) -> Dual {
+    fn blend(&self, operation: Hard, a: Dual, b: Dual, r: f64) -> Dual {
         csg::blended(operation, a, b, r)
     }
     fn wall(&self, _: usize, hollow: &Hollow, solid: Dual) -> Result<(Dual, bool), EvalError> {
-        hollow.dual(solid, self.0, &self.1)
+        Ok(hollow.dual(solid, self.0, &self.1)?)
     }
     fn shifted(&self, shifted: &Shifted, solid: Dual) -> (Dual, bool) {
         shifted.dual(solid, self.0, &self.1)
@@ -628,14 +626,14 @@ struct Closures<S, B, W, O> {
 impl<'g, T, S, B, W, O> Terms<'g, T> for Closures<S, B, W, O>
 where
     S: Fn(&ShapeField<'g>, Placement) -> Result<T, EvalError>,
-    B: Fn(BlendOperation, T, T, f64) -> T,
+    B: Fn(Hard, T, T, f64) -> T,
     W: Fn(usize, &Hollow, T) -> Result<(T, bool), EvalError>,
     O: Fn(&Shifted, T) -> (T, bool),
 {
     fn shape(&self, field: &ShapeField<'g>, placement: Placement) -> Result<T, EvalError> {
         (self.shape)(field, placement)
     }
-    fn blend(&self, operation: BlendOperation, a: T, b: T, r: f64) -> T {
+    fn blend(&self, operation: Hard, a: T, b: T, r: f64) -> T {
         (self.blend)(operation, a, b, r)
     }
     fn wall(&self, k: usize, hollow: &Hollow, solid: T) -> Result<(T, bool), EvalError> {

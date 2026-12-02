@@ -13,11 +13,9 @@ use brodo::grid::Grid;
 use brodo::topology::{Location, Topology};
 use brodo::tree::TileLevel;
 
-use stampino_param::{BlendOperation, Graph, Joined};
-
-use crate::error::EvalError;
-use crate::layers::{Edit, Layers, region_values, set_tiles, to_f32};
-use crate::scalar::Scalar;
+use super::OpError;
+use super::layers::{Edit, Layers, region_values, set_tiles, to_f32};
+use super::scalar::Scalar;
 
 /// A boolean: how a voxel's value comes from its two operands', and whether it takes the
 /// second's source.
@@ -30,11 +28,12 @@ pub(crate) enum Boolean {
     /// The larger value: `a`'s where both are equal, the earlier operand's.
     Intersection,
     /// The operation blended by the rolling ball of the radius, in world units.
-    Blend(BlendOperation, f64),
+    Blend(Hard, f64),
 }
 
-/// A hard Boolean: how a blend joins away from its rolling ball, and the topology it makes.
-#[derive(Clone, Copy)]
+/// A hard Boolean: how a blend joins away from its rolling ball, and the topology it makes;
+/// a blend's operation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Hard {
     /// The smaller value.
     Union,
@@ -57,39 +56,14 @@ impl Hard {
     }
 }
 
-impl From<BlendOperation> for Hard {
-    fn from(operation: BlendOperation) -> Self {
-        match operation {
-            BlendOperation::Union => Self::Union,
-            BlendOperation::Difference => Self::Difference,
-            BlendOperation::Intersection => Self::Intersection,
-        }
-    }
-}
-
 impl Boolean {
-    /// How `joined`, placed at `scale`, joins its parts: a difference's second taken out
-    /// of its first, an intersection's two intersected, a blend's by its operation and
-    /// radius times `scale`, as its operands' distances are.
-    ///
-    /// # Errors
-    ///
-    /// The graph's, finding a blend's radius.
-    pub(crate) fn of(graph: &Graph, joined: Joined<'_>, scale: f64) -> Result<Self, EvalError> {
-        Ok(match joined {
-            Joined::Difference(_) => Self::Difference,
-            Joined::Intersection(_) => Self::Intersection,
-            Joined::Blend(b) => Self::Blend(b.operation(), scale * graph.number(b.radius())?),
-        })
-    }
-
     /// The hard Boolean this one blends, or itself.
-    fn hard(self) -> Hard {
+    const fn hard(self) -> Hard {
         match self {
             Self::Union => Hard::Union,
             Self::Difference => Hard::Difference,
             Self::Intersection => Hard::Intersection,
-            Self::Blend(operation, _) => Hard::from(operation),
+            Self::Blend(operation, _) => operation,
         }
     }
 
@@ -115,21 +89,21 @@ impl Boolean {
 /// `a` and `b` joined by `operation` blended by the rolling ball of `r`: the union's round
 /// join, the difference's and the intersection's of negated values. The grids take it in
 /// `f64`, the pointwise field in its scalar, a dual number's gradient through it (ADR-0035).
-pub(crate) fn blended<T: Scalar>(operation: BlendOperation, a: T, b: T, r: f64) -> T {
+pub(crate) fn blended<T: Scalar>(operation: Hard, a: T, b: T, r: f64) -> T {
     match operation {
-        BlendOperation::Union => round(a, b, r),
-        BlendOperation::Difference => -round(-a, b, r),
-        BlendOperation::Intersection => -round(-a, -b, r),
+        Hard::Union => round(a, b, r),
+        Hard::Difference => -round(-a, b, r),
+        Hard::Intersection => -round(-a, -b, r),
     }
 }
 
 /// Whether the rolling ball decides a blend of `a` and `b`: both of the round union's
 /// operands within `r`, where it is neither's value.
-pub(crate) fn rounded<T: Scalar>(operation: BlendOperation, a: T, b: T, r: f64) -> bool {
+pub(crate) fn rounded<T: Scalar>(operation: Hard, a: T, b: T, r: f64) -> bool {
     let (x, y) = match operation {
-        BlendOperation::Union => (a, b),
-        BlendOperation::Difference => (-a, b),
-        BlendOperation::Intersection => (-a, -b),
+        Hard::Union => (a, b),
+        Hard::Difference => (-a, b),
+        Hard::Intersection => (-a, -b),
     };
     let r = T::from_f64(r);
     x < r && y < r
@@ -158,10 +132,10 @@ fn round<T: Scalar>(a: T, b: T, r: f64) -> T {
 ///
 /// # Errors
 ///
-/// [`EvalError::UnsupportedTile`] if either holds a tile larger than a leaf;
-/// [`EvalError::SourcesApart`] if one keeps sources and the other not, or a grid's leaves
+/// [`OpError::UnsupportedTile`] if either holds a tile larger than a leaf;
+/// [`OpError::SourcesApart`] if one keeps sources and the other not, or a grid's leaves
 /// no longer match its sources'; brodo's errors from editing `a` or reading `b`.
-pub(crate) fn join(boolean: Boolean, mut a: Layers, b: &Layers) -> Result<Layers, EvalError> {
+pub(crate) fn join(boolean: Boolean, mut a: Layers, b: &Layers) -> Result<Layers, OpError> {
     debug_assert_eq!(
         a.sdf.field().background().to_bits(),
         b.sdf.field().background().to_bits(),
@@ -182,7 +156,7 @@ pub(crate) fn join(boolean: Boolean, mut a: Layers, b: &Layers) -> Result<Layers
         }
         (None, None) => {}
         (Some(_), None) | (None, Some(_)) => {
-            return Err(EvalError::SourcesApart);
+            return Err(OpError::SourcesApart);
         }
     }
     join_values(sdf, &b.sdf, boolean)?;
@@ -197,11 +171,11 @@ fn join_sources(
     b: &Grid<f32>,
     b_sources: &Grid<u32>,
     boolean: Boolean,
-) -> Result<(), EvalError> {
-    a_sources.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
+) -> Result<(), OpError> {
+    a_sources.par_update_leaves(|t, n, out| -> Result<(), OpError> {
         let origin = t.leaf_origin(n)?;
         let Location::Leaf(m) = a.topology().locate(origin) else {
-            return Err(EvalError::SourcesApart);
+            return Err(OpError::SourcesApart);
         };
         let mine = a.field().leaf(a.topology(), m)?;
         let (theirs, their_sources) =
@@ -224,9 +198,9 @@ fn join_sources(
 }
 
 /// At every voxel of `a`, its value and `b`'s joined by `boolean`.
-fn join_values(a: &mut Grid<f32>, b: &Grid<f32>, boolean: Boolean) -> Result<(), EvalError> {
+fn join_values(a: &mut Grid<f32>, b: &Grid<f32>, boolean: Boolean) -> Result<(), OpError> {
     let band = a.field().background();
-    a.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
+    a.par_update_leaves(|t, n, out| -> Result<(), OpError> {
         match b.topology().locate(t.leaf_origin(n)?) {
             Location::Leaf(m) => {
                 let other = b.field().leaf(b.topology(), m)?;
@@ -248,7 +222,7 @@ fn join_values(a: &mut Grid<f32>, b: &Grid<f32>, boolean: Boolean) -> Result<(),
 
 /// The edits that take `b` out of `a`: a tile of `a` split where `b` has a leaf, and left to
 /// the background where `b` has a tile; where `a` is the background nothing changes.
-fn taken_out(a: &Topology, b: &Topology) -> Result<Vec<Edit>, EvalError> {
+fn taken_out(a: &Topology, b: &Topology) -> Result<Vec<Edit>, OpError> {
     let mut edits = Vec::new();
     for n in b.leaf_numbers() {
         let o = b.leaf_origin(n)?;
@@ -270,7 +244,7 @@ fn taken_out(a: &Topology, b: &Topology) -> Result<Vec<Edit>, EvalError> {
 /// background where `b` is the background, the larger value there being the background's;
 /// a tile of `a` split where `b` has a leaf; where `a` is the background, or both hold
 /// tiles, nothing changes.
-fn kept_in(a: &Topology, b: &Topology) -> Result<Vec<Edit>, EvalError> {
+fn kept_in(a: &Topology, b: &Topology) -> Result<Vec<Edit>, OpError> {
     let mut edits = Vec::new();
     for n in a.leaf_numbers() {
         let o = a.leaf_origin(n)?;
@@ -294,7 +268,7 @@ fn kept_in(a: &Topology, b: &Topology) -> Result<Vec<Edit>, EvalError> {
 
 /// The edits that give `a` a leaf or a tile wherever `b` has one: decided before the edit,
 /// since inside `Grid::edit` the grid is borrowed by the editor.
-fn edits(a: &Topology, b: &Topology) -> Result<Vec<Edit>, EvalError> {
+fn edits(a: &Topology, b: &Topology) -> Result<Vec<Edit>, OpError> {
     let mut edits = Vec::new();
     for n in b.leaf_numbers() {
         let o = b.leaf_origin(n)?;
@@ -315,12 +289,12 @@ fn edits(a: &Topology, b: &Topology) -> Result<Vec<Edit>, EvalError> {
 }
 
 /// Refuses a topology holding a tile larger than a leaf.
-fn leaf_sized_tiles_only(t: &Topology) -> Result<(), EvalError> {
+fn leaf_sized_tiles_only(t: &Topology) -> Result<(), OpError> {
     for n in t.tile_numbers() {
         match t.tile(n)? {
             (TileLevel::Lower, _) => {}
             (level @ (TileLevel::Upper | TileLevel::Root), origin) => {
-                return Err(EvalError::UnsupportedTile { level, origin });
+                return Err(OpError::UnsupportedTile { level, origin });
             }
         }
     }

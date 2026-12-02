@@ -6,6 +6,8 @@ use brodo::error::{
 use brodo::tree::{Axis, Coord, TileLevel};
 use stampino_param::{GraphError, Kind, NodeId, Requirement};
 
+use crate::grid::OpError;
+
 /// A failure to evaluate a shape graph.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum EvalError {
@@ -198,6 +200,23 @@ pub enum EvalError {
         /// brodo's error, as it prints it.
         reason: String,
     },
+}
+
+impl From<OpError> for EvalError {
+    fn from(error: OpError) -> Self {
+        match error {
+            OpError::UnsupportedTile { level, origin } => Self::UnsupportedTile { level, origin },
+            OpError::OffsetOverBudget { regions, most } => Self::OffsetOverBudget { regions, most },
+            OpError::NoVolume => Self::NoVolume,
+            OpError::NotFinite => Self::NotFinite,
+            OpError::SourcesApart => Self::SourcesApart,
+            OpError::MeshTooLarge => Self::MeshTooLarge,
+            OpError::Grid(e) => Self::Grid(e),
+            OpError::Field(e) => Self::Field(e),
+            OpError::Tree(e) => Self::Tree(e),
+            OpError::Analysis(e) => Self::Analysis(e),
+        }
+    }
 }
 
 impl From<HermiteError> for EvalError {

@@ -10,7 +10,7 @@ use stampino_param::{
 
 use crate::bounds::{reached_bounds, shape_box};
 use crate::error::EvalError;
-use crate::layers::Layers;
+use crate::grid::layers::Layers;
 use crate::settings::Settings;
 use crate::transform::{Affine, Placement};
 use crate::{raster, sheet, tpms, transform};

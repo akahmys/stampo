@@ -16,13 +16,12 @@ use brodo::grid::Grid;
 use brodo::hermite::Hermite;
 use brodo::topology::{Location, Topology};
 
-use crate::error::EvalError;
-use crate::layers::{Edit, Fate, LEAF_EDGE, LEAF_VOXELS, Layers, Tag, fate, sampled, to_f32};
-use crate::mesh::world;
-use crate::offset::{Nearest, grown};
-use crate::qef;
-use crate::scalar::{Dual, EPSILON, Probe, Scalar};
-use crate::settings::Settings;
+use super::layers::{Edit, Fate, LEAF_EDGE, LEAF_VOXELS, Layers, Tag, fate, sampled, to_f32};
+use super::mesh::world;
+use super::offset::{Nearest, grown};
+use super::qef;
+use super::scalar::{Dual, EPSILON, Probe, Scalar};
+use super::{Lattice, OpError};
 
 /// `solid` hollowed to a wall `thickness` thick, in world units, from its Hermite-QEF surface
 /// built out of `hermite`. Where the inner surface decides a voxel, d below −t/2, its source
@@ -30,24 +29,24 @@ use crate::settings::Settings;
 ///
 /// # Errors
 ///
-/// [`EvalError::OffsetOverBudget`] if the inner surface would make more regions leaves
-/// than the settings allow; those of [`crate::qef::dc_mesh`]; brodo's errors from editing
+/// [`OpError::OffsetOverBudget`] if the inner surface would make more regions leaves
+/// than the lattice allows; those of [`qef::dc_mesh`]; brodo's errors from editing
 /// and reading the grids.
 pub(crate) fn hollow(
     solid: Layers,
     hermite: &Hermite,
     thickness: f64,
-    settings: &Settings,
+    lattice: &Lattice,
     tag: Tag,
-) -> Result<(Layers, Hollow), EvalError> {
+) -> Result<(Layers, Hollow), OpError> {
     let Layers { sdf: grid, sources } = solid;
-    let transform = settings.voxel_to_world();
-    let band = settings.band_width();
+    let transform = lattice.voxel_to_world();
+    let band = lattice.band_width();
     let reach = thickness + band;
-    let edits = cavity(grid.topology(), reach, settings)?;
+    let edits = cavity(grid.topology(), reach, lattice)?;
     let nearest = Nearest::new(
-        qef::dc_mesh(hermite, settings.voxel_size())?,
-        LEAF_EDGE as f64 * settings.voxel_size(),
+        qef::dc_mesh(hermite, lattice.voxel_size())?,
+        LEAF_EDGE as f64 * lattice.voxel_size(),
     );
     let hollow = Hollow { nearest, reach, thickness };
     let solid = &grid;
@@ -59,7 +58,7 @@ pub(crate) fn hollow(
     // Each leaf's voxels the inner surface decides, by its origin, found as its values are,
     // so that the sources need no second search.
     let inners = std::sync::Mutex::new(BTreeMap::new());
-    out.sdf.par_update_leaves(|t, n, values| -> Result<(), EvalError> {
+    out.sdf.par_update_leaves(|t, n, values| -> Result<(), OpError> {
         let mut by_inner = [false; LEAF_VOXELS];
         let mut at = ValueAccessor::new(solid.topology(), solid.field())?;
         for ((v, value), inner) in t.leaf_voxels(n)?.zip(values.iter_mut()).zip(&mut by_inner) {
@@ -72,10 +71,10 @@ pub(crate) fn hollow(
         Ok(())
     })?;
     let inners = inners.into_inner().unwrap_or_else(std::sync::PoisonError::into_inner);
-    let inner = |v| -> Result<bool, EvalError> { Ok(wall(solid.value_at(v)?, v).1) };
+    let inner = |v| -> Result<bool, OpError> { Ok(wall(solid.value_at(v)?, v).1) };
     if let (Some(numbers), Some(kept), Some(number)) = (&mut out.sources, &sources, tag) {
-        numbers.par_update_leaves(|t, n, values| -> Result<(), EvalError> {
-            let by_inner = inners.get(&t.leaf_origin(n)?).ok_or(EvalError::SourcesApart)?;
+        numbers.par_update_leaves(|t, n, values| -> Result<(), OpError> {
+            let by_inner = inners.get(&t.leaf_origin(n)?).ok_or(OpError::SourcesApart)?;
             let mut at = ValueAccessor::new(kept.topology(), kept.field())?;
             for ((v, value), inner) in t.leaf_voxels(n)?.zip(values.iter_mut()).zip(by_inner) {
                 *value = if *inner { number } else { at.get(v) };
@@ -89,8 +88,8 @@ pub(crate) fn hollow(
 
 /// The edits that make the wall's regions leaves, those within `reach` of the solid's
 /// leaves, and leave its tiles farther in, the cavity, to the background.
-fn cavity(t: &Topology, reach: f64, settings: &Settings) -> Result<Vec<Edit>, EvalError> {
-    let mut edits = grown(t, reach, settings.voxel_size(), false, settings.max_regions())?;
+fn cavity(t: &Topology, reach: f64, lattice: &Lattice) -> Result<Vec<Edit>, OpError> {
+    let mut edits = grown(t, reach, lattice.voxel_size(), false, lattice.max_regions())?;
     let split: BTreeSet<_> =
         edits.iter().filter_map(|e| if let Edit::Split(o) = e { Some(*o) } else { None }).collect();
     for n in t.tile_numbers() {
@@ -171,7 +170,7 @@ impl Hollow {
         solid: Dual,
         p: [f64; 3],
         probe: &Probe,
-    ) -> Result<(Dual, bool), EvalError> {
+    ) -> Result<(Dual, bool), OpError> {
         let Side::Inner(distance, foot) = self.side(solid.value, p) else {
             return Ok((solid, false));
         };
@@ -190,9 +189,9 @@ impl Hollow {
 fn prune(
     layers: &mut Layers,
     band: f64,
-    inner: &dyn Fn([i32; 3]) -> Result<bool, EvalError>,
+    inner: &dyn Fn([i32; 3]) -> Result<bool, OpError>,
     tag: Tag,
-) -> Result<(), EvalError> {
+) -> Result<(), OpError> {
     let grid = &layers.sdf;
     let t = grid.topology();
     let (mut edits, mut tiles) = (Vec::new(), Vec::new());

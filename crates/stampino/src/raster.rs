@@ -6,7 +6,9 @@ use brodo::tree::Coord;
 use stampino_param::NodeId;
 
 use crate::error::EvalError;
-use crate::layers::{Edit, LEAF_EDGE, Layers, Tag, region_origin, sampled, set_tiles, to_f32};
+use crate::grid::layers::{
+    Edit, LEAF_EDGE, Layers, Tag, region_origin, sampled, set_tiles, to_f32,
+};
 use crate::settings::Settings;
 use crate::vector::SQRT_3;
 
@@ -101,7 +103,7 @@ fn fill(grid: &mut Grid<u32>, value: u32) -> Result<(), EvalError> {
         out.fill(value);
         Ok(())
     })?;
-    set_tiles(grid, |_, _| Ok(value))
+    Ok(set_tiles(grid, |_, _| Ok(value))?)
 }
 
 /// The centre of the leaf-sized region at `origin`, in world coordinates: the mean of its

@@ -14,8 +14,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use stampino_param::BlendOperation;
-
+use crate::grid::csg::Hard;
 use crate::raster::Bounds;
 use crate::scalar::{Dual, Scalar};
 
@@ -31,7 +30,7 @@ pub(crate) enum Kind<'a> {
     /// The larger of the two.
     Larger([usize; 2]),
     /// The two blended.
-    Blend(BlendOperation, [usize; 2]),
+    Blend(Hard, [usize; 2]),
     /// A shell of the solid.
     Shell(usize),
     /// An offset of the solid by a signed distance.
@@ -79,11 +78,9 @@ impl Reaches {
                 Kind::Larger([a, b]) => (meet(reach_at(a), reach_at(b)), first_of(Some(a))),
                 Kind::Blend(operation, [a, b]) => {
                     let r = match operation {
-                        BlendOperation::Union => {
-                            reach_at(a).zip(reach_at(b)).map(|(a, b)| a.hull(b))
-                        }
-                        BlendOperation::Difference => reach_at(a),
-                        BlendOperation::Intersection => meet(reach_at(a), reach_at(b)),
+                        Hard::Union => reach_at(a).zip(reach_at(b)).map(|(a, b)| a.hull(b)),
+                        Hard::Difference => reach_at(a),
+                        Hard::Intersection => meet(reach_at(a), reach_at(b)),
                     };
                     (r, k)
                 }

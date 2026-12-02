@@ -69,3 +69,8 @@ stampino's ADRs and sections are rewritten at the move, which this ADR does not 
 The move and the rule land as two commits, the move first, since a change to a rule
 stages nothing under `crates/*/src/` (`commit_msg_check.py` item 9); both were measured
 with the whole gate on a copy of the tree, one after the other, before acceptance.
+
+## Done so far
+
+- The move: `grid/`, its `OpError` and `Lattice`, the wrappers outside it, PROVENANCE.md's
+  rows and ARCHITECTURE.md §5 (2026-12-02).

@@ -24,12 +24,12 @@ use stampino_param::{Graph, NodeId};
 use crate::Sheets;
 use crate::error::EvalError;
 use crate::foot;
-use crate::offset::Shifted;
+use crate::grid::offset::Shifted;
+use crate::grid::shell::Hollow;
 use crate::point::{Decided, Decider, FilletGradient, Pointwise};
 use crate::reach::Walk;
 use crate::scalar::{Dual, Scalar};
 use crate::settings::Settings;
-use crate::shell::Hollow;
 use crate::vector::{length, sub};
 
 /// Hermite data asked for: the root's field at any point, and the bisection's steps.

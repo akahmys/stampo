@@ -12,15 +12,14 @@ use brodo::accessor::ValueAccessor;
 use brodo::hermite::Hermite;
 use brodo::topology::{Location, Topology};
 
-use crate::error::EvalError;
-use crate::layers::{
+use super::layers::{
     Edit, Fate, LEAF_EDGE, Layers, Tag, apply, fate, origins, region_origin, sampled, to_f32,
 };
-use crate::mesh::{Mesh, world};
-use crate::qef;
-use crate::scalar::{Dual, EPSILON, Probe, Scalar};
-use crate::settings::Settings;
-use crate::vector::{along, dot, sub};
+use super::mesh::{Mesh, world};
+use super::qef;
+use super::scalar::{Dual, EPSILON, Probe, Scalar};
+use super::vector::{along, dot, sub};
+use super::{Lattice, OpError};
 
 /// An offset's operand's Hermite-QEF surface, kept for pointwise evaluation and Hermite data
 /// (ADR-0032, ADR-0045).
@@ -78,38 +77,38 @@ pub(crate) fn shift(
     solid: Layers,
     hermite: &Hermite,
     distance: f64,
-    settings: &Settings,
+    lattice: &Lattice,
     tag: Tag,
-) -> Result<(Layers, Shifted), EvalError> {
-    shift_inner(solid, hermite, distance, settings, tag, false)
+) -> Result<(Layers, Shifted), OpError> {
+    shift_inner(solid, hermite, distance, lattice, tag, false)
 }
 
 /// Redistances a non-exact-distance `Blend` operand via its Hermite-QEF surface (ADR-0035, Q31).
 pub(crate) fn shift_blend(
     solid: Layers,
     hermite: &Hermite,
-    settings: &Settings,
-) -> Result<(Layers, Shifted), EvalError> {
-    shift_inner(solid, hermite, 0.0, settings, None, true)
+    lattice: &Lattice,
+) -> Result<(Layers, Shifted), OpError> {
+    shift_inner(solid, hermite, 0.0, lattice, None, true)
 }
 
 fn shift_inner(
     solid: Layers,
     hermite: &Hermite,
     distance: f64,
-    settings: &Settings,
+    lattice: &Lattice,
     tag: Tag,
     for_blend: bool,
-) -> Result<(Layers, Shifted), EvalError> {
+) -> Result<(Layers, Shifted), OpError> {
     let Layers { sdf: grid, sources } = solid;
-    let transform = settings.voxel_to_world();
-    let h = settings.voxel_size();
-    let band = settings.band_width();
+    let transform = lattice.voxel_to_world();
+    let h = lattice.voxel_size();
+    let band = lattice.band_width();
     let reach = distance.abs() + band;
     let edits = if distance == 0.0 {
         Vec::new()
     } else {
-        grown(grid.topology(), reach, h, distance > 0.0, settings.max_regions())?
+        grown(grid.topology(), reach, h, distance > 0.0, lattice.max_regions())?
     };
     let mesh = qef::dc_mesh(hermite, h)?;
     let nearest = Nearest::new(mesh, LEAF_EDGE as f64 * h);
@@ -117,7 +116,7 @@ fn shift_inner(
     let original = &grid;
     let mut out = Layers { sdf: original.clone(), sources };
     out.edit(&edits)?;
-    out.sdf.par_update_leaves(|t, n, values| -> Result<(), EvalError> {
+    out.sdf.par_update_leaves(|t, n, values| -> Result<(), OpError> {
         let mut at = ValueAccessor::new(original.topology(), original.field())?;
         for (v, value) in t.leaf_voxels(n)?.zip(values.iter_mut()) {
             let before = f64::from(at.get(v));
@@ -127,7 +126,7 @@ fn shift_inner(
         Ok(())
     })?;
     if let (Some(numbers), Some(number)) = (&mut out.sources, tag) {
-        numbers.par_update_leaves(|_, _, values| -> Result<(), EvalError> {
+        numbers.par_update_leaves(|_, _, values| -> Result<(), OpError> {
             values.fill(number);
             Ok(())
         })?;
@@ -138,7 +137,7 @@ fn shift_inner(
 
 /// Every leaf holding no voxel within the band made a tile inside or left to the background,
 /// keeping `sources` on the same topology.
-fn prune_layers(layers: &mut Layers, band: f64, tag: Tag) -> Result<(), EvalError> {
+fn prune_layers(layers: &mut Layers, band: f64, tag: Tag) -> Result<(), OpError> {
     let grid = &layers.sdf;
     let t = grid.topology();
     let (mut edits, mut tiles) = (Vec::new(), Vec::new());
@@ -177,8 +176,8 @@ pub(crate) fn grown(
     h: f64,
     outwards: bool,
     max_regions: u64,
-) -> Result<Vec<Edit>, EvalError> {
-    let over = |regions| EvalError::OffsetOverBudget { regions, most: max_regions };
+) -> Result<Vec<Edit>, OpError> {
+    let over = |regions| OpError::OffsetOverBudget { regions, most: max_regions };
     // A voxel needing a value lies within `reach` of the zero set, which lies within a voxel
     // of a leaf's voxels: the cells within that many leaf edges, and one more.
     let cells = (reach / h + 1.0) / LEAF_EDGE as f64;
@@ -226,7 +225,7 @@ pub(crate) fn grown(
 }
 
 /// The largest extent of the leaves' and tiles' origins along an axis, in leaf edges.
-fn extent(t: &Topology) -> Result<i64, EvalError> {
+fn extent(t: &Topology) -> Result<i64, OpError> {
     let mut lo = [i64::MAX; 3];
     let mut hi = [i64::MIN; 3];
     for o in origins(t)? {
@@ -240,7 +239,7 @@ fn extent(t: &Topology) -> Result<i64, EvalError> {
 
 /// Every leaf holding no voxel within the band made a tile inside, or left to the
 /// background outside.
-pub(crate) fn prune(grid: &mut brodo::grid::Grid<f32>, band: f64) -> Result<(), EvalError> {
+pub(crate) fn prune(grid: &mut brodo::grid::Grid<f32>, band: f64) -> Result<(), OpError> {
     let t = grid.topology();
     let (mut edits, mut tiles) = (Vec::new(), Vec::new());
     for n in t.leaf_numbers() {

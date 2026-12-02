@@ -8,8 +8,8 @@
 //! halfway toward each cell's Hermite mass point and snapping to the mass point on the final
 //! pass.
 
-use crate::mesh::Mesh;
-use crate::vector::{blend, cross, dot, length, sub};
+use super::mesh::Mesh;
+use super::vector::{blend, cross, dot, length, sub};
 
 /// Maximum relaxation passes before snapping any remaining bad vertex to its mass point.
 const MAX_PASSES: usize = 8;

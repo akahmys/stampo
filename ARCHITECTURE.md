@@ -351,6 +351,15 @@ A graph holds no script; whether and when an embedded one arrives is Q5 (ROADMAP
 
 ## 5. Evaluation (`stampino`)
 
+The grid operations, what works on brodo's grids, Hermite data and meshes alone (Booleans,
+offsets and shells, meshing and its repair, the measurements, binary STL, and the scalar
+and vector arithmetic they share), sit in the module `grid`, which names nothing of the
+crate outside it and no crate but brodo and `thiserror`, so that it can move to brodo as
+it is (CODING.md Rule 23, ADR-0053). It takes the settings as a `Lattice` (the voxel size,
+the band's half-width, the budget of regions), returns errors of its own that `EvalError`
+takes variant for variant, and a blend's operation as its own. What takes a graph, the
+settings or an `Sdf` stays outside it and calls it; the public API is the same either way.
+
 ### 5.1 Operations
 
 | Operation | Method |
