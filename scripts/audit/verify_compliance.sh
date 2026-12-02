@@ -85,7 +85,7 @@ echo "[Rule 2] No panic in production code..."
 warned "the workspace" "--workspace" "" clippy::unwrap_used clippy::expect_used \
     clippy::panic clippy::unreachable clippy::todo clippy::unimplemented || ERROR=1
 
-echo "[Rules 2, 15, 19] No assert!, no recursion without a stated bound, exceptions only for listed lints..."
+echo "[Rules 2, 15, 18, 19, 23] No assert!, no recursion without a stated bound, prints only where expected, exceptions only for listed lints, no path out of a sealed module..."
 python3 scripts/audit/source.py || ERROR=1
 
 echo "[Rule 3] No indexing or slicing in the crates that read untrusted input..."
