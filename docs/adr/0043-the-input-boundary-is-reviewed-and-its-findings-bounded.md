@@ -1,7 +1,7 @@
 # ADR-0043: The input boundary is reviewed before each version, and its findings bounded
 
 - **Status**: Accepted
-- **Date**: 2026-11-20, rewritten 2026-12-02
+- **Date**: 2026-11-20, rewritten 2026-12-03
 
 ## Context
 
@@ -71,11 +71,18 @@ stopped past 60 s or 4 GB: the probe runner had timed itself (2026-11-18); its c
   1.32 GB for two sections of 9000 lofted, where `MAX_POINTS` was set at about 5 µs a
   scroll's point. The probe had stopped running: `b2 1000`, refused as the graph was
   built since a blend's redistanced operands count as shells (ADR-0035), left no result;
-  a graph refused so is now a result. It found a fourth, in M4's cases, to be fixed so
-  too: shells nested on a box of 100 at h = 1, 1.23 s for 16 when bounded (2026-11-18),
-  took 1.05, 3.32, 11.33 and 40.12 s for 1, 2, 4 and 8 and past 60 s for 16 since a
-  shell's wall comes from its operand's mesh (ADR-0036, ADR-0045), each level's nearest
-  triangles searched again at every level above it (`s2`, macOS `sample`).
+  a graph refused so is now a result. It found a fourth, in M4's cases: shells nested on
+  a box of 100 at h = 1, 1.23 s for 16 when bounded (2026-11-18), took 1.05, 3.32, 11.33
+  and 40.12 s for 1, 2, 4 and 8 and past 60 s for 16 since a shell's wall comes from its
+  operand's mesh (ADR-0036, ADR-0045), each level's nearest triangles searched again at
+  every level above it (`s2`, macOS `sample`). Spike Q36 (`spikes/q36-nested-shells`,
+  2026-12-03) measured two ways of making each level cost once, a shell's solid's φ taken
+  from its grid and a narrower search: each kept every bit and neither changed how the
+  time grows, 16 levels taking 145.93 s at the base, 234.98 s and 134.25 s with them, in
+  the dev profile. The owner decided (2026-12-03) that this time is accepted, not fixed:
+  k shells nested cost about k²/2 levels' searches, the price of a wall taken from its
+  operand's mesh, and `Shell::MOST_NESTED` bounds it; `s2 16` is stopped past the probe's
+  60 s.
 
 **Errors no input reaches** (the whole review's register, 2026-11-22, the owner approving
 that such an error is kept and named rather than removed): `EvalError::UnsupportedTile`,

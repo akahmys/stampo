@@ -9,11 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M9's first finding fixed (ADR-0035, 2026-12-02): a fillet's or a bevel's
-  normal, where its operand is redistanced and the field's differences find none, its own
-  gradient, so that chains of blends or chamfers of cubes on the lattice are evaluated
-  (`tests/blend_chain.rs`). Next: M9's other three findings, then its fuzz round, its
-  retrospective and its acceptance, each plan approved first.
+- **Done**: M9's fourth finding decided (ADR-0043, 2026-12-03): shells nested k deep cost
+  about k²/2 levels' searches, a wall being taken from its operand's mesh; Q36 measured
+  two ways of reducing it, neither changing how it grows (`spikes/q36-nested-shells`), and
+  the owner accepted the time within `Shell::MOST_NESTED`. Next: M9's other two findings,
+  then its fuzz round, its retrospective and its acceptance, each plan approved first.
 - **Next**, set by the owner (2026-11-30, reordered by general shape-kernel priority):
   M5's core measurements first (B-rep mass properties and surface area, closed voids, wall
   thickness field, and M5's second half on `Offset`/`Opening`/`Closing`/`Shell`), then M7
@@ -164,7 +164,7 @@ History is in git.
     blends of cubes on the lattice reach it (M9's review, 2026-12-02).
   - The probe ran at no version since ADR-0035's shells' count, `b2 1000` leaving no
     result, and 16 nested shells passed 60 s unseen, 1.23 s when bounded (2026-12-02).
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 
@@ -378,7 +378,8 @@ After M7 (reordered by the owner, 2026-11-30); plan approved by the owner (2026-
       `NoNormal` (`xtask boundary c2 8`, `b2 16`; ADR-0035)
 - [ ] A sweep's field searching only the spans of its path near a point (`w1 256`)
 - [ ] A sweep's and a loft's B-rep points bounded by their measured cost
-- [ ] Shells nested along a path costing no more than once each level (`s2 16`)
+- [x] Shells nested along a path: their time, about k²/2 levels' searches, accepted
+      within `Shell::MOST_NESTED` (Q36, ADR-0043)
 - [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
 - [ ] **Accepted when** `Curve3d` (including `through`) works as `Kind::Path` in `Ruled` and
       `Sweep`, `Sweep` and `Loft` output SDF, Hermite, STL and STEP within their spikes'
@@ -410,7 +411,6 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q15 | What does a lattice of many struts cost to evaluate, and how are they binned? | struts binned by leaf-sized cells | a spike before M6 |
 | Q17 | How is a smooth join's and a shell's B-rep made: a union's seam filleted by arris, which refuses NURBS pairs and some corners; a B-rep shell agreeing with the SDF's where the solid has a concave edge; and how a graph names an edge? | none yet (ADR-0035) | a spike before their B-rep is planned |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
-| Q36 | How do shells nested k deep cost about k levels, not k², their bits unchanged (M9's finding F4)? | neither a shell's solid's φ from its grid nor a narrower search does (`spikes/q36-nested-shells`, 2026-12-03); `Shell::MOST_NESTED` lowered is put to the owner | an ADR, the owner's choice |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 
 ## 4. Administrative items still open
