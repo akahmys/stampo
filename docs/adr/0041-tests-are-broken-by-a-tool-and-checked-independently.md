@@ -1,7 +1,7 @@
 # ADR-0041: Tests are broken by a tool and checked independently
 
 - **Status**: Accepted
-- **Date**: 2026-11-20
+- **Date**: 2026-11-20, rewritten 2026-12-02
 
 ## Context
 
@@ -39,7 +39,12 @@ match had not applied (2026-10-24). The tool:
   standing for texts that could not be read (the retrospective of 2026-11-22);
 - gives a `cargo test` command `--no-fail-fast` where it lacks it: a break's expected test
   in one binary was never run, another binary's tests failing first and cargo stopping
-  there (the retrospective after R1, 2026-11-25).
+  there (the retrospective after R1, 2026-11-25);
+- runs each command once on the code unbroken before any break, failing a break whose
+  expected test fails there, or whose check that is not a Rust test exits other than 0:
+  M9 Unit 5a's break of a chamfer of a blade or a sheet was reported as failing where
+  expected while its test failed on the code as planned, its operands evaluated at too
+  narrow a band, found only by the gate (the retrospective of 2026-12-02).
 
 **What a break must show** (TESTING.md T3), held by review:
 

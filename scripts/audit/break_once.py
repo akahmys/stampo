@@ -50,6 +50,12 @@ A command with `-q` or `--quiet` is refused before it runs: cargo then prints no
 name, and every break would read as passing. An output that names no test, run or failed,
 and shows no failed build, is unreadable, and its break fails.
 
+Before any break, each command the spec names runs once on the code unbroken, built first
+and unmeasured: a break whose expected test fails there, or whose check that is not a Rust
+test exits other than 0 there, fails, since its failure under the break shows nothing (the
+retrospective of 2026-12-02: a test failing on the code as planned was reported as failing
+where its break expected). A `fails_by_memory` break is not run so.
+
 The exit code is 0 only if every break applied, every expected test failed where its text
 says, and every file was restored.
 """
@@ -205,15 +211,38 @@ def run(spec: dict) -> list[str]:
     return problems
 
 
+def unbroken(spec: dict, runs: dict) -> list[str]:
+    """What `spec`'s command shows on the code unbroken: a problem for each expected test
+    that fails there, or for a check that is not a Rust test exiting other than 0; `runs`
+    keeps each command's output, so that each runs once."""
+    if spec.get("fails_by_memory", False) or not isinstance(spec.get("expect"), dict):
+        return []
+    command = unstopped(spec.get("command", DEFAULT))
+    key = tuple(command)
+    if key not in runs:
+        if command[:2] == ["cargo", "test"]:
+            subprocess.run([*command[:2], "--no-run", *command[2:]], cwd=ROOT,
+                           capture_output=True, text=True)
+        result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
+        runs[key] = (result.returncode, result.stdout + result.stderr)
+    code, output = runs[key]
+    if OUTPUT in spec["expect"]:
+        return [] if code == 0 else [f"the command exits {code} unbroken: its failure under "
+                                     "the break shows nothing"]
+    failed = failures(output)
+    return [f"{test} fails unbroken: its failure under the break shows nothing"
+            for test in spec["expect"] if test in failed]
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print("usage: break_once.py SPEC.json", file=sys.stderr)
         return 2
     breaks = json.loads(Path(sys.argv[1]).read_text())
-    bad = 0
+    bad, runs = 0, {}
     for spec in breaks:
         print(f"== {spec['label']} ({spec['file']})")
-        problems = run(spec)
+        problems = unbroken(spec, runs) or run(spec)
         for p in problems:
             print(f"  MISMATCH: {p}")
         if problems:

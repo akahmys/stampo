@@ -501,7 +501,7 @@ def edit_all_cases() -> list:
     return failures
 
 
-BREAK_ONCE_CASES = 24
+BREAK_ONCE_CASES = 31
 
 
 def break_once_cases() -> list:
@@ -516,7 +516,9 @@ def break_once_cases() -> list:
     headed without its FAILED line's ` - compile fail`, is read; a check that is not a Rust
     test passes failing with its text, and is a mismatch exiting 0 or without its text, and
     `<output>` is refused beside a test or for `cargo test`; a `cargo test` is given
-    `--no-fail-fast`, another command left as it is."""
+    `--no-fail-fast`, another command left as it is. On the code unbroken, an expected test
+    failing, or a check exiting other than 0, is a problem, a test passing or another
+    failing none, and each command runs once."""
     sys.path.insert(0, str(ROOT / "scripts" / "audit"))
     import break_once  # noqa: E402
 
@@ -570,6 +572,23 @@ def break_once_cases() -> list:
         ]:
             if break_once.unstopped(command) != want:
                 failures.append(f"break_once: {command} ran as {break_once.unstopped(command)}")
+        # The code unbroken: an expected test failing there, or a check exiting other than 0.
+        runs = {}
+        for command, expect, problem in [
+            (["printf", report], {"t": "boom"}, "fails unbroken"),
+            (["printf", "test t ... ok\n" + report.replace(" t ", " u ")], {"t": "boom"}, None),
+            (["sh", "-c", "exit 1"], {"<output>": "boom"}, "exits 1 unbroken"),
+            (["sh", "-c", "exit 0"], {"<output>": "boom"}, None),
+            (["sh", "-c", "echo once >> runs"], {"<output>": "boom"}, None),
+            (["sh", "-c", "echo once >> runs"], {"<output>": "boom"}, None),
+        ]:
+            got = break_once.unbroken(spec(command, expect), runs)
+            if (problem is None) != (got == []) or (problem and not any(problem in g for g in got)):
+                failures.append(f"break_once: unbroken {command} gave {got}, not "
+                                f"{problem or 'no problem'}")
+        if (Path(tmp) / "runs").read_text() != "once\n":
+            failures.append("break_once: a command ran unbroken more than once")
+        (Path(tmp) / "runs").unlink()
         if (Path(tmp) / "ran").exists() or (Path(tmp) / "f.rs").read_text() != "good\n":
             failures.append("break_once: a refused command ran, or the file was not restored")
     return failures
