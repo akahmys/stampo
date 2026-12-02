@@ -1,0 +1,27 @@
+--- a/crates/stampino/src/csg.rs
++++ b/crates/stampino/src/csg.rs
+@@ -131,16 +131,17 @@
+         BlendOperation::Difference => (-a, b),
+         BlendOperation::Intersection => (-a, -b),
+     };
+-    let r = T::from_f64(r);
+-    x < r && y < r
++    bevel(x, y, r) < x.smaller(y)
+ }
+ 
+-/// The round union of distances `a` and `b` by radius `r`: the smaller where either is at
+-/// least `r`, else `r` less the distance from (a, b) to (r, r), whose zero set between two
+-/// planes is the circle of radius `r` tangent to both (ADR-0035).
++/// Q35's spike: the bevel of a chamfer of distance `c` from the other face, (a + b − c)/√2.
++fn bevel<T: Scalar>(a: T, b: T, c: f64) -> T {
++    (a + b - T::from_f64(c)) * T::from_f64(core::f64::consts::FRAC_1_SQRT_2)
++}
++
++/// Q35's spike: the union's chamfer, min(a, b, (a + b − c)/√2), in place of the round join.
+ fn round<T: Scalar>(a: T, b: T, r: f64) -> T {
+-    let (r, zero) = (T::from_f64(r), T::zero());
+-    r.larger(a.smaller(b)) - (r - a).larger(zero).hypotenuse((r - b).larger(zero))
++    a.smaller(b).smaller(bevel(a, b, r))
+ }
+ 
+ /// `a` joined with `b`, the next of a node's parts, by `boolean`: a union keeps at every

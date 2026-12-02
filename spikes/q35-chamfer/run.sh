@@ -17,9 +17,14 @@ cp -R "$repo/spikes/q35-chamfer/Cargo.toml" "$repo/spikes/q35-chamfer/Cargo.lock
     "$repo/spikes/q35-chamfer/rust-toolchain.toml" "$repo/spikes/q35-chamfer/src" \
     "$copy/spikes/q35-chamfer/"
 
+# Part 2's chamfer in place of Node::Blend's round join; part 1 reads no code it changes.
+(cd "$copy" && patch -p1 < "$repo/spikes/q35-chamfer/csg.patch" \
+    && patch -p1 < "$repo/spikes/q35-chamfer/band.patch")
+
 cargo build --manifest-path "$copy/spikes/q35-chamfer/Cargo.toml" --release --offline
 bin="$copy/spikes/q35-chamfer/target/release/q35-chamfer"
 
 "$bin" planes
 "$bin" curved
 "$bin" corner
+"$bin" part2

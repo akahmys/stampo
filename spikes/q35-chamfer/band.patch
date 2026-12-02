@@ -1,0 +1,12 @@
+--- a/crates/stampino/src/band.rs
++++ b/crates/stampino/src/band.rs
+@@ -36,7 +36,8 @@
+         let node = graph.get(id)?;
+         if let Node::Blend(blend) = node {
+             let scale = placements.placement(id, place)?.scale();
+-            let r = scale * graph.number(blend.radius())?;
++            // Q35's spike: a chamfer's operands are needed to (1 + 1/√2)·c.
++            let r = scale * graph.number(blend.radius())? * (1.0 + core::f64::consts::FRAC_1_SQRT_2);
+             band = band.max(voxels(r, settings.voxel_size())?);
+         }
+     }

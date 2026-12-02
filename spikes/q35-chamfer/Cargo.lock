@@ -135,6 +135,7 @@ name = "q35-chamfer"
 version = "0.0.0"
 dependencies = [
  "stampino",
+ "stampino-param",
 ]
 
 [[package]]

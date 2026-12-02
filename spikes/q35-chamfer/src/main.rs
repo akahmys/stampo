@@ -11,6 +11,8 @@
 //! - `setback`:  k = sin α = √(1 − (n_a·n_b)²), at a length `c` along each face from the edge;
 //! - `offset`:   k = 1 + cos α = 1 − n_a·n_b, where the faces offset by `c` meet, feet dropped.
 
+mod part2;
+
 use std::f64::consts::{FRAC_1_SQRT_2, PI, SQRT_2};
 
 type V = [f64; 3];
@@ -468,6 +470,12 @@ fn main() {
     let arg = std::env::args().nth(1).unwrap_or_default();
     match arg.as_str() {
         "planes" => planes(),
+        "part2" => {
+            if let Err(e) = part2::run() {
+                println!("part 2 failed: {e}");
+                std::process::exit(1);
+            }
+        }
         "curved" => curved(),
         "corner" => corner(),
         _ => {

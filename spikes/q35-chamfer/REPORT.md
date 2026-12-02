@@ -1,9 +1,12 @@
-# A chamfer's distance, field and band (part 1)
+# A chamfer's distance, field, band, Hermite data and mesh
 
 Q35 (M9's chamfer), its plan approved by the owner in the session (2026-12-02), with three
 meanings of the chamfer's distance `c` measured side by side (the owner's option A). Part 1
-measures the field on analytic operands; part 2, Hermite data and `dual_contouring`'s bevel
-edges through the product, is not run yet. It reads no code from outside the repository.
+measures the field on analytic operands. Part 2 runs the `distance` meaning alone through
+the product, by the owner's choice after part 1 (2026-12-02): `setback` and `offset` need
+the operands' gradients where the product joins grids and evaluates a point, which take
+values alone, a mechanism the spike does not build. It reads no code from outside the
+repository.
 
 ## The question
 
@@ -70,7 +73,8 @@ meaning's own field from either side of the box's medial plane.
 
 ## How to run it
 
-Every figure below is in `OUTPUT.txt`, one run (`## run.sh 61369d3 2026-12-02`) of:
+Every figure below is in `OUTPUT.txt`, the last run (`## run.sh 47e06f1 2026-12-02`) of
+the two, part 1's figures the same in both:
 
 ```bash
 sh spikes/q35-chamfer/run.sh >> spikes/q35-chamfer/OUTPUT.txt 2>&1
@@ -124,7 +128,7 @@ Where the box's gradient jumps across its medial plane x = y, the bevel's zero s
 by at most `6.000000e-10` under distance (the bisection's own width), `7.920520e-4`
 (`0.001760` of `c`) under setback and `3.817612e-3` (`0.008484` of `c`) under offset.
 
-## What the rule finds (part 1)
+### What part 1 found
 
 1. **distance** meets every bound on every fixture: its field needs no gradient, so it is
    continuous wherever its operands are, and its band is (1 + 1/√2)·c at every angle. Its
@@ -135,12 +139,70 @@ by at most `6.000000e-10` under distance (the bisection's own width), `7.920520e
    `7.920520e-4` where an operand's gradient jumps (F3), past 10⁻⁴ at any h.
 3. **offset** fails both: `4.314e-4` and `3.817612e-3`.
 
+## Part 2: the distance meaning through the product
+
+`csg.patch` and `band.patch`, applied by `run.sh` to its copy, make `Node::Blend`'s round
+join the chamfer min(a, b, (a + b − c)/√2), its rolling ball's region the bevel's
+((a + b − c)/√2 below the smaller), and its band (1 + 1/√2)·c; the rest of the blend's path
+is the product's, operands redistanced by ADR-0035's structural choice among it. Every
+fixture is built twice, chamfered and by the hard Boolean, at h 0.25 and c 0.45, with
+Hermite data, and meshed by `dual_contouring`. The reference is the chamfer, or the hard
+Boolean, of the operands' exact distances in f64:
+
+| Fixture | Operation | Property |
+| :--- | :--- | :--- |
+| L | union of two boxes, no face of one in the other's | concave edges, a bevel adding material |
+| slot | a box less a slot through it | convex edges of 90° |
+| slab | a box and a slab turned 30° about z | edges of 60° and 120° |
+| cylinder | a cylinder cut by a half-space tilted 30° | a curved edge whose angle varies |
+
+Each edge vertex is one where two of the union form's three terms (the operands' and the
+bevel's) lie within h/2, the bevel one of them for the chamfer; one clear of corners also
+has the third term past h, and each operand's gradient within h of it turning by less than
+an edge's would (a cylinder of radius 2 turns by far less, `part2.rs` states the bound). A vertex's
+distance from the zero set is |φ|/|∇φ| of the reference.
+
+| Fixture | Sign errors | Fraction off | Bevel crossings, in the fillet group | Bevel normal off (rad) |
+| :--- | :--- | :--- | :--- | :--- |
+| L | 0 | `5.742e-8` | 341, 341 | `6.144e-8` |
+| slot | 0 | `5.722e-8` | 202, 202 | `2.980e-8` |
+| slab | 0 | `5.874e-8` | 489, 489 | `2.107e-8` |
+| cylinder | 0 | `5.945e-8` | 183, 183 | `4.215e-8` |
+
+`dual_contouring`'s vertices, off the zero set in voxels, the hard Boolean's beside:
+
+| Fixture | All, chamfer | Edges clear of corners, chamfer | All, hard | Edges, hard |
+| :--- | :--- | :--- | :--- | :--- |
+| L | `0.1750` (20 past 0.1 h) | `0.0000` at 134 | `0.0000` | `0.0000` |
+| slot | `0.0683` | `0.0000` at 104 | `0.0000` | `0.0000` |
+| slab | `0.2690` (5 past 0.1 h) | `0.0877` at 281 | `0.0000` | `0.0000` |
+| cylinder | `0.0992` | `0.0992` at 130 | `0.2113` | `0.2113` |
+
+The vertices past a tenth of a voxel lie where no edge is clear: the slab's farthest at
+(`1.9349`, `-1.6011`, `1.4700`), on the box's top where a bevel ends against it beside the
+box's own edge, more planes than a cell's one vertex meets; the L's farthest at
+(`-2.1279`, `-2.1565`, `1.1250`), outside the first box's own convex edge, `0.1307` from
+it and `0.4051` from the second box's corner, where the bevel joins two distances that are
+not a plane's and its zero set is curved.
+
+## What the rule finds
+
+1. **distance** meets every bound on every fixture: its field needs no gradient, so it is
+   continuous wherever its operands are, and its band is (1 + 1/√2)·c at every angle. Its
+   length along a face is `c` only at 90°, `1.154701`·c at 60° and 120°. Through the
+   product its Hermite data's signs, fractions and normals on the bevel match the
+   reference to f32's rounding, every bevel crossing in the fillet group, and
+   `dual_contouring` keeps each bevel edge clear of corners within a tenth of a voxel
+   (`0.0992` at most, the cylinder's, where the hard Boolean's own edge is `0.2113`).
+   Where a bevel ends against a third face, or joins an operand's own edge or corner, a
+   vertex lies up to `0.2690` of a voxel off, as one vertex per cell gives there.
+2. **setback** and **offset**: as part 1 found; not run through the product.
+
 ## What was not measured
 
-- Part 2: Hermite data, its normals on the bevel, and `dual_contouring`'s bevel edges,
-  which need the chamfer in the product (a patch on a copy).
-- A chamfer whose operands are redistanced through their Hermite-QEF surface (ADR-0035's
-  structural choice), and the time any meaning costs.
+- `setback` and `offset` through the product: they need the operands' gradients in the
+  grids' join and the pointwise field, which take values alone.
+- The time a chamfer costs against a blend's.
 - Asymmetric distances (c₁, c₂); two planes at angles other than 60°, 90° and 120°.
 - A union's operand jumping in gradient: for a union the bevel lies outside both operands,
   where a convex operand's distance is smooth, so F3 was set up as an intersection only.
