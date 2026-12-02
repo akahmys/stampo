@@ -130,7 +130,7 @@ interval halved until its halves agree with it within 10⁻¹⁴, and keeps m′
 start. It inverts m′ by Newton's method kept in a bracket at each piece's 16 Chebyshev
 nodes, once, and between them by the Chebyshev interpolant through them. A path
 (`OnMap` or `Curve3d`) is a curve in space: `OnMap` takes a map, then a plane curve it reads as (m′, θ), and carries the curve into
-space; `Curve3d` is a 3D NURBS directly in space (ADR-0050). `stampino::path::Path` gives either's points, its point nearest a given one (the search `curve::nearest` makes, over its knot spans), whether it closes (a `Curve3d` whose ends meet; an `OnMap` never) and one-sided derivative: for `OnMap`, by the chain rule through
+space; `Curve3d` is a 3D NURBS directly in space (ADR-0050). `stampino::path::Path` gives either's points, its point nearest a given one (the search `curve::nearest` makes, over its knot spans; for a `Curve3d`, over those whose control points' box lies no farther than the nearest knot's point, ADR-0050), whether it closes (a `Curve3d` whose ends meet; an `OnMap` never) and one-sided derivative: for `OnMap`, by the chain rule through
 du/dm′ = ρ/|C′|, from the meridian's span on that side of t, the
 other where m′ falls with t; for `Curve3d`, by `stampino::curve::point_3d` and `tangent_3d` (de Boor's algorithm on 4D homogeneous points, with `nearest_3d` searching its spans as `nearest` does). A ruled surface (`Ruled`) spans two paths,
 (1 − s)·A(t) + s·B(t) with s and t in [0, 1]; `stampino::surface::Ruled` finds its point

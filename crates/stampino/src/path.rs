@@ -211,7 +211,9 @@ impl<'a> Path<'a> {
     }
 
     /// The point of the path nearest `p`: its parameter, the point and its distance, by the
-    /// search [`curve::nearest`] makes, of the squared distance over the path's knot spans.
+    /// search [`curve::nearest`] makes, of the squared distance over the path's knot spans;
+    /// for a `Curve3d`, over the spans whose control points' box lies no farther than the
+    /// nearest of its knots' points alone (ADR-0050).
     ///
     /// # Errors
     ///
@@ -221,7 +223,10 @@ impl<'a> Path<'a> {
             let [x, y, z] = self.point(t)?;
             Ok((x - p[0]).powi(2) + (y - p[1]).powi(2) + (z - p[2]).powi(2))
         };
-        let (t, best) = curve::minimum(self.knots(), search, &squared)?;
+        let (t, best) = match &self.kind {
+            PathKind::Curve3d(curve) => near_spans(curve, p, search, &squared)?,
+            PathKind::OnMap { .. } => curve::minimum(self.knots(), search, &squared)?,
+        };
         Ok(Nearest { t, point: self.point(t)?, distance: best.sqrt() })
     }
 
@@ -261,4 +266,78 @@ fn on_map_tangent(
     let (drho, dz) = (rho_u * du, z_u * du);
     let (sin, cos) = theta.sin_cos();
     Ok([drho * cos - rho * sin * dtheta, drho * sin + rho * cos * dtheta, dz])
+}
+
+/// The least squared distance from `p` to the box of the control points that shape the
+/// span between `knots[window]` and the next knot: no point of the span is nearer, a NURBS
+/// span lying in its control points' convex hull where its weights are positive, as a
+/// checked curve's are. A window before the curve's first span or past its last, sampled
+/// at the end it is clamped to, takes that span's box.
+fn below(curve: &Curve3d, window: usize, p: [f64; 3]) -> f64 {
+    let degree = usize::try_from(curve.degree()).unwrap_or(usize::MAX);
+    let last = curve.points().len().saturating_sub(1);
+    let span = window.clamp(degree, last.max(degree));
+    let points = curve.points().get(span.saturating_sub(degree)..=span.min(last)).unwrap_or(&[]);
+    let mut sum = 0.0;
+    for axis in 0..3 {
+        let lo = points.iter().map(|q| q[axis]).fold(f64::INFINITY, f64::min);
+        let hi = points.iter().map(|q| q[axis]).fold(f64::NEG_INFINITY, f64::max);
+        let d = (lo - p[axis]).max(p[axis] - hi).max(0.0);
+        sum += d * d;
+    }
+    sum
+}
+
+/// The parameter and squared distance of the point of `curve` nearest `p`, `squared` giving
+/// the squared distance at a parameter: [`curve::minimum`] over each run of the spans that
+/// may hold it, in the parameter's order, the first of equal least ones taken. A span is
+/// left out where its box ([`below`]) lies farther than the nearest of the knots' points, an
+/// upper bound of the least; a span of no length is never left out, so that a run is broken
+/// only by a span that cannot hold the point. The bound is widened by a billionth, so that
+/// a distance evaluated a rounding below the box's is not left out. A path's every span
+/// was searched at each point, 52.76 s for `xtask boundary w1 256` (ADR-0043).
+fn near_spans(
+    curve: &Curve3d,
+    p: [f64; 3],
+    search: &curve::Search,
+    squared: &impl Fn(f64) -> Result<f64, EvalError>,
+) -> Result<(f64, f64), EvalError> {
+    let knots = curve.knots();
+    let mut upper = f64::INFINITY;
+    let mut last = None;
+    for pair in knots.windows(2) {
+        if let [a, b] = *pair
+            && a < b
+        {
+            for u in [a, b] {
+                if last != Some(u.to_bits()) {
+                    upper = upper.min(squared(u)?);
+                    last = Some(u.to_bits());
+                }
+            }
+        }
+    }
+    let bound = upper * (1.0 + 1e-9);
+    let kept: Vec<bool> = knots
+        .windows(2)
+        .enumerate()
+        .map(|(w, pair)| matches!(*pair, [a, b] if a >= b) || below(curve, w, p) <= bound)
+        .collect();
+    let (mut best, mut at) = (f64::INFINITY, 0.0);
+    let mut w = 0;
+    while w < kept.len() {
+        if kept.get(w) != Some(&true) {
+            w += 1;
+            continue;
+        }
+        let start = w;
+        while kept.get(w) == Some(&true) {
+            w += 1;
+        }
+        let (t, e) = curve::minimum(knots.get(start..=w).unwrap_or(&[]), search, squared)?;
+        if e < best {
+            (best, at) = (e, t);
+        }
+    }
+    Ok((at, best))
 }

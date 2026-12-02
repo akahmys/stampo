@@ -9,11 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M9's fourth finding decided (ADR-0043, 2026-12-03): shells nested k deep cost
-  about k²/2 levels' searches, a wall being taken from its operand's mesh; Q36 measured
-  two ways of reducing it, neither changing how it grows (`spikes/q36-nested-shells`), and
-  the owner accepted the time within `Shell::MOST_NESTED`. Next: M9's other two findings,
-  then its fuzz round, its retrospective and its acceptance, each plan approved first.
+- **Done**: M9's second finding fixed (ADR-0050, 2026-12-03): a `Curve3d` path's nearest
+  point searched only over the spans whose control points' box may hold it, `w1 256` from
+  52.76 s to 1.83 s, its bits HEAD's on five sweeps and lofts (`tests/path.rs`). Next: the
+  retrospective, due at 5 units, then M9's third finding (`w1 256` in the probe's suite
+  proposed as a rule change), its fuzz round and its acceptance, each plan approved first.
 - **Next**, set by the owner (2026-11-30, reordered by general shape-kernel priority):
   M5's core measurements first (B-rep mass properties and surface area, closed voids, wall
   thickness field, and M5's second half on `Offset`/`Opening`/`Closing`/`Shell`), then M7
@@ -160,6 +160,9 @@ History is in git.
     within `Shell::MOST_NESTED` (ADR-0043, M9's F4); a way costing once each level, its
     bits kept, is not known, a lower level's sign from its Hermite data on a lattice edge
     unmeasured.
+  - The other searches over every span at each point, unmeasured since a path's was
+    narrowed (ADR-0050): a profile curve's nearest point (`curve::nearest`), a thickening's
+    or a scroll's surface (`surface.rs`), and a revolution's meridian off its axis.
   - A sample within rounding of a face and not on it, or within 3.863e-10 of a torus whose
     curve's nearest point is searched, has its sign taken by f64, which a test leaves
     unjudged (ADR-0044 item 6): M3's bracket has 25 such SDF samples and 17072 of Hermite
@@ -170,7 +173,7 @@ History is in git.
     blends of cubes on the lattice reach it (M9's review, 2026-12-02).
   - The probe ran at no version since ADR-0035's shells' count, `b2 1000` leaving no
     result, and 16 nested shells passed 60 s unseen, 1.23 s when bounded (2026-12-02).
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 
@@ -382,7 +385,8 @@ After M7 (reordered by the owner, 2026-11-30); plan approved by the owner (2026-
       in a unit of its own (ADR-0043)
 - [x] A chain of chamfers or blends of cubes on the lattice evaluated, not refused as
       `NoNormal` (`xtask boundary c2 8`, `b2 16`; ADR-0035)
-- [ ] A sweep's field searching only the spans of its path near a point (`w1 256`)
+- [x] A sweep's field searching only the spans of its path near a point (`w1 256`;
+      ADR-0050)
 - [ ] A sweep's and a loft's B-rep points bounded by their measured cost
 - [x] Shells nested along a path: their time, about k²/2 levels' searches, accepted
       within `Shell::MOST_NESTED` (Q36, ADR-0043)

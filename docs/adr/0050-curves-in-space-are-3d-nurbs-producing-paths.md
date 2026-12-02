@@ -1,7 +1,7 @@
 # ADR-0050: Curves in space are 3D NURBS producing Kind::Path
 
 - **Status**: Accepted
-- **Date**: 2026-11-30
+- **Date**: 2026-11-30, amended 2026-12-03
 
 ## Context
 
@@ -25,6 +25,21 @@ them, lofts, and chamfers.
   `Curve3d`.
 - Canonical serialization adds the `"Curve3d"` variant within `FORMAT = 4`; existing graphs
   keep identical bytes and hashes.
+- **A `Curve3d` path's nearest point is searched over the spans that may hold it**
+  (2026-12-03, M9's finding F2, the owner approving the plan). `Path::nearest` had searched
+  every knot span at each point, sampling each and refining each bracket, so that a square
+  swept along a helix through 256 points took 52.76 s in the dev profile (`xtask boundary
+  w1 256`, ADR-0043). It now takes the nearest of the knots' points as an upper bound of
+  the least squared distance, leaves out each span whose control points' box lies farther
+  than that bound widened by a billionth (a span lies in its control points' convex hull,
+  its weights positive), and searches each run of the spans left as `curve::minimum` does,
+  the first of equal least ones in the parameter's order taken. `w1` took 0.51, 0.40 and
+  1.83 s for 16, 64 and 256 points, against 1.15, 5.65 and 52.76 s before (`timed.py`,
+  2026-12-03). Its grid and Hermite data were HEAD's to the bit on five sweeps and lofts:
+  a polyline helix, a cubic helix, a closed rational circle, a twisted rational arc and a
+  loft along a cubic helix; that it keeps every bit for every path is not shown, a run cut
+  at a span left out changing where brackets start. An `OnMap` path, its points not a
+  NURBS of its control points, is searched as before.
 
 ## Consequences
 

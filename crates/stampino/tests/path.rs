@@ -8,13 +8,17 @@
 //!
 //! The line is a polyline from (0, 0) to (L, kL), its parameter t from 0 to 1, so m′ = L·t
 //! and every derivative by t is L times that by m′.
+//!
+//! A path in space, a polyline through three turns of a helix, has its nearest point to
+//! each of 648 points about it as far as the nearest of its segments by their closed form,
+//! though its search leaves out the spans that cannot hold it (ADR-0050).
 
 use std::error::Error;
 
 use stampino::EvalError;
-use stampino::curve::Side;
+use stampino::curve::{Search, Side};
 use stampino::path::Path;
-use stampino_param::{Curve, Graph, GraphError, Kind, MeridionalMap, Node, OnMap, Unit};
+use stampino_param::{Curve, Curve3d, Graph, GraphError, Kind, MeridionalMap, Node, OnMap, Unit};
 
 type BoxError = Box<dyn Error + Send + Sync>;
 
@@ -114,5 +118,52 @@ fn a_path_takes_a_map_then_a_curve() -> Result<(), BoxError> {
     assert!((x - 1.0).abs() < 1e-12 && y.abs() < 1e-12 && z.abs() < 1e-12, "{x} {y} {z}");
     let not = Path::of(&graph, map);
     assert!(matches!(not, Err(EvalError::WrongKind { expected: Kind::Path, .. })), "{not:?}");
+    Ok(())
+}
+
+/// The distance from `p` to the segment from `a` to `b`, in closed form.
+fn to_segment(p: [f64; 3], a: [f64; 3], b: [f64; 3]) -> f64 {
+    let d = [0, 1, 2].map(|i| b[i] - a[i]);
+    let along = (0..3).map(|i| (p[i] - a[i]) * d[i]).sum::<f64>();
+    let s = (along / (0..3).map(|i| d[i] * d[i]).sum::<f64>()).clamp(0.0, 1.0);
+    (0..3).map(|i| (p[i] - a[i] - s * d[i]).powi(2)).sum::<f64>().sqrt()
+}
+
+#[test]
+fn a_polyline_s_nearest_point_is_its_nearest_segment_s() -> Result<(), BoxError> {
+    // Three turns of a helix of radius 5 rising 10, through 64 points: points near its
+    // axis lie about as far from every turn, points beside it nearest one span of many.
+    let helix: Vec<[f64; 3]> = (0..64_u32)
+        .map(|k| {
+            let a = 6.0 * std::f64::consts::PI * f64::from(k) / 63.0;
+            [5.0 * a.cos(), 5.0 * a.sin(), 10.0 * f64::from(k) / 63.0]
+        })
+        .collect();
+    let path_curve = Curve3d::polyline(helix.clone());
+    let path = Path::from_curve3d(&path_curve);
+    let mut points = 0;
+    for i in -4..=4_i32 {
+        for j in -4..=4_i32 {
+            for k in -1..=6_i32 {
+                let p = [
+                    1.73 * f64::from(i) + 0.11,
+                    1.73 * f64::from(j) + 0.07,
+                    1.9 * f64::from(k) + 0.3,
+                ];
+                let want = helix
+                    .windows(2)
+                    .map(|s| to_segment(p, s[0], s[1]))
+                    .fold(f64::INFINITY, f64::min);
+                let near = path.nearest(p, &Search::DEFAULT)?;
+                assert!(
+                    (near.distance - want).abs() <= 1e-9 * want.max(1.0),
+                    "at {p:?} the nearest point lies {} away, the nearest segment {want}",
+                    near.distance
+                );
+                points += 1;
+            }
+        }
+    }
+    assert_eq!(points, 648, "the points judged");
     Ok(())
 }

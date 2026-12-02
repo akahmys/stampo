@@ -66,7 +66,8 @@ stopped past 60 s or 4 GB: the probe runner had timed itself (2026-11-18); its c
   blends of cubes whose faces lie on the lattice refused with `EvalError::NoNormal`
   (`xtask boundary c2 8`, `b2 16`); a sweep's field searching every span of its path at
   each point, 0.97 s, 5.69 s and 53.49 s along a helix of 16, 64 and 256 points over 359
-  to 411 leaves (`w1`); and a sweep's or a loft's B-rep within `MAX_POINTS` and
+  to 411 leaves (`w1`), 1.83 s for 256 once the spans that cannot hold a point were left
+  out (ADR-0050, 2026-12-03); and a sweep's or a loft's B-rep within `MAX_POINTS` and
   `MAX_FACES` taking 234 s and 1.14 GB for a polygon of 10 000 sides swept, 208 s and
   1.32 GB for two sections of 9000 lofted, where `MAX_POINTS` was set at about 5 µs a
   scroll's point. The probe had stopped running: `b2 1000`, refused as the graph was
