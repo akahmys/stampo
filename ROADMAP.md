@@ -154,6 +154,12 @@ History is in git.
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
   - A shell's wall thinner than the voxel may vanish: the gyroid hollowed to 0.1 at a voxel
     of 0.5 has no crossing, and nothing says so (2026-11-23, Q26).
+  - Shells nested k deep cost about k²/2 levels' searches, each point of a level's operand
+    walking every shell below it: a box of 100 hollowed to 2 at h = 1 took 0.63 s for 1 and
+    145.93 s for 16 in the dev profile (`spikes/q36-nested-shells`, 2026-12-03). Accepted
+    within `Shell::MOST_NESTED` (ADR-0043, M9's F4); a way costing once each level, its
+    bits kept, is not known, a lower level's sign from its Hermite data on a lattice edge
+    unmeasured.
   - A sample within rounding of a face and not on it, or within 3.863e-10 of a torus whose
     curve's nearest point is searched, has its sign taken by f64, which a test leaves
     unjudged (ADR-0044 item 6): M3's bracket has 25 such SDF samples and 17072 of Hermite
