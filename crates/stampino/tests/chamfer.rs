@@ -1,4 +1,4 @@
-//! A chamfer's SDF and Hermite data (ADR-0054) against the bevel's join of its operands'
+//! A chamfer's SDF, Hermite data and mesh (ADR-0054) against the bevel's join of its operands'
 //! distances, each by its closed form (TESTING.md T8): Q35's four fixtures
 //! (`spikes/q35-chamfer/REPORT.md`), an L's union, a slot's difference, a slab turned 30°
 //! intersected with a box and a cylinder cut by a half-space tilted 30°, each face off the
@@ -19,17 +19,22 @@
 //! - **The group.** Where the bevel's term lies below both of the union form's operands by
 //!   a margin, the crossing is the chamfer's own, `chamfer<node>:bevel`; where it lies above
 //!   the smaller by a margin, an operand's face. Each chamfer has bevel crossings.
+//! - **The mesh.** `dual_contouring`'s mesh is closed, its bevel's edges kept sharp: each
+//!   vertex where the bevel meets an operand, clear of corners, lies within `EDGE` of a
+//!   voxel of the reference's zero set, as the hard Boolean's flat edges do, and every
+//!   vertex within `ALL` (the M9 acceptance, Q35).
 
 /// What the tests share.
 pub mod common;
 
 use common::{angle, centre, clamped, gradient, smooth_gradient};
 
+use std::collections::BTreeMap;
 use std::error::Error;
 
 use brodo::hermite::Hermite;
 use brodo::tree::Axis;
-use stampino::{Sdf, Settings, Unit, evaluate};
+use stampino::{Mesh, Sdf, Settings, Unit, dual_contouring, evaluate};
 use stampino_param::{
     BlendOperation, Chamfer, Curve, Difference, Extrusion, Graph, Intersection, Node, NodeId,
     Profile, Transform, Union,
@@ -47,6 +52,15 @@ const FIELD: f64 = 1e-6;
 const FRACTION: f64 = 1e-6;
 /// A normal's error against the reference by central differences.
 const NORMAL: f64 = 1e-6;
+/// How far an edge vertex of a mesh may lie from the zero set, in voxels: the M9
+/// acceptance's tenth of a voxel (Q35, ADR-0054).
+const EDGE: f64 = 0.1;
+/// How far any vertex of a chamfer's mesh may lie from the zero set, in voxels: `0.2081` at
+/// most when planned, where a bevel ends against a third face (2026-12-02).
+const ALL: f64 = 0.25;
+/// The least dot product of an operand's unit gradients within h of a vertex for it to lie
+/// clear of the operand's own edges and corners.
+const FLAT: f64 = 0.99;
 /// How far apart two of the union form's terms must lie for a crossing's group, or its
 /// normal by central differences, to be checked.
 const MARGIN: f64 = 1e-3;
@@ -406,6 +420,100 @@ fn a_chamfer_s_crossings_are_the_bevel_s() -> Result<(), BoxError> {
             found.bevel,
             found.normals
         );
+    }
+    Ok(())
+}
+
+/// Whether every edge of `mesh` is shared by exactly two of its triangles, running once each
+/// way.
+fn closed(mesh: &Mesh) -> bool {
+    let mut edges = BTreeMap::<(u32, u32), (u32, i32)>::new();
+    for t in &mesh.triangles {
+        for (a, b) in [(t[0], t[1]), (t[1], t[2]), (t[2], t[0])] {
+            let (count, way) = edges.entry((a.min(b), a.max(b))).or_default();
+            *count += 1;
+            *way += if a < b { 1 } else { -1 };
+        }
+    }
+    edges.values().all(|&(count, way)| count == 2 && way == 0)
+}
+
+/// What a mesh's check found: its edge vertices clear of corners, and the most any vertex
+/// and any of those lie off the reference's zero set, in voxels.
+struct Meshed {
+    edges: usize,
+    all: f64,
+    edge: f64,
+}
+
+/// `case`'s mesh by `dual_contouring`, chamfered or by the hard Boolean, closed: each
+/// vertex's distance from the reference's zero set, |φ| / |∇φ|, its gradient by central
+/// differences and no less than ½; an edge vertex is one where the bevel's term and one
+/// operand's lie within h/2 for a chamfer, the two operands' for the hard Boolean, the third
+/// term past h, and clear of corners where each operand's gradient within h of it turns by
+/// less than an edge's would (a cylinder of radius 2 turns by h/4 at most, an edge by 30°).
+fn meshed(case: &Case, chamfered: bool) -> Result<Meshed, BoxError> {
+    let &(name, operation, a, b, c) = case;
+    let (sdf, _) = evaluated(case, chamfered)?;
+    let mesh = dual_contouring(&sdf)?;
+    assert!(closed(&mesh), "{name} {chamfered}: the mesh is not closed");
+    let c = chamfered.then_some(c);
+    let phi = |p: V| joined(operation, c, a.distance(p), b.distance(p)).0;
+    let mut found = Meshed { edges: 0, all: 0.0, edge: 0.0 };
+    for &v in &mesh.vertices {
+        let g = gradient(&phi, v, 1e-6);
+        let off = phi(v).abs() / g.iter().map(|x| x * x).sum::<f64>().sqrt().max(0.5) / H;
+        found.all = found.all.max(off);
+        let (_, [x, y, cut]) = joined(operation, c, a.distance(v), b.distance(v));
+        let edge = if c.is_some() {
+            ((cut - x).abs() < 0.5 * H && y - x.max(cut) > H)
+                || ((cut - y).abs() < 0.5 * H && x - y.max(cut) > H)
+        } else {
+            (x - y).abs() < 0.5 * H
+        };
+        let flat = |s: Solid| {
+            let g0 = gradient(&|q| s.distance(q), v, 1e-6);
+            (0..3).all(|i| {
+                [-H, -0.5 * H, 0.5 * H, H].iter().all(|&o| {
+                    let mut q = v;
+                    q[i] += o;
+                    let g = gradient(&|q| s.distance(q), q, 1e-6);
+                    g[0] * g0[0] + g[1] * g0[1] + g[2] * g0[2] > FLAT
+                })
+            })
+        };
+        if edge && flat(a) && flat(b) {
+            found.edges += 1;
+            found.edge = found.edge.max(off);
+        }
+    }
+    Ok(found)
+}
+
+/// The hard Booleans' meshes first: their edges' vertices, flat ones, lie on the zero set,
+/// the comparison's own case; a cylinder's curved edge lies off it by `0.2113` of a voxel
+/// (when planned, 2026-12-02), which no bound here holds.
+#[test]
+fn a_hard_boolean_s_mesh_keeps_its_edges() -> Result<(), BoxError> {
+    for case in cases().into_iter().filter(|case| case.0 != "cylinder") {
+        let found = meshed(&case, false)?;
+        assert!(found.edges >= 18, "{}: only {} edge vertices", case.0, found.edges);
+        assert!(found.edge <= EDGE, "{}: an edge vertex {} voxels off", case.0, found.edge);
+    }
+    Ok(())
+}
+
+/// The M9 acceptance's sharp bevel edges: every chamfer's mesh closed, its bevel's edge
+/// vertices clear of corners within `EDGE` of the zero set (`0.0992` of a voxel at most, the
+/// cylinder's, `0.0700` on planes, when planned), and every vertex within `ALL`, those past
+/// a tenth of a voxel where a bevel ends against a third face or an operand's own edge.
+#[test]
+fn a_chamfer_s_mesh_keeps_its_bevel_edges() -> Result<(), BoxError> {
+    for case in cases() {
+        let found = meshed(&case, true)?;
+        assert!(found.edges >= 40, "{}: only {} edge vertices", case.0, found.edges);
+        assert!(found.edge <= EDGE, "{}: a bevel's edge vertex {} voxels off", case.0, found.edge);
+        assert!(found.all <= ALL, "{}: a vertex {} voxels off", case.0, found.all);
     }
     Ok(())
 }

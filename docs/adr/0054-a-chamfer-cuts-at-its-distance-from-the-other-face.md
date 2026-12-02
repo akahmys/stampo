@@ -71,3 +71,6 @@ nested chamfers, a chamfer of a blend, and the time a chamfer costs against a bl
   `Joined::smooth`; `tests/chamfer.rs`, against the reference on Q35's four fixtures, two
   with distances apart and one wider than the band: every leaf voxel within `5.96e-8`,
   fractions within `5.94e-8`, normals within `1.31e-7` rad (2026-12-02).
+- The M9 acceptance's bevel edges: `dual_contouring`'s mesh of each fixture closed, its
+  bevel's edge vertices clear of corners within `0.0992` of a voxel of the zero set
+  (`0.0700` on planes), every vertex within `0.2081` (2026-12-02).

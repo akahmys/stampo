@@ -9,11 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the retrospective and refactoring after 5 units (Q34 through M9 Unit 5a,
-  2026-12-02): `break_once.py` runs each command unbroken first (ADR-0041), a patching
-  spike copies its base (ADR-0042), a plan's prototype copy is made with its hooks
-  (ADR-0042); a polygon's turn found once (`sdf::turn`); brodo rechecked. Next: M9 Unit
-  5b, the M9 acceptance's bevel edges kept by `dual_contouring`, its plan approved first.
+- **Done**: M9 Unit 5b — a chamfer's mesh by `dual_contouring` closed and its bevel's
+  edges kept, each edge vertex clear of corners within a tenth of a voxel of the zero set
+  (`0.0992` at most, the cylinder's), every vertex within `0.2081` (`tests/chamfer.rs`,
+  ADR-0054, 2026-12-02). Next: M9's retrospective, its input boundary (T10) and its fuzz
+  round, then its acceptance, each plan approved first.
 - **Next**, set by the owner (2026-11-30, reordered by general shape-kernel priority):
   M5's core measurements first (B-rep mass properties and surface area, closed voids, wall
   thickness field, and M5's second half on `Offset`/`Opening`/`Closing`/`Shell`), then M7
@@ -160,7 +160,7 @@ History is in git.
     data's in Q29b's bed at `HEAD` (2026-11-28). `tests/ties.rs` holds neither `m3` nor
     `row`, whose step 0.3 is no dyadic rational, their references needing exact arithmetic.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 
@@ -366,7 +366,7 @@ After M7 (reordered by the owner, 2026-11-30); plan approved by the owner (2026-
 - [x] A loft through several sections (SDF and B-rep)
 - [x] Spike: a chamfer's distance, field, band, Hermite data and mesh
       (answers Q35; `spikes/q35-chamfer`, ADR-0054)
-- [ ] A chamfer (CSG join node, SDF-only, ADR-0054)
+- [x] A chamfer (CSG join node, SDF-only, ADR-0054)
 - [ ] Retrospective and refactoring (PLANNING.md §7)
 - [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
 - [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
