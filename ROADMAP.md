@@ -9,11 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M9's input boundary reviewed (T10, ADR-0043, 2026-12-02): `xtask boundary`
-  gains a chamfer's, a sweep's and a loft's cases, run at a version, and reports a graph
-  refused as it is built as a result; four findings, each to be fixed in a unit of its
-  own (§2, M9). Next: those four, then M9's fuzz round, its retrospective and its
-  acceptance, each plan approved first.
+- **Done**: M9's first finding fixed (ADR-0035, 2026-12-02): a fillet's or a bevel's
+  normal, where its operand is redistanced and the field's differences find none, its own
+  gradient, so that chains of blends or chamfers of cubes on the lattice are evaluated
+  (`tests/blend_chain.rs`). Next: M9's other three findings, then its fuzz round, its
+  retrospective and its acceptance, each plan approved first.
 - **Next**, set by the owner (2026-11-30, reordered by general shape-kernel priority):
   M5's core measurements first (B-rep mass properties and surface area, closed voids, wall
   thickness field, and M5's second half on `Offset`/`Opening`/`Closing`/`Shell`), then M7
@@ -164,7 +164,7 @@ History is in git.
     blends of cubes on the lattice reach it (M9's review, 2026-12-02).
   - The probe ran at no version since ADR-0035's shells' count, `b2 1000` leaving no
     result, and 16 nested shells passed 60 s unseen, 1.23 s when bounded (2026-12-02).
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
@@ -374,8 +374,8 @@ After M7 (reordered by the owner, 2026-11-30); plan approved by the owner (2026-
 - [ ] Retrospective and refactoring (PLANNING.md §7)
 - [x] The input boundary reviewed (TESTING.md T10, ADR-0024): three findings, each fixed
       in a unit of its own (ADR-0043)
-- [ ] A chain of chamfers or blends of cubes on the lattice evaluated, not refused as
-      `NoNormal` (`xtask boundary c2 8`, `b2 16`)
+- [x] A chain of chamfers or blends of cubes on the lattice evaluated, not refused as
+      `NoNormal` (`xtask boundary c2 8`, `b2 16`; ADR-0035)
 - [ ] A sweep's field searching only the spans of its path near a point (`w1 256`)
 - [ ] A sweep's and a loft's B-rep points bounded by their measured cost
 - [ ] Shells nested along a path costing no more than once each level (`s2 16`)

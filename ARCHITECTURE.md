@@ -452,8 +452,9 @@ from the shapes exactly, for every shape and join.
   which the search finds only within its tolerance, points nowhere at a crossing. A
   thickening's and a scroll's fields, changing faster than the distance, have their
   gradient by the whole field's central differences, of a thousandth of a voxel, or a
-  hundredth where that points the wrong way, as has a blend's fillet where an operand is
-  one of them, each shell in the field held in its region at the crossing, its wall where
+  hundredth where that points the wrong way, as has a blend's fillet or a chamfer's bevel
+  where an operand is redistanced, its own gradient where neither points along the edge (a
+  crossing in a face lying in the lattice's plane, ADR-0035), each shell in the field held in its region at the crossing, its wall where
   its inner surface decides there and its solid's φ elsewhere (ADR-0036); their length is
   not 1, so only their
   direction is checked. A TPMS sheet's gradient is the sheet's as defined, the distance

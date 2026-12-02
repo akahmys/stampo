@@ -227,19 +227,19 @@ impl<'g> Asked<'g> {
         let fraction = <f32 as Scalar>::from_f64(mid);
         let q = at(taken);
         let Decided::Shape(field, placement) = decider.by else {
-            let (mut normal, name) =
-                self.own_face(walk, &decider, value.gradient, q, (axis, inside))?;
-            if matches!(decider.by, Decided::Fillet(FilletGradient::Redistanced, _)) {
-                normal = None;
-            }
-            // A fillet of an operand found numerically (or redistanced by QEF, ADR-0035) has no
-            // usable analytic gradient, so fall back to central differences on the whole field.
+            let (own, name) = self.own_face(walk, &decider, value.gradient, q, (axis, inside))?;
+            // A fillet of an operand redistanced by QEF (ADR-0035) takes central differences
+            // of the whole field first, its gradient through the operand's mesh less sure;
+            // its own gradient where they find none, at a crossing whose differences straddle
+            // a face lying in the lattice's plane.
+            let redistanced = matches!(decider.by, Decided::Fillet(FilletGradient::Redistanced, _));
             let mode = match decider.by {
                 Decided::Fillet(..) | Decided::Offset(..) => Difference::BlendQef,
                 Decided::Inner(..) | Decided::Shape(..) => Difference::Off,
             };
-            let normal = self.differenced(walk, normal, mode, q, h, (axis, inside))?;
-            let normal = normal.ok_or(no_normal)?;
+            let first = if redistanced { None } else { own };
+            let normal = self.differenced(walk, first, mode, q, h, (axis, inside))?;
+            let normal = normal.or(if redistanced { own } else { None }).ok_or(no_normal)?;
             return Ok(Found { fraction, normal, group: (decider.place, 0), name });
         };
         let local = placement.invert(q);

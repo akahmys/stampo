@@ -84,9 +84,10 @@ evaluation, its two grids edited alike, a `Sourced` given another SDF reaching i
 test shows; `EvalError::HermiteRefused`, each crossing's fraction a bisection's and its
 normal a unit vector along the edge's change of sign; `BrepError::Kernel` from arris's
 fast check on a solid stampino assembled. Each is a defect's guard, its documentation
-naming what keeps input from it. `EvalError::NoNormal`, not among them, is reached since
-M9's review by the chains above, to be fixed (ROADMAP.md); a defect had reached it once
-(2026-11-12).
+naming what keeps input from it. `EvalError::NoNormal` is reached by no input known and
+not shown unreachable: a defect reached it once (2026-11-12), and M9's review the chains
+above, a fillet's or a bevel's normal then taken from its own gradient where the field's
+differences find none (ADR-0035, 2026-12-02).
 
 **Recorded, not prevented:** a graph carries no unit (ADR-0019); a large Lipschitz constant
 makes every region a leaf, within the budget; `ReadLimits` and the reader's program are the

@@ -1,7 +1,7 @@
 # ADR-0035: A smooth join is the rolling ball, and its B-rep is left open
 
 - **Status**: Accepted
-- **Date**: 2026-11-09, rewritten 2026-11-30
+- **Date**: 2026-11-09, rewritten 2026-11-30 and 2026-12-02
 
 ## Context
 
@@ -59,6 +59,12 @@ in place:
 3. **Hermite data**: where both operands lie within `r`, the rolling ball decides a crossing
    under group `blend<node>:fillet` with unit-normalized gradient; elsewhere the hard Boolean
    decides. The pointwise field uses the same per-operand distance choice as the grid.
+   Where an operand is redistanced, the fillet's normal is the whole field's central
+   differences, and where neither of their steps points along the crossing's edge its own
+   gradient, the owner deciding (2026-12-02) after M9's input boundary review found
+   chains of four blends or chamfers of cubes whose faces lie on the lattice refused with
+   `NoNormal`, the differences at a crossing in a face's plane straddling the face
+   (`xtask boundary b2 4`, `c2 4`; ADR-0043).
 4. **No B-rep yet**: `Node::Blend` is `SdfOnly` (ADR-0013); its B-rep and edge naming remain
    Q17.
 
