@@ -30,6 +30,12 @@ APPLICATIONS = []
 # fuzzed by `read_output` (ADR-0018).
 UNTRUSTED_INPUT = ["stampino-param", "stampino-brep"]
 
+# CODING.md Rule 23: by crate, a module whose production code names nothing of the crate
+# outside it and, of the crates the crate's manifest names, these alone, so that it can
+# move to another crate as it is. `stampino`'s grid operations are to move to brodo
+# (ADR-0053).
+SEALED = {"stampino": ("grid", ["brodo", "thiserror"])}
+
 # The targets the project is built for (Rule 12). Adding one is a claim that it is.
 TARGETS = ["aarch64-apple-darwin", "x86_64-unknown-linux-gnu"]
 

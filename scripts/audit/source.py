@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Checks on code that clippy has no lint for (CODING.md Rules 2, 8, 9, 15 and 19).
+"""Checks on code that clippy has no lint for (CODING.md Rules 2, 8, 9, 15, 19 and 23).
 
-    source.py            Rules 2, 15 and 19, on production code
+    source.py            Rules 2, 15, 19 and 23, on production code
     source.py --errors   Rules 8 and 9, on every `src/` file whole
 
 Production code is each `src/` file up to its `#[cfg(test)]` module, which clippy's
@@ -15,10 +15,17 @@ Production code is each `src/` file up to its `#[cfg(test)]` module, which clipp
 3. Rule 19: an `#[expect]` names only a lint CODING.md lets an exception cover, and the
    print lints only in an application crate (`project.py`). clippy holds the rest of Rule 19 (`expect`
    rather than `allow`, and a reason).
+4. Rule 23: in the module `project.py`'s `SEALED` names for a crate, every file under
+   `src/<module>/`, its production code read with its strings and comments blanked: no
+   `crate::` path, a `use` tree's items each, whose first segment is not the module; no
+   `super::` reaching past the module, counted from the file's depth below it; and no path
+   from a crate the crate's manifest names, in any dependency kind, but those `SEALED`
+   allows. The module's missing fails. A `super::` inside an inline module of production
+   code is counted from its file's depth, and so may pass the module unseen.
 
-4. Rule 8, with `--errors`: in a library crate's `src/`, no `Result` whose error is
+5. Rule 8, with `--errors`: in a library crate's `src/`, no `Result` whose error is
    `String`, by any path, however its types nest or its lines break, and no `anyhow`.
-5. Rule 9, with `--errors`: no `filter_map` or `flat_map` of `Result::ok`, by any path, or
+6. Rule 9, with `--errors`: no `filter_map` or `flat_map` of `Result::ok`, by any path, or
    of a closure giving its argument's `.ok()`, however its lines break.
 
 Rules 8 and 9 read each file with its strings, characters and comments blanked by a
@@ -38,7 +45,7 @@ import sys
 from pathlib import Path
 
 from common import ROOT
-from project import APPLICATIONS, TOOLS
+from project import APPLICATIONS, SEALED, TOOLS
 
 ASSERT = re.compile(r"(?<![\w:])(?:std::|core::)?assert(?:_eq|_ne)?!")
 FN = re.compile(r"^\s*(?:pub(?:\([^)]*\))?\s+)?(?:const\s+)?(?:async\s+)?fn\s+(\w+)")
@@ -320,6 +327,72 @@ def recursion(crate: Path) -> list[str]:
     return out
 
 
+CRATE_PATH = re.compile(r"(?<![\w:$])crate\s*::\s*")
+SUPERS = re.compile(r"(?<![\w:$])(?:super\s*::\s*)+")
+
+
+DEPENDENCY_TABLE = re.compile(r"^\[(?:target\..+\.)?(?:dev-|build-)?dependencies(?:\.([\w-]+))?\]$")
+DEPENDENCY_KEY = re.compile(r"^([\w-]+)\s*(?:\.|=)")
+
+
+def manifest_crates(crate: Path) -> set:
+    """The crates `crate`'s manifest names, in any dependency kind, as code names them. The
+    system python may predate tomllib, so the manifest is read as text: a key of a
+    dependency table, or a dependency's own table."""
+    names, inside = set(), False
+    for line in (crate / "Cargo.toml").read_text().split("\n"):
+        stripped = line.split("#")[0].strip()
+        if stripped.startswith("["):
+            table = DEPENDENCY_TABLE.match(stripped)
+            inside = bool(table) and table.group(1) is None
+            if table and table.group(1):
+                names.add(table.group(1))
+        elif inside and (key := DEPENDENCY_KEY.match(stripped)):
+            names.add(key.group(1))
+    return {name.replace("-", "_") for name in names}
+
+
+def heads(text: str, at: int) -> list:
+    """The first segment of each path a `use` tree begun at `at` names: one, or, at a `{`,
+    each of its top-level items'."""
+    if text[at:at + 1] != "{":
+        name = re.match(r"\w*", text[at:]).group(0)
+        return [name]
+    inside = text[at + 1 : closing(text, at, "{", "}") - 1]
+    return [re.match(r"\s*(\w*)", part).group(1) for part in arguments(inside)]
+
+
+def sealed(crate: Path, files: list[Path], settings: dict = None) -> list[str]:
+    """Rule 23: the production code of the sealed module of `crate`, read with its strings
+    and comments blanked, names no `crate::` path outside the module, no `super::` past it,
+    and no crate of the manifest's but those allowed."""
+    module, allowed = (SEALED if settings is None else settings).get(crate.name, (None, []))
+    if module is None:
+        return []
+    base = crate / "src" / module
+    if not base.is_dir():
+        return [f"  {base.relative_to(ROOT)}: the sealed module is missing (Rule 23)"]
+    banned = manifest_crates(crate) - set(allowed)
+    out = []
+    for path in files:
+        if base not in path.parents:
+            continue
+        where = path.relative_to(ROOT)
+        parts = path.relative_to(base).parts
+        depth = len(parts) - (1 if parts[-1] == "mod.rs" else 0)
+        text = blank("\n".join(production(path)))
+        for m in CRATE_PATH.finditer(text):
+            if any(head != module for head in heads(text, m.end())):
+                out.append(f"  {where}:{line_of(text, m.start())}: `crate::` outside `{module}` (Rule 23)")
+        for m in SUPERS.finditer(text):
+            if m.group(0).count("super") > depth:
+                out.append(f"  {where}:{line_of(text, m.start())}: `super::` past `{module}` (Rule 23)")
+        for name in sorted(banned):
+            for m in re.finditer(rf"(?<![\w:$]){name}\s*::", text):
+                out.append(f"  {where}:{line_of(text, m.start())}: the crate `{name}` (Rule 23)")
+    return out
+
+
 def main() -> int:
     if sys.argv[1:] not in ([], ["--errors"]):
         print("usage: source.py [--errors]")
@@ -333,6 +406,7 @@ def main() -> int:
         failures += asserts(files)
         failures += exceptions(crate, files)
         failures += recursion(crate)
+        failures += sealed(crate, files)
     if failures:
         print("\n".join(failures))
         return 1

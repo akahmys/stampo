@@ -74,3 +74,6 @@ with the whole gate on a copy of the tree, one after the other, before acceptanc
 
 - The move: `grid/`, its `OpError` and `Lattice`, the wrappers outside it, PROVENANCE.md's
   rows and ARCHITECTURE.md §5 (2026-12-02).
+- Rule 23 and its check in `scripts/audit/source.py`, its known-answer cases in
+  `selftest.py`, shown to fire by three breaks: a `crate::` path, a `super::` from the
+  module's root and `stampino_param` (2026-12-02).

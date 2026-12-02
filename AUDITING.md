@@ -42,7 +42,7 @@ grep -E '^ *echo "\[' scripts/audit/verify_compliance.sh
 | `scripts/audit/workspace.py`: members, lint inheritance, layer order, dependencies written inline, version, dependency inheritance, no exact `=` version, `rustflags`, the fuzzer's reach, the fuzz lock files current and at `Cargo.lock`'s versions | 4, 11, 13, 19, 20, L1, V1, V3, T6 |
 | `cargo clippy --workspace --all-targets -- -D warnings`, with the lints in `Cargo.toml` and the bans in `clippy.toml` | 1, 6, 7, 9, 10, 16, 17, 18, 19 |
 | clippy's panic lints over `--lib --bins`, filtered by `scripts/audit/lint_filter.py` | 2 |
-| `scripts/audit/source.py`: asserts, recursion and the lints an exception names, in production code | 2, 15, 18, 19 |
+| `scripts/audit/source.py`: asserts, recursion, the lints an exception names, and the paths out of a sealed module, in production code | 2, 15, 18, 19, 23 |
 | clippy's `indexing_slicing` over each crate in `UNTRUSTED_INPUT`, its findings kept to that crate's files by `scripts/audit/lint_filter.py --under` | 3 |
 | `scripts/audit/source.py --errors`: `String` and `anyhow` errors, and `filter_map(Result::ok)` and its forms, each file read with its strings and comments blanked, across lines and nested types | 8, 9 |
 | `cargo fmt --all --check` | 10 |

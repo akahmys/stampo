@@ -921,6 +921,50 @@ def source_list() -> list:
          "clippy::print_stdout may not be excepted"),
         ("a print lint in xtask",
          lib('#[expect(clippy::print_stdout, reason = "x")]\nfn f() {}\n', "xtask"), printing, None),
+    ] + sealed_list(source)
+
+
+def sealed_list(source) -> list:
+    """Rule 23 on a planted crate whose module `grid` is sealed, `brodo` allowed: paths out
+    by `crate::`, a `use` tree, `super::` from the module's root and from a file below it,
+    and a crate of the manifest's, each found; paths within it, an allowed crate, comments,
+    strings, the test module and a file outside the module passing; the module missing."""
+    manifest = ('[package]\nname = "planted"\n\n[dependencies]\nbrodo.workspace = true\n'
+                'stampino-param = { workspace = true }\n\n[dev-dependencies.rayon]\nworkspace = true\n')
+
+    def tree(files: dict) -> dict:
+        return {"planted/Cargo.toml": manifest, "planted/src/lib.rs": "mod grid;\n",
+                **{f"planted/src/{name}": text for name, text in files.items()}}
+
+    def run(root: Path) -> list:
+        crate = root / "planted"
+        return source.sealed(crate, sorted(crate.rglob("src/**/*.rs")), {"planted": ("grid", ["brodo"])})
+
+    out, past, foreign = "`crate::` outside `grid`", "`super::` past `grid`", "the crate `stampino_param`"
+    return [
+        ("a crate:: path out of the sealed module", tree({"grid/mod.rs": "use crate::error::E;\n"}),
+         run, out),
+        ("a use tree reaching out", tree({"grid/a.rs": "use crate::{grid::b, error::E};\n"}), run, out),
+        ("a crate:: path within the module", tree({"grid/a.rs": "use crate::grid::b::X;\n"}), run, None),
+        ("a super:: from the module's root", tree({"grid/mod.rs": "use super::E;\n"}), run, past),
+        ("a super:: from a file below it", tree({"grid/a.rs": "use super::OpError;\n"}), run, None),
+        ("a super::super:: from a file below it", tree({"grid/a.rs": "use super::super::E;\n"}),
+         run, past),
+        ("a crate the manifest names", tree({"grid/a.rs": "use stampino_param::Graph;\n"}), run, foreign),
+        ("a dev-dependency by its table", tree({"grid/a.rs": "fn f() { rayon::join(a, b); }\n"}),
+         run, "the crate `rayon`"),
+        ("an allowed crate", tree({"grid/a.rs": "use brodo::grid::Grid;\n"}), run, None),
+        ("paths in a comment and a string",
+         tree({"grid/a.rs": "// crate::error, stampino_param::X\nconst S: &str = \"super::super::x\";\n"}),
+         run, None),
+        ("a path out in the test module",
+         tree({"grid/a.rs": "fn f() {}\n\n#[cfg(test)]\nmod tests {\n    use crate::error::E;\n}\n"}),
+         run, None),
+        ("a file outside the module",
+         tree({"grid/mod.rs": "fn f() {}\n", "error.rs": "use crate::other::X;\nuse stampino_param::Y;\n"}),
+         run, None),
+        ("the sealed module missing", tree({"other/mod.rs": "fn f() {}\n"}), run,
+         "the sealed module is missing"),
     ]
 
 
