@@ -1,0 +1,79 @@
+## run.sh 61369d3 2026-12-02
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling typenum v1.20.1
+   Compiling crossbeam-deque v0.8.8
+   Compiling libc v0.2.191
+   Compiling serde_core v1.0.229
+   Compiling thiserror v2.0.21
+   Compiling zmij v1.0.23
+   Compiling rayon-core v1.13.0
+   Compiling const-oid v0.10.2
+   Compiling zerocopy v0.8.63
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.151
+   Compiling itoa v1.0.18
+   Compiling cfg-if v1.0.5
+   Compiling either v1.19.0
+   Compiling memchr v2.8.3
+   Compiling hybrid-array v0.4.15
+   Compiling syn v3.0.9
+   Compiling syn v2.0.119
+   Compiling cpufeatures v0.3.1
+   Compiling block-buffer v0.12.1
+   Compiling crypto-common v0.2.2
+   Compiling rayon v1.12.0
+   Compiling digest v0.11.3
+   Compiling sha2 v0.11.0
+   Compiling thiserror-impl v2.0.21
+   Compiling serde_derive v1.0.229
+   Compiling zerocopy-derive v0.8.63
+   Compiling stampino-param v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q35-chamfer.WyQ9We/crates/stampino-param)
+   Compiling brodo v1.4.0
+   Compiling stampino v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q35-chamfer.WyQ9We/crates/stampino)
+   Compiling q35-chamfer v0.0.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q35-chamfer.WyQ9We/spikes/q35-chamfer)
+    Finished `release` profile [optimized] target(s) in 7.77s
+## Part 1a: two half-planes, c = 0.7, edge at (0.13, 0.07)
+fixture alpha 60 deg: n_a.n_b -0.500000, |n_a+n_b| 1.000000
+  Union Distance: k 1.000000, setback/c 1.154701, zero-set |phi| max 4.441e-16, sign errors 0 of 14640, |grad| max 1.000000, band/c 1.710000 (derived k/(2-sqrt2) 1.707107), |phi|/|ref| in C max 1.000000
+  Union Setback: k 0.866025, setback/c 1.000000, zero-set |phi| max 6.661e-16, sign errors 0 of 14640, |grad| max 1.000000, band/c 1.480000 (derived k/(2-sqrt2) 1.478398), |phi|/|ref| in C max 1.000000
+  Union Offset: k 1.500000, setback/c 1.732051, zero-set |phi| max 4.441e-16, sign errors 0 of 14639, |grad| max 1.000000, band/c 2.460000 (derived k/(2-sqrt2) 2.560660), |phi|/|ref| in C max 1.000000
+  Intersection Distance: k 1.000000, setback/c 1.154701, zero-set |phi| max 4.441e-16, sign errors 0 of 14640, |grad| max 1.000000, band/c 1.710000 (derived k/(2-sqrt2) 1.707107), |phi|/|ref| in C max 1.000000
+  Intersection Setback: k 0.866025, setback/c 1.000000, zero-set |phi| max 6.661e-16, sign errors 0 of 14640, |grad| max 1.000000, band/c 1.480000 (derived k/(2-sqrt2) 1.478398), |phi|/|ref| in C max 1.000000
+  Intersection Offset: k 1.500000, setback/c 1.732051, zero-set |phi| max 4.441e-16, sign errors 0 of 14639, |grad| max 1.000000, band/c 2.460000 (derived k/(2-sqrt2) 2.560660), |phi|/|ref| in C max 1.000000
+fixture alpha 90 deg: n_a.n_b -0.000000, |n_a+n_b| 1.414214
+  Union Distance: k 1.000000, setback/c 1.000000, zero-set |phi| max 7.850e-17, sign errors 0 of 14627, |grad| max 1.000000, band/c 1.710000 (derived k/(2-sqrt2) 1.707107), |phi|/|ref| in C max 1.000000
+  Union Setback: k 1.000000, setback/c 1.000000, zero-set |phi| max 7.850e-17, sign errors 0 of 14627, |grad| max 1.000000, band/c 1.710000 (derived k/(2-sqrt2) 1.707107), |phi|/|ref| in C max 1.000000
+  Union Offset: k 1.000000, setback/c 1.000000, zero-set |phi| max 7.850e-17, sign errors 0 of 14627, |grad| max 1.000000, band/c 1.710000 (derived k/(2-sqrt2) 1.707107), |phi|/|ref| in C max 1.000000
+  Intersection Distance: k 1.000000, setback/c 1.000000, zero-set |phi| max 7.850e-17, sign errors 0 of 14627, |grad| max 1.000000, band/c 1.710000 (derived k/(2-sqrt2) 1.707107), |phi|/|ref| in C max 1.000000
+  Intersection Setback: k 1.000000, setback/c 1.000000, zero-set |phi| max 7.850e-17, sign errors 0 of 14627, |grad| max 1.000000, band/c 1.710000 (derived k/(2-sqrt2) 1.707107), |phi|/|ref| in C max 1.000000
+  Intersection Offset: k 1.000000, setback/c 1.000000, zero-set |phi| max 7.850e-17, sign errors 0 of 14627, |grad| max 1.000000, band/c 1.710000 (derived k/(2-sqrt2) 1.707107), |phi|/|ref| in C max 1.000000
+fixture alpha 120 deg: n_a.n_b 0.500000, |n_a+n_b| 1.732051
+  Union Distance: k 1.000000, setback/c 1.154701, zero-set |phi| max 4.441e-16, sign errors 0 of 14638, |grad| max 1.224745, band/c 1.710000 (derived k/(2-sqrt2) 1.707107), |phi|/|ref| in C max 1.224745
+  Union Setback: k 0.866025, setback/c 1.000000, zero-set |phi| max 4.441e-16, sign errors 0 of 14638, |grad| max 1.224745, band/c 1.480000 (derived k/(2-sqrt2) 1.478398), |phi|/|ref| in C max 1.224745
+  Union Offset: k 0.500000, setback/c 0.577350, zero-set |phi| max 4.441e-16, sign errors 0 of 14638, |grad| max 1.224745, band/c 0.860000 (derived k/(2-sqrt2) 0.853553), |phi|/|ref| in C max 1.224745
+  Intersection Distance: k 1.000000, setback/c 1.154701, zero-set |phi| max 4.441e-16, sign errors 0 of 14638, |grad| max 1.224745, band/c 1.710000 (derived k/(2-sqrt2) 1.707107), |phi|/|ref| in C max 1.224745
+  Intersection Setback: k 0.866025, setback/c 1.000000, zero-set |phi| max 4.441e-16, sign errors 0 of 14638, |grad| max 1.224745, band/c 1.480000 (derived k/(2-sqrt2) 1.478398), |phi|/|ref| in C max 1.224745
+  Intersection Offset: k 0.500000, setback/c 0.577350, zero-set |phi| max 4.441e-16, sign errors 0 of 14638, |grad| max 1.224745, band/c 0.860000 (derived k/(2-sqrt2) 0.853553), |phi|/|ref| in C max 1.224745
+## Part 1b: cylinder R = 2 cut by a plane tilted 30 deg, intersection, c = 0.45
+fixture material angle along the edge: min 60.0000 deg, max 120.0000 deg
+  Distance: setback/c on the plane face min 1.000000 max 1.154701, on the cylinder min 1.000352 max 1.154701 (two steps differ by 3.137e-8), planar formula at the edge's angle min 1.000000 max 1.154701
+    h 0.25: bevel zero set shift by grid gradients max 1.192e-8 over 64 points
+    h 0.125: bevel zero set shift by grid gradients max 1.192e-8 over 64 points
+    |grad| max 1.224745, band/c 1.71
+  Setback: setback/c on the plane face min 0.997274 max 1.000000, on the cylinder min 0.993828 max 1.006264 (two steps differ by 2.792e-8), planar formula at the edge's angle min 1.000000 max 1.000000
+    h 0.25: bevel zero set shift by grid gradients max 1.081e-4 over 64 points
+    h 0.125: bevel zero set shift by grid gradients max 2.730e-5 over 64 points
+    |grad| max 1.224745, band/c 1.71
+  Offset: setback/c on the plane face min 0.577350 max 1.732051, on the cylinder min 0.577350 max 1.732051 (two steps differ by 2.288e-7), planar formula at the edge's angle min 0.577350 max 1.732051
+    h 0.25: bevel zero set shift by grid gradients max 4.314e-4 over 64 points
+    h 0.125: bevel zero set shift by grid gradients max 1.089e-4 over 64 points
+    |grad| max 1.224745, band/c 2.57
+## Part 1c: box [-1.03, 0.97]^2 x [-2, 2] cut by z <= 0.6 + 0.3x, intersection, c = 0.45, past its vertical edge at x = y = 0.97
+fixture material angle on the face x = 0.97: 73.3008 deg, on the face y = 0.97: 90.0000 deg
+  Distance: zero set's step across x = y max 6.000000e-10 (step/c 0.000000) at x = y = 0.964
+  Setback: zero set's step across x = y max 7.920520e-4 (step/c 0.001760) at x = y = 0.866
+  Offset: zero set's step across x = y max 3.817612e-3 (step/c 0.008484) at x = y = 0.956
