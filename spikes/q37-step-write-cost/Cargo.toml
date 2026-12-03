@@ -1,0 +1,28 @@
+[package]
+name = "q37-step-write-cost"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
+# What a fitted B-rep costs to write as STEP, and which count of its faces predicts it.
+[workspace]
+
+[dependencies]
+sha2 = "0.11"
+stampino = { path = "../../crates/stampino" }
+stampino-brep = { path = "../../crates/stampino-brep" }
+stampino-param = { path = "../../crates/stampino-param" }
+
+# The workspace's own profiles (docs/templates/spike.md item 4).
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev.package.stampino]
+opt-level = 1
+
+[profile.dev.package.stampino-param]
+opt-level = 1
+
+[profile.dev.package.stampino-brep]
+opt-level = 1

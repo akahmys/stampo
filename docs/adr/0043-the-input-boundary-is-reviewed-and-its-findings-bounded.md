@@ -82,7 +82,9 @@ fails on.
   out (ADR-0050, 2026-12-03); and a sweep's or a loft's B-rep within `MAX_POINTS` and
   `MAX_FACES` taking 234 s and 1.14 GB for a polygon of 10 000 sides swept, 208 s and
   1.32 GB for two sections of 9000 lofted, where `MAX_POINTS` was set at about 5 µs a
-  scroll's point. The probe had stopped running: `b2 1000`, refused as the graph was
+  scroll's point; measured again (Q37, 2026-12-03), the time is not the build but arris's
+  STEP writer integrating each face's flux, about 6 ms a surface of degrees 1 × 3 and
+  49 ms one of 3 × 3, which no limit counts. The probe had stopped running: `b2 1000`, refused as the graph was
   built since a blend's redistanced operands count as shells (ADR-0035), left no result;
   a graph refused so is now a result. It found a fourth, in M4's cases: shells nested on
   a box of 100 at h = 1, 1.23 s for 16 when bounded (2026-11-18), took 1.05, 3.32, 11.33
