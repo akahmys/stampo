@@ -9,13 +9,14 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the retrospective and refactoring after 5 units (M9 Unit 5b through F2,
-  2026-12-03): a review's finding without a known fix recorded as an open question, each
-  probe case held to twice its accepted figure (ADR-0043); a path's control points' box
-  found once (`path::boxed`); brodo rechecked. Next: a shared tool writing and comparing a
-  grid's and Hermite data's bits, used where a plan claims them unchanged (the owner,
-  2026-12-03); then M9's third finding (`w1 256` in the probe's suite proposed as a rule
-  change), its fuzz round and its acceptance, each plan approved first.
+- **Done**: a grid's and Hermite data's bits written and compared by `xtask bits`
+  (2026-12-03): a canonical graph, or a probe case's, evaluated and every leaf value, tile,
+  sign and crossing written as bits; two files compared, failing on any record or field
+  differing. F2's claim reproduced with it, `w1`, `w2`, `l1`, `l2` the same before and
+  after. Next: its use where a plan or a refactoring claims those bits unchanged, proposed
+  as a rule change (the owner, 2026-12-03); then M9's third finding (`w1 256` in the
+  probe's suite proposed as a rule change), its fuzz round and its acceptance, each plan
+  approved first.
 - **Next**, set by the owner (2026-11-30, reordered by general shape-kernel priority):
   M5's core measurements first (B-rep mass properties and surface area, closed voids, wall
   thickness field, and M5's second half on `Offset`/`Opening`/`Closing`/`Shell`), then M7
@@ -175,7 +176,9 @@ History is in git.
     data's in Q29b's bed at `HEAD` (2026-11-28). `tests/ties.rs` holds neither `m3` nor
     `row`, whose step 0.3 is no dyadic rational, their references needing exact arithmetic.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+  - P3: the bit-comparison tool, F2's harness made shared; F2's claim, first shown by a
+    harness in the scratchpad, reproduced by it.
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 

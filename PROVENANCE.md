@@ -99,6 +99,7 @@ here (S1), and code with its version and file.
 | `crates/stampino/src/thickness.rs` | none: its half that takes an SDF or a graph, split from what is now `grid/thickness.rs` (ADR-0025, ADR-0045) | a graph's thin walls and wall thickness field |
 | `crates/stampino/src/voids.rs` | none: its half that takes an SDF or a graph, split from what is now `grid/voids.rs` (ADR-0048) | an SDF's closed voids |
 | `xtask/src/main.rs` | none | the tooling's commands |
+| `xtask/src/bits.rs` | none: brodo's grid and Hermite accessors, as its documentation gives them | a grid's and Hermite data's bits, written and compared |
 | `xtask/src/boundary.rs` | the cases of M4's and M4a's input boundary reviews (ADR-0024), kept then outside the repository, and M4b's (ADR-0043) | the input boundary's probe |
 
 ## Scripts

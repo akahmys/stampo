@@ -1,6 +1,6 @@
 [package]
 name = "xtask"
-description = "The project's own tooling: the input boundary's probe (TESTING.md T10)"
+description = "The project's own tooling: the input boundary's probe (TESTING.md T10) and a grid's and Hermite data's bits compared"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

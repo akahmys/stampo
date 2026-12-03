@@ -77,7 +77,7 @@ fn names() -> String {
 }
 
 /// The graph of a case evaluated, its root, and the voxel size it is evaluated at.
-fn shape(
+pub fn shape(
     g: &mut Graph,
     case: &str,
     size: u32,
