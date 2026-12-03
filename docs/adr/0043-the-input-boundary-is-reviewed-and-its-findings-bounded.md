@@ -1,7 +1,7 @@
 # ADR-0043: The input boundary is reviewed before each version, and its findings bounded
 
 - **Status**: Accepted
-- **Date**: 2026-11-20, rewritten 2026-12-03
+- **Date**: 2026-11-20, rewritten 2026-12-04
 
 ## Context
 
@@ -79,7 +79,8 @@ fails on.
   (`xtask boundary c2 8`, `b2 16`); a sweep's field searching every span of its path at
   each point, 0.97 s, 5.69 s and 53.49 s along a helix of 16, 64 and 256 points over 359
   to 411 leaves (`w1`), 1.83 s for 256 once the spans that cannot hold a point were left
-  out (ADR-0050, 2026-12-03); and a sweep's or a loft's B-rep within `MAX_POINTS` and
+  out (ADR-0050, 2026-12-03), the probe then running `w1 256` in place of `w1 64`, its
+  figure 2.13 s and 0.01 GB, as the owner decided (2026-12-04); and a sweep's or a loft's B-rep within `MAX_POINTS` and
   `MAX_FACES` taking 234 s and 1.14 GB for a polygon of 10 000 sides swept, 208 s and
   1.32 GB for two sections of 9000 lofted, where `MAX_POINTS` was set at about 5 µs a
   scroll's point; measured again (spike Q37, `spikes/q37-step-write-cost`, 2026-12-03), the time is not the build but arris's
