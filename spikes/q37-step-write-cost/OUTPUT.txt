@@ -2,11 +2,11 @@
 ### w2 100
 RESULT w2 100 build: ok
         0.38 real         0.04 user         0.00 sys
-             9289728  maximum resident set size
+             9191424  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                 743  page reclaims
+                 737  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -16,17 +16,17 @@ RESULT w2 100 build: ok
                    0  signals received
                    0  voluntary context switches
                   12  involuntary context switches
-           457867358  instructions retired
-           130168425  cycles elapsed
-             6652288  peak memory footprint
-timed: load at the start 2.35 2.30 2.23, at the end 2.35 2.30 2.23
+           457532250  instructions retired
+           128190151  cycles elapsed
+             6603160  peak memory footprint
+timed: load at the start 2.32 2.50 2.13, at the end 2.32 2.50 2.13
 RESULT w2 100 write: ok, 1783557 bytes
-        2.29 real         2.29 user         0.00 sys
-            17858560  maximum resident set size
+        2.28 real         2.27 user         0.00 sys
+            17891328  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                1266  page reclaims
+                1269  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -35,20 +35,20 @@ RESULT w2 100 write: ok, 1783557 bytes
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                 151  involuntary context switches
-         44722306669  instructions retired
-         10572464738  cycles elapsed
-            14909824  peak memory footprint
-timed: load at the start 2.35 2.30 2.23, at the end 2.24 2.28 2.23
+                 152  involuntary context switches
+         44716663216  instructions retired
+         10500479499  cycles elapsed
+            14958976  peak memory footprint
+timed: load at the start 2.32 2.50 2.13, at the end 2.32 2.50 2.13
 COUNT w2 100: an n-gon swept along a bend: many small surfaces; faces 302, S 300, P 7000, C 2600, E 1200, degrees 1x3:300, bytes 1783557, sha256 7d6b96b89b804fa6
 ### w2 1000
 RESULT w2 1000 build: ok
-        0.24 real         0.23 user         0.00 sys
-            44449792  maximum resident set size
+        0.23 real         0.23 user         0.00 sys
+            43859968  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                2890  page reclaims
+                2853  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -57,18 +57,18 @@ RESULT w2 1000 build: ok
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                  20  involuntary context switches
-          4452554924  instructions retired
-          1104843337  cycles elapsed
-            41812376  peak memory footprint
-timed: load at the start 2.24 2.28 2.23, at the end 2.24 2.28 2.23
+                  19  involuntary context switches
+          4451086566  instructions retired
+          1092678378  cycles elapsed
+            41288136  peak memory footprint
+timed: load at the start 2.21 2.47 2.12, at the end 2.21 2.47 2.12
 RESULT w2 1000 write: ok, 18361393 bytes
-       22.87 real        22.83 user         0.03 sys
-           126074880  maximum resident set size
+       22.97 real        22.93 user         0.02 sys
+           124534784  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                7872  page reclaims
+                7777  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -77,11 +77,11 @@ RESULT w2 1000 write: ok, 18361393 bytes
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                1312  involuntary context switches
-        449183336912  instructions retired
-        105258744693  cycles elapsed
-           101925344  peak memory footprint
-timed: load at the start 2.24 2.28 2.23, at the end 1.95 2.21 2.20
+                1474  involuntary context switches
+        449163156325  instructions retired
+        105750541823  cycles elapsed
+           100401632  peak memory footprint
+timed: load at the start 2.21 2.47 2.12, at the end 1.87 2.38 2.10
 COUNT w2 1000: an n-gon swept along a bend: many small surfaces; faces 3002, S 3000, P 70000, C 26000, E 12000, degrees 1x3:3000, bytes 18361393, sha256 34ef00b3f51a7a31
 ### w1 25
 RESULT w1 25 build: ok
@@ -90,7 +90,7 @@ RESULT w1 25 build: ok
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                 568  page reclaims
+                 569  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -99,18 +99,18 @@ RESULT w1 25 build: ok
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                   6  involuntary context switches
-           155080421  instructions retired
-            40147638  cycles elapsed
-             3785088  peak memory footprint
-timed: load at the start 1.83 2.16 2.18, at the end 1.83 2.16 2.18
+                   7  involuntary context switches
+           154986544  instructions retired
+            40477436  cycles elapsed
+             3817856  peak memory footprint
+timed: load at the start 1.57 2.26 2.06, at the end 1.57 2.26 2.06
 RESULT w1 25 write: ok, 659807 bytes
-        0.72 real         0.71 user         0.00 sys
-            10092544  maximum resident set size
+        0.70 real         0.70 user         0.00 sys
+            10125312  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                 793  page reclaims
+                 794  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -119,20 +119,20 @@ RESULT w1 25 write: ok, 659807 bytes
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                  51  involuntary context switches
-         13923940542  instructions retired
-          3294915167  cycles elapsed
-             7192960  peak memory footprint
-timed: load at the start 1.83 2.16 2.18, at the end 1.83 2.16 2.18
+                  45  involuntary context switches
+         13922605956  instructions retired
+          3245781826  cycles elapsed
+             7242112  peak memory footprint
+timed: load at the start 1.57 2.26 2.06, at the end 1.57 2.26 2.06
 COUNT w1 25: a square swept along a helix of n points: many pieces along; faces 98, S 96, P 3168, C 1296, E 384, degrees 1x3:96, bytes 659807, sha256 58465496ad6a4286
 ### w1 256
 RESULT w1 256 build: ok
         0.07 real         0.07 user         0.00 sys
-            14876672  maximum resident set size
+            14745600  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                1084  page reclaims
+                1077  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -141,18 +141,18 @@ RESULT w1 256 build: ok
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                  13  involuntary context switches
-          1462972305  instructions retired
-           359927694  cycles elapsed
-            12255616  peak memory footprint
-timed: load at the start 1.83 2.16 2.18, at the end 1.83 2.16 2.18
+                  12  involuntary context switches
+          1462058503  instructions retired
+           359177846  cycles elapsed
+            12157312  peak memory footprint
+timed: load at the start 1.57 2.26 2.06, at the end 1.57 2.26 2.06
 RESULT w1 256 write: ok, 3574442 bytes
-        7.63 real         7.62 user         0.00 sys
-            32161792  maximum resident set size
+        7.50 real         7.48 user         0.00 sys
+            32423936  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                2139  page reclaims
+                2156  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -161,11 +161,11 @@ RESULT w1 256 write: ok, 3574442 bytes
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                 447  involuntary context switches
-        146486171018  instructions retired
-         34814885128  cycles elapsed
-            29278592  peak memory footprint
-timed: load at the start 1.83 2.16 2.18, at the end 1.77 2.14 2.18
+                 483  involuntary context switches
+        146473995271  instructions retired
+         34521681242  cycles elapsed
+            29557120  peak memory footprint
+timed: load at the start 1.57 2.26 2.06, at the end 1.48 2.22 2.05
 COUNT w1 256: a square swept along a helix of n points: many pieces along; faces 1022, S 1020, P 10200, C 2040, E 4080, degrees 1x3:1020, bytes 3574442, sha256 39c96acf3f0e0549
 ### wc 6
 RESULT wc 6 build: ok
@@ -183,18 +183,18 @@ RESULT wc 6 build: ok
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                   6  involuntary context switches
-           110862210  instructions retired
-            25863347  cycles elapsed
-             4669824  peak memory footprint
-timed: load at the start 1.72 2.12 2.17, at the end 1.72 2.12 2.17
+                   9  involuntary context switches
+           110868450  instructions retired
+            26195824  cycles elapsed
+             4702592  peak memory footprint
+timed: load at the start 1.44 2.20 2.05, at the end 1.44 2.20 2.05
 RESULT wc 6 write: ok, 1524964 bytes
-        2.10 real         2.10 user         0.00 sys
-            14598144  maximum resident set size
+        2.06 real         2.06 user         0.00 sys
+            14581760  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                1068  page reclaims
+                1067  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -203,20 +203,20 @@ RESULT wc 6 write: ok, 1524964 bytes
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                 140  involuntary context switches
-         43696247496  instructions retired
-          9526723025  cycles elapsed
+                 134  involuntary context switches
+         43693718859  instructions retired
+          9463842833  cycles elapsed
             11616640  peak memory footprint
-timed: load at the start 1.72 2.12 2.17, at the end 1.72 2.12 2.17
+timed: load at the start 1.44 2.20 2.05, at the end 1.41 2.18 2.04
 COUNT wc 6: a circle swept along a helix of n points: wide surfaces; faces 22, S 20, P 13940, C 10640, E 80, degrees 3x3:20, bytes 1524964, sha256 12070a2225babf31
 ### wc 64
 RESULT wc 64 build: ok
         0.02 real         0.02 user         0.00 sys
-            13549568  maximum resident set size
+            13484032  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                1004  page reclaims
+                 999  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -225,18 +225,18 @@ RESULT wc 64 build: ok
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                  10  involuntary context switches
-           521069123  instructions retired
-           118708790  cycles elapsed
-            10912128  peak memory footprint
-timed: load at the start 1.75 2.12 2.17, at the end 1.75 2.12 2.17
+                   5  involuntary context switches
+           520680585  instructions retired
+           118025985  cycles elapsed
+            10879360  peak memory footprint
+timed: load at the start 1.41 2.18 2.04, at the end 1.41 2.18 2.04
 RESULT wc 64 write: ok, 4422888 bytes
-       17.70 real        17.67 user         0.02 sys
-            34734080  maximum resident set size
+       17.51 real        17.48 user         0.01 sys
+            34914304  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                2296  page reclaims
+                2307  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -245,11 +245,11 @@ RESULT wc 64 write: ok, 4422888 bytes
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                1086  involuntary context switches
-        367393208460  instructions retired
-         79895855246  cycles elapsed
-            31785344  peak memory footprint
-timed: load at the start 1.75 2.12 2.17, at the end 1.65 2.08 2.15
+                1088  involuntary context switches
+        367375601223  instructions retired
+         79980757750  cycles elapsed
+            31981952  peak memory footprint
+timed: load at the start 1.41 2.18 2.04, at the end 1.61 2.18 2.04
 COUNT wc 64: a circle swept along a helix of n points: wide surfaces; faces 254, S 252, P 34068, C 17472, E 1008, degrees 3x3:252, bytes 4422888, sha256 a589027dafa8ddbf
 ### l2 100
 RESULT l2 100 build: ok
@@ -267,18 +267,18 @@ RESULT l2 100 build: ok
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                  11  involuntary context switches
-           462553334  instructions retired
-           116114366  cycles elapsed
-             7455104  peak memory footprint
-timed: load at the start 1.69 2.06 2.14, at the end 1.69 2.06 2.14
+                   9  involuntary context switches
+           462319855  instructions retired
+           115443149  cycles elapsed
+             7487896  peak memory footprint
+timed: load at the start 1.55 2.14 2.03, at the end 1.55 2.14 2.03
 RESULT l2 100 write: ok, 2250064 bytes
-        2.27 real         2.27 user         0.00 sys
-            22855680  maximum resident set size
+        2.26 real         2.25 user         0.00 sys
+            22724608  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                1571  page reclaims
+                1564  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -287,20 +287,20 @@ RESULT l2 100 write: ok, 2250064 bytes
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                 169  involuntary context switches
-         43541673870  instructions retired
-         10291561232  cycles elapsed
-            19972504  peak memory footprint
-timed: load at the start 1.69 2.06 2.14, at the end 1.69 2.06 2.14
+                 140  involuntary context switches
+         43539372065  instructions retired
+         10314451482  cycles elapsed
+            19825024  peak memory footprint
+timed: load at the start 1.55 2.14 2.03, at the end 1.50 2.12 2.02
 COUNT l2 100: two n-gons lofted along a bend: a loft's points along; faces 302, S 300, P 10200, C 4200, E 1200, degrees 1x3:300, bytes 2250064, sha256 ccb31a9b8597fbbc
 ### l2 1000
 RESULT l2 1000 build: ok
-        0.25 real         0.24 user         0.00 sys
-            52412416  maximum resident set size
+        0.24 real         0.24 user         0.00 sys
+            53018624  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                3376  page reclaims
+                3413  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -309,18 +309,18 @@ RESULT l2 1000 build: ok
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                  18  involuntary context switches
-          4562195359  instructions retired
-          1134544125  cycles elapsed
-            49791408  peak memory footprint
-timed: load at the start 1.64 2.04 2.13, at the end 1.64 2.04 2.13
+                  21  involuntary context switches
+          4562257206  instructions retired
+          1133052623  cycles elapsed
+            50414000  peak memory footprint
+timed: load at the start 1.50 2.12 2.02, at the end 1.50 2.12 2.02
 RESULT l2 1000 write: ok, 23129268 bytes
-       22.67 real        22.63 user         0.03 sys
-           148144128  maximum resident set size
+       22.62 real        22.57 user         0.03 sys
+           154812416  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                9656  page reclaims
+                9631  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -329,20 +329,20 @@ RESULT l2 1000 write: ok, 23129268 bytes
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                1495  involuntary context switches
-        435387305119  instructions retired
-        102476612247  cycles elapsed
-            90948088  peak memory footprint
-timed: load at the start 1.64 2.04 2.13, at the end 1.46 1.97 2.11
+                1377  involuntary context switches
+        437349086376  instructions retired
+        103027085709  cycles elapsed
+           129532384  peak memory footprint
+timed: load at the start 1.50 2.12 2.02, at the end 1.55 2.08 2.01
 COUNT l2 1000: two n-gons lofted along a bend: a loft's points along; faces 3002, S 3000, P 102000, C 42000, E 12000, degrees 1x3:3000, bytes 23129268, sha256 70fd16c60223c477
 ### lc 1
 RESULT lc 1 build: ok
         0.00 real         0.00 user         0.00 sys
-             5537792  maximum resident set size
+             5472256  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                 514  page reclaims
+                 511  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -352,17 +352,17 @@ RESULT lc 1 build: ok
                    0  signals received
                    0  voluntary context switches
                    7  involuntary context switches
-            64286093  instructions retired
-            16653087  cycles elapsed
-             2867560  peak memory footprint
-timed: load at the start 1.41 1.92 2.08, at the end 1.41 1.92 2.08
+            64259764  instructions retired
+            16602139  cycles elapsed
+             2834792  peak memory footprint
+timed: load at the start 1.66 2.07 2.01, at the end 1.66 2.07 2.01
 RESULT lc 1 write: ok, 403107 bytes
         0.80 real         0.80 user         0.00 sys
-             7979008  maximum resident set size
+             7995392  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                 664  page reclaims
+                 665  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -371,11 +371,11 @@ RESULT lc 1 write: ok, 403107 bytes
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                  55  involuntary context switches
-         16605765038  instructions retired
-          3602076931  cycles elapsed
-             5079424  peak memory footprint
-timed: load at the start 1.41 1.92 2.08, at the end 1.41 1.92 2.08
+                  52  involuntary context switches
+         16605608401  instructions retired
+          3641818488  cycles elapsed
+             5112192  peak memory footprint
+timed: load at the start 1.66 2.07 2.01, at the end 1.66 2.07 2.01
 COUNT lc 1: two circles lofted along a bend: a loft's curve profile; faces 14, S 12, P 3468, C 2352, E 48, degrees 3x3:12, bytes 403107, sha256 917a44423e6419ba
 ### sc 24
 RESULT sc 24 build: ok
@@ -384,386 +384,7 @@ RESULT sc 24 build: ok
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                 547  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                   9  involuntary context switches
-           102887385  instructions retired
-            24329373  cycles elapsed
-             3375440  peak memory footprint
-timed: load at the start 1.41 1.92 2.08, at the end 1.41 1.92 2.08
-RESULT sc 24 write: ok, 1023036 bytes
-        0.53 real         0.53 user         0.00 sys
-            11370496  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                 871  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                  39  involuntary context switches
-         10069143273  instructions retired
-          2424234789  cycles elapsed
-             8405400  peak memory footprint
-timed: load at the start 1.41 1.92 2.08, at the end 1.41 1.92 2.08
-COUNT sc 24: an n-gon scrolled 1.9 pi: a scroll's points along; faces 26, S 24, P 5904, C 2880, E 96, degrees 1x3:24, bytes 1023036, sha256 85d0a7f31465f97e
-### sc 240
-RESULT sc 240 build: ok
-        0.03 real         0.03 user         0.00 sys
-            18300928  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                1293  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                   8  involuntary context switches
-           742080247  instructions retired
-           171454397  cycles elapsed
-            15647104  peak memory footprint
-timed: load at the start 1.38 1.91 2.08, at the end 1.38 1.91 2.08
-RESULT sc 240 write: ok, 10438682 bytes
-        5.30 real         5.28 user         0.00 sys
-            65912832  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                4200  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                 381  involuntary context switches
-        100432549680  instructions retired
-         23908405699  cycles elapsed
-            62980552  peak memory footprint
-timed: load at the start 1.38 1.91 2.08, at the end 1.43 1.91 2.08
-COUNT sc 240: an n-gon scrolled 1.9 pi: a scroll's points along; faces 242, S 240, P 59040, C 28800, E 960, degrees 1x3:240, bytes 10438682, sha256 70f96820b2cf1c43
-### blade 1
-RESULT blade 1 build: ok
-        0.02 real         0.02 user         0.00 sys
-             6029312  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                 544  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                  11  involuntary context switches
-           468129201  instructions retired
-           118270865  cycles elapsed
-             3424616  peak memory footprint
-timed: load at the start 1.48 1.91 2.08, at the end 1.48 1.91 2.08
-RESULT blade 1 write: ok, 894279 bytes
-        2.64 real         2.64 user         0.00 sys
-            10747904  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                 833  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                 167  involuntary context switches
-         54635480105  instructions retired
-         11843625427  cycles elapsed
-             7848344  peak memory footprint
-timed: load at the start 1.48 1.91 2.08, at the end 1.48 1.91 2.08
-COUNT blade 1: a plate thickened: a blade's points; faces 42, S 42, P 7418, C 4400, E 168, degrees 3x3:42, bytes 894279, sha256 fe1c4537d8abdd07
-### m1 1
-RESULT m1 1 build: ok
-        0.07 real         0.06 user         0.00 sys
-             9830400  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                 777  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                  10  involuntary context switches
-          1421900730  instructions retired
-           312792452  cycles elapsed
-             6586752  peak memory footprint
-timed: load at the start 1.52 1.91 2.08, at the end 1.52 1.91 2.08
-RESULT m1 1 write: ok, 6434219 bytes
-       18.40 real        18.37 user         0.02 sys
-            40239104  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                2633  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                1281  involuntary context switches
-        379244500175  instructions retired
-         82465623431  cycles elapsed
-            36766104  peak memory footprint
-timed: load at the start 1.52 1.91 2.08, at the end 1.40 1.87 2.06
-COUNT m1 1: M1's part as checked in: the product's own; faces 299, S 294, P 51926, C 30800, E 1176, degrees 3x3:294, bytes 6434219, sha256 a8ccc401fd2760af
-### volute 1
-RESULT volute 1 build: ok
-       23.45 real        23.41 user         0.02 sys
-            50085888  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                3233  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                1505  involuntary context switches
-        536103906455  instructions retired
-        103957341078  cycles elapsed
-            45679000  peak memory footprint
-timed: load at the start 1.35 1.82 2.04, at the end 1.30 1.77 2.01
-RESULT volute 1 write: ok, 2573047 bytes
-       24.61 real        24.56 user         0.03 sys
-            56098816  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                3601  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                1641  involuntary context switches
-        563236036391  instructions retired
-        109020422550  cycles elapsed
-            51593624  peak memory footprint
-timed: load at the start 1.30 1.77 2.01, at the end 1.28 1.73 1.99
-COUNT volute 1: M1's part as checked in: the product's own; faces 50, S 46, P 11316, C 5520, E 184, degrees 1x3:46, bytes 2573047, sha256 c4f1726251b1c040
-## held out
-### w2 300
-RESULT w2 300 build: ok
-        0.07 real         0.07 user         0.00 sys
-            17629184  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                1252  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                  11  involuntary context switches
-          1331179671  instructions retired
-           329735783  cycles elapsed
-            14991744  peak memory footprint
-timed: load at the start 1.46 1.73 1.98, at the end 1.46 1.73 1.98
-RESULT w2 300 write: ok, 5397903 bytes
-        7.06 real         7.05 user         0.00 sys
-            44384256  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                2886  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                 452  involuntary context switches
-        134137683631  instructions retired
-         31660868350  cycles elapsed
-            41435520  peak memory footprint
-timed: load at the start 1.46 1.73 1.98, at the end 1.42 1.72 1.98
-COUNT w2 300: an n-gon swept along a bend: many small surfaces; faces 902, S 900, P 21000, C 7800, E 3600, degrees 1x3:900, bytes 5397903, sha256 785c5a010289f554
-### w1 100
-RESULT w1 100 build: ok
-        0.03 real         0.03 user         0.00 sys
-             8962048  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                 723  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                   7  involuntary context switches
-           559047074  instructions retired
-           140473093  cycles elapsed
-             6357400  peak memory footprint
-timed: load at the start 1.39 1.71 1.97, at the end 1.39 1.71 1.97
-RESULT w1 100 write: ok, 1391972 bytes
-        2.99 real         2.97 user         0.01 sys
-            15187968  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                1104  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                 196  involuntary context switches
-         56876162949  instructions retired
-         13434960747  cycles elapsed
-            12321176  peak memory footprint
-timed: load at the start 1.39 1.71 1.97, at the end 1.36 1.70 1.96
-COUNT w1 100: a square swept along a helix of n points: many pieces along; faces 398, S 396, P 4056, C 840, E 1584, degrees 1x3:396, bytes 1391972, sha256 d42d6a486f407e3d
-### wc 20
-RESULT wc 20 build: ok
-        0.01 real         0.01 user         0.00 sys
-            10633216  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                 826  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                   8  involuntary context switches
-           225094348  instructions retired
-            50452654  cycles elapsed
-             8012184  peak memory footprint
-timed: load at the start 1.33 1.68 1.96, at the end 1.33 1.68 1.96
-RESULT wc 20 write: ok, 3095057 bytes
-        6.47 real         6.46 user         0.01 sys
-            26525696  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                1796  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                 387  involuntary context switches
-        132948977540  instructions retired
-         28838098097  cycles elapsed
-            23560576  peak memory footprint
-timed: load at the start 1.33 1.68 1.96, at the end 1.38 1.69 1.96
-COUNT wc 20: a circle swept along a helix of n points: wide surfaces; faces 78, S 76, P 27268, C 19264, E 304, degrees 3x3:76, bytes 3095057, sha256 9c7ad4a9feb7cb42
-### l2 300
-RESULT l2 300 build: ok
-        0.07 real         0.07 user         0.00 sys
-            20267008  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                1414  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                  10  involuntary context switches
-          1364524650  instructions retired
-           340229566  cycles elapsed
-            17629568  peak memory footprint
-timed: load at the start 1.35 1.68 1.95, at the end 1.35 1.68 1.95
-RESULT l2 300 write: ok, 6798252 bytes
-        6.84 real         6.83 user         0.01 sys
-            53231616  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                3426  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                 433  involuntary context switches
-        130603136067  instructions retired
-         30682239636  cycles elapsed
-            50348440  peak memory footprint
-timed: load at the start 1.35 1.68 1.95, at the end 1.38 1.67 1.95
-COUNT l2 300: two n-gons lofted along a bend: a loft's points along; faces 902, S 900, P 30600, C 12600, E 3600, degrees 1x3:900, bytes 6798252, sha256 05cd82739d96cebc
-### sc 60
-RESULT sc 60 build: ok
-        0.01 real         0.00 user         0.00 sys
-             8142848  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                 673  page reclaims
+                 546  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -773,17 +394,17 @@ RESULT sc 60 build: ok
                    0  signals received
                    0  voluntary context switches
                    6  involuntary context switches
-           208644289  instructions retired
-            48253450  cycles elapsed
-             5505432  peak memory footprint
-timed: load at the start 1.35 1.66 1.94, at the end 1.35 1.66 1.94
-RESULT sc 60 write: ok, 2591163 bytes
-        1.34 real         1.33 user         0.00 sys
-            22265856  maximum resident set size
+           102798465  instructions retired
+            24234922  cycles elapsed
+             3441000  peak memory footprint
+timed: load at the start 1.69 2.07 2.01, at the end 1.69 2.07 2.01
+RESULT sc 24 write: ok, 1023036 bytes
+        0.52 real         0.52 user         0.00 sys
+            11321344  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                1535  page reclaims
+                 868  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -792,61 +413,548 @@ RESULT sc 60 write: ok, 2591163 bytes
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                  87  involuntary context switches
-         25134013432  instructions retired
-          6006369852  cycles elapsed
-            19300760  peak memory footprint
-timed: load at the start 1.35 1.66 1.94, at the end 1.35 1.66 1.94
+                  42  involuntary context switches
+         10068920402  instructions retired
+          2395510221  cycles elapsed
+             8356224  peak memory footprint
+timed: load at the start 1.69 2.07 2.01, at the end 1.69 2.07 2.01
+COUNT sc 24: an n-gon scrolled 1.9 pi: a scroll's points along; faces 26, S 24, P 5904, C 2880, E 96, degrees 1x3:24, bytes 1023036, sha256 85d0a7f31465f97e
+### sc 240
+RESULT sc 240 build: ok
+        0.03 real         0.03 user         0.00 sys
+            18333696  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1296  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                   7  involuntary context switches
+           741790076  instructions retired
+           172027330  cycles elapsed
+            15729024  peak memory footprint
+timed: load at the start 1.69 2.07 2.01, at the end 1.69 2.07 2.01
+RESULT sc 240 write: ok, 10438682 bytes
+        5.22 real         5.21 user         0.00 sys
+            65748992  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                4189  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 343  involuntary context switches
+        100400675296  instructions retired
+         23750968341  cycles elapsed
+            62816688  peak memory footprint
+timed: load at the start 1.69 2.07 2.01, at the end 1.63 2.05 2.00
+COUNT sc 240: an n-gon scrolled 1.9 pi: a scroll's points along; faces 242, S 240, P 59040, C 28800, E 960, degrees 1x3:240, bytes 10438682, sha256 70f96820b2cf1c43
+### blade 1
+RESULT blade 1 build: ok
+        0.02 real         0.02 user         0.00 sys
+             6144000  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 551  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                   8  involuntary context switches
+           468332157  instructions retired
+           117646106  cycles elapsed
+             3555688  peak memory footprint
+timed: load at the start 1.66 2.05 2.00, at the end 1.66 2.05 2.00
+RESULT blade 1 write: ok, 894279 bytes
+        2.62 real         2.62 user         0.00 sys
+            11010048  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 849  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 158  involuntary context switches
+         54638125694  instructions retired
+         11848638795  cycles elapsed
+             8110464  peak memory footprint
+timed: load at the start 1.66 2.05 2.00, at the end 1.61 2.03 1.99
+COUNT blade 1: a plate thickened: a blade's points; faces 42, S 42, P 7418, C 4400, E 168, degrees 3x3:42, bytes 894279, sha256 fe1c4537d8abdd07
+### m1 1
+RESULT m1 1 build: ok
+        0.06 real         0.06 user         0.00 sys
+             9715712  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 769  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                  11  involuntary context switches
+          1421945689  instructions retired
+           311283834  cycles elapsed
+             6488448  peak memory footprint
+timed: load at the start 1.61 2.03 1.99, at the end 1.61 2.03 1.99
+RESULT m1 1 write: ok, 6434219 bytes
+       18.20 real        18.17 user         0.02 sys
+            40386560  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2642  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1293  involuntary context switches
+        379267181480  instructions retired
+         82153107868  cycles elapsed
+            36913560  peak memory footprint
+timed: load at the start 1.61 2.03 1.99, at the end 1.59 2.00 1.98
+COUNT m1 1: M1's part as checked in: the product's own; faces 299, S 294, P 51926, C 30800, E 1176, degrees 3x3:294, bytes 6434219, sha256 a8ccc401fd2760af
+### volute 1
+RESULT volute 1 build: ok
+       23.74 real        23.70 user         0.03 sys
+            50135040  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                3236  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1497  involuntary context switches
+        543740472481  instructions retired
+        105789136145  cycles elapsed
+            45711768  peak memory footprint
+timed: load at the start 1.53 1.97 1.97, at the end 1.41 1.90 1.95
+RESULT volute 1 write: ok, 2573047 bytes
+       24.72 real        24.68 user         0.02 sys
+            55984128  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                3594  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1503  involuntary context switches
+        563025494585  instructions retired
+        110013510864  cycles elapsed
+            51495344  peak memory footprint
+timed: load at the start 1.41 1.90 1.95, at the end 1.27 1.83 1.92
+COUNT volute 1: M1's part as checked in: the product's own; faces 50, S 46, P 11316, C 5520, E 184, degrees 1x3:46, bytes 2573047, sha256 c4f1726251b1c040
+## held out
+### w2 300
+RESULT w2 300 build: ok
+        0.07 real         0.07 user         0.00 sys
+            17612800  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1251  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                  12  involuntary context switches
+          1331074977  instructions retired
+           330383661  cycles elapsed
+            15008128  peak memory footprint
+timed: load at the start 1.18 1.76 1.89, at the end 1.18 1.76 1.89
+RESULT w2 300 write: ok, 5397903 bytes
+        7.05 real         7.03 user         0.00 sys
+            44580864  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2898  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 411  involuntary context switches
+        134139414514  instructions retired
+         31750322270  cycles elapsed
+            41664920  peak memory footprint
+timed: load at the start 1.18 1.76 1.89, at the end 1.16 1.75 1.89
+COUNT w2 300: an n-gon swept along a bend: many small surfaces; faces 902, S 900, P 21000, C 7800, E 3600, degrees 1x3:900, bytes 5397903, sha256 785c5a010289f554
+### w1 100
+RESULT w1 100 build: ok
+        0.03 real         0.02 user         0.00 sys
+             9060352  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 730  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                  10  involuntary context switches
+           558880292  instructions retired
+           139278834  cycles elapsed
+             6488472  peak memory footprint
+timed: load at the start 1.14 1.72 1.87, at the end 1.14 1.72 1.87
+RESULT w1 100 write: ok, 1391972 bytes
+        2.99 real         2.98 user         0.00 sys
+            15171584  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1102  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 196  involuntary context switches
+         56862621864  instructions retired
+         13510086969  cycles elapsed
+            12321176  peak memory footprint
+timed: load at the start 1.14 1.72 1.87, at the end 1.14 1.72 1.87
+COUNT w1 100: a square swept along a helix of n points: many pieces along; faces 398, S 396, P 4056, C 840, E 1584, degrees 1x3:396, bytes 1391972, sha256 d42d6a486f407e3d
+### wc 20
+RESULT wc 20 build: ok
+        0.01 real         0.01 user         0.00 sys
+            10584064  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 822  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                   7  involuntary context switches
+           224651692  instructions retired
+            50672568  cycles elapsed
+             7979392  peak memory footprint
+timed: load at the start 1.13 1.71 1.87, at the end 1.13 1.71 1.87
+RESULT wc 20 write: ok, 3095057 bytes
+        6.44 real         6.43 user         0.00 sys
+            26624000  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1802  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 368  involuntary context switches
+        132939342109  instructions retired
+         28817843094  cycles elapsed
+            23675264  peak memory footprint
+timed: load at the start 1.13 1.71 1.87, at the end 1.36 1.75 1.88
+COUNT wc 20: a circle swept along a helix of n points: wide surfaces; faces 78, S 76, P 27268, C 19264, E 304, degrees 3x3:76, bytes 3095057, sha256 9c7ad4a9feb7cb42
+### l2 300
+RESULT l2 300 build: ok
+        0.07 real         0.07 user         0.00 sys
+            20283392  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1415  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                  11  involuntary context switches
+          1364181908  instructions retired
+           337277163  cycles elapsed
+            17662336  peak memory footprint
+timed: load at the start 1.45 1.76 1.88, at the end 1.45 1.76 1.88
+RESULT l2 300 write: ok, 6798252 bytes
+        6.81 real         6.80 user         0.00 sys
+            53116928  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                3419  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 425  involuntary context switches
+        130595087641  instructions retired
+         30693427855  cycles elapsed
+            50233752  peak memory footprint
+timed: load at the start 1.45 1.76 1.88, at the end 1.49 1.76 1.88
+COUNT l2 300: two n-gons lofted along a bend: a loft's points along; faces 902, S 900, P 30600, C 12600, E 3600, degrees 1x3:900, bytes 6798252, sha256 05cd82739d96cebc
+### sc 60
+RESULT sc 60 build: ok
+        0.01 real         0.01 user         0.00 sys
+             8159232  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 674  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                   7  involuntary context switches
+           208647536  instructions retired
+            48674012  cycles elapsed
+             5554560  peak memory footprint
+timed: load at the start 1.45 1.75 1.88, at the end 1.45 1.75 1.88
+RESULT sc 60 write: ok, 2591163 bytes
+        1.33 real         1.32 user         0.00 sys
+            22216704  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1533  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                  94  involuntary context switches
+         25129235946  instructions retired
+          5993779831  cycles elapsed
+            19251584  peak memory footprint
+timed: load at the start 1.45 1.75 1.88, at the end 1.42 1.73 1.87
 COUNT sc 60: an n-gon scrolled 1.9 pi: a scroll's points along; faces 62, S 60, P 14760, C 7200, E 240, degrees 1x3:60, bytes 2591163, sha256 7eb0f1cb351680e4
 ## fit: the write's CPU (write less build), per unit of each count
 fixture | build CPU | write CPU | write less build | per surface (ms) | per point (us) | per cell (us) | per edge (ms)
-w2 100 | 0.04 | 2.29 | 2.25 | 7.5 | 321 | 865 | 1.88
-w2 1000 | 0.23 | 22.83 | 22.60 | 7.5 | 323 | 869 | 1.88
-w1 25 | 0.00 | 0.71 | 0.71 | 7.4 | 224 | 548 | 1.85
-w1 256 | 0.07 | 7.62 | 7.55 | 7.4 | 740 | 3701 | 1.85
-wc 6 | 0.00 | 2.10 | 2.10 | 105.0 | 151 | 197 | 26.25
-wc 64 | 0.02 | 17.67 | 17.65 | 70.0 | 518 | 1010 | 17.51
-l2 100 | 0.02 | 2.27 | 2.25 | 7.5 | 221 | 536 | 1.88
-l2 1000 | 0.24 | 22.63 | 22.39 | 7.5 | 220 | 533 | 1.87
+w2 100 | 0.04 | 2.27 | 2.23 | 7.4 | 319 | 858 | 1.86
+w2 1000 | 0.23 | 22.93 | 22.70 | 7.6 | 324 | 873 | 1.89
+w1 25 | 0.00 | 0.70 | 0.70 | 7.3 | 221 | 540 | 1.82
+w1 256 | 0.07 | 7.48 | 7.41 | 7.3 | 726 | 3632 | 1.82
+wc 6 | 0.00 | 2.06 | 2.06 | 103.0 | 148 | 194 | 25.75
+wc 64 | 0.02 | 17.48 | 17.46 | 69.3 | 513 | 999 | 17.32
+l2 100 | 0.02 | 2.25 | 2.23 | 7.4 | 219 | 531 | 1.86
+l2 1000 | 0.24 | 22.57 | 22.33 | 7.4 | 219 | 532 | 1.86
 lc 1 | 0.00 | 0.80 | 0.80 | 66.7 | 231 | 340 | 16.67
-sc 24 | 0.00 | 0.53 | 0.53 | 22.1 | 90 | 184 | 5.52
-sc 240 | 0.03 | 5.28 | 5.25 | 21.9 | 89 | 182 | 5.47
-blade 1 | 0.02 | 2.64 | 2.62 | 62.4 | 353 | 595 | 15.60
-m1 1 | 0.06 | 18.37 | 18.31 | 62.3 | 353 | 594 | 15.57
-volute 1 | 23.41 | 24.56 | 1.15 | 25.0 | 102 | 208 | 6.25
-spread of S's cost a unit, largest over smallest: 14.20
-spread of P's cost a unit, largest over smallest: 8.32
-spread of C's cost a unit, largest over smallest: 20.30
-spread of E's cost a unit, largest over smallest: 14.20
+sc 24 | 0.00 | 0.52 | 0.52 | 21.7 | 88 | 181 | 5.42
+sc 240 | 0.03 | 5.21 | 5.18 | 21.6 | 88 | 180 | 5.40
+blade 1 | 0.02 | 2.62 | 2.60 | 61.9 | 350 | 591 | 15.48
+m1 1 | 0.06 | 18.17 | 18.11 | 61.6 | 349 | 588 | 15.40
+volute 1 | 23.70 | 24.68 | 0.98 | 21.3 | 87 | 178 | 5.33
+spread of S's cost a unit, largest over smallest: 14.18
+spread of P's cost a unit, largest over smallest: 8.39
+spread of C's cost a unit, largest over smallest: 20.46
+spread of E's cost a unit, largest over smallest: 14.18
 ## growth: each fixture at two sizes, the write's ratio against each count's
-w2 100 to w2 1000: write 10.04, S 10.00, P 10.00, C 10.00, E 10.00
-w1 25 to w1 256: write 10.63, S 10.62, P 3.22, C 1.57, E 10.62
-wc 6 to wc 64: write 8.40, S 12.60, P 2.44, C 1.64, E 12.60
-l2 100 to l2 1000: write 9.95, S 10.00, P 10.00, C 10.00, E 10.00
-sc 24 to sc 240: write 9.91, S 10.00, P 10.00, C 10.00, E 10.00
-## model, fitted after measuring: per surface of degrees 1 x 3 6.27, of 3 x 3 49.00, per knot cell 0.1259 (ms)
-w2 100: measured 2.25, modelled 2.21, ratio 1.02
-w2 1000: measured 22.60, modelled 22.07, ratio 1.02
-w1 25: measured 0.71, modelled 0.76, ratio 0.93
-w1 256: measured 7.55, modelled 6.65, ratio 1.14
-wc 6: measured 2.10, modelled 2.32, ratio 0.91
-wc 64: measured 17.65, modelled 14.55, ratio 1.21
-l2 100: measured 2.25, modelled 2.41, ratio 0.93
-l2 1000: measured 22.39, modelled 24.09, ratio 0.93
-lc 1: measured 0.80, modelled 0.88, ratio 0.90
-sc 24: measured 0.53, modelled 0.51, ratio 1.03
-sc 240: measured 5.25, modelled 5.13, ratio 1.02
-blade 1: measured 2.62, modelled 2.61, ratio 1.00
-m1 1: measured 18.31, modelled 18.29, ratio 1.00
-volute 1: measured 1.15, modelled 0.98, ratio 1.17
+w2 100 to w2 1000: write 10.18, S 10.00, P 10.00, C 10.00, E 10.00
+w1 25 to w1 256: write 10.59, S 10.62, P 3.22, C 1.57, E 10.62
+wc 6 to wc 64: write 8.48, S 12.60, P 2.44, C 1.64, E 12.60
+l2 100 to l2 1000: write 10.01, S 10.00, P 10.00, C 10.00, E 10.00
+sc 24 to sc 240: write 9.96, S 10.00, P 10.00, C 10.00, E 10.00
+## model, fitted after measuring: per surface of degrees 1 x 3 6.28, of 3 x 3 49.72, per knot cell 0.1175 (ms)
+w2 100: measured 2.23, modelled 2.19, ratio 1.02
+w2 1000: measured 22.70, modelled 21.90, ratio 1.04
+w1 25: measured 0.70, modelled 0.76, ratio 0.93
+w1 256: measured 7.41, modelled 6.65, ratio 1.11
+wc 6: measured 2.06, modelled 2.24, ratio 0.92
+wc 64: measured 17.46, modelled 14.58, ratio 1.20
+l2 100: measured 2.23, modelled 2.38, ratio 0.94
+l2 1000: measured 22.33, modelled 23.78, ratio 0.94
+lc 1: measured 0.80, modelled 0.87, ratio 0.92
+sc 24: measured 0.52, modelled 0.49, ratio 1.06
+sc 240: measured 5.18, modelled 4.89, ratio 1.06
+blade 1: measured 2.60, modelled 2.61, ratio 1.00
+m1 1: measured 18.11, modelled 18.24, ratio 0.99
+volute 1: measured 0.98, modelled 0.94, ratio 1.05
 ## held out: fixtures the model was not fitted on
-w2 300: build 0.07, write 7.05, measured 6.98, modelled 6.62, ratio 1.05
-w1 100: build 0.03, write 2.97, measured 2.94, modelled 2.59, ratio 1.14
-wc 20: build 0.01, write 6.46, measured 6.45, modelled 6.15, ratio 1.05
-l2 300: build 0.07, write 6.83, measured 6.76, modelled 7.23, ratio 0.94
-sc 60: build 0.00, write 1.33, measured 1.33, modelled 1.28, ratio 1.04
-model's spread, largest ratio over smallest: 1.34; largest ratio 1.21
-in knot cells: a surface of 1 x 3 weighs 50, of 3 x 3 389
-a write held to 5 seconds by the model, its largest ratio as margin: 32729 cells' weight
-a write held to 30 seconds by the model, its largest ratio as margin: 196372 cells' weight
-a write held to 60 seconds by the model, its largest ratio as margin: 392743 cells' weight
+w2 300: build 0.07, write 7.03, measured 6.96, modelled 6.57, ratio 1.06
+w1 100: build 0.02, write 2.98, measured 2.96, modelled 2.59, ratio 1.14
+wc 20: build 0.01, write 6.43, measured 6.42, modelled 6.04, ratio 1.06
+l2 300: build 0.07, write 6.80, measured 6.73, modelled 7.13, ratio 0.94
+sc 60: build 0.01, write 1.32, measured 1.31, modelled 1.22, ratio 1.07
+model's spread, largest ratio over smallest: 1.31; largest ratio 1.20
+in knot cells: a surface of 1 x 3 weighs 53, of 3 x 3 423
+a write held to 5 seconds by the model, its largest ratio as margin: 35552 cells' weight
+a write held to 30 seconds by the model, its largest ratio as margin: 213312 cells' weight
+a write held to 60 seconds by the model, its largest ratio as margin: 426625 cells' weight
+## limits
+COUNT pb 1: n blades in a pattern: 42 faces of 3 x 3 a copy, as ADR-0030 measured 1024; faces 42, S 42, P 7418, C 4400, E 168, degrees 3x3:42, bytes 894867, sha256 58fcde5874628342
+COUNT pw 1: n circles swept along a helix of 17 points: 66 faces a copy, 992 under MAX_FACES; faces 66, S 64, P 25840, C 18592, E 256, degrees 3x3:64, bytes 2895488, sha256 741d7d5780fe666c
+### pb 31
+RESULT pb 31 write: ok, 28968890 bytes
+       81.92 real        81.78 user         0.10 sys
+           148602880  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                9247  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                5227  involuntary context switches
+       1678585014363  instructions retired
+        366364396634  cycles elapsed
+           127124008  peak memory footprint
+timed: load at the start 1.38 1.72 1.87, at the end 1.35 1.63 1.81
+### pb 124
+RESULT pb 124 write: ok, 117103755 bytes
+      325.51 real       325.01 user         0.37 sys
+           540557312  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               35030  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               20469  involuntary context switches
+       6713372469367  instructions retired
+       1450580474906  cycles elapsed
+           412484400  peak memory footprint
+timed: load at the start 1.35 1.63 1.81, at the end 1.28 1.39 1.63
+### pw 31
+RESULT pw 31 write: ok, 92120207 bytes
+      161.16 real       160.91 user         0.19 sys
+           443088896  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               27222  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               10071  involuntary context switches
+       3302579957042  instructions retired
+        716596425884  cycles elapsed
+           381453008  peak memory footprint
+timed: load at the start 1.28 1.39 1.63, at the end 1.46 1.45 1.61
+### pw 124
+RESULT pw 124 write: ok, 374964856 bytes
+      644.67 real       643.63 user         0.79 sys
+          1763590144  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              107818  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               41010  involuntary context switches
+      13208993188899  instructions retired
+       2861055775680  cycles elapsed
+          1469417104  peak memory footprint
+timed: load at the start 1.46 1.45 1.61, at the end 1.69 1.51 1.54
+### pb 1024
+RESULT pb 1024 write: ok, 984584929 bytes
+     2702.21 real      2697.77 user         3.35 sys
+          4715380736  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              287987  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+              172485  involuntary context switches
+      55636610737074  instructions retired
+      11949714301587  cycles elapsed
+          4136849152  peak memory footprint
+timed: load at the start 1.69 1.51 1.54, at the end 1.88 1.56 1.45

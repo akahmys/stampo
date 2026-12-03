@@ -9,14 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: spike Q37 (`spikes/q37-step-write-cost`, 2026-12-03): M9's third finding's
-  time is arris's STEP writer integrating each face's flux, not the B-rep's build; no single
-  count predicts it within a spread of 3, and a model fitted after measuring, a fixed cost
-  per surface by its degrees and a cost per knot cell, predicts nineteen fixtures within
-  0.90 to 1.21, five of them held out. (`xtask bits compare`'s use is a rule since
-  abf5b5c, ADR-0042.) Next: the owner's decision on Q37, a limit and what stampino changes;
-  then `w1 256` in the probe's suite proposed as a rule change, M9's fuzz round and its
-  acceptance, each plan approved first.
+- **Done**: M9's third finding accepted (2026-12-03): the owner decided that a fitted
+  B-rep's STEP write, arris's writer integrating each face's flux, keeps its time within
+  the present limits; Q37 measured the heaviest writes they admit, 1024 blades in 2697.77 s
+  and 4.7 GB, 992 circles swept about 86 minutes and 14 GB by 124's (ADR-0043,
+  `MAX_POINTS`' and `MAX_SOLIDS`' notes). Next: `w1 256` in the probe's suite proposed as a
+  rule change, then M9's fuzz round and its acceptance, each plan approved first.
 - **Next**, set by the owner (2026-11-30, reordered by general shape-kernel priority):
   M5's core measurements first (B-rep mass properties and surface area, closed voids, wall
   thickness field, and M5's second half on `Offset`/`Opening`/`Closing`/`Shell`), then M7
@@ -179,8 +177,8 @@ History is in git.
   - P3: the bit-comparison tool, F2's harness made shared; F2's claim, first shown by a
     harness in the scratchpad, reproduced by it.
   - Q37: F3 recorded as the B-rep's points, re-measured as STEP's write; the spike's rule
-    chose no count, and the model that fits was found after measuring.
-- **Units since the last retrospective**: 2 (at most 5)
+    chose no count, and the model that fits was found after measuring; its time accepted.
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
@@ -394,7 +392,8 @@ After M7 (reordered by the owner, 2026-11-30); plan approved by the owner (2026-
       `NoNormal` (`xtask boundary c2 8`, `b2 16`; ADR-0035)
 - [x] A sweep's field searching only the spans of its path near a point (`w1 256`;
       ADR-0050)
-- [ ] A sweep's and a loft's B-rep bounded by its measured cost: its STEP write, Q37
+- [x] A sweep's and a loft's B-rep: its STEP write's time accepted within the present
+      limits, 1024 blades in 2697.77 s (Q37, ADR-0043)
 - [x] Shells nested along a path: their time, about k²/2 levels' searches, accepted
       within `Shell::MOST_NESTED` (Q36, ADR-0043)
 - [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
@@ -428,7 +427,6 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q15 | What does a lattice of many struts cost to evaluate, and how are they binned? | struts binned by leaf-sized cells | a spike before M6 |
 | Q17 | How is a smooth join's and a shell's B-rep made: a union's seam filleted by arris, which refuses NURBS pairs and some corners; a B-rep shell agreeing with the SDF's where the solid has a concave edge; and how a graph names an edge? | none yet (ADR-0035) | a spike before their B-rep is planned |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
-| Q37 | What does writing a fitted B-rep as STEP cost, what count of its faces predicts it before it is built, and at what limit? | a fixed cost per surface by its degrees and a cost per knot cell, within 0.90 to 1.21 of nineteen fixtures (`spikes/q37-step-write-cost`); the limit's time and stampino's changes undecided | the owner's decision on the spike's report |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 
 ## 4. Administrative items still open

@@ -46,3 +46,15 @@ timed="$repo/scripts/audit/timed.py"
 
 # Every figure REPORT.md quotes beyond the runs: per unit, growth, the model, the limits.
 "$bin" fit "$work/runs.txt"
+
+# The heaviest writes the limits admit: copies of one shape, counted once a copy. One copy's
+# counts, then 31 and 124 copies of each, and 1024 blades, `MAX_SOLIDS`, as ADR-0030
+# measured them; 992 circles swept, `MAX_FACES`, held at about 14 GB by 124's, not run.
+echo "## limits"
+"$bin" count pb 1
+"$bin" count pw 1
+for c in "pb 31" "pb 124" "pw 31" "pw 124" "pb 1024"; do
+    set -- $c
+    echo "### $1 $2"
+    python3 "$timed" --wait "$bin" write "$1" "$2"
+done

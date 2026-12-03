@@ -10,10 +10,10 @@ use stampino_param::{Graph, GraphError, Joined, Node, NodeId, Placed, Role};
 
 use crate::error::BrepError;
 
-/// The most solids a B-rep is built of: 1024 blades are built in 3.0 s and written in
-/// 1556 s, 2.69 GB and 550 MB of STEP, arris's writer integrating each solid's volume, about
-/// 1.4 s a blade in the dev profile and in a release build alike (measured 2026-10-31 on a
-/// quiet machine): what writing costs is open (ROADMAP.md, ADR-0030).
+/// The most solids a B-rep is built of: 1024 blades are built in 3.0 s (2026-10-31) and
+/// written in 2697.77 s, 4.7 GB and 985 MB of STEP, arris's writer integrating each face's
+/// flux, in the dev profile (spike Q37, 2026-12-03): the heaviest write the limits admit, a
+/// time accepted (ADR-0043).
 pub(crate) const MAX_SOLIDS: usize = 1024;
 
 /// A node placed: the node, its angle about z's bits, and the row of its general part in

@@ -19,7 +19,7 @@ use sha2::{Digest, Sha256};
 use stampino::Unit;
 use stampino_brep::{Brep, BrepError};
 use stampino_param::{
-    Curve, Curve3d, Graph, Law, Loft, MeridionalMap, Node, NodeId, OnMap, Profile,
+    CircularPattern, Curve, Curve3d, Graph, Law, Loft, MeridionalMap, Node, NodeId, OnMap, Profile,
     Representation, Ruled, Scroll, Section, Sweep, Thickening, Value,
 };
 
@@ -107,6 +107,21 @@ fn path(g: &mut Graph, helix: Option<u32>) -> Result<NodeId, BoxError> {
     Ok(g.add(Node::Curve3d(c))?)
 }
 
+/// The plate of `stampino-brep`'s `tests/names.rs`, the rectangle 4.5 × 3 thickened to 1.
+fn plate(g: &mut Graph) -> Result<NodeId, BoxError> {
+    const LENGTH: f64 = 1.386_294_361_119_890_6;
+    let line = g.add(Node::Curve(Curve::polyline(vec![[0.0, 0.0], [LENGTH, 0.0]])))?;
+    let mut paths = Vec::new();
+    for z in [0.0, 3.0] {
+        let disc = g.add(Node::Curve(Curve::polyline(vec![[1.5, z], [6.0, z]])))?;
+        let map = g.add(Node::MeridionalMap(MeridionalMap::new(disc)))?;
+        paths.push(g.add(Node::OnMap(OnMap::new(map, line)))?);
+    }
+    let surface = g.add(Node::Ruled(Ruled::new(paths[0], paths[1])))?;
+    let law = g.add(Node::Law(Law::constant(1.0)))?;
+    Ok(g.add(Node::Thickening(Thickening::new(surface, law, 1.0)))?)
+}
+
 /// The graph of `case` at size `n`, its root, and the property it exercises.
 fn fixture(case: &str, n: u32) -> Result<(Graph, NodeId, &'static str), BoxError> {
     let mut g = Graph::new(Unit::Millimetre);
@@ -149,19 +164,20 @@ fn fixture(case: &str, n: u32) -> Result<(Graph, NodeId, &'static str), BoxError
             let r = g.add(Node::Scroll(Scroll::new(profile, laws, 4.0, angles, 1.5)))?;
             (r, "an n-gon scrolled 1.9 pi: a scroll's points along")
         }
-        "blade" => {
-            const LENGTH: f64 = 1.386_294_361_119_890_6;
-            let line = g.add(Node::Curve(Curve::polyline(vec![[0.0, 0.0], [LENGTH, 0.0]])))?;
-            let mut paths = Vec::new();
-            for z in [0.0, 3.0] {
-                let disc = g.add(Node::Curve(Curve::polyline(vec![[1.5, z], [6.0, z]])))?;
-                let map = g.add(Node::MeridionalMap(MeridionalMap::new(disc)))?;
-                paths.push(g.add(Node::OnMap(OnMap::new(map, line)))?);
-            }
-            let surface = g.add(Node::Ruled(Ruled::new(paths[0], paths[1])))?;
-            let law = g.add(Node::Law(Law::constant(1.0)))?;
-            let r = g.add(Node::Thickening(Thickening::new(surface, law, 1.0)))?;
-            (r, "a plate thickened: a blade's points")
+        "blade" => (plate(&mut g)?, "a plate thickened: a blade's points"),
+        // The heaviest writes the limits admit: copies of a shape, its points counted once
+        // and its faces once a copy (`counted`), up to `MAX_SOLIDS` 1024 and `MAX_FACES`.
+        "pb" => {
+            let one = plate(&mut g)?;
+            let r = g.add(Node::CircularPattern(CircularPattern::new(one, n)))?;
+            (r, "n blades in a pattern: 42 faces of 3 x 3 a copy, as ADR-0030 measured 1024")
+        }
+        "pw" => {
+            let p = path(&mut g, Some(17))?;
+            let c = g.add(Node::Curve(Curve::circle([0.0, 0.0], 0.7)))?;
+            let one = g.add(Node::Sweep(Sweep::new(Profile::Curve(c), p, 2.0)))?;
+            let r = g.add(Node::CircularPattern(CircularPattern::new(one, n)))?;
+            (r, "n circles swept along a helix of 17 points: 66 faces a copy, 992 under MAX_FACES")
         }
         "m1" | "volute" => {
             let part = if case == "m1" { "radial_impeller" } else { "volute" };

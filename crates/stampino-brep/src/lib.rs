@@ -376,7 +376,10 @@ fn solid(graph: &Graph, node: NodeId, scale: f64) -> Result<Labelled, BrepError>
 
 /// The most points a B-rep's faces are fitted through: 2²⁰, about 5 s to fit in the dev
 /// profile at a scroll's 128 points along a piece of its turn, the most it takes, at about
-/// 5 µs a point (1.30 ms for a side of 2 × 129, measured 2026-10-28).
+/// 5 µs a point (1.30 ms for a side of 2 × 129, measured 2026-10-28). It bounds the fit, not
+/// the write: arris's STEP writer integrates each face's flux, about 6 ms a surface of
+/// degrees 1 × 3 and 50 ms one of 3 × 3, a 1000-sided polygon swept along a bend taking 22.93 s
+/// (spike Q37, 2026-12-03), a time accepted (ADR-0043).
 const MAX_POINTS: usize = 1 << 20;
 
 /// The most faces a B-rep is written with: 2¹⁶, an extrusion's built in 2.9 s and written
