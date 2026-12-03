@@ -9,12 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M9's third finding accepted (2026-12-03): the owner decided that a fitted
-  B-rep's STEP write, arris's writer integrating each face's flux, keeps its time within
-  the present limits; Q37 measured the heaviest writes they admit, 1024 blades in 2697.77 s
-  and 4.7 GB, 992 circles swept about 86 minutes and 14 GB by 124's (ADR-0043,
-  `MAX_POINTS`' and `MAX_SOLIDS`' notes). Next: `w1 256` in the probe's suite proposed as a
-  rule change, then M9's fuzz round and its acceptance, each plan approved first.
+- **Done**: M9's fuzz round (2026-12-04): each target 900 s by `fuzz.py`, none exiting
+  other than 0 or writing an artifact: parse_expression 69 148 496 runs, read_graph
+  79 546 480, read_output 7 664 615; their corpora's accepted inputs 6923 of 9675, 179 of
+  34 919 and 20 of 12 131. `read_graph`'s dictionary and seeds name M9's nodes (`Curve3d`,
+  `Sweep`, `Loft`, `Chamfer`; `tests/seeds.rs`). Next: M9's retrospective (§2), then its
+  acceptance, each plan approved first.
 - **Next**, set by the owner (2026-11-30, reordered by general shape-kernel priority):
   M5's core measurements first (B-rep mass properties and surface area, closed voids, wall
   thickness field, and M5's second half on `Offset`/`Opening`/`Closing`/`Shell`), then M7
@@ -178,7 +178,7 @@ History is in git.
     harness in the scratchpad, reproduced by it.
   - Q37: F3 recorded as the B-rep's points, re-measured as STEP's write; the spike's rule
     chose no count, and the model that fits was found after measuring; its time accepted.
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 
@@ -396,7 +396,7 @@ After M7 (reordered by the owner, 2026-11-30); plan approved by the owner (2026-
       limits, 1024 blades in 2697.77 s (Q37, ADR-0043)
 - [x] Shells nested along a path: their time, about k²/2 levels' searches, accepted
       within `Shell::MOST_NESTED` (Q36, ADR-0043)
-- [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
+- [x] Every fuzz target 900 s with no finding (TESTING.md T6)
 - [ ] **Accepted when** `Curve3d` (including `through`) works as `Kind::Path` in `Ruled` and
       `Sweep`, `Sweep` and `Loft` output SDF, Hermite, STL and STEP within their spikes'
       bounds against analytic or reference shapes, `Chamfer` bevels unions, differences and
