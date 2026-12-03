@@ -59,6 +59,16 @@ pub(crate) fn origins(t: &Topology) -> Result<Vec<Coord>, OpError> {
     Ok(out)
 }
 
+/// The points from `lo` to `hi`, `step` apart along each axis, z slowest and x fastest; an
+/// axis stops past `hi` or where its next point would pass `i32`'s range. `step` is positive.
+pub(crate) fn steps_within(lo: Coord, hi: Coord, step: i32) -> impl Iterator<Item = Coord> {
+    let axis = move |a: usize| {
+        std::iter::successors(lo.get(a).copied(), move |c: &i32| c.checked_add(step))
+            .take_while(move |c| hi.get(a).is_some_and(|h| c <= h))
+    };
+    axis(2).flat_map(move |z| axis(1).flat_map(move |y| axis(0).map(move |x| [x, y, z])))
+}
+
 /// A value as the grid's `f32`.
 pub(crate) fn to_f32(value: f64) -> f32 {
     <f32 as Scalar>::from_f64(value)
@@ -94,6 +104,27 @@ pub(crate) fn fate(values: &[f32; LEAF_VOXELS], within: impl Fn(f32) -> bool) ->
     } else {
         Fate::Leaf
     }
+}
+
+/// The edits narrowing `grid` to `band`: each leaf holding no voxel within it deactivated,
+/// then each of those inside added back as a tile; and those tiles' origins, in the leaves'
+/// order.
+pub(crate) fn pruning(grid: &Grid<f32>, band: f64) -> Result<(Vec<Edit>, Vec<Coord>), OpError> {
+    let t = grid.topology();
+    let (mut edits, mut tiles) = (Vec::new(), Vec::new());
+    for n in t.leaf_numbers() {
+        let o = t.leaf_origin(n)?;
+        match fate(grid.field().leaf(t, n)?, |v| f64::from(v).abs() < band) {
+            Fate::Leaf => {}
+            Fate::Tile => {
+                edits.push(Edit::Deactivate(o));
+                tiles.push(o);
+            }
+            Fate::Background => edits.push(Edit::Deactivate(o)),
+        }
+    }
+    edits.extend(tiles.iter().map(|o| Edit::AddTile(*o)));
+    Ok((edits, tiles))
 }
 
 /// One edit of a topology.

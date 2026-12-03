@@ -12,7 +12,7 @@
 
 use core::f64::consts::{FRAC_PI_2, TAU};
 
-use stampino_param::{Curve, Graph, Kind, Law, Node, Profile, Scroll};
+use stampino_param::{Curve, Graph, Law, Profile, Scroll};
 
 use crate::Face;
 use crate::curve::{self, Search};
@@ -55,10 +55,8 @@ impl<'g> Scrolled<'g> {
         let profile = match s.profile() {
             Profile::Polygon(polygon) => Shape::Polygon(polygon),
             Profile::Curve(c) => {
-                let Node::Curve(curve) = graph.get(*c)? else {
-                    return Err(EvalError::WrongKind { node: *c, expected: Kind::Curve });
-                };
-                Shape::Curve(curve, curve::orientation(*c, curve)?)
+                let (curve, turn) = curve::profile_curve(graph, *c)?;
+                Shape::Curve(curve, turn)
             }
         };
         let [from, to] = s.angles().map(|v| graph.number(v));

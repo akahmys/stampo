@@ -16,7 +16,7 @@ use brodo::grid::Grid;
 use brodo::hermite::Hermite;
 use brodo::topology::{Location, Topology};
 
-use super::layers::{Edit, Fate, LEAF_EDGE, LEAF_VOXELS, Layers, Tag, fate, sampled, to_f32};
+use super::layers::{Edit, LEAF_EDGE, LEAF_VOXELS, Layers, Tag, pruning, sampled, to_f32};
 use super::mesh::world;
 use super::offset::{Nearest, grown};
 use super::qef;
@@ -192,21 +192,7 @@ fn prune(
     inner: &dyn Fn([i32; 3]) -> Result<bool, OpError>,
     tag: Tag,
 ) -> Result<(), OpError> {
-    let grid = &layers.sdf;
-    let t = grid.topology();
-    let (mut edits, mut tiles) = (Vec::new(), Vec::new());
-    for n in t.leaf_numbers() {
-        let o = t.leaf_origin(n)?;
-        match fate(grid.field().leaf(t, n)?, |v| f64::from(v).abs() < band) {
-            Fate::Leaf => {}
-            Fate::Tile => {
-                edits.push(Edit::Deactivate(o));
-                tiles.push(o);
-            }
-            Fate::Background => edits.push(Edit::Deactivate(o)),
-        }
-    }
-    edits.extend(tiles.iter().map(|o| Edit::AddTile(*o)));
+    let (edits, tiles) = pruning(&layers.sdf, band)?;
     // The sources before the edits, read only where a tile takes the solid's.
     let kept: Option<Grid<u32>> =
         if let (Some(s), Some(_)) = (&layers.sources, tag) { Some((**s).clone()) } else { None };

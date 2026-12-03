@@ -13,7 +13,7 @@ use brodo::hermite::Hermite;
 use brodo::topology::{Location, Topology};
 
 use super::layers::{
-    Edit, Fate, LEAF_EDGE, Layers, Tag, apply, fate, origins, region_origin, sampled, to_f32,
+    Edit, LEAF_EDGE, Layers, Tag, apply, origins, pruning, region_origin, sampled, to_f32,
 };
 use super::mesh::{Mesh, world};
 use super::qef;
@@ -138,21 +138,7 @@ fn shift_inner(
 /// Every leaf holding no voxel within the band made a tile inside or left to the background,
 /// keeping `sources` on the same topology.
 fn prune_layers(layers: &mut Layers, band: f64, tag: Tag) -> Result<(), OpError> {
-    let grid = &layers.sdf;
-    let t = grid.topology();
-    let (mut edits, mut tiles) = (Vec::new(), Vec::new());
-    for n in t.leaf_numbers() {
-        let o = t.leaf_origin(n)?;
-        match fate(grid.field().leaf(t, n)?, |v| f64::from(v).abs() < band) {
-            Fate::Leaf => {}
-            Fate::Tile => {
-                edits.push(Edit::Deactivate(o));
-                tiles.push(o);
-            }
-            Fate::Background => edits.push(Edit::Deactivate(o)),
-        }
-    }
-    edits.extend(tiles.iter().map(|o| Edit::AddTile(*o)));
+    let (edits, tiles) = pruning(&layers.sdf, band)?;
     layers.edit(&edits)?;
     let inside = to_f32(-band);
     for o in tiles {
@@ -240,21 +226,7 @@ fn extent(t: &Topology) -> Result<i64, OpError> {
 /// Every leaf holding no voxel within the band made a tile inside, or left to the
 /// background outside.
 pub(crate) fn prune(grid: &mut brodo::grid::Grid<f32>, band: f64) -> Result<(), OpError> {
-    let t = grid.topology();
-    let (mut edits, mut tiles) = (Vec::new(), Vec::new());
-    for n in t.leaf_numbers() {
-        let o = t.leaf_origin(n)?;
-        match fate(grid.field().leaf(t, n)?, |v| f64::from(v).abs() < band) {
-            Fate::Leaf => {}
-            Fate::Tile => {
-                edits.push(Edit::Deactivate(o));
-                tiles.push(o);
-            }
-            Fate::Background => edits.push(Edit::Deactivate(o)),
-        }
-    }
-    let adds: Vec<Edit> = tiles.iter().map(|o| Edit::AddTile(*o)).collect();
-    edits.extend(adds);
+    let (edits, tiles) = pruning(grid, band)?;
     grid.edit(|e| apply(e, &edits))?;
     let inside = to_f32(-band);
     for o in tiles {

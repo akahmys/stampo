@@ -37,10 +37,7 @@ impl Curve {
     #[must_use]
     pub fn polyline(points: Vec<[f64; 2]>) -> Self {
         let n = points.len();
-        let mut knots = vec![0.0];
-        knots.extend((0..n).map(|k| f64::from(u32::try_from(k).unwrap_or(u32::MAX))));
-        knots.push(knots.last().copied().unwrap_or(0.0));
-        Self { degree: 1, weights: vec![1.0; n], knots, points }
+        Self { degree: 1, weights: vec![1.0; n], knots: polyline_knots(n), points }
     }
 
     /// The cubic through `points`, in order, at their chord lengths summed and divided by
@@ -61,13 +58,7 @@ impl Curve {
             .zip(points.iter().skip(1))
             .map(|([x0, y0], [x1, y1])| (x1 - x0).hypot(y1 - y0))
             .collect();
-        let total: f64 = chords.iter().sum();
-        let mut parameters: Vec<f64> = points.first().map(|_| 0.0).into_iter().collect();
-        let mut sum = 0.0;
-        for chord in &chords {
-            sum += chord;
-            parameters.push(sum / total);
-        }
+        let parameters = chord_parameters(points.len(), &chords);
         let Spline { degree, knots, controls, weights } = spline(&parameters, points)?;
         Ok(Self { degree, knots, points: controls, weights })
     }
@@ -123,15 +114,7 @@ impl Curve {
     /// them alike, and its first and last control points equal, −0 as +0.
     #[must_use]
     pub fn is_closed(&self) -> bool {
-        let order = usize::try_from(self.degree).unwrap_or(usize::MAX).saturating_add(1);
-        let alike = |knots: &mut dyn Iterator<Item = &f64>| {
-            let first = knots.next().map(|k| (k + 0.0).to_bits());
-            knots.take(order.saturating_sub(1)).all(|k| Some((k + 0.0).to_bits()) == first)
-        };
-        let bits = |p: &[f64; 2]| p.map(|c| (c + 0.0).to_bits());
-        alike(&mut self.knots.iter())
-            && alike(&mut self.knots.iter().rev())
-            && self.points.first().map(bits) == self.points.last().map(bits)
+        closed(self.degree, &self.knots, &self.points)
     }
 
     /// The control points' indices of each knot span of positive length, in order: span i of
@@ -233,10 +216,7 @@ impl Curve3d {
     #[must_use]
     pub fn polyline(points: Vec<[f64; 3]>) -> Self {
         let n = points.len();
-        let mut knots = vec![0.0];
-        knots.extend((0..n).map(|k| f64::from(u32::try_from(k).unwrap_or(u32::MAX))));
-        knots.push(knots.last().copied().unwrap_or(0.0));
-        Self { degree: 1, weights: vec![1.0; n], knots, points }
+        Self { degree: 1, weights: vec![1.0; n], knots: polyline_knots(n), points }
     }
 
     /// The 3D cubic through `points`, in order, at their Euclidean chord lengths summed and
@@ -257,13 +237,7 @@ impl Curve3d {
             .zip(points.iter().skip(1))
             .map(|([x0, y0, z0], [x1, y1, z1])| (x1 - x0).hypot(y1 - y0).hypot(z1 - z0))
             .collect();
-        let total: f64 = chords.iter().sum();
-        let mut parameters: Vec<f64> = points.first().map(|_| 0.0).into_iter().collect();
-        let mut sum = 0.0;
-        for chord in &chords {
-            sum += chord;
-            parameters.push(sum / total);
-        }
+        let parameters = chord_parameters(points.len(), &chords);
         let Spline { degree, knots, controls, weights } = spline(&parameters, points)?;
         Ok(Self { degree, knots, points: controls, weights })
     }
@@ -296,21 +270,49 @@ impl Curve3d {
     /// them alike, and its first and last control points equal, −0 as +0.
     #[must_use]
     pub fn is_closed(&self) -> bool {
-        let order = usize::try_from(self.degree).unwrap_or(usize::MAX).saturating_add(1);
-        let alike = |knots: &mut dyn Iterator<Item = &f64>| {
-            let first = knots.next().map(|k| (k + 0.0).to_bits());
-            knots.take(order.saturating_sub(1)).all(|k| Some((k + 0.0).to_bits()) == first)
-        };
-        let bits = |p: &[f64; 3]| p.map(|c| (c + 0.0).to_bits());
-        alike(&mut self.knots.iter())
-            && alike(&mut self.knots.iter().rev())
-            && self.points.first().map(bits) == self.points.last().map(bits)
+        closed(self.degree, &self.knots, &self.points)
     }
 
     pub(crate) fn check(&self, node: NodeId) -> Result<(), GraphError> {
         check_spline(node, self.degree, &self.knots, self.points.len(), &self.weights)?;
         finite_all(node, "points", self.points.iter().flatten())
     }
+}
+
+/// A polyline's knots through `n` points: clamped and uniform, 0, 0, 1, …, n − 1, n − 1.
+fn polyline_knots(n: usize) -> Vec<f64> {
+    let mut knots = vec![0.0];
+    knots.extend((0..n).map(|k| f64::from(u32::try_from(k).unwrap_or(u32::MAX))));
+    knots.push(knots.last().copied().unwrap_or(0.0));
+    knots
+}
+
+/// The parameters of `count` points `chords` apart: their chord lengths summed and divided
+/// by their total, from 0 to 1; none for no point.
+fn chord_parameters(count: usize, chords: &[f64]) -> Vec<f64> {
+    let total: f64 = chords.iter().sum();
+    let mut parameters: Vec<f64> = if count > 0 { vec![0.0] } else { Vec::new() };
+    let mut sum = 0.0;
+    for chord in chords {
+        sum += chord;
+        parameters.push(sum / total);
+    }
+    parameters
+}
+
+/// Whether a curve of `degree` on `knots` through `points` is closed: its knots clamped at
+/// both ends, the degree's order of them alike, and its first and last control points
+/// equal, −0 as +0.
+fn closed<const D: usize>(degree: u32, knots: &[f64], points: &[[f64; D]]) -> bool {
+    let order = usize::try_from(degree).unwrap_or(usize::MAX).saturating_add(1);
+    let alike = |knots: &mut dyn Iterator<Item = &f64>| {
+        let first = knots.next().map(|k| (k + 0.0).to_bits());
+        knots.take(order.saturating_sub(1)).all(|k| Some((k + 0.0).to_bits()) == first)
+    };
+    let bits = |p: &[f64; D]| p.map(|c| (c + 0.0).to_bits());
+    alike(&mut knots.iter())
+        && alike(&mut knots.iter().rev())
+        && points.first().map(bits) == points.last().map(bits)
 }
 
 /// Checks what a curve and a law share: the degree from 1 to [`MAX_DEGREE`], at least its order of

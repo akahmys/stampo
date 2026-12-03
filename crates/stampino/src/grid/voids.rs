@@ -9,7 +9,7 @@ use brodo::topology::{Location, Topology};
 use brodo::tree::Coord;
 
 use super::OpError;
-use super::layers::LEAF_EDGE;
+use super::layers::{LEAF_EDGE, steps_within};
 use super::mass::voxel_volume;
 use super::mesh::world;
 
@@ -141,32 +141,12 @@ fn collect_enclosed_background(
         let target = Label::Component(id);
         let lo = acc.lo.map(|c| c.div_euclid(step) * step);
         let hi = acc.hi.map(|c| c.div_euclid(step) * step);
-        let mut z = lo[2];
-        while z <= hi[2] {
-            let mut y = lo[1];
-            while y <= hi[1] {
-                let mut x = lo[0];
-                while x <= hi[0] {
-                    let origin = [x, y, z];
-                    if matches!(t.locate(origin), Location::Background)
-                        && labels.label_at(t, origin)? == target
-                    {
-                        acc.voxels += block_voxels;
-                    }
-                    x = match x.checked_add(step) {
-                        Some(next) => next,
-                        None => break,
-                    };
-                }
-                y = match y.checked_add(step) {
-                    Some(next) => next,
-                    None => break,
-                };
+        for origin in steps_within(lo, hi, step) {
+            if matches!(t.locate(origin), Location::Background)
+                && labels.label_at(t, origin)? == target
+            {
+                acc.voxels += block_voxels;
             }
-            z = match z.checked_add(step) {
-                Some(next) => next,
-                None => break,
-            };
         }
     }
     Ok(())

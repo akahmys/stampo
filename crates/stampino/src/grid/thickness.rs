@@ -14,7 +14,7 @@ use brodo::grid::Grid;
 use brodo::hermite::Hermite;
 use brodo::topology::Topology;
 
-use super::layers::{Edit, LEAF_EDGE, apply, set_tiles, to_f32};
+use super::layers::{Edit, LEAF_EDGE, apply, set_tiles, steps_within, to_f32};
 use super::mesh::{step, world};
 use super::offset::{Nearest, grown};
 use super::{Lattice, OpError, qef};
@@ -228,29 +228,10 @@ fn add_ball_to_bins(
     hi: [i32; 3],
     step_i32: i32,
 ) {
-    let mut z = lo[2];
-    while z <= hi[2] {
-        let mut y = lo[1];
-        while y <= hi[1] {
-            let mut x = lo[0];
-            while x <= hi[0] {
-                if let Some(&idx) = origin_to_idx.get(&[x, y, z]) {
-                    bins[idx].push(bi);
-                }
-                x = match x.checked_add(step_i32) {
-                    Some(next) => next,
-                    None => break,
-                };
-            }
-            y = match y.checked_add(step_i32) {
-                Some(next) => next,
-                None => break,
-            };
+    for origin in steps_within(lo, hi, step_i32) {
+        if let Some(&idx) = origin_to_idx.get(&origin) {
+            bins[idx].push(bi);
         }
-        z = match z.checked_add(step_i32) {
-            Some(next) => next,
-            None => break,
-        };
     }
 }
 

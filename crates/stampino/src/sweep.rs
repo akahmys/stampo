@@ -17,7 +17,7 @@
 //! plane. A closed path has no ends. The field changes faster than the distance where the
 //! profile changes with t, so the node declares its Lipschitz constant (ADR-0028).
 
-use stampino_param::{Curve, Graph, Kind, Law, Loft, Node, Profile, Sweep};
+use stampino_param::{Curve, Graph, Law, Loft, Profile, Sweep};
 
 use crate::curve::{self, Search, Side};
 use crate::error::EvalError;
@@ -123,11 +123,8 @@ impl Sections {
             at.push(graph.number(section.at())?);
             let (p, w, turn) = match section.profile() {
                 Profile::Curve(c) => {
-                    let Node::Curve(read) = graph.get(*c)? else {
-                        return Err(EvalError::WrongKind { node: *c, expected: Kind::Curve });
-                    };
+                    let (read, turn) = curve::profile_curve(graph, *c)?;
                     curve.get_or_insert_with(|| (read.degree(), read.knots().to_vec()));
-                    let turn = curve::orientation(*c, read)?;
                     (read.points().to_vec(), read.weights().to_vec(), turn)
                 }
                 Profile::Polygon(polygon) => {
@@ -249,10 +246,8 @@ impl<'g> Swept<'g> {
         let profile = match s.profile() {
             Profile::Polygon(polygon) => Shape::Polygon(polygon),
             Profile::Curve(c) => {
-                let Node::Curve(curve) = graph.get(*c)? else {
-                    return Err(EvalError::WrongKind { node: *c, expected: Kind::Curve });
-                };
-                Shape::Curve(curve, curve::orientation(*c, curve)?)
+                let (curve, turn) = curve::profile_curve(graph, *c)?;
+                Shape::Curve(curve, turn)
             }
         };
         let path = Path::of(graph, s.path())?;

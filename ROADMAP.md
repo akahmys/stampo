@@ -9,12 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M9's fuzz round (2026-12-04): each target 900 s by `fuzz.py`, none exiting
-  other than 0 or writing an artifact: parse_expression 69 148 496 runs, read_graph
-  79 546 480, read_output 7 664 615; their corpora's accepted inputs 6923 of 9675, 179 of
-  34 919 and 20 of 12 131. `read_graph`'s dictionary and seeds name M9's nodes (`Curve3d`,
-  `Sweep`, `Loft`, `Chamfer`; `tests/seeds.rs`). Next: M9's retrospective (§2), then its
-  acceptance, each plan approved first.
+- **Done**: M9's retrospective and refactoring (2026-12-04): the code since v0.7.0 read
+  for repetition, five pieces gathered, no behaviour or public API changed: a swept
+  B-rep's end caps (`scroll::Ends`), a plane and a 3D curve's knots, chord parameters and
+  closure, a grid narrowed to its band (`layers::pruning`), a box's leaf origins
+  (`layers::steps_within`) and a profile's curve operand (`curve::profile_curve`); 18
+  fixtures' bits the same by `xtask bits compare`, a break of each piece reached found
+  differing. Next: M9's acceptance (§2), its plan approved first.
 - **Next**, set by the owner (2026-11-30, reordered by general shape-kernel priority):
   M5's core measurements first (B-rep mass properties and surface area, closed voids, wall
   thickness field, and M5's second half on `Offset`/`Opening`/`Closing`/`Shell`), then M7
@@ -84,7 +85,7 @@ History is in git.
   `layers.rs`'s sources grid matched by Morton order unneeded: they do, done (2026-11-24,
   ADR-0026).
   The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-12-03 again, its tags, remote `HEAD` and crates.io): 1.4.0 from
+- **brodo** (checked 2026-12-04 again, its tags, remote `HEAD` and crates.io): 1.4.0 from
   crates.io (published 2026-11-18, the latest, none yanked), `brodo = "1"`, Cargo.lock
   holding it, raised from 1.2.0 at the owner's word (2026-11-18); its tag v1.4.0, commit
   `f0a9c44`, the crate's `src` the tag's `crates/brodo/src` (`diff -r`). Its remote `HEAD`,
@@ -106,7 +107,13 @@ History is in git.
   `HEAD` since, `1ccf1e0` (2026-12-02), unreleased: `analysis::label` finding each
   leaf's components from a mask on rayon's threads, its labels and their numbering those
   of before by its own test (issue 25), which a release would bring to `voids.rs`'s
-  `closed_voids` unadapted.
+  `closed_voids` unadapted. Its remote `HEAD` since, `b7db000` (2026-12-04), unreleased:
+  `analysis.rs` and `archive.rs` cut into files by role, their public items re-exported
+  where they were (P14's refactoring); the Euler characteristic, morphology and `.vdb`
+  benchmarked and sped up (issue 26), and colino's winding number (issue 27), none called
+  by stampino (`git grep` over `crates/*/src`). A proposal bears on it (its ADR-0063, not
+  decided): labelling, flood fill, the Euler characteristic and morphology moved to a crate
+  of their own in brodo 2.0, which would take `analysis::label` from `grid/voids.rs`.
   1.1.0 to 1.4.0 add without breaking, no format version changing (their CHANGELOG).
   Reached by what stampino calls, its tests passing unchanged: `cache.rs`'s writing put
   in one function for `cache::Writer`, and `topology.rs`'s remap rebuilt for
@@ -174,11 +181,7 @@ History is in git.
     data's in Q29b's bed at `HEAD` (2026-11-28). `tests/ties.rs` holds neither `m3` nor
     `row`, whose step 0.3 is no dyadic rational, their references needing exact arithmetic.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - P3: the bit-comparison tool, F2's harness made shared; F2's claim, first shown by a
-    harness in the scratchpad, reproduced by it.
-  - Q37: F3 recorded as the B-rep's points, re-measured as STEP's write; the spike's rule
-    chose no count, and the model that fits was found after measuring; its time accepted.
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
@@ -385,7 +388,7 @@ After M7 (reordered by the owner, 2026-11-30); plan approved by the owner (2026-
 - [x] Spike: a chamfer's distance, field, band, Hermite data and mesh
       (answers Q35; `spikes/q35-chamfer`, ADR-0054)
 - [x] A chamfer (CSG join node, SDF-only, ADR-0054)
-- [ ] Retrospective and refactoring (PLANNING.md §7)
+- [x] Retrospective and refactoring (PLANNING.md §7)
 - [x] The input boundary reviewed (TESTING.md T10, ADR-0024): three findings, each fixed
       in a unit of its own (ADR-0043)
 - [x] A chain of chamfers or blends of cubes on the lattice evaluated, not refused as

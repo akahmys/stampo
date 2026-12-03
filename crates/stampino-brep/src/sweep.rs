@@ -21,7 +21,7 @@ use crate::error::{BrepError, ProfileProblem};
 use crate::fit::{self, Fits};
 use crate::kernel;
 use crate::nurbs::Net;
-use crate::scroll::{self, Outline, Side};
+use crate::scroll::{self, Ends, Outline, Side};
 
 /// The most the frame may turn between two points along a piece, its tangent's turn and
 /// its twist's together: a scroll's step (`scroll::STEP`), π/64.
@@ -294,21 +294,12 @@ fn built(
     }
     let (mut fits, mut net) = (Fits::default(), Net::default());
     let count = first.sides.len();
-    // Each side's edge across the start and across the end, with whether it runs the side's
-    // way.
-    let (mut starts, mut ends) = (vec![(0, true); count], vec![(0, true); count]);
-    let pieces = stations.len();
+    let mut ends = Ends::new(count, stations.len());
     for k in 0..count {
         for (m, (piece, outlines)) in stations.iter().zip(&outlines).enumerate() {
             let grid = grid(k, piece, outlines, scale).ok_or(BrepError::Fit { node })?;
             let patch = scroll::fitted(&mut fits, node, &grid)?;
-            let [bottom, _, top, _] = net.patch(node, &patch, true)?;
-            if let Some(slot) = starts.get_mut(k).filter(|_| m == 0) {
-                *slot = bottom;
-            }
-            if let Some(slot) = ends.get_mut(k).filter(|_| m + 1 == pieces) {
-                *slot = top;
-            }
+            ends.keep(k, m, net.patch(node, &patch, true)?);
         }
     }
     if !seam {
@@ -318,24 +309,9 @@ fn built(
             return Err(BrepError::Fit { node });
         };
         let order = &outlines.first().and_then(|o| o.first()).ok_or(BrepError::Fit { node })?.order;
-        let at = |edges: &[(usize, bool)], k: &usize| edges.get(*k).copied();
-        // The start's normal is back along the path, its edges walked against the profile;
-        // the end's on along it, its edges walked with it.
-        let start: Vec<(usize, bool)> = order
-            .iter()
-            .rev()
-            .map(|k| at(&starts, k).map(|(e, runs)| (e, !runs)))
-            .collect::<Option<_>>()
-            .ok_or(BrepError::Fit { node })?;
-        let end: Vec<(usize, bool)> = order
-            .iter()
-            .map(|k| at(&ends, k))
-            .collect::<Option<_>>()
-            .ok_or(BrepError::Fit { node })?;
+        let [start, end] = ends.caps(node, order)?;
         net.plane(node, plane(node, first, true, scale)?, &start)?;
         net.plane(node, plane(node, last, false, scale)?, &end)?;
     }
-    // Each side's pieces its side's number, then the start's and the end's, as the SDF's.
-    let ends = if seam { 0..0 } else { count..count + 2 };
-    Ok((net.finish(), (0..count).flat_map(|k| vec![k; pieces]).chain(ends).collect()))
+    Ok((net.finish(), ends.numbers(count, seam)))
 }

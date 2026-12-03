@@ -9,7 +9,7 @@
 //! neighbours, the bracket narrowed by golden-section search on the squared distance, in
 //! at most the search's steps (CODING.md Rule 16). No derivative is needed.
 
-use stampino_param::{Curve, Curve3d, MAX_DEGREE, NodeId, crosses};
+use stampino_param::{Curve, Curve3d, Graph, Kind, MAX_DEGREE, Node, NodeId, crosses};
 
 use crate::error::EvalError;
 use crate::scalar::Scalar;
@@ -502,6 +502,18 @@ pub fn orientation(node: NodeId, curve: &Curve) -> Result<f64, EvalError> {
         return Err(EvalError::Crossing { node });
     }
     Ok(crate::sdf::turn(&points))
+}
+
+/// The curve node `id` of `graph`, a profile's operand, and its turn ([`orientation`]).
+///
+/// # Errors
+///
+/// [`EvalError::WrongKind`] if `id` is no curve; those of [`orientation`].
+pub(crate) fn profile_curve(graph: &Graph, id: NodeId) -> Result<(&Curve, f64), EvalError> {
+    let Node::Curve(curve) = graph.get(id)? else {
+        return Err(EvalError::WrongKind { node: id, expected: Kind::Curve });
+    };
+    Ok((curve, orientation(id, curve)?))
 }
 
 /// The signed distance from `p` to the region a closed curve bounds, negative inside, for a
