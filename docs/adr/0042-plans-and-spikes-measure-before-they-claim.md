@@ -2,7 +2,7 @@
 
 - **Status**: Accepted
 - **Date**: 2026-11-20, rewritten 2026-11-22, 2026-11-23, 2026-11-25, 2026-11-26,
-  2026-11-27, 2026-11-28, 2026-12-01 and 2026-12-02
+  2026-11-27, 2026-11-28, 2026-12-01, 2026-12-02 and 2026-12-03
 
 ## Context
 
@@ -98,6 +98,13 @@ on these topics rewrites this record.
   rework's register put an error's drop as a point's cost, 16% of the dev profile's
   samples of M1's impeller's Hermite data but 1.4% of release's, where allocation was 66%
   (the retrospective after R2a, 2026-11-26, the owner deciding).
+- A grid's or Hermite data's bits claimed unchanged, by a plan or a refactoring, are shown
+  by `xtask bits compare` of `HEAD`'s build and the change's on the fixtures the plan
+  names, each shown to reach the code changed by a break the comparison finds (P4,
+  PLANNING.md §7): Unit 5b's and F2's harnesses doing it were each written by hand in the
+  scratchpad and lost with it, and the tool reproduced F2's claim, `w1`, `w2`, `l1` and
+  `l2` the same at c18e114 and d1b3ee7, F2's bound halved found in 105 fields of `l1`
+  (the retrospective after F2, 2026-12-03, the owner deciding).
 
 **A plan's commit** (PLANNING.md §1): approving a plan approves only what it holds, a
 planned test made stronger within it, a new test or public item put to the human first

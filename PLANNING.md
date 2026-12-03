@@ -149,7 +149,8 @@ A unit of work that looks back, then tidies up (ADR-0004), done by
    every error for every input, bit for bit; the public API is every item a user of a
    crate can name, its paths, signatures, public fields, enum variants and trait items. A
    change to either is planned as its own unit. Tests are not changed (TESTING.md T2) and
-   the gate passes before and after. What it reads is the template's.
+   the gate passes before and after; a grid's and Hermite data's bits are shown kept as
+   the template's item 4 shows them. What it reads is the template's.
 
 Enforced by `scripts/audit/retrospective.py` past the counts above, and the gate past
 TESTING.md §4's time and memory; that a unit's commit rewriting the Done entry changes the

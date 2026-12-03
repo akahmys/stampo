@@ -41,6 +41,10 @@ that does not apply says why not.
    - For a mechanism replaced, the property the old one held, a break of the new one
      undoing it that a test must fail, and the replacement measured at the limits as a
      spike does ([spike.md](spike.md)), unless its spike has.
+   - For a grid's or Hermite data's bits claimed unchanged, `xtask bits compare` of
+     `HEAD`'s build's records and the prototype's, `the same` on each fixture the plan
+     names, each fixture shown to reach the code changed by a break of that code which the
+     comparison finds differing (ADR-0042).
 5. [ ] **Each claim about anything outside the repository** (a library, a format, a file, a
    standard), marked **verified**, with where it was looked up, or **unverified**; no
    decision rests on an unverified claim.
