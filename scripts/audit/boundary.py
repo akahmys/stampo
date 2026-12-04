@@ -45,13 +45,13 @@ SUITE = [
     ("w1", "256"), ("w2", "100000"), ("l1", "100000"), ("l2", "100000"),
 ]
 # Each case's accepted time in seconds, or None for a stop the review accepted, and its
-# memory in GB: M9's review's run (2026-12-02, ADR-0043), but `s3`'s, the last a review set
-# against its search (2026-11-18, ADR-0024), `s2`'s, its time accepted (2026-12-03), and
+# memory in GB: M9's review's run (2026-12-02, ADR-0043), but `s3`'s, raised for a shell's
+# Hermite-QEF surface (0803b60, 2026-12-04), `s2`'s, its time accepted (2026-12-03), and
 # `w1`'s, at 256 since its search was narrowed (2026-12-04).
 FIGURES = {
     "b1 5": (0.46, 0.02), "b2 1000": (0.15, 0.02), "b2 1000 h": (0.14, 0.02),
     "b3 30": (0.14, 0.02), "s1 2": (0.73, 0.05), "s1 2 h": (2.63, 0.06),
-    "s2 16": (None, 0.16), "s2 16 h": (None, 0.17), "s3 10000": (9.66, 1.81),
+    "s2 16": (None, 0.16), "s2 16 h": (None, 0.17), "s3 10000": (28.64, 3.45),
     "r1 10000": (0.16, 0.02), "t1 256": (0.14, 0.02), "t2 256": (0.14, 0.02),
     "n1 100000": (0.13, 0.02), "n2 1000": (0.57, 0.14), "n3 10000": (2.35, 1.19),
     "c1 500": (0.16, 0.02), "c2 8": (0.14, 0.02), "c2 1000": (0.14, 0.02),

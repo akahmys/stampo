@@ -35,7 +35,11 @@ raises its figure in a commit naming this record. Two cases had grown unseen, no
 setting a time against the last: nested shells, 16 levels from 1.23 s to past 60 s, and a
 row of 10 000 cubes hollowed (`s3 10000`), from 9.66 s and 1.81 GB (2026-11-18) to 29.21 s
 and 3.50 GB at M9's review, 28.38 s and 3.46 GB at the retrospective, which the check
-fails on.
+failed on. Its figure was raised to 28.64 s and 3.45 GB (2026-12-04, at `7f48cd5`, load
+2.06 2.10 1.98 at the start), the cost of a shell's surface by Hermite data and a QEF
+(0803b60, ADR-0045): 9.95 s and 1.81 GB at its parent `341ed10`, 28.45 s and 3.45 GB at
+it, each by `timed.py` the same day (the owner, 2026-12-04). Its memory is within 0.55 GB
+of the probe's 4 GB stop.
 
 **The limits the reviews decided**, each still in the code:
 

@@ -180,10 +180,10 @@ History is in git.
   - arris's volume (`mass_properties`) of M1's impeller, its blades' faces fitted through 29
     points across, took 197 s of M2's parts' 252.2 s of CPU, the volute's 10.5 s, its
     check 0.02 s (2026-12-04, ADR-0040); the parts' binary is within 16 % of its 300 s.
-  - A row of 10 000 cubes hollowed (`xtask boundary s3 10000`) took 28.38 s and 3.46 GB at
-    the retrospective (2026-12-03), 9.66 s and 1.81 GB when last reviewed (2026-11-18,
-    ADR-0024), near the probe's 4 GB; the probe fails on it (ADR-0043) until it is fixed or
-    its figure raised, its cause unmeasured.
+  - A row of 10 000 cubes hollowed (`xtask boundary s3 10000`) takes 28.64 s and 3.45 GB
+    (2026-12-04), 9.95 s and 1.81 GB before a shell's surface was taken by Hermite data and
+    a QEF (0803b60, ADR-0045); its figure is raised (ADR-0043), its memory within 0.55 GB of
+    the probe's 4 GB stop.
   - A sample within rounding of a face and not on it, or within 3.863e-10 of a torus whose
     curve's nearest point is searched, has its sign taken by f64, which a test leaves
     unjudged (ADR-0044 item 6): M3's bracket has 25 such SDF samples and 17072 of Hermite
