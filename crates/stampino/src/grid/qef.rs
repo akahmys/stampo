@@ -15,9 +15,9 @@ use brodo::grid::Grid;
 use brodo::hermite::Hermite;
 use brodo::tree::Axis;
 
-use super::layers::{LEAF_EDGE, sampled};
+use super::layers::{LEAF_EDGE, prune, sampled};
 use super::mesh::{Mesh, world};
-use super::offset::{Nearest, prune};
+use super::nearest::Nearest;
 use super::repair::repair_mesh;
 use super::vector::dot;
 use super::{Lattice, OpError};

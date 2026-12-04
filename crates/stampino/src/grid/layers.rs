@@ -150,6 +150,20 @@ pub(crate) fn apply(e: &mut TopologyEditor<'_>, edits: &[Edit]) -> Result<(), Tr
     })
 }
 
+/// Every leaf holding no voxel within the band made a tile inside, or left to the
+/// background outside.
+pub(crate) fn prune(grid: &mut Grid<f32>, band: f64) -> Result<(), OpError> {
+    let (edits, tiles) = pruning(grid, band)?;
+    grid.edit(|e| apply(e, &edits))?;
+    let inside = to_f32(-band);
+    for o in tiles {
+        if let Location::Tile(n, _) = grid.topology().locate(o) {
+            grid.set_tile(n, inside)?;
+        }
+    }
+    Ok(())
+}
+
 /// The number a shape rasterized records as its source, from 1 (0 is beyond the band), or
 /// none where no sources are kept.
 pub(crate) type Tag = Option<u32>;

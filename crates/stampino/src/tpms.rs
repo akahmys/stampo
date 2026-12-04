@@ -28,7 +28,7 @@ use crate::grid::layers::{
     self, Edit, LEAF_EDGE, Layers, Tag, apply, region_origin, sampled, to_f32,
 };
 use crate::grid::mesh::grid_mesh;
-use crate::grid::offset::Nearest;
+use crate::grid::nearest::Nearest;
 use crate::raster::Bounds;
 use crate::scalar::{self, Dual, Probe};
 use crate::settings::Settings;

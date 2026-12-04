@@ -174,6 +174,8 @@ fn curved_solids_converge_quadratically() -> Result<(), BoxError> {
         ("torus", |g| Ok(torus(g, 8.0, 2.0)?), |[x, y, z]| (x.hypot(y) - 8.0).hypot(z) - 2.0),
     ];
 
+    // The tiles a redistanced solid holds, the leaves its pruning made tiles among them.
+    let mut tiles = 0usize;
     for (name, build, exact_local) in cases {
         let mut errs = [0.0; 2];
         for (idx, h) in [0.5, 0.25].into_iter().enumerate() {
@@ -187,6 +189,7 @@ fn curved_solids_converge_quadratically() -> Result<(), BoxError> {
             })?;
             assert!(checked > 200);
             errs[idx] = err;
+            tiles += inside_tiles(&sdf, name)?;
         }
         let ratio = errs[0] / errs[1];
         assert!(
@@ -197,7 +200,21 @@ fn curved_solids_converge_quadratically() -> Result<(), BoxError> {
         );
         assert!(ratio >= 3.5, "{name} convergence ratio {ratio:.2} < 3.5");
     }
+    assert!(tiles > 0, "no tile to judge");
     Ok(())
+}
+
+/// How many tiles `sdf` holds, each checked to be inside, at the band's depth: a tile lies
+/// wholly past the band, and the solids here have no outside tile. A tile made outside
+/// would read as empty space within the solid.
+fn inside_tiles(sdf: &Sdf, name: &str) -> Result<usize, BoxError> {
+    let band = sdf.grid.field().background();
+    let t = sdf.grid.topology();
+    for n in t.tile_numbers() {
+        let value = sdf.grid.field().tile(t, n)?;
+        assert!(value.to_bits() == (-band).to_bits(), "{name}: a tile at {value}, not -{band}");
+    }
+    Ok(t.tile_count())
 }
 
 #[test]

@@ -16,7 +16,8 @@ use brodo::topology::Topology;
 
 use super::layers::{Edit, LEAF_EDGE, apply, set_tiles, steps_within, to_f32};
 use super::mesh::{step, world};
-use super::offset::{Nearest, grown};
+use super::nearest::Nearest;
+use super::offset::grown;
 use super::{Lattice, OpError, qef};
 
 /// The centres, in world coordinates, of the voxels on the medial axis of walls of

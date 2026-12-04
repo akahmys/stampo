@@ -9,27 +9,24 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: this section rewritten to the present (2026-12-04, the owner approving the
-  plan): Next holds the order of work left and the owner's standing decisions alone, each
-  sentence dropped done, superseded or recorded in its ADR; `grid/`'s cycle between
-  `qef.rs` and `offset.rs` planned first; brodo's record its present state; each unresolved
-  problem checked against the code at `227a905`, three re-measured (`thin_walls` on M1's
-  impeller, a shell's thin wall, and the ties' figure dated to its commit); §2's open
-  milestones in the order of work; the move of `grid/`'s parts to brodo held (§4). Next:
-  `grid/`'s cycle, its plan approved first.
-- **Next**, in the owner's order (2026-11-30; item 1's place and item 6's, 2026-12-04),
-  each unit's plan approved first:
-  1. `grid/`'s one cycle undone: `qef.rs` takes `Nearest` and `prune` from `offset.rs`,
-     which calls `qef::dc_mesh`. `Nearest` and the helpers it alone uses (`gap`, `bin`,
-     `triangle`) move to a module of their own and `prune` to `layers.rs`, `shell.rs` and
-     `thickness.rs` taking `Nearest` from there; behaviour and bits unchanged. No other
-     cycle among `grid/`'s modules (2026-12-04); nothing checks for one.
-  2. Q17, a blend's and a shell's B-rep, its spike first (§3).
-  3. M8, shape sensitivities by dual numbers (§2).
-  4. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
+- **Done**: `grid/`'s one cycle undone (2026-12-04, the owner approving the plan):
+  `Nearest`, a mesh's nearest point, and the helpers it alone uses moved from `offset.rs`
+  to `grid/nearest.rs`, and `prune` to `layers.rs`, so that `qef.rs` takes nothing from
+  `offset.rs`; no cycle is left among `grid/`'s modules, and nothing checks for one.
+  `xtask bits compare` finds HEAD's and the moved code's records the same on eight
+  fixtures (offsets out and in, a closing, an opening, a gyroid's sheet and its shell, `s1
+  2`, M4's housing), each shown to reach `Nearest` by a break the comparison found. A
+  redistanced solid's tiles were judged by no test; `tests/redistance.rs` now holds each
+  inside at the band's depth, 2 of 2 breaks of `prune` failing it. Next: Q17, a blend's
+  and a shell's B-rep, its spike's plan approved first.
+- **Next**, in the owner's order (2026-11-30; item 5's place, 2026-12-04), each unit's
+  plan approved first:
+  1. Q17, a blend's and a shell's B-rep, its spike first (§3).
+  2. M8, shape sensitivities by dual numbers (§2).
+  3. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
      acceptance (§2).
-  5. M6, lattices (Q15, §2).
-  6. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
+  4. M6, lattices (Q15, §2).
+  5. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
      R2 and R8a done); then the code read crate by crate, by a subagent given the code
      alone as well as by the session, each finding a test failing before its fix; then the
@@ -123,7 +120,7 @@ History is in git.
     changed (Q30, M9), Q29b needing a patched copy. `tests/ties.rs` holds neither `m3` nor
     `row`, whose step 0.3 is no dyadic rational, their references needing exact arithmetic.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 

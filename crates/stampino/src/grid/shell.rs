@@ -18,7 +18,8 @@ use brodo::topology::{Location, Topology};
 
 use super::layers::{Edit, LEAF_EDGE, LEAF_VOXELS, Layers, Tag, pruning, sampled, to_f32};
 use super::mesh::world;
-use super::offset::{Nearest, grown};
+use super::nearest::Nearest;
+use super::offset::grown;
 use super::qef;
 use super::scalar::{Dual, EPSILON, Probe, Scalar};
 use super::{Lattice, OpError};

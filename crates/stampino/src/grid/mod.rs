@@ -14,6 +14,7 @@ mod lattice;
 pub(crate) mod layers;
 pub(crate) mod mass;
 pub(crate) mod mesh;
+pub(crate) mod nearest;
 pub(crate) mod offset;
 pub(crate) mod qef;
 mod repair;
