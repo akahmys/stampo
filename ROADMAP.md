@@ -9,113 +9,53 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: version 0.8.0 (2026-12-04), closing M7, Dual Contouring with a QEF
-  (ADR-0049), and M9, curves in space, sweeps, lofts and chamfers (ADR-0050 to ADR-0054),
-  together (the owner, 2026-12-04): their retrospective over the code since v0.7.0, the
-  input boundary reviewed, a 900 s fuzz round with no finding and their acceptances, the
-  gate's version stage passed and tagged `v0.8.0`. CHANGELOG.md lists what breaks a user.
-  brodo's record holds. Next, by the owner's order of 2026-11-30 (below): Q17, a
-  blend's and a shell's B-rep, its plan approved first.
-- **Next**, set by the owner (2026-11-30, reordered by general shape-kernel priority):
-  M5's core measurements first (B-rep mass properties and surface area, closed voids, wall
-  thickness field, and M5's second half on `Offset`/`Opening`/`Closing`/`Shell`), then M7
-  (Q16 and public QEF Dual Contouring mesher), then M9 (3D curves, sweeps, lofts, chamfers),
-  then Q17 (blend/shell B-rep spike), then M8 (shape sensitivities by dual numbers), then
-  M5's process-specific DFM measurements (face slope, Q14 visibility), then M6 (Q15 beam
-  lattices). Before it, set by the owner (2026-11-29, after Q30f and ADR-0045's rewrite): Q30's redesign
-  units in order (Q30-2 `Node::Shell`, Q30-3 `Node::Offset`/`Opening`/`Closing`, Q30-4
-  `thin_walls`), ahead of M5's remaining first half (Q22b surface area) and second half. Offsets, openings, closings and
-  shells become operations on the graph, the public API changing as it must; the model's
-  box's diagonal times 10⁻⁹ holds f64's geometry (Hermite data's crossings and normals, a
-  nearest point, a B-rep's geometry), a grid's stored values are held to f32's rounding, and
-  a sign is P3's where it cannot be decided; a mesh's shape, distance-derived solids
-  (ADR-0045) and a volume by voxels state their error by the resolution. Until the redesign
-  a union's seams' error is a known limit (§1), the measurements of an offset's and a
-  shell's results carrying it. This replaces the
-  owner's order of the same day, Q30's redesign ahead of M5. Before it, set by the owner
-  (2026-11-22), in place of M3 to M8 in order (2026-11-08):
-  stampino's end is a general shape kernel, a pump's needs first while a general kernel's
-  basics are kept, and it goes ahead of the owner's other projects. The order: the review
-  of the whole, unnarrowed, the graph's unit (ADR-0019's u1) first among its remaining
-  items, since mass properties scale by the cube to the fifth of a length; M5, its mass
-  properties first; Q17's spike; M9; M7; then M6 and M8 (§2). Within the review, set by
-  the owner (2026-11-25): after Q28's fix and the named mesh's edges in parallel, a
-  rework of the whole code, its plan approved first, then the review's remaining items.
-  Behaviour and the public API may change, so it is done as ordinary units, each change
-  tested (TESTING.md) and one that breaks a user in CHANGELOG.md, not as PLANNING.md §7
-  item 2's refactoring; it weighs first that no handling is ad hoc, and second whether
-  each part of the work can run in parallel. Before it, set by the owner
-  (2026-11-08): M3 to M8 in order (§2), each milestone in a
-  session of its own, each unit planned and approved on its own (PLANNING.md §5), each
-  unit's plan approved by the owner before it starts (the owner, 2026-11-18). Next, M4b
-  closed (0.7.0) and its retrospective on brodo's audit practices held, a review of the
-  whole, code, documents and rules, which
-  goes past the review's items to a verification of the project of its own, its method
-  planned and approved first (the owner, 2026-11-09). Its method, approved (2026-11-21):
-  first a short retrospective on the five lines below; then a register of every claim
-  README.md, ARCHITECTURE.md, CHANGELOG.md and TESTING.md make, each set against a test
-  that could fail, a claim with none tested against a reference made apart or taken out;
-  then the items below, a unit each, a spike first where the item is open; then the code
-  read crate by crate, by a subagent given the code alone as well as by the session, each
-  finding a test failing before its fix; then the documents against measurement and the
-  rules enforced by nothing, about twenty units, each planned and approved. The items'
-  order, set by the owner (2026-11-22): the curve's search, the blend's tie, a thickening's
-  law where its field jumps, a blade's quarter, the 47 pairings, the TPMS's and the shell's
-  foot, `layers.rs`'s sources grid, the test helpers, a point's field by its boxes, the
-  superseded ADRs, the last with the documents. It takes in: a point's field
-  evaluating only the shapes whose box holds it, for Hermite data and a named mesh, by a
-  spike and an ADR (the owner, 2026-11-21); the 47 pairings of an
-  operand node, a kind of field and an output that no test checks (`docs/templates/plan.md`
-  item 10, ADR-0023), in three units by output, done but a shell's two Hermite pairings
-  (2026-11-23); then two findings of theirs, a unit each, a spike on the cause first and a
-  test failing before the fix, a shell's two Hermite pairings with them (the owner,
-  2026-11-23): a shell's outer normal for an operand found numerically, and a sheet's
-  shell reaching `NoNormal`, both done: the first by holding each shell's region in a
-  crossing's differences (Q25), the second, and the first's limit on a wall about a voxel
-  thick, by the shell being its solid within a thousandth of t of its surface (Q26), both
-  ADR-0036 (the owner, 2026-11-23); the
-  TPMS's foot and the shell's, one search since Q27 (2026-11-23); the test helpers written in
-  several suites, gathered where alike (2026-11-24); the present-tense documents and the code citing a
-  superseded ADR, ARCHITECTURE.md ADR-0024 five times, each kept for its measurements or
-  moved to its successor (2026-11-22); a scroll's
-  curve search, not narrowed by its slope as a ruled surface's is, a scroll whose law
-  varies not measured (Q23, ADR-0020, amended 2026-11-22), with a numerically found shape's normal by central differences
-  near a point where its field is once differentiable and not twice, a fillet's edge or a
-  tie, off by the order of their step (Q21, ADR-0020, amended 2026-11-22); whether brodo's `Grid::replace` and `Grid::from_parts` leave
-  `layers.rs`'s sources grid matched by Morton order unneeded: they do, done (2026-11-24,
-  ADR-0026).
-  The unresolved problems below are watched, not worked.
+- **Done**: this section rewritten to the present (2026-12-04, the owner approving the
+  plan): Next holds the order of work left and the owner's standing decisions alone, each
+  sentence dropped done, superseded or recorded in its ADR; `grid/`'s cycle between
+  `qef.rs` and `offset.rs` planned first; brodo's record its present state; each unresolved
+  problem checked against the code at `227a905`, three re-measured (`thin_walls` on M1's
+  impeller, a shell's thin wall, and the ties' figure dated to its commit); §2's open
+  milestones in the order of work; the move of `grid/`'s parts to brodo held (§4). Next:
+  `grid/`'s cycle, its plan approved first.
+- **Next**, in the owner's order (2026-11-30; item 1's place and item 6's, 2026-12-04),
+  each unit's plan approved first:
+  1. `grid/`'s one cycle undone: `qef.rs` takes `Nearest` and `prune` from `offset.rs`,
+     which calls `qef::dc_mesh`. `Nearest` and the helpers it alone uses (`gap`, `bin`,
+     `triangle`) move to a module of their own and `prune` to `layers.rs`, `shell.rs` and
+     `thickness.rs` taking `Nearest` from there; behaviour and bits unchanged. No other
+     cycle among `grid/`'s modules (2026-12-04); nothing checks for one.
+  2. Q17, a blend's and a shell's B-rep, its spike first (§3).
+  3. M8, shape sensitivities by dual numbers (§2).
+  4. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
+     acceptance (§2).
+  5. M6, lattices (Q15, §2).
+  6. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
+     rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
+     R2 and R8a done); then the code read crate by crate, by a subagent given the code
+     alone as well as by the session, each finding a test failing before its fix; then the
+     documents against measurement and the rules enforced by nothing, about twenty units.
+     `docs/review/` is removed when it closes.
+
+  Standing, set by the owner: stampino's end is a general shape kernel, a pump's needs
+  first while a general kernel's basics are kept, and it goes ahead of the owner's other
+  projects (2026-11-22); each milestone is worked in a session of its own (2026-11-08);
+  the rework may change behaviour and the public API, as ordinary units, each change tested
+  and one that breaks a user in CHANGELOG.md, not as PLANNING.md §7 item 2's refactoring,
+  weighing first that no handling is ad hoc and second what could run in parallel
+  (2026-11-25). The unresolved problems below are watched, not worked.
 - **brodo** (checked 2026-12-04 at 0.8.0, its tags, remote `HEAD` and crates.io): 1.4.0 from
   crates.io (published 2026-11-18, the latest, none yanked), `brodo = "1"`, Cargo.lock
   holding it, raised from 1.2.0 at the owner's word (2026-11-18); its tag v1.4.0, commit
-  `f0a9c44`, the crate's `src` the tag's `crates/brodo/src` (`diff -r`). Its remote `HEAD`,
-  `c1fff5f` (2026-11-19), adds to the tag four commits of documents only, P13 closed, P14
-  set and B-031 (a field's frames over time in one file) decided not now, none bearing on
-  stampino. Its remote `HEAD` since, `9dd0cdc` (2026-11-21), unreleased: a node's child
-  found by a table of counts, random access in less than half its time and an upper node
-  1 KiB larger (issue 19), which a release would bring to stampino's lookups unadapted;
-  colino's signs found for the band's leaves alone (issue 18); two records. Its remote
-  `HEAD` since, `a67dd36` (2026-11-26), unreleased: `gather` and `gather_wide` copying a
-  leaf's rows as runs (issue 21) and colino's signs, walks and candidates repeating less
-  work (issue 22), neither called by stampino (`git grep` over `crates/*/src`). Its remote
-  `HEAD` since, `b4a5b5d` (2026-11-26), unreleased: parity's line crossings shared along a
-  leaf's lines (issue 23), in colino alone, which stampino does not depend on. Its remote
-  `HEAD` since, `7019770` (2026-11-27), unreleased: an archive at a path read one entry at
-  a time (issue 24), in `archive.rs` and `quantise.rs`, neither called by stampino
-  (`git grep` over `crates/*/src`). Its remote `HEAD` since, `0181c78` (2026-11-30),
-  unreleased: Antigravity PreToolUse hooks only, nothing bearing on stampino. Its remote
-  `HEAD` since, `1ccf1e0` (2026-12-02), unreleased: `analysis::label` finding each
-  leaf's components from a mask on rayon's threads, its labels and their numbering those
-  of before by its own test (issue 25), which a release would bring to `voids.rs`'s
-  `closed_voids` unadapted. Its remote `HEAD` since, `b7db000` (2026-12-04), unreleased:
-  `analysis.rs` and `archive.rs` cut into files by role, their public items re-exported
-  where they were (P14's refactoring); the Euler characteristic, morphology and `.vdb`
-  benchmarked and sped up (issue 26), and colino's winding number (issue 27), none called
-  by stampino (`git grep` over `crates/*/src`). A proposal bears on it (its ADR-0063, not
-  decided): labelling, flood fill, the Euler characteristic and morphology moved to a crate
-  of their own in brodo 2.0, which would take `analysis::label` from `grid/voids.rs`. Its
-  remote `HEAD` since, `4b7bec1` (2026-12-04), unreleased: its ROADMAP, audit scripts and
-  hooks, no file under `crates/` (`git diff --stat`).
+  `f0a9c44`, the crate's `src` the tag's `crates/brodo/src` (`diff -r`). The repository is
+  public. Its remote `HEAD`, `4b7bec1` (2026-12-04), is unreleased; of what it adds to the
+  tag, a release would bring to stampino unadapted a node's child found by a table of
+  counts, random access in less than half its time and an upper node 1 KiB larger (issue
+  19), and `analysis::label` on rayon's threads, its labels and numbering unchanged by its
+  own test (issue 25), which `voids.rs`'s `closed_voids` calls; the rest reaches nothing
+  stampino calls (`git grep` over `crates/*/src`). A proposal of its own bears on stampino
+  (its ADR-0063, not decided): labelling, flood fill, the Euler characteristic and
+  morphology moved to a crate of their own in brodo 2.0, taking `analysis::label` from
+  `grid/voids.rs`.
   1.1.0 to 1.4.0 add without breaking, no format version changing (their CHANGELOG).
   Reached by what stampino calls, its tests passing unchanged: `cache.rs`'s writing put
   in one function for `cache::Writer`, and `topology.rs`'s remap rebuilt for
@@ -123,17 +63,7 @@ History is in git.
   `tile` and `outside` (1.4.0) and `analysis::label` no longer refusing leaves spread far
   apart (1.3.0). Bearing on later work, not used yet: `Remap::between` and
   `Topology::union` (1.3.0), for the review's check of `layers.rs`. The rest is behind
-  the `archive` and `vdb` features stampino leaves off (1.3.1's fix among it), or in
-  colino and mestolo. The repository is public. What its releases
-  since v0.7.0 changed for stampino (its CHANGELOG), adapted to by `hermite.rs`,
-  `error.rs` and six tests, the values the same bits (ADR-0016, ADR-0020):
-  - v0.8.1 fixes a topology edit removing a leaf and merging its region into an upper
-    tile; stampino removes leaves (`layers.rs`), its values unchanged.
-  - v0.8.2 changes a slice image where a tile's voxel meets a leaf's (`slice::render`);
-    the golden images keep their pixels.
-  - v0.9.0 and v1.0.0: the frozen layout and the cache file at version 2, Hermite data at
-    version 3, its crossings sparse, and the SDF convention at version 2, keys under
-    `brodo.`; nothing earlier is read (its CHANGELOG 1.0.0).
+  the `archive` and `vdb` features stampino leaves off, or in colino and mestolo.
   Its `piatto` is held: not built until a user asks for a viewer or grids too large for VTK
   and `.vdb` must be looked at (its ROADMAP B-021, ADR-0018).
 - **Unresolved problems**:
@@ -155,15 +85,21 @@ History is in git.
     stampino checks it, and how, is the human's to decide.
   - `thin_walls` compares a medial voxel's depth, short of the wall's half thickness by
     the voxel's distance from the medial surface: a wall thicker than the minimum by less
-    than twice that may be reported, as M1's trailing edge at 1 mm, 0.28 off
-    (`spikes/thin-walls`, ADR-0025). How far the distance reaches, and whether the check
-    allows for it, is the human's to decide.
+    than twice that may be reported (`spikes/thin-walls`, ADR-0025): M1's impeller at
+    1 mm, its blades 0.6 at their leading edges and 1.0 at their trailing edges by design,
+    reports 24 voxels at 0.6 and 59 at 1.0, from radius 11.77 to 38.27, leading edge to
+    trailing (2026-12-04, at `227a905`), 7 and 56 before the depth was the QEF mesh's
+    (2026-10-26). How far the distance reaches, and whether the check allows for it, is the
+    human's to decide.
   - The golden images were made on aarch64-apple-darwin; std's sine and cosine may round
     otherwise on x86_64-unknown-linux-gnu and change a pixel there (ADR-0017).
   - arris refuses to fuse solids crossing one another, 56 of M1's blades or two scrolls
     (`OpError::Internal`, a degenerate section), which are then written apart (ADR-0030).
-  - A shell's wall thinner than the voxel may vanish: the gyroid hollowed to 0.1 at a voxel
-    of 0.5 has no crossing, and nothing says so (2026-11-23, Q26).
+  - A shell's wall thinner than about half the voxel is lost, and nothing says so: Q26's
+    gyroid sheet at a voxel of 0.5 has 5870 crossings alone, 5074 hollowed to 0.1 or 0.2,
+    9640 to 0.25 and 8008 to 0.4 (`spikes/q26-sheet-shell-normal` at `227a905`, the sheet
+    alone and 0.25 by a copy of it given those cases, 2026-12-04); at 0.1 it had none before a shell's surface was taken by Hermite data and
+    a QEF (2026-11-23). What the 5074 crossings bound is unmeasured.
   - Shells nested k deep cost about k²/2 levels' searches, each point of a level's operand
     walking every shell below it: a box of 100 hollowed to 2 at h = 1 took 0.63 s for 1 and
     145.93 s for 16 in the dev profile (`spikes/q36-nested-shells`, 2026-12-03). Accepted
@@ -183,10 +119,11 @@ History is in git.
   - A sample within rounding of a face and not on it, or within 3.863e-10 of a torus whose
     curve's nearest point is searched, has its sign taken by f64, which a test leaves
     unjudged (ADR-0044 item 6): M3's bracket has 25 such SDF samples and 17072 of Hermite
-    data's in Q29b's bed at `HEAD` (2026-11-28). `tests/ties.rs` holds neither `m3` nor
+    data's in Q29b's bed at `f5e38cd` (2026-11-28), unmeasured since Hermite data's paths
+    changed (Q30, M9), Q29b needing a patched copy. `tests/ties.rs` holds neither `m3` nor
     `row`, whose step 0.3 is no dyadic rational, their references needing exact arithmetic.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
@@ -256,8 +193,7 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
 
 ### M3 to M9 — A general kernel's basics, set by the owner (2026-11-08, 2026-11-22)
 
-M3 to M4b in order (2026-11-08), then M5, M9, M7, M6 and M8 (2026-11-22); each unit planned and approved on its own (PLANNING.md §5), each milestone
-worked in a session of its own. Scaling is uniform only. Blends, shells and lattices are
+Those closed below by number, those open in §1's order of work. Scaling is uniform only. Blends, shells and lattices are
 SDF only (ARCHITECTURE.md §4.3) until a spike shows arris builds their B-rep. Every
 milestone ends as M0 to M2 did: its retrospective and refactoring (PLANNING.md §7), the
 input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with no finding
@@ -324,50 +260,6 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
 - [x] **Accepted when** shapes whose faces are known give each named face's area within a
       bound measured first, and a STEP read back names its faces as the mesh does
 
-### M5 — Measurements for making
-
-Each process's rules and thresholds stay the user's (ADR-0011, amended). Mass properties
-come first, for strength and output estimates, which stay the user's (the owner,
-2026-11-22). In two halves (the owner, 2026-11-29): the first, a solid's own measurements,
-ahead of Q30f, since they take its sign and zero set alone; the second, those of an
-offset's, an opening's, a closing's and a shell's results, after Q30's redesign, which
-those take. Which half each of the slope, the view, the voids and the thickness field joins
-is the first half's plan's to propose.
-
-**The first half**
-
-- [x] Spike: mass properties from the SDF, a closed mesh by the divergence theorem against
-      voxels' occupancy and a smoothed delta, each against analytic references (a cylinder,
-      a sphere, a torus, a hollow cylinder) at voxels of 1/12.5 to 1/100 of the size, its
-      order of convergence measured (`spikes/q22-mass`; M1 against arris,
-      `spikes/q22c-m1-reference`; ADR-0047)
-- [x] Volume, centroid and inertia tensor from the SDF by occupancy weighted by φ, for
-      every shape, the SDF-only ones among them, the density the user's, each with an
-      estimate of its error: within the error the resolution states, its constants
-      measured, the estimate at least the error on every reference; shapes without thin
-      walls within 0.5 % for volume and mass, 0.5 % of the size for the centroid and 1 % for
-      inertia at a voxel of 1/50 of the largest dimension (ADR-0047)
-- [x] Spike: surface area, by the weighted volume's derivative along φ's threshold, one-sided
-      and two-sided, and by arris where a B-rep exists, against Q22's references, within 1 %
-      at 1/50 or its order and constant stated (`spikes/q22b-area`, ADR-0047)
-- [x] Surface area from the SDF, by what Q22b chooses (`surface_area(&sdf)`, `qef::dc_mesh`,
-      ADR-0047)
-- [x] The same from the B-rep by arris's `mass_properties`, where a shape has one, set
-      against the SDF's within those bounds (`Brep::mass_properties`, `Brep::surface_area`,
-      ADR-0047)
-- [ ] The slope of faces against a given direction (a draft angle, an overhang)
-- [ ] Whether a region is seen from a given direction (parting, cores; answers Q14)
-- [x] Closed voids, by brodo's `analysis::label` (`closed_voids(&sdf)`, ADR-0048)
-- [x] A field of wall thickness, without `thin_walls`'s limit of twice the band
-      (`thickness_field`, `ThicknessField`, ADR-0025, ADR-0045)
-- [ ] **Accepted when** M1's parts are measured by each, against references worked out
-      apart from the code
-
-**The second half**
-
-- [x] The measurements of an offset's, an opening's, a closing's and a shell's results,
-      within the first half's bounds, after Q30's redesign (`tests/m5_{offset,opening,closing,shell}.rs`)
-
 ### M7 — Dual Contouring with a QEF
 
 - [x] Spike: the mesh's manifoldness and self-intersection against `surface_nets`
@@ -417,6 +309,50 @@ After M7 (reordered by the owner, 2026-11-30); plan approved by the owner (2026-
 - [ ] **Accepted when** a sensitivity matches a finite difference of the SDF within a bound
       measured first
 
+### M5 — Measurements for making
+
+Each process's rules and thresholds stay the user's (ADR-0011, amended). Mass properties
+come first, for strength and output estimates, which stay the user's (the owner,
+2026-11-22). In two halves (the owner, 2026-11-29): the first, a solid's own measurements,
+ahead of Q30f, since they take its sign and zero set alone; the second, those of an
+offset's, an opening's, a closing's and a shell's results, after Q30's redesign, which
+those take. The slope and the view are left to the process measurements (§1, the owner,
+2026-11-30).
+
+**The first half**
+
+- [x] Spike: mass properties from the SDF, a closed mesh by the divergence theorem against
+      voxels' occupancy and a smoothed delta, each against analytic references (a cylinder,
+      a sphere, a torus, a hollow cylinder) at voxels of 1/12.5 to 1/100 of the size, its
+      order of convergence measured (`spikes/q22-mass`; M1 against arris,
+      `spikes/q22c-m1-reference`; ADR-0047)
+- [x] Volume, centroid and inertia tensor from the SDF by occupancy weighted by φ, for
+      every shape, the SDF-only ones among them, the density the user's, each with an
+      estimate of its error: within the error the resolution states, its constants
+      measured, the estimate at least the error on every reference; shapes without thin
+      walls within 0.5 % for volume and mass, 0.5 % of the size for the centroid and 1 % for
+      inertia at a voxel of 1/50 of the largest dimension (ADR-0047)
+- [x] Spike: surface area, by the weighted volume's derivative along φ's threshold, one-sided
+      and two-sided, and by arris where a B-rep exists, against Q22's references, within 1 %
+      at 1/50 or its order and constant stated (`spikes/q22b-area`, ADR-0047)
+- [x] Surface area from the SDF, by what Q22b chooses (`surface_area(&sdf)`, `qef::dc_mesh`,
+      ADR-0047)
+- [x] The same from the B-rep by arris's `mass_properties`, where a shape has one, set
+      against the SDF's within those bounds (`Brep::mass_properties`, `Brep::surface_area`,
+      ADR-0047)
+- [ ] The slope of faces against a given direction (a draft angle, an overhang)
+- [ ] Whether a region is seen from a given direction (parting, cores; answers Q14)
+- [x] Closed voids, by brodo's `analysis::label` (`closed_voids(&sdf)`, ADR-0048)
+- [x] A field of wall thickness, without `thin_walls`'s limit of twice the band
+      (`thickness_field`, `ThicknessField`, ADR-0025, ADR-0045)
+- [ ] **Accepted when** M1's parts are measured by each, against references worked out
+      apart from the code
+
+**The second half**
+
+- [x] The measurements of an offset's, an opening's, a closing's and a shell's results,
+      within the first half's bounds, after Q30's redesign (`tests/m5_{offset,opening,closing,shell}.rs`)
+
 ### M6 — Lattices
 
 - [ ] Spike: the cost of evaluating many struts (answers Q15)
@@ -447,6 +383,9 @@ Decisions of scope for the human, each recorded in an ADR when made.
   when it runs written within the machine's limit of one heavy computation at a time;
   and the public API's compatibility checked between versions (brodo's V9 and
   `semver.py`, cargo-semver-checks).
+- **Held** by the owner (2026-12-04): moving parts of `grid/` that brodo could hold (its
+  OpenVDB-tools-like operations) to brodo, and the criterion by which such a part counts
+  as finished; neither planned until the owner takes it up.
 
 ## 5. Releases
 
