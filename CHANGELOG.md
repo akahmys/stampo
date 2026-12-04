@@ -4,7 +4,7 @@ Each change that breaks a user of stampino, newest first, under the version that
 or under Unreleased until a version does (TESTING.md V2). The versions and the milestones
 they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
-## Unreleased
+## 0.8.0 (2026-12-04)
 
 A chamfer is new (ADR-0054): `Node::Chamfer` and `Joined::Chamfer`, with `Chamfer` in
 `stampino-param`. A `match` on `Node` or `Joined` without a wildcard arm must handle the new

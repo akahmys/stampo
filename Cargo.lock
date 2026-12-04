@@ -556,7 +556,7 @@ checksum = "3a219298ac11a56ea9a6d2120044824d6f01aeb034955e7af7bc16858527deea"
 
 [[package]]
 name = "stampino"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "brodo",
  "png",
@@ -567,7 +567,7 @@ dependencies = [
 
 [[package]]
 name = "stampino-brep"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "arris",
  "stampino",
@@ -577,7 +577,7 @@ dependencies = [
 
 [[package]]
 name = "stampino-param"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -651,7 +651,7 @@ dependencies = [
 
 [[package]]
 name = "xtask"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "stampino",
  "stampino-param",

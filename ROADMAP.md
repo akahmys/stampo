@@ -9,19 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M9's acceptance (2026-12-04), bounds set before measuring, in
-  `tests/acceptance_m9.rs` of `stampino` and `stampino-brep`: a ruled surface between a
-  `Curve3d::through` helix and itself moved up 2, thickened by 1, its field 7.45e-9 off (bound 1e-5); a circle of
-  radius 0.6 swept along a helix through 17 uneven points, its field f32-equal on 7,559
-  voxels, crossings' fractions 5.95e-8 and normals 6.3e-8 rad off (1e-6, 1e-5), its mesh
-  closed within 0.093 voxels (0.25), its B-rep passing arris's fast check, sides 2.99e-7
-  mm off (1e-4) and volume 2.31e-7 off Pappus's (1e-6); a loft of radius 1 to 2, crossings
-  1.78e-8 mm off (1e-4), mesh 0.043 voxels, its B-rep passing arris's full check, sides
-  1.08e-15 mm and volume 2.08e-7 off. The sweep's full check took 322 s, past a test
-  binary's 80 s of CPU; its volume stands for it (the owner, 2026-12-04). `Chamfer`'s
-  clause is `tests/chamfer.rs`'s (ADR-0054); the fuzz round is 186c277's, no reader
-  changed since. Six breaks found by the tests. Next: M9's version (0.8.0), its plan
-  approved first.
+- **Done**: version 0.8.0 (2026-12-04), closing M7, Dual Contouring with a QEF
+  (ADR-0049), and M9, curves in space, sweeps, lofts and chamfers (ADR-0050 to ADR-0054),
+  together (the owner, 2026-12-04): their retrospective over the code since v0.7.0, the
+  input boundary reviewed, a 900 s fuzz round with no finding and their acceptances, the
+  gate's version stage passed and tagged `v0.8.0`. CHANGELOG.md lists what breaks a user.
+  brodo's record holds. Next, by the owner's order of 2026-11-30 (below): Q17, a
+  blend's and a shell's B-rep, its plan approved first.
 - **Next**, set by the owner (2026-11-30, reordered by general shape-kernel priority):
   M5's core measurements first (B-rep mass properties and surface area, closed voids, wall
   thickness field, and M5's second half on `Offset`/`Opening`/`Closing`/`Shell`), then M7
@@ -91,7 +85,7 @@ History is in git.
   `layers.rs`'s sources grid matched by Morton order unneeded: they do, done (2026-11-24,
   ADR-0026).
   The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-12-04 again, its tags, remote `HEAD` and crates.io): 1.4.0 from
+- **brodo** (checked 2026-12-04 at 0.8.0, its tags, remote `HEAD` and crates.io): 1.4.0 from
   crates.io (published 2026-11-18, the latest, none yanked), `brodo = "1"`, Cargo.lock
   holding it, raised from 1.2.0 at the owner's word (2026-11-18); its tag v1.4.0, commit
   `f0a9c44`, the crate's `src` the tag's `crates/brodo/src` (`diff -r`). Its remote `HEAD`,
@@ -119,7 +113,9 @@ History is in git.
   benchmarked and sped up (issue 26), and colino's winding number (issue 27), none called
   by stampino (`git grep` over `crates/*/src`). A proposal bears on it (its ADR-0063, not
   decided): labelling, flood fill, the Euler characteristic and morphology moved to a crate
-  of their own in brodo 2.0, which would take `analysis::label` from `grid/voids.rs`.
+  of their own in brodo 2.0, which would take `analysis::label` from `grid/voids.rs`. Its
+  remote `HEAD` since, `4b7bec1` (2026-12-04), unreleased: its ROADMAP, audit scripts and
+  hooks, no file under `crates/` (`git diff --stat`).
   1.1.0 to 1.4.0 add without breaking, no format version changing (their CHANGELOG).
   Reached by what stampino calls, its tests passing unchanged: `cache.rs`'s writing put
   in one function for `cache::Writer`, and `topology.rs`'s remap rebuilt for
@@ -190,7 +186,7 @@ History is in git.
     data's in Q29b's bed at `HEAD` (2026-11-28). `tests/ties.rs` holds neither `m3` nor
     `row`, whose step 0.3 is no dyadic rational, their references needing exact arithmetic.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 1 (at most 5)
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 
@@ -465,3 +461,4 @@ Each version, per TESTING.md V2 and V3.
 | 0.5.0 | 2026-11-19 | M4 |
 | 0.6.0 | 2026-11-19 | M4a |
 | 0.7.0 | 2026-11-21 | M4b |
+| 0.8.0 | 2026-12-04 | M7, M9 |
