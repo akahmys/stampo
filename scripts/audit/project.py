@@ -92,6 +92,7 @@ OPENCASCADE_TESTS = [
 ]
 OPENCASCADE_VERSION_TESTS = [
     ("stampino-brep", "acceptance"),
+    ("stampino-brep", "acceptance_m2_parts"),
 ]
 
 # The versions the audit's tools run, checked by `tools.py` (ADR-0003): cargo-fuzz at the

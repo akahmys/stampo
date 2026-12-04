@@ -1,8 +1,8 @@
-//! M2's acceptance (ROADMAP.md): M1's impeller and volute, their graphs as M1's acceptance
-//! checks them in (`crates/stampino/tests/golden/m1_<template>.json`), each written as STEP
-//! and read back through OpenCASCADE's DRAWEXE, run (ADR-0030). Ignored without DRAWEXE on
-//! the PATH. M3's, its bracket's B-rep and STEP, the same way. M4's, its housing's STEP
-//! refused.
+//! M2's acceptance (ROADMAP.md): M1's impeller fused, its graph as M1's acceptance checks it
+//! in (`crates/stampino/tests/golden/m1_radial_impeller.json`), written as STEP and read back
+//! through OpenCASCADE's DRAWEXE, run (ADR-0030); its parts apart are in
+//! `acceptance_m2_parts.rs`. Ignored without DRAWEXE on the PATH. M3's, its bracket's B-rep
+//! and STEP, the same way. M4's, its housing's STEP refused.
 
 use std::path::Path;
 
@@ -28,34 +28,6 @@ fn volume(mesh: &Triangulation) -> f64 {
         })
         .sum::<f64>()
         / 6.0
-}
-
-/// Each part read back from its STEP closed, its faces as many as written and named as
-/// written, every face with its triangles, and its volume within 0.5 % of arris's, the
-/// triangles at 0.01 mm inscribed in the faces.
-#[test]
-#[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
-fn m1_s_parts_are_written_as_step_and_read_back_through_opencascade() {
-    for part in ["radial_impeller", "volute"] {
-        let golden =
-            format!("{}/../stampino/tests/golden/m1_{part}.json", env!("CARGO_MANIFEST_DIR"));
-        let (graph, root) = stampino_param::read(&std::fs::read(golden).unwrap()).unwrap();
-        let b = brep(&graph, root).unwrap();
-        let path = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("m2-{part}.stp"));
-        std::fs::write(&path, b.step().unwrap()).unwrap();
-        let mesh = read(&path, Unit::Millimetre, 0.01).unwrap();
-        assert_eq!(mesh.face_count(), b.face_names().len(), "{part}");
-        assert_eq!(mesh.names(), &Names::Named(b.face_names().to_vec()), "{part}");
-        let faces: std::collections::BTreeSet<u32> = mesh.faces().iter().copied().collect();
-        assert_eq!(faces.len(), b.face_names().len(), "{part}: a face with no triangle");
-        let exact: f64 = b
-            .bodies()
-            .iter()
-            .map(|body| mass_properties(b.model(), *body, &Control::NONE).unwrap().volume)
-            .sum();
-        let found = volume(&mesh);
-        assert!((found - exact).abs() < 0.005 * exact, "{part}: volume {found}, arris's {exact}");
-    }
 }
 
 /// The Tcl that fuses the solids of the STEP file `file`, two at least, in OpenCASCADE, one

@@ -815,16 +815,18 @@ def tests_cases() -> list:
             failures.append(f"tests: {cpu} s against its own limit gave {len(found)} failures")
     # The binaries needing DRAWEXE: which run again, under which limit, and what is said.
     built = [(f"{t} (test)", t, "d", ("stampino-brep", t))
-             for t in ["acceptance", "acceptance_m4b", "names", "occt", "read", "write"]]
+             for t in ["acceptance", "acceptance_m2_parts", "acceptance_m4b", "names", "occt",
+                       "read", "write"]]
     for version, present, runs, fails in [(False, True, 4, False), (False, False, 0, False),
-                                          (True, True, 5, False), (True, False, 0, True)]:
+                                          (True, True, 6, False), (True, False, 0, True)]:
         again, said = tests.opencascade(built, version, present)
         labels = [b[0] for b, _ in again]
         if len(again) != runs or said.startswith("FAIL") != fails or "write (test)" in labels:
             failures.append(f"tests: DRAWEXE runs at version {version}, present {present}: "
                             f"{labels}, {said!r}")
         limits = {b[3][1]: limit for b, limit in again}
-        if version and present and limits.get("acceptance") != tests.OPENCASCADE_CPU_LIMIT:
+        if version and present and any(limits.get(t) != tests.OPENCASCADE_CPU_LIMIT
+                                       for t in ["acceptance", "acceptance_m2_parts"]):
             failures.append(f"tests: acceptance's limit at the version stage {limits}")
     again, said = tests.opencascade(built[1:], True, True)
     if again or not said.startswith("FAIL"):

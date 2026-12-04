@@ -58,7 +58,13 @@ a change to `UNTRUSTED_INPUT` was measured on one check of the two it moves (202
   faces (2026-11-01), across three versions, and two tests wrote one file, read by each
   other in parallel (2026-11-21). M4b's acceptance of names, 45.3 s of CPU, is a binary
   of its own at the push stage: in M2's it brought that one to 254.8 s, too near its 300
-  (2026-11-21).
+  (2026-11-21). M2's parts, the impeller and the volute apart, are a binary of their own
+  at the version stage, 252.2 s of CPU, the rest of M2's acceptance 93.3 s (`timed.py`,
+  load 1.77 1.70 1.67 at the start, 2026-12-04): together they took 365.8 s, past the
+  300, once the blades' faces were fitted through 29 points across (4376fd0), arris's
+  volume of the impeller taking 197 s of it; the check was kept whole rather than its
+  reference taken from OpenCASCADE's own volume of the file it reads, which a STEP written
+  wrong moves alike (the owner, 2026-12-04).
 
 **Times** (TESTING.md T13): a time quoted is taken by `timed.py`, on a machine whose load
 averages over 1 and 5 minutes are under 2.5 and 4.0 at the start, quoted with the loads at
