@@ -1,7 +1,7 @@
 # ADR-0035: A smooth join is the rolling ball, and its B-rep is left open
 
 - **Status**: Accepted
-- **Date**: 2026-11-09, rewritten 2026-11-30 and 2026-12-02
+- **Date**: 2026-11-09, rewritten 2026-11-30, 2026-12-02 and 2026-12-05
 
 ## Context
 
@@ -65,8 +65,34 @@ in place:
    chains of four blends or chamfers of cubes whose faces lie on the lattice refused with
    `NoNormal`, the differences at a crossing in a face's plane straddling the face
    (`xtask boundary b2 4`, `c2 4`; ADR-0043).
-4. **No B-rep yet**: `Node::Blend` is `SdfOnly` (ADR-0013); its B-rep and edge naming remain
-   Q17.
+4. **No B-rep**: `Node::Blend`, `Node::Chamfer` (ADR-0054) and `Node::Shell` (ADR-0036) are
+   `SdfOnly` (ADR-0013), by the rule approved with Q17's spike's plan (2026-12-05): a kind
+   has a B-rep when arris builds every fixture of it, valid at `Level::Full` and to
+   OpenCASCADE, each point on it within 1e-4 of the SDF's zero set (or ten times the
+   SDF's own error) and its volume within ADR-0047's estimate. The spike
+   (`spikes/q17-blend-shell/REPORT.md`, at `726994f`, arris 0.9.1 and 0.13.0 alike) found
+   each kind failing so:
+   - **Where it agrees**: arris's fillet and bevel of a seam at right angles between
+     planes and cylinders, convex or concave, lay on the SDF's to `1.110e-15`, and its
+     shell of a box and of a cylinder on the SDF's within the SDF's own error.
+   - **Corners**: where seams meet an operand's edge arris mitres the fillets and the SDF
+     rolls the ball around the edge, up to `9.314e-2` apart at `r = 1.037` (a bevel,
+     `1.892e-1`).
+   - **Angles**: the round join is the rolling ball, and the bevel the plane at `c` from
+     each face, only where the operands' normals are 90° apart; at 60° and 120° arris's
+     fillets lay `1.656e-1` and `2.159e-1` off the SDF's along their whole length, and
+     arris refused the four seams together (`Blend(VertexBlend)`).
+   - **NURBS**: a hub's cylinder's seams with a blade were refused, together and each
+     alone, as between two NURBS surfaces; a sphere's shell as `Offset(NoExactOffset)`.
+   - **Concave edges**: arris's shell joins its inner wall sharp behind a concave edge
+     where the SDF's is rounded, `2.953e-1` apart at a thickness of `0.713`.
+
+   A graph names a seam by its two faces' names: the edges between two operands' faces,
+   by the names the product gives them, were the seams the operands' fields find on every
+   fixture; the SDF names the new faces `blend#N:fillet`, `chamfer#N:bevel` and
+   `shell#N:inner`. A B-rep for these kinds would need the SDF's joins and arris's to meet
+   at corners, at every angle and on NURBS faces; neither was changed, and no question is
+   open for it.
 
 ## Consequences
 

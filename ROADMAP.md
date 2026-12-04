@@ -9,24 +9,21 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: `grid/`'s one cycle undone (2026-12-04, the owner approving the plan):
-  `Nearest`, a mesh's nearest point, and the helpers it alone uses moved from `offset.rs`
-  to `grid/nearest.rs`, and `prune` to `layers.rs`, so that `qef.rs` takes nothing from
-  `offset.rs`; no cycle is left among `grid/`'s modules, and nothing checks for one.
-  `xtask bits compare` finds HEAD's and the moved code's records the same on eight
-  fixtures (offsets out and in, a closing, an opening, a gyroid's sheet and its shell, `s1
-  2`, M4's housing), each shown to reach `Nearest` by a break the comparison found. A
-  redistanced solid's tiles were judged by no test; `tests/redistance.rs` now holds each
-  inside at the band's depth, 2 of 2 breaks of `prune` failing it. Next: Q17, a blend's
-  and a shell's B-rep, its spike's plan approved first.
-- **Next**, in the owner's order (2026-11-30; item 5's place, 2026-12-04), each unit's
-  plan approved first:
-  1. Q17, a blend's and a shell's B-rep, its spike first (§3).
-  2. M8, shape sensitivities by dual numbers (§2).
-  3. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
+- **Done**: Q17's spike (2026-12-05, the owner approving the plan,
+  `spikes/q17-blend-shell`): arris, 0.9.1 and 0.13.0 alike, builds a blend's, a chamfer's
+  and a shell's B-rep agreeing with the SDF only at right-angled seams between planes and
+  cylinders and for shells of convex analytic solids; it mitres corners the SDF rounds,
+  follows the rolling ball at angles where the SDF's join does not, refuses NURBS seams
+  and shells, and joins a shell sharp behind a concave edge. By the rule set before
+  measuring the three stay SDF-only (ADR-0035 item 4); a seam is named by its two faces'
+  names. Q17 is closed. Next: the retrospective, five units being done.
+- **Next**, in the owner's order (2026-11-30; item 4's place, 2026-12-04), each unit's
+  plan approved first, after the retrospective (PLANNING.md §7):
+  1. M8, shape sensitivities by dual numbers (§2).
+  2. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
      acceptance (§2).
-  4. M6, lattices (Q15, §2).
-  5. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
+  3. M6, lattices (Q15, §2).
+  4. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
      R2 and R8a done); then the code read crate by crate, by a subagent given the code
      alone as well as by the session, each finding a test failing before its fix; then the
@@ -120,7 +117,7 @@ History is in git.
     changed (Q30, M9), Q29b needing a patched copy. `tests/ties.rs` holds neither `m3` nor
     `row`, whose step 0.3 is no dyadic rational, their references needing exact arithmetic.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 
@@ -366,7 +363,6 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | :--- | :--- | :--- | :--- |
 | Q14 | How is a region seen from a direction found on a sparse grid, and at what cost? | a sweep along the direction over the topology | a spike before M5's visibility |
 | Q15 | What does a lattice of many struts cost to evaluate, and how are they binned? | struts binned by leaf-sized cells | a spike before M6 |
-| Q17 | How is a smooth join's and a shell's B-rep made: a union's seam filleted by arris, which refuses NURBS pairs and some corners; a B-rep shell agreeing with the SDF's where the solid has a concave edge; and how a graph names an edge? | none yet (ADR-0035) | a spike before their B-rep is planned |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 

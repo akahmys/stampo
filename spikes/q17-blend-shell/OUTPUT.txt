@@ -1,0 +1,1262 @@
+## run.sh 726994f 2026-12-05
+patching file 'crates/stampino/src/named.rs'
+patching file 'crates/stampino/src/lib.rs'
+patching file 'crates/stampino/src/named.rs'
+patching file 'crates/stampino/src/lib.rs'
+patching file Cargo.toml
+patching file Cargo.lock
+patching file 'spikes/q17-blend-shell/Cargo.toml'
+patching file 'spikes/q17-blend-shell/Cargo.lock'
+DRAWEXE Open CASCADE Technology 7.9.3
+## arris 0.9.1
+chord 1e-5 mm, spacing 0.05 mm, h 0.1 and 0.05 mm, band 8, bound max(1e-4, 10 x reference), limit 600 s
+
+### B1: a box on a plate: four concave seams at right angles, meeting the box's edges
+hard B-rep: 11 faces, 24 edges, built and fused in 0.004 s
+reference: the hard B-rep's 138840 points, most |phi_hard| 3.553e-15 at [-6.1591000000000005, 8.294, 0.012599999999999945]
+seams by field: both operands' |phi| under 1.000e-7 at the edge's middle
+seam 0: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 1: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 2: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 3: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+faces' names, e.g. ["moved by #1/extrusion#0:bottom", "moved by #1/extrusion#0:side 0", "moved by #1/extrusion#0:side 1"]; 0 sides of edges named by neither operand
+seams: 4 by name, 4 by field, the same: true
+arris: made in 0.001 s, 15 faces
+check Full: valid (0 violations)
+arris's new faces: 4
+  field at 164102 points in 0.207 s; |phi(h) - phi(h/2)| at most 0.000e0 where both lie within 0.4 (0 points beyond)
+  reference error 3.553e-15, bound 1.000e-4
+  arris's new faces: 35098 points, most |phi| 9.314e-2 at [-3.1754467587684063, 3.215444122136998, 3.32585499635622], 11552 past the bound
+    farther than 2.074 from a seam's end: 7700 points, most |phi| 8.882e-16 at [3.601142583618195, 0.22809229268143877, 3.9204292550675923], 0 past
+  the others: 129004 points, most |phi| 3.553e-15 at [-6.1591000000000005, 8.294, 0.012599999999999945], 0 past the bound
+    farther than 2.074 from a seam's end: 120099 points, most |phi| 3.553e-15 at [-6.1591000000000005, 8.294, 0.012599999999999945], 0 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    blend#5:fillet: 32749, 9.314e-2, 9342
+    moved by #1/extrusion#0:top: 2323, 4.524e-2, 2210
+    moved by #3/extrusion#2:side 0: 9, 4.441e-16, 0
+    moved by #3/extrusion#2:side 1: 6, 6.661e-16, 0
+    moved by #3/extrusion#2:side 2: 6, 4.441e-16, 0
+    moved by #3/extrusion#2:side 3: 5, 2.220e-16, 0
+volume: arris 1185.708339, SDF 1185.724660 +- 2.121637 (ADR-0047's estimate), apart 0.016320
+OpenCASCADE: RESULT valid 1 faces 15 solids 1 free 0 volume 1185.71
+RESULT B1 made valid=true occt=true bound=1.000e-4 past=11552 volume_within=true agrees=false
+        0.91 real         2.80 user         0.08 sys
+           283049984  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               21528  page reclaims
+                  37  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   2  voluntary context switches
+                3140  involuntary context switches
+         48503604983  instructions retired
+          9640651711  cycles elapsed
+           278774384  peak memory footprint
+timed: load at the start 2.44 3.53 3.23, at the end 2.44 3.53 3.23
+chord 1e-5 mm, spacing 0.05 mm, h 0.1 and 0.05 mm, band 8, bound max(1e-4, 10 x reference), limit 600 s
+
+### B2: a cylinder on a plate: a circular seam, plane to cylinder
+hard B-rep: 8 faces, 15 edges, built and fused in 0.004 s
+reference: the hard B-rep's 197689 points, most |phi_hard| 9.984e-6 at [-2.1355365440310243, -1.1672022957159378, 3.1296]
+seams by field: both operands' |phi| under 9.984e-5 at the edge's middle
+seam 0: normals 90.000 degrees apart, faces ["Plane", "Cylinder"]
+faces' names, e.g. ["moved by #1/extrusion#0:bottom", "moved by #1/extrusion#0:side 0", "moved by #1/extrusion#0:side 1"]; 0 sides of edges named by neither operand
+seams: 1 by name, 1 by field, the same: true
+arris: made in 0.001 s, 9 faces
+check Full: valid (0 violations)
+arris's new faces: 1
+  field at 1309564 points in 0.419 s; |phi(h) - phi(h/2)| at most 0.000e0 where both lie within 0.4 (0 points beyond)
+  reference error 9.984e-6, bound 1.000e-4
+  arris's new faces: 1100044 points, most |phi| 1.110e-15 at [2.1776620004903537, -2.4998553224542275, 3.6186519610308103], 0 past the bound
+    farther than 2.074 from a seam's end: 1100044 points, most |phi| 1.110e-15 at [2.1776620004903537, -2.4998553224542275, 3.6186519610308103], 0 past
+  the others: 209520 points, most |phi| 7.392e-12 at [-3.279815915458738, -0.8893658855755783, 3.1296], 0 past the bound
+    farther than 2.074 from a seam's end: 209520 points, most |phi| 7.392e-12 at [-3.279815915458738, -0.8893658855755783, 3.1296], 0 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    blend#5:fillet: 1100044, 1.110e-15, 0
+volume: arris 1174.084038, SDF 1174.197331 +- 2.074749 (ADR-0047's estimate), apart 0.113293
+OpenCASCADE: RESULT valid 1 faces 9 solids 1 free 0 volume 1174.08
+RESULT B2 made valid=true occt=true bound=1.000e-4 past=0 volume_within=true agrees=true
+        7.55 real         9.14 user         0.08 sys
+           554024960  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               43589  page reclaims
+                  36  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                2162  involuntary context switches
+        269990568024  instructions retired
+         38605945962  cycles elapsed
+           550044560  peak memory footprint
+timed: load at the start 2.44 3.53 3.23, at the end 2.30 3.46 3.21
+chord 1e-5 mm, spacing 0.05 mm, h 0.1 and 0.05 mm, band 8, bound max(1e-4, 10 x reference), limit 600 s
+
+### B3: a hole through a plate: two convex circular seams of a difference
+hard B-rep: 7 faces, 15 edges, built and fused in 0.005 s
+reference: the hard B-rep's 229680 points, most |phi_hard| 9.984e-6 at [2.2963147975454596, 1.4447329088072132, 0.0126]
+seams by field: both operands' |phi| under 9.984e-5 at the edge's middle
+seam 0: normals 90.000 degrees apart, faces ["Plane", "Cylinder"]
+seam 1: normals 90.000 degrees apart, faces ["Plane", "Cylinder"]
+faces' names, e.g. ["extrusion#0:bottom", "extrusion#0:side 0", "extrusion#0:side 1"]; 0 sides of edges named by neither operand
+seams: 2 by name, 2 by field, the same: true
+arris: made in 0.002 s, 9 faces
+check Full: valid (0 violations)
+arris's new faces: 2
+  field at 1787022 points in 0.358 s; |phi(h) - phi(h/2)| at most 0.000e0 where both lie within 0.4 (0 points beyond)
+  reference error 9.984e-6, bound 1.000e-4
+  arris's new faces: 1538160 points, most |phi| 8.882e-16 at [2.914599573294091, 0.0030954996789760957, 2.9710447616977733], 0 past the bound
+    farther than 1.226 from a seam's end: 1538160 points, most |phi| 8.882e-16 at [2.914599573294091, 0.0030954996789760957, 2.9710447616977733], 0 past
+  the others: 248862 points, most |phi| 1.453e-11 at [0.605940923892596, 3.2703338546832685, 0.0126], 0 past the bound
+    farther than 1.226 from a seam's end: 248862 points, most |phi| 1.453e-11 at [0.605940923892596, 3.2703338546832685, 0.0126], 0 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    blend#3:fillet: 1538160, 8.882e-16, 0
+volume: arris 984.150627, SDF 984.283888 +- 2.651571 (ADR-0047's estimate), apart 0.133261
+OpenCASCADE: RESULT valid 1 faces 9 solids 1 free 0 volume 984.151
+RESULT B3 made valid=true occt=true bound=1.000e-4 past=0 volume_within=true agrees=true
+        9.34 real        10.38 user         0.08 sys
+           604848128  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               50878  page reclaims
+                  36  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                2275  involuntary context switches
+        319458490590  instructions retired
+         44442807945  cycles elapsed
+           600851368  peak memory footprint
+timed: load at the start 2.30 3.46 3.21, at the end 2.10 3.38 3.18
+chord 1e-5 mm, spacing 0.05 mm, h 0.1 and 0.05 mm, band 8, bound max(1e-4, 10 x reference), limit 600 s
+
+### B4: an L wall on a plate: seams meeting a concave edge of the wall's own
+hard B-rep: 13 faces, 30 edges, built and fused in 0.001 s
+reference: the hard B-rep's 166008 points, most |phi_hard| 3.553e-15 at [-6.1591000000000005, 8.294, 0.012599999999999945]
+seams by field: both operands' |phi| under 1.000e-7 at the edge's middle
+seam 0: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 1: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 2: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 3: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 4: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 5: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+faces' names, e.g. ["moved by #1/extrusion#0:bottom", "moved by #1/extrusion#0:side 0", "moved by #1/extrusion#0:side 1"]; 0 sides of edges named by neither operand
+seams: 6 by name, 6 by field, the same: true
+arris: made in 0.001 s, 19 faces
+check Full: valid (0 violations)
+arris's new faces: 6
+  field at 208510 points in 0.194 s; |phi(h) - phi(h/2)| at most 0.000e0 where both lie within 0.4 (0 points beyond)
+  reference error 3.553e-15, bound 1.000e-4
+  arris's new faces: 42517 points, most |phi| 6.620e-2 at [5.261538507311556, -1.546457846144227, 3.269096878395553], 11617 past the bound
+    farther than 1.474 from a seam's end: 19922 points, most |phi| 8.882e-16 at [1.6139999999999999, -4.256, 3.8666], 0 past
+  the others: 165993 points, most |phi| 3.553e-15 at [-6.1591000000000005, 8.294, 0.012599999999999945], 0 past the bound
+    farther than 1.474 from a seam's end: 159758 points, most |phi| 3.553e-15 at [-6.1591000000000005, 8.294, 0.012599999999999945], 0 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    blend#5:fillet: 40082, 6.620e-2, 9365
+    moved by #1/extrusion#0:top: 2396, 3.220e-2, 2252
+    moved by #3/extrusion#2:side 0: 7, 8.882e-16, 0
+    moved by #3/extrusion#2:side 1: 9, 8.882e-16, 0
+    moved by #3/extrusion#2:side 2: 6, 8.882e-16, 0
+    moved by #3/extrusion#2:side 3: 8, 0.000e0, 0
+    moved by #3/extrusion#2:side 4: 5, 2.220e-16, 0
+    moved by #3/extrusion#2:side 5: 4, 8.882e-16, 0
+volume: arris 1278.691175, SDF 1278.744735 +- 2.696247 (ADR-0047's estimate), apart 0.053561
+OpenCASCADE: RESULT valid 1 faces 19 solids 1 free 0 volume 1278.69
+RESULT B4 made valid=true occt=true bound=1.000e-4 past=11617 volume_within=true agrees=false
+        0.63 real         3.15 user         0.07 sys
+           215154688  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               17587  page reclaims
+                  37  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   2  voluntary context switches
+                3194  involuntary context switches
+         54291912565  instructions retired
+         11020397355  cycles elapsed
+           210846272  peak memory footprint
+timed: load at the start 2.10 3.38 3.18, at the end 2.10 3.38 3.18
+chord 1e-5 mm, spacing 0.05 mm, h 0.1 and 0.05 mm, band 8, bound max(1e-4, 10 x reference), limit 600 s
+
+### B5: a hub and a blade: seams between NURBS faces and the hub's cylinder
+hard B-rep: 29 faces, 60 edges, built and fused in 2.190 s
+reference: the hard B-rep's 2115547 points, most |phi_hard| 6.621e-6 at [3.356801617183805, 5.549190697700513, -0.026798339851458356]
+seams by field: both operands' |phi| under 6.621e-5 at the edge's middle
+seam 0: normals 124.278 degrees apart, faces ["Cylinder", "Nurbs"]
+seam 1: normals 122.372 degrees apart, faces ["Cylinder", "Nurbs"]
+seam 2: normals 107.316 degrees apart, faces ["Cylinder", "Nurbs"]
+seam 3: normals 81.781 degrees apart, faces ["Cylinder", "Nurbs"]
+seam 4: normals 59.090 degrees apart, faces ["Cylinder", "Nurbs"]
+seam 5: normals 55.313 degrees apart, faces ["Cylinder", "Nurbs"]
+seam 6: normals 59.090 degrees apart, faces ["Cylinder", "Nurbs"]
+seam 7: normals 81.781 degrees apart, faces ["Cylinder", "Nurbs"]
+seam 8: normals 107.316 degrees apart, faces ["Cylinder", "Nurbs"]
+seam 9: normals 122.372 degrees apart, faces ["Cylinder", "Nurbs"]
+faces' names, e.g. ["cylinder#0:bottom", "cylinder#0:top", "thickening#10:side +"]; 0 sides of edges named by neither operand
+seams: 10 by name, 10 by field, the same: true
+arris: refused in 44.191 s: Degenerate { entities: [_, _, _], reason: Blend(VertexBlend) }
+ seam 0 alone: refused: Unsupported { a: (Surface(Nurbs), _), b: (Surface(Nurbs), _) }
+ seam 1 alone: refused: Unsupported { a: (Surface(Nurbs), _), b: (Surface(Nurbs), _) }
+ seam 2 alone: refused: Unsupported { a: (Surface(Nurbs), _), b: (Surface(Nurbs), _) }
+ seam 3 alone: refused: Unsupported { a: (Surface(Nurbs), _), b: (Surface(Nurbs), _) }
+ seam 4 alone: refused: Unsupported { a: (Surface(Nurbs), _), b: (Surface(Nurbs), _) }
+ seam 5 alone: refused: Unsupported { a: (Surface(Nurbs), _), b: (Surface(Nurbs), _) }
+ seam 6 alone: refused: Unsupported { a: (Surface(Nurbs), _), b: (Surface(Nurbs), _) }
+ seam 7 alone: refused: Unsupported { a: (Surface(Nurbs), _), b: (Surface(Nurbs), _) }
+ seam 8 alone: refused: Unsupported { a: (Surface(Nurbs), _), b: (Surface(Nurbs), _) }
+ seam 9 alone: refused: Unsupported { a: (Surface(Nurbs), _), b: (Surface(Nurbs), _) }
+  each seam alone: 0 of 10 made, the slowest 6.506 s
+  refused 10: Unsupported { a: (Surface(Nurbs), _), b: (Surface(Nurbs), _) }
+RESULT B5 refused
+      137.60 real       235.51 user         0.38 sys
+           446971904  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               44841  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               34363  involuntary context switches
+       2934830661538  instructions retired
+        946566931160  cycles elapsed
+           442811280  peak memory footprint
+timed: load at the start 2.10 3.38 3.18, at the end 1.71 2.89 3.02
+chord 1e-5 mm, spacing 0.05 mm, h 0.1 and 0.05 mm, band 8, bound max(1e-4, 10 x reference), limit 600 s
+
+### B6: a leaning wall on a plate: seams at 60 and 120 degrees
+hard B-rep: 11 faces, 24 edges, built and fused in 0.001 s
+reference: the hard B-rep's 128328 points, most |phi_hard| 3.553e-15 at [-6.1591000000000005, 8.294, 0.012599999999999945]
+seams by field: both operands' |phi| under 1.000e-7 at the edge's middle
+seam 0: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 1: normals 120.000 degrees apart, faces ["Plane", "Plane"]
+seam 2: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 3: normals 60.000 degrees apart, faces ["Plane", "Plane"]
+faces' names, e.g. ["moved by #1/extrusion#0:bottom", "moved by #1/extrusion#0:side 0", "moved by #1/extrusion#0:side 1"]; 0 sides of edges named by neither operand
+seams: 4 by name, 4 by field, the same: true
+arris: refused in 0.000 s: Degenerate { entities: [_, _, _], reason: Blend(VertexBlend) }
+ seam 0 alone: made, 12 faces
+  field at 137472 points in 0.165 s; |phi(h) - phi(h/2)| at most 0.000e0 where both lie within 0.4 (0 points beyond)
+  reference error 3.553e-15, bound 1.000e-4
+  arris's new faces: 3260 points, most |phi| 2.979e-11 at [2.238014718830602, 5.3170038024118496, 3.864232566662763], 0 past the bound
+    farther than 1.474 from a seam's end: 14 points, most |phi| 1.443e-15 at [0.4832477168561857, 5.317060837804867, 3.857130510936014], 0 past
+  the others: 134212 points, most |phi| 3.053e-1 at [1.1250875060881216, -4.9129999999999985, 3.1296], 10159 past the bound
+    farther than 1.474 from a seam's end: 125971 points, most |phi| 3.053e-1 at [-0.8121256086659763, 3.7509300000000008, 3.1296], 7189 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    blend#6:fillet: 3250, 2.979e-11, 0
+    moved by #1/extrusion#0:top: 5, 0.000e0, 0
+    moved by #4/moved by #3/extrusion#2:bottom: 4, 8.882e-16, 0
+    moved by #4/moved by #3/extrusion#2:side 1: 1, 1.332e-15, 0
+ seam 1 alone: made, 12 faces
+  field at 144739 points in 0.162 s; |phi(h) - phi(h/2)| at most 0.000e0 where both lie within 0.4 (0 points beyond)
+  reference error 3.553e-15, bound 1.000e-4
+  arris's new faces: 11312 points, most |phi| 2.159e-1 at [2.4521351139231555, 5.317000000000001, 3.4981], 11136 past the bound
+    farther than 1.474 from a seam's end: 8080 points, most |phi| 2.159e-1 at [2.452135113923155, 1.907000000000001, 3.4981], 7954 past
+  the others: 133427 points, most |phi| 3.053e-1 at [1.4253200199028933, -4.9129999999999985, 3.1296], 9125 past the bound
+    farther than 1.474 from a seam's end: 123059 points, most |phi| 3.053e-1 at [-0.8121256086659763, 2.657200000000001, 3.1295999999999995], 1747 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    blend#6:fillet: 5653, 2.159e-1, 5653
+    moved by #1/extrusion#0:top: 2827, 9.874e-2, 2739
+    moved by #4/moved by #3/extrusion#2:bottom: 1, 8.882e-16, 0
+    moved by #4/moved by #3/extrusion#2:side 1: 2831, 9.874e-2, 2744
+ seam 2 alone: made, 12 faces
+  field at 137493 points in 0.159 s; |phi(h) - phi(h/2)| at most 0.000e0 where both lie within 0.4 (0 points beyond)
+  reference error 3.553e-15, bound 1.000e-4
+  arris's new faces: 3260 points, most |phi| 2.978e-11 at [2.238014718830601, -4.913003802411848, 3.864232566662763], 0 past the bound
+    farther than 1.474 from a seam's end: 14 points, most |phi| 1.221e-15 at [0.4846144103715821, -4.9130342214712215, 3.859497797702626], 0 past
+  the others: 134233 points, most |phi| 3.053e-1 at [1.8138743913340232, -4.8823099999999995, 3.1296], 10164 past the bound
+    farther than 1.474 from a seam's end: 125968 points, most |phi| 3.053e-1 at [1.8138743913340234, -3.34693, 3.1296], 7193 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    blend#6:fillet: 3256, 2.978e-11, 0
+    moved by #4/moved by #3/extrusion#2:side 3: 2, 1.332e-15, 0
+    moved by #4/moved by #3/extrusion#2:top: 2, 8.882e-16, 0
+ seam 3 alone: made, 12 faces
+  field at 135863 points in 0.158 s; |phi(h) - phi(h/2)| at most 0.000e0 where both lie within 0.4 (0 points beyond)
+  reference error 3.553e-15, bound 1.000e-4
+  arris's new faces: 5656 points, most |phi| 1.656e-1 at [-0.8691327570587302, 5.317000000000001, 3.2283392774108686], 5656 past the bound
+    farther than 1.474 from a seam's end: 4040 points, most |phi| 1.656e-1 at [-0.8691327570587308, 0.20200000000000073, 3.2283392774108686], 4040 past
+  the others: 130207 points, most |phi| 3.053e-1 at [0.056946033168498, -4.9129999999999985, 3.1296], 8363 past the bound
+    farther than 1.474 from a seam's end: 121291 points, most |phi| 3.053e-1 at [1.8138743913340234, -2.6624000000000008, 3.1296], 2707 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    blend#6:fillet: 5656, 1.656e-1, 5656
+  each seam alone: 4 of 4 made, the slowest 0.000 s
+RESULT B6 refused
+        0.85 real         5.08 user         0.07 sys
+           199426048  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               13142  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                5133  involuntary context switches
+         94828841980  instructions retired
+         18268485163  cycles elapsed
+           195199552  peak memory footprint
+timed: load at the start 1.71 2.89 3.02, at the end 1.71 2.89 3.02
+chord 1e-5 mm, spacing 0.05 mm, h 0.1 and 0.05 mm, band 8, bound max(1e-4, 10 x reference), limit 600 s
+
+### C1: B1 chamfered
+hard B-rep: 11 faces, 24 edges, built and fused in 0.001 s
+reference: the hard B-rep's 138840 points, most |phi_hard| 3.553e-15 at [-6.1591000000000005, 8.294, 0.012599999999999945]
+seams by field: both operands' |phi| under 1.000e-7 at the edge's middle
+seam 0: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 1: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 2: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 3: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+faces' names, e.g. ["moved by #1/extrusion#0:bottom", "moved by #1/extrusion#0:side 0", "moved by #1/extrusion#0:side 1"]; 0 sides of edges named by neither operand
+seams: 4 by name, 4 by field, the same: true
+arris: made in 0.000 s, 15 faces
+check Full: valid (0 violations)
+arris's new faces: 4
+  field at 144270 points in 0.238 s; |phi(h) - phi(h/2)| at most 0.000e0 where both lie within 0.4 (0 points beyond)
+  reference error 3.553e-15, bound 1.000e-4
+  arris's new faces: 13298 points, most |phi| 1.892e-1 at [-3.3916052631578952, -2.973605263157895, 3.320494736842105], 1796 past the bound
+    farther than 1.674 from a seam's end: 5308 points, most |phi| 8.882e-16 at [1.2744090909090904, -2.3275, 3.9666], 0 past
+  the others: 130972 points, most |phi| 3.553e-15 at [-6.1591000000000005, 8.294, 0.012599999999999945], 0 past the bound
+    farther than 1.674 from a seam's end: 125029 points, most |phi| 3.553e-15 at [-6.1591000000000005, 8.294, 0.012599999999999945], 0 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    chamfer#5:bevel: 12619, 1.892e-1, 1490
+    moved by #1/extrusion#0:top: 552, 1.890e-1, 306
+    moved by #3/extrusion#2:side 0: 33, 8.882e-16, 0
+    moved by #3/extrusion#2:side 1: 29, 4.441e-16, 0
+    moved by #3/extrusion#2:side 2: 34, 4.441e-16, 0
+    moved by #3/extrusion#2:side 3: 31, 4.441e-16, 0
+volume: arris 1188.794493, SDF 1188.710482 +- 3.167526 (ADR-0047's estimate), apart 0.084011
+OpenCASCADE: RESULT valid 1 faces 15 solids 1 free 0 volume 1188.79
+RESULT C1 made valid=true occt=true bound=1.000e-4 past=1796 volume_within=true agrees=false
+        0.60 real         3.05 user         0.07 sys
+           328335360  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               24257  page reclaims
+                  36  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                2755  involuntary context switches
+         53809203267  instructions retired
+         10628236116  cycles elapsed
+           324207240  peak memory footprint
+timed: load at the start 1.71 2.89 3.02, at the end 1.66 2.86 3.01
+chord 1e-5 mm, spacing 0.05 mm, h 0.1 and 0.05 mm, band 8, bound max(1e-4, 10 x reference), limit 600 s
+
+### C2: B2 chamfered
+hard B-rep: 8 faces, 15 edges, built and fused in 0.004 s
+reference: the hard B-rep's 197689 points, most |phi_hard| 9.984e-6 at [-2.1355365440310243, -1.1672022957159378, 3.1296]
+seams by field: both operands' |phi| under 9.984e-5 at the edge's middle
+seam 0: normals 90.000 degrees apart, faces ["Plane", "Cylinder"]
+faces' names, e.g. ["moved by #1/extrusion#0:bottom", "moved by #1/extrusion#0:side 0", "moved by #1/extrusion#0:side 1"]; 0 sides of edges named by neither operand
+seams: 1 by name, 1 by field, the same: true
+arris: made in 0.001 s, 9 faces
+check Full: valid (0 violations)
+arris's new faces: 1
+  field at 215700 points in 0.251 s; |phi(h) - phi(h/2)| at most 0.000e0 where both lie within 0.4 (0 points beyond)
+  reference error 9.984e-6, bound 1.000e-4
+  arris's new faces: 24820 points, most |phi| 7.772e-16 at [-2.5977691135419083, -2.1178958889162547, 3.1296], 0 past the bound
+    farther than 1.674 from a seam's end: 24820 points, most |phi| 7.772e-16 at [-2.5977691135419083, -2.1178958889162547, 3.1296], 0 past
+  the others: 190880 points, most |phi| 7.067e-6 at [-1.2315967621958994, -3.383065882228175, 3.1296], 0 past the bound
+    farther than 1.674 from a seam's end: 190880 points, most |phi| 7.067e-6 at [-1.2315967621958994, -3.383065882228175, 3.1296], 0 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    chamfer#5:bevel: 23275, 7.772e-16, 0
+    moved by #1/extrusion#0:top: 1144, 1.401e-45, 0
+    moved by #3/cylinder#2:side: 401, 4.441e-16, 0
+volume: arris 1176.399393, SDF 1176.507738 +- 1.981921 (ADR-0047's estimate), apart 0.108344
+OpenCASCADE: RESULT valid 1 faces 9 solids 1 free 0 volume 1176.4
+RESULT C2 made valid=true occt=true bound=1.000e-4 past=0 volume_within=true agrees=true
+        0.56 real         2.41 user         0.05 sys
+           335757312  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               24692  page reclaims
+                  36  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   2  voluntary context switches
+                2085  involuntary context switches
+         42846616102  instructions retired
+          8392181696  cycles elapsed
+           331514552  peak memory footprint
+timed: load at the start 1.66 2.86 3.01, at the end 1.66 2.86 3.01
+chord 1e-5 mm, spacing 0.05 mm, h 0.1 and 0.05 mm, band 8, bound max(1e-4, 10 x reference), limit 600 s
+
+### C3: B6 chamfered: seams at 60 and 120 degrees
+hard B-rep: 11 faces, 24 edges, built and fused in 0.001 s
+reference: the hard B-rep's 128328 points, most |phi_hard| 3.553e-15 at [-6.1591000000000005, 8.294, 0.012599999999999945]
+seams by field: both operands' |phi| under 1.000e-7 at the edge's middle
+seam 0: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 1: normals 120.000 degrees apart, faces ["Plane", "Plane"]
+seam 2: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 3: normals 60.000 degrees apart, faces ["Plane", "Plane"]
+faces' names, e.g. ["moved by #1/extrusion#0:bottom", "moved by #1/extrusion#0:side 0", "moved by #1/extrusion#0:side 1"]; 0 sides of edges named by neither operand
+seams: 4 by name, 4 by field, the same: true
+arris: refused in 0.000 s: Degenerate { entities: [_, _, _], reason: Blend(VertexBlend) }
+ seam 0 alone: made, 12 faces
+  field at 131775 points in 0.210 s; |phi(h) - phi(h/2)| at most 0.000e0 where both lie within 0.4 (868 points beyond)
+  reference error 3.553e-15, bound 1.000e-4
+  arris's new faces: 1056 points, most |phi| 9.992e-16 at [-0.4582098936527357, 5.317000000000001, 3.7426], 0 past the bound
+    farther than 1.226 from a seam's end: 153 points, most |phi| 9.992e-16 at [0.35943019827847733, 5.5147419354838725, 3.544858064516129], 0 past
+  the others: 130719 points, most |phi| 4.335e-1 at [1.1250875060881216, -4.9129999999999985, 3.1296], 7535 past the bound
+    farther than 1.226 from a seam's end: 125407 points, most |phi| 4.335e-1 at [0.5654481618258265, -4.912999999999999, 3.1296], 4725 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    chamfer#6:bevel: 1023, 9.992e-16, 0
+    moved by #1/extrusion#0:top: 33, 1.401e-45, 0
+ seam 1 alone: made, 12 faces
+  field at 132197 points in 0.201 s; |phi(h) - phi(h/2)| at most 0.000e0 where both lie within 0.4 (512 points beyond)
+  reference error 3.553e-15, bound 1.000e-4
+  arris's new faces: 2756 points, most |phi| 5.807e-2 at [2.252590077608533, -4.912999999999999, 3.4314692863348224], 2756 past the bound
+    farther than 1.226 from a seam's end: 2120 points, most |phi| 5.807e-2 at [2.252590077608533, -3.709470588235293, 3.4314692863348224], 2120 past
+  the others: 129441 points, most |phi| 4.335e-1 at [1.2836979207457875, -4.9129999999999985, 3.1296], 5520 past the bound
+    farther than 1.226 from a seam's end: 123711 points, most |phi| 4.335e-1 at [0.5692126266281406, -4.912999999999999, 3.1296], 2120 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    chamfer#6:bevel: 2756, 5.807e-2, 2756
+ seam 2 alone: made, 12 faces
+  field at 131802 points in 0.202 s; |phi(h) - phi(h/2)| at most 0.000e0 where both lie within 0.4 (863 points beyond)
+  reference error 3.553e-15, bound 1.000e-4
+  arris's new faces: 1056 points, most |phi| 1.610e-15 at [-0.4582098936527369, -4.912999999999999, 3.7426000000000004], 0 past the bound
+    farther than 1.226 from a seam's end: 153 points, most |phi| 8.882e-16 at [0.30417720312145696, -4.912999999999999, 3.7426000000000004], 0 past
+  the others: 130746 points, most |phi| 4.335e-1 at [-0.8121256086659763, 4.542500000000001, 3.129599999999999], 7535 past the bound
+    farther than 1.226 from a seam's end: 125429 points, most |phi| 4.335e-1 at [1.8138743913340234, -3.6826899999999996, 3.1296], 4720 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    chamfer#6:bevel: 1025, 1.610e-15, 0
+    moved by #4/moved by #3/extrusion#2:side 1: 1, 6.661e-16, 0
+    moved by #4/moved by #3/extrusion#2:top: 30, 8.882e-16, 0
+ seam 3 alone: made, 12 faces
+  field at 133997 points in 0.202 s; |phi(h) - phi(h/2)| at most 0.000e0 where both lie within 0.4 (513 points beyond)
+  reference error 3.553e-15, bound 1.000e-4
+  arris's new faces: 4556 points, most |phi| 5.807e-2 at [-0.5474210632114306, 5.317000000000001, 3.6363429555871396], 4556 past the bound
+    farther than 1.226 from a seam's end: 3484 points, most |phi| 5.807e-2 at [-0.5474210632114307, 4.232000000000002, 3.6363429555871396], 3484 past
+  the others: 129441 points, most |phi| 4.335e-1 at [-0.2819491380777416, -4.9129999999999985, 3.1296], 5743 past the bound
+    farther than 1.226 from a seam's end: 123556 points, most |phi| 4.335e-1 at [0.43253615603990536, -4.912999999999999, 3.1296], 2225 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    chamfer#6:bevel: 4556, 5.807e-2, 4556
+  each seam alone: 4 of 4 made, the slowest 0.000 s
+RESULT C3 refused
+        1.07 real         6.67 user         0.08 sys
+           300515328  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               19314  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                4475  involuntary context switches
+        125329906534  instructions retired
+         23883162180  cycles elapsed
+           296469128  peak memory footprint
+timed: load at the start 1.66 2.86 3.01, at the end 1.66 2.86 3.01
+chord 1e-5 mm, spacing 0.05 mm, h 0.1 and 0.05 mm, band 8, bound max(1e-4, 10 x reference), limit 600 s
+
+### S1: a box hollowed: convex edges only
+hard B-rep: 6 faces, 12 edges, built and fused in 0.000 s
+reference: the hard B-rep's 61812 points, most |phi_hard| 2.176e-15 at [-5.019500000000001, -3.7321400000000002, 6.129500000000001]
+arris: made in 0.000 s, 12 faces
+check Full: valid (0 violations)
+arris's new faces: 6
+  field at 123624 points in 4.950 s; |phi(h) - phi(h/2)| at most 5.960e-9 where both lie within 0.4 (0 points beyond)
+  reference error 5.960e-9, bound 1.000e-4
+  arris's new faces: 61812 points, most |phi| 5.722e-9 at [4.5805000000000025, -3.7165, 1.10078], 0 past the bound
+    farther than 1.426 from a seam's end: 61812 points, most |phi| 5.722e-9 at [4.5805000000000025, -3.7165, 1.10078], 0 past
+  the others: 61812 points, most |phi| 7.153e-9 at [5.293500000000002, -4.4295, 3.4380200000000003], 0 past the bound
+    farther than 1.426 from a seam's end: 61812 points, most |phi| 7.153e-9 at [5.293500000000002, -4.4295, 3.4380200000000003], 0 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    shell#2:inner: 61812, 5.722e-9, 0
+volume: arris 245.954747, SDF 245.945930 +- 0.162980 (ADR-0047's estimate), apart 0.008818
+OpenCASCADE: RESULT valid 1 faces 12 solids 1 free 0 volume 245.955
+RESULT S1 made valid=true occt=true bound=1.000e-4 past=0 volume_within=true agrees=true
+        7.05 real        54.54 user         0.10 sys
+           219955200  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               19153  page reclaims
+                  36  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+               11347  involuntary context switches
+       1074415887321  instructions retired
+        191115894075  cycles elapsed
+           168116848  peak memory footprint
+timed: load at the start 1.66 2.86 3.01, at the end 2.48 3.01 3.06
+chord 1e-5 mm, spacing 0.05 mm, h 0.1 and 0.05 mm, band 8, bound max(1e-4, 10 x reference), limit 600 s
+
+### S2: an L prism hollowed: one concave edge
+hard B-rep: 8 faces, 18 edges, built and fused in 0.000 s
+reference: the hard B-rep's 84296 points, most |phi_hard| 1.986e-15 at [4.348363636363636, -4.256000000000001, 0.313]
+arris: made in 0.001 s, 16 faces
+check Full: valid (0 violations)
+arris's new faces: 8
+  field at 135112 points in 2.456 s; |phi(h) - phi(h/2)| at most 5.960e-9 where both lie within 0.4 (0 points beyond)
+  reference error 5.960e-9, bound 1.000e-4
+  arris's new faces: 50816 points, most |phi| 2.953e-1 at [-3.387, -2.565000000000001, 3.217090909090909], 1609 past the bound
+    farther than 1.426 from a seam's end: 50816 points, most |phi| 2.953e-1 at [-3.387, -2.565000000000001, 3.217090909090909], 1609 past
+  the others: 84296 points, most |phi| 5.870e-9 at [4.956000000000001, -3.836697674418605, 4.417], 0 past the bound
+    farther than 1.426 from a seam's end: 84296 points, most |phi| 5.870e-9 at [4.956000000000001, -3.836697674418605, 4.417], 0 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    shell#2:inner: 50816, 2.953e-1, 1609
+volume: arris 128.676450, SDF 128.400299 +- 0.292794 (ADR-0047's estimate), apart 0.276151
+OpenCASCADE: RESULT valid 1 faces 16 solids 1 free 0 volume 128.676
+RESULT S2 made valid=true occt=true bound=1.000e-4 past=1609 volume_within=true agrees=false
+        3.68 real        24.57 user         0.07 sys
+           127303680  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               13915  page reclaims
+                  36  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   2  voluntary context switches
+                6064  involuntary context switches
+        484811477983  instructions retired
+         86318724607  cycles elapsed
+           104956408  peak memory footprint
+timed: load at the start 2.48 3.01 3.06, at the end 3.17 3.14 3.11
+chord 1e-5 mm, spacing 0.05 mm, h 0.1 and 0.05 mm, band 8, bound max(1e-4, 10 x reference), limit 600 s
+
+### S3: a cylinder hollowed
+hard B-rep: 3 faces, 3 edges, built and fused in 0.001 s
+reference: the hard B-rep's 176226 points, most |phi_hard| 8.882e-16 at [-3.186295163815142, 2.139350841886973, 1.076]
+arris: made in 0.005 s, 6 faces
+check Full: valid (0 violations)
+arris's new faces: 3
+  field at 309074 points in 5.226 s; |phi(h) - phi(h/2)| at most 4.589e-4 where both lie within 0.4 (0 points beyond)
+  reference error 4.589e-4, bound 4.589e-3
+  arris's new faces: 132848 points, most |phi| 4.136e-4 at [-2.3153687549753914, -2.585617452220355, 2.491142857142857], 0 past the bound
+    farther than 1.426 from a seam's end: 132848 points, most |phi| 4.136e-4 at [-2.3153687549753914, -2.585617452220355, 2.491142857142857], 0 past
+  the others: 176226 points, most |phi| 4.591e-4 at [-2.959866214484669, 2.4510741245709458, 5.391], 0 past the bound
+    farther than 1.426 from a seam's end: 176226 points, most |phi| 4.591e-4 at [-2.959866214484669, 2.4510741245709458, 5.391], 0 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    shell#2:inner: 132848, 4.136e-4, 0
+volume: arris 180.431449, SDF 180.459784 +- 1.102402 (ADR-0047's estimate), apart 0.028335
+OpenCASCADE: RESULT valid 1 faces 6 solids 1 free 0 volume 180.431
+RESULT S3 made valid=true occt=true bound=4.589e-3 past=0 volume_within=true agrees=true
+        7.43 real        49.25 user         0.09 sys
+           190824448  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               18021  page reclaims
+                  36  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                9922  involuntary context switches
+        938185164896  instructions retired
+        173746629803  cycles elapsed
+           138412608  peak memory footprint
+timed: load at the start 2.35 2.93 3.03, at the end 3.05 3.06 3.07
+chord 1e-5 mm, spacing 0.05 mm, h 0.1 and 0.05 mm, band 8, bound max(1e-4, 10 x reference), limit 600 s
+
+### S4: a sphere hollowed: NURBS faces of revolution
+hard B-rep: 2 faces, 5 edges, built and fused in 0.001 s
+reference: the hard B-rep not tessellated: GridTooLarge { face: _, points: 2307042 }
+arris: refused in 0.000 s: Degenerate { entities: [_], reason: Offset(NoExactOffset) }
+RESULT S4 refused
+        0.01 real         0.01 user         0.00 sys
+             5701632  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 524  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                   6  involuntary context switches
+           107837365  instructions retired
+            29243016  cycles elapsed
+             2720128  peak memory footprint
+timed: load at the start 2.36 2.90 3.01, at the end 2.36 2.90 3.01
+## arris 0.13.0
+chord 1e-5 mm, spacing 0.05 mm, h 0.1 and 0.05 mm, band 8, bound max(1e-4, 10 x reference), limit 600 s
+
+### B1: a box on a plate: four concave seams at right angles, meeting the box's edges
+hard B-rep: 11 faces, 24 edges, built and fused in 0.004 s
+reference: the hard B-rep's 138840 points, most |phi_hard| 3.553e-15 at [-6.1591000000000005, 8.294, 0.012599999999999945]
+seams by field: both operands' |phi| under 1.000e-7 at the edge's middle
+seam 0: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 1: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 2: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 3: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+faces' names, e.g. ["moved by #1/extrusion#0:bottom", "moved by #1/extrusion#0:side 0", "moved by #1/extrusion#0:side 1"]; 0 sides of edges named by neither operand
+seams: 4 by name, 4 by field, the same: true
+arris: made in 0.001 s, 15 faces
+check Full: valid (0 violations)
+arris's new faces: 4
+  field at 164102 points in 0.202 s; |phi(h) - phi(h/2)| at most 0.000e0 where both lie within 0.4 (0 points beyond)
+  reference error 3.553e-15, bound 1.000e-4
+  arris's new faces: 35098 points, most |phi| 9.314e-2 at [-3.1754467587684063, 3.215444122136998, 3.32585499635622], 11552 past the bound
+    farther than 2.074 from a seam's end: 7700 points, most |phi| 8.882e-16 at [3.601142583618195, 0.22809229268143877, 3.9204292550675923], 0 past
+  the others: 129004 points, most |phi| 3.553e-15 at [-6.1591000000000005, 8.294, 0.012599999999999945], 0 past the bound
+    farther than 2.074 from a seam's end: 120099 points, most |phi| 3.553e-15 at [-6.1591000000000005, 8.294, 0.012599999999999945], 0 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    blend#5:fillet: 32749, 9.314e-2, 9342
+    moved by #1/extrusion#0:top: 2323, 4.524e-2, 2210
+    moved by #3/extrusion#2:side 0: 9, 4.441e-16, 0
+    moved by #3/extrusion#2:side 1: 6, 6.661e-16, 0
+    moved by #3/extrusion#2:side 2: 6, 4.441e-16, 0
+    moved by #3/extrusion#2:side 3: 5, 2.220e-16, 0
+volume: arris 1185.708339, SDF 1185.724660 +- 2.121637 (ADR-0047's estimate), apart 0.016320
+OpenCASCADE: RESULT valid 1 faces 15 solids 1 free 0 volume 1185.71
+RESULT B1 made valid=true occt=true bound=1.000e-4 past=11552 volume_within=true agrees=false
+        0.90 real         2.83 user         0.07 sys
+           283590656  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               21555  page reclaims
+                  37  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                2611  involuntary context switches
+         48446366386  instructions retired
+          9681143184  cycles elapsed
+           278839896  peak memory footprint
+timed: load at the start 2.36 2.90 3.01, at the end 2.36 2.90 3.01
+chord 1e-5 mm, spacing 0.05 mm, h 0.1 and 0.05 mm, band 8, bound max(1e-4, 10 x reference), limit 600 s
+
+### B2: a cylinder on a plate: a circular seam, plane to cylinder
+hard B-rep: 8 faces, 15 edges, built and fused in 0.003 s
+reference: the hard B-rep's 197689 points, most |phi_hard| 9.984e-6 at [-2.1355365440310243, -1.1672022957159378, 3.1296]
+seams by field: both operands' |phi| under 9.984e-5 at the edge's middle
+seam 0: normals 90.000 degrees apart, faces ["Plane", "Cylinder"]
+faces' names, e.g. ["moved by #1/extrusion#0:bottom", "moved by #1/extrusion#0:side 0", "moved by #1/extrusion#0:side 1"]; 0 sides of edges named by neither operand
+seams: 1 by name, 1 by field, the same: true
+arris: made in 0.001 s, 9 faces
+check Full: valid (0 violations)
+arris's new faces: 1
+  field at 1309564 points in 0.421 s; |phi(h) - phi(h/2)| at most 0.000e0 where both lie within 0.4 (0 points beyond)
+  reference error 9.984e-6, bound 1.000e-4
+  arris's new faces: 1100044 points, most |phi| 1.110e-15 at [2.1776620004903537, -2.4998553224542275, 3.6186519610308103], 0 past the bound
+    farther than 2.074 from a seam's end: 1100044 points, most |phi| 1.110e-15 at [2.1776620004903537, -2.4998553224542275, 3.6186519610308103], 0 past
+  the others: 209520 points, most |phi| 7.392e-12 at [-3.279815915458738, -0.8893658855755783, 3.1296], 0 past the bound
+    farther than 2.074 from a seam's end: 209520 points, most |phi| 7.392e-12 at [-3.279815915458738, -0.8893658855755783, 3.1296], 0 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    blend#5:fillet: 1100044, 1.110e-15, 0
+volume: arris 1174.084038, SDF 1174.197331 +- 2.074749 (ADR-0047's estimate), apart 0.113293
+OpenCASCADE: RESULT valid 1 faces 9 solids 1 free 0 volume 1174.08
+RESULT B2 made valid=true occt=true bound=1.000e-4 past=0 volume_within=true agrees=true
+        7.59 real         9.17 user         0.08 sys
+           563429376  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               44425  page reclaims
+                  36  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                2797  involuntary context switches
+        270073613518  instructions retired
+         38653614327  cycles elapsed
+           559055808  peak memory footprint
+timed: load at the start 2.36 2.90 3.01, at the end 2.23 2.85 2.99
+chord 1e-5 mm, spacing 0.05 mm, h 0.1 and 0.05 mm, band 8, bound max(1e-4, 10 x reference), limit 600 s
+
+### B3: a hole through a plate: two convex circular seams of a difference
+hard B-rep: 7 faces, 15 edges, built and fused in 0.004 s
+reference: the hard B-rep's 229680 points, most |phi_hard| 9.984e-6 at [2.2963147975454596, 1.4447329088072132, 0.0126]
+seams by field: both operands' |phi| under 9.984e-5 at the edge's middle
+seam 0: normals 90.000 degrees apart, faces ["Plane", "Cylinder"]
+seam 1: normals 90.000 degrees apart, faces ["Plane", "Cylinder"]
+faces' names, e.g. ["extrusion#0:bottom", "extrusion#0:side 0", "extrusion#0:side 1"]; 0 sides of edges named by neither operand
+seams: 2 by name, 2 by field, the same: true
+arris: made in 0.002 s, 9 faces
+check Full: valid (0 violations)
+arris's new faces: 2
+  field at 1787022 points in 0.358 s; |phi(h) - phi(h/2)| at most 0.000e0 where both lie within 0.4 (0 points beyond)
+  reference error 9.984e-6, bound 1.000e-4
+  arris's new faces: 1538160 points, most |phi| 7.772e-16 at [-0.9430635079911788, 2.546079529359032, 0.5746335308296899], 0 past the bound
+    farther than 1.226 from a seam's end: 1538160 points, most |phi| 7.772e-16 at [-0.9430635079911788, 2.546079529359032, 0.5746335308296899], 0 past
+  the others: 248862 points, most |phi| 1.453e-11 at [0.605940923892596, 3.2703338546832685, 0.0126], 0 past the bound
+    farther than 1.226 from a seam's end: 248862 points, most |phi| 1.453e-11 at [0.605940923892596, 3.2703338546832685, 0.0126], 0 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    blend#3:fillet: 1538160, 7.772e-16, 0
+volume: arris 984.150627, SDF 984.283888 +- 2.651571 (ADR-0047's estimate), apart 0.133261
+OpenCASCADE: RESULT valid 1 faces 9 solids 1 free 0 volume 984.151
+RESULT B3 made valid=true occt=true bound=1.000e-4 past=0 volume_within=true agrees=true
+        9.37 real        10.42 user         0.08 sys
+           607600640  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               48617  page reclaims
+                  36  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                2134  involuntary context switches
+        319544141802  instructions retired
+         44528875318  cycles elapsed
+           603243456  peak memory footprint
+timed: load at the start 2.23 2.85 2.99, at the end 2.04 2.79 2.97
+chord 1e-5 mm, spacing 0.05 mm, h 0.1 and 0.05 mm, band 8, bound max(1e-4, 10 x reference), limit 600 s
+
+### B4: an L wall on a plate: seams meeting a concave edge of the wall's own
+hard B-rep: 13 faces, 30 edges, built and fused in 0.001 s
+reference: the hard B-rep's 166008 points, most |phi_hard| 3.553e-15 at [-6.1591000000000005, 8.294, 0.012599999999999945]
+seams by field: both operands' |phi| under 1.000e-7 at the edge's middle
+seam 0: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 1: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 2: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 3: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 4: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 5: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+faces' names, e.g. ["moved by #1/extrusion#0:bottom", "moved by #1/extrusion#0:side 0", "moved by #1/extrusion#0:side 1"]; 0 sides of edges named by neither operand
+seams: 6 by name, 6 by field, the same: true
+arris: made in 0.001 s, 19 faces
+check Full: valid (0 violations)
+arris's new faces: 6
+  field at 208510 points in 0.192 s; |phi(h) - phi(h/2)| at most 0.000e0 where both lie within 0.4 (0 points beyond)
+  reference error 3.553e-15, bound 1.000e-4
+  arris's new faces: 42517 points, most |phi| 6.620e-2 at [5.261538507311556, -1.546457846144227, 3.269096878395553], 11617 past the bound
+    farther than 1.474 from a seam's end: 19922 points, most |phi| 8.882e-16 at [1.6139999999999999, -4.256, 3.8666], 0 past
+  the others: 165993 points, most |phi| 3.553e-15 at [-6.1591000000000005, 8.294, 0.012599999999999945], 0 past the bound
+    farther than 1.474 from a seam's end: 159758 points, most |phi| 3.553e-15 at [-6.1591000000000005, 8.294, 0.012599999999999945], 0 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    blend#5:fillet: 40082, 6.620e-2, 9365
+    moved by #1/extrusion#0:top: 2396, 3.220e-2, 2252
+    moved by #3/extrusion#2:side 0: 7, 8.882e-16, 0
+    moved by #3/extrusion#2:side 1: 9, 8.882e-16, 0
+    moved by #3/extrusion#2:side 2: 6, 8.882e-16, 0
+    moved by #3/extrusion#2:side 3: 8, 0.000e0, 0
+    moved by #3/extrusion#2:side 4: 5, 2.220e-16, 0
+    moved by #3/extrusion#2:side 5: 4, 8.882e-16, 0
+volume: arris 1278.691175, SDF 1278.744735 +- 2.696247 (ADR-0047's estimate), apart 0.053561
+OpenCASCADE: RESULT valid 1 faces 19 solids 1 free 0 volume 1278.69
+RESULT B4 made valid=true occt=true bound=1.000e-4 past=11617 volume_within=true agrees=false
+        0.62 real         3.15 user         0.07 sys
+           215777280  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               17633  page reclaims
+                  37  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                3065  involuntary context switches
+         54224639233  instructions retired
+         11000119386  cycles elapsed
+           211010112  peak memory footprint
+timed: load at the start 2.04 2.79 2.97, at the end 2.04 2.79 2.97
+chord 1e-5 mm, spacing 0.05 mm, h 0.1 and 0.05 mm, band 8, bound max(1e-4, 10 x reference), limit 600 s
+
+### B5: a hub and a blade: seams between NURBS faces and the hub's cylinder
+hard B-rep: 29 faces, 60 edges, built and fused in 2.223 s
+reference: the hard B-rep's 2115547 points, most |phi_hard| 6.621e-6 at [3.356801617183805, 5.549190697700513, -0.026798339851458356]
+seams by field: both operands' |phi| under 6.621e-5 at the edge's middle
+seam 0: normals 124.278 degrees apart, faces ["Cylinder", "Nurbs"]
+seam 1: normals 122.372 degrees apart, faces ["Cylinder", "Nurbs"]
+seam 2: normals 107.316 degrees apart, faces ["Cylinder", "Nurbs"]
+seam 3: normals 81.781 degrees apart, faces ["Cylinder", "Nurbs"]
+seam 4: normals 59.090 degrees apart, faces ["Cylinder", "Nurbs"]
+seam 5: normals 55.313 degrees apart, faces ["Cylinder", "Nurbs"]
+seam 6: normals 59.090 degrees apart, faces ["Cylinder", "Nurbs"]
+seam 7: normals 81.781 degrees apart, faces ["Cylinder", "Nurbs"]
+seam 8: normals 107.316 degrees apart, faces ["Cylinder", "Nurbs"]
+seam 9: normals 122.372 degrees apart, faces ["Cylinder", "Nurbs"]
+faces' names, e.g. ["cylinder#0:bottom", "cylinder#0:top", "thickening#10:side +"]; 0 sides of edges named by neither operand
+seams: 10 by name, 10 by field, the same: true
+arris: refused in 43.105 s: Degenerate { entities: [_, _, _], reason: Blend(VertexBlend) }
+ seam 0 alone: refused: Unsupported { a: (Surface(Nurbs), _), b: (Surface(Nurbs), _) }
+ seam 1 alone: refused: Unsupported { a: (Surface(Nurbs), _), b: (Surface(Nurbs), _) }
+ seam 2 alone: refused: Unsupported { a: (Surface(Nurbs), _), b: (Surface(Nurbs), _) }
+ seam 3 alone: refused: Unsupported { a: (Surface(Nurbs), _), b: (Surface(Nurbs), _) }
+ seam 4 alone: refused: Unsupported { a: (Surface(Nurbs), _), b: (Surface(Nurbs), _) }
+ seam 5 alone: refused: Unsupported { a: (Surface(Nurbs), _), b: (Surface(Nurbs), _) }
+ seam 6 alone: refused: Unsupported { a: (Surface(Nurbs), _), b: (Surface(Nurbs), _) }
+ seam 7 alone: refused: Unsupported { a: (Surface(Nurbs), _), b: (Surface(Nurbs), _) }
+ seam 8 alone: refused: Unsupported { a: (Surface(Nurbs), _), b: (Surface(Nurbs), _) }
+ seam 9 alone: refused: Unsupported { a: (Surface(Nurbs), _), b: (Surface(Nurbs), _) }
+  each seam alone: 0 of 10 made, the slowest 6.530 s
+  refused 10: Unsupported { a: (Surface(Nurbs), _), b: (Surface(Nurbs), _) }
+RESULT B5 refused
+      137.10 real       235.75 user         0.39 sys
+           449069056  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               45825  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               31783  involuntary context switches
+       2942592306400  instructions retired
+        946991236113  cycles elapsed
+           444236664  peak memory footprint
+timed: load at the start 2.04 2.79 2.97, at the end 2.14 2.59 2.86
+chord 1e-5 mm, spacing 0.05 mm, h 0.1 and 0.05 mm, band 8, bound max(1e-4, 10 x reference), limit 600 s
+
+### B6: a leaning wall on a plate: seams at 60 and 120 degrees
+hard B-rep: 11 faces, 24 edges, built and fused in 0.001 s
+reference: the hard B-rep's 128328 points, most |phi_hard| 3.553e-15 at [-6.1591000000000005, 8.294, 0.012599999999999945]
+seams by field: both operands' |phi| under 1.000e-7 at the edge's middle
+seam 0: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 1: normals 120.000 degrees apart, faces ["Plane", "Plane"]
+seam 2: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 3: normals 60.000 degrees apart, faces ["Plane", "Plane"]
+faces' names, e.g. ["moved by #1/extrusion#0:bottom", "moved by #1/extrusion#0:side 0", "moved by #1/extrusion#0:side 1"]; 0 sides of edges named by neither operand
+seams: 4 by name, 4 by field, the same: true
+arris: refused in 0.000 s: Degenerate { entities: [_, _, _], reason: Blend(VertexBlend) }
+ seam 0 alone: made, 12 faces
+  field at 137472 points in 0.165 s; |phi(h) - phi(h/2)| at most 0.000e0 where both lie within 0.4 (0 points beyond)
+  reference error 3.553e-15, bound 1.000e-4
+  arris's new faces: 3260 points, most |phi| 2.979e-11 at [2.238014718830602, 5.3170038024118496, 3.864232566662763], 0 past the bound
+    farther than 1.474 from a seam's end: 14 points, most |phi| 1.443e-15 at [0.4832477168561857, 5.317060837804867, 3.857130510936014], 0 past
+  the others: 134212 points, most |phi| 3.053e-1 at [1.1250875060881216, -4.9129999999999985, 3.1296], 10159 past the bound
+    farther than 1.474 from a seam's end: 125971 points, most |phi| 3.053e-1 at [-0.8121256086659763, 3.7509300000000008, 3.1296], 7189 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    blend#6:fillet: 3250, 2.979e-11, 0
+    moved by #1/extrusion#0:top: 5, 0.000e0, 0
+    moved by #4/moved by #3/extrusion#2:bottom: 4, 8.882e-16, 0
+    moved by #4/moved by #3/extrusion#2:side 1: 1, 1.332e-15, 0
+ seam 1 alone: made, 12 faces
+  field at 144739 points in 0.160 s; |phi(h) - phi(h/2)| at most 0.000e0 where both lie within 0.4 (0 points beyond)
+  reference error 3.553e-15, bound 1.000e-4
+  arris's new faces: 11312 points, most |phi| 2.159e-1 at [2.4521351139231555, 5.317000000000001, 3.4981], 11136 past the bound
+    farther than 1.474 from a seam's end: 8080 points, most |phi| 2.159e-1 at [2.452135113923155, 1.907000000000001, 3.4981], 7954 past
+  the others: 133427 points, most |phi| 3.053e-1 at [1.4253200199028933, -4.9129999999999985, 3.1296], 9125 past the bound
+    farther than 1.474 from a seam's end: 123059 points, most |phi| 3.053e-1 at [-0.8121256086659763, 2.657200000000001, 3.1295999999999995], 1747 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    blend#6:fillet: 5653, 2.159e-1, 5653
+    moved by #1/extrusion#0:top: 2827, 9.874e-2, 2739
+    moved by #4/moved by #3/extrusion#2:bottom: 1, 8.882e-16, 0
+    moved by #4/moved by #3/extrusion#2:side 1: 2831, 9.874e-2, 2744
+ seam 2 alone: made, 12 faces
+  field at 137493 points in 0.159 s; |phi(h) - phi(h/2)| at most 0.000e0 where both lie within 0.4 (0 points beyond)
+  reference error 3.553e-15, bound 1.000e-4
+  arris's new faces: 3260 points, most |phi| 2.978e-11 at [2.238014718830601, -4.913003802411848, 3.864232566662763], 0 past the bound
+    farther than 1.474 from a seam's end: 14 points, most |phi| 1.221e-15 at [0.4846144103715821, -4.9130342214712215, 3.859497797702626], 0 past
+  the others: 134233 points, most |phi| 3.053e-1 at [1.8138743913340232, -4.8823099999999995, 3.1296], 10164 past the bound
+    farther than 1.474 from a seam's end: 125968 points, most |phi| 3.053e-1 at [1.8138743913340234, -3.34693, 3.1296], 7193 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    blend#6:fillet: 3256, 2.978e-11, 0
+    moved by #4/moved by #3/extrusion#2:side 3: 2, 1.332e-15, 0
+    moved by #4/moved by #3/extrusion#2:top: 2, 8.882e-16, 0
+ seam 3 alone: made, 12 faces
+  field at 135863 points in 0.159 s; |phi(h) - phi(h/2)| at most 0.000e0 where both lie within 0.4 (0 points beyond)
+  reference error 3.553e-15, bound 1.000e-4
+  arris's new faces: 5656 points, most |phi| 1.656e-1 at [-0.8691327570587302, 5.317000000000001, 3.2283392774108686], 5656 past the bound
+    farther than 1.474 from a seam's end: 4040 points, most |phi| 1.656e-1 at [-0.8691327570587308, 0.20200000000000073, 3.2283392774108686], 4040 past
+  the others: 130207 points, most |phi| 3.053e-1 at [0.056946033168498, -4.9129999999999985, 3.1296], 8363 past the bound
+    farther than 1.474 from a seam's end: 121291 points, most |phi| 3.053e-1 at [1.8138743913340234, -2.6624000000000008, 3.1296], 2707 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    blend#6:fillet: 5656, 1.656e-1, 5656
+  each seam alone: 4 of 4 made, the slowest 0.000 s
+RESULT B6 refused
+        0.85 real         5.11 user         0.06 sys
+           199655424  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               13158  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                3668  involuntary context switches
+         94812325673  instructions retired
+         18342043179  cycles elapsed
+           194986560  peak memory footprint
+timed: load at the start 2.14 2.59 2.86, at the end 2.85 2.73 2.91
+chord 1e-5 mm, spacing 0.05 mm, h 0.1 and 0.05 mm, band 8, bound max(1e-4, 10 x reference), limit 600 s
+
+### C1: B1 chamfered
+hard B-rep: 11 faces, 24 edges, built and fused in 0.002 s
+reference: the hard B-rep's 138840 points, most |phi_hard| 3.553e-15 at [-6.1591000000000005, 8.294, 0.012599999999999945]
+seams by field: both operands' |phi| under 1.000e-7 at the edge's middle
+seam 0: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 1: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 2: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 3: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+faces' names, e.g. ["moved by #1/extrusion#0:bottom", "moved by #1/extrusion#0:side 0", "moved by #1/extrusion#0:side 1"]; 0 sides of edges named by neither operand
+seams: 4 by name, 4 by field, the same: true
+arris: made in 0.000 s, 15 faces
+check Full: valid (0 violations)
+arris's new faces: 4
+  field at 144270 points in 0.275 s; |phi(h) - phi(h/2)| at most 0.000e0 where both lie within 0.4 (0 points beyond)
+  reference error 3.553e-15, bound 1.000e-4
+  arris's new faces: 13298 points, most |phi| 1.892e-1 at [-3.3916052631578952, -2.973605263157895, 3.320494736842105], 1796 past the bound
+    farther than 1.674 from a seam's end: 5308 points, most |phi| 8.882e-16 at [1.2744090909090904, -2.3275, 3.9666], 0 past
+  the others: 130972 points, most |phi| 3.553e-15 at [-6.1591000000000005, 8.294, 0.012599999999999945], 0 past the bound
+    farther than 1.674 from a seam's end: 125029 points, most |phi| 3.553e-15 at [-6.1591000000000005, 8.294, 0.012599999999999945], 0 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    chamfer#5:bevel: 12619, 1.892e-1, 1490
+    moved by #1/extrusion#0:top: 552, 1.890e-1, 306
+    moved by #3/extrusion#2:side 0: 33, 8.882e-16, 0
+    moved by #3/extrusion#2:side 1: 29, 4.441e-16, 0
+    moved by #3/extrusion#2:side 2: 34, 4.441e-16, 0
+    moved by #3/extrusion#2:side 3: 31, 4.441e-16, 0
+volume: arris 1188.794493, SDF 1188.710482 +- 3.167526 (ADR-0047's estimate), apart 0.084011
+OpenCASCADE: RESULT valid 1 faces 15 solids 1 free 0 volume 1188.79
+RESULT C1 made valid=true occt=true bound=1.000e-4 past=1796 volume_within=true agrees=false
+        0.66 real         3.14 user         0.10 sys
+           331431936  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               24449  page reclaims
+                  36  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   4  voluntary context switches
+                9248  involuntary context switches
+         53866973003  instructions retired
+         10798347017  cycles elapsed
+           326845064  peak memory footprint
+timed: load at the start 2.13 2.56 2.83, at the end 3.00 2.73 2.89
+chord 1e-5 mm, spacing 0.05 mm, h 0.1 and 0.05 mm, band 8, bound max(1e-4, 10 x reference), limit 600 s
+
+### C2: B2 chamfered
+hard B-rep: 8 faces, 15 edges, built and fused in 0.008 s
+reference: the hard B-rep's 197689 points, most |phi_hard| 9.984e-6 at [-2.1355365440310243, -1.1672022957159378, 3.1296]
+seams by field: both operands' |phi| under 9.984e-5 at the edge's middle
+seam 0: normals 90.000 degrees apart, faces ["Plane", "Cylinder"]
+faces' names, e.g. ["moved by #1/extrusion#0:bottom", "moved by #1/extrusion#0:side 0", "moved by #1/extrusion#0:side 1"]; 0 sides of edges named by neither operand
+seams: 1 by name, 1 by field, the same: true
+arris: made in 0.001 s, 9 faces
+check Full: valid (0 violations)
+arris's new faces: 1
+  field at 215700 points in 0.249 s; |phi(h) - phi(h/2)| at most 0.000e0 where both lie within 0.4 (0 points beyond)
+  reference error 9.984e-6, bound 1.000e-4
+  arris's new faces: 24820 points, most |phi| 7.772e-16 at [-2.5977691135419083, -2.1178958889162547, 3.1296], 0 past the bound
+    farther than 1.674 from a seam's end: 24820 points, most |phi| 7.772e-16 at [-2.5977691135419083, -2.1178958889162547, 3.1296], 0 past
+  the others: 190880 points, most |phi| 7.067e-6 at [-1.2315967621958994, -3.383065882228175, 3.1296], 0 past the bound
+    farther than 1.674 from a seam's end: 190880 points, most |phi| 7.067e-6 at [-1.2315967621958994, -3.383065882228175, 3.1296], 0 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    chamfer#5:bevel: 23275, 7.772e-16, 0
+    moved by #1/extrusion#0:top: 1144, 1.401e-45, 0
+    moved by #3/cylinder#2:side: 401, 4.441e-16, 0
+volume: arris 1176.399393, SDF 1176.507738 +- 1.981921 (ADR-0047's estimate), apart 0.108344
+OpenCASCADE: RESULT valid 1 faces 9 solids 1 free 0 volume 1176.4
+RESULT C2 made valid=true occt=true bound=1.000e-4 past=0 volume_within=true agrees=true
+        0.57 real         2.43 user         0.05 sys
+           336871424  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               24773  page reclaims
+                  36  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                1905  involuntary context switches
+         42837395461  instructions retired
+          8409292874  cycles elapsed
+           332153504  peak memory footprint
+timed: load at the start 2.46 2.62 2.85, at the end 2.59 2.65 2.86
+chord 1e-5 mm, spacing 0.05 mm, h 0.1 and 0.05 mm, band 8, bound max(1e-4, 10 x reference), limit 600 s
+
+### C3: B6 chamfered: seams at 60 and 120 degrees
+hard B-rep: 11 faces, 24 edges, built and fused in 0.002 s
+reference: the hard B-rep's 128328 points, most |phi_hard| 3.553e-15 at [-6.1591000000000005, 8.294, 0.012599999999999945]
+seams by field: both operands' |phi| under 1.000e-7 at the edge's middle
+seam 0: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 1: normals 120.000 degrees apart, faces ["Plane", "Plane"]
+seam 2: normals 90.000 degrees apart, faces ["Plane", "Plane"]
+seam 3: normals 60.000 degrees apart, faces ["Plane", "Plane"]
+faces' names, e.g. ["moved by #1/extrusion#0:bottom", "moved by #1/extrusion#0:side 0", "moved by #1/extrusion#0:side 1"]; 0 sides of edges named by neither operand
+seams: 4 by name, 4 by field, the same: true
+arris: refused in 0.000 s: Degenerate { entities: [_, _, _], reason: Blend(VertexBlend) }
+ seam 0 alone: made, 12 faces
+  field at 131775 points in 0.206 s; |phi(h) - phi(h/2)| at most 0.000e0 where both lie within 0.4 (868 points beyond)
+  reference error 3.553e-15, bound 1.000e-4
+  arris's new faces: 1056 points, most |phi| 9.992e-16 at [-0.4582098936527357, 5.317000000000001, 3.7426], 0 past the bound
+    farther than 1.226 from a seam's end: 153 points, most |phi| 9.992e-16 at [0.35943019827847733, 5.5147419354838725, 3.544858064516129], 0 past
+  the others: 130719 points, most |phi| 4.335e-1 at [1.1250875060881216, -4.9129999999999985, 3.1296], 7535 past the bound
+    farther than 1.226 from a seam's end: 125407 points, most |phi| 4.335e-1 at [0.5654481618258265, -4.912999999999999, 3.1296], 4725 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    chamfer#6:bevel: 1023, 9.992e-16, 0
+    moved by #1/extrusion#0:top: 33, 1.401e-45, 0
+ seam 1 alone: made, 12 faces
+  field at 132197 points in 0.199 s; |phi(h) - phi(h/2)| at most 0.000e0 where both lie within 0.4 (512 points beyond)
+  reference error 3.553e-15, bound 1.000e-4
+  arris's new faces: 2756 points, most |phi| 5.807e-2 at [2.252590077608533, -4.912999999999999, 3.4314692863348224], 2756 past the bound
+    farther than 1.226 from a seam's end: 2120 points, most |phi| 5.807e-2 at [2.252590077608533, -3.709470588235293, 3.4314692863348224], 2120 past
+  the others: 129441 points, most |phi| 4.335e-1 at [1.2836979207457875, -4.9129999999999985, 3.1296], 5520 past the bound
+    farther than 1.226 from a seam's end: 123711 points, most |phi| 4.335e-1 at [0.5692126266281406, -4.912999999999999, 3.1296], 2120 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    chamfer#6:bevel: 2756, 5.807e-2, 2756
+ seam 2 alone: made, 12 faces
+  field at 131802 points in 0.201 s; |phi(h) - phi(h/2)| at most 0.000e0 where both lie within 0.4 (863 points beyond)
+  reference error 3.553e-15, bound 1.000e-4
+  arris's new faces: 1056 points, most |phi| 1.610e-15 at [-0.4582098936527369, -4.912999999999999, 3.7426000000000004], 0 past the bound
+    farther than 1.226 from a seam's end: 153 points, most |phi| 8.882e-16 at [0.30417720312145696, -4.912999999999999, 3.7426000000000004], 0 past
+  the others: 130746 points, most |phi| 4.335e-1 at [-0.8121256086659763, 4.542500000000001, 3.129599999999999], 7535 past the bound
+    farther than 1.226 from a seam's end: 125429 points, most |phi| 4.335e-1 at [1.8138743913340234, -3.6826899999999996, 3.1296], 4720 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    chamfer#6:bevel: 1025, 1.610e-15, 0
+    moved by #4/moved by #3/extrusion#2:side 1: 1, 6.661e-16, 0
+    moved by #4/moved by #3/extrusion#2:top: 30, 8.882e-16, 0
+ seam 3 alone: made, 12 faces
+  field at 133997 points in 0.199 s; |phi(h) - phi(h/2)| at most 0.000e0 where both lie within 0.4 (513 points beyond)
+  reference error 3.553e-15, bound 1.000e-4
+  arris's new faces: 4556 points, most |phi| 5.807e-2 at [-0.5474210632114306, 5.317000000000001, 3.6363429555871396], 4556 past the bound
+    farther than 1.226 from a seam's end: 3484 points, most |phi| 5.807e-2 at [-0.5474210632114307, 4.232000000000002, 3.6363429555871396], 3484 past
+  the others: 129441 points, most |phi| 4.335e-1 at [-0.2819491380777416, -4.9129999999999985, 3.1296], 5743 past the bound
+    farther than 1.226 from a seam's end: 123556 points, most |phi| 4.335e-1 at [0.43253615603990536, -4.912999999999999, 3.1296], 2225 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    chamfer#6:bevel: 4556, 5.807e-2, 4556
+  each seam alone: 4 of 4 made, the slowest 0.000 s
+RESULT C3 refused
+        1.08 real         6.76 user         0.08 sys
+           300974080  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               19341  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                4239  involuntary context switches
+        125326235696  instructions retired
+         24038068904  cycles elapsed
+           296485536  peak memory footprint
+timed: load at the start 2.47 2.61 2.83, at the end 3.07 2.73 2.87
+chord 1e-5 mm, spacing 0.05 mm, h 0.1 and 0.05 mm, band 8, bound max(1e-4, 10 x reference), limit 600 s
+
+### S1: a box hollowed: convex edges only
+hard B-rep: 6 faces, 12 edges, built and fused in 0.001 s
+reference: the hard B-rep's 61812 points, most |phi_hard| 2.176e-15 at [-5.019500000000001, -3.7321400000000002, 6.129500000000001]
+arris: made in 0.001 s, 12 faces
+check Full: valid (0 violations)
+arris's new faces: 6
+  field at 123624 points in 5.018 s; |phi(h) - phi(h/2)| at most 5.960e-9 where both lie within 0.4 (0 points beyond)
+  reference error 5.960e-9, bound 1.000e-4
+  arris's new faces: 61812 points, most |phi| 5.722e-9 at [4.5805000000000025, -3.7165, 1.10078], 0 past the bound
+    farther than 1.426 from a seam's end: 61812 points, most |phi| 5.722e-9 at [4.5805000000000025, -3.7165, 1.10078], 0 past
+  the others: 61812 points, most |phi| 7.153e-9 at [5.293500000000002, -4.4295, 3.4380200000000003], 0 past the bound
+    farther than 1.426 from a seam's end: 61812 points, most |phi| 7.153e-9 at [5.293500000000002, -4.4295, 3.4380200000000003], 0 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    shell#2:inner: 61812, 5.722e-9, 0
+volume: arris 245.954747, SDF 245.945930 +- 0.162980 (ADR-0047's estimate), apart 0.008818
+OpenCASCADE: RESULT valid 1 faces 12 solids 1 free 0 volume 245.955
+RESULT S1 made valid=true occt=true bound=1.000e-4 past=0 volume_within=true agrees=true
+        7.12 real        55.68 user         0.10 sys
+           220889088  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               19379  page reclaims
+                  36  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+               11516  involuntary context switches
+       1074384641682  instructions retired
+        195263205260  cycles elapsed
+           168624752  peak memory footprint
+timed: load at the start 2.36 2.58 2.78, at the end 2.15 2.52 2.76
+chord 1e-5 mm, spacing 0.05 mm, h 0.1 and 0.05 mm, band 8, bound max(1e-4, 10 x reference), limit 600 s
+
+### S2: an L prism hollowed: one concave edge
+hard B-rep: 8 faces, 18 edges, built and fused in 0.000 s
+reference: the hard B-rep's 84296 points, most |phi_hard| 1.986e-15 at [4.348363636363636, -4.256000000000001, 0.313]
+arris: made in 0.000 s, 16 faces
+check Full: valid (0 violations)
+arris's new faces: 8
+  field at 135112 points in 2.478 s; |phi(h) - phi(h/2)| at most 5.960e-9 where both lie within 0.4 (0 points beyond)
+  reference error 5.960e-9, bound 1.000e-4
+  arris's new faces: 50816 points, most |phi| 2.953e-1 at [-3.387, -2.565000000000001, 3.217090909090909], 1609 past the bound
+    farther than 1.426 from a seam's end: 50816 points, most |phi| 2.953e-1 at [-3.387, -2.565000000000001, 3.217090909090909], 1609 past
+  the others: 84296 points, most |phi| 5.870e-9 at [4.956000000000001, -3.836697674418605, 4.417], 0 past the bound
+    farther than 1.426 from a seam's end: 84296 points, most |phi| 5.870e-9 at [4.956000000000001, -3.836697674418605, 4.417], 0 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    shell#2:inner: 50816, 2.953e-1, 1609
+volume: arris 128.676450, SDF 128.400299 +- 0.292794 (ADR-0047's estimate), apart 0.276151
+OpenCASCADE: RESULT valid 1 faces 16 solids 1 free 0 volume 128.676
+RESULT S2 made valid=true occt=true bound=1.000e-4 past=1609 volume_within=true agrees=false
+        3.69 real        24.88 user         0.07 sys
+           128008192  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               13957  page reclaims
+                  36  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                5900  involuntary context switches
+        484788867129  instructions retired
+         87679267110  cycles elapsed
+           106824184  peak memory footprint
+timed: load at the start 2.15 2.52 2.76, at the end 3.02 2.70 2.82
+chord 1e-5 mm, spacing 0.05 mm, h 0.1 and 0.05 mm, band 8, bound max(1e-4, 10 x reference), limit 600 s
+
+### S3: a cylinder hollowed
+hard B-rep: 3 faces, 3 edges, built and fused in 0.001 s
+reference: the hard B-rep's 176226 points, most |phi_hard| 8.882e-16 at [-3.186295163815142, 2.139350841886973, 1.076]
+arris: made in 0.005 s, 6 faces
+check Full: valid (0 violations)
+arris's new faces: 3
+  field at 309074 points in 5.339 s; |phi(h) - phi(h/2)| at most 4.589e-4 where both lie within 0.4 (0 points beyond)
+  reference error 4.589e-4, bound 4.589e-3
+  arris's new faces: 132848 points, most |phi| 4.136e-4 at [-2.3153687549753914, -2.585617452220355, 2.491142857142857], 0 past the bound
+    farther than 1.426 from a seam's end: 132848 points, most |phi| 4.136e-4 at [-2.3153687549753914, -2.585617452220355, 2.491142857142857], 0 past
+  the others: 176226 points, most |phi| 4.591e-4 at [-2.959866214484669, 2.4510741245709458, 5.391], 0 past the bound
+    farther than 1.426 from a seam's end: 176226 points, most |phi| 4.591e-4 at [-2.959866214484669, 2.4510741245709458, 5.391], 0 past
+  the SDF's face at the new faces' points: points, most |phi|, past the bound:
+    shell#2:inner: 132848, 4.136e-4, 0
+volume: arris 180.431449, SDF 180.459784 +- 1.102402 (ADR-0047's estimate), apart 0.028335
+OpenCASCADE: RESULT valid 1 faces 6 solids 1 free 0 volume 180.431
+RESULT S3 made valid=true occt=true bound=4.589e-3 past=0 volume_within=true agrees=true
+        7.60 real        51.20 user         0.09 sys
+           191512576  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               17892  page reclaims
+                  36  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+               10663  involuntary context switches
+        938222319892  instructions retired
+        180815327051  cycles elapsed
+           137577024  peak memory footprint
+timed: load at the start 2.16 2.51 2.74, at the end 3.08 2.71 2.81
+chord 1e-5 mm, spacing 0.05 mm, h 0.1 and 0.05 mm, band 8, bound max(1e-4, 10 x reference), limit 600 s
+
+### S4: a sphere hollowed: NURBS faces of revolution
+hard B-rep: 2 faces, 5 edges, built and fused in 0.001 s
+reference: the hard B-rep not tessellated: GridTooLarge { face: _, points: 2307042 }
+arris: refused in 0.000 s: Degenerate { entities: [_], reason: Offset(NoExactOffset) }
+RESULT S4 refused
+        0.01 real         0.01 user         0.00 sys
+             6291456  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 560  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                   6  involuntary context switches
+           112548607  instructions retired
+            34257576  cycles elapsed
+             2965888  peak memory footprint
+timed: load at the start 2.10 2.50 2.72, at the end 2.10 2.50 2.72

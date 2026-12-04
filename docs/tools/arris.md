@@ -161,3 +161,15 @@ human accepted (ADR-0007). Each entry names the version it was seen on and where
   OpenCASCADE's `offsetperform` after `offsetparameter … c i`, to the same volume; it
   refuses a solid with any NURBS face as `Offset(NoExactOffset)`, a torus or sphere of
   revolution among them (0.9.1, 2026-11-09, the same).
+- On a fused union's seams, given by the provenance `Brep::fused` names faces with, `fillet`
+  and `chamfer` build the rolling ball and the bevel at `distance` from the edge on each
+  face, at any angle between the faces; where seams meet an edge of an operand's they carry
+  each to the corner and mitre them. Four seams of a wall leaning at 60° on a plate, each
+  made alone, it refused together as `Blend(VertexBlend)`; the seams of a cylinder with a
+  blade's NURBS faces, together and each alone, as `Unsupported` between two NURBS
+  surfaces, 44.191 s to refuse the ten together. Its provenance records a fillet's faces as
+  generated from the edge's `Forward` shape, whatever the edge's handle's orientation
+  (0.9.1 and 0.13.0 alike, 2026-12-05, [Q17's report](../../spikes/q17-blend-shell/REPORT.md)).
+- 0.13.0 builds in place of 0.9.1 with no change to stampino's code, its fillets, chamfers
+  and shells on Q17's fixtures the same to rounding; stampino's tests were not run on it
+  (2026-12-05, the same).
