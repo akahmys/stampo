@@ -4,7 +4,7 @@
 
 use std::f64::consts::{FRAC_PI_2, TAU};
 
-use stampino_param::{Graph, Transform};
+use stampino_param::{Graph, Tangents, Transform};
 
 use crate::error::EvalError;
 use crate::raster::Bounds;
@@ -103,6 +103,77 @@ pub struct Affine {
     q: [[f64; 3]; 3],
     t: [f64; 3],
     s: f64,
+    /// The tangents of `q`, `t` and `s` by a parameter, zero without one (ADR-0055).
+    dq: [[f64; 3]; 3],
+    dt: [f64; 3],
+    ds: f64,
+}
+
+/// `a`·`b`'s tangent, `da`·`b` + `a`·`db`.
+fn product_tangent(
+    (a, da): (&[[f64; 3]; 3], &[[f64; 3]; 3]),
+    (b, db): (&[[f64; 3]; 3], &[[f64; 3]; 3]),
+) -> [[f64; 3]; 3] {
+    let (x, y) = (product(da, b), product(a, db));
+    let mut out = [[0.0; 3]; 3];
+    for i in 0..3 {
+        for j in 0..3 {
+            out[i][j] = x[i][j] + y[i][j];
+        }
+    }
+    out
+}
+
+/// The tangents of an [`Affine`]'s q, t and s.
+type Tangent = ([[f64; 3]; 3], [f64; 3], f64);
+
+/// The tangents by the parameter `by` of transform `t`'s map's q, t and s, by the same
+/// formula as [`Affine::of`] taken in dual numbers.
+fn tangent_of(graph: &Graph, t: &Transform, by: &Tangents) -> Result<Tangent, EvalError> {
+    use crate::Scalar;
+    use crate::scalar::Sens;
+    let n = |v: stampino_param::Value| -> Result<Sens, EvalError> {
+        Ok(Sens { v: graph.number(v)?, d: by.of(v) })
+    };
+    let three = |[x, y, z]: [stampino_param::Value; 3]| -> Result<[Sens; 3], EvalError> {
+        Ok([n(x)?, n(y)?, n(z)?])
+    };
+    let one = Sens::from_f64(1.0);
+    let [ax, ay, az] = three(t.axis())?;
+    let length = ax.hypotenuse(ay).hypotenuse(az);
+    let [x, y, z] = [ax / length, ay / length, az / length];
+    let angle = n(t.angle())?;
+    let (s0, c0) = sin_cos(angle.v);
+    let (sin, cos) = (Sens { v: s0, d: c0 * angle.d }, Sens { v: c0, d: -s0 * angle.d });
+    let k = one - cos;
+    let turn = [
+        [cos + x * x * k, x * y * k - z * sin, x * z * k + y * sin],
+        [y * x * k + z * sin, cos + y * y * k, y * z * k - x * sin],
+        [z * x * k - y * sin, z * y * k + x * sin, cos + z * z * k],
+    ];
+    let q = match t.mirror() {
+        Some(normal) => {
+            let m = three(normal)?;
+            let nn = m[0] * m[0] + m[1] * m[1] + m[2] * m[2];
+            let two = Sens::from_f64(-2.0);
+            let mut mirror = m.map(|a| m.map(|b| two * a * b / nn));
+            for (i, row) in mirror.iter_mut().enumerate() {
+                row[i] = row[i] + one;
+            }
+            let mut out = [[Sens::zero(); 3]; 3];
+            for i in 0..3 {
+                for j in 0..3 {
+                    for (l, row) in mirror.iter().enumerate() {
+                        out[i][j] = out[i][j] + turn[i][l] * row[j];
+                    }
+                }
+            }
+            out
+        }
+        None => turn,
+    };
+    let translation = three(t.translation())?;
+    Ok((q.map(|row| row.map(|e| e.d)), translation.map(|e| e.d), n(t.scale())?.d))
 }
 
 /// `a` · `b`, rows first, each entry summed in one order.
@@ -136,8 +207,46 @@ fn times_transposed(m: &[[f64; 3]; 3], [x, y, z]: [f64; 3]) -> [f64; 3] {
 
 impl Affine {
     /// The identity.
-    pub const IDENTITY: Self =
-        Self { q: [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]], t: [0.0; 3], s: 1.0 };
+    pub const IDENTITY: Self = Self {
+        q: [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]],
+        t: [0.0; 3],
+        s: 1.0,
+        dq: [[0.0; 3]; 3],
+        dt: [0.0; 3],
+        ds: 0.0,
+    };
+
+    /// The bits of its tangents, a placement's key beside [`Affine::bits`].
+    pub(crate) fn tangent_bits(&self) -> [u64; 13] {
+        let mut out = [0; 13];
+        let values = self.dq.iter().flatten().chain(&self.dt).chain([&self.ds]);
+        for (slot, value) in out.iter_mut().zip(values) {
+            *slot = value.to_bits();
+        }
+        out
+    }
+
+    /// Whether a parameter moves it: a tangent not zero.
+    pub(crate) fn moves(&self) -> bool {
+        self.dq.iter().flatten().chain(&self.dt).chain([&self.ds]).any(|d| *d != 0.0)
+    }
+
+    /// The move by `t`, its tangent by a parameter `dt`.
+    pub(crate) const fn translation_with(t: [f64; 3], dt: [f64; 3]) -> Self {
+        Self { t, dt, ..Self::IDENTITY }
+    }
+
+    /// `p` mapped back, a point fixed in the world, and its tangent by a parameter.
+    pub(crate) fn invert_sens(&self, p: [f64; 3]) -> [crate::scalar::Sens; 3] {
+        use crate::scalar::Sens;
+        let local = self.invert(p);
+        let r = [0, 1, 2].map(|i| p[i] - self.t[i]);
+        // local = Qᵀ r / s: d local = (dQᵀ r − Qᵀ dt) / s − local · ds / s.
+        let a = times_transposed(&self.dq, r);
+        let b = times_transposed(&self.q, self.dt);
+        [0, 1, 2]
+            .map(|i| Sens { v: local[i], d: (a[i] - b[i]) / self.s - local[i] * self.ds / self.s })
+    }
 
     /// The transform `t`'s map, its values read from `graph`: p ↦ t + R · M · (s · p), M the
     /// mirror, I − 2nnᵀ/(n · n), and R the turn by Rodrigues' formula about the unit axis.
@@ -146,6 +255,19 @@ impl Affine {
     ///
     /// The graph's error reading a value.
     pub fn of(graph: &Graph, t: &Transform) -> Result<Self, EvalError> {
+        Self::of_by(graph, t, None)
+    }
+
+    /// [`Affine::of`], its tangents by the parameter `by` beside it, none for none.
+    ///
+    /// # Errors
+    ///
+    /// The graph's error reading a value or its tangent.
+    pub(crate) fn of_by(
+        graph: &Graph,
+        t: &Transform,
+        by: Option<&Tangents>,
+    ) -> Result<Self, EvalError> {
         let three = |[x, y, z]: [stampino_param::Value; 3]| -> Result<[f64; 3], EvalError> {
             Ok([graph.number(x)?, graph.number(y)?, graph.number(z)?])
         };
@@ -173,7 +295,11 @@ impl Affine {
             }
             None => turn,
         };
-        Ok(Self { q, t: three(t.translation())?, s: graph.number(t.scale())? })
+        let (dq, dt, ds) = match by {
+            Some(by) => tangent_of(graph, t, by)?,
+            None => ([[0.0; 3]; 3], [0.0; 3], 0.0),
+        };
+        Ok(Self { q, t: three(t.translation())?, s: graph.number(t.scale())?, dq, dt, ds })
     }
 
     /// The move by `t`.
@@ -185,11 +311,19 @@ impl Affine {
     /// `self` · Rz(`angle`) · `other`: `other` first, then the turn by `angle` about z.
     #[must_use]
     pub fn then(&self, angle: f64, other: &Self) -> Self {
-        let turned = product(&self.q, &Rotation::about_z(angle).matrix());
+        let rz = Rotation::about_z(angle).matrix();
+        let turned = product(&self.q, &rz);
         let moved = times(&turned, other.t).map(|e| self.s * e);
         let t = [0, 1, 2]
             .map(|i| moved.get(i).copied().unwrap_or(0.0) + self.t.get(i).copied().unwrap_or(0.0));
-        Self { q: product(&turned, &other.q), t, s: self.s * other.s }
+        // The tangents, by the product rule, Rz fixed.
+        let d_turned = product(&self.dq, &rz);
+        let dq = product_tangent((&turned, &d_turned), (&other.q, &other.dq));
+        let to = times(&turned, other.t);
+        let (a, b) = (times(&d_turned, other.t), times(&turned, other.dt));
+        let dt = [0, 1, 2].map(|i| self.ds * to[i] + self.s * (a[i] + b[i]) + self.dt[i]);
+        let ds = self.ds * other.s + self.s * other.ds;
+        Self { q: product(&turned, &other.q), t, s: self.s * other.s, dq, dt, ds }
     }
 
     /// Its bits, the key a table holds it by.
@@ -276,6 +410,27 @@ impl Placement {
     /// The scale its distances are multiplied by: φ′(p) = s · φ(G⁻¹p).
     pub(crate) fn scale(self) -> f64 {
         self.general.map_or(1.0, |g| g.s)
+    }
+
+    /// Whether a parameter moves it: a tangent of its general part not zero.
+    pub(crate) fn moves(self) -> bool {
+        self.general.is_some_and(|g| g.moves())
+    }
+
+    /// `p` mapped back, and its tangent by a parameter; the turn about z, a pattern's whole
+    /// count's, is fixed.
+    pub(crate) fn invert_sens(self, p: [f64; 3]) -> [crate::scalar::Sens; 3] {
+        use crate::scalar::Sens;
+        let back = self.general.map_or_else(|| p.map(|v| Sens { v, d: 0.0 }), |g| g.invert_sens(p));
+        let v = self.rotation.invert(back.map(|e| e.v));
+        let d = self.rotation.invert(back.map(|e| e.d));
+        [0, 1, 2].map(|i| Sens { v: v[i], d: d[i] })
+    }
+
+    /// The scale, and its tangent by a parameter.
+    pub(crate) fn scale_sens(self) -> crate::scalar::Sens {
+        let (v, d) = self.general.map_or((1.0, 0.0), |g| (g.s, g.ds));
+        crate::scalar::Sens { v, d }
     }
 
     /// `p` mapped back: where the solid placed has the point the unplaced one has at `p`.

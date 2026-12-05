@@ -22,6 +22,34 @@ impl NodeId {
     }
 }
 
+/// Each node's tangent by one parameter, and whether the parameter reaches it: its tangent
+/// not zero, or an operand reached (ADR-0055). Made by [`Graph::tangents`].
+#[derive(Debug, Clone, PartialEq)]
+pub struct Tangents {
+    tangents: Vec<f64>,
+    reached: Vec<bool>,
+}
+
+impl Tangents {
+    /// ∂`value`/∂ the parameter: a number's zero, a scalar node's its own; zero for a node
+    /// not held.
+    #[must_use]
+    pub fn of(&self, value: Value) -> f64 {
+        match value {
+            Value::Number(_) => 0.0,
+            Value::Scalar(id) => {
+                id.place().and_then(|place| self.tangents.get(place).copied()).unwrap_or(0.0)
+            }
+        }
+    }
+
+    /// Whether the parameter reaches `node`; not for a node not held.
+    #[must_use]
+    pub fn reaches(&self, node: NodeId) -> bool {
+        node.place().and_then(|place| self.reached.get(place).copied()).unwrap_or(false)
+    }
+}
+
 impl core::fmt::Display for NodeId {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         write!(f, "#{}", self.0)
@@ -47,6 +75,50 @@ impl Graph {
     #[must_use]
     pub const fn new(unit: Unit) -> Self {
         Self { unit, nodes: Vec::new(), values: Vec::new(), shells: Vec::new() }
+    }
+
+    /// Each node's tangent by the parameter `by`, and whether `by` reaches it (ADR-0055):
+    /// a scalar's ∂/∂`by`, `by`'s one, another parameter's zero, a formula's by forward
+    /// differentiation of its expression; the nodes walked in the order of their ids, a
+    /// topological order, so that each operand's is found first.
+    ///
+    /// # Errors
+    ///
+    /// [`GraphError::NotAParameter`], naming `by` as both, if `by` is no parameter; a
+    /// formula's expression's.
+    pub fn tangents(&self, by: NodeId) -> Result<Tangents, GraphError> {
+        if !matches!(self.get(by)?, Node::Parameter(_)) {
+            return Err(GraphError::NotAParameter { node: by, operand: by });
+        }
+        let mut out = Tangents { tangents: Vec::new(), reached: Vec::new() };
+        for (place, node) in self.nodes.iter().enumerate() {
+            let at = NodeId(u32::try_from(place).map_err(|_| GraphError::Full)?);
+            let tangent = if let Node::Formula(formula) = node {
+                let mut operands = Vec::new();
+                for operand in formula.operands() {
+                    let name = self
+                        .get(*operand)?
+                        .scalar_name()
+                        .ok_or(GraphError::UnknownOperand { node: at, operand: *operand })?;
+                    let value = Value::Scalar(*operand);
+                    operands.push((name, (self.number(value)?, out.of(value))));
+                }
+                let value = |name: &str| operands.iter().find(|(n, _)| *n == name).map(|(_, v)| *v);
+                let (_, d) = formula
+                    .expression()
+                    .tangent(value)
+                    .map_err(|error| GraphError::Expression { node: at, error })?;
+                d
+            } else if at == by {
+                1.0
+            } else {
+                0.0
+            };
+            let reached = tangent != 0.0 || node.operands().into_iter().any(|o| out.reaches(o));
+            out.tangents.push(tangent);
+            out.reached.push(reached);
+        }
+        Ok(out)
     }
 
     /// The unit of length its numbers are in.

@@ -136,6 +136,70 @@ impl Function {
         Self::ALL.into_iter().find(|f| f.name() == name)
     }
 
+    /// A one-operand function's value and tangent (ADR-0055).
+    fn tangent1(self, (a, da): (f64, f64)) -> (f64, f64) {
+        let v = self.apply(a, 0.0);
+        let d = match self {
+            Self::Sqrt => da / (2.0 * v),
+            Self::Abs => {
+                if a > 0.0 || (a == 0.0 && da >= 0.0) {
+                    da
+                } else {
+                    -da
+                }
+            }
+            Self::Exp => v * da,
+            Self::Ln => da / a,
+            Self::Sin => a.cos() * da,
+            Self::Cos => -a.sin() * da,
+            Self::Tan => da / (a.cos() * a.cos()),
+            Self::Asin => da / (1.0 - a * a).sqrt(),
+            Self::Acos => -da / (1.0 - a * a).sqrt(),
+            Self::Atan => da / (1.0 + a * a),
+            Self::Min | Self::Max | Self::Pow | Self::Atan2 => f64::NAN,
+        };
+        (v, d)
+    }
+
+    /// A two-operand function's value and tangent, a tie of a min's or a max's values
+    /// one-sided towards a larger parameter (ADR-0055).
+    fn tangent2(self, (a, da): (f64, f64), (b, db): (f64, f64)) -> (f64, f64) {
+        let v = self.apply(a, b);
+        let d = match self {
+            // By value, then by tangent: the dual's order.
+            Self::Min => {
+                if (a, da) <= (b, db) {
+                    da
+                } else {
+                    db
+                }
+            }
+            Self::Max => {
+                if (a, da) >= (b, db) {
+                    da
+                } else {
+                    db
+                }
+            }
+            Self::Pow => {
+                let by_base = if db == 0.0 { 0.0 } else { v * a.ln() * db };
+                b * a.powf(b - 1.0) * da + by_base
+            }
+            Self::Atan2 => (b * da - a * db) / (a * a + b * b),
+            Self::Sqrt
+            | Self::Abs
+            | Self::Exp
+            | Self::Ln
+            | Self::Sin
+            | Self::Cos
+            | Self::Tan
+            | Self::Asin
+            | Self::Acos
+            | Self::Atan => f64::NAN,
+        };
+        (v, d)
+    }
+
     fn apply(self, a: f64, b: f64) -> f64 {
         match self {
             Self::Sqrt => a.sqrt(),
@@ -367,6 +431,61 @@ impl Expression {
             }
         }
         out
+    }
+
+    /// Its value and its tangent, each name's given by `value`, by forward
+    /// differentiation: a min or max takes the operand that `evaluate` does, the second on a
+    /// tie of values only when its tangent is the larger (max) or smaller (min).
+    ///
+    /// # Errors
+    ///
+    /// Those of [`Expression::evaluate`].
+    pub fn tangent(
+        &self,
+        value: impl Fn(&str) -> Option<(f64, f64)>,
+    ) -> Result<(f64, f64), ExprError> {
+        let mut stack: Vec<(f64, f64)> = Vec::new();
+        let malformed = |at| ExprError { at, kind: ExprErrorKind::Unexpected };
+        for (op, at) in &self.program {
+            let at = *at;
+            let mut pop = || stack.pop().ok_or_else(|| malformed(at));
+            let v = match op {
+                Op::Number(n) => (*n, 0.0),
+                Op::Pi => (core::f64::consts::PI, 0.0),
+                Op::Name(name) => value(name).ok_or_else(|| ExprError {
+                    at,
+                    kind: ExprErrorKind::UnknownName(name.clone()),
+                })?,
+                Op::Negate => {
+                    let (a, da) = pop()?;
+                    (-a, -da)
+                }
+                Op::Binary(binary) => {
+                    let ((b, db), (a, da)) = (pop()?, pop()?);
+                    match binary {
+                        Binary::Add => (a + b, da + db),
+                        Binary::Subtract => (a - b, da - db),
+                        Binary::Multiply => (a * b, da * b + a * db),
+                        Binary::Divide => (a / b, (da * b - a * db) / (b * b)),
+                    }
+                }
+                Op::Call(function) => {
+                    if function.arity() == 2 {
+                        let ((b, db), (a, da)) = (pop()?, pop()?);
+                        function.tangent2((a, da), (b, db))
+                    } else {
+                        function.tangent1(pop()?)
+                    }
+                }
+            };
+            stack.push(v);
+        }
+        let result = stack.pop().filter(|_| stack.is_empty()).ok_or_else(|| malformed(0))?;
+        if result.0.is_finite() {
+            Ok(result)
+        } else {
+            Err(ExprError { at: 0, kind: ExprErrorKind::NotFinite })
+        }
     }
 
     /// Its value, each name's value given by `value`.

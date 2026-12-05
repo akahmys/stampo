@@ -116,9 +116,23 @@ impl Boolean {
 /// intersection's of negated values. The grids take it in `f64`, the pointwise field in its
 /// scalar, a dual number's gradient through it (ADR-0035, ADR-0054).
 pub(crate) fn blended<T: Scalar>(operation: Hard, a: T, b: T, join: Join) -> T {
+    blended_with(operation, a, b, join, [0.0; 2])
+}
+
+/// [`blended`], the join's lengths carrying their tangents `tangent` by a parameter: the
+/// radius's, or the bevel's c1's and c2's (ADR-0055).
+pub(crate) fn blended_with<T: Scalar>(
+    operation: Hard,
+    a: T,
+    b: T,
+    join: Join,
+    [t1, t2]: [f64; 2],
+) -> T {
     let union = |a: T, b: T| match join {
-        Join::Round(r) => round(a, b, r),
-        Join::Bevel(c1, c2) => a.smaller(b).smaller(bevel(a, b, c1, c2)),
+        Join::Round(r) => round(a, b, T::constant(r, t1)),
+        Join::Bevel(c1, c2) => {
+            a.smaller(b).smaller(bevel(a, b, T::constant(c1, t1), T::constant(c2, t2)))
+        }
     };
     match operation {
         Hard::Union => union(a, b),
@@ -140,23 +154,23 @@ pub(crate) fn rounded<T: Scalar>(operation: Hard, a: T, b: T, join: Join) -> boo
             let r = T::from_f64(r);
             x < r && y < r
         }
-        Join::Bevel(c1, c2) => bevel(x, y, c1, c2) < x.smaller(y),
+        Join::Bevel(c1, c2) => bevel(x, y, T::from_f64(c1), T::from_f64(c2)) < x.smaller(y),
     }
 }
 
 /// The bevel's term of the union of distances `a` and `b`, (c1·a + c2·b − c1·c2) /
 /// √(c1² + c2²): zero at (a, b) = (0, c1) and (c2, 0), the distance to the bevel's plane
 /// where the faces meet at right angles (ADR-0054).
-fn bevel<T: Scalar>(a: T, b: T, c1: f64, c2: f64) -> T {
-    let scale = c1.hypot(c2).recip();
-    T::from_f64(c1 * scale) * a + T::from_f64(c2 * scale) * b - T::from_f64(c1 * c2 * scale)
+fn bevel<T: Scalar>(a: T, b: T, c1: T, c2: T) -> T {
+    let scale = T::from_f64(1.0) / c1.hypotenuse(c2);
+    c1 * scale * a + c2 * scale * b - c1 * c2 * scale
 }
 
 /// The round union of distances `a` and `b` by radius `r`: the smaller where either is at
 /// least `r`, else `r` less the distance from (a, b) to (r, r), whose zero set between two
 /// planes is the circle of radius `r` tangent to both (ADR-0035).
-fn round<T: Scalar>(a: T, b: T, r: f64) -> T {
-    let (r, zero) = (T::from_f64(r), T::zero());
+fn round<T: Scalar>(a: T, b: T, r: T) -> T {
+    let zero = T::zero();
     r.larger(a.smaller(b)) - (r - a).larger(zero).hypotenuse((r - b).larger(zero))
 }
 

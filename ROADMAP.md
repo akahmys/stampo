@@ -9,19 +9,21 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the retrospective after Q17 (2026-12-05, PLANNING.md §7), over five units
-  since 3ff5871. Its four proposals, the owner deciding, are committed with ADR-0040 and
-  ADR-0042: the version stage's slow checks run at each retrospective, a spike's bound
-  raised by its reference's error capping that error first, a spike's plan placing a
-  fixture for each property its answer may depend on, and refactored code no bits record
-  reaches shown held by a break. Run so at `b656ee4`: `tests.py --version` passed, the most
-  CPU acceptance_m2_parts' 261.8 s of 300; `boundary.py` passed its 22 cases. No code was
-  refactored, the only code since v0.8.0 being 726994f's move.
+- **Done**: M8's first unit, ∂φ/∂p in the public API by Q38's mechanism (ADR-0055), a
+  search's foot not carried yet: `sensitivity(&graph, root, &settings, parameter,
+  &points)`, the value by the f64 path and the derivative by `Sens`, the parameter's
+  tangents an argument (`Graph::tangents`), and `EvalError::NotDifferentiable` where p
+  reaches a meshed part, a moved numeric shape, a search's input or a moved redistanced
+  blend operand. `tests/sensitivity.rs`'s 22 fixtures lie within 1e-10 of Richardson's
+  extrapolation, at most 2.143e-11 off, the reference's error at most 2.146e-11 (voxel
+  0.25, 2026-12-05); 26 of 26 breaks failed as expected; `xtask bits compare` found the
+  five bits graphs the same; the binary took 7.4 s of CPU and 40 MB.
 - **Next**, in the owner's order (2026-11-30; item 4's place, 2026-12-04), each unit's
   plan approved first (PLANNING.md §7):
-  1. M8, shape sensitivities by dual numbers (§2): spikes Q38 (ADR-0055) and Q38b run
-     (`spikes/q38b-search`, 2026-12-05); ADR-0055 rewritten from Q38b's report, the owner
-     deciding; then the plan of ∂φ/∂p in the public API.
+  1. M8, shape sensitivities by dual numbers (§2): its second unit, a search's foot
+     carried by Q38b's polished implicit tangent (a scroll's angles and centre z, a loft's
+     sections' `at`, a moved numeric shape), with its reference's foot refined without
+     globals; the owner splitting the API in two units (2026-12-05).
   2. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
      acceptance (§2).
   3. M6, lattices (Q15, §2).
@@ -119,8 +121,10 @@ History is in git.
     data's in Q29b's bed at `f5e38cd` (2026-11-28), unmeasured since Hermite data's paths
     changed (Q30, M9), Q29b needing a patched copy. `tests/ties.rs` holds neither `m3` nor
     `row`, whose step 0.3 is no dyadic rational, their references needing exact arithmetic.
+  - m5_shell's binary took 76.4 s of its 80 s of CPU at `e5f345d` on a quiet machine
+    (`timed.py --wait`, 2026-12-05), 79.5 s in a gate at a load of 3.9 to 5.4.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 
@@ -310,7 +314,8 @@ refused (the owner, 2026-12-05).
 - [x] Spike: ∂φ/∂p through a nearest point's search, a scroll's angles and centre z, a
       loft's sections' `at` and a field found numerically moved by p
       (`spikes/q38b-search`, Q38b, the owner splitting it from Q38, 2026-12-05)
-- [ ] ∂φ/∂p for a parameter p, in the public API (ARCHITECTURE.md §4.5, ADR-0015)
+- [ ] ∂φ/∂p for a parameter p, in the public API (ARCHITECTURE.md §4.5, ADR-0015): at
+      points, a search's foot refused (first unit, 2026-12-05); a search's foot carried
 - [ ] **Accepted when** a sensitivity matches a finite difference of the SDF within a bound
       measured first
 

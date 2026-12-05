@@ -33,6 +33,100 @@ pub trait Scalar:
     /// The square root.
     #[must_use]
     fn square_root(self) -> Self;
+    /// A shape's constant of `value`, its tangent by a parameter `tangent`; `from_f64(value)`
+    /// but for a type that carries the tangent (ADR-0055).
+    fn constant(value: f64, tangent: f64) -> Self {
+        let _ = tangent;
+        Self::from_f64(value)
+    }
+}
+
+/// A dual number for the sensitivity by one parameter p, its value and ∂/∂p (ADR-0055). It
+/// compares by its value, then by its tangent, so that a min or max of tied terms takes the
+/// derivative one-sided towards a larger p.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Sens {
+    /// The value.
+    pub v: f64,
+    /// Its derivative by p.
+    pub d: f64,
+}
+
+impl PartialOrd for Sens {
+    fn partial_cmp(&self, other: &Self) -> Option<core::cmp::Ordering> {
+        match self.v.partial_cmp(&other.v)? {
+            core::cmp::Ordering::Equal => self.d.partial_cmp(&other.d),
+            unequal @ (core::cmp::Ordering::Less | core::cmp::Ordering::Greater) => Some(unequal),
+        }
+    }
+}
+
+impl Add for Sens {
+    type Output = Self;
+    fn add(self, o: Self) -> Self {
+        Self { v: self.v + o.v, d: self.d + o.d }
+    }
+}
+
+impl Sub for Sens {
+    type Output = Self;
+    fn sub(self, o: Self) -> Self {
+        Self { v: self.v - o.v, d: self.d - o.d }
+    }
+}
+
+impl Mul for Sens {
+    type Output = Self;
+    fn mul(self, o: Self) -> Self {
+        Self { v: self.v * o.v, d: self.d * o.v + self.v * o.d }
+    }
+}
+
+impl Div for Sens {
+    type Output = Self;
+    fn div(self, o: Self) -> Self {
+        Self { v: self.v / o.v, d: (self.d * o.v - self.v * o.d) / (o.v * o.v) }
+    }
+}
+
+impl Neg for Sens {
+    type Output = Self;
+    fn neg(self) -> Self {
+        Self { v: -self.v, d: -self.d }
+    }
+}
+
+impl Scalar for Sens {
+    fn zero() -> Self {
+        Self { v: 0.0, d: 0.0 }
+    }
+    fn from_f64(value: f64) -> Self {
+        Self { v: value, d: 0.0 }
+    }
+    fn constant(value: f64, tangent: f64) -> Self {
+        Self { v: value, d: tangent }
+    }
+    /// At zero, one-sided towards a larger p.
+    fn absolute(self) -> Self {
+        if self.v < 0.0 || (self.v == 0.0 && self.d < 0.0) { -self } else { self }
+    }
+    fn larger(self, other: Self) -> Self {
+        if other > self { other } else { self }
+    }
+    fn smaller(self, other: Self) -> Self {
+        if other < self { other } else { self }
+    }
+    /// Where both are zero, one-sided towards a larger p: hypot of the tangents.
+    fn hypotenuse(self, other: Self) -> Self {
+        let h = self.v.hypot(other.v);
+        let d =
+            if h > 0.0 { (self.v * self.d + other.v * other.d) / h } else { self.d.hypot(other.d) };
+        Self { v: h, d }
+    }
+    fn square_root(self) -> Self {
+        let s = self.v.sqrt();
+        Self { v: s, d: self.d * 0.5 / s }
+    }
 }
 
 impl Scalar for f64 {

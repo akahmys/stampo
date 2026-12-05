@@ -22,7 +22,7 @@ pub use crossing::crosses;
 pub use curve::{Curve, Curve3d, MAX_DEGREE};
 pub use error::{GraphError, InterpolationError, Limit, Requirement};
 pub use expr::{ExprError, ExprErrorKind, Expression};
-pub use graph::{Graph, NodeId};
+pub use graph::{Graph, NodeId, Tangents};
 pub use interpolate::{Interpolation, MAX_POINTS};
 pub use law::Law;
 pub use node::{

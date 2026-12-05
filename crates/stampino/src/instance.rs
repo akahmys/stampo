@@ -3,9 +3,10 @@
 //! point share (ARCHITECTURE.md §5).
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 use stampino_param::{
-    CircularPattern, Graph, GraphError, Joined, Meshed, Node, NodeId, Placed, Role,
+    CircularPattern, Graph, GraphError, Joined, Meshed, Node, NodeId, Placed, Role, Tangents, Value,
 };
 
 use crate::bounds::{reached_bounds, shape_box};
@@ -53,7 +54,18 @@ pub(crate) type Instance = (NodeId, Place);
 #[derive(Clone, Debug)]
 pub struct Placements {
     rows: Vec<Affine>,
-    numbers: BTreeMap<[u64; 13], u32>,
+    numbers: BTreeMap<[u64; 26], u32>,
+    /// The parameter each part's tangents are taken by, none for none (ADR-0055).
+    by: Option<Arc<Tangents>>,
+}
+
+/// A placement's key, its bits and its tangents' bits.
+fn key(a: &Affine) -> [u64; 26] {
+    let mut out = [0; 26];
+    for (slot, bits) in out.iter_mut().zip(a.bits().into_iter().chain(a.tangent_bits())) {
+        *slot = bits;
+    }
+    out
 }
 
 impl Default for Placements {
@@ -68,8 +80,24 @@ impl Placements {
     pub fn new() -> Self {
         Self {
             rows: vec![Affine::IDENTITY],
-            numbers: BTreeMap::from([(Affine::IDENTITY.bits(), 0)]),
+            numbers: BTreeMap::from([(key(&Affine::IDENTITY), 0)]),
+            by: None,
         }
+    }
+
+    /// The identity alone, each part's tangents to be taken by the parameter `by`.
+    pub(crate) fn by(by: Option<Arc<Tangents>>) -> Self {
+        Self { by, ..Self::new() }
+    }
+
+    /// The tangents by the parameter, none for none.
+    pub(crate) fn tangents(&self) -> Option<Arc<Tangents>> {
+        self.by.clone()
+    }
+
+    /// ∂`value`/∂ its parameter, zero for none.
+    fn tangent(&self, value: Value) -> f64 {
+        self.by.as_deref().map_or(0.0, |t| t.of(value))
     }
 
     /// The general part of row `row`, none for row 0.
@@ -107,7 +135,7 @@ impl Placements {
     ) -> Result<u32, EvalError> {
         let g = self.general(node, row)?.unwrap_or(Affine::IDENTITY);
         let bits = g.then(angle, t);
-        let key = bits.bits();
+        let key = key(&bits);
         if let Some(row) = self.numbers.get(&key) {
             return Ok(*row);
         }
@@ -133,9 +161,27 @@ impl Placements {
         step: [f64; 3],
         count: u32,
     ) -> Result<Vec<u32>, EvalError> {
+        self.linear_with(node, (angle, row), (step, [0.0; 3]), count)
+    }
+
+    /// [`Placements::linear`], the step's tangent by a parameter `d_step` (ADR-0055).
+    ///
+    /// # Errors
+    ///
+    /// Those of [`Placements::moved`].
+    pub(crate) fn linear_with(
+        &mut self,
+        node: NodeId,
+        (angle, row): (f64, u32),
+        (step, d_step): ([f64; 3], [f64; 3]),
+        count: u32,
+    ) -> Result<Vec<u32>, EvalError> {
         (0..count)
             .map(|k| {
-                let moved = Affine::translation(step.map(|e| f64::from(k) * e));
+                let moved = Affine::translation_with(
+                    step.map(|e| f64::from(k) * e),
+                    d_step.map(|e| f64::from(k) * e),
+                );
                 self.moved(node, angle, row, &moved)
             })
             .collect()
@@ -185,11 +231,14 @@ pub(crate) fn parts(
         Role::Placed(Placed::LinearPattern(pattern)) => {
             let (count, [x, y, z]) = (graph.copies(id, pattern.count())?, pattern.step());
             let step = [graph.number(x)?, graph.number(y)?, graph.number(z)?];
-            let rows = placements.linear(id, (place.angle(), place.row), step, count)?;
+            let d_step = [x, y, z].map(|v| placements.tangent(v));
+            let rows =
+                placements.linear_with(id, (place.angle(), place.row), (step, d_step), count)?;
             rows.into_iter().map(|row| (pattern.operand(), Place { angle: 0, row })).collect()
         }
         Role::Placed(Placed::Transform(t)) => {
-            let row = placements.moved(id, place.angle(), place.row, &Affine::of(graph, t)?)?;
+            let moved = Affine::of_by(graph, t, placements.by.as_deref())?;
+            let row = placements.moved(id, place.angle(), place.row, &moved)?;
             vec![(t.operand(), Place { angle: 0, row })]
         }
     })

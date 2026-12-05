@@ -4,10 +4,12 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use stampino_param::{Curve, Graph, Law, Node, NodeId, Profile, Shape, Thickening};
+use stampino_param::{
+    Curve, Graph, Law, Node, NodeId, Profile, Shape, Tangents, Thickening, Value,
+};
 
 use crate::error::EvalError;
-use crate::scalar::{Dual, Probe};
+use crate::scalar::{Dual, Probe, Sens};
 use crate::surface::Ruled;
 use crate::vector::{dot, sub};
 use crate::{Scalar, curve, law, scroll, sdf, sweep, tpms};
@@ -69,10 +71,11 @@ impl Thickened<'_> {
 
 /// A signed distance in closed form, generic over the scalar (ARCHITECTURE.md §4.5).
 pub(crate) enum Closed<'g> {
-    /// The cylinder of `radius` on the z axis, z in `z`.
-    Cylinder { radius: f64, z: [f64; 2] },
+    /// The cylinder of `radius` on the z axis, z in `z`, `d_radius` and `d_z` their
+    /// tangents by a parameter.
+    Cylinder { radius: f64, z: [f64; 2], d_radius: f64, d_z: [f64; 2] },
     /// The extrusion of `polygon`, z in `z`.
-    Extrusion { polygon: &'g [[f64; 2]], z: [f64; 2] },
+    Extrusion { polygon: &'g [[f64; 2]], z: [f64; 2], d_z: [f64; 2] },
     /// The full turn about z of `polygon`, in the (ρ, z) half-plane.
     Revolution { polygon: &'g [[f64; 2]] },
 }
@@ -81,11 +84,14 @@ impl Closed<'_> {
     /// The signed distance at `p`.
     pub(crate) fn at<T: Scalar>(&self, p: [T; 3]) -> T {
         match *self {
-            Self::Cylinder { radius, z: [lo, hi] } => {
-                sdf::cylinder(p, T::from_f64(radius), T::from_f64(lo), T::from_f64(hi))
-            }
-            Self::Extrusion { polygon, z: [lo, hi] } => {
-                sdf::extrusion(p, polygon, T::from_f64(lo), T::from_f64(hi))
+            Self::Cylinder { radius, z: [lo, hi], d_radius, d_z: [d_lo, d_hi] } => sdf::cylinder(
+                p,
+                T::constant(radius, d_radius),
+                T::constant(lo, d_lo),
+                T::constant(hi, d_hi),
+            ),
+            Self::Extrusion { polygon, z: [lo, hi], d_z: [d_lo, d_hi] } => {
+                sdf::extrusion(p, polygon, T::constant(lo, d_lo), T::constant(hi, d_hi))
             }
             Self::Revolution { polygon } => sdf::revolution(p, polygon),
         }
@@ -99,7 +105,7 @@ impl Closed<'_> {
     pub(crate) fn face(&self, [x, y, z]: [f64; 3]) -> Option<Face> {
         let end = |count: usize, range: [f64; 2]| end_face(count, range, z);
         Some(match *self {
-            Self::Cylinder { radius, z: range } => {
+            Self::Cylinder { radius, z: range, .. } => {
                 let rho = x.hypot(y);
                 if rho - radius >= sdf::axial(z, range[0], range[1]) {
                     let normal = if rho > 0.0 { [x / rho, y / rho, 0.0] } else { [1.0, 0.0, 0.0] };
@@ -108,7 +114,7 @@ impl Closed<'_> {
                     end(1, range)
                 }
             }
-            Self::Extrusion { polygon, z: range } => {
+            Self::Extrusion { polygon, z: range, .. } => {
                 if sdf::polygon([x, y], polygon) >= sdf::axial(z, range[0], range[1]) {
                     let (k, t) = sdf::nearest_edge([x, y], polygon, |_, _| true)?;
                     let [nx, ny] = sdf::outward_normal(polygon, k, t);
@@ -152,6 +158,8 @@ pub(crate) struct Profiled<'g> {
     curve: &'g Curve,
     turn: f64,
     z: Option<[f64; 2]>,
+    /// The tangents of `z`'s ends by a parameter.
+    d_z: [f64; 2],
     /// Whether each span of a revolution's curve lies on the axis, sweeping nothing, left out
     /// of the nearest point (ADR-0012, amended 2026-11-09); none for an extrusion.
     on_axis: Vec<bool>,
@@ -185,10 +193,24 @@ impl Profiled<'_> {
         graph: &'a Graph,
         c: NodeId,
         z: Option<[f64; 2]>,
+        d_z: [f64; 2],
     ) -> Result<Profiled<'a>, EvalError> {
         let (curve, turn) = closed_curve(graph, c)?;
         let on_axis = if z.is_some() { Vec::new() } else { curve.spans_on_axis() };
-        Ok(Profiled { curve, turn, z, on_axis, memo: Memo::default() })
+        Ok(Profiled { curve, turn, z, d_z, on_axis, memo: Memo::default() })
+    }
+
+    /// The signed distance at `p`, a point carrying its tangent, and its tangent:
+    /// the distance in the plane's by its gradient, the lifted outward normal.
+    fn sens(&self, p: [Sens; 3]) -> Result<Sens, EvalError> {
+        let at = p.map(|e| e.v);
+        let foot = self.off_axis_foot(self.plane(at))?;
+        let g = self.lift(foot.normal, at);
+        let d = Sens { v: foot.distance, d: g[0] * p[0].d + g[1] * p[1].d + g[2] * p[2].d };
+        Ok(self.z.map_or(d, |[lo, hi]| {
+            let [d_lo, d_hi] = self.d_z;
+            sdf::extruded(d, p[2], Sens::constant(lo, d_lo), Sens::constant(hi, d_hi))
+        }))
     }
 
     /// The curve's point nearest `q`, in its plane, among its spans off the axis.
@@ -315,6 +337,20 @@ impl ShapeField<'_> {
         })
     }
 
+    /// The field at `p`, a point in the shape's frame carrying its tangent by a parameter,
+    /// and its tangent (ADR-0055). A field found numerically or valued from a mesh takes its
+    /// value with a tangent of zero: one its parameter reaches or moves is refused before,
+    /// by its step.
+    pub(crate) fn sens(&self, p: [Sens; 3]) -> Result<Sens, EvalError> {
+        match self {
+            Self::Closed(closed) => Ok(closed.at(p)),
+            Self::Profiled(profiled) => profiled.sens(p),
+            Self::Sheet(_) | Self::Thickened(_) | Self::Scrolled(_) | Self::Swept(_) => {
+                Ok(Sens { v: self.at(p.map(|e| e.v))?, d: 0.0 })
+            }
+        }
+    }
+
     /// The kind of shape and its face deciding at `p`, in the shape's frame; none for a
     /// revolution with no edge off the axis.
     pub(crate) fn face(&self, p: [f64; 3]) -> Result<Option<(&'static str, Face)>, EvalError> {
@@ -371,19 +407,41 @@ pub(crate) fn shape_field<'g>(
     graph: &'g Graph,
     shape: Shape<'g>,
 ) -> Result<ShapeField<'g>, EvalError> {
+    shape_field_by(graph, shape, None)
+}
+
+/// The field of `shape`, a node of `graph`, its constants' tangents by the parameter `by`
+/// beside them, none for none (ADR-0055).
+///
+/// # Errors
+///
+/// Those of [`shape_field`].
+pub(crate) fn shape_field_by<'g>(
+    graph: &'g Graph,
+    shape: Shape<'g>,
+    by: Option<&Tangents>,
+) -> Result<ShapeField<'g>, EvalError> {
+    let tangent = |v: Value| -> Result<f64, EvalError> { Ok(by.map_or(0.0, |t| t.of(v))) };
     Ok(match shape {
         Shape::Cylinder(c) => {
             let [r, z_min, z_max] = [c.radius(), c.z_min(), c.z_max()].map(|v| graph.number(v));
-            ShapeField::Closed(Closed::Cylinder { radius: r?, z: [z_min?, z_max?] })
+            let [dr, dz0, dz1] = [c.radius(), c.z_min(), c.z_max()].map(tangent);
+            ShapeField::Closed(Closed::Cylinder {
+                radius: r?,
+                z: [z_min?, z_max?],
+                d_radius: dr?,
+                d_z: [dz0?, dz1?],
+            })
         }
         Shape::Extrusion(e) => {
             let (z_min, z_max) = (graph.number(e.z_min())?, graph.number(e.z_max())?);
+            let d_z = [tangent(e.z_min())?, tangent(e.z_max())?];
             match e.profile() {
                 Profile::Polygon(polygon) => {
-                    ShapeField::Closed(Closed::Extrusion { polygon, z: [z_min, z_max] })
+                    ShapeField::Closed(Closed::Extrusion { polygon, z: [z_min, z_max], d_z })
                 }
                 Profile::Curve(c) => {
-                    ShapeField::Profiled(Profiled::new(graph, *c, Some([z_min, z_max]))?)
+                    ShapeField::Profiled(Profiled::new(graph, *c, Some([z_min, z_max]), d_z)?)
                 }
             }
         }
@@ -397,7 +455,7 @@ pub(crate) fn shape_field<'g>(
         Shape::Loft(l) => ShapeField::Swept(Box::new(sweep::Swept::loft(graph, l)?)),
         Shape::Revolution(r) => match r.profile() {
             Profile::Polygon(polygon) => ShapeField::Closed(Closed::Revolution { polygon }),
-            Profile::Curve(c) => ShapeField::Profiled(Profiled::new(graph, *c, None)?),
+            Profile::Curve(c) => ShapeField::Profiled(Profiled::new(graph, *c, None, [0.0; 2])?),
         },
     })
 }

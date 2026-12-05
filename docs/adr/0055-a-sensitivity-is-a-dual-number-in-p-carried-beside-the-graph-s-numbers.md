@@ -103,3 +103,12 @@ about a fifth of the field's time. Not measured by Q38b: a loft's section's `at`
 the foot's fraction found only within the search's tolerance; a closed path; a foot at a
 frame's station or a curve profile's corner, where the polish keeps the foot's own
 pseudo-normal; a foot whose g_u is zero; the release profile.
+
+## Done so far
+
+- `stampino::sensitivity` and `Sensitivity`, `stampino_param::Tangents` by
+  `Graph::tangents`, the dual `Sens`, the tangents carried through shapes' constants,
+  placements, patterns and joins' lengths, and `EvalError::NotDifferentiable`, a search's
+  foot refused for now; `tests/sensitivity.rs`, 22 fixtures within 1e-10 of Richardson's
+  extrapolation at a voxel of 0.25 (2026-12-05).
+- Left: a search's foot carried, polished by one Newton step.

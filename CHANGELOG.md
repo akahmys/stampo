@@ -4,6 +4,14 @@ Each change that breaks a user of stampino, newest first, under the version that
 or under Unreleased until a version does (TESTING.md V2). The versions and the milestones
 they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
+## Unreleased
+
+A shape's sensitivity to a parameter is new (ADR-0055): `stampino::sensitivity` and
+`Sensitivity`, with `Graph::tangents` and `Tangents` in `stampino-param`. `EvalError` has a
+new variant, `NotDifferentiable`, which `sensitivity` returns for a part the parameter
+reaches and is not carried through: a `match` on `EvalError` without a wildcard arm must
+handle it.
+
 ## 0.8.0 (2026-12-04)
 
 A chamfer is new (ADR-0054): `Node::Chamfer` and `Joined::Chamfer`, with `Chamfer` in

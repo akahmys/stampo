@@ -17,7 +17,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use stampino_param::{Graph, GraphError, Joined, Meshed, NodeId, Placed, Role};
+use stampino_param::{
+    Graph, GraphError, Joined, Meshed, NodeId, Placed, Role, Section, Shape, Tangents, Value,
+};
 
 use crate::bounds::shape_bounds;
 use crate::error::EvalError;
@@ -25,11 +27,11 @@ use crate::grid::csg::{self, Hard, Join};
 use crate::grid::offset::Shifted;
 use crate::grid::shell::Hollow;
 use crate::reach::{Held, Kind, Reaches, Walk};
-use crate::scalar::{Dual, Probe, Scalar, probe, signed};
+use crate::scalar::{Dual, Probe, Scalar, Sens, probe, signed};
 use crate::settings::Settings;
 use crate::tpms::SheetField;
 use crate::transform::Placement;
-use crate::{Instance, Kept, Place, Placements, ShapeField, Sheets, parts, shape_field, uses};
+use crate::{Instance, Kept, Place, Placements, ShapeField, Sheets, parts, shape_field_by, uses};
 
 /// One instance's part in the field, its parts by their places among the steps.
 enum Step<'g> {
@@ -103,6 +105,9 @@ pub(crate) struct Pointwise<'g> {
     reaches: Reaches,
     /// The root.
     root: NodeId,
+    /// Each blend's or chamfer's step's lengths' tangents by the parameter, by its place;
+    /// none without one (ADR-0055).
+    join_tangents: BTreeMap<usize, [f64; 2]>,
     /// The band the grids were evaluated at, a blend's operands' (ADR-0035), in world units,
     /// which `sampled`, a test's, clamps to.
     #[cfg(test)]
@@ -134,7 +139,7 @@ pub(crate) enum FilletGradient {
 /// What decides the field at a point.
 pub(crate) enum Decided<'p, 'g> {
     /// A shape's face: its field, and where it is placed.
-    Shape(&'p ShapeField<'g>, Placement),
+    Shape(&'p ShapeField<'g>, &'p Placement),
     /// A blend's rolling ball, both its operands within the radius, or a chamfer's bevel,
     /// below both (ADR-0035, ADR-0054); its join.
     Fillet(FilletGradient, Join),
@@ -165,6 +170,24 @@ impl<'g> Pointwise<'g> {
         Self::for_instance(graph, (root, Place::ROOT), &Placements::new(), &widened, &sheets)
     }
 
+    /// [`Pointwise::new`], each number's tangent by a parameter, `tangents`, kept beside it
+    /// (ADR-0055).
+    ///
+    /// # Errors
+    ///
+    /// Those of [`Pointwise::new`].
+    pub(crate) fn by(
+        graph: &'g Graph,
+        root: NodeId,
+        settings: &Settings,
+        sheets: Sheets,
+        tangents: Arc<Tangents>,
+    ) -> Result<Self, EvalError> {
+        let widened = crate::band::widened(graph, root, settings)?;
+        let placements = Placements::by(Some(tangents));
+        Self::for_instance(graph, (root, Place::ROOT), &placements, &widened, &sheets)
+    }
+
     /// The field of `root` (at its instance) in `graph`, under `widened` settings, borrowing
     /// `placements` and `sheets` from an evaluation in progress.
     pub(crate) fn for_instance(
@@ -175,41 +198,40 @@ impl<'g> Pointwise<'g> {
         sheets: &Sheets,
     ) -> Result<Self, EvalError> {
         let mut placements = placements.clone();
+        let by = placements.tangents();
         let order = uses(graph, root, widened, &mut placements)?;
         let mut paths = paths(graph, root, &mut placements)?;
         let mut places: BTreeMap<Instance, usize> = BTreeMap::new();
+        let mut join_tangents = BTreeMap::new();
         let mut steps = Vec::with_capacity(order.len());
         for (id, place) in order.into_keys() {
             let node = graph.get(id)?;
             let joined = placed(&places, parts(graph, id, node, place, &mut placements)?)?;
             let path = paths.remove(&(id, place)).unwrap_or_default();
             let placement = placements.placement(id, place)?;
+            let kept = sheets.get(&(id, place));
+            let carried = (by.as_deref(), placement);
+            if let Some(kind) = refused((id, node.role()), &joined, (&steps, kept), carried) {
+                return Err(EvalError::NotDifferentiable { node: id, kind });
+            }
             let step = match node.role() {
                 Role::Placed(_) => Step::Union(joined),
                 Role::Meshed(meshed) => {
-                    let kept = sheets.get(&(id, place)).cloned();
-                    mesh_step(&mut steps, (id, meshed), joined, kept, path)?
+                    mesh_step(&mut steps, (id, meshed), joined, kept.cloned(), path)?
                 }
                 Role::Joined(Joined::Difference(_)) => Step::Difference(two(id, &joined)?),
                 Role::Joined(Joined::Intersection(_)) => Step::Larger(two(id, &joined)?),
                 Role::Joined(smooth @ (Joined::Blend(_) | Joined::Chamfer(_))) => {
-                    let mut pair = two(id, &joined)?;
-                    if let Some(Kept::BlendOperands(ops)) = sheets.get(&(id, place)) {
-                        for (slot, shifted) in ops.iter().enumerate() {
-                            if let Some(s) = shifted {
-                                let child = pair[slot];
-                                steps.push((
-                                    id,
-                                    Step::Offset(child, Arc::clone(s), "blend", String::new()),
-                                ));
-                                pair[slot] = steps.len() - 1;
-                            }
-                        }
+                    let pair = redistanced(id, two(id, &joined)?, kept, &mut steps);
+                    if let Some(by) = by.as_deref() {
+                        let tangent = crate::smooth_tangent(graph, smooth, &placement, by)?;
+                        join_tangents.insert(steps.len(), tangent);
                     }
                     blended(graph, (id, smooth), &pair, placement.scale(), path)?
                 }
                 Role::Shape(shape) => {
-                    Step::Shape(shape_field(graph, shape)?, Box::new(placement), path)
+                    let field = shape_field_by(graph, shape, by.as_deref())?;
+                    Step::Shape(field, Box::new(placement), path)
                 }
                 Role::Other(_) => return Err(EvalError::NotASolid { node: id }),
             };
@@ -221,6 +243,7 @@ impl<'g> Pointwise<'g> {
             steps,
             reaches,
             root: root.0,
+            join_tangents,
             #[cfg(test)]
             wide: widened.band_width(),
         })
@@ -348,7 +371,7 @@ impl<'g> Pointwise<'g> {
         let (value, place) = self.join(walk, p, &Duals(p, probe()))?;
         let decider = match self.steps.get(place) {
             Some((node, Step::Shape(field, placement, path))) => {
-                let by = Decided::Shape(field, **placement);
+                let by = Decided::Shape(field, placement);
                 Decider { place, node: *node, by, path }
             }
             Some((node, Step::Blend(_, join, [a, b], path))) => {
@@ -506,7 +529,8 @@ impl<'g> Pointwise<'g> {
                 } else {
                     by
                 };
-                (terms.blend(*operation, a, b, *join), decides)
+                let tangent = self.join_tangents.get(&k).copied().unwrap_or([0.0; 2]);
+                (terms.blend_with(*operation, a, b, *join, tangent), decides)
             }
             Step::Shell(solid, hollow, _) => {
                 let (s, by) = at(*solid);
@@ -578,6 +602,12 @@ trait Terms<'g, T> {
     fn shape(&self, field: &ShapeField<'g>, placement: Placement) -> Result<T, EvalError>;
     /// A blend's or a chamfer's, by its operation, operands and join.
     fn blend(&self, operation: Hard, a: T, b: T, join: Join) -> T;
+    /// A blend's, its join's lengths' tangents by a parameter `tangent`; `blend`'s but for
+    /// terms that carry a tangent.
+    fn blend_with(&self, operation: Hard, a: T, b: T, join: Join, tangent: [f64; 2]) -> T {
+        let _ = tangent;
+        self.blend(operation, a, b, join)
+    }
     /// A shell's wall and whether its inner surface decides it, by its place, its surface
     /// and its solid's value.
     fn wall(&self, k: usize, hollow: &Hollow, solid: T) -> Result<(T, bool), EvalError>;
@@ -619,6 +649,69 @@ impl<'g> Terms<'g, Dual> for Duals {
     }
     fn shifted(&self, shifted: &Shifted, solid: Dual) -> (Dual, bool) {
         shifted.dual(solid, self.0, &self.1)
+    }
+}
+
+/// The terms of the field's value at a point and its derivative by a parameter (ADR-0055).
+struct Sensitive([f64; 3]);
+
+impl<'g> Terms<'g, Sens> for Sensitive {
+    fn shape(&self, field: &ShapeField<'g>, placement: Placement) -> Result<Sens, EvalError> {
+        let local = placement.invert_sens(self.0);
+        Ok(placement.scale_sens() * field.sens(local)?)
+    }
+    fn blend(&self, operation: Hard, a: Sens, b: Sens, join: Join) -> Sens {
+        csg::blended_with(operation, a, b, join, [0.0; 2])
+    }
+    fn blend_with(&self, operation: Hard, a: Sens, b: Sens, join: Join, t: [f64; 2]) -> Sens {
+        csg::blended_with(operation, a, b, join, t)
+    }
+    /// A wall the parameter neither reaches nor moves, the others refused as the field is
+    /// made: its value, a tangent of zero.
+    fn wall(&self, _: usize, hollow: &Hollow, solid: Sens) -> Result<(Sens, bool), EvalError> {
+        let (v, inner) = hollow.wall(solid.v, self.0);
+        Ok((Sens { v, d: 0.0 }, inner))
+    }
+    /// A surface the parameter neither reaches nor moves, as [`Sensitive::wall`].
+    fn shifted(&self, shifted: &Shifted, solid: Sens) -> (Sens, bool) {
+        let v = shifted.value(solid.v, self.0);
+        (Sens { v, d: 0.0 }, shifted.distance != 0.0)
+    }
+}
+
+impl Pointwise<'_> {
+    /// The root's derivative at `p` by the parameter the field was made with, every step
+    /// taken (ADR-0055); zero without one.
+    ///
+    /// # Errors
+    ///
+    /// Those of evaluating a shape.
+    pub(crate) fn sensitivity(&self, p: [f64; 3]) -> Result<f64, EvalError> {
+        let terms = Sensitive(p);
+        let mut values: Vec<(Sens, usize)> = Vec::with_capacity(self.steps.len());
+        for (k, (_, step)) in self.steps.iter().enumerate() {
+            let at =
+                |i: usize| values.get(i).copied().unwrap_or((Sens::from_f64(f64::INFINITY), i));
+            let value = self.step(k, step, at, &terms)?;
+            values.push(value);
+        }
+        values.last().map(|v| v.0.d).ok_or(GraphError::UnknownNode(self.root).into())
+    }
+
+    /// The root's value at `p` in `f64`, every step taken.
+    ///
+    /// # Errors
+    ///
+    /// Those of evaluating a shape.
+    pub(crate) fn plain(&self, p: [f64; 3]) -> Result<f64, EvalError> {
+        let terms = Plain(p);
+        let mut values: Vec<(f64, usize)> = Vec::with_capacity(self.steps.len());
+        for (k, (_, step)) in self.steps.iter().enumerate() {
+            let at = |i: usize| values.get(i).copied().unwrap_or((f64::INFINITY, i));
+            let value = self.step(k, step, at, &terms)?;
+            values.push(value);
+        }
+        values.last().map(|v| v.0).ok_or(GraphError::UnknownNode(self.root).into())
     }
 }
 
@@ -706,6 +799,95 @@ fn kinds<'s>(
         })
     };
     steps.iter().map(kind).collect()
+}
+
+/// A blend's or a chamfer's operands `pair`, the node `id`: each its evaluation `kept`
+/// redistanced pushed onto `steps` as an offset of it, and taken in its place.
+fn redistanced(
+    id: NodeId,
+    mut pair: [usize; 2],
+    kept: Option<&Kept>,
+    steps: &mut Vec<(NodeId, Step<'_>)>,
+) -> [usize; 2] {
+    if let Some(Kept::BlendOperands(ops)) = kept {
+        for (slot, shifted) in pair.iter_mut().zip(ops) {
+            if let Some(s) = shifted {
+                steps.push((id, Step::Offset(*slot, Arc::clone(s), "blend", String::new())));
+                *slot = steps.len() - 1;
+            }
+        }
+    }
+    pair
+}
+
+/// The kind of part a sensitivity is not carried through, of the step of the node `id` of
+/// role `role`, its parts' steps `parts` among `steps`, what evaluation `kept` of its meshes,
+/// a node moving where the parameter `by` reaches it or moves the step's `placement`
+/// (ADR-0055): a part valued from a mesh, a field found numerically, or a blend's or a
+/// chamfer's operand redistanced, moving; none for another, and none without a parameter.
+fn refused(
+    (id, role): (NodeId, Role<'_>),
+    parts: &[usize],
+    (steps, kept): (&[(NodeId, Step<'_>)], Option<&Kept>),
+    (by, placement): (Option<&Tangents>, Placement),
+) -> Option<&'static str> {
+    let by = by?;
+    let moving = |node| by.reaches(node) || placement.moves();
+    let step_moving = |part: &usize| steps.get(*part).is_some_and(|(node, _)| moving(*node));
+    match role {
+        Role::Meshed(meshed) => moving(id).then_some(meshed_kind(meshed)),
+        Role::Shape(shape) => {
+            numeric_kind(shape).filter(|_| placement.moves() || searched_reached(shape, by))
+        }
+        Role::Joined(Joined::Blend(_) | Joined::Chamfer(_)) => {
+            let Some(Kept::BlendOperands(ops)) = kept else { return None };
+            let operands = ops.iter().zip(parts).filter(|(shifted, _)| shifted.is_some());
+            operands.map(|(_, part)| part).any(step_moving).then_some("redistanced blend operand")
+        }
+        Role::Joined(Joined::Difference(_) | Joined::Intersection(_))
+        | Role::Placed(_)
+        | Role::Other(_) => None,
+    }
+}
+
+/// Whether a tangent by `by` of a number a shape found numerically reaches its field
+/// through, its nearest point's search, is not zero: a scroll's angles and its centre's z,
+/// a loft's sections' fractions. A thickening's and a sweep's numbers, their Lipschitz
+/// constants, the field does not take.
+fn searched_reached(shape: Shape<'_>, by: &Tangents) -> bool {
+    let reached = |v: Value| by.of(v) != 0.0;
+    match shape {
+        Shape::Scroll(s) => s.angles().into_iter().chain([s.centre_z()]).any(reached),
+        Shape::Loft(l) => l.sections().iter().map(Section::at).any(reached),
+        Shape::Thickening(_)
+        | Shape::Sweep(_)
+        | Shape::Cylinder(_)
+        | Shape::Extrusion(_)
+        | Shape::Revolution(_) => false,
+    }
+}
+
+/// The kind of a part valued from a mesh, as a sensitivity refused through it names it.
+const fn meshed_kind(meshed: Meshed<'_>) -> &'static str {
+    match meshed {
+        Meshed::Tpms(_) => "tpms",
+        Meshed::Shell(_) => "shell",
+        Meshed::Offset(_) => "offset",
+        Meshed::Opening(_) => "opening",
+        Meshed::Closing(_) => "closing",
+    }
+}
+
+/// The kind of a shape found numerically, as a sensitivity refused through it names it;
+/// none for one in closed form.
+const fn numeric_kind(shape: Shape<'_>) -> Option<&'static str> {
+    match shape {
+        Shape::Thickening(_) => Some("thickening"),
+        Shape::Scroll(_) => Some("scroll"),
+        Shape::Sweep(_) => Some("sweep"),
+        Shape::Loft(_) => Some("loft"),
+        Shape::Cylinder(_) | Shape::Extrusion(_) | Shape::Revolution(_) => None,
+    }
 }
 
 /// A TPMS's or a shell's step, the node `id`, of its parts, from what evaluation `kept` of

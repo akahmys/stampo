@@ -342,8 +342,18 @@ so that its hash is stable (ADR-0014). The serialized graph is input stampino di
 Evaluators are generic over the scalar type (`T: Scalar`, stampino's own trait, holding only
 the operations evaluators use); the dual number they are given takes ∂/∂x, ∂/∂y and ∂/∂z,
 and the slopes along the probe's two directions, turned into each placed shape's frame and
-passed to its field, by which it compares on a tie of values (ADR-0044 items 2, 3 and 9). The shape sensitivity ∂φ/∂p with respect to a design parameter is M8's
-(ROADMAP.md §2, ADR-0015).
+passed to its field, by which it compares on a tie of values (ADR-0044 items 2, 3 and 9).
+
+The shape sensitivity ∂φ/∂p to a parameter node p is taken at points by `sensitivity`
+(§7, ADR-0055): `Graph::tangents` gives each scalar node's tangent by p, a formula's by its
+expression differentiated, and whether p reaches each node; the evaluator carries each
+tangent beside its value in the dual number `Sens`, through shapes' constants, transforms,
+a linear pattern's step and a join's lengths, a tie taken one-sided towards a larger p. A
+part p reaches or moves that it is not carried through is refused by
+`EvalError::NotDifferentiable`, naming the node: a part valued from a mesh, a blend's or a
+chamfer's redistanced operand, a field found numerically that p moves, a scroll's angles or
+centre's z, a loft's sections' fractions. One p reaches by none of them takes its value with
+a tangent of zero.
 
 ### 4.6 Scripts
 
@@ -676,7 +686,7 @@ writing a B-rep read back with generated shapes, are not in it.
 | | |
 | :--- | :--- |
 | **Input** | a shape graph (`stampino-param`'s types, or their serialization), carrying its unit of length (a closed set of units, ADR-0019), and evaluation settings: voxel size, in the graph's unit, band width, which outputs |
-| **Output** | the SDF (a brodo `Grid` with its `GridMeta`, in the graph's unit, or a `GridView` file), Hermite data when the settings ask for it (§5.4), a mesh (STL), the measurements for making (§5.1), the source-node field, STEP (`stampino-brep`) |
+| **Output** | the SDF (a brodo `Grid` with its `GridMeta`, in the graph's unit, or a `GridView` file), Hermite data when the settings ask for it (§5.4), a mesh (STL), the measurements for making (§5.1), the source-node field, the field and its sensitivity to a parameter at points (`sensitivity(&graph, root, &settings, parameter, &points)`, §4.5), STEP (`stampino-brep`) |
 | **Determinism** | the same graph and settings give bit-identical output, in parallel as well (ADR-0014, CODING.md Rule 22), so a user can cache and reproduce results |
 | **Graph hash** | a function giving the stable hash of the canonical serialization (§4.4) |
 | **The call** | `evaluate(&graph, root, &settings)` gives an `Sdf`: the `Grid<f32>`, and its `GridMeta`, named `sdf`, in the graph's unit and the settings' voxel size, voxel `i` mapped to its corner as brodo's SDF convention has it, its free pairs `brodo.sdf.version`, `stampino.graph_hash` and `stampino.format`. `Settings::new(voxel_size, band)` takes both; `with_max_regions` sets the budget of leaf-sized regions all the shapes may consider together (2²² by default, at most 2³² − 1, the most leaves brodo numbers in a grid, so that no grid within it outgrows brodo's numbering), which `evaluate` (and `evaluate_with_sources`, §5.2) counts from each shape instance's turned box, once per path from the root to it, a union's repeated operand being one, before allocating anything, refusing past it by `EvalError::OverBudget` naming the node; it counts apart, against the same budget, the regions the joins go over, a node of k ≥ 2 parts going over the regions below it ⌈log₂ k⌉ times once per path, those regions at most its box's, refusing past it by `EvalError::JoinsOverBudget` naming the node (ADR-0024); since patterns nest and multiply instances, each costing at least a region, enumerating the instances stops as soon as they pass the budget. `with_hermite` asks for Hermite data beside the SDF (§5.4). `stampino` re-exports brodo, so that a user names brodo's types at the revision stampino is built with |
@@ -696,3 +706,4 @@ The tiers and rules are TESTING.md's; these are the properties they establish.
 | Measurements for making | a shape with a known thin wall is reported where the wall is thinner than the thickness given |
 | Mass properties | volume, centroid and inertia within 0.5 %, 0.5 % of the size and 1 % at a voxel of 1/50 against closed forms by the parallel-axis theorem: a cylinder, a sphere, a torus, a hollow cylinder, a cylinder on a box, an L of two boxes, a box along the axes and turned; M1 at a millimetre against arris's integral over its fused B-rep; the estimate at least the error on each, on plates of half a voxel to eight, on a box whose faces lie on the lattice and on a sphere at 1/25, where Q22d found the estimate hardest (`tests/mass.rs`, ADR-0047) |
 | Representability | a graph with an SDF-only node is refused by `stampino-brep` at compile time |
+| Sensitivity | ∂φ/∂p within 1e-10 of Richardson's extrapolation of differences of the field at p ± δ, δ/2, δ/4 (δ = 1e-4), one-sided towards a larger p at a tie, on 22 fixtures of shapes' constants, transforms, a pattern, joins and parts p does not reach; each part not carried through refused by name (`tests/sensitivity.rs`, ADR-0055) |

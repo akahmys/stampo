@@ -11,6 +11,17 @@ use crate::grid::OpError;
 /// A failure to evaluate a shape graph.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum EvalError {
+    /// A sensitivity's parameter reaches a part it is not carried through (ADR-0055): a
+    /// shell's wall, an offset's, an opening's or a closing's surface, a TPMS's sheet, a
+    /// blend's or a chamfer's redistanced operand, a scroll's angles or centre's z, a loft's
+    /// sections' fractions, or a field found numerically that it moves.
+    #[error("node {node}: no sensitivity through a {kind}")]
+    NotDifferentiable {
+        /// The node.
+        node: NodeId,
+        /// The kind of part.
+        kind: &'static str,
+    },
     /// A setting is not what evaluation requires.
     #[error("setting `{setting}` must be {requirement}")]
     InvalidSetting {

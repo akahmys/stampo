@@ -78,8 +78,8 @@ use std::sync::Arc;
 use brodo::grid::Grid;
 use brodo::meta::GridMeta;
 use stampino_param::{
-    BlendOperation, FORMAT, Graph, GraphError, Joined, Meshed, Node, NodeId, Role, Shape, Tpms,
-    graph_hash,
+    BlendOperation, FORMAT, Graph, GraphError, Joined, Meshed, Node, NodeId, Role, Shape, Tangents,
+    Tpms, graph_hash,
 };
 
 use crate::bounds::shape_box;
@@ -89,7 +89,7 @@ use crate::grid::{offset, shell};
 use crate::instance::{take, walked};
 use crate::transform::Placement;
 
-pub(crate) use field::{Face, ShapeField, shape_field};
+pub(crate) use field::{Face, ShapeField, shape_field, shape_field_by};
 pub(crate) use instance::{Instance, Place, parts, uses};
 
 /// What evaluation keeps of each TPMS's and shell's mesh, by instance, for Hermite data
@@ -156,6 +156,44 @@ pub fn evaluate(graph: &Graph, root: NodeId, settings: &Settings) -> Result<Sdf,
     let asked = hermite::asked(graph, root, settings, sheets)?;
     let hermite = asked.map(|asked| asked.make(&grid, settings)).transpose()?;
     Ok(Sdf { grid, meta, hermite })
+}
+
+/// The field of a graph's root at a point, and its derivative by a parameter.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Sensitivity {
+    /// The field's value, every step taken.
+    pub value: f64,
+    /// Its derivative by the parameter, ∂φ/∂p; one-sided towards a larger p where two
+    /// terms tie (ADR-0055).
+    pub derivative: f64,
+}
+
+/// The field of `root` at each of `points`, and its sensitivity ∂φ/∂p to the parameter
+/// node `parameter` (ADR-0055): the field as the pointwise field evaluates it, every step
+/// taken, the meshes its shells, offsets, TPMS sheets and redistanced blend operands are
+/// valued from made as [`evaluate`] makes them, under `settings`; the derivative carried
+/// beside each number by a dual number, a formula's by its expression differentiated.
+///
+/// # Errors
+///
+/// Those of [`evaluate`]; [`GraphError::NotAParameter`], naming `parameter` as both, for a
+/// node that is no parameter; [`EvalError::NotDifferentiable`] where the parameter reaches
+/// or moves a part it is not carried through, naming the part.
+pub fn sensitivity(
+    graph: &Graph,
+    root: NodeId,
+    settings: &Settings,
+    parameter: NodeId,
+    points: &[[f64; 3]],
+) -> Result<Vec<Sensitivity>, EvalError> {
+    let tangents = Arc::new(graph.tangents(parameter)?);
+    let mut sheets = Sheets::new();
+    layers(graph, root, settings, false, Some(&mut sheets))?;
+    let field = point::Pointwise::by(graph, root, settings, sheets, tangents)?;
+    points
+        .iter()
+        .map(|p| Ok(Sensitivity { value: field.plain(*p)?, derivative: field.sensitivity(*p)? }))
+        .collect()
 }
 
 /// The metadata of the SDF of `root`: the settings', with the graph's hash and format.
@@ -320,6 +358,31 @@ fn boolean(graph: &Graph, joined: Joined<'_>, scale: f64) -> Result<csg::Boolean
         Some((operation, join)) => csg::Boolean::Blend(operation, join),
         None if matches!(joined, Joined::Difference(_)) => csg::Boolean::Difference,
         None => csg::Boolean::Intersection,
+    })
+}
+
+/// The tangents by a parameter, `by`, of [`smooth`]'s join's lengths, times the scale of
+/// `placement`, which carries its own: a radius's and zero, or a bevel's c1's and c2's
+/// (ADR-0055).
+///
+/// # Errors
+///
+/// The graph's.
+pub(crate) fn smooth_tangent(
+    graph: &Graph,
+    joined: Joined<'_>,
+    placement: &Placement,
+    by: &Tangents,
+) -> Result<[f64; 2], EvalError> {
+    let scale = placement.scale_sens();
+    let of = |v| -> Result<f64, EvalError> { Ok(scale.d * graph.number(v)? + scale.v * by.of(v)) };
+    Ok(match joined {
+        Joined::Difference(_) | Joined::Intersection(_) => [0.0; 2],
+        Joined::Blend(b) => [of(b.radius())?, 0.0],
+        Joined::Chamfer(c) => {
+            let [c1, c2] = c.distances();
+            [of(c1)?, of(c2)?]
+        }
     })
 }
 
