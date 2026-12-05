@@ -1,7 +1,7 @@
 # ADR-0055: A sensitivity is a dual number in p carried beside the graph's numbers, one-sided at a tie
 
 - **Status**: Accepted
-- **Date**: 2026-12-05
+- **Date**: 2026-12-05, rewritten 2026-12-05 (Q38b)
 
 ## Context
 
@@ -25,6 +25,27 @@ larger p within `2.110e-12` and the one towards a smaller p on none. A shell and
 redistanced blend operand were refused by name. At 10^7 points of a blend in the dev
 profile, the field took 0.84 s and the field with its derivative 1.46 s.
 
+Q38b (`spikes/q38b-search`), a field found numerically moved by p included at the owner's
+word, patched a copy of `23c2f6b` with Q38's patch and its own. A search's foot was found
+in f64 as the field finds it, and its tangent by p taken as the implicit function's of the
+condition the foot meets, −g_p/g_u, each part by evaluating g in `Sens` with p or the
+foot's parameter seeded; at an end of an open path or of a surface's range, where the
+search stops, the foot carried none. A scroll's `place` was taken in `Sens`; a curve
+profile's distance by its normal at a foot that does not move (the envelope's derivative);
+a loft's sections' blend in `Sens`, a moving curve's own motion at its foot subtracted.
+Set against Richardson's extrapolation from δ, δ/2 and δ/4 with the searches at a
+tolerance of 1e-14, accepted to an error of 1e-9 and a dual within 1e-8, the foot **as
+found** carried the loft alone (`6.514e-9`); the scroll (`4.494e-8`) and the fields moved
+(`3.559e-7`) did not, a search by value finding its foot only to about the root of the
+rounding, too coarse for a normal or a frame though not for the value. With the foot
+**polished** by one Newton step on its condition first, all three lay within `4.516e-10`,
+the reference's error at most `1.751e-10`; the four tie points matched the one-sided
+reference towards a larger p within `1.234e-11`. The fields moved needed their reference
+mended, their own path foot moving their value at first order (an error of `2.836e-5`),
+by refining that foot to convergence in the reference alone. A path on a meridional map
+was refused by name. At 10^6 points of the moved sweep in the dev profile, the field took
+3.44 s and with its derivative 4.20 s, polished.
+
 ## Decision
 
 - **One parameter, a dual beside each number.** ∂φ/∂p is taken for one `Parameter` node
@@ -42,18 +63,27 @@ profile, the field took 0.84 s and the field with its derivative 1.46 s.
   tangent, so that a min, a max, an absolute value and a hypotenuse of tied terms take the
   derivative towards a larger p, as Q38 measured; a formula's `min`, `max` and `abs`
   likewise.
+- **A search's foot carries the implicit function's tangent** of the condition it meets,
+  g(u) = 0, −g_p/g_u, g_p and g_u each taken by evaluating g in the dual type with p or u
+  seeded: a path's nearest point, (P(u) − x)·P′(u) = 0; a ruled surface's, (S − x)·S_t = 0
+  at the nearest s. The foot is first **polished by one Newton step** on its condition, g′
+  taken the same way, and the dual's every step is then taken at it: a sweep's frame from
+  its stations, its laws, a scroll's `place`, a loft's sections' blend. A curve profile's
+  distance takes the outward normal at its polished foot, n·q̇, less the curve's own
+  motion there where a loft's sections move it. A foot at an end where the search stops
+  carries no tangent. The field's own value, by its f64 path, is not changed.
 - **What p cannot be carried through is refused**, never answered as zero:
   `EvalError::NotDifferentiable`, naming the node and its kind, where p reaches a shell's
   wall, an offset's, an opening's or a closing's surface, a TPMS's sheet, a blend's or a
-  chamfer's redistanced operand, a field found numerically moved by p, or a number whose
-  tangent is not carried (a scroll's angles and centre z, a loft's `at`, until Q38b), p
-  reaching it through any of its operands as well as its own numbers. Such a part that p
+  chamfer's redistanced operand, a path on a meridional map, or a foot whose g_u is zero,
+  p reaching it through any of its operands as well as its own numbers. Such a part that p
   reaches by none of them takes its value with a tangent of zero.
 - **The first public form is at points**: the field and its derivative at given points of
   a graph's root, every step taken, as the pointwise field evaluates; a grid of
   sensitivities is not offered yet.
 - **M8's test sets the dual against Richardson's extrapolation** of central differences
-  from three steps, δ, δ/2 and δ/4, one-sided at a tie; its bound is measured by the
+  from three steps, δ, δ/2 and δ/4, one-sided at a tie, a field found numerically valued
+  for it with its path's foot refined to convergence; its bound is measured by the
   implementation's plan on its own fixtures and lies above that reference's error there.
 
 ## Consequences
@@ -65,3 +95,11 @@ profile were not measured. Not measured by Q38: a revolution and a curve's contr
 which are no values and so are not reached by p; a circular pattern, its count whole; an
 offset, an opening, a closing and a TPMS as fixtures; the base commit's own values, which
 it has no public point evaluation to give, the patched f64 path standing for them.
+
+A thickening on a meridional map, a blade's usual form, stays refused: its path's point at
+a dual parameter goes through the map's own search for the meridian's parameter, which
+Q38b did not carry. The polish cost nothing measurable in Q38b's fixture, and the derivative
+about a fifth of the field's time. Not measured by Q38b: a loft's section's `at` at a tie,
+the foot's fraction found only within the search's tolerance; a closed path; a foot at a
+frame's station or a curve profile's corner, where the polish keeps the foot's own
+pseudo-normal; a foot whose g_u is zero; the release profile.

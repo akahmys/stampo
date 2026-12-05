@@ -20,8 +20,8 @@ History is in git.
 - **Next**, in the owner's order (2026-11-30; item 4's place, 2026-12-04), each unit's
   plan approved first (PLANNING.md §7):
   1. M8, shape sensitivities by dual numbers (§2): spikes Q38 (ADR-0055) and Q38b run
-     (`spikes/q38b-search`, 2026-12-05); ADR-0056 from Q38b's report, the owner deciding;
-     then the plan of ∂φ/∂p in the public API.
+     (`spikes/q38b-search`, 2026-12-05); ADR-0055 rewritten from Q38b's report, the owner
+     deciding; then the plan of ∂φ/∂p in the public API.
   2. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
      acceptance (§2).
   3. M6, lattices (Q15, §2).
