@@ -193,8 +193,11 @@ raised by the reference's error states first the most it accepts of it (S1): Q17
 was 1e-4 or ten times the reference's error, and a tessellation's chord of 0.01 carried
 the reference's points past their faces' trimmed boundaries, 9.7e-3 off, so that the
 bound stood at 9.7e-2 and B2 read as agreeing on nothing shown, found by reading the
-output, the chord then narrowed to 1e-5 (the retrospective of 2026-12-05, the owner
-deciding).
+output, the chord then narrowed to 1e-5. The plan lists the properties the answer may
+depend on and places a fixture varying each (S1): Q17's plan set every blend's seams at
+right angles, the angle that decided it untried until B6 was added, and its first
+fixtures' faces at 2.7 and 3.1 lay on the lattice of h = 0.1, against S3 (both the
+retrospective of 2026-12-05, the owner deciding).
 
 **Finding out** (PLANNING.md §6): a result of nothing states its range and marks an
 unshown reason unverified (item 4), nine blades having stood for 54 thickenings
