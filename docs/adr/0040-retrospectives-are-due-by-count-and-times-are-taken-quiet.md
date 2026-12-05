@@ -1,7 +1,7 @@
 # ADR-0040: Retrospectives are due by count, and times are taken on a quiet machine
 
 - **Status**: Accepted
-- **Date**: 2026-11-20
+- **Date**: 2026-11-20, rewritten 2026-12-05
 
 ## Context
 
@@ -30,6 +30,13 @@ history (ADR-0039 D7). A later decision on these topics rewrites this record.
   2 where it was 5 (2026-10-31), and two raises of brodo counted no unit (2026-11-18).
 - The Done entry is one unit's, chaining none and at most 20 lines (`retrospective.py`): it
   had grown to 394 lines, 52 units (2026-11-08).
+- A retrospective runs the version stage's slow checks but the fuzz round,
+  `tests.py --version` and `boundary.py`, and quotes them in its commit (the template's
+  item 6), the owner deciding at the retrospective of 2026-12-05: M2's acceptance had
+  passed its 300 s of CPU since 4376fd0 (2026-11-22), found by the version's gate and
+  mended in 3eda76c (`git rev-list --count 4376fd0..3eda76c`: 161), and the probe's
+  s3 10000 its figure since 0803b60, mended in 9924078 (73). Enforced by **nothing** but
+  the human's reading of the commit.
 - A retrospective checks brodo's record against its tags, remote `HEAD` and crates.io, and
   a dependency's version and source are stated in `Cargo.toml` and that record alone:
   v1.0.0 was tagged two hours after the record named v0.9.0 the latest, and brodo was called

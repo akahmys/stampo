@@ -16,11 +16,16 @@ and done by this list.
 5. [ ] **brodo's record** in ROADMAP.md §1 set against its tags (`git ls-remote --tags`), its
    remote `HEAD` and crates.io, the new `HEAD` and what bears on stampino recorded. A
    dependency's version and source are stated in `Cargo.toml` and that record alone.
-6. [ ] **ROADMAP.md §1**: its list emptied and its count of units set to 0.
+6. [ ] **The version stage's slow checks**, the fuzz round apart:
+   `python3 scripts/audit/tests.py --version` and `python3 scripts/audit/boundary.py`, run
+   on the retrospective's `HEAD`, each binary's CPU and each case's time and memory set
+   against its limit and quoted in the retrospective's commit, so that a time grown past
+   its limit is found within 5 units, not at the next version.
+7. [ ] **ROADMAP.md §1**: its list emptied and its count of units set to 0.
 
 ## The refactoring
 
-7. [ ] **The code the milestone changed so far**, `git diff <the last version's tag>..HEAD`
+8. [ ] **The code the milestone changed so far**, `git diff <the last version's tag>..HEAD`
    over `crates/*/src`, read for:
    - duplication;
    - names that do not say what a thing is or does;
@@ -29,5 +34,5 @@ and done by this list.
      reported as an unrelated error;
    - code nothing needs;
    - comments the code no longer bears out.
-8. [ ] **No behaviour and no public API changed** (PLANNING.md §7 item 2), the tests unchanged
+9. [ ] **No behaviour and no public API changed** (PLANNING.md §7 item 2), the tests unchanged
    and the gate passing before and after.
