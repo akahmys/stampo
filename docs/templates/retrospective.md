@@ -35,4 +35,6 @@ and done by this list.
    - code nothing needs;
    - comments the code no longer bears out.
 9. [ ] **No behaviour and no public API changed** (PLANNING.md §7 item 2), the tests unchanged
-   and the gate passing before and after.
+   and the gate passing before and after. Code it changes that no `xtask bits write`
+   reaches is held by a test shown to fail when that code is broken, named with the break,
+   not said to be held by reading.

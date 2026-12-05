@@ -23,7 +23,11 @@ history (ADR-0039 D7). A later decision on these topics rewrites this record.
 - Refactoring changes no behaviour and no public API, the tests unchanged and the gate
   passing before and after. It reads the code the milestone changed for duplication,
   names, shapes, code nothing needs and stale comments: read only for duplication since the
-  last one, M4's code gave 4 candidates, read so 20 (2026-11-18).
+  last one, M4's code gave 4 candidates, read so 20 (2026-11-18). Code it changes that no
+  `xtask bits write` reaches is held by a test shown failing by a break (the template's
+  item 9): the retrospective closing M9 (3ff5871) said redistancing's prune was held by
+  `tests/redistance.rs` alone, and flipping prune's inside tiles to outside failed no test,
+  found when 726994f moved it (the retrospective of 2026-12-05, the owner deciding).
 - A unit's commit rewriting the Done entry changes the count of units, and a commit
   changing `crates/`, `spikes/`, ROADMAP.md or Cargo.lock rewrites it or says
   `Unit: continues — <what is left>` (`commit_msg_check.py`): three units left the count at
