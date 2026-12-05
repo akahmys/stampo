@@ -2,7 +2,7 @@
 
 - **Status**: Accepted
 - **Date**: 2026-11-20, rewritten 2026-11-22, 2026-11-23, 2026-11-25, 2026-11-26,
-  2026-11-27, 2026-11-28, 2026-12-01, 2026-12-02 and 2026-12-03
+  2026-11-27, 2026-11-28, 2026-12-01, 2026-12-02, 2026-12-03 and 2026-12-05
 
 ## Context
 
@@ -188,7 +188,13 @@ at 178 of 199 points of the helix's own path, inside (the retrospective after M9
 2026-12-01, the owner deciding). A `run.sh` that patches the product copies its base, the
 commit its patch was written against, named in it, not `HEAD` (S5): Q35's `csg.patch`
 stopped applying once ADR-0053 moved `csg.rs` into `grid/`, and was written again and its
-run repeated (c27646f) (the retrospective of 2026-12-02, the owner deciding).
+run repeated (c27646f) (the retrospective of 2026-12-02, the owner deciding). A bound
+raised by the reference's error states first the most it accepts of it (S1): Q17's bound
+was 1e-4 or ten times the reference's error, and a tessellation's chord of 0.01 carried
+the reference's points past their faces' trimmed boundaries, 9.7e-3 off, so that the
+bound stood at 9.7e-2 and B2 read as agreeing on nothing shown, found by reading the
+output, the chord then narrowed to 1e-5 (the retrospective of 2026-12-05, the owner
+deciding).
 
 **Finding out** (PLANNING.md §6): a result of nothing states its range and marks an
 unshown reason unverified (item 4), nine blades having stood for 54 thickenings
