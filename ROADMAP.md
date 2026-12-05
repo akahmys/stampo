@@ -9,16 +9,16 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Q17's spike (2026-12-05, the owner approving the plan,
-  `spikes/q17-blend-shell`): arris, 0.9.1 and 0.13.0 alike, builds a blend's, a chamfer's
-  and a shell's B-rep agreeing with the SDF only at right-angled seams between planes and
-  cylinders and for shells of convex analytic solids; it mitres corners the SDF rounds,
-  follows the rolling ball at angles where the SDF's join does not, refuses NURBS seams
-  and shells, and joins a shell sharp behind a concave edge. By the rule set before
-  measuring the three stay SDF-only (ADR-0035 item 4); a seam is named by its two faces'
-  names. Q17 is closed. Next: the retrospective, five units being done.
+- **Done**: the retrospective after Q17 (2026-12-05, PLANNING.md §7), over five units
+  since 3ff5871. Its four proposals, the owner deciding, are committed with ADR-0040 and
+  ADR-0042: the version stage's slow checks run at each retrospective, a spike's bound
+  raised by its reference's error capping that error first, a spike's plan placing a
+  fixture for each property its answer may depend on, and refactored code no bits record
+  reaches shown held by a break. Run so at `b656ee4`: `tests.py --version` passed, the most
+  CPU acceptance_m2_parts' 261.8 s of 300; `boundary.py` passed its 22 cases. No code was
+  refactored, the only code since v0.8.0 being 726994f's move.
 - **Next**, in the owner's order (2026-11-30; item 4's place, 2026-12-04), each unit's
-  plan approved first, after the retrospective (PLANNING.md §7):
+  plan approved first (PLANNING.md §7):
   1. M8, shape sensitivities by dual numbers (§2).
   2. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
      acceptance (§2).
@@ -37,7 +37,8 @@ History is in git.
   and one that breaks a user in CHANGELOG.md, not as PLANNING.md §7 item 2's refactoring,
   weighing first that no handling is ad hoc and second what could run in parallel
   (2026-11-25). The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-12-04 at 0.8.0, its tags, remote `HEAD` and crates.io): 1.4.0 from
+- **brodo** (checked 2026-12-05 at the retrospective, its tags, remote `HEAD` and
+  crates.io, unchanged since 2026-12-04): 1.4.0 from
   crates.io (published 2026-11-18, the latest, none yanked), `brodo = "1"`, Cargo.lock
   holding it, raised from 1.2.0 at the owner's word (2026-11-18); its tag v1.4.0, commit
   `f0a9c44`, the crate's `src` the tag's `crates/brodo/src` (`diff -r`). The repository is
@@ -117,7 +118,7 @@ History is in git.
     changed (Q30, M9), Q29b needing a patched copy. `tests/ties.rs` holds neither `m3` nor
     `row`, whose step 0.3 is no dyadic rational, their references needing exact arithmetic.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
