@@ -85,3 +85,4 @@ A record is `Proposed` until the human accepts it.
 | [0052](0052-a-loft-blends-its-sections-linearly-in-a-sweep-s-frame.md) | A loft blends its sections linearly, in a sweep's frame |
 | [0053](0053-grid-operations-sit-in-a-module-that-knows-no-graph.md) | Grid operations sit in a module of stampino that names nothing outside it, ready to move to brodo |
 | [0054](0054-a-chamfer-cuts-at-its-distance-from-the-other-face.md) | A chamfer cuts at its distance from the other face, as a node of its own |
+| [0055](0055-a-sensitivity-is-a-dual-number-in-p-carried-beside-the-graph-s-numbers.md) | A sensitivity is a dual number in p carried beside the graph's numbers, one-sided at a tie |
