@@ -19,8 +19,9 @@ History is in git.
   refactored, the only code since v0.8.0 being 726994f's move.
 - **Next**, in the owner's order (2026-11-30; item 4's place, 2026-12-04), each unit's
   plan approved first (PLANNING.md §7):
-  1. M8, shape sensitivities by dual numbers (§2): spike Q38 run (`spikes/q38-sensitivity`,
-     2026-12-05); ADR-0055 from its report, the owner deciding; then Q38b's plan.
+  1. M8, shape sensitivities by dual numbers (§2): spikes Q38 (ADR-0055) and Q38b run
+     (`spikes/q38b-search`, 2026-12-05); ADR-0056 from Q38b's report, the owner deciding;
+     then the plan of ∂φ/∂p in the public API.
   2. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
      acceptance (§2).
   3. M6, lattices (Q15, §2).
@@ -306,8 +307,9 @@ refused (the owner, 2026-12-05).
 
 - [x] Spike: ∂φ/∂p by a dual number in p carried beside the graph's numbers, against
       differences of the field, at ties, and its cost (`spikes/q38-sensitivity`, Q38)
-- [ ] Spike: ∂φ/∂p through a nearest point's search, a scroll's angles and centre z and a
-      loft's sections' `at` (Q38b, the owner splitting it from Q38, 2026-12-05)
+- [x] Spike: ∂φ/∂p through a nearest point's search, a scroll's angles and centre z, a
+      loft's sections' `at` and a field found numerically moved by p
+      (`spikes/q38b-search`, Q38b, the owner splitting it from Q38, 2026-12-05)
 - [ ] ∂φ/∂p for a parameter p, in the public API (ARCHITECTURE.md §4.5, ADR-0015)
 - [ ] **Accepted when** a sensitivity matches a finite difference of the SDF within a bound
       measured first
@@ -373,7 +375,7 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q14 | How is a region seen from a direction found on a sparse grid, and at what cost? | a sweep along the direction over the topology | a spike before M5's visibility |
 | Q15 | What does a lattice of many struts cost to evaluate, and how are they binned? | struts binned by leaf-sized cells | a spike before M6 |
 | Q38 | How is ∂φ/∂p carried through a graph's evaluation, how close is it to a difference, how does it behave at a tie, and what does it cost? | a dual number in p beside the graph's numbers, one-sided towards a larger p at a tie, a reference by Richardson's extrapolation (`spikes/q38-sensitivity`) | its ADR, the owner deciding |
-| Q38b | How is ∂φ/∂p carried through a nearest point's search: a scroll's angles and centre z, a loft's sections' `at`, a field found numerically moved by p? | not yet proposed | a spike after Q38's ADR |
+| Q38b | How is ∂φ/∂p carried through a nearest point's search: a scroll's angles and centre z, a loft's sections' `at`, a field found numerically moved by p? | each foot's tangent the implicit function's of its condition, the foot polished by one Newton step first; a path on a map refused (`spikes/q38b-search`) | its ADR, the owner deciding |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 

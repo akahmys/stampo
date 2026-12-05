@@ -1,0 +1,381 @@
+## run.sh 23c2f6b 2026-12-05
+patching file 'crates/stampino/src/error.rs'
+patching file 'crates/stampino/src/field.rs'
+patching file 'crates/stampino/src/grid/csg.rs'
+patching file 'crates/stampino/src/grid/scalar.rs'
+patching file 'crates/stampino/src/instance.rs'
+patching file 'crates/stampino/src/lib.rs'
+patching file 'crates/stampino/src/point.rs'
+patching file 'crates/stampino/src/transform.rs'
+patching file 'crates/stampino-param/src/expr.rs'
+patching file 'crates/stampino-param/src/graph.rs'
+patching file 'crates/stampino/src/curve.rs'
+patching file 'crates/stampino/src/field.rs'
+patching file 'crates/stampino/src/law.rs'
+patching file 'crates/stampino/src/lib.rs'
+patching file 'crates/stampino/src/path.rs'
+patching file 'crates/stampino/src/scroll.rs'
+patching file 'crates/stampino/src/sdf.rs'
+patching file 'crates/stampino/src/sens.rs'
+patching file 'crates/stampino/src/surface.rs'
+patching file 'crates/stampino/src/sweep.rs'
+## The patch: files, lines added, lines removed
+10
+760
+15
+## The patched crates' unit tests
+
+running 37 tests
+.....................................
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.64s
+
+
+running 38 tests
+......................................
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+## Fixtures: dual against Richardson's extrapolation from δ = 1e-4, δ/2, δ/4, at the search's tolerance 1e-14
+### scroll, from: p in the start angle, a polygon; points within, past the end, before the start
+point 0: alpha 1.720000, range 4.000000, alpha less range -2.280e0: within, alpha less range less alpha -5.600e-1
+point 1: alpha 2.300000, range 4.000000, alpha less range -1.700e0: within, alpha less range less alpha 6.000e-1
+point 2: alpha 4.320000, range 4.000000, alpha less range 3.200e-1: past the end
+point 3: alpha 6.083185, range 4.000000, alpha less range 2.083e0: before the start
+point 0: the reference by the field's own feet, its error by the steps 7.698e-12
+point 0 [-3.5148489162290715, 7.1084975273318705, -1.51]: phi 0.492950000, reference 0.204487499997, its error 7.698e-12 (steps 7.698e-12, tolerances 0.000e0)
+point 0: dual as found 0.204487500000, less reference 3.468e-12; polished 0.204487500000, less reference 3.468e-12
+point 1: the reference by the field's own feet, its error by the steps 1.628e-12
+point 1 [-8.163147927242902, 4.800407890789066, -1.13]: phi 1.824875000, reference 0.152468750007, its error 1.628e-12 (steps 1.628e-12, tolerances 0.000e0)
+point 1: dual as found 0.152468750000, less reference 7.011e-12; polished 0.152468750000, less reference 7.011e-12
+point 2: the reference by the field's own feet, its error by the steps 1.392e-10
+point 2 [-0.6098119030625642, -7.384864889954536, -1.93]: phi 2.330938214, reference 0.000000000102, its error 1.392e-10 (steps 1.392e-10, tolerances 0.000e0)
+point 2: dual as found 0.000000000000, less reference 1.019e-10; polished 0.000000000000, less reference 1.019e-10
+point 3: the reference by the field's own feet, its error by the steps 5.675e-12
+point 3 [7.186302588226918, 0.793697115052774, -2.21]: phi 1.460780024, reference 6.706079218443, its error 5.675e-12 (steps 5.675e-12, tolerances 0.000e0)
+point 3: dual as found 6.706079218464, less reference 2.099e-11; polished 6.706079218464, less reference 2.099e-11
+### scroll, to: p in the end angle, a curve; points within, past the end, before the start
+point 0: alpha 1.710000, range 4.000000, alpha less range -2.290e0: within, alpha less range less alpha -5.800e-1
+point 1: alpha 3.230000, range 4.000000, alpha less range -7.700e-1: within, alpha less range less alpha 2.460e0
+point 2: alpha 4.270000, range 4.000000, alpha less range 2.700e-1: past the end
+point 3: alpha 6.093185, range 4.000000, alpha less range 2.093e0: before the start
+point 0: the reference by the field's own feet, its error by the steps 5.012e-11
+point 0 [-1.1280743691628297, 8.051356917789565, -1.37]: phi -1.983782447, reference 0.273361394851, its error 5.161e-11 (steps 5.012e-11, tolerances 5.161e-11)
+point 0: dual as found 0.273361395303, less reference 4.522e-10; polished 0.273361394833, less reference 1.735e-11
+point 1: the reference by the field's own feet, its error by the steps 6.747e-11
+point 1 [-10.329501159687059, -0.9155904062536407, -0.93]: phi -0.675453106, reference 0.516876353160, its error 6.747e-11 (steps 6.747e-11, tolerances 5.528e-11)
+point 1: dual as found 0.516876353007, less reference 1.524e-10; polished 0.516876353098, less reference 6.147e-11
+point 2: the reference by the field's own feet, its error by the steps 8.585e-12
+point 2 [-3.685938257890591, -7.781128398826128, -1.47]: phi 2.296557670, reference -8.298067417693, its error 8.585e-12 (steps 8.585e-12, tolerances 0.000e0)
+point 2: dual as found -8.298067417710, less reference 1.779e-11; polished -8.298067417710, less reference 1.779e-11
+point 3: the reference by the field's own feet, its error by the steps 0.000e0
+point 3 [7.237371212814282, -1.3918900559768093, -1.63]: phi 1.391890056, reference 0.000000000000, its error 0.000e0 (steps 0.000e0, tolerances 0.000e0)
+point 3: dual as found 0.000000000000, less reference 0.000e0; polished 0.000000000000, less reference 0.000e0
+### scroll, centre z: p in the centre's z, a curve
+point 0: alpha 1.710000, range 4.000000, alpha less range -2.290e0: within, alpha less range less alpha -5.800e-1
+point 1: alpha 3.230000, range 4.000000, alpha less range -7.700e-1: within, alpha less range less alpha 2.460e0
+point 2: alpha 4.270000, range 4.000000, alpha less range 2.700e-1: past the end
+point 0: the reference by the field's own feet, its error by the steps 2.144e-11
+point 0 [-1.1280743691628297, 8.051356917789565, -1.37]: phi -1.983782447, reference -0.100630963596, its error 2.921e-11 (steps 2.144e-11, tolerances 2.921e-11)
+point 0: dual as found -0.100631008539, less reference 4.494e-8; polished -0.100630963582, less reference 1.413e-11
+point 1: the reference by the field's own feet, its error by the steps 4.508e-11
+point 1 [-10.329501159687059, -0.9155904062536407, -0.93]: phi -0.675453106, reference -0.183779692390, its error 4.508e-11 (steps 4.508e-11, tolerances 4.103e-11)
+point 1: dual as found -0.183779704969, less reference 1.258e-8; polished -0.183779692362, less reference 2.809e-11
+point 2: the reference by the field's own feet, its error by the steps 0.000e0
+point 2 [-3.685938257890591, -7.781128398826128, -1.47]: phi 2.296557670, reference 0.000000000000, its error 0.000e0 (steps 0.000e0, tolerances 0.000e0)
+point 2: dual as found 0.000000000000, less reference 0.000e0; polished 0.000000000000, less reference 0.000e0
+### scroll, full turn: a full turn, no ends, a polygon: p in the centre's z
+point 0: alpha 1.030000, range 6.283185, alpha less range -5.253e0: a full turn
+point 1: alpha 3.070000, range 6.283185, alpha less range -3.213e0: a full turn
+point 2: alpha 5.510000, range 6.283185, alpha less range -7.732e-1: a full turn
+point 0: the reference by the field's own feet, its error by the steps 0.000e0
+point 0 [4.082513440611746, 6.798380984265624, -1.51]: phi 0.874761036, reference 0.000000000000, its error 0.000e0 (steps 0.000e0, tolerances 0.000e0)
+point 0: dual as found 0.000000000000, less reference 0.000e0; polished 0.000000000000, less reference 0.000e0
+point 1: the reference by the field's own feet, its error by the steps 0.000e0
+point 1 [-9.385894783230045, 0.6731115198353392, -1.13]: phi 1.888850856, reference 0.000000000000, its error 0.000e0 (steps 0.000e0, tolerances 0.000e0)
+point 1: dual as found 0.000000000000, less reference 0.000e0; polished 0.000000000000, less reference 0.000e0
+point 2: the reference by the field's own feet, its error by the steps 0.000e0
+point 2 [6.319539404326659, -6.167035083179167, -2.71]: phi 0.751585738, reference 0.000000000000, its error 0.000e0 (steps 0.000e0, tolerances 0.000e0)
+point 2: dual as found 0.000000000000, less reference 0.000e0; polished 0.000000000000, less reference 0.000e0
+### scroll tie, nearer end: the point half way, its two ends tied, an end's excess deciding
+point 0: alpha 0.300000, range 0.600000, alpha less range -3.000e-1: within, alpha less range less alpha 0.000e0
+point 1: alpha 0.300000, range 0.600000, alpha less range -3.000e-1: within, alpha less range less alpha 0.000e0
+point 0: the reference by the field's own feet, its error by the steps 0.000e0
+point 0 [1.0, 0.0, 0.0]: phi -0.295520207, reference 0.000000000000, its error 0.000e0 (steps 0.000e0, tolerances 0.000e0)
+point 0: dual as found 0.000000000000, less reference 0.000e0; polished 0.000000000000, less reference 0.000e0
+point 0: backward difference -0.955340183031
+point 1: the reference by the field's own feet, its error by the steps 0.000e0
+point 1 [1.0, 0.0, 0.07]: phi -0.295520207, reference 0.000000000000, its error 0.000e0 (steps 0.000e0, tolerances 0.000e0)
+point 1: dual as found 0.000000000000, less reference 0.000e0; polished 0.000000000000, less reference 0.000e0
+point 1: backward difference -0.955340183031
+### scroll tie, range's end: the point at the range's end, outside the profile, the laws varying
+point 0: alpha 0.600000, range 0.600000, alpha less range 0.000e0: within, alpha less range less alpha 6.000e-1
+point 1: alpha 0.600000, range 0.600000, alpha less range 0.000e0: within, alpha less range less alpha 6.000e-1
+point 0: the reference by the field's own feet, its error by the steps 3.331e-12
+point 0 [10.13, 0.0, -1.03]: phi 1.875000000, reference 2.391666666679, its error 3.331e-12 (steps 3.331e-12, tolerances 0.000e0)
+point 0: dual as found 2.391666666667, less reference 1.234e-11; polished 2.391666666667, less reference 1.234e-11
+point 0: backward difference -0.000557487612
+point 1: the reference by the field's own feet, its error by the steps 5.551e-12
+point 1 [9.71, 0.0, -3.47]: phi 1.502547836, reference 2.463648684503, its error 5.551e-12 (steps 5.551e-12, tolerances 0.000e0)
+point 1: dual as found 2.463648684503, less reference 2.003e-13; polished 2.463648684503, less reference 2.003e-13
+point 1: backward difference -0.000666834428
+### loft, polygon sections: p in the middle square's fraction; points before and after it, one past the end
+point 0: the path's nearest fraction 0.210000, its distance 0.3100, sections at [0.0, 0.37, 1.0]
+point 1: the path's nearest fraction 0.290000, its distance 0.9700, sections at [0.0, 0.37, 1.0]
+point 2: the path's nearest fraction 0.610000, its distance 0.4300, sections at [0.0, 0.37, 1.0]
+point 3: the path's nearest fraction 0.830000, its distance 0.2700, sections at [0.0, 0.37, 1.0]
+point 4: the path's nearest fraction 1.000000, its distance 0.7356, sections at [0.0, 0.37, 1.0]
+point 0: the reference by the field's own feet, its error by the steps 3.892e-12
+point 0 [5.32826611164635, -3.437052940649234, -2.1922905190155935]: phi -0.553415629, reference 0.651270347255, its error 2.412e-12 (steps 2.412e-12, tolerances 0.000e0)
+point 0: dual as found 0.651270349568, less reference 2.313e-9; polished 0.651270347253, less reference 2.546e-12
+point 1: the reference by the field's own feet, its error by the steps 2.923e-12
+point 1 [3.8848124802964596, -2.6855276365064666, -1.8153237332713974]: phi -0.022992099, reference 1.379752392143, its error 7.316e-13 (steps 7.316e-13, tolerances 0.000e0)
+point 1: dual as found 1.379752398657, less reference 6.514e-9; polished 1.379752392143, less reference 2.220e-16
+point 2: the reference by the field's own feet, its error by the steps 6.076e-13
+point 2 [3.327787362671374, 1.7280223278997187, -0.09636082139973938]: phi -0.369037280, reference -0.615323739109, its error 2.560e-12 (steps 2.560e-12, tolerances 0.000e0)
+point 2: dual as found -0.615323737507, less reference 1.602e-9; polished -0.615323739112, less reference 2.250e-12
+point 3: the reference by the field's own feet, its error by the steps 4.031e-12
+point 3 [1.0488720506749856, 3.916465238914795, 1.138310067162031]: phi -0.323335802, reference -0.215753950265, its error 1.416e-12 (steps 1.416e-12, tolerances 0.000e0)
+point 3: dual as found -0.215753949902, less reference 3.633e-10; polished -0.215753950267, less reference 2.423e-12
+point 4: the reference by the field's own feet, its error by the steps 0.000e0
+point 4 [-1.54, 5.34, 2.46]: phi 0.709110596, reference 0.000000000000, its error 0.000e0 (steps 0.000e0, tolerances 0.000e0)
+point 4: dual as found 0.000000000000, less reference 0.000e0; polished 0.000000000000, less reference 0.000e0
+### loft, curve sections: p in the middle circle's fraction, rational; points before and after it
+point 0: the path's nearest fraction 0.176902, its distance 0.8375, sections at [0.0, 0.43, 1.0]
+point 1: the path's nearest fraction 0.358473, its distance 1.2322, sections at [0.0, 0.43, 1.0]
+point 2: the path's nearest fraction 0.697759, its distance 1.1546, sections at [0.0, 0.43, 1.0]
+point 3: the path's nearest fraction 0.869366, its distance 0.4979, sections at [0.0, 0.43, 1.0]
+point 0: the reference by the field's own feet, its error by the steps 8.691e-12
+point 0 [6.42097635117936, 1.7241732985280578, 1.53]: phi -0.497899483, reference 0.432072587070, its error 1.129e-11 (steps 8.549e-12, tolerances 1.129e-11)
+point 0: dual as found 0.432072585807, less reference 1.264e-9; polished 0.432072587080, less reference 9.285e-12
+point 1: the reference by the field's own feet, its error by the steps 8.999e-12
+point 1 [4.910802772640776, 3.0241956301173105, -0.20999999999999996]: phi 0.378339500, reference 0.614355426355, its error 5.823e-12 (steps 1.878e-12, tolerances 5.823e-12)
+point 1: dual as found 0.614355426346, less reference 8.399e-12; polished 0.614355426352, less reference 2.935e-12
+point 2: the reference by the field's own feet, its error by the steps 8.768e-12
+point 2 [3.135854359038324, 6.319381910668911, 1.47]: phi -0.338635566, reference -0.035666788661, its error 7.044e-12 (steps 2.816e-12, tolerances 7.044e-12)
+point 2: dual as found -0.035666789319, less reference 6.582e-10; polished -0.035666788660, less reference 1.125e-12
+point 3: the reference by the field's own feet, its error by the steps 4.786e-12
+point 3 [1.0882640446711724, 5.612983202803334, 1.41]: phi -0.635954910, reference -0.268906583773, its error 2.961e-12 (steps 2.961e-12, tolerances 2.196e-12)
+point 3: dual as found -0.268906585240, less reference 1.467e-9; polished -0.268906583776, less reference 2.936e-12
+### sweep moved: the bent sweep, scaled and twisted, moved by (p, 0.13, -0.07); one point past its start
+moved back and valued on the base shape, against the moved: most 0.000e0
+point 0: the path's nearest fraction 0.230000, its distance 0.3700, sections at []
+point 1: the path's nearest fraction 0.570000, its distance 0.5300, sections at []
+point 2: the path's nearest fraction 0.840546, its distance 0.1830, sections at []
+point 3: the path's nearest fraction 0.000000, its distance 0.7810, sections at []
+point 0: the reference by the field's own feet, its error by the steps 1.780e-6
+point 0 [-2.733703805080084, -4.703045398912561, -0.4939329999999999]: phi -0.390849587, reference -0.439827735785, its error 3.472e-11 (steps 3.472e-11, tolerances 1.879e-11)
+point 0: dual as found -0.439827735803, less reference 1.799e-11; polished -0.439827735756, less reference 2.827e-11
+point 1: the reference by the field's own feet, its error by the steps 7.865e-8
+point 1 [0.7013643738251004, -1.5199148237183833, 0.291093]: phi -0.190910023, reference 0.504032693274, its error 7.446e-12 (steps 7.446e-12, tolerances 0.000e0)
+point 1: dual as found 0.504032693237, less reference 3.751e-11; polished 0.504032693281, less reference 6.893e-12
+point 2: the reference by the field's own feet, its error by the steps 3.871e-6
+point 2 [3.7785590000000004, 0.6740981800000004, -0.45345900000000033]: phi -0.323627393, reference 0.706875594942, its error 1.062e-11 (steps 1.062e-11, tolerances 0.000e0)
+point 2: dual as found 0.706875594744, less reference 1.981e-10; polished 0.706875594933, less reference 9.095e-12
+point 3: the reference by the field's own feet, its error by the steps 2.615e-12
+point 3 [-6.23, -4.8100000000000005, -2.57]: phi 0.770000000, reference 0.800000000002, its error 2.615e-12 (steps 2.615e-12, tolerances 0.000e0)
+point 3: dual as found 0.800000000000, less reference 1.713e-12; polished 0.800000000000, less reference 1.713e-12
+### sweep scaled, a knot: a curve swept along a cubic with a knot at 0.5, scaled by p; one point's foot at the knot
+moved back and valued on the base shape, against the moved: most 0.000e0
+point 0: the path's nearest fraction 0.500000, its distance 0.4700, sections at []
+point 1: the path's nearest fraction 0.270000, its distance 0.6100, sections at []
+point 2: the path's nearest fraction 0.730000, its distance 0.9700, sections at []
+point 0: the reference by the field's own feet, its error by the steps 1.715e-12
+point 0 [4.567173352725184, -0.5365841090073539, 1.5593999999999997]: phi -0.326047216, reference -0.881016977794, its error 9.369e-12 (steps 8.071e-12, tolerances 9.369e-12)
+point 0: dual as found -0.881016977891, less reference 9.699e-11; polished -0.881016977805, less reference 1.125e-11
+point 1: the reference by the field's own feet, its error by the steps 3.530e-11
+point 1 [3.0496983654452423, 1.038116302322118, 0.8978214312]: phi -0.287279278, reference -1.776903873873, its error 2.922e-11 (steps 2.922e-11, tolerances 3.559e-12)
+point 1: dual as found -1.776903874934, less reference 1.061e-9; polished -1.776903873889, less reference 1.626e-11
+point 2: the reference by the field's own feet, its error by the steps 4.771e-12
+point 2 [6.4940524886171405, -0.636156965183603, 2.1082630575999994]: phi 0.241522168, reference -1.703078276862, its error 4.132e-12 (steps 4.132e-12, tolerances 2.668e-12)
+point 2: dual as found -1.703078278449, less reference 1.587e-9; polished -1.703078276848, less reference 1.421e-11
+### sweep turned, straight: a curve swept along a line, turned by p about z
+moved back and valued on the base shape, against the moved: most 0.000e0
+point 0: the path's nearest fraction 0.310000, its distance 1.0531, sections at []
+point 1: the path's nearest fraction 0.770000, its distance 1.0944, sections at []
+point 0: the reference by the field's own feet, its error by the steps 3.528e-12
+point 0 [0.6808150676810161, 0.8161438865901609, 1.2493]: phi -0.260061731, reference -0.007901836772, its error 2.125e-11 (steps 3.528e-12, tolerances 2.125e-11)
+point 0: dual as found -0.007901838214, less reference 1.442e-9; polished -0.007901836773, less reference 7.287e-13
+point 1: the reference by the field's own feet, its error by the steps 1.282e-11
+point 1 [-0.7887770783557687, 0.6736695930948179, 3.1031000000000004]: phi 0.000700705, reference -0.245073155111, its error 1.396e-11 (steps 1.282e-11, tolerances 1.396e-11)
+point 1: dual as found -0.245073155224, less reference 1.125e-10; polished -0.245073155121, less reference 9.560e-12
+### scroll turned: the curve scroll turned by p about x
+moved back and valued on the base shape, against the moved: most 0.000e0
+point 0: the reference by the field's own feet, its error by the steps 9.140e-11
+point 0 [-1.1280743691628297, 8.106918004432263, 0.9895093163027415]: phi -1.983782447, reference -2.175027708236, its error 9.140e-11 (steps 9.140e-11, tolerances 3.923e-11)
+point 0: dual as found -2.175028064119, less reference 3.559e-7; polished -2.175027708298, less reference 6.210e-11
+point 1: the reference by the field's own feet, its error by the steps 2.903e-11
+point 1 [-10.329501159687059, -0.6114233299232364, -1.1529819181796772]: phi -0.675453106, reference 0.191799495700, its error 2.903e-11 (steps 2.903e-11, tolerances 5.156e-12)
+point 1: dual as found 0.191799507058, less reference 1.136e-8; polished 0.191799495698, less reference 2.097e-12
+point 2: the reference by the field's own feet, its error by the steps 1.751e-10
+point 2 [-3.685938257890591, -7.035868861848949, -3.6336494764744227]: phi 2.296557670, reference 0.960856122514, its error 1.751e-10 (steps 1.751e-10, tolerances 0.000e0)
+point 2: dual as found 0.960856122670, less reference 1.553e-10; polished 0.960856122670, less reference 1.553e-10
+### loft turned: the bent loft turned by p about z
+moved back and valued on the base shape, against the moved: most 0.000e0
+point 0: the path's nearest fraction 0.210000, its distance 0.3100, sections at [0.0, 0.37, 1.0]
+point 1: the path's nearest fraction 0.610000, its distance 0.4300, sections at [0.0, 0.37, 1.0]
+point 2: the path's nearest fraction 0.830000, its distance 0.2700, sections at [0.0, 0.37, 1.0]
+point 0: the reference by the field's own feet, its error by the steps 2.836e-5
+point 0 [6.256705163418009, -1.0282962469069323, -2.1922905190155935]: phi -0.553415629, reference -4.054142504898, its error 2.391e-11 (steps 2.391e-11, tolerances 1.849e-11)
+point 0: dual as found -4.054142505127, less reference 2.287e-10; polished -4.054142505350, less reference 4.516e-10
+point 1: the reference by the field's own feet, its error by the steps 1.854e-6
+point 1 [2.3631772653456857, 2.9112923435183466, -0.09636082139973938]: phi -0.369037280, reference -1.097770944427, its error 1.702e-12 (steps 1.702e-12, tolerances 0.000e0)
+point 1: dual as found -1.097770943638, less reference 7.885e-10; polished -1.097770944370, less reference 5.677e-11
+point 2: the reference by the field's own feet, its error by the steps 1.342e-5
+point 2 [-0.5991971788137959, 4.009962005707369, 1.138310067162031]: phi -0.323335802, reference 1.573224477991, its error 1.522e-11 (steps 1.522e-11, tolerances 0.000e0)
+point 2: dual as found 1.573224478348, less reference 3.575e-10; polished 1.573224477940, less reference 5.047e-11
+### thickening moved: a thickening between two cubics moved by p in x; points within, past s = 1, past t = 1
+moved back and valued on the base shape, against the moved: most 0.000e0
+point 0: the surface's nearest (s, t) (0.487985, 0.365542)
+point 1: the surface's nearest (s, t) (0.725058, 0.685488)
+point 2: the surface's nearest (s, t) (1.000000, 0.583513)
+point 3: the surface's nearest (s, t) (0.327643, 1.000000)
+point 0: the reference by the field's own feet, its error by the steps 6.057e-12
+point 0 [3.53, 0.97, 1.83]: phi -0.202936100, reference 0.493056178054, its error 6.057e-12 (steps 6.057e-12, tolerances 1.265e-13)
+point 0: dual as found 0.493056178057, less reference 2.665e-12; polished 0.493056178057, less reference 2.665e-12
+point 1: the reference by the field's own feet, its error by the steps 1.269e-11
+point 1 [5.11, 1.21, 2.71]: phi -0.332900589, reference -0.275409505043, its error 1.269e-11 (steps 1.269e-11, tolerances 1.727e-12)
+point 1: dual as found -0.275409505053, less reference 1.009e-11; polished -0.275409505053, less reference 1.009e-11
+point 2: the reference by the field's own feet, its error by the steps 1.573e-11
+point 2 [4.43, 1.37, 4.37]: phi 0.468254478, reference 0.292726184438, its error 1.573e-11 (steps 1.573e-11, tolerances 0.000e0)
+point 2: dual as found 0.292726184424, less reference 1.342e-11; polished 0.292726184424, less reference 1.342e-11
+point 3: the reference by the field's own feet, its error by the steps 1.531e-11
+point 3 [6.91, 2.41, 1.63]: phi 0.015364492, reference -0.751881281465, its error 1.531e-11 (steps 1.531e-11, tolerances 4.940e-14)
+point 3: dual as found -0.751881281482, less reference 1.685e-11; polished -0.751881281482, less reference 1.685e-11
+### thickening on a map moved: a path on a map: refused
+refused: path on a map
+## Totals
+### the foot as found
+scroll: 18 points, most dual less reference 4.494e-8 smooth, 1.234e-11 at a tie; most reference error 1.392e-10; carried: false
+loft: 9 points, most dual less reference 6.514e-9 smooth, 0.000e0 at a tie; most reference error 1.129e-11; carried: true
+moved: 19 points, most dual less reference 3.559e-7 smooth, 0.000e0 at a tie; most reference error 1.751e-10; carried: false
+most |dual's value less the field's|: 1.647e-10
+### the foot polished
+scroll: 18 points, most dual less reference 1.019e-10 smooth, 1.234e-11 at a tie; most reference error 1.392e-10; carried: true
+loft: 9 points, most dual less reference 9.285e-12 smooth, 0.000e0 at a tie; most reference error 1.129e-11; carried: true
+moved: 19 points, most dual less reference 4.516e-10 smooth, 0.000e0 at a tie; most reference error 1.751e-10; carried: true
+most |dual's value less the field's|: 2.062e-9
+rule: dual within 1e-8 of the reference, the reference's error within 1e-9
+scroll: most error of the reference by the field's own feet, unmended: 1.392e-10
+loft: most error of the reference by the field's own feet, unmended: 8.999e-12
+moved: most error of the reference by the field's own feet, unmended: 2.836e-5
+refused as named: 1 of 1
+## The times: the field, and with its derivative, the foot as found and polished
+time 100000 plain: sum 41008.304129
+        0.47 real         1.52 user         0.00 sys
+             7962624  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 676  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 981  involuntary context switches
+         25001884406  instructions retired
+          5486966768  cycles elapsed
+             6078872  peak memory footprint
+timed: load at the start 1.51 3.81 6.66, at the end 1.51 3.81 6.66
+time 100000 sens: sum 40194.584969
+        0.53 real         1.52 user         0.00 sys
+             8568832  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 708  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 702  involuntary context switches
+         26706409639  instructions retired
+          5783964087  cycles elapsed
+             6668696  peak memory footprint
+timed: load at the start 1.51 3.81 6.66, at the end 1.51 3.81 6.66
+time 100000 polished: sum 40194.584955
+        0.53 real         1.54 user         0.00 sys
+             8404992  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 705  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 768  involuntary context switches
+         26701524980  instructions retired
+          5857777590  cycles elapsed
+             6504856  peak memory footprint
+timed: load at the start 1.51 3.81 6.66, at the end 1.47 3.77 6.62
+time 1000000 plain: sum 410088.424879
+        3.44 real         4.43 user         0.01 sys
+            38486016  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2534  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1023  involuntary context switches
+        100564384942  instructions retired
+         19158390279  cycles elapsed
+            36618672  peak memory footprint
+timed: load at the start 1.47 3.77 6.62, at the end 1.47 3.77 6.62
+time 1000000 sens: sum 401945.526966
+        4.18 real         5.17 user         0.02 sys
+            46481408  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                3035  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1262  involuntary context switches
+        117590457472  instructions retired
+         22590244921  cycles elapsed
+            44597680  peak memory footprint
+timed: load at the start 1.47 3.77 6.62, at the end 1.43 3.72 6.59
+time 1000000 polished: sum 401945.526822
+        4.20 real         5.18 user         0.02 sys
+            46579712  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                3037  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1151  involuntary context switches
+        117587344298  instructions retired
+         22597942239  cycles elapsed
+            44695984  peak memory footprint
+timed: load at the start 1.43 3.72 6.59, at the end 1.47 3.69 6.56
