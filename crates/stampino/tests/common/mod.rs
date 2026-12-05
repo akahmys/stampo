@@ -93,3 +93,40 @@ pub fn smooth_gradient(f: &dyn Fn([f64; 3]) -> f64, p: [f64; 3]) -> Option<[f64;
 pub fn clamped(band: f64, d: f64) -> f32 {
     d.clamp(-band, band) as f32
 }
+
+/// A solid's closed-form mass properties and area, and its size for the centroid's error.
+pub struct Want {
+    /// Its volume.
+    pub volume: f64,
+    /// Its centroid.
+    pub centroid: [f64; 3],
+    /// Its inertia tensor about its centroid.
+    pub inertia: stampino::mass::Matrix3,
+    /// Its surface area.
+    pub area: f64,
+    /// The length the centroid's error is taken relative to.
+    pub size: f64,
+}
+
+/// The diagonal matrix of `d`.
+pub fn diag(d: [f64; 3]) -> stampino::mass::Matrix3 {
+    [[d[0], 0.0, 0.0], [0.0, d[1], 0.0], [0.0, 0.0, d[2]]]
+}
+
+/// Asserts mass properties and area within M5's relative tolerances of `want`: volume and
+/// centroid 0.5 %, inertia and area 1 %.
+pub fn assert_mass(label: &str, got: &stampino::MassProperties, got_area: f64, want: &Want) {
+    let dv = (got.volume - want.volume).abs() / want.volume;
+    let dc = (0..3).map(|i| (got.centroid[i] - want.centroid[i]).powi(2)).sum::<f64>().sqrt()
+        / want.size;
+    let di = (0..3)
+        .flat_map(|i| (0..3).map(move |j| (got.inertia[i][j] - want.inertia[i][j]).powi(2)))
+        .sum::<f64>()
+        .sqrt()
+        / want.inertia.iter().flatten().map(|x| x * x).sum::<f64>().sqrt();
+    let da = (got_area - want.area).abs() / want.area;
+    assert!(dv <= 0.005, "{label}: volume rel err {dv:e}");
+    assert!(dc <= 0.005, "{label}: centroid rel err {dc:e}");
+    assert!(di <= 0.01, "{label}: inertia rel err {di:e}");
+    assert!(da <= 0.01, "{label}: area rel err {da:e}");
+}

@@ -9,15 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M8's first unit, ∂φ/∂p in the public API by Q38's mechanism (ADR-0055), a
-  search's foot not carried yet: `sensitivity(&graph, root, &settings, parameter,
-  &points)`, the value by the f64 path and the derivative by `Sens`, the parameter's
-  tangents an argument (`Graph::tangents`), and `EvalError::NotDifferentiable` where p
-  reaches a meshed part, a moved numeric shape, a search's input or a moved redistanced
-  blend operand. `tests/sensitivity.rs`'s 22 fixtures lie within 1e-10 of Richardson's
-  extrapolation, at most 2.143e-11 off, the reference's error at most 2.146e-11 (voxel
-  0.25, 2026-12-05); 26 of 26 breaks failed as expected; `xtask bits compare` found the
-  five bits graphs the same; the binary took 7.4 s of CPU and 40 MB.
+- **Done**: `m5_shell` split for its CPU (ADR-0040), the owner choosing it before M8's
+  first unit was pushed: a hollowed sphere's mass properties and void in
+  `m5_shell_sphere`, 43.3 s of CPU, the rest 34.8 s, 76.4 s together (`timed.py`, load
+  2.17 3.50 3.49 at the start, 2026-12-05); the mass checks `m5_offset` and `m5_shell`
+  each held put once in `tests/common`. Its time went to the sphere's nearest points on
+  its revolved NURBS half circle (`sample`, dev profile): Hermite data 32.6 s of the
+  sphere's 42.0 s, its thickness field 25.8 s.
 - **Next**, in the owner's order (2026-11-30; item 4's place, 2026-12-04), each unit's
   plan approved first (PLANNING.md §7):
   1. M8, shape sensitivities by dual numbers (§2): its second unit, a search's foot
@@ -121,10 +119,10 @@ History is in git.
     data's in Q29b's bed at `f5e38cd` (2026-11-28), unmeasured since Hermite data's paths
     changed (Q30, M9), Q29b needing a patched copy. `tests/ties.rs` holds neither `m3` nor
     `row`, whose step 0.3 is no dyadic rational, their references needing exact arithmetic.
-  - m5_shell's binary took 76.4 s of its 80 s of CPU at `e5f345d` on a quiet machine
-    (`timed.py --wait`, 2026-12-05), 79.5 s in a gate at a load of 3.9 to 5.4.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 1 (at most 5)
+  - Corrected by measurement: ADR-0040's "CPU, which the load does not stretch";
+    `m5_shell` took 76.4 s quiet and 79.0 to 81.0 s in four gates (2026-12-05).
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 

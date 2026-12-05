@@ -75,7 +75,11 @@ a change to `UNTRUSTED_INPUT` was measured on one check of the two it moves (202
   300, once the blades' faces were fitted through 29 points across (4376fd0), arris's
   volume of the impeller taking 197 s of it; the check was kept whole rather than its
   reference taken from OpenCASCADE's own volume of the file it reads, which a STEP written
-  wrong moves alike (the owner, 2026-12-04).
+  wrong moves alike (the owner, 2026-12-04). A hollowed sphere's mass properties and void
+  are a binary of their own, `m5_shell_sphere`, 43.3 s of CPU, the rest of `m5_shell`
+  34.8 s (`timed.py`, load 2.17 3.50 3.49 at the start, 2026-12-05): together they took
+  76.4 s quiet and 79.0 to 81.0 s in four gates, failing the 80 s in two, the CPU a
+  binary takes stretched by the load the gate itself makes.
 
 **Times** (TESTING.md T13): a time quoted is taken by `timed.py`, on a machine whose load
 averages over 1 and 5 minutes are under 2.5 and 4.0 at the start, quoted with the loads at
@@ -93,7 +97,8 @@ a profiler (2026-11-18).
 
 - A test binary's 10 s in the dev profile (2026-10-24), and `timed.py --settle` waiting for
   a 1-minute load under 6 before the tests were timed (2026-11-14): replaced by 80 s of
-  CPU time a binary, which the load does not stretch (ADR-0039).
+  CPU time a binary, which the load stretches less than a time, though not by nothing
+  (ADR-0039; `m5_shell`, above).
 - The amendments of the first to sixth retrospectives listed their lines and the records
   they amended; they held no rule of their own.
 

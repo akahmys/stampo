@@ -6,10 +6,9 @@ pub mod common;
 
 use std::f64::consts::PI;
 
-use stampino::mass::Matrix3;
+use common::{Want, assert_mass, diag};
 use stampino::{
-    MassProperties, Settings, Unit, closed_voids, evaluate, mass_properties, surface_area,
-    thickness_field,
+    Settings, Unit, closed_voids, evaluate, mass_properties, surface_area, thickness_field,
 };
 use stampino_param::primitives::{cuboid, sphere};
 use stampino_param::{Graph, Node, Offset, Transform};
@@ -17,34 +16,6 @@ use stampino_param::{Graph, Node, Offset, Transform};
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
 const OFF: [f64; 3] = [0.0371, 0.0529, 0.0613];
-
-struct Want {
-    volume: f64,
-    centroid: [f64; 3],
-    inertia: Matrix3,
-    area: f64,
-    size: f64,
-}
-
-fn diag(d: [f64; 3]) -> Matrix3 {
-    [[d[0], 0.0, 0.0], [0.0, d[1], 0.0], [0.0, 0.0, d[2]]]
-}
-
-fn assert_mass(label: &str, got: &MassProperties, got_area: f64, want: &Want) {
-    let dv = (got.volume - want.volume).abs() / want.volume;
-    let dc = (0..3).map(|i| (got.centroid[i] - want.centroid[i]).powi(2)).sum::<f64>().sqrt()
-        / want.size;
-    let di = (0..3)
-        .flat_map(|i| (0..3).map(move |j| (got.inertia[i][j] - want.inertia[i][j]).powi(2)))
-        .sum::<f64>()
-        .sqrt()
-        / want.inertia.iter().flatten().map(|x| x * x).sum::<f64>().sqrt();
-    let da = (got_area - want.area).abs() / want.area;
-    assert!(dv <= 0.005, "{label}: volume rel err {dv:e}");
-    assert!(dc <= 0.005, "{label}: centroid rel err {dc:e}");
-    assert!(di <= 0.01, "{label}: inertia rel err {di:e}");
-    assert!(da <= 0.01, "{label}: area rel err {da:e}");
-}
 
 fn hermite_settings(h: f64) -> Result<Settings, BoxError> {
     Ok(common::settings(h)?.with_hermite(Settings::DEFAULT_HERMITE_STEPS)?)
