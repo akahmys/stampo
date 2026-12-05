@@ -1,0 +1,271 @@
+## run.sh d4f64ce 2026-12-05
+patching file 'crates/stampino/src/error.rs'
+patching file 'crates/stampino/src/field.rs'
+patching file 'crates/stampino/src/grid/csg.rs'
+patching file 'crates/stampino/src/grid/scalar.rs'
+patching file 'crates/stampino/src/instance.rs'
+patching file 'crates/stampino/src/lib.rs'
+patching file 'crates/stampino/src/point.rs'
+patching file 'crates/stampino/src/transform.rs'
+patching file 'crates/stampino-param/src/expr.rs'
+patching file 'crates/stampino-param/src/graph.rs'
+## The patch: files, lines added, lines removed
+10
+642
+28
+## The patched crates' unit tests
+
+running 37 tests
+.....................................
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.33s
+
+
+running 38 tests
+......................................
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+## Fixtures: dual against differences, δ = 1e-4
+### cylinder radius: the side decides (side less end > 0)
+point 0: side less end 2.907e0
+point 1: side less end 5.672e-1
+point 2: side less end 6.951e-1
+point 0 [3.07, 0.41, 2.29]: phi 0.967256851 (plain 0.967256851), dual -1.000000000000, difference -1.000000000002 at δ, -0.999999999998 at δ/2, reference error 4.441e-12, dual less difference 2.331e-12
+point 0: extrapolated -0.999999999998, its error 1.480e-12, dual less extrapolated 2.331e-12
+point 1 [1.03, 0.57, 2.71]: phi -0.952799932 (plain -0.952799932), dual -1.000000000000, difference -1.000000000002 at δ, -0.999999999998 at δ/2, reference error 4.441e-12, dual less difference 2.331e-12
+point 1: extrapolated -0.999999999998, its error 1.480e-12, dual less extrapolated 2.331e-12
+point 2 [-0.37, 1.93, 1.17]: phi -0.164853695 (plain -0.164853695), dual -1.000000000000, difference -1.000000000002 at δ, -0.999999999998 at δ/2, reference error 4.441e-12, dual less difference 2.331e-12
+point 2: extrapolated -0.999999999998, its error 1.480e-12, dual less extrapolated 2.331e-12
+### cylinder top: the top decides (side less end < 0); point 2 past the rim, outside both
+point 0: side less end -2.006e0
+point 1: side less end -1.266e0
+point 2: side less end 1.661e-1
+point 0 [0.53, 0.29, 4.71]: phi 0.480000000 (plain 0.480000000), dual -1.000000000000, difference -0.999999999998 at δ, -0.999999999998 at δ/2, reference error 0.000e0, dual less difference 2.331e-12
+point 0: extrapolated -0.999999999998, its error 0.000e0, dual less extrapolated 2.331e-12
+point 1 [0.53, 0.29, 3.97]: phi -0.260000000 (plain -0.260000000), dual -1.000000000000, difference -0.999999999998 at δ, -0.999999999998 at δ/2, reference error 0.000e0, dual less difference 2.331e-12
+point 1: extrapolated -0.999999999998, its error 0.000e0, dual less extrapolated 2.331e-12
+point 2 [2.61, 0.37, 4.57]: phi 0.609698904 (plain 0.609698904), dual -0.557652306035, difference -0.557652300865 at δ, -0.557652304741 at δ/2, reference error 3.876e-9, dual less difference 1.294e-9
+point 2: extrapolated -0.557652306034, its error 3.700e-13, dual less extrapolated 1.491e-12
+### rim tie, radius: side and end tied (side less end = 0)
+point 0: side less end 0.000e0
+point 1: side less end 0.000e0
+point 2: side less end 0.000e0
+point 0 [1.75, 0.0, 2.75]: phi -0.250000000 (plain -0.250000000), dual 0.000000000000, difference 0.000000000000 at δ, 0.000000000000 at δ/2, reference error 0.000e0, dual less difference 0.000e0
+point 0: extrapolated 0.000000000000, its error 0.000e0, dual less extrapolated 0.000e0
+point 0: backward difference -1.000000000002
+point 1 [1.0, 0.0, 2.0]: phi -1.000000000 (plain -1.000000000), dual 0.000000000000, difference 0.000000000000 at δ, 0.000000000000 at δ/2, reference error 0.000e0, dual less difference 0.000e0
+point 1: extrapolated 0.000000000000, its error 0.000e0, dual less extrapolated 0.000e0
+point 1: backward difference -1.000000000002
+point 2 [0.0, 1.5, 2.5]: phi -0.500000000 (plain -0.500000000), dual 0.000000000000, difference 0.000000000000 at δ, 0.000000000000 at δ/2, reference error 0.000e0, dual less difference 0.000e0
+point 2: extrapolated 0.000000000000, its error 0.000e0, dual less extrapolated 0.000e0
+point 2: backward difference -1.000000000002
+### rim tie, top: side and end tied (side less end = 0)
+point 0: side less end 0.000e0
+point 1: side less end 0.000e0
+point 2: side less end 0.000e0
+point 0 [1.75, 0.0, 2.75]: phi -0.250000000 (plain -0.250000000), dual 0.000000000000, difference 0.000000000000 at δ, 0.000000000000 at δ/2, reference error 0.000e0, dual less difference 0.000e0
+point 0: extrapolated 0.000000000000, its error 0.000e0, dual less extrapolated 0.000e0
+point 0: backward difference -0.999999999998
+point 1 [1.0, 0.0, 2.0]: phi -1.000000000 (plain -1.000000000), dual 0.000000000000, difference 0.000000000000 at δ, 0.000000000000 at δ/2, reference error 0.000e0, dual less difference 0.000e0
+point 1: extrapolated 0.000000000000, its error 0.000e0, dual less extrapolated 0.000e0
+point 1: backward difference -0.999999999998
+point 2 [0.0, 1.5, 2.5]: phi -0.500000000 (plain -0.500000000), dual 0.000000000000, difference 0.000000000000 at δ, 0.000000000000 at δ/2, reference error 0.000e0, dual less difference 0.000e0
+point 2: extrapolated 0.000000000000, its error 0.000e0, dual less extrapolated 0.000e0
+point 2: backward difference -0.999999999998
+### extrusion top: the top decides
+point 0 [1.07, 1.13, 1.71]: phi 0.280000000 (plain 0.280000000), dual -1.000000000000, difference -1.000000000000 at δ, -1.000000000002 at δ/2, reference error 2.220e-12, dual less difference 2.110e-12
+point 0: extrapolated -0.999999999996, its error 6.661e-12, dual less extrapolated 3.811e-12
+point 1 [1.07, 1.13, 1.17]: phi -0.260000000 (plain -0.260000000), dual -1.000000000000, difference -1.000000000000 at δ, -1.000000000002 at δ/2, reference error 2.220e-12, dual less difference 2.110e-12
+point 1: extrapolated -0.999999999996, its error 6.661e-12, dual less extrapolated 3.811e-12
+point 2 [2.83, 2.79, 1.61]: phi 0.400749298 (plain 0.400749298), dual -0.449158615655, difference -0.449158604493 at δ, -0.449158612866 at δ/2, reference error 8.374e-9, dual less difference 2.789e-9
+point 2: extrapolated -0.449158615654, its error 3.793e-12, dual less extrapolated 1.637e-12
+### curve extrusion top: the top decides, the plane's distance by the curve's nearest point
+point 0 [0.31, 0.23, 1.71]: phi 0.280000000 (plain 0.280000000), dual -1.000000000000, difference -1.000000000000 at δ, -1.000000000002 at δ/2, reference error 2.220e-12, dual less difference 2.110e-12
+point 0: extrapolated -0.999999999996, its error 6.661e-12, dual less extrapolated 3.811e-12
+point 1 [0.31, 0.23, 1.17]: phi -0.260000000 (plain -0.260000000), dual -1.000000000000, difference -1.000000000000 at δ, -1.000000000002 at δ/2, reference error 2.220e-12, dual less difference 2.110e-12
+point 1: extrapolated -0.999999999996, its error 6.661e-12, dual less extrapolated 3.811e-12
+point 2 [1.83, 1.47, 1.61]: phi 0.247652546 (plain 0.247652546), dual -0.726824749483, difference -0.726824721532 at δ, -0.726824742497 at δ/2, reference error 2.097e-8, dual less difference 6.986e-9
+point 2: extrapolated -0.726824749481, its error 4.395e-12, dual less extrapolated 2.147e-12
+### formula radius: r = 2p + sin p through a formula
+point 0: side less end 2.965e0
+point 1: side less end 6.254e-1
+point 0 [3.07, 0.41, 2.29]: phi 1.025423080 (plain 1.025423080), dual -2.758361875991, difference -2.758361874728 at δ, -2.758361875674 at δ/2, reference error 9.459e-10, dual less difference 3.162e-10
+point 0: extrapolated -2.758361875994, its error 4.441e-12, dual less extrapolated 3.589e-12
+point 1 [1.03, 0.57, 2.71]: phi -0.894633703 (plain -0.894633703), dual -2.758361875991, difference -2.758361874728 at δ, -2.758361875674 at δ/2, reference error 9.459e-10, dual less difference 3.162e-10
+point 1: extrapolated -2.758361875994, its error 4.441e-12, dual less extrapolated 3.589e-12
+### moved: p in a translation
+point 0: side less end 2.303e0
+point 1: side less end 2.167e0
+point 2: side less end 1.361e0
+point 0 [3.89, -1.71, 2.37]: phi 0.752568299 (plain 0.752568299), dual -0.992170766853, difference -0.992170766843 at δ, -0.992170766856 at δ/2, reference error 1.332e-11, dual less difference 3.002e-12
+point 0: extrapolated -0.992170766850, its error 1.036e-11, dual less extrapolated 2.919e-12
+point 1 [3.37, -0.71, 2.41]: phi 0.576510669 (plain 0.576510669), dual -0.864581849622, difference -0.864581849473 at δ, -0.864581849589 at δ/2, reference error 1.155e-10, dual less difference 3.294e-11
+point 1: extrapolated -0.864581849613, its error 1.480e-11, dual less extrapolated 9.254e-12
+point 2 [-0.83, -2.13, 3.11]: phi -0.269032510 (plain -0.269032510), dual 0.999480114340, difference 0.999480114339 at δ, 0.999480114341 at δ/2, reference error 2.220e-12, dual less difference 1.223e-12
+point 2: extrapolated 0.999480114332, its error 9.622e-12, dual less extrapolated 7.659e-12
+### turned: p in an angle about (1, 2, 3)
+point 0 [0.93, 1.27, 2.71]: phi -0.052734286 (plain -0.052734286), dual 0.233051262232, difference 0.233051261843 at δ, 0.233051262135 at δ/2, reference error 2.920e-10, dual less difference 9.678e-11
+point 0: extrapolated 0.233051262233, its error 3.701e-13, dual less extrapolated 9.206e-13
+point 1 [2.71, -0.37, 1.93]: phi 0.059783776 (plain 0.059783776), dual 0.314836705482, difference 0.314836704957 at δ, 0.314836705346 at δ/2, reference error 3.897e-10, dual less difference 1.359e-10
+point 1: extrapolated 0.314836705488, its error 1.221e-11, dual less extrapolated 6.251e-12
+point 2 [-0.41, 0.83, 3.37]: phi 1.010719755 (plain 1.010719755), dual 0.661305721258, difference 0.661305717959 at δ, 0.661305720435 at δ/2, reference error 2.476e-9, dual less difference 8.223e-10
+point 2: extrapolated 0.661305721261, its error 7.402e-13, dual less extrapolated 3.691e-12
+### scaled: p in a scale
+point 0 [1.93, 0.41, 2.79]: phi -1.269300000 (plain -1.269300000), dual 1.110000000000, difference 1.110000000001 at δ, 1.110000000002 at δ/2, reference error 1.110e-12, dual less difference 1.942e-12
+point 0: extrapolated 1.109999999993, its error 9.252e-12, dual less extrapolated 6.939e-12
+point 1 [3.71, -0.37, 3.03]: phi 0.285000000 (plain 0.285000000), dual -2.500000000000, difference -2.499999999999 at δ, -2.500000000002 at δ/2, reference error 3.331e-12, dual less difference 1.945e-12
+point 1: extrapolated -2.499999999992, its error 1.147e-11, dual less extrapolated 8.417e-12
+point 2 [0.53, -1.81, 4.97]: phi 0.610911205 (plain 0.610911205), dual -3.164371491634, difference -3.164371412283 at δ, -3.164371471800 at δ/2, reference error 5.952e-8, dual less difference 1.983e-8
+point 2: extrapolated -3.164371491627, its error 1.184e-11, dual less extrapolated 7.075e-12
+### nested transforms: p in an inner angle and an outer scale, composed
+point 0 [1.21, 1.43, 3.71]: phi 0.581580781 (plain 0.581580781), dual -0.087126644819, difference -0.087126644636 at δ, -0.087126644769 at δ/2, reference error 1.327e-10, dual less difference 5.034e-11
+point 0: extrapolated -0.087126644809, its error 4.256e-12, dual less extrapolated 1.037e-11
+point 1 [3.07, -0.29, 2.61]: phi 0.428494357 (plain 0.428494357), dual 2.230606253484, difference 2.230606249801 at δ, 2.230606252563 at δ/2, reference error 2.762e-9, dual less difference 9.208e-10
+point 1: extrapolated 2.230606253505, its error 2.146e-11, dual less extrapolated 2.143e-11
+point 2 [0.17, 0.91, 5.03]: phi 2.149732264 (plain 2.149732264), dual -0.217483052818, difference -0.217483053384 at δ, -0.217483052962 at δ/2, reference error 4.219e-10, dual less difference 1.444e-10
+point 2: extrapolated -0.217483052820, its error 1.480e-12, dual less extrapolated 2.261e-12
+### linear pattern: p in a pattern's step, copy 2 moved by 2p
+point 0 [6.37, 0.41, 1.29]: phi 0.229741350 (plain 0.229741350), dual -1.983200822372, difference -1.983200821883 at δ, -1.983200822246 at δ/2, reference error 3.630e-10, dual less difference 1.260e-10
+point 0: extrapolated -1.983200822368, its error 3.701e-13, dual less extrapolated 4.603e-12
+point 1 [5.11, -0.97, 2.71]: phi 0.568655818 (plain 0.568655818), dual 0.095523093438, difference 0.095523095748 at δ, 0.095523094016 at δ/2, reference error 1.733e-9, dual less difference 5.780e-10
+point 1: extrapolated 0.095523093434, its error 4.256e-12, dual less extrapolated 3.795e-12
+point 2 [1.43, 0.17, 1.07]: phi 0.250677771 (plain 0.250677771), dual 0.999425947140, difference 0.999425947137 at δ, 0.999425947137 at δ/2, reference error 0.000e0, dual less difference 2.968e-12
+point 2: extrapolated 0.999425947140, its error 2.961e-12, dual less extrapolated 6.994e-15
+### union tie: the operands tied (a less b = 0)
+point 0: operands 0.500000 0.500000, a less b 0.000e0, phi less the smaller 0.000e0
+point 0 [1.5, 0.0, 1.75]: phi 0.500000000 (plain 0.500000000), dual -1.000000000000, difference -1.000000000000 at δ, -1.000000000002 at δ/2, reference error 2.220e-12, dual less difference 2.110e-12
+point 0: extrapolated -0.999999999993, its error 1.110e-11, dual less extrapolated 6.771e-12
+point 0: backward difference 0.000000000000
+### difference: the second operand decides
+point 0: operands -0.700000 0.240000, a less b -9.400e-1, phi less the smaller 4.600e-1
+point 1: operands -0.828847 -0.220000, a less b -6.088e-1, phi less the smaller 1.049e0
+point 0 [1.29, 0.17, 3.53]: phi -0.240000000 (plain -0.240000000), dual 1.000000000000, difference 1.000000000002 at δ, 0.999999999998 at δ/2, reference error 4.441e-12, dual less difference 2.331e-12
+point 0: extrapolated 0.999999999998, its error 1.480e-12, dual less extrapolated 2.331e-12
+point 1 [1.29, 0.17, 3.07]: phi 0.220000000 (plain 0.220000000), dual 1.000000000000, difference 1.000000000002 at δ, 0.999999999998 at δ/2, reference error 4.441e-12, dual less difference 2.331e-12
+point 1: extrapolated 0.999999999998, its error 1.480e-12, dual less extrapolated 2.331e-12
+### intersection: the first operand decides
+point 0: operands -0.005618 -0.470000, a less b 4.644e-1, phi less the smaller 4.644e-1
+point 1: operands 0.164733 -0.330000, a less b 4.947e-1, phi less the smaller 4.947e-1
+point 0 [1.91, 0.93, 2.17]: phi -0.005617737 (plain -0.005617737), dual -1.000000000000, difference -1.000000000002 at δ, -0.999999999998 at δ/2, reference error 4.441e-12, dual less difference 2.331e-12
+point 0: extrapolated -0.999999999998, its error 1.480e-12, dual less extrapolated 2.331e-12
+point 1 [2.03, 1.07, 2.71]: phi 0.164733100 (plain 0.164733100), dual -1.000000000000, difference -1.000000000002 at δ, -0.999999999998 at δ/2, reference error 4.441e-12, dual less difference 2.331e-12
+point 1: extrapolated -0.999999999998, its error 1.480e-12, dual less extrapolated 2.331e-12
+### blend radius: both operands within r: the rolling ball decides
+point 0: operands 0.561802 1.090413, a less b -5.286e-1, phi less the smaller -3.649e-2
+point 1: operands 0.654421 1.271928, a less b -6.175e-1, phi less the smaller -2.491e-3
+point 0 [1.07, 2.47, 2.29]: phi 0.525307735 (plain 0.525307735), dual -0.252385424682, difference -0.252385420509 at δ, -0.252385423640 at δ/2, reference error 3.131e-9, dual less difference 1.042e-9
+point 0: extrapolated -0.252385424682, its error 1.665e-12, dual less extrapolated 2.426e-14
+point 1 [0.97, 2.61, 3.53]: phi 0.651929609 (plain 0.651929609), dual -0.081969355990, difference -0.081969346231 at δ, -0.081969353550 at δ/2, reference error 7.319e-9, dual less difference 2.439e-9
+point 1: extrapolated -0.081969355988, its error 1.665e-12, dual less extrapolated 1.259e-12
+### blend, operand moved: both operands within r, the second moved by p
+point 0: operands 0.561802 1.090413, a less b -5.286e-1, phi less the smaller -3.649e-2
+point 1: operands 0.654421 1.271928, a less b -6.175e-1, phi less the smaller -2.491e-3
+point 0 [1.07, 2.47, 2.29]: phi 0.525307735 (plain 0.525307735), dual 0.057340597572, difference 0.057340596362 at δ, 0.057340597270 at δ/2, reference error 9.087e-10, dual less difference 3.019e-10
+point 0: extrapolated 0.057340597572, its error 9.252e-13, dual less extrapolated 3.354e-14
+point 1 [0.97, 2.61, 3.53]: phi 0.651929609 (plain 0.651929609), dual 0.020873426281, difference 0.020873424887 at δ, 0.020873425932 at δ/2, reference error 1.045e-9, dual less difference 3.487e-10
+point 1: extrapolated 0.020873426282, its error 1.110e-12, dual less extrapolated 6.571e-13
+### chamfer distance: the bevel below both operands decides
+point 0: operands 0.322040 0.150000, a less b 1.720e-1, phi less the smaller -2.476e-1
+point 1: operands 0.599634 0.070000, a less b 5.296e-1, phi less the smaller -2.783e-2
+point 0 [1.9, 1.55, 2.2]: phi -0.097552475 (plain -0.097552475), dual -0.707106781187, difference -0.707106781187 at δ, -0.707106781186 at δ/2, reference error 2.776e-13, dual less difference 8.571e-14
+point 0: extrapolated -0.707106781189, its error 2.313e-12, dual less extrapolated 2.135e-12
+point 1 [2.3, 1.47, 2.7]: phi 0.042167376 (plain 0.042167376), dual -0.707106781187, difference -0.707106781187 at δ, -0.707106781186 at δ/2, reference error 2.776e-13, dual less difference 8.571e-14
+point 1: extrapolated -0.707106781189, its error 2.313e-12, dual less extrapolated 2.135e-12
+### thickening Lipschitz: p in no value: the derivative zero
+point 0 [2.03, 1.27, -1.53]: phi 0.125607569 (plain 0.125607569), dual 0.000000000000, difference 0.000000000000 at δ, 0.000000000000 at δ/2, reference error 0.000e0, dual less difference 0.000e0
+point 0: extrapolated 0.000000000000, its error 0.000e0, dual less extrapolated 0.000e0
+point 1 [4.11, 2.07, -2.71]: phi 0.627457111 (plain 0.627457111), dual 0.000000000000, difference 0.000000000000 at δ, 0.000000000000 at δ/2, reference error 0.000e0, dual less difference 0.000e0
+point 1: extrapolated 0.000000000000, its error 0.000e0, dual less extrapolated 0.000e0
+### shell thickness: valued from a mesh: refused
+refused: shell
+### blend, redistanced: an operand redistanced from a mesh: refused
+refused: redistanced blend operand
+## Totals
+most dual less central difference, smooth fixtures: 1.983e-8
+most dual less one-sided difference, tie fixtures: 2.110e-12
+most reference error: 5.952e-8 (accepted up to 1e-6)
+bound, twice the most smooth error: 3.967e-8
+bound above the reference error: false
+most dual less extrapolated, smooth fixtures: 2.143e-11
+most extrapolated reference error: 2.146e-11
+refused as named: 2 of 2
+## The times: the field, and the field with its derivative, at 10^6 and 10^7 points
+time 1000000 plain: sum 302795.317540
+        0.12 real         0.14 user         0.01 sys
+            41713664  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2721  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 226  involuntary context switches
+          2337993591  instructions retired
+           513120455  cycles elapsed
+            39911856  peak memory footprint
+timed: load at the start 2.18 3.41 2.91, at the end 2.18 3.41 2.91
+time 1000000 sens: sum 32479.195755
+        0.15 real         0.16 user         0.00 sys
+            49709056  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                3210  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 167  involuntary context switches
+          3349485265  instructions retired
+           763973325  cycles elapsed
+            47907248  peak memory footprint
+timed: load at the start 2.18 3.41 2.91, at the end 2.18 3.41 2.91
+time 10000000 plain: sum 3027950.663775
+        0.84 real         0.84 user         0.01 sys
+           329580544  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               20293  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 293  involuntary context switches
+         19828867129  instructions retired
+          3925654358  cycles elapsed
+           327910000  peak memory footprint
+timed: load at the start 2.18 3.41 2.91, at the end 2.18 3.41 2.91
+time 10000000 sens: sum 324790.741399
+        1.46 real         1.46 user         0.02 sys
+           409649152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               25179  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 388  involuntary context switches
+         29945465346  instructions retired
+          6786890726  cycles elapsed
+           408027832  peak memory footprint
+timed: load at the start 2.18 3.41 2.91, at the end 2.09 3.37 2.90

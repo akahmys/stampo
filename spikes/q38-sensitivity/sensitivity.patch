@@ -1,0 +1,1014 @@
+diff -ruN out/q38-base/crates/stampino/src/error.rs out/q38-proto/crates/stampino/src/error.rs
+--- out/q38-base/crates/stampino/src/error.rs	2026-12-05 10:27:54
++++ out/q38-proto/crates/stampino/src/error.rs	2026-12-05 14:45:17
+@@ -11,6 +11,12 @@
+ /// A failure to evaluate a shape graph.
+ #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+ pub enum EvalError {
++    /// Q38 spike: a sensitivity reaches a part not differentiated, named by its kind.
++    #[error("no sensitivity through a {kind}")]
++    NotDifferentiable {
++        /// The kind of part.
++        kind: &'static str,
++    },
+     /// A setting is not what evaluation requires.
+     #[error("setting `{setting}` must be {requirement}")]
+     InvalidSetting {
+diff -ruN out/q38-base/crates/stampino/src/field.rs out/q38-proto/crates/stampino/src/field.rs
+--- out/q38-base/crates/stampino/src/field.rs	2026-12-05 10:27:54
++++ out/q38-proto/crates/stampino/src/field.rs	2026-12-05 14:45:14
+@@ -7,7 +7,7 @@
+ use stampino_param::{Curve, Graph, Law, Node, NodeId, Profile, Shape, Thickening};
+ 
+ use crate::error::EvalError;
+-use crate::scalar::{Dual, Probe};
++use crate::scalar::{Dual, Probe, Sens};
+ use crate::surface::Ruled;
+ use crate::vector::{dot, sub};
+ use crate::{Scalar, curve, law, scroll, sdf, sweep, tpms};
+@@ -70,9 +70,10 @@
+ /// A signed distance in closed form, generic over the scalar (ARCHITECTURE.md §4.5).
+ pub(crate) enum Closed<'g> {
+     /// The cylinder of `radius` on the z axis, z in `z`.
+-    Cylinder { radius: f64, z: [f64; 2] },
++    /// Q38 spike: `d_radius` and `d_z` the tangents by the seeded parameter.
++    Cylinder { radius: f64, z: [f64; 2], d_radius: f64, d_z: [f64; 2] },
+     /// The extrusion of `polygon`, z in `z`.
+-    Extrusion { polygon: &'g [[f64; 2]], z: [f64; 2] },
++    Extrusion { polygon: &'g [[f64; 2]], z: [f64; 2], d_z: [f64; 2] },
+     /// The full turn about z of `polygon`, in the (ρ, z) half-plane.
+     Revolution { polygon: &'g [[f64; 2]] },
+ }
+@@ -81,12 +82,15 @@
+     /// The signed distance at `p`.
+     pub(crate) fn at<T: Scalar>(&self, p: [T; 3]) -> T {
+         match *self {
+-            Self::Cylinder { radius, z: [lo, hi] } => {
+-                sdf::cylinder(p, T::from_f64(radius), T::from_f64(lo), T::from_f64(hi))
++            Self::Cylinder { radius, z: [lo, hi], d_radius, d_z: [d_lo, d_hi] } => sdf::cylinder(
++                p,
++                T::constant(radius, d_radius),
++                T::constant(lo, d_lo),
++                T::constant(hi, d_hi),
++            ),
++            Self::Extrusion { polygon, z: [lo, hi], d_z: [d_lo, d_hi] } => {
++                sdf::extrusion(p, polygon, T::constant(lo, d_lo), T::constant(hi, d_hi))
+             }
+-            Self::Extrusion { polygon, z: [lo, hi] } => {
+-                sdf::extrusion(p, polygon, T::from_f64(lo), T::from_f64(hi))
+-            }
+             Self::Revolution { polygon } => sdf::revolution(p, polygon),
+         }
+     }
+@@ -99,7 +103,7 @@
+     pub(crate) fn face(&self, [x, y, z]: [f64; 3]) -> Option<Face> {
+         let end = |count: usize, range: [f64; 2]| end_face(count, range, z);
+         Some(match *self {
+-            Self::Cylinder { radius, z: range } => {
++            Self::Cylinder { radius, z: range, .. } => {
+                 let rho = x.hypot(y);
+                 if rho - radius >= sdf::axial(z, range[0], range[1]) {
+                     let normal = if rho > 0.0 { [x / rho, y / rho, 0.0] } else { [1.0, 0.0, 0.0] };
+@@ -108,7 +112,7 @@
+                     end(1, range)
+                 }
+             }
+-            Self::Extrusion { polygon, z: range } => {
++            Self::Extrusion { polygon, z: range, .. } => {
+                 if sdf::polygon([x, y], polygon) >= sdf::axial(z, range[0], range[1]) {
+                     let (k, t) = sdf::nearest_edge([x, y], polygon, |_, _| true)?;
+                     let [nx, ny] = sdf::outward_normal(polygon, k, t);
+@@ -152,6 +156,8 @@
+     curve: &'g Curve,
+     turn: f64,
+     z: Option<[f64; 2]>,
++    /// Q38 spike: the tangents of `z`'s ends by the seeded parameter.
++    d_z: [f64; 2],
+     /// Whether each span of a revolution's curve lies on the axis, sweeping nothing, left out
+     /// of the nearest point (ADR-0012, amended 2026-11-09); none for an extrusion.
+     on_axis: Vec<bool>,
+@@ -185,12 +191,26 @@
+         graph: &'a Graph,
+         c: NodeId,
+         z: Option<[f64; 2]>,
++        d_z: [f64; 2],
+     ) -> Result<Profiled<'a>, EvalError> {
+         let (curve, turn) = closed_curve(graph, c)?;
+         let on_axis = if z.is_some() { Vec::new() } else { curve.spans_on_axis() };
+-        Ok(Profiled { curve, turn, z, on_axis, memo: Memo::default() })
++        Ok(Profiled { curve, turn, z, d_z, on_axis, memo: Memo::default() })
+     }
+ 
++    /// Q38 spike: the signed distance at `p`, a point carrying its tangent, and its tangent:
++    /// the distance in the plane's by its gradient, the lifted outward normal.
++    fn sens(&self, p: [Sens; 3]) -> Result<Sens, EvalError> {
++        let at = p.map(|e| e.v);
++        let foot = self.off_axis_foot(self.plane(at))?;
++        let g = self.lift(foot.normal, at);
++        let d = Sens { v: foot.distance, d: g[0] * p[0].d + g[1] * p[1].d + g[2] * p[2].d };
++        Ok(self.z.map_or(d, |[lo, hi]| {
++            let [d_lo, d_hi] = self.d_z;
++            sdf::extruded(d, p[2], Sens::constant(lo, d_lo), Sens::constant(hi, d_hi))
++        }))
++    }
++
+     /// The curve's point nearest `q`, in its plane, among its spans off the axis.
+     fn off_axis_foot(&self, q: [f64; 2]) -> Result<curve::Foot, EvalError> {
+         curve::outward_off_axis(self.curve, q, self.turn, &Self::SEARCH, &self.on_axis)
+@@ -315,6 +335,25 @@
+         })
+     }
+ 
++    /// Q38 spike: the field at `p`, a point in the shape's frame carrying its tangent by the
++    /// seeded parameter, and its tangent. A field found numerically has no gradient here:
++    /// its tangent is zero where `p` does not move, refused where it does; a TPMS's sheet,
++    /// valued from a mesh, is refused.
++    pub(crate) fn sens(&self, p: [Sens; 3]) -> Result<Sens, EvalError> {
++        let still = p.iter().all(|e| e.d == 0.0);
++        match self {
++            Self::Closed(closed) => Ok(closed.at(p)),
++            Self::Profiled(profiled) => profiled.sens(p),
++            Self::Sheet(_) => Err(EvalError::NotDifferentiable { kind: "tpms" }),
++            Self::Thickened(_) | Self::Scrolled(_) | Self::Swept(_) if still => {
++                Ok(Sens { v: self.at(p.map(|e| e.v))?, d: 0.0 })
++            }
++            Self::Thickened(_) | Self::Scrolled(_) | Self::Swept(_) => {
++                Err(EvalError::NotDifferentiable { kind: "moved numeric field" })
++            }
++        }
++    }
++
+     /// The kind of shape and its face deciding at `p`, in the shape's frame; none for a
+     /// revolution with no edge off the axis.
+     pub(crate) fn face(&self, p: [f64; 3]) -> Result<Option<(&'static str, Face)>, EvalError> {
+@@ -374,16 +413,24 @@
+     Ok(match shape {
+         Shape::Cylinder(c) => {
+             let [r, z_min, z_max] = [c.radius(), c.z_min(), c.z_max()].map(|v| graph.number(v));
+-            ShapeField::Closed(Closed::Cylinder { radius: r?, z: [z_min?, z_max?] })
++            let [dr, dz0, dz1] =
++                [c.radius(), c.z_min(), c.z_max()].map(|v| graph.tangent(v));
++            ShapeField::Closed(Closed::Cylinder {
++                radius: r?,
++                z: [z_min?, z_max?],
++                d_radius: dr?,
++                d_z: [dz0?, dz1?],
++            })
+         }
+         Shape::Extrusion(e) => {
+             let (z_min, z_max) = (graph.number(e.z_min())?, graph.number(e.z_max())?);
++            let d_z = [graph.tangent(e.z_min())?, graph.tangent(e.z_max())?];
+             match e.profile() {
+                 Profile::Polygon(polygon) => {
+-                    ShapeField::Closed(Closed::Extrusion { polygon, z: [z_min, z_max] })
++                    ShapeField::Closed(Closed::Extrusion { polygon, z: [z_min, z_max], d_z })
+                 }
+                 Profile::Curve(c) => {
+-                    ShapeField::Profiled(Profiled::new(graph, *c, Some([z_min, z_max]))?)
++                    ShapeField::Profiled(Profiled::new(graph, *c, Some([z_min, z_max]), d_z)?)
+                 }
+             }
+         }
+@@ -397,7 +444,7 @@
+         Shape::Loft(l) => ShapeField::Swept(Box::new(sweep::Swept::loft(graph, l)?)),
+         Shape::Revolution(r) => match r.profile() {
+             Profile::Polygon(polygon) => ShapeField::Closed(Closed::Revolution { polygon }),
+-            Profile::Curve(c) => ShapeField::Profiled(Profiled::new(graph, *c, None)?),
++            Profile::Curve(c) => ShapeField::Profiled(Profiled::new(graph, *c, None, [0.0; 2])?),
+         },
+     })
+ }
+diff -ruN out/q38-base/crates/stampino/src/grid/csg.rs out/q38-proto/crates/stampino/src/grid/csg.rs
+--- out/q38-base/crates/stampino/src/grid/csg.rs	2026-12-05 10:27:54
++++ out/q38-proto/crates/stampino/src/grid/csg.rs	2026-12-05 14:46:57
+@@ -152,6 +152,33 @@
+     T::from_f64(c1 * scale) * a + T::from_f64(c2 * scale) * b - T::from_f64(c1 * c2 * scale)
+ }
+ 
++/// Q38 spike: [`blended`], the join's lengths carrying their tangents `tangent` by the
++/// seeded parameter: the radius's, or the bevel's c1's and c2's.
++pub(crate) fn blended_with<T: Scalar>(
++    operation: Hard,
++    a: T,
++    b: T,
++    join: Join,
++    tangent: [f64; 2],
++) -> T {
++    let union = |a: T, b: T| match join {
++        Join::Round(r) => {
++            let (r, zero) = (T::constant(r, tangent[0]), T::zero());
++            r.larger(a.smaller(b)) - (r - a).larger(zero).hypotenuse((r - b).larger(zero))
++        }
++        Join::Bevel(c1, c2) => {
++            let (c1, c2) = (T::constant(c1, tangent[0]), T::constant(c2, tangent[1]));
++            let bevel = (c1 * a + c2 * b - c1 * c2) / c1.hypotenuse(c2);
++            a.smaller(b).smaller(bevel)
++        }
++    };
++    match operation {
++        Hard::Union => union(a, b),
++        Hard::Difference => -union(-a, b),
++        Hard::Intersection => -union(-a, -b),
++    }
++}
++
+ /// The round union of distances `a` and `b` by radius `r`: the smaller where either is at
+ /// least `r`, else `r` less the distance from (a, b) to (r, r), whose zero set between two
+ /// planes is the circle of radius `r` tangent to both (ADR-0035).
+diff -ruN out/q38-base/crates/stampino/src/grid/scalar.rs out/q38-proto/crates/stampino/src/grid/scalar.rs
+--- out/q38-base/crates/stampino/src/grid/scalar.rs	2026-12-05 10:27:54
++++ out/q38-proto/crates/stampino/src/grid/scalar.rs	2026-12-05 14:44:29
+@@ -33,6 +33,103 @@
+     /// The square root.
+     #[must_use]
+     fn square_root(self) -> Self;
++    /// Q38 spike: a shape's constant of `value`, its tangent by the seeded parameter
++    /// `tangent`; `from_f64(value)` but for a type that carries the tangent.
++    fn constant(value: f64, tangent: f64) -> Self {
++        let _ = tangent;
++        Self::from_f64(value)
++    }
++}
++
++/// Q38 spike: a dual number for the sensitivity by one parameter p, its value and ∂/∂p. It
++/// compares by its value, then by its tangent, so that a min or max of tied terms takes the
++/// derivative one-sided towards a larger p.
++#[derive(Debug, Clone, Copy, PartialEq)]
++pub struct Sens {
++    /// The value.
++    pub v: f64,
++    /// Its derivative by p.
++    pub d: f64,
++}
++
++impl PartialOrd for Sens {
++    fn partial_cmp(&self, other: &Self) -> Option<core::cmp::Ordering> {
++        match self.v.partial_cmp(&other.v)? {
++            core::cmp::Ordering::Equal => self.d.partial_cmp(&other.d),
++            unequal => Some(unequal),
++        }
++    }
++}
++
++impl Add for Sens {
++    type Output = Self;
++    fn add(self, o: Self) -> Self {
++        Self { v: self.v + o.v, d: self.d + o.d }
++    }
++}
++
++impl Sub for Sens {
++    type Output = Self;
++    fn sub(self, o: Self) -> Self {
++        Self { v: self.v - o.v, d: self.d - o.d }
++    }
++}
++
++impl Mul for Sens {
++    type Output = Self;
++    fn mul(self, o: Self) -> Self {
++        Self { v: self.v * o.v, d: self.d * o.v + self.v * o.d }
++    }
++}
++
++impl Div for Sens {
++    type Output = Self;
++    fn div(self, o: Self) -> Self {
++        Self { v: self.v / o.v, d: (self.d * o.v - self.v * o.d) / (o.v * o.v) }
++    }
++}
++
++impl Neg for Sens {
++    type Output = Self;
++    fn neg(self) -> Self {
++        Self { v: -self.v, d: -self.d }
++    }
++}
++
++impl Scalar for Sens {
++    fn zero() -> Self {
++        Self { v: 0.0, d: 0.0 }
++    }
++    fn from_f64(value: f64) -> Self {
++        Self { v: value, d: 0.0 }
++    }
++    fn constant(value: f64, tangent: f64) -> Self {
++        Self { v: value, d: tangent }
++    }
++    /// At zero, one-sided towards a larger p.
++    fn absolute(self) -> Self {
++        if self.v < 0.0 || (self.v == 0.0 && self.d < 0.0) { -self } else { self }
++    }
++    fn larger(self, other: Self) -> Self {
++        if other > self { other } else { self }
++    }
++    fn smaller(self, other: Self) -> Self {
++        if other < self { other } else { self }
++    }
++    /// Where both are zero, one-sided towards a larger p: hypot of the tangents.
++    fn hypotenuse(self, other: Self) -> Self {
++        let h = self.v.hypot(other.v);
++        let d = if h > 0.0 {
++            (self.v * self.d + other.v * other.d) / h
++        } else {
++            self.d.hypot(other.d)
++        };
++        Self { v: h, d }
++    }
++    fn square_root(self) -> Self {
++        let s = self.v.sqrt();
++        Self { v: s, d: self.d * 0.5 / s }
++    }
+ }
+ 
+ impl Scalar for f64 {
+diff -ruN out/q38-base/crates/stampino/src/instance.rs out/q38-proto/crates/stampino/src/instance.rs
+--- out/q38-base/crates/stampino/src/instance.rs	2026-12-05 10:27:54
++++ out/q38-proto/crates/stampino/src/instance.rs	2026-12-05 14:46:33
+@@ -53,9 +53,18 @@
+ #[derive(Clone, Debug)]
+ pub struct Placements {
+     rows: Vec<Affine>,
+-    numbers: BTreeMap<[u64; 13], u32>,
++    numbers: BTreeMap<[u64; 26], u32>,
+ }
+ 
++/// Q38 spike: a placement's key, its bits and its tangents' bits.
++fn key(a: &Affine) -> [u64; 26] {
++    let mut out = [0; 26];
++    for (slot, bits) in out.iter_mut().zip(a.bits().into_iter().chain(a.tangent_bits())) {
++        *slot = bits;
++    }
++    out
++}
++
+ impl Default for Placements {
+     fn default() -> Self {
+         Self::new()
+@@ -68,7 +77,7 @@
+     pub fn new() -> Self {
+         Self {
+             rows: vec![Affine::IDENTITY],
+-            numbers: BTreeMap::from([(Affine::IDENTITY.bits(), 0)]),
++            numbers: BTreeMap::from([(key(&Affine::IDENTITY), 0)]),
+         }
+     }
+ 
+@@ -107,7 +116,7 @@
+     ) -> Result<u32, EvalError> {
+         let g = self.general(node, row)?.unwrap_or(Affine::IDENTITY);
+         let bits = g.then(angle, t);
+-        let key = bits.bits();
++        let key = key(&bits);
+         if let Some(row) = self.numbers.get(&key) {
+             return Ok(*row);
+         }
+@@ -133,9 +142,27 @@
+         step: [f64; 3],
+         count: u32,
+     ) -> Result<Vec<u32>, EvalError> {
++        self.linear_with(node, (angle, row), (step, [0.0; 3]), count)
++    }
++
++    /// Q38 spike: [`Placements::linear`], the step's tangent `d_step`.
++    ///
++    /// # Errors
++    ///
++    /// Those of [`Placements::moved`].
++    pub fn linear_with(
++        &mut self,
++        node: NodeId,
++        (angle, row): (f64, u32),
++        (step, d_step): ([f64; 3], [f64; 3]),
++        count: u32,
++    ) -> Result<Vec<u32>, EvalError> {
+         (0..count)
+             .map(|k| {
+-                let moved = Affine::translation(step.map(|e| f64::from(k) * e));
++                let moved = Affine::translation_with(
++                    step.map(|e| f64::from(k) * e),
++                    d_step.map(|e| f64::from(k) * e),
++                );
+                 self.moved(node, angle, row, &moved)
+             })
+             .collect()
+@@ -185,7 +212,9 @@
+         Role::Placed(Placed::LinearPattern(pattern)) => {
+             let (count, [x, y, z]) = (graph.copies(id, pattern.count())?, pattern.step());
+             let step = [graph.number(x)?, graph.number(y)?, graph.number(z)?];
+-            let rows = placements.linear(id, (place.angle(), place.row), step, count)?;
++            let d_step = [graph.tangent(x)?, graph.tangent(y)?, graph.tangent(z)?];
++            let rows =
++                placements.linear_with(id, (place.angle(), place.row), (step, d_step), count)?;
+             rows.into_iter().map(|row| (pattern.operand(), Place { angle: 0, row })).collect()
+         }
+         Role::Placed(Placed::Transform(t)) => {
+diff -ruN out/q38-base/crates/stampino/src/lib.rs out/q38-proto/crates/stampino/src/lib.rs
+--- out/q38-base/crates/stampino/src/lib.rs	2026-12-05 10:27:54
++++ out/q38-proto/crates/stampino/src/lib.rs	2026-12-05 14:47:42
+@@ -158,6 +158,43 @@
+     Ok(Sdf { grid, meta, hermite })
+ }
+ 
++/// Q38 spike: the field of `root` at each of `points` and its derivative by the parameter
++/// the graph is seeded with (`Graph::set_seed`), evaluated as [`evaluate`] does, meshes
++/// kept.
++///
++/// # Errors
++///
++/// Those of [`evaluate`]; [`EvalError::NotDifferentiable`] for a part not differentiated.
++pub fn sensitivity(
++    graph: &Graph,
++    root: NodeId,
++    settings: &Settings,
++    points: &[[f64; 3]],
++) -> Result<Vec<scalar::Sens>, EvalError> {
++    let mut sheets = Sheets::new();
++    layers(graph, root, settings, false, Some(&mut sheets))?;
++    let field = point::Pointwise::new(graph, root, settings, sheets)?;
++    points.iter().map(|p| field.sensitivity(*p)).collect()
++}
++
++/// Q38 spike: the field of `root` at each of `points` in `f64`, by the same pointwise field
++/// as [`sensitivity`], every step taken.
++///
++/// # Errors
++///
++/// Those of [`sensitivity`].
++pub fn field_values(
++    graph: &Graph,
++    root: NodeId,
++    settings: &Settings,
++    points: &[[f64; 3]],
++) -> Result<Vec<f64>, EvalError> {
++    let mut sheets = Sheets::new();
++    layers(graph, root, settings, false, Some(&mut sheets))?;
++    let field = point::Pointwise::new(graph, root, settings, sheets)?;
++    points.iter().map(|p| field.plain(*p)).collect()
++}
++
+ /// The metadata of the SDF of `root`: the settings', with the graph's hash and format.
+ fn meta(graph: &Graph, root: NodeId, settings: &Settings) -> Result<GridMeta, EvalError> {
+     let hash: String = graph_hash(graph, root)?.iter().map(|b| format!("{b:02x}")).collect();
+@@ -320,6 +357,30 @@
+         Some((operation, join)) => csg::Boolean::Blend(operation, join),
+         None if matches!(joined, Joined::Difference(_)) => csg::Boolean::Difference,
+         None => csg::Boolean::Intersection,
++    })
++}
++
++/// Q38 spike: the tangents of [`smooth`]'s join's lengths, the scale `scale` and its
++/// tangent `d_scale`: a radius's and zero, or a bevel's c1's and c2's.
++///
++/// # Errors
++///
++/// The graph's.
++pub(crate) fn smooth_tangent(
++    graph: &Graph,
++    joined: Joined<'_>,
++    (scale, d_scale): (f64, f64),
++) -> Result<[f64; 2], EvalError> {
++    let of = |v| -> Result<f64, EvalError> {
++        Ok(d_scale * graph.number(v)? + scale * graph.tangent(v)?)
++    };
++    Ok(match joined {
++        Joined::Difference(_) | Joined::Intersection(_) => [0.0; 2],
++        Joined::Blend(b) => [of(b.radius())?, 0.0],
++        Joined::Chamfer(c) => {
++            let [c1, c2] = c.distances();
++            [of(c1)?, of(c2)?]
++        }
+     })
+ }
+ 
+diff -ruN out/q38-base/crates/stampino/src/point.rs out/q38-proto/crates/stampino/src/point.rs
+--- out/q38-base/crates/stampino/src/point.rs	2026-12-05 10:27:54
++++ out/q38-proto/crates/stampino/src/point.rs	2026-12-05 14:47:53
+@@ -25,7 +25,7 @@
+ use crate::grid::offset::Shifted;
+ use crate::grid::shell::Hollow;
+ use crate::reach::{Held, Kind, Reaches, Walk};
+-use crate::scalar::{Dual, Probe, Scalar, probe, signed};
++use crate::scalar::{Dual, Probe, Scalar, Sens, probe, signed};
+ use crate::settings::Settings;
+ use crate::tpms::SheetField;
+ use crate::transform::Placement;
+@@ -103,6 +103,8 @@
+     reaches: Reaches,
+     /// The root.
+     root: NodeId,
++    /// Q38 spike: each blend's or chamfer's step's lengths' tangents, by its place.
++    join_tangents: BTreeMap<usize, [f64; 2]>,
+     /// The band the grids were evaluated at, a blend's operands' (ADR-0035), in world units,
+     /// which `sampled`, a test's, clamps to.
+     #[cfg(test)]
+@@ -178,6 +180,7 @@
+         let order = uses(graph, root, widened, &mut placements)?;
+         let mut paths = paths(graph, root, &mut placements)?;
+         let mut places: BTreeMap<Instance, usize> = BTreeMap::new();
++        let mut join_tangents = BTreeMap::new();
+         let mut steps = Vec::with_capacity(order.len());
+         for (id, place) in order.into_keys() {
+             let node = graph.get(id)?;
+@@ -206,6 +209,9 @@
+                             }
+                         }
+                     }
++                    let scale = placement.scale_sens();
++                    let tangent = crate::smooth_tangent(graph, smooth, (scale.v, scale.d))?;
++                    join_tangents.insert(steps.len(), tangent);
+                     blended(graph, (id, smooth), &pair, placement.scale(), path)?
+                 }
+                 Role::Shape(shape) => {
+@@ -221,6 +227,7 @@
+             steps,
+             reaches,
+             root: root.0,
++            join_tangents,
+             #[cfg(test)]
+             wide: widened.band_width(),
+         })
+@@ -506,7 +513,8 @@
+                 } else {
+                     by
+                 };
+-                (terms.blend(*operation, a, b, *join), decides)
++                let tangent = self.join_tangents.get(&k).copied().unwrap_or([0.0; 2]);
++                (terms.blend_with(*operation, a, b, *join, tangent), decides)
+             }
+             Step::Shell(solid, hollow, _) => {
+                 let (s, by) = at(*solid);
+@@ -578,6 +586,12 @@
+     fn shape(&self, field: &ShapeField<'g>, placement: Placement) -> Result<T, EvalError>;
+     /// A blend's or a chamfer's, by its operation, operands and join.
+     fn blend(&self, operation: Hard, a: T, b: T, join: Join) -> T;
++    /// Q38 spike: a blend's, its join's lengths' tangents `tangent`; `blend`'s but for terms
++    /// that carry a tangent.
++    fn blend_with(&self, operation: Hard, a: T, b: T, join: Join, tangent: [f64; 2]) -> T {
++        let _ = tangent;
++        self.blend(operation, a, b, join)
++    }
+     /// A shell's wall and whether its inner surface decides it, by its place, its surface
+     /// and its solid's value.
+     fn wall(&self, k: usize, hollow: &Hollow, solid: T) -> Result<(T, bool), EvalError>;
+@@ -619,6 +633,75 @@
+     }
+     fn shifted(&self, shifted: &Shifted, solid: Dual) -> (Dual, bool) {
+         shifted.dual(solid, self.0, &self.1)
++    }
++}
++
++/// Q38 spike: the terms of the field's value at a point and its derivative by the seeded
++/// parameter; the first part refused, by its kind, a shell's wall or an offset's surface,
++/// both valued from a mesh.
++struct Sensitive([f64; 3], std::cell::Cell<Option<&'static str>>);
++
++impl<'g> Terms<'g, Sens> for Sensitive {
++    fn shape(&self, field: &ShapeField<'g>, placement: Placement) -> Result<Sens, EvalError> {
++        let local = placement.invert_sens(self.0);
++        Ok(placement.scale_sens() * field.sens(local)?)
++    }
++    fn blend(&self, operation: Hard, a: Sens, b: Sens, join: Join) -> Sens {
++        csg::blended_with(operation, a, b, join, [0.0; 2])
++    }
++    fn blend_with(&self, operation: Hard, a: Sens, b: Sens, join: Join, t: [f64; 2]) -> Sens {
++        csg::blended_with(operation, a, b, join, t)
++    }
++    fn wall(&self, _: usize, _: &Hollow, _: Sens) -> Result<(Sens, bool), EvalError> {
++        Err(EvalError::NotDifferentiable { kind: "shell" })
++    }
++    fn shifted(&self, shifted: &Shifted, _: Sens) -> (Sens, bool) {
++        let kind = if shifted.for_blend { "redistanced blend operand" } else { "offset" };
++        if self.1.get().is_none() {
++            self.1.set(Some(kind));
++        }
++        (Sens { v: f64::NAN, d: f64::NAN }, true)
++    }
++}
++
++impl Pointwise<'_> {
++    /// Q38 spike: the root's value at `p` and its derivative by the graph's seeded
++    /// parameter, every step taken.
++    ///
++    /// # Errors
++    ///
++    /// [`EvalError::NotDifferentiable`] where a part not differentiated is reached; those of
++    /// evaluating a shape.
++    pub(crate) fn sensitivity(&self, p: [f64; 3]) -> Result<Sens, EvalError> {
++        let terms = Sensitive(p, std::cell::Cell::new(None));
++        let mut values: Vec<(Sens, usize)> = Vec::with_capacity(self.steps.len());
++        for (k, (_, step)) in self.steps.iter().enumerate() {
++            let at = |i: usize| {
++                values.get(i).copied().unwrap_or((Sens::from_f64(f64::INFINITY), i))
++            };
++            let value = self.step(k, step, at, &terms)?;
++            values.push(value);
++        }
++        if let Some(kind) = terms.1.get() {
++            return Err(EvalError::NotDifferentiable { kind });
++        }
++        values.last().map(|v| v.0).ok_or(GraphError::UnknownNode(self.root).into())
++    }
++
++    /// Q38 spike: the root's value at `p` in `f64`, every step taken.
++    ///
++    /// # Errors
++    ///
++    /// Those of evaluating a shape.
++    pub(crate) fn plain(&self, p: [f64; 3]) -> Result<f64, EvalError> {
++        let terms = Plain(p);
++        let mut values: Vec<(f64, usize)> = Vec::with_capacity(self.steps.len());
++        for (k, (_, step)) in self.steps.iter().enumerate() {
++            let at = |i: usize| values.get(i).copied().unwrap_or((f64::INFINITY, i));
++            let value = self.step(k, step, at, &terms)?;
++            values.push(value);
++        }
++        values.last().map(|v| v.0).ok_or(GraphError::UnknownNode(self.root).into())
+     }
+ }
+ 
+diff -ruN out/q38-base/crates/stampino/src/transform.rs out/q38-proto/crates/stampino/src/transform.rs
+--- out/q38-base/crates/stampino/src/transform.rs	2026-12-05 10:27:54
++++ out/q38-proto/crates/stampino/src/transform.rs	2026-12-05 14:46:11
+@@ -103,8 +103,79 @@
+     q: [[f64; 3]; 3],
+     t: [f64; 3],
+     s: f64,
++    /// Q38 spike: the tangents of `q`, `t` and `s` by the seeded parameter.
++    dq: [[f64; 3]; 3],
++    dt: [f64; 3],
++    ds: f64,
+ }
+ 
++/// Q38 spike: `a`·`b`'s tangent, `da`·`b` + `a`·`db`.
++fn product_tangent(
++    (a, da): (&[[f64; 3]; 3], &[[f64; 3]; 3]),
++    (b, db): (&[[f64; 3]; 3], &[[f64; 3]; 3]),
++) -> [[f64; 3]; 3] {
++    let (x, y) = (product(da, b), product(a, db));
++    let mut out = [[0.0; 3]; 3];
++    for i in 0..3 {
++        for j in 0..3 {
++            out[i][j] = x[i][j] + y[i][j];
++        }
++    }
++    out
++}
++
++/// Q38 spike: the tangents of transform `t`'s map's q, t and s, by the same formula as
++/// [`Affine::of`] taken in dual numbers.
++fn tangent_of(
++    graph: &Graph,
++    t: &Transform,
++) -> Result<([[f64; 3]; 3], [f64; 3], f64), EvalError> {
++    use crate::Scalar;
++    use crate::scalar::Sens;
++    let n = |v: stampino_param::Value| -> Result<Sens, EvalError> {
++        Ok(Sens { v: graph.number(v)?, d: graph.tangent(v)? })
++    };
++    let three = |[x, y, z]: [stampino_param::Value; 3]| -> Result<[Sens; 3], EvalError> {
++        Ok([n(x)?, n(y)?, n(z)?])
++    };
++    let one = Sens::from_f64(1.0);
++    let [ax, ay, az] = three(t.axis())?;
++    let length = ax.hypotenuse(ay).hypotenuse(az);
++    let [x, y, z] = [ax / length, ay / length, az / length];
++    let angle = n(t.angle())?;
++    let (s0, c0) = sin_cos(angle.v);
++    let (sin, cos) = (Sens { v: s0, d: c0 * angle.d }, Sens { v: c0, d: -s0 * angle.d });
++    let k = one - cos;
++    let turn = [
++        [cos + x * x * k, x * y * k - z * sin, x * z * k + y * sin],
++        [y * x * k + z * sin, cos + y * y * k, y * z * k - x * sin],
++        [z * x * k - y * sin, z * y * k + x * sin, cos + z * z * k],
++    ];
++    let q = match t.mirror() {
++        Some(normal) => {
++            let m = three(normal)?;
++            let nn = m[0] * m[0] + m[1] * m[1] + m[2] * m[2];
++            let two = Sens::from_f64(-2.0);
++            let mut mirror = m.map(|a| m.map(|b| two * a * b / nn));
++            for (i, row) in mirror.iter_mut().enumerate() {
++                row[i] = row[i] + one;
++            }
++            let mut out = [[Sens::zero(); 3]; 3];
++            for i in 0..3 {
++                for j in 0..3 {
++                    for (l, row) in mirror.iter().enumerate() {
++                        out[i][j] = out[i][j] + turn[i][l] * row[j];
++                    }
++                }
++            }
++            out
++        }
++        None => turn,
++    };
++    let translation = three(t.translation())?;
++    Ok((q.map(|row| row.map(|e| e.d)), translation.map(|e| e.d), n(t.scale())?.d))
++}
++
+ /// `a` · `b`, rows first, each entry summed in one order.
+ fn product(a: &[[f64; 3]; 3], b: &[[f64; 3]; 3]) -> [[f64; 3]; 3] {
+     let mut c = [[0.0; 3]; 3];
+@@ -136,9 +207,46 @@
+ 
+ impl Affine {
+     /// The identity.
+-    pub const IDENTITY: Self =
+-        Self { q: [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]], t: [0.0; 3], s: 1.0 };
++    pub const IDENTITY: Self = Self {
++        q: [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]],
++        t: [0.0; 3],
++        s: 1.0,
++        dq: [[0.0; 3]; 3],
++        dt: [0.0; 3],
++        ds: 0.0,
++    };
+ 
++    /// Q38 spike: the bits of its tangents, a placement's key beside [`Affine::bits`].
++    #[must_use]
++    pub fn tangent_bits(&self) -> [u64; 13] {
++        let mut out = [0; 13];
++        let values = self.dq.iter().flatten().chain(&self.dt).chain([&self.ds]);
++        for (slot, value) in out.iter_mut().zip(values) {
++            *slot = value.to_bits();
++        }
++        out
++    }
++
++    /// Q38 spike: the move by `t`, its tangent `dt`.
++    #[must_use]
++    pub const fn translation_with(t: [f64; 3], dt: [f64; 3]) -> Self {
++        Self { t, dt, ..Self::IDENTITY }
++    }
++
++    /// Q38 spike: `p` mapped back, a point fixed in the world, and its tangent.
++    pub(crate) fn invert_sens(&self, p: [f64; 3]) -> [crate::scalar::Sens; 3] {
++        use crate::scalar::Sens;
++        let local = self.invert(p);
++        let r = [0, 1, 2].map(|i| p[i] - self.t[i]);
++        // local = Qᵀ r / s: d local = (dQᵀ r − Qᵀ dt) / s − local · ds / s.
++        let a = times_transposed(&self.dq, r);
++        let b = times_transposed(&self.q, self.dt);
++        [0, 1, 2].map(|i| Sens {
++            v: local[i],
++            d: (a[i] - b[i]) / self.s - local[i] * self.ds / self.s,
++        })
++    }
++
+     /// The transform `t`'s map, its values read from `graph`: p ↦ t + R · M · (s · p), M the
+     /// mirror, I − 2nnᵀ/(n · n), and R the turn by Rodrigues' formula about the unit axis.
+     ///
+@@ -173,7 +281,8 @@
+             }
+             None => turn,
+         };
+-        Ok(Self { q, t: three(t.translation())?, s: graph.number(t.scale())? })
++        let (dq, dt, ds) = tangent_of(graph, t)?;
++        Ok(Self { q, t: three(t.translation())?, s: graph.number(t.scale())?, dq, dt, ds })
+     }
+ 
+     /// The move by `t`.
+@@ -185,11 +294,19 @@
+     /// `self` · Rz(`angle`) · `other`: `other` first, then the turn by `angle` about z.
+     #[must_use]
+     pub fn then(&self, angle: f64, other: &Self) -> Self {
+-        let turned = product(&self.q, &Rotation::about_z(angle).matrix());
++        let rz = Rotation::about_z(angle).matrix();
++        let turned = product(&self.q, &rz);
+         let moved = times(&turned, other.t).map(|e| self.s * e);
+         let t = [0, 1, 2]
+             .map(|i| moved.get(i).copied().unwrap_or(0.0) + self.t.get(i).copied().unwrap_or(0.0));
+-        Self { q: product(&turned, &other.q), t, s: self.s * other.s }
++        // Q38 spike: the tangents, by the product rule, Rz fixed.
++        let d_turned = product(&self.dq, &rz);
++        let dq = product_tangent((&turned, &d_turned), (&other.q, &other.dq));
++        let to = times(&turned, other.t);
++        let (a, b) = (times(&d_turned, other.t), times(&turned, other.dt));
++        let dt = [0, 1, 2].map(|i| self.ds * to[i] + self.s * (a[i] + b[i]) + self.dt[i]);
++        let ds = self.ds * other.s + self.s * other.ds;
++        Self { q: product(&turned, &other.q), t, s: self.s * other.s, dq, dt, ds }
+     }
+ 
+     /// Its bits, the key a table holds it by.
+@@ -276,6 +393,24 @@
+     /// The scale its distances are multiplied by: φ′(p) = s · φ(G⁻¹p).
+     pub(crate) fn scale(self) -> f64 {
+         self.general.map_or(1.0, |g| g.s)
++    }
++
++    /// Q38 spike: `p` mapped back, and its tangent; the turn about z is fixed.
++    pub(crate) fn invert_sens(self, p: [f64; 3]) -> [crate::scalar::Sens; 3] {
++        use crate::scalar::Sens;
++        let back = self.general.map_or_else(
++            || p.map(|v| Sens { v, d: 0.0 }),
++            |g| g.invert_sens(p),
++        );
++        let v = self.rotation.invert(back.map(|e| e.v));
++        let d = self.rotation.invert(back.map(|e| e.d));
++        [0, 1, 2].map(|i| Sens { v: v[i], d: d[i] })
++    }
++
++    /// Q38 spike: the scale, and its tangent.
++    pub(crate) fn scale_sens(self) -> crate::scalar::Sens {
++        let (v, d) = self.general.map_or((1.0, 0.0), |g| (g.s, g.ds));
++        crate::scalar::Sens { v, d }
+     }
+ 
+     /// `p` mapped back: where the solid placed has the point the unplaced one has at `p`.
+diff -ruN out/q38-base/crates/stampino-param/src/expr.rs out/q38-proto/crates/stampino-param/src/expr.rs
+--- out/q38-base/crates/stampino-param/src/expr.rs	2026-12-05 10:27:54
++++ out/q38-proto/crates/stampino-param/src/expr.rs	2026-12-05 14:45:34
+@@ -136,6 +136,59 @@
+         Self::ALL.into_iter().find(|f| f.name() == name)
+     }
+ 
++    /// Q38 spike: a one-operand function's value and tangent.
++    fn tangent1(self, (a, da): (f64, f64)) -> (f64, f64) {
++        let v = self.apply(a, 0.0);
++        let d = match self {
++            Self::Sqrt => da / (2.0 * v),
++            Self::Abs => {
++                if a > 0.0 || (a == 0.0 && da >= 0.0) {
++                    da
++                } else {
++                    -da
++                }
++            }
++            Self::Exp => v * da,
++            Self::Ln => da / a,
++            Self::Sin => a.cos() * da,
++            Self::Cos => -a.sin() * da,
++            Self::Tan => da / (a.cos() * a.cos()),
++            Self::Asin => da / (1.0 - a * a).sqrt(),
++            Self::Acos => -da / (1.0 - a * a).sqrt(),
++            Self::Atan => da / (1.0 + a * a),
++            Self::Min | Self::Max | Self::Pow | Self::Atan2 => f64::NAN,
++        };
++        (v, d)
++    }
++
++    /// Q38 spike: a two-operand function's value and tangent.
++    fn tangent2(self, (a, da): (f64, f64), (b, db): (f64, f64)) -> (f64, f64) {
++        let v = self.apply(a, b);
++        let d = match self {
++            Self::Min => {
++                if a < b || (a == b && da <= db) {
++                    da
++                } else {
++                    db
++                }
++            }
++            Self::Max => {
++                if a > b || (a == b && da >= db) {
++                    da
++                } else {
++                    db
++                }
++            }
++            Self::Pow => {
++                let by_base = if db == 0.0 { 0.0 } else { v * a.ln() * db };
++                b * a.powf(b - 1.0) * da + by_base
++            }
++            Self::Atan2 => (b * da - a * db) / (a * a + b * b),
++            _ => f64::NAN,
++        };
++        (v, d)
++    }
++
+     fn apply(self, a: f64, b: f64) -> f64 {
+         match self {
+             Self::Sqrt => a.sqrt(),
+@@ -367,6 +420,61 @@
+             }
+         }
+         out
++    }
++
++    /// Q38 spike: its value and its tangent, each name's given by `value`, by forward
++    /// differentiation: a min or max takes the operand that `evaluate` does, the second on a
++    /// tie of values only when its tangent is the larger (max) or smaller (min).
++    ///
++    /// # Errors
++    ///
++    /// Those of [`Expression::evaluate`].
++    pub fn tangent(
++        &self,
++        value: impl Fn(&str) -> Option<(f64, f64)>,
++    ) -> Result<(f64, f64), ExprError> {
++        let mut stack: Vec<(f64, f64)> = Vec::new();
++        let malformed = |at| ExprError { at, kind: ExprErrorKind::Unexpected };
++        for (op, at) in &self.program {
++            let at = *at;
++            let mut pop = || stack.pop().ok_or_else(|| malformed(at));
++            let v = match op {
++                Op::Number(n) => (*n, 0.0),
++                Op::Pi => (core::f64::consts::PI, 0.0),
++                Op::Name(name) => value(name).ok_or_else(|| ExprError {
++                    at,
++                    kind: ExprErrorKind::UnknownName(name.clone()),
++                })?,
++                Op::Negate => {
++                    let (a, da) = pop()?;
++                    (-a, -da)
++                }
++                Op::Binary(binary) => {
++                    let ((b, db), (a, da)) = (pop()?, pop()?);
++                    match binary {
++                        Binary::Add => (a + b, da + db),
++                        Binary::Subtract => (a - b, da - db),
++                        Binary::Multiply => (a * b, da * b + a * db),
++                        Binary::Divide => (a / b, (da * b - a * db) / (b * b)),
++                    }
++                }
++                Op::Call(function) => {
++                    if function.arity() == 2 {
++                        let ((b, db), (a, da)) = (pop()?, pop()?);
++                        function.tangent2((a, da), (b, db))
++                    } else {
++                        function.tangent1(pop()?)
++                    }
++                }
++            };
++            stack.push(v);
++        }
++        let result = stack.pop().filter(|_| stack.is_empty()).ok_or_else(|| malformed(0))?;
++        if result.0.is_finite() {
++            Ok(result)
++        } else {
++            Err(ExprError { at: 0, kind: ExprErrorKind::NotFinite })
++        }
+     }
+ 
+     /// Its value, each name's value given by `value`.
+diff -ruN out/q38-base/crates/stampino-param/src/graph.rs out/q38-proto/crates/stampino-param/src/graph.rs
+--- out/q38-base/crates/stampino-param/src/graph.rs	2026-12-05 10:27:54
++++ out/q38-proto/crates/stampino-param/src/graph.rs	2026-12-05 14:43:38
+@@ -40,13 +40,66 @@
+     values: Vec<Option<f64>>,
+     /// Each node's shells along its deepest path, itself counted.
+     shells: Vec<u32>,
++    /// Q38 spike: the parameter tangents are taken with respect to, none for no tangent.
++    seed: Option<NodeId>,
+ }
+ 
+ impl Graph {
+     /// An empty graph whose numbers are in `unit`.
+     #[must_use]
+     pub const fn new(unit: Unit) -> Self {
+-        Self { unit, nodes: Vec::new(), values: Vec::new(), shells: Vec::new() }
++        Self { unit, nodes: Vec::new(), values: Vec::new(), shells: Vec::new(), seed: None }
++    }
++
++    /// Q38 spike: takes tangents with respect to the parameter `seed`, none for none.
++    ///
++    /// # Errors
++    ///
++    /// [`GraphError::UnknownNode`] for a node that is no parameter.
++    pub fn set_seed(&mut self, seed: Option<NodeId>) -> Result<(), GraphError> {
++        if let Some(id) = seed
++            && !matches!(self.get(id)?, Node::Parameter(_))
++        {
++            return Err(GraphError::UnknownNode(id));
++        }
++        self.seed = seed;
++        Ok(())
++    }
++
++    /// Q38 spike: ∂`value`/∂seed, zero with no seed: a number's is zero, the seed's one,
++    /// another parameter's zero, a formula's by forward differentiation of its expression
++    /// with its operands' values and tangents.
++    ///
++    /// # Errors
++    ///
++    /// Those of [`Graph::number`], and a formula's expression's.
++    pub fn tangent(&self, value: Value) -> Result<f64, GraphError> {
++        let Value::Scalar(id) = value else { return Ok(0.0) };
++        if self.seed.is_none() {
++            return Ok(0.0);
++        }
++        if self.seed == Some(id) {
++            return Ok(1.0);
++        }
++        match self.get(id)? {
++            Node::Formula(formula) => {
++                let mut operands = Vec::new();
++                for operand in formula.operands() {
++                    let name = self.get(*operand)?.scalar_name();
++                    let name =
++                        name.ok_or(GraphError::UnknownOperand { node: id, operand: *operand })?;
++                    let at = Value::Scalar(*operand);
++                    operands.push((name, (self.number(at)?, self.tangent(at)?)));
++                }
++                let value = |name: &str| operands.iter().find(|(n, _)| *n == name).map(|(_, v)| *v);
++                let (_, d) = formula
++                    .expression()
++                    .tangent(value)
++                    .map_err(|error| GraphError::Expression { node: id, error })?;
++                Ok(d)
++            }
++            _ => Ok(0.0),
++        }
+     }
+ 
+     /// The unit of length its numbers are in.
