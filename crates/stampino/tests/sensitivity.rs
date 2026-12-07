@@ -6,12 +6,19 @@
 use std::cmp::Ordering;
 use std::error::Error;
 
+use stampino::curve::{self, Search, Side};
+use stampino::law;
+use stampino::path::Path;
+use stampino::sdf;
+use stampino::surface::Ruled as RuledSurface;
+use stampino::sweep::{Blended, Swept};
+use stampino::vector::{dot, length, sub};
 use stampino::{EvalError, Sensitivity, Settings, sensitivity};
 use stampino_param::{
     Blend, BlendOperation, Chamfer, Closing, Curve, Curve3d, Cylinder, Difference, Extrusion,
-    Formula, Graph, GraphError, Intersection, Law, LinearPattern, Loft, Node, NodeId, Offset,
-    Opening, Parameter, Profile, Ruled, Scroll, Section, Shell, Sweep, Thickening, Tpms, TpmsKind,
-    Transform, Union, Unit, Value,
+    Formula, Graph, GraphError, Intersection, Law, LinearPattern, Loft, MeridionalMap, Node,
+    NodeId, Offset, OnMap, Opening, Parameter, Profile, Ruled, Scroll, Section, Shell, Sweep,
+    Thickening, Tpms, TpmsKind, Transform, Union, Unit, Value,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -595,49 +602,85 @@ fn a_sensitivity_lies_within_its_bound_of_the_extrapolated_differences() -> Resu
     Ok(())
 }
 
-/// A scroll, p its end angle, which reaches its field through its search.
-fn scroll_to(g: &mut Graph, p: f64) -> Result<(NodeId, NodeId), BoxError> {
+/// A thickening on a meridional map, moved by p: refused as `path on a map`.
+fn map_blade_moved(g: &mut Graph, p: f64) -> Result<(NodeId, NodeId), BoxError> {
     let p = param(g, p)?;
-    let rho = g.add(Node::Law(Law::linear(6.03, 7.07)))?;
-    let scale = g.add(Node::Law(Law::linear(1.0, 1.5)))?;
-    let profile = Profile::Polygon(square([-0.83, -0.71], 1.62));
-    let angles = [Value::Number(0.0), Value::from(p)];
-    let s = Scroll::new(profile, [rho, scale], Value::from(-2.03), angles, 1.53);
-    Ok((g.add(Node::Scroll(s))?, p))
+    let meridian = g.add(Node::Curve(Curve::new(
+        1,
+        vec![0.0, 0.0, 1.0, 1.0],
+        vec![[2.0, 0.0], [2.0, 4.0]],
+        vec![1.0, 1.0],
+    )))?;
+    let map = g.add(Node::MeridionalMap(MeridionalMap::new(meridian)))?;
+    let c0 = g.add(Node::Curve(Curve::new(
+        1,
+        vec![0.0, 0.0, 1.0, 1.0],
+        vec![[0.0, 0.0], [1.0, 0.5]],
+        vec![1.0, 1.0],
+    )))?;
+    let c1 = g.add(Node::Curve(Curve::new(
+        1,
+        vec![0.0, 0.0, 1.0, 1.0],
+        vec![[0.0, 0.2], [1.0, 0.7]],
+        vec![1.0, 1.0],
+    )))?;
+    let a = g.add(Node::OnMap(OnMap::new(map, c0)))?;
+    let b = g.add(Node::OnMap(OnMap::new(map, c1)))?;
+    let surf = g.add(Node::Ruled(Ruled::new(a, b)))?;
+    let law = g.add(Node::Law(Law::linear(0.3, 0.3)))?;
+    let t = g.add(Node::Thickening(Thickening::new(surf, law, 1.5)))?;
+    let moved = Transform::new(t).moved([Value::from(p), Value::from(0.0), Value::from(0.0)]);
+    Ok((g.add(Node::Transform(moved))?, p))
 }
 
-/// A loft, p its middle section's fraction.
-fn loft_at(g: &mut Graph, p: f64) -> Result<(NodeId, NodeId), BoxError> {
+/// A sweep on a meridional map, moved by p: refused as `path on a map`.
+fn map_sweep_moved(g: &mut Graph, p: f64) -> Result<(NodeId, NodeId), BoxError> {
     let p = param(g, p)?;
-    let [path, _] = blade_paths();
-    let path = g.add(Node::Curve3d(path))?;
+    let meridian = g.add(Node::Curve(Curve::new(
+        1,
+        vec![0.0, 0.0, 1.0, 1.0],
+        vec![[3.0, 0.0], [3.0, 4.0]],
+        vec![1.0, 1.0],
+    )))?;
+    let map = g.add(Node::MeridionalMap(MeridionalMap::new(meridian)))?;
+    let c = g.add(Node::Curve(Curve::new(
+        1,
+        vec![0.0, 0.0, 1.0, 1.0],
+        vec![[0.0, 0.0], [1.0, 0.5]],
+        vec![1.0, 1.0],
+    )))?;
+    let path = g.add(Node::OnMap(OnMap::new(map, c)))?;
+    let s =
+        g.add(Node::Sweep(Sweep::new(Profile::Polygon(square([-0.4, -0.4], 0.8)), path, 1.5)))?;
+    let moved = Transform::new(s).moved([Value::from(p), Value::from(0.0), Value::from(0.0)]);
+    Ok((g.add(Node::Transform(moved))?, p))
+}
+
+/// A loft on a meridional map, p its middle section's fraction: refused as `path on a map`.
+fn map_loft_at(g: &mut Graph, p: f64) -> Result<(NodeId, NodeId), BoxError> {
+    let p = param(g, p)?;
+    let meridian = g.add(Node::Curve(Curve::new(
+        1,
+        vec![0.0, 0.0, 1.0, 1.0],
+        vec![[3.0, 0.0], [3.0, 4.0]],
+        vec![1.0, 1.0],
+    )))?;
+    let map = g.add(Node::MeridionalMap(MeridionalMap::new(meridian)))?;
+    let c = g.add(Node::Curve(Curve::new(
+        1,
+        vec![0.0, 0.0, 1.0, 1.0],
+        vec![[0.0, 0.0], [1.0, 0.5]],
+        vec![1.0, 1.0],
+    )))?;
+    let path = g.add(Node::OnMap(OnMap::new(map, c)))?;
     let ats = [Value::Number(0.0), Value::from(p), Value::Number(1.0)];
-    let sizes = [0.61, 0.83, 0.47];
+    let sizes = [0.4, 0.6, 0.3];
     let sections = ats
         .into_iter()
         .zip(sizes)
         .map(|(at, s)| Section::new(at, Profile::Polygon(square([-s, -s], 2.0 * s))))
         .collect();
-    Ok((g.add(Node::Loft(Loft::new(path, sections, 2.03)))?, p))
-}
-
-/// A sweep moved by p.
-fn sweep_moved(g: &mut Graph, p: f64) -> Result<(NodeId, NodeId), BoxError> {
-    let p = param(g, p)?;
-    let [path, _] = blade_paths();
-    let path = g.add(Node::Curve3d(path))?;
-    let s =
-        g.add(Node::Sweep(Sweep::new(Profile::Polygon(square([-0.5, -0.5], 1.0)), path, 1.53)))?;
-    let t = Transform::new(s).moved([Value::from(p), Value::from(0.0), Value::from(0.0)]);
-    Ok((g.add(Node::Transform(t))?, p))
-}
-
-/// A thickening moved by p.
-fn blade_moved(g: &mut Graph, p: f64) -> Result<(NodeId, NodeId), BoxError> {
-    let p = param(g, p)?;
-    let b = blade(g, Value::from(1.31))?;
-    let t = Transform::new(b).moved([Value::from(p), Value::from(0.0), Value::from(0.0)]);
-    Ok((g.add(Node::Transform(t))?, p))
+    Ok((g.add(Node::Loft(Loft::new(path, sections, 1.5)))?, p))
 }
 
 fn shell_thickness(g: &mut Graph, p: f64) -> Result<(NodeId, NodeId), BoxError> {
@@ -697,11 +740,10 @@ fn blend_redistanced_moved(g: &mut Graph, p: f64) -> Result<(NodeId, NodeId), Bo
 
 #[test]
 fn a_part_the_parameter_reaches_and_is_not_carried_through_is_refused() -> Result<(), BoxError> {
-    let refused: [(Build, f64, &str); 12] = [
-        (scroll_to, 4.31, "scroll"),
-        (loft_at, 0.43, "loft"),
-        (sweep_moved, 0.13, "sweep"),
-        (blade_moved, 0.13, "thickening"),
+    let refused: [(Build, f64, &str); 11] = [
+        (map_blade_moved, 0.13, "path on a map"),
+        (map_sweep_moved, 0.13, "path on a map"),
+        (map_loft_at, 0.43, "path on a map"),
         (shell_thickness, 0.37, "shell"),
         (shell_operand, 2.13, "shell"),
         (shell_moved, 0.13, "shell"),
@@ -714,7 +756,7 @@ fn a_part_the_parameter_reaches_and_is_not_carried_through_is_refused() -> Resul
     for (build, p, kind) in refused {
         let mut g = Graph::new(Unit::Millimetre);
         let (root, parameter) = build(&mut g, p)?;
-        let found = sensitivity(&g, root, &settings()?, parameter, &[[0.53, 0.29, 2.71]]);
+        let found = sensitivity(&g, root, &settings()?, parameter, &[]);
         let named = matches!(
             found,
             Err(EvalError::NotDifferentiable { kind: k, .. }) if k == kind
@@ -729,5 +771,762 @@ fn a_part_the_parameter_reaches_and_is_not_carried_through_is_refused() -> Resul
         Err(EvalError::Graph(GraphError::NotAParameter { node, operand })) if node == c && operand == c
     );
     assert!(named, "no parameter: {found:?}");
+    Ok(())
+}
+
+/// The most a searched sensitivity may differ from the extrapolated differences: above the
+/// most error of the extrapolation on these fixtures, 1.751e-10, and the most the sensitivity
+/// differed, 4.378e-10, both measured by M8 unit 2's plan (2026-12-07). A derivative dropped
+/// is off by itself, 7.902e-3 or more wherever it is not zero, the smallest these fixtures
+/// hold.
+const SEARCH_BOUND: f64 = 1e-9;
+
+/// The most error of the searched fixtures' extrapolation accepted: above the most measured
+/// (1.751e-10) and below [`SEARCH_BOUND`].
+const MOST_SEARCH_REFERENCE_ERROR: f64 = 5e-10;
+
+/// The tight search used by the independent reference for moved numeric shapes.
+const TIGHT: Search = Search { tolerance: 1e-14, max_steps: 400, ..Search::DEFAULT };
+
+/// `(ρ, θ, z)` to `(x, y, z)`.
+fn cyl(rho: f64, theta: f64, z: f64) -> V {
+    let (s, c) = theta.sin_cos();
+    [rho * c, rho * s, z]
+}
+
+fn rotate_z([x, y, z]: V, a: f64) -> V {
+    let (s, c) = a.sin_cos();
+    [c * x - s * y, s * x + c * y, z]
+}
+
+fn rotate_x([x, y, z]: V, a: f64) -> V {
+    let (s, c) = a.sin_cos();
+    [x, c * y - s * z, s * y + c * z]
+}
+
+fn scroll_square() -> Vec<[f64; 2]> {
+    vec![[-0.83, -0.71], [0.79, -0.71], [0.79, 0.87], [-0.83, 0.87]]
+}
+
+fn scroll_node(
+    g: &mut Graph,
+    curve: bool,
+    centre_z: Value,
+    from: Value,
+    to: Value,
+) -> Result<NodeId, BoxError> {
+    let profile = if curve {
+        Profile::Curve(g.add(Node::Curve(Curve::circle([1.03, 0.51], 1.97)))?)
+    } else {
+        Profile::Polygon(scroll_square())
+    };
+    let rho = g.add(Node::Law(Law::linear(6.03, 7.07)))?;
+    let scale = g.add(Node::Law(Law::linear(1.0, 1.5)))?;
+    Ok(g.add(Node::Scroll(Scroll::new(profile, [rho, scale], centre_z, [from, to], 1.53)))?)
+}
+
+fn scroll_from(g: &mut Graph, p: f64) -> Result<(NodeId, NodeId), BoxError> {
+    let p = param(g, p)?;
+    let to = g.add(Node::Parameter(Parameter::new("to", 4.31)))?;
+    Ok((scroll_node(g, false, Value::from(-2.03), Value::from(p), Value::from(to))?, p))
+}
+
+fn scroll_to_curve(g: &mut Graph, p: f64) -> Result<(NodeId, NodeId), BoxError> {
+    let p = param(g, p)?;
+    Ok((scroll_node(g, true, Value::from(-2.03), Value::Number(0.0), Value::from(p))?, p))
+}
+
+fn scroll_z(g: &mut Graph, p: f64) -> Result<(NodeId, NodeId), BoxError> {
+    let p = param(g, p)?;
+    Ok((scroll_node(g, true, Value::from(p), Value::Number(0.0), Value::Number(4.0))?, p))
+}
+
+fn scroll_full(g: &mut Graph, p: f64) -> Result<(NodeId, NodeId), BoxError> {
+    let p = param(g, p)?;
+    let tau = Value::Number(core::f64::consts::TAU);
+    Ok((scroll_node(g, false, Value::from(p), Value::Number(0.0), tau)?, p))
+}
+
+fn scroll_mid_tie(g: &mut Graph, p: f64) -> Result<(NodeId, NodeId), BoxError> {
+    let p = param(g, p)?;
+    let rho = g.add(Node::Law(Law::linear(1.0, 1.0)))?;
+    let scale = g.add(Node::Law(Law::linear(1.0, 1.0)))?;
+    let sq = vec![[-0.4, -0.4], [0.4, -0.4], [0.4, 0.4], [-0.4, 0.4]];
+    let s = Scroll::new(
+        Profile::Polygon(sq),
+        [rho, scale],
+        0.0,
+        [Value::Number(-0.3), Value::from(p)],
+        1.5,
+    );
+    Ok((g.add(Node::Scroll(s))?, p))
+}
+
+fn scroll_end_tie(g: &mut Graph, p: f64) -> Result<(NodeId, NodeId), BoxError> {
+    let p = param(g, p)?;
+    Ok((scroll_node(g, false, Value::from(-2.03), Value::Number(-0.6), Value::from(p))?, p))
+}
+
+fn scroll_turned(g: &mut Graph, p: f64) -> Result<(NodeId, NodeId), BoxError> {
+    let p = param(g, p)?;
+    let s = scroll_node(g, true, Value::from(-2.03), Value::Number(0.0), Value::Number(4.0))?;
+    Ok((g.add(Node::Transform(Transform::new(s).turned([1.0, 0.0, 0.0], p)))?, p))
+}
+
+fn bent() -> Curve3d {
+    Curve3d::new(
+        2,
+        vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0],
+        vec![[5.03, -6.07, -3.03], [5.97, 1.03, -0.97], [-1.03, 5.03, 2.03]],
+        vec![1.0, 0.83, 1.0],
+    )
+}
+
+fn bent_loft(g: &mut Graph, at: Value) -> Result<NodeId, BoxError> {
+    let path = g.add(Node::Curve3d(bent()))?;
+    let squares = [
+        [[-0.61, -0.53], [0.67, -0.53], [0.67, 0.59], [-0.61, 0.59]],
+        [[-0.29, -1.43], [1.41, -0.31], [0.33, 1.37], [-1.39, 0.27]],
+        [[-0.43, -0.41], [0.47, -0.41], [0.47, 0.39], [-0.43, 0.39]],
+    ];
+    let ats = [Value::Number(0.0), at, Value::Number(1.0)];
+    let sections = ats
+        .into_iter()
+        .zip(squares)
+        .map(|(at, s)| Section::new(at, Profile::Polygon(s.to_vec())))
+        .collect();
+    Ok(g.add(Node::Loft(Loft::new(path, sections, 2.03)))?)
+}
+
+fn loft_polygon(g: &mut Graph, p: f64) -> Result<(NodeId, NodeId), BoxError> {
+    let p = param(g, p)?;
+    Ok((bent_loft(g, Value::from(p))?, p))
+}
+
+fn loft_turned(g: &mut Graph, p: f64) -> Result<(NodeId, NodeId), BoxError> {
+    let p = param(g, p)?;
+    let l = bent_loft(g, Value::Number(0.37))?;
+    Ok((g.add(Node::Transform(Transform::new(l).turned([0.0, 0.0, 1.0], p)))?, p))
+}
+
+fn arc() -> Curve3d {
+    Curve3d::new(
+        2,
+        vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0],
+        vec![[6.0, 0.0, 1.0], [6.0, 6.0, 1.0], [0.0, 6.0, 1.0]],
+        vec![1.0, core::f64::consts::FRAC_1_SQRT_2, 1.0],
+    )
+}
+
+fn loft_curve(g: &mut Graph, p: f64) -> Result<(NodeId, NodeId), BoxError> {
+    let p = param(g, p)?;
+    let path = g.add(Node::Curve3d(arc()))?;
+    let circles = [([0.3, 0.1], 0.9), ([0.5, 0.0], 1.4), ([0.2, 0.3], 1.1)];
+    let ats = [Value::Number(0.0), Value::from(p), Value::Number(1.0)];
+    let mut sections = Vec::new();
+    for (at, (c, r)) in ats.into_iter().zip(circles) {
+        let curve = g.add(Node::Curve(Curve::circle(c, r)))?;
+        sections.push(Section::new(at, Profile::Curve(curve)));
+    }
+    Ok((g.add(Node::Loft(Loft::new(path, sections, 1.5)))?, p))
+}
+
+fn sweep_path() -> Curve3d {
+    Curve3d::new(
+        3,
+        vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0],
+        vec![[-6.03, -5.07, -2.03], [-2.03, -5.07, 0.97], [1.97, -1.03, 0.97], [4.97, 2.03, -1.03]],
+        vec![1.0; 4],
+    )
+}
+
+fn bent_sweep(g: &mut Graph) -> Result<NodeId, BoxError> {
+    let path = g.add(Node::Curve3d(sweep_path()))?;
+    let scale = g.add(Node::Law(Law::linear(1.0, 0.61)))?;
+    let twist = g.add(Node::Law(Law::linear(0.0, 1.57)))?;
+    let s = Sweep::new(Profile::Polygon(scroll_square()), path, 1.53).scaled(scale).twisted(twist);
+    Ok(g.add(Node::Sweep(s))?)
+}
+
+fn sweep_moved_bent(g: &mut Graph, p: f64) -> Result<(NodeId, NodeId), BoxError> {
+    let p = param(g, p)?;
+    let s = bent_sweep(g)?;
+    let t = Transform::new(s).moved([Value::from(p), Value::from(0.13), Value::from(-0.07)]);
+    Ok((g.add(Node::Transform(t))?, p))
+}
+
+fn knotted() -> Curve3d {
+    Curve3d::new(
+        3,
+        vec![0.0, 0.0, 0.0, 0.0, 0.5, 1.0, 1.0, 1.0, 1.0],
+        vec![
+            [0.03, 0.07, 0.0],
+            [2.03, 0.97, 0.51],
+            [4.03, -1.03, 1.49],
+            [6.03, 1.07, 2.03],
+            [8.03, 0.03, 2.51],
+        ],
+        vec![1.0; 5],
+    )
+}
+
+fn sweep_scaled_knot(g: &mut Graph, p: f64) -> Result<(NodeId, NodeId), BoxError> {
+    let p = param(g, p)?;
+    let path = g.add(Node::Curve3d(knotted()))?;
+    let circle = g.add(Node::Curve(Curve::circle([0.11, -0.07], 0.83)))?;
+    let s = g.add(Node::Sweep(Sweep::new(Profile::Curve(circle), path, 1.53)))?;
+    Ok((g.add(Node::Transform(Transform::new(s).scaled(p)))?, p))
+}
+
+fn straight() -> Curve3d {
+    Curve3d::polyline(vec![[0.03, -0.05, 0.0], [0.03, -0.05, 4.03]])
+}
+
+fn sweep_turned_straight(g: &mut Graph, p: f64) -> Result<(NodeId, NodeId), BoxError> {
+    let p = param(g, p)?;
+    let path = g.add(Node::Curve3d(straight()))?;
+    let circle = g.add(Node::Curve(Curve::circle([0.21, 0.13], 1.07)))?;
+    let s = g.add(Node::Sweep(Sweep::new(Profile::Curve(circle), path, 1.0)))?;
+    Ok((g.add(Node::Transform(Transform::new(s).turned([0.0, 0.0, 1.0], p)))?, p))
+}
+
+/// A point `offset` off `curve` at `u` along a unit vector perpendicular to its tangent.
+fn off(curve: &Curve3d, u: f64, offset: f64) -> Result<V, BoxError> {
+    let at: V = curve::point_3d(curve, u)?;
+    let t: V = curve::tangent_3d(curve, u, Side::After)?;
+    let n = [t[1], -t[0], 0.0];
+    let l = length(n);
+    Ok([0, 1, 2].map(|i| at[i] + offset * n[i] / l))
+}
+
+/// A point offset by `shift` from `curve` at `u`.
+fn on(curve: &Curve3d, u: f64, shift: V) -> Result<V, BoxError> {
+    let at: V = curve::point_3d(curve, u)?;
+    Ok([0, 1, 2].map(|i| at[i] + shift[i]))
+}
+
+/// Refines a path's nearest parameter `u` by bisection on `g(u) = (P(u) − p)·P′(u) = 0`,
+/// independent of `Sens`.
+fn refine_path_foot(path: &Path<'_>, p: V, u: f64) -> Result<f64, BoxError> {
+    let [first, last] = path.domain();
+    let g = |t: f64| -> Result<f64, BoxError> {
+        let side = if t >= last { Side::Before } else { Side::After };
+        Ok(dot(sub(path.point(t)?, p), path.tangent(t, side)?))
+    };
+    let mut lo = (u - 1e-6).max(first);
+    let mut hi = (u + 1e-6).min(last);
+    let (glo, ghi) = (g(lo)?, g(hi)?);
+    if glo * ghi > 0.0 {
+        return Ok(u);
+    }
+    let mut g_lo = glo;
+    for _ in 0..64 {
+        let mid = 0.5 * (lo + hi);
+        if hi - lo <= 2.0 * f64::EPSILON * mid.abs().max(1.0) {
+            return Ok(mid);
+        }
+        let g_mid = g(mid)?;
+        if g_mid == 0.0 {
+            return Ok(mid);
+        }
+        if (g_lo < 0.0) == (g_mid < 0.0) {
+            lo = mid;
+            g_lo = g_mid;
+        } else {
+            hi = mid;
+        }
+    }
+    Ok(0.5 * (lo + hi))
+}
+
+/// Profile signed distance for [`refined_swept_value`].
+fn refined_profile_dist(
+    g: &Graph,
+    profile: Option<&Profile>,
+    swept: &Swept<'_>,
+    q: [f64; 2],
+    f: f64,
+) -> Result<f64, BoxError> {
+    match profile {
+        Some(Profile::Polygon(poly)) => Ok(sdf::polygon(q, poly)),
+        Some(Profile::Curve(cid)) => {
+            let Node::Curve(c) = g.get(*cid)? else { return Err("expected curve".into()) };
+            Ok(curve::signed_distance(c, q, curve::orientation(*cid, c)?, &TIGHT)?)
+        }
+        None => match swept.section(f) {
+            Some((Blended::Polygon(poly), _)) => Ok(sdf::polygon(q, &poly)),
+            Some((Blended::Curve(c), ccw)) => {
+                Ok(curve::signed_distance(&c, q, if ccw { 1.0 } else { -1.0 }, &TIGHT)?)
+            }
+            None => Err("expected loft section".into()),
+        },
+    }
+}
+
+/// Independent reference value of a `Sweep` or `Loft` at `local`, with its path's foot
+/// refined to convergence by bisection on `g(u) = 0`.
+fn refined_swept_value(g: &Graph, node: NodeId, local: V) -> Result<f64, BoxError> {
+    let (swept, path_id, profile) = if let Node::Sweep(s) = g.get(node)? {
+        (Swept::new(g, s)?, s.path(), Some(s.profile()))
+    } else if let Node::Loft(l) = g.get(node)? {
+        (Swept::loft(g, l)?, l.path(), None)
+    } else {
+        return Err("expected sweep or loft".into());
+    };
+    let path = Path::of(g, path_id)?;
+    let mut near = path.nearest(local, &TIGHT)?;
+    let [first, last] = path.domain();
+    for end in [first, last] {
+        let d = length(sub(local, path.point(end)?));
+        if d <= near.distance {
+            near.t = end;
+            near.distance = d;
+        }
+    }
+    let u = if swept.is_closed() || (first < near.t && near.t < last) {
+        refine_path_foot(&path, local, near.t)?
+    } else {
+        near.t
+    };
+    let frac =
+        |t: f64| if last > first { ((t - first) / (last - first)).clamp(0.0, 1.0) } else { 0.0 };
+    let st = swept.station(frac(u))?;
+    let diff = sub(local, st.origin);
+    let along = dot(diff, st.tangent);
+    let q = [dot(diff, st.u) / st.scale, dot(diff, st.v) / st.scale];
+    let to_end = |end: f64| -> Result<f64, BoxError> {
+        let f = frac(end);
+        let es = swept.station(f)?;
+        let ed = sub(local, es.origin);
+        let eq = [dot(ed, es.u) / es.scale, dot(ed, es.v) / es.scale];
+        let across = es.scale * refined_profile_dist(g, profile, &swept, eq, f)?;
+        Ok(dot(ed, es.tangent).hypot(across.max(0.0)))
+    };
+    let excess = if swept.is_closed() {
+        f64::NEG_INFINITY
+    } else if near.t <= first && along < 0.0 {
+        -along
+    } else if near.t >= last && along > 0.0 {
+        along
+    } else {
+        -to_end(first)?.min(to_end(last)?)
+    };
+    let d = st.scale * refined_profile_dist(g, profile, &swept, q, frac(u))?;
+    Ok(d.max(excess).min(0.0) + d.max(0.0).hypot(excess.max(0.0)))
+}
+
+/// Independent reference value of a `Thickening` at `local`, at `TIGHT` search tolerance.
+fn refined_thickening_value(g: &Graph, node: NodeId, local: V) -> Result<f64, BoxError> {
+    let Node::Thickening(t) = g.get(node)? else { return Err("expected thickening".into()) };
+    let surf = RuledSurface::of(g, t.surface())?;
+    let mut near = surf.nearest(local, &TIGHT)?;
+    for end in [0.0, 1.0] {
+        let a = surf.point(0.0, end)?;
+        let b = surf.point(1.0, end)?;
+        let d = sub(b, a);
+        let l2 = dot(d, d);
+        let s = if l2 > 0.0 { (dot(sub(local, a), d) / l2).clamp(0.0, 1.0) } else { 0.0 };
+        let pt = [0, 1, 2].map(|i| a[i] + s * d[i]);
+        let dist = length(sub(local, pt));
+        if dist <= near.distance {
+            near.t = end;
+            near.distance = dist;
+        }
+    }
+    let Node::Law(l) = g.get(t.law())? else { return Err("expected law".into()) };
+    Ok(near.distance - 0.5 * law::value::<f64>(l, near.t)?)
+}
+
+/// How a searched fixture's reference values are obtained at `p`.
+#[derive(Clone, Copy)]
+enum RefMode {
+    /// Via `sensitivity(...).value` (point does not move relative to a path/surface search).
+    Field,
+    /// Unmoved `Sweep` or `Loft`, its path's foot refined by bisection.
+    RefinedSwept,
+    /// Moved `Sweep` or `Loft`: `scale(p)` and `inv(point, p)`.
+    MovedSwept(fn(f64) -> f64, fn(V, f64) -> V),
+    /// Moved `Thickening`: `scale(p)` and `inv(point, p)`.
+    MovedThickening(fn(f64) -> f64, fn(V, f64) -> V),
+}
+
+struct SearchedFixture {
+    name: &'static str,
+    build: Build,
+    p: f64,
+    points: fn() -> Result<Vec<V>, BoxError>,
+    kind: Kind,
+    ref_mode: RefMode,
+}
+
+/// A thickening moved by p.
+fn blade_moved(g: &mut Graph, p: f64) -> Result<(NodeId, NodeId), BoxError> {
+    let p = param(g, p)?;
+    let b = blade(g, Value::from(1.31))?;
+    let t = Transform::new(b).moved([Value::from(p), Value::from(0.0), Value::from(0.0)]);
+    Ok((g.add(Node::Transform(t))?, p))
+}
+
+/// A thickening on a meridional map p does not reach, unioned with a cylinder whose radius
+/// is p: not refused, taking a zero tangent on the blade's side (ADR-0055).
+fn map_blade_beside(g: &mut Graph, p: f64) -> Result<(NodeId, NodeId), BoxError> {
+    let p = param(g, p)?;
+    let meridian = g.add(Node::Curve(Curve::new(
+        1,
+        vec![0.0, 0.0, 1.0, 1.0],
+        vec![[2.0, 0.0], [2.0, 4.0]],
+        vec![1.0, 1.0],
+    )))?;
+    let map = g.add(Node::MeridionalMap(MeridionalMap::new(meridian)))?;
+    let c0 = g.add(Node::Curve(Curve::new(
+        1,
+        vec![0.0, 0.0, 1.0, 1.0],
+        vec![[0.0, 0.0], [1.0, 0.5]],
+        vec![1.0, 1.0],
+    )))?;
+    let c1 = g.add(Node::Curve(Curve::new(
+        1,
+        vec![0.0, 0.0, 1.0, 1.0],
+        vec![[0.0, 0.2], [1.0, 0.7]],
+        vec![1.0, 1.0],
+    )))?;
+    let a = g.add(Node::OnMap(OnMap::new(map, c0)))?;
+    let b = g.add(Node::OnMap(OnMap::new(map, c1)))?;
+    let surf = g.add(Node::Ruled(Ruled::new(a, b)))?;
+    let law = g.add(Node::Law(Law::linear(0.3, 0.3)))?;
+    let blade = g.add(Node::Thickening(Thickening::new(surf, law, 1.5)))?;
+    let cyl = g.add(Node::Cylinder(Cylinder::new(p, 0.31, 4.23)))?;
+    let cyl = g.add(Node::Transform(Transform::new(cyl).moved([8.0, 0.0, 0.0])))?;
+    Ok((g.add(Node::Union(Union::new(vec![blade, cyl])))?, p))
+}
+
+/// Settings for the larger searched fixtures (~15 mm across, no meshed nodes).
+fn search_settings() -> Result<Settings, BoxError> {
+    Ok(Settings::new(1.0, 3)?)
+}
+
+fn evaluated_searched(build: Build, p: f64, points: &[V]) -> Result<Vec<Sensitivity>, BoxError> {
+    let mut g = Graph::new(Unit::Millimetre);
+    let (root, parameter) = build(&mut g, p)?;
+    Ok(sensitivity(&g, root, &search_settings()?, parameter, points)?)
+}
+
+fn ref_values(f: &SearchedFixture, p: f64, points: &[V]) -> Result<Vec<f64>, BoxError> {
+    match f.ref_mode {
+        RefMode::Field => {
+            Ok(evaluated_searched(f.build, p, points)?.into_iter().map(|s| s.value).collect())
+        }
+        RefMode::RefinedSwept => {
+            let mut g = Graph::new(Unit::Millimetre);
+            let (root, _) = (f.build)(&mut g, p)?;
+            points.iter().map(|pt| refined_swept_value(&g, root, *pt)).collect()
+        }
+        RefMode::MovedSwept(scale, inv) => {
+            let mut g = Graph::new(Unit::Millimetre);
+            let (root, _) = (f.build)(&mut g, p)?;
+            let child = *g.get(root)?.operands().first().ok_or("missing transform child")?;
+            let s = scale(p);
+            points.iter().map(|pt| Ok(s * refined_swept_value(&g, child, inv(*pt, p))?)).collect()
+        }
+        RefMode::MovedThickening(scale, inv) => {
+            let mut g = Graph::new(Unit::Millimetre);
+            let (root, _) = (f.build)(&mut g, p)?;
+            let child = *g.get(root)?.operands().first().ok_or("missing transform child")?;
+            let s = scale(p);
+            points
+                .iter()
+                .map(|pt| Ok(s * refined_thickening_value(&g, child, inv(*pt, p))?))
+                .collect()
+        }
+    }
+}
+
+/// Asserts that each point of a scroll fixture lies within or outside `[from, to]` as
+/// expected by `within` (TESTING.md T9).
+fn assert_scroll_regime(
+    name: &str,
+    from: f64,
+    to: f64,
+    f: &SearchedFixture,
+    within: &[bool],
+) -> Result<(), BoxError> {
+    let range = to - from;
+    for (k, (&[x, y, _], &want)) in (f.points)()?.iter().zip(within).enumerate() {
+        let alpha = (y.atan2(x) - from).rem_euclid(core::f64::consts::TAU);
+        let inside = range >= core::f64::consts::TAU || alpha <= range;
+        assert_eq!(inside, want, "{name}, point {k}: alpha={alpha}, range={range}");
+    }
+    Ok(())
+}
+
+/// The 15 searched/moved-numeric fixtures (ADR-0055, Q38b).
+const SEARCHED_FIXTURES: &[SearchedFixture] = &[
+    SearchedFixture {
+        name: "scroll, from",
+        build: scroll_from,
+        p: 0.31,
+        points: || {
+            Ok(vec![
+                cyl(8.13, 2.03, -1.37),
+                cyl(9.71, 2.61, -2.53),
+                cyl(8.61, 4.63, -1.47),
+                cyl(7.37, 0.11, -1.63),
+            ])
+        },
+        kind: Kind::Smooth,
+        ref_mode: RefMode::Field,
+    },
+    SearchedFixture {
+        name: "scroll, to",
+        build: scroll_to_curve,
+        p: 4.0,
+        points: || {
+            Ok(vec![
+                cyl(8.13, 1.71, -1.37),
+                cyl(10.37, 3.23, -0.93),
+                cyl(8.61, 4.27, -1.47),
+                cyl(7.37, -0.19, -1.63),
+            ])
+        },
+        kind: Kind::Smooth,
+        ref_mode: RefMode::Field,
+    },
+    SearchedFixture {
+        name: "scroll, centre z",
+        build: scroll_z,
+        p: -2.03,
+        points: || {
+            Ok(vec![cyl(8.13, 1.71, -1.37), cyl(10.37, 3.23, -0.93), cyl(8.61, 4.27, -1.47)])
+        },
+        kind: Kind::Smooth,
+        ref_mode: RefMode::Field,
+    },
+    SearchedFixture {
+        name: "scroll, full turn",
+        build: scroll_full,
+        p: -2.03,
+        points: || Ok(vec![cyl(7.93, 1.03, -1.51), cyl(9.41, 3.07, -1.13), cyl(8.83, 5.51, -2.71)]),
+        kind: Kind::Smooth,
+        ref_mode: RefMode::Field,
+    },
+    SearchedFixture {
+        name: "scroll tie, nearer end",
+        build: scroll_mid_tie,
+        p: 0.3,
+        points: || Ok(vec![[1.0, 0.0, 0.0], [1.0, 0.0, 0.07]]),
+        kind: Kind::Tie,
+        ref_mode: RefMode::Field,
+    },
+    SearchedFixture {
+        name: "scroll tie, range's end",
+        build: scroll_end_tie,
+        p: 0.0,
+        points: || Ok(vec![[10.13, 0.0, -1.03], [9.71, 0.0, -3.47]]),
+        kind: Kind::Tie,
+        ref_mode: RefMode::Field,
+    },
+    SearchedFixture {
+        name: "scroll turned",
+        build: scroll_turned,
+        p: 0.29,
+        points: || {
+            let m = |v: V| rotate_x(v, 0.29);
+            Ok(vec![
+                m(cyl(8.13, 1.71, -1.37)),
+                m(cyl(10.37, 3.23, -0.93)),
+                m(cyl(8.61, 4.27, -1.47)),
+            ])
+        },
+        kind: Kind::Smooth,
+        ref_mode: RefMode::Field,
+    },
+    SearchedFixture {
+        name: "loft, polygon sections",
+        build: loft_polygon,
+        p: 0.37,
+        points: || {
+            let c = bent();
+            Ok(vec![
+                off(&c, 0.21, 0.31)?,
+                off(&c, 0.29, -0.97)?,
+                off(&c, 0.61, 0.43)?,
+                off(&c, 0.83, 0.27)?,
+                on(&c, 1.0, [-0.51, 0.31, 0.43])?,
+            ])
+        },
+        kind: Kind::Smooth,
+        ref_mode: RefMode::RefinedSwept,
+    },
+    SearchedFixture {
+        name: "loft, curve sections",
+        build: loft_curve,
+        p: 0.43,
+        points: || {
+            let c = arc();
+            Ok(vec![
+                on(&c, 0.17, [0.61, 0.23, 0.53])?,
+                on(&c, 0.31, [-0.43, 0.29, -1.21])?,
+                on(&c, 0.67, [0.23, 1.07, 0.47])?,
+                on(&c, 0.89, [0.13, -0.31, 0.41])?,
+            ])
+        },
+        kind: Kind::Smooth,
+        ref_mode: RefMode::RefinedSwept,
+    },
+    SearchedFixture {
+        name: "sweep moved",
+        build: sweep_moved_bent,
+        p: 0.41,
+        points: || {
+            let c = sweep_path();
+            let m = |[x, y, z]: V| [x + 0.41, y + 0.13, z - 0.07];
+            Ok(vec![
+                m(off(&c, 0.23, 0.37)?),
+                m(off(&c, 0.57, -0.53)?),
+                m(on(&c, 0.81, [0.21, 0.33, -0.27])?),
+                m(on(&c, 0.0, [-0.61, 0.13, -0.47])?),
+            ])
+        },
+        kind: Kind::Smooth,
+        ref_mode: RefMode::MovedSwept(|_| 1.0, |[x, y, z], p| [x - p, y - 0.13, z + 0.07]),
+    },
+    SearchedFixture {
+        name: "sweep scaled, a knot",
+        build: sweep_scaled_knot,
+        p: 1.13,
+        points: || {
+            let c = knotted();
+            let m = |[x, y, z]: V| [1.13 * x, 1.13 * y, 1.13 * z];
+            Ok(vec![m(off(&c, 0.5, 0.47)?), m(off(&c, 0.27, -0.61)?), m(off(&c, 0.73, 0.97)?)])
+        },
+        kind: Kind::Smooth,
+        ref_mode: RefMode::MovedSwept(|p| p, |[x, y, z], p| [x / p, y / p, z / p]),
+    },
+    SearchedFixture {
+        name: "sweep turned, straight",
+        build: sweep_turned_straight,
+        p: 0.53,
+        points: || {
+            let c = straight();
+            let m = |v: V| rotate_z(v, 0.53);
+            Ok(vec![m(on(&c, 0.31, [0.97, 0.41, 0.0])?), m(on(&c, 0.77, [-0.37, 1.03, 0.0])?)])
+        },
+        kind: Kind::Smooth,
+        ref_mode: RefMode::MovedSwept(|_| 1.0, |v, p| rotate_z(v, -p)),
+    },
+    SearchedFixture {
+        name: "loft turned",
+        build: loft_turned,
+        p: 0.41,
+        points: || {
+            let c = bent();
+            let m = |v: V| rotate_z(v, 0.41);
+            Ok(vec![m(off(&c, 0.21, 0.31)?), m(off(&c, 0.61, 0.43)?), m(off(&c, 0.83, 0.27)?)])
+        },
+        kind: Kind::Smooth,
+        ref_mode: RefMode::MovedSwept(|_| 1.0, |v, p| rotate_z(v, -p)),
+    },
+    SearchedFixture {
+        name: "thickening moved",
+        build: blade_moved,
+        p: 0.37,
+        points: || {
+            Ok(vec![[3.53, 0.97, 1.83], [5.11, 1.21, 2.71], [4.43, 1.37, 4.37], [6.91, 2.41, 1.63]])
+        },
+        kind: Kind::Smooth,
+        ref_mode: RefMode::MovedThickening(|_| 1.0, |[x, y, z], p| [x - p, y, z]),
+    },
+    SearchedFixture {
+        name: "thickening on a map not reached",
+        build: map_blade_beside,
+        p: 1.13,
+        points: || Ok(vec![[2.0, 0.3, 1.0], [9.5, 0.0, 2.0]]),
+        kind: Kind::Smooth,
+        ref_mode: RefMode::Field,
+    },
+];
+
+/// Checks one searched fixture against 3-step Richardson extrapolation.
+fn check_searched_fixture(f: &SearchedFixture) -> Result<(), BoxError> {
+    let steps = [2.0 * DELTA, DELTA, DELTA / 2.0, DELTA / 4.0];
+    let points = (f.points)()?;
+    let at = evaluated_searched(f.build, f.p, &points)?;
+    let base_ref = ref_values(f, f.p, &points)?;
+    let (mut up, mut down) = (Vec::new(), Vec::new());
+    for step in steps {
+        up.push(ref_values(f, f.p + step, &points)?);
+        down.push(ref_values(f, f.p - step, &points)?);
+    }
+    for (k, here) in at.iter().enumerate() {
+        let a = base_ref[k];
+        assert!(
+            (here.value - a).abs() <= 1e-8,
+            "{}, point {k}: ref value {a} vs field {}",
+            f.name,
+            here.value
+        );
+        let diff = |i: usize| match f.kind {
+            Kind::Tie => (up[i][k] - a) / steps[i],
+            Kind::Smooth => (up[i][k] - down[i][k]) / (2.0 * steps[i]),
+        };
+        let (d0, d1, d2, d3) = (diff(0), diff(1), diff(2), diff(3));
+        let extrap = |a: f64, b: f64, c: f64| match f.kind {
+            Kind::Tie => (4.0 * (2.0 * c - b) - (2.0 * b - a)) / 3.0,
+            Kind::Smooth => (16.0 * (4.0 * c - b) - (4.0 * b - a)) / 45.0,
+        };
+        let (r_coarse, r_fine) = (extrap(d0, d1, d2), extrap(d1, d2, d3));
+        let err = (r_coarse - r_fine).abs();
+        let off = (here.derivative - r_fine).abs();
+        assert!(err <= MOST_SEARCH_REFERENCE_ERROR, "{}, point {k}: ref err {err:e}", f.name);
+        assert!(
+            off <= SEARCH_BOUND,
+            "{}, point {k}: dual {} against {r_fine} (off {off:e})",
+            f.name,
+            here.derivative
+        );
+        if f.kind == Kind::Tie {
+            let backward = (a - down[2][k]) / steps[2];
+            let other = (here.derivative - backward).abs();
+            assert!(other > 1e3 * SEARCH_BOUND, "{}, point {k}: no tie, {other:e}", f.name);
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn a_searched_sensitivity_lies_within_its_bound_of_the_extrapolated_differences()
+-> Result<(), BoxError> {
+    assert_scroll_regime(
+        "scroll, from",
+        0.31,
+        4.31,
+        &SEARCHED_FIXTURES[0],
+        &[true, true, false, false],
+    )?;
+    assert_scroll_regime(
+        "scroll, to",
+        0.0,
+        4.0,
+        &SEARCHED_FIXTURES[1],
+        &[true, true, false, false],
+    )?;
+    assert_scroll_regime(
+        "scroll, full turn",
+        0.0,
+        core::f64::consts::TAU,
+        &SEARCHED_FIXTURES[3],
+        &[true; 3],
+    )?;
+    assert!(
+        ((0.0_f64.atan2(1.0) - (-0.3)).rem_euclid(core::f64::consts::TAU) - 0.3).abs() < 1e-15,
+        "scroll tie, nearer end: alpha must equal half the range"
+    );
+    assert!(
+        ((0.0_f64.atan2(10.13) - (-0.6)).rem_euclid(core::f64::consts::TAU) - 0.6).abs() < 1e-15,
+        "scroll tie, range's end: alpha must equal the range"
+    );
+    for f in SEARCHED_FIXTURES {
+        check_searched_fixture(f)?;
+    }
     Ok(())
 }

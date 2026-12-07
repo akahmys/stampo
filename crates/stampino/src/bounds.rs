@@ -103,7 +103,7 @@ pub(crate) fn shape_box(
         // and the solid within half the largest thickness of it, the law within its control
         // values' hull.
         Shape::Scroll(s) => {
-            let (rho, [z_min, z_max]) = scroll::Scrolled::new(graph, s)?.reach();
+            let (rho, [z_min, z_max]) = scroll::Scrolled::new(graph, s, None)?.reach();
             ([-rho; 2], [rho; 2], z_min, z_max)
         }
         Shape::Thickening(t) => thickening_box(graph, t)?,

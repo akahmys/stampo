@@ -240,6 +240,147 @@ fn blended<T: Scalar, const N: usize>(
     Some((k, u))
 }
 
+/// [`blended`] at a parameter `u` carrying its tangent, `uv` its value (ADR-0055): the
+/// span found by the value, each level's fraction taken in `T`, so that the row blended
+/// carries the derivative through `u`. Clamped to the domain, a parameter past it carries
+/// none.
+fn blended_at<T: Scalar, const N: usize>(
+    spline: &Spline<'_, impl Fn(usize) -> Option<[f64; N]>>,
+    u: T,
+    uv: f64,
+    side: Side,
+    levels: u32,
+    d: &mut Rows<T, N>,
+) -> Option<(usize, T)> {
+    let knot = |i: usize| spline.knots.get(i).copied();
+    let p = usize::try_from(spline.degree).ok()?;
+    let n = spline.count.checked_sub(1)?;
+    let (lo, hi) = (knot(p)?, knot(n + 1)?.max(knot(p)?));
+    let clamped = uv.clamp(lo, hi);
+    let u = if (lo..=hi).contains(&uv) { u } else { T::from_f64(clamped) };
+    let mut scratch = rows_of::<f64, N>();
+    let (k, _) = blended(spline, clamped, side, 0, &mut scratch)?;
+    let levels = usize::try_from(levels).ok()?.min(p);
+    for j in 0..=p {
+        let r = (spline.row)(j + k - p)?;
+        *d.get_mut(j)? = r.map(T::from_f64);
+    }
+    for r in 1..=levels {
+        for j in (r..=p).rev() {
+            let (lo, hi) = (knot(j + k - p)?, knot(j + 1 + k - r)?);
+            let alpha = (u - T::from_f64(lo)) / T::from_f64(hi - lo);
+            let one_less = T::from_f64(1.0) - alpha;
+            let a = *d.get(j - 1)?;
+            let b = *d.get(j)?;
+            *d.get_mut(j)? = core::array::from_fn(|c| one_less * a[c] + alpha * b[c]);
+        }
+    }
+    Some((k, u))
+}
+
+/// de Boor's row of `spline` at `u` carrying its tangent, `uv` its value (ADR-0055).
+pub(crate) fn de_boor_at<T: Scalar, const N: usize>(
+    spline: &Spline<'_, impl Fn(usize) -> Option<[f64; N]>>,
+    u: T,
+    uv: f64,
+) -> Result<[T; N], EvalError> {
+    let d = &mut rows_of::<T, N>();
+    blended_at(spline, u, uv, Side::After, spline.degree, d).ok_or(EvalError::InvalidCurve)?;
+    match usize::try_from(spline.degree).ok().and_then(|p| d.get(p)) {
+        Some(row) => Ok(*row),
+        None => Err(EvalError::InvalidCurve),
+    }
+}
+
+/// A 3D curve's point at `u` carrying its tangent, `uv` its value (ADR-0055).
+pub(crate) fn point_3d_at<T: Scalar>(curve: &Curve3d, u: T, uv: f64) -> Result<[T; 3], EvalError> {
+    let [x, y, z, w]: [T; 4] = de_boor_at(&rows_3d(curve), u, uv)?;
+    Ok([x / w, y / w, z / w])
+}
+
+/// A 3D curve's derivative by its parameter at `u` carrying its tangent, `uv` its value,
+/// one-sided as [`tangent_3d`] is: its own derivative by `u` is the curve's second
+/// (ADR-0055).
+pub(crate) fn tangent_3d_at<T: Scalar>(
+    curve: &Curve3d,
+    u: T,
+    uv: f64,
+    side: Side,
+) -> Result<[T; 3], EvalError> {
+    let spline = rows_3d(curve);
+    let d = &mut rows_of::<T, 4>();
+    let (k, u) = blended_at(&spline, u, uv, side, spline.degree.saturating_sub(1), d)
+        .ok_or(EvalError::InvalidCurve)?;
+    let knot = |i: usize| curve.knots().get(i).copied().ok_or(EvalError::InvalidCurve);
+    let p = usize::try_from(curve.degree()).map_err(|_| EvalError::InvalidCurve)?;
+    let (lo, hi) = (knot(k)?, knot(k + 1)?);
+    let (a, b) =
+        (*d.get(p - 1).ok_or(EvalError::InvalidCurve)?, *d.get(p).ok_or(EvalError::InvalidCurve)?);
+    let alpha = (u - T::from_f64(lo)) / T::from_f64(hi - lo);
+    let [x, y, z, w] = [0, 1, 2, 3].map(|c| (T::from_f64(1.0) - alpha) * a[c] + alpha * b[c]);
+    let scale = T::from_f64(f64::from(curve.degree()) / (hi - lo));
+    let [dx, dy, dz, dw] = [0, 1, 2, 3].map(|c| scale * (b[c] - a[c]));
+    Ok([(dx - dw * (x / w)) / w, (dy - dw * (y / w)) / w, (dz - dw * (z / w)) / w])
+}
+
+/// A plane curve's derivative by its parameter at `u` carrying its tangent, one-sided, as
+/// [`tangent_3d_at`] (ADR-0055).
+fn tangent_at<T: Scalar>(curve: &Curve, u: T, uv: f64, side: Side) -> Result<[T; 2], EvalError> {
+    let spline = rows(curve);
+    let d = &mut rows_of::<T, 3>();
+    let (k, u) = blended_at(&spline, u, uv, side, spline.degree.saturating_sub(1), d)
+        .ok_or(EvalError::InvalidCurve)?;
+    let knot = |i: usize| curve.knots().get(i).copied().ok_or(EvalError::InvalidCurve);
+    let p = usize::try_from(curve.degree()).map_err(|_| EvalError::InvalidCurve)?;
+    let (lo, hi) = (knot(k)?, knot(k + 1)?);
+    let (a, b) =
+        (*d.get(p - 1).ok_or(EvalError::InvalidCurve)?, *d.get(p).ok_or(EvalError::InvalidCurve)?);
+    let alpha = (u - T::from_f64(lo)) / T::from_f64(hi - lo);
+    let [x, y, w] = [0, 1, 2].map(|c| (T::from_f64(1.0) - alpha) * a[c] + alpha * b[c]);
+    let scale = T::from_f64(f64::from(curve.degree()) / (hi - lo));
+    let [dx, dy, dw] = [0, 1, 2].map(|c| scale * (b[c] - a[c]));
+    Ok([(dx - dw * (x / w)) / w, (dy - dw * (y / w)) / w])
+}
+
+/// The outward normal at `foot`, a closed curve's point nearest `q`, polished by one Newton
+/// step on `g(u) = (C(u) − q)·C′(u) = 0`, `g′` taken in `Sens` (ADR-0055); the foot's own
+/// normal and parameter where the step leaves the domain or turns the normal more than a
+/// little (a corner).
+pub(crate) fn polished_normal(
+    curve: &Curve,
+    q: [f64; 2],
+    foot: &Foot,
+) -> Result<([f64; 2], f64), EvalError> {
+    let own = (foot.normal, foot.u);
+    let u = crate::scalar::Sens { v: foot.u, d: 1.0 };
+    let [x, y, w]: [crate::scalar::Sens; 3] = de_boor_at(&rows(curve), u, foot.u)?;
+    let [tx, ty] = tangent_at(curve, u, foot.u, Side::After)?;
+    let (cx, cy) = (x / w, y / w);
+    let g = (cx - crate::scalar::Sens { v: q[0], d: 0.0 }) * tx
+        + (cy - crate::scalar::Sens { v: q[1], d: 0.0 }) * ty;
+    let knots = curve.knots();
+    let (first, last) =
+        (knots.first().copied().unwrap_or(0.0), knots.last().copied().unwrap_or(0.0));
+    let u1 = foot.u - g.v / g.d;
+    if !(u1.is_finite() && first <= u1 && u1 <= last) {
+        return Ok(own);
+    }
+    let [ax, ay]: [f64; 2] = tangent(curve, u1, Side::After)?;
+    let length = ax.hypot(ay);
+    if length <= 0.0 {
+        return Ok(own);
+    }
+    let n = [ay / length, -ax / length];
+    let along = n[0] * foot.normal[0] + n[1] * foot.normal[1];
+    let n = if along < 0.0 { [-n[0], -n[1]] } else { n };
+    Ok(if along.abs() >= 0.99 { (n, u1) } else { own })
+}
+
+/// A plane curve's homogeneous point `(w·x, w·y, w)` at `u` (ADR-0055).
+pub(crate) fn homogeneous(curve: &Curve, u: f64) -> Result<[f64; 3], EvalError> {
+    de_boor(&rows(curve), u)
+}
+
 /// How the nearest point is searched for.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Search {
@@ -546,6 +687,8 @@ pub(crate) struct Foot {
     pub(crate) normal: [f64; 2],
     /// The knot span of positive length holding it, from 0 in the knots' order ([`span`]).
     pub(crate) span: usize,
+    /// Its parameter on the curve.
+    pub(crate) u: f64,
 }
 
 /// The point of a closed curve of `turn` nearest `p`: its signed distance, as
@@ -598,7 +741,7 @@ pub(crate) fn outward(
     } else {
         [turn * n_out[0], turn * n_out[1]]
     };
-    Ok(Foot { distance, normal, span: span(knots, u) })
+    Ok(Foot { distance, normal, span: span(knots, u), u })
 }
 
 /// The point of a closed curve of `turn` nearest `p` among its spans off the axis of a turn,
@@ -673,7 +816,7 @@ pub(crate) fn outward_off_axis(
     // ρ is never below zero: at most zero is on the axis.
     let on_the_run = whole.distance <= 0.0 && p[0] <= 0.0;
     let distance = if whole.distance < 0.0 || on_the_run { -size } else { size };
-    Ok(Foot { distance, normal, span: k })
+    Ok(Foot { distance, normal, span: k, u })
 }
 
 /// The number of the knot span of positive length holding `u`, from 0 in the knots' order:

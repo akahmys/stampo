@@ -17,14 +17,17 @@
 //! plane. A closed path has no ends. The field changes faster than the distance where the
 //! profile changes with t, so the node declares its Lipschitz constant (ADR-0028).
 
-use stampino_param::{Curve, Graph, Law, Loft, Profile, Sweep};
+use stampino_param::{Curve, Graph, Law, Loft, NodeId, Profile, Sweep, Tangents};
 
+use crate::Scalar;
 use crate::curve::{self, Search, Side};
 use crate::error::EvalError;
 use crate::field::Face;
 use crate::law;
 use crate::path::Path;
+use crate::scalar::Sens;
 use crate::sdf;
+use crate::sens;
 use crate::vector::{self, blend, dot, length, sub, unit};
 
 /// The stations the frame is built on, evenly along the path's parameter (ADR-0051).
@@ -95,6 +98,8 @@ enum Shape<'g> {
 /// polygon; and the way they turn.
 struct Sections {
     at: Vec<f64>,
+    /// Each section's fraction's tangent by a parameter (ADR-0055).
+    at_d: Vec<f64>,
     points: Vec<Vec<[f64; 2]>>,
     weights: Vec<Vec<f64>>,
     curve: Option<(u32, Vec<f64>)>,
@@ -114,13 +119,14 @@ pub enum Blended {
 impl Sections {
     /// The sections of `loft`, a polygon read as a curve of degree 1 on uniform knots, its
     /// first vertex repeated last, where any section is a curve.
-    fn new(graph: &Graph, loft: &Loft) -> Result<Self, EvalError> {
+    fn new(graph: &Graph, loft: &Loft, by: Option<&Tangents>) -> Result<Self, EvalError> {
         let any_curve = loft.sections().iter().any(|s| matches!(s.profile(), Profile::Curve(_)));
-        let (mut at, mut points, mut weights, mut turns) =
-            (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+        let (mut at, mut at_d, mut points, mut weights, mut turns) =
+            (Vec::new(), Vec::new(), Vec::new(), Vec::new(), Vec::new());
         let mut curve = None;
         for section in loft.sections() {
             at.push(graph.number(section.at())?);
+            at_d.push(by.map_or(0.0, |t| t.of(section.at())));
             let (p, w, turn) = match section.profile() {
                 Profile::Curve(c) => {
                     let (read, turn) = curve::profile_curve(graph, *c)?;
@@ -144,7 +150,76 @@ impl Sections {
         if let Some(section) = turns.iter().position(|t| (*t > 0.0) != (turn > 0.0)) {
             return Err(EvalError::TurnsApart { section });
         }
-        Ok(Self { at, points, weights, curve, turn })
+        Ok(Self { at, at_d, points, weights, curve, turn })
+    }
+
+    /// The signed distance of the section at `t` at `q`, both carrying their tangents, and
+    /// its tangent (ADR-0055).
+    fn distance_s(&self, q: [Sens; 2], t: Sens, search: &Search) -> Result<Sens, EvalError> {
+        let ats: Vec<Sens> = self.at.iter().zip(&self.at_d).map(|(v, d)| sens::s(*v, *d)).collect();
+        let i = ats.iter().filter(|a| **a <= t).count().clamp(1, ats.len().saturating_sub(1));
+        let (lo, hi) = (i - 1, i);
+        let (a, b) = (
+            ats.get(lo).copied().unwrap_or(sens::c(0.0)),
+            ats.get(hi).copied().unwrap_or(sens::c(1.0)),
+        );
+        let alpha = if b > a {
+            ((t - a) / (b - a)).larger(sens::c(0.0)).smaller(sens::c(1.0))
+        } else {
+            sens::c(0.0)
+        };
+        let (pa, wa) = self.section_data(lo);
+        let (pb, wb) = self.section_data(hi);
+        match &self.curve {
+            None => Ok(blend_polygon_s(q, alpha, (pa, wa), (pb, wb))),
+            Some((degree, knots)) => {
+                self.blend_curve_s(q, t, alpha, (*degree, knots), (pa, wa), (pb, wb), search)
+            }
+        }
+    }
+
+    /// Control points and weights of section `k`.
+    fn section_data(&self, k: usize) -> (&[[f64; 2]], &[f64]) {
+        (
+            self.points.get(k).map_or(&[], Vec::as_slice),
+            self.weights.get(k).map_or(&[], Vec::as_slice),
+        )
+    }
+
+    /// Blended curve section distance in `Sens`: the curve's outward normal at its polished
+    /// foot along `q`'s motion less the curve's own motion there (the envelope's derivative).
+    #[expect(clippy::too_many_arguments, reason = "section geometry and blend state")]
+    fn blend_curve_s(
+        &self,
+        q: [Sens; 2],
+        t: Sens,
+        alpha: Sens,
+        (degree, knots): (u32, &[f64]),
+        (pa, wa): (&[[f64; 2]], &[f64]),
+        (pb, wb): (&[[f64; 2]], &[f64]),
+        search: &Search,
+    ) -> Result<Sens, EvalError> {
+        let one = sens::c(1.0);
+        let blended = match self.at(t.v) {
+            Blended::Curve(curve) => curve,
+            Blended::Polygon(_) => return Err(EvalError::InvalidCurve),
+        };
+        let at = q.map(|e| e.v);
+        let foot = curve::outward(&blended, at, self.turn, search)?;
+        let ([nx, ny], u) = curve::polished_normal(&blended, at, &foot)?;
+        let moving = if alpha <= sens::c(0.0) || alpha >= one {
+            [0.0; 2]
+        } else {
+            let section = |p: &[[f64; 2]], w: &[f64]| {
+                curve::homogeneous(&Curve::new(degree, knots.to_vec(), p.to_vec(), w.to_vec()), u)
+            };
+            let (ha, hb) = (section(pa, wa)?, section(pb, wb)?);
+            let row: [Sens; 3] =
+                core::array::from_fn(|c| (one - alpha) * sens::c(ha[c]) + alpha * sens::c(hb[c]));
+            [(row[0] / row[2]).d, (row[1] / row[2]).d]
+        };
+        let d = nx * (q[0].d - moving[0]) + ny * (q[1].d - moving[1]);
+        Ok(sens::s(foot.distance, d))
     }
 
     /// The section at the fraction `t` of the way: its two neighbours' homogeneous control
@@ -275,11 +350,20 @@ impl<'g> Swept<'g> {
     /// turns the other way from the first; [`EvalError::NotFinite`] where the path's tangent
     /// or the frame is not.
     pub fn loft(graph: &'g Graph, l: &'g Loft) -> Result<Self, EvalError> {
+        Self::loft_by(graph, l, None)
+    }
+
+    /// [`Swept::loft`], each section's fraction's tangent by `by` kept beside it (ADR-0055).
+    pub(crate) fn loft_by(
+        graph: &'g Graph,
+        l: &'g Loft,
+        by: Option<&Tangents>,
+    ) -> Result<Self, EvalError> {
         let path = Path::of(graph, l.path())?;
         let closed = path.is_closed();
         let frames = frames(&path, closed)?;
         Ok(Self {
-            profile: Shape::Sections(Sections::new(graph, l)?),
+            profile: Shape::Sections(Sections::new(graph, l, by)?),
             path,
             frames,
             scale: None,
@@ -423,6 +507,151 @@ impl<'g> Swept<'g> {
         Ok(sdf::extrude(d, place.excess))
     }
 
+    /// Whether any loft section's fraction carries a nonzero tangent.
+    fn has_section_tangents(&self) -> bool {
+        match &self.profile {
+            Shape::Sections(sections) => sections.at_d.iter().any(|d| *d != 0.0),
+            Shape::Polygon(_) | Shape::Curve(..) => false,
+        }
+    }
+
+    /// The path's parameter's fraction of the way at `u`, carrying its tangent (ADR-0055).
+    fn fraction_s(&self, u: Sens) -> Sens {
+        let [a, b] = self.path.domain();
+        if b > a {
+            ((u - sens::c(a)) / sens::c(b - a)).larger(sens::c(0.0)).smaller(sens::c(1.0))
+        } else {
+            sens::c(0.0)
+        }
+    }
+
+    /// [`Swept::twisted`] at `u` carrying its tangent (ADR-0055).
+    fn twisted_s(&self, node: NodeId, u: Sens) -> Result<(FrameS, Sens), EvalError> {
+        let t = self.fraction_s(u);
+        let f = frame_at_s(node, &self.path, &self.frames, u)?;
+        let law = |law: Option<&Law>, none: f64| {
+            law.map_or(Ok(sens::c(none)), |law| law::at_fraction_at(law, t, t.v))
+        };
+        let (sin, cos) = sens::sin_cos(law(self.twist, 0.0)?);
+        let u_axis = sens::blend3(cos, f.u, sin, f.v);
+        let v_axis = sens::blend3(-sin, f.u, cos, f.v);
+        Ok((FrameS { u: u_axis, v: v_axis, ..f }, law(self.scale, 1.0)?))
+    }
+
+    /// [`Swept::profile_distance`] at `q` and `t` carrying their tangents (ADR-0055).
+    fn profile_distance_s(
+        &self,
+        q: [Sens; 2],
+        t: Sens,
+        search: &Search,
+    ) -> Result<Sens, EvalError> {
+        match &self.profile {
+            Shape::Polygon(polygon) => Ok(sdf::polygon(q, polygon)),
+            Shape::Curve(curve, turn) => {
+                let at = q.map(|e| e.v);
+                let foot = curve::outward(curve, at, *turn, search)?;
+                let ([nx, ny], _) = curve::polished_normal(curve, at, &foot)?;
+                Ok(sens::s(foot.distance, nx * q[0].d + ny * q[1].d))
+            }
+            Shape::Sections(sections) => sections.distance_s(q, t, search),
+        }
+    }
+
+    /// [`Swept::local`] carrying tangents (ADR-0055).
+    fn local_s(p: [Sens; 3], f: &FrameS, scale: Sens) -> (Sens, [Sens; 2]) {
+        let d = sens::sub3(p, f.point);
+        (sens::dot3(d, f.tangent), [sens::dot3(d, f.u) / scale, sens::dot3(d, f.v) / scale])
+    }
+
+    /// [`Swept::to_end`] carrying tangents, the end's parameter fixed (ADR-0055).
+    fn to_end_s(
+        &self,
+        node: NodeId,
+        p: [Sens; 3],
+        u: f64,
+        search: &Search,
+    ) -> Result<Sens, EvalError> {
+        let (f, scale) = self.twisted_s(node, sens::c(u))?;
+        let (along, q) = Self::local_s(p, &f, scale);
+        let across = scale * self.profile_distance_s(q, self.fraction_s(sens::c(u)), search)?;
+        Ok(along.hypotenuse(across.larger(sens::c(0.0))))
+    }
+
+    /// The path's nearest parameter at `p`, polished by one Newton step on
+    /// `g(u) = (P(u) − p)·P′(u) = 0`, carrying its implicit tangent (ADR-0055).
+    fn foot_s(
+        &self,
+        node: NodeId,
+        p: [Sens; 3],
+        search: &Search,
+    ) -> Result<(f64, Sens), EvalError> {
+        let at = sens::values3(p);
+        let mut near = self.path.nearest(at, search)?;
+        let [first, last] = self.path.domain();
+        for end in [first, last] {
+            let point = self.path.point(end)?;
+            let d = length(sub(at, point));
+            if d <= near.distance {
+                near.t = end;
+                near.distance = d;
+            }
+        }
+        let at_end = !self.closed && (near.t <= first || near.t >= last);
+        if at_end {
+            return Ok((near.t, sens::c(near.t)));
+        }
+        let side = if near.t >= last { Side::Before } else { Side::After };
+        let g = |u: Sens, x: [Sens; 3]| -> Result<Sens, EvalError> {
+            let point = self.path.point_at(node, u)?;
+            let along = self.path.tangent_at(node, u, side)?;
+            Ok(sens::dot3(sens::sub3(point, x), along))
+        };
+        let seeded = g(sens::s(near.t, 1.0), sens::lift3(at))?;
+        let g_p = g(sens::c(near.t), p)?.d;
+        let rate = sens::implicit(g_p, seeded.d)
+            .ok_or(EvalError::NotDifferentiable { node, kind: "flat foot on a path" })?;
+        let polished = near.t - seeded.v / seeded.d;
+        let inside = self.closed || (first < polished && polished < last);
+        let value = if inside { polished } else { near.t };
+        Ok((near.t, sens::s(value, rate)))
+    }
+
+    /// The field at `p`, a point carrying its tangent by a parameter, and its tangent
+    /// (ADR-0055).
+    ///
+    /// # Errors
+    ///
+    /// [`EvalError::NotDifferentiable`] where `g`'s tangent by `u` is zero, or for a path on
+    /// a map; those of [`Swept::field`].
+    pub(crate) fn sens(
+        &self,
+        node: NodeId,
+        p: [Sens; 3],
+        search: &Search,
+    ) -> Result<Sens, EvalError> {
+        if p.iter().all(|e| e.d == 0.0) && !self.has_section_tangents() {
+            return Ok(sens::c(self.field(sens::values3(p), search)?));
+        }
+        let [first, last] = self.path.domain();
+        let (raw, u) = self.foot_s(node, p, search)?;
+        let (f, scale) = self.twisted_s(node, u)?;
+        let (along, local) = Self::local_s(p, &f, scale);
+        let zero = sens::c(0.0);
+        let excess = if self.closed {
+            sens::c(f64::NEG_INFINITY)
+        } else if raw <= first && along < zero {
+            -along
+        } else if raw >= last && along > zero {
+            along
+        } else {
+            let (to_start, to_end) =
+                (self.to_end_s(node, p, first, search)?, self.to_end_s(node, p, last, search)?);
+            -to_start.smaller(to_end)
+        };
+        let d = scale * self.profile_distance_s(local, self.fraction_s(u), search)?;
+        Ok(sdf::extrude(d, excess))
+    }
+
     /// The face deciding at `p`: the profile's edge or span as an extrusion's side, or the
     /// nearer end, `start` or `end`, where its excess is the larger, as an extrusion's ends
     /// are (ADR-0020). Its normal is not had here: NaN.
@@ -560,4 +789,91 @@ fn frame_at(path: &Path<'_>, frames: &[(f64, Frame)], u: f64) -> Result<Frame, E
     let r = unit(blend(1.0, mean, -dot(mean, t), t));
     let r = if length(r).is_finite() && vector::finite(r) { r } else { ra };
     Ok(Frame { point, tangent: t, u: r, v: vector::cross(t, r) })
+}
+
+/// Blended polygon section distance in `Sens` (ADR-0055).
+fn blend_polygon_s(
+    q: [Sens; 2],
+    alpha: Sens,
+    (pa, wa): (&[[f64; 2]], &[f64]),
+    (pb, wb): (&[[f64; 2]], &[f64]),
+) -> Sens {
+    let one = sens::c(1.0);
+    let (vertices, tangents): (Vec<[f64; 2]>, Vec<[f64; 2]>) = if alpha <= sens::c(0.0) {
+        (pa.to_vec(), vec![[0.0; 2]; pa.len()])
+    } else if alpha >= one {
+        (pb.to_vec(), vec![[0.0; 2]; pb.len()])
+    } else {
+        pa.iter()
+            .zip(wa)
+            .zip(pb.iter().zip(wb))
+            .map(|((p, wp), (r, wr))| {
+                let (x, y) = ((one - alpha) * sens::c(*wp), alpha * sens::c(*wr));
+                let w = x + y;
+                let u = (x * sens::c(p[0]) + y * sens::c(r[0])) / w;
+                let v = (x * sens::c(p[1]) + y * sens::c(r[1])) / w;
+                ([u.v, v.v], [u.d, v.d])
+            })
+            .unzip()
+    };
+    sdf::polygon_moving(q, &vertices, &tangents)
+}
+
+/// A [`Frame`] carrying tangents (ADR-0055).
+#[derive(Debug, Clone, Copy)]
+struct FrameS {
+    point: [Sens; 3],
+    tangent: [Sens; 3],
+    u: [Sens; 3],
+    v: [Sens; 3],
+}
+
+/// [`tangent`] at `u` carrying its tangent (ADR-0055).
+fn tangent_s(node: NodeId, path: &Path<'_>, u: Sens) -> Result<[Sens; 3], EvalError> {
+    let [_, last] = path.domain();
+    let side = if u.v >= last { Side::Before } else { Side::After };
+    Ok(sens::unit3(path.tangent_at(node, u, side)?))
+}
+
+/// [`reflect`] carrying tangents (ADR-0055).
+fn reflect_s(r: [Sens; 3], n: [Sens; 3]) -> [Sens; 3] {
+    let nn = sens::dot3(n, n);
+    if nn.v > 0.0 {
+        sens::blend3(sens::c(1.0), r, sens::c(-2.0) * sens::dot3(n, r) / nn, n)
+    } else {
+        r
+    }
+}
+
+/// [`carry`] to a point and tangent carrying theirs, from a fixed station (ADR-0055).
+fn carry_s(from: &Frame, to: [Sens; 3], t: [Sens; 3]) -> [Sens; 3] {
+    let step = sens::sub3(to, sens::lift3(from.point));
+    let (r, tangent) =
+        (reflect_s(sens::lift3(from.u), step), reflect_s(sens::lift3(from.tangent), step));
+    let r = reflect_s(r, sens::sub3(t, tangent));
+    sens::unit3(sens::blend3(sens::c(1.0), r, -sens::dot3(r, t), t))
+}
+
+/// [`frame_at`] at `u` carrying its tangent, the stations fixed (ADR-0055).
+fn frame_at_s(
+    node: NodeId,
+    path: &Path<'_>,
+    frames: &[(f64, Frame)],
+    u: Sens,
+) -> Result<FrameS, EvalError> {
+    let point = path.point_at(node, u)?;
+    let t = tangent_s(node, path, u)?;
+    let i = frames.partition_point(|(at, _)| *at <= u.v).clamp(1, frames.len().saturating_sub(1));
+    let (Some((ua, a)), Some((ub, b))) = (frames.get(i - 1), frames.get(i)) else {
+        return Err(EvalError::NotFinite);
+    };
+    let alpha = if ub > ua {
+        ((u - sens::c(*ua)) / sens::c(ub - ua)).larger(sens::c(0.0)).smaller(sens::c(1.0))
+    } else {
+        sens::c(0.0)
+    };
+    let (ra, rb) = (carry_s(a, point, t), carry_s(b, point, t));
+    let mean = sens::blend3(sens::c(1.0) - alpha, ra, alpha, rb);
+    let r = sens::unit3(sens::blend3(sens::c(1.0), mean, -sens::dot3(mean, t), t));
+    Ok(FrameS { point, tangent: t, u: r, v: sens::cross3(t, r) })
 }

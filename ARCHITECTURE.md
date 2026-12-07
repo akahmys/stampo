@@ -348,12 +348,14 @@ The shape sensitivity ∂φ/∂p to a parameter node p is taken at points by `se
 (§7, ADR-0055): `Graph::tangents` gives each scalar node's tangent by p, a formula's by its
 expression differentiated, and whether p reaches each node; the evaluator carries each
 tangent beside its value in the dual number `Sens`, through shapes' constants, transforms,
-a linear pattern's step and a join's lengths, a tie taken one-sided towards a larger p. A
+a linear pattern's step, a join's lengths, a scroll's angles and centre's z, a loft's
+sections' fractions, and a moved field found numerically, a search's foot polished by one
+Newton step and carrying its implicit tangent, a tie taken one-sided towards a larger p. A
 part p reaches or moves that it is not carried through is refused by
 `EvalError::NotDifferentiable`, naming the node: a part valued from a mesh, a blend's or a
-chamfer's redistanced operand, a field found numerically that p moves, a scroll's angles or
-centre's z, a loft's sections' fractions. One p reaches by none of them takes its value with
-a tangent of zero.
+chamfer's redistanced operand, a path on a meridional map, or a foot whose condition's
+derivative by its parameter is zero. One p reaches by none of them takes its value with a
+tangent of zero.
 
 ### 4.6 Scripts
 
@@ -706,4 +708,4 @@ The tiers and rules are TESTING.md's; these are the properties they establish.
 | Measurements for making | a shape with a known thin wall is reported where the wall is thinner than the thickness given |
 | Mass properties | volume, centroid and inertia within 0.5 %, 0.5 % of the size and 1 % at a voxel of 1/50 against closed forms by the parallel-axis theorem: a cylinder, a sphere, a torus, a hollow cylinder, a cylinder on a box, an L of two boxes, a box along the axes and turned; M1 at a millimetre against arris's integral over its fused B-rep; the estimate at least the error on each, on plates of half a voxel to eight, on a box whose faces lie on the lattice and on a sphere at 1/25, where Q22d found the estimate hardest (`tests/mass.rs`, ADR-0047) |
 | Representability | a graph with an SDF-only node is refused by `stampino-brep` at compile time |
-| Sensitivity | ∂φ/∂p within 1e-10 of Richardson's extrapolation of differences of the field at p ± δ, δ/2, δ/4 (δ = 1e-4), one-sided towards a larger p at a tie, on 22 fixtures of shapes' constants, transforms, a pattern, joins and parts p does not reach; each part not carried through refused by name (`tests/sensitivity.rs`, ADR-0055) |
+| Sensitivity | ∂φ/∂p within 1e-10 of Richardson's extrapolation of differences of the field at p ± δ, δ/2, δ/4 (δ = 1e-4), one-sided towards a larger p at a tie, on 22 fixtures of shapes' constants, transforms, a pattern, joins and parts p does not reach, and within 1e-9 on 15 fixtures through a nearest point's search (scrolls, lofts, moved sweeps and thickenings, and an unreached map path); each part not carried through refused by name (`tests/sensitivity.rs`, ADR-0055) |

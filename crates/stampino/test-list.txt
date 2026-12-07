@@ -33,6 +33,8 @@ lib stampino point::tests::ties_take_the_derivative_along_the_probe
 lib stampino sdf::tests::a_profile_on_the_axis_alone_is_empty
 lib stampino sdf::tests::distances_worked_out_by_hand
 lib stampino sdf::tests::square_distances_worked_out_by_hand
+lib stampino sens::tests::implicit_refuses_zero_and_non_finite_denominator
+lib stampino sens::tests::sin_cos_and_atan2_carry_derivatives
 lib stampino settings::tests::a_voxel_lies_at_its_centre
 lib stampino settings::tests::an_invalid_setting_is_named
 lib stampino transform::tests::a_quarter_turn_is_exact_at_the_nearest_f64
@@ -288,6 +290,7 @@ test scroll a_growing_circle_turned_three_quarters_is_its_field
 test scroll a_scroll_needing_a_lipschitz_constant_above_one_is_its_wide_band
 test scroll a_scroll_turns_less_than_a_full_turn_onwards_and_declares_one_or_more
 test sensitivity a_part_the_parameter_reaches_and_is_not_carried_through_is_refused
+test sensitivity a_searched_sensitivity_lies_within_its_bound_of_the_extrapolated_differences
 test sensitivity a_sensitivity_lies_within_its_bound_of_the_extrapolated_differences
 test shell a_shell_counts_against_the_budget
 test shell a_shell_of_a_cylinder_and_of_one_scaled

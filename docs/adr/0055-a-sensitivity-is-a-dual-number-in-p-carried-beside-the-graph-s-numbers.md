@@ -111,4 +111,9 @@ pseudo-normal; a foot whose g_u is zero; the release profile.
   placements, patterns and joins' lengths, and `EvalError::NotDifferentiable`, a search's
   foot refused for now; `tests/sensitivity.rs`, 22 fixtures within 1e-10 of Richardson's
   extrapolation at a voxel of 0.25 (2026-12-05).
-- Left: a search's foot carried, polished by one Newton step.
+- A search's foot carried by its polished implicit tangent (`sens.rs`, `curve.rs`, `law.rs`,
+  `path.rs`, `surface.rs`, `scroll.rs`, `sweep.rs`, `sdf.rs`, `field.rs`, `point.rs`):
+  scrolls' angles and centre z, lofts' sections' `at`, and moved numeric shapes, with paths
+  on a meridional map and flat feet refused by name; 15 searched fixtures in
+  `tests/sensitivity.rs` within 1e-9 of 3-step Richardson extrapolation (at most 4.378e-10
+  off, reference error at most 1.751e-10), refined without globals (2026-12-07).

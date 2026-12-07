@@ -18,7 +18,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use stampino_param::{
-    Graph, GraphError, Joined, Meshed, NodeId, Placed, Role, Section, Shape, Tangents, Value,
+    Graph, GraphError, Joined, Meshed, Node, NodeId, Placed, Role, Section, Shape, Tangents, Value,
 };
 
 use crate::bounds::shape_bounds;
@@ -211,9 +211,7 @@ impl<'g> Pointwise<'g> {
             let placement = placements.placement(id, place)?;
             let kept = sheets.get(&(id, place));
             let carried = (by.as_deref(), placement);
-            if let Some(kind) = refused((id, node.role()), &joined, (&steps, kept), carried) {
-                return Err(EvalError::NotDifferentiable { node: id, kind });
-            }
+            check_differentiable(graph, (id, node.role()), &joined, (&steps, kept), carried)?;
             let step = match node.role() {
                 Role::Placed(_) => Step::Union(joined),
                 Role::Meshed(meshed) => {
@@ -509,8 +507,9 @@ impl<'g> Pointwise<'g> {
         at: impl Fn(usize) -> (T, usize),
         terms: &impl Terms<'g, T>,
     ) -> Result<(T, usize), EvalError> {
+        let node = self.steps.get(k).map_or(self.root, |(id, _)| *id);
         Ok(match step {
-            Step::Shape(field, placement, _) => (terms.shape(field, **placement)?, k),
+            Step::Shape(field, placement, _) => (terms.shape(node, field, **placement)?, k),
             Step::Union(parts) => self.union(k, parts.iter().copied(), at),
             Step::Difference([from, minus]) => {
                 let ((a, by), (b, other)) = (at(*from), at(*minus));
@@ -598,8 +597,13 @@ type Valued<T> = (T, usize);
 
 /// How a walk takes a shape's value, a blend's and a shell's wall, in `T`.
 trait Terms<'g, T> {
-    /// A shape's value, by its field and placement.
-    fn shape(&self, field: &ShapeField<'g>, placement: Placement) -> Result<T, EvalError>;
+    /// A shape's value, by its node, field and placement.
+    fn shape(
+        &self,
+        node: NodeId,
+        field: &ShapeField<'g>,
+        placement: Placement,
+    ) -> Result<T, EvalError>;
     /// A blend's or a chamfer's, by its operation, operands and join.
     fn blend(&self, operation: Hard, a: T, b: T, join: Join) -> T;
     /// A blend's, its join's lengths' tangents by a parameter `tangent`; `blend`'s but for
@@ -619,7 +623,12 @@ trait Terms<'g, T> {
 struct Plain([f64; 3]);
 
 impl<'g> Terms<'g, f64> for Plain {
-    fn shape(&self, field: &ShapeField<'g>, placement: Placement) -> Result<f64, EvalError> {
+    fn shape(
+        &self,
+        _: NodeId,
+        field: &ShapeField<'g>,
+        placement: Placement,
+    ) -> Result<f64, EvalError> {
         value_at(field, placement, self.0)
     }
     fn blend(&self, operation: Hard, a: f64, b: f64, join: Join) -> f64 {
@@ -638,7 +647,12 @@ impl<'g> Terms<'g, f64> for Plain {
 struct Duals([f64; 3], Probe);
 
 impl<'g> Terms<'g, Dual> for Duals {
-    fn shape(&self, field: &ShapeField<'g>, placement: Placement) -> Result<Dual, EvalError> {
+    fn shape(
+        &self,
+        _: NodeId,
+        field: &ShapeField<'g>,
+        placement: Placement,
+    ) -> Result<Dual, EvalError> {
         dual_at(field, placement, self.0, &self.1)
     }
     fn blend(&self, operation: Hard, a: Dual, b: Dual, join: Join) -> Dual {
@@ -656,9 +670,14 @@ impl<'g> Terms<'g, Dual> for Duals {
 struct Sensitive([f64; 3]);
 
 impl<'g> Terms<'g, Sens> for Sensitive {
-    fn shape(&self, field: &ShapeField<'g>, placement: Placement) -> Result<Sens, EvalError> {
+    fn shape(
+        &self,
+        node: NodeId,
+        field: &ShapeField<'g>,
+        placement: Placement,
+    ) -> Result<Sens, EvalError> {
         let local = placement.invert_sens(self.0);
-        Ok(placement.scale_sens() * field.sens(local)?)
+        Ok(placement.scale_sens() * field.sens(node, local)?)
     }
     fn blend(&self, operation: Hard, a: Sens, b: Sens, join: Join) -> Sens {
         csg::blended_with(operation, a, b, join, [0.0; 2])
@@ -734,7 +753,12 @@ where
     W: Fn(usize, &Hollow, T) -> Result<(T, bool), EvalError>,
     O: Fn(&Shifted, T) -> (T, bool),
 {
-    fn shape(&self, field: &ShapeField<'g>, placement: Placement) -> Result<T, EvalError> {
+    fn shape(
+        &self,
+        _: NodeId,
+        field: &ShapeField<'g>,
+        placement: Placement,
+    ) -> Result<T, EvalError> {
         (self.shape)(field, placement)
     }
     fn blend(&self, operation: Hard, a: T, b: T, join: Join) -> T {
@@ -820,40 +844,52 @@ fn redistanced(
     pair
 }
 
-/// The kind of part a sensitivity is not carried through, of the step of the node `id` of
-/// role `role`, its parts' steps `parts` among `steps`, what evaluation `kept` of its meshes,
-/// a node moving where the parameter `by` reaches it or moves the step's `placement`
-/// (ADR-0055): a part valued from a mesh, a field found numerically, or a blend's or a
-/// chamfer's operand redistanced, moving; none for another, and none without a parameter.
-fn refused(
+/// Refuses a step whose sensitivity is not carried through (ADR-0055): a part valued from a
+/// mesh, a blend's or a chamfer's operand redistanced, or a shape whose path lies on a
+/// meridional map, moving; `Ok(())` otherwise.
+fn check_differentiable(
+    graph: &Graph,
     (id, role): (NodeId, Role<'_>),
     parts: &[usize],
     (steps, kept): (&[(NodeId, Step<'_>)], Option<&Kept>),
     (by, placement): (Option<&Tangents>, Placement),
-) -> Option<&'static str> {
-    let by = by?;
+) -> Result<(), EvalError> {
+    let Some(by) = by else { return Ok(()) };
     let moving = |node| by.reaches(node) || placement.moves();
     let step_moving = |part: &usize| steps.get(*part).is_some_and(|(node, _)| moving(*node));
-    match role {
+    let kind = match role {
         Role::Meshed(meshed) => moving(id).then_some(meshed_kind(meshed)),
-        Role::Shape(shape) => {
-            numeric_kind(shape).filter(|_| placement.moves() || searched_reached(shape, by))
-        }
+        Role::Shape(shape) => (has_map_path(graph, shape)
+            && (placement.moves() || searched_reached(shape, by)))
+        .then_some("path on a map"),
         Role::Joined(Joined::Blend(_) | Joined::Chamfer(_)) => {
-            let Some(Kept::BlendOperands(ops)) = kept else { return None };
+            let Some(Kept::BlendOperands(ops)) = kept else { return Ok(()) };
             let operands = ops.iter().zip(parts).filter(|(shifted, _)| shifted.is_some());
             operands.map(|(_, part)| part).any(step_moving).then_some("redistanced blend operand")
         }
         Role::Joined(Joined::Difference(_) | Joined::Intersection(_))
         | Role::Placed(_)
         | Role::Other(_) => None,
+    };
+    kind.map_or(Ok(()), |kind| Err(EvalError::NotDifferentiable { node: id, kind }))
+}
+
+/// Whether `shape` takes a path on a meridional map (`OnMap`).
+fn has_map_path(graph: &Graph, shape: Shape<'_>) -> bool {
+    let is_map = |id: NodeId| matches!(graph.get(id), Ok(Node::OnMap(_)));
+    match shape {
+        Shape::Thickening(t) => matches!(
+            graph.get(t.surface()),
+            Ok(Node::Ruled(r)) if is_map(r.from()) || is_map(r.to())
+        ),
+        Shape::Sweep(s) => is_map(s.path()),
+        Shape::Loft(l) => is_map(l.path()),
+        Shape::Scroll(_) | Shape::Cylinder(_) | Shape::Extrusion(_) | Shape::Revolution(_) => false,
     }
 }
 
 /// Whether a tangent by `by` of a number a shape found numerically reaches its field
-/// through, its nearest point's search, is not zero: a scroll's angles and its centre's z,
-/// a loft's sections' fractions. A thickening's and a sweep's numbers, their Lipschitz
-/// constants, the field does not take.
+/// through is not zero: a scroll's angles and its centre's z, a loft's sections' fractions.
 fn searched_reached(shape: Shape<'_>, by: &Tangents) -> bool {
     let reached = |v: Value| by.of(v) != 0.0;
     match shape {
@@ -875,18 +911,6 @@ const fn meshed_kind(meshed: Meshed<'_>) -> &'static str {
         Meshed::Offset(_) => "offset",
         Meshed::Opening(_) => "opening",
         Meshed::Closing(_) => "closing",
-    }
-}
-
-/// The kind of a shape found numerically, as a sensitivity refused through it names it;
-/// none for one in closed form.
-const fn numeric_kind(shape: Shape<'_>) -> Option<&'static str> {
-    match shape {
-        Shape::Thickening(_) => Some("thickening"),
-        Shape::Scroll(_) => Some("scroll"),
-        Shape::Sweep(_) => Some("sweep"),
-        Shape::Loft(_) => Some("loft"),
-        Shape::Cylinder(_) | Shape::Extrusion(_) | Shape::Revolution(_) => None,
     }
 }
 

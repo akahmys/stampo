@@ -44,6 +44,7 @@ mod raster;
 mod reach;
 mod scroll;
 pub mod sdf;
+mod sens;
 pub mod settings;
 pub mod source;
 pub mod stl;

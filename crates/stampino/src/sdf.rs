@@ -91,6 +91,50 @@ fn polygon_to<T: Scalar>(
     if inside { -distance } else { distance }
 }
 
+/// [`polygon`] of vertices that move, `tangents` each vertex's tangent by the parameter,
+/// each vertex a [`Scalar::constant`] (ADR-0055).
+pub(crate) fn polygon_moving<T: Scalar>(
+    p: [T; 2],
+    profile: &[[f64; 2]],
+    tangents: &[[f64; 2]],
+) -> T {
+    let [x, y] = p;
+    let (zero, one, infinite) = (T::zero(), T::from_f64(1.0), T::from_f64(f64::INFINITY));
+    let vertex = |k: usize| {
+        let v = profile.get(k).copied().unwrap_or([0.0; 2]);
+        let d = tangents.get(k).copied().unwrap_or([0.0; 2]);
+        (T::constant(v[0], d[0]), T::constant(v[1], d[1]))
+    };
+    let mut nearest: Option<(T, T, T)> = None;
+    let mut inside = false;
+    let Some(last) = profile.len().checked_sub(1) else {
+        return infinite;
+    };
+    let (mut ax, mut ay) = vertex(last);
+    for k in 0..profile.len() {
+        let (bx, by) = vertex(k);
+        let (ex, ey, wx, wy) = (bx - ax, by - ay, x - ax, y - ay);
+        let t = ((wx * ex + wy * ey) / (ex * ex + ey * ey)).larger(zero).smaller(one);
+        let (dx, dy) = (wx - ex * t, wy - ey * t);
+        let squared = dx * dx + dy * dy;
+        let nearer = |(ox, oy, least): (T, T, T)| {
+            squared < least
+                || (squared <= zero && least <= zero && dx.hypotenuse(dy) < ox.hypotenuse(oy))
+        };
+        if nearest.is_none_or(nearer) {
+            nearest = Some((dx, dy, squared));
+        }
+        if (ay > y) != (by > y) && x < ax + (y - ay) * ex / ey {
+            inside = !inside;
+        }
+        (ax, ay) = (bx, by);
+    }
+    let distance = nearest.map_or(infinite, |(dx, dy, squared)| {
+        if squared > zero { squared.square_root() } else { dx.hypotenuse(dy) }
+    });
+    if inside { -distance } else { distance }
+}
+
 /// The signed distance to the extrusion along z, from `z_min` to `z_max`, of a plane region
 /// whose signed distance at the point's (x, y) is `d`.
 pub fn extruded<T: Scalar>(d: T, z: T, z_min: T, z_max: T) -> T {

@@ -13,8 +13,8 @@ use crate::grid::OpError;
 pub enum EvalError {
     /// A sensitivity's parameter reaches a part it is not carried through (ADR-0055): a
     /// shell's wall, an offset's, an opening's or a closing's surface, a TPMS's sheet, a
-    /// blend's or a chamfer's redistanced operand, a scroll's angles or centre's z, a loft's
-    /// sections' fractions, or a field found numerically that it moves.
+    /// blend's or a chamfer's redistanced operand, a path on a meridional map, or a foot
+    /// whose condition's derivative by its parameter is zero.
     #[error("node {node}: no sensitivity through a {kind}")]
     NotDifferentiable {
         /// The node.

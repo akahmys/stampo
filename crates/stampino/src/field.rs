@@ -48,6 +48,47 @@ impl Thickened<'_> {
         Ok(near.distance - 0.5 * law::value::<f64>(self.law, near.t)?)
     }
 
+    /// The field at `p`, a point carrying its tangent by a parameter, and its tangent
+    /// (ADR-0055): the nearest `t` found as the field finds it, polished by one Newton step
+    /// on `g(t) = (S − p)·S_t = 0` at the nearest `s`, carrying its implicit tangent.
+    fn sens(&self, node: NodeId, p: [Sens; 3]) -> Result<Sens, EvalError> {
+        let at = crate::sens::values3(p);
+        if p.iter().all(|e| e.d == 0.0) {
+            return Ok(crate::sens::c(self.at(at)?));
+        }
+        let mut near = self.surface.nearest(at, &Self::SEARCH)?;
+        for end in [0.0, 1.0] {
+            let [a, b] = self.surface.ends_s(node, crate::sens::c(end))?;
+            let (_, point) = crate::surface::foot_s(crate::sens::lift3(at), a, b);
+            let d = crate::sens::length3(crate::sens::sub3(crate::sens::lift3(at), point)).v;
+            if d <= near.distance {
+                near.t = end;
+                near.distance = d;
+            }
+        }
+        let g = |t: Sens, x: [Sens; 3]| -> Result<Sens, EvalError> {
+            let [a, b] = self.surface.ends_s(node, t)?;
+            let (s, point) = crate::surface::foot_s(x, a, b);
+            Ok(crate::sens::dot3(crate::sens::sub3(point, x), self.surface.along_s(node, s, t)?))
+        };
+        let (value, rate) = if near.t <= 0.0 || near.t >= 1.0 {
+            (near.t, 0.0)
+        } else {
+            let seeded = g(crate::sens::s(near.t, 1.0), crate::sens::lift3(at))?;
+            let g_p = g(crate::sens::c(near.t), p)?.d;
+            let rate = crate::sens::implicit(g_p, seeded.d)
+                .ok_or(EvalError::NotDifferentiable { node, kind: "flat foot on a surface" })?;
+            let polished = near.t - seeded.v / seeded.d;
+            let inside = 0.0 < polished && polished < 1.0;
+            (if inside { polished } else { near.t }, rate)
+        };
+        let t = crate::sens::s(value, rate);
+        let [a, b] = self.surface.ends_s(node, t)?;
+        let (_, point) = crate::surface::foot_s(p, a, b);
+        let distance = crate::sens::length3(crate::sens::sub3(p, point));
+        Ok(distance - Sens::from_f64(0.5) * law::value_at(self.law, t, t.v)?)
+    }
+
     /// The face deciding at `p` (ADR-0020): the surface's side `p` lies on, `side +` along
     /// S_s × S_t, `side −` against it, where its nearest point is within the surface; where
     /// that point is on its edge, the edge, `edge s0`, `edge s1`, `edge t0` or `edge t1`.
@@ -201,11 +242,13 @@ impl Profiled<'_> {
     }
 
     /// The signed distance at `p`, a point carrying its tangent, and its tangent:
-    /// the distance in the plane's by its gradient, the lifted outward normal.
+    /// the distance in the plane's by its gradient, the lifted polished outward normal.
     fn sens(&self, p: [Sens; 3]) -> Result<Sens, EvalError> {
         let at = p.map(|e| e.v);
-        let foot = self.off_axis_foot(self.plane(at))?;
-        let g = self.lift(foot.normal, at);
+        let q = self.plane(at);
+        let foot = self.off_axis_foot(q)?;
+        let (normal, _) = curve::polished_normal(self.curve, q, &foot)?;
+        let g = self.lift(normal, at);
         let d = Sens { v: foot.distance, d: g[0] * p[0].d + g[1] * p[1].d + g[2] * p[2].d };
         Ok(self.z.map_or(d, |[lo, hi]| {
             let [d_lo, d_hi] = self.d_z;
@@ -338,16 +381,16 @@ impl ShapeField<'_> {
     }
 
     /// The field at `p`, a point in the shape's frame carrying its tangent by a parameter,
-    /// and its tangent (ADR-0055). A field found numerically or valued from a mesh takes its
-    /// value with a tangent of zero: one its parameter reaches or moves is refused before,
-    /// by its step.
-    pub(crate) fn sens(&self, p: [Sens; 3]) -> Result<Sens, EvalError> {
+    /// and its tangent (ADR-0055). A part valued from a mesh takes its value with a tangent
+    /// of zero: one its parameter reaches or moves is refused before, by its step.
+    pub(crate) fn sens(&self, node: NodeId, p: [Sens; 3]) -> Result<Sens, EvalError> {
         match self {
             Self::Closed(closed) => Ok(closed.at(p)),
             Self::Profiled(profiled) => profiled.sens(p),
-            Self::Sheet(_) | Self::Thickened(_) | Self::Scrolled(_) | Self::Swept(_) => {
-                Ok(Sens { v: self.at(p.map(|e| e.v))?, d: 0.0 })
-            }
+            Self::Thickened(thickened) => thickened.sens(node, p),
+            Self::Scrolled(scrolled) => scrolled.sens(p, &curve::Search::DEFAULT),
+            Self::Swept(swept) => swept.sens(node, p, &curve::Search::DEFAULT),
+            Self::Sheet(_) => Ok(Sens { v: self.at(p.map(|e| e.v))?, d: 0.0 }),
         }
     }
 
@@ -450,9 +493,9 @@ pub(crate) fn shape_field_by<'g>(
             let lipschitz = graph.number(t.lipschitz())?;
             ShapeField::Thickened(Box::new(Thickened { surface, law, lipschitz }))
         }
-        Shape::Scroll(s) => ShapeField::Scrolled(Box::new(scroll::Scrolled::new(graph, s)?)),
+        Shape::Scroll(s) => ShapeField::Scrolled(Box::new(scroll::Scrolled::new(graph, s, by)?)),
         Shape::Sweep(s) => ShapeField::Swept(Box::new(sweep::Swept::new(graph, s)?)),
-        Shape::Loft(l) => ShapeField::Swept(Box::new(sweep::Swept::loft(graph, l)?)),
+        Shape::Loft(l) => ShapeField::Swept(Box::new(sweep::Swept::loft_by(graph, l, by)?)),
         Shape::Revolution(r) => match r.profile() {
             Profile::Polygon(polygon) => ShapeField::Closed(Closed::Revolution { polygon }),
             Profile::Curve(c) => ShapeField::Profiled(Profiled::new(graph, *c, None, [0.0; 2])?),

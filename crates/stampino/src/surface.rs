@@ -11,6 +11,8 @@ use stampino_param::{Graph, Kind, Node, NodeId};
 use crate::curve::{Search, Side, minimum_by_slope};
 use crate::error::EvalError;
 use crate::path::Path;
+use crate::scalar::{Scalar, Sens};
+use crate::sens;
 use crate::vector::{self, blend, cross, dot, sub};
 
 /// The ruled surface between two paths.
@@ -124,6 +126,41 @@ impl<'a> Ruled<'a> {
         let (s, point, _) = foot(p, a, b);
         Ok(NearestOnSurface { s, t, point, distance: best.sqrt() })
     }
+
+    /// The paths' points at `t` carrying its tangent, naming `node` on refusal (ADR-0055).
+    pub(crate) fn ends_s(&self, node: NodeId, t: Sens) -> Result<[[Sens; 3]; 2], EvalError> {
+        let at = |path: &Path<'_>| {
+            let [a, b] = path.domain();
+            path.point_at(node, sens::c(a) + t * sens::c(b - a))
+        };
+        Ok([at(&self.from)?, at(&self.to)?])
+    }
+
+    /// `S_t` at `(s, t)` carrying their tangents, as [`Ruled::along`] (ADR-0055).
+    pub(crate) fn along_s(&self, node: NodeId, s: Sens, t: Sens) -> Result<[Sens; 3], EvalError> {
+        let side = if t.v >= 1.0 { Side::Before } else { Side::After };
+        let rate = |path: &Path<'_>| -> Result<[Sens; 3], EvalError> {
+            let [lo, hi] = path.domain();
+            let u = sens::c(lo) + t * sens::c(hi - lo);
+            Ok(path.tangent_at(node, u, side)?.map(|d| d * sens::c(hi - lo)))
+        };
+        let (da, db) = (rate(&self.from)?, rate(&self.to)?);
+        Ok(sens::blend3(sens::c(1.0) - s, da, s, db))
+    }
+}
+
+/// [`foot`] carrying tangents: the parameter and the point on the segment from `a` to `b`
+/// nearest `p` (ADR-0055).
+pub(crate) fn foot_s(p: [Sens; 3], a: [Sens; 3], b: [Sens; 3]) -> (Sens, [Sens; 3]) {
+    let d = sens::sub3(b, a);
+    let length = sens::dot3(d, d);
+    let along = sens::dot3(sens::sub3(p, a), d);
+    let s = if length.v > 0.0 {
+        (along / length).larger(sens::c(0.0)).smaller(sens::c(1.0))
+    } else {
+        sens::c(0.0)
+    };
+    (s, sens::blend3(sens::c(1.0), a, s, d))
 }
 
 /// The point of the segment from `a` to `b` nearest `p`: its parameter, the point, and its

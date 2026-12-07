@@ -32,6 +32,34 @@ pub(crate) fn at_fraction(law: &Law, t: f64) -> Result<f64, EvalError> {
     value(law, a + t * (b - a))
 }
 
+/// The value of `law` at the fraction `t` of its domain carrying its tangent, `tv` its
+/// value, as [`at_fraction`] (ADR-0055).
+///
+/// # Errors
+///
+/// Those of [`value`].
+pub(crate) fn at_fraction_at<T: Scalar>(law: &Law, t: T, tv: f64) -> Result<T, EvalError> {
+    let knots = law.knots();
+    let (a, b) = (knots.first().copied().unwrap_or(0.0), knots.last().copied().unwrap_or(1.0));
+    let u = T::from_f64(a) + t * T::from_f64(b - a);
+    value_at(law, u, a + tv * (b - a))
+}
+
+/// The value of `law` at parameter `t` carrying its tangent, `tv` its value (ADR-0055).
+///
+/// # Errors
+///
+/// Those of [`value`].
+pub(crate) fn value_at<T: Scalar>(law: &Law, t: T, tv: f64) -> Result<T, EvalError> {
+    let row = |at: usize| {
+        Some([law.weights().get(at)? * law.values().get(at)?, 0.0, *law.weights().get(at)?])
+    };
+    let spline =
+        Spline { degree: law.degree(), knots: law.knots(), count: law.values().len(), row };
+    let [v, _, w]: [T; 3] = crate::curve::de_boor_at(&spline, t, tv)?;
+    Ok(v / w)
+}
+
 /// The value of `law` at parameter `t`, clamped to its first and last knot.
 ///
 /// # Errors

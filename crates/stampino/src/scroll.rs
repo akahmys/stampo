@@ -12,13 +12,16 @@
 
 use core::f64::consts::{FRAC_PI_2, TAU};
 
-use stampino_param::{Curve, Graph, Law, Profile, Scroll};
+use stampino_param::{Curve, Graph, Law, Profile, Scroll, Tangents};
 
 use crate::Face;
+use crate::Scalar;
 use crate::curve::{self, Search};
 use crate::error::EvalError;
 use crate::law;
+use crate::scalar::Sens;
 use crate::sdf;
+use crate::sens;
 
 /// A scroll ready to evaluate: its profile, its laws and its numbers found.
 pub(crate) struct Scrolled<'g> {
@@ -30,6 +33,8 @@ pub(crate) struct Scrolled<'g> {
     range: f64,
     /// The declared Lipschitz constant.
     pub(crate) lipschitz: f64,
+    /// The tangents by a parameter of `from`, `to` and `centre_z` (ADR-0055).
+    tangents: [f64; 3],
 }
 
 /// Where a point lies against a scroll.
@@ -51,7 +56,11 @@ enum Shape<'g> {
 }
 
 impl<'g> Scrolled<'g> {
-    pub(crate) fn new(graph: &'g Graph, s: &'g Scroll) -> Result<Self, EvalError> {
+    pub(crate) fn new(
+        graph: &'g Graph,
+        s: &'g Scroll,
+        by: Option<&Tangents>,
+    ) -> Result<Self, EvalError> {
         let profile = match s.profile() {
             Profile::Polygon(polygon) => Shape::Polygon(polygon),
             Profile::Curve(c) => {
@@ -61,6 +70,7 @@ impl<'g> Scrolled<'g> {
         };
         let [from, to] = s.angles().map(|v| graph.number(v));
         let (from, to) = (from?, to?);
+        let tangent = |v| by.map_or(0.0, |t| t.of(v));
         Ok(Self {
             profile,
             centre_rho: law::of(graph, s.centre_rho())?,
@@ -69,7 +79,57 @@ impl<'g> Scrolled<'g> {
             from,
             range: to - from,
             lipschitz: graph.number(s.lipschitz())?,
+            tangents: [tangent(s.angles()[0]), tangent(s.angles()[1]), tangent(s.centre_z())],
         })
+    }
+
+    /// The field at `p`, a point carrying its tangent by a parameter, and its tangent
+    /// (ADR-0055): `place` taken in `Sens`, the start and end angles and the centre's z
+    /// carrying theirs, the laws at a fraction carrying its; the profile's distance by its
+    /// own formula for a polygon, by the curve's outward normal at its polished foot for a
+    /// curve (the envelope's derivative).
+    pub(crate) fn sens(&self, p: [Sens; 3], search: &Search) -> Result<Sens, EvalError> {
+        if p.iter().all(|e| e.d == 0.0) && self.tangents.iter().all(|d| *d == 0.0) {
+            return Ok(sens::c(self.field(sens::values3(p), search)?));
+        }
+        let [x, y, z] = p;
+        let [d_from, d_to, d_z] = self.tangents;
+        let from = sens::s(self.from, d_from);
+        let range = sens::s(self.range, d_to - d_from);
+        let rho = x.hypotenuse(y);
+        let raw = sens::atan2(y, x) - from;
+        let alpha = sens::s(raw.v.rem_euclid(TAU), raw.d);
+        let (tau, quarter) = (sens::c(TAU), sens::c(FRAC_PI_2));
+        let full = range >= tau;
+        let (t, plane_rho, excess) = if full || alpha <= range {
+            let near = alpha.smaller(range - alpha).smaller(quarter);
+            let excess =
+                if full { sens::c(f64::NEG_INFINITY) } else { -(rho * sens::sin_cos(near).0) };
+            (alpha / range, rho, excess)
+        } else {
+            let (past_end, before_start) = (alpha - range, tau - alpha);
+            let (t, beta) = if past_end <= before_start {
+                (sens::c(1.0), past_end)
+            } else {
+                (sens::c(0.0), before_start)
+            };
+            let beta = beta.smaller(quarter);
+            let (sin, cos) = sens::sin_cos(beta);
+            (t, rho * cos, rho * sin)
+        };
+        let c = law::at_fraction_at(self.centre_rho, t, t.v)?;
+        let scale = law::at_fraction_at(self.scale, t, t.v)?;
+        let local = [(plane_rho - c) / scale, (z - sens::s(self.centre_z, d_z)) / scale];
+        let d = match self.profile {
+            Shape::Polygon(polygon) => sdf::polygon(local, polygon),
+            Shape::Curve(curve, turn) => {
+                let q = local.map(|e| e.v);
+                let foot = curve::outward(curve, q, turn, search)?;
+                let ([nx, ny], _) = curve::polished_normal(curve, q, &foot)?;
+                sens::s(foot.distance, nx * local[0].d + ny * local[1].d)
+            }
+        };
+        Ok(sdf::extrude(scale * d, excess))
     }
 
     /// The field at `p`.

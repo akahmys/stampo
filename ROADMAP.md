@@ -9,19 +9,17 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: `m5_shell` split for its CPU (ADR-0040), the owner choosing it before M8's
-  first unit was pushed: a hollowed sphere's mass properties and void in
-  `m5_shell_sphere`, 43.3 s of CPU, the rest 34.8 s, 76.4 s together (`timed.py`, load
-  2.17 3.50 3.49 at the start, 2026-12-05); the mass checks `m5_offset` and `m5_shell`
-  each held put once in `tests/common`. Its time went to the sphere's nearest points on
-  its revolved NURBS half circle (`sample`, dev profile): Hermite data 32.6 s of the
-  sphere's 42.0 s, its thickness field 25.8 s.
+- **Done**: M8's second unit (ADR-0055): a search's foot carried by Q38b's polished
+  implicit tangent (scrolls' angles and centre z, lofts' sections' `at`, moved sweeps,
+  lofts, scrolls and thickenings), paths on a meridional map and flat feet refused by name
+  (`EvalError::NotDifferentiable`), and unreached map paths taking a zero tangent; 15
+  searched fixtures in `tests/sensitivity.rs` within 1e-9 of 3-step Richardson
+  extrapolation (at most 4.378e-10 off, reference error at most 1.751e-10), the moved
+  reference's foot refined by bisection without globals.
 - **Next**, in the owner's order (2026-11-30; item 4's place, 2026-12-04), each unit's
   plan approved first (PLANNING.md §7):
-  1. M8, shape sensitivities by dual numbers (§2): its second unit, a search's foot
-     carried by Q38b's polished implicit tangent (a scroll's angles and centre z, a loft's
-     sections' `at`, a moved numeric shape), with its reference's foot refined without
-     globals; the owner splitting the API in two units (2026-12-05).
+  1. M8's close: retrospective and refactoring (PLANNING.md §7), input boundary review
+     (TESTING.md T10), 900 s fuzz round (TESTING.md T6), and version 0.9.0 (TESTING.md V2).
   2. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
      acceptance (§2).
   3. M6, lattices (Q15, §2).
@@ -122,7 +120,7 @@ History is in git.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - Corrected by measurement: ADR-0040's "CPU, which the load does not stretch";
     `m5_shell` took 76.4 s quiet and 79.0 to 81.0 s in four gates (2026-12-05).
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
@@ -312,9 +310,10 @@ refused (the owner, 2026-12-05).
 - [x] Spike: ∂φ/∂p through a nearest point's search, a scroll's angles and centre z, a
       loft's sections' `at` and a field found numerically moved by p
       (`spikes/q38b-search`, Q38b, the owner splitting it from Q38, 2026-12-05)
-- [ ] ∂φ/∂p for a parameter p, in the public API (ARCHITECTURE.md §4.5, ADR-0015): at
+- [x] ∂φ/∂p for a parameter p, in the public API (ARCHITECTURE.md §4.5, ADR-0015): at
       points, a search's foot refused (first unit, 2026-12-05); a search's foot carried
-- [ ] **Accepted when** a sensitivity matches a finite difference of the SDF within a bound
+      (second unit, 2026-12-07)
+- [x] **Accepted when** a sensitivity matches a finite difference of the SDF within a bound
       measured first
 
 ### M5 — Measurements for making

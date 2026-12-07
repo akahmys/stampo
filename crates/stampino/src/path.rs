@@ -233,6 +233,44 @@ impl<'a> Path<'a> {
         Ok(Nearest { t, point: self.point(t)?, distance: best.sqrt() })
     }
 
+    /// The point at `t` carrying its tangent; a path on a meridional map is refused, naming
+    /// `node` (ADR-0055).
+    ///
+    /// # Errors
+    ///
+    /// [`EvalError::NotDifferentiable`] for a path on a map; those of [`Path::point`].
+    pub(crate) fn point_at(
+        &self,
+        node: NodeId,
+        t: crate::scalar::Sens,
+    ) -> Result<[crate::scalar::Sens; 3], EvalError> {
+        match &self.kind {
+            PathKind::OnMap { .. } => {
+                Err(EvalError::NotDifferentiable { node, kind: "path on a map" })
+            }
+            PathKind::Curve3d(curve) => curve::point_3d_at(curve, t, t.v),
+        }
+    }
+
+    /// The derivative by `t` at `t` carrying its tangent, one-sided (ADR-0055).
+    ///
+    /// # Errors
+    ///
+    /// As [`Path::point_at`].
+    pub(crate) fn tangent_at(
+        &self,
+        node: NodeId,
+        t: crate::scalar::Sens,
+        side: Side,
+    ) -> Result<[crate::scalar::Sens; 3], EvalError> {
+        match &self.kind {
+            PathKind::OnMap { .. } => {
+                Err(EvalError::NotDifferentiable { node, kind: "path on a map" })
+            }
+            PathKind::Curve3d(curve) => curve::tangent_3d_at(curve, t, t.v, side),
+        }
+    }
+
     /// The derivative by `t`, one-sided as [`curve::tangent`] is.
     ///
     /// # Errors
