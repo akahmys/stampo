@@ -9,17 +9,17 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M8's second unit (ADR-0055): a search's foot carried by Q38b's polished
-  implicit tangent (scrolls' angles and centre z, lofts' sections' `at`, moved sweeps,
-  lofts, scrolls and thickenings), paths on a meridional map and flat feet refused by name
-  (`EvalError::NotDifferentiable`), and unreached map paths taking a zero tangent; 15
-  searched fixtures in `tests/sensitivity.rs` within 1e-9 of 3-step Richardson
-  extrapolation (at most 4.378e-10 off, reference error at most 1.751e-10), the moved
-  reference's foot refined by bisection without globals.
+- **Done**: the retrospective before M8's close (2026-12-08, PLANNING.md §7), over three
+  units since `d4f64ce` (M8 units 1 and 2, `m5_shell` split). ADR-0040's CPU-load wording
+  had already been corrected in `d60bcd5`, confirmed by `acceptance_m9` and
+  `acceptance_m2_parts` under load. Run at `a348625`: `tests.py --version` passed (577
+  tests in 100 runs, most CPU `acceptance_m2_parts --ignored` 297.5 s of 300, most memory
+  0.99 GB); `boundary.py` passed its 22 cases. `brodo` checked (tags to v1.4.0, remote
+  `HEAD` `1a6e5f8`, crates.io 1.4.0). No code refactored after reading `v0.8.0..HEAD`.
 - **Next**, in the owner's order (2026-11-30; item 4's place, 2026-12-04), each unit's
   plan approved first (PLANNING.md §7):
-  1. M8's close: retrospective and refactoring (PLANNING.md §7), input boundary review
-     (TESTING.md T10), 900 s fuzz round (TESTING.md T6), and version 0.9.0 (TESTING.md V2).
+  1. M8's close: input boundary review (TESTING.md T10), 900 s fuzz round (TESTING.md T6),
+     and version 0.9.0 (TESTING.md V2).
   2. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
      acceptance (§2).
   3. M6, lattices (Q15, §2).
@@ -37,12 +37,14 @@ History is in git.
   and one that breaks a user in CHANGELOG.md, not as PLANNING.md §7 item 2's refactoring,
   weighing first that no handling is ad hoc and second what could run in parallel
   (2026-11-25). The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-12-05 at the retrospective, its tags, remote `HEAD` and
-  crates.io, unchanged since 2026-12-04): 1.4.0 from
+- **brodo** (checked 2026-12-08 at the retrospective, its tags, remote `HEAD` and
+  crates.io): 1.4.0 from
   crates.io (published 2026-11-18, the latest, none yanked), `brodo = "1"`, Cargo.lock
   holding it, raised from 1.2.0 at the owner's word (2026-11-18); its tag v1.4.0, commit
   `f0a9c44`, the crate's `src` the tag's `crates/brodo/src` (`diff -r`). The repository is
-  public. Its remote `HEAD`, `4b7bec1` (2026-12-04), is unreleased; of what it adds to the
+  public. Its remote `HEAD`, `1a6e5f8` (2026-12-05, two commits past `4b7bec1` touching
+  rules, docs, `colino` tests and benchmarks alone, nothing in `crates/brodo/src`), is
+  unreleased; of what it adds to the
   tag, a release would bring to stampino unadapted a node's child found by a table of
   counts, random access in less than half its time and an upper node 1 KiB larger (issue
   19), and `analysis::label` on rayon's threads, its labels and numbering unchanged by its
@@ -118,9 +120,7 @@ History is in git.
     changed (Q30, M9), Q29b needing a patched copy. `tests/ties.rs` holds neither `m3` nor
     `row`, whose step 0.3 is no dyadic rational, their references needing exact arithmetic.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - Corrected by measurement: ADR-0040's "CPU, which the load does not stretch";
-    `m5_shell` took 76.4 s quiet and 79.0 to 81.0 s in four gates (2026-12-05).
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
