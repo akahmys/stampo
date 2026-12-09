@@ -9,6 +9,7 @@
 //! - **The faces' meshes** hold every triangle once, each triangle's corners those of the
 //!   whole mesh, and write as STL of 84 + 50 bytes a triangle.
 //! - **The faces and names** are the same whatever the thread count.
+//! - **A point not finite** is refused by the faces at points, by its place.
 //! - **A node that is no shape** has no faces' names of its own in [`stampino::FaceNames`]:
 //!   a TPMS, a shell, a blend and a union reached from the root, where a shape has them.
 
@@ -65,6 +66,24 @@ fn a_cylinder_s_tie_goes_to_its_side() -> Result<(), BoxError> {
     let names = faces_at(&graph, root, &settings(false)?, &points)?;
     let wanted = ["side", "top", "side"].map(|f| Some(format!("cylinder{root}:{f}")));
     assert_eq!(names, wanted, "the faces at the tie and either side of it");
+    Ok(())
+}
+
+/// A point with a coordinate not finite names no face: it is refused by its place, before
+/// anything is evaluated (ADR-0055), where a finite point however far is answered.
+#[test]
+fn a_point_not_finite_is_refused() -> Result<(), BoxError> {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let root = graph.add(Node::Cylinder(stampino_param::Cylinder::new(5.0, 0.0, 10.0)))?;
+    for axis in 0..3 {
+        for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            let mut point = [5.5, 0.0, 10.4];
+            point[axis] = bad;
+            let found = faces_at(&graph, root, &settings(false)?, &[[1e308, 0.0, 0.0], point]);
+            let refused = matches!(found, Err(stampino::EvalError::PointNotFinite { index: 1 }));
+            assert!(refused, "faces at a point not finite, {point:?}: {found:?}");
+        }
+    }
     Ok(())
 }
 

@@ -119,6 +119,13 @@ pub enum EvalError {
     /// (ADR-0016, amended 2026-11-10).
     #[error("a field's value at a voxel is not finite")]
     NotFinite,
+    /// A point asked about has a coordinate that is not finite, found before anything is
+    /// evaluated (ADR-0055).
+    #[error("point {index} has a coordinate that is not finite")]
+    PointNotFinite {
+        /// The point, by its place among those asked about.
+        index: usize,
+    },
     /// A search did not narrow to its tolerance within its steps.
     #[error("not converged within {steps} steps")]
     NotConverged {

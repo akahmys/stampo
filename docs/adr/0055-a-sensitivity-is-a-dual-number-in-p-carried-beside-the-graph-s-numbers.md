@@ -84,7 +84,10 @@ was refused by name. At 10^6 points of the moved sweep in the dev profile, the f
   reaches by none of them takes its value with a tangent of zero.
 - **The first public form is at points**: the field and its derivative at given points of
   a graph's root, every step taken, as the pointwise field evaluates; a grid of
-  sensitivities is not offered yet.
+  sensitivities is not offered yet. A point with a coordinate not finite is refused by
+  its place before anything is evaluated, by `sensitivity` and by `faces_at`, the other
+  function answering at given points, both of which answered one, a moved sweep's value
+  0.0 at it and a cylinder's face named at it.
 - **M8's test sets the dual against Richardson's extrapolation** of central differences
   from three steps, δ, δ/2 and δ/4, one-sided at a tie, a field found numerically valued
   for it with its path's foot refined to convergence; its bound is measured by the
@@ -132,3 +135,6 @@ out. With the station's rule, every point from the station to 1e-4 off it lies w
 - A sweep's frame near a station by the rotation-minimizing frame's tangent (`sweep.rs`),
   the knotted sweep's fixture holding two points 2e-15 and 1e-14 off its station
   (2026-12-10).
+- `EvalError::PointNotFinite`, from `sensitivity` and `faces_at` alike (`lib.rs`,
+  `named.rs`), tested by NaN and both infinities on each axis in `tests/sensitivity.rs`
+  and `tests/named.rs` (2026-12-10).

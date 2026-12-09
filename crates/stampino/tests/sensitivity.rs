@@ -1,7 +1,7 @@
 //! M8's acceptance: a shape's sensitivity ∂φ/∂p to a parameter p, set against Richardson's
 //! extrapolation of differences of the field at p ± δ, δ/2 and δ/4, one-sided towards a
-//! larger p at a tie; and a part p reaches that it is not carried through, refused by name
-//! (ADR-0055, ARCHITECTURE.md §4.5).
+//! larger p at a tie; and a part p reaches that it is not carried through, refused by name,
+//! as a point with a coordinate not finite is by its place (ADR-0055, ARCHITECTURE.md §4.5).
 
 use std::cmp::Ordering;
 use std::error::Error;
@@ -771,6 +771,17 @@ fn a_part_the_parameter_reaches_and_is_not_carried_through_is_refused() -> Resul
         Err(EvalError::Graph(GraphError::NotAParameter { node, operand })) if node == c && operand == c
     );
     assert!(named, "no parameter: {found:?}");
+    let mut g = Graph::new(Unit::Millimetre);
+    let (root, parameter) = moved(&mut g, 0.13)?;
+    for axis in 0..3 {
+        for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            let mut point = [0.53, 0.29, 2.71];
+            point[axis] = bad;
+            let found = sensitivity(&g, root, &settings()?, parameter, &[[1e308, 0.0, 0.0], point]);
+            let named = matches!(found, Err(EvalError::PointNotFinite { index: 1 }));
+            assert!(named, "point not finite, {point:?}: {found:?}");
+        }
+    }
     Ok(())
 }
 

@@ -179,7 +179,9 @@ pub struct Sensitivity {
 ///
 /// Those of [`evaluate`]; [`GraphError::NotAParameter`], naming `parameter` as both, for a
 /// node that is no parameter; [`EvalError::NotDifferentiable`] where the parameter reaches
-/// or moves a part it is not carried through, naming the part.
+/// or moves a part it is not carried through, naming the part;
+/// [`EvalError::PointNotFinite`] for the first point with a coordinate not finite, before
+/// anything is evaluated.
 pub fn sensitivity(
     graph: &Graph,
     root: NodeId,
@@ -187,6 +189,7 @@ pub fn sensitivity(
     parameter: NodeId,
     points: &[[f64; 3]],
 ) -> Result<Vec<Sensitivity>, EvalError> {
+    finite_points(points)?;
     let tangents = Arc::new(graph.tangents(parameter)?);
     let mut sheets = Sheets::new();
     layers(graph, root, settings, false, Some(&mut sheets))?;
@@ -195,6 +198,15 @@ pub fn sensitivity(
         .iter()
         .map(|p| Ok(Sensitivity { value: field.plain(*p)?, derivative: field.sensitivity(*p)? }))
         .collect()
+}
+
+/// Refuses the first of `points` with a coordinate that is not finite, whose field no step
+/// answers (ADR-0055).
+pub(crate) fn finite_points(points: &[[f64; 3]]) -> Result<(), EvalError> {
+    match points.iter().position(|p| !p.iter().all(|c| c.is_finite())) {
+        Some(index) => Err(EvalError::PointNotFinite { index }),
+        None => Ok(()),
+    }
 }
 
 /// The metadata of the SDF of `root`: the settings', with the graph's hash and format.

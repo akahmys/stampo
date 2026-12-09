@@ -12,6 +12,11 @@ new variant, `NotDifferentiable`, which `sensitivity` returns for a part the par
 reaches and is not carried through: a `match` on `EvalError` without a wildcard arm must
 handle it.
 
+`stampino::sensitivity` and `stampino::faces_at` refuse a point with a coordinate that is
+not finite, which they answered before, with `EvalError::PointNotFinite`, a new variant
+naming the point by its place: a `match` on `EvalError` without a wildcard arm must handle
+it.
+
 ## 0.8.0 (2026-12-04)
 
 A chamfer is new (ADR-0054): `Node::Chamfer` and `Joined::Chamfer`, with `Chamfer` in

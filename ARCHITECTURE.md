@@ -355,7 +355,9 @@ part p reaches or moves that it is not carried through is refused by
 `EvalError::NotDifferentiable`, naming the node: a part valued from a mesh, a blend's or a
 chamfer's redistanced operand, a path on a meridional map, or a foot whose condition's
 derivative by its parameter is zero. One p reaches by none of them takes its value with a
-tangent of zero.
+tangent of zero. A point with a coordinate not finite is refused by
+`EvalError::PointNotFinite`, naming its place, before anything is evaluated, by
+`sensitivity` and `faces_at` alike.
 
 ### 4.6 Scripts
 
