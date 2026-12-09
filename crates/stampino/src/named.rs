@@ -20,7 +20,7 @@ use crate::instance::{Place, Placements};
 use crate::reach::Walk;
 use crate::settings::Settings;
 use crate::transform::Affine;
-use crate::{Sdf, Sheets, finite_points, hermite, layers, meta, point};
+use crate::{Sdf, Sheets, finite_points, hermite, kept_meshes, layers, meta, point};
 
 /// The name of face `face` of the shape `node` of `kind`, the instance at `path` from the
 /// root: the one place a face's name is made.
@@ -36,8 +36,9 @@ pub(crate) fn face_name(path: &str, kind: &str, node: NodeId, face: &str) -> Str
 ///
 /// # Errors
 ///
-/// Those of [`crate::evaluate`], which it runs to keep each TPMS's sheet and each shell's
-/// surface; [`EvalError::PointNotFinite`] for the first point with a coordinate not
+/// Those of [`crate::evaluate`] in walking the instances and making the shapes' fields, and
+/// in evaluating the grid where a part valued from a mesh is reached, to keep each TPMS's
+/// sheet and each shell's surface; [`EvalError::PointNotFinite`] for the first point with a coordinate not
 /// finite, before anything is evaluated.
 pub fn faces_at(
     graph: &Graph,
@@ -46,8 +47,7 @@ pub fn faces_at(
     points: &[[f64; 3]],
 ) -> Result<Vec<Option<String>>, EvalError> {
     finite_points(points)?;
-    let mut sheets = Sheets::new();
-    layers(graph, root, settings, false, Some(&mut sheets))?;
+    let sheets = kept_meshes(graph, root, settings)?;
     let field = point::Pointwise::new(graph, root, settings, sheets)?;
     let mut walk = Walk::default();
     let name = |p: &[f64; 3]| -> Result<Option<String>, EvalError> {

@@ -9,16 +9,17 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: points not finite refused (ADR-0055), M8's input boundary review's second
-  finding: `sensitivity` and `faces_at`, which answered a NaN or an infinite point, a
-  value and a derivative of NaN or a face's name, refuse the first such point with
-  `EvalError::PointNotFinite`, before anything is evaluated; a finite point is answered as
-  before (2026-12-10); 2 of 2 breaks failed as expected.
+- **Done**: the grid evaluated only where a mesh is kept (ADR-0055), M8's input boundary
+  review's third finding: `sensitivity` and `faces_at` evaluate the root's grid only where
+  a part valued from a mesh is reached, the budgets checked first. `d3`, one point of
+  10 000 cylinders, from 3.85 s and 2.23 GB to 0.24 s and 0.03 GB, `d4` from 2.35 s to
+  0.13 s (2026-12-10); a TPMS's sheet tested by the faces at points; 2 of 2 breaks failed
+  as expected.
 - **Next**, in the owner's order (2026-11-30; item 4's place, 2026-12-04; M8's close, the
   owner, 2026-12-09), each unit's plan approved first (PLANNING.md §7):
-  1. M8's close, in three units: `sensitivity` evaluating the root's grid only where a part valued
-     from a mesh needs it (3.85 s and 2.23 GB for one point of 10 000 cylinders); a
-     retrospective (§7, its count of units then 5); then version 0.9.0 (TESTING.md V2),
+  1. M8's close: `boundary.py`'s `d3` and `d4` figures lowered to those (ADR-0043, the
+     owner, 2026-12-10), a commit of its own; a retrospective (§7); then version 0.9.0
+     (TESTING.md V2),
      its version stage running the 900 s fuzz round (TESTING.md T6).
   2. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
      acceptance (§2).
@@ -124,7 +125,7 @@ History is in git.
     hollowed sphere's Hermite data 32.6 s of its 42.0 s, its thickness field 25.8 s
     (2026-12-05).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 

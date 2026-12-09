@@ -217,6 +217,7 @@ test named a_cylinder_s_tie_goes_to_its_side
 test named a_node_that_is_no_shape_names_no_faces
 test named a_path_past_the_most_bytes_is_refused
 test named a_point_not_finite_is_refused
+test named a_tpms_s_sheet_names_its_faces_at_points
 test named serial_and_parallel_named_meshes_are_the_same
 test named the_faces_are_hermite_data_s_groups
 test named the_faces_partition_the_mesh_and_write_as_stl

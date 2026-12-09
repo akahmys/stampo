@@ -357,7 +357,8 @@ chamfer's redistanced operand, a path on a meridional map, or a foot whose condi
 derivative by its parameter is zero. One p reaches by none of them takes its value with a
 tangent of zero. A point with a coordinate not finite is refused by
 `EvalError::PointNotFinite`, naming its place, before anything is evaluated, by
-`sensitivity` and `faces_at` alike.
+`sensitivity` and `faces_at` alike. Both evaluate the root's grid only where a part valued
+from a mesh is reached, to keep its mesh; the pointwise field never reads the grid.
 
 ### 4.6 Scripts
 

@@ -10,6 +10,7 @@
 //!   whole mesh, and write as STL of 84 + 50 bytes a triangle.
 //! - **The faces and names** are the same whatever the thread count.
 //! - **A point not finite** is refused by the faces at points, by its place.
+//! - **A TPMS's sheet** names the faces at points across it.
 //! - **A node that is no shape** has no faces' names of its own in [`stampino::FaceNames`]:
 //!   a TPMS, a shell, a blend and a union reached from the root, where a shape has them.
 
@@ -66,6 +67,22 @@ fn a_cylinder_s_tie_goes_to_its_side() -> Result<(), BoxError> {
     let names = faces_at(&graph, root, &settings(false)?, &points)?;
     let wanted = ["side", "top", "side"].map(|f| Some(format!("cylinder{root}:{f}")));
     assert_eq!(names, wanted, "the faces at the tie and either side of it");
+    Ok(())
+}
+
+/// A gyroid's sheet in a cube of 10 names the faces at points across it, kept for them
+/// though the grid is evaluated only where a mesh is needed (ADR-0055): 18 of these 20
+/// points named the sheet when measured (2026-12-10), none where it was not kept.
+#[test]
+fn a_tpms_s_sheet_names_its_faces_at_points() -> Result<(), BoxError> {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let body = cuboid(&mut graph, [10.0, 10.0, 10.0])?;
+    let root = graph.add(Node::Tpms(Tpms::new(TpmsKind::Gyroid, body, 10.0, 1.0)))?;
+    let points: Vec<[f64; 3]> = (0..20).map(|k| [0.0, 0.5 * f64::from(k) - 4.75, 0.0]).collect();
+    let names = faces_at(&graph, root, &settings(false)?, &points)?;
+    let sheet = format!("tpms{root}:");
+    let named = names.iter().flatten().filter(|n| n.starts_with(&sheet)).count();
+    assert!(named >= 10, "the sheet names {named} of 20 points: {names:?}");
     Ok(())
 }
 

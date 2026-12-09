@@ -172,12 +172,15 @@ pub struct Sensitivity {
 /// The field of `root` at each of `points`, and its sensitivity ∂φ/∂p to the parameter
 /// node `parameter` (ADR-0055): the field as the pointwise field evaluates it, every step
 /// taken, the meshes its shells, offsets, TPMS sheets and redistanced blend operands are
-/// valued from made as [`evaluate`] makes them, under `settings`; the derivative carried
-/// beside each number by a dual number, a formula's by its expression differentiated.
+/// valued from made as [`evaluate`] makes them, under `settings`, the grid evaluated only
+/// where such a part is reached; the derivative carried beside each number by a dual
+/// number, a formula's by its expression differentiated.
 ///
 /// # Errors
 ///
-/// Those of [`evaluate`]; [`GraphError::NotAParameter`], naming `parameter` as both, for a
+/// Those of [`evaluate`] in walking the instances and making the shapes' fields, and in
+/// evaluating the grid where a part valued from a mesh is reached;
+/// [`GraphError::NotAParameter`], naming `parameter` as both, for a
 /// node that is no parameter; [`EvalError::NotDifferentiable`] where the parameter reaches
 /// or moves a part it is not carried through, naming the part;
 /// [`EvalError::PointNotFinite`] for the first point with a coordinate not finite, before
@@ -191,8 +194,7 @@ pub fn sensitivity(
 ) -> Result<Vec<Sensitivity>, EvalError> {
     finite_points(points)?;
     let tangents = Arc::new(graph.tangents(parameter)?);
-    let mut sheets = Sheets::new();
-    layers(graph, root, settings, false, Some(&mut sheets))?;
+    let sheets = kept_meshes(graph, root, settings)?;
     let field = point::Pointwise::by(graph, root, settings, sheets, tangents)?;
     points
         .iter()
@@ -303,6 +305,29 @@ fn joined_layers(
         made.grids.insert((id, place), grid);
     }
     Ok((made.handed((root, Place::ROOT))?, table, placements))
+}
+
+/// The meshes the pointwise field of `root` is valued from: a TPMS's sheet, a shell's, an
+/// offset's, an opening's or a closing's surface, a blend's or a chamfer's redistanced
+/// operand. The budgets are checked first, as evaluation checks them; the grid, which the
+/// pointwise field never reads, is evaluated only where an instance needs a mesh kept
+/// (ADR-0055): a pattern of 10 000 cylinders took 3.85 s and 2.23 GB for one point with it,
+/// 0.23 s and 0.03 GB without (`boundary.py d3 10000`, 2026-12-10).
+pub(crate) fn kept_meshes(
+    graph: &Graph,
+    root: NodeId,
+    settings: &Settings,
+) -> Result<Sheets, EvalError> {
+    let wide = band::widened(graph, root, settings)?;
+    let (uses, _) = walked(graph, (root, Place::ROOT), &wide)?;
+    let order: Vec<Instance> = uses.keys().copied().collect();
+    let meshed =
+        order.iter().any(|(id, _)| matches!(graph.get(*id).map(Node::role), Ok(Role::Meshed(_))));
+    let mut sheets = Sheets::new();
+    if meshed || needs_kept_sheets(graph, &order) {
+        layers(graph, root, settings, false, Some(&mut sheets))?;
+    }
+    Ok(sheets)
 }
 
 /// Whether any instance in `order` needs `Sheets` populated during evaluation.

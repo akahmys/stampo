@@ -87,7 +87,12 @@ was refused by name. At 10^6 points of the moved sweep in the dev profile, the f
   sensitivities is not offered yet. A point with a coordinate not finite is refused by
   its place before anything is evaluated, by `sensitivity` and by `faces_at`, the other
   function answering at given points, both of which answered one, a moved sweep's value
-  0.0 at it and a cylinder's face named at it.
+  0.0 at it and a cylinder's face named at it. Both evaluate the root's grid, which the
+  pointwise field never reads, only where a part valued from a mesh is reached, to keep
+  its mesh, the budgets checked first as evaluation checks them: one point of 10 000
+  cylinders took 3.85 s and 2.23 GB with the whole grid, 0.24 s and 0.03 GB without, and
+  a crossing profile, a shape past brodo's coordinates and one past the budget were
+  refused alike either way (M8's review's third finding, 2026-12-10).
 - **M8's test sets the dual against Richardson's extrapolation** of central differences
   from three steps, δ, δ/2 and δ/4, one-sided at a tie, a field found numerically valued
   for it with its path's foot refined to convergence; its bound is measured by the
@@ -138,3 +143,5 @@ out. With the station's rule, every point from the station to 1e-4 off it lies w
 - `EvalError::PointNotFinite`, from `sensitivity` and `faces_at` alike (`lib.rs`,
   `named.rs`), tested by NaN and both infinities on each axis in `tests/sensitivity.rs`
   and `tests/named.rs` (2026-12-10).
+- The grid evaluated only where a mesh is kept (`kept_meshes`, `lib.rs`), a TPMS's sheet
+  naming the faces at points in `tests/named.rs` (2026-12-10).
