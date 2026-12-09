@@ -1397,7 +1397,13 @@ const SEARCHED_FIXTURES: &[SearchedFixture] = &[
         points: || {
             let c = knotted();
             let m = |[x, y, z]: V| [1.13 * x, 1.13 * y, 1.13 * z];
-            Ok(vec![m(off(&c, 0.5, 0.47)?), m(off(&c, 0.27, -0.61)?), m(off(&c, 0.73, 0.97)?)])
+            Ok(vec![
+                m(off(&c, 0.5, 0.47)?),
+                m(off(&c, 0.27, -0.61)?),
+                m(off(&c, 0.73, 0.97)?),
+                m(off(&c, 0.5 - 2e-15, 0.47)?),
+                m(off(&c, 0.5 + 1e-14, 0.47)?),
+            ])
         },
         kind: Kind::Smooth,
         ref_mode: RefMode::MovedSwept(|p| p, |[x, y, z], p| [x / p, y / p, z / p]),

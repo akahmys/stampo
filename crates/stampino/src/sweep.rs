@@ -845,13 +845,27 @@ fn reflect_s(r: [Sens; 3], n: [Sens; 3]) -> [Sens; 3] {
     }
 }
 
+/// How near a station, in its spacing, a parameter takes the normal carried from it with
+/// the rotation-minimizing frame's tangent: nearer, the reflections' tangent loses its
+/// figures to rounding, its step all but zero (ADR-0055).
+const STATION_NEAR: f64 = 1e-6;
+
 /// [`carry`] to a point and tangent carrying theirs, from a fixed station (ADR-0055).
-fn carry_s(from: &Frame, to: [Sens; 3], t: [Sens; 3]) -> [Sens; 3] {
+/// `near` the station, the normal's value is the reflections' still, and its tangent the
+/// rotation-minimizing frame's, −(r·ṫ)·t, ṫ the unit tangent's own: the reflections' own in
+/// the limit of a step of zero. It does not turn the normal about the tangent, which is what
+/// the value holds; along the tangent it moves no foot, which lies in the profile's plane.
+fn carry_s(from: &Frame, to: [Sens; 3], t: [Sens; 3], near: bool) -> [Sens; 3] {
     let step = sens::sub3(to, sens::lift3(from.point));
     let (r, tangent) =
         (reflect_s(sens::lift3(from.u), step), reflect_s(sens::lift3(from.tangent), step));
     let r = reflect_s(r, sens::sub3(t, tangent));
-    sens::unit3(sens::blend3(sens::c(1.0), r, -sens::dot3(r, t), t))
+    let r = sens::unit3(sens::blend3(sens::c(1.0), r, -sens::dot3(r, t), t));
+    if !near {
+        return r;
+    }
+    let along = -(r[0].v * t[0].d + r[1].v * t[1].d + r[2].v * t[2].d);
+    [0, 1, 2].map(|i| sens::s(r[i].v, along * t[i].v))
 }
 
 /// [`frame_at`] at `u` carrying its tangent, the stations fixed (ADR-0055).
@@ -872,7 +886,8 @@ fn frame_at_s(
     } else {
         sens::c(0.0)
     };
-    let (ra, rb) = (carry_s(a, point, t), carry_s(b, point, t));
+    let near = |at: f64| (u.v - at).abs() <= STATION_NEAR * (ub - ua);
+    let (ra, rb) = (carry_s(a, point, t, near(*ua)), carry_s(b, point, t, near(*ub)));
     let mean = sens::blend3(sens::c(1.0) - alpha, ra, alpha, rb);
     let r = sens::unit3(sens::blend3(sens::c(1.0), mean, -sens::dot3(mean, t), t));
     Ok(FrameS { point, tangent: t, u: r, v: sens::cross3(t, r) })

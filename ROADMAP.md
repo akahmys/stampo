@@ -9,16 +9,16 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M8's input boundary reviewed (TESTING.md T10, ADR-0043): `xtask boundary`
-  gains `sensitivity`'s cases, `d1` to `d4`, each graph within the reader's 16 MiB, held
-  by `boundary.py` to their first run's figures, at most 3.85 s and 2.23 GB (`d3`,
-  2026-12-08). Three findings, each a unit of its own below.
+- **Done**: a sweep's derivative near a station of its frame (ADR-0055), M8's input
+  boundary review's first finding: within 1e-6 of the stations' spacing, the normal's
+  tangent is the rotation-minimizing frame's, −(r·ṫ)·t. The knotted sweep's fixture gains
+  two points 2e-15 and 1e-14 off its station, 5.373e-5 and 3.206e-7 off before, 1.411e-11
+  and 1.654e-11 after (2026-12-10); 2 of 2 breaks failed as expected; the f64 path is
+  untouched.
 - **Next**, in the owner's order (2026-11-30; item 4's place, 2026-12-04; M8's close, the
   owner, 2026-12-09), each unit's plan approved first (PLANNING.md §7):
-  1. M8's close, in five units: a sweep's derivative near a station of its frame,
-     5.373e-5 off the reference 2e-15 from a knot where the bound is 1e-9, fixed; points
-     not finite refused by `sensitivity` (a moved sweep's value 0.0 at a NaN or an
-     infinite point); `sensitivity` evaluating the root's grid only where a part valued
+  1. M8's close, in four units: points not finite refused by `sensitivity` (a moved
+     sweep's value 0.0 at a NaN or an infinite point); `sensitivity` evaluating the root's grid only where a part valued
      from a mesh needs it (3.85 s and 2.23 GB for one point of 10 000 cylinders); a
      retrospective (§7, its count of units then 5); then version 0.9.0 (TESTING.md V2),
      its version stage running the 900 s fuzz round (TESTING.md T6).
@@ -126,7 +126,7 @@ History is in git.
     hollowed sphere's Hermite data 32.6 s of its 42.0 s, its thickness field 25.8 s
     (2026-12-05).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 

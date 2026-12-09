@@ -1,7 +1,7 @@
 # ADR-0055: A sensitivity is a dual number in p carried beside the graph's numbers, one-sided at a tie
 
 - **Status**: Accepted
-- **Date**: 2026-12-05, rewritten 2026-12-05 (Q38b)
+- **Date**: 2026-12-05, rewritten 2026-12-10
 
 ## Context
 
@@ -72,6 +72,10 @@ was refused by name. At 10^6 points of the moved sweep in the dev profile, the f
   distance takes the outward normal at its polished foot, n·q̇, less the curve's own
   motion there where a loft's sections move it. A foot at an end where the search stops
   carries no tangent. The field's own value, by its f64 path, is not changed.
+- **Near a sweep's station**, within 1e-6 of the stations' spacing, the normal carried
+  from it keeps the reflections' value and takes the rotation-minimizing frame's tangent,
+  −(r·ṫ)·t: the reflections' step is all but zero there and their tangent lost to
+  rounding, turning the normal about the tangent where it should not turn.
 - **What p cannot be carried through is refused**, never answered as zero:
   `EvalError::NotDifferentiable`, naming the node and its kind, where p reaches a shell's
   wall, an offset's, an opening's or a closing's surface, a TPMS's sheet, a blend's or a
@@ -101,8 +105,16 @@ a dual parameter goes through the map's own search for the meridian's parameter,
 Q38b did not carry. The polish cost nothing measurable in Q38b's fixture, and the derivative
 about a fifth of the field's time. Not measured by Q38b: a loft's section's `at` at a tie,
 the foot's fraction found only within the search's tolerance; a closed path; a foot at a
-frame's station or a curve profile's corner, where the polish keeps the foot's own
-pseudo-normal; a foot whose g_u is zero; the release profile.
+curve profile's corner, where the polish keeps the foot's own pseudo-normal; a foot whose
+g_u is zero; the release profile.
+
+A foot near a sweep's station was measured by M8's input boundary review (ADR-0043): the
+reflections' tangent lay 5.373e-5 off the reference 2e-15 from a knot that is a station,
+3.206e-7 at 1e-14 and 1.921e-8 at 1e-13, and within the reference's own error from 1e-11
+out. With the station's rule, every point from the station to 1e-4 off it lies within
+3.0e-11, but 2.211e-10 at 1e-6, its reference's error 2.523e-10; the rule's reach there is
+1.5625e-8, and from 1e-10 out to it the two tangents' derivatives differ by at most 2e-14
+(2026-12-10).
 
 ## Done so far
 
@@ -117,3 +129,6 @@ pseudo-normal; a foot whose g_u is zero; the release profile.
   on a meridional map and flat feet refused by name; 15 searched fixtures in
   `tests/sensitivity.rs` within 1e-9 of 3-step Richardson extrapolation (at most 4.378e-10
   off, reference error at most 1.751e-10), refined without globals (2026-12-07).
+- A sweep's frame near a station by the rotation-minimizing frame's tangent (`sweep.rs`),
+  the knotted sweep's fixture holding two points 2e-15 and 1e-14 off its station
+  (2026-12-10).
