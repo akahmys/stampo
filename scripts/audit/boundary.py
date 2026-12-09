@@ -34,8 +34,9 @@ import timed
 
 MOST_SECONDS = 60
 MOST_BYTES = 4 * 10**9
-# The cases run at a version, sizes from M4's, M4a's, M4b's and M9's reviews (ADR-0024,
-# ADR-0043); `w1` at 256 points, M9's review's size, since its search is narrowed (ADR-0050).
+# The cases run at a version, sizes from M4's, M4a's, M4b's, M9's and M8's reviews (ADR-0024,
+# ADR-0043); `w1` at 256 points, M9's review's size, since its search is narrowed (ADR-0050);
+# `d2` at 3770, the most the reader's 16 MiB holds.
 SUITE = [
     ("b1", "5"), ("b2", "1000"), ("b2", "1000", "h"), ("b3", "30"),
     ("s1", "2"), ("s1", "2", "h"), ("s2", "16"), ("s2", "16", "h"), ("s3", "10000"),
@@ -43,11 +44,13 @@ SUITE = [
     ("n1", "100000"), ("n2", "1000"), ("n3", "10000"),
     ("c1", "500"), ("c2", "8"), ("c2", "1000"),
     ("w1", "256"), ("w2", "100000"), ("l1", "100000"), ("l2", "100000"),
+    ("d1", "99990"), ("d2", "3770"), ("d3", "10000"), ("d4", "256"),
 ]
 # Each case's accepted time in seconds, or None for a stop the review accepted, and its
 # memory in GB: M9's review's run (2026-12-02, ADR-0043), but `s3`'s, raised for a shell's
 # Hermite-QEF surface (0803b60, 2026-12-04), `s2`'s, its time accepted (2026-12-03), and
-# `w1`'s, at 256 since its search was narrowed (2026-12-04).
+# `w1`'s, at 256 since its search was narrowed (2026-12-04); the `d` cases M8's review's run
+# (2026-12-08).
 FIGURES = {
     "b1 5": (0.46, 0.02), "b2 1000": (0.15, 0.02), "b2 1000 h": (0.14, 0.02),
     "b3 30": (0.14, 0.02), "s1 2": (0.73, 0.05), "s1 2 h": (2.63, 0.06),
@@ -57,6 +60,8 @@ FIGURES = {
     "c1 500": (0.16, 0.02), "c2 8": (0.14, 0.02), "c2 1000": (0.14, 0.02),
     "w1 256": (2.13, 0.01), "w2 100000": (2.35, 0.02), "l1 100000": (0.34, 0.10),
     "l2 100000": (3.76, 0.11),
+    "d1 99990": (0.23, 0.10), "d2 3770": (1.93, 0.25), "d3 10000": (3.85, 2.23),
+    "d4 256": (2.35, 0.02),
 }
 SLACK_SECONDS = 1.0
 SLACK_BYTES = 0.1

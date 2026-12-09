@@ -1,18 +1,20 @@
 //! The input boundary's probe cases (TESTING.md T10, ADR-0024): graphs a reader could
 //! return whose work grows with a size, M4's review's, the curves and laws through points
-//! of M4a's, the faces' names of M4b's, and M9's chamfers, sweeps and lofts.
+//! of M4a's, the faces' names of M4b's, M9's chamfers, sweeps and lofts, and M8's
+//! sensitivities.
 
 use std::f64::consts::PI;
 
-use stampino::{FaceNames, Settings, Unit, evaluate, faces_at, named_mesh};
+use stampino::{FaceNames, Settings, Unit, evaluate, faces_at, named_mesh, sensitivity};
 use stampino_param::primitives::cuboid;
 use stampino_param::{
-    Blend, BlendOperation, Chamfer, Curve, Curve3d, Graph, Law, LinearPattern, Loft, Node, NodeId,
-    Profile, Representation, Section, Shell, Sweep, Transform, Union,
+    Blend, BlendOperation, Chamfer, Curve, Curve3d, Cylinder, Formula, Graph, Law, LinearPattern,
+    Loft, Node, NodeId, Parameter, Profile, ReadLimits, Representation, Section, Shell, Sweep,
+    Transform, Union, Value, canonical,
 };
 
 /// The cases, each with what it builds from `size`.
-pub const CASES: [(&str, &str); 18] = [
+pub const CASES: [(&str, &str); 22] = [
     ("b1", "two cubes of 10 blended by radius SIZE"),
     ("b2", "a chain of SIZE blends, each joining a cube moved along x"),
     ("b3", "SIZE blends, each of the one before with itself"),
@@ -31,6 +33,10 @@ pub const CASES: [(&str, &str); 18] = [
     ("w2", "a SIZE-gon of radius 1 swept along a bend of 4 points, at h = 0.25"),
     ("l1", "a loft of SIZE squares of 1 along a bend of 4 points, at h = 0.25"),
     ("l2", "a loft of two SIZE-gons of radius 1 along a bend of 4 points, at h = 0.25"),
+    ("d1", "∂φ/∂p at a point of a cylinder whose radius is a chain of SIZE formulas from p"),
+    ("d2", "∂φ/∂p at a point of a cylinder, a chain of SIZE formulas each of 512 operands"),
+    ("d3", "∂φ/∂p at a point of a pattern of SIZE cylinders whose step is p"),
+    ("d4", "∂φ/∂p at 100 points of w1's sweep along a helix of SIZE points, moved by p"),
 ];
 
 /// Runs `CASE SIZE [h]`: the line to print, or what was wrong with the arguments.
@@ -53,6 +59,7 @@ pub fn run(args: &[String]) -> Result<String, String> {
         "r1" => return representation(size).map_err(|e| e.to_string()),
         "n1" => return face_names(size).map_err(|e| e.to_string()),
         "n2" | "n3" => return row_named(case == "n2", size).map_err(|e| e.to_string()),
+        "d1" | "d2" | "d3" | "d4" => return derivative(case, size).map_err(|e| e.to_string()),
         _ => {}
     }
     let mut graph = Graph::new(Unit::Millimetre);
@@ -242,6 +249,78 @@ fn row_named(mesh: bool, size: u32) -> Result<String, Box<dyn std::error::Error>
         match faces_at(&g, row, &settings, &[[1.0, 0.0, 0.0]]) {
             Ok(found) => format!("RESULT ok {found:?}"),
             Err(error) => format!("RESULT refused: {error}"),
+        }
+    })
+}
+
+/// A sensitivity's case, `d1` to `d4`: ∂φ/∂p at its points, at h = 0.25, of a graph the
+/// reader's byte limit holds, its canonical bytes printed.
+fn derivative(case: &str, size: u32) -> Result<String, Box<dyn std::error::Error>> {
+    let mut g = Graph::new(Unit::Millimetre);
+    let (root, p) = parametrised(&mut g, case, size)?;
+    let points: Vec<[f64; 3]> = if case == "d4" {
+        let along = |k: u32| f64::from(k) / 99.0;
+        let at = |t: f64, k| [5.2 * t.cos(), 5.2 * t.sin(), 10.0 * along(k)];
+        (0..100).map(|k| at(6.0 * PI * along(k), k)).collect()
+    } else {
+        vec![[0.5, 0.5, 0.5]]
+    };
+    let bytes = canonical(&g, root)?.len();
+    if bytes > ReadLimits::DEFAULT.bytes {
+        return Ok(format!("RESULT refused: {bytes} bytes, past the reader's limit"));
+    }
+    let settings = Settings::new(0.25, Settings::DEFAULT_BAND)?;
+    Ok(match sensitivity(&g, root, &settings, p, &points) {
+        Ok(found) => format!("RESULT ok {} points, {bytes} bytes", found.len()),
+        Err(error) => format!("RESULT refused: {error}"),
+    })
+}
+
+/// A sensitivity's case's graph in `g`: its root and its parameter.
+fn parametrised(
+    g: &mut Graph,
+    case: &str,
+    size: u32,
+) -> Result<(NodeId, NodeId), Box<dyn std::error::Error>> {
+    Ok(match case {
+        "d1" => {
+            let p = g.add(Node::Parameter(Parameter::new("x", 1.0)))?;
+            let mut x = p;
+            for _ in 0..size {
+                x = g.add(Node::Formula(Formula::new("x", "x + 0.000001", vec![x])?))?;
+            }
+            (g.add(Node::Cylinder(Cylinder::new(x, 0.0, 2.0)))?, p)
+        }
+        "d2" => {
+            // Each formula sums 511 parameters and the formula before it, all named `f`.
+            let mut names: Vec<String> = (0..511).map(|k| format!("a{k}")).collect();
+            let mut operands = Vec::new();
+            for name in &names {
+                operands.push(g.add(Node::Parameter(Parameter::new(name, 1e-6)))?);
+            }
+            let p = operands[0];
+            let mut x = g.add(Node::Parameter(Parameter::new("f", 1.0)))?;
+            names.push("f".to_owned());
+            let text = names.join("+");
+            for _ in 0..size {
+                let mut these = operands.clone();
+                these.push(x);
+                x = g.add(Node::Formula(Formula::new("f", &text, these)?))?;
+            }
+            (g.add(Node::Cylinder(Cylinder::new(x, 0.0, 2.0)))?, p)
+        }
+        "d3" => {
+            let p = g.add(Node::Parameter(Parameter::new("p", 3.0)))?;
+            let c = g.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0)))?;
+            let step = [Value::from(p), Value::from(0.0), Value::from(0.0)];
+            let wide = f64::from(size);
+            (g.add(Node::LinearPattern(LinearPattern::new(c, step, wide)))?, p)
+        }
+        _ => {
+            let p = g.add(Node::Parameter(Parameter::new("p", 0.0)))?;
+            let s = swept(g, "w1", size)?;
+            let at = [Value::from(p), Value::from(0.0), Value::from(0.0)];
+            (g.add(Node::Transform(Transform::new(s).moved(at)))?, p)
         }
     })
 }

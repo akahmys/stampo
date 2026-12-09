@@ -1,7 +1,7 @@
 # ADR-0043: The input boundary is reviewed before each version, and its findings bounded
 
 - **Status**: Accepted
-- **Date**: 2026-11-20, rewritten 2026-12-04
+- **Date**: 2026-11-20, rewritten 2026-12-08
 
 ## Context
 
@@ -107,6 +107,21 @@ of the probe's 4 GB stop.
   k shells nested cost about k²/2 levels' searches, the price of a wall taken from its
   operand's mesh, and `Shell::MOST_NESTED` bounds it; `s2 16` is stopped past the probe's
   60 s.
+- M8's (2026-12-08), of `sensitivity` and `Graph::tangents`, the ways a read graph's
+  derivative is taken: no limit added. The probe runs a chain of 99 990 formulas (`d1`),
+  a chain of 3770 formulas of 512 operands each, 16 742 170 bytes, the most the reader's
+  16 MiB holds (`d2`), a pattern of 10 000 cylinders whose step is p (`d3`) and w1's sweep
+  of 256 points moved by p at 100 points (`d4`): 0.23 s and 0.10 GB, 1.93 s and 0.25 GB,
+  3.85 s and 2.23 GB, 2.35 s and 0.02 GB, their figures (`boundary.py`, load 2.17 3.18
+  3.79 at the first's start, 2026-12-08). A formula's tangent looks
+  up its names as its value does on reading, each within `MAX_OPERANDS`. Three findings,
+  the owner deciding (2026-12-08) that each is fixed in a unit of its own before the
+  version: a sweep's derivative 5.373e-5 off the reference at a point 2e-15 from a knot,
+  a station of its frame, where `tests/sensitivity.rs`'s bound is 1e-9; a point not finite
+  answered, not refused, a moved sweep's value 0.0 at a NaN or an infinite point; and the
+  root's whole grid evaluated at each call to keep meshes no part may need, `d3`'s one
+  point taking 3.85 s and 2.23 GB in the dev profile, and `d4`'s 2.35 s about w1 256's
+  evaluation alone, 2.13 s.
 
 **Errors no input reaches** (the whole review's register, 2026-11-22, the owner approving
 that such an error is kept and named rather than removed): `EvalError::UnsupportedTile`,

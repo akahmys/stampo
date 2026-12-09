@@ -9,16 +9,18 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: `m5_closing` and `operand_kinds` split for their CPU (ADR-0040), the owner
-  choosing it when `m5_closing` took 81.7 s of its 80 s in a gate (2026-12-08): two plates
-  bridged by a closing in `m5_closing_plates`, 34.1 s, the sphere left 35.7 s, 71.0 s
-  together; a shell's wall in `operand_kinds_shell`, 30.5 s, the rest 39.2 s, 69.4 s
-  together (`timed.py`, load under 2.3 at each start, 2026-12-09); the law's checks put
-  once in `tests/operands/kinds.rs`.
+- **Done**: M8's input boundary reviewed (TESTING.md T10, ADR-0043): `xtask boundary`
+  gains `sensitivity`'s cases, `d1` to `d4`, each graph within the reader's 16 MiB, held
+  by `boundary.py` to their first run's figures, at most 3.85 s and 2.23 GB (`d3`,
+  2026-12-08). Three findings, each a unit of its own below.
 - **Next**, in the owner's order (2026-11-30; item 4's place, 2026-12-04; M8's close, the
   owner, 2026-12-09), each unit's plan approved first (PLANNING.md §7):
-  1. M8's close: input boundary review (TESTING.md T10) and the units its findings make,
-     a retrospective (§7, its count of units then 5), and version 0.9.0 (TESTING.md V2),
+  1. M8's close, in five units: a sweep's derivative near a station of its frame,
+     5.373e-5 off the reference 2e-15 from a knot where the bound is 1e-9, fixed; points
+     not finite refused by `sensitivity` (a moved sweep's value 0.0 at a NaN or an
+     infinite point); `sensitivity` evaluating the root's grid only where a part valued
+     from a mesh needs it (3.85 s and 2.23 GB for one point of 10 000 cylinders); a
+     retrospective (§7, its count of units then 5); then version 0.9.0 (TESTING.md V2),
      its version stage running the 900 s fuzz round (TESTING.md T6).
   2. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
      acceptance (§2).
@@ -124,7 +126,7 @@ History is in git.
     hollowed sphere's Hermite data 32.6 s of its 42.0 s, its thickness field 25.8 s
     (2026-12-05).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 1 (at most 5)
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 
