@@ -15,6 +15,7 @@
 //! - **A shell's wall** is max(a, −a − t) from its operand evaluated at a band wide enough
 //!   for t, within 0.07: the wall comes from the operand's mesh, whose flat triangles lie off
 //!   a curved surface, 0.0582 at most for the blade and 0.0631 for the sheet when planned.
+//!   It is checked in `operand_kinds_shell.rs`, apart for the binary's time (ADR-0040).
 //! - **What it tells apart.** Each case holds voxels within the band where a wrong law, the
 //!   operand alone or another Boolean, differs from the right one past twice the tolerance,
 //!   so that the test fails it.
@@ -26,63 +27,19 @@
 /// What the operand nodes' tests share.
 pub mod operands;
 
-use operands::{blade, settings, sheet, sheet_alone, shell, voxels};
+use operands::kinds::{H, at, check, grid};
+use operands::{blade, settings, sheet, sheet_alone, shell};
 
 use std::error::Error;
 
 use brodo::grid::Grid;
-use stampino::{Settings, Unit, evaluate, redistance};
+use stampino::{Unit, redistance};
 use stampino_param::{
     Blend, BlendOperation, Chamfer, CircularPattern, Cylinder, Difference, Graph, Intersection,
-    LinearPattern, Node, NodeId, Shell, Tpms, TpmsKind, Transform, Union,
+    LinearPattern, Node, Tpms, TpmsKind, Transform, Union,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
-
-const H: f64 = 0.25;
-const BAND: f64 = 3.0 * H;
-/// The most a shell's wall lies off max(d_QEF, −d_QEF − t) from `redistance`: `f32` rounding
-/// (measured 2.98e-8 at most, 2026-11-29).
-const SHELL_TOLERANCE: f64 = 1e-6;
-/// The fewest voxels within the band where the wrong law is told apart.
-const APART: usize = 100;
-
-fn grid(graph: &Graph, root: NodeId, settings: &Settings) -> Result<Grid<f32>, BoxError> {
-    Ok(evaluate(graph, root, settings)?.grid)
-}
-
-fn at(grid: &Grid<f32>, v: [i32; 3]) -> f64 {
-    f64::from(grid.value_at(v).expect("every voxel has a value"))
-}
-
-/// A value as the grid holds it: clamped to the band and rounded to `f32`.
-fn held(value: f64) -> f64 {
-    #[expect(clippy::cast_possible_truncation, reason = "the grid holds f32")]
-    let rounded = value.clamp(-BAND, BAND) as f32;
-    f64::from(rounded)
-}
-
-/// `node`'s value at every voxel of the box within `tolerance` of `law`'s, and at least
-/// [`APART`] voxels within the band where `wrong` lies off `law` past twice it.
-fn check(
-    name: &str,
-    node: &Grid<f32>,
-    tolerance: f64,
-    law: impl Fn([i32; 3]) -> f64,
-    wrong: impl Fn([i32; 3]) -> f64,
-) {
-    let apart_by = 2.0 * tolerance.max(1e-6);
-    let mut apart = 0;
-    for v in voxels() {
-        let want = held(law(v));
-        let got = at(node, v);
-        assert!((got - want).abs() <= tolerance, "{name} {v:?}: {got} where the law gives {want}");
-        if want.abs() < BAND && (held(wrong(v)) - want).abs() > apart_by {
-            apart += 1;
-        }
-    }
-    assert!(apart >= APART, "{name}: only {apart} voxels tell the wrong law apart");
-}
 
 fn round(a: f64, b: f64, r: f64) -> f64 {
     let (u, w) = ((r - a).max(0.0), (r - b).max(0.0));
@@ -244,23 +201,6 @@ fn a_chamfer_of_a_blade_or_a_sheet_is_the_bevel_s_join() -> Result<(), BoxError>
             |v| bevelled(at(&ga, v), at(&gb, v), 0.5),
             |v| at(&ga, v).min(at(&gb, v)),
         );
-    }
-    Ok(())
-}
-
-/// A blade and a sheet hollowed to 0.2, their operands evaluated at a band of 12 voxels, 3,
-/// past the wall and its band.
-#[test]
-fn a_shell_of_a_blade_or_a_sheet_is_its_wall() -> Result<(), BoxError> {
-    let mut graph = Graph::new(Unit::Millimetre);
-    let n = blade(&mut graph, 0.6)?;
-    let m = sheet(&mut graph, [-5.0, -5.0, -2.0], [5.0, 5.0, 5.0])?;
-    let (s, wide) = (settings(H, 3)?, settings(H, 12)?);
-    for (name, operand) in [("N shell", n), ("M shell", m)] {
-        let root = graph.add(Node::Shell(Shell::new(operand, 0.2)))?;
-        let (alone, node) = (redistance(&graph, operand, &wide)?.grid, grid(&graph, root, &s)?);
-        let wall = |v| at(&alone, v).max(-at(&alone, v) - 0.2);
-        check(name, &node, SHELL_TOLERANCE, wall, |v| at(&alone, v));
     }
     Ok(())
 }

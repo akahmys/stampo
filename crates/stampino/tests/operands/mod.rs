@@ -1,10 +1,12 @@
-//! The fixtures the operand nodes' tests share (`operand_kinds.rs`, `operand_sources*.rs`,
+//! The fixtures the operand nodes' tests share (`operand_kinds*.rs`, `operand_sources*.rs`,
 //! `operand_hermite.rs`, `operand_hermite_patterns.rs`): an operand whose field is found
 //! numerically, the blade of `hermite.rs`, and operands valued from a mesh, a gyroid's
 //! sheet and a shell, each its own as it was in each test, its sizes the test's.
 
 /// The Hermite data's checks the two binaries of `operand_hermite*.rs` share.
 pub mod hermite;
+/// The law's checks the two binaries of `operand_kinds*.rs` share.
+pub mod kinds;
 /// The source-node fields' checks the two binaries of `operand_sources*.rs` share.
 pub mod sources;
 

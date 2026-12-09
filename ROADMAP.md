@@ -9,17 +9,17 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the retrospective before M8's close (2026-12-08, PLANNING.md §7), over three
-  units since `d4f64ce` (M8 units 1 and 2, `m5_shell` split). ADR-0040's CPU-load wording
-  had already been corrected in `d60bcd5`, confirmed by `acceptance_m9` and
-  `acceptance_m2_parts` under load. Run at `a348625`: `tests.py --version` passed (577
-  tests in 100 runs, most CPU `acceptance_m2_parts --ignored` 297.5 s of 300, most memory
-  0.99 GB); `boundary.py` passed its 22 cases. `brodo` checked (tags to v1.4.0, remote
-  `HEAD` `1a6e5f8`, crates.io 1.4.0). No code refactored after reading `v0.8.0..HEAD`.
-- **Next**, in the owner's order (2026-11-30; item 4's place, 2026-12-04), each unit's
-  plan approved first (PLANNING.md §7):
-  1. M8's close: input boundary review (TESTING.md T10), 900 s fuzz round (TESTING.md T6),
-     and version 0.9.0 (TESTING.md V2).
+- **Done**: `m5_closing` and `operand_kinds` split for their CPU (ADR-0040), the owner
+  choosing it when `m5_closing` took 81.7 s of its 80 s in a gate (2026-12-08): two plates
+  bridged by a closing in `m5_closing_plates`, 34.1 s, the sphere left 35.7 s, 71.0 s
+  together; a shell's wall in `operand_kinds_shell`, 30.5 s, the rest 39.2 s, 69.4 s
+  together (`timed.py`, load under 2.3 at each start, 2026-12-09); the law's checks put
+  once in `tests/operands/kinds.rs`.
+- **Next**, in the owner's order (2026-11-30; item 4's place, 2026-12-04; M8's close, the
+  owner, 2026-12-09), each unit's plan approved first (PLANNING.md §7):
+  1. M8's close: input boundary review (TESTING.md T10) and the units its findings make,
+     a retrospective (§7, its count of units then 5), and version 0.9.0 (TESTING.md V2),
+     its version stage running the 900 s fuzz round (TESTING.md T6).
   2. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
      acceptance (§2).
   3. M6, lattices (Q15, §2).
@@ -119,8 +119,12 @@ History is in git.
     data's in Q29b's bed at `f5e38cd` (2026-11-28), unmeasured since Hermite data's paths
     changed (Q30, M9), Q29b needing a patched copy. `tests/ties.rs` holds neither `m3` nor
     `row`, whose step 0.3 is no dyadic rational, their references needing exact arithmetic.
+  - A sphere's nearest points on its revolved NURBS half circle dominate its time
+    (`curve::blended`, `outward_off_axis`, `curve::minimum`, by `sample`, dev profile): the
+    hollowed sphere's Hermite data 32.6 s of its 42.0 s, its thickness field 25.8 s
+    (2026-12-05).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 

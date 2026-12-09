@@ -1,7 +1,7 @@
 # ADR-0040: Retrospectives are due by count, and times are taken on a quiet machine
 
 - **Status**: Accepted
-- **Date**: 2026-11-20, rewritten 2026-12-05
+- **Date**: 2026-11-20, rewritten 2026-12-09
 
 ## Context
 
@@ -79,7 +79,12 @@ a change to `UNTRUSTED_INPUT` was measured on one check of the two it moves (202
   are a binary of their own, `m5_shell_sphere`, 43.3 s of CPU, the rest of `m5_shell`
   34.8 s (`timed.py`, load 2.17 3.50 3.49 at the start, 2026-12-05): together they took
   76.4 s quiet and 79.0 to 81.0 s in four gates, failing the 80 s in two, the CPU a
-  binary takes stretched by the load the gate itself makes.
+  binary takes stretched by the load the gate itself makes. Two more were split so
+  (2026-12-09, `timed.py`, load under 2.3 at each start): two plates bridged by a closing
+  are `m5_closing_plates`, 34.1 s, a closed sphere's measurements left in `m5_closing`,
+  35.7 s, together 71.0 s, 76.7 s in a gate (2026-12-06) and 81.7 s in another
+  (2026-12-08), failing it; a shell's wall is `operand_kinds_shell`, 30.5 s, the other
+  laws left in `operand_kinds`, 39.2 s, together 69.4 s and 73.0 s in a gate.
 
 **Times** (TESTING.md T13): a time quoted is taken by `timed.py`, on a machine whose load
 averages over 1 and 5 minutes are under 2.5 and 4.0 at the start, quoted with the loads at
