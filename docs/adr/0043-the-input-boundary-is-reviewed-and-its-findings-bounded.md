@@ -1,7 +1,7 @@
 # ADR-0043: The input boundary is reviewed before each version, and its findings bounded
 
 - **Status**: Accepted
-- **Date**: 2026-11-20, rewritten 2026-12-08
+- **Date**: 2026-11-20, rewritten 2026-12-10
 
 ## Context
 
@@ -121,7 +121,11 @@ of the probe's 4 GB stop.
   answered, not refused, a moved sweep's value 0.0 at a NaN or an infinite point; and the
   root's whole grid evaluated at each call to keep meshes no part may need, `d3`'s one
   point taking 3.85 s and 2.23 GB in the dev profile, and `d4`'s 2.35 s about w1 256's
-  evaluation alone, 2.13 s.
+  evaluation alone, 2.13 s. With the grid evaluated only where a part valued from a mesh
+  is reached (ADR-0055), `d3` took 0.48 s, 0.24 s and 0.24 s, 0.03 GB, and `d4` 0.13 s
+  and 0.02 GB (load 2.39 2.38 2.33 at the first's start, 2026-12-10). Their figures were
+  lowered to 0.24 s and 0.03 GB and to 0.13 s and 0.02 GB (the owner, 2026-12-10), so
+  that a return to the whole grid fails the probe.
 
 **Errors no input reaches** (the whole review's register, 2026-11-22, the owner approving
 that such an error is kept and named rather than removed): `EvalError::UnsupportedTile`,

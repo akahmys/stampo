@@ -13,13 +13,13 @@ History is in git.
   review's third finding: `sensitivity` and `faces_at` evaluate the root's grid only where
   a part valued from a mesh is reached, the budgets checked first. `d3`, one point of
   10 000 cylinders, from 3.85 s and 2.23 GB to 0.24 s and 0.03 GB, `d4` from 2.35 s to
-  0.13 s (2026-12-10); a TPMS's sheet tested by the faces at points; 2 of 2 breaks failed
-  as expected.
+  0.13 s (2026-12-10), their figures in `boundary.py` lowered to those (ADR-0043, the
+  owner, 2026-12-10), a commit of its own; a TPMS's sheet tested by the faces at points;
+  2 of 2 breaks failed as expected, and the lowered figure failed `d3` with the whole grid
+  forced back (3.96 s and 2.23 GB).
 - **Next**, in the owner's order (2026-11-30; item 4's place, 2026-12-04; M8's close, the
   owner, 2026-12-09), each unit's plan approved first (PLANNING.md §7):
-  1. M8's close: `boundary.py`'s `d3` and `d4` figures lowered to those (ADR-0043, the
-     owner, 2026-12-10), a commit of its own; a retrospective (§7); then version 0.9.0
-     (TESTING.md V2),
+  1. M8's close, in two units: a retrospective (§7); then version 0.9.0 (TESTING.md V2),
      its version stage running the 900 s fuzz round (TESTING.md T6).
   2. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
      acceptance (§2).
