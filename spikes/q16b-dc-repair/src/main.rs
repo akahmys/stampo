@@ -5,8 +5,8 @@ use std::fs;
 use std::path::Path;
 use std::time::Instant;
 
-use stampino::{DcParts, Mesh, Settings, Unit, dc_parts, evaluate, surface_nets, write_stl};
-use stampino_param::{
+use stampo::{DcParts, Mesh, Settings, Unit, dc_parts, evaluate, surface_nets, write_stl};
+use stampo_param::{
     Cylinder, Extrusion, Graph, Node, NodeId, Shell, Tpms, TpmsKind, Transform, read,
 };
 
@@ -530,7 +530,7 @@ fn report_fixture(group: &str, name: &str, parts: &DcParts, h: f64) -> Result<Ve
 }
 
 fn load_golden(repo_root: &Path, file: &str) -> Result<(Graph, NodeId), BoxError> {
-    let path = repo_root.join("crates/stampino/tests/golden").join(file);
+    let path = repo_root.join("crates/stampo/tests/golden").join(file);
     let data = fs::read(&path)?;
     Ok(read(&data)?)
 }

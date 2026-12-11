@@ -1,6 +1,6 @@
 # One foot search for a TPMS sheet and a shell
 
-Q27 (ROADMAP.md §3), run 2026-11-23 against stampino at the commit `OUTPUT.txt` names, its
+Q27 (ROADMAP.md §3), run 2026-11-23 against stampo at the commit `OUTPUT.txt` names, its
 plan approved by the owner in the session. It reads no code from outside the repository.
 
 ## The question
@@ -36,7 +36,7 @@ removed (PLANNING.md §2): which one search serves both as well as each serves n
 `q27-foot-search` asks each fixture's Hermite data and sets each sheet crossing and each
 shell's inner crossing against its exact normal. Built against HEAD's crates, and with the
 feature `instrumented` against a copy of the workspace (`git archive HEAD`) patched by
-`copy.patch`, in which `Q27` picks the shape of both searches and `stampino::q27::take`
+`copy.patch`, in which `Q27` picks the shape of both searches and `stampo::q27::take`
 counts what they did.
 
 ```bash

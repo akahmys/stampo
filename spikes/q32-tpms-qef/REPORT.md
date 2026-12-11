@@ -1,6 +1,6 @@
 # TPMS mid-surface distance: `surface_nets` vs Hermite-QEF
 
-Q32 (ROADMAP.md §1, ADR-0033, ADR-0045 item 2), run 2026-11-30 against stampino at commit
+Q32 (ROADMAP.md §1, ADR-0033, ADR-0045 item 2), run 2026-11-30 against stampo at commit
 `1f32647`, its plan approved by the owner in the session. It reads no code from outside the
 repository. Every figure below is in `OUTPUT.txt`, one run of:
 
@@ -15,7 +15,7 @@ Contouring surface (`qef.rs`), with one remaining unmeasured exception: `Node::T
 its mid-surface `f = 0` with `surface_nets` (`tpms.rs`, ADR-0033) and takes unsigned
 `Nearest` distance less half the thickness.
 
-This spike compares two modes through the product's own `stampino::evaluate` on copies of
+This spike compares two modes through the product's own `stampo::evaluate` on copies of
 `HEAD` (`git archive HEAD`):
 
 - **`current`**: `HEAD` unmodified (`mid_surface` rasterized on the grown leaf box, meshed by

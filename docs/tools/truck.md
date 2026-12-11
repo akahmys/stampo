@@ -9,7 +9,7 @@ version it was seen on, the date and where.
 
 - `Edge::try_new` refuses an edge from a vertex to itself (`SameVertex`): a closed curve or
   a full turn is cut into two edges at least (truck-topology 0.6.0, 2026-10-29,
-  `crates/stampino-brep/src/scroll.rs`, a full turn cut at its half).
+  `crates/stampo-brep/src/scroll.rs`, a full turn cut at its half).
 - A face meeting a surface of revolution's axis at a point is built with a point for its
   edge there, which OpenCASCADE reads short in area ([OpenCASCADE's page](opencascade.md))
   (truck-modeling 0.6.0, 2026-10-28, W4b's probe).
@@ -19,7 +19,7 @@ version it was seen on, the date and where.
 - `triangulation` of M1's outer scroll, 26 faces fitted through points: at 0.1, 0.74 s and
   98 424 points; at 0.05, 2.5 s and 3.1 GB; at 0.01, 88 s and 15.7 GB, the memory growing
   far faster than the points (truck-meshalgo 0.4.0, 2026-10-29,
-  `crates/stampino-brep/tests/write.rs`).
+  `crates/stampo-brep/tests/write.rs`).
 
 ## Reading STEP
 

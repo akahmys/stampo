@@ -1,10 +1,10 @@
 //! Q21: does a crossing reach a blend's operands tied at its radius, where 0 · NaN makes the
 //! value's gradient not finite, and is its normal right there? Built against a copy of
-//! stampino carrying `instrument.patch`, which logs each Hermite crossing: its point,
+//! stampo carrying `instrument.patch`, which logs each Hermite crossing: its point,
 //! whether a round union met an operand at its radius exactly in the crossing's evaluation,
 //! whether the value's gradient was finite, and the normal written.
 //!
-//! The shapes are `crates/stampino/tests/hermite_blend.rs`'s: a beam and a thickened plate,
+//! The shapes are `crates/stampo/tests/hermite_blend.rs`'s: a beam and a thickened plate,
 //! found numerically, blended three ways, at several radii and voxels; and two blocks whose
 //! faces put an operand at the radius exactly on lattice edges, a tie reached by
 //! construction, both in closed form. Each logged crossing tied or not finite is set against
@@ -12,8 +12,8 @@
 
 use std::time::Instant;
 
-use stampino::{Settings, Unit, evaluate, q21_take};
-use stampino_param::{
+use stampo::{Settings, Unit, evaluate, q21_take};
+use stampo_param::{
     Blend, BlendOperation, Curve, Extrusion, Graph, Law, MeridionalMap, Node, NodeId, OnMap,
     Ruled, Thickening, Transform,
 };

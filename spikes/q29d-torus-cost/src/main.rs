@@ -4,7 +4,7 @@
 //! laws (`scroll`), and M3 itself (`m3`, or `m3:N`, its nodes up to N, N the root), each
 //! as `name@h@f` moved by f·h along each axis. Built
 //! only in the copy patched by `copy.patch`; `Q29D` names the nearest point's search
-//! (`stampino::q29b::search_mode`), `Q29B` the procedure.
+//! (`stampo::q29b::search_mode`), `Q29B` the procedure.
 //!
 //! `q29d phi <points>`: each line of `<points>`, `fixture label x y z` with each coordinate
 //! as its f64's bits in hexadecimal, printed back with φ's bits and value.
@@ -14,15 +14,15 @@
 use std::collections::BTreeMap;
 
 use brodo::tree::Axis;
-use stampino::{Settings, evaluate};
-use stampino_param::{Graph, Node, NodeId, Transform};
+use stampo::{Settings, evaluate};
+use stampo_param::{Graph, Node, NodeId, Transform};
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
 /// M3's golden graph's JSON.
 fn m3_json() -> Result<serde_json::Value, BoxError> {
     let path = format!(
-        "{}/../../crates/stampino/tests/golden/m3_bracket.json",
+        "{}/../../crates/stampo/tests/golden/m3_bracket.json",
         env!("CARGO_MANIFEST_DIR")
     );
     Ok(serde_json::from_slice(&std::fs::read(path)?)?)
@@ -73,7 +73,7 @@ fn unmoved(name: &str) -> Result<(Graph, NodeId), BoxError> {
         }
     };
     let value = serde_json::json!({"format": m3["format"], "unit": m3["unit"], "nodes": nodes});
-    Ok(stampino_param::read(&serde_json::to_vec(&value)?)?)
+    Ok(stampo_param::read(&serde_json::to_vec(&value)?)?)
 }
 
 fn bits(s: &str) -> Result<f64, BoxError> {
@@ -98,7 +98,7 @@ fn phi(path: &str) -> Result<(), BoxError> {
         let (graph, root) = fixture(&f)?;
         let points = &by[&f];
         let at: Vec<[f64; 3]> = points.iter().map(|(_, p)| *p).collect();
-        let values = stampino::q29b::phi_at(&graph, root, &settings, &at)?;
+        let values = stampo::q29b::phi_at(&graph, root, &settings, &at)?;
         for ((label, p), v) in points.iter().zip(values) {
             println!("phi {f} {label} {:?} 0x{:016x} {v:e}", p, v.to_bits());
         }

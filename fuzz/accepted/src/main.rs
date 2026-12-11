@@ -2,8 +2,8 @@
 //! as accepted, each read as `fuzz/fuzz_targets/<target>.rs` reads it (TESTING.md T6). A
 //! target added or changed is matched here by hand; nothing checks that the two agree.
 
-use stampino::Unit;
-use stampino_brep::{Part, ReadLimits, take};
+use stampo::Unit;
+use stampo_brep::{Part, ReadLimits, take};
 
 /// `read_output`'s input: DRAWEXE's output up to the first zero byte, then each file as a
 /// little-endian `u32` length and its bytes, a length past the end taking what is left.
@@ -30,9 +30,9 @@ fn main() {
         std::process::exit(2);
     };
     let accepts: fn(&[u8]) -> bool = match target.as_str() {
-        "read_graph" => |data| stampino_param::read(data).is_ok(),
+        "read_graph" => |data| stampo_param::read(data).is_ok(),
         "parse_expression" => |data| {
-            std::str::from_utf8(data).is_ok_and(|text| stampino_param::Expression::parse(text).is_ok())
+            std::str::from_utf8(data).is_ok_and(|text| stampo_param::Expression::parse(text).is_ok())
         },
         "read_output" => output,
         _ => {

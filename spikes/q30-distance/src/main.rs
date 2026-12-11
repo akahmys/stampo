@@ -1,5 +1,5 @@
 //! Q30: `spikes/q29b-ties`' test bed, copied, its references as Q29b mended them (M, M_d
-//! and R), under the mode `Q30` names in the patched copy's `stampino::q30`, the paths it
+//! and R), under the mode `Q30` names in the patched copy's `stampo::q30`, the paths it
 //! takes by `Q30_PATHS`; Hermite data, named meshes and `faces_at`, which no mode touches,
 //! left out. Each path where φ is taken for a distance, an offset outwards and inwards, a
 //! closing, an opening, a shell and thin walls, set against R, the same solid with no
@@ -9,9 +9,9 @@
 
 use std::collections::BTreeMap;
 
-use stampino::{Sdf, Settings, Unit, closing, evaluate, offset, opening};
-use stampino::{surface_nets, thin_walls};
-use stampino_param::{
+use stampo::{Sdf, Settings, Unit, closing, evaluate, offset, opening};
+use stampo::{surface_nets, thin_walls};
+use stampo_param::{
     CircularPattern, Cylinder, Difference, Extrusion, Graph, Intersection, LinearPattern, Node,
     NodeId, Shell, Transform, Union,
 };
@@ -145,7 +145,7 @@ fn in_boss(p: [f64; 3]) -> bool {
 /// M3's golden graph's JSON, as read from the repository.
 fn m3_json() -> Result<serde_json::Value, BoxError> {
     let path = format!(
-        "{}/../../crates/stampino/tests/golden/m3_bracket.json",
+        "{}/../../crates/stampo/tests/golden/m3_bracket.json",
         env!("CARGO_MANIFEST_DIR")
     );
     Ok(serde_json::from_slice(&std::fs::read(path)?)?)
@@ -155,7 +155,7 @@ fn m3_json() -> Result<serde_json::Value, BoxError> {
 /// into `g`'s place. Read as a whole, so the golden graph's root is returned in a graph of
 /// its own; `g` is replaced by it.
 fn read_into(g: &mut Graph, value: &serde_json::Value) -> Result<NodeId, BoxError> {
-    let (graph, root) = stampino_param::read(&serde_json::to_vec(value)?)?;
+    let (graph, root) = stampo_param::read(&serde_json::to_vec(value)?)?;
     *g = graph;
     Ok(root)
 }
@@ -668,7 +668,7 @@ fn parry() -> Result<(), BoxError> {
             }
         }
         let cap = 2.0 * band;
-        let ours = stampino::q30::nearest_distances(mesh, 16.0 * h, &points, cap);
+        let ours = stampo::q30::nearest_distances(mesh, 16.0 * h, &points, cap);
         let (mut worst, mut capped, mut far) = (0.0_f64, 0, 0.0_f64);
         for (p, d) in points.iter().zip(&ours) {
             let other = theirs.distance_to_point(&Pose::IDENTITY, Vector::new(p[0], p[1], p[2]), false);
@@ -689,7 +689,7 @@ fn parry() -> Result<(), BoxError> {
 }
 
 fn main() -> Result<(), BoxError> {
-    println!("## mode {} paths {}", stampino::q30::mode(), std::env::var("Q30_PATHS").unwrap_or_else(|_| "ost".to_owned()));
+    println!("## mode {} paths {}", stampo::q30::mode(), std::env::var("Q30_PATHS").unwrap_or_else(|_| "ost".to_owned()));
     if std::env::args().nth(1).as_deref() == Some("parry") {
         return parry();
     }

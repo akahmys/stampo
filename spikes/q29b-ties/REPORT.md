@@ -1,6 +1,6 @@
 # A sample's sign and a crossing's face where φ is zero off the boundary
 
-Q29b (ROADMAP.md §3, Q29, its problem I), run 2026-11-27 against stampino at the commit
+Q29b (ROADMAP.md §3, Q29, its problem I), run 2026-11-27 against stampo at the commit
 `OUTPUT.txt` names, its plan approved by the owner in the session and changed twice with
 the owner's approval (below). It reads no code from outside the repository; it draws on
 Simulation of Simplicity (Edelsbrunner and Mücke), regularized sets (Requicha and Tilove)
@@ -13,7 +13,7 @@ sh spikes/q29b-ties/run.sh >> spikes/q29b-ties/OUTPUT.txt 2>&1
 
 **Corrected by Q29c** (`spikes/q29c-bounds/REPORT.md`, 2026-11-27): not all of 3lx's
 residuals on `m3` are P3's. Of those no residual in f64 explains, 132 lie on a torus exactly,
-where stampino's value is off zero by more than a rounding, the torus a revolution of a
+where stampo's value is off zero by more than a rounding, the torus a revolution of a
 curve whose nearest point is searched for; the torus's point named below is one. The
 figures below are left as run.
 
@@ -29,13 +29,13 @@ fixtures at any placement, and at what cost?
   Hermite data's refusals and signs, by M), N, and the signs M_d sets on the boundary (a
   sample on it taken inside when the point moved by 10⁻⁹·h along d is) are none.
 - M1's Hermite data takes at most a twentieth more than HEAD's time.
-- Every test of stampino's failing under it is named and classed; Q28's digests that
+- Every test of stampo's failing under it is named and classed; Q28's digests that
   change are counted; II's paths are reported, not judged.
 
 ## How
 
 The bed is Q29a's (`src/main.rs`), each procedure a mode of a patched copy
-(`copy.patch`, `crates/stampino/src/q29b.rs` its switch), set by `Q29B`:
+(`copy.patch`, `crates/stampo/src/q29b.rs` its switch), set by `Q29B`:
 
 - **0**, HEAD.
 - **1**, a shape's value exactly zero taken as ±ε, f32's least, by its gradient's slope
@@ -109,7 +109,7 @@ gives what f64 gives. By the rule's letter 3lx fails on `m3`.
 9.17 s and 9.20 s under 3lx, each started quiet. It is not the same work: 3lx's data has
 17224 crossings, HEAD's 20268.
 
-**The suite under 3lx**: 3 of stampino's tests fail, each by a shortcut of the patch, not
+**The suite under 3lx**: 3 of stampo's tests fail, each by a shortcut of the patch, not
 the procedure. `gradients_in_closed_form_are_the_field_s`: a value one bit apart, the
 polygon's distance taken by its offset's length in Dual and by the square root in f64;
 `sheets_match_the_grid`: a sample ±ε by one path and 0 by the grid's, a path the patch does

@@ -1,18 +1,24 @@
 # Changelog
 
-Each change that breaks a user of stampino, newest first, under the version that carries it
+Each change that breaks a user of stampo, newest first, under the version that carries it
 or under Unreleased until a version does (TESTING.md V2). The versions and the milestones
 they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
 ## Unreleased
 
-A shape's sensitivity to a parameter is new (ADR-0055): `stampino::sensitivity` and
-`Sensitivity`, with `Graph::tangents` and `Tangents` in `stampino-param`. `EvalError` has a
+The project is renamed stampo (ADR-0029), as it was named until 0.2.0: the crates
+`stampino`, `stampino-param` and `stampino-brep` are `stampo`, `stampo-param` and
+`stampo-brep`, their paths `stampo::`, `stampo_param::` and `stampo_brep::`, and an SDF's
+free pairs `stampino.format` and `stampino.graph_hash` are `stampo.format` and
+`stampo.graph_hash`. Entries below name the crates by the new name.
+
+A shape's sensitivity to a parameter is new (ADR-0055): `stampo::sensitivity` and
+`Sensitivity`, with `Graph::tangents` and `Tangents` in `stampo-param`. `EvalError` has a
 new variant, `NotDifferentiable`, which `sensitivity` returns for a part the parameter
 reaches and is not carried through: a `match` on `EvalError` without a wildcard arm must
 handle it.
 
-`stampino::sensitivity` and `stampino::faces_at` refuse a point with a coordinate that is
+`stampo::sensitivity` and `stampo::faces_at` refuse a point with a coordinate that is
 not finite, which they answered before, with `EvalError::PointNotFinite`, a new variant
 naming the point by its place: a `match` on `EvalError` without a wildcard arm must handle
 it.
@@ -20,39 +26,39 @@ it.
 ## 0.8.0 (2026-12-04)
 
 A chamfer is new (ADR-0054): `Node::Chamfer` and `Joined::Chamfer`, with `Chamfer` in
-`stampino-param`. A `match` on `Node` or `Joined` without a wildcard arm must handle the new
+`stampo-param`. A `match` on `Node` or `Joined` without a wildcard arm must handle the new
 variant.
 
 A loft is new (ADR-0052): `Node::Loft` and `Shape::Loft`, with `Loft`, `Section` and
-`MIN_LOFT_SECTIONS` in `stampino-param`. A `match` on `Node` or `Shape` without a wildcard
+`MIN_LOFT_SECTIONS` in `stampo-param`. A `match` on `Node` or `Shape` without a wildcard
 arm must handle the new variant, as must one on `GraphError`, which has
 `TooFewSections`, on `Requirement`, which has `FromZeroToOne`, `Corresponding` and `Open`,
 and on `EvalError`, which has `TurnsApart`.
 
 A sweep is new (ADR-0051): `Node::Sweep` and `Shape::Sweep`, with `Sweep` in
-`stampino-param`. A `match` on `Node` or `Shape` without a wildcard arm must handle the new
+`stampo-param`. A `match` on `Node` or `Shape` without a wildcard arm must handle the new
 variant, as must one on `Requirement`, which has `MeetsSmoothly`, `SameAtBothEnds` and
 `WholeTurns`.
 
-A curve in space is new (ADR-0050): `Node::Curve3d`, with `Curve3d` in `stampino-param`. A
+A curve in space is new (ADR-0050): `Node::Curve3d`, with `Curve3d` in `stampo-param`. A
 `match` on `Node` without a wildcard arm must handle the new variant.
 
-`stampino::thin_walls` now takes `(graph, root, settings, min_thickness)` instead of
+`stampo::thin_walls` now takes `(graph, root, settings, min_thickness)` instead of
 `(&Sdf, min_thickness)` and measures Euclidean depth `d_QEF(S)` from the solid's
 Hermite-QEF surface, eliminating union-seam false positives and the twice-the-band cap
 (ADR-0025, ADR-0045). `EvalError::ThicknessPastBand` is removed; a `match` on `EvalError`
 naming it must remove that arm.
 
-`stampino::{offset, opening, closing}` and the public `stampino::offset` module are removed
+`stampo::{offset, opening, closing}` and the public `stampo::offset` module are removed
 and replaced by `SdfOnly` graph nodes `Node::Offset`, `Node::Opening` and `Node::Closing` in
-`stampino-param` (`Role::Meshed`), evaluated via the operand's Hermite-QEF surface
+`stampo-param` (`Role::Meshed`), evaluated via the operand's Hermite-QEF surface
 (`d_QEF(S) − r`, ADR-0032, ADR-0045). A `match` on `Node` or `Meshed` without a wildcard arm
 must handle the three new variants. `Graph::shells` counts `Offset` (+1), `Opening` (+2) and
 `Closing` (+2) with `Shell` against `Shell::MOST_NESTED` (16).
 
 `EvalError` has a new variant, `NoVolume`, which `mass_properties` returns for a solid
 holding nothing inside (ADR-0047): a `match` on `EvalError` without a wildcard arm must
-take it. `stampino::mass`, `mass_properties` and `MassProperties` are new.
+take it. `stampo::mass`, `mass_properties` and `MassProperties` are new.
 
 A crossing whose term at the middle of its bracket is flat along its edge, as on two
 blocks' shared face inside their union, takes its normal and group at the bracket's
@@ -65,7 +71,7 @@ its slope along a fixed direction, and a value rounding to zero in `f32` keeps i
 face meets a sample, there signed as the solid lies. A turn whose angle is the `f64`
 nearest a multiple of a quarter turn has its sine and cosine 0 and ±1 exactly, in the SDF
 and the B-rep alike (item 5), where they were rounded: a copy or a transform turned so
-changes in its last bits. `stampino::sin_cos` is new, giving that turn.
+changes in its last bits. `stampo::sin_cos` is new, giving that turn.
 
 Where a sample's value ties between a node's terms, the face named and the normal are the
 term's whose slope along a fixed direction decides (ADR-0044 item 2), where they were the
@@ -143,9 +149,9 @@ pass unchanged.
 A graph carries its unit of length (ADR-0019, amended 2026-11-22), which breaks a user:
 
 - `Graph::new` takes a `Unit`, and `Graph` has no `Default`; `Unit` is
-  `stampino_param::Unit`, re-exported as `stampino::Unit`, the module `stampino::unit`
+  `stampo_param::Unit`, re-exported as `stampo::Unit`, the module `stampo::unit`
   gone, and it gains `Unit::ALL` and `Unit::from_symbol`.
-- `Settings::new(voxel_size, band)` and `stampino_brep::brep(&shape)` take no unit, and
+- `Settings::new(voxel_size, band)` and `stampo_brep::brep(&shape)` take no unit, and
   `Settings::unit` is gone: the voxel size is in the graph's unit, and the SDF's `GridMeta`,
   STL and STEP are written from it. Reading STEP still takes the unit its caller asks.
 - `Template` has the method `unit`, and `instantiate` refuses a template whose unit is not
@@ -168,7 +174,7 @@ M4b names a B-rep's faces as the SDF names them (ADR-0038), which breaks a user:
   four, a scroll's pieces between its laws' knots their side's. A name may hold a space,
   `#`, `/` and `−`, written as an `\X4\` run.
 - An instance's path from the root, which every name of its faces carries, is at most
-  `stampino::MAX_PATH`, 1024 bytes: Hermite data, a named mesh, `faces_at`,
+  `stampo::MAX_PATH`, 1024 bytes: Hermite data, a named mesh, `faces_at`,
   `FaceNames` and `brep` refuse a deeper graph by the new `EvalError::PathTooLong`, where
   they named it before; an exhaustive match on `EvalError` must take the new variant. The
   SDF alone, which names nothing, is made as before (ADR-0043).
@@ -182,20 +188,20 @@ Nothing breaks a user: M4a adds `Curve::through`, `Law::through`, `Interpolation
 
 M4 adds the blend (ADR-0035) and the shell (ADR-0036), which break a user:
 
-- `stampino_param::Node` has the variants `Blend` and `Shell`, and `stampino_param` the
+- `stampo_param::Node` has the variants `Blend` and `Shell`, and `stampo_param` the
   type `BlendOperation`: a `match` naming every kind of node needs an arm for each. A graph
-  holding one is not read by an earlier stampino, which refuses its kind by name; the
+  holding one is not read by an earlier stampo, which refuses its kind by name; the
   format stays 3.
-- `stampino_param::GraphError` has the variant `NestedShells`, for a node past 16 shells
+- `stampo_param::GraphError` has the variant `NestedShells`, for a node past 16 shells
   along one path, `Shell::MOST_NESTED`: a `match` naming every error needs an arm for it
   (ADR-0024, amended 2026-11-18).
 - A blend's Hermite data names its rolling ball's crossings in a group of the blend's own,
   `blend<node>:fillet` after its path, and a shell's its inner surface's,
-  `shell<node>:inner`: group names no earlier stampino gave.
+  `shell<node>:inner`: group names no earlier stampo gave.
 
 M4's review of the input boundary (ADR-0024, amended 2026-11-17) breaks a user too:
 
-- `stampino::EvalError` has the variant `JoinsOverBudget`, for an evaluation whose joins
+- `stampo::EvalError` has the variant `JoinsOverBudget`, for an evaluation whose joins
   would go over more regions than the budget allows: a `match` naming every error needs an
   arm for it. Such a graph evaluated before, a chain of 10 000 unions of shapes side by side
   in 42 s holding 1.77 GB; it is now refused before anything is allocated.
@@ -205,7 +211,7 @@ The review's defect #2 (ADR-0012 and ADR-0016, amended 2026-11-10) breaks a user
 - A thickening whose law, or a scroll whose scale, has a control value not above zero is
   refused as `GraphError::InvalidParameter` naming `law` or `scale`, with
   `Requirement::Positive`, by `Graph::add` and `read`: such a graph was read before.
-- `stampino::EvalError` has the variant `NotFinite`, for a shape's value at a voxel not
+- `stampo::EvalError` has the variant `NotFinite`, for a shape's value at a voxel not
   finite: a `match` naming every error needs an arm for it.
 
 The review's defect #1 (ADR-0012, amended 2026-11-12) changes an output: a revolution of a
@@ -214,7 +220,7 @@ point on the axis, takes the solid's distance where it took a wrong one or faile
 `EvalError::NoNormal`.
 
 The review's defect #4 (ADR-0012, amended 2026-11-13) changes an output:
-`stampino::path::Path::tangent` at a corner of the meridian, from before it or where m′
+`stampo::path::Path::tangent` at a corner of the meridian, from before it or where m′
 falls with t, gives the derivative from that side, where it gave a wrong length or the
 other span's.
 
@@ -234,8 +240,8 @@ its STEP bytes changed by the rounding of the new frame.
 brodo is raised from v0.7.0 to 1.0.0, from crates.io (`brodo = "1"`), its release recorded
 in ROADMAP.md §1. Every change below breaks a user.
 
-- stampino's public types hold brodo 1's: `Sdf`'s `grid` and `meta`, its `hermite`, and
-  the errors `EvalError` carries. A program using stampino builds against brodo 1 too.
+- stampo's public types hold brodo 1's: `Sdf`'s `grid` and `meta`, its `hermite`, and
+  the errors `EvalError` carries. A program using stampo builds against brodo 1 too.
 - An SDF's metadata states brodo's SDF convention at version 2, `brodo.sdf.version` = `2`,
   in place of `sdf.version` = `1`; the values, the lattice and the transform are the same
   (brodo's `docs/formats.md` §5).
@@ -243,7 +249,7 @@ in ROADMAP.md §1. Every change below breaks a user.
   entry of crossings held only on the edges holding one, keys under `brodo.hermite.`, in
   place of version 1's ten grids. `Sdf::hermite_meta` leaves out `brodo.sdf.version`. Its
   crossings are read by `Hermite::crossings` and `HermiteView::crossing`.
-- Files written with an earlier stampino, by brodo v0.7.0 or earlier, are not read by brodo
+- Files written with an earlier stampo, by brodo v0.7.0 or earlier, are not read by brodo
   1: the frozen layout and the cache file at version 1, Hermite data at version 1, and an
   SDF holding `sdf.version`. Such a file is converted by brodo 0.9.0, then by brodo 1.0.0,
   as brodo's CHANGELOG 1.0.0 states.
@@ -253,10 +259,10 @@ in ROADMAP.md §1. Every change below breaks a user.
 M3 adds the intersection (ADR-0030), the transform and the linear pattern (ADR-0017), which
 break a user too:
 
-- `stampino_param::Node` has the variants `Intersection`, `Transform` and
+- `stampo_param::Node` has the variants `Intersection`, `Transform` and
   `LinearPattern`: a `match` naming every kind of node needs an arm for each. A graph holding one is not read by an earlier
-  stampino, which refuses its kind by name; the format stays 3.
-- `stampino::EvalError` has the variants `TooManyPlacements` and `TransformedSheet`: a
+  stampo, which refuses its kind by name; the format stays 3.
+- `stampo::EvalError` has the variants `TooManyPlacements` and `TransformedSheet`: a
   `match` naming every error needs an arm for each.
 - A curve of more than 256 control points is refused by `read` as
   `GraphError::OverLimit` of the new `Limit::CurvePoints` (ADR-0024, M3's review), where
@@ -264,7 +270,7 @@ break a user too:
   written out whole needs it.
 - A revolution's curve may meet the axis along one run of its spans (ADR-0012, amended
   2026-11-09), as `primitives::sphere`'s does: a graph holding one is not read by an
-  earlier stampino. `stampino_param::GraphError` has the variant `ProfileOnAxis`, for a curve
+  earlier stampo. `stampo_param::GraphError` has the variant `ProfileOnAxis`, for a curve
   meeting the axis otherwise, a lone point among them, refused before as
   `InvalidParameter { parameter: "profile", requirement: Positive }`; a control point's ρ
   below zero is refused as `InvalidParameter` with `requirement: NonNegative`.

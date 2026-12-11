@@ -1,7 +1,7 @@
-diff --git a/crates/stampino/src/lib.rs b/crates/stampino/src/lib.rs
+diff --git a/crates/stampo/src/lib.rs b/crates/stampo/src/lib.rs
 index 9b682fd..d0375a1 100644
---- a/crates/stampino/src/lib.rs
-+++ b/crates/stampino/src/lib.rs
+--- a/crates/stampo/src/lib.rs
++++ b/crates/stampo/src/lib.rs
 @@ -39,6 +39,8 @@ pub mod mesh;
  pub mod named;
  pub mod offset;
@@ -11,10 +11,10 @@ index 9b682fd..d0375a1 100644
  mod point;
  mod raster;
  mod reach;
-diff --git a/crates/stampino/src/point.rs b/crates/stampino/src/point.rs
+diff --git a/crates/stampo/src/point.rs b/crates/stampo/src/point.rs
 index c840549..e343e8f 100644
---- a/crates/stampino/src/point.rs
-+++ b/crates/stampino/src/point.rs
+--- a/crates/stampo/src/point.rs
++++ b/crates/stampo/src/point.rs
 @@ -244,6 +244,25 @@ impl<'g> Pointwise<'g> {
          Ok(self.join(walk, q, &Closures { shape, blend: csg::blended, wall })?.0)
      }
@@ -41,11 +41,11 @@ index c840549..e343e8f 100644
      /// The value and gradient of the step at `place` alone at `p`: a shell's solid's, where
      /// its inner surface's normal is found (ADR-0036).
      pub(crate) fn step_dual(
-diff --git a/crates/stampino/src/q30c.rs b/crates/stampino/src/q30c.rs
+diff --git a/crates/stampo/src/q30c.rs b/crates/stampo/src/q30c.rs
 new file mode 100644
 index 0000000..5bd99b6
 --- /dev/null
-+++ b/crates/stampino/src/q30c.rs
++++ b/crates/stampo/src/q30c.rs
 @@ -0,0 +1,124 @@
 +//! Q30c's spike: at a point, whether φ is shown to be its distance to the boundary, and by
 +//! which stage. φ, joined by min and max from terms each a distance (Lipschitz constant 1,
@@ -149,8 +149,8 @@ index 0000000..5bd99b6
 +///
 +/// Those of evaluating the graph and its field.
 +pub fn stages(
-+    graph: &stampino_param::Graph,
-+    root: stampino_param::NodeId,
++    graph: &stampo_param::Graph,
++    root: stampo_param::NodeId,
 +    settings: &crate::Settings,
 +    within: f64,
 +) -> Result<Vec<([f64; 3], f64, Stage)>, EvalError> {
@@ -171,11 +171,11 @@ index 0000000..5bd99b6
 +    }
 +    Ok(out)
 +}
-diff --git a/crates/stampino/src/q30e.rs b/crates/stampino/src/q30e.rs
+diff --git a/crates/stampo/src/q30e.rs b/crates/stampo/src/q30e.rs
 new file mode 100644
 index 0000000..05abd6b
 --- /dev/null
-+++ b/crates/stampino/src/q30e.rs
++++ b/crates/stampo/src/q30e.rs
 @@ -0,0 +1,215 @@
 +//! Q30e's spike: the distance from a point inside a union near its seams to the union's
 +//! boundary, the nearest point of a face not hidden in another operand. Method 1, by the
@@ -349,8 +349,8 @@ index 0000000..05abd6b
 +/// Those of evaluating the graph, its field and its meshes.
 +#[expect(clippy::type_complexity, reason = "a spike's tuple")]
 +pub fn hidden(
-+    graph: &stampino_param::Graph,
-+    root: stampino_param::NodeId,
++    graph: &stampo_param::Graph,
++    root: stampo_param::NodeId,
 +    settings: &crate::Settings,
 +    fine: bool,
 +) -> Result<Vec<([f64; 3], f64, [Option<f64>; 3], Option<f64>, Option<f64>)>, EvalError> {

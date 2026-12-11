@@ -1,9 +1,9 @@
 # The nearest triangle's search: how much faster, the same answer?
 
 The spike of ADR-0024's amendment of 2026-11-17 (M4's review), F2, F3 and S3, run
-2026-11-17 against stampino at fee6f51. Its plan was approved by the human in the session,
+2026-11-17 against stampo at fee6f51. Its plan was approved by the human in the session,
 with V4, V5 and V6 added at the human's word. It reads no code from outside the repository.
-The product's search is `crates/stampino/src/offset.rs`'s `Nearest`, which the shell, the
+The product's search is `crates/stampo/src/offset.rs`'s `Nearest`, which the shell, the
 TPMS's sheet and `offset` share (ADR-0032, ADR-0033, ADR-0036).
 
 ## Summary
@@ -29,7 +29,7 @@ triangles, where V6 tests 4 to 41.
 
 ## How
 
-`nearest-search <case> [V…]` builds a solid with `stampino::evaluate`, meshes it with
+`nearest-search <case> [V…]` builds a solid with `stampo::evaluate`, meshes it with
 `surface_nets`, and asks every variant the same points at the reach a shell asks them at:
 every leaf voxel inside the solid (`wall`), and points at sevenths of a voxel along x from
 each voxel within a voxel of the surface (`near`), as a crossing's bisection does. Each

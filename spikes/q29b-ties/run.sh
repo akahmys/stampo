@@ -50,9 +50,9 @@ for (x, y, cx, cy) in [(1.8, -17.4, 0, -15), (-2.4, -16.8, 0, -15), (-1.8, -17.4
     print(x, y, cx, cy, repr(r), repr(r - 3))
 "
 
-echo "## stampino's tests failing under 3lx, their messages"
-(cd "$copy" && Q29B=3lx cargo test --quiet --release -p stampino --lib point::tests 2>&1 | grep -A2 "panicked" || true)
-(cd "$copy" && Q29B=3lx cargo test --quiet --release -p stampino --test operand_hermite_patterns 2>&1 | grep -A1 "panicked" || true)
+echo "## stampo's tests failing under 3lx, their messages"
+(cd "$copy" && Q29B=3lx cargo test --quiet --release -p stampo --lib point::tests 2>&1 | grep -A2 "panicked" || true)
+(cd "$copy" && Q29B=3lx cargo test --quiet --release -p stampo --test operand_hermite_patterns 2>&1 | grep -A1 "panicked" || true)
 
 echo "## Q28's eighteen fixtures' digests, HEAD's procedure and 3lx's"
 (cd "$copy/spikes/q28-point-boxes" && Q29B=0 ./target/debug/q28-point-boxes digests2) > "$copy/digests-0.txt"
@@ -62,8 +62,8 @@ sed 's/; 0 the same.*//' "$copy/digests-0.txt" > "$copy/a.txt"
 sed 's/; 0 the same.*//' "$copy/digests-3.txt" > "$copy/b.txt"
 echo "digests: $(paste -d '|' "$copy/a.txt" "$copy/b.txt" | awk -F'|' '$1 != $2 {n++} END {print n+0}') of $(wc -l < "$copy/a.txt" | tr -d ' ') lines differ between HEAD's procedure and 3lx"
 
-echo "## stampino's tests under 3lx"
-(cd "$copy" && Q29B=3lx cargo test --quiet --release -p stampino --no-fail-fast 2>&1 | grep -E "^test result|FAILED$|panicked" || true)
+echo "## stampo's tests under 3lx"
+(cd "$copy" && Q29B=3lx cargo test --quiet --release -p stampo --no-fail-fast 2>&1 | grep -E "^test result|FAILED$|panicked" || true)
 
 echo "## M1's impeller's Hermite data at 1, release: HEAD, then 3lx, three rounds"
 python3 "$root/scripts/audit/timed.py" --wait "$head/spikes/q29b-ties/target/release/m1"

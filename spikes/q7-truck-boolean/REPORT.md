@@ -1,9 +1,9 @@
 # Q7: can truck-shapeops build M1's volute, a scroll less a scroll and a cylinder?
 
-The spike of ROADMAP.md §3, run 2026-10-30 against stampino at 97c992b and truck-shapeops
+The spike of ROADMAP.md §3, run 2026-10-30 against stampo at 97c992b and truck-shapeops
 0.4.0 (Apache-2.0, published 2024-09-20; its licence checked on crates.io and in its
 manifest before it was read, AGENTS.md S1), with truck-modeling 0.6.0 and truck-topology
-0.6.0 as stampino-brep has them. Its plan was approved by the human in the session. The
+0.6.0 as stampo-brep has them. Its plan was approved by the human in the session. The
 times are of `--release` builds on the owner's machine, with `/usr/bin/time -l`.
 
 ## Summary
@@ -23,7 +23,7 @@ brings `lzma-sys` and compiles C through `cc` (measured, `cargo tree`), against 
 The spike patches a copy (`vendor/truck-shapeops-0.4.0`, truck's LICENSE added from its
 repository, the crate shipping none): its manifest alone changed, truck-meshalgo with
 `tessellation` and `analyzers`, and its own default `step-test` off. With the copy, no C
-crate is in the tree, and `cargo deny check` under stampino's `deny.toml` finds advisories,
+crate is in the tree, and `cargo deny check` under stampo's `deny.toml` finds advisories,
 bans, licences and sources ok. Its `#![cfg_attr(not(debug_assertions), deny(warnings))]`
 stops a release build as a path dependency on an unused enum; the spike builds with
 `RUSTFLAGS="--cap-lints warn"`.
@@ -66,7 +66,7 @@ to run on: no volute was made.
 ## What it leaves open, for the human
 
 1. Find why truck-shapeops fails on fitted faces, a debugging spike of its own with no
-   bound known, and then mend in-place changes and its order in a copy kept by stampino.
+   bound known, and then mend in-place changes and its order in a copy kept by stampo.
 2. Another permissively licensed Boolean kernel: none looked up yet.
 3. No general Boolean for M1: the passage's walls written directly, one solid whose profile
    is the outer polygon with the passage's as a hole, both swept by the same laws; the room

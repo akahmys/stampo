@@ -1,8 +1,8 @@
 ## run.sh 83b8d9b 2026-12-03
-patching file 'crates/stampino/src/grid/shell.rs'
-patching file 'crates/stampino/src/lib.rs'
-patching file 'crates/stampino/src/point.rs'
-patching file 'crates/stampino/src/grid/shell.rs'
+patching file 'crates/stampo/src/grid/shell.rs'
+patching file 'crates/stampo/src/lib.rs'
+patching file 'crates/stampo/src/point.rs'
+patching file 'crates/stampo/src/grid/shell.rs'
 ## The bits: each fixture at the base twice, then with A and with B
 dump nested (four levels, each the one before hollowed to 2), h 0.5: 768 leaves, 37824 crossings, groups {"moved by #1/extrusion#0:bottom": 3600, "moved by #1/extrusion#0:side 0": 3600, "moved by #1/extrusion#0:side 1": 3600, "moved by #1/extrusion#0:side 2": 3600, "moved by #1/extrusion#0:side 3": 3600, "moved by #1/extrusion#0:top": 3600, "shell#2:inner": 16224}
 dump nested (four levels, each the one before hollowed to 2), h 0.5: 768 leaves, 37824 crossings, groups {"moved by #1/extrusion#0:bottom": 3600, "moved by #1/extrusion#0:side 0": 3600, "moved by #1/extrusion#0:side 1": 3600, "moved by #1/extrusion#0:side 2": 3600, "moved by #1/extrusion#0:side 3": 3600, "moved by #1/extrusion#0:top": 3600, "shell#2:inner": 16224}

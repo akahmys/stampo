@@ -1,7 +1,7 @@
 # Q21: a blend's operands tied at its radius
 
 The spike of the whole review's second listed item (ROADMAP.md §1), run 2026-11-22 against
-a copy of stampino carrying `instrument.patch`, its plan approved by the owner in the
+a copy of stampo carrying `instrument.patch`, its plan approved by the owner in the
 session; its second run, `paths.rs`, added the same day when planning the fix, corrected
 what the first was read to show. It reads no code from outside the repository.
 
@@ -19,7 +19,7 @@ right there?
 - None reached, over every crossing of the shapes below: the item is closed, ADR-0020
   saying no input found reaches it.
 - Reached, each normal within 10⁻⁵ of the closed form's, the tolerance of the numerically
-  found operand's normals in `crates/stampino/tests/hermite_blend.rs`: a unit adds a test
+  found operand's normals in `crates/stampo/tests/hermite_blend.rs`: a unit adds a test
   holding it.
 - Reached, a normal past that: a unit fixes it.
 
@@ -28,7 +28,7 @@ right there?
 `instrument.patch`, on a copy made by `git archive HEAD`, has `csg::round` note when an
 operand equals the radius exactly, and `hermite.rs` log each crossing: its point, whether
 its evaluation met such a tie, whether its value's gradient was finite, the normal written,
-and by which path it was taken (`paths.rs`'s header lists the codes); `stampino::q21_take`
+and by which path it was taken (`paths.rs`'s header lists the codes); `stampo::q21_take`
 hands the log over. `q21-blend-tie` builds
 `hermite_blend.rs`'s beam and thickened plate, the plate found numerically, blended by
 union, difference and intersection at radii of 0.25, 0.5, 0.75 and 1, at voxels of 0.25

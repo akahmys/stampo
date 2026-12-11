@@ -1,6 +1,6 @@
 # How a blend takes its operands' distances
 
-Q31 (ROADMAP.md §3, ADR-0035, ADR-0045), run 2026-11-30 against stampino at commit `ca89203`,
+Q31 (ROADMAP.md §3, ADR-0035, ADR-0045), run 2026-11-30 against stampo at commit `ca89203`,
 its plan approved by the owner in the session. It reads no code from outside the repository.
 Every figure below is in `OUTPUT.txt`, one run of:
 

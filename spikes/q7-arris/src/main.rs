@@ -1,8 +1,8 @@
 //! Q7's second spike (ROADMAP.md §3): can arris build M1's volute, a scroll less a scroll and
-//! a cylinder, from the STEP stampino writes?
+//! a cylinder, from the STEP stampo writes?
 //!
 //! `q7-arris <mode>`: the operands of tests/acceptance.rs's volute, the wall 3 and the room
-//! 46, written as STEP by stampino-brep (truck), read by arris, and cut by `arris::ops::cut`.
+//! 46, written as STEP by stampo-brep (truck), read by arris, and cut by `arris::ops::cut`.
 //! The modes are Q7's first spike's (`spikes/q7-truck-boolean`), so that the two compare:
 //! `volute`, the outer scroll less the passage, then less the room; `overhang`, the passage
 //! turned a hundredth of a radian past the outer scroll's ends; `room`, the outer scroll less
@@ -21,9 +21,9 @@ use arris::io::step::{self, ReadOptions};
 use arris::math::{Control, Point3};
 use arris::ops::{cut, measure::mass_properties, primitive_box};
 use arris::topo::{Body, Model};
-use stampino::Unit;
-use stampino_brep::brep;
-use stampino_param::{Curve, Cylinder, Extrusion, Graph, Law, Node, NodeId, Profile, Scroll, Value};
+use stampo::Unit;
+use stampo_brep::brep;
+use stampo_param::{Curve, Cylinder, Extrusion, Graph, Law, Node, NodeId, Profile, Scroll, Value};
 
 type BoxError = Box<dyn Error>;
 
@@ -44,7 +44,7 @@ fn law(graph: &mut Graph, [from, to]: [f64; 2]) -> Result<NodeId, BoxError> {
     Ok(graph.add(Node::Law(Law::linear(from, to)))?)
 }
 
-/// The STEP stampino writes for `root`.
+/// The STEP stampo writes for `root`.
 fn step_of(graph: &Graph, root: NodeId) -> Result<String, BoxError> {
     Ok(brep(graph, root, Unit::Millimetre)?.step()?)
 }

@@ -110,9 +110,9 @@
 --- a/spikes/q17-blend-shell/Cargo.toml
 +++ b/spikes/q17-blend-shell/Cargo.toml
 @@ -11,7 +11,7 @@
- stampino = { path = "../../crates/stampino" }
- stampino-param = { path = "../../crates/stampino-param" }
- stampino-brep = { path = "../../crates/stampino-brep" }
+ stampo = { path = "../../crates/stampo" }
+ stampo-param = { path = "../../crates/stampo-param" }
+ stampo-brep = { path = "../../crates/stampo-brep" }
 -arris = { version = "=0.9.1", default-features = false }
 +arris = { version = "=0.13.0", default-features = false }
  

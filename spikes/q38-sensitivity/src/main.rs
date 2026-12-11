@@ -11,8 +11,8 @@
 
 use std::error::Error;
 
-use stampino::{EvalError, Settings, field_values, sensitivity};
-use stampino_param::{
+use stampo::{EvalError, Settings, field_values, sensitivity};
+use stampo_param::{
     Blend, BlendOperation, Chamfer, Curve, Cylinder, Difference, Extrusion, Formula, Graph,
     Intersection, Law, LinearPattern, MeridionalMap, Node, NodeId, OnMap, Parameter, Profile,
     Ruled, Shell, Thickening, Transform, Union, Unit, Value,

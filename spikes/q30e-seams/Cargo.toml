@@ -7,21 +7,21 @@ publish = false
 # A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
 # Q30e: the distance from inside a union near its seams to its boundary, by the terms' own
 # points, their meeting curves and vertices, against exact references made apart. Built only
-# in a copy of the workspace patched by `copy.patch`, whose `stampino::q30e` holds the
+# in a copy of the workspace patched by `copy.patch`, whose `stampo::q30e` holds the
 # method (REPORT.md). Nothing from outside the repository but what the workspace already
 # takes.
 [workspace]
 
 [dependencies]
-stampino = { path = "../../crates/stampino" }
-stampino-param = { path = "../../crates/stampino-param" }
+stampo = { path = "../../crates/stampo" }
+stampo-param = { path = "../../crates/stampo-param" }
 
 # The workspace's own profiles (docs/templates/spike.md item 4).
 [profile.dev.package."*"]
 opt-level = 2
 
-[profile.dev.package.stampino]
+[profile.dev.package.stampo]
 opt-level = 1
 
-[profile.dev.package.stampino-param]
+[profile.dev.package.stampo-param]
 opt-level = 1

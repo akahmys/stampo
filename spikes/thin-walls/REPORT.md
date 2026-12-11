@@ -1,6 +1,6 @@
 # `thin_walls`'s 7 voxels: why is a trailing edge 1.0 thick reported at 0.6?
 
-The spike of ROADMAP.md §1 (Next, small spikes), run 2026-11-04 against stampino at
+The spike of ROADMAP.md §1 (Next, small spikes), run 2026-11-04 against stampo at
 18acfe2. Its plan was approved by the human in the session. It reads no code from outside
 the repository.
 
@@ -28,10 +28,10 @@ can lie is not measured here.
 
 ## How
 
-`thin-walls <n> <hub> <h>` builds the impeller as `crates/stampino/tests/acceptance.rs`'s
+`thin-walls <n> <hub> <h>` builds the impeller as `crates/stampo/tests/acceptance.rs`'s
 template does, with `n` blades and the hub (1) or without it (0). It then:
 
-1. checks that the graph is `crates/stampino/tests/golden/m1_radial_impeller.json` byte for
+1. checks that the graph is `crates/stampo/tests/golden/m1_radial_impeller.json` byte for
    byte, for 7 blades with the hub;
 2. evaluates the graph at a voxel of `h` mm with the default band of 3;
 3. runs `thin_walls` at 0.6.

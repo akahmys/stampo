@@ -32,9 +32,9 @@
    Compiling thiserror-impl v2.0.21
    Compiling serde_derive v1.0.229
    Compiling zerocopy-derive v0.8.63
-   Compiling stampino-param v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q31-blend-distance.eg3fKi/crates/stampino-param)
+   Compiling stampo-param v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q31-blend-distance.eg3fKi/crates/stampo-param)
    Compiling brodo v1.4.0
-   Compiling stampino v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q31-blend-distance.eg3fKi/crates/stampino)
+   Compiling stampo v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q31-blend-distance.eg3fKi/crates/stampo)
    Compiling q31-blend-distance v0.0.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q31-blend-distance.eg3fKi/spikes/q31-blend-distance)
     Finished `release` profile [optimized] target(s) in 9.38s
 ## Group 1: Seam probe (union vs single box, h=0.25, band=3)

@@ -7,11 +7,11 @@ edition = "2024"
 publish = false
 
 [dependencies]
-stampino = { path = "../../crates/stampino" }
-stampino-param = { path = "../../crates/stampino-param" }
+stampo = { path = "../../crates/stampo" }
+stampo-param = { path = "../../crates/stampo-param" }
 
 [profile.dev.package."*"]
 opt-level = 2
 
-[profile.dev.package.stampino]
+[profile.dev.package.stampo]
 opt-level = 1

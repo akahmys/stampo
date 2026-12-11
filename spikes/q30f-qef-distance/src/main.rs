@@ -10,11 +10,11 @@ mod qef;
 use std::collections::BTreeSet;
 
 use qef::{QefMode, dc_mesh};
-use stampino::mesh::{Mesh, surface_nets};
-use stampino::q30f::{MeshDistance, offset_with_mesh, shell_with_mesh};
-use stampino::{Sdf, Settings, Unit, evaluate, offset};
-use stampino_param::primitives::{sphere, torus};
-use stampino_param::{
+use stampo::mesh::{Mesh, surface_nets};
+use stampo::q30f::{MeshDistance, offset_with_mesh, shell_with_mesh};
+use stampo::{Sdf, Settings, Unit, evaluate, offset};
+use stampo_param::primitives::{sphere, torus};
+use stampo_param::{
     Blend, BlendOperation, CircularPattern, Cylinder, Difference, Extrusion, Graph, Intersection,
     Node, NodeId, Shell, Tpms, TpmsKind, Transform, Union,
 };
@@ -86,14 +86,14 @@ fn edge(g: &mut Graph) -> Result<NodeId, BoxError> {
 
 fn m3_json() -> Result<serde_json::Value, BoxError> {
     let path = format!(
-        "{}/../../crates/stampino/tests/golden/m3_bracket.json",
+        "{}/../../crates/stampo/tests/golden/m3_bracket.json",
         env!("CARGO_MANIFEST_DIR")
     );
     Ok(serde_json::from_slice(&std::fs::read(path)?)?)
 }
 
 fn read_into(g: &mut Graph, value: &serde_json::Value) -> Result<NodeId, BoxError> {
-    let (graph, root) = stampino_param::read(&serde_json::to_vec(value)?)?;
+    let (graph, root) = stampo_param::read(&serde_json::to_vec(value)?)?;
     *g = graph;
     Ok(root)
 }
@@ -607,10 +607,10 @@ fn main() -> Result<(), BoxError> {
     // M1 impeller
     {
         let path = format!(
-            "{}/../../crates/stampino/tests/golden/m1_radial_impeller.json",
+            "{}/../../crates/stampo/tests/golden/m1_radial_impeller.json",
             env!("CARGO_MANIFEST_DIR")
         );
-        let (graph, root) = stampino_param::read(&std::fs::read(path)?)?;
+        let (graph, root) = stampo_param::read(&std::fs::read(path)?)?;
         let sdf = evaluate(&graph, root, &Settings::new(1.0, Settings::DEFAULT_BAND)?.with_hermite(Settings::DEFAULT_HERMITE_STEPS)?)?;
         let m1 = dc_mesh(sdf.hermite.as_ref().ok_or("no hermite")?, 1.0, QefMode::Clamped)?;
         let (nv, nt, mf) = check_mesh_valid(&m1);

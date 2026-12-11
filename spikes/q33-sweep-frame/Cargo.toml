@@ -9,14 +9,14 @@ publish = false
 [dependencies]
 arris = { version = "0.9.1", default-features = false }
 brodo = { version = "1", default-features = false }
-stampino = { path = "../../crates/stampino" }
-stampino-param = { path = "../../crates/stampino-param" }
+stampo = { path = "../../crates/stampo" }
+stampo-param = { path = "../../crates/stampo-param" }
 
 [profile.dev.package."*"]
 opt-level = 2
 
-[profile.dev.package.stampino]
+[profile.dev.package.stampo]
 opt-level = 1
 
-[profile.dev.package.stampino-param]
+[profile.dev.package.stampo-param]
 opt-level = 1

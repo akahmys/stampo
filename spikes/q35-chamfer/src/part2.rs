@@ -6,10 +6,10 @@
 use std::error::Error;
 use std::f64::consts::{FRAC_1_SQRT_2, PI};
 
-use stampino::brodo::hermite::Hermite;
-use stampino::brodo::tree::Axis;
-use stampino::{Settings, Unit, dual_contouring, evaluate};
-use stampino_param::{
+use stampo::brodo::hermite::Hermite;
+use stampo::brodo::tree::Axis;
+use stampo::{Settings, Unit, dual_contouring, evaluate};
+use stampo_param::{
     Blend, BlendOperation, Curve, Difference, Extrusion, Graph, Intersection, Node, NodeId,
     Profile, Transform, Union,
 };

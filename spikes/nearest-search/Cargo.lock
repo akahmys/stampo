@@ -125,8 +125,8 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 name = "nearest-search"
 version = "0.0.0"
 dependencies = [
- "stampino",
- "stampino-param",
+ "stampo",
+ "stampo-param",
 ]
 
 [[package]]
@@ -222,16 +222,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "stampino"
+name = "stampo"
 version = "0.4.0"
 dependencies = [
  "brodo",
- "stampino-param",
+ "stampo-param",
  "thiserror",
 ]
 
 [[package]]
-name = "stampino-param"
+name = "stampo-param"
 version = "0.4.0"
 dependencies = [
  "serde",

@@ -1,6 +1,6 @@
 # A shell's outer normal for an operand found numerically
 
-Q25 (ROADMAP.md §3), run 2026-11-23 against stampino at the commit `OUTPUT.txt` names, its
+Q25 (ROADMAP.md §3), run 2026-11-23 against stampo at the commit `OUTPUT.txt` names, its
 plan approved by the owner in the session. It reads no code from outside the repository.
 
 ## The question

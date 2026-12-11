@@ -1,6 +1,6 @@
-# Q11: does arris intersect and place stampino's solids?
+# Q11: does arris intersect and place stampo's solids?
 
-The spike of ROADMAP.md §3, Q11, run 2026-11-08 against stampino at 11b82b4 and arris 0.9.1
+The spike of ROADMAP.md §3, Q11, run 2026-11-08 against stampo at 11b82b4 and arris 0.9.1
 (its licence on `deny.toml`'s allow-list, ADR-0007), its default feature `serde` left out as the workspace has
 it, in the dev profile. Its plan was approved by the human in the session. OpenCASCADE
 7.9.3 was run as a program, DRAWEXE, its source never read (AGENTS.md S1). Every figure
@@ -9,8 +9,8 @@ below is printed in [OUTPUT.txt](OUTPUT.txt).
 ## Summary
 
 **Placement: yes.** `arris::ops::transform` (a translation, a turn about a slanted axis)
-and `arris::ops::mirror` (a slanted plane) moved each of stampino's kinds of solid, built
-by stampino-brep's own `brep`: a cylinder, a polygon's and a circle's extrusion, a
+and `arris::ops::mirror` (a slanted plane) moved each of stampo's kinds of solid, built
+by stampo-brep's own `brep`: a cylinder, a polygon's and a circle's extrusion, a
 polygon's and a circle's revolution, a thickening and M1's outer scroll. OpenCASCADE read
 every result as valid with no free boundary, of the solid's volume, and `bcut` either way
 between it and the solid moved by OpenCASCADE's own `ttranslate`, `trotate` or `tmirror`
@@ -34,7 +34,7 @@ The two runs wrote the same bytes for every file (`diff -r`).
 
 ## How
 
-`q11-arris-common <dir>` builds each solid with `stampino_brep::brep` and works in a clone
+`q11-arris-common <dir>` builds each solid with `stampo_brep::brep` and works in a clone
 of the model it built (PLANNING.md §3.4); an intersection's two operands are a union's two
 solids, built so in one model, the second moved by `transform` where the case says. Every
 operand and result is written to `<dir>` by `arris::io::step::write`, and `cases.tcl`

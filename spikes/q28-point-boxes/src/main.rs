@@ -1,5 +1,5 @@
 //! Q28: the point field skipping a shape whose box, grown by the widened band, does not hold
-//! the point, as the patched copy's `stampino::q28::set_mode` sets it (0 HEAD, 1 skip,
+//! the point, as the patched copy's `stampo::q28::set_mode` sets it (0 HEAD, 1 skip,
 //! 2 skip and check the value skipped).
 //!
 //! `digests`: each fixture's Hermite data and named mesh, their bits folded into digests,
@@ -8,14 +8,14 @@
 //! timed by the caller.
 //!
 //! Extended (R1): each step's reach, a tree of a union's parts' reaches, a walk down from
-//! the root, and the named mesh's edges in parallel, as `stampino::q28::set_r1` and
+//! the root, and the named mesh's edges in parallel, as `stampo::q28::set_r1` and
 //! `set_par` set them. `MODE` is `0` HEAD, `1` B1, `r` R1, `p` in parallel, `rp` both.
 //! `digests2 [FROM]`: each fixture's, from the FROM-th, digests under HEAD, R1, in parallel and both. `chain N
 //! MODE`: N unions nested, each of the one before and one cube, timed.
 
 use brodo::tree::Axis;
-use stampino::{Settings, Unit, evaluate, named_mesh};
-use stampino_param::{
+use stampo::{Settings, Unit, evaluate, named_mesh};
+use stampo_param::{
     Blend, BlendOperation, CircularPattern, Composite, Cylinder, Difference, Extrusion, Graph,
     Intersection, LinearPattern, Node, NodeId, Parameter, Shell, Tpms, TpmsKind, Transform, Union,
 };
@@ -24,14 +24,14 @@ type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
 #[cfg(feature = "instrumented")]
 fn set_mode(mode: u8) {
-    stampino::q28::set_mode(mode);
+    stampo::q28::set_mode(mode);
 }
 #[cfg(not(feature = "instrumented"))]
 fn set_mode(_: u8) {}
 #[cfg(feature = "instrumented")]
 fn set_r1(r1: bool, par: bool) {
-    stampino::q28::set_r1(r1);
-    stampino::q28::set_par(par);
+    stampo::q28::set_r1(r1);
+    stampo::q28::set_par(par);
 }
 #[cfg(not(feature = "instrumented"))]
 fn set_r1(_: bool, _: bool) {}
@@ -52,7 +52,7 @@ fn set(mode: &str) -> Result<(), BoxError> {
 }
 #[cfg(feature = "instrumented")]
 fn take() -> (u64, f64) {
-    stampino::q28::take()
+    stampo::q28::take()
 }
 #[cfg(not(feature = "instrumented"))]
 fn take() -> (u64, f64) {
@@ -105,8 +105,8 @@ fn cube(graph: &mut Graph, lo: [f64; 3], hi: [f64; 3]) -> Result<NodeId, BoxErro
 }
 
 fn golden(name: &str) -> Result<(Graph, NodeId), BoxError> {
-    let bytes = std::fs::read(format!("{}/../../crates/stampino/tests/golden/{name}.json", env!("CARGO_MANIFEST_DIR")))?;
-    Ok(stampino_param::read(&bytes)?)
+    let bytes = std::fs::read(format!("{}/../../crates/stampo/tests/golden/{name}.json", env!("CARGO_MANIFEST_DIR")))?;
+    Ok(stampo_param::read(&bytes)?)
 }
 
 fn fixtures() -> Result<Vec<(String, Graph, NodeId, f64)>, BoxError> {

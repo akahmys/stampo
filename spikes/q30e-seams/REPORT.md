@@ -1,6 +1,6 @@
 # A union's seams: the distance by its terms
 
-Q30e (ROADMAP.md §3, Q30), run 2026-11-29 against stampino at the commit `OUTPUT.txt` names,
+Q30e (ROADMAP.md §3, Q30), run 2026-11-29 against stampo at the commit `OUTPUT.txt` names,
 its plan approved by the owner in the session and changed once before it ran (below). It
 reads no code from outside the repository. Every figure below is in `OUTPUT.txt`, one run of:
 
@@ -16,7 +16,7 @@ the distance there be found to the model's box's diagonal times 10⁻⁹, and at
 
 ## The method and the rule, set before measuring
 
-**Method 1**, by the terms, at every such point (`stampino::q30e::by_terms`): each shape
+**Method 1**, by the terms, at every such point (`stampo::q30e::by_terms`): each shape
 near enough's own nearest point, one projection; where hidden, the nearest point on its
 meeting curve with each other such shape, by Newton's method on both constraints and a
 move along the curve; and the point three meet at; the nearest of those on the boundary,

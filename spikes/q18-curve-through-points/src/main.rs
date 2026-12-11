@@ -1,14 +1,14 @@
 //! Q18: how is a curve through given points made, its parameters by which rule? Global cubic
 //! B-spline interpolation, its knots by averaging the parameters, solved densely by
-//! Gauss–Jordan elimination with partial pivoting: `crates/stampino-brep/src/fit.rs`
-//! generalised from uniform parameters to given ones. Each curve is evaluated by stampino's
+//! Gauss–Jordan elimination with partial pivoting: `crates/stampo-brep/src/fit.rs`
+//! generalised from uniform parameters to given ones. Each curve is evaluated by stampo's
 //! own `curve::point`, `curve::tangent` and `law::value`.
 
 use std::f64::consts::PI;
 use std::time::Instant;
 
-use stampino::curve::{Side, point, tangent};
-use stampino_param::{Curve, Law};
+use stampo::curve::{Side, point, tangent};
+use stampo_param::{Curve, Law};
 
 /// The degree for `n` points: cubic, or n − 1 below four.
 fn degree(n: usize) -> usize {
@@ -268,7 +268,7 @@ fn measure(c: &Curve, points: &[[f64; 2]], u: &[f64], distance: impl Fn([f64; 2]
     Measured { at_points, deviation, sign_changes }
 }
 
-/// A verbatim copy of fit.rs's knots, basis and elimination (crates/stampino-brep/src/fit.rs
+/// A verbatim copy of fit.rs's knots, basis and elimination (crates/stampo-brep/src/fit.rs
 /// at the spike's commit), for checking that the generalisation keeps its bits.
 mod fit_copy {
     fn float(count: usize) -> f64 {
@@ -307,7 +307,7 @@ fn main() {
     let floor_law = (0..=1000)
         .map(|s| {
             let t = s as f64 / 1000.0;
-            (stampino::law::value::<f64>(&linear, t).unwrap() - (1.0 + 2.0 * t)).abs()
+            (stampo::law::value::<f64>(&linear, t).unwrap() - (1.0 + 2.0 * t)).abs()
         })
         .fold(0.0, f64::max);
     println!("E0 the comparison on Law::linear(1, 3), exact: largest error {floor_law:.3e}\n");
@@ -403,12 +403,12 @@ fn main() {
             let top = samples.iter().map(|&x| poly(x).abs()).fold(0.0, f64::max);
             let err = samples
                 .iter()
-                .map(|&x| (stampino::law::value::<f64>(&law, x).unwrap() - poly(x)).abs())
+                .map(|&x| (stampo::law::value::<f64>(&law, x).unwrap() - poly(x)).abs())
                 .fold(0.0, f64::max)
                 / top;
             let at = xs
                 .iter()
-                .map(|&x| (stampino::law::value::<f64>(&law, x).unwrap() - poly(x)).abs())
+                .map(|&x| (stampo::law::value::<f64>(&law, x).unwrap() - poly(x)).abs())
                 .fold(0.0, f64::max)
                 / top;
             line += &format!("  n {n}: {err:.2e}, {at:.2e}");

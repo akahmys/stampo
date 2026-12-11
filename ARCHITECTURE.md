@@ -5,23 +5,23 @@ a change to it goes through an ADR first (PLANNING.md §2).
 
 ## 1. Purpose and scope
 
-stampino is a general-purpose shape engine in pure Rust, a kernel of the kind PicoGK is
+stampo is a general-purpose shape engine in pure Rust, a kernel of the kind PicoGK is
 (ADR-0011). It evaluates a parametric **shape graph** into an SDF for analysis and into
 data for making the part: a mesh, and a B-rep.
 
 - It is a library. Shapes are written in code and looked at in outside tools, through the
-  files stampino and brodo write (§5.3); there is no viewer and no editing GUI.
+  files stampo and brodo write (§5.3); there is no viewer and no editing GUI.
 - It knows no device. How a device's shape follows from its specification (an impeller's,
   a pump's) is the user's, written as a template of generic nodes (§4.2).
 - It knows nothing of who uses it, and depends on no integration platform. A user who wants
-  stampino as the engine of one writes the adapter, on stampino's public API only.
+  stampo as the engine of one writes the adapter, on stampo's public API only.
 
 **Not in scope**
 
 | What | Whose |
 | :--- | :--- |
 | Device-specific design procedures and rules of thumb | the user's |
-| A making process's rules and thresholds (a draft angle, a minimum wall, an overhang allowed), and judging whether a shape can be made | the user's: stampino measures the shape's geometry (§5.1, ADR-0011) |
+| A making process's rules and thresholds (a draft angle, a minimum wall, an overhang allowed), and judging whether a shape can be made | the user's: stampo measures the shape's geometry (§5.1, ADR-0011) |
 | Importing external meshes, and converting them to SDFs | `colino` (§2, ADR-0011) |
 | The sparse volume data structure itself | brodo (§2) |
 | Numerical analysis | the user's |
@@ -33,9 +33,9 @@ data for making the part: a mesh, and a B-rep.
 
 | Crate | Contents | May depend on |
 | :--- | :--- | :--- |
-| `stampino-param` | Shape graphs: node definitions, canonicalization and serialization, representability flags, templates (§4) | nothing but `serde`, `serde_json`, `sha2` and `thiserror` |
-| `stampino` | Evaluating shape graphs: SDFs, Booleans, meshing, geometric measurements for making, the source-node field (§5) | `stampino-param`, brodo and `thiserror` |
-| `stampino-brep` | Shape graph → B-rep → STEP, and STEP → its triangulation grouped by face (§6) | `stampino-param`, `stampino`, whose evaluators give the shapes' points, arris (ADR-0030) and `thiserror`; OpenCASCADE run as a program, not linked |
+| `stampo-param` | Shape graphs: node definitions, canonicalization and serialization, representability flags, templates (§4) | nothing but `serde`, `serde_json`, `sha2` and `thiserror` |
+| `stampo` | Evaluating shape graphs: SDFs, Booleans, meshing, geometric measurements for making, the source-node field (§5) | `stampo-param`, brodo and `thiserror` |
+| `stampo-brep` | Shape graph → B-rep → STEP, and STEP → its triangulation grouped by face (§6) | `stampo-param`, `stampo`, whose evaluators give the shapes' points, arris (ADR-0030) and `thiserror`; OpenCASCADE run as a program, not linked |
 
 The dependency order between crates is CODING.md Rule 11, listed in
 `scripts/audit/project.py`.
@@ -46,8 +46,8 @@ recorded in ROADMAP.md §1, with its crates and tools:
 
 | From brodo | Used for |
 | :--- | :--- |
-| `brodo` | the sparse volume: `Topology`, `Field`, `Grid`; `GridView` and its file format; cross-section PNG output, in tests only: stampino's build leaves brodo's default features (PNG, VTK) out |
-| `colino` | importing external meshes and converting them to SDFs (the user's, not stampino's) |
+| `brodo` | the sparse volume: `Topology`, `Field`, `Grid`; `GridView` and its file format; cross-section PNG output, in tests only: stampo's build leaves brodo's default features (PNG, VTK) out |
+| `colino` | importing external meshes and converting them to SDFs (the user's, not stampo's) |
 
 ## 3. Repository layout
 
@@ -71,7 +71,7 @@ recorded in ROADMAP.md §1, with its crates and tools:
 ├── target/, out/                # build and run output, git-ignored
 ```
 
-## 4. Shape graphs (`stampino-param`)
+## 4. Shape graphs (`stampo-param`)
 
 ### 4.1 Nodes
 
@@ -116,24 +116,24 @@ usual ones, and `Curve::through` and `Curve3d::through` the cubic through points
 summed and divided by their total (ADR-0037, ADR-0050). A law is a scalar NURBS of its parameter, checked as a curve is, its values
 in place of points; `Law::linear` and `Law::constant` build the usual ones, on 0 to 1,
 `Law::through` the cubic through values at their abscissae, on the first to the last (ADR-0037), and
-`stampino::law::value` evaluates one by the same de Boor's algorithm.
-`stampino_param::Interpolation` is the cubic B-spline through points at given parameters,
+`stampo::law::value` evaluates one by the same de Boor's algorithm.
+`stampo_param::Interpolation` is the cubic B-spline through points at given parameters,
 from 2 to 256 of them (`MAX_POINTS`), each above the one before, of degree n − 1 below
 four, its knots their averages, its system solved by Gauss–Jordan elimination with partial
 pivoting, recorded once and replayed on each set of points (ADR-0037). A meridional map
 (`MeridionalMap`) refers to a curve in the (ρ, z) half-plane, its meridian, every control
 point's ρ above zero (`GraphError::InvalidParameter` otherwise), and maps (m′, θ) to the
 meridian's point at m′ turned by θ about z, where dm′ = dm/ρ from the meridian's start: it
-keeps angles, since ds² = dm² + ρ²dθ² = ρ²(dm′² + dθ²). `stampino::map::Meridional` integrates
+keeps angles, since ds² = dm² + ρ²dθ² = ρ²(dm′² + dθ²). `stampo::map::Meridional` integrates
 m′ over each span cut into 32 pieces, by Gauss–Legendre quadrature of 8 points, each
 interval halved until its halves agree with it within 10⁻¹⁴, and keeps m′ at each piece's
 start. It inverts m′ by Newton's method kept in a bracket at each piece's 16 Chebyshev
 nodes, once, and between them by the Chebyshev interpolant through them. A path
 (`OnMap` or `Curve3d`) is a curve in space: `OnMap` takes a map, then a plane curve it reads as (m′, θ), and carries the curve into
-space; `Curve3d` is a 3D NURBS directly in space (ADR-0050). `stampino::path::Path` gives either's points, its point nearest a given one (the search `curve::nearest` makes, over its knot spans; for a `Curve3d`, over those whose control points' box lies no farther than the nearest knot's point, ADR-0050), whether it closes (a `Curve3d` whose ends meet; an `OnMap` never) and one-sided derivative: for `OnMap`, by the chain rule through
+space; `Curve3d` is a 3D NURBS directly in space (ADR-0050). `stampo::path::Path` gives either's points, its point nearest a given one (the search `curve::nearest` makes, over its knot spans; for a `Curve3d`, over those whose control points' box lies no farther than the nearest knot's point, ADR-0050), whether it closes (a `Curve3d` whose ends meet; an `OnMap` never) and one-sided derivative: for `OnMap`, by the chain rule through
 du/dm′ = ρ/|C′|, from the meridian's span on that side of t, the
-other where m′ falls with t; for `Curve3d`, by `stampino::curve::point_3d` and `tangent_3d` (de Boor's algorithm on 4D homogeneous points, with `nearest_3d` searching its spans as `nearest` does). A ruled surface (`Ruled`) spans two paths,
-(1 − s)·A(t) + s·B(t) with s and t in [0, 1]; `stampino::surface::Ruled` finds its point
+other where m′ falls with t; for `Curve3d`, by `stampo::curve::point_3d` and `tangent_3d` (de Boor's algorithm on 4D homogeneous points, with `nearest_3d` searching its spans as `nearest` does). A ruled surface (`Ruled`) spans two paths,
+(1 − s)·A(t) + s·B(t) with s and t in [0, 1]; `stampo::surface::Ruled` finds its point
 nearest p by the nearest s in closed form for each t, the foot on the segment from A(t) to
 B(t), and t by the curves' sampled brackets and golden-section search over the spans both
 paths' knots make, then narrowed where the squared distance's slope by t, 2 (S − p)·S_t,
@@ -145,15 +145,15 @@ Lipschitz constant L ≥ 1: its field is φ = d − τ(t*)/2, d the distance to 
 t* its nearest point's t, so the solid is τ thick about the surface, its edges rounded by
 a ball; every control value of the law is above zero, so τ is (ADR-0012); its box is the hull of its two paths' boxes (the solid of revolution of its meridian's control points for `OnMap`, and the control points' box for `Curve3d`), grown by half
 the law's largest control value. A curve, a law, a map, a path or a surface is evaluated as part of a solid, never as one
-(`EvalError::NotASolid`); `stampino::curve::point` evaluates a curve by de Boor's algorithm
+(`EvalError::NotASolid`); `stampo::curve::point` evaluates a curve by de Boor's algorithm
 on homogeneous points, and
-`stampino::curve::nearest` finds its point nearest a given one: each span sampled evenly,
+`stampo::curve::nearest` finds its point nearest a given one: each span sampled evenly,
 every sample no farther than its neighbours bracketed between them, across a span's end or a
 closed curve's seam alike, each bracket narrowed by golden-section search within the
 search's steps (`EvalError::NotConverged` past them) to its tolerance in the parameter, or
 two ulps of the parameter where those are wider, so that knots far from zero are searched
 (ADR-0012), the nearest kept.
-`stampino::curve::tangent` gives its derivative by its parameter, one-sided (`Side::Before`
+`stampo::curve::tangent` gives its derivative by its parameter, one-sided (`Side::Before`
 or `Side::After`, which differ at a corner), from the last level but one of de Boor's
 blends of the homogeneous curve and the quotient rule.
 
@@ -228,7 +228,7 @@ joined, as an extrusion's, with the excess over the ends: past an end, where tha
 near as the point found, the distance beyond its plane, and within, less the distance to
 the nearer end face, the profile at its end in its plane. Its box is its path's grown by the
 largest scale times the profile's farthest point. It declares a Lipschitz constant (ADR-0028);
-that it keeps clear of itself is not checked. `stampino::sweep::Swept` gives its plane at
+that it keeps clear of itself is not checked. `stampo::sweep::Swept` gives its plane at
 each fraction of the way and its breaks, which its B-rep is built from (§6). A loft
 (`Loft`) takes an open path, a `Curve3d` whose ends do not meet or an `OnMap`, two
 sections or more, each a closed profile at a fraction of the path's parameter, the first
@@ -244,14 +244,14 @@ polygon's. Its frame and field are the sweep's, unscaled and untwisted, the prof
 point's fraction taking the profile's place and each end face its end section; its box is
 its path's grown by the farthest control point of any section, a blend of two lying within
 their control points' blends. It declares a Lipschitz constant (ADR-0028); that it keeps
-clear of itself is not checked. `stampino::sweep::Swept::section` gives its section at
+clear of itself is not checked. `stampo::sweep::Swept::section` gives its section at
 each fraction of the way, which its B-rep is built from (§6). A circular pattern takes one operand
 and a count of copies, one or more, copy k turned about z by 2πk/count, anticlockwise seen
 from +z. A linear pattern (`LinearPattern`) takes one operand, a step, a vector of a length
 above zero, and a count of copies, one or more, copy k moved by k times the step; a grid is
 a linear pattern of a linear pattern. A reader holds either pattern's count to
 `ReadLimits::pattern_copies`. A box, a sphere, a torus and a cone (or a frustum) are
-functions of `stampino_param::primitives` adding the nodes that make them, an extrusion or a
+functions of `stampo_param::primitives` adding the nodes that make them, an extrusion or a
 revolution, no kind of node of their own; a sphere's profile is its half circle closed down
 the axis, one curve (ADR-0012). A TPMS (`Tpms`) is a sheet of the gyroid, Schwarz P or the diamond (`TpmsKind`), of
 a period and a thickness, finite and positive, its lattice on the origin, cut by a solid it
@@ -261,12 +261,12 @@ its Hermite data is made as every shape's (§5.4).
 Evaluation walks with a stack the instances the root reaches, each a node placed at
 G · Rz(α): an angle α about z, and a general part G, a similarity, none where no transform
 is reached, so that such an instance is placed as by α alone, bit for bit (ADR-0017). A
-turn's sine and cosine are `stampino::sin_cos`'s: 0 and ±1 exactly where its angle is the
+turn's sine and cosine are `stampo::sin_cos`'s: 0 and ±1 exactly where its angle is the
 `f64` nearest a multiple of a quarter turn (ADR-0044 item 5). A
 pattern's copies are its operand at their angles added to α; a union's operands take its
 place; a transform's operand is placed at G · Rz(α) · T, its angle zero, and a linear
 pattern's copy k as by a transform moving it k times the step, the product, not a sum of
-steps, which rounds. Each G is kept once in a table, `stampino::Placements`, an instance
+steps, which rounds. Each G is kept once in a table, `stampo::Placements`, an instance
 keyed by its node, α's bits and G's row, at most 2²⁰ rows (`EvalError::TooManyPlacements`,
 naming the transform or the linear pattern); a TPMS placed by a transform is
 refused (`EvalError::TransformedSheet`). The walk takes a pattern's copies one at a time,
@@ -279,13 +279,13 @@ instance's grid is moved to its last user and copied for the others.
 
 A device part (an impeller) is a template: a composite node whose subgraph is built from
 generic nodes, and which behaves as one node from outside. The procedure that builds the
-subgraph from parameters is the user's, code implementing the `Template` trait; stampino
+subgraph from parameters is the user's, code implementing the `Template` trait; stampo
 provides the mechanism only: the composite node, naming the template and its subgraph's
 root, building the subgraph again with other parameters, and passing parameters in as
 scalar nodes, to which every number a node holds may refer (ADR-0012).
 
 A `Template` declares its parameters, names and defaults, and builds its subgraph from
-their nodes, returning its root, a solid. `stampino_param::instantiate` adds the parameters,
+their nodes, returning its root, a solid. `stampo_param::instantiate` adds the parameters,
 each its default or an override given by name (`GraphError::UnknownParameter` for a name
 not declared), builds the subgraph, and adds the `Composite` node: the template's name, its
 parameter nodes (parameters only, `GraphError::NotAParameter` otherwise) and the root,
@@ -299,26 +299,26 @@ new generic node is added only when a template cannot express the shape.
 Every node implements both SDF evaluation and B-rep evaluation, or carries a flag saying it
 cannot (TPMS and the other SDF-only nodes): `Node::has_brep`, false for a TPMS, a blend (ADR-0035), a chamfer (ADR-0054), a shell (ADR-0036), and an offset, opening or closing (ADR-0032, ADR-0045). The flag
 propagates through the graph, and a graph containing an SDF-only node is a different type,
-"SDF only: no B-rep, no STEP", which `stampino-brep` does not accept (ADR-0013):
+"SDF only: no B-rep, no STEP", which `stampo-brep` does not accept (ADR-0013):
 `Graph::representation(root)` refuses a root that makes no solid (`GraphError::NotASolid`),
 walks the nodes the root reaches and gives a
 `Representation`, a `Brepable` if none lacks a B-rep, else an `SdfOnly` naming the first
-found; only it makes either, and `stampino_brep::brep` takes a `Brepable`, so passing an
+found; only it makes either, and `stampo_brep::brep` takes a `Brepable`, so passing an
 `SdfOnly` does not compile, which a `compile_fail` doctest beside its compiling twin shows. The type says how a shape is represented, not
 how it is made: whether a shape can be cast, printed or machined is the user's judgement,
-from what stampino measures (§5.1), whichever type it has.
+from what stampo measures (§5.1), whichever type it has.
 
 ### 4.4 Canonical form and hashing
 
 A graph is canonicalized, then serialized with a fixed notation for floating-point numbers,
-so that its hash is stable (ADR-0014). The serialized graph is input stampino did not write
+so that its hash is stable (ADR-0014). The serialized graph is input stampo did not write
 (CODING.md Rule 3, TESTING.md T6).
 
 - Only the nodes the root reaches are written, numbered afresh in the order a depth-first
   walk finishes them, operands in their order, so the root is last. Nodes alike in kind,
   parameters and canonical operands are written once. A union's operands keep their order.
 - A float is written as the hex of its bits, −0 as +0, which gives the same SDF.
-- The format is JSON carrying its version, `stampino_param::FORMAT`, 4 since a graph
+- The format is JSON carrying its version, `stampo_param::FORMAT`, 4 since a graph
   carries its unit of length (`Graph::new(unit)`, `Unit`: µm, mm, cm, m, in, a closed set,
   ADR-0019), written after the version as its symbol; another version is refused, read
   before anything else, and an unknown unit by `GraphError::UnknownUnit`. A template
@@ -326,7 +326,7 @@ so that its hash is stable (ADR-0014). The serialized graph is input stampino di
   (`GraphError::UnitMismatch`). A value is written `{"Number": bits}` or
   `{"Scalar": number}`, a formula's expression as the text it was read from. The hash is the SHA-256
   of the serialization.
-- `stampino_param::read` reads the format, untrusted: another version, an unknown field or
+- `stampo_param::read` reads the format, untrusted: another version, an unknown field or
   kind, or a float not written as 0x and sixteen lower-case hex digits is refused by name,
   and every node is checked as `Graph::add` checks it. A serialization need not be
   canonical to be read; written again, it is.
@@ -339,7 +339,7 @@ so that its hash is stable (ADR-0014). The serialized graph is input stampino di
 
 ### 4.5 Differentiability
 
-Evaluators are generic over the scalar type (`T: Scalar`, stampino's own trait, holding only
+Evaluators are generic over the scalar type (`T: Scalar`, stampo's own trait, holding only
 the operations evaluators use); the dual number they are given takes ∂/∂x, ∂/∂y and ∂/∂z,
 and the slopes along the probe's two directions, turned into each placed shape's frame and
 passed to its field, by which it compares on a tie of values (ADR-0044 items 2, 3 and 9).
@@ -364,7 +364,7 @@ from a mesh is reached, to keep its mesh; the pointwise field never reads the gr
 
 A graph holds no script; whether and when an embedded one arrives is Q5 (ROADMAP.md §4).
 
-## 5. Evaluation (`stampino`)
+## 5. Evaluation (`stampo`)
 
 The grid operations, what works on brodo's grids, Hermite data and meshes alone (Booleans,
 offsets and shells, meshing and its repair, the measurements, binary STL, and the scalar
@@ -389,12 +389,12 @@ settings or an `Sdf` stays outside it and calls it; the public API is the same e
 | Parametric surface → SDF | the closest point found numerically, then the thickness distribution applied |
 | SDF → mesh | Surface Nets (`surface_nets`): a vertex in each cell of eight voxel centres where φ changes sign, the mean of its edges' linear crossings; a quad of the four cells around each edge where φ changes sign, counter-clockwise seen from outside; only cells whose lowest corner is in a leaf are looked at, since φ keeps its sign over any cell a tile or the background touches. Dual Contouring with a QEF (`dual_contouring`): takes `Sdf::hermite` (refusing `None` with `EvalError::NoHermite`), solves each dual cell's 3×3 QEF about its crossings' mass point (`qef.rs`), splits each quad along the diagonal with better normal alignment, and runs up to 8 passes of local self-intersection and degeneracy repair damping only incident vertices toward their cell mass point (ADR-0049). Both are serial |
 | Mesh output | binary STL (`write_stl`), meshed from the SDF: a fixed header not beginning `solid`, unit normals, coordinates in the graph's unit, which STL does not carry. A mesh named by faces (`named_mesh`) is `surface_nets`'s, both triangles of a quad named by the face deciding the crossing on its edge, between voxel centres, found and named as §5.4's Hermite data's groups are; each face's mesh is written as an STL of its own (ADR-0038) |
-| Measurements for making | stampino measures the shape's geometry and holds no making process's rule or threshold; the user judges from the measurements (ADR-0011, amended). Walls thinner than a thickness the user gives (`thin_walls(graph, root, settings, min_thickness)`): an inside voxel whose Euclidean depth `d_QEF(S)` (distance to the solid's Hermite-QEF surface `qef::dc_mesh`) is at least that of its 26 neighbours, on the medial axis, and shallower than half the minimum is on a wall too thin. Inside tiles within `min_thickness / 2 + 2h` of leaves are split on demand (bounded by `settings.max_regions()`), so `min_thickness` is not capped at twice the band and union seams are not falsely reported. A medial voxel is shallower than the wall's half thickness by its distance from the medial surface, so a wall thicker than the minimum by less than twice that distance may be reported (0.28 of a voxel on M1's impeller, ADR-0025, ADR-0045). Wall thickness field (`thickness_field(graph, root, settings)` → `ThicknessField { grid, meta }`): splits every inside tile into leaves (bounded by `settings.max_regions()` before allocation), evaluates `d_QEF(S)` at every inside voxel, extracts discrete medial balls `(m, r = d_QEF(m))` sorted by descending `r`, and assigns every inside voxel `p` the diameter `2r` of the largest covering medial ball (at least `2 · d_QEF(p)`), with `0` outside, removing `thin_walls`'s `2 × band` cap and union-seam bias (ADR-0025, ADR-0045). Closed voids (`closed_voids(&sdf)`): labels all air regions (`φ ≥ 0`, including tiles and unallocated background) under 6-connectivity via `brodo::analysis::label` and returns every component that does not reach the unbounded exterior, each with its voxel count (counting enclosed unallocated `LEAF_EDGE³` background blocks inside its bounding box), approximate volume `voxels · h³` (±½h on the boundary), world-space bounding box and an interior representative point; features thinner than `h` are not resolved at that voxel size (ADR-0048). The measurements not built yet are ROADMAP.md §2's |
+| Measurements for making | stampo measures the shape's geometry and holds no making process's rule or threshold; the user judges from the measurements (ADR-0011, amended). Walls thinner than a thickness the user gives (`thin_walls(graph, root, settings, min_thickness)`): an inside voxel whose Euclidean depth `d_QEF(S)` (distance to the solid's Hermite-QEF surface `qef::dc_mesh`) is at least that of its 26 neighbours, on the medial axis, and shallower than half the minimum is on a wall too thin. Inside tiles within `min_thickness / 2 + 2h` of leaves are split on demand (bounded by `settings.max_regions()`), so `min_thickness` is not capped at twice the band and union seams are not falsely reported. A medial voxel is shallower than the wall's half thickness by its distance from the medial surface, so a wall thicker than the minimum by less than twice that distance may be reported (0.28 of a voxel on M1's impeller, ADR-0025, ADR-0045). Wall thickness field (`thickness_field(graph, root, settings)` → `ThicknessField { grid, meta }`): splits every inside tile into leaves (bounded by `settings.max_regions()` before allocation), evaluates `d_QEF(S)` at every inside voxel, extracts discrete medial balls `(m, r = d_QEF(m))` sorted by descending `r`, and assigns every inside voxel `p` the diameter `2r` of the largest covering medial ball (at least `2 · d_QEF(p)`), with `0` outside, removing `thin_walls`'s `2 × band` cap and union-seam bias (ADR-0025, ADR-0045). Closed voids (`closed_voids(&sdf)`): labels all air regions (`φ ≥ 0`, including tiles and unallocated background) under 6-connectivity via `brodo::analysis::label` and returns every component that does not reach the unbounded exterior, each with its voxel count (counting enclosed unallocated `LEAF_EDGE³` background blocks inside its bounding box), approximate volume `voxels · h³` (±½h on the boundary), world-space bounding box and an interior representative point; features thinner than `h` are not resolved at that voxel size (ADR-0048). The measurements not built yet are ROADMAP.md §2's |
 | Mass properties | `mass_properties(&sdf)`: the volume, the centroid and the inertia tensor about it, at unit density, each voxel counting clamp(½ − φ/h, 0, 1) of its cube and an inside tile its whole, summed serially in the grid's order in voxel coordinates about the first leaf's origin and carried to the world by the SDF's transform; a grid holding nothing inside is refused (`EvalError::NoVolume`). Their error falls as h² and is set by sharp edges and curvature: in volume about 0.27·h² per unit length of sharp edge and 0.07·h²·A/R for curved faces of area A and radius R, a plate of side L and thickness t about 2·h²/(t·L); in inertia about two and a half times the volume's relative error; in the centroid under a tenth of it (`spikes/q22-mass`, 2026-11-29). `mass::estimated(graph, root, settings)` gives them with an estimate of each one's error, `ESTIMATE_FACTOR`, 5.5, times the larger spread from the same at 2h and from the solid moved by half a voxel along each axis, the lattice's place setting the error along it (`spikes/q22d-estimate`); a wall thinner than 2h is lost alike at each, and the estimate can fall under the error there (ADR-0047). A union's seams leave the volume within these bounds, the weight reading φ within half a voxel of the boundary alone. `surface_area(&sdf)`: the solid's surface area in the SDF's unit squared, summed serially over the triangles of its Hermite-QEF Dual Contouring mesh (`qef::dc_mesh`, ADR-0045); refuses an SDF without Hermite data (`EvalError::NoHermite`) and an empty mesh (`EvalError::NoVolume`). At a voxel of 1/50 of the largest dimension, relative error is within 1 % across Q22's eight non-plate references (worst 2.32·10⁻³ on a torus, O(h²) on smooth curved surfaces, 1.08·10⁻¹³ on an axis-aligned box, 3.49·10⁻⁴ on a turned box) and within 1 % on thin plates from t/h = 2 (`spikes/q22b-area`, 2026-11-30, ADR-0047) |
 
 ### 5.2 The source-node field
 
-Beside the SDF, stampino outputs a field naming, at each point, the node that decides the
+Beside the SDF, stampo outputs a field naming, at each point, the node that decides the
 shape there. It is recorded when a CSG min / max chooses between its operands. A user picks
 a surface in 3D with it and finds the node that made it.
 
@@ -415,7 +415,7 @@ a surface in 3D with it and finds the node that made it.
 
 ### 5.3 Viewing
 
-stampino shows nothing (ADR-0031). A grid is looked at through brodo's outputs, a slice as
+stampo shows nothing (ADR-0031). A grid is looked at through brodo's outputs, a slice as
 PNG or VTK at the release ROADMAP.md §1 records, which the user calls with brodo's features; a part
 through its STL (§5.1) or STEP (§6).
 
@@ -423,7 +423,7 @@ through its STL (§5.1) or STEP (§6).
 
 When the settings ask (`Settings::with_hermite`, its bisection's most steps, 160 by
 default), evaluation makes Hermite data beside the SDF, on its topology, in brodo's public
-format, `brodo::hermite::Hermite`, in the `Sdf`'s `hermite`; stampino makes no format of its
+format, `brodo::hermite::Hermite`, in the `Sdf`'s `hermite`; stampo makes no format of its
 own, and a user writes it by `Hermite::entries` with `Sdf::hermite_meta` and brodo's cache
 file (ADR-0020), at its version 3. That metadata is the SDF's, named `hermite`, without
 `brodo.sdf.version`, which brodo refuses on a set's entries: the same lattice, unit and free pairs otherwise. It is made
@@ -521,7 +521,7 @@ from the shapes exactly, for every shape and join.
 - The set is made serially, so the same at any thread count; brodo checks it whole, and a
   refusal is `EvalError::HermiteRefused`.
 
-## 6. B-rep and STEP (`stampino-brep`)
+## 6. B-rep and STEP (`stampo-brep`)
 
 A B-rep is built with arris (a pure-Rust CAD kernel) and written as STEP by it (ADR-0030).
 Each solid is assembled from its vertices, its edges with their curves and its faces with
@@ -531,7 +531,7 @@ exact takes arris's surfaces: a polygon's extrusion and revolution are arris's s
 faces planes, cylinders and cones, a full turn one face with its seam; a curve's are a
 NURBS face for each knot span swept or turned. Any other's faces are B-spline surfaces
 fitted through points of the shape computed from its parametric definition, by
-`stampino_param::Interpolation` at uniform parameters, and no fitted face has a flat corner, which folds its
+`stampo_param::Interpolation` at uniform parameters, and no fitted face has a flat corner, which folds its
 triangulation. Each edge of a NURBS face is one of its surface's boundary rows, so that its
 pcurve is exact, a line in (u, v); an edge on a plane is drawn there by its control points
 projected on it, and the plane's face, its edges and their vertices take a tolerance of
@@ -541,10 +541,10 @@ or the data section, encoded as ISO 10303-21 asks: an apostrophe and a reverse s
 doubled, a control character as `\X\`, and any other past ASCII as an `\X4\` run (ADR-0030). Parts are written as solids apart, with no union,
 which a CAD reading them joins, unless the B-rep is fused (below).
 
-`stampino_brep::brep(&shape)`, `shape` a `Brepable` (§4.3), gives a `Brep`: its solids in millimetres, the
+`stampo_brep::brep(&shape)`, `shape` a `Brepable` (§4.3), gives a `Brep`: its solids in millimetres, the
 graph's lengths in its unit converted, and its faces' names, each the name of the SDF's face
 it is built from, `{path}{kind}{node}:{face}`, as Hermite data and a named mesh give it
-(§5.4, `stampino::FaceNames`, ADR-0038): each shape numbers its faces as it builds them by
+(§5.4, `stampo::FaceNames`, ADR-0038): each shape numbers its faces as it builds them by
 the SDF's numbers, a profile wound the other way, a revolution's faces by the edge arris
 records each was turned from, a scroll's, a sweep's and a loft's pieces and a thickening's patches sharing their
 face's number, and the instance's path is the one the SDF's walk finds, looked up by the
@@ -565,10 +565,10 @@ too (`BrepError::TooManyPoints`, naming the node whose points pass it), and it h
 matrix depends on its parameters alone, so its elimination is recorded once for each
 number of points and replayed on each set of them, the same bits as eliminating with them. A
 node's solid is built once and each copy turned from it, its points, its curves' and
-surfaces' points and frames mapped by the angle's sine and cosine, `stampino::sin_cos`'s; the angles are `stampino::copy_angle`'s, public so that they are the SDF's bit for
+surfaces' points and frames mapped by the angle's sine and cosine, `stampo::sin_cos`'s; the angles are `stampo::copy_angle`'s, public so that they are the SDF's bit for
 bit. A copy placed by a transform is built at its general part's scale, the scale taken
 into the lengths it is built with as the unit is, turned by its angle, and moved by the
-rest of G, `stampino::Affine`, composed as evaluation composes it: where G's orthogonal
+rest of G, `stampo::Affine`, composed as evaluation composes it: where G's orthogonal
 part reverses, arris's `mirror` in the plane z = 0, then its `transform` by the turn left
 and the translation, each moving the body whole, its k-th face made from the body's k-th,
 so that names carry over (ADR-0030). A transform within a difference's or an
@@ -595,7 +595,7 @@ edges there. Its faces are the sides, numbered as the SDF's, each's pieces in tu
 the start and the end. A full turn has no ends if they meet
 within 10⁻⁹ mm, its last sides sharing its first's edges. A sweep, its profile
 anticlockwise in (u, v), is carried along its path in the frame its field takes
-(`stampino::sweep::Swept::station`, §4.1), so that the B-rep and the SDF share one frame:
+(`stampo::sweep::Swept::station`, §4.1), so that the B-rep and the SDF share one frame:
 its sides are fitted as a scroll's are, a face for each edge or knot span and each piece of
 the path between its own and its laws' knots (`Swept::breaks`), a point at least every π/64
 of the tangent's turn and the twist's together, summed at 33 points of the piece, at least
@@ -657,8 +657,8 @@ overlapping operands are not double-counted, and any separate bodies are combine
 parallel-axis theorem; a B-rep with no positive volume is refused by
 `BrepError::Eval(EvalError::NoVolume)`.
 
-`stampino-brep` also reads STEP, and is the only crate that reads or writes it (ADR-0018).
-`stampino_brep::read(path, unit, deflection)` runs OpenCASCADE's DRAWEXE, which the user
+`stampo-brep` also reads STEP, and is the only crate that reads or writes it (ADR-0018).
+`stampo_brep::read(path, unit, deflection)` runs OpenCASCADE's DRAWEXE, which the user
 installs, found on the `PATH` or named by `Reader::with_program`, as a child process in a
 scratch directory of its own, on a copy of the file, so that no path reaches its Tcl
 (ADR-0030); without it, reading is refused by `ReadError::NoProgram`. DRAWEXE triangulates
@@ -677,10 +677,10 @@ file sets its size against the deflection, so DRAWEXE's script refuses before it
 deflection under a hundred-thousandth of the shape's bounding box's diagonal
 (`ReadError::TooFine`) and faces past the limit, and after it triangles past the limit,
 before any face is written; DRAWEXE is stopped past its seconds, and no file it writes is
-read past what the limits let through. What DRAWEXE gives back is taken by `stampino_brep::take`,
+read past what the limits let through. What DRAWEXE gives back is taken by `stampo_brep::take`,
 public so that it is fuzzed apart from the program. Turning the mesh into an SDF
 is `colino`'s, on the user's side. A B-rep read is not a node of a graph. A file is
-untrusted input: `stampino-brep` joins `UNTRUSTED_INPUT`, and what it cannot read is refused
+untrusted input: `stampo-brep` joins `UNTRUSTED_INPUT`, and what it cannot read is refused
 by a structured `ReadError`: the limit passed, DRAWEXE's last line when it read no shape,
 the face by its number and what is wrong with its triangles, or the directed edges left
 unmatched. Booleans of B-reps, and
@@ -690,12 +690,12 @@ writing a B-rep read back with generated shapes, are not in it.
 
 | | |
 | :--- | :--- |
-| **Input** | a shape graph (`stampino-param`'s types, or their serialization), carrying its unit of length (a closed set of units, ADR-0019), and evaluation settings: voxel size, in the graph's unit, band width, which outputs |
-| **Output** | the SDF (a brodo `Grid` with its `GridMeta`, in the graph's unit, or a `GridView` file), Hermite data when the settings ask for it (§5.4), a mesh (STL), the measurements for making (§5.1), the source-node field, the field and its sensitivity to a parameter at points (`sensitivity(&graph, root, &settings, parameter, &points)`, §4.5), STEP (`stampino-brep`) |
+| **Input** | a shape graph (`stampo-param`'s types, or their serialization), carrying its unit of length (a closed set of units, ADR-0019), and evaluation settings: voxel size, in the graph's unit, band width, which outputs |
+| **Output** | the SDF (a brodo `Grid` with its `GridMeta`, in the graph's unit, or a `GridView` file), Hermite data when the settings ask for it (§5.4), a mesh (STL), the measurements for making (§5.1), the source-node field, the field and its sensitivity to a parameter at points (`sensitivity(&graph, root, &settings, parameter, &points)`, §4.5), STEP (`stampo-brep`) |
 | **Determinism** | the same graph and settings give bit-identical output, in parallel as well (ADR-0014, CODING.md Rule 22), so a user can cache and reproduce results |
 | **Graph hash** | a function giving the stable hash of the canonical serialization (§4.4) |
-| **The call** | `evaluate(&graph, root, &settings)` gives an `Sdf`: the `Grid<f32>`, and its `GridMeta`, named `sdf`, in the graph's unit and the settings' voxel size, voxel `i` mapped to its corner as brodo's SDF convention has it, its free pairs `brodo.sdf.version`, `stampino.graph_hash` and `stampino.format`. `Settings::new(voxel_size, band)` takes both; `with_max_regions` sets the budget of leaf-sized regions all the shapes may consider together (2²² by default, at most 2³² − 1, the most leaves brodo numbers in a grid, so that no grid within it outgrows brodo's numbering), which `evaluate` (and `evaluate_with_sources`, §5.2) counts from each shape instance's turned box, once per path from the root to it, a union's repeated operand being one, before allocating anything, refusing past it by `EvalError::OverBudget` naming the node; it counts apart, against the same budget, the regions the joins go over, a node of k ≥ 2 parts going over the regions below it ⌈log₂ k⌉ times once per path, those regions at most its box's, refusing past it by `EvalError::JoinsOverBudget` naming the node (ADR-0024); since patterns nest and multiply instances, each costing at least a region, enumerating the instances stops as soon as they pass the budget. `with_hermite` asks for Hermite data beside the SDF (§5.4). `stampino` re-exports brodo, so that a user names brodo's types at the revision stampino is built with |
-| **Errors** | a failure to build a shape is a structured error naming the node that caused it; brodo's refusals while a grid is built are stampino's own invariants broken, which no input reaches, and name no node (ADR-0024); so are `EvalError::UnsupportedTile`, `SourcesApart` within evaluation, `HermiteRefused` and arris's fast check refusing a solid stampino assembled, each variant's documentation naming what keeps input from it (ADR-0043). `NoNormal` is reached by no input known, and not shown unreachable |
+| **The call** | `evaluate(&graph, root, &settings)` gives an `Sdf`: the `Grid<f32>`, and its `GridMeta`, named `sdf`, in the graph's unit and the settings' voxel size, voxel `i` mapped to its corner as brodo's SDF convention has it, its free pairs `brodo.sdf.version`, `stampo.graph_hash` and `stampo.format`. `Settings::new(voxel_size, band)` takes both; `with_max_regions` sets the budget of leaf-sized regions all the shapes may consider together (2²² by default, at most 2³² − 1, the most leaves brodo numbers in a grid, so that no grid within it outgrows brodo's numbering), which `evaluate` (and `evaluate_with_sources`, §5.2) counts from each shape instance's turned box, once per path from the root to it, a union's repeated operand being one, before allocating anything, refusing past it by `EvalError::OverBudget` naming the node; it counts apart, against the same budget, the regions the joins go over, a node of k ≥ 2 parts going over the regions below it ⌈log₂ k⌉ times once per path, those regions at most its box's, refusing past it by `EvalError::JoinsOverBudget` naming the node (ADR-0024); since patterns nest and multiply instances, each costing at least a region, enumerating the instances stops as soon as they pass the budget. `with_hermite` asks for Hermite data beside the SDF (§5.4). `stampo` re-exports brodo, so that a user names brodo's types at the revision stampo is built with |
+| **Errors** | a failure to build a shape is a structured error naming the node that caused it; brodo's refusals while a grid is built are stampo's own invariants broken, which no input reaches, and name no node (ADR-0024); so are `EvalError::UnsupportedTile`, `SourcesApart` within evaluation, `HermiteRefused` and arris's fast check refusing a solid stampo assembled, each variant's documentation naming what keeps input from it (ADR-0043). `NoNormal` is reached by no input known, and not shown unreachable |
 
 ## 8. What the tests show
 
@@ -710,5 +710,5 @@ The tiers and rules are TESTING.md's; these are the properties they establish.
 | Cross-sections | golden images of representative shapes (an example impeller), which the agent also reads and inspects |
 | Measurements for making | a shape with a known thin wall is reported where the wall is thinner than the thickness given |
 | Mass properties | volume, centroid and inertia within 0.5 %, 0.5 % of the size and 1 % at a voxel of 1/50 against closed forms by the parallel-axis theorem: a cylinder, a sphere, a torus, a hollow cylinder, a cylinder on a box, an L of two boxes, a box along the axes and turned; M1 at a millimetre against arris's integral over its fused B-rep; the estimate at least the error on each, on plates of half a voxel to eight, on a box whose faces lie on the lattice and on a sphere at 1/25, where Q22d found the estimate hardest (`tests/mass.rs`, ADR-0047) |
-| Representability | a graph with an SDF-only node is refused by `stampino-brep` at compile time |
+| Representability | a graph with an SDF-only node is refused by `stampo-brep` at compile time |
 | Sensitivity | ∂φ/∂p within 1e-10 of Richardson's extrapolation of differences of the field at p ± δ, δ/2, δ/4 (δ = 1e-4), one-sided towards a larger p at a tie, on 22 fixtures of shapes' constants, transforms, a pattern, joins and parts p does not reach, and within 1e-9 on 15 fixtures through a nearest point's search (scrolls, lofts, moved sweeps and thickenings, and an unreached map path); each part not carried through refused by name (`tests/sensitivity.rs`, ADR-0055) |

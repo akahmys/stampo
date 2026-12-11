@@ -3,11 +3,11 @@
 //! given?
 //!
 //! Each fixture is a graph: its hard counterpart (the union or the difference, or the
-//! shell's solid) is built as a B-rep by `stampino_brep::brep` and fused; the edges between
+//! shell's solid) is built as a B-rep by `stampo_brep::brep` and fused; the edges between
 //! the two operands' faces are found twice, by the faces' names and by the operands' fields
 //! both vanishing at the edge's midpoint; arris fillets, chamfers or shells; and the result
 //! is checked at `Level::Full`, points on each of its faces are taken in the product's
-//! pointwise field of the soft node (`stampino::phi_at`, added by `phi.patch`), its volume
+//! pointwise field of the soft node (`stampo::phi_at`, added by `phi.patch`), its volume
 //! set against the SDF's with ADR-0047's estimate, and its STEP read by OpenCASCADE's
 //! DRAWEXE.
 //!
@@ -26,8 +26,8 @@ use arris::ops::measure::mass_properties;
 use arris::ops::{ShellSide, chamfer, fillet, shell};
 use arris::topo::provenance::Provenance;
 use arris::topo::{Body, Edge, EntityId, FaceId, Model, Orientation, Shape};
-use stampino::{Settings, Unit, faces_at, phi_at};
-use stampino_param::{
+use stampo::{Settings, Unit, faces_at, phi_at};
+use stampo_param::{
     Blend, BlendOperation, Chamfer, Curve, Cylinder, Difference, Extrusion, Graph, Law,
     MeridionalMap, Node, NodeId, OnMap, Representation, Ruled, Shell, Thickening, Transform,
     Union, primitives,
@@ -317,7 +317,7 @@ fn hard_brep(g: &Graph, root: NodeId) -> Result<(Model, Body, BTreeMap<FaceId, S
     let Representation::Brep(shape) = g.representation(root)? else {
         return Err("the hard root is SDF-only".into());
     };
-    let brep = stampino_brep::brep(&shape)?.fused()?;
+    let brep = stampo_brep::brep(&shape)?.fused()?;
     if brep.bodies().len() != 1 {
         return Err(format!("{} lumps", brep.bodies().len()).into());
     }
@@ -525,7 +525,7 @@ fn run(f: &Fixture, dir: &str) -> Result<(), BoxError> {
 
     // Volumes.
     let v_arris = mass_properties(&m, body, &Control::NONE)?.volume;
-    let est = stampino::mass::estimated(&case.g, soft, &case.s)?;
+    let est = stampo::mass::estimated(&case.g, soft, &case.s)?;
     let dv = (v_arris - est.properties.volume).abs();
     println!(
         "volume: arris {v_arris:.6}, SDF {:.6} +- {:.6} (ADR-0047's estimate), apart {dv:.6}",
@@ -566,7 +566,7 @@ fn seams(
         let Representation::Brep(shape) = g.representation(op)? else {
             return Err("an operand is SDF-only".into());
         };
-        owner.push(stampino_brep::brep(&shape)?.face_names().iter().cloned().collect());
+        owner.push(stampo_brep::brep(&shape)?.face_names().iter().cloned().collect());
     }
     let of = |name: &str| -> Option<usize> { owner.iter().position(|set| set.contains(name)) };
     let edges = m.edges(body)?;

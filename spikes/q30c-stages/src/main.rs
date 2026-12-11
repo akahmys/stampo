@@ -1,5 +1,5 @@
 //! Q30c: at every leaf voxel's centre within the band, the stage by which φ is shown to be
-//! the distance to the boundary (`stampino::q30c`, the patched copy's): 1 by the other
+//! the distance to the boundary (`stampo::q30c`, the patched copy's): 1 by the other
 //! terms' values, 2 by the deciding term's nearest point, or not, its nearest point hidden or
 //! the deciding term no distance. Counted within the band, the values an offset's result
 //! takes, and within 1 and 0.5, a shell's wall and an offset's sign. Where the solid is one
@@ -9,9 +9,9 @@
 
 use std::collections::BTreeMap;
 
-use stampino::q30c::Stage;
-use stampino::{Settings, Unit, evaluate};
-use stampino_param::{CircularPattern, Cylinder, Difference, Extrusion, Graph, Intersection, Node, NodeId, Transform, Union};
+use stampo::q30c::Stage;
+use stampo::{Settings, Unit, evaluate};
+use stampo_param::{CircularPattern, Cylinder, Difference, Extrusion, Graph, Intersection, Node, NodeId, Transform, Union};
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 type Build = fn(&mut Graph) -> Result<NodeId, BoxError>;
@@ -58,8 +58,8 @@ fn boss(g: &mut Graph) -> Result<NodeId, BoxError> {
 
 /// A golden graph, as read from the repository.
 fn golden(name: &str) -> Result<(Graph, NodeId), BoxError> {
-    let path = format!("{}/../../crates/stampino/tests/golden/{name}.json", env!("CARGO_MANIFEST_DIR"));
-    Ok(stampino_param::read(&std::fs::read(path)?)?)
+    let path = format!("{}/../../crates/stampo/tests/golden/{name}.json", env!("CARGO_MANIFEST_DIR"));
+    Ok(stampo_param::read(&std::fs::read(path)?)?)
 }
 
 /// The exact distance from `p` to the box from `lo` to `hi`.
@@ -82,7 +82,7 @@ struct Tally {
 fn tally(t: &mut Tally, graph: &Graph, root: NodeId, h: f64, boxed: Option<([f64; 3], [f64; 3])>) -> Result<(), BoxError> {
     let settings = Settings::new(h, Settings::DEFAULT_BAND)?;
     let band = settings.band_width();
-    for (p, phi, stage) in stampino::q30c::stages(graph, root, &settings, band)? {
+    for (p, phi, stage) in stampo::q30c::stages(graph, root, &settings, band)? {
         for (name, within) in LAYERS {
             if within.is_none_or(|w| phi.abs() < w) {
                 *t.by.entry((name, stage)).or_insert(0) += 1;
@@ -120,7 +120,7 @@ fn main() -> Result<(), BoxError> {
         let (graph, root) = golden(name)?;
         let settings = Settings::new(h, Settings::DEFAULT_BAND)?;
         if what == "stages" {
-            let n = stampino::q30c::stages(&graph, root, &settings, settings.band_width())?.len();
+            let n = stampo::q30c::stages(&graph, root, &settings, settings.band_width())?.len();
             println!("{which} h {h} stages: {n} voxels");
         } else {
             let sdf = evaluate(&graph, root, &settings)?;

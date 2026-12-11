@@ -3,7 +3,7 @@
 //! do not distribute over, a union eroded and an intersection or a difference dilated, is
 //! where φ is no distance, inside a union's seams and outside a difference's convex edges.
 //! (A) At every leaf voxel's centre within the band, the stage by which φ is shown to be the
-//! distance (`stampino::q30c`, Q30c's), counted by the range each consumer needs: inside, an
+//! distance (`stampo::q30c`, Q30c's), counted by the range each consumer needs: inside, an
 //! erosion's sign within 0.5 (an inward offset, an opening's first step, thin walls), a
 //! shell's within 1, its values over the band; outside, a dilation's sign within 0.5 (an
 //! outward offset, a closing's first step), its values over the band. Of each, what is left
@@ -15,9 +15,9 @@
 
 use std::collections::BTreeMap;
 
-use stampino::q30c::Stage;
-use stampino::{Settings, Unit, evaluate, offset};
-use stampino_param::{
+use stampo::q30c::Stage;
+use stampo::{Settings, Unit, evaluate, offset};
+use stampo_param::{
     CircularPattern, Curve, Cylinder, Difference, Extrusion, Graph, Intersection, Law, MeridionalMap, Node, NodeId,
     OnMap, Ruled, Thickening, Transform, Union,
 };
@@ -83,8 +83,8 @@ fn plate(g: &mut Graph, thickness: f64) -> Result<NodeId, BoxError> {
 
 /// A golden graph, as read from the repository.
 fn golden(name: &str) -> Result<(Graph, NodeId), BoxError> {
-    let path = format!("{}/../../crates/stampino/tests/golden/{name}.json", env!("CARGO_MANIFEST_DIR"));
-    Ok(stampino_param::read(&std::fs::read(path)?)?)
+    let path = format!("{}/../../crates/stampo/tests/golden/{name}.json", env!("CARGO_MANIFEST_DIR"));
+    Ok(stampo_param::read(&std::fs::read(path)?)?)
 }
 
 /// The ranges, each its name, its side (inside where true), and its reach from the
@@ -102,7 +102,7 @@ struct Tally(BTreeMap<(usize, Stage), u64>);
 
 fn tally(t: &mut Tally, graph: &Graph, root: NodeId, h: f64) -> Result<(), BoxError> {
     let settings = Settings::new(h, Settings::DEFAULT_BAND)?;
-    for (_, phi, stage) in stampino::q30c::stages(graph, root, &settings, settings.band_width())? {
+    for (_, phi, stage) in stampo::q30c::stages(graph, root, &settings, settings.band_width())? {
         for (k, (_, inside, reach)) in RANGES.iter().enumerate() {
             if (phi < 0.0) == *inside && reach.is_none_or(|r| phi.abs() <= r) {
                 *t.0.entry((k, stage)).or_insert(0) += 1;
@@ -150,7 +150,7 @@ fn thickened(h: f64) -> Result<(), BoxError> {
                 signs.push(*value < 0.0);
             }
         }
-        let distances = stampino::q30c::mesh_distances(&g, thin, &fine, &points, 4.0 * r)?;
+        let distances = stampo::q30c::mesh_distances(&g, thin, &fine, &points, 4.0 * r)?;
         let (mut compared, mut wrong, mut near) = (0_u64, 0_u64, 0_u64);
         for ((p, inside), d) in points.iter().zip(&signs).zip(&distances) {
             let in_thin = thin_sdf.grid.value_at(p.map(|c| (c / h - 0.5).round() as i32))? < 0.0;

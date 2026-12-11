@@ -1,13 +1,13 @@
 # More points across a blade's quarter
 
 The whole review's item on a blade's quarter (ROADMAP.md §1), run 2026-11-22 against
-stampino at the commit `OUTPUT.txt` names, its plan approved by the owner in the session.
+stampo at the commit `OUTPUT.txt` names, its plan approved by the owner in the session.
 It reads no code from outside the repository.
 
 ## The question
 
 A thickening's B-rep fits its faces through `ACROSS` × 33 points of its zero set
-(`crates/stampino-brep/src/blade.rs`), its quarters of tube and sphere through a quarter of
+(`crates/stampo-brep/src/blade.rs`), its quarters of tube and sphere through a quarter of
 them. At 17 across, a skewed blade's corners lie off the zero set by more than the
 10⁻⁴ every other face is held within, and `tests/write.rs` held its skewed blades within
 10⁻³ (ADR-0030, amended 2026-11-15). How many points across bring them within 10⁻⁴, and at
@@ -24,7 +24,7 @@ owner is shown the figures.
 
 `quarter-points` builds `tests/write.rs`'s blade and its two skewed blades, with the
 parameters its tests give `blade` and `skewed_blade`, and measures their faces' distance from the zero
-set as `tests/write.rs`'s `farthest` does, at 9 × 9 points of each face by stampino's
+set as `tests/write.rs`'s `farthest` does, at 9 × 9 points of each face by stampo's
 nearest point; then it reads M1's impeller from its golden graph and times its B-rep, and
 counts its faces and STEP text's bytes. It is built against a copy of the workspace
 (`git archive HEAD`) whose `blade.rs` sets `ACROSS`, once for each.

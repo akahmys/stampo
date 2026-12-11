@@ -1,5 +1,5 @@
---- a/crates/stampino/src/csg.rs
-+++ b/crates/stampino/src/csg.rs
+--- a/crates/stampo/src/csg.rs
++++ b/crates/stampo/src/csg.rs
 @@ -159,6 +159,10 @@
  /// planes is the circle of radius `r` tangent to both (ADR-0035).
  fn round<T: Scalar>(a: T, b: T, r: f64) -> T {
@@ -11,8 +11,8 @@
      r.larger(a.smaller(b)) - (r - a).larger(zero).hypotenuse((r - b).larger(zero))
  }
  
---- a/crates/stampino/src/hermite.rs
-+++ b/crates/stampino/src/hermite.rs
+--- a/crates/stampo/src/hermite.rs
++++ b/crates/stampo/src/hermite.rs
 @@ -151,8 +151,16 @@
                  if (at.get(w) == 1) == inside {
                      continue;
@@ -60,8 +60,8 @@
          let normal = self.differenced(normal, field.numeric(), at(mid), h, (axis, inside))?;
          let name = field.face_name(face.ordinal).map(|f| group_name(&decider, kind, &f));
          let (normal, name) = normal.zip(name).ok_or(no_normal)?;
---- a/crates/stampino/src/lib.rs
-+++ b/crates/stampino/src/lib.rs
+--- a/crates/stampo/src/lib.rs
++++ b/crates/stampo/src/lib.rs
 @@ -23,6 +23,25 @@
  /// returns.
  pub use brodo;

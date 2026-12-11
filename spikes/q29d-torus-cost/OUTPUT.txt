@@ -1007,8 +1007,8 @@ judged: on a torus exactly, the printed local point rounded: 0
 judged: not on a torus: 18
 judged: not on a torus, the printed local point exact: 8
 judged: not on a torus, the printed local point rounded: 10
-judged not on a torus: stampino right in exact arithmetic: 13
-judged not on a torus: stampino wrong in exact arithmetic: 5
+judged not on a torus: stampo right in exact arithmetic: 13
+judged not on a torus: stampo wrong in exact arithmetic: 5
 judged not on a torus: M_d right in exact arithmetic: 5
 judged not on a torus: M_d wrong in exact arithmetic: 13
 edge m3@0.3@0.5: sample (0.15, 18.15, 3.15), local in f64 (0.0, 18.0, 3.0), exactly not; cone about (0, 15) -8.555656e-15 (inside), plate's top -8.326673e-17 (below)
@@ -1117,15 +1117,15 @@ crossings m1-0.33-head against m1-0.33-3lx: those normals' largest component's u
 crossings m1-0.33-head against m1-0.33-3lx: 0 groups differ
 ## B: profiles of M1 moved at 1, release, HEAD then 3lx, each whole run sampled every millisecond
 frames sample-head: 79145 samples at the top of the stack
-frames sample-head: 26614 _RINvNt8stampino5curve7blendeddNCNvB2_4rows0EB4_  (in m1)
-frames sample-head: 12997 _RNvMNt8stampino3mapNtB2_10Meridional9parameter  (in m1)
+frames sample-head: 26614 _RINvNt8stampo5curve7blendeddNCNvB2_4rows0EB4_  (in m1)
+frames sample-head: 12997 _RNvMNt8stampo3mapNtB2_10Meridional9parameter  (in m1)
 frames sample-head: 10503 __psynch_cvwait  (in libsystem_kernel.dylib)
 frames sample-head: 7751 __sincos_stret  (in libsystem_m.dylib)
 frames sample-head: 3768 _platform_memset  (in libsystem_platform.dylib)
-frames sample-head: 3599 _RNvMNt8stampino7surfaceNtB2_5Ruled4ends  (in m1)
+frames sample-head: 3599 _RNvMNt8stampo7surfaceNtB2_5Ruled4ends  (in m1)
 frames sample-head: 3296 DYLD-STUB$$__sincos_stret  (in m1)
-frames sample-head: 2230 _RINvNt8stampino5curve16minimum_by_slopeNCNvMNtB4_7surfaceNtBU_5Ruled7nearest0EB4_  (in m1)
-frames sample-head: 1158 _RINvNt8stampino5curve7tangentdEB4_  (in m1)
+frames sample-head: 2230 _RINvNt8stampo5curve16minimum_by_slopeNCNvMNtB4_7surfaceNtBU_5Ruled7nearest0EB4_  (in m1)
+frames sample-head: 1158 _RINvNt8stampo5curve7tangentdEB4_  (in m1)
 frames sample-head: 841 ???  (in libsystem_m.dylib)  load address 0x2da45f000 + 0x1178  [0x2da460178]
 frames sample-head: 593 ???  (in libsystem_m.dylib)  load address 0x2da45f000 + 0x114c  [0x2da46014c]
 frames sample-head: 584 ???  (in libsystem_m.dylib)  load address 0x2da45f000 + 0x1164  [0x2da460164]
@@ -1133,27 +1133,27 @@ frames sample-head: 566 ???  (in libsystem_m.dylib)  load address 0x2da45f000 + 
 frames sample-head: 548 __bzero  (in libsystem_platform.dylib)
 frames sample-head: 405 DYLD-STUB$$bzero  (in m1)
 frames sample-3lx: 85550 samples at the top of the stack
-frames sample-3lx: 28539 _RINvNt8stampino5curve7blendeddNCNvB2_4rows0EB4_  (in m1)
-frames sample-3lx: 12805 _RNvMNt8stampino3mapNtB2_10Meridional9parameter  (in m1)
+frames sample-3lx: 28539 _RINvNt8stampo5curve7blendeddNCNvB2_4rows0EB4_  (in m1)
+frames sample-3lx: 12805 _RNvMNt8stampo3mapNtB2_10Meridional9parameter  (in m1)
 frames sample-3lx: 11081 __psynch_cvwait  (in libsystem_kernel.dylib)
 frames sample-3lx: 8828 __sincos_stret  (in libsystem_m.dylib)
 frames sample-3lx: 4247 _platform_memset  (in libsystem_platform.dylib)
-frames sample-3lx: 3504 _RNvMNt8stampino3mapNtB2_10Meridional5point  (in m1)
-frames sample-3lx: 2333 _RNvMNt8stampino7surfaceNtB2_5Ruled4ends  (in m1)
-frames sample-3lx: 2117 _RINvNt8stampino5curve16minimum_by_slopeNCNvMNtB4_7surfaceNtBU_5Ruled7nearest0EB4_  (in m1)
+frames sample-3lx: 3504 _RNvMNt8stampo3mapNtB2_10Meridional5point  (in m1)
+frames sample-3lx: 2333 _RNvMNt8stampo7surfaceNtB2_5Ruled4ends  (in m1)
+frames sample-3lx: 2117 _RINvNt8stampo5curve16minimum_by_slopeNCNvMNtB4_7surfaceNtBU_5Ruled7nearest0EB4_  (in m1)
 frames sample-3lx: 2019 DYLD-STUB$$__sincos_stret  (in m1)
-frames sample-3lx: 1938 _RINvNt4core3ptr9drop_glueNtNt8stampino5error9EvalErrorEBF_  (in m1)
+frames sample-3lx: 1938 _RINvNt4core3ptr9drop_glueNtNt8stampo5error9EvalErrorEBF_  (in m1)
 frames sample-3lx: 1223 ???  (in libsystem_m.dylib)  load address 0x2da45f000 + 0x1140  [0x2da460140]
-frames sample-3lx: 1208 _RINvNt8stampino5curve7tangentdEB4_  (in m1)
+frames sample-3lx: 1208 _RINvNt8stampo5curve7tangentdEB4_  (in m1)
 frames sample-3lx: 972 ???  (in libsystem_m.dylib)  load address 0x2da45f000 + 0x1164  [0x2da460164]
 frames sample-3lx: 606 __bzero  (in libsystem_platform.dylib)
 frames sample-3lx: 347 ???  (in libsystem_m.dylib)  load address 0x2da45f000 + 0x1094  [0x2da460094]
 frames sample-3lx less sample-head: 6405 samples in all
-frames sample-3lx less sample-head: +3504 _RNvMNt8stampino3mapNtB2_10Meridional5point  (in m1)
-frames sample-3lx less sample-head: +1938 _RINvNt4core3ptr9drop_glueNtNt8stampino5error9EvalErrorEBF_  (in m1)
-frames sample-3lx less sample-head: +1925 _RINvNt8stampino5curve7blendeddNCNvB2_4rows0EB4_  (in m1)
+frames sample-3lx less sample-head: +3504 _RNvMNt8stampo3mapNtB2_10Meridional5point  (in m1)
+frames sample-3lx less sample-head: +1938 _RINvNt4core3ptr9drop_glueNtNt8stampo5error9EvalErrorEBF_  (in m1)
+frames sample-3lx less sample-head: +1925 _RINvNt8stampo5curve7blendeddNCNvB2_4rows0EB4_  (in m1)
 frames sample-3lx less sample-head: -1277 DYLD-STUB$$__sincos_stret  (in m1)
-frames sample-3lx less sample-head: -1266 _RNvMNt8stampino7surfaceNtB2_5Ruled4ends  (in m1)
+frames sample-3lx less sample-head: -1266 _RNvMNt8stampo7surfaceNtB2_5Ruled4ends  (in m1)
 frames sample-3lx less sample-head: +1115 ???  (in libsystem_m.dylib)  load address 0x2da45f000 + 0x1140  [0x2da460140]
 frames sample-3lx less sample-head: +1077 __sincos_stret  (in libsystem_m.dylib)
 frames sample-3lx less sample-head: -663 ???  (in libsystem_m.dylib)  load address 0x2da45f000 + 0x1178  [0x2da460178]
@@ -1163,7 +1163,7 @@ frames sample-3lx less sample-head: -499 ???  (in libsystem_m.dylib)  load addre
 frames sample-3lx less sample-head: +479 _platform_memset  (in libsystem_platform.dylib)
 frames sample-3lx less sample-head: +388 ???  (in libsystem_m.dylib)  load address 0x2da45f000 + 0x1164  [0x2da460164]
 frames sample-3lx less sample-head: -250 ???  (in libsystem_m.dylib)  load address 0x2da45f000 + 0x10a0  [0x2da4600a0]
-frames sample-3lx less sample-head: -192 _RNvMNt8stampino3mapNtB2_10Meridional9parameter  (in m1)
+frames sample-3lx less sample-head: -192 _RNvMNt8stampo3mapNtB2_10Meridional9parameter  (in m1)
 ## B: M1 moved at 1 and at 0.33, release: HEAD, then 3lx, three rounds each
 m1 moved, h 1: 345 leaves, 176640 voxels, 16726 crossings, digest f8ea127e198c2bd7
         9.17 real        84.57 user         0.08 sys

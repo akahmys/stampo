@@ -8,17 +8,17 @@
 //! - **deriv_out**: one-sided (V(+h/2) − V(0)) / (h/2).
 //! - **deriv_in**: one-sided (V(0) − V(−h/2)) / (h/2).
 //! - **qef_mesh**: triangle area sum of the Hermite-derived QEF Dual Contouring mesh
-//!   (`stampino::dc_mesh`, ADR-0045).
+//!   (`stampo::dc_mesh`, ADR-0045).
 //!
-//! Plus **arris_brep** (`stampino-brep` + `Brep::fused` + `arris::ops::measure::mass_properties`)
-//! on the solids `stampino-brep` builds, as a cross-check and B-rep reference.
+//! Plus **arris_brep** (`stampo-brep` + `Brep::fused` + `arris::ops::measure::mass_properties`)
+//! on the solids `stampo-brep` builds, as a cross-check and B-rep reference.
 
-use stampino::{Mesh, Sdf, Settings, Unit, dc_mesh, evaluate};
-use stampino_brep::arris::math::Control;
-use stampino_brep::arris::ops::measure::mass_properties as arris_mass_properties;
-use stampino_brep::BrepError;
-use stampino_param::primitives::{cuboid, sphere, torus};
-use stampino_param::{Cylinder, Graph, Node, NodeId, Representation, Revolution, Transform, Union};
+use stampo::{Mesh, Sdf, Settings, Unit, dc_mesh, evaluate};
+use stampo_brep::arris::math::Control;
+use stampo_brep::arris::ops::measure::mass_properties as arris_mass_properties;
+use stampo_brep::BrepError;
+use stampo_param::primitives::{cuboid, sphere, torus};
+use stampo_param::{Cylinder, Graph, Node, NodeId, Representation, Revolution, Transform, Union};
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
@@ -187,7 +187,7 @@ fn arris_brep_area(g: &Graph, root: NodeId) -> Result<Option<f64>, BoxError> {
     let Representation::Brep(shape) = g.representation(root)? else {
         return Ok(None);
     };
-    let brep = match stampino_brep::brep(&shape) {
+    let brep = match stampo_brep::brep(&shape) {
         Ok(b) => b,
         Err(BrepError::Unsupported { .. }) => return Ok(None),
         Err(e) => return Err(e.into()),
@@ -239,10 +239,10 @@ fn time_cmd(solid_name: &str, method: &str) -> Result<(), BoxError> {
     let (g, root, h) = match solid_name {
         "m1" => {
             let path = format!(
-                "{}/../../crates/stampino/tests/golden/m1_radial_impeller.json",
+                "{}/../../crates/stampo/tests/golden/m1_radial_impeller.json",
                 env!("CARGO_MANIFEST_DIR")
             );
-            let (g, root) = stampino_param::read(&std::fs::read(path)?)?;
+            let (g, root) = stampo_param::read(&std::fs::read(path)?)?;
             (g, root, 1.0)
         }
         "boss" => {

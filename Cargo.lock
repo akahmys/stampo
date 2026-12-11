@@ -555,28 +555,28 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3a219298ac11a56ea9a6d2120044824d6f01aeb034955e7af7bc16858527deea"
 
 [[package]]
-name = "stampino"
+name = "stampo"
 version = "0.8.0"
 dependencies = [
  "brodo",
  "png",
  "rayon",
- "stampino-param",
+ "stampo-param",
  "thiserror",
 ]
 
 [[package]]
-name = "stampino-brep"
+name = "stampo-brep"
 version = "0.8.0"
 dependencies = [
  "arris",
- "stampino",
- "stampino-param",
+ "stampo",
+ "stampo-param",
  "thiserror",
 ]
 
 [[package]]
-name = "stampino-param"
+name = "stampo-param"
 version = "0.8.0"
 dependencies = [
  "serde",
@@ -653,8 +653,8 @@ dependencies = [
 name = "xtask"
 version = "0.8.0"
 dependencies = [
- "stampino",
- "stampino-param",
+ "stampo",
+ "stampo-param",
 ]
 
 [[package]]

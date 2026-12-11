@@ -10,7 +10,7 @@ documentation. It is read before a search's result is trusted, and added to afte
   runs: `grep -rn "fn quoted" --include=*.rs crates` printed
   `no matches found: --include=*.rs` and nothing else, which a reader can take for a
   search that found nothing. Quoted, `--include='*.rs'`, it found `step.rs`'s `quoted`
-  (zsh 5.9, macOS, 2026-11-14, the stampino repository; first seen in the unit of the
+  (zsh 5.9, macOS, 2026-11-14, the stampo repository; first seen in the unit of the
   review's defect #1, 2026-11-12).
 
 ## grep

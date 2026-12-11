@@ -1,5 +1,5 @@
---- a/crates/stampino/src/grid/csg.rs
-+++ b/crates/stampino/src/grid/csg.rs
+--- a/crates/stampo/src/grid/csg.rs
++++ b/crates/stampo/src/grid/csg.rs
 @@ -105,16 +105,17 @@
          Hard::Difference => (-a, b),
          Hard::Intersection => (-a, -b),

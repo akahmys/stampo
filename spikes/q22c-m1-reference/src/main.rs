@@ -2,7 +2,7 @@
 //! error of `corrected`, Q22's means, against it.
 //!
 //! The reference is arris's `mass_properties`, integrated over the faces of the B-rep
-//! `stampino-brep` builds. M1 is a hub and seven blades in a union; the reference takes it
+//! `stampo-brep` builds. M1 is a hub and seven blades in a union; the reference takes it
 //! (a) fused into one solid by `Brep::fused`, and (b) by its parts, the hub and each blade
 //! less the hub, arris's `cut`: M1 = hub + Σₖ (bladeₖ − hub), each quantity a sum of the
 //! parts' moments. The area by (b) is the hub's and each blade-less-hub's, less twice the
@@ -23,13 +23,13 @@
 
 use std::f64::consts::PI;
 
-use stampino::curve::Search;
-use stampino::{Sdf, Settings, evaluate, surface_nets};
-use stampino_brep::arris::math::Control;
-use stampino_brep::arris::mesh::tessellate;
-use stampino_brep::arris::ops::{cut, measure::mass_properties};
-use stampino_brep::arris::topo::{Body, Model};
-use stampino_param::{Node, Profile, Representation};
+use stampo::curve::Search;
+use stampo::{Sdf, Settings, evaluate, surface_nets};
+use stampo_brep::arris::math::Control;
+use stampo_brep::arris::mesh::tessellate;
+use stampo_brep::arris::ops::{cut, measure::mass_properties};
+use stampo_brep::arris::topo::{Body, Model};
+use stampo_param::{Node, Profile, Representation};
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 type M3 = [[f64; 3]; 3];
@@ -155,14 +155,14 @@ fn errors(got: &Moments, want: &Moments, size: f64) -> [f64; 4] {
 
 /// The blade's own definition: φ = d − τ(t*)/2.
 struct Blade<'g> {
-    surface: stampino::surface::Ruled<'g>,
-    law: &'g stampino_param::Law,
+    surface: stampo::surface::Ruled<'g>,
+    law: &'g stampo_param::Law,
 }
 
 impl Blade<'_> {
     fn phi(&self, p: [f64; 3]) -> Result<f64, BoxError> {
         let near = self.surface.nearest(p, &Search::DEFAULT)?;
-        let tau: f64 = stampino::law::value(self.law, near.t)?;
+        let tau: f64 = stampo::law::value(self.law, near.t)?;
         Ok(near.distance - 0.5 * tau)
     }
 }
@@ -235,8 +235,8 @@ fn print_moments(label: &str, m: &Moments) {
 }
 
 fn main() -> Result<(), BoxError> {
-    let path = format!("{}/../../crates/stampino/tests/golden/m1_radial_impeller.json", env!("CARGO_MANIFEST_DIR"));
-    let (g, root) = stampino_param::read(&std::fs::read(path)?)?;
+    let path = format!("{}/../../crates/stampo/tests/golden/m1_radial_impeller.json", env!("CARGO_MANIFEST_DIR"));
+    let (g, root) = stampo_param::read(&std::fs::read(path)?)?;
     // The hub, the blade and the copies, from the graph: a composite's union of a revolution
     // and a circular pattern of a thickening.
     let Node::Composite(c) = g.get(root)? else { return Err("M1's root is not a composite".into()) };
@@ -255,12 +255,12 @@ fn main() -> Result<(), BoxError> {
     println!("hub profile (rho, z): {profile:?}");
     let Node::Thickening(th) = g.get(blade_id)? else { return Err("not a thickening".into()) };
     let Node::Law(law) = g.get(th.law())? else { return Err("not a law".into()) };
-    let def = Blade { surface: stampino::surface::Ruled::of(&g, th.surface())?, law };
+    let def = Blade { surface: stampo::surface::Ruled::of(&g, th.surface())?, law };
     let _ = hub_id;
 
     // The B-rep, solids apart.
     let Representation::Brep(b) = g.representation(root)? else { return Err("no B-rep".into()) };
-    let brep = stampino_brep::brep(&b)?;
+    let brep = stampo_brep::brep(&b)?;
     let bodies = brep.bodies().to_vec();
     println!("B-rep: {} solids", bodies.len());
     let mut model = brep.model().clone();

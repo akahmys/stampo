@@ -6,14 +6,14 @@ publish = false
 
 # A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
 # It builds against a copy of the tree at out/named-faces/copy, made and patched as
-# REPORT.md says, so that the face deciding a point is stampino's own; nothing from outside
+# REPORT.md says, so that the face deciding a point is stampo's own; nothing from outside
 # the repository but OpenCASCADE's DRAWEXE, run as a program.
 [workspace]
 
 [dependencies]
-stampino = { path = "../../out/named-faces/copy/crates/stampino" }
-stampino-param = { path = "../../out/named-faces/copy/crates/stampino-param" }
-stampino-brep = { path = "../../out/named-faces/copy/crates/stampino-brep" }
+stampo = { path = "../../out/named-faces/copy/crates/stampo" }
+stampo-param = { path = "../../out/named-faces/copy/crates/stampo-param" }
+stampo-brep = { path = "../../out/named-faces/copy/crates/stampo-brep" }
 
 [profile.release]
 debug = false

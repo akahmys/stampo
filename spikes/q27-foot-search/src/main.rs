@@ -7,8 +7,8 @@ use std::f64::consts::TAU;
 
 use brodo::hermite::Hermite;
 use brodo::tree::Axis;
-use stampino::{Settings, Unit, evaluate};
-use stampino_param::{Cylinder, Extrusion, Graph, Node, NodeId, Shell, Tpms, TpmsKind, Transform, Union};
+use stampo::{Settings, Unit, evaluate};
+use stampo_param::{Cylinder, Extrusion, Graph, Node, NodeId, Shell, Tpms, TpmsKind, Transform, Union};
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
@@ -180,7 +180,7 @@ fn steady_gradient(f: &dyn Fn([f64; 3]) -> f64, p: [f64; 3]) -> Option<[f64; 3]>
 
 #[cfg(feature = "instrumented")]
 fn take(site: usize) -> [u64; 5] {
-    stampino::q27::take(site)
+    stampo::q27::take(site)
 }
 
 #[cfg(not(feature = "instrumented"))]

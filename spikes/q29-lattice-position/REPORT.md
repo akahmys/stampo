@@ -1,6 +1,6 @@
 # The lattice moved off the faces two operands share (withdrawn)
 
-Q29 (ROADMAP.md §3), as first asked, run 2026-11-27 against stampino at fb9c22b, its plan
+Q29 (ROADMAP.md §3), as first asked, run 2026-11-27 against stampo at fb9c22b, its plan
 approved by the owner in the session. It reads no code from outside the repository but
 brodo 1.4.0's, MIT or Apache-2.0. Every figure below is in `OUTPUT.txt`, one run of:
 
@@ -32,7 +32,7 @@ which θ is every such failure gone, at no cost?
   Z, the samples whose φ is exactly zero; D, the least distance in voxels from a lattice
   point to a plane face along an axis.
 - **The fixtures**: M3, M4 and M1's volute at fourteen voxels from 0.25 to 3, F2 for M3
-  alone; Q28's eighteen fixtures, each at its voxel; the whole suite of `stampino`.
+  alone; Q28's eighteen fixtures, each at its voxel; the whole suite of `stampo`.
 - **Eligible**: a θ with F1, F2 and F3 none on every fixture. Among those, the largest
   least D, a θ not a binary fraction on a tie. Its cost: M1's impeller's Hermite data at 1
   in release, θ's median time at most HEAD's and a twentieth. Z none, a refusal of an
@@ -41,9 +41,9 @@ which θ is every such failure gone, at no cost?
 
 ## How
 
-`copy.patch` makes `stampino::q29`: θ from `Q29_SHIFT`, in `Settings`' corner, centre and
+`copy.patch` makes `stampo::q29`: θ from `Q29_SHIFT`, in `Settings`' corner, centre and
 transform and in `raster.rs`'s two conversions from a world bound to a voxel, the only
-places of 27 found by `git grep -nE "voxel_size\(\)|\.centre\(|\.corner\(|voxel_to_world|region_centre" crates/stampino/src`
+places of 27 found by `git grep -nE "voxel_size\(\)|\.centre\(|\.corner\(|voxel_to_world|region_centre" crates/stampo/src`
 that place a lattice point rather than take a length; and a count of the samples whose φ
 is exactly zero, the SDF's and Hermite data's. The tests' own lattice points take θ too,
 and `Q29_ON_LATTICE` and `Q29_TEST_SHIFT` set the two tests' fixture move. With θ 0 and

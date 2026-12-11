@@ -1,7 +1,7 @@
-diff --git a/crates/stampino/src/curve.rs b/crates/stampino/src/curve.rs
+diff --git a/crates/stampo/src/curve.rs b/crates/stampo/src/curve.rs
 index c07320a..21e097e 100644
---- a/crates/stampino/src/curve.rs
-+++ b/crates/stampino/src/curve.rs
+--- a/crates/stampo/src/curve.rs
++++ b/crates/stampo/src/curve.rs
 @@ -240,6 +240,201 @@ fn blended<T: Scalar, const N: usize>(
      Some((k, u))
  }
@@ -231,10 +231,10 @@ index c07320a..21e097e 100644
  }
  
  /// The number of the knot span of positive length holding `u`, from 0 in the knots' order:
-diff --git a/crates/stampino/src/field.rs b/crates/stampino/src/field.rs
+diff --git a/crates/stampo/src/field.rs b/crates/stampo/src/field.rs
 index 76885ad..3d01681 100644
---- a/crates/stampino/src/field.rs
-+++ b/crates/stampino/src/field.rs
+--- a/crates/stampo/src/field.rs
++++ b/crates/stampo/src/field.rs
 @@ -42,10 +42,52 @@ impl Thickened<'_> {
  
      /// The field at `p`.
@@ -332,10 +332,10 @@ index 76885ad..3d01681 100644
              ShapeField::Closed(Closed::Cylinder {
                  radius: r?,
                  z: [z_min?, z_max?],
-diff --git a/crates/stampino/src/law.rs b/crates/stampino/src/law.rs
+diff --git a/crates/stampo/src/law.rs b/crates/stampo/src/law.rs
 index 26e5063..0d073ff 100644
---- a/crates/stampino/src/law.rs
-+++ b/crates/stampino/src/law.rs
+--- a/crates/stampo/src/law.rs
++++ b/crates/stampo/src/law.rs
 @@ -32,6 +32,40 @@ pub(crate) fn at_fraction(law: &Law, t: f64) -> Result<f64, EvalError> {
      value(law, a + t * (b - a))
  }
@@ -377,10 +377,10 @@ index 26e5063..0d073ff 100644
  /// The value of `law` at parameter `t`, clamped to its first and last knot.
  ///
  /// # Errors
-diff --git a/crates/stampino/src/lib.rs b/crates/stampino/src/lib.rs
+diff --git a/crates/stampo/src/lib.rs b/crates/stampo/src/lib.rs
 index 268100e..7b975aa 100644
---- a/crates/stampino/src/lib.rs
-+++ b/crates/stampino/src/lib.rs
+--- a/crates/stampo/src/lib.rs
++++ b/crates/stampo/src/lib.rs
 @@ -44,6 +44,7 @@ mod raster;
  mod reach;
  mod scroll;
@@ -389,10 +389,10 @@ index 268100e..7b975aa 100644
  pub mod settings;
  pub mod source;
  pub mod stl;
-diff --git a/crates/stampino/src/path.rs b/crates/stampino/src/path.rs
+diff --git a/crates/stampo/src/path.rs b/crates/stampo/src/path.rs
 index 56d8872..3ae1522 100644
---- a/crates/stampino/src/path.rs
-+++ b/crates/stampino/src/path.rs
+--- a/crates/stampo/src/path.rs
++++ b/crates/stampo/src/path.rs
 @@ -233,6 +233,37 @@ impl<'a> Path<'a> {
          Ok(Nearest { t, point: self.point(t)?, distance: best.sqrt() })
      }
@@ -431,12 +431,12 @@ index 56d8872..3ae1522 100644
      /// The derivative by `t`, one-sided as [`curve::tangent`] is.
      ///
      /// # Errors
-diff --git a/crates/stampino/src/scroll.rs b/crates/stampino/src/scroll.rs
+diff --git a/crates/stampo/src/scroll.rs b/crates/stampo/src/scroll.rs
 index 17b9e10..8b43100 100644
---- a/crates/stampino/src/scroll.rs
-+++ b/crates/stampino/src/scroll.rs
+--- a/crates/stampo/src/scroll.rs
++++ b/crates/stampo/src/scroll.rs
 @@ -15,10 +15,13 @@ use core::f64::consts::{FRAC_PI_2, TAU};
- use stampino_param::{Curve, Graph, Law, Profile, Scroll};
+ use stampo_param::{Curve, Graph, Law, Profile, Scroll};
  
  use crate::Face;
 +use crate::Scalar;
@@ -519,10 +519,10 @@ index 17b9e10..8b43100 100644
      /// The field at `p`.
      pub(crate) fn field(&self, p: [f64; 3], search: &Search) -> Result<f64, EvalError> {
          let place = self.place(p)?;
-diff --git a/crates/stampino/src/sdf.rs b/crates/stampino/src/sdf.rs
+diff --git a/crates/stampo/src/sdf.rs b/crates/stampo/src/sdf.rs
 index 69597e4..0957efd 100644
---- a/crates/stampino/src/sdf.rs
-+++ b/crates/stampino/src/sdf.rs
+--- a/crates/stampo/src/sdf.rs
++++ b/crates/stampo/src/sdf.rs
 @@ -91,6 +91,53 @@ fn polygon_to<T: Scalar>(
      if inside { -distance } else { distance }
  }
@@ -577,11 +577,11 @@ index 69597e4..0957efd 100644
  /// The signed distance to the extrusion along z, from `z_min` to `z_max`, of a plane region
  /// whose signed distance at the point's (x, y) is `d`.
  pub fn extruded<T: Scalar>(d: T, z: T, z_min: T, z_max: T) -> T {
-diff --git a/crates/stampino/src/sens.rs b/crates/stampino/src/sens.rs
+diff --git a/crates/stampo/src/sens.rs b/crates/stampo/src/sens.rs
 new file mode 100644
 index 0000000..7f5c260
 --- /dev/null
-+++ b/crates/stampino/src/sens.rs
++++ b/crates/stampo/src/sens.rs
 @@ -0,0 +1,78 @@
 +//! Q38b spike: the dual number in p carried through a nearest point's search. A search's
 +//! foot is found in `f64`, as the field finds it; its tangent by p is then the implicit
@@ -661,11 +661,11 @@ index 0000000..7f5c260
 +pub(crate) fn implicit(g_p: f64, g_u: f64) -> Option<f64> {
 +    (g_u != 0.0 && g_u.is_finite()).then(|| -g_p / g_u)
 +}
-diff --git a/crates/stampino/src/surface.rs b/crates/stampino/src/surface.rs
+diff --git a/crates/stampo/src/surface.rs b/crates/stampo/src/surface.rs
 index 2581931..e99f955 100644
---- a/crates/stampino/src/surface.rs
-+++ b/crates/stampino/src/surface.rs
-@@ -11,6 +11,8 @@ use stampino_param::{Graph, Kind, Node, NodeId};
+--- a/crates/stampo/src/surface.rs
++++ b/crates/stampo/src/surface.rs
+@@ -11,6 +11,8 @@ use stampo_param::{Graph, Kind, Node, NodeId};
  use crate::curve::{Search, Side, minimum_by_slope};
  use crate::error::EvalError;
  use crate::path::Path;
@@ -717,13 +717,13 @@ index 2581931..e99f955 100644
  /// The point of the segment from `a` to `b` nearest `p`: its parameter, the point, and its
  /// squared distance from `p`.
  fn foot(p: [f64; 3], a: [f64; 3], b: [f64; 3]) -> (f64, [f64; 3], f64) {
-diff --git a/crates/stampino/src/sweep.rs b/crates/stampino/src/sweep.rs
+diff --git a/crates/stampo/src/sweep.rs b/crates/stampo/src/sweep.rs
 index 0d912f0..cdb159e 100644
---- a/crates/stampino/src/sweep.rs
-+++ b/crates/stampino/src/sweep.rs
+--- a/crates/stampo/src/sweep.rs
++++ b/crates/stampo/src/sweep.rs
 @@ -19,12 +19,15 @@
  
- use stampino_param::{Curve, Graph, Law, Loft, Profile, Sweep};
+ use stampo_param::{Curve, Graph, Law, Loft, Profile, Sweep};
  
 +use crate::Scalar;
  use crate::curve::{self, Search, Side};

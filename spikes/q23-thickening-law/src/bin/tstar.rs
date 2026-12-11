@@ -1,4 +1,4 @@
-//! Q23's cause, part b: how precisely does stampino's search find a thickening's t*? At
+//! Q23's cause, part b: how precisely does stampo's search find a thickening's t*? At
 //! every Hermite crossing of `main.rs`'s blades, the nearest point's t by
 //! `surface::Ruled::nearest` and `Search::DEFAULT` is set against the reference's, and the
 //! offset of φ it makes, τ′·δt/2, divided by the central differences' step of 10⁻³ of a
@@ -9,12 +9,12 @@
 mod q23;
 
 use q23::{BoxError, Reference, blade};
-use stampino::brodo::hermite::Hermite;
-use stampino::brodo::tree::Axis;
-use stampino::curve::Search;
-use stampino::surface::Ruled as Surface;
-use stampino::{Settings, evaluate};
-use stampino_param::Law;
+use stampo::brodo::hermite::Hermite;
+use stampo::brodo::tree::Axis;
+use stampo::curve::Search;
+use stampo::surface::Ruled as Surface;
+use stampo::{Settings, evaluate};
+use stampo_param::Law;
 
 fn main() -> Result<(), BoxError> {
     // The law's largest slope, dτ/dt, for the linear laws main.rs takes: 1 and 1.8.

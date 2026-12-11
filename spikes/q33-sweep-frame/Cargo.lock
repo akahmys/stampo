@@ -362,8 +362,8 @@ version = "0.0.0"
 dependencies = [
  "arris",
  "brodo",
- "stampino",
- "stampino-param",
+ "stampo",
+ "stampo-param",
 ]
 
 [[package]]
@@ -484,16 +484,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "stampino"
+name = "stampo"
 version = "0.7.0"
 dependencies = [
  "brodo",
- "stampino-param",
+ "stampo-param",
  "thiserror",
 ]
 
 [[package]]
-name = "stampino-param"
+name = "stampo-param"
 version = "0.7.0"
 dependencies = [
  "serde",

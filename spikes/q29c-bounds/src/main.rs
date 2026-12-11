@@ -1,5 +1,5 @@
 //! Q29c: Q29b's bed, copied, under the procedure `Q29B` names in the patched copy's
-//! `stampino::q29b`; added, each sample M_d's sign is not taken at classed by its residual,
+//! `stampo::q29b`; added, each sample M_d's sign is not taken at classed by its residual,
 //! the least nonzero value of a face's function at it in f64 in units of its coordinates'
 //! rounding, so that a reference leaving P3 unjudged can be bounded; each run's crossings;
 //! Q28's row of ten boxes and chain of 200 unions as fixtures; the sine and cosine each
@@ -13,9 +13,9 @@
 use std::collections::BTreeMap;
 
 use brodo::tree::Axis;
-use stampino::{Sdf, Settings, Unit, closing, evaluate, faces_at, named_mesh, offset, opening};
-use stampino::{surface_nets, thin_walls};
-use stampino_param::{
+use stampo::{Sdf, Settings, Unit, closing, evaluate, faces_at, named_mesh, offset, opening};
+use stampo::{surface_nets, thin_walls};
+use stampo_param::{
     CircularPattern, Cylinder, Difference, Extrusion, Graph, Intersection, LinearPattern, Node,
     NodeId, Representation, Shell, Transform, Union,
 };
@@ -208,7 +208,7 @@ fn in_boss(p: [f64; 3]) -> bool {
 /// M3's golden graph's JSON, as read from the repository.
 fn m3_json() -> Result<serde_json::Value, BoxError> {
     let path = format!(
-        "{}/../../crates/stampino/tests/golden/m3_bracket.json",
+        "{}/../../crates/stampo/tests/golden/m3_bracket.json",
         env!("CARGO_MANIFEST_DIR")
     );
     Ok(serde_json::from_slice(&std::fs::read(path)?)?)
@@ -218,7 +218,7 @@ fn m3_json() -> Result<serde_json::Value, BoxError> {
 /// into `g`'s place. Read as a whole, so the golden graph's root is returned in a graph of
 /// its own; `g` is replaced by it.
 fn read_into(g: &mut Graph, value: &serde_json::Value) -> Result<NodeId, BoxError> {
-    let (graph, root) = stampino_param::read(&serde_json::to_vec(value)?)?;
+    let (graph, root) = stampo_param::read(&serde_json::to_vec(value)?)?;
     *g = graph;
     Ok(root)
 }
@@ -565,7 +565,7 @@ fn run(f: &Fixture, h: f64, label: &str, frac: [f64; 3], totals: &mut Totals) ->
     let inside = |p: [f64; 3]| (f.inside)([p[0] - m[0], p[1] - m[1], p[2] - m[2]]);
     let control = least_distance(f, h, m) >= 1e-3;
     let mut c = Counts::default();
-    let _ = stampino::q29b::take_unresolved();
+    let _ = stampo::q29b::take_unresolved();
     let mut g = Graph::new(Unit::Millimetre);
     let local = (f.build)(&mut g)?;
     let root = moved(&mut g, local, m)?;
@@ -579,7 +579,7 @@ fn run(f: &Fixture, h: f64, label: &str, frac: [f64; 3], totals: &mut Totals) ->
             c.add("M unsure", u64::from(a != b));
             c.add("M boundary", u64::from(a == 0));
             let value = sdf.grid.value_at(v)?;
-            let decided = value == 0.0 || value.abs() == stampino::q29b::EPSILON;
+            let decided = value == 0.0 || value.abs() == stampo::q29b::EPSILON;
             if a == 0 && !decided && f64::from(value.abs()) < 1e-9 * h
                 && in_d(&inside, p, h) != sign_of(value)
             {
@@ -727,7 +727,7 @@ fn run(f: &Fixture, h: f64, label: &str, frac: [f64; 3], totals: &mut Totals) ->
     let points: Vec<[f64; 3]> =
         f.ties.iter().map(|p| [p[0] + m[0], p[1] + m[1], p[2] + m[2]]).collect();
     let names = faces_at(&g, root, &plain, &points)?;
-    c.add("E unresolved", stampino::q29b::take_unresolved());
+    c.add("E unresolved", stampo::q29b::take_unresolved());
     let line: Vec<String> = c.0.iter().filter(|(_, n)| **n > 0).map(|(k, n)| format!("{k} {n}")).collect();
     println!(
         "{} h {h:.6} {label}{}: {}; crossings {crossings:?}; faces_at {names:?}",
@@ -812,7 +812,7 @@ fn breps() -> Result<(), BoxError> {
         let mut g = Graph::new(Unit::Millimetre);
         let root = (f.build)(&mut g)?;
         let mine = match g.representation(root)? {
-            Representation::Brep(b) => match stampino_brep::brep(&b) {
+            Representation::Brep(b) => match stampo_brep::brep(&b) {
                 Ok(brep) => format!("made, {} faces", brep.face_names().len()),
                 Err(e) => format!("refused {e:?}"),
             },
@@ -824,7 +824,7 @@ fn breps() -> Result<(), BoxError> {
                 let mut r = Graph::new(Unit::Millimetre);
                 let rr = merged(&mut r)?;
                 match r.representation(rr)? {
-                    Representation::Brep(b) => match stampino_brep::brep(&b) {
+                    Representation::Brep(b) => match stampo_brep::brep(&b) {
                         Ok(brep) => format!("made, {} faces", brep.face_names().len()),
                         Err(e) => format!("refused {e:?}"),
                     },
@@ -838,7 +838,7 @@ fn breps() -> Result<(), BoxError> {
 }
 
 fn main() -> Result<(), BoxError> {
-    println!("## procedure {}", stampino::q29b::mode());
+    println!("## procedure {}", stampo::q29b::mode());
     let pi2 = std::f64::consts::FRAC_PI_2;
     for (what, angle) in [
         ("π/2's f64", pi2),
@@ -847,7 +847,7 @@ fn main() -> Result<(), BoxError> {
         ("11π/2's nearest f64", 17.278_759_594_743_864),
         ("1.5707963267949, written short", 1.570_796_326_794_9),
     ] {
-        let (sin, cos) = stampino::q29b::sin_cos(angle);
+        let (sin, cos) = stampo::q29b::sin_cos(angle);
         let exact = [sin, cos].iter().all(|x| *x == 0.0 || x.abs() == 1.0);
         println!("turn {what} {angle:e}: sin {sin:e} cos {cos:e}, exact {exact}");
     }

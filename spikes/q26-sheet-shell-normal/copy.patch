@@ -1,5 +1,5 @@
---- a/crates/stampino/src/hermite.rs
-+++ b/crates/stampino/src/hermite.rs
+--- a/crates/stampo/src/hermite.rs
++++ b/crates/stampo/src/hermite.rs
 @@ -212,15 +212,37 @@
              let numeric = value.gradient.iter().any(|g| !g.is_finite());
              let fillet = matches!(decider.by, Decided::Fillet) && numeric;
@@ -90,8 +90,8 @@
 +
  /// The gradient of `field` at `p` by central differences of step `step`.
  fn differences(
---- a/crates/stampino/src/lib.rs
-+++ b/crates/stampino/src/lib.rs
+--- a/crates/stampo/src/lib.rs
++++ b/crates/stampo/src/lib.rs
 @@ -55,4 +55,10 @@
  
  pub use error::EvalError;
@@ -103,8 +103,8 @@
 +}
  pub use instance::{MAX_PLACEMENTS, Placements};
  pub use mesh::{Mesh, surface_nets};
---- a/crates/stampino/src/shell.rs
-+++ b/crates/stampino/src/shell.rs
+--- a/crates/stampo/src/shell.rs
++++ b/crates/stampo/src/shell.rs
 @@ -124,5 +124,5 @@
      /// and whether the inner surface decides it, d below −t/2.
      pub(crate) fn wall(&self, solid: f64, p: [f64; 3]) -> (f64, bool) {

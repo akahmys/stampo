@@ -5,7 +5,7 @@
     tools.py --version   and cargo-fuzz, which the version stage's fuzz round runs
 
 A tool's version changes what the gate finds on the same commit: cargo-deny's advisories
-and betterleaks' rules are its own. stampino has no CI whose installs could hold the
+and betterleaks' rules are its own. stampo has no CI whose installs could hold the
 versions, as brodo's does, so `project.py` holds them, beside the rest of the audit's
 settings, and the gate fails when a tool runs another, or none (the retrospective of
 2026-11-21). rustc's is `rust-toolchain.toml`'s, checked apart.

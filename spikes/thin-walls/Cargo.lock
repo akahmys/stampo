@@ -213,16 +213,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "stampino"
+name = "stampo"
 version = "0.3.0"
 dependencies = [
  "brodo",
- "stampino-param",
+ "stampo-param",
  "thiserror",
 ]
 
 [[package]]
-name = "stampino-param"
+name = "stampo-param"
 version = "0.3.0"
 dependencies = [
  "serde",
@@ -257,8 +257,8 @@ dependencies = [
 name = "thin-walls"
 version = "0.0.0"
 dependencies = [
- "stampino",
- "stampino-param",
+ "stampo",
+ "stampo-param",
 ]
 
 [[package]]

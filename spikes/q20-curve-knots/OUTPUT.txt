@@ -46,7 +46,7 @@ shift 1e7, its ulp 1.862645149230957e-9
          13509586233  cycles elapsed
              4030896  peak memory footprint
 timed: load at the start 2.05 2.75 2.83, at the end 2.05 2.75 2.83
-== option A, a copy of a8bccbc with tolerance_at in crates/stampino/src/curve.rs
+== option A, a copy of a8bccbc with tolerance_at in crates/stampo/src/curve.rs
 shift 0e0, its ulp 5e-324
   cylinder, seam on the axis false: 0 voxels off, largest 0e0; grid 348299c94d77eef0; 646 crossings, 0 off the surface, 0 normals off (83 ms)
   cylinder, seam on the axis true: 0 voxels off, largest 0e0; grid 348299c94d77eef0; 646 crossings, 0 off the surface, 0 normals off (61 ms)

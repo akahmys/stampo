@@ -1,6 +1,6 @@
 # Q19: how is a mesh's triangle named by the face that made it?
 
-The spike of ROADMAP.md §3, Q19, run 2026-11-19 against stampino at 79c567f, in the release
+The spike of ROADMAP.md §3, Q19, run 2026-11-19 against stampo at 79c567f, in the release
 profile. Its plan was approved by the human in the session, the rules, the reference and
 the measure set before anything was measured. Every figure below is printed in
 [OUTPUT.txt](OUTPUT.txt), the run timed by `scripts/audit/timed.py`. Nothing from outside
@@ -9,15 +9,15 @@ read (AGENTS.md S1).
 
 ## How it runs
 
-The face deciding the field at a point is stampino's own (PLANNING.md §3 item 4), through
+The face deciding the field at a point is stampo's own (PLANNING.md §3 item 4), through
 [probe.rs](probe.rs), which is put into a copy of the tree and never into the repository's
 crates:
 
 ```bash
 mkdir -p out/named-faces/copy
 git archive HEAD | tar -x -C out/named-faces/copy
-cp spikes/named-faces/probe.rs out/named-faces/copy/crates/stampino/src/probe.rs
-# then, from out/named-faces/copy, its own edit_all.py adds to crates/stampino/src/lib.rs,
+cp spikes/named-faces/probe.rs out/named-faces/copy/crates/stampo/src/probe.rs
+# then, from out/named-faces/copy, its own edit_all.py adds to crates/stampo/src/lib.rs,
 # after `pub mod stl;`: `#[doc(hidden)]` and `pub mod probe;`
 cargo build --release --manifest-path spikes/named-faces/Cargo.toml
 ./scripts/audit/timed.py --wait spikes/named-faces/target/release/named-faces
@@ -39,7 +39,7 @@ triangles each; the program asserts that count against the mesh's.
   box's at 0.5, and 1.5174e-2 to 3.6589e-2 at 0.25: surface nets cut the edges. The
   naming's error lies on top of it.
 - **Every B-rep face read back lies on one face of the SDF.** Of 14 shapes written as STEP
-  and read back by DRAWEXE, each triangle's centroid named by stampino's deciding face, no
+  and read back by DRAWEXE, each triangle's centroid named by stampo's deciding face, no
   B-rep face holds triangles of two SDF faces. 12 are one to one. A thickening is not: the
   plate's 42 B-rep faces lie on 4 SDF faces. Nor is a scroll whose law has knots inside:
   its 18 B-rep faces lie on 10, each side cut in two. A scroll whose laws have none is one
@@ -91,8 +91,8 @@ side.
 
 ## B: the B-rep's faces and the SDF's
 
-Each shape is built by `stampino_brep::brep`, written by `Brep::step` and read back by
-`stampino_brep::read` through DRAWEXE, at the deflection the program states; each
+Each shape is built by `stampo_brep::brep`, written by `Brep::step` and read back by
+`stampo_brep::read` through DRAWEXE, at the deflection the program states; each
 triangle's centroid is named by the face deciding the field there, and the triangles are
 counted by their B-rep face's name. The table gives what OUTPUT.txt prints whole.
 

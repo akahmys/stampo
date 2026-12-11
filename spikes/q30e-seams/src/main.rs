@@ -1,6 +1,6 @@
 //! Q30e: at every point inside a union near its seams, where Q30c finds the deciding term's
 //! nearest point hidden in another operand, the distance to the union's boundary by method
-//! 1 (`stampino::q30e::by_terms`, the patched copy's) at its three stages, set against an
+//! 1 (`stampo::q30e::by_terms`, the patched copy's) at its three stages, set against an
 //! exact reference made apart: a box's distance where the union is one box (`stack`,
 //! `ring`), and for `boss`, a box and a cylinder on it, the least distance to the boundary's
 //! parts worked out by hand. On M3's bracket and M1's impeller, where no exact distance is
@@ -8,8 +8,8 @@
 //! is the model's box's diagonal times 10⁻⁹. `time <m1|m3> <evaluate|hidden>` is timed by
 //! the caller (`timed.py`).
 
-use stampino::{Settings, Unit, evaluate};
-use stampino_param::{CircularPattern, Cylinder, Difference, Extrusion, Graph, Intersection, Node, NodeId, Transform, Union};
+use stampo::{Settings, Unit, evaluate};
+use stampo_param::{CircularPattern, Cylinder, Difference, Extrusion, Graph, Intersection, Node, NodeId, Transform, Union};
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 type Build = fn(&mut Graph) -> Result<NodeId, BoxError>;
@@ -107,8 +107,8 @@ fn boss_boundary(p: [f64; 3]) -> f64 {
 
 /// A golden graph, as read from the repository.
 fn golden(name: &str) -> Result<(Graph, NodeId), BoxError> {
-    let path = format!("{}/../../crates/stampino/tests/golden/{name}.json", env!("CARGO_MANIFEST_DIR"));
-    Ok(stampino_param::read(&std::fs::read(path)?)?)
+    let path = format!("{}/../../crates/stampo/tests/golden/{name}.json", env!("CARGO_MANIFEST_DIR"));
+    Ok(stampo_param::read(&std::fs::read(path)?)?)
 }
 
 /// The tallies of a fixture's hidden points.
@@ -128,7 +128,7 @@ struct Tally {
 fn tally(t: &mut Tally, graph: &Graph, root: NodeId, h: f64, exact: Option<&dyn Fn([f64; 3]) -> f64>, tolerance: f64) -> Result<(), BoxError> {
     let settings = Settings::new(h, Settings::DEFAULT_BAND)?;
     let fine = exact.is_none();
-    for (p, _, m, search, mesh) in stampino::q30e::hidden(graph, root, &settings, fine)? {
+    for (p, _, m, search, mesh) in stampo::q30e::hidden(graph, root, &settings, fine)? {
         t.points += 1;
         let reference = exact.map(|e| e(p));
         for s in 0..3 {
@@ -198,7 +198,7 @@ fn main() -> Result<(), BoxError> {
         let (graph, root) = golden(name)?;
         let settings = Settings::new(h, Settings::DEFAULT_BAND)?;
         if what == "hidden" {
-            let n = stampino::q30e::hidden(&graph, root, &settings, false)?.len();
+            let n = stampo::q30e::hidden(&graph, root, &settings, false)?.len();
             println!("{which} h {h} hidden: {n} points");
         } else {
             let sdf = evaluate(&graph, root, &settings)?;

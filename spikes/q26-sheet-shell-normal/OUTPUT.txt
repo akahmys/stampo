@@ -102,9 +102,9 @@ K2g (e) cylinder hollowed to 1, h 0.25: 32 of 150528 voxels changed, by 4.820255
             91406888  peak memory footprint
 timed: load at the start 2.27 3.37 3.53, at the end 3.70 3.64 3.62
 
-## the copy's suite, cargo test -p stampino, Q26_K2=f, through timed.py: its failures and its count of binaries passing
+## the copy's suite, cargo test -p stampo, Q26_K2=f, through timed.py: its failures and its count of binaries passing
 test a_shell_of_a_union_is_as_thick_as_asked_at_its_seam ... FAILED
-thread 'a_shell_of_a_union_is_as_thick_as_asked_at_its_seam' (11076942) panicked at crates/stampino/tests/shell.rs:89:17:
+thread 'a_shell_of_a_union_is_as_thick_as_asked_at_its_seam' (11076942) panicked at crates/stampo/tests/shell.rs:89:17:
 union [10, 10, 2]: -0.375 instead of -0.4696699141100894
 test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s
 binaries passing: 53

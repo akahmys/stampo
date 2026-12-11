@@ -1,7 +1,7 @@
 # An estimate of a solid's mass properties' error
 
-Q22d (ROADMAP.md §3, ADR-0047 item 3), run 2026-11-29 against stampino at the commit
-`OUTPUT.txt` names, patched by `copy.patch`, which adds `stampino::mass` as the unit had it
+Q22d (ROADMAP.md §3, ADR-0047 item 3), run 2026-11-29 against stampo at the commit
+`OUTPUT.txt` names, patched by `copy.patch`, which adds `stampo::mass` as the unit had it
 then. The owner chose, after the unit's test found the difference at twice the voxel under
 the error, to measure a factor on it, then, after that factor's first measure, to add the
 solid moved off the lattice. It reads no code from outside the repository. Every figure
@@ -23,7 +23,7 @@ reference. Which estimate, and by what factor k?
   centroid moved back, the larger.
 - **E3**: E2 or the spread from it moved by (¼, ½, ¾) of a voxel, the larger.
 
-Measured on the unit's fixtures (`crates/stampino/tests/mass.rs` in `copy.patch`'s tree,
+Measured on the unit's fixtures (`crates/stampo/tests/mass.rs` in `copy.patch`'s tree,
 copied whole): the cylinder, the sphere, the torus, the hollow cylinder, `boss`, `L`, a box
 along the axes and turned, plates of 0.5 to 8 voxels at 1/50 along the axes and turned, each
 against its closed form by the parallel-axis theorem; at the placements (0, 0, 0), (½, ½, ½)

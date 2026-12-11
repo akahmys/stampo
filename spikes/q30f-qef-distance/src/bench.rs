@@ -5,9 +5,9 @@ mod qef;
 use std::time::Instant;
 
 use qef::{QefMode, dc_mesh};
-use stampino::mesh::surface_nets;
-use stampino::q30f::offset_with_mesh;
-use stampino::{Settings, evaluate};
+use stampo::mesh::surface_nets;
+use stampo::q30f::offset_with_mesh;
+use stampo::{Settings, evaluate};
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
@@ -21,8 +21,8 @@ fn main() -> Result<(), BoxError> {
         "m1" => ("m1_radial_impeller.json", 1.0),
         _ => return Err("unknown fixture".into()),
     };
-    let path = format!("{}/../../crates/stampino/tests/golden/{json_file}", env!("CARGO_MANIFEST_DIR"));
-    let (graph, root) = stampino_param::read(&std::fs::read(path)?)?;
+    let path = format!("{}/../../crates/stampo/tests/golden/{json_file}", env!("CARGO_MANIFEST_DIR"));
+    let (graph, root) = stampo_param::read(&std::fs::read(path)?)?;
 
     let t0 = Instant::now();
     let base_settings = Settings::new(h, Settings::DEFAULT_BAND)?;

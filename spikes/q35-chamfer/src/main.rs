@@ -246,7 +246,7 @@ const TILT: f64 = PI / 6.0;
 const Z0: f64 = 0.37;
 
 fn cyl(p: V) -> f64 {
-    stampino::sdf::cylinder(p, R, -50.0, 50.0)
+    stampo::sdf::cylinder(p, R, -50.0, 50.0)
 }
 fn cyl_grad(p: V) -> V {
     unit([p[0], p[1], 0.0])
@@ -416,7 +416,7 @@ fn curved() {
 
 fn boxed(p: V) -> f64 {
     let square = [[-1.03, -1.03], [0.97, -1.03], [0.97, 0.97], [-1.03, 0.97]];
-    stampino::sdf::extrusion(p, &square, -2.0, 2.0)
+    stampo::sdf::extrusion(p, &square, -2.0, 2.0)
 }
 fn cut_normal() -> V {
     unit([-0.3, 0.0, 1.0])

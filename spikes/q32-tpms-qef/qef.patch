@@ -1,7 +1,7 @@
-diff --git a/crates/stampino/src/qef.rs b/crates/stampino/src/qef.rs
+diff --git a/crates/stampo/src/qef.rs b/crates/stampo/src/qef.rs
 index 0000000..1111111 100644
---- a/crates/stampino/src/qef.rs
-+++ b/crates/stampino/src/qef.rs
+--- a/crates/stampo/src/qef.rs
++++ b/crates/stampo/src/qef.rs
 @@ -33,9 +33,9 @@ const JACOBI_SWEEPS: usize = 30;
  /// Off-diagonal stopping tolerance for Jacobi sweeps.
  const JACOBI_TOL: f64 = 1e-15;
@@ -53,10 +53,10 @@ index 0000000..1111111 100644
      let x1 = v[0].checked_sub(1).ok_or(EvalError::MeshTooLarge)?;
      let y1 = v[1].checked_sub(1).ok_or(EvalError::MeshTooLarge)?;
      let z1 = v[2].checked_sub(1).ok_or(EvalError::MeshTooLarge)?;
-diff --git a/crates/stampino/src/tpms.rs b/crates/stampino/src/tpms.rs
+diff --git a/crates/stampo/src/tpms.rs b/crates/stampo/src/tpms.rs
 index 0000000..1111111 100644
---- a/crates/stampino/src/tpms.rs
-+++ b/crates/stampino/src/tpms.rs
+--- a/crates/stampo/src/tpms.rs
++++ b/crates/stampo/src/tpms.rs
 @@ -15,29 +15,26 @@
  
  use std::f64::consts::TAU;
@@ -64,7 +64,7 @@ index 0000000..1111111 100644
 -use brodo::grid::Grid;
  use brodo::topology::Topology;
  use brodo::tree::Coord;
- use stampino_param::{NodeId, TpmsKind};
+ use stampo_param::{NodeId, TpmsKind};
  
 +use std::collections::BTreeMap;
 +

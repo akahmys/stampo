@@ -1,6 +1,6 @@
 # A sheet's shell reaching NoNormal
 
-Q26 (ROADMAP.md §3), run 2026-11-23 against stampino at the commit `OUTPUT.txt` names, its
+Q26 (ROADMAP.md §3), run 2026-11-23 against stampo at the commit `OUTPUT.txt` names, its
 plan approved by the owner in the session. It reads no code from outside the repository.
 
 ## The question
@@ -74,7 +74,7 @@ The owner chose a fix at the root, the wall's jump (2026-11-23), and approved me
 `Hollow::wall` and `Hollow::dual` alike, the inner surface's place left to the mesh. Its
 rule, set before measuring: chosen if (a) and Schwarz's D have no crossing `NoNormal`,
 Q25's thin blade and scroll have no outer crossing off their operand's, and the copy's
-whole suite of `stampino` passes; the voxels whose value changes counted. The plan named a
+whole suite of `stampo` passes; the voxels whose value changes counted. The plan named a
 thinner layer as the next to discuss should K2f fail; **K2g**, the solid's φ within a
 thousandth of t of its surface, was measured beside it for that, its choice the owner's.
 The copy's `copy.patch` switches between them, and the program's `--k2f` sets HEAD's wall

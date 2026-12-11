@@ -9,26 +9,25 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the retrospective before M8's close (PLANNING.md §7), its checks run and its
-  figures in its commit; brodo 1.5.0 and 2.0.0 recorded and Q39 opened on `pentola`
-  (2026-12-11); two comments corrected, no code refactored.
-- **Next**, in the owner's order (2026-11-30; item 5's place, 2026-12-04; M8's close, the
-  owner, 2026-12-09; the rename, 2026-12-11), each unit's plan approved first (PLANNING.md §7):
-  1. The project renamed back to stampo (the owner, 2026-12-11): the crates, paths,
-     documents, the SDF's keys and the audit's `NAME`, ADR-0029 rewritten, in one unit.
-  2. M8's close: version 0.9.0 (TESTING.md V2), the first under stampo, its version stage
+- **Done**: the project renamed back to stampo (ADR-0029, the owner, 2026-12-11): the
+  crates, their paths and directories, every tracked text file outside `docs/adr/`, the
+  SDF's keys and the audit's `NAME`, the list of forbidden sources copied first; graph
+  hashes, golden images and a grid's and Hermite data's bits unchanged.
+- **Next**, in the owner's order (2026-11-30; item 4's place, 2026-12-04; M8's close, the
+  owner, 2026-12-09), each unit's plan approved first (PLANNING.md §7):
+  1. M8's close: version 0.9.0 (TESTING.md V2), the first under stampo, its version stage
      running the 900 s fuzz round (TESTING.md T6).
-  3. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
+  2. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
      acceptance (§2).
-  4. M6, lattices (Q15, §2).
-  5. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
+  3. M6, lattices (Q15, §2).
+  4. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
      R2 and R8a done); then the code read crate by crate, by a subagent given the code
      alone as well as by the session, each finding a test failing before its fix; then the
      documents against measurement and the rules enforced by nothing, about twenty units.
      `docs/review/` is removed when it closes.
 
-  Standing, set by the owner: stampino's end is a general shape kernel, a pump's needs
+  Standing, set by the owner: stampo's end is a general shape kernel, a pump's needs
   first while a general kernel's basics are kept, and it goes ahead of the owner's other
   projects (2026-11-22); each milestone is worked in a session of its own (2026-11-08);
   the rework may change behaviour and the public API, as ordinary units, each change tested
@@ -40,23 +39,23 @@ History is in git.
   1.2.0 at the owner's word (2026-11-18). Released since: 1.5.0 (tag `4d22b4a`, on
   crates.io 2026-12-08, the latest there, none yanked), its time and memory alone, which
   `brodo = "1"` admits; and 2.0.0 (tag `5e49eb5`, 2026-12-11, the remote `HEAD`, not on
-  crates.io). 2.0.0 breaks stampino: `analysis`, `morphology` and `AnalysisError` moved to
+  crates.io). 2.0.0 breaks stampo: `analysis`, `morphology` and `AnalysisError` moved to
   a crate of their own, `pentola`, which `voids.rs`'s `closed_voids` and the public
   `EvalError::Analysis` reach (a CHANGELOG break when followed); `pentola` also holds the
-  level-set operations taken from stampino's `grid/` (its ADR-0064), which Q39 asks about.
-  A copy of stampino built on 2.0.0 by three imports and `pentola` as a dependency passes
+  level-set operations taken from stampo's `grid/` (its ADR-0064), which Q39 asks about.
+  A copy of stampo built on 2.0.0 by three imports and `pentola` as a dependency passes
   its 556 tests run without `--ignored`, and its grid's and Hermite data's bits are 1.4.0's
   for `s1 2`, `b1 5` and `s3 100` at a voxel of 1 (`xtask bits`, 2026-12-11), 44 normal
   dependencies against 40.
   Followed only once 2.0.0 is on crates.io (the owner, 2026-12-11).
   1.1.0 to 1.4.0 add without breaking, no format version changing (their CHANGELOG).
-  Reached by what stampino calls, its tests passing unchanged: `cache.rs`'s writing put
+  Reached by what stampo calls, its tests passing unchanged: `cache.rs`'s writing put
   in one function for `cache::Writer`, and `topology.rs`'s remap rebuilt for
   `Remap::between` (1.3.0). Used by `voids.rs` (M5 closed voids, ADR-0048): `Labels::leaf`,
   `tile` and `outside` (1.4.0) and `analysis::label` no longer refusing leaves spread far
   apart (1.3.0). Bearing on later work, not used yet: `Remap::between` and
   `Topology::union` (1.3.0), for the review's check of `layers.rs`. The rest is behind
-  the `archive` and `vdb` features stampino leaves off, or in colino and mestolo.
+  the `archive` and `vdb` features stampo leaves off, or in colino and mestolo.
   Its `piatto` is held: not built until a user asks for a viewer or grids too large for VTK
   and `.vdb` must be looked at (its ROADMAP B-021, ADR-0018).
 - **Unresolved problems**:
@@ -75,7 +74,7 @@ History is in git.
     among the spike's shapes, past M1's 1.7 (`spikes/lipschitz`, ADR-0028). A bound
     from τ′ and the curvature is infinite there; φ sampled at a constant region's corners
     finds every misclassified region, a jump across its faces misses 11. Whether
-    stampino checks it, and how, is the human's to decide.
+    stampo checks it, and how, is the human's to decide.
   - `thin_walls` compares a medial voxel's depth, short of the wall's half thickness by
     the voxel's distance from the medial surface: a wall thicker than the minimum by less
     than twice that may be reported (`spikes/thin-walls`, ADR-0025): M1's impeller at
@@ -120,7 +119,7 @@ History is in git.
     hollowed sphere's Hermite data 32.6 s of its 42.0 s, its thickness field 25.8 s
     (2026-12-05).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 
@@ -131,7 +130,7 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
 
 - [x] Nodes: cylinder, extrusion, revolution, circular pattern, union
 - [x] Canonical serialization and the graph hash (ARCHITECTURE.md §4.4); with the first
-      reading of a serialized graph, `stampino-param` joins `UNTRUSTED_INPUT` in
+      reading of a serialized graph, `stampo-param` joins `UNTRUSTED_INPUT` in
       `scripts/audit/project.py`, with its fuzz target (TESTING.md T6)
 - [x] SDF evaluation of the graph into a brodo `Grid`
 - [x] The smallest version of the interface (ARCHITECTURE.md §7)
@@ -164,8 +163,8 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
       (ADR-0018). It measures whether representative files, under licences S1 allows,
       are read; whether their triangulation is closed (no holes, one orientation); and
       whether each face's name is kept
-- [x] `stampino-brep`, writing with truck, then arris (ADR-0030), a unit for each kind of root:
-  - [x] W1: a thickening of a ruled surface; `stampino-brep` in `LAYERS`, truck's two
+- [x] `stampo-brep`, writing with truck, then arris (ADR-0030), a unit for each kind of root:
+  - [x] W1: a thickening of a ruled surface; `stampo-brep` in `LAYERS`, truck's two
         advisory exceptions and CoreFoundation (ADR-0005)
   - [x] W2: the circular pattern and the union, as solids apart
   - [x] W3: the composite
@@ -177,8 +176,8 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
 - [x] Retrospective and refactoring (PLANNING.md §7)
 - [x] The input boundary reviewed (TESTING.md T10, ADR-0024)
 - [x] Every fuzz target 900 s with no finding (TESTING.md T6)
-- [x] STEP reading in `stampino-brep` through OpenCASCADE run as a program (ADR-0018,
-      ADR-0030): its triangulation grouped by face, in `stampino-brep`'s own mesh type; `stampino-brep` joins `UNTRUSTED_INPUT`, with a fuzz target per way it reads (TESTING.md T6)
+- [x] STEP reading in `stampo-brep` through OpenCASCADE run as a program (ADR-0018,
+      ADR-0030): its triangulation grouped by face, in `stampo-brep`'s own mesh type; `stampo-brep` joins `UNTRUSTED_INPUT`, with a fuzz target per way it reads (TESTING.md T6)
 - [x] **Accepted when** STEP is written by arris and read through OpenCASCADE run as a
       program (ADR-0030)
 
@@ -198,7 +197,7 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
 
 ### M3 — Placement and the Boolean intersection
 
-- [x] Spike: arris's `common` and `transform` on stampino's solids (answers Q11;
+- [x] Spike: arris's `common` and `transform` on stampo's solids (answers Q11;
       `spikes/q11-arris-common`)
 - [x] The intersection, max(a, b): grids, Hermite data, sources and B-rep
 - [x] Instances placed by a rigid transform, not an angle about z (answers Q12)
@@ -218,7 +217,7 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
 ### M4 — Blends, shells and fillets
 
 - [x] Spike: how fast a smooth minimum changes against the distance, and arris's `fillet`
-      and `shell` on stampino's solids (answers Q13, ADR-0035)
+      and `shell` on stampo's solids (answers Q13, ADR-0035)
 - [x] Smooth union, difference and intersection, of a given radius: `Node::Blend`, the
       round join, its operands at max(band, ⌈r·s/h⌉) voxels (ADR-0035, amended)
 - [x] A blend's Hermite data: its field at a point, bit for bit the grid's (ADR-0035)
@@ -236,7 +235,7 @@ input boundary reviewed (TESTING.md T10, ADR-0024), every fuzz target 900 s with
 
 - [x] Spike: the parameters' rule and the bounds on an arc and a cubic (answers Q18,
       ADR-0037)
-- [x] The interpolation in `stampino-param`, `fit.rs` calling it with its bits kept
+- [x] The interpolation in `stampo-param`, `fit.rs` calling it with its bits kept
 - [x] `Curve::through`, a plane curve at chord length
 - [x] `Law::through`, a law at its abscissae
 - [x] Retrospective and refactoring (PLANNING.md §7)
@@ -378,9 +377,9 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q15 | What does a lattice of many struts cost to evaluate, and how are they binned? | struts binned by leaf-sized cells | a spike before M6 |
 | Q38 | How is ∂φ/∂p carried through a graph's evaluation, how close is it to a difference, how does it behave at a tie, and what does it cost? | a dual number in p beside the graph's numbers, one-sided towards a larger p at a tie, a reference by Richardson's extrapolation (`spikes/q38-sensitivity`) | its ADR, the owner deciding |
 | Q38b | How is ∂φ/∂p carried through a nearest point's search: a scroll's angles and centre z, a loft's sections' `at`, a field found numerically moved by p? | each foot's tangent the implicit function's of its condition, the foot polished by one Newton step first; a path on a map refused (`spikes/q38b-search`) | its ADR, the owner deciding |
-| Q39 | Does stampino's `grid/` hand its level-set operations to brodo 2.0's `pentola`, which took them from it and changed them: Booleans splitting an upper node's tiles, Hermite data optional, a BVH's nearest search, a lattice's origin, a blend past the band refused rather than widened? What stays: the dual numbers (`Dual`, `Sens`), the sources grid, the joins the grid shares with the pointwise field (`grid/csg.rs`'s `round`, `bevel`, `blended`, bit for bit)? Which bits change? | the sources grid dropped (`evaluate_with_sources`, `Sourced`, ADR-0026), the faces named by the pointwise field alone (the owner, 2026-12-11); the duals kept in stampino | a spike once 2.0.0 is on crates.io (the owner, 2026-12-11) |
+| Q39 | Does stampo's `grid/` hand its level-set operations to brodo 2.0's `pentola`, which took them from it and changed them: Booleans splitting an upper node's tiles, Hermite data optional, a BVH's nearest search, a lattice's origin, a blend past the band refused rather than widened? What stays: the dual numbers (`Dual`, `Sens`), the sources grid, the joins the grid shares with the pointwise field (`grid/csg.rs`'s `round`, `bevel`, `blended`, bit for bit)? Which bits change? | the sources grid dropped (`evaluate_with_sources`, `Sourced`, ADR-0026), the faces named by the pointwise field alone (the owner, 2026-12-11); the duals kept in stampo | a spike once 2.0.0 is on crates.io (the owner, 2026-12-11) |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
-| Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
+| Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampo refine, and how are the band, the budget, Hermite data and sources held across levels? | stampo chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 
 ## 4. Administrative items still open
 
@@ -395,7 +394,7 @@ Decisions of scope for the human, each recorded in an ADR when made.
 - **Held** by the owner (2026-12-04): moving parts of `grid/` that brodo could hold (its
   OpenVDB-tools-like operations) to brodo, and the criterion by which such a part counts
   as finished; neither planned until the owner takes it up. brodo 2.0.0 holds them in
-  `pentola` (2026-12-11): whether stampino uses them is Q39.
+  `pentola` (2026-12-11): whether stampo uses them is Q39.
 
 ## 5. Releases
 

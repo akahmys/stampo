@@ -34,9 +34,9 @@
    Compiling thiserror-impl v2.0.21
    Compiling serde_derive v1.0.229
    Compiling zerocopy-derive v0.8.63
-   Compiling stampino-param v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16-dc-qef.kmMV0F/crates/stampino-param)
+   Compiling stampo-param v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16-dc-qef.kmMV0F/crates/stampo-param)
    Compiling brodo v1.4.0
-   Compiling stampino v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16-dc-qef.kmMV0F/crates/stampino)
+   Compiling stampo v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16-dc-qef.kmMV0F/crates/stampo)
    Compiling q16-dc-qef v0.0.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16-dc-qef.kmMV0F/spikes/q16-dc-qef)
     Finished `release` profile [optimized] target(s) in 9.00s
 ## Checker self-verification

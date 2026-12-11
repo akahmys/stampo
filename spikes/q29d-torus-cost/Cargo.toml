@@ -8,14 +8,14 @@ publish = false
 # Q29d: the torus's error, its cause and bound, the nearest point of M3's curve searched
 # three ways (`Q29D`); where 3lx's time goes and where its digest differs from HEAD's on
 # M1 moved off the lattice; φ at two points of M3's plate. Built only in a copy of the
-# workspace patched by `copy.patch`, Q29c's with `stampino::q29b::search_mode` and
+# workspace patched by `copy.patch`, Q29c's with `stampo::q29b::search_mode` and
 # `phi_at`; `m1` also against HEAD as it is; `reference`, the exact distance and the
 # tallies, needs neither. Nothing from outside the repository but what the workspace
 # already takes.
 [workspace]
 
 [features]
-# The patched copy's `stampino::q29b`; without it only `m1` builds.
+# The patched copy's `stampo::q29b`; without it only `m1` builds.
 patched = []
 
 [[bin]]
@@ -32,8 +32,8 @@ name = "reference"
 path = "src/reference.rs"
 
 [dependencies]
-stampino = { path = "../../crates/stampino" }
-stampino-param = { path = "../../crates/stampino-param" }
+stampo = { path = "../../crates/stampo" }
+stampo-param = { path = "../../crates/stampo-param" }
 brodo = "1"
 serde_json = "=1.0.151"
 # The reference's exact arithmetic, both already in the workspace's Cargo.lock (MIT OR
@@ -46,11 +46,11 @@ num-traits = "0.2"
 [profile.dev.package."*"]
 opt-level = 2
 
-[profile.dev.package.stampino]
+[profile.dev.package.stampo]
 opt-level = 1
 
-[profile.dev.package.stampino-param]
+[profile.dev.package.stampo-param]
 opt-level = 1
 
-[profile.dev.package.stampino-brep]
+[profile.dev.package.stampo-brep]
 opt-level = 1

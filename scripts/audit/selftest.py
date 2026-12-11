@@ -653,7 +653,7 @@ def timed_cases() -> list:
                             log=Path(tmp) / "timed.log")
             if got != status or mark.exists() != ran:
                 failures.append(f"timed: at loads {loads} gave {got}, ran {mark.exists()}")
-        for says, status in [("   Compiling stampino v0.3.0", timed.COMPILED), ("    Finished", 0)]:
+        for says, status in [("   Compiling stampo v0.3.0", timed.COMPILED), ("    Finished", 0)]:
             cargo = Path(tmp) / "bin" / "cargo"
             cargo.parent.mkdir(exist_ok=True)
             cargo.write_text(f"#!/bin/sh\necho '{says}' >&2\n")
@@ -814,7 +814,7 @@ def tests_cases() -> list:
         if len(found) != expected:
             failures.append(f"tests: {cpu} s against its own limit gave {len(found)} failures")
     # The binaries needing DRAWEXE: which run again, under which limit, and what is said.
-    built = [(f"{t} (test)", t, "d", ("stampino-brep", t))
+    built = [(f"{t} (test)", t, "d", ("stampo-brep", t))
              for t in ["acceptance", "acceptance_m2_parts", "acceptance_m4b", "names", "occt",
                        "read", "write"]]
     for version, present, runs, fails in [(False, True, 4, False), (False, False, 0, False),
@@ -951,7 +951,7 @@ def sealed_list(source) -> list:
     and a crate of the manifest's, each found; paths within it, an allowed crate, comments,
     strings, the test module and a file outside the module passing; the module missing."""
     manifest = ('[package]\nname = "planted"\n\n[dependencies]\nbrodo.workspace = true\n'
-                'stampino-param = { workspace = true }\n\n[dev-dependencies.rayon]\nworkspace = true\n')
+                'stampo-param = { workspace = true }\n\n[dev-dependencies.rayon]\nworkspace = true\n')
 
     def tree(files: dict) -> dict:
         return {"planted/Cargo.toml": manifest, "planted/src/lib.rs": "mod grid;\n",
@@ -961,7 +961,7 @@ def sealed_list(source) -> list:
         crate = root / "planted"
         return source.sealed(crate, sorted(crate.rglob("src/**/*.rs")), {"planted": ("grid", ["brodo"])})
 
-    out, past, foreign = "`crate::` outside `grid`", "`super::` past `grid`", "the crate `stampino_param`"
+    out, past, foreign = "`crate::` outside `grid`", "`super::` past `grid`", "the crate `stampo_param`"
     return [
         ("a crate:: path out of the sealed module", tree({"grid/mod.rs": "use crate::error::E;\n"}),
          run, out),
@@ -971,18 +971,18 @@ def sealed_list(source) -> list:
         ("a super:: from a file below it", tree({"grid/a.rs": "use super::OpError;\n"}), run, None),
         ("a super::super:: from a file below it", tree({"grid/a.rs": "use super::super::E;\n"}),
          run, past),
-        ("a crate the manifest names", tree({"grid/a.rs": "use stampino_param::Graph;\n"}), run, foreign),
+        ("a crate the manifest names", tree({"grid/a.rs": "use stampo_param::Graph;\n"}), run, foreign),
         ("a dev-dependency by its table", tree({"grid/a.rs": "fn f() { rayon::join(a, b); }\n"}),
          run, "the crate `rayon`"),
         ("an allowed crate", tree({"grid/a.rs": "use brodo::grid::Grid;\n"}), run, None),
         ("paths in a comment and a string",
-         tree({"grid/a.rs": "// crate::error, stampino_param::X\nconst S: &str = \"super::super::x\";\n"}),
+         tree({"grid/a.rs": "// crate::error, stampo_param::X\nconst S: &str = \"super::super::x\";\n"}),
          run, None),
         ("a path out in the test module",
          tree({"grid/a.rs": "fn f() {}\n\n#[cfg(test)]\nmod tests {\n    use crate::error::E;\n}\n"}),
          run, None),
         ("a file outside the module",
-         tree({"grid/mod.rs": "fn f() {}\n", "error.rs": "use crate::other::X;\nuse stampino_param::Y;\n"}),
+         tree({"grid/mod.rs": "fn f() {}\n", "error.rs": "use crate::other::X;\nuse stampo_param::Y;\n"}),
          run, None),
         ("the sealed module missing", tree({"other/mod.rs": "fn f() {}\n"}), run,
          "the sealed module is missing"),
@@ -1016,8 +1016,8 @@ def workspace_list() -> list:
     sys.path.insert(0, str(ROOT / "scripts" / "audit"))
     import workspace  # noqa: E402
 
-    def member(name="stampino", at=None, version="version.workspace = true",
-               dependencies="stampino-param.workspace = true", lints=True, on=("stampino-param",)):
+    def member(name="stampo", at=None, version="version.workspace = true",
+               dependencies="stampo-param.workspace = true", lints=True, on=("stampo-param",)):
         text = MEMBER.format(name=name, version=version, dependencies=dependencies)
         if not lints:
             text = text.replace("[lints]\nworkspace = true\n", "")
@@ -1033,8 +1033,8 @@ def workspace_list() -> list:
         "Cargo.toml": f'[workspace.package]\nversion = "{version}"\n',
         "ROADMAP.md": releases.format("".join(f"| {r} | d |\n" for r in rows))}
     fuzz = ('[package]\nname = "f"\n\n[workspace]\n\n[[bin]]\nname = "x"\n\n'
-            '[dependencies]\nstampino-param = { path = "../crates/stampino-param" }\n')
-    fuzzer = lambda root: workspace.fuzzer(root, ["stampino-param"])
+            '[dependencies]\nstampo-param = { path = "../crates/stampo-param" }\n')
+    fuzzer = lambda root: workspace.fuzzer(root, ["stampo-param"])
     tiny = '[package]\nname = "{}"\nversion = "0.1.0"\nedition = "2021"\n\n[workspace]\n'
     locks = lambda accepted: {
         "fuzz/Cargo.toml": tiny.format("f"), "fuzz/src/lib.rs": "",
@@ -1046,7 +1046,7 @@ def workspace_list() -> list:
                                 "fuzz/accepted/Cargo.lock": FUZZ_LOCK.format("g")}
     members = [
         ("a member as allowed", member(), None),
-        ("a member outside crates/", member(at="other/stampino"), "is outside crates/"),
+        ("a member outside crates/", member(at="other/stampo"), "is outside crates/"),
         ("a member without [lints]", member(lints=False), "does not declare `[lints] workspace = true`"),
         ("a member with a [lints.*] table", member(lints="table"),
          "does not declare `[lints] workspace = true`"),
@@ -1058,10 +1058,10 @@ def workspace_list() -> list:
          "dependency serde is not inherited"),
         ("a dependency's table inherited", member(dependencies="\n[dependencies.serde]\nworkspace = true"),
          None),
-        ("a dependency up the layers", member(name="stampino-param", on=("stampino",)),
+        ("a dependency up the layers", member(name="stampo-param", on=("stampo",)),
          "points up the layer order"),
         ("a dependency on tooling", member(on=("xtask",)), "nothing depends on tooling"),
-        ("a crate not in the layers", member(name="stampino-new", on=()), "not in the layer order"),
+        ("a crate not in the layers", member(name="stampo-new", on=()), "not in the layer order"),
     ]
     cases = [(label, files, run, expected) for label, (files, run), expected in members]
     cases += [
@@ -1083,11 +1083,11 @@ def workspace_list() -> list:
         ("a fuzzer without a target", {"fuzz/Cargo.toml": fuzz.replace('[[bin]]\nname = "x"\n', "")},
          fuzzer, "declares no target"),
         ("a fuzzer not depending on the crate",
-         {"fuzz/Cargo.toml": fuzz.replace("stampino-param = ", "other = ")}, fuzzer,
+         {"fuzz/Cargo.toml": fuzz.replace("stampo-param = ", "other = ")}, fuzzer,
          "does not depend on it"),
         ("a fuzzer depending by a table",
          {"fuzz/Cargo.toml": fuzz.split("[dependencies]")[0]
-          + '[dependencies.stampino-param]\npath = "../crates/stampino-param"\n'}, fuzzer, None),
+          + '[dependencies.stampo-param]\npath = "../crates/stampo-param"\n'}, fuzzer, None),
         ("a workspace dependency's table", {"Cargo.toml": '[workspace.dependencies.serde]\nversion = "1"\n'},
          workspace.inline, "write each workspace dependency inline"),
         ("a workspace dependency inline", {"Cargo.toml": '[workspace.dependencies]\nserde = "1"\n'},

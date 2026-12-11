@@ -15,9 +15,9 @@ publish = false
 # Every dependency, internal or external, is declared here once and inherited by
 # `name.workspace = true` (CODING.md Rule 20).
 [workspace.dependencies]
-stampino-param = { path = "crates/stampino-param" }
-stampino = { path = "crates/stampino" }
-stampino-brep = { path = "crates/stampino-brep" }
+stampo-param = { path = "crates/stampo-param" }
+stampo = { path = "crates/stampo" }
+stampo-brep = { path = "crates/stampo-brep" }
 # The owner's sparse volume library, from crates.io by a range, Cargo.lock holding the release;
 # raising it is a unit of its own, recorded in ROADMAP.md §1.
 # Its default features (PNG slices, VTK) are left out of the build; a test that draws a slice
@@ -59,16 +59,16 @@ dbg_macro = "deny"                      # Rule 18
 print_stdout = "deny"                   # Rule 18
 print_stderr = "deny"                   # Rule 18
 
-# Dependencies are optimized in the dev profile, stampino's own crates lightly: their tests
+# Dependencies are optimized in the dev profile, stampo's own crates lightly: their tests
 # keep overflow checks and debug assertions, the profile's own (ADR-0004).
 [profile.dev.package."*"]
 opt-level = 2
 
-[profile.dev.package.stampino]
+[profile.dev.package.stampo]
 opt-level = 1
 
-[profile.dev.package.stampino-param]
+[profile.dev.package.stampo-param]
 opt-level = 1
 
-[profile.dev.package.stampino-brep]
+[profile.dev.package.stampo-brep]
 opt-level = 1

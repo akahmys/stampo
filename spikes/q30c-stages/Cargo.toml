@@ -7,20 +7,20 @@ publish = false
 # A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
 # Q30c: where φ is shown to be the distance, by the other terms' values or the deciding
 # term's nearest point (ADR-0045's rewrite). Built only in a copy of the workspace patched by
-# `copy.patch`, whose `stampino::q30c` holds the stages (REPORT.md). Nothing from outside the
+# `copy.patch`, whose `stampo::q30c` holds the stages (REPORT.md). Nothing from outside the
 # repository but what the workspace already takes.
 [workspace]
 
 [dependencies]
-stampino = { path = "../../crates/stampino" }
-stampino-param = { path = "../../crates/stampino-param" }
+stampo = { path = "../../crates/stampo" }
+stampo-param = { path = "../../crates/stampo-param" }
 
 # The workspace's own profiles (docs/templates/spike.md item 4).
 [profile.dev.package."*"]
 opt-level = 2
 
-[profile.dev.package.stampino]
+[profile.dev.package.stampo]
 opt-level = 1
 
-[profile.dev.package.stampino-param]
+[profile.dev.package.stampo-param]
 opt-level = 1

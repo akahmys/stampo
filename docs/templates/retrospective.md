@@ -14,7 +14,7 @@ and done by this list.
    (AGENTS.md, "Changing the rules").
 4. [ ] **What the human decides** rewrites the ADR on its topic, each in a commit of its own.
 5. [ ] **brodo's record** in ROADMAP.md §1 set against its tags (`git ls-remote --tags`), its
-   remote `HEAD` and crates.io, the new `HEAD` and what bears on stampino recorded. A
+   remote `HEAD` and crates.io, the new `HEAD` and what bears on stampo recorded. A
    dependency's version and source are stated in `Cargo.toml` and that record alone.
 6. [ ] **The version stage's slow checks**, the fuzz round apart:
    `python3 scripts/audit/tests.py --version` and `python3 scripts/audit/boundary.py`, run

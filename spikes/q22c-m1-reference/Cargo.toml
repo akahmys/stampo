@@ -5,23 +5,23 @@ edition = "2024"
 publish = false
 
 # A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
-# Q22c: M1's mass properties by arris over the B-rep stampino-brep builds, fused and by its
+# Q22c: M1's mass properties by arris over the B-rep stampo-brep builds, fused and by its
 # parts, the reference's error bounded per quantity, and Q22's `corrected` against it
 # (REPORT.md). HEAD's crates as they are. Nothing from outside the repository but what the
 # workspace already takes.
 [workspace]
 
 [dependencies]
-stampino = { path = "../../crates/stampino" }
-stampino-param = { path = "../../crates/stampino-param" }
-stampino-brep = { path = "../../crates/stampino-brep" }
+stampo = { path = "../../crates/stampo" }
+stampo-param = { path = "../../crates/stampo-param" }
+stampo-brep = { path = "../../crates/stampo-brep" }
 
 # The workspace's own profiles (docs/templates/spike.md item 4).
 [profile.dev.package."*"]
 opt-level = 2
 
-[profile.dev.package.stampino]
+[profile.dev.package.stampo]
 opt-level = 1
 
-[profile.dev.package.stampino-param]
+[profile.dev.package.stampo-param]
 opt-level = 1

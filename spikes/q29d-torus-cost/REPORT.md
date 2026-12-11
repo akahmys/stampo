@@ -1,6 +1,6 @@
 # A torus's error, 3lx's cost, and two samples on an edge
 
-Q29d (ROADMAP.md §3, Q29; Q29c's open parts), run 2026-11-28 against stampino at the commit
+Q29d (ROADMAP.md §3, Q29; Q29c's open parts), run 2026-11-28 against stampo at the commit
 `OUTPUT.txt` names, its plan approved by the owner in the session and changed once before
 its last run (below). It reads no code from outside the repository. Every figure below is
 in `OUTPUT.txt`, one run of:
@@ -11,7 +11,7 @@ sh spikes/q29d-torus-cost/run.sh >> spikes/q29d-torus-cost/OUTPUT.txt 2>&1
 
 ## The question
 
-Q29c left three things to measure before ADR-0044 is rewritten: (A) why stampino's value on
+Q29c left three things to measure before ADR-0044 is rewritten: (A) why stampo's value on
 `m3`'s torus is off zero past a rounding, and by how much at most; (B) where 3lx's time and
 its digest differ from `HEAD`'s on M1 moved off the lattice; (C) whether Q29c's two samples
 on a boss's base circle lie on it exactly.
@@ -47,8 +47,8 @@ as 2 to 15 ulps, are their own band.
 
 ## How
 
-Q29c's patched copy (`copy.patch`, Q29c's with `stampino::q29b::search_mode`, which
-`curve.rs`'s `nearest` and `outward_off_axis` read, and `stampino::q29b::phi_at`).
+Q29c's patched copy (`copy.patch`, Q29c's with `stampo::q29b::search_mode`, which
+`curve.rs`'s `nearest` and `outward_off_axis` read, and `stampo::q29b::phi_at`).
 `src/main.rs` takes φ at given points and times Hermite data; `src/m1.rs` is Q29c's M1 moved
 off the lattice, each crossing printed. `src/reference.rs` evaluates the curve's four
 rational quadratic spans in binary fixed point (`num-bigint`), finds the nearest point by 32
@@ -87,7 +87,7 @@ local point printed was the f64 nearest the moved sample's, not it. (0.15, 18.15
 8.326673e-17; φ is −0 under 0 and −ε under 3lx. (3.3, −14.7, 3.3) at 0.6 is inside by
 1.124101e-15 and below by 1.665335e-16; φ is −4.440892e-16 under both. Of Q29c's 18 samples
 not on a torus, 10 have a rounded local point, and none lies on a face in exact arithmetic.
-stampino's sign is right at 13 and wrong at 5; M_d's right at 5 and wrong at 13. Q29c's 16
+stampo's sign is right at 13 and wrong at 5; M_d's right at 5 and wrong at 13. Q29c's 16
 "off a cone, P3" and 2 "on an edge exactly" are one class: within rounding of a face, not
 on it, where f64 decides the sign and M_d's move, 10⁻⁹·h, crosses the face.
 

@@ -1,7 +1,7 @@
 # Q20: the search along a curve with its knots far from zero
 
 The spike of the whole review's first listed item (ROADMAP.md §1), run 2026-11-22 against
-stampino at 45fd126's tree with a8bccbc's tests, its plan approved by the owner in the
+stampo at 45fd126's tree with a8bccbc's tests, its plan approved by the owner in the
 session. It reads no code from outside the repository.
 
 ## The question
@@ -20,7 +20,7 @@ wider. Is that the cause, and which of three options is taken:
 ## The rule for deciding, set before measuring
 
 A is taken if, with it, at every shift measured the SDF and the Hermite data are made, every
-voxel is the closed form's distance within the 2 × 10⁻⁶ `crates/stampino/tests/sphere.rs`
+voxel is the closed form's distance within the 2 × 10⁻⁶ `crates/stampo/tests/sphere.rs`
 holds, and the outputs at a shift of 0 and of M1's parts are the same bits. Otherwise B is
 recommended. C is the baseline.
 
@@ -29,14 +29,14 @@ recommended. C is the baseline.
 `q20-curve-knots` builds `sphere.rs`'s cylinder, of its radius `THIN`, from z = −5 to 5 as a polyline
 meeting the axis along two spans, its seam on the axis and off it, and a square of side 4
 extruded from −2 to 2 as a closed curve, which meets no axis, with each curve's knots
-shifted by 0, 2.5 × 10⁵, 3 × 10⁵, 4.5 × 10⁵, 6 × 10⁵, 10⁶ and 10⁷. Through stampino's own
+shifted by 0, 2.5 × 10⁵, 3 × 10⁵, 4.5 × 10⁵, 6 × 10⁵, 10⁶ and 10⁷. Through stampo's own
 `evaluate` it counts the cylinder's voxels from −14 to 14 off its distance by more than
 2 × 10⁻⁶, and its crossings off its surface by 10⁻⁵ or more or with a normal more than
 10⁻⁶ off; the square's voxels off the same square extruded from a polygon. Each grid's
 frozen bytes are hashed, so that two builds are compared by their output.
 
 It ran twice, each through `scripts/audit/timed.py`: on the repository's code, then on a
-copy made by `git archive HEAD` with A in `crates/stampino/src/curve.rs`, a function
+copy made by `git archive HEAD` with A in `crates/stampo/src/curve.rs`, a function
 `tolerance_at(search, u)` used by the golden-section search's two stops and by the knots
 taken at a corner. `OUTPUT.txt` holds the two runs in turn, each headed by a line naming
 it. The copy's whole test suite, `cargo test --workspace`, ran after.

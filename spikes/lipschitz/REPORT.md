@@ -1,6 +1,6 @@
 # Is a region's reach scaled by the declared Lipschitz constant needed?
 
-The spike of ROADMAP.md §1 (Next, a small spike), run 2026-11-04 against stampino at
+The spike of ROADMAP.md §1 (Next, a small spike), run 2026-11-04 against stampo at
 1a0ac4b. Its plan was approved by the human in the session. It reads no code from outside
 the repository.
 
@@ -31,7 +31,7 @@ The scaling costs M1's impeller, at 1 mm, 345 leaves at its L of 1.7 against 314
 
 ## How
 
-`lipschitz thickenings` builds, as `crates/stampino/tests/thickening.rs` does, the
+`lipschitz thickenings` builds, as `crates/stampo/tests/thickening.rs` does, the
 thickening of the surface between the line θ = k·m′ on the maps of the discs ρ 1.5 to 6 at
 z = 0 and z = 3. It runs every combination of:
 
@@ -125,9 +125,9 @@ Not timed: the runs were not taken on a machine as quiet as PLANNING.md asks.
 - **Whether a user can tell which L to declare.** A bound computed from τ′ and the surface's
   curvature (ADR-0028, not taken) is not tried.
 
-# Can stampino compute L, or check it?
+# Can stampo compute L, or check it?
 
-The second part, run 2026-11-05 against stampino at 1f09966, its plan approved by the human
+The second part, run 2026-11-05 against stampo at 1f09966, its plan approved by the human
 in the session. It sets three methods against the misclassification found above, the
 regions of a grid at L = 1 that are a tile or the background and yet differ from the L = 10
 grid. It reads no code from outside the repository.
@@ -235,13 +235,13 @@ on a machine whose load was near 10, so not a timing PLANNING.md accepts.
 - **C's misses elsewhere.** C found every misclassified region here, but a piece of the band
   wholly inside a region, away from its corners, escapes it, as it escapes B; no shape was
   built to show one.
-- **The cost of C in time,** within stampino; only its count of evaluations is stated.
+- **The cost of C in time,** within stampo; only its count of evaluations is stated.
 - **A bound away from the cut locus and the inner end**, by curvature taken locally rather
   than at its largest: A as written takes the worst point of the whole spiral.
 
 # The L a scroll needs
 
-The third part, run 2026-11-05 against stampino at b6cf328, for the test of a scroll's
+The third part, run 2026-11-05 against stampo at b6cf328, for the test of a scroll's
 scaling (ADR-0028, amended). `lipschitz scroll-need` evaluates the scroll of `scrolls` at
 each L from 1 to 10 by 0.1, at the voxels and bands above, against the same scroll at L = 1
 with a band of 24 voxels, its values clamped to the narrow band. That reference does not

@@ -34,9 +34,9 @@
    Compiling thiserror-impl v2.0.21
    Compiling serde_derive v1.0.229
    Compiling zerocopy-derive v0.8.63
-   Compiling stampino-param v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q32-tpms-cur.MqO4pl/crates/stampino-param)
+   Compiling stampo-param v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q32-tpms-cur.MqO4pl/crates/stampo-param)
    Compiling brodo v1.4.0
-   Compiling stampino v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q32-tpms-cur.MqO4pl/crates/stampino)
+   Compiling stampo v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q32-tpms-cur.MqO4pl/crates/stampo)
    Compiling q32-tpms-qef v0.0.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q32-tpms-cur.MqO4pl/spikes/q32-tpms-qef)
     Finished `release` profile [optimized] target(s) in 8.95s
      Locking 1 package to latest Rust 1.98.1 compatible version
@@ -74,18 +74,18 @@
    Compiling thiserror-impl v2.0.21
    Compiling serde_derive v1.0.229
    Compiling zerocopy-derive v0.8.63
-   Compiling stampino-param v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q32-tpms-qef.vluZzh/crates/stampino-param)
+   Compiling stampo-param v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q32-tpms-qef.vluZzh/crates/stampo-param)
    Compiling brodo v1.4.0
-   Compiling stampino v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q32-tpms-qef.vluZzh/crates/stampino)
+   Compiling stampo v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q32-tpms-qef.vluZzh/crates/stampo)
 warning: unused variable: `hi_c`
-   --> /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q32-tpms-qef.vluZzh/crates/stampino/src/tpms.rs:234:9
+   --> /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q32-tpms-qef.vluZzh/crates/stampo/src/tpms.rs:234:9
     |
 234 |     let hi_c = [
     |         ^^^^ help: if this is intentional, prefix it with an underscore: `_hi_c`
     |
     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
 
-warning: `stampino` (lib) generated 1 warning (run `cargo fix --lib -p stampino` to apply 1 suggestion)
+warning: `stampo` (lib) generated 1 warning (run `cargo fix --lib -p stampo` to apply 1 suggestion)
    Compiling q32-tpms-qef v0.0.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q32-tpms-qef.vluZzh/spikes/q32-tpms-qef)
     Finished `release` profile [optimized] target(s) in 8.76s
 ## Reference verification (h=0.5, band voxels in [0,10]^3)

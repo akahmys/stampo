@@ -1,12 +1,12 @@
 # Q18: how is a curve through given points made, its parameters by which rule?
 
-The spike of ROADMAP.md §3, Q18, run 2026-11-19 against stampino at 8375840, in the release
+The spike of ROADMAP.md §3, Q18, run 2026-11-19 against stampo at 8375840, in the release
 profile. Its plan was approved by the human in the session: global cubic B-spline
 interpolation, exact at the points, its knots by averaging the parameters, solved densely
-by Gauss–Jordan elimination with partial pivoting, which is `crates/stampino-brep/src/fit.rs`
+by Gauss–Jordan elimination with partial pivoting, which is `crates/stampo-brep/src/fit.rs`
 generalised from the parameters i/(n − 1) to given ones; a plane curve's parameters by one
 of three rules, uniform, chord length or centripetal (the square root of the chord's), and
-a law's by its abscissae. Each curve and law is evaluated by stampino's own `curve::point`,
+a law's by its abscissae. Each curve and law is evaluated by stampo's own `curve::point`,
 `curve::tangent` and `law::value`. Nothing from outside the repository was read. Every
 figure below is printed in [OUTPUT.txt](OUTPUT.txt), the run timed by
 `scripts/audit/timed.py`.

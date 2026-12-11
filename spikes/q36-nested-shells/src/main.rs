@@ -14,10 +14,10 @@ use std::error::Error;
 use std::fmt::Write as _;
 use std::io::Write as _;
 
-use stampino::brodo::tree::Axis;
-use stampino::{Sdf, Settings, evaluate};
-use stampino_param::primitives::cuboid;
-use stampino_param::{
+use stampo::brodo::tree::Axis;
+use stampo::{Sdf, Settings, evaluate};
+use stampo_param::primitives::cuboid;
+use stampo_param::{
     Curve, Extrusion, Graph, Law, MeridionalMap, Node, NodeId, OnMap, Ruled, Shell, Thickening,
     Tpms, TpmsKind, Transform, Union, Unit,
 };
@@ -38,7 +38,7 @@ fn main() -> Result<(), BoxError> {
 fn counts() -> String {
     #[cfg(feature = "counts")]
     {
-        let [asked, taken] = stampino::q36_counts();
+        let [asked, taken] = stampo::q36_counts();
         format!("; A's counters: {asked} shell steps asked, {taken} taken from the grid")
     }
     #[cfg(not(feature = "counts"))]

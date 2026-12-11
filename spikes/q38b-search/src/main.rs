@@ -12,11 +12,11 @@
 
 use std::error::Error;
 
-use stampino::curve::{self, Search, Side};
-use stampino::path::Path;
-use stampino::surface::Ruled as RuledSurface;
-use stampino::{EvalError, Settings, field_values, sensitivity};
-use stampino_param::{
+use stampo::curve::{self, Search, Side};
+use stampo::path::Path;
+use stampo::surface::Ruled as RuledSurface;
+use stampo::{EvalError, Settings, field_values, sensitivity};
+use stampo_param::{
     Curve, Curve3d, Graph, Law, Loft, MeridionalMap, Node, NodeId, OnMap, Parameter, Profile,
     Ruled, Scroll, Section, Sweep, Thickening, Transform, Unit, Value,
 };

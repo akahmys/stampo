@@ -1,8 +1,8 @@
 # Surface area from an SDF
 
-Q22b (ROADMAP.md §3, Q22b), run 2026-11-30 against stampino at the commit `OUTPUT.txt` names
+Q22b (ROADMAP.md §3, Q22b), run 2026-11-30 against stampo at the commit `OUTPUT.txt` names
 (`e419e4a`), its plan approved by the owner in the session. It reads no code from outside the
-repository; `run.sh` exposes `stampino::qef::dc_mesh` as `pub` in the temporary `git archive`
+repository; `run.sh` exposes `stampo::qef::dc_mesh` as `pub` in the temporary `git archive`
 copy so the spike measures the exact product implementation without modifying `HEAD`'s crates.
 Every figure below is in `OUTPUT.txt`, one run of:
 
@@ -25,7 +25,7 @@ The references are Q22's eight non-plate solids (`cylinder`, `sphere`, `torus`,
 `1/100` across Q22's three lattice placements (`src/main.rs`), keeping the worst relative error
 against closed forms.
 
-Five SDF means are compared, plus `arris_brep` (`stampino-brep::brep` + `Brep::fused` +
+Five SDF means are compared, plus `arris_brep` (`stampo-brep::brep` + `Brep::fused` +
 `arris::ops::measure::mass_properties`) as a B-rep cross-check:
 
 - **`deriv_two_half`**: `(V(+h/2) − V(−h/2)) / h`, where `V(±ε)` is Q22's corrected voxel
@@ -34,7 +34,7 @@ Five SDF means are compared, plus `arris_brep` (`stampino-brep::brep` + `Brep::f
 - **`deriv_two_one`**: `(V(+h) − V(−h)) / (2h)`.
 - **`deriv_out`**: one-sided `(V(+h/2) − V(0)) / (h/2)`.
 - **`deriv_in`**: one-sided `(V(0) − V(−h/2)) / (h/2)`.
-- **`qef_mesh`**: triangle area sum of `stampino::qef::dc_mesh(&hermite, h)` (ADR-0045), from
+- **`qef_mesh`**: triangle area sum of `stampo::qef::dc_mesh(&hermite, h)` (ADR-0045), from
   `evaluate` with `Settings::DEFAULT_HERMITE_STEPS`.
 
 **Decision rule (set before measuring):** a means is a candidate if its worst relative error
@@ -129,7 +129,7 @@ data, `dc_mesh` and triangle summation add only the mesh pass.
 
 ## Verdict
 
-By the pre-set rule, **`qef_mesh` (`stampino::qef::dc_mesh` triangle area sum)** is the only
+By the pre-set rule, **`qef_mesh` (`stampo::qef::dc_mesh` triangle area sum)** is the only
 qualifying SDF means: it is within `0.01` at `1/50` on all eight non-plate references (worst
 `2.321014e-3`, order ~2 on curved surfaces, exact to `1.075971e-13` on axis-aligned boxes),
 works on thin plates down to `t/h = 2` (`4.2936e-4`), and reuses ADR-0045's shared

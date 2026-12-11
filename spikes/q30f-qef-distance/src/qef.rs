@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use brodo::hermite::Hermite;
 use brodo::tree::Axis;
-use stampino::mesh::Mesh;
+use stampo::mesh::Mesh;
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 

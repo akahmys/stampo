@@ -10,19 +10,19 @@ publish = false
 
 [dependencies]
 sha2 = "0.11"
-stampino = { path = "../../crates/stampino" }
-stampino-brep = { path = "../../crates/stampino-brep" }
-stampino-param = { path = "../../crates/stampino-param" }
+stampo = { path = "../../crates/stampo" }
+stampo-brep = { path = "../../crates/stampo-brep" }
+stampo-param = { path = "../../crates/stampo-param" }
 
 # The workspace's own profiles (docs/templates/spike.md item 4).
 [profile.dev.package."*"]
 opt-level = 2
 
-[profile.dev.package.stampino]
+[profile.dev.package.stampo]
 opt-level = 1
 
-[profile.dev.package.stampino-param]
+[profile.dev.package.stampo-param]
 opt-level = 1
 
-[profile.dev.package.stampino-brep]
+[profile.dev.package.stampo-brep]
 opt-level = 1

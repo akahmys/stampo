@@ -1,5 +1,5 @@
---- a/crates/stampino/src/band.rs
-+++ b/crates/stampino/src/band.rs
+--- a/crates/stampo/src/band.rs
++++ b/crates/stampo/src/band.rs
 @@ -36,7 +36,8 @@
          let node = graph.get(id)?;
          if let Node::Blend(blend) = node {

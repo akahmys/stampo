@@ -10,7 +10,7 @@ publish = false
 [workspace]
 
 [dependencies]
-stampino = { path = "../../crates/stampino" }
-stampino-param = { path = "../../crates/stampino-param" }
-stampino-brep = { path = "../../crates/stampino-brep" }
+stampo = { path = "../../crates/stampo" }
+stampo-param = { path = "../../crates/stampo-param" }
+stampo-brep = { path = "../../crates/stampo-brep" }
 arris = { version = "=0.9.1", default-features = false }

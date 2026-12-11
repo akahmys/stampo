@@ -1,8 +1,8 @@
-# Q8, second spike: built natively, at what cost does arris build stampino-brep's B-reps?
+# Q8, second spike: built natively, at what cost does arris build stampo-brep's B-reps?
 
-The spike of ROADMAP.md §3, run 2026-10-31 against stampino at 81b8010 and arris 0.9.1
+The spike of ROADMAP.md §3, run 2026-10-31 against stampo at 81b8010 and arris 0.9.1
 (MIT OR Apache-2.0; its provenance accepted by the human, ADR-0007), truck-modeling 0.6.0
-as stampino-brep has it. Its plan was approved by the human in the session. The times are
+as stampo-brep has it. Its plan was approved by the human in the session. The times are
 of `--release` builds on the owner's machine with `/usr/bin/time -l`, each run started only
 when the 1-minute load was under 2.5 and the 5-minute under 4.0 on 10 cores, one run at a
 time; the load at each start was 1.47 to 2.49 and 3.25 to 3.93.
@@ -58,7 +58,7 @@ OpenCASCADE 7.9.3 run as a program.
 
 ## What it leaves open, for the human
 
-1. **arris as the writer** (ADR-0030): stampino-brep builds its B-reps in arris, each fitted
+1. **arris as the writer** (ADR-0030): stampo-brep builds its B-reps in arris, each fitted
    face's edges with their exact pcurves, checked fast in every write and fully in tests,
    and writes STEP with arris, faces named in arris's order.
 2. **What it does not show.** Planes were given as arris's planes, but revolutions (the

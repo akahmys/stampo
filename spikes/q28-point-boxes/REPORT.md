@@ -1,6 +1,6 @@
 # The point field by its shapes' boxes
 
-Q28 (ROADMAP.md §3), run 2026-11-24 and 2026-11-25 against stampino at the commit
+Q28 (ROADMAP.md §3), run 2026-11-24 and 2026-11-25 against stampo at the commit
 `OUTPUT.txt` names, its plan approved by the owner in the session. It reads no code from
 outside the repository. Every time and memory below, in both parts, was measured again by
 `run.sh`, one run on one copy at b5e0e76 (2026-11-25), the last part of `OUTPUT.txt`:
@@ -37,7 +37,7 @@ housing from their golden graphs, at voxels of 1 and 2, and at 0.25 a union with
 box, a difference, an intersection, a blend by 1, a shell, a TPMS in a box, a row of 10
 boxes and a scaled cylinder with a box. Built with the feature `instrumented` against a
 copy of the workspace (`git archive HEAD`) patched by `copy.patch`, it sets B1 off, on or
-on and checking (`stampino::q28::set_mode`); the suite reads `Q28` from the environment.
+on and checking (`stampo::q28::set_mode`); the suite reads `Q28` from the environment.
 
 ```bash
 # in a copy: git archive HEAD | tar -x -C <copy>; cd <copy>; patch -p1 < copy.patch;
@@ -75,7 +75,7 @@ The times are `run.sh`'s.
 
 ## Extended: R1 and the edges in parallel
 
-Run 2026-11-25 against stampino at 41ce383, its plan approved by the owner in the session,
+Run 2026-11-25 against stampo at 41ce383, its plan approved by the owner in the session,
 after B1's figures and a profile showed that each point still sets itself against every
 shape, so that a named mesh's time grows as the square of the shapes' number.
 
@@ -109,7 +109,7 @@ in parallel, its output unchanged?
 ### How
 
 The same spike, `copy.patch` now holding R1 and the parallel edges beside B1, each set by
-`stampino::q28::set_r1` and `set_par` (`Q28R1` and `Q28PAR` from the environment for the
+`stampo::q28::set_r1` and `set_par` (`Q28R1` and `Q28PAR` from the environment for the
 suite). Six fixtures are added: 10 000 unions nested, each of the one before and the same
 cube; 200 nested along a row; a row of rings of pins; a row of a union of each join (the
 three blends, a shell, a difference, an intersection) beside a TPMS, which is not placed;

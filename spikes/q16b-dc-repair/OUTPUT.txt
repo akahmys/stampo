@@ -34,11 +34,11 @@
    Compiling thiserror-impl v2.0.21
    Compiling serde_derive v1.0.229
    Compiling zerocopy-derive v0.8.63
-   Compiling stampino-param v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16b-dc-repair.8CJbJe/crates/stampino-param)
+   Compiling stampo-param v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16b-dc-repair.8CJbJe/crates/stampo-param)
    Compiling brodo v1.4.0
-   Compiling stampino v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16b-dc-repair.8CJbJe/crates/stampino)
+   Compiling stampo v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16b-dc-repair.8CJbJe/crates/stampo)
 warning: missing documentation for a struct field
-   --> /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16b-dc-repair.8CJbJe/crates/stampino/src/qef.rs:114:5
+   --> /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16b-dc-repair.8CJbJe/crates/stampo/src/qef.rs:114:5
     |
 114 |     pub mass: Vec<[f64; 3]>,
     |     ^^^^^^^^^^^^^^^^^^^^^^^
@@ -46,30 +46,30 @@ warning: missing documentation for a struct field
     = note: requested on the command line with `-W missing-docs`
 
 warning: missing documentation for a struct field
-   --> /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16b-dc-repair.8CJbJe/crates/stampino/src/qef.rs:115:5
+   --> /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16b-dc-repair.8CJbJe/crates/stampo/src/qef.rs:115:5
     |
 115 |     pub clamped: Vec<[f64; 3]>,
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 warning: missing documentation for a struct field
-   --> /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16b-dc-repair.8CJbJe/crates/stampino/src/qef.rs:116:5
+   --> /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16b-dc-repair.8CJbJe/crates/stampo/src/qef.rs:116:5
     |
 116 |     pub relaxed: Vec<[f64; 3]>,
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 warning: missing documentation for a struct field
-   --> /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16b-dc-repair.8CJbJe/crates/stampino/src/qef.rs:117:5
+   --> /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16b-dc-repair.8CJbJe/crates/stampo/src/qef.rs:117:5
     |
 117 |     pub inset: Vec<[f64; 3]>,
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
 warning: missing documentation for a struct field
-   --> /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16b-dc-repair.8CJbJe/crates/stampino/src/qef.rs:118:5
+   --> /var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16b-dc-repair.8CJbJe/crates/stampo/src/qef.rs:118:5
     |
 118 |     pub quads: Vec<[u32; 4]>,
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
-warning: `stampino` (lib) generated 5 warnings
+warning: `stampo` (lib) generated 5 warnings
    Compiling q16b-dc-repair v0.0.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q16b-dc-repair.8CJbJe/spikes/q16b-dc-repair)
     Finished `release` profile [optimized] target(s) in 9.36s
 ## Group 1: M1, M3 and M4 parts

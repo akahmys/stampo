@@ -1,10 +1,10 @@
 //! Q23: does a thickening whose law varies, its field φ = d − τ(t*)/2 jumping where the
 //! nearest point's t* does, give a wrong SDF, Hermite crossing or normal? The blade of
-//! `crates/stampino/tests/hermite.rs`, its law constant, linear or bent, is evaluated by
-//! stampino; the reference is the field's definition worked out apart from stampino's
+//! `crates/stampo/tests/hermite.rs`, its law constant, linear or bent, is evaluated by
+//! stampo; the reference is the field's definition worked out apart from stampo's
 //! search: the nearest point of the ruled surface by sampling it on a grid of (s, t) and
 //! narrowing the best sample's neighbourhood, the surface's points and the law's values
-//! taken from stampino (`surface::Ruled::point`, `law::value`), the definition's parts.
+//! taken from stampo (`surface::Ruled::point`, `law::value`), the definition's parts.
 //!
 //! Every figure is set against the same reference by the same measure at the same kind of
 //! point (docs/templates/spike.md item 1): voxels at their centres, crossings on their
@@ -12,11 +12,11 @@
 
 use std::time::Instant;
 
-use stampino::brodo::hermite::Hermite;
-use stampino::brodo::tree::Axis;
-use stampino::surface::Ruled as Surface;
-use stampino::{Settings, evaluate, law};
-use stampino_param::{
+use stampo::brodo::hermite::Hermite;
+use stampo::brodo::tree::Axis;
+use stampo::surface::Ruled as Surface;
+use stampo::{Settings, evaluate, law};
+use stampo_param::{
     Curve, Graph, Law, MeridionalMap, Node, NodeId, OnMap, Ruled, Thickening, Unit,
 };
 

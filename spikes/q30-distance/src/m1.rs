@@ -3,7 +3,7 @@
 //! the leaves of each output and a digest of their values, so that two modes' work is seen
 //! to be the same.
 
-use stampino::{Sdf, Settings, evaluate, offset, opening};
+use stampo::{Sdf, Settings, evaluate, offset, opening};
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
@@ -24,15 +24,15 @@ fn digest(sdf: &Sdf) -> Result<u64, BoxError> {
 fn main() -> Result<(), BoxError> {
     let h: f64 = std::env::args().nth(1).ok_or("m1 <h>")?.parse()?;
     let path = format!(
-        "{}/../../crates/stampino/tests/golden/m1_radial_impeller.json",
+        "{}/../../crates/stampo/tests/golden/m1_radial_impeller.json",
         env!("CARGO_MANIFEST_DIR")
     );
-    let (graph, root) = stampino_param::read(&std::fs::read(path)?)?;
+    let (graph, root) = stampo_param::read(&std::fs::read(path)?)?;
     let sdf = evaluate(&graph, root, &Settings::new(h, Settings::DEFAULT_BAND)?)?;
     let inward = offset(&sdf, -0.5, Settings::DEFAULT_MAX_REGIONS)?;
     let opened = opening(&sdf, 0.5, Settings::DEFAULT_MAX_REGIONS)?;
     for (name, s) in [("sdf", &sdf), ("offset in", &inward), ("opening", &opened)] {
-        println!("m1 h {h} mode {} {name}: {} leaves, digest {:016x}", stampino::q30::mode(), s.grid.topology().leaf_count(), digest(s)?);
+        println!("m1 h {h} mode {} {name}: {} leaves, digest {:016x}", stampo::q30::mode(), s.grid.topology().leaf_count(), digest(s)?);
     }
     Ok(())
 }

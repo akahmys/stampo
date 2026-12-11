@@ -59,7 +59,7 @@ A record is `Proposed` until the human accepts it.
 | [0026](0026-sources-name-shape-instances-in-a-grid-of-their-own.md) | Sources name shape instances, in a grid of their own |
 | [0027](0027-expressions-are-arithmetic-and-basic-functions.md) | Expressions are arithmetic and basic functions |
 | [0028](0028-a-thickening-declares-how-fast-its-field-changes.md) | A thickening declares how fast its field changes |
-| [0029](0029-the-project-is-named-stampino.md) | The project is named stampino |
+| [0029](0029-the-project-is-named-stampo.md) | The project is named stampo |
 | [0030](0030-b-reps-are-written-by-arris-and-step-is-read-by-opencascade.md) | B-reps are written by arris, and STEP is read by OpenCASCADE |
 | [0031](0031-stampino-shows-nothing.md) | stampino shows nothing |
 | [0032](0032-the-band-is-kept-and-redistanced-only-past-it.md) | The band is kept, and redistanced only past it |

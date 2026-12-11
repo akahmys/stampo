@@ -1,6 +1,6 @@
 # Q7, second spike: can arris build M1's volute, a scroll less a scroll and a cylinder?
 
-The spike of ROADMAP.md §3, run 2026-10-31 against stampino at 0d2a1e0 and arris 0.9.1
+The spike of ROADMAP.md §3, run 2026-10-31 against stampo at 0d2a1e0 and arris 0.9.1
 (MIT OR Apache-2.0, published 2026-10-24; its licence files and its seven crates' read
 before its source, AGENTS.md S1), its default feature `serde` left out. Its plan was
 approved by the human in the session, with arris's provenance (below). The times are of
@@ -10,7 +10,7 @@ beside them.
 
 ## Summary
 
-**Yes.** arris cuts M1's volute from the STEP stampino writes: the outer scroll less the
+**Yes.** arris cuts M1's volute from the STEP stampo writes: the outer scroll less the
 passage, then less the room, gives one solid of 50 faces that OpenCASCADE reads as valid,
 with no free boundary, and of the volume OpenCASCADE's own `bcut` gives of the same
 operands, 40 209.4 mm³. So do the overhang, the room alone and the box, and the control. The
@@ -21,7 +21,7 @@ failed.
 ## The dependency
 
 arris 0.9.1 and its crates arris-math, -geom, -topo, -check, -ops, -mesh and -io, each MIT OR
-Apache-2.0. `cargo deny check` under stampino's `deny.toml` finds advisories, bans, licences
+Apache-2.0. `cargo deny check` under stampo's `deny.toml` finds advisories, bans, licences
 and sources ok; the tree has 50 crates and no C (no `-sys` crate, no `cc`), and arris forbids
 `unsafe`. Its default feature is `serde` alone.
 
@@ -34,7 +34,7 @@ this provenance before the spike ran (ADR-0007, amended).
 ## How
 
 `q7-arris <mode>` builds each operand as tests/acceptance.rs's volute has it, the wall 3 and
-the room 46, writes it as STEP with stampino-brep (truck), reads it with
+the room 46, writes it as STEP with stampo-brep (truck), reads it with
 `arris::io::step::read`, and cuts with `arris::ops::cut`; the box is arris's
 `primitive_box`. The modes are the first spike's, so that the two compare. `check.tcl` has
 OpenCASCADE 7.9.3 read arris's result and make the same differences with `bcut`.
@@ -71,5 +71,5 @@ How W6 builds the difference with arris (ADR-0030):
 1. **The difference alone in arris, through STEP.** truck writes each operand, as now; arris
    reads them, cuts, and writes the result. Two kernels, the STEP text between them; truck's
    writing stays as it is, its names on faces through arris's provenance to be worked out.
-2. **arris as the writer.** stampino-brep builds its solids in arris instead of truck. One
+2. **arris as the writer.** stampo-brep builds its solids in arris instead of truck. One
    kernel; every unit of writing, W1 to W5, rebuilt on arris's types.

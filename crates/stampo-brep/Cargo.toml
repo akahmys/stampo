@@ -1,0 +1,17 @@
+[package]
+name = "stampo-brep"
+description = "Shape graphs to B-reps and STEP"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+stampo-param.workspace = true
+stampo.workspace = true
+thiserror.workspace = true
+arris.workspace = true
+
+[lints]
+workspace = true

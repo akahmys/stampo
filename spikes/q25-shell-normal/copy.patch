@@ -1,5 +1,5 @@
---- a/crates/stampino/src/hermite.rs
-+++ b/crates/stampino/src/hermite.rs
+--- a/crates/stampo/src/hermite.rs
++++ b/crates/stampo/src/hermite.rs
 @@ -206,4 +206,7 @@
          let fraction = <f32 as Scalar>::from_f64(mid);
          let Decided::Shape(field, placement) = decider.by else {
@@ -55,8 +55,8 @@
 +
  /// The gradient of `field` at `p` by central differences of step `step`.
  fn differences(
---- a/crates/stampino/src/lib.rs
-+++ b/crates/stampino/src/lib.rs
+--- a/crates/stampo/src/lib.rs
++++ b/crates/stampo/src/lib.rs
 @@ -55,4 +55,16 @@
  
  pub use error::EvalError;
@@ -74,8 +74,8 @@
 +}
  pub use instance::{MAX_PLACEMENTS, Placements};
  pub use mesh::{Mesh, surface_nets};
---- a/crates/stampino/src/point.rs
-+++ b/crates/stampino/src/point.rs
+--- a/crates/stampo/src/point.rs
++++ b/crates/stampo/src/point.rs
 @@ -206,4 +206,48 @@
      }
  

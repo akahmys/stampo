@@ -1,7 +1,7 @@
-diff --git a/crates/stampino/src/lib.rs b/crates/stampino/src/lib.rs
+diff --git a/crates/stampo/src/lib.rs b/crates/stampo/src/lib.rs
 index 0000000..1111111 100644
---- a/crates/stampino/src/lib.rs
-+++ b/crates/stampino/src/lib.rs
+--- a/crates/stampo/src/lib.rs
++++ b/crates/stampo/src/lib.rs
 @@ -64,6 +64,6 @@ pub use mesh::{Mesh, surface_nets};
  pub use named::{FaceNames, NamedMesh, faces_at, named_mesh};
  pub use point::MAX_PATH;
@@ -10,10 +10,10 @@ index 0000000..1111111 100644
  pub use scalar::Scalar;
  pub use settings::Settings;
  pub use source::{Source, Sourced, evaluate_with_sources};
-diff --git a/crates/stampino/src/qef.rs b/crates/stampino/src/qef.rs
+diff --git a/crates/stampo/src/qef.rs b/crates/stampo/src/qef.rs
 index 0000000..1111111 100644
---- a/crates/stampino/src/qef.rs
-+++ b/crates/stampino/src/qef.rs
+--- a/crates/stampo/src/qef.rs
++++ b/crates/stampo/src/qef.rs
 @@ -82,6 +82,76 @@ pub fn redistance(graph: &Graph, root: NodeId, settings: &Settings) -> Result<Sd
  /// Builds a sharp-feature-preserving Dual Contouring triangle mesh from `hermite` at voxel
  /// spacing `h` (ADR-0045).

@@ -359,15 +359,15 @@ timed: load at the start 2.22 3.29 2.69, at the end 4.93 3.84 2.91
 ## HEAD's build, a row of 1000 cubes' named mesh, sample's top of stack, the heaviest
 Sort by top of stack, same collapsed (when >= 5):
 __psynch_cvwait  (in libsystem_kernel.dylib)        41640
-_RINvNtCsg1g6Sod6ZRQ_8stampino3sdf10polygon_todNCINvB2_7polygondE0EB4_  (in q28-point-boxes)        1691
-_RINvMNtCsg1g6Sod6ZRQ_8stampino5pointNtB3_9Pointwise4joindNCNvB2_3phi0INvNtB5_3csg7blendeddENCBV_s_0EB5_  (in q28-point-boxes)        595
-_RNvMs0_NtCsg1g6Sod6ZRQ_8stampino9transformNtB5_9Placement6invert  (in q28-point-boxes)        423
-_RINvMs_NtCsg1g6Sod6ZRQ_8stampino5fieldNtB5_6Closed2atdEB7_  (in q28-point-boxes)        237
-_RINvNtCsg1g6Sod6ZRQ_8stampino3sdf10polygon_toNtNtB4_6scalar4DualNCINvB2_7polygonBH_E0EB4_  (in q28-point-boxes)        203
+_RINvNtCsg1g6Sod6ZRQ_8stampo3sdf10polygon_todNCINvB2_7polygondE0EB4_  (in q28-point-boxes)        1691
+_RINvMNtCsg1g6Sod6ZRQ_8stampo5pointNtB3_9Pointwise4joindNCNvB2_3phi0INvNtB5_3csg7blendeddENCBV_s_0EB5_  (in q28-point-boxes)        595
+_RNvMs0_NtCsg1g6Sod6ZRQ_8stampo9transformNtB5_9Placement6invert  (in q28-point-boxes)        423
+_RINvMs_NtCsg1g6Sod6ZRQ_8stampo5fieldNtB5_6Closed2atdEB7_  (in q28-point-boxes)        237
+_RINvNtCsg1g6Sod6ZRQ_8stampo3sdf10polygon_toNtNtB4_6scalar4DualNCINvB2_7polygonBH_E0EB4_  (in q28-point-boxes)        203
 DYLD-STUB$$hypot  (in q28-point-boxes)        195
-_RINvNtCs8Mbv00yxnRz_4core3ptr9drop_glueNtNtCsnmVRTJvnvi_14stampino_param5error10GraphErrorECsg1g6Sod6ZRQ_8stampino  (in q28-point-boxes)        190
-_RNvMs1_NtCsg1g6Sod6ZRQ_8stampino5fieldNtB5_10ShapeField2at  (in q28-point-boxes)        141
-_RINvNtCsg1g6Sod6ZRQ_8stampino3sdf9extrusionNtNtB4_6scalar4DualEB4_  (in q28-point-boxes)        124
+_RINvNtCs8Mbv00yxnRz_4core3ptr9drop_glueNtNtCsnmVRTJvnvi_14stampo_param5error10GraphErrorECsg1g6Sod6ZRQ_8stampo  (in q28-point-boxes)        190
+_RNvMs1_NtCsg1g6Sod6ZRQ_8stampo5fieldNtB5_10ShapeField2at  (in q28-point-boxes)        141
+_RINvNtCsg1g6Sod6ZRQ_8stampo3sdf9extrusionNtNtB4_6scalar4DualEB4_  (in q28-point-boxes)        124
 hypot  (in libsystem_m.dylib)        116
 ## the copy's build: the suite, R1 on (Q28R1=1)
 passed 418 failed 1
@@ -839,19 +839,19 @@ timed: load at the start 1.52 2.93 3.60, at the end 1.48 2.86 3.56
 Sort by top of stack, same collapsed (when >= 5):
 __psynch_cvwait  (in libsystem_kernel.dylib)        38610
 mach_absolute_time  (in libsystem_kernel.dylib)        821
-_RINvMsj_NtCshxvaOLs88l5_5alloc3vecINtB6_3VecjE14extend_trustedINtNtNtCs8Mbv00yxnRz_4core5array4iter8IntoIterjKj2_EECseRBXYs2Cdjr_8stampino  (in q28-point-boxes)        341
+_RINvMsj_NtCshxvaOLs88l5_5alloc3vecINtB6_3VecjE14extend_trustedINtNtNtCs8Mbv00yxnRz_4core5array4iter8IntoIterjKj2_EECseRBXYs2Cdjr_8stampo  (in q28-point-boxes)        341
 _xzm_xzone_malloc_tiny  (in libsystem_malloc.dylib)        249
-_RINvMNtCseRBXYs2Cdjr_8stampino3q28NtB3_4Tree5queryNCINvMs0_NtB5_5pointNtBV_9Pointwise9values_r1dNCNvMBV_B16_3phi0INvNtB5_3csg7blendeddENCB1y_s_0Es0_0EB5_  (in q28-point-boxes)        236
-_RINvMNtCseRBXYs2Cdjr_8stampino3q28NtB3_4Tree5queryNCNCINvMs0_NtB5_5pointNtBX_9Pointwise9values_r1dNCNvMBX_B18_3phi0INvNtB5_3csg7blendeddENCB1A_s_0E0s0_0EB5_  (in q28-point-boxes)        216
+_RINvMNtCseRBXYs2Cdjr_8stampo3q28NtB3_4Tree5queryNCINvMs0_NtB5_5pointNtBV_9Pointwise9values_r1dNCNvMBV_B16_3phi0INvNtB5_3csg7blendeddENCB1y_s_0Es0_0EB5_  (in q28-point-boxes)        236
+_RINvMNtCseRBXYs2Cdjr_8stampo3q28NtB3_4Tree5queryNCNCINvMs0_NtB5_5pointNtBX_9Pointwise9values_r1dNCNvMBX_B18_3phi0INvNtB5_3csg7blendeddENCB1A_s_0E0s0_0EB5_  (in q28-point-boxes)        216
 _xzm_free_main  (in libsystem_malloc.dylib)        192
 _xzm_free  (in libsystem_malloc.dylib)        186
 xzm_malloc_zone_malloc_type_realloc  (in libsystem_malloc.dylib)        151
 _xzm_malloc  (in libsystem_malloc.dylib)        132
-_RINvMNtCseRBXYs2Cdjr_8stampino5pointNtB3_9Pointwise4joindNCNvB2_3phi0INvNtB5_3csg7blendeddENCBV_s_0EB5_  (in q28-point-boxes)        89
+_RINvMNtCseRBXYs2Cdjr_8stampo5pointNtB3_9Pointwise4joindNCNvB2_3phi0INvNtB5_3csg7blendeddENCBV_s_0EB5_  (in q28-point-boxes)        89
 _realloc  (in libsystem_malloc.dylib)        85
 xzm_malloc_zone_size  (in libsystem_malloc.dylib)        85
 _platform_memmove  (in libsystem_platform.dylib)        82
-_RINvMs2_NtNtCs82bWklYMk3w_3std6thread5localINtB6_8LocalKeyINtNtCs8Mbv00yxnRz_4core4cell7RefCellNtNtCseRBXYs2Cdjr_8stampino3q287ScratchEE4withNCINvB1x_4walkNCINvMs0_NtB1z_5pointNtB2C_9Pointwise9values_r1dNCNvMB2C_B2O_3phi0INvNtB1z_3csg7blendeddENCB3h_s_0E0E0INtNtCshxvaOLs88l5_5alloc3vec3VecjEEB1z_  (in q28-point-boxes)        70
+_RINvMs2_NtNtCs82bWklYMk3w_3std6thread5localINtB6_8LocalKeyINtNtCs8Mbv00yxnRz_4core4cell7RefCellNtNtCseRBXYs2Cdjr_8stampo3q287ScratchEE4withNCINvB1x_4walkNCINvMs0_NtB1z_5pointNtB2C_9Pointwise9values_r1dNCNvMB2C_B2O_3phi0INvNtB1z_3csg7blendeddENCB3h_s_0E0E0INtNtCshxvaOLs88l5_5alloc3vec3VecjEEB1z_  (in q28-point-boxes)        70
 ## run.sh b5e0e76 2026-11-25
 ## a row of 1000 cubes, each mode three times: 0 HEAD, 1 B1, r R1, p in parallel, rp both
 Q28, the patched copy's build, ["row", "1000", "0"]

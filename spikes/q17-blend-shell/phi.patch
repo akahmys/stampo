@@ -1,5 +1,5 @@
---- a/crates/stampino/src/named.rs	2026-12-04 22:53:59
-+++ b/crates/stampino/src/named.rs	2026-12-05 07:29:08
+--- a/crates/stampo/src/named.rs	2026-12-04 22:53:59
++++ b/crates/stampo/src/named.rs	2026-12-05 07:29:08
 @@ -55,6 +55,25 @@
      points.iter().map(name).collect()
  }
@@ -26,8 +26,8 @@
  /// The names a graph's root gives its shapes' faces, as its Hermite data and its named
  /// mesh give them: each shape instance's path, the first a walk from the root finds, by
  /// the instance's node and its placement's value.
---- a/crates/stampino/src/lib.rs	2026-12-04 22:53:59
-+++ b/crates/stampino/src/lib.rs	2026-12-05 07:29:12
+--- a/crates/stampo/src/lib.rs	2026-12-04 22:53:59
++++ b/crates/stampo/src/lib.rs	2026-12-05 07:29:12
 @@ -60,7 +60,7 @@
  pub use instance::{MAX_PLACEMENTS, Placements};
  pub use mass::{MassProperties, mass_properties, surface_area};

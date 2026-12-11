@@ -16,9 +16,9 @@ use std::error::Error;
 use std::f64::consts::PI;
 
 use sha2::{Digest, Sha256};
-use stampino::Unit;
-use stampino_brep::{Brep, BrepError};
-use stampino_param::{
+use stampo::Unit;
+use stampo_brep::{Brep, BrepError};
+use stampo_param::{
     CircularPattern, Curve, Curve3d, Graph, Law, Loft, MeridionalMap, Node, NodeId, OnMap, Profile,
     Representation, Ruled, Scroll, Section, Sweep, Thickening, Value,
 };
@@ -76,7 +76,7 @@ fn main() -> Result<(), BoxError> {
 
 fn brep(graph: &Graph, root: NodeId) -> Result<Brep, BrepError> {
     match graph.representation(root)? {
-        Representation::Brep(shape) => stampino_brep::brep(&shape),
+        Representation::Brep(shape) => stampo_brep::brep(&shape),
         Representation::SdfOnly(shape) => Err(BrepError::Unsupported { node: shape.node() }),
     }
 }
@@ -107,7 +107,7 @@ fn path(g: &mut Graph, helix: Option<u32>) -> Result<NodeId, BoxError> {
     Ok(g.add(Node::Curve3d(c))?)
 }
 
-/// The plate of `stampino-brep`'s `tests/names.rs`, the rectangle 4.5 × 3 thickened to 1.
+/// The plate of `stampo-brep`'s `tests/names.rs`, the rectangle 4.5 × 3 thickened to 1.
 fn plate(g: &mut Graph) -> Result<NodeId, BoxError> {
     const LENGTH: f64 = 1.386_294_361_119_890_6;
     let line = g.add(Node::Curve(Curve::polyline(vec![[0.0, 0.0], [LENGTH, 0.0]])))?;
@@ -182,10 +182,10 @@ fn fixture(case: &str, n: u32) -> Result<(Graph, NodeId, &'static str), BoxError
         "m1" | "volute" => {
             let part = if case == "m1" { "radial_impeller" } else { "volute" };
             let golden = format!(
-                "{}/../../crates/stampino/tests/golden/m1_{part}.json",
+                "{}/../../crates/stampo/tests/golden/m1_{part}.json",
                 env!("CARGO_MANIFEST_DIR")
             );
-            let (graph, root) = stampino_param::read(&std::fs::read(golden)?)?;
+            let (graph, root) = stampo_param::read(&std::fs::read(golden)?)?;
             return Ok((graph, root, "M1's part as checked in: the product's own"));
         }
         _ => return Err(format!("no case {case}").into()),

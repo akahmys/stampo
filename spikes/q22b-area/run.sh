@@ -15,14 +15,14 @@ rm -rf "$copy/spikes/q22b-area"
 mkdir -p "$copy/spikes/q22b-area"
 cp -R "$repo/spikes/q22b-area/." "$copy/spikes/q22b-area/"
 
-# Expose stampino::qef::dc_mesh in the temporary copy so the spike measures the exact product
+# Expose stampo::qef::dc_mesh in the temporary copy so the spike measures the exact product
 # implementation without modifying HEAD's crates.
 python3 - "$copy" <<'PY'
 import pathlib, sys
 root = pathlib.Path(sys.argv[1])
-lib = root / "crates/stampino/src/lib.rs"
+lib = root / "crates/stampo/src/lib.rs"
 lib.write_text(lib.read_text().replace("pub use qef::redistance;", "pub use qef::{dc_mesh, redistance};", 1))
-qef = root / "crates/stampino/src/qef.rs"
+qef = root / "crates/stampo/src/qef.rs"
 qef.write_text(qef.read_text().replace("pub(crate) fn dc_mesh(", "pub fn dc_mesh(", 1))
 PY
 

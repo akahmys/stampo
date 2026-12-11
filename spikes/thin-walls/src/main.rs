@@ -5,7 +5,7 @@
 //! `thin-walls <n> <hub> <h> [rays]` builds the impeller as M1's template does, with `n`
 //! blades and its hub if `hub` is 1, the blades alone if 0, evaluates it at a voxel of `h`
 //! mm and runs `thin_walls` at 0.6. For `n` = 7 with the hub it first checks the graph is the
-//! one checked in, `crates/stampino/tests/golden/m1_radial_impeller.json`, byte for byte.
+//! one checked in, `crates/stampo/tests/golden/m1_radial_impeller.json`, byte for byte.
 //!
 //! The field is then worked out again here, from the template's numbers alone: a blade's
 //! surface is a logarithmic spiral ρ = r₁·e^{t·ln(r₂/r₁)}, θ = −wrap·t, run straight up from
@@ -19,8 +19,8 @@
 use std::error::Error;
 use std::f64::consts::{PI, TAU};
 
-use stampino::{Settings, Unit, evaluate, thin_walls};
-use stampino_param::{
+use stampo::{Settings, Unit, evaluate, thin_walls};
+use stampo_param::{
     CircularPattern, Curve, Graph, GraphError, Law, MeridionalMap, Node, NodeId, OnMap, Ruled,
     Template, Thickening, Union, Value, canonical, instantiate,
 };
@@ -39,7 +39,7 @@ fn value(graph: &Graph, id: NodeId) -> Result<f64, GraphError> {
     graph.number(Value::Scalar(id))
 }
 
-/// M1's `radial_impeller`, as `crates/stampino/tests/acceptance.rs` builds it, its hub left
+/// M1's `radial_impeller`, as `crates/stampo/tests/acceptance.rs` builds it, its hub left
 /// out if `hub` is false.
 struct Impeller {
     hub: bool,
@@ -63,7 +63,7 @@ impl Template for Impeller {
         let (r1, r2, h, wrap, thickness) = (r1?, r2?, h?, wrap?, thickness?);
         let hub =
             vec![[0.0, -3.0], [40.0, -3.0], [40.0, 0.0], [10.0, 0.0], [10.0, 6.0], [0.0, 6.0]];
-        let hub = graph.add(Node::Revolution(stampino_param::Revolution::new(hub)))?;
+        let hub = graph.add(Node::Revolution(stampo_param::Revolution::new(hub)))?;
         let length = (r2 / r1).ln();
         let line = Curve::polyline(vec![[0.0, 0.0], [length, -wrap.to_radians()]]);
         let line = graph.add(Node::Curve(line))?;
@@ -225,7 +225,7 @@ fn main() -> Result<(), BoxError> {
     let mut graph = Graph::new();
     let root = instantiate(&mut graph, &Impeller { hub: with_hub }, &[("n", f64::from(n))])?;
     if n == 7 && with_hub {
-        let golden = std::fs::read("../../crates/stampino/tests/golden/m1_radial_impeller.json")?;
+        let golden = std::fs::read("../../crates/stampo/tests/golden/m1_radial_impeller.json")?;
         println!("graph is the one checked in: {}", golden == canonical(&graph, root)?);
     }
     let settings = Settings::new(h, Settings::DEFAULT_BAND, Unit::Millimetre)?.with_max_regions(1 << 30)?;

@@ -3,7 +3,7 @@
 
     copy_gate.py MESSAGE_FILE
 
-1. `<temporary directory>/stampino-copy-gate/` is made afresh, outside the tree so that the
+1. `<temporary directory>/stampo-copy-gate/` is made afresh, outside the tree so that the
    tree's own scans never read it: HEAD's tree by `git archive`, committed before any hook
    is installed, so that the hooks judge the change alone.
 2. The hooks are installed, and the working tree's change against HEAD is brought in:
@@ -27,7 +27,7 @@ from pathlib import Path
 
 from common import ROOT
 
-COPY = Path(tempfile.gettempdir()) / "stampino-copy-gate"
+COPY = Path(tempfile.gettempdir()) / "stampo-copy-gate"
 LOG = Path("out") / "copy-gate.log"
 NO_HOOKS = ["-c", "core.hooksPath=/dev/null", "-c", "user.name=copy", "-c", "user.email=copy@copy"]
 

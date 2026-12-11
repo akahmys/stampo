@@ -44,10 +44,10 @@
    Compiling serde_derive v1.0.229
    Compiling zerocopy-derive v0.8.63
    Compiling simba v0.10.2
-   Compiling stampino-param v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q33-sweep-frame.gLYS0X/crates/stampino-param)
+   Compiling stampo-param v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q33-sweep-frame.gLYS0X/crates/stampo-param)
    Compiling nalgebra v0.35.0
    Compiling brodo v1.4.0
-   Compiling stampino v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q33-sweep-frame.gLYS0X/crates/stampino)
+   Compiling stampo v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q33-sweep-frame.gLYS0X/crates/stampo)
    Compiling arris-math v0.9.1
    Compiling arris-geom v0.9.1
    Compiling arris-topo v0.9.1
@@ -212,9 +212,9 @@ timed: load at the start 2.25 2.92 2.69, at the end 2.54 2.91 2.69
    Compiling serde v1.0.229
    Compiling zerocopy v0.8.63
    Compiling nalgebra v0.35.0
-   Compiling stampino-param v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q33-sweep-frame.5bVwFY/crates/stampino-param)
+   Compiling stampo-param v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q33-sweep-frame.5bVwFY/crates/stampo-param)
    Compiling brodo v1.4.0
-   Compiling stampino v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q33-sweep-frame.5bVwFY/crates/stampino)
+   Compiling stampo v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q33-sweep-frame.5bVwFY/crates/stampo)
    Compiling arris-math v0.9.1
    Compiling arris-geom v0.9.1
    Compiling arris-topo v0.9.1

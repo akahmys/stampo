@@ -5,13 +5,13 @@ edition = "2024"
 publish = false
 
 # A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
-# stampino for its curves' distances, and arris 0.9.1 (MIT OR Apache-2.0, AGENTS.md S1,
+# stampo for its curves' distances, and arris 0.9.1 (MIT OR Apache-2.0, AGENTS.md S1,
 # ADR-0007), as the workspace has it, its default feature `serde` left out.
 [workspace]
 
 [dependencies]
-stampino = { path = "../../crates/stampino" }
-stampino-param = { path = "../../crates/stampino-param" }
+stampo = { path = "../../crates/stampo" }
+stampo-param = { path = "../../crates/stampo-param" }
 arris = { version = "=0.9.1", default-features = false }
 
 [profile.release]

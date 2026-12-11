@@ -1,5 +1,5 @@
---- a/crates/stampino/src/hermite.rs
-+++ b/crates/stampino/src/hermite.rs
+--- a/crates/stampo/src/hermite.rs
++++ b/crates/stampo/src/hermite.rs
 @@ -403,23 +403,45 @@
              Ok(Some((s, g)))
          };
@@ -51,16 +51,16 @@
 +        }
      }
  }
---- a/crates/stampino/src/lib.rs
-+++ b/crates/stampino/src/lib.rs
+--- a/crates/stampo/src/lib.rs
++++ b/crates/stampo/src/lib.rs
 @@ -46,4 +46,5 @@
  pub mod settings;
  mod shell;
 +pub mod q27;
  pub mod source;
  pub mod stl;
---- a/crates/stampino/src/tpms.rs
-+++ b/crates/stampino/src/tpms.rs
+--- a/crates/stampo/src/tpms.rs
++++ b/crates/stampo/src/tpms.rs
 @@ -91,24 +91,49 @@
      /// period; none if that takes more than [`FOOT_STEPS`] moves or ∇f vanishes.
      fn foot(&self, p: [f64; 3], start: [f64; 3]) -> Option<[f64; 3]> {
@@ -118,8 +118,8 @@
 +        crate::q27::count(0, crate::q27::NONE, v.moves);
          None
      }
---- a/crates/stampino/src/q27.rs
-+++ b/crates/stampino/src/q27.rs
+--- a/crates/stampo/src/q27.rs
++++ b/crates/stampo/src/q27.rs
 @@ -0,0 +1,42 @@
 +//! Q27's spike: which foot search, and what it did.
 +

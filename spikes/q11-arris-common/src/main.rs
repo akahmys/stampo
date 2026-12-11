@@ -1,7 +1,7 @@
 //! Q11's spike (ROADMAP.md §3): does arris 0.9.1's `ops::common` intersect, and its
-//! `transform` and `mirror` place, stampino's solids, valid to OpenCASCADE?
+//! `transform` and `mirror` place, stampo's solids, valid to OpenCASCADE?
 //!
-//! `q11-arris-common <dir> [case…]`: each solid built by stampino-brep's own `brep`
+//! `q11-arris-common <dir> [case…]`: each solid built by stampo-brep's own `brep`
 //! (PLANNING.md §3.4), the two operands of an intersection as a union's two solids, in the
 //! model `brep` built them in. Placements: each solid translated, turned about a slanted axis,
 //! and mirrored in a slanted plane, by `arris::ops::transform` and `mirror`. Intersections:
@@ -23,9 +23,9 @@ use arris::math::{Control, Isometry, Point3, Reflection, Vec3};
 use arris::ops::{common, mirror, transform};
 use arris::topo::provenance::Origin;
 use arris::topo::{Body, EntityId, FaceId, Model, Orientation, Provenance, Shape};
-use stampino::Unit as Length;
-use stampino_brep::Brep;
-use stampino_param::{
+use stampo::Unit as Length;
+use stampo_brep::Brep;
+use stampo_param::{
     Curve, Cylinder, Extrusion, Graph, Law, MeridionalMap, Node, NodeId, OnMap, Profile,
     Representation, Revolution, Ruled, Scroll, Thickening, Union, Value,
 };
@@ -35,10 +35,10 @@ type BoxError = Box<dyn Error>;
 /// m′ from ρ = 1.5 to 6 on a disc: ln 4, as tests/occt.rs has it.
 const LENGTH: f64 = 1.386_294_361_119_890_6;
 
-/// The B-rep stampino-brep builds of `root`, in millimetres.
+/// The B-rep stampo-brep builds of `root`, in millimetres.
 fn brep(graph: &Graph, root: NodeId) -> Result<Brep, BoxError> {
     match graph.representation(root)? {
-        Representation::Brep(shape) => Ok(stampino_brep::brep(&shape, Length::Millimetre)?),
+        Representation::Brep(shape) => Ok(stampo_brep::brep(&shape, Length::Millimetre)?),
         Representation::SdfOnly(_) => Err("SDF only".into()),
     }
 }
@@ -225,7 +225,7 @@ fn placements(dir: &str, only: &BTreeSet<String>, tcl: &mut String) -> Result<()
 }
 
 /// Whether every face of `result` is an operand's face kept whole or recorded in
-/// `provenance` as made from one, as stampino-brep's names are kept (`kernel::names_after`).
+/// `provenance` as made from one, as stampo-brep's names are kept (`kernel::names_after`).
 fn named(operands: &BTreeSet<FaceId>, provenance: &Provenance, result: &[FaceId]) -> bool {
     let mut made = BTreeSet::new();
     for output in provenance.outputs() {

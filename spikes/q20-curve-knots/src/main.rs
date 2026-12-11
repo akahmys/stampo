@@ -1,22 +1,22 @@
 //! Q20: does the search along a curve converge, and give the right field, for knots shifted
-//! far from zero? The same shapes as `crates/stampino/tests/sphere.rs`'s, their knots
-//! shifted by each of `SHIFTS`, evaluated by stampino's own `evaluate` with and without
+//! far from zero? The same shapes as `crates/stampo/tests/sphere.rs`'s, their knots
+//! shifted by each of `SHIFTS`, evaluated by stampo's own `evaluate` with and without
 //! Hermite data, each voxel set against the closed form's distance, each crossing against
 //! the closed form's surface and normal. A square's extrusion from a closed curve is set
 //! against the same square's extrusion from a polygon, a curve meeting no axis.
 //!
-//! Each case prints a hash of its grid's frozen bytes, so that two builds of stampino are
+//! Each case prints a hash of its grid's frozen bytes, so that two builds of stampo are
 //! compared bit for bit by their output alone.
 
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::time::Instant;
 
-use stampino::brodo::frozen::freeze;
-use stampino::brodo::grid::Grid;
-use stampino::brodo::tree::Axis;
-use stampino::{Settings, Unit, evaluate};
-use stampino_param::{Curve, Extrusion, Graph, Node, NodeId, Profile, Revolution};
+use stampo::brodo::frozen::freeze;
+use stampo::brodo::grid::Grid;
+use stampo::brodo::tree::Axis;
+use stampo::{Settings, Unit, evaluate};
+use stampo_param::{Curve, Extrusion, Graph, Node, NodeId, Profile, Revolution};
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 

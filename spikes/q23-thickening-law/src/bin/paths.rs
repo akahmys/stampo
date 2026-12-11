@@ -9,8 +9,8 @@
 mod q23;
 
 use q23::{BoxError, blade};
-use stampino::surface::Ruled as Surface;
-use stampino_param::Law;
+use stampo::surface::Ruled as Surface;
+use stampo_param::Law;
 
 fn main() -> Result<(), BoxError> {
     for (k, ts) in [(0.3, [0.679_998_757, 0.875_120_364, 0.5]), (1.0, [0.347_152_909, 0.520_412_402, 0.5])] {

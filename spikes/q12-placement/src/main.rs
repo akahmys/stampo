@@ -1,9 +1,9 @@
 //! Q12's spike (ROADMAP.md §3): how an instance placed by a rigid transform is keyed and
-//! walked. The walk of `crates/stampino/src/instance.rs` and `crates/stampino-brep/src/
+//! walked. The walk of `crates/stampo/src/instance.rs` and `crates/stampo-brep/src/
 //! instance.rs` is copied here with its key replaced, three ways:
 //!
 //! - `k0`, today's: the node and the bits of an angle about z, a pattern's copy adding
-//!   `stampino::copy_angle`;
+//!   `stampo::copy_angle`;
 //! - `a`: the node, an angle about z and a general 3 × 4 matrix G, the placement G · Rz(α):
 //!   a pattern's copy adds to α as today, a transform T makes G · Rz(α) · T the new G and α
 //!   zero;
@@ -14,7 +14,7 @@
 //!   transform adds a row; a pattern's copy adds to α alone. Its instances are `a`'s, one
 //!   G one number, so the fixtures print `a`'s alone.
 //!
-//! stampino has no transform node yet: a union of one operand, repeated as a union takes
+//! stampo has no transform node yet: a union of one operand, repeated as a union takes
 //! two at least, named in a table here stands for one.
 //!
 //!     q12-placement fixtures        every fixture's instances, keys, numbering and rounding
@@ -28,8 +28,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 use std::time::Instant;
 
-use stampino::copy_angle;
-use stampino_param::{CircularPattern, Cylinder, Graph, Node, NodeId, Union, read};
+use stampo::copy_angle;
+use stampo_param::{CircularPattern, Cylinder, Graph, Node, NodeId, Union, read};
 
 type Matrix = [[f64; 4]; 3];
 
@@ -50,7 +50,7 @@ fn mul(a: &Matrix, b: &Matrix) -> Matrix {
     c
 }
 
-/// A turn about z by `angle`, as `stampino`'s `Rotation::about_z` makes it.
+/// A turn about z by `angle`, as `stampo`'s `Rotation::about_z` makes it.
 fn rz(angle: f64) -> Matrix {
     let (s, c) = angle.sin_cos();
     [[c, -s, 0.0, 0.0], [s, c, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0]]
@@ -474,7 +474,7 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     match args.get(1).map(String::as_str) {
         Some("fixtures") => {
-            for f in fixtures(args.get(2).map_or("../../crates/stampino/tests/golden", |s| s)) {
+            for f in fixtures(args.get(2).map_or("../../crates/stampo/tests/golden", |s| s)) {
                 fixture_line(&f);
             }
         }

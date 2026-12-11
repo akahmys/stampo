@@ -31,7 +31,7 @@ grep -c '^+[^+]' "$repo/spikes/q38b-search/search.patch"
 grep -c '^-[^-]' "$repo/spikes/q38b-search/search.patch"
 
 echo "## The patched crates' unit tests"
-cargo test --quiet --manifest-path "$copy/Cargo.toml" -p stampino -p stampino-param --lib --offline
+cargo test --quiet --manifest-path "$copy/Cargo.toml" -p stampo -p stampo-param --lib --offline
 
 cargo build --quiet --manifest-path "$copy/spikes/q38b-search/Cargo.toml" --offline
 bin="$copy/spikes/q38b-search/target/debug/q38b-search"

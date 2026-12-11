@@ -1,7 +1,7 @@
-diff --git a/crates/stampino/src/grid/shell.rs b/crates/stampino/src/grid/shell.rs
+diff --git a/crates/stampo/src/grid/shell.rs b/crates/stampo/src/grid/shell.rs
 index dc40a1c..3c883e0 100644
---- a/crates/stampino/src/grid/shell.rs
-+++ b/crates/stampino/src/grid/shell.rs
+--- a/crates/stampo/src/grid/shell.rs
++++ b/crates/stampo/src/grid/shell.rs
 @@ -140,7 +140,10 @@ impl Hollow {
          if solid < 0.0 && solid >= -SOLID_LAYER * self.thickness {
              return Side::Solid;

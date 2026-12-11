@@ -6,7 +6,7 @@
 //! prints, for (tied, code), the crossings and the largest angle of their normals from the
 //! closed form's gradient by steps of 10⁻⁷ alone, at every point, smooth or not.
 //!
-//! The shapes are `crates/stampino/tests/hermite_blend.rs`'s: a beam and a thickened plate,
+//! The shapes are `crates/stampo/tests/hermite_blend.rs`'s: a beam and a thickened plate,
 //! found numerically, blended three ways, at several radii and voxels; and two blocks whose
 //! faces put an operand at the radius exactly on lattice edges, a tie reached by
 //! construction, both in closed form. Each logged crossing tied or not finite is set against
@@ -14,8 +14,8 @@
 
 use std::time::Instant;
 
-use stampino::{Settings, Unit, evaluate, q21_take};
-use stampino_param::{
+use stampo::{Settings, Unit, evaluate, q21_take};
+use stampo_param::{
     Blend, BlendOperation, Curve, Extrusion, Graph, Law, MeridionalMap, Node, NodeId, OnMap,
     Ruled, Thickening, Transform,
 };

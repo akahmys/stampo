@@ -1,6 +1,6 @@
 # Q12: how is an instance placed by a rigid transform keyed and walked?
 
-The spike of ROADMAP.md §3, Q12, run 2026-11-08 against stampino at 6246e70, in the dev
+The spike of ROADMAP.md §3, Q12, run 2026-11-08 against stampo at 6246e70, in the dev
 profile. Its plan, keys `a` and `b`, was approved by the human in the session; key `c` was
 added, with the human's approval, once `a` and `b` were measured past the gate's 2 GB.
 Every figure below is printed in [OUTPUT.txt](OUTPUT.txt), the times by
@@ -33,8 +33,8 @@ pattern's copy in `a`, which keeps the angle apart, and is in `b`.
 
 ## How
 
-`q12-placement` copies the walk of `crates/stampino/src/instance.rs` and the B-rep's, its
-key replaced. stampino has no transform node yet: a union of one operand, repeated as a
+`q12-placement` copies the walk of `crates/stampo/src/instance.rs` and the B-rep's, its
+key replaced. stampo has no transform node yet: a union of one operand, repeated as a
 union takes two at least, named in a table, stands for one, its matrix built by Rodrigues'
 formula from `sin_cos` of its angle, a translation or a scale.
 
@@ -89,7 +89,7 @@ The walk of 2^22 instances, at loads under 1.43 over 1 minute and 1.49 over 5 at
 
 ## Not measured
 
-- A voxel's value: the spike cannot hand a turn to stampino's rasterizer. Where `b`'s matrix
+- A voxel's value: the spike cannot hand a turn to stampo's rasterizer. Where `b`'s matrix
   differs from today's turn its voxels may differ; where `a`'s and `c`'s hold today's angle
   they are made as today.
 - The B-rep's walk, which takes the same keys at 1024 solids at most: far under the

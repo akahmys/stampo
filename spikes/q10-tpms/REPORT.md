@@ -1,6 +1,6 @@
 # Q10: how is a TPMS's field made a distance, and how is its wall thickness given?
 
-The spike of ROADMAP.md §3 (Q10), run 2026-11-07 against stampino at 70d485c. Its plan was
+The spike of ROADMAP.md §3 (Q10), run 2026-11-07 against stampo at 70d485c. Its plan was
 approved by the human in the session. It reads no code from outside the repository; its
 mesh distance is Q3's (`spikes/q3-redistance`). Every figure below is printed by
 `q10-tpms bounds`, `q10-tpms reference` or `q10-tpms sheets`, whose timed runs are
@@ -43,11 +43,11 @@ scaled way made is thinner than asked, which a G too small would allow.
   surface-nets mesh, signed by it;
 - **mid-surface**: the distance to the surface-nets mesh of g's zero set, less T/2.
 
-stampino has no node for an implicit function, so each field is written by the spike into a
-brodo grid, every region of the box from −6 to 16 mm a leaf, clamped to stampino's default
-band of 3 voxels, with the metadata stampino's `evaluate` gives a grid. It is meshed with
-stampino's `surface_nets` and offset with stampino's `offset`. The distance to a mesh is the
-spike's ring search over binned triangles, Q3's, stampino's own being private.
+stampo has no node for an implicit function, so each field is written by the spike into a
+brodo grid, every region of the box from −6 to 16 mm a leaf, clamped to stampo's default
+band of 3 voxels, with the metadata stampo's `evaluate` gives a grid. It is meshed with
+stampo's `surface_nets` and offset with stampo's `offset`. The distance to a mesh is the
+spike's ring search over binned triangles, Q3's, stampo's own being private.
 
 **The reference** is the same fields at a quarter of the voxel, over −4 to 14 mm, meshed. The
 scaled and redistanced sheets' true distance is the distance to the scaled sheet's fine

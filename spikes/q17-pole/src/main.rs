@@ -7,7 +7,7 @@
 //! quadratic quarters, closed by a quadratic span along the axis; and `bulb`, one cubic span
 //! from (0, 0) through (4, 0) and (4, 6) to (0, 6), closed by a cubic span along the axis.
 //!
-//! `q17-pole sdf`: the signed distance to each turned about z, from stampino's
+//! `q17-pole sdf`: the signed distance to each turned about z, from stampo's
 //! `curve::signed_distance` over the whole closed curve (S-a, today's), and with the spans on
 //! the axis left out of the distance (S-b), against the exact |p| − 5 over a lattice of
 //! voxel centres; the gradient of each near the poles against p / |p| (S-c); and the bulb's,
@@ -15,7 +15,7 @@
 //! against the same of the span moved 0.1 up, the break the comparison must see (S-d).
 //!
 //! `q17-pole brep`: the sphere by `arris::ops::revolve`, a half circle as an arc and the
-//! axis as a line (B-a); the sphere and the bulb as stampino-brep builds a curve's
+//! axis as a line (B-a); the sphere and the bulb as stampo-brep builds a curve's
 //! revolution, a NURBS surface for each span turned by `NurbsSurface::revolution`, each face
 //! bounded by its four sides, assembled by arris's builder as `kernel.rs` does, its sides on
 //! a pole made three ways (B-b, B-c): a degenerate edge, as `kernel.rs`'s cone apex; the
@@ -38,8 +38,8 @@ use arris::topo::builder::{
 };
 use arris::topo::entity::{BodyKind, EdgeGeometry};
 use arris::topo::{Model, Orientation};
-use stampino::curve::{Search, nearest, point, signed_distance};
-use stampino_param::Curve;
+use stampo::curve::{Search, nearest, point, signed_distance};
+use stampo_param::Curve;
 
 type BoxError = Box<dyn Error>;
 

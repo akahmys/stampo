@@ -3,7 +3,7 @@
 Q17 (ROADMAP.md §3, ADR-0035), its plan approved by the owner in the session (2026-12-05),
 measuring arris 0.9.1 and 0.13.0 side by side and the chamfer with the blend and the shell.
 It ran against the base commit 726994f, copied twice by `run.sh`, each copy with
-`phi.patch`, which makes the product's pointwise field public as `stampino::phi_at` beside
+`phi.patch`, which makes the product's pointwise field public as `stampo::phi_at` beside
 `faces_at` (the measure, not an API), one copy also with `arris-0.13.patch`, which raises
 arris to 0.13.0 in the workspace and the spike and changes nothing else. Run it again from
 the repository's root:
@@ -26,7 +26,7 @@ which edges must a graph name for it?
 For each fixture the program builds a graph holding the hard node and the soft one over the
 same operands, and:
 
-1. builds the hard node's B-rep by `stampino_brep::brep` and fuses it (`Brep::fused`),
+1. builds the hard node's B-rep by `stampo_brep::brep` and fuses it (`Brep::fused`),
    each face named as the product names it;
 2. finds the **seams**, the edges between the two operands' faces, twice: by the names of
    the faces on each side (each operand's own B-rep giving its faces' names), and by both
@@ -42,7 +42,7 @@ same operands, and:
    point the face's surface there, so on the face and within the chord of its trimmed
    boundary; and the soft node's field at each, by the product's `phi_at`, at h = 0.1 and
    h/2, at a band of 8 voxels;
-6. sets arris's volume (`mass_properties`) against the SDF's, `stampino::mass::estimated`
+6. sets arris's volume (`mass_properties`) against the SDF's, `stampo::mass::estimated`
    at h = 0.1, with ADR-0047's estimate of its error.
 
 Every plane and radius lies off the lattices of h and h/2. The faces arris made are those
@@ -149,7 +149,7 @@ Each fixture's run, by `timed.py`: B5 137.60 s and 446971904 bytes at most, at a
   operands, by the names the product already gives them, are the seams the operands'
   fields find, on every fixture.
 - **arris 0.13.0 changes nothing here.** The same answers, the workspace building and the
-  spike running with no change to stampino's code.
+  spike running with no change to stampo's code.
 
 ## What it did not measure
 
@@ -157,4 +157,4 @@ Each fixture's run, by `timed.py`: B5 137.60 s and 446971904 bytes at most, at a
   operand is not a single shape (redistanced, ADR-0035 item 2), nor M1's own hub and blades.
 - Whether the SDF's joins could be made arris's at other angles and corners, or arris's
   the SDF's: no change to either was tried.
-- stampino's tests at arris 0.13.0, and its time on them: only the build.
+- stampo's tests at arris 0.13.0, and its time on them: only the build.

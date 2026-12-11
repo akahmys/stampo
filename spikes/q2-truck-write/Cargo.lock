@@ -590,8 +590,8 @@ name = "q2-truck-write"
 version = "0.0.0"
 dependencies = [
  "ruststep",
- "stampino",
- "stampino-param",
+ "stampo",
+ "stampo-param",
  "truck-meshalgo",
  "truck-modeling",
  "truck-stepio",
@@ -858,16 +858,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "stampino"
+name = "stampo"
 version = "0.2.0"
 dependencies = [
  "brodo",
- "stampino-param",
+ "stampo-param",
  "thiserror 2.0.21",
 ]
 
 [[package]]
-name = "stampino-param"
+name = "stampo-param"
 version = "0.2.0"
 dependencies = [
  "serde",

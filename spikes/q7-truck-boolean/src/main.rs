@@ -21,9 +21,9 @@ use std::error::Error;
 use std::f64::consts::{PI, TAU};
 use std::time::Instant;
 
-use stampino::Unit;
-use stampino_brep::brep;
-use stampino_param::{Curve, Cylinder, Extrusion, Graph, Law, Node, NodeId, Profile, Scroll, Value};
+use stampo::Unit;
+use stampo_brep::brep;
+use stampo_param::{Curve, Cylinder, Extrusion, Graph, Law, Node, NodeId, Profile, Scroll, Value};
 use truck_meshalgo::prelude::{MeshableShape, MeshedShape, OptimizingFilter, PolygonMesh};
 use truck_modeling::{Shell, Solid};
 use truck_topology::shell::ShellCondition;
@@ -37,7 +37,7 @@ const Z: f64 = 4.0;
 const TURN: f64 = 1.9 * PI;
 
 /// The triangulation's tolerance for the checks: M1's outer scroll at 0.1 took 0.74 s
-/// (crates/stampino-brep/tests/write.rs).
+/// (crates/stampo-brep/tests/write.rs).
 const MESH_TOLERANCE: f64 = 0.1;
 
 /// A regular 24-gon of radius 1 about the origin, anticlockwise.
@@ -49,7 +49,7 @@ fn law(graph: &mut Graph, [from, to]: [f64; 2]) -> Result<NodeId, BoxError> {
     Ok(graph.add(Node::Law(Law::linear(from, to)))?)
 }
 
-/// The one solid stampino-brep makes of `root`.
+/// The one solid stampo-brep makes of `root`.
 fn solid(graph: &Graph, root: NodeId) -> Result<Solid, BoxError> {
     let brep = brep(graph, root, Unit::Millimetre)?;
     match brep.solids() {
@@ -102,7 +102,7 @@ fn mesh_at(shell: &Shell, tolerance: f64) -> PolygonMesh {
 }
 
 /// Directed edges of a triangulation without their reverse, and directed edges more than
-/// once: closed and oriented when both are none (crates/stampino-brep/tests/write.rs).
+/// once: closed and oriented when both are none (crates/stampo-brep/tests/write.rs).
 fn holes(mesh: &PolygonMesh) -> (usize, usize) {
     let mut count: BTreeMap<(usize, usize), usize> = BTreeMap::new();
     for face in mesh.face_iter() {
@@ -129,7 +129,7 @@ fn signed_volume(mesh: &PolygonMesh) -> f64 {
 
 /// How far `p` lies from the surface of the scroll grown by `grow`: its sides by s times the
 /// profile's distance in the point's half-plane at the angle's fraction t of the turn (the
-/// field within the turn, crates/stampino-brep/tests/write.rs), or its end planes θ = 0 and
+/// field within the turn, crates/stampo-brep/tests/write.rs), or its end planes θ = 0 and
 /// θ = 1.9π, where the point lies within the end's profile.
 fn from_scroll(p: [f64; 3], grow: f64) -> f64 {
     let alpha = p[1].atan2(p[0]).rem_euclid(TAU);
@@ -139,7 +139,7 @@ fn from_scroll(p: [f64; 3], grow: f64) -> f64 {
     let side = |t: f64| {
         let (rho, s) = (at(t, RHO), at(t, [RADIUS[0] + grow, RADIUS[1] + grow]));
         let r = p[0].hypot(p[1]);
-        s * stampino::sdf::polygon([(r - rho) / s, (p[2] - Z) / s], &profile)
+        s * stampo::sdf::polygon([(r - rho) / s, (p[2] - Z) / s], &profile)
     };
     let t = (alpha / TURN).clamp(0.0, 1.0);
     let mut d = side(t).abs();
@@ -149,7 +149,7 @@ fn from_scroll(p: [f64; 3], grow: f64) -> f64 {
         let off = -p[0] * s + p[1] * c;
         let along = p[0] * c + p[1] * s;
         let (rho, scale) = (at(end, RHO), at(end, [RADIUS[0] + grow, RADIUS[1] + grow]));
-        let inside = scale * stampino::sdf::polygon([(along - rho) / scale, (p[2] - Z) / scale], &profile);
+        let inside = scale * stampo::sdf::polygon([(along - rho) / scale, (p[2] - Z) / scale], &profile);
         if inside <= 1e-6 && along > 0.0 {
             d = d.min(off.abs());
         }
@@ -176,7 +176,7 @@ fn extrusion() -> Result<Solid, BoxError> {
 
 /// How far `p` lies from the room's surface.
 fn from_room(p: [f64; 3], radius: f64) -> f64 {
-    stampino::sdf::cylinder(p, radius, Z - 3.0, Z + 3.0).abs()
+    stampo::sdf::cylinder(p, radius, Z - 3.0, Z + 3.0).abs()
 }
 
 /// The STEP text of a solid as truck writes it, and its data section alone: the header holds

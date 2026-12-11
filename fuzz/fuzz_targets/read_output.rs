@@ -1,4 +1,4 @@
-//! `stampino_brep::take` on any bytes (TESTING.md T6), what DRAWEXE gives back when reading
+//! `stampo_brep::take` on any bytes (TESTING.md T6), what DRAWEXE gives back when reading
 //! STEP: its standard output up to the first zero byte, then each file as a little-endian
 //! `u32` length and its bytes, face k's triangles the (2k)th and its name the (2k + 1)th. A
 //! refusal is an answer; a panic, a hang or an allocation past the limit is a finding. A
@@ -7,8 +7,8 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use stampino::Unit;
-use stampino_brep::{Part, ReadLimits, take};
+use stampo::Unit;
+use stampo_brep::{Part, ReadLimits, take};
 
 /// The files after the output, each `u32` length and its bytes; a length past the end
 /// takes what is left.

@@ -1,7 +1,7 @@
 # Q2, writing: can truck hold a thickened blade as a B-rep and write it as STEP?
 
 The spike of ROADMAP.md M2, time-boxed to about two weeks from 2026-10-27, against
-stampino at da2f127 and truck's released crates: truck-modeling 0.6.0, truck-stepio 0.3.0,
+stampo at da2f127 and truck's released crates: truck-modeling 0.6.0, truck-stepio 0.3.0,
 truck-meshalgo 0.4.0 without `vtk`, ruststep 0.4.0, all published 2024-09-20, Apache-2.0
 (checked on crates.io and in the repository's LICENSE before any was read, AGENTS.md S1).
 **Measured**: the plan's five steps, summed up below; Q2's ADR waits for the reading
@@ -37,7 +37,7 @@ What it takes besides truck, each found by measurement:
 | 6 | two unmaintained crates under truck's base, `cgmath` and `proc-macro-error` | an exception in `deny.toml`'s advisories, a rule change (ADR-0005) |
 | 7 | CoreFoundation linked on macOS, through chrono, for the header's date | ADR-0005's exception, open |
 | 8 | the millimetre fixed, an uncertainty of 10⁻⁶ mm | a graph in another unit converted before writing (ADR-0019) |
-| 9 | 45 crates added to stampino's 35 | no C compiled |
+| 9 | 45 crates added to stampo's 35 | no C compiled |
 | 10 | truck's last release, 2024-09-20 (crates.io, 2026-10-27); its repository's last commit 2026-10-26 | a fix in truck waits for a release, or is worked round |
 
 ## What truck has, read in its released sources
@@ -64,14 +64,14 @@ What it takes besides truck, each found by measurement:
 
 ## Step 1: the blade's sides
 
-`cargo run --release` (2026-10-27). The blade of stampino's tests: the ruled surface
+`cargo run --release` (2026-10-27). The blade of stampo's tests: the ruled surface
 between θ = k·m′ on discs at z = 0 and 3, ρ from 1.5 to 6, thickened by τ. Its zero set's
 sides are four patches, across a and along t: the sheets S ± (τ(t)/2)·n, n = S_s × S_t
 made a unit, and the half-tubes about its edges s = 0 and 1; a point S + (τ/2)·n has S as
 its nearest point, so it lies where φ = d − τ(t*)/2 is zero. Each patch is fitted through
 na × nt of those points, bicubic, its boundaries the curves through its boundary points,
 so that neighbours share their edges. The ends t = 0 and 1 are left open. |φ| is
-stampino's field (`Ruled::nearest`, `law::value`) at the middles between fitted points.
+stampo's field (`Ruled::nearest`, `law::value`) at the middles between fitted points.
 
 | shape | na × nt | max \|φ\| | shell | STEP bytes | faces read back | time |
 | :--- | :--- | ---: | :--- | ---: | ---: | ---: |
@@ -206,10 +206,10 @@ yet.
 ## Step 5: the dependency tree
 
 On aarch64-apple-darwin, normal and build edges (`cargo tree -e normal,build --target
-aarch64-apple-darwin`, 2026-10-27), against stampino's own tree, `cargo tree -p stampino`,
-35 crates with stampino and stampino-param:
+aarch64-apple-darwin`, 2026-10-27), against stampo's own tree, `cargo tree -p stampo`,
+35 crates with stampo and stampo-param:
 
-| tree | crates | new to stampino | C compiled | system library linked | cargo deny, the project's deny.toml |
+| tree | crates | new to stampo | C compiled | system library linked | cargo deny, the project's deny.toml |
 | :--- | ---: | ---: | :--- | :--- | :--- |
 | the spike: truck-modeling, truck-stepio, truck-meshalgo without `vtk`, ruststep, truck-topology | 106 | 71 | none | `core-foundation-sys` | licences, bans, sources pass; advisories fail |
 | a writer alone: truck-modeling, truck-stepio without its default `in` (a scratch crate, not kept) | 62 | 45 | none | `core-foundation-sys` | licences pass; advisories fail |
@@ -218,7 +218,7 @@ No crate in either has a `cc`, `cmake`, `pkg-config` or `bindgen` build dependen
 `links` naming a native library (`cargo metadata`; rayon-core's `links` only keeps it
 unique). `core-foundation-sys` comes through chrono and iana-time-zone, from truck-stepio,
 which dates the file's header; it links macOS's CoreFoundation (ADR-0005's exception,
-open). On x86_64-unknown-linux-gnu the spike's tree has 70 crates new to stampino.
+open). On x86_64-unknown-linux-gnu the spike's tree has 70 crates new to stampo.
 
 The advisories that fail are two crates no longer maintained, both under truck's base:
 `cgmath` 0.18.0 (RUSTSEC-2026-0196), truck-base's vectors and matrices through

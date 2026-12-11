@@ -9,9 +9,9 @@
 use std::collections::BTreeMap;
 
 use brodo::tree::Axis;
-use stampino::{Sdf, Settings, Unit, closing, evaluate, faces_at, named_mesh, offset, opening};
-use stampino::{surface_nets, thin_walls};
-use stampino_param::{
+use stampo::{Sdf, Settings, Unit, closing, evaluate, faces_at, named_mesh, offset, opening};
+use stampo::{surface_nets, thin_walls};
+use stampo_param::{
     CircularPattern, Cylinder, Difference, Extrusion, Graph, Intersection, LinearPattern, Node,
     NodeId, Representation, Shell, Transform, Union,
 };
@@ -143,7 +143,7 @@ fn in_boss(p: [f64; 3]) -> bool {
 /// M3's golden graph's JSON, as read from the repository.
 fn m3_json() -> Result<serde_json::Value, BoxError> {
     let path = format!(
-        "{}/../../crates/stampino/tests/golden/m3_bracket.json",
+        "{}/../../crates/stampo/tests/golden/m3_bracket.json",
         env!("CARGO_MANIFEST_DIR")
     );
     Ok(serde_json::from_slice(&std::fs::read(path)?)?)
@@ -153,7 +153,7 @@ fn m3_json() -> Result<serde_json::Value, BoxError> {
 /// into `g`'s place. Read as a whole, so the golden graph's root is returned in a graph of
 /// its own; `g` is replaced by it.
 fn read_into(g: &mut Graph, value: &serde_json::Value) -> Result<NodeId, BoxError> {
-    let (graph, root) = stampino_param::read(&serde_json::to_vec(value)?)?;
+    let (graph, root) = stampo_param::read(&serde_json::to_vec(value)?)?;
     *g = graph;
     Ok(root)
 }
@@ -617,7 +617,7 @@ fn breps() -> Result<(), BoxError> {
         let mut g = Graph::new(Unit::Millimetre);
         let root = (f.build)(&mut g)?;
         let mine = match g.representation(root)? {
-            Representation::Brep(b) => match stampino_brep::brep(&b) {
+            Representation::Brep(b) => match stampo_brep::brep(&b) {
                 Ok(brep) => format!("made, {} faces", brep.face_names().len()),
                 Err(e) => format!("refused {e:?}"),
             },
@@ -629,7 +629,7 @@ fn breps() -> Result<(), BoxError> {
                 let mut r = Graph::new(Unit::Millimetre);
                 let rr = merged(&mut r)?;
                 match r.representation(rr)? {
-                    Representation::Brep(b) => match stampino_brep::brep(&b) {
+                    Representation::Brep(b) => match stampo_brep::brep(&b) {
                         Ok(brep) => format!("made, {} faces", brep.face_names().len()),
                         Err(e) => format!("refused {e:?}"),
                     },

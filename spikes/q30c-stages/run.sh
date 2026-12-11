@@ -4,7 +4,7 @@
 #     sh spikes/q30c-stages/run.sh >> spikes/q30c-stages/OUTPUT.txt 2>&1
 #
 # The stages by which φ is shown to be the distance at every leaf voxel's centre within the
-# band (`stampino::q30c`), then M1's and M3's evaluation timed alone and with the stages.
+# band (`stampo::q30c`), then M1's and M3's evaluation timed alone and with the stages.
 set -eu
 
 root=$(pwd)

@@ -20,9 +20,9 @@
 //! size, the inertia tensor's about the centroid in the Frobenius norm relative.
 //! `time m1 <what>` times M1's impeller at 1/50 of its largest dimension (`timed.py`).
 
-use stampino::{Sdf, Settings, Unit, evaluate, surface_nets};
-use stampino_param::primitives::{cuboid, sphere, torus};
-use stampino_param::{Cylinder, Graph, Node, NodeId, Revolution, Transform, Union};
+use stampo::{Sdf, Settings, Unit, evaluate, surface_nets};
+use stampo_param::primitives::{cuboid, sphere, torus};
+use stampo_param::{Cylinder, Graph, Node, NodeId, Revolution, Transform, Union};
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 type M3 = [[f64; 3]; 3];
@@ -375,8 +375,8 @@ fn run(s: &Solid, n: f64, frac: [f64; 3]) -> Result<[[f64; 4]; 4], BoxError> {
 /// passes, found by halving (each refusal comes before anything is allocated); `evaluate`,
 /// its leaves and the volume and area by each mean, for `timed.py` to time.
 fn m1(what: &str, h: f64) -> Result<(), BoxError> {
-    let path = format!("{}/../../crates/stampino/tests/golden/m1_radial_impeller.json", env!("CARGO_MANIFEST_DIR"));
-    let (g, root) = stampino_param::read(&std::fs::read(path)?)?;
+    let path = format!("{}/../../crates/stampo/tests/golden/m1_radial_impeller.json", env!("CARGO_MANIFEST_DIR"));
+    let (g, root) = stampo_param::read(&std::fs::read(path)?)?;
     let settings = Settings::new(h, Settings::DEFAULT_BAND)?;
     if what == "regions" {
         let (mut over, mut within) = (0_u64, Settings::MOST_MAX_REGIONS);
@@ -384,7 +384,7 @@ fn m1(what: &str, h: f64) -> Result<(), BoxError> {
             let mid = over + (within - over) / 2;
             match evaluate(&g, root, &settings.with_max_regions(mid)?) {
                 Ok(_) => within = mid,
-                Err(stampino::EvalError::OverBudget { .. } | stampino::EvalError::JoinsOverBudget { .. }) => over = mid,
+                Err(stampo::EvalError::OverBudget { .. } | stampo::EvalError::JoinsOverBudget { .. }) => over = mid,
                 Err(e) => return Err(e.into()),
             }
         }

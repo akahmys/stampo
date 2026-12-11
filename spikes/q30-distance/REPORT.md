@@ -1,6 +1,6 @@
 # Where φ is no distance, and the mesh's distance in its place
 
-Q30 (ROADMAP.md §3), run 2026-11-28 against stampino at the commit `OUTPUT.txt` names, its
+Q30 (ROADMAP.md §3), run 2026-11-28 against stampo at the commit `OUTPUT.txt` names, its
 plan approved by the owner in the session. From outside the repository it takes
 parry3d-f64 0.31.1 (the Apache License, its manifest's licence and its 69 crates' checked before
 anything of it was read), for comparison alone. Every figure below is in `OUTPUT.txt`, one

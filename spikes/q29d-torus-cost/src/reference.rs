@@ -141,7 +141,7 @@ struct Curve {
 
 fn curve() -> Result<Curve, BoxError> {
     let path = format!(
-        "{}/../../crates/stampino/tests/golden/m3_bracket.json",
+        "{}/../../crates/stampo/tests/golden/m3_bracket.json",
         env!("CARGO_MANIFEST_DIR")
     );
     let json: serde_json::Value = serde_json::from_slice(&std::fs::read(path)?)?;
@@ -631,7 +631,7 @@ fn judged(trace: &str) -> Result<(), BoxError> {
         };
         let truth = solid == "inside";
         if solid != "on" {
-            for (who, said) in [("stampino", ours), ("M_d", d == "true")] {
+            for (who, said) in [("stampo", ours), ("M_d", d == "true")] {
                 bump(format!(
                     "{who} {} in exact arithmetic",
                     if said == truth { "right" } else { "wrong" }
@@ -659,7 +659,7 @@ fn judged(trace: &str) -> Result<(), BoxError> {
             );
         }
     }
-    for who in ["stampino", "M_d"] {
+    for who in ["stampo", "M_d"] {
         for how in ["right", "wrong"] {
             println!(
                 "judged not on a torus: {who} {how} in exact arithmetic: {}",

@@ -31,9 +31,9 @@
    Compiling thiserror-impl v2.0.21
    Compiling serde_derive v1.0.229
    Compiling zerocopy-derive v0.8.63
-   Compiling stampino-param v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q35-chamfer.WyQ9We/crates/stampino-param)
+   Compiling stampo-param v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q35-chamfer.WyQ9We/crates/stampo-param)
    Compiling brodo v1.4.0
-   Compiling stampino v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q35-chamfer.WyQ9We/crates/stampino)
+   Compiling stampo v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q35-chamfer.WyQ9We/crates/stampo)
    Compiling q35-chamfer v0.0.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q35-chamfer.WyQ9We/spikes/q35-chamfer)
     Finished `release` profile [optimized] target(s) in 7.77s
 ## Part 1a: two half-planes, c = 0.7, edge at (0.13, 0.07)
@@ -78,8 +78,8 @@ fixture material angle on the face x = 0.97: 73.3008 deg, on the face y = 0.97: 
   Setback: zero set's step across x = y max 7.920520e-4 (step/c 0.001760) at x = y = 0.866
   Offset: zero set's step across x = y max 3.817612e-3 (step/c 0.008484) at x = y = 0.956
 ## run.sh 47e06f1 2026-12-02
-patching file 'crates/stampino/src/csg.rs'
-patching file 'crates/stampino/src/band.rs'
+patching file 'crates/stampo/src/csg.rs'
+patching file 'crates/stampo/src/band.rs'
    Compiling proc-macro2 v1.0.107
    Compiling quote v1.0.47
    Compiling unicode-ident v1.0.27
@@ -112,9 +112,9 @@ patching file 'crates/stampino/src/band.rs'
    Compiling thiserror-impl v2.0.21
    Compiling serde_derive v1.0.229
    Compiling zerocopy-derive v0.8.63
-   Compiling stampino-param v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q35-chamfer.rh0aLI/crates/stampino-param)
+   Compiling stampo-param v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q35-chamfer.rh0aLI/crates/stampo-param)
    Compiling brodo v1.4.0
-   Compiling stampino v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q35-chamfer.rh0aLI/crates/stampino)
+   Compiling stampo v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q35-chamfer.rh0aLI/crates/stampo)
    Compiling q35-chamfer v0.0.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q35-chamfer.rh0aLI/spikes/q35-chamfer)
     Finished `release` profile [optimized] target(s) in 8.02s
 ## Part 1a: two half-planes, c = 0.7, edge at (0.13, 0.07)
@@ -176,8 +176,8 @@ fixture material angle on the face x = 0.97: 73.3008 deg, on the face y = 0.97: 
   cylinder Intersection chamfer: sign errors 0, fraction off max 5.945e-8, bevel crossings 183 (183 in a fillet group), bevel normal off max 4.215e-8 rad; DC 1276 vertices, 2548 triangles, off the zero set max 0.0992 h, at 216 edge vertices max 0.0992 h
     vertices past 0.1 h: 0; the farthest at (-0.9007, -1.7500, 0.4288), union-form terms (0.0318, 0.4490, 0.0218); at 130 edge vertices clear of corners and the operands' own edges max 0.0992 h at (-0.9007, -1.7500, 0.4288)
 ## run.sh aa134c8 2026-12-02
-patching file 'crates/stampino/src/grid/csg.rs'
-patching file 'crates/stampino/src/band.rs'
+patching file 'crates/stampo/src/grid/csg.rs'
+patching file 'crates/stampo/src/band.rs'
    Compiling proc-macro2 v1.0.107
    Compiling quote v1.0.47
    Compiling unicode-ident v1.0.27
@@ -210,9 +210,9 @@ patching file 'crates/stampino/src/band.rs'
    Compiling thiserror-impl v2.0.21
    Compiling serde_derive v1.0.229
    Compiling zerocopy-derive v0.8.63
-   Compiling stampino-param v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q35-chamfer.nZqyJd/crates/stampino-param)
+   Compiling stampo-param v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q35-chamfer.nZqyJd/crates/stampo-param)
    Compiling brodo v1.4.0
-   Compiling stampino v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q35-chamfer.nZqyJd/crates/stampino)
+   Compiling stampo v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q35-chamfer.nZqyJd/crates/stampo)
    Compiling q35-chamfer v0.0.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q35-chamfer.nZqyJd/spikes/q35-chamfer)
     Finished `release` profile [optimized] target(s) in 8.01s
 ## Part 1a: two half-planes, c = 0.7, edge at (0.13, 0.07)

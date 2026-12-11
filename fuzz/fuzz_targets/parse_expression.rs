@@ -1,11 +1,11 @@
-//! `stampino_param::Expression::parse` on any text (TESTING.md T6): a refusal is an answer; a
+//! `stampo_param::Expression::parse` on any text (TESTING.md T6): a refusal is an answer; a
 //! panic, a hang or a stack overflow is a finding. An expression read must write text that
 //! reads back to the same expression, written the same.
 
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use stampino_param::Expression;
+use stampo_param::Expression;
 
 fuzz_target!(|data: &[u8]| {
     let Ok(text) = std::str::from_utf8(data) else { return };

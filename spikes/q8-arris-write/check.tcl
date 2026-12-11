@@ -6,7 +6,7 @@
 #
 # arris's file: its validity, its free boundaries and its volume, against truck's file's.
 # Then, unless the mode is the volute, each face by its name in both files, through their
-# labels as stampino-brep reads names (docs/tools/opencascade.md): the largest difference
+# labels as stampo-brep reads names (docs/tools/opencascade.md): the largest difference
 # of area and of centre between the faces of one name, and names in one file only.
 
 pload MODELING OCAF XDE DATAEXCHANGE

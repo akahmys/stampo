@@ -7,12 +7,12 @@
 
 use std::collections::BTreeMap;
 
-use stampino::{Settings, Unit, evaluate};
+use stampo::{Settings, Unit, evaluate};
 use std::f64::consts::PI;
 
 use brodo::hermite::Hermite;
 use brodo::tree::Axis;
-use stampino_param::{
+use stampo_param::{
     Curve, Cylinder, Extrusion, Graph, Law, MeridionalMap, Node, NodeId, OnMap, Profile, Ruled,
     Scroll, Shell, Thickening, Tpms, TpmsKind, Transform, Union, Value,
 };
@@ -36,7 +36,7 @@ struct Miss {
 
 #[cfg(feature = "instrumented")]
 fn misses() -> Vec<Miss> {
-    stampino::q26_misses()
+    stampo::q26_misses()
         .into_iter()
         .map(|m| {
             let along = m.face_normal.map_or(0.0, |n| n[m.axis]);
@@ -155,14 +155,14 @@ fn angle(a: [f32; 3], b: [f32; 3]) -> f64 {
 
 #[cfg(feature = "instrumented")]
 fn set_k2(mode: u8) {
-    stampino::q26_set_k2(mode);
+    stampo::q26_set_k2(mode);
 }
 
 #[cfg(not(feature = "instrumented"))]
 fn set_k2(_: u8) {}
 
 /// One build of `root` with K2f `on`: its grid, its crossings and its misses.
-fn build(graph: &Graph, root: NodeId, h: f64, mode: u8) -> Result<(stampino::brodo::grid::Grid<f32>, Crossings, usize), BoxError> {
+fn build(graph: &Graph, root: NodeId, h: f64, mode: u8) -> Result<(stampo::brodo::grid::Grid<f32>, Crossings, usize), BoxError> {
     set_k2(mode);
     let _ = misses();
     let settings = Settings::new(h, 3)?.with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;

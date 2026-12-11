@@ -1,6 +1,6 @@
 # ADR-0044's open parts: P3 found by a reference, a quarter turn known, the cost, the crossings
 
-Q29c (ROADMAP.md §3, Q29; ADR-0044's consequences), run 2026-11-27 against stampino at the
+Q29c (ROADMAP.md §3, Q29; ADR-0044's consequences), run 2026-11-27 against stampo at the
 commit `OUTPUT.txt` names, its plan approved by the owner in the session and changed once
 with the owner's approval (below). It reads no code from outside the repository. Every
 figure below is in `OUTPUT.txt`, one run of:
@@ -39,7 +39,7 @@ nowhere; their counts differed where faces met samples, so "right" is M_d's conv
 
 Q29b's bed (`src/main.rs`) with Q28's row of 10 boxes at 0.25 and chain of 200 unions at
 0.5 added, under `HEAD` (0), 3lx (7) and 3lx with B (3lb, 8), a mode of the patched copy
-(`copy.patch`, Q29b's with `stampino::q29b::sin_cos` public and B's rule). Each fixture's
+(`copy.patch`, Q29b's with `stampo::q29b::sin_cos` public and B's rule). Each fixture's
 faces' functions are its planes and, for `boss` and `m3`, its curved faces as M writes
 them. 3lx's samples left unexplained are traced on `m3`, and each face near one is taken
 again in exact rational arithmetic of its coordinates as stored. M1 (`src/m1.rs`) is moved
@@ -55,7 +55,7 @@ fixture they are on (`stack` 927, `row10` 7210, `chain200` 7400, `m3` 129936 SDF
 among them), so (2) holds. The 150 traced:
 
 - **132 lie on a torus exactly**, its tube's distance less 4 zero in exact arithmetic,
-  where stampino's value is `-1.8237126e-10` to `-3.8626788e-10` (the SDF's 66 of them),
+  where stampo's value is `-1.8237126e-10` to `-3.8626788e-10` (the SDF's 66 of them),
   past any rounding and of the order of M_d's move: the torus is a revolution of a curve
   (`m3_bracket.json` node 9) whose nearest point a search finds to a tolerance. That the
   search's tolerance is the cause is **unverified**.

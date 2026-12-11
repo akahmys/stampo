@@ -1,6 +1,6 @@
 # A test bed of where operands meet, and HEAD measured on it
 
-Q29a (ROADMAP.md §3, Q29 and Q30), run 2026-11-27 against stampino at the commit
+Q29a (ROADMAP.md §3, Q29 and Q30), run 2026-11-27 against stampo at the commit
 `OUTPUT.txt` names, its plan approved by the owner in the session, one item of it not done
 (below). It reads no code from outside the repository. Every figure below is in
 `OUTPUT.txt`, one run of:

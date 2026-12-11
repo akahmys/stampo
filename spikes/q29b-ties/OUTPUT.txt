@@ -4293,15 +4293,15 @@ control seam offset in outside in R: 64 runs, 64
 -1.7999999999999998 17.4 0 15 2.9999999999999987 -1.3322676295501878e-15
 2.4 -13.200000000000001 0 -15 2.9999999999999996 -4.440892098500626e-16
 -2.9999999999999996 -15.0 0 -15 2.9999999999999996 -4.440892098500626e-16
-## stampino's tests failing under 3lx, their messages
-thread 'point::tests::gradients_in_closed_form_are_the_field_s' (3826162) panicked at crates/stampino/src/point.rs:1072:13:
+## stampo's tests failing under 3lx, their messages
+thread 'point::tests::gradients_in_closed_form_are_the_field_s' (3826162) panicked at crates/stampo/src/point.rs:1072:13:
 assertion `left == right` failed: [-4.987, -2.017, -4.987]
   left: 4620129864421729753
 --
-thread 'point::tests::sheets_match_the_grid' (3826168) panicked at crates/stampino/src/point.rs:714:17:
+thread 'point::tests::sheets_match_the_grid' (3826168) panicked at crates/stampo/src/point.rs:714:17:
 assertion `left == right` failed: [7, 7, 1]: -0.000000000000000000000000000000000000000000001 instead of 0
   left: 2147483649
-thread 'a_boolean_or_a_blend_of_a_sheet_crosses_where_its_operands_do' (3826344) panicked at crates/stampino/tests/operands/hermite.rs:91:17:
+thread 'a_boolean_or_a_blend_of_a_sheet_crosses_where_its_operands_do' (3826344) panicked at crates/stampo/tests/operands/hermite.rs:91:17:
 M difference [-5, -4, 5] axis 0: the normal is 0.00000004110665154388857 rad off
 ## Q28's eighteen fixtures' digests, HEAD's procedure and 3lx's
 Q28, HEAD's build, ["digests2"]
@@ -4343,11 +4343,11 @@ a row of each join and a TPMS, h 0.25: Hermite 1a5c894ed49c911f of 29572 crossin
 a row of a composite, h 0.25: Hermite 4a96bedb4ce3517f of 23624 crossings, named mesh 0c616561b4f423ea of 53172 faces; 0 the same 1.08 s, r the same 1.09 s, p the same 1.09 s, rp the same 1.06 s
 16 shells nested, h 0.25: Hermite 86c6ba6ccee0cbf3 of 15204 crossings, named mesh d0772410da7df553 of 31120 faces; 0 the same 2.41 s, r the same 2.42 s, p the same 2.41 s, rp the same 2.40 s
 digests: 18 of 19 lines differ between HEAD's procedure and 3lx
-## stampino's tests under 3lx
+## stampo's tests under 3lx
 point::tests::gradients_in_closed_form_are_the_field_s --- FAILED
 point::tests::sheets_match_the_grid --- FAILED
-thread 'point::tests::gradients_in_closed_form_are_the_field_s' (3830821) panicked at crates/stampino/src/point.rs:1072:13:
-thread 'point::tests::sheets_match_the_grid' (3830837) panicked at crates/stampino/src/point.rs:714:17:
+thread 'point::tests::gradients_in_closed_form_are_the_field_s' (3830821) panicked at crates/stampo/src/point.rs:1072:13:
+thread 'point::tests::sheets_match_the_grid' (3830837) panicked at crates/stampo/src/point.rs:714:17:
 test result: FAILED. 27 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.07s
 test result: ok. 6 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.71s
 test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.21s
@@ -4382,7 +4382,7 @@ test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.28s
 a_boolean_or_a_blend_of_a_sheet_crosses_where_its_operands_do --- FAILED
-thread 'a_boolean_or_a_blend_of_a_sheet_crosses_where_its_operands_do' (3831581) panicked at crates/stampino/tests/operands/hermite.rs:91:17:
+thread 'a_boolean_or_a_blend_of_a_sheet_crosses_where_its_operands_do' (3831581) panicked at crates/stampo/tests/operands/hermite.rs:91:17:
 test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.57s
 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.94s
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.36s

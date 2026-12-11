@@ -496,9 +496,9 @@ dependencies = [
 name = "q7-truck-boolean"
 version = "0.0.0"
 dependencies = [
- "stampino",
- "stampino-brep",
- "stampino-param",
+ "stampo",
+ "stampo-brep",
+ "stampo-param",
  "truck-meshalgo",
  "truck-modeling",
  "truck-shapeops",
@@ -707,27 +707,27 @@ dependencies = [
 ]
 
 [[package]]
-name = "stampino"
+name = "stampo"
 version = "0.2.0"
 dependencies = [
  "brodo",
- "stampino-param",
+ "stampo-param",
  "thiserror 2.0.21",
 ]
 
 [[package]]
-name = "stampino-brep"
+name = "stampo-brep"
 version = "0.2.0"
 dependencies = [
- "stampino",
- "stampino-param",
+ "stampo",
+ "stampo-param",
  "thiserror 2.0.21",
  "truck-modeling",
  "truck-stepio",
 ]
 
 [[package]]
-name = "stampino-param"
+name = "stampo-param"
 version = "0.2.0"
 dependencies = [
  "serde",

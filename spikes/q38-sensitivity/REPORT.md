@@ -17,11 +17,11 @@ field, how does it behave where terms tie, and what does it cost?
 
 `sensitivity.patch`, applied to a copy of the base commit:
 
-- `stampino-param`: the graph is seeded with one parameter (`Graph::set_seed`), and
+- `stampo-param`: the graph is seeded with one parameter (`Graph::set_seed`), and
   `Graph::tangent` gives ∂/∂p of any value: a number's 0, the seed's 1, another
   parameter's 0, a formula's by forward differentiation of its expression
   (`Expression::tangent`, every function's derivative, min and max one-sided).
-- `stampino`: a dual number `Sens` (value, ∂/∂p) implements `Scalar`, compared by its value
+- `stampo`: a dual number `Sens` (value, ∂/∂p) implements `Scalar`, compared by its value
   and then its tangent. `Scalar::constant(value, tangent)` gives a shape's constant,
   `from_f64` for every other type, so that the f64 and point-dual paths are unchanged.
   Each place a graph's number enters the field carries its tangent beside it: a cylinder's

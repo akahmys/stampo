@@ -1,8 +1,8 @@
-# Q8: can stampino-brep's B-reps be built in arris?
+# Q8: can stampo-brep's B-reps be built in arris?
 
-The spike of ROADMAP.md §3, run 2026-10-31 against stampino at a196226 and arris 0.9.1
+The spike of ROADMAP.md §3, run 2026-10-31 against stampo at a196226 and arris 0.9.1
 (MIT OR Apache-2.0, as Q7's second spike took it; its provenance accepted by the human,
-ADR-0007), truck-modeling 0.6.0 as stampino-brep has it. Its plan was approved by the human
+ADR-0007), truck-modeling 0.6.0 as stampo-brep has it. Its plan was approved by the human
 in the session. The times are of `--release` builds on the owner's machine, six cases run
 at once, with `/usr/bin/time -l`, at a 1-minute load near 10.8 on 10 cores, another
 program running beside them: [the second spike](../q8-arris-native/REPORT.md) timed the
@@ -21,16 +21,16 @@ on a fitted face, 6 to 9 s a blade or scroll, where truck builds the solid in 0.
 
 ## How
 
-`q8-arris-write <mode> [fast]` builds each mode's graphs with stampino-brep, and rebuilds
+`q8-arris-write <mode> [fast]` builds each mode's graphs with stampo-brep, and rebuilds
 each solid in arris: each vertex and edge once, each curve and surface a NURBS of the same
 control points (a plane as arris's plane; truck's revolutions by `NurbsSurface::revolution`
 of their curve and axis), each use's pcurve by `pcurve_on`, a face's orientation by the
 sign of its loops' area in (u, v), assembled by `Builder::assemble` and built by
 `ops::build`, which checks the body at `Level::Full`, or with `fast` by `Builder::finish`
-and `check::check` at `Level::Fast`. Each face is named as stampino names it, in the order
+and `check::check` at `Level::Fast`. Each face is named as stampo names it, in the order
 arris writes them, checked against its build key. `check.tcl` has OpenCASCADE 7.9.3 read
 both files: arris's validity, free boundaries and volume against truck's, and each face by
-its name in both, through the labels stampino-brep reads names by: its area and its centre.
+its name in both, through the labels stampo-brep reads names by: its area and its centre.
 
 ## Measured
 
@@ -62,10 +62,10 @@ its name in both, through the labels stampino-brep reads names by: its area and 
 
 ## What it leaves open, for the human
 
-1. **Whether to write with arris** (ADR-0030). Built natively, stampino-brep would know
+1. **Whether to write with arris** (ADR-0030). Built natively, stampo-brep would know
    each fitted face's boundary as its own iso-parameter lines, and could give their
    pcurves exactly instead of fitting them, and analytic surfaces (planes, cylinders, tori)
    instead of rational NURBS; neither was measured here (unverified). The fast check would
-   be stampino's choice, and the full one a test's.
+   be stampo's choice, and the full one a test's.
 2. **Or the difference alone in arris, through STEP** (Q7's second spike): truck writes,
    arris reads its own STEP in 6.3 s a scroll and cuts.

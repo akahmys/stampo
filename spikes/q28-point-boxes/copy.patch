@@ -1,5 +1,5 @@
---- a/crates/stampino/src/lib.rs
-+++ b/crates/stampino/src/lib.rs
+--- a/crates/stampo/src/lib.rs
++++ b/crates/stampo/src/lib.rs
 @@ -46,6 +46,7 @@
  pub mod sdf;
  pub mod settings;
@@ -8,8 +8,8 @@
  pub mod source;
  pub mod stl;
  pub mod surface;
---- a/crates/stampino/src/named.rs
-+++ b/crates/stampino/src/named.rs
+--- a/crates/stampo/src/named.rs
++++ b/crates/stampo/src/named.rs
 @@ -180,8 +180,28 @@
      let h = settings.voxel_size();
      let mut keys = Vec::with_capacity(edges.len());
@@ -41,8 +41,8 @@
          found.entry(key).or_insert(name);
          keys.push(key);
      }
---- a/crates/stampino/src/point.rs
-+++ b/crates/stampino/src/point.rs
+--- a/crates/stampo/src/point.rs
++++ b/crates/stampo/src/point.rs
 @@ -75,6 +75,12 @@
  pub(crate) struct Pointwise<'g> {
      /// The steps, each after those it joins, the root's last, each with its node.
@@ -312,8 +312,8 @@
      }
  }
  
---- a/crates/stampino/src/q28.rs
-+++ b/crates/stampino/src/q28.rs
+--- a/crates/stampo/src/q28.rs
++++ b/crates/stampo/src/q28.rs
 @@ -0,0 +1,296 @@
 +//! Q28's spike: shapes whose box does not hold the point, skipped.
 +use std::cell::Cell;
@@ -361,7 +361,7 @@
 +use std::cell::RefCell;
 +use std::collections::BTreeMap;
 +
-+use stampino_param::BlendOperation;
++use stampo_param::BlendOperation;
 +
 +use crate::point::Kind;
 +use crate::raster::Bounds;
@@ -611,8 +611,8 @@
 +        }
 +    });
 +}
---- a/crates/stampino/src/scalar.rs
-+++ b/crates/stampino/src/scalar.rs
+--- a/crates/stampo/src/scalar.rs
++++ b/crates/stampo/src/scalar.rs
 @@ -16,6 +16,8 @@
  {
      /// Zero.

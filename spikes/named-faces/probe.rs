@@ -1,12 +1,12 @@
-//! The spike's window into stampino (spikes/named-faces/REPORT.md): copied into a copy of the
-//! tree as `crates/stampino/src/probe.rs`, with `pub mod probe;` added to its `lib.rs`. Never
+//! The spike's window into stampo (spikes/named-faces/REPORT.md): copied into a copy of the
+//! tree as `crates/stampo/src/probe.rs`, with `pub mod probe;` added to its `lib.rs`. Never
 //! in the repository's crates. It shows the face deciding the field at a point, named as a
 //! Hermite group is (hermite.rs, `cross`), and surface nets' edges in the order
 //! `surface_nets` makes its quads (mesh.rs).
 
 use brodo::accessor::ValueAccessor;
 use brodo::tree::Coord;
-use stampino_param::{Graph, NodeId};
+use stampo_param::{Graph, NodeId};
 
 use crate::error::EvalError;
 use crate::point::{Decided, Pointwise};

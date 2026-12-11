@@ -1,7 +1,7 @@
 //! Q23's outliers: where do a varying law's worst normals lie? For the law linear 0.2 to
 //! 2.0 at a voxel of 0.25, each crossing's normal error against the reference, where it is
-//! smooth, beside its t* offset (stampino's `surface::Ruled::nearest` against the
-//! reference), the reference's s and t, and whether stampino's search ends at the same
+//! smooth, beside its t* offset (stampo's `surface::Ruled::nearest` against the
+//! reference), the reference's s and t, and whether stampo's search ends at the same
 //! point; the ten worst normals are printed, and the ten largest t* offsets.
 
 #[path = "../main.rs"]
@@ -9,12 +9,12 @@
 mod q23;
 
 use q23::{BoxError, Reference, angle, blade};
-use stampino::brodo::hermite::Hermite;
-use stampino::brodo::tree::Axis;
-use stampino::curve::Search;
-use stampino::surface::Ruled as Surface;
-use stampino::{Settings, evaluate};
-use stampino_param::Law;
+use stampo::brodo::hermite::Hermite;
+use stampo::brodo::tree::Axis;
+use stampo::curve::Search;
+use stampo::surface::Ruled as Surface;
+use stampo::{Settings, evaluate};
+use stampo_param::Law;
 
 struct Row {
     /// (p − S)·S_tt / |S_t|²: how near p lies to the surface's centre of curvature along t,

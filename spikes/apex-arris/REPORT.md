@@ -1,6 +1,6 @@
 # The cone's apex: does arris write a revolution leaving the axis at a point?
 
-The spike of ROADMAP.md §1 (Next, small spikes), run 2026-11-04 against stampino at
+The spike of ROADMAP.md §1 (Next, small spikes), run 2026-11-04 against stampo at
 c3c7d95 and arris 0.9.1 (MIT OR Apache-2.0, ADR-0007), its default feature `serde` left out
 as the workspace has it. Its plan was approved by the human in the session. OpenCASCADE
 7.9.3 was run as a program, DRAWEXE, its source never read (AGENTS.md S1).
@@ -8,7 +8,7 @@ as the workspace has it. Its plan was approved by the human in the session. Open
 ## Summary
 
 **Yes.** Each polygon leaving the z axis by an edge not perpendicular to it, which
-stampino-brep refuses (`ProfileProblem::Apex`, ADR-0030, decision 1 of 2026-10-28), is
+stampo-brep refuses (`ProfileProblem::Apex`, ADR-0030, decision 1 of 2026-10-28), is
 turned by `arris::ops::revolve` as `revolution.rs` turns a polygon, passes arris's check at
 `Level::Full`, and is written; OpenCASCADE reads each file as one valid solid with no free
 boundary and no face turned, its volume and every face's area, the apex's face's among
@@ -16,13 +16,13 @@ them, as computed by hand to the six figures `vprops` and `sprops` print. The de
 OpenCASCADE showed for truck's apex, a face 3 × 10⁻⁴ short in area
 (docs/tools/opencascade.md), is not there. At the limit of faces, 2¹⁶, the apex costs
 nothing more: case d, a quarter circle of 65 535 edges up to its apex, was turned in 1.11 s
-and checked fast, as its control e, the same polygon flat at the top as stampino-brep
+and checked fast, as its control e, the same polygon flat at the top as stampo-brep
 builds today, in 1.16 s; each took 141 s and 0.82 GB in all, 107 s of it the full check,
-which stampino-brep runs in tests only (ADR-0030).
+which stampo-brep runs in tests only (ADR-0030).
 
 ## How
 
-`apex-arris <case> [n]` winds the case's polygon clockwise in (ρ, z), as stampino-brep
+`apex-arris <case> [n]` winds the case's polygon clockwise in (ρ, z), as stampo-brep
 winds it, sketches it on the xz plane as `revolution.rs` does, and turns it a full turn by
 `arris::ops::revolve(&mut m, &sketch, Axis::z_at(origin), TAU, &Control::NONE)`. It then
 checks the body at `Level::Fast` and `Level::Full`, takes its volume by
@@ -74,8 +74,8 @@ the seam ending at the apex, with no edge of zero length there.
 
 ## Not measured
 
-- A curve's revolution meeting the axis: stampino-brep's NURBS faces for a curve are always
+- A curve's revolution meeting the axis: stampo-brep's NURBS faces for a curve are always
   clear of it (`revolution.rs`), and the refusal measured here is a polygon's alone.
 - A polygon meeting the axis at a lone vertex, or along more than one run of edges
   (`ProfileProblem::Touch`): a different shape, not this spike's question.
-- Faces' names, which stampino-brep adds to arris's text, are not involved.
+- Faces' names, which stampo-brep adds to arris's text, are not involved.

@@ -7,8 +7,8 @@ what it finds lands as units of their own, each planned and approved, each chang
 and one that breaks a user in CHANGELOG.md.
 
 Read on 2026-11-25 by the session, at commit 141fd16: every production file of
-`stampino-param`, `stampino` and `stampino-brep` and of `xtask`, test modules left out,
-11 996 lines of code once comments and blank lines are left out. `stampino-brep`'s
+`stampo-param`, `stampo` and `stampo-brep` and of `xtask`, test modules left out,
+11 996 lines of code once comments and blank lines are left out. `stampo-brep`'s
 `kernel.rs`, `read.rs`, `step.rs`, `fuse.rs`, `intersection.rs`, `cylinder.rs`,
 `extrusion.rs`, `difference.rs` and `fit.rs` were read by their functions and constants
 alone, `xtask` as the measuring program it is. Line numbers are those of the files at
@@ -51,14 +51,14 @@ Whole runs profiled with macOS `sample` in the dev profile, by `out/named-par` a
 
 **Done (2026-11-25).** `Node::role` decides once what a node does in making a solid, and
 the fourteen places that decided it apart take their cases from it, among them
-`Node::kind`, `Node::has_brep` and `stampino-brep`'s `difference::counts`, which the
+`Node::kind`, `Node::has_brep` and `stampo-brep`'s `difference::counts`, which the
 register missed. A node's operands are one list, each with the kind it must make, which
 `Node::operands` and `Graph::add` read; `Node::operand_kind` is removed (ADR-0012, amended
 2026-11-25).
 
 ### R2. Errors and the cost of each point
 
-- **C4, to verify.** `stampino-brep`'s `solid` and `instance::instances` refuse as
+- **C4, to verify.** `stampo-brep`'s `solid` and `instance::instances` refuse as
   `BrepError::Unsupported` the roles a `Brepable` holds none of: a blend, a TPMS, a shell,
   a node making no solid (ADR-0012, amended 2026-11-25).
 - **C6.** 48 `ok_or(Error::…)` build their error at each call, 10 in `curve.rs`'s de Boor
@@ -126,14 +126,14 @@ the share it must remove.
   387–406, `EvalError::Crossing`).
 - **Axis:** a curve meeting the axis in two runs is refused when added
   (`meets_axis_in_one_run`). A polygon doing so is accepted by the graph and by the SDF,
-  and refused by the B-rep (`stampino-brep` `revolution.rs` `off_axis` 108–128). **To
+  and refused by the B-rep (`stampo-brep` `revolution.rs` `off_axis` 108–128). **To
   verify:** a test that adds such a polygon and expects the graph to refuse it.
 
 The shoelace sum is written three times:
 
 - `sdf.rs` 126–131;
 - `curve.rs` 400–405;
-- `stampino-brep` `profile.rs` 37–41.
+- `stampo-brep` `profile.rs` 37–41.
 
 Whether one form can serve both, at the polygon's closed form's cost, is open: a spike
 first.
@@ -163,7 +163,7 @@ first.
 - `bounds.rs` `reached_bounds`.
 
 Within it, `uses` 232–237 takes a circular pattern's copies apart from `parts`, which
-gives the same. **C1:** `stampino-brep` `instance.rs` `instances` 102–155 walks them a
+gives the same. **C1:** `stampo-brep` `instance.rs` `instances` 102–155 walks them a
 second way, with its own `Instance`, kept in step by a comment (87–88).
 
 **C3, to verify.** `Source::Shape` names the node and the angle but not the row
@@ -181,7 +181,7 @@ second way, with its own `Instance`, kept in step by a comment (87–88).
 - **C5.** `inner_normal` 412–415 falls back to the mesh's nearest point.
 - **C1.** A crossing's group and name are worked out in `cross` (223–230) and again in
   `group` (287–299). `asked` and `kept` are one constructor twice (47–57, 324–332).
-- **C1.** `stampino-brep` `blade.rs` writes a thickening's field again (`phi` 103–106,
+- **C1.** `stampo-brep` `blade.rs` writes a thickening's field again (`phi` 103–106,
   beside `field.rs` 40–43). Its gradient and frame are differences at 1e-5 and 1e-6
   (109–119, 78–95).
 - **C1.** A TPMS sheet's face normal comes from the mesh, its dual gradient from the
@@ -202,13 +202,13 @@ Whether one normal can serve every output is open: a spike first.
 - `foot.rs`;
 - `hermite.rs` `bisect`;
 - `offset.rs` `Nearest`'s rings;
-- `stampino-param` `interpolate.rs` `eliminate`.
+- `stampo-param` `interpolate.rs` `eliminate`.
 
 Constants with no derivation stated:
 
 - `curve.rs`: `Search::DEFAULT` (16 samples, 200 steps, 1e-10); `refined`'s 1e-4, 60
   steps and 1e3·ε.
-- `stampino-brep`: `SAME_POINT` 1e-9, three times (`nurbs.rs` 18, `blade.rs` 47,
+- `stampo-brep`: `SAME_POINT` 1e-9, three times (`nurbs.rs` 18, `blade.rs` 47,
   `scroll.rs` 48); `CELL` 1e-6; `SAME_KNOT` 1e-12; `clear.rs`'s `MARGIN` 1e-7 and
   `BELOW` 1e-12.
 
@@ -221,8 +221,8 @@ from the unit is open: a spike first.
 
 **C1.**
 
-- **Done (R8a, 2026-11-25):** the vector helpers and √3 in `stampino::vector`, which
-  `stampino-brep` uses, and 8 hand-written sites of 3 components in 4 files through them,
+- **Done (R8a, 2026-11-25):** the vector helpers and √3 in `stampo::vector`, which
+  `stampo-brep` uses, and 8 hand-written sites of 3 components in 4 files through them,
   each the same arithmetic in the same order; the 15 files counted here were not found
   again by any search. A box's hull was gathered at the retrospective after R1. A voxel's
   place in space was left: `Settings` while evaluating and a grid's `meta` once read are
@@ -230,7 +230,7 @@ from the unit is open: a spike first.
 - **Done (R8b, 2026-11-26):** a grid's shared operations. `LEAF_VOXELS` is brodo's;
   `LEAF_EDGE` stays, brodo's `TileLevel::Lower.edge()` being no `const`, a test holding
   them equal, and two literals found by `git grep -nwE "512|8|7"` over
-  `crates/stampino/src/*.rs` go through it (`region_origin`'s 7, `tpms.rs`'s
+  `crates/stampo/src/*.rs` go through it (`region_origin`'s 7, `tpms.rs`'s
   `step_by(8)`). A leaf's fate: three of the four already called `layers::fate`, and
   `offset.rs`'s `prune` does now. Each tile set: the six of `git grep -nE
   "tile_numbers\(\)"`'s 15 lines that set every tile of a grid go through
@@ -250,10 +250,10 @@ from the unit is open: a spike first.
   less a box across its teeth is counted 60 faces and built with 78, so the second
   count stays, and a test of 1024 such copies holds it, which none did. The eighteen
   fixtures' digests are unchanged.
-- **Done (R8d, 2026-11-26):** `stampino-param`'s checks. Every number a node holds, and
+- **Done (R8d, 2026-11-26):** `stampo-param`'s checks. Every number a node holds, and
   every list of them, is checked finite by one `node::finite_number`, by name through
   `finite`, in a list through `finite_all`: `git grep -nE "is_finite\(\)"` over
-  `crates/stampino-param/src/` found 9 lines in `node.rs` and 19 in the crate at d2c1ff4,
+  `crates/stampo-param/src/` found 9 lines in `node.rs` and 19 in the crate at d2c1ff4,
   and leaves one checking a node; those of `expr.rs`, `interpolate.rs` and `law.rs`'s
   interpolation check other inputs. A Transform names its part not finite. `lipschitz ≥
   1` is checked by one `at_least_one_lipschitz` (`git grep -n "lipschitz < 1.0"`: 2, now
@@ -280,7 +280,7 @@ The unit decides what a user needs and records each removal in CHANGELOG.md.
   - `raster.rs` `rasterize` 54–61 evaluates each region's centre in turn;
   - `offset.rs` `grown` 156–174 visits each leaf's neighbours in turn;
   - `thickness.rs` `thin_walls` 40–54 reads every voxel and its 26 neighbours;
-  - `stampino-brep` `brep` 179–199 builds each instance's solid in turn.
+  - `stampo-brep` `brep` 179–199 builds each instance's solid in turn.
 
 ## Order proposed
 

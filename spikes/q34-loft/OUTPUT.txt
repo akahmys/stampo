@@ -43,11 +43,11 @@
    Compiling thiserror-impl v2.0.21
    Compiling serde_derive v1.0.229
    Compiling zerocopy-derive v0.8.63
-   Compiling stampino-param v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q34-loft.NecqLT/crates/stampino-param)
+   Compiling stampo-param v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q34-loft.NecqLT/crates/stampo-param)
    Compiling simba v0.10.2
    Compiling brodo v1.4.0
    Compiling nalgebra v0.35.0
-   Compiling stampino v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q34-loft.NecqLT/crates/stampino)
+   Compiling stampo v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q34-loft.NecqLT/crates/stampo)
    Compiling arris-math v0.9.1
    Compiling arris-geom v0.9.1
    Compiling arris-topo v0.9.1

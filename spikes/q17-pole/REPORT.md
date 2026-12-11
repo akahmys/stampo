@@ -1,6 +1,6 @@
 # Q17: may a curve profile meet the axis, and how are its poles evaluated and built?
 
-The spike of ROADMAP.md §3, Q17, run 2026-11-09 against stampino at d408052 and arris 0.9.1
+The spike of ROADMAP.md §3, Q17, run 2026-11-09 against stampo at d408052 and arris 0.9.1
 (MIT or Apache, ADR-0007), in the release profile. Its plan was approved by the human in
 the session: a profile meeting the axis is a closed curve, its control points' ρ at least
 zero, those on the axis one run of spans along it, as a polygon's may be; a sphere and a
@@ -76,14 +76,14 @@ The exact values, as the program prints them: the sphere's volume 523.5987755982
 314.159265; the bulb's volume 116.328687973 and area 115.271668. The B-rep's run took 3.54
 s.
 
-## What it means for stampino
+## What it means for stampo
 
 - `Node::check_operands` would take a turned curve whose control points' ρ is at least zero
   and whose points on the axis make one run of spans along it, as `revolution.rs`'s
   `off_axis` takes a polygon's.
 - The field (`Profiled`) would leave the spans on the axis out of the nearest point's
   search, keeping the whole curve for the sign.
-- `stampino-brep` would make a span's side on a pole a degenerate edge, as `kernel.rs`
+- `stampo-brep` would make a span's side on a pole a degenerate edge, as `kernel.rs`
   already allows for a cone's apex, and leave the spans on the axis unbuilt.
 - A sphere would then be `primitives::sphere`, the half circle and the axis, a curve; built
   as NURBS faces, the general way, not by `revolve`'s arcs.

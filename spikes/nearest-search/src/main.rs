@@ -1,13 +1,13 @@
 //! The spike of the nearest triangle's search (ADR-0024, M4's review; ADR-0032): how much
 //! faster can `Nearest::nearest` find the same nearest triangle, bit for bit?
 //!
-//! `nearest-search <case>` builds a solid with stampino, meshes it with `surface_nets`, and
+//! `nearest-search <case>` builds a solid with stampo, meshes it with `surface_nets`, and
 //! asks every variant below the same points, at the reach a shell asks them at: every leaf
 //! voxel inside the solid, as a shell's wall does, and points near its surface at sevenths
 //! of a voxel, as a crossing's bisection does. Each variant's time, triangles tested and
 //! results are set against V0's, the distance's bits and the foot's.
 //!
-//! - V0: `crates/stampino/src/offset.rs`'s search at 68338cb, copied as it stands: cubes of
+//! - V0: `crates/stampo/src/offset.rs`'s search at 68338cb, copied as it stands: cubes of
 //!   a leaf's side, ring k walked over all (2k+1)³ cubes, the inner ones skipped.
 //! - V1: the same cubes in the same order, only those on ring k walked.
 //! - V2: V1, a triangle skipped when the squared distance to its box is not below the best.
@@ -38,9 +38,9 @@ use std::collections::BTreeMap;
 use std::error::Error;
 use std::time::Instant;
 
-use stampino::{Mesh, Settings, Unit, evaluate, surface_nets};
-use stampino_param::primitives::cuboid;
-use stampino_param::{Cylinder, Graph, LinearPattern, Node};
+use stampo::{Mesh, Settings, Unit, evaluate, surface_nets};
+use stampo_param::primitives::cuboid;
+use stampo_param::{Cylinder, Graph, LinearPattern, Node};
 
 type BoxError = Box<dyn Error>;
 
@@ -410,7 +410,7 @@ impl Bvh {
 }
 
 /// A solid, its voxel and the reach a shell of it asks its points at (its wall and band).
-fn case(name: &str) -> Result<(Graph, stampino_param::NodeId, f64, f64), BoxError> {
+fn case(name: &str) -> Result<(Graph, stampo_param::NodeId, f64, f64), BoxError> {
     let mut g = Graph::new();
     Ok(match name {
         "box-1" => (g.clone(), cuboid(&mut g, [100.0, 100.0, 100.0])?, 1.0, 1.0 + 3.0),

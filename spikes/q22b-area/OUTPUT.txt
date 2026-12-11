@@ -44,10 +44,10 @@
    Compiling serde_derive v1.0.229
    Compiling zerocopy-derive v0.8.63
    Compiling simba v0.10.2
-   Compiling stampino-param v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q22b-area.4mYJgE/crates/stampino-param)
+   Compiling stampo-param v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q22b-area.4mYJgE/crates/stampo-param)
    Compiling brodo v1.4.0
    Compiling nalgebra v0.35.0
-   Compiling stampino v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q22b-area.4mYJgE/crates/stampino)
+   Compiling stampo v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q22b-area.4mYJgE/crates/stampo)
    Compiling arris-math v0.9.1
    Compiling arris-geom v0.9.1
    Compiling arris-topo v0.9.1
@@ -56,7 +56,7 @@
    Compiling arris-ops v0.9.1
    Compiling arris-io v0.9.1
    Compiling arris v0.9.1
-   Compiling stampino-brep v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q22b-area.4mYJgE/crates/stampino-brep)
+   Compiling stampo-brep v0.7.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q22b-area.4mYJgE/crates/stampo-brep)
    Compiling q22b-area v0.0.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q22b-area.4mYJgE/spikes/q22b-area)
     Finished `release` profile [optimized] target(s) in 24.65s
 ## arris_brep cross-check

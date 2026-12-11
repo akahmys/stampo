@@ -1,7 +1,7 @@
 # Q23: a thickening whose law varies
 
 The spike of the whole review's item on a thickening's law (ROADMAP.md §1), run 2026-11-22
-against stampino at the commit `OUTPUT.txt` names, its plan approved by the owner in the
+against stampo at the commit `OUTPUT.txt` names, its plan approved by the owner in the
 session. It reads no code from outside the repository.
 
 ## The question
@@ -21,14 +21,14 @@ the steep gradient is recorded as the field's speed, no defect, and the item clo
 
 ## How
 
-`q23-thickening-law <n>` builds `crates/stampino/tests/hermite.rs`'s blade, the lines
+`q23-thickening-law <n>` builds `crates/stampo/tests/hermite.rs`'s blade, the lines
 θ = k·m′ on the discs at z = 0 and 3 ruled and thickened with hermite.rs's Lipschitz constant, for k
 of 0.3 and 1 and four laws: constant 0.6, linear 0.2 to 1.2, linear 0.2 to 2.0, and bent
 0.3, 1.2, 0.4; and evaluates it with Hermite data at voxels of 0.5 and 0.25. The reference
 is the field's definition: the ruled surface sampled on a grid of 24 × 240 in (s, t), the
 best sample's neighbourhood sampled 9 × 9 and halved 30 times, the surface's points and the
-law's values taken from stampino (`surface::Ruled::point`, `law::value`), so that its
-nearest point owes nothing to stampino's search. It checks every n-th voxel of a box about
+law's values taken from stampo (`surface::Ruled::point`, `law::value`), so that its
+nearest point owes nothing to stampo's search. It checks every n-th voxel of a box about
 the blade at its centre, and every crossing: the reference's zero on its edge by bisection,
 and its normal against the reference's gradient by steps of 10⁻⁵, where steps of 10⁻⁵ and
 10⁻³ agree within 10⁻⁵ rad; a crossing whose gradient passes 2 is checked for a jump of t*

@@ -43,14 +43,14 @@ echo "## M3 written to a cache file and read back, each θ"
 (cd "$copy/spikes/q29-lattice-position" && Q29_SHIFT=0.6180339887498949 ./target/release/q29 roundtrip)
 (cd "$copy/spikes/q29-lattice-position" && Q29_SHIFT=0.1180339887498949 ./target/release/q29 roundtrip)
 
-echo "## stampino's tests, each θ, the fixtures as they are and back on the lattice"
+echo "## stampo's tests, each θ, the fixtures as they are and back on the lattice"
 for theta in 0 0.0009765625 0.6180339887498949 0.1180339887498949; do
   for lattice in off on; do
     echo "### tests θ $theta, fixtures $lattice the lattice"
     if [ "$lattice" = on ]; then
-      (cd "$copy" && Q29_SHIFT=$theta Q29_ON_LATTICE=1 cargo test --quiet --release -p stampino --no-fail-fast 2>&1 | grep -E "^test result|FAILED$|^test .* \.\.\. FAILED" || true)
+      (cd "$copy" && Q29_SHIFT=$theta Q29_ON_LATTICE=1 cargo test --quiet --release -p stampo --no-fail-fast 2>&1 | grep -E "^test result|FAILED$|^test .* \.\.\. FAILED" || true)
     else
-      (cd "$copy" && Q29_SHIFT=$theta cargo test --quiet --release -p stampino --no-fail-fast 2>&1 | grep -E "^test result|FAILED$|^test .* \.\.\. FAILED" || true)
+      (cd "$copy" && Q29_SHIFT=$theta cargo test --quiet --release -p stampo --no-fail-fast 2>&1 | grep -E "^test result|FAILED$|^test .* \.\.\. FAILED" || true)
     fi
   done
 done
@@ -58,7 +58,7 @@ done
 echo "## HEAD's lattice (θ 0), the two tests' fixtures moved by −θ·h along each axis alike, then by unlike moves"
 for move in -0.000244140625 -0.15450849718747373 -0.029508497187473725 -0.000244140625,-0.0911,-0.0377 -0.15450849718747373,-0.0295084971874737,-0.0712 -0.0295084971874737,-0.1132,-0.0477; do
   echo "### θ 0, fixtures moved by ($move)"
-  (cd "$copy" && Q29_SHIFT=0 Q29_TEST_SHIFT=$move cargo test --quiet --release -p stampino --test hermite_blend --test hermite_shell 2>&1 | grep -E "^test result|panicked|rad off|against|inner crossing" || true)
+  (cd "$copy" && Q29_SHIFT=0 Q29_TEST_SHIFT=$move cargo test --quiet --release -p stampo --test hermite_blend --test hermite_shell 2>&1 | grep -E "^test result|panicked|rad off|against|inner crossing" || true)
 done
 
 echo "## M1's impeller's Hermite data at 1, release: HEAD, then each θ, three rounds"

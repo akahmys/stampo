@@ -3,7 +3,7 @@
 //! every region as the field has it?
 //!
 //! `lipschitz thickenings` evaluates thickenings of the surface between the line θ = k·m′ on
-//! the maps of the discs ρ 1.5 to 6 at z = 0 and z = 3, as `crates/stampino/tests/
+//! the maps of the discs ρ 1.5 to 6 at z = 0 and z = 3, as `crates/stampo/tests/
 //! thickening.rs` builds them, for each k, law, voxel and band, at L = 1 and L = 10. It
 //! compares the two grids at every voxel of a box holding the shape, and the L = 10 grid with
 //! the field worked out here in closed form: the spiral ρ = 1.5·e^m, θ = k·m, m in [0, ln 4],
@@ -21,8 +21,8 @@
 use std::error::Error;
 use std::f64::consts::PI;
 
-use stampino::{Settings, Unit, evaluate};
-use stampino_param::{
+use stampo::{Settings, Unit, evaluate};
+use stampo_param::{
     CircularPattern, Curve, Graph, Law, MeridionalMap, Node, NodeId, OnMap, Profile, Revolution,
     Ruled, Scroll, Thickening, Union, Value,
 };
@@ -129,8 +129,8 @@ fn settings(h: f64, band: u32) -> Result<Settings, BoxError> {
 /// The two grids compared at every voxel of the box: how many voxels, how many differ by
 /// more than 2·10⁻⁶, and the most they differ by.
 fn compare(
-    a: &stampino::brodo::grid::Grid<f32>,
-    b: &stampino::brodo::grid::Grid<f32>,
+    a: &stampo::brodo::grid::Grid<f32>,
+    b: &stampo::brodo::grid::Grid<f32>,
     boxed: [(i32, i32); 3],
 ) -> Result<(u64, u64, f32), BoxError> {
     let (mut n, mut differ, mut most) = (0, 0, 0.0_f32);
@@ -373,7 +373,7 @@ fn place(p: [f64; 3], k: f64) -> (f64, f64, f64, bool) {
     (m / LENGTH, s, k / speed * s, m <= 1e-9 || m >= LENGTH - 1e-9)
 }
 
-type Grid = stampino::brodo::grid::Grid<f32>;
+type Grid = stampo::brodo::grid::Grid<f32>;
 
 /// The origins of the regions of the box.
 fn origins(boxed: [(i32, i32); 3]) -> Vec<[i32; 3]> {
@@ -626,7 +626,7 @@ fn scroll_need() -> Result<(), BoxError> {
             let bw = f64::from(band) * h;
             let reach = 30.0 + bw + 8.0 * h;
             let boxed = [range(-reach, reach, h), range(-reach, reach, h), range(-10.0 - bw - 8.0 * h, 10.0 + bw + 8.0 * h, h)];
-            let clamp = |g: &stampino::brodo::grid::Grid<f32>| -> Result<Vec<f64>, BoxError> {
+            let clamp = |g: &stampo::brodo::grid::Grid<f32>| -> Result<Vec<f64>, BoxError> {
                 let mut out = Vec::new();
                 for z in boxed[2].0..boxed[2].1 {
                     for y in boxed[1].0..boxed[1].1 {

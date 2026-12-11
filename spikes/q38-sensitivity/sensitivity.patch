@@ -1,6 +1,6 @@
-diff -ruN out/q38-base/crates/stampino/src/error.rs out/q38-proto/crates/stampino/src/error.rs
---- out/q38-base/crates/stampino/src/error.rs	2026-12-05 10:27:54
-+++ out/q38-proto/crates/stampino/src/error.rs	2026-12-05 14:45:17
+diff -ruN out/q38-base/crates/stampo/src/error.rs out/q38-proto/crates/stampo/src/error.rs
+--- out/q38-base/crates/stampo/src/error.rs	2026-12-05 10:27:54
++++ out/q38-proto/crates/stampo/src/error.rs	2026-12-05 14:45:17
 @@ -11,6 +11,12 @@
  /// A failure to evaluate a shape graph.
  #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -14,11 +14,11 @@ diff -ruN out/q38-base/crates/stampino/src/error.rs out/q38-proto/crates/stampin
      /// A setting is not what evaluation requires.
      #[error("setting `{setting}` must be {requirement}")]
      InvalidSetting {
-diff -ruN out/q38-base/crates/stampino/src/field.rs out/q38-proto/crates/stampino/src/field.rs
---- out/q38-base/crates/stampino/src/field.rs	2026-12-05 10:27:54
-+++ out/q38-proto/crates/stampino/src/field.rs	2026-12-05 14:45:14
+diff -ruN out/q38-base/crates/stampo/src/field.rs out/q38-proto/crates/stampo/src/field.rs
+--- out/q38-base/crates/stampo/src/field.rs	2026-12-05 10:27:54
++++ out/q38-proto/crates/stampo/src/field.rs	2026-12-05 14:45:14
 @@ -7,7 +7,7 @@
- use stampino_param::{Curve, Graph, Law, Node, NodeId, Profile, Shape, Thickening};
+ use stampo_param::{Curve, Graph, Law, Node, NodeId, Profile, Shape, Thickening};
  
  use crate::error::EvalError;
 -use crate::scalar::{Dual, Probe};
@@ -178,9 +178,9 @@ diff -ruN out/q38-base/crates/stampino/src/field.rs out/q38-proto/crates/stampin
          },
      })
  }
-diff -ruN out/q38-base/crates/stampino/src/grid/csg.rs out/q38-proto/crates/stampino/src/grid/csg.rs
---- out/q38-base/crates/stampino/src/grid/csg.rs	2026-12-05 10:27:54
-+++ out/q38-proto/crates/stampino/src/grid/csg.rs	2026-12-05 14:46:57
+diff -ruN out/q38-base/crates/stampo/src/grid/csg.rs out/q38-proto/crates/stampo/src/grid/csg.rs
+--- out/q38-base/crates/stampo/src/grid/csg.rs	2026-12-05 10:27:54
++++ out/q38-proto/crates/stampo/src/grid/csg.rs	2026-12-05 14:46:57
 @@ -152,6 +152,33 @@
      T::from_f64(c1 * scale) * a + T::from_f64(c2 * scale) * b - T::from_f64(c1 * c2 * scale)
  }
@@ -215,9 +215,9 @@ diff -ruN out/q38-base/crates/stampino/src/grid/csg.rs out/q38-proto/crates/stam
  /// The round union of distances `a` and `b` by radius `r`: the smaller where either is at
  /// least `r`, else `r` less the distance from (a, b) to (r, r), whose zero set between two
  /// planes is the circle of radius `r` tangent to both (ADR-0035).
-diff -ruN out/q38-base/crates/stampino/src/grid/scalar.rs out/q38-proto/crates/stampino/src/grid/scalar.rs
---- out/q38-base/crates/stampino/src/grid/scalar.rs	2026-12-05 10:27:54
-+++ out/q38-proto/crates/stampino/src/grid/scalar.rs	2026-12-05 14:44:29
+diff -ruN out/q38-base/crates/stampo/src/grid/scalar.rs out/q38-proto/crates/stampo/src/grid/scalar.rs
+--- out/q38-base/crates/stampo/src/grid/scalar.rs	2026-12-05 10:27:54
++++ out/q38-proto/crates/stampo/src/grid/scalar.rs	2026-12-05 14:44:29
 @@ -33,6 +33,103 @@
      /// The square root.
      #[must_use]
@@ -322,9 +322,9 @@ diff -ruN out/q38-base/crates/stampino/src/grid/scalar.rs out/q38-proto/crates/s
  }
  
  impl Scalar for f64 {
-diff -ruN out/q38-base/crates/stampino/src/instance.rs out/q38-proto/crates/stampino/src/instance.rs
---- out/q38-base/crates/stampino/src/instance.rs	2026-12-05 10:27:54
-+++ out/q38-proto/crates/stampino/src/instance.rs	2026-12-05 14:46:33
+diff -ruN out/q38-base/crates/stampo/src/instance.rs out/q38-proto/crates/stampo/src/instance.rs
+--- out/q38-base/crates/stampo/src/instance.rs	2026-12-05 10:27:54
++++ out/q38-proto/crates/stampo/src/instance.rs	2026-12-05 14:46:33
 @@ -53,9 +53,18 @@
  #[derive(Clone, Debug)]
  pub struct Placements {
@@ -403,9 +403,9 @@ diff -ruN out/q38-base/crates/stampino/src/instance.rs out/q38-proto/crates/stam
              rows.into_iter().map(|row| (pattern.operand(), Place { angle: 0, row })).collect()
          }
          Role::Placed(Placed::Transform(t)) => {
-diff -ruN out/q38-base/crates/stampino/src/lib.rs out/q38-proto/crates/stampino/src/lib.rs
---- out/q38-base/crates/stampino/src/lib.rs	2026-12-05 10:27:54
-+++ out/q38-proto/crates/stampino/src/lib.rs	2026-12-05 14:47:42
+diff -ruN out/q38-base/crates/stampo/src/lib.rs out/q38-proto/crates/stampo/src/lib.rs
+--- out/q38-base/crates/stampo/src/lib.rs	2026-12-05 10:27:54
++++ out/q38-proto/crates/stampo/src/lib.rs	2026-12-05 14:47:42
 @@ -158,6 +158,43 @@
      Ok(Sdf { grid, meta, hermite })
  }
@@ -481,9 +481,9 @@ diff -ruN out/q38-base/crates/stampino/src/lib.rs out/q38-proto/crates/stampino/
      })
  }
  
-diff -ruN out/q38-base/crates/stampino/src/point.rs out/q38-proto/crates/stampino/src/point.rs
---- out/q38-base/crates/stampino/src/point.rs	2026-12-05 10:27:54
-+++ out/q38-proto/crates/stampino/src/point.rs	2026-12-05 14:47:53
+diff -ruN out/q38-base/crates/stampo/src/point.rs out/q38-proto/crates/stampo/src/point.rs
+--- out/q38-base/crates/stampo/src/point.rs	2026-12-05 10:27:54
++++ out/q38-proto/crates/stampo/src/point.rs	2026-12-05 14:47:53
 @@ -25,7 +25,7 @@
  use crate::grid::offset::Shifted;
  use crate::grid::shell::Hollow;
@@ -627,9 +627,9 @@ diff -ruN out/q38-base/crates/stampino/src/point.rs out/q38-proto/crates/stampin
      }
  }
  
-diff -ruN out/q38-base/crates/stampino/src/transform.rs out/q38-proto/crates/stampino/src/transform.rs
---- out/q38-base/crates/stampino/src/transform.rs	2026-12-05 10:27:54
-+++ out/q38-proto/crates/stampino/src/transform.rs	2026-12-05 14:46:11
+diff -ruN out/q38-base/crates/stampo/src/transform.rs out/q38-proto/crates/stampo/src/transform.rs
+--- out/q38-base/crates/stampo/src/transform.rs	2026-12-05 10:27:54
++++ out/q38-proto/crates/stampo/src/transform.rs	2026-12-05 14:46:11
 @@ -103,8 +103,79 @@
      q: [[f64; 3]; 3],
      t: [f64; 3],
@@ -663,10 +663,10 @@ diff -ruN out/q38-base/crates/stampino/src/transform.rs out/q38-proto/crates/sta
 +) -> Result<([[f64; 3]; 3], [f64; 3], f64), EvalError> {
 +    use crate::Scalar;
 +    use crate::scalar::Sens;
-+    let n = |v: stampino_param::Value| -> Result<Sens, EvalError> {
++    let n = |v: stampo_param::Value| -> Result<Sens, EvalError> {
 +        Ok(Sens { v: graph.number(v)?, d: graph.tangent(v)? })
 +    };
-+    let three = |[x, y, z]: [stampino_param::Value; 3]| -> Result<[Sens; 3], EvalError> {
++    let three = |[x, y, z]: [stampo_param::Value; 3]| -> Result<[Sens; 3], EvalError> {
 +        Ok([n(x)?, n(y)?, n(z)?])
 +    };
 +    let one = Sens::from_f64(1.0);
@@ -816,9 +816,9 @@ diff -ruN out/q38-base/crates/stampino/src/transform.rs out/q38-proto/crates/sta
      }
  
      /// `p` mapped back: where the solid placed has the point the unplaced one has at `p`.
-diff -ruN out/q38-base/crates/stampino-param/src/expr.rs out/q38-proto/crates/stampino-param/src/expr.rs
---- out/q38-base/crates/stampino-param/src/expr.rs	2026-12-05 10:27:54
-+++ out/q38-proto/crates/stampino-param/src/expr.rs	2026-12-05 14:45:34
+diff -ruN out/q38-base/crates/stampo-param/src/expr.rs out/q38-proto/crates/stampo-param/src/expr.rs
+--- out/q38-base/crates/stampo-param/src/expr.rs	2026-12-05 10:27:54
++++ out/q38-proto/crates/stampo-param/src/expr.rs	2026-12-05 14:45:34
 @@ -136,6 +136,59 @@
          Self::ALL.into_iter().find(|f| f.name() == name)
      }
@@ -941,9 +941,9 @@ diff -ruN out/q38-base/crates/stampino-param/src/expr.rs out/q38-proto/crates/st
      }
  
      /// Its value, each name's value given by `value`.
-diff -ruN out/q38-base/crates/stampino-param/src/graph.rs out/q38-proto/crates/stampino-param/src/graph.rs
---- out/q38-base/crates/stampino-param/src/graph.rs	2026-12-05 10:27:54
-+++ out/q38-proto/crates/stampino-param/src/graph.rs	2026-12-05 14:43:38
+diff -ruN out/q38-base/crates/stampo-param/src/graph.rs out/q38-proto/crates/stampo-param/src/graph.rs
+--- out/q38-base/crates/stampo-param/src/graph.rs	2026-12-05 10:27:54
++++ out/q38-proto/crates/stampo-param/src/graph.rs	2026-12-05 14:43:38
 @@ -40,13 +40,66 @@
      values: Vec<Option<f64>>,
      /// Each node's shells along its deepest path, itself counted.

@@ -5,10 +5,10 @@ use std::fs;
 use std::path::Path;
 use std::time::Instant;
 
-use stampino::{
+use stampo::{
     Mesh, Settings, Unit, dc_mesh_clamped, dc_mesh_relaxed, evaluate, surface_nets, write_stl,
 };
-use stampino_param::{
+use stampo_param::{
     Cylinder, Extrusion, Graph, Node, NodeId, Shell, Tpms, TpmsKind, Transform, read,
 };
 
@@ -512,7 +512,7 @@ fn verify_checker() -> Result<(), BoxError> {
 }
 
 fn load_golden(repo_root: &Path, file: &str) -> Result<(Graph, NodeId), BoxError> {
-    let path = repo_root.join("crates/stampino/tests/golden").join(file);
+    let path = repo_root.join("crates/stampo/tests/golden").join(file);
     let data = fs::read(&path)?;
     let (graph, root) = read(&data)?;
     Ok((graph, root))

@@ -4,8 +4,8 @@ use std::f64::consts::TAU;
 
 use brodo::accessor::ValueAccessor;
 use brodo::tree::Axis;
-use stampino::{Settings, Unit, evaluate};
-use stampino_param::{
+use stampo::{Settings, Unit, evaluate};
+use stampo_param::{
     Blend, BlendOperation, CircularPattern, Extrusion, Graph, Node, NodeId, Offset, Shell, Tpms,
     TpmsKind, Union,
 };

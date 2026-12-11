@@ -29,7 +29,7 @@ grep -c '^+[^+]' "$repo/spikes/q38-sensitivity/sensitivity.patch"
 grep -c '^-[^-]' "$repo/spikes/q38-sensitivity/sensitivity.patch"
 
 echo "## The patched crates' unit tests"
-cargo test --quiet --manifest-path "$copy/Cargo.toml" -p stampino -p stampino-param --lib --offline
+cargo test --quiet --manifest-path "$copy/Cargo.toml" -p stampo -p stampo-param --lib --offline
 
 cargo build --quiet --manifest-path "$copy/spikes/q38-sensitivity/Cargo.toml" --offline
 bin="$copy/spikes/q38-sensitivity/target/debug/q38-sensitivity"

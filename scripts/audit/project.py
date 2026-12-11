@@ -7,14 +7,14 @@ Changing this file is changing a rule (AGENTS.md, "Changing the rules").
 # The project's name. It names the local list of forbidden sources (AGENTS.md S2):
 # `$<NAME>_FORBIDDEN_SOURCES`, upper-cased with `-` as `_`, or
 # `~/.config/<NAME>/forbidden-sources`.
-NAME = "stampino"
+NAME = "stampo"
 
-# CODING.md Rule 11. A crate may depend only on crates earlier in this list. `stampino-brep`
-# evaluates the shapes it builds with `stampino` (ADR-0030).
+# CODING.md Rule 11. A crate may depend only on crates earlier in this list. `stampo-brep`
+# evaluates the shapes it builds with `stampo` (ADR-0030).
 LAYERS = [
-    "stampino-param",
-    "stampino",
-    "stampino-brep",
+    "stampo-param",
+    "stampo",
+    "stampo-brep",
 ]
 
 # Tooling may depend on anything, and nothing may depend on it (Rule 11).
@@ -25,16 +25,16 @@ TOOLS = ["xtask"]
 APPLICATIONS = []
 
 # Crates that read untrusted input, where indexing and slicing are banned (Rule 3).
-# `stampino-param` reads serialized graphs (`stampino_param::read`), fuzzed by `read_graph`;
-# `stampino-brep` reads what DRAWEXE gives back for a STEP file (`stampino_brep::take`),
+# `stampo-param` reads serialized graphs (`stampo_param::read`), fuzzed by `read_graph`;
+# `stampo-brep` reads what DRAWEXE gives back for a STEP file (`stampo_brep::take`),
 # fuzzed by `read_output` (ADR-0018).
-UNTRUSTED_INPUT = ["stampino-param", "stampino-brep"]
+UNTRUSTED_INPUT = ["stampo-param", "stampo-brep"]
 
 # CODING.md Rule 23: by crate, a module whose production code names nothing of the crate
 # outside it and, of the crates the crate's manifest names, these alone, so that it can
-# move to another crate as it is. `stampino`'s grid operations are to move to brodo
+# move to another crate as it is. `stampo`'s grid operations are to move to brodo
 # (ADR-0053).
-SEALED = {"stampino": ("grid", ["brodo", "thiserror"])}
+SEALED = {"stampo": ("grid", ["brodo", "thiserror"])}
 
 # The targets the project is built for (Rule 12). Adding one is a claim that it is.
 TARGETS = ["aarch64-apple-darwin", "x86_64-unknown-linux-gnu"]
@@ -85,18 +85,18 @@ REPORTS_BEFORE_RUN = [
 # `OPENCASCADE_VERSION_TESTS`, too long for the push stage's CPU limit, at the version
 # stage alone (ADR-0040, the retrospective of 2026-11-21).
 OPENCASCADE_TESTS = [
-    ("stampino-brep", "acceptance_m4b"),
-    ("stampino-brep", "names"),
-    ("stampino-brep", "occt"),
-    ("stampino-brep", "read"),
+    ("stampo-brep", "acceptance_m4b"),
+    ("stampo-brep", "names"),
+    ("stampo-brep", "occt"),
+    ("stampo-brep", "read"),
 ]
 OPENCASCADE_VERSION_TESTS = [
-    ("stampino-brep", "acceptance"),
-    ("stampino-brep", "acceptance_m2_parts"),
+    ("stampo-brep", "acceptance"),
+    ("stampo-brep", "acceptance_m2_parts"),
 ]
 
 # The versions the audit's tools run, checked by `tools.py` (ADR-0003): cargo-fuzz at the
-# version stage alone. stampino has no CI to install them; the owner installs these.
+# version stage alone. stampo has no CI to install them; the owner installs these.
 TOOL_VERSIONS = {
     "cargo-deny": "0.20.2",
     "betterleaks": "1.10.0",

@@ -1,7 +1,7 @@
 # Q2, reading: does truck read STEP that another program wrote?
 
 The spike of ROADMAP.md M2 on reading (ADR-0018), in a time box of its own from 2026-10-27,
-against stampino at 4b3393c and truck's released crates, as the writing spike pins them:
+against stampo at 4b3393c and truck's released crates, as the writing spike pins them:
 truck-stepio 0.3.0 with its default features (`in`, `derive`), truck-topology 0.6.0,
 truck-meshalgo 0.4.0 without `vtk`, ruststep 0.4.0, all Apache-2.0, published 2024-09-20.
 **Measured**: the plan's steps, below.

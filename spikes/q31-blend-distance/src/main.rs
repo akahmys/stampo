@@ -14,9 +14,9 @@
 use std::error::Error;
 
 use brodo::grid::Grid;
-use stampino::{Settings, Unit, evaluate, redistance};
-use stampino_param::primitives::cuboid;
-use stampino_param::{
+use stampo::{Settings, Unit, evaluate, redistance};
+use stampo_param::primitives::cuboid;
+use stampo_param::{
     Blend, BlendOperation, Curve, Cylinder, Extrusion, Graph, Law, MeridionalMap, Node, NodeId,
     Offset, OnMap, Profile, Ruled, Shell, Thickening, Transform, Union, graph_hash, read,
 };
@@ -593,7 +593,7 @@ fn run_group4() -> Result<(), BoxError> {
 
     println!("\n## Group 4b: m4_housing.json (h=0.5, band=3)");
     let path = format!(
-        "{}/../../crates/stampino/tests/golden/m4_housing.json",
+        "{}/../../crates/stampo/tests/golden/m4_housing.json",
         env!("CARGO_MANIFEST_DIR")
     );
     let (g_file, root_file) = read(&std::fs::read(&path)?)?;
@@ -659,7 +659,7 @@ fn time_cmd(case: &str, mode_str: &str) -> Result<(), BoxError> {
             } else {
                 ("m3_bracket.json", 0.5)
             };
-            let path = format!("{}/../../crates/stampino/tests/golden/{file}", env!("CARGO_MANIFEST_DIR"));
+            let path = format!("{}/../../crates/stampo/tests/golden/{file}", env!("CARGO_MANIFEST_DIR"));
             let (g, root) = read(&std::fs::read(&path)?)?;
             let base = Settings::new(h, Settings::DEFAULT_BAND)?;
             match mode_str {

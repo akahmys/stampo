@@ -13,8 +13,8 @@ use arris::topo::builder::{
 };
 use arris::topo::entity::{BodyKind, EdgeGeometry};
 use arris::topo::{Model, Orientation};
-use stampino::curve::{Search, Side, nearest_3d, point_3d, tangent_3d};
-use stampino_param::{Curve3d, Interpolation};
+use stampo::curve::{Search, Side, nearest_3d, point_3d, tangent_3d};
+use stampo_param::{Curve3d, Interpolation};
 
 type Vec3f = [f64; 3];
 

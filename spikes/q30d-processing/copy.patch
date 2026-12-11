@@ -1,7 +1,7 @@
-diff --git a/crates/stampino/src/lib.rs b/crates/stampino/src/lib.rs
+diff --git a/crates/stampo/src/lib.rs b/crates/stampo/src/lib.rs
 index 9b682fd..56f0c81 100644
---- a/crates/stampino/src/lib.rs
-+++ b/crates/stampino/src/lib.rs
+--- a/crates/stampo/src/lib.rs
++++ b/crates/stampo/src/lib.rs
 @@ -39,6 +39,7 @@ pub mod mesh;
  pub mod named;
  pub mod offset;
@@ -10,10 +10,10 @@ index 9b682fd..56f0c81 100644
  mod point;
  mod raster;
  mod reach;
-diff --git a/crates/stampino/src/point.rs b/crates/stampino/src/point.rs
+diff --git a/crates/stampo/src/point.rs b/crates/stampo/src/point.rs
 index c840549..9492559 100644
---- a/crates/stampino/src/point.rs
-+++ b/crates/stampino/src/point.rs
+--- a/crates/stampo/src/point.rs
++++ b/crates/stampo/src/point.rs
 @@ -244,6 +244,16 @@ impl<'g> Pointwise<'g> {
          Ok(self.join(walk, q, &Closures { shape, blend: csg::blended, wall })?.0)
      }
@@ -31,11 +31,11 @@ index c840549..9492559 100644
      /// The value and gradient of the step at `place` alone at `p`: a shell's solid's, where
      /// its inner surface's normal is found (ADR-0036).
      pub(crate) fn step_dual(
-diff --git a/crates/stampino/src/q30c.rs b/crates/stampino/src/q30c.rs
+diff --git a/crates/stampo/src/q30c.rs b/crates/stampo/src/q30c.rs
 new file mode 100644
 index 0000000..de0b72b
 --- /dev/null
-+++ b/crates/stampino/src/q30c.rs
++++ b/crates/stampo/src/q30c.rs
 @@ -0,0 +1,143 @@
 +//! Q30c's spike: at a point, whether φ is shown to be its distance to the boundary, and by
 +//! which stage. φ, joined by min and max from terms each a distance (Lipschitz constant 1,
@@ -138,8 +138,8 @@ index 0000000..de0b72b
 +///
 +/// Those of evaluating the graph and meshing it.
 +pub fn mesh_distances(
-+    graph: &stampino_param::Graph,
-+    root: stampino_param::NodeId,
++    graph: &stampo_param::Graph,
++    root: stampo_param::NodeId,
 +    settings: &crate::Settings,
 +    points: &[[f64; 3]],
 +    cap: f64,
@@ -158,8 +158,8 @@ index 0000000..de0b72b
 +///
 +/// Those of evaluating the graph and its field.
 +pub fn stages(
-+    graph: &stampino_param::Graph,
-+    root: stampino_param::NodeId,
++    graph: &stampo_param::Graph,
++    root: stampo_param::NodeId,
 +    settings: &crate::Settings,
 +    within: f64,
 +) -> Result<Vec<([f64; 3], f64, Stage)>, EvalError> {

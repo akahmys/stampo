@@ -1,6 +1,6 @@
 # Q30 from the consumers' side
 
-Q30d (ROADMAP.md §3, Q30), run 2026-11-29 against stampino at the commit `OUTPUT.txt` names,
+Q30d (ROADMAP.md §3, Q30), run 2026-11-29 against stampo at the commit `OUTPUT.txt` names,
 its plan approved by the owner in the session. It reads no code from outside the repository.
 Every figure below is in `OUTPUT.txt`, one run of:
 

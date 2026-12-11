@@ -1,6 +1,6 @@
 # M1's mass properties: a reference apart from its SDF
 
-Q22c (ROADMAP.md §3, Q22), run 2026-11-29 against stampino at the commit `OUTPUT.txt` names,
+Q22c (ROADMAP.md §3, Q22), run 2026-11-29 against stampo at the commit `OUTPUT.txt` names,
 its plan approved by the owner in the session with three changes: the blade's overlap taken
 with the hub, not a box; the premises of the area's sum measured; the reference's error
 bounded per quantity. It reads no code from outside the repository and needs no patch. Every
@@ -18,7 +18,7 @@ alone. Is it, against a reference worked out apart from the code that measures i
 ## The reference and the rule, set before measuring
 
 **The reference** is arris's `mass_properties`, integrated over the faces of the B-rep
-`stampino-brep` builds of M1, a hub and seven blades in a union, taken two ways:
+`stampo-brep` builds of M1, a hub and seven blades in a union, taken two ways:
 
 - **(a) fused**, by `Brep::fused`;
 - **(b) by parts**: M1 = hub + Σₖ (bladeₖ − hub), each blade less the hub by arris's `cut`,
@@ -32,7 +32,7 @@ tessellation, at two chords. The hub, exact faces, is checked against Pappus's t
 
 **The reference's own error**: each blade's faces are fitted (ADR-0030), off the blade's own
 definition by d, the largest |φ| at its tessellation's points, φ the thickening's distance to
-its ruled surface less half the law's thickness at the nearest point's t, by stampino's
+its ruled surface less half the law's thickness at the nearest point's t, by stampo's
 `Ruled::nearest` and `law::value`. A boundary within d of the true one moves the volume by at
 most d·A per blade, the first moment by d·A·r, the second by d·A·r², A a blade's area and r
 the farthest point from the origin; carried through to the centroid and the inertia about it

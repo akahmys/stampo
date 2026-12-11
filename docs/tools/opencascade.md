@@ -12,11 +12,11 @@ The version run is 7.9.3, Homebrew's bottle for arm64 macOS 27, installed on 202
 
 - `DRAWEXE -b -f <script>` runs a Tcl script in batch. The script gets no `argv`: a
   value it needs, a file's path, is written into the script, as a first line
-  `set file {<path>}` (7.9.3, 2026-10-27, `crates/stampino-brep/tests/occt.rs`).
+  `set file {<path>}` (7.9.3, 2026-10-27, `crates/stampo-brep/tests/occt.rs`).
 - `pload ALL` loads every command set, the STEP and XDE commands among them (7.9.3,
   2026-10-27, both Q2 spikes). `pload MODELING OCAF XDE DATAEXCHANGE` is enough for
   reading STEP with its names, triangulating and writing STL; without `OCAF`, `XDumpDF` is
-  not there (7.9.3, 2026-10-30, `crates/stampino-brep/src/read.rs`'s review).
+  not there (7.9.3, 2026-10-30, `crates/stampo-brep/src/read.rs`'s review).
 - `dlog reset`, `dlog on`, a command, `dlog get` gives as a value what the command
   printed; `trinfo` prints and returns nothing (7.9.3, 2026-10-30, the same review).
 - A DRAW shape is a variable of the top level. Inside a `proc` a shape is not seen unless
@@ -41,13 +41,13 @@ The version run is 7.9.3, Homebrew's bottle for arm64 macOS 27, installed on 202
   or a changed volume (7.9.3, 2026-10-27, the writing spike's report, step 3).
 - Faces' names reach a document only with `param read.stepcaf.subshapes.name 1` set
   before `ReadStep D <file>`; `XDumpDF D` then prints them (7.9.3, 2026-10-27,
-  `crates/stampino-brep/tests/occt.rs`). A name holding spaces, `#`, `/` and `−`, the last
+  `crates/stampo-brep/tests/occt.rs`). A name holding spaces, `#`, `/` and `−`, the last
   written as an `\X4\` run, is printed whole, the `−` as UTF-8 (7.9.3, 2026-11-20, the same
   test).
 
 - A file it cannot read is reported on standard output, "Could not read file … ,
   abandon", and DRAWEXE still exits with 0: a script's success is read from a line it
-  prints last (7.9.3, 2026-10-30, `crates/stampino-brep/src/read.rs`'s plan).
+  prints last (7.9.3, 2026-10-30, `crates/stampo-brep/src/read.rs`'s plan).
 - With `param read.stepcaf.subshapes.name 1`, `ReadStep` gives each named face a label
   under the shape's, `0:1:1:<k>:<j>`, listed by `XDumpDF`; `XGetShape g D <label>` gives
   the face, the same shape as the one `explode` gives (`compare`), and `GetName D <label>`
@@ -66,7 +66,7 @@ The version run is 7.9.3, Homebrew's bottle for arm64 macOS 27, installed on 202
 - Its cost grows as the deflection shrinks against the shape: a cylinder 6.8 mm across
   its box took 0.95 s and 0.36 GB at 10⁻⁵, 25 s and 8.1 GB at 10⁻⁶, and held 17.6 GB when
   stopped at 100 s at 10⁻⁷; M1's outer scroll, 3 s and 0.12 GB at 1.3 × 10⁻³, and 20.6 GB
-  at 100 s at 10⁻⁶ (7.9.3, 2026-10-30, `crates/stampino-brep/src/read.rs`'s review).
+  at 100 s at 10⁻⁶ (7.9.3, 2026-10-30, `crates/stampo-brep/src/read.rs`'s review).
 - `bounding <shape>` returns its box as six numbers, xmin ymin zmin xmax ymax zmax, a
   little larger than the shape (10⁻⁷ on each side for the cylinder); `trinfo <shape>`
   prints "<n> triangles." among its counts (7.9.3, 2026-10-30, the same review).
@@ -74,11 +74,11 @@ The version run is 7.9.3, Homebrew's bottle for arm64 macOS 27, installed on 202
 ## Checking a shape
 
 - There is no `bcopy`: a script calling it stops with "invalid command name" (7.9.3,
-  2026-11-02, `crates/stampino-brep/tests/acceptance.rs`).
+  2026-11-02, `crates/stampo-brep/tests/acceptance.rs`).
 - `bfuse <result> <a> <b>` fuses two shapes; more are fused one at a time onto the result,
   `bfuse u u <c>`. M1's impeller's 8 solids, read apart from STEP, were fused into one valid
   solid of volume 20 448.5, as arris's fusion of them, in 64 s and 0.52 GB (7.9.3,
-  2026-11-02, the fusion's plan; `crates/stampino-brep/tests/acceptance.rs`).
+  2026-11-02, the fusion's plan; `crates/stampo-brep/tests/acceptance.rs`).
 - `explode <shape> So` names a shape's solids `<shape>_1`, `<shape>_2`, …; three blades
   written apart as three `MANIFOLD_SOLID_BREP`s are read as three solids (7.9.3,
   2026-11-02, the fusion's plan).
@@ -92,7 +92,7 @@ The version run is 7.9.3, Homebrew's bottle for arm64 macOS 27, installed on 202
   nothing at all, not as zero wires (7.9.3, 2026-10-27,
   `spikes/q2-truck-write/check.tcl`).
 - `vprops <shape> <tolerance>` prints the volume on a line `Mass : <value>` (7.9.3,
-  2026-10-27, `crates/stampino-brep/tests/occt.rs`).
+  2026-10-27, `crates/stampo-brep/tests/occt.rs`).
 - A solid whose faces all point in is read as valid by `checkshape`, and `vprops` prints
   its volume positive: neither shows it turned inside out (7.9.3, 2026-10-28, a cylinder
   swept down by truck, in W4's probe; ADR-0030).
@@ -108,7 +108,7 @@ The version run is 7.9.3, Homebrew's bottle for arm64 macOS 27, installed on 202
   edges, M1's outer scroll as truck writes it, is read as valid, with no free edge and no
   face reported turned over, its volume the exact one to its print's six figures, 86761.4
   against 86761.45 (7.9.3, 2026-10-29,
-  `crates/stampino-brep/tests/occt.rs`).
+  `crates/stampo-brep/tests/occt.rs`).
 
 ## Fillets and offsets
 

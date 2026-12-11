@@ -1,6 +1,6 @@
 # QEF Dual Contouring: closedness, manifoldness, self-intersection and sharp edges
 
-Q16 (ROADMAP.md §3, M7), run 2026-11-30 against stampino at commit `12ef35a`, its plan
+Q16 (ROADMAP.md §3, M7), run 2026-11-30 against stampo at commit `12ef35a`, its plan
 approved by the owner in the session. It reads no code from outside the repository. Every
 figure below is in `OUTPUT.txt`, one run of:
 
@@ -10,14 +10,14 @@ sh spikes/q16-dc-qef/run.sh >> spikes/q16-dc-qef/OUTPUT.txt 2>&1
 
 ## The question
 
-ROADMAP.md §3 (Q16): *Is Dual Contouring with a QEF on stampino's Hermite data closed and
+ROADMAP.md §3 (Q16): *Is Dual Contouring with a QEF on stampo's Hermite data closed and
 free of self-intersection on M1's parts?*
 
-This spike compares three meshers through the product's own `stampino::evaluate` and
-`stampino::write_stl` on a copy of `HEAD` (`git archive HEAD` with `qef_expose.patch`
+This spike compares three meshers through the product's own `stampo::evaluate` and
+`stampo::write_stl` on a copy of `HEAD` (`git archive HEAD` with `qef_expose.patch`
 exposing `qef.rs`'s solver directly):
 
-- **`surface_nets`**: `stampino::surface_nets(&sdf)` (baseline).
+- **`surface_nets`**: `stampo::surface_nets(&sdf)` (baseline).
 - **`qef_clamped`**: `qef.rs`'s QEF solver with every cell vertex clamped to `[0, 1]³` (Q16's
   current proposal).
 - **`qef_relaxed`**: `qef.rs`'s `dc_mesh` as-is (low-residual vertices kept up to half a cell

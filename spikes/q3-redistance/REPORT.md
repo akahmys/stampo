@@ -1,6 +1,6 @@
 # Q3: after which operations is the SDF redistanced?
 
-The spike of ROADMAP.md §3 (Q3), run 2026-11-05 against stampino at 257dc07. Its plan was
+The spike of ROADMAP.md §3 (Q3), run 2026-11-05 against stampo at 257dc07. Its plan was
 approved by the human in the session, smoothing taken as a morphological opening and
 closing. It reads no code from outside the repository. Every figure below is printed by
 `q3-redistance shapes` or `q3-redistance cost`, whose timed runs are `OUTPUT.txt`; distances
@@ -31,12 +31,12 @@ the mesh. The two were measured apart; the shape they make together was not meas
 
 ## How
 
-`q3-redistance` builds each shape as a graph and evaluates it with stampino's `evaluate`, at
+`q3-redistance` builds each shape as a graph and evaluates it with stampo's `evaluate`, at
 the default band of 3 (R3 of ADR-0023). It copies the result into a dense box with 13 voxels
 of margin.
 
 **The reference.** The true signed distance is taken from the same graph evaluated at a
-quarter of the voxel and meshed by stampino's `surface_nets`. A point's distance is the
+quarter of the voxel and meshed by stampo's `surface_nets`. A point's distance is the
 distance to its nearest triangle, found by ring search over cubes of 4 voxels, and its sign is
 the fine grid's sign at the nearest fine voxel. On the cylinder the reference lies within
 0.175 of the closed form at the voxels within 9 of the surface (p99 0.100). Differences

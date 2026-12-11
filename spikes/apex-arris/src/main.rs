@@ -1,14 +1,14 @@
 //! The cone's apex spike (ROADMAP.md §1, Next): does arris write a revolution leaving the
-//! z axis at a cone's apex, which stampino-brep refuses (`ProfileProblem::Apex`), as one
+//! z axis at a cone's apex, which stampo-brep refuses (`ProfileProblem::Apex`), as one
 //! valid solid?
 //!
-//! `apex-arris <case> [n]`: the case's polygon in (ρ, z), wound clockwise as stampino-brep
+//! `apex-arris <case> [n]`: the case's polygon in (ρ, z), wound clockwise as stampo-brep
 //! winds it, turned a full turn about z by `arris::ops::revolve` as `revolution.rs` turns
 //! it, its check at `Level::Fast` and `Level::Full`, its volume by arris against the exact,
 //! and `target/step/<case>.stp` written by arris for `check.tcl`. Cases: `a`, a cone, its
 //! apex up; `b`, a double cone; `c`, a cone under a cylinder, its apex down; `d`, a quarter
 //! circle's `n` edges from (1, 0) to the apex (0, 1), each a cone; `e`, `d`'s control, its
-//! last edge flat to the axis in place of the apex, as stampino-brep builds today.
+//! last edge flat to the axis in place of the apex, as stampo-brep builds today.
 
 use std::error::Error;
 use std::f64::consts::{FRAC_PI_2, PI, TAU};

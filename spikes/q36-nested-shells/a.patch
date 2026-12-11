@@ -1,7 +1,7 @@
-diff --git a/crates/stampino/src/grid/shell.rs b/crates/stampino/src/grid/shell.rs
+diff --git a/crates/stampo/src/grid/shell.rs b/crates/stampo/src/grid/shell.rs
 index dc40a1c..42cc3e5 100644
---- a/crates/stampino/src/grid/shell.rs
-+++ b/crates/stampino/src/grid/shell.rs
+--- a/crates/stampo/src/grid/shell.rs
++++ b/crates/stampo/src/grid/shell.rs
 @@ -48,7 +48,7 @@ pub(crate) fn hollow(
          qef::dc_mesh(hermite, lattice.voxel_size())?,
          LEAF_EDGE as f64 * lattice.voxel_size(),
@@ -55,10 +55,10 @@ index dc40a1c..42cc3e5 100644
      /// Where `p` lies in the shell, `solid` the solid's φ there.
      fn side(&self, solid: f64, p: [f64; 3]) -> Side {
          if solid < 0.0 && solid >= -SOLID_LAYER * self.thickness {
-diff --git a/crates/stampino/src/lib.rs b/crates/stampino/src/lib.rs
+diff --git a/crates/stampo/src/lib.rs b/crates/stampo/src/lib.rs
 index b93aa1f..7dc036d 100644
---- a/crates/stampino/src/lib.rs
-+++ b/crates/stampino/src/lib.rs
+--- a/crates/stampo/src/lib.rs
++++ b/crates/stampo/src/lib.rs
 @@ -112,6 +112,13 @@ pub(crate) enum Kept {
      BlendOperands([Option<Arc<offset::Shifted>>; 2]),
  }
@@ -73,10 +73,10 @@ index b93aa1f..7dc036d 100644
  /// An SDF evaluated, and its metadata.
  #[derive(Debug, Clone)]
  pub struct Sdf {
-diff --git a/crates/stampino/src/point.rs b/crates/stampino/src/point.rs
+diff --git a/crates/stampo/src/point.rs b/crates/stampo/src/point.rs
 index f82dc6c..ee7620b 100644
---- a/crates/stampino/src/point.rs
-+++ b/crates/stampino/src/point.rs
+--- a/crates/stampo/src/point.rs
++++ b/crates/stampo/src/point.rs
 @@ -405,7 +405,8 @@ impl<'g> Pointwise<'g> {
          top: usize,
          terms: &impl Terms<'g, T>,

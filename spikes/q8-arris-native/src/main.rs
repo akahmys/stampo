@@ -1,5 +1,5 @@
 //! Q8's second spike (ROADMAP.md §3): built natively, at what cost does arris build
-//! stampino-brep's B-reps?
+//! stampo-brep's B-reps?
 //!
 //! As `spikes/q8-arris-write`, with one change: an edge on a fitted face (a B-spline
 //! surface) that is one of the surface's boundary iso-lines, its degree and knots the
@@ -8,13 +8,13 @@
 //! of `pcurve_on`'s fit. Any other edge keeps `pcurve_on`, and is counted. Each exact
 //! pcurve is checked at 17 points against its edge's curve on the surface.
 //!
-//! `q8-arris-native <mode> [fast]`: the solids stampino-brep builds with truck for each kind of root
+//! `q8-arris-native <mode> [fast]`: the solids stampo-brep builds with truck for each kind of root
 //! of writing's units, W1 to W5, rebuilt in arris from the same geometry: each vertex and
 //! edge once, each curve and surface as a NURBS of the same control points (truck's
 //! revolutions by `NurbsSurface::revolution` of their curve), the pcurves by arris's
 //! `pcurve_on`, a face's orientation from the sign of its loops' area in (u, v), and the
 //! faces assembled into one solid each by `Builder::assemble` and `build`, which checks it
-//! whole. Written by arris's STEP writer, each face named as stampino names it, in the
+//! whole. Written by arris's STEP writer, each face named as stampo names it, in the
 //! order arris writes them. `volute` cuts M1's volute in arris from the operands so built.
 //! One line for each solid: its faces, its volume by arris, and the time. Writes
 //! `target/step/<mode>-truck.stp` and `<mode>-arris.stp` for `check.tcl`, and reports
@@ -33,9 +33,9 @@ use arris::topo::builder::{Assembly, Builder, EdgeKey, EdgeSpec, FaceSpec, UseSp
 use arris::topo::entity::EdgeGeometry;
 use arris::topo::provenance::{ConsumerKey, Role};
 use arris::topo::{Body, Model, Orientation};
-use stampino::Unit;
-use stampino_brep::brep;
-use stampino_param::{
+use stampo::Unit;
+use stampo_brep::brep;
+use stampo_param::{
     CircularPattern, Curve, Cylinder, Extrusion, Graph, Law, MeridionalMap, Node, NodeId, OnMap,
     Profile, Revolution, Ruled, Scroll, Thickening, Union, Value,
 };
@@ -58,7 +58,7 @@ thread_local! {
 }
 
 /// How near a control point of an edge must be to its surface's boundary row's: the
-/// edges are built from those rows (crates/stampino-brep/src/fit.rs), 3.6 × 10⁻¹⁵ apart
+/// edges are built from those rows (crates/stampo-brep/src/fit.rs), 3.6 × 10⁻¹⁵ apart
 /// at most on a blade, as measured before this spike.
 const SAME: f64 = 1e-12;
 
@@ -120,10 +120,10 @@ fn iso(s: &truck_modeling::Surface, edge: &truck_modeling::Curve) -> Option<Curv
     None
 }
 
-/// m′ from ρ = 1.5 to 6 on a disc: ln 4 (crates/stampino-brep/tests/write.rs).
+/// m′ from ρ = 1.5 to 6 on a disc: ln 4 (crates/stampo-brep/tests/write.rs).
 const LENGTH: f64 = 1.386_294_361_119_890_6;
 
-/// The blade of crates/stampino-brep/tests/write.rs, `θ = k·m′`, thickened by `law`.
+/// The blade of crates/stampo-brep/tests/write.rs, `θ = k·m′`, thickened by `law`.
 fn add_blade(graph: &mut Graph, k: f64, law: Law) -> Result<NodeId, BoxError> {
     let line = graph.add(Node::Curve(Curve::polyline(vec![[0.0, 0.0], [LENGTH, k * LENGTH]])))?;
     let mut paths = Vec::new();

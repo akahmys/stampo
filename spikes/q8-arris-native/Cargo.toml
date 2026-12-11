@@ -7,13 +7,13 @@ publish = false
 # A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
 # arris 0.9.1 (MIT OR Apache-2.0, its licence files read first, AGENTS.md S1), its default
 # feature `serde` left out, as Q7's second spike measured it; truck-modeling as
-# stampino-brep has it, for the solids it writes.
+# stampo-brep has it, for the solids it writes.
 [workspace]
 
 [dependencies]
-stampino = { path = "../../crates/stampino" }
-stampino-param = { path = "../../crates/stampino-param" }
-stampino-brep = { path = "../../crates/stampino-brep" }
+stampo = { path = "../../crates/stampo" }
+stampo-param = { path = "../../crates/stampo-param" }
+stampo-brep = { path = "../../crates/stampo-brep" }
 truck-modeling = "=0.6.0"
 arris = { version = "=0.9.1", default-features = false }
 

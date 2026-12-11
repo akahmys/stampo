@@ -12,9 +12,9 @@ publish = false
 [workspace]
 
 [dependencies]
-stampino = { path = "../../crates/stampino" }
-stampino-param = { path = "../../crates/stampino-param" }
-stampino-brep = { path = "../../crates/stampino-brep" }
+stampo = { path = "../../crates/stampo" }
+stampo-param = { path = "../../crates/stampo-param" }
+stampo-brep = { path = "../../crates/stampo-brep" }
 brodo = "1"
 serde_json = "=1.0.151"
 
@@ -22,11 +22,11 @@ serde_json = "=1.0.151"
 [profile.dev.package."*"]
 opt-level = 2
 
-[profile.dev.package.stampino]
+[profile.dev.package.stampo]
 opt-level = 1
 
-[profile.dev.package.stampino-param]
+[profile.dev.package.stampo-param]
 opt-level = 1
 
-[profile.dev.package.stampino-brep]
+[profile.dev.package.stampo-brep]
 opt-level = 1

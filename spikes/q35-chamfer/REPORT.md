@@ -50,7 +50,7 @@ For each meaning: its zero set within 10⁻⁴ mm of its reference; no sign erro
 reference's distance passes 10⁻³; the band at which clamping the operands commutes with
 the chamfer, against the one derived, k/(2 − √2) times `c`; in part 2, Hermite normals on
 the bevel and `dual_contouring`'s vertices within a tenth of a voxel of the bevel's edges.
-Which meaning stampino takes is the owner's.
+Which meaning stampo takes is the owner's.
 
 Two measures were changed after a first run, before the run reported here: the band was
 first taken as the largest operand value where the chamfer differs from the hard Boolean,

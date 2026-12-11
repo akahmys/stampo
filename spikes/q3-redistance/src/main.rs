@@ -1,9 +1,9 @@
 //! The redistancing spike (ROADMAP.md §3, Q3): after which operations is the SDF
 //! redistanced?
 //!
-//! Each shape is evaluated by stampino into its narrow band, and copied into a dense box. Its
+//! Each shape is evaluated by stampo into its narrow band, and copied into a dense box. Its
 //! reference is the true distance to its zero set: the same graph evaluated at a quarter of
-//! the voxel, meshed by stampino's `surface_nets`, and the distance from a point to the
+//! the voxel, meshed by stampo's `surface_nets`, and the distance from a point to the
 //! nearest of its triangles, signed by the fine grid. Against it the spike measures:
 //!
 //! - **the band**: how far φ, at the voxels within the band, lies from the true distance;
@@ -25,11 +25,11 @@ use std::error::Error;
 use std::f64::consts::PI;
 use std::time::Instant;
 
-use stampino::brodo::analysis::Connectivity;
-use stampino::brodo::grid::Grid;
-use stampino::brodo::morphology::dilate;
-use stampino::{Settings, Unit, evaluate, surface_nets};
-use stampino_param::{
+use stampo::brodo::analysis::Connectivity;
+use stampo::brodo::grid::Grid;
+use stampo::brodo::morphology::dilate;
+use stampo::{Settings, Unit, evaluate, surface_nets};
+use stampo_param::{
     CircularPattern, Curve, Cylinder, Difference, Extrusion, Graph, Law, MeridionalMap, Node,
     NodeId, OnMap, Profile, Revolution, Ruled, Scroll, Thickening, Union, Value,
 };
@@ -176,7 +176,7 @@ impl Reference {
     }
 
     /// The distance to `sdf`'s own surface-nets mesh, its voxel `hf`, binned in cubes `cell`.
-    fn of(sdf: stampino::Sdf, hf: f64, cell: f64) -> Result<Self, BoxError> {
+    fn of(sdf: stampo::Sdf, hf: f64, cell: f64) -> Result<Self, BoxError> {
         let mesh = surface_nets(&sdf)?;
         let mut bins: HashMap<[i32; 3], Vec<u32>> = HashMap::new();
         for (t, tri) in mesh.triangles.iter().enumerate() {

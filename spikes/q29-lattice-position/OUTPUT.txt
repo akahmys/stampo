@@ -250,7 +250,7 @@ roundtrip θ 0: file is to_bytes's true; SDF read back the same true; Hermite se
 roundtrip θ 0.0009765625: file is to_bytes's true; SDF read back the same true; Hermite set found and checked; transform [[1.0, 0.0, 0.0, 0.0009765625], [0.0, 1.0, 0.0, 0.0009765625], [0.0, 0.0, 1.0, 0.0009765625]]
 roundtrip θ 0.6180339887498949: file is to_bytes's true; SDF read back the same true; Hermite set found and checked; transform [[1.0, 0.0, 0.0, 0.6180339887498949], [0.0, 1.0, 0.0, 0.6180339887498949], [0.0, 0.0, 1.0, 0.6180339887498949]]
 roundtrip θ 0.1180339887498949: file is to_bytes's true; SDF read back the same true; Hermite set found and checked; transform [[1.0, 0.0, 0.0, 0.1180339887498949], [0.0, 1.0, 0.0, 0.1180339887498949], [0.0, 0.0, 1.0, 0.1180339887498949]]
-## stampino's tests, each θ, the fixtures as they are and back on the lattice
+## stampo's tests, each θ, the fixtures as they are and back on the lattice
 ### tests θ 0, fixtures off the lattice
 test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.97s
 test result: ok. 6 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.71s
@@ -803,33 +803,33 @@ test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 ## HEAD's lattice (θ 0), the two tests' fixtures moved by −θ·h along each axis alike, then by unlike moves
 ### θ 0, fixtures moved by (-0.000244140625)
-thread 'a_blend_s_crossings_are_the_rolling_ball_s' (3381650) panicked at crates/stampino/tests/hermite_blend.rs:270:13:
+thread 'a_blend_s_crossings_are_the_rolling_ball_s' (3381650) panicked at crates/stampo/tests/hermite_blend.rs:270:13:
 beams Some(Difference) [-7, -4, -4] 0: normal [0.0186166949570179, -0.9996744990348816, 0.0174457598477602] against [0.018616699848372775, -0.4998372393760775, -0.48239147676376604]
-thread 'a_blend_of_a_shape_found_numerically_has_its_normals' (3381649) panicked at crates/stampino/tests/hermite_blend.rs:270:13:
+thread 'a_blend_of_a_shape_found_numerically_has_its_normals' (3381649) panicked at crates/stampo/tests/hermite_blend.rs:270:13:
 beam-plate Some(Union) [22, -5, -2] 1: normal [0.9996730089187622, -0.023315781727433205, -0.010499502532184124] against [0.9996744815277125, -0.02331582704684365, -0.010358972568624836]
 test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
 ### θ 0, fixtures moved by (-0.15450849718747373)
-thread 'a_blend_s_crossings_are_the_rolling_ball_s' (3381686) panicked at crates/stampino/tests/hermite_blend.rs:270:13:
+thread 'a_blend_s_crossings_are_the_rolling_ball_s' (3381686) panicked at crates/stampo/tests/hermite_blend.rs:270:13:
 beams Some(Difference) [-7, 3, 3] 0: normal [0.48829612135887146, 0.8726779818534851, -0.0] against [0.4882961429641952, 0.4363390032624537, 0.4363390032624537]
-thread 'a_blend_of_a_shape_found_numerically_has_its_normals' (3381685) panicked at crates/stampino/tests/hermite_blend.rs:270:13:
+thread 'a_blend_of_a_shape_found_numerically_has_its_normals' (3381685) panicked at crates/stampo/tests/hermite_blend.rs:270:13:
 beam-plate Some(Intersection) [8, 1, -1] 0: normal [-0.3379475474357605, 0.8783553838729858, -0.33805814385414124] against [-0.4608027226460365, 0.8637609999473383, -0.2039063129455343]
 test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
 ### θ 0, fixtures moved by (-0.029508497187473725)
-thread 'a_blend_of_a_shape_found_numerically_has_its_normals' (3381721) panicked at crates/stampino/tests/hermite_blend.rs:270:13:
+thread 'a_blend_of_a_shape_found_numerically_has_its_normals' (3381721) panicked at crates/stampo/tests/hermite_blend.rs:270:13:
 beam-plate Some(Intersection) [21, 0, -2] 2: normal [0.25033852458000183, 0.0641137957572937, -0.9660331606864929] against [0.0, 0.07433560600400568, -1.410299629855949]
 test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
 ### θ 0, fixtures moved by (-0.000244140625,-0.0911,-0.0377)
-thread 'a_blend_of_a_shape_found_numerically_has_its_normals' (3381762) panicked at crates/stampino/tests/hermite_blend.rs:270:13:
+thread 'a_blend_of_a_shape_found_numerically_has_its_normals' (3381762) panicked at crates/stampo/tests/hermite_blend.rs:270:13:
 beam-plate Some(Union) [8, 4, -3] 2: normal [-2.0716965082101524e-5, 0.057945746928453445, -0.9983197450637817] against [0.0, 0.059506541361109555, -1.0252098603391602]
 test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
 ### θ 0, fixtures moved by (-0.15450849718747373,-0.0295084971874737,-0.0712)
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
-thread 'a_hollowed_union_s_crossings' (3381814) panicked at crates/stampino/tests/hermite_shell.rs:192:17:
+thread 'a_hollowed_union_s_crossings' (3381814) panicked at crates/stampo/tests/hermite_shell.rs:192:17:
 union [12, 8, 4] 0: inner normal [-0.18759247660636902, -0.9822469353675842, 0.0] 0.18871053532534565 rad off
 test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
 ### θ 0, fixtures moved by (-0.0295084971874737,-0.1132,-0.0477)
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
-thread 'a_hollowed_union_s_crossings' (3381866) panicked at crates/stampino/tests/hermite_shell.rs:188:13:
+thread 'a_hollowed_union_s_crossings' (3381866) panicked at crates/stampo/tests/hermite_shell.rs:188:13:
 union [11, 8, 4] 0: inner crossing at e = -0.9042724933404632
 test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
 ## M1's impeller's Hermite data at 1, release: HEAD, then each θ, three rounds

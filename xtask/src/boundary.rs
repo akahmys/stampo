@@ -5,9 +5,9 @@
 
 use std::f64::consts::PI;
 
-use stampino::{FaceNames, Settings, Unit, evaluate, faces_at, named_mesh, sensitivity};
-use stampino_param::primitives::cuboid;
-use stampino_param::{
+use stampo::{FaceNames, Settings, Unit, evaluate, faces_at, named_mesh, sensitivity};
+use stampo_param::primitives::cuboid;
+use stampo_param::{
     Blend, BlendOperation, Chamfer, Curve, Curve3d, Cylinder, Formula, Graph, Law, LinearPattern,
     Loft, Node, NodeId, Parameter, Profile, ReadLimits, Representation, Section, Shell, Sweep,
     Transform, Union, Value, canonical,
@@ -192,20 +192,15 @@ fn swept(g: &mut Graph, case: &str, size: u32) -> Result<NodeId, Box<dyn std::er
     })
 }
 
-fn moved(g: &mut Graph, id: NodeId, x: f64, y: f64) -> Result<NodeId, stampino_param::GraphError> {
+fn moved(g: &mut Graph, id: NodeId, x: f64, y: f64) -> Result<NodeId, stampo_param::GraphError> {
     g.add(Node::Transform(Transform::new(id).moved([x, y, 0.0])))
 }
 
-fn blend(
-    g: &mut Graph,
-    a: NodeId,
-    b: NodeId,
-    r: f64,
-) -> Result<NodeId, stampino_param::GraphError> {
+fn blend(g: &mut Graph, a: NodeId, b: NodeId, r: f64) -> Result<NodeId, stampo_param::GraphError> {
     g.add(Node::Blend(Blend::new(BlendOperation::Union, a, b, r)))
 }
 
-fn representation(size: u32) -> Result<String, stampino_param::GraphError> {
+fn representation(size: u32) -> Result<String, stampo_param::GraphError> {
     let mut g = Graph::new(Unit::Millimetre);
     let c = cuboid(&mut g, [2.0, 2.0, 2.0])?;
     let a = moved(&mut g, c, 1.0, 0.0)?;
@@ -222,7 +217,7 @@ fn representation(size: u32) -> Result<String, stampino_param::GraphError> {
 fn face_names(size: u32) -> Result<String, Box<dyn std::error::Error>> {
     let mut g = Graph::new(Unit::Millimetre);
     let c = cuboid(&mut g, [1.0, 1.0, 1.0])?;
-    let mut x = g.add(Node::CircularPattern(stampino_param::CircularPattern::new(c, 1000)))?;
+    let mut x = g.add(Node::CircularPattern(stampo_param::CircularPattern::new(c, 1000)))?;
     for _ in 0..size {
         x = moved(&mut g, x, 0.0, 0.0)?;
     }

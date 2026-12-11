@@ -1,6 +1,6 @@
-# Q13: how fast does a smooth join change, and does arris fillet and shell stampino's solids?
+# Q13: how fast does a smooth join change, and does arris fillet and shell stampo's solids?
 
-The spike of ROADMAP.md §3, Q13, run 2026-11-09 against stampino at ec5b7cc and arris 0.9.1
+The spike of ROADMAP.md §3, Q13, run 2026-11-09 against stampo at ec5b7cc and arris 0.9.1
 (its licence on `deny.toml`'s allow-list, ADR-0007), its default feature `serde` left out
 as the workspace has it, in the release profile, each part through
 `scripts/audit/timed.py --wait`. Its plan was approved by the human in the session.
@@ -49,7 +49,7 @@ On the blade it spent 1486.354 s refusing 84 edges at r = 0.1, the slowest 244.7
 
 ## How
 
-`q13-smooth joins` builds each pair's solids as stampino graphs with a closed-form
+`q13-smooth joins` builds each pair's solids as stampo graphs with a closed-form
 distance each: the beams, two boxes crossing; the discs, two cylinders overlapping; and a
 box against a cylinder. Voxel h = 0.25, k of 0.25, 0.75, 1.5 and 3, bands of 1 and 3. For
 each join, operation, k and band it prints:
@@ -60,7 +60,7 @@ each join, operation, k and band it prints:
    (|φ(c)| − band·h)/R (ADR-0028's measure). The most such L is the case's need, the
    regions and voxels misclassified at L = 1 counted; the steepest change between voxels a
    step apart along an axis is printed beside it.
-2. **The band the operands need.** Each operand evaluated by stampino at a band of B′
+2. **The band the operands need.** Each operand evaluated by stampo at a band of B′
    voxels, joined voxel by voxel from the grids, clamped to the result's band, and compared
    at every voxel with the closed form clamped so, to 10 times the operands' own most error
    (2.383e-6). B′ is tried from the band upward, and the first with no voxel off is the
@@ -73,7 +73,7 @@ B′ the band. They gave both.
 zero set crosses the diagonal and leaves y = 0, and how far from 0 the join is on the
 rolling ball's arc.
 
-`q13-smooth brep <dir>` builds each solid with `stampino_brep::brep`: a cube of side 10, a
+`q13-smooth brep <dir>` builds each solid with `stampo_brep::brep`: a cube of side 10, a
 cylinder of radius 5 and height 10, a cone of radii 5 and 2 and height 8, a torus 6/2, a
 sphere of radius 5, an L extruded 2 (one concave edge), M3's golden bracket's ten solids,
 tests/occt.rs's blade and M1's outer scroll. For each it fillets every edge alone, then the

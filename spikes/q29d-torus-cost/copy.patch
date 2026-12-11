@@ -1,6 +1,6 @@
-diff -ruN a/crates/stampino/src/curve.rs b/crates/stampino/src/curve.rs
---- a/crates/stampino/src/curve.rs	2026-11-27 22:24:03
-+++ b/crates/stampino/src/curve.rs	2026-11-28 04:14:20
+diff -ruN a/crates/stampo/src/curve.rs b/crates/stampo/src/curve.rs
+--- a/crates/stampo/src/curve.rs	2026-11-27 22:24:03
++++ b/crates/stampo/src/curve.rs	2026-11-28 04:14:20
 @@ -228,7 +228,7 @@
          let [x, y]: [f64; 2] = point(curve, u)?;
          Ok((x - p[0]).powi(2) + (y - p[1]).powi(2))
@@ -50,9 +50,9 @@ diff -ruN a/crates/stampino/src/curve.rs b/crates/stampino/src/curve.rs
      let before = |k: usize| (k + count - 1) % count.max(1);
      let (last, mut k) = (knots.last().copied().unwrap_or(u), span(knots, u));
      // A pole is where a span on the axis meets one off it: the tangent there is the span
-diff -ruN a/crates/stampino/src/hermite.rs b/crates/stampino/src/hermite.rs
---- a/crates/stampino/src/hermite.rs	2026-11-27 22:24:03
-+++ b/crates/stampino/src/hermite.rs	2026-11-28 04:13:52
+diff -ruN a/crates/stampo/src/hermite.rs b/crates/stampo/src/hermite.rs
+--- a/crates/stampo/src/hermite.rs	2026-11-27 22:24:03
++++ b/crates/stampo/src/hermite.rs	2026-11-28 04:13:52
 @@ -79,7 +79,7 @@
      names: Vec<((usize, usize), String)>,
  }
@@ -201,9 +201,9 @@ diff -ruN a/crates/stampino/src/hermite.rs b/crates/stampino/src/hermite.rs
          group(&decider, q)?.ok_or(EvalError::NoNormal { node: decider.node, at: v, axis })
      }
  }
-diff -ruN a/crates/stampino/src/lib.rs b/crates/stampino/src/lib.rs
---- a/crates/stampino/src/lib.rs	2026-11-27 22:24:03
-+++ b/crates/stampino/src/lib.rs	2026-11-28 04:13:52
+diff -ruN a/crates/stampo/src/lib.rs b/crates/stampo/src/lib.rs
+--- a/crates/stampo/src/lib.rs	2026-11-27 22:24:03
++++ b/crates/stampo/src/lib.rs	2026-11-28 04:13:52
 @@ -40,6 +40,7 @@
  pub mod offset;
  pub mod path;
@@ -221,9 +221,9 @@ diff -ruN a/crates/stampino/src/lib.rs b/crates/stampino/src/lib.rs
 +    let phi = (|p| q29b::placed(&field, placement, p), field.lipschitz());
      raster::rasterize(id, &placed, settings, phi, tag)
  }
-diff -ruN a/crates/stampino/src/point.rs b/crates/stampino/src/point.rs
---- a/crates/stampino/src/point.rs	2026-11-27 22:24:03
-+++ b/crates/stampino/src/point.rs	2026-11-28 04:13:52
+diff -ruN a/crates/stampo/src/point.rs b/crates/stampo/src/point.rs
+--- a/crates/stampo/src/point.rs	2026-11-27 22:24:03
++++ b/crates/stampo/src/point.rs	2026-11-28 04:13:52
 @@ -187,7 +187,7 @@
      ) -> Result<f32, EvalError> {
          let wide = self.wide;
@@ -254,9 +254,9 @@ diff -ruN a/crates/stampino/src/point.rs b/crates/stampino/src/point.rs
  }
  
  /// Each step's kind, as its reach is found from its parts', a shape's with its box grown by
-diff -ruN a/crates/stampino/src/q29b.rs b/crates/stampino/src/q29b.rs
---- a/crates/stampino/src/q29b.rs	1970-01-01 09:00:00
-+++ b/crates/stampino/src/q29b.rs	2026-11-28 04:14:29
+diff -ruN a/crates/stampo/src/q29b.rs b/crates/stampo/src/q29b.rs
+--- a/crates/stampo/src/q29b.rs	1970-01-01 09:00:00
++++ b/crates/stampo/src/q29b.rs	2026-11-28 04:14:29
 @@ -0,0 +1,227 @@
 +//! Q29b's spike: the procedure `Q29B` names. `0` HEAD; `1` a shape's value exactly zero
 +//! taken as ±ε by its gradient along a fixed direction d, and a value rounded to `f32`
@@ -305,8 +305,8 @@ diff -ruN a/crates/stampino/src/q29b.rs b/crates/stampino/src/q29b.rs
 +///
 +/// Those of [`crate::evaluate`].
 +pub fn phi_at(
-+    graph: &stampino_param::Graph,
-+    root: stampino_param::NodeId,
++    graph: &stampo_param::Graph,
++    root: stampo_param::NodeId,
 +    settings: &crate::Settings,
 +    points: &[[f64; 3]],
 +) -> Result<Vec<f64>, EvalError> {
@@ -485,9 +485,9 @@ diff -ruN a/crates/stampino/src/q29b.rs b/crates/stampino/src/q29b.rs
 +    let off = |x: f64| ((x - c) - error).abs();
 +    [c.next_down(), c, c.next_up()].into_iter().fold(c, |best, x| if off(x) < off(best) { x } else { best })
 +}
-diff -ruN a/crates/stampino/src/scalar.rs b/crates/stampino/src/scalar.rs
---- a/crates/stampino/src/scalar.rs	2026-11-27 22:24:03
-+++ b/crates/stampino/src/scalar.rs	2026-11-28 04:13:52
+diff -ruN a/crates/stampo/src/scalar.rs b/crates/stampo/src/scalar.rs
+--- a/crates/stampo/src/scalar.rs	2026-11-27 22:24:03
++++ b/crates/stampo/src/scalar.rs	2026-11-28 04:13:52
 @@ -68,7 +68,7 @@
          reason = "rounding to the nearest f32 is the conversion this function states"
      )]
@@ -569,9 +569,9 @@ diff -ruN a/crates/stampino/src/scalar.rs b/crates/stampino/src/scalar.rs
 +        }
      }
  }
-diff -ruN a/crates/stampino/src/sdf.rs b/crates/stampino/src/sdf.rs
---- a/crates/stampino/src/sdf.rs	2026-11-27 22:24:03
-+++ b/crates/stampino/src/sdf.rs	2026-11-28 04:13:52
+diff -ruN a/crates/stampo/src/sdf.rs b/crates/stampo/src/sdf.rs
+--- a/crates/stampo/src/sdf.rs	2026-11-27 22:24:03
++++ b/crates/stampo/src/sdf.rs	2026-11-28 04:13:52
 @@ -49,6 +49,8 @@
      let [x, y] = p;
      let (zero, one) = (T::zero(), T::from_f64(1.0));
@@ -606,9 +606,9 @@ diff -ruN a/crates/stampino/src/sdf.rs b/crates/stampino/src/sdf.rs
      if inside { -distance } else { distance }
  }
  
-diff -ruN a/crates/stampino/src/transform.rs b/crates/stampino/src/transform.rs
---- a/crates/stampino/src/transform.rs	2026-11-27 22:24:03
-+++ b/crates/stampino/src/transform.rs	2026-11-28 04:13:52
+diff -ruN a/crates/stampo/src/transform.rs b/crates/stampo/src/transform.rs
+--- a/crates/stampo/src/transform.rs	2026-11-27 22:24:03
++++ b/crates/stampo/src/transform.rs	2026-11-28 04:13:52
 @@ -26,7 +26,7 @@
  impl Rotation {
      /// The turn by `angle`, in radians.

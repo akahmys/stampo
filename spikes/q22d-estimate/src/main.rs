@@ -1,17 +1,17 @@
 //! Q22d: the factor k by which an estimate of a solid's mass properties' error must be
 //! taken to lie at or above the error, for three estimates: E1, the difference from the same
-//! at twice the voxel (`stampino::mass::estimated` as `copy.patch` has it); E2, that or the
+//! at twice the voxel (`stampo::mass::estimated` as `copy.patch` has it); E2, that or the
 //! spread from the solid moved by half a voxel, the larger; E3, that or the spread from it
-//! moved by (¼, ½, ¾) of one too. Measured on the fixtures of `crates/stampino/tests/mass.rs`
+//! moved by (¼, ½, ¾) of one too. Measured on the fixtures of `crates/stampo/tests/mass.rs`
 //! as `copy.patch`'s tree has them, copied whole (closed forms by the parallel-axis theorem),
 //! at three placements and voxels of 1/25, 1/50 and 1/100 of the largest dimension: k the
 //! largest ratio of error to estimate times 1.5, up to the next half; then checked at a
 //! fourth placement, not measured.
 
-use stampino::mass::{Matrix3, estimated};
-use stampino::{MassProperties, Unit, evaluate, mass_properties};
-use stampino_param::primitives::{cuboid, sphere, torus};
-use stampino_param::{Cylinder, Graph, Node, NodeId, Revolution, Transform, Union};
+use stampo::mass::{Matrix3, estimated};
+use stampo::{MassProperties, Unit, evaluate, mass_properties};
+use stampo_param::primitives::{cuboid, sphere, torus};
+use stampo_param::{Cylinder, Graph, Node, NodeId, Revolution, Transform, Union};
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
@@ -247,7 +247,7 @@ fn apart(a: &MassProperties, b: &MassProperties, shift: [f64; 3]) -> [f64; 3] {
 /// Each run's error over each estimate, per quantity: [estimate][quantity].
 fn ratios(f: &Fixture, n: f64, off: [f64; 3]) -> Result<[[f64; 3]; 3], BoxError> {
     let (g, root, want, h) = graph(f, n, off)?;
-    let settings = stampino::Settings::new(h, stampino::Settings::DEFAULT_BAND)?;
+    let settings = stampo::Settings::new(h, stampo::Settings::DEFAULT_BAND)?;
     let e = estimated(&g, root, &settings)?;
     let err = absolute(&e.properties, &want);
     let mut est = [[e.volume, e.centroid, e.inertia]; 3];

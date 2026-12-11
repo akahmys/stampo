@@ -1,6 +1,6 @@
 # Where φ is shown to be the distance, and at what cost
 
-Q30c (ROADMAP.md §3, Q30; ADR-0045's rewrite), run 2026-11-29 against stampino at the
+Q30c (ROADMAP.md §3, Q30; ADR-0045's rewrite), run 2026-11-29 against stampo at the
 commit `OUTPUT.txt` names, its plan approved by the owner in the session. It reads no code
 from outside the repository but arris 0.9.1's, a dependency under the MIT or the Apache licence, to answer
 one question. Every figure below is in `OUTPUT.txt`, one run of:

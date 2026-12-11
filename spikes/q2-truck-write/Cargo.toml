@@ -10,8 +10,8 @@ publish = false
 [workspace]
 
 [dependencies]
-stampino = { path = "../../crates/stampino" }
-stampino-param = { path = "../../crates/stampino-param" }
+stampo = { path = "../../crates/stampo" }
+stampo-param = { path = "../../crates/stampo-param" }
 truck-modeling = "=0.6.0"
 truck-stepio = "=0.3.0"
 truck-topology = "=0.6.0"

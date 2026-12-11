@@ -8,7 +8,7 @@ human accepted (ADR-0007). Each entry names the version it was seen on and where
 
 ## Reading STEP
 
-- `arris::io::step::read` reads the STEP stampino-brep writes with truck: a cylinder as one
+- `arris::io::step::read` reads the STEP stampo-brep writes with truck: a cylinder as one
   solid of 5 faces, volume 40.212 386 (π · 1.6² · 5 is 40.212 386), and M1's outer scroll,
   its sides fitted through points, as one solid of 26 faces, neither repaired (`Healing`
   empty). The scroll took 6.3 s to read in a release build, and its volume by
@@ -18,7 +18,7 @@ human accepted (ADR-0007). Each entry names the version it was seen on and where
 ## Booleans
 
 - `arris::ops::cut` cuts M1's volute, the outer scroll less the passage, then less the
-  room, read from stampino's STEP: one solid of 50 faces in 24.7 s and 5.4 s, valid to
+  room, read from stampo's STEP: one solid of 50 faces in 24.7 s and 5.4 s, valid to
   OpenCASCADE, of the volume its `bcut` gives. Outer scroll and passage share their end
   planes, and are cut as when they do not (0.9.1, 2026-10-31,
   [the spike's report](../../spikes/q7-arris/REPORT.md)).
@@ -65,7 +65,7 @@ human accepted (ADR-0007). Each entry names the version it was seen on and where
 - `ops::transform` (an `Isometry`, a rotation and a translation alone) and `ops::mirror` (a
   `Reflection` in a plane) copy a body whole through `Builder::assemble`, every curve and
   surface moved exactly, each entity recorded `Modified` one-to-one; the result's k-th face
-  in `Model::faces` is made from the solid's k-th alone. Each of stampino-brep's kinds of
+  in `Model::faces` is made from the solid's k-th alone. Each of stampo-brep's kinds of
   solid so moved is valid to OpenCASCADE and leaves nothing either way in `bcut` against the
   same solid moved by OpenCASCADE's `ttranslate`, `trotate` or `tmirror`; a blade of 42
   faces moved in 0.236 s at most in the dev profile. arris has no scaling (0.9.1, 2026-11-08, the
@@ -82,7 +82,7 @@ human accepted (ADR-0007). Each entry names the version it was seen on and where
   `Builder::finish` and `check::check` at the level asked. arris computes no pcurve in the
   builder; `geom::pcurve_on` gives one on any surface, exact where it can and a NURBS fitted
   otherwise (0.9.1, 2026-10-31, [Q8's report](../../spikes/q8-arris-write/REPORT.md)).
-- stampino-brep's solids, W1 to W5, rebuilt so from truck's geometry, a revolution as
+- stampo-brep's solids, W1 to W5, rebuilt so from truck's geometry, a revolution as
   `NurbsSurface::revolution`, are valid to OpenCASCADE, of truck's volume and with every
   face where its name says. `Level::Full` took 136 s for a blade of 42 fitted faces and
   368 s for M1's outer scroll; `Level::Fast`, 0.01 s, and the same bodies, byte for byte
@@ -170,6 +170,6 @@ human accepted (ADR-0007). Each entry names the version it was seen on and where
   surfaces, 44.191 s to refuse the ten together. Its provenance records a fillet's faces as
   generated from the edge's `Forward` shape, whatever the edge's handle's orientation
   (0.9.1 and 0.13.0 alike, 2026-12-05, [Q17's report](../../spikes/q17-blend-shell/REPORT.md)).
-- 0.13.0 builds in place of 0.9.1 with no change to stampino's code, its fillets, chamfers
-  and shells on Q17's fixtures the same to rounding; stampino's tests were not run on it
+- 0.13.0 builds in place of 0.9.1 with no change to stampo's code, its fillets, chamfers
+  and shells on Q17's fixtures the same to rounding; stampo's tests were not run on it
   (2026-12-05, the same).

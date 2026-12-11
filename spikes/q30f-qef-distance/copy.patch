@@ -1,7 +1,7 @@
-diff --git a/crates/stampino/src/lib.rs b/crates/stampino/src/lib.rs
+diff --git a/crates/stampo/src/lib.rs b/crates/stampo/src/lib.rs
 index 246f5c9..7f33a8a 100644
---- a/crates/stampino/src/lib.rs
-+++ b/crates/stampino/src/lib.rs
+--- a/crates/stampo/src/lib.rs
++++ b/crates/stampo/src/lib.rs
 @@ -40,6 +40,7 @@ pub mod mesh;
  pub mod named;
  pub mod offset;
@@ -10,10 +10,10 @@ index 246f5c9..7f33a8a 100644
  mod point;
  mod raster;
  mod reach;
-diff --git a/crates/stampino/src/offset.rs b/crates/stampino/src/offset.rs
+diff --git a/crates/stampo/src/offset.rs b/crates/stampo/src/offset.rs
 index 008ed88..1b77c2c 100644
---- a/crates/stampino/src/offset.rs
-+++ b/crates/stampino/src/offset.rs
+--- a/crates/stampo/src/offset.rs
++++ b/crates/stampo/src/offset.rs
 @@ -198,7 +198,7 @@ fn span(t: &Topology) -> Result<i64, EvalError> {
  
  /// Every leaf holding no voxel within the band made a tile inside, or left to the
@@ -23,13 +23,13 @@ index 008ed88..1b77c2c 100644
      let t = grid.topology();
      let (mut edits, mut tiles) = (Vec::new(), Vec::new());
      for n in t.leaf_numbers() {
-diff --git a/crates/stampino/src/q30f.rs b/crates/stampino/src/q30f.rs
+diff --git a/crates/stampo/src/q30f.rs b/crates/stampo/src/q30f.rs
 new file mode 100644
 index 0000000..4780d40
 --- /dev/null
-+++ b/crates/stampino/src/q30f.rs
++++ b/crates/stampo/src/q30f.rs
 @@ -0,0 +1,107 @@
-+//! Q30f spike helpers: expose `Nearest` and mesh-backed offset/shell using stampino's own
++//! Q30f spike helpers: expose `Nearest` and mesh-backed offset/shell using stampo's own
 +//! grid edits, `Nearest`, `sampled`, and `prune`.
 +
 +use std::collections::BTreeSet;
@@ -42,7 +42,7 @@ index 0000000..4780d40
 +use crate::mesh::{Mesh, world};
 +use crate::offset::{Nearest, grown, prune};
 +
-+/// Wrapper exposing `stampino`'s own `Nearest` search.
++/// Wrapper exposing `stampo`'s own `Nearest` search.
 +pub struct MeshDistance(Nearest);
 +
 +impl MeshDistance {
@@ -88,7 +88,7 @@ index 0000000..4780d40
 +    })?;
 +    prune(&mut grid, band)?;
 +    let mut meta = sdf.meta.clone();
-+    meta.extra.remove("stampino.graph_hash");
++    meta.extra.remove("stampo.graph_hash");
 +    Ok(Sdf { grid, meta, hermite: None })
 +}
 +
@@ -133,6 +133,6 @@ index 0000000..4780d40
 +    })?;
 +    prune(&mut grid, band)?;
 +    let mut meta = sdf.meta.clone();
-+    meta.extra.remove("stampino.graph_hash");
++    meta.extra.remove("stampo.graph_hash");
 +    Ok(Sdf { grid, meta, hermite: None })
 +}

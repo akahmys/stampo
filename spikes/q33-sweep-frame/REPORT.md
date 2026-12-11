@@ -1,6 +1,6 @@
 # Sweep moving frame, SDF/Hermite evaluation, and B-rep fitting
 
-Q33 (ROADMAP.md §2 M9), run 2026-11-30 against stampino at commit `8d531db`, its plan
+Q33 (ROADMAP.md §2 M9), run 2026-11-30 against stampo at commit `8d531db`, its plan
 approved by the owner in the session, and run again 2026-12-01 at `be010f7` with the closed
 paths below added. It reads no code from outside the repository. Every figure below is in
 `OUTPUT.txt`, from the second run (`## run.sh be010f7 2026-12-01`), whose figures for the

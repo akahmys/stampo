@@ -1,5 +1,5 @@
 //! Q2's spike, writing (ROADMAP.md M2): can truck hold a thickened blade as a B-rep, its
-//! surfaces where stampino's SDF has them, and write it as STEP that reads back?
+//! surfaces where stampo's SDF has them, and write it as STEP that reads back?
 //!
 //! Steps 1 and 2: the blade's zero set as forty-two bicubic patches fitted through its
 //! points, joined at shared edges into a closed shell and a solid: its two sheets
@@ -15,9 +15,9 @@ use std::collections::BTreeMap;
 use std::error::Error;
 use std::f64::consts::PI;
 
-use stampino::curve::Search;
-use stampino::surface::Ruled;
-use stampino_param::{Curve, Graph, Law, MeridionalMap, Node, NodeId, OnMap, Ruled as RuledNode};
+use stampo::curve::Search;
+use stampo::surface::Ruled;
+use stampo_param::{Curve, Graph, Law, MeridionalMap, Node, NodeId, OnMap, Ruled as RuledNode};
 use truck_meshalgo::prelude::{MeshableShape, MeshedShape, OptimizingFilter, PolygonMesh};
 use truck_modeling::{
     BSplineSurface, Curve as TCurve, Edge, Face, ParametricSurface, Point3, Shell, Solid, Surface,
@@ -100,13 +100,13 @@ impl Blade<'_> {
 
     /// Half the thickness at t.
     fn radius(&self, t: f64) -> Result<f64, BoxError> {
-        Ok(0.5 * stampino::law::value::<f64>(&self.law, t)?)
+        Ok(0.5 * stampo::law::value::<f64>(&self.law, t)?)
     }
 
-    /// The field at `p`, d − τ(t*)/2, as stampino's thickening has it.
+    /// The field at `p`, d − τ(t*)/2, as stampo's thickening has it.
     fn phi(&self, p: [f64; 3]) -> Result<f64, BoxError> {
         let near = self.surface.nearest(p, &Search::DEFAULT)?;
-        Ok(near.distance - 0.5 * stampino::law::value::<f64>(&self.law, near.t)?)
+        Ok(near.distance - 0.5 * stampo::law::value::<f64>(&self.law, near.t)?)
     }
 
     /// The field's gradient at `p`, by central differences: the outward direction.

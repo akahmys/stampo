@@ -1,8 +1,8 @@
 ## run.sh 726994f 2026-12-05
-patching file 'crates/stampino/src/named.rs'
-patching file 'crates/stampino/src/lib.rs'
-patching file 'crates/stampino/src/named.rs'
-patching file 'crates/stampino/src/lib.rs'
+patching file 'crates/stampo/src/named.rs'
+patching file 'crates/stampo/src/lib.rs'
+patching file 'crates/stampo/src/named.rs'
+patching file 'crates/stampo/src/lib.rs'
 patching file Cargo.toml
 patching file Cargo.lock
 patching file 'spikes/q17-blend-shell/Cargo.toml'

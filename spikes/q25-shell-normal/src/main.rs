@@ -12,8 +12,8 @@ use std::f64::consts::PI;
 
 use brodo::hermite::Hermite;
 use brodo::tree::Axis;
-use stampino::{Settings, Unit, evaluate};
-use stampino_param::{
+use stampo::{Settings, Unit, evaluate};
+use stampo_param::{
     Curve, Cylinder, Extrusion, Graph, Law, MeridionalMap, Node, NodeId, OnMap, Profile, Ruled,
     Scroll, Shell, Thickening, Tpms, TpmsKind, Transform, Value,
 };
@@ -108,7 +108,7 @@ fn digest(c: &Crossings) -> u64 {
 
 #[cfg(feature = "instrumented")]
 fn straddles() -> Vec<[f64; 3]> {
-    stampino::q25_straddles()
+    stampo::q25_straddles()
 }
 
 #[cfg(not(feature = "instrumented"))]
@@ -118,7 +118,7 @@ fn straddles() -> Vec<[f64; 3]> {
 
 #[cfg(feature = "instrumented")]
 fn second() -> Vec<[f64; 3]> {
-    stampino::q25_second()
+    stampo::q25_second()
 }
 
 #[cfg(not(feature = "instrumented"))]
@@ -128,7 +128,7 @@ fn second() -> Vec<[f64; 3]> {
 
 #[cfg(feature = "instrumented")]
 fn inner() -> Vec<[f64; 3]> {
-    stampino::q25_inner()
+    stampo::q25_inner()
 }
 
 #[cfg(not(feature = "instrumented"))]
@@ -210,7 +210,7 @@ fn main() -> Result<(), BoxError> {
     measure("(e) sheet hollowed to 0.2, h 0.25", &graph, m, m_shell, 0.25)?;
     let hollow = graph.add(Node::Cylinder(Cylinder::new(4.5, -1.0, 4.5)))?;
     let hollowed = graph.add(Node::Shell(Shell::new(hollow, 0.5)))?;
-    let through = graph.add(Node::Union(stampino_param::Union::new(vec![hollowed, thick])))?;
+    let through = graph.add(Node::Union(stampo_param::Union::new(vec![hollowed, thick])))?;
     measure("(g) blade 1.6 through a cylinder hollowed to 0.5, h 0.5", &graph, thick, through, 0.5)?;
     let c = cylinder(&mut graph)?;
     let c_shell = graph.add(Node::Shell(Shell::new(c, 1.0)))?;

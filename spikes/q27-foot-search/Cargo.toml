@@ -5,7 +5,7 @@ edition = "2024"
 publish = false
 
 # A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
-# stampino's two foot searches, a TPMS sheet's and a shell's; nothing from outside the
+# stampo's two foot searches, a TPMS sheet's and a shell's; nothing from outside the
 # repository but what the workspace already takes. Built against HEAD's crates as they are,
 # and against a copy of the workspace whose patch (REPORT.md) the `instrumented` feature
 # reads.
@@ -15,16 +15,16 @@ publish = false
 instrumented = []
 
 [dependencies]
-stampino = { path = "../../crates/stampino" }
-stampino-param = { path = "../../crates/stampino-param" }
+stampo = { path = "../../crates/stampo" }
+stampo-param = { path = "../../crates/stampo-param" }
 brodo = "1"
 
 # The workspace's own profiles (docs/templates/spike.md item 4).
 [profile.dev.package."*"]
 opt-level = 2
 
-[profile.dev.package.stampino]
+[profile.dev.package.stampo]
 opt-level = 1
 
-[profile.dev.package.stampino-param]
+[profile.dev.package.stampo-param]
 opt-level = 1

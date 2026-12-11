@@ -7,8 +7,8 @@
 
 use brodo::field::LEAF_VOXELS;
 use brodo::tree::Axis;
-use stampino::{Settings, evaluate};
-use stampino_param::{Node, Transform};
+use stampo::{Settings, evaluate};
+use stampo_param::{Node, Transform};
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
@@ -29,10 +29,10 @@ fn main() -> Result<(), BoxError> {
     let h: f64 = args.get(1).ok_or("m1 <h> [dump]")?.parse()?;
     let dump = args.get(2).is_some_and(|a| a == "dump");
     let path = format!(
-        "{}/../../crates/stampino/tests/golden/m1_radial_impeller.json",
+        "{}/../../crates/stampo/tests/golden/m1_radial_impeller.json",
         env!("CARGO_MANIFEST_DIR")
     );
-    let (mut graph, root) = stampino_param::read(&std::fs::read(path)?)?;
+    let (mut graph, root) = stampo_param::read(&std::fs::read(path)?)?;
     let root = graph.add(Node::Transform(Transform::new(root).moved(MOVE.map(|m| m * h))))?;
     let settings =
         Settings::new(h, Settings::DEFAULT_BAND)?.with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;

@@ -2,12 +2,12 @@
 //! match the B-rep's? The plan approved 2026-11-19 set the rules, the reference and the
 //! measure before this was run (REPORT.md).
 //!
-//! A: surface nets' triangles named by three rules, each by stampino's own deciding face
+//! A: surface nets' triangles named by three rules, each by stampo's own deciding face
 //! (probe.rs): R1 the crossing on the quad's edge, R2 the triangle's centroid, R3 its
 //! vertices' majority. Each is set against the face of the exact solid nearest the
 //! triangle's centroid, worked out here in closed form.
 //! B: each face of a B-rep written as STEP and read back by DRAWEXE, its triangles' centroids
-//! named by stampino's deciding face, counted by the B-rep's name.
+//! named by stampo's deciding face, counted by the B-rep's name.
 //! C: R1's time against the mesh's size.
 
 use std::collections::BTreeMap;
@@ -15,10 +15,10 @@ use std::f64::consts::PI;
 use std::path::Path;
 use std::time::Instant;
 
-use stampino::probe::{Probe, edges, probe};
-use stampino::{Settings, Unit, evaluate, surface_nets};
-use stampino_param::primitives::{cuboid, sphere};
-use stampino_param::{
+use stampo::probe::{Probe, edges, probe};
+use stampo::{Settings, Unit, evaluate, surface_nets};
+use stampo_param::primitives::{cuboid, sphere};
+use stampo_param::{
     CircularPattern, Curve, Cylinder, Difference, Extrusion, Graph, Intersection, Law,
     LinearPattern, MeridionalMap, Node, NodeId, OnMap, Profile, Representation, Revolution,
     Ruled, Scroll, Thickening, Transform, Value,
@@ -205,7 +205,7 @@ fn area(v: &[[f64; 3]], t: &[u32; 3]) -> f64 {
 }
 
 /// Each triangle's name by R1, R2 and R3, and each rule's time in milliseconds.
-fn named(graph: &Graph, root: NodeId, h: f64) -> (stampino::Mesh, [Vec<String>; 3], [f64; 3]) {
+fn named(graph: &Graph, root: NodeId, h: f64) -> (stampo::Mesh, [Vec<String>; 3], [f64; 3]) {
     let s = settings(h);
     let sdf = evaluate(graph, root, &s).unwrap();
     let mesh = surface_nets(&sdf).unwrap();
@@ -467,11 +467,11 @@ fn part_b(dir: &Path) {
         let Representation::Brep(shape) = graph.representation(root).unwrap() else {
             panic!("{name} has no B-rep")
         };
-        let brep = stampino_brep::brep(&shape, Unit::Millimetre).unwrap();
+        let brep = stampo_brep::brep(&shape, Unit::Millimetre).unwrap();
         let file = dir.join(format!("{name}.stp"));
         std::fs::write(&file, brep.step().unwrap()).unwrap();
-        let tri = stampino_brep::read(&file, Unit::Millimetre, deflection).unwrap();
-        let stampino_brep::Names::Named(names) = tri.names() else { panic!("{name} unnamed") };
+        let tri = stampo_brep::read(&file, Unit::Millimetre, deflection).unwrap();
+        let stampo_brep::Names::Named(names) = tri.names() else { panic!("{name} unnamed") };
         let field = probe(&graph, root, &settings(h)).unwrap();
         let mut tally: BTreeMap<&str, BTreeMap<String, usize>> = BTreeMap::new();
         for (t, &f) in tri.triangles().iter().zip(tri.faces()) {

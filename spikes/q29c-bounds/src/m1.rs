@@ -4,8 +4,8 @@
 //! crossings' count and a digest of them, so that the work is shown to be the same.
 
 use brodo::tree::Axis;
-use stampino::{Settings, evaluate};
-use stampino_param::{Node, Transform};
+use stampo::{Settings, evaluate};
+use stampo_param::{Node, Transform};
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
@@ -23,10 +23,10 @@ impl Fold {
 
 fn main() -> Result<(), BoxError> {
     let path = format!(
-        "{}/../../crates/stampino/tests/golden/m1_radial_impeller.json",
+        "{}/../../crates/stampo/tests/golden/m1_radial_impeller.json",
         env!("CARGO_MANIFEST_DIR")
     );
-    let (mut graph, root) = stampino_param::read(&std::fs::read(path)?)?;
+    let (mut graph, root) = stampo_param::read(&std::fs::read(path)?)?;
     let root = graph.add(Node::Transform(Transform::new(root).moved(MOVE)))?;
     let settings =
         Settings::new(1.0, Settings::DEFAULT_BAND)?.with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;

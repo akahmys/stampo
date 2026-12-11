@@ -1,5 +1,5 @@
 //! Q29: the sampling lattice moved by θ voxels along each axis, θ read from `Q29_SHIFT` by
-//! the patched copy's `stampino::q29`, and the failures a face two operands share causes
+//! the patched copy's `stampo::q29`, and the failures a face two operands share causes
 //! where a sample lies on it, measured (REPORT.md).
 //!
 //! `sweep`: M3's bracket, M4's housing and M1's volute at each voxel of `VOXELS`: Hermite
@@ -12,8 +12,8 @@
 use brodo::cache::{CacheEntry, from_bytes, to_bytes};
 use brodo::frozen::freeze;
 use brodo::hermite::HermiteView;
-use stampino::{Settings, Unit, evaluate, named_mesh, surface_nets};
-use stampino_param::{
+use stampo::{Settings, Unit, evaluate, named_mesh, surface_nets};
+use stampo_param::{
     Blend, BlendOperation, CircularPattern, Composite, Cylinder, Difference, Extrusion, Graph,
     Intersection, LinearPattern, Node, NodeId, Parameter, Shell, Tpms, TpmsKind, Transform, Union,
 };
@@ -26,8 +26,8 @@ const VOXELS: [f64; 14] =
 
 fn golden(name: &str) -> Result<(Graph, NodeId), BoxError> {
     let path =
-        format!("{}/../../crates/stampino/tests/golden/{name}.json", env!("CARGO_MANIFEST_DIR"));
-    Ok(stampino_param::read(&std::fs::read(path)?)?)
+        format!("{}/../../crates/stampo/tests/golden/{name}.json", env!("CARGO_MANIFEST_DIR"));
+    Ok(stampo_param::read(&std::fs::read(path)?)?)
 }
 
 /// Whether `p` lies in M3's bracket, each operand a closed set, as its golden graph builds
@@ -103,7 +103,7 @@ fn least_distance(name: &str, h: f64, theta: f64) -> f64 {
 /// The point of voxel `v` at `offset` voxels past its index, θ added: 0 its corner, ½ its
 /// centre.
 fn at(v: [i32; 3], h: f64, offset: f64) -> [f64; 3] {
-    let theta = stampino::q29::shift();
+    let theta = stampo::q29::shift();
     v.map(|i| (f64::from(i) + offset + theta) * h)
 }
 
@@ -133,7 +133,7 @@ impl Signs {
 }
 
 /// M3's SDF leaves' signs at their centres, against the bracket.
-fn sdf_signs(sdf: &stampino::Sdf, h: f64) -> Result<Signs, BoxError> {
+fn sdf_signs(sdf: &stampo::Sdf, h: f64) -> Result<Signs, BoxError> {
     let mut s = Signs::default();
     let t = sdf.grid.topology();
     for n in t.leaf_numbers() {
@@ -158,7 +158,7 @@ fn hermite_signs(set: &brodo::hermite::Hermite, h: f64) -> Result<Signs, BoxErro
 
 /// The SDF mesh's vertices within a boss's or the upright's foot near z = 3, inside the
 /// bracket: the count the first probe made (not a measure the rule reads).
-fn feet(sdf: &stampino::Sdf, h: f64) -> Result<usize, BoxError> {
+fn feet(sdf: &stampo::Sdf, h: f64) -> Result<usize, BoxError> {
     let mesh = surface_nets(sdf)?;
     let near = |z: f64| (z - 3.0).abs() < 0.6 * h;
     let boss = |x: f64, y: f64| {
@@ -169,17 +169,17 @@ fn feet(sdf: &stampino::Sdf, h: f64) -> Result<usize, BoxError> {
 }
 
 fn run_sweep() -> Result<(), BoxError> {
-    let theta = stampino::q29::shift();
+    let theta = stampo::q29::shift();
     for name in ["m3_bracket", "m4_housing", "m1_volute"] {
         let (graph, root) = golden(name)?;
         for h in VOXELS {
-            let _ = stampino::q29::take_zeros();
+            let _ = stampo::q29::take_zeros();
             let plain = Settings::new(h, Settings::DEFAULT_BAND)?;
             let sdf = evaluate(&graph, root, &plain)?;
-            let [z_sdf, _] = stampino::q29::take_zeros();
+            let [z_sdf, _] = stampo::q29::take_zeros();
             let with = plain.with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;
             let made = evaluate(&graph, root, &with);
-            let [_, z_hermite] = stampino::q29::take_zeros();
+            let [_, z_hermite] = stampo::q29::take_zeros();
             let f1 = match &made {
                 Ok(_) => "made".to_owned(),
                 Err(e) => format!("refused {e:?}"),
@@ -308,11 +308,11 @@ fn fixtures() -> Result<Vec<(String, Graph, NodeId, f64)>, BoxError> {
 }
 
 fn run_q28() -> Result<(), BoxError> {
-    let theta = stampino::q29::shift();
+    let theta = stampo::q29::shift();
     let all = fixtures()?;
     println!("q28 θ {theta}: {} fixtures", all.len());
     for (name, graph, root, h) in all {
-        let _ = stampino::q29::take_zeros();
+        let _ = stampo::q29::take_zeros();
         let with = Settings::new(h, Settings::DEFAULT_BAND)?
             .with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;
         let hermite = match evaluate(&graph, root, &with) {
@@ -326,7 +326,7 @@ fn run_q28() -> Result<(), BoxError> {
             Ok((_, n)) => format!("made, {} faces", n.faces().len()),
             Err(e) => format!("refused {e:?}"),
         };
-        let [z_sdf, z_hermite] = stampino::q29::take_zeros();
+        let [z_sdf, z_hermite] = stampo::q29::take_zeros();
         println!(
             "{name}, h {h} θ {theta}: Hermite {hermite}; named mesh {named}; Z sdf {z_sdf} hermite {z_hermite}"
         );
@@ -335,7 +335,7 @@ fn run_q28() -> Result<(), BoxError> {
 }
 
 fn run_roundtrip() -> Result<(), BoxError> {
-    let theta = stampino::q29::shift();
+    let theta = stampo::q29::shift();
     let (graph, root) = golden("m3_bracket")?;
     let settings =
         Settings::new(1.0, Settings::DEFAULT_BAND)?.with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;

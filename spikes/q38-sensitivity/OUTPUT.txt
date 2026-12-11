@@ -1,14 +1,14 @@
 ## run.sh d4f64ce 2026-12-05
-patching file 'crates/stampino/src/error.rs'
-patching file 'crates/stampino/src/field.rs'
-patching file 'crates/stampino/src/grid/csg.rs'
-patching file 'crates/stampino/src/grid/scalar.rs'
-patching file 'crates/stampino/src/instance.rs'
-patching file 'crates/stampino/src/lib.rs'
-patching file 'crates/stampino/src/point.rs'
-patching file 'crates/stampino/src/transform.rs'
-patching file 'crates/stampino-param/src/expr.rs'
-patching file 'crates/stampino-param/src/graph.rs'
+patching file 'crates/stampo/src/error.rs'
+patching file 'crates/stampo/src/field.rs'
+patching file 'crates/stampo/src/grid/csg.rs'
+patching file 'crates/stampo/src/grid/scalar.rs'
+patching file 'crates/stampo/src/instance.rs'
+patching file 'crates/stampo/src/lib.rs'
+patching file 'crates/stampo/src/point.rs'
+patching file 'crates/stampo/src/transform.rs'
+patching file 'crates/stampo-param/src/expr.rs'
+patching file 'crates/stampo-param/src/graph.rs'
 ## The patch: files, lines added, lines removed
 10
 642

@@ -17,10 +17,10 @@ use arris::topo::builder::{
 };
 use arris::topo::entity::{BodyKind, EdgeGeometry};
 use arris::topo::{Model, Orientation};
-use stampino::curve::{Search, point, signed_distance};
-use stampino::path::Path;
-use stampino::sweep::{Station, Swept};
-use stampino_param::{
+use stampo::curve::{Search, point, signed_distance};
+use stampo::path::Path;
+use stampo::sweep::{Station, Swept};
+use stampo_param::{
     Curve, Curve3d, Graph, Interpolation, Law, Node, NodeId, Profile, Sweep, Unit, crosses,
 };
 
@@ -257,7 +257,7 @@ impl Morph {
         let mut points = Vec::with_capacity(count);
         let mut weights = Vec::with_capacity(count);
         for j in 0..count {
-            let v = |c: usize| stampino::law::value::<f64>(&self.laws[3 * j + c], t).unwrap();
+            let v = |c: usize| stampo::law::value::<f64>(&self.laws[3 * j + c], t).unwrap();
             let w = v(2);
             points.push([v(0) / w, v(1) / w]);
             weights.push(w);

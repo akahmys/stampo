@@ -1,16 +1,16 @@
 //! How many points across a thickening's quarter put a skewed blade's faces within 10⁻⁴ of
 //! its zero set, and at what cost? Built against copies of the workspace whose
-//! `crates/stampino-brep/src/blade.rs` sets `ACROSS` to 17, 21, 25, 29 and 33, it prints, for
+//! `crates/stampo-brep/src/blade.rs` sets `ACROSS` to 17, 21, 25, 29 and 33, it prints, for
 //! `tests/write.rs`'s blade and its two skewed blades, how far their faces lie from the
 //! zero set at most, by `write.rs`'s `farthest`, and for M1's impeller, read from its golden
 //! graph, its B-rep's time, faces and STEP text's bytes.
 
 use std::time::Instant;
 
-use stampino::curve::Search;
-use stampino::surface::Ruled as RuledSurface;
-use stampino_brep::{Brep, BrepError, brep};
-use stampino_param::{
+use stampo::curve::Search;
+use stampo::surface::Ruled as RuledSurface;
+use stampo_brep::{Brep, BrepError, brep};
+use stampo_param::{
     Curve, Graph, Law, MeridionalMap, Node, NodeId, OnMap, Representation, Ruled, Thickening,
     Unit, read,
 };
@@ -43,7 +43,7 @@ fn b_rep(graph: &Graph, root: NodeId) -> Result<Brep, BoxError> {
     }
 }
 
-/// write.rs's `farthest`: φ at (k + 1/3)/9 on each face, by stampino's nearest point.
+/// write.rs's `farthest`: φ at (k + 1/3)/9 on each face, by stampo's nearest point.
 fn farthest(b: &Brep, ruled: &RuledSurface<'_>, law: &Law) -> Result<f64, BoxError> {
     let m = b.model();
     let samples: Vec<f64> = (0..9).map(|k| (f64::from(k) + 1.0 / 3.0) / 9.0).collect();
@@ -54,7 +54,7 @@ fn farthest(b: &Brep, ruled: &RuledSurface<'_>, law: &Law) -> Result<f64, BoxErr
             for &v in &samples {
                 let p = surface.eval(u, v).point;
                 let near = ruled.nearest([p.x, p.y, p.z], &Search::DEFAULT)?;
-                let phi = near.distance - 0.5 * stampino::law::value::<f64>(law, near.t)?;
+                let phi = near.distance - 0.5 * stampo::law::value::<f64>(law, near.t)?;
                 worst = worst.max(phi.abs());
             }
         }
@@ -70,7 +70,7 @@ fn main() -> Result<(), BoxError> {
         let worst = farthest(&b, &RuledSurface::of(&graph, surface)?, &law)?;
         println!("{name} blade: farthest {worst:e}");
     }
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../crates/stampino/tests/golden/m1_radial_impeller.json");
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../crates/stampo/tests/golden/m1_radial_impeller.json");
     let (graph, root) = read(&std::fs::read(path)?)?;
     let start = Instant::now();
     let b = b_rep(&graph, root)?;

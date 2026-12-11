@@ -1,7 +1,7 @@
 //! Q13's spike (ROADMAP.md §3): how fast does a smooth join of radius k change against the
 //! distance, so that the narrow band's classification holds (ADR-0016, ADR-0028), and how far
 //! past the band must its operands be held; and do arris 0.9.1's `fillet` and `shell` build
-//! on stampino's solids?
+//! on stampo's solids?
 //!
 //! `q13-smooth joins` takes pairs of solids with a closed-form distance each, and two smooth
 //! joins of radius k: the quadratic polynomial minimum, min(a, b) − k·s²/4 with
@@ -16,7 +16,7 @@
 //!    to (|φ(c)| − band·h)/R (ADR-0028's measure). The largest such value is the case's need;
 //!    the regions and voxels misclassified at L = 1 are counted. The steepest change between
 //!    voxels a step apart along an axis is printed beside it.
-//! 2. **The band its operands need.** Each operand evaluated by stampino at a band of B′
+//! 2. **The band its operands need.** Each operand evaluated by stampo at a band of B′
 //!    voxels, joined voxel by voxel from the grids, clamped to the result's band, and compared
 //!    at every voxel of the box with the closed-form join clamped so; the smallest B′ tried
 //!    with no voxel off is the need.
@@ -32,8 +32,8 @@ use std::error::Error;
 use std::f64::consts::SQRT_2;
 use std::time::Instant;
 
-use stampino::{Settings, Unit, evaluate};
-use stampino_param::{Curve, Extrusion, Graph, Node, NodeId, Profile};
+use stampo::{Settings, Unit, evaluate};
+use stampo_param::{Curve, Extrusion, Graph, Node, NodeId, Profile};
 
 type BoxError = Box<dyn Error + Send + Sync>;
 
@@ -250,8 +250,8 @@ fn need(field: &dyn Fn([f64; 3]) -> f64, boxed: [(i32, i32); 3], h: f64, band: f
 /// The voxels of the box where the join of the grids, clamped to the band, is off the
 /// closed form's by more than `tol`, and the most it is off.
 fn off(
-    ga: &stampino::brodo::grid::Grid<f32>,
-    gb: &stampino::brodo::grid::Grid<f32>,
+    ga: &stampo::brodo::grid::Grid<f32>,
+    gb: &stampo::brodo::grid::Grid<f32>,
     exact: &dyn Fn([f64; 3]) -> f64,
     join: &dyn Fn(f64, f64) -> f64,
     boxed: [(i32, i32); 3],
@@ -433,7 +433,7 @@ fn corner() {
 }
 
 // ---------------------------------------------------------------------------------------
-// arris's fillet and shell on stampino-brep's solids.
+// arris's fillet and shell on stampo-brep's solids.
 
 mod brep {
     use std::collections::{BTreeMap, BTreeSet};
@@ -447,9 +447,9 @@ mod brep {
     use arris::ops::measure::mass_properties;
     use arris::ops::{ShellSide, fillet, shell};
     use arris::topo::{Body, Edge, Model};
-    use stampino::Unit as Length;
-    use stampino_brep::Brep;
-    use stampino_param::{
+    use stampo::Unit as Length;
+    use stampo_brep::Brep;
+    use stampo_param::{
         Curve, Cylinder, Extrusion, Graph, Law, MeridionalMap, Node, NodeId, OnMap, Profile,
         Representation, Ruled, Scroll, Thickening, Value, primitives,
     };
@@ -461,7 +461,7 @@ mod brep {
 
     fn built(graph: &Graph, root: NodeId) -> Result<Brep, BoxError> {
         match graph.representation(root)? {
-            Representation::Brep(shape) => Ok(stampino_brep::brep(&shape, Length::Millimetre)?),
+            Representation::Brep(shape) => Ok(stampo_brep::brep(&shape, Length::Millimetre)?),
             Representation::SdfOnly(_) => Err("SDF only".into()),
         }
     }
@@ -600,8 +600,8 @@ mod brep {
                 continue;
             }
             let brep = if case.name == "bracket" {
-                let golden = concat!(env!("CARGO_MANIFEST_DIR"), "/../../crates/stampino/tests/golden/m3_bracket.json");
-                let (graph, root) = stampino_param::read(&std::fs::read(golden)?)?;
+                let golden = concat!(env!("CARGO_MANIFEST_DIR"), "/../../crates/stampo/tests/golden/m3_bracket.json");
+                let (graph, root) = stampo_param::read(&std::fs::read(golden)?)?;
                 built(&graph, root)?
             } else {
                 let mut graph = Graph::new();

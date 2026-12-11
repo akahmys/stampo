@@ -28,13 +28,13 @@ Line numbers are those of the documents at commit 0445cd1.
 lofts, lattices and arbitrary implicit functions among the node kinds, local frames
 (ARCHITECTURE.md:84–88); differentiation with respect to a design parameter, `Dual` taking
 x, y and z alone (285–289); `rhai` scripts (291–294); a lattice's beams binned per leaf
-(307); slicing to the CLI format, and slicing as stampino's (37, 310); interval-arithmetic
+(307); slicing to the CLI format, and slicing as stampo's (37, 310); interval-arithmetic
 narrowing (314); a STEP reader's error naming the entity and its instance (561). Group 1
 took each out of ARCHITECTURE.md or reworded it to the code (2026-11-22).
 
 **Statements the code contradicts**: the free pair `sdf.version`, which brodo 1 writes
-`brodo.sdf.version` (573, already on the review's list); `stampino-param` and
-`stampino-brep` depending on `thiserror` too, which §2 leaves out (36–38); a face's name
+`brodo.sdf.version` (573, already on the review's list); `stampo-param` and
+`stampo-brep` depending on `thiserror` too, which §2 leaves out (36–38); a face's name
 said not to name its composite (471). Group 1 corrected each (2026-11-22).
 
 **Errors no test brings about**: `EvalError::UnsupportedTile`, `SourcesApart`, `NoNormal`
@@ -48,7 +48,7 @@ bracket at a voxel of 0.5 reaches it, where two operands' faces meet on the latt
 (Q29, 2026-11-27).
 
 **Public values no test states**: `ReadLimits::DEFAULT`'s nodes, profile vertices and
-pattern copies (277–278); `stampino_brep::ReadLimits::DEFAULT`, 64 MiB, 2¹⁶ faces, 2²²
+pattern copies (277–278); `stampo_brep::ReadLimits::DEFAULT`, 64 MiB, 2¹⁶ faces, 2²²
 triangles, 300 s (550); `Settings::DEFAULT_BAND` of 3 (302); `DEFAULT_HERMITE_STEPS` of
 160 (345); `MAX_PATH` of 1024 (395); the cache file's version 3 (349). Tests use each by
 name, so a changed value fails nothing. Group 3 (2026-11-22) asserted each by value, and
@@ -58,7 +58,7 @@ name, so a changed value fails nothing. Group 3 (2026-11-22) asserted each by va
 relies on most: a union's operands keeping their order (267), the face numbering of a
 scroll's pieces (491) and of an extrusion (479), and STL coordinates in units other than
 millimetres (311). Group 4 (2026-11-22) made those four and a union's split tiles (304) fail when false, moved fifteen
-rows with nothing of stampino's to test to scope, and left eighteen to the code's reading.
+rows with nothing of stampo's to test to scope, and left eighteen to the code's reading.
 
 ## ARCHITECTURE.md §1–3
 
@@ -67,20 +67,20 @@ rows with nothing of stampino's to test to scope, and left eighteen to the code'
 | 8 | Pure Rust: no C compiled into any member | `checks.sh` `cc_reached` (controls.sh) | checks | catches the `cc` crate; a prebuilt `-sys` link would pass |
 | 9 | A graph evaluates into an SDF | union.rs `every_voxel_is_the_smaller_reference_distance` | checks | |
 | 10 | …into a mesh for making | mesh.rs `a_cylinder_is_closed_outward_and_near_its_surface` | checks | |
-| 10 | …into a B-rep | stampino-brep write.rs `a_cylinder_is_its_radius_and_height` | checks | |
+| 10 | …into a B-rep | stampo-brep write.rs `a_cylinder_is_its_radius_and_height` | checks | |
 | 12 | A library; shapes are written in code | — | scope | |
 | 12 | Shapes are viewed through files written: STL, STEP, GridView | acceptance_m3.rs, occt.rs | checks | no GridView file test |
 | 13–30 | No viewer or GUI; no device nodes; no integration platform; out of scope: device procedures, judging manufacturability, importing meshes, the volume structure, numerical analysis; never SDF to B-rep | — | scope | 14 statements |
-| 36 | `stampino-param` holds nodes, canonical form and serialization | canonical.rs `a_graph_read_back_writes_the_same_bytes` | checks | |
+| 36 | `stampo-param` holds nodes, canonical form and serialization | canonical.rs `a_graph_read_back_writes_the_same_bytes` | checks | |
 | 36 | …representability flags | represent.rs `a_tpms_is_sdf_only` | checks | |
 | 36 | …templates | template.rs `a_template_expanded_is_its_shape_built_by_hand` | checks | |
-| 36 | `stampino-param` depends on serde, serde_json, sha2, thiserror alone | — | none | no allow-list of outside dependencies; the rules stage, group 5 |
-| 37 | `stampino` evaluates SDFs, Booleans, meshes, measurements, sources | union.rs, mesh.rs, thickness.rs, source.rs | checks | |
-| 37 | `stampino` slices | — | corrected | taken out, group 1: slicing is brodo's, used in tests alone |
-| 37 | `stampino` depends on `stampino-param` and brodo alone | `workspace.py` layers | scope | the layers' rule, the rules stage; group 4 |
-| 38 | `stampino-brep` builds a B-rep and writes STEP | write.rs `the_step_text_is_an_exchange_structure` | checks | |
+| 36 | `stampo-param` depends on serde, serde_json, sha2, thiserror alone | — | none | no allow-list of outside dependencies; the rules stage, group 5 |
+| 37 | `stampo` evaluates SDFs, Booleans, meshes, measurements, sources | union.rs, mesh.rs, thickness.rs, source.rs | checks | |
+| 37 | `stampo` slices | — | corrected | taken out, group 1: slicing is brodo's, used in tests alone |
+| 37 | `stampo` depends on `stampo-param` and brodo alone | `workspace.py` layers | scope | the layers' rule, the rules stage; group 4 |
+| 38 | `stampo-brep` builds a B-rep and writes STEP | write.rs `the_step_text_is_an_exchange_structure` | checks | |
 | 38 | …reads STEP back as a triangulation by face | read.rs `a_cylinder_reads_back_named_closed_and_in_the_unit_asked` | checks | DRAWEXE, push stage |
-| 38 | …depends on `stampino-param`, `stampino` and arris | `workspace.py` layers | scope | the layers' rule, the rules stage; group 4 |
+| 38 | …depends on `stampo-param`, `stampo` and arris | `workspace.py` layers | scope | the layers' rule, the rules stage; group 4 |
 | 38 | OpenCASCADE is run as a program, not linked | read.rs `reading_is_refused_before_or_without_opencascade`; `cc_reached` | checks | |
 | 40 | The crates' order is Rule 11's, in `project.py` | `workspace.py` (LAYERS), selftest | checks | |
 | 43 | brodo comes from crates.io | `deny.toml` sources; `workspace.py` | checks | |
@@ -161,7 +161,7 @@ rows with nothing of stampino's to test to scope, and left eighteen to the code'
 | 236–241 | Templates: solid root, defaults, overrides, `UnknownParameter`, `NotAParameter`, written expanded | template.rs, acceptance.rs | checks | a composite in a pattern untested |
 | 242 | A source does not say its composite | — | scope | a stated limit |
 | 248 | Every node has both evaluations or a flag | represent.rs | touches | left to the code's reading, group 4 |
-| 249–254 | `has_brep`; the flag propagates; only reached nodes count; `brep` takes a `Brepable` alone | represent.rs; stampino-brep `brep` doctest and `compile_fail` doctest | checks | |
+| 249–254 | `has_brep`; the flag propagates; only reached nodes count; `brep` takes a `Brepable` alone | represent.rs; stampo-brep `brep` doctest and `compile_fail` doctest | checks | |
 | 254 | Only `representation` makes the two types | — | scope | privacy |
 | 261–262 | Canonical form, stable hash; untrusted | canonical.rs, acceptance.rs | checks | |
 | 265–266 | Only reached nodes, alike written once | canonical.rs | checks | |
@@ -257,7 +257,7 @@ rows with nothing of stampino's to test to scope, and left eighteen to the code'
 | Where | Claim | Held by | Strength | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | 422–423 | Built and written by arris; vertices, edges, faces, pcurves | write.rs `the_step_text_is_an_exchange_structure`, `each_pcurve_lies_where_its_edge_runs` | checks | |
-| 424 | Each solid passes arris's fast check, else `Kernel` | write.rs `solids_apart_have_no_b_rep_in_common` | corrected | `Kernel` brought about by arris's Boolean; its fast check on a solid stampino assembled documented as a defect's guard, group 2 |
+| 424 | Each solid passes arris's fast check, else `Kernel` | write.rs `solids_apart_have_no_b_rep_in_common` | corrected | `Kernel` brought about by arris's Boolean; its fast check on a solid stampo assembled documented as a defect's guard, group 2 |
 | 425–432 | Full check in tests; sweeps' planes, cylinders, cones; faces per edge and span; fitted faces; pcurves exact | write.rs, fit.rs, occt.rs | checks | blade, scroll, torus too slow for the full check |
 | 430 | No fitted face folds at a corner | write.rs | touches | left to the code's reading, group 4 |
 | 433 | A plane's tolerance twice its farthest point | — | none | left to the code's reading, group 5 |
@@ -289,7 +289,7 @@ rows with nothing of stampino's to test to scope, and left eighteen to the code'
 | 526–531 | `Brep::fused`, 300 faces counted first | write.rs | checks | |
 | 529–533 | Lumps apart; one solid as is; faces not counted; a refused fusion | write.rs `one_solid_fused_is_kept_as_it_is` | checks | one solid as is alone, group 5; lumps written apart are arris's writer's; the inputs' faces not counted and a refused fusion left to the code's reading |
 | 535 | A union is no difference's operand | write.rs | checks | |
-| 538 | Only `stampino-brep` reads or writes STEP | — | scope | |
+| 538 | Only `stampo-brep` reads or writes STEP | — | scope | |
 | 539 | DRAWEXE from the PATH or `with_program`, else `NoProgram` | read.rs | checks | |
 | 540 | DRAWEXE in a scratch directory, on a copy | read.rs `the_program_runs_apart_on_a_copy` | checks | without DRAWEXE, group 5 |
 | 542–557 | Triangulated by face, names, f32 points by bits, units, degenerate triangles out, limits, result line, STL lengths, closure, `TooFine`, stopped at its seconds, files read within limits | read.rs unit and DRAWEXE tests, acceptance.rs, seeds.rs | checks | |
@@ -303,11 +303,11 @@ rows with nothing of stampino's to test to scope, and left eighteen to the code'
 | Where | Claim | Held by | Strength | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | 569–572 | Input graph and settings; outputs SDF, Hermite data, STL, measurements, sources, STEP; deterministic; a stable hash | interface.rs, hermite.rs, mesh.rs, thickness.rs, source.rs, write.rs, determinism.rs, impeller.rs | checks | "chosen outputs" is `with_hermite` alone |
-| 570 | A GridView file | acceptance.rs | scope | brodo's writer; the round trip measured bit for bit (2026-11-22), nothing of stampino's to break; group 4 |
+| 570 | A GridView file | acceptance.rs | scope | brodo's writer; the round trip measured bit for bit (2026-11-22), nothing of stampo's to break; group 4 |
 | 573 | `evaluate` gives a `Sdf`; units; voxel to corner; budget 2²², at most 2³² − 1, counted first, once a path; joins' budget | interface.rs, unit.rs, budget.rs | checks | |
 | 573 | The free pair `sdf.version` | interface.rs `the_metadata_carries_the_graphs_hash_and_format` | corrected | reworded to `brodo.sdf.version`, which the test asserts, group 1 |
 | 573 | `evaluate_with_sources` counts the budget alike | budget.rs `a_cylinder_with_its_sources_takes_its_216_regions_and_no_fewer` | checks | group 2 |
-| 573 | `stampino` re-exports brodo | interface.rs `brodo_is_named_through_stampino` | checks | group 5 |
+| 573 | `stampo` re-exports brodo | interface.rs `brodo_is_named_through_stampo` | checks | group 5 |
 | 574 | A failure names the node; brodo's refusals name none | laws.rs, budget.rs | checks | |
 | 582–587 | \|∇φ\| ≈ 1; φ = 0 on analytic shapes; Booleans, blends, shells by closed forms; determinism; golden images; thin walls; SDF-only refused at compile time | cylinder.rs, sphere.rs, primitives.rs, union.rs, blend.rs, shell.rs, determinism.rs, impeller.rs, thickness.rs, the `compile_fail` doctest | checks | \|∇φ\| on the cylinder alone |
 

@@ -1,7 +1,7 @@
 # QEF Dual Contouring self-intersection repair
 
 Q16b (ROADMAP.md §3, M7, following `spikes/q16-dc-qef/REPORT.md`), run 2026-11-30 against
-stampino at commit `17e7613`, its plan approved by the owner in the session. It reads no code
+stampo at commit `17e7613`, its plan approved by the owner in the session. It reads no code
 from outside the repository. Every figure below is in `OUTPUT.txt`, one run of:
 
 ```bash

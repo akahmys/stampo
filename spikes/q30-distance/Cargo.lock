@@ -358,8 +358,8 @@ dependencies = [
  "brodo",
  "parry3d-f64",
  "serde_json",
- "stampino",
- "stampino-param",
+ "stampo",
+ "stampo-param",
 ]
 
 [[package]]
@@ -514,16 +514,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"
 
 [[package]]
-name = "stampino"
+name = "stampo"
 version = "0.7.0"
 dependencies = [
  "brodo",
- "stampino-param",
+ "stampo-param",
  "thiserror",
 ]
 
 [[package]]
-name = "stampino-param"
+name = "stampo-param"
 version = "0.7.0"
 dependencies = [
  "serde",

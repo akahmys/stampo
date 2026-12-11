@@ -1,7 +1,7 @@
-diff --git a/crates/stampino/src/lib.rs b/crates/stampino/src/lib.rs
+diff --git a/crates/stampo/src/lib.rs b/crates/stampo/src/lib.rs
 index 9b682fd..74ab02f 100644
---- a/crates/stampino/src/lib.rs
-+++ b/crates/stampino/src/lib.rs
+--- a/crates/stampo/src/lib.rs
++++ b/crates/stampo/src/lib.rs
 @@ -39,6 +39,7 @@ pub mod mesh;
  pub mod named;
  pub mod offset;
@@ -10,10 +10,10 @@ index 9b682fd..74ab02f 100644
  mod point;
  mod raster;
  mod reach;
-diff --git a/crates/stampino/src/offset.rs b/crates/stampino/src/offset.rs
+diff --git a/crates/stampo/src/offset.rs b/crates/stampo/src/offset.rs
 index 008ed88..f4b38df 100644
---- a/crates/stampino/src/offset.rs
-+++ b/crates/stampino/src/offset.rs
+--- a/crates/stampo/src/offset.rs
++++ b/crates/stampo/src/offset.rs
 @@ -74,7 +74,12 @@ fn shift(sdf: &Sdf, distance: f64, max_regions: u64, within: Band) -> Result<Sdf
          for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
              let before = f64::from(at.get(v));
@@ -28,11 +28,11 @@ index 008ed88..f4b38df 100644
              } else {
                  let unsigned = nearest.distance(world(&meta.transform, v.map(f64::from)), reach);
                  if before < 0.0 { -unsigned } else { unsigned }
-diff --git a/crates/stampino/src/q30.rs b/crates/stampino/src/q30.rs
+diff --git a/crates/stampo/src/q30.rs b/crates/stampo/src/q30.rs
 new file mode 100644
 index 0000000..2127720
 --- /dev/null
-+++ b/crates/stampino/src/q30.rs
++++ b/crates/stampo/src/q30.rs
 @@ -0,0 +1,56 @@
 +//! Q30's spike: where a path takes φ for a distance, the mode `Q30` names. `0` HEAD's, φ as
 +//! evaluated; `1` the distance to the zero set's `surface_nets` mesh, signed by φ, within
@@ -90,10 +90,10 @@ index 0000000..2127720
 +    let nearest = Nearest::new(mesh, cell);
 +    points.iter().map(|p| nearest.distance(*p, cap)).collect()
 +}
-diff --git a/crates/stampino/src/shell.rs b/crates/stampino/src/shell.rs
+diff --git a/crates/stampo/src/shell.rs b/crates/stampo/src/shell.rs
 index c4533bf..34d2793 100644
---- a/crates/stampino/src/shell.rs
-+++ b/crates/stampino/src/shell.rs
+--- a/crates/stampo/src/shell.rs
++++ b/crates/stampo/src/shell.rs
 @@ -47,8 +47,15 @@ pub(crate) fn hollow(
      let hollow = Hollow { nearest, reach, thickness };
      let solid = &grid;
@@ -112,10 +112,10 @@ index c4533bf..34d2793 100644
      let mut out = Layers { sdf: solid.clone(), sources: sources.clone() };
      out.edit(&edits)?;
      // Each leaf's voxels the inner surface decides, by its origin, found as its values are,
-diff --git a/crates/stampino/src/thickness.rs b/crates/stampino/src/thickness.rs
+diff --git a/crates/stampo/src/thickness.rs b/crates/stampo/src/thickness.rs
 index fe1ade6..db61ac7 100644
---- a/crates/stampino/src/thickness.rs
-+++ b/crates/stampino/src/thickness.rs
+--- a/crates/stampo/src/thickness.rs
++++ b/crates/stampo/src/thickness.rs
 @@ -34,7 +34,29 @@ pub fn thin_walls(sdf: &Sdf, min_thickness: f64) -> Result<Vec<[f64; 3]>, EvalEr
      if half > f64::from(sdf.grid.field().background()) {
          return Err(EvalError::ThicknessPastBand);

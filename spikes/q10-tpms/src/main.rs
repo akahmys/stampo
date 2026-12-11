@@ -11,10 +11,10 @@
 //!   surface-nets mesh, signed by it;
 //! - **mid-surface**: the distance to the surface-nets mesh of g's zero set, less T/2.
 //!
-//! stampino has no node for an implicit function, so the spike writes each field into a
-//! brodo grid whose every region in the box is a leaf; it meshes with stampino's
-//! `surface_nets` and offsets with stampino's `offset`. The distance to a mesh is the spike's
-//! own ring search over binned triangles (stampino's is private), the same as Q3's.
+//! stampo has no node for an implicit function, so the spike writes each field into a
+//! brodo grid whose every region in the box is a leaf; it meshes with stampo's
+//! `surface_nets` and offsets with stampo's `offset`. The distance to a mesh is the spike's
+//! own ring search over binned triangles (stampo's is private), the same as Q3's.
 //!
 //! The reference is the same fields at a quarter of the voxel, meshed: the scaled sheet's
 //! true distance is the distance to its fine mesh, signed by the field; the mid-surface
@@ -25,7 +25,7 @@
 //!   distance;
 //! - **the wall**: at the sheet's zero crossings between face neighbours, the distance to
 //!   g's fine mesh, half the wall's thickness there, against T/2;
-//! - **an offset by r** with stampino's `offset`: how far the true distance at the result's
+//! - **an offset by r** with stampo's `offset`: how far the true distance at the result's
 //!   crossings lies from r;
 //! - **the cost**: the coarse mesh's triangles and the time of each way.
 
@@ -34,11 +34,11 @@ use std::error::Error;
 use std::f64::consts::PI;
 use std::time::Instant;
 
-use stampino::brodo::grid::Grid;
-use stampino::brodo::meta::GridMeta;
-use stampino::mesh::Mesh;
-use stampino::{Sdf, Settings, Unit, evaluate, offset, surface_nets};
-use stampino_param::{Cylinder, Graph, Node};
+use stampo::brodo::grid::Grid;
+use stampo::brodo::meta::GridMeta;
+use stampo::mesh::Mesh;
+use stampo::{Sdf, Settings, Unit, evaluate, offset, surface_nets};
+use stampo_param::{Cylinder, Graph, Node};
 
 type BoxError = Box<dyn Error + Send + Sync>;
 
@@ -122,13 +122,13 @@ fn settings(h: f64) -> Result<Settings, BoxError> {
     Ok(Settings::new(h, BAND, Unit::Millimetre)?)
 }
 
-/// The metadata stampino gives a grid at voxel h, taken from a small cylinder's evaluation,
+/// The metadata stampo gives a grid at voxel h, taken from a small cylinder's evaluation,
 /// without its graph's hash.
 fn meta(h: f64) -> Result<GridMeta, BoxError> {
     let mut graph = Graph::new();
     let root = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 1.0)))?;
     let mut meta = evaluate(&graph, root, &settings(h)?)?.meta;
-    meta.extra.remove("stampino.graph_hash");
+    meta.extra.remove("stampo.graph_hash");
     Ok(meta)
 }
 

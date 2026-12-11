@@ -106,9 +106,9 @@ its largest cost per unit, for 5, 30 and 60 seconds (D1 left to the owner).
    14 GB. 1024 blades took 1556 seconds when ADR-0030 measured them (2026-10-31); now
    they take about 45 minutes and more memory than the probe's 4 GB.
 
-## What stampino could do, by the model (none measured)
+## What stampo could do, by the model (none measured)
 
-- **Count before building:** a limit on the model's weight, counted by stampino before
+- **Count before building:** a limit on the model's weight, counted by stampo before
   building, as `MAX_POINTS` is now.
 - **Fewer surfaces:** a surface's fixed cost is 53 or 423 cells' weight. A sweep's or a
   loft's side is one surface for each piece of its path, between breaks. One surface

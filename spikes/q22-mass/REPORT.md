@@ -1,6 +1,6 @@
 # A solid's mass properties from its SDF
 
-Q22 (ROADMAP.md §3), M5's first half, run 2026-11-29 against stampino at the commit
+Q22 (ROADMAP.md §3), M5's first half, run 2026-11-29 against stampo at the commit
 `OUTPUT.txt` names, its plan approved by the owner in the session, with plates of half a
 voxel and one voxel added before it ran. It reads no code from outside the repository and
 needs no patch: HEAD's crates as they are. Every figure below is in `OUTPUT.txt`, one run of:

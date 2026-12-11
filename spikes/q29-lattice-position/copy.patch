@@ -1,6 +1,6 @@
-diff -ruN a/crates/stampino/src/hermite.rs b/crates/stampino/src/hermite.rs
---- a/crates/stampino/src/hermite.rs	2026-11-26 21:16:01
-+++ b/crates/stampino/src/hermite.rs	2026-11-27 05:31:16
+diff -ruN a/crates/stampo/src/hermite.rs b/crates/stampo/src/hermite.rs
+--- a/crates/stampo/src/hermite.rs	2026-11-26 21:16:01
++++ b/crates/stampo/src/hermite.rs	2026-11-27 05:31:16
 @@ -178,7 +178,9 @@
          par_update(t, &mut signs, |n, out| -> Result<(), EvalError> {
              let mut walk = Walk::default();
@@ -12,9 +12,9 @@ diff -ruN a/crates/stampino/src/hermite.rs b/crates/stampino/src/hermite.rs
              }
              Ok(())
          })?;
-diff -ruN a/crates/stampino/src/lib.rs b/crates/stampino/src/lib.rs
---- a/crates/stampino/src/lib.rs	2026-11-26 21:16:01
-+++ b/crates/stampino/src/lib.rs	2026-11-27 05:31:00
+diff -ruN a/crates/stampo/src/lib.rs b/crates/stampo/src/lib.rs
+--- a/crates/stampo/src/lib.rs	2026-11-26 21:16:01
++++ b/crates/stampo/src/lib.rs	2026-11-27 05:31:00
 @@ -40,6 +40,7 @@
  pub mod offset;
  pub mod path;
@@ -23,9 +23,9 @@ diff -ruN a/crates/stampino/src/lib.rs b/crates/stampino/src/lib.rs
  mod raster;
  mod reach;
  pub mod scalar;
-diff -ruN a/crates/stampino/src/q29.rs b/crates/stampino/src/q29.rs
---- a/crates/stampino/src/q29.rs	1970-01-01 09:00:00
-+++ b/crates/stampino/src/q29.rs	2026-11-27 05:30:58
+diff -ruN a/crates/stampo/src/q29.rs b/crates/stampo/src/q29.rs
+--- a/crates/stampo/src/q29.rs	1970-01-01 09:00:00
++++ b/crates/stampo/src/q29.rs	2026-11-27 05:30:58
 @@ -0,0 +1,40 @@
 +//! Q29's spike: the lattice moved by θ voxels along each axis, θ read from `Q29_SHIFT`
 +//! (0 when unset), and the samples whose φ is exactly zero counted.
@@ -67,9 +67,9 @@ diff -ruN a/crates/stampino/src/q29.rs b/crates/stampino/src/q29.rs
 +pub fn take_zeros() -> [u64; 2] {
 +    [SDF_ZEROS.swap(0, Ordering::Relaxed), HERMITE_ZEROS.swap(0, Ordering::Relaxed)]
 +}
-diff -ruN a/crates/stampino/src/raster.rs b/crates/stampino/src/raster.rs
---- a/crates/stampino/src/raster.rs	2026-11-26 21:16:01
-+++ b/crates/stampino/src/raster.rs	2026-11-27 05:31:13
+diff -ruN a/crates/stampo/src/raster.rs b/crates/stampo/src/raster.rs
+--- a/crates/stampo/src/raster.rs	2026-11-26 21:16:01
++++ b/crates/stampo/src/raster.rs	2026-11-27 05:31:13
 @@ -81,7 +81,9 @@
      }
      layers.sdf.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
@@ -104,9 +104,9 @@ diff -ruN a/crates/stampino/src/raster.rs b/crates/stampino/src/raster.rs
          *axis = (first.div_euclid(LEAF_EDGE), last.div_euclid(LEAF_EDGE));
      }
      Ok(axes)
-diff -ruN a/crates/stampino/src/settings.rs b/crates/stampino/src/settings.rs
---- a/crates/stampino/src/settings.rs	2026-11-26 21:16:01
-+++ b/crates/stampino/src/settings.rs	2026-11-27 05:31:06
+diff -ruN a/crates/stampo/src/settings.rs b/crates/stampo/src/settings.rs
+--- a/crates/stampo/src/settings.rs	2026-11-26 21:16:01
++++ b/crates/stampo/src/settings.rs	2026-11-27 05:31:06
 @@ -154,7 +154,8 @@
      #[must_use]
      pub fn voxel_to_world(&self) -> [[f64; 4]; 3] {
@@ -132,75 +132,75 @@ diff -ruN a/crates/stampino/src/settings.rs b/crates/stampino/src/settings.rs
      }
  }
  
-diff -ruN a/crates/stampino/tests/acceptance_m3.rs b/crates/stampino/tests/acceptance_m3.rs
---- a/crates/stampino/tests/acceptance_m3.rs	2026-11-26 21:16:01
-+++ b/crates/stampino/tests/acceptance_m3.rs	2026-11-27 05:32:19
+diff -ruN a/crates/stampo/tests/acceptance_m3.rs b/crates/stampo/tests/acceptance_m3.rs
+--- a/crates/stampo/tests/acceptance_m3.rs	2026-11-26 21:16:01
++++ b/crates/stampo/tests/acceptance_m3.rs	2026-11-27 05:32:19
 @@ -130,7 +130,7 @@
          for y in -48..48 {
              for x in -84..84 {
                  let v = [x, y, z];
 -                let p = v.map(|i| (f64::from(i) + 0.5) * H);
-+                let p = v.map(|i| (f64::from(i) + 0.5 + stampino::q29::shift()) * H);
++                let p = v.map(|i| (f64::from(i) + 0.5 + stampo::q29::shift()) * H);
                  #[expect(clippy::cast_possible_truncation, reason = "the SDF stores f32")]
                  let wanted = want(p).clamp(-BAND, BAND) as f32;
                  let got = grid.value_at(v)?;
-diff -ruN a/crates/stampino/tests/acceptance_m4.rs b/crates/stampino/tests/acceptance_m4.rs
---- a/crates/stampino/tests/acceptance_m4.rs	2026-11-26 21:16:01
-+++ b/crates/stampino/tests/acceptance_m4.rs	2026-11-27 05:32:19
+diff -ruN a/crates/stampo/tests/acceptance_m4.rs b/crates/stampo/tests/acceptance_m4.rs
+--- a/crates/stampo/tests/acceptance_m4.rs	2026-11-26 21:16:01
++++ b/crates/stampo/tests/acceptance_m4.rs	2026-11-27 05:32:19
 @@ -139,7 +139,7 @@
          for y in -38..38 {
              for x in -48..48 {
                  let v = [x, y, z];
 -                let p = v.map(|i| (f64::from(i) + 0.5) * H);
-+                let p = v.map(|i| (f64::from(i) + 0.5 + stampino::q29::shift()) * H);
++                let p = v.map(|i| (f64::from(i) + 0.5 + stampo::q29::shift()) * H);
                  let wanted = want(p).clamp(-BAND, BAND);
                  let got = f64::from(grid.value_at(v)?);
                  let bound = if near_an_edge(p) { NEAR_AN_EDGE } else { ELSEWHERE };
-diff -ruN a/crates/stampino/tests/acceptance_m4a.rs b/crates/stampino/tests/acceptance_m4a.rs
---- a/crates/stampino/tests/acceptance_m4a.rs	2026-11-26 21:16:01
-+++ b/crates/stampino/tests/acceptance_m4a.rs	2026-11-27 05:32:19
+diff -ruN a/crates/stampo/tests/acceptance_m4a.rs b/crates/stampo/tests/acceptance_m4a.rs
+--- a/crates/stampo/tests/acceptance_m4a.rs	2026-11-26 21:16:01
++++ b/crates/stampo/tests/acceptance_m4a.rs	2026-11-27 05:32:19
 @@ -258,7 +258,7 @@
          for y in -18..18 {
              for x in -18..18 {
                  let v = [x, y, z];
 -                let [px, py, pz] = v.map(|i| (f64::from(i) + 0.5) * H);
-+                let [px, py, pz] = v.map(|i| (f64::from(i) + 0.5 + stampino::q29::shift()) * H);
++                let [px, py, pz] = v.map(|i| (f64::from(i) + 0.5 + stampo::q29::shift()) * H);
                  let arc = to_arc(px, py).hypot(pz - pz.clamp(0.0, 3.0)) - 0.25;
                  let (d, t) = to_spiral(px, py);
                  let cubic = d.hypot(pz - pz.clamp(CUBIC_Z[0], CUBIC_Z[1])) - 0.5 * tau(t);
-diff -ruN a/crates/stampino/tests/blend.rs b/crates/stampino/tests/blend.rs
---- a/crates/stampino/tests/blend.rs	2026-11-26 21:16:01
-+++ b/crates/stampino/tests/blend.rs	2026-11-27 05:32:19
+diff -ruN a/crates/stampo/tests/blend.rs b/crates/stampo/tests/blend.rs
+--- a/crates/stampo/tests/blend.rs	2026-11-26 21:16:01
++++ b/crates/stampo/tests/blend.rs	2026-11-27 05:32:19
 @@ -128,7 +128,7 @@
  }
  
  fn centre(v: [i32; 3], h: f64) -> [f64; 3] {
 -    v.map(|i| (f64::from(i) + 0.5) * h)
-+    v.map(|i| (f64::from(i) + 0.5 + stampino::q29::shift()) * h)
++    v.map(|i| (f64::from(i) + 0.5 + stampo::q29::shift()) * h)
  }
  
  /// The voxels of the box holding `solids`, grown by the band and a leaf of 8 voxels.
-diff -ruN a/crates/stampino/tests/common/mod.rs b/crates/stampino/tests/common/mod.rs
---- a/crates/stampino/tests/common/mod.rs	2026-11-26 21:16:01
-+++ b/crates/stampino/tests/common/mod.rs	2026-11-27 05:32:19
+diff -ruN a/crates/stampo/tests/common/mod.rs b/crates/stampo/tests/common/mod.rs
+--- a/crates/stampo/tests/common/mod.rs	2026-11-26 21:16:01
++++ b/crates/stampo/tests/common/mod.rs	2026-11-27 05:32:19
 @@ -28,7 +28,7 @@
  
  /// The centre of voxel `v` at voxel size `h`: (v + ½)·h.
  pub fn centre(v: [i32; 3], h: f64) -> [f64; 3] {
 -    v.map(|i| (f64::from(i) + 0.5) * h)
-+    v.map(|i| (f64::from(i) + 0.5 + stampino::q29::shift()) * h)
++    v.map(|i| (f64::from(i) + 0.5 + stampo::q29::shift()) * h)
  }
  
  /// A hash written as lowercase hexadecimal.
-diff -ruN a/crates/stampino/tests/hermite.rs b/crates/stampino/tests/hermite.rs
---- a/crates/stampino/tests/hermite.rs	2026-11-26 21:16:01
-+++ b/crates/stampino/tests/hermite.rs	2026-11-27 05:32:19
+diff -ruN a/crates/stampo/tests/hermite.rs b/crates/stampo/tests/hermite.rs
+--- a/crates/stampo/tests/hermite.rs	2026-11-26 21:16:01
++++ b/crates/stampo/tests/hermite.rs	2026-11-27 05:32:19
 @@ -86,7 +86,7 @@
  }
  
  fn corner(v: [i32; 3]) -> [f64; 3] {
 -    v.map(|c| f64::from(c) * H)
-+    v.map(|c| (f64::from(c) + stampino::q29::shift()) * H)
++    v.map(|c| (f64::from(c) + stampo::q29::shift()) * H)
  }
  
  fn close(a: [f64; 3], b: [f64; 3], tolerance: f64) -> bool {
@@ -209,13 +209,13 @@ diff -ruN a/crates/stampino/tests/hermite.rs b/crates/stampino/tests/hermite.rs
  /// A crossing's point at voxels of `h`.
  fn crossing_at(x: &Crossing, h: f64) -> [f64; 3] {
 -    let mut p = x.v.map(|c| f64::from(c) * h);
-+    let mut p = x.v.map(|c| (f64::from(c) + stampino::q29::shift()) * h);
++    let mut p = x.v.map(|c| (f64::from(c) + stampo::q29::shift()) * h);
      p[x.axis] += x.fraction * h;
      p
  }
-diff -ruN a/crates/stampino/tests/hermite_blend.rs b/crates/stampino/tests/hermite_blend.rs
---- a/crates/stampino/tests/hermite_blend.rs	2026-11-26 21:16:01
-+++ b/crates/stampino/tests/hermite_blend.rs	2026-11-27 06:11:12
+diff -ruN a/crates/stampo/tests/hermite_blend.rs b/crates/stampo/tests/hermite_blend.rs
+--- a/crates/stampo/tests/hermite_blend.rs	2026-11-26 21:16:01
++++ b/crates/stampo/tests/hermite_blend.rs	2026-11-27 06:11:12
 @@ -34,7 +34,10 @@
  
  const H: f64 = 0.25;
@@ -242,13 +242,13 @@ diff -ruN a/crates/stampino/tests/hermite_blend.rs b/crates/stampino/tests/hermi
  
  fn at(v: [i32; 3], axis: usize, f: f64) -> [f64; 3] {
 -    let mut p = v.map(|c| f64::from(c) * H);
-+    let mut p = v.map(|c| (f64::from(c) + stampino::q29::shift()) * H);
++    let mut p = v.map(|c| (f64::from(c) + stampo::q29::shift()) * H);
      p[axis] += f * H;
      p
  }
-diff -ruN a/crates/stampino/tests/hermite_shell.rs b/crates/stampino/tests/hermite_shell.rs
---- a/crates/stampino/tests/hermite_shell.rs	2026-11-26 21:16:01
-+++ b/crates/stampino/tests/hermite_shell.rs	2026-11-27 06:11:12
+diff -ruN a/crates/stampo/tests/hermite_shell.rs b/crates/stampo/tests/hermite_shell.rs
+--- a/crates/stampo/tests/hermite_shell.rs	2026-11-26 21:16:01
++++ b/crates/stampo/tests/hermite_shell.rs	2026-11-27 06:11:12
 @@ -32,7 +32,10 @@
  const H: f64 = 0.25;
  const T: f64 = 1.0;
@@ -266,7 +266,7 @@ diff -ruN a/crates/stampino/tests/hermite_shell.rs b/crates/stampino/tests/hermi
  
  fn at(v: [i32; 3], axis: usize, f: f64) -> [f64; 3] {
 -    let mut p = v.map(|c| f64::from(c) * H);
-+    let mut p = v.map(|c| (f64::from(c) + stampino::q29::shift()) * H);
++    let mut p = v.map(|c| (f64::from(c) + stampo::q29::shift()) * H);
      p[axis] += f * H;
      p
  }
@@ -288,27 +288,27 @@ diff -ruN a/crates/stampino/tests/hermite_shell.rs b/crates/stampino/tests/hermi
      let root = graph.add(Node::Shell(Shell::new(moved, T)))?;
      // At the concave edge the mesh's direction is taken: 0.0768 rad off at most as planned.
      let found = check("union", (&graph, root), &ell, 0.08)?;
-diff -ruN a/crates/stampino/tests/scroll.rs b/crates/stampino/tests/scroll.rs
---- a/crates/stampino/tests/scroll.rs	2026-11-26 21:16:01
-+++ b/crates/stampino/tests/scroll.rs	2026-11-27 05:32:19
+diff -ruN a/crates/stampo/tests/scroll.rs b/crates/stampo/tests/scroll.rs
+--- a/crates/stampo/tests/scroll.rs	2026-11-26 21:16:01
++++ b/crates/stampo/tests/scroll.rs	2026-11-27 05:32:19
 @@ -112,7 +112,7 @@
          if d > 0.0 && excess > 0.0 { d.hypot(excess) } else { d.max(excess) }
      };
      let near = check(&grid(&graph, root)?, 18, 5, |v| {
 -        clamped(BAND, field(v.map(|i| (f64::from(i) + 0.5) * H)))
-+        clamped(BAND, field(v.map(|i| (f64::from(i) + 0.5 + stampino::q29::shift()) * H)))
++        clamped(BAND, field(v.map(|i| (f64::from(i) + 0.5 + stampo::q29::shift()) * H)))
      })?;
      assert!(near > 1000, "{near} voxels within the band");
      Ok(())
-diff -ruN a/crates/stampino/tests/sphere.rs b/crates/stampino/tests/sphere.rs
---- a/crates/stampino/tests/sphere.rs	2026-11-26 21:16:01
-+++ b/crates/stampino/tests/sphere.rs	2026-11-27 05:32:06
+diff -ruN a/crates/stampo/tests/sphere.rs b/crates/stampo/tests/sphere.rs
+--- a/crates/stampo/tests/sphere.rs	2026-11-26 21:16:01
++++ b/crates/stampo/tests/sphere.rs	2026-11-27 05:32:06
 @@ -33,7 +33,7 @@
          for y in -14..14 {
              for x in -14..14 {
                  let v = [x, y, z];
 -                let p = v.map(|i| (f64::from(i) + 0.5) * H);
-+                let p = v.map(|i| (f64::from(i) + 0.5 + stampino::q29::shift()) * H);
++                let p = v.map(|i| (f64::from(i) + 0.5 + stampo::q29::shift()) * H);
                  let exact = p.iter().map(|c| c * c).sum::<f64>().sqrt() - R;
                  #[expect(clippy::cast_possible_truncation, reason = "the SDF stores f32")]
                  let want = exact.clamp(-BAND, BAND) as f32;
@@ -317,7 +317,7 @@ diff -ruN a/crates/stampino/tests/sphere.rs b/crates/stampino/tests/sphere.rs
              for (i, v) in t.leaf_voxels(n)?.enumerate() {
                  let Some(c) = set.crossings().get(n, a, i) else { continue };
 -                let mut p = v.map(|k| f64::from(k) * H);
-+                let mut p = v.map(|k| (f64::from(k) + stampino::q29::shift()) * H);
++                let mut p = v.map(|k| (f64::from(k) + stampo::q29::shift()) * H);
                  p[axis] += f64::from(c.fraction) * H;
                  let r = p.iter().map(|x| x * x).sum::<f64>().sqrt();
                  assert!((r - R).abs() < 1e-5, "{v:?} {axis}: at {p:?}, {r} from the centre");
@@ -326,7 +326,7 @@ diff -ruN a/crates/stampino/tests/sphere.rs b/crates/stampino/tests/sphere.rs
                  for x in -14..14 {
                      let v = [x, y, z];
 -                    let p = v.map(|i| (f64::from(i) + 0.5) * H);
-+                    let p = v.map(|i| (f64::from(i) + 0.5 + stampino::q29::shift()) * H);
++                    let p = v.map(|i| (f64::from(i) + 0.5 + stampo::q29::shift()) * H);
                      let exact = cylinder_distance(p);
                      #[expect(clippy::cast_possible_truncation, reason = "the SDF stores f32")]
                      let want = exact.clamp(-BAND, BAND) as f32;
@@ -335,7 +335,7 @@ diff -ruN a/crates/stampino/tests/sphere.rs b/crates/stampino/tests/sphere.rs
                      for x in -14..14 {
                          let v = [x, y, z];
 -                        let p = v.map(|i| (f64::from(i) + 0.5) * H);
-+                        let p = v.map(|i| (f64::from(i) + 0.5 + stampino::q29::shift()) * H);
++                        let p = v.map(|i| (f64::from(i) + 0.5 + stampo::q29::shift()) * H);
                          #[expect(clippy::cast_possible_truncation, reason = "the SDF stores f32")]
                          let want = cylinder_distance(p).clamp(-BAND, BAND) as f32;
                          let got = sdf.grid.value_at(v)?;
@@ -344,7 +344,7 @@ diff -ruN a/crates/stampino/tests/sphere.rs b/crates/stampino/tests/sphere.rs
              for (i, v) in t.leaf_voxels(n)?.enumerate() {
                  let Some(c) = set.crossings().get(n, a, i) else { continue };
 -                let mut p = v.map(|k| f64::from(k) * H);
-+                let mut p = v.map(|k| (f64::from(k) + stampino::q29::shift()) * H);
++                let mut p = v.map(|k| (f64::from(k) + stampo::q29::shift()) * H);
                  p[axis] += f64::from(c.fraction) * H;
                  let off = cylinder_distance(p).abs();
                  assert!(off < 1e-5, "{label}, {v:?} {axis}: {off} off the cylinder");
@@ -353,19 +353,19 @@ diff -ruN a/crates/stampino/tests/sphere.rs b/crates/stampino/tests/sphere.rs
                  for (i, v) in t.leaf_voxels(n)?.enumerate() {
                      let Some(c) = set.crossings().get(n, a, i) else { continue };
 -                    let mut p = v.map(|k| f64::from(k) * H);
-+                    let mut p = v.map(|k| (f64::from(k) + stampino::q29::shift()) * H);
++                    let mut p = v.map(|k| (f64::from(k) + stampo::q29::shift()) * H);
                      p[axis] += f64::from(c.fraction) * H;
                      let label = format!("seam on the axis {seam_on_the_axis}, {v:?} {axis}");
                      let off = cylinder_distance(p).abs();
-diff -ruN a/crates/stampino/tests/thickening.rs b/crates/stampino/tests/thickening.rs
---- a/crates/stampino/tests/thickening.rs	2026-11-26 21:16:01
-+++ b/crates/stampino/tests/thickening.rs	2026-11-27 05:32:19
+diff -ruN a/crates/stampo/tests/thickening.rs b/crates/stampo/tests/thickening.rs
+--- a/crates/stampo/tests/thickening.rs	2026-11-26 21:16:01
++++ b/crates/stampo/tests/thickening.rs	2026-11-27 05:32:19
 @@ -65,7 +65,7 @@
                      clippy::cast_possible_truncation,
                      reason = "the reference, rounded to f32"
                  )]
 -                let want = reference(v.map(|i| (f64::from(i) + 0.5) * H)).clamp(-BAND, BAND) as f32;
-+                let want = reference(v.map(|i| (f64::from(i) + 0.5 + stampino::q29::shift()) * H)).clamp(-BAND, BAND) as f32;
++                let want = reference(v.map(|i| (f64::from(i) + 0.5 + stampo::q29::shift()) * H)).clamp(-BAND, BAND) as f32;
                  let got = grid.value_at(v)?;
                  assert!((got - want).abs() <= TOLERANCE, "{v:?}: {got} instead of {want}");
                  if f64::from(want).abs() < BAND {
@@ -374,19 +374,19 @@ diff -ruN a/crates/stampino/tests/thickening.rs b/crates/stampino/tests/thickeni
              for x in -40..40 {
                  let v = [x, y, z];
 -                let [px, py, pz] = v.map(|i| (f64::from(i) + 0.5) * h);
-+                let [px, py, pz] = v.map(|i| (f64::from(i) + 0.5 + stampino::q29::shift()) * h);
++                let [px, py, pz] = v.map(|i| (f64::from(i) + 0.5 + stampo::q29::shift()) * h);
                  let (d, t) = spiral(px, py, 6.0);
                  let field = d.hypot(pz - pz.clamp(0.0, 3.0)) - 0.5 * (0.05 + 3.95 * t);
                  #[expect(
-diff -ruN a/crates/stampino/tests/tpms.rs b/crates/stampino/tests/tpms.rs
---- a/crates/stampino/tests/tpms.rs	2026-11-26 21:16:01
-+++ b/crates/stampino/tests/tpms.rs	2026-11-27 05:32:19
+diff -ruN a/crates/stampo/tests/tpms.rs b/crates/stampo/tests/tpms.rs
+--- a/crates/stampo/tests/tpms.rs	2026-11-26 21:16:01
++++ b/crates/stampo/tests/tpms.rs	2026-11-27 05:32:19
 @@ -292,7 +292,7 @@
                  if c.group == 0 {
                      continue;
                  }
 -                let mut point = v.map(|i| f64::from(i) * H);
-+                let mut point = v.map(|i| (f64::from(i) + stampino::q29::shift()) * H);
++                let mut point = v.map(|i| (f64::from(i) + stampo::q29::shift()) * H);
                  point[axis] += f64::from(c.fraction) * H;
                  let group = names.get(usize::try_from(c.group)?).ok_or("no group")?;
                  let inside = set.signs().value_at(t, v)? == 1;

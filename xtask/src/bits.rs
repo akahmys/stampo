@@ -14,9 +14,9 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
-use stampino::brodo::tree::Axis;
-use stampino::{Sdf, Settings, evaluate};
-use stampino_param::{Graph, Unit, canonical, read};
+use stampo::brodo::tree::Axis;
+use stampo::{Sdf, Settings, evaluate};
+use stampo_param::{Graph, Unit, canonical, read};
 
 use crate::boundary;
 
@@ -168,10 +168,10 @@ fn compare(a: &str, b: &str) -> Result<String, String> {
 
 #[cfg(test)]
 mod tests {
-    use stampino::brodo::tree::Axis;
-    use stampino::{Sdf, Settings, evaluate};
-    use stampino_param::primitives::cuboid;
-    use stampino_param::{Graph, Node, Transform, Unit};
+    use stampo::brodo::tree::Axis;
+    use stampo::{Sdf, Settings, evaluate};
+    use stampo_param::primitives::cuboid;
+    use stampo_param::{Graph, Node, Transform, Unit};
 
     use super::{compare, keyed, records};
 
