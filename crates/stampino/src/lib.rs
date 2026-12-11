@@ -312,7 +312,7 @@ fn joined_layers(
 /// operand. The budgets are checked first, as evaluation checks them; the grid, which the
 /// pointwise field never reads, is evaluated only where an instance needs a mesh kept
 /// (ADR-0055): a pattern of 10 000 cylinders took 3.85 s and 2.23 GB for one point with it,
-/// 0.23 s and 0.03 GB without (`boundary.py d3 10000`, 2026-12-10).
+/// 0.24 s and 0.03 GB without (`boundary.py d3 10000`, 2026-12-10).
 pub(crate) fn kept_meshes(
     graph: &Graph,
     root: NodeId,

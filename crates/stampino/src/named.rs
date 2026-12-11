@@ -38,8 +38,8 @@ pub(crate) fn face_name(path: &str, kind: &str, node: NodeId, face: &str) -> Str
 ///
 /// Those of [`crate::evaluate`] in walking the instances and making the shapes' fields, and
 /// in evaluating the grid where a part valued from a mesh is reached, to keep each TPMS's
-/// sheet and each shell's surface; [`EvalError::PointNotFinite`] for the first point with a coordinate not
-/// finite, before anything is evaluated.
+/// sheet and each shell's surface; [`EvalError::PointNotFinite`] for the first point with
+/// a coordinate not finite, before anything is evaluated.
 pub fn faces_at(
     graph: &Graph,
     root: NodeId,

@@ -9,22 +9,19 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the grid evaluated only where a mesh is kept (ADR-0055), M8's input boundary
-  review's third finding: `sensitivity` and `faces_at` evaluate the root's grid only where
-  a part valued from a mesh is reached, the budgets checked first. `d3`, one point of
-  10 000 cylinders, from 3.85 s and 2.23 GB to 0.24 s and 0.03 GB, `d4` from 2.35 s to
-  0.13 s (2026-12-10), their figures in `boundary.py` lowered to those (ADR-0043, the
-  owner, 2026-12-10), a commit of its own; a TPMS's sheet tested by the faces at points;
-  2 of 2 breaks failed as expected, and the lowered figure failed `d3` with the whole grid
-  forced back (3.96 s and 2.23 GB).
-- **Next**, in the owner's order (2026-11-30; item 4's place, 2026-12-04; M8's close, the
-  owner, 2026-12-09), each unit's plan approved first (PLANNING.md §7):
-  1. M8's close, in two units: a retrospective (§7); then version 0.9.0 (TESTING.md V2),
-     its version stage running the 900 s fuzz round (TESTING.md T6).
-  2. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
+- **Done**: the retrospective before M8's close (PLANNING.md §7), its checks run and its
+  figures in its commit; brodo 1.5.0 and 2.0.0 recorded and Q39 opened on `pentola`
+  (2026-12-11); two comments corrected, no code refactored.
+- **Next**, in the owner's order (2026-11-30; item 5's place, 2026-12-04; M8's close, the
+  owner, 2026-12-09; the rename, 2026-12-11), each unit's plan approved first (PLANNING.md §7):
+  1. The project renamed back to stampo (the owner, 2026-12-11): the crates, paths,
+     documents, the SDF's keys and the audit's `NAME`, ADR-0029 rewritten, in one unit.
+  2. M8's close: version 0.9.0 (TESTING.md V2), the first under stampo, its version stage
+     running the 900 s fuzz round (TESTING.md T6).
+  3. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
      acceptance (§2).
-  3. M6, lattices (Q15, §2).
-  4. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
+  4. M6, lattices (Q15, §2).
+  5. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
      R2 and R8a done); then the code read crate by crate, by a subagent given the code
      alone as well as by the session, each finding a test failing before its fix; then the
@@ -38,22 +35,20 @@ History is in git.
   and one that breaks a user in CHANGELOG.md, not as PLANNING.md §7 item 2's refactoring,
   weighing first that no handling is ad hoc and second what could run in parallel
   (2026-11-25). The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-12-08 at the retrospective, its tags, remote `HEAD` and
-  crates.io): 1.4.0 from
-  crates.io (published 2026-11-18, the latest, none yanked), `brodo = "1"`, Cargo.lock
-  holding it, raised from 1.2.0 at the owner's word (2026-11-18); its tag v1.4.0, commit
-  `f0a9c44`, the crate's `src` the tag's `crates/brodo/src` (`diff -r`). The repository is
-  public. Its remote `HEAD`, `1a6e5f8` (2026-12-05, two commits past `4b7bec1` touching
-  rules, docs, `colino` tests and benchmarks alone, nothing in `crates/brodo/src`), is
-  unreleased; of what it adds to the
-  tag, a release would bring to stampino unadapted a node's child found by a table of
-  counts, random access in less than half its time and an upper node 1 KiB larger (issue
-  19), and `analysis::label` on rayon's threads, its labels and numbering unchanged by its
-  own test (issue 25), which `voids.rs`'s `closed_voids` calls; the rest reaches nothing
-  stampino calls (`git grep` over `crates/*/src`). A proposal of its own bears on stampino
-  (its ADR-0063, not decided): labelling, flood fill, the Euler characteristic and
-  morphology moved to a crate of their own in brodo 2.0, taking `analysis::label` from
-  `grid/voids.rs`.
+- **brodo** (checked 2026-12-11 at the retrospective, its tags, remote `HEAD` and
+  crates.io): Cargo.lock holds 1.4.0 (tag v1.4.0, `f0a9c44`), `brodo = "1"`, raised from
+  1.2.0 at the owner's word (2026-11-18). Released since: 1.5.0 (tag `4d22b4a`, on
+  crates.io 2026-12-08, the latest there, none yanked), its time and memory alone, which
+  `brodo = "1"` admits; and 2.0.0 (tag `5e49eb5`, 2026-12-11, the remote `HEAD`, not on
+  crates.io). 2.0.0 breaks stampino: `analysis`, `morphology` and `AnalysisError` moved to
+  a crate of their own, `pentola`, which `voids.rs`'s `closed_voids` and the public
+  `EvalError::Analysis` reach (a CHANGELOG break when followed); `pentola` also holds the
+  level-set operations taken from stampino's `grid/` (its ADR-0064), which Q39 asks about.
+  A copy of stampino built on 2.0.0 by three imports and `pentola` as a dependency passes
+  its 556 tests run without `--ignored`, and its grid's and Hermite data's bits are 1.4.0's
+  for `s1 2`, `b1 5` and `s3 100` at a voxel of 1 (`xtask bits`, 2026-12-11), 44 normal
+  dependencies against 40.
+  Followed only once 2.0.0 is on crates.io (the owner, 2026-12-11).
   1.1.0 to 1.4.0 add without breaking, no format version changing (their CHANGELOG).
   Reached by what stampino calls, its tests passing unchanged: `cache.rs`'s writing put
   in one function for `cache::Writer`, and `topology.rs`'s remap rebuilt for
@@ -125,7 +120,7 @@ History is in git.
     hollowed sphere's Hermite data 32.6 s of its 42.0 s, its thickness field 25.8 s
     (2026-12-05).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
@@ -383,6 +378,7 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q15 | What does a lattice of many struts cost to evaluate, and how are they binned? | struts binned by leaf-sized cells | a spike before M6 |
 | Q38 | How is ∂φ/∂p carried through a graph's evaluation, how close is it to a difference, how does it behave at a tie, and what does it cost? | a dual number in p beside the graph's numbers, one-sided towards a larger p at a tie, a reference by Richardson's extrapolation (`spikes/q38-sensitivity`) | its ADR, the owner deciding |
 | Q38b | How is ∂φ/∂p carried through a nearest point's search: a scroll's angles and centre z, a loft's sections' `at`, a field found numerically moved by p? | each foot's tangent the implicit function's of its condition, the foot polished by one Newton step first; a path on a map refused (`spikes/q38b-search`) | its ADR, the owner deciding |
+| Q39 | Does stampino's `grid/` hand its level-set operations to brodo 2.0's `pentola`, which took them from it and changed them: Booleans splitting an upper node's tiles, Hermite data optional, a BVH's nearest search, a lattice's origin, a blend past the band refused rather than widened? What stays: the dual numbers (`Dual`, `Sens`), the sources grid, the joins the grid shares with the pointwise field (`grid/csg.rs`'s `round`, `bevel`, `blended`, bit for bit)? Which bits change? | the sources grid dropped (`evaluate_with_sources`, `Sourced`, ADR-0026), the faces named by the pointwise field alone (the owner, 2026-12-11); the duals kept in stampino | a spike once 2.0.0 is on crates.io (the owner, 2026-12-11) |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampino refine, and how are the band, the budget, Hermite data and sources held across levels? | stampino chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 
@@ -398,7 +394,8 @@ Decisions of scope for the human, each recorded in an ADR when made.
   `semver.py`, cargo-semver-checks).
 - **Held** by the owner (2026-12-04): moving parts of `grid/` that brodo could hold (its
   OpenVDB-tools-like operations) to brodo, and the criterion by which such a part counts
-  as finished; neither planned until the owner takes it up.
+  as finished; neither planned until the owner takes it up. brodo 2.0.0 holds them in
+  `pentola` (2026-12-11): whether stampino uses them is Q39.
 
 ## 5. Releases
 
