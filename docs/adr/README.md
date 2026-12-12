@@ -86,3 +86,4 @@ A record is `Proposed` until the human accepts it.
 | [0053](0053-grid-operations-sit-in-a-module-that-knows-no-graph.md) | Grid operations sit in a module of stampino that names nothing outside it, ready to move to brodo |
 | [0054](0054-a-chamfer-cuts-at-its-distance-from-the-other-face.md) | A chamfer cuts at its distance from the other face, as a node of its own |
 | [0055](0055-a-sensitivity-is-a-dual-number-in-p-carried-beside-the-graph-s-numbers.md) | A sensitivity is a dual number in p carried beside the graph's numbers, one-sided at a tie |
+| [0056](0056-a-face-s-slope-is-read-from-hermite-normals-weighted-by-their-quads.md) | A face's slope is read from Hermite normals, each weighted by its quad's area |

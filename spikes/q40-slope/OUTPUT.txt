@@ -1,0 +1,342 @@
+## run.sh 2296868 2026-12-12
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling typenum v1.20.1
+   Compiling serde_core v1.0.229
+   Compiling crossbeam-deque v0.8.8
+   Compiling libc v0.2.191
+   Compiling zmij v1.0.23
+   Compiling thiserror v2.0.21
+   Compiling rayon-core v1.13.0
+   Compiling serde v1.0.229
+   Compiling hybrid-array v0.4.15
+   Compiling const-oid v0.10.2
+   Compiling serde_json v1.0.157
+   Compiling zerocopy v0.8.63
+   Compiling cfg-if v1.0.5
+   Compiling either v1.19.0
+   Compiling block-buffer v0.12.1
+   Compiling crypto-common v0.2.2
+   Compiling itoa v1.0.18
+   Compiling memchr v2.8.3
+   Compiling cpufeatures v0.3.1
+   Compiling syn v3.0.9
+   Compiling syn v2.0.119
+   Compiling digest v0.11.3
+   Compiling sha2 v0.11.0
+   Compiling rayon v1.12.0
+   Compiling thiserror-impl v2.0.21
+   Compiling serde_derive v1.0.229
+   Compiling zerocopy-derive v0.8.63
+   Compiling stampo-param v0.9.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q40-slope.AFYk66/crates/stampo-param)
+   Compiling brodo v1.4.0
+   Compiling stampo v0.9.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q40-slope.AFYk66/crates/stampo)
+   Compiling q40-slope v0.0.0 (/var/folders/s0/pdc0v3fn64900kt453b2yvn00000gn/T/q40-slope.AFYk66/spikes/q40-slope)
+    Finished `release` profile [optimized] target(s) in 9.33s
+## the reference's own error
+reference cylinder: area 18.849555922, F at 360 and 720 steps apart by at most 2.315e-4 of the area
+reference frustum 1°: area 18.416571802, F at 360 and 720 steps apart by at most 2.328e-4 of the area
+reference frustum 3°: area 17.583260865, F at 360 and 720 steps apart by at most 2.355e-4 of the area
+reference frustum 10°: area 14.968353525, F at 360 and 720 steps apart by at most 2.438e-4 of the area
+reference sphere: area 12.566380583, F at 360 and 720 steps apart by at most 5.450e-5 of the area
+reference torus: area 29.608813203, F at 360 and 720 steps apart by at most 1.505e-4 of the area
+reference box: area 3.760000000, F at 360 and 720 steps apart by at most 0.000e0 of the area
+reference box turned: area 3.760000000, F at 360 and 720 steps apart by at most 0.000e0 of the area
+reference boss: area 148.274333882, F at 360 and 720 steps apart by at most 6.621e-5 of the area
+reference normal on box faces' points, exact by construction: worst 0.000e0°
+## frame: residual of elements against the reference SDF, in voxels (sphere 1/25)
+sdf transform [[0.08, 0.0, 0.0, 0.0], [0.0, 0.08, 0.0, 0.0], [0.0, 0.0, 0.08, 0.0]]
+frame dc_tri: max |φ_ref(centroid)| / h 1.0743e-2
+frame dc_repaired: max |φ_ref(centroid)| / h 9.2485e-3
+frame hermite_quad: max |φ_ref(centroid)| / h 5.8894e-8
+frame sn_tri: max |φ_ref(centroid)| / h 4.7343e-2
+## fixtures at HEAD: each run's residual and what it exercises
+cylinder 1/12.5 dc_tri: area_err 1.904e-3, past 1/2/5° off strip 4.037e-1 1.562e-1 0.000e0, with strip 4.826e-1 2.019e-1 2.207e-3, strip 2.364e-1, max off strip 3.557e0°, sup z 1.917e-2 oblique 1.456e-2, levy1° z 3.555e-3 oblique 6.917e-3
+cylinder 1/12.5 dc_repaired: area_err 1.904e-3, past 1/2/5° off strip 4.077e-1 1.562e-1 0.000e0, with strip 4.786e-1 1.933e-1 1.511e-3, strip 2.364e-1, max off strip 3.557e0°, sup z 1.966e-2 oblique 1.454e-2, levy1° z 2.735e-3 oblique 6.654e-3
+cylinder 1/12.5 hermite_quad: area_err 1.904e-3, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 2.668e-2 2.668e-2 2.668e-2, strip 2.093e-1, max off strip 1.582e-6°, sup z 1.588e-3 oblique 1.756e-2, levy1° z 1.588e-3 oblique 9.926e-3
+cylinder 1/12.5 sn_tri: area_err 6.381e-2, past 1/2/5° off strip 4.896e-1 1.700e-1 4.832e-2, with strip 6.530e-1 3.178e-1 2.001e-1, strip 1.635e-1, max off strip 2.657e1°, sup z 1.135e-1 oblique 9.452e-2, levy1° z 1.082e-1 oblique 9.326e-2
+cylinder 1/25 dc_tri: area_err 4.772e-4, past 1/2/5° off strip 1.365e-1 6.333e-4 0.000e0, with strip 1.474e-1 1.078e-3 0.000e0, strip 1.206e-1, max off strip 2.023e0°, sup z 1.904e-3 oblique 7.645e-3, levy1° z 3.954e-4 oblique 1.395e-3
+cylinder 1/25 dc_repaired: area_err 4.772e-4, past 1/2/5° off strip 1.355e-1 0.000e0 0.000e0, with strip 1.473e-1 1.510e-4 0.000e0, strip 1.206e-1, max off strip 1.792e0°, sup z 1.974e-3 oblique 7.448e-3, levy1° z 3.953e-4 oblique 1.198e-3
+cylinder 1/25 hermite_quad: area_err 4.772e-4, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 1.333e-2 1.333e-2 1.333e-2, strip 1.065e-1, max off strip 1.824e-6°, sup z 3.954e-4 oblique 7.746e-3, levy1° z 3.954e-4 oblique 1.496e-3
+cylinder 1/25 sn_tri: area_err 2.695e-2, past 1/2/5° off strip 1.419e-1 3.425e-2 3.261e-2, with strip 2.232e-1 1.119e-1 9.856e-2, strip 8.123e-2, max off strip 2.580e1°, sup z 5.630e-2 oblique 4.511e-2, levy1° z 5.630e-2 oblique 4.287e-2
+cylinder 1/50 dc_tri: area_err 1.382e-4, past 1/2/5° off strip 8.117e-5 0.000e0 0.000e0, with strip 4.433e-4 2.731e-7 2.731e-7, strip 6.309e-2, max off strip 1.132e0°, sup z 1.428e-4 oblique 4.746e-3, levy1° z 1.145e-4 oblique 1.382e-4
+cylinder 1/50 dc_repaired: area_err 1.304e-4, past 1/2/5° off strip 5.581e-4 5.581e-4 5.581e-4, with strip 1.523e-3 1.523e-3 1.523e-3, strip 6.309e-2, max off strip 9.002e0°, sup z 7.402e-4 oblique 4.719e-3, levy1° z 7.402e-4 oblique 5.992e-4
+cylinder 1/50 hermite_quad: area_err 1.382e-4, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 7.161e-3 7.161e-3 7.161e-3, strip 5.250e-2, max off strip 2.209e-6°, sup z 1.145e-4 oblique 4.892e-3, levy1° z 1.145e-4 oblique 1.382e-4
+cylinder 1/50 sn_tri: area_err 1.359e-2, past 1/2/5° off strip 2.841e-2 1.799e-2 1.716e-2, with strip 6.305e-2 5.562e-2 4.992e-2, strip 4.079e-2, max off strip 2.977e1°, sup z 2.757e-2 oblique 2.159e-2, levy1° z 2.757e-2 oblique 2.031e-2
+cylinder 1/100 dc_tri: area_err 3.218e-5, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 6.916e-8 6.916e-8 6.916e-8, strip 3.141e-2, max off strip 5.611e-1°, sup z 2.665e-5 oblique 2.372e-3, levy1° z 2.665e-5 oblique 3.218e-5
+cylinder 1/100 dc_repaired: area_err 3.098e-5, past 1/2/5° off strip 1.396e-4 1.396e-4 1.396e-4, with strip 3.802e-4 3.802e-4 3.802e-4, strip 3.141e-2, max off strip 8.854e0°, sup z 1.856e-4 oblique 2.365e-3, levy1° z 1.856e-4 oblique 1.501e-4
+cylinder 1/100 hermite_quad: area_err 3.218e-5, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 3.456e-3 3.456e-3 3.456e-3, strip 2.547e-2, max off strip 2.302e-6°, sup z 2.665e-5 oblique 2.408e-3, levy1° z 2.665e-5 oblique 3.218e-5
+cylinder 1/100 sn_tri: area_err 6.576e-3, past 1/2/5° off strip 1.040e-2 8.603e-3 8.379e-3, with strip 3.060e-2 2.736e-2 2.491e-2, strip 2.024e-2, max off strip 4.499e1°, sup z 1.380e-2 oblique 1.088e-2, levy1° z 1.369e-2 oblique 1.010e-2
+cylinder dc_tri order: past 1° 6.140, max off strip 0.883
+cylinder dc_repaired order: past 1° 4.246, max off strip -0.628
+cylinder hermite_quad order: past 1° NaN, max off strip -0.190
+cylinder sn_tri order: past 1° 1.899, max off strip -0.249
+frustum 1° 1/12.5 dc_tri: area_err 2.003e-3, past 1/2/5° off strip 4.339e-1 1.737e-1 0.000e0, with strip 5.274e-1 2.070e-1 3.998e-3, strip 2.448e-1, max off strip 3.486e0°, sup z 3.541e-2 oblique 1.404e-2, levy1° z 4.665e-3 oblique 6.239e-3, wrong sign 8.650e-4, mean draft 1.0100° (reference Some(1.0)°)
+frustum 1° 1/12.5 dc_repaired: area_err 2.000e-3, past 1/2/5° off strip 4.366e-1 1.640e-1 0.000e0, with strip 5.337e-1 1.958e-1 3.029e-3, strip 2.448e-1, max off strip 3.457e0°, sup z 3.519e-2 oblique 1.404e-2, levy1° z 4.771e-3 oblique 6.236e-3, wrong sign 1.146e-3, mean draft 1.0102° (reference Some(1.0)°)
+frustum 1° 1/12.5 hermite_quad: area_err 2.003e-3, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 2.731e-2 2.731e-2 2.731e-2, strip 2.219e-1, max off strip 2.106e-6°, sup z 2.148e-2 oblique 1.404e-2, levy1° z 1.682e-3 oblique 6.239e-3, wrong sign 0.000e0, mean draft 1.0000° (reference Some(1.0)°)
+frustum 1° 1/12.5 sn_tri: area_err 6.113e-2, past 1/2/5° off strip 5.292e-1 1.731e-1 5.024e-2, with strip 6.917e-1 3.292e-1 2.063e-1, strip 1.646e-1, max off strip 2.170e1°, sup z 1.191e-1 oblique 9.245e-2, levy1° z 1.108e-1 oblique 9.060e-2, wrong sign 5.071e-2, mean draft 0.4601° (reference Some(1.0)°)
+frustum 1° 1/25 dc_tri: area_err 5.486e-4, past 1/2/5° off strip 1.661e-1 3.987e-3 0.000e0, with strip 1.845e-1 5.663e-3 4.386e-6, strip 1.221e-1, max off strip 2.344e0°, sup z 8.681e-3 oblique 6.335e-3, levy1° z 4.630e-4 oblique 5.486e-4, wrong sign 0.000e0, mean draft 1.0040° (reference Some(1.0)°)
+frustum 1° 1/25 dc_repaired: area_err 5.447e-4, past 1/2/5° off strip 1.627e-1 3.908e-3 0.000e0, with strip 1.801e-1 4.896e-3 0.000e0, strip 1.220e-1, max off strip 2.344e0°, sup z 7.942e-3 oblique 6.564e-3, levy1° z 4.609e-4 oblique 5.447e-4, wrong sign 0.000e0, mean draft 1.0031° (reference Some(1.0)°)
+frustum 1° 1/25 hermite_quad: area_err 5.486e-4, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 1.365e-2 1.365e-2 1.365e-2, strip 1.043e-1, max off strip 2.473e-6°, sup z 1.206e-2 oblique 7.158e-3, levy1° z 4.649e-4 oblique 9.886e-4, wrong sign 0.000e0, mean draft 1.0000° (reference Some(1.0)°)
+frustum 1° 1/25 sn_tri: area_err 2.631e-2, past 1/2/5° off strip 1.806e-1 4.209e-2 3.129e-2, with strip 2.617e-1 1.228e-1 9.585e-2, strip 8.118e-2, max off strip 2.988e1°, sup z 5.693e-2 oblique 4.483e-2, levy1° z 5.693e-2 oblique 4.258e-2, wrong sign 2.392e-2, mean draft 0.9658° (reference Some(1.0)°)
+frustum 1° 1/50 dc_tri: area_err 1.418e-4, past 1/2/5° off strip 5.062e-3 0.000e0 0.000e0, with strip 5.929e-3 4.320e-6 3.100e-6, strip 6.288e-2, max off strip 1.199e0°, sup z 2.663e-3 oblique 2.499e-3, levy1° z 1.198e-4 oblique 1.418e-4, wrong sign 0.000e0, mean draft 1.0019° (reference Some(1.0)°)
+frustum 1° 1/50 dc_repaired: area_err 1.356e-4, past 1/2/5° off strip 4.546e-3 0.000e0 0.000e0, with strip 5.953e-3 1.013e-3 9.256e-4, strip 6.286e-2, max off strip 1.198e0°, sup z 4.312e-3 oblique 2.687e-3, levy1° z 5.384e-4 oblique 3.171e-4, wrong sign 0.000e0, mean draft 1.0015° (reference Some(1.0)°)
+frustum 1° 1/50 hermite_quad: area_err 1.418e-4, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 6.993e-3 6.993e-3 6.993e-3, strip 5.176e-2, max off strip 2.377e-6°, sup z 5.792e-3 oblique 2.638e-3, levy1° z 1.200e-4 oblique 1.418e-4, wrong sign 0.000e0, mean draft 1.0000° (reference Some(1.0)°)
+frustum 1° 1/50 sn_tri: area_err 1.288e-2, past 1/2/5° off strip 2.845e-2 1.743e-2 1.552e-2, with strip 6.993e-2 5.547e-2 4.814e-2, strip 4.148e-2, max off strip 2.796e1°, sup z 2.805e-2 oblique 2.183e-2, levy1° z 2.789e-2 oblique 2.053e-2, wrong sign 1.184e-2, mean draft 0.9941° (reference Some(1.0)°)
+frustum 1° 1/100 dc_tri: area_err 3.401e-5, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 9.158e-8 9.158e-8 9.158e-8, strip 3.137e-2, max off strip 6.316e-1°, sup z 1.501e-3 oblique 9.206e-4, levy1° z 2.839e-5 oblique 3.401e-5, wrong sign 0.000e0, mean draft 1.0011° (reference Some(1.0)°)
+frustum 1° 1/100 dc_repaired: area_err 3.308e-5, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 2.314e-4 2.314e-4 2.096e-4, strip 3.137e-2, max off strip 6.316e-1°, sup z 1.604e-3 oblique 9.319e-4, levy1° z 1.350e-4 oblique 7.591e-5, wrong sign 0.000e0, mean draft 1.0011° (reference Some(1.0)°)
+frustum 1° 1/100 hermite_quad: area_err 3.401e-5, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 3.454e-3 3.454e-3 3.454e-3, strip 2.559e-2, max off strip 2.406e-6°, sup z 3.159e-3 oblique 9.915e-4, levy1° z 2.835e-5 oblique 3.401e-5, wrong sign 0.000e0, mean draft 1.0000° (reference Some(1.0)°)
+frustum 1° 1/100 sn_tri: area_err 6.261e-3, past 1/2/5° off strip 1.104e-2 8.201e-3 7.520e-3, with strip 3.175e-2 2.739e-2 2.446e-2, strip 2.072e-2, max off strip 3.381e1°, sup z 1.442e-2 oblique 1.110e-2, levy1° z 1.354e-2 oblique 1.027e-2, wrong sign 5.645e-3, mean draft 0.9929° (reference Some(1.0)°)
+frustum 1° dc_tri order: past 1° 3.211, max off strip 0.836
+frustum 1° dc_repaired order: past 1° 3.293, max off strip 0.833
+frustum 1° hermite_quad order: past 1° NaN, max off strip -0.052
+frustum 1° sn_tri order: past 1° 1.941, max off strip -0.182
+frustum 3° 1/12.5 dc_tri: area_err 2.344e-3, past 1/2/5° off strip 4.595e-1 1.880e-1 0.000e0, with strip 5.417e-1 2.126e-1 4.022e-3, strip 2.400e-1, max off strip 4.809e0°, sup z 5.691e-2 oblique 1.024e-2, levy1° z 9.216e-3 oblique 2.956e-3, wrong sign 0.000e0, mean draft 2.9848° (reference Some(3.0)°)
+frustum 3° 1/12.5 dc_repaired: area_err 2.342e-3, past 1/2/5° off strip 4.586e-1 1.710e-1 1.027e-4, with strip 5.388e-1 1.883e-1 4.134e-3, strip 2.396e-1, max off strip 5.032e0°, sup z 5.914e-2 oblique 1.028e-2, levy1° z 1.036e-2 oblique 2.879e-3, wrong sign 0.000e0, mean draft 2.9820° (reference Some(3.0)°)
+frustum 3° 1/12.5 hermite_quad: area_err 2.344e-3, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 2.862e-2 2.862e-2 2.862e-2, strip 2.150e-1, max off strip 2.362e-6°, sup z 2.155e-2 oblique 1.172e-2, levy1° z 2.155e-2 oblique 3.973e-3, wrong sign 0.000e0, mean draft 3.0000° (reference Some(3.0)°)
+frustum 3° 1/12.5 sn_tri: area_err 6.348e-2, past 1/2/5° off strip 5.423e-1 2.563e-1 6.110e-2, with strip 6.941e-1 4.073e-1 2.081e-1, strip 1.653e-1, max off strip 2.972e1°, sup z 1.444e-1 oblique 9.488e-2, levy1° z 1.168e-1 oblique 9.303e-2, wrong sign 5.372e-2, mean draft 3.5688° (reference Some(3.0)°)
+frustum 3° 1/25 dc_tri: area_err 5.885e-4, past 1/2/5° off strip 1.904e-1 1.180e-2 0.000e0, with strip 2.178e-1 1.277e-2 7.391e-5, strip 1.225e-1, max off strip 2.659e0°, sup z 2.872e-2 oblique 5.180e-3, levy1° z 4.831e-3 oblique 5.885e-4, wrong sign 0.000e0, mean draft 3.0128° (reference Some(3.0)°)
+frustum 3° 1/25 dc_repaired: area_err 5.878e-4, past 1/2/5° off strip 1.876e-1 1.415e-2 0.000e0, with strip 2.126e-1 1.567e-2 7.946e-5, strip 1.226e-1, max off strip 2.659e0°, sup z 2.852e-2 oblique 5.137e-3, levy1° z 4.851e-3 oblique 5.878e-4, wrong sign 0.000e0, mean draft 3.0115° (reference Some(3.0)°)
+frustum 3° 1/25 hermite_quad: area_err 5.885e-4, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 1.431e-2 1.431e-2 1.431e-2, strip 1.025e-1, max off strip 2.450e-6°, sup z 1.251e-2 oblique 4.985e-3, levy1° z 1.251e-2 oblique 7.009e-4, wrong sign 0.000e0, mean draft 3.0000° (reference Some(3.0)°)
+frustum 3° 1/25 sn_tri: area_err 2.714e-2, past 1/2/5° off strip 2.204e-1 5.332e-2 2.831e-2, with strip 3.025e-1 1.355e-1 9.573e-2, strip 8.215e-2, max off strip 2.603e1°, sup z 6.370e-2 oblique 4.682e-2, levy1° z 5.882e-2 oblique 4.389e-2, wrong sign 2.588e-2, mean draft 2.9380° (reference Some(3.0)°)
+frustum 3° 1/50 dc_tri: area_err 1.527e-4, past 1/2/5° off strip 1.039e-2 0.000e0 0.000e0, with strip 1.890e-2 2.570e-4 4.253e-5, strip 6.285e-2, max off strip 1.309e0°, sup z 1.149e-2 oblique 2.009e-3, levy1° z 2.496e-3 oblique 1.527e-4, wrong sign 0.000e0, mean draft 3.0063° (reference Some(3.0)°)
+frustum 3° 1/50 dc_repaired: area_err 1.407e-4, past 1/2/5° off strip 1.242e-2 0.000e0 0.000e0, with strip 2.050e-2 1.077e-3 7.799e-4, strip 6.280e-2, max off strip 1.320e0°, sup z 1.152e-2 oblique 2.061e-3, levy1° z 2.966e-3 oblique 2.604e-4, wrong sign 0.000e0, mean draft 3.0061° (reference Some(3.0)°)
+frustum 3° 1/50 hermite_quad: area_err 1.527e-4, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 7.302e-3 7.302e-3 7.302e-3, strip 5.223e-2, max off strip 2.450e-6°, sup z 6.041e-3 oblique 2.286e-3, levy1° z 6.041e-3 oblique 3.462e-4, wrong sign 0.000e0, mean draft 3.0000° (reference Some(3.0)°)
+frustum 3° 1/50 sn_tri: area_err 1.271e-2, past 1/2/5° off strip 4.125e-2 1.823e-2 1.452e-2, with strip 8.230e-2 5.901e-2 4.844e-2, strip 4.167e-2, max off strip 3.671e1°, sup z 3.101e-2 oblique 2.286e-2, levy1° z 2.943e-2 oblique 2.137e-2, wrong sign 1.071e-2, mean draft 2.9696° (reference Some(3.0)°)
+frustum 3° 1/100 dc_tri: area_err 3.860e-5, past 1/2/5° off strip 7.442e-5 0.000e0 0.000e0, with strip 3.627e-3 1.438e-5 1.528e-6, strip 3.174e-2, max off strip 1.724e0°, sup z 6.073e-3 oblique 9.680e-4, levy1° z 1.442e-3 oblique 3.860e-5, wrong sign 0.000e0, mean draft 3.0035° (reference Some(3.0)°)
+frustum 3° 1/100 dc_repaired: area_err 3.546e-5, past 1/2/5° off strip 9.445e-5 0.000e0 0.000e0, with strip 3.590e-3 2.070e-4 1.948e-4, strip 3.173e-2, max off strip 1.159e0°, sup z 5.960e-3 oblique 9.561e-4, levy1° z 1.552e-3 oblique 6.720e-5, wrong sign 0.000e0, mean draft 3.0035° (reference Some(3.0)°)
+frustum 3° 1/100 hermite_quad: area_err 3.860e-5, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 3.577e-3 3.577e-3 3.577e-3, strip 2.638e-2, max off strip 2.440e-6°, sup z 3.265e-3 oblique 1.005e-3, levy1° z 3.265e-3 oblique 2.114e-4, wrong sign 0.000e0, mean draft 3.0000° (reference Some(3.0)°)
+frustum 3° 1/100 sn_tri: area_err 6.243e-3, past 1/2/5° off strip 1.298e-2 7.691e-3 6.782e-3, with strip 3.361e-2 2.822e-2 2.466e-2, strip 2.070e-2, max off strip 2.919e1°, sup z 1.659e-2 oblique 1.139e-2, levy1° z 1.392e-2 oblique 1.046e-2, wrong sign 5.239e-3, mean draft 2.9859° (reference Some(3.0)°)
+frustum 3° dc_tri order: past 1° 4.197, max off strip 0.546
+frustum 3° dc_repaired order: past 1° 4.065, max off strip 0.736
+frustum 3° hermite_quad order: past 1° NaN, max off strip -0.014
+frustum 3° sn_tri order: past 1° 1.857, max off strip -0.042
+frustum 10° 1/12.5 dc_tri: area_err 3.200e-3, past 1/2/5° off strip 5.178e-1 2.699e-1 6.858e-3, with strip 6.238e-1 3.524e-1 2.336e-2, strip 2.461e-1, max off strip 7.144e0°, sup z 1.596e-1 oblique 9.788e-3, levy1° z 5.342e-2 oblique 3.383e-3, wrong sign 0.000e0, mean draft 10.0506° (reference Some(10.0)°)
+frustum 10° 1/12.5 dc_repaired: area_err 3.174e-3, past 1/2/5° off strip 5.082e-1 2.449e-1 5.043e-3, with strip 6.159e-1 3.282e-1 2.559e-2, strip 2.459e-1, max off strip 5.226e0°, sup z 1.651e-1 oblique 8.741e-3, levy1° z 6.066e-2 oblique 3.174e-3, wrong sign 0.000e0, mean draft 9.9516° (reference Some(10.0)°)
+frustum 10° 1/12.5 hermite_quad: area_err 3.200e-3, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 3.315e-2 3.315e-2 3.315e-2, strip 2.165e-1, max off strip 2.370e-6°, sup z 2.402e-2 oblique 1.189e-2, levy1° z 2.402e-2 oblique 4.048e-3, wrong sign 0.000e0, mean draft 10.0000° (reference Some(10.0)°)
+frustum 10° 1/12.5 sn_tri: area_err 6.649e-2, past 1/2/5° off strip 5.831e-1 3.273e-1 8.073e-2, with strip 7.376e-1 4.905e-1 2.352e-1, strip 1.684e-1, max off strip 3.090e1°, sup z 2.348e-1 oblique 1.060e-1, levy1° z 1.480e-1 oblique 9.742e-2, wrong sign 4.573e-2, mean draft 9.4088° (reference Some(10.0)°)
+frustum 10° 1/25 dc_tri: area_err 8.803e-4, past 1/2/5° off strip 2.952e-1 4.614e-2 4.556e-4, with strip 3.391e-1 7.836e-2 7.751e-3, strip 1.265e-1, max off strip 6.469e0°, sup z 8.012e-2 oblique 5.231e-3, levy1° z 2.753e-2 oblique 1.454e-3, wrong sign 0.000e0, mean draft 10.0466° (reference Some(10.0)°)
+frustum 10° 1/25 dc_repaired: area_err 8.737e-4, past 1/2/5° off strip 2.674e-1 6.295e-2 9.470e-4, with strip 3.047e-1 9.449e-2 7.416e-3, strip 1.259e-1, max off strip 6.891e0°, sup z 8.020e-2 oblique 5.209e-3, levy1° z 2.735e-2 oblique 1.460e-3, wrong sign 0.000e0, mean draft 10.0478° (reference Some(10.0)°)
+frustum 10° 1/25 hermite_quad: area_err 8.803e-4, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 1.684e-2 1.684e-2 1.684e-2, strip 1.101e-1, max off strip 2.406e-6°, sup z 1.465e-2 oblique 6.032e-3, levy1° z 1.465e-2 oblique 2.814e-3, wrong sign 0.000e0, mean draft 10.0000° (reference Some(10.0)°)
+frustum 10° 1/25 sn_tri: area_err 2.937e-2, past 1/2/5° off strip 3.295e-1 1.047e-1 3.185e-2, with strip 4.128e-1 1.871e-1 1.031e-1, strip 8.339e-2, max off strip 2.481e1°, sup z 1.278e-1 oblique 5.110e-2, levy1° z 7.140e-2 oblique 4.855e-2, wrong sign 2.201e-2, mean draft 9.8131° (reference Some(10.0)°)
+frustum 10° 1/50 dc_tri: area_err 2.486e-4, past 1/2/5° off strip 3.873e-2 6.150e-3 7.684e-5, with strip 5.672e-2 2.106e-2 3.163e-3, strip 6.418e-2, max off strip 5.094e0°, sup z 2.303e-2 oblique 2.343e-3, levy1° z 1.274e-2 oblique 7.515e-4, wrong sign 0.000e0, mean draft 10.0233° (reference Some(10.0)°)
+frustum 10° 1/50 dc_repaired: area_err 1.887e-4, past 1/2/5° off strip 5.802e-2 6.987e-3 0.000e0, with strip 7.532e-2 2.135e-2 3.901e-3, strip 6.409e-2, max off strip 4.596e0°, sup z 2.683e-2 oblique 2.388e-3, levy1° z 1.199e-2 oblique 1.068e-3, wrong sign 0.000e0, mean draft 10.0229° (reference Some(10.0)°)
+frustum 10° 1/50 hermite_quad: area_err 2.486e-4, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 8.686e-3 8.686e-3 8.686e-3, strip 5.503e-2, max off strip 2.368e-6°, sup z 7.026e-3 oblique 2.434e-3, levy1° z 7.026e-3 oblique 1.317e-3, wrong sign 0.000e0, mean draft 10.0000° (reference Some(10.0)°)
+frustum 10° 1/50 sn_tri: area_err 1.359e-2, past 1/2/5° off strip 8.998e-2 2.646e-2 1.278e-2, with strip 1.318e-1 6.709e-2 5.027e-2, strip 4.206e-2, max off strip 2.660e1°, sup z 5.353e-2 oblique 2.487e-2, levy1° z 3.665e-2 oblique 2.362e-2, wrong sign 8.758e-3, mean draft 9.8894° (reference Some(10.0)°)
+frustum 10° 1/100 dc_tri: area_err 7.458e-5, past 1/2/5° off strip 3.705e-3 3.106e-3 3.535e-5, with strip 1.214e-2 1.099e-2 1.845e-3, strip 3.224e-2, max off strip 5.859e0°, sup z 7.985e-3 oblique 1.248e-3, levy1° z 7.194e-3 oblique 4.547e-4, wrong sign 0.000e0, mean draft 10.0120° (reference Some(10.0)°)
+frustum 10° 1/100 dc_repaired: area_err 4.631e-5, past 1/2/5° off strip 3.709e-3 3.500e-3 0.000e0, with strip 1.180e-2 1.103e-2 1.986e-3, strip 3.213e-2, max off strip 3.377e0°, sup z 7.479e-3 oblique 1.137e-3, levy1° z 6.939e-3 oblique 5.401e-4, wrong sign 0.000e0, mean draft 10.0117° (reference Some(10.0)°)
+frustum 10° 1/100 hermite_quad: area_err 7.458e-5, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 4.170e-3 4.170e-3 4.170e-3, strip 2.698e-2, max off strip 2.421e-6°, sup z 3.761e-3 oblique 8.711e-4, levy1° z 3.761e-3 oblique 7.378e-4, wrong sign 0.000e0, mean draft 10.0000° (reference Some(10.0)°)
+frustum 10° 1/100 sn_tri: area_err 6.781e-3, past 1/2/5° off strip 2.258e-2 8.551e-3 6.301e-3, with strip 4.294e-2 2.869e-2 2.497e-2, strip 2.112e-2, max off strip 2.857e1°, sup z 2.613e-2 oblique 1.284e-2, levy1° z 1.616e-2 oblique 1.184e-2, wrong sign 4.429e-3, mean draft 9.9525° (reference Some(10.0)°)
+frustum 10° dc_tri order: past 1° 2.431, max off strip 0.120
+frustum 10° dc_repaired order: past 1° 2.350, max off strip 0.247
+frustum 10° hermite_quad order: past 1° NaN, max off strip -0.007
+frustum 10° sn_tri order: past 1° 1.595, max off strip 0.024
+sphere 1/12.5 dc_tri: area_err 6.600e-3, past 1/2/5° off strip 9.752e-1 7.025e-1 3.274e-3, with strip 9.752e-1 7.025e-1 3.274e-3, strip 0.000e0, max off strip 6.244e0°, sup z 3.903e-2 oblique 1.252e-2, levy1° z 3.030e-2 oblique 8.557e-3
+sphere 1/12.5 dc_repaired: area_err 6.593e-3, past 1/2/5° off strip 9.660e-1 8.037e-1 5.797e-3, with strip 9.660e-1 8.037e-1 5.797e-3, strip 0.000e0, max off strip 6.244e0°, sup z 3.902e-2 oblique 1.251e-2, levy1° z 3.030e-2 oblique 8.551e-3
+sphere 1/12.5 hermite_quad: area_err 6.600e-3, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 0.000e0 0.000e0 0.000e0, strip 0.000e0, max off strip 2.447e-6°, sup z 4.253e-2 oblique 1.325e-2, levy1° z 3.382e-2 oblique 9.292e-3
+sphere 1/12.5 sn_tri: area_err 1.605e-2, past 1/2/5° off strip 1.000e0 6.664e-1 1.259e-1, with strip 1.000e0 6.664e-1 1.259e-1, strip 0.000e0, max off strip 2.174e1°, sup z 4.325e-2 oblique 1.935e-2, levy1° z 3.453e-2 oblique 1.688e-2
+sphere 1/25 dc_tri: area_err 1.476e-3, past 1/2/5° off strip 6.287e-1 3.327e-2 0.000e0, with strip 6.287e-1 3.327e-2 0.000e0, strip 0.000e0, max off strip 3.240e0°, sup z 1.906e-2 oblique 3.109e-3, levy1° z 1.035e-2 oblique 1.476e-3
+sphere 1/25 dc_repaired: area_err 1.466e-3, past 1/2/5° off strip 7.329e-1 6.076e-2 0.000e0, with strip 7.329e-1 6.076e-2 0.000e0, strip 0.000e0, max off strip 2.810e0°, sup z 1.906e-2 oblique 3.304e-3, levy1° z 1.034e-2 oblique 1.466e-3
+sphere 1/25 hermite_quad: area_err 1.476e-3, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 0.000e0 0.000e0 0.000e0, strip 0.000e0, max off strip 2.419e-6°, sup z 1.989e-2 oblique 4.612e-3, levy1° z 1.118e-2 oblique 1.476e-3
+sphere 1/25 sn_tri: area_err 3.954e-3, past 1/2/5° off strip 7.111e-1 1.953e-1 4.063e-2, with strip 7.111e-1 1.953e-1 4.063e-2, strip 0.000e0, max off strip 1.356e1°, sup z 2.006e-2 oblique 5.092e-3, levy1° z 1.135e-2 oblique 4.070e-3
+sphere 1/50 dc_tri: area_err 3.828e-4, past 1/2/5° off strip 3.899e-2 0.000e0 0.000e0, with strip 3.899e-2 0.000e0 0.000e0, strip 0.000e0, max off strip 1.560e0°, sup z 8.407e-3 oblique 1.336e-3, levy1° z 4.003e-4 oblique 3.828e-4
+sphere 1/50 dc_repaired: area_err 3.804e-4, past 1/2/5° off strip 5.720e-2 0.000e0 0.000e0, with strip 5.720e-2 0.000e0 0.000e0, strip 0.000e0, max off strip 1.560e0°, sup z 8.405e-3 oblique 1.352e-3, levy1° z 3.979e-4 oblique 3.804e-4
+sphere 1/50 hermite_quad: area_err 3.828e-4, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 0.000e0 0.000e0 0.000e0, strip 0.000e0, max off strip 2.474e-6°, sup z 9.480e-3 oblique 1.436e-3, levy1° z 8.508e-4 oblique 3.828e-4
+sphere 1/50 sn_tri: area_err 9.810e-4, past 1/2/5° off strip 2.132e-1 8.952e-2 7.776e-4, with strip 2.132e-1 8.952e-2 7.776e-4, strip 0.000e0, max off strip 7.950e0°, sup z 7.737e-3 oblique 1.610e-3, levy1° z 8.097e-4 oblique 8.585e-4
+sphere 1/100 dc_tri: area_err 9.344e-5, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 0.000e0 0.000e0 0.000e0, strip 0.000e0, max off strip 8.921e-1°, sup z 4.410e-3 oblique 4.393e-4, levy1° z 9.344e-5 oblique 8.851e-5
+sphere 1/100 dc_repaired: area_err 9.283e-5, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 0.000e0 0.000e0 0.000e0, strip 0.000e0, max off strip 7.861e-1°, sup z 4.410e-3 oblique 4.298e-4, levy1° z 9.283e-5 oblique 7.801e-5
+sphere 1/100 hermite_quad: area_err 9.344e-5, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 0.000e0 0.000e0 0.000e0, strip 0.000e0, max off strip 2.557e-6°, sup z 4.822e-3 oblique 5.080e-4, levy1° z 9.344e-5 oblique 7.979e-5
+sphere 1/100 sn_tri: area_err 2.464e-4, past 1/2/5° off strip 8.574e-2 3.420e-3 0.000e0, with strip 8.574e-2 3.420e-3 0.000e0, strip 0.000e0, max off strip 4.057e0°, sup z 4.486e-3 oblique 5.623e-4, levy1° z 7.506e-5 oblique 1.150e-4
+sphere dc_tri order: past 1° 2.322, max off strip 0.948
+sphere dc_repaired order: past 1° 2.039, max off strip 0.982
+sphere hermite_quad order: past 1° NaN, max off strip -0.022
+sphere sn_tri order: past 1° 1.237, max off strip 0.804
+torus 1/12.5 dc_tri: area_err 4.817e-2, past 1/2/5° off strip 9.905e-1 9.512e-1 7.520e-1, with strip 9.905e-1 9.512e-1 7.520e-1, strip 0.000e0, max off strip 1.478e2°, sup z 1.213e-1 oblique 5.635e-2, levy1° z 1.158e-1 oblique 5.299e-2
+torus 1/12.5 dc_repaired: area_err 4.673e-2, past 1/2/5° off strip 9.909e-1 9.507e-1 8.175e-1, with strip 9.909e-1 9.507e-1 8.175e-1, strip 0.000e0, max off strip 1.266e2°, sup z 1.206e-1 oblique 5.616e-2, levy1° z 1.150e-1 oblique 5.286e-2
+torus 1/12.5 hermite_quad: area_err 4.817e-2, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 0.000e0 0.000e0 0.000e0, strip 0.000e0, max off strip 2.681e-6°, sup z 1.277e-1 oblique 6.045e-2, levy1° z 1.222e-1 oblique 5.716e-2
+torus 1/12.5 sn_tri: area_err 6.374e-2, past 1/2/5° off strip 9.861e-1 9.484e-1 7.398e-1, with strip 9.861e-1 9.484e-1 7.398e-1, strip 0.000e0, max off strip 9.206e1°, sup z 1.200e-1 oblique 7.856e-2, levy1° z 1.144e-1 oblique 7.506e-2
+torus 1/25 dc_tri: area_err 9.762e-3, past 1/2/5° off strip 9.604e-1 8.319e-1 2.202e-1, with strip 9.604e-1 8.319e-1 2.202e-1, strip 0.000e0, max off strip 1.730e2°, sup z 5.275e-2 oblique 1.722e-2, levy1° z 4.719e-2 oblique 1.238e-2
+torus 1/25 dc_repaired: area_err 9.024e-3, past 1/2/5° off strip 9.526e-1 8.111e-1 2.317e-1, with strip 9.526e-1 8.111e-1 2.317e-1, strip 0.000e0, max off strip 9.932e1°, sup z 5.250e-2 oblique 1.433e-2, levy1° z 4.695e-2 oblique 1.050e-2
+torus 1/25 hermite_quad: area_err 9.762e-3, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 0.000e0 0.000e0 0.000e0, strip 0.000e0, max off strip 2.610e-6°, sup z 5.350e-2 oblique 1.707e-2, levy1° z 4.794e-2 oblique 1.280e-2
+torus 1/25 sn_tri: area_err 1.477e-2, past 1/2/5° off strip 9.645e-1 8.437e-1 2.672e-1, with strip 9.645e-1 8.437e-1 2.672e-1, strip 0.000e0, max off strip 2.880e1°, sup z 5.442e-2 oblique 2.310e-2, levy1° z 4.887e-2 oblique 1.621e-2
+torus 1/50 dc_tri: area_err 2.321e-3, past 1/2/5° off strip 8.209e-1 3.732e-1 2.003e-3, with strip 8.209e-1 3.732e-1 2.003e-3, strip 0.000e0, max off strip 5.680e0°, sup z 2.227e-2 oblique 5.771e-3, levy1° z 1.671e-2 oblique 2.411e-3
+torus 1/50 dc_repaired: area_err 2.237e-3, past 1/2/5° off strip 8.226e-1 3.682e-1 1.526e-3, with strip 8.226e-1 3.682e-1 1.526e-3, strip 0.000e0, max off strip 5.172e0°, sup z 2.223e-2 oblique 4.702e-3, levy1° z 1.667e-2 oblique 2.237e-3
+torus 1/50 hermite_quad: area_err 2.321e-3, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 0.000e0 0.000e0 0.000e0, strip 0.000e0, max off strip 2.576e-6°, sup z 2.616e-2 oblique 4.981e-3, levy1° z 2.060e-2 oblique 2.572e-3
+torus 1/50 sn_tri: area_err 3.604e-3, past 1/2/5° off strip 8.369e-1 3.952e-1 5.188e-2, with strip 8.369e-1 3.952e-1 5.188e-2, strip 0.000e0, max off strip 1.629e1°, sup z 2.240e-2 oblique 7.951e-3, levy1° z 1.684e-2 oblique 3.792e-3
+torus 1/100 dc_tri: area_err 5.749e-4, past 1/2/5° off strip 3.759e-1 2.406e-2 0.000e0, with strip 3.759e-1 2.406e-2 0.000e0, strip 0.000e0, max off strip 4.243e0°, sup z 1.128e-2 oblique 2.853e-3, levy1° z 5.721e-3 oblique 5.749e-4
+torus 1/100 dc_repaired: area_err 5.557e-4, past 1/2/5° off strip 3.369e-1 1.558e-2 0.000e0, with strip 3.369e-1 1.558e-2 0.000e0, strip 0.000e0, max off strip 4.840e0°, sup z 1.119e-2 oblique 1.855e-3, levy1° z 5.634e-3 oblique 5.258e-4
+torus 1/100 hermite_quad: area_err 5.749e-4, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 0.000e0 0.000e0 0.000e0, strip 0.000e0, max off strip 2.710e-6°, sup z 1.264e-2 oblique 1.604e-3, levy1° z 7.082e-3 oblique 5.749e-4
+torus 1/100 sn_tri: area_err 9.016e-4, past 1/2/5° off strip 3.937e-1 8.078e-2 3.056e-3, with strip 3.937e-1 8.078e-2 3.056e-3, strip 0.000e0, max off strip 8.812e0°, sup z 1.145e-2 oblique 2.663e-3, levy1° z 5.894e-3 oblique 8.358e-4
+torus dc_tri order: past 1° 0.442, max off strip 2.030
+torus dc_repaired order: past 1° 0.488, max off strip 1.839
+torus hermite_quad order: past 1° NaN, max off strip -0.003
+torus sn_tri order: past 1° 0.418, max off strip 1.098
+box 1/12.5 dc_tri: area_err 8.116e-9, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 0.000e0 0.000e0 0.000e0, strip 4.043e-1, max off strip 0.000e0°, sup z 7.102e-9 oblique 8.116e-9, levy1° z 7.102e-9 oblique 8.116e-9
+box 1/12.5 dc_repaired: area_err 8.116e-9, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 0.000e0 0.000e0 0.000e0, strip 4.043e-1, max off strip 0.000e0°, sup z 7.102e-9 oblique 8.116e-9, levy1° z 7.102e-9 oblique 8.116e-9
+box 1/12.5 hermite_quad: area_err 8.116e-9, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 3.404e-2 3.404e-2 3.404e-2, strip 3.770e-1, max off strip 4.069e-21°, sup z 7.102e-9 oblique 8.116e-9, levy1° z 7.102e-9 oblique 8.116e-9
+box 1/12.5 sn_tri: area_err 1.078e-1, past 1/2/5° off strip 1.898e-1 1.898e-1 1.411e-1, with strip 4.563e-1 4.563e-1 3.838e-1, strip 2.677e-1, max off strip 2.157e1°, sup z 1.906e-1 oblique 1.620e-1, levy1° z 1.906e-1 oblique 1.620e-1
+box 1/25 dc_tri: area_err 7.370e-14, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 0.000e0 0.000e0 0.000e0, strip 2.213e-1, max off strip 0.000e0°, sup z 5.114e-14 oblique 7.417e-14, levy1° z 5.114e-14 oblique 7.417e-14
+box 1/25 dc_repaired: area_err 7.370e-14, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 0.000e0 0.000e0 0.000e0, strip 2.213e-1, max off strip 0.000e0°, sup z 5.114e-14 oblique 7.417e-14, levy1° z 5.114e-14 oblique 7.417e-14
+box 1/25 hermite_quad: area_err 3.756e-14, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 1.702e-2 1.702e-2 1.702e-2, strip 2.162e-1, max off strip 1.387e-21°, sup z 1.701e-14 oblique 3.779e-14, levy1° z 1.701e-14 oblique 3.779e-14
+box 1/25 sn_tri: area_err 4.962e-2, past 1/2/5° off strip 7.957e-2 5.171e-2 4.844e-2, with strip 2.244e-1 1.873e-1 1.601e-1, strip 1.569e-1, max off strip 2.657e1°, sup z 7.982e-2 oblique 7.603e-2, levy1° z 7.953e-2 oblique 7.603e-2
+box 1/50 dc_tri: area_err 1.076e-13, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 0.000e0 0.000e0 0.000e0, strip 1.237e-1, max off strip 0.000e0°, sup z 8.953e-14 oblique 1.013e-13, levy1° z 8.953e-14 oblique 1.013e-13
+box 1/50 dc_repaired: area_err 1.076e-13, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 0.000e0 0.000e0 0.000e0, strip 1.237e-1, max off strip 0.000e0°, sup z 8.953e-14 oblique 1.013e-13, levy1° z 8.953e-14 oblique 1.013e-13
+box 1/50 hermite_quad: area_err 9.272e-14, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 2.531e-2 2.531e-2 2.531e-2, strip 9.957e-2, max off strip 1.150e-19°, sup z 6.933e-14 oblique 9.272e-14, levy1° z 6.933e-14 oblique 9.272e-14
+box 1/50 sn_tri: area_err 2.301e-2, past 1/2/5° off strip 2.545e-2 2.545e-2 2.545e-2, with strip 1.036e-1 7.978e-2 7.978e-2, strip 7.978e-2, max off strip 2.921e1°, sup z 4.148e-2 oblique 2.918e-2, levy1° z 3.713e-2 oblique 2.918e-2
+box 1/100 dc_tri: area_err 5.789e-13, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 0.000e0 0.000e0 0.000e0, strip 6.283e-2, max off strip 0.000e0°, sup z 8.279e-14 oblique 5.819e-13, levy1° z 8.279e-14 oblique 5.819e-13
+box 1/100 dc_repaired: area_err 5.789e-13, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 0.000e0 0.000e0 0.000e0, strip 6.283e-2, max off strip 0.000e0°, sup z 8.279e-14 oblique 5.819e-13, levy1° z 8.279e-14 oblique 5.819e-13
+box 1/100 hermite_quad: area_err 9.337e-13, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 1.271e-2 1.271e-2 1.271e-2, strip 5.043e-2, max off strip 2.301e-19°, sup z 4.845e-13 oblique 9.335e-13, levy1° z 4.845e-13 oblique 9.335e-13
+box 1/100 sn_tri: area_err 1.143e-2, past 1/2/5° off strip 1.306e-2 1.306e-2 1.306e-2, with strip 5.231e-2 4.013e-2 4.013e-2, strip 4.013e-2, max off strip 2.921e1°, sup z 2.081e-2 oblique 1.462e-2, levy1° z 1.866e-2 oblique 1.462e-2
+box dc_tri order: past 1° NaN, max off strip NaN
+box dc_repaired order: past 1° NaN, max off strip NaN
+box hermite_quad order: past 1° NaN, max off strip -2.384
+box sn_tri order: past 1° 1.323, max off strip -0.145
+box turned 1/12.5 dc_tri: area_err 2.526e-4, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 1.263e-4 1.263e-4 1.263e-4, strip 4.024e-1, max off strip 7.375e-6°, sup z 2.526e-4 oblique 2.526e-4, levy1° z 2.526e-4 oblique 2.526e-4
+box turned 1/12.5 dc_repaired: area_err 2.917e-4, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 1.054e-2 1.054e-2 7.532e-3, strip 4.058e-1, max off strip 3.809e-6°, sup z 2.052e-3 oblique 2.844e-3, levy1° z 1.395e-3 oblique 2.844e-3
+box turned 1/12.5 hermite_quad: area_err 2.526e-4, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 0.000e0 0.000e0 0.000e0, strip 3.496e-1, max off strip 1.700e-6°, sup z 2.526e-4 oblique 2.526e-4, levy1° z 2.526e-4 oblique 2.526e-4
+box turned 1/12.5 sn_tri: area_err 9.035e-2, past 1/2/5° off strip 1.371e-1 1.112e-1 7.360e-2, with strip 4.260e-1 3.993e-1 3.512e-1, strip 3.003e-1, max off strip 4.560e1°, sup z 1.263e-1 oblique 1.379e-1, levy1° z 1.207e-1 oblique 1.273e-1
+box turned 1/25 dc_tri: area_err 1.741e-4, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 8.703e-5 8.703e-5 8.703e-5, strip 2.138e-1, max off strip 4.580e-6°, sup z 1.741e-4 oblique 1.741e-4, levy1° z 1.741e-4 oblique 1.741e-4
+box turned 1/25 dc_repaired: area_err 3.605e-4, past 1/2/5° off strip 4.562e-4 4.562e-4 1.682e-4, with strip 1.005e-2 9.764e-3 8.252e-3, strip 2.125e-1, max off strip 7.142e0°, sup z 2.471e-3 oblique 1.964e-3, levy1° z 2.306e-3 oblique 1.964e-3
+box turned 1/25 hermite_quad: area_err 1.741e-4, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 0.000e0 0.000e0 0.000e0, strip 1.695e-1, max off strip 1.700e-6°, sup z 1.741e-4 oblique 1.741e-4, levy1° z 1.741e-4 oblique 1.741e-4
+box turned 1/25 sn_tri: area_err 4.356e-2, past 1/2/5° off strip 6.591e-2 5.509e-2 3.468e-2, with strip 2.192e-1 2.067e-1 1.811e-1, strip 1.580e-1, max off strip 3.915e1°, sup z 6.559e-2 oblique 6.588e-2, levy1° z 5.960e-2 oblique 6.197e-2
+box turned 1/50 dc_tri: area_err 3.488e-4, past 1/2/5° off strip 3.635e-4 3.635e-4 3.635e-4, with strip 1.362e-3 1.362e-3 1.362e-3, strip 1.093e-1, max off strip 2.770e1°, sup z 4.753e-4 oblique 4.607e-4, levy1° z 4.753e-4 oblique 4.607e-4
+box turned 1/50 dc_repaired: area_err 1.300e-4, past 1/2/5° off strip 1.183e-4 1.183e-4 1.183e-4, with strip 4.044e-3 4.044e-3 3.593e-3, strip 1.098e-1, max off strip 2.618e1°, sup z 9.772e-4 oblique 7.010e-4, levy1° z 9.428e-4 oblique 5.721e-4
+box turned 1/50 hermite_quad: area_err 3.488e-4, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 0.000e0 0.000e0 0.000e0, strip 8.815e-2, max off strip 1.700e-6°, sup z 3.488e-4 oblique 3.488e-4, levy1° z 3.488e-4 oblique 3.488e-4
+box turned 1/50 sn_tri: area_err 2.168e-2, past 1/2/5° off strip 3.487e-2 2.884e-2 1.817e-2, with strip 1.115e-1 1.050e-1 9.193e-2, strip 7.878e-2, max off strip 3.780e1°, sup z 3.255e-2 oblique 3.358e-2, levy1° z 3.042e-2 oblique 3.163e-2
+box turned 1/100 dc_tri: area_err 5.872e-5, past 1/2/5° off strip 4.420e-5 4.420e-5 4.420e-5, with strip 1.777e-4 1.777e-4 1.777e-4, strip 5.528e-2, max off strip 2.589e1°, sup z 6.547e-5 oblique 6.652e-5, levy1° z 6.547e-5 oblique 6.652e-5
+box turned 1/100 dc_repaired: area_err 5.910e-5, past 1/2/5° off strip 3.873e-5 3.873e-5 2.015e-5, with strip 1.673e-3 1.664e-3 1.452e-3, strip 5.535e-2, max off strip 8.362e0°, sup z 4.008e-4 oblique 2.665e-4, levy1° z 3.950e-4 oblique 2.639e-4
+box turned 1/100 hermite_quad: area_err 5.872e-5, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 0.000e0 0.000e0 0.000e0, strip 4.439e-2, max off strip 1.700e-6°, sup z 5.872e-5 oblique 5.872e-5, levy1° z 5.872e-5 oblique 5.872e-5
+box turned 1/100 sn_tri: area_err 1.055e-2, past 1/2/5° off strip 1.768e-2 1.439e-2 9.136e-3, with strip 5.642e-2 5.297e-2 4.613e-2, strip 3.981e-2, max off strip 4.510e1°, sup z 1.629e-2 oblique 1.663e-2, levy1° z 1.511e-2 oblique 1.562e-2
+box turned dc_tri order: past 1° 3.040, max off strip -8.776
+box turned dc_repaired order: past 1° 1.779, max off strip -6.507
+box turned hermite_quad order: past 1° NaN, max off strip 0.000
+box turned sn_tri order: past 1° 0.978, max off strip 0.010
+boss 1/12.5 dc_tri: area_err 1.743e-3, past 1/2/5° off strip 1.192e-1 1.042e-1 5.940e-2, with strip 1.584e-1 1.409e-1 8.102e-2, strip 5.084e-1, max off strip 7.124e0°, sup z 7.345e-3 oblique 1.090e-2, levy1° z 5.077e-3 oblique 8.847e-3
+boss 1/12.5 dc_repaired: area_err 1.440e-3, past 1/2/5° off strip 1.188e-1 1.049e-1 6.159e-2, with strip 1.627e-1 1.432e-1 8.437e-2, strip 5.082e-1, max off strip 7.147e0°, sup z 9.762e-3 oblique 1.075e-2, levy1° z 9.677e-3 oblique 8.695e-3
+boss 1/12.5 hermite_quad: area_err 1.743e-3, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 2.208e-3 2.208e-3 2.208e-3, strip 4.933e-1, max off strip 2.053e-6°, sup z 1.743e-3 oblique 1.105e-2, levy1° z 1.743e-3 oblique 8.998e-3
+boss 1/12.5 sn_tri: area_err 1.379e-1, past 1/2/5° off strip 3.065e-1 2.009e-1 9.768e-2, with strip 6.801e-1 6.231e-1 4.647e-1, strip 4.223e-1, max off strip 2.611e1°, sup z 2.543e-1 oblique 1.832e-1, levy1° z 2.002e-1 oblique 1.832e-1
+boss 1/25 dc_tri: area_err 4.334e-4, past 1/2/5° off strip 1.156e-1 4.475e-2 0.000e0, with strip 1.394e-1 5.594e-2 3.831e-4, strip 2.642e-1, max off strip 3.557e0°, sup z 3.679e-3 oblique 4.672e-3, levy1° z 4.821e-4 oblique 2.487e-3
+boss 1/25 dc_repaired: area_err 3.608e-4, past 1/2/5° off strip 1.168e-1 4.475e-2 0.000e0, with strip 1.387e-1 5.535e-2 2.200e-3, strip 2.642e-1, max off strip 3.557e0°, sup z 8.159e-3 oblique 4.544e-3, levy1° z 1.365e-3 oblique 2.359e-3
+boss 1/25 hermite_quad: area_err 4.334e-4, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 2.569e-2 2.569e-2 2.569e-2, strip 2.148e-1, max off strip 1.580e-6°, sup z 4.334e-4 oblique 4.872e-3, levy1° z 4.334e-4 oblique 2.687e-3
+boss 1/25 sn_tri: area_err 6.677e-2, past 1/2/5° off strip 1.990e-1 1.053e-1 6.666e-2, with strip 3.836e-1 2.739e-1 2.161e-1, strip 1.872e-1, max off strip 3.650e1°, sup z 1.181e-1 oblique 9.223e-2, levy1° z 1.164e-1 oblique 9.223e-2
+boss 1/50 dc_tri: area_err 1.106e-4, past 1/2/5° off strip 3.947e-2 1.812e-4 0.000e0, with strip 4.207e-2 1.832e-4 1.213e-5, strip 1.392e-1, max off strip 2.023e0°, sup z 3.662e-4 oblique 2.209e-3, levy1° z 9.849e-5 oblique 4.209e-4
+boss 1/50 dc_repaired: area_err 9.952e-5, past 1/2/5° off strip 3.987e-2 0.000e0 0.000e0, with strip 4.411e-2 7.063e-4 7.063e-4, strip 1.391e-1, max off strip 1.792e0°, sup z 7.001e-4 oblique 2.259e-3, levy1° z 3.675e-4 oblique 4.350e-4
+boss 1/50 hermite_quad: area_err 1.106e-4, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 1.290e-2 1.290e-2 1.290e-2, strip 1.110e-1, max off strip 1.838e-6°, sup z 1.106e-4 oblique 2.230e-3, levy1° z 1.106e-4 oblique 4.420e-4
+boss 1/50 sn_tri: area_err 3.190e-2, past 1/2/5° off strip 6.373e-2 3.715e-2 3.486e-2, with strip 1.619e-1 1.190e-1 1.126e-1, strip 9.814e-2, max off strip 2.921e1°, sup z 5.341e-2 oblique 4.734e-2, levy1° z 5.117e-2 oblique 4.734e-2
+boss 1/100 dc_tri: area_err 3.123e-5, past 1/2/5° off strip 2.322e-5 0.000e0 0.000e0, with strip 1.341e-4 3.874e-6 3.874e-6, strip 6.736e-2, max off strip 1.132e0°, sup z 2.757e-5 oblique 1.376e-3, levy1° z 2.757e-5 oblique 3.123e-5
+boss 1/100 dc_repaired: area_err 2.627e-5, past 1/2/5° off strip 1.972e-4 1.596e-4 1.596e-4, with strip 5.774e-4 5.277e-4 4.748e-4, strip 6.736e-2, max off strip 9.002e0°, sup z 2.731e-4 oblique 1.338e-3, levy1° z 2.731e-4 oblique 2.142e-4
+boss 1/100 hermite_quad: area_err 3.123e-5, past 1/2/5° off strip 0.000e0 0.000e0 0.000e0, with strip 6.589e-3 6.589e-3 6.589e-3, strip 6.277e-2, max off strip 2.217e-6°, sup z 3.123e-5 oblique 1.393e-3, levy1° z 3.123e-5 oblique 3.123e-5
+boss 1/100 sn_tri: area_err 1.460e-2, past 1/2/5° off strip 2.296e-2 1.787e-2 1.509e-2, with strip 7.213e-2 6.296e-2 5.153e-2, strip 4.917e-2, max off strip 2.977e1°, sup z 2.644e-2 oblique 2.327e-2, levy1° z 2.334e-2 oblique 2.324e-2
+boss dc_tri order: past 1° 3.853, max off strip 0.878
+boss dc_repaired order: past 1° 2.925, max off strip -0.001
+boss hermite_quad order: past 1° NaN, max off strip -0.055
+boss sn_tri order: past 1° 1.286, max off strip -0.025
+## decision at 1/50 (rule set before measuring)
+decision dc_tri: past 1° off strip worst 8.209e-1 (bound 0.01), area worst 2.321e-3 (bound 0.01), frustum 1° wrong sign 0.000e0 (bound 0), max off strip 2.770e1°: not a candidate
+decision dc_repaired: past 1° off strip worst 8.226e-1 (bound 0.01), area worst 2.237e-3 (bound 0.01), frustum 1° wrong sign 0.000e0 (bound 0), max off strip 2.618e1°: not a candidate
+decision hermite_quad: past 1° off strip worst 0.000e0 (bound 0.01), area worst 2.321e-3 (bound 0.01), frustum 1° wrong sign 0.000e0 (bound 0), max off strip 2.576e-6°: candidate
+decision sn_tri: past 1° off strip worst 8.369e-1 (bound 0.01), area worst 3.190e-2 (bound 0.01), frustum 1° wrong sign 1.184e-2 (bound 0), max off strip 3.780e1°: not a candidate
+## timings (timed.py)
+time boss eval 1/50: leaves 304
+        0.03 real         0.11 user         0.00 sys
+             7602176  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 718  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 240  involuntary context switches
+          1069807666  instructions retired
+           318875017  cycles elapsed
+             5931440  peak memory footprint
+timed: load at the start 2.34 3.48 3.78, at the end 2.34 3.48 3.78
+time boss dc_tri 1/50: elements 21800, area 148.289761
+        0.02 real         0.08 user         0.00 sys
+            14139392  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1087  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 257  involuntary context switches
+          1189344234  instructions retired
+           328118521  cycles elapsed
+            12468680  peak memory footprint
+timed: load at the start 2.34 3.48 3.78, at the end 2.34 3.48 3.78
+time boss dc_repaired 1/50: elements 21800, area 148.287422
+        0.03 real         0.08 user         0.00 sys
+            15974400  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1221  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 336  involuntary context switches
+          1316716136  instructions retired
+           328056500  cycles elapsed
+            14303688  peak memory footprint
+timed: load at the start 2.34 3.48 3.78, at the end 2.34 3.48 3.78
+time boss hermite_quad 1/50: elements 10900, area 148.289761
+        0.02 real         0.07 user         0.00 sys
+            12664832  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 999  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 225  involuntary context switches
+          1238405278  instructions retired
+           314686015  cycles elapsed
+            10977712  peak memory footprint
+timed: load at the start 2.34 3.48 3.78, at the end 2.34 3.48 3.78
+time boss sn_tri 1/50: elements 21800, area 144.363558
+        0.02 real         0.08 user         0.00 sys
+            11141120  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 925  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 192  involuntary context switches
+          1239880589  instructions retired
+           336517688  cycles elapsed
+             9470384  peak memory footprint
+timed: load at the start 2.34 3.48 3.78, at the end 2.34 3.48 3.78
