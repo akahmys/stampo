@@ -1,6 +1,6 @@
 # ADR-0056: A face's slope is read from Hermite normals, each weighted by its quad's area
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-12
 
 ## Context
