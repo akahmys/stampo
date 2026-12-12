@@ -15,7 +15,8 @@ History is in git.
 - **Next**, in the owner's order (2026-11-30; item 3's place, 2026-12-04), each unit's
   plan approved first (PLANNING.md §7):
   1. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
-     acceptance (§2).
+     acceptance (§2). Spike Q40 run (`spikes/q40-slope`, 2026-12-12) and ADR-0056 accepted
+     (the owner, 2026-12-12); next, the slope measurement's plan.
   2. M6, lattices (Q15, §2).
   3. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
@@ -346,6 +347,8 @@ those take. The slope and the view are left to the process measurements (§1, th
 - [x] The same from the B-rep by arris's `mass_properties`, where a shape has one, set
       against the SDF's within those bounds (`Brep::mass_properties`, `Brep::surface_area`,
       ADR-0047)
+- [x] Spike: the slope of faces from the SDF, the mesh's normals against Hermite data's, each
+      against closed forms at 1/12.5 to 1/100 (answers Q40; `spikes/q40-slope`, ADR-0056)
 - [ ] The slope of faces against a given direction (a draft angle, an overhang)
 - [ ] Whether a region is seen from a given direction (parting, cores; answers Q14)
 - [x] Closed voids, by brodo's `analysis::label` (`closed_voids(&sdf)`, ADR-0048)
@@ -373,7 +376,6 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 
 | # | Question | Current proposal | Answered by |
 | :--- | :--- | :--- | :--- |
-| Q40 | How is the slope of a solid's faces against a direction d measured from its SDF, as its surface's area by the angle its outward normal makes with d, and within what error at a voxel of 1/50? | the area by angle as the measurement's form (the owner, 2026-12-12); its means by the spike | `spikes/q40-slope`, before M5's slope |
 | Q14 | How is a region seen from a direction found on a sparse grid, and at what cost? | a sweep along the direction over the topology | a spike before M5's visibility |
 | Q15 | What does a lattice of many struts cost to evaluate, and how are they binned? | struts binned by leaf-sized cells | a spike before M6 |
 | Q39 | Does stampo's `grid/` hand its level-set operations to brodo 2.0's `pentola`, which took them from it and changed them: Booleans splitting an upper node's tiles, Hermite data optional, a BVH's nearest search, a lattice's origin, a blend past the band refused rather than widened? What stays: the dual numbers (`Dual`, `Sens`), the sources grid, the joins the grid shares with the pointwise field (`grid/csg.rs`'s `round`, `bevel`, `blended`, bit for bit)? Which bits change? | the sources grid dropped (`evaluate_with_sources`, `Sourced`, ADR-0026), the faces named by the pointwise field alone (the owner, 2026-12-11); the duals kept in stampo | a spike once 2.0.0 is on crates.io (the owner, 2026-12-11) |
