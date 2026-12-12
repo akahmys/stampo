@@ -4,7 +4,7 @@ Each change that breaks a user of stampo, newest first, under the version that c
 or under Unreleased until a version does (TESTING.md V2). The versions and the milestones
 they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
-## Unreleased
+## 0.9.0 (2026-12-12)
 
 The project is renamed stampo (ADR-0029), as it was named until 0.2.0: the crates
 `stampino`, `stampino-param` and `stampino-brep` are `stampo`, `stampo-param` and

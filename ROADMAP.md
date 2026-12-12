@@ -9,18 +9,15 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the project renamed back to stampo (ADR-0029, the owner, 2026-12-11): the
-  crates, their paths and directories, every tracked text file outside `docs/adr/`, the
-  SDF's keys and the audit's `NAME`, the list of forbidden sources copied first; graph
-  hashes, golden images and a grid's and Hermite data's bits unchanged.
-- **Next**, in the owner's order (2026-11-30; item 4's place, 2026-12-04; M8's close, the
-  owner, 2026-12-09), each unit's plan approved first (PLANNING.md §7):
-  1. M8's close: version 0.9.0 (TESTING.md V2), the first under stampo, its version stage
-     running the 900 s fuzz round (TESTING.md T6).
-  2. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
+- **Done**: version 0.9.0, closing M8 (§5), the first under stampo: the gate's version
+  stage passed, its fuzz round 900 s each target with no finding; CHANGELOG.md's
+  Unreleased became 0.9.0; Q38 and Q38b, answered by ADR-0055, left §3.
+- **Next**, in the owner's order (2026-11-30; item 3's place, 2026-12-04), each unit's
+  plan approved first (PLANNING.md §7):
+  1. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
      acceptance (§2).
-  3. M6, lattices (Q15, §2).
-  4. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
+  2. M6, lattices (Q15, §2).
+  3. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
      R2 and R8a done); then the code read crate by crate, by a subagent given the code
      alone as well as by the session, each finding a test failing before its fix; then the
@@ -34,12 +31,12 @@ History is in git.
   and one that breaks a user in CHANGELOG.md, not as PLANNING.md §7 item 2's refactoring,
   weighing first that no handling is ad hoc and second what could run in parallel
   (2026-11-25). The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-12-11 at the retrospective, its tags, remote `HEAD` and
-  crates.io): Cargo.lock holds 1.4.0 (tag v1.4.0, `f0a9c44`), `brodo = "1"`, raised from
+- **brodo** (checked 2026-12-12 for 0.9.0, its tags, remote `HEAD` and crates.io):
+  Cargo.lock holds 1.4.0 (tag v1.4.0, `f0a9c44`), `brodo = "1"`, raised from
   1.2.0 at the owner's word (2026-11-18). Released since: 1.5.0 (tag `4d22b4a`, on
-  crates.io 2026-12-08, the latest there, none yanked), its time and memory alone, which
-  `brodo = "1"` admits; and 2.0.0 (tag `5e49eb5`, 2026-12-11, the remote `HEAD`, not on
-  crates.io). 2.0.0 breaks stampo: `analysis`, `morphology` and `AnalysisError` moved to
+  crates.io 2026-12-08, none yanked), its time and memory alone, which
+  `brodo = "1"` admits; and 2.0.0 (tag `5e49eb5`, the remote `HEAD`, on crates.io
+  2026-12-11, the latest there, not yanked). 2.0.0 breaks stampo: `analysis`, `morphology` and `AnalysisError` moved to
   a crate of their own, `pentola`, which `voids.rs`'s `closed_voids` and the public
   `EvalError::Analysis` reach (a CHANGELOG break when followed); `pentola` also holds the
   level-set operations taken from stampo's `grid/` (its ADR-0064), which Q39 asks about.
@@ -119,7 +116,7 @@ History is in git.
     hollowed sphere's Hermite data 32.6 s of its 42.0 s, its thickness field 25.8 s
     (2026-12-05).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 1 (at most 5)
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 
@@ -312,6 +309,9 @@ refused (the owner, 2026-12-05).
 - [x] ∂φ/∂p for a parameter p, in the public API (ARCHITECTURE.md §4.5, ADR-0015): at
       points, a search's foot refused (first unit, 2026-12-05); a search's foot carried
       (second unit, 2026-12-07)
+- [x] Retrospective and refactoring (PLANNING.md §7)
+- [x] The input boundary reviewed (TESTING.md T10, ADR-0024)
+- [x] Every fuzz target 900 s with no finding (TESTING.md T6)
 - [x] **Accepted when** a sensitivity matches a finite difference of the SDF within a bound
       measured first
 
@@ -375,8 +375,6 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | :--- | :--- | :--- | :--- |
 | Q14 | How is a region seen from a direction found on a sparse grid, and at what cost? | a sweep along the direction over the topology | a spike before M5's visibility |
 | Q15 | What does a lattice of many struts cost to evaluate, and how are they binned? | struts binned by leaf-sized cells | a spike before M6 |
-| Q38 | How is ∂φ/∂p carried through a graph's evaluation, how close is it to a difference, how does it behave at a tie, and what does it cost? | a dual number in p beside the graph's numbers, one-sided towards a larger p at a tie, a reference by Richardson's extrapolation (`spikes/q38-sensitivity`) | its ADR, the owner deciding |
-| Q38b | How is ∂φ/∂p carried through a nearest point's search: a scroll's angles and centre z, a loft's sections' `at`, a field found numerically moved by p? | each foot's tangent the implicit function's of its condition, the foot polished by one Newton step first; a path on a map refused (`spikes/q38b-search`) | its ADR, the owner deciding |
 | Q39 | Does stampo's `grid/` hand its level-set operations to brodo 2.0's `pentola`, which took them from it and changed them: Booleans splitting an upper node's tiles, Hermite data optional, a BVH's nearest search, a lattice's origin, a blend past the band refused rather than widened? What stays: the dual numbers (`Dual`, `Sens`), the sources grid, the joins the grid shares with the pointwise field (`grid/csg.rs`'s `round`, `bevel`, `blended`, bit for bit)? Which bits change? | the sources grid dropped (`evaluate_with_sources`, `Sourced`, ADR-0026), the faces named by the pointwise field alone (the owner, 2026-12-11); the duals kept in stampo | a spike once 2.0.0 is on crates.io (the owner, 2026-12-11) |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampo refine, and how are the band, the budget, Hermite data and sources held across levels? | stampo chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
@@ -410,3 +408,4 @@ Each version, per TESTING.md V2 and V3.
 | 0.6.0 | 2026-11-19 | M4a |
 | 0.7.0 | 2026-11-21 | M4b |
 | 0.8.0 | 2026-12-04 | M7, M9 |
+| 0.9.0 | 2026-12-12 | M8 |
