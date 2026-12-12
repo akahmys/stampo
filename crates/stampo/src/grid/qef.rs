@@ -19,7 +19,7 @@ use super::layers::{LEAF_EDGE, prune, sampled};
 use super::mesh::{Mesh, world};
 use super::nearest::Nearest;
 use super::repair::repair_mesh;
-use super::vector::dot;
+use super::vector::{cross, dot, length, sub};
 use super::{Lattice, OpError};
 
 /// Eigenvalue threshold relative to the largest eigenvalue (`0.1²`, singular value `0.1`).
@@ -88,7 +88,7 @@ pub(crate) fn redistanced(
 /// [`OpError::MeshTooLarge`] if vertices overflow `u32` or a cell overflows `i32`; brodo's
 /// errors from reading Hermite data.
 pub(crate) fn repaired_mesh(hermite: &Hermite, h: f64) -> Result<Mesh, OpError> {
-    let Cells { vertices, mass, quads } = cells(hermite, h)?;
+    let Cells { vertices, mass, quads, .. } = cells(hermite, h)?;
     Ok(repair_mesh(vertices, &mass, &quads, h))
 }
 
@@ -104,13 +104,46 @@ pub(crate) fn dc_mesh(hermite: &Hermite, h: f64) -> Result<Mesh, OpError> {
     Ok(Mesh { vertices, triangles })
 }
 
+/// A piece of a solid's surface whose slope is measured (ADR-0056): a Hermite crossing's
+/// place and normal, and the area of its quad in the Dual Contouring mesh the surface area
+/// sums (`qef::dc_mesh`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Facet {
+    /// Where the surface crosses a voxel edge, in world coordinates.
+    pub point: [f64; 3],
+    /// The surface's outward unit normal there, the field's gradient, as Hermite data holds it.
+    pub normal: [f64; 3],
+    /// The area of the crossing's quad: its two triangles split from its first corner.
+    pub area: f64,
+}
+
+/// Each Hermite crossing of `hermite` as a [`Facet`] at voxel spacing `h`, in Hermite data's
+/// order (ADR-0056): the areas are [`dc_mesh`]'s triangles, two to a crossing.
+///
+/// # Errors
+///
+/// Those of [`dc_mesh`].
+pub(crate) fn facets(hermite: &Hermite, h: f64) -> Result<Vec<Facet>, OpError> {
+    let Cells { vertices, quads, crossings, .. } = cells(hermite, h)?;
+    let corner = |i: u32| vertices.get(i as usize).copied().ok_or(OpError::MeshTooLarge);
+    let mut out = Vec::with_capacity(quads.len());
+    for ([i0, i1, i2, i3], (pos, normal)) in quads.into_iter().zip(crossings) {
+        let (a, b, c, d) = (corner(i0)?, corner(i1)?, corner(i2)?, corner(i3)?);
+        let area =
+            0.5 * length(cross(sub(b, a), sub(c, a))) + 0.5 * length(cross(sub(c, a), sub(d, a)));
+        out.push(Facet { point: pos.map(|x| x * h), normal, area });
+    }
+    Ok(out)
+}
+
 /// The dual cells of Hermite data, in world coordinates at voxel spacing `h`: each cell's
 /// QEF vertex and its crossings' mass point, in the cells' order, and each crossing's quad
-/// by its cells' vertices.
+/// by its cells' vertices, with the crossing's place in voxel coordinates and its normal.
 struct Cells {
     vertices: Vec<[f64; 3]>,
     mass: Vec<[f64; 3]>,
     quads: Vec<[u32; 4]>,
+    crossings: Vec<Sample>,
 }
 
 /// The dual cells of `hermite` at voxel spacing `h`, as both meshers take them.
@@ -120,7 +153,7 @@ struct Cells {
 /// [`OpError::MeshTooLarge`] if the vertices overflow `u32`, a cell overflows `i32`, or a
 /// quad's cell holds no crossing; brodo's errors from reading Hermite data.
 fn cells(hermite: &Hermite, h: f64) -> Result<Cells, OpError> {
-    let (cell_samples, raw_quads) = collect_crossings(hermite)?;
+    let (cell_samples, raw_quads, crossings) = collect_crossings(hermite)?;
     let mut indices: BTreeMap<[i32; 3], u32> = BTreeMap::new();
     let mut vertices = Vec::with_capacity(cell_samples.len());
     let mut mass = Vec::with_capacity(cell_samples.len());
@@ -143,14 +176,16 @@ fn cells(hermite: &Hermite, h: f64) -> Result<Cells, OpError> {
         let index = |cell: &[i32; 3]| indices.get(cell).copied().ok_or(OpError::MeshTooLarge);
         quads.push([index(&q[0])?, index(&q[1])?, index(&q[2])?, index(&q[3])?]);
     }
-    Ok(Cells { vertices, mass, quads })
+    Ok(Cells { vertices, mass, quads, crossings })
 }
 
-/// Collects every Hermite crossing into its four incident dual cells and emits its quad.
-fn collect_crossings(hermite: &Hermite) -> Result<(CellSamples, Vec<Quad>), OpError> {
+/// Collects every Hermite crossing into its four incident dual cells and emits its quad, and
+/// the crossing itself in the quads' order.
+fn collect_crossings(hermite: &Hermite) -> Result<(CellSamples, Vec<Quad>, Vec<Sample>), OpError> {
     let t = hermite.topology();
     let mut cell_samples: CellSamples = BTreeMap::new();
     let mut quads = Vec::new();
+    let mut crossings = Vec::new();
     for n in t.leaf_numbers() {
         let signs = hermite.signs().leaf(t, n)?;
         for (axis, a) in Axis::ALL.into_iter().enumerate() {
@@ -166,10 +201,11 @@ fn collect_crossings(hermite: &Hermite) -> Result<(CellSamples, Vec<Quad>), OpEr
                     cell_samples.entry(cell).or_default().push((pos, normal));
                 }
                 quads.push(quad);
+                crossings.push((pos, normal));
             }
         }
     }
-    Ok((cell_samples, quads))
+    Ok((cell_samples, quads, crossings))
 }
 
 /// The four dual cells around edge `(v, axis)`, ordered counter-clockwise seen from outside.

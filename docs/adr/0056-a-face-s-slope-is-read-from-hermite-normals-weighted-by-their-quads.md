@@ -54,3 +54,11 @@ and `surface_nets`'s, which fail the area too.
   normal the spike did not set against a reference; how a sharp edge's strip, its area given
   to one face's normal or the other's, is told to the user; M1's parts. M5's acceptance
   measures M1's parts by each measurement (ROADMAP.md §2).
+
+## Done so far
+
+- `stampo::facets`, `Facet` and `area_between`, the grid operations' `qef::facets` taking
+  each crossing in the order its quad is made; `tests/slope.rs`: the facets' areas within
+  1e-12 of `surface_area`'s, a sphere's facets on it along its radius within 1e-6, its area
+  by angle within 0.015 of 4π of 2π(1 − cos θ), and a frustum drafted 1° read whole in
+  [88°, 90°) of z within 1e-3, none past 90°, at a voxel of 1/50 (2026-12-12).

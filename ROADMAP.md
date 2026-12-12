@@ -9,14 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: version 0.9.0, closing M8 (§5), the first under stampo: the gate's version
-  stage passed, its fuzz round 900 s each target with no finding; CHANGELOG.md's
-  Unreleased became 0.9.0; Q38 and Q38b, answered by ADR-0055, left §3.
+- **Done**: the slope of faces (M5, ADR-0056): `facets(&sdf)`, each Hermite crossing's
+  place, normal and quad's area, summing to `surface_area`'s, and `area_between`, the area
+  whose normal lies within angles against a direction; `tests/slope.rs`, five tests.
 - **Next**, in the owner's order (2026-11-30; item 3's place, 2026-12-04), each unit's
   plan approved first (PLANNING.md §7):
   1. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
-     acceptance (§2). Spike Q40 run (`spikes/q40-slope`, 2026-12-12) and ADR-0056 accepted
-     (the owner, 2026-12-12); next, the slope measurement's plan.
+     acceptance (§2). The slope done (ADR-0056); next, Q14's spike plan.
   2. M6, lattices (Q15, §2).
   3. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
@@ -117,7 +116,7 @@ History is in git.
     hollowed sphere's Hermite data 32.6 s of its 42.0 s, its thickness field 25.8 s
     (2026-12-05).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
@@ -349,7 +348,8 @@ those take. The slope and the view are left to the process measurements (§1, th
       ADR-0047)
 - [x] Spike: the slope of faces from the SDF, the mesh's normals against Hermite data's, each
       against closed forms at 1/12.5 to 1/100 (answers Q40; `spikes/q40-slope`, ADR-0056)
-- [ ] The slope of faces against a given direction (a draft angle, an overhang)
+- [x] The slope of faces against a given direction (a draft angle, an overhang):
+      `facets(&sdf)`, `area_between` (ADR-0056)
 - [ ] Whether a region is seen from a given direction (parting, cores; answers Q14)
 - [x] Closed voids, by brodo's `analysis::label` (`closed_voids(&sdf)`, ADR-0048)
 - [x] A field of wall thickness, without `thin_walls`'s limit of twice the band
