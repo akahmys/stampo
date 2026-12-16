@@ -20,6 +20,7 @@ pub(crate) mod qef;
 mod repair;
 pub mod scalar;
 pub(crate) mod shell;
+pub(crate) mod sight;
 pub(crate) mod stl;
 pub(crate) mod thickness;
 pub mod vector;

@@ -96,12 +96,18 @@ pub(crate) fn repaired_mesh(hermite: &Hermite, h: f64) -> Result<Mesh, OpError> 
 /// spacing `h` (ADR-0045), each quad split on its diagonal from its first corner.
 pub(crate) fn dc_mesh(hermite: &Hermite, h: f64) -> Result<Mesh, OpError> {
     let Cells { vertices, quads, .. } = cells(hermite, h)?;
+    Ok(Mesh { vertices, triangles: split(&quads) })
+}
+
+/// Each quad's two triangles, split on its diagonal from its first corner: quad `k`'s are
+/// triangles `2k` and `2k + 1`.
+fn split(quads: &[[u32; 4]]) -> Vec<[u32; 3]> {
     let mut triangles = Vec::with_capacity(quads.len().saturating_mul(2));
-    for [i0, i1, i2, i3] in quads {
+    for &[i0, i1, i2, i3] in quads {
         triangles.push([i0, i1, i2]);
         triangles.push([i0, i2, i3]);
     }
-    Ok(Mesh { vertices, triangles })
+    triangles
 }
 
 /// A piece of a solid's surface whose slope is measured (ADR-0056): a Hermite crossing's
@@ -124,16 +130,27 @@ pub struct Facet {
 ///
 /// Those of [`dc_mesh`].
 pub(crate) fn facets(hermite: &Hermite, h: f64) -> Result<Vec<Facet>, OpError> {
+    Ok(facets_and_mesh(hermite, h)?.0)
+}
+
+/// [`facets`] and [`dc_mesh`] from one pass over the dual cells: facet `k`'s quad is the
+/// mesh's triangles `2k` and `2k + 1` (ADR-0057).
+///
+/// # Errors
+///
+/// Those of [`dc_mesh`].
+pub(crate) fn facets_and_mesh(hermite: &Hermite, h: f64) -> Result<(Vec<Facet>, Mesh), OpError> {
     let Cells { vertices, quads, crossings, .. } = cells(hermite, h)?;
     let corner = |i: u32| vertices.get(i as usize).copied().ok_or(OpError::MeshTooLarge);
     let mut out = Vec::with_capacity(quads.len());
-    for ([i0, i1, i2, i3], (pos, normal)) in quads.into_iter().zip(crossings) {
+    for (&[i0, i1, i2, i3], (pos, normal)) in quads.iter().zip(crossings) {
         let (a, b, c, d) = (corner(i0)?, corner(i1)?, corner(i2)?, corner(i3)?);
         let area =
             0.5 * length(cross(sub(b, a), sub(c, a))) + 0.5 * length(cross(sub(c, a), sub(d, a)));
         out.push(Facet { point: pos.map(|x| x * h), normal, area });
     }
-    Ok(out)
+    let triangles = split(&quads);
+    Ok((out, Mesh { vertices, triangles }))
 }
 
 /// The dual cells of Hermite data, in world coordinates at voxel spacing `h`: each cell's

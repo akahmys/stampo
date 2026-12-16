@@ -9,15 +9,15 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the slope of faces (M5, ADR-0056): `facets(&sdf)`, each Hermite crossing's
-  place, normal and quad's area, summing to `surface_area`'s, and `area_between`, the area
-  whose normal lies within angles against a direction; `tests/slope.rs`, five tests.
+- **Done**: whether faces are seen from a direction (M5, ADR-0057): `Visibility::new(&sdf)`,
+  the facets and the Dual Contouring mesh's triangles in a bounding-volume hierarchy, and
+  `seen(d)`, each facet facing d whose ray meets no other quad; `tests/visibility.rs`,
+  three tests.
 - **Next**, in the owner's order (2026-11-30; item 3's place, 2026-12-04), each unit's
   plan approved first (PLANNING.md §7):
   1. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
-     acceptance (§2). The slope done (ADR-0056); spike Q14 run (`spikes/q14-visibility`,
-     2026-12-17) and ADR-0057 accepted (the owner, 2026-12-17); next, the visibility
-     measurement's plan.
+     acceptance (§2). The slope (ADR-0056) and the visibility (ADR-0057) done; next, M5's
+     acceptance's plan.
   2. M6, lattices (Q15, §2).
   3. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
@@ -118,7 +118,7 @@ History is in git.
     hollowed sphere's Hermite data 32.6 s of its 42.0 s, its thickness field 25.8 s
     (2026-12-05).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 
@@ -355,7 +355,8 @@ those take. The slope and the view are left to the process measurements (§1, th
 - [x] Spike: whether a facet is seen from a direction, rays over the grid, a depth map and
       rays against the DC mesh, each against closed forms traced at 1/25 to 1/100 (answers
       Q14; `spikes/q14-visibility`, ADR-0057)
-- [ ] Whether a region is seen from a given direction (parting, cores)
+- [x] Whether a region is seen from a given direction (parting, cores): `Visibility`,
+      `seen` (ADR-0057)
 - [x] Closed voids, by brodo's `analysis::label` (`closed_voids(&sdf)`, ADR-0048)
 - [x] A field of wall thickness, without `thin_walls`'s limit of twice the band
       (`thickness_field`, `ThicknessField`, ADR-0025, ADR-0045)

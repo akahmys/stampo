@@ -54,6 +54,7 @@ pub mod sweep;
 pub mod thickness;
 mod tpms;
 mod transform;
+pub mod visibility;
 pub mod voids;
 
 pub use grid::{scalar, vector};
@@ -73,6 +74,7 @@ pub use stampo_param::Unit;
 pub use stl::write_stl;
 pub use thickness::{ThicknessField, thickness_field, thin_walls};
 pub use transform::{Affine, copy_angle, sin_cos};
+pub use visibility::Visibility;
 pub use voids::{Void, closed_voids};
 
 use std::collections::BTreeMap;

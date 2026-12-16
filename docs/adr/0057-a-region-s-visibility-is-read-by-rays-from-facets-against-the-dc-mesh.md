@@ -73,3 +73,16 @@ the area near the surface; the depth map, whose blur wrongly hides up to `2.708e
   1/50); walls thinner than three voxels; a field found numerically or valued from a mesh;
   directions besides those the fixtures used; M1's parts against a reference. M5's acceptance
   measures M1's parts (ROADMAP.md §2).
+
+## Done so far
+
+- `stampo::Visibility` and `seen`, the grid operations' `qef::facets_and_mesh` giving the
+  facets and `dc_mesh`'s triangles from one pass and `sight::Tree` the hierarchy, its hits
+  past 1e-9 of the mesh's largest extent where the spike took 1e-9 of the fixture's size;
+  `tests/visibility.rs`, at a voxel of 1/50: a spool's flat faces along z and z turned
+  30°, both ways, none the closed form hides read seen and at most `2e-3` of the area read
+  hidden that it sees (measured 0), no facet facing away by its normal read seen, its
+  sides edge-on among them; a sphere and a box turned, none facing away read seen and at
+  most `2e-3` of the area read hidden facing the direction (measured `2.19e-4` on the
+  sphere, 0 on the box) (2026-12-17). The spool's curved sides are not set against the
+  closed form's shadows.
