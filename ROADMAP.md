@@ -15,7 +15,9 @@ History is in git.
 - **Next**, in the owner's order (2026-11-30; item 3's place, 2026-12-04), each unit's
   plan approved first (PLANNING.md §7):
   1. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
-     acceptance (§2). The slope done (ADR-0056); next, Q14's spike plan.
+     acceptance (§2). The slope done (ADR-0056); spike Q14 run (`spikes/q14-visibility`,
+     2026-12-17) and ADR-0057 accepted (the owner, 2026-12-17); next, the visibility
+     measurement's plan.
   2. M6, lattices (Q15, §2).
   3. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
@@ -350,7 +352,10 @@ those take. The slope and the view are left to the process measurements (§1, th
       against closed forms at 1/12.5 to 1/100 (answers Q40; `spikes/q40-slope`, ADR-0056)
 - [x] The slope of faces against a given direction (a draft angle, an overhang):
       `facets(&sdf)`, `area_between` (ADR-0056)
-- [ ] Whether a region is seen from a given direction (parting, cores; answers Q14)
+- [x] Spike: whether a facet is seen from a direction, rays over the grid, a depth map and
+      rays against the DC mesh, each against closed forms traced at 1/25 to 1/100 (answers
+      Q14; `spikes/q14-visibility`, ADR-0057)
+- [ ] Whether a region is seen from a given direction (parting, cores)
 - [x] Closed voids, by brodo's `analysis::label` (`closed_voids(&sdf)`, ADR-0048)
 - [x] A field of wall thickness, without `thin_walls`'s limit of twice the band
       (`thickness_field`, `ThicknessField`, ADR-0025, ADR-0045)
@@ -376,7 +381,6 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 
 | # | Question | Current proposal | Answered by |
 | :--- | :--- | :--- | :--- |
-| Q14 | How is a region seen from a direction found on a sparse grid, and at what cost? | rays from each facet against `dc_mesh`'s triangles, its error one-sided under the rule the owner amended (2026-12-17; ADR-0057 proposed) | `spikes/q14-visibility`, before M5's visibility |
 | Q15 | What does a lattice of many struts cost to evaluate, and how are they binned? | struts binned by leaf-sized cells | a spike before M6 |
 | Q39 | Does stampo's `grid/` hand its level-set operations to brodo 2.0's `pentola`, which took them from it and changed them: Booleans splitting an upper node's tiles, Hermite data optional, a BVH's nearest search, a lattice's origin, a blend past the band refused rather than widened? What stays: the dual numbers (`Dual`, `Sens`), the sources grid, the joins the grid shares with the pointwise field (`grid/csg.rs`'s `round`, `bevel`, `blended`, bit for bit)? Which bits change? | the sources grid dropped (`evaluate_with_sources`, `Sourced`, ADR-0026), the faces named by the pointwise field alone (the owner, 2026-12-11); the duals kept in stampo | a spike once 2.0.0 is on crates.io (the owner, 2026-12-11) |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
