@@ -1,6 +1,6 @@
 # ADR-0057: A region's visibility is read by rays from facets against the Dual Contouring mesh
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-17
 
 ## Context
