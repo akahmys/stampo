@@ -279,7 +279,7 @@ def commit_msg_cases() -> list:
             (["ROADMAP.md", ("r", 0)], "Close a retrospective\n\nPlan: as approved", PASSED),
             (["crates/a/tests/new.rs"], "Add a test" + unit, 1),
             (["crates/a/tests/new.rs"], "Add a test" + unit + "\n1 of 1 breaks as expected", PASSED),
-            (["crates/a/tests/new.rs"], "Add a test" + unit + "\nBreaks: none — moved", PASSED),
+            (["crates/a/tests/new.rs"], "Add a test" + unit + "\nBreaks: none — moved", 1),
             (["crates/a/tests/new.rs"], "Add a test" + unit + "\n1 of 2 breaks as expected", 1),
             (["crates/a/tests/old.rs", "crates/removed/test-list.txt"], "Remove a test" + unit, 1),
             (["crates/a/tests/old.rs", "crates/removed/test-list.txt", "docs/adr/0001-x.md"],

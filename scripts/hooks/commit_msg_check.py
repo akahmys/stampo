@@ -22,8 +22,10 @@
    checks.
 7. A test added is shown to fail (TESTING.md T3): when the staged change under `crates/`
    adds more `#[test]` lines than it removes, the message holds `break_once.py`'s last
-   line, `N of N breaks as expected`, or `Breaks: none — <why>` (ADR-0039 D6). Whether
-   the line was copied from a run, nothing checks.
+   line, `N of N breaks as expected`; `Breaks: none — <why>` does not pass there (ADR-0039
+   D6). Five tests of a face's slope had landed with `Breaks: none — functions added, none
+   changed`, and one of seven breaks run after found no test failing (the retrospective of
+   2026-12-17). Whether the line was copied from a run, nothing checks.
 8. A test removed carries its record (TESTING.md T2): when a staged `test-list.txt` loses a
    test's name, one no line it gains keeps, the message names an ADR and an ADR is staged
    (ADR-0041): a test deleted, renamed, swapped for another or left out by `cfg`, and a
@@ -68,7 +70,7 @@ LINT_LEVEL = re.compile(r'^[+-]\s*[\w:]+\s*=\s*"(allow|warn|deny|forbid)"', re.M
 TEST_ADDED = re.compile(r"^\+\s*#\[test\]", re.MULTILINE)
 # A test list's line, `<kind> <target> <test>`, its test's name the rest after the target.
 LISTED = re.compile(r"^([+-])(?![+-])\S+ \S+ (.+)$", re.MULTILINE)
-BREAK_LINE = re.compile(r"^(?:(\d+) of \1 breaks as expected|Breaks: none — .+)$", re.MULTILINE)
+BREAK_LINE = re.compile(r"^(\d+) of \1 breaks as expected$", re.MULTILINE)
 # What a rule's commit keeps apart from (PLANNING.md §1).
 SOURCE = re.compile(r"^crates/[^/]+/src/")
 
@@ -127,7 +129,7 @@ def main() -> int:
     if added > removed and not BREAK_LINE.search(message):
         print(
             "commit-msg: this adds a test, so the message must hold break_once.py's last line, "
-            "'N of N breaks as expected', or 'Breaks: none — <why>' (TESTING.md T3).",
+            "'N of N breaks as expected' (TESTING.md T3).",
             file=sys.stderr,
         )
         return 1

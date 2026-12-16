@@ -262,7 +262,10 @@ run from a file, or a target named by a variable.
   - D6's commit stage (2026-11-20), the owner approving the plan and both its choices as
     proposed: `commit_msg_check.py` refuses a commit adding more `#[test]`s under
     `crates/` than it removes unless its message holds `break_once.py`'s last line, `N of
-    N breaks as expected`, or `Breaks: none — <why>` (T3); one removing more than it adds
+    N breaks as expected` (T3), `Breaks: none — <why>` passing there until the
+    retrospective of 2026-12-17: five tests of a face's slope (8d4ae1e) had landed with it,
+    the only commit of the 38 holding it to add a test, and one of seven breaks run on them
+    after failed no test; one removing more than it adds
     unless it names and stages an ADR (T2); a rule's change staged with `crates/*/src/`,
     its own tests allowed; and a golden image staged with anything but `crates/*/tests/`,
     ROADMAP.md and ADRs (PLANNING.md §1). A test `#[ignore]`d stays T1's, the 23 added
