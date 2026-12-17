@@ -305,6 +305,7 @@ test slope facets_sum_to_the_surface_area
 test slope frustum_reads_its_draft
 test slope sphere_area_by_angle_follows_the_closed_form
 test slope sphere_facets_lie_on_it_along_its_normal
+test slope the_range_is_open_at_its_end
 test source a_pattern_names_each_copy_by_its_angle
 test source a_union_names_its_nearer_operand_and_the_first_on_a_tie
 test source an_sdf_not_its_sources_is_refused

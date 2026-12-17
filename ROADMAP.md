@@ -9,18 +9,14 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the retrospective before M5's acceptance (PLANNING.md §7). The slope's five
-  tests had landed with `Breaks: none`: seven breaks run after, six failed their tests and
-  `area_between`'s end of range taken in failed none; `commit_msg_check.py` now refuses
-  `Breaks: none` on a commit adding a test (ADR-0039 D6, the owner, 2026-12-17). The
-  refactoring gathered the direction's check (`slope::checked_direction`) and an SDF's
-  Hermite data with its voxel size (`Sdf::hermite_at_voxel`).
+- **Done**: `area_between`'s range held open at its end (M5, ADR-0056):
+  `tests/slope.rs`'s `the_range_is_open_at_its_end`, facets at 0, π/2 and π from the
+  direction exactly, the end taken in and the start left out each failing it.
 - **Next**, in the owner's order (2026-11-30; item 3's place, 2026-12-04), each unit's
   plan approved first (PLANNING.md §7):
   1. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
-     acceptance (§2). The slope (ADR-0056) and the visibility (ADR-0057) done; next, a
-     test holding `area_between`'s range open at its end, then M5's acceptance in the
-     owner's order (2026-12-17): the casing's mass properties and both parts' areas
+     acceptance (§2). The slope (ADR-0056) and the visibility (ADR-0057) done; next, M5's
+     acceptance in the owner's order (2026-12-17): the casing's mass properties and both parts' areas
      against arris; the thickness field and closed voids against the design; the slope
      and the visibility against a reference, its spike first; a retrospective, M5 closed.
   2. M6, lattices (Q15, §2).
@@ -118,8 +114,6 @@ History is in git.
     (`boundary.py`, 2026-12-17), 9.95 s and 1.81 GB before a shell's surface was taken by
     Hermite data and a QEF (0803b60, ADR-0045); its figure is raised (ADR-0043), its memory
     within 0.47 GB of the probe's 4 GB stop.
-  - `area_between`'s range open at its end, `[from, to)`, is held by no test: taking the
-    end in failed none of `tests/slope.rs` (the retrospective of 2026-12-17).
   - A sample within rounding of a face and not on it, or within 3.863e-10 of a torus whose
     curve's nearest point is searched, has its sign taken by f64, which a test leaves
     unjudged (ADR-0044 item 6): M3's bracket has 25 such SDF samples and 17072 of Hermite
@@ -131,7 +125,7 @@ History is in git.
     hollowed sphere's Hermite data 32.6 s of its 42.0 s, its thickness field 25.8 s
     (2026-12-05).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 

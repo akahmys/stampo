@@ -62,3 +62,7 @@ and `surface_nets`'s, which fail the area too.
   1e-12 of `surface_area`'s, a sphere's facets on it along its radius within 1e-6, its area
   by angle within 0.015 of 4π of 2π(1 − cos θ), and a frustum drafted 1° read whole in
   [88°, 90°) of z within 1e-3, none past 90°, at a voxel of 1/50 (2026-12-12).
+- `tests/slope.rs`: the range `[from, to)` holds a facet at its start and not one at its
+  end, facets at 0, π/2 and π from the direction exactly (2026-12-17); its tests were
+  shown to fail by breaks at the retrospective of 2026-12-17, but for this end, none
+  failing until then.

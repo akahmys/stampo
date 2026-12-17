@@ -175,3 +175,24 @@ fn bad_arguments_are_refused() -> Result<(), BoxError> {
     );
     Ok(())
 }
+
+/// The range `[from, to)` holds a facet at its start and not one at its end: three facets
+/// along z, across it and against it, of areas 1, 2 and 4, at angles 0, π/2 and π from z
+/// exactly, as atan2 of their cross and dot products with z gives them.
+#[test]
+fn the_range_is_open_at_its_end() -> Result<(), BoxError> {
+    use std::f64::consts::FRAC_PI_2;
+    // The fixture: |n × z| and n · z are 1 and 0 across z, 0 and −1 against it, exactly.
+    assert!(1.0_f64.atan2(0.0).to_bits() == FRAC_PI_2.to_bits(), "across z is not π/2");
+    assert!(0.0_f64.atan2(-1.0).to_bits() == PI.to_bits(), "against z is not π by atan2");
+    let at = |normal, area| Facet { point: [0.0; 3], normal, area };
+    let f = [at([0.0, 0.0, 1.0], 1.0), at([1.0, 0.0, 0.0], 2.0), at([0.0, 0.0, -1.0], 4.0)];
+    let d = [0.0, 0.0, 1.0];
+    for (from, to, want) in
+        [(0.0, 0.0, 0.0_f64), (0.0, FRAC_PI_2, 1.0), (FRAC_PI_2, PI, 2.0), (PI, 4.0, 4.0)]
+    {
+        let got = area_between(&f, d, from, to)?;
+        assert!(got.to_bits() == want.to_bits(), "[{from}, {to}): read {got}, want {want}");
+    }
+    Ok(())
+}
