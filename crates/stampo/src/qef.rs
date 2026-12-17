@@ -45,6 +45,6 @@ pub fn redistance(graph: &Graph, root: NodeId, settings: &Settings) -> Result<Sd
 /// vertices overflow `u32` or a cell overflows `i32`; brodo's errors from reading Hermite
 /// data.
 pub fn dual_contouring(sdf: &Sdf) -> Result<Mesh, EvalError> {
-    let hermite = sdf.hermite.as_ref().ok_or(EvalError::NoHermite)?;
-    Ok(repaired_mesh(hermite, sdf.meta.transform[0][0])?)
+    let (hermite, h) = sdf.hermite_at_voxel()?;
+    Ok(repaired_mesh(hermite, h)?)
 }

@@ -143,6 +143,17 @@ impl Sdf {
         meta.extra.remove(brodo::meta::SDF_KEY);
         meta
     }
+
+    /// The SDF's Hermite data and its voxel size, as the meshes and measurements taken from
+    /// Hermite data read them.
+    ///
+    /// # Errors
+    ///
+    /// [`EvalError::NoHermite`] if the SDF holds no Hermite data.
+    pub(crate) fn hermite_at_voxel(&self) -> Result<(&brodo::hermite::Hermite, f64), EvalError> {
+        let hermite = self.hermite.as_ref().ok_or(EvalError::NoHermite)?;
+        Ok((hermite, self.meta.transform[0][0]))
+    }
 }
 
 /// Evaluates the node `root` of `graph` into a narrow-band SDF and its metadata

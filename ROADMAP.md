@@ -9,15 +9,20 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: whether faces are seen from a direction (M5, ADR-0057): `Visibility::new(&sdf)`,
-  the facets and the Dual Contouring mesh's triangles in a bounding-volume hierarchy, and
-  `seen(d)`, each facet facing d whose ray meets no other quad; `tests/visibility.rs`,
-  three tests.
+- **Done**: the retrospective before M5's acceptance (PLANNING.md §7). The slope's five
+  tests had landed with `Breaks: none`: seven breaks run after, six failed their tests and
+  `area_between`'s end of range taken in failed none; `commit_msg_check.py` now refuses
+  `Breaks: none` on a commit adding a test (ADR-0039 D6, the owner, 2026-12-17). The
+  refactoring gathered the direction's check (`slope::checked_direction`) and an SDF's
+  Hermite data with its voxel size (`Sdf::hermite_at_voxel`).
 - **Next**, in the owner's order (2026-11-30; item 3's place, 2026-12-04), each unit's
   plan approved first (PLANNING.md §7):
   1. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
-     acceptance (§2). The slope (ADR-0056) and the visibility (ADR-0057) done; next, M5's
-     acceptance's plan.
+     acceptance (§2). The slope (ADR-0056) and the visibility (ADR-0057) done; next, a
+     test holding `area_between`'s range open at its end, then M5's acceptance in the
+     owner's order (2026-12-17): the casing's mass properties and both parts' areas
+     against arris; the thickness field and closed voids against the design; the slope
+     and the visibility against a reference, its spike first; a retrospective, M5 closed.
   2. M6, lattices (Q15, §2).
   3. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
@@ -33,12 +38,17 @@ History is in git.
   and one that breaks a user in CHANGELOG.md, not as PLANNING.md §7 item 2's refactoring,
   weighing first that no handling is ad hoc and second what could run in parallel
   (2026-11-25). The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-12-12 for 0.9.0, its tags, remote `HEAD` and crates.io):
-  Cargo.lock holds 1.4.0 (tag v1.4.0, `f0a9c44`), `brodo = "1"`, raised from
+- **brodo** (checked 2026-12-17 at the retrospective, its tags, remote `HEAD` and
+  crates.io): Cargo.lock holds 1.4.0 (tag v1.4.0, `f0a9c44`), `brodo = "1"`, raised from
   1.2.0 at the owner's word (2026-11-18). Released since: 1.5.0 (tag `4d22b4a`, on
   crates.io 2026-12-08, none yanked), its time and memory alone, which
-  `brodo = "1"` admits; and 2.0.0 (tag `5e49eb5`, the remote `HEAD`, on crates.io
-  2026-12-11, the latest there, not yanked). 2.0.0 breaks stampo: `analysis`, `morphology` and `AnalysisError` moved to
+  `brodo = "1"` admits; 2.0.0 (tag `5e49eb5`, on crates.io 2026-12-11); 2.0.1 (tag
+  `45dcc18`, 2026-12-12), a fix of colino's STL reading alone; and 3.0.0 (tag `6816626`,
+  2026-12-16, the latest there, none yanked; the remote `HEAD` `208b581`, its roadmap
+  past it). 3.0.0 breaks stampo's calls besides: `cache::to_bytes`, `write` and
+  `Writer::create` take a `cache::WriteOptions` and no count of entries, cache files
+  written at format version 3; `cache::from_bytes` keeps its signature (its CHANGELOG, and
+  `crates/brodo/src/cache/` at v3.0.0). 2.0.0 breaks stampo: `analysis`, `morphology` and `AnalysisError` moved to
   a crate of their own, `pentola`, which `voids.rs`'s `closed_voids` and the public
   `EvalError::Analysis` reach (a CHANGELOG break when followed); `pentola` also holds the
   level-set operations taken from stampo's `grid/` (its ADR-0064), which Q39 asks about.
@@ -102,11 +112,14 @@ History is in git.
     or a scroll's surface (`surface.rs`), and a revolution's meridian off its axis.
   - arris's volume (`mass_properties`) of M1's impeller, its blades' faces fitted through 29
     points across, took 197 s of M2's parts' 252.2 s of CPU, the volute's 10.5 s, its
-    check 0.02 s (2026-12-04, ADR-0040); the parts' binary is within 16 % of its 300 s.
-  - A row of 10 000 cubes hollowed (`xtask boundary s3 10000`) takes 28.64 s and 3.45 GB
-    (2026-12-04), 9.95 s and 1.81 GB before a shell's surface was taken by Hermite data and
-    a QEF (0803b60, ADR-0045); its figure is raised (ADR-0043), its memory within 0.55 GB of
-    the probe's 4 GB stop.
+    check 0.02 s (2026-12-04, ADR-0040); the parts' binary took 270.2 s at the
+    retrospective of 2026-12-17 (`tests.py --version`), within 10 % of its 300 s.
+  - A row of 10 000 cubes hollowed (`xtask boundary s3 10000`) takes 28.60 s and 3.53 GB
+    (`boundary.py`, 2026-12-17), 9.95 s and 1.81 GB before a shell's surface was taken by
+    Hermite data and a QEF (0803b60, ADR-0045); its figure is raised (ADR-0043), its memory
+    within 0.47 GB of the probe's 4 GB stop.
+  - `area_between`'s range open at its end, `[from, to)`, is held by no test: taking the
+    end in failed none of `tests/slope.rs` (the retrospective of 2026-12-17).
   - A sample within rounding of a face and not on it, or within 3.863e-10 of a torus whose
     curve's nearest point is searched, has its sign taken by f64, which a test leaves
     unjudged (ADR-0044 item 6): M3's bracket has 25 such SDF samples and 17072 of Hermite
@@ -118,7 +131,7 @@ History is in git.
     hollowed sphere's Hermite data 32.6 s of its 42.0 s, its thickness field 25.8 s
     (2026-12-05).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 

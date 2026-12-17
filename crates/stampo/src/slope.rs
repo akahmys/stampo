@@ -30,8 +30,8 @@ use stampo_param::Requirement;
 /// the mesh's vertices overflow `u32` or a cell overflows `i32`; brodo's errors from reading
 /// Hermite data.
 pub fn facets(sdf: &Sdf) -> Result<Vec<Facet>, EvalError> {
-    let hermite = sdf.hermite.as_ref().ok_or(EvalError::NoHermite)?;
-    Ok(qef::facets(hermite, sdf.meta.transform[0][0])?)
+    let (hermite, h) = sdf.hermite_at_voxel()?;
+    Ok(qef::facets(hermite, h)?)
 }
 
 /// The area of `facets` whose normal makes an angle θ with `direction` in `[from, to)`,
@@ -48,13 +48,8 @@ pub fn area_between(
     from: f64,
     to: f64,
 ) -> Result<f64, EvalError> {
+    checked_direction(direction)?;
     let invalid = |setting, requirement| EvalError::InvalidSetting { setting, requirement };
-    if !finite(direction) {
-        return Err(invalid("direction", Requirement::Finite));
-    }
-    if length(direction) <= 0.0 {
-        return Err(invalid("direction", Requirement::Positive));
-    }
     if !from.is_finite() {
         return Err(invalid("from", Requirement::Finite));
     }
@@ -69,4 +64,21 @@ pub fn area_between(
         }
     }
     Ok(area)
+}
+
+/// Refuses `direction` if it is not finite or has no length, as the measurements against a
+/// direction take one.
+///
+/// # Errors
+///
+/// [`EvalError::InvalidSetting`] if `direction` is not finite or has no length.
+pub(crate) fn checked_direction(direction: [f64; 3]) -> Result<(), EvalError> {
+    let invalid = |requirement| EvalError::InvalidSetting { setting: "direction", requirement };
+    if !finite(direction) {
+        return Err(invalid(Requirement::Finite));
+    }
+    if length(direction) <= 0.0 {
+        return Err(invalid(Requirement::Positive));
+    }
+    Ok(())
 }

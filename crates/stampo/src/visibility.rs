@@ -12,9 +12,8 @@
 
 use crate::grid::qef::{self, Facet};
 use crate::grid::sight::{self, Tree};
-use crate::grid::vector::{finite, length};
+use crate::slope::checked_direction;
 use crate::{EvalError, Sdf};
-use stampo_param::Requirement;
 
 /// A solid's facets and its mesh's triangles in a hierarchy, built once for every direction
 /// asked (ADR-0057).
@@ -32,8 +31,8 @@ impl Visibility {
     /// if the mesh's vertices or triangles overflow `u32` or a cell overflows `i32`; brodo's
     /// errors from reading Hermite data.
     pub fn new(sdf: &Sdf) -> Result<Self, EvalError> {
-        let hermite = sdf.hermite.as_ref().ok_or(EvalError::NoHermite)?;
-        let (facets, mesh) = qef::facets_and_mesh(hermite, sdf.meta.transform[0][0])?;
+        let (hermite, h) = sdf.hermite_at_voxel()?;
+        let (facets, mesh) = qef::facets_and_mesh(hermite, h)?;
         let tree = Tree::new(&mesh)?;
         Ok(Self { facets, tree })
     }
@@ -52,13 +51,7 @@ impl Visibility {
     ///
     /// [`EvalError::InvalidSetting`] if `direction` is not finite or has no length.
     pub fn seen(&self, direction: [f64; 3]) -> Result<Vec<bool>, EvalError> {
-        let invalid = |requirement| EvalError::InvalidSetting { setting: "direction", requirement };
-        if !finite(direction) {
-            return Err(invalid(Requirement::Finite));
-        }
-        if length(direction) <= 0.0 {
-            return Err(invalid(Requirement::Positive));
-        }
+        checked_direction(direction)?;
         Ok(sight::seen(&self.facets, &self.tree, direction))
     }
 }
