@@ -4,7 +4,10 @@
 
 use std::error::Error;
 
-use stampo::brodo::grid::Grid;
+/// What the tests share.
+pub mod common;
+
+use common::across;
 use stampo::{EvalError, Settings, Unit, thickness_field, thin_walls};
 use stampo_param::{
     Cylinder, Difference, Extrusion, Graph, Node, NodeId, Requirement, Transform, Union,
@@ -18,34 +21,6 @@ const MIN_THICKNESS: f64 = 2.0;
 const OFF: [f64; 3] = [0.0371, 0.0529, 0.0613];
 /// How far from a wall's thickness the field may read it, relative (Q43b's rule).
 const WITHIN: f64 = 0.1;
-
-/// The field's values at the inside voxels a wall's normal crosses between its faces, the
-/// wall's middle at `point` and its faces `half` either side along `normal`, the part moved
-/// by `moved`: each voxel the one whose centre lies nearest the point.
-fn across(
-    field: &Grid<f32>,
-    point: [f64; 3],
-    normal: [f64; 3],
-    half: f64,
-    h: f64,
-    moved: [f64; 3],
-) -> Result<Vec<f64>, BoxError> {
-    #[expect(clippy::cast_possible_truncation, reason = "a few dozen steps across a wall")]
-    let steps = (2.0 * half / (h / 8.0)).ceil() as i32;
-    let mut seen = std::collections::BTreeSet::new();
-    let mut out = Vec::new();
-    for i in 0..=steps {
-        let s = -half + 2.0 * half * f64::from(i) / f64::from(steps);
-        let x = [0, 1, 2].map(|a| ((point[a] + s * normal[a] + moved[a]) / h - 0.5).round());
-        #[expect(clippy::cast_possible_truncation, reason = "voxel indices of a small part")]
-        let v = x.map(|c| c as i32);
-        let value = f64::from(field.value_at(v)?);
-        if seen.insert(v) && value > 0.0 {
-            out.push(value);
-        }
-    }
-    Ok(out)
-}
 
 fn rectangle(
     graph: &mut Graph,
@@ -259,42 +234,6 @@ fn thickness_field_reads_a_tube_s_wall_along_the_lattice_s_axes() -> Result<(), 
                 "tube at {}°: a voxel across read {t}, want 3 within 10 %",
                 30 * k
             );
-        }
-    }
-    Ok(())
-}
-
-/// M1's casing at h 0.5, its walls between two regular 24-gons 3·cos(π/24) thick across a
-/// flat (Q42's closed form, which its zero set meets within 8.2e-11), is read so within 10 %
-/// at every inside voxel across its wall at Q42's 20 points, flats 0, 2, 5 and 17 at 60°
-/// to 300° about its axis (`spikes/q43b-thickness-medial`, its run reading 6.8e-2 over at
-/// most). A ball covering within its radius alone leaves a voxel at a face read about 0
-/// there: 0.996 under at 60°, flat 17.
-#[test]
-fn thickness_field_reads_m1_casing_s_wall_across_its_flats() -> Result<(), BoxError> {
-    let h = 0.5;
-    let path = format!("{}/tests/golden/m1_volute.json", env!("CARGO_MANIFEST_DIR"));
-    let (graph, root) = stampo_param::read(&std::fs::read(path)?)?;
-    let field = thickness_field(&graph, root, &Settings::new(h, Settings::DEFAULT_BAND)?)?;
-    let c = (std::f64::consts::PI / 24.0).cos();
-    let wall = 3.0 * c;
-    for deg in [60.0_f64, 120.0, 180.0, 240.0, 300.0] {
-        let theta = deg.to_radians();
-        let t = theta / (1.9 * std::f64::consts::PI);
-        let (rho_c, s) = (46.0 + 8.0 * t, 4.0 + 5.0 * t);
-        for k in [0.0_f64, 2.0, 5.0, 17.0] {
-            let a = (k + 0.5) * std::f64::consts::PI / 12.0;
-            let (rho, z) = (rho_c + (s + 1.5) * c * a.cos(), 4.0 + (s + 1.5) * c * a.sin());
-            let p = [rho * theta.cos(), rho * theta.sin(), z];
-            let n = [a.cos() * theta.cos(), a.cos() * theta.sin(), a.sin()];
-            let values = across(&field.grid, p, n, 0.5 * wall, h, [0.0; 3])?;
-            assert!(values.len() >= 5, "{deg}° flat {k}, {} inside voxels across", values.len());
-            for v in values {
-                assert!(
-                    (v - wall).abs() <= WITHIN * wall,
-                    "casing {deg}° flat {k}: a voxel across read {v}, want {wall} within 10 %"
-                );
-            }
         }
     }
     Ok(())

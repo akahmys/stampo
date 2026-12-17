@@ -31,6 +31,38 @@ pub fn centre(v: [i32; 3], h: f64) -> [f64; 3] {
     v.map(|i| (f64::from(i) + 0.5) * h)
 }
 
+/// A thickness field's values at the inside voxels a wall's normal crosses between its
+/// faces, the wall's middle at `point` and its faces `half` either side along `normal`, the
+/// part moved by `moved`: each voxel the one whose centre lies nearest the point.
+///
+/// # Errors
+///
+/// The grid's refusal of a voxel.
+pub fn across(
+    field: &stampo::brodo::grid::Grid<f32>,
+    point: [f64; 3],
+    normal: [f64; 3],
+    half: f64,
+    h: f64,
+    moved: [f64; 3],
+) -> Result<Vec<f64>, Box<dyn std::error::Error + Send + Sync>> {
+    #[expect(clippy::cast_possible_truncation, reason = "a few dozen steps across a wall")]
+    let steps = (2.0 * half / (h / 8.0)).ceil() as i32;
+    let mut seen = std::collections::BTreeSet::new();
+    let mut out = Vec::new();
+    for i in 0..=steps {
+        let s = -half + 2.0 * half * f64::from(i) / f64::from(steps);
+        let x = [0, 1, 2].map(|a| ((point[a] + s * normal[a] + moved[a]) / h - 0.5).round());
+        #[expect(clippy::cast_possible_truncation, reason = "voxel indices of a small part")]
+        let v = x.map(|c| c as i32);
+        let value = f64::from(field.value_at(v)?);
+        if seen.insert(v) && value > 0.0 {
+            out.push(value);
+        }
+    }
+    Ok(out)
+}
+
 /// A hash written as lowercase hexadecimal.
 pub fn hex(hash: [u8; 32]) -> String {
     hash.iter().map(|b| format!("{b:02x}")).collect()

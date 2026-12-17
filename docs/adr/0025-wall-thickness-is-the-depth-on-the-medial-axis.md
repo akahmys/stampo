@@ -132,6 +132,10 @@ Rüegsegger, 1997):
 
 - The field's medial balls as rewritten (2026-12-17), in `grid/thickness.rs`, the normals
   kept from the depth's own nearest-point search; `tests/thickness.rs`: a tube's wall
-  along the lattice's axes off the lattice at h 0.5, M1's casing across its flats at h 0.5,
-  and a disc on a hub off the lattice at h 1, every inside voxel across each wall within
-  10 %, each failing on the field before it.
+  along the lattice's axes off the lattice at h 0.5 and a disc on a hub off the lattice at
+  h 1, every inside voxel across each wall within 10 %, each failing on the field before it.
+- Q42's answer as M5's acceptance (2026-12-18): `tests/acceptance_m5.rs`, M1's casing at
+  h 0.5 on the lattice and off it, every inside voxel across its wall at Q42's 20 points
+  within 10 % of its design, failing with a ball covering within its radius alone and with
+  the 26 neighbours' deepest voxels alone; the correction across, which the casing at h 0.5
+  does not reach, guarded by the tube's test.

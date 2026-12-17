@@ -9,24 +9,20 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the wall thickness field's medial balls widened across the wall and corrected
-  across it, each covering within a voxel (ADR-0025 rewritten, Q43b's D′): `tests/thickness.rs`'s
-  `thickness_field_reads_a_tube_s_wall_along_the_lattice_s_axes`,
-  `thickness_field_reads_m1_casing_s_wall_across_its_flats` and
-  `thickness_field_reads_a_thin_disc_on_a_thick_hub_as_the_disc`, each voxel across within
-  10 % of the wall, each failing on the field before it.
+- **Done**: M1's casing's wall thickness field against its design as M5's acceptance
+  (Q42 answered, ADR-0025): `tests/acceptance_m5.rs`'s
+  `m1_s_casing_s_wall_thickness_is_its_design_s_at_half_a_millimetre`, at h 0.5 on the
+  lattice and off it, every inside voxel across its wall at Q42's 20 points within 10 % of
+  3·cos(π/24), moved from `tests/thickness.rs`'s test on the lattice alone; the impeller's
+  blades, under 3 voxels across, not judged (the owner, 2026-12-18).
 - **Next**, in the owner's order (2026-11-30; item 3's place, 2026-12-04), each unit's
   plan approved first (PLANNING.md §7):
   1. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
      acceptance (§2). The slope (ADR-0056) and the visibility (ADR-0057) done; next, M5's
      acceptance in the owner's order (2026-12-17): the casing's mass properties and both parts' areas
      against arris done (ADR-0058), and closed voids against the design; next, the
-     thickness field against the design: Q42 measured it, no voxel meeting its rule, and the
-     owner took the field's uncovered voxels for a defect, mended first (2026-12-17): mended
-     by Q43b's D′ (ADR-0025); Q42 measured again on it, its rule taking the casing at
-     h 0.5 and nothing for the impeller, which goes to the owner; next, ADR-0025 for Q42's
-     answer, then the acceptance; the slope
-     and the visibility against a reference, its spike first; a retrospective, M5 closed.
+     thickness field against the design done (ADR-0025); next, the slope and the
+     visibility against a reference, its spike first; a retrospective, M5 closed.
   2. M6, lattices (Q15, §2).
   3. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
@@ -135,7 +131,10 @@ History is in git.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - ADR-0025's acceptance commit (`7bb6dee`) carried `=== AUDIT PASSED ===` from the
     prototype's gate, the gate not run on its own tree; the next commit's gate passed.
-- **Units since the last retrospective**: 4 (at most 5)
+  - The casing's thickness acceptance was planned to fail without the correction across
+    the wall; its break passed it, the casing at h 0.5 not reaching the correction, which
+    the tube's test guards.
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 
@@ -405,7 +404,6 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 
 | # | Question | Current proposal | Answered by |
 | :--- | :--- | :--- | :--- |
-| Q42 | At which voxel does `thickness_field` meet M1's design within 10 %, at a wall's middle and across it, within 80 s of CPU? | on D′'s field (`spikes/q42-m1-thickness-design`, run again at 429be47): the casing at h 0.5, every voxel across within 10 % in both placements, its fields 10.4 s and 10.5 s of CPU; the impeller at no voxel measured, its blades read over at radius 14, under two and a half voxels across at h 0.5, for the owner (rule 3) | ADR-0025, once the owner decides the impeller |
 | Q15 | What does a lattice of many struts cost to evaluate, and how are they binned? | struts binned by leaf-sized cells | a spike before M6 |
 | Q39 | Does stampo's `grid/` hand its level-set operations to brodo 2.0's `pentola`, which took them from it and changed them: Booleans splitting an upper node's tiles, Hermite data optional, a BVH's nearest search, a lattice's origin, a blend past the band refused rather than widened? What stays: the dual numbers (`Dual`, `Sens`), the sources grid, the joins the grid shares with the pointwise field (`grid/csg.rs`'s `round`, `bevel`, `blended`, bit for bit)? Which bits change? | the sources grid dropped (`evaluate_with_sources`, `Sourced`, ADR-0026), the faces named by the pointwise field alone (the owner, 2026-12-11); the duals kept in stampo | a spike once 2.0.0 is on crates.io (the owner, 2026-12-11) |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |

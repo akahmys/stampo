@@ -5,13 +5,15 @@
 //! reference's own error lies under a tenth of each bound there. The casing is measured on the
 //! lattice and moved off it by under a tenth of a voxel along each axis. The impeller's area
 //! is `acceptance_m5_impeller`'s, run at the version stage alone. Both parts' closed voids are
-//! set against their design, which holds none.
+//! set against their design, which holds none. The casing's wall thickness field is set
+//! against its design at half a millimetre (ADR-0025, `spikes/q42-m1-thickness-design`); the
+//! impeller's blades, under 3 voxels across there, are not judged (the owner, 2026-12-18).
 
 /// What the tests share.
 pub mod common;
 
 use stampo::mass::{Matrix3, estimated};
-use stampo::{MassProperties, Settings, closed_voids, evaluate, surface_area};
+use stampo::{MassProperties, Settings, closed_voids, evaluate, surface_area, thickness_field};
 use stampo_param::{Graph, Node, NodeId, Transform};
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
@@ -26,6 +28,10 @@ const VOLUME: f64 = 0.005;
 const CENTROID: f64 = 0.005;
 const INERTIA: f64 = 0.01;
 const AREA: f64 = 0.01;
+/// The voxel the casing's wall thickness is measured at, and how far from its design the
+/// field may read it, relative (Q42's rule, ADR-0025).
+const THICKNESS_H: f64 = 0.5;
+const THICKNESS: f64 = 0.1;
 
 /// The casing's reference: arris's volume, centroid, inertia about it and area, and its
 /// size, its largest extent by its tessellation.
@@ -94,6 +100,49 @@ fn m1_s_parts_hold_no_closed_void_as_designed() -> Result<(), BoxError> {
             let (g, root) = part(name, off.map(|o| o * H))?;
             let voids = closed_voids(&evaluate(&g, root, &common::settings(H)?)?)?;
             assert!(voids.is_empty(), "{name} {place}: a void, {:?}", voids.first());
+        }
+    }
+    Ok(())
+}
+
+/// The casing's walls lie between two regular 24-gons about one centre, circumradii s and
+/// s + 3, so 3·cos(π/24) thick across a flat, which its zero set meets within 8.167038e-11
+/// (`spikes/q42-m1-thickness-design`). At half a millimetre, on the lattice and off it, the
+/// thickness field reads it within 10 % at every inside voxel across the wall, its middle's
+/// among them, at Q42's 20 points: flats 0, 2, 5 and 17, facing out, up, down and between,
+/// at 60° to 300° of its turn (Q42 read 6.9554e-2 over at the most). A ball covering within
+/// its radius alone, as before Q43b's D′, leaves a voxel at a face read about 0.
+#[test]
+fn m1_s_casing_s_wall_thickness_is_its_design_s_at_half_a_millimetre() -> Result<(), BoxError> {
+    let pi = std::f64::consts::PI;
+    let c = (pi / 24.0).cos();
+    let wall = 3.0 * c;
+    for (place, off) in [("on the lattice", [0.0; 3]), ("off it", OFF)] {
+        let by = off.map(|o| o * THICKNESS_H);
+        let (g, root) = part("volute", by)?;
+        let field = thickness_field(&g, root, &common::settings(THICKNESS_H)?)?;
+        for deg in [60.0_f64, 120.0, 180.0, 240.0, 300.0] {
+            let theta = deg.to_radians();
+            let t = theta / (1.9 * pi);
+            let (rho_c, s) = (46.0 + 8.0 * t, 4.0 + 5.0 * t);
+            for k in [0.0_f64, 2.0, 5.0, 17.0] {
+                let a = (k + 0.5) * pi / 12.0;
+                let (rho, z) = (rho_c + (s + 1.5) * c * a.cos(), 4.0 + (s + 1.5) * c * a.sin());
+                let p = [rho * theta.cos(), rho * theta.sin(), z];
+                let n = [a.cos() * theta.cos(), a.cos() * theta.sin(), a.sin()];
+                let values = common::across(&field.grid, p, n, 0.5 * wall, THICKNESS_H, by)?;
+                assert!(
+                    values.len() >= 5,
+                    "{place}, {deg}° flat {k}: {} inside voxels across",
+                    values.len()
+                );
+                for v in values {
+                    assert!(
+                        (v - wall).abs() <= THICKNESS * wall,
+                        "{place}, {deg}° flat {k}: a voxel across read {v}, want {wall} within 10 %"
+                    );
+                }
+            }
         }
     }
     Ok(())
