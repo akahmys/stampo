@@ -1,0 +1,28 @@
+[package]
+name = "q42-m1-thickness-design"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
+# Q42: M1's parts' wall thickness field against their design's thickness, taken by closed
+# form and by the field's zero set, by the voxel (REPORT.md). Built in the dev profile, the
+# tests' own, so that its times are theirs. Nothing from outside the repository but what the
+# workspace already takes.
+[workspace]
+
+[dependencies]
+stampo = { path = "../../crates/stampo" }
+stampo-param = { path = "../../crates/stampo-param" }
+# The process's CPU around each field (getrusage); already in the workspace's lock.
+libc = "=0.2.191"
+
+# The workspace's own profiles (docs/templates/spike.md item 4).
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev.package.stampo]
+opt-level = 1
+
+[profile.dev.package.stampo-param]
+opt-level = 1
