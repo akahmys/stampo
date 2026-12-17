@@ -1,0 +1,236 @@
+diff --git a/crates/stampo/src/grid/thickness.rs b/crates/stampo/src/grid/thickness.rs
+index 2ef8513..6d09acb 100644
+--- a/crates/stampo/src/grid/thickness.rs
++++ b/crates/stampo/src/grid/thickness.rs
+@@ -356,3 +356,141 @@ const NEIGHBOURS: [[i32; 3]; 26] = {
+     }
+     out
+ };
++
++// ---- Q43 spike: the field's candidates, from one depth grid (spikes/q43-thickness-cover).
++
++/// A medial ball as a candidate stamps it: its centre, the voxel it is binned from, its
++/// radius (the value is twice it), and how far from that voxel it reaches.
++#[derive(Clone, Copy)]
++pub(crate) struct Q43Ball {
++    pub(crate) center: [f64; 3],
++    pub(crate) voxel: [i32; 3],
++    pub(crate) r: f64,
++    pub(crate) depth: f64,
++}
++
++/// The depth grid `thickness` builds, as it builds it.
++pub(crate) fn q43_depths(
++    original: &Grid<f32>,
++    hermite: &Hermite,
++    lattice: &Lattice,
++) -> Result<Grid<f32>, OpError> {
++    full_depth_grid(original, hermite, lattice)
++}
++
++/// The discrete medial balls `thickness` takes, sorted by descending radius.
++pub(crate) fn q43_balls(depths: &Grid<f32>, lattice: &Lattice) -> Result<Vec<Q43Ball>, OpError> {
++    Ok(medial_balls(depths, &lattice.voxel_to_world())?
++        .into_iter()
++        .map(|b| Q43Ball { center: b.center, voxel: b.voxel, r: b.r, depth: b.r })
++        .collect())
++}
++
++/// Candidate C's balls: at medial voxel m of depth d, n = (m − q(m))/d, q(m) its nearest
++/// point on the Hermite-QEF surface; over the 26 neighbours m′ inside whose nearest point
++/// lies on the other side (n · n′ < 0), r* = max(d, (d + d′ + (m′ − m) · n)/2), the centre
++/// moved to m + (r* − d) n. Sorted by descending r*.
++pub(crate) fn q43_corrected(
++    hermite: &Hermite,
++    lattice: &Lattice,
++    depths: &Grid<f32>,
++    balls: &[Q43Ball],
++) -> Result<Vec<Q43Ball>, OpError> {
++    let h = lattice.voxel_size();
++    let transform = lattice.voxel_to_world();
++    let reach = leaf_diagonal(depths.topology(), h)?;
++    let nearest = Nearest::new(qef::dc_mesh(hermite, h)?, LEAF_EDGE as f64 * h);
++    let normal = |v: [i32; 3], d: f64| -> Option<[f64; 3]> {
++        let p = world(&transform, v.map(f64::from));
++        let (_, foot) = nearest.nearest(p, reach);
++        foot.map(|q| [0, 1, 2].map(|a| (p[a] - q[a]) / d))
++    };
++    let one = |b: &Q43Ball| -> Result<Q43Ball, OpError> {
++            let Some(n) = normal(b.voxel, b.depth) else {
++                return Ok(*b);
++            };
++            let m = world(&transform, b.voxel.map(f64::from));
++            let mut r = b.depth;
++            for offset in NEIGHBOURS {
++                let v = step(b.voxel, offset)?;
++                let d2 = f64::from(depths.value_at(v)?);
++                if d2 <= 0.0 {
++                    continue;
++                }
++                let Some(n2) = normal(v, d2) else { continue };
++                if n[0] * n2[0] + n[1] * n2[1] + n[2] * n2[2] >= 0.0 {
++                    continue;
++                }
++                let p = world(&transform, v.map(f64::from));
++                let along = (p[0] - m[0]) * n[0] + (p[1] - m[1]) * n[1] + (p[2] - m[2]) * n[2];
++                r = r.max(0.5 * (b.depth + d2 + along));
++            }
++            let s = r - b.depth;
++            Ok(Q43Ball { center: [0, 1, 2].map(|a| m[a] + s * n[a]), voxel: b.voxel, r, depth: b.depth })
++    };
++    // In parallel, by chunks, in the balls' order.
++    let threads = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
++    let chunk = balls.len().div_ceil(threads).max(1);
++    let parts: Vec<Result<Vec<Q43Ball>, OpError>> = std::thread::scope(|s| {
++        let handles: Vec<_> =
++            balls.chunks(chunk).map(|c| s.spawn(|| c.iter().map(one).collect())).collect();
++        handles.into_iter().map(|h| h.join().unwrap_or(Err(OpError::MeshTooLarge))).collect()
++    });
++    let mut out = Vec::with_capacity(balls.len());
++    for p in parts {
++        out.extend(p?);
++    }
++    out.sort_by(|a, b| b.r.total_cmp(&a.r).then_with(|| a.voxel.cmp(&b.voxel)));
++    Ok(out)
++}
++
++/// The field from `balls` (sorted by descending radius): every inside voxel p takes
++/// max(2·d(p), 2r of the largest ball with |p − c| ≤ r + margin).
++pub(crate) fn q43_stamp(
++    depths: &Grid<f32>,
++    lattice: &Lattice,
++    balls: &[Q43Ball],
++    margin: f64,
++) -> Result<Grid<f32>, OpError> {
++    let h = lattice.voxel_size();
++    let transform = lattice.voxel_to_world();
++    // Binned as `thickness` bins, each ball's reach widened by its margin and its move.
++    let binned: Vec<Ball> = balls
++        .iter()
++        .map(|b| {
++            let m = world(&transform, b.voxel.map(f64::from));
++            let moved = ((b.center[0] - m[0]).powi(2) + (b.center[1] - m[1]).powi(2) + (b.center[2] - m[2]).powi(2)).sqrt();
++            Ball { center: b.center, voxel: b.voxel, r: b.r + margin + moved }
++        })
++        .collect();
++    let bins = bin_balls(depths.topology(), &binned, h)?;
++    let mut grid = depths.clone();
++    grid.par_update_leaves(|t, n, out| -> Result<(), OpError> {
++        let candidates = &bins[n.get() as usize];
++        for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
++            let d = f64::from(*value);
++            if d <= 0.0 {
++                continue;
++            }
++            let p = world(&transform, v.map(f64::from));
++            let mut best = 2.0 * d;
++            for &bi in candidates {
++                let b = &balls[bi];
++                if 2.0 * b.r <= best {
++                    break;
++                }
++                let dx = p[0] - b.center[0];
++                let dy = p[1] - b.center[1];
++                let dz = p[2] - b.center[2];
++                let reach = b.r + margin;
++                if dx * dx + dy * dy + dz * dz <= reach * reach {
++                    best = 2.0 * b.r;
++                    break;
++                }
++            }
++            *value = to_f32(best);
++        }
++        Ok(())
++    })?;
++    Ok(grid)
++}
+diff --git a/crates/stampo/src/lib.rs b/crates/stampo/src/lib.rs
+index f4dd0b0..e7bddb2 100644
+--- a/crates/stampo/src/lib.rs
++++ b/crates/stampo/src/lib.rs
+@@ -38,6 +38,7 @@ pub mod mass;
+ pub mod mesh;
+ pub mod named;
+ pub mod path;
++pub mod q43;
+ mod point;
+ mod qef;
+ mod raster;
+diff --git a/crates/stampo/src/q43.rs b/crates/stampo/src/q43.rs
+new file mode 100644
+index 0000000..34d93de
+--- /dev/null
++++ b/crates/stampo/src/q43.rs
+@@ -0,0 +1,72 @@
++//! Q43 spike's entry points (spikes/q43-thickness-cover): the thickness field's stages, so
++//! that its candidates share one depth grid and each stage's CPU is its own.
++
++use brodo::grid::Grid;
++use stampo_param::{Graph, NodeId};
++
++use crate::error::EvalError;
++use crate::grid::Lattice;
++use crate::grid::thickness::{Q43Ball, q43_balls, q43_corrected, q43_depths, q43_stamp};
++use crate::settings::Settings;
++use crate::{Sdf, evaluate};
++
++/// The part evaluated, with Hermite data, and its depth grid.
++pub struct Prepared {
++    /// The part's SDF.
++    pub sdf: Sdf,
++    /// `d_QEF` at every inside voxel, `0` outside.
++    pub depths: Grid<f32>,
++    lattice: Lattice,
++}
++
++/// A set of medial balls, sorted by descending radius.
++pub struct Balls(Vec<Q43Ball>);
++
++impl Balls {
++    /// Each ball's centre, radius and the depth of the voxel it came from.
++    #[must_use]
++    pub fn list(&self) -> Vec<([f64; 3], f64, f64)> {
++        self.0.iter().map(|b| (b.center, b.r, b.depth)).collect()
++    }
++}
++
++/// The part evaluated and its depth grid, as `thickness_field` makes them.
++///
++/// # Errors
++///
++/// Those of `thickness_field`.
++pub fn prepare(graph: &Graph, root: NodeId, settings: &Settings) -> Result<Prepared, EvalError> {
++    let sdf = evaluate(graph, root, &settings.ensure_hermite())?;
++    let lattice = settings.lattice();
++    let hermite = sdf.hermite.as_ref().ok_or(EvalError::MeshTooLarge)?;
++    let depths = q43_depths(&sdf.grid, hermite, &lattice)?;
++    Ok(Prepared { sdf, depths, lattice })
++}
++
++/// The discrete medial balls, as `thickness_field` takes them.
++///
++/// # Errors
++///
++/// brodo's, reading the grid.
++pub fn balls(p: &Prepared) -> Result<Balls, EvalError> {
++    Ok(Balls(q43_balls(&p.depths, &p.lattice)?))
++}
++
++/// Candidate C's balls.
++///
++/// # Errors
++///
++/// brodo's, reading the grid; the mesh's.
++pub fn corrected(p: &Prepared, balls: &Balls) -> Result<Balls, EvalError> {
++    let hermite = p.sdf.hermite.as_ref().ok_or(EvalError::MeshTooLarge)?;
++    Ok(Balls(q43_corrected(hermite, &p.lattice, &p.depths, &balls.0)?))
++}
++
++/// The field from `balls`, a ball covering within its radius and `margin`.
++///
++/// # Errors
++///
++/// brodo's, reading and editing the grid.
++pub fn stamp(p: &Prepared, balls: &Balls, margin: f64) -> Result<Grid<f32>, EvalError> {
++    Ok(q43_stamp(&p.depths, &p.lattice, &balls.0, margin)?)
++}

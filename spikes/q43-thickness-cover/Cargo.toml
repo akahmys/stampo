@@ -1,0 +1,29 @@
+[package]
+name = "q43-thickness-cover"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
+# Q43: how the wall thickness field covers an inside voxel near a wall's face that no
+# discrete medial ball reaches (REPORT.md). It builds a copy of stampo patched by
+# copy.patch, which exposes the field's stages and its candidates. Built in the dev
+# profile, the tests' own, so that its times are theirs. Nothing from outside the
+# repository but what the workspace already takes.
+[workspace]
+
+[dependencies]
+stampo = { path = "../../crates/stampo" }
+stampo-param = { path = "../../crates/stampo-param" }
+# The process's CPU around each stage (getrusage); already in the workspace's lock.
+libc = "=0.2.191"
+
+# The workspace's own profiles (docs/templates/spike.md item 4).
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev.package.stampo]
+opt-level = 1
+
+[profile.dev.package.stampo-param]
+opt-level = 1
