@@ -1,7 +1,7 @@
 # ADR-0025: Wall thickness is the depth on the medial axis
 
 - **Status**: Amended
-- **Date**: 2026-10-24, amended 2026-11-30
+- **Date**: 2026-10-24, amended 2026-11-30, rewritten 2026-12-17
 
 ## Context
 
@@ -75,9 +75,9 @@ depth `d_QEF(S)` from the solid's Hermite-QEF Dual Contouring surface (`qef::dc_
   inside tiles at `band = 1.5` reports its medial layer under `min_thickness = 13.0`, while
   a 16 mm plate reports nothing).
 
-## Amendment (2026-11-30, wall thickness field, M5)
+## Amendment (2026-11-30, wall thickness field, M5; its medial balls rewritten 2026-12-17)
 
-`stampino::thickness_field(graph, root, settings)` returns a `ThicknessField` (`grid: Grid<f32>`,
+`stampo::thickness_field(graph, root, settings)` returns a `ThicknessField` (`grid: Grid<f32>`,
 `meta: GridMeta`) giving the local wall thickness at every inside voxel (and `0` outside),
 defined as the diameter of the largest inscribed sphere covering that voxel (Hildebrand &
 Rüegsegger, 1997):
@@ -86,6 +86,32 @@ Rüegsegger, 1997):
   allocation, refusing overflow with `EvalError::OffsetOverBudget`), and `d_QEF(S)` is
   evaluated at every inside voxel, so there is no `2 × band` thickness cap and no
   union-seam false thinning.
-- Discrete medial balls `(m, r = d_QEF(m))` are sorted by descending radius `r` and binned
-  by overlapping active leaves; each inside voxel `p` takes `max(2·d_QEF(p), max_{m: |p−m| ≤ r} 2r)`
+- Its medial balls were first the 26 neighbours' deepest voxels `(m, r = d_QEF(m))`, each
+  covering the voxels within `r`. Q42 (`spikes/q42-m1-thickness-design`) found the voxels
+  at a wall's face read about nothing on M1's parts, no ball reaching them; the owner took
+  it for a defect (2026-12-17). Q43 (`spikes/q43-thickness-cover`) and Q43b
+  (`spikes/q43b-thickness-medial`) measured the remedy, and Q43b's rule, set before
+  measuring, took its D′, which the field became: at every inside voxel the unit normal
+  n = (p − q)/d to its nearest point q was kept beside its depth; a voxel held a ball
+  where its depth was at least its 26 neighbours', or where an inside neighbour's normal
+  faced its own, n · n′ < −0.5; its radius was corrected across over those neighbours,
+  r* = max(d, (d + d′ + (m′ − m) · n)/2), and its centre moved to m + (r* − d) n; each
+  inside voxel `p` took `max(2·d_QEF(p), 2r*)` of the largest ball with |p − c| ≤ r* + h,
   with early exit in parallel across leaves.
+- Each part answered a failure measured. The 26 neighbours' deepest voxels left a wall's
+  middle where it ran along a lattice axis, 6.5192 voxels from a tube's normal at h 0.25;
+  the neighbours across held it. A ball fell short of the voxels at a face by up to a
+  voxel; without the margin h, D′ read one on M1's casing at h 0.5 0.996 under
+  (2026-12-17). A medial
+  voxel lay up to half a voxel off the middle, twice its depth a third short on a slab 3
+  voxels thick; the correction and the move gave the wall's half thickness. Corrected over
+  every neighbour across, a ball beside a corner read the thick part into a thin wall, a
+  disc on a hub 0.31 over; the bound of 60° left those faces out.
+- Q43b's rule judged slabs at four angles, a tube, a disc on a hub and M1's casing, from 3
+  voxels across, each within 10 % at a wall's middle and at every voxel across. Where two
+  faces were not parallel the correction read long, the casing's flats meeting at 15° read
+  6.7571e-2 over at h 0.5. The normals cost memory: on the casing at h 0.25 the field held
+  1034256384 bytes at most against 551010304 before, its CPU 69.87 s against 60.30 s, in
+  the dev profile (2026-12-17).
+  `thin_walls` was left as it was: it reports the 26 neighbours' deepest voxels by their
+  depth.
