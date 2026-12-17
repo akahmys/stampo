@@ -1,6 +1,6 @@
 # ADR-0058: M1's parts are measured against arris's B-rep, each at its own voxel
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-17
 
 ## Context
