@@ -106,7 +106,7 @@ or more):
 - **The cost**: C's correction took 10.2 s and 10.3 s of CPU on the casing at h 0.25 beside
   the depths' 54.9 s and 57.0 s, and 7.1 s on the impeller at h 0.5 beside 439.8 s;
   stamping, 0.1 s at most for any candidate. The whole impeller run took 178.79 s real and
-  1188.86 s user; its largest resident memory 687144960 bytes.
+  1188.86 s user; its largest resident memory 95010816 bytes, the casing's 687144960.
 
 **Where B+C fails**, only along the lattice's axes: the tube's points at 0°, 90°, 180° and
 270°, the casing's at 180°. In a dry run before the one recorded, the tube at h 0.5 on the

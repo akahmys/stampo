@@ -1,0 +1,29 @@
+[package]
+name = "q43b-thickness-medial"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
+# Q43b: why Q43's B+C leaves voxels at a face uncovered along the lattice's axes and reads
+# M1's walls thick, and whether a medial set taken otherwise covers them (REPORT.md). It
+# builds a copy of stampo patched by copy.patch, Q43's patch and Q43b's stages. Built in
+# the dev profile, the tests' own, so that its times are theirs. Nothing from outside the
+# repository but what the workspace already takes.
+[workspace]
+
+[dependencies]
+stampo = { path = "../../crates/stampo" }
+stampo-param = { path = "../../crates/stampo-param" }
+# The process's CPU around each stage (getrusage); already in the workspace's lock.
+libc = "=0.2.191"
+
+# The workspace's own profiles (docs/templates/spike.md item 4).
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev.package.stampo]
+opt-level = 1
+
+[profile.dev.package.stampo-param]
+opt-level = 1
