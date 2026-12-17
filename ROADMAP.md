@@ -23,7 +23,9 @@ History is in git.
      against arris done (ADR-0058), and closed voids against the design; next, the
      thickness field against the design: Q42 measured it, no voxel meeting its rule, and the
      owner took the field's uncovered voxels for a defect, mended first (2026-12-17): mended
-     by Q43b's D′ (ADR-0025); next, Q42 measured again, then the acceptance; the slope
+     by Q43b's D′ (ADR-0025); Q42 measured again on it, its rule taking the casing at
+     h 0.5 and nothing for the impeller, which goes to the owner; next, ADR-0025 for Q42's
+     answer, then the acceptance; the slope
      and the visibility against a reference, its spike first; a retrospective, M5 closed.
   2. M6, lattices (Q15, §2).
   3. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
@@ -403,7 +405,7 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 
 | # | Question | Current proposal | Answered by |
 | :--- | :--- | :--- | :--- |
-| Q42 | At which voxel does `thickness_field` meet M1's design within 10 %, at a wall's middle and across it, within 80 s of CPU? | none measured (`spikes/q42-m1-thickness-design`): the casing's middle at h 0.25 alone; across a wall, at every voxel, inside voxels no medial ball covers read about 0, a defect by the owner's word (2026-12-17), mended by Q43b's D′ (ADR-0025) | this one's run again |
+| Q42 | At which voxel does `thickness_field` meet M1's design within 10 %, at a wall's middle and across it, within 80 s of CPU? | on D′'s field (`spikes/q42-m1-thickness-design`, run again at 429be47): the casing at h 0.5, every voxel across within 10 % in both placements, its fields 10.4 s and 10.5 s of CPU; the impeller at no voxel measured, its blades read over at radius 14, under two and a half voxels across at h 0.5, for the owner (rule 3) | ADR-0025, once the owner decides the impeller |
 | Q15 | What does a lattice of many struts cost to evaluate, and how are they binned? | struts binned by leaf-sized cells | a spike before M6 |
 | Q39 | Does stampo's `grid/` hand its level-set operations to brodo 2.0's `pentola`, which took them from it and changed them: Booleans splitting an upper node's tiles, Hermite data optional, a BVH's nearest search, a lattice's origin, a blend past the band refused rather than widened? What stays: the dual numbers (`Dual`, `Sens`), the sources grid, the joins the grid shares with the pointwise field (`grid/csg.rs`'s `round`, `bevel`, `blended`, bit for bit)? Which bits change? | the sources grid dropped (`evaluate_with_sources`, `Sourced`, ADR-0026), the faces named by the pointwise field alone (the owner, 2026-12-11); the duals kept in stampo | a spike once 2.0.0 is on crates.io (the owner, 2026-12-11) |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |

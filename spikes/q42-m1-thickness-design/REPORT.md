@@ -1,8 +1,10 @@
 # M1's parts' wall thickness field against their design
 
-Q42 (ROADMAP.md §3), run against stampo at the commit `OUTPUT.txt` names, its plan approved
-by the owner in the session (2026-12-17). It reads no code from outside the repository.
-Every figure below is in `OUTPUT.txt`, one run of:
+Q42 (ROADMAP.md §3), run against stampo at the commit `OUTPUT.txt` names, 429be47, the
+field Q43b's D′ made (ADR-0025); its plan approved by the owner in the session
+(2026-12-17), its run again on that field approved with the rule unchanged (2026-12-18).
+It reads no code from outside the repository. Every figure below is in `OUTPUT.txt`, one
+run of:
 
 ```bash
 sh spikes/q42-m1-thickness-design/run.sh >> spikes/q42-m1-thickness-design/OUTPUT.txt 2>&1
@@ -12,10 +14,9 @@ sh spikes/q42-m1-thickness-design/run.sh >> spikes/q42-m1-thickness-design/OUTPU
 
 M5's acceptance sets the thickness field against M1's design (ROADMAP.md §2).
 `thickness_field` gives every inside voxel the diameter of the largest medial ball covering
-it (ARCHITECTURE.md §5.1, ADR-0025, ADR-0045); no document bounds its error, and the tests
-hold it at one point each, within one and a half to two voxels. Against the thickness M1's
-design gives its walls, at which voxel does the field meet it, across a wall as well as at
-its middle, and can a test take it within TESTING.md §4's 80 s of CPU?
+it (ARCHITECTURE.md §5.1, ADR-0025, ADR-0045). Against the thickness M1's design gives its
+walls, at which voxel does the field meet it, across a wall as well as at its middle, and
+can a test take it within TESTING.md §4's 80 s of CPU?
 
 ## The design and the rule, set before measuring
 
@@ -50,61 +51,67 @@ thickness. The casing at h 1, 0.5 and 0.25; the impeller at h 1 and 0.5.
    by the process's own count around each (`getrusage`).
 
    This clause first counted the whole run, the design's taking with it. A run before the
-   one recorded, on the casing and the impeller at h 1, showed the impeller's design taking
-   about a minute, a cost a test, holding the figures, does not pay; the clause was changed
-   to the fields' CPU then, the other clauses unchanged. That run's other figures are not
-   quoted here.
+   first one recorded showed the impeller's design taking about a minute, a cost a test,
+   holding the figures, does not pay; the clause was changed to the fields' CPU then, the
+   other clauses unchanged.
 3. Where no voxel measured meets it, the finding goes to the owner, nothing chosen; where a
    wall's middle meets it and its voxels across do not, that is reported as the field's,
    for the owner to decide whether it is a defect.
 
+## The first run, and the owner's decision
+
+The first run, on the field before D′ (ef3e5f9, its output in the commit 8bf3f4d), chose
+nothing: on both parts and at every voxel, inside voxels at a wall's face that no medial
+ball covered read about nothing. The owner took it for a defect of the field (2026-12-17),
+mended by Q43 and Q43b (ADR-0025); this run measures the mended field by the same program
+and rule. None of the first run's figures is quoted here.
+
 ## Findings
 
-Each run started on a quiet machine (`timed:` lines). Times are the program's own, in the
-dev profile; a field's CPU by `getrusage` around it.
+Each field's run started on a quiet machine (`timed:` lines). Times are the program's own,
+in the dev profile; a field's CPU by `getrusage` around it.
 
 **The design**: the closed form and the zero set agree within 8.167038e-11 on the casing
 and 4.891615e-10 on the impeller. Rule 1 takes the zero set's thickness: the casing's
-walls 2.974335 across a flat, the blades 1.209564 to 2.007132 at the radii taken.
+walls 2.974335 across a flat, the blades 1.209564 at radius 14 to 2.007132 at 22.
 
 **The field against it** (relative errors; on the lattice, then off it):
 
-| Part | h | Voxels across the thinnest wall | Middle, worst | Across, least | Field's CPU, each placement |
-| :--- | ---: | ---: | ---: | ---: | ---: |
-| Casing | 1 | 2.97 | 3.5430e-1, 3.2715e-1 | −9.7910e-1, −9.9367e-1 | 1.7 s, 1.8 s |
-| Casing | 0.5 | 5.95 | 1.6792e-1, 1.5448e-1 | −9.9742e-1, −9.9052e-1 | 9.0 s, 9.2 s |
-| Casing | 0.25 | 11.90 | 3.0939e-3, 2.9498e-3 | −9.9982e-1, −9.9843e-1 | 61.9 s, 62.3 s |
-| Impeller | 1 | 1.21 | 5.7795e-1, 6.2485e-1 | −8.8597e-1, −8.7094e-1 | 107.6 s, 110.9 s |
-| Impeller | 0.5 | 2.42 | 1.7390e-1, 1.9749e-1 | −9.8631e-1, −9.8842e-1 | 439.4 s, 461.8 s |
+| Part | h | Voxels across the thinnest wall | Middle, worst | Across, from … to | Field's CPU, each placement |
+| :--- | ---: | ---: | ---: | :--- | ---: |
+| Casing | 1 | 2.97 | 1.3907e-1, 1.3291e-1 | +4.9917e-2 to +1.3907e-1, +5.3668e-2 to +1.3291e-1 | 1.9 s, 1.9 s |
+| Casing | 0.5 | 5.95 | 6.7571e-2, 6.9554e-2 | +2.2186e-2 to +6.7571e-2, +2.6435e-2 to +6.9554e-2 | 10.4 s, 10.5 s |
+| Casing | 0.25 | 11.90 | 3.5817e-2, 3.5229e-2 | +1.6742e-3 to +3.5817e-2, +4.6496e-4 to +3.5229e-2 | 70.1 s, 71.1 s |
+| Impeller | 1 | 1.21 | 2.3147e-1, 2.5864e-1 | +1.1177e-2 to +2.3147e-1, +1.0892e-2 to +2.5864e-1 | 107.3 s, 111.0 s |
+| Impeller | 0.5 | 2.42 | 1.9942e-1, 1.9683e-1 | +2.8926e-3 to +2.0408e-1, +2.9317e-3 to +2.0504e-1 | 437.3 s, 458.3 s |
 
-- **At a wall's middle** the field meets 10 % only on the casing at h 0.25, twelve voxels
-  across its walls, within 3.0939e-3 there; at h 0.5, six across, it is off by up to
-  1.6792e-1. Its two placements' fields there take 61.9 s and 62.3 s of CPU, past 80 s
-  together. The impeller meets it at no voxel measured: at h 0.5, under two and a half
-  voxels across its thinnest blade, it is off by up to 1.9749e-1.
-- **Across a wall**, at every voxel and on both parts, some inside voxel reads nearly
-  nothing: on the casing at h 0.25, a wall 2.974335 thick has a voxel read 0.0005
-  (−9.9982e-1). These are voxels at the wall's surface that no medial ball covers, read at
-  their own depth's double, as the field's definition gives where none covers
-  (ARCHITECTURE.md §5.1). At h 0.25 it is so on 13 of the casing's 20 walls on the lattice
-  and 9 off it, on the flats lying across the lattice (2, 5, 17) more than on the one near
-  its axis (0): a medial voxel lies off the wall's middle by up to half a voxel, its ball
-  short of one face by twice that, and on a wall lying across the lattice no other medial
-  ball reaches that face's voxels.
+- **No voxel reads short any more**: at every point, voxel and placement, the least inside
+  voxel across a wall reads over the reference, by +4.6496e-4 at the least (the casing at
+  h 0.25 off the lattice). The voxels at a face that the first run read about nothing are
+  read the wall's thickness.
+- **The casing** meets 10 % at h 0.5 and 0.25, across its walls as at their middles, in
+  both placements: within 6.9554e-2 at h 0.5, within 3.5817e-2 at h 0.25. At h 1, three
+  voxels across, it reads over by up to 1.3907e-1. Its fields at h 0.5 take 10.4 s and
+  10.5 s of CPU; at h 0.25, 70.1 s and 71.1 s, past 80 s together.
+- **The impeller** meets it at no voxel measured. At h 0.5 every point from radius 18 to 34
+  lies within 10 % across its blade, within 6.8883e-2; at radius 14, where the blade is
+  1.209564 thick, under two and a half voxels, both blades read over, up to +2.0504e-1
+  across and +1.9942e-1 at the middle. At h 1 it is off by up to 2.5864e-1.
 
-**What the rule chose**: nothing. No voxel measured meets rule 2 on either part, the
-voxels across failing it at every voxel; by rule 3, the casing's middle meets it at h 0.25
-and its voxels across do not, which is reported as the field's, for the owner to decide
-whether it is a defect.
+**The run's cost** (`timed.py`): the casing at h 0.25, both placements, 23.02 s real and
+141.02 user, its largest resident memory 1087569920 bytes; the impeller at h 0.5, the
+design's 56.8 s among it, 150.58 s real and 951.46 user, 95813632 bytes.
 
-**The owner's decision** (2026-12-17): a defect of the field, mended before M5's acceptance
-takes the field. How is Q43's (ROADMAP.md §3), measured by a spike of its own; Q42 is
-measured again on the field Q43 chooses, and the two are recorded together in ADR-0025,
-the field's ADR, rewritten.
+**What the rule chose**: for the casing, h 0.5, the coarsest voxel at which both placements
+lie within 10 % at every point's middle and every inside voxel across, its fields taking
+10.4 s and 10.5 s of CPU. For the impeller, nothing: no voxel measured meets it, and by
+rule 3 the finding goes to the owner.
 
 ## What it did not measure
 
-- The impeller at h 0.25: its field at h 0.5 took 439.4 s of CPU.
-- Which voxels fall short in all, beyond the points' normals; how far from the surface
-  they lie, measured rather than read from the definition.
-- A remedy: none was tried.
+- The impeller at h 0.25: its field at h 0.5 took 437.3 s and 458.3 s of CPU, past rule 2's
+  80 s at any voxel finer, so that no finer voxel could be taken (the plan, 2026-12-18).
+- Why the impeller reads over at radius 14: the faces' angle there, which Q43b found makes
+  D′'s correction read long where faces are not parallel, is read from Q43b, not measured
+  here.
+- Voxels away from the points' normals: the field is judged on the normals alone.

@@ -1,4 +1,4 @@
-## run.sh ef3e5f9 2026-12-17
+## run.sh 429be47 2026-12-18
 volute design casing 60° flat 0: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
 volute design casing 60° flat 2: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
 volute design casing 60° flat 5: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
@@ -20,276 +20,54 @@ volute design casing 300° flat 2: closed form 2.974335, zero set 2.974335 (1.48
 volute design casing 300° flat 5: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
 volute design casing 300° flat 17: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
 volute design: the closed form and the zero set apart by 8.167038e-11 of it at most (0.1 s)
-volute h 1 on casing 60° flat 0: middle 2.5189 (-1.5311e-1), across 5 inside voxels from 0.3880 (-8.6954e-1) to 2.5189 (-1.5311e-1)
-volute h 1 on casing 60° flat 2: middle 2.9662 (-2.7300e-3), across 4 inside voxels from 0.4581 (-8.4598e-1) to 2.9662 (-2.7300e-3)
-volute h 1 on casing 60° flat 5: middle 2.6850 (-9.7283e-2), across 3 inside voxels from 0.5230 (-8.2415e-1) to 2.6850 (-9.7283e-2)
-volute h 1 on casing 60° flat 17: middle 2.6852 (-9.7195e-2), across 3 inside voxels from 0.5933 (-8.0054e-1) to 2.6852 (-9.7195e-2)
-volute h 1 on casing 120° flat 0: middle 2.7736 (-6.7475e-2), across 5 inside voxels from 0.4827 (-8.3772e-1) to 2.9191 (-1.8567e-2)
-volute h 1 on casing 120° flat 2: middle 2.9610 (-4.4714e-3), across 4 inside voxels from 2.9610 (-4.4714e-3) to 2.9610 (-4.4714e-3)
-volute h 1 on casing 120° flat 5: middle 2.1742 (-2.6903e-1), across 4 inside voxels from 0.1917 (-9.3553e-1) to 2.1742 (-2.6903e-1)
-volute h 1 on casing 120° flat 17: middle 2.1844 (-2.6560e-1), across 4 inside voxels from 0.2016 (-9.3221e-1) to 2.1844 (-2.6560e-1)
-volute h 1 on casing 180° flat 0: middle 2.2304 (-2.5013e-1), across 4 inside voxels from 0.2502 (-9.1587e-1) to 2.2304 (-2.5013e-1)
-volute h 1 on casing 180° flat 2: middle 2.3415 (-2.1278e-1), across 4 inside voxels from 0.7559 (-7.4587e-1) to 2.3868 (-1.9754e-1)
-volute h 1 on casing 180° flat 5: middle 2.0778 (-3.0143e-1), across 3 inside voxels from 0.0952 (-9.6798e-1) to 2.0778 (-3.0143e-1)
-volute h 1 on casing 180° flat 17: middle 1.9205 (-3.5430e-1), across 3 inside voxels from 0.0622 (-9.7910e-1) to 2.0449 (-3.1248e-1)
-volute h 1 on casing 240° flat 0: middle 2.9387 (-1.1978e-2), across 4 inside voxels from 0.5043 (-8.3044e-1) to 2.9387 (-1.1978e-2)
-volute h 1 on casing 240° flat 2: middle 2.7266 (-8.3304e-2), across 5 inside voxels from 0.6623 (-7.7732e-1) to 2.7266 (-8.3304e-2)
-volute h 1 on casing 240° flat 5: middle 2.2438 (-2.4560e-1), across 3 inside voxels from 0.2612 (-9.1218e-1) to 2.2438 (-2.4560e-1)
-volute h 1 on casing 240° flat 17: middle 2.2854 (-2.3162e-1), across 3 inside voxels from 0.3028 (-8.9821e-1) to 2.2854 (-2.3162e-1)
-volute h 1 on casing 300° flat 0: middle 2.8084 (-5.5802e-2), across 4 inside voxels from 0.7431 (-7.5018e-1) to 2.8084 (-5.5802e-2)
-volute h 1 on casing 300° flat 2: middle 2.9562 (-6.0910e-3), across 5 inside voxels from 0.1264 (-9.5751e-1) to 2.9562 (-6.0910e-3)
-volute h 1 on casing 300° flat 5: middle 2.9066 (-2.2768e-2), across 4 inside voxels from 0.4669 (-8.4302e-1) to 2.9066 (-2.2768e-2)
-volute h 1 on casing 300° flat 17: middle 2.9171 (-1.9229e-2), across 3 inside voxels from 2.9171 (-1.9229e-2) to 2.9171 (-1.9229e-2)
-volute h 1 on: the thinnest wall 2.97 voxels; the middle off by 3.5430e-1 at most, across from -9.7910e-1 to -2.7300e-3 (the field 0.3 s, 1.7 s of CPU)
-volute h 1 off casing 60° flat 0: middle 2.8594 (-3.8648e-2), across 5 inside voxels from 0.5324 (-8.2099e-1) to 2.8594 (-3.8648e-2)
-volute h 1 off casing 60° flat 2: middle 2.7565 (-7.3233e-2), across 4 inside voxels from 0.5607 (-8.1150e-1) to 2.7565 (-7.3233e-2)
-volute h 1 off casing 60° flat 5: middle 2.6440 (-1.1105e-1), across 3 inside voxels from 0.6616 (-7.7756e-1) to 2.6440 (-1.1105e-1)
-volute h 1 off casing 60° flat 17: middle 2.4379 (-1.8037e-1), across 3 inside voxels from 0.4551 (-8.4698e-1) to 2.4379 (-1.8037e-1)
-volute h 1 off casing 120° flat 0: middle 2.7112 (-8.8453e-2), across 5 inside voxels from 0.5590 (-8.1205e-1) to 2.8617 (-3.7854e-2)
-volute h 1 off casing 120° flat 2: middle 2.9428 (-1.0617e-2), across 5 inside voxels from 0.2265 (-9.2387e-1) to 2.9428 (-1.0617e-2)
-volute h 1 off casing 120° flat 5: middle 2.3053 (-2.2494e-1), across 3 inside voxels from 0.3229 (-8.9144e-1) to 2.3053 (-2.2494e-1)
-volute h 1 off casing 120° flat 17: middle 2.0572 (-3.0834e-1), across 3 inside voxels from 0.0744 (-9.7497e-1) to 2.0572 (-3.0834e-1)
-volute h 1 off casing 180° flat 0: middle 2.1776 (-2.6786e-1), across 4 inside voxels from 0.1974 (-9.3362e-1) to 2.1776 (-2.6786e-1)
-volute h 1 off casing 180° flat 2: middle 2.3214 (-2.1952e-1), across 4 inside voxels from 0.7358 (-7.5263e-1) to 2.4069 (-1.9077e-1)
-volute h 1 off casing 180° flat 5: middle 2.0013 (-3.2715e-1), across 3 inside voxels from 0.0188 (-9.9367e-1) to 2.0013 (-3.2715e-1)
-volute h 1 off casing 180° flat 17: middle 2.0311 (-3.1713e-1), across 4 inside voxels from 0.0484 (-9.8373e-1) to 2.8742 (-3.3675e-2)
-volute h 1 off casing 240° flat 0: middle 2.9523 (-7.4239e-3), across 4 inside voxels from 0.5922 (-8.0089e-1) to 2.9523 (-7.4239e-3)
-volute h 1 off casing 240° flat 2: middle 2.9203 (-1.8171e-2), across 4 inside voxels from 0.6351 (-7.8649e-1) to 2.9203 (-1.8171e-2)
-volute h 1 off casing 240° flat 5: middle 2.1393 (-2.8074e-1), across 3 inside voxels from 0.1567 (-9.4732e-1) to 2.1393 (-2.8074e-1)
-volute h 1 off casing 240° flat 17: middle 2.8397 (-4.5260e-2), across 3 inside voxels from 0.4076 (-8.6295e-1) to 2.8397 (-4.5260e-2)
-volute h 1 off casing 300° flat 0: middle 2.8394 (-4.5380e-2), across 4 inside voxels from 0.7003 (-7.6455e-1) to 2.8394 (-4.5380e-2)
-volute h 1 off casing 300° flat 2: middle 2.9500 (-8.1960e-3), across 6 inside voxels from 0.0991 (-9.6667e-1) to 2.9500 (-8.1960e-3)
-volute h 1 off casing 300° flat 5: middle 2.3372 (-2.1423e-1), across 4 inside voxels from 0.3545 (-8.8080e-1) to 2.9484 (-8.7348e-3)
-volute h 1 off casing 300° flat 17: middle 2.9480 (-8.8532e-3), across 4 inside voxels from 0.6448 (-7.8322e-1) to 2.9480 (-8.8532e-3)
-volute h 1 off: the thinnest wall 2.97 voxels; the middle off by 3.2715e-1 at most, across from -9.9367e-1 to -7.4239e-3 (the field 0.4 s, 1.8 s of CPU)
-        1.04 real         3.51 user         0.03 sys
-            43728896  maximum resident set size
+volute h 1 on casing 60° flat 0: middle 3.2722 (+1.0014e-1), across 5 inside voxels from 3.2722 (+1.0014e-1) to 3.2722 (+1.0014e-1)
+volute h 1 on casing 60° flat 2: middle 3.2469 (+9.1640e-2), across 4 inside voxels from 3.1816 (+6.9680e-2) to 3.2469 (+9.1640e-2)
+volute h 1 on casing 60° flat 5: middle 3.3666 (+1.3190e-1), across 3 inside voxels from 3.3666 (+1.3190e-1) to 3.3666 (+1.3190e-1)
+volute h 1 on casing 60° flat 17: middle 3.3880 (+1.3907e-1), across 3 inside voxels from 3.3678 (+1.3229e-1) to 3.3880 (+1.3907e-1)
+volute h 1 on casing 120° flat 0: middle 3.1989 (+7.5487e-2), across 5 inside voxels from 3.1989 (+7.5487e-2) to 3.3101 (+1.1290e-1)
+volute h 1 on casing 120° flat 2: middle 3.3183 (+1.1565e-1), across 4 inside voxels from 3.3183 (+1.1565e-1) to 3.3183 (+1.1565e-1)
+volute h 1 on casing 120° flat 5: middle 3.2936 (+1.0735e-1), across 4 inside voxels from 3.2936 (+1.0735e-1) to 3.2936 (+1.0735e-1)
+volute h 1 on casing 120° flat 17: middle 3.2951 (+1.0784e-1), across 4 inside voxels from 3.2951 (+1.0784e-1) to 3.2951 (+1.0784e-1)
+volute h 1 on casing 180° flat 0: middle 3.1839 (+7.0454e-2), across 4 inside voxels from 3.1448 (+5.7324e-2) to 3.1839 (+7.0454e-2)
+volute h 1 on casing 180° flat 2: middle 3.1839 (+7.0454e-2), across 4 inside voxels from 3.1839 (+7.0454e-2) to 3.1839 (+7.0454e-2)
+volute h 1 on casing 180° flat 5: middle 3.1669 (+6.4727e-2), across 3 inside voxels from 3.1669 (+6.4727e-2) to 3.1669 (+6.4727e-2)
+volute h 1 on casing 180° flat 17: middle 3.1664 (+6.4572e-2), across 3 inside voxels from 3.1664 (+6.4572e-2) to 3.1664 (+6.4572e-2)
+volute h 1 on casing 240° flat 0: middle 3.3229 (+1.1720e-1), across 4 inside voxels from 3.3126 (+1.1374e-1) to 3.3229 (+1.1720e-1)
+volute h 1 on casing 240° flat 2: middle 3.3585 (+1.2916e-1), across 5 inside voxels from 3.3373 (+1.2204e-1) to 3.3585 (+1.2916e-1)
+volute h 1 on casing 240° flat 5: middle 3.3243 (+1.1766e-1), across 3 inside voxels from 3.3243 (+1.1766e-1) to 3.3243 (+1.1766e-1)
+volute h 1 on casing 240° flat 17: middle 3.3259 (+1.1820e-1), across 3 inside voxels from 3.3259 (+1.1820e-1) to 3.3259 (+1.1820e-1)
+volute h 1 on casing 300° flat 0: middle 3.2780 (+1.0211e-1), across 4 inside voxels from 3.2755 (+1.0125e-1) to 3.2780 (+1.0211e-1)
+volute h 1 on casing 300° flat 2: middle 3.2223 (+8.3376e-2), across 5 inside voxels from 3.1228 (+4.9917e-2) to 3.2223 (+8.3376e-2)
+volute h 1 on casing 300° flat 5: middle 3.3156 (+1.1473e-1), across 4 inside voxels from 3.3156 (+1.1473e-1) to 3.3156 (+1.1473e-1)
+volute h 1 on casing 300° flat 17: middle 3.3147 (+1.1443e-1), across 3 inside voxels from 3.3147 (+1.1443e-1) to 3.3147 (+1.1443e-1)
+volute h 1 on: the thinnest wall 2.97 voxels; the middle off by 1.3907e-1 at most, across from +4.9917e-2 to +1.3907e-1 (the field 0.4 s, 1.9 s of CPU)
+volute h 1 off casing 60° flat 0: middle 3.2766 (+1.0161e-1), across 5 inside voxels from 3.2529 (+9.3647e-2) to 3.2865 (+1.0497e-1)
+volute h 1 off casing 60° flat 2: middle 3.3696 (+1.3291e-1), across 4 inside voxels from 3.3696 (+1.3291e-1) to 3.3696 (+1.3291e-1)
+volute h 1 off casing 60° flat 5: middle 3.3536 (+1.2751e-1), across 3 inside voxels from 3.3536 (+1.2751e-1) to 3.3536 (+1.2751e-1)
+volute h 1 off casing 60° flat 17: middle 3.3597 (+1.2956e-1), across 3 inside voxels from 3.3597 (+1.2956e-1) to 3.3597 (+1.2956e-1)
+volute h 1 off casing 120° flat 0: middle 3.3089 (+1.1247e-1), across 5 inside voxels from 3.1845 (+7.0673e-2) to 3.3089 (+1.1247e-1)
+volute h 1 off casing 120° flat 2: middle 3.3089 (+1.1247e-1), across 5 inside voxels from 3.3089 (+1.1247e-1) to 3.3213 (+1.1664e-1)
+volute h 1 off casing 120° flat 5: middle 3.3213 (+1.1664e-1), across 3 inside voxels from 3.2867 (+1.0501e-1) to 3.3213 (+1.1664e-1)
+volute h 1 off casing 120° flat 17: middle 3.2881 (+1.0549e-1), across 3 inside voxels from 3.2881 (+1.0549e-1) to 3.2881 (+1.0549e-1)
+volute h 1 off casing 180° flat 0: middle 3.1667 (+6.4687e-2), across 4 inside voxels from 3.1340 (+5.3668e-2) to 3.1667 (+6.4687e-2)
+volute h 1 off casing 180° flat 2: middle 3.1667 (+6.4687e-2), across 4 inside voxels from 3.1667 (+6.4687e-2) to 3.1667 (+6.4687e-2)
+volute h 1 off casing 180° flat 5: middle 3.1571 (+6.1454e-2), across 3 inside voxels from 3.1571 (+6.1454e-2) to 3.1571 (+6.1454e-2)
+volute h 1 off casing 180° flat 17: middle 3.1567 (+6.1301e-2), across 4 inside voxels from 3.1567 (+6.1301e-2) to 3.1779 (+6.8457e-2)
+volute h 1 off casing 240° flat 0: middle 3.3117 (+1.1341e-1), across 4 inside voxels from 3.3117 (+1.1341e-1) to 3.3117 (+1.1341e-1)
+volute h 1 off casing 240° flat 2: middle 3.3356 (+1.2146e-1), across 4 inside voxels from 3.3173 (+1.1532e-1) to 3.3356 (+1.2146e-1)
+volute h 1 off casing 240° flat 5: middle 3.3273 (+1.1866e-1), across 3 inside voxels from 3.3273 (+1.1866e-1) to 3.3273 (+1.1866e-1)
+volute h 1 off casing 240° flat 17: middle 3.3259 (+1.1821e-1), across 3 inside voxels from 3.3259 (+1.1821e-1) to 3.3259 (+1.1821e-1)
+volute h 1 off casing 300° flat 0: middle 3.2666 (+9.8247e-2), across 4 inside voxels from 3.2666 (+9.8247e-2) to 3.2666 (+9.8247e-2)
+volute h 1 off casing 300° flat 2: middle 3.1966 (+7.4731e-2), across 6 inside voxels from 3.1792 (+6.8862e-2) to 3.2044 (+7.7343e-2)
+volute h 1 off casing 300° flat 5: middle 3.3075 (+1.1203e-1), across 4 inside voxels from 3.3075 (+1.1203e-1) to 3.3075 (+1.1203e-1)
+volute h 1 off casing 300° flat 17: middle 3.3142 (+1.1425e-1), across 4 inside voxels from 3.3142 (+1.1425e-1) to 3.3142 (+1.1425e-1)
+volute h 1 off: the thinnest wall 2.97 voxels; the middle off by 1.3291e-1 at most, across from +5.3668e-2 to +1.3291e-1 (the field 0.4 s, 1.9 s of CPU)
+        1.34 real         3.85 user         0.03 sys
+            56426496  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                3136  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                1674  involuntary context switches
-         54931024116  instructions retired
-         12692054421  cycles elapsed
-            41140680  peak memory footprint
-timed: load at the start 1.44 3.71 4.20, at the end 2.28 3.85 4.25
-volute design casing 60° flat 0: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 60° flat 2: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 60° flat 5: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 60° flat 17: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 120° flat 0: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 120° flat 2: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 120° flat 5: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 120° flat 17: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 180° flat 0: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 180° flat 2: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 180° flat 5: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 180° flat 17: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 240° flat 0: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 240° flat 2: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 240° flat 5: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 240° flat 17: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 300° flat 0: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 300° flat 2: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 300° flat 5: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 300° flat 17: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design: the closed form and the zero set apart by 8.167038e-11 of it at most (0.0 s)
-volute h 0.5 on casing 60° flat 0: middle 2.9363 (-1.2783e-2), across 8 inside voxels from 0.4253 (-8.5702e-1) to 2.9550 (-6.5039e-3)
-volute h 0.5 on casing 60° flat 2: middle 2.9576 (-5.6409e-3), across 9 inside voxels from 0.2738 (-9.0795e-1) to 2.9576 (-5.6409e-3)
-volute h 0.5 on casing 60° flat 5: middle 2.9714 (-9.9929e-4), across 6 inside voxels from 0.0179 (-9.9399e-1) to 2.9714 (-9.9929e-4)
-volute h 0.5 on casing 60° flat 17: middle 2.9731 (-4.2800e-4), across 6 inside voxels from 0.0113 (-9.9619e-1) to 2.9731 (-4.2800e-4)
-volute h 0.5 on casing 120° flat 0: middle 2.9690 (-1.7850e-3), across 8 inside voxels from 0.1616 (-9.4567e-1) to 2.9690 (-1.7850e-3)
-volute h 0.5 on casing 120° flat 2: middle 2.9652 (-3.0838e-3), across 9 inside voxels from 0.0864 (-9.7096e-1) to 2.9652 (-3.0838e-3)
-volute h 0.5 on casing 120° flat 5: middle 2.9555 (-6.3465e-3), across 7 inside voxels from 0.1429 (-9.5196e-1) to 2.9555 (-6.3465e-3)
-volute h 0.5 on casing 120° flat 17: middle 2.9552 (-6.4331e-3), across 8 inside voxels from 0.1252 (-9.5792e-1) to 2.9552 (-6.4331e-3)
-volute h 0.5 on casing 180° flat 0: middle 2.9664 (-2.6712e-3), across 7 inside voxels from 0.0320 (-9.8924e-1) to 2.9664 (-2.6712e-3)
-volute h 0.5 on casing 180° flat 2: middle 2.9652 (-3.0672e-3), across 9 inside voxels from 0.0381 (-9.8720e-1) to 2.9652 (-3.0672e-3)
-volute h 0.5 on casing 180° flat 5: middle 2.4984 (-1.6001e-1), across 6 inside voxels from 0.4754 (-8.4018e-1) to 2.4984 (-1.6001e-1)
-volute h 0.5 on casing 180° flat 17: middle 2.4749 (-1.6792e-1), across 7 inside voxels from 0.3686 (-8.7607e-1) to 2.4819 (-1.6556e-1)
-volute h 0.5 on casing 240° flat 0: middle 2.9430 (-1.0534e-2), across 9 inside voxels from 0.0854 (-9.7130e-1) to 2.9430 (-1.0534e-2)
-volute h 0.5 on casing 240° flat 2: middle 2.9711 (-1.0845e-3), across 10 inside voxels from 0.1704 (-9.4271e-1) to 2.9711 (-1.0845e-3)
-volute h 0.5 on casing 240° flat 5: middle 2.7508 (-7.5163e-2), across 6 inside voxels from 0.2232 (-9.2497e-1) to 2.7508 (-7.5163e-2)
-volute h 0.5 on casing 240° flat 17: middle 2.9738 (-1.8993e-4), across 6 inside voxels from 0.2259 (-9.2406e-1) to 2.9738 (-1.8993e-4)
-volute h 0.5 on casing 300° flat 0: middle 2.9693 (-1.7008e-3), across 8 inside voxels from 0.4988 (-8.3230e-1) to 2.9693 (-1.7008e-3)
-volute h 0.5 on casing 300° flat 2: middle 2.9595 (-5.0031e-3), across 10 inside voxels from 0.2120 (-9.2872e-1) to 2.9595 (-5.0031e-3)
-volute h 0.5 on casing 300° flat 5: middle 2.9661 (-2.7847e-3), across 6 inside voxels from 0.0077 (-9.9742e-1) to 2.9661 (-2.7847e-3)
-volute h 0.5 on casing 300° flat 17: middle 2.9617 (-4.2521e-3), across 6 inside voxels from 0.0947 (-9.6815e-1) to 2.9617 (-4.2521e-3)
-volute h 0.5 on: the thinnest wall 5.95 voxels; the middle off by 1.6792e-1 at most, across from -9.9742e-1 to -1.8993e-4 (the field 1.8 s, 9.0 s of CPU)
-volute h 0.5 off casing 60° flat 0: middle 2.9355 (-1.3049e-2), across 9 inside voxels from 0.3671 (-8.7657e-1) to 2.9607 (-4.5942e-3)
-volute h 0.5 off casing 60° flat 2: middle 2.9661 (-2.7853e-3), across 9 inside voxels from 0.2282 (-9.2329e-1) to 2.9661 (-2.7853e-3)
-volute h 0.5 off casing 60° flat 5: middle 2.9707 (-1.2134e-3), across 6 inside voxels from 0.0871 (-9.7070e-1) to 2.9707 (-1.2134e-3)
-volute h 0.5 off casing 60° flat 17: middle 2.9701 (-1.4392e-3), across 6 inside voxels from 2.9701 (-1.4392e-3) to 2.9701 (-1.4392e-3)
-volute h 0.5 off casing 120° flat 0: middle 2.9383 (-1.2115e-2), across 9 inside voxels from 0.1261 (-9.5759e-1) to 2.9383 (-1.2115e-2)
-volute h 0.5 off casing 120° flat 2: middle 2.9467 (-9.3066e-3), across 10 inside voxels from 0.1475 (-9.5042e-1) to 2.9467 (-9.3066e-3)
-volute h 0.5 off casing 120° flat 5: middle 2.9703 (-1.3399e-3), across 7 inside voxels from 0.0774 (-9.7398e-1) to 2.9703 (-1.3399e-3)
-volute h 0.5 off casing 120° flat 17: middle 2.6021 (-1.2514e-1), across 8 inside voxels from 0.1887 (-9.3657e-1) to 2.6021 (-1.2514e-1)
-volute h 0.5 off casing 180° flat 0: middle 2.9661 (-2.7779e-3), across 7 inside voxels from 0.0587 (-9.8027e-1) to 2.9661 (-2.7779e-3)
-volute h 0.5 off casing 180° flat 2: middle 2.9631 (-3.7735e-3), across 8 inside voxels from 0.0282 (-9.9052e-1) to 2.9631 (-3.7735e-3)
-volute h 0.5 off casing 180° flat 5: middle 2.5148 (-1.5448e-1), across 6 inside voxels from 0.4589 (-8.4572e-1) to 2.5148 (-1.5448e-1)
-volute h 0.5 off casing 180° flat 17: middle 2.5301 (-1.4935e-1), across 7 inside voxels from 0.3134 (-8.9465e-1) to 2.5301 (-1.4935e-1)
-volute h 0.5 off casing 240° flat 0: middle 2.9714 (-9.7589e-4), across 9 inside voxels from 0.0296 (-9.9006e-1) to 2.9714 (-9.7589e-4)
-volute h 0.5 off casing 240° flat 2: middle 2.9605 (-4.6645e-3), across 10 inside voxels from 0.1842 (-9.3806e-1) to 2.9605 (-4.6645e-3)
-volute h 0.5 off casing 240° flat 5: middle 2.9658 (-2.8743e-3), across 6 inside voxels from 0.2754 (-9.0740e-1) to 2.9658 (-2.8743e-3)
-volute h 0.5 off casing 240° flat 17: middle 2.9740 (-1.1667e-4), across 7 inside voxels from 0.0540 (-9.8184e-1) to 2.9740 (-1.1667e-4)
-volute h 0.5 off casing 300° flat 0: middle 2.9482 (-8.7891e-3), across 7 inside voxels from 0.5199 (-8.2520e-1) to 2.9482 (-8.7891e-3)
-volute h 0.5 off casing 300° flat 2: middle 2.9728 (-5.0159e-4), across 10 inside voxels from 0.2257 (-9.2411e-1) to 2.9728 (-5.0159e-4)
-volute h 0.5 off casing 300° flat 5: middle 2.9721 (-7.6106e-4), across 6 inside voxels from 2.9721 (-7.6106e-4) to 2.9721 (-7.6106e-4)
-volute h 0.5 off casing 300° flat 17: middle 2.9729 (-4.8612e-4), across 6 inside voxels from 0.1527 (-9.4867e-1) to 2.9729 (-4.8612e-4)
-volute h 0.5 off: the thinnest wall 5.95 voxels; the middle off by 1.5448e-1 at most, across from -9.9052e-1 to -1.1667e-4 (the field 1.8 s, 9.2 s of CPU)
-        3.71 real        18.19 user         0.04 sys
-           151224320  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-               12681  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                4116  involuntary context switches
-        287563170126  instructions retired
-         65760071691  cycles elapsed
-           110461480  peak memory footprint
-timed: load at the start 2.28 3.85 4.25, at the end 2.28 3.85 4.25
-volute design casing 60° flat 0: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 60° flat 2: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 60° flat 5: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 60° flat 17: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 120° flat 0: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 120° flat 2: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 120° flat 5: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 120° flat 17: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 180° flat 0: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 180° flat 2: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 180° flat 5: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 180° flat 17: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 240° flat 0: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 240° flat 2: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 240° flat 5: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 240° flat 17: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 300° flat 0: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 300° flat 2: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 300° flat 5: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design casing 300° flat 17: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
-volute design: the closed form and the zero set apart by 8.167038e-11 of it at most (0.0 s)
-volute h 0.25 on casing 60° flat 0: middle 2.9785 (+1.3871e-3), across 15 inside voxels from 2.9655 (-2.9756e-3) to 2.9785 (+1.3871e-3)
-volute h 0.25 on casing 60° flat 2: middle 2.9717 (-8.7713e-4), across 19 inside voxels from 0.1513 (-9.4914e-1) to 2.9717 (-8.7713e-4)
-volute h 0.25 on casing 60° flat 5: middle 2.9760 (+5.7166e-4), across 13 inside voxels from 0.1836 (-9.3827e-1) to 2.9760 (+5.7166e-4)
-volute h 0.25 on casing 60° flat 17: middle 2.9774 (+1.0368e-3), across 15 inside voxels from 0.1331 (-9.5526e-1) to 2.9774 (+1.0368e-3)
-volute h 0.25 on casing 120° flat 0: middle 2.9720 (-7.7733e-4), across 16 inside voxels from 2.9645 (-3.3047e-3) to 2.9720 (-7.7733e-4)
-volute h 0.25 on casing 120° flat 2: middle 2.9835 (+3.0939e-3), across 18 inside voxels from 0.0180 (-9.9396e-1) to 2.9835 (+3.0939e-3)
-volute h 0.25 on casing 120° flat 5: middle 2.9732 (-3.7165e-4), across 13 inside voxels from 0.0005 (-9.9982e-1) to 2.9732 (-3.7165e-4)
-volute h 0.25 on casing 120° flat 17: middle 2.9738 (-1.8015e-4), across 12 inside voxels from 2.9738 (-1.8015e-4) to 2.9738 (-1.8015e-4)
-volute h 0.25 on casing 180° flat 0: middle 2.9698 (-1.5294e-3), across 13 inside voxels from 0.1277 (-9.5708e-1) to 2.9698 (-1.5294e-3)
-volute h 0.25 on casing 180° flat 2: middle 2.9704 (-1.3128e-3), across 16 inside voxels from 2.9704 (-1.3128e-3) to 2.9704 (-1.3128e-3)
-volute h 0.25 on casing 180° flat 5: middle 2.9749 (+2.0461e-4), across 13 inside voxels from 0.1998 (-9.3281e-1) to 2.9749 (+2.0461e-4)
-volute h 0.25 on casing 180° flat 17: middle 2.9749 (+2.0597e-4), across 14 inside voxels from 0.1568 (-9.4730e-1) to 2.9749 (+2.0597e-4)
-volute h 0.25 on casing 240° flat 0: middle 2.9732 (-3.8648e-4), across 17 inside voxels from 0.1314 (-9.5581e-1) to 2.9732 (-3.8648e-4)
-volute h 0.25 on casing 240° flat 2: middle 2.9711 (-1.0940e-3), across 19 inside voxels from 2.9708 (-1.1776e-3) to 2.9711 (-1.0940e-3)
-volute h 0.25 on casing 240° flat 5: middle 2.9728 (-5.2419e-4), across 13 inside voxels from 0.0193 (-9.9352e-1) to 2.9728 (-5.2419e-4)
-volute h 0.25 on casing 240° flat 17: middle 2.9724 (-6.5052e-4), across 13 inside voxels from 2.9724 (-6.5052e-4) to 2.9724 (-6.5052e-4)
-volute h 0.25 on casing 300° flat 0: middle 2.9705 (-1.2775e-3), across 15 inside voxels from 0.1310 (-9.5595e-1) to 2.9705 (-1.2775e-3)
-volute h 0.25 on casing 300° flat 2: middle 2.9715 (-9.6138e-4), across 17 inside voxels from 2.9661 (-2.7728e-3) to 2.9715 (-9.6138e-4)
-volute h 0.25 on casing 300° flat 5: middle 2.9810 (+2.2345e-3), across 13 inside voxels from 0.1607 (-9.4596e-1) to 2.9810 (+2.2345e-3)
-volute h 0.25 on casing 300° flat 17: middle 2.9810 (+2.2406e-3), across 13 inside voxels from 0.1456 (-9.5104e-1) to 2.9810 (+2.2406e-3)
-volute h 0.25 on: the thinnest wall 11.90 voxels; the middle off by 3.0939e-3 at most, across from -9.9982e-1 to +3.0939e-3 (the field 12.4 s, 61.9 s of CPU)
-volute h 0.25 off casing 60° flat 0: middle 2.9676 (-2.2614e-3), across 17 inside voxels from 2.9667 (-2.5513e-3) to 2.9705 (-1.2861e-3)
-volute h 0.25 off casing 60° flat 2: middle 2.9741 (-7.0174e-5), across 19 inside voxels from 2.9637 (-3.5898e-3) to 2.9741 (-7.0174e-5)
-volute h 0.25 off casing 60° flat 5: middle 2.9778 (+1.1502e-3), across 13 inside voxels from 0.1490 (-9.4992e-1) to 2.9778 (+1.1502e-3)
-volute h 0.25 off casing 60° flat 17: middle 2.9763 (+6.6873e-4), across 15 inside voxels from 0.1676 (-9.4365e-1) to 2.9763 (+6.6873e-4)
-volute h 0.25 off casing 120° flat 0: middle 2.9720 (-7.9024e-4), across 16 inside voxels from 2.9612 (-4.4068e-3) to 2.9766 (+7.6877e-4)
-volute h 0.25 off casing 120° flat 2: middle 2.9723 (-6.6920e-4), across 20 inside voxels from 0.0351 (-9.8820e-1) to 2.9723 (-6.6920e-4)
-volute h 0.25 off casing 120° flat 5: middle 2.9714 (-9.7989e-4), across 12 inside voxels from 2.9690 (-1.7981e-3) to 2.9714 (-9.7989e-4)
-volute h 0.25 off casing 120° flat 17: middle 2.9740 (-1.1603e-4), across 13 inside voxels from 2.9673 (-2.3669e-3) to 2.9740 (-1.1603e-4)
-volute h 0.25 off casing 180° flat 0: middle 2.9703 (-1.3566e-3), across 14 inside voxels from 0.0491 (-9.8350e-1) to 2.9703 (-1.3566e-3)
-volute h 0.25 off casing 180° flat 2: middle 2.9656 (-2.9498e-3), across 17 inside voxels from 2.9656 (-2.9498e-3) to 2.9656 (-2.9498e-3)
-volute h 0.25 off casing 180° flat 5: middle 2.9784 (+1.3653e-3), across 12 inside voxels from 0.2021 (-9.3206e-1) to 2.9784 (+1.3653e-3)
-volute h 0.25 off casing 180° flat 17: middle 2.9727 (-5.5962e-4), across 14 inside voxels from 0.1291 (-9.5658e-1) to 2.9727 (-5.5962e-4)
-volute h 0.25 off casing 240° flat 0: middle 2.9790 (+1.5690e-3), across 17 inside voxels from 2.9512 (-7.7636e-3) to 2.9790 (+1.5690e-3)
-volute h 0.25 off casing 240° flat 2: middle 2.9684 (-1.9893e-3), across 19 inside voxels from 2.9678 (-2.2111e-3) to 2.9684 (-1.9893e-3)
-volute h 0.25 off casing 240° flat 5: middle 2.9695 (-1.6182e-3), across 12 inside voxels from 2.9695 (-1.6182e-3) to 2.9695 (-1.6182e-3)
-volute h 0.25 off casing 240° flat 17: middle 2.9724 (-6.6487e-4), across 14 inside voxels from 0.0047 (-9.9843e-1) to 2.9724 (-6.6487e-4)
-volute h 0.25 off casing 300° flat 0: middle 2.9723 (-6.9012e-4), across 15 inside voxels from 2.9629 (-3.8389e-3) to 2.9723 (-6.9012e-4)
-volute h 0.25 off casing 300° flat 2: middle 2.9729 (-4.8804e-4), across 17 inside voxels from 2.9729 (-4.8804e-4) to 2.9729 (-4.8804e-4)
-volute h 0.25 off casing 300° flat 5: middle 2.9723 (-6.9597e-4), across 14 inside voxels from 0.1641 (-9.4482e-1) to 2.9723 (-6.9597e-4)
-volute h 0.25 off casing 300° flat 17: middle 2.9711 (-1.0924e-3), across 13 inside voxels from 0.1166 (-9.6079e-1) to 2.9711 (-1.0924e-3)
-volute h 0.25 off: the thinnest wall 11.90 voxels; the middle off by 2.9498e-3 at most, across from -9.9843e-1 to +1.5690e-3 (the field 12.6 s, 62.3 s of CPU)
-       24.98 real       124.03 user         0.18 sys
-           600162304  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-               52858  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-               22140  involuntary context switches
-       1948937683503  instructions retired
-        445985215463  cycles elapsed
-           453149536  peak memory footprint
-timed: load at the start 2.28 3.85 4.25, at the end 3.25 3.98 4.28
-radial_impeller design impeller blade 0 r 14: closed form 1.209564, zero set 1.209564 (0.604782 below, 0.604782 above the middle)
-radial_impeller design impeller blade 0 r 18: closed form 1.835221, zero set 1.835221 (0.917611 below, 0.917611 above the middle)
-radial_impeller design impeller blade 0 r 22: closed form 2.007132, zero set 2.007132 (1.003566 below, 1.003566 above the middle)
-radial_impeller design impeller blade 0 r 26: closed form 1.928321, zero set 1.928321 (0.964160 below, 0.964160 above the middle)
-radial_impeller design impeller blade 0 r 30: closed form 1.700469, zero set 1.700469 (0.850234 below, 0.850234 above the middle)
-radial_impeller design impeller blade 0 r 34: closed form 1.379877, zero set 1.379877 (0.689939 below, 0.689939 above the middle)
-radial_impeller design impeller blade 3 r 14: closed form 1.209564, zero set 1.209564 (0.604782 below, 0.604782 above the middle)
-radial_impeller design impeller blade 3 r 18: closed form 1.835221, zero set 1.835221 (0.917611 below, 0.917611 above the middle)
-radial_impeller design impeller blade 3 r 22: closed form 2.007132, zero set 2.007132 (1.003566 below, 1.003566 above the middle)
-radial_impeller design impeller blade 3 r 26: closed form 1.928321, zero set 1.928321 (0.964160 below, 0.964160 above the middle)
-radial_impeller design impeller blade 3 r 30: closed form 1.700469, zero set 1.700469 (0.850234 below, 0.850234 above the middle)
-radial_impeller design impeller blade 3 r 34: closed form 1.379877, zero set 1.379877 (0.689939 below, 0.689939 above the middle)
-radial_impeller design: the closed form and the zero set apart by 4.891615e-10 of it at most (58.8 s)
-radial_impeller h 1 on impeller blade 0 r 14: middle 0.5105 (-5.7795e-1), across 1 inside voxels from 0.5105 (-5.7795e-1) to 0.5105 (-5.7795e-1)
-radial_impeller h 1 on impeller blade 0 r 18: middle 1.2865 (-2.9897e-1), across 2 inside voxels from 0.6101 (-6.6756e-1) to 1.2865 (-2.9897e-1)
-radial_impeller h 1 on impeller blade 0 r 22: middle 1.5349 (-2.3527e-1), across 2 inside voxels from 0.5620 (-7.2002e-1) to 1.5349 (-2.3527e-1)
-radial_impeller h 1 on impeller blade 0 r 26: middle 1.3310 (-3.0974e-1), across 2 inside voxels from 0.5630 (-7.0806e-1) to 1.3310 (-3.0974e-1)
-radial_impeller h 1 on impeller blade 0 r 30: middle 1.0719 (-3.6966e-1), across 2 inside voxels from 0.2958 (-8.2606e-1) to 1.0719 (-3.6966e-1)
-radial_impeller h 1 on impeller blade 0 r 34: middle 0.5974 (-5.6706e-1), across 2 inside voxels from 0.1869 (-8.6459e-1) to 0.5974 (-5.6706e-1)
-radial_impeller h 1 on impeller blade 3 r 14: middle 0.5379 (-5.5526e-1), across 1 inside voxels from 0.5379 (-5.5526e-1) to 0.5379 (-5.5526e-1)
-radial_impeller h 1 on impeller blade 3 r 18: middle 1.5087 (-1.7792e-1), across 2 inside voxels from 0.2093 (-8.8597e-1) to 1.5087 (-1.7792e-1)
-radial_impeller h 1 on impeller blade 3 r 22: middle 1.2190 (-3.9268e-1), across 2 inside voxels from 0.8244 (-5.8925e-1) to 1.2190 (-3.9268e-1)
-radial_impeller h 1 on impeller blade 3 r 26: middle 1.6068 (-1.6673e-1), across 2 inside voxels from 0.3694 (-8.0842e-1) to 1.6068 (-1.6673e-1)
-radial_impeller h 1 on impeller blade 3 r 30: middle 1.3737 (-1.9214e-1), across 2 inside voxels from 0.2626 (-8.4557e-1) to 1.3737 (-1.9214e-1)
-radial_impeller h 1 on impeller blade 3 r 34: middle 0.6282 (-5.4474e-1), across 2 inside voxels from 0.4399 (-6.8118e-1) to 0.6282 (-5.4474e-1)
-radial_impeller h 1 on: the thinnest wall 1.21 voxels; the middle off by 5.7795e-1 at most, across from -8.8597e-1 to -1.6673e-1 (the field 11.3 s, 107.6 s of CPU)
-radial_impeller h 1 off impeller blade 0 r 14: middle 0.5629 (-5.3462e-1), across 1 inside voxels from 0.5629 (-5.3462e-1) to 0.5629 (-5.3462e-1)
-radial_impeller h 1 off impeller blade 0 r 18: middle 1.1757 (-3.5934e-1), across 2 inside voxels from 0.7239 (-6.0556e-1) to 1.1757 (-3.5934e-1)
-radial_impeller h 1 off impeller blade 0 r 22: middle 1.4340 (-2.8557e-1), across 2 inside voxels from 0.6619 (-6.7024e-1) to 1.4340 (-2.8557e-1)
-radial_impeller h 1 off impeller blade 0 r 26: middle 1.2414 (-3.5625e-1), across 2 inside voxels from 0.6492 (-6.6332e-1) to 1.2414 (-3.5625e-1)
-radial_impeller h 1 off impeller blade 0 r 30: middle 1.1425 (-3.2813e-1), across 2 inside voxels from 0.2195 (-8.7094e-1) to 1.1425 (-3.2813e-1)
-radial_impeller h 1 off impeller blade 0 r 34: middle 0.5318 (-6.1459e-1), across 2 inside voxels from 0.2452 (-8.2234e-1) to 0.5318 (-6.1459e-1)
-radial_impeller h 1 off impeller blade 3 r 14: middle 0.4538 (-6.2485e-1), across 1 inside voxels from 0.4538 (-6.2485e-1) to 0.4538 (-6.2485e-1)
-radial_impeller h 1 off impeller blade 3 r 18: middle 1.4311 (-2.2022e-1), across 2 inside voxels from 0.2805 (-8.4714e-1) to 1.4311 (-2.2022e-1)
-radial_impeller h 1 off impeller blade 3 r 22: middle 1.2744 (-3.6508e-1), across 2 inside voxels from 0.7681 (-6.1730e-1) to 1.2744 (-3.6508e-1)
-radial_impeller h 1 off impeller blade 3 r 26: middle 1.6469 (-1.4596e-1), across 2 inside voxels from 0.3322 (-8.2775e-1) to 1.6469 (-1.4596e-1)
-radial_impeller h 1 off impeller blade 3 r 30: middle 1.3988 (-1.7741e-1), across 2 inside voxels from 1.1062 (-3.4945e-1) to 1.3988 (-1.7741e-1)
-radial_impeller h 1 off impeller blade 3 r 34: middle 0.6384 (-5.3735e-1), across 2 inside voxels from 0.4369 (-6.8339e-1) to 0.6384 (-5.3735e-1)
-radial_impeller h 1 off: the thinnest wall 1.21 voxels; the middle off by 6.2485e-1 at most, across from -8.7094e-1 to -1.4596e-1 (the field 12.1 s, 110.9 s of CPU)
-       82.17 real       276.90 user         0.28 sys
-            23642112  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                1626  page reclaims
+                3845  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -298,11 +76,175 @@ radial_impeller h 1 off: the thinnest wall 1.21 voxels; the middle off by 6.2485
                    0  messages received
                    0  signals received
                    1  voluntary context switches
-               43531  involuntary context switches
-       3496838321928  instructions retired
-       1028614729215  cycles elapsed
-            21463496  peak memory footprint
-timed: load at the start 2.03 3.50 4.08, at the end 5.98 4.02 4.20
+                2003  involuntary context switches
+         64003876044  instructions retired
+         13952663674  cycles elapsed
+            54280672  peak memory footprint
+timed: load at the start 2.23 2.05 2.02, at the end 2.93 2.20 2.07
+volute design casing 60° flat 0: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 60° flat 2: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 60° flat 5: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 60° flat 17: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 120° flat 0: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 120° flat 2: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 120° flat 5: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 120° flat 17: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 180° flat 0: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 180° flat 2: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 180° flat 5: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 180° flat 17: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 240° flat 0: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 240° flat 2: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 240° flat 5: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 240° flat 17: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 300° flat 0: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 300° flat 2: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 300° flat 5: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 300° flat 17: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design: the closed form and the zero set apart by 8.167038e-11 of it at most (0.1 s)
+volute h 0.5 on casing 60° flat 0: middle 3.1446 (+5.7240e-2), across 8 inside voxels from 3.0783 (+3.4950e-2) to 3.1446 (+5.7240e-2)
+volute h 0.5 on casing 60° flat 2: middle 3.1662 (+6.4511e-2), across 9 inside voxels from 3.1577 (+6.1663e-2) to 3.1662 (+6.4511e-2)
+volute h 0.5 on casing 60° flat 5: middle 3.1753 (+6.7571e-2), across 6 inside voxels from 3.1546 (+6.0612e-2) to 3.1753 (+6.7571e-2)
+volute h 0.5 on casing 60° flat 17: middle 3.1751 (+6.7509e-2), across 6 inside voxels from 3.1648 (+6.4022e-2) to 3.1751 (+6.7509e-2)
+volute h 0.5 on casing 120° flat 0: middle 3.1096 (+4.5462e-2), across 8 inside voxels from 3.1086 (+4.5145e-2) to 3.1096 (+4.5462e-2)
+volute h 0.5 on casing 120° flat 2: middle 3.0937 (+4.0137e-2), across 9 inside voxels from 3.0937 (+4.0137e-2) to 3.1014 (+4.2732e-2)
+volute h 0.5 on casing 120° flat 5: middle 3.1324 (+5.3134e-2), across 7 inside voxels from 3.1324 (+5.3134e-2) to 3.1324 (+5.3134e-2)
+volute h 0.5 on casing 120° flat 17: middle 3.1543 (+6.0510e-2), across 8 inside voxels from 3.1543 (+6.0510e-2) to 3.1543 (+6.0510e-2)
+volute h 0.5 on casing 180° flat 0: middle 3.0626 (+2.9666e-2), across 7 inside voxels from 3.0623 (+2.9569e-2) to 3.0626 (+2.9666e-2)
+volute h 0.5 on casing 180° flat 2: middle 3.0568 (+2.7711e-2), across 9 inside voxels from 3.0496 (+2.5318e-2) to 3.0568 (+2.7711e-2)
+volute h 0.5 on casing 180° flat 5: middle 3.0995 (+4.2065e-2), across 6 inside voxels from 3.0995 (+4.2065e-2) to 3.0995 (+4.2065e-2)
+volute h 0.5 on casing 180° flat 17: middle 3.0994 (+4.2036e-2), across 7 inside voxels from 3.0985 (+4.1732e-2) to 3.0994 (+4.2036e-2)
+volute h 0.5 on casing 240° flat 0: middle 3.1228 (+4.9915e-2), across 9 inside voxels from 3.1200 (+4.8984e-2) to 3.1228 (+4.9915e-2)
+volute h 0.5 on casing 240° flat 2: middle 3.1402 (+5.5761e-2), across 10 inside voxels from 3.1402 (+5.5761e-2) to 3.1484 (+5.8515e-2)
+volute h 0.5 on casing 240° flat 5: middle 3.1549 (+6.0698e-2), across 6 inside voxels from 3.1549 (+6.0698e-2) to 3.1549 (+6.0698e-2)
+volute h 0.5 on casing 240° flat 17: middle 3.1695 (+6.5628e-2), across 6 inside voxels from 3.1501 (+5.9095e-2) to 3.1695 (+6.5628e-2)
+volute h 0.5 on casing 300° flat 0: middle 3.0643 (+3.0238e-2), across 8 inside voxels from 3.0643 (+3.0238e-2) to 3.0643 (+3.0238e-2)
+volute h 0.5 on casing 300° flat 2: middle 3.1201 (+4.9014e-2), across 10 inside voxels from 3.0403 (+2.2186e-2) to 3.1201 (+4.9014e-2)
+volute h 0.5 on casing 300° flat 5: middle 3.1547 (+6.0627e-2), across 6 inside voxels from 3.1436 (+5.6892e-2) to 3.1547 (+6.0627e-2)
+volute h 0.5 on casing 300° flat 17: middle 3.1567 (+6.1309e-2), across 6 inside voxels from 3.1567 (+6.1309e-2) to 3.1567 (+6.1309e-2)
+volute h 0.5 on: the thinnest wall 5.95 voxels; the middle off by 6.7571e-2 at most, across from +2.2186e-2 to +6.7571e-2 (the field 1.9 s, 10.4 s of CPU)
+volute h 0.5 off casing 60° flat 0: middle 3.1456 (+5.7588e-2), across 9 inside voxels from 3.1456 (+5.7588e-2) to 3.1456 (+5.7588e-2)
+volute h 0.5 off casing 60° flat 2: middle 3.1633 (+6.3527e-2), across 9 inside voxels from 3.1543 (+6.0510e-2) to 3.1633 (+6.3527e-2)
+volute h 0.5 off casing 60° flat 5: middle 3.1789 (+6.8760e-2), across 6 inside voxels from 3.1536 (+6.0287e-2) to 3.1789 (+6.8760e-2)
+volute h 0.5 off casing 60° flat 17: middle 3.1812 (+6.9554e-2), across 6 inside voxels from 3.1709 (+6.6076e-2) to 3.1812 (+6.9554e-2)
+volute h 0.5 off casing 120° flat 0: middle 3.1026 (+4.3116e-2), across 9 inside voxels from 3.1016 (+4.2792e-2) to 3.1026 (+4.3116e-2)
+volute h 0.5 off casing 120° flat 2: middle 3.1727 (+6.6678e-2), across 10 inside voxels from 3.0908 (+3.9141e-2) to 3.1727 (+6.6678e-2)
+volute h 0.5 off casing 120° flat 5: middle 3.1311 (+5.2690e-2), across 7 inside voxels from 3.1311 (+5.2690e-2) to 3.1311 (+5.2690e-2)
+volute h 0.5 off casing 120° flat 17: middle 3.1372 (+5.4755e-2), across 8 inside voxels from 3.1372 (+5.4755e-2) to 3.1372 (+5.4755e-2)
+volute h 0.5 off casing 180° flat 0: middle 3.0568 (+2.7713e-2), across 7 inside voxels from 3.0530 (+2.6435e-2) to 3.0568 (+2.7713e-2)
+volute h 0.5 off casing 180° flat 2: middle 3.0620 (+2.9490e-2), across 8 inside voxels from 3.0588 (+2.8404e-2) to 3.0620 (+2.9490e-2)
+volute h 0.5 off casing 180° flat 5: middle 3.0946 (+4.0440e-2), across 6 inside voxels from 3.0946 (+4.0440e-2) to 3.0946 (+4.0440e-2)
+volute h 0.5 off casing 180° flat 17: middle 3.0945 (+4.0414e-2), across 7 inside voxels from 3.0937 (+4.0131e-2) to 3.0945 (+4.0414e-2)
+volute h 0.5 off casing 240° flat 0: middle 3.1102 (+4.5663e-2), across 9 inside voxels from 3.1102 (+4.5663e-2) to 3.1127 (+4.6521e-2)
+volute h 0.5 off casing 240° flat 2: middle 3.1286 (+5.1855e-2), across 10 inside voxels from 3.1286 (+5.1855e-2) to 3.1367 (+5.4602e-2)
+volute h 0.5 off casing 240° flat 5: middle 3.1651 (+6.4144e-2), across 6 inside voxels from 3.1651 (+6.4144e-2) to 3.1651 (+6.4144e-2)
+volute h 0.5 off casing 240° flat 17: middle 3.1793 (+6.8926e-2), across 7 inside voxels from 3.1417 (+5.6280e-2) to 3.1793 (+6.8926e-2)
+volute h 0.5 off casing 300° flat 0: middle 3.0608 (+2.9070e-2), across 7 inside voxels from 3.0556 (+2.7335e-2) to 3.0608 (+2.9070e-2)
+volute h 0.5 off casing 300° flat 2: middle 3.1113 (+4.6038e-2), across 10 inside voxels from 3.0754 (+3.3979e-2) to 3.1113 (+4.6038e-2)
+volute h 0.5 off casing 300° flat 5: middle 3.1601 (+6.2440e-2), across 6 inside voxels from 3.1472 (+5.8129e-2) to 3.1601 (+6.2440e-2)
+volute h 0.5 off casing 300° flat 17: middle 3.1475 (+5.8234e-2), across 6 inside voxels from 3.1459 (+5.7670e-2) to 3.1475 (+5.8234e-2)
+volute h 0.5 off: the thinnest wall 5.95 voxels; the middle off by 6.9554e-2 at most, across from +2.6435e-2 to +6.9554e-2 (the field 1.9 s, 10.5 s of CPU)
+        3.87 real        20.91 user         0.06 sys
+           232161280  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               19030  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                4755  involuntary context switches
+        335281510889  instructions retired
+         75055784211  cycles elapsed
+           163938928  peak memory footprint
+timed: load at the start 2.25 2.10 2.04, at the end 2.25 2.10 2.04
+volute design casing 60° flat 0: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 60° flat 2: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 60° flat 5: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 60° flat 17: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 120° flat 0: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 120° flat 2: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 120° flat 5: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 120° flat 17: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 180° flat 0: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 180° flat 2: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 180° flat 5: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 180° flat 17: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 240° flat 0: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 240° flat 2: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 240° flat 5: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 240° flat 17: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 300° flat 0: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 300° flat 2: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 300° flat 5: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design casing 300° flat 17: closed form 2.974335, zero set 2.974335 (1.487167 below, 1.487167 above the middle)
+volute design: the closed form and the zero set apart by 8.167038e-11 of it at most (0.0 s)
+volute h 0.25 on casing 60° flat 0: middle 3.0513 (+2.5893e-2), across 15 inside voxels from 3.0497 (+2.5349e-2) to 3.0513 (+2.5893e-2)
+volute h 0.25 on casing 60° flat 2: middle 3.0569 (+2.7756e-2), across 19 inside voxels from 3.0542 (+2.6844e-2) to 3.0569 (+2.7756e-2)
+volute h 0.25 on casing 60° flat 5: middle 3.0629 (+2.9763e-2), across 13 inside voxels from 3.0580 (+2.8123e-2) to 3.0629 (+2.9763e-2)
+volute h 0.25 on casing 60° flat 17: middle 3.0629 (+2.9769e-2), across 15 inside voxels from 3.0579 (+2.8098e-2) to 3.0629 (+2.9769e-2)
+volute h 0.25 on casing 120° flat 0: middle 3.0579 (+2.8093e-2), across 16 inside voxels from 3.0561 (+2.7506e-2) to 3.0579 (+2.8093e-2)
+volute h 0.25 on casing 120° flat 2: middle 3.0809 (+3.5817e-2), across 18 inside voxels from 3.0809 (+3.5817e-2) to 3.0809 (+3.5817e-2)
+volute h 0.25 on casing 120° flat 5: middle 3.0616 (+2.9339e-2), across 13 inside voxels from 3.0575 (+2.7956e-2) to 3.0616 (+2.9339e-2)
+volute h 0.25 on casing 120° flat 17: middle 3.0719 (+3.2804e-2), across 12 inside voxels from 3.0616 (+2.9330e-2) to 3.0719 (+3.2804e-2)
+volute h 0.25 on casing 180° flat 0: middle 3.0534 (+2.6569e-2), across 13 inside voxels from 3.0207 (+1.5573e-2) to 3.0534 (+2.6569e-2)
+volute h 0.25 on casing 180° flat 2: middle 3.0097 (+1.1905e-2), across 16 inside voxels from 2.9843 (+3.3372e-3) to 3.0097 (+1.1905e-2)
+volute h 0.25 on casing 180° flat 5: middle 3.0313 (+1.9138e-2), across 13 inside voxels from 3.0096 (+1.1864e-2) to 3.0349 (+2.0375e-2)
+volute h 0.25 on casing 180° flat 17: middle 3.0525 (+2.6287e-2), across 14 inside voxels from 3.0500 (+2.5441e-2) to 3.0525 (+2.6287e-2)
+volute h 0.25 on casing 240° flat 0: middle 3.0569 (+2.7759e-2), across 17 inside voxels from 3.0014 (+9.1154e-3) to 3.0569 (+2.7759e-2)
+volute h 0.25 on casing 240° flat 2: middle 3.0413 (+2.2531e-2), across 19 inside voxels from 3.0150 (+1.3685e-2) to 3.0413 (+2.2531e-2)
+volute h 0.25 on casing 240° flat 5: middle 3.0598 (+2.8744e-2), across 13 inside voxels from 3.0127 (+1.2893e-2) to 3.0598 (+2.8744e-2)
+volute h 0.25 on casing 240° flat 17: middle 3.0599 (+2.8762e-2), across 13 inside voxels from 3.0565 (+2.7618e-2) to 3.0599 (+2.8762e-2)
+volute h 0.25 on casing 300° flat 0: middle 3.0207 (+1.5591e-2), across 15 inside voxels from 2.9801 (+1.9383e-3) to 3.0207 (+1.5591e-2)
+volute h 0.25 on casing 300° flat 2: middle 3.0518 (+2.6047e-2), across 17 inside voxels from 2.9793 (+1.6742e-3) to 3.0518 (+2.6047e-2)
+volute h 0.25 on casing 300° flat 5: middle 3.0755 (+3.4024e-2), across 13 inside voxels from 3.0013 (+9.0671e-3) to 3.0755 (+3.4024e-2)
+volute h 0.25 on casing 300° flat 17: middle 3.0744 (+3.3640e-2), across 13 inside voxels from 2.9913 (+5.7182e-3) to 3.0744 (+3.3640e-2)
+volute h 0.25 on: the thinnest wall 11.90 voxels; the middle off by 3.5817e-2 at most, across from +1.6742e-3 to +3.5817e-2 (the field 11.4 s, 70.1 s of CPU)
+volute h 0.25 off casing 60° flat 0: middle 3.0486 (+2.4972e-2), across 17 inside voxels from 3.0469 (+2.4391e-2) to 3.0486 (+2.4972e-2)
+volute h 0.25 off casing 60° flat 2: middle 3.0481 (+2.4807e-2), across 19 inside voxels from 3.0481 (+2.4807e-2) to 3.0481 (+2.4807e-2)
+volute h 0.25 off casing 60° flat 5: middle 3.0592 (+2.8524e-2), across 13 inside voxels from 3.0490 (+2.5120e-2) to 3.0592 (+2.8524e-2)
+volute h 0.25 off casing 60° flat 17: middle 3.0732 (+3.3239e-2), across 15 inside voxels from 3.0621 (+2.9513e-2) to 3.0732 (+3.3239e-2)
+volute h 0.25 off casing 120° flat 0: middle 3.0545 (+2.6948e-2), across 16 inside voxels from 3.0528 (+2.6371e-2) to 3.0545 (+2.6948e-2)
+volute h 0.25 off casing 120° flat 2: middle 3.0695 (+3.2010e-2), across 20 inside voxels from 3.0148 (+1.3605e-2) to 3.0695 (+3.2010e-2)
+volute h 0.25 off casing 120° flat 5: middle 3.0729 (+3.3132e-2), across 12 inside voxels from 3.0729 (+3.3132e-2) to 3.0729 (+3.3132e-2)
+volute h 0.25 off casing 120° flat 17: middle 3.0622 (+2.9546e-2), across 13 inside voxels from 3.0555 (+2.7296e-2) to 3.0622 (+2.9546e-2)
+volute h 0.25 off casing 180° flat 0: middle 3.0508 (+2.5705e-2), across 14 inside voxels from 3.0101 (+1.2009e-2) to 3.0508 (+2.5705e-2)
+volute h 0.25 off casing 180° flat 2: middle 3.0139 (+1.3296e-2), across 17 inside voxels from 2.9822 (+2.6605e-3) to 3.0139 (+1.3296e-2)
+volute h 0.25 off casing 180° flat 5: middle 3.0372 (+2.1120e-2), across 12 inside voxels from 3.0208 (+1.5613e-2) to 3.0372 (+2.1120e-2)
+volute h 0.25 off casing 180° flat 17: middle 3.0492 (+2.5157e-2), across 14 inside voxels from 3.0467 (+2.4330e-2) to 3.0492 (+2.5157e-2)
+volute h 0.25 off casing 240° flat 0: middle 3.0578 (+2.8077e-2), across 17 inside voxels from 2.9976 (+7.8120e-3) to 3.0578 (+2.8077e-2)
+volute h 0.25 off casing 240° flat 2: middle 3.0791 (+3.5229e-2), across 19 inside voxels from 3.0791 (+3.5229e-2) to 3.0791 (+3.5229e-2)
+volute h 0.25 off casing 240° flat 5: middle 3.0613 (+2.9233e-2), across 12 inside voxels from 3.0608 (+2.9069e-2) to 3.0613 (+2.9233e-2)
+volute h 0.25 off casing 240° flat 17: middle 3.0608 (+2.9058e-2), across 14 inside voxels from 3.0066 (+1.0842e-2) to 3.0608 (+2.9058e-2)
+volute h 0.25 off casing 300° flat 0: middle 3.0581 (+2.8150e-2), across 15 inside voxels from 2.9757 (+4.6496e-4) to 3.0581 (+2.8150e-2)
+volute h 0.25 off casing 300° flat 2: middle 3.0474 (+2.4557e-2), across 17 inside voxels from 2.9779 (+1.1894e-3) to 3.0474 (+2.4557e-2)
+volute h 0.25 off casing 300° flat 5: middle 3.0750 (+3.3828e-2), across 14 inside voxels from 3.0002 (+8.7021e-3) to 3.0750 (+3.3828e-2)
+volute h 0.25 off casing 300° flat 17: middle 3.0716 (+3.2685e-2), across 13 inside voxels from 2.9897 (+5.1810e-3) to 3.0716 (+3.2685e-2)
+volute h 0.25 off: the thinnest wall 11.90 voxels; the middle off by 3.5229e-2 at most, across from +4.6496e-4 to +3.5229e-2 (the field 11.6 s, 71.1 s of CPU)
+       23.02 real       141.02 user         0.26 sys
+          1087569920  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               86957  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               28721  involuntary context switches
+       2240114783155  instructions retired
+        502577790626  cycles elapsed
+           799737128  peak memory footprint
+timed: load at the start 2.25 2.10 2.04, at the end 4.85 2.74 2.28
 radial_impeller design impeller blade 0 r 14: closed form 1.209564, zero set 1.209564 (0.604782 below, 0.604782 above the middle)
 radial_impeller design impeller blade 0 r 18: closed form 1.835221, zero set 1.835221 (0.917611 below, 0.917611 above the middle)
 radial_impeller design impeller blade 0 r 22: closed form 2.007132, zero set 2.007132 (1.003566 below, 1.003566 above the middle)
@@ -315,39 +257,39 @@ radial_impeller design impeller blade 3 r 22: closed form 2.007132, zero set 2.0
 radial_impeller design impeller blade 3 r 26: closed form 1.928321, zero set 1.928321 (0.964160 below, 0.964160 above the middle)
 radial_impeller design impeller blade 3 r 30: closed form 1.700469, zero set 1.700469 (0.850234 below, 0.850234 above the middle)
 radial_impeller design impeller blade 3 r 34: closed form 1.379877, zero set 1.379877 (0.689939 below, 0.689939 above the middle)
-radial_impeller design: the closed form and the zero set apart by 4.891615e-10 of it at most (57.7 s)
-radial_impeller h 0.5 on impeller blade 0 r 14: middle 1.0751 (-1.1115e-1), across 3 inside voxels from 1.0751 (-1.1115e-1) to 1.0751 (-1.1115e-1)
-radial_impeller h 0.5 on impeller blade 0 r 18: middle 1.6857 (-8.1454e-2), across 4 inside voxels from 1.6857 (-8.1454e-2) to 1.7289 (-5.7909e-2)
-radial_impeller h 0.5 on impeller blade 0 r 22: middle 1.8807 (-6.2984e-2), across 4 inside voxels from 1.8807 (-6.2984e-2) to 1.8807 (-6.2984e-2)
-radial_impeller h 0.5 on impeller blade 0 r 26: middle 1.9067 (-1.1203e-2), across 4 inside voxels from 0.1208 (-9.3738e-1) to 1.9067 (-1.1203e-2)
-radial_impeller h 0.5 on impeller blade 0 r 30: middle 1.5823 (-6.9515e-2), across 3 inside voxels from 0.5828 (-6.5729e-1) to 1.5823 (-6.9515e-2)
-radial_impeller h 0.5 on impeller blade 0 r 34: middle 1.1399 (-1.7390e-1), across 3 inside voxels from 0.1431 (-8.9631e-1) to 1.1399 (-1.7390e-1)
-radial_impeller h 0.5 on impeller blade 3 r 14: middle 1.2789 (+5.7325e-2), across 3 inside voxels from 0.0420 (-9.6530e-1) to 1.2789 (+5.7325e-2)
-radial_impeller h 0.5 on impeller blade 3 r 18: middle 1.7025 (-7.2318e-2), across 3 inside voxels from 0.7026 (-6.1716e-1) to 1.7025 (-7.2318e-2)
-radial_impeller h 0.5 on impeller blade 3 r 22: middle 1.9826 (-1.2239e-2), across 5 inside voxels from 0.2449 (-8.7800e-1) to 1.9826 (-1.2239e-2)
-radial_impeller h 0.5 on impeller blade 3 r 26: middle 1.9423 (+7.2271e-3), across 6 inside voxels from 0.0264 (-9.8631e-1) to 1.9423 (+7.2271e-3)
-radial_impeller h 0.5 on impeller blade 3 r 30: middle 1.6315 (-4.0561e-2), across 5 inside voxels from 0.0283 (-9.8333e-1) to 1.6315 (-4.0561e-2)
-radial_impeller h 0.5 on impeller blade 3 r 34: middle 1.3159 (-4.6370e-2), across 2 inside voxels from 1.3159 (-4.6370e-2) to 1.3159 (-4.6370e-2)
-radial_impeller h 0.5 on: the thinnest wall 2.42 voxels; the middle off by 1.7390e-1 at most, across from -9.8631e-1 to +5.7325e-2 (the field 45.7 s, 439.4 s of CPU)
-radial_impeller h 0.5 off impeller blade 0 r 14: middle 1.1396 (-5.7853e-2), across 3 inside voxels from 1.1396 (-5.7853e-2) to 1.1396 (-5.7853e-2)
-radial_impeller h 0.5 off impeller blade 0 r 18: middle 1.7439 (-4.9784e-2), across 4 inside voxels from 1.7439 (-4.9784e-2) to 1.7860 (-2.6816e-2)
-radial_impeller h 0.5 off impeller blade 0 r 22: middle 1.9046 (-5.1088e-2), across 4 inside voxels from 1.9046 (-5.1088e-2) to 1.9046 (-5.1088e-2)
-radial_impeller h 0.5 off impeller blade 0 r 26: middle 1.7092 (-1.1361e-1), across 4 inside voxels from 0.1636 (-9.1517e-1) to 1.7092 (-1.1361e-1)
-radial_impeller h 0.5 off impeller blade 0 r 30: middle 1.6179 (-4.8551e-2), across 3 inside voxels from 0.6184 (-6.3631e-1) to 1.6179 (-4.8551e-2)
-radial_impeller h 0.5 off impeller blade 0 r 34: middle 1.1074 (-1.9749e-1), across 4 inside voxels from 0.0306 (-9.7782e-1) to 1.1074 (-1.9749e-1)
-radial_impeller h 0.5 off impeller blade 3 r 14: middle 1.2472 (+3.1153e-2), across 2 inside voxels from 0.4823 (-6.0124e-1) to 1.2472 (+3.1153e-2)
-radial_impeller h 0.5 off impeller blade 3 r 18: middle 1.7385 (-5.2685e-2), across 3 inside voxels from 0.7386 (-5.9754e-1) to 1.7385 (-5.2685e-2)
-radial_impeller h 0.5 off impeller blade 3 r 22: middle 2.0073 (+7.3574e-5), across 5 inside voxels from 0.2171 (-8.9183e-1) to 2.0073 (+7.3574e-5)
-radial_impeller h 0.5 off impeller blade 3 r 26: middle 1.9258 (-1.3038e-3), across 6 inside voxels from 0.0464 (-9.7592e-1) to 1.9258 (-1.3038e-3)
-radial_impeller h 0.5 off impeller blade 3 r 30: middle 1.6444 (-3.2966e-2), across 4 inside voxels from 0.0197 (-9.8842e-1) to 1.6444 (-3.2966e-2)
-radial_impeller h 0.5 off impeller blade 3 r 34: middle 1.3208 (-4.2782e-2), across 3 inside voxels from 1.3208 (-4.2782e-2) to 1.3208 (-4.2782e-2)
-radial_impeller h 0.5 off: the thinnest wall 2.42 voxels; the middle off by 1.9749e-1 at most, across from -9.8842e-1 to +3.1153e-2 (the field 48.0 s, 461.8 s of CPU)
-      151.47 real       958.13 user         0.79 sys
-            72400896  maximum resident set size
+radial_impeller design: the closed form and the zero set apart by 4.891615e-10 of it at most (57.3 s)
+radial_impeller h 1 on impeller blade 0 r 14: middle 1.4695 (+2.1486e-1), across 1 inside voxels from 1.4695 (+2.1486e-1) to 1.4695 (+2.1486e-1)
+radial_impeller h 1 on impeller blade 0 r 18: middle 1.9666 (+7.1566e-2), across 2 inside voxels from 1.9666 (+7.1566e-2) to 1.9666 (+7.1566e-2)
+radial_impeller h 1 on impeller blade 0 r 22: middle 2.0296 (+1.1177e-2), across 2 inside voxels from 2.0296 (+1.1177e-2) to 2.0296 (+1.1177e-2)
+radial_impeller h 1 on impeller blade 0 r 26: middle 2.0108 (+4.2748e-2), across 2 inside voxels from 1.9693 (+2.1248e-2) to 2.0108 (+4.2748e-2)
+radial_impeller h 1 on impeller blade 0 r 30: middle 1.8087 (+6.3639e-2), across 2 inside voxels from 1.8087 (+6.3639e-2) to 1.8087 (+6.3639e-2)
+radial_impeller h 1 on impeller blade 0 r 34: middle 1.5260 (+1.0591e-1), across 2 inside voxels from 1.5260 (+1.0591e-1) to 1.5260 (+1.0591e-1)
+radial_impeller h 1 on impeller blade 3 r 14: middle 1.4895 (+2.3147e-1), across 1 inside voxels from 1.4895 (+2.3147e-1) to 1.4895 (+2.3147e-1)
+radial_impeller h 1 on impeller blade 3 r 18: middle 1.9557 (+6.5629e-2), across 2 inside voxels from 1.9557 (+6.5629e-2) to 1.9557 (+6.5629e-2)
+radial_impeller h 1 on impeller blade 3 r 22: middle 2.0311 (+1.1943e-2), across 2 inside voxels from 2.0311 (+1.1943e-2) to 2.0311 (+1.1943e-2)
+radial_impeller h 1 on impeller blade 3 r 26: middle 1.9872 (+3.0549e-2), across 2 inside voxels from 1.9872 (+3.0549e-2) to 1.9872 (+3.0549e-2)
+radial_impeller h 1 on impeller blade 3 r 30: middle 1.8274 (+7.4654e-2), across 2 inside voxels from 1.8274 (+7.4654e-2) to 1.8274 (+7.4654e-2)
+radial_impeller h 1 on impeller blade 3 r 34: middle 1.5230 (+1.0369e-1), across 2 inside voxels from 1.5230 (+1.0369e-1) to 1.5230 (+1.0369e-1)
+radial_impeller h 1 on: the thinnest wall 1.21 voxels; the middle off by 2.3147e-1 at most, across from +1.1177e-2 to +2.3147e-1 (the field 11.8 s, 107.3 s of CPU)
+radial_impeller h 1 off impeller blade 0 r 14: middle 1.4744 (+2.1898e-1), across 1 inside voxels from 1.4744 (+2.1898e-1) to 1.4744 (+2.1898e-1)
+radial_impeller h 1 off impeller blade 0 r 18: middle 1.9666 (+7.1586e-2), across 2 inside voxels from 1.9666 (+7.1586e-2) to 1.9684 (+7.2591e-2)
+radial_impeller h 1 off impeller blade 0 r 22: middle 2.0290 (+1.0892e-2), across 2 inside voxels from 2.0290 (+1.0892e-2) to 2.0290 (+1.0892e-2)
+radial_impeller h 1 off impeller blade 0 r 26: middle 1.9897 (+3.1856e-2), across 2 inside voxels from 1.9897 (+3.1856e-2) to 1.9897 (+3.1856e-2)
+radial_impeller h 1 off impeller blade 0 r 30: middle 1.8061 (+6.2130e-2), across 2 inside voxels from 1.8061 (+6.2130e-2) to 1.8061 (+6.2130e-2)
+radial_impeller h 1 off impeller blade 0 r 34: middle 1.5224 (+1.0329e-1), across 2 inside voxels from 1.5224 (+1.0329e-1) to 1.5224 (+1.0329e-1)
+radial_impeller h 1 off impeller blade 3 r 14: middle 1.5224 (+2.5864e-1), across 1 inside voxels from 1.5224 (+2.5864e-1) to 1.5224 (+2.5864e-1)
+radial_impeller h 1 off impeller blade 3 r 18: middle 1.9537 (+6.4542e-2), across 2 inside voxels from 1.9537 (+6.4542e-2) to 1.9537 (+6.4542e-2)
+radial_impeller h 1 off impeller blade 3 r 22: middle 2.0314 (+1.2081e-2), across 2 inside voxels from 2.0313 (+1.2019e-2) to 2.0314 (+1.2081e-2)
+radial_impeller h 1 off impeller blade 3 r 26: middle 1.9946 (+3.4382e-2), across 2 inside voxels from 1.9946 (+3.4382e-2) to 1.9946 (+3.4382e-2)
+radial_impeller h 1 off impeller blade 3 r 30: middle 1.8297 (+7.5992e-2), across 2 inside voxels from 1.7783 (+4.5779e-2) to 1.8297 (+7.5992e-2)
+radial_impeller h 1 off impeller blade 3 r 34: middle 1.5268 (+1.0645e-1), across 2 inside voxels from 1.5268 (+1.0645e-1) to 1.5268 (+1.0645e-1)
+radial_impeller h 1 off: the thinnest wall 1.21 voxels; the middle off by 2.5864e-1 at most, across from +1.0892e-2 to +2.5864e-1 (the field 11.9 s, 111.0 s of CPU)
+       81.04 real       275.29 user         0.31 sys
+            28721152  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                6293  page reclaims
+                1947  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -356,8 +298,66 @@ radial_impeller h 0.5 off: the thinnest wall 2.42 voxels; the middle off by 1.97
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-              167271  involuntary context switches
-      10242806631473  instructions retired
-       3403722705680  cycles elapsed
-            62620152  peak memory footprint
-timed: load at the start 2.27 3.24 3.85, at the end 11.85 5.80 4.71
+               50118  involuntary context switches
+       3500765701540  instructions retired
+       1026800190100  cycles elapsed
+            26509768  peak memory footprint
+timed: load at the start 2.17 2.38 2.18, at the end 6.05 3.20 2.48
+radial_impeller design impeller blade 0 r 14: closed form 1.209564, zero set 1.209564 (0.604782 below, 0.604782 above the middle)
+radial_impeller design impeller blade 0 r 18: closed form 1.835221, zero set 1.835221 (0.917611 below, 0.917611 above the middle)
+radial_impeller design impeller blade 0 r 22: closed form 2.007132, zero set 2.007132 (1.003566 below, 1.003566 above the middle)
+radial_impeller design impeller blade 0 r 26: closed form 1.928321, zero set 1.928321 (0.964160 below, 0.964160 above the middle)
+radial_impeller design impeller blade 0 r 30: closed form 1.700469, zero set 1.700469 (0.850234 below, 0.850234 above the middle)
+radial_impeller design impeller blade 0 r 34: closed form 1.379877, zero set 1.379877 (0.689939 below, 0.689939 above the middle)
+radial_impeller design impeller blade 3 r 14: closed form 1.209564, zero set 1.209564 (0.604782 below, 0.604782 above the middle)
+radial_impeller design impeller blade 3 r 18: closed form 1.835221, zero set 1.835221 (0.917611 below, 0.917611 above the middle)
+radial_impeller design impeller blade 3 r 22: closed form 2.007132, zero set 2.007132 (1.003566 below, 1.003566 above the middle)
+radial_impeller design impeller blade 3 r 26: closed form 1.928321, zero set 1.928321 (0.964160 below, 0.964160 above the middle)
+radial_impeller design impeller blade 3 r 30: closed form 1.700469, zero set 1.700469 (0.850234 below, 0.850234 above the middle)
+radial_impeller design impeller blade 3 r 34: closed form 1.379877, zero set 1.379877 (0.689939 below, 0.689939 above the middle)
+radial_impeller design: the closed form and the zero set apart by 4.891615e-10 of it at most (56.8 s)
+radial_impeller h 0.5 on impeller blade 0 r 14: middle 1.3953 (+1.5355e-1), across 3 inside voxels from 1.3953 (+1.5355e-1) to 1.4564 (+2.0408e-1)
+radial_impeller h 0.5 on impeller blade 0 r 18: middle 1.9148 (+4.3350e-2), across 4 inside voxels from 1.9148 (+4.3350e-2) to 1.9320 (+5.2742e-2)
+radial_impeller h 0.5 on impeller blade 0 r 22: middle 2.0134 (+3.1008e-3), across 4 inside voxels from 2.0129 (+2.8926e-3) to 2.0134 (+3.1008e-3)
+radial_impeller h 0.5 on impeller blade 0 r 26: middle 1.9843 (+2.9053e-2), across 4 inside voxels from 1.9740 (+2.3675e-2) to 1.9843 (+2.9053e-2)
+radial_impeller h 0.5 on impeller blade 0 r 30: middle 1.7784 (+4.5807e-2), across 3 inside voxels from 1.7784 (+4.5807e-2) to 1.7784 (+4.5807e-2)
+radial_impeller h 0.5 on impeller blade 0 r 34: middle 1.4672 (+6.3289e-2), across 3 inside voxels from 1.4657 (+6.2206e-2) to 1.4672 (+6.3289e-2)
+radial_impeller h 0.5 on impeller blade 3 r 14: middle 1.4508 (+1.9942e-1), across 3 inside voxels from 1.4508 (+1.9942e-1) to 1.4508 (+1.9942e-1)
+radial_impeller h 0.5 on impeller blade 3 r 18: middle 1.9229 (+4.7765e-2), across 3 inside voxels from 1.9229 (+4.7765e-2) to 1.9229 (+4.7765e-2)
+radial_impeller h 0.5 on impeller blade 3 r 22: middle 2.0131 (+2.9971e-3), across 5 inside voxels from 2.0131 (+2.9971e-3) to 2.0131 (+2.9971e-3)
+radial_impeller h 0.5 on impeller blade 3 r 26: middle 1.9772 (+2.5331e-2), across 6 inside voxels from 1.9587 (+1.5776e-2) to 1.9772 (+2.5331e-2)
+radial_impeller h 0.5 on impeller blade 3 r 30: middle 1.7834 (+4.8743e-2), across 5 inside voxels from 1.7551 (+3.2154e-2) to 1.7834 (+4.8743e-2)
+radial_impeller h 0.5 on impeller blade 3 r 34: middle 1.4729 (+6.7432e-2), across 2 inside voxels from 1.4681 (+6.3907e-2) to 1.4729 (+6.7432e-2)
+radial_impeller h 0.5 on: the thinnest wall 2.42 voxels; the middle off by 1.9942e-1 at most, across from +2.8926e-3 to +2.0408e-1 (the field 46.1 s, 437.3 s of CPU)
+radial_impeller h 0.5 off impeller blade 0 r 14: middle 1.3971 (+1.5507e-1), across 3 inside voxels from 1.3971 (+1.5507e-1) to 1.4576 (+2.0504e-1)
+radial_impeller h 0.5 off impeller blade 0 r 18: middle 1.9168 (+4.4475e-2), across 4 inside voxels from 1.9168 (+4.4475e-2) to 1.9316 (+5.2502e-2)
+radial_impeller h 0.5 off impeller blade 0 r 22: middle 2.0131 (+2.9686e-3), across 4 inside voxels from 2.0131 (+2.9686e-3) to 2.0134 (+3.1399e-3)
+radial_impeller h 0.5 off impeller blade 0 r 26: middle 1.9839 (+2.8842e-2), across 4 inside voxels from 1.9735 (+2.3419e-2) to 1.9839 (+2.8842e-2)
+radial_impeller h 0.5 off impeller blade 0 r 30: middle 1.7771 (+4.5065e-2), across 3 inside voxels from 1.7771 (+4.5065e-2) to 1.7771 (+4.5065e-2)
+radial_impeller h 0.5 off impeller blade 0 r 34: middle 1.4654 (+6.1980e-2), across 4 inside voxels from 1.4336 (+3.8935e-2) to 1.4654 (+6.1980e-2)
+radial_impeller h 0.5 off impeller blade 3 r 14: middle 1.4476 (+1.9683e-1), across 2 inside voxels from 1.4476 (+1.9683e-1) to 1.4476 (+1.9683e-1)
+radial_impeller h 0.5 off impeller blade 3 r 18: middle 1.9319 (+5.2653e-2), across 3 inside voxels from 1.9319 (+5.2653e-2) to 1.9319 (+5.2653e-2)
+radial_impeller h 0.5 off impeller blade 3 r 22: middle 2.0130 (+2.9317e-3), across 5 inside voxels from 2.0130 (+2.9317e-3) to 2.0130 (+2.9317e-3)
+radial_impeller h 0.5 off impeller blade 3 r 26: middle 1.9777 (+2.5614e-2), across 6 inside voxels from 1.9596 (+1.6208e-2) to 1.9777 (+2.5614e-2)
+radial_impeller h 0.5 off impeller blade 3 r 30: middle 1.7786 (+4.5935e-2), across 4 inside voxels from 1.7569 (+3.3174e-2) to 1.7786 (+4.5935e-2)
+radial_impeller h 0.5 off impeller blade 3 r 34: middle 1.4700 (+6.5345e-2), across 3 inside voxels from 1.4700 (+6.5345e-2) to 1.4749 (+6.8883e-2)
+radial_impeller h 0.5 off: the thinnest wall 2.42 voxels; the middle off by 1.9683e-1 at most, across from +2.9317e-3 to +2.0504e-1 (the field 47.7 s, 458.3 s of CPU)
+      150.58 real       951.46 user         0.88 sys
+            95813632  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                8157  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+              182799  involuntary context switches
+      10269873783859  instructions retired
+       3382811388597  cycles elapsed
+            68649464  peak memory footprint
+timed: load at the start 2.09 2.63 2.35, at the end 9.24 4.70 3.17

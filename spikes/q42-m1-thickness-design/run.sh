@@ -5,10 +5,11 @@
 #
 # M1's casing and impeller: the design's thickness by closed form and by the zero set, and
 # the thickness field against it by the voxel, each voxel a run of its own so that its CPU
-# is its own. Its base is ef3e5f9; the dev profile, the tests' own.
+# is its own. Its base is 429be47, the field Q43b's D′ made (ADR-0025); the first run's,
+# ef3e5f9, the field before it. The dev profile, the tests' own.
 set -eu
 
-base=ef3e5f9
+base=429be47
 echo "## run.sh $(git rev-parse --short "$base") $(date +%Y-%m-%d)"
 
 copy=$(mktemp -d)
