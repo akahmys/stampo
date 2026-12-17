@@ -1,0 +1,121 @@
+## run.sh f702bc2 2026-12-17
+28:const ACROSS: usize = 57;
+31:const ALONG: usize = 65;
+38:const STEP: f64 = PI / 128.0;
+44:pub(crate) const ACROSS: usize = 33;
+## as is
+volute reference: bodies 1, volume 40209.391093157, area 28970.952652268, centroid -3.515401890 -8.838733633 4.000000000, inertia [[58452231.76620715, 5677526.764362595, 4.538378561846912e-10], [5677526.764362595, 52433697.21578207, -1.4551915228366852e-9], [4.538378561846912e-10, -1.4551915228366852e-9, 107653020.88793027]] (43.6 s)
+volute chord 0.05: 142494 points, largest |phi| 9.668798e-6, least |grad phi| 0.451024, d 9.699828e-6 (1.2 s)
+volute chord 0.025: 269232 points, largest |phi| 9.668798e-6, least |grad phi| 0.451023, d 9.699828e-6 (2.1 s)
+volute extent [-59.880761560708244, -63.30019705963259, -8.0] to [62.76973007548013, 56.46152494711876, 16.0], size 122.650492, farthest point 66.121101
+volute reference bounds by d 9.699828e-6: volume 6.988747e-6, centroid 7.113789e-6 of the size, inertia 8.911163e-5; the area not bounded by d
+volute h 2.45 on: 1/50.1 of the size; errors volume 2.019322e-2, centroid 2.101191e-3, inertia 1.774554e-2, area 1.648471e-1; estimates over errors 31.412 6.032 33.236 (0.0 s, area 0.0 s)
+volute h 2.45 off: 1/50.1 of the size; errors volume 1.899366e-2, centroid 2.451224e-3, inertia 1.694313e-2, area 1.608568e-1; estimates over errors 34.483 6.350 35.923 (0.0 s, area 0.0 s)
+volute h 2 on: 1/61.3 of the size; errors volume 1.907619e-2, centroid 1.780343e-3, inertia 1.577561e-2, area 5.703708e-2; estimates over errors 14.688 15.469 17.136 (0.0 s, area 0.1 s)
+volute h 2 off: 1/61.3 of the size; errors volume 1.885511e-2, centroid 1.934895e-3, inertia 1.572076e-2, area 5.411610e-2; estimates over errors 14.841 14.009 17.259 (0.0 s, area 0.1 s)
+volute h 1.25 on: 1/98.1 of the size; errors volume 6.704035e-3, centroid 1.086242e-3, inertia 6.276522e-3, area 1.138271e-3; estimates over errors 13.316 3.857 11.939 (0.0 s, area 0.1 s)
+volute h 1.25 off: 1/98.1 of the size; errors volume 5.807010e-3, centroid 1.018005e-3, inertia 5.514872e-3, area 1.289370e-3; estimates over errors 16.019 5.238 14.336 (0.0 s, area 0.1 s)
+volute h 1 on: 1/122.7 of the size; errors volume 1.843709e-3, centroid 7.318222e-4, inertia 2.583117e-3, area 2.686633e-3; estimates over errors 51.407 7.881 28.291 (0.0 s, area 0.2 s)
+volute h 1 off: 1/122.7 of the size; errors volume 2.550170e-3, centroid 7.178700e-4, inertia 3.015401e-3, area 7.747057e-4; estimates over errors 35.532 8.678 23.386 (0.1 s, area 0.2 s)
+       48.36 real        53.90 user         0.23 sys
+           201654272  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               15193  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               12952  involuntary context switches
+       1126226440303  instructions retired
+        239617259880  cycles elapsed
+           192365168  peak memory footprint
+timed: load at the start 2.33 3.59 3.39, at the end 1.81 3.29 3.28
+## twice the points
+volute reference: bodies 1, volume 40209.391194454, area 28970.952709293, centroid -3.515401954 -8.838733640 4.000000000, inertia [[58452232.12744629, 5677526.781076717, -1.7917045624926686e-10], [5677526.781076717, 52433697.37985801, 2.4156179279088974e-9], [-1.7917045624926686e-10, 2.4156179279088974e-9, 107653021.40546635]] (47.1 s)
+volute chord 0.05: 143046 points, largest |phi| 7.741752e-6, least |grad phi| 0.451024, d 7.767432e-6 (1.2 s)
+volute chord 0.025: 269784 points, largest |phi| 7.741752e-6, least |grad phi| 0.451023, d 7.767432e-6 (2.2 s)
+volute extent [-59.88081009927728, -63.30060298581086, -8.0] to [62.76973007548013, 56.4594060257882, 16.0], size 122.650540, farthest point 66.121101
+volute reference bounds by d 7.767432e-6: volume 5.596451e-6, centroid 5.696573e-6 of the size, inertia 7.135859e-5; the area not bounded by d
+       50.78 real        50.38 user         0.08 sys
+           178159616  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               13587  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                3642  involuntary context switches
+       1080156229518  instructions retired
+        225598522225  cycles elapsed
+           169034328  peak memory footprint
+timed: load at the start 1.81 3.29 3.28, at the end 1.56 2.96 3.16
+## as is
+radial_impeller reference: bodies 1, volume 20448.460309024, area 15494.669580159, centroid 0.000000000 -0.000000000 -0.091202698, inertia [[7390948.849038105, -2.360991402383661e-10, -2.7469582164485473e-11], [-2.360991402383661e-10, 7390948.849038105, 2.90896196020185e-11], [-2.7469582164485473e-11, 2.90896196020185e-11, 14471881.84241088]] (324.0 s)
+radial_impeller chord 0.05: 14491 points, largest |phi| 4.754730e-6, least |grad phi| 0.701572, d 4.865085e-6 (23.9 s)
+radial_impeller chord 0.025: 20862 points, largest |phi| 4.754730e-6, least |grad phi| 0.701572, d 4.865085e-6 (34.6 s)
+radial_impeller extent [-39.975082490479124, -39.99377013747995, -3.0] to [40.0, 39.99377013747994, 9.004000000000001], size 79.987540, farthest point 40.112342
+radial_impeller reference bounds by d 4.865085e-6: volume 3.686482e-6, centroid 3.206267e-6 of the size, inertia 4.108810e-5; the area not bounded by d
+radial_impeller h 1.6 on: 1/50.0 of the size; errors volume 1.015680e-2, centroid 3.484877e-4, inertia 1.332655e-2, area 1.695739e-2; estimates over errors 21.928 45.701 20.636 (1.5 s, area 4.8 s)
+radial_impeller h 1.6 off: 1/50.0 of the size; errors volume 9.359780e-3, centroid 3.670115e-4, inertia 1.430216e-2, area 2.072418e-2; estimates over errors 21.717 37.165 18.106 (1.5 s, area 5.1 s)
+radial_impeller h 1 on: 1/80.0 of the size; errors volume 2.614857e-3, centroid 2.642625e-4, inertia 3.025982e-3, area 1.042118e-2; estimates over errors 31.028 20.203 43.460 (2.0 s, area 11.4 s)
+radial_impeller h 1 off: 1/80.0 of the size; errors volume 2.392587e-3, centroid 2.493790e-4, inertia 3.525430e-3, area 9.757642e-3; estimates over errors 31.127 18.197 34.684 (2.1 s, area 12.0 s)
+radial_impeller h 0.8 on: 1/100.0 of the size; errors volume 2.707274e-3, centroid 8.203062e-5, inertia 4.063112e-3, area 9.243624e-3; estimates over errors 15.134 24.541 12.540 (2.6 s, area 17.9 s)
+radial_impeller h 0.8 off: 1/100.0 of the size; errors volume 2.449209e-3, centroid 1.345938e-4, inertia 4.127449e-3, area 7.499767e-3; estimates over errors 16.393 15.427 12.946 (2.7 s, area 18.0 s)
+radial_impeller h 0.5 on: 1/160.0 of the size; errors volume 5.100714e-4, centroid 5.478780e-5, inertia 7.364100e-4, area 3.311142e-3; estimates over errors 22.695 21.158 17.135 (4.9 s, area 45.7 s)
+radial_impeller h 0.5 off: 1/160.0 of the size; errors volume 4.904561e-4, centroid 5.258455e-5, inertia 8.632280e-4, area 3.002119e-3; estimates over errors 22.407 21.604 15.392 (5.0 s, area 48.1 s)
+      568.08 real      2106.77 user         2.58 sys
+            86425600  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                7747  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+              430074  involuntary context switches
+      24825099921563  instructions retired
+       7726921136801  cycles elapsed
+            43041200  peak memory footprint
+timed: load at the start 1.56 2.96 3.16, at the end 11.22 6.10 4.15
+## twice the points
+radial_impeller reference: bodies 1, volume 20448.460082372, area 15494.669215985, centroid 0.000000000 0.000000000 -0.091202795, inertia [[7390948.728400564, -2.6716406864579767e-10, -3.2883917810977437e-11], [-2.6716406864579767e-10, 7390948.728400568, 7.541700597357703e-11], [-3.2883917810977437e-11, 7.541700597357703e-11, 14471881.635660544]] (1248.7 s)
+radial_impeller chord 0.05: 24935 points, largest |phi| 3.109605e-7, least |grad phi| 0.706903, d 3.204161e-7 (39.6 s)
+radial_impeller chord 0.025: 31026 points, largest |phi| 3.109605e-7, least |grad phi| 0.706903, d 3.204161e-7 (49.4 s)
+radial_impeller extent [-39.975082490479124, -39.99377013747995, -3.0] to [40.0, 39.99377013747994, 9.004162330905308], size 79.987540, farthest point 40.112342
+radial_impeller reference bounds by d 3.204161e-7: volume 2.427929e-7, centroid 2.111651e-7 of the size, inertia 2.706048e-6; the area not bounded by d
+     1337.63 real      1335.36 user         1.58 sys
+            76447744  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                5598  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               90148  involuntary context switches
+      30490857640385  instructions retired
+       5901971497003  cycles elapsed
+            47514104  peak memory footprint
+timed: load at the start 2.13 3.97 3.64, at the end 1.68 1.46 1.84

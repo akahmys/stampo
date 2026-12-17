@@ -1,0 +1,31 @@
+[package]
+name = "q41-m1-parts-reference"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
+# Q41: M1's casing's mass properties and both parts' areas by arris over the B-rep
+# stampo-brep builds, the reference's error by d and by two settings of the fitted faces,
+# and the SDF's against it by the voxel (REPORT.md). Built in the dev profile, the tests'
+# own, so that its times are theirs. Nothing from outside the repository but what the
+# workspace already takes.
+[workspace]
+
+[dependencies]
+stampo = { path = "../../crates/stampo" }
+stampo-param = { path = "../../crates/stampo-param" }
+stampo-brep = { path = "../../crates/stampo-brep" }
+
+# The workspace's own profiles (docs/templates/spike.md item 4).
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev.package.stampo]
+opt-level = 1
+
+[profile.dev.package.stampo-param]
+opt-level = 1
+
+[profile.dev.package.stampo-brep]
+opt-level = 1

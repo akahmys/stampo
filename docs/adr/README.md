@@ -88,3 +88,4 @@ A record is `Proposed` until the human accepts it.
 | [0055](0055-a-sensitivity-is-a-dual-number-in-p-carried-beside-the-graph-s-numbers.md) | A sensitivity is a dual number in p carried beside the graph's numbers, one-sided at a tie |
 | [0056](0056-a-face-s-slope-is-read-from-hermite-normals-weighted-by-their-quads.md) | A face's slope is read from Hermite normals, each weighted by its quad's area |
 | [0057](0057-a-region-s-visibility-is-read-by-rays-from-facets-against-the-dc-mesh.md) | A region's visibility is read by rays from facets against the Dual Contouring mesh |
+| [0058](0058-m1-s-parts-are-measured-against-arris-s-b-rep-each-at-its-own-voxel.md) | M1's parts are measured against arris's B-rep, each at its own voxel |

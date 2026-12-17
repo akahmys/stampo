@@ -17,7 +17,8 @@ History is in git.
   1. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
      acceptance (§2). The slope (ADR-0056) and the visibility (ADR-0057) done; next, M5's
      acceptance in the owner's order (2026-12-17): the casing's mass properties and both parts' areas
-     against arris; the thickness field and closed voids against the design; the slope
+     against arris, spike Q41 run (`spikes/q41-m1-parts-reference`) and ADR-0058 proposed,
+     next its acceptance and the unit's plan; the thickness field and closed voids against the design; the slope
      and the visibility against a reference, its spike first; a retrospective, M5 closed.
   2. M6, lattices (Q15, §2).
   3. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
@@ -389,6 +390,7 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 
 | # | Question | Current proposal | Answered by |
 | :--- | :--- | :--- | :--- |
+| Q41 | Against a reference apart from the code, at which voxel do M1's casing's mass properties and both parts' areas hold ADR-0047's bounds, within a test's time? | the casing at h 1; the impeller's area at h 1 within 2.1 % (the owner, 2026-12-17) | `spikes/q41-m1-parts-reference` (run 2026-12-17), ADR-0058 proposed |
 | Q15 | What does a lattice of many struts cost to evaluate, and how are they binned? | struts binned by leaf-sized cells | a spike before M6 |
 | Q39 | Does stampo's `grid/` hand its level-set operations to brodo 2.0's `pentola`, which took them from it and changed them: Booleans splitting an upper node's tiles, Hermite data optional, a BVH's nearest search, a lattice's origin, a blend past the band refused rather than widened? What stays: the dual numbers (`Dual`, `Sens`), the sources grid, the joins the grid shares with the pointwise field (`grid/csg.rs`'s `round`, `bevel`, `blended`, bit for bit)? Which bits change? | the sources grid dropped (`evaluate_with_sources`, `Sourced`, ADR-0026), the faces named by the pointwise field alone (the owner, 2026-12-11); the duals kept in stampo | a spike once 2.0.0 is on crates.io (the owner, 2026-12-11) |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
