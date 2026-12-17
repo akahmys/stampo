@@ -29,9 +29,13 @@ it, and is judged on:
 The tests ignored for needing OpenCASCADE's DRAWEXE run too, each binary of
 `project.OPENCASCADE_TESTS` again with `--ignored` (ADR-0040): at the push stage when
 `DRAWEXE` is on the PATH, a line saying so when it is not; at the version stage
-(`--version`) always, with `OPENCASCADE_VERSION_TESTS` under `OPENCASCADE_CPU_LIMIT`, a
+(`--version`) always, with `OPENCASCADE_VERSION_TESTS` under `VERSION_CPU_LIMIT`, a
 missing `DRAWEXE` failing the step. Nothing else ran them, and four failed unseen for three
 weeks (the retrospective of 2026-11-21).
+
+The binaries of `project.VERSION_TESTS`, needing nothing the repository lacks but past
+`CPU_LIMIT`, are left unrun at the push stage, a line naming them, and run at the version
+stage under `VERSION_CPU_LIMIT` (ADR-0040).
 
 It prints the three runs of the most CPU and the load before and after the runs, so that a
 figure the gate gives can be traced (the retrospective of 2026-11-20), then the number of
@@ -47,15 +51,16 @@ import subprocess
 import sys
 from pathlib import Path
 
-from project import OPENCASCADE_TESTS, OPENCASCADE_VERSION_TESTS
+from project import OPENCASCADE_TESTS, OPENCASCADE_VERSION_TESTS, VERSION_TESTS
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 # Seconds of CPU a test binary may take (TESTING.md §4): the slowest took 47.7 to 56.2 s
 # (scroll, 2026-11-20), its runs varying by a third.
 CPU_LIMIT = 80.0
 MEMORY_LIMIT = 2.0
-# Seconds of CPU a binary of `OPENCASCADE_VERSION_TESTS` may take at the version stage.
-OPENCASCADE_CPU_LIMIT = 300.0
+# Seconds of CPU a binary of `OPENCASCADE_VERSION_TESTS` or `VERSION_TESTS` may take at the
+# version stage.
+VERSION_CPU_LIMIT = 300.0
 DRAWEXE = "DRAWEXE"
 PASSED = re.compile(r"test result: ok\. (\d+) passed")
 FAILED = re.compile(r"^test .* FAILED$|^error|panicked", re.MULTILINE)
@@ -137,11 +142,11 @@ def opencascade(built: list, version: bool, present: bool) -> tuple:
     """The binaries of `built` to run again with `--ignored`, each with its CPU limit, and
     what to say: at the push stage those of `OPENCASCADE_TESTS` if DRAWEXE is `present`,
     at the version stage those of `OPENCASCADE_VERSION_TESTS` too, under
-    `OPENCASCADE_CPU_LIMIT`. A failure where the version stage finds no DRAWEXE, or a binary
+    `VERSION_CPU_LIMIT`. A failure where the version stage finds no DRAWEXE, or a binary
     named that is not built, which must not pass unrun (ADR-0003)."""
     wanted = {key: CPU_LIMIT for key in OPENCASCADE_TESTS}
     if version:
-        wanted.update({key: OPENCASCADE_CPU_LIMIT for key in OPENCASCADE_VERSION_TESTS})
+        wanted.update({key: VERSION_CPU_LIMIT for key in OPENCASCADE_VERSION_TESTS})
     found = {b[3]: b for b in built}
     missing = sorted(set(wanted) - set(found))
     if missing:
@@ -154,6 +159,23 @@ def opencascade(built: list, version: bool, present: bool) -> tuple:
                    "needing it were not run"
     return [(found[key], limit) for key, limit in sorted(wanted.items())], \
         f"{len(wanted)} binaries' tests needing {DRAWEXE} run with --ignored"
+
+
+def version_only(built: list, version: bool) -> tuple:
+    """The limit each binary of `built` runs under, those of `VERSION_TESTS` under
+    `VERSION_CPU_LIMIT` at the version stage and left out at the push stage, and what to
+    say. A failure for a binary named that is not built, which must not pass unrun
+    (ADR-0003)."""
+    keys = {b[3] for b in built}
+    missing = sorted(set(VERSION_TESTS) - keys)
+    if missing:
+        return [], f"FAIL: named in project.py but not built: {missing}"
+    named = [b[0] for b in built if b[3] in VERSION_TESTS]
+    if version:
+        return [(b, VERSION_CPU_LIMIT if b[3] in VERSION_TESTS else CPU_LIMIT) for b in built], \
+            f"{len(named)} binaries of the version stage alone run: {', '.join(named)}"
+    return [(b, CPU_LIMIT) for b in built if b[3] not in VERSION_TESTS], \
+        f"{len(named)} binaries of the version stage alone not run: {', '.join(named)}"
 
 
 LIST = "test-list.txt"
@@ -227,15 +249,19 @@ def main() -> int:
         print("  run 'python3 scripts/audit/tests.py --update'; a test removed needs an ADR (T2)")
         return 1
     print(f"  {sum(len(l) for l in lists.values())} tests listed, as in each {LIST}")
+    once, said_once = version_only(built, version)
+    print(f"  {said_once}")
     again, said = opencascade(built, version, shutil.which(DRAWEXE) is not None)
     print(f"  {said}")
-    if said.startswith("FAIL"):
+    if said_once.startswith("FAIL") or said.startswith("FAIL"):
         return 2
     start = os.getloadavg()
     runs = []
-    for label, executable, package, _ in built:
+    for (label, executable, package, _), limit in once:
         env = {**os.environ, "CARGO_MANIFEST_DIR": package}
-        runs.append(measured(label, [executable, "--quiet"], package, env))
+        run = measured(label, [executable, "--quiet"], package, env)
+        run.limit = limit
+        runs.append(run)
     for (label, executable, package, _), limit in again:
         env = {**os.environ, "CARGO_MANIFEST_DIR": package}
         run = measured(f"{label} --ignored", [executable, "--quiet", "--ignored"], package, env)

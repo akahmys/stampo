@@ -85,6 +85,15 @@ a change to `UNTRUSTED_INPUT` was measured on one check of the two it moves (202
   35.7 s, together 71.0 s, 76.7 s in a gate (2026-12-06) and 81.7 s in another
   (2026-12-08), failing it; a shell's wall is `operand_kinds_shell`, 30.5 s, the other
   laws left in `operand_kinds`, 39.2 s, together 69.4 s and 73.0 s in a gate.
+- A test binary needing nothing the repository lacks but past the push stage's 80 s is
+  named in `project.py`'s `VERSION_TESTS`: `tests.py` leaves it unrun at the push stage,
+  a line naming it, and runs it at the version stage, and so at each retrospective's
+  `tests.py --version`, under 300 s of CPU, as M2's acceptance. M1's impeller's area at a
+  millimetre against arris (ADR-0058), `acceptance_m5_impeller`, took 217.95 s of CPU
+  (`timed.py`, load 1.69 1.70 1.76 at the start, 2026-12-17), its Hermite data at a
+  millimetre evaluated twice, on the lattice and off it; T1 lets a test be ignored only
+  as needing what the repository lacks, and the rest were to measure it in the spike
+  alone or not at all (the owner, 2026-12-17).
 
 **Times** (TESTING.md T13): a time quoted is taken by `timed.py`, on a machine whose load
 averages over 1 and 5 minutes are under 2.5 and 4.0 at the start, quoted with the loads at

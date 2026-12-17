@@ -9,16 +9,17 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: `area_between`'s range held open at its end (M5, ADR-0056):
-  `tests/slope.rs`'s `the_range_is_open_at_its_end`, facets at 0, π/2 and π from the
-  direction exactly, the end taken in and the start left out each failing it.
+- **Done**: M5's acceptance against arris (ADR-0058): `tests/acceptance_m5.rs`, M1's
+  casing's mass properties and area at a millimetre within ADR-0047's bounds, on the
+  lattice and off it; `tests/acceptance_m5_impeller.rs`, the impeller's area within 2.1 %,
+  run at the version stage alone, `tests.py` leaving `project.py`'s `VERSION_TESTS` unrun
+  at the push stage (ADR-0040).
 - **Next**, in the owner's order (2026-11-30; item 3's place, 2026-12-04), each unit's
   plan approved first (PLANNING.md §7):
   1. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
      acceptance (§2). The slope (ADR-0056) and the visibility (ADR-0057) done; next, M5's
      acceptance in the owner's order (2026-12-17): the casing's mass properties and both parts' areas
-     against arris, spike Q41 run and ADR-0058 accepted (the owner, 2026-12-17), next its
-     unit's plan; the thickness field and closed voids against the design; the slope
+     against arris done (ADR-0058); next, the thickness field and closed voids against the design; the slope
      and the visibility against a reference, its spike first; a retrospective, M5 closed.
   2. M6, lattices (Q15, §2).
   3. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
@@ -126,7 +127,7 @@ History is in git.
     hollowed sphere's Hermite data 32.6 s of its 42.0 s, its thickness field 25.8 s
     (2026-12-05).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 1 (at most 5)
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 

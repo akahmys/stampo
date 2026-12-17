@@ -108,6 +108,7 @@ is set; the stages are in AUDITING.md §1 (ADR-0039 D3).
 | no test binary over 80 s of CPU, user and system, in the dev profile (`Cargo.toml`) | `scripts/audit/tests.py`, whose docstring says why CPU time (ADR-0039, ADR-0004) |
 | no test process holding over 2 GB, a GB being 10⁹ bytes | `tests.py` (ADR-0004) |
 | the tests ignored for needing DRAWEXE pass: at the push stage where it is on the PATH, at the version stage always, M2's acceptance at the version stage alone, under 300 s of CPU | `tests.py`, the binaries named in `scripts/audit/project.py` (ADR-0040) |
+| the binaries `project.py` names for the version stage alone, needing nothing the repository lacks but past 80 s of CPU, pass at the version stage under 300 s; the push stage names them unrun | `tests.py`, `VERSION_TESTS` in `scripts/audit/project.py` (ADR-0040) |
 
 ## 5. Versions
 

@@ -95,6 +95,16 @@ OPENCASCADE_VERSION_TESTS = [
     ("stampo-brep", "acceptance_m2_parts"),
 ]
 
+# Test binaries needing nothing the repository lacks, too long for the push stage's CPU
+# limit, as (package, target): `tests.py` leaves them unrun at the push stage, saying so,
+# and runs them at the version stage under the version's limit (ADR-0040). Each is named
+# with the measurement that put it here.
+VERSION_TESTS = [
+    # M1's impeller's area at a millimetre, 217.95 s of CPU (`timed.py`, load 1.69 1.70
+    # 1.76 at the start, 2026-12-17; ADR-0058).
+    ("stampo", "acceptance_m5_impeller"),
+]
+
 # The versions the audit's tools run, checked by `tools.py` (ADR-0003): cargo-fuzz at the
 # version stage alone. stampo has no CI to install them; the owner installs these.
 TOOL_VERSIONS = {

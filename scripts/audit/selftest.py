@@ -809,8 +809,8 @@ def tests_cases() -> list:
     if said != "the most CPU: d 5.0 s, b 3.0 s, c 2.0 s; load at the start 1.00 2.00 3.00, at the end 4.00 5.00 6.25":
         failures.append(f"tests: the summary said {said!r}")
     # A run's own CPU limit, just under and just past.
-    for cpu, expected in [(tests.OPENCASCADE_CPU_LIMIT, 0), (tests.OPENCASCADE_CPU_LIMIT + 0.1, 1)]:
-        found, _ = tests.judged([tests.Run("g", 0, cpu, 10**8, ok, tests.OPENCASCADE_CPU_LIMIT)])
+    for cpu, expected in [(tests.VERSION_CPU_LIMIT, 0), (tests.VERSION_CPU_LIMIT + 0.1, 1)]:
+        found, _ = tests.judged([tests.Run("g", 0, cpu, 10**8, ok, tests.VERSION_CPU_LIMIT)])
         if len(found) != expected:
             failures.append(f"tests: {cpu} s against its own limit gave {len(found)} failures")
     # The binaries needing DRAWEXE: which run again, under which limit, and what is said.
@@ -825,12 +825,26 @@ def tests_cases() -> list:
             failures.append(f"tests: DRAWEXE runs at version {version}, present {present}: "
                             f"{labels}, {said!r}")
         limits = {b[3][1]: limit for b, limit in again}
-        if version and present and any(limits.get(t) != tests.OPENCASCADE_CPU_LIMIT
+        if version and present and any(limits.get(t) != tests.VERSION_CPU_LIMIT
                                        for t in ["acceptance", "acceptance_m2_parts"]):
             failures.append(f"tests: acceptance's limit at the version stage {limits}")
     again, said = tests.opencascade(built[1:], True, True)
     if again or not said.startswith("FAIL"):
         failures.append(f"tests: a binary named but not built gave {said!r}")
+    # The binaries of the version stage alone: left out at the push stage, run under the
+    # version's limit at the version stage, and a failure where one named is not built.
+    slow = tests.VERSION_TESTS[0]
+    built = [("a (test)", "a", "d", ("stampo", "a")), (f"{slow[1]} (test)", slow[1], "d", slow)]
+    for version, labels, limit in [(False, ["a (test)"], None),
+                                   (True, ["a (test)", f"{slow[1]} (test)"], tests.VERSION_CPU_LIMIT)]:
+        once, said = tests.version_only(built, version)
+        limits = {b[3]: lim for b, lim in once}
+        if [b[0] for b, _ in once] != labels or said.startswith("FAIL") or \
+                limits.get(("stampo", "a")) != tests.CPU_LIMIT or limits.get(slow) != limit:
+            failures.append(f"tests: version stage alone at {version}: {once}, {said!r}")
+    once, said = tests.version_only(built[:1], False)
+    if once or not said.startswith("FAIL"):
+        failures.append(f"tests: a binary of the version stage alone not built gave {said!r}")
     # The test lists (T2): alike, a test not listed, and a test listed and not found.
     p = Path("crates/x")
     for actual, recorded, expected in [

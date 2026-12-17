@@ -43,18 +43,20 @@ half of it, rather than at h 0.5 in a binary of its own or not at all.
 3. **The impeller is measured at h 1**: its volume, centroid and inertia within ADR-0047's
    bounds, as `tests/mass.rs` asserts; its area within 2.1 %, twice its worst error measured
    there, a part whose walls are thinner than two voxels taking a wider bound on its area
-   than ADR-0047's 1 %.
+   than ADR-0047's 1 %. Its area's test is a binary of its own run at the version stage
+   alone (ADR-0040): 217.95 s of CPU, its two placements' Hermite data at a millimetre past
+   a test's 80 s, which the spike, timing wall clock, had not measured.
 4. **The size** a centroid's error is set against is the part's largest extent by its
    tessellation, 122.650492 for the casing and 79.987540 for the impeller.
 
 ## Consequences
 
 - M5's acceptance's first unit asserts these, the casing's mass properties and both parts'
-  areas, on the lattice and off it, each test's CPU measured by `tests.py` before its plan.
+  areas, on the lattice and off it: the casing's in `tests/acceptance_m5.rs`, 3.61 s of
+  CPU, the impeller's area in `tests/acceptance_m5_impeller.rs`, at the version stage.
 - A thin-walled part's area error past 1 % is stated by this ADR for M1's impeller alone;
   no bound by the ratio of wall to voxel is measured.
-- Not measured: the CPU of one voxel's run apart from the rest (the spike's times are wall
-  clock); arris's quadrature against an independent integral; d between the tessellation's
+- Not measured: arris's quadrature against an independent integral; d between the tessellation's
   points; voxels between those listed.
 
 ## Done so far
