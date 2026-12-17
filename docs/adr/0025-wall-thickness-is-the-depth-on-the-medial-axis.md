@@ -1,7 +1,7 @@
 # ADR-0025: Wall thickness is the depth on the medial axis
 
 - **Status**: Amended
-- **Date**: 2026-10-24, amended 2026-11-30, rewritten 2026-12-17
+- **Date**: 2026-10-24, amended 2026-11-30, rewritten 2026-12-17, amended 2026-12-18
 
 ## Context
 
@@ -115,6 +115,18 @@ Rüegsegger, 1997):
   the dev profile (2026-12-17).
   `thin_walls` was left as it was: it reports the 26 neighbours' deepest voxels by their
   depth.
+- Q42, run again on D′'s field at 429be47 by its program and rule unchanged, answered at
+  which voxel the field met M1's design within 10 %, at a wall's middle and at every
+  inside voxel across, in both placements, within 80 s of CPU. No voxel read short. The
+  casing met it at h 0.5, within 6.9554e-2, its fields 10.4 s and 10.5 s of CPU; at h 1 it
+  read 1.3907e-1 over, at h 0.25 its fields took past 80 s together. The impeller met it
+  at no voxel measured: at h 0.5 radius 18 to 34 lay within 10 %, radius 14, its blade
+  1.209564 thick and under two and a half voxels across, read 2.0504e-1 over, why not
+  measured; its fields there took 437.3 s and 458.3 s of CPU.
+  The owner decided (2026-12-18), as Q43b's rule had for its fixtures: a wall under 3
+  voxels across is not judged against the design, its reading reported alone. M5's
+  acceptance takes the casing's field at h 0.5 in both placements against its zero set;
+  the impeller's blades are not judged by it.
 
 ## Done so far
 
