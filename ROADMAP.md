@@ -9,10 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M5's acceptance of closed voids against the design (ADR-0048):
-  `tests/acceptance_m5.rs`'s `m1_s_parts_hold_no_closed_void_as_designed`, neither of M1's
-  parts holding one at a millimetre, on the lattice or off it, the air reaching outside
-  read as a void failing it.
+- **Done**: the wall thickness field's medial balls widened across the wall and corrected
+  across it, each covering within a voxel (ADR-0025 rewritten, Q43b's D′): `tests/thickness.rs`'s
+  `thickness_field_reads_a_tube_s_wall_along_the_lattice_s_axes`,
+  `thickness_field_reads_m1_casing_s_wall_across_its_flats` and
+  `thickness_field_reads_a_thin_disc_on_a_thick_hub_as_the_disc`, each voxel across within
+  10 % of the wall, each failing on the field before it.
 - **Next**, in the owner's order (2026-11-30; item 3's place, 2026-12-04), each unit's
   plan approved first (PLANNING.md §7):
   1. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
@@ -20,9 +22,8 @@ History is in git.
      acceptance in the owner's order (2026-12-17): the casing's mass properties and both parts' areas
      against arris done (ADR-0058), and closed voids against the design; next, the
      thickness field against the design: Q42 measured it, no voxel meeting its rule, and the
-     owner took the field's uncovered voxels for a defect, mended first (2026-12-17): Q43's
-     spike measured, no candidate meeting its rule, then Q43b's (the owner, 2026-12-17),
-     its rule taking D′; next, ADR-0025 rewritten, Q42 measured again, then the acceptance; the slope
+     owner took the field's uncovered voxels for a defect, mended first (2026-12-17): mended
+     by Q43b's D′ (ADR-0025); next, Q42 measured again, then the acceptance; the slope
      and the visibility against a reference, its spike first; a retrospective, M5 closed.
   2. M6, lattices (Q15, §2).
   3. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
@@ -130,7 +131,9 @@ History is in git.
     hollowed sphere's Hermite data 32.6 s of its 42.0 s, its thickness field 25.8 s
     (2026-12-05).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 3 (at most 5)
+  - ADR-0025's acceptance commit (`7bb6dee`) carried `=== AUDIT PASSED ===` from the
+    prototype's gate, the gate not run on its own tree; the next commit's gate passed.
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 
@@ -375,6 +378,9 @@ those take. The slope and the view are left to the process measurements (§1, th
 - [x] Spike: M1's casing's mass properties and both parts' areas against arris's B-rep, the
       reference's error by d and by twice its fitted points, the SDF's at four voxels each
       (answers Q41; `spikes/q41-m1-parts-reference`, ADR-0058)
+- [x] Spikes: the thickness field's cover of a wall's faces, its medial balls widened and
+      corrected across the wall (answers Q43 and Q43b; `spikes/q43-thickness-cover`,
+      `spikes/q43b-thickness-medial`, ADR-0025)
 - [ ] **Accepted when** M1's parts are measured by each, against references worked out
       apart from the code
 
@@ -397,9 +403,7 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 
 | # | Question | Current proposal | Answered by |
 | :--- | :--- | :--- | :--- |
-| Q42 | At which voxel does `thickness_field` meet M1's design within 10 %, at a wall's middle and across it, within 80 s of CPU? | none measured (`spikes/q42-m1-thickness-design`): the casing's middle at h 0.25 alone; across a wall, at every voxel, inside voxels no medial ball covers read about 0, a defect by the owner's word (2026-12-17), mended by Q43 first | Q43's spike, then this one's run again, in ADR-0025 rewritten |
-| Q43 | How does `thickness_field` give an inside voxel near a wall's face the wall's thickness, where no discrete medial ball covers it, its ball half a voxel off the wall's middle at most, short of one face by twice that, without reading a thin wall as the thick part it meets? | none measured met its rule (`spikes/q43-thickness-cover`): a ball's cover widened by a voxel with its radius corrected across the medial surface (B+C) holds slabs at four angles and a junction, and fails a tube and the casing along the lattice's axes; Q43b next (the owner, 2026-12-17) | Q43b's spike |
-| Q43b | Why does B+C leave voxels at a face uncovered along the lattice's axes, and why does C's radius read M1's walls thicker; does a medial set taken otherwise than as the 26 neighbours' maxima cover them? | D′ by its rule (`spikes/q43b-thickness-medial`): B+C's medial set breaks where a wall runs along a lattice axis, and C reads long where the faces are not parallel (the casing's 15°); the set widened by every inside voxel with a neighbour whose nearest point lies across within 60° (n · n′ < −0.5), each corrected across it, holds every judged fixture and the casing | ADR-0025 rewritten |
+| Q42 | At which voxel does `thickness_field` meet M1's design within 10 %, at a wall's middle and across it, within 80 s of CPU? | none measured (`spikes/q42-m1-thickness-design`): the casing's middle at h 0.25 alone; across a wall, at every voxel, inside voxels no medial ball covers read about 0, a defect by the owner's word (2026-12-17), mended by Q43b's D′ (ADR-0025) | this one's run again |
 | Q15 | What does a lattice of many struts cost to evaluate, and how are they binned? | struts binned by leaf-sized cells | a spike before M6 |
 | Q39 | Does stampo's `grid/` hand its level-set operations to brodo 2.0's `pentola`, which took them from it and changed them: Booleans splitting an upper node's tiles, Hermite data optional, a BVH's nearest search, a lattice's origin, a blend past the band refused rather than widened? What stays: the dual numbers (`Dual`, `Sens`), the sources grid, the joins the grid shares with the pointwise field (`grid/csg.rs`'s `round`, `bevel`, `blended`, bit for bit)? Which bits change? | the sources grid dropped (`evaluate_with_sources`, `Sourced`, ADR-0026), the faces named by the pointwise field alone (the owner, 2026-12-11); the duals kept in stampo | a spike once 2.0.0 is on crates.io (the owner, 2026-12-11) |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |

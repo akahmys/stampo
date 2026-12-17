@@ -5,7 +5,9 @@
 //! the solid's Hermite-QEF surface `qef::dc_mesh`) is at least that of each of its 26
 //! neighbours. Using `d_QEF` instead of raw φ eliminates union-seam false positives and
 //! removes the `2 × band` thickness cap (inside tiles within `t/2 + 2h` of leaves are split
-//! on demand and evaluated against the QEF mesh).
+//! on demand and evaluated against the QEF mesh). The wall thickness field takes its medial
+//! balls more widely, every voxel with a neighbour across the wall among them, each
+//! corrected across it (`thickness`).
 
 use std::collections::BTreeMap;
 
@@ -14,10 +16,11 @@ use brodo::grid::Grid;
 use brodo::hermite::Hermite;
 use brodo::topology::Topology;
 
-use super::layers::{Edit, LEAF_EDGE, apply, set_tiles, steps_within, to_f32};
+use super::layers::{Edit, LEAF_EDGE, LEAF_VOXELS, apply, set_tiles, steps_within, to_f32};
 use super::mesh::{step, world};
 use super::nearest::Nearest;
 use super::offset::grown;
+use super::vector::{along, dot, sub};
 use super::{Lattice, OpError, qef};
 
 /// The centres, in world coordinates, of the voxels on the medial axis of walls of
@@ -43,9 +46,13 @@ pub(crate) fn thin_medial(
 /// surface `hermite` makes, and `0` outside (ADR-0025, ADR-0045).
 ///
 /// Every inside tile is split into leaves (counted against the lattice's most regions
-/// before allocation), Euclidean depth `d_QEF` is evaluated from the surface, discrete
-/// medial balls `(m, r = d_QEF(m))` are extracted, and every inside voxel `p` receives the
-/// diameter `2r` of the largest medial ball containing `p` (at least `2 · d_QEF(p)`).
+/// before allocation), and Euclidean depth `d_QEF` and the unit normal n = (p − q)/d to the
+/// nearest point q are evaluated at every inside voxel. A voxel is a medial ball's centre
+/// where its depth is at least its 26 neighbours', or where an inside neighbour's normal
+/// faces its own (n · n′ < [`ACROSS`]); its radius is corrected across the medial surface
+/// over those neighbours, r* = max(d, (d + d′ + (m′ − m) · n)/2), and its centre moved to
+/// m + (r* − d) n. Every inside voxel `p` receives the diameter `2r*` of the largest ball
+/// within a voxel of reaching it, |p − c| ≤ r* + h (at least `2 · d_QEF(p)`).
 ///
 /// # Errors
 ///
@@ -57,26 +64,103 @@ pub(crate) fn thickness(
     lattice: &Lattice,
 ) -> Result<Grid<f32>, OpError> {
     let transform = lattice.voxel_to_world();
-    let depths = full_depth_grid(original, hermite, lattice)?;
-    let balls = medial_balls(&depths, &transform)?;
-    let bins = bin_balls(depths.topology(), &balls, lattice.voxel_size())?;
-    stamp_thickness(&depths, &transform, &balls, &bins)
+    let h = lattice.voxel_size();
+    let (depths, normals) = full_depth_grid(original, hermite, lattice)?;
+    let balls = medial_balls(&Medial { depths: &depths, normals: &normals, transform, h })?;
+    let bins = bin_balls(depths.topology(), &balls, h)?;
+    stamp_thickness(&depths, &transform, &balls, &bins, h)
 }
+
+/// The bound on n · n′ under which two neighbours' nearest points lie on faces facing each
+/// other, within 60° of it (`spikes/q43b-thickness-medial`, ADR-0025).
+const ACROSS: f64 = -0.5;
 
 struct Ball {
     center: [f64; 3],
     voxel: [i32; 3],
     r: f64,
+    /// How far from its voxel it reaches a voxel: its radius, a voxel and its centre's move.
+    reach: f64,
+}
+
+/// Each inside voxel's unit normal, by its leaf and its place in the leaf; NaN where its
+/// nearest point was not found.
+struct Normals {
+    index: BTreeMap<[i32; 3], usize>,
+    leaves: Vec<std::sync::OnceLock<Box<[[f32; 3]; LEAF_VOXELS]>>>,
+}
+
+impl Normals {
+    fn new(t: &Topology) -> Result<Self, OpError> {
+        let mut index = BTreeMap::new();
+        for n in t.leaf_numbers() {
+            index.insert(t.leaf_origin(n)?, n.get() as usize);
+        }
+        let leaves = (0..t.leaf_count()).map(|_| std::sync::OnceLock::new()).collect();
+        Ok(Self { index, leaves })
+    }
+
+    /// Voxel `v`'s leaf origin and its place in the leaf, x fastest.
+    fn place(v: [i32; 3]) -> Result<([i32; 3], usize), OpError> {
+        let edge = i32::try_from(LEAF_EDGE).map_err(|_| OpError::MeshTooLarge)?;
+        let o = v.map(|c| c.div_euclid(edge) * edge);
+        let l = [0, 1, 2].map(|a| usize::try_from(v[a] - o[a]).unwrap_or(0));
+        let e = usize::try_from(edge).map_err(|_| OpError::MeshTooLarge)?;
+        Ok((o, l[0] + e * (l[1] + e * l[2])))
+    }
+
+    fn get(&self, v: [i32; 3]) -> Result<Option<[f64; 3]>, OpError> {
+        let (o, i) = Self::place(v)?;
+        let Some(block) = self.index.get(&o).and_then(|&n| self.leaves.get(n)?.get()) else {
+            return Ok(None);
+        };
+        let n = block[i];
+        Ok(if n[0].is_nan() { None } else { Some(n.map(f64::from)) })
+    }
 }
 
 /// Splits every inside tile of `original` into leaves (bounded by the lattice's most regions) and
-/// evaluates Euclidean depth `d_QEF` at every inside voxel.
+/// evaluates Euclidean depth `d_QEF` and the unit normal to its nearest point at every inside
+/// voxel.
 fn full_depth_grid(
     original: &Grid<f32>,
     hermite: &Hermite,
     lattice: &Lattice,
-) -> Result<Grid<f32>, OpError> {
+) -> Result<(Grid<f32>, Normals), OpError> {
     let h = lattice.voxel_size();
+    let mut depths = full_leaves(original, lattice)?;
+    let reach = leaf_diagonal(depths.topology(), h)?;
+    let nearest = Nearest::new(qef::dc_mesh(hermite, h)?, LEAF_EDGE as f64 * h);
+    let normals = Normals::new(depths.topology())?;
+    let transform = &lattice.voxel_to_world();
+    let orig_t = original.topology();
+    depths.par_update_leaves(|t, n, out| -> Result<(), OpError> {
+        let mut at = ValueAccessor::new(orig_t, original.field())?;
+        let mut block = Box::new([[f32::NAN; 3]; LEAF_VOXELS]);
+        for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
+            *value = 0.0;
+            if at.get(v) >= 0.0 {
+                continue;
+            }
+            let p = world(transform, v.map(f64::from));
+            let (d, foot) = nearest.nearest(p, reach);
+            *value = to_f32(d);
+            if let Some(q) = foot
+                && d > 0.0
+            {
+                block[Normals::place(v)?.1] = [0, 1, 2].map(|a| to_f32((p[a] - q[a]) / d));
+            }
+        }
+        // Each leaf is updated once, so its normals are set once.
+        let cell = normals.leaves.get(n.get() as usize).ok_or(OpError::MeshTooLarge)?;
+        cell.set(block).map_err(|_| OpError::MeshTooLarge)
+    })?;
+    Ok((depths, normals))
+}
+
+/// A grid of `original`'s leaves and of every inside tile split into leaves, counted against
+/// the lattice's most regions before allocation.
+fn full_leaves(original: &Grid<f32>, lattice: &Lattice) -> Result<Grid<f32>, OpError> {
     let orig_t = original.topology();
     let step_i32 = i32::try_from(LEAF_EDGE).map_err(|_| OpError::MeshTooLarge)?;
     let mut edits = Vec::new();
@@ -99,20 +183,6 @@ fn full_depth_grid(
     }
     let mut depths = Grid::new(0.0_f32);
     depths.edit(|e| apply(e, &edits))?;
-    let reach = leaf_diagonal(depths.topology(), h)?;
-    let nearest = Nearest::new(qef::dc_mesh(hermite, h)?, LEAF_EDGE as f64 * h);
-    let transform = &lattice.voxel_to_world();
-    depths.par_update_leaves(|t, n, out| -> Result<(), OpError> {
-        let mut at = ValueAccessor::new(orig_t, original.field())?;
-        for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
-            *value = if at.get(v) < 0.0 {
-                to_f32(nearest.distance(world(transform, v.map(f64::from)), reach))
-            } else {
-                0.0
-            };
-        }
-        Ok(())
-    })?;
     Ok(depths)
 }
 
@@ -150,27 +220,75 @@ fn leaf_diagonal(t: &Topology, h: f64) -> Result<f64, OpError> {
     Ok((d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt() + 2.0 * h)
 }
 
-/// Extracts all discrete medial-axis balls `(center, r = d_QEF)` sorted by descending `r`.
-fn medial_balls(depths: &Grid<f32>, transform: &[[f64; 4]; 3]) -> Result<Vec<Ball>, OpError> {
-    let t = depths.topology();
+/// The medial balls, sorted by descending radius: which voxels hold one is found in parallel
+/// across leaves, then their balls are collected in the grid's order.
+fn medial_balls(medial: &Medial<'_>) -> Result<Vec<Ball>, OpError> {
+    let mut held = medial.depths.clone();
+    held.par_update_leaves(|t, n, out| -> Result<(), OpError> {
+        for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
+            *value = if medial.ball_at(v)?.is_some() { 1.0 } else { 0.0 };
+        }
+        Ok(())
+    })?;
+    let t = held.topology();
     let mut balls = Vec::new();
     for n in t.leaf_numbers() {
         for v in t.leaf_voxels(n)? {
-            let d = f64::from(depths.value_at(v)?);
-            if d <= 0.0 {
-                continue;
-            }
-            let mut deepest = true;
-            for offset in NEIGHBOURS {
-                deepest &= f64::from(depths.value_at(step(v, offset)?)?) <= d;
-            }
-            if deepest {
-                balls.push(Ball { center: world(transform, v.map(f64::from)), voxel: v, r: d });
+            if held.value_at(v)? > 0.0
+                && let Some(ball) = medial.ball_at(v)?
+            {
+                balls.push(ball);
             }
         }
     }
     balls.sort_by(|a, b| b.r.total_cmp(&a.r).then_with(|| a.voxel.cmp(&b.voxel)));
     Ok(balls)
+}
+
+/// What a medial ball is found from: the depths, the normals, the grid's transform and its
+/// voxel size.
+struct Medial<'a> {
+    depths: &'a Grid<f32>,
+    normals: &'a Normals,
+    transform: [[f64; 4]; 3],
+    h: f64,
+}
+
+impl Medial<'_> {
+    /// Voxel `v`'s medial ball, if it holds one: inside and deepest among its 26 neighbours,
+    /// or with an inside neighbour whose normal faces its own (n · n′ < [`ACROSS`]); its
+    /// radius r* = max(d, (d + d′ + (m′ − m) · n)/2) over those neighbours, its centre
+    /// m + (r* − d) n.
+    fn ball_at(&self, v: [i32; 3]) -> Result<Option<Ball>, OpError> {
+        let d = f64::from(self.depths.value_at(v)?);
+        if d <= 0.0 {
+            return Ok(None);
+        }
+        let normal = self.normals.get(v)?;
+        let m = world(&self.transform, v.map(f64::from));
+        let (mut deepest, mut across, mut r) = (true, false, d);
+        for offset in NEIGHBOURS {
+            let u = step(v, offset)?;
+            let d2 = f64::from(self.depths.value_at(u)?);
+            deepest &= d2 <= d;
+            let Some(n) = normal else { continue };
+            let Some(n2) = (if d2 > 0.0 { self.normals.get(u)? } else { None }) else {
+                continue;
+            };
+            if dot(n, n2) >= ACROSS {
+                continue;
+            }
+            across = true;
+            let m2 = world(&self.transform, u.map(f64::from));
+            r = r.max(0.5 * (d + d2 + dot(sub(m2, m), n)));
+        }
+        if !(deepest || across) {
+            return Ok(None);
+        }
+        let moved = r - d;
+        let center = normal.map_or(m, |n| along(m, n, moved));
+        Ok(Some(Ball { center, voxel: v, r, reach: r + self.h + moved }))
+    }
 }
 
 /// Bins `balls` (already sorted by descending `r`) into every active leaf their bounding box
@@ -192,7 +310,7 @@ fn bin_balls(t: &Topology, balls: &[Ball], h: f64) -> Result<Vec<Vec<usize>>, Op
         return Ok(bins);
     }
     for (bi, ball) in balls.iter().enumerate() {
-        let r_vox = ceil_voxels(ball.r / h);
+        let r_vox = ceil_voxels(ball.reach / h);
         let lo = [0, 1, 2].map(|a| {
             (ball.voxel[a].saturating_sub(r_vox).div_euclid(step_i32) * step_i32).max(min_o[a])
         });
@@ -236,12 +354,14 @@ fn add_ball_to_bins(
     }
 }
 
-/// Stamps `max(2·d_QEF(p), max_{covering ball} 2·r)` in parallel across leaves with early exit.
+/// Stamps `max(2·d_QEF(p), 2r of the largest ball with |p − c| ≤ r + h)` in parallel across
+/// leaves with early exit.
 fn stamp_thickness(
     depths: &Grid<f32>,
     transform: &[[f64; 4]; 3],
     balls: &[Ball],
     bins: &[Vec<usize>],
+    h: f64,
 ) -> Result<Grid<f32>, OpError> {
     let mut grid = depths.clone();
     grid.par_update_leaves(|t, n, out| -> Result<(), OpError> {
@@ -261,7 +381,8 @@ fn stamp_thickness(
                 let dx = p[0] - b.center[0];
                 let dy = p[1] - b.center[1];
                 let dz = p[2] - b.center[2];
-                if dx * dx + dy * dy + dz * dz <= b.r * b.r {
+                let covers = b.r + h;
+                if dx * dx + dy * dy + dz * dz <= covers * covers {
                     best = 2.0 * b.r;
                     break;
                 }

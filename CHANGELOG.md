@@ -4,6 +4,14 @@ Each change that breaks a user of stampo, newest first, under the version that c
 or under Unreleased until a version does (TESTING.md V2). The versions and the milestones
 they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
+## Unreleased
+
+`stampo::thickness_field` gives other values (ADR-0025): a voxel at a wall's face, which
+no medial ball covered and which read about nothing, reads the wall's thickness, and a
+wall's middle reads its thickness rather than up to a voxel less. On the shapes measured,
+3 voxels across or more, it reads within 10 % of a wall's thickness, over rather than
+under.
+
 ## 0.9.0 (2026-12-12)
 
 The project is renamed stampo (ADR-0029), as it was named until 0.2.0: the crates

@@ -4,13 +4,48 @@
 
 use std::error::Error;
 
+use stampo::brodo::grid::Grid;
 use stampo::{EvalError, Settings, Unit, thickness_field, thin_walls};
-use stampo_param::{Cylinder, Extrusion, Graph, Node, NodeId, Requirement, Union};
+use stampo_param::{
+    Cylinder, Difference, Extrusion, Graph, Node, NodeId, Requirement, Transform, Union,
+};
 
 type BoxError = Box<dyn Error + Send + Sync>;
 
 const H: f64 = 0.5;
 const MIN_THICKNESS: f64 = 2.0;
+/// The move off the lattice, in voxels (the tests' own).
+const OFF: [f64; 3] = [0.0371, 0.0529, 0.0613];
+/// How far from a wall's thickness the field may read it, relative (Q43b's rule).
+const WITHIN: f64 = 0.1;
+
+/// The field's values at the inside voxels a wall's normal crosses between its faces, the
+/// wall's middle at `point` and its faces `half` either side along `normal`, the part moved
+/// by `moved`: each voxel the one whose centre lies nearest the point.
+fn across(
+    field: &Grid<f32>,
+    point: [f64; 3],
+    normal: [f64; 3],
+    half: f64,
+    h: f64,
+    moved: [f64; 3],
+) -> Result<Vec<f64>, BoxError> {
+    #[expect(clippy::cast_possible_truncation, reason = "a few dozen steps across a wall")]
+    let steps = (2.0 * half / (h / 8.0)).ceil() as i32;
+    let mut seen = std::collections::BTreeSet::new();
+    let mut out = Vec::new();
+    for i in 0..=steps {
+        let s = -half + 2.0 * half * f64::from(i) / f64::from(steps);
+        let x = [0, 1, 2].map(|a| ((point[a] + s * normal[a] + moved[a]) / h - 0.5).round());
+        #[expect(clippy::cast_possible_truncation, reason = "voxel indices of a small part")]
+        let v = x.map(|c| c as i32);
+        let value = f64::from(field.value_at(v)?);
+        if seen.insert(v) && value > 0.0 {
+            out.push(value);
+        }
+    }
+    Ok(out)
+}
 
 fn rectangle(
     graph: &mut Graph,
@@ -195,5 +230,112 @@ fn thickness_field_of_m1_impeller() -> Result<(), BoxError> {
     assert!(min_pos_t < 3.0, "expected thin blade voxels < 3 mm, got min {min_pos_t}");
     assert!(max_t > 6.0, "expected thick hub voxels > 6 mm, got max {max_t}");
     assert!(f64::from(field.grid.value_at([0, 0, -20])?).abs() < 1e-12, "outside not 0");
+    Ok(())
+}
+
+/// A tube 3 thick about z, radii 8 to 11, at h 0.5 off the lattice, is read 3 within 10 %
+/// at every inside voxel across its wall at every 30°: along the lattice's axes too, where
+/// the 26 neighbours' deepest voxels leave its middle (`spikes/q43b-thickness-medial`).
+/// Those alone, covering within a voxel and corrected across, read a voxel there 0.85
+/// under; a ball covering within its radius alone, as before, more than 0.5 under.
+#[test]
+fn thickness_field_reads_a_tube_s_wall_along_the_lattice_s_axes() -> Result<(), BoxError> {
+    let h = 0.5;
+    let moved = OFF.map(|o| o * h);
+    let mut graph = Graph::new(Unit::Millimetre);
+    let outer = graph.add(Node::Cylinder(Cylinder::new(11.0, -8.0, 8.0)))?;
+    let inner = graph.add(Node::Cylinder(Cylinder::new(8.0, -9.0, 9.0)))?;
+    let tube = graph.add(Node::Difference(Difference::new(outer, inner)))?;
+    let root = graph.add(Node::Transform(Transform::new(tube).moved(moved)))?;
+    let field = thickness_field(&graph, root, &Settings::new(h, Settings::DEFAULT_BAND)?)?;
+    for k in 0..12 {
+        let a = f64::from(k) * std::f64::consts::PI / 6.0;
+        let n = [a.cos(), a.sin(), 0.0];
+        let values = across(&field.grid, n.map(|x| 9.5 * x), n, 1.5, h, moved)?;
+        assert!(values.len() >= 6, "at {}°, {} inside voxels across", 30 * k, values.len());
+        for t in values {
+            assert!(
+                (t - 3.0).abs() <= WITHIN * 3.0,
+                "tube at {}°: a voxel across read {t}, want 3 within 10 %",
+                30 * k
+            );
+        }
+    }
+    Ok(())
+}
+
+/// M1's casing at h 0.5, its walls between two regular 24-gons 3·cos(π/24) thick across a
+/// flat (Q42's closed form, which its zero set meets within 8.2e-11), is read so within 10 %
+/// at every inside voxel across its wall at Q42's 20 points, flats 0, 2, 5 and 17 at 60°
+/// to 300° about its axis (`spikes/q43b-thickness-medial`, its run reading 6.8e-2 over at
+/// most). A ball covering within its radius alone leaves a voxel at a face read about 0
+/// there: 0.996 under at 60°, flat 17.
+#[test]
+fn thickness_field_reads_m1_casing_s_wall_across_its_flats() -> Result<(), BoxError> {
+    let h = 0.5;
+    let path = format!("{}/tests/golden/m1_volute.json", env!("CARGO_MANIFEST_DIR"));
+    let (graph, root) = stampo_param::read(&std::fs::read(path)?)?;
+    let field = thickness_field(&graph, root, &Settings::new(h, Settings::DEFAULT_BAND)?)?;
+    let c = (std::f64::consts::PI / 24.0).cos();
+    let wall = 3.0 * c;
+    for deg in [60.0_f64, 120.0, 180.0, 240.0, 300.0] {
+        let theta = deg.to_radians();
+        let t = theta / (1.9 * std::f64::consts::PI);
+        let (rho_c, s) = (46.0 + 8.0 * t, 4.0 + 5.0 * t);
+        for k in [0.0_f64, 2.0, 5.0, 17.0] {
+            let a = (k + 0.5) * std::f64::consts::PI / 12.0;
+            let (rho, z) = (rho_c + (s + 1.5) * c * a.cos(), 4.0 + (s + 1.5) * c * a.sin());
+            let p = [rho * theta.cos(), rho * theta.sin(), z];
+            let n = [a.cos() * theta.cos(), a.cos() * theta.sin(), a.sin()];
+            let values = across(&field.grid, p, n, 0.5 * wall, h, [0.0; 3])?;
+            assert!(values.len() >= 5, "{deg}° flat {k}, {} inside voxels across", values.len());
+            for v in values {
+                assert!(
+                    (v - wall).abs() <= WITHIN * wall,
+                    "casing {deg}° flat {k}: a voxel across read {v}, want {wall} within 10 %"
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+/// A disc 3 thick and 30 in radius on a hub 12 thick and 10 in radius, along (1, 2, 3), at
+/// h 1 off the lattice, is read 3 within 10 % at every inside voxel across the disc from 13
+/// to 27 from its axis: a ball beside the hub or the rim, whose neighbour's nearest point
+/// lies on a face meeting it at 60° or more, does not read the thick part into the thin
+/// wall (`spikes/q43b-thickness-medial`). Corrected over every neighbour across, the field
+/// reads a voxel at 13 from the axis 0.31 over.
+#[test]
+fn thickness_field_reads_a_thin_disc_on_a_thick_hub_as_the_disc() -> Result<(), BoxError> {
+    let h = 1.0;
+    let moved = OFF.map(|o| o * h);
+    let l = 14.0_f64.sqrt();
+    let n = [1.0 / l, 2.0 / l, 3.0 / l];
+    let mut graph = Graph::new(Unit::Millimetre);
+    let disc = graph.add(Node::Cylinder(Cylinder::new(30.0, -1.5, 1.5)))?;
+    let hub = graph.add(Node::Cylinder(Cylinder::new(10.0, -6.0, 6.0)))?;
+    let both = graph.add(Node::Union(Union::new(vec![disc, hub])))?;
+    let side = [-n[1], n[0], 0.0].map(|x| x / (n[0] * n[0] + n[1] * n[1]).sqrt());
+    let turned = graph.add(Node::Transform(Transform::new(both).turned(side, n[2].acos())))?;
+    let root = graph.add(Node::Transform(Transform::new(turned).moved(moved)))?;
+    let field = thickness_field(&graph, root, &Settings::new(h, Settings::DEFAULT_BAND)?)?;
+    // In the disc's plane: u = n × x, v = n × u.
+    let u = [0.0, n[2], -n[1]].map(|x| x / (n[1] * n[1] + n[2] * n[2]).sqrt());
+    let v = [n[1] * u[2] - n[2] * u[1], n[2] * u[0] - n[0] * u[2], n[0] * u[1] - n[1] * u[0]];
+    for rho in [13.0, 16.0, 20.0, 24.0, 27.0] {
+        for deg in [0.0_f64, 90.0, 180.0, 270.0] {
+            let (c, s) = (deg.to_radians().cos(), deg.to_radians().sin());
+            let p = [0, 1, 2].map(|i| rho * (c * u[i] + s * v[i]));
+            let values = across(&field.grid, p, n, 1.5, h, moved)?;
+            assert!(values.len() >= 2, "ρ {rho} at {deg}°, {} inside voxels across", values.len());
+            for t in values {
+                assert!(
+                    (t - 3.0).abs() <= WITHIN * 3.0,
+                    "disc ρ {rho} at {deg}°: a voxel across read {t}, want 3 within 10 %"
+                );
+            }
+        }
+    }
     Ok(())
 }

@@ -115,3 +115,11 @@ Rüegsegger, 1997):
   the dev profile (2026-12-17).
   `thin_walls` was left as it was: it reports the 26 neighbours' deepest voxels by their
   depth.
+
+## Done so far
+
+- The field's medial balls as rewritten (2026-12-17), in `grid/thickness.rs`, the normals
+  kept from the depth's own nearest-point search; `tests/thickness.rs`: a tube's wall
+  along the lattice's axes off the lattice at h 0.5, M1's casing across its flats at h 0.5,
+  and a disc on a hub off the lattice at h 1, every inside voxel across each wall within
+  10 %, each failing on the field before it.
