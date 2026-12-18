@@ -10,8 +10,11 @@ waits for the machine to be quiet, 30 s at a time for an hour at most, then runs
 refused (the twenty-third retrospective: a shell loop waiting so once ran a spike above the
 load, its test failing silently). One that runs does
 so under `/usr/bin/time -l`, which reports its time and its largest resident memory; then
-the loads at its start and its end are printed, to be quoted with the time. The load at
-its end counts the command's own work, and is not checked.
+the loads at its start and its end are printed, to be quoted with the time, and the
+command, each path by its last name, so that each figure names the run it came from (a
+spike's report had quoted one part's memory as another's, the retrospective of
+2026-12-18, ADR-0040). The load at its end counts the command's own work, and is not
+checked.
 
 The gate does not use it: it judges its tests on their CPU time, which the load leaves
 alone (`tests.py`, ADR-0039 D3).
@@ -54,6 +57,13 @@ def shown(loads: tuple) -> str:
     return " ".join(f"{x:.2f}" for x in loads)
 
 
+def named(command: list) -> str:
+    """`command` as the load line names it: a leading `--` left out and each path by its
+    last name, so that no path outside the project is printed."""
+    words = command[1:] if command[:1] == ["--"] else command
+    return " ".join(Path(w).name if "/" in w else w for w in words)
+
+
 def wait(loads=os.getloadavg, sleep=time.sleep, most=WAIT_MOST, why=problem) -> bool:
     """Waits, `WAIT_STEP` seconds at a time and `most` times at most, until `why` finds
     nothing in the loads, a quiet machine by default: whether it found nothing."""
@@ -83,7 +93,8 @@ def run(command: list, loads=os.getloadavg, report=None, log: Path = LOG) -> int
         said.append("timed: cargo compiled during the run, so the time holds rustc's: build "
                     "first (`cargo test --no-run`), then time it")
         status = COMPILED
-    said.append(f"timed: load at the start {shown(before)}, at the end {shown(loads())}")
+    said.append(f"timed: load at the start {shown(before)}, at the end {shown(loads())}, "
+                f"of {named(command)}")
     tail = "".join(f"{line}\n" for line in said)
     log.parent.mkdir(parents=True, exist_ok=True)
     log.write_text(done.stdout + done.stderr + tail)

@@ -673,7 +673,7 @@ def retrospective_cases() -> list:
     return failures
 
 
-TIMED_CASES = 10
+TIMED_CASES = 11
 
 
 def timed_cases() -> list:
@@ -682,7 +682,7 @@ def timed_cases() -> list:
     while one on a quiet machine runs; a `cargo` that says it compiles fails, one that does
     not passes; waiting, a machine quiet at the third look is waited for twice, and one never
     quiet is given up on; its log holds the command's output, standard error and the load
-    line."""
+    line, which names the command, each path by its last name."""
     sys.path.insert(0, str(ROOT / "scripts" / "audit"))
     import timed  # noqa: E402
 
@@ -718,8 +718,11 @@ def timed_cases() -> list:
                   report=subprocess.DEVNULL, log=log)
         kept = log.read_text() if log.exists() else ""
         if not ("out\n" in kept and "err\n" in kept and "real" in kept
-                and kept.endswith("timed: load at the start 0.10 0.20 0.30, at the end 0.10 0.20 0.30\n")):
+                and kept.endswith("timed: load at the start 0.10 0.20 0.30, at the end 0.10 0.20 0.30, "
+                                  "of sh -c echo out; echo err >&2\n")):
             failures.append(f"timed: its log held {kept!r}")
+        if timed.named(["--", "/a/b/bin", "x/y.json", "time", "m1"]) != "bin y.json time m1":
+            failures.append(f"timed: a command named {timed.named(['--', '/a/b/bin', 'x/y.json'])!r}")
     return failures
 
 

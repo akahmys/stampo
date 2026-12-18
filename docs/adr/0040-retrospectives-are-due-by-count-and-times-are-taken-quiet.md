@@ -1,7 +1,7 @@
 # ADR-0040: Retrospectives are due by count, and times are taken on a quiet machine
 
 - **Status**: Accepted
-- **Date**: 2026-11-20, rewritten 2026-12-09
+- **Date**: 2026-11-20, rewritten 2026-12-09 and 2026-12-18
 
 ## Context
 
@@ -102,7 +102,11 @@ start and end; arris's check took 136 s a blade loaded and 108 s quiet (2026-11-
 start (2026-11-08); it fails a `cargo` command that compiles, a timed run having nearly
 held a rebuild (2026-11-07); `claude_guard.py` blocks `time` and `/usr/bin/time`, a time
 having been taken by one into a plan (2026-11-08). It keeps a run's whole output in
-`out/timed.log`, a time having been cut off by `tail` and measured again (2026-11-21). A
+`out/timed.log`, a time having been cut off by `tail` and measured again (2026-11-21). Its
+load line names the command, each path by its last name, so that each figure in a run's
+output names the run it came from: Q43's report had quoted the casing's largest resident
+memory as the impeller's, corrected by Q43b (671a527) (the retrospective of 2026-12-18,
+the owner deciding). A
 time set against another is run in the
 same session, one after the other, never against another run's figure or one taken under
 a profiler (2026-11-18).
