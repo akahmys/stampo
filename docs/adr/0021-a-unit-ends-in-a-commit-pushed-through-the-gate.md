@@ -1,7 +1,7 @@
 # ADR-0021: A unit ends in a commit, pushed through the gate
 
 - **Status**: Amended
-- **Date**: 2026-10-24
+- **Date**: 2026-10-24, rewritten 2026-12-18
 
 ## Context
 
@@ -27,6 +27,15 @@ The human decided:
   starting `+` or `:`; that the remote refuses forced pushes on `main` is the human's
   setting.
 - **G5.** The only tags are versions (TESTING.md V4), pushed with their commit.
+- **G6.** The gate's last line quoted in a commit is from a run on the tree committed. The
+  gate notes the working tree it starts on and, every step passing and the tree
+  unchanged, records its hash in `out/gate-passed` (`scripts/audit/passed.py`);
+  `commit_msg_check.py` refuses a message quoting `=== AUDIT PASSED ===` unless the
+  record is the staged tree's. ADR-0025's acceptance (`7bb6dee`) had quoted the line from
+  the gate run on a prototype's tree, not its own (the retrospective of 2026-12-18, the
+  owner deciding). A commit staging part of the tree the gate passed on is refused the
+  line, the gate having judged another tree; a copy's commit by `copy_gate.py`, made
+  before its gate runs, quotes none.
 - Rejected: pushing in batches, or only when asked; a push without the hook, which left
   the gate's passing to nothing.
 

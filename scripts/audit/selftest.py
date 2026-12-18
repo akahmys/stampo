@@ -203,7 +203,7 @@ LIST_CASES = 5
 CLAUDE_GUARD = HOOKS / "claude_guard.py"
 
 
-COMMIT_MSG_CASES = 33
+COMMIT_MSG_CASES = 36
 
 
 def commit_msg_cases() -> list:
@@ -215,7 +215,8 @@ def commit_msg_cases() -> list:
     rewrites the Done entry nor says `Unit: continues` (PLANNING.md §1); a test added
     without its break's line (TESTING.md T3), a test removed without an ADR (T2), and a
     rule staged with the code it goes apart from, a golden image with its code let through
-    (PLANNING.md §1)."""
+    (PLANNING.md §1); `=== AUDIT PASSED ===` quoted with no record of the gate's pass, or
+    one of another tree, refused, and with the staged tree's let through (ADR-0021 G6)."""
     failures = []
     with tempfile.TemporaryDirectory() as tmp:
         repo = Path(tmp)
@@ -309,6 +310,56 @@ def commit_msg_cases() -> list:
                                  cwd=repo, capture_output=True, text=True).returncode
             if got != expected:
                 failures.append(f"commit_msg_check: {staged} with {text!r} gave {got}, not {expected}")
+        run("git", "reset", "-q")
+        run("git", "add", "notes.md")
+        message.write_text("Change notes\n\n=== AUDIT PASSED ===\n")
+        here = run("git", "write-tree").stdout.strip()
+        (repo / "out").mkdir()
+        for record, expected in [(None, 1), ("0" * 40, 1), (here, PASSED)]:
+            if record:
+                (repo / "out" / "gate-passed").write_text(record + "\n")
+            got = subprocess.run([sys.executable, str(HOOKS / "commit_msg_check.py"), str(message)],
+                                 cwd=repo, capture_output=True, text=True).returncode
+            if got != expected:
+                failures.append(f"commit_msg_check: a pass quoted, its record {record}, gave {got}, "
+                                f"not {expected}")
+    return failures
+
+
+PASSED_CASES = 3
+
+
+def passed_cases() -> list:
+    """`passed.py` (ADR-0021 G6) in a scratch repository: a tree unchanged from start to
+    end is recorded as the hash `git add -A` then `git write-tree` give, the index left
+    alone; one changed between is not, and its start removed the record before."""
+    sys.path.insert(0, str(ROOT / "scripts" / "audit"))
+    import passed  # noqa: E402
+
+    failures = []
+    with tempfile.TemporaryDirectory() as tmp:
+        repo = Path(tmp)
+        run = lambda *args: subprocess.run(args, cwd=repo, capture_output=True, text=True)
+        run("git", "init", "-q")
+        (repo / ".gitignore").write_text("/out/\n")
+        (repo / "a.txt").write_text("a\n")
+        run("git", "add", "a.txt")
+        (repo / "b.txt").write_text("b\n")
+        passed.start(repo)
+        why = passed.end(repo)
+        staged = run("git", "diff", "--cached", "--name-only").stdout.split()
+        run("git", "add", "-A")
+        whole = run("git", "write-tree").stdout.strip()
+        kept = (repo / passed.RECORD).read_text().strip() if (repo / passed.RECORD).exists() else ""
+        if why or kept != whole or staged != ["a.txt"]:
+            failures.append(f"passed: an unchanged tree recorded {kept!r} ({why!r}), not {whole}, "
+                            f"the index staging {staged}")
+        passed.start(repo)
+        if (repo / passed.RECORD).exists():
+            failures.append("passed: its start left the last record")
+        (repo / "b.txt").write_text("c\n")
+        if not passed.end(repo) or (repo / passed.RECORD).exists():
+            failures.append("passed: a tree changed while the gate ran was recorded")
     return failures
 
 
@@ -1433,7 +1484,7 @@ def main() -> int:
             + list_cases(listing, Path(tmp)) + scan_cases(Path(tmp))
     pushes = claude_guard_cases() + antigravity_claude_guard_cases() + commit_msg_cases() \
         + edit_all_cases() + break_once_cases() \
-        + timed_cases() + retrospective_cases() + sections_cases() + tests_cases() + tools_cases() + copy_gate_cases() \
+        + timed_cases() + passed_cases() + retrospective_cases() + sections_cases() + tests_cases() + tools_cases() + copy_gate_cases() \
         + known_cases()
     if failures or pushes:
         print("\n".join(f"  FAIL: provenance_guard: {f}" for f in failures))
@@ -1441,7 +1492,7 @@ def main() -> int:
         return 1
     total = len(local_cases()) + len(copyleft_cases()) + ANTIGRAVITY_PROVENANCE_CASES + LIST_CASES
     print(f"  PASS ({total} cases, {len(claude_guard_list()) + ANTIGRAVITY_CLAUDE_GUARD_CASES} for claude_guard, {COMMIT_MSG_CASES} for commit_msg_check, "
-          f"{EDIT_ALL_CASES} for edit_all, {BREAK_ONCE_CASES} for break_once, {TIMED_CASES} for timed, "
+          f"{EDIT_ALL_CASES} for edit_all, {BREAK_ONCE_CASES} for break_once, {TIMED_CASES} for timed, {PASSED_CASES} for passed, "
           f"{RETROSPECTIVE_CASES} for retrospective, {SECTIONS_CASES} for documents' sections, {TESTS_CASES} for tests, {TOOLS_CASES} for tools, {COPY_GATE_CASES} for copy_gate, "
           + ", ".join(f"{len(cases())} for {check}" for check, _, cases in KNOWN) + ")")
     return 0

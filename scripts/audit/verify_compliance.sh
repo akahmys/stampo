@@ -26,6 +26,8 @@ errors_only() { awk '/^error/ { e = $0; next } e && /^ *--> / { print e; print; 
 for tool in cargo cargo-deny betterleaks python3 git; do
     command -v "$tool" >/dev/null 2>&1 || { echo "missing tool: $tool"; exit 1; }
 done
+# The tree judged, noted now and recorded at a pass if unchanged (ADR-0021 G6).
+python3 scripts/audit/passed.py start || { echo "the tree judged was not noted"; exit 1; }
 # The project's own settings (scripts/audit/project.py).
 setting() { python3 scripts/audit/project.py "$1"; }
 TOOLS=$(setting TOOLS)
@@ -228,6 +230,11 @@ if [ "$STAGE" = version ]; then
     python3 scripts/audit/fuzz.py || ERROR=1
     echo "[T10] The input boundary's probe, each case timed, none failing to run..."
     python3 scripts/audit/boundary.py || ERROR=1
+fi
+
+if [ $ERROR -eq 0 ]; then
+    echo "[G6] The tree judged is recorded, unchanged since the start..."
+    python3 scripts/audit/passed.py end || ERROR=1
 fi
 
 if [ $ERROR -ne 0 ]; then echo "=== AUDIT FAILED ==="; exit 1; fi

@@ -38,7 +38,10 @@
      left undone is put to the human before the commit, and the line is then
      `Plan: changed — <item> not done, approved <YYYY-MM-DD>` (ADR-0023). Enforced by
      **nothing**.
-   - The message ends with the gate's last line.
+   - The message ends with the gate's last line, from a run on the tree committed:
+     `scripts/hooks/commit_msg_check.py` refuses `=== AUDIT PASSED ===` unless the record
+     the gate's pass leaves, by `scripts/audit/passed.py`, is the staged tree's (ADR-0021
+     G6). That a message without the line should hold it, **nothing** checks.
    - A change of rule and an ADR's acceptance go in commits of their own: a rule's commit
      may hold its own tests, not `crates/*/src/`. Enforced by `commit_msg_check.py` but
      for an ADR's acceptance, held by **nothing** (ADR-0039 D6). A golden file goes in the

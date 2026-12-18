@@ -38,6 +38,11 @@
    code that changes it, so that each commit passes its tests alone: a graph's golden
    files kept apart had left its code's commit failing three tests (the second
    retrospective of 2026-11-22).
+10. A pass quoted is the commit's (PLANNING.md §1): a message holding
+   `=== AUDIT PASSED ===` is refused unless the gate's record, `out/gate-passed` written by
+   `scripts/audit/passed.py`, is the staged tree's hash (ADR-0021 G6). A commit had
+   carried the line from a gate run on a prototype's tree (`7bb6dee`, the retrospective of
+   2026-12-18). Whether a message without the line should hold it, nothing checks.
 """
 
 import re
@@ -73,6 +78,9 @@ LISTED = re.compile(r"^([+-])(?![+-])\S+ \S+ (.+)$", re.MULTILINE)
 BREAK_LINE = re.compile(r"^(\d+) of \1 breaks as expected$", re.MULTILINE)
 # What a rule's commit keeps apart from (PLANNING.md §1).
 SOURCE = re.compile(r"^crates/[^/]+/src/")
+# A gate's pass quoted, and the record of the tree it passed on (ADR-0021 G6).
+PASSED_LINE = re.compile(r"^=== AUDIT PASSED ===$", re.MULTILINE)
+RECORD = Path("out") / "gate-passed"
 
 
 def git(*args: str) -> str:
@@ -84,6 +92,14 @@ def main() -> int:
         message = "\n".join(l for l in handle.read().split("\n") if not l.startswith("#"))
     if JAPANESE.search(message):
         print("commit-msg: the message must be in English (AGENTS.md writing rule 6).", file=sys.stderr)
+        return 1
+    if PASSED_LINE.search(message) and not passed_here():
+        print(
+            "commit-msg: the message quotes '=== AUDIT PASSED ===', but the gate's last pass "
+            f"({RECORD}) was not on the tree staged; run the gate on it (PLANNING.md §1, "
+            "ADR-0021 G6).",
+            file=sys.stderr,
+        )
         return 1
     staged = git("diff", "--cached", "--name-only").split()
     if any(PLAN_FILES.search(f) for f in staged) and not PLAN_LINE.search(message):
@@ -148,6 +164,12 @@ def main() -> int:
         )
         return 1
     return 0
+
+
+def passed_here() -> bool:
+    """Whether the gate's record names the staged tree."""
+    record = Path(git("rev-parse", "--show-toplevel").strip()) / RECORD
+    return record.exists() and record.read_text().strip() == git("write-tree").strip()
 
 
 def kept_apart(staged: list, rules: list) -> str:
