@@ -9,12 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M1's casing's wall thickness field against its design as M5's acceptance
-  (Q42 answered, ADR-0025): `tests/acceptance_m5.rs`'s
-  `m1_s_casing_s_wall_thickness_is_its_design_s_at_half_a_millimetre`, at h 0.5 on the
-  lattice and off it, every inside voxel across its wall at Q42's 20 points within 10 % of
-  3·cos(π/24), moved from `tests/thickness.rs`'s test on the lattice alone; the impeller's
-  blades, under 3 voxels across, not judged (the owner, 2026-12-18).
+- **Done**: the retrospective after M5's thickness acceptance (PLANNING.md §7, the owner
+  deciding, 2026-12-18): a commit quoting `=== AUDIT PASSED ===` is held to the tree the
+  gate passed on (ADR-0021 G6), `7bb6dee` having quoted a prototype's; `timed.py`'s load
+  line names its command (ADR-0040); a test's cost taken as CPU, and a value over a region
+  tested across it (ADR-0042). The refactoring found each medial ball once
+  (`grid/thickness.rs`'s `medial_balls`).
 - **Next**, in the owner's order (2026-11-30; item 3's place, 2026-12-04), each unit's
   plan approved first (PLANNING.md §7):
   1. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
@@ -38,14 +38,14 @@ History is in git.
   and one that breaks a user in CHANGELOG.md, not as PLANNING.md §7 item 2's refactoring,
   weighing first that no handling is ad hoc and second what could run in parallel
   (2026-11-25). The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-12-17 at the retrospective, its tags, remote `HEAD` and
+- **brodo** (checked 2026-12-18 at the retrospective, its tags, remote `HEAD` and
   crates.io): Cargo.lock holds 1.4.0 (tag v1.4.0, `f0a9c44`), `brodo = "1"`, raised from
   1.2.0 at the owner's word (2026-11-18). Released since: 1.5.0 (tag `4d22b4a`, on
   crates.io 2026-12-08, none yanked), its time and memory alone, which
   `brodo = "1"` admits; 2.0.0 (tag `5e49eb5`, on crates.io 2026-12-11); 2.0.1 (tag
   `45dcc18`, 2026-12-12), a fix of colino's STL reading alone; and 3.0.0 (tag `6816626`,
-  2026-12-16, the latest there, none yanked; the remote `HEAD` `208b581`, its roadmap
-  past it). 3.0.0 breaks stampo's calls besides: `cache::to_bytes`, `write` and
+  2026-12-16, the latest there, none yanked; the remote `HEAD` `7e1a392`, its roadmap
+  past it, opening its P17 on Hermite data through `pentola`'s operations). 3.0.0 breaks stampo's calls besides: `cache::to_bytes`, `write` and
   `Writer::create` take a `cache::WriteOptions` and no count of entries, cache files
   written at format version 3; `cache::from_bytes` keeps its signature (its CHANGELOG, and
   `crates/brodo/src/cache/` at v3.0.0). 2.0.0 breaks stampo: `analysis`, `morphology` and `AnalysisError` moved to
@@ -129,12 +129,7 @@ History is in git.
     hollowed sphere's Hermite data 32.6 s of its 42.0 s, its thickness field 25.8 s
     (2026-12-05).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - ADR-0025's acceptance commit (`7bb6dee`) carried `=== AUDIT PASSED ===` from the
-    prototype's gate, the gate not run on its own tree; the next commit's gate passed.
-  - The casing's thickness acceptance was planned to fail without the correction across
-    the wall; its break passed it, the casing at h 0.5 not reaching the correction, which
-    the tube's test guards.
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
