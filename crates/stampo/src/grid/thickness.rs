@@ -14,7 +14,8 @@ use std::collections::BTreeMap;
 use brodo::accessor::ValueAccessor;
 use brodo::grid::Grid;
 use brodo::hermite::Hermite;
-use brodo::topology::Topology;
+use brodo::parallel::par_reduce;
+use brodo::topology::{LeafNumber, Topology};
 
 use super::layers::{Edit, LEAF_EDGE, LEAF_VOXELS, apply, set_tiles, steps_within, to_f32};
 use super::mesh::{step, world};
@@ -220,27 +221,26 @@ fn leaf_diagonal(t: &Topology, h: f64) -> Result<f64, OpError> {
     Ok((d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt() + 2.0 * h)
 }
 
-/// The medial balls, sorted by descending radius: which voxels hold one is found in parallel
-/// across leaves, then their balls are collected in the grid's order.
+/// The medial balls, sorted by descending radius and then by voxel: each leaf's are found in
+/// parallel, then joined in the grid's order, the error of the lowest-numbered leaf that
+/// failed returned.
 fn medial_balls(medial: &Medial<'_>) -> Result<Vec<Ball>, OpError> {
-    let mut held = medial.depths.clone();
-    held.par_update_leaves(|t, n, out| -> Result<(), OpError> {
-        for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
-            *value = if medial.ball_at(v)?.is_some() { 1.0 } else { 0.0 };
-        }
-        Ok(())
-    })?;
-    let t = held.topology();
-    let mut balls = Vec::new();
-    for n in t.leaf_numbers() {
+    let t = medial.depths.topology();
+    let each = |n: LeafNumber, _: &[f32; LEAF_VOXELS]| -> Result<Vec<Ball>, OpError> {
+        let mut balls = Vec::new();
         for v in t.leaf_voxels(n)? {
-            if held.value_at(v)? > 0.0
-                && let Some(ball) = medial.ball_at(v)?
-            {
+            if let Some(ball) = medial.ball_at(v)? {
                 balls.push(ball);
             }
         }
-    }
+        Ok(balls)
+    };
+    let joined = |a: Result<Vec<Ball>, OpError>, b: Result<Vec<Ball>, OpError>| {
+        let mut a = a?;
+        a.extend(b?);
+        Ok(a)
+    };
+    let mut balls = par_reduce(t, medial.depths.field(), Ok(Vec::new()), each, joined)??;
     balls.sort_by(|a, b| b.r.total_cmp(&a.r).then_with(|| a.voxel.cmp(&b.voxel)));
     Ok(balls)
 }
