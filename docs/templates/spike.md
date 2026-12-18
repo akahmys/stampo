@@ -55,7 +55,10 @@ A spike (PLANNING.md §3) is planned with [plan.md](plan.md) and run by this lis
    each written out, not held in a shell variable (`reports.py`). A `run.sh` that patches
    the product names its base, the commit its patch was written against, and copies that,
    not `HEAD`, so that a later change to the code it patches leaves it running as
-   measured.
+   measured. A cost a test will pay is taken as the gate judges it, CPU, user and system
+   (TESTING.md §4), not the wall clock alone: an area's test of 217.95 s of CPU (`79d1ae1`) had been
+   found only on the prototype, its spike having timed the wall clock (ADR-0042). Each
+   figure is quoted by the run whose load line names it.
 6. [ ] **Its program prints every total** the report quotes; its whole output, as run for
    the report, is kept beside it as `OUTPUT.txt` (PLANNING.md §6 item 6).
 

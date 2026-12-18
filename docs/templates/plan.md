@@ -45,6 +45,10 @@ that does not apply says why not.
      `HEAD`'s build's records and the prototype's, `the same` on each fixture the plan
      names, each fixture shown to reach the code changed by a break of that code which the
      comparison finds differing (ADR-0042).
+   - For a value claimed over a region (every voxel inside, every face), a test that reads
+     it across the region, every voxel along a line through it, not at one point: a
+     thickness field claimed at every voxel inside and tested at one point each had read
+     its walls' surface voxels near zero, unseen until Q42's spike read every voxel across them (ADR-0042).
 5. [ ] **Each claim about anything outside the repository** (a library, a format, a file, a
    standard), marked **verified**, with where it was looked up, or **unverified**; no
    decision rests on an unverified claim.

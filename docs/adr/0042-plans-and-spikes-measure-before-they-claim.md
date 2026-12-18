@@ -2,7 +2,7 @@
 
 - **Status**: Accepted
 - **Date**: 2026-11-20, rewritten 2026-11-22, 2026-11-23, 2026-11-25, 2026-11-26,
-  2026-11-27, 2026-11-28, 2026-12-01, 2026-12-02, 2026-12-03 and 2026-12-05
+  2026-11-27, 2026-11-28, 2026-12-01, 2026-12-02, 2026-12-03, 2026-12-05 and 2026-12-18
 
 ## Context
 
@@ -197,7 +197,15 @@ output, the chord then narrowed to 1e-5. The plan lists the properties the answe
 depend on and places a fixture varying each (S1): Q17's plan set every blend's seams at
 right angles, the angle that decided it untried until B6 was added, and its first
 fixtures' faces at 2.7 and 3.1 lay on the lattice of h = 0.1, against S3 (both the
-retrospective of 2026-12-05, the owner deciding).
+retrospective of 2026-12-05, the owner deciding). A cost a test will pay is taken as the
+gate judges it, CPU, user and system, not the wall clock alone (S, item 5): Q41 timed the
+wall clock, and the impeller's area test, 217.95 s of CPU against the 80 s a test binary
+may take, was found only on its plan's prototype (79d1ae1). A value claimed over a region
+is tested across it, every voxel along a line, not at one point (P, item 4): the
+thickness field had been claimed at every voxel inside since 2026-11-30 and tested at one
+point of each shape, and Q42, reading every voxel across M1's walls, found their surface
+voxels read near zero (8bf3f4d) (both the retrospective of 2026-12-18, the owner
+deciding).
 
 **Finding out** (PLANNING.md §6): a result of nothing states its range and marks an
 unshown reason unverified (item 4), nine blades having stood for 54 thickenings
