@@ -1,7 +1,7 @@
 # ADR-0057: A region's visibility is read by rays from facets against the Dual Contouring mesh
 
 - **Status**: Accepted
-- **Date**: 2026-12-17
+- **Date**: 2026-12-17, rewritten 2026-12-19
 
 ## Context
 
@@ -47,6 +47,17 @@ chosen from. The reference was amended with it: a facet its two step floors clas
 differently is marginal (`1.671e-3` of the area at the most). Under it `ray_mesh` alone
 passes, `4.873e-4` on the added placements.
 
+M1's parts were measured at h 1 (ADR-0058) against arris's tessellation of each part's B-rep
+at two chords, by `spikes/q44-m1-slope-visibility` (2026-12-19, at `ce285f0`), Q14's trace
+taken to within the coarser chord and checked on Q14's spool against its closed form. On the
+casing, from +z, −z, +x and a generic direction, on and off the lattice, no hidden facet was
+read seen, and at most `4.0130e-4` of the area read hidden that is visible. The reference's
+chords sorted up to `4.3034e-4` of the area differently, past the `2e-4` set before
+measuring, every such facet between neighbouring classes; the owner amended that bound after
+measuring to `1e-3`, the worst read hidden and it together within `2e-3` (2026-12-19). The
+impeller, its blades about a voxel thick, was reported, not judged: off the lattice, from the
+generic direction, one facet the reference hides was read seen, `6.3915e-5` of the area.
+
 ## Decision
 
 1. **A facet is seen from d** when its Hermite normal has n·d > 0 and the ray from its point
@@ -70,9 +81,9 @@ the area near the surface; the depth map, whose blur wrongly hides up to `2.708e
 - The bound was set after measuring, and the rule then confirmed on placements it was not
   chosen from; that it holds on other shapes is not measured.
 - Not measured, so not claimed: a tile shading a facet (the spool's discs held no tile at
-  1/50); walls thinner than three voxels; a field found numerically or valued from a mesh;
-  directions besides those the fixtures used; M1's parts against a reference. M5's acceptance
-  measures M1's parts (ROADMAP.md §2).
+  1/50); walls thinner than three voxels, where M1's impeller had one hidden facet read seen;
+  a field found numerically or valued from a mesh; directions besides those the fixtures and
+  M1's casing used.
 
 ## Done so far
 

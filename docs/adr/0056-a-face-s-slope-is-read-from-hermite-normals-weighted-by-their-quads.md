@@ -1,7 +1,7 @@
 # ADR-0056: A face's slope is read from Hermite normals, each weighted by its quad's area
 
 - **Status**: Accepted
-- **Date**: 2026-12-12
+- **Date**: 2026-12-12, rewritten 2026-12-19
 
 ## Context
 
@@ -29,6 +29,18 @@ frustum's side read at the wrong sign, and the area within 0.01.
   the rest, and the torus's `7.082e-3` at 1/100.
 - The modes cost alike, `0.02` s for the boss at 1/50 (`timed.py`).
 
+M1's parts were measured by the chosen mode at h 1 (ADR-0058), against arris's tessellation
+of each part's B-rep at two chords, by `spikes/q44-m1-slope-visibility` (2026-12-19, at
+`ce285f0`). Its rule, set before measuring: the casing's levy1° within `7.026e-3`, the
+reference's chords apart by a tenth of that at most. Off the lattice it held, `1.5304e-3`
+from z. On the lattice it did not: `1.1641e-2` from z. Of the area erring past 1° there,
+`9.0865e-1` lay on the plane z = 4, where a ridge between faces at 82.5° and 97.5° from z
+lies on the lattice: each crossing on it took neither face's normal but their bisector, at
+90°. Off the ridge's strip the normals agreed within `0.0116°`. The owner amended the rule
+after measuring (2026-12-19): on the lattice within `2.4e-2`, the worst within half of it,
+off it unchanged. The impeller, its blades about a voxel thick at h 1, was reported, not
+judged: `1.1257e-2` to `1.1936e-2`.
+
 ## Decision
 
 1. **A face's slope is read from the Hermite data**: each crossing's unit normal, the field's
@@ -41,6 +53,8 @@ frustum's side read at the wrong sign, and the area within 0.01.
 3. **Its error is stated by the voxel**: the area by angle, allowing 1°, within the spike's
    figures at the sizes it measured; a curved face's error falling with h, `2.060e-2` of the
    area on a torus whose tube's radius is a sixteenth of its size at 1/50, `7.082e-3` at 1/100.
+   On M1's casing at h 1, `1.5304e-3` off the lattice and `1.1641e-2` on it, where a sharp
+   ridge lying on a lattice plane gives its crossings the bisector of its faces' normals.
 
 Not taken: the triangles' own normals, which err past 1° over most of a curved face at 1/50,
 and `surface_nets`'s, which fail the area too.
@@ -51,9 +65,10 @@ and `surface_nets`'s, which fail the area too.
   serve `surface_area`.
 - Not measured, so not claimed: walls thinner than a few voxels; a field found numerically or
   valued from a mesh (a thickening, a scroll, a shell, an offset, a TPMS), whose Hermite
-  normal the spike did not set against a reference; how a sharp edge's strip, its area given
-  to one face's normal or the other's, is told to the user; M1's parts. M5's acceptance
-  measures M1's parts by each measurement (ROADMAP.md §2).
+  normal the spike did not set against a reference; which normal a crossing on a sharp edge
+  should take, and how an edge's strip is told to the user (Q45): a crossing off the edge
+  takes one face's normal, one on it, the edge on a lattice plane, their bisector; M1's
+  impeller, whose blades are about a voxel thick at h 1.
 
 ## Done so far
 
