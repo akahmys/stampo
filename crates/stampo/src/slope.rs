@@ -13,7 +13,10 @@
 //! (`spikes/q40-slope`, 2026-12-12), the area by angle, allowing 1°, lies within 2.06·10⁻² of
 //! the area at a voxel of 1/50 of the largest dimension on a torus whose tube's radius is a
 //! sixteenth of its size, within 7.1·10⁻³ on the other shapes measured, and the torus's
-//! within 7.1·10⁻³ at 1/100. A sharp edge's quads take one face's normal or the other's.
+//! within 7.1·10⁻³ at 1/100. A crossing off a sharp edge takes one face's normal; one on
+//! the edge, where the edge lies on a lattice plane, takes their bisector, as M1's casing
+//! showed at h 1 (`spikes/q44-m1-slope-visibility`, 2026-12-19); which it should take is
+//! Q45's.
 
 use crate::grid::qef;
 pub use crate::grid::qef::Facet;

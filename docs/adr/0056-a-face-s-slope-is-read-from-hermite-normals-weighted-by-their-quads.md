@@ -85,3 +85,6 @@ and `surface_nets`'s, which fail the area too.
 - M5's acceptance, `stampo-brep`'s `tests/acceptance_m5_slope_visibility.rs` at the
   version stage (ADR-0058): M1's casing at h 1, from z and g, levy1° within `2.4e-2` on
   the lattice and `7.026e-3` off it against arris's tessellation (2026-12-19).
+- ARCHITECTURE.md §5.1 and `slope.rs`'s documentation state Q44's finding on a sharp edge,
+  the claim that its quads take one face's normal or the other's having been left there
+  when this record was rewritten (the retrospective of 2026-12-20).
