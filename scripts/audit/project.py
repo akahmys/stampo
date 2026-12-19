@@ -103,6 +103,9 @@ VERSION_TESTS = [
     # M1's impeller's area at a millimetre, 217.95 s of CPU (`timed.py`, load 1.69 1.70
     # 1.76 at the start, 2026-12-17; ADR-0058).
     ("stampo", "acceptance_m5_impeller"),
+    # M1's casing's slope and visibility at a millimetre against arris's tessellation,
+    # 98.36 s of CPU (`timed.py`, load 2.49 3.08 3.71 at the start, 2026-12-19; ADR-0058).
+    ("stampo-brep", "acceptance_m5_slope_visibility"),
 ]
 
 # The versions the audit's tools run, checked by `tools.py` (ADR-0003): cargo-fuzz at the

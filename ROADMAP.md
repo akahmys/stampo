@@ -9,12 +9,11 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the retrospective after M5's thickness acceptance (PLANNING.md §7, the owner
-  deciding, 2026-12-18): a commit quoting `=== AUDIT PASSED ===` is held to the tree the
-  gate passed on (ADR-0021 G6), `7bb6dee` having quoted a prototype's; `timed.py`'s load
-  line names its command (ADR-0040); a test's cost taken as CPU, and a value over a region
-  tested across it (ADR-0042). The refactoring found each medial ball once
-  (`grid/thickness.rs`'s `medial_balls`).
+- **Done**: M5's acceptance of M1's casing's slope and visibility against arris's
+  tessellation of its B-rep, by Q44's rule as amended (ADR-0058, ADR-0056, ADR-0057):
+  `stampo-brep`'s `tests/acceptance_m5_slope_visibility.rs`, 98.36 s of CPU, at the
+  version stage (ADR-0040), the owner choosing it over a reference held as figures
+  (2026-12-19).
 - **Next**, in the owner's order (2026-11-30; item 3's place, 2026-12-04), each unit's
   plan approved first (PLANNING.md §7):
   1. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
@@ -24,7 +23,7 @@ History is in git.
      thickness field against the design done (ADR-0025); next, the slope and the
      visibility against a reference: spike Q44 run (`spikes/q44-m1-slope-visibility`), its
      rule amended by the owner after measuring (2026-12-19), Q45 opened, ADR-0056 and
-     ADR-0057 rewritten; next the acceptance's plan; a retrospective, M5 closed.
+     ADR-0057 rewritten, the casing's acceptance done; next, a retrospective, M5 closed.
   2. M6, lattices (Q15, §2).
   3. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
@@ -131,7 +130,7 @@ History is in git.
     hollowed sphere's Hermite data 32.6 s of its 42.0 s, its thickness field 25.8 s
     (2026-12-05).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 

@@ -81,3 +81,6 @@ and `surface_nets`'s, which fail the area too.
   end, facets at 0, π/2 and π from the direction exactly (2026-12-17); its tests were
   shown to fail by breaks at the retrospective of 2026-12-17, but for this end, none
   failing until then.
+- M5's acceptance, `stampo-brep`'s `tests/acceptance_m5_slope_visibility.rs` at the
+  version stage (ADR-0058): M1's casing at h 1, from z and g, levy1° within `2.4e-2` on
+  the lattice and `7.026e-3` off it against arris's tessellation (2026-12-19).

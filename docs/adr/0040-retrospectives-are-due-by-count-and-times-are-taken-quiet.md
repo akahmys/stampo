@@ -93,7 +93,11 @@ a change to `UNTRUSTED_INPUT` was measured on one check of the two it moves (202
   (`timed.py`, load 1.69 1.70 1.76 at the start, 2026-12-17), its Hermite data at a
   millimetre evaluated twice, on the lattice and off it; T1 lets a test be ignored only
   as needing what the repository lacks, and the rest were to measure it in the spike
-  alone or not at all (the owner, 2026-12-17).
+  alone or not at all (the owner, 2026-12-17). M1's casing's slope and visibility against
+  arris's tessellation of its B-rep (ADR-0058), `acceptance_m5_slope_visibility`, took
+  98.36 s of CPU (`timed.py`, load 2.49 3.08 3.71 at the start, 2026-12-19), the
+  tessellation at two chords and every facet's ray traced through it; the owner chose the
+  version stage over a reference held as figures, which cannot judge a facet (2026-12-19).
 
 **Times** (TESTING.md T13): a time quoted is taken by `timed.py`, on a machine whose load
 averages over 1 and 5 minutes are under 2.5 and 4.0 at the start, quoted with the loads at

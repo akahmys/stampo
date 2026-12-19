@@ -97,3 +97,7 @@ the area near the surface; the depth map, whose blur wrongly hides up to `2.708e
   most `2e-3` of the area read hidden facing the direction (measured `2.19e-4` on the
   sphere, 0 on the box) (2026-12-17). The spool's curved sides are not set against the
   closed form's shadows.
+- M5's acceptance, `stampo-brep`'s `tests/acceptance_m5_slope_visibility.rs` at the
+  version stage (ADR-0058): M1's casing at h 1, from +z, −z, +x and g, on the lattice and
+  off it, none the reference hides read seen and at most `2e-3` of the area read hidden
+  that it sees, with its chords' disagreement, itself at most `1e-3` (2026-12-19).

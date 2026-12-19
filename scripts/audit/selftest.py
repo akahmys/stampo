@@ -887,14 +887,16 @@ def tests_cases() -> list:
         failures.append(f"tests: a binary named but not built gave {said!r}")
     # The binaries of the version stage alone: left out at the push stage, run under the
     # version's limit at the version stage, and a failure where one named is not built.
-    slow = tests.VERSION_TESTS[0]
-    built = [("a (test)", "a", "d", ("stampo", "a")), (f"{slow[1]} (test)", slow[1], "d", slow)]
+    slow = [(f"{s[1]} (test)", s[1], "d", s) for s in tests.VERSION_TESTS]
+    built = [("a (test)", "a", "d", ("stampo", "a"))] + slow
     for version, labels, limit in [(False, ["a (test)"], None),
-                                   (True, ["a (test)", f"{slow[1]} (test)"], tests.VERSION_CPU_LIMIT)]:
+                                   (True, ["a (test)"] + [b[0] for b in slow],
+                                    tests.VERSION_CPU_LIMIT)]:
         once, said = tests.version_only(built, version)
         limits = {b[3]: lim for b, lim in once}
         if [b[0] for b, _ in once] != labels or said.startswith("FAIL") or \
-                limits.get(("stampo", "a")) != tests.CPU_LIMIT or limits.get(slow) != limit:
+                limits.get(("stampo", "a")) != tests.CPU_LIMIT or \
+                any(limits.get(b[3]) != limit for b in slow):
             failures.append(f"tests: version stage alone at {version}: {once}, {said!r}")
     once, said = tests.version_only(built[:1], False)
     if once or not said.startswith("FAIL"):

@@ -1,7 +1,7 @@
 # ADR-0058: M1's parts are measured against arris's B-rep, each at its own voxel
 
 - **Status**: Accepted
-- **Date**: 2026-12-17
+- **Date**: 2026-12-17, rewritten 2026-12-19
 
 ## Context
 
@@ -37,7 +37,11 @@ half of it, rather than at h 0.5 in a binary of its own or not at all.
 
 1. **The reference for M1's parts is arris's**, over the B-rep `stampo-brep` builds, the
    impeller fused, its figures taken from the spike's `OUTPUT.txt` into the tests as Q22c's
-   are: a test does not run arris, 324.0 s for the impeller.
+   are: a test of a figure does not run arris, 324.0 s for the impeller. The slope and the
+   visibility are judged facet by facet (ADR-0056, ADR-0057), which no figure holds: their
+   test tessellates the casing's B-rep by arris at the two chords of
+   `spikes/q44-m1-slope-visibility`, as that spike's reference, at the version stage
+   alone (the owner, 2026-12-19).
 2. **The casing is measured at h 1**, within ADR-0047's bounds: volume 0.5 %, centroid 0.5 %
    of the size, inertia 1 %, area 1 %, each estimate at least its error.
 3. **The impeller is measured at h 1**: its volume, centroid and inertia within ADR-0047's
@@ -54,6 +58,10 @@ half of it, rather than at h 0.5 in a binary of its own or not at all.
 - M5's acceptance's first unit asserts these, the casing's mass properties and both parts'
   areas, on the lattice and off it: the casing's in `tests/acceptance_m5.rs`, 3.61 s of
   CPU, the impeller's area in `tests/acceptance_m5_impeller.rs`, at the version stage.
+- The casing's slope and visibility are asserted by `stampo-brep`'s
+  `tests/acceptance_m5_slope_visibility.rs`, by Q44's rule as the owner amended it, at the
+  version stage: 98.36 s of CPU (ADR-0040). The impeller's are not judged, its blades
+  about a voxel thick at h 1 (ADR-0056, ADR-0057).
 - A thin-walled part's area error past 1 % is stated by this ADR for M1's impeller alone;
   no bound by the ratio of wall to voxel is measured.
 - Not measured: arris's quadrature against an independent integral; d between the tessellation's
