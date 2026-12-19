@@ -1,0 +1,37 @@
+[package]
+name = "q44-m1-slope-visibility"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
+# Q44: M1's parts' slope (ADR-0056) and visibility (ADR-0057) against a reference from
+# arris's B-rep, at the voxel ADR-0058 set (REPORT.md). The product's code is built in the
+# workspace's dev profile, the tests' own, so that its CPU is theirs; the spike's own code,
+# the reference alone, at opt-level 3. Nothing from outside the repository but what the
+# workspace already takes.
+[workspace]
+
+[dependencies]
+stampo = { path = "../../crates/stampo" }
+stampo-param = { path = "../../crates/stampo-param" }
+stampo-brep = { path = "../../crates/stampo-brep" }
+# The process's CPU around the product's work (getrusage); already in the workspace's lock.
+libc = "=0.2.191"
+
+# The spike's own crate, the reference's code alone.
+[profile.dev]
+opt-level = 3
+
+# The workspace's own profiles (docs/templates/spike.md item 4).
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev.package.stampo]
+opt-level = 1
+
+[profile.dev.package.stampo-param]
+opt-level = 1
+
+[profile.dev.package.stampo-brep]
+opt-level = 1
