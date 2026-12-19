@@ -54,7 +54,8 @@ casing, from +z, −z, +x and a generic direction, on and off the lattice, no hi
 read seen, and at most `4.0130e-4` of the area read hidden that is visible. The reference's
 chords sorted up to `4.3034e-4` of the area differently, past the `2e-4` set before
 measuring, every such facet between neighbouring classes; the owner amended that bound after
-measuring to `1e-3`, the worst read hidden and it together within `2e-3` (2026-12-19). The
+measuring to `1e-3`, the worst read hidden and it together within `2e-3` (2026-12-19), a
+bound fitted to the casing it was chosen from, and unconfirmed on another case (ADR-0042). The
 impeller, its blades about a voxel thick, was reported, not judged: off the lattice, from the
 generic direction, one facet the reference hides was read seen, `6.3915e-5` of the area.
 

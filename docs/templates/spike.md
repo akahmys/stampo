@@ -60,7 +60,9 @@ A spike (PLANNING.md §3) is planned with [plan.md](plan.md) and run by this lis
    found only on the prototype, its spike having timed the wall clock (ADR-0042). Each
    figure is quoted by the run whose load line names it.
 6. [ ] **Its program prints every total** the report quotes; its whole output, as run for
-   the report, is kept beside it as `OUTPUT.txt` (PLANNING.md §6 item 6).
+   the report, is kept beside it as `OUTPUT.txt` (PLANNING.md §6 item 6). A run whose
+   result led to its reference, its fixtures or its rule being changed keeps its whole
+   output too, as `OUTPUT-<n>.txt` in the order run, and the report names what it led to.
 
 ## Its report, `REPORT.md`
 
@@ -68,5 +70,8 @@ A spike (PLANNING.md §3) is planned with [plan.md](plan.md) and run by this lis
    it again: `sh spikes/<name>/run.sh >> spikes/<name>/OUTPUT.txt`, or command by command
    for a spike that quotes no time.
 8. [ ] The rule for deciding and the measure, as set before measuring, and what they chose.
+   A bound changed after measuring is confirmed on a case it was not chosen from before a
+   test asserts it; until then the report and the ADR call it fitted to the measurement it
+   was chosen from, and unconfirmed.
 9. [ ] Its findings, each figure printed in `OUTPUT.txt`, the run's time, memory and load.
 10. [ ] What it did not measure, so that no decision rests on it.

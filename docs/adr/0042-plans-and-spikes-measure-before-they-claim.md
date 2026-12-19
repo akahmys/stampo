@@ -2,7 +2,8 @@
 
 - **Status**: Accepted
 - **Date**: 2026-11-20, rewritten 2026-11-22, 2026-11-23, 2026-11-25, 2026-11-26,
-  2026-11-27, 2026-11-28, 2026-12-01, 2026-12-02, 2026-12-03, 2026-12-05 and 2026-12-18
+  2026-11-27, 2026-11-28, 2026-12-01, 2026-12-02, 2026-12-03, 2026-12-05, 2026-12-18 and
+  2026-12-20
 
 ## Context
 
@@ -35,7 +36,13 @@ on these topics rewrites this record.
 - Each option put to the human is first checked against the rules (P2), a full check in
   tests having been chosen that T1 forbade (2026-11-01).
 - The changes name each rule file touched and each ADR ARCHITECTURE.md's lines need (P3),
-  the plan raising brodo to 1.0.0 having left both out (2026-11-08).
+  the plan raising brodo to 1.0.0 having left both out (2026-11-08). A claim or a figure an
+  ADR rewrites is searched for by the old claim's own words over `docs/`, ARCHITECTURE.md
+  and `crates/*/src`, the commit naming the words and what each found (P3): `c77d7c8`
+  rewrote ADR-0056's claim that a sharp edge's quads take one face's normal or the other's,
+  Q44 having measured their bisector on a lattice plane, and left it in ARCHITECTURE.md
+  and `slope.rs`'s documentation, found by the retrospective of 2026-12-20 (the owner
+  deciding).
 - A plan adding a dependency states what `cargo deny` finds and what default features turn
   on (P6): truck's tree brought C back and failed two advisories (2026-10-27).
 
@@ -205,7 +212,16 @@ is tested across it, every voxel along a line, not at one point (P, item 4): the
 thickness field had been claimed at every voxel inside since 2026-11-30 and tested at one
 point of each shape, and Q42, reading every voxel across M1's walls, found their surface
 voxels read near zero (8bf3f4d) (both the retrospective of 2026-12-18, the owner
-deciding).
+deciding). A run whose result led to the reference, the fixtures or the rule being changed
+keeps its whole output as `OUTPUT-<n>.txt`, the report naming what it led to (S6): Q44's
+first run led three of Q14's choices to be mended in its reference, and its output was not
+kept, the report quoting none of its figures but one, about 4·10⁻² of the area sorted
+differently by the reference's chords. A bound changed after measuring is confirmed on a
+case it was not chosen from before a test asserts it, or called fitted and unconfirmed in
+the report and the ADR (S8): Q14's bound was set after measuring and confirmed on
+placements it was not chosen from, and Q44's on the lattice, 2.4e-2 against the 1.1641e-2
+measured, was taken by the casing's acceptance from the measurement it was chosen from
+(47daea7) (both the retrospective of 2026-12-20, the owner deciding).
 
 **Finding out** (PLANNING.md §6): a result of nothing states its range and marks an
 unshown reason unverified (item 4), nine blades having stood for 54 thickenings

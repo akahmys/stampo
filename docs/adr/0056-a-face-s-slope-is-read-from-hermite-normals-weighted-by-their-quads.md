@@ -38,7 +38,8 @@ from z. On the lattice it did not: `1.1641e-2` from z. Of the area erring past 1
 lies on the lattice: each crossing on it took neither face's normal but their bisector, at
 90°. Off the ridge's strip the normals agreed within `0.0116°`. The owner amended the rule
 after measuring (2026-12-19): on the lattice within `2.4e-2`, the worst within half of it,
-off it unchanged. The impeller, its blades about a voxel thick at h 1, was reported, not
+off it unchanged; that bound is fitted to the casing it was chosen from, and unconfirmed on
+another case (ADR-0042). The impeller, its blades about a voxel thick at h 1, was reported, not
 judged: `1.1257e-2` to `1.1936e-2`.
 
 ## Decision

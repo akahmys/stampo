@@ -63,7 +63,8 @@ tessellated reference tells, and were mended in the reference, the bounds unchan
 Mended, the spool still sorts no facet visible by one reference and blocked or back by the
 other, and the casing's chords disagree on 4.3034e-4 of the area at most. That and the
 slope on the lattice did not meet the rule. The owner amended it after measuring
-(2026-12-19), the amendment printed as the rule "as amended":
+(2026-12-19), the amendment printed as the rule "as amended", its bounds fitted to the
+casing they were chosen from, and unconfirmed on another case (ADR-0042):
 
 - the slope's levy1° on the lattice at most 2.4e-2, the worst measured within half of it,
   as ADR-0058 set the impeller's area; off it still 7.0260e-3;

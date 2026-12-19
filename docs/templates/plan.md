@@ -14,7 +14,9 @@ that does not apply says why not.
    file touched (AGENTS.md, "Changing the rules") and each ADR the lines of
    ARCHITECTURE.md changed need; and each line of the documents the change makes untrue,
    found by searching them for the names of what it changes, fixed in the same commit;
-   and each existing test whose assertion the change reverses, found by running the whole
+   for a claim or a figure an ADR rewrites, the search is for the old claim's own words
+   over `docs/`, `ARCHITECTURE.md` and `crates/*/src`, and the commit names the words
+   searched and what each found; and each existing test whose assertion the change reverses, found by running the whole
    gate (`verify_compliance.sh`) in the prototype's copy, a repository committed from
    `HEAD`'s tree, before the plan goes to the human, named with what it will assert
    instead, and the gate's last line quoted. The copy is made under the git-ignored
