@@ -9,11 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M5's acceptance of M1's casing's slope and visibility against arris's
-  tessellation of its B-rep, by Q44's rule as amended (ADR-0058, ADR-0056, ADR-0057):
-  `stampo-brep`'s `tests/acceptance_m5_slope_visibility.rs`, 98.36 s of CPU, at the
-  version stage (ADR-0040), the owner choosing it over a reference held as figures
-  (2026-12-19).
+- **Done**: the retrospective after M5's slope and visibility acceptance (PLANNING.md §7,
+  the owner deciding, 2026-12-20): a spike's run that changes its reference, fixtures or
+  rule keeps its output, a bound changed after measuring is confirmed on another case or
+  called fitted and unconfirmed, and an ADR's old claim is searched for by its own words
+  (ADR-0042). The refactoring corrected a sharp edge's normal in ARCHITECTURE.md and
+  `slope.rs` to Q44's measurement (ADR-0056).
 - **Next**, in the owner's order (2026-11-30; item 3's place, 2026-12-04), each unit's
   plan approved first (PLANNING.md §7):
   1. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
@@ -23,7 +24,9 @@ History is in git.
      thickness field against the design done (ADR-0025); next, the slope and the
      visibility against a reference: spike Q44 run (`spikes/q44-m1-slope-visibility`), its
      rule amended by the owner after measuring (2026-12-19), Q45 opened, ADR-0056 and
-     ADR-0057 rewritten, the casing's acceptance done; next, a retrospective, M5 closed.
+     ADR-0057 rewritten, the casing's acceptance done; its retrospective done (2026-12-20);
+     next, M5 closed: its input boundary reviewed (TESTING.md T10), every fuzz target
+     900 s with no finding (TESTING.md T6), and its version (TESTING.md V2).
   2. M6, lattices (Q15, §2).
   3. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
@@ -39,7 +42,7 @@ History is in git.
   and one that breaks a user in CHANGELOG.md, not as PLANNING.md §7 item 2's refactoring,
   weighing first that no handling is ad hoc and second what could run in parallel
   (2026-11-25). The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-12-18 at the retrospective, its tags, remote `HEAD` and
+- **brodo** (checked 2026-12-20 at the retrospective, none released since 2026-12-18, its tags, remote `HEAD` and
   crates.io): Cargo.lock holds 1.4.0 (tag v1.4.0, `f0a9c44`), `brodo = "1"`, raised from
   1.2.0 at the owner's word (2026-11-18). Released since: 1.5.0 (tag `4d22b4a`, on
   crates.io 2026-12-08, none yanked), its time and memory alone, which
@@ -130,7 +133,7 @@ History is in git.
     hollowed sphere's Hermite data 32.6 s of its 42.0 s, its thickness field 25.8 s
     (2026-12-05).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 1 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
@@ -378,6 +381,9 @@ those take. The slope and the view are left to the process measurements (§1, th
 - [x] Spikes: the thickness field's cover of a wall's faces, its medial balls widened and
       corrected across the wall (answers Q43 and Q43b; `spikes/q43-thickness-cover`,
       `spikes/q43b-thickness-medial`, ADR-0025)
+- [x] Retrospective and refactoring (PLANNING.md §7)
+- [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
+- [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
 - [ ] **Accepted when** M1's parts are measured by each, against references worked out
       apart from the code
 
