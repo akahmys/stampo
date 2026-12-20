@@ -9,12 +9,9 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the retrospective after M5's slope and visibility acceptance (PLANNING.md §7,
-  the owner deciding, 2026-12-20): a spike's run that changes its reference, fixtures or
-  rule keeps its output, a bound changed after measuring is confirmed on another case or
-  called fitted and unconfirmed, and an ADR's old claim is searched for by its own words
-  (ADR-0042). The refactoring corrected a sharp edge's normal in ARCHITECTURE.md and
-  `slope.rs` to Q44's measurement (ADR-0056).
+- **Done**: M5's input boundary reviewed (TESTING.md T10, ADR-0043): the measurements on
+  an SDF probed by `xtask boundary`'s `m1` to `m7`, no limit added; a thickness field's
+  time growing past its voxels', open as Q46.
 - **Next**, in the owner's order (2026-11-30; item 3's place, 2026-12-04), each unit's
   plan approved first (PLANNING.md §7):
   1. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
@@ -25,8 +22,8 @@ History is in git.
      visibility against a reference: spike Q44 run (`spikes/q44-m1-slope-visibility`), its
      rule amended by the owner after measuring (2026-12-19), Q45 opened, ADR-0056 and
      ADR-0057 rewritten, the casing's acceptance done; its retrospective done (2026-12-20);
-     next, M5 closed: its input boundary reviewed (TESTING.md T10), every fuzz target
-     900 s with no finding (TESTING.md T6), and its version (TESTING.md V2).
+     its input boundary reviewed (2026-12-20, Q46 opened); next, M5 closed: every fuzz
+     target 900 s with no finding (TESTING.md T6), and its version (TESTING.md V2).
   2. M6, lattices (Q15, §2).
   3. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
@@ -133,7 +130,8 @@ History is in git.
     hollowed sphere's Hermite data 32.6 s of its 42.0 s, its thickness field 25.8 s
     (2026-12-05).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+  - M5's input boundary: Q46 opened, the measurements probed (2026-12-20).
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 
@@ -382,7 +380,7 @@ those take. The slope and the view are left to the process measurements (§1, th
       corrected across the wall (answers Q43 and Q43b; `spikes/q43-thickness-cover`,
       `spikes/q43b-thickness-medial`, ADR-0025)
 - [x] Retrospective and refactoring (PLANNING.md §7)
-- [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
+- [x] The input boundary reviewed (TESTING.md T10, ADR-0024)
 - [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
 - [ ] **Accepted when** M1's parts are measured by each, against references worked out
       apart from the code
@@ -408,6 +406,7 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | :--- | :--- | :--- | :--- |
 | Q44 | Against arris's B-rep, do M1's parts' slope and visibility hold ADR-0056's and ADR-0057's figures at h 1, within a test's CPU? | the casing, by the rule as amended by the owner (2026-12-19): levy1° on the lattice within 2.4e-2, off it within 7.026e-3; none hidden read seen; the impeller reported, not judged | `spikes/q44-m1-slope-visibility` (run 2026-12-19), ADR-0056 and ADR-0057 rewritten |
 | Q45 | Which normal does a Hermite crossing take where a ridge between two faces lies on a lattice plane, M1's casing's at z = 4 reading their bisector, and how is a ridge's strip told to the user? | not set; the product unchanged by Q44 (the owner, 2026-12-19) | a spike |
+| Q46 | How is a wall thickness field's time bounded on thick solids, a cube of 150 at h 1 taking 24.59 s and one of 200 past 60 s, each inside voxel set against every medial ball binned in its leaf, which the region budget does not count? | not set: M5's review (ADR-0043, 2026-12-20) | a spike |
 | Q15 | What does a lattice of many struts cost to evaluate, and how are they binned? | struts binned by leaf-sized cells | a spike before M6 |
 | Q39 | Does stampo's `grid/` hand its level-set operations to brodo 2.0's `pentola`, which took them from it and changed them: Booleans splitting an upper node's tiles, Hermite data optional, a BVH's nearest search, a lattice's origin, a blend past the band refused rather than widened? What stays: the dual numbers (`Dual`, `Sens`), the sources grid, the joins the grid shares with the pointwise field (`grid/csg.rs`'s `round`, `bevel`, `blended`, bit for bit)? Which bits change? | the sources grid dropped (`evaluate_with_sources`, `Sourced`, ADR-0026), the faces named by the pointwise field alone (the owner, 2026-12-11); the duals kept in stampo | a spike once 2.0.0 is on crates.io (the owner, 2026-12-11) |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |

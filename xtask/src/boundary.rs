@@ -1,11 +1,15 @@
 //! The input boundary's probe cases (TESTING.md T10, ADR-0024): graphs a reader could
 //! return whose work grows with a size, M4's review's, the curves and laws through points
-//! of M4a's, the faces' names of M4b's, M9's chamfers, sweeps and lofts, and M8's
-//! sensitivities.
+//! of M4a's, the faces' names of M4b's, M9's chamfers, sweeps and lofts, M8's
+//! sensitivities, and M5's measurements.
 
 use std::f64::consts::PI;
 
-use stampo::{FaceNames, Settings, Unit, evaluate, faces_at, named_mesh, sensitivity};
+use stampo::mass::estimated;
+use stampo::{
+    FaceNames, Settings, Unit, Visibility, closed_voids, evaluate, faces_at, mass_properties,
+    named_mesh, sensitivity, surface_area, thickness_field, thin_walls,
+};
 use stampo_param::primitives::cuboid;
 use stampo_param::{
     Blend, BlendOperation, Chamfer, Curve, Curve3d, Cylinder, Formula, Graph, Law, LinearPattern,
@@ -14,7 +18,7 @@ use stampo_param::{
 };
 
 /// The cases, each with what it builds from `size`.
-pub const CASES: [(&str, &str); 22] = [
+pub const CASES: [(&str, &str); 29] = [
     ("b1", "two cubes of 10 blended by radius SIZE"),
     ("b2", "a chain of SIZE blends, each joining a cube moved along x"),
     ("b3", "SIZE blends, each of the one before with itself"),
@@ -37,6 +41,13 @@ pub const CASES: [(&str, &str); 22] = [
     ("d2", "∂φ/∂p at a point of a cylinder, a chain of SIZE formulas each of 512 operands"),
     ("d3", "∂φ/∂p at a point of a pattern of SIZE cylinders whose step is p"),
     ("d4", "∂φ/∂p at 100 points of w1's sweep along a helix of SIZE points, moved by p"),
+    ("m1", "a cube of SIZE at h = 1: its wall thickness field"),
+    ("m2", "two cubes of 2, SIZE apart along each axis, at h = 1: their closed voids"),
+    ("m3", "a cube of 100 at h = 1: its walls thinner than SIZE"),
+    ("m4", "a row of SIZE cubes of 2, 3 apart, at h = 0.5: its facets seen from +z"),
+    ("m5", "m4's row seen from (1, 0, 0.001), along it, each ray grazing the cubes' tops"),
+    ("m6", "a cube of SIZE at h = 1: its mass properties, surface area and estimate"),
+    ("m7", "a row of SIZE cubes of 2, 3 apart: its B-rep's mass properties by arris"),
 ];
 
 /// Runs `CASE SIZE [h]`: the line to print, or what was wrong with the arguments.
@@ -60,6 +71,9 @@ pub fn run(args: &[String]) -> Result<String, String> {
         "n1" => return face_names(size).map_err(|e| e.to_string()),
         "n2" | "n3" => return row_named(case == "n2", size).map_err(|e| e.to_string()),
         "d1" | "d2" | "d3" | "d4" => return derivative(case, size).map_err(|e| e.to_string()),
+        "m1" | "m2" | "m3" | "m4" | "m5" | "m6" | "m7" => {
+            return measured(case, size).map_err(|e| e.to_string());
+        }
         _ => {}
     }
     let mut graph = Graph::new(Unit::Millimetre);
@@ -317,6 +331,105 @@ fn parametrised(
             let at = [Value::from(p), Value::from(0.0), Value::from(0.0)];
             (g.add(Node::Transform(Transform::new(s).moved(at)))?, p)
         }
+    })
+}
+
+type Probed = Result<String, Box<dyn std::error::Error>>;
+
+/// A measurement's case, `m1` to `m7`, on a graph evaluated as its line says.
+fn measured(case: &str, size: u32) -> Probed {
+    match case {
+        "m1" | "m2" | "m3" => walls(case, size),
+        "m4" | "m5" => sight(case == "m4", size),
+        _ => mass(case == "m6", size),
+    }
+}
+
+/// A row of `size` cubes of 2, 3 apart along x.
+fn row(g: &mut Graph, size: u32) -> Result<NodeId, stampo_param::GraphError> {
+    let c = cuboid(g, [2.0, 2.0, 2.0])?;
+    g.add(Node::LinearPattern(LinearPattern::new(c, [3.0, 0.0, 0.0], f64::from(size))))
+}
+
+fn refused(error: &dyn std::fmt::Display) -> String {
+    format!("RESULT refused: {error}")
+}
+
+/// `m1` a thickness field, `m2` closed voids, `m3` thin walls, each at h = 1.
+fn walls(case: &str, size: u32) -> Probed {
+    let mut g = Graph::new(Unit::Millimetre);
+    let wide = f64::from(size);
+    let settings = Settings::new(1.0, Settings::DEFAULT_BAND)?;
+    Ok(match case {
+        "m1" => {
+            let root = cuboid(&mut g, [wide, wide, wide])?;
+            match thickness_field(&g, root, &settings) {
+                Ok(field) => format!("RESULT ok {} leaves", field.grid.topology().leaf_count()),
+                Err(error) => refused(&error),
+            }
+        }
+        "m2" => {
+            let a = cuboid(&mut g, [2.0, 2.0, 2.0])?;
+            let b = g.add(Node::Transform(Transform::new(a).moved([wide, wide, wide])))?;
+            let root = g.add(Node::Union(Union::new(vec![a, b])))?;
+            match evaluate(&g, root, &settings).and_then(|sdf| closed_voids(&sdf)) {
+                Ok(voids) => format!("RESULT ok {} voids", voids.len()),
+                Err(error) => refused(&error),
+            }
+        }
+        _ => {
+            let root = cuboid(&mut g, [100.0, 100.0, 100.0])?;
+            match thin_walls(&g, root, &settings, wide) {
+                Ok(found) => format!("RESULT ok {} medial voxels", found.len()),
+                Err(error) => refused(&error),
+            }
+        }
+    })
+}
+
+/// A row of `size` cubes seen at h = 0.5, from +z if `above`, else along the row.
+fn sight(above: bool, size: u32) -> Probed {
+    let mut g = Graph::new(Unit::Millimetre);
+    let root = row(&mut g, size)?;
+    let settings = Settings::new(0.5, Settings::DEFAULT_BAND)?
+        .with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;
+    let d = if above { [0.0, 0.0, 1.0] } else { [1.0, 0.0, 0.001] };
+    let seen = evaluate(&g, root, &settings)
+        .and_then(|sdf| Visibility::new(&sdf))
+        .and_then(|v| Ok((v.facets().len(), v.seen(d)?)));
+    Ok(match seen {
+        Ok((n, seen)) => {
+            let k = seen.iter().filter(|s| **s).count();
+            format!("RESULT ok {k} of {n} facets seen")
+        }
+        Err(error) => refused(&error),
+    })
+}
+
+/// `m6` a cube of `size` measured from its SDF at h = 1, `m7` a row of `size` cubes from its
+/// B-rep by arris.
+fn mass(sdf: bool, size: u32) -> Probed {
+    let mut g = Graph::new(Unit::Millimetre);
+    if !sdf {
+        let root = row(&mut g, size)?;
+        let Representation::Brep(shape) = g.representation(root)? else {
+            return Ok("RESULT refused: no B-rep".to_owned());
+        };
+        return Ok(match stampo_brep::brep(&shape).and_then(|b| b.mass_properties()) {
+            Ok(m) => format!("RESULT ok volume {:.0}", m.volume),
+            Err(error) => refused(&error),
+        });
+    }
+    let wide = f64::from(size);
+    let root = cuboid(&mut g, [wide, wide, wide])?;
+    let settings = Settings::new(1.0, Settings::DEFAULT_BAND)?
+        .with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;
+    let measures = evaluate(&g, root, &settings).and_then(|sdf| {
+        Ok((mass_properties(&sdf)?, surface_area(&sdf)?, estimated(&g, root, &settings)?))
+    });
+    Ok(match measures {
+        Ok((m, area, _)) => format!("RESULT ok volume {:.0}, area {area:.0}", m.volume),
+        Err(error) => refused(&error),
     })
 }
 

@@ -1,7 +1,7 @@
 # ADR-0043: The input boundary is reviewed before each version, and its findings bounded
 
 - **Status**: Accepted
-- **Date**: 2026-11-20, rewritten 2026-12-10
+- **Date**: 2026-11-20, rewritten 2026-12-10 and 2026-12-20
 
 ## Context
 
@@ -126,6 +126,27 @@ of the probe's 4 GB stop.
   and 0.02 GB (load 2.39 2.38 2.33 at the first's start, 2026-12-10). Their figures were
   lowered to 0.24 s and 0.03 GB and to 0.13 s and 0.02 GB (the owner, 2026-12-10), so
   that a return to the whole grid fails the probe.
+- M5's (2026-12-20), of the measurements on an SDF evaluated from a read graph, which no
+  review had taken: `thickness_field` and `thin_walls`, `closed_voids`, `facets`,
+  `area_between` and `Visibility`, `mass_properties`, `surface_area` and `estimated`, and
+  `stampo-brep`'s `Brep::mass_properties` and `surface_area`. No limit added. The probe
+  runs a cube's thickness field (`m1`), two cubes far apart for their closed voids (`m2`),
+  a cube's walls thinner than a minimum past its size (`m3`), a row of cubes seen from
+  above (`m4`) and along it, its rays leaving the cubes' tops at 0.001 (`m5`), a cube's
+  mass properties, area and estimate (`m6`), and a row of cubes' B-rep measured by arris
+  (`m7`). Each was run at sizes ten times apart (`boundary.py`, 2026-12-20): `m2` 0.13 s
+  at 100 and at 10 000; `m3` 1.47 s at 10, 7.52 s at 100, 8.56 s at 1000, the split
+  bounded by the cube; `m4` and `m5` 0.13 s at 10, 0.78 s at 1000, 7.44 s and 7.49 s and
+  1.74 GB at 10 000, no ray found crossing the row's boxes one by one; `m6` 0.13 s at 20,
+  1.95 s at 200, 7.60 s and 0.74 GB at 400; `m7` 0.13 s at 10 and 50, its fusing
+  refused past 300 faces at 100 before arris runs. Their figures are those runs, `m1`'s
+  at 100. One finding, its fix not known: a thickness field's time grows past its voxels',
+  `m1` 0.35 s at 20, 0.67 s at 50, 4.04 s at 100 (4.63 s run again), 24.59 s at 150 and
+  past 60 s at 200, about the side to the power 4.5 between 100 and 150, a solid of
+  8·10⁶ voxels within the default budget. Each inside voxel is set against every medial
+  ball binned in its leaf (`grid/thickness.rs`'s `stamp_thickness`), and a thick solid's
+  balls grow in number and in reach with its walls, which the region budget does not
+  count. It is open as Q46.
 
 **Errors no input reaches** (the whole review's register, 2026-11-22, the owner approving
 that such an error is kept and named rather than removed): `EvalError::UnsupportedTile`,
