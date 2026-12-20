@@ -1,0 +1,28 @@
+[package]
+name = "q15-lattice"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
+# Q15: what a beam lattice of many struts costs to evaluate, and how its struts are found
+# at a point (REPORT.md). It builds a copy of stampo patched by copy.patch, which adds the
+# hidden module `lattice_spike`. Built in the release profile, a user's, since the question
+# is a user's time. Nothing from outside the repository but what the workspace already takes.
+[workspace]
+
+[dependencies]
+stampo = { path = "../../crates/stampo" }
+stampo-param = { path = "../../crates/stampo-param" }
+# The process's CPU, user and system, at its end (getrusage); already in the workspace's lock.
+libc = "=0.2.191"
+
+# The workspace's own profiles (docs/templates/spike.md item 4); it sets no release profile.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev.package.stampo]
+opt-level = 1
+
+[profile.dev.package.stampo-param]
+opt-level = 1

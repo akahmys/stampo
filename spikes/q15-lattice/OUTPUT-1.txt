@@ -1,0 +1,34 @@
+## run.sh 1d65a44 2026-12-20
+check sc cells 8 h 0.2: Region against All: lattice the same (171520 values), cut the same (171520 values)
+check sc cells 8 h 0.2: Periodic against All: lattice the same (171520 values), cut the same (171520 values)
+check sc cells 8 h 0.2: Narrowed against All: lattice topology differs: 335 / 275 leaves, 0 / 0 tiles, cut topology differs: 335 / 275 leaves, 0 / 0 tiles
+check sc cells 8 h 0.2: All against the reference at 171520 lattice voxels: largest difference 2.384e-8, 0 past half an f32 ulp of the band
+check bcc cells 8 h 0.2: Region against All: lattice the same (175616 values), cut the same (175616 values)
+check bcc cells 8 h 0.2: Periodic against All: lattice the same (175616 values), cut the same (175616 values)
+check bcc cells 8 h 0.2: Narrowed against All: lattice 3264 of 175616 differ, cut 2256 of 175616 differ
+check bcc cells 8 h 0.2: All against the reference at 175616 lattice voxels: largest difference 2.384e-8, 0 past half an f32 ulp of the band
+check oct cells 8 h 0.2: Region against All: lattice the same (175616 values), cut the same (175616 values)
+check oct cells 8 h 0.2: Periodic against All: lattice the same (175616 values), cut the same (175616 values)
+check oct cells 8 h 0.2: Narrowed against All: lattice 6744 of 175616 differ, cut 4728 of 175616 differ
+check oct cells 8 h 0.2: All against the reference at 175616 lattice voxels: largest difference 2.746e-8, 0 past half an f32 ulp of the band
+check bcc-off cells 8 h 0.2: Region against All: lattice the same (175616 values), cut the same (175616 values)
+check bcc-off cells 8 h 0.2: Periodic against All: lattice the same (175616 values), cut the same (175616 values)
+check bcc-off cells 8 h 0.2: Narrowed against All: lattice 3120 of 175616 differ, cut 2160 of 175616 differ
+check bcc-off cells 8 h 0.2: All against the reference at 175616 lattice voxels: largest difference 2.943e-8, 0 past half an f32 ulp of the band
+check graded cells 8 h 0.2: Region against All: lattice the same (175616 values), cut the same (175616 values)
+check graded cells 8 h 0.2: Periodic against All: lattice the same (175616 values), cut the same (175616 values)
+check graded cells 8 h 0.2: Narrowed against All: lattice 424 of 175616 differ, cut 424 of 175616 differ
+check graded cells 8 h 0.2: All against the reference at 175616 lattice voxels: largest difference 2.964e-8, 0 past half an f32 ulp of the band
+check steep cells 8 h 0.2: Region against All: lattice the same (175616 values), cut the same (175616 values)
+check steep cells 8 h 0.2: Periodic against All: lattice the same (175616 values), cut the same (175616 values)
+check steep cells 8 h 0.2: Narrowed against All: lattice the same (175616 values), cut the same (175616 values)
+check steep cells 8 h 0.2: All against the reference at 175616 lattice voxels: largest difference 2.895e-8, 0 past half an f32 ulp of the band
+check sphere cells 8 h 0.2: Region against All: lattice the same (91648 values), cut the same (91648 values)
+check sphere cells 8 h 0.2: Periodic against All: lattice the same (91648 values), cut the same (91648 values)
+check sphere cells 8 h 0.2: Narrowed against All: lattice 3264 of 91648 differ, cut 2256 of 91648 differ
+check sphere cells 8 h 0.2: All against the reference at 91648 lattice voxels: largest difference 2.384e-8, 0 past half an f32 ulp of the band
+check sc cells 8 h 0.1: Region against All: lattice the same (733184 values), cut the same (733184 values)
+
+thread 'main' (26657866) panicked at src/main.rs:149:72:
+called `Result::unwrap()` on an `Err` value: NotFinite
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

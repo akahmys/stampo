@@ -1,0 +1,424 @@
+diff -ruN q15-base/crates/stampo/src/lattice_spike.rs q15-copy/crates/stampo/src/lattice_spike.rs
+--- a/crates/stampo/src/lattice_spike.rs	1970-01-01 09:00:00
++++ b/crates/stampo/src/lattice_spike.rs	2026-12-20 16:14:16
+@@ -0,0 +1,408 @@
++//! Q15's spike: a beam lattice's field, its struts found three ways, rasterized as
++//! `raster::rasterize` does and cut by a body by `csg::join`'s intersection. Not product
++//! code: `spikes/q15-lattice` alone calls it.
++#![allow(missing_docs, clippy::all, clippy::pedantic, clippy::nursery, clippy::restriction)]
++
++use std::collections::HashMap;
++use std::time::Instant;
++
++use brodo::grid::Grid;
++use brodo::tree::Coord;
++use stampo_param::{Graph, NodeId};
++
++use crate::error::EvalError;
++use crate::grid::csg;
++use crate::grid::layers::{self, Edit, LEAF_EDGE, Layers, sampled, set_tiles, to_f32};
++use crate::settings::Settings;
++use crate::vector::SQRT_3;
++
++/// As `raster::REACH_VOXELS`.
++const REACH_VOXELS: f64 = 3.5 * SQRT_3;
++
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub enum Cell {
++    /// Three struts from the cell's corner along +x, +y, +z.
++    Simple,
++    /// Eight struts from the corners to the centre.
++    BodyCentred,
++    /// FCC's nearest-neighbour bonds: six from each of the four lattice points, twelve
++    /// meeting at each node.
++    Octet,
++}
++
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub enum Mode {
++    /// Every strut at every point.
++    All,
++    /// Each leaf-sized region's struts, listed once from the cells its reach meets.
++    Region,
++    /// At each point, the struts of the cells its reach meets.
++    Periodic,
++    /// `Region` broken on purpose: its lists cut 0.8 short of the reach, which the check
++    /// against `All` must find.
++    Narrowed,
++}
++
++#[derive(Clone, Copy, Debug)]
++pub struct Lattice {
++    pub cell: Cell,
++    pub size: f64,
++    /// The radius at z = z0 and at z = z1, linear between, constant past.
++    pub r0: f64,
++    pub r1: f64,
++    pub z0: f64,
++    pub z1: f64,
++    /// A cell's corner.
++    pub origin: [f64; 3],
++}
++
++type Seg = ([f64; 3], [f64; 3]);
++
++impl Lattice {
++    fn local(&self) -> Vec<Seg> {
++        let a = self.size;
++        match self.cell {
++            Cell::Simple => vec![
++                ([0.0; 3], [a, 0.0, 0.0]),
++                ([0.0; 3], [0.0, a, 0.0]),
++                ([0.0; 3], [0.0, 0.0, a]),
++            ],
++            Cell::BodyCentred => {
++                let c = [0.5 * a; 3];
++                let mut s = Vec::new();
++                for x in [0.0, a] {
++                    for y in [0.0, a] {
++                        for z in [0.0, a] {
++                            s.push(([x, y, z], c));
++                        }
++                    }
++                }
++                s
++            }
++            Cell::Octet => {
++                let h = 0.5 * a;
++                let basis = [[0.0, 0.0, 0.0], [h, h, 0.0], [h, 0.0, h], [0.0, h, h]];
++                // the six of the twelve (±h, ±h, 0) and permutations whose first nonzero
++                // component is positive
++                let v = [
++                    [h, h, 0.0],
++                    [h, -h, 0.0],
++                    [h, 0.0, h],
++                    [h, 0.0, -h],
++                    [0.0, h, h],
++                    [0.0, h, -h],
++                ];
++                let mut s = Vec::new();
++                for b in basis {
++                    for d in v {
++                        s.push((b, [b[0] + d[0], b[1] + d[1], b[2] + d[2]]));
++                    }
++                }
++                s
++            }
++        }
++    }
++
++    /// The local struts' box, relative to a cell's corner.
++    fn extent(&self) -> ([f64; 3], [f64; 3]) {
++        let (mut lo, mut hi) = ([f64::MAX; 3], [f64::MIN; 3]);
++        for (p, q) in self.local() {
++            for i in 0..3 {
++                lo[i] = lo[i].min(p[i]).min(q[i]);
++                hi[i] = hi[i].max(p[i]).max(q[i]);
++            }
++        }
++        (lo, hi)
++    }
++
++    pub fn r_max(&self) -> f64 {
++        self.r0.max(self.r1)
++    }
++
++    pub fn lipschitz(&self) -> f64 {
++        1.0 + ((self.r1 - self.r0) / (self.z1 - self.z0)).abs()
++    }
++
++    pub fn radius(&self, z: f64) -> f64 {
++        let t = ((z - self.z0) / (self.z1 - self.z0)).clamp(0.0, 1.0);
++        self.r0 + (self.r1 - self.r0) * t
++    }
++
++    /// The struts of the cells meeting the box [lo, hi], cell by cell, z slowest.
++    fn struts_in(&self, lo: [f64; 3], hi: [f64; 3], out: &mut Vec<Seg>, local: &[Seg]) {
++        let (elo, ehi) = self.extent();
++        let a = self.size;
++        let g = self.origin;
++        let k: [(i64, i64); 3] = std::array::from_fn(|i| {
++            (
++                ((lo[i] - g[i] - ehi[i]) / a).floor() as i64,
++                ((hi[i] - g[i] - elo[i]) / a).ceil() as i64,
++            )
++        });
++        for z in k[2].0..=k[2].1 {
++            for y in k[1].0..=k[1].1 {
++                for x in k[0].0..=k[0].1 {
++                    let o = [x as f64 * a + g[0], y as f64 * a + g[1], z as f64 * a + g[2]];
++                    for (p, q) in local {
++                        let s = (add(*p, o), add(*q, o));
++                        if seg_box(&s, lo, hi) {
++                            out.push(s);
++                        }
++                    }
++                }
++            }
++        }
++    }
++
++    /// The field at `p` from `struts`; where there are none, `far`, a distance at which a
++    /// strut, were there one, would leave the value at the band or past the classifying
++    /// limit, as every strut left out does (the first run's `NotFinite`, REPORT.md).
++    fn at(&self, p: [f64; 3], struts: &[Seg], far: f64) -> f64 {
++        if struts.is_empty() {
++            return far;
++        }
++        let mut d = f64::INFINITY;
++        for s in struts {
++            d = d.min(segment_distance(p, s));
++        }
++        d - self.radius(p[2])
++    }
++}
++
++fn add(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
++    [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
++}
++
++/// Whether the segment's box meets [lo, hi].
++fn seg_box(s: &Seg, lo: [f64; 3], hi: [f64; 3]) -> bool {
++    (0..3).all(|i| s.0[i].min(s.1[i]) <= hi[i] && s.0[i].max(s.1[i]) >= lo[i])
++}
++
++pub fn segment_distance(p: [f64; 3], (a, b): &Seg) -> f64 {
++    let ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
++    let ap = [p[0] - a[0], p[1] - a[1], p[2] - a[2]];
++    let l2 = ab[0] * ab[0] + ab[1] * ab[1] + ab[2] * ab[2];
++    let t = ((ap[0] * ab[0] + ap[1] * ab[1] + ap[2] * ab[2]) / l2).clamp(0.0, 1.0);
++    let d = [ap[0] - t * ab[0], ap[1] - t * ab[1], ap[2] - t * ab[2]];
++    (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt()
++}
++
++#[derive(Debug, Default)]
++pub struct Stats {
++    pub regions: usize,
++    pub leaves: usize,
++    pub tiles: usize,
++    /// Struts held: the whole list for `All`, the regions' lists summed for `Region`.
++    pub held: usize,
++    /// Struts tested at voxels, summed.
++    pub tested: u64,
++    pub crossings: u64,
++    pub body_s: f64,
++    pub list_s: f64,
++    pub raster_s: f64,
++    pub join_s: f64,
++    pub hermite_s: f64,
++    /// The largest |Δφ|/h between neighbouring voxels along x, y, z within a leaf, both
++    /// within the band.
++    pub slope: f64,
++}
++
++/// `body` cut to `lattice`, its struts found by `mode`; with `crossings`, every edge
++/// between neighbouring voxel centres within a leaf where the lattice's field changes
++/// sign bisected 52 times on the same field, as Hermite data's crossings would be.
++pub fn evaluate(
++    graph: &Graph,
++    body: NodeId,
++    lattice: &Lattice,
++    mode: Mode,
++    settings: &Settings,
++    crossings: bool,
++) -> Result<(Grid<f32>, Grid<f32>, Stats), EvalError> {
++    let mut stats = Stats::default();
++    let t = Instant::now();
++    let b = crate::evaluate(graph, body, settings)?;
++    stats.body_s = t.elapsed().as_secs_f64();
++    let body_layers = Layers { sdf: b.grid, sources: None };
++    let origins = layers::origins(body_layers.sdf.topology())?;
++    stats.regions = origins.len();
++    let (h, band) = (settings.voxel_size(), settings.band_width());
++    let big_r = REACH_VOXELS * h;
++    let limit = band + lattice.lipschitz() * big_r;
++    let reach = limit + lattice.r_max();
++    let local = lattice.local();
++    let centre = |o: Coord| o.map(|c| (f64::from(c) + LEAF_EDGE as f64 / 2.0) * h);
++
++    let t = Instant::now();
++    // The struts each region considers, by index into `lists`; for `All`, one list.
++    let mut all = Vec::new();
++    let mut lists: Vec<Vec<Seg>> = Vec::new();
++    match mode {
++        Mode::All => {
++            let (mut lo, mut hi) = ([f64::MAX; 3], [f64::MIN; 3]);
++            for o in &origins {
++                let c = centre(*o);
++                for i in 0..3 {
++                    lo[i] = lo[i].min(c[i] - big_r - reach);
++                    hi[i] = hi[i].max(c[i] + big_r + reach);
++                }
++            }
++            lattice.struts_in(lo, hi, &mut all, &local);
++            stats.held = all.len();
++        }
++        Mode::Region | Mode::Narrowed => {
++            lists = origins
++                .iter()
++                .map(|o| {
++                    let c = centre(*o);
++                    let mut v = Vec::new();
++                    lattice.struts_in(c.map(|x| x - reach), c.map(|x| x + reach), &mut v, &local);
++                    let keep = if mode == Mode::Narrowed { reach - 0.8 } else { reach };
++                    v.retain(|s| segment_distance(c, s) <= keep);
++                    v
++                })
++                .collect();
++            stats.held = lists.iter().map(Vec::len).sum();
++        }
++        Mode::Periodic => {}
++    }
++    stats.list_s = t.elapsed().as_secs_f64();
++
++    let index: HashMap<Coord, usize> = origins.iter().enumerate().map(|(i, o)| (*o, i)).collect();
++    let periodic = |p: [f64; 3], r: f64| {
++        let mut v = Vec::new();
++        lattice.struts_in(p.map(|x| x - r), p.map(|x| x + r), &mut v, &local);
++        lattice.at(p, &v, reach)
++    };
++    let phi = |region: usize, p: [f64; 3]| -> f64 {
++        match mode {
++            Mode::All => lattice.at(p, &all, reach),
++            Mode::Region | Mode::Narrowed => lattice.at(p, &lists[region], reach),
++            Mode::Periodic => periodic(p, reach),
++        }
++    };
++
++    let t = Instant::now();
++    let (mut leaves, mut tiles) = (Vec::new(), Vec::new());
++    for (i, o) in origins.iter().enumerate() {
++        let d = phi(i, centre(*o));
++        if d <= -limit {
++            tiles.push(Edit::AddTile(*o));
++        } else if d < limit {
++            leaves.push(Edit::Activate(*o));
++        }
++    }
++    stats.leaves = leaves.len();
++    stats.tiles = tiles.len();
++    leaves.append(&mut tiles);
++    let mut lat = Layers::new(to_f32(band), false)?;
++    lat.edit(&leaves)?;
++    let tested = std::sync::atomic::AtomicU64::new(0);
++    lat.sdf.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
++        let o = t.leaf_origin(n)?;
++        let region = index[&o];
++        let per = match mode {
++            Mode::All => all.len(),
++            Mode::Region | Mode::Narrowed => lists[region].len(),
++            Mode::Periodic => 0,
++        };
++        tested.fetch_add((per * out.len()) as u64, std::sync::atomic::Ordering::Relaxed);
++        for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
++            *value = sampled(phi(region, settings.centre(v)), band)?;
++        }
++        Ok(())
++    })?;
++    stats.tested = tested.into_inner();
++    let inside = to_f32(-band);
++    set_tiles(&mut lat.sdf, |_, _| Ok(inside))?;
++    stats.raster_s = t.elapsed().as_secs_f64();
++
++    // Slope between neighbours within a leaf, both inside the band.
++    {
++        let t = lat.sdf.topology();
++        let mut worst = 0.0_f64;
++        for n in t.leaf_numbers() {
++            let o = t.leaf_origin(n)?;
++            let leaf = lat.sdf.field().leaf(t, n)?;
++            let e = LEAF_EDGE as usize;
++            for z in 0..e {
++                for y in 0..e {
++                    for x in 0..e {
++                        // x fastest, then y, then z (`Topology::leaf_voxels`)
++                        let i = (z * e + y) * e + x;
++                        let a = f64::from(leaf[i]);
++                        for j in [i + 1, i + e, i + e * e] {
++                            let ok = match j - i {
++                                1 => x + 1 < e,
++                                k if k == e => y + 1 < e,
++                                _ => z + 1 < e,
++                            };
++                            if !ok {
++                                continue;
++                            }
++                            let b = f64::from(leaf[j]);
++                            if a.abs() < band * 0.999 && b.abs() < band * 0.999 {
++                                worst = worst.max((a - b).abs() / h);
++                            }
++                        }
++                    }
++                }
++            }
++            let _ = o;
++        }
++        stats.slope = worst;
++    }
++
++    if crossings {
++        let t = Instant::now();
++        let topo = lat.sdf.topology();
++        let count: u64 = brodo::parallel::par_reduce(
++            topo,
++            lat.sdf.field(),
++            0_u64,
++            |n, leaf| -> u64 {
++                let o = topo.leaf_origin(n).expect("leaf");
++                let region = index[&o];
++                let e = LEAF_EDGE as usize;
++                let mut c = 0;
++                for x in 0..e {
++                    for y in 0..e {
++                        for z in 0..e {
++                            let i = (z * e + y) * e + x;
++                            for (axis, j, ok) in
++                                [(0, i + 1, x + 1 < e), (1, i + e, y + 1 < e), (2, i + e * e, z + 1 < e)]
++                            {
++                                if !ok || (leaf[i] < 0.0) == (leaf[j] < 0.0) {
++                                    continue;
++                                }
++                                let v = [o[0] + x as i32, o[1] + y as i32, o[2] + z as i32];
++                                let mut p = settings.centre(v);
++                                let mut q = p;
++                                q[axis] += h;
++                                let sp = phi(region, p) < 0.0;
++                                for _ in 0..52 {
++                                    let m = [0.5 * (p[0] + q[0]), 0.5 * (p[1] + q[1]), 0.5 * (p[2] + q[2])];
++                                    if (phi(region, m) < 0.0) == sp {
++                                        p = m;
++                                    } else {
++                                        q = m;
++                                    }
++                                }
++                                c += 1;
++                            }
++                        }
++                    }
++                }
++                c
++            },
++            |a, b| a + b,
++        )?;
++        stats.crossings = count;
++        stats.hermite_s = t.elapsed().as_secs_f64();
++    }
++
++    let t = Instant::now();
++    let lattice_grid = lat.sdf.clone();
++    let cut = csg::join(csg::Boolean::Intersection, body_layers, &lat)?;
++    stats.join_s = t.elapsed().as_secs_f64();
++    Ok((cut.sdf, lattice_grid, stats))
++}
+diff -ruN q15-base/crates/stampo/src/lib.rs q15-copy/crates/stampo/src/lib.rs
+--- a/crates/stampo/src/lib.rs	2026-12-20 15:09:59
++++ b/crates/stampo/src/lib.rs	2026-12-20 16:03:22
+@@ -32,6 +32,8 @@
+ mod grid;
+ mod hermite;
+ mod instance;
++#[doc(hidden)]
++pub mod lattice_spike;
+ pub mod law;
+ pub mod map;
+ pub mod mass;
