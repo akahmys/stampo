@@ -19,8 +19,9 @@ use crate::graph::{Graph, NodeId};
 use crate::law::Law;
 use crate::node::{
     Blend, BlendOperation, Chamfer, CircularPattern, Closing, Cylinder, Difference, Extrusion,
-    Intersection, LinearPattern, Loft, MeridionalMap, Node, Offset, OnMap, Opening, Profile,
-    Revolution, Ruled, Scroll, Section, Shell, Sweep, Thickening, Tpms, TpmsKind, Transform, Union,
+    Intersection, Lattice, LatticeCell, LinearPattern, Loft, MeridionalMap, Node, Offset, OnMap,
+    Opening, Profile, Revolution, Ruled, Scroll, Section, Shell, Sweep, Thickening, Tpms, TpmsKind,
+    Transform, Union,
 };
 use crate::scalar::{Formula, Parameter, Value};
 use crate::template::Composite;
@@ -178,6 +179,7 @@ fn within(document: &Document, limits: &ReadLimits) -> Result<(), GraphError> {
             | Entry::Intersection { .. }
             | Entry::Transform { .. }
             | Entry::Tpms { .. }
+            | Entry::Lattice { .. }
             | Entry::Blend { .. }
             | Entry::Chamfer { .. }
             | Entry::Shell { .. }
@@ -289,6 +291,12 @@ const fn value(v: ValueEntry) -> Value {
 fn tpms_node(kind: TpmsKindEntry, body: u32, period: ValueEntry, thickness: ValueEntry) -> Node {
     let body = NodeId::from_index(body);
     Node::Tpms(Tpms::new(kind.read(), body, value(period), value(thickness)))
+}
+
+/// A lattice as written: its body, then its law.
+fn lattice_node(cell: LatticeCellEntry, [body, radius]: [u32; 2], size: ValueEntry) -> Node {
+    let [body, radius] = [body, radius].map(NodeId::from_index);
+    Node::Lattice(Lattice::new(cell.read(), body, radius, value(size)))
 }
 
 /// A shell as written.
@@ -434,6 +442,7 @@ fn node(entry: Entry, id: NodeId) -> Result<Node, GraphError> {
             Node::Intersection(Intersection::new(at(a), at(b)))
         }
         Entry::Tpms { kind, body, period, thickness } => tpms_node(kind, body, period, thickness),
+        Entry::Lattice { cell, body, radius, size } => lattice_node(cell, [body, radius], size),
         Entry::Blend { operation, operands: [a, b], radius } => blend(operation, [a, b], radius),
         Entry::Chamfer { operation, operands, distances: c } => chamfer(operation, operands, c),
         Entry::Shell { operand, thickness } => shell(operand, thickness),
@@ -591,6 +600,12 @@ enum Entry {
         period: ValueEntry,
         thickness: ValueEntry,
     },
+    Lattice {
+        cell: LatticeCellEntry,
+        body: u32,
+        radius: u32,
+        size: ValueEntry,
+    },
     Blend {
         operation: BlendOperationEntry,
         operands: [u32; 2],
@@ -669,6 +684,30 @@ impl TpmsKindEntry {
             Self::Gyroid => TpmsKind::Gyroid,
             Self::SchwarzP => TpmsKind::SchwarzP,
             Self::Diamond => TpmsKind::Diamond,
+        }
+    }
+}
+
+/// A lattice's unit cell as written.
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+enum LatticeCellEntry {
+    SimpleCubic,
+    BodyCentred,
+}
+
+impl LatticeCellEntry {
+    const fn of(cell: LatticeCell) -> Self {
+        match cell {
+            LatticeCell::SimpleCubic => Self::SimpleCubic,
+            LatticeCell::BodyCentred => Self::BodyCentred,
+        }
+    }
+
+    const fn read(self) -> LatticeCell {
+        match self {
+            Self::SimpleCubic => LatticeCell::SimpleCubic,
+            Self::BodyCentred => LatticeCell::BodyCentred,
         }
     }
 }
@@ -840,6 +879,23 @@ impl Numbering<'_> {
         })
     }
 
+    fn thickening(&self, t: &Thickening) -> Result<Entry, GraphError> {
+        Ok(Entry::Thickening {
+            surface: self.id(&t.surface())?,
+            law: self.id(&t.law())?,
+            lipschitz: self.value(t.lipschitz())?,
+        })
+    }
+
+    fn lattice(&self, l: &Lattice) -> Result<Entry, GraphError> {
+        Ok(Entry::Lattice {
+            cell: LatticeCellEntry::of(l.cell()),
+            body: self.id(&l.body())?,
+            radius: self.id(&l.radius())?,
+            size: self.value(l.size())?,
+        })
+    }
+
     fn tpms(&self, t: &Tpms) -> Result<Entry, GraphError> {
         Ok(Entry::Tpms {
             kind: TpmsKindEntry::of(t.kind()),
@@ -989,11 +1045,8 @@ fn entry(node: &Node, number: &BTreeMap<NodeId, u32>) -> Result<Entry, GraphErro
         Node::MeridionalMap(m) => Entry::MeridionalMap { meridian: n.id(&m.meridian())? },
         Node::OnMap(o) => Entry::OnMap { map: n.id(&o.map())?, curve: n.id(&o.curve())? },
         Node::Ruled(r) => Entry::Ruled { from: n.id(&r.from())?, to: n.id(&r.to())? },
-        Node::Thickening(t) => Entry::Thickening {
-            surface: n.id(&t.surface())?,
-            law: n.id(&t.law())?,
-            lipschitz: n.value(t.lipschitz())?,
-        },
+        Node::Thickening(t) => n.thickening(t)?,
+        Node::Lattice(l) => n.lattice(l)?,
     })
 }
 

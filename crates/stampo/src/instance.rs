@@ -6,7 +6,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use stampo_param::{
-    CircularPattern, Graph, GraphError, Joined, Meshed, Node, NodeId, Placed, Role, Tangents, Value,
+    CircularPattern, Graph, GraphError, Joined, Lattice, Meshed, Node, NodeId, Placed, Role,
+    Tangents, Value,
 };
 
 use crate::bounds::{reached_bounds, shape_box};
@@ -14,7 +15,7 @@ use crate::error::EvalError;
 use crate::grid::layers::Layers;
 use crate::settings::Settings;
 use crate::transform::{Affine, Placement};
-use crate::{raster, sheet, tpms, transform};
+use crate::{beams, lattice, raster, sheet, tpms, transform};
 
 /// The most general parts a graph's transforms place their operands by, each kept once: a
 /// pattern of 2^20 + 1 copies of a transform is refused past them in 1.23 s holding
@@ -222,6 +223,12 @@ pub(crate) fn parts(
             }
             vec![(t.body(), place)]
         }
+        Role::Meshed(Meshed::Lattice(l)) => {
+            if place != Place::ROOT {
+                return Err(EvalError::PlacedLattice { node: id });
+            }
+            vec![(l.body(), place)]
+        }
         Role::Placed(Placed::Composite(composite)) => {
             vec![(composite.root().ok_or(GraphError::UnknownNode(id))?, place)]
         }
@@ -369,6 +376,40 @@ pub(crate) fn within_budget(
     joins_within_budget(uses, &reached, settings)
 }
 
+/// The regions of the box of the shapes `operand` reaches, counted for the node `id`, and
+/// the box: none where it reaches none.
+fn operand_regions(
+    graph: &Graph,
+    id: NodeId,
+    operand: Instance,
+    settings: &Settings,
+    placements: &mut Placements,
+) -> Result<Option<(u64, raster::Bounds)>, EvalError> {
+    let Some(solid) = reached_bounds(graph, operand, settings, placements)? else {
+        return Ok(None);
+    };
+    Ok(Some((raster::region_count(id, &solid, settings)?, solid)))
+}
+
+/// A lattice's regions and its box: its leaves at its body's regions, and its lists, a
+/// region for each `STRUTS_A_REGION` struts they may hold (ADR-0059); none where its body
+/// reaches no shape.
+fn lattice_regions(
+    graph: &Graph,
+    (id, place): Instance,
+    l: &Lattice,
+    settings: &Settings,
+    placements: &mut Placements,
+) -> Result<Option<(u64, raster::Bounds)>, EvalError> {
+    let Some((regions, body)) =
+        operand_regions(graph, id, (l.body(), place), settings, placements)?
+    else {
+        return Ok(None);
+    };
+    let listed = regions.saturating_mul(beams(graph, id, l)?.most_listed(settings));
+    Ok(Some((regions.saturating_add(listed.div_ceil(lattice::STRUTS_A_REGION)), body)))
+}
+
 /// The leaf-sized regions an instance's own shape considers, and its placed box: none for
 /// an instance with no shape of its own, or whose box holds nothing.
 fn own_regions(
@@ -379,14 +420,13 @@ fn own_regions(
 ) -> Result<Option<(u64, raster::Bounds)>, EvalError> {
     let node = graph.get(id)?;
     Ok(Some(match node.role() {
+        // A shell's inner surface's leaves, split from the solid's tiles, and a lattice's at
+        // its body's regions, at most the regions of the box of the operand's shapes.
         Role::Meshed(Meshed::Shell(s)) => {
-            // The inner surface's leaves, split from the solid's tiles, at most the regions
-            // of the box of the solid's shapes.
-            let Some(solid) = reached_bounds(graph, (s.operand(), place), settings, placements)?
-            else {
-                return Ok(None);
-            };
-            (raster::region_count(id, &solid, settings)?, solid)
+            return operand_regions(graph, id, (s.operand(), place), settings, placements);
+        }
+        Role::Meshed(Meshed::Lattice(l)) => {
+            return lattice_regions(graph, (id, place), l, settings, placements);
         }
         Role::Meshed(Meshed::Offset(o)) => {
             let Some(solid) = reached_bounds(graph, (o.operand(), place), settings, placements)?

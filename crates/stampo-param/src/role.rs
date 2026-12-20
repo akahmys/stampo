@@ -5,8 +5,8 @@ use crate::graph::NodeId;
 use crate::node::BlendOperation;
 use crate::node::{
     Blend, Chamfer, CircularPattern, Closing, Cylinder, Difference, Extrusion, Intersection, Kind,
-    LinearPattern, Loft, Node, Offset, Opening, Revolution, Scroll, Shell, Sweep, Thickening, Tpms,
-    Transform, Union,
+    Lattice, LinearPattern, Loft, Node, Offset, Opening, Revolution, Scroll, Shell, Sweep,
+    Thickening, Tpms, Transform, Union,
 };
 use crate::template::Composite;
 
@@ -85,11 +85,13 @@ impl Joined<'_> {
     }
 }
 
-/// A node made from its operand's grid and mesh.
+/// A node made from its operand's grid: from its mesh too, but for a lattice.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Meshed<'n> {
     /// A sheet cut by its body.
     Tpms(&'n Tpms),
+    /// A beam lattice cut by its body.
+    Lattice(&'n Lattice),
     /// A solid's wall.
     Shell(&'n Shell),
     /// A solid offset by a signed distance.
@@ -122,6 +124,7 @@ impl Node {
             Self::Blend(b) => Role::Joined(Joined::Blend(b)),
             Self::Chamfer(c) => Role::Joined(Joined::Chamfer(c)),
             Self::Tpms(t) => Role::Meshed(Meshed::Tpms(t)),
+            Self::Lattice(l) => Role::Meshed(Meshed::Lattice(l)),
             Self::Shell(s) => Role::Meshed(Meshed::Shell(s)),
             Self::Offset(o) => Role::Meshed(Meshed::Offset(o)),
             Self::Opening(o) => Role::Meshed(Meshed::Opening(o)),

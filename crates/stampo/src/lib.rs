@@ -32,6 +32,7 @@ mod foot;
 mod grid;
 mod hermite;
 mod instance;
+mod lattice;
 pub mod law;
 pub mod map;
 pub mod mass;
@@ -83,8 +84,8 @@ use std::sync::Arc;
 use brodo::grid::Grid;
 use brodo::meta::GridMeta;
 use stampo_param::{
-    BlendOperation, FORMAT, Graph, GraphError, Joined, Meshed, Node, NodeId, Role, Shape, Tangents,
-    Tpms, graph_hash,
+    BlendOperation, FORMAT, Graph, GraphError, Joined, Lattice, Meshed, Node, NodeId, Requirement,
+    Role, Shape, Tangents, Tpms, graph_hash,
 };
 
 use crate::bounds::shape_box;
@@ -492,6 +493,10 @@ fn meshed_grid(
                 tpms::cut(id, body, (sheet(graph, t)?, place.angle()), settings, tag)?;
             (cut, field.map(|f| Kept::Sheet(Arc::new(f))))
         }
+        Meshed::Lattice(l) => {
+            let body = made.handed((l.body(), place))?;
+            (lattice::cut(id, body, &beams(graph, id, l)?, settings, tag)?, None)
+        }
         Meshed::Shell(s) => {
             let thickness = scale * graph.number(s.thickness())?;
             let op = (s.operand(), place);
@@ -626,6 +631,22 @@ fn tag(
 pub(crate) fn sheet(graph: &Graph, t: &Tpms) -> Result<tpms::Sheet, EvalError> {
     let (period, thickness) = (graph.number(t.period())?, graph.number(t.thickness())?);
     Ok(tpms::Sheet { kind: t.kind(), period, thickness })
+}
+
+/// A lattice's parameters, the node `id`, as `graph`'s values come to.
+pub(crate) fn beams<'g>(
+    graph: &'g Graph,
+    id: NodeId,
+    l: &Lattice,
+) -> Result<lattice::Beams<'g>, EvalError> {
+    let radius = law::of(graph, l.radius())?;
+    let slope = radius.slope_bound().ok_or(GraphError::InvalidParameter {
+        node: id,
+        parameter: "radius",
+        requirement: Requirement::BoundedSlope,
+    })?;
+    let size = graph.number(l.size())?;
+    Ok(lattice::Beams { cell: l.cell(), size, radius, lipschitz: 1.0 + slope })
 }
 
 /// The shape `node`, placed by `placement`, rasterized into its band: its distance at the

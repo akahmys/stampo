@@ -28,7 +28,7 @@
 pub mod operands;
 
 use operands::kinds::{H, at, check, grid};
-use operands::{blade, settings, sheet, sheet_alone, shell};
+use operands::{blade, block, settings, sheet, sheet_alone, shell};
 
 use std::error::Error;
 
@@ -36,7 +36,7 @@ use brodo::grid::Grid;
 use stampo::{Unit, redistance};
 use stampo_param::{
     Blend, BlendOperation, Chamfer, CircularPattern, Cylinder, Difference, Graph, Intersection,
-    LinearPattern, Node, Tpms, TpmsKind, Transform, Union,
+    Lattice, LatticeCell, Law, LinearPattern, Node, Tpms, TpmsKind, Transform, Union,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -201,6 +201,28 @@ fn a_chamfer_of_a_blade_or_a_sheet_is_the_bevel_s_join() -> Result<(), BoxError>
             |v| bevelled(at(&ga, v), at(&gb, v), 0.5),
             |v| at(&ga, v).min(at(&gb, v)),
         );
+    }
+    Ok(())
+}
+
+/// A body-centred lattice of cells of 2, its radius 0.15 to 0.35 along z, cut by a blade and
+/// by a shell: the larger of the lattice alone, cut by a block so large that it decides
+/// nothing near them, and the body (ADR-0059).
+#[test]
+fn a_lattice_in_a_blade_or_a_shell_is_its_struts_cut_by_it() -> Result<(), BoxError> {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let n = blade(&mut graph, 0.6)?;
+    let m = shell(&mut graph, 4.0, 4.0, 0.0)?;
+    let radius = graph.add(Node::Law(Law::through(&[[-1.0, 0.15], [5.0, 0.35]])?))?;
+    let lattice = |body| Lattice::new(LatticeCell::BodyCentred, body, radius, 2.0);
+    let large = block(&mut graph, [-8.0, -8.0, -4.0], [8.0, 8.0, 7.0])?;
+    let alone = graph.add(Node::Lattice(lattice(large)))?;
+    let s = settings(H, 3)?;
+    let ga = grid(&graph, alone, &s)?;
+    for (name, body) in [("N lattice", n), ("M lattice", m)] {
+        let root = graph.add(Node::Lattice(lattice(body)))?;
+        let (gb, node) = (grid(&graph, body, &s)?, grid(&graph, root, &s)?);
+        check(name, &node, 0.0, |v| at(&ga, v).max(at(&gb, v)), |v| at(&gb, v));
     }
     Ok(())
 }

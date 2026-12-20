@@ -88,8 +88,37 @@ impl Law {
         &self.weights
     }
 
+    /// A bound on the law's slope over its domain: the largest of its derivative's control
+    /// values in size, p (vᵢ₊₁ − vᵢ) / (tᵢ₊ₚ₊₁ − tᵢ₊₁), within whose range the derivative of
+    /// a spline whose weights are all one lies (ADR-0059); none for a law with a weight
+    /// other than one, or a knot repeated so often that a denominator is zero, whose value
+    /// may jump, or a bound past the largest float.
+    #[must_use]
+    pub fn slope_bound(&self) -> Option<f64> {
+        if self.weights.iter().any(|w| w.to_bits() != 1.0_f64.to_bits()) {
+            return None;
+        }
+        let p = f64::from(self.degree);
+        let mut most = 0.0_f64;
+        for (i, pair) in self.values.windows(2).enumerate() {
+            let (lo, hi) = (self.knots.get(i + 1)?, self.knots.get(i + 1 + p_index(self.degree)?)?);
+            let span = hi - lo;
+            if span <= 0.0 {
+                return None;
+            }
+            let &[v0, v1] = pair else { return None };
+            most = most.max((p * (v1 - v0) / span).abs());
+        }
+        most.is_finite().then_some(most)
+    }
+
     pub(crate) fn check(&self, node: NodeId) -> Result<(), GraphError> {
         check_spline(node, self.degree, &self.knots, self.values.len(), &self.weights)?;
         finite_all(node, "values", &self.values)
     }
+}
+
+/// The degree as an index, none past one.
+fn p_index(degree: u32) -> Option<usize> {
+    usize::try_from(degree).ok()
 }

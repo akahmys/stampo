@@ -15,7 +15,8 @@ History is in git.
 - **Next**, in the owner's order (2026-11-30; item 2's place, 2026-12-04), each unit's
   plan approved first (PLANNING.md §7):
   1. M6, lattices (Q15, §2): spike Q15 run (`spikes/q15-lattice`, 2026-12-20) and
-     ADR-0059 accepted (the owner, 2026-12-20); next, the lattice node's plan.
+     ADR-0059 accepted (the owner, 2026-12-20); the lattice node made (2026-12-20); next,
+     the acceptance's plan: a part filled with a graded lattice written as SDF and STL.
   2. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
      R2 and R8a done); then the code read crate by crate, by a subagent given the code
@@ -391,7 +392,8 @@ those take. The slope and the view are left to the process measurements (§1, th
 - [x] Spike: the cost of evaluating many struts, every strut at each point, a list a
       region and the cells' struts at each point (answers Q15; `spikes/q15-lattice`,
       ADR-0059)
-- [ ] A beam lattice node: its unit cells and a law of strut radius, SDF only
+- [x] A beam lattice node: its unit cells and a law of strut radius, SDF only
+      (`Node::Lattice`, ADR-0059)
 - [ ] **Accepted when** a part filled with a graded lattice is written as SDF and STL
 
 ## 3. Open questions and spikes

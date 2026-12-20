@@ -223,7 +223,7 @@ impl Graph {
             {
                 1
             }
-            Role::Meshed(Meshed::Tpms(_))
+            Role::Meshed(Meshed::Tpms(_) | Meshed::Lattice(_))
             | Role::Shape(_)
             | Role::Placed(_)
             | Role::Joined(_)
@@ -262,6 +262,7 @@ impl Graph {
                 | Node::Sweep(_)
                 | Node::Loft(_)
                 | Node::Tpms(_)
+                | Node::Lattice(_)
                 | Node::Blend(_)
                 | Node::Chamfer(_)
                 | Node::Shell(_)

@@ -907,6 +907,7 @@ fn searched_reached(shape: Shape<'_>, by: &Tangents) -> bool {
 const fn meshed_kind(meshed: Meshed<'_>) -> &'static str {
     match meshed {
         Meshed::Tpms(_) => "tpms",
+        Meshed::Lattice(_) => "lattice",
         Meshed::Shell(_) => "shell",
         Meshed::Offset(_) => "offset",
         Meshed::Opening(_) => "opening",
@@ -931,6 +932,7 @@ fn mesh_step<'g>(
             };
             Ok(cut(steps, id, parts, sheet))
         }
+        Meshed::Lattice(_) => Err(EvalError::LatticePoint { node: id }),
         Meshed::Shell(_) => {
             let (Some(Kept::Hollow(hollow)), &[solid]) = (kept, &parts[..]) else {
                 return Err(GraphError::UnknownNode(id).into());

@@ -14,7 +14,7 @@ use crate::vector::SQRT_3;
 
 /// The distance from a leaf-sized region's centre to its farthest sample, in voxels:
 /// 3.5 voxels along each axis.
-const REACH_VOXELS: f64 = 3.5 * SQRT_3;
+pub(crate) const REACH_VOXELS: f64 = 3.5 * SQRT_3;
 
 /// A box in world coordinates outside which the distance is at least the band's
 /// half-width: the node's own bounding box, grown by it.
@@ -108,7 +108,7 @@ fn fill(grid: &mut Grid<u32>, value: u32) -> Result<(), EvalError> {
 
 /// The centre of the leaf-sized region at `origin`, in world coordinates: the mean of its
 /// voxels' centres, (origin + 4)·h, 4 being half a leaf's edge.
-fn region_centre(settings: &Settings, origin: Coord) -> [f64; 3] {
+pub(crate) fn region_centre(settings: &Settings, origin: Coord) -> [f64; 3] {
     origin.map(|o| (f64::from(o) + LEAF_EDGE as f64 / 2.0) * settings.voxel_size())
 }
 

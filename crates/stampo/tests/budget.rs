@@ -11,8 +11,8 @@ use std::time::{Duration, Instant};
 use stampo::{EvalError, Settings, Unit, evaluate, evaluate_with_sources};
 use stampo_param::primitives::cuboid;
 use stampo_param::{
-    CircularPattern, Cylinder, Difference, Graph, Node, NodeId, Requirement, Tpms, TpmsKind,
-    Transform, Union,
+    CircularPattern, Cylinder, Difference, Graph, Lattice, LatticeCell, Law, Node, NodeId,
+    Requirement, Tpms, TpmsKind, Transform, Union,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -60,6 +60,35 @@ fn a_tpms_s_box_is_counted_before_it_is_made() -> Result<(), BoxError> {
         refused.err()
     );
     evaluate(&graph, sheet, &settings(2160)?)?;
+    Ok(())
+}
+
+/// A lattice's regions, its body's box's, and its lists are counted against the budget
+/// before anything is allocated (ADR-0059). Cut by the cylinder of 216 regions at h = 0.5,
+/// a body-centred lattice of cells of 4 and radius 0.5 reaches 1.5 + 4√3·0.5 + 0.5 = 5.464
+/// from a region's centre: ⌊10.93 / 4⌋ + 3 = 5 cells along each axis, 1000 struts a region,
+/// 216 000 in all, 6750 regions at 32 struts each; 6966 its own, 7182 with the cylinder's,
+/// refused at 7181. A cell of 0.05 there would list up to 221³ · 8 struts a region, about
+/// 1.9·10¹⁰ in all, refused at once under the default budget.
+#[test]
+fn a_lattice_s_regions_and_lists_are_counted_before_it_is_made() -> Result<(), BoxError> {
+    let (mut graph, body) = cylinder(10.0)?;
+    let radius = graph.add(Node::Law(Law::constant(0.5)))?;
+    let lattice =
+        graph.add(Node::Lattice(Lattice::new(LatticeCell::BodyCentred, body, radius, 4.0)))?;
+    let fine =
+        graph.add(Node::Lattice(Lattice::new(LatticeCell::BodyCentred, body, radius, 0.05)))?;
+    for (root, most, counted) in [(lattice, 7181, 7182), (fine, Settings::DEFAULT_MAX_REGIONS, 0)] {
+        let start = Instant::now();
+        let refused = evaluate(&graph, root, &settings(most)?);
+        assert!(start.elapsed() < REFUSAL_TIME, "took {:?}", start.elapsed());
+        assert!(
+            matches!(refused, Err(EvalError::OverBudget { regions, .. }) if counted == 0 || regions == counted),
+            "{:?}",
+            refused.err()
+        );
+    }
+    evaluate(&graph, lattice, &settings(7182)?)?;
     Ok(())
 }
 

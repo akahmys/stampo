@@ -34,6 +34,9 @@ pub enum Requirement {
     Corresponding,
     /// An open path, its ends not meeting (ADR-0052).
     Open,
+    /// A law whose slope is bounded by its control values: its weights all one, no knot
+    /// repeated past its degree (ADR-0059).
+    BoundedSlope,
 }
 
 impl core::fmt::Display for Requirement {
@@ -54,6 +57,9 @@ impl core::fmt::Display for Requirement {
                 f.write_str("of the first section's degree, knots and count of control points")
             }
             Self::Open => f.write_str("open, its ends not meeting"),
+            Self::BoundedSlope => {
+                f.write_str("of weights all one and no knot repeated past its degree")
+            }
         }
     }
 }

@@ -94,6 +94,20 @@ pub enum EvalError {
         /// The most bytes a path holds.
         most: usize,
     },
+    /// A lattice placed by a transform or a pattern's copy, which is not evaluated
+    /// (ADR-0059).
+    #[error("node {node}: a lattice placed by a transform or a pattern")]
+    PlacedLattice {
+        /// The lattice.
+        node: NodeId,
+    },
+    /// A point asked of a field through a lattice, for Hermite data, a face's name or a
+    /// sensitivity, which no unit has measured (ADR-0059).
+    #[error("node {node}: no point of a field through a lattice")]
+    LatticePoint {
+        /// The lattice.
+        node: NodeId,
+    },
     /// A TPMS placed by a transform, which is not evaluated yet (ADR-0017).
     #[error("node {node}: a TPMS placed by a transform")]
     TransformedSheet {

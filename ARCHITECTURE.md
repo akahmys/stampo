@@ -86,7 +86,7 @@ A shape is a declarative graph of nodes, all of them generic (ADR-0012).
 | Surfaces | the ruled surface between two paths |
 | Solids | cylinders, thickening a surface, solids of revolution, extrusions, scrolls (a plane profile swept about z), sweeps (a plane profile along a path), lofts (plane sections blended along a path), CSG, transforms |
 | Patterns | circular (blade count), linear |
-| SDF-only | TPMS, blends, chamfers, shells |
+| SDF-only | TPMS, beam lattices, blends, chamfers, shells |
 
 The kinds not built yet are ROADMAP.md §2's.
 
@@ -94,7 +94,7 @@ What a node does in making a solid is decided once, by `Node::role`: a shape (a 
 an extrusion, a revolution, a thickening, a scroll), its parts placed and united (a union,
 the two patterns, a transform, a composite), two parts joined by an operation (a
 difference, an intersection, a blend, a chamfer), a solid made from its operand's grid and mesh (a
-TPMS, a shell), or no solid, with what it makes instead. Every walk of a graph's solids,
+TPMS, a shell; a beam lattice, from its operand's grid alone), or no solid, with what it makes instead. Every walk of a graph's solids,
 evaluation's and the B-rep's, takes its cases from it, and `Node::kind` and
 `Node::has_brep` are read from it (ADR-0012).
 
@@ -256,7 +256,12 @@ revolution, no kind of node of their own; a sphere's profile is its half circle 
 the axis, one curve (ADR-0012). A TPMS (`Tpms`) is a sheet of the gyroid, Schwarz P or the diamond (`TpmsKind`), of
 a period and a thickness, finite and positive, its lattice on the origin, cut by a solid it
 takes: its field the larger of the solid's and the sheet's (§5.1). It is SDF-only (§4.3);
-its Hermite data is made as every shape's (§5.4).
+its Hermite data is made as every shape's (§5.4). A beam lattice (`Lattice`) is the
+struts of simple cubic or body-centred cells (`LatticeCell`) of a size, finite and positive,
+their corners on its multiples, each strut a capsule whose radius is a law (§4.1's `Law`,
+positive, its weights all one) read at the point's z, cut by a solid it takes: its field
+the larger of the solid's and the struts' least (§5.1, ADR-0059). It is SDF-only; it makes
+no Hermite data, face names or sensitivities (`EvalError::LatticePoint`).
 
 Evaluation walks with a stack the instances the root reaches, each a node placed at
 G · Rz(α): an angle α about z, and a general part G, a similarity, none where no transform
@@ -269,7 +274,8 @@ pattern's copy k as by a transform moving it k times the step, the product, not 
 steps, which rounds. Each G is kept once in a table, `stampo::Placements`, an instance
 keyed by its node, α's bits and G's row, at most 2²⁰ rows (`EvalError::TooManyPlacements`,
 naming the transform or the linear pattern); a TPMS placed by a transform is
-refused (`EvalError::TransformedSheet`). The walk takes a pattern's copies one at a time,
+refused (`EvalError::TransformedSheet`), and a beam lattice placed anywhere but at the root's
+place, by a transform or a pattern's copy (`EvalError::PlacedLattice`). The walk takes a pattern's copies one at a time,
 stopping as soon as they pass the budget (§7), and evaluates the instances in the order of
 their ids, each before every one that uses it; a shape is rasterized placed, its box the
 box of its corners placed, the band taken off before a G and put back after. An
@@ -297,7 +303,7 @@ new generic node is added only when a template cannot express the shape.
 ### 4.3 Representability
 
 Every node implements both SDF evaluation and B-rep evaluation, or carries a flag saying it
-cannot (TPMS and the other SDF-only nodes): `Node::has_brep`, false for a TPMS, a blend (ADR-0035), a chamfer (ADR-0054), a shell (ADR-0036), and an offset, opening or closing (ADR-0032, ADR-0045). The flag
+cannot (TPMS and the other SDF-only nodes): `Node::has_brep`, false for a TPMS, a beam lattice (ADR-0059), a blend (ADR-0035), a chamfer (ADR-0054), a shell (ADR-0036), and an offset, opening or closing (ADR-0032, ADR-0045). The flag
 propagates through the graph, and a graph containing an SDF-only node is a different type,
 "SDF only: no B-rep, no STEP", which `stampo-brep` does not accept (ADR-0013):
 `Graph::representation(root)` refuses a root that makes no solid (`GraphError::NotASolid`),
@@ -386,6 +392,7 @@ settings or an `Sdf` stays outside it and calls it; the public API is the same e
 | Offset and smoothing | `Offset`, `Opening` and `Closing` are `SdfOnly` graph nodes (`Role::Meshed`, scaled with their placement): `Offset(S, r)` evaluates `d_QEF(S) − r` clamped to the band, where `d_QEF(S)` is the signed Euclidean distance to the operand's Hermite-QEF Dual Contouring surface (`qef::dc_mesh`, signed by the operand's φ), with `r` finite (positive outwards, negative inwards, zero redistanced). `Opening(S, r)` (`−r` then `+r`) and `Closing(S, r)` (`+r` then `−r`), with `r` finite and positive, compose two offsets and rebuild Hermite-QEF on the intermediate result. Every leaf-sized region within `|r|` and the band of a leaf is activated outwards or split inwards, then pruned to tiles and background, with the node's own source tag; regions are counted against `max_regions` before allocation, and `Offset` (+1), `Opening` (+2) and `Closing` (+2) count with `Shell` against `Shell::MOST_NESTED` (16). Hermite data is §5.4's, enabling nested offsets, openings, closings and shells. Evaluation and the hard Booleans redistance nothing (ADR-0032, ADR-0045) |
 | Redistancing | `redistance(graph, root, settings)`: evaluates `root` with Hermite data, builds a sharp-feature-preserving Dual Contouring (QEF) triangle mesh from `Sdf::hermite` (3×3 Jacobi eigendecomposition about each cell's mass point, eigenvalue threshold 10⁻², relaxed up to half a voxel past `[0, 1]³` when RMS residual is at most 10⁻³), and sets every leaf voxel to `Nearest`'s distance to that mesh signed by φ, clamped and pruned to the band (ADR-0045). Error is bounded by `h`: `f32` rounding on resolved axis-aligned flat edges, O(h²) on smooth curved surfaces, and O(h) on rotated sub-cell corners and sub-voxel features |
 | TPMS | rasterized into the narrow band; a TPMS sheet of thickness T is the distance to the `surface_nets` mesh of its field's zero set, less T/2 (ADR-0033): the field scaled by k√3 is rasterized with a leaf at every leaf-sized region of the box of its solid's regions grown by the band, T/2 and a leaf, meshed, and the sheet valued by the mesh's distance at each of the solid's leaves and tiles, then taken as the larger with the solid's; the box is counted against the budget before anything is allocated, from the boxes of the shapes the solid reaches |
+| Beam lattice | rasterized at its solid's leaf-sized regions alone (ADR-0059): each region lists once the struts of the cells meeting the box of a reach about its centre, the band, 4√3 voxels scaled by the Lipschitz constant (1 and the law's slope bound, `Law::slope_bound`) and the largest radius, kept within the reach; a region whose centre lies past the band and 3.5√3 voxels so scaled is a tile, the rest leaves valued at each voxel by the least of the list's capsules, less the radius at its z, or the reach where the list is empty, clamped to the band; then taken as the larger with the solid's. Its regions, its solid's and a region for every 32 struts its lists may hold are counted against the budget before any list is made |
 | Parametric surface → SDF | the closest point found numerically, then the thickness distribution applied |
 | SDF → mesh | Surface Nets (`surface_nets`): a vertex in each cell of eight voxel centres where φ changes sign, the mean of its edges' linear crossings; a quad of the four cells around each edge where φ changes sign, counter-clockwise seen from outside; only cells whose lowest corner is in a leaf are looked at, since φ keeps its sign over any cell a tile or the background touches. Dual Contouring with a QEF (`dual_contouring`): takes `Sdf::hermite` (refusing `None` with `EvalError::NoHermite`), solves each dual cell's 3×3 QEF about its crossings' mass point (`qef.rs`), splits each quad along the diagonal with better normal alignment, and runs up to 8 passes of local self-intersection and degeneracy repair damping only incident vertices toward their cell mass point (ADR-0049). Both are serial |
 | Mesh output | binary STL (`write_stl`), meshed from the SDF: a fixed header not beginning `solid`, unit normals, coordinates in the graph's unit, which STL does not carry. A mesh named by faces (`named_mesh`) is `surface_nets`'s, both triangles of a quad named by the face deciding the crossing on its edge, between voxel centres, found and named as §5.4's Hermite data's groups are; each face's mesh is written as an STL of its own (ADR-0038) |
@@ -711,4 +718,5 @@ The tiers and rules are TESTING.md's; these are the properties they establish.
 | Measurements for making | a shape with a known thin wall is reported where the wall is thinner than the thickness given |
 | Mass properties | volume, centroid and inertia within 0.5 %, 0.5 % of the size and 1 % at a voxel of 1/50 against closed forms by the parallel-axis theorem: a cylinder, a sphere, a torus, a hollow cylinder, a cylinder on a box, an L of two boxes, a box along the axes and turned; M1 at a millimetre against arris's integral over its fused B-rep; the estimate at least the error on each, on plates of half a voxel to eight, on a box whose faces lie on the lattice and on a sphere at 1/25, where Q22d found the estimate hardest (`tests/mass.rs`, ADR-0047) |
 | Representability | a graph with an SDF-only node is refused by `stampo-brep` at compile time |
+| Beam lattices | at every voxel of a cube's regions, off the lattice, five laws on both cells, the larger of the cube's value and every strut's capsule bit for bit, and its source; the same cut by a blade and by a shell; a law's slope bound above its slope sampled every 1e-3 and within twice it; a placed lattice, its points and a weighted law refused; its regions and lists counted (`tests/lattice.rs`, `tests/operand_kinds.rs`, `tests/budget.rs`, ADR-0059) |
 | Sensitivity | ∂φ/∂p within 1e-10 of Richardson's extrapolation of differences of the field at p ± δ, δ/2, δ/4 (δ = 1e-4), one-sided towards a larger p at a tie, on 22 fixtures of shapes' constants, transforms, a pattern, joins and parts p does not reach, and within 1e-9 on 15 fixtures through a nearest point's search (scrolls, lofts, moved sweeps and thickenings, and an unreached map path); each part not carried through refused by name (`tests/sensitivity.rs`, ADR-0055) |

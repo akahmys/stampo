@@ -43,7 +43,7 @@ here (S1), and code with its version and file.
 | `crates/stampo-param/src/scalar.rs` | none | parameters, formulas and values |
 | `crates/stampo-param/src/template.rs` | none | templates, their expansion and composite nodes |
 | `crates/stampo-param/src/unit.rs` | the definitions of the units (the inch as exactly 0.0254 m); moved from `stampo`'s `unit.rs`, the project's own | units of length, a graph's |
-| `crates/stampo-param/src/law.rs` | NURBS as textbooks define them, of one dimension; interpolation at the abscissae, chosen by Q18's spike | laws, a value along a parameter, and the law through values |
+| `crates/stampo-param/src/law.rs` | NURBS as textbooks define them, of one dimension, and a B-spline's derivative as one of a degree less with control values p (vᵢ₊₁ − vᵢ) / (tᵢ₊ₚ₊₁ − tᵢ₊₁); interpolation at the abscissae, chosen by Q18's spike | laws, a value along a parameter, the law through values, and a bound on a law's slope |
 | `crates/stampo-param/src/error.rs` | none | errors in building a graph, and in interpolating |
 | `crates/stampo-param/src/interpolate.rs` | global B-spline interpolation with averaged knots, and Cox–de Boor's recurrence, as textbooks state them (Piegl and Tiller, The NURBS Book, §9.2.1, not read here); Gauss–Jordan elimination, textbook, recorded and replayed, the project's own; moved from `stampo-brep`'s `fit.rs` and given its parameters (ADR-0037, Q18's spike) | interpolation through points at given parameters |
 | `crates/stampo-param/src/graph.rs` | none | the graph and its node ids |
@@ -80,6 +80,7 @@ here (S1), and code with its version and file.
 | `crates/stampo-param/src/represent.rs` | none | a graph's root as a `Brepable` or an `SdfOnly` |
 | `crates/stampo-param/src/role.rs` | none | what a node does in making a solid, the one match the walks of solids take their cases from |
 | `crates/stampo/src/foot.rs` | the nearest point on an implicit surface by projection along the gradient and a tangential move, `tpms.rs`'s and `hermite.rs`'s, the project's own; the Q27 spike (`spikes/q27-foot-search`, ADR-0036) | one foot search for a TPMS sheet's gradient and a shell's inner normal |
+| `crates/stampo/src/lattice.rs` | the distance to a segment, textbook geometry; the Q15 spike (`spikes/q15-lattice`, ADR-0059), the project's own: the cells' struts, each region's list within its whole cube's reach, the classification as `raster.rs`'s | beam lattices cut by a solid |
 | `crates/stampo/src/tpms.rs` | the gyroid's, Schwarz P's and the diamond's fields and their gradients, published mathematics; the Q10 spike (`spikes/q10-tpms`, ADR-0033), the project's own; the nearest point on an implicit surface by projection along the gradient and a tangential move, worked out in the project's TPMS test (ADR-0020) | TPMS sheets cut by a solid, and their field and normal at any point |
 | `crates/stampo/src/grid/vector.rs` | textbook vector algebra; √3 as IEEE 754's correctly rounded square root gives it | vectors in space and √3, the one home of their arithmetic, `stampo-brep`'s too |
 | `crates/stampo/src/grid/offset.rs` | none: the Q3 spike (`spikes/q3-redistance`, ADR-0032), the project's own | offsets, closings and openings |

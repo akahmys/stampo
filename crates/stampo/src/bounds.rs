@@ -42,7 +42,9 @@ pub(crate) fn reached_bounds(
             Role::Meshed(Meshed::Closing(c)) => {
                 placements.placement(id, place)?.scale() * graph.number(c.radius())?
             }
-            Role::Meshed(Meshed::Tpms(_) | Meshed::Shell(_) | Meshed::Opening(_))
+            Role::Meshed(
+                Meshed::Tpms(_) | Meshed::Lattice(_) | Meshed::Shell(_) | Meshed::Opening(_),
+            )
             | Role::Shape(_)
             | Role::Placed(_)
             | Role::Joined(_)

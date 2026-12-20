@@ -80,6 +80,8 @@ pub enum Node {
     Loft(Loft),
     /// A sheet of a triply periodic minimal surface, cut by a solid (ADR-0033).
     Tpms(Tpms),
+    /// A beam lattice, its struts graded by a law along z, cut by a solid (ADR-0059).
+    Lattice(Lattice),
     /// Two solids joined smoothly by a radius, the rolling ball's (ADR-0035).
     Blend(Blend),
     /// Two solids joined by a bevel at its distances from their faces (ADR-0054).
@@ -115,6 +117,7 @@ impl Node {
             Self::Sweep(sweep) => sweep.check(id, number),
             Self::Loft(loft) => loft.check(id, number),
             Self::Tpms(tpms) => tpms.check(id, number),
+            Self::Lattice(lattice) => lattice.check(id, number),
             Self::Blend(blend) => blend.check(id, number),
             Self::Chamfer(chamfer) => chamfer.check(id, number),
             Self::Shell(shell) => shell.check(id, number),
@@ -158,6 +161,7 @@ impl Node {
             | Self::Sweep(_)
             | Self::Loft(_)
             | Self::Tpms(_)
+            | Self::Lattice(_)
             | Self::Blend(_)
             | Self::Chamfer(_)
             | Self::Shell(_)
@@ -206,6 +210,14 @@ impl Node {
         if let Self::Scroll(scroll) = self {
             positive(scroll.scale(), "scale")?;
         }
+        if let Self::Lattice(lattice) = self {
+            positive(lattice.radius(), "radius")?;
+            if let Some(Self::Law(law)) = get(lattice.radius())
+                && law.slope_bound().is_none()
+            {
+                return Err(GraphError::invalid(id, "radius", Requirement::BoundedSlope));
+            }
+        }
         if let Self::Sweep(sweep) = self {
             if let Some(scale) = sweep.scale() {
                 positive(scale, "scale")?;
@@ -221,8 +233,9 @@ impl Node {
     /// Checks what the node asks of its operands beyond their kind: a profile's curve is
     /// closed, and, turned about z, keeps to ρ ≥ 0 and meets the axis only along one run of
     /// its spans (ADR-0012, amended 2026-11-09); a meridian keeps off the axis, every control
-    /// point's ρ above zero; a thickening's law and a scroll's scale keep above zero, every
-    /// control value above zero (ADR-0012, amended 2026-11-10).
+    /// point's ρ above zero; a thickening's law, a scroll's scale and a lattice's radius keep
+    /// above zero, every control value above zero (ADR-0012, amended 2026-11-10); a
+    /// lattice's radius has a bound on its slope (ADR-0059).
     pub(crate) fn check_operands<'g>(
         &self,
         id: NodeId,
@@ -256,20 +269,14 @@ impl Node {
             | Self::Sweep(_)
             | Self::Loft(_)
             | Self::Tpms(_)
+            | Self::Lattice(_)
             | Self::Blend(_)
             | Self::Chamfer(_)
             | Self::Shell(_)
             | Self::Offset(_)
             | Self::Opening(_)
             | Self::Closing(_) => return Ok(()),
-            Self::Composite(composite) => {
-                for operand in composite.parameters() {
-                    if !matches!(get(*operand), Some(Self::Parameter(_))) {
-                        return Err(GraphError::NotAParameter { node: id, operand: *operand });
-                    }
-                }
-                return Ok(());
-            }
+            Self::Composite(composite) => return parameters_only(id, composite, &get),
         };
         let Some(Self::Curve(c)) = get(curve) else {
             return Err(GraphError::UnknownOperand { node: id, operand: curve });
@@ -330,6 +337,7 @@ impl Node {
             Self::Sweep(s) => s.operands(&scalars),
             Self::Loft(l) => l.operands(&scalars),
             Self::Tpms(t) => [of(Kind::Solid, &t.body), scalars(&[t.period, t.thickness])],
+            Self::Lattice(l) => l.operands(&scalars),
             Self::Blend(b) => [of(Kind::Solid, &b.operands), scalars(&[b.radius])],
             Self::Chamfer(c) => [of(Kind::Solid, &c.operands), scalars(&c.distances)],
             Self::Shell(_) | Self::Offset(_) | Self::Opening(_) | Self::Closing(_) => {
@@ -355,7 +363,7 @@ impl Node {
             }
             Role::Meshed(Meshed::Opening(o)) => [of(Kind::Solid, &o.operand), scalars(&[o.radius])],
             Role::Meshed(Meshed::Closing(c)) => [of(Kind::Solid, &c.operand), scalars(&[c.radius])],
-            Role::Meshed(Meshed::Tpms(_))
+            Role::Meshed(Meshed::Tpms(_) | Meshed::Lattice(_))
             | Role::Shape(_)
             | Role::Placed(_)
             | Role::Joined(_)
@@ -976,6 +984,76 @@ impl Tpms {
     fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
         finite_positive(node, number, ("period", self.period))?;
         finite_positive(node, number, ("thickness", self.thickness)).map(|_| ())
+    }
+}
+
+/// A beam lattice's unit cell, a cube of the lattice's size with a corner at each multiple
+/// of it (ADR-0059).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LatticeCell {
+    /// Simple cubic: three struts from the cell's corner along +x, +y and +z, six meeting
+    /// at each node.
+    SimpleCubic,
+    /// Body-centred: eight struts from the cell's corners to its centre.
+    BodyCentred,
+}
+
+/// A beam lattice cut by the solid `body` (ADR-0059): its value the larger of `body`'s and
+/// the lattice's, the least over its struts of the distance to the strut's segment less the
+/// radius, the law `radius` read at the point's z, constant past its first and last knots.
+/// Its cells are cubes of `size`, a corner on the origin. Its size is checked as its value
+/// comes to: finite and positive; its law when the graph is: its control values positive,
+/// its weights all one and no knot inside repeated past its degree, so that its slope is
+/// bounded.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Lattice {
+    cell: LatticeCell,
+    operands: [NodeId; 2],
+    size: Value,
+}
+
+impl Lattice {
+    /// A lattice of `cell`s of `size`, its struts' radius the law node `radius` along z, cut
+    /// by `body`; not yet checked.
+    #[must_use]
+    pub fn new(cell: LatticeCell, body: NodeId, radius: NodeId, size: impl Into<Value>) -> Self {
+        Self { cell, operands: [body, radius], size: size.into() }
+    }
+
+    /// The unit cell.
+    #[must_use]
+    pub const fn cell(&self) -> LatticeCell {
+        self.cell
+    }
+
+    /// The solid that cuts the lattice.
+    #[must_use]
+    pub const fn body(&self) -> NodeId {
+        self.operands[0]
+    }
+
+    /// The law node of the struts' radius along z.
+    #[must_use]
+    pub const fn radius(&self) -> NodeId {
+        self.operands[1]
+    }
+
+    /// A cell's edge.
+    #[must_use]
+    pub const fn size(&self) -> Value {
+        self.size
+    }
+
+    fn check(&self, node: NodeId, number: Numbers<'_>) -> Result<(), GraphError> {
+        finite_positive(node, number, ("size", self.size)).map(|_| ())
+    }
+
+    /// Its body, its law, then the scalar of its size.
+    fn operands(
+        &self,
+        scalars: &impl Fn(&[Value]) -> Vec<(NodeId, Kind)>,
+    ) -> [Vec<(NodeId, Kind)>; 2] {
+        [vec![(self.body(), Kind::Solid), (self.radius(), Kind::Law)], scalars(&[self.size])]
     }
 }
 
@@ -1738,6 +1816,20 @@ fn finite_positive(
         return Err(GraphError::invalid(node, named.0, Requirement::Positive));
     }
     Ok(value)
+}
+
+/// Checks that each of a composite's parameters, the node `id`'s, is a parameter node.
+fn parameters_only<'g>(
+    id: NodeId,
+    composite: &Composite,
+    get: &impl Fn(NodeId) -> Option<&'g Node>,
+) -> Result<(), GraphError> {
+    for operand in composite.parameters() {
+        if !matches!(get(*operand), Some(Node::Parameter(_))) {
+            return Err(GraphError::NotAParameter { node: id, operand: *operand });
+        }
+    }
+    Ok(())
 }
 
 /// A profile's curve, an operand making a curve; none for a polygon.
