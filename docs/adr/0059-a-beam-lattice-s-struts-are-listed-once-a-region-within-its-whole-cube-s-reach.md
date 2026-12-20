@@ -1,6 +1,6 @@
 # ADR-0059: A beam lattice's struts are listed once a region, within its whole cube's reach
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-20
 
 ## Context
