@@ -9,23 +9,13 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M5's input boundary reviewed (TESTING.md T10, ADR-0043): the measurements on
-  an SDF probed by `xtask boundary`'s `m1` to `m7`, no limit added; a thickness field's
-  time growing past its voxels', open as Q46.
-- **Next**, in the owner's order (2026-11-30; item 3's place, 2026-12-04), each unit's
+- **Done**: version 0.10.0, closing M5 (TESTING.md V2, 2026-12-20): its acceptance by M1's
+  parts against references worked out apart from the code, the impeller's slope and
+  visibility reported, not judged (the owner, 2026-12-19); its fuzz round with no finding.
+- **Next**, in the owner's order (2026-11-30; item 2's place, 2026-12-04), each unit's
   plan approved first (PLANNING.md §7):
-  1. M5's process measurements: a face's slope, a region's visibility (Q14), and M5's
-     acceptance (§2). The slope (ADR-0056) and the visibility (ADR-0057) done; next, M5's
-     acceptance in the owner's order (2026-12-17): the casing's mass properties and both parts' areas
-     against arris done (ADR-0058), and closed voids against the design; next, the
-     thickness field against the design done (ADR-0025); next, the slope and the
-     visibility against a reference: spike Q44 run (`spikes/q44-m1-slope-visibility`), its
-     rule amended by the owner after measuring (2026-12-19), Q45 opened, ADR-0056 and
-     ADR-0057 rewritten, the casing's acceptance done; its retrospective done (2026-12-20);
-     its input boundary reviewed (2026-12-20, Q46 opened); next, M5 closed: every fuzz
-     target 900 s with no finding (TESTING.md T6), and its version (TESTING.md V2).
-  2. M6, lattices (Q15, §2).
-  3. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
+  1. M6, lattices (Q15, §2).
+  2. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
      R2 and R8a done); then the code read crate by crate, by a subagent given the code
      alone as well as by the session, each finding a test failing before its fix; then the
@@ -39,7 +29,7 @@ History is in git.
   and one that breaks a user in CHANGELOG.md, not as PLANNING.md §7 item 2's refactoring,
   weighing first that no handling is ad hoc and second what could run in parallel
   (2026-11-25). The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-12-20 at the retrospective, none released since 2026-12-18, its tags, remote `HEAD` and
+- **brodo** (checked 2026-12-20 at the retrospective and at 0.10.0, none released since 2026-12-18, its tags, remote `HEAD` and
   crates.io): Cargo.lock holds 1.4.0 (tag v1.4.0, `f0a9c44`), `brodo = "1"`, raised from
   1.2.0 at the owner's word (2026-11-18). Released since: 1.5.0 (tag `4d22b4a`, on
   crates.io 2026-12-08, none yanked), its time and memory alone, which
@@ -131,7 +121,8 @@ History is in git.
     (2026-12-05).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - M5's input boundary: Q46 opened, the measurements probed (2026-12-20).
-- **Units since the last retrospective**: 1 (at most 5)
+  - Version 0.10.0, M5 closed (2026-12-20).
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 
@@ -381,9 +372,13 @@ those take. The slope and the view are left to the process measurements (§1, th
       `spikes/q43b-thickness-medial`, ADR-0025)
 - [x] Retrospective and refactoring (PLANNING.md §7)
 - [x] The input boundary reviewed (TESTING.md T10, ADR-0024)
-- [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
-- [ ] **Accepted when** M1's parts are measured by each, against references worked out
-      apart from the code
+- [x] Every fuzz target 900 s with no finding (TESTING.md T6)
+- [x] **Accepted when** M1's parts are measured by each, against references worked out
+      apart from the code: the casing's mass properties and both parts' areas against
+      arris (ADR-0058), closed voids and the thickness field against the design
+      (ADR-0048, ADR-0025), the casing's slope and visibility against arris's
+      tessellation (ADR-0056, ADR-0057), the impeller's reported, not judged (the owner,
+      2026-12-19)
 
 **The second half**
 
@@ -442,3 +437,4 @@ Each version, per TESTING.md V2 and V3.
 | 0.7.0 | 2026-11-21 | M4b |
 | 0.8.0 | 2026-12-04 | M7, M9 |
 | 0.9.0 | 2026-12-12 | M8 |
+| 0.10.0 | 2026-12-20 | M5 |

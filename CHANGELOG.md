@@ -4,7 +4,11 @@ Each change that breaks a user of stampo, newest first, under the version that c
 or under Unreleased until a version does (TESTING.md V2). The versions and the milestones
 they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
-## Unreleased
+## 0.10.0 (2026-12-20)
+
+The slope of a solid's faces and whether they are seen from a direction are new, adding
+without breaking: `stampo::facets`, `area_between` and `Facet` (ADR-0056), and
+`stampo::Visibility` (ADR-0057).
 
 `stampo::thickness_field` gives other values (ADR-0025): a voxel at a wall's face, which
 no medial ball covered and which read about nothing, reads the wall's thickness, and a
