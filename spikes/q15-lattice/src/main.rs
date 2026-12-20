@@ -60,7 +60,8 @@ fn mode(name: &str) -> Mode {
         "all" => Mode::All,
         "region" => Mode::Region,
         "periodic" => Mode::Periodic,
-        _ => panic!("mode all|region|periodic, not {name}"),
+        "cube" => Mode::Cube,
+        _ => panic!("mode all|region|periodic|cube, not {name}"),
     }
 }
 
@@ -76,7 +77,12 @@ fn main() {
         ["run", f, n, h, m, rest @ ..] => run(f, parse_n(n), parse_h(h), mode(m), rest == ["x"]),
         ["check", f, n, h] => check(f, parse_n(n), parse_h(h)),
         ["baseline", n, h] => baseline(parse_n(n), parse_h(h)),
-        _ => panic!("run FIXTURE CELLS H MODE [x] | check FIXTURE CELLS H | baseline CELLS H"),
+        ["points", f, n, h, k] => points(f, parse_n(n), parse_h(h), k.parse().unwrap(), false),
+        ["corners", f, n, h, k] => points(f, parse_n(n), parse_h(h), k.parse().unwrap(), true),
+        _ => panic!(
+            "run FIXTURE CELLS H MODE [x] | check FIXTURE CELLS H | baseline CELLS H \
+             | points FIXTURE CELLS H COUNT"
+        ),
     }
 }
 
@@ -111,7 +117,87 @@ fn run(name: &str, n: u32, h: f64, m: Mode, crossings: bool) {
         total,
         (st.list_s + st.raster_s + st.hermite_s) * 1e6 / leaf_voxels,
     );
+    println!(
+        "bytes run {name} cells {} h {h} mode {m:?}: lists {}, leaf values: body {}, lattice {}, cut {}",
+        n * n * n,
+        st.list_bytes,
+        st.leaf_bytes[0],
+        st.leaf_bytes[1],
+        st.leaf_bytes[2]
+    );
     cpu_line(&format!("run {name} cells {} h {h} mode {m:?}", n * n * n), st.leaves);
+}
+
+/// A point query's field by the list of the region holding the point (C) against every
+/// strut (B), unclamped, at COUNT points spread over the body's box grown by a cell, by
+/// a Halton sequence (bases 2, 3, 5): bit for bit within the classifying limit of B's
+/// value, and beyond it, where C's list may leave out a strut, how often and by how much.
+///
+/// With `corners`, each point is moved to the nearest corner of its leaf-sized region, a
+/// thousandth of a voxel inside: the points farthest from the region's centre, 4√3 voxels,
+/// past the reach to its farthest voxel centre, 3.5√3, that the lists are kept within.
+fn points(name: &str, n: u32, h: f64, count: u32, corners: bool) {
+    let f = fixture(name, n);
+    let side = A * f64::from(n) - 0.3;
+    let mid = 0.5 * A * f64::from(n) + 0.0137;
+    let (lo, size) = (mid - 0.5 * side - A, side + 2.0 * A);
+    let halton = |mut i: u32, b: u32| {
+        let (mut f, mut r) = (1.0, 0.0);
+        while i > 0 {
+            f /= f64::from(b);
+            r += f * f64::from(i % b);
+            i /= b;
+        }
+        r
+    };
+    let edge = 8.0 * h;
+    let corner = |x: f64| {
+        let k = (x / edge).round();
+        let inward = if x < k * edge { -1e-3 * h } else { 1e-3 * h };
+        k * edge + inward
+    };
+    let pts: Vec<[f64; 3]> = (1..=count)
+        .map(|i| [2, 3, 5].map(|b| lo + size * halton(i, b)))
+        .map(|p| if corners { p.map(corner) } else { p })
+        .collect();
+    let name = if corners { format!("{name} at corners") } else { name.to_string() };
+    let name = name.as_str();
+    let (limit, values) = stampo::lattice_spike::pointwise(&f.lattice, &settings(h), &pts);
+    let c = values.iter().map(|&(b, c, _)| (b, c)).collect::<Vec<_>>();
+    let whole = values.iter().map(|&(b, _, w)| (b, w)).collect::<Vec<_>>();
+    tally(&format!("points {name} cells {} h {h}: C", n * n * n), count, h, limit, c);
+    tally(&format!("points {name} cells {} h {h}: C′", n * n * n), count, h, limit, whole);
+}
+
+/// One list's values against B's, as `points` describes.
+fn tally(what: &str, count: u32, h: f64, limit: f64, values: Vec<(f64, f64)>) {
+    let (mut near, mut near_differ, mut far, mut far_differ) = (0_u64, 0_u64, 0_u64, 0_u64);
+    let (mut worst_near, mut worst_far, mut below, mut signs) = (0.0_f64, 0.0_f64, 0_u64, 0_u64);
+    let band = 3.0 * h;
+    let (mut band_differ, mut band_near) = (0_u64, 0_u64);
+    for (b, c) in values {
+        let d = (c - b).abs();
+        below += u64::from(c < b);
+        signs += u64::from((c < 0.0) != (b < 0.0));
+        if b.abs() < band {
+            band_near += 1;
+            band_differ += u64::from(c.to_bits() != b.to_bits());
+        }
+        if b.abs() < limit {
+            near += 1;
+            near_differ += u64::from(c.to_bits() != b.to_bits());
+            worst_near = worst_near.max(d);
+        } else {
+            far += 1;
+            far_differ += u64::from(c.to_bits() != b.to_bits());
+            worst_far = worst_far.max(d);
+        }
+    }
+    println!(
+        "{what}: {count} points; within the band {band_near}, {band_differ} differing; \
+         within the limit {limit:.4} {near}, {near_differ} differing, largest {worst_near:.3e}; \
+         beyond it {far}, {far_differ} differing, largest {worst_far:.3e}; below B {below}, signs apart {signs}"
+    );
 }
 
 /// The process's CPU so far, user and system, in seconds.
@@ -148,7 +234,7 @@ fn check(name: &str, n: u32, h: f64) {
     let s = settings(h);
     let run = |m| evaluate(&f.graph, f.body, &f.lattice, m, &s, false).unwrap();
     let (cut_a, lat_a, _) = run(Mode::All);
-    for m in [Mode::Region, Mode::Periodic, Mode::Narrowed] {
+    for m in [Mode::Region, Mode::Periodic, Mode::Cube, Mode::Narrowed] {
         let (cut, lat, _) = run(m);
         println!(
             "check {name} cells {} h {h}: {m:?} against All: lattice {}, cut {}",

@@ -50,6 +50,19 @@ python3 scripts/audit/timed.py --wait "$bin" run bcc 20 0.2 region
 python3 scripts/audit/timed.py --wait "$bin" run bcc 4 0.2 periodic
 python3 scripts/audit/timed.py --wait "$bin" run bcc 9 0.2 periodic
 python3 scripts/audit/timed.py --wait "$bin" run bcc 20 0.2 periodic
+python3 scripts/audit/timed.py --wait "$bin" run bcc 4 0.2 cube
+python3 scripts/audit/timed.py --wait "$bin" run bcc 9 0.2 cube
+python3 scripts/audit/timed.py --wait "$bin" run bcc 20 0.2 cube
+
+# A point query by C's list and by C′'s, the region's whole cube's, against B's every
+# strut: at 100000 points over the body's box grown by a cell, then at as many moved to
+# their regions' corners; every fixture at 64 cells, h 0.2 and 0.1.
+for f in sc bcc oct bcc-off graded steep sphere; do
+  for h in 0.2 0.1; do
+    "$bin" points "$f" 4 "$h" 100000
+    "$bin" corners "$f" 4 "$h" 100000
+  done
+done
 
 # r/h from 1 to 8: bcc's struts of 0.4 at 64 cells.
 python3 scripts/audit/timed.py --wait "$bin" run bcc 4 0.4 region
@@ -74,5 +87,12 @@ python3 scripts/audit/timed.py --wait "$bin" run bcc-off 9 0.2 periodic x
 python3 scripts/audit/timed.py --wait "$bin" run graded 9 0.2 periodic x
 python3 scripts/audit/timed.py --wait "$bin" run steep 9 0.2 periodic x
 python3 scripts/audit/timed.py --wait "$bin" run sphere 9 0.2 periodic x
+python3 scripts/audit/timed.py --wait "$bin" run sc 9 0.2 cube x
+python3 scripts/audit/timed.py --wait "$bin" run bcc 9 0.2 cube x
+python3 scripts/audit/timed.py --wait "$bin" run oct 9 0.2 cube x
+python3 scripts/audit/timed.py --wait "$bin" run bcc-off 9 0.2 cube x
+python3 scripts/audit/timed.py --wait "$bin" run graded 9 0.2 cube x
+python3 scripts/audit/timed.py --wait "$bin" run steep 9 0.2 cube x
+python3 scripts/audit/timed.py --wait "$bin" run sphere 9 0.2 cube x
 
 rm -rf "$copy"

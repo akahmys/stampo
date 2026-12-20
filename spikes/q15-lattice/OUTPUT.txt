@@ -1,68 +1,82 @@
 ## run.sh 1d65a44 2026-12-20
 check sc cells 8 h 0.2: Region against All: lattice the same (171520 values), cut the same (171520 values)
 check sc cells 8 h 0.2: Periodic against All: lattice the same (171520 values), cut the same (171520 values)
+check sc cells 8 h 0.2: Cube against All: lattice the same (171520 values), cut the same (171520 values)
 check sc cells 8 h 0.2: Narrowed against All: lattice topology differs: 335 / 275 leaves, 0 / 0 tiles, cut topology differs: 335 / 275 leaves, 0 / 0 tiles
 check sc cells 8 h 0.2: All against the reference at 171520 lattice voxels: largest difference 2.384e-8, 0 past half an f32 ulp of the band
 check bcc cells 8 h 0.2: Region against All: lattice the same (175616 values), cut the same (175616 values)
 check bcc cells 8 h 0.2: Periodic against All: lattice the same (175616 values), cut the same (175616 values)
+check bcc cells 8 h 0.2: Cube against All: lattice the same (175616 values), cut the same (175616 values)
 check bcc cells 8 h 0.2: Narrowed against All: lattice 3264 of 175616 differ, cut 2256 of 175616 differ
 check bcc cells 8 h 0.2: All against the reference at 175616 lattice voxels: largest difference 2.384e-8, 0 past half an f32 ulp of the band
 check oct cells 8 h 0.2: Region against All: lattice the same (175616 values), cut the same (175616 values)
 check oct cells 8 h 0.2: Periodic against All: lattice the same (175616 values), cut the same (175616 values)
+check oct cells 8 h 0.2: Cube against All: lattice the same (175616 values), cut the same (175616 values)
 check oct cells 8 h 0.2: Narrowed against All: lattice 6744 of 175616 differ, cut 4728 of 175616 differ
 check oct cells 8 h 0.2: All against the reference at 175616 lattice voxels: largest difference 2.746e-8, 0 past half an f32 ulp of the band
 check bcc-off cells 8 h 0.2: Region against All: lattice the same (175616 values), cut the same (175616 values)
 check bcc-off cells 8 h 0.2: Periodic against All: lattice the same (175616 values), cut the same (175616 values)
+check bcc-off cells 8 h 0.2: Cube against All: lattice the same (175616 values), cut the same (175616 values)
 check bcc-off cells 8 h 0.2: Narrowed against All: lattice 3120 of 175616 differ, cut 2160 of 175616 differ
 check bcc-off cells 8 h 0.2: All against the reference at 175616 lattice voxels: largest difference 2.943e-8, 0 past half an f32 ulp of the band
 check graded cells 8 h 0.2: Region against All: lattice the same (175616 values), cut the same (175616 values)
 check graded cells 8 h 0.2: Periodic against All: lattice the same (175616 values), cut the same (175616 values)
+check graded cells 8 h 0.2: Cube against All: lattice the same (175616 values), cut the same (175616 values)
 check graded cells 8 h 0.2: Narrowed against All: lattice 424 of 175616 differ, cut 424 of 175616 differ
 check graded cells 8 h 0.2: All against the reference at 175616 lattice voxels: largest difference 2.964e-8, 0 past half an f32 ulp of the band
 check steep cells 8 h 0.2: Region against All: lattice the same (175616 values), cut the same (175616 values)
 check steep cells 8 h 0.2: Periodic against All: lattice the same (175616 values), cut the same (175616 values)
+check steep cells 8 h 0.2: Cube against All: lattice the same (175616 values), cut the same (175616 values)
 check steep cells 8 h 0.2: Narrowed against All: lattice the same (175616 values), cut the same (175616 values)
 check steep cells 8 h 0.2: All against the reference at 175616 lattice voxels: largest difference 2.895e-8, 0 past half an f32 ulp of the band
 check sphere cells 8 h 0.2: Region against All: lattice the same (91648 values), cut the same (91648 values)
 check sphere cells 8 h 0.2: Periodic against All: lattice the same (91648 values), cut the same (91648 values)
+check sphere cells 8 h 0.2: Cube against All: lattice the same (91648 values), cut the same (91648 values)
 check sphere cells 8 h 0.2: Narrowed against All: lattice 3264 of 91648 differ, cut 2256 of 91648 differ
 check sphere cells 8 h 0.2: All against the reference at 91648 lattice voxels: largest difference 2.384e-8, 0 past half an f32 ulp of the band
 check sc cells 8 h 0.1: Region against All: lattice the same (733184 values), cut the same (733184 values)
 check sc cells 8 h 0.1: Periodic against All: lattice the same (733184 values), cut the same (733184 values)
+check sc cells 8 h 0.1: Cube against All: lattice the same (733184 values), cut the same (733184 values)
 check sc cells 8 h 0.1: Narrowed against All: lattice topology differs: 1432 / 0 leaves, 0 / 0 tiles, cut topology differs: 1432 / 0 leaves, 0 / 0 tiles
 check sc cells 8 h 0.1: All against the reference at 733184 lattice voxels: largest difference 1.252e-8, 0 past half an f32 ulp of the band
 check bcc cells 8 h 0.1: Region against All: lattice the same (733184 values), cut the same (733184 values)
 check bcc cells 8 h 0.1: Periodic against All: lattice the same (733184 values), cut the same (733184 values)
+check bcc cells 8 h 0.1: Cube against All: lattice the same (733184 values), cut the same (733184 values)
 check bcc cells 8 h 0.1: Narrowed against All: lattice topology differs: 1432 / 280 leaves, 0 / 0 tiles, cut topology differs: 1432 / 280 leaves, 0 / 0 tiles
 check bcc cells 8 h 0.1: All against the reference at 733184 lattice voxels: largest difference 1.434e-8, 0 past half an f32 ulp of the band
 check oct cells 8 h 0.1: Region against All: lattice the same (876544 values), cut the same (876544 values)
 check oct cells 8 h 0.1: Periodic against All: lattice the same (876544 values), cut the same (876544 values)
+check oct cells 8 h 0.1: Cube against All: lattice the same (876544 values), cut the same (876544 values)
 check oct cells 8 h 0.1: Narrowed against All: lattice topology differs: 1712 / 952 leaves, 0 / 0 tiles, cut topology differs: 1712 / 952 leaves, 0 / 0 tiles
 check oct cells 8 h 0.1: All against the reference at 876544 lattice voxels: largest difference 1.192e-8, 0 past half an f32 ulp of the band
 check bcc-off cells 8 h 0.1: Region against All: lattice the same (856064 values), cut the same (856064 values)
 check bcc-off cells 8 h 0.1: Periodic against All: lattice the same (856064 values), cut the same (856064 values)
+check bcc-off cells 8 h 0.1: Cube against All: lattice the same (856064 values), cut the same (856064 values)
 check bcc-off cells 8 h 0.1: Narrowed against All: lattice topology differs: 1672 / 280 leaves, 0 / 0 tiles, cut topology differs: 1672 / 280 leaves, 0 / 0 tiles
 check bcc-off cells 8 h 0.1: All against the reference at 856064 lattice voxels: largest difference 1.487e-8, 0 past half an f32 ulp of the band
 check graded cells 8 h 0.1: Region against All: lattice the same (821248 values), cut the same (821248 values)
 check graded cells 8 h 0.1: Periodic against All: lattice the same (821248 values), cut the same (821248 values)
+check graded cells 8 h 0.1: Cube against All: lattice the same (821248 values), cut the same (821248 values)
 check graded cells 8 h 0.1: Narrowed against All: lattice topology differs: 1604 / 1144 leaves, 0 / 0 tiles, cut topology differs: 1604 / 1144 leaves, 0 / 0 tiles
 check graded cells 8 h 0.1: All against the reference at 821248 lattice voxels: largest difference 1.487e-8, 0 past half an f32 ulp of the band
 check steep cells 8 h 0.1: Region against All: lattice the same (880640 values), cut the same (880640 values)
 check steep cells 8 h 0.1: Periodic against All: lattice the same (880640 values), cut the same (880640 values)
+check steep cells 8 h 0.1: Cube against All: lattice the same (880640 values), cut the same (880640 values)
 check steep cells 8 h 0.1: Narrowed against All: lattice the same (880640 values), cut the same (880640 values)
 check steep cells 8 h 0.1: All against the reference at 880640 lattice voxels: largest difference 1.485e-8, 0 past half an f32 ulp of the band
 check sphere cells 8 h 0.1: Region against All: lattice the same (405504 values), cut the same (405504 values)
 check sphere cells 8 h 0.1: Periodic against All: lattice the same (405504 values), cut the same (405504 values)
+check sphere cells 8 h 0.1: Cube against All: lattice the same (405504 values), cut the same (405504 values)
 check sphere cells 8 h 0.1: Narrowed against All: lattice topology differs: 792 / 120 leaves, 0 / 0 tiles, cut topology differs: 792 / 120 leaves, 0 / 0 tiles
 check sphere cells 8 h 0.1: All against the reference at 405504 lattice voxels: largest difference 1.434e-8, 0 past half an f32 ulp of the band
-baseline cells 64 struts 512 h 0.2: total 0.103 s, 1728 leaves, 0.1165 us per leaf voxel
-cpu baseline cells 64 h 0.2: 0.775 s, 0.8764 us per leaf voxel
-        0.10 real         0.33 user         0.44 sys
-            56295424  maximum resident set size
+baseline cells 64 struts 512 h 0.2: total 0.104 s, 1728 leaves, 0.1179 us per leaf voxel
+cpu baseline cells 64 h 0.2: 0.783 s, 0.8855 us per leaf voxel
+        0.10 real         0.34 user         0.44 sys
+            56868864  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                3610  page reclaims
+                3649  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -71,19 +85,19 @@ cpu baseline cells 64 h 0.2: 0.775 s, 0.8764 us per leaf voxel
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-               26573  involuntary context switches
-          4248918461  instructions retired
-          2444553908  cycles elapsed
-            54723040  peak memory footprint
-timed: load at the start 2.21 3.20 2.92, at the end 2.21 3.20 2.92, of q15-lattice baseline 4 0.2
-baseline cells 729 struts 5832 h 0.2: total 0.975 s, 13824 leaves, 0.1377 us per leaf voxel
-cpu baseline cells 729 h 0.2: 7.474 s, 1.0560 us per leaf voxel
-        0.98 real         3.28 user         4.19 sys
-           638943232  maximum resident set size
+               24923  involuntary context switches
+          4293692019  instructions retired
+          2485693878  cycles elapsed
+            55247304  peak memory footprint
+timed: load at the start 2.11 3.04 3.19, at the end 2.11 3.04 3.19, of q15-lattice baseline 4 0.2
+baseline cells 729 struts 5832 h 0.2: total 0.981 s, 13824 leaves, 0.1385 us per leaf voxel
+cpu baseline cells 729 h 0.2: 7.537 s, 1.0649 us per leaf voxel
+        0.98 real         3.37 user         4.16 sys
+           637861888  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-               39175  page reclaims
+               39110  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -92,19 +106,19 @@ cpu baseline cells 729 h 0.2: 7.474 s, 1.0560 us per leaf voxel
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-              247603  involuntary context switches
-         47571426094  instructions retired
-         26565739856  cycles elapsed
-           429933288  peak memory footprint
-timed: load at the start 2.21 3.20 2.92, at the end 2.84 3.31 2.96, of q15-lattice baseline 9 0.2
-baseline cells 4096 struts 32768 h 0.2: total 5.419 s, 74088 leaves, 0.1429 us per leaf voxel
-cpu baseline cells 4096 h 0.2: 41.460 s, 1.0930 us per leaf voxel
-        5.44 real        18.23 user        23.24 sys
-          3330457600  maximum resident set size
+              244014  involuntary context switches
+         47739803625  instructions retired
+         26783809605  cycles elapsed
+           429834984  peak memory footprint
+timed: load at the start 2.11 3.04 3.19, at the end 2.11 3.04 3.19, of q15-lattice baseline 9 0.2
+baseline cells 4096 struts 32768 h 0.2: total 5.401 s, 74088 leaves, 0.1424 us per leaf voxel
+cpu baseline cells 4096 h 0.2: 41.727 s, 1.1000 us per leaf voxel
+        5.42 real        18.71 user        23.03 sys
+          3321364480  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-              203929  page reclaims
+              203386  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -113,40 +127,20 @@ cpu baseline cells 4096 h 0.2: 41.460 s, 1.0930 us per leaf voxel
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-             1374766  involuntary context switches
-        264880750825  instructions retired
-        147304602409  cycles elapsed
-          2300774488  peak memory footprint
-timed: load at the start 2.31 3.14 2.91, at the end 2.92 3.25 2.95, of q15-lattice baseline 16 0.2
-run bcc cells 8 h 0.2 mode All: struts per cell 8, body regions 343, lattice leaves 343 tiles 0, cut leaves 343, held 1000, tested per voxel 1000.0, crossings 0, slope 0.8165 (declared 1.0000); body 0.002 s, lists 0.000 s, raster 0.046 s, crossings 0.000 s, join 0.000 s, total 0.049 s, lattice 0.2599 us per leaf voxel
-cpu run bcc cells 8 h 0.2 mode All: 0.454 s, 2.5872 us per leaf voxel
+             1340635  involuntary context switches
+        265730026680  instructions retired
+        148209513344  cycles elapsed
+          2298136664  peak memory footprint
+timed: load at the start 2.11 3.04 3.19, at the end 2.74 3.15 3.23, of q15-lattice baseline 16 0.2
+run bcc cells 8 h 0.2 mode All: struts per cell 8, body regions 343, lattice leaves 343 tiles 0, cut leaves 343, held 1000, tested per voxel 1000.0, crossings 0, slope 0.8165 (declared 1.0000); body 0.002 s, lists 0.000 s, raster 0.046 s, crossings 0.000 s, join 0.000 s, total 0.049 s, lattice 0.2610 us per leaf voxel
+bytes run bcc cells 8 h 0.2 mode All: lists 0, leaf values: body 647168, lattice 702464, cut 702464
+cpu run bcc cells 8 h 0.2 mode All: 0.454 s, 2.5833 us per leaf voxel
         0.05 real         0.44 user         0.00 sys
-             7536640  maximum resident set size
+             7569408  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                 640  page reclaims
-                   2  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                 280  involuntary context switches
-          4158991748  instructions retired
-          1342224376  cycles elapsed
-             5898672  peak memory footprint
-timed: load at the start 2.31 3.07 2.90, at the end 2.31 3.07 2.90, of q15-lattice run bcc 2 0.2 all
-run bcc cells 125 h 0.2 mode All: struts per cell 8, body regions 2744, lattice leaves 2744 tiles 0, cut leaves 2744, held 3375, tested per voxel 3375.0, crossings 0, slope 0.8165 (declared 1.0000); body 0.004 s, lists 0.000 s, raster 0.992 s, crossings 0.000 s, join 0.002 s, total 1.002 s, lattice 0.7061 us per leaf voxel
-cpu run bcc cells 125 h 0.2 mode All: 9.711 s, 6.9121 us per leaf voxel
-        1.00 real         9.69 user         0.01 sys
-            28082176  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                1896  page reclaims
+                 641  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -155,19 +149,42 @@ cpu run bcc cells 125 h 0.2 mode All: 9.711 s, 6.9121 us per leaf voxel
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                2062  involuntary context switches
-        109012024062  instructions retired
-         33855265912  cycles elapsed
-            26444208  peak memory footprint
-timed: load at the start 2.31 3.07 2.90, at the end 2.31 3.07 2.90, of q15-lattice run bcc 5 0.2 all
-run bcc cells 64 h 0.2 mode Region: struts per cell 8, body regions 1728, lattice leaves 1728 tiles 0, cut leaves 1728, held 20184, tested per voxel 11.7, crossings 0, slope 0.8165 (declared 1.0000); body 0.003 s, lists 0.002 s, raster 0.004 s, crossings 0.000 s, join 0.001 s, total 0.012 s, lattice 0.0061 us per leaf voxel
-cpu run bcc cells 64 h 0.2 mode Region: 0.059 s, 0.0672 us per leaf voxel
+                 255  involuntary context switches
+          4159406213  instructions retired
+          1330349577  cycles elapsed
+             5931440  peak memory footprint
+timed: load at the start 2.04 2.95 3.15, at the end 2.04 2.95 3.15, of q15-lattice run bcc 2 0.2 all
+run bcc cells 125 h 0.2 mode All: struts per cell 8, body regions 2744, lattice leaves 2744 tiles 0, cut leaves 2744, held 3375, tested per voxel 3375.0, crossings 0, slope 0.8165 (declared 1.0000); body 0.004 s, lists 0.000 s, raster 0.993 s, crossings 0.000 s, join 0.002 s, total 1.003 s, lattice 0.7068 us per leaf voxel
+bytes run bcc cells 125 h 0.2 mode All: lists 0, leaf values: body 3571712, lattice 5619712, cut 5619712
+cpu run bcc cells 125 h 0.2 mode All: 9.788 s, 6.9669 us per leaf voxel
+        1.00 real         9.77 user         0.01 sys
+            28147712  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1903  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2232  involuntary context switches
+        109017120160  instructions retired
+         34076373567  cycles elapsed
+            26509744  peak memory footprint
+timed: load at the start 2.04 2.95 3.15, at the end 2.04 2.95 3.15, of q15-lattice run bcc 5 0.2 all
+run bcc cells 64 h 0.2 mode Region: struts per cell 8, body regions 1728, lattice leaves 1728 tiles 0, cut leaves 1728, held 20184, tested per voxel 11.7, crossings 0, slope 0.8165 (declared 1.0000); body 0.003 s, lists 0.002 s, raster 0.004 s, crossings 0.000 s, join 0.001 s, total 0.012 s, lattice 0.0058 us per leaf voxel
+bytes run bcc cells 64 h 0.2 mode Region: lists 1010304, leaf values: body 2490368, lattice 3538944, cut 3538944
+cpu run bcc cells 64 h 0.2 mode Region: 0.059 s, 0.0667 us per leaf voxel
         0.01 real         0.05 user         0.00 sys
-            23461888  maximum resident set size
+            20480000  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                1611  page reclaims
+                1428  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -176,19 +193,20 @@ cpu run bcc cells 64 h 0.2 mode Region: 0.059 s, 0.0672 us per leaf voxel
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                 146  involuntary context switches
-           863080156  instructions retired
-           214822583  cycles elapsed
-            21823920  peak memory footprint
-timed: load at the start 2.31 3.07 2.90, at the end 2.31 3.07 2.90, of q15-lattice run bcc 4 0.2 region
-run bcc cells 729 h 0.2 mode Region: struts per cell 8, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 156742, tested per voxel 11.3, crossings 0, slope 0.8165 (declared 1.0000); body 0.013 s, lists 0.013 s, raster 0.028 s, crossings 0.000 s, join 0.010 s, total 0.084 s, lattice 0.0059 us per leaf voxel
-cpu run bcc cells 729 h 0.2 mode Region: 0.372 s, 0.0526 us per leaf voxel
-        0.08 real         0.36 user         0.01 sys
-           149995520  maximum resident set size
+                 128  involuntary context switches
+           867984494  instructions retired
+           212793495  cycles elapsed
+            18842032  peak memory footprint
+timed: load at the start 2.04 2.95 3.15, at the end 2.04 2.95 3.15, of q15-lattice run bcc 4 0.2 region
+run bcc cells 729 h 0.2 mode Region: struts per cell 8, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 156742, tested per voxel 11.3, crossings 0, slope 0.8165 (declared 1.0000); body 0.013 s, lists 0.012 s, raster 0.028 s, crossings 0.000 s, join 0.010 s, total 0.081 s, lattice 0.0057 us per leaf voxel
+bytes run bcc cells 729 h 0.2 mode Region: lists 7855392, leaf values: body 11927552, lattice 28311552, cut 28311552
+cpu run bcc cells 729 h 0.2 mode Region: 0.369 s, 0.0522 us per leaf voxel
+        0.08 real         0.36 user         0.00 sys
+           123813888  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                9337  page reclaims
+                7731  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -197,19 +215,20 @@ cpu run bcc cells 729 h 0.2 mode Region: 0.372 s, 0.0526 us per leaf voxel
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                 206  involuntary context switches
-          5718124283  instructions retired
-          1349659044  cycles elapsed
-           148455952  peak memory footprint
-timed: load at the start 2.31 3.07 2.90, at the end 2.31 3.07 2.90, of q15-lattice run bcc 9 0.2 region
-run bcc cells 8000 h 0.2 mode Region: struts per cell 8, body regions 140608, lattice leaves 140608 tiles 0, cut leaves 140608, held 1601880, tested per voxel 11.4, crossings 0, slope 0.8165 (declared 1.0000); body 0.072 s, lists 0.133 s, raster 0.287 s, crossings 0.000 s, join 0.100 s, total 0.779 s, lattice 0.0058 us per leaf voxel
-cpu run bcc cells 8000 h 0.2 mode Region: 3.297 s, 0.0458 us per leaf voxel
-        0.78 real         3.23 user         0.05 sys
-          1424015360  maximum resident set size
+                 164  involuntary context switches
+          5738969738  instructions retired
+          1336210723  cycles elapsed
+           122225144  peak memory footprint
+timed: load at the start 2.04 2.95 3.15, at the end 2.04 2.95 3.15, of q15-lattice run bcc 9 0.2 region
+run bcc cells 8000 h 0.2 mode Region: struts per cell 8, body regions 140608, lattice leaves 140608 tiles 0, cut leaves 140608, held 1601880, tested per voxel 11.4, crossings 0, slope 0.8165 (declared 1.0000); body 0.073 s, lists 0.124 s, raster 0.285 s, crossings 0.000 s, join 0.100 s, total 0.763 s, lattice 0.0057 us per leaf voxel
+bytes run bcc cells 8000 h 0.2 mode Region: lists 80264832, leaf values: body 61472768, lattice 287965184, cut 287965184
+cpu run bcc cells 8000 h 0.2 mode Region: 3.276 s, 0.0455 us per leaf voxel
+        0.76 real         3.22 user         0.05 sys
+          1165131776  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-               87107  page reclaims
+               71298  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -218,19 +237,20 @@ cpu run bcc cells 8000 h 0.2 mode Region: 3.297 s, 0.0458 us per leaf voxel
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                 640  involuntary context switches
-         51412606472  instructions retired
-         12000867317  cycles elapsed
-          1423115704  peak memory footprint
-timed: load at the start 2.31 3.07 2.90, at the end 2.31 3.07 2.90, of q15-lattice run bcc 20 0.2 region
-run bcc cells 64 h 0.2 mode Periodic: struts per cell 8, body regions 1728, lattice leaves 1728 tiles 0, cut leaves 1728, held 0, tested per voxel 0.0, crossings 0, slope 0.8165 (declared 1.0000); body 0.003 s, lists 0.000 s, raster 0.153 s, crossings 0.000 s, join 0.001 s, total 0.160 s, lattice 0.1731 us per leaf voxel
-cpu run bcc cells 64 h 0.2 mode Periodic: 1.522 s, 1.7201 us per leaf voxel
-        0.16 real         1.51 user         0.00 sys
-            20119552  maximum resident set size
+                1071  involuntary context switches
+         51637575389  instructions retired
+         11914376513  cycles elapsed
+          1164100856  peak memory footprint
+timed: load at the start 2.04 2.95 3.15, at the end 1.95 2.91 3.14, of q15-lattice run bcc 20 0.2 region
+run bcc cells 64 h 0.2 mode Periodic: struts per cell 8, body regions 1728, lattice leaves 1728 tiles 0, cut leaves 1728, held 0, tested per voxel 0.0, crossings 0, slope 0.8165 (declared 1.0000); body 0.003 s, lists 0.000 s, raster 0.162 s, crossings 0.000 s, join 0.001 s, total 0.168 s, lattice 0.1827 us per leaf voxel
+bytes run bcc cells 64 h 0.2 mode Periodic: lists 0, leaf values: body 2490368, lattice 3538944, cut 3538944
+cpu run bcc cells 64 h 0.2 mode Periodic: 1.605 s, 1.8145 us per leaf voxel
+        0.17 real         1.60 user         0.00 sys
+            20004864  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                1416  page reclaims
+                1411  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -239,351 +259,16 @@ cpu run bcc cells 64 h 0.2 mode Periodic: 1.522 s, 1.7201 us per leaf voxel
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                 539  involuntary context switches
-         19651382998  instructions retired
-          5304867237  cycles elapsed
-            18481584  peak memory footprint
-timed: load at the start 2.31 3.07 2.90, at the end 2.31 3.07 2.90, of q15-lattice run bcc 4 0.2 periodic
-run bcc cells 729 h 0.2 mode Periodic: struts per cell 8, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 0, tested per voxel 0.0, crossings 0, slope 0.8165 (declared 1.0000); body 0.013 s, lists 0.000 s, raster 1.061 s, crossings 0.000 s, join 0.010 s, total 1.102 s, lattice 0.1499 us per leaf voxel
-cpu run bcc cells 729 h 0.2 mode Periodic: 10.557 s, 1.4915 us per leaf voxel
-        1.10 real        10.54 user         0.01 sys
-           116244480  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                7283  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                2224  involuntary context switches
-        157036308394  instructions retired
-         36774966469  cycles elapsed
-           114655736  peak memory footprint
-timed: load at the start 2.31 3.07 2.90, at the end 2.31 3.07 2.90, of q15-lattice run bcc 9 0.2 periodic
-run bcc cells 8000 h 0.2 mode Periodic: struts per cell 8, body regions 140608, lattice leaves 140608 tiles 0, cut leaves 140608, held 0, tested per voxel 0.0, crossings 0, slope 0.8165 (declared 1.0000); body 0.071 s, lists 0.000 s, raster 9.789 s, crossings 0.000 s, join 0.104 s, total 10.145 s, lattice 0.1360 us per leaf voxel
-cpu run bcc cells 8000 h 0.2 mode Periodic: 96.614 s, 1.3420 us per leaf voxel
-       10.15 real        96.49 user         0.12 sys
-          1080737792  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-               66154  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-               19253  involuntary context switches
-       1591673243197  instructions retired
-        336700280388  cycles elapsed
-          1079641288  peak memory footprint
-timed: load at the start 2.31 3.07 2.90, at the end 3.57 3.31 2.98, of q15-lattice run bcc 20 0.2 periodic
-run bcc cells 64 h 0.4 mode Region: struts per cell 8, body regions 343, lattice leaves 343 tiles 0, cut leaves 343, held 19720, tested per voxel 57.5, crossings 0, slope 0.8165 (declared 1.0000); body 0.002 s, lists 0.002 s, raster 0.006 s, crossings 0.000 s, join 0.001 s, total 0.013 s, lattice 0.0456 us per leaf voxel
-cpu run bcc cells 64 h 0.4 mode Region: 0.056 s, 0.3213 us per leaf voxel
-        0.01 real         0.05 user         0.00 sys
-            10698752  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                 832  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                 496  involuntary context switches
-           408050203  instructions retired
-           152070028  cycles elapsed
-             9060784  peak memory footprint
-timed: load at the start 2.48 3.07 2.91, at the end 2.48 3.07 2.91, of q15-lattice run bcc 4 0.4 region
-run bcc cells 64 h 0.1 mode Region: struts per cell 8, body regions 10640, lattice leaves 8960 tiles 0, cut leaves 8960, held 31136, tested per voxel 3.5, crossings 0, slope 0.8165 (declared 1.0000); body 0.012 s, lists 0.008 s, raster 0.011 s, crossings 0.000 s, join 0.007 s, total 0.049 s, lattice 0.0042 us per leaf voxel
-cpu run bcc cells 64 h 0.1 mode Region: 0.186 s, 0.0405 us per leaf voxel
-        0.05 real         0.17 user         0.00 sys
-            89522176  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                5641  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                 174  involuntary context switches
-          3011238522  instructions retired
-           655580212  cycles elapsed
-            87933432  peak memory footprint
-timed: load at the start 2.48 3.07 2.91, at the end 2.48 3.07 2.91, of q15-lattice run bcc 4 0.1 region
-run bcc cells 64 h 0.05 mode Region: struts per cell 8, body regions 64000, lattice leaves 33280 tiles 0, cut leaves 33280, held 65024, tested per voxel 2.0, crossings 0, slope 0.8165 (declared 1.0000); body 0.031 s, lists 0.028 s, raster 0.033 s, crossings 0.000 s, join 0.030 s, total 0.160 s, lattice 0.0036 us per leaf voxel
-cpu run bcc cells 64 h 0.05 mode Region: 0.523 s, 0.0307 us per leaf voxel
-        0.16 real         0.50 user         0.01 sys
-           299892736  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-               18486  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                 189  involuntary context switches
-          9359174624  instructions retired
-          1947370270  cycles elapsed
-           298451616  peak memory footprint
-timed: load at the start 2.48 3.07 2.91, at the end 2.48 3.07 2.91, of q15-lattice run bcc 4 0.05 region
-run bcc cells 64 h 0.4 mode Periodic: struts per cell 8, body regions 343, lattice leaves 343 tiles 0, cut leaves 343, held 0, tested per voxel 0.0, crossings 0, slope 0.8165 (declared 1.0000); body 0.001 s, lists 0.000 s, raster 0.061 s, crossings 0.000 s, join 0.000 s, total 0.062 s, lattice 0.3450 us per leaf voxel
-cpu run bcc cells 64 h 0.4 mode Periodic: 0.602 s, 3.4264 us per leaf voxel
-        0.06 real         0.59 user         0.00 sys
-             8044544  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                 686  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                 309  involuntary context switches
-          7003567847  instructions retired
-          2098905131  cycles elapsed
-             6406576  peak memory footprint
-timed: load at the start 2.48 3.07 2.91, at the end 2.48 3.07 2.91, of q15-lattice run bcc 4 0.4 periodic
-run bcc cells 64 h 0.1 mode Periodic: struts per cell 8, body regions 10640, lattice leaves 8960 tiles 0, cut leaves 8960, held 0, tested per voxel 0.0, crossings 0, slope 0.8165 (declared 1.0000); body 0.011 s, lists 0.000 s, raster 0.504 s, crossings 0.000 s, join 0.008 s, total 0.534 s, lattice 0.1100 us per leaf voxel
-cpu run bcc cells 64 h 0.1 mode Periodic: 5.026 s, 1.0955 us per leaf voxel
-        0.53 real         5.01 user         0.01 sys
-            79855616  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                5065  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                1167  involuntary context switches
-         74207276673  instructions retired
-         17517409215  cycles elapsed
-            78266872  peak memory footprint
-timed: load at the start 2.48 3.07 2.91, at the end 2.48 3.07 2.91, of q15-lattice run bcc 4 0.1 periodic
-run bcc cells 64 h 0.05 mode Periodic: struts per cell 8, body regions 64000, lattice leaves 33280 tiles 0, cut leaves 33280, held 0, tested per voxel 0.0, crossings 0, slope 0.8165 (declared 1.0000); body 0.032 s, lists 0.000 s, raster 1.266 s, crossings 0.000 s, join 0.030 s, total 1.365 s, lattice 0.0743 us per leaf voxel
-cpu run bcc cells 64 h 0.05 mode Periodic: 12.533 s, 0.7355 us per leaf voxel
-        1.36 real        12.50 user         0.02 sys
-           280231936  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-               17289  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                2692  involuntary context switches
-        206081622550  instructions retired
-         43715793773  cycles elapsed
-           278741640  peak memory footprint
-timed: load at the start 2.48 3.07 2.91, at the end 3.25 3.22 2.96, of q15-lattice run bcc 4 0.05 periodic
-run sc cells 729 h 0.2 mode Region: struts per cell 3, body regions 13824, lattice leaves 13095 tiles 0, cut leaves 13095, held 63990, tested per voxel 4.9, crossings 753600, slope 0.9922 (declared 1.0000); body 0.023 s, lists 0.007 s, raster 0.023 s, crossings 0.145 s, join 0.011 s, total 0.225 s, lattice 0.0261 us per leaf voxel
-cpu run sc cells 729 h 0.2 mode Region: 1.778 s, 0.2652 us per leaf voxel
-        0.23 real         1.76 user         0.01 sys
-           116965376  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                7318  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                 562  involuntary context switches
-         16239036731  instructions retired
-          6000430664  cycles elapsed
-           115376632  peak memory footprint
-timed: load at the start 2.28 2.96 2.88, at the end 2.28 2.96 2.88, of q15-lattice run sc 9 0.2 region x
-run bcc cells 729 h 0.2 mode Region: struts per cell 8, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 156742, tested per voxel 11.3, crossings 1339509, slope 0.8165 (declared 1.0000); body 0.013 s, lists 0.013 s, raster 0.029 s, crossings 0.295 s, join 0.011 s, total 0.379 s, lattice 0.0476 us per leaf voxel
-cpu run bcc cells 729 h 0.2 mode Region: 3.308 s, 0.4673 us per leaf voxel
-        0.38 real         3.29 user         0.01 sys
-           149897216  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                9329  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                 877  involuntary context switches
-         33238702227  instructions retired
-         11566048416  cycles elapsed
-           148357648  peak memory footprint
-timed: load at the start 2.28 2.96 2.88, at the end 2.28 2.96 2.88, of q15-lattice run bcc 9 0.2 region x
-run oct cells 729 h 0.2 mode Region: struts per cell 24, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 421374, tested per voxel 30.5, crossings 2588670, slope 1.0000 (declared 1.0000); body 0.013 s, lists 0.039 s, raster 0.056 s, crossings 1.043 s, join 0.011 s, total 1.181 s, lattice 0.1608 us per leaf voxel
-cpu run oct cells 729 h 0.2 mode Region: 11.060 s, 1.5626 us per leaf voxel
-        1.18 real        11.03 user         0.02 sys
-           182861824  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-               11341  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                2172  involuntary context switches
-        116385512605  instructions retired
-         38568531281  cycles elapsed
-           181338664  peak memory footprint
-timed: load at the start 2.28 2.96 2.88, at the end 2.28 2.96 2.88, of q15-lattice run oct 9 0.2 region x
-run bcc-off cells 729 h 0.2 mode Region: struts per cell 8, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 156742, tested per voxel 11.3, crossings 1440209, slope 0.8165 (declared 1.0000); body 0.013 s, lists 0.013 s, raster 0.029 s, crossings 0.317 s, join 0.011 s, total 0.401 s, lattice 0.0507 us per leaf voxel
-cpu run bcc-off cells 729 h 0.2 mode Region: 3.531 s, 0.4989 us per leaf voxel
-        0.40 real         3.51 user         0.01 sys
-           149929984  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                9332  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                 783  involuntary context switches
-         35271064229  instructions retired
-         12339231424  cycles elapsed
-           148390416  peak memory footprint
-timed: load at the start 2.28 2.96 2.88, at the end 2.28 2.96 2.88, of q15-lattice run bcc-off 9 0.2 region x
-run graded cells 729 h 0.2 mode Region: struts per cell 8, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 271489, tested per voxel 19.6, crossings 1518955, slope 0.8333 (declared 1.0168); body 0.013 s, lists 0.017 s, raster 0.041 s, crossings 0.461 s, join 0.011 s, total 0.563 s, lattice 0.0733 us per leaf voxel
-cpu run graded cells 729 h 0.2 mode Region: 5.084 s, 0.7183 us per leaf voxel
-        0.56 real         5.06 user         0.01 sys
-           159612928  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                9928  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                1141  involuntary context switches
-         53566685778  instructions retired
-         17755844668  cycles elapsed
-           158089768  peak memory footprint
-timed: load at the start 2.28 2.96 2.88, at the end 2.28 2.96 2.88, of q15-lattice run graded 9 0.2 region x
-run steep cells 729 h 0.2 mode Region: struts per cell 8, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 450013, tested per voxel 32.6, crossings 1248789, slope 1.2165 (declared 1.4000); body 0.013 s, lists 0.023 s, raster 0.061 s, crossings 0.572 s, join 0.012 s, total 0.699 s, lattice 0.0927 us per leaf voxel
-cpu run steep cells 729 h 0.2 mode Region: 6.390 s, 0.9028 us per leaf voxel
-        0.70 real         6.37 user         0.01 sys
-           194150400  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-               12030  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                1350  involuntary context switches
-         68457229825  instructions retired
-         22296953540  cycles elapsed
-           192643648  peak memory footprint
-timed: load at the start 2.28 2.96 2.88, at the end 2.28 2.96 2.88, of q15-lattice run steep 9 0.2 region x
-run sphere cells 729 h 0.2 mode Region: struts per cell 8, body regions 7757, lattice leaves 7757 tiles 0, cut leaves 7757, held 87796, tested per voxel 11.3, crossings 744741, slope 0.8165 (declared 1.0000); body 1.921 s, lists 0.007 s, raster 0.016 s, crossings 0.164 s, join 0.006 s, total 2.126 s, lattice 0.0471 us per leaf voxel
-cpu run sphere cells 729 h 0.2 mode Region: 18.575 s, 4.6770 us per leaf voxel
-        2.12 real        16.43 user         2.13 sys
-           134250496  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                8387  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-              262951  involuntary context switches
-        236557044092  instructions retired
-         65283534177  cycles elapsed
-           115442168  peak memory footprint
-timed: load at the start 2.28 2.96 2.88, at the end 2.89 3.08 2.92, of q15-lattice run sphere 9 0.2 region x
-run sc cells 729 h 0.2 mode Periodic: struts per cell 3, body regions 13824, lattice leaves 13095 tiles 0, cut leaves 13095, held 0, tested per voxel 0.0, crossings 753600, slope 0.9922 (declared 1.0000); body 0.021 s, lists 0.000 s, raster 0.406 s, crossings 2.590 s, join 0.010 s, total 3.041 s, lattice 0.4468 us per leaf voxel
-cpu run sc cells 729 h 0.2 mode Periodic: 29.816 s, 4.4471 us per leaf voxel
-        3.04 real        29.78 user         0.03 sys
-           111280128  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                6979  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                5837  involuntary context switches
-        408780851719  instructions retired
-        103636113774  cycles elapsed
-           109691384  peak memory footprint
-timed: load at the start 2.24 2.85 2.85, at the end 2.24 2.85 2.85, of q15-lattice run sc 9 0.2 periodic x
-run bcc cells 729 h 0.2 mode Periodic: struts per cell 8, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 0, tested per voxel 0.0, crossings 1339509, slope 0.8165 (declared 1.0000); body 0.013 s, lists 0.000 s, raster 1.150 s, crossings 11.455 s, join 0.011 s, total 12.646 s, lattice 1.7809 us per leaf voxel
-cpu run bcc cells 729 h 0.2 mode Periodic: 125.198 s, 17.6886 us per leaf voxel
-       12.64 real       125.09 user         0.09 sys
-           116359168  maximum resident set size
+                 414  involuntary context switches
+         19635629932  instructions retired
+          5596470886  cycles elapsed
+            18366896  peak memory footprint
+timed: load at the start 1.95 2.91 3.14, at the end 1.95 2.91 3.14, of q15-lattice run bcc 4 0.2 periodic
+run bcc cells 729 h 0.2 mode Periodic: struts per cell 8, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 0, tested per voxel 0.0, crossings 0, slope 0.8165 (declared 1.0000); body 0.013 s, lists 0.000 s, raster 1.213 s, crossings 0.000 s, join 0.010 s, total 1.254 s, lattice 0.1714 us per leaf voxel
+bytes run bcc cells 729 h 0.2 mode Periodic: lists 0, leaf values: body 11927552, lattice 28311552, cut 28311552
+cpu run bcc cells 729 h 0.2 mode Periodic: 12.064 s, 1.7045 us per leaf voxel
+        1.25 real        12.04 user         0.01 sys
+           116195328  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
@@ -596,19 +281,538 @@ cpu run bcc cells 729 h 0.2 mode Periodic: 125.198 s, 17.6886 us per leaf voxel
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-               22477  involuntary context switches
-       1654036350803  instructions retired
-        435833299187  cycles elapsed
+                2407  involuntary context switches
+        156971950940  instructions retired
+         42027477600  cycles elapsed
+           114606584  peak memory footprint
+timed: load at the start 1.95 2.91 3.14, at the end 1.95 2.91 3.14, of q15-lattice run bcc 9 0.2 periodic
+run bcc cells 8000 h 0.2 mode Periodic: struts per cell 8, body regions 140608, lattice leaves 140608 tiles 0, cut leaves 140608, held 0, tested per voxel 0.0, crossings 0, slope 0.8165 (declared 1.0000); body 0.073 s, lists 0.000 s, raster 11.789 s, crossings 0.000 s, join 0.104 s, total 12.150 s, lattice 0.1638 us per leaf voxel
+bytes run bcc cells 8000 h 0.2 mode Periodic: lists 0, leaf values: body 61472768, lattice 287965184, cut 287965184
+cpu run bcc cells 8000 h 0.2 mode Periodic: 116.650 s, 1.6203 us per leaf voxel
+       12.15 real       116.53 user         0.11 sys
+          1080754176  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               66149  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               22506  involuntary context switches
+       1592540683540  instructions retired
+        406376139124  cycles elapsed
+          1079657672  peak memory footprint
+timed: load at the start 1.95 2.91 3.14, at the end 4.52 3.44 3.32, of q15-lattice run bcc 20 0.2 periodic
+run bcc cells 64 h 0.2 mode Cube: struts per cell 8, body regions 1728, lattice leaves 1728 tiles 0, cut leaves 1728, held 27672, tested per voxel 16.0, crossings 0, slope 0.8165 (declared 1.0000); body 0.007 s, lists 0.004 s, raster 0.008 s, crossings 0.000 s, join 0.003 s, total 0.027 s, lattice 0.0134 us per leaf voxel
+bytes run bcc cells 64 h 0.2 mode Cube: lists 1369728, leaf values: body 2490368, lattice 3538944, cut 3538944
+cpu run bcc cells 64 h 0.2 mode Cube: 0.108 s, 0.1225 us per leaf voxel
+        0.03 real         0.10 user         0.00 sys
+            21397504  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1486  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 512  involuntary context switches
+           945179240  instructions retired
+           280539226  cycles elapsed
+            19759536  peak memory footprint
+timed: load at the start 2.27 2.98 3.16, at the end 2.27 2.98 3.16, of q15-lattice run bcc 4 0.2 cube
+run bcc cells 729 h 0.2 mode Cube: struts per cell 8, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 222952, tested per voxel 16.1, crossings 0, slope 0.8165 (declared 1.0000); body 0.014 s, lists 0.013 s, raster 0.035 s, crossings 0.000 s, join 0.010 s, total 0.089 s, lattice 0.0067 us per leaf voxel
+bytes run bcc cells 729 h 0.2 mode Cube: lists 11033472, leaf values: body 11927552, lattice 28311552, cut 28311552
+cpu run bcc cells 729 h 0.2 mode Cube: 0.440 s, 0.0621 us per leaf voxel
+        0.09 real         0.43 user         0.00 sys
+           129974272  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                8108  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 236  involuntary context switches
+          6422035194  instructions retired
+          1568326234  cycles elapsed
+           128385528  peak memory footprint
+timed: load at the start 2.27 2.98 3.16, at the end 2.27 2.98 3.16, of q15-lattice run bcc 9 0.2 cube
+run bcc cells 8000 h 0.2 mode Cube: struts per cell 8, body regions 140608, lattice leaves 140608 tiles 0, cut leaves 140608, held 2265240, tested per voxel 16.1, crossings 0, slope 0.8165 (declared 1.0000); body 0.072 s, lists 0.127 s, raster 0.349 s, crossings 0.000 s, join 0.101 s, total 0.832 s, lattice 0.0066 us per leaf voxel
+bytes run bcc cells 8000 h 0.2 mode Cube: lists 112106112, leaf values: body 61472768, lattice 287965184, cut 287965184
+cpu run bcc cells 8000 h 0.2 mode Cube: 3.938 s, 0.0547 us per leaf voxel
+        0.83 real         3.88 user         0.05 sys
+          1228980224  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               75198  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 864  involuntary context switches
+         58438345728  instructions retired
+         14225424180  cycles elapsed
+          1227982120  peak memory footprint
+timed: load at the start 2.27 2.98 3.16, at the end 2.27 2.98 3.16, of q15-lattice run bcc 20 0.2 cube
+points sc cells 64 h 0.2: C: 100000 points; within the band 39962, 0 differing; within the limit 1.8124 97714, 9287 differing, largest 1.472e0; beyond it 2286, 1880 differing, largest 6.110e-1; below B 91, signs apart 0
+points sc cells 64 h 0.2: C′: 100000 points; within the band 39962, 0 differing; within the limit 1.8124 97714, 4235 differing, largest 7.760e-1; beyond it 2286, 1327 differing, largest 1.069e0; below B 0, signs apart 0
+points sc at corners cells 64 h 0.2: C: 100000 points; within the band 39272, 0 differing; within the limit 1.8124 93374, 13185 differing, largest 1.481e0; beyond it 6626, 3274 differing, largest 6.214e-1; below B 0, signs apart 0
+points sc at corners cells 64 h 0.2: C′: 100000 points; within the band 39272, 0 differing; within the limit 1.8124 93374, 7389 differing, largest 7.996e-1; beyond it 6626, 3274 differing, largest 1.131e0; below B 0, signs apart 0
+points sc cells 64 h 0.1: C: 100000 points; within the band 21042, 0 differing; within the limit 0.9062 60155, 1183 differing, largest 5.708e-1; beyond it 39845, 26105 differing, largest 1.073e0; below B 16705, signs apart 0
+points sc cells 64 h 0.1: C′: 100000 points; within the band 21042, 0 differing; within the limit 0.9062 60155, 1183 differing, largest 5.708e-1; beyond it 39845, 26105 differing, largest 1.073e0; below B 16705, signs apart 0
+points sc at corners cells 64 h 0.1: C: 100000 points; within the band 0, 0 differing; within the limit 0.9062 64144, 5822 differing, largest 5.747e-1; beyond it 35856, 21466 differing, largest 5.567e-1; below B 19143, signs apart 0
+points sc at corners cells 64 h 0.1: C′: 100000 points; within the band 0, 0 differing; within the limit 0.9062 64144, 5822 differing, largest 5.747e-1; beyond it 35856, 21466 differing, largest 5.567e-1; below B 19143, signs apart 0
+points bcc cells 64 h 0.2: C: 100000 points; within the band 75785, 0 differing; within the limit 1.8124 100000, 0 differing, largest 0.000e0; beyond it 0, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points bcc cells 64 h 0.2: C′: 100000 points; within the band 75785, 0 differing; within the limit 1.8124 100000, 0 differing, largest 0.000e0; beyond it 0, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points bcc at corners cells 64 h 0.2: C: 100000 points; within the band 65721, 0 differing; within the limit 1.8124 100000, 0 differing, largest 0.000e0; beyond it 0, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points bcc at corners cells 64 h 0.2: C′: 100000 points; within the band 65721, 0 differing; within the limit 1.8124 100000, 0 differing, largest 0.000e0; beyond it 0, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points bcc cells 64 h 0.1: C: 100000 points; within the band 44924, 12 differing; within the limit 0.9062 96064, 11335 differing, largest 1.035e0; beyond it 3936, 2904 differing, largest 4.000e-1; below B 0, signs apart 0
+points bcc cells 64 h 0.1: C′: 100000 points; within the band 44924, 0 differing; within the limit 0.9062 96064, 0 differing, largest 0.000e0; beyond it 3936, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points bcc at corners cells 64 h 0.1: C: 100000 points; within the band 53554, 5049 differing; within the limit 0.9062 86311, 9746 differing, largest 1.053e0; beyond it 13689, 4493 differing, largest 3.998e-1; below B 0, signs apart 0
+points bcc at corners cells 64 h 0.1: C′: 100000 points; within the band 53554, 0 differing; within the limit 0.9062 86311, 0 differing, largest 0.000e0; beyond it 13689, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points oct cells 64 h 0.2: C: 100000 points; within the band 94990, 0 differing; within the limit 1.8124 100000, 0 differing, largest 0.000e0; beyond it 0, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points oct cells 64 h 0.2: C′: 100000 points; within the band 94990, 0 differing; within the limit 1.8124 100000, 0 differing, largest 0.000e0; beyond it 0, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points oct at corners cells 64 h 0.2: C: 100000 points; within the band 88435, 0 differing; within the limit 1.8124 100000, 0 differing, largest 0.000e0; beyond it 0, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points oct at corners cells 64 h 0.2: C′: 100000 points; within the band 88435, 0 differing; within the limit 1.8124 100000, 0 differing, largest 0.000e0; beyond it 0, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points oct cells 64 h 0.1: C: 100000 points; within the band 67782, 0 differing; within the limit 0.9062 99752, 726 differing, largest 6.400e-1; beyond it 248, 83 differing, largest 2.991e-1; below B 0, signs apart 0
+points oct cells 64 h 0.1: C′: 100000 points; within the band 67782, 0 differing; within the limit 0.9062 99752, 726 differing, largest 6.400e-1; beyond it 248, 83 differing, largest 2.991e-1; below B 0, signs apart 0
+points oct at corners cells 64 h 0.1: C: 100000 points; within the band 82314, 0 differing; within the limit 0.9062 100000, 809 differing, largest 5.680e-1; beyond it 0, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points oct at corners cells 64 h 0.1: C′: 100000 points; within the band 82314, 0 differing; within the limit 0.9062 100000, 809 differing, largest 5.680e-1; beyond it 0, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points bcc-off cells 64 h 0.2: C: 100000 points; within the band 75822, 0 differing; within the limit 1.8124 100000, 171 differing, largest 4.956e-2; beyond it 0, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points bcc-off cells 64 h 0.2: C′: 100000 points; within the band 75822, 0 differing; within the limit 1.8124 100000, 12 differing, largest 4.811e-2; beyond it 0, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points bcc-off at corners cells 64 h 0.2: C: 100000 points; within the band 65721, 0 differing; within the limit 1.8124 100000, 10475 differing, largest 5.079e-2; beyond it 0, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points bcc-off at corners cells 64 h 0.2: C′: 100000 points; within the band 65721, 0 differing; within the limit 1.8124 100000, 1860 differing, largest 5.079e-2; beyond it 0, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points bcc-off cells 64 h 0.1: C: 100000 points; within the band 44922, 1 differing; within the limit 0.9062 96021, 5498 differing, largest 9.817e-1; beyond it 3979, 1715 differing, largest 5.501e-1; below B 0, signs apart 0
+points bcc-off cells 64 h 0.1: C′: 100000 points; within the band 44922, 0 differing; within the limit 0.9062 96021, 230 differing, largest 4.716e-2; beyond it 3979, 316 differing, largest 4.956e-2; below B 0, signs apart 0
+points bcc-off at corners cells 64 h 0.1: C: 100000 points; within the band 53554, 2842 differing; within the limit 0.9062 97707, 12808 differing, largest 1.052e0; beyond it 2293, 1503 differing, largest 6.507e-1; below B 0, signs apart 0
+points bcc-off at corners cells 64 h 0.1: C′: 100000 points; within the band 53554, 0 differing; within the limit 0.9062 97707, 8903 differing, largest 5.095e-2; beyond it 2293, 853 differing, largest 3.723e-2; below B 0, signs apart 0
+points graded cells 64 h 0.2: C: 100000 points; within the band 79298, 0 differing; within the limit 1.8588 100000, 0 differing, largest 0.000e0; beyond it 0, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points graded cells 64 h 0.2: C′: 100000 points; within the band 79298, 0 differing; within the limit 1.8588 100000, 0 differing, largest 0.000e0; beyond it 0, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points graded at corners cells 64 h 0.2: C: 100000 points; within the band 73794, 0 differing; within the limit 1.8588 100000, 0 differing, largest 0.000e0; beyond it 0, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points graded at corners cells 64 h 0.2: C′: 100000 points; within the band 73794, 0 differing; within the limit 1.8588 100000, 0 differing, largest 0.000e0; beyond it 0, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points graded cells 64 h 0.1: C: 100000 points; within the band 45985, 0 differing; within the limit 0.9294 95702, 0 differing, largest 0.000e0; beyond it 4298, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points graded cells 64 h 0.1: C′: 100000 points; within the band 45985, 0 differing; within the limit 0.9294 95702, 0 differing, largest 0.000e0; beyond it 4298, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points graded at corners cells 64 h 0.1: C: 100000 points; within the band 39320, 0 differing; within the limit 0.9294 91434, 0 differing, largest 0.000e0; beyond it 8566, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points graded at corners cells 64 h 0.1: C′: 100000 points; within the band 39320, 0 differing; within the limit 0.9294 91434, 0 differing, largest 0.000e0; beyond it 8566, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points steep cells 64 h 0.2: C: 100000 points; within the band 69311, 0 differing; within the limit 2.2974 100000, 0 differing, largest 0.000e0; beyond it 0, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points steep cells 64 h 0.2: C′: 100000 points; within the band 69311, 0 differing; within the limit 2.2974 100000, 0 differing, largest 0.000e0; beyond it 0, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points steep at corners cells 64 h 0.2: C: 100000 points; within the band 74067, 0 differing; within the limit 2.2974 100000, 0 differing, largest 0.000e0; beyond it 0, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points steep at corners cells 64 h 0.2: C′: 100000 points; within the band 74067, 0 differing; within the limit 2.2974 100000, 0 differing, largest 0.000e0; beyond it 0, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points steep cells 64 h 0.1: C: 100000 points; within the band 38475, 0 differing; within the limit 1.1487 98686, 0 differing, largest 0.000e0; beyond it 1314, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points steep cells 64 h 0.1: C′: 100000 points; within the band 38475, 0 differing; within the limit 1.1487 98686, 0 differing, largest 0.000e0; beyond it 1314, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points steep at corners cells 64 h 0.1: C: 100000 points; within the band 19336, 0 differing; within the limit 1.1487 100000, 0 differing, largest 0.000e0; beyond it 0, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points steep at corners cells 64 h 0.1: C′: 100000 points; within the band 19336, 0 differing; within the limit 1.1487 100000, 0 differing, largest 0.000e0; beyond it 0, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points sphere cells 64 h 0.2: C: 100000 points; within the band 75785, 0 differing; within the limit 1.8124 100000, 0 differing, largest 0.000e0; beyond it 0, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points sphere cells 64 h 0.2: C′: 100000 points; within the band 75785, 0 differing; within the limit 1.8124 100000, 0 differing, largest 0.000e0; beyond it 0, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points sphere at corners cells 64 h 0.2: C: 100000 points; within the band 65721, 0 differing; within the limit 1.8124 100000, 0 differing, largest 0.000e0; beyond it 0, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points sphere at corners cells 64 h 0.2: C′: 100000 points; within the band 65721, 0 differing; within the limit 1.8124 100000, 0 differing, largest 0.000e0; beyond it 0, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points sphere cells 64 h 0.1: C: 100000 points; within the band 44924, 12 differing; within the limit 0.9062 96064, 11335 differing, largest 1.035e0; beyond it 3936, 2904 differing, largest 4.000e-1; below B 0, signs apart 0
+points sphere cells 64 h 0.1: C′: 100000 points; within the band 44924, 0 differing; within the limit 0.9062 96064, 0 differing, largest 0.000e0; beyond it 3936, 0 differing, largest 0.000e0; below B 0, signs apart 0
+points sphere at corners cells 64 h 0.1: C: 100000 points; within the band 53554, 5049 differing; within the limit 0.9062 86311, 9746 differing, largest 1.053e0; beyond it 13689, 4493 differing, largest 3.998e-1; below B 0, signs apart 0
+points sphere at corners cells 64 h 0.1: C′: 100000 points; within the band 53554, 0 differing; within the limit 0.9062 86311, 0 differing, largest 0.000e0; beyond it 13689, 0 differing, largest 0.000e0; below B 0, signs apart 0
+run bcc cells 64 h 0.4 mode Region: struts per cell 8, body regions 343, lattice leaves 343 tiles 0, cut leaves 343, held 19720, tested per voxel 57.5, crossings 0, slope 0.8165 (declared 1.0000); body 0.001 s, lists 0.001 s, raster 0.003 s, crossings 0.000 s, join 0.000 s, total 0.005 s, lattice 0.0186 us per leaf voxel
+bytes run bcc cells 64 h 0.4 mode Region: lists 954792, leaf values: body 647168, lattice 702464, cut 702464
+cpu run bcc cells 64 h 0.4 mode Region: 0.033 s, 0.1907 us per leaf voxel
+        0.00 real         0.03 user         0.00 sys
+             8830976  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 716  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 192  involuntary context switches
+           407146601  instructions retired
+           120080153  cycles elapsed
+             7193008  peak memory footprint
+timed: load at the start 1.56 2.66 3.02, at the end 1.56 2.66 3.02, of q15-lattice run bcc 4 0.4 region
+run bcc cells 64 h 0.1 mode Region: struts per cell 8, body regions 10640, lattice leaves 8960 tiles 0, cut leaves 8960, held 31136, tested per voxel 3.5, crossings 0, slope 0.8165 (declared 1.0000); body 0.011 s, lists 0.007 s, raster 0.011 s, crossings 0.000 s, join 0.008 s, total 0.046 s, lattice 0.0039 us per leaf voxel
+bytes run bcc cells 64 h 0.1 mode Region: lists 1749888, leaf values: body 9846784, lattice 18350080, cut 18350080
+cpu run bcc cells 64 h 0.1 mode Region: 0.180 s, 0.0392 us per leaf voxel
+        0.04 real         0.17 user         0.00 sys
+            81133568  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                5127  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 155  involuntary context switches
+          3034528840  instructions retired
+           655807728  cycles elapsed
+            79528416  peak memory footprint
+timed: load at the start 1.56 2.66 3.02, at the end 1.56 2.66 3.02, of q15-lattice run bcc 4 0.1 region
+run bcc cells 64 h 0.05 mode Region: struts per cell 8, body regions 64000, lattice leaves 33280 tiles 0, cut leaves 33280, held 65024, tested per voxel 2.0, crossings 0, slope 0.8165 (declared 1.0000); body 0.032 s, lists 0.030 s, raster 0.032 s, crossings 0.000 s, join 0.030 s, total 0.161 s, lattice 0.0036 us per leaf voxel
+bytes run bcc cells 64 h 0.05 mode Region: lists 4657152, leaf values: body 27334656, lattice 68157440, cut 68157440
+cpu run bcc cells 64 h 0.05 mode Region: 0.529 s, 0.0310 us per leaf voxel
+        0.16 real         0.51 user         0.01 sys
+           284016640  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               17519  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 182  involuntary context switches
+          9450550913  instructions retired
+          1953540003  cycles elapsed
+           282526344  peak memory footprint
+timed: load at the start 1.56 2.66 3.02, at the end 1.56 2.66 3.02, of q15-lattice run bcc 4 0.05 region
+run bcc cells 64 h 0.4 mode Periodic: struts per cell 8, body regions 343, lattice leaves 343 tiles 0, cut leaves 343, held 0, tested per voxel 0.0, crossings 0, slope 0.8165 (declared 1.0000); body 0.001 s, lists 0.000 s, raster 0.066 s, crossings 0.000 s, join 0.000 s, total 0.068 s, lattice 0.3746 us per leaf voxel
+bytes run bcc cells 64 h 0.4 mode Periodic: lists 0, leaf values: body 647168, lattice 702464, cut 702464
+cpu run bcc cells 64 h 0.4 mode Periodic: 0.651 s, 3.7087 us per leaf voxel
+        0.06 real         0.64 user         0.00 sys
+             7733248  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 663  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 265  involuntary context switches
+          7019882396  instructions retired
+          2271406872  cycles elapsed
+             6095280  peak memory footprint
+timed: load at the start 1.56 2.66 3.02, at the end 1.56 2.66 3.02, of q15-lattice run bcc 4 0.4 periodic
+run bcc cells 64 h 0.1 mode Periodic: struts per cell 8, body regions 10640, lattice leaves 8960 tiles 0, cut leaves 8960, held 0, tested per voxel 0.0, crossings 0, slope 0.8165 (declared 1.0000); body 0.011 s, lists 0.000 s, raster 0.514 s, crossings 0.000 s, join 0.009 s, total 0.544 s, lattice 0.1121 us per leaf voxel
+bytes run bcc cells 64 h 0.1 mode Periodic: lists 0, leaf values: body 9846784, lattice 18350080, cut 18350080
+cpu run bcc cells 64 h 0.1 mode Periodic: 5.124 s, 1.1169 us per leaf voxel
+        0.54 real         5.11 user         0.01 sys
+            79953920  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                5068  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1013  involuntary context switches
+         74277324722  instructions retired
+         17860873275  cycles elapsed
+            78365176  peak memory footprint
+timed: load at the start 1.56 2.66 3.02, at the end 1.56 2.66 3.02, of q15-lattice run bcc 4 0.1 periodic
+run bcc cells 64 h 0.05 mode Periodic: struts per cell 8, body regions 64000, lattice leaves 33280 tiles 0, cut leaves 33280, held 0, tested per voxel 0.0, crossings 0, slope 0.8165 (declared 1.0000); body 0.032 s, lists 0.000 s, raster 1.211 s, crossings 0.000 s, join 0.031 s, total 1.312 s, lattice 0.0710 us per leaf voxel
+bytes run bcc cells 64 h 0.05 mode Periodic: lists 0, leaf values: body 27334656, lattice 68157440, cut 68157440
+cpu run bcc cells 64 h 0.05 mode Periodic: 11.955 s, 0.7016 us per leaf voxel
+        1.31 real        11.93 user         0.02 sys
+           280133632  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               17280  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2556  involuntary context switches
+        206135101817  instructions retired
+         41714234434  cycles elapsed
+           278643336  peak memory footprint
+timed: load at the start 1.56 2.66 3.02, at the end 1.56 2.66 3.02, of q15-lattice run bcc 4 0.05 periodic
+run sc cells 729 h 0.2 mode Region: struts per cell 3, body regions 13824, lattice leaves 13095 tiles 0, cut leaves 13095, held 63990, tested per voxel 4.9, crossings 753600, slope 0.9922 (declared 1.0000); body 0.013 s, lists 0.005 s, raster 0.018 s, crossings 0.144 s, join 0.011 s, total 0.205 s, lattice 0.0249 us per leaf voxel
+bytes run sc cells 729 h 0.2 mode Region: lists 3403296, leaf values: body 11927552, lattice 26818560, cut 26818560
+cpu run sc cells 729 h 0.2 mode Region: 1.698 s, 0.2533 us per leaf voxel
+        0.20 real         1.68 user         0.01 sys
+           114933760  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                7200  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 568  involuntary context switches
+         16397439884  instructions retired
+          5942780589  cycles elapsed
+           113345016  peak memory footprint
+timed: load at the start 1.56 2.66 3.02, at the end 1.56 2.66 3.02, of q15-lattice run sc 9 0.2 region x
+run bcc cells 729 h 0.2 mode Region: struts per cell 8, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 156742, tested per voxel 11.3, crossings 1339509, slope 0.8165 (declared 1.0000); body 0.013 s, lists 0.013 s, raster 0.028 s, crossings 0.294 s, join 0.012 s, total 0.379 s, lattice 0.0474 us per leaf voxel
+bytes run bcc cells 729 h 0.2 mode Region: lists 7855392, leaf values: body 11927552, lattice 28311552, cut 28311552
+cpu run bcc cells 729 h 0.2 mode Region: 3.310 s, 0.4676 us per leaf voxel
+        0.38 real         3.29 user         0.01 sys
+           123699200  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                7725  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 786  involuntary context switches
+         33475994689  instructions retired
+         11559013628  cycles elapsed
+           122110456  peak memory footprint
+timed: load at the start 1.56 2.66 3.02, at the end 1.56 2.66 3.02, of q15-lattice run bcc 9 0.2 region x
+run oct cells 729 h 0.2 mode Region: struts per cell 24, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 421374, tested per voxel 30.5, crossings 2588670, slope 1.0000 (declared 1.0000); body 0.013 s, lists 0.040 s, raster 0.056 s, crossings 1.047 s, join 0.012 s, total 1.187 s, lattice 0.1614 us per leaf voxel
+bytes run oct cells 729 h 0.2 mode Region: lists 20557728, leaf values: body 11927552, lattice 28311552, cut 28311552
+cpu run oct cells 729 h 0.2 mode Region: 11.052 s, 1.5615 us per leaf voxel
+        1.18 real        11.02 user         0.02 sys
+           148226048  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                9224  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2290  involuntary context switches
+        116825005091  instructions retired
+         38548203561  cycles elapsed
+           146686480  peak memory footprint
+timed: load at the start 1.56 2.66 3.02, at the end 3.35 3.01 3.15, of q15-lattice run oct 9 0.2 region x
+run bcc-off cells 729 h 0.2 mode Region: struts per cell 8, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 156742, tested per voxel 11.3, crossings 1440209, slope 0.8165 (declared 1.0000); body 0.024 s, lists 0.020 s, raster 0.031 s, crossings 0.317 s, join 0.012 s, total 0.422 s, lattice 0.0520 us per leaf voxel
+bytes run bcc-off cells 729 h 0.2 mode Region: lists 7855392, leaf values: body 11927552, lattice 28311552, cut 28311552
+cpu run bcc-off cells 729 h 0.2 mode Region: 3.600 s, 0.5086 us per leaf voxel
+        0.42 real         3.58 user         0.01 sys
+           124354560  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                7764  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 807  involuntary context switches
+         35527312713  instructions retired
+         12369770718  cycles elapsed
+           122782224  peak memory footprint
+timed: load at the start 2.32 2.77 3.05, at the end 3.01 2.90 3.09, of q15-lattice run bcc-off 9 0.2 region x
+run graded cells 729 h 0.2 mode Region: struts per cell 8, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 271489, tested per voxel 19.6, crossings 1518955, slope 0.8333 (declared 1.0168); body 0.024 s, lists 0.024 s, raster 0.043 s, crossings 0.460 s, join 0.012 s, total 0.581 s, lattice 0.0745 us per leaf voxel
+bytes run graded cells 729 h 0.2 mode Region: lists 13363248, leaf values: body 11927552, lattice 28311552, cut 28311552
+cpu run graded cells 729 h 0.2 mode Region: 5.153 s, 0.7280 us per leaf voxel
+        0.58 real         5.13 user         0.01 sys
+           131547136  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                8205  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1217  involuntary context switches
+         53831760705  instructions retired
+         17785534996  cycles elapsed
+           129974800  peak memory footprint
+timed: load at the start 2.37 2.72 3.00, at the end 2.37 2.72 3.00, of q15-lattice run graded 9 0.2 region x
+run steep cells 729 h 0.2 mode Region: struts per cell 8, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 450013, tested per voxel 32.6, crossings 1248789, slope 1.2165 (declared 1.4000); body 0.013 s, lists 0.021 s, raster 0.059 s, crossings 0.572 s, join 0.012 s, total 0.696 s, lattice 0.0922 us per leaf voxel
+bytes run steep cells 729 h 0.2 mode Region: lists 21932400, leaf values: body 11927552, lattice 28311552, cut 28311552
+cpu run steep cells 729 h 0.2 mode Region: 6.372 s, 0.9002 us per leaf voxel
+        0.69 real         6.35 user         0.01 sys
+           143032320  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                8910  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1591  involuntary context switches
+         68679520710  instructions retired
+         22248452653  cycles elapsed
+           141492752  peak memory footprint
+timed: load at the start 2.37 2.72 3.00, at the end 3.14 2.88 3.05, of q15-lattice run steep 9 0.2 region x
+run sphere cells 729 h 0.2 mode Region: struts per cell 8, body regions 7757, lattice leaves 7757 tiles 0, cut leaves 7757, held 87796, tested per voxel 11.3, crossings 744741, slope 0.8165 (declared 1.0000); body 1.963 s, lists 0.007 s, raster 0.016 s, crossings 0.164 s, join 0.006 s, total 2.166 s, lattice 0.0468 us per leaf voxel
+bytes run sphere cells 729 h 0.2 mode Region: lists 4400376, leaf values: body 7247872, lattice 15886336, cut 15886336
+cpu run sphere cells 729 h 0.2 mode Region: 18.582 s, 4.6787 us per leaf voxel
+        2.17 real        16.30 user         2.28 sys
+           119685120  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                7491  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+              297044  involuntary context switches
+        237086072315  instructions retired
+         65327158141  cycles elapsed
+           100860408  peak memory footprint
+timed: load at the start 2.37 2.70 2.97, at the end 2.98 2.82 3.01, of q15-lattice run sphere 9 0.2 region x
+run sc cells 729 h 0.2 mode Periodic: struts per cell 3, body regions 13824, lattice leaves 13095 tiles 0, cut leaves 13095, held 0, tested per voxel 0.0, crossings 753600, slope 0.9922 (declared 1.0000); body 0.022 s, lists 0.000 s, raster 0.408 s, crossings 2.266 s, join 0.010 s, total 2.719 s, lattice 0.3987 us per leaf voxel
+bytes run sc cells 729 h 0.2 mode Periodic: lists 0, leaf values: body 11927552, lattice 26818560, cut 26818560
+cpu run sc cells 729 h 0.2 mode Periodic: 26.625 s, 3.9712 us per leaf voxel
+        2.72 real        26.59 user         0.02 sys
+           111214592  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                6968  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                4787  involuntary context switches
+        408593424809  instructions retired
+         92526921058  cycles elapsed
+           109609440  peak memory footprint
+timed: load at the start 1.94 2.57 2.90, at the end 1.94 2.57 2.90, of q15-lattice run sc 9 0.2 periodic x
+run bcc cells 729 h 0.2 mode Periodic: struts per cell 8, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 0, tested per voxel 0.0, crossings 1339509, slope 0.8165 (declared 1.0000); body 0.013 s, lists 0.000 s, raster 1.260 s, crossings 11.652 s, join 0.012 s, total 12.954 s, lattice 1.8243 us per leaf voxel
+bytes run bcc cells 729 h 0.2 mode Periodic: lists 0, leaf values: body 11927552, lattice 28311552, cut 28311552
+cpu run bcc cells 729 h 0.2 mode Periodic: 128.346 s, 18.1333 us per leaf voxel
+       12.95 real       128.23 user         0.10 sys
+           116375552  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                7294  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               22661  involuntary context switches
+       1653688866584  instructions retired
+        446756988285  cycles elapsed
+           114786808  peak memory footprint
+timed: load at the start 1.94 2.57 2.90, at the end 4.57 3.13 3.09, of q15-lattice run bcc 9 0.2 periodic x
+run oct cells 729 h 0.2 mode Periodic: struts per cell 24, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 0, tested per voxel 0.0, crossings 2588670, slope 1.0000 (declared 1.0000); body 0.021 s, lists 0.000 s, raster 4.126 s, crossings 78.499 s, join 0.010 s, total 82.674 s, lattice 11.6736 us per leaf voxel
+bytes run oct cells 729 h 0.2 mode Periodic: lists 0, leaf values: body 11927552, lattice 28311552, cut 28311552
+cpu run oct cells 729 h 0.2 mode Periodic: 820.862 s, 115.9755 us per leaf voxel
+       82.68 real       818.93 user         1.93 sys
+           115933184  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                7282  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+              151192  involuntary context switches
+       9356264684112  instructions retired
+       2856658698927  cycles elapsed
+           114344440  peak memory footprint
+timed: load at the start 2.16 2.69 2.92, at the end 9.71 4.95 3.76, of q15-lattice run oct 9 0.2 periodic x
+run bcc-off cells 729 h 0.2 mode Periodic: struts per cell 8, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 0, tested per voxel 0.0, crossings 1440209, slope 0.8165 (declared 1.0000); body 0.022 s, lists 0.000 s, raster 1.259 s, crossings 12.216 s, join 0.010 s, total 13.525 s, lattice 1.9038 us per leaf voxel
+bytes run bcc-off cells 729 h 0.2 mode Periodic: lists 0, leaf values: body 11927552, lattice 28311552, cut 28311552
+cpu run bcc-off cells 729 h 0.2 mode Periodic: 134.095 s, 18.9456 us per leaf voxel
+       13.53 real       133.99 user         0.09 sys
+           116359168  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                7297  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               24212  involuntary context switches
+       1761531523660  instructions retired
+        466506999744  cycles elapsed
            114770424  peak memory footprint
-timed: load at the start 2.24 2.85 2.85, at the end 4.18 3.25 2.99, of q15-lattice run bcc 9 0.2 periodic x
-run oct cells 729 h 0.2 mode Periodic: struts per cell 24, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 0, tested per voxel 0.0, crossings 2588670, slope 1.0000 (declared 1.0000); body 0.022 s, lists 0.000 s, raster 3.853 s, crossings 67.683 s, join 0.010 s, total 71.587 s, lattice 10.1069 us per leaf voxel
-cpu run oct cells 729 h 0.2 mode Periodic: 711.203 s, 100.4824 us per leaf voxel
-       71.59 real       710.71 user         0.48 sys
-           116293632  maximum resident set size
+timed: load at the start 2.23 3.55 3.39, at the end 3.65 3.81 3.48, of q15-lattice run bcc-off 9 0.2 periodic x
+run graded cells 729 h 0.2 mode Periodic: struts per cell 8, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 0, tested per voxel 0.0, crossings 1518955, slope 0.8333 (declared 1.0168); body 0.023 s, lists 0.000 s, raster 1.462 s, crossings 14.704 s, join 0.012 s, total 16.218 s, lattice 2.2840 us per leaf voxel
+bytes run graded cells 729 h 0.2 mode Periodic: lists 0, leaf values: body 11927552, lattice 28311552, cut 28311552
+cpu run graded cells 729 h 0.2 mode Periodic: 160.476 s, 22.6729 us per leaf voxel
+       16.22 real       160.34 user         0.13 sys
+           116899840  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                7289  page reclaims
+                7319  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -617,19 +821,20 @@ cpu run oct cells 729 h 0.2 mode Periodic: 711.203 s, 100.4824 us per leaf voxel
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-              130835  involuntary context switches
-       9324158222635  instructions retired
-       2475003929149  cycles elapsed
-           114704888  peak memory footprint
-timed: load at the start 2.38 2.89 2.87, at the end 9.87 5.17 3.74, of q15-lattice run oct 9 0.2 periodic x
-run bcc-off cells 729 h 0.2 mode Periodic: struts per cell 8, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 0, tested per voxel 0.0, crossings 1440209, slope 0.8165 (declared 1.0000); body 0.023 s, lists 0.000 s, raster 1.316 s, crossings 12.037 s, join 0.010 s, total 13.403 s, lattice 1.8866 us per leaf voxel
-cpu run bcc-off cells 729 h 0.2 mode Periodic: 132.307 s, 18.6930 us per leaf voxel
-       13.40 real       132.21 user         0.09 sys
-           116932608  maximum resident set size
+               28755  involuntary context switches
+       2110600262303  instructions retired
+        558445138529  cycles elapsed
+           115327504  peak memory footprint
+timed: load at the start 2.26 3.37 3.34, at the end 4.11 3.73 3.47, of q15-lattice run graded 9 0.2 periodic x
+run steep cells 729 h 0.2 mode Periodic: struts per cell 8, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 0, tested per voxel 0.0, crossings 1248789, slope 1.2165 (declared 1.4000); body 0.023 s, lists 0.000 s, raster 1.783 s, crossings 16.123 s, join 0.010 s, total 17.957 s, lattice 2.5299 us per leaf voxel
+bytes run steep cells 729 h 0.2 mode Periodic: lists 0, leaf values: body 11927552, lattice 28311552, cut 28311552
+cpu run steep cells 729 h 0.2 mode Periodic: 178.037 s, 25.1540 us per leaf voxel
+       17.96 real       177.90 user         0.12 sys
+           116490240  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                7333  page reclaims
+                7301  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -638,19 +843,20 @@ cpu run bcc-off cells 729 h 0.2 mode Periodic: 132.307 s, 18.6930 us per leaf vo
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-               23358  involuntary context switches
-       1761522882211  instructions retired
-        460355895589  cycles elapsed
-           115343864  peak memory footprint
-timed: load at the start 2.07 3.63 3.36, at the end 4.32 4.06 3.52, of q15-lattice run bcc-off 9 0.2 periodic x
-run graded cells 729 h 0.2 mode Periodic: struts per cell 8, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 0, tested per voxel 0.0, crossings 1518955, slope 0.8333 (declared 1.0168); body 0.023 s, lists 0.000 s, raster 1.202 s, crossings 12.565 s, join 0.011 s, total 13.820 s, lattice 1.9451 us per leaf voxel
-cpu run graded cells 729 h 0.2 mode Periodic: 136.965 s, 19.3511 us per leaf voxel
-       13.82 real       136.86 user         0.10 sys
-           116965376  maximum resident set size
+               32240  involuntary context switches
+       2219070203251  instructions retired
+        619414035752  cycles elapsed
+           114901496  peak memory footprint
+timed: load at the start 2.21 3.21 3.29, at the end 4.93 3.76 3.49, of q15-lattice run steep 9 0.2 periodic x
+run sphere cells 729 h 0.2 mode Periodic: struts per cell 8, body regions 7757, lattice leaves 7757 tiles 0, cut leaves 7757, held 0, tested per voxel 0.0, crossings 744741, slope 0.8165 (declared 1.0000); body 1.971 s, lists 0.000 s, raster 0.629 s, crossings 5.578 s, join 0.007 s, total 8.195 s, lattice 1.5630 us per leaf voxel
+bytes run sphere cells 729 h 0.2 mode Periodic: lists 0, leaf values: body 7247872, lattice 15886336, cut 15886336
+cpu run sphere cells 729 h 0.2 mode Periodic: 78.099 s, 19.6644 us per leaf voxel
+        8.20 real        75.75 user         2.34 sys
+           115671040  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                7328  page reclaims
+                7255  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -659,19 +865,20 @@ cpu run graded cells 729 h 0.2 mode Periodic: 136.965 s, 19.3511 us per leaf vox
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-               24786  involuntary context switches
-       2110530441208  instructions retired
-        476450266055  cycles elapsed
-           115376632  peak memory footprint
-timed: load at the start 2.43 3.56 3.36, at the end 4.65 3.99 3.52, of q15-lattice run graded 9 0.2 periodic x
-run steep cells 729 h 0.2 mode Periodic: struts per cell 8, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 0, tested per voxel 0.0, crossings 1248789, slope 1.2165 (declared 1.4000); body 0.023 s, lists 0.000 s, raster 1.908 s, crossings 14.569 s, join 0.012 s, total 16.529 s, lattice 2.3279 us per leaf voxel
-cpu run steep cells 729 h 0.2 mode Periodic: 163.108 s, 23.0447 us per leaf voxel
-       16.53 real       162.97 user         0.13 sys
-           117047296  maximum resident set size
+              299876  involuntary context switches
+       1142200412729  instructions retired
+        272580030793  cycles elapsed
+            96813560  peak memory footprint
+timed: load at the start 2.36 3.19 3.29, at the end 3.21 3.35 3.35, of q15-lattice run sphere 9 0.2 periodic x
+run sc cells 729 h 0.2 mode Cube: struts per cell 3, body regions 13824, lattice leaves 13095 tiles 0, cut leaves 13095, held 73467, tested per voxel 5.4, crossings 753600, slope 0.9922 (declared 1.0000); body 0.022 s, lists 0.006 s, raster 0.022 s, crossings 0.144 s, join 0.011 s, total 0.221 s, lattice 0.0257 us per leaf voxel
+bytes run sc cells 729 h 0.2 mode Cube: lists 3858192, leaf values: body 11927552, lattice 26818560, cut 26818560
+cpu run sc cells 729 h 0.2 mode Cube: 1.761 s, 0.2627 us per leaf voxel
+        0.22 real         1.74 user         0.01 sys
+           115490816  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                7336  page reclaims
+                7226  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -680,19 +887,20 @@ cpu run steep cells 729 h 0.2 mode Periodic: 163.108 s, 23.0447 us per leaf voxe
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-               29378  involuntary context switches
-       2220292489048  instructions retired
-        567688243664  cycles elapsed
-           115474960  peak memory footprint
-timed: load at the start 2.38 3.39 3.33, at the end 5.57 4.04 3.56, of q15-lattice run steep 9 0.2 periodic x
-run sphere cells 729 h 0.2 mode Periodic: struts per cell 8, body regions 7757, lattice leaves 7757 tiles 0, cut leaves 7757, held 0, tested per voxel 0.0, crossings 744741, slope 0.8165 (declared 1.0000); body 1.930 s, lists 0.000 s, raster 0.641 s, crossings 5.774 s, join 0.007 s, total 8.362 s, lattice 1.6153 us per leaf voxel
-cpu run sphere cells 729 h 0.2 mode Periodic: 80.393 s, 20.2421 us per leaf voxel
-        8.36 real        78.22 user         2.16 sys
-           115965952  maximum resident set size
+                 451  involuntary context switches
+         16372997741  instructions retired
+          6008795782  cycles elapsed
+           113902072  peak memory footprint
+timed: load at the start 2.46 3.16 3.28, at the end 2.46 3.16 3.28, of q15-lattice run sc 9 0.2 cube x
+run bcc cells 729 h 0.2 mode Cube: struts per cell 8, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 222952, tested per voxel 16.1, crossings 1339509, slope 0.8165 (declared 1.0000); body 0.013 s, lists 0.013 s, raster 0.034 s, crossings 0.332 s, join 0.012 s, total 0.421 s, lattice 0.0535 us per leaf voxel
+bytes run bcc cells 729 h 0.2 mode Cube: lists 11033472, leaf values: body 11927552, lattice 28311552, cut 28311552
+cpu run bcc cells 729 h 0.2 mode Cube: 3.687 s, 0.5209 us per leaf voxel
+        0.42 real         3.67 user         0.01 sys
+           130007040  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                7274  page reclaims
+                8112  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -701,8 +909,118 @@ cpu run sphere cells 729 h 0.2 mode Periodic: 80.393 s, 20.2421 us per leaf voxe
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-              276047  involuntary context switches
-       1141249340406  instructions retired
-        280361416505  cycles elapsed
-            97124856  peak memory footprint
-timed: load at the start 2.28 3.30 3.33, at the end 3.13 3.46 3.39, of q15-lattice run sphere 9 0.2 periodic x
+                 937  involuntary context switches
+         38322018430  instructions retired
+         12907289914  cycles elapsed
+           128401888  peak memory footprint
+timed: load at the start 2.46 3.16 3.28, at the end 2.46 3.16 3.28, of q15-lattice run bcc 9 0.2 cube x
+run oct cells 729 h 0.2 mode Cube: struts per cell 24, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 481809, tested per voxel 34.9, crossings 2588670, slope 1.0000 (declared 1.0000); body 0.013 s, lists 0.038 s, raster 0.062 s, crossings 1.183 s, join 0.012 s, total 1.328 s, lattice 0.1814 us per leaf voxel
+bytes run oct cells 729 h 0.2 mode Cube: lists 23458608, leaf values: body 11927552, lattice 28311552, cut 28311552
+cpu run oct cells 729 h 0.2 mode Cube: 12.432 s, 1.7564 us per leaf voxel
+        1.33 real        12.40 user         0.02 sys
+           152518656  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                9491  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2645  involuntary context switches
+        131046513612  instructions retired
+         43355098251  cycles elapsed
+           150979088  peak memory footprint
+timed: load at the start 2.46 3.16 3.28, at the end 3.15 3.29 3.32, of q15-lattice run oct 9 0.2 cube x
+run bcc-off cells 729 h 0.2 mode Cube: struts per cell 8, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 216562, tested per voxel 15.7, crossings 1440209, slope 0.8165 (declared 1.0000); body 0.022 s, lists 0.020 s, raster 0.036 s, crossings 0.352 s, join 0.011 s, total 0.459 s, lattice 0.0577 us per leaf voxel
+bytes run bcc-off cells 729 h 0.2 mode Cube: lists 10726752, leaf values: body 11927552, lattice 28311552, cut 28311552
+cpu run bcc-off cells 729 h 0.2 mode Cube: 3.991 s, 0.5639 us per leaf voxel
+        0.46 real         3.97 user         0.01 sys
+           128860160  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                8040  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 946  involuntary context switches
+         40755340408  instructions retired
+         13785827153  cycles elapsed
+           127271416  peak memory footprint
+timed: load at the start 2.49 3.07 3.23, at the end 2.49 3.07 3.23, of q15-lattice run bcc-off 9 0.2 cube x
+run graded cells 729 h 0.2 mode Cube: struts per cell 8, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 285205, tested per voxel 20.6, crossings 1518955, slope 0.8333 (declared 1.0168); body 0.013 s, lists 0.016 s, raster 0.042 s, crossings 0.479 s, join 0.012 s, total 0.579 s, lattice 0.0757 us per leaf voxel
+bytes run graded cells 729 h 0.2 mode Cube: lists 14021616, leaf values: body 11927552, lattice 28311552, cut 28311552
+cpu run graded cells 729 h 0.2 mode Cube: 5.272 s, 0.7449 us per leaf voxel
+        0.58 real         5.25 user         0.01 sys
+           132251648  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                8246  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1207  involuntary context switches
+         55748290150  instructions retired
+         18407228566  cycles elapsed
+           130662904  peak memory footprint
+timed: load at the start 2.49 3.07 3.23, at the end 2.49 3.07 3.23, of q15-lattice run graded 9 0.2 cube x
+run steep cells 729 h 0.2 mode Cube: struts per cell 8, body regions 13824, lattice leaves 13824 tiles 0, cut leaves 13824, held 562691, tested per voxel 40.7, crossings 1248789, slope 1.2165 (declared 1.4000); body 0.013 s, lists 0.021 s, raster 0.071 s, crossings 0.679 s, join 0.012 s, total 0.814 s, lattice 0.1090 us per leaf voxel
+bytes run steep cells 729 h 0.2 mode Cube: lists 27340944, leaf values: body 11927552, lattice 28311552, cut 28311552
+cpu run steep cells 729 h 0.2 mode Cube: 7.525 s, 1.0632 us per leaf voxel
+        0.81 real         7.50 user         0.01 sys
+           147636224  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                9189  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1528  involuntary context switches
+         81661047948  instructions retired
+         26271083119  cycles elapsed
+           146113064  peak memory footprint
+timed: load at the start 2.49 3.07 3.23, at the end 2.49 3.07 3.23, of q15-lattice run steep 9 0.2 cube x
+run sphere cells 729 h 0.2 mode Cube: struts per cell 8, body regions 7757, lattice leaves 7757 tiles 0, cut leaves 7757, held 125008, tested per voxel 16.1, crossings 744741, slope 0.8165 (declared 1.0000); body 1.921 s, lists 0.007 s, raster 0.020 s, crossings 0.181 s, join 0.007 s, total 2.147 s, lattice 0.0524 us per leaf voxel
+bytes run sphere cells 729 h 0.2 mode Cube: lists 6186552, leaf values: body 7247872, lattice 15886336, cut 15886336
+cpu run sphere cells 729 h 0.2 mode Cube: 18.610 s, 4.6858 us per leaf voxel
+        2.14 real        16.47 user         2.13 sys
+           123158528  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                7703  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+              286573  involuntary context switches
+        240679293489  instructions retired
+         65492719577  cycles elapsed
+           104350224  peak memory footprint
+timed: load at the start 2.49 3.07 3.23, at the end 2.49 3.07 3.23, of q15-lattice run sphere 9 0.2 cube x

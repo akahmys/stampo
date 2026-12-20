@@ -1,7 +1,7 @@
 diff -ruN q15-base/crates/stampo/src/lattice_spike.rs q15-copy/crates/stampo/src/lattice_spike.rs
 --- a/crates/stampo/src/lattice_spike.rs	1970-01-01 09:00:00
-+++ b/crates/stampo/src/lattice_spike.rs	2026-12-20 16:14:16
-@@ -0,0 +1,408 @@
++++ b/crates/stampo/src/lattice_spike.rs	2026-12-20 17:24:57
+@@ -0,0 +1,480 @@
 +//! Q15's spike: a beam lattice's field, its struts found three ways, rasterized as
 +//! `raster::rasterize` does and cut by a body by `csg::join`'s intersection. Not product
 +//! code: `spikes/q15-lattice` alone calls it.
@@ -45,6 +45,9 @@ diff -ruN q15-base/crates/stampo/src/lattice_spike.rs q15-copy/crates/stampo/src
 +    /// `Region` broken on purpose: its lists cut 0.8 short of the reach, which the check
 +    /// against `All` must find.
 +    Narrowed,
++    /// `Region`, its lists kept within the reach of the region's whole cube, 4√3 voxels from
++    /// its centre, not its farthest voxel centre: for a point query anywhere in the region.
++    Cube,
 +}
 +
 +#[derive(Clone, Copy, Debug)]
@@ -209,6 +212,64 @@ diff -ruN q15-base/crates/stampo/src/lattice_spike.rs q15-copy/crates/stampo/src
 +    /// The largest |Δφ|/h between neighbouring voxels along x, y, z within a leaf, both
 +    /// within the band.
 +    pub slope: f64,
++    /// The bytes `Region`'s lists take: their struts' capacity and their headers.
++    pub list_bytes: usize,
++    /// The bytes the body's, the lattice's and the cut's leaf values take, each 512 f32.
++    pub leaf_bytes: [usize; 3],
++}
++
++/// The reach of `Cube`'s lists: the band, the region's whole cube's farthest point, 4√3
++/// voxels, scaled by the Lipschitz constant, and the largest radius.
++fn cube_reach(lattice: &Lattice, settings: &Settings) -> f64 {
++    let h = settings.voxel_size();
++    settings.band_width() + lattice.lipschitz() * 4.0 * SQRT_3 * h + lattice.r_max()
++}
++
++/// A region's struts: those of the cells meeting the box of `reach` about `c`, kept within
++/// `keep` of it.
++fn region_list(lattice: &Lattice, local: &[Seg], c: [f64; 3], reach: f64, keep: f64) -> Vec<Seg> {
++    let mut v = Vec::new();
++    lattice.struts_in(c.map(|x| x - reach), c.map(|x| x + reach), &mut v, local);
++    v.retain(|s| segment_distance(c, s) <= keep);
++    v.shrink_to_fit();
++    v
++}
++
++/// The field at each of `points`, unclamped, by every strut of the cells within `extent`
++/// of the points' box (B), by the list of the leaf-sized region holding the point (C), and
++/// by that region's `Cube` list (C′), as a point query would take it.
++pub fn pointwise(
++    lattice: &Lattice,
++    settings: &Settings,
++    points: &[[f64; 3]],
++) -> (f64, Vec<(f64, f64, f64)>) {
++    let cube = cube_reach(lattice, settings);
++    let h = settings.voxel_size();
++    let limit = settings.band_width() + lattice.lipschitz() * REACH_VOXELS * h;
++    let reach = limit + lattice.r_max();
++    let local = lattice.local();
++    let (mut lo, mut hi) = ([f64::MAX; 3], [f64::MIN; 3]);
++    for p in points {
++        for i in 0..3 {
++            lo[i] = lo[i].min(p[i]);
++            hi[i] = hi[i].max(p[i]);
++        }
++    }
++    // Far enough that every strut nearer a point than its nearest in the box is held.
++    let pad = 2.0 * lattice.size + reach;
++    let mut all = Vec::new();
++    lattice.struts_in(lo.map(|x| x - pad), hi.map(|x| x + pad), &mut all, &local);
++    let edge = LEAF_EDGE as f64 * h;
++    let out = points
++        .iter()
++        .map(|&p| {
++            let c = p.map(|x| ((x / edge).floor() + 0.5) * edge);
++            let list = region_list(lattice, &local, c, reach, reach);
++            let whole = region_list(lattice, &local, c, cube, cube);
++            (lattice.at(p, &all, reach), lattice.at(p, &list, reach), lattice.at(p, &whole, reach))
++        })
++        .collect();
++    (limit, out)
 +}
 +
 +/// `body` cut to `lattice`, its struts found by `mode`; with `crossings`, every edge
@@ -253,19 +314,23 @@ diff -ruN q15-base/crates/stampo/src/lattice_spike.rs q15-copy/crates/stampo/src
 +            lattice.struts_in(lo, hi, &mut all, &local);
 +            stats.held = all.len();
 +        }
-+        Mode::Region | Mode::Narrowed => {
++        Mode::Region | Mode::Narrowed | Mode::Cube => {
++            let cube = cube_reach(lattice, settings);
 +            lists = origins
 +                .iter()
 +                .map(|o| {
-+                    let c = centre(*o);
-+                    let mut v = Vec::new();
-+                    lattice.struts_in(c.map(|x| x - reach), c.map(|x| x + reach), &mut v, &local);
-+                    let keep = if mode == Mode::Narrowed { reach - 0.8 } else { reach };
-+                    v.retain(|s| segment_distance(c, s) <= keep);
-+                    v
++                    let (r, keep) = match mode {
++                        Mode::Narrowed => (reach, reach - 0.8),
++                        Mode::Cube => (cube, cube),
++                        _ => (reach, reach),
++                    };
++                    region_list(lattice, &local, centre(*o), r, keep)
 +                })
 +                .collect();
 +            stats.held = lists.iter().map(Vec::len).sum();
++            stats.list_bytes = lists.iter().map(|v| v.capacity()).sum::<usize>()
++                * std::mem::size_of::<Seg>()
++                + lists.capacity() * std::mem::size_of::<Vec<Seg>>();
 +        }
 +        Mode::Periodic => {}
 +    }
@@ -280,7 +345,7 @@ diff -ruN q15-base/crates/stampo/src/lattice_spike.rs q15-copy/crates/stampo/src
 +    let phi = |region: usize, p: [f64; 3]| -> f64 {
 +        match mode {
 +            Mode::All => lattice.at(p, &all, reach),
-+            Mode::Region | Mode::Narrowed => lattice.at(p, &lists[region], reach),
++            Mode::Region | Mode::Narrowed | Mode::Cube => lattice.at(p, &lists[region], reach),
 +            Mode::Periodic => periodic(p, reach),
 +        }
 +    };
@@ -306,7 +371,7 @@ diff -ruN q15-base/crates/stampo/src/lattice_spike.rs q15-copy/crates/stampo/src
 +        let region = index[&o];
 +        let per = match mode {
 +            Mode::All => all.len(),
-+            Mode::Region | Mode::Narrowed => lists[region].len(),
++            Mode::Region | Mode::Narrowed | Mode::Cube => lists[region].len(),
 +            Mode::Periodic => 0,
 +        };
 +        tested.fetch_add((per * out.len()) as u64, std::sync::atomic::Ordering::Relaxed);
@@ -406,8 +471,15 @@ diff -ruN q15-base/crates/stampo/src/lattice_spike.rs q15-copy/crates/stampo/src
 +
 +    let t = Instant::now();
 +    let lattice_grid = lat.sdf.clone();
++    let body_leaves = body_layers.sdf.topology().leaf_count();
 +    let cut = csg::join(csg::Boolean::Intersection, body_layers, &lat)?;
 +    stats.join_s = t.elapsed().as_secs_f64();
++    let bytes = |leaves: usize| leaves * 512 * std::mem::size_of::<f32>();
++    stats.leaf_bytes = [
++        bytes(body_leaves),
++        bytes(lat.sdf.topology().leaf_count()),
++        bytes(cut.sdf.topology().leaf_count()),
++    ];
 +    Ok((cut.sdf, lattice_grid, stats))
 +}
 diff -ruN q15-base/crates/stampo/src/lib.rs q15-copy/crates/stampo/src/lib.rs
