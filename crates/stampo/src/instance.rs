@@ -6,8 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use stampo_param::{
-    CircularPattern, Graph, GraphError, Joined, Lattice, Meshed, Node, NodeId, Placed, Role,
-    Tangents, Value,
+    CircularPattern, Graph, GraphError, Joined, Meshed, Node, NodeId, Placed, Role, Tangents, Value,
 };
 
 use crate::bounds::{reached_bounds, shape_box};
@@ -376,38 +375,57 @@ pub(crate) fn within_budget(
     joins_within_budget(uses, &reached, settings)
 }
 
-/// The regions of the box of the shapes `operand` reaches, counted for the node `id`, and
-/// the box: none where it reaches none.
-fn operand_regions(
-    graph: &Graph,
-    id: NodeId,
-    operand: Instance,
-    settings: &Settings,
-    placements: &mut Placements,
-) -> Result<Option<(u64, raster::Bounds)>, EvalError> {
-    let Some(solid) = reached_bounds(graph, operand, settings, placements)? else {
-        return Ok(None);
-    };
-    Ok(Some((raster::region_count(id, &solid, settings)?, solid)))
-}
-
-/// A lattice's regions and its box: its leaves at its body's regions, and its lists, a
-/// region for each `STRUTS_A_REGION` struts they may hold (ADR-0059); none where its body
-/// reaches no shape.
-fn lattice_regions(
+/// The regions a node made from its operand's grid considers, and the box they lie in: none
+/// where the operand reaches no shape.
+fn meshed_regions(
     graph: &Graph,
     (id, place): Instance,
-    l: &Lattice,
+    meshed: Meshed<'_>,
     settings: &Settings,
     placements: &mut Placements,
 ) -> Result<Option<(u64, raster::Bounds)>, EvalError> {
-    let Some((regions, body)) =
-        operand_regions(graph, id, (l.body(), place), settings, placements)?
-    else {
+    let operand = match meshed {
+        Meshed::Tpms(t) => t.body(),
+        Meshed::Lattice(l) => l.body(),
+        Meshed::Shell(s) => s.operand(),
+        Meshed::Offset(o) => o.operand(),
+        Meshed::Opening(o) => o.operand(),
+        Meshed::Closing(c) => c.operand(),
+    };
+    let Some(solid) = reached_bounds(graph, (operand, place), settings, placements)? else {
         return Ok(None);
     };
-    let listed = regions.saturating_mul(beams(graph, id, l)?.most_listed(settings));
-    Ok(Some((regions.saturating_add(listed.div_ceil(lattice::STRUTS_A_REGION)), body)))
+    let count = |bounds: &raster::Bounds| raster::region_count(id, bounds, settings);
+    Ok(Some(match meshed {
+        // The inner surface's leaves, split from the solid's tiles, at most the regions of
+        // the box of the solid's shapes.
+        Meshed::Shell(_) => (count(&solid)?, solid),
+        // Its leaves at its body's regions, and its lists, a region for each
+        // `STRUTS_A_REGION` struts they may hold (ADR-0059).
+        Meshed::Lattice(l) => {
+            let regions = count(&solid)?;
+            let listed = regions.saturating_mul(beams(graph, id, l)?.most_listed(settings));
+            (regions.saturating_add(listed.div_ceil(lattice::STRUTS_A_REGION)), solid)
+        }
+        Meshed::Offset(o) => {
+            let d =
+                (placements.placement(id, place)?.scale() * graph.number(o.distance())?).max(0.0);
+            let grown = solid.grown(d);
+            (count(&grown)?, grown)
+        }
+        Meshed::Opening(_) => (count(&solid)?.saturating_mul(2), solid),
+        Meshed::Closing(c) => {
+            let r = placements.placement(id, place)?.scale() * graph.number(c.radius())?;
+            let grown = solid.grown(r);
+            (count(&grown)?.saturating_mul(2), grown)
+        }
+        Meshed::Tpms(t) => {
+            // g's leaves in the box of the body's shapes grown, and the sheet's leaves at the
+            // body's regions, at most as many as the box holds.
+            let mesh = tpms::mesh_bounds(&solid, sheet(graph, t)?, settings);
+            (count(&mesh)?.saturating_add(count(&solid)?), mesh)
+        }
+    }))
 }
 
 /// The leaf-sized regions an instance's own shape considers, and its placed box: none for
@@ -420,49 +438,8 @@ fn own_regions(
 ) -> Result<Option<(u64, raster::Bounds)>, EvalError> {
     let node = graph.get(id)?;
     Ok(Some(match node.role() {
-        // A shell's inner surface's leaves, split from the solid's tiles, and a lattice's at
-        // its body's regions, at most the regions of the box of the operand's shapes.
-        Role::Meshed(Meshed::Shell(s)) => {
-            return operand_regions(graph, id, (s.operand(), place), settings, placements);
-        }
-        Role::Meshed(Meshed::Lattice(l)) => {
-            return lattice_regions(graph, (id, place), l, settings, placements);
-        }
-        Role::Meshed(Meshed::Offset(o)) => {
-            let Some(solid) = reached_bounds(graph, (o.operand(), place), settings, placements)?
-            else {
-                return Ok(None);
-            };
-            let d =
-                (placements.placement(id, place)?.scale() * graph.number(o.distance())?).max(0.0);
-            let grown = solid.grown(d);
-            (raster::region_count(id, &grown, settings)?, grown)
-        }
-        Role::Meshed(Meshed::Opening(o)) => {
-            let Some(solid) = reached_bounds(graph, (o.operand(), place), settings, placements)?
-            else {
-                return Ok(None);
-            };
-            (raster::region_count(id, &solid, settings)?.saturating_mul(2), solid)
-        }
-        Role::Meshed(Meshed::Closing(c)) => {
-            let Some(solid) = reached_bounds(graph, (c.operand(), place), settings, placements)?
-            else {
-                return Ok(None);
-            };
-            let r = placements.placement(id, place)?.scale() * graph.number(c.radius())?;
-            let grown = solid.grown(r);
-            (raster::region_count(id, &grown, settings)?.saturating_mul(2), grown)
-        }
-        Role::Meshed(Meshed::Tpms(t)) => {
-            // g's leaves in the box of the body's shapes grown, and the sheet's leaves at the
-            // body's regions, at most as many as the box holds.
-            let Some(body) = reached_bounds(graph, (t.body(), place), settings, placements)? else {
-                return Ok(None);
-            };
-            let mesh = tpms::mesh_bounds(&body, sheet(graph, t)?, settings);
-            let leaves = raster::region_count(id, &mesh, settings)?;
-            (leaves.saturating_add(raster::region_count(id, &body, settings)?), mesh)
+        Role::Meshed(meshed) => {
+            return meshed_regions(graph, (id, place), meshed, settings, placements);
         }
         Role::Shape(shape) => {
             let bounds = shape_box(shape, graph, settings)?;

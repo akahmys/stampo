@@ -29,7 +29,7 @@ use crate::grid::layers::{
 };
 use crate::grid::mesh::grid_mesh;
 use crate::grid::nearest::Nearest;
-use crate::raster::Bounds;
+use crate::raster::{Bounds, fill};
 use crate::scalar::{self, Dual, Probe};
 use crate::settings::Settings;
 use crate::transform::Rotation;
@@ -133,10 +133,7 @@ pub(crate) fn cut(
     let edits: Vec<Edit> = origins.iter().copied().map(Edit::Activate).collect();
     negated.edit(&edits)?;
     if let (Some(sources), Some(number)) = (&mut negated.sources, tag) {
-        sources.par_update_leaves(|_, _, out| -> Result<(), EvalError> {
-            out.fill(number);
-            Ok(())
-        })?;
+        fill(sources, number)?;
     }
     let field = SheetField { sheet, rotation, nearest, reach };
     negated.sdf.par_update_leaves(|t, n, out| -> Result<(), EvalError> {

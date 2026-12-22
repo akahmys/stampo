@@ -98,10 +98,10 @@ impl Law {
         if self.weights.iter().any(|w| w.to_bits() != 1.0_f64.to_bits()) {
             return None;
         }
-        let p = f64::from(self.degree);
+        let (p, order) = (f64::from(self.degree), usize::try_from(self.degree).ok()?);
         let mut most = 0.0_f64;
         for (i, pair) in self.values.windows(2).enumerate() {
-            let (lo, hi) = (self.knots.get(i + 1)?, self.knots.get(i + 1 + p_index(self.degree)?)?);
+            let (lo, hi) = (self.knots.get(i + 1)?, self.knots.get(i + 1 + order)?);
             let span = hi - lo;
             if span <= 0.0 {
                 return None;
@@ -116,9 +116,4 @@ impl Law {
         check_spline(node, self.degree, &self.knots, self.values.len(), &self.weights)?;
         finite_all(node, "values", &self.values)
     }
-}
-
-/// The degree as an index, none past one.
-fn p_index(degree: u32) -> Option<usize> {
-    usize::try_from(degree).ok()
 }

@@ -18,9 +18,9 @@ use stampo_param::{GraphError, LatticeCell, Law, NodeId};
 
 use crate::error::EvalError;
 use crate::grid::csg;
-use crate::grid::layers::{self, Edit, Layers, Tag, sampled, set_tiles, to_f32};
+use crate::grid::layers::{self, Layers, Tag, sampled};
 use crate::law;
-use crate::raster::{REACH_VOXELS, region_centre};
+use crate::raster::{classed, region_centre};
 use crate::settings::Settings;
 use crate::vector::{SQRT_3, dot, length, sub};
 
@@ -83,10 +83,7 @@ impl Beams<'_> {
             reason = "a positive whole number, saturating past u64"
         )]
         let along = along.min(1.0e19) as u64;
-        let struts = match self.cell {
-            LatticeCell::SimpleCubic => 3,
-            LatticeCell::BodyCentred => 8,
-        };
+        let struts = u64::try_from(self.local().len()).unwrap_or(u64::MAX);
         along.saturating_mul(along).saturating_mul(along).saturating_mul(struts)
     }
 
@@ -173,36 +170,21 @@ pub(crate) fn cut(
     tag: Tag,
 ) -> Result<Layers, EvalError> {
     let origins = layers::origins(body.sdf.topology())?;
-    let (band, h) = (settings.band_width(), settings.voxel_size());
-    let limit = band + beams.lipschitz * REACH_VOXELS * h;
+    let band = settings.band_width();
     let reach = beams.reach(settings);
     let local = beams.local();
     let mut lists: Vec<Vec<Strut>> = Vec::with_capacity(origins.len());
-    let (mut leaves, mut tiles) = (Vec::new(), Vec::new());
-    for origin in &origins {
+    let centres = origins.iter().map(|origin| {
         let c = region_centre(settings, *origin);
         let mut list = beams.struts_in((c.map(|x| x - reach), c.map(|x| x + reach)), &local);
         list.retain(|s| segment_distance(c, s) <= reach);
         list.shrink_to_fit();
         let d = beams.beam_value(c, &list, reach)?;
-        if d <= -limit {
-            tiles.push(Edit::AddTile(*origin));
-        } else if d < limit {
-            leaves.push(Edit::Activate(*origin));
-        }
         lists.push(list);
-    }
+        Ok((*origin, d))
+    });
+    let mut lattice = classed(centres, beams.lipschitz, settings, tag)?;
     let index: BTreeMap<Coord, usize> = origins.iter().enumerate().map(|(i, o)| (*o, i)).collect();
-    leaves.append(&mut tiles);
-    let mut lattice = Layers::new(to_f32(band), tag.is_some())?;
-    lattice.edit(&leaves)?;
-    if let (Some(sources), Some(number)) = (&mut lattice.sources, tag) {
-        sources.par_update_leaves(|_, _, out| -> Result<(), EvalError> {
-            out.fill(number);
-            Ok(())
-        })?;
-        set_tiles(sources, |_, _| Ok(number))?;
-    }
     lattice.sdf.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
         let list = index
             .get(&t.leaf_origin(n)?)
@@ -213,7 +195,5 @@ pub(crate) fn cut(
         }
         Ok(())
     })?;
-    let inside = to_f32(-band);
-    set_tiles(&mut lattice.sdf, |_, _| Ok(inside))?;
     Ok(csg::join(csg::Boolean::Intersection, body, &lattice)?)
 }

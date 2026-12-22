@@ -14,7 +14,7 @@ use crate::vector::SQRT_3;
 
 /// The distance from a leaf-sized region's centre to its farthest sample, in voxels:
 /// 3.5 voxels along each axis.
-pub(crate) const REACH_VOXELS: f64 = 3.5 * SQRT_3;
+const REACH_VOXELS: f64 = 3.5 * SQRT_3;
 
 /// A box in world coordinates outside which the distance is at least the band's
 /// half-width: the node's own bounding box, grown by it.
@@ -70,10 +70,34 @@ where
     F: Fn([f64; 3]) -> Result<f64, EvalError> + Sync,
 {
     let band = settings.band_width();
+    let centres = regions(node, bounds, settings)?
+        .into_iter()
+        .map(|origin| Ok((origin, phi(region_centre(settings, origin))?)));
+    let mut layers = classed(centres, lipschitz, settings, tag)?;
+    layers.sdf.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
+        for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
+            *value = sampled(phi(settings.centre(v))?, band)?;
+        }
+        Ok(())
+    })?;
+    Ok(layers)
+}
+
+/// The leaves and tiles of a field changing at most `lipschitz` times as fast as the
+/// distance, by its value at each region's centre in `centres`: a leaf, its values not yet
+/// set, where the band may reach the region, a tile inside where it lies past it, nothing
+/// outside (ADR-0016, ADR-0028). Its sources, if `tag` keeps them, are its number.
+pub(crate) fn classed(
+    centres: impl Iterator<Item = Result<(Coord, f64), EvalError>>,
+    lipschitz: f64,
+    settings: &Settings,
+    tag: Tag,
+) -> Result<Layers, EvalError> {
+    let band = settings.band_width();
     let limit = band + lipschitz * REACH_VOXELS * settings.voxel_size();
     let (mut leaves, mut tiles) = (Vec::new(), Vec::new());
-    for origin in regions(node, bounds, settings)? {
-        let d = phi(region_centre(settings, origin))?;
+    for centre in centres {
+        let (origin, d) = centre?;
         if d <= -limit {
             tiles.push(Edit::AddTile(origin));
         } else if d < limit {
@@ -83,22 +107,16 @@ where
     leaves.append(&mut tiles);
     let mut layers = Layers::new(to_f32(band), tag.is_some())?;
     layers.edit(&leaves)?;
+    let inside = to_f32(-band);
+    set_tiles(&mut layers.sdf, |_, _| Ok(inside))?;
     if let (Some(sources), Some(number)) = (&mut layers.sources, tag) {
         fill(sources, number)?;
     }
-    layers.sdf.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
-        for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
-            *value = sampled(phi(settings.centre(v))?, band)?;
-        }
-        Ok(())
-    })?;
-    let inside = to_f32(-band);
-    set_tiles(&mut layers.sdf, |_, _| Ok(inside))?;
     Ok(layers)
 }
 
 /// Every leaf voxel and tile of `grid` set to `value`.
-fn fill(grid: &mut Grid<u32>, value: u32) -> Result<(), EvalError> {
+pub(crate) fn fill(grid: &mut Grid<u32>, value: u32) -> Result<(), EvalError> {
     grid.par_update_leaves(|_, _, out| -> Result<(), EvalError> {
         out.fill(value);
         Ok(())
