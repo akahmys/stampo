@@ -13,6 +13,9 @@ raises the count is held by review.
 
 §1 is a snapshot (PLANNING.md §1): its `**Done**` entry is the last unit's alone, so one
 chaining an earlier unit (`Before it,`) or longer than `MAX_DONE` lines fails (ADR-0004).
+
+A milestone of §2 with a box unticked lists every item of `STANDING`, which each milestone
+closes by: M5's and M6's checklists had lacked all three until their ends (ADR-0040).
 """
 
 import re
@@ -22,11 +25,15 @@ from common import ROOT
 MAX_LINES = 5
 MAX_UNITS = 5
 MAX_DONE = 20
+STANDING = ("Retrospective and refactoring (PLANNING.md §7)",
+            "The input boundary reviewed (TESTING.md T10",
+            "Every fuzz target 900 s with no finding (TESTING.md T6)")
 
 STATUS = re.compile(r"^## 1\. Status\n(.*?)^## ", re.MULTILINE | re.DOTALL)
 LIST = re.compile(r"^- \*\*Since the last retrospective\*\*[^\n]*\n((?:  - [^\n]*\n(?:    [^\n]*\n)*)*)",
                   re.MULTILINE)
 UNITS = re.compile(r"^- \*\*Units since the last retrospective\*\*: (\d+)\b", re.MULTILINE)
+MILESTONE = re.compile(r"^### (M\w+)[^\n]*\n(.*?)(?=^##|\Z)", re.MULTILINE | re.DOTALL)
 DONE = re.compile(r"^- \*\*Done\*\*:[^\n]*\n(?:  [^\n]*\n)*", re.MULTILINE)
 
 
@@ -55,6 +62,10 @@ def problems(roadmap: str) -> tuple[list[str], str]:
                         "last unit alone (PLANNING.md §1)")
     if held > MAX_DONE:
         failures.append(f"§1's Done entry is {held} lines, past {MAX_DONE} (PLANNING.md §1)")
+    for name, body in MILESTONE.findall(roadmap):
+        lacking = [item for item in STANDING if item not in body]
+        if "- [ ]" in body and lacking:
+            failures.append(f"{name}'s checklist lacks: {'; '.join(lacking)} (PLANNING.md §7)")
     return failures, f"{count} lines, {n} units, Done {held} lines"
 
 

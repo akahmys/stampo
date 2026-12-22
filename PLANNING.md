@@ -18,7 +18,8 @@
    (`Before it,`) or longer than 20 lines (ADR-0004). A commit of a unit that does not end
    it, a spike before its decision, says so by a line `Unit: continues — <what is left>`;
    any other commit changing `crates/`, `spikes/`, ROADMAP.md or Cargo.lock, but a rule's,
-   rewrites the Done entry, which `scripts/hooks/commit_msg_check.py` holds. The two
+   and any that changes `crates/` and ticks a box of §2, rewrites the Done entry, which
+   `scripts/hooks/commit_msg_check.py` holds. The two
    retrospective entries are kept, not overwritten: add a line for each claim a
    measurement corrected, each check found passing without checking, and each procedure
    redone, and raise the count of units (§7).
@@ -159,4 +160,5 @@ Enforced by `scripts/audit/retrospective.py` past the counts above, and the gate
 TESTING.md §4's time and memory; that a unit's commit rewriting the Done entry changes the
 count of units, by `commit_msg_check.py`; that it raises it by one and records its lines,
 and refactoring's reading and the public API, by **nothing** but review (ADR-0004). Each
-milestone's checklist in ROADMAP.md lists it.
+milestone's checklist in ROADMAP.md lists it, the input boundary's review and the fuzz
+round, which `scripts/audit/retrospective.py` holds while a box of it is unticked.

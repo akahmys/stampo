@@ -203,7 +203,7 @@ LIST_CASES = 5
 CLAUDE_GUARD = HOOKS / "claude_guard.py"
 
 
-COMMIT_MSG_CASES = 36
+COMMIT_MSG_CASES = 39
 
 
 def commit_msg_cases() -> list:
@@ -278,6 +278,10 @@ def commit_msg_cases() -> list:
             (["ROADMAP.md", ("b", 2)], "End a unit\n\nPlan: as approved", PASSED),
             (["ROADMAP.md", ("a", 0)], "Close a retrospective\n\nPlan: as approved", 1),
             (["ROADMAP.md", ("r", 0)], "Close a retrospective\n\nPlan: as approved", PASSED),
+            (["crates/x.rs", "ROADMAP.md", ("a", "1\n- [x] c")], "Tick a box" + unit, 1),
+            (["ROADMAP.md", ("a", "1\n- [x] c")], "Tick a spike's box" + unit, PASSED),
+            (["crates/x.rs", "ROADMAP.md", ("b", "2\n- [x] c")], "End a unit\n\nPlan: as approved",
+             PASSED),
             (["crates/a/tests/new.rs"], "Add a test" + unit, 1),
             (["crates/a/tests/new.rs"], "Add a test" + unit + "\n1 of 1 breaks as expected", PASSED),
             (["crates/a/tests/new.rs"], "Add a test" + unit + "\nBreaks: none — moved", 1),
@@ -415,11 +419,11 @@ def claude_guard_list() -> list:
         ("sed -i '' 's/a/b/' ROADMAP.md", BLOCKED), ("cd x && sed -i.bak s/a/b/ y", BLOCKED),
         ("sed -E -i '' 's/a/b/' y", BLOCKED), ("sed --in-place s/a/b/ y", BLOCKED),
         ("X=1 sed -ni '/a/p' y", BLOCKED), ("perl -pi -e 's/a/b/' y", BLOCKED),
+        ("perl -0pi -e 's/a/b/' y", BLOCKED), ("perl -0ne 'print' y", PASSED),
         ("perl -i -pe 's/a/b/' y", BLOCKED), ("ls; sed -i '' d /tmp/y", BLOCKED),
         ("sed -n 1,9p ROADMAP.md", PASSED), ("sed 's/a/b/' y > /tmp/z", PASSED),
         ("grep -n 'sed -i' ROADMAP.md", PASSED), ("perl -ne 'print' y", PASSED),
         ("sed -n '/-i/p' y", PASSED),
-        ("perl -0pi -e 's/a/b/' y", BLOCKED), ("perl -0ne 'print' y", PASSED),
     ]
     # A write into the repository by the shell (ADR-0039 D2): a redirection or `tee` into the
     # working tree, from where a `cd` left it, and an inline Python script writing a file.
@@ -646,7 +650,7 @@ def break_once_cases() -> list:
     return failures
 
 
-RETROSPECTIVE_CASES = 5
+RETROSPECTIVE_CASES = 8
 
 
 def retrospective_cases() -> list:
@@ -661,13 +665,20 @@ def retrospective_cases() -> list:
         return (f"## 1. Status\n\n- **Done**: {done}\n- **Since the last retrospective**:\n"
                 f"{listed}- **Units since the last retrospective**: {units}\n\n## 2. Next\n")
 
+    def milestone(box: str, held: tuple) -> str:
+        return roadmap("a unit") + f"\n### M1. x\n\n- [{box}] a\n" + "".join(
+            f"- [ ] {item}\n" for item in held) + "\n## 3. Open\n"
+
     long = "a unit\n" + "  more\n" * retrospective.MAX_DONE
     failures = []
     for text, problem in [(roadmap("a unit\n  more"), None),
                           (roadmap("a unit\n  Before it, another"), "chains"),
                           (roadmap(long.rstrip("\n")), "past 20"),
                           (roadmap("a unit", lines=6), "6 lines"),
-                          (roadmap("a unit", units=6), "6 units")]:
+                          (roadmap("a unit", units=6), "6 units"),
+                          (milestone(" ", retrospective.STANDING), None),
+                          (milestone(" ", retrospective.STANDING[:2]), "lacks"),
+                          (milestone("x", ()), None)]:
         got, _ = retrospective.problems(text)
         if (problem is None) != (got == []) or (problem and not any(problem in g for g in got)):
             failures.append(f"retrospective: {problem or 'a passing text'} gave {got}")

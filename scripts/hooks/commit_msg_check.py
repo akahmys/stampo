@@ -18,8 +18,10 @@
    ROADMAP.md or Cargo.lock is staged, and no rule file, the staged ROADMAP.md rewrites the
    Done entry, unless the message holds a line `Unit: continues — <what is left>`, for a
    commit that ends no unit. Two raises of brodo ended without it (ADR-0004, the
-   retrospective after M4's close). Whether a commit so marked does end no unit, nothing
-   checks.
+   retrospective after M4's close). A commit that changes `crates/` and ticks a box of
+   ROADMAP.md ends one whatever it says: the lattice node's (5e270ea) had said it
+   continued (ADR-0040, M6's retrospective). Whether any other so marked ends none,
+   nothing checks.
 7. A test added is shown to fail (TESTING.md T3): when the staged change under `crates/`
    adds more `#[test]` lines than it removes, the message holds `break_once.py`'s last
    line, `N of N breaks as expected`; `Breaks: none — <why>` does not pass there (ADR-0039
@@ -69,6 +71,8 @@ UNITS_LINE = re.compile(r"^[+-]- \*\*Units since the last retrospective\*\*:", r
 # A unit's change, which ends by rewriting the Done entry unless the message says it does not.
 UNIT_FILES = re.compile(r"^(crates/|spikes/|ROADMAP\.md$|Cargo\.lock$)")
 CONTINUES_LINE = re.compile(r"^Unit: continues — .+$", re.MULTILINE)
+# A box of a milestone's checklist ticked.
+TICKED = re.compile(r"^\+\s*- \[x\]", re.MULTILINE)
 # A lint level in Cargo.toml is a rule too.
 LINT_LEVEL = re.compile(r'^[+-]\s*[\w:]+\s*=\s*"(allow|warn|deny|forbid)"', re.MULTILINE)
 # A test added or removed, and the lines that say how a test added was broken (T3).
@@ -120,7 +124,15 @@ def main() -> int:
             )
             return 1
     rules = [f for f in staged if RULE_FILES.search(f)]
-    done = DONE_LINE.search(git("diff", "--cached", "-U0", "--", "ROADMAP.md"))
+    roadmap = git("diff", "--cached", "-U0", "--", "ROADMAP.md")
+    done = DONE_LINE.search(roadmap)
+    if any(f.startswith("crates/") for f in staged) and TICKED.search(roadmap) and not done:
+        print(
+            "commit-msg: this changes crates/ and ticks a box of ROADMAP.md, so it ends a unit "
+            "and must rewrite the Done entry, whatever its 'Unit:' line says (PLANNING.md §1).",
+            file=sys.stderr,
+        )
+        return 1
     unit = any(UNIT_FILES.search(f) for f in staged) and not rules
     if unit and not done and not CONTINUES_LINE.search(message):
         print(

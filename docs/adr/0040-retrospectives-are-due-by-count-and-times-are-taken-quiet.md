@@ -1,7 +1,7 @@
 # ADR-0040: Retrospectives are due by count, and times are taken on a quiet machine
 
 - **Status**: Accepted
-- **Date**: 2026-11-20, rewritten 2026-12-09 and 2026-12-18
+- **Date**: 2026-11-20, rewritten 2026-12-09, 2026-12-18 and 2026-12-22
 
 ## Context
 
@@ -32,6 +32,12 @@ history (ADR-0039 D7). A later decision on these topics rewrites this record.
   changing `crates/`, `spikes/`, ROADMAP.md or Cargo.lock rewrites it or says
   `Unit: continues — <what is left>` (`commit_msg_check.py`): three units left the count at
   2 where it was 5 (2026-10-31), and two raises of brodo counted no unit (2026-11-18).
+  One that changes `crates/` and ticks a box of §2 ends a unit whatever its `Unit:` line
+  says: the lattice node's commit (5e270ea) had said it continued, leaving its count and
+  its Done entry out, alone among the commits so marked by 2026-12-22 to do both.
+- An open milestone's checklist lists its retrospective, its input boundary's review and
+  its fuzz round (`retrospective.py`): M5's and M6's had lacked all three until their ends
+  (the retrospectives of 2026-12-20 and 2026-12-22).
 - The Done entry is one unit's, chaining none and at most 20 lines (`retrospective.py`): it
   had grown to 394 lines, 52 units (2026-11-08).
 - A retrospective runs the version stage's slow checks but the fuzz round,
