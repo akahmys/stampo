@@ -2,8 +2,8 @@
 
 - **Status**: Accepted
 - **Date**: 2026-11-20, rewritten 2026-11-22, 2026-11-23, 2026-11-25, 2026-11-26,
-  2026-11-27, 2026-11-28, 2026-12-01, 2026-12-02, 2026-12-03, 2026-12-05, 2026-12-18 and
-  2026-12-20
+  2026-11-27, 2026-11-28, 2026-12-01, 2026-12-02, 2026-12-03, 2026-12-05, 2026-12-18,
+  2026-12-20 and 2026-12-22
 
 ## Context
 
@@ -204,7 +204,10 @@ output, the chord then narrowed to 1e-5. The plan lists the properties the answe
 depend on and places a fixture varying each (S1): Q17's plan set every blend's seams at
 right angles, the angle that decided it untried until B6 was added, and its first
 fixtures' faces at 2.7 and 3.1 lay on the lattice of h = 0.1, against S3 (both the
-retrospective of 2026-12-05, the owner deciding). A cost a test will pay is taken as the
+retrospective of 2026-12-05, the owner deciding). The points the product will ask at are
+among those properties: Q15 measured a lattice at voxel centres and crossings, and a point
+query at a region's corner, asked by the owner after its first report, differed at 5049 of
+53554 points (c95726e) (the retrospective of 2026-12-22, the owner deciding). A cost a test will pay is taken as the
 gate judges it, CPU, user and system, not the wall clock alone (S, item 5): Q41 timed the
 wall clock, and the impeller's area test, 217.95 s of CPU against the 80 s a test binary
 may take, was found only on its plan's prototype (79d1ae1). A value claimed over a region

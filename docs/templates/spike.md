@@ -24,7 +24,8 @@ A spike (PLANNING.md §3) is planned with [plan.md](plan.md) and run by this lis
    in f64. A mode made of several parts, measured as one, is measured again with each part
    taken out alone before a decision takes the parts. The plan lists the properties the
    answer may depend on, such as an angle between faces, a face's kind, a corner where
-   edges meet and a position against the lattice, and places a fixture varying each.
+   edges meet, a position against the lattice and the points the product will ask at (a
+   voxel's centre, a crossing, any point a query names), and places a fixture varying each.
    Each fixture the rule decides on
    states the property it is chosen to exercise, and the program prints a figure showing
    that it does, a correction past a floor or a case past a bound, which the report
