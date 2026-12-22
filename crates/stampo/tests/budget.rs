@@ -11,8 +11,8 @@ use std::time::{Duration, Instant};
 use stampo::{EvalError, Settings, Unit, evaluate, evaluate_with_sources};
 use stampo_param::primitives::cuboid;
 use stampo_param::{
-    CircularPattern, Cylinder, Difference, Graph, Lattice, LatticeCell, Law, Node, NodeId,
-    Requirement, Tpms, TpmsKind, Transform, Union,
+    CircularPattern, Closing, Cylinder, Difference, Graph, Lattice, LatticeCell, Law, Node, NodeId,
+    Offset, Opening, Requirement, Shell, Tpms, TpmsKind, Transform, Union,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -89,6 +89,32 @@ fn a_lattice_s_regions_and_lists_are_counted_before_it_is_made() -> Result<(), B
         );
     }
     evaluate(&graph, lattice, &settings(7182)?)?;
+    Ok(())
+}
+
+/// What a shell, an offset, an opening and a closing count before anything is made, each
+/// with the cylinder's own 216 regions: a shell's inner surface as many again; an offset by
+/// 2 the box grown by it, voxels −27 to 26 across and −19 to 34 along z, regions −4 to 3
+/// and −3 to 4, eight each, 512; an opening by 2 its operand's twice; a closing by 2 the
+/// grown box's twice. Each is refused one below its count.
+#[test]
+fn a_shell_and_the_offsets_count_their_regions_before_they_are_made() -> Result<(), BoxError> {
+    let (mut graph, body) = cylinder(10.0)?;
+    let cases = [
+        (Node::Shell(Shell::new(body, 1.0)), 216 + 216),
+        (Node::Offset(Offset::new(body, 2.0)), 216 + 512),
+        (Node::Opening(Opening::new(body, 2.0)), 216 + 2 * 216),
+        (Node::Closing(Closing::new(body, 2.0)), 216 + 2 * 512),
+    ];
+    for (node, counted) in cases {
+        let root = graph.add(node)?;
+        let refused = evaluate(&graph, root, &settings(counted - 1)?);
+        assert!(
+            matches!(refused, Err(EvalError::OverBudget { regions, .. }) if regions == counted),
+            "counted {counted}: {:?}",
+            refused.err()
+        );
+    }
     Ok(())
 }
 
