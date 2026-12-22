@@ -2,7 +2,7 @@
 //! in (`crates/stampo/tests/golden/m1_radial_impeller.json`), written as STEP and read back
 //! through OpenCASCADE's DRAWEXE, run (ADR-0030); its parts apart are in
 //! `acceptance_m2_parts.rs`. Ignored without DRAWEXE on the PATH. M3's, its bracket's B-rep
-//! and STEP, the same way. M4's, its housing's STEP refused.
+//! and STEP, the same way. M4's, its housing's STEP refused; M6's, its filled part's.
 
 use std::path::Path;
 
@@ -160,4 +160,23 @@ fn m4_s_housing_s_step_is_refused() {
     };
     assert_eq!(only.node(), root, "the node said to have none");
     assert_eq!(brep(&graph, root).err(), Some(BrepError::Unsupported { node: root }));
+}
+
+/// M6's acceptance (ROADMAP.md), its STEP: the part filled with a graded lattice, its graph
+/// as M6's acceptance checks it in (`crates/stampo/tests/golden/m6_filled.json`), has no
+/// B-rep (ADR-0059): the graph says so, naming the lattice, the one node of it with none,
+/// and its STEP is refused naming the same.
+#[test]
+fn m6_s_filled_part_s_step_is_refused() {
+    let golden = format!("{}/../stampo/tests/golden/m6_filled.json", env!("CARGO_MANIFEST_DIR"));
+    let (graph, root) = stampo_param::read(&std::fs::read(golden).unwrap()).unwrap();
+    let Representation::SdfOnly(only) = graph.representation(root).unwrap() else {
+        panic!("the filled part is said to have a B-rep");
+    };
+    let lattice = only.node();
+    assert!(
+        matches!(graph.get(lattice), Ok(stampo_param::Node::Lattice(_))),
+        "the node said to have none: {lattice}"
+    );
+    assert_eq!(brep(&graph, root).err(), Some(BrepError::Unsupported { node: lattice }));
 }

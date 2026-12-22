@@ -112,3 +112,7 @@ slope declared by the user; struts listed with no count.
   its source; the bound on each law's slope above its sampled slope and within twice it;
   `tests/operand_kinds.rs`, a lattice in a blade and in a shell bit for bit;
   `tests/budget.rs`, its regions and lists counted (2026-12-20).
+- M6's acceptance, `tests/acceptance_m6.rs`: a box's wall of 2 filled with a body-centred
+  lattice of cells of 8, its radius 0.8 to 1.6, at a voxel of 0.5: its SDF its parts worked
+  out bit for bit, its STL closed and its volume within 1.5e-4; its STEP refused, naming the
+  lattice (2026-12-22).

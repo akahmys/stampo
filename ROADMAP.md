@@ -9,14 +9,15 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: version 0.10.0, closing M5 (TESTING.md V2, 2026-12-20): its acceptance by M1's
-  parts against references worked out apart from the code, the impeller's slope and
-  visibility reported, not judged (the owner, 2026-12-19); its fuzz round with no finding.
+- **Done**: M6's acceptance (2026-12-22): a closed wall filled with a graded body-centred
+  lattice, its SDF bit for bit a field worked out apart from the code, its STL read back
+  closed and within half a voxel of that field's surface, its STEP refused (ADR-0059).
 - **Next**, in the owner's order (2026-11-30; item 2's place, 2026-12-04), each unit's
   plan approved first (PLANNING.md §7):
   1. M6, lattices (Q15, §2): spike Q15 run (`spikes/q15-lattice`, 2026-12-20) and
-     ADR-0059 accepted (the owner, 2026-12-20); the lattice node made (2026-12-20); next,
-     the acceptance's plan: a part filled with a graded lattice written as SDF and STL.
+     ADR-0059 accepted (the owner, 2026-12-20); the lattice node made (2026-12-20);
+     its acceptance held (2026-12-22); next, the retrospective, then the input boundary's
+     review, the fuzz round and version 0.11.0.
   2. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
      R2 and R8a done); then the code read crate by crate, by a subagent given the code
@@ -124,7 +125,9 @@ History is in git.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - M5's input boundary: Q46 opened, the measurements probed (2026-12-20).
   - Version 0.10.0, M5 closed (2026-12-20).
-- **Units since the last retrospective**: 2 (at most 5)
+  - The lattice node's commit (`5e270ea`) ended its unit but said `Unit: continues`, its
+    Done entry and its count left out, both counted here (2026-12-22).
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 
@@ -394,7 +397,11 @@ those take. The slope and the view are left to the process measurements (§1, th
       ADR-0059)
 - [x] A beam lattice node: its unit cells and a law of strut radius, SDF only
       (`Node::Lattice`, ADR-0059)
-- [ ] **Accepted when** a part filled with a graded lattice is written as SDF and STL
+- [ ] Retrospective and refactoring (PLANNING.md §7)
+- [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
+- [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
+- [x] **Accepted when** a part filled with a graded lattice is written as SDF and STL, its
+      STEP refused (ADR-0059)
 
 ## 3. Open questions and spikes
 
