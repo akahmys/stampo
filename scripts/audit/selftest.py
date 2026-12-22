@@ -419,6 +419,7 @@ def claude_guard_list() -> list:
         ("sed -n 1,9p ROADMAP.md", PASSED), ("sed 's/a/b/' y > /tmp/z", PASSED),
         ("grep -n 'sed -i' ROADMAP.md", PASSED), ("perl -ne 'print' y", PASSED),
         ("sed -n '/-i/p' y", PASSED),
+        ("perl -0pi -e 's/a/b/' y", BLOCKED), ("perl -0ne 'print' y", PASSED),
     ]
     # A write into the repository by the shell (ADR-0039 D2): a redirection or `tee` into the
     # working tree, from where a `cd` left it, and an inline Python script writing a file.

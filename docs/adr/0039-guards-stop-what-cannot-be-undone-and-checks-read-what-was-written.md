@@ -152,6 +152,8 @@ run from a file, or a target named by a variable.
     check held it until D2's guard on `sed -i` and `perl -i` (2026-11-26), whose 13
     known-answer cases in `selftest.py` a guard never matching fails 8 of. Of 17 523 shell
     commands in the session records, it refuses 123, 75 of them on the repository's files.
+    A `perl -0pi`, its options holding a digit, passed it once in a prototype's copy, and
+    is refused since M6's retrospective (2026-12-22).
     D2's guard on writes by the shell (2026-11-27): of 9879 shell commands in this
     project's session records it refuses 437 more, none passing that was refused. 160 are
     redirections and `tee` into the tree: `crates` 62, `docs` 46, `spikes` 43 (an

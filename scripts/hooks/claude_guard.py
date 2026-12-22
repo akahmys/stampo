@@ -64,9 +64,9 @@ WRITES = re.compile(r"^\s*(touch|rm|mv|cp|chmod|chown|ln|tee|truncate|install|mk
                     r"|\bsed\s+(-[A-Za-z]*i|--in-place)|(?<!>)>(?!>?\s*/dev/null\b)")
 GIT = re.compile(r"^\s*(?:\w+=\S*\s+)*git\b(.*)$", re.DOTALL)
 # A segment editing a file in place by a pattern: `sed -i`, `sed --in-place`, `perl -i`,
-# its short options joined or not (`-pi`, `-i.bak`).
+# its short options joined or not (`-pi`, `-0pi`, `-i.bak`).
 IN_PLACE = re.compile(r"^\s*(?:\w+=\S*\s+)*(?:sed\s+(?:\S+\s+)*?(?:-[A-Za-z]*i|--in-place)"
-                      r"|perl\s+(?:\S+\s+)*?-[A-Za-z]*i)")
+                      r"|perl\s+(?:\S+\s+)*?-[A-Za-z0-9]*i)")
 # A segment run by `time`, the shell's or the program.
 TIME = re.compile(r"^\s*(?:\w+=\S*\s+)*(?:/usr/bin/)?time\b")
 # A redirection and its target: `>`, `>>`, `2>`, `2>&1`. The segments are split at `&`,
