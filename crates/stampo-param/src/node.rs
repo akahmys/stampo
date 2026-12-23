@@ -199,7 +199,7 @@ impl Node {
         get: &impl Fn(NodeId) -> Option<&'g Node>,
     ) -> Result<(), GraphError> {
         let positive = |law: NodeId, parameter| match get(law) {
-            Some(Self::Law(law)) if !law.values().iter().all(|v| *v > 0.0) => {
+            Some(Self::Law(law)) if !law.is_positive() => {
                 Err(GraphError::invalid(id, parameter, Requirement::Positive))
             }
             Some(_) | None => Ok(()),

@@ -1,7 +1,7 @@
 # ADR-0059: A beam lattice's struts are listed once a region, within its whole cube's reach
 
 - **Status**: Accepted
-- **Date**: 2026-12-20, rewritten 2026-12-20
+- **Date**: 2026-12-20, rewritten 2026-12-20 and 2026-12-23
 
 ## Context
 
@@ -76,7 +76,9 @@ the random points it was not chosen from.
    region, a leaf's values taking 2 KiB and a strut 48 bytes.
 5. **What is not measured is refused**: a lattice placed by a transform or a pattern's copy
    (`EvalError::PlacedLattice`), and a point of a field through one, for Hermite data, a
-   face's name or a sensitivity (`EvalError::LatticePoint`).
+   face's name or a sensitivity (`EvalError::LatticePoint`), before any grid is made, a
+   shell or another solid made from the lattice's points refused so too (ADR-0043, M6's
+   review, 2026-12-23).
 
 Not taken: every strut at every point, whose cost grows with the struts; the cells' struts
 recomputed at every point, 1.6203 µs per leaf voxel against C′'s 0.0547; today's nodes,

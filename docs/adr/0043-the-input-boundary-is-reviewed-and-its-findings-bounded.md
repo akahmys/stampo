@@ -1,7 +1,7 @@
 # ADR-0043: The input boundary is reviewed before each version, and its findings bounded
 
 - **Status**: Accepted
-- **Date**: 2026-11-20, rewritten 2026-12-10 and 2026-12-20
+- **Date**: 2026-11-20, rewritten 2026-12-10, 2026-12-20 and 2026-12-23
 
 ## Context
 
@@ -56,7 +56,7 @@ of the probe's 4 GB stop.
 - The SDF's walk (2026-11-04): a pattern's copies taken one at a time against the budget,
   one path kept and cut back; the budget at most 2³² − 1 (`Settings::MOST_MAX_REGIONS`), so
   that brodo's `ArenaFull` is reached by no input.
-- M3's (2026-11-09): a curve's span found by halving, at most 256 control points
+- M3's (2026-11-09): a curve's span found by halving (whole since M6's), at most 256 control points
   (`ReadLimits::curve_points`); a pattern's copies joined in pairs, then pairs of pairs.
 - M4's (2026-11-17, closed 2026-11-18): the joins counted against the budget apart from the shapes
   (`EvalError::JoinsOverBudget`); a shell's lookups through brodo's `ValueAccessor`; at
@@ -147,6 +147,24 @@ of the probe's 4 GB stop.
   ball binned in its leaf (`grid/thickness.rs`'s `stamp_thickness`), and a thick solid's
   balls grow in number and in reach with its walls, which the region budget does not
   count. It is open as Q46.
+- M6's (2026-12-23), of a beam lattice, which a read graph may hold. No limit added; three
+  findings fixed, each timed at `8d336bb` and as fixed, one after the other (load 2.36 3.39
+  3.71 at the first's start). **A law's or a curve's value walked every knot**: M3's
+  halving had found the span, and the loop left for where it did not still went over the
+  knots; and a graph read may repeat a knot past its degree, where it did not find it. The
+  span is now found by halving alone. A thousand lattices of a cube of 2, their radius one
+  law of 99 990 values (`g5 1000`), took 20.17 s, then 0.48 s. **Each node taking a law read all of
+  its values**, for their sign and a lattice's slope, so that 90 000 lattices sharing one,
+  15 288 719 bytes, took 11.00 s to read, then 0.26 s (`g3 90000`); a thickening, a scroll
+  and a sweep did the same. A law finds what it keeps within once, when it is made.
+  **A lattice whose points are asked was made before it was refused** (ADR-0059), with
+  Hermite data (`g1 4000 h`) 5.70 s and 2.02 GB, then 0.16 s and 0.01 GB, and hollowed
+  (`g6 4000`) 5.19 s and 2.02 GB, then 0.15 s and 0.01 GB. Measured and not findings: cells
+  of 0.25 filling a cube of 10 (`g1 4000`) 5.56 s and 2.02 GB, counted at 1 409 946 regions
+  of the budget's 4 194 304, cells of 1/6 refused; a chain of 1000 lattices (`g2`) 1.92 s;
+  a cube of 380 filled with cells of 10 (`g4`) 2.50 s and 1.31 GB, one of 400 refused at
+  4 534 608 regions, 140 608 of them its body's: the count takes every strut a list may
+  consider, more than it keeps, so that such a part asks for a larger budget.
 
 **Errors no input reaches** (the whole review's register, 2026-11-22, the owner approving
 that such an error is kept and named rather than removed): `EvalError::UnsupportedTile`,

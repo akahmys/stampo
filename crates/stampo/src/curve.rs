@@ -195,34 +195,20 @@ fn blended<T: Scalar, const N: usize>(
     }
     let u = u.clamp(knot(p)?, knot(n + 1)?.max(knot(p)?));
     // After: the last span k in p..=n, knots[k] < knots[k + 1], with knots[k] ≤ u. Before:
-    // the first with u ≤ knots[k + 1]. Found by halving the knots, which never decrease:
-    // the last knot no greater than u, or the first end no less, is the span when it has a
-    // length; else, at a knot repeated, the walk below finds it (ADR-0024, M3's review).
-    let positive = |j: usize| -> Option<bool> { Some(knot(j)? < knot(j + 1)?) };
+    // the first with u ≤ knots[k + 1]. Found by halving the knots, which never decrease,
+    // never by walking them, a law having up to 100 000 (ADR-0043): the last knot no greater
+    // than u begins it, or at the domain's end the last below the end; the first no less
+    // ends it, or at the domain's start the first above the start.
     let ends = spline.knots.get(p..=n + 1)?;
-    let halved = match side {
-        Side::After => {
-            let j = p + ends.partition_point(|k| *k <= u).saturating_sub(1).min(n - p);
-            (positive(j)? && knot(j)? <= u).then_some(j)
-        }
-        Side::Before => {
-            let j = p + ends.get(1..).unwrap_or(&[]).partition_point(|k| *k < u);
-            (j <= n && positive(j)? && u <= knot(j + 1)?).then_some(j)
-        }
+    let (start, end) = (knot(p)?, knot(n + 1)?);
+    let at = match side {
+        Side::After if u < end => ends.partition_point(|k| *k <= u).checked_sub(1),
+        Side::After => ends.partition_point(|k| *k < end).checked_sub(1),
+        Side::Before if u > start => ends.partition_point(|k| *k < u).checked_sub(1),
+        Side::Before => ends.partition_point(|k| *k <= start).checked_sub(1),
     };
-    let mut k = halved.unwrap_or(p);
-    for j in (p..=n).filter(|_| halved.is_none()) {
-        if knot(j)? < knot(j + 1)? {
-            match side {
-                Side::After if knot(j)? <= u => k = j,
-                Side::Before if u <= knot(j + 1)? => {
-                    k = j;
-                    break;
-                }
-                Side::After | Side::Before => {}
-            }
-        }
-    }
+    // A domain of no length has no such span, and takes its first.
+    let k = p + at.filter(|j| *j <= n - p).unwrap_or(0);
     for j in 0..=p {
         let r = (spline.row)(j + k - p)?;
         *d.get_mut(j)? = r.map(T::from_f64);
@@ -926,6 +912,11 @@ mod tests {
                 vec![[0.0, 0.0]; 8],
                 vec![1.0; 8],
             ),
+            // Knots repeated past the degree, as a reader lets through: the domain's last
+            // span, its first and its whole of no length.
+            Curve::new(1, vec![0.0, 0.0, 1.0, 2.0, 2.0, 2.0], vec![[0.0; 2]; 4], vec![1.0; 4]),
+            Curve::new(1, vec![0.0, 0.0, 0.0, 1.0, 2.0, 2.0], vec![[0.0; 2]; 4], vec![1.0; 4]),
+            Curve::new(1, vec![0.0, 1.0, 1.0, 2.0], vec![[0.0; 2]; 2], vec![1.0; 2]),
         ];
         let mut checked = 0;
         for curve in &curves {

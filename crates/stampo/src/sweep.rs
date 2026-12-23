@@ -705,9 +705,7 @@ impl<'g> Swept<'g> {
             Shape::Sections(sections) => return sections.reach(),
         };
         let far = points.iter().map(|[a, b]| a.hypot(*b)).fold(0.0, f64::max);
-        let largest =
-            self.scale.map_or(1.0, |law| law.values().iter().map(|v| v.abs()).fold(0.0, f64::max));
-        largest * far
+        self.scale.map_or(1.0, Law::largest) * far
     }
 }
 

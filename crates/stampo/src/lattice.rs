@@ -69,7 +69,7 @@ impl Beams<'_> {
     /// radius (ADR-0059).
     fn reach(&self, settings: &Settings) -> f64 {
         let h = settings.voxel_size();
-        settings.band_width() + self.lipschitz * 4.0 * SQRT_3 * h + self.largest_radius()
+        settings.band_width() + self.lipschitz * 4.0 * SQRT_3 * h + self.radius.largest()
     }
 
     /// The most struts a region's list considers, before any is made: those of the cells
@@ -85,12 +85,6 @@ impl Beams<'_> {
         let along = along.min(1.0e19) as u64;
         let struts = u64::try_from(self.local().len()).unwrap_or(u64::MAX);
         along.saturating_mul(along).saturating_mul(along).saturating_mul(struts)
-    }
-
-    /// The largest radius: the law's largest control value, which its values do not pass,
-    /// its weights being one.
-    fn largest_radius(&self) -> f64 {
-        self.radius.values().iter().copied().fold(0.0, f64::max)
     }
 
     /// The radius at `z`, the law clamped to its first and last knot.

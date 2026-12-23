@@ -10,6 +10,9 @@ A beam lattice is new (ADR-0059), and an exhaustive match must take its variants
 `stampo_param::Node::Lattice`, `Meshed::Lattice` and `Requirement::BoundedSlope`, and
 `stampo::EvalError::PlacedLattice` and `LatticePoint`. Nothing made before changes.
 
+`stampo_param::Law::new` is no longer a `const fn`: a law finds its largest value, its sign
+and its slope's bound as it is made (`largest` and `is_positive` are new; ADR-0043).
+
 ## 0.10.0 (2026-12-20)
 
 The slope of a solid's faces and whether they are seen from a direction are new, adding

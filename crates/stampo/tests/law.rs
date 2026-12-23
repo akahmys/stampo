@@ -21,6 +21,25 @@ fn parameters() -> impl Iterator<Item = f64> {
     (0..=40_u32).map(|k| f64::from(k) / 40.0)
 }
 
+/// What a law keeps within, by its control values: their largest in size, a negative one
+/// counted, and whether each is above zero, zero and no number not.
+#[test]
+fn a_law_s_largest_value_and_its_sign_are_its_control_values() {
+    let law = |values: [f64; 3]| {
+        Law::new(1, vec![0.0, 0.0, 1.0, 2.0, 2.0], values.to_vec(), vec![1.0; 3])
+    };
+    for (values, largest, positive) in [
+        ([1.0, 4.0, 2.0], 4.0, true),
+        ([1.0, -4.0, 2.0], 4.0, false),
+        ([1.0, 0.0, 2.0], 2.0, false),
+        ([1.0, 2.0, f64::NAN], 2.0, false),
+    ] {
+        let found = law(values);
+        assert_eq!(found.largest().to_bits(), f64::to_bits(largest), "{values:?}");
+        assert_eq!(found.is_positive(), positive, "{values:?}");
+    }
+}
+
 #[test]
 fn a_linear_law_runs_straight_and_is_clamped() -> Result<(), BoxError> {
     let law = Law::linear(2.0, 4.0);

@@ -276,6 +276,7 @@ fn joined_layers(
 ) -> Result<(Layers, Vec<Instance>, Placements), EvalError> {
     let (uses, mut placements) = walked(graph, (root, Place::ROOT), settings)?;
     let order: Vec<Instance> = uses.keys().copied().collect();
+    lattice_points(graph, &order, sheets.is_some())?;
     let needs_sheets = needs_kept_sheets(graph, &order);
     let mut local_sheets = Sheets::new();
     let mut sheets = match sheets {
@@ -344,6 +345,45 @@ pub(crate) fn kept_meshes(
         layers(graph, root, settings, false, Some(&mut sheets))?;
     }
     Ok(sheets)
+}
+
+/// Refuses, before any grid is made, an evaluation that would ask a point of a field through
+/// a lattice (ADR-0059): of the root's where `asked`, its sheets kept for its points, and of
+/// each operand whose Hermite data a shell, an offset, an opening, a closing, a blend or a
+/// chamfer takes. The lattice's grid had been made first, near the budget's most (ADR-0043).
+fn lattice_points(graph: &Graph, order: &[Instance], asked: bool) -> Result<(), EvalError> {
+    // Each node's lattice at or below it, its operands having lower ids.
+    let mut through: BTreeMap<NodeId, NodeId> = BTreeMap::new();
+    for (id, _) in order {
+        let node = graph.get(*id)?;
+        let taken = match node.role() {
+            Role::Meshed(
+                Meshed::Shell(_) | Meshed::Offset(_) | Meshed::Opening(_) | Meshed::Closing(_),
+            ) => node.operands(),
+            Role::Joined(joined) => joined.smooth().map_or_else(Vec::new, |(_, operands)| {
+                operands.into_iter().filter(|op| !graph.is_exact_distance(*op)).collect()
+            }),
+            Role::Meshed(Meshed::Tpms(_) | Meshed::Lattice(_))
+            | Role::Shape(_)
+            | Role::Placed(_)
+            | Role::Other(_) => Vec::new(),
+        };
+        if let Some(&node) = taken.iter().find_map(|op| through.get(op)) {
+            return Err(EvalError::LatticePoint { node });
+        }
+        let found = if matches!(node, Node::Lattice(_)) {
+            Some(*id)
+        } else {
+            node.operands().iter().find_map(|op| through.get(op)).copied()
+        };
+        if let Some(lattice) = found {
+            if asked {
+                return Err(EvalError::LatticePoint { node: lattice });
+            }
+            through.insert(*id, lattice);
+        }
+    }
+    Ok(())
 }
 
 /// Whether any instance in `order` needs `Sheets` populated during evaluation.

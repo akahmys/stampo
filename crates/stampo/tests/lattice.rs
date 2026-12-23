@@ -24,7 +24,8 @@ use std::error::Error;
 use stampo::brodo::tree::Coord;
 use stampo::{EvalError, Settings, Source, Unit, evaluate, evaluate_with_sources};
 use stampo_param::{
-    Extrusion, Graph, GraphError, Lattice, LatticeCell, Law, Node, NodeId, Requirement, Transform,
+    Blend, BlendOperation, Extrusion, Graph, GraphError, Lattice, LatticeCell, Law, Node, NodeId,
+    Offset, Requirement, Shell, Transform, Union,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -199,6 +200,35 @@ fn a_placed_lattice_and_its_points_are_refused() -> Result<(), BoxError> {
     assert!(matches!(evaluate(&graph, moved, &settings), Err(EvalError::PlacedLattice { .. })));
     let hermite = Settings::new(H, Settings::DEFAULT_BAND)?.with_hermite(64)?;
     assert!(matches!(evaluate(&graph, root, &hermite), Err(EvalError::LatticePoint { .. })));
+    Ok(())
+}
+
+/// A shell, an offset and a blend of a lattice take its Hermite data, so they are refused,
+/// the lattice named; a union of it with a shell takes the shell's cube's alone, and is
+/// evaluated.
+#[test]
+fn a_solid_made_from_a_lattice_s_points_is_refused_and_one_beside_it_is_not() -> Result<(), BoxError>
+{
+    let (mut graph, [body, _, root]) = lattice(&cases()[0])?;
+    let settings = common::settings(H)?;
+    let beside = graph.add(Node::Union(Union::new(vec![root, body])))?;
+    for node in [
+        Node::Shell(Shell::new(root, 0.5)),
+        Node::Offset(Offset::new(beside, 0.5)),
+        Node::Blend(Blend::new(BlendOperation::Union, body, root, 0.5)),
+    ] {
+        let made = graph.add(node)?;
+        let refused = evaluate(&graph, made, &settings);
+        assert!(
+            matches!(refused, Err(EvalError::LatticePoint { node }) if node == root),
+            "{:?}: {:?}",
+            graph.get(made)?,
+            refused.err(),
+        );
+    }
+    let hollow = graph.add(Node::Shell(Shell::new(body, 0.5)))?;
+    let both = graph.add(Node::Union(Union::new(vec![root, hollow])))?;
+    assert!(evaluate(&graph, both, &settings)?.grid.topology().leaf_count() > 0);
     Ok(())
 }
 

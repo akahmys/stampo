@@ -149,7 +149,7 @@ type Box2 = ([f64; 2], [f64; 2], f64, f64);
 /// law's largest control value.
 fn thickening_box(graph: &Graph, t: &Thickening) -> Result<Box2, EvalError> {
     let (_, law) = thickening(graph, t)?;
-    let half = 0.5 * law.values().iter().copied().fold(0.0, f64::max);
+    let half = 0.5 * law.largest();
     let Node::Ruled(ruled) = graph.get(t.surface())? else {
         return Err(EvalError::WrongKind {
             node: t.surface(),

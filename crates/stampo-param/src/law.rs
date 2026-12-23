@@ -15,13 +15,32 @@ pub struct Law {
     knots: Vec<f64>,
     values: Vec<f64>,
     weights: Vec<f64>,
+    /// What its values keep within, found once: many nodes may share one law of 100 000
+    /// values, each asking it (ADR-0043).
+    range: Range,
+}
+
+/// What a law's values keep within.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Range {
+    /// Whether every control value is above zero.
+    positive: bool,
+    /// The largest control value in size.
+    largest: f64,
+    /// The bound on its slope.
+    slope: Option<f64>,
 }
 
 impl Law {
     /// A law of `degree` on `knots`, through the weighted `values`, not yet checked.
     #[must_use]
-    pub const fn new(degree: u32, knots: Vec<f64>, values: Vec<f64>, weights: Vec<f64>) -> Self {
-        Self { degree, knots, values, weights }
+    pub fn new(degree: u32, knots: Vec<f64>, values: Vec<f64>, weights: Vec<f64>) -> Self {
+        let range = Range {
+            positive: values.iter().all(|v| *v > 0.0),
+            largest: values.iter().map(|v| v.abs()).fold(0.0, f64::max),
+            slope: slope(degree, &knots, &values, &weights),
+        };
+        Self { degree, knots, values, weights, range }
     }
 
     /// The law running linearly from `start` at 0 to `end` at 1.
@@ -55,7 +74,7 @@ impl Law {
         let values: Vec<[f64; 1]> = points.iter().map(|&[_, y]| [y]).collect();
         let Spline { degree, knots, controls, weights } = spline(&abscissae, &values)?;
         let values = controls.into_iter().map(|[v]| v).collect();
-        Ok(Self { degree, knots, values, weights })
+        Ok(Self::new(degree, knots, values, weights))
     }
 
     /// The law equal to `value` from 0 to 1.
@@ -88,32 +107,49 @@ impl Law {
         &self.weights
     }
 
+    /// Whether every control value is above zero, so that the law, its weights positive, is.
+    #[must_use]
+    pub const fn is_positive(&self) -> bool {
+        self.range.positive
+    }
+
+    /// The largest control value in size, which the law, its weights positive, keeps within.
+    #[must_use]
+    pub const fn largest(&self) -> f64 {
+        self.range.largest
+    }
+
     /// A bound on the law's slope over its domain: the largest of its derivative's control
     /// values in size, p (vᵢ₊₁ − vᵢ) / (tᵢ₊ₚ₊₁ − tᵢ₊₁), within whose range the derivative of
     /// a spline whose weights are all one lies (ADR-0059); none for a law with a weight
     /// other than one, or a knot repeated so often that a denominator is zero, whose value
     /// may jump, or a bound past the largest float.
     #[must_use]
-    pub fn slope_bound(&self) -> Option<f64> {
-        if self.weights.iter().any(|w| w.to_bits() != 1.0_f64.to_bits()) {
-            return None;
-        }
-        let (p, order) = (f64::from(self.degree), usize::try_from(self.degree).ok()?);
-        let mut most = 0.0_f64;
-        for (i, pair) in self.values.windows(2).enumerate() {
-            let (lo, hi) = (self.knots.get(i + 1)?, self.knots.get(i + 1 + order)?);
-            let span = hi - lo;
-            if span <= 0.0 {
-                return None;
-            }
-            let &[v0, v1] = pair else { return None };
-            most = most.max((p * (v1 - v0) / span).abs());
-        }
-        most.is_finite().then_some(most)
+    pub const fn slope_bound(&self) -> Option<f64> {
+        self.range.slope
     }
 
     pub(crate) fn check(&self, node: NodeId) -> Result<(), GraphError> {
         check_spline(node, self.degree, &self.knots, self.values.len(), &self.weights)?;
         finite_all(node, "values", &self.values)
     }
+}
+
+/// [`Law::slope_bound`] of a law's parts.
+fn slope(degree: u32, knots: &[f64], values: &[f64], weights: &[f64]) -> Option<f64> {
+    if weights.iter().any(|w| w.to_bits() != 1.0_f64.to_bits()) {
+        return None;
+    }
+    let (p, order) = (f64::from(degree), usize::try_from(degree).ok()?);
+    let mut most = 0.0_f64;
+    for (i, pair) in values.windows(2).enumerate() {
+        let (lo, hi) = (knots.get(i + 1)?, knots.get((i + 1).checked_add(order)?)?);
+        let span = hi - lo;
+        if span <= 0.0 {
+            return None;
+        }
+        let &[v0, v1] = pair else { return None };
+        most = most.max((p * (v1 - v0) / span).abs());
+    }
+    most.is_finite().then_some(most)
 }

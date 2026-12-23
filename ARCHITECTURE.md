@@ -261,7 +261,8 @@ struts of simple cubic or body-centred cells (`LatticeCell`) of a size, finite a
 their corners on its multiples, each strut a capsule whose radius is a law (§4.1's `Law`,
 positive, its weights all one) read at the point's z, cut by a solid it takes: its field
 the larger of the solid's and the struts' least (§5.1, ADR-0059). It is SDF-only; it makes
-no Hermite data, face names or sensitivities (`EvalError::LatticePoint`).
+no Hermite data, face names or sensitivities, nor a solid made from its Hermite data, a
+shell among them, each refused before a grid is made (`EvalError::LatticePoint`).
 
 Evaluation walks with a stack the instances the root reaches, each a node placed at
 G · Rz(α): an angle α about z, and a general part G, a similarity, none where no transform

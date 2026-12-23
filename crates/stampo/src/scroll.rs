@@ -206,8 +206,7 @@ impl<'g> Scrolled<'g> {
             Shape::Curve(curve, _) => curve.points(),
         };
         let far = points.iter().map(|[a, b]| a.hypot(*b)).fold(0.0, f64::max);
-        let largest = |law: &Law| law.values().iter().map(|v| v.abs()).fold(0.0, f64::max);
-        let r = largest(self.scale) * far;
-        (largest(self.centre_rho) + r, [self.centre_z - r, self.centre_z + r])
+        let r = self.scale.largest() * far;
+        (self.centre_rho.largest() + r, [self.centre_z - r, self.centre_z + r])
     }
 }

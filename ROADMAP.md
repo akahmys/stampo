@@ -9,16 +9,16 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the retrospective before M6's close (2026-12-22): three checks and a spike's
-  checklist's line decided (ADR-0039, ADR-0040, ADR-0042); a test of what a shell, an
-  offset, an opening and a closing count against the budget; a region's classing, a
-  source's filling and a meshed node's count gathered in one place each.
+- **Done**: M6's input boundary reviewed (2026-12-23; TESTING.md T10, ADR-0043): lattices
+  probed by `xtask boundary`'s `g1` to `g6`, no limit added; a law's value found without
+  walking its knots, a law's range found once, and a lattice whose points are asked refused
+  before its grid is made.
 - **Next**, in the owner's order (2026-11-30; item 2's place, 2026-12-04), each unit's
   plan approved first (PLANNING.md §7):
   1. M6, lattices (Q15, §2): spike Q15 run (`spikes/q15-lattice`, 2026-12-20) and
      ADR-0059 accepted (the owner, 2026-12-20); the lattice node made (2026-12-20);
-     its acceptance and its retrospective held (2026-12-22); next, the input boundary's
-     review, then the fuzz round and version 0.11.0.
+     its acceptance and its retrospective held (2026-12-22); its input boundary reviewed
+     (2026-12-23); next, the fuzz round and version 0.11.0.
   2. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
      R2 and R8a done); then the code read crate by crate, by a subagent given the code
@@ -124,7 +124,9 @@ History is in git.
     hollowed sphere's Hermite data 32.6 s of its 42.0 s, its thickness field 25.8 s
     (2026-12-05).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+  - M6's input boundary: M3's halving found to walk the knots still, unseen by M3's, M4a's
+    and M9's reviews, no probe case holding a long law (2026-12-23).
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 
@@ -395,7 +397,7 @@ those take. The slope and the view are left to the process measurements (§1, th
 - [x] A beam lattice node: its unit cells and a law of strut radius, SDF only
       (`Node::Lattice`, ADR-0059)
 - [x] Retrospective and refactoring (PLANNING.md §7)
-- [ ] The input boundary reviewed (TESTING.md T10, ADR-0024)
+- [x] The input boundary reviewed (TESTING.md T10, ADR-0024)
 - [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
 - [x] **Accepted when** a part filled with a graded lattice is written as SDF and STL, its
       STEP refused (ADR-0059)

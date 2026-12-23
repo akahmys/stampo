@@ -1,7 +1,7 @@
 //! The input boundary's probe cases (TESTING.md T10, ADR-0024): graphs a reader could
 //! return whose work grows with a size, M4's review's, the curves and laws through points
 //! of M4a's, the faces' names of M4b's, M9's chamfers, sweeps and lofts, M8's
-//! sensitivities, and M5's measurements.
+//! sensitivities, M5's measurements, and M6's lattices.
 
 use std::f64::consts::PI;
 
@@ -12,13 +12,13 @@ use stampo::{
 };
 use stampo_param::primitives::cuboid;
 use stampo_param::{
-    Blend, BlendOperation, Chamfer, Curve, Curve3d, Cylinder, Formula, Graph, Law, LinearPattern,
-    Loft, Node, NodeId, Parameter, Profile, ReadLimits, Representation, Section, Shell, Sweep,
-    Transform, Union, Value, canonical,
+    Blend, BlendOperation, Chamfer, Curve, Curve3d, Cylinder, Formula, Graph, Lattice, LatticeCell,
+    Law, LinearPattern, Loft, Node, NodeId, Parameter, Profile, ReadLimits, Representation,
+    Section, Shell, Sweep, Transform, Union, Value, canonical,
 };
 
 /// The cases, each with what it builds from `size`.
-pub const CASES: [(&str, &str); 29] = [
+pub const CASES: [(&str, &str); 35] = [
     ("b1", "two cubes of 10 blended by radius SIZE"),
     ("b2", "a chain of SIZE blends, each joining a cube moved along x"),
     ("b3", "SIZE blends, each of the one before with itself"),
@@ -48,6 +48,12 @@ pub const CASES: [(&str, &str); 29] = [
     ("m5", "m4's row seen from (1, 0, 0.001), along it, each ray grazing the cubes' tops"),
     ("m6", "a cube of SIZE at h = 1: its mass properties, surface area and estimate"),
     ("m7", "a row of SIZE cubes of 2, 3 apart: its B-rep's mass properties by arris"),
+    ("g1", "a cube of 10 filled with a lattice of SIZE body-centred cells to 1000"),
+    ("g2", "a chain of SIZE lattices of cells of 4, each filling the one before, a cube of 10"),
+    ("g3", "SIZE lattices whose radius is one law of 99 990 control values, added to a graph"),
+    ("g4", "a cube of SIZE filled with a lattice of cells of 10"),
+    ("g5", "g3's lattices, of cells of 1000 cutting a cube of 2, evaluated"),
+    ("g6", "g1's lattice hollowed to a wall of 1"),
 ];
 
 /// Runs `CASE SIZE [h]`: the line to print, or what was wrong with the arguments.
@@ -70,6 +76,7 @@ pub fn run(args: &[String]) -> Result<String, String> {
         "r1" => return representation(size).map_err(|e| e.to_string()),
         "n1" => return face_names(size).map_err(|e| e.to_string()),
         "n2" | "n3" => return row_named(case == "n2", size).map_err(|e| e.to_string()),
+        "g3" | "g5" => return long_law(case == "g5", size).map_err(|e| e.to_string()),
         "d1" | "d2" | "d3" | "d4" => return derivative(case, size).map_err(|e| e.to_string()),
         "m1" | "m2" | "m3" | "m4" | "m5" | "m6" | "m7" => {
             return measured(case, size).map_err(|e| e.to_string());
@@ -143,6 +150,7 @@ pub fn shape(
             return Ok((g.add(Node::Shell(Shell::new(row, 0.5)))?, 0.25));
         }
         "c1" | "c2" => chamfered(g, case, size)?,
+        "g1" | "g2" | "g4" | "g6" => filled(g, case, size)?,
         "w1" | "w2" | "l1" | "l2" => return Ok((swept(g, case, size)?, 0.25)),
         _ => return Err(format!("no case {case}; one of {}", names()).into()),
     };
@@ -165,6 +173,58 @@ fn chamfered(g: &mut Graph, case: &str, size: u32) -> Result<NodeId, Box<dyn std
         x = g.add(chamfer(x, next, 0.5))?;
     }
     Ok(x)
+}
+
+/// A lattice's case: body-centred, its struts' radius 0.1 to 0.2 over z from 0 to 1.
+fn filled(g: &mut Graph, case: &str, size: u32) -> Result<NodeId, Box<dyn std::error::Error>> {
+    let radius = g.add(Node::Law(Law::linear(0.1, 0.2)))?;
+    let wide = f64::from(size);
+    let (edge, cell, times) = match case {
+        "g1" | "g6" => (10.0, 1000.0 / wide, 1),
+        "g2" => (10.0, 4.0, size),
+        _ => (wide, 10.0, 1),
+    };
+    let mut x = cuboid(g, [edge, edge, edge])?;
+    for _ in 0..times {
+        x = g.add(Node::Lattice(Lattice::new(LatticeCell::BodyCentred, x, radius, cell)))?;
+    }
+    if case == "g6" {
+        x = g.add(Node::Shell(Shell::new(x, 1.0)))?;
+    }
+    Ok(x)
+}
+
+/// `size` lattices of one cube, no two of one cell's edge, their radius one law of 99 990
+/// control values, joined: evaluated at h = 1 if `made`, else the graph a reader makes of
+/// its bytes, each node checked as it is added.
+fn long_law(made: bool, size: u32) -> Result<String, Box<dyn std::error::Error>> {
+    let mut g = Graph::new(Unit::Millimetre);
+    let n = 99_990_u32;
+    let last = f64::from(n - 1);
+    let mut knots = vec![0.0];
+    knots.extend((0..n).map(|k| f64::from(k) / last));
+    knots.push(1.0);
+    let count = usize::try_from(n)?;
+    let radius = g.add(Node::Law(Law::new(1, knots, vec![0.1; count], vec![1.0; count])))?;
+    let (edge, cell) = if made { (2.0, 1000.0) } else { (10.0, 4.0) };
+    let body = cuboid(&mut g, [edge, edge, edge])?;
+    let mut all = Vec::new();
+    for k in 0..size {
+        let cell = cell + f64::from(k) * 1e-6;
+        let one = Lattice::new(LatticeCell::BodyCentred, body, radius, cell);
+        all.push(g.add(Node::Lattice(one))?);
+    }
+    let root = g.add(Node::Union(Union::new(all)))?;
+    if made {
+        let settings = Settings::new(1.0, Settings::DEFAULT_BAND)?;
+        return Ok(match evaluate(&g, root, &settings) {
+            Ok(sdf) => format!("RESULT ok {} leaves", sdf.grid.topology().leaf_count()),
+            Err(error) => refused(&error),
+        });
+    }
+    let bytes = canonical(&g, root)?.len();
+    let within = bytes <= ReadLimits::DEFAULT.bytes;
+    Ok(format!("RESULT ok {} nodes, {bytes} bytes, within the reader's {within}", g.len()))
 }
 
 /// A regular `n`-gon of radius `r` about the origin, anticlockwise.
