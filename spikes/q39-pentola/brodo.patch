@@ -1,0 +1,318 @@
+diff -ruN -x target -x .git -x out brodo-base/crates/colino/src/bvh.rs brodo/crates/colino/src/bvh.rs
+--- brodo-base/crates/colino/src/bvh.rs	2026-12-16 21:34:54
++++ brodo/crates/colino/src/bvh.rs	2026-12-23 18:16:29
+@@ -173,17 +173,33 @@
+         self.nearest_where(p, |_| true)
+     }
+ 
++    /// As `nearest`, of the triangles nearer than `cap`: nothing where none is.
++    pub fn nearest_within(&self, p: Point, cap: f64) -> Option<(f64, u32)> {
++        // A triangle no mesh holds, at the cap, so that only a nearer one takes its place.
++        self.nearest_from(p, |_| true, Some((cap * cap, 0))).filter(|(d, _)| *d < cap)
++    }
++
+     /// As `nearest`, of the triangles `keep` accepts.
+     pub(crate) fn nearest_where(
+         &self,
+         p: Point,
+         keep: impl Fn([Point; 3]) -> bool,
+     ) -> Option<(f64, u32)> {
++        self.nearest_from(p, keep, None)
++    }
++
++    /// As `nearest_where`, from a best squared distance already held.
++    fn nearest_from(
++        &self,
++        p: Point,
++        keep: impl Fn([Point; 3]) -> bool,
++        held: Option<(f64, u32)>,
++    ) -> Option<(f64, u32)> {
+         // A node is passed only when its box lies farther than the best distance so far by
+         // more than a distance found may lie below the true one, so that no triangle a scan
+         // of every triangle would choose is left out.
+         let margin = DISTANCE_ROUNDING * self.reach(&[p]);
+-        let mut best: Option<(f64, u32)> = None;
++        let mut best = held;
+         let mut stack = Stack::root();
+         while let Some(id) = stack.pop() {
+             let Some(node) = self.nodes.get(id) else { continue };
+diff -ruN -x target -x .git -x out brodo-base/crates/pentola/src/contour.rs brodo/crates/pentola/src/contour.rs
+--- brodo-base/crates/pentola/src/contour.rs	2026-12-16 21:34:54
++++ brodo/crates/pentola/src/contour.rs	2026-12-23 17:52:40
+@@ -17,7 +17,7 @@
+ use brodo::tree::Coord;
+ use colino::mesh::Mesh;
+ 
+-pub use crate::dual::dual_contour;
++pub use crate::dual::{Options, dual_contour, dual_contour_with};
+ use crate::error::SdfError;
+ use crate::sdf::{Sdf, world};
+ 
+diff -ruN -x target -x .git -x out brodo-base/crates/pentola/src/dual.rs brodo/crates/pentola/src/dual.rs
+--- brodo-base/crates/pentola/src/dual.rs	2026-12-16 21:34:54
++++ brodo/crates/pentola/src/dual.rs	2026-12-23 17:52:40
+@@ -22,7 +22,7 @@
+ use colino::mesh::Mesh;
+ 
+ use crate::error::SdfError;
+-use crate::repair::repaired;
++use crate::repair::{repaired, split};
+ use crate::sdf::{voxel_size, world};
+ 
+ /// The eigenvalue threshold relative to the largest eigenvalue, 0.1², a singular value of
+@@ -56,20 +56,66 @@
+ /// cell's mass point, the mean of its crossings, a bounded number of times. Where a vertex
+ /// lies in or near its cell, how far the repair moves it, and that no two triangles are
+ /// left crossing are not promised. A cell the surface passes through twice has one vertex,
+-/// so the mesh, closed, need not be a manifold there. The crossings' groups are not
+-/// carried.
++/// so the mesh, closed, need not be a manifold there. Each crossing's group is its two
++/// triangles', and the set's group names the mesh's.
+ ///
+ /// Refused as `Meta` when [`GridMeta::check`] refuses the metadata, as `Transform` when
+ /// the transform is not one positive, finite voxel size along each axis and a finite
+ /// translation, and as `MeshTooLarge` when the vertices outgrow `u32` indices. The
+ /// metadata's `extra` is not read.
+ pub fn dual_contour(set: &Hermite, meta: &GridMeta) -> Result<Mesh, SdfError> {
++    dual_contour_with(set, meta, &Options::new())
++}
++
++/// How Dual Contouring meshes: repaired by default.
++#[derive(Debug, Clone, PartialEq, Eq)]
++#[non_exhaustive]
++pub struct Options {
++    repair: bool,
++}
++
++impl Default for Options {
++    fn default() -> Self {
++        Options { repair: true }
++    }
++}
++
++impl Options {
++    /// Each quad split on its better diagonal and the mesh repaired.
++    pub fn new() -> Options {
++        Options::default()
++    }
++
++    /// Each vertex where its cell's planes put it, and each quad split on its diagonal from
++    /// its first corner: a mesh to measure from, not promised free of crossing triangles.
++    #[must_use]
++    pub fn without_repair(self) -> Options {
++        Options { repair: false }
++    }
++}
++
++/// As [`dual_contour`], meshed as `options` asks. The crossed edge `k`, in the set's order,
++/// gives triangles 2k and 2k + 1, repaired or not.
++pub fn dual_contour_with(
++    set: &Hermite,
++    meta: &GridMeta,
++    options: &Options,
++) -> Result<Mesh, SdfError> {
+     meta.check()?;
+     voxel_size(meta)?;
+-    let Cells { vertices, mass, quads } = cells(set)?;
+-    let mesh = repaired(vertices, &mass, &quads);
++    let Cells { vertices, mass, quads, groups } = cells(set)?;
++    let mesh = if options.repair {
++        repaired(vertices, &mass, &quads)
++    } else {
++        Mesh::new(vertices, split(&quads))
++    };
+     let vertices = mesh.vertices.into_iter().map(|p| world(&meta.transform, p)).collect();
+-    Ok(Mesh::new(vertices, mesh.triangles).with_unit(Some(meta.unit.clone())))
++    let made = Mesh::new(vertices, mesh.triangles).with_unit(Some(meta.unit.clone()));
++    if groups.iter().all(|g| *g == 0) {
++        return Ok(made);
++    }
++    let groups = groups.into_iter().flat_map(|g| [g, g]).collect();
++    Ok(made.with_groups(groups, set.group_names().to_vec()))
+ }
+ 
+ /// The dual cells of Hermite data in lattice indices: each cell's vertex and its
+@@ -78,11 +124,12 @@
+     vertices: Vec<[f64; 3]>,
+     mass: Vec<[f64; 3]>,
+     quads: Vec<[u32; 4]>,
++    groups: Vec<u32>,
+ }
+ 
+ /// The dual cells of `set`.
+ fn cells(set: &Hermite) -> Result<Cells, SdfError> {
+-    let (samples, raw) = crossings(set)?;
++    let (samples, raw, groups) = crossings(set)?;
+     let mut indices: BTreeMap<Coord, u32> = BTreeMap::new();
+     let mut vertices = Vec::with_capacity(samples.len());
+     let mut mass = Vec::with_capacity(samples.len());
+@@ -99,15 +146,16 @@
+         // Every cell of a quad was given the quad's crossing, so has a vertex.
+         quads.push(quad.map(|cell| indices.get(&cell).copied().unwrap_or(0)));
+     }
+-    Ok(Cells { vertices, mass, quads })
++    Ok(Cells { vertices, mass, quads, groups })
+ }
+ 
+ /// Each crossing given to its four cells, relative to each cell's lowest corner, and each
+-/// crossed edge's quad.
+-fn crossings(set: &Hermite) -> Result<(Samples, Vec<Quad>), SdfError> {
++/// crossed edge's quad and group.
++fn crossings(set: &Hermite) -> Result<(Samples, Vec<Quad>, Vec<u32>), SdfError> {
+     let t = set.topology();
+     let mut samples = Samples::new();
+     let mut quads = Vec::new();
++    let mut groups = Vec::new();
+     for n in t.leaf_numbers() {
+         let signs = set.signs().leaf(t, n)?;
+         for (axis, a) in Axis::ALL.into_iter().enumerate() {
+@@ -122,10 +170,11 @@
+                     samples.entry(cell).or_default().push((place, c.normal.map(f64::from)));
+                 }
+                 quads.push(quad);
++                groups.push(c.group);
+             }
+         }
+     }
+-    Ok((samples, quads))
++    Ok((samples, quads, groups))
+ }
+ 
+ /// The four cells around the edge from point `v` along `axis`, by their lowest corners,
+diff -ruN -x target -x .git -x out brodo-base/crates/pentola/src/offset.rs brodo/crates/pentola/src/offset.rs
+--- brodo-base/crates/pentola/src/offset.rs	2026-12-16 21:34:54
++++ brodo/crates/pentola/src/offset.rs	2026-12-23 18:16:29
+@@ -174,6 +174,20 @@
+         return Err(SdfError::BadOption("a shell's thickness is finite and positive"));
+     }
+     let near = Near::of(&sdf, hermite)?;
++    shell_from(sdf, &near, thickness, options)
++}
++
++/// `sdf` hollowed as [`shell`] does, from the surface `near` searches, taken on the
++/// caller's word to be `sdf`'s.
++pub fn shell_from(
++    sdf: Sdf,
++    near: &Near,
++    thickness: f64,
++    options: &Options,
++) -> Result<Sdf, SdfError> {
++    if !(thickness.is_finite() && thickness > 0.0) {
++        return Err(SdfError::BadOption("a shell's thickness is finite and positive"));
++    }
+     let (grid, meta) = sdf.into_parts();
+     let h = voxel_size(&meta)?;
+     let band = f64::from(grid.field().background());
+@@ -188,11 +202,12 @@
+     out.edit(|e| cavity.iter().try_for_each(|o| e.remove_tile(*o).map(|_| ())))?;
+     let original = &grid;
+     let transform = &meta.transform;
++    let cap = thickness + band;
+     out.par_update_leaves(|t, n, values| -> Result<(), SdfError> {
+         let mut at = ValueAccessor::new(original.topology(), original.field())?;
+         for (v, value) in t.leaf_voxels(n)?.zip(values.iter_mut()) {
+             let p = world(transform, v.map(|x| f64::from(x) + 0.5));
+-            *value = banded(wall(&near, at.get(v), p, thickness), band);
++            *value = banded(wall(near, at.get(v), p, thickness, cap), band);
+         }
+         Ok(())
+     })?;
+@@ -202,17 +217,31 @@
+ 
+ /// The wall's value at `p`, `phi` the operand's value there: `phi` within the solid layer
+ /// inside the surface, max(d, −d − t) elsewhere.
+-fn wall(near: &Near, phi: f32, p: [f64; 3], thickness: f64) -> f64 {
++fn wall(near: &Near, phi: f32, p: [f64; 3], thickness: f64, cap: f64) -> f64 {
+     let solid = f64::from(phi);
+     if solid < 0.0 && solid >= -SOLID_LAYER * thickness {
+         return solid;
+     }
+-    let d = near.signed(phi, p);
++    let d = near.signed(phi, p, cap);
+     d.max(-d - thickness)
+ }
+ 
++/// `sdf` offset by `distance` as [`offset`] does, from the surface `near` searches, taken
++/// on the caller's word to be `sdf`'s.
++pub fn offset_from(
++    sdf: Sdf,
++    near: &Near,
++    distance: f64,
++    options: &Options,
++) -> Result<Sdf, SdfError> {
++    if !distance.is_finite() {
++        return Err(SdfError::BadOption("an offset's distance is finite"));
++    }
++    shifted(sdf, near, distance, options.max_regions)
++}
++
+ /// A mesh of an operand's surface, searched for the point nearest a voxel.
+-pub(crate) struct Near {
++pub struct Near {
+     bvh: Bvh,
+ }
+ 
+@@ -226,22 +255,28 @@
+         Near::new(&mesh)
+     }
+ 
+-    /// The search over `mesh`, which pentola made: each index names a vertex.
+-    pub(crate) fn new(mesh: &Mesh) -> Result<Near, SdfError> {
++    /// The search over `mesh`.
++    pub fn new(mesh: &Mesh) -> Result<Near, SdfError> {
+         Ok(Near { bvh: Bvh::new(mesh).map_err(|_| SdfError::MeshTooLarge)? })
+     }
+ 
+     /// The distance from `p` to the mesh and the mesh's point nearest it; nothing for a mesh
+     /// with no triangle.
+-    pub(crate) fn nearest(&self, p: [f64; 3]) -> Option<(f64, [f64; 3])> {
++    pub fn nearest(&self, p: [f64; 3]) -> Option<(f64, [f64; 3])> {
+         let (d, i) = self.bvh.nearest(p)?;
+         Some((d, on_triangle(p, self.bvh.corners(i)?)))
+     }
+ 
++    /// As [`Near::nearest`], where the mesh lies nearer than `cap`: nothing elsewhere.
++    pub fn nearest_within(&self, p: [f64; 3], cap: f64) -> Option<(f64, [f64; 3])> {
++        let (d, i) = self.bvh.nearest_within(p, cap)?;
++        Some((d, on_triangle(p, self.bvh.corners(i)?)))
++    }
++
+     /// The distance from `p` to the mesh, signed as `phi`, the operand's value there:
+-    /// negative inside. With no mesh, as far as can be.
+-    fn signed(&self, phi: f32, p: [f64; 3]) -> f64 {
+-        let d = self.nearest(p).map_or(f64::INFINITY, |(d, _)| d);
++    /// negative inside. With no mesh nearer than `cap`, as far as can be.
++    fn signed(&self, phi: f32, p: [f64; 3], cap: f64) -> f64 {
++        let d = self.bvh.nearest_within(p, cap).map_or(f64::INFINITY, |(d, _)| d);
+         if phi < 0.0 { -d } else { d }
+     }
+ }
+@@ -268,11 +303,12 @@
+     out.edit(|e| apply(e, &edits))?;
+     let original = &grid;
+     let transform = &meta.transform;
++    let cap = distance.abs() + band;
+     out.par_update_leaves(|t, n, values| -> Result<(), SdfError> {
+         let mut at = ValueAccessor::new(original.topology(), original.field())?;
+         for (v, value) in t.leaf_voxels(n)?.zip(values.iter_mut()) {
+             let p = world(transform, v.map(|x| f64::from(x) + 0.5));
+-            *value = banded(near.signed(at.get(v), p) - distance, band);
++            *value = banded(near.signed(at.get(v), p, cap) - distance, band);
+         }
+         Ok(())
+     })?;
+diff -ruN -x target -x .git -x out brodo-base/crates/pentola/src/repair.rs brodo/crates/pentola/src/repair.rs
+--- brodo-base/crates/pentola/src/repair.rs	2026-12-16 21:34:54
++++ brodo/crates/pentola/src/repair.rs	2026-12-23 17:52:40
+@@ -59,6 +59,11 @@
+     }
+ }
+ 
++/// Splits each quad along its diagonal from its first corner.
++pub(crate) fn split(quads: &[[u32; 4]]) -> Vec<[u32; 3]> {
++    quads.iter().flat_map(|&[a, b, c, d]| [[a, b, c], [a, c, d]]).collect()
++}
++
+ /// Splits each quad along the diagonal whose two triangles have better normal alignment.
+ fn quads_to_tris(verts: &[[f64; 3]], quads: &[[u32; 4]]) -> Vec<[u32; 3]> {
+     let mut tris = Vec::with_capacity(quads.len().saturating_mul(2));

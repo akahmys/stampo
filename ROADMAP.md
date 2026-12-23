@@ -14,7 +14,10 @@ History is in git.
   no finding, the first with the lattice's seed.
 - **Next**, in the owner's order (2026-11-30), each unit's plan approved first
   (PLANNING.md §7):
-  1. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
+  1. Q39's decision, on its spike (`spikes/q39-pentola`, 2026-12-23): its ADR, and what
+     brodo is asked for; then stampo moved to brodo 3.0.0, `evaluate_with_sources` and
+     `Sourced` dropped with it, before the review goes on (the owner, 2026-12-23).
+  2. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
      R2 and R8a done); then the code read crate by crate, by a subagent given the code
      alone as well as by the session, each finding a test failing before its fix; then the
@@ -118,10 +121,16 @@ History is in git.
     (`curve::blended`, `outward_off_axis`, `curve::minimum`, by `sample`, dev profile): the
     hollowed sphere's Hermite data 32.6 s of its 42.0 s, its thickness field 25.8 s
     (2026-12-05).
+  - `stampo-brep`'s reader sets a STEP file's length against `ReadLimits::bytes`, then
+    copies the file whole (`read.rs`'s `metadata`, then `fs::copy`): one that grows between
+    the two is read past the limit, seen when two runs of `tests/read.rs` wrote one file at
+    once (2026-12-23).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - M6's input boundary: M3's halving found to walk the knots still, unseen by M3's, M4a's
     and M9's reviews, no probe case holding a long law (2026-12-23).
   - Version 0.11.0, M6 closed (2026-12-23).
+  - Q39's spike run three times: its voids timed on a solid holding none, then two suites
+    at once writing one scratch file (2026-12-23).
 - **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
@@ -409,7 +418,7 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q44 | Against arris's B-rep, do M1's parts' slope and visibility hold ADR-0056's and ADR-0057's figures at h 1, within a test's CPU? | the casing, by the rule as amended by the owner (2026-12-19): levy1° on the lattice within 2.4e-2, off it within 7.026e-3; none hidden read seen; the impeller reported, not judged | `spikes/q44-m1-slope-visibility` (run 2026-12-19), ADR-0056 and ADR-0057 rewritten |
 | Q45 | Which normal does a Hermite crossing take where a ridge between two faces lies on a lattice plane, M1's casing's at z = 4 reading their bisector, and how is a ridge's strip told to the user? | not set; the product unchanged by Q44 (the owner, 2026-12-19) | a spike |
 | Q46 | How is a wall thickness field's time bounded on thick solids, a cube of 150 at h 1 taking 24.59 s and one of 200 past 60 s, each inside voxel set against every medial ball binned in its leaf, which the region budget does not count? | not set: M5's review (ADR-0043, 2026-12-20) | a spike |
-| Q39 | Does stampo's `grid/` hand its level-set operations to brodo 2.0's `pentola`, which took them from it and changed them: Booleans splitting an upper node's tiles, Hermite data optional, a BVH's nearest search, a lattice's origin, a blend past the band refused rather than widened? What stays: the dual numbers (`Dual`, `Sens`), the sources grid, the joins the grid shares with the pointwise field (`grid/csg.rs`'s `round`, `bevel`, `blended`, bit for bit)? Which bits change? | the sources grid dropped (`evaluate_with_sources`, `Sourced`, ADR-0026), the faces named by the pointwise field alone (the owner, 2026-12-11); the duals kept in stampo | a spike once 2.0.0 is on crates.io (the owner, 2026-12-11) |
+| Q39 | Does stampo's `grid/` hand its level-set operations to brodo 2.0's `pentola`, which took them from it and changed them: Booleans splitting an upper node's tiles, Hermite data optional, a BVH's nearest search, a lattice's origin, a blend past the band refused rather than widened? What stays: the dual numbers (`Dual`, `Sens`), the sources grid, the joins the grid shares with the pointwise field (`grid/csg.rs`'s `round`, `bevel`, `blended`, bit for bit)? Which bits change? | the sources grid dropped (`evaluate_with_sources`, `Sourced`, ADR-0026), the faces named by the pointwise field alone (the owner, 2026-12-11); the duals kept in stampo. Measured against 3.0.0: Booleans, blends, chamfers and voids keep every bit; offsets and shells keep stampo's errors only from a mesh not repaired, which 3.0.0 does not offer, in about half the time and a fifth more memory; Dual Contouring needs the crossings' groups; mass by the mesh loses walls under two voxels | `spikes/q39-pentola` (run 2026-12-23), its ADR to be decided by the owner |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampo refine, and how are the band, the budget, Hermite data and sources held across levels? | stampo chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 

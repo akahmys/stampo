@@ -1,0 +1,26 @@
+[package]
+name = "q39-pentola"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
+# Q39: stampo's grid operations against pentola 3.0.0's, one switched for the other inside
+# stampo (REPORT.md). Built only in a copy of the workspace patched by `stampo.patch`,
+# beside a copy of brodo v3.0.0 patched by `brodo.patch` (`run.sh`), whose crates it names
+# through `stampo::q39`.
+[workspace]
+
+[dependencies]
+stampo = { path = "../../crates/stampo" }
+stampo-param = { path = "../../crates/stampo-param" }
+
+# The workspace's own profiles (docs/templates/spike.md item 4).
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev.package.stampo]
+opt-level = 1
+
+[profile.dev.package.stampo-param]
+opt-level = 1

@@ -1,0 +1,1312 @@
+## run.sh 0a46f6c 2026-12-23
+brodo v3.0.0 is 6816626
+## stampo.patch: files, lines added, lines removed
+19
+253
+20
+## brodo.patch: files, lines added, lines removed
+5
+119
+24
+## The patched colino's and pentola's unit tests
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.91s
+test result: ok. 51 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.18s
+## stampo's suite, its own operations on brodo 3.0.0 (Q39=0)
+587 passed, 0 failed, 31 ignored
+of the failures, for no sources kept: 0
+## stampo's suite, Booleans and voids by pentola (Q39=3)
+586 passed, 1 failed, 31 ignored
+test reading_is_refused_before_or_without_opencascade ... FAILED
+of the failures, for no sources kept: 0
+## stampo's suite, offsets, shells and every nearest point by pentola, the mesh unrepaired (Q39=44)
+578 passed, 9 failed, 31 ignored
+test a_blend_s_source_is_the_operand_its_hard_boolean_takes ... FAILED
+test a_chamfer_s_source_is_the_operand_its_hard_boolean_takes ... FAILED
+test a_circular_pattern_s_source_is_its_nearest_copy ... FAILED
+test a_moved_shape_s_source_is_its_operand_s_moved ... FAILED
+test a_row_s_source_is_its_nearest_copy_moved ... FAILED
+test a_shell_s_inner_surface_is_its_own_source ... FAILED
+test a_shell_s_source_is_itself_inside_its_wall ... FAILED
+test a_tpms_s_source_is_itself_where_its_sheet_decides ... FAILED
+test grid::layers::tests::the_sources_hold_the_sdf_s_topology ... FAILED
+of the failures, for no sources kept: 9
+## stampo's suite, the same, the mesh repaired as pentola 3.0.0 makes it (Q39=28)
+571 passed, 16 failed, 31 ignored
+test a_blend_s_source_is_the_operand_its_hard_boolean_takes ... FAILED
+test a_chamfer_s_source_is_the_operand_its_hard_boolean_takes ... FAILED
+test a_circular_pattern_s_source_is_its_nearest_copy ... FAILED
+test a_cylinder_closed_is_itself_and_opened_is_rounded ... FAILED
+test a_cylinder_offset_is_its_distance_less_r ... FAILED
+test a_moved_shape_s_source_is_its_operand_s_moved ... FAILED
+test a_row_s_source_is_its_nearest_copy_moved ... FAILED
+test a_shell_of_a_cylinder_and_of_one_scaled ... FAILED
+test a_shell_of_a_union_is_as_thick_as_asked_at_its_seam ... FAILED
+test a_shell_s_inner_surface_is_its_own_source ... FAILED
+test a_shell_s_source_is_itself_inside_its_wall ... FAILED
+test a_thin_fin_on_a_thick_block_is_reported_on_the_fin_alone ... FAILED
+test a_tpms_s_source_is_itself_where_its_sheet_decides ... FAILED
+test facets_sum_to_the_surface_area ... FAILED
+test grid::layers::tests::the_sources_hold_the_sdf_s_topology ... FAILED
+test thickness_field_reads_a_thin_disc_on_a_thick_hub_as_the_disc ... FAILED
+of the failures, for no sources kept: 9
+## stampo's own code on brodo 1.4.0 against the same on 3.0.0, bit for bit
+b1 2 at 1: RESULT the same: 19 records
+b2 4 at 1: RESULT the same: 13 records
+s1 9 at 1: RESULT the same: 2233 records
+s3 6 at 0.25: RESULT the same: 41 records
+c1 2 at 1: RESULT the same: 19 records
+c2 4 at 1: RESULT the same: 13 records
+w1 20 at 0.25: RESULT the same: 412 records
+l1 8 at 0.25: RESULT the same: 57 records
+g4 20 at 1: RESULT the same: 65 records
+m1_radial_impeller at 1, Hermite data too: RESULT the same: 17915 records
+m1_volute at 1, Hermite data too: RESULT the same: 42807 records
+m3_bracket at 0.5, Hermite data too: RESULT the same: 44323 records
+m4_housing at 0.5, Hermite data too: RESULT the same: 41601 records
+## Booleans, blends, chamfers and voids
+bits union hard h 1: grid the same: 82 leaves, 0 tiles, 41984 values; Hermite data the same; 0 voids the same
+bits union hard h 0.5: grid the same: 392 leaves, 4 tiles, 200704 values; Hermite data the same; 0 voids the same
+bits union round 0.7 h 1: grid the same: 82 leaves, 0 tiles, 41984 values; Hermite data the same; 0 voids the same
+bits union round 0.7 h 0.5: grid the same: 392 leaves, 4 tiles, 200704 values; Hermite data the same; 0 voids the same
+bits union round 2.9 h 1: grid the same: 82 leaves, 0 tiles, 41984 values; Hermite data the same; 0 voids the same
+bits union round 2.9 h 0.5: grid the same: 339 leaves, 54 tiles, 173568 values; Hermite data the same; 0 voids the same
+bits union bevel [1.1, 1.1] h 1: grid the same: 82 leaves, 0 tiles, 41984 values; Hermite data the same; 0 voids the same
+bits union bevel [1.1, 1.1] h 0.5: grid the same: 344 leaves, 49 tiles, 176128 values; Hermite data the same; 0 voids the same
+bits union bevel [0.6, 2.3] h 1: grid the same: 82 leaves, 0 tiles, 41984 values; Hermite data the same; 0 voids the same
+bits union bevel [0.6, 2.3] h 0.5: grid the same: 347 leaves, 46 tiles, 177664 values; Hermite data the same; 0 voids the same
+bits union bevel [2.5, 0.001] h 1: grid the same: 82 leaves, 0 tiles, 41984 values; Hermite data the same; 0 voids the same
+bits union bevel [2.5, 0.001] h 0.5: grid the same: 349 leaves, 44 tiles, 178688 values; Hermite data the same; 0 voids the same
+bits difference hard h 1: grid the same: 64 leaves, 0 tiles, 32768 values; Hermite data the same; 0 voids the same
+bits difference hard h 0.5: grid the same: 284 leaves, 0 tiles, 145408 values; Hermite data the same; 0 voids the same
+bits difference round 0.7 h 1: grid the same: 64 leaves, 0 tiles, 32768 values; Hermite data the same; 0 voids the same
+bits difference round 0.7 h 0.5: grid the same: 284 leaves, 0 tiles, 145408 values; Hermite data the same; 0 voids the same
+bits difference round 2.9 h 1: grid the same: 64 leaves, 0 tiles, 32768 values; Hermite data the same; 0 voids the same
+bits difference round 2.9 h 0.5: grid the same: 253 leaves, 4 tiles, 129536 values; Hermite data the same; 0 voids the same
+bits difference bevel [1.1, 1.1] h 1: grid the same: 64 leaves, 0 tiles, 32768 values; Hermite data the same; 0 voids the same
+bits difference bevel [1.1, 1.1] h 0.5: grid the same: 263 leaves, 4 tiles, 134656 values; Hermite data the same; 0 voids the same
+bits difference bevel [0.6, 2.3] h 1: grid the same: 64 leaves, 0 tiles, 32768 values; Hermite data the same; 0 voids the same
+bits difference bevel [0.6, 2.3] h 0.5: grid the same: 264 leaves, 4 tiles, 135168 values; Hermite data the same; 0 voids the same
+bits difference bevel [2.5, 0.001] h 1: grid the same: 64 leaves, 0 tiles, 32768 values; Hermite data the same; 0 voids the same
+bits difference bevel [2.5, 0.001] h 0.5: grid the same: 266 leaves, 4 tiles, 136192 values; Hermite data the same; 0 voids the same
+bits intersection hard h 1: grid the same: 36 leaves, 0 tiles, 18432 values; Hermite data the same; 0 voids the same
+bits intersection hard h 0.5: grid the same: 158 leaves, 4 tiles, 80896 values; Hermite data the same; 0 voids the same
+bits intersection round 0.7 h 1: grid the same: 36 leaves, 0 tiles, 18432 values; Hermite data the same; 0 voids the same
+bits intersection round 0.7 h 0.5: grid the same: 158 leaves, 4 tiles, 80896 values; Hermite data the same; 0 voids the same
+bits intersection round 2.9 h 1: grid the same: 36 leaves, 0 tiles, 18432 values; Hermite data the same; 0 voids the same
+bits intersection round 2.9 h 0.5: grid the same: 136 leaves, 6 tiles, 69632 values; Hermite data the same; 0 voids the same
+bits intersection bevel [1.1, 1.1] h 1: grid the same: 36 leaves, 0 tiles, 18432 values; Hermite data the same; 0 voids the same
+bits intersection bevel [1.1, 1.1] h 0.5: grid the same: 143 leaves, 6 tiles, 73216 values; Hermite data the same; 0 voids the same
+bits intersection bevel [0.6, 2.3] h 1: grid the same: 36 leaves, 0 tiles, 18432 values; Hermite data the same; 0 voids the same
+bits intersection bevel [0.6, 2.3] h 0.5: grid the same: 144 leaves, 6 tiles, 73728 values; Hermite data the same; 0 voids the same
+bits intersection bevel [2.5, 0.001] h 1: grid the same: 36 leaves, 0 tiles, 18432 values; Hermite data the same; 0 voids the same
+bits intersection bevel [2.5, 0.001] h 0.5: grid the same: 150 leaves, 6 tiles, 76800 values; Hermite data the same; 0 voids the same
+bits union hard tilted h 1: grid the same: 102 leaves, 0 tiles, 52224 values; Hermite data the same; 0 voids the same
+bits union hard tilted h 0.5: grid the same: 415 leaves, 3 tiles, 212480 values; Hermite data the same; 0 voids the same
+bits union round 0.7 tilted h 1: grid the same: 102 leaves, 0 tiles, 52224 values; Hermite data the same; 0 voids the same
+bits union round 0.7 tilted h 0.5: grid the same: 415 leaves, 3 tiles, 212480 values; Hermite data the same; 0 voids the same
+bits union round 2.9 tilted h 1: grid the same: 102 leaves, 0 tiles, 52224 values; Hermite data the same; 0 voids the same
+bits union round 2.9 tilted h 0.5: grid the same: 352 leaves, 49 tiles, 180224 values; Hermite data the same; 0 voids the same
+bits union bevel [1.1, 1.1] tilted h 1: grid the same: 102 leaves, 0 tiles, 52224 values; Hermite data the same; 0 voids the same
+bits union bevel [1.1, 1.1] tilted h 0.5: grid the same: 352 leaves, 45 tiles, 180224 values; Hermite data the same; 0 voids the same
+bits union bevel [0.6, 2.3] tilted h 1: grid the same: 102 leaves, 0 tiles, 52224 values; Hermite data the same; 0 voids the same
+bits union bevel [0.6, 2.3] tilted h 0.5: grid the same: 353 leaves, 45 tiles, 180736 values; Hermite data the same; 0 voids the same
+bits union bevel [2.5, 0.001] tilted h 1: grid the same: 102 leaves, 0 tiles, 52224 values; Hermite data the same; 0 voids the same
+bits union bevel [2.5, 0.001] tilted h 0.5: grid the same: 358 leaves, 39 tiles, 183296 values; Hermite data the same; 0 voids the same
+bits difference hard tilted h 1: grid the same: 64 leaves, 0 tiles, 32768 values; Hermite data the same; 0 voids the same
+bits difference hard tilted h 0.5: grid the same: 285 leaves, 0 tiles, 145920 values; Hermite data the same; 0 voids the same
+bits difference round 0.7 tilted h 1: grid the same: 64 leaves, 0 tiles, 32768 values; Hermite data the same; 0 voids the same
+bits difference round 0.7 tilted h 0.5: grid the same: 285 leaves, 0 tiles, 145920 values; Hermite data the same; 0 voids the same
+bits difference round 2.9 tilted h 1: grid the same: 64 leaves, 0 tiles, 32768 values; Hermite data the same; 0 voids the same
+bits difference round 2.9 tilted h 0.5: grid the same: 248 leaves, 4 tiles, 126976 values; Hermite data the same; 0 voids the same
+bits difference bevel [1.1, 1.1] tilted h 1: grid the same: 64 leaves, 0 tiles, 32768 values; Hermite data the same; 0 voids the same
+bits difference bevel [1.1, 1.1] tilted h 0.5: grid the same: 256 leaves, 4 tiles, 131072 values; Hermite data the same; 0 voids the same
+bits difference bevel [0.6, 2.3] tilted h 1: grid the same: 64 leaves, 0 tiles, 32768 values; Hermite data the same; 0 voids the same
+bits difference bevel [0.6, 2.3] tilted h 0.5: grid the same: 257 leaves, 4 tiles, 131584 values; Hermite data the same; 0 voids the same
+bits difference bevel [2.5, 0.001] tilted h 1: grid the same: 64 leaves, 0 tiles, 32768 values; Hermite data the same; 0 voids the same
+bits difference bevel [2.5, 0.001] tilted h 0.5: grid the same: 266 leaves, 4 tiles, 136192 values; Hermite data the same; 0 voids the same
+bits intersection hard tilted h 1: grid the same: 43 leaves, 0 tiles, 22016 values; Hermite data the same; 0 voids the same
+bits intersection hard tilted h 0.5: grid the same: 165 leaves, 3 tiles, 84480 values; Hermite data the same; 0 voids the same
+bits intersection round 0.7 tilted h 1: grid the same: 43 leaves, 0 tiles, 22016 values; Hermite data the same; 0 voids the same
+bits intersection round 0.7 tilted h 0.5: grid the same: 165 leaves, 3 tiles, 84480 values; Hermite data the same; 0 voids the same
+bits intersection round 2.9 tilted h 1: grid the same: 43 leaves, 0 tiles, 22016 values; Hermite data the same; 0 voids the same
+bits intersection round 2.9 tilted h 0.5: grid the same: 138 leaves, 7 tiles, 70656 values; Hermite data the same; 0 voids the same
+bits intersection bevel [1.1, 1.1] tilted h 1: grid the same: 43 leaves, 0 tiles, 22016 values; Hermite data the same; 0 voids the same
+bits intersection bevel [1.1, 1.1] tilted h 0.5: grid the same: 146 leaves, 7 tiles, 74752 values; Hermite data the same; 0 voids the same
+bits intersection bevel [0.6, 2.3] tilted h 1: grid the same: 43 leaves, 0 tiles, 22016 values; Hermite data the same; 0 voids the same
+bits intersection bevel [0.6, 2.3] tilted h 0.5: grid the same: 146 leaves, 7 tiles, 74752 values; Hermite data the same; 0 voids the same
+bits intersection bevel [2.5, 0.001] tilted h 1: grid the same: 43 leaves, 0 tiles, 22016 values; Hermite data the same; 0 voids the same
+bits intersection bevel [2.5, 0.001] tilted h 0.5: grid the same: 151 leaves, 7 tiles, 77312 values; Hermite data the same; 0 voids the same
+bits touching Union h 1: grid the same: 96 leaves, 0 tiles, 49152 values; Hermite data the same; 0 voids the same
+bits touching Union h 0.5: grid the same: 344 leaves, 16 tiles, 176128 values; Hermite data the same; 0 voids the same
+bits touching Difference h 1: grid the same: 64 leaves, 0 tiles, 32768 values; Hermite data the same; 0 voids the same
+bits touching Difference h 0.5: grid the same: 208 leaves, 8 tiles, 106496 values; Hermite data the same; 0 voids the same
+bits coincident Union h 1: grid the same: 64 leaves, 0 tiles, 32768 values; Hermite data the same; 0 voids the same
+bits coincident Union h 0.5: grid the same: 208 leaves, 8 tiles, 106496 values; Hermite data the same; 0 voids the same
+bits coincident Difference h 1: grid the same: 64 leaves, 0 tiles, 32768 values; Hermite data the same; 0 voids the same
+bits coincident Difference h 0.5: grid the same: 208 leaves, 0 tiles, 106496 values; Hermite data the same; 0 voids the same
+bits apart Union h 1: grid the same: 112 leaves, 0 tiles, 57344 values; Hermite data the same; 0 voids the same
+bits apart Union h 0.5: grid the same: 416 leaves, 16 tiles, 212992 values; Hermite data the same; 0 voids the same
+bits apart Difference h 1: grid the same: 64 leaves, 0 tiles, 32768 values; Hermite data the same; 0 voids the same
+bits apart Difference h 0.5: grid the same: 208 leaves, 8 tiles, 106496 values; Hermite data the same; 0 voids the same
+bits a void of leaves h 1: grid the same: 64 leaves, 0 tiles, 32768 values; Hermite data the same; 1 voids the same
+bits a void of leaves h 0.5: grid the same: 208 leaves, 0 tiles, 106496 values; Hermite data the same; 1 voids the same
+bits a void across background h 1: grid the same: 216 leaves, 0 tiles, 110592 values; Hermite data the same; 1 voids the same
+bits a void across background h 0.5: grid the same: 936 leaves, 0 tiles, 479232 values; Hermite data the same; 1 voids the same
+bits two voids and an open pocket h 1: grid the same: 96 leaves, 0 tiles, 49152 values; Hermite data the same; 2 voids the same
+bits two voids and an open pocket h 0.5: grid the same: 428 leaves, 4 tiles, 219136 values; Hermite data the same; 2 voids the same
+bits a shell of a blend h 1: grid the same: 93 leaves, 0 tiles, 47616 values; Hermite data the same; 1 voids the same
+bits a shell of a blend h 0.5: grid the same: 378 leaves, 0 tiles, 193536 values; Hermite data the same; 1 voids the same
+bits a chamfer of a blend h 1: grid the same: 93 leaves, 0 tiles, 47616 values; Hermite data the same; 0 voids the same
+bits a chamfer of a blend h 0.5: grid the same: 386 leaves, 13 tiles, 197632 values; Hermite data the same; 0 voids the same
+RESULT bits: 94 of 94 fixtures the same
+bits m1_radial_impeller h 1: grid the same: 345 leaves, 0 tiles, 176640 values; Hermite data the same; 0 voids the same
+bits m1_volute h 1: grid the same: 894 leaves, 0 tiles, 457728 values; Hermite data the same; 0 voids the same
+bits m3_bracket h 0.5: grid the same: 1144 leaves, 20 tiles, 585728 values; Hermite data the same; 0 voids the same
+bits m4_housing h 0.5: grid the same: 720 leaves, 0 tiles, 368640 values; Hermite data the same; 0 voids the same
+bits m6_filled h 0.5: without Hermite data, refused by stampo: node #4: no point of a field through a lattice
+bits m6_filled h 0.5: grid the same: 720 leaves, 0 tiles, 368640 values; Hermite data the same; 7 voids the same
+RESULT parts: 5 of 5 graphs the same
+## Mass properties
+mass cylinder 1/12.5 share: volume 9.3524e-3, centroid 2.5479e-3, inertia 3.1389e-2
+mass cylinder 1/12.5 repaired: volume 1.9316e-3, centroid 8.5451e-5, inertia 3.1140e-3, area 1.9043e-3
+mass cylinder 1/12.5 unrepaired: volume 1.9030e-3, centroid 8.4832e-5, inertia 3.0530e-3, area 1.9043e-3
+mass cylinder 1/25 share: volume 1.4861e-3, centroid 2.5559e-4, inertia 7.6722e-3
+mass cylinder 1/25 repaired: volume 4.7390e-4, centroid 5.2528e-6, inertia 7.6100e-4, area 4.7718e-4
+mass cylinder 1/25 unrepaired: volume 4.7137e-4, centroid 5.1647e-6, inertia 7.5533e-4, area 4.7720e-4
+mass cylinder 1/50 share: volume 1.5246e-4, centroid 2.8643e-5, inertia 1.2979e-3
+mass cylinder 1/50 repaired: volume 1.3025e-4, centroid 7.4148e-6, inertia 2.0902e-4, area 1.3044e-4
+mass cylinder 1/50 unrepaired: volume 1.3626e-4, centroid 3.4088e-7, inertia 2.1841e-4, area 1.3818e-4
+mass cylinder 1/100 share: volume 2.2048e-4, centroid 1.8585e-5, inertia 6.5124e-4
+mass cylinder 1/100 repaired: volume 3.0752e-5, centroid 9.1352e-7, inertia 4.9312e-5, area 3.0980e-5
+mass cylinder 1/100 unrepaired: volume 3.1671e-5, centroid 7.9399e-8, inertia 5.0754e-5, area 3.2178e-5
+mass sphere 1/12.5 share: volume 9.0768e-3, centroid 3.4423e-4, inertia 3.5566e-2
+mass sphere 1/12.5 repaired: volume 6.6633e-3, centroid 3.3524e-5, inertia 1.1141e-2, area 6.5937e-3
+mass sphere 1/12.5 unrepaired: volume 6.7274e-3, centroid 3.7310e-5, inertia 1.1248e-2, area 6.6007e-3
+mass sphere 1/25 share: volume 1.6800e-3, centroid 6.4091e-5, inertia 8.1433e-3
+mass sphere 1/25 repaired: volume 1.4134e-3, centroid 5.2352e-6, inertia 2.3575e-3, area 1.4667e-3
+mass sphere 1/25 unrepaired: volume 1.4547e-3, centroid 7.0008e-6, inertia 2.4263e-3, area 1.4766e-3
+mass sphere 1/50 share: volume 3.3975e-4, centroid 5.6386e-6, inertia 1.9006e-3
+mass sphere 1/50 repaired: volume 3.7107e-4, centroid 3.1523e-7, inertia 6.1857e-4, area 3.8116e-4
+mass sphere 1/50 unrepaired: volume 3.8027e-4, centroid 1.3954e-7, inertia 6.3391e-4, area 3.8356e-4
+mass sphere 1/100 share: volume 1.3713e-4, centroid 5.2139e-6, inertia 5.6185e-4
+mass sphere 1/100 repaired: volume 9.0626e-5, centroid 1.4832e-7, inertia 1.5105e-4, area 9.3622e-5
+mass sphere 1/100 unrepaired: volume 9.3159e-5, centroid 8.8078e-8, inertia 1.5527e-4, area 9.4236e-5
+mass torus 1/12.5 share: volume 4.6943e-2, centroid 9.5216e-4, inertia 7.4418e-2
+mass torus 1/12.5 repaired: volume 2.4609e-2, centroid 5.8394e-4, inertia 3.0839e-2, area 4.6733e-2
+mass torus 1/12.5 unrepaired: volume 3.0796e-2, centroid 3.2427e-4, inertia 3.6705e-2, area 4.8170e-2
+mass torus 1/25 share: volume 8.3626e-3, centroid 1.3670e-4, inertia 1.5443e-2
+mass torus 1/25 repaired: volume 8.3532e-3, centroid 3.5075e-5, inertia 9.8456e-3, area 9.0244e-3
+mass torus 1/25 unrepaired: volume 8.2259e-3, centroid 2.8870e-5, inertia 9.7538e-3, area 9.7619e-3
+mass torus 1/50 share: volume 1.6460e-3, centroid 4.2540e-5, inertia 3.2419e-3
+mass torus 1/50 repaired: volume 2.1597e-3, centroid 6.3010e-6, inertia 2.5262e-3, area 2.2374e-3
+mass torus 1/50 unrepaired: volume 2.0155e-3, centroid 3.1460e-6, inertia 2.3929e-3, area 2.3210e-3
+mass torus 1/100 share: volume 5.4739e-4, centroid 3.8543e-6, inertia 1.0269e-3
+mass torus 1/100 repaired: volume 5.1533e-4, centroid 2.5200e-7, inertia 6.1028e-4, area 5.5571e-4
+mass torus 1/100 unrepaired: volume 4.9386e-4, centroid 2.3914e-7, inertia 5.9104e-4, area 5.7488e-4
+mass hollow cylinder 1/12.5 share: volume 1.4129e-2, centroid 4.4355e-3, inertia 3.4947e-2
+mass hollow cylinder 1/12.5 repaired: volume 2.8405e-4, centroid 5.2786e-5, inertia 2.1784e-3, area 3.0333e-3
+mass hollow cylinder 1/12.5 unrepaired: volume 3.0220e-4, centroid 5.0521e-5, inertia 2.1216e-3, area 3.4567e-3
+mass hollow cylinder 1/25 share: volume 1.8406e-3, centroid 3.8600e-4, inertia 8.3611e-3
+mass hollow cylinder 1/25 repaired: volume 2.3662e-5, centroid 7.8142e-6, inertia 5.2990e-4, area 7.6545e-4
+mass hollow cylinder 1/25 unrepaired: volume 2.4578e-5, centroid 7.9757e-6, inertia 5.2652e-4, area 8.4324e-4
+mass hollow cylinder 1/50 share: volume 6.3427e-4, centroid 8.0256e-5, inertia 1.5016e-3
+mass hollow cylinder 1/50 repaired: volume 1.5838e-5, centroid 9.9299e-6, inertia 1.5252e-4, area 1.9682e-4
+mass hollow cylinder 1/50 unrepaired: volume 2.5354e-5, centroid 1.3145e-6, inertia 1.6440e-4, area 2.2730e-4
+mass hollow cylinder 1/100 share: volume 5.0201e-4, centroid 2.8991e-5, inertia 8.9636e-4
+mass hollow cylinder 1/100 repaired: volume 5.4763e-6, centroid 1.2344e-6, inertia 3.2826e-5, area 5.0638e-5
+mass hollow cylinder 1/100 unrepaired: volume 3.1670e-6, centroid 1.5402e-7, inertia 3.3414e-5, area 6.0724e-5
+mass boss 1/12.5 share: volume 5.1507e-3, centroid 2.2567e-3, inertia 6.3492e-2
+mass boss 1/12.5 repaired: volume 1.8457e-3, centroid 5.7350e-4, inertia 1.9589e-3, area 1.4399e-3
+mass boss 1/12.5 unrepaired: volume 1.8041e-3, centroid 5.6208e-4, inertia 1.9163e-3, area 1.7426e-3
+mass boss 1/25 share: volume 8.2379e-3, centroid 2.6253e-4, inertia 1.8011e-2
+mass boss 1/25 repaired: volume 4.3968e-4, centroid 1.4165e-4, inertia 4.8859e-4, area 3.6085e-4
+mass boss 1/25 unrepaired: volume 4.3360e-4, centroid 1.3934e-4, inertia 4.7918e-4, area 4.3341e-4
+mass boss 1/50 share: volume 2.8205e-3, centroid 2.2385e-4, inertia 4.2580e-3
+mass boss 1/50 repaired: volume 1.1060e-4, centroid 3.4865e-5, inertia 1.2048e-4, area 9.9382e-5
+mass boss 1/50 unrepaired: volume 1.0745e-4, centroid 3.4564e-5, inertia 1.1881e-4, area 1.1062e-4
+mass boss 1/100 share: volume 1.9719e-3, centroid 1.7623e-4, inertia 7.1962e-4
+mass boss 1/100 repaired: volume 2.9625e-5, centroid 9.5266e-6, inertia 3.2760e-5, area 2.6228e-5
+mass boss 1/100 unrepaired: volume 3.0996e-5, centroid 9.9800e-6, inertia 3.4311e-5, area 3.1233e-5
+mass L 1/12.5 share: volume 1.8880e-2, centroid 4.0079e-3, inertia 5.0873e-2
+mass L 1/12.5 repaired: volume 1.5895e-9, centroid 2.7546e-9, inertia 5.3959e-9, area 8.5151e-10
+mass L 1/12.5 unrepaired: volume 1.5895e-9, centroid 2.7546e-9, inertia 5.3959e-9, area 8.5151e-10
+mass L 1/25 share: volume 4.8000e-3, centroid 1.3210e-3, inertia 1.6575e-2
+mass L 1/25 repaired: volume 3.7750e-9, centroid 9.2613e-10, inertia 4.5689e-9, area 2.1288e-9
+mass L 1/25 unrepaired: volume 3.7750e-9, centroid 9.2613e-10, inertia 4.5689e-9, area 2.1288e-9
+mass L 1/50 share: volume 2.6667e-3, centroid 1.2537e-4, inertia 7.1883e-3
+mass L 1/50 repaired: volume 3.8444e-6, centroid 1.0675e-6, inertia 2.0063e-6, area 5.2934e-5
+mass L 1/50 unrepaired: volume 7.4607e-14, centroid 6.5879e-11, inertia 6.7744e-14, area 2.2857e-5
+mass L 1/100 share: volume 6.6667e-4, centroid 3.1406e-5, inertia 1.7966e-3
+mass L 1/100 repaired: volume 4.8056e-7, centroid 1.3310e-7, inertia 2.4923e-7, area 1.3234e-5
+mass L 1/100 unrepaired: volume 1.0436e-13, centroid 3.2960e-11, inertia 3.7024e-13, area 5.7143e-6
+mass box 1/12.5 share: volume 1.3333e-2, centroid 7.3224e-4, inertia 5.3567e-2
+mass box 1/12.5 repaired: volume 1.2716e-8, centroid 1.2753e-9, inertia 2.0479e-8, area 8.1164e-9
+mass box 1/12.5 unrepaired: volume 1.2716e-8, centroid 1.2753e-9, inertia 2.0479e-8, area 8.1164e-9
+mass box 1/25 share: volume 2.8586e-3, centroid 1.2951e-5, inertia 1.2020e-2
+mass box 1/25 repaired: volume 5.3198e-15, centroid 2.3169e-9, inertia 3.9276e-14, area 7.3700e-14
+mass box 1/25 unrepaired: volume 5.3198e-15, centroid 2.3169e-9, inertia 3.9298e-14, area 7.3700e-14
+mass box 1/50 share: volume 2.0000e-3, centroid 3.7740e-5, inertia 6.2890e-3
+mass box 1/50 repaired: volume 1.6653e-14, centroid 6.5864e-11, inertia 1.2794e-13, area 1.0760e-13
+mass box 1/50 unrepaired: volume 1.6653e-14, centroid 6.5864e-11, inertia 1.2771e-13, area 1.0760e-13
+mass box 1/100 share: volume 5.0000e-4, centroid 9.5940e-6, inertia 1.5719e-3
+mass box 1/100 repaired: volume 6.5919e-14, centroid 3.2914e-11, inertia 3.4134e-13, area 5.7885e-13
+mass box 1/100 unrepaired: volume 6.5919e-14, centroid 3.2914e-11, inertia 3.4118e-13, area 5.7885e-13
+mass plate 0.5 1/12.5 share: volume 3.8672e0, centroid 3.8679e-2, inertia 4.2746e0
+mass plate 0.5 1/12.5 repaired: volume 1.0000e0, centroid 1.0000e0, inertia 1.0000e0, area 1.0000e0
+mass plate 0.5 1/12.5 unrepaired: volume 1.0000e0, centroid 1.0000e0, inertia 1.0000e0, area 1.0000e0
+mass plate 0.5 1/25 share: volume 1.5000e0, centroid 7.6186e-3, inertia 1.5013e0
+mass plate 0.5 1/25 repaired: volume 1.0000e0, centroid 1.0000e0, inertia 1.0000e0, area 1.0000e0
+mass plate 0.5 1/25 unrepaired: volume 1.0000e0, centroid 1.0000e0, inertia 1.0000e0, area 1.0000e0
+mass plate 0.5 1/50 share: volume 5.2060e-1, centroid 1.6235e-3, inertia 5.4377e-1
+mass plate 0.5 1/50 repaired: volume 1.0000e0, centroid 1.0000e0, inertia 1.0000e0, area 1.0000e0
+mass plate 0.5 1/50 unrepaired: volume 1.0000e0, centroid 1.0000e0, inertia 1.0000e0, area 1.0000e0
+mass plate 0.5 1/100 share: volume 1.7178e-3, centroid 2.4067e-5, inertia 3.5912e-3
+mass plate 0.5 1/100 repaired: volume 1.0009e-13, centroid 3.9377e-10, inertia 4.0827e-13, area 9.3868e-13
+mass plate 0.5 1/100 unrepaired: volume 1.0009e-13, centroid 3.9377e-10, inertia 4.0804e-13, area 9.3868e-13
+mass plate 1 1/12.5 share: volume 1.7040e0, centroid 2.0485e-2, inertia 1.9300e0
+mass plate 1 1/12.5 repaired: volume 1.0000e0, centroid 1.0000e0, inertia 1.0000e0, area 1.0000e0
+mass plate 1 1/12.5 unrepaired: volume 1.0000e0, centroid 1.0000e0, inertia 1.0000e0, area 1.0000e0
+mass plate 1 1/25 share: volume 5.0000e-1, centroid 3.2204e-3, inertia 5.0060e-1
+mass plate 1 1/25 repaired: volume 1.0000e0, centroid 1.0000e0, inertia 1.0000e0, area 1.0000e0
+mass plate 1 1/25 unrepaired: volume 1.0000e0, centroid 1.0000e0, inertia 1.0000e0, area 1.0000e0
+mass plate 1 1/50 share: volume 3.4355e-3, centroid 3.8280e-5, inertia 7.4960e-3
+mass plate 1 1/50 repaired: volume 7.2858e-15, centroid 7.8753e-10, inertia 4.4286e-14, area 9.4369e-14
+mass plate 1 1/50 unrepaired: volume 7.2858e-15, centroid 7.8753e-10, inertia 4.3794e-14, area 9.4369e-14
+mass plate 1 1/100 share: volume 1.0100e-2, centroid 1.6143e-4, inertia 2.0704e-2
+mass plate 1 1/100 repaired: volume 9.6277e-14, centroid 3.2975e-11, inertia 3.6150e-13, area 8.7580e-13
+mass plate 1 1/100 unrepaired: volume 9.6277e-14, centroid 3.2975e-11, inertia 3.6134e-13, area 8.7580e-13
+mass plate 2 1/12.5 share: volume 6.2240e-1, centroid 1.1089e-2, inertia 7.5732e-1
+mass plate 2 1/12.5 repaired: volume 1.0000e0, centroid 1.0000e0, inertia 1.0000e0, area 1.0000e0
+mass plate 2 1/12.5 unrepaired: volume 1.0000e0, centroid 1.0000e0, inertia 1.0000e0, area 1.0000e0
+mass plate 2 1/25 share: volume 8.1600e-2, centroid 3.0633e-4, inertia 1.7156e-1
+mass plate 2 1/25 repaired: volume 1.1102e-14, centroid 2.8921e-9, inertia 4.0439e-14, area 4.9754e-14
+mass plate 2 1/25 unrepaired: volume 1.1102e-14, centroid 2.8921e-9, inertia 4.0675e-14, area 4.9754e-14
+mass plate 2 1/50 share: volume 2.0400e-2, centroid 3.2270e-4, inertia 4.2833e-2
+mass plate 2 1/50 repaired: volume 2.0123e-14, centroid 6.5848e-11, inertia 8.5531e-14, area 9.4986e-14
+mass plate 2 1/50 unrepaired: volume 2.0123e-14, centroid 6.5848e-11, inertia 8.4853e-14, area 9.4986e-14
+mass plate 2 1/100 share: volume 5.1000e-3, centroid 8.2081e-5, inertia 1.0705e-2
+mass plate 2 1/100 repaired: volume 1.1501e-13, centroid 3.2990e-11, inertia 5.7379e-13, area 7.5701e-13
+mass plate 2 1/100 unrepaired: volume 1.1501e-13, centroid 3.2990e-11, inertia 5.7394e-13, area 7.5701e-13
+mass plate 4 1/12.5 share: volume 8.2698e-2, centroid 5.3983e-3, inertia 2.0112e-1
+mass plate 4 1/12.5 repaired: volume 9.5367e-9, centroid 3.4761e-9, inertia 1.9053e-8, area 8.8790e-9
+mass plate 4 1/12.5 unrepaired: volume 9.5367e-9, centroid 3.4761e-9, inertia 1.9053e-8, area 8.8790e-9
+mass plate 4 1/25 share: volume 6.2173e-3, centroid 8.6985e-5, inertia 1.8998e-2
+mass plate 4 1/25 repaired: volume 1.4745e-14, centroid 2.4291e-9, inertia 5.4958e-14, area 5.1109e-14
+mass plate 4 1/25 unrepaired: volume 1.4745e-14, centroid 2.4291e-9, inertia 5.4703e-14, area 5.1109e-14
+mass plate 4 1/50 share: volume 1.0400e-2, centroid 1.6701e-4, inertia 2.2835e-2
+mass plate 4 1/50 repaired: volume 5.8634e-14, centroid 6.5823e-11, inertia 1.7963e-13, area 9.5900e-14
+mass plate 4 1/50 unrepaired: volume 5.8634e-14, centroid 6.5823e-11, inertia 1.8001e-13, area 9.5900e-14
+mass plate 4 1/100 share: volume 2.6000e-3, centroid 4.2477e-5, inertia 5.7070e-3
+mass plate 4 1/100 repaired: volume 1.4364e-13, centroid 3.2982e-11, inertia 5.0735e-13, area 5.4420e-13
+mass plate 4 1/100 unrepaired: volume 1.4364e-13, centroid 3.2982e-11, inertia 5.0712e-13, area 5.4420e-13
+mass plate 8 1/12.5 share: volume 4.3200e-2, centroid 1.0635e-3, inertia 1.0575e-1
+mass plate 8 1/12.5 repaired: volume 9.5367e-9, centroid 1.4931e-9, inertia 1.8992e-8, area 8.3808e-9
+mass plate 8 1/12.5 unrepaired: volume 9.5367e-9, centroid 1.4931e-9, inertia 1.8992e-8, area 8.3808e-9
+mass plate 8 1/25 share: volume 3.8146e-3, centroid 4.4035e-5, inertia 1.4148e-2
+mass plate 8 1/25 repaired: volume 1.3357e-14, centroid 2.4291e-9, inertia 4.8879e-14, area 5.6689e-14
+mass plate 8 1/25 unrepaired: volume 1.3357e-14, centroid 2.4291e-9, inertia 4.9290e-14, area 5.6689e-14
+mass plate 8 1/50 share: volume 5.4000e-3, centroid 8.9735e-5, inertia 1.2848e-2
+mass plate 8 1/50 repaired: volume 4.0939e-14, centroid 6.5828e-11, inertia 1.6561e-13, area 9.7733e-14
+mass plate 8 1/50 unrepaired: volume 4.0939e-14, centroid 6.5828e-11, inertia 1.6552e-13, area 9.7733e-14
+mass plate 8 1/100 share: volume 1.3500e-3, centroid 2.2826e-5, inertia 3.2110e-3
+mass plate 8 1/100 repaired: volume 1.4693e-13, centroid 3.2988e-11, inertia 3.2048e-13, area 2.2019e-13
+mass plate 8 1/100 unrepaired: volume 1.4693e-13, centroid 3.2988e-11, inertia 3.2073e-13, area 2.2019e-13
+mass box turned 1/12.5 share: volume 1.0249e-2, centroid 1.1430e-4, inertia 4.2077e-2
+mass box turned 1/12.5 repaired: volume 3.5317e-4, centroid 2.5899e-10, inertia 6.1864e-4, area 2.9166e-4
+mass box turned 1/12.5 unrepaired: volume 3.9870e-10, centroid 2.6783e-10, inertia 1.0319e-9, area 2.5257e-4
+mass box turned 1/25 share: volume 2.4090e-3, centroid 2.5478e-5, inertia 1.0116e-2
+mass box turned 1/25 repaired: volume 1.8124e-4, centroid 1.5642e-5, inertia 4.0563e-4, area 3.6047e-4
+mass box turned 1/25 unrepaired: volume 7.2143e-11, centroid 5.0436e-11, inertia 2.3157e-10, area 1.7410e-4
+mass box turned 1/50 share: volume 6.0398e-4, centroid 2.6428e-6, inertia 2.5392e-3
+mass box turned 1/50 repaired: volume 4.8661e-5, centroid 6.0285e-6, inertia 1.3065e-4, area 1.2996e-4
+mass box turned 1/50 unrepaired: volume 2.0938e-5, centroid 5.5634e-6, inertia 6.2627e-5, area 3.4880e-4
+mass box turned 1/100 share: volume 1.4898e-4, centroid 2.2485e-7, inertia 6.2951e-4
+mass box turned 1/100 repaired: volume 8.1638e-6, centroid 6.9492e-7, inertia 1.9734e-5, area 5.9098e-5
+mass box turned 1/100 unrepaired: volume 1.2846e-6, centroid 3.9268e-7, inertia 4.0240e-6, area 5.8719e-5
+mass plate 0.5 turned 1/12.5 share: volume 1.7433e0, centroid 2.4711e-3, inertia 1.9970e0
+mass plate 0.5 turned 1/12.5 repaired: volume 9.9568e-1, centroid 2.8311e-2, inertia 9.9611e-1, area 9.8615e-1
+mass plate 0.5 turned 1/12.5 unrepaired: volume 9.9568e-1, centroid 2.9440e-2, inertia 9.9611e-1, area 9.8615e-1
+mass plate 0.5 turned 1/25 share: volume 6.2584e-1, centroid 8.0627e-4, inertia 6.9883e-1
+mass plate 0.5 turned 1/25 repaired: volume 9.7061e-1, centroid 1.2554e-2, inertia 9.7112e-1, area 9.1758e-1
+mass plate 0.5 turned 1/25 unrepaired: volume 9.7070e-1, centroid 1.3612e-2, inertia 9.7127e-1, area 9.1756e-1
+mass plate 0.5 turned 1/50 share: volume 1.4504e-1, centroid 1.0607e-4, inertia 1.6649e-1
+mass plate 0.5 turned 1/50 repaired: volume 8.2018e-1, centroid 3.6287e-4, inertia 8.2179e-1, area 5.5936e-1
+mass plate 0.5 turned 1/50 unrepaired: volume 8.1044e-1, centroid 1.0377e-3, inertia 8.1300e-1, area 5.5741e-1
+mass plate 0.5 turned 1/100 share: volume 5.9970e-3, centroid 1.6840e-5, inertia 1.2276e-2
+mass plate 0.5 turned 1/100 repaired: volume 2.2026e-1, centroid 1.9174e-4, inertia 2.2155e-1, area 1.2862e-1
+mass plate 0.5 turned 1/100 unrepaired: volume 2.2064e-1, centroid 2.3219e-4, inertia 2.2145e-1, area 1.3030e-1
+mass plate 1 turned 1/12.5 share: volume 6.9158e-1, centroid 3.3266e-3, inertia 8.4659e-1
+mass plate 1 turned 1/12.5 repaired: volume 9.7245e-1, centroid 6.3727e-2, inertia 9.7545e-1, area 9.2442e-1
+mass plate 1 turned 1/12.5 unrepaired: volume 9.7285e-1, centroid 6.4947e-2, inertia 9.7624e-1, area 9.2436e-1
+mass plate 1 turned 1/25 share: volume 1.6567e-1, centroid 4.0599e-4, inertia 2.1235e-1
+mass plate 1 turned 1/25 repaired: volume 8.2399e-1, centroid 9.5687e-3, inertia 8.2763e-1, area 5.7270e-1
+mass plate 1 turned 1/25 unrepaired: volume 8.1502e-1, centroid 1.0862e-2, inertia 8.1904e-1, area 5.7050e-1
+mass plate 1 turned 1/50 share: volume 1.2190e-2, centroid 2.5065e-5, inertia 2.5651e-2
+mass plate 1 turned 1/50 repaired: volume 2.2275e-1, centroid 5.0352e-4, inertia 2.2675e-1, area 1.2005e-1
+mass plate 1 turned 1/50 unrepaired: volume 2.2277e-1, centroid 5.8750e-4, inertia 2.2609e-1, area 1.2206e-1
+mass plate 1 turned 1/100 share: volume 3.0353e-3, centroid 1.0564e-5, inertia 6.3979e-3
+mass plate 1 turned 1/100 repaired: volume 1.6342e-4, centroid 2.1343e-5, inertia 3.4842e-4, area 8.6906e-5
+mass plate 1 turned 1/100 unrepaired: volume 4.2847e-11, centroid 2.7168e-11, inertia 7.1940e-11, area 4.2820e-5
+mass plate 2 turned 1/12.5 share: volume 2.0924e-1, centroid 1.3179e-3, inertia 3.1363e-1
+mass plate 2 turned 1/12.5 repaired: volume 8.2865e-1, centroid 2.4121e-2, inertia 8.2926e-1, area 5.9600e-1
+mass plate 2 turned 1/12.5 unrepaired: volume 8.2316e-1, centroid 2.8556e-2, inertia 8.2445e-1, area 5.9467e-1
+mass plate 2 turned 1/25 share: volume 2.4889e-2, centroid 7.1843e-5, inertia 5.4450e-2
+mass plate 2 turned 1/25 repaired: volume 2.2667e-1, centroid 1.6989e-3, inertia 2.3491e-1, area 1.0822e-1
+mass plate 2 turned 1/25 unrepaired: volume 2.2565e-1, centroid 2.1481e-3, inertia 2.3274e-1, area 1.1081e-1
+mass plate 2 turned 1/50 share: volume 6.1112e-3, centroid 1.2748e-5, inertia 1.3526e-2
+mass plate 2 turned 1/50 repaired: volume 5.0792e-4, centroid 4.3366e-5, inertia 1.1786e-3, area 4.5125e-4
+mass plate 2 turned 1/50 unrepaired: volume 1.6172e-4, centroid 7.2825e-6, inertia 5.4082e-4, area 2.3973e-4
+mass plate 2 turned 1/100 share: volume 1.5331e-3, centroid 3.8047e-6, inertia 3.3744e-3
+mass plate 2 turned 1/100 repaired: volume 6.7213e-5, centroid 3.7695e-6, inertia 1.5431e-4, area 9.0068e-5
+mass plate 2 turned 1/100 unrepaired: volume 1.8098e-11, centroid 1.6091e-11, inertia 4.1730e-11, area 3.4217e-5
+mass plate 4 turned 1/12.5 share: volume 5.2797e-2, centroid 1.3425e-4, inertia 1.2622e-1
+mass plate 4 turned 1/12.5 repaired: volume 2.3246e-1, centroid 8.1140e-4, inertia 2.4993e-1, area 8.5466e-2
+mass plate 4 turned 1/12.5 unrepaired: volume 2.3134e-1, centroid 1.4383e-3, inertia 2.4705e-1, area 8.8375e-2
+mass plate 4 turned 1/25 share: volume 1.2721e-2, centroid 7.5939e-5, inertia 3.0024e-2
+mass plate 4 turned 1/25 repaired: volume 1.4316e-3, centroid 1.6592e-4, inertia 3.2813e-3, area 1.1563e-3
+mass plate 4 turned 1/25 unrepaired: volume 3.6951e-10, centroid 2.8922e-10, inertia 5.6560e-10, area 2.3633e-4
+mass plate 4 turned 1/50 share: volume 3.1401e-3, centroid 1.2461e-5, inertia 7.5211e-3
+mass plate 4 turned 1/50 repaired: volume 1.8176e-4, centroid 1.9878e-5, inertia 3.2334e-4, area 1.8602e-4
+mass plate 4 turned 1/50 unrepaired: volume 3.8636e-11, centroid 5.6345e-11, inertia 1.0937e-10, area 1.1142e-4
+mass plate 4 turned 1/100 share: volume 7.7981e-4, centroid 5.1937e-8, inertia 1.8645e-3
+mass plate 4 turned 1/100 repaired: volume 2.9237e-5, centroid 1.9430e-6, inertia 6.6646e-5, area 5.9957e-5
+mass plate 4 turned 1/100 unrepaired: volume 1.1049e-11, centroid 7.1882e-12, inertia 2.6034e-11, area 9.9260e-5
+mass plate 8 turned 1/12.5 share: volume 2.6196e-2, centroid 3.9039e-4, inertia 6.9849e-2
+mass plate 8 turned 1/12.5 repaired: volume 1.9182e-3, centroid 2.4814e-4, inertia 4.4192e-3, area 1.2161e-3
+mass plate 8 turned 1/12.5 unrepaired: volume 1.0413e-9, centroid 7.7654e-10, inertia 1.8888e-9, area 4.2936e-4
+mass plate 8 turned 1/25 share: volume 6.5164e-3, centroid 3.7140e-5, inertia 1.8043e-2
+mass plate 8 turned 1/25 repaired: volume 5.6011e-4, centroid 1.2475e-4, inertia 1.4577e-3, area 1.3317e-3
+mass plate 8 turned 1/25 unrepaired: volume 3.5603e-4, centroid 1.3663e-4, inertia 1.1709e-3, area 8.8229e-4
+mass plate 8 turned 1/50 share: volume 1.6316e-3, centroid 8.2711e-6, inertia 4.4827e-3
+mass plate 8 turned 1/50 repaired: volume 6.3918e-5, centroid 2.2348e-5, inertia 1.4164e-4, area 1.3638e-4
+mass plate 8 turned 1/50 unrepaired: volume 3.5477e-11, centroid 3.9196e-11, inertia 5.7006e-11, area 9.4091e-5
+mass plate 8 turned 1/100 share: volume 4.0209e-4, centroid 5.8629e-7, inertia 1.1048e-3
+mass plate 8 turned 1/100 repaired: volume 2.1817e-5, centroid 2.8561e-6, inertia 5.5223e-5, area 5.8782e-5
+mass plate 8 turned 1/100 unrepaired: volume 4.8262e-6, centroid 2.0176e-6, inertia 1.6476e-5, area 9.1778e-5
+RESULT mass solids at 1/50 and 1/100, worst share: volume 2.8205e-3, centroid 2.2385e-4, inertia 7.1883e-3
+RESULT mass solids at 1/50 and 1/100, worst repaired: volume 2.1597e-3, centroid 3.4865e-5, inertia 2.5262e-3, area 2.2374e-3
+RESULT mass solids at 1/50 and 1/100, repaired worse than share in 10 volumes, 13 centroids, 2 inertias of 48 runs
+RESULT mass solids at 1/50 and 1/100, worst unrepaired: volume 2.0155e-3, centroid 3.4564e-5, inertia 2.3929e-3, area 2.3210e-3
+RESULT mass solids at 1/50 and 1/100, unrepaired worse than share in 7 volumes, 11 centroids, 0 inertias of 48 runs
+RESULT mass solids at 1/12.5 and 1/25, worst share: volume 4.6943e-2, centroid 4.4355e-3, inertia 7.4418e-2
+RESULT mass solids at 1/12.5 and 1/25, worst repaired: volume 2.4609e-2, centroid 5.8394e-4, inertia 3.0839e-2, area 4.6733e-2
+RESULT mass solids at 1/12.5 and 1/25, repaired worse than share in 2 volumes, 4 centroids, 0 inertias of 48 runs
+RESULT mass solids at 1/12.5 and 1/25, worst unrepaired: volume 3.0796e-2, centroid 5.6208e-4, inertia 3.6705e-2, area 4.8170e-2
+RESULT mass solids at 1/12.5 and 1/25, unrepaired worse than share in 4 volumes, 3 centroids, 0 inertias of 48 runs
+RESULT mass plates of 2 voxels and more, worst share: volume 4.3200e-2, centroid 1.0635e-3, inertia 1.0575e-1
+RESULT mass plates of 2 voxels and more, worst repaired: volume 1.9182e-3, centroid 2.4814e-4, inertia 4.4192e-3, area 1.3317e-3
+RESULT mass plates of 2 voxels and more, repaired worse than share in 0 volumes, 14 centroids, 0 inertias of 60 runs
+RESULT mass plates of 2 voxels and more, worst unrepaired: volume 3.5603e-4, centroid 1.3663e-4, inertia 1.1709e-3, area 8.8229e-4
+RESULT mass plates of 2 voxels and more, unrepaired worse than share in 0 volumes, 5 centroids, 0 inertias of 60 runs
+RESULT mass plates of 1 voxel to 2, worst share: volume 8.2698e-2, centroid 5.3983e-3, inertia 2.0112e-1
+RESULT mass plates of 1 voxel to 2, worst repaired: volume 2.3246e-1, centroid 1.6989e-3, inertia 2.4993e-1, area 1.2862e-1
+RESULT mass plates of 1 voxel to 2, repaired worse than share in 12 volumes, 4 centroids, 12 inertias of 24 runs
+RESULT mass plates of 1 voxel to 2, worst unrepaired: volume 2.3134e-1, centroid 2.1481e-3, inertia 2.4705e-1, area 1.3030e-1
+RESULT mass plates of 1 voxel to 2, unrepaired worse than share in 12 volumes, 12 centroids, 12 inertias of 24 runs
+RESULT mass plates under 1 voxel, worst share: volume 3.8672e0, centroid 3.8679e-2, inertia 4.2746e0
+RESULT mass plates under 1 voxel, worst repaired: volume 1.0000e0, centroid 1.0000e0, inertia 1.0000e0, area 1.0000e0
+RESULT mass plates under 1 voxel, repaired worse than share in 18 volumes, 20 centroids, 18 inertias of 36 runs
+RESULT mass plates under 1 voxel, worst unrepaired: volume 1.0000e0, centroid 1.0000e0, inertia 1.0000e0, area 1.0000e0
+RESULT mass plates under 1 voxel, unrepaired worse than share in 18 volumes, 24 centroids, 18 inertias of 36 runs
+mass m1_radial_impeller h 1 share: volume 2.6149e-3, centroid 2.6422e-4, inertia 3.0260e-3
+mass m1_radial_impeller h 1 repaired: volume 2.3633e-3, centroid 2.7980e-4, inertia 2.2372e-3, area 6.7787e-3
+mass m1_radial_impeller h 1 unrepaired: volume 1.9680e-3, centroid 3.1464e-4, inertia 1.7219e-3, area 1.0421e-2
+mass m1_radial_impeller h 0.5 share: volume 5.1007e-4, centroid 5.4779e-5, inertia 7.3641e-4
+mass m1_radial_impeller h 0.5 repaired: volume 4.3708e-4, centroid 4.5726e-5, inertia 5.0830e-4, area 1.8957e-3
+mass m1_radial_impeller h 0.5 unrepaired: volume 4.7426e-4, centroid 4.5148e-5, inertia 5.9401e-4, area 3.3111e-3
+## Offsets, shells, openings and closings
+offset box off the lattice h 1 offset 4.3: stampo 1.443e-7 (0 wrong), stampo repaired 1.443e-7 (0 wrong), pentola 1.443e-7 (0 wrong), pentola repaired 1.443e-7 (0 wrong)
+offset box off the lattice h 1 offset 0.4: stampo 1.322e-7 (0 wrong), stampo repaired 1.322e-7 (0 wrong), pentola 1.322e-7 (0 wrong), pentola repaired 1.322e-7 (0 wrong)
+offset box off the lattice h 1 offset -0.4: stampo 1.389e-7 (0 wrong), stampo repaired 1.389e-7 (0 wrong), pentola 1.389e-7 (0 wrong), pentola repaired 1.389e-7 (0 wrong)
+offset box off the lattice h 1 offset -2.7: stampo 1.068e-7 (0 wrong), stampo repaired 1.068e-7 (0 wrong), pentola 1.068e-7 (0 wrong), pentola repaired 1.068e-7 (0 wrong)
+offset box off the lattice h 1 shell 2.3: stampo 1.409e-7 (0 wrong), stampo repaired 1.409e-7 (0 wrong), pentola 1.409e-7 (0 wrong), pentola repaired 1.409e-7 (0 wrong)
+offset box off the lattice h 1 shell 0.6: stampo 1.409e-7 (0 wrong), stampo repaired 1.409e-7 (0 wrong), pentola 1.409e-7 (0 wrong), pentola repaired 1.409e-7 (0 wrong)
+offset box a quarter off h 1 offset 4.3: stampo 1.158e-7 (0 wrong), stampo repaired 1.158e-7 (0 wrong), pentola 1.158e-7 (0 wrong), pentola repaired 1.158e-7 (0 wrong)
+offset box a quarter off h 1 offset 0.4: stampo 9.890e-8 (0 wrong), stampo repaired 9.890e-8 (0 wrong), pentola 9.890e-8 (0 wrong), pentola repaired 9.890e-8 (0 wrong)
+offset box a quarter off h 1 offset -0.4: stampo 1.191e-7 (0 wrong), stampo repaired 1.191e-7 (0 wrong), pentola 1.191e-7 (0 wrong), pentola repaired 1.191e-7 (0 wrong)
+offset box a quarter off h 1 offset -2.7: stampo 4.768e-8 (0 wrong), stampo repaired 4.768e-8 (0 wrong), pentola 4.768e-8 (0 wrong), pentola repaired 4.768e-8 (0 wrong)
+offset box a quarter off h 1 shell 2.3: stampo 1.154e-7 (0 wrong), stampo repaired 1.154e-7 (0 wrong), pentola 1.154e-7 (0 wrong), pentola repaired 1.154e-7 (0 wrong)
+offset box a quarter off h 1 shell 0.6: stampo 1.154e-7 (0 wrong), stampo repaired 1.154e-7 (0 wrong), pentola 1.154e-7 (0 wrong), pentola repaired 1.154e-7 (0 wrong)
+offset box turned h 1 offset 4.3: stampo 1.529e-7 (0 wrong), stampo repaired 1.432e-1 (4 wrong), pentola 1.529e-7 (0 wrong), pentola repaired 1.432e-1 (4 wrong)
+offset box turned h 1 offset 0.4: stampo 1.458e-7 (0 wrong), stampo repaired 1.432e-1 (0 wrong), pentola 1.458e-7 (0 wrong), pentola repaired 1.432e-1 (0 wrong)
+offset box turned h 1 offset -0.4: stampo 1.426e-7 (0 wrong), stampo repaired 1.432e-1 (0 wrong), pentola 1.426e-7 (0 wrong), pentola repaired 1.432e-1 (0 wrong)
+offset box turned h 1 offset -2.7: stampo 1.390e-7 (0 wrong), stampo repaired 1.153e-1 (0 wrong), pentola 1.390e-7 (0 wrong), pentola repaired 1.153e-1 (0 wrong)
+offset box turned h 1 shell 2.3: stampo 1.515e-7 (0 wrong), stampo repaired 1.432e-1 (0 wrong), pentola 1.515e-7 (0 wrong), pentola repaired 1.432e-1 (0 wrong)
+offset box turned h 1 shell 0.6: stampo 1.515e-7 (0 wrong), stampo repaired 1.432e-1 (2 wrong), pentola 1.515e-7 (0 wrong), pentola repaired 1.432e-1 (2 wrong)
+offset L off the lattice h 1 offset 4.3: stampo 1.443e-7 (0 wrong), stampo repaired 1.443e-7 (0 wrong), pentola 1.443e-7 (0 wrong), pentola repaired 1.443e-7 (0 wrong)
+offset L off the lattice h 1 offset 0.4: stampo 1.389e-7 (0 wrong), stampo repaired 1.389e-7 (0 wrong), pentola 1.389e-7 (0 wrong), pentola repaired 1.389e-7 (0 wrong)
+offset L off the lattice h 1 offset -0.4: stampo 1.389e-7 (0 wrong), stampo repaired 1.389e-7 (0 wrong), pentola 1.389e-7 (0 wrong), pentola repaired 1.389e-7 (0 wrong)
+offset L off the lattice h 1 offset -2.7: stampo 1.068e-7 (0 wrong), stampo repaired 1.068e-7 (0 wrong), pentola 1.068e-7 (0 wrong), pentola repaired 1.068e-7 (0 wrong)
+offset L off the lattice h 1 shell 2.3: stampo 1.409e-7 (0 wrong), stampo repaired 1.409e-7 (0 wrong), pentola 1.409e-7 (0 wrong), pentola repaired 1.409e-7 (0 wrong)
+offset L off the lattice h 1 shell 0.6: stampo 1.409e-7 (0 wrong), stampo repaired 1.409e-7 (0 wrong), pentola 1.409e-7 (0 wrong), pentola repaired 1.409e-7 (0 wrong)
+offset L a quarter off h 1 offset 4.3: stampo 1.158e-7 (0 wrong), stampo repaired 1.158e-7 (0 wrong), pentola 1.158e-7 (0 wrong), pentola repaired 1.158e-7 (0 wrong)
+offset L a quarter off h 1 offset 0.4: stampo 1.191e-7 (0 wrong), stampo repaired 1.191e-7 (0 wrong), pentola 1.191e-7 (0 wrong), pentola repaired 1.191e-7 (0 wrong)
+offset L a quarter off h 1 offset -0.4: stampo 1.191e-7 (0 wrong), stampo repaired 1.191e-7 (0 wrong), pentola 1.191e-7 (0 wrong), pentola repaired 1.191e-7 (0 wrong)
+offset L a quarter off h 1 offset -2.7: stampo 4.768e-8 (0 wrong), stampo repaired 4.768e-8 (0 wrong), pentola 4.768e-8 (0 wrong), pentola repaired 4.768e-8 (0 wrong)
+offset L a quarter off h 1 shell 2.3: stampo 1.154e-7 (0 wrong), stampo repaired 1.154e-7 (0 wrong), pentola 1.154e-7 (0 wrong), pentola repaired 1.154e-7 (0 wrong)
+offset L a quarter off h 1 shell 0.6: stampo 1.154e-7 (0 wrong), stampo repaired 1.154e-7 (0 wrong), pentola 1.154e-7 (0 wrong), pentola repaired 1.154e-7 (0 wrong)
+offset L turned h 1 offset 4.3: stampo 1.646e-7 (0 wrong), stampo repaired 1.278e-1 (2 wrong), pentola 1.646e-7 (0 wrong), pentola repaired 1.278e-1 (2 wrong)
+offset L turned h 1 offset 0.4: stampo 1.742e-7 (0 wrong), stampo repaired 1.278e-1 (0 wrong), pentola 1.742e-7 (0 wrong), pentola repaired 1.278e-1 (0 wrong)
+offset L turned h 1 offset -0.4: stampo 1.640e-7 (0 wrong), stampo repaired 1.278e-1 (0 wrong), pentola 1.640e-7 (0 wrong), pentola repaired 1.278e-1 (0 wrong)
+offset L turned h 1 offset -2.7: stampo 1.365e-7 (0 wrong), stampo repaired 6.723e-2 (0 wrong), pentola 1.365e-7 (0 wrong), pentola repaired 6.723e-2 (0 wrong)
+offset L turned h 1 shell 2.3: stampo 1.740e-7 (0 wrong), stampo repaired 1.278e-1 (0 wrong), pentola 1.740e-7 (0 wrong), pentola repaired 1.278e-1 (0 wrong)
+offset L turned h 1 shell 0.6: stampo 1.740e-7 (0 wrong), stampo repaired 1.278e-1 (0 wrong), pentola 1.740e-7 (0 wrong), pentola repaired 1.278e-1 (0 wrong)
+offset cylinder off the lattice h 1 offset 4.3: stampo 2.876e-2 (6 wrong), stampo repaired 2.876e-2 (6 wrong), pentola 2.876e-2 (6 wrong), pentola repaired 2.876e-2 (6 wrong)
+offset cylinder off the lattice h 1 offset 0.4: stampo 2.445e-2 (2 wrong), stampo repaired 2.445e-2 (2 wrong), pentola 2.445e-2 (2 wrong), pentola repaired 2.445e-2 (2 wrong)
+offset cylinder off the lattice h 1 offset -0.4: stampo 2.236e-2 (0 wrong), stampo repaired 2.236e-2 (0 wrong), pentola 2.236e-2 (0 wrong), pentola repaired 2.236e-2 (0 wrong)
+offset cylinder off the lattice h 1 offset -2.7: stampo 2.180e-2 (0 wrong), stampo repaired 2.180e-2 (0 wrong), pentola 2.180e-2 (0 wrong), pentola repaired 2.180e-2 (0 wrong)
+offset cylinder off the lattice h 1 shell 2.3: stampo 2.445e-2 (0 wrong), stampo repaired 2.445e-2 (0 wrong), pentola 2.445e-2 (0 wrong), pentola repaired 2.445e-2 (0 wrong)
+offset cylinder off the lattice h 1 shell 0.6: stampo 2.445e-2 (0 wrong), stampo repaired 2.445e-2 (0 wrong), pentola 2.445e-2 (0 wrong), pentola repaired 2.445e-2 (0 wrong)
+offset cylinder a quarter off h 1 offset 4.3: stampo 3.494e-2 (32 wrong), stampo repaired 3.494e-2 (32 wrong), pentola 3.494e-2 (32 wrong), pentola repaired 3.494e-2 (32 wrong)
+offset cylinder a quarter off h 1 offset 0.4: stampo 3.494e-2 (0 wrong), stampo repaired 3.494e-2 (0 wrong), pentola 3.494e-2 (0 wrong), pentola repaired 3.494e-2 (0 wrong)
+offset cylinder a quarter off h 1 offset -0.4: stampo 2.636e-2 (0 wrong), stampo repaired 2.636e-2 (0 wrong), pentola 2.636e-2 (0 wrong), pentola repaired 2.636e-2 (0 wrong)
+offset cylinder a quarter off h 1 offset -2.7: stampo 1.967e-2 (0 wrong), stampo repaired 1.967e-2 (0 wrong), pentola 1.967e-2 (0 wrong), pentola repaired 1.967e-2 (0 wrong)
+offset cylinder a quarter off h 1 shell 2.3: stampo 3.494e-2 (0 wrong), stampo repaired 3.494e-2 (0 wrong), pentola 3.494e-2 (0 wrong), pentola repaired 3.494e-2 (0 wrong)
+offset cylinder a quarter off h 1 shell 0.6: stampo 3.494e-2 (0 wrong), stampo repaired 3.494e-2 (0 wrong), pentola 3.494e-2 (0 wrong), pentola repaired 3.494e-2 (0 wrong)
+offset cylinder turned h 1 offset 4.3: stampo 8.705e-2 (13 wrong), stampo repaired 1.359e-1 (13 wrong), pentola 8.705e-2 (13 wrong), pentola repaired 1.359e-1 (13 wrong)
+offset cylinder turned h 1 offset 0.4: stampo 8.705e-2 (6 wrong), stampo repaired 1.589e-1 (7 wrong), pentola 8.705e-2 (6 wrong), pentola repaired 1.589e-1 (7 wrong)
+offset cylinder turned h 1 offset -0.4: stampo 8.705e-2 (9 wrong), stampo repaired 1.589e-1 (9 wrong), pentola 8.705e-2 (9 wrong), pentola repaired 1.589e-1 (9 wrong)
+offset cylinder turned h 1 offset -2.7: stampo 3.077e-2 (1 wrong), stampo repaired 6.506e-2 (2 wrong), pentola 3.077e-2 (1 wrong), pentola repaired 6.506e-2 (2 wrong)
+offset cylinder turned h 1 shell 2.3: stampo 8.705e-2 (1 wrong), stampo repaired 1.589e-1 (1 wrong), pentola 8.705e-2 (1 wrong), pentola repaired 1.589e-1 (1 wrong)
+offset cylinder turned h 1 shell 0.6: stampo 8.705e-2 (8 wrong), stampo repaired 1.589e-1 (9 wrong), pentola 8.705e-2 (8 wrong), pentola repaired 1.589e-1 (9 wrong)
+offset sphere off the lattice h 1 offset 4.3: stampo 3.699e-2 (30 wrong), stampo repaired 3.699e-2 (29 wrong), pentola 3.699e-2 (30 wrong), pentola repaired 3.699e-2 (29 wrong)
+offset sphere off the lattice h 1 offset 0.4: stampo 3.723e-2 (21 wrong), stampo repaired 3.723e-2 (21 wrong), pentola 3.723e-2 (21 wrong), pentola repaired 3.723e-2 (21 wrong)
+offset sphere off the lattice h 1 offset -0.4: stampo 3.723e-2 (10 wrong), stampo repaired 3.723e-2 (10 wrong), pentola 3.723e-2 (10 wrong), pentola repaired 3.723e-2 (10 wrong)
+offset sphere off the lattice h 1 offset -2.7: stampo 3.694e-2 (4 wrong), stampo repaired 3.690e-2 (4 wrong), pentola 3.694e-2 (4 wrong), pentola repaired 3.690e-2 (4 wrong)
+offset sphere off the lattice h 1 shell 2.3: stampo 3.723e-2 (2 wrong), stampo repaired 3.723e-2 (2 wrong), pentola 3.723e-2 (2 wrong), pentola repaired 3.723e-2 (2 wrong)
+offset sphere off the lattice h 1 shell 0.6: stampo 3.723e-2 (11 wrong), stampo repaired 3.723e-2 (11 wrong), pentola 3.723e-2 (11 wrong), pentola repaired 3.723e-2 (11 wrong)
+offset sphere a quarter off h 1 offset 4.3: stampo 3.510e-2 (42 wrong), stampo repaired 3.510e-2 (42 wrong), pentola 3.510e-2 (42 wrong), pentola repaired 3.510e-2 (42 wrong)
+offset sphere a quarter off h 1 offset 0.4: stampo 3.537e-2 (15 wrong), stampo repaired 3.537e-2 (15 wrong), pentola 3.537e-2 (15 wrong), pentola repaired 3.537e-2 (15 wrong)
+offset sphere a quarter off h 1 offset -0.4: stampo 3.537e-2 (24 wrong), stampo repaired 3.537e-2 (27 wrong), pentola 3.537e-2 (24 wrong), pentola repaired 3.537e-2 (27 wrong)
+offset sphere a quarter off h 1 offset -2.7: stampo 3.537e-2 (12 wrong), stampo repaired 3.537e-2 (6 wrong), pentola 3.537e-2 (12 wrong), pentola repaired 3.537e-2 (6 wrong)
+offset sphere a quarter off h 1 shell 2.3: stampo 3.537e-2 (0 wrong), stampo repaired 3.537e-2 (0 wrong), pentola 3.537e-2 (0 wrong), pentola repaired 3.537e-2 (0 wrong)
+offset sphere a quarter off h 1 shell 0.6: stampo 3.537e-2 (24 wrong), stampo repaired 3.537e-2 (24 wrong), pentola 3.537e-2 (24 wrong), pentola repaired 3.537e-2 (24 wrong)
+offset sphere turned h 1 offset 4.3: stampo 3.387e-2 (26 wrong), stampo repaired 3.387e-2 (24 wrong), pentola 3.387e-2 (26 wrong), pentola repaired 3.387e-2 (24 wrong)
+offset sphere turned h 1 offset 0.4: stampo 3.387e-2 (14 wrong), stampo repaired 3.387e-2 (14 wrong), pentola 3.387e-2 (14 wrong), pentola repaired 3.387e-2 (14 wrong)
+offset sphere turned h 1 offset -0.4: stampo 3.387e-2 (28 wrong), stampo repaired 3.387e-2 (28 wrong), pentola 3.387e-2 (28 wrong), pentola repaired 3.387e-2 (28 wrong)
+offset sphere turned h 1 offset -2.7: stampo 3.379e-2 (8 wrong), stampo repaired 3.379e-2 (5 wrong), pentola 3.379e-2 (8 wrong), pentola repaired 3.379e-2 (5 wrong)
+offset sphere turned h 1 shell 2.3: stampo 3.387e-2 (5 wrong), stampo repaired 3.387e-2 (5 wrong), pentola 3.387e-2 (5 wrong), pentola repaired 3.387e-2 (5 wrong)
+offset sphere turned h 1 shell 0.6: stampo 3.387e-2 (3 wrong), stampo repaired 3.387e-2 (2 wrong), pentola 3.387e-2 (3 wrong), pentola repaired 3.387e-2 (2 wrong)
+offset torus off the lattice h 1 offset 4.3: stampo 6.711e-2 (76 wrong), stampo repaired 6.711e-2 (63 wrong), pentola 6.711e-2 (76 wrong), pentola repaired 6.711e-2 (63 wrong)
+offset torus off the lattice h 1 offset 0.4: stampo 6.731e-2 (37 wrong), stampo repaired 6.731e-2 (36 wrong), pentola 6.731e-2 (37 wrong), pentola repaired 6.731e-2 (36 wrong)
+offset torus off the lattice h 1 offset -0.4: stampo 6.731e-2 (12 wrong), stampo repaired 6.731e-2 (12 wrong), pentola 6.731e-2 (12 wrong), pentola repaired 6.731e-2 (12 wrong)
+offset torus off the lattice h 1 offset -2.7: stampo 6.349e-2 (4 wrong), stampo repaired 6.349e-2 (3 wrong), pentola 6.349e-2 (4 wrong), pentola repaired 6.349e-2 (3 wrong)
+offset torus off the lattice h 1 shell 2.3: stampo 6.731e-2 (3 wrong), stampo repaired 6.731e-2 (3 wrong), pentola 6.731e-2 (3 wrong), pentola repaired 6.731e-2 (3 wrong)
+offset torus off the lattice h 1 shell 0.6: stampo 6.731e-2 (8 wrong), stampo repaired 6.731e-2 (8 wrong), pentola 6.731e-2 (8 wrong), pentola repaired 6.731e-2 (8 wrong)
+offset torus a quarter off h 1 offset 4.3: stampo 6.290e-2 (58 wrong), stampo repaired 6.290e-2 (58 wrong), pentola 6.290e-2 (58 wrong), pentola repaired 6.290e-2 (58 wrong)
+offset torus a quarter off h 1 offset 0.4: stampo 6.290e-2 (30 wrong), stampo repaired 6.290e-2 (30 wrong), pentola 6.290e-2 (30 wrong), pentola repaired 6.290e-2 (30 wrong)
+offset torus a quarter off h 1 offset -0.4: stampo 6.290e-2 (28 wrong), stampo repaired 6.290e-2 (26 wrong), pentola 6.290e-2 (28 wrong), pentola repaired 6.290e-2 (26 wrong)
+offset torus a quarter off h 1 offset -2.7: stampo 6.060e-2 (4 wrong), stampo repaired 6.056e-2 (4 wrong), pentola 6.060e-2 (4 wrong), pentola repaired 6.056e-2 (4 wrong)
+offset torus a quarter off h 1 shell 2.3: stampo 6.290e-2 (0 wrong), stampo repaired 6.290e-2 (0 wrong), pentola 6.290e-2 (0 wrong), pentola repaired 6.290e-2 (0 wrong)
+offset torus a quarter off h 1 shell 0.6: stampo 6.290e-2 (10 wrong), stampo repaired 6.290e-2 (10 wrong), pentola 6.290e-2 (10 wrong), pentola repaired 6.290e-2 (10 wrong)
+offset torus turned h 1 offset 4.3: stampo 5.711e-2 (58 wrong), stampo repaired 5.711e-2 (57 wrong), pentola 5.711e-2 (58 wrong), pentola repaired 5.711e-2 (57 wrong)
+offset torus turned h 1 offset 0.4: stampo 5.868e-2 (33 wrong), stampo repaired 5.868e-2 (32 wrong), pentola 5.868e-2 (33 wrong), pentola repaired 5.868e-2 (32 wrong)
+offset torus turned h 1 offset -0.4: stampo 5.868e-2 (40 wrong), stampo repaired 5.868e-2 (39 wrong), pentola 5.868e-2 (40 wrong), pentola repaired 5.868e-2 (39 wrong)
+offset torus turned h 1 offset -2.7: stampo 5.631e-2 (2 wrong), stampo repaired 5.717e-2 (2 wrong), pentola 5.631e-2 (2 wrong), pentola repaired 5.717e-2 (2 wrong)
+offset torus turned h 1 shell 2.3: stampo 5.868e-2 (10 wrong), stampo repaired 5.868e-2 (8 wrong), pentola 5.868e-2 (10 wrong), pentola repaired 5.868e-2 (8 wrong)
+offset torus turned h 1 shell 0.6: stampo 5.868e-2 (18 wrong), stampo repaired 5.868e-2 (18 wrong), pentola 5.868e-2 (18 wrong), pentola repaired 5.868e-2 (18 wrong)
+offset tube off the lattice h 1 offset 4.3: stampo 3.663e-2 (4 wrong), stampo repaired 2.280e-2 (4 wrong), pentola 3.663e-2 (4 wrong), pentola repaired 2.280e-2 (4 wrong)
+offset tube off the lattice h 1 offset 0.4: stampo 3.811e-2 (14 wrong), stampo repaired 3.811e-2 (14 wrong), pentola 3.811e-2 (14 wrong), pentola repaired 3.811e-2 (14 wrong)
+offset tube off the lattice h 1 offset -0.4: stampo 3.811e-2 (65 wrong), stampo repaired 3.811e-2 (65 wrong), pentola 3.811e-2 (65 wrong), pentola repaired 3.811e-2 (65 wrong)
+offset tube off the lattice h 1 offset -2.7: stampo 3.811e-2 (0 wrong), stampo repaired 3.811e-2 (0 wrong), pentola 3.811e-2 (0 wrong), pentola repaired 3.811e-2 (0 wrong)
+offset tube off the lattice h 1 shell 2.3: stampo 3.811e-2 (0 wrong), stampo repaired 3.811e-2 (0 wrong), pentola 3.811e-2 (0 wrong), pentola repaired 3.811e-2 (0 wrong)
+offset tube off the lattice h 1 shell 0.6: stampo 3.811e-2 (0 wrong), stampo repaired 3.811e-2 (0 wrong), pentola 3.811e-2 (0 wrong), pentola repaired 3.811e-2 (0 wrong)
+offset tube a quarter off h 1 offset 4.3: stampo 2.884e-2 (31 wrong), stampo repaired 2.163e-2 (30 wrong), pentola 2.884e-2 (31 wrong), pentola repaired 2.163e-2 (30 wrong)
+offset tube a quarter off h 1 offset 0.4: stampo 4.299e-2 (2 wrong), stampo repaired 4.299e-2 (2 wrong), pentola 4.299e-2 (2 wrong), pentola repaired 4.299e-2 (2 wrong)
+offset tube a quarter off h 1 offset -0.4: stampo 4.299e-2 (0 wrong), stampo repaired 4.299e-2 (0 wrong), pentola 4.299e-2 (0 wrong), pentola repaired 4.299e-2 (0 wrong)
+offset tube a quarter off h 1 offset -2.7: stampo 4.299e-2 (0 wrong), stampo repaired 4.299e-2 (0 wrong), pentola 4.299e-2 (0 wrong), pentola repaired 4.299e-2 (0 wrong)
+offset tube a quarter off h 1 shell 2.3: stampo 4.299e-2 (0 wrong), stampo repaired 4.299e-2 (0 wrong), pentola 4.299e-2 (0 wrong), pentola repaired 4.299e-2 (0 wrong)
+offset tube a quarter off h 1 shell 0.6: stampo 4.299e-2 (0 wrong), stampo repaired 4.299e-2 (0 wrong), pentola 4.299e-2 (0 wrong), pentola repaired 4.299e-2 (0 wrong)
+offset tube turned h 1 offset 4.3: stampo 1.206e-1 (12 wrong), stampo repaired 1.292e-1 (12 wrong), pentola 1.206e-1 (12 wrong), pentola repaired 1.292e-1 (12 wrong)
+offset tube turned h 1 offset 0.4: stampo 1.497e-1 (15 wrong), stampo repaired 1.479e-1 (14 wrong), pentola 1.497e-1 (15 wrong), pentola repaired 1.479e-1 (14 wrong)
+offset tube turned h 1 offset -0.4: stampo 1.497e-1 (15 wrong), stampo repaired 1.479e-1 (15 wrong), pentola 1.497e-1 (15 wrong), pentola repaired 1.479e-1 (15 wrong)
+offset tube turned h 1 offset -2.7: stampo 1.497e-1 (6 wrong), stampo repaired 1.479e-1 (8 wrong), pentola 1.497e-1 (6 wrong), pentola repaired 1.479e-1 (8 wrong)
+offset tube turned h 1 shell 2.3: stampo 1.497e-1 (9 wrong), stampo repaired 1.479e-1 (8 wrong), pentola 1.497e-1 (9 wrong), pentola repaired 1.479e-1 (8 wrong)
+offset tube turned h 1 shell 0.6: stampo 1.497e-1 (8 wrong), stampo repaired 1.479e-1 (8 wrong), pentola 1.497e-1 (8 wrong), pentola repaired 1.479e-1 (8 wrong)
+offset plate 1.5 off the lattice h 1 offset 4.3: stampo 1.466e-7 (0 wrong), stampo repaired 1.466e-7 (0 wrong), pentola 1.466e-7 (0 wrong), pentola repaired 1.466e-7 (0 wrong)
+offset plate 1.5 off the lattice h 1 offset 0.4: stampo 1.463e-7 (0 wrong), stampo repaired 1.463e-7 (0 wrong), pentola 1.463e-7 (0 wrong), pentola repaired 1.463e-7 (0 wrong)
+offset plate 1.5 off the lattice h 1 offset -0.4: stampo 1.391e-7 (0 wrong), stampo repaired 1.391e-7 (0 wrong), pentola 1.391e-7 (0 wrong), pentola repaired 1.391e-7 (0 wrong)
+offset plate 1.5 off the lattice h 1 offset -2.7: stampo 1.068e-7 (0 wrong), stampo repaired 1.068e-7 (0 wrong), pentola 1.068e-7 (0 wrong), pentola repaired 1.068e-7 (0 wrong)
+offset plate 1.5 off the lattice h 1 shell 2.3: stampo 1.378e-7 (0 wrong), stampo repaired 1.378e-7 (0 wrong), pentola 1.378e-7 (0 wrong), pentola repaired 1.378e-7 (0 wrong)
+offset plate 1.5 off the lattice h 1 shell 0.6: stampo 1.378e-7 (0 wrong), stampo repaired 1.378e-7 (0 wrong), pentola 1.378e-7 (0 wrong), pentola repaired 1.378e-7 (0 wrong)
+offset plate 1.5 a quarter off h 1 offset 4.3: stampo 1.178e-7 (0 wrong), stampo repaired 1.178e-7 (0 wrong), pentola 1.178e-7 (0 wrong), pentola repaired 1.178e-7 (0 wrong)
+offset plate 1.5 a quarter off h 1 offset 0.4: stampo 1.139e-7 (0 wrong), stampo repaired 1.139e-7 (0 wrong), pentola 1.139e-7 (0 wrong), pentola repaired 1.139e-7 (0 wrong)
+offset plate 1.5 a quarter off h 1 offset -0.4: stampo 1.191e-7 (0 wrong), stampo repaired 1.191e-7 (0 wrong), pentola 1.191e-7 (0 wrong), pentola repaired 1.191e-7 (0 wrong)
+offset plate 1.5 a quarter off h 1 offset -2.7: stampo 4.768e-8 (0 wrong), stampo repaired 4.768e-8 (0 wrong), pentola 4.768e-8 (0 wrong), pentola repaired 4.768e-8 (0 wrong)
+offset plate 1.5 a quarter off h 1 shell 2.3: stampo 1.172e-7 (0 wrong), stampo repaired 1.172e-7 (0 wrong), pentola 1.172e-7 (0 wrong), pentola repaired 1.172e-7 (0 wrong)
+offset plate 1.5 a quarter off h 1 shell 0.6: stampo 1.172e-7 (0 wrong), stampo repaired 1.172e-7 (0 wrong), pentola 1.172e-7 (0 wrong), pentola repaired 1.172e-7 (0 wrong)
+offset plate 1.5 turned h 1 offset 4.3: stampo 1.489e-7 (0 wrong), stampo repaired 1.886e-1 (4 wrong), pentola 1.489e-7 (0 wrong), pentola repaired 1.886e-1 (4 wrong)
+offset plate 1.5 turned h 1 offset 0.4: stampo 1.538e-7 (0 wrong), stampo repaired 2.184e-1 (0 wrong), pentola 1.538e-7 (0 wrong), pentola repaired 2.184e-1 (0 wrong)
+offset plate 1.5 turned h 1 offset -0.4: stampo 1.604e-7 (0 wrong), stampo repaired 2.184e-1 (0 wrong), pentola 1.604e-7 (0 wrong), pentola repaired 2.184e-1 (0 wrong)
+offset plate 1.5 turned h 1 offset -2.7: stampo 1.346e-7 (0 wrong), stampo repaired 1.772e-1 (0 wrong), pentola 1.346e-7 (0 wrong), pentola repaired 1.772e-1 (0 wrong)
+offset plate 1.5 turned h 1 shell 2.3: stampo 1.516e-7 (0 wrong), stampo repaired 2.184e-1 (0 wrong), pentola 1.516e-7 (0 wrong), pentola repaired 2.184e-1 (0 wrong)
+offset plate 1.5 turned h 1 shell 0.6: stampo 1.516e-7 (0 wrong), stampo repaired 2.184e-1 (2 wrong), pentola 1.516e-7 (0 wrong), pentola repaired 2.184e-1 (2 wrong)
+offset box off the lattice h 0.5 offset 4.3: stampo 1.483e-7 (0 wrong), stampo repaired 1.483e-7 (0 wrong), pentola 1.483e-7 (0 wrong), pentola repaired 1.483e-7 (0 wrong)
+offset box off the lattice h 0.5 offset 0.4: stampo 1.438e-7 (0 wrong), stampo repaired 1.438e-7 (0 wrong), pentola 1.438e-7 (0 wrong), pentola repaired 1.438e-7 (0 wrong)
+offset box off the lattice h 0.5 offset -0.4: stampo 1.446e-7 (0 wrong), stampo repaired 1.446e-7 (0 wrong), pentola 1.446e-7 (0 wrong), pentola repaired 1.446e-7 (0 wrong)
+offset box off the lattice h 0.5 offset -2.7: stampo 5.913e-8 (0 wrong), stampo repaired 5.913e-8 (0 wrong), pentola 5.913e-8 (0 wrong), pentola repaired 5.913e-8 (0 wrong)
+offset box off the lattice h 0.5 shell 2.3: stampo 1.409e-7 (0 wrong), stampo repaired 1.409e-7 (0 wrong), pentola 1.409e-7 (0 wrong), pentola repaired 1.409e-7 (0 wrong)
+offset box off the lattice h 0.5 shell 0.6: stampo 1.409e-7 (0 wrong), stampo repaired 1.409e-7 (0 wrong), pentola 1.409e-7 (0 wrong), pentola repaired 1.409e-7 (0 wrong)
+offset box a quarter off h 0.5 offset 4.3: stampo 1.188e-7 (0 wrong), stampo repaired 1.188e-7 (0 wrong), pentola 1.188e-7 (0 wrong), pentola repaired 1.188e-7 (0 wrong)
+offset box a quarter off h 0.5 offset 0.4: stampo 1.153e-7 (0 wrong), stampo repaired 1.153e-7 (0 wrong), pentola 1.153e-7 (0 wrong), pentola repaired 1.153e-7 (0 wrong)
+offset box a quarter off h 0.5 offset -0.4: stampo 1.132e-7 (0 wrong), stampo repaired 1.132e-7 (0 wrong), pentola 1.132e-7 (0 wrong), pentola repaired 1.132e-7 (0 wrong)
+offset box a quarter off h 0.5 offset -2.7: stampo 9.537e-8 (0 wrong), stampo repaired 9.537e-8 (0 wrong), pentola 9.537e-8 (0 wrong), pentola repaired 9.537e-8 (0 wrong)
+offset box a quarter off h 0.5 shell 2.3: stampo 1.154e-7 (0 wrong), stampo repaired 1.154e-7 (0 wrong), pentola 1.154e-7 (0 wrong), pentola repaired 1.154e-7 (0 wrong)
+offset box a quarter off h 0.5 shell 0.6: stampo 1.154e-7 (0 wrong), stampo repaired 1.154e-7 (0 wrong), pentola 1.154e-7 (0 wrong), pentola repaired 1.154e-7 (0 wrong)
+offset box turned h 0.5 offset 4.3: stampo 1.481e-2 (0 wrong), stampo repaired 1.816e-1 (5 wrong), pentola 1.481e-2 (0 wrong), pentola repaired 1.816e-1 (5 wrong)
+offset box turned h 0.5 offset 0.4: stampo 3.254e-1 (0 wrong), stampo repaired 2.811e-1 (1 wrong), pentola 3.254e-1 (0 wrong), pentola repaired 2.811e-1 (1 wrong)
+offset box turned h 0.5 offset -0.4: stampo 3.254e-1 (0 wrong), stampo repaired 2.811e-1 (0 wrong), pentola 3.254e-1 (0 wrong), pentola repaired 2.811e-1 (0 wrong)
+offset box turned h 0.5 offset -2.7: stampo 1.374e-7 (0 wrong), stampo repaired 1.380e-7 (0 wrong), pentola 1.374e-7 (0 wrong), pentola repaired 1.380e-7 (0 wrong)
+offset box turned h 0.5 shell 2.3: stampo 3.254e-1 (0 wrong), stampo repaired 2.811e-1 (0 wrong), pentola 3.254e-1 (0 wrong), pentola repaired 2.811e-1 (0 wrong)
+offset box turned h 0.5 shell 0.6: stampo 5.630e-2 (0 wrong), stampo repaired 2.095e-1 (0 wrong), pentola 5.630e-2 (0 wrong), pentola repaired 2.095e-1 (0 wrong)
+offset L off the lattice h 0.5 offset 4.3: stampo 1.483e-7 (0 wrong), stampo repaired 1.483e-7 (0 wrong), pentola 1.483e-7 (0 wrong), pentola repaired 1.483e-7 (0 wrong)
+offset L off the lattice h 0.5 offset 0.4: stampo 1.438e-7 (0 wrong), stampo repaired 1.438e-7 (0 wrong), pentola 1.438e-7 (0 wrong), pentola repaired 1.438e-7 (0 wrong)
+offset L off the lattice h 0.5 offset -0.4: stampo 1.446e-7 (0 wrong), stampo repaired 1.446e-7 (0 wrong), pentola 1.446e-7 (0 wrong), pentola repaired 1.446e-7 (0 wrong)
+offset L off the lattice h 0.5 offset -2.7: stampo 1.177e-7 (0 wrong), stampo repaired 1.177e-7 (0 wrong), pentola 1.177e-7 (0 wrong), pentola repaired 1.177e-7 (0 wrong)
+offset L off the lattice h 0.5 shell 2.3: stampo 1.409e-7 (0 wrong), stampo repaired 1.409e-7 (0 wrong), pentola 1.409e-7 (0 wrong), pentola repaired 1.409e-7 (0 wrong)
+offset L off the lattice h 0.5 shell 0.6: stampo 1.409e-7 (0 wrong), stampo repaired 1.409e-7 (0 wrong), pentola 1.409e-7 (0 wrong), pentola repaired 1.409e-7 (0 wrong)
+offset L a quarter off h 0.5 offset 4.3: stampo 1.188e-7 (0 wrong), stampo repaired 1.188e-7 (0 wrong), pentola 1.188e-7 (0 wrong), pentola repaired 1.188e-7 (0 wrong)
+offset L a quarter off h 0.5 offset 0.4: stampo 1.153e-7 (0 wrong), stampo repaired 1.153e-7 (0 wrong), pentola 1.153e-7 (0 wrong), pentola repaired 1.153e-7 (0 wrong)
+offset L a quarter off h 0.5 offset -0.4: stampo 1.132e-7 (0 wrong), stampo repaired 1.132e-7 (0 wrong), pentola 1.132e-7 (0 wrong), pentola repaired 1.132e-7 (0 wrong)
+offset L a quarter off h 0.5 offset -2.7: stampo 1.190e-7 (0 wrong), stampo repaired 1.190e-7 (0 wrong), pentola 1.190e-7 (0 wrong), pentola repaired 1.190e-7 (0 wrong)
+offset L a quarter off h 0.5 shell 2.3: stampo 1.154e-7 (0 wrong), stampo repaired 1.154e-7 (0 wrong), pentola 1.154e-7 (0 wrong), pentola repaired 1.154e-7 (0 wrong)
+offset L a quarter off h 0.5 shell 0.6: stampo 1.154e-7 (0 wrong), stampo repaired 1.154e-7 (0 wrong), pentola 1.154e-7 (0 wrong), pentola repaired 1.154e-7 (0 wrong)
+offset L turned h 0.5 offset 4.3: stampo 1.481e-2 (0 wrong), stampo repaired 1.816e-1 (7 wrong), pentola 1.481e-2 (0 wrong), pentola repaired 1.816e-1 (7 wrong)
+offset L turned h 0.5 offset 0.4: stampo 3.254e-1 (0 wrong), stampo repaired 2.811e-1 (2 wrong), pentola 3.254e-1 (0 wrong), pentola repaired 2.811e-1 (2 wrong)
+offset L turned h 0.5 offset -0.4: stampo 3.254e-1 (0 wrong), stampo repaired 2.811e-1 (0 wrong), pentola 3.254e-1 (0 wrong), pentola repaired 2.811e-1 (0 wrong)
+offset L turned h 0.5 offset -2.7: stampo 1.424e-7 (0 wrong), stampo repaired 1.541e-1 (1 wrong), pentola 1.424e-7 (0 wrong), pentola repaired 1.541e-1 (1 wrong)
+offset L turned h 0.5 shell 2.3: stampo 3.254e-1 (0 wrong), stampo repaired 2.811e-1 (1 wrong), pentola 3.254e-1 (0 wrong), pentola repaired 2.811e-1 (1 wrong)
+offset L turned h 0.5 shell 0.6: stampo 5.630e-2 (0 wrong), stampo repaired 2.095e-1 (2 wrong), pentola 5.630e-2 (0 wrong), pentola repaired 2.095e-1 (2 wrong)
+offset cylinder off the lattice h 0.5 offset 4.3: stampo 1.304e-2 (2 wrong), stampo repaired 1.304e-2 (2 wrong), pentola 1.304e-2 (2 wrong), pentola repaired 1.304e-2 (2 wrong)
+offset cylinder off the lattice h 0.5 offset 0.4: stampo 1.308e-2 (1 wrong), stampo repaired 1.308e-2 (1 wrong), pentola 1.308e-2 (1 wrong), pentola repaired 1.308e-2 (1 wrong)
+offset cylinder off the lattice h 0.5 offset -0.4: stampo 1.308e-2 (0 wrong), stampo repaired 1.308e-2 (0 wrong), pentola 1.308e-2 (0 wrong), pentola repaired 1.308e-2 (0 wrong)
+offset cylinder off the lattice h 0.5 offset -2.7: stampo 1.057e-2 (0 wrong), stampo repaired 1.057e-2 (0 wrong), pentola 1.057e-2 (0 wrong), pentola repaired 1.057e-2 (0 wrong)
+offset cylinder off the lattice h 0.5 shell 2.3: stampo 1.308e-2 (0 wrong), stampo repaired 1.308e-2 (0 wrong), pentola 1.308e-2 (0 wrong), pentola repaired 1.308e-2 (0 wrong)
+offset cylinder off the lattice h 0.5 shell 0.6: stampo 1.308e-2 (0 wrong), stampo repaired 1.308e-2 (0 wrong), pentola 1.308e-2 (0 wrong), pentola repaired 1.308e-2 (0 wrong)
+offset cylinder a quarter off h 0.5 offset 4.3: stampo 1.694e-2 (71 wrong), stampo repaired 1.694e-2 (71 wrong), pentola 1.694e-2 (71 wrong), pentola repaired 1.694e-2 (71 wrong)
+offset cylinder a quarter off h 0.5 offset 0.4: stampo 1.675e-2 (2 wrong), stampo repaired 1.675e-2 (2 wrong), pentola 1.675e-2 (2 wrong), pentola repaired 1.675e-2 (2 wrong)
+offset cylinder a quarter off h 0.5 offset -0.4: stampo 1.225e-2 (0 wrong), stampo repaired 1.225e-2 (0 wrong), pentola 1.225e-2 (0 wrong), pentola repaired 1.225e-2 (0 wrong)
+offset cylinder a quarter off h 0.5 offset -2.7: stampo 1.034e-2 (0 wrong), stampo repaired 1.034e-2 (0 wrong), pentola 1.034e-2 (0 wrong), pentola repaired 1.034e-2 (0 wrong)
+offset cylinder a quarter off h 0.5 shell 2.3: stampo 1.367e-2 (0 wrong), stampo repaired 1.367e-2 (0 wrong), pentola 1.367e-2 (0 wrong), pentola repaired 1.367e-2 (0 wrong)
+offset cylinder a quarter off h 0.5 shell 0.6: stampo 1.367e-2 (0 wrong), stampo repaired 1.367e-2 (0 wrong), pentola 1.367e-2 (0 wrong), pentola repaired 1.367e-2 (0 wrong)
+offset cylinder turned h 0.5 offset 4.3: stampo 1.047e-1 (33 wrong), stampo repaired 1.047e-1 (31 wrong), pentola 1.047e-1 (33 wrong), pentola repaired 1.047e-1 (31 wrong)
+offset cylinder turned h 0.5 offset 0.4: stampo 1.410e-1 (10 wrong), stampo repaired 1.410e-1 (9 wrong), pentola 1.410e-1 (10 wrong), pentola repaired 1.410e-1 (9 wrong)
+offset cylinder turned h 0.5 offset -0.4: stampo 1.410e-1 (8 wrong), stampo repaired 1.410e-1 (7 wrong), pentola 1.410e-1 (8 wrong), pentola repaired 1.410e-1 (7 wrong)
+offset cylinder turned h 0.5 offset -2.7: stampo 9.603e-3 (6 wrong), stampo repaired 8.005e-3 (7 wrong), pentola 9.603e-3 (6 wrong), pentola repaired 8.005e-3 (7 wrong)
+offset cylinder turned h 0.5 shell 2.3: stampo 1.410e-1 (4 wrong), stampo repaired 1.410e-1 (2 wrong), pentola 1.410e-1 (4 wrong), pentola repaired 1.410e-1 (2 wrong)
+offset cylinder turned h 0.5 shell 0.6: stampo 1.410e-1 (11 wrong), stampo repaired 1.410e-1 (15 wrong), pentola 1.410e-1 (11 wrong), pentola repaired 1.410e-1 (15 wrong)
+offset sphere off the lattice h 0.5 offset 4.3: stampo 2.007e-2 (54 wrong), stampo repaired 2.007e-2 (52 wrong), pentola 2.007e-2 (54 wrong), pentola repaired 2.007e-2 (52 wrong)
+offset sphere off the lattice h 0.5 offset 0.4: stampo 2.028e-2 (18 wrong), stampo repaired 2.028e-2 (18 wrong), pentola 2.028e-2 (18 wrong), pentola repaired 2.028e-2 (18 wrong)
+offset sphere off the lattice h 0.5 offset -0.4: stampo 2.028e-2 (22 wrong), stampo repaired 2.028e-2 (19 wrong), pentola 2.028e-2 (22 wrong), pentola repaired 2.028e-2 (19 wrong)
+offset sphere off the lattice h 0.5 offset -2.7: stampo 1.590e-2 (5 wrong), stampo repaired 1.590e-2 (4 wrong), pentola 1.590e-2 (5 wrong), pentola repaired 1.590e-2 (4 wrong)
+offset sphere off the lattice h 0.5 shell 2.3: stampo 2.028e-2 (7 wrong), stampo repaired 2.028e-2 (7 wrong), pentola 2.028e-2 (7 wrong), pentola repaired 2.028e-2 (7 wrong)
+offset sphere off the lattice h 0.5 shell 0.6: stampo 2.028e-2 (11 wrong), stampo repaired 2.028e-2 (12 wrong), pentola 2.028e-2 (11 wrong), pentola repaired 2.028e-2 (12 wrong)
+offset sphere a quarter off h 0.5 offset 4.3: stampo 1.863e-2 (48 wrong), stampo repaired 1.863e-2 (48 wrong), pentola 1.863e-2 (48 wrong), pentola repaired 1.863e-2 (48 wrong)
+offset sphere a quarter off h 0.5 offset 0.4: stampo 1.889e-2 (6 wrong), stampo repaired 1.889e-2 (6 wrong), pentola 1.889e-2 (6 wrong), pentola repaired 1.889e-2 (6 wrong)
+offset sphere a quarter off h 0.5 offset -0.4: stampo 1.889e-2 (0 wrong), stampo repaired 1.889e-2 (0 wrong), pentola 1.889e-2 (0 wrong), pentola repaired 1.889e-2 (0 wrong)
+offset sphere a quarter off h 0.5 offset -2.7: stampo 1.476e-2 (0 wrong), stampo repaired 1.476e-2 (0 wrong), pentola 1.476e-2 (0 wrong), pentola repaired 1.476e-2 (0 wrong)
+offset sphere a quarter off h 0.5 shell 2.3: stampo 1.889e-2 (6 wrong), stampo repaired 1.889e-2 (6 wrong), pentola 1.889e-2 (6 wrong), pentola repaired 1.889e-2 (6 wrong)
+offset sphere a quarter off h 0.5 shell 0.6: stampo 1.889e-2 (6 wrong), stampo repaired 1.889e-2 (0 wrong), pentola 1.889e-2 (6 wrong), pentola repaired 1.889e-2 (0 wrong)
+offset sphere turned h 0.5 offset 4.3: stampo 1.834e-2 (50 wrong), stampo repaired 1.834e-2 (50 wrong), pentola 1.834e-2 (50 wrong), pentola repaired 1.834e-2 (50 wrong)
+offset sphere turned h 0.5 offset 0.4: stampo 1.840e-2 (24 wrong), stampo repaired 1.840e-2 (23 wrong), pentola 1.840e-2 (24 wrong), pentola repaired 1.840e-2 (23 wrong)
+offset sphere turned h 0.5 offset -0.4: stampo 1.840e-2 (13 wrong), stampo repaired 1.840e-2 (13 wrong), pentola 1.840e-2 (13 wrong), pentola repaired 1.840e-2 (13 wrong)
+offset sphere turned h 0.5 offset -2.7: stampo 1.485e-2 (6 wrong), stampo repaired 1.494e-2 (5 wrong), pentola 1.485e-2 (6 wrong), pentola repaired 1.494e-2 (5 wrong)
+offset sphere turned h 0.5 shell 2.3: stampo 1.840e-2 (2 wrong), stampo repaired 1.840e-2 (2 wrong), pentola 1.840e-2 (2 wrong), pentola repaired 1.840e-2 (2 wrong)
+offset sphere turned h 0.5 shell 0.6: stampo 1.840e-2 (15 wrong), stampo repaired 1.840e-2 (15 wrong), pentola 1.840e-2 (15 wrong), pentola repaired 1.840e-2 (15 wrong)
+offset torus off the lattice h 0.5 offset 4.3: stampo 3.248e-2 (115 wrong), stampo repaired 2.997e-2 (114 wrong), pentola 3.248e-2 (115 wrong), pentola repaired 2.997e-2 (114 wrong)
+offset torus off the lattice h 0.5 offset 0.4: stampo 3.209e-2 (101 wrong), stampo repaired 3.142e-2 (100 wrong), pentola 3.209e-2 (101 wrong), pentola repaired 3.142e-2 (100 wrong)
+offset torus off the lattice h 0.5 offset -0.4: stampo 3.209e-2 (53 wrong), stampo repaired 3.142e-2 (45 wrong), pentola 3.209e-2 (53 wrong), pentola repaired 3.142e-2 (45 wrong)
+offset torus off the lattice h 0.5 offset -2.7: stampo 2.561e-2 (4 wrong), stampo repaired 2.233e-2 (3 wrong), pentola 2.561e-2 (4 wrong), pentola repaired 2.233e-2 (3 wrong)
+offset torus off the lattice h 0.5 shell 2.3: stampo 3.209e-2 (11 wrong), stampo repaired 3.142e-2 (6 wrong), pentola 3.209e-2 (11 wrong), pentola repaired 3.142e-2 (6 wrong)
+offset torus off the lattice h 0.5 shell 0.6: stampo 3.209e-2 (53 wrong), stampo repaired 3.142e-2 (58 wrong), pentola 3.209e-2 (53 wrong), pentola repaired 3.142e-2 (58 wrong)
+offset torus a quarter off h 0.5 offset 4.3: stampo 2.991e-2 (126 wrong), stampo repaired 2.991e-2 (123 wrong), pentola 2.991e-2 (126 wrong), pentola repaired 2.991e-2 (123 wrong)
+offset torus a quarter off h 0.5 offset 0.4: stampo 3.041e-2 (58 wrong), stampo repaired 3.041e-2 (46 wrong), pentola 3.041e-2 (58 wrong), pentola repaired 3.041e-2 (46 wrong)
+offset torus a quarter off h 0.5 offset -0.4: stampo 3.036e-2 (16 wrong), stampo repaired 3.036e-2 (10 wrong), pentola 3.036e-2 (16 wrong), pentola repaired 3.036e-2 (10 wrong)
+offset torus a quarter off h 0.5 offset -2.7: stampo 2.772e-2 (9 wrong), stampo repaired 2.202e-2 (6 wrong), pentola 2.772e-2 (9 wrong), pentola repaired 2.202e-2 (6 wrong)
+offset torus a quarter off h 0.5 shell 2.3: stampo 3.036e-2 (18 wrong), stampo repaired 3.036e-2 (14 wrong), pentola 3.036e-2 (18 wrong), pentola repaired 3.036e-2 (14 wrong)
+offset torus a quarter off h 0.5 shell 0.6: stampo 3.036e-2 (47 wrong), stampo repaired 3.036e-2 (44 wrong), pentola 3.036e-2 (47 wrong), pentola repaired 3.036e-2 (44 wrong)
+offset torus turned h 0.5 offset 4.3: stampo 3.105e-2 (113 wrong), stampo repaired 3.105e-2 (114 wrong), pentola 3.105e-2 (113 wrong), pentola repaired 3.105e-2 (114 wrong)
+offset torus turned h 0.5 offset 0.4: stampo 3.037e-2 (36 wrong), stampo repaired 3.034e-2 (37 wrong), pentola 3.037e-2 (36 wrong), pentola repaired 3.034e-2 (37 wrong)
+offset torus turned h 0.5 offset -0.4: stampo 3.037e-2 (30 wrong), stampo repaired 3.034e-2 (25 wrong), pentola 3.037e-2 (30 wrong), pentola repaired 3.034e-2 (25 wrong)
+offset torus turned h 0.5 offset -2.7: stampo 2.795e-2 (10 wrong), stampo repaired 2.298e-2 (7 wrong), pentola 2.795e-2 (10 wrong), pentola repaired 2.298e-2 (7 wrong)
+offset torus turned h 0.5 shell 2.3: stampo 3.037e-2 (11 wrong), stampo repaired 3.034e-2 (8 wrong), pentola 3.037e-2 (11 wrong), pentola repaired 3.034e-2 (8 wrong)
+offset torus turned h 0.5 shell 0.6: stampo 3.037e-2 (38 wrong), stampo repaired 3.034e-2 (34 wrong), pentola 3.037e-2 (38 wrong), pentola repaired 3.034e-2 (34 wrong)
+offset tube off the lattice h 0.5 offset 4.3: stampo 2.115e-2 (5 wrong), stampo repaired 1.348e-2 (5 wrong), pentola 2.115e-2 (5 wrong), pentola repaired 1.348e-2 (5 wrong)
+offset tube off the lattice h 0.5 offset 0.4: stampo 2.294e-2 (1 wrong), stampo repaired 2.294e-2 (1 wrong), pentola 2.294e-2 (1 wrong), pentola repaired 2.294e-2 (1 wrong)
+offset tube off the lattice h 0.5 offset -0.4: stampo 2.294e-2 (0 wrong), stampo repaired 2.294e-2 (0 wrong), pentola 2.294e-2 (0 wrong), pentola repaired 2.294e-2 (0 wrong)
+offset tube off the lattice h 0.5 offset -2.7: stampo 2.219e-2 (17 wrong), stampo repaired 2.219e-2 (17 wrong), pentola 2.219e-2 (17 wrong), pentola repaired 2.219e-2 (17 wrong)
+offset tube off the lattice h 0.5 shell 2.3: stampo 2.294e-2 (38 wrong), stampo repaired 2.294e-2 (38 wrong), pentola 2.294e-2 (38 wrong), pentola repaired 2.294e-2 (38 wrong)
+offset tube off the lattice h 0.5 shell 0.6: stampo 2.294e-2 (0 wrong), stampo repaired 2.294e-2 (0 wrong), pentola 2.294e-2 (0 wrong), pentola repaired 2.294e-2 (0 wrong)
+offset tube a quarter off h 0.5 offset 4.3: stampo 1.779e-2 (14 wrong), stampo repaired 1.012e-2 (14 wrong), pentola 1.779e-2 (14 wrong), pentola repaired 1.012e-2 (14 wrong)
+offset tube a quarter off h 0.5 offset 0.4: stampo 2.146e-2 (4 wrong), stampo repaired 1.944e-2 (4 wrong), pentola 2.146e-2 (4 wrong), pentola repaired 1.944e-2 (4 wrong)
+offset tube a quarter off h 0.5 offset -0.4: stampo 2.146e-2 (0 wrong), stampo repaired 1.944e-2 (0 wrong), pentola 2.146e-2 (0 wrong), pentola repaired 1.944e-2 (0 wrong)
+offset tube a quarter off h 0.5 offset -2.7: stampo 1.915e-2 (0 wrong), stampo repaired 1.915e-2 (0 wrong), pentola 1.915e-2 (0 wrong), pentola repaired 1.915e-2 (0 wrong)
+offset tube a quarter off h 0.5 shell 2.3: stampo 2.146e-2 (0 wrong), stampo repaired 1.944e-2 (0 wrong), pentola 2.146e-2 (0 wrong), pentola repaired 1.944e-2 (0 wrong)
+offset tube a quarter off h 0.5 shell 0.6: stampo 2.146e-2 (0 wrong), stampo repaired 1.944e-2 (0 wrong), pentola 2.146e-2 (0 wrong), pentola repaired 1.944e-2 (0 wrong)
+offset tube turned h 0.5 offset 4.3: stampo 1.103e-1 (38 wrong), stampo repaired 1.153e-1 (41 wrong), pentola 1.103e-1 (38 wrong), pentola repaired 1.153e-1 (41 wrong)
+offset tube turned h 0.5 offset 0.4: stampo 1.596e-1 (20 wrong), stampo repaired 1.747e-1 (16 wrong), pentola 1.596e-1 (20 wrong), pentola repaired 1.747e-1 (16 wrong)
+offset tube turned h 0.5 offset -0.4: stampo 1.556e-1 (15 wrong), stampo repaired 1.747e-1 (13 wrong), pentola 1.556e-1 (15 wrong), pentola repaired 1.747e-1 (13 wrong)
+offset tube turned h 0.5 offset -2.7: stampo 2.385e-2 (11 wrong), stampo repaired 2.385e-2 (10 wrong), pentola 2.385e-2 (11 wrong), pentola repaired 2.385e-2 (10 wrong)
+offset tube turned h 0.5 shell 2.3: stampo 1.556e-1 (10 wrong), stampo repaired 1.747e-1 (11 wrong), pentola 1.556e-1 (10 wrong), pentola repaired 1.747e-1 (11 wrong)
+offset tube turned h 0.5 shell 0.6: stampo 1.556e-1 (22 wrong), stampo repaired 1.747e-1 (17 wrong), pentola 1.556e-1 (22 wrong), pentola repaired 1.747e-1 (17 wrong)
+offset plate 1.5 off the lattice h 0.5 offset 4.3: stampo 1.483e-7 (0 wrong), stampo repaired 1.483e-7 (0 wrong), pentola 1.483e-7 (0 wrong), pentola repaired 1.483e-7 (0 wrong)
+offset plate 1.5 off the lattice h 0.5 offset 0.4: stampo 1.435e-7 (0 wrong), stampo repaired 1.435e-7 (0 wrong), pentola 1.435e-7 (0 wrong), pentola repaired 1.435e-7 (0 wrong)
+offset plate 1.5 off the lattice h 0.5 offset -0.4: stampo 1.275e-7 (0 wrong), stampo repaired 1.275e-7 (0 wrong), pentola 1.275e-7 (0 wrong), pentola repaired 1.275e-7 (0 wrong)
+offset plate 1.5 off the lattice h 0.5 offset -2.7: stampo 0.000e0 (0 wrong), stampo repaired 0.000e0 (0 wrong), pentola 0.000e0 (0 wrong), pentola repaired 0.000e0 (0 wrong)
+offset plate 1.5 off the lattice h 0.5 shell 2.3: stampo 1.378e-7 (0 wrong), stampo repaired 1.378e-7 (0 wrong), pentola 1.378e-7 (0 wrong), pentola repaired 1.378e-7 (0 wrong)
+offset plate 1.5 off the lattice h 0.5 shell 0.6: stampo 1.378e-7 (0 wrong), stampo repaired 1.378e-7 (0 wrong), pentola 1.378e-7 (0 wrong), pentola repaired 1.378e-7 (0 wrong)
+offset plate 1.5 a quarter off h 0.5 offset 4.3: stampo 1.188e-7 (0 wrong), stampo repaired 1.188e-7 (0 wrong), pentola 1.188e-7 (0 wrong), pentola repaired 1.188e-7 (0 wrong)
+offset plate 1.5 a quarter off h 0.5 offset 0.4: stampo 1.153e-7 (0 wrong), stampo repaired 1.153e-7 (0 wrong), pentola 1.153e-7 (0 wrong), pentola repaired 1.153e-7 (0 wrong)
+offset plate 1.5 a quarter off h 0.5 offset -0.4: stampo 1.132e-7 (0 wrong), stampo repaired 1.132e-7 (0 wrong), pentola 1.132e-7 (0 wrong), pentola repaired 1.132e-7 (0 wrong)
+offset plate 1.5 a quarter off h 0.5 offset -2.7: stampo 0.000e0 (0 wrong), stampo repaired 0.000e0 (0 wrong), pentola 0.000e0 (0 wrong), pentola repaired 0.000e0 (0 wrong)
+offset plate 1.5 a quarter off h 0.5 shell 2.3: stampo 1.154e-7 (0 wrong), stampo repaired 1.154e-7 (0 wrong), pentola 1.154e-7 (0 wrong), pentola repaired 1.154e-7 (0 wrong)
+offset plate 1.5 a quarter off h 0.5 shell 0.6: stampo 1.154e-7 (0 wrong), stampo repaired 1.154e-7 (0 wrong), pentola 1.154e-7 (0 wrong), pentola repaired 1.154e-7 (0 wrong)
+offset plate 1.5 turned h 0.5 offset 4.3: stampo 1.681e-7 (0 wrong), stampo repaired 5.472e-2 (1 wrong), pentola 1.681e-7 (0 wrong), pentola repaired 5.472e-2 (1 wrong)
+offset plate 1.5 turned h 0.5 offset 0.4: stampo 1.590e-7 (0 wrong), stampo repaired 1.614e-1 (0 wrong), pentola 1.590e-7 (0 wrong), pentola repaired 1.614e-1 (0 wrong)
+offset plate 1.5 turned h 0.5 offset -0.4: stampo 1.422e-7 (0 wrong), stampo repaired 1.614e-1 (0 wrong), pentola 1.422e-7 (0 wrong), pentola repaired 1.614e-1 (0 wrong)
+offset plate 1.5 turned h 0.5 offset -2.7: stampo 0.000e0 (0 wrong), stampo repaired 0.000e0 (0 wrong), pentola 0.000e0 (0 wrong), pentola repaired 0.000e0 (0 wrong)
+offset plate 1.5 turned h 0.5 shell 2.3: stampo 1.526e-7 (0 wrong), stampo repaired 1.614e-1 (0 wrong), pentola 1.526e-7 (0 wrong), pentola repaired 1.614e-1 (0 wrong)
+offset plate 1.5 turned h 0.5 shell 0.6: stampo 1.526e-7 (0 wrong), stampo repaired 1.614e-1 (0 wrong), pentola 1.526e-7 (0 wrong), pentola repaired 1.614e-1 (0 wrong)
+RESULT offset off the lattice stampo: worst 6.7314e-2 voxels, mean 1.1004e-4, 827 of 53149824 voxels on the wrong side, the farthest 3.6027e-2 from the surface
+RESULT offset off the lattice stampo repaired: worst 6.7314e-2 voxels, mean 1.0766e-4, 795 of 53149824 voxels on the wrong side, the farthest 3.6027e-2 from the surface
+RESULT offset off the lattice pentola: worst 6.7314e-2 voxels, mean 1.1004e-4, 827 of 53149824 voxels on the wrong side, the farthest 3.6027e-2 from the surface
+RESULT offset off the lattice pentola repaired: worst 6.7314e-2 voxels, mean 1.0766e-4, 795 of 53149824 voxels on the wrong side, the farthest 3.6027e-2 from the surface
+RESULT offset a quarter off stampo: worst 6.2902e-2 voxels, mean 1.1075e-4, 743 of 53149824 voxels on the wrong side, the farthest 4.4493e-2 from the surface
+RESULT offset a quarter off stampo repaired: worst 6.2902e-2 voxels, mean 1.0832e-4, 700 of 53149824 voxels on the wrong side, the farthest 3.6755e-2 from the surface
+RESULT offset a quarter off pentola: worst 6.2902e-2 voxels, mean 1.1075e-4, 743 of 53149824 voxels on the wrong side, the farthest 4.4493e-2 from the surface
+RESULT offset a quarter off pentola repaired: worst 6.2902e-2 voxels, mean 1.0832e-4, 700 of 53149824 voxels on the wrong side, the farthest 3.6755e-2 from the surface
+RESULT offset turned stampo: worst 3.2538e-1 voxels, mean 1.1964e-4, 884 of 53149824 voxels on the wrong side, the farthest 9.3404e-2 from the surface
+RESULT offset turned stampo repaired: worst 2.8106e-1 voxels, mean 1.2144e-4, 886 of 53149824 voxels on the wrong side, the farthest 1.2859e-1 from the surface
+RESULT offset turned pentola: worst 3.2538e-1 voxels, mean 1.1964e-4, 884 of 53149824 voxels on the wrong side, the farthest 9.3404e-2 from the surface
+RESULT offset turned pentola repaired: worst 2.8106e-1 voxels, mean 1.2144e-4, 886 of 53149824 voxels on the wrong side, the farthest 1.2859e-1 from the surface
+RESULT offset stampo repaired: worse than stampo by 1e-6 voxels in 42 of 252 cases
+RESULT offset pentola: worse than stampo by 1e-6 voxels in 0 of 252 cases
+RESULT offset pentola repaired: worse than stampo by 1e-6 voxels in 42 of 252 cases
+RESULT opening box off the lattice h 1: stampo 1.4579e-7 (0 wrong), stampo repaired 1.4579e-7 (0 wrong), pentola 1.4687e-7 (0 wrong), pentola repaired 1.4687e-7 (0 wrong), pentola alone 1.7715e-7 (0 wrong)
+RESULT closing box off the lattice h 1: stampo 1.0011e-1 (0 wrong), stampo repaired 1.0011e-1 (0 wrong), pentola 1.0011e-1 (0 wrong), pentola repaired 1.0011e-1 (0 wrong), pentola alone 1.0011e-1 (0 wrong)
+RESULT opening box off the lattice h 0.5: stampo 1.4840e-7 (0 wrong), stampo repaired 1.4840e-7 (0 wrong), pentola 1.4840e-7 (0 wrong), pentola repaired 1.4840e-7 (0 wrong), pentola alone 1.8693e-7 (0 wrong)
+RESULT closing box off the lattice h 0.5: stampo 1.4848e-2 (0 wrong), stampo repaired 1.4848e-2 (0 wrong), pentola 1.4848e-2 (0 wrong), pentola repaired 1.4848e-2 (0 wrong), pentola alone 1.4848e-2 (0 wrong)
+RESULT opening box a quarter off h 1: stampo 1.1053e-7 (0 wrong), stampo repaired 1.1053e-7 (0 wrong), pentola 1.1053e-7 (0 wrong), pentola repaired 1.1053e-7 (0 wrong), pentola alone 1.6572e-7 (0 wrong)
+RESULT closing box a quarter off h 1: stampo 9.0572e-2 (0 wrong), stampo repaired 9.0572e-2 (0 wrong), pentola 9.0572e-2 (0 wrong), pentola repaired 9.0572e-2 (0 wrong), pentola alone 9.0572e-2 (0 wrong)
+RESULT opening box a quarter off h 0.5: stampo 1.1495e-7 (0 wrong), stampo repaired 1.1495e-7 (0 wrong), pentola 1.1495e-7 (0 wrong), pentola repaired 1.1495e-7 (0 wrong), pentola alone 1.6028e-7 (0 wrong)
+RESULT closing box a quarter off h 0.5: stampo 1.7913e-2 (0 wrong), stampo repaired 1.7913e-2 (0 wrong), pentola 1.7913e-2 (0 wrong), pentola repaired 1.7913e-2 (0 wrong), pentola alone 1.7913e-2 (0 wrong)
+RESULT opening box turned h 1: stampo 1.7022e-7 (0 wrong), stampo repaired 1.7022e-7 (0 wrong), pentola 1.7022e-7 (0 wrong), pentola repaired 1.7022e-7 (0 wrong), pentola alone 1.7022e-7 (0 wrong)
+RESULT closing box turned h 1: stampo 1.0931e-1 (1 wrong), stampo repaired 1.1547e-1 (2 wrong), pentola 1.0931e-1 (1 wrong), pentola repaired 1.1547e-1 (2 wrong), pentola alone 1.1547e-1 (2 wrong)
+RESULT opening box turned h 0.5: stampo 1.7489e-7 (0 wrong), stampo repaired 8.4742e-2 (0 wrong), pentola 1.7489e-7 (0 wrong), pentola repaired 8.4742e-2 (0 wrong), pentola alone 8.4742e-2 (0 wrong)
+RESULT closing box turned h 0.5: stampo 2.7121e-2 (2 wrong), stampo repaired 1.8575e-1 (0 wrong), pentola 2.7121e-2 (2 wrong), pentola repaired 1.8575e-1 (0 wrong), pentola alone 1.8575e-1 (0 wrong)
+sign a face 0e0 past a centre: φ 1e-45, inside false; stampo 0e0, inside false; pentola 0e0, inside false
+sign a face 1e-9 past a centre: φ -1.0000001e-9, inside true; stampo -1e-45, inside true; pentola -0e0, inside false
+sign a face 1e-8 past a centre: φ -1e-8, inside true; stampo -1e-45, inside true; pentola -0e0, inside false
+sign a face 1e-7 past a centre: φ -1e-7, inside true; stampo -1.1920929e-7, inside true; pentola -1.1920929e-7, inside true
+sign the search alone, stampo: distance 0e0
+sign the search alone, pentola: distance 0e0
+RESULT sign: φ −1e-6 at distance 0, pentola's offset by 0 gives -0.0, inside false
+## Dual Contouring's groups
+groups m3_bracket h 0.5 unrepaired: 84028 of 84028 triangles named as their crossings, 36 names; triangles stampo's, vertices other bits, at most 1.005e-14 voxels apart
+groups m3_bracket h 0.5 repaired: 84028 of 84028 triangles named as their crossings, 36 names; triangles DIFFERENT, vertices other bits, at most 1.005e-14 voxels apart
+groups m1_radial_impeller h 1 unrepaired: 34448 of 34448 triangles named as their crossings, 26 names; triangles stampo's, vertices other bits, at most 3.553e-15 voxels apart
+groups m1_radial_impeller h 1 repaired: 34448 of 34448 triangles named as their crossings, 26 names; triangles stampo's, vertices other bits, at most 3.553e-15 voxels apart
+groups m4_housing h 0.5 unrepaired: 80320 of 80320 triangles named as their crossings, 13 names; triangles stampo's, vertices other bits, at most 9.566e-15 voxels apart
+groups m4_housing h 0.5 repaired: 80320 of 80320 triangles named as their crossings, 13 names; triangles DIFFERENT, vertices other bits, at most 9.566e-15 voxels apart
+## The growth inwards by a quarter of a box, from 20 voxels to 200
+grown 20: 64 leaves, 0 regions, 0.0000 s
+        0.00 real         0.02 user         0.00 sys
+             4866048  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 521  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 157  involuntary context switches
+           187254554  instructions retired
+            77732706  cycles elapsed
+             2933144  peak memory footprint
+timed: load at the start 1.15 3.93 6.78, at the end 1.15 3.93 6.78, of q39-pentola grown 20 grown
+grown 200: 6928 leaves, 10136 regions, 0.3434 s
+        0.60 real         1.94 user         0.01 sys
+            68419584  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                5415  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 670  involuntary context switches
+         27752038108  instructions retired
+          7311450760  cycles elapsed
+            62849480  peak memory footprint
+timed: load at the start 1.15 3.93 6.78, at the end 1.15 3.93 6.78, of q39-pentola grown 200 grown
+offset inwards 20 stampo: 64 leaves to 8, 0.0073 s
+        0.01 real         0.06 user         0.00 sys
+             6815744  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 621  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 250  involuntary context switches
+          1232209171  instructions retired
+           264450365  cycles elapsed
+             4899248  peak memory footprint
+timed: load at the start 1.15 3.93 6.78, at the end 1.15 3.93 6.78, of q39-pentola grown 20 stampo
+offset inwards 200 stampo: 6928 leaves to 1744, 17.9555 s
+       18.21 real       174.31 user         0.19 sys
+           235749376  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               17042  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               43992  involuntary context switches
+       3267684468825  instructions retired
+        608377918086  cycles elapsed
+           177865328  peak memory footprint
+timed: load at the start 1.15 3.93 6.78, at the end 3.32 4.27 6.85, of q39-pentola grown 200 stampo
+offset inwards 20 pentola: 64 leaves to 8, 0.0112 s
+        0.02 real         0.04 user         0.00 sys
+             7290880  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 663  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 604  involuntary context switches
+           423501118  instructions retired
+           130634491  cycles elapsed
+             5161392  peak memory footprint
+timed: load at the start 2.33 3.94 6.64, at the end 2.33 3.94 6.64, of q39-pentola grown 20 pentola
+offset inwards 200 pentola: 6928 leaves to 1744, 0.8781 s
+        1.13 real         5.94 user         0.02 sys
+           286375936  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               19580  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1603  involuntary context switches
+         94398224890  instructions retired
+         21390685182  cycles elapsed
+           231932576  peak memory footprint
+timed: load at the start 2.33 3.94 6.64, at the end 2.33 3.94 6.64, of q39-pentola grown 200 pentola
+## The times of each operation
+time union stampo: 60 runs, 5241 leaves or voids made, 2.690 ms each
+        0.18 real         0.60 user         0.04 sys
+            44564480  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2900  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2505  involuntary context switches
+          9005259528  instructions retired
+          2355679983  cycles elapsed
+            42713520  peak memory footprint
+timed: load at the start 2.33 3.94 6.64, at the end 2.33 3.94 6.64, of q39-pentola time union stampo 60
+time union csg: 60 runs, 5241 leaves or voids made, 3.723 ms each
+        0.24 real         0.68 user         0.04 sys
+            58474496  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                3745  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2139  involuntary context switches
+         11151508341  instructions retired
+          2729850078  cycles elapsed
+            56459720  peak memory footprint
+timed: load at the start 2.33 3.94 6.64, at the end 2.22 3.89 6.61, of q39-pentola time union csg 60
+time union held: 60 runs, 5241 leaves or voids made, 2.713 ms each
+        0.18 real         0.63 user         0.04 sys
+            44548096  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2896  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2236  involuntary context switches
+          9693124317  instructions retired
+          2455629693  cycles elapsed
+            42582472  peak memory footprint
+timed: load at the start 2.22 3.89 6.61, at the end 2.22 3.89 6.61, of q39-pentola time union held 60
+time difference stampo: 60 runs, 3507 leaves or voids made, 1.773 ms each
+        0.12 real         0.43 user         0.04 sys
+            40484864  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2648  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2072  involuntary context switches
+          6633287959  instructions retired
+          1731443365  cycles elapsed
+            38650312  peak memory footprint
+timed: load at the start 2.22 3.89 6.61, at the end 2.22 3.89 6.61, of q39-pentola time difference stampo 60
+time difference csg: 60 runs, 3507 leaves or voids made, 2.828 ms each
+        0.19 real         0.50 user         0.04 sys
+            54607872  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                3514  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2401  involuntary context switches
+          8852246472  instructions retired
+          2070437618  cycles elapsed
+            52576688  peak memory footprint
+timed: load at the start 2.22 3.89 6.61, at the end 2.22 3.89 6.61, of q39-pentola time difference csg 60
+time difference held: 60 runs, 3507 leaves or voids made, 1.801 ms each
+        0.13 real         0.45 user         0.04 sys
+            40550400  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2656  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2165  involuntary context switches
+          7384301191  instructions retired
+          1794112756  cycles elapsed
+            38584776  peak memory footprint
+timed: load at the start 2.22 3.89 6.61, at the end 2.22 3.89 6.61, of q39-pentola time difference held 60
+time intersection stampo: 60 runs, 1743 leaves or voids made, 1.313 ms each
+        0.10 real         0.29 user         0.04 sys
+            36667392  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2414  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2216  involuntary context switches
+          4403646054  instructions retired
+          1218766159  cycles elapsed
+            34832840  peak memory footprint
+timed: load at the start 2.22 3.89 6.61, at the end 2.22 3.89 6.61, of q39-pentola time intersection stampo 60
+time intersection csg: 60 runs, 1743 leaves or voids made, 2.342 ms each
+        0.16 real         0.36 user         0.04 sys
+            50610176  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                3269  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2053  involuntary context switches
+          6127721334  instructions retired
+          1528451193  cycles elapsed
+            48595400  peak memory footprint
+timed: load at the start 2.22 3.89 6.61, at the end 2.22 3.89 6.61, of q39-pentola time intersection csg 60
+time intersection held: 60 runs, 1743 leaves or voids made, 1.324 ms each
+        0.10 real         0.30 user         0.04 sys
+            36782080  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2422  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2122  involuntary context switches
+          4667522106  instructions retired
+          1253846125  cycles elapsed
+            34816456  peak memory footprint
+timed: load at the start 2.22 3.89 6.61, at the end 2.22 3.89 6.61, of q39-pentola time intersection held 60
+time union-round stampo: 60 runs, 5241 leaves or voids made, 3.230 ms each
+        0.21 real         0.91 user         0.04 sys
+            44400640  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2886  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2403  involuntary context switches
+         20530125349  instructions retired
+          3464430513  cycles elapsed
+            42566088  peak memory footprint
+timed: load at the start 2.22 3.89 6.61, at the end 2.22 3.89 6.61, of q39-pentola time union-round stampo 60
+time union-round csg: 60 runs, 5241 leaves or voids made, 4.035 ms each
+        0.26 real         0.85 user         0.04 sys
+            58556416  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                3754  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2258  involuntary context switches
+         18651909236  instructions retired
+          3306272129  cycles elapsed
+            56541640  peak memory footprint
+timed: load at the start 2.22 3.89 6.61, at the end 2.22 3.89 6.61, of q39-pentola time union-round csg 60
+time union-round held: 60 runs, 5241 leaves or voids made, 3.022 ms each
+        0.20 real         0.80 user         0.04 sys
+            44646400  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2901  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2092  involuntary context switches
+         17189160263  instructions retired
+          3051807679  cycles elapsed
+            42680776  peak memory footprint
+timed: load at the start 2.22 3.89 6.61, at the end 2.22 3.89 6.61, of q39-pentola time union-round held 60
+time voids stampo: 20 runs, 1 leaves or voids made, 30.976 ms each
+        1.90 real        11.69 user         0.05 sys
+           135200768  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10137  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                4498  involuntary context switches
+        210697830677  instructions retired
+         41623464453  cycles elapsed
+           106136104  peak memory footprint
+timed: load at the start 2.22 3.89 6.61, at the end 2.22 3.89 6.61, of q39-pentola time voids stampo 20
+time voids csg: 20 runs, 1 leaves or voids made, 31.074 ms each
+        1.88 real        11.64 user         0.05 sys
+           134922240  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10131  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                4303  involuntary context switches
+        210654249744  instructions retired
+         41463230933  cycles elapsed
+           105939496  peak memory footprint
+timed: load at the start 2.22 3.89 6.61, at the end 2.85 4.00 6.63, of q39-pentola time voids csg 20
+time voids held: 20 runs, 1 leaves or voids made, 29.577 ms each
+        1.92 real        12.28 user         0.06 sys
+           137265152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10076  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                4656  involuntary context switches
+        210307750010  instructions retired
+         43405523007  cycles elapsed
+           108102184  peak memory footprint
+timed: load at the start 2.25 3.74 6.44, at the end 2.25 3.74 6.44, of q39-pentola time voids held 20
+time offset-out stampo: 3 runs, 3520 leaves or voids made, 1279.967 ms each
+        4.00 real        35.60 user         0.05 sys
+           175570944  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               13587  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                9254  involuntary context switches
+        646115964179  instructions retired
+        124602501115  cycles elapsed
+           120472080  peak memory footprint
+timed: load at the start 2.25 3.74 6.44, at the end 3.11 3.89 6.48, of q39-pentola time offset-out stampo 3
+time offset-out pentola: 3 runs, 3520 leaves or voids made, 557.980 ms each
+        1.88 real        10.28 user         0.03 sys
+           214745088  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               15562  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2927  involuntary context switches
+        118855365017  instructions retired
+         36651008086  cycles elapsed
+           158368368  peak memory footprint
+timed: load at the start 2.33 3.63 6.29, at the end 2.33 3.63 6.29, of q39-pentola time offset-out pentola 3
+time offset-in stampo: 3 runs, 2494 leaves or voids made, 1014.794 ms each
+        3.20 real        27.85 user         0.04 sys
+           173522944  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               13495  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                7687  involuntary context switches
+        496182730445  instructions retired
+         97566870220  cycles elapsed
+           120586792  peak memory footprint
+timed: load at the start 2.33 3.63 6.29, at the end 2.95 3.74 6.32, of q39-pentola time offset-in stampo 3
+time offset-in pentola: 3 runs, 2494 leaves or voids made, 526.765 ms each
+        1.80 real         9.76 user         0.03 sys
+           203866112  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               14772  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2916  involuntary context switches
+        110137933996  instructions retired
+         34795041134  cycles elapsed
+           147472984  peak memory footprint
+timed: load at the start 2.36 3.52 6.15, at the end 2.36 3.52 6.15, of q39-pentola time offset-in pentola 3
+time shell stampo: 3 runs, 4029 leaves or voids made, 800.591 ms each
+        2.56 real        21.18 user         0.04 sys
+           173096960  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               13297  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                5564  involuntary context switches
+        378145468853  instructions retired
+         74401795930  cycles elapsed
+           122061328  peak memory footprint
+timed: load at the start 2.36 3.52 6.15, at the end 2.36 3.52 6.15, of q39-pentola time shell stampo 3
+time shell pentola: 3 runs, 4029 leaves or voids made, 479.279 ms each
+        1.60 real         7.69 user         0.03 sys
+           217825280  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               15828  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2172  involuntary context switches
+         93757861779  instructions retired
+         27817866313  cycles elapsed
+           162300528  peak memory footprint
+timed: load at the start 2.25 3.48 6.12, at the end 2.25 3.48 6.12, of q39-pentola time shell pentola 3
+time mass stampo: 10 runs, 0 leaves or voids made, 4.122 ms each
+        0.20 real         0.98 user         0.01 sys
+            55771136  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                4184  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 621  involuntary context switches
+         13408771444  instructions retired
+          3574142472  cycles elapsed
+            53887456  peak memory footprint
+timed: load at the start 2.25 3.48 6.12, at the end 2.25 3.48 6.12, of q39-pentola time mass stampo 10
+time mass unrepaired: 10 runs, 0 leaves or voids made, 189.472 ms each
+        2.05 real         2.79 user         0.03 sys
+           235339776  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               30178  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 527  involuntary context switches
+         47663396148  instructions retired
+         11939054947  cycles elapsed
+           176849856  peak memory footprint
+timed: load at the start 2.25 3.48 6.12, at the end 2.25 3.48 6.12, of q39-pentola time mass unrepaired 10
+time mass repaired: 10 runs, 0 leaves or voids made, 467.326 ms each
+        4.84 real         5.55 user         0.06 sys
+           836485120  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               56313  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 906  involuntary context switches
+        104361100527  instructions retired
+         24319069639  cycles elapsed
+           781764168  peak memory footprint
+timed: load at the start 2.25 3.48 6.12, at the end 2.23 3.45 6.09, of q39-pentola time mass repaired 10

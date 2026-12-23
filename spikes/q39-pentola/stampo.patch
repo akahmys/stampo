@@ -1,0 +1,554 @@
+diff -ruN -x target -x spikes -x .git stampo/Cargo.lock new/Cargo.lock
+--- stampo/Cargo.lock	2026-12-23 13:53:21
++++ new/Cargo.lock	2026-12-23 17:47:28
+@@ -138,9 +138,7 @@
+ 
+ [[package]]
+ name = "brodo"
+-version = "1.4.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "6b657f4c4806397ff92576e230b532a21010c2e236e86c81cab37ab1b26c95df"
++version = "3.0.0"
+ dependencies = [
+  "png",
+  "rayon",
+@@ -161,6 +159,15 @@
+ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
+ 
+ [[package]]
++name = "colino"
++version = "3.0.0"
++dependencies = [
++ "brodo",
++ "rayon",
++ "thiserror",
++]
++
++[[package]]
+ name = "const-oid"
+ version = "0.10.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -410,6 +417,16 @@
+ ]
+ 
+ [[package]]
++name = "pentola"
++version = "3.0.0"
++dependencies = [
++ "brodo",
++ "colino",
++ "rayon",
++ "thiserror",
++]
++
++[[package]]
+ name = "png"
+ version = "0.18.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -559,6 +576,8 @@
+ version = "0.11.0"
+ dependencies = [
+  "brodo",
++ "colino",
++ "pentola",
+  "png",
+  "rayon",
+  "stampo-param",
+diff -ruN -x target -x spikes -x .git stampo/Cargo.toml new/Cargo.toml
+--- stampo/Cargo.toml	2026-12-23 13:53:21
++++ new/Cargo.toml	2026-12-23 17:47:28
+@@ -22,7 +22,9 @@
+ # raising it is a unit of its own, recorded in ROADMAP.md §1.
+ # Its default features (PNG slices, VTK) are left out of the build; a test that draws a slice
+ # asks for `slice-png` as a dev-dependency.
+-brodo = { version = "1", default-features = false }
++brodo = { path = "../brodo/crates/brodo", default-features = false }
++pentola = { path = "../brodo/crates/pentola" }
++colino = { path = "../brodo/crates/colino", default-features = false }
+ thiserror = "2.0.21"
+ serde = { version = "1.0.229", features = ["derive"] }
+ # Ranges, as every dependency a user's build shares: Cargo.lock holds the versions the hashes
+diff -ruN -x target -x spikes -x .git stampo/crates/stampo/Cargo.toml new/crates/stampo/Cargo.toml
+--- stampo/crates/stampo/Cargo.toml	2026-12-23 13:53:21
++++ new/crates/stampo/Cargo.toml	2026-12-23 17:47:28
+@@ -10,6 +10,8 @@
+ [dependencies]
+ stampo-param.workspace = true
+ brodo.workspace = true
++pentola.workspace = true
++colino.workspace = true
+ thiserror.workspace = true
+ 
+ [dev-dependencies]
+diff -ruN -x target -x spikes -x .git stampo/crates/stampo/src/error.rs new/crates/stampo/src/error.rs
+--- stampo/crates/stampo/src/error.rs	2026-12-23 13:53:21
++++ new/crates/stampo/src/error.rs	2026-12-23 17:48:41
+@@ -1,9 +1,8 @@
+ //! Errors in evaluating a shape graph.
+ 
+-use brodo::error::{
+-    AnalysisError, FieldError, GridError, HermiteError, MetaError, Rule, TreeError,
+-};
++use brodo::error::{FieldError, GridError, HermiteError, MetaError, Rule, TreeError};
+ use brodo::tree::{Axis, Coord, TileLevel};
++use pentola::error::AnalysisError;
+ use stampo_param::{GraphError, Kind, NodeId, Requirement};
+ 
+ use crate::grid::OpError;
+diff -ruN -x target -x spikes -x .git stampo/crates/stampo/src/grid/csg.rs new/crates/stampo/src/grid/csg.rs
+--- stampo/crates/stampo/src/grid/csg.rs	2026-12-23 13:53:21
++++ new/crates/stampo/src/grid/csg.rs	2026-12-23 17:53:27
+@@ -198,6 +198,9 @@
+         b.sdf.field().background().to_bits(),
+         "operands share one background",
+     );
++    if crate::q39::on(crate::q39::CSG) && a.sources.is_none() {
++        return crate::q39::join(boolean, a, b);
++    }
+     leaf_sized_tiles_only(a.sdf.topology())?;
+     leaf_sized_tiles_only(b.sdf.topology())?;
+     let edits = match boolean.hard() {
+diff -ruN -x target -x spikes -x .git stampo/crates/stampo/src/grid/error.rs new/crates/stampo/src/grid/error.rs
+--- stampo/crates/stampo/src/grid/error.rs	2026-12-23 13:53:21
++++ new/crates/stampo/src/grid/error.rs	2026-12-23 17:48:41
+@@ -1,7 +1,8 @@
+ //! Errors of the grid operations (ADR-0053): what they raise themselves, and brodo's.
+ 
+-use brodo::error::{AnalysisError, FieldError, GridError, TreeError};
++use brodo::error::{FieldError, GridError, TreeError};
+ use brodo::tree::{Coord, TileLevel};
++use pentola::error::AnalysisError;
+ 
+ /// A failure of an operation on grids, meshes or Hermite data. Each variant has its like in
+ /// the crate's public error, which takes it variant for variant.
+diff -ruN -x target -x spikes -x .git stampo/crates/stampo/src/grid/nearest.rs new/crates/stampo/src/grid/nearest.rs
+--- stampo/crates/stampo/src/grid/nearest.rs	2026-12-23 13:53:21
++++ new/crates/stampo/src/grid/nearest.rs	2026-12-23 18:16:29
+@@ -12,10 +12,18 @@
+     mesh: Mesh,
+     cell: f64,
+     bins: BTreeMap<[i64; 3], Vec<u32>>,
++    /// pentola's search in this one's place, where Q39's switch asks for it.
++    pub(crate) near: Option<pentola::offset::Near>,
+ }
+ 
+ impl Nearest {
+     pub(crate) fn new(mesh: Mesh, cell: f64) -> Self {
++        if crate::q39::on(crate::q39::NEAR) {
++            let given = colino::mesh::Mesh::new(mesh.vertices, mesh.triangles);
++            let near = pentola::offset::Near::new(&given).expect("a mesh u32 indexes");
++            let mesh = Mesh { vertices: Vec::new(), triangles: Vec::new() };
++            return Self { mesh, cell, bins: BTreeMap::new(), near: Some(near) };
++        }
+         let mut bins: BTreeMap<[i64; 3], Vec<u32>> = BTreeMap::new();
+         for (t, tri) in (0_u32..).zip(&mesh.triangles) {
+             let p = tri.map(|i| mesh.vertices[i as usize]);
+@@ -29,7 +37,7 @@
+                 }
+             }
+         }
+-        Self { mesh, cell, bins }
++        Self { mesh, cell, bins, near: None }
+     }
+ 
+     /// The distance from `p` to the nearest triangle, or `cap` if none lies nearer.
+@@ -44,6 +52,9 @@
+     /// a cube or a triangle whose box lies no nearer than the best, and ends when the outside
+     /// of the cubes searched lies no nearer, so the side sets only how fast (ADR-0032).
+     pub(crate) fn nearest(&self, p: [f64; 3], cap: f64) -> (f64, Option<[f64; 3]>) {
++        if let Some(near) = &self.near {
++            return near.nearest_within(p, cap).map_or((cap, None), |(d, q)| (d, Some(q)));
++        }
+         let mut foot = None;
+         let home = p.map(|x| bin(x, self.cell));
+         let mut best = cap * cap;
+diff -ruN -x target -x spikes -x .git stampo/crates/stampo/src/grid/offset.rs new/crates/stampo/src/grid/offset.rs
+--- stampo/crates/stampo/src/grid/offset.rs	2026-12-23 13:53:21
++++ new/crates/stampo/src/grid/offset.rs	2026-12-23 17:53:27
+@@ -105,7 +105,7 @@
+     let h = lattice.voxel_size();
+     let band = lattice.band_width();
+     let reach = distance.abs() + band;
+-    let edits = if distance == 0.0 {
++    let edits = if distance == 0.0 || crate::q39::on(crate::q39::OFFSET) {
+         Vec::new()
+     } else {
+         grown(grid.topology(), reach, h, distance > 0.0, lattice.max_regions())?
+@@ -113,6 +113,13 @@
+     let mesh = qef::dc_mesh(hermite, h)?;
+     let nearest = Nearest::new(mesh, LEAF_EDGE as f64 * h);
+     let shifted = Shifted { nearest, reach, distance, for_blend };
++    if let (Some(near), true) = (&shifted.nearest.near, crate::q39::on(crate::q39::OFFSET)) {
++        let options = pentola::offset::Options::new().with_max_regions(lattice.max_regions());
++        let sdf = crate::q39::sdf(grid, h)?;
++        let made = pentola::offset::offset_from(sdf, near, distance, &options)
++            .map_err(|e| crate::q39::refused(&e))?;
++        return Ok((Layers { sdf: made.into_parts().0, sources: None }, shifted));
++    }
+     let original = &grid;
+     let mut out = Layers { sdf: original.clone(), sources };
+     out.edit(&edits)?;
+diff -ruN -x target -x spikes -x .git stampo/crates/stampo/src/grid/qef.rs new/crates/stampo/src/grid/qef.rs
+--- stampo/crates/stampo/src/grid/qef.rs	2026-12-23 13:53:21
++++ new/crates/stampo/src/grid/qef.rs	2026-12-23 17:53:27
+@@ -95,6 +95,20 @@
+ /// Builds a sharp-feature-preserving Dual Contouring triangle mesh from `hermite` at voxel
+ /// spacing `h` (ADR-0045), each quad split on its diagonal from its first corner.
+ pub(crate) fn dc_mesh(hermite: &Hermite, h: f64) -> Result<Mesh, OpError> {
++    use pentola::contour::Options;
++    let options = if crate::q39::on(crate::q39::REPAIRED) {
++        Some(Options::new())
++    } else if crate::q39::on(crate::q39::CONTOUR) {
++        Some(Options::new().without_repair())
++    } else {
++        None
++    };
++    if let Some(options) = options {
++        let made =
++            pentola::contour::dual_contour_with(hermite, &crate::q39::meta(h), &options)
++                .map_err(|e| crate::q39::refused(&e))?;
++        return Ok(Mesh { vertices: made.vertices, triangles: made.triangles });
++    }
+     let Cells { vertices, quads, .. } = cells(hermite, h)?;
+     Ok(Mesh { vertices, triangles: split(&quads) })
+ }
+diff -ruN -x target -x spikes -x .git stampo/crates/stampo/src/grid/shell.rs new/crates/stampo/src/grid/shell.rs
+--- stampo/crates/stampo/src/grid/shell.rs	2026-12-23 13:53:21
++++ new/crates/stampo/src/grid/shell.rs	2026-12-23 17:53:27
+@@ -44,12 +44,23 @@
+     let transform = lattice.voxel_to_world();
+     let band = lattice.band_width();
+     let reach = thickness + band;
+-    let edits = cavity(grid.topology(), reach, lattice)?;
++    let edits = if crate::q39::on(crate::q39::OFFSET) {
++        Vec::new()
++    } else {
++        cavity(grid.topology(), reach, lattice)?
++    };
+     let nearest = Nearest::new(
+         qef::dc_mesh(hermite, lattice.voxel_size())?,
+         LEAF_EDGE as f64 * lattice.voxel_size(),
+     );
+     let hollow = Hollow { nearest, reach, thickness };
++    if let (Some(near), true) = (&hollow.nearest.near, crate::q39::on(crate::q39::OFFSET)) {
++        let options = pentola::offset::Options::new().with_max_regions(lattice.max_regions());
++        let sdf = crate::q39::sdf(grid, lattice.voxel_size())?;
++        let made = pentola::offset::shell_from(sdf, near, thickness, &options)
++            .map_err(|e| crate::q39::refused(&e))?;
++        return Ok((Layers { sdf: made.into_parts().0, sources: None }, hollow));
++    }
+     let solid = &grid;
+     // The wall at the corner of voxel `v`, from the solid's value there, `phi`.
+     let wall =
+diff -ruN -x target -x spikes -x .git stampo/crates/stampo/src/grid/voids.rs new/crates/stampo/src/grid/voids.rs
+--- stampo/crates/stampo/src/grid/voids.rs	2026-12-23 13:53:21
++++ new/crates/stampo/src/grid/voids.rs	2026-12-23 17:53:37
+@@ -3,10 +3,10 @@
+ 
+ use std::collections::BTreeMap;
+ 
+-use brodo::analysis::{Connectivity, Label, Labels, label};
+ use brodo::grid::Grid;
+ use brodo::topology::{Location, Topology};
+ use brodo::tree::Coord;
++use pentola::analysis::{Connectivity, Label, Labels, label};
+ 
+ use super::OpError;
+ use super::layers::{LEAF_EDGE, steps_within};
+@@ -57,6 +57,14 @@
+ /// [`OpError::Analysis`], [`OpError::Tree`], and [`OpError::Field`] if brodo refuses to
+ /// label or read the grid.
+ pub(crate) fn voids(grid: &Grid<f32>, transform: &[[f64; 4]; 3]) -> Result<Vec<Void>, OpError> {
++    if crate::q39::on(crate::q39::VOIDS) {
++        let sdf = crate::q39::sdf(grid.clone(), transform[0][0])?;
++        let found = pentola::voids::voids(&sdf).map_err(|e| crate::q39::refused(&e))?;
++        return Ok(found
++            .into_iter()
++            .map(|v| Void { voxels: v.voxels, volume: v.volume, bounds: v.bounds, point: v.point })
++            .collect());
++    }
+     let t = grid.topology();
+     let f = grid.field();
+     let labels = label(t, f, |v| v >= 0.0, Connectivity::Six)?;
+diff -ruN -x target -x spikes -x .git stampo/crates/stampo/src/hermite.rs new/crates/stampo/src/hermite.rs
+--- stampo/crates/stampo/src/hermite.rs	2026-12-23 13:53:21
++++ new/crates/stampo/src/hermite.rs	2026-12-23 17:48:41
+@@ -140,7 +140,7 @@
+                     // Every crossing's group is among the names found, so this never fails.
+                     let missing = EvalError::NoNormal { node: self.root, at: [0; 3], axis };
+                     let group = ids.get(&c.group).copied().ok_or(missing)?;
+-                    let crossing = BrodoCrossing { fraction: c.fraction, normal: c.normal, group };
++                    let crossing = BrodoCrossing::new(c.fraction, c.normal, group);
+                     list.push((index, crossing));
+                 }
+             }
+diff -ruN -x target -x spikes -x .git stampo/crates/stampo/src/lib.rs new/crates/stampo/src/lib.rs
+--- stampo/crates/stampo/src/lib.rs	2026-12-23 13:53:21
++++ new/crates/stampo/src/lib.rs	2026-12-23 17:53:27
+@@ -40,6 +40,7 @@
+ pub mod named;
+ pub mod path;
+ mod point;
++pub mod q39;
+ mod qef;
+ mod raster;
+ mod reach;
+diff -ruN -x target -x spikes -x .git stampo/crates/stampo/src/q39.rs new/crates/stampo/src/q39.rs
+--- stampo/crates/stampo/src/q39.rs	1970-01-01 09:00:00
++++ new/crates/stampo/src/q39.rs	2026-12-23 18:58:42
+@@ -0,0 +1,181 @@
++//! Q39's switch between `grid/`'s operations and pentola's, and the doors its program
++//! measures them through (`spikes/q39-pentola`). Never part of the product.
++#![allow(missing_docs, clippy::allow_attributes, clippy::allow_attributes_without_reason)]
++#![allow(clippy::missing_errors_doc, clippy::missing_panics_doc)]
++
++// The program names brodo's crates through these, its manifest naming no path outside.
++pub use {brodo, colino, pentola};
++
++use std::collections::BTreeMap;
++use std::sync::Mutex;
++use std::sync::OnceLock;
++use std::sync::atomic::{AtomicU32, Ordering};
++
++use brodo::grid::Grid;
++use brodo::hermite::Hermite;
++use brodo::meta::{GridMeta, SDF_KEY, SDF_VERSION};
++use pentola::error::SdfError;
++
++use crate::error::EvalError;
++use crate::grid::csg::{self, Boolean, Hard, Join};
++use crate::grid::layers::Layers;
++use crate::grid::nearest::Nearest;
++use crate::grid::{Lattice, OpError, offset, qef, shell};
++use crate::{Mesh, Sdf};
++
++/// Booleans by `pentola::csg`.
++pub const CSG: u32 = 1;
++/// Closed voids by `pentola::voids`.
++pub const VOIDS: u32 = 2;
++/// Every search for a mesh's nearest point by `pentola::offset::Near`.
++pub const NEAR: u32 = 4;
++/// Offsets' and shells' grids by `pentola::offset`, their meshes and searches `NEAR`'s.
++pub const OFFSET: u32 = 8;
++/// The mesh distances are taken to repaired, as `pentola::contour::dual_contour` makes it.
++pub const REPAIRED: u32 = 16;
++/// The mesh distances are taken to by pentola's Dual Contouring, unrepaired.
++pub const CONTOUR: u32 = 32;
++
++static MODE: OnceLock<AtomicU32> = OnceLock::new();
++static REFUSED: Mutex<Vec<String>> = Mutex::new(Vec::new());
++
++fn mode() -> &'static AtomicU32 {
++    MODE.get_or_init(|| {
++        let asked = std::env::var("Q39").ok().and_then(|v| v.parse().ok());
++        AtomicU32::new(asked.unwrap_or(0))
++    })
++}
++
++/// Takes the operations `flags` names from pentola, the rest from `grid/`.
++pub fn set(flags: u32) {
++    mode().store(flags, Ordering::SeqCst);
++}
++
++pub fn on(flag: u32) -> bool {
++    mode().load(Ordering::SeqCst) & flag != 0
++}
++
++/// What pentola refused since the last call.
++pub fn refusals() -> Vec<String> {
++    std::mem::take(&mut *REFUSED.lock().unwrap_or_else(std::sync::PoisonError::into_inner))
++}
++
++/// pentola's refusal kept for [`refusals`], and an error in its place.
++pub(crate) fn refused(e: &SdfError) -> OpError {
++    let mut held = REFUSED.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
++    held.push(e.to_string());
++    OpError::NotFinite
++}
++
++/// The metadata of an SDF on stampo's lattice at voxel spacing `h`.
++pub fn meta(h: f64) -> GridMeta {
++    let mut meta = GridMeta::new("sdf", [h; 3], "mm").expect("a voxel size settings took");
++    meta.transform = [[h, 0.0, 0.0, 0.0], [0.0, h, 0.0, 0.0], [0.0, 0.0, h, 0.0]];
++    meta.extra = BTreeMap::from([(SDF_KEY.to_owned(), SDF_VERSION.to_owned())]);
++    meta
++}
++
++/// `grid` as pentola's SDF.
++pub(crate) fn sdf(grid: Grid<f32>, h: f64) -> Result<pentola::sdf::Sdf, OpError> {
++    pentola::sdf::Sdf::from_parts(grid, meta(h)).map_err(|e| refused(&e))
++}
++
++/// `csg::join` by pentola, on grids of a unit voxel: a Boolean reads no voxel size.
++pub(crate) fn join(boolean: Boolean, a: Layers, b: &Layers) -> Result<Layers, OpError> {
++    use pentola::csg::Options;
++    let smooth = |join: Join| match join {
++        Join::Round(r) => Options::new().with_round(r),
++        Join::Bevel(c1, c2) => Options::new().with_bevel(c1, c2),
++    };
++    let (hard, options) = match boolean {
++        Boolean::Union => (Hard::Union, Options::new()),
++        Boolean::Difference => (Hard::Difference, Options::new()),
++        Boolean::Intersection => (Hard::Intersection, Options::new()),
++        Boolean::Blend(hard, join) => (hard, smooth(join)),
++    };
++    let (a, b) = (sdf(a.sdf, 1.0)?, sdf(b.sdf.clone(), 1.0)?);
++    let made = match hard {
++        Hard::Union => pentola::csg::union(a, &b, &options),
++        Hard::Difference => pentola::csg::difference(a, &b, &options),
++        Hard::Intersection => pentola::csg::intersection(a, &b, &options),
++    };
++    let made = made.map_err(|e| refused(&e))?;
++    Ok(Layers { sdf: made.into_parts().0, sources: None })
++}
++
++fn lattice(sdf: &Sdf) -> Lattice {
++    Lattice {
++        voxel_size: sdf.meta.transform[0][0],
++        band_width: f64::from(sdf.grid.field().background()),
++        max_regions: crate::Settings::MOST_MAX_REGIONS,
++    }
++}
++
++fn layers(sdf: &Sdf) -> Layers {
++    Layers { sdf: sdf.grid.clone(), sources: None }
++}
++
++fn hermite(sdf: &Sdf) -> Result<&Hermite, EvalError> {
++    sdf.hermite.as_ref().ok_or(EvalError::NoHermite)
++}
++
++/// The operations a Boolean is timed by: `op` "union", "difference" or "intersection", hard
++/// or with a round of `round`.
++pub fn boolean(op: &str, round: Option<f64>, a: Sdf, b: &Sdf) -> Result<Grid<f32>, EvalError> {
++    let hard = match op {
++        "union" => Hard::Union,
++        "difference" => Hard::Difference,
++        _ => Hard::Intersection,
++    };
++    let boolean = match (round, hard) {
++        (Some(r), hard) => Boolean::Blend(hard, Join::Round(r)),
++        (None, Hard::Union) => Boolean::Union,
++        (None, Hard::Difference) => Boolean::Difference,
++        (None, Hard::Intersection) => Boolean::Intersection,
++    };
++    let a = Layers { sdf: a.grid, sources: None };
++    Ok(csg::join(boolean, a, &layers(b))?.sdf)
++}
++
++/// `grid` as pentola's SDF, for a Boolean of pentola's alone.
++pub fn held(grid: Grid<f32>) -> Result<pentola::sdf::Sdf, EvalError> {
++    Ok(self::sdf(grid, 1.0)?)
++}
++
++/// `sdf` offset by `distance`, from its Hermite data.
++pub fn shifted(sdf: &Sdf, distance: f64) -> Result<Grid<f32>, EvalError> {
++    Ok(offset::shift(layers(sdf), hermite(sdf)?, distance, &lattice(sdf), None)?.0.sdf)
++}
++
++/// `sdf` hollowed to a wall of `thickness`, from its Hermite data.
++pub fn hollowed(sdf: &Sdf, thickness: f64) -> Result<Grid<f32>, EvalError> {
++    Ok(shell::hollow(layers(sdf), hermite(sdf)?, thickness, &lattice(sdf), None)?.0.sdf)
++}
++
++/// How many regions `offset::grown` makes leaves within `reach` of `sdf`'s.
++pub fn grown(sdf: &Sdf, reach: f64, outwards: bool) -> Result<usize, EvalError> {
++    let l = lattice(sdf);
++    let edits =
++        offset::grown(sdf.grid.topology(), reach, l.voxel_size, outwards, l.max_regions)?;
++    Ok(edits.len())
++}
++
++/// The mesh distances are taken to, as the switch asks.
++pub fn dc_mesh(sdf: &Sdf) -> Result<Mesh, EvalError> {
++    Ok(qef::dc_mesh(hermite(sdf)?, sdf.meta.transform[0][0])?)
++}
++
++/// A search over a mesh, as the switch asks.
++pub struct Search(Nearest);
++
++impl Search {
++    #[must_use]
++    pub fn new(mesh: Mesh, h: f64) -> Self {
++        Self(Nearest::new(mesh, 8.0 * h))
++    }
++
++    #[must_use]
++    pub fn nearest(&self, p: [f64; 3], cap: f64) -> (f64, Option<[f64; 3]>) {
++        self.0.nearest(p, cap)
++    }
++}
+diff -ruN -x target -x spikes -x .git stampo/crates/stampo/tests/acceptance.rs new/crates/stampo/tests/acceptance.rs
+--- stampo/crates/stampo/tests/acceptance.rs	2026-12-23 13:53:21
++++ new/crates/stampo/tests/acceptance.rs	2026-12-23 17:54:22
+@@ -330,9 +330,10 @@
+     std::fs::create_dir_all(&dir)?;
+     let path = std::path::PathBuf::from(format!("{dir}/impeller.cache"));
+     let entries = impeller_entries()?;
+-    brodo::cache::write(&path, &entries)?;
++    let options = brodo::cache::WriteOptions::new();
++    brodo::cache::write(&path, &entries, &options)?;
+     let bytes = std::fs::read(&path)?;
+-    assert!(bytes == to_bytes(&entries)?, "the file is not to_bytes's");
++    assert!(bytes == to_bytes(&entries, &options)?, "the file is not to_bytes's");
+     let file = from_bytes(&bytes)?;
+     let (grids, entries) = (file.grids(), file.bytes_entries());
+     assert_eq!((grids.len(), entries.len()), (2, 1), "the SDF, the set's signs and crossings");
+diff -ruN -x target -x spikes -x .git stampo/crates/stampo/tests/acceptance_m6.rs new/crates/stampo/tests/acceptance_m6.rs
+--- stampo/crates/stampo/tests/acceptance_m6.rs	2026-12-23 13:53:21
++++ new/crates/stampo/tests/acceptance_m6.rs	2026-12-23 17:53:27
+@@ -162,7 +162,7 @@
+ fn the_part_s_sdf_is_written_and_read_back() -> Result<(), BoxError> {
+     let sdf = sdf()?;
+     let entry = CacheEntry::new(&sdf.meta, sdf.grid.topology(), sdf.grid.field())?;
+-    let file = from_bytes(&cache::to_bytes(&[entry])?)?;
++    let file = from_bytes(&cache::to_bytes(&[entry], &cache::WriteOptions::new())?)?;
+     let grids = file.grids();
+     let first = grids.first().ok_or("no grid")?;
+     assert!(first.meta().extra.contains_key(SDF_KEY), "{:?}", first.meta());
+diff -ruN -x target -x spikes -x .git stampo/crates/stampo/tests/hermite.rs new/crates/stampo/tests/hermite.rs
+--- stampo/crates/stampo/tests/hermite.rs	2026-12-23 13:53:21
++++ new/crates/stampo/tests/hermite.rs	2026-12-23 17:53:27
+@@ -589,7 +589,7 @@
+     let sdf = evaluate(graph, root, &settings)?;
+     let meta = sdf.hermite_meta();
+     let set = sdf.hermite.ok_or("no Hermite data")?;
+-    let bytes = to_bytes(&set.entries("set", &meta)?)?;
++    let bytes = to_bytes(&set.entries("set", &meta)?, &brodo::cache::WriteOptions::new())?;
+     HermiteView::find(&from_bytes(&bytes)?, "set")
+         .map_err(|e| format!("brodo's reader refused the set: {e}"))?;
+     Ok(set)
+@@ -779,7 +779,7 @@
+             frozen(&plain.grid)?.as_bytes(),
+             "the SDF changed"
+         );
+-        Ok((to_bytes(&set.entries("set", &meta)?)?, frozen(&sdf.grid)?.as_bytes().to_vec()))
++        Ok((to_bytes(&set.entries("set", &meta)?, &brodo::cache::WriteOptions::new())?, frozen(&sdf.grid)?.as_bytes().to_vec()))
+     })
+ }
+ 
+diff -ruN -x target -x spikes -x .git stampo/crates/stampo/tests/sphere.rs new/crates/stampo/tests/sphere.rs
+--- stampo/crates/stampo/tests/sphere.rs	2026-12-23 13:53:21
++++ new/crates/stampo/tests/sphere.rs	2026-12-23 17:53:37
+@@ -66,7 +66,8 @@
+     let sdf = evaluate(&graph, root, &settings)?;
+     let meta = sdf.hermite_meta();
+     let set: Hermite = sdf.hermite.ok_or("no Hermite data")?;
+-    HermiteView::find(&from_bytes(&to_bytes(&set.entries("set", &meta)?)?)?, "set")?;
++    let bytes = to_bytes(&set.entries("set", &meta)?, &brodo::cache::WriteOptions::new())?;
++    HermiteView::find(&from_bytes(&bytes)?, "set")?;
+     let t = set.topology();
+     let (mut count, mut poles) = (0, 0);
+     for n in t.leaf_numbers() {
+diff -ruN -x target -x spikes -x .git stampo/crates/stampo/tests/tpms.rs new/crates/stampo/tests/tpms.rs
+--- stampo/crates/stampo/tests/tpms.rs	2026-12-23 13:53:21
++++ new/crates/stampo/tests/tpms.rs	2026-12-23 17:53:37
+@@ -374,7 +374,7 @@
+         assert_eq!(bytes, frozen(&plain.grid)?.as_bytes(), "the SDF changed");
+         let meta = sdf.hermite_meta();
+         let set = sdf.hermite.ok_or("no Hermite data")?;
+-        Ok((to_bytes(&set.entries("set", &meta)?)?, bytes))
++        Ok((to_bytes(&set.entries("set", &meta)?, &brodo::cache::WriteOptions::new())?, bytes))
+     })
+ }
+ 
