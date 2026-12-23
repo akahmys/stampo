@@ -9,8 +9,8 @@ brodo v3.0.0 is 6816626
 119
 24
 ## The patched colino's and pentola's unit tests
-test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s
-test result: ok. 51 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.80s
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.91s
+test result: ok. 51 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.90s
 ## stampo's suite, its own operations on brodo 3.0.0 (Q39=0)
 587 passed, 0 failed, 31 ignored
 of the failures, for no sources kept: 0
@@ -407,9 +407,12 @@ RESULT mass plates under 1 voxel, worst repaired: volume 1.0000e0, centroid 1.00
 RESULT mass plates under 1 voxel, repaired worse than share in 18 volumes, 20 centroids, 18 inertias of 36 runs
 RESULT mass plates under 1 voxel, worst unrepaired: volume 1.0000e0, centroid 1.0000e0, inertia 1.0000e0, area 1.0000e0
 RESULT mass plates under 1 voxel, unrepaired worse than share in 18 volumes, 24 centroids, 18 inertias of 36 runs
+RESULT mass, pentola's shares against stampo's: 216 cases, 0 refused by both, worst apart volume 0.0e0, centroid 0.0e0, inertia 2.2e-16
+RESULT mass m1_radial_impeller h 1, pentola's shares against stampo's: apart volume 0.0e0, centroid 0.0e0, inertia 0.0e0
 mass m1_radial_impeller h 1 share: volume 2.6149e-3, centroid 2.6422e-4, inertia 3.0260e-3
 mass m1_radial_impeller h 1 repaired: volume 2.3633e-3, centroid 2.7980e-4, inertia 2.2372e-3, area 6.7787e-3
 mass m1_radial_impeller h 1 unrepaired: volume 1.9680e-3, centroid 3.1464e-4, inertia 1.7219e-3, area 1.0421e-2
+RESULT mass m1_radial_impeller h 0.5, pentola's shares against stampo's: apart volume 0.0e0, centroid 0.0e0, inertia 0.0e0
 mass m1_radial_impeller h 0.5 share: volume 5.1007e-4, centroid 5.4779e-5, inertia 7.3641e-4
 mass m1_radial_impeller h 0.5 repaired: volume 4.3708e-4, centroid 4.5726e-5, inertia 5.0830e-4, area 1.8957e-3
 mass m1_radial_impeller h 0.5 unrepaired: volume 4.7426e-4, centroid 4.5148e-5, inertia 5.9401e-4, area 3.3111e-3
@@ -709,12 +712,12 @@ groups m4_housing h 0.5 unrepaired: 80320 of 80320 triangles named as their cros
 groups m4_housing h 0.5 repaired: 80320 of 80320 triangles named as their crossings, 13 names; triangles DIFFERENT, vertices other bits, at most 9.566e-15 voxels apart
 ## The growth inwards by a quarter of a box, from 20 voxels to 200
 grown 20: 64 leaves, 0 regions, 0.0000 s
-        0.01 real         0.01 user         0.00 sys
-             4816896  maximum resident set size
+        0.01 real         0.02 user         0.00 sys
+             4734976  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                 508  page reclaims
+                 489  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -723,18 +726,18 @@ grown 20: 64 leaves, 0 regions, 0.0000 s
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                 768  involuntary context switches
-           188643152  instructions retired
-            70673825  cycles elapsed
-             2900400  peak memory footprint
-timed: load at the start 1.27 3.91 5.12, at the end 1.27 3.91 5.12, of q39-pentola grown 20 grown
-grown 200: 6928 leaves, 10136 regions, 0.3486 s
-        0.60 real         1.88 user         0.01 sys
-            68435968  maximum resident set size
+                 775  involuntary context switches
+           188641235  instructions retired
+            73681040  cycles elapsed
+             2851248  peak memory footprint
+timed: load at the start 1.56 3.93 4.68, at the end 1.56 3.93 4.68, of q39-pentola grown 20 grown
+grown 200: 6928 leaves, 10136 regions, 0.3624 s
+        0.64 real         2.13 user         0.01 sys
+            68157440  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                5363  page reclaims
+                5207  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -743,18 +746,18 @@ grown 200: 6928 leaves, 10136 regions, 0.3486 s
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                 641  involuntary context switches
-         27751089899  instructions retired
-          7076138521  cycles elapsed
-            64045536  peak memory footprint
-timed: load at the start 1.27 3.91 5.12, at the end 1.27 3.91 5.12, of q39-pentola grown 200 grown
+                 486  involuntary context switches
+         27739827668  instructions retired
+          7960718479  cycles elapsed
+            63635912  peak memory footprint
+timed: load at the start 1.56 3.93 4.68, at the end 1.56 3.93 4.68, of q39-pentola grown 200 grown
 offset inwards 20 stampo: 64 leaves to 8, 0.0072 s
         0.01 real         0.06 user         0.00 sys
-             6717440  maximum resident set size
+             6864896  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                 610  page reclaims
+                 624  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -763,18 +766,18 @@ offset inwards 20 stampo: 64 leaves to 8, 0.0072 s
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                 225  involuntary context switches
-          1228941778  instructions retired
-           260813452  cycles elapsed
-             4800944  peak memory footprint
-timed: load at the start 1.27 3.91 5.12, at the end 1.27 3.91 5.12, of q39-pentola grown 20 stampo
-offset inwards 200 stampo: 6928 leaves to 1744, 18.0132 s
-       18.30 real       174.61 user         0.19 sys
-           235569152  maximum resident set size
+                 240  involuntary context switches
+          1230136018  instructions retired
+           258379697  cycles elapsed
+             4964784  peak memory footprint
+timed: load at the start 1.56 3.93 4.68, at the end 1.56 3.93 4.68, of q39-pentola grown 20 stampo
+offset inwards 200 stampo: 6928 leaves to 1744, 17.9198 s
+       18.19 real       174.43 user         0.18 sys
+           235700224  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-               16735  page reclaims
+               16875  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -783,18 +786,18 @@ offset inwards 200 stampo: 6928 leaves to 1744, 18.0132 s
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-               44167  involuntary context switches
-       3267695502700  instructions retired
-        609453712055  cycles elapsed
-           177685104  peak memory footprint
-timed: load at the start 1.27 3.91 5.12, at the end 3.48 4.27 5.23, of q39-pentola grown 200 stampo
+               40426  involuntary context switches
+       3267635725586  instructions retired
+        608751746901  cycles elapsed
+           177832560  peak memory footprint
+timed: load at the start 1.56 3.93 4.68, at the end 6.77 4.92 5.02, of q39-pentola grown 200 stampo
 offset inwards 20 pentola: 64 leaves to 8, 0.0108 s
         0.02 real         0.04 user         0.00 sys
-             7585792  maximum resident set size
+             7618560  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                 676  page reclaims
+                 677  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -803,18 +806,18 @@ offset inwards 20 pentola: 64 leaves to 8, 0.0108 s
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                 794  involuntary context switches
-           426029870  instructions retired
-           136479187  cycles elapsed
-             5456304  peak memory footprint
-timed: load at the start 2.28 3.77 4.98, at the end 2.28 3.77 4.98, of q39-pentola grown 20 pentola
-offset inwards 200 pentola: 6928 leaves to 1744, 0.8743 s
-        1.15 real         6.11 user         0.02 sys
-           286031872  maximum resident set size
+                 733  involuntary context switches
+           425392094  instructions retired
+           136655656  cycles elapsed
+             5472688  peak memory footprint
+timed: load at the start 2.39 3.82 4.57, at the end 2.39 3.82 4.57, of q39-pentola grown 20 pentola
+offset inwards 200 pentola: 6928 leaves to 1744, 0.8714 s
+        1.12 real         5.86 user         0.02 sys
+           286179328  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-               19436  page reclaims
+               19611  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -823,19 +826,19 @@ offset inwards 200 pentola: 6928 leaves to 1744, 0.8743 s
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                1721  involuntary context switches
-         94383167004  instructions retired
-         21974861351  cycles elapsed
-           231588512  peak memory footprint
-timed: load at the start 2.28 3.77 4.98, at the end 3.06 3.91 5.02, of q39-pentola grown 200 pentola
+                1481  involuntary context switches
+         94355482777  instructions retired
+         21125403187  cycles elapsed
+           231719584  peak memory footprint
+timed: load at the start 2.39 3.82 4.57, at the end 2.39 3.82 4.57, of q39-pentola grown 200 pentola
 ## The times of each operation
-time union stampo: 60 runs, 5241 leaves or voids made, 2.854 ms each
-        0.20 real         0.66 user         0.05 sys
-            44515328  maximum resident set size
+time union stampo: 60 runs, 5241 leaves or voids made, 2.631 ms each
+        0.18 real         0.59 user         0.04 sys
+            44449792  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                2894  page reclaims
+                2893  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -844,198 +847,198 @@ time union stampo: 60 runs, 5241 leaves or voids made, 2.854 ms each
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                2205  involuntary context switches
-          8999894380  instructions retired
-          2388980807  cycles elapsed
-            42680776  peak memory footprint
-timed: load at the start 2.21 3.52 4.80, at the end 2.21 3.52 4.80, of q39-pentola time union stampo 60
-time union csg: 60 runs, 5241 leaves or voids made, 3.705 ms each
-        0.24 real         0.68 user         0.04 sys
-            58753024  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                3766  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                2244  involuntary context switches
-         11154728259  instructions retired
-          2728177950  cycles elapsed
-            56738248  peak memory footprint
-timed: load at the start 2.21 3.52 4.80, at the end 2.21 3.52 4.80, of q39-pentola time union csg 60
-time union held: 60 runs, 5241 leaves or voids made, 2.659 ms each
-        0.18 real         0.62 user         0.04 sys
-            44662784  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                2907  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                2172  involuntary context switches
-          9687977834  instructions retired
-          2442746632  cycles elapsed
-            42697160  peak memory footprint
-timed: load at the start 2.21 3.52 4.80, at the end 2.21 3.52 4.80, of q39-pentola time union held 60
-time difference stampo: 60 runs, 3507 leaves or voids made, 1.763 ms each
-        0.12 real         0.43 user         0.04 sys
-            40534016  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                2651  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                2285  involuntary context switches
-          6636204441  instructions retired
-          1732884107  cycles elapsed
-            38699464  peak memory footprint
-timed: load at the start 2.21 3.52 4.80, at the end 2.21 3.52 4.80, of q39-pentola time difference stampo 60
-time difference csg: 60 runs, 3507 leaves or voids made, 2.809 ms each
-        0.19 real         0.50 user         0.05 sys
-            54624256  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                3515  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                2814  involuntary context switches
-          8870412410  instructions retired
-          2112557840  cycles elapsed
-            52609480  peak memory footprint
-timed: load at the start 2.21 3.52 4.80, at the end 2.11 3.48 4.78, of q39-pentola time difference csg 60
-time difference held: 60 runs, 3507 leaves or voids made, 1.783 ms each
-        0.12 real         0.44 user         0.05 sys
-            40747008  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                2672  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                2524  involuntary context switches
-          7390936088  instructions retired
-          1805666021  cycles elapsed
-            38781384  peak memory footprint
-timed: load at the start 2.11 3.48 4.78, at the end 2.11 3.48 4.78, of q39-pentola time difference held 60
-time intersection stampo: 60 runs, 1743 leaves or voids made, 1.287 ms each
-        0.09 real         0.29 user         0.04 sys
-            36372480  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                2400  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                2116  involuntary context switches
-          4399408141  instructions retired
-          1204934522  cycles elapsed
-            34537928  peak memory footprint
-timed: load at the start 2.11 3.48 4.78, at the end 2.11 3.48 4.78, of q39-pentola time intersection stampo 60
-time intersection csg: 60 runs, 1743 leaves or voids made, 2.339 ms each
-        0.16 real         0.35 user         0.04 sys
-            50692096  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                3270  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                2402  involuntary context switches
-          6135109222  instructions retired
-          1537434964  cycles elapsed
-            48677320  peak memory footprint
-timed: load at the start 2.11 3.48 4.78, at the end 2.11 3.48 4.78, of q39-pentola time intersection csg 60
-time intersection held: 60 runs, 1743 leaves or voids made, 1.306 ms each
-        0.10 real         0.30 user         0.04 sys
-            36929536  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                2435  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                1986  involuntary context switches
-          4665929564  instructions retired
-          1242532621  cycles elapsed
-            34963912  peak memory footprint
-timed: load at the start 2.11 3.48 4.78, at the end 2.11 3.48 4.78, of q39-pentola time intersection held 60
-time union-round stampo: 60 runs, 5241 leaves or voids made, 3.169 ms each
-        0.21 real         0.90 user         0.05 sys
-            44466176  maximum resident set size
-                   0  average shared memory size
-                   0  average unshared data size
-                   0  average unshared stack size
-                2891  page reclaims
-                   0  page faults
-                   0  swaps
-                   0  block input operations
-                   0  block output operations
-                   0  messages sent
-                   0  messages received
-                   0  signals received
-                   0  voluntary context switches
-                2494  involuntary context switches
-         20531929301  instructions retired
-          3450639627  cycles elapsed
+                2283  involuntary context switches
+          9002725280  instructions retired
+          2356480205  cycles elapsed
             42631624  peak memory footprint
-timed: load at the start 2.11 3.48 4.78, at the end 2.11 3.48 4.78, of q39-pentola time union-round stampo 60
-time union-round csg: 60 runs, 5241 leaves or voids made, 3.971 ms each
+timed: load at the start 2.39 3.82 4.57, at the end 2.39 3.82 4.57, of q39-pentola time union stampo 60
+time union csg: 60 runs, 5241 leaves or voids made, 3.698 ms each
+        0.24 real         0.68 user         0.04 sys
+            58638336  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                3759  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2156  involuntary context switches
+         11148709523  instructions retired
+          2719215064  cycles elapsed
+            56639944  peak memory footprint
+timed: load at the start 2.39 3.82 4.57, at the end 2.39 3.82 4.57, of q39-pentola time union csg 60
+time union held: 60 runs, 5241 leaves or voids made, 2.693 ms each
+        0.18 real         0.62 user         0.04 sys
+            44400640  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2886  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2499  involuntary context switches
+          9694532869  instructions retired
+          2468327547  cycles elapsed
+            42418632  peak memory footprint
+timed: load at the start 2.39 3.82 4.57, at the end 2.39 3.82 4.57, of q39-pentola time union held 60
+time difference stampo: 60 runs, 3507 leaves or voids made, 1.749 ms each
+        0.12 real         0.43 user         0.04 sys
+            40304640  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2638  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2114  involuntary context switches
+          6638950046  instructions retired
+          1734967174  cycles elapsed
+            38486472  peak memory footprint
+timed: load at the start 2.39 3.82 4.57, at the end 2.39 3.82 4.57, of q39-pentola time difference stampo 60
+time difference csg: 60 runs, 3507 leaves or voids made, 2.793 ms each
+        0.18 real         0.50 user         0.04 sys
+            54525952  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                3511  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2198  involuntary context switches
+          8849685644  instructions retired
+          2065745617  cycles elapsed
+            52527560  peak memory footprint
+timed: load at the start 2.39 3.82 4.57, at the end 2.39 3.82 4.57, of q39-pentola time difference csg 60
+time difference held: 60 runs, 3507 leaves or voids made, 1.813 ms each
+        0.13 real         0.44 user         0.05 sys
+            40583168  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2658  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                3144  involuntary context switches
+          7411251176  instructions retired
+          1822921767  cycles elapsed
+            38601160  peak memory footprint
+timed: load at the start 2.39 3.82 4.57, at the end 2.39 3.82 4.57, of q39-pentola time difference held 60
+time intersection stampo: 60 runs, 1743 leaves or voids made, 1.311 ms each
+        0.09 real         0.29 user         0.04 sys
+            36536320  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2408  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2157  involuntary context switches
+          4404223910  instructions retired
+          1220844206  cycles elapsed
+            34718152  peak memory footprint
+timed: load at the start 2.39 3.82 4.57, at the end 2.39 3.82 4.57, of q39-pentola time intersection stampo 60
+time intersection csg: 60 runs, 1743 leaves or voids made, 2.331 ms each
+        0.16 real         0.35 user         0.04 sys
+            50495488  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                3259  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2137  involuntary context switches
+          6128607069  instructions retired
+          1524217874  cycles elapsed
+            48497096  peak memory footprint
+timed: load at the start 2.39 3.82 4.57, at the end 2.39 3.82 4.57, of q39-pentola time intersection csg 60
+time intersection held: 60 runs, 1743 leaves or voids made, 1.316 ms each
+        0.10 real         0.29 user         0.05 sys
+            36798464  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2425  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2668  involuntary context switches
+          4679436560  instructions retired
+          1270629877  cycles elapsed
+            34816456  peak memory footprint
+timed: load at the start 2.39 3.82 4.57, at the end 2.39 3.82 4.57, of q39-pentola time intersection held 60
+time union-round stampo: 60 runs, 5241 leaves or voids made, 3.215 ms each
+        0.21 real         0.94 user         0.05 sys
+            44269568  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2879  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2690  involuntary context switches
+         20538726837  instructions retired
+          3581126216  cycles elapsed
+            42435016  peak memory footprint
+timed: load at the start 2.39 3.82 4.57, at the end 2.39 3.82 4.57, of q39-pentola time union-round stampo 60
+time union-round csg: 60 runs, 5241 leaves or voids made, 3.985 ms each
         0.26 real         0.84 user         0.04 sys
             58638336  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                3758  page reclaims
+                3761  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -1044,18 +1047,18 @@ time union-round csg: 60 runs, 5241 leaves or voids made, 3.971 ms each
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                2119  involuntary context switches
-         18649942334  instructions retired
-          3289131650  cycles elapsed
-            56607152  peak memory footprint
-timed: load at the start 2.11 3.48 4.78, at the end 2.11 3.48 4.78, of q39-pentola time union-round csg 60
-time union-round held: 60 runs, 5241 leaves or voids made, 2.979 ms each
-        0.20 real         0.79 user         0.04 sys
-            44515328  maximum resident set size
+                2193  involuntary context switches
+         18649761145  instructions retired
+          3288219421  cycles elapsed
+            56656352  peak memory footprint
+timed: load at the start 2.39 3.82 4.57, at the end 2.39 3.82 4.57, of q39-pentola time union-round csg 60
+time union-round held: 60 runs, 5241 leaves or voids made, 2.981 ms each
+        0.20 real         0.81 user         0.04 sys
+            44613632  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                2895  page reclaims
+                2903  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -1064,14 +1067,34 @@ time union-round held: 60 runs, 5241 leaves or voids made, 2.979 ms each
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                2464  involuntary context switches
-         17189618293  instructions retired
-          3042569469  cycles elapsed
-            42549704  peak memory footprint
-timed: load at the start 2.11 3.48 4.78, at the end 2.11 3.48 4.78, of q39-pentola time union-round held 60
-time voids stampo: 20 runs, 1 leaves or voids made, 30.062 ms each
-        1.85 real        11.68 user         0.05 sys
-           135118848  maximum resident set size
+                2326  involuntary context switches
+         17190067780  instructions retired
+          3109146037  cycles elapsed
+            42631624  peak memory footprint
+timed: load at the start 2.39 3.82 4.57, at the end 2.39 3.82 4.57, of q39-pentola time union-round held 60
+time voids stampo: 20 runs, 1 leaves or voids made, 29.925 ms each
+        1.85 real        11.59 user         0.08 sys
+           134987776  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10149  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                5383  involuntary context switches
+        210733441659  instructions retired
+         41381436741  cycles elapsed
+           105890320  peak memory footprint
+timed: load at the start 2.39 3.82 4.57, at the end 3.00 3.93 4.60, of q39-pentola time voids stampo 20
+time voids csg: 20 runs, 1 leaves or voids made, 29.847 ms each
+        1.88 real        11.90 user         0.06 sys
+           135315456  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
@@ -1084,18 +1107,18 @@ time voids stampo: 20 runs, 1 leaves or voids made, 30.062 ms each
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                4811  involuntary context switches
-        210693788511  instructions retired
-         41624875870  cycles elapsed
-           106218000  peak memory footprint
-timed: load at the start 2.11 3.48 4.78, at the end 2.11 3.48 4.78, of q39-pentola time voids stampo 20
-time voids csg: 20 runs, 1 leaves or voids made, 30.122 ms each
-        1.87 real        11.67 user         0.06 sys
-           134889472  maximum resident set size
+                4569  involuntary context switches
+        210664892731  instructions retired
+         42183217658  cycles elapsed
+           106201616  peak memory footprint
+timed: load at the start 2.28 3.66 4.48, at the end 2.28 3.66 4.48, of q39-pentola time voids csg 20
+time voids held: 20 runs, 1 leaves or voids made, 29.328 ms each
+        1.83 real        11.56 user         0.05 sys
+           135004160  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-               10155  page reclaims
+               10148  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -1104,18 +1127,18 @@ time voids csg: 20 runs, 1 leaves or voids made, 30.122 ms each
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                4742  involuntary context switches
-        210659944864  instructions retired
-         41614141231  cycles elapsed
-           105792016  peak memory footprint
-timed: load at the start 2.11 3.48 4.78, at the end 2.91 3.62 4.82, of q39-pentola time voids csg 20
-time voids held: 20 runs, 1 leaves or voids made, 30.092 ms each
-        2.13 real        12.25 user         0.12 sys
-           137723904  maximum resident set size
+                4136  involuntary context switches
+        210303876975  instructions retired
+         41189738228  cycles elapsed
+           105857552  peak memory footprint
+timed: load at the start 2.28 3.66 4.48, at the end 2.28 3.66 4.48, of q39-pentola time voids held 20
+time offset-out stampo: 3 runs, 3520 leaves or voids made, 1277.410 ms each
+        3.98 real        35.55 user         0.05 sys
+           175849472  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-               10293  page reclaims
+               13545  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -1124,18 +1147,18 @@ time voids held: 20 runs, 1 leaves or voids made, 30.092 ms each
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-               24135  involuntary context switches
-        210545694804  instructions retired
-         42922795188  cycles elapsed
-           108134952  peak memory footprint
-timed: load at the start 2.19 3.31 4.63, at the end 2.90 3.44 4.67, of q39-pentola time voids held 20
-time offset-out stampo: 3 runs, 3520 leaves or voids made, 1279.274 ms each
-        4.03 real        35.83 user         0.05 sys
-           176586752  maximum resident set size
+                8235  involuntary context switches
+        646106859909  instructions retired
+        124443801577  cycles elapsed
+           120472080  peak memory footprint
+timed: load at the start 2.28 3.66 4.48, at the end 2.90 3.77 4.51, of q39-pentola time offset-out stampo 3
+time offset-out pentola: 3 runs, 3520 leaves or voids made, 555.626 ms each
+        1.83 real         9.88 user         0.03 sys
+           213811200  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-               13600  page reclaims
+               15583  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -1144,18 +1167,18 @@ time offset-out stampo: 3 runs, 3520 leaves or voids made, 1279.274 ms each
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                9181  involuntary context switches
-        646113569451  instructions retired
-        125195495739  cycles elapsed
-           121258488  peak memory footprint
-timed: load at the start 2.37 3.27 4.56, at the end 2.37 3.27 4.56, of q39-pentola time offset-out stampo 3
-time offset-out pentola: 3 runs, 3520 leaves or voids made, 558.354 ms each
-        1.89 real        10.50 user         0.03 sys
-           213598208  maximum resident set size
+                2868  involuntary context switches
+        118854017766  instructions retired
+         35320180712  cycles elapsed
+           158171784  peak memory footprint
+timed: load at the start 2.43 3.57 4.41, at the end 2.31 3.52 4.39, of q39-pentola time offset-out pentola 3
+time offset-in stampo: 3 runs, 2494 leaves or voids made, 1018.346 ms each
+        3.22 real        27.91 user         0.04 sys
+           173555712  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-               15336  page reclaims
+               13365  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -1164,18 +1187,18 @@ time offset-out pentola: 3 runs, 3520 leaves or voids made, 558.354 ms each
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                3572  involuntary context switches
-        118867489593  instructions retired
-         37686296488  cycles elapsed
-           158089864  peak memory footprint
-timed: load at the start 2.37 3.27 4.56, at the end 2.26 3.23 4.54, of q39-pentola time offset-out pentola 3
-time offset-in stampo: 3 runs, 2494 leaves or voids made, 1014.464 ms each
-        3.20 real        27.84 user         0.04 sys
-           173441024  maximum resident set size
+                7067  involuntary context switches
+        496174907125  instructions retired
+         97793575460  cycles elapsed
+           120521256  peak memory footprint
+timed: load at the start 2.31 3.52 4.39, at the end 2.31 3.52 4.39, of q39-pentola time offset-in stampo 3
+time offset-in pentola: 3 runs, 2494 leaves or voids made, 530.430 ms each
+        1.76 real         9.33 user         0.03 sys
+           202915840  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-               13446  page reclaims
+               14813  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -1184,18 +1207,18 @@ time offset-in stampo: 3 runs, 2494 leaves or voids made, 1014.464 ms each
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                7322  involuntary context switches
-        496172370415  instructions retired
-         97556387679  cycles elapsed
-           120504872  peak memory footprint
-timed: load at the start 2.26 3.23 4.54, at the end 2.26 3.23 4.54, of q39-pentola time offset-in stampo 3
-time offset-in pentola: 3 runs, 2494 leaves or voids made, 531.283 ms each
-        1.76 real         9.30 user         0.03 sys
-           203046912  maximum resident set size
+                2371  involuntary context switches
+        110134905872  instructions retired
+         33491594444  cycles elapsed
+           147358296  peak memory footprint
+timed: load at the start 2.31 3.52 4.39, at the end 2.93 3.63 4.42, of q39-pentola time offset-in pentola 3
+time shell stampo: 3 runs, 4029 leaves or voids made, 785.342 ms each
+        2.53 real        21.25 user         0.04 sys
+           176373760  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-               14864  page reclaims
+               13427  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -1204,18 +1227,18 @@ time offset-in pentola: 3 runs, 2494 leaves or voids made, 531.283 ms each
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                2522  involuntary context switches
-        110133219731  instructions retired
-         33418567335  cycles elapsed
-           147522160  peak memory footprint
-timed: load at the start 2.26 3.23 4.54, at the end 2.88 3.34 4.57, of q39-pentola time offset-in pentola 3
-time shell stampo: 3 runs, 4029 leaves or voids made, 787.200 ms each
-        2.54 real        21.27 user         0.04 sys
-           176259072  maximum resident set size
+                5218  involuntary context switches
+        378140091102  instructions retired
+         74291169321  cycles elapsed
+           122536488  peak memory footprint
+timed: load at the start 2.42 3.45 4.33, at the end 2.31 3.41 4.31, of q39-pentola time shell stampo 3
+time shell pentola: 3 runs, 4029 leaves or voids made, 477.273 ms each
+        1.58 real         7.61 user         0.03 sys
+           217448448  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-               13431  page reclaims
+               15769  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -1224,18 +1247,18 @@ time shell stampo: 3 runs, 4029 leaves or voids made, 787.200 ms each
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                5776  involuntary context switches
-        378157109757  instructions retired
-         74356995274  cycles elapsed
-           122683944  peak memory footprint
-timed: load at the start 2.14 3.12 4.45, at the end 2.14 3.12 4.45, of q39-pentola time shell stampo 3
-time shell pentola: 3 runs, 4029 leaves or voids made, 478.300 ms each
-        1.59 real         7.66 user         0.03 sys
-           217759744  maximum resident set size
+                1999  involuntary context switches
+         93745051738  instructions retired
+         27534536498  cycles elapsed
+           161907312  peak memory footprint
+timed: load at the start 2.31 3.41 4.31, at the end 2.31 3.41 4.31, of q39-pentola time shell pentola 3
+time mass stampo: 10 runs, 0 leaves or voids made, 4.100 ms each
+        0.19 real         0.93 user         0.00 sys
+            55443456  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-               15817  page reclaims
+                4100  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -1244,18 +1267,18 @@ time shell pentola: 3 runs, 4029 leaves or voids made, 478.300 ms each
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                2228  involuntary context switches
-         93743121092  instructions retired
-         27747538097  cycles elapsed
-           162234992  peak memory footprint
-timed: load at the start 2.14 3.12 4.45, at the end 2.21 3.11 4.44, of q39-pentola time shell pentola 3
-time mass stampo: 10 runs, 0 leaves or voids made, 4.074 ms each
-        0.20 real         0.98 user         0.00 sys
-            55623680  maximum resident set size
+                 445  involuntary context switches
+         13408561106  instructions retired
+          3375931934  cycles elapsed
+            53576160  peak memory footprint
+timed: load at the start 2.31 3.41 4.31, at the end 2.31 3.41 4.31, of q39-pentola time mass stampo 10
+time mass held: 10 runs, 0 leaves or voids made, 4.031 ms each
+        0.25 real         1.53 user         0.00 sys
+            55607296  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                4139  page reclaims
+                3906  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -1264,18 +1287,18 @@ time mass stampo: 10 runs, 0 leaves or voids made, 4.074 ms each
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                 409  involuntary context switches
-         13404015918  instructions retired
-          3575695712  cycles elapsed
-            53740000  peak memory footprint
-timed: load at the start 2.21 3.11 4.44, at the end 2.21 3.11 4.44, of q39-pentola time mass stampo 10
-time mass unrepaired: 10 runs, 0 leaves or voids made, 188.771 ms each
-        2.05 real         2.78 user         0.03 sys
-           235405312  maximum resident set size
+                 472  involuntary context switches
+         13334244195  instructions retired
+          5483052764  cycles elapsed
+            53641696  peak memory footprint
+timed: load at the start 2.31 3.41 4.31, at the end 2.31 3.41 4.31, of q39-pentola time mass held 10
+time mass copied: 10 runs, 0 leaves or voids made, 4.798 ms each
+        0.20 real         0.93 user         0.01 sys
+            65208320  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-               30217  page reclaims
+                4722  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -1284,18 +1307,18 @@ time mass unrepaired: 10 runs, 0 leaves or voids made, 188.771 ms each
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                 695  involuntary context switches
-         47659153677  instructions retired
-         11961720527  cycles elapsed
-           176915392  peak memory footprint
-timed: load at the start 2.21 3.11 4.44, at the end 2.21 3.11 4.44, of q39-pentola time mass unrepaired 10
-time mass repaired: 10 runs, 0 leaves or voids made, 467.511 ms each
-        4.84 real         5.49 user         0.08 sys
-           836567040  maximum resident set size
+                 410  involuntary context switches
+         13520460246  instructions retired
+          3390560852  cycles elapsed
+            63226312  peak memory footprint
+timed: load at the start 2.31 3.41 4.31, at the end 2.31 3.41 4.31, of q39-pentola time mass copied 10
+time mass unrepaired: 10 runs, 0 leaves or voids made, 188.956 ms each
+        2.06 real         2.89 user         0.03 sys
+           235126784  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-               56284  page reclaims
+               30117  page reclaims
                    0  page faults
                    0  swaps
                    0  block input operations
@@ -1304,8 +1327,28 @@ time mass repaired: 10 runs, 0 leaves or voids made, 467.511 ms each
                    0  messages received
                    0  signals received
                    0  voluntary context switches
-                1993  involuntary context switches
-        104339576984  instructions retired
-         24350394431  cycles elapsed
-           781846088  peak memory footprint
-timed: load at the start 2.21 3.11 4.44, at the end 2.11 3.08 4.42, of q39-pentola time mass repaired 10
+                 502  involuntary context switches
+         47661649987  instructions retired
+         12305081824  cycles elapsed
+           176620480  peak memory footprint
+timed: load at the start 2.31 3.41 4.31, at the end 2.28 3.39 4.30, of q39-pentola time mass unrepaired 10
+time mass repaired: 10 runs, 0 leaves or voids made, 464.121 ms each
+        4.81 real         5.60 user         0.05 sys
+           836370432  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               56233  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 847  involuntary context switches
+        104350973476  instructions retired
+         24488414094  cycles elapsed
+           781600304  peak memory footprint
+timed: load at the start 2.28 3.39 4.30, at the end 2.50 3.41 4.30, of q39-pentola time mass repaired 10

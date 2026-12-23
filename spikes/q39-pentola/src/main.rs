@@ -413,6 +413,24 @@ fn time(op: &str, mode: &str, n: usize) -> Result<(), BoxError> {
                 spent += start.elapsed().as_secs_f64();
             }
         }
+    } else if op == "mass" && matches!(mode, "held" | "copied") {
+        // pentola's shares: its operand its SDF already, moved there so that no second one is
+        // held, or copied and checked at each run.
+        let Sdf { grid, meta, hermite, .. } = evaluate(&g, both, &s)?;
+        let h = meta.transform[0][0];
+        let held = mass::theirs(grid, h)?;
+        for _ in 0..n {
+            let start = Instant::now();
+            let p = if mode == "held" {
+                pentola::mass::mass_properties(&held, None)?
+            } else {
+                pentola::mass::mass_properties(&mass::theirs(held.grid().clone(), h)?, None)?
+            };
+            spent += start.elapsed().as_secs_f64();
+            std::hint::black_box(p);
+        }
+        // Held to the end, as stampo's run holds them.
+        drop(hermite);
     } else {
         let sdf = evaluate(&g, both, &s)?;
         q39::set(flags(mode)?);

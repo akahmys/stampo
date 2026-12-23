@@ -8,12 +8,17 @@ licence on `deny.toml`'s allow-list), its plan approved by the owner in the sess
 sh spikes/q39-pentola/run.sh >> spikes/q39-pentola/OUTPUT.txt 2>&1
 ```
 
-Two earlier runs are kept. `OUTPUT-1.txt` timed voids on a solid holding none; they are now
+Four earlier runs are kept. `OUTPUT-1.txt` timed voids on a solid holding none; they are now
 timed on one hollowed. `OUTPUT-2.txt` ran two of stampo's suites at once, and one test of
 stampo's own code failed, `reading_is_refused_before_or_without_opencascade`: both suites
 write one file in the tests' scratch directory. Repeated apart from `run.sh`, it failed in
 none of 200 runs alone and in 11 of 400 run two at once; the suites now run one after the
-other. No figure of accuracy, bits or names changed between the runs.
+other. `OUTPUT-3.txt` is the run this report was first written from (`596b5a7`): it set
+stampo's mass against pentola's integral over a mesh alone, missing that pentola, given no
+Hermite data, sums voxels' shares as stampo does, and concluded that mass stays in stampo.
+The owner's question brought it out; that comparison is added, and the conclusion corrected.
+`OUTPUT-4.txt` added it while holding stampo's SDF beside pentola's copy, which counted one
+SDF twice in pentola's memory. No figure of accuracy, bits or names changed between the runs.
 
 ## The question
 
@@ -63,16 +68,25 @@ each operand checked and the second copied for it, as the switch does inside a g
 
 | Operation, a run | stampo | pentola, operands held as its `Sdf` | pentola, through the switch |
 | :--- | :--- | :--- | :--- |
-| union | 2.854 ms | 2.659 ms | 3.705 ms |
-| difference | 1.763 ms | 1.783 ms | 2.809 ms |
-| intersection | 1.287 ms | 1.306 ms | 2.339 ms |
-| union with a round | 3.169 ms | 2.979 ms | 3.971 ms |
+| union | 2.631 ms | 2.693 ms | 3.698 ms |
+| difference | 1.749 ms | 1.813 ms | 2.793 ms |
+| intersection | 1.311 ms | 1.316 ms | 2.331 ms |
+| union with a round | 3.215 ms | 2.981 ms | 3.985 ms |
 
-Memory follows it: 45 MB, 45 MB and 59 MB for the union. So the rule is met where stampo
+Memory follows it: 44 MB, 44 MB and 59 MB for the union. So the rule is met where stampo
 holds pentola's `Sdf` from join to join, and not where it converts at each. Voids, on a
-hollowed solid, take 30.092 ms against 30.062 ms, and 138 MB against 135 MB.
+hollowed solid, take 29.328 ms against 29.925 ms, and 135 MB each.
 
-**Mass properties**: the largest relative errors, `share` being today's:
+**Mass properties**: pentola has two means. Given no Hermite data it sums each voxel's share,
+as stampo does. Over 216 cases of Q22's shapes the volume and the centroid came out the
+same, 0.0e0 apart, and the inertia at most 2.2e-16 of its trace apart; on M1's impeller at
+both voxels nothing differed. It takes 4.031 ms against stampo's 4.100 ms, and 56 MB against
+55 MB, where its operand is held as its `Sdf`; copied and checked at each call, 4.798 ms and
+65 MB, past the rule's 1.1. Its error is thus today's: no more, though not under it, as the
+rule's words ask.
+
+Given Hermite data it integrates Dual Contouring's repaired mesh. The largest relative
+errors, `share` being today's and pentola's without Hermite data:
 
 | Shapes | Mean | Volume | Centroid | Inertia |
 | :--- | :--- | :--- | :--- | :--- |
@@ -91,8 +105,12 @@ hollowed solid, take 30.092 ms against 30.062 ms, and 138 MB against 135 MB.
 The mesh is nearer where walls span two voxels, by over ten times on plates, but for M1's
 centroid at h 1, and loses a wall thinner than that. Under one voxel neither holds: the mesh finds nothing, an error of
 1.0000e0 in volume, and the shares err by up to 3.8672e0. The rule, read over all of Q22's
-shapes, is not met. Nor is its time: 4.074 ms by the shares, 188.771 ms by the unrepaired
-mesh and 467.511 ms by the repaired, with 56 MB, 235 MB and 837 MB.
+shapes, is not met by the mesh. Nor is its time: 188.956 ms by the unrepaired mesh and
+464.121 ms by the repaired, with 235 MB and 836 MB.
+
+Two things pentola does not give as stampo does: the estimate of the error, which evaluates
+the graph again (`mass::estimated`), and the surface's area, which it measures on the
+repaired mesh and stampo on the unrepaired one.
 
 **Offsets and shells**: 252 cases, seven solids at three placements and two voxels, six
 operations each, every voxel in the band set against its closed form.
@@ -118,17 +136,17 @@ memory about a fifth more, **past the rule's 1.1**:
 
 | Operation, a run | stampo | pentola |
 | :--- | :--- | :--- |
-| Offset outwards | 1279.274 ms, 177 MB | 558.354 ms, 214 MB |
-| Offset inwards | 1014.464 ms, 173 MB | 531.283 ms, 203 MB |
-| Shell | 787.200 ms, 176 MB | 478.300 ms, 218 MB |
+| Offset outwards | 1277.410 ms, 176 MB | 555.626 ms, 214 MB |
+| Offset inwards | 1018.346 ms, 174 MB | 530.430 ms, 203 MB |
+| Shell | 785.342 ms, 176 MB | 477.273 ms, 217 MB |
 | A box of 20 voxels inwards by a quarter | 0.0072 s, 7 MB | 0.0108 s, 8 MB |
-| A box of 200 voxels inwards by a quarter | 18.0132 s, 236 MB | 0.8743 s, 286 MB |
+| A box of 200 voxels inwards by a quarter | 17.9198 s, 236 MB | 0.8714 s, 286 MB |
 
 pentola's tree holds every triangle's three corners beside its nodes, by its source; that
 this is the memory's difference is unverified. From the box of 20 to that of 200 the leaves
 grow from 64 to 6928, a hundredfold; pentola's time grows by less than that, stampo's by
 over two thousand times. The plan suspected `grown`, which finds the regions to make leaves:
-it takes 0.3486 s of the larger, a small part of it. The small box is
+it takes 0.3624 s of the larger, a small part of it. The small box is
 one run of a few milliseconds, and pentola's is the slower there.
 
 **Dual Contouring**, patched to carry groups: 84028 of 84028 triangles of M3's bracket named
@@ -142,7 +160,9 @@ voxels apart. Repaired, M3's and M4's triangles differ from stampo's.
 | :--- | :--- |
 | Booleans, blends, chamfers | handed over, where stampo holds pentola's `Sdf` between joins |
 | Closed voids | handed over |
-| Mass properties | kept: thin walls lost, and the time |
+| Volume, centroid, inertia | handed over, called without Hermite data, where stampo holds pentola's `Sdf`: today's method and error, so that stampo keeps no second copy of it. Not by the mesh: thin walls lost, and the time |
+| The mass's error estimate | kept: it evaluates the graph |
+| Surface area | kept until pentola measures an unrepaired mesh |
 | Offsets, shells, nearest points | two clauses not met: memory about a fifth more, and voxels on the wrong side, stampo's own; the errors and the time are. For the owner to decide, once brodo bounds and opens the search and offers the unrepaired mesh |
 | Dual Contouring | handed over once brodo carries the groups |
 

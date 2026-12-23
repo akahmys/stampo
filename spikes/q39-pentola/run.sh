@@ -140,5 +140,7 @@ $timed "$q39" time offset-in pentola 3
 $timed "$q39" time shell stampo 3
 $timed "$q39" time shell pentola 3
 $timed "$q39" time mass stampo 10
+$timed "$q39" time mass held 10
+$timed "$q39" time mass copied 10
 $timed "$q39" time mass unrepaired 10
 $timed "$q39" time mass repaired 10

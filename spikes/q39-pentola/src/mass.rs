@@ -1,10 +1,12 @@
 //! Mass properties by three means against Q22's closed forms (`spikes/q22-mass`) and
 //! arris's integral over M1's B-rep: the voxels' shares as stampo takes them (`share`), pentola's integral over its
 //! repaired Dual Contouring mesh (`repaired`), and the same integral over the mesh stampo
-//! measures distances and area on (`unrepaired`).
+//! measures distances and area on (`unrepaired`). pentola's own shares, which it takes given
+//! no Hermite data, are set against stampo's case by case (`apart`).
 
 use std::f64::consts::PI;
 
+use stampo::q39::brodo::grid::Grid;
 use stampo::{MassProperties, Mesh, Sdf, Unit, evaluate, mass_properties, q39, surface_area};
 use stampo_param::primitives::{cuboid, sphere, torus};
 use stampo_param::{Cylinder, Graph, Node, NodeId, Revolution, Transform, Union};
@@ -279,6 +281,43 @@ fn errors(got: Option<Props>, want: &Props, size: f64) -> [f64; 4] {
     ]
 }
 
+/// `grid` at a voxel of `h` as pentola holds it, checked.
+pub fn theirs(grid: Grid<f32>, h: f64) -> Result<q39::pentola::sdf::Sdf, BoxError> {
+    Ok(q39::pentola::sdf::Sdf::from_parts(grid, q39::meta(h))?)
+}
+
+/// How far pentola's shares, taken without Hermite data, lie from stampo's: the volume
+/// relative, the centroid by coordinate over the volume's cube root, the inertia by entry over
+/// its trace. Nothing where both find no volume; an error where one alone does.
+fn apart(sdf: &Sdf) -> Result<Option<[f64; 3]>, BoxError> {
+    use stampo::q39::pentola;
+    let theirs = theirs(sdf.grid.clone(), sdf.meta.transform[0][0])?;
+    let theirs = match pentola::mass::mass_properties(&theirs, None) {
+        Ok(p) => Some(p),
+        Err(pentola::error::SdfError::Empty) => None,
+        Err(e) => return Err(e.into()),
+    };
+    let ours = match mass_properties(sdf) {
+        Ok(p) => Some(p),
+        Err(stampo::EvalError::NoVolume) => None,
+        Err(e) => return Err(e.into()),
+    };
+    let (p, q) = match (ours, theirs) {
+        (Some(p), Some(q)) => (p, q),
+        (None, None) => return Ok(None),
+        _ => return Err("one of the two finds no volume".into()),
+    };
+    let size = p.volume.cbrt();
+    let trace = p.inertia[0][0] + p.inertia[1][1] + p.inertia[2][2];
+    let worst = |far: &[f64]| far.iter().copied().fold(0.0, f64::max);
+    let centroid = [0, 1, 2].map(|k| (p.centroid[k] - q.centroid[k]).abs() / size);
+    let mut inertia = [0.0; 9];
+    for (k, x) in inertia.iter_mut().enumerate() {
+        *x = (p.inertia[k / 3][k % 3] - q.inertia[k / 3][k % 3]).abs() / trace;
+    }
+    Ok(Some([(p.volume - q.volume).abs() / p.volume, worst(&centroid), worst(&inertia)]))
+}
+
 const MEANS: [&str; 3] = ["share", "repaired", "unrepaired"];
 const QUANTITIES: [&str; 4] = ["volume", "centroid", "inertia", "area"];
 
@@ -301,6 +340,8 @@ pub fn closed_forms() -> Result<(), BoxError> {
     let mut worst = [[[0.0_f64; 4]; 3]; 5];
     let mut worse = [[[0_u32; 3]; 2]; 5];
     let mut runs = [0_u32; 5];
+    // pentola's shares against stampo's: the cases, those both refuse, and the worst apart.
+    let (mut cases, mut refused, mut far) = (0_u32, 0_u32, [0.0_f64; 3]);
     for s in solids() {
         for n in sizes {
             let h = s.size / n;
@@ -326,6 +367,11 @@ pub fn closed_forms() -> Result<(), BoxError> {
                 let sdf = evaluate(&g, root, &settings(h)?)?;
                 let e = means(&sdf)?.map(|got| errors(got, &want, s.size));
                 runs[class] += 1;
+                cases += 1;
+                match apart(&sdf)? {
+                    Some(d) => far = [0, 1, 2].map(|k| far[k].max(d[k])),
+                    None => refused += 1,
+                }
                 for k in 0..3 {
                     for q in 0..4 {
                         here[k][q] = here[k][q].max(e[k][q]);
@@ -373,6 +419,10 @@ pub fn closed_forms() -> Result<(), BoxError> {
             }
         }
     }
+    println!(
+        "RESULT mass, pentola's shares against stampo's: {cases} cases, {refused} refused by both, worst apart volume {:.1e}, centroid {:.1e}, inertia {:.1e}",
+        far[0], far[1], far[2]
+    );
     Ok(())
 }
 
@@ -389,6 +439,11 @@ pub fn m1(path: &str, h: f64) -> Result<(), BoxError> {
     };
     let sdf = evaluate(&g, root, &settings(h)?)?;
     let got = means(&sdf)?;
+    let [v, c, i] = apart(&sdf)?.ok_or("no volume")?;
+    println!(
+        "RESULT mass {} h {h}, pentola's shares against stampo's: apart volume {v:.1e}, centroid {c:.1e}, inertia {i:.1e}",
+        stem(path)
+    );
     for (mean, p) in MEANS.iter().zip(got) {
         let [v, c, i, a] = errors(p, &want, 80.0);
         println!(
