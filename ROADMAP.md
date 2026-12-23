@@ -9,17 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: M6's input boundary reviewed (2026-12-23; TESTING.md T10, ADR-0043): lattices
-  probed by `xtask boundary`'s `g1` to `g6`, no limit added; a law's value found without
-  walking its knots, a law's range found once, and a lattice whose points are asked refused
-  before its grid is made.
-- **Next**, in the owner's order (2026-11-30; item 2's place, 2026-12-04), each unit's
-  plan approved first (PLANNING.md §7):
-  1. M6, lattices (Q15, §2): spike Q15 run (`spikes/q15-lattice`, 2026-12-20) and
-     ADR-0059 accepted (the owner, 2026-12-20); the lattice node made (2026-12-20);
-     its acceptance and its retrospective held (2026-12-22); its input boundary reviewed
-     (2026-12-23); next, the fuzz round and version 0.11.0.
-  2. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
+- **Done**: version 0.11.0, closing M6 (TESTING.md V2, 2026-12-23): a part filled with a
+  graded lattice written as SDF and STL, its STEP refused (ADR-0059); its fuzz round with
+  no finding, the first with the lattice's seed.
+- **Next**, in the owner's order (2026-11-30), each unit's plan approved first
+  (PLANNING.md §7):
+  1. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
      R2 and R8a done); then the code read crate by crate, by a subagent given the code
      alone as well as by the session, each finding a test failing before its fix; then the
@@ -33,7 +28,7 @@ History is in git.
   and one that breaks a user in CHANGELOG.md, not as PLANNING.md §7 item 2's refactoring,
   weighing first that no handling is ad hoc and second what could run in parallel
   (2026-11-25). The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-12-22 at the retrospective, none released since 2026-12-18, its tags, remote `HEAD` and
+- **brodo** (checked 2026-12-23 at 0.11.0, none released since 2026-12-18, its tags, remote `HEAD` and
   crates.io): Cargo.lock holds 1.4.0 (tag v1.4.0, `f0a9c44`), `brodo = "1"`, raised from
   1.2.0 at the owner's word (2026-11-18). Released since: 1.5.0 (tag `4d22b4a`, on
   crates.io 2026-12-08, none yanked), its time and memory alone, which
@@ -126,7 +121,8 @@ History is in git.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - M6's input boundary: M3's halving found to walk the knots still, unseen by M3's, M4a's
     and M9's reviews, no probe case holding a long law (2026-12-23).
-- **Units since the last retrospective**: 1 (at most 5)
+  - Version 0.11.0, M6 closed (2026-12-23).
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 
@@ -398,7 +394,7 @@ those take. The slope and the view are left to the process measurements (§1, th
       (`Node::Lattice`, ADR-0059)
 - [x] Retrospective and refactoring (PLANNING.md §7)
 - [x] The input boundary reviewed (TESTING.md T10, ADR-0024)
-- [ ] Every fuzz target 900 s with no finding (TESTING.md T6)
+- [x] Every fuzz target 900 s with no finding (TESTING.md T6)
 - [x] **Accepted when** a part filled with a graded lattice is written as SDF and STL, its
       STEP refused (ADR-0059)
 
@@ -448,3 +444,4 @@ Each version, per TESTING.md V2 and V3.
 | 0.8.0 | 2026-12-04 | M7, M9 |
 | 0.9.0 | 2026-12-12 | M8 |
 | 0.10.0 | 2026-12-20 | M5 |
+| 0.11.0 | 2026-12-23 | M6 |
