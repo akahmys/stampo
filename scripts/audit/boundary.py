@@ -34,7 +34,7 @@ import timed
 
 MOST_SECONDS = 60
 MOST_BYTES = 4 * 10**9
-# The cases run at a version, sizes from M4's, M4a's, M4b's, M9's, M8's and M5's reviews
+# The cases run at a version, sizes from M4's, M4a's, M4b's, M9's, M8's, M5's and M6's reviews
 # (ADR-0024, ADR-0043); `w1` at 256 points, M9's review's size, since its search is narrowed (ADR-0050);
 # `d2` at 3770, the most the reader's 16 MiB holds.
 SUITE = [
@@ -47,19 +47,22 @@ SUITE = [
     ("d1", "99990"), ("d2", "3770"), ("d3", "10000"), ("d4", "256"),
     ("m1", "100"), ("m2", "10000"), ("m3", "1000"), ("m4", "10000"), ("m5", "10000"),
     ("m6", "400"), ("m7", "50"), ("m7", "100"),
+    ("g1", "4000"), ("g1", "4000", "h"), ("g2", "1000"), ("g3", "90000"), ("g4", "380"),
+    ("g5", "1000"), ("g6", "4000"),
 ]
 # Each case's accepted time in seconds, or None for a stop the review accepted, and its
 # memory in GB: M9's review's run (2026-12-02, ADR-0043), but `s3`'s, raised for a shell's
 # Hermite-QEF surface (0803b60, 2026-12-04), `s2`'s, its time accepted (2026-12-03), and
 # `w1`'s, at 256 since its search was narrowed (2026-12-04); the `d` cases M8's review's run
 # (2026-12-08); the `m` cases M5's review's (2026-12-20), `m1` at 100 since a thickness field's
-# time grows past the voxels' (Q46).
+# time grows past the voxels' (Q46); the `g` cases M6's review's (2026-12-23), and `n3`'s
+# lowered to what it takes since a point's name needs no grid.
 FIGURES = {
     "b1 5": (0.46, 0.02), "b2 1000": (0.15, 0.02), "b2 1000 h": (0.14, 0.02),
     "b3 30": (0.14, 0.02), "s1 2": (0.73, 0.05), "s1 2 h": (2.63, 0.06),
     "s2 16": (None, 0.16), "s2 16 h": (None, 0.17), "s3 10000": (28.64, 3.45),
     "r1 10000": (0.16, 0.02), "t1 256": (0.14, 0.02), "t2 256": (0.14, 0.02),
-    "n1 100000": (0.13, 0.02), "n2 1000": (0.57, 0.14), "n3 10000": (2.35, 1.19),
+    "n1 100000": (0.13, 0.02), "n2 1000": (0.57, 0.14), "n3 10000": (0.14, 0.03),
     "c1 500": (0.16, 0.02), "c2 8": (0.14, 0.02), "c2 1000": (0.14, 0.02),
     "w1 256": (2.13, 0.01), "w2 100000": (2.35, 0.02), "l1 100000": (0.34, 0.10),
     "l2 100000": (3.76, 0.11),
@@ -68,6 +71,9 @@ FIGURES = {
     "m1 100": (4.04, 0.08), "m2 10000": (0.13, 0.01), "m3 1000": (8.56, 0.06),
     "m4 10000": (7.44, 1.74), "m5 10000": (7.49, 1.73), "m6 400": (7.60, 0.74),
     "m7 50": (0.13, 0.01), "m7 100": (0.13, 0.01),
+    "g1 4000": (5.56, 2.02), "g1 4000 h": (0.16, 0.01), "g2 1000": (1.92, 0.01),
+    "g3 90000": (0.25, 0.08), "g4 380": (2.50, 1.31), "g5 1000": (0.50, 0.13),
+    "g6 4000": (0.15, 0.01),
 }
 SLACK_SECONDS = 1.0
 SLACK_BYTES = 0.1

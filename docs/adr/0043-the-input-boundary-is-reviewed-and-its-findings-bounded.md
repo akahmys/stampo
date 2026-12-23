@@ -164,7 +164,8 @@ of the probe's 4 GB stop.
   of the budget's 4 194 304, cells of 1/6 refused; a chain of 1000 lattices (`g2`) 1.92 s;
   a cube of 380 filled with cells of 10 (`g4`) 2.50 s and 1.31 GB, one of 400 refused at
   4 534 608 regions, 140 608 of them its body's: the count takes every strut a list may
-  consider, more than it keeps, so that such a part asks for a larger budget.
+  consider, more than it keeps, so that such a part asks for a larger budget. `n3 10000`'s
+  figure, 2.35 s and 1.19 GB, is lowered to the 0.14 s and 0.03 GB it takes.
 
 **Errors no input reaches** (the whole review's register, 2026-11-22, the owner approving
 that such an error is kept and named rather than removed): `EvalError::UnsupportedTile`,
