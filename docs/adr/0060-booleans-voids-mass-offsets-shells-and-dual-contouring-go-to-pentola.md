@@ -1,6 +1,6 @@
 # ADR-0060: Booleans, voids, mass, offsets, shells and Dual Contouring's mesh go to pentola
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-24
 
 ## Context
