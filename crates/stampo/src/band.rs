@@ -38,7 +38,7 @@ pub(crate) fn widened(
         if let Role::Joined(joined) = node.role() {
             let scale = placements.placement(id, place)?.scale();
             if let Some((_, join)) = crate::smooth(graph, joined, scale)? {
-                band = band.max(voxels(join.reach(), settings.voxel_size())?);
+                band = band.max(voxels(join.reach(), settings)?);
             }
         }
     }
@@ -48,9 +48,13 @@ pub(crate) fn widened(
     settings.with_band(band)
 }
 
-/// ⌈`r`/`h`⌉, as a band's voxels.
-fn voxels(r: f64, h: f64) -> Result<u32, EvalError> {
+/// ⌈`r`/h⌉, h the settings' voxel, as a band's voxels; one more where that band, as the
+/// `f32` a grid holds it in, rounds below `r`, as 0.7 at a voxel of 0.1 does: pentola joins
+/// no blend whose reach passes the band held (ADR-0060).
+fn voxels(r: f64, settings: &Settings) -> Result<u32, EvalError> {
+    let h = settings.voxel_size();
     let v = (r / h).ceil();
+    let v = if f64::from(to_f32(v * h)) < r { v + 1.0 } else { v };
     if v.is_finite() && v <= f64::from(u32::MAX) {
         // Within u32's range and whole, checked above.
         #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "checked")]
@@ -103,10 +107,33 @@ mod tests {
     use brodo::grid::Grid;
     use stampo_param::{Cylinder, Extrusion, Graph, Intersection, Node, Transform, Union};
 
-    use super::narrowed;
+    use super::{narrowed, voxels};
+    use crate::grid::csg::Join;
     use crate::{Settings, Unit, sdf_grid};
 
     type BoxError = Box<dyn Error + Send + Sync>;
+
+    /// The band found for a radius or a bevel, as the grid's `f32` holds it, reaches it, and
+    /// is no more than a voxel past the least that does: radii and bevels of whole tenths, a
+    /// voxel of 0.1, some of whose bands round below them.
+    #[test]
+    fn the_band_held_reaches_every_join() -> Result<(), BoxError> {
+        let settings = Settings::new(0.1, 3)?;
+        let mut rounded = 0;
+        for k in 1..=200_u32 {
+            let r = f64::from(k) / 10.0;
+            for join in [Join::Round(r), Join::Bevel(r, r), Join::Bevel(r, 0.3)] {
+                let reach = join.reach();
+                let band = voxels(reach, &settings)?;
+                let held = f64::from(crate::grid::layers::to_f32(f64::from(band) * 0.1));
+                assert!(held >= reach, "{join:?}: a band held of {held}");
+                assert!(held < reach + 0.2, "{join:?}: a band held of {held}, too wide");
+                rounded += u32::from(f64::from(band) > (reach / 0.1).ceil());
+            }
+        }
+        assert!(rounded > 0, "no band rounds below its join's reach");
+        Ok(())
+    }
 
     /// Evaluated at a band of 9 and narrowed to 3, an SDF has the values evaluation at 3
     /// gives, bit for bit, at every voxel; no leaf it keeps lies wholly past the band on one

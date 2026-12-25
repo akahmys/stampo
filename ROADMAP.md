@@ -9,14 +9,16 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the source-node field dropped, the second unit of ADR-0060's order
-  (2026-12-25): `evaluate_with_sources`, `Source`, `Sourced` and `EvalError::SourcesApart`
-  gone, an evaluation making the SDF's grid alone; no bit changed on nine graphs of `xtask
-  bits` and on M1's two parts, M3's and M4's with their Hermite data.
+- **Done**: Booleans, blends, chamfers, closed voids and mass properties handed over to
+  `pentola`, the third unit of ADR-0060's order (2026-12-25): its `Sdf` held from join to
+  join, the joins' formulas kept for the pointwise field and set against the grid's bit for
+  bit; no bit changed on nine graphs of `xtask bits` and on M1's two parts, M3's and M4's
+  with their Hermite data.
 - **Next**, in the owner's order (2026-11-30), each unit's plan approved first
   (PLANNING.md §7):
   1. What ADR-0060 (Q39) hands over to `pentola`, before the review goes on (the owner,
-     2026-12-23), a unit each: Booleans, voids and mass; then Dual Contouring, the
+     2026-12-23), after the retrospective due, five units having
+     landed since the last (PLANNING.md §7): Dual Contouring, the
      nearest-point search, offsets, shells and area, first measured on 3.1.0, with whether
      its `solid::Solid` serves in place of stampo's own Hermite data, and whether stampo's
      openings and closings err at a radius under a third of a voxel, as `pentola`'s did
@@ -116,7 +118,7 @@ History is in git.
   - Version 0.11.0, M6 closed (2026-12-23).
   - Q39's spike run five times: voids timed on a solid holding none, two suites at once
     writing one scratch file, then pentola's second way to mass missed (2026-12-23).
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 
@@ -355,7 +357,7 @@ those take. The slope and the view are left to the process measurements (§1, th
       Q14; `spikes/q14-visibility`, ADR-0057)
 - [x] Whether a region is seen from a given direction (parting, cores): `Visibility`,
       `seen` (ADR-0057)
-- [x] Closed voids, by brodo's `analysis::label` (`closed_voids(&sdf)`, ADR-0048)
+- [x] Closed voids, by `pentola::voids` (`closed_voids(&sdf)`, ADR-0048)
 - [x] A field of wall thickness, without `thin_walls`'s limit of twice the band
       (`thickness_field`, `ThicknessField`, ADR-0025, ADR-0045)
 - [x] Spike: M1's casing's mass properties and both parts' areas against arris's B-rep, the

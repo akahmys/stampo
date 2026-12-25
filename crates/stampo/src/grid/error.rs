@@ -1,21 +1,12 @@
 //! Errors of the grid operations (ADR-0053): what they raise themselves, and brodo's.
 
-use brodo::error::{FieldError, GridError, TreeError};
-use brodo::tree::{Coord, TileLevel};
-use pentola::error::AnalysisError;
+use brodo::error::{FieldError, GridError, MetaError, TreeError};
+use pentola::error::{AnalysisError, SdfError};
 
 /// A failure of an operation on grids, meshes or Hermite data. Each variant has its like in
 /// the crate's public error, which takes it variant for variant.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub(crate) enum OpError {
-    /// A grid holds a tile larger than a leaf, which Booleans do not take.
-    #[error("a tile at level {level:?} at {origin:?}: Booleans take leaf-sized tiles only")]
-    UnsupportedTile {
-        /// The tile's level.
-        level: TileLevel,
-        /// The tile's origin.
-        origin: Coord,
-    },
     /// An offset would add more leaf-sized regions than allowed, or reach past brodo's
     /// coordinates.
     #[error("an offset adds {regions} regions, past the {most} allowed")]
@@ -43,7 +34,40 @@ pub(crate) enum OpError {
     /// brodo refused an access to the topology.
     #[error(transparent)]
     Tree(#[from] TreeError),
-    /// brodo refused a topology analysis.
+    /// brodo refused a grid's metadata.
+    #[error(transparent)]
+    Meta(#[from] MetaError),
+    /// pentola refused a topology analysis.
     #[error(transparent)]
     Analysis(#[from] AnalysisError),
+    /// pentola refused an SDF or an operation on it, in its words.
+    #[error("pentola refused the SDF: {0}")]
+    SdfRefused(String),
+}
+
+impl From<SdfError> for OpError {
+    fn from(error: SdfError) -> Self {
+        match error {
+            SdfError::Empty => Self::NoVolume,
+            SdfError::Values => Self::NotFinite,
+            SdfError::MeshTooLarge => Self::MeshTooLarge,
+            SdfError::Analysis(e) => Self::Analysis(e),
+            SdfError::Meta(e) => Self::Meta(e),
+            SdfError::Grid(e) => Self::Grid(e),
+            SdfError::Field(e) => Self::Field(e),
+            SdfError::Tree(e) => Self::Tree(e),
+            SdfError::NotSdf
+            | SdfError::Transform
+            | SdfError::Band
+            | SdfError::Apart
+            | SdfError::UnsupportedTile(_)
+            | SdfError::BadOption(_)
+            | SdfError::NarrowBand
+            | SdfError::OverBudget { .. }
+            | SdfError::Rebuilt
+            | SdfError::Hermite
+            | SdfError::Mesh(_)
+            | _ => Self::SdfRefused(error.to_string()),
+        }
+    }
 }

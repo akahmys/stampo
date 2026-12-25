@@ -1,7 +1,7 @@
 # ADR-0047: A solid's mass properties are weighted by φ, and state their error by the voxel
 
 - **Status**: Accepted
-- **Date**: 2026-11-29, rewritten 2026-11-29 (the estimate), rewritten 2026-11-30 (surface area, Q22b)
+- **Date**: 2026-11-29, rewritten 2026-11-29 (the estimate), rewritten 2026-11-30 (surface area, Q22b), rewritten 2026-12-25 (pentola's sum)
 
 ## Context
 
@@ -26,7 +26,8 @@ The owner decided (2026-11-29):
 1. **The voxel is not set by the thinnest wall.** M1's would sit at the edge of the region
    budget.
 2. **Volume, centroid and inertia are taken by occupancy weighted by φ**, each voxel by
-   clamp(½ − φ/h, 0, 1).
+   clamp(½ − φ/h, 0, 1), summed by `pentola::mass` without Hermite data since 2026-12-25
+   (ADR-0060).
 3. **Their error is stated by the resolution**, as ADR-0046 item 4 asks: a formula and its
    constants measured on Q22's references, in the API's documentation and ARCHITECTURE.md,
    so that a user picks h from the precision needed; and a result carries an estimate of

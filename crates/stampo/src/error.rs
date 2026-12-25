@@ -1,7 +1,7 @@
 //! Errors in evaluating a shape graph.
 
 use brodo::error::{FieldError, GridError, HermiteError, MetaError, Rule, TreeError};
-use brodo::tree::{Axis, Coord, TileLevel};
+use brodo::tree::{Axis, Coord};
 use pentola::error::AnalysisError;
 use stampo_param::{GraphError, Kind, NodeId, Requirement};
 
@@ -41,15 +41,16 @@ pub enum EvalError {
         /// The node.
         node: NodeId,
     },
-    /// A grid holds a tile larger than a leaf, which Booleans do not take. No input reaches
-    /// it: Booleans join only the grids evaluation makes, whose every tile is added at a
-    /// leaf's level (`layers.rs`'s `apply`), so it is a defect's guard (ADR-0043).
-    #[error("a tile at level {level:?} at {origin:?}: Booleans take leaf-sized tiles only")]
-    UnsupportedTile {
-        /// The tile's level.
-        level: TileLevel,
-        /// The tile's origin.
-        origin: Coord,
+    /// pentola refused an SDF or a Boolean of two (ADR-0060), in its words. Within
+    /// evaluation no input reaches it, every SDF joined being made on one lattice, at one
+    /// band wide enough for its blends, so it is a defect's guard there (ADR-0043); a
+    /// [`Sdf`](crate::Sdf) whose public metadata is replaced by one not of brodo's SDF
+    /// convention, or not of one voxel size along each axis, reaches it from
+    /// [`mass_properties`](crate::mass_properties) and [`closed_voids`](crate::closed_voids).
+    #[error("pentola refused the SDF: {reason}")]
+    SdfRefused {
+        /// pentola's error, as it prints it.
+        reason: String,
     },
     /// The shapes would consider more leaf-sized regions than the settings allow; found
     /// before anything is allocated.
@@ -229,7 +230,8 @@ pub enum EvalError {
 impl From<OpError> for EvalError {
     fn from(error: OpError) -> Self {
         match error {
-            OpError::UnsupportedTile { level, origin } => Self::UnsupportedTile { level, origin },
+            OpError::SdfRefused(reason) => Self::SdfRefused { reason },
+            OpError::Meta(e) => Self::Meta(e),
             OpError::OffsetOverBudget { regions, most } => Self::OffsetOverBudget { regions, most },
             OpError::NoVolume => Self::NoVolume,
             OpError::NotFinite => Self::NotFinite,

@@ -80,6 +80,9 @@ with the whole gate on a copy of the tree, one after the other, before acceptanc
   module's root and `stampino_param` (2026-12-02).
 - The gate's step running `source.py` names the rules it holds, AUDITING.md §1's row for
   it, 23 among them (2026-12-02).
+- `grid/voids.rs`, the Booleans of `grid/csg.rs` and the moments of `grid/mass.rs` gone,
+  `pentola`'s in their place, called by `voids.rs`, `csg::join` and `mass.rs`; a blend's
+  formulas and the area stay (2026-12-25, ADR-0060).
 - `pentola` and `colino` allowed (2026-12-25), measured on a copy of the tree moved to
   brodo 3.1.0: the whole gate passed with them, and without them the check failed on
   `grid/error.rs` and `grid/voids.rs`, each naming `pentola`.

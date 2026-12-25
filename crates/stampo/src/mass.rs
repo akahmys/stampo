@@ -1,6 +1,6 @@
 //! A solid's mass properties from its SDF (ARCHITECTURE.md §5.1, ADR-0047): its volume, its
-//! centroid and its inertia tensor about the centroid, at unit density, summed by the grid
-//! operations' `mass` (ADR-0053).
+//! centroid and its inertia tensor about the centroid, at unit density, summed by
+//! `pentola::mass` without Hermite data (ADR-0060).
 //!
 //! Each voxel counts the share clamp(½ − φ/h, 0, 1) of its cube, the share a plane at φ from
 //! its centre leaves inside; a tile inside counts whole. The moments are summed in voxel
@@ -28,10 +28,25 @@
 use stampo_param::{Graph, Node, NodeId, Transform};
 
 use crate::error::EvalError;
-use crate::grid::mass::{area, properties};
+use crate::grid::OpError;
+use crate::grid::mass::area;
 use crate::{Sdf, Settings, evaluate};
 
-pub use crate::grid::mass::{MassProperties, Matrix3};
+/// A matrix of three rows.
+pub type Matrix3 = [[f64; 3]; 3];
+
+/// A solid's mass properties at unit density: multiply the volume and the inertia by the
+/// density for its mass and its inertia.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct MassProperties {
+    /// The volume, in the SDF's unit cubed.
+    pub volume: f64,
+    /// The centre of mass, in world coordinates.
+    pub centroid: [f64; 3],
+    /// The inertia tensor about the centroid, ∫ (|r|² I − r rᵀ) dV: the moments of inertia
+    /// on its diagonal, the products negated off it.
+    pub inertia: Matrix3,
+}
 
 /// [`MassProperties`] at the settings' voxel, and an estimate of each one's error, as
 /// [`estimated`] takes it.
@@ -55,9 +70,11 @@ pub struct Estimated {
 /// # Errors
 ///
 /// [`EvalError::NoVolume`] if the grid holds nothing inside; brodo's errors from reading the
-/// grid. The background, outside, counts nothing: evaluation sets it past the band.
+/// grid; [`EvalError::SdfRefused`], [`EvalError::Meta`] and [`EvalError::NotFinite`] for an
+/// `sdf` changed since it was evaluated, so that it is no SDF on one voxel size.
 pub fn mass_properties(sdf: &Sdf) -> Result<MassProperties, EvalError> {
-    Ok(properties(&sdf.grid, sdf.meta.transform)?)
+    let m = pentola::mass::mass_properties(&sdf.level_set()?, None).map_err(OpError::from)?;
+    Ok(MassProperties { volume: m.volume, centroid: m.centroid, inertia: m.inertia })
 }
 
 /// The surface area of the solid `sdf` holds, in the SDF's unit squared, from its

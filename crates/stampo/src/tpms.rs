@@ -18,6 +18,7 @@ use std::f64::consts::TAU;
 use brodo::grid::Grid;
 use brodo::topology::Topology;
 use brodo::tree::Coord;
+use pentola::sdf::Sdf as LevelSet;
 use stampo_param::{NodeId, TpmsKind};
 
 use crate::Face;
@@ -111,11 +112,11 @@ impl Sheet {
 /// [`surface_nets`]; brodo's errors from editing and reading the grids.
 pub(crate) fn cut(
     node: NodeId,
-    body: Grid<f32>,
+    body: LevelSet,
     (sheet, angle): (Sheet, f64),
     settings: &Settings,
-) -> Result<(Grid<f32>, Option<SheetField>), EvalError> {
-    let Some(origins) = regions_of(body.topology())? else {
+) -> Result<(LevelSet, Option<SheetField>), EvalError> {
+    let Some(origins) = regions_of(body.grid().topology())? else {
         return Ok((body, None));
     };
     let (band, rotation) = (settings.band_width(), Rotation::about_z(angle));
@@ -135,6 +136,7 @@ pub(crate) fn cut(
         }
         Ok(())
     })?;
+    let negated = csg::on_the_lattice_of(&body, negated)?;
     Ok((csg::join(csg::Boolean::Difference, body, &negated)?, Some(field)))
 }
 

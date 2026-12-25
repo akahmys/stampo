@@ -216,6 +216,28 @@ fn a_blend_is_the_rolling_ball_s_join_of_its_operands() -> Result<(), BoxError> 
     Ok(())
 }
 
+/// A radius of 0.7 at a voxel of 0.1 needs a band of 7 voxels, which the grid's `f32` holds
+/// as 0.699999988, below the radius: evaluated at 8, as pentola joins no blend whose radius
+/// passes the band held (ADR-0060), it is the rolling ball's join too.
+#[test]
+fn a_radius_its_band_rounds_below_is_blended() -> Result<(), BoxError> {
+    assert!(f64::from(0.7_f32) < 0.7, "the band held falls short of the radius");
+    let h = 0.1;
+    let mut graph = Graph::new(Unit::Millimetre);
+    let (a, b) = (DISC_A.add(&mut graph)?, DISC_B.add(&mut graph)?);
+    let root = graph.add(Node::Blend(Blend::new(BlendOperation::Union, a, b, 0.7)))?;
+    let settings = common::settings(h)?;
+    let grid = evaluate(&graph, root, &settings)?.grid;
+    let want = |p| {
+        let (da, db) = (DISC_A.distance(p), DISC_B.distance(p));
+        (round(da, db, 0.7), da.min(db))
+    };
+    let band = settings.band_width();
+    let found = check(&grid, &voxels(&[DISC_A, DISC_B], h, band), h, band, want, "r 0.7")?;
+    assert!(found.seam > 0, "no voxel where the blend is not the hard one");
+    Ok(())
+}
+
 /// A blend among a blend's operands: the beams joined by a radius of 3, their union taken
 /// out of a cylinder by a radius of 0.75. The inner blend is the widest, so it alone needs
 /// the band of 12.

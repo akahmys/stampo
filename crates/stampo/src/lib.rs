@@ -81,14 +81,15 @@ use std::sync::Arc;
 
 use brodo::grid::Grid;
 use brodo::meta::GridMeta;
+use pentola::sdf::Sdf as LevelSet;
 use stampo_param::{
     BlendOperation, FORMAT, Graph, GraphError, Joined, Lattice, Meshed, Node, NodeId, Requirement,
     Role, Shape, Tangents, Tpms, graph_hash,
 };
 
 use crate::bounds::shape_box;
-use crate::grid::csg::{self, Hard, Join};
-use crate::grid::{offset, shell};
+use crate::grid::csg::{self, Hard, Join, on_the_lattice_of};
+use crate::grid::{OpError, offset, shell};
 use crate::instance::{take, walked};
 use crate::transform::Placement;
 
@@ -151,6 +152,18 @@ impl Sdf {
     pub(crate) fn hermite_at_voxel(&self) -> Result<(&brodo::hermite::Hermite, f64), EvalError> {
         let hermite = self.hermite.as_ref().ok_or(EvalError::NoHermite)?;
         Ok((hermite, self.meta.transform[0][0]))
+    }
+
+    /// A copy of the grid and its metadata as pentola's SDF, which its measurements take
+    /// (ADR-0060).
+    ///
+    /// # Errors
+    ///
+    /// Those of pentola's checks, which no SDF as evaluated meets: [`EvalError::NotFinite`]
+    /// for a value not finite or a tile not below zero, [`EvalError::SdfRefused`] for
+    /// metadata not one voxel size along each axis or not marked as brodo's SDF convention.
+    pub(crate) fn level_set(&self) -> Result<LevelSet, EvalError> {
+        Ok(LevelSet::from_parts(self.grid.clone(), self.meta.clone()).map_err(OpError::from)?)
     }
 }
 
@@ -279,13 +292,17 @@ fn joined_grid(
         None if needs_sheets => Some(&mut local_sheets),
         None => None,
     };
+    let meta = settings.meta(graph.unit(), BTreeMap::new())?;
     let mut made = Made { grids: BTreeMap::new(), uses };
     for (id, place) in order {
         let node = graph.get(id)?;
         let placement = placements.placement(id, place)?;
         let grid = match node.role() {
             Role::Other(_) => return Err(EvalError::NotASolid { node: id }),
-            Role::Shape(shape) => rasterize_shape(graph, (id, shape), placement, settings)?,
+            Role::Shape(shape) => {
+                let shape = rasterize_shape(graph, (id, shape), placement, settings)?;
+                LevelSet::from_parts(shape, meta.clone()).map_err(OpError::from)?
+            }
             Role::Placed(_) => {
                 let parts = parts(graph, id, node, place, &mut placements)?;
                 made.joined(id, csg::Boolean::Union, parts)?
@@ -314,7 +331,7 @@ fn joined_grid(
         };
         made.grids.insert((id, place), grid);
     }
-    made.handed((root, Place::ROOT))
+    Ok(made.handed((root, Place::ROOT))?.into_parts().0)
 }
 
 /// The meshes the pointwise field of `root` is valued from: a TPMS's sheet, a shell's, an
@@ -403,7 +420,7 @@ fn blend_grid(
     made: &mut Made,
     settings: &Settings,
     sheets: Option<&mut Sheets>,
-) -> Result<Grid<f32>, EvalError> {
+) -> Result<LevelSet, EvalError> {
     let mut kept_ops: [Option<Arc<offset::Shifted>>; 2] = [None, None];
     let mut pair = Vec::with_capacity(2);
     let Some((_, operands)) = joined.smooth() else {
@@ -416,10 +433,10 @@ fn blend_grid(
             pair.push(solid);
         } else {
             let hermite =
-                operand_hermite(graph, op, &solid, placements, settings, sheets.as_deref())?;
-            let (dist, shifted) = offset::shift_blend(&solid, &hermite, &settings.lattice())?;
+                operand_hermite(graph, op, solid.grid(), placements, settings, sheets.as_deref())?;
+            let (dist, shifted) = offset::shift_blend(solid.grid(), &hermite, &settings.lattice())?;
             kept_ops[slot] = Some(Arc::new(shifted));
-            pair.push(dist);
+            pair.push(on_the_lattice_of(&solid, dist)?);
         }
     }
     if let Some(sheets) = sheets
@@ -517,7 +534,7 @@ fn meshed_grid(
     made: &mut Made,
     settings: &Settings,
     sheets: Option<&mut Sheets>,
-) -> Result<Grid<f32>, EvalError> {
+) -> Result<LevelSet, EvalError> {
     let sref = sheets.as_deref();
     let (grid, kept) = match meshed {
         Meshed::Tpms(t) => {
@@ -533,17 +550,19 @@ fn meshed_grid(
             let thickness = scale * graph.number(s.thickness())?;
             let op = (s.operand(), place);
             let solid = made.handed(op)?;
-            let hermite = operand_hermite(graph, op, &solid, placements, settings, sref)?;
-            let (wall, hollow) = shell::hollow(&solid, &hermite, thickness, &settings.lattice())?;
-            (wall, Some(Kept::Hollow(Arc::new(hollow))))
+            let hermite = operand_hermite(graph, op, solid.grid(), placements, settings, sref)?;
+            let (wall, hollow) =
+                shell::hollow(solid.grid(), &hermite, thickness, &settings.lattice())?;
+            (on_the_lattice_of(&solid, wall)?, Some(Kept::Hollow(Arc::new(hollow))))
         }
         Meshed::Offset(o) => {
             let distance = scale * graph.number(o.distance())?;
             let op = (o.operand(), place);
             let solid = made.handed(op)?;
-            let hermite = operand_hermite(graph, op, &solid, placements, settings, sref)?;
-            let (out, shifted) = offset::shift(&solid, &hermite, distance, &settings.lattice())?;
-            (out, Some(Kept::Offset(Arc::new(shifted))))
+            let hermite = operand_hermite(graph, op, solid.grid(), placements, settings, sref)?;
+            let (out, shifted) =
+                offset::shift(solid.grid(), &hermite, distance, &settings.lattice())?;
+            (on_the_lattice_of(&solid, out)?, Some(Kept::Offset(Arc::new(shifted))))
         }
         Meshed::Opening(o) => {
             let r = scale * graph.number(o.radius())?;
@@ -586,32 +605,33 @@ fn two_step_offset(
     made: &mut Made,
     settings: &Settings,
     sheets: Option<&Sheets>,
-) -> Result<(Grid<f32>, Option<Kept>), EvalError> {
+) -> Result<(LevelSet, Option<Kept>), EvalError> {
     let solid = made.handed(operand)?;
     let empty = Sheets::new();
     let kept_ref = sheets.unwrap_or(&empty);
     let field1 = point::Pointwise::for_instance(graph, operand, placements, settings, kept_ref)?;
     let h1 = hermite::for_field(field1, operand.0, Settings::DEFAULT_HERMITE_STEPS)
-        .make(&solid, settings)?;
-    let (mid, shifted1) = offset::shift(&solid, &h1, d1, &settings.lattice())?;
+        .make(solid.grid(), settings)?;
+    let (mid, shifted1) = offset::shift(solid.grid(), &h1, d1, &settings.lattice())?;
     let shifted1 = Arc::new(shifted1);
     let field2 = point::Pointwise::for_instance(graph, operand, placements, settings, kept_ref)?
         .with_offset(id, Arc::clone(&shifted1), kind, String::new());
     let h2 =
         hermite::for_field(field2, id, Settings::DEFAULT_HERMITE_STEPS).make(&mid, settings)?;
     let (out, shifted2) = offset::shift(&mid, &h2, d2, &settings.lattice())?;
+    let out = on_the_lattice_of(&solid, out)?;
     Ok((out, Some(Kept::TwoStep(shifted1, Arc::new(shifted2)))))
 }
 
 /// The grids made so far, and each instance's users left.
 struct Made {
-    grids: BTreeMap<Instance, Grid<f32>>,
+    grids: BTreeMap<Instance, LevelSet>,
     uses: BTreeMap<Instance, usize>,
 }
 
 impl Made {
     /// The grid of `instance` for one of its users.
-    fn handed(&mut self, instance: Instance) -> Result<Grid<f32>, EvalError> {
+    fn handed(&mut self, instance: Instance) -> Result<LevelSet, EvalError> {
         take(&mut self.grids, &mut self.uses, instance)
     }
 
@@ -623,8 +643,8 @@ impl Made {
         id: NodeId,
         boolean: csg::Boolean,
         parts: Vec<Instance>,
-    ) -> Result<Grid<f32>, EvalError> {
-        let mut held: Vec<(Grid<f32>, u32)> = Vec::new();
+    ) -> Result<LevelSet, EvalError> {
+        let mut held: Vec<(LevelSet, u32)> = Vec::new();
         for part in parts {
             let mut item = (self.handed(part)?, 0);
             while let Some((left, level)) = held.pop_if(|(_, level)| *level == item.1) {

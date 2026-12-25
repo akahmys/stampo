@@ -13,8 +13,8 @@
 
 use std::collections::BTreeMap;
 
-use brodo::grid::Grid;
 use brodo::tree::Coord;
+use pentola::sdf::Sdf as LevelSet;
 use stampo_param::{GraphError, LatticeCell, Law, NodeId};
 
 use crate::error::EvalError;
@@ -159,11 +159,11 @@ fn segment_distance(p: [f64; 3], (a, b): &Strut) -> f64 {
 /// which no input reaches, the lattice's leaves being made at them.
 pub(crate) fn cut(
     node: NodeId,
-    body: Grid<f32>,
+    body: LevelSet,
     beams: &Beams<'_>,
     settings: &Settings,
-) -> Result<Grid<f32>, EvalError> {
-    let origins = layers::origins(body.topology())?;
+) -> Result<LevelSet, EvalError> {
+    let origins = layers::origins(body.grid().topology())?;
     let band = settings.band_width();
     let reach = beams.reach(settings);
     let local = beams.local();
@@ -189,5 +189,6 @@ pub(crate) fn cut(
         }
         Ok(())
     })?;
+    let lattice = csg::on_the_lattice_of(&body, lattice)?;
     Ok(csg::join(csg::Boolean::Intersection, body, &lattice)?)
 }

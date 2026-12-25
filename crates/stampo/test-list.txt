@@ -1,14 +1,15 @@
 doc stampo crates/stampo/src/lib.rs - #1
 lib stampo band::tests::narrowing_gives_the_narrow_band_s_values
+lib stampo band::tests::the_band_held_reaches_every_join
 lib stampo curve::tests::a_circle_s_points_lie_on_it
 lib stampo curve::tests::a_curve_whose_parts_do_not_fit_is_refused
 lib stampo curve::tests::a_polyline_passes_through_its_points_and_straight_between
 lib stampo curve::tests::a_span_found_by_halving_is_the_one_walked_to
+lib stampo grid::csg::tests::a_grid_s_join_is_the_pointwise_field_s_to_the_bit
 lib stampo grid::layers::tests::a_leaf_s_edge_is_brodo_s
 lib stampo grid::layers::tests::a_region_is_held_only_to_brodo_s_last_voxel
 lib stampo grid::layers::tests::a_value_not_finite_is_refused
 lib stampo grid::layers::tests::each_tile_is_set_from_its_origin_and_value
-lib stampo grid::mass::tests::a_cube_s_second_moment_is_its_own
 lib stampo grid::scalar::tests::a_value_rounding_to_zero_keeps_its_sign
 lib stampo grid::scalar::tests::slopes_are_the_gradient_along_the_probe
 lib stampo grid::scalar::tests::ties_and_kinks_take_the_slope_along_the_probe
@@ -77,6 +78,7 @@ test acceptance_m9 the_path_passes_through_its_points
 test blend a_blend_is_the_rolling_ball_s_join_of_its_operands
 test blend a_blend_of_a_blend_is_the_join_of_the_joins
 test blend a_blend_of_a_union_matches_the_single_box
+test blend a_radius_its_band_rounds_below_is_blended
 test blend a_radius_too_wide_is_refused_before_anything_is_allocated
 test blend a_scaled_blend_scales_its_radius
 test blend asking_for_a_blend_s_hermite_data_leaves_its_sdf
@@ -371,6 +373,7 @@ test union every_voxel_is_the_smaller_reference_distance
 test visibility a_convex_solid_is_seen_wherever_it_faces
 test visibility a_spool_s_discs_shade_each_other
 test visibility bad_arguments_are_refused
+test voids an_sdf_changed_past_an_sdf_is_refused
 test voids m1_impeller_has_no_closed_voids
 test voids shell_and_large_hollow_cavity_are_detected_with_volume
 test voids solid_and_open_cavity_have_no_voids

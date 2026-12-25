@@ -6,11 +6,37 @@
 /// What the tests share.
 pub mod common;
 
-use stampo::{Settings, Unit, closed_voids, evaluate};
+use stampo::{EvalError, Settings, Unit, closed_voids, evaluate, mass_properties};
 use stampo_param::primitives::cuboid;
 use stampo_param::{Cylinder, Difference, Graph, Node, Shell, Transform};
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
+
+/// An SDF changed since it was evaluated so that it is none on one voxel size, its metadata
+/// stating no convention or stretched along x, or a value of its made no number, is refused by its
+/// voids and its mass (ADR-0060).
+#[test]
+fn an_sdf_changed_past_an_sdf_is_refused() -> Result<(), BoxError> {
+    let mut g = Graph::new(Unit::Millimetre);
+    let b = cuboid(&mut g, [2.0, 2.0, 2.0])?;
+    let sdf = evaluate(&g, b, &common::settings(0.1)?)?;
+    let (mut unmarked, mut stretched, mut broken) = (sdf.clone(), sdf.clone(), sdf);
+    unmarked.meta.extra.clear();
+    stretched.meta.transform[0][0] = 0.2;
+    broken.grid.par_update_leaves(|_, _, values| -> Result<(), EvalError> {
+        values.fill(f32::NAN);
+        Ok(())
+    })?;
+    for sdf in [unmarked, stretched] {
+        let found = [closed_voids(&sdf).err(), mass_properties(&sdf).err()];
+        for refused in found {
+            assert!(matches!(refused, Some(EvalError::SdfRefused { .. })), "{refused:?}");
+        }
+    }
+    let found = [closed_voids(&broken).err(), mass_properties(&broken).err()];
+    assert_eq!(found, [Some(EvalError::NotFinite), Some(EvalError::NotFinite)]);
+    Ok(())
+}
 
 /// A solid box, a box with a through-hole, and a box with a blind pocket open to one face
 /// all have zero closed voids.

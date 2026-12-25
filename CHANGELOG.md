@@ -18,6 +18,13 @@ point is named by `faces_at`, a mesh's faces by `named_mesh`, a crossing's by He
 groups, each by the path from the root, so a pattern's copies apart; where that shape is
 placed, as `Sourced::placement_at` gave it, is no longer given.
 
+Booleans, blends, chamfers, closed voids and mass properties are pentola's (ADR-0060).
+`EvalError` has a new variant, `SdfRefused`, and no longer `UnsupportedTile`;
+`mass_properties` and `closed_voids` refuse with it an `Sdf` whose metadata was replaced by
+one not marked as brodo's SDF convention or not of one voxel size along each axis, and with
+`NotFinite` one holding a value not finite. An inertia tensor may change in its last bits;
+no bit of a grid or of Hermite data does.
+
 ## 0.11.0 (2026-12-23)
 
 A beam lattice is new (ADR-0059), and an exhaustive match must take its variants:

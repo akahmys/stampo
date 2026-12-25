@@ -5,7 +5,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use brodo::grid::Grid;
+use pentola::sdf::Sdf as LevelSet;
 use stampo_param::{
     CircularPattern, Graph, GraphError, Joined, Meshed, Node, NodeId, Placed, Role, Tangents, Value,
 };
@@ -320,10 +320,10 @@ pub(crate) fn walked(
 
 /// The grid of `instance` for one of its uses: moved out at its last use, copied before.
 pub(crate) fn take(
-    grids: &mut BTreeMap<Instance, Grid<f32>>,
+    grids: &mut BTreeMap<Instance, LevelSet>,
     uses: &mut BTreeMap<Instance, usize>,
     instance: Instance,
-) -> Result<Grid<f32>, EvalError> {
+) -> Result<LevelSet, EvalError> {
     let missing = GraphError::UnknownNode(instance.0);
     let left = uses.get_mut(&instance).ok_or(missing.clone())?;
     *left = left.saturating_sub(1);

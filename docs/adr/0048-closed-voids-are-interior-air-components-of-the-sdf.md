@@ -8,7 +8,9 @@
 Manufacturing processes (powder-bed fusion, stereolithography, casting) trap powder, resin or
 cores inside enclosed cavities that have no path to the exterior. M5 requires detecting such
 closed voids from an SDF using brodo's `analysis::label` (ROADMAP.md §2), which brodo
-2.0.0 moved to its `pentola`; stampo followed with brodo 3.1.0 (2026-12-25).
+2.0.0 moved to its `pentola`; stampo followed with brodo 3.1.0, and took `pentola::voids`,
+which finds and counts them by this record's rules, in place of its own (2026-12-25,
+ADR-0060).
 
 In a narrow-band SDF, air regions have `φ ≥ 0` (the background holds `+band > 0`, and zero is
 never stored, ADR-0044 item 1). A cavity wider than twice the narrow band has unallocated

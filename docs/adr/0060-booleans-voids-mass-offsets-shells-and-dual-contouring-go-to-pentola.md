@@ -20,7 +20,14 @@ to 1.1 times today's.
    checking and copying each operand anew made a union 3.698 ms against 2.631 ms, and an
    intersection 2.331 ms against 1.311 ms. `round`, `bevel` and `blended` stay in stampo
    for the pointwise field, which must give the grid's values bit for bit; a test compares
-   the two.
+   the two. Done 2026-12-25 on 3.1.0, a band the `f32` held rounds below a blend's reach
+   widened by a voxel, since pentola refuses it. On boxes and cylinders at a voxel of 0.5
+   the time was 1.04 to 1.09 times stampo's own, the memory 1.0 to 1.12; on the parts the
+   evaluation's peak memory was past the 1.1 set: 23.2 MiB against 18.1 on M1's impeller at
+   0.5, 77.7 against 65.0 at 0.25, 37.1 against 32.2 on its volute, 58.2 against 52.1 on
+   M3's bracket, 165.9 against 163.8 on M4's housing. pentola's Booleans copy the second
+   operand, by their source; that this is the whole of it is unverified. The owner took it
+   so with this record.
 2. **Closed voids are pentola's**, the same count, volume and bounds on every fixture.
 3. **Offsets, shells and the search for a mesh's nearest point are pentola's once it
    bounds the search, opens it and measures from an unrepaired mesh.** Tried so, their
@@ -36,7 +43,10 @@ to 1.1 times today's.
    sums the voxels' shares as ADR-0047 has it: the same volume and centroid as stampo's on
    Q22's shapes and M1's impeller, the inertia to rounding, in the same time. The spike's
    bound asked for an error under today's; it was today's, taken so that stampo keeps no
-   second copy of the sum. stampo keeps the estimate of their error, which evaluates the
+   second copy of the sum. stampo's public `Sdf` keeps its fields, so mass and voids copy
+   the grid into pentola's at each call: on M1's impeller at 0.5, mass 1.13 ms against
+   0.88 ms, voids the same 13.05 ms, the peak memory of a run of mass 26.9 MiB against
+   18.1 and of voids 30.5 against 22.1 (2026-12-25), taken so by the owner. stampo keeps the estimate of their error, which evaluates the
    graph again. The surface's area stays until pentola measures it on an unrepaired mesh
    (item 3's request). Given Hermite data, pentola integrates the mesh instead: nearer on
    solids and on walls of two voxels and more, but it loses a thinner wall and takes far

@@ -169,7 +169,9 @@ of the probe's 4 GB stop.
 
 **Errors no input reaches** (the whole review's register, 2026-11-22, the owner approving
 that such an error is kept and named rather than removed): `EvalError::UnsupportedTile`,
-evaluation's every tile added at a leaf's level; `EvalError::SourcesApart`, gone with the
+evaluation's every tile added at a leaf's level, gone with stampo's own Booleans, and
+`EvalError::SdfRefused` in its place, evaluation joining only SDFs of one lattice and one
+band that reaches their blends (ADR-0060); `EvalError::SourcesApart`, gone with the
 sources' grid (ADR-0060); `EvalError::HermiteRefused`, each crossing's fraction a bisection's and its
 normal a unit vector along the edge's change of sign; `BrepError::Kernel` from arris's
 fast check on a solid stampino assembled. Each is a defect's guard, its documentation

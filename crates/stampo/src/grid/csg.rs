@@ -1,6 +1,6 @@
 //! Booleans of grids (ARCHITECTURE.md §5.1), union, difference and intersection, hard,
-//! blended by a rolling ball (ADR-0035) or chamfered by a bevel (ADR-0054): the first
-//! operand is consumed and the other's leaves and tiles are joined into it, value by value.
+//! blended by a rolling ball (ADR-0035) or chamfered by a bevel (ADR-0054), made by pentola
+//! (ADR-0060), and the joins' formulas the pointwise field takes in its own scalars.
 //!
 //! A blend's topology is the hard Boolean's: its union is never above the smaller value and
 //! is the smaller where the other is at least the radius away, and its difference and
@@ -9,11 +9,10 @@
 //! background or a tile is so in the blend too; a chamfer's alike, its band [`Join::reach`].
 
 use brodo::grid::Grid;
-use brodo::topology::{Location, Topology};
-use brodo::tree::TileLevel;
+use pentola::csg::Options;
+use pentola::sdf::Sdf;
 
 use super::OpError;
-use super::layers::{Edit, apply, set_tiles, to_f32};
 use super::scalar::Scalar;
 
 /// A boolean: how a voxel's value comes from its two operands'.
@@ -45,11 +44,12 @@ impl Join {
     /// How far from its surface an operand's value is needed: where both of the union's
     /// operands are past it, its own term is neither's value. The round's radius; the
     /// bevel's c1·c2 / (c1 + c2 − √(c1² + c2²)), (1 + 1/√2)·c when symmetric, where the
-    /// bevel's term meets the smaller operand's along the diagonal of the two.
+    /// bevel's term meets the smaller operand's along the diagonal of the two; taken as
+    /// (c1 + c2 + √(c1² + c2²)) / 2, the same, as pentola takes it to check the band.
     pub(crate) fn reach(self) -> f64 {
         match self {
             Self::Round(r) => r,
-            Self::Bevel(c1, c2) => c1 * c2 / (c1 + c2 - c1.hypot(c2)),
+            Self::Bevel(c1, c2) => (c1 + c2 + c1.hypot(c2)) / 2.0,
         }
     }
 }
@@ -75,31 +75,6 @@ impl Hard {
             Self::Union => b < a,
             Self::Difference => -b > a,
             Self::Intersection => b > a,
-        }
-    }
-}
-
-impl Boolean {
-    /// The hard Boolean this one blends, or itself.
-    const fn hard(self) -> Hard {
-        match self {
-            Self::Union => Hard::Union,
-            Self::Difference => Hard::Difference,
-            Self::Intersection => Hard::Intersection,
-            Self::Blend(operation, _) => operation,
-        }
-    }
-
-    /// The voxel's value from `a`'s `v` and `b`'s `w`, at most `band` either way.
-    fn value(self, v: f32, w: f32, band: f32) -> f32 {
-        match self {
-            Self::Union => v.min(w),
-            Self::Difference => v.max(-w),
-            Self::Intersection => v.max(w),
-            Self::Blend(operation, join) => {
-                let (a, b) = (f64::from(v), f64::from(w));
-                to_f32(blended(operation, a, b, join)).clamp(-band, band)
-            }
         }
     }
 }
@@ -166,143 +141,106 @@ fn round<T: Scalar>(a: T, b: T, r: T) -> T {
     r.larger(a.smaller(b)) - (r - a).larger(zero).hypotenuse((r - b).larger(zero))
 }
 
-/// `a` joined with `b`, the next of a node's parts, by `boolean`: a union keeps at every
-/// voxel the smaller value; a difference keeps the larger of `a`'s value and the negation of
-/// `b`'s, left to the background where `a` is, a tile of `a` split where `b` has a leaf, and
-/// the region left to the background where both hold tiles; an intersection keeps the larger
-/// value, left to the background where either is, a tile of `a` split where `b` has a leaf
-/// and kept where `b` has a tile; a blend's topology is its hard Boolean's.
-///
-/// Both are on one lattice with one background, as evaluation makes them, and hold leaves
-/// and leaf-sized tiles only, so that each leaf-sized region is one leaf, one tile or the
-/// background in each.
+/// `grid`, made on the lattice and at the band of `other`, as an SDF there.
 ///
 /// # Errors
 ///
-/// [`OpError::UnsupportedTile`] if either holds a tile larger than a leaf; brodo's errors
-/// from editing `a` or reading `b`.
-pub(crate) fn join(
-    boolean: Boolean,
-    mut a: Grid<f32>,
-    b: &Grid<f32>,
-) -> Result<Grid<f32>, OpError> {
-    debug_assert_eq!(
-        a.field().background().to_bits(),
-        b.field().background().to_bits(),
-        "operands share one background",
-    );
-    leaf_sized_tiles_only(a.topology())?;
-    leaf_sized_tiles_only(b.topology())?;
-    let edits = match boolean.hard() {
-        Hard::Union => edits(a.topology(), b.topology())?,
-        Hard::Difference => taken_out(a.topology(), b.topology())?,
-        Hard::Intersection => kept_in(a.topology(), b.topology())?,
-    };
-    a.edit(|e| apply(e, &edits))?;
-    join_values(&mut a, b, boolean)?;
-    Ok(a)
+/// [`OpError::NotFinite`] for a value not finite.
+pub(crate) fn on_the_lattice_of(other: &Sdf, grid: Grid<f32>) -> Result<Sdf, OpError> {
+    Ok(Sdf::from_parts(grid, other.meta().clone())?)
 }
 
-/// At every voxel of `a`, its value and `b`'s joined by `boolean`.
-fn join_values(a: &mut Grid<f32>, b: &Grid<f32>, boolean: Boolean) -> Result<(), OpError> {
-    let band = a.field().background();
-    a.par_update_leaves(|t, n, out| -> Result<(), OpError> {
-        match b.topology().locate(t.leaf_origin(n)?) {
-            Location::Leaf(m) => {
-                let other = b.field().leaf(b.topology(), m)?;
-                out.iter_mut().zip(other).for_each(|(v, w)| *v = boolean.value(*v, *w, band));
-            }
-            Location::Tile(m, _) => {
-                let w = b.field().tile(b.topology(), m)?;
-                out.iter_mut().for_each(|v| *v = boolean.value(*v, w, band));
-            }
-            Location::Background => {
-                let w = b.field().background();
-                out.iter_mut().for_each(|v| *v = boolean.value(*v, w, band));
+/// `a` joined with `b`, the next of a node's parts, by `boolean`, by pentola's Booleans
+/// (ADR-0060): a union keeps at every voxel the smaller value, a difference the larger of
+/// `a`'s and the negation of `b`'s, an intersection the larger. A blend's and a chamfer's
+/// values are [`blended`]'s in `f64`, bit for bit, as the pointwise field has them.
+///
+/// Both are on one lattice with one band, as evaluation makes them, the band at least a
+/// blend's or a chamfer's reach (`band::widened`).
+///
+/// # Errors
+///
+/// pentola's: brodo's from editing `a` or reading `b`, and those its checks raise, which no
+/// input reaches, evaluation giving it only SDFs it made alike.
+pub(crate) fn join(boolean: Boolean, a: Sdf, b: &Sdf) -> Result<Sdf, OpError> {
+    let hard = Options::new();
+    let (operation, options) = match boolean {
+        Boolean::Union => (Hard::Union, hard),
+        Boolean::Difference => (Hard::Difference, hard),
+        Boolean::Intersection => (Hard::Intersection, hard),
+        Boolean::Blend(operation, Join::Round(r)) => (operation, hard.with_round(r)),
+        Boolean::Blend(operation, Join::Bevel(c1, c2)) => (operation, hard.with_bevel(c1, c2)),
+    };
+    Ok(match operation {
+        Hard::Union => pentola::csg::union(a, b, &options),
+        Hard::Difference => pentola::csg::difference(a, b, &options),
+        Hard::Intersection => pentola::csg::intersection(a, b, &options),
+    }?)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeMap;
+    use std::error::Error;
+
+    use pentola::sdf::Sdf;
+    use stampo_param::{Cylinder, Graph, Node, Transform};
+
+    use super::{Boolean, Hard, Join, blended, join};
+    use crate::{Settings, Unit, sdf_grid};
+
+    type BoxError = Box<dyn Error + Send + Sync>;
+
+    /// pentola's Booleans give at every voxel of the leaves made the bits of the formulas
+    /// here, which the pointwise field, and so Hermite data, takes: hard, by a rolling ball
+    /// and by an uneven bevel, over two cylinders whose edges cross off the lattice.
+    #[test]
+    fn a_grid_s_join_is_the_pointwise_field_s_to_the_bit() -> Result<(), BoxError> {
+        let mut graph = Graph::new(Unit::Millimetre);
+        let a = graph.add(Node::Cylinder(Cylinder::new(2.03, -1.04, 3.01)))?;
+        let b = graph.add(Node::Cylinder(Cylinder::new(1.52, -2.03, 2.02)))?;
+        let b = graph.add(Node::Transform(Transform::new(b).moved([2.51, 0.07, 0.0])))?;
+        let settings = Settings::new(0.25, 6)?;
+        let meta = settings.meta(Unit::Millimetre, BTreeMap::new())?;
+        let sdf = |root| -> Result<Sdf, BoxError> {
+            Ok(Sdf::from_parts(sdf_grid(&graph, root, &settings, None)?, meta.clone())?)
+        };
+        let (a, b) = (sdf(a)?, sdf(b)?);
+        let (round, bevel) = (Join::Round(0.83), Join::Bevel(0.71, 0.43));
+        for operation in [Hard::Union, Hard::Difference, Hard::Intersection] {
+            let hard = match operation {
+                Hard::Union => Boolean::Union,
+                Hard::Difference => Boolean::Difference,
+                Hard::Intersection => Boolean::Intersection,
+            };
+            let kinds = [
+                (hard, None),
+                (Boolean::Blend(operation, round), Some(round)),
+                (Boolean::Blend(operation, bevel), Some(bevel)),
+            ];
+            for (boolean, smooth) in kinds {
+                let made = join(boolean, a.clone(), &b)?;
+                let (mut voxels, mut own) = (0, 0);
+                for n in made.grid().topology().leaf_numbers() {
+                    for v in made.grid().topology().leaf_voxels(n)? {
+                        let (x, y) = (a.grid().value_at(v)?, b.grid().value_at(v)?);
+                        let taken = if operation == Hard::Difference { -y } else { y };
+                        let hard = if operation.takes_other(x, y) { taken } else { x };
+                        let want = smooth.map_or(hard, |join| {
+                            let band = a.grid().field().background();
+                            let value = blended(operation, f64::from(x), f64::from(y), join);
+                            super::super::layers::to_f32(value).clamp(-band, band)
+                        });
+                        let got = made.grid().value_at(v)?;
+                        assert_eq!(got.to_bits(), want.to_bits(), "{operation:?} {smooth:?} {v:?}");
+                        voxels += 1;
+                        own += u32::from(want.to_bits() != hard.to_bits());
+                    }
+                }
+                assert!(voxels > 0, "{operation:?} {smooth:?}: no leaf");
+                assert_eq!(own > 0, smooth.is_some(), "{operation:?} {smooth:?}: {own} its own");
             }
         }
         Ok(())
-    })?;
-    set_tiles(a, |o, value| Ok(boolean.value(value, b.value_at(o)?, band)))
-}
-
-/// The edits that take `b` out of `a`: a tile of `a` split where `b` has a leaf, and left to
-/// the background where `b` has a tile; where `a` is the background nothing changes.
-fn taken_out(a: &Topology, b: &Topology) -> Result<Vec<Edit>, OpError> {
-    let mut edits = Vec::new();
-    for n in b.leaf_numbers() {
-        let o = b.leaf_origin(n)?;
-        if let Location::Tile(..) = a.locate(o) {
-            edits.push(Edit::Split(o));
-        }
     }
-    for n in b.tile_numbers() {
-        let (_, o) = b.tile(n)?;
-        if let Location::Tile(..) = a.locate(o) {
-            edits.push(Edit::Split(o));
-            edits.push(Edit::Deactivate(o));
-        }
-    }
-    Ok(edits)
-}
-
-/// The edits that keep of `a` what lies in `b`: a leaf or a tile of `a` left to the
-/// background where `b` is the background, the larger value there being the background's;
-/// a tile of `a` split where `b` has a leaf; where `a` is the background, or both hold
-/// tiles, nothing changes.
-fn kept_in(a: &Topology, b: &Topology) -> Result<Vec<Edit>, OpError> {
-    let mut edits = Vec::new();
-    for n in a.leaf_numbers() {
-        let o = a.leaf_origin(n)?;
-        if let Location::Background = b.locate(o) {
-            edits.push(Edit::Deactivate(o));
-        }
-    }
-    for n in a.tile_numbers() {
-        let (_, o) = a.tile(n)?;
-        match b.locate(o) {
-            Location::Background => {
-                edits.push(Edit::Split(o));
-                edits.push(Edit::Deactivate(o));
-            }
-            Location::Leaf(_) => edits.push(Edit::Split(o)),
-            Location::Tile(..) => {}
-        }
-    }
-    Ok(edits)
-}
-
-/// The edits that give `a` a leaf or a tile wherever `b` has one: decided before the edit,
-/// since inside `Grid::edit` the grid is borrowed by the editor.
-fn edits(a: &Topology, b: &Topology) -> Result<Vec<Edit>, OpError> {
-    let mut edits = Vec::new();
-    for n in b.leaf_numbers() {
-        let o = b.leaf_origin(n)?;
-        match a.locate(o) {
-            Location::Background => edits.push(Edit::Activate(o)),
-            Location::Tile(..) => edits.push(Edit::Split(o)),
-            Location::Leaf(_) => {}
-        }
-    }
-    for n in b.tile_numbers() {
-        let (_, o) = b.tile(n)?;
-        match a.locate(o) {
-            Location::Background => edits.push(Edit::AddTile(o)),
-            Location::Leaf(_) | Location::Tile(..) => {}
-        }
-    }
-    Ok(edits)
-}
-
-/// Refuses a topology holding a tile larger than a leaf.
-fn leaf_sized_tiles_only(t: &Topology) -> Result<(), OpError> {
-    for n in t.tile_numbers() {
-        match t.tile(n)? {
-            (TileLevel::Lower, _) => {}
-            (level @ (TileLevel::Upper | TileLevel::Root), origin) => {
-                return Err(OpError::UnsupportedTile { level, origin });
-            }
-        }
-    }
-    Ok(())
 }
