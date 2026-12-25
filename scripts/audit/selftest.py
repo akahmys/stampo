@@ -557,7 +557,7 @@ def edit_all_cases() -> list:
     return failures
 
 
-BREAK_ONCE_CASES = 31
+BREAK_ONCE_CASES = 37
 
 
 def break_once_cases() -> list:
@@ -574,7 +574,8 @@ def break_once_cases() -> list:
     `<output>` is refused beside a test or for `cargo test`; a `cargo test` is given
     `--no-fail-fast`, another command left as it is. On the code unbroken, an expected test
     failing, or a check exiting other than 0, is a problem, a test passing or another
-    failing none, and each command runs once."""
+    failing none, and each command runs once. A spec naming a test its command never names
+    there stops them all before the file is touched, one named rightly beside it too."""
     sys.path.insert(0, str(ROOT / "scripts" / "audit"))
     import break_once  # noqa: E402
 
@@ -645,6 +646,31 @@ def break_once_cases() -> list:
         if (Path(tmp) / "runs").read_text() != "once\n":
             failures.append("break_once: a command ran unbroken more than once")
         (Path(tmp) / "runs").unlink()
+        # An expected test the command never names unbroken, and those not to be named.
+        named = ["printf", "test a::t ... ok\n"]
+        for command, expect, want in [
+            (named, {"a::t": "boom"}, []),
+            (named, {"t": "boom", "a::t": "boom"}, ["t"]),
+            (named, {"<build>": "boom"}, []),
+            (["true"], {"<output>": "boom"}, []),
+        ]:
+            got = break_once.misnamed(spec(command, expect), {})
+            if got != want:
+                failures.append(f"break_once: {command} misnamed {got}, not {want}")
+        # The whole run: `a::t` passes until the file is broken, whose run leaves `touched`.
+        shell = ("if grep -q good f.rs; then echo 'test a::t ... ok'; exit; fi; touch touched; "
+                 "printf 'test a::t ... FAILED\n---- a::t stdout ----\nboom\n'")
+        right = {**spec(["sh", "-c", shell], {"a::t": "boom"}), "label": "right"}
+        wrong = {**spec(["sh", "-c", shell], {"t": "boom"}), "label": "wrong"}
+        for specs, want in [([right, wrong], (1, False)), ([right], (0, True))]:
+            (Path(tmp) / "spec.json").write_text(json.dumps(specs))
+            argv, sys.argv = sys.argv, ["break_once.py", str(Path(tmp) / "spec.json")]
+            try:
+                got = (break_once.main(), (Path(tmp) / "touched").exists())
+            finally:
+                sys.argv = argv
+            if got != want:
+                failures.append(f"break_once: {[s['label'] for s in specs]} gave {got}, not {want}")
         if (Path(tmp) / "ran").exists() or (Path(tmp) / "f.rs").read_text() != "good\n":
             failures.append("break_once: a refused command ran, or the file was not restored")
     return failures

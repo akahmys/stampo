@@ -54,7 +54,9 @@ Before any break, each command the spec names runs once on the code unbroken, bu
 and unmeasured: a break whose expected test fails there, or whose check that is not a Rust
 test exits other than 0 there, fails, since its failure under the break shows nothing (the
 retrospective of 2026-12-02: a test failing on the code as planned was reported as failing
-where its break expected). A `fails_by_memory` break is not run so.
+where its break expected). A `fails_by_memory` break is not run so. Every spec's command is
+run so before the first break, and where any expected test is never named there, a name
+misspelt or without its module, each such is printed and no break runs (ADR-0041).
 
 The exit code is 0 only if every break applied, every expected test failed where its text
 says, and every file was restored.
@@ -234,12 +236,31 @@ def unbroken(spec: dict, runs: dict) -> list[str]:
             for test in spec["expect"] if test in failed]
 
 
+def misnamed(spec: dict, runs: dict) -> list[str]:
+    """The expected tests `spec`'s command never names on the code unbroken; `runs` as
+    `unbroken` keeps it. A spec refused on its own (`run`), a build expected to fail and a
+    check that is not a Rust test name none."""
+    command, expect = unstopped(spec.get("command", DEFAULT)), spec.get("expect")
+    if (spec.get("fails_by_memory", False) or not isinstance(expect, dict) or OUTPUT in expect
+            or QUIET & set(command)):
+        return []
+    unbroken(spec, runs)
+    named = set(NAMED.findall(runs[tuple(command)][1]))
+    return [test for test in expect if test != "<build>" and test not in named]
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print("usage: break_once.py SPEC.json", file=sys.stderr)
         return 2
     breaks = json.loads(Path(sys.argv[1]).read_text())
     bad, runs = 0, {}
+    unnamed = [(spec["label"], test) for spec in breaks for test in misnamed(spec, runs)]
+    if unnamed:
+        for label, test in unnamed:
+            print(f"  MISNAMED: {label}: its command never names {test}")
+        print("no break was run")
+        return 1
     for spec in breaks:
         print(f"== {spec['label']} ({spec['file']})")
         problems = unbroken(spec, runs) or run(spec)

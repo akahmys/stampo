@@ -1,7 +1,7 @@
 # ADR-0041: Tests are broken by a tool and checked independently
 
 - **Status**: Accepted
-- **Date**: 2026-11-20, rewritten 2026-12-02
+- **Date**: 2026-11-20, rewritten 2026-12-02 and 2026-12-26
 
 ## Context
 
@@ -44,7 +44,10 @@ match had not applied (2026-10-24). The tool:
   expected test fails there, or whose check that is not a Rust test exits other than 0:
   M9 Unit 5a's break of a chamfer of a blade or a sheet was reported as failing where
   expected while its test failed on the code as planned, its operands evaluated at too
-  narrow a band, found only by the gate (the retrospective of 2026-12-02).
+  narrow a band, found only by the gate (the retrospective of 2026-12-02);
+- runs those commands for every break first, and no break where an expected test is never
+  named there: 94c97af's seven breaks ran to their end with unit tests named without their
+  module, and six ran again (the retrospective of 2026-12-26, the owner deciding).
 
 **What a break must show** (TESTING.md T3), held by review:
 
