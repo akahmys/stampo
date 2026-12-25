@@ -3,8 +3,8 @@
 //! measurements, binary STL, and the scalar and vector arithmetic they share.
 //!
 //! Its production code names nothing of the crate outside this module and no crate but
-//! `std`, `brodo`, `colino`, `pentola` and `thiserror`, so that it can move to brodo as it is (CODING.md Rule 23,
-//! `scripts/audit/source.py`). What takes a graph, the settings or an evaluated SDF stays
+//! `std`, `brodo`, `colino`, `pentola` and `thiserror`, so that it can move to brodo as it
+//! is (CODING.md Rule 23, `scripts/audit/source.py`). What takes a graph, the settings or an evaluated SDF stays
 //! outside it and calls it, with the settings' [`Lattice`], its errors taken by the
 //! crate's public error variant for variant.
 

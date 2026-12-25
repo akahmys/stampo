@@ -14,7 +14,7 @@ use brodo::grid::Grid;
 use stampo_param::{Graph, NodeId, Role};
 
 use crate::error::EvalError;
-use crate::grid::layers::{Edit, Fate, apply, fate, set_tiles, to_f32};
+use crate::grid::layers::{Fate, fate, of_regions, to_f32};
 use crate::instance::{Place, Placements, uses};
 use crate::settings::Settings;
 
@@ -86,17 +86,13 @@ pub(crate) fn narrowed(wide: &Grid<f32>, settings: &Settings) -> Result<Grid<f32
     for n in t.tile_numbers() {
         tiles.push(t.tile(n)?.1);
     }
-    let mut edits: Vec<Edit> = leaves.iter().map(|o| Edit::Activate(*o)).collect();
-    edits.extend(tiles.iter().map(|o| Edit::AddTile(*o)));
-    let mut out = Grid::new(band);
-    out.edit(|e| apply(e, &edits))?;
+    let mut out = of_regions(&leaves, &tiles, settings.band_width())?;
     out.par_update_leaves(|t, n, values| -> Result<(), EvalError> {
         for (v, value) in t.leaf_voxels(n)?.zip(values.iter_mut()) {
             *value = wide.value_at(v)?.clamp(-band, band);
         }
         Ok(())
     })?;
-    set_tiles(&mut out, |_, _| Ok(-band))?;
     Ok(out)
 }
 

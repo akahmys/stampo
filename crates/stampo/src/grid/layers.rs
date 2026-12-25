@@ -142,6 +142,22 @@ pub(crate) fn apply(e: &mut TopologyEditor<'_>, edits: &[Edit]) -> Result<(), Tr
     })
 }
 
+/// A grid whose background is `band`, of the leaves at `leaves`, their values not yet set,
+/// and the leaf-sized tiles at `tiles`, inside at the band's lower value.
+pub(crate) fn of_regions(
+    leaves: &[Coord],
+    tiles: &[Coord],
+    band: f64,
+) -> Result<Grid<f32>, OpError> {
+    let mut edits: Vec<Edit> = leaves.iter().copied().map(Edit::Activate).collect();
+    edits.extend(tiles.iter().copied().map(Edit::AddTile));
+    let mut grid = Grid::new(to_f32(band));
+    grid.edit(|e| apply(e, &edits))?;
+    let inside = to_f32(-band);
+    set_tiles(&mut grid, |_, _| Ok(inside))?;
+    Ok(grid)
+}
+
 /// Every leaf holding no voxel within the band made a tile inside, or left to the
 /// background outside.
 pub(crate) fn prune(grid: &mut Grid<f32>, band: f64) -> Result<(), OpError> {

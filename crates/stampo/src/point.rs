@@ -404,8 +404,8 @@ impl<'g> Pointwise<'g> {
     /// `terms.blend`, joined step by step, and the place of the shape that decides it: a
     /// union's operand strictly smaller than those before it, a difference's second where
     /// its negation is strictly larger, an intersection's second where it is strictly
-    /// larger, values tying compared as `T` compares them; a blend's as its hard Boolean's, but the blend itself
-    /// where both its round union's operands lie within its radius.
+    /// larger, values tying compared as `T` compares them; a blend's as its hard Boolean's,
+    /// but the blend itself where both its round union's operands lie within its radius.
     fn join<T: Held>(
         &self,
         walk: &mut Walk,

@@ -524,8 +524,9 @@ pub(crate) const fn hard(operation: BlendOperation) -> Hard {
     }
 }
 
-/// A TPMS's or a shell's grid, the node `node` at the instance and scale `at`, from its
-/// operand's in `made`; its mesh kept in `sheets` where they are asked for.
+/// The grid of `meshed`, a TPMS's, a lattice's, a shell's, an offset's, an opening's or a
+/// closing's, at the instance `(id, place)` and its scale, from its operand's in `made`; the
+/// meshes it is valued from, a lattice having none, kept in `sheets` where they are asked for.
 fn meshed_grid(
     graph: &Graph,
     meshed: Meshed<'_>,
@@ -607,13 +608,11 @@ fn two_step_offset(
     sheets: Option<&Sheets>,
 ) -> Result<(LevelSet, Option<Kept>), EvalError> {
     let solid = made.handed(operand)?;
-    let empty = Sheets::new();
-    let kept_ref = sheets.unwrap_or(&empty);
-    let field1 = point::Pointwise::for_instance(graph, operand, placements, settings, kept_ref)?;
-    let h1 = hermite::for_field(field1, operand.0, Settings::DEFAULT_HERMITE_STEPS)
-        .make(solid.grid(), settings)?;
+    let h1 = operand_hermite(graph, operand, solid.grid(), placements, settings, sheets)?;
     let (mid, shifted1) = offset::shift(solid.grid(), &h1, d1, &settings.lattice())?;
     let shifted1 = Arc::new(shifted1);
+    let empty = Sheets::new();
+    let kept_ref = sheets.unwrap_or(&empty);
     let field2 = point::Pointwise::for_instance(graph, operand, placements, settings, kept_ref)?
         .with_offset(id, Arc::clone(&shifted1), kind, String::new());
     let h2 =

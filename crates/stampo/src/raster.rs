@@ -6,7 +6,7 @@ use brodo::tree::Coord;
 use stampo_param::NodeId;
 
 use crate::error::EvalError;
-use crate::grid::layers::{Edit, LEAF_EDGE, apply, region_origin, sampled, set_tiles, to_f32};
+use crate::grid::layers::{LEAF_EDGE, of_regions, region_origin, sampled};
 use crate::settings::Settings;
 use crate::vector::SQRT_3;
 
@@ -94,17 +94,12 @@ pub(crate) fn classed(
     for centre in centres {
         let (origin, d) = centre?;
         if d <= -limit {
-            tiles.push(Edit::AddTile(origin));
+            tiles.push(origin);
         } else if d < limit {
-            leaves.push(Edit::Activate(origin));
+            leaves.push(origin);
         }
     }
-    leaves.append(&mut tiles);
-    let mut grid = Grid::new(to_f32(band));
-    grid.edit(|e| apply(e, &leaves))?;
-    let inside = to_f32(-band);
-    set_tiles(&mut grid, |_, _| Ok(inside))?;
-    Ok(grid)
+    Ok(of_regions(&leaves, &tiles, band)?)
 }
 
 /// The centre of the leaf-sized region at `origin`, in world coordinates: the mean of its

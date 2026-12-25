@@ -25,7 +25,7 @@ use crate::Face;
 use crate::error::EvalError;
 use crate::foot;
 use crate::grid::csg;
-use crate::grid::layers::{self, Edit, LEAF_EDGE, apply, region_origin, sampled, to_f32};
+use crate::grid::layers::{self, LEAF_EDGE, of_regions, region_origin, sampled};
 use crate::grid::mesh::grid_mesh;
 use crate::grid::nearest::Nearest;
 use crate::raster::Bounds;
@@ -126,9 +126,7 @@ pub(crate) fn cut(
     // Cubes of half the reach, which set the search's speed and no value: of eight voxels,
     // two, one, the reach and half of it, the fastest across five sheets (ADR-0033).
     let nearest = Nearest::new(mesh, 0.5 * reach);
-    let mut negated = Grid::new(to_f32(band));
-    let edits: Vec<Edit> = origins.iter().copied().map(Edit::Activate).collect();
-    negated.edit(|e| apply(e, &edits))?;
+    let mut negated = of_regions(&origins, &[], band)?;
     let field = SheetField { sheet, rotation, nearest, reach };
     negated.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
         for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
@@ -221,18 +219,16 @@ fn mid_surface(
     }
     // Each origin is a leaf's, and so is `grow`: the regions are those of leaf-sized steps.
     let [lo, hi] = [lo, hi].map(|c| c.map(|c| c.div_euclid(LEAF_EDGE)));
-    let mut edits = Vec::new();
+    let mut leaves = Vec::new();
     for z in lo[2]..=hi[2] {
         for y in lo[1]..=hi[1] {
             for x in lo[0]..=hi[0] {
                 let o = [x, y, z].map(|r| r * LEAF_EDGE);
-                let origin = region_origin(o).ok_or(EvalError::OutOfRange { node })?;
-                edits.push(Edit::Activate(origin));
+                leaves.push(region_origin(o).ok_or(EvalError::OutOfRange { node })?);
             }
         }
     }
-    let mut grid = Grid::new(to_f32(band));
-    grid.edit(|e| apply(e, &edits))?;
+    let mut grid = of_regions(&leaves, &[], band)?;
     let k = TAU / sheet.period;
     grid.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
         for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
