@@ -9,7 +9,9 @@
 //! leaf's origin and its signs, `C` a crossing's leaf, axis and place, its fraction, its
 //! normal and its group's name, quoted and escaped as Rust's `{:?}` writes it, every
 //! number its bits in hex. `bits compare FILE FILE`
-//! fails when a record is in one file alone or a field differs, naming the first.
+//! fails when a record is in one file alone or a field differs, naming the first, and else
+//! says how many leaves, tiles and crossings the records hold, so that a graph holding none
+//! of a kind is seen to compare none.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -150,7 +152,14 @@ fn compare(a: &str, b: &str) -> Result<String, String> {
         }
     }
     if only_left.is_empty() && only_right.is_empty() && differing.is_empty() {
-        return Ok(format!("RESULT the same: {} records", left.len()));
+        let held = |kind: &str| left.keys().filter(|k| k.starts_with(kind)).count();
+        return Ok(format!(
+            "RESULT the same: {} records, {} leaves, {} tiles, {} crossings",
+            left.len(),
+            held("L "),
+            held("T "),
+            held("C ")
+        ));
     }
     let named = |keys: &[&String]| {
         keys.iter().take(NAMED).map(|k| k.as_str()).collect::<Vec<_>>().join("; ")
@@ -193,6 +202,15 @@ mod tests {
         let (b, _) = records(&cube(0.0)?)?;
         let line = compare(&a, &b)?;
         assert!(line.starts_with("RESULT the same"), "{line}");
+        Ok(())
+    }
+
+    /// Records found the same are counted by kind, a kind none holds as zero.
+    #[test]
+    fn the_same_records_are_counted_by_kind() -> Result<(), BoxError> {
+        let text = "B 1\nL 0,0,0 1\nL 8,0,0 1\nT 16,0,0 Lower 1\nS 0,0,0 1\n";
+        let want = "RESULT the same: 5 records, 2 leaves, 1 tiles, 0 crossings";
+        assert_eq!(compare(text, text)?, want);
         Ok(())
     }
 

@@ -3,7 +3,7 @@
 - **Status**: Accepted
 - **Date**: 2026-11-20, rewritten 2026-11-22, 2026-11-23, 2026-11-25, 2026-11-26,
   2026-11-27, 2026-11-28, 2026-12-01, 2026-12-02, 2026-12-03, 2026-12-05, 2026-12-18,
-  2026-12-20 and 2026-12-22
+  2026-12-20, 2026-12-22 and 2026-12-26
 
 ## Context
 
@@ -111,7 +111,12 @@ on these topics rewrites this record.
   PLANNING.md §7): Unit 5b's and F2's harnesses doing it were each written by hand in the
   scratchpad and lost with it, and the tool reproduced F2's claim, `w1`, `w2`, `l1` and
   `l2` the same at c18e114 and d1b3ee7, F2's bound halved found in 105 fields of `l1`
-  (the retrospective after F2, 2026-12-03, the owner deciding).
+  (the retrospective after F2, 2026-12-03, the owner deciding). The plan quotes how many
+  leaves, tiles and crossings each fixture holds, which `compare` prints: of the thirteen
+  that f91ad4d, 8a99735 and 94c97af were compared on, M3's bracket alone held a tile, and
+  a break dropping every tile passed on two others; compared again on seventeen,
+  thirteen of them holding tiles, 0.11.0 and 94c97af were the same (the retrospective of 2026-12-26, the owner
+  deciding).
 
 **A plan's commit** (PLANNING.md §1): approving a plan approves only what it holds, a
 planned test made stronger within it, a new test or public item put to the human first
@@ -122,7 +127,10 @@ before the commit, two commits having said "as approved" with items undone (2026
 A planned break replaced, and a place changed beyond those the plan counts, are changes
 put to the human before the commit: R1's first part said "as approved" with a fourteenth
 place where its plan counted thirteen and two breaks replaced, and named both after
-(the retrospective after R1, 2026-11-25, the owner deciding).
+(the retrospective after R1, 2026-11-25, the owner deciding). A plan names each commit its
+changes land in, a rule's and the code's apart (P3): the plan of M6's input boundary's
+review put `boundary.py`'s figures and the code in one, which the hook refused after its
+approval (6c59d23, the retrospective of 2026-12-26, the owner deciding).
 
 **Spikes** (PLANNING.md §3, S): the agent decides when one is due and runs it once the human
 approves its plan (2026-10-29); it measures the failure its decision prevents (S1), a
@@ -207,7 +215,12 @@ fixtures' faces at 2.7 and 3.1 lay on the lattice of h = 0.1, against S3 (both t
 retrospective of 2026-12-05, the owner deciding). The points the product will ask at are
 among those properties: Q15 measured a lattice at voxel centres and crossings, and a point
 query at a region's corner, asked by the owner after its first report, differed at 5049 of
-53554 points (c95726e) (the retrospective of 2026-12-22, the owner deciding). A cost a test will pay is taken as the
+53554 points (c95726e) (the retrospective of 2026-12-22, the owner deciding). Where a
+library's operation is weighed as a replacement, every way its public API gives the result
+is listed and measured, or left out with why (S2): Q39 set stampo's mass against pentola's
+integral over a mesh alone and concluded that mass stays, where pentola without Hermite
+data sums it as stampo did (596b5a7, corrected in aeaf0b2; the retrospective of
+2026-12-26, the owner deciding). A cost a test will pay is taken as the
 gate judges it, CPU, user and system, not the wall clock alone (S, item 5): Q41 timed the
 wall clock, and the impeller's area test, 217.95 s of CPU against the 80 s a test binary
 may take, was found only on its plan's prototype (79d1ae1). A value claimed over a region

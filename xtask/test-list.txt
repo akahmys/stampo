@@ -3,3 +3,4 @@ bin xtask bits::tests::a_graph_s_records_written_twice_are_the_same
 bin xtask bits::tests::a_record_left_out_is_named
 bin xtask bits::tests::one_field_changed_is_named
 bin xtask bits::tests::the_records_hold_every_leaf_and_crossing_s_bits
+bin xtask bits::tests::the_same_records_are_counted_by_kind

@@ -11,7 +11,8 @@ that does not apply says why not.
    first checked against the phase documents' rules, one that a rule forbids said so,
    naming the rule.
 3. [ ] **The changes**, by crate, marked `[NEW]`, `[MODIFY]` or `[DELETE]`, naming each rule
-   file touched (AGENTS.md, "Changing the rules") and each ADR the lines of
+   file touched (AGENTS.md, "Changing the rules"), each commit they land in, a rule's and
+   the code's apart (PLANNING.md §1), and each ADR the lines of
    ARCHITECTURE.md changed need; and each line of the documents the change makes untrue,
    found by searching them for the names of what it changes, fixed in the same commit;
    for a claim or a figure an ADR rewrites, the search is for the old claim's own words
@@ -45,7 +46,8 @@ that does not apply says why not.
      spike does ([spike.md](spike.md)), unless its spike has.
    - For a grid's or Hermite data's bits claimed unchanged, `xtask bits compare` of
      `HEAD`'s build's records and the prototype's, `the same` on each fixture the plan
-     names, each fixture shown to reach the code changed by a break of that code which the
+     names, its leaves, tiles and crossings quoted as it prints them, some fixture holding
+     each kind the change makes or reads, each fixture shown to reach the code changed by a break of that code which the
      comparison finds differing (ADR-0042).
    - For a value claimed over a region (every voxel inside, every face), a test that reads
      it across the region, every voxel along a line through it, not at one point: a
