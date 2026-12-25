@@ -203,7 +203,7 @@ LIST_CASES = 5
 CLAUDE_GUARD = HOOKS / "claude_guard.py"
 
 
-COMMIT_MSG_CASES = 39
+COMMIT_MSG_CASES = 41
 
 
 def commit_msg_cases() -> list:
@@ -212,7 +212,8 @@ def commit_msg_cases() -> list:
     a change under `crates/` without a `Plan:` line of either form (PLANNING.md §1), a
     ROADMAP.md whose Done entry is rewritten without its count of units (PLANNING.md §7),
     and a change to `crates/`, ROADMAP.md or Cargo.lock, not a rule's, that neither
-    rewrites the Done entry nor says `Unit: continues` (PLANNING.md §1); a test added
+    rewrites the Done entry nor says `Unit: continues` (PLANNING.md §1); a unit's end that
+    neither adds to the list since the last retrospective nor says `Redone: none`; a test added
     without its break's line (TESTING.md T3), a test removed without an ADR (T2), and a
     rule staged with the code it goes apart from, a golden image with its code let through
     (PLANNING.md §1); `=== AUDIT PASSED ===` quoted with no record of the gate's pass, or
@@ -233,8 +234,9 @@ def commit_msg_cases() -> list:
         (repo / "scripts" / "audit" / "x.py").write_text("check\n")
         (repo / ".agents").mkdir()
         (repo / ".agents" / "hooks.json").write_text("{}\n")
-        roadmap = "- **Done**: {}\n- **Units since the last retrospective**: {}\n"
-        (repo / "ROADMAP.md").write_text(roadmap.format("a", 1))
+        roadmap = ("- **Done**: {}\n- **Units since the last retrospective**: {}\n"
+                   "- **Since the last retrospective**:\n  - {}\n")
+        (repo / "ROADMAP.md").write_text(roadmap.format("a", 1, "x"))
         (repo / "crates" / "a" / "src").mkdir(parents=True)
         (repo / "crates" / "a" / "tests" / "golden").mkdir(parents=True)
         (repo / "crates" / "a" / "tests" / "old.rs").write_text("#[test]\nfn a() {}\n#[test]\nfn b() {}\n")
@@ -273,15 +275,18 @@ def commit_msg_cases() -> list:
             (["Cargo.lock"], "Raise a dependency\n\nUnit: continues — its record", PASSED),
             (["crates/x.rs", "scripts/audit/x.py", "docs/adr/0001-x.md"],
              "Change a rule (ADR-0001)\n\nPlan: as approved", PASSED),
-            (["crates/x.rs", "ROADMAP.md", ("c", 3)], "End a unit\n\nPlan: as approved", PASSED),
+            (["crates/x.rs", "ROADMAP.md", ("c", 3)],
+             "End a unit\n\nPlan: as approved\nRedone: none", PASSED),
             (["ROADMAP.md", ("b", 1)], "End a unit\n\nPlan: as approved", 1),
-            (["ROADMAP.md", ("b", 2)], "End a unit\n\nPlan: as approved", PASSED),
+            (["ROADMAP.md", ("b", 2)], "End a unit\n\nPlan: as approved\nRedone: none", PASSED),
+            (["ROADMAP.md", ("b", 2)], "End a unit\n\nPlan: as approved", 1),
+            (["ROADMAP.md", ("b", 2, "y")], "End a unit\n\nPlan: as approved", PASSED),
             (["ROADMAP.md", ("a", 0)], "Close a retrospective\n\nPlan: as approved", 1),
             (["ROADMAP.md", ("r", 0)], "Close a retrospective\n\nPlan: as approved", PASSED),
             (["crates/x.rs", "ROADMAP.md", ("a", "1\n- [x] c")], "Tick a box" + unit, 1),
             (["ROADMAP.md", ("a", "1\n- [x] c")], "Tick a spike's box" + unit, PASSED),
-            (["crates/x.rs", "ROADMAP.md", ("b", "2\n- [x] c")], "End a unit\n\nPlan: as approved",
-             PASSED),
+            (["crates/x.rs", "ROADMAP.md", ("b", "2\n- [x] c")],
+             "End a unit\n\nPlan: as approved\nRedone: none", PASSED),
             (["crates/a/tests/new.rs"], "Add a test" + unit, 1),
             (["crates/a/tests/new.rs"], "Add a test" + unit + "\n1 of 1 breaks as expected", PASSED),
             (["crates/a/tests/new.rs"], "Add a test" + unit + "\nBreaks: none — moved", 1),
@@ -307,7 +312,7 @@ def commit_msg_cases() -> list:
         for staged, text, expected in cases:
             run("git", "reset", "-q")
             if staged[-1:] and isinstance(staged[-1], tuple):
-                (repo / "ROADMAP.md").write_text(roadmap.format(*staged.pop()))
+                (repo / "ROADMAP.md").write_text(roadmap.format(*staged.pop(), "x"))
             run("git", "add", *staged)
             message.write_text(text + "\n")
             got = subprocess.run([sys.executable, str(HOOKS / "commit_msg_check.py"), str(message)],

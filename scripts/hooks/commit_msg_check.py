@@ -45,6 +45,10 @@
    `scripts/audit/passed.py`, is the staged tree's hash (ADR-0021 G6). A commit had
    carried the line from a gate run on a prototype's tree (`7bb6dee`, the retrospective of
    2026-12-18). Whether a message without the line should hold it, nothing checks.
+11. A unit's end says what it redid (PLANNING.md §1): when the staged ROADMAP.md raises the
+   count of units and leaves §1's list since the last retrospective as it was, the message
+   holds a line `Redone: none`. Two of three units in a row had left out what they redid
+   (ADR-0040, the retrospective of 2026-12-26). Whether the line is true, nothing checks.
 """
 
 import re
@@ -54,6 +58,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "audit"))
 from common import JAPANESE  # noqa: E402
+from retrospective import LIST, UNITS  # noqa: E402
 ADR_NAME = re.compile(r"\bADR-\d{4}\b")
 RULE_FILES = re.compile(
     r"^(AGENTS|PLANNING|CODING|TESTING|AUDITING)\.md$"
@@ -79,6 +84,8 @@ LINT_LEVEL = re.compile(r'^[+-]\s*[\w:]+\s*=\s*"(allow|warn|deny|forbid)"', re.M
 TEST_ADDED = re.compile(r"^\+\s*#\[test\]", re.MULTILINE)
 # A test list's line, `<kind> <target> <test>`, its test's name the rest after the target.
 LISTED = re.compile(r"^([+-])(?![+-])\S+ \S+ (.+)$", re.MULTILINE)
+# A unit's end that adds nothing to the list since the last retrospective.
+REDONE_LINE = re.compile(r"^Redone: none$", re.MULTILINE)
 BREAK_LINE = re.compile(r"^(\d+) of \1 breaks as expected$", re.MULTILINE)
 # What a rule's commit keeps apart from (PLANNING.md §1).
 SOURCE = re.compile(r"^crates/[^/]+/src/")
@@ -120,6 +127,15 @@ def main() -> int:
             print(
                 "commit-msg: this rewrites ROADMAP.md's Done entry, a unit's end, so it must "
                 "change the count of units since the last retrospective too (PLANNING.md §7).",
+                file=sys.stderr,
+            )
+            return 1
+        if silent_end() and not REDONE_LINE.search(message):
+            print(
+                "commit-msg: this raises the count of units and adds nothing to ROADMAP.md §1's "
+                "list since the last retrospective: add a line for each claim corrected, check "
+                "found passing without checking and procedure redone, or hold a line "
+                "'Redone: none' (PLANNING.md §1).",
                 file=sys.stderr,
             )
             return 1
@@ -176,6 +192,15 @@ def main() -> int:
         )
         return 1
     return 0
+
+
+def silent_end() -> bool:
+    """Whether the staged ROADMAP.md raises the count of units, its list left as it was."""
+    old, new = git("show", "HEAD:ROADMAP.md"), git("show", ":ROADMAP.md")
+    counts, lists = [UNITS.search(t) for t in (old, new)], [LIST.search(t) for t in (old, new)]
+    if not all(counts) or not all(lists):
+        return False
+    return int(counts[1][1]) > int(counts[0][1]) and lists[0][1] == lists[1][1]
 
 
 def passed_here() -> bool:
