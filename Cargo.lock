@@ -138,9 +138,9 @@ dependencies = [
 
 [[package]]
 name = "brodo"
-version = "1.4.0"
+version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6b657f4c4806397ff92576e230b532a21010c2e236e86c81cab37ab1b26c95df"
+checksum = "ca96f91ecf359a8358a1f91e7cc97eccc1dc49c6baf89131d6369fd55e379d10"
 dependencies = [
  "png",
  "rayon",
@@ -159,6 +159,17 @@ name = "cfg-if"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
+
+[[package]]
+name = "colino"
+version = "3.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e46486f6c4ab5ce0420ac7d6b633daccdecd46ff5f12a8fbd77c6a91684d62f3"
+dependencies = [
+ "brodo",
+ "rayon",
+ "thiserror",
+]
 
 [[package]]
 name = "const-oid"
@@ -410,6 +421,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "pentola"
+version = "3.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "559aaa49dcda2a4719841a6ca3753e70ba82c492444a2a49df00e7c0daed3895"
+dependencies = [
+ "brodo",
+ "colino",
+ "rayon",
+ "thiserror",
+]
+
+[[package]]
 name = "png"
 version = "0.18.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -559,6 +582,7 @@ name = "stampo"
 version = "0.11.0"
 dependencies = [
  "brodo",
+ "pentola",
  "png",
  "rayon",
  "stampo-param",

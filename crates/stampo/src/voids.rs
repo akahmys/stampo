@@ -1,5 +1,5 @@
 //! Closed voids (trapped interior air cavities) of a solid's SDF, found by 6-connected
-//! component labelling (`brodo::analysis::label`, ARCHITECTURE.md §5.1, ADR-0048), by the
+//! component labelling (`pentola::analysis::label`, ARCHITECTURE.md §5.1, ADR-0048), by the
 //! grid operations' `voids` (ADR-0053).
 
 use crate::Sdf;
@@ -11,7 +11,7 @@ pub use crate::grid::voids::Void;
 /// Finds every closed void in `sdf` (ARCHITECTURE.md §5.1, ADR-0048).
 ///
 /// Labels all air regions (`φ ≥ 0`, including tiles and unallocated background) under
-/// 6-connectivity via `brodo::analysis::label` and returns every component that does not
+/// 6-connectivity via `pentola::analysis::label` and returns every component that does not
 /// reach the unbounded exterior, ordered deterministically by component number.
 ///
 /// Features thinner than one voxel `h` (a pin-hole drain or a sub-voxel cavity) are not

@@ -1,12 +1,12 @@
 //! Closed voids (trapped interior air cavities) of a solid's SDF, found by 6-connected
-//! component labelling (`brodo::analysis::label`, ARCHITECTURE.md §5.1, ADR-0048).
+//! component labelling (`pentola::analysis::label`, ARCHITECTURE.md §5.1, ADR-0048).
 
 use std::collections::BTreeMap;
 
-use brodo::analysis::{Connectivity, Label, Labels, label};
 use brodo::grid::Grid;
 use brodo::topology::{Location, Topology};
 use brodo::tree::Coord;
+use pentola::analysis::{Connectivity, Label, Labels, label};
 
 use super::OpError;
 use super::layers::{LEAF_EDGE, steps_within};
@@ -49,7 +49,7 @@ impl Accum {
 /// `GridMeta::transform` does (ARCHITECTURE.md §5.1, ADR-0048).
 ///
 /// Labels all air regions (`φ ≥ 0`, including tiles and unallocated background) under
-/// 6-connectivity via `brodo::analysis::label` and returns every component that does not
+/// 6-connectivity via `pentola::analysis::label` and returns every component that does not
 /// reach the unbounded exterior, ordered deterministically by component number.
 ///
 /// # Errors

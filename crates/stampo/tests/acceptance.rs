@@ -18,7 +18,7 @@ use std::error::Error;
 use std::f64::consts::PI;
 use std::sync::OnceLock;
 
-use brodo::cache::{CacheEntry, from_bytes, to_bytes};
+use brodo::cache::{CacheEntry, WriteOptions, from_bytes, to_bytes};
 use brodo::frozen::freeze;
 use brodo::hermite::HermiteView;
 use brodo::meta::SDF_KEY;
@@ -330,9 +330,10 @@ fn write_the_impeller_s_cache_file() -> Result<(), BoxError> {
     std::fs::create_dir_all(&dir)?;
     let path = std::path::PathBuf::from(format!("{dir}/impeller.cache"));
     let entries = impeller_entries()?;
-    brodo::cache::write(&path, &entries)?;
+    let options = WriteOptions::new();
+    brodo::cache::write(&path, &entries, &options)?;
     let bytes = std::fs::read(&path)?;
-    assert!(bytes == to_bytes(&entries)?, "the file is not to_bytes's");
+    assert!(bytes == to_bytes(&entries, &options)?, "the file is not to_bytes's");
     let file = from_bytes(&bytes)?;
     let (grids, entries) = (file.grids(), file.bytes_entries());
     assert_eq!((grids.len(), entries.len()), (2, 1), "the SDF, the set's signs and crossings");

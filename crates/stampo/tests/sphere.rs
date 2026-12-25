@@ -5,7 +5,7 @@
 
 use std::error::Error;
 
-use brodo::cache::{from_bytes, to_bytes};
+use brodo::cache::{WriteOptions, from_bytes, to_bytes};
 use brodo::hermite::{Hermite, HermiteView};
 use brodo::tree::Axis;
 use stampo::{Settings, Unit, evaluate};
@@ -66,7 +66,8 @@ fn a_sphere_s_hermite_data_has_its_normals() -> Result<(), BoxError> {
     let sdf = evaluate(&graph, root, &settings)?;
     let meta = sdf.hermite_meta();
     let set: Hermite = sdf.hermite.ok_or("no Hermite data")?;
-    HermiteView::find(&from_bytes(&to_bytes(&set.entries("set", &meta)?)?)?, "set")?;
+    let bytes = to_bytes(&set.entries("set", &meta)?, &WriteOptions::new())?;
+    HermiteView::find(&from_bytes(&bytes)?, "set")?;
     let t = set.topology();
     let (mut count, mut poles) = (0, 0);
     for n in t.leaf_numbers() {

@@ -4,6 +4,14 @@ Each change that breaks a user of stampo, newest first, under the version that c
 or under Unreleased until a version does (TESTING.md V2). The versions and the milestones
 they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
+## Unreleased
+
+stampo is built on brodo 3.1.0, raised from 1.4.0: a user naming brodo's types with
+stampo's (`Sdf`'s `Grid` and `GridMeta`, a `Hermite` set, an error's source) depends on
+`brodo = "3.1"` too, whose own breaks its CHANGELOG lists. `EvalError::Analysis` holds
+`pentola::error::AnalysisError`, where it held `brodo::error::AnalysisError` (ADR-0060). No
+bit of a grid or of Hermite data changes.
+
 ## 0.11.0 (2026-12-23)
 
 A beam lattice is new (ADR-0059), and an exhaustive match must take its variants:

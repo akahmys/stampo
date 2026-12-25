@@ -1,7 +1,8 @@
 //! Errors of the grid operations (ADR-0053): what they raise themselves, and brodo's.
 
-use brodo::error::{AnalysisError, FieldError, GridError, TreeError};
+use brodo::error::{FieldError, GridError, TreeError};
 use brodo::tree::{Coord, TileLevel};
+use pentola::error::AnalysisError;
 
 /// A failure of an operation on grids, meshes or Hermite data. Each variant has its like in
 /// the crate's public error, which takes it variant for variant.

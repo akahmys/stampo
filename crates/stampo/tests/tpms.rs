@@ -36,7 +36,7 @@ pub mod common;
 use std::error::Error;
 use std::f64::consts::TAU;
 
-use brodo::cache::to_bytes;
+use brodo::cache::{WriteOptions, to_bytes};
 use brodo::tree::Axis;
 use stampo::{Sdf, Settings, Unit, evaluate};
 use stampo_param::{Extrusion, Graph, Node, NodeId, Tpms, TpmsKind};
@@ -374,7 +374,7 @@ fn written(threads: usize) -> Result<(Vec<u8>, Vec<u8>), BoxError> {
         assert_eq!(bytes, frozen(&plain.grid)?.as_bytes(), "the SDF changed");
         let meta = sdf.hermite_meta();
         let set = sdf.hermite.ok_or("no Hermite data")?;
-        Ok((to_bytes(&set.entries("set", &meta)?)?, bytes))
+        Ok((to_bytes(&set.entries("set", &meta)?, &WriteOptions::new())?, bytes))
     })
 }
 

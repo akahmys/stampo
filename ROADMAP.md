@@ -9,15 +9,17 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: version 0.11.0, closing M6 (TESTING.md V2, 2026-12-23): a part filled with a
-  graded lattice written as SDF and STL, its STEP refused (ADR-0059); its fuzz round with
-  no finding, the first with the lattice's seed.
+- **Done**: brodo raised from 1.4.0 to 3.1.0, the first unit of ADR-0060's order
+  (2026-12-25): no bit changed on nine graphs of `xtask bits` and on M1's two parts, M3's
+  and M4's with their Hermite data; closed voids labelled by `pentola`.
 - **Next**, in the owner's order (2026-11-30), each unit's plan approved first
   (PLANNING.md §7):
-  1. stampo moved to brodo 3.0.0 before the review goes on (the owner, 2026-12-23), with
-     what ADR-0060 (Q39) hands over on it: Booleans, voids and mass, `evaluate_with_sources`
-     and `Sourced` dropped. Offsets, shells and Dual Contouring follow the brodo release
-     holding its issues 38 to 41, posted 2026-12-24, not yet labelled `owner-approved`.
+  1. What ADR-0060 (Q39) hands over to `pentola`, before the review goes on (the owner,
+     2026-12-23), a unit each: `evaluate_with_sources` and `Sourced` dropped; Booleans,
+     voids and mass; then Dual Contouring, the nearest-point search, offsets, shells and
+     area, first measured on 3.1.0, with whether its `solid::Solid` serves in place of
+     stampo's own Hermite data, and whether stampo's openings and closings err at a radius
+     under a third of a voxel, as `pentola`'s did before 3.1.0.
   2. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
      R2 and R8a done); then the code read crate by crate, by a subagent given the code
@@ -32,33 +34,14 @@ History is in git.
   and one that breaks a user in CHANGELOG.md, not as PLANNING.md §7 item 2's refactoring,
   weighing first that no handling is ad hoc and second what could run in parallel
   (2026-11-25). The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-12-23 at 0.11.0, none released since 2026-12-18, its tags, remote `HEAD` and
-  crates.io): Cargo.lock holds 1.4.0 (tag v1.4.0, `f0a9c44`), `brodo = "1"`, raised from
-  1.2.0 at the owner's word (2026-11-18). Released since: 1.5.0 (tag `4d22b4a`, on
-  crates.io 2026-12-08, none yanked), its time and memory alone, which
-  `brodo = "1"` admits; 2.0.0 (tag `5e49eb5`, on crates.io 2026-12-11); 2.0.1 (tag
-  `45dcc18`, 2026-12-12), a fix of colino's STL reading alone; and 3.0.0 (tag `6816626`,
-  2026-12-16, the latest there, none yanked; the remote `HEAD` `7e1a392`, its roadmap
-  past it, opening its P17 on Hermite data through `pentola`'s operations). 3.0.0 breaks stampo's calls besides: `cache::to_bytes`, `write` and
-  `Writer::create` take a `cache::WriteOptions` and no count of entries, cache files
-  written at format version 3; `cache::from_bytes` keeps its signature (its CHANGELOG, and
-  `crates/brodo/src/cache/` at v3.0.0). 2.0.0 breaks stampo: `analysis`, `morphology` and `AnalysisError` moved to
-  a crate of their own, `pentola`, which `voids.rs`'s `closed_voids` and the public
-  `EvalError::Analysis` reach (a CHANGELOG break when followed); `pentola` also holds the
-  level-set operations taken from stampo's `grid/` (its ADR-0064), which Q39 asks about.
-  A copy of stampo built on 2.0.0 by three imports and `pentola` as a dependency passes
-  its 556 tests run without `--ignored`, and its grid's and Hermite data's bits are 1.4.0's
-  for `s1 2`, `b1 5` and `s3 100` at a voxel of 1 (`xtask bits`, 2026-12-11), 44 normal
-  dependencies against 40.
-  Followed only once 2.0.0 is on crates.io (the owner, 2026-12-11).
-  1.1.0 to 1.4.0 add without breaking, no format version changing (their CHANGELOG).
-  Reached by what stampo calls, its tests passing unchanged: `cache.rs`'s writing put
-  in one function for `cache::Writer`, and `topology.rs`'s remap rebuilt for
-  `Remap::between` (1.3.0). Used by `voids.rs` (M5 closed voids, ADR-0048): `Labels::leaf`,
-  `tile` and `outside` (1.4.0) and `analysis::label` no longer refusing leaves spread far
-  apart (1.3.0). Bearing on later work, not used yet: `Remap::between` and
-  `Topology::union` (1.3.0), for the review's check of `layers.rs`. The rest is behind
-  the `archive` and `vdb` features stampo leaves off, or in colino and mestolo.
+- **brodo** (checked 2026-12-25, its tags, remote `HEAD` and crates.io): Cargo.lock holds
+  3.1.0 (tag v3.1.0, `9dddf36`, the latest, none yanked), `brodo` and `pentola` at `"3.1"`,
+  raised from 1.4.0 at the owner's word (2026-12-25), each crate's src its tag's; `stampo`
+  has 44 normal dependencies, 40 before. `cache::to_bytes` and `write` take a
+  `cache::WriteOptions` and write cache files at format version 3, which stampo's tests
+  alone do. 3.1.0 holds the four issues stampo asked for, 38 to 41 (ADR-0060). Bearing on
+  later work, not used yet: `Remap::between` and `Topology::union` (1.3.0), for the
+  review's check of `layers.rs`.
   Its `piatto` is held: not built until a user asks for a viewer or grids too large for VTK
   and `.vdb` must be looked at (its ROADMAP B-021, ADR-0018).
 - **Unresolved problems**:
@@ -132,7 +115,7 @@ History is in git.
   - Version 0.11.0, M6 closed (2026-12-23).
   - Q39's spike run five times: voids timed on a solid holding none, two suites at once
     writing one scratch file, then pentola's second way to mass missed (2026-12-23).
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
@@ -436,7 +419,7 @@ Decisions of scope for the human, each recorded in an ADR when made.
 - **Held** by the owner (2026-12-04): moving parts of `grid/` that brodo could hold (its
   OpenVDB-tools-like operations) to brodo, and the criterion by which such a part counts
   as finished; neither planned until the owner takes it up. brodo 2.0.0 holds them in
-  `pentola` (2026-12-11): whether stampo uses them is Q39.
+  `pentola` (2026-12-11): what stampo uses of them is ADR-0060's.
 
 ## 5. Releases
 

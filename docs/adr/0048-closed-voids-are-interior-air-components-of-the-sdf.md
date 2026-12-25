@@ -1,23 +1,24 @@
 # ADR-0048: Closed voids are 6-connected interior air components of the SDF
 
 - **Status**: Accepted
-- **Date**: 2026-11-30
+- **Date**: 2026-11-30, rewritten 2026-12-25
 
 ## Context
 
 Manufacturing processes (powder-bed fusion, stereolithography, casting) trap powder, resin or
 cores inside enclosed cavities that have no path to the exterior. M5 requires detecting such
-closed voids from an SDF using `brodo::analysis::label` (ROADMAP.md §2).
+closed voids from an SDF using brodo's `analysis::label` (ROADMAP.md §2), which brodo
+2.0.0 moved to its `pentola`; stampo followed with brodo 3.1.0 (2026-12-25).
 
 In a narrow-band SDF, air regions have `φ ≥ 0` (the background holds `+band > 0`, and zero is
 never stored, ADR-0044 item 1). A cavity wider than twice the narrow band has unallocated
-background blocks in its deep interior, which `brodo::analysis::label` already groups into
+background blocks in its deep interior, which `analysis::label` already groups into
 uniform empty units connected to the surrounding boundary leaves.
 
 ## Decision
 
 1. **`stampino::closed_voids(&sdf)` labels all air voxels, tiles and empty regions (`φ ≥ 0`)
-   under 6-connectivity (`brodo::analysis::Connectivity::Six`)** and returns every component
+   under 6-connectivity (`pentola::analysis::Connectivity::Six`)** and returns every component
    that does not reach the unbounded exterior (`!labels.reaches_outside(label)`), ordered
    deterministically by component number.
 2. **6-connectivity is chosen over 26-connectivity** because air regions meeting only along an
@@ -39,5 +40,5 @@ under-report cavities deeper than the narrow band).
 - `closed_voids(&sdf)` works on every SDF, including `SdfOnly` shapes (`Node::Shell`,
   `Node::Tpms`, `Node::Offset`) and cavities larger than the narrow band, with no extra
   evaluation.
-- `EvalError::Analysis(brodo::error::AnalysisError)` is added to propagate brodo's labelling
-  errors.
+- `EvalError::Analysis` is added to propagate the labelling's errors, `pentola`'s
+  `error::AnalysisError` since brodo 3.1.0.

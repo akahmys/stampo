@@ -1,9 +1,8 @@
 //! Errors in evaluating a shape graph.
 
-use brodo::error::{
-    AnalysisError, FieldError, GridError, HermiteError, MetaError, Rule, TreeError,
-};
+use brodo::error::{FieldError, GridError, HermiteError, MetaError, Rule, TreeError};
 use brodo::tree::{Axis, Coord, TileLevel};
+use pentola::error::AnalysisError;
 use stampo_param::{GraphError, Kind, NodeId, Requirement};
 
 use crate::grid::OpError;

@@ -140,7 +140,7 @@ impl<'g> Asked<'g> {
                     // Every crossing's group is among the names found, so this never fails.
                     let missing = EvalError::NoNormal { node: self.root, at: [0; 3], axis };
                     let group = ids.get(&c.group).copied().ok_or(missing)?;
-                    let crossing = BrodoCrossing { fraction: c.fraction, normal: c.normal, group };
+                    let crossing = BrodoCrossing::new(c.fraction, c.normal, group);
                     list.push((index, crossing));
                 }
             }

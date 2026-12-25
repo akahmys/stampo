@@ -162,7 +162,7 @@ fn the_part_s_sdf_is_its_wall_and_lattice_worked_out() -> Result<(), BoxError> {
 fn the_part_s_sdf_is_written_and_read_back() -> Result<(), BoxError> {
     let sdf = sdf()?;
     let entry = CacheEntry::new(&sdf.meta, sdf.grid.topology(), sdf.grid.field())?;
-    let file = from_bytes(&cache::to_bytes(&[entry])?)?;
+    let file = from_bytes(&cache::to_bytes(&[entry], &cache::WriteOptions::new())?)?;
     let grids = file.grids();
     let first = grids.first().ok_or("no grid")?;
     assert!(first.meta().extra.contains_key(SDF_KEY), "{:?}", first.meta());

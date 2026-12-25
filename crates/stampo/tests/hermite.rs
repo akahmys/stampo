@@ -20,7 +20,7 @@ use common::{angle, smooth_gradient};
 use std::error::Error;
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
-use brodo::cache::{from_bytes, to_bytes};
+use brodo::cache::{WriteOptions, from_bytes, to_bytes};
 use brodo::error::HermiteError;
 use brodo::hermite::{Hermite, HermiteView};
 use brodo::meta::{GridMeta, SDF_KEY};
@@ -589,7 +589,7 @@ fn hermite_at(graph: &Graph, root: NodeId, h: f64) -> Result<Hermite, BoxError> 
     let sdf = evaluate(graph, root, &settings)?;
     let meta = sdf.hermite_meta();
     let set = sdf.hermite.ok_or("no Hermite data")?;
-    let bytes = to_bytes(&set.entries("set", &meta)?)?;
+    let bytes = to_bytes(&set.entries("set", &meta)?, &WriteOptions::new())?;
     HermiteView::find(&from_bytes(&bytes)?, "set")
         .map_err(|e| format!("brodo's reader refused the set: {e}"))?;
     Ok(set)
@@ -779,7 +779,8 @@ fn written(threads: usize) -> Result<(Vec<u8>, Vec<u8>), BoxError> {
             frozen(&plain.grid)?.as_bytes(),
             "the SDF changed"
         );
-        Ok((to_bytes(&set.entries("set", &meta)?)?, frozen(&sdf.grid)?.as_bytes().to_vec()))
+        let bytes = to_bytes(&set.entries("set", &meta)?, &WriteOptions::new())?;
+        Ok((bytes, frozen(&sdf.grid)?.as_bytes().to_vec()))
     })
 }
 
