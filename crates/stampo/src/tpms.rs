@@ -24,12 +24,10 @@ use crate::Face;
 use crate::error::EvalError;
 use crate::foot;
 use crate::grid::csg;
-use crate::grid::layers::{
-    self, Edit, LEAF_EDGE, Layers, Tag, apply, region_origin, sampled, to_f32,
-};
+use crate::grid::layers::{self, Edit, LEAF_EDGE, apply, region_origin, sampled, to_f32};
 use crate::grid::mesh::grid_mesh;
 use crate::grid::nearest::Nearest;
-use crate::raster::{Bounds, fill};
+use crate::raster::Bounds;
 use crate::scalar::{self, Dual, Probe};
 use crate::settings::Settings;
 use crate::transform::Rotation;
@@ -96,8 +94,7 @@ impl Sheet {
 }
 
 /// `body` cut to the sheet `sheet` turned by `angle`: at every voxel of its leaves and
-/// tiles the larger of its value and the sheet's. The sheet's source, if `tag` keeps it, is
-/// its number where its value decides.
+/// tiles the larger of its value and the sheet's.
 ///
 /// The sheet is held as its negation in a grid with a leaf at each of `body`'s leaves and
 /// tiles, and taken out of `body` (`csg::join`'s difference): the larger of `body`'s value and the
@@ -114,12 +111,11 @@ impl Sheet {
 /// [`surface_nets`]; brodo's errors from editing and reading the grids.
 pub(crate) fn cut(
     node: NodeId,
-    body: Layers,
+    body: Grid<f32>,
     (sheet, angle): (Sheet, f64),
     settings: &Settings,
-    tag: Tag,
-) -> Result<(Layers, Option<SheetField>), EvalError> {
-    let Some(origins) = regions_of(body.sdf.topology())? else {
+) -> Result<(Grid<f32>, Option<SheetField>), EvalError> {
+    let Some(origins) = regions_of(body.topology())? else {
         return Ok((body, None));
     };
     let (band, rotation) = (settings.band_width(), Rotation::about_z(angle));
@@ -129,14 +125,11 @@ pub(crate) fn cut(
     // Cubes of half the reach, which set the search's speed and no value: of eight voxels,
     // two, one, the reach and half of it, the fastest across five sheets (ADR-0033).
     let nearest = Nearest::new(mesh, 0.5 * reach);
-    let mut negated = Layers::new(to_f32(band), tag.is_some())?;
+    let mut negated = Grid::new(to_f32(band));
     let edits: Vec<Edit> = origins.iter().copied().map(Edit::Activate).collect();
-    negated.edit(&edits)?;
-    if let (Some(sources), Some(number)) = (&mut negated.sources, tag) {
-        fill(sources, number)?;
-    }
+    negated.edit(|e| apply(e, &edits))?;
     let field = SheetField { sheet, rotation, nearest, reach };
-    negated.sdf.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
+    negated.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
         for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
             *value = sampled(-field.signed(settings.centre(v)), band)?;
         }

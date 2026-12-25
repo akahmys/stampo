@@ -13,12 +13,13 @@
 
 use std::collections::BTreeMap;
 
+use brodo::grid::Grid;
 use brodo::tree::Coord;
 use stampo_param::{GraphError, LatticeCell, Law, NodeId};
 
 use crate::error::EvalError;
 use crate::grid::csg;
-use crate::grid::layers::{self, Layers, Tag, sampled};
+use crate::grid::layers::{self, sampled};
 use crate::law;
 use crate::raster::{classed, region_centre};
 use crate::settings::Settings;
@@ -149,7 +150,7 @@ fn segment_distance(p: [f64; 3], (a, b): &Strut) -> f64 {
 /// `body` cut to the lattice `beams`: at every voxel of its leaves and tiles the larger of
 /// its value and the lattice's. The lattice is valued at `body`'s leaf-sized regions alone,
 /// each region's struts listed once (ADR-0059), and classed as [`crate::raster`] classes a
-/// shape's; its source, if `tag` keeps it, is its number throughout its leaves and tiles.
+/// shape's.
 ///
 /// # Errors
 ///
@@ -158,12 +159,11 @@ fn segment_distance(p: [f64; 3], (a, b): &Strut) -> f64 {
 /// which no input reaches, the lattice's leaves being made at them.
 pub(crate) fn cut(
     node: NodeId,
-    body: Layers,
+    body: Grid<f32>,
     beams: &Beams<'_>,
     settings: &Settings,
-    tag: Tag,
-) -> Result<Layers, EvalError> {
-    let origins = layers::origins(body.sdf.topology())?;
+) -> Result<Grid<f32>, EvalError> {
+    let origins = layers::origins(body.topology())?;
     let band = settings.band_width();
     let reach = beams.reach(settings);
     let local = beams.local();
@@ -177,9 +177,9 @@ pub(crate) fn cut(
         lists.push(list);
         Ok((*origin, d))
     });
-    let mut lattice = classed(centres, beams.lipschitz, settings, tag)?;
+    let mut lattice = classed(centres, beams.lipschitz, settings)?;
     let index: BTreeMap<Coord, usize> = origins.iter().enumerate().map(|(i, o)| (*o, i)).collect();
-    lattice.sdf.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
+    lattice.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
         let list = index
             .get(&t.leaf_origin(n)?)
             .and_then(|i| lists.get(*i))

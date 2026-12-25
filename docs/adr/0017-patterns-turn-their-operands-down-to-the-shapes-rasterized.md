@@ -80,9 +80,9 @@ M3 built the placement above with a transform node.
    it.
 3. **A TPMS placed by a transform is refused** (`EvalError::TransformedSheet`): its
    period's scale and its sheet's mesh placed were not measured.
-4. **A source keeps its node and angle** (`Source::Shape`), and `Sourced::placement_at`
-   gives the whole placement: a field added to `Source` was rejected, as it breaks a
-   user's `match`.
+4. **A source kept its node and angle** (`Source::Shape`), and `Sourced::placement_at`
+   gave the whole placement, a field added to `Source` rejected, as it broke a user's
+   `match`; both went with the sources' grid (ADR-0060).
 5. **The rows are held to 2^20** (`EvalError::TooManyPlacements`): a pattern of 2^20 + 1
    copies of a transform was refused in 1.23 s holding 646152192 bytes, the test's whole
    run in the dev profile (`scripts/audit/timed.py`, 2026-11-08).

@@ -31,8 +31,7 @@ The owner's:
     being defined everywhere.
   - Normals at a crossing: the gradient of the term the CSG's min or max chose there, so
     that each side of a corner has its own face's normal.
-  - Groups: the node that decides the shape at the point, as the source-node field
-    (ARCHITECTURE.md §5.2); a group's name comes from its node.
+  - Groups: the node that decides the shape at the point (ARCHITECTURE.md §5.2); a group's name comes from its node.
 - Deterministic: the same bytes at any thread count, as the SDF (ADR-0014).
 - The unit of length is ADR-0019's.
 

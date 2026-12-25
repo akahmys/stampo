@@ -12,7 +12,7 @@ use std::error::Error;
 use std::f64::consts::FRAC_PI_2;
 
 use brodo::topology::Location;
-use stampo::{EvalError, Settings, Source, Unit, evaluate, evaluate_with_sources};
+use stampo::{EvalError, Settings, Unit, evaluate};
 use stampo_param::{
     CircularPattern, Cylinder, Extrusion, Graph, Node, NodeId, Tpms, TpmsKind, Transform,
 };
@@ -174,29 +174,6 @@ fn a_transform_doing_nothing_leaves_the_bits() -> Result<(), BoxError> {
             }
         }
     }
-    Ok(())
-}
-
-/// A voxel decided by a cylinder moved names the cylinder and where it is placed: the
-/// turn's matrix and the move, as `placement_at` gives them.
-#[test]
-fn a_source_s_placement_is_its_transform_s() -> Result<(), BoxError> {
-    let mut graph = Graph::new(Unit::Millimetre);
-    let c = graph.add(Node::Cylinder(Cylinder::new(3.0, 0.0, 6.0)))?;
-    let t = Transform::new(c).turned([1.0, 0.0, 0.0], FRAC_PI_2).moved([10.0, -4.0, 2.0]);
-    let root = graph.add(Node::Transform(t))?;
-    let sourced = evaluate_with_sources(&graph, root, &settings()?)?;
-    // (10.25, −6.75, 2.25): 2.75 along the axis, on it: 3 deep in the side.
-    let v = [20, -14, 4];
-    assert_eq!(sourced.source_at(v)?, Source::Shape { node: c, angle: 0.0 });
-    let rows = sourced.placement_at(v)?.ok_or("no placement")?;
-    let want = [[1.0, 0.0, 0.0, 10.0], [0.0, 0.0, -1.0, -4.0], [0.0, 1.0, 0.0, 2.0]];
-    for (row, want) in rows.iter().zip(want) {
-        for (got, want) in row.iter().zip(want) {
-            assert!((got - want).abs() < 1e-15, "{rows:?}");
-        }
-    }
-    assert_eq!(sourced.placement_at([100, 100, 100])?, None);
     Ok(())
 }
 

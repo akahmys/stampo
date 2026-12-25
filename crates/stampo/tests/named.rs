@@ -11,6 +11,7 @@
 //! - **The faces and names** are the same whatever the thread count.
 //! - **A point not finite** is refused by the faces at points, by its place.
 //! - **A TPMS's sheet** names the faces at points across it.
+//! - **A tie** between a Boolean's operands is the earlier's.
 //! - **A node that is no shape** has no faces' names of its own in [`stampo::FaceNames`]:
 //!   a TPMS, a shell, a blend and a union reached from the root, where a shape has them.
 
@@ -21,7 +22,8 @@ use brodo::frozen::freeze;
 use stampo::{Sdf, Settings, Unit, evaluate, faces_at, named_mesh, surface_nets, write_stl};
 use stampo_param::primitives::cuboid;
 use stampo_param::{
-    Blend, BlendOperation, Graph, Node, NodeId, Shell, Tpms, TpmsKind, Transform, Union,
+    Blend, BlendOperation, Cylinder, Difference, Graph, Intersection, Node, NodeId, Shell, Tpms,
+    TpmsKind, Transform, Union,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -67,6 +69,31 @@ fn a_cylinder_s_tie_goes_to_its_side() -> Result<(), BoxError> {
     let names = faces_at(&graph, root, &settings(false)?, &points)?;
     let wanted = ["side", "top", "side"].map(|f| Some(format!("cylinder{root}:{f}")));
     assert_eq!(names, wanted, "the faces at the tie and either side of it");
+    Ok(())
+}
+
+/// Where two operands' values and their slopes along the probe tie, the earlier decides
+/// (ARCHITECTURE.md §5.2), whichever it is: two cylinders of radii 5 and 4 with their
+/// bottoms at z = 0, 0.25 below them for a union and 0.25 above for an intersection; and a
+/// difference's first, 0.25 above the bottom its second's top lies against.
+#[test]
+fn a_tie_between_operands_goes_to_the_earlier() -> Result<(), BoxError> {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let wide = graph.add(Node::Cylinder(Cylinder::new(5.0, 0.0, 10.0)))?;
+    let narrow = graph.add(Node::Cylinder(Cylinder::new(4.0, 0.0, 10.0)))?;
+    let below = graph.add(Node::Cylinder(Cylinder::new(4.0, -10.0, 0.0)))?;
+    let cases = [
+        (Node::Union(Union::new(vec![wide, narrow])), -0.25, wide),
+        (Node::Union(Union::new(vec![narrow, wide])), -0.25, narrow),
+        (Node::Intersection(Intersection::new(wide, narrow)), 0.25, wide),
+        (Node::Intersection(Intersection::new(narrow, wide)), 0.25, narrow),
+        (Node::Difference(Difference::new(wide, below)), 0.25, wide),
+    ];
+    for (node, z, first) in cases {
+        let root = graph.add(node)?;
+        let names = faces_at(&graph, root, &settings(false)?, &[[0.0, 0.0, z]])?;
+        assert_eq!(names, [Some(format!("cylinder{first}:bottom"))], "{root}: the earlier's");
+    }
     Ok(())
 }
 

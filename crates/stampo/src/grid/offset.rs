@@ -9,12 +9,11 @@
 use std::collections::BTreeSet;
 
 use brodo::accessor::ValueAccessor;
+use brodo::grid::Grid;
 use brodo::hermite::Hermite;
 use brodo::topology::{Location, Topology};
 
-use super::layers::{
-    Edit, LEAF_EDGE, Layers, Tag, origins, pruning, region_origin, sampled, to_f32,
-};
+use super::layers::{Edit, LEAF_EDGE, apply, origins, prune, region_origin, sampled};
 use super::mesh::world;
 use super::nearest::Nearest;
 use super::qef;
@@ -74,33 +73,30 @@ impl Shifted {
 /// Offsets `solid` by `distance` (world units) using its Hermite-QEF surface built from
 /// `hermite`.
 pub(crate) fn shift(
-    solid: Layers,
+    solid: &Grid<f32>,
     hermite: &Hermite,
     distance: f64,
     lattice: &Lattice,
-    tag: Tag,
-) -> Result<(Layers, Shifted), OpError> {
-    shift_inner(solid, hermite, distance, lattice, tag, false)
+) -> Result<(Grid<f32>, Shifted), OpError> {
+    shift_inner(solid, hermite, distance, lattice, false)
 }
 
 /// Redistances a non-exact-distance `Blend` operand via its Hermite-QEF surface (ADR-0035, Q31).
 pub(crate) fn shift_blend(
-    solid: Layers,
+    solid: &Grid<f32>,
     hermite: &Hermite,
     lattice: &Lattice,
-) -> Result<(Layers, Shifted), OpError> {
-    shift_inner(solid, hermite, 0.0, lattice, None, true)
+) -> Result<(Grid<f32>, Shifted), OpError> {
+    shift_inner(solid, hermite, 0.0, lattice, true)
 }
 
 fn shift_inner(
-    solid: Layers,
+    solid: &Grid<f32>,
     hermite: &Hermite,
     distance: f64,
     lattice: &Lattice,
-    tag: Tag,
     for_blend: bool,
-) -> Result<(Layers, Shifted), OpError> {
-    let Layers { sdf: grid, sources } = solid;
+) -> Result<(Grid<f32>, Shifted), OpError> {
     let transform = lattice.voxel_to_world();
     let h = lattice.voxel_size();
     let band = lattice.band_width();
@@ -108,16 +104,15 @@ fn shift_inner(
     let edits = if distance == 0.0 {
         Vec::new()
     } else {
-        grown(grid.topology(), reach, h, distance > 0.0, lattice.max_regions())?
+        grown(solid.topology(), reach, h, distance > 0.0, lattice.max_regions())?
     };
     let mesh = qef::dc_mesh(hermite, h)?;
     let nearest = Nearest::new(mesh, LEAF_EDGE as f64 * h);
     let shifted = Shifted { nearest, reach, distance, for_blend };
-    let original = &grid;
-    let mut out = Layers { sdf: original.clone(), sources };
-    out.edit(&edits)?;
-    out.sdf.par_update_leaves(|t, n, values| -> Result<(), OpError> {
-        let mut at = ValueAccessor::new(original.topology(), original.field())?;
+    let mut out = solid.clone();
+    out.edit(|e| apply(e, &edits))?;
+    out.par_update_leaves(|t, n, values| -> Result<(), OpError> {
+        let mut at = ValueAccessor::new(solid.topology(), solid.field())?;
         for (v, value) in t.leaf_voxels(n)?.zip(values.iter_mut()) {
             let before = f64::from(at.get(v));
             let val = shifted.value(before, world(&transform, v.map(f64::from)));
@@ -125,33 +120,8 @@ fn shift_inner(
         }
         Ok(())
     })?;
-    if let (Some(numbers), Some(number)) = (&mut out.sources, tag) {
-        numbers.par_update_leaves(|_, _, values| -> Result<(), OpError> {
-            values.fill(number);
-            Ok(())
-        })?;
-    }
-    prune_layers(&mut out, band, tag)?;
+    prune(&mut out, band)?;
     Ok((out, shifted))
-}
-
-/// Every leaf holding no voxel within the band made a tile inside or left to the background,
-/// keeping `sources` on the same topology.
-fn prune_layers(layers: &mut Layers, band: f64, tag: Tag) -> Result<(), OpError> {
-    let (edits, tiles) = pruning(&layers.sdf, band)?;
-    layers.edit(&edits)?;
-    let inside = to_f32(-band);
-    for o in tiles {
-        if let Location::Tile(n, _) = layers.sdf.topology().locate(o) {
-            layers.sdf.set_tile(n, inside)?;
-        }
-        if let (Some(s), Some(number)) = (&mut layers.sources, tag)
-            && let Location::Tile(n, _) = s.topology().locate(o)
-        {
-            s.set_tile(n, number)?;
-        }
-    }
-    Ok(())
 }
 
 /// The edits that make a leaf of every region within `reach` of a leaf: of the background's

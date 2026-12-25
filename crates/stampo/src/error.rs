@@ -178,13 +178,6 @@ pub enum EvalError {
         /// The kind asked for.
         expected: Kind,
     },
-    /// An SDF's grid and its sources' no longer match leaf for leaf, or one operand of a
-    /// union keeps sources and the other not. Within evaluation no input reaches it, the two
-    /// grids taking the same edits (`Layers::edit`) and every operand keeping sources or
-    /// none alike, so it is a defect's guard there (ADR-0043); a [`Sourced`](crate::Sourced)
-    /// whose public `sdf` is replaced by another reaches it from [`Sourced::source_at`](crate::Sourced::source_at).
-    #[error("an SDF's grid and its sources' grid no longer match")]
-    SourcesApart,
     /// A mesh outgrows `u32` indices, or reaches past brodo's coordinates.
     #[error("the mesh outgrows its u32 indices or brodo's coordinates")]
     MeshTooLarge,
@@ -240,7 +233,6 @@ impl From<OpError> for EvalError {
             OpError::OffsetOverBudget { regions, most } => Self::OffsetOverBudget { regions, most },
             OpError::NoVolume => Self::NoVolume,
             OpError::NotFinite => Self::NotFinite,
-            OpError::SourcesApart => Self::SourcesApart,
             OpError::MeshTooLarge => Self::MeshTooLarge,
             OpError::Grid(e) => Self::Grid(e),
             OpError::Field(e) => Self::Field(e),

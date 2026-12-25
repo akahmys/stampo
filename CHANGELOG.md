@@ -12,6 +12,12 @@ stampo's (`Sdf`'s `Grid` and `GridMeta`, a `Hermite` set, an error's source) dep
 `pentola::error::AnalysisError`, where it held `brodo::error::AnalysisError` (ADR-0060). No
 bit of a grid or of Hermite data changes.
 
+The source-node field is gone (ADR-0060): `stampo::evaluate_with_sources`, `Source`,
+`Sourced`, the module `stampo::source` and `EvalError::SourcesApart`. The shape deciding a
+point is named by `faces_at`, a mesh's faces by `named_mesh`, a crossing's by Hermite data's
+groups, each by the path from the root, so a pattern's copies apart; where that shape is
+placed, as `Sourced::placement_at` gave it, is no longer given.
+
 ## 0.11.0 (2026-12-23)
 
 A beam lattice is new (ADR-0059), and an exhaustive match must take its variants:

@@ -20,7 +20,7 @@ use crate::instance::{Place, Placements};
 use crate::reach::Walk;
 use crate::settings::Settings;
 use crate::transform::Affine;
-use crate::{Sdf, Sheets, finite_points, hermite, kept_meshes, layers, meta, point};
+use crate::{Sdf, Sheets, finite_points, hermite, kept_meshes, meta, point, sdf_grid};
 
 /// The name of face `face` of the shape `node` of `kind`, the instance at `path` from the
 /// root: the one place a face's name is made.
@@ -181,7 +181,7 @@ pub fn named_mesh(
 ) -> Result<(Sdf, NamedMesh), EvalError> {
     let meta = meta(graph, root, settings)?;
     let mut sheets = Sheets::new();
-    let grid = layers(graph, root, settings, false, Some(&mut sheets))?.0.sdf;
+    let grid = sdf_grid(graph, root, settings, Some(&mut sheets))?;
     let field = hermite::kept(graph, root, settings, sheets)?;
     let hermite = match settings.hermite_steps() {
         Some(_) => Some(field.make(&grid, settings)?),

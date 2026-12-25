@@ -168,6 +168,7 @@ second way, with its own `Instance`, kept in step by a comment (87–88).
 
 **C3, to verify.** `Source::Shape` names the node and the angle but not the row
 (`source.rs` 16–27, 48–56). So two copies of a linear pattern give the same `Source`.
+(Removed with the sources' grid, 2026-12-25, ADR-0060.)
 `source_at` and `placement_at` look the voxel up alike; `evaluate_with_sources` repeats
 `evaluate`.
 

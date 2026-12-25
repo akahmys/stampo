@@ -46,17 +46,24 @@ to 1.1 times today's.
 7. **The order**: brodo was asked for items 3 and 4 and for the sign of a voxel's centre
    lying on the mesh (its issues 38 to 41, 2026-12-24), and 3.1.0 held all four
    (2026-12-25), so stampo moves to 3.1.0 at once and hands over in units of their own: the
-   version alone, no bit changed; then `evaluate_with_sources` and `Sourced` dropped (the
-   owner, 2026-12-11), pentola's Booleans keeping no sources; then items 1, 2 and 5; then
+   version alone, no bit changed; then the sources' grid dropped (item 8); then items 1, 2 and 5; then
    items 3 and 4 and the area, whose error, time and memory were measured on a trial of
    3.0.0 and are measured again on 3.1.0 first.
+
+8. **The sources' grid is dropped** (the owner, 2026-12-11; done 2026-12-25), and with it
+   `evaluate_with_sources`, `Source`, `Sourced` and `EvalError::SourcesApart`, superseding
+   ADR-0026: pentola's Booleans keep one field, and `faces_at`, `named_mesh` and Hermite
+   data name the face deciding a point, a pattern's copies by their paths. On a tie
+   the sources' grid took the earlier operand's; the pointwise field does where the slopes
+   along its probe tie too (ADR-0044 item 2). Where a deciding shape
+   is placed, `Sourced::placement_at`, has nothing in its place.
 
 Not taken: pentola's repaired mesh for distances; mass by the mesh; offsets by 3.0.0 as it is.
 
 ## Consequences
 
 - `EvalError::Analysis` holds `pentola`'s error, and `evaluate_with_sources` goes: both
-  break a user, and go in CHANGELOG.md. ADR-0026 is superseded, and ADR-0053, ADR-0048 and
+  break a user, and go in CHANGELOG.md. ADR-0053, ADR-0048 and
   ARCHITECTURE.md are rewritten with the moves.
 - CODING.md Rule 23 lets `grid/` name `pentola` and `colino` (ADR-0053, 2026-12-25).
 - Dual Contouring's vertices change by rounding, at most 1.005e-14 voxels on the parts

@@ -9,8 +9,6 @@
 //!   grid holds a value: clamped to the band and rounded to `f32`. The product finds each
 //!   region's struts from a list; this reference takes every strut, so a list missing a
 //!   strut that brings a voxel within the band shows here as a value apart.
-//! - **The sources.** A voxel within the band is the lattice's where its value is above the
-//!   cube's, the cube's otherwise, as an intersection chooses.
 //! - **The regions.** The SDF has no leaf or tile but at the cube's regions.
 //! - **The refusals.** A lattice placed by a transform is refused, as is Hermite data
 //!   through one, and a law whose slope its control values do not bound.
@@ -22,7 +20,7 @@ use std::collections::BTreeSet;
 use std::error::Error;
 
 use stampo::brodo::tree::Coord;
-use stampo::{EvalError, Settings, Source, Unit, evaluate, evaluate_with_sources};
+use stampo::{EvalError, Settings, Unit, evaluate};
 use stampo_param::{
     Blend, BlendOperation, Extrusion, Graph, GraphError, Lattice, LatticeCell, Law, Node, NodeId,
     Offset, Requirement, Shell, Transform, Union,
@@ -156,9 +154,7 @@ fn values_are_the_larger_of_the_body_and_every_strut() -> Result<(), BoxError> {
     let band = settings.band_width();
     for c in cases() {
         let (graph, [body, radius, root]) = lattice(&c)?;
-        let (sourced, alone) =
-            (evaluate_with_sources(&graph, root, &settings)?, evaluate(&graph, body, &settings)?);
-        let cut = &sourced.sdf;
+        let (cut, alone) = (evaluate(&graph, root, &settings)?, evaluate(&graph, body, &settings)?);
         let Node::Law(law) = graph.get(radius)? else {
             return Err(format!("{}: no law", c.name).into());
         };
@@ -175,13 +171,6 @@ fn values_are_the_larger_of_the_body_and_every_strut() -> Result<(), BoxError> {
                 let own = alone.grid.value_at(v)?;
                 let got = cut.grid.value_at(v)?;
                 assert_eq!(got.to_bits(), own.max(beam).to_bits(), "{}: voxel {v:?}", c.name);
-                let source = match (got, beam > own) {
-                    (g, _) if g >= cut.grid.field().background() => Source::Beyond,
-                    (_, true) => Source::Shape { node: root, angle: 0.0 },
-                    (_, false) => Source::Shape { node: body, angle: 0.0 },
-                };
-                let found = sourced.source_at(v);
-                assert_eq!(found, Ok(source), "{}: source at {v:?}", c.name);
                 decided += usize::from(beam > own && got < cut.grid.field().background());
                 inside += usize::from(got < 0.0);
             }

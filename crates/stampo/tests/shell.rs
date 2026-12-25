@@ -24,7 +24,7 @@ use std::error::Error;
 
 use brodo::grid::Grid;
 use brodo::topology::Location;
-use stampo::{EvalError, Settings, Source, Unit, evaluate, evaluate_with_sources};
+use stampo::{EvalError, Settings, Unit, evaluate};
 use stampo_param::{Cylinder, Extrusion, Graph, Node, NodeId, Shell, Transform, Union};
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -163,37 +163,6 @@ fn a_shell_of_a_cylinder_and_of_one_scaled() -> Result<(), BoxError> {
     Ok(())
 }
 
-/// The outer surface's voxels are the cylinder's, the inner surface's the shell's own.
-#[test]
-fn a_shell_s_inner_surface_is_its_own_source() -> Result<(), BoxError> {
-    let mut graph = Graph::new(Unit::Millimetre);
-    let cylinder = graph.add(Node::Cylinder(Cylinder::new(5.0, 0.0, 10.0)))?;
-    let root = graph.add(Node::Shell(Shell::new(cylinder, 1.0)))?;
-    let sourced = evaluate_with_sources(&graph, root, &settings()?)?;
-    let (mut outer, mut inner) = (0, 0);
-    for z in -8..48 {
-        for y in -28..28 {
-            for x in -28..28 {
-                let v = [x, y, z];
-                let Source::Shape { node, .. } = sourced.source_at(v)? else { continue };
-                let e = cylinder_distance(centre(v), 5.0, 10.0);
-                if (e + 0.5).abs() < 2.0 * TOLERANCE {
-                    continue;
-                }
-                let want = if e > -0.5 { cylinder } else { root };
-                assert_eq!(node, want, "{v:?}: the source, at {e}");
-                if want == root {
-                    inner += 1;
-                } else {
-                    outer += 1;
-                }
-            }
-        }
-    }
-    assert!(outer > 0 && inner > 0, "{outer} voxels of the outer surface, {inner} of the inner");
-    Ok(())
-}
-
 /// A shell's Hermite data is made (`tests/hermite_shell.rs` checks it), and asking for it
 /// leaves the SDF as it is, bit for bit at every voxel (ADR-0036).
 #[test]
@@ -212,6 +181,25 @@ fn asking_for_a_shell_s_hermite_data_leaves_its_sdf() -> Result<(), BoxError> {
             }
         }
     }
+    Ok(())
+}
+
+/// A shell 5 thick of a cylinder of radius 10 keeps no leaf wholly past the band, whose
+/// half-width is 0.75: the wall's middle is tiles, the cavity the background.
+#[test]
+fn a_shell_keeps_no_leaf_past_its_band() -> Result<(), BoxError> {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let cylinder = graph.add(Node::Cylinder(Cylinder::new(10.0, 0.0, 20.0)))?;
+    let root = graph.add(Node::Shell(Shell::new(cylinder, 5.0)))?;
+    let grid = evaluate(&graph, root, &settings()?)?.grid;
+    let t = grid.topology();
+    for n in t.leaf_numbers() {
+        let values = grid.field().leaf(t, n)?;
+        let near = values.iter().any(|v| f64::from(v.abs()) < BAND);
+        let both = values.iter().any(|v| *v < 0.0) && values.iter().any(|v| *v > 0.0);
+        assert!(near || both, "the leaf at {:?} lies wholly past the band", t.leaf_origin(n)?);
+    }
+    assert!(t.tile_count() > 0, "no tile in the wall");
     Ok(())
 }
 

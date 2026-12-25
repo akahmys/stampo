@@ -43,8 +43,8 @@ in place:
 
 1. **Rolling-ball node**: `Node::Blend` joins two solids by union, difference or intersection
    using the round join formula in `f64`, with radius scaled by placement. The graph is
-   evaluated at `max(band, ⌈r·s/h⌉)` and narrowed once at the root; topology and sources
-   follow the hard Boolean. A fillet on the SDF is a round join, not a separate node.
+   evaluated at `max(band, ⌈r·s/h⌉)` and narrowed once at the root; its topology
+   follows the hard Boolean's. A fillet on the SDF is a round join, not a separate node.
 2. **Operand distances selected structurally (Q31 option d, PLANNING.md §2 item 4)**:
    - An operand whose subgraph is structurally a single exact-distance primitive (`Cylinder`,
      `Extrusion` or `Revolution`, wrapped only in `Transform` or `Composite`) supplies its

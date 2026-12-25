@@ -81,8 +81,7 @@ The human decided (2026-11-09), each the proposal put:
   its distance there was found up to about 0.1 off a cylinder's and the L's while the unit
   was written, where φ is exact. The regions within t and the band of the solid's leaves
   are made leaves, its tiles farther in left to the background, the cavity.
-- A voxel's source is the solid's where d ≥ −t/2, the shell's own past it, the inner
-  surface.
+- A point is decided by the solid where d ≥ −t/2, by the shell past it, the inner surface.
 - The inner surface's regions are counted against the budget, as many as the box of the
   shapes the solid reaches holds.
 - The thickness is scaled with the shell's placement.

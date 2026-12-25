@@ -1,7 +1,7 @@
 # ADR-0026: Sources name shape instances, in a grid of their own
 
-- **Status**: Accepted
-- **Date**: 2026-10-24, rewritten 2026-11-24
+- **Status**: Superseded by ADR-0060
+- **Date**: 2026-10-24, rewritten 2026-11-24, superseded 2026-12-25
 
 ## Context
 

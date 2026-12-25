@@ -169,9 +169,8 @@ of the probe's 4 GB stop.
 
 **Errors no input reaches** (the whole review's register, 2026-11-22, the owner approving
 that such an error is kept and named rather than removed): `EvalError::UnsupportedTile`,
-evaluation's every tile added at a leaf's level; `EvalError::SourcesApart` within
-evaluation, its two grids edited alike, a `Sourced` given another SDF reaching it, as a
-test shows; `EvalError::HermiteRefused`, each crossing's fraction a bisection's and its
+evaluation's every tile added at a leaf's level; `EvalError::SourcesApart`, gone with the
+sources' grid (ADR-0060); `EvalError::HermiteRefused`, each crossing's fraction a bisection's and its
 normal a unit vector along the edge's change of sign; `BrepError::Kernel` from arris's
 fast check on a solid stampino assembled. Each is a defect's guard, its documentation
 naming what keeps input from it. `EvalError::NoNormal` is reached by no input known and

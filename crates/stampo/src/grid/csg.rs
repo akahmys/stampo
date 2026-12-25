@@ -1,8 +1,6 @@
 //! Booleans of grids (ARCHITECTURE.md §5.1), union, difference and intersection, hard,
 //! blended by a rolling ball (ADR-0035) or chamfered by a bevel (ADR-0054): the first
-//! operand is consumed and the other's
-//! leaves and tiles are joined into it, value by value; its sources, when kept, follow the
-//! operand chosen (§5.2).
+//! operand is consumed and the other's leaves and tiles are joined into it, value by value.
 //!
 //! A blend's topology is the hard Boolean's: its union is never above the smaller value and
 //! is the smaller where the other is at least the radius away, and its difference and
@@ -15,18 +13,17 @@ use brodo::topology::{Location, Topology};
 use brodo::tree::TileLevel;
 
 use super::OpError;
-use super::layers::{Edit, Layers, region_values, set_tiles, to_f32};
+use super::layers::{Edit, apply, set_tiles, to_f32};
 use super::scalar::Scalar;
 
-/// A boolean: how a voxel's value comes from its two operands', and whether it takes the
-/// second's source.
+/// A boolean: how a voxel's value comes from its two operands'.
 #[derive(Clone, Copy)]
 pub(crate) enum Boolean {
-    /// The smaller value: `a`'s where both are equal, the earlier operand's.
+    /// The smaller value.
     Union,
     /// The larger of `a`'s and the negation of `b`'s: `a` with `b` taken out.
     Difference,
-    /// The larger value: `a`'s where both are equal, the earlier operand's.
+    /// The larger value.
     Intersection,
     /// The operation joined, near where its operands meet, by the join's own term, in
     /// world units.
@@ -105,11 +102,6 @@ impl Boolean {
             }
         }
     }
-
-    /// Whether `b`'s value `w` decides the voxel, not `a`'s `v`: as the hard Boolean's.
-    fn takes_other(self, v: f32, w: f32) -> bool {
-        self.hard().takes_other(v, w)
-    }
 }
 
 /// `a` and `b` joined by `operation` and `join`: the union's join, the difference's and the
@@ -175,13 +167,11 @@ fn round<T: Scalar>(a: T, b: T, r: T) -> T {
 }
 
 /// `a` joined with `b`, the next of a node's parts, by `boolean`: a union keeps at every
-/// voxel the smaller value, and the source of the operand it came from, `a`'s, the earlier
-/// operand's, where both are equal; a difference keeps the larger of `a`'s value and the
-/// negation of `b`'s, and the source it came from, `a`'s where both are equal, left to the
-/// background where `a` is, a tile of `a` split where `b` has a leaf, and the region left to
-/// the background where both hold tiles; an intersection keeps the larger value and the source it came from, `a`'s where both are
-/// equal, left to the background where either is, a tile of `a` split where `b` has a
-/// leaf and kept where `b` has a tile; a blend's topology is its hard Boolean's.
+/// voxel the smaller value; a difference keeps the larger of `a`'s value and the negation of
+/// `b`'s, left to the background where `a` is, a tile of `a` split where `b` has a leaf, and
+/// the region left to the background where both hold tiles; an intersection keeps the larger
+/// value, left to the background where either is, a tile of `a` split where `b` has a leaf
+/// and kept where `b` has a tile; a blend's topology is its hard Boolean's.
 ///
 /// Both are on one lattice with one background, as evaluation makes them, and hold leaves
 /// and leaf-sized tiles only, so that each leaf-sized region is one leaf, one tile or the
@@ -189,69 +179,28 @@ fn round<T: Scalar>(a: T, b: T, r: T) -> T {
 ///
 /// # Errors
 ///
-/// [`OpError::UnsupportedTile`] if either holds a tile larger than a leaf;
-/// [`OpError::SourcesApart`] if one keeps sources and the other not, or a grid's leaves
-/// no longer match its sources'; brodo's errors from editing `a` or reading `b`.
-pub(crate) fn join(boolean: Boolean, mut a: Layers, b: &Layers) -> Result<Layers, OpError> {
+/// [`OpError::UnsupportedTile`] if either holds a tile larger than a leaf; brodo's errors
+/// from editing `a` or reading `b`.
+pub(crate) fn join(
+    boolean: Boolean,
+    mut a: Grid<f32>,
+    b: &Grid<f32>,
+) -> Result<Grid<f32>, OpError> {
     debug_assert_eq!(
-        a.sdf.field().background().to_bits(),
-        b.sdf.field().background().to_bits(),
+        a.field().background().to_bits(),
+        b.field().background().to_bits(),
         "operands share one background",
     );
-    leaf_sized_tiles_only(a.sdf.topology())?;
-    leaf_sized_tiles_only(b.sdf.topology())?;
+    leaf_sized_tiles_only(a.topology())?;
+    leaf_sized_tiles_only(b.topology())?;
     let edits = match boolean.hard() {
-        Hard::Union => edits(a.sdf.topology(), b.sdf.topology())?,
-        Hard::Difference => taken_out(a.sdf.topology(), b.sdf.topology())?,
-        Hard::Intersection => kept_in(a.sdf.topology(), b.sdf.topology())?,
+        Hard::Union => edits(a.topology(), b.topology())?,
+        Hard::Difference => taken_out(a.topology(), b.topology())?,
+        Hard::Intersection => kept_in(a.topology(), b.topology())?,
     };
-    a.edit(&edits)?;
-    let Layers { sdf, sources } = &mut a;
-    match (sources, &b.sources) {
-        (Some(a_sources), Some(b_sources)) => {
-            join_sources(sdf, a_sources, &b.sdf, b_sources, boolean)?;
-        }
-        (None, None) => {}
-        (Some(_), None) | (None, Some(_)) => {
-            return Err(OpError::SourcesApart);
-        }
-    }
-    join_values(sdf, &b.sdf, boolean)?;
+    a.edit(|e| apply(e, &edits))?;
+    join_values(&mut a, b, boolean)?;
     Ok(a)
-}
-
-/// Where `b`'s value decides, by `boolean`, `b`'s source: read before `a`'s values are
-/// joined.
-fn join_sources(
-    a: &Grid<f32>,
-    a_sources: &mut Grid<u32>,
-    b: &Grid<f32>,
-    b_sources: &Grid<u32>,
-    boolean: Boolean,
-) -> Result<(), OpError> {
-    a_sources.par_update_leaves(|t, n, out| -> Result<(), OpError> {
-        let origin = t.leaf_origin(n)?;
-        let Location::Leaf(m) = a.topology().locate(origin) else {
-            return Err(OpError::SourcesApart);
-        };
-        let mine = a.field().leaf(a.topology(), m)?;
-        let (theirs, their_sources) =
-            (region_values(b, origin)?, region_values(b_sources, origin)?);
-        let pairs = mine.iter().zip(&theirs).zip(&their_sources);
-        for (source, ((value, other), other_source)) in out.iter_mut().zip(pairs) {
-            if boolean.takes_other(*value, *other) {
-                *source = *other_source;
-            }
-        }
-        Ok(())
-    })?;
-    set_tiles(a_sources, |o, source| {
-        Ok(if boolean.takes_other(a.value_at(o)?, b.value_at(o)?) {
-            b_sources.value_at(o)?
-        } else {
-            source
-        })
-    })
 }
 
 /// At every voxel of `a`, its value and `b`'s joined by `boolean`.

@@ -404,7 +404,7 @@ impl<'g> Pointwise<'g> {
     /// `terms.blend`, joined step by step, and the place of the shape that decides it: a
     /// union's operand strictly smaller than those before it, a difference's second where
     /// its negation is strictly larger, an intersection's second where it is strictly
-    /// larger, as `csg` takes sources; a blend's as its hard Boolean's, but the blend itself
+    /// larger, values tying compared as `T` compares them; a blend's as its hard Boolean's, but the blend itself
     /// where both its round union's operands lie within its radius.
     fn join<T: Held>(
         &self,
@@ -1050,7 +1050,6 @@ pub(crate) fn paths(
 mod tests {
     use std::error::Error;
 
-    use brodo::grid::Grid;
     use stampo_param::{
         Blend, BlendOperation, Chamfer, CircularPattern, Composite, Curve, Curve3d, Cylinder,
         Difference, Extrusion, Graph, Intersection, Law, Loft, MeridionalMap, Node, NodeId, OnMap,
@@ -1061,7 +1060,7 @@ mod tests {
     use super::{Duals, Plain, Pointwise};
     use crate::reach::Walk;
     use crate::scalar::{EPSILON, probe};
-    use crate::{Settings, Sheets, Unit, layers};
+    use crate::{Settings, Sheets, Unit, sdf_grid};
 
     type BoxError = Box<dyn Error + Send + Sync>;
 
@@ -1069,7 +1068,7 @@ mod tests {
     fn matches_the_grid(graph: &Graph, root: NodeId, h: f64) -> Result<usize, BoxError> {
         let settings = Settings::new(h, Settings::DEFAULT_BAND)?;
         let mut sheets = Sheets::new();
-        let grid: Grid<f32> = layers(graph, root, &settings, false, Some(&mut sheets))?.0.sdf;
+        let grid = sdf_grid(graph, root, &settings, Some(&mut sheets))?;
         let field = Pointwise::new(graph, root, &settings, sheets)?;
         let (t, f) = (grid.topology(), grid.field());
         let (mut voxels, mut walk) = (0, Walk::default());
@@ -1095,7 +1094,7 @@ mod tests {
     ) -> Result<[usize; 3], BoxError> {
         let settings = Settings::new(0.5, Settings::DEFAULT_BAND)?;
         let mut sheets = Sheets::new();
-        layers(graph, root, &settings, false, Some(&mut sheets))?;
+        sdf_grid(graph, root, &settings, Some(&mut sheets))?;
         let field = Pointwise::new(graph, root, &settings, sheets)?;
         let (wide, mut walk, mut counts) = (field.wide, Walk::default(), [0; 3]);
         let side = |v: f64| {
@@ -1446,7 +1445,7 @@ mod tests {
         }
         let settings = Settings::new(0.5, Settings::DEFAULT_BAND)?;
         let mut sheets = Sheets::new();
-        let grid: Grid<f32> = layers(&graph, gyroid, &settings, false, Some(&mut sheets))?.0.sdf;
+        let grid = sdf_grid(&graph, gyroid, &settings, Some(&mut sheets))?;
         let (sheet, body) = (
             Pointwise::new(&graph, gyroid, &settings, sheets)?,
             Pointwise::new(&graph, cube, &settings, Sheets::new())?,
@@ -1719,7 +1718,7 @@ mod tests {
     fn signed_on_the_grid(graph: &Graph, root: NodeId) -> Result<usize, BoxError> {
         let settings = Settings::new(1.0, Settings::DEFAULT_BAND)?;
         let mut sheets = Sheets::new();
-        let grid: Grid<f32> = layers(graph, root, &settings, false, Some(&mut sheets))?.0.sdf;
+        let grid = sdf_grid(graph, root, &settings, Some(&mut sheets))?;
         let field = Pointwise::new(graph, root, &settings, sheets)?;
         let (t, f, d) = (grid.topology(), grid.field(), probe()[0]);
         let (mut signed, mut walk) = (0, Walk::default());

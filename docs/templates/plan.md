@@ -86,7 +86,7 @@ that does not apply says why not.
    with the count it gives, not by reading alone: one by what makes the value and one by
    what takes it, its writers as well as its spelling (a grid's values by `sampled(`).
 10. [ ] **A node that takes shapes as operands** (a Boolean, a blend, a shell, a pattern, a
-    transform), checked for each output it makes (the SDF, Hermite data, sources) with an
+    transform), checked for each output it makes (the SDF, Hermite data) with an
     operand of each kind of field: one in closed form, one whose gradient is found
     numerically (a thickening, a scroll), one valued from a mesh (a TPMS's sheet, a
     shell); a form of input a reader newly accepts, in each form its check lets through.

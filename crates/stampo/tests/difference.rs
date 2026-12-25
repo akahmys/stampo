@@ -18,7 +18,7 @@ use common::clamped;
 use std::error::Error;
 
 use brodo::topology::Location;
-use stampo::{Settings, Source, Unit, evaluate, evaluate_with_sources};
+use stampo::{Settings, Unit, evaluate};
 use stampo_param::{Cylinder, Difference, Extrusion, Graph, Node, NodeId};
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -75,30 +75,5 @@ fn a_difference_is_the_larger_of_the_first_and_the_second_negated() -> Result<()
         tiles > 0 && removed > 0,
         "{tiles} voxels in tiles, {removed} inside the box left to the background"
     );
-    Ok(())
-}
-
-#[test]
-fn a_difference_s_sources_are_the_operand_that_decides() -> Result<(), BoxError> {
-    let (graph, root, from, minus) = graph()?;
-    let sourced = evaluate_with_sources(&graph, root, &Settings::new(H, Settings::DEFAULT_BAND)?)?;
-    let mut decided = 0;
-    for z in (-6..30).step_by(2) {
-        for y in (-46..46).step_by(2) {
-            for x in (-46..46).step_by(2) {
-                let v = [x, y, z];
-                let p = centre(v);
-                let (a, b) = (clamped(BAND, box_distance(p)), clamped(BAND, -cylinder_distance(p)));
-                let got = sourced.source_at(v)?;
-                if a.max(b) >= clamped(BAND, BAND) || (a - b).abs() < 1e-6 {
-                    continue;
-                }
-                let node = if b > a { minus } else { from };
-                assert_eq!(got, Source::Shape { node, angle: 0.0 }, "{v:?}");
-                decided += 1;
-            }
-        }
-    }
-    assert!(decided > 500, "{decided} voxels decided");
     Ok(())
 }

@@ -19,7 +19,7 @@ use common::clamped;
 use std::error::Error;
 
 use brodo::topology::Location;
-use stampo::{Settings, Source, Unit, evaluate, evaluate_with_sources};
+use stampo::{Settings, Unit, evaluate};
 use stampo_param::{Cylinder, Extrusion, Graph, Intersection, Node, NodeId};
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -132,42 +132,6 @@ fn the_operands_order_leaves_the_grid_as_it_is() -> Result<(), BoxError> {
                 assert_eq!(a.to_bits(), b.to_bits(), "{v:?}: {a} and {b}");
             }
         }
-    }
-    Ok(())
-}
-
-#[test]
-fn an_intersection_s_sources_are_the_farther_operand_and_the_first_on_a_tie() -> Result<(), BoxError>
-{
-    for box_first in [true, false] {
-        let (shapes, root, cube, cylinder) = graph(box_first)?;
-        let sourced = evaluate_with_sources(&shapes, root, &settings()?)?;
-        let (first, second) = if box_first { (cube, cylinder) } else { (cylinder, cube) };
-        let (mut decided, mut ties) = (0, 0);
-        for z in -6..30 {
-            for y in -46..46 {
-                for x in -46..46 {
-                    let v = [x, y, z];
-                    let p = centre(v);
-                    let (c, d) =
-                        (clamped(BAND, box_distance(p)), clamped(BAND, cylinder_distance(p)));
-                    let (a, b) = if box_first { (c, d) } else { (d, c) };
-                    if a.max(b) >= clamped(BAND, BAND)
-                        || (a.to_bits() != b.to_bits() && (a - b).abs() < 1e-6)
-                    {
-                        continue;
-                    }
-                    let node = if b > a { second } else { first };
-                    let got = sourced.source_at(v)?;
-                    assert_eq!(got, Source::Shape { node, angle: 0.0 }, "{v:?}");
-                    decided += 1;
-                    if a.to_bits() == b.to_bits() {
-                        ties += 1;
-                    }
-                }
-            }
-        }
-        assert!(decided > 5000 && ties > 0, "{decided} voxels decided, {ties} ties");
     }
     Ok(())
 }

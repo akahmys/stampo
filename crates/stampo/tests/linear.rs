@@ -9,7 +9,7 @@ use common::clamped;
 
 use std::error::Error;
 
-use stampo::{EvalError, Settings, Source, Unit, evaluate, evaluate_with_sources};
+use stampo::{EvalError, Placements, Settings, Unit, evaluate};
 use stampo_param::{CircularPattern, Cylinder, Graph, LinearPattern, Node, NodeId};
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -110,19 +110,16 @@ fn a_circular_pattern_turns_a_row() -> Result<(), BoxError> {
 fn each_copy_is_moved_k_steps_at_once() -> Result<(), BoxError> {
     let mut graph = Graph::new(Unit::Millimetre);
     let c = graph.add(Node::Cylinder(Cylinder::new(2.0, 0.0, 4.0)))?;
-    let root = graph.add(Node::LinearPattern(LinearPattern::new(c, [10.3, 0.0, 0.0], 8.0)))?;
-    let sourced = evaluate_with_sources(&graph, root, &settings()?)?;
+    let mut placements = Placements::new();
+    let rows = placements.linear(c, (0.0, 0), [10.3, 0.0, 0.0], 8)?;
+    assert_eq!(rows.len(), 8, "the copies");
     let (mut sum, mut apart) = (0.0_f64, 0);
-    for k in 0..8_u32 {
+    for (k, row) in (0..8_u32).zip(rows) {
         let x = f64::from(k) * 10.3;
         apart += usize::from(sum.to_bits() != x.to_bits());
         sum += 10.3;
-        // The voxel whose centre lies nearest the copy's axis, 2 above its bottom.
-        #[expect(clippy::cast_possible_truncation, reason = "a voxel's index, small")]
-        let v = [(x / H).floor() as i32, 0, 4];
-        assert_eq!(sourced.source_at(v)?, Source::Shape { node: c, angle: 0.0 }, "copy {k}");
-        let rows = sourced.placement_at(v)?.ok_or("no placement")?;
-        let got = rows.first().and_then(|row| row.get(3)).copied().ok_or("no row")?;
+        // The first copy is placed by the identity, which row 0 stands for.
+        let [got, _, _] = placements.general(c, row)?.map_or([0.0; 3], |a| a.parts().1);
         assert_eq!(got.to_bits(), x.to_bits(), "copy {k}: {got} instead of {x}");
     }
     assert!(apart > 0, "no copy's sum of steps rounds apart from its product");

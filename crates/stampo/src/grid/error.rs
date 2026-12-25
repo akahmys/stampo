@@ -31,10 +31,6 @@ pub(crate) enum OpError {
     /// A grid's value at a voxel is not finite.
     #[error("a field's value at a voxel is not finite")]
     NotFinite,
-    /// A grid and its sources' grid no longer match leaf for leaf, or one operand keeps
-    /// sources and the other not.
-    #[error("an SDF's grid and its sources' grid no longer match")]
-    SourcesApart,
     /// A mesh outgrows `u32` indices, or reaches past brodo's coordinates.
     #[error("the mesh outgrows its u32 indices or brodo's coordinates")]
     MeshTooLarge,

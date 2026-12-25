@@ -26,7 +26,7 @@ pub mod common;
 use std::error::Error;
 
 use brodo::topology::Location;
-use stampo::{EvalError, Settings, Source, Unit, evaluate, evaluate_with_sources, redistance};
+use stampo::{EvalError, Settings, Unit, evaluate, redistance};
 use stampo_param::{
     Blend, BlendOperation, Curve, Extrusion, Graph, Node, NodeId, Profile, Transform, Union,
 };
@@ -312,35 +312,6 @@ fn a_scaled_blend_scales_its_radius() -> Result<(), BoxError> {
     };
     let found = check(&grid, &box_, H, BAND, want, "scaled")?;
     assert!(found.seam > 0, "scaled: no voxel where the blend is not the hard one");
-    Ok(())
-}
-
-/// A blend's sources are its hard Boolean's: the operand with the smaller value, for a
-/// union, the first where both are equal.
-#[test]
-fn a_blend_s_sources_follow_the_nearer_operand() -> Result<(), BoxError> {
-    let mut graph = Graph::new(Unit::Millimetre);
-    let (a, b) = (DISC_A.add(&mut graph)?, DISC_B.add(&mut graph)?);
-    let root = graph.add(Node::Blend(Blend::new(BlendOperation::Union, a, b, 3.0)))?;
-    let sourced = evaluate_with_sources(&graph, root, &settings()?)?;
-    let (mut first, mut second) = (0, 0);
-    for v in voxels(&[DISC_A, DISC_B], H, BAND) {
-        let source = sourced.source_at(v)?;
-        let Source::Shape { node, .. } = source else { continue };
-        let p = centre(v, H);
-        let (da, db) = (DISC_A.distance(p), DISC_B.distance(p));
-        if (da - db).abs() < 1e-3 {
-            continue;
-        }
-        let nearer = if da < db { a } else { b };
-        assert_eq!(node, nearer, "{v:?}: the source");
-        if da < db {
-            first += 1;
-        } else {
-            second += 1;
-        }
-    }
-    assert!(first > 0 && second > 0, "{first} voxels of the first, {second} of the second");
     Ok(())
 }
 

@@ -14,7 +14,7 @@ use brodo::grid::Grid;
 use stampo_param::{Graph, NodeId, Role};
 
 use crate::error::EvalError;
-use crate::grid::layers::{Edit, Fate, Layers, fate, set_tiles, to_f32};
+use crate::grid::layers::{Edit, Fate, apply, fate, set_tiles, to_f32};
 use crate::instance::{Place, Placements, uses};
 use crate::settings::Settings;
 
@@ -62,21 +62,18 @@ fn voxels(r: f64, h: f64) -> Result<u32, EvalError> {
 
 /// `wide`, evaluated at a wider band, narrowed to `settings`' band: every value clamped to
 /// it, a leaf holding no voxel within it made a tile inside or left to the background, as
-/// an offset's are, a tile's value the band's inside, the background the band's. Sources
-/// stay where their region does; a leaf made a tile keeps its first voxel's.
+/// an offset's are, a tile's value the band's inside, the background the band's.
 ///
 /// # Errors
 ///
-/// brodo's errors from reading and building the grids; [`EvalError::SourcesApart`] if the
-/// sources no longer match the SDF.
-pub(crate) fn narrowed(wide: &Layers, settings: &Settings) -> Result<Layers, EvalError> {
+/// brodo's errors from reading and building the grids.
+pub(crate) fn narrowed(wide: &Grid<f32>, settings: &Settings) -> Result<Grid<f32>, EvalError> {
     let band = to_f32(settings.band_width());
-    let grid = &wide.sdf;
-    let t = grid.topology();
+    let t = wide.topology();
     let (mut leaves, mut tiles) = (Vec::new(), Vec::new());
     for n in t.leaf_numbers() {
         let o = t.leaf_origin(n)?;
-        match fate(grid.field().leaf(t, n)?, |v| v.abs() < band) {
+        match fate(wide.field().leaf(t, n)?, |v| v.abs() < band) {
             Fate::Leaf => leaves.push(o),
             Fate::Tile => tiles.push(o),
             Fate::Background => {}
@@ -87,30 +84,16 @@ pub(crate) fn narrowed(wide: &Layers, settings: &Settings) -> Result<Layers, Eva
     }
     let mut edits: Vec<Edit> = leaves.iter().map(|o| Edit::Activate(*o)).collect();
     edits.extend(tiles.iter().map(|o| Edit::AddTile(*o)));
-    let mut out = Layers::new(band, wide.sources.is_some())?;
-    out.edit(&edits)?;
-    out.sdf.par_update_leaves(|t, n, values| -> Result<(), EvalError> {
+    let mut out = Grid::new(band);
+    out.edit(|e| apply(e, &edits))?;
+    out.par_update_leaves(|t, n, values| -> Result<(), EvalError> {
         for (v, value) in t.leaf_voxels(n)?.zip(values.iter_mut()) {
-            *value = grid.value_at(v)?.clamp(-band, band);
+            *value = wide.value_at(v)?.clamp(-band, band);
         }
         Ok(())
     })?;
-    set_tiles(&mut out.sdf, |_, _| Ok(-band))?;
-    if let (Some(narrow), Some(kept)) = (&mut out.sources, &wide.sources) {
-        copy_sources(narrow, kept)?;
-    }
+    set_tiles(&mut out, |_, _| Ok(-band))?;
     Ok(out)
-}
-
-/// Every leaf voxel and tile of `narrow` given `kept`'s source there, a tile its origin's.
-fn copy_sources(narrow: &mut Grid<u32>, kept: &Grid<u32>) -> Result<(), EvalError> {
-    narrow.par_update_leaves(|t, n, values| -> Result<(), EvalError> {
-        for (v, value) in t.leaf_voxels(n)?.zip(values.iter_mut()) {
-            *value = kept.value_at(v)?;
-        }
-        Ok(())
-    })?;
-    Ok(set_tiles(narrow, |o, _| Ok(kept.value_at(o)?))?)
 }
 
 #[cfg(test)]
@@ -121,13 +104,13 @@ mod tests {
     use stampo_param::{Cylinder, Extrusion, Graph, Intersection, Node, Transform, Union};
 
     use super::narrowed;
-    use crate::{Settings, Unit, layers};
+    use crate::{Settings, Unit, sdf_grid};
 
     type BoxError = Box<dyn Error + Send + Sync>;
 
     /// Evaluated at a band of 9 and narrowed to 3, an SDF has the values evaluation at 3
-    /// gives, bit for bit, at every voxel, and the same sources within the band; no leaf it
-    /// keeps lies wholly past the band on one side. The graph, a box and a cylinder through
+    /// gives, bit for bit, at every voxel; no leaf it keeps lies wholly past the band on one
+    /// side. The graph, a box and a cylinder through
     /// it intersected and united with a cylinder beside them, has tiles, leaves inside and
     /// out, and the background between.
     #[test]
@@ -142,24 +125,19 @@ mod tests {
         let root = graph.add(Node::Union(Union::new(vec![common, moved])))?;
         let narrow = Settings::new(0.5, 3)?;
         let wide = Settings::new(0.5, 9)?;
-        let direct = layers(&graph, root, &narrow, true, None)?.0;
-        let evaluated = layers(&graph, root, &wide, true, None)?.0;
-        let made = narrowed(&evaluated, &narrow)?;
-        let (Some(want), Some(got)) = (&direct.sources, &made.sources) else {
-            return Err("no sources".into());
-        };
-        let band = direct.sdf.field().background();
-        assert_eq!(made.sdf.field().background().to_bits(), band.to_bits(), "the background");
+        let direct = sdf_grid(&graph, root, &narrow, None)?;
+        let made = narrowed(&sdf_grid(&graph, root, &wide, None)?, &narrow)?;
+        let band = direct.field().background();
+        assert_eq!(made.field().background().to_bits(), band.to_bits(), "the background");
         let (mut inside, mut outside, mut within) = (0, 0, 0);
         for z in -12..40 {
             for y in -50..50 {
                 for x in -50..50 {
                     let v = [x, y, z];
-                    let (a, b) = (direct.sdf.value_at(v)?, made.sdf.value_at(v)?);
+                    let (a, b) = (direct.value_at(v)?, made.value_at(v)?);
                     assert_eq!(a.to_bits(), b.to_bits(), "{v:?}: {b} instead of {a}");
                     if a.abs() < band {
                         within += 1;
-                        assert_eq!(want.value_at(v)?, got.value_at(v)?, "{v:?}: the source");
                     } else if a < 0.0 {
                         inside += 1;
                     } else {
@@ -169,18 +147,8 @@ mod tests {
             }
         }
         assert!(inside > 0 && outside > 0 && within > 0, "{inside} {outside} {within}");
-        kept_leaves_reach_the_band(&made.sdf)?;
-        assert!(made.sdf.topology().tile_count() > 0, "no tile");
-        // Deep inside, which operand decides depends on the band, the values clamped to it
-        // tying: a tile's source is the wide band's at its origin, not the narrow's.
-        let Some(kept) = &evaluated.sources else { return Err("no sources".into()) };
-        let t = got.topology();
-        for n in t.tile_numbers() {
-            let o = t.tile(n)?.1;
-            let source = kept.value_at(o)?;
-            assert!(source > 0, "{o:?}: no source to keep");
-            assert_eq!(got.value_at(o)?, source, "{o:?}: a tile's source");
-        }
+        kept_leaves_reach_the_band(&made)?;
+        assert!(made.topology().tile_count() > 0, "no tile");
         Ok(())
     }
 

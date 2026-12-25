@@ -8,7 +8,7 @@
 use std::error::Error;
 use std::time::{Duration, Instant};
 
-use stampo::{EvalError, Settings, Unit, evaluate, evaluate_with_sources};
+use stampo::{EvalError, Settings, Unit, evaluate};
 use stampo_param::primitives::cuboid;
 use stampo_param::{
     CircularPattern, Closing, Cylinder, Difference, Graph, Lattice, LatticeCell, Law, Node, NodeId,
@@ -115,20 +115,6 @@ fn a_shell_and_the_offsets_count_their_regions_before_they_are_made() -> Result<
             refused.err()
         );
     }
-    Ok(())
-}
-
-/// Evaluating with sources counts the same budget, the same regions (ARCHITECTURE.md §7).
-#[test]
-fn a_cylinder_with_its_sources_takes_its_216_regions_and_no_fewer() -> Result<(), BoxError> {
-    let (graph, root) = cylinder(10.0)?;
-    evaluate_with_sources(&graph, root, &settings(216)?)?;
-    let refused = evaluate_with_sources(&graph, root, &settings(215)?);
-    assert!(
-        matches!(refused, Err(EvalError::OverBudget { node, regions: 216, most: 215 }) if node == root),
-        "{:?}",
-        refused.err()
-    );
     Ok(())
 }
 

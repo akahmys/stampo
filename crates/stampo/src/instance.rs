@@ -5,13 +5,13 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
+use brodo::grid::Grid;
 use stampo_param::{
     CircularPattern, Graph, GraphError, Joined, Meshed, Node, NodeId, Placed, Role, Tangents, Value,
 };
 
 use crate::bounds::{reached_bounds, shape_box};
 use crate::error::EvalError;
-use crate::grid::layers::Layers;
 use crate::settings::Settings;
 use crate::transform::{Affine, Placement};
 use crate::{beams, lattice, raster, sheet, tpms, transform};
@@ -320,10 +320,10 @@ pub(crate) fn walked(
 
 /// The grid of `instance` for one of its uses: moved out at its last use, copied before.
 pub(crate) fn take(
-    grids: &mut BTreeMap<Instance, Layers>,
+    grids: &mut BTreeMap<Instance, Grid<f32>>,
     uses: &mut BTreeMap<Instance, usize>,
     instance: Instance,
-) -> Result<Layers, EvalError> {
+) -> Result<Grid<f32>, EvalError> {
     let missing = GraphError::UnknownNode(instance.0);
     let left = uses.get_mut(&instance).ok_or(missing.clone())?;
     *left = left.saturating_sub(1);

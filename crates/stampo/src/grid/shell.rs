@@ -9,14 +9,14 @@
 //! solid's tiles farther in are the cavity, left to the background; a leaf holding no
 //! voxel within the band is made a tile or left to the background.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 
 use brodo::accessor::ValueAccessor;
 use brodo::grid::Grid;
 use brodo::hermite::Hermite;
-use brodo::topology::{Location, Topology};
+use brodo::topology::Topology;
 
-use super::layers::{Edit, LEAF_EDGE, LEAF_VOXELS, Layers, Tag, pruning, sampled, to_f32};
+use super::layers::{Edit, LEAF_EDGE, apply, prune, sampled};
 use super::mesh::world;
 use super::nearest::Nearest;
 use super::offset::grown;
@@ -25,8 +25,7 @@ use super::scalar::{Dual, EPSILON, Probe, Scalar};
 use super::{Lattice, OpError};
 
 /// `solid` hollowed to a wall `thickness` thick, in world units, from its Hermite-QEF surface
-/// built out of `hermite`. Where the inner surface decides a voxel, d below −t/2, its source
-/// is `tag`'s number, if kept; elsewhere the solid's.
+/// built out of `hermite`.
 ///
 /// # Errors
 ///
@@ -34,56 +33,31 @@ use super::{Lattice, OpError};
 /// than the lattice allows; those of [`qef::dc_mesh`]; brodo's errors from editing
 /// and reading the grids.
 pub(crate) fn hollow(
-    solid: Layers,
+    solid: &Grid<f32>,
     hermite: &Hermite,
     thickness: f64,
     lattice: &Lattice,
-    tag: Tag,
-) -> Result<(Layers, Hollow), OpError> {
-    let Layers { sdf: grid, sources } = solid;
+) -> Result<(Grid<f32>, Hollow), OpError> {
     let transform = lattice.voxel_to_world();
     let band = lattice.band_width();
     let reach = thickness + band;
-    let edits = cavity(grid.topology(), reach, lattice)?;
+    let edits = cavity(solid.topology(), reach, lattice)?;
     let nearest = Nearest::new(
         qef::dc_mesh(hermite, lattice.voxel_size())?,
         LEAF_EDGE as f64 * lattice.voxel_size(),
     );
     let hollow = Hollow { nearest, reach, thickness };
-    let solid = &grid;
-    // The wall at the corner of voxel `v`, from the solid's value there, `phi`.
-    let wall =
-        |phi: f32, v: [i32; 3]| hollow.wall(f64::from(phi), world(&transform, v.map(f64::from)));
-    let mut out = Layers { sdf: solid.clone(), sources: sources.clone() };
-    out.edit(&edits)?;
-    // Each leaf's voxels the inner surface decides, by its origin, found as its values are,
-    // so that the sources need no second search.
-    let inners = std::sync::Mutex::new(BTreeMap::new());
-    out.sdf.par_update_leaves(|t, n, values| -> Result<(), OpError> {
-        let mut by_inner = [false; LEAF_VOXELS];
+    let mut out = solid.clone();
+    out.edit(|e| apply(e, &edits))?;
+    out.par_update_leaves(|t, n, values| -> Result<(), OpError> {
         let mut at = ValueAccessor::new(solid.topology(), solid.field())?;
-        for ((v, value), inner) in t.leaf_voxels(n)?.zip(values.iter_mut()).zip(&mut by_inner) {
-            let (wall, by_inner) = wall(at.get(v), v);
-            *inner = by_inner;
+        for (v, value) in t.leaf_voxels(n)?.zip(values.iter_mut()) {
+            let (wall, _) = hollow.wall(f64::from(at.get(v)), world(&transform, v.map(f64::from)));
             *value = sampled(wall, band)?;
         }
-        let mut held = inners.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        held.insert(t.leaf_origin(n)?, by_inner);
         Ok(())
     })?;
-    let inners = inners.into_inner().unwrap_or_else(std::sync::PoisonError::into_inner);
-    let inner = |v| -> Result<bool, OpError> { Ok(wall(solid.value_at(v)?, v).1) };
-    if let (Some(numbers), Some(kept), Some(number)) = (&mut out.sources, &sources, tag) {
-        numbers.par_update_leaves(|t, n, values| -> Result<(), OpError> {
-            let by_inner = inners.get(&t.leaf_origin(n)?).ok_or(OpError::SourcesApart)?;
-            let mut at = ValueAccessor::new(kept.topology(), kept.field())?;
-            for ((v, value), inner) in t.leaf_voxels(n)?.zip(values.iter_mut()).zip(by_inner) {
-                *value = if *inner { number } else { at.get(v) };
-            }
-            Ok(())
-        })?;
-    }
-    prune(&mut out, band, &inner, tag)?;
+    prune(&mut out, band)?;
     Ok((out, hollow))
 }
 
@@ -182,33 +156,4 @@ impl Hollow {
         let away = [0, 1, 2].map(|k| (p[k] - q[k]) / distance);
         Ok((Dual::new(value, away, probe), true))
     }
-}
-
-/// Every leaf holding no voxel within the band made a tile inside, the wall's, or left to
-/// the background outside; a tile's source is the inner surface's where it decides the
-/// tile's first voxel.
-fn prune(
-    layers: &mut Layers,
-    band: f64,
-    inner: &dyn Fn([i32; 3]) -> Result<bool, OpError>,
-    tag: Tag,
-) -> Result<(), OpError> {
-    let (edits, tiles) = pruning(&layers.sdf, band)?;
-    // The sources before the edits, read only where a tile takes the solid's.
-    let kept: Option<Grid<u32>> =
-        if let (Some(s), Some(_)) = (&layers.sources, tag) { Some((**s).clone()) } else { None };
-    layers.edit(&edits)?;
-    let inside = to_f32(-band);
-    for o in tiles {
-        if let Location::Tile(n, _) = layers.sdf.topology().locate(o) {
-            layers.sdf.set_tile(n, inside)?;
-        }
-        if let (Some(s), Some(kept), Some(number)) = (&mut layers.sources, &kept, tag)
-            && let Location::Tile(n, _) = s.topology().locate(o)
-        {
-            let source = if inner(o)? { number } else { kept.value_at(o)? };
-            s.set_tile(n, source)?;
-        }
-    }
-    Ok(())
 }

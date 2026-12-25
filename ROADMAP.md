@@ -9,17 +9,18 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: brodo raised from 1.4.0 to 3.1.0, the first unit of ADR-0060's order
-  (2026-12-25): no bit changed on nine graphs of `xtask bits` and on M1's two parts, M3's
-  and M4's with their Hermite data; closed voids labelled by `pentola`.
+- **Done**: the source-node field dropped, the second unit of ADR-0060's order
+  (2026-12-25): `evaluate_with_sources`, `Source`, `Sourced` and `EvalError::SourcesApart`
+  gone, an evaluation making the SDF's grid alone; no bit changed on nine graphs of `xtask
+  bits` and on M1's two parts, M3's and M4's with their Hermite data.
 - **Next**, in the owner's order (2026-11-30), each unit's plan approved first
   (PLANNING.md §7):
   1. What ADR-0060 (Q39) hands over to `pentola`, before the review goes on (the owner,
-     2026-12-23), a unit each: `evaluate_with_sources` and `Sourced` dropped; Booleans,
-     voids and mass; then Dual Contouring, the nearest-point search, offsets, shells and
-     area, first measured on 3.1.0, with whether its `solid::Solid` serves in place of
-     stampo's own Hermite data, and whether stampo's openings and closings err at a radius
-     under a third of a voxel, as `pentola`'s did before 3.1.0.
+     2026-12-23), a unit each: Booleans, voids and mass; then Dual Contouring, the
+     nearest-point search, offsets, shells and area, first measured on 3.1.0, with whether
+     its `solid::Solid` serves in place of stampo's own Hermite data, and whether stampo's
+     openings and closings err at a radius under a third of a voxel, as `pentola`'s did
+     before 3.1.0.
   2. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
      R2 and R8a done); then the code read crate by crate, by a subagent given the code
@@ -115,7 +116,7 @@ History is in git.
   - Version 0.11.0, M6 closed (2026-12-23).
   - Q39's spike run five times: voids timed on a solid holding none, two suites at once
     writing one scratch file, then pentola's second way to mass missed (2026-12-23).
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 
@@ -143,7 +144,7 @@ round with no finding (TESTING.md T6), before its version is set (TESTING.md V2)
       sweeps
 - [x] STL output
 - [x] Minimum wall thickness check
-- [x] The source-node field (ARCHITECTURE.md §5.2)
+- [x] The source-node field, dropped 2026-12-25 (ADR-0060)
 - [x] Templates (ARCHITECTURE.md §4.2)
 - [x] Retrospective and refactoring (PLANNING.md §7)
 - [x] The input boundary reviewed (TESTING.md T10, ADR-0024)
@@ -404,7 +405,7 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q46 | How is a wall thickness field's time bounded on thick solids, a cube of 150 at h 1 taking 24.59 s and one of 200 past 60 s, each inside voxel set against every medial ball binned in its leaf, which the region budget does not count? | not set: M5's review (ADR-0043, 2026-12-20) | a spike |
 | Q39 | Does stampo's `grid/` hand its level-set operations to brodo 2.0's `pentola`, which took them from it and changed them: Booleans splitting an upper node's tiles, Hermite data optional, a BVH's nearest search, a lattice's origin, a blend past the band refused rather than widened? What stays: the dual numbers (`Dual`, `Sens`), the sources grid, the joins the grid shares with the pointwise field (`grid/csg.rs`'s `round`, `bevel`, `blended`, bit for bit)? Which bits change? | the sources grid dropped (`evaluate_with_sources`, `Sourced`, ADR-0026), the faces named by the pointwise field alone (the owner, 2026-12-11); the duals kept in stampo. Measured against 3.0.0: Booleans, blends, chamfers and voids keep every bit; offsets and shells keep stampo's errors only from a mesh not repaired, which 3.0.0 does not offer, in about half the time and a fifth more memory; Dual Contouring needs the crossings' groups; mass without Hermite data is stampo's own sum, the same but for the inertia's rounding, and by the mesh loses walls under two voxels | `spikes/q39-pentola` (run 2026-12-23), ADR-0060 |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
-| Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampo refine, and how are the band, the budget, Hermite data and sources held across levels? | stampo chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
+| Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampo refine, and how are the band, the budget and Hermite data held across levels? | stampo chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 
 ## 4. Administrative items still open
 
