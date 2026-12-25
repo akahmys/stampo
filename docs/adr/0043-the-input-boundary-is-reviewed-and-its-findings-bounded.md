@@ -1,7 +1,8 @@
 # ADR-0043: The input boundary is reviewed before each version, and its findings bounded
 
 - **Status**: Accepted
-- **Date**: 2026-11-20, rewritten 2026-12-10, 2026-12-20 and 2026-12-23
+- **Date**: 2026-11-20, rewritten 2026-12-10, 2026-12-20, 2026-12-23
+  and 2026-12-26
 
 ## Context
 
@@ -175,8 +176,9 @@ band that reaches their blends (ADR-0060); `EvalError::SourcesApart`, gone with 
 sources' grid (ADR-0060); `EvalError::HermiteRefused`, each crossing's fraction a bisection's and its
 normal a unit vector along the edge's change of sign; `BrepError::Kernel` from arris's
 fast check on a solid stampino assembled. Each is a defect's guard, its documentation
-naming what keeps input from it. `EvalError::NoNormal` is reached by no input known and
-not shown unreachable: a defect reached it once (2026-11-12), and M9's review the chains
+naming what keeps input from it. `EvalError::NoNormal` is reached by an offset of a cylinder
+at one voxel (ROADMAP.md §1, 2026-12-26), its cause not yet known: a defect reached it once
+before (2026-11-12), and M9's review the chains
 above, a fillet's or a bevel's normal then taken from its own gradient where the field's
 differences find none (ADR-0035, 2026-12-02).
 

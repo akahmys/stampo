@@ -9,20 +9,17 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Booleans, blends, chamfers, closed voids and mass properties handed over to
-  `pentola`, the third unit of ADR-0060's order (2026-12-25): its `Sdf` held from join to
-  join, the joins' formulas kept for the pointwise field and set against the grid's bit for
-  bit; no bit changed on nine graphs of `xtask bits` and on M1's two parts, M3's and M4's
-  with their Hermite data.
+- **Done**: the retrospective after five units (2026-12-26, PLANNING.md §7), with its
+  refactoring: a grid made of its leaves' and tiles' origins in one place
+  (`layers::of_regions`), an operand's Hermite data in one (`operand_hermite`).
 - **Next**, in the owner's order (2026-11-30), each unit's plan approved first
   (PLANNING.md §7):
   1. What ADR-0060 (Q39) hands over to `pentola`, before the review goes on (the owner,
-     2026-12-23), after the retrospective due, five units having
-     landed since the last (PLANNING.md §7): Dual Contouring, the
-     nearest-point search, offsets, shells and area, first measured on 3.1.0, with whether
+     2026-12-23): Dual Contouring, the nearest-point search, offsets, shells and area, first measured on 3.1.0, with whether
      its `solid::Solid` serves in place of stampo's own Hermite data, and whether stampo's
      openings and closings err at a radius under a third of a voxel, as `pentola`'s did
-     before 3.1.0.
+     before 3.1.0, and the offset refused for want of a normal, below. `csg::Boolean`, which
+     now repeats `csg::Hard` and a join, goes with it, a test calling it by its shape.
   2. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
      R2 and R8a done); then the code read crate by crate, by a subagent given the code
@@ -37,7 +34,7 @@ History is in git.
   and one that breaks a user in CHANGELOG.md, not as PLANNING.md §7 item 2's refactoring,
   weighing first that no handling is ad hoc and second what could run in parallel
   (2026-11-25). The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-12-25, its tags, remote `HEAD` and crates.io): Cargo.lock holds
+- **brodo** (checked 2026-12-26, its tags, remote `HEAD` and crates.io): Cargo.lock holds
   3.1.0 (tag v3.1.0, `9dddf36`, the latest, none yanked), `brodo` and `pentola` at `"3.1"`,
   raised from 1.4.0 at the owner's word (2026-12-25), each crate's src its tag's; `stampo`
   has 44 normal dependencies, 40 before. `cache::to_bytes` and `write` take a
@@ -47,7 +44,14 @@ History is in git.
   review's check of `layers.rs`.
   Its `piatto` is held: not built until a user asks for a viewer or grids too large for VTK
   and `.vdb` must be looked at (its ROADMAP B-021, ADR-0018).
+  Its remote `HEAD`, `77ed254`, holds past 3.1.0, not released, a Boolean copying its second
+  operand only where that holds a tile to split (`f8bdbf1`), which bears on the memory
+  ADR-0060 records.
 - **Unresolved problems**:
+  - An offset outwards by 1, and a closing by 1, of a cylinder of radius 5 and height 10 is
+    refused its Hermite data at a voxel of 0.2, `EvalError::NoNormal` at the crossing on
+    axis 1 from [-30, 0, 49], and at none of ten other voxels from 0.15 to 0.6; the same at
+    0.11.0 (`xtask bits write`, 2026-12-26). Why is unmeasured.
   - Hermite data's work at a crossing, unchanged by its parallel walk: the field evaluated
     at each step of the bisection, the steps whose reach holds the point (ADR-0020,
     amended 2026-11-25), a shell's nearest triangle searched at each (ADR-0024, amended
@@ -113,12 +117,7 @@ History is in git.
     the two is read past the limit, seen when two runs of `tests/read.rs` wrote one file at
     once (2026-12-23).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - M6's input boundary: M3's halving found to walk the knots still, unseen by M3's, M4a's
-    and M9's reviews, no probe case holding a long law (2026-12-23).
-  - Version 0.11.0, M6 closed (2026-12-23).
-  - Q39's spike run five times: voids timed on a solid holding none, two suites at once
-    writing one scratch file, then pentola's second way to mass missed (2026-12-23).
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
