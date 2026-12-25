@@ -1,7 +1,7 @@
 # ADR-0053: Grid operations sit in a module of `stampino` that names nothing outside it, ready to move to brodo
 
 - **Status**: Accepted
-- **Date**: 2026-12-02
+- **Date**: 2026-12-02, rewritten 2026-12-25
 
 ## Context
 
@@ -36,8 +36,9 @@ while their shape is still changing.
   `scalar`. Their public paths stay by `pub use` in `lib.rs`, so no user's code changes.
 - `grid/` is written as brodo would hold it. Its production code, each file up to its
   `#[cfg(test)]` module, names no `crate::` path outside `crate::grid`, no `super::` past
-  it, and of the crates `stampino`'s manifest names `brodo` and `thiserror` alone. Test
-  modules may build graphs.
+  it, and of the crates `stampino`'s manifest names `brodo`, brodo's `pentola` and `colino`,
+  and `thiserror` alone. Test modules may build graphs. The two were added on 2026-12-25,
+  ADR-0060 having handed operations over to `pentola`, whose meshes are `colino`'s.
 - It has its own error, `grid::OpError`, holding the ten variants its code raises, each
   like `EvalError`'s of the same name, which `EvalError` takes variant for variant by
   `From`, so that a user matches what they matched before; its own parameters,
@@ -79,3 +80,6 @@ with the whole gate on a copy of the tree, one after the other, before acceptanc
   module's root and `stampino_param` (2026-12-02).
 - The gate's step running `source.py` names the rules it holds, AUDITING.md §1's row for
   it, 23 among them (2026-12-02).
+- `pentola` and `colino` allowed (2026-12-25), measured on a copy of the tree moved to
+  brodo 3.1.0: the whole gate passed with them, and without them the check failed on
+  `grid/error.rs` and `grid/voids.rs`, each naming `pentola`.

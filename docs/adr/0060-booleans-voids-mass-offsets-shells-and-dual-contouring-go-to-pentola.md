@@ -1,7 +1,7 @@
 # ADR-0060: Booleans, voids, mass, offsets, shells and Dual Contouring's mesh go to pentola
 
 - **Status**: Accepted
-- **Date**: 2026-12-24
+- **Date**: 2026-12-24, rewritten 2026-12-25
 
 ## Context
 
@@ -44,9 +44,12 @@ to 1.1 times today's.
 6. **What else stays**: the dual numbers (`scalar`), wall thickness, redistancing, facets
    and visibility, and STL's writing, which Q39 did not measure.
 7. **The order**: brodo was asked for items 3 and 4 and for the sign of a voxel's centre
-   lying on the mesh (its issues 38 to 41, 2026-12-24); stampo moves to 3.0.0 with items
-   1, 2 and 5, `evaluate_with_sources` and `Sourced` dropped (the owner, 2026-12-11); items
-   3 and 4 follow the release that holds them (PLANNING.md §1).
+   lying on the mesh (its issues 38 to 41, 2026-12-24), and 3.1.0 held all four
+   (2026-12-25), so stampo moves to 3.1.0 at once and hands over in units of their own: the
+   version alone, no bit changed; then `evaluate_with_sources` and `Sourced` dropped (the
+   owner, 2026-12-11), pentola's Booleans keeping no sources; then items 1, 2 and 5; then
+   items 3 and 4 and the area, whose error, time and memory were measured on a trial of
+   3.0.0 and are measured again on 3.1.0 first.
 
 Not taken: pentola's repaired mesh for distances; mass by the mesh; offsets by 3.0.0 as it is.
 
@@ -55,8 +58,7 @@ Not taken: pentola's repaired mesh for distances; mass by the mesh; offsets by 3
 - `EvalError::Analysis` holds `pentola`'s error, and `evaluate_with_sources` goes: both
   break a user, and go in CHANGELOG.md. ADR-0026 is superseded, and ADR-0053, ADR-0048 and
   ARCHITECTURE.md are rewritten with the moves.
-- CODING.md Rule 23 lets `grid/` name `pentola` and `colino`, a change of rule proposed on
-  its own.
+- CODING.md Rule 23 lets `grid/` name `pentola` and `colino` (ADR-0053, 2026-12-25).
 - Dual Contouring's vertices change by rounding, at most 1.005e-14 voxels on the parts
   measured, and with them the bits of offsets, shells and their golden files.
 - A repaired mesh's triangles change where pentola's repair, run in other units, takes the

@@ -33,8 +33,9 @@ UNTRUSTED_INPUT = ["stampo-param", "stampo-brep"]
 # CODING.md Rule 23: by crate, a module whose production code names nothing of the crate
 # outside it and, of the crates the crate's manifest names, these alone, so that it can
 # move to another crate as it is. `stampo`'s grid operations are to move to brodo
-# (ADR-0053).
-SEALED = {"stampo": ("grid", ["brodo", "thiserror"])}
+# (ADR-0053), and call the operations brodo already holds in its `pentola`, whose meshes are
+# `colino`'s (ADR-0060).
+SEALED = {"stampo": ("grid", ["brodo", "colino", "pentola", "thiserror"])}
 
 # The targets the project is built for (Rule 12). Adding one is a claim that it is.
 TARGETS = ["aarch64-apple-darwin", "x86_64-unknown-linux-gnu"]
