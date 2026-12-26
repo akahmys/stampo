@@ -1,0 +1,1421 @@
+## run.sh d4619e5 2026-12-26
+name = "brodo"
+version = "3.1.0"
+--
+name = "colino"
+version = "3.1.0"
+--
+name = "pentola"
+version = "3.1.0"
+## Offsets and shells against closed forms
+closed box off the lattice h 1 offset 4.3: stampo 1.443e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3508
+closed box off the lattice h 1 offset 0.4: stampo 1.322e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1700
+closed box off the lattice h 1 offset -0.4: stampo 1.389e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1318
+closed box off the lattice h 1 offset -2.7: stampo 1.068e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 642
+closed box off the lattice h 1 shell 2.3: stampo 1.409e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2250
+closed box off the lattice h 1 shell 0.6: stampo 1.409e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1504
+closed box a quarter off h 1 offset 4.3: stampo 1.158e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3580
+closed box a quarter off h 1 offset 0.4: stampo 9.890e-8 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1702
+closed box a quarter off h 1 offset -0.4: stampo 1.191e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1318
+closed box a quarter off h 1 offset -2.7: stampo 4.768e-8 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 694
+closed box a quarter off h 1 shell 2.3: stampo 1.154e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2198
+closed box a quarter off h 1 shell 0.6: stampo 1.154e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1504
+closed box turned h 1 offset 4.3: stampo 1.529e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 4568
+closed box turned h 1 offset 0.4: stampo 1.458e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2420
+closed box turned h 1 offset -0.4: stampo 1.426e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1994
+closed box turned h 1 offset -2.7: stampo 1.390e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 920
+closed box turned h 1 shell 2.3: stampo 1.515e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3284
+closed box turned h 1 shell 0.6: stampo 1.515e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3448
+closed L off the lattice h 1 offset 4.3: stampo 1.443e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3604
+closed L off the lattice h 1 offset 0.4: stampo 1.389e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1708
+closed L off the lattice h 1 offset -0.4: stampo 1.389e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1302
+closed L off the lattice h 1 offset -2.7: stampo 1.068e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 578
+closed L off the lattice h 1 shell 2.3: stampo 1.409e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2190
+closed L off the lattice h 1 shell 0.6: stampo 1.409e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1500
+closed L a quarter off h 1 offset 4.3: stampo 1.158e-7 voxels, 0 wrong; normals over 0.1 rad 8, Solid's 8 of 3678
+closed L a quarter off h 1 offset 0.4: stampo 1.191e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1710
+closed L a quarter off h 1 offset -0.4: stampo 1.191e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1302
+closed L a quarter off h 1 offset -2.7: stampo 4.768e-8 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 632
+closed L a quarter off h 1 shell 2.3: stampo 1.154e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2136
+closed L a quarter off h 1 shell 0.6: stampo 1.154e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1500
+closed L turned h 1 offset 4.3: stampo 1.646e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 4634
+closed L turned h 1 offset 0.4: stampo 1.742e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2448
+closed L turned h 1 offset -0.4: stampo 1.640e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1974
+closed L turned h 1 offset -2.7: stampo 1.365e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 832
+closed L turned h 1 shell 2.3: stampo 1.740e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3200
+closed L turned h 1 shell 0.6: stampo 1.740e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3480
+closed cylinder off the lattice h 1 offset 4.3: stampo 2.876e-2 voxels, 6 wrong; normals over 0.1 rad 0, Solid's 0 of 3434
+closed cylinder off the lattice h 1 offset 0.4: stampo 2.445e-2 voxels, 2 wrong; normals over 0.1 rad 0, Solid's 0 of 1694
+closed cylinder off the lattice h 1 offset -0.4: stampo 2.236e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1350
+closed cylinder off the lattice h 1 offset -2.7: stampo 2.180e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 668
+closed cylinder off the lattice h 1 shell 2.3: stampo 2.445e-2 voxels, 0 wrong; normals over 0.1 rad 2, Solid's 2 of 2320
+closed cylinder off the lattice h 1 shell 0.6: stampo 2.445e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1910
+closed cylinder a quarter off h 1 offset 4.3: stampo 3.494e-2 voxels, 32 wrong; normals over 0.1 rad 0, Solid's 0 of 3506
+closed cylinder a quarter off h 1 offset 0.4: stampo 3.494e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1698
+closed cylinder a quarter off h 1 offset -0.4: stampo 2.636e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1348
+closed cylinder a quarter off h 1 offset -2.7: stampo 1.967e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 718
+closed cylinder a quarter off h 1 shell 2.3: stampo 3.494e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2264
+closed cylinder a quarter off h 1 shell 0.6: stampo 3.494e-2 voxels, 0 wrong; normals over 0.1 rad 2, Solid's 2 of 1986
+closed cylinder turned h 1 offset 4.3: stampo 8.705e-2 voxels, 13 wrong; normals over 0.1 rad 10, Solid's 10 of 3926
+closed cylinder turned h 1 offset 0.4: stampo 8.705e-2 voxels, 6 wrong; normals over 0.1 rad 9, Solid's 9 of 2024
+closed cylinder turned h 1 offset -0.4: stampo 8.705e-2 voxels, 9 wrong; normals over 0.1 rad 4, Solid's 4 of 1674
+closed cylinder turned h 1 offset -2.7: stampo 3.077e-2 voxels, 1 wrong; normals over 0.1 rad 0, Solid's 0 of 838
+closed cylinder turned h 1 shell 2.3: stampo 8.705e-2 voxels, 1 wrong; normals over 0.1 rad 0, Solid's 0 of 2776
+closed cylinder turned h 1 shell 0.6: stampo 8.705e-2 voxels, 8 wrong; normals over 0.1 rad 0, Solid's 0 of 2722
+closed sphere off the lattice h 1 offset 4.3: stampo 3.699e-2 voxels, 30 wrong; normals over 0.1 rad 0, Solid's 0 of 3334
+closed sphere off the lattice h 1 offset 0.4: stampo 3.723e-2 voxels, 21 wrong; normals over 0.1 rad 0, Solid's 0 of 1672
+closed sphere off the lattice h 1 offset -0.4: stampo 3.723e-2 voxels, 10 wrong; normals over 0.1 rad 0, Solid's 0 of 1396
+closed sphere off the lattice h 1 offset -2.7: stampo 3.694e-2 voxels, 4 wrong; normals over 0.1 rad 0, Solid's 0 of 742
+closed sphere off the lattice h 1 shell 2.3: stampo 3.723e-2 voxels, 2 wrong; normals over 0.1 rad 0, Solid's 0 of 2368
+closed sphere off the lattice h 1 shell 0.6: stampo 3.723e-2 voxels, 11 wrong; normals over 0.1 rad 0, Solid's 0 of 2412
+closed sphere a quarter off h 1 offset 4.3: stampo 3.510e-2 voxels, 42 wrong; normals over 0.1 rad 0, Solid's 0 of 3342
+closed sphere a quarter off h 1 offset 0.4: stampo 3.537e-2 voxels, 15 wrong; normals over 0.1 rad 0, Solid's 0 of 1674
+closed sphere a quarter off h 1 offset -0.4: stampo 3.537e-2 voxels, 24 wrong; normals over 0.1 rad 0, Solid's 0 of 1392
+closed sphere a quarter off h 1 offset -2.7: stampo 3.537e-2 voxels, 12 wrong; normals over 0.1 rad 0, Solid's 0 of 750
+closed sphere a quarter off h 1 shell 2.3: stampo 3.537e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2364
+closed sphere a quarter off h 1 shell 0.6: stampo 3.537e-2 voxels, 24 wrong; normals over 0.1 rad 0, Solid's 0 of 2436
+closed sphere turned h 1 offset 4.3: stampo 3.387e-2 voxels, 26 wrong; normals over 0.1 rad 0, Solid's 0 of 3336
+closed sphere turned h 1 offset 0.4: stampo 3.387e-2 voxels, 14 wrong; normals over 0.1 rad 0, Solid's 0 of 1676
+closed sphere turned h 1 offset -0.4: stampo 3.387e-2 voxels, 28 wrong; normals over 0.1 rad 0, Solid's 0 of 1414
+closed sphere turned h 1 offset -2.7: stampo 3.379e-2 voxels, 8 wrong; normals over 0.1 rad 0, Solid's 0 of 746
+closed sphere turned h 1 shell 2.3: stampo 3.387e-2 voxels, 5 wrong; normals over 0.1 rad 0, Solid's 0 of 2350
+closed sphere turned h 1 shell 0.6: stampo 3.387e-2 voxels, 3 wrong; normals over 0.1 rad 0, Solid's 0 of 2262
+closed torus off the lattice h 1 offset 4.3: stampo 6.711e-2 voxels, 76 wrong; normals over 0.1 rad 19, Solid's 19 of 4702
+closed torus off the lattice h 1 offset 0.4: stampo 6.731e-2 voxels, 37 wrong; normals over 0.1 rad 297, Solid's 297 of 2546
+closed torus off the lattice h 1 offset -0.4: stampo 6.731e-2 voxels, 12 wrong; normals over 0.1 rad 242, Solid's 242 of 2018
+closed torus off the lattice h 1 offset -2.7: stampo 6.349e-2 voxels, 4 wrong; normals over 0.1 rad 284, Solid's 284 of 656
+closed torus off the lattice h 1 shell 2.3: stampo 6.731e-2 voxels, 3 wrong; normals over 0.1 rad 0, Solid's 319 of 3250
+closed torus off the lattice h 1 shell 0.6: stampo 6.731e-2 voxels, 8 wrong; normals over 0.1 rad 0, Solid's 301 of 3514
+closed torus a quarter off h 1 offset 4.3: stampo 6.290e-2 voxels, 58 wrong; normals over 0.1 rad 22, Solid's 22 of 4808
+closed torus a quarter off h 1 offset 0.4: stampo 6.290e-2 voxels, 30 wrong; normals over 0.1 rad 288, Solid's 288 of 2548
+closed torus a quarter off h 1 offset -0.4: stampo 6.290e-2 voxels, 28 wrong; normals over 0.1 rad 213, Solid's 213 of 2020
+closed torus a quarter off h 1 offset -2.7: stampo 6.060e-2 voxels, 4 wrong; normals over 0.1 rad 424, Solid's 424 of 780
+closed torus a quarter off h 1 shell 2.3: stampo 6.290e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 209 of 3190
+closed torus a quarter off h 1 shell 0.6: stampo 6.290e-2 voxels, 10 wrong; normals over 0.1 rad 0, Solid's 295 of 3476
+closed torus turned h 1 offset 4.3: stampo 5.711e-2 voxels, 58 wrong; normals over 0.1 rad 44, Solid's 44 of 4886
+closed torus turned h 1 offset 0.4: stampo 5.868e-2 voxels, 33 wrong; normals over 0.1 rad 270, Solid's 270 of 2586
+closed torus turned h 1 offset -0.4: stampo 5.868e-2 voxels, 40 wrong; normals over 0.1 rad 288, Solid's 288 of 2108
+closed torus turned h 1 offset -2.7: stampo 5.631e-2 voxels, 2 wrong; normals over 0.1 rad 240, Solid's 240 of 768
+closed torus turned h 1 shell 2.3: stampo 5.868e-2 voxels, 10 wrong; normals over 0.1 rad 0, Solid's 283 of 3294
+closed torus turned h 1 shell 0.6: stampo 5.868e-2 voxels, 18 wrong; normals over 0.1 rad 0, Solid's 324 of 3536
+closed tube off the lattice h 1 offset 4.3: stampo 3.663e-2 voxels, 4 wrong; normals over 0.1 rad 8, Solid's 8 of 4292
+closed tube off the lattice h 1 offset 0.4: stampo 3.811e-2 voxels, 14 wrong; normals over 0.1 rad 28, Solid's 28 of 2604
+closed tube off the lattice h 1 offset -0.4: stampo 3.811e-2 voxels, 65 wrong; normals over 0.1 rad 13, Solid's 13 of 2186
+closed tube off the lattice h 1 offset -2.7: stampo 3.811e-2 voxels, 0 wrong; normals over 0.1 rad 2, Solid's 2 of 846
+closed tube off the lattice h 1 shell 2.3: stampo 3.811e-2 voxels, 0 wrong; normals over 0.1 rad 23, Solid's 23 of 3812
+closed tube off the lattice h 1 shell 0.6: stampo 3.811e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 26 of 3202
+closed tube a quarter off h 1 offset 4.3: stampo 2.884e-2 voxels, 31 wrong; normals over 0.1 rad 41, Solid's 41 of 4410
+closed tube a quarter off h 1 offset 0.4: stampo 4.299e-2 voxels, 2 wrong; normals over 0.1 rad 0, Solid's 0 of 2610
+closed tube a quarter off h 1 offset -0.4: stampo 4.299e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2174
+closed tube a quarter off h 1 offset -2.7: stampo 4.299e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1002
+closed tube a quarter off h 1 shell 2.3: stampo 4.299e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3686
+closed tube a quarter off h 1 shell 0.6: stampo 4.299e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3178
+closed tube turned h 1 offset 4.3: stampo 1.206e-1 voxels, 12 wrong; normals over 0.1 rad 71, Solid's 71 of 4924
+closed tube turned h 1 offset 0.4: stampo 1.497e-1 voxels, 15 wrong; normals over 0.1 rad 48, Solid's 48 of 3066
+closed tube turned h 1 offset -0.4: stampo 1.497e-1 voxels, 15 wrong; normals over 0.1 rad 37, Solid's 37 of 2616
+closed tube turned h 1 offset -2.7: stampo 1.497e-1 voxels, 6 wrong; normals over 0.1 rad 1, Solid's 1 of 1078
+closed tube turned h 1 shell 2.3: stampo 1.497e-1 voxels, 9 wrong; normals over 0.1 rad 2, Solid's 3 of 4420
+closed tube turned h 1 shell 0.6: stampo 1.497e-1 voxels, 8 wrong; normals over 0.1 rad 1, Solid's 33 of 4340
+closed plate 1.5 off the lattice h 1 offset 4.3: stampo 1.466e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2726
+closed plate 1.5 off the lattice h 1 offset 0.4: stampo 1.463e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1050
+closed plate 1.5 off the lattice h 1 offset -0.4: stampo 1.391e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 798
+closed plate 1.5 off the lattice h 1 offset -2.7: stampo 1.068e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 0
+closed plate 1.5 off the lattice h 1 shell 2.3: stampo 1.378e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 960
+closed plate 1.5 off the lattice h 1 shell 0.6: stampo 1.378e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 960
+closed plate 1.5 a quarter off h 1 offset 4.3: stampo 1.178e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2724
+closed plate 1.5 a quarter off h 1 offset 0.4: stampo 1.139e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1050
+closed plate 1.5 a quarter off h 1 offset -0.4: stampo 1.191e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 798
+closed plate 1.5 a quarter off h 1 offset -2.7: stampo 4.768e-8 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 0
+closed plate 1.5 a quarter off h 1 shell 2.3: stampo 1.172e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 880
+closed plate 1.5 a quarter off h 1 shell 0.6: stampo 1.172e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 880
+closed plate 1.5 turned h 1 offset 4.3: stampo 1.489e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3358
+closed plate 1.5 turned h 1 offset 0.4: stampo 1.538e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1444
+closed plate 1.5 turned h 1 offset -0.4: stampo 1.604e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 914
+closed plate 1.5 turned h 1 offset -2.7: stampo 1.346e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 0
+closed plate 1.5 turned h 1 shell 2.3: stampo 1.516e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1260
+closed plate 1.5 turned h 1 shell 0.6: stampo 1.516e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1318
+RESULT closed h 1 stampo: 126 cases, worst 1.4973e-1 voxels, mean 3.4326e-4, 969 of 17716608 voxels on the wrong side; worse than stampo in 0
+RESULT normals h 1 stampo: 275734 crossings, farthest 1.452e-1 voxels, 2941 over 0.1 rad, 34 over 1.5; more than stampo in 0 cases
+RESULT closed h 1 pentola's Dual Contouring: 126 cases, worst 1.4973e-1 voxels, mean 3.4326e-4, 969 of 17716608 voxels on the wrong side; worse than stampo in 0
+RESULT normals h 1 pentola's Dual Contouring: 275734 crossings, farthest 1.452e-1 voxels, 2941 over 0.1 rad, 34 over 1.5; more than stampo in 0 cases
+closed box off the lattice h 1 offset 4.3: pentola 1.443e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3508
+closed box off the lattice h 1 offset 0.4: pentola 1.322e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1700
+closed box off the lattice h 1 offset -0.4: pentola 1.389e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1318
+closed box off the lattice h 1 offset -2.7: pentola 1.068e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 642
+closed box off the lattice h 1 shell 2.3: pentola 1.409e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2250
+closed box off the lattice h 1 shell 0.6: pentola 1.409e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1504
+closed box a quarter off h 1 offset 4.3: pentola 1.158e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3580
+closed box a quarter off h 1 offset 0.4: pentola 9.890e-8 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1702
+closed box a quarter off h 1 offset -0.4: pentola 1.191e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1318
+closed box a quarter off h 1 offset -2.7: pentola 4.768e-8 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 694
+closed box a quarter off h 1 shell 2.3: pentola 1.154e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2198
+closed box a quarter off h 1 shell 0.6: pentola 1.154e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1504
+closed box turned h 1 offset 4.3: pentola 1.529e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 4568
+closed box turned h 1 offset 0.4: pentola 1.458e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2420
+closed box turned h 1 offset -0.4: pentola 1.426e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1994
+closed box turned h 1 offset -2.7: pentola 1.390e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 920
+closed box turned h 1 shell 2.3: pentola 1.515e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3284
+closed box turned h 1 shell 0.6: pentola 1.515e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3448
+closed L off the lattice h 1 offset 4.3: pentola 1.443e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3604
+closed L off the lattice h 1 offset 0.4: pentola 1.389e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1708
+closed L off the lattice h 1 offset -0.4: pentola 1.389e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1302
+closed L off the lattice h 1 offset -2.7: pentola 1.068e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 578
+closed L off the lattice h 1 shell 2.3: pentola 1.409e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2190
+closed L off the lattice h 1 shell 0.6: pentola 1.409e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1500
+closed L a quarter off h 1 offset 4.3: pentola 1.158e-7 voxels, 0 wrong; normals over 0.1 rad 8, Solid's 8 of 3678
+closed L a quarter off h 1 offset 0.4: pentola 1.191e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1710
+closed L a quarter off h 1 offset -0.4: pentola 1.191e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1302
+closed L a quarter off h 1 offset -2.7: pentola 4.768e-8 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 632
+closed L a quarter off h 1 shell 2.3: pentola 1.154e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2136
+closed L a quarter off h 1 shell 0.6: pentola 1.154e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1500
+closed L turned h 1 offset 4.3: pentola 1.646e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 4634
+closed L turned h 1 offset 0.4: pentola 1.742e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2448
+closed L turned h 1 offset -0.4: pentola 1.640e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1974
+closed L turned h 1 offset -2.7: pentola 1.365e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 832
+closed L turned h 1 shell 2.3: pentola 1.740e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3200
+closed L turned h 1 shell 0.6: pentola 1.740e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3480
+closed cylinder off the lattice h 1 offset 4.3: pentola 2.876e-2 voxels, 6 wrong; normals over 0.1 rad 0, Solid's 0 of 3434
+closed cylinder off the lattice h 1 offset 0.4: pentola 2.445e-2 voxels, 2 wrong; normals over 0.1 rad 0, Solid's 0 of 1694
+closed cylinder off the lattice h 1 offset -0.4: pentola 2.236e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1350
+closed cylinder off the lattice h 1 offset -2.7: pentola 2.180e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 668
+closed cylinder off the lattice h 1 shell 2.3: pentola 2.445e-2 voxels, 0 wrong; normals over 0.1 rad 2, Solid's 2 of 2320
+closed cylinder off the lattice h 1 shell 0.6: pentola 2.445e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1910
+closed cylinder a quarter off h 1 offset 4.3: pentola 3.494e-2 voxels, 32 wrong; normals over 0.1 rad 0, Solid's 0 of 3506
+closed cylinder a quarter off h 1 offset 0.4: pentola 3.494e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1698
+closed cylinder a quarter off h 1 offset -0.4: pentola 2.636e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1348
+closed cylinder a quarter off h 1 offset -2.7: pentola 1.967e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 718
+closed cylinder a quarter off h 1 shell 2.3: pentola 3.494e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2264
+closed cylinder a quarter off h 1 shell 0.6: pentola 3.494e-2 voxels, 0 wrong; normals over 0.1 rad 2, Solid's 2 of 1986
+closed cylinder turned h 1 offset 4.3: pentola 8.705e-2 voxels, 13 wrong; normals over 0.1 rad 10, Solid's 10 of 3926
+closed cylinder turned h 1 offset 0.4: pentola 8.705e-2 voxels, 6 wrong; normals over 0.1 rad 9, Solid's 9 of 2024
+closed cylinder turned h 1 offset -0.4: pentola 8.705e-2 voxels, 9 wrong; normals over 0.1 rad 4, Solid's 4 of 1674
+closed cylinder turned h 1 offset -2.7: pentola 3.077e-2 voxels, 1 wrong; normals over 0.1 rad 0, Solid's 0 of 838
+closed cylinder turned h 1 shell 2.3: pentola 8.705e-2 voxels, 1 wrong; normals over 0.1 rad 0, Solid's 0 of 2776
+closed cylinder turned h 1 shell 0.6: pentola 8.705e-2 voxels, 8 wrong; normals over 0.1 rad 0, Solid's 0 of 2722
+closed sphere off the lattice h 1 offset 4.3: pentola 3.699e-2 voxels, 30 wrong; normals over 0.1 rad 0, Solid's 0 of 3334
+closed sphere off the lattice h 1 offset 0.4: pentola 3.723e-2 voxels, 21 wrong; normals over 0.1 rad 0, Solid's 0 of 1672
+closed sphere off the lattice h 1 offset -0.4: pentola 3.723e-2 voxels, 10 wrong; normals over 0.1 rad 0, Solid's 0 of 1396
+closed sphere off the lattice h 1 offset -2.7: pentola 3.694e-2 voxels, 4 wrong; normals over 0.1 rad 0, Solid's 0 of 742
+closed sphere off the lattice h 1 shell 2.3: pentola 3.723e-2 voxels, 2 wrong; normals over 0.1 rad 0, Solid's 0 of 2368
+closed sphere off the lattice h 1 shell 0.6: pentola 3.723e-2 voxels, 11 wrong; normals over 0.1 rad 0, Solid's 0 of 2412
+closed sphere a quarter off h 1 offset 4.3: pentola 3.510e-2 voxels, 42 wrong; normals over 0.1 rad 0, Solid's 0 of 3342
+closed sphere a quarter off h 1 offset 0.4: pentola 3.537e-2 voxels, 15 wrong; normals over 0.1 rad 0, Solid's 0 of 1674
+closed sphere a quarter off h 1 offset -0.4: pentola 3.537e-2 voxels, 24 wrong; normals over 0.1 rad 0, Solid's 0 of 1392
+closed sphere a quarter off h 1 offset -2.7: pentola 3.537e-2 voxels, 12 wrong; normals over 0.1 rad 0, Solid's 0 of 750
+closed sphere a quarter off h 1 shell 2.3: pentola 3.537e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2364
+closed sphere a quarter off h 1 shell 0.6: pentola 3.537e-2 voxels, 24 wrong; normals over 0.1 rad 0, Solid's 0 of 2436
+closed sphere turned h 1 offset 4.3: pentola 3.387e-2 voxels, 26 wrong; normals over 0.1 rad 0, Solid's 0 of 3336
+closed sphere turned h 1 offset 0.4: pentola 3.387e-2 voxels, 14 wrong; normals over 0.1 rad 0, Solid's 0 of 1676
+closed sphere turned h 1 offset -0.4: pentola 3.387e-2 voxels, 28 wrong; normals over 0.1 rad 0, Solid's 0 of 1414
+closed sphere turned h 1 offset -2.7: pentola 3.379e-2 voxels, 8 wrong; normals over 0.1 rad 0, Solid's 0 of 746
+closed sphere turned h 1 shell 2.3: pentola 3.387e-2 voxels, 5 wrong; normals over 0.1 rad 0, Solid's 0 of 2350
+closed sphere turned h 1 shell 0.6: pentola 3.387e-2 voxels, 3 wrong; normals over 0.1 rad 0, Solid's 0 of 2262
+closed torus off the lattice h 1 offset 4.3: pentola 6.711e-2 voxels, 76 wrong; normals over 0.1 rad 19, Solid's 19 of 4702
+closed torus off the lattice h 1 offset 0.4: pentola 6.731e-2 voxels, 37 wrong; normals over 0.1 rad 297, Solid's 297 of 2546
+closed torus off the lattice h 1 offset -0.4: pentola 6.731e-2 voxels, 12 wrong; normals over 0.1 rad 242, Solid's 242 of 2018
+closed torus off the lattice h 1 offset -2.7: pentola 6.349e-2 voxels, 4 wrong; normals over 0.1 rad 284, Solid's 284 of 656
+closed torus off the lattice h 1 shell 2.3: pentola 6.731e-2 voxels, 3 wrong; normals over 0.1 rad 0, Solid's 319 of 3250
+closed torus off the lattice h 1 shell 0.6: pentola 6.731e-2 voxels, 8 wrong; normals over 0.1 rad 0, Solid's 301 of 3514
+closed torus a quarter off h 1 offset 4.3: pentola 6.290e-2 voxels, 58 wrong; normals over 0.1 rad 22, Solid's 22 of 4808
+closed torus a quarter off h 1 offset 0.4: pentola 6.290e-2 voxels, 30 wrong; normals over 0.1 rad 288, Solid's 288 of 2548
+closed torus a quarter off h 1 offset -0.4: pentola 6.290e-2 voxels, 28 wrong; normals over 0.1 rad 213, Solid's 213 of 2020
+closed torus a quarter off h 1 offset -2.7: pentola 6.060e-2 voxels, 4 wrong; normals over 0.1 rad 424, Solid's 424 of 780
+closed torus a quarter off h 1 shell 2.3: pentola 6.290e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 209 of 3190
+closed torus a quarter off h 1 shell 0.6: pentola 6.290e-2 voxels, 10 wrong; normals over 0.1 rad 0, Solid's 295 of 3476
+closed torus turned h 1 offset 4.3: pentola 5.711e-2 voxels, 58 wrong; normals over 0.1 rad 44, Solid's 44 of 4886
+closed torus turned h 1 offset 0.4: pentola 5.868e-2 voxels, 33 wrong; normals over 0.1 rad 270, Solid's 270 of 2586
+closed torus turned h 1 offset -0.4: pentola 5.868e-2 voxels, 40 wrong; normals over 0.1 rad 288, Solid's 288 of 2108
+closed torus turned h 1 offset -2.7: pentola 5.631e-2 voxels, 2 wrong; normals over 0.1 rad 240, Solid's 240 of 768
+closed torus turned h 1 shell 2.3: pentola 5.868e-2 voxels, 10 wrong; normals over 0.1 rad 0, Solid's 283 of 3294
+closed torus turned h 1 shell 0.6: pentola 5.868e-2 voxels, 18 wrong; normals over 0.1 rad 0, Solid's 324 of 3536
+closed tube off the lattice h 1 offset 4.3: pentola 3.663e-2 voxels, 4 wrong; normals over 0.1 rad 8, Solid's 8 of 4292
+closed tube off the lattice h 1 offset 0.4: pentola 3.811e-2 voxels, 14 wrong; normals over 0.1 rad 28, Solid's 28 of 2604
+closed tube off the lattice h 1 offset -0.4: pentola 3.811e-2 voxels, 65 wrong; normals over 0.1 rad 13, Solid's 13 of 2186
+closed tube off the lattice h 1 offset -2.7: pentola 3.811e-2 voxels, 0 wrong; normals over 0.1 rad 2, Solid's 2 of 846
+closed tube off the lattice h 1 shell 2.3: pentola 3.811e-2 voxels, 0 wrong; normals over 0.1 rad 23, Solid's 23 of 3812
+closed tube off the lattice h 1 shell 0.6: pentola 3.811e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 26 of 3202
+closed tube a quarter off h 1 offset 4.3: pentola 2.884e-2 voxels, 31 wrong; normals over 0.1 rad 41, Solid's 41 of 4410
+closed tube a quarter off h 1 offset 0.4: pentola 4.299e-2 voxels, 2 wrong; normals over 0.1 rad 0, Solid's 0 of 2610
+closed tube a quarter off h 1 offset -0.4: pentola 4.299e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2174
+closed tube a quarter off h 1 offset -2.7: pentola 4.299e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1002
+closed tube a quarter off h 1 shell 2.3: pentola 4.299e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3686
+closed tube a quarter off h 1 shell 0.6: pentola 4.299e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3178
+closed tube turned h 1 offset 4.3: pentola 1.206e-1 voxels, 12 wrong; normals over 0.1 rad 71, Solid's 71 of 4924
+closed tube turned h 1 offset 0.4: pentola 1.497e-1 voxels, 15 wrong; normals over 0.1 rad 48, Solid's 48 of 3066
+closed tube turned h 1 offset -0.4: pentola 1.497e-1 voxels, 15 wrong; normals over 0.1 rad 37, Solid's 37 of 2616
+closed tube turned h 1 offset -2.7: pentola 1.497e-1 voxels, 6 wrong; normals over 0.1 rad 1, Solid's 1 of 1078
+closed tube turned h 1 shell 2.3: pentola 1.497e-1 voxels, 9 wrong; normals over 0.1 rad 2, Solid's 3 of 4420
+closed tube turned h 1 shell 0.6: pentola 1.497e-1 voxels, 8 wrong; normals over 0.1 rad 1, Solid's 33 of 4340
+closed plate 1.5 off the lattice h 1 offset 4.3: pentola 1.466e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2726
+closed plate 1.5 off the lattice h 1 offset 0.4: pentola 1.463e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1050
+closed plate 1.5 off the lattice h 1 offset -0.4: pentola 1.391e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 798
+closed plate 1.5 off the lattice h 1 offset -2.7: pentola 1.068e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 0
+closed plate 1.5 off the lattice h 1 shell 2.3: pentola 1.378e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 960
+closed plate 1.5 off the lattice h 1 shell 0.6: pentola 1.378e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 960
+closed plate 1.5 a quarter off h 1 offset 4.3: pentola 1.178e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2724
+closed plate 1.5 a quarter off h 1 offset 0.4: pentola 1.139e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1050
+closed plate 1.5 a quarter off h 1 offset -0.4: pentola 1.191e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 798
+closed plate 1.5 a quarter off h 1 offset -2.7: pentola 4.768e-8 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 0
+closed plate 1.5 a quarter off h 1 shell 2.3: pentola 1.172e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 880
+closed plate 1.5 a quarter off h 1 shell 0.6: pentola 1.172e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 880
+closed plate 1.5 turned h 1 offset 4.3: pentola 1.489e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3358
+closed plate 1.5 turned h 1 offset 0.4: pentola 1.538e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1444
+closed plate 1.5 turned h 1 offset -0.4: pentola 1.604e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 914
+closed plate 1.5 turned h 1 offset -2.7: pentola 1.346e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 0
+closed plate 1.5 turned h 1 shell 2.3: pentola 1.516e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1260
+closed plate 1.5 turned h 1 shell 0.6: pentola 1.516e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 1318
+RESULT closed h 1 pentola: 126 cases, worst 1.4973e-1 voxels, mean 3.4326e-4, 969 of 17716608 voxels on the wrong side; worse than stampo in 0
+RESULT normals h 1 pentola: 275734 crossings, farthest 1.452e-1 voxels, 2941 over 0.1 rad, 34 over 1.5; more than stampo in 0 cases
+RESULT normals h 1 pentola's Solid: 275734 crossings, farthest 1.452e-1 voxels, 4731 over 0.1 rad, 34 over 1.5; more than stampo in 9 cases
+RESULT closed h 1 pentola at fault: 126 cases, worst 1.5973e-1 voxels, mean 7.8524e-4, 1903 of 17716608 voxels on the wrong side; worse than stampo in 110
+RESULT normals h 1 pentola at fault: 275756 crossings, farthest 1.456e-1 voxels, 2946 over 0.1 rad, 27 over 1.5; more than stampo in 12 cases
+closed box off the lattice h 0.5 offset 4.3: stampo 1.483e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 13940
+closed box off the lattice h 0.5 offset 0.4: stampo 1.438e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 6686
+closed box off the lattice h 0.5 offset -0.4: stampo 1.446e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 5376
+closed box off the lattice h 0.5 offset -2.7: stampo 5.913e-8 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2518
+closed box off the lattice h 0.5 shell 2.3: stampo 1.409e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 9062
+closed box off the lattice h 0.5 shell 0.6: stampo 1.409e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 11184
+closed box a quarter off h 0.5 offset 4.3: stampo 1.188e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 13936
+closed box a quarter off h 0.5 offset 0.4: stampo 1.153e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 6802
+closed box a quarter off h 0.5 offset -0.4: stampo 1.132e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 5272
+closed box a quarter off h 0.5 offset -2.7: stampo 9.537e-8 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2518
+closed box a quarter off h 0.5 shell 2.3: stampo 1.154e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 9062
+closed box a quarter off h 0.5 shell 0.6: stampo 1.154e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 11288
+closed box turned h 0.5 offset 4.3: stampo 1.481e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 18316
+closed box turned h 0.5 offset 0.4: stampo 3.254e-1 voxels, 0 wrong; normals over 0.1 rad 6, Solid's 6 of 9784
+closed box turned h 0.5 offset -0.4: stampo 3.254e-1 voxels, 0 wrong; normals over 0.1 rad 5, Solid's 5 of 8050
+closed box turned h 0.5 offset -2.7: stampo 1.374e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3762
+closed box turned h 0.5 shell 2.3: stampo 3.254e-1 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 13360
+closed box turned h 0.5 shell 0.6: stampo 5.630e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 2 of 16586
+closed L off the lattice h 0.5 offset 4.3: stampo 1.483e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 14308
+closed L off the lattice h 0.5 offset 0.4: stampo 1.438e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 6706
+closed L off the lattice h 0.5 offset -0.4: stampo 1.446e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 5324
+closed L off the lattice h 0.5 offset -2.7: stampo 1.177e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2254
+closed L off the lattice h 0.5 shell 2.3: stampo 1.409e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 8824
+closed L off the lattice h 0.5 shell 0.6: stampo 1.409e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 11092
+closed L a quarter off h 0.5 offset 4.3: stampo 1.188e-7 voxels, 0 wrong; normals over 0.1 rad 14, Solid's 14 of 14304
+closed L a quarter off h 0.5 offset 0.4: stampo 1.153e-7 voxels, 0 wrong; normals over 0.1 rad 2, Solid's 2 of 6832
+closed L a quarter off h 0.5 offset -0.4: stampo 1.132e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 5208
+closed L a quarter off h 0.5 offset -2.7: stampo 1.190e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2254
+closed L a quarter off h 0.5 shell 2.3: stampo 1.154e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 8824
+closed L a quarter off h 0.5 shell 0.6: stampo 1.154e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 11208
+closed L turned h 0.5 offset 4.3: stampo 1.481e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 18596
+closed L turned h 0.5 offset 0.4: stampo 3.254e-1 voxels, 0 wrong; normals over 0.1 rad 6, Solid's 6 of 9926
+closed L turned h 0.5 offset -0.4: stampo 3.254e-1 voxels, 0 wrong; normals over 0.1 rad 5, Solid's 5 of 8086
+closed L turned h 0.5 offset -2.7: stampo 1.424e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3408
+closed L turned h 0.5 shell 2.3: stampo 3.254e-1 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 13158
+closed L turned h 0.5 shell 0.6: stampo 5.630e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 2 of 16672
+closed cylinder off the lattice h 0.5 offset 4.3: stampo 1.304e-2 voxels, 2 wrong; normals over 0.1 rad 0, Solid's 0 of 13758
+closed cylinder off the lattice h 0.5 offset 0.4: stampo 1.308e-2 voxels, 1 wrong; normals over 0.1 rad 0, Solid's 0 of 6718
+closed cylinder off the lattice h 0.5 offset -0.4: stampo 1.308e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 5446
+closed cylinder off the lattice h 0.5 offset -2.7: stampo 1.057e-2 voxels, 0 wrong; normals over 0.1 rad 2, Solid's 2 of 2698
+closed cylinder off the lattice h 0.5 shell 2.3: stampo 1.308e-2 voxels, 0 wrong; normals over 0.1 rad 2, Solid's 2 of 9254
+closed cylinder off the lattice h 0.5 shell 0.6: stampo 1.308e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 11324
+closed cylinder a quarter off h 0.5 offset 4.3: stampo 1.694e-2 voxels, 71 wrong; normals over 0.1 rad 0, Solid's 0 of 13764
+closed cylinder a quarter off h 0.5 offset 0.4: stampo 1.675e-2 voxels, 2 wrong; normals over 0.1 rad 0, Solid's 0 of 6782
+closed cylinder a quarter off h 0.5 offset -0.4: stampo 1.225e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 5392
+closed cylinder a quarter off h 0.5 offset -2.7: stampo 1.034e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2696
+closed cylinder a quarter off h 0.5 shell 2.3: stampo 1.367e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 9244
+closed cylinder a quarter off h 0.5 shell 0.6: stampo 1.367e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 11378
+closed cylinder turned h 0.5 offset 4.3: stampo 1.047e-1 voxels, 33 wrong; normals over 0.1 rad 0, Solid's 0 of 15648
+closed cylinder turned h 0.5 offset 0.4: stampo 1.410e-1 voxels, 10 wrong; normals over 0.1 rad 27, Solid's 27 of 8098
+closed cylinder turned h 0.5 offset -0.4: stampo 1.410e-1 voxels, 8 wrong; normals over 0.1 rad 8, Solid's 8 of 6708
+closed cylinder turned h 0.5 offset -2.7: stampo 9.603e-3 voxels, 6 wrong; normals over 0.1 rad 0, Solid's 0 of 3340
+closed cylinder turned h 0.5 shell 2.3: stampo 1.410e-1 voxels, 4 wrong; normals over 0.1 rad 0, Solid's 0 of 11242
+closed cylinder turned h 0.5 shell 0.6: stampo 1.410e-1 voxels, 11 wrong; normals over 0.1 rad 0, Solid's 4 of 13802
+closed sphere off the lattice h 0.5 offset 4.3: stampo 2.007e-2 voxels, 54 wrong; normals over 0.1 rad 0, Solid's 0 of 13346
+closed sphere off the lattice h 0.5 offset 0.4: stampo 2.028e-2 voxels, 18 wrong; normals over 0.1 rad 0, Solid's 0 of 6672
+closed sphere off the lattice h 0.5 offset -0.4: stampo 2.028e-2 voxels, 22 wrong; normals over 0.1 rad 0, Solid's 0 of 5572
+closed sphere off the lattice h 0.5 offset -2.7: stampo 1.590e-2 voxels, 5 wrong; normals over 0.1 rad 0, Solid's 0 of 2982
+closed sphere off the lattice h 0.5 shell 2.3: stampo 2.028e-2 voxels, 7 wrong; normals over 0.1 rad 0, Solid's 0 of 9500
+closed sphere off the lattice h 0.5 shell 0.6: stampo 2.028e-2 voxels, 11 wrong; normals over 0.1 rad 0, Solid's 0 of 11426
+closed sphere a quarter off h 0.5 offset 4.3: stampo 1.863e-2 voxels, 48 wrong; normals over 0.1 rad 0, Solid's 0 of 13356
+closed sphere a quarter off h 0.5 offset 0.4: stampo 1.889e-2 voxels, 6 wrong; normals over 0.1 rad 0, Solid's 0 of 6678
+closed sphere a quarter off h 0.5 offset -0.4: stampo 1.889e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 5568
+closed sphere a quarter off h 0.5 offset -2.7: stampo 1.476e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2988
+closed sphere a quarter off h 0.5 shell 2.3: stampo 1.889e-2 voxels, 6 wrong; normals over 0.1 rad 0, Solid's 0 of 9480
+closed sphere a quarter off h 0.5 shell 0.6: stampo 1.889e-2 voxels, 6 wrong; normals over 0.1 rad 0, Solid's 0 of 11430
+closed sphere turned h 0.5 offset 4.3: stampo 1.834e-2 voxels, 50 wrong; normals over 0.1 rad 0, Solid's 0 of 13346
+closed sphere turned h 0.5 offset 0.4: stampo 1.840e-2 voxels, 24 wrong; normals over 0.1 rad 0, Solid's 0 of 6644
+closed sphere turned h 0.5 offset -0.4: stampo 1.840e-2 voxels, 13 wrong; normals over 0.1 rad 0, Solid's 0 of 5630
+closed sphere turned h 0.5 offset -2.7: stampo 1.485e-2 voxels, 6 wrong; normals over 0.1 rad 0, Solid's 0 of 2990
+closed sphere turned h 0.5 shell 2.3: stampo 1.840e-2 voxels, 2 wrong; normals over 0.1 rad 0, Solid's 0 of 9490
+closed sphere turned h 0.5 shell 0.6: stampo 1.840e-2 voxels, 15 wrong; normals over 0.1 rad 0, Solid's 0 of 11394
+closed torus off the lattice h 0.5 offset 4.3: stampo 3.248e-2 voxels, 115 wrong; normals over 0.1 rad 0, Solid's 0 of 18902
+closed torus off the lattice h 0.5 offset 0.4: stampo 3.209e-2 voxels, 101 wrong; normals over 0.1 rad 5, Solid's 5 of 10170
+closed torus off the lattice h 0.5 offset -0.4: stampo 3.209e-2 voxels, 53 wrong; normals over 0.1 rad 2, Solid's 2 of 8100
+closed torus off the lattice h 0.5 offset -2.7: stampo 2.561e-2 voxels, 4 wrong; normals over 0.1 rad 7, Solid's 7 of 2892
+closed torus off the lattice h 0.5 shell 2.3: stampo 3.209e-2 voxels, 11 wrong; normals over 0.1 rad 0, Solid's 9 of 13082
+closed torus off the lattice h 0.5 shell 0.6: stampo 3.209e-2 voxels, 53 wrong; normals over 0.1 rad 0, Solid's 31 of 17026
+closed torus a quarter off h 0.5 offset 4.3: stampo 2.991e-2 voxels, 126 wrong; normals over 0.1 rad 0, Solid's 0 of 18910
+closed torus a quarter off h 0.5 offset 0.4: stampo 3.041e-2 voxels, 58 wrong; normals over 0.1 rad 8, Solid's 8 of 10190
+closed torus a quarter off h 0.5 offset -0.4: stampo 3.036e-2 voxels, 16 wrong; normals over 0.1 rad 6, Solid's 6 of 8096
+closed torus a quarter off h 0.5 offset -2.7: stampo 2.772e-2 voxels, 9 wrong; normals over 0.1 rad 18, Solid's 18 of 2894
+closed torus a quarter off h 0.5 shell 2.3: stampo 3.036e-2 voxels, 18 wrong; normals over 0.1 rad 0, Solid's 8 of 13098
+closed torus a quarter off h 0.5 shell 0.6: stampo 3.036e-2 voxels, 47 wrong; normals over 0.1 rad 0, Solid's 26 of 17048
+closed torus turned h 0.5 offset 4.3: stampo 3.105e-2 voxels, 113 wrong; normals over 0.1 rad 0, Solid's 0 of 19442
+closed torus turned h 0.5 offset 0.4: stampo 3.037e-2 voxels, 36 wrong; normals over 0.1 rad 5, Solid's 5 of 10286
+closed torus turned h 0.5 offset -0.4: stampo 3.037e-2 voxels, 30 wrong; normals over 0.1 rad 19, Solid's 19 of 8450
+closed torus turned h 0.5 offset -2.7: stampo 2.795e-2 voxels, 10 wrong; normals over 0.1 rad 49, Solid's 49 of 3028
+closed torus turned h 0.5 shell 2.3: stampo 3.037e-2 voxels, 11 wrong; normals over 0.1 rad 0, Solid's 26 of 13354
+closed torus turned h 0.5 shell 0.6: stampo 3.037e-2 voxels, 38 wrong; normals over 0.1 rad 0, Solid's 23 of 17308
+closed tube off the lattice h 0.5 offset 4.3: stampo 2.115e-2 voxels, 5 wrong; normals over 0.1 rad 3, Solid's 3 of 17392
+closed tube off the lattice h 0.5 offset 0.4: stampo 2.294e-2 voxels, 1 wrong; normals over 0.1 rad 1, Solid's 1 of 10412
+closed tube off the lattice h 0.5 offset -0.4: stampo 2.294e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 8746
+closed tube off the lattice h 0.5 offset -2.7: stampo 2.219e-2 voxels, 17 wrong; normals over 0.1 rad 0, Solid's 0 of 4594
+closed tube off the lattice h 0.5 shell 2.3: stampo 2.294e-2 voxels, 38 wrong; normals over 0.1 rad 4, Solid's 4 of 15014
+closed tube off the lattice h 0.5 shell 0.6: stampo 2.294e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 18154
+closed tube a quarter off h 0.5 offset 4.3: stampo 1.779e-2 voxels, 14 wrong; normals over 0.1 rad 8, Solid's 8 of 17390
+closed tube a quarter off h 0.5 offset 0.4: stampo 2.146e-2 voxels, 4 wrong; normals over 0.1 rad 2, Solid's 2 of 10422
+closed tube a quarter off h 0.5 offset -0.4: stampo 2.146e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 8742
+closed tube a quarter off h 0.5 offset -2.7: stampo 1.915e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 4582
+closed tube a quarter off h 0.5 shell 2.3: stampo 2.146e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 15014
+closed tube a quarter off h 0.5 shell 0.6: stampo 2.146e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 18176
+closed tube turned h 0.5 offset 4.3: stampo 1.103e-1 voxels, 38 wrong; normals over 0.1 rad 25, Solid's 25 of 19714
+closed tube turned h 0.5 offset 0.4: stampo 1.596e-1 voxels, 20 wrong; normals over 0.1 rad 58, Solid's 58 of 12346
+closed tube turned h 0.5 offset -0.4: stampo 1.556e-1 voxels, 15 wrong; normals over 0.1 rad 15, Solid's 15 of 10646
+closed tube turned h 0.5 offset -2.7: stampo 2.385e-2 voxels, 11 wrong; normals over 0.1 rad 1, Solid's 1 of 5352
+closed tube turned h 0.5 shell 2.3: stampo 1.556e-1 voxels, 10 wrong; normals over 0.1 rad 4, Solid's 4 of 17792
+closed tube turned h 0.5 shell 0.6: stampo 1.556e-1 voxels, 22 wrong; normals over 0.1 rad 2, Solid's 7 of 21698
+closed plate 1.5 off the lattice h 0.5 offset 4.3: stampo 1.483e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 10714
+closed plate 1.5 off the lattice h 0.5 offset 0.4: stampo 1.435e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 4108
+closed plate 1.5 off the lattice h 0.5 offset -0.4: stampo 1.275e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3272
+closed plate 1.5 off the lattice h 0.5 offset -2.7: stampo 0.000e0 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 0
+closed plate 1.5 off the lattice h 0.5 shell 2.3: stampo 1.378e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3680
+closed plate 1.5 off the lattice h 0.5 shell 0.6: stampo 1.378e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3680
+closed plate 1.5 a quarter off h 0.5 offset 4.3: stampo 1.188e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 10716
+closed plate 1.5 a quarter off h 0.5 offset 0.4: stampo 1.153e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 4362
+closed plate 1.5 a quarter off h 0.5 offset -0.4: stampo 1.132e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3040
+closed plate 1.5 a quarter off h 0.5 offset -2.7: stampo 0.000e0 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 0
+closed plate 1.5 a quarter off h 0.5 shell 2.3: stampo 1.154e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3680
+closed plate 1.5 a quarter off h 0.5 shell 0.6: stampo 1.154e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 6720
+closed plate 1.5 turned h 0.5 offset 4.3: stampo 1.681e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 13464
+closed plate 1.5 turned h 0.5 offset 0.4: stampo 1.590e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 5820
+closed plate 1.5 turned h 0.5 offset -0.4: stampo 1.422e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 4334
+closed plate 1.5 turned h 0.5 offset -2.7: stampo 0.000e0 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 0
+closed plate 1.5 turned h 0.5 shell 2.3: stampo 1.526e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 5086
+closed plate 1.5 turned h 0.5 shell 0.6: stampo 1.526e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 8168
+RESULT closed h 0.5 stampo: 126 cases, worst 3.2538e-1 voxels, mean 8.4754e-5, 1485 of 141732864 voxels on the wrong side; worse than stampo in 0
+RESULT normals h 0.5 stampo: 1179576 crossings, farthest 2.789e-1 voxels, 319 over 0.1 rad, 15 over 1.5; more than stampo in 0 cases
+RESULT closed h 0.5 pentola's Dual Contouring: 126 cases, worst 3.2538e-1 voxels, mean 8.4754e-5, 1485 of 141732864 voxels on the wrong side; worse than stampo in 0
+RESULT normals h 0.5 pentola's Dual Contouring: 1179576 crossings, farthest 2.789e-1 voxels, 319 over 0.1 rad, 15 over 1.5; more than stampo in 0 cases
+closed box off the lattice h 0.5 offset 4.3: pentola 1.483e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 13940
+closed box off the lattice h 0.5 offset 0.4: pentola 1.438e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 6686
+closed box off the lattice h 0.5 offset -0.4: pentola 1.446e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 5376
+closed box off the lattice h 0.5 offset -2.7: pentola 5.913e-8 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2518
+closed box off the lattice h 0.5 shell 2.3: pentola 1.409e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 9062
+closed box off the lattice h 0.5 shell 0.6: pentola 1.409e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 11184
+closed box a quarter off h 0.5 offset 4.3: pentola 1.188e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 13936
+closed box a quarter off h 0.5 offset 0.4: pentola 1.153e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 6802
+closed box a quarter off h 0.5 offset -0.4: pentola 1.132e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 5272
+closed box a quarter off h 0.5 offset -2.7: pentola 9.537e-8 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2518
+closed box a quarter off h 0.5 shell 2.3: pentola 1.154e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 9062
+closed box a quarter off h 0.5 shell 0.6: pentola 1.154e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 11288
+closed box turned h 0.5 offset 4.3: pentola 1.481e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 18316
+closed box turned h 0.5 offset 0.4: pentola 3.254e-1 voxels, 0 wrong; normals over 0.1 rad 6, Solid's 6 of 9784
+closed box turned h 0.5 offset -0.4: pentola 3.254e-1 voxels, 0 wrong; normals over 0.1 rad 5, Solid's 5 of 8050
+closed box turned h 0.5 offset -2.7: pentola 1.374e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3762
+closed box turned h 0.5 shell 2.3: pentola 3.254e-1 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 13360
+closed box turned h 0.5 shell 0.6: pentola 5.630e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 2 of 16586
+closed L off the lattice h 0.5 offset 4.3: pentola 1.483e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 14308
+closed L off the lattice h 0.5 offset 0.4: pentola 1.438e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 6706
+closed L off the lattice h 0.5 offset -0.4: pentola 1.446e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 5324
+closed L off the lattice h 0.5 offset -2.7: pentola 1.177e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2254
+closed L off the lattice h 0.5 shell 2.3: pentola 1.409e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 8824
+closed L off the lattice h 0.5 shell 0.6: pentola 1.409e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 11092
+closed L a quarter off h 0.5 offset 4.3: pentola 1.188e-7 voxels, 0 wrong; normals over 0.1 rad 14, Solid's 14 of 14304
+closed L a quarter off h 0.5 offset 0.4: pentola 1.153e-7 voxels, 0 wrong; normals over 0.1 rad 2, Solid's 2 of 6832
+closed L a quarter off h 0.5 offset -0.4: pentola 1.132e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 5208
+closed L a quarter off h 0.5 offset -2.7: pentola 1.190e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2254
+closed L a quarter off h 0.5 shell 2.3: pentola 1.154e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 8824
+closed L a quarter off h 0.5 shell 0.6: pentola 1.154e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 11208
+closed L turned h 0.5 offset 4.3: pentola 1.481e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 18596
+closed L turned h 0.5 offset 0.4: pentola 3.254e-1 voxels, 0 wrong; normals over 0.1 rad 6, Solid's 6 of 9926
+closed L turned h 0.5 offset -0.4: pentola 3.254e-1 voxels, 0 wrong; normals over 0.1 rad 5, Solid's 5 of 8086
+closed L turned h 0.5 offset -2.7: pentola 1.424e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3408
+closed L turned h 0.5 shell 2.3: pentola 3.254e-1 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 13158
+closed L turned h 0.5 shell 0.6: pentola 5.630e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 2 of 16672
+closed cylinder off the lattice h 0.5 offset 4.3: pentola 1.304e-2 voxels, 2 wrong; normals over 0.1 rad 0, Solid's 0 of 13758
+closed cylinder off the lattice h 0.5 offset 0.4: pentola 1.308e-2 voxels, 1 wrong; normals over 0.1 rad 0, Solid's 0 of 6718
+closed cylinder off the lattice h 0.5 offset -0.4: pentola 1.308e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 5446
+closed cylinder off the lattice h 0.5 offset -2.7: pentola 1.057e-2 voxels, 0 wrong; normals over 0.1 rad 2, Solid's 2 of 2698
+closed cylinder off the lattice h 0.5 shell 2.3: pentola 1.308e-2 voxels, 0 wrong; normals over 0.1 rad 2, Solid's 2 of 9254
+closed cylinder off the lattice h 0.5 shell 0.6: pentola 1.308e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 11324
+closed cylinder a quarter off h 0.5 offset 4.3: pentola 1.694e-2 voxels, 71 wrong; normals over 0.1 rad 0, Solid's 0 of 13764
+closed cylinder a quarter off h 0.5 offset 0.4: pentola 1.675e-2 voxels, 2 wrong; normals over 0.1 rad 0, Solid's 0 of 6782
+closed cylinder a quarter off h 0.5 offset -0.4: pentola 1.225e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 5392
+closed cylinder a quarter off h 0.5 offset -2.7: pentola 1.034e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2696
+closed cylinder a quarter off h 0.5 shell 2.3: pentola 1.367e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 9244
+closed cylinder a quarter off h 0.5 shell 0.6: pentola 1.367e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 11378
+closed cylinder turned h 0.5 offset 4.3: pentola 1.047e-1 voxels, 33 wrong; normals over 0.1 rad 0, Solid's 0 of 15648
+closed cylinder turned h 0.5 offset 0.4: pentola 1.410e-1 voxels, 10 wrong; normals over 0.1 rad 27, Solid's 27 of 8098
+closed cylinder turned h 0.5 offset -0.4: pentola 1.410e-1 voxels, 8 wrong; normals over 0.1 rad 8, Solid's 8 of 6708
+closed cylinder turned h 0.5 offset -2.7: pentola 9.603e-3 voxels, 6 wrong; normals over 0.1 rad 0, Solid's 0 of 3340
+closed cylinder turned h 0.5 shell 2.3: pentola 1.410e-1 voxels, 4 wrong; normals over 0.1 rad 0, Solid's 0 of 11242
+closed cylinder turned h 0.5 shell 0.6: pentola 1.410e-1 voxels, 11 wrong; normals over 0.1 rad 0, Solid's 4 of 13802
+closed sphere off the lattice h 0.5 offset 4.3: pentola 2.007e-2 voxels, 54 wrong; normals over 0.1 rad 0, Solid's 0 of 13346
+closed sphere off the lattice h 0.5 offset 0.4: pentola 2.028e-2 voxels, 18 wrong; normals over 0.1 rad 0, Solid's 0 of 6672
+closed sphere off the lattice h 0.5 offset -0.4: pentola 2.028e-2 voxels, 22 wrong; normals over 0.1 rad 0, Solid's 0 of 5572
+closed sphere off the lattice h 0.5 offset -2.7: pentola 1.590e-2 voxels, 5 wrong; normals over 0.1 rad 0, Solid's 0 of 2982
+closed sphere off the lattice h 0.5 shell 2.3: pentola 2.028e-2 voxels, 7 wrong; normals over 0.1 rad 0, Solid's 0 of 9500
+closed sphere off the lattice h 0.5 shell 0.6: pentola 2.028e-2 voxels, 11 wrong; normals over 0.1 rad 0, Solid's 0 of 11426
+closed sphere a quarter off h 0.5 offset 4.3: pentola 1.863e-2 voxels, 48 wrong; normals over 0.1 rad 0, Solid's 0 of 13356
+closed sphere a quarter off h 0.5 offset 0.4: pentola 1.889e-2 voxels, 6 wrong; normals over 0.1 rad 0, Solid's 0 of 6678
+closed sphere a quarter off h 0.5 offset -0.4: pentola 1.889e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 5568
+closed sphere a quarter off h 0.5 offset -2.7: pentola 1.476e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 2988
+closed sphere a quarter off h 0.5 shell 2.3: pentola 1.889e-2 voxels, 6 wrong; normals over 0.1 rad 0, Solid's 0 of 9480
+closed sphere a quarter off h 0.5 shell 0.6: pentola 1.889e-2 voxels, 6 wrong; normals over 0.1 rad 0, Solid's 0 of 11430
+closed sphere turned h 0.5 offset 4.3: pentola 1.834e-2 voxels, 50 wrong; normals over 0.1 rad 0, Solid's 0 of 13346
+closed sphere turned h 0.5 offset 0.4: pentola 1.840e-2 voxels, 24 wrong; normals over 0.1 rad 0, Solid's 0 of 6644
+closed sphere turned h 0.5 offset -0.4: pentola 1.840e-2 voxels, 13 wrong; normals over 0.1 rad 0, Solid's 0 of 5630
+closed sphere turned h 0.5 offset -2.7: pentola 1.485e-2 voxels, 6 wrong; normals over 0.1 rad 0, Solid's 0 of 2990
+closed sphere turned h 0.5 shell 2.3: pentola 1.840e-2 voxels, 2 wrong; normals over 0.1 rad 0, Solid's 0 of 9490
+closed sphere turned h 0.5 shell 0.6: pentola 1.840e-2 voxels, 15 wrong; normals over 0.1 rad 0, Solid's 0 of 11394
+closed torus off the lattice h 0.5 offset 4.3: pentola 3.248e-2 voxels, 115 wrong; normals over 0.1 rad 0, Solid's 0 of 18902
+closed torus off the lattice h 0.5 offset 0.4: pentola 3.209e-2 voxels, 101 wrong; normals over 0.1 rad 5, Solid's 5 of 10170
+closed torus off the lattice h 0.5 offset -0.4: pentola 3.209e-2 voxels, 53 wrong; normals over 0.1 rad 2, Solid's 2 of 8100
+closed torus off the lattice h 0.5 offset -2.7: pentola 2.561e-2 voxels, 4 wrong; normals over 0.1 rad 7, Solid's 7 of 2892
+closed torus off the lattice h 0.5 shell 2.3: pentola 3.209e-2 voxels, 11 wrong; normals over 0.1 rad 0, Solid's 9 of 13082
+closed torus off the lattice h 0.5 shell 0.6: pentola 3.209e-2 voxels, 53 wrong; normals over 0.1 rad 0, Solid's 31 of 17026
+closed torus a quarter off h 0.5 offset 4.3: pentola 2.991e-2 voxels, 126 wrong; normals over 0.1 rad 0, Solid's 0 of 18910
+closed torus a quarter off h 0.5 offset 0.4: pentola 3.041e-2 voxels, 58 wrong; normals over 0.1 rad 8, Solid's 8 of 10190
+closed torus a quarter off h 0.5 offset -0.4: pentola 3.036e-2 voxels, 16 wrong; normals over 0.1 rad 6, Solid's 6 of 8096
+closed torus a quarter off h 0.5 offset -2.7: pentola 2.772e-2 voxels, 9 wrong; normals over 0.1 rad 18, Solid's 18 of 2894
+closed torus a quarter off h 0.5 shell 2.3: pentola 3.036e-2 voxels, 18 wrong; normals over 0.1 rad 0, Solid's 8 of 13098
+closed torus a quarter off h 0.5 shell 0.6: pentola 3.036e-2 voxels, 47 wrong; normals over 0.1 rad 0, Solid's 26 of 17048
+closed torus turned h 0.5 offset 4.3: pentola 3.105e-2 voxels, 113 wrong; normals over 0.1 rad 0, Solid's 0 of 19442
+closed torus turned h 0.5 offset 0.4: pentola 3.037e-2 voxels, 36 wrong; normals over 0.1 rad 5, Solid's 5 of 10286
+closed torus turned h 0.5 offset -0.4: pentola 3.037e-2 voxels, 30 wrong; normals over 0.1 rad 19, Solid's 19 of 8450
+closed torus turned h 0.5 offset -2.7: pentola 2.795e-2 voxels, 10 wrong; normals over 0.1 rad 49, Solid's 49 of 3028
+closed torus turned h 0.5 shell 2.3: pentola 3.037e-2 voxels, 11 wrong; normals over 0.1 rad 0, Solid's 26 of 13354
+closed torus turned h 0.5 shell 0.6: pentola 3.037e-2 voxels, 38 wrong; normals over 0.1 rad 0, Solid's 23 of 17308
+closed tube off the lattice h 0.5 offset 4.3: pentola 2.115e-2 voxels, 5 wrong; normals over 0.1 rad 3, Solid's 3 of 17392
+closed tube off the lattice h 0.5 offset 0.4: pentola 2.294e-2 voxels, 1 wrong; normals over 0.1 rad 1, Solid's 1 of 10412
+closed tube off the lattice h 0.5 offset -0.4: pentola 2.294e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 8746
+closed tube off the lattice h 0.5 offset -2.7: pentola 2.219e-2 voxels, 17 wrong; normals over 0.1 rad 0, Solid's 0 of 4594
+closed tube off the lattice h 0.5 shell 2.3: pentola 2.294e-2 voxels, 38 wrong; normals over 0.1 rad 4, Solid's 4 of 15014
+closed tube off the lattice h 0.5 shell 0.6: pentola 2.294e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 18154
+closed tube a quarter off h 0.5 offset 4.3: pentola 1.779e-2 voxels, 14 wrong; normals over 0.1 rad 8, Solid's 8 of 17390
+closed tube a quarter off h 0.5 offset 0.4: pentola 2.146e-2 voxels, 4 wrong; normals over 0.1 rad 2, Solid's 2 of 10422
+closed tube a quarter off h 0.5 offset -0.4: pentola 2.146e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 8742
+closed tube a quarter off h 0.5 offset -2.7: pentola 1.915e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 4582
+closed tube a quarter off h 0.5 shell 2.3: pentola 2.146e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 15014
+closed tube a quarter off h 0.5 shell 0.6: pentola 2.146e-2 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 18176
+closed tube turned h 0.5 offset 4.3: pentola 1.103e-1 voxels, 38 wrong; normals over 0.1 rad 25, Solid's 25 of 19714
+closed tube turned h 0.5 offset 0.4: pentola 1.596e-1 voxels, 20 wrong; normals over 0.1 rad 58, Solid's 58 of 12346
+closed tube turned h 0.5 offset -0.4: pentola 1.556e-1 voxels, 15 wrong; normals over 0.1 rad 15, Solid's 15 of 10646
+closed tube turned h 0.5 offset -2.7: pentola 2.385e-2 voxels, 11 wrong; normals over 0.1 rad 1, Solid's 1 of 5352
+closed tube turned h 0.5 shell 2.3: pentola 1.556e-1 voxels, 10 wrong; normals over 0.1 rad 4, Solid's 4 of 17792
+closed tube turned h 0.5 shell 0.6: pentola 1.556e-1 voxels, 22 wrong; normals over 0.1 rad 2, Solid's 7 of 21698
+closed plate 1.5 off the lattice h 0.5 offset 4.3: pentola 1.483e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 10714
+closed plate 1.5 off the lattice h 0.5 offset 0.4: pentola 1.435e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 4108
+closed plate 1.5 off the lattice h 0.5 offset -0.4: pentola 1.275e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3272
+closed plate 1.5 off the lattice h 0.5 offset -2.7: pentola 0.000e0 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 0
+closed plate 1.5 off the lattice h 0.5 shell 2.3: pentola 1.378e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3680
+closed plate 1.5 off the lattice h 0.5 shell 0.6: pentola 1.378e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3680
+closed plate 1.5 a quarter off h 0.5 offset 4.3: pentola 1.188e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 10716
+closed plate 1.5 a quarter off h 0.5 offset 0.4: pentola 1.153e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 4362
+closed plate 1.5 a quarter off h 0.5 offset -0.4: pentola 1.132e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3040
+closed plate 1.5 a quarter off h 0.5 offset -2.7: pentola 0.000e0 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 0
+closed plate 1.5 a quarter off h 0.5 shell 2.3: pentola 1.154e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 3680
+closed plate 1.5 a quarter off h 0.5 shell 0.6: pentola 1.154e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 6720
+closed plate 1.5 turned h 0.5 offset 4.3: pentola 1.681e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 13464
+closed plate 1.5 turned h 0.5 offset 0.4: pentola 1.590e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 5820
+closed plate 1.5 turned h 0.5 offset -0.4: pentola 1.422e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 4334
+closed plate 1.5 turned h 0.5 offset -2.7: pentola 0.000e0 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 0
+closed plate 1.5 turned h 0.5 shell 2.3: pentola 1.526e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 5086
+closed plate 1.5 turned h 0.5 shell 0.6: pentola 1.526e-7 voxels, 0 wrong; normals over 0.1 rad 0, Solid's 0 of 8168
+RESULT closed h 0.5 pentola: 126 cases, worst 3.2538e-1 voxels, mean 8.4754e-5, 1485 of 141732864 voxels on the wrong side; worse than stampo in 0
+RESULT normals h 0.5 pentola: 1179576 crossings, farthest 2.789e-1 voxels, 319 over 0.1 rad, 15 over 1.5; more than stampo in 0 cases
+RESULT normals h 0.5 pentola's Solid: 1179576 crossings, farthest 2.789e-1 voxels, 455 over 0.1 rad, 14 over 1.5; more than stampo in 10 cases
+RESULT closed h 0.5 pentola at fault: 126 cases, worst 3.2538e-1 voxels, mean 3.1990e-4, 6379 of 141732864 voxels on the wrong side; worse than stampo in 117
+RESULT normals h 0.5 pentola at fault: 1179550 crossings, farthest 2.796e-1 voxels, 303 over 0.1 rad, 7 over 1.5; more than stampo in 3 cases
+small opening off the lattice r 0.05: stampo 1.539e-7 voxels, 0 wrong; pentola 1.539e-7 voxels, 0 wrong
+small opening off the lattice r 0.1: stampo 1.708e-7 voxels, 0 wrong; pentola 1.708e-7 voxels, 0 wrong
+small opening off the lattice r 0.2: stampo 1.415e-7 voxels, 0 wrong; pentola 1.415e-7 voxels, 0 wrong
+small opening off the lattice r 0.25: stampo 1.628e-7 voxels, 0 wrong; pentola 1.628e-7 voxels, 0 wrong
+small opening off the lattice r 0.28: stampo 1.469e-7 voxels, 0 wrong; pentola 1.469e-7 voxels, 0 wrong
+small opening off the lattice r 0.3: stampo 1.874e-7 voxels, 0 wrong; pentola 1.874e-7 voxels, 0 wrong
+small opening off the lattice r 0.32: stampo 1.769e-7 voxels, 0 wrong; pentola 1.769e-7 voxels, 0 wrong
+small opening off the lattice r 0.35: stampo 1.929e-7 voxels, 0 wrong; pentola 1.929e-7 voxels, 0 wrong
+small opening off the lattice r 0.4: stampo 1.878e-7 voxels, 0 wrong; pentola 1.878e-7 voxels, 0 wrong
+small opening off the lattice r 0.6: stampo 1.887e-7 voxels, 0 wrong; pentola 1.887e-7 voxels, 0 wrong
+small opening off the lattice r 1: stampo 1.398e-7 voxels, 0 wrong; pentola 1.398e-7 voxels, 0 wrong
+small opening off the lattice r 3: stampo 1.458e-7 voxels, 0 wrong; pentola 1.469e-7 voxels, 0 wrong
+small closing off the lattice r 0.05: stampo 3.645e-2 voxels, 0 wrong; pentola 3.645e-2 voxels, 0 wrong
+small closing off the lattice r 0.1: stampo 7.288e-2 voxels, 0 wrong; pentola 7.288e-2 voxels, 0 wrong
+small closing off the lattice r 0.2: stampo 1.457e-1 voxels, 0 wrong; pentola 1.457e-1 voxels, 0 wrong
+small closing off the lattice r 0.25: stampo 1.821e-1 voxels, 0 wrong; pentola 1.821e-1 voxels, 0 wrong
+small closing off the lattice r 0.28: stampo 2.039e-1 voxels, 0 wrong; pentola 2.039e-1 voxels, 0 wrong
+small closing off the lattice r 0.3: stampo 2.184e-1 voxels, 0 wrong; pentola 2.184e-1 voxels, 0 wrong
+small closing off the lattice r 0.32: stampo 2.330e-1 voxels, 0 wrong; pentola 2.330e-1 voxels, 0 wrong
+small closing off the lattice r 0.35: stampo 2.548e-1 voxels, 0 wrong; pentola 2.548e-1 voxels, 0 wrong
+small closing off the lattice r 0.4: stampo 2.911e-1 voxels, 0 wrong; pentola 2.911e-1 voxels, 0 wrong
+small closing off the lattice r 0.6: stampo 4.358e-1 voxels, 0 wrong; pentola 4.358e-1 voxels, 0 wrong
+small closing off the lattice r 1: stampo 2.417e-1 voxels, 0 wrong; pentola 2.417e-1 voxels, 0 wrong
+small closing off the lattice r 3: stampo 1.001e-1 voxels, 0 wrong; pentola 1.001e-1 voxels, 0 wrong
+small opening a quarter off r 0.05: stampo 1.381e-7 voxels, 0 wrong; pentola 1.381e-7 voxels, 0 wrong
+small opening a quarter off r 0.1: stampo 1.390e-7 voxels, 0 wrong; pentola 1.390e-7 voxels, 0 wrong
+small opening a quarter off r 0.2: stampo 1.061e-7 voxels, 0 wrong; pentola 1.061e-7 voxels, 0 wrong
+small opening a quarter off r 0.25: stampo 1.075e-7 voxels, 0 wrong; pentola 1.075e-7 voxels, 0 wrong
+small opening a quarter off r 0.28: stampo 1.500e-7 voxels, 0 wrong; pentola 1.500e-7 voxels, 0 wrong
+small opening a quarter off r 0.3: stampo 1.623e-7 voxels, 0 wrong; pentola 1.623e-7 voxels, 0 wrong
+small opening a quarter off r 0.32: stampo 1.932e-7 voxels, 0 wrong; pentola 1.932e-7 voxels, 0 wrong
+small opening a quarter off r 0.35: stampo 1.563e-7 voxels, 0 wrong; pentola 1.563e-7 voxels, 0 wrong
+small opening a quarter off r 0.4: stampo 1.592e-7 voxels, 0 wrong; pentola 1.592e-7 voxels, 0 wrong
+small opening a quarter off r 0.6: stampo 1.557e-7 voxels, 0 wrong; pentola 1.557e-7 voxels, 0 wrong
+small opening a quarter off r 1: stampo 1.088e-7 voxels, 0 wrong; pentola 1.088e-7 voxels, 0 wrong
+small opening a quarter off r 3: stampo 1.105e-7 voxels, 0 wrong; pentola 1.105e-7 voxels, 0 wrong
+small closing a quarter off r 0.05: stampo 3.660e-2 voxels, 0 wrong; pentola 3.660e-2 voxels, 0 wrong
+small closing a quarter off r 0.1: stampo 7.321e-2 voxels, 0 wrong; pentola 7.321e-2 voxels, 0 wrong
+small closing a quarter off r 0.2: stampo 1.464e-1 voxels, 0 wrong; pentola 1.464e-1 voxels, 0 wrong
+small closing a quarter off r 0.25: stampo 1.830e-1 voxels, 0 wrong; pentola 1.830e-1 voxels, 0 wrong
+small closing a quarter off r 0.28: stampo 2.050e-1 voxels, 0 wrong; pentola 2.050e-1 voxels, 0 wrong
+small closing a quarter off r 0.3: stampo 2.196e-1 voxels, 0 wrong; pentola 2.196e-1 voxels, 0 wrong
+small closing a quarter off r 0.32: stampo 2.343e-1 voxels, 0 wrong; pentola 2.343e-1 voxels, 0 wrong
+small closing a quarter off r 0.35: stampo 2.562e-1 voxels, 0 wrong; pentola 2.562e-1 voxels, 0 wrong
+small closing a quarter off r 0.4: stampo 2.928e-1 voxels, 0 wrong; pentola 2.928e-1 voxels, 0 wrong
+small closing a quarter off r 0.6: stampo 4.392e-1 voxels, 0 wrong; pentola 4.392e-1 voxels, 0 wrong
+small closing a quarter off r 1: stampo 2.272e-1 voxels, 0 wrong; pentola 2.272e-1 voxels, 0 wrong
+small closing a quarter off r 3: stampo 9.057e-2 voxels, 0 wrong; pentola 9.057e-2 voxels, 0 wrong
+small opening turned r 0.05: stampo 1.892e-7 voxels, 0 wrong; pentola 1.892e-7 voxels, 0 wrong
+small opening turned r 0.1: stampo 1.939e-7 voxels, 0 wrong; pentola 1.939e-7 voxels, 0 wrong
+small opening turned r 0.2: stampo 1.697e-7 voxels, 0 wrong; pentola 1.697e-7 voxels, 0 wrong
+small opening turned r 0.25: stampo 2.835e-1 voxels, 0 wrong; pentola 2.835e-1 voxels, 0 wrong
+small opening turned r 0.28: stampo 1.616e-7 voxels, 0 wrong; pentola 1.616e-7 voxels, 0 wrong
+small opening turned r 0.3: stampo 3.026e-1 voxels, 0 wrong; pentola 3.026e-1 voxels, 0 wrong
+small opening turned r 0.32: stampo 1.500e-7 voxels, 0 wrong; pentola 1.500e-7 voxels, 0 wrong
+small opening turned r 0.35: stampo 1.620e-7 voxels, 0 wrong; pentola 1.620e-7 voxels, 0 wrong
+small opening turned r 0.4: stampo 1.623e-7 voxels, 0 wrong; pentola 1.623e-7 voxels, 0 wrong
+small opening turned r 0.6: stampo 1.562e-7 voxels, 0 wrong; pentola 1.562e-7 voxels, 0 wrong
+small opening turned r 1: stampo 1.688e-7 voxels, 0 wrong; pentola 1.688e-7 voxels, 0 wrong
+small opening turned r 3: stampo 1.702e-7 voxels, 0 wrong; pentola 1.702e-7 voxels, 0 wrong
+small closing turned r 0.05: stampo 2.496e-1 voxels, 0 wrong; pentola 2.496e-1 voxels, 0 wrong
+small closing turned r 0.1: stampo 7.301e-2 voxels, 0 wrong; pentola 7.301e-2 voxels, 0 wrong
+small closing turned r 0.2: stampo 2.720e-1 voxels, 1 wrong; pentola 2.720e-1 voxels, 1 wrong
+small closing turned r 0.25: stampo 3.430e-1 voxels, 3 wrong; pentola 3.430e-1 voxels, 3 wrong
+small closing turned r 0.28: stampo 3.714e-1 voxels, 3 wrong; pentola 3.714e-1 voxels, 3 wrong
+small closing turned r 0.3: stampo 3.887e-1 voxels, 5 wrong; pentola 3.887e-1 voxels, 5 wrong
+small closing turned r 0.32: stampo 4.046e-1 voxels, 5 wrong; pentola 4.046e-1 voxels, 5 wrong
+small closing turned r 0.35: stampo 4.258e-1 voxels, 8 wrong; pentola 4.258e-1 voxels, 8 wrong
+small closing turned r 0.4: stampo 2.387e-1 voxels, 5 wrong; pentola 2.387e-1 voxels, 5 wrong
+small closing turned r 0.6: stampo 3.809e-1 voxels, 6 wrong; pentola 3.809e-1 voxels, 6 wrong
+small closing turned r 1: stampo 2.671e-1 voxels, 1 wrong; pentola 2.671e-1 voxels, 1 wrong
+small closing turned r 3: stampo 1.093e-1 voxels, 1 wrong; pentola 1.093e-1 voxels, 1 wrong
+RESULT small: 72 cases, pentola worse in 0, the worst errors at most 1.1e-9 voxels apart
+## Offsets and shells of parts, and the search's other users
+RESULT part m1_radial_impeller offset 1.3 h 1 by pentola: 324 and 324 leaves, 0 and 0 tiles; at most 0.000e0 voxels apart, 0 of 331776 by over 1e-3, 0 on other sides
+RESULT part m1_radial_impeller offset 1.3 h 1 at fault: 324 and 324 leaves, 0 and 0 tiles; at most 1.000e-2 voxels apart, 181570 of 331776 by over 1e-3, 104 on other sides
+RESULT part m1_radial_impeller offset -0.4 h 1 by pentola: 292 and 292 leaves, 0 and 0 tiles; at most 0.000e0 voxels apart, 0 of 299008 by over 1e-3, 0 on other sides
+RESULT part m1_radial_impeller offset -0.4 h 1 at fault: 292 and 292 leaves, 0 and 0 tiles; at most 1.000e-2 voxels apart, 132964 of 299008 by over 1e-3, 236 on other sides
+RESULT part m1_radial_impeller shell 0.7 h 1 by pentola: 295 and 295 leaves, 0 and 0 tiles; at most 0.000e0 voxels apart, 0 of 302080 by over 1e-3, 0 on other sides
+RESULT part m1_radial_impeller shell 0.7 h 1 at fault: 295 and 295 leaves, 0 and 0 tiles; at most 1.000e-2 voxels apart, 36740 of 302080 by over 1e-3, 202 on other sides
+RESULT part m1_volute offset 1.3 h 1 by pentola: 692 and 692 leaves, 0 and 0 tiles; at most 0.000e0 voxels apart, 0 of 708608 by over 1e-3, 0 on other sides
+RESULT part m1_volute offset 1.3 h 1 at fault: 692 and 693 leaves, 0 and 0 tiles; at most 1.000e-2 voxels apart, 355526 of 709120 by over 1e-3, 558 on other sides
+RESULT part m1_volute offset -0.4 h 1 by pentola: 553 and 553 leaves, 0 and 0 tiles; at most 1.490e-8 voxels apart, 0 of 566272 by over 1e-3, 0 on other sides
+RESULT part m1_volute offset -0.4 h 1 at fault: 553 and 553 leaves, 0 and 0 tiles; at most 1.000e-2 voxels apart, 246244 of 566272 by over 1e-3, 538 on other sides
+RESULT part m1_volute shell 0.7 h 1 by pentola: 590 and 590 leaves, 0 and 0 tiles; at most 0.000e0 voxels apart, 0 of 604160 by over 1e-3, 0 on other sides
+RESULT part m1_volute shell 0.7 h 1 at fault: 590 and 590 leaves, 0 and 0 tiles; at most 1.000e-2 voxels apart, 61392 of 604160 by over 1e-3, 458 on other sides
+RESULT part m3_bracket offset 1.3 h 0.5 by pentola: 1256 and 1256 leaves, 72 and 72 tiles; at most 0.000e0 voxels apart, 0 of 1286144 by over 1e-3, 0 on other sides
+RESULT part m3_bracket offset 1.3 h 0.5 at fault: 1256 and 1256 leaves, 72 and 72 tiles; at most 1.000e-2 voxels apart, 508230 of 1286144 by over 1e-3, 368 on other sides
+RESULT part m3_bracket offset -0.4 h 0.5 by pentola: 712 and 712 leaves, 56 and 56 tiles; at most 0.000e0 voxels apart, 0 of 729088 by over 1e-3, 0 on other sides
+RESULT part m3_bracket offset -0.4 h 0.5 at fault: 712 and 712 leaves, 56 and 56 tiles; at most 1.000e-2 voxels apart, 415256 of 729088 by over 1e-3, 108 on other sides
+RESULT part m3_bracket shell 0.7 h 0.5 by pentola: 1068 and 1068 leaves, 0 and 0 tiles; at most 0.000e0 voxels apart, 0 of 1093632 by over 1e-3, 0 on other sides
+RESULT part m3_bracket shell 0.7 h 0.5 at fault: 1068 and 1068 leaves, 0 and 0 tiles; at most 1.000e-2 voxels apart, 184846 of 1093632 by over 1e-3, 464 on other sides
+RESULT part m4_housing offset 1.3 h 0.5 by pentola: 976 and 976 leaves, 0 and 0 tiles; at most 0.000e0 voxels apart, 0 of 999424 by over 1e-3, 0 on other sides
+RESULT part m4_housing offset 1.3 h 0.5 at fault: 976 and 976 leaves, 0 and 0 tiles; at most 1.936e-1 voxels apart, 462464 of 999424 by over 1e-3, 96 on other sides
+RESULT part m4_housing offset -0.4 h 0.5 by pentola: 544 and 544 leaves, 0 and 0 tiles; at most 0.000e0 voxels apart, 0 of 557056 by over 1e-3, 0 on other sides
+RESULT part m4_housing offset -0.4 h 0.5 at fault: 544 and 544 leaves, 0 and 0 tiles; at most 3.319e-1 voxels apart, 320996 of 557056 by over 1e-3, 16 on other sides
+RESULT part m4_housing shell 0.7 h 0.5 by pentola: 720 and 720 leaves, 0 and 0 tiles; at most 0.000e0 voxels apart, 0 of 737280 by over 1e-3, 0 on other sides
+RESULT part m4_housing shell 0.7 h 0.5 at fault: 720 and 720 leaves, 0 and 0 tiles; at most 3.119e-1 voxels apart, 197056 of 737280 by over 1e-3, 728 on other sides
+RESULT a blend of a redistanced union h 0.5 by pentola: 84 and 84 leaves, 0 and 0 tiles; at most 0.000e0 voxels apart, 0 of 86016 by over 1e-3, 0 on other sides
+RESULT a blend of a redistanced union h 0.5 at fault: 84 and 84 leaves, 0 and 0 tiles; at most 1.000e-2 voxels apart, 25454 of 86016 by over 1e-3, 82 on other sides
+RESULT a gyroid cut by a torus h 0.5 by pentola: 216 and 216 leaves, 0 and 0 tiles; at most 0.000e0 voxels apart, 0 of 221184 by over 1e-3, 0 on other sides
+RESULT a gyroid cut by a torus h 0.5 at fault: 216 and 216 leaves, 0 and 0 tiles; at most 2.651e-3 voxels apart, 28688 of 221184 by over 1e-3, 0 on other sides
+RESULT the union redistanced h 0.5 by pentola: 72 and 72 leaves, 0 and 0 tiles; at most 0.000e0 voxels apart, 0 of 73728 by over 1e-3, 0 on other sides
+RESULT the union redistanced h 0.5 at fault: 72 and 72 leaves, 0 and 0 tiles; at most 1.000e-2 voxels apart, 26698 of 73728 by over 1e-3, 80 on other sides
+RESULT the union's thickness h 0.5 by pentola: 72 and 72 leaves, 0 and 0 tiles; at most 0.000e0 voxels apart, 0 of 73728 by over 1e-3, 0 on other sides
+RESULT the union's thickness h 0.5 at fault: 72 and 72 leaves, 0 and 0 tiles; at most 7.043e0 voxels apart, 12056 of 73728 by over 1e-3, 0 on other sides
+RESULT thin walls of the gyroid, stampo: 620 voxels
+RESULT thin walls of the gyroid, pentola: 620 voxels
+## The search against every triangle in turn, and a point at its cap
+RESULT brute m4_housing h 0.5, stampo's search: too far at 0 and too near at 0 of 16028 points, at most 3.553e-15 voxels
+RESULT brute m4_housing h 0.5, pentola's search: too far at 0 and too near at 0 of 16028 points, at most 3.109e-15 voxels
+RESULT brute m1_radial_impeller h 1, stampo's search: too far at 0 and too near at 0 of 25235 points, at most 7.105e-15 voxels
+RESULT brute m1_radial_impeller h 1, pentola's search: too far at 0 and too near at 0 of 25235 points, at most 7.105e-15 voxels
+RESULT brute m3_bracket h 0.5, stampo's search: too far at 0 and too near at 0 of 14287 points, at most 1.266e-14 voxels
+RESULT brute m3_bracket h 0.5, pentola's search: too far at 0 and too near at 0 of 14287 points, at most 7.550e-15 voxels
+RESULT ties m4_housing h 0.5, the grids: 720 and 720 leaves, 0 and 0 tiles; at most 0.000e0 voxels apart, 0 of 737280 by over 1e-3, 0 on other sides
+RESULT ties m4_housing h 0.5: 0 of 40160 normals over 1e-3 rad apart, at most 0.000 rad
+pentola's search as it is, a point at its cap found:
+RESULT ties m4_housing h 0.5, the grids: 720 and 720 leaves, 0 and 0 tiles; at most 3.202e-5 voxels apart, 0 of 737280 by over 1e-3, 0 on other sides
+   [-5, -11, 12] axis 0: fractions 0.2042 0.2042, normals [-0.400, -0.917, -0.000] and [-0.405, -0.825, -0.395]
+   [-7, -10, 12] axis 0: fractions 0.3668 0.3668, normals [-0.553, -0.833, -0.000] and [-0.555, -0.832, 0.000]
+   [-8, -9, 12] axis 0: fractions 0.0627 0.0627, normals [-0.661, -0.750, -0.000] and [-0.577, -0.577, -0.577]
+   [-4, -12, 12] axis 1: fractions 0.6863 0.6863, normals [-0.333, -0.943, -0.000] and [-0.577, -0.577, -0.577]
+   [-3, -12, 12] axis 1: fractions 0.3810 0.3810, normals [-0.250, -0.968, -0.000] and [-0.401, -0.916, -0.001]
+   [-2, -12, 12] axis 1: fractions 0.1678 0.1678, normals [-0.167, -0.986, -0.000] and [-0.273, -0.922, -0.273]
+   [-1, -12, 12] axis 1: fractions 0.0417 0.0417, normals [-0.083, -0.997, -0.000] and [-0.707, -0.707, 0.003]
+   [-6, -11, 12] axis 1: fractions 0.6077 0.6077, normals [-0.500, -0.866, -0.000] and [-0.456, -0.789, -0.411]
+   [-5, -11, 12] axis 1: fractions 0.0913 0.0913, normals [-0.417, -0.909, -0.000] and [-0.577, -0.577, -0.577]
+   [-7, -10, 12] axis 1: fractions 0.2532 0.2532, normals [-0.583, -0.812, -0.000] and [-0.584, -0.811, -0.020]
+   [-8, -9, 12] axis 1: fractions 0.0557 0.0557, normals [-0.667, -0.745, -0.000] and [-0.707, -0.707, -0.002]
+   [-9, -8, 12] axis 0: fractions 0.0557 0.0557, normals [-0.745, -0.667, -0.000] and [-0.707, -0.707, -0.002]
+RESULT ties m4_housing h 0.5: 88 of 40160 normals over 1e-3 rad apart, at most 0.898 rad
+## The ways of pentola's API
+RESULT ways: offset_from gives offset's bits: true
+RESULT ways: Solid::offset gives offset's bits: true
+RESULT ways: shell_from gives shell's bits: true
+RESULT ways: Solid::shell gives shell's bits: true
+RESULT ways: an offset by 1.3 gives one by 0.7's bits: false
+RESULT ways: the torus offset by 1.3 errs by 5.868e-2 voxels from Hermite data and 1.131e-1 from surface nets
+RESULT ways: within gives nearest's point at 31744 of 31744 voxels
+## A normal refused, and pentola's Solid's in its place
+refused: along the edge -1.429e-8 of a gradient 1.000 long, inside true
+refused: along the edge -7.156e-9 of a gradient 1.000 long, inside true
+refused: along the edge -7.159e-9 of a gradient 1.000 long, inside true
+normal, radius 5 by 1 at 0.2: node #1: no normal at the crossing on axis 1 from [-30, 0, 49]
+normal, radius 2 by 1 at 0.2, as it is: node #1: no normal at the crossing on axis 0 from [0, -15, 21]
+normal, radius 2 by 1 at 0.5, as it is: node #1: no normal at the crossing on axis 0 from [0, -6, 0]
+normal, radius 2 by 0.5 at 0.5, as it is: node #1: no normal at the crossing on axis 0 from [0, -5, 0]
+normal, radius 4 by 1 at 0.2, as it is: node #1: no normal at the crossing on axis 1 from [-25, 0, 49]
+normal, radius 4 by 1 at 1, as it is: node #1: no normal at the crossing on axis 0 from [0, -5, 0]
+normal, radius 5 by 1 at 0.2, as it is: node #1: no normal at the crossing on axis 1 from [-30, 0, 49]
+RESULT normal as it is: 6 of 120 cylinders refused; of 700276 crossings 1008 over 0.1 rad, 0 over 1.5
+RESULT normal snapped at an f32's rounding: 0 of 120 cylinders refused; of 747114 crossings 1008 over 0.1 rad, 0 over 1.5
+flipped at [3.600, -4.800, 0.100] along axis 2: normal [-0.600, 0.800, 0.000]
+flipped at [4.800, -3.600, 0.100] along axis 2: normal [-0.800, 0.600, 0.000]
+flipped at [-6.000, 0.043, 0.000] along axis 1: normal [1.000, 0.000, -0.000]
+flipped at [-4.800, 3.600, 9.900] along axis 2: normal [0.800, -0.600, 0.000]
+RESULT flipped: 4 of 20490 crossings of pentola's Solid point into it
+## Dual Contouring and the area
+RESULT contour m1_radial_impeller h 1: area 15656.142270 and 15656.142270, 0.0e0 of it apart; 17224 of 17224 facets have their triangles' area; repaired 34448 and 34448 triangles, 0 quads split otherwise, 0 of other corners, vertices at most 3.55e-15 voxels apart
+RESULT contour m1_volute h 1: area 29048.786969 and 29048.786969, 0.0e0 of it apart; 41018 of 41018 facets have their triangles' area; repaired 82036 and 82036 triangles, 0 quads split otherwise, 0 of other corners, vertices at most 0.00e0 voxels apart
+RESULT contour m3_bracket h 0.5: area 9504.126623 and 9504.126623, 3.8e-16 of it apart; 42014 of 42014 facets have their triangles' area; repaired 84028 and 84028 triangles, 12 quads split otherwise, 0 of other corners, vertices at most 1.00e-14 voxels apart
+RESULT contour m4_housing h 0.5: area 9725.986729 and 9725.986729, 0.0e0 of it apart; 40160 of 40160 facets have their triangles' area; repaired 80320 and 80320 triangles, 6 quads split otherwise, 0 of other corners, vertices at most 9.57e-15 voxels apart
+each facet set against the next one's triangles, which must differ:
+RESULT contour m1_radial_impeller h 1: area 15656.142270 and 15656.142270, 0.0e0 of it apart; 7680 of 17224 facets have their triangles' area; repaired 34448 and 34448 triangles, 0 quads split otherwise, 0 of other corners, vertices at most 3.55e-15 voxels apart
+## The boundary's largest row hollowed, by the switch, then pentola's by stages
+RESULT ok 60004 leaves
+       12.67 real        79.39 user         7.36 sys
+          3487727616  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              299573  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+              451694  involuntary context switches
+       1289648860113  instructions retired
+        306414018712  cycles elapsed
+          2318863240  peak memory footprint
+timed: load at the start 1.67 3.87 5.42, at the end 2.23 3.92 5.42, of env Q39B=0 xtask boundary s3 10000
+RESULT ok 60004 leaves
+       12.37 real        77.75 user         7.33 sys
+          3570778112  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              302486  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+              582581  involuntary context switches
+       1288451257553  instructions retired
+        300831398749  cycles elapsed
+          2219608944  peak memory footprint
+timed: load at the start 2.23 3.92 5.42, at the end 3.74 4.17 5.48, of env Q39B=2 xtask boundary s3 10000
+RESULT ok 60004 leaves
+       15.46 real        58.09 user         7.49 sys
+          4545576960  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              364409  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+              447554  involuntary context switches
+        841965515961  instructions retired
+        238491394978  cycles elapsed
+          2671775464  peak memory footprint
+timed: load at the start 2.49 3.74 5.23, at the end 2.97 3.80 5.23, of env Q39B=7 xtask boundary s3 10000
+row 10000 to its operand: 60004, 5.9028 s
+        5.92 real        36.69 user         7.30 sys
+          2305654784  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              173934  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+              446222  involuntary context switches
+        494342133610  instructions retired
+        155007849144  cycles elapsed
+          1732429936  peak memory footprint
+timed: load at the start 2.21 3.53 5.08, at the end 2.92 3.65 5.11, of q39b-pentola31 row 10000 operand
+row 10000 to its mesh: 7680000, 8.0324 s
+        8.06 real        38.78 user         7.41 sys
+          3234054144  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              277440  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+              446435  involuntary context switches
+        536329476558  instructions retired
+        164811628614  cycles elapsed
+          2210777872  peak memory footprint
+timed: load at the start 2.32 3.43 4.98, at the end 2.85 3.52 4.99, of q39b-pentola31 row 10000 mesh
+row 10000 to its search: 7680000, 13.9324 s
+       13.96 real        44.52 user         7.42 sys
+          4004085760  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              331161  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+              443342  involuntary context switches
+        637665179287  instructions retired
+        190775063306  cycles elapsed
+          2205436688  peak memory footprint
+timed: load at the start 2.32 3.32 4.87, at the end 2.20 3.26 4.83, of q39b-pentola31 row 10000 search
+row 10000 to its shell: 60004, 15.4223 s
+       15.45 real        57.36 user         7.38 sys
+          4342841344  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              351901  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+              447163  involuntary context switches
+        841430592301  instructions retired
+        234787954610  cycles elapsed
+          2512490096  peak memory footprint
+timed: load at the start 2.20 3.26 4.83, at the end 2.61 3.31 4.82, of q39b-pentola31 row 10000 shell
+## Whole routes through the graph
+route out 60 stampo: 712 leaves, 0.1697 s
+        0.17 real         1.28 user         0.01 sys
+            27983872  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1996  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 827  involuntary context switches
+         22687078549  instructions retired
+          4317646425  cycles elapsed
+            26034632  peak memory footprint
+timed: load at the start 2.45 3.09 4.58, at the end 2.45 3.09 4.58, of q39b-pentola31 route out 60 stampo
+route out 60 contour: 712 leaves, 0.1497 s
+        0.15 real         1.20 user         0.00 sys
+            27049984  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1926  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 610  involuntary context switches
+         22682712070  instructions retired
+          4249839949  cycles elapsed
+            25067976  peak memory footprint
+timed: load at the start 2.45 3.09 4.58, at the end 2.45 3.09 4.58, of q39b-pentola31 route out 60 contour
+route out 60 pentola: 712 leaves, 0.0764 s
+        0.07 real         0.31 user         0.00 sys
+            33079296  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2290  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 259  involuntary context switches
+          4560598013  instructions retired
+          1163041271  cycles elapsed
+            31048136  peak memory footprint
+timed: load at the start 2.45 3.09 4.58, at the end 2.45 3.09 4.58, of q39b-pentola31 route out 60 pentola
+route shell 60 stampo: 680 leaves, 0.1125 s
+        0.11 real         0.87 user         0.00 sys
+            23445504  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1697  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 377  involuntary context switches
+         16590717989  instructions retired
+          3106890344  cycles elapsed
+            21479856  peak memory footprint
+timed: load at the start 2.45 3.09 4.58, at the end 2.45 3.09 4.58, of q39b-pentola31 route shell 60 stampo
+route shell 60 contour: 680 leaves, 0.1141 s
+        0.11 real         0.86 user         0.00 sys
+            23199744  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1690  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 521  involuntary context switches
+         16592993270  instructions retired
+          3090573037  cycles elapsed
+            21201328  peak memory footprint
+timed: load at the start 2.45 3.09 4.58, at the end 2.45 3.09 4.58, of q39b-pentola31 route shell 60 contour
+route shell 60 pentola: 680 leaves, 0.0712 s
+        0.07 real         0.27 user         0.00 sys
+            29622272  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2085  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 283  involuntary context switches
+          3961021489  instructions retired
+          1027100351  cycles elapsed
+            27591112  peak memory footprint
+timed: load at the start 2.45 3.09 4.58, at the end 2.45 3.09 4.58, of q39b-pentola31 route shell 60 pentola
+route opening 60 stampo: 680 leaves, 0.3241 s
+        0.32 real         2.81 user         0.01 sys
+            28295168  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2010  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 902  involuntary context switches
+         55783368082  instructions retired
+          9898833522  cycles elapsed
+            26345928  peak memory footprint
+timed: load at the start 2.45 3.09 4.58, at the end 2.45 3.09 4.58, of q39b-pentola31 route opening 60 stampo
+route opening 60 contour: 680 leaves, 0.3253 s
+        0.32 real         2.81 user         0.01 sys
+            27639808  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1965  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1097  involuntary context switches
+         55782315260  instructions retired
+          9907684140  cycles elapsed
+            25657800  peak memory footprint
+timed: load at the start 2.45 3.09 4.58, at the end 2.45 3.09 4.58, of q39b-pentola31 route opening 60 contour
+route opening 60 pentola: 680 leaves, 0.1586 s
+        0.16 real         0.70 user         0.01 sys
+            36077568  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2495  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 840  involuntary context switches
+          9179023495  instructions retired
+          2360569771  cycles elapsed
+            34046408  peak memory footprint
+timed: load at the start 2.06 2.94 4.47, at the end 2.06 2.94 4.47, of q39b-pentola31 route opening 60 pentola
+route closing 60 stampo: 680 leaves, 0.4307 s
+        0.43 real         3.75 user         0.01 sys
+            35553280  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2470  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1266  involuntary context switches
+         73848834566  instructions retired
+         13186016038  cycles elapsed
+            33604040  peak memory footprint
+timed: load at the start 2.06 2.94 4.47, at the end 2.45 3.00 4.49, of q39b-pentola31 route closing 60 stampo
+route closing 60 contour: 680 leaves, 0.4307 s
+        0.43 real         3.75 user         0.01 sys
+            34177024  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2378  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1020  involuntary context switches
+         73837295337  instructions retired
+         13183297573  cycles elapsed
+            32195016  peak memory footprint
+timed: load at the start 2.45 3.00 4.49, at the end 2.45 3.00 4.49, of q39b-pentola31 route closing 60 contour
+route closing 60 pentola: 680 leaves, 0.1843 s
+        0.18 real         0.89 user         0.01 sys
+            43991040  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2967  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 679  involuntary context switches
+         12175519546  instructions retired
+          3256319539  cycles elapsed
+            41959880  peak memory footprint
+timed: load at the start 2.45 3.00 4.49, at the end 2.45 3.00 4.49, of q39b-pentola31 route closing 60 pentola
+route out 200 stampo: 8120 leaves, 1.8773 s
+        1.88 real        15.79 user         0.03 sys
+           234733568  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               16932  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                4694  involuntary context switches
+        305801340064  instructions retired
+         55467975944  cycles elapsed
+           177521264  peak memory footprint
+timed: load at the start 2.45 3.00 4.49, at the end 2.45 3.00 4.49, of q39b-pentola31 route out 200 stampo
+route out 200 contour: 8120 leaves, 1.8849 s
+        1.88 real        15.84 user         0.03 sys
+           235405312  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               16248  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                4702  involuntary context switches
+        305766955042  instructions retired
+         55677626162  cycles elapsed
+           180044400  peak memory footprint
+timed: load at the start 2.45 3.00 4.49, at the end 2.45 3.00 4.49, of q39b-pentola31 route out 200 contour
+route out 200 pentola: 8120 leaves, 0.8865 s
+        0.89 real         3.80 user         0.02 sys
+           302022656  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               20320  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1010  involuntary context switches
+         51958130748  instructions retired
+         13893022433  cycles elapsed
+           246645408  peak memory footprint
+timed: load at the start 2.45 3.00 4.49, at the end 3.14 3.14 4.53, of q39b-pentola31 route out 200 pentola
+route quarter 200 stampo: 1744 leaves, 17.2571 s
+       17.26 real       165.34 user         0.16 sys
+           220266496  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               16054  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               34210  involuntary context switches
+       3268569776577  instructions retired
+        576649416561  cycles elapsed
+           162923120  peak memory footprint
+timed: load at the start 2.37 2.88 4.29, at the end 4.47 3.31 4.41, of q39b-pentola31 route quarter 200 stampo
+route quarter 200 contour: 1744 leaves, 17.2367 s
+       17.24 real       165.40 user         0.15 sys
+           220725248  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               15258  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               30782  involuntary context switches
+       3268495427125  instructions retired
+        576699068225  cycles elapsed
+           164938328  peak memory footprint
+timed: load at the start 2.28 2.89 4.18, at the end 4.57 3.37 4.33, of q39b-pentola31 route quarter 200 contour
+route quarter 200 pentola: 1744 leaves, 1.1158 s
+        1.12 real         6.06 user         0.03 sys
+           285556736  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               19524  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1385  involuntary context switches
+         91232342653  instructions retired
+         21600706397  cycles elapsed
+           230163080  peak memory footprint
+timed: load at the start 2.00 2.82 4.02, at the end 2.00 2.82 4.02, of q39b-pentola31 route quarter 200 pentola
+route shell 200 stampo: 6928 leaves, 1.0014 s
+        1.00 real         7.49 user         0.02 sys
+           203898880  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               15061  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1617  involuntary context switches
+        135866063203  instructions retired
+         26438438549  cycles elapsed
+           154993216  peak memory footprint
+timed: load at the start 2.00 2.82 4.02, at the end 2.00 2.82 4.02, of q39b-pentola31 route shell 200 stampo
+route shell 200 contour: 6928 leaves, 1.0015 s
+        1.00 real         7.44 user         0.02 sys
+           202801152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               14214  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1614  involuntary context switches
+        135823428772  instructions retired
+         26292690140  cycles elapsed
+           148013632  peak memory footprint
+timed: load at the start 2.00 2.82 4.02, at the end 1.92 2.79 4.00, of q39b-pentola31 route shell 200 contour
+route shell 200 pentola: 6928 leaves, 0.8140 s
+        0.81 real         3.17 user         0.02 sys
+           289521664  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               19778  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 715  involuntary context switches
+         44723657284  instructions retired
+         11682691881  cycles elapsed
+           234128008  peak memory footprint
+timed: load at the start 1.92 2.79 4.00, at the end 1.92 2.79 4.00, of q39b-pentola31 route shell 200 pentola
+## Dual Contouring alone
+mesh area stampo: 15656.142 each, 9.730 ms a run
+        9.04 real        84.49 user         0.09 sys
+            19038208  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1351  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               16900  involuntary context switches
+        631639096365  instructions retired
+        295533696688  cycles elapsed
+            16941488  peak memory footprint
+timed: load at the start 1.92 2.79 4.00, at the end 3.63 3.13 4.10, of q39b-pentola31 mesh area stampo m1_radial_impeller.json 1 10
+mesh area pentola: 15656.142 each, 9.524 ms a run
+        8.98 real        83.59 user         0.10 sys
+            18055168  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1292  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               17691  involuntary context switches
+        631500110848  instructions retired
+        292576267105  cycles elapsed
+            15958448  peak memory footprint
+timed: load at the start 2.36 2.83 3.92, at the end 3.05 2.97 3.96, of q39b-pentola31 mesh area pentola m1_radial_impeller.json 1 10
+mesh repaired stampo: 34448.000 each, 34.857 ms a run
+        9.37 real        83.92 user         0.09 sys
+            25329664  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1732  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               16640  involuntary context switches
+        635881575322  instructions retired
+        293960070874  cycles elapsed
+            23232944  peak memory footprint
+timed: load at the start 2.30 2.79 3.87, at the end 3.79 3.09 3.96, of q39b-pentola31 mesh repaired stampo m1_radial_impeller.json 1 10
+mesh repaired pentola: 34448.000 each, 33.740 ms a run
+        9.30 real        84.37 user         0.08 sys
+            24576000  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1685  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               16183  involuntary context switches
+        635786180597  instructions retired
+        295259683705  cycles elapsed
+            22479280  peak memory footprint
+timed: load at the start 2.38 2.81 3.76, at the end 3.71 3.08 3.84, of q39b-pentola31 mesh repaired pentola m1_radial_impeller.json 1 10
+mesh area stampo: 9725.987 each, 21.679 ms a run
+        2.35 real        20.04 user         0.03 sys
+            45137920  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                3038  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                4828  involuntary context switches
+        393949205117  instructions retired
+         70090857713  cycles elapsed
+            43074016  peak memory footprint
+timed: load at the start 2.35 2.80 3.69, at the end 2.35 2.80 3.69, of q39b-pentola31 mesh area stampo m4_housing.json 0.5 10
+mesh area pentola: 9725.987 each, 21.836 ms a run
+        2.32 real        19.94 user         0.03 sys
+            41320448  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2796  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                4921  involuntary context switches
+        393919695835  instructions retired
+         69967688628  cycles elapsed
+            39256544  peak memory footprint
+timed: load at the start 2.35 2.80 3.69, at the end 3.05 2.94 3.73, of q39b-pentola31 mesh area pentola m4_housing.json 0.5 10
+mesh repaired stampo: 80320.000 each, 49.629 ms a run
+        2.76 real        20.18 user         0.04 sys
+           132513792  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                8360  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                5094  involuntary context switches
+        400163675950  instructions retired
+         71067715775  cycles elapsed
+           130515520  peak memory footprint
+timed: load at the start 2.37 2.78 3.64, at the end 2.37 2.78 3.64, of q39b-pentola31 mesh repaired stampo m4_housing.json 0.5 10
+mesh repaired pentola: 80320.000 each, 49.659 ms a run
+        2.59 real        20.21 user         0.03 sys
+           129990656  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                8191  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                4625  involuntary context switches
+        399945621072  instructions retired
+         71120192577  cycles elapsed
+           127992408  peak memory footprint
+timed: load at the start 2.37 2.78 3.64, at the end 2.82 2.87 3.67, of q39b-pentola31 mesh repaired pentola m4_housing.json 0.5 10
+## run.sh done

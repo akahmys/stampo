@@ -1,0 +1,330 @@
+diff -ruN -x target -x spikes -x .git -x out stampo/Cargo.lock new/Cargo.lock
+--- stampo/Cargo.lock	2026-12-26 08:21:09
++++ new/Cargo.lock	2026-12-26 09:07:43
+@@ -167,6 +167,9 @@
+ checksum = "e46486f6c4ab5ce0420ac7d6b633daccdecd46ff5f12a8fbd77c6a91684d62f3"
+ dependencies = [
+  "brodo",
++ "miniz_oxide 0.9.1",
++ "quick-xml",
++ "rawzip",
+  "rayon",
+  "thiserror",
+ ]
+@@ -455,6 +458,15 @@
+ ]
+ 
+ [[package]]
++name = "quick-xml"
++version = "0.42.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "41b1177fdf999d2321d3fb46ff47159d9c1fb9ad66a4879f8c50a0b504615e9b"
++dependencies = [
++ "memchr",
++]
++
++[[package]]
+ name = "quote"
+ version = "1.0.47"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -470,6 +482,12 @@
+ checksum = "60a357793950651c4ed0f3f52338f53b2f809f32d83a07f72909fa13e4c6c1e3"
+ 
+ [[package]]
++name = "rawzip"
++version = "0.5.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "ebe3170012078772481d436f07d89252ed3334a1173de1ea99247459a2931313"
++
++[[package]]
+ name = "rayon"
+ version = "1.12.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -582,6 +600,7 @@
+ version = "0.11.0"
+ dependencies = [
+  "brodo",
++ "colino",
+  "pentola",
+  "png",
+  "rayon",
+diff -ruN -x target -x spikes -x .git -x out stampo/Cargo.toml new/Cargo.toml
+--- stampo/Cargo.toml	2026-12-26 08:21:09
++++ new/Cargo.toml	2026-12-26 09:07:43
+@@ -25,6 +25,7 @@
+ brodo = { version = "3.1", default-features = false }
+ # Its analysis and level-set operations (ADR-0060), beside it at one version.
+ pentola = "3.1"
++colino = "3.1"
+ thiserror = "2.0.21"
+ serde = { version = "1.0.229", features = ["derive"] }
+ # Ranges, as every dependency a user's build shares: Cargo.lock holds the versions the hashes
+diff -ruN -x target -x spikes -x .git -x out stampo/crates/stampo/Cargo.toml new/crates/stampo/Cargo.toml
+--- stampo/crates/stampo/Cargo.toml	2026-12-26 08:21:09
++++ new/crates/stampo/Cargo.toml	2026-12-26 09:07:43
+@@ -11,6 +11,7 @@
+ stampo-param.workspace = true
+ brodo.workspace = true
+ pentola.workspace = true
++colino.workspace = true
+ thiserror.workspace = true
+ 
+ [dev-dependencies]
+diff -ruN -x target -x spikes -x .git -x out stampo/crates/stampo/src/grid/nearest.rs new/crates/stampo/src/grid/nearest.rs
+--- stampo/crates/stampo/src/grid/nearest.rs	2026-12-26 08:21:09
++++ new/crates/stampo/src/grid/nearest.rs	2026-12-26 09:16:43
+@@ -12,11 +12,16 @@
+     mesh: Mesh,
+     cell: f64,
+     bins: BTreeMap<[i64; 3], Vec<u32>>,
++    pub(crate) theirs: Option<pentola::nearest::Nearest>,
+ }
+ 
+ impl Nearest {
+     pub(crate) fn new(mesh: Mesh, cell: f64) -> Self {
+         let mut bins: BTreeMap<[i64; 3], Vec<u32>> = BTreeMap::new();
++        if crate::q39b::on(crate::q39b::NEAR) {
++            let theirs = Some(crate::q39b::search(mesh));
++            return Self { mesh: Mesh::default(), cell, bins, theirs };
++        }
+         for (t, tri) in (0_u32..).zip(&mesh.triangles) {
+             let p = tri.map(|i| mesh.vertices[i as usize]);
+             let lo: [i64; 3] = [0, 1, 2].map(|a| bin(p[0][a].min(p[1][a]).min(p[2][a]), cell));
+@@ -29,7 +34,7 @@
+                 }
+             }
+         }
+-        Self { mesh, cell, bins }
++        Self { mesh, cell, bins, theirs: None }
+     }
+ 
+     /// The distance from `p` to the nearest triangle, or `cap` if none lies nearer.
+@@ -44,6 +49,14 @@
+     /// a cube or a triangle whose box lies no nearer than the best, and ends when the outside
+     /// of the cubes searched lies no nearer, so the side sets only how fast (ADR-0032).
+     pub(crate) fn nearest(&self, p: [f64; 3], cap: f64) -> (f64, Option<[f64; 3]>) {
++        if let Some(near) = &self.theirs {
++            let longer = if crate::q39b::on(crate::q39b::FAULT) { 1.001 } else { 1.0 };
++            let at_cap = crate::q39b::on(crate::q39b::AT_CAP);
++            return match near.within(p, cap).filter(|f| at_cap || f.distance < cap) {
++                Some(f) => (f.distance * longer, Some(f.point)),
++                None => (cap, None),
++            };
++        }
+         let mut foot = None;
+         let home = p.map(|x| bin(x, self.cell));
+         let mut best = cap * cap;
+diff -ruN -x target -x spikes -x .git -x out stampo/crates/stampo/src/grid/offset.rs new/crates/stampo/src/grid/offset.rs
+--- stampo/crates/stampo/src/grid/offset.rs	2026-12-26 08:21:09
++++ new/crates/stampo/src/grid/offset.rs	2026-12-26 09:17:28
+@@ -101,6 +101,17 @@
+     let h = lattice.voxel_size();
+     let band = lattice.band_width();
+     let reach = distance.abs() + band;
++    if crate::q39b::on(crate::q39b::OFFSET) {
++        let nearest = Nearest::new(qef::dc_mesh(hermite, h)?, LEAF_EDGE as f64 * h);
++        let near = nearest.theirs.as_ref().ok_or(OpError::NotFinite)?;
++        let sdf = pentola::sdf::Sdf::from_parts(solid.clone(), crate::q39b::meta(h))?;
++        let most = crate::q39b::most(lattice.max_regions());
++        let out =
++            pentola::offset::offset_from(sdf, near, distance + crate::q39b::off_by(h), &most)?
++                .into_parts()
++                .0;
++        return Ok((out, Shifted { nearest, reach, distance, for_blend }));
++    }
+     let edits = if distance == 0.0 {
+         Vec::new()
+     } else {
+diff -ruN -x target -x spikes -x .git -x out stampo/crates/stampo/src/grid/qef.rs new/crates/stampo/src/grid/qef.rs
+--- stampo/crates/stampo/src/grid/qef.rs	2026-12-26 08:21:09
++++ new/crates/stampo/src/grid/qef.rs	2026-12-26 09:17:28
+@@ -61,6 +61,13 @@
+     let reach = band + h;
+     let mesh = dc_mesh(hermite, h)?;
+     let nearest = Nearest::new(mesh, LEAF_EDGE as f64 * h);
++    if let Some(near) = nearest.theirs.as_ref().filter(|_| crate::q39b::on(crate::q39b::OFFSET)) {
++        let sdf = pentola::sdf::Sdf::from_parts(original.clone(), crate::q39b::meta(h))?;
++        let most = crate::q39b::most(lattice.max_regions());
++        return Ok(pentola::offset::offset_from(sdf, near, crate::q39b::off_by(h), &most)?
++            .into_parts()
++            .0);
++    }
+     let mut grid = original.clone();
+     grid.par_update_leaves(|t, n, out| -> Result<(), OpError> {
+         let mut at = ValueAccessor::new(original.topology(), original.field())?;
+@@ -95,6 +102,9 @@
+ /// Builds a sharp-feature-preserving Dual Contouring triangle mesh from `hermite` at voxel
+ /// spacing `h` (ADR-0045), each quad split on its diagonal from its first corner.
+ pub(crate) fn dc_mesh(hermite: &Hermite, h: f64) -> Result<Mesh, OpError> {
++    if crate::q39b::on(crate::q39b::DC) {
++        return crate::q39b::dc_mesh(hermite, h);
++    }
+     let Cells { vertices, quads, .. } = cells(hermite, h)?;
+     Ok(Mesh { vertices, triangles: split(&quads) })
+ }
+diff -ruN -x target -x spikes -x .git -x out stampo/crates/stampo/src/grid/shell.rs new/crates/stampo/src/grid/shell.rs
+--- stampo/crates/stampo/src/grid/shell.rs	2026-12-26 08:21:09
++++ new/crates/stampo/src/grid/shell.rs	2026-12-26 09:17:28
+@@ -41,6 +41,18 @@
+     let transform = lattice.voxel_to_world();
+     let band = lattice.band_width();
+     let reach = thickness + band;
++    if crate::q39b::on(crate::q39b::OFFSET) {
++        let h = lattice.voxel_size();
++        let nearest = Nearest::new(qef::dc_mesh(hermite, h)?, LEAF_EDGE as f64 * h);
++        let near = nearest.theirs.as_ref().ok_or(OpError::NotFinite)?;
++        let sdf = pentola::sdf::Sdf::from_parts(solid.clone(), crate::q39b::meta(h))?;
++        let most = crate::q39b::most(lattice.max_regions());
++        let out =
++            pentola::offset::shell_from(sdf, near, thickness + crate::q39b::off_by(h), &most)?
++                .into_parts()
++                .0;
++        return Ok((out, Hollow { nearest, reach, thickness }));
++    }
+     let edits = cavity(solid.topology(), reach, lattice)?;
+     let nearest = Nearest::new(
+         qef::dc_mesh(hermite, lattice.voxel_size())?,
+diff -ruN -x target -x spikes -x .git -x out stampo/crates/stampo/src/hermite.rs new/crates/stampo/src/hermite.rs
+--- stampo/crates/stampo/src/hermite.rs	2026-12-26 08:21:09
++++ new/crates/stampo/src/hermite.rs	2026-12-26 09:17:28
+@@ -527,8 +527,9 @@
+ 
+ /// Zeroes `g[axis]` when its magnitude is within `AXIS_SNAP * scale`.
+ fn snap_axis(g: &mut [f64; 3], axis: usize, scale: f64) {
++    let snap = if crate::q39b::on(crate::q39b::SNAP) { f64::from(f32::EPSILON) } else { AXIS_SNAP };
+     if let Some(c) = g.get_mut(axis)
+-        && c.abs() <= AXIS_SNAP * scale
++        && c.abs() <= snap * scale
+     {
+         *c = 0.0;
+     }
+@@ -575,6 +576,11 @@
+     (length.is_finite() && length > 0.0).then_some(())?;
+     let along = g.get(axis).copied()?;
+     if (inside && along < 0.0) || (!inside && along > 0.0) {
++        if crate::q39b::on(crate::q39b::TELL) {
++            println!(
++                "refused: along the edge {along:.3e} of a gradient {length:.3} long, inside {inside}"
++            );
++        }
+         return None;
+     }
+     Some(g.map(|c| <f32 as Scalar>::from_f64(c / length)))
+diff -ruN -x target -x spikes -x .git -x out stampo/crates/stampo/src/lib.rs new/crates/stampo/src/lib.rs
+--- stampo/crates/stampo/src/lib.rs	2026-12-26 08:21:09
++++ new/crates/stampo/src/lib.rs	2026-12-26 09:07:43
+@@ -40,6 +40,8 @@
+ pub mod named;
+ pub mod path;
+ mod point;
++#[doc(hidden)]
++pub mod q39b;
+ mod qef;
+ mod raster;
+ mod reach;
+diff -ruN -x target -x spikes -x .git -x out stampo/crates/stampo/src/q39b.rs new/crates/stampo/src/q39b.rs
+--- stampo/crates/stampo/src/q39b.rs	1970-01-01 09:00:00
++++ new/crates/stampo/src/q39b.rs	2026-12-26 09:16:43
+@@ -0,0 +1,102 @@
++//! Q39b's switch between `grid/`'s operations and pentola 3.1.0's (`spikes/q39b-pentola31`),
++//! by [`set`] or the variable Q39B. Never part of the product.
++#![allow(missing_docs, clippy::allow_attributes, clippy::allow_attributes_without_reason)]
++#![allow(clippy::missing_errors_doc, clippy::missing_panics_doc)]
++
++// The program names brodo's crates through these.
++pub use {brodo, colino, pentola};
++
++use std::collections::BTreeMap;
++use std::sync::OnceLock;
++use std::sync::atomic::{AtomicU32, Ordering};
++
++use brodo::hermite::Hermite;
++use brodo::meta::{GridMeta, SDF_KEY, SDF_VERSION};
++
++use crate::grid::OpError;
++use crate::grid::mesh::Mesh;
++
++/// Every search for a mesh's nearest point by `pentola::nearest`.
++pub const NEAR: u32 = 1;
++/// The mesh distances and the area are taken from by `pentola::contour`, unrepaired.
++pub const DC: u32 = 2;
++/// Offsets', shells' and redistanced grids by `pentola::offset`; asks for `NEAR`.
++pub const OFFSET: u32 = 4;
++/// `hermite::AXIS_SNAP` at the rounding of an `f32`'s normal.
++pub const SNAP: u32 = 8;
++/// A fault: every distance to a mesh by pentola longer by a thousandth, and its offsets and
++/// shells by a hundredth of a voxel.
++pub const FAULT: u32 = 16;
++/// Each normal refused along its edge printed.
++pub const TELL: u32 = 32;
++/// pentola's search as it is, a point at the cap itself found; else, as stampo's, none.
++pub const AT_CAP: u32 = 64;
++/// All of pentola's.
++pub const ALL: u32 = NEAR | DC | OFFSET;
++
++static MODE: OnceLock<AtomicU32> = OnceLock::new();
++
++fn mode() -> &'static AtomicU32 {
++    MODE.get_or_init(|| {
++        let asked = std::env::var("Q39B").ok().and_then(|v| v.parse().ok());
++        AtomicU32::new(asked.unwrap_or(0))
++    })
++}
++
++pub fn set(flags: u32) {
++    mode().store(flags, Ordering::SeqCst);
++}
++
++pub fn on(flag: u32) -> bool {
++    mode().load(Ordering::Relaxed) & flag != 0
++}
++
++/// The metadata of an SDF on stampo's lattice at voxel spacing `h`.
++pub fn meta(h: f64) -> GridMeta {
++    let mut meta = GridMeta::new("sdf", [h; 3], "mm").expect("a voxel size settings took");
++    meta.transform = [[h, 0.0, 0.0, 0.0], [0.0, h, 0.0, 0.0], [0.0, 0.0, h, 0.0]];
++    meta.extra = BTreeMap::from([(SDF_KEY.to_owned(), SDF_VERSION.to_owned())]);
++    meta
++}
++
++/// `qef::dc_mesh` by pentola.
++pub(crate) fn dc_mesh(hermite: &Hermite, h: f64) -> Result<Mesh, OpError> {
++    let options = pentola::contour::Options::new().with_repair(false);
++    let mesh = pentola::contour::dual_contour_with(hermite, &meta(h), &options)?;
++    Ok(Mesh { vertices: mesh.vertices, triangles: mesh.triangles })
++}
++
++/// The search over `mesh` by pentola.
++pub(crate) fn search(mesh: Mesh) -> pentola::nearest::Nearest {
++    let mesh = colino::mesh::Mesh::new(mesh.vertices, mesh.triangles);
++    pentola::nearest::Nearest::new(&mesh).expect("a mesh stampo made")
++}
++
++/// What the fault adds to an offset or a wall at voxel spacing `h`.
++pub(crate) fn off_by(h: f64) -> f64 {
++    if on(FAULT) { 0.01 * h } else { 0.0 }
++}
++
++/// The most regions an offset makes leaves, as pentola takes it.
++pub(crate) fn most(regions: u64) -> pentola::offset::Options {
++    pentola::offset::Options::new().with_max_regions(regions)
++}
++
++/// stampo's unrepaired mesh of `sdf`.
++pub fn unrepaired(sdf: &crate::Sdf) -> Result<Mesh, crate::EvalError> {
++    let set = sdf.hermite.as_ref().ok_or(crate::EvalError::NoHermite)?;
++    Ok(crate::grid::qef::dc_mesh(set, sdf.meta.transform[0][0])?)
++}
++
++/// stampo's search over `mesh`, as the switch has it when made.
++pub struct Search(crate::grid::nearest::Nearest);
++
++impl Search {
++    pub fn new(mesh: Mesh, h: f64) -> Self {
++        Self(crate::grid::nearest::Nearest::new(mesh, 8.0 * h))
++    }
++
++    pub fn within(&self, p: [f64; 3], cap: f64) -> f64 {
++        self.0.distance(p, cap)
++    }
++}
