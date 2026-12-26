@@ -9,16 +9,16 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: an offset or a closing whose barrel passes through lattice points is given its
-  Hermite data, `AXIS_SNAP` an `f32`'s rounding (ADR-0032, 2026-12-26).
+- **Done**: stampo raised to brodo 3.1.1, no bit of seventeen graphs changed (`xtask bits
+  compare`), and offsets, shells and the nearest-point search measured on it
+  (`spikes/q39c-pentola311`, 2026-12-26): they go to `pentola`, nested shells' memory past
+  the rule set and taken so by the owner (ADR-0060 item 3).
 - **Next**, in the owner's order (2026-11-30), each unit's plan approved first
   (PLANNING.md §7):
   1. What ADR-0060 (Q39) hands over to `pentola`, before the review goes on (the owner,
-     2026-12-23), in three units: what ADR-0060 item 3 waits for measured on brodo 3.1.1,
-     which needs less memory for offsets and shells; then Dual
-     Contouring's mesh and the area, with `csg::Boolean`, which now repeats `csg::Hard` and
-     a join, a test calling it by its shape; then, where that measurement meets item 3's
-     bound, offsets, shells and the nearest-point search.
+     2026-12-23), in two units: Dual Contouring's mesh and the area, with `csg::Boolean`,
+     which now repeats `csg::Hard` and a join, a test calling it by its shape; then offsets,
+     shells and the nearest-point search, with the probe's accepted figures of `s2 16`.
   2. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
      R2 and R8a done); then the code read crate by crate, by a subagent given the code
@@ -102,6 +102,10 @@ History is in git.
     (`boundary.py`, 2026-12-17), 9.95 s and 1.81 GB before a shell's surface was taken by
     Hermite data and a QEF (0803b60, ADR-0045); its figure is raised (ADR-0043), its memory
     within 0.47 GB of the probe's 4 GB stop.
+  - That row closed by 0.3 in place of hollowed holds 6336987136 B in 60.43 s, release
+    profile, past the probe's 4 GB and 60 s, and 5765398528 B in 28.47 s by `pentola`
+    (`spikes/q39c-pentola311`, 2026-12-26); no row of the probe closes or offsets many
+    shapes. The 4 GB itself no record derives (ADR-0060 item 3).
   - A sample within rounding of a face and not on it, or within 3.863e-10 of a torus whose
     curve's nearest point is searched, has its sign taken by f64, which a test leaves
     unjudged (ADR-0044 item 6): M3's bracket has 25 such SDF samples and 17072 of Hermite
@@ -119,7 +123,9 @@ History is in git.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - Offsets and shells, taken by ADR-0060 at a fifth more memory, found past the input
     boundary's 4 GB, whose largest case Q39 had not run (2026-12-26).
-- **Units since the last retrospective**: 2 (at most 5)
+  - The rule for measuring them on 3.1.1 held nested shells to a figure of a run stopped at
+    60 s, seen only once measured, and the whole was run again to their end (2026-12-26).
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
@@ -406,7 +412,7 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | Q44 | Against arris's B-rep, do M1's parts' slope and visibility hold ADR-0056's and ADR-0057's figures at h 1, within a test's CPU? | the casing, by the rule as amended by the owner (2026-12-19): levy1° on the lattice within 2.4e-2, off it within 7.026e-3; none hidden read seen; the impeller reported, not judged | `spikes/q44-m1-slope-visibility` (run 2026-12-19), ADR-0056 and ADR-0057 rewritten |
 | Q45 | Which normal does a Hermite crossing take where a ridge between two faces lies on a lattice plane, M1's casing's at z = 4 reading their bisector, and how is a ridge's strip told to the user? | not set; the product unchanged by Q44 (the owner, 2026-12-19) | a spike |
 | Q46 | How is a wall thickness field's time bounded on thick solids, a cube of 150 at h 1 taking 24.59 s and one of 200 past 60 s, each inside voxel set against every medial ball binned in its leaf, which the region budget does not count? | not set: M5's review (ADR-0043, 2026-12-20) | a spike |
-| Q39 | Does stampo's `grid/` hand its level-set operations to brodo 2.0's `pentola`, which took them from it and changed them: Booleans splitting an upper node's tiles, Hermite data optional, a BVH's nearest search, a lattice's origin, a blend past the band refused rather than widened? What stays: the dual numbers (`Dual`, `Sens`), the sources grid, the joins the grid shares with the pointwise field (`grid/csg.rs`'s `round`, `bevel`, `blended`, bit for bit)? Which bits change? | the sources grid dropped (`evaluate_with_sources`, `Sourced`, ADR-0026), the faces named by the pointwise field alone (the owner, 2026-12-11); the duals kept in stampo. Measured against 3.0.0: Booleans, blends, chamfers and voids keep every bit; offsets and shells keep stampo's errors only from a mesh not repaired, which 3.0.0 does not offer, in about half the time and a fifth more memory; Dual Contouring needs the crossings' groups; mass without Hermite data is stampo's own sum, the same but for the inertia's rounding, and by the mesh loses walls under two voxels. Against 3.1.0: Dual Contouring and the area as stampo's; offsets and shells as accurate and faster, but past the input boundary's memory | `spikes/q39-pentola` (run 2026-12-23), `spikes/q39b-pentola31` (run 2026-12-26), ADR-0060 |
+| Q39 | Does stampo's `grid/` hand its level-set operations to brodo 2.0's `pentola`, which took them from it and changed them: Booleans splitting an upper node's tiles, Hermite data optional, a BVH's nearest search, a lattice's origin, a blend past the band refused rather than widened? What stays: the dual numbers (`Dual`, `Sens`), the sources grid, the joins the grid shares with the pointwise field (`grid/csg.rs`'s `round`, `bevel`, `blended`, bit for bit)? Which bits change? | the sources grid dropped (`evaluate_with_sources`, `Sourced`, ADR-0026), the faces named by the pointwise field alone (the owner, 2026-12-11); the duals kept in stampo. Measured against 3.0.0: Booleans, blends, chamfers and voids keep every bit; offsets and shells keep stampo's errors only from a mesh not repaired, which 3.0.0 does not offer, in about half the time and a fifth more memory; Dual Contouring needs the crossings' groups; mass without Hermite data is stampo's own sum, the same but for the inertia's rounding, and by the mesh loses walls under two voxels. Against 3.1.0: Dual Contouring and the area as stampo's; offsets and shells as accurate and faster, but past the input boundary's memory; against 3.1.1, within it and faster still, nested shells' memory more | `spikes/q39-pentola` (run 2026-12-23), `spikes/q39b-pentola31` and `spikes/q39c-pentola311` (run 2026-12-26), ADR-0060 |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampo refine, and how are the band, the budget and Hermite data held across levels? | stampo chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 

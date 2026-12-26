@@ -11,7 +11,9 @@ brodo 3.0.0 holds in `pentola` the grid operations it took from stampo's `grid/`
 against today's: the bits of Booleans and voids, the error of offsets, shells and mass
 against closed forms, the names Dual Contouring gives, and each one's time and memory, held
 to 1.1 times today's. A second (`spikes/q39b-pentola31`, 2026-12-26) measured offsets,
-shells, the nearest point, Dual Contouring and the area again on 3.1.0 as released.
+shells, the nearest point, Dual Contouring and the area again on 3.1.0 as released, and a
+third (`spikes/q39c-pentola311`, 2026-12-26) on 3.1.1, with every row of the input
+boundary's probe.
 
 ## Decision
 
@@ -30,20 +32,26 @@ shells, the nearest point, Dual Contouring and the area again on 3.1.0 as releas
    operand, by their source; that this is the whole of it is unverified. The owner took it
    so with this record.
 2. **Closed voids are pentola's**, the same count, volume and bounds on every fixture.
-3. **Offsets, shells and the search for a mesh's nearest point stay stampo's until a
-   pentola needs less memory for them** (the owner, 2026-12-26), then measured again. On
-   3.1.0 their errors are stampo's in all 252 cases and on four parts, and their time less
-   on a box of 60 and 200 voxels, 1.1158 s against 17.2571 s on the larger offset inwards
-   by 50. But the input boundary's row of 10000 cubes hollowed, `xtask boundary s3 10000`,
-   took 15.46 s against 12.67 s, and 4545576960 B against 3487727616 B, past the 4 GB the boundary allows (ADR-0024), and 4342841344 B with
-   each piece given up once used; Q39 had not measured it. Raising the boundary for them was
-   not taken. When they are handed over, a point at the search's cap itself, which
-   `Nearest::within` finds and stampo's search does not, is left out: found, it turned 88
-   of 40160 normals of M4's housing by up to 0.898 rad.
+3. **Offsets, shells and the search for a mesh's nearest point are pentola's** (the owner,
+   2026-12-26), from 3.1.1. Their errors are stampo's in all 252 cases and on four parts,
+   and their time less on every route measured, 0.8630 s against 17.3964 s on a box of 200
+   voxels offset inwards by 50. The input boundary's row of 10000 cubes hollowed, `xtask
+   boundary s3 10000`, takes 9.36 s against 12.54 s, and 3081273344 B against 3488514048 B.
+   They had waited for 3.1.1, that row taking 4545576960 B on 3.1.0, past the 4 GB at which
+   the boundary's probe stops a run (ADR-0043), a line no record derives from what a
+   machine must hold; Q39 had not measured it. **The rule set for 3.1.1 was not met**: 39
+   of the probe's 41 rows passed, and 16 shells nested, `s2 16` with Hermite data and
+   without, held 0.39 GB, past twice the 0.16 and 0.17 GB accepted. The owner took it so:
+   those figures are of a run stopped at 60 s, which stampo does not end in the dev
+   profile and pentola does; run to their end in the release profile, 391610368 B against
+   281477120 B, in 11.45 s against 43.80 s. The accepted figures are raised with the
+   handing over. A point at the search's cap itself, which `Nearest::within` finds and
+   stampo's search does not, is left out: found, it turned 88 of 40160 normals of M4's
+   housing by up to 0.898 rad.
 4. **Dual Contouring's mesh and the surface's area are pentola's**, the mesh for distances
-   and area unrepaired, the user's repaired. On 3.1.0 four parts keep their area to 3.8e-16
+   and area unrepaired, the user's repaired. On 3.1.0 and 3.1.1 four parts keep their area to 3.8e-16
    of itself and every quad its two triangles' places, which facets rely on, in stampo's
-   time and memory; the row of item 3 takes 3570778112 B with it alone.
+   time and memory; the row of item 3 takes 2453782528 B with it alone, on 3.1.1.
 5. **Volume, centroid and inertia are pentola's, called without Hermite data**, when it
    sums the voxels' shares as ADR-0047 has it: the same volume and centroid as stampo's on
    Q22's shapes and M1's impeller, the inertia to rounding, in the same time. The spike's
@@ -58,13 +66,16 @@ shells, the nearest point, Dual Contouring and the area again on 3.1.0 as releas
 6. **What else stays**: the dual numbers (`scalar`), wall thickness, redistancing, facets
    and visibility, and STL's writing, which Q39 did not measure; and Hermite data for
    offsets and shells. pentola's `solid::Solid` makes its own, whose normals over 0.1 rad
-   off were more than stampo's in 19 of 252 cases, a torus's shells most of them, and on a
-   cylinder's offset 4 of 20490 pointed into the solid.
+   off were more than stampo's in 19 of 252 cases, a torus's shells most of them, on 3.1.0
+   and 3.1.1 alike; 4 of 20490 on a cylinder's offset pointed into the solid on 3.1.0, and
+   none on 3.1.1.
 7. **The order**: brodo was asked for items 3 and 4 and for the sign of a voxel's centre
    lying on the mesh (its issues 38 to 41, 2026-12-24), and 3.1.0 held all four
    (2026-12-25), so stampo moves to 3.1.0 at once and hands over in units of their own: the
    version alone, no bit changed; then the sources' grid dropped (item 8); then items 1, 2
-   and 5; then item 4. Item 3 waits for a release of brodo's, and holds up nothing else.
+   and 5; then item 4; then item 3, which waited for 3.1.1 (its issues 42 and 43,
+   2026-12-26). With item 4 alone, and with the search too, the row of item 3 costs no more
+   than stampo's.
 
 8. **The sources' grid is dropped** (the owner, 2026-12-11; done 2026-12-25), and with it
    `evaluate_with_sources`, `Source`, `Sourced` and `EvalError::SourcesApart`, superseding
@@ -75,7 +86,7 @@ shells, the nearest point, Dual Contouring and the area again on 3.1.0 as releas
    is placed, `Sourced::placement_at`, has nothing in its place.
 
 Not taken: pentola's repaired mesh for distances, worse in 42 of 252 cases; mass by the
-mesh; offsets by 3.0.0 or 3.1.0 as it is; `solid::Solid`.
+mesh; offsets by 3.0.0 or 3.1.0; `solid::Solid`.
 
 ## Consequences
 
