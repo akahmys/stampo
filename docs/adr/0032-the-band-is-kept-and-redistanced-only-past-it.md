@@ -1,7 +1,7 @@
 # ADR-0032: The band is kept, and redistanced only past it
 
 - **Status**: Amended
-- **Date**: 2026-11-05, rewritten 2026-11-29, amended 2026-11-29
+- **Date**: 2026-11-05, rewritten 2026-11-29, amended 2026-11-29 and 2026-12-26
 
 ## Context
 
@@ -167,10 +167,17 @@ Under ADR-0045, `offset`, `opening` and `closing` moved from standalone `&Sdf` f
   intermediate result. Distances and radii scale with placement.
 - **Hermite data and nesting**: `Step::Offset` supplies pointwise evaluation and Hermite
   crossings (group `<kind><node>:surface`, outward normal `±(p − q)` from the QEF mesh's
-  nearest point `q`, zeroing tangential rounding noise below `1e-12·dist` along the edge
+  nearest point `q`, zeroing tangential rounding noise below `f32::EPSILON·dist` along the edge
   axis), enabling second-step `Opening`/`Closing` and nested `Offset`/`Shell` at every depth.
   `Graph::shells` counts `Offset` (+1), `Opening` (+2) and `Closing` (+2) alongside `Shell`
   against `Shell::MOST_NESTED` (16) to bound untrusted graphs (T10).
+- **The noise is an `f32`'s** (2026-12-26): a crossing's fraction, which places the operand's
+  mesh, is an `f32`, so on a barrel through lattice points the part along an edge lying on it
+  was found at 1.43e-8, over the 1e-12 first taken, and read as pointing the wrong way
+  (`EvalError::NoNormal`). Six offsets refused so were made once the places were worked out
+  in `f64`, and five of them still refused with the normals alone so. Of 1250 offsets,
+  openings, closings and shells of cylinders, at the origin and moved by 1000, 14 were
+  refused at 1e-12 and none at `f32::EPSILON`.
 - **Measured accuracy** (`tests/offset.rs`, `h = 0.5`):
   - cylinder `Offset` (`r = ±0.5, ±2.0, −4.0`): max error `5.16e-3` (`0.010h`, down from
     `0.243` = `0.49h`);

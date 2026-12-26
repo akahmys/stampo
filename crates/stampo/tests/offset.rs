@@ -6,6 +6,7 @@ pub mod common;
 
 use std::error::Error;
 
+use stampo::brodo::tree::Axis;
 use stampo::{EvalError, Sdf, Settings, Unit, evaluate};
 use stampo_param::{
     Closing, Cylinder, Difference, Extrusion, Graph, GraphError, Node, NodeId, Offset, Opening,
@@ -257,5 +258,67 @@ fn an_offset_refuses_what_it_cannot_do() -> Result<(), BoxError> {
         evaluate(&graph, root, &tight),
         Err(EvalError::OverBudget { .. } | EvalError::OffsetOverBudget { .. })
     ));
+    Ok(())
+}
+
+/// The crossings on the barrel of a cylinder of radius `r` from z = 0 to 10 in `out`, those on
+/// an edge their normal has no part along, and the farthest a barrel's normal is off the
+/// radius, in radians.
+fn barrel(out: &Sdf, r: f64, h: f64) -> Result<(usize, usize, f64), BoxError> {
+    let set = out.hermite.as_ref().ok_or("no Hermite data")?;
+    let t = set.topology();
+    let (mut count, mut along, mut most) = (0, 0, 0.0_f64);
+    for n in t.leaf_numbers() {
+        for (axis, a) in Axis::ALL.into_iter().enumerate() {
+            for (i, v) in t.leaf_voxels(n)?.enumerate() {
+                let Some(c) = set.crossings().get(n, a, i) else { continue };
+                let mut p = v.map(|k| f64::from(k) * h);
+                p[axis] += f64::from(c.fraction) * h;
+                let rho = p[0].hypot(p[1]);
+                if (rho - r).abs() > 0.1 * h || p[2] < 0.1 || p[2] > 9.9 {
+                    continue;
+                }
+                let radial = [p[0] / rho, p[1] / rho, 0.0];
+                most = most.max(common::angle(c.normal.map(f64::from), radial));
+                count += 1;
+                along += usize::from(c.normal[axis].abs() < 1e-6);
+            }
+        }
+    }
+    Ok((count, along, most))
+}
+
+/// An offset or a closing whose barrel passes through lattice points, so that an edge there
+/// runs along it, was refused its Hermite data (`EvalError::NoNormal`): the part of the
+/// normal along the edge, an `f32`'s rounding, read as pointing the wrong way (ADR-0032).
+#[test]
+fn a_barrel_through_lattice_points_keeps_its_normals() -> Result<(), BoxError> {
+    let mut refused = Vec::new();
+    let (r, d, h) = (2.0, 1.0, 0.5);
+    for closing in [false, true] {
+        let mut graph = Graph::new(Unit::Millimetre);
+        let c = graph.add(Node::Cylinder(Cylinder::new(r, 0.0, 10.0)))?;
+        let (node, surface) = if closing {
+            (Node::Closing(Closing::new(c, d)), r)
+        } else {
+            (Node::Offset(Offset::new(c, d)), r + d)
+        };
+        let root = graph.add(node)?;
+        let settings = common::settings(h)?.with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;
+        let label = format!("radius {r} by {d} at {h}, closing {closing}");
+        let out = match evaluate(&graph, root, &settings) {
+            Ok(out) => out,
+            Err(e) => {
+                refused.push(format!("{label}: {e}"));
+                continue;
+            }
+        };
+        let (count, along, most) = barrel(&out, surface, h)?;
+        assert!(count > 100, "{label}: {count} crossings on the barrel");
+        // A closing's own first step is this offset.
+        assert!(closing || along > 0, "{label}: no edge runs along the barrel");
+        assert!(most <= 0.1, "{label}: a normal {most} rad off the radius");
+    }
+    assert!(refused.is_empty(), "refused: {refused:?}");
     Ok(())
 }

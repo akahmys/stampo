@@ -25,6 +25,10 @@ one not marked as brodo's SDF convention or not of one voxel size along each axi
 `NotFinite` one holding a value not finite. An inertia tensor may change in its last bits;
 no bit of a grid or of Hermite data does.
 
+An offset or a closing whose curved face passes through lattice points, as a cylinder of
+radius 5 offset by 1 at a voxel of 0.2, is given its Hermite data, where it was refused with
+`EvalError::NoNormal` (ADR-0032).
+
 ## 0.11.0 (2026-12-23)
 
 A beam lattice is new (ADR-0059), and an exhaustive match must take its variants:

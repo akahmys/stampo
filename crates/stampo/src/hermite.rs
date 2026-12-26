@@ -522,8 +522,10 @@ impl Asked<'_> {
 }
 
 /// Relative threshold below which a mesh-derived normal's component along an edge axis is
-/// treated as zero (tangential rounding residual on flat faces lying on lattice planes).
-const AXIS_SNAP: f64 = 1e-12;
+/// treated as zero (tangential rounding residual on faces an edge runs along): an `f32`'s
+/// rounding at 1, as the places of the operand's crossings the mesh is made from are, and as
+/// the normal is stored, which a snap within it turns by about its rounding (ADR-0032).
+const AXIS_SNAP: f64 = f32::EPSILON as f64;
 
 /// Zeroes `g[axis]` when its magnitude is within `AXIS_SNAP * scale`.
 fn snap_axis(g: &mut [f64; 3], axis: usize, scale: f64) {

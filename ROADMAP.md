@@ -9,17 +9,16 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: `pentola` 3.1.0 as released measured for ADR-0060's last stage
-  (`spikes/q39b-pentola31`, 2026-12-26): Dual Contouring and the area go to it, offsets,
-  shells and the nearest-point search stay for its memory, `solid::Solid` is not used.
+- **Done**: an offset or a closing whose barrel passes through lattice points is given its
+  Hermite data, `AXIS_SNAP` an `f32`'s rounding (ADR-0032, 2026-12-26).
 - **Next**, in the owner's order (2026-11-30), each unit's plan approved first
   (PLANNING.md §7):
   1. What ADR-0060 (Q39) hands over to `pentola`, before the review goes on (the owner,
-     2026-12-23), measured on 3.1.0 (`spikes/q39b-pentola31`, 2026-12-26), in two units:
-     the offset refused for want of a normal, below; then Dual Contouring's mesh and the
-     area, with `csg::Boolean`, which now repeats `csg::Hard` and a join, a test calling it
-     by its shape. Offsets, shells and the nearest-point search wait for a brodo that needs
-     less memory for them (ADR-0060 item 3), and hold up nothing below.
+     2026-12-23), in three units: stampo raised to brodo 3.1.1, which needs less memory for
+     offsets and shells, and what ADR-0060 item 3 waits for measured on it; then Dual
+     Contouring's mesh and the area, with `csg::Boolean`, which now repeats `csg::Hard` and
+     a join, a test calling it by its shape; then, where that measurement meets item 3's
+     bound, offsets, shells and the nearest-point search.
   2. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
      R2 and R8a done); then the code read crate by crate, by a subagent given the code
@@ -35,7 +34,7 @@ History is in git.
   weighing first that no handling is ad hoc and second what could run in parallel
   (2026-11-25). The unresolved problems below are watched, not worked.
 - **brodo** (checked 2026-12-26, its tags, remote `HEAD` and crates.io): Cargo.lock holds
-  3.1.0 (tag v3.1.0, `9dddf36`, the latest, none yanked), `brodo` and `pentola` at `"3.1"`,
+  3.1.0 (tag v3.1.0, `9dddf36`; the latest is 3.1.1), `brodo` and `pentola` at `"3.1"`,
   raised from 1.4.0 at the owner's word (2026-12-25), each crate's src its tag's; `stampo`
   has 44 normal dependencies, 40 before. `cache::to_bytes` and `write` take a
   `cache::WriteOptions` and write cache files at format version 3, which stampo's tests
@@ -44,18 +43,11 @@ History is in git.
   review's check of `layers.rs`.
   Its `piatto` is held: not built until a user asks for a viewer or grids too large for VTK
   and `.vdb` must be looked at (its ROADMAP B-021, ADR-0018).
-  Its remote `HEAD`, `77ed254`, holds past 3.1.0, not released, a Boolean copying its second
-  operand only where that holds a tile to split (`f8bdbf1`), which bears on the memory
-  ADR-0060 records.
+  3.1.1 (tag v3.1.1, `f13df88`, its remote `HEAD`), not taken yet, holds stampo's issues 42
+  and 43, less memory for offsets and shells and no normal of `Solid`'s turned inwards, and a
+  Boolean copying its second operand only where that holds a tile to split, which bears on
+  the memory ADR-0060 records.
 - **Unresolved problems**:
-  - An offset outwards by 1, and a closing by 1, of a cylinder of radius 5 and height 10 is
-    refused its Hermite data at a voxel of 0.2, `EvalError::NoNormal` at the crossing on
-    axis 1 from [-30, 0, 49], and at none of ten other voxels from 0.15 to 0.6; the same at
-    0.11.0 (`xtask bits write`, 2026-12-26). The offset's radius passes through lattice
-    points there, and the normal's part along an edge lying on the surface, −7.156e-9, is
-    over `AXIS_SNAP`, 1e-12, so it reads as pointing the wrong way; 6 of 120 such cylinders
-    are refused, and none with the snap at `f32::EPSILON` (`spikes/q39b-pentola31`). That an
-    `f32`'s rounding makes it is not worked out exactly.
   - A turned box of 20 by 16 by 12 opened by 0.3 of a voxel errs by 3.026e-1 voxels, by
     `pentola` as by stampo, at radii of 0.28 and 0.32 by under 2e-7
     (`spikes/q39b-pentola31`, 2026-12-26). Why is unmeasured.
@@ -126,7 +118,7 @@ History is in git.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - Offsets and shells, taken by ADR-0060 at a fifth more memory, found past the input
     boundary's 4 GB, whose largest case Q39 had not run (2026-12-26).
-- **Units since the last retrospective**: 1 (at most 5)
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 

@@ -176,9 +176,9 @@ band that reaches their blends (ADR-0060); `EvalError::SourcesApart`, gone with 
 sources' grid (ADR-0060); `EvalError::HermiteRefused`, each crossing's fraction a bisection's and its
 normal a unit vector along the edge's change of sign; `BrepError::Kernel` from arris's
 fast check on a solid stampino assembled. Each is a defect's guard, its documentation
-naming what keeps input from it. `EvalError::NoNormal` is reached by an offset of a cylinder
-at one voxel (ROADMAP.md §1, 2026-12-26), its cause not yet known: a defect reached it once
-before (2026-11-12), and M9's review the chains
+naming what keeps input from it. `EvalError::NoNormal` is reached by no input known: offsets and
+closings of a cylinder through lattice points did, an `f32`'s rounding read as a direction
+(ADR-0032, 2026-12-26), a defect once before (2026-11-12), and M9's review the chains
 above, a fillet's or a bevel's normal then taken from its own gradient where the field's
 differences find none (ADR-0035, 2026-12-02).
 
