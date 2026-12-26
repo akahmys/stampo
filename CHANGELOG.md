@@ -25,6 +25,13 @@ one not marked as brodo's SDF convention or not of one voxel size along each axi
 `NotFinite` one holding a value not finite. An inertia tensor may change in its last bits;
 no bit of a grid or of Hermite data does.
 
+Dual Contouring's mesh and the surface's area are pentola's (ADR-0060). `dual_contouring`'s
+vertices, `surface_area`, `facets`, thicknesses, and the grids and Hermite data of offsets,
+openings, closings, shells and blends of what is not a plain shape may change in their last
+bits, and a few of `dual_contouring`'s quads are split on their other diagonal, so that an
+STL of it changes. `surface_area` refuses an `Sdf` changed since it was evaluated as
+`mass_properties` does.
+
 An offset or a closing whose curved face passes through lattice points, as a cylinder of
 radius 5 offset by 1 at a voxel of 0.2, is given its Hermite data, where it was refused with
 `EvalError::NoNormal` (ADR-0032).

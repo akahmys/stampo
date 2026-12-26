@@ -44,7 +44,8 @@ The owner decided (2026-11-29):
    figures at 1/50 kept as what shapes without thin walls reach.
 5. **Surface area from the SDF is the triangle area sum of the Hermite-QEF Dual Contouring
    mesh (`qef::dc_mesh`, ADR-0045)** (`surface_area(&sdf)`, returning `EvalError::NoHermite`
-   when `sdf` lacks Hermite data and `EvalError::NoVolume` when empty). Q22b
+   when `sdf` lacks Hermite data and `EvalError::NoVolume` when empty), summed by
+   `pentola::mass` since 2026-12-26 (ADR-0060), the same to 3.8e-16 of it on four parts. Q22b
    (`spikes/q22b-area`, 2026-11-30) compared four volume-derivative means along φ's threshold
    against `qef::dc_mesh` and `arris`'s B-rep area on Q22's eight non-plate references and
    thin plates: `qef::dc_mesh` was the only SDF means within 1 % at 1/50 across all eight

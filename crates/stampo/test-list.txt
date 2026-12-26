@@ -10,6 +10,7 @@ lib stampo grid::layers::tests::a_leaf_s_edge_is_brodo_s
 lib stampo grid::layers::tests::a_region_is_held_only_to_brodo_s_last_voxel
 lib stampo grid::layers::tests::a_value_not_finite_is_refused
 lib stampo grid::layers::tests::each_tile_is_set_from_its_origin_and_value
+lib stampo grid::qef::tests::a_facet_s_quad_is_its_crossing_s_four_cells
 lib stampo grid::scalar::tests::a_value_rounding_to_zero_keeps_its_sign
 lib stampo grid::scalar::tests::slopes_are_the_gradient_along_the_probe
 lib stampo grid::scalar::tests::ties_and_kinks_take_the_slope_along_the_probe

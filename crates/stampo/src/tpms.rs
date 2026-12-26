@@ -135,7 +135,7 @@ pub(crate) fn cut(
         Ok(())
     })?;
     let negated = csg::on_the_lattice_of(&body, negated)?;
-    Ok((csg::join(csg::Boolean::Difference, body, &negated)?, Some(field)))
+    Ok((csg::join((csg::Hard::Difference, None), body, &negated)?, Some(field)))
 }
 
 /// A sheet's field at any point, from the mesh its voxels were valued from: the same

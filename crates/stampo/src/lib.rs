@@ -305,7 +305,7 @@ fn joined_grid(
             }
             Role::Placed(_) => {
                 let parts = parts(graph, id, node, place, &mut placements)?;
-                made.joined(id, csg::Boolean::Union, parts)?
+                made.joined(id, (Hard::Union, None), parts)?
             }
             Role::Joined(joined @ (Joined::Blend(_) | Joined::Chamfer(_))) => {
                 let at = (id, place, placement.scale());
@@ -457,11 +457,15 @@ fn blend_grid(
 /// # Errors
 ///
 /// The graph's, finding a blend's radius or a chamfer's distances.
-fn boolean(graph: &Graph, joined: Joined<'_>, scale: f64) -> Result<csg::Boolean, EvalError> {
+fn boolean(
+    graph: &Graph,
+    joined: Joined<'_>,
+    scale: f64,
+) -> Result<(Hard, Option<Join>), EvalError> {
     Ok(match smooth(graph, joined, scale)? {
-        Some((operation, join)) => csg::Boolean::Blend(operation, join),
-        None if matches!(joined, Joined::Difference(_)) => csg::Boolean::Difference,
-        None => csg::Boolean::Intersection,
+        Some((operation, join)) => (operation, Some(join)),
+        None if matches!(joined, Joined::Difference(_)) => (Hard::Difference, None),
+        None => (Hard::Intersection, None),
     })
 }
 
@@ -640,7 +644,7 @@ impl Made {
     fn joined(
         &mut self,
         id: NodeId,
-        boolean: csg::Boolean,
+        boolean: (Hard, Option<Join>),
         parts: Vec<Instance>,
     ) -> Result<LevelSet, EvalError> {
         let mut held: Vec<(LevelSet, u32)> = Vec::new();

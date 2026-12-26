@@ -74,7 +74,9 @@ and `surface_nets`'s, which fail the area too.
 ## Done so far
 
 - `stampo::facets`, `Facet` and `area_between`, the grid operations' `qef::facets` taking
-  each crossing in the order its quad is made; `tests/slope.rs`: the facets' areas within
+  each crossing in the order its quad is made, by pentola since 2026-12-26, which does not
+  promise that order: a test of `grid/qef.rs` holds each facet's quad to the four cells
+  around its crossing (ADR-0060); `tests/slope.rs`: the facets' areas within
   1e-12 of `surface_area`'s, a sphere's facets on it along its radius within 1e-6, its area
   by angle within 0.015 of 4π of 2π(1 − cos θ), and a frustum drafted 1° read whole in
   [88°, 90°) of z within 1e-3, none past 90°, at a voxel of 1/50 (2026-12-12).

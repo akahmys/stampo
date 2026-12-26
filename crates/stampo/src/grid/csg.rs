@@ -15,20 +15,6 @@ use pentola::sdf::Sdf;
 use super::OpError;
 use super::scalar::Scalar;
 
-/// A boolean: how a voxel's value comes from its two operands'.
-#[derive(Clone, Copy)]
-pub(crate) enum Boolean {
-    /// The smaller value.
-    Union,
-    /// The larger of `a`'s and the negation of `b`'s: `a` with `b` taken out.
-    Difference,
-    /// The larger value.
-    Intersection,
-    /// The operation joined, near where its operands meet, by the join's own term, in
-    /// world units.
-    Blend(Hard, Join),
-}
-
 /// How a blend or a chamfer joins its operands near where they meet: its own term, which
 /// takes the hard Boolean's place there.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -150,10 +136,11 @@ pub(crate) fn on_the_lattice_of(other: &Sdf, grid: Grid<f32>) -> Result<Sdf, OpE
     Ok(Sdf::from_parts(grid, other.meta().clone())?)
 }
 
-/// `a` joined with `b`, the next of a node's parts, by `boolean`, by pentola's Booleans
+/// `a` joined with `b`, the next of a node's parts, by `operation`, by pentola's Booleans
 /// (ADR-0060): a union keeps at every voxel the smaller value, a difference the larger of
-/// `a`'s and the negation of `b`'s, an intersection the larger. A blend's and a chamfer's
-/// values are [`blended`]'s in `f64`, bit for bit, as the pointwise field has them.
+/// `a`'s and the negation of `b`'s, an intersection the larger. Joined by a blend's or a
+/// chamfer's own term, `smooth`, in world units, where its operands meet, the values are
+/// [`blended`]'s in `f64`, bit for bit, as the pointwise field has them.
 ///
 /// Both are on one lattice with one band, as evaluation makes them, the band at least a
 /// blend's or a chamfer's reach (`band::widened`).
@@ -162,14 +149,15 @@ pub(crate) fn on_the_lattice_of(other: &Sdf, grid: Grid<f32>) -> Result<Sdf, OpE
 ///
 /// pentola's: brodo's from editing `a` or reading `b`, and those its checks raise, which no
 /// input reaches, evaluation giving it only SDFs it made alike.
-pub(crate) fn join(boolean: Boolean, a: Sdf, b: &Sdf) -> Result<Sdf, OpError> {
-    let hard = Options::new();
-    let (operation, options) = match boolean {
-        Boolean::Union => (Hard::Union, hard),
-        Boolean::Difference => (Hard::Difference, hard),
-        Boolean::Intersection => (Hard::Intersection, hard),
-        Boolean::Blend(operation, Join::Round(r)) => (operation, hard.with_round(r)),
-        Boolean::Blend(operation, Join::Bevel(c1, c2)) => (operation, hard.with_bevel(c1, c2)),
+pub(crate) fn join(
+    (operation, smooth): (Hard, Option<Join>),
+    a: Sdf,
+    b: &Sdf,
+) -> Result<Sdf, OpError> {
+    let options = match smooth {
+        None => Options::new(),
+        Some(Join::Round(r)) => Options::new().with_round(r),
+        Some(Join::Bevel(c1, c2)) => Options::new().with_bevel(c1, c2),
     };
     Ok(match operation {
         Hard::Union => pentola::csg::union(a, b, &options),
@@ -186,7 +174,7 @@ mod tests {
     use pentola::sdf::Sdf;
     use stampo_param::{Cylinder, Graph, Node, Transform};
 
-    use super::{Boolean, Hard, Join, blended, join};
+    use super::{Hard, Join, blended, join};
     use crate::{Settings, Unit, sdf_grid};
 
     type BoxError = Box<dyn Error + Send + Sync>;
@@ -208,18 +196,8 @@ mod tests {
         let (a, b) = (sdf(a)?, sdf(b)?);
         let (round, bevel) = (Join::Round(0.83), Join::Bevel(0.71, 0.43));
         for operation in [Hard::Union, Hard::Difference, Hard::Intersection] {
-            let hard = match operation {
-                Hard::Union => Boolean::Union,
-                Hard::Difference => Boolean::Difference,
-                Hard::Intersection => Boolean::Intersection,
-            };
-            let kinds = [
-                (hard, None),
-                (Boolean::Blend(operation, round), Some(round)),
-                (Boolean::Blend(operation, bevel), Some(bevel)),
-            ];
-            for (boolean, smooth) in kinds {
-                let made = join(boolean, a.clone(), &b)?;
+            for smooth in [None, Some(round), Some(bevel)] {
+                let made = join((operation, smooth), a.clone(), &b)?;
                 let (mut voxels, mut own) = (0, 0);
                 for n in made.grid().topology().leaf_numbers() {
                     for v in made.grid().topology().leaf_voxels(n)? {

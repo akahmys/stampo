@@ -1,7 +1,7 @@
 # ADR-0049: Dual Contouring with a QEF repairs self-intersections locally toward the cell mass point
 
 - **Status**: Accepted
-- **Date**: 2026-11-30
+- **Date**: 2026-11-30, amended 2026-12-26
 
 ## Context
 
@@ -76,3 +76,8 @@ Accepted by the owner on 2026-11-30:
   §5.1 landed on 2026-11-30, using a flat sorted spatial grid with canonical-cell pair
   deduplication (zero global pair `HashSet`, `68059136` bytes peak RSS on
   `tests/dual_contouring.rs`).
+- Both meshes are `pentola::contour`'s since 2026-12-26 (ADR-0060), which took the algorithm
+  of item 2 with its constants: `repair.rs` and the solver of `qef.rs` are gone, and
+  `qef::dc_mesh` (item 3) asks for the mesh without the repair. pentola's repair works in
+  voxels, not world units, so its tolerances are relative to the voxel, and a few quads take
+  the other diagonal, 12 of the bracket's and 6 of the housing's (`spikes/q39c-pentola311`).

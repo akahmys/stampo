@@ -190,5 +190,5 @@ pub(crate) fn cut(
         Ok(())
     })?;
     let lattice = csg::on_the_lattice_of(&body, lattice)?;
-    Ok(csg::join(csg::Boolean::Intersection, body, &lattice)?)
+    Ok(csg::join((csg::Hard::Intersection, None), body, &lattice)?)
 }

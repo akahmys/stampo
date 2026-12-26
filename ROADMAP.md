@@ -9,16 +9,14 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: stampo raised to brodo 3.1.1, no bit of seventeen graphs changed (`xtask bits
-  compare`), and offsets, shells and the nearest-point search measured on it
-  (`spikes/q39c-pentola311`, 2026-12-26): they go to `pentola`, nested shells' memory past
-  the rule set and taken so by the owner (ADR-0060 item 3).
+- **Done**: Dual Contouring's mesh, repaired and not, and the surface's area are `pentola`'s
+  (ADR-0060 item 4, 2026-12-26), and `csg::Boolean` is gone, a join taking its operation and
+  its smooth term.
 - **Next**, in the owner's order (2026-11-30), each unit's plan approved first
   (PLANNING.md §7):
   1. What ADR-0060 (Q39) hands over to `pentola`, before the review goes on (the owner,
-     2026-12-23), in two units: Dual Contouring's mesh and the area, with `csg::Boolean`,
-     which now repeats `csg::Hard` and a join, a test calling it by its shape; then offsets,
-     shells and the nearest-point search, with the probe's accepted figures of `s2 16`.
+     2026-12-23), in one unit left: offsets, shells and the nearest-point search,
+     with the probe's accepted figures of `s2 16`.
   2. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
      R2 and R8a done); then the code read crate by crate, by a subagent given the code
@@ -125,7 +123,7 @@ History is in git.
     boundary's 4 GB, whose largest case Q39 had not run (2026-12-26).
   - The rule for measuring them on 3.1.1 held nested shells to a figure of a run stopped at
     60 s, seen only once measured, and the whole was run again to their end (2026-12-26).
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 

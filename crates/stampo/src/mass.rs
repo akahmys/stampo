@@ -1,6 +1,7 @@
 //! A solid's mass properties from its SDF (ARCHITECTURE.md §5.1, ADR-0047): its volume, its
 //! centroid and its inertia tensor about the centroid, at unit density, summed by
-//! `pentola::mass` without Hermite data (ADR-0060).
+//! `pentola::mass` without Hermite data, and its surface's area, by the same with it
+//! (ADR-0060).
 //!
 //! Each voxel counts the share clamp(½ − φ/h, 0, 1) of its cube, the share a plane at φ from
 //! its centre leaves inside; a tile inside counts whole. The moments are summed in voxel
@@ -29,7 +30,6 @@ use stampo_param::{Graph, Node, NodeId, Transform};
 
 use crate::error::EvalError;
 use crate::grid::OpError;
-use crate::grid::mass::area;
 use crate::{Sdf, Settings, evaluate};
 
 /// A matrix of three rows.
@@ -78,7 +78,8 @@ pub fn mass_properties(sdf: &Sdf) -> Result<MassProperties, EvalError> {
 }
 
 /// The surface area of the solid `sdf` holds, in the SDF's unit squared, from its
-/// Hermite-derived QEF Dual Contouring mesh (ARCHITECTURE.md §5.1, ADR-0045, ADR-0047).
+/// Hermite-derived QEF Dual Contouring mesh (ARCHITECTURE.md §5.1, ADR-0045, ADR-0047), by
+/// pentola's, unrepaired (ADR-0060).
 ///
 /// Measured on closed forms (`spikes/q22b-area`, 2026-11-30), the relative error at a voxel
 /// of 1/50 of the largest dimension is within 1 % across all eight non-plate references
@@ -89,12 +90,18 @@ pub fn mass_properties(sdf: &Sdf) -> Result<MassProperties, EvalError> {
 /// # Errors
 ///
 /// [`EvalError::NoHermite`] if `sdf` was evaluated without [`Settings::with_hermite`],
-/// [`EvalError::NoVolume`] if the QEF mesh has no triangles, [`EvalError::MeshTooLarge`] if
-/// the mesh overflows `u32` vertex indices or `i32` cell coordinates, and brodo's errors from
-/// reading the Hermite grid.
+/// [`EvalError::NoVolume`] if the Hermite data holds no crossing, so that the mesh has no
+/// triangles, [`EvalError::MeshTooLarge`] if the mesh overflows `u32` vertex indices, brodo's
+/// errors from reading the Hermite grid, and for an `sdf` changed since it was evaluated
+/// those of [`mass_properties`].
 pub fn surface_area(sdf: &Sdf) -> Result<f64, EvalError> {
     let hermite = sdf.hermite.as_ref().ok_or(EvalError::NoHermite)?;
-    Ok(area(hermite, &sdf.meta.transform)?)
+    if hermite.crossings().is_empty() {
+        return Err(EvalError::NoVolume);
+    }
+    let unrepaired = pentola::contour::Options::new().with_repair(false);
+    Ok(pentola::mass::surface_area_with(&sdf.level_set()?, Some(hermite), &unrepaired)
+        .map_err(OpError::from)?)
 }
 
 /// The factor on the larger of the two spreads [`estimated`] takes: the largest ratio of

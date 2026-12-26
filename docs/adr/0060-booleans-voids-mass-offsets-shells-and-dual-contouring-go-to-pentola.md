@@ -51,7 +51,11 @@ boundary's probe.
 4. **Dual Contouring's mesh and the surface's area are pentola's**, the mesh for distances
    and area unrepaired, the user's repaired. On 3.1.0 and 3.1.1 four parts keep their area to 3.8e-16
    of itself and every quad its two triangles' places, which facets rely on, in stampo's
-   time and memory; the row of item 3 takes 2453782528 B with it alone, on 3.1.1.
+   time and memory; the row of item 3 takes 2453782528 B with it alone, on 3.1.1. Handed
+   over 2026-12-26: of eleven graphs' grids and Hermite data nine keep every bit, a closing's
+   and M4's housing's changing by rounding, a normal's component by at most 8.442e-9 and a
+   value by 2.980e-8 (`xtask bits compare`). pentola does not promise that a crossing's two
+   triangles come together and in Hermite data's order, on which facets rest: a test holds it.
 5. **Volume, centroid and inertia are pentola's, called without Hermite data**, when it
    sums the voxels' shares as ADR-0047 has it: the same volume and centroid as stampo's on
    Q22's shapes and M1's impeller, the inertia to rounding, in the same time. The spike's
