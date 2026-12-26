@@ -22,9 +22,9 @@ stampo-brep = { path = "crates/stampo-brep" }
 # raising it is a unit of its own, recorded in ROADMAP.md §1.
 # Its default features (PNG slices, VTK) are left out of the build; a test that draws a slice
 # asks for `slice-png` as a dev-dependency.
-brodo = { version = "3.1", default-features = false }
+brodo = { version = "3.1.1", default-features = false }
 # Its analysis and level-set operations (ADR-0060), beside it at one version.
-pentola = "3.1"
+pentola = "3.1.1"
 thiserror = "2.0.21"
 serde = { version = "1.0.229", features = ["derive"] }
 # Ranges, as every dependency a user's build shares: Cargo.lock holds the versions the hashes

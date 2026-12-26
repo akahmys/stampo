@@ -6,7 +6,7 @@ they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
 ## Unreleased
 
-stampo is built on brodo 3.1.0, raised from 1.4.0: a user naming brodo's types with
+stampo is built on brodo 3.1.1, raised from 1.4.0: a user naming brodo's types with
 stampo's (`Sdf`'s `Grid` and `GridMeta`, a `Hermite` set, an error's source) depends on
 `brodo = "3.1"` too, whose own breaks its CHANGELOG lists. `EvalError::Analysis` holds
 `pentola::error::AnalysisError`, where it held `brodo::error::AnalysisError` (ADR-0060). No

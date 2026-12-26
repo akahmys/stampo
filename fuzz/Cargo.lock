@@ -132,9 +132,9 @@ dependencies = [
 
 [[package]]
 name = "brodo"
-version = "3.1.0"
+version = "3.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ca96f91ecf359a8358a1f91e7cc97eccc1dc49c6baf89131d6369fd55e379d10"
+checksum = "2b1763d244193322705b442c5060fb292780ccf31b2e87810886f55582c61e89"
 dependencies = [
  "rayon",
  "thiserror",
@@ -167,9 +167,9 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
 name = "colino"
-version = "3.1.0"
+version = "3.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e46486f6c4ab5ce0420ac7d6b633daccdecd46ff5f12a8fbd77c6a91684d62f3"
+checksum = "6ebecdac45809caf18dc195cc6c4209abe86a84b0b824a1830b14b6c80976eb7"
 dependencies = [
  "brodo",
  "rayon",
@@ -425,9 +425,9 @@ dependencies = [
 
 [[package]]
 name = "pentola"
-version = "3.1.0"
+version = "3.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "559aaa49dcda2a4719841a6ca3753e70ba82c492444a2a49df00e7c0daed3895"
+checksum = "589572ecb8f923de3abab54dcdc9ba1eb886692ac36121352cda71f5450004c6"
 dependencies = [
  "brodo",
  "colino",

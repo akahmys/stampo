@@ -14,8 +14,8 @@ History is in git.
 - **Next**, in the owner's order (2026-11-30), each unit's plan approved first
   (PLANNING.md §7):
   1. What ADR-0060 (Q39) hands over to `pentola`, before the review goes on (the owner,
-     2026-12-23), in three units: stampo raised to brodo 3.1.1, which needs less memory for
-     offsets and shells, and what ADR-0060 item 3 waits for measured on it; then Dual
+     2026-12-23), in three units: what ADR-0060 item 3 waits for measured on brodo 3.1.1,
+     which needs less memory for offsets and shells; then Dual
      Contouring's mesh and the area, with `csg::Boolean`, which now repeats `csg::Hard` and
      a join, a test calling it by its shape; then, where that measurement meets item 3's
      bound, offsets, shells and the nearest-point search.
@@ -34,8 +34,9 @@ History is in git.
   weighing first that no handling is ad hoc and second what could run in parallel
   (2026-11-25). The unresolved problems below are watched, not worked.
 - **brodo** (checked 2026-12-26, its tags, remote `HEAD` and crates.io): Cargo.lock holds
-  3.1.0 (tag v3.1.0, `9dddf36`; the latest is 3.1.1), `brodo` and `pentola` at `"3.1"`,
-  raised from 1.4.0 at the owner's word (2026-12-25), each crate's src its tag's; `stampo`
+  3.1.1 (tag v3.1.1, `f13df88`, its remote `HEAD` and the latest, none yanked), `brodo` and
+  `pentola` at `"3.1.1"`, raised from 1.4.0 at the owner's word (2026-12-25) and from 3.1.0
+  (2026-12-26), each crate's src its tag's; `stampo`
   has 44 normal dependencies, 40 before. `cache::to_bytes` and `write` take a
   `cache::WriteOptions` and write cache files at format version 3, which stampo's tests
   alone do. 3.1.0 holds the four issues stampo asked for, 38 to 41 (ADR-0060). Bearing on
@@ -43,7 +44,7 @@ History is in git.
   review's check of `layers.rs`.
   Its `piatto` is held: not built until a user asks for a viewer or grids too large for VTK
   and `.vdb` must be looked at (its ROADMAP B-021, ADR-0018).
-  3.1.1 (tag v3.1.1, `f13df88`, its remote `HEAD`), not taken yet, holds stampo's issues 42
+  3.1.1 holds stampo's issues 42
   and 43, less memory for offsets and shells and no normal of `Solid`'s turned inwards, and a
   Boolean copying its second operand only where that holds a tile to split, which bears on
   the memory ADR-0060 records.
