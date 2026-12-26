@@ -80,7 +80,8 @@ The human decided (2026-11-09), each the proposal put:
 - Outside the solid the shell keeps the solid's φ: the mesh cuts a convex edge too, and
   its distance there was found up to about 0.1 off a cylinder's and the L's while the unit
   was written, where φ is exact. The regions within t and the band of the solid's leaves
-  are made leaves, its tiles farther in left to the background, the cavity.
+  are made leaves, its tiles farther in left to the background, the cavity; the grid is
+  `pentola`'s since 2026-12-27 (ADR-0060).
 - A point is decided by the solid where d ≥ −t/2, by the shell past it, the inner surface.
 - The inner surface's regions are counted against the budget, as many as the box of the
   shapes the solid reaches holds.

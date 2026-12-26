@@ -86,6 +86,9 @@ with the whole gate on a copy of the tree, one after the other, before acceptanc
 - `grid/repair.rs`, `grid/mass.rs` and the solver of `grid/qef.rs` gone, `pentola`'s in
   their place, called by `qef::dc_mesh`, `qef::repaired_mesh` and `mass.rs` (2026-12-26,
   ADR-0060).
+- The mesh search of `grid/nearest.rs`, the grids of `grid/offset.rs` and `grid/shell.rs`
+  and `grid/qef.rs`'s redistancing gone, `pentola`'s in their place, called by those files;
+  a point's value and gradient stay (2026-12-27, ADR-0060).
 - `pentola` and `colino` allowed (2026-12-25), measured on a copy of the tree moved to
   brodo 3.1.0: the whole gate passed with them, and without them the check failed on
   `grid/error.rs` and `grid/voids.rs`, each naming `pentola`.

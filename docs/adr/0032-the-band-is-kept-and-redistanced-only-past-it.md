@@ -153,6 +153,13 @@ triangle's skip, or of the walk of a ring's cubes each failed the offset's, the 
 the TPMS's tests (`break_once.py`).
 
 
+The search is `pentola`'s since 2026-12-27, a tree of the triangles' boxes (ADR-0060), the
+cubes gone from `grid/nearest.rs`: of two triangles as near it may give the other, which on
+eleven graphs changed no value and no normal by more than 7.948e-11. The tree not taken on
+2026-11-18 was slower on a shell and held 2.30 GB, past the 2 GB then set; `pentola`'s, on
+10 000 cubes hollowed, takes 9.23 s against the cubes' 10.80 and holds 2953494528 B against
+2457550848 (`xtask boundary s3 10000`, release profile, 2026-12-26), taken so by the owner.
+
 ## Amendment (2026-11-29, graph nodes on the Hermite-QEF surface, Unit Q30-3)
 
 Under ADR-0045, `offset`, `opening` and `closing` moved from standalone `&Sdf` functions to

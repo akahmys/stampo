@@ -44,8 +44,15 @@ boundary's probe.
    without, held 0.39 GB, past twice the 0.16 and 0.17 GB accepted. The owner took it so:
    those figures are of a run stopped at 60 s, which stampo does not end in the dev
    profile and pentola does; run to their end in the release profile, 391610368 B against
-   281477120 B, in 11.45 s against 43.80 s. The accepted figures are raised with the
-   handing over. A point at the search's cap itself, which `Nearest::within` finds and
+   281477120 B, in 11.45 s against 43.80 s. The accepted figures were raised with the
+   handing over (ADR-0043). Handed over 2026-12-27: of eleven graphs' grids and Hermite data every
+   value keeps its bits and five graphs every bit, a normal's component changing elsewhere by
+   at most 7.948e-11 and a crossing's place by 1.2e-16 (`xtask bits compare`); beside item 4's
+   build, `s3 10000` took 9.23 s against 10.80 s and held 2953494528 B against 2457550848 B, `s2
+   16` 11.23 s against 42.39 s and 381681664 B against 183681024 B. `grid/offset.rs`
+   and `grid/shell.rs` keep the value and the gradient at a point, which Hermite data asks for
+   and pentola does not give, and `grid/thickness.rs` its own splitting of tiles, whose like in
+   pentola is private. A point at the search's cap itself, which `Nearest::within` finds and
    stampo's search does not, is left out: found, it turned 88 of 40160 normals of M4's
    housing by up to 0.898 rad.
 4. **Dual Contouring's mesh and the surface's area are pentola's**, the mesh for distances

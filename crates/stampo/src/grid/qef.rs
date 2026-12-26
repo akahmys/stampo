@@ -1,65 +1,22 @@
-//! A solid's surface from its Hermite data by pentola's Dual Contouring (ADR-0060), the
-//! facets read off it and Euclidean redistancing by it (ARCHITECTURE.md §5.1, ADR-0045).
+//! A solid's surface from its Hermite data by pentola's Dual Contouring (ADR-0060), and the
+//! facets read off it (ARCHITECTURE.md §5.1, ADR-0045).
 //!
 //! Each dual cell `[c, c + 1]³` has one vertex, solving the 3×3 quadratic error function of
 //! its crossings' planes about their mass point (Ju et al. 2002). A vertex meeting its planes
 //! is kept up to half a voxel past its cell, so that a rotated sharp corner stays accurate;
 //! any other is clamped to its cell.
 
-use brodo::accessor::ValueAccessor;
-use brodo::grid::Grid;
 use brodo::hermite::Hermite;
 use brodo::meta::GridMeta;
 use brodo::tree::Axis;
 use pentola::contour::{Options, dual_contour_with};
 
-use super::layers::{LEAF_EDGE, prune, sampled};
-use super::mesh::{Mesh, world};
-use super::nearest::Nearest;
+use super::OpError;
+use super::mesh::Mesh;
 use super::vector::{cross, length, sub};
-use super::{Lattice, OpError};
 
 /// A crossing's place, in voxel coordinates, and its unit normal.
 type Sample = ([f64; 3], [f64; 3]);
-
-/// `grid` redistanced via its Hermite-QEF surface built from `hermite` (ARCHITECTURE.md
-/// §5.1, ADR-0045): every leaf voxel's value the distance to that surface, signed by
-/// `grid`'s φ and clamped to the band, and a leaf holding no voxel within the band made a
-/// tile or left to the background.
-///
-/// Error is bounded by the voxel spacing `h`: `f32` rounding on resolved axis-aligned flat
-/// edges, O(h²) on smooth curved surfaces, and O(h) on rotated sub-cell corners and features
-/// thinner than `h`.
-///
-/// # Errors
-///
-/// [`OpError::MeshTooLarge`] if the QEF mesh overflows `u32` vertex indices or `i32` cell
-/// coordinates, and brodo's grid errors.
-pub(crate) fn redistanced(
-    original: &Grid<f32>,
-    hermite: &Hermite,
-    lattice: &Lattice,
-) -> Result<Grid<f32>, OpError> {
-    let h = lattice.voxel_size();
-    let band = lattice.band_width();
-    let transform = lattice.voxel_to_world();
-    let reach = band + h;
-    let mesh = dc_mesh(hermite, h)?;
-    let nearest = Nearest::new(mesh, LEAF_EDGE as f64 * h);
-    let mut grid = original.clone();
-    grid.par_update_leaves(|t, n, out| -> Result<(), OpError> {
-        let mut at = ValueAccessor::new(original.topology(), original.field())?;
-        for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
-            let before = f64::from(at.get(v));
-            let unsigned = nearest.distance(world(&transform, v.map(f64::from)), reach);
-            let d = if before < 0.0 { -unsigned } else { unsigned };
-            *value = sampled(d, band)?;
-        }
-        Ok(())
-    })?;
-    prune(&mut grid, band)?;
-    Ok(grid)
-}
 
 /// A closed, sharp-feature-preserving Dual Contouring (QEF) triangle mesh from `hermite` at
 /// voxel spacing `h`, by pentola's with its repair (ARCHITECTURE.md §5.1, ADR-0049): each

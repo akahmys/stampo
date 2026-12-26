@@ -69,7 +69,7 @@ depth `d_QEF(S)` from the solid's Hermite-QEF Dual Contouring surface (`qef::dc_
   at their block-side neighbour `x = 7.75` rather than the raw-φ union-seam tie of 0.25,
   reducing the reported medial count from 128 to the exact 112 (`7 × 8 × 2`) fin voxels.
 - **No `2 × band` cap**: when `min_thickness / 2 + 2h` exceeds the band's half-width,
-  inside tiles within that reach of leaves are split on demand via `offset::grown` (bounded
+  inside tiles within that reach of leaves are split on demand (`grid/thickness.rs`'s `splits`, bounded
   by `settings.max_regions()`) and evaluated against `qef::dc_mesh`, with unsplit deeper
   tiles set to `reach` (`a_thickness_past_twice_the_band_is_checked`: a 12 mm plate with
   inside tiles at `band = 1.5` reports its medial layer under `min_thickness = 13.0`, while

@@ -1,23 +1,18 @@
 //! Offsets, openings and closings of a solid via its Hermite-QEF surface
-//! (ARCHITECTURE.md §5.1, ADR-0032, ADR-0045).
+//! (ARCHITECTURE.md §5.1, ADR-0032, ADR-0045), their grids pentola's (ADR-0060).
 //!
 //! `Offset(S, r)` evaluates `d_QEF(S) - r` clamped to the band, where `d_QEF(S)` is the
 //! signed Euclidean distance to the operand's Hermite-QEF Dual Contouring mesh (`qef::dc_mesh`),
 //! signed by the operand's φ. `Opening(S, r)` and `Closing(S, r)` compose two offsets with
 //! fresh Hermite-QEF reconstruction in between.
 
-use std::collections::BTreeSet;
-
-use brodo::accessor::ValueAccessor;
-use brodo::grid::Grid;
 use brodo::hermite::Hermite;
-use brodo::topology::{Location, Topology};
+use pentola::offset::{Options, offset_from};
+use pentola::sdf::Sdf;
 
-use super::layers::{Edit, LEAF_EDGE, apply, origins, prune, region_origin, sampled};
-use super::mesh::world;
-use super::nearest::Nearest;
+use super::nearest::{Nearest, sided};
 use super::qef;
-use super::scalar::{Dual, EPSILON, Probe, Scalar};
+use super::scalar::{Dual, Probe, Scalar};
 use super::{Lattice, OpError};
 
 /// An offset's operand's Hermite-QEF surface, kept for pointwise evaluation and Hermite data
@@ -36,13 +31,7 @@ pub(crate) struct Shifted {
 impl Shifted {
     /// The offset's value `d_QEF(S) - distance` at `p`, from its operand's value `solid`.
     pub(crate) fn value(&self, solid: f64, p: [f64; 3]) -> f64 {
-        let unsigned = self.nearest.distance(p, self.reach);
-        let d = if solid < 0.0 {
-            if unsigned == 0.0 { -f64::from(EPSILON) } else { -unsigned }
-        } else {
-            unsigned
-        };
-        d - self.distance
+        sided(solid, self.nearest.distance(p, self.reach)) - self.distance
     }
 
     /// The offset's value and gradient at `p` for Hermite crossings and `decided`.
@@ -55,12 +44,7 @@ impl Shifted {
             return (solid, false);
         }
         let (unsigned, foot) = self.nearest.nearest(p, self.reach);
-        let d = if solid.value < 0.0 {
-            if unsigned == 0.0 { -f64::from(EPSILON) } else { -unsigned }
-        } else {
-            unsigned
-        };
-        let value = d - self.distance;
+        let value = sided(solid.value, unsigned) - self.distance;
         let Some(q) = foot.filter(|_| unsigned > 0.0) else {
             return (Dual::from_f64(value), true);
         };
@@ -70,125 +54,90 @@ impl Shifted {
     }
 }
 
-/// Offsets `solid` by `distance` (world units) using its Hermite-QEF surface built from
-/// `hermite`.
+/// `solid` offset by `distance`, in world units, from its Hermite-QEF surface built from
+/// `hermite`; by zero, `solid` redistanced: every value the distance to that surface, signed
+/// by `solid`'s φ and clamped to the band.
+///
+/// # Errors
+///
+/// [`OpError::OffsetOverBudget`] if more regions would be made leaves than the lattice
+/// allows; those of [`qef::dc_mesh`]; brodo's from editing and reading the grids.
 pub(crate) fn shift(
-    solid: &Grid<f32>,
+    solid: Sdf,
     hermite: &Hermite,
     distance: f64,
     lattice: &Lattice,
-) -> Result<(Grid<f32>, Shifted), OpError> {
-    shift_inner(solid, hermite, distance, lattice, false)
+) -> Result<(Sdf, Shifted), OpError> {
+    let nearest = Nearest::new(qef::dc_mesh(hermite, lattice.voxel_size())?)?;
+    let out = offset_from(solid, nearest.search(), distance, &most(lattice))?;
+    let reach = distance.abs() + lattice.band_width();
+    Ok((out, Shifted { nearest, reach, distance, for_blend: false }))
 }
 
 /// Redistances a non-exact-distance `Blend` operand via its Hermite-QEF surface (ADR-0035, Q31).
+///
+/// # Errors
+///
+/// Those of [`shift`].
 pub(crate) fn shift_blend(
-    solid: &Grid<f32>,
+    solid: Sdf,
     hermite: &Hermite,
     lattice: &Lattice,
-) -> Result<(Grid<f32>, Shifted), OpError> {
-    shift_inner(solid, hermite, 0.0, lattice, true)
+) -> Result<(Sdf, Shifted), OpError> {
+    let (out, shifted) = shift(solid, hermite, 0.0, lattice)?;
+    Ok((out, Shifted { for_blend: true, ..shifted }))
 }
 
-fn shift_inner(
-    solid: &Grid<f32>,
-    hermite: &Hermite,
-    distance: f64,
-    lattice: &Lattice,
-    for_blend: bool,
-) -> Result<(Grid<f32>, Shifted), OpError> {
-    let transform = lattice.voxel_to_world();
-    let h = lattice.voxel_size();
-    let band = lattice.band_width();
-    let reach = distance.abs() + band;
-    let edits = if distance == 0.0 {
-        Vec::new()
-    } else {
-        grown(solid.topology(), reach, h, distance > 0.0, lattice.max_regions())?
-    };
-    let mesh = qef::dc_mesh(hermite, h)?;
-    let nearest = Nearest::new(mesh, LEAF_EDGE as f64 * h);
-    let shifted = Shifted { nearest, reach, distance, for_blend };
-    let mut out = solid.clone();
-    out.edit(|e| apply(e, &edits))?;
-    out.par_update_leaves(|t, n, values| -> Result<(), OpError> {
-        let mut at = ValueAccessor::new(solid.topology(), solid.field())?;
-        for (v, value) in t.leaf_voxels(n)?.zip(values.iter_mut()) {
-            let before = f64::from(at.get(v));
-            let val = shifted.value(before, world(&transform, v.map(f64::from)));
-            *value = sampled(val, band)?;
+/// pentola's settings holding an offset to the regions `lattice` allows.
+pub(crate) fn most(lattice: &Lattice) -> Options {
+    Options::new().with_max_regions(lattice.max_regions())
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeMap;
+    use std::error::Error;
+
+    use pentola::sdf::Sdf;
+    use stampo_param::{Extrusion, Graph, Node};
+
+    use super::shift;
+    use crate::grid::{OpError, shell};
+    use crate::{Settings, Unit, evaluate};
+
+    /// An offset either way and a shell past the lattice's most regions are refused by
+    /// [`OpError::OffsetOverBudget`], and at the most they make are not: a box of 40 voxels,
+    /// deep enough for tiles, whose evaluation's own count, checked first, is not in the way.
+    #[test]
+    fn an_offset_or_a_shell_past_the_regions_is_refused() -> Result<(), Box<dyn Error>> {
+        let mut graph = Graph::new(Unit::Millimetre);
+        let square = vec![[-5.1, -5.1], [5.1, -5.1], [5.1, 5.1], [-5.1, 5.1]];
+        let root = graph.add(Node::Extrusion(Extrusion::new(square, -5.1, 5.1)))?;
+        let settings = Settings::new(0.25, 3)?.with_hermite(64)?;
+        let made = evaluate(&graph, root, &settings)?;
+        let hermite = made.hermite.as_ref().ok_or("no Hermite data")?;
+        assert!(made.grid.topology().tile_count() > 1, "tiles to split");
+        let solid = Sdf::from_parts(made.grid, settings.meta(Unit::Millimetre, BTreeMap::new())?)?;
+        let made = |step: usize, most: u64| -> Result<(), Box<dyn Error>> {
+            let lattice = settings.with_max_regions(most)?.lattice();
+            match step {
+                0 => shift(solid.clone(), hermite, 1.0, &lattice).map(|_| ())?,
+                1 => shift(solid.clone(), hermite, -1.0, &lattice).map(|_| ())?,
+                _ => shell::hollow(solid.clone(), hermite, 1.0, &lattice).map(|_| ())?,
+            }
+            Ok(())
+        };
+        for step in 0..3 {
+            let refused = made(step, 1).err().and_then(|e| e.downcast::<OpError>().ok());
+            assert!(
+                matches!(
+                    refused.as_deref(),
+                    Some(OpError::OffsetOverBudget { regions: 2, most: 1 })
+                ),
+                "{step}: {refused:?}"
+            );
+            assert!(made(step, 1 << 16).is_ok(), "{step} within its budget");
         }
         Ok(())
-    })?;
-    prune(&mut out, band)?;
-    Ok((out, shifted))
-}
-
-/// The edits that make a leaf of every region within `reach` of a leaf: of the background's
-/// when `outwards`, of the tiles' otherwise.
-pub(crate) fn grown(
-    t: &Topology,
-    reach: f64,
-    h: f64,
-    outwards: bool,
-    max_regions: u64,
-) -> Result<Vec<Edit>, OpError> {
-    let over = |regions| OpError::OffsetOverBudget { regions, most: max_regions };
-    // A voxel needing a value lies within `reach` of the zero set, which lies within a voxel
-    // of a leaf's voxels: the cells within that many leaf edges, and one more.
-    let cells = (reach / h + 1.0) / LEAF_EDGE as f64;
-    // `reach` is finite: a finite distance and the band's half-width.
-    if cells >= f64::from(i32::MAX) / LEAF_EDGE as f64 {
-        return Err(over(u64::MAX));
     }
-    #[expect(clippy::cast_possible_truncation, reason = "a positive value checked to fit an i32")]
-    let mut k = cells.ceil() as i64;
-    if !outwards {
-        // Inwards only tiles are made leaves, and none lies past the regions' extent.
-        k = k.min(extent(t)?);
-    }
-    let side = u64::try_from(2 * k + 1).map_err(|_| over(u64::MAX))?;
-    let around = side.saturating_pow(3);
-    let held = t.leaf_count() as u64 + t.tile_count() as u64;
-    if outwards && t.leaf_count() > 0 && around.saturating_sub(held) > max_regions {
-        // One leaf's neighbourhood alone holds more regions than are held and allowed.
-        return Err(over(around.saturating_sub(held)));
-    }
-    let mut made = BTreeSet::new();
-    for n in t.leaf_numbers() {
-        let o = t.leaf_origin(n)?.map(i64::from);
-        for z in -k..=k {
-            for y in -k..=k {
-                for x in -k..=k {
-                    let c = [o[0] + x * LEAF_EDGE, o[1] + y * LEAF_EDGE, o[2] + z * LEAF_EDGE];
-                    let Some(c) = region_origin(c) else { continue };
-                    let wanted = match t.locate(c) {
-                        Location::Background => outwards,
-                        Location::Tile(..) => !outwards,
-                        Location::Leaf(_) => false,
-                    };
-                    if wanted && made.insert(c) && made.len() as u64 > max_regions {
-                        return Err(over(made.len() as u64));
-                    }
-                }
-            }
-        }
-    }
-    Ok(made
-        .into_iter()
-        .map(|c| if outwards { Edit::Activate(c) } else { Edit::Split(c) })
-        .collect())
-}
-
-/// The largest extent of the leaves' and tiles' origins along an axis, in leaf edges.
-fn extent(t: &Topology) -> Result<i64, OpError> {
-    let mut lo = [i64::MAX; 3];
-    let mut hi = [i64::MIN; 3];
-    for o in origins(t)? {
-        for a in 0..3 {
-            lo[a] = lo[a].min(i64::from(o[a]));
-            hi[a] = hi[a].max(i64::from(o[a]));
-        }
-    }
-    Ok((0..3).map(|a| (hi[a] - lo[a]).max(0) / LEAF_EDGE).max().unwrap_or(0))
 }

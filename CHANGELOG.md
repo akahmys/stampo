@@ -32,6 +32,11 @@ bits, and a few of `dual_contouring`'s quads are split on their other diagonal, 
 STL of it changes. `surface_area` refuses an `Sdf` changed since it was evaluated as
 `mass_properties` does.
 
+Offsets, openings, closings, shells, redistancing and the search for a mesh's nearest point
+are pentola's (ADR-0060). A normal of Hermite data, a thickness or a TPMS's sheet may change
+in its last bits; where two triangles are as near, a normal, and a thickness taken by it,
+may take the other's. The regions `EvalError::OffsetOverBudget` counts may differ.
+
 An offset or a closing whose curved face passes through lattice points, as a cylinder of
 radius 5 offset by 1 at a voxel of 0.2, is given its Hermite data, where it was refused with
 `EvalError::NoNormal` (ADR-0032).

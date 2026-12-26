@@ -4,24 +4,20 @@
 //! Hermite-QEF surface (`qef::dc_mesh`, signed by the solid's φ), and t the thickness: the
 //! solid's surface and its inward offset by t, accurate across union seams, blends,
 //! thickenings and sharp edges. Within [`SOLID_LAYER`] of t inside the solid's surface, φ is
-//! kept so that a sub-voxel wall does not jump to the inner surface (Q26). The regions within
-//! t and the band of the solid's leaves are made leaves, as an inward offset's are; the
-//! solid's tiles farther in are the cavity, left to the background; a leaf holding no
-//! voxel within the band is made a tile or left to the background.
+//! kept so that a sub-voxel wall does not jump to the inner surface (Q26). The grid is
+//! pentola's (ADR-0060), which values it so: the regions within t and the band of the solid's
+//! leaves are made leaves, as an inward offset's are; the solid's tiles farther in are the
+//! cavity, left to the background; a leaf holding no voxel within the band is made a tile or
+//! left to the background. A point's value and gradient are [`Hollow`]'s here.
 
-use std::collections::BTreeSet;
-
-use brodo::accessor::ValueAccessor;
-use brodo::grid::Grid;
 use brodo::hermite::Hermite;
-use brodo::topology::Topology;
+use pentola::offset::shell_from;
+use pentola::sdf::Sdf;
 
-use super::layers::{Edit, LEAF_EDGE, apply, prune, sampled};
-use super::mesh::world;
-use super::nearest::Nearest;
-use super::offset::grown;
+use super::nearest::{Nearest, sided};
+use super::offset::most;
 use super::qef;
-use super::scalar::{Dual, EPSILON, Probe, Scalar};
+use super::scalar::{Dual, Probe, Scalar};
 use super::{Lattice, OpError};
 
 /// `solid` hollowed to a wall `thickness` thick, in world units, from its Hermite-QEF surface
@@ -33,49 +29,15 @@ use super::{Lattice, OpError};
 /// than the lattice allows; those of [`qef::dc_mesh`]; brodo's errors from editing
 /// and reading the grids.
 pub(crate) fn hollow(
-    solid: &Grid<f32>,
+    solid: Sdf,
     hermite: &Hermite,
     thickness: f64,
     lattice: &Lattice,
-) -> Result<(Grid<f32>, Hollow), OpError> {
-    let transform = lattice.voxel_to_world();
-    let band = lattice.band_width();
-    let reach = thickness + band;
-    let edits = cavity(solid.topology(), reach, lattice)?;
-    let nearest = Nearest::new(
-        qef::dc_mesh(hermite, lattice.voxel_size())?,
-        LEAF_EDGE as f64 * lattice.voxel_size(),
-    );
-    let hollow = Hollow { nearest, reach, thickness };
-    let mut out = solid.clone();
-    out.edit(|e| apply(e, &edits))?;
-    out.par_update_leaves(|t, n, values| -> Result<(), OpError> {
-        let mut at = ValueAccessor::new(solid.topology(), solid.field())?;
-        for (v, value) in t.leaf_voxels(n)?.zip(values.iter_mut()) {
-            let (wall, _) = hollow.wall(f64::from(at.get(v)), world(&transform, v.map(f64::from)));
-            *value = sampled(wall, band)?;
-        }
-        Ok(())
-    })?;
-    prune(&mut out, band)?;
-    Ok((out, hollow))
-}
-
-/// The edits that make the wall's regions leaves, those within `reach` of the solid's
-/// leaves, and leave its tiles farther in, the cavity, to the background.
-fn cavity(t: &Topology, reach: f64, lattice: &Lattice) -> Result<Vec<Edit>, OpError> {
-    let mut edits = grown(t, reach, lattice.voxel_size(), false, lattice.max_regions())?;
-    let split: BTreeSet<_> =
-        edits.iter().filter_map(|e| if let Edit::Split(o) = e { Some(*o) } else { None }).collect();
-    for n in t.tile_numbers() {
-        let o = t.tile(n)?.1;
-        if !split.contains(&o) {
-            // A tile is split to its leaf, which is then removed, as a difference does.
-            edits.push(Edit::Split(o));
-            edits.push(Edit::Deactivate(o));
-        }
-    }
-    Ok(edits)
+) -> Result<(Sdf, Hollow), OpError> {
+    let nearest = Nearest::new(qef::dc_mesh(hermite, lattice.voxel_size())?)?;
+    let out = shell_from(solid, nearest.search(), thickness, &most(lattice))?;
+    let reach = thickness + lattice.band_width();
+    Ok((out, Hollow { nearest, reach, thickness }))
 }
 
 /// A shell's solid's surface as meshed, kept for its field at any point (ADR-0036).
@@ -116,14 +78,11 @@ impl Hollow {
             return Side::Solid;
         }
         let (distance, foot) = self.nearest.nearest(p, self.reach);
-        if solid >= 0.0 {
-            return Side::Outer(distance);
-        }
-        let d = if distance == 0.0 { -f64::from(EPSILON) } else { -distance };
+        let d = sided(solid, distance);
         if d >= -0.5 * self.thickness { Side::Outer(d) } else { Side::Inner(distance, foot) }
     }
 
-    /// The shell's value at `p` from its solid's there, `solid`, as the grid takes it: the
+    /// The shell's value at `p` from its solid's there, `solid`, as pentola's grid takes it: the
     /// solid's on its [`Side::Solid`], max(d, −d − t) deeper; and whether the inner surface
     /// decides it, on its [`Side::Inner`].
     pub(crate) fn wall(&self, solid: f64, p: [f64; 3]) -> (f64, bool) {

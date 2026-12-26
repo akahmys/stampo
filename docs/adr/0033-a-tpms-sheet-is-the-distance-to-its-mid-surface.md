@@ -80,6 +80,9 @@ would be, and the test holds that case.
 
 ## Amendment (2026-11-07, the mesh's search)
 
+The search is `pentola`'s, a tree of the triangles' boxes, since 2026-12-27 (ADR-0060); the
+cubes below are gone.
+
 Planned and approved by the human (2026-11-07) with the third unit, Hermite data
 (ADR-0020): the sheet's distance to its mesh searches cubes of half the sheet's reach, the
 band and T/2, in place of a leaf's. The search is exact whatever the cubes' side, a triangle

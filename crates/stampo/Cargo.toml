@@ -11,6 +11,7 @@ publish.workspace = true
 stampo-param.workspace = true
 brodo.workspace = true
 pentola.workspace = true
+colino.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]

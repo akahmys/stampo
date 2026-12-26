@@ -51,6 +51,7 @@ impl From<SdfError> for OpError {
             SdfError::Empty => Self::NoVolume,
             SdfError::Values => Self::NotFinite,
             SdfError::MeshTooLarge => Self::MeshTooLarge,
+            SdfError::OverBudget { regions, most } => Self::OffsetOverBudget { regions, most },
             SdfError::Analysis(e) => Self::Analysis(e),
             SdfError::Meta(e) => Self::Meta(e),
             SdfError::Grid(e) => Self::Grid(e),
@@ -63,7 +64,6 @@ impl From<SdfError> for OpError {
             | SdfError::UnsupportedTile(_)
             | SdfError::BadOption(_)
             | SdfError::NarrowBand
-            | SdfError::OverBudget { .. }
             | SdfError::Rebuilt
             | SdfError::Hermite
             | SdfError::Mesh(_)

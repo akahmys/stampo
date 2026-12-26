@@ -1,35 +1,31 @@
-//! A mesh's nearest point to a point, its triangles binned in cubes (ADR-0032): the search an
-//! offset, a redistanced grid, a shell, a thickness field and a TPMS's sheet take their
-//! distance from.
+//! A mesh's nearest point to a point, by pentola's search (ADR-0060): what an offset, a
+//! shell, a thickness field and a TPMS's sheet take their distance from (ADR-0032).
 
-use std::collections::BTreeMap;
-
+use super::OpError;
 use super::mesh::Mesh;
-use super::vector::{along, dot, sub};
 
-/// The nearest triangle of a mesh, its triangles binned in cubes.
-pub(crate) struct Nearest {
-    mesh: Mesh,
-    cell: f64,
-    bins: BTreeMap<[i64; 3], Vec<u32>>,
-}
+/// The least distance an inside voxel or point is given, as pentola's offsets give it, so
+/// that one the mesh passes through stays inside.
+const LEAST: f64 = f32::MIN_POSITIVE as f64;
+
+/// The search for a mesh's nearest point.
+pub(crate) struct Nearest(pentola::nearest::Nearest);
 
 impl Nearest {
-    pub(crate) fn new(mesh: Mesh, cell: f64) -> Self {
-        let mut bins: BTreeMap<[i64; 3], Vec<u32>> = BTreeMap::new();
-        for (t, tri) in (0_u32..).zip(&mesh.triangles) {
-            let p = tri.map(|i| mesh.vertices[i as usize]);
-            let lo: [i64; 3] = [0, 1, 2].map(|a| bin(p[0][a].min(p[1][a]).min(p[2][a]), cell));
-            let hi: [i64; 3] = [0, 1, 2].map(|a| bin(p[0][a].max(p[1][a]).max(p[2][a]), cell));
-            for z in lo[2]..=hi[2] {
-                for y in lo[1]..=hi[1] {
-                    for x in lo[0]..=hi[0] {
-                        bins.entry([x, y, z]).or_default().push(t);
-                    }
-                }
-            }
-        }
-        Self { mesh, cell, bins }
+    /// The search over `mesh`.
+    ///
+    /// # Errors
+    ///
+    /// [`OpError::SdfRefused`] for a vertex not finite or a triangle naming none, which no
+    /// mesh made here holds.
+    pub(crate) fn new(mesh: Mesh) -> Result<Self, OpError> {
+        let mesh = colino::mesh::Mesh::new(mesh.vertices, mesh.triangles);
+        Ok(Self(pentola::nearest::Nearest::new(&mesh)?))
+    }
+
+    /// pentola's search itself, for its offsets and shells.
+    pub(crate) const fn search(&self) -> &pentola::nearest::Nearest {
+        &self.0
     }
 
     /// The distance from `p` to the nearest triangle, or `cap` if none lies nearer.
@@ -38,125 +34,46 @@ impl Nearest {
     }
 
     /// The distance from `p` to the nearest triangle and that triangle's point nearest
-    /// `p`, or `cap` and none if no triangle lies nearer.
-    ///
-    /// The search is exact whatever the cubes' side: it walks rings of cubes outwards, skips
-    /// a cube or a triangle whose box lies no nearer than the best, and ends when the outside
-    /// of the cubes searched lies no nearer, so the side sets only how fast (ADR-0032).
+    /// `p`, or `cap` and none if no triangle lies nearer: a point at `cap` itself, which
+    /// pentola finds, is none, or it turned 88 of 40160 normals of M4's housing (ADR-0060).
     pub(crate) fn nearest(&self, p: [f64; 3], cap: f64) -> (f64, Option<[f64; 3]>) {
-        let mut foot = None;
-        let home = p.map(|x| bin(x, self.cell));
-        let mut best = cap * cap;
-        let rings = (cap / self.cell).ceil() + 1.0;
-        let mut ring = 0_i64;
-        while (ring as f64) <= rings {
-            for z in -ring..=ring {
-                for y in -ring..=ring {
-                    // Within the ring's faces in z and y every cube along x, else its ends.
-                    let step = if z.abs() == ring || y.abs() == ring { 1 } else { 2 * ring };
-                    let mut x = -ring;
-                    while x <= ring {
-                        let key = [home[0] + x, home[1] + y, home[2] + z];
-                        x += step;
-                        let lo = key.map(|k| k as f64 * self.cell);
-                        let hi = key.map(|k| (k + 1) as f64 * self.cell);
-                        if gap(p, lo, hi) >= best {
-                            continue;
-                        }
-                        let Some(ts) = self.bins.get(&key) else {
-                            continue;
-                        };
-                        for &t in ts {
-                            let [a, b, c] = self.mesh.triangles[t as usize]
-                                .map(|i| self.mesh.vertices[i as usize]);
-                            let lo = [0, 1, 2].map(|k| a[k].min(b[k]).min(c[k]));
-                            let hi = [0, 1, 2].map(|k| a[k].max(b[k]).max(c[k]));
-                            if gap(p, lo, hi) >= best {
-                                continue;
-                            }
-                            let (squared, q) = triangle(p, a, b, c);
-                            if squared < best {
-                                best = squared;
-                                foot = Some(q);
-                            }
-                        }
-                    }
-                }
-            }
-            // A triangle not yet tested lies wholly outside the cubes searched.
-            let out = self.inside(p, home, ring);
-            if best <= out * out {
-                break;
-            }
-            ring += 1;
+        match self.0.within(p, cap).filter(|found| found.distance < cap) {
+            Some(found) => (found.distance, Some(found.point)),
+            None => (cap, None),
         }
-        (best.sqrt(), foot)
-    }
-
-    /// How far `p` lies inside the outside of the cubes within `ring` of the cube `home`.
-    fn inside(&self, p: [f64; 3], home: [i64; 3], ring: i64) -> f64 {
-        [0, 1, 2]
-            .map(|a| {
-                let lo = (home[a] - ring) as f64 * self.cell;
-                let hi = (home[a] + ring + 1) as f64 * self.cell;
-                (p[a] - lo).min(hi - p[a])
-            })
-            .into_iter()
-            .fold(f64::INFINITY, f64::min)
     }
 }
 
-/// The squared distance from `p` to the box from `lo` to `hi`, 0 within it.
-fn gap(p: [f64; 3], lo: [f64; 3], hi: [f64; 3]) -> f64 {
-    let d = [0, 1, 2].map(|a| (lo[a] - p[a]).max(p[a] - hi[a]).max(0.0));
-    dot(d, d)
+/// The distance `unsigned` signed as `solid`, the solid's value there, is: negative inside,
+/// by at least [`LEAST`], as pentola's offsets sign a voxel's.
+pub(crate) fn sided(solid: f64, unsigned: f64) -> f64 {
+    if solid < 0.0 { -unsigned.max(LEAST) } else { unsigned }
 }
 
-/// The cube of side `cell` holding `x`, along one axis.
-fn bin(x: f64, cell: f64) -> i64 {
-    #[expect(clippy::cast_possible_truncation, reason = "a mesh's coordinates lie in brodo's grid")]
-    let b = (x / cell).floor() as i64;
-    b
-}
+#[cfg(test)]
+mod tests {
+    use super::{LEAST, Nearest, sided};
+    use crate::grid::mesh::Mesh;
 
-/// The squared distance from `p` to the triangle abc and the triangle's nearest point, by
-/// the region of its plane that point lies in: a vertex, an edge or the face.
-fn triangle(p: [f64; 3], a: [f64; 3], b: [f64; 3], c: [f64; 3]) -> (f64, [f64; 3]) {
-    let (ab, ac, ap) = (sub(b, a), sub(c, a), sub(p, a));
-    let at = |s: f64, t: f64| {
-        let q = [0, 1, 2].map(|k| a[k] + s * ab[k] + t * ac[k]);
-        let d = sub(p, q);
-        (dot(d, d), q)
-    };
-    let (d1, d2) = (dot(ab, ap), dot(ac, ap));
-    if d1 <= 0.0 && d2 <= 0.0 {
-        return (dot(ap, ap), a);
+    /// A point nearer than the cap is found, one at it or past it is not, against a triangle
+    /// in z = 0 whose nearest point is straight below.
+    #[test]
+    fn a_point_at_the_cap_is_not_found() -> Result<(), Box<dyn std::error::Error>> {
+        let vertices = vec![[-4.0, -4.0, 0.0], [8.0, -4.0, 0.0], [-4.0, 8.0, 0.0]];
+        let near = Nearest::new(Mesh { vertices, triangles: vec![[0, 1, 2]] })?;
+        let p = [0.5, 0.25, 2.0];
+        for (cap, want) in
+            [(2.5, (2.0, Some([0.5, 0.25, 0.0]))), (2.0, (2.0, None)), (1.5, (1.5, None))]
+        {
+            assert_eq!(near.nearest(p, cap), want, "within {cap}");
+        }
+        Ok(())
     }
-    let bp = sub(p, b);
-    let (d3, d4) = (dot(ab, bp), dot(ac, bp));
-    if d3 >= 0.0 && d4 <= d3 {
-        return (dot(bp, bp), b);
+
+    /// An inside point on the mesh keeps its side, an outside one its zero.
+    #[test]
+    fn a_distance_takes_the_solid_s_side() {
+        let got = [(-1.0, 0.0), (-1.0, 2.0), (1.0, 0.0), (0.0, 2.0)].map(|(s, d)| sided(s, d));
+        assert_eq!(got.map(f64::to_bits), [-LEAST, -2.0, 0.0, 2.0].map(f64::to_bits));
     }
-    let vc = d1 * d4 - d3 * d2;
-    if vc <= 0.0 && d1 >= 0.0 && d3 <= 0.0 {
-        return at(d1 / (d1 - d3), 0.0);
-    }
-    let cp = sub(p, c);
-    let (d5, d6) = (dot(ab, cp), dot(ac, cp));
-    if d6 >= 0.0 && d5 <= d6 {
-        return (dot(cp, cp), c);
-    }
-    let vb = d5 * d2 - d1 * d6;
-    if vb <= 0.0 && d2 >= 0.0 && d6 <= 0.0 {
-        return at(0.0, d2 / (d2 - d6));
-    }
-    let va = d3 * d6 - d5 * d4;
-    if va <= 0.0 && d4 - d3 >= 0.0 && d5 - d6 >= 0.0 {
-        let w = (d4 - d3) / ((d4 - d3) + (d5 - d6));
-        let q = along(b, sub(c, b), w);
-        let d = sub(p, q);
-        return (dot(d, d), q);
-    }
-    let denom = 1.0 / (va + vb + vc);
-    at(vb * denom, vc * denom)
 }

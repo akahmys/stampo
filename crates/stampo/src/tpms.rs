@@ -123,9 +123,7 @@ pub(crate) fn cut(
     let g = mid_surface(node, &origins, sheet, rotation, settings)?;
     let mesh = grid_mesh(&g, &settings.voxel_to_world())?;
     let reach = band + 0.5 * sheet.thickness;
-    // Cubes of half the reach, which set the search's speed and no value: of eight voxels,
-    // two, one, the reach and half of it, the fastest across five sheets (ADR-0033).
-    let nearest = Nearest::new(mesh, 0.5 * reach);
+    let nearest = Nearest::new(mesh)?;
     let mut negated = of_regions(&origins, &[], band)?;
     let field = SheetField { sheet, rotation, nearest, reach };
     negated.par_update_leaves(|t, n, out| -> Result<(), EvalError> {

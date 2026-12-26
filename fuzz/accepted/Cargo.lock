@@ -510,6 +510,7 @@ name = "stampo"
 version = "0.11.0"
 dependencies = [
  "brodo",
+ "colino",
  "pentola",
  "stampo-param",
  "thiserror",

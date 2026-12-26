@@ -88,7 +88,7 @@ use stampo_param::{
 };
 
 use crate::bounds::shape_box;
-use crate::grid::csg::{self, Hard, Join, on_the_lattice_of};
+use crate::grid::csg::{self, Hard, Join};
 use crate::grid::{OpError, offset, shell};
 use crate::instance::{take, walked};
 use crate::transform::Placement;
@@ -434,9 +434,9 @@ fn blend_grid(
         } else {
             let hermite =
                 operand_hermite(graph, op, solid.grid(), placements, settings, sheets.as_deref())?;
-            let (dist, shifted) = offset::shift_blend(solid.grid(), &hermite, &settings.lattice())?;
+            let (dist, shifted) = offset::shift_blend(solid, &hermite, &settings.lattice())?;
             kept_ops[slot] = Some(Arc::new(shifted));
-            pair.push(on_the_lattice_of(&solid, dist)?);
+            pair.push(dist);
         }
     }
     if let Some(sheets) = sheets
@@ -556,18 +556,16 @@ fn meshed_grid(
             let op = (s.operand(), place);
             let solid = made.handed(op)?;
             let hermite = operand_hermite(graph, op, solid.grid(), placements, settings, sref)?;
-            let (wall, hollow) =
-                shell::hollow(solid.grid(), &hermite, thickness, &settings.lattice())?;
-            (on_the_lattice_of(&solid, wall)?, Some(Kept::Hollow(Arc::new(hollow))))
+            let (wall, hollow) = shell::hollow(solid, &hermite, thickness, &settings.lattice())?;
+            (wall, Some(Kept::Hollow(Arc::new(hollow))))
         }
         Meshed::Offset(o) => {
             let distance = scale * graph.number(o.distance())?;
             let op = (o.operand(), place);
             let solid = made.handed(op)?;
             let hermite = operand_hermite(graph, op, solid.grid(), placements, settings, sref)?;
-            let (out, shifted) =
-                offset::shift(solid.grid(), &hermite, distance, &settings.lattice())?;
-            (on_the_lattice_of(&solid, out)?, Some(Kept::Offset(Arc::new(shifted))))
+            let (out, shifted) = offset::shift(solid, &hermite, distance, &settings.lattice())?;
+            (out, Some(Kept::Offset(Arc::new(shifted))))
         }
         Meshed::Opening(o) => {
             let r = scale * graph.number(o.radius())?;
@@ -613,16 +611,15 @@ fn two_step_offset(
 ) -> Result<(LevelSet, Option<Kept>), EvalError> {
     let solid = made.handed(operand)?;
     let h1 = operand_hermite(graph, operand, solid.grid(), placements, settings, sheets)?;
-    let (mid, shifted1) = offset::shift(solid.grid(), &h1, d1, &settings.lattice())?;
+    let (mid, shifted1) = offset::shift(solid, &h1, d1, &settings.lattice())?;
     let shifted1 = Arc::new(shifted1);
     let empty = Sheets::new();
     let kept_ref = sheets.unwrap_or(&empty);
     let field2 = point::Pointwise::for_instance(graph, operand, placements, settings, kept_ref)?
         .with_offset(id, Arc::clone(&shifted1), kind, String::new());
-    let h2 =
-        hermite::for_field(field2, id, Settings::DEFAULT_HERMITE_STEPS).make(&mid, settings)?;
-    let (out, shifted2) = offset::shift(&mid, &h2, d2, &settings.lattice())?;
-    let out = on_the_lattice_of(&solid, out)?;
+    let h2 = hermite::for_field(field2, id, Settings::DEFAULT_HERMITE_STEPS)
+        .make(mid.grid(), settings)?;
+    let (out, shifted2) = offset::shift(mid, &h2, d2, &settings.lattice())?;
     Ok((out, Some(Kept::TwoStep(shifted1, Arc::new(shifted2)))))
 }
 

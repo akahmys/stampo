@@ -9,14 +9,12 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: Dual Contouring's mesh, repaired and not, and the surface's area are `pentola`'s
-  (ADR-0060 item 4, 2026-12-26), and `csg::Boolean` is gone, a join taking its operation and
-  its smooth term.
+- **Done**: The grids of offsets, openings, closings, shells and redistancing, and the search
+  for a mesh's nearest point, are `pentola`'s (ADR-0060 item 3, 2026-12-27), the probe's
+  accepted memory of `s2 16` raised; with it all ADR-0060 hands over is done.
 - **Next**, in the owner's order (2026-11-30), each unit's plan approved first
   (PLANNING.md §7):
-  1. What ADR-0060 (Q39) hands over to `pentola`, before the review goes on (the owner,
-     2026-12-23), in one unit left: offsets, shells and the nearest-point search,
-     with the probe's accepted figures of `s2 16`.
+  1. A retrospective and refactoring, five units after the last (PLANNING.md §7).
   2. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
      R2 and R8a done); then the code read crate by crate, by a subagent given the code
@@ -96,10 +94,10 @@ History is in git.
     points across, took 197 s of M2's parts' 252.2 s of CPU, the volute's 10.5 s, its
     check 0.02 s (2026-12-04, ADR-0040); the parts' binary took 270.2 s at the
     retrospective of 2026-12-17 (`tests.py --version`), within 10 % of its 300 s.
-  - A row of 10 000 cubes hollowed (`xtask boundary s3 10000`) takes 28.60 s and 3.53 GB
-    (`boundary.py`, 2026-12-17), 9.95 s and 1.81 GB before a shell's surface was taken by
-    Hermite data and a QEF (0803b60, ADR-0045); its figure is raised (ADR-0043), its memory
-    within 0.47 GB of the probe's 4 GB stop.
+  - A row of 10 000 cubes hollowed (`xtask boundary s3 10000`) takes 12.85 s and 3.00 GB
+    (`boundary.py`, 2026-12-26), 9.95 s and 1.81 GB before a shell's surface was taken by
+    Hermite data and a QEF (0803b60, ADR-0045), its memory within 1 GB of the probe's 4 GB
+    stop.
   - That row closed by 0.3 in place of hollowed holds 6336987136 B in 60.43 s, release
     profile, past the probe's 4 GB and 60 s, and 5765398528 B in 28.47 s by `pentola`
     (`spikes/q39c-pentola311`, 2026-12-26); no row of the probe closes or offsets many
@@ -123,7 +121,7 @@ History is in git.
     boundary's 4 GB, whose largest case Q39 had not run (2026-12-26).
   - The rule for measuring them on 3.1.1 held nested shells to a figure of a run stopped at
     60 s, seen only once measured, and the whole was run again to their end (2026-12-26).
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 

@@ -3,7 +3,7 @@
 
 use brodo::error::TreeError;
 use brodo::grid::Grid;
-use brodo::topology::{Location, Topology, TopologyEditor};
+use brodo::topology::{Topology, TopologyEditor};
 use brodo::tree::{Coord, TileLevel};
 
 use super::OpError;
@@ -98,27 +98,6 @@ pub(crate) fn fate(values: &[f32; LEAF_VOXELS], within: impl Fn(f32) -> bool) ->
     }
 }
 
-/// The edits narrowing `grid` to `band`: each leaf holding no voxel within it deactivated,
-/// then each of those inside added back as a tile; and those tiles' origins, in the leaves'
-/// order.
-pub(crate) fn pruning(grid: &Grid<f32>, band: f64) -> Result<(Vec<Edit>, Vec<Coord>), OpError> {
-    let t = grid.topology();
-    let (mut edits, mut tiles) = (Vec::new(), Vec::new());
-    for n in t.leaf_numbers() {
-        let o = t.leaf_origin(n)?;
-        match fate(grid.field().leaf(t, n)?, |v| f64::from(v).abs() < band) {
-            Fate::Leaf => {}
-            Fate::Tile => {
-                edits.push(Edit::Deactivate(o));
-                tiles.push(o);
-            }
-            Fate::Background => edits.push(Edit::Deactivate(o)),
-        }
-    }
-    edits.extend(tiles.iter().map(|o| Edit::AddTile(*o)));
-    Ok((edits, tiles))
-}
-
 /// One edit of a topology.
 #[derive(Clone, Copy)]
 pub(crate) enum Edit {
@@ -128,8 +107,6 @@ pub(crate) enum Edit {
     Split(Coord),
     /// A leaf-sized tile where there was the background.
     AddTile(Coord),
-    /// The leaf holding the voxel removed, the background left.
-    Deactivate(Coord),
 }
 
 /// Applies `edits` in order.
@@ -138,7 +115,6 @@ pub(crate) fn apply(e: &mut TopologyEditor<'_>, edits: &[Edit]) -> Result<(), Tr
         Edit::Activate(o) => e.activate(o).map(|_| ()),
         Edit::Split(o) => e.split_tile(o),
         Edit::AddTile(o) => e.add_tile(TileLevel::Lower, o),
-        Edit::Deactivate(o) => e.deactivate(o).map(|_| ()),
     })
 }
 
@@ -156,20 +132,6 @@ pub(crate) fn of_regions(
     let inside = to_f32(-band);
     set_tiles(&mut grid, |_, _| Ok(inside))?;
     Ok(grid)
-}
-
-/// Every leaf holding no voxel within the band made a tile inside, or left to the
-/// background outside.
-pub(crate) fn prune(grid: &mut Grid<f32>, band: f64) -> Result<(), OpError> {
-    let (edits, tiles) = pruning(grid, band)?;
-    grid.edit(|e| apply(e, &edits))?;
-    let inside = to_f32(-band);
-    for o in tiles {
-        if let Location::Tile(n, _) = grid.topology().locate(o) {
-            grid.set_tile(n, inside)?;
-        }
-    }
-    Ok(())
 }
 
 #[cfg(test)]
