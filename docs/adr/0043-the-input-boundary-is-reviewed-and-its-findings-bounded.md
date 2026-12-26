@@ -39,8 +39,11 @@ and 3.50 GB at M9's review, 28.38 s and 3.46 GB at the retrospective, which the 
 failed on. Its figure was raised to 28.64 s and 3.45 GB (2026-12-04, at `7f48cd5`, load
 2.06 2.10 1.98 at the start), the cost of a shell's surface by Hermite data and a QEF
 (0803b60, ADR-0045): 9.95 s and 1.81 GB at its parent `341ed10`, 28.45 s and 3.45 GB at
-it, each by `timed.py` the same day (the owner, 2026-12-04). Its memory is within 0.55 GB
-of the probe's 4 GB stop.
+it, each by `timed.py` the same day (the owner, 2026-12-04). With shells `pentola`'s
+(ADR-0060, 2026-12-26) three figures are set again by `boundary.py`'s run that day: `s2 16`
+to 13.08 s and 0.38 GB and `s2 16 h` to 14.04 s and 0.38 GB, in place of a stop at 60 s with
+0.16 and 0.17 GB, so that a return to the stop fails; and `s3 10000` lowered to 12.85 s and
+3.00 GB, within 1 GB of the probe's 4 GB stop.
 
 **The limits the reviews decided**, each still in the code:
 
@@ -106,8 +109,8 @@ of the probe's 4 GB stop.
   time grows, 16 levels taking 145.93 s at the base, 234.98 s and 134.25 s with them, in
   the dev profile. The owner decided (2026-12-03) that this time is accepted, not fixed:
   k shells nested cost about k²/2 levels' searches, the price of a wall taken from its
-  operand's mesh, and `Shell::MOST_NESTED` bounds it; `s2 16` is stopped past the probe's
-  60 s.
+  operand's mesh, and `Shell::MOST_NESTED` bounds it; `s2 16` was stopped past the probe's
+  60 s until shells were `pentola`'s, and has ended in 13.08 s since (2026-12-26).
 - M8's (2026-12-08), of `sensitivity` and `Graph::tangents`, the ways a read graph's
   derivative is taken: no limit added. The probe runs a chain of 99 990 formulas (`d1`),
   a chain of 3770 formulas of 512 operands each, 16 742 170 bytes, the most the reader's
