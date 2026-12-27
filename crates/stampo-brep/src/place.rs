@@ -10,6 +10,7 @@ use arris::math::{Isometry, Point3, Reflection, Vec3};
 use arris::ops::{mirror, transform};
 use arris::topo::{Body, Model};
 use stampo::Affine;
+use stampo::vector::{cross, dot};
 use stampo_param::NodeId;
 
 use crate::error::BrepError;
@@ -29,9 +30,8 @@ pub(crate) fn placed(
     scale: f64,
 ) -> Result<Body, BrepError> {
     let (q, [tx, ty, tz]) = g.parts();
-    let [[q00, q01, q02], [q10, q11, q12], [q20, q21, q22]] = q;
-    let det = q00 * (q11 * q22 - q12 * q21) - q01 * (q10 * q22 - q12 * q20)
-        + q02 * (q10 * q21 - q11 * q20);
+    let [q0, q1, q2] = q;
+    let det = dot(q0, cross(q1, q2));
     let (body, [[a0, a1, a2], [b0, b1, b2], [c0, c1, c2]]) = if det < 0.0 {
         let plane = Reflection::plane_through(Point3::new(0.0, 0.0, 0.0), Vec3::new(0.0, 0.0, 1.0))
             .map_err(|e| kernel::refused(node, e))?;

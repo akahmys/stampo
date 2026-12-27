@@ -156,6 +156,11 @@ Whether one form can serve both was Q47, answered by `spikes/r3-profile` (ADR-00
 
 **Check:** the bits unchanged, unless the unit's plan shows a change and its ADR.
 
+- **Done (2026-12-27, ADR-0017):** `Place` and `Placement` serve the SDF and the B-rep; a
+  shape's box is placed one way; a transform's map and its tangents are one formula; a TPMS is
+  placed as a shape is. The angle beside the general part stays, by ADR-0017's measurement.
+  The matrix helpers stay in `transform.rs`, their one user, generic over the dual number.
+
 ### R5. One walk of the instances
 
 **C6.** One evaluation walks a graph's instances several times:
@@ -196,6 +201,13 @@ second way, with its own `Instance`, kept in step by a comment (87–88).
   they keep their hand-written arithmetic until a test holds them.
 
 Whether one normal can serve every output is open: a spike first.
+
+- **Found with R4 (2026-12-27), a defect.** A TPMS's crossings' normals are now and then the
+  mesh's, not the surface's, no foot found: of unplaced sheets at five periods off the
+  lattice, voxel 0.5, at most 6 of 3567 on the gyroid of period 10.37, by up to 0.193 rad on
+  the diamond of 7.3 (`tests/tpms.rs`'s check). Why the search does not settle is unmeasured.
+  A cylinder less a gyroid sheet of period 4 and thickness 1.23, at a voxel of 0.25, is
+  refused Hermite data by `NoNormal` at one crossing, before R4 as after.
 
 ### R7. Searches and their tolerances
 

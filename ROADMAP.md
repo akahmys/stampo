@@ -9,15 +9,14 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the rework's R3 (2026-12-27, Q47, ADR-0012): a profile, a polygon or a curve, is
-  checked as one thing when its node is added and evaluated behind one type (`region.rs`),
-  a curve by its spans; a curve profile's sensitivity past a corner, and the sign of a sample
-  on its corner or knot, are mended.
+- **Done**: the rework's R4 (2026-12-27, ADR-0017): the SDF and the B-rep place a thing by
+  one `Place` and `Placement`, a box one way, a transform's map and tangents one formula; a
+  TPMS is evaluated wherever a transform or a pattern puts it.
 - **Next**, in the owner's order (2026-11-30), each unit's plan approved first
   (PLANNING.md §7):
   1. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
-     R2, R3 and R8 done, R4 next); then the code read crate by crate, by a subagent given the code
+     R2, R3, R4 and R8 done, R5 next); then the code read crate by crate, by a subagent given the code
      alone as well as by the session, each finding a test failing before its fix; then the
      documents against measurement and the rules enforced by nothing, about twenty units.
      `docs/review/` is removed when it closes.
@@ -119,12 +118,18 @@ History is in git.
   - M4's housing at a voxel of 2 has 60 Hermite crossings one side alone has, against the
     housing moved 1e-7 along ADR-0044's probe, before R3's unit as after it (2026-12-27).
     Why is unmeasured; its one profile is a polygon.
+  - A TPMS's crossing has now and then its mesh's normal, not its surface's, up to 0.193 rad
+    off, 6 of 5901 on a diamond of period 7.3 at a voxel of 0.5, before R4 as after
+    (2026-12-27, [docs/review/rework.md](docs/review/rework.md) R6); a cylinder less a sheet
+    was refused by `NoNormal` at one crossing.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - ADR-0012's spike bounded a curve's change by 2.063e-10 and M3's bracket's by 119
     crossings moved; measured wider on the code built, 5.601e-10, and 132 made or gone.
   - No test held the sign of a sample on a curve's corner, wrong by ADR-0044 at 22 of M3's
     bracket's, nor a curve profile's sensitivity past one (2026-12-27).
-- **Units since the last retrospective**: 1 (at most 5)
+  - No test held a sheet's normal off the lattice: `tests/tpms.rs`'s periods, 10 and 20,
+    show none of the mesh's normals that five others do (2026-12-27).
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 

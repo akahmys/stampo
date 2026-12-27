@@ -1,4 +1,4 @@
-//! The boxes a shape's band lies in, unturned, and the box holding every shape an instance
+//! The boxes shapes lie in, unplaced, and the box holding the band of every shape an instance
 //! reaches (ARCHITECTURE.md §5).
 
 use std::collections::BTreeSet;
@@ -29,7 +29,7 @@ pub(crate) fn reached_bounds(
             continue;
         }
         let node = graph.get(id)?;
-        if let Some(bounds) = shape_bounds(node, graph, settings)? {
+        if let Some(bounds) = shape_bounds(node, graph)? {
             let turned = placements
                 .placement(id, place)?
                 .bounds(&bounds, settings.band_width())
@@ -59,28 +59,20 @@ pub(crate) fn reached_bounds(
     Ok(out)
 }
 
-/// The box outside which the distance of the shape `node` is at least the band's
-/// half-width, unturned; none for a node that is no shape, which rasterizes nothing of its
+/// The box the shape `node` lies in, unplaced; none for a node that is no shape, which rasterizes nothing of its
 /// own.
 pub(crate) fn shape_bounds(
     node: &Node,
     graph: &Graph,
-    settings: &Settings,
 ) -> Result<Option<raster::Bounds>, EvalError> {
     match node.role() {
-        Role::Shape(shape) => shape_box(shape, graph, settings).map(Some),
+        Role::Shape(shape) => shape_box(shape, graph).map(Some),
         Role::Placed(_) | Role::Joined(_) | Role::Meshed(_) | Role::Other(_) => Ok(None),
     }
 }
 
-/// The box outside which the distance of `shape` is at least the band's half-width,
-/// unturned.
-pub(crate) fn shape_box(
-    shape: Shape<'_>,
-    graph: &Graph,
-    settings: &Settings,
-) -> Result<raster::Bounds, EvalError> {
-    let band = settings.band_width();
+/// The box `shape` lies in, unplaced.
+pub(crate) fn shape_box(shape: Shape<'_>, graph: &Graph) -> Result<raster::Bounds, EvalError> {
     // A curve lies within its control points' hull, its weights being positive.
     let points = |profile: &Profile| -> Result<Vec<[f64; 2]>, EvalError> {
         match profile {
@@ -125,10 +117,7 @@ pub(crate) fn shape_box(
             ([lo[0] - r, lo[1] - r], [hi[0] + r, hi[1] + r], lo[2] - r, hi[2] + r)
         }
     };
-    Ok(raster::Bounds {
-        lo: [lo[0] - band, lo[1] - band, z_min - band],
-        hi: [hi[0] + band, hi[1] + band, z_max + band],
-    })
+    Ok(raster::Bounds { lo: [lo[0], lo[1], z_min], hi: [hi[0], hi[1], z_max] })
 }
 
 /// The smallest and largest of a profile's coordinates, each axis apart.

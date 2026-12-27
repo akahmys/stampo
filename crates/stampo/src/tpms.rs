@@ -31,7 +31,7 @@ use crate::grid::nearest::Nearest;
 use crate::raster::Bounds;
 use crate::scalar::{self, Dual, Probe};
 use crate::settings::Settings;
-use crate::transform::Rotation;
+use crate::transform::Placement;
 use crate::vector::{SQRT_3, sub, unit};
 
 /// √3, by which g is scaled below f's change: the largest |∇f|/k sampled over a period on
@@ -51,7 +51,12 @@ pub(crate) struct Sheet {
 }
 
 impl Sheet {
-    /// f at `p`, unturned: the surface's field at 2π p / period.
+    /// The sheet placed by `placement`.
+    pub(crate) const fn placed(self, placement: Placement) -> Placed {
+        Placed { sheet: self, placement }
+    }
+
+    /// f at `p`, unplaced: the surface's field at 2π p / period.
     pub(crate) fn field(&self, p: [f64; 3]) -> f64 {
         let [x, y, z] = p.map(|c| c * TAU / self.period);
         let ((sx, cx), (sy, cy), (sz, cz)) = (x.sin_cos(), y.sin_cos(), z.sin_cos());
@@ -62,7 +67,7 @@ impl Sheet {
         }
     }
 
-    /// ∇f at `p`, unturned, in closed form.
+    /// ∇f at `p`, unplaced, in closed form.
     fn gradient(&self, p: [f64; 3]) -> [f64; 3] {
         let k = TAU / self.period;
         let [x, y, z] = p.map(|c| c * k);
@@ -79,22 +84,50 @@ impl Sheet {
         g.map(|c| c * k)
     }
 
-    /// The point of the surface f = 0 nearest `p`, unturned, found from `start` near it by
+    /// The point of the surface f = 0 nearest `p`, unplaced, found from `start` near it by
     /// [`foot::foot`], its stop a part of the period; none where it finds none.
     fn foot(&self, p: [f64; 3], start: [f64; 3]) -> Option<[f64; 3]> {
         let surface =
             |x| Ok::<_, std::convert::Infallible>(Some((self.field(x), self.gradient(x))));
         foot::foot(surface, p, start, self.period).unwrap_or_else(|never| match never {})
     }
+}
+
+/// A sheet in place: its surface's field at the point mapped back, its thickness times the
+/// placement's scale.
+#[derive(Clone, Copy)]
+pub(crate) struct Placed {
+    sheet: Sheet,
+    placement: Placement,
+}
+
+impl Placed {
+    /// f at `p`.
+    fn field(&self, p: [f64; 3]) -> f64 {
+        self.sheet.field(self.placement.invert(p))
+    }
+
+    /// Half its thickness.
+    fn half(&self) -> f64 {
+        0.5 * (self.placement.scale() * self.sheet.thickness)
+    }
 
     /// How far past a solid's regions the box of g's leaves reaches: the band, half the
     /// thickness and a leaf.
-    pub(crate) fn margin(&self, settings: &Settings) -> f64 {
-        settings.band_width() + 0.5 * self.thickness + LEAF_EDGE as f64 * settings.voxel_size()
+    fn margin(&self, settings: &Settings) -> f64 {
+        settings.band_width() + self.half() + LEAF_EDGE as f64 * settings.voxel_size()
+    }
+
+    /// The unit direction from the surface's point nearest `p`, found from `start` near it,
+    /// to `p`; none where it finds none.
+    fn away(&self, p: [f64; 3], start: [f64; 3]) -> Option<[f64; 3]> {
+        let local = self.placement.invert(p);
+        let x = self.sheet.foot(local, self.placement.invert(start))?;
+        Some(self.placement.direction(unit(sub(local, x))))
     }
 }
 
-/// `body` cut to the sheet `sheet` turned by `angle`: at every voxel of its leaves and
+/// `body` cut to the sheet `sheet` placed by `placement`: at every voxel of its leaves and
 /// tiles the larger of its value and the sheet's.
 ///
 /// The sheet is held as its negation in a grid with a leaf at each of `body`'s leaves and
@@ -113,19 +146,19 @@ impl Sheet {
 pub(crate) fn cut(
     node: NodeId,
     body: LevelSet,
-    (sheet, angle): (Sheet, f64),
+    (sheet, placement): (Sheet, Placement),
     settings: &Settings,
 ) -> Result<(LevelSet, Option<SheetField>), EvalError> {
     let Some(origins) = regions_of(body.grid().topology())? else {
         return Ok((body, None));
     };
-    let (band, rotation) = (settings.band_width(), Rotation::about_z(angle));
-    let g = mid_surface(node, &origins, sheet, rotation, settings)?;
+    let (band, sheet) = (settings.band_width(), sheet.placed(placement));
+    let g = mid_surface(node, &origins, &sheet, settings)?;
     let mesh = grid_mesh(&g, &settings.voxel_to_world())?;
-    let reach = band + 0.5 * sheet.thickness;
+    let reach = band + sheet.half();
     let nearest = Nearest::new(mesh)?;
     let mut negated = of_regions(&origins, &[], band)?;
-    let field = SheetField { sheet, rotation, nearest, reach };
+    let field = SheetField { sheet, nearest, reach };
     negated.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
         for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
             *value = sampled(-field.signed(settings.centre(v)), band)?;
@@ -139,8 +172,7 @@ pub(crate) fn cut(
 /// A sheet's field at any point, from the mesh its voxels were valued from: the same
 /// distance less half the thickness, out to the same reach (ADR-0020).
 pub(crate) struct SheetField {
-    sheet: Sheet,
-    rotation: Rotation,
+    sheet: Placed,
     nearest: Nearest,
     reach: f64,
 }
@@ -148,7 +180,7 @@ pub(crate) struct SheetField {
 impl SheetField {
     /// The field at `p`, as the sheet's voxels have it before clamping.
     pub(crate) fn at(&self, p: [f64; 3]) -> f64 {
-        self.nearest.distance(p, self.reach) - 0.5 * self.sheet.thickness
+        self.nearest.distance(p, self.reach) - self.sheet.half()
     }
 
     /// The field at `p` as a shape's is taken (ADR-0044 item 1): where it is zero, ±ε by its
@@ -167,10 +199,8 @@ impl SheetField {
     /// NaN where it is not found, or `p` lies on the surface.
     pub(crate) fn dual(&self, p: [f64; 3], probe: &Probe) -> Dual {
         let (d, foot) = self.nearest.nearest(p, self.reach);
-        let value = d - 0.5 * self.sheet.thickness;
-        let local = self.rotation.invert(p);
-        let found = foot.and_then(|q| self.sheet.foot(local, self.rotation.invert(q)));
-        let gradient = found.map_or([f64::NAN; 3], |x| self.rotation.apply(unit(sub(local, x))));
+        let value = d - self.sheet.half();
+        let gradient = foot.and_then(|q| self.sheet.away(p, q)).unwrap_or([f64::NAN; 3]);
         Dual::new(value, gradient, probe)
     }
 
@@ -184,7 +214,7 @@ impl SheetField {
             Some(q) if d > 0.0 => sub(p, q).map(|c| c / d),
             _ => [f64::NAN; 3],
         };
-        let positive = self.sheet.field(self.rotation.invert(p)) >= 0.0;
+        let positive = self.sheet.field(p) >= 0.0;
         Face { ordinal: if positive { 0 } else { 1 }, normal }
     }
 }
@@ -195,13 +225,12 @@ fn regions_of(t: &Topology) -> Result<Option<Vec<Coord>>, EvalError> {
     Ok(if origins.is_empty() { None } else { Some(origins) })
 }
 
-/// g turned by `rotation`, rasterized with a leaf at every leaf-sized region of the box of
+/// g of `sheet`, rasterized with a leaf at every leaf-sized region of the box of
 /// `origins`' regions grown by the sheet's margin, a grid to mesh.
 fn mid_surface(
     node: NodeId,
     origins: &[Coord],
-    sheet: Sheet,
-    rotation: Rotation,
+    sheet: &Placed,
     settings: &Settings,
 ) -> Result<Grid<f32>, EvalError> {
     let (h, band) = (settings.voxel_size(), settings.band_width());
@@ -227,10 +256,11 @@ fn mid_surface(
         }
     }
     let mut grid = of_regions(&leaves, &[], band)?;
-    let k = TAU / sheet.period;
+    let slope = TAU / sheet.sheet.period * SCALE;
+    let scale = sheet.placement.scale();
     grid.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
         for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
-            let g = sheet.field(rotation.invert(settings.centre(v))) / (k * SCALE);
+            let g = scale * (sheet.field(settings.centre(v)) / slope);
             *value = sampled(g, band)?;
         }
         Ok(())
@@ -238,9 +268,9 @@ fn mid_surface(
     Ok(grid)
 }
 
-/// The box of g's leaves for a solid within `body`, the turned box of the shapes it
+/// The box of g's leaves for a solid within `body`, the placed box of the shapes it
 /// reaches: `body` grown by the sheet's margin, to count before anything is allocated.
-pub(crate) fn mesh_bounds(body: &Bounds, sheet: Sheet, settings: &Settings) -> Bounds {
+pub(crate) fn mesh_bounds(body: &Bounds, sheet: &Placed, settings: &Settings) -> Bounds {
     let m = sheet.margin(settings) + LEAF_EDGE as f64 * settings.voxel_size();
     Bounds { lo: body.lo.map(|c| c - m), hi: body.hi.map(|c| c + m) }
 }

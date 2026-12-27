@@ -811,7 +811,7 @@ fn kinds<'s>(
     let kind = |(id, step): &'s (NodeId, Step<'_>)| -> Result<Kind<'s>, EvalError> {
         Ok(match step {
             Step::Shape(_, placement, _) => {
-                let b = shape_bounds(graph.get(*id)?, graph, widened)?;
+                let b = shape_bounds(graph.get(*id)?, graph)?;
                 Kind::Shape(b.map(|b| placement.bounds(&b, widened.band_width())))
             }
             Step::Union(parts) => Kind::Union(parts),

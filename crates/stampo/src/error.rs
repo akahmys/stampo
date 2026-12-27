@@ -108,12 +108,6 @@ pub enum EvalError {
         /// The lattice.
         node: NodeId,
     },
-    /// A TPMS placed by a transform, which is not evaluated yet (ADR-0017).
-    #[error("node {node}: a TPMS placed by a transform")]
-    TransformedSheet {
-        /// The TPMS.
-        node: NodeId,
-    },
     /// An offset would add more leaf-sized regions than allowed, or reach past brodo's
     /// coordinates.
     #[error("an offset adds {regions} regions, past the {most} allowed")]

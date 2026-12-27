@@ -14,8 +14,8 @@ use crate::vector::SQRT_3;
 /// 3.5 voxels along each axis.
 const REACH_VOXELS: f64 = 3.5 * SQRT_3;
 
-/// A box in world coordinates outside which the distance is at least the band's
-/// half-width: the node's own bounding box, grown by it.
+/// A box with its edges along the axes: a shape's own, or, grown by the band, the one
+/// outside which its distance is at least the band's half-width.
 #[derive(Clone, Copy)]
 pub(crate) struct Bounds {
     /// The lower corner.
@@ -39,6 +39,17 @@ impl Bounds {
             lo: [0, 1, 2].map(|a| self.lo[a].max(other.lo[a])),
             hi: [0, 1, 2].map(|a| self.hi[a].min(other.hi[a])),
         }
+    }
+
+    /// The box of its eight corners mapped by `map`.
+    pub(crate) fn mapped(self, map: impl Fn([f64; 3]) -> [f64; 3]) -> Self {
+        let mut out = Self { lo: [f64::INFINITY; 3], hi: [f64::NEG_INFINITY; 3] };
+        let ends = [self.lo, self.hi];
+        for corner in 0..8_usize {
+            let p = map([0, 1, 2].map(|a| ends[corner >> a & 1][a]));
+            out = out.hull(Self { lo: p, hi: p });
+        }
+        out
     }
 
     /// The box grown outwards by `margin` along every axis.

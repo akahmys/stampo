@@ -7,11 +7,13 @@ use std::sync::Arc;
 
 use pentola::sdf::Sdf as LevelSet;
 use stampo_param::{
-    CircularPattern, Graph, GraphError, Joined, Meshed, Node, NodeId, Placed, Role, Tangents, Value,
+    CircularPattern, Graph, GraphError, Joined, LinearPattern, Meshed, Node, NodeId, Placed, Role,
+    Tangents, Value,
 };
 
 use crate::bounds::{reached_bounds, shape_box};
 use crate::error::EvalError;
+use crate::scalar::{Scalar, Sens};
 use crate::settings::Settings;
 use crate::transform::{Affine, Placement};
 use crate::{beams, lattice, raster, sheet, tpms, transform};
@@ -27,20 +29,27 @@ pub const MAX_PLACEMENTS: u32 = 1 << 20;
 /// Where an instance is placed: the bits of its angle about z, and the row of its general
 /// part, 0 for none, so that instances compare and order by node, then angle, as before.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub(crate) struct Place {
+pub struct Place {
     /// The angle's bits.
-    pub(crate) angle: u64,
+    angle: u64,
     /// The general part's row in [`Placements`].
-    pub(crate) row: u32,
+    row: u32,
 }
 
 impl Place {
     /// The root's: no turn, no general part.
-    pub(crate) const ROOT: Self = Self { angle: 0, row: 0 };
+    pub const ROOT: Self = Self { angle: 0, row: 0 };
 
     /// The angle about z, in radians.
-    pub(crate) const fn angle(self) -> f64 {
+    const fn angle(self) -> f64 {
         f64::from_bits(self.angle)
+    }
+
+    /// The place of copy `k` of `count` of a circular pattern's here: turned on about z, by
+    /// [`crate::copy_angle`].
+    #[must_use]
+    pub fn turned(self, k: u32, count: u32) -> Self {
+        Self { angle: transform::copy_angle(self.angle(), k, count).to_bits(), row: self.row }
     }
 }
 
@@ -95,17 +104,14 @@ impl Placements {
         self.by.clone()
     }
 
-    /// ∂`value`/∂ its parameter, zero for none.
-    fn tangent(&self, value: Value) -> f64 {
-        self.by.as_deref().map_or(0.0, |t| t.of(value))
+    /// `value` read from `graph`, and its tangent by the parameter, zero for none.
+    fn number(&self, graph: &Graph, value: Value) -> Result<Sens, EvalError> {
+        let d = self.by.as_deref().map_or(0.0, |t| t.of(value));
+        Ok(Sens { v: graph.number(value)?, d })
     }
 
     /// The general part of row `row`, none for row 0.
-    ///
-    /// # Errors
-    ///
-    /// [`GraphError::UnknownNode`], naming `node`, for a row not held.
-    pub fn general(&self, node: NodeId, row: u32) -> Result<Option<Affine>, EvalError> {
+    fn general(&self, node: NodeId, row: u32) -> Result<Option<Affine>, EvalError> {
         if row == 0 {
             return Ok(None);
         }
@@ -114,75 +120,56 @@ impl Placements {
     }
 
     /// Where the instance of `node` at `place` is placed.
-    pub(crate) fn placement(&self, node: NodeId, place: Place) -> Result<Placement, EvalError> {
+    ///
+    /// # Errors
+    ///
+    /// [`GraphError::UnknownNode`], naming `node`, for a place of another table's.
+    pub fn placement(&self, node: NodeId, place: Place) -> Result<Placement, EvalError> {
         Ok(Placement::new(place.angle(), self.general(node, place.row)?))
     }
 
-    /// The row of G · Rz(`angle`) · T, G the general part of `row` and T the transform
-    /// `node`'s map `t`: the general part of an instance at `angle` and `row` moved by the
-    /// transform, its angle then zero; a new row if none holds it.
+    /// The place of an instance at `place` moved by the transform `node`'s map `t`: the
+    /// general part G · Rz(α) · t, its angle zero; a new row if none holds it.
     ///
     /// # Errors
     ///
     /// [`EvalError::TooManyPlacements`] for a row past [`MAX_PLACEMENTS`], naming `node`;
-    /// those of [`Placements::general`].
-    pub fn moved(
-        &mut self,
-        node: NodeId,
-        angle: f64,
-        row: u32,
-        t: &Affine,
-    ) -> Result<u32, EvalError> {
-        let g = self.general(node, row)?.unwrap_or(Affine::IDENTITY);
-        let bits = g.then(angle, t);
-        let key = key(&bits);
+    /// those of [`Placements::placement`].
+    pub fn moved(&mut self, node: NodeId, place: Place, t: &Affine) -> Result<Place, EvalError> {
+        let g = self.general(node, place.row)?.unwrap_or(Affine::IDENTITY);
+        let general = g.then(place.angle(), t);
+        let key = key(&general);
         if let Some(row) = self.numbers.get(&key) {
-            return Ok(*row);
+            return Ok(Place { angle: 0, row: *row });
         }
         let row = u32::try_from(self.rows.len()).unwrap_or(u32::MAX);
         if row > MAX_PLACEMENTS {
             return Err(EvalError::TooManyPlacements { node, most: MAX_PLACEMENTS });
         }
-        self.rows.push(bits);
+        self.rows.push(general);
         self.numbers.insert(key, row);
-        Ok(row)
+        Ok(Place { angle: 0, row })
     }
 
-    /// The rows of a linear pattern `node`'s `count` copies, in their order, of an instance
-    /// at `angle` and `row`: copy k moved by k times `step`, not a sum of steps, which rounds.
+    /// The places of the copies of `pattern`, the node `node` of `graph`, at `place`, in
+    /// their order: copy k moved by k times the step, not a sum of steps, which rounds.
     ///
     /// # Errors
     ///
-    /// Those of [`Placements::moved`].
+    /// The graph's, reading the count and the step; those of [`Placements::moved`].
     pub fn linear(
         &mut self,
-        node: NodeId,
-        (angle, row): (f64, u32),
-        step: [f64; 3],
-        count: u32,
-    ) -> Result<Vec<u32>, EvalError> {
-        self.linear_with(node, (angle, row), (step, [0.0; 3]), count)
-    }
-
-    /// [`Placements::linear`], the step's tangent by a parameter `d_step` (ADR-0055).
-    ///
-    /// # Errors
-    ///
-    /// Those of [`Placements::moved`].
-    pub(crate) fn linear_with(
-        &mut self,
-        node: NodeId,
-        (angle, row): (f64, u32),
-        (step, d_step): ([f64; 3], [f64; 3]),
-        count: u32,
-    ) -> Result<Vec<u32>, EvalError> {
+        graph: &Graph,
+        (node, pattern): (NodeId, &LinearPattern),
+        place: Place,
+    ) -> Result<Vec<Place>, EvalError> {
+        let count = graph.copies(node, pattern.count())?;
+        let [x, y, z] = pattern.step();
+        let step = [self.number(graph, x)?, self.number(graph, y)?, self.number(graph, z)?];
         (0..count)
             .map(|k| {
-                let moved = Affine::translation_with(
-                    step.map(|e| f64::from(k) * e),
-                    d_step.map(|e| f64::from(k) * e),
-                );
-                self.moved(node, angle, row, &moved)
+                let k = Sens::from_f64(f64::from(k));
+                self.moved(node, place, &Affine::translation_with(step.map(|e| k * e)))
             })
             .collect()
     }
@@ -190,8 +177,7 @@ impl Placements {
 
 /// The instances a node placed at `place` is the union of: its operands at the same place,
 /// each once however often a union repeats it, a pattern's copies of its operand, or a
-/// transform's operand moved; [`EvalError::TransformedSheet`] for a TPMS placed by a
-/// transform.
+/// transform's operand moved.
 pub(crate) fn parts(
     graph: &Graph,
     id: NodeId,
@@ -216,12 +202,7 @@ pub(crate) fn parts(
         Role::Meshed(Meshed::Offset(o)) => vec![(o.operand(), place)],
         Role::Meshed(Meshed::Opening(o)) => vec![(o.operand(), place)],
         Role::Meshed(Meshed::Closing(c)) => vec![(c.operand(), place)],
-        Role::Meshed(Meshed::Tpms(t)) => {
-            if place.row != 0 {
-                return Err(EvalError::TransformedSheet { node: id });
-            }
-            vec![(t.body(), place)]
-        }
+        Role::Meshed(Meshed::Tpms(t)) => vec![(t.body(), place)],
         Role::Meshed(Meshed::Lattice(l)) => {
             if place != Place::ROOT {
                 return Err(EvalError::PlacedLattice { node: id });
@@ -235,17 +216,12 @@ pub(crate) fn parts(
             copies(graph, id, pattern, place)?.collect()
         }
         Role::Placed(Placed::LinearPattern(pattern)) => {
-            let (count, [x, y, z]) = (graph.copies(id, pattern.count())?, pattern.step());
-            let step = [graph.number(x)?, graph.number(y)?, graph.number(z)?];
-            let d_step = [x, y, z].map(|v| placements.tangent(v));
-            let rows =
-                placements.linear_with(id, (place.angle(), place.row), (step, d_step), count)?;
-            rows.into_iter().map(|row| (pattern.operand(), Place { angle: 0, row })).collect()
+            let copies = placements.linear(graph, (id, pattern), place)?;
+            copies.into_iter().map(|copy| (pattern.operand(), copy)).collect()
         }
         Role::Placed(Placed::Transform(t)) => {
             let moved = Affine::of_by(graph, t, placements.by.as_deref())?;
-            let row = placements.moved(id, place.angle(), place.row, &moved)?;
-            vec![(t.operand(), Place { angle: 0, row })]
+            vec![(t.operand(), placements.moved(id, place, &moved)?)]
         }
     })
 }
@@ -258,10 +234,7 @@ fn copies(
     place: Place,
 ) -> Result<impl Iterator<Item = Instance>, EvalError> {
     let (operand, count) = (pattern.operand(), graph.copies(id, pattern.count())?);
-    Ok((0..count).map(move |k| {
-        let angle = transform::copy_angle(place.angle(), k, count).to_bits();
-        (operand, Place { angle, row: place.row })
-    }))
+    Ok((0..count).map(move |k| (operand, place.turned(k, count))))
 }
 
 /// How many times each instance `root` reaches is used: once by `root`'s caller, and once
@@ -422,7 +395,8 @@ fn meshed_regions(
         Meshed::Tpms(t) => {
             // g's leaves in the box of the body's shapes grown, and the sheet's leaves at the
             // body's regions, at most as many as the box holds.
-            let mesh = tpms::mesh_bounds(&solid, sheet(graph, t)?, settings);
+            let sheet = sheet(graph, t)?.placed(placements.placement(id, place)?);
+            let mesh = tpms::mesh_bounds(&solid, &sheet, settings);
             (count(&mesh)?.saturating_add(count(&solid)?), mesh)
         }
     }))
@@ -442,7 +416,7 @@ fn own_regions(
             return meshed_regions(graph, (id, place), meshed, settings, placements);
         }
         Role::Shape(shape) => {
-            let bounds = shape_box(shape, graph, settings)?;
+            let bounds = shape_box(shape, graph)?;
             let placed = placements.placement(id, place)?.bounds(&bounds, settings.band_width());
             (raster::region_count(id, &placed, settings)?, placed)
         }

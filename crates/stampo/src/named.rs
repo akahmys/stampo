@@ -19,7 +19,7 @@ use crate::grid::mesh::{Mesh, nets};
 use crate::instance::{Place, Placements};
 use crate::reach::Walk;
 use crate::settings::Settings;
-use crate::transform::Affine;
+use crate::transform::Placement;
 use crate::{Sdf, Sheets, finite_points, hermite, kept_meshes, meta, point, sdf_grid};
 
 /// The name of face `face` of the shape `node` of `kind`, the instance at `path` from the
@@ -63,7 +63,7 @@ pub fn faces_at(
 #[derive(Debug, Clone)]
 pub struct FaceNames<'g> {
     graph: &'g Graph,
-    paths: BTreeMap<(NodeId, u64, [u64; 13]), String>,
+    paths: BTreeMap<(NodeId, (u64, [u64; 13])), String>,
 }
 
 impl<'g> FaceNames<'g> {
@@ -78,14 +78,13 @@ impl<'g> FaceNames<'g> {
         let found = point::paths(graph, (root, Place::ROOT), &mut placements)?;
         let mut paths = BTreeMap::new();
         for ((id, place), path) in found {
-            let general = placements.general(id, place.row)?.unwrap_or(Affine::IDENTITY);
-            paths.insert((id, place.angle, general.bits()), path);
+            paths.insert((id, placements.placement(id, place)?.bits()), path);
         }
         Ok(Self { graph, paths })
     }
 
-    /// The names of the faces of the shape `node` placed by `angle` about z, then by
-    /// `general`, by the faces' numbers (`ShapeField::face_name`); none if the root reaches
+    /// The names of the faces of the shape `node` placed by `placement`, whichever table of
+    /// placements it is from, by the faces' numbers (`ShapeField::face_name`); none if the root reaches
     /// no such instance, or if `node` is no shape (a TPMS's sheet and a shell's and a
     /// blend's surfaces are named by Hermite data and named meshes alone).
     ///
@@ -95,11 +94,9 @@ impl<'g> FaceNames<'g> {
     pub fn names(
         &self,
         node: NodeId,
-        angle: f64,
-        general: Option<&Affine>,
+        placement: &Placement,
     ) -> Result<Option<Vec<String>>, EvalError> {
-        let bits = general.unwrap_or(&Affine::IDENTITY).bits();
-        let Some(path) = self.paths.get(&(node, angle.to_bits(), bits)) else {
+        let Some(path) = self.paths.get(&(node, placement.bits())) else {
             return Ok(None);
         };
         let Role::Shape(shape) = self.graph.get(node)?.role() else {

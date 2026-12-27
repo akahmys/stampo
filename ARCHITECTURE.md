@@ -283,13 +283,14 @@ place; a transform's operand is placed at G · Rz(α) · T, its angle zero, and 
 pattern's copy k as by a transform moving it k times the step, the product, not a sum of
 steps, which rounds. Each G is kept once in a table, `stampo::Placements`, an instance
 keyed by its node, α's bits and G's row, at most 2²⁰ rows (`EvalError::TooManyPlacements`,
-naming the transform or the linear pattern); a TPMS placed by a transform is
-refused (`EvalError::TransformedSheet`), and a beam lattice placed anywhere but at the root's
-place, by a transform or a pattern's copy (`EvalError::PlacedLattice`). The walk takes a pattern's copies one at a time,
-stopping as soon as they pass the budget (§7), and evaluates the instances in the order of
-their ids, each before every one that uses it; a shape is rasterized placed, its box the
-box of its corners placed, the band taken off before a G and put back after. An
-instance's grid is moved to its last user and copied for the others.
+naming the transform or the linear pattern). A beam lattice placed anywhere but at the root's
+place, by a transform or a pattern's copy, is refused (`EvalError::PlacedLattice`). The walk
+takes a pattern's copies one at a time, stopping as soon as they pass the budget (§7), and
+evaluates the instances in the order of their ids, each before every one that uses it; a
+shape is rasterized placed, its box the box of its corners placed, grown by the band. A
+TPMS's sheet is placed as a shape is: its field taken at the point mapped back, its
+thickness times G's scale. An instance's grid is moved to its last user and copied for the
+others.
 
 ### 4.2 Templates
 

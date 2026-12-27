@@ -13,9 +13,7 @@ use std::f64::consts::FRAC_PI_2;
 
 use brodo::topology::Location;
 use stampo::{EvalError, Settings, Unit, evaluate};
-use stampo_param::{
-    CircularPattern, Cylinder, Extrusion, Graph, Node, NodeId, Tpms, TpmsKind, Transform,
-};
+use stampo_param::{CircularPattern, Cylinder, Extrusion, Graph, Node, NodeId, Transform};
 
 type BoxError = Box<dyn Error + Send + Sync>;
 
@@ -174,18 +172,6 @@ fn a_transform_doing_nothing_leaves_the_bits() -> Result<(), BoxError> {
             }
         }
     }
-    Ok(())
-}
-
-/// A TPMS placed by a transform is refused, naming it.
-#[test]
-fn a_transformed_sheet_is_refused() -> Result<(), BoxError> {
-    let mut graph = Graph::new(Unit::Millimetre);
-    let c = graph.add(Node::Cylinder(Cylinder::new(3.0, 0.0, 6.0)))?;
-    let sheet = graph.add(Node::Tpms(Tpms::new(TpmsKind::Gyroid, c, 4.0, 1.0)))?;
-    let root = graph.add(Node::Transform(Transform::new(sheet).moved([1.0, 0.0, 0.0])))?;
-    let refused = evaluate(&graph, root, &settings()?).err();
-    assert_eq!(refused, Some(EvalError::TransformedSheet { node: sheet }));
     Ok(())
 }
 

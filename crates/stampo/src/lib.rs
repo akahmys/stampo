@@ -61,7 +61,7 @@ pub mod voids;
 pub use grid::{scalar, vector};
 
 pub use error::EvalError;
-pub use instance::{MAX_PLACEMENTS, Placements};
+pub use instance::{MAX_PLACEMENTS, Place, Placements};
 pub use mass::{MassProperties, mass_properties, surface_area};
 pub use mesh::{Mesh, surface_nets};
 pub use named::{FaceNames, NamedMesh, faces_at, named_mesh};
@@ -73,7 +73,7 @@ pub use slope::{Facet, area_between, facets};
 pub use stampo_param::Unit;
 pub use stl::write_stl;
 pub use thickness::{ThicknessField, thickness_field, thin_walls};
-pub use transform::{Affine, copy_angle, sin_cos};
+pub use transform::{Affine, Placement, copy_angle, sin_cos};
 pub use visibility::Visibility;
 pub use voids::{Void, closed_voids};
 
@@ -92,10 +92,9 @@ use crate::bounds::shape_box;
 use crate::grid::csg::{self, Hard, Join};
 use crate::grid::{OpError, offset, shell};
 use crate::instance::{take, walked};
-use crate::transform::Placement;
 
 pub(crate) use field::{Face, ShapeField, shape_field, shape_field_by};
-pub(crate) use instance::{Instance, Place, parts, uses};
+pub(crate) use instance::{Instance, parts, uses};
 
 /// What evaluation keeps of each TPMS's and shell's mesh, by instance, for Hermite data
 /// (ADR-0020, ADR-0036).
@@ -545,7 +544,12 @@ fn meshed_grid(
     let (grid, kept) = match meshed {
         Meshed::Tpms(t) => {
             let body = made.handed((t.body(), place))?;
-            let (cut, field) = tpms::cut(id, body, (sheet(graph, t)?, place.angle()), settings)?;
+            let (cut, field) = tpms::cut(
+                id,
+                body,
+                (sheet(graph, t)?, placements.placement(id, place)?),
+                settings,
+            )?;
             (cut, field.map(|f| Kept::Sheet(Arc::new(f))))
         }
         Meshed::Lattice(l) => {
@@ -690,7 +694,7 @@ fn rasterize_shape(
     settings: &Settings,
 ) -> Result<Grid<f32>, EvalError> {
     let field = shape_field(graph, shape)?;
-    let bounds = shape_box(shape, graph, settings)?;
+    let bounds = shape_box(shape, graph)?;
     let placed = placement.bounds(&bounds, settings.band_width());
     let phi = (|p| point::value_at(&field, placement, p), field.lipschitz());
     raster::rasterize(id, &placed, settings, phi)

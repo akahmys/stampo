@@ -5,7 +5,7 @@
 
 use std::collections::BTreeSet;
 
-use stampo::{Affine, Placements};
+use stampo::{Affine, Place, Placements};
 use stampo_param::{Graph, GraphError, Joined, Node, NodeId, Placed, Role};
 
 use crate::error::BrepError;
@@ -16,17 +16,14 @@ use crate::error::BrepError;
 /// time accepted (ADR-0043).
 pub(crate) const MAX_SOLIDS: usize = 1024;
 
-/// A node placed: the node, its angle about z's bits, and the row of its general part in
-/// the walk's table, `stampo`'s [`Placements`], 0 for none, so that instances compare and
-/// order, and are placed, as evaluation's do.
-pub(crate) type Instance = (NodeId, u64, u32);
+/// A node placed: the node, and its place in the walk's table, `stampo`'s [`Placements`], so
+/// that instances compare and order, and are placed, as evaluation's do.
+pub(crate) type Instance = (NodeId, Place);
 
-/// A pattern whose copies are still to be walked: the pattern, its angle's bits and row, its
-/// operand, its count, and the next copy.
+/// A pattern whose copies are still to be walked: the pattern, its place, its operand, its count, and the next copy.
 struct Copies {
     pattern: NodeId,
-    bits: u64,
-    row: u32,
+    place: Place,
     operand: NodeId,
     count: u32,
     next: u32,
@@ -40,8 +37,7 @@ impl Copies {
             return None;
         }
         self.next = k + 1;
-        let angle = stampo::copy_angle(f64::from_bits(self.bits), k, self.count);
-        Some(((self.operand, angle.to_bits(), self.row), self.pattern))
+        Some(((self.operand, self.place.turned(k, self.count)), self.pattern))
     }
 }
 
@@ -69,29 +65,22 @@ fn next(
 /// evaluation moves them (`stampo`'s `instance::parts`).
 fn moved(
     graph: &Graph,
-    (id, bits, row): Instance,
+    (id, place): Instance,
     by: NodeId,
     placements: &mut Placements,
 ) -> Result<Vec<(Instance, NodeId)>, BrepError> {
-    let angle = f64::from_bits(bits);
     let node = graph.get(id)?;
     if let Node::Transform(t) = node {
-        let moved = placements.moved(id, angle, row, &Affine::of(graph, t)?)?;
-        return Ok(vec![((t.operand(), 0.0_f64.to_bits(), moved), by)]);
+        let moved = placements.moved(id, place, &Affine::of(graph, t)?)?;
+        return Ok(vec![((t.operand(), moved), by)]);
     }
     let Node::LinearPattern(pattern) = node else {
         return Err(BrepError::Unsupported { node: id });
     };
-    let (count, [x, y, z]) = (graph.copies(id, pattern.count())?, pattern.step());
-    let step = [graph.number(x)?, graph.number(y)?, graph.number(z)?];
-    // Rows are taken in the copies' order, as evaluation takes them, so that copies number
+    // Places are taken in the copies' order, as evaluation takes them, so that copies number
     // alike; then reversed, so that the stack walks the first first.
-    let rows = placements.linear(id, (angle, row), step, count)?;
-    Ok(rows
-        .into_iter()
-        .rev()
-        .map(|moved| ((pattern.operand(), 0.0_f64.to_bits(), moved), id))
-        .collect())
+    let copies = placements.linear(graph, (id, pattern), place)?;
+    Ok(copies.into_iter().rev().map(|copy| ((pattern.operand(), copy), id)).collect())
 }
 
 /// The shape instances `root` reaches, each once however often it is reached, ordered by
@@ -106,32 +95,32 @@ pub(crate) fn instances(
     let too_many = |node| BrepError::TooMany { node, limit: MAX_SOLIDS };
     let (mut shapes, mut seen, mut placements) =
         (BTreeSet::new(), BTreeSet::new(), Placements::new());
-    let (mut stack, mut patterns) = (vec![((root, 0.0_f64.to_bits(), 0), root)], Vec::new());
-    while let Some(((id, bits, row), by)) = next(&mut stack, &mut patterns) {
-        if !seen.insert((id, bits, row)) {
+    let (mut stack, mut patterns) = (vec![((root, Place::ROOT), root)], Vec::new());
+    while let Some(((id, place), by)) = next(&mut stack, &mut patterns) {
+        if !seen.insert((id, place)) {
             continue;
         }
         match graph.get(id)?.role() {
             Role::Shape(_) | Role::Joined(Joined::Difference(_) | Joined::Intersection(_)) => {
-                shapes.insert((id, bits, row));
+                shapes.insert((id, place));
                 if shapes.len() > MAX_SOLIDS {
                     return Err(too_many(by));
                 }
             }
             Role::Placed(Placed::Union(union)) => {
-                stack.extend(union.operands().iter().map(|o| ((*o, bits, row), by)));
+                stack.extend(union.operands().iter().map(|o| ((*o, place), by)));
             }
             Role::Placed(Placed::Composite(composite)) => {
                 let root = composite.root().ok_or(GraphError::UnknownNode(id))?;
-                stack.push(((root, bits, row), by));
+                stack.push(((root, place), by));
             }
             Role::Placed(Placed::Transform(_) | Placed::LinearPattern(_)) => {
-                stack.extend(moved(graph, (id, bits, row), by, &mut placements)?);
+                stack.extend(moved(graph, (id, place), by, &mut placements)?);
             }
             Role::Placed(Placed::CircularPattern(pattern)) => {
                 let count = graph.copies(id, pattern.count())?;
                 let operand = pattern.operand();
-                patterns.push(Copies { pattern: id, bits, row, operand, count, next: 0 });
+                patterns.push(Copies { pattern: id, place, operand, count, next: 0 });
             }
             Role::Joined(Joined::Blend(_) | Joined::Chamfer(_))
             | Role::Meshed(_)

@@ -44,7 +44,7 @@ pub use read::{Names, Part, ReadLimits, Reader, Triangulation, read, take};
 use std::collections::{BTreeMap, BTreeSet};
 
 use arris::topo::{Body, Model};
-use stampo::{Affine, FaceNames};
+use stampo::{FaceNames, Placement};
 use stampo_param::{
     Brepable, Graph, Joined, Node, NodeId, Profile, Role, Shape, Value, graph_hash,
 };
@@ -209,23 +209,23 @@ pub fn brep(shape: &Brepable<'_>) -> Result<Brep, BrepError> {
     let mut built: Option<(NodeId, u64, Labelled)> = None;
     let (mut model, mut bodies, mut faces, mut written) =
         (Model::default(), Vec::new(), Vec::new(), Written::default());
-    for (node, bits, row) in instances {
+    for (node, place) in instances {
         // A general part's scale is taken into the lengths the solid is built with.
-        let general = placements.general(node, row)?;
-        let size = general.map_or(1.0, |g| g.scale());
+        let placement = placements.placement(node, place)?;
+        let size = placement.scale();
         let base = match built {
             Some((id, at, ref spec)) if id == node && at == size.to_bits() => spec,
             _ => &built.insert((node, size.to_bits(), solid(graph, node, scale * size)?)).2,
         };
-        let body = base.0.turned(node, f64::from_bits(bits))?.build(node, &mut model)?;
-        let body = match general {
-            Some(g) => place::placed(&mut model, node, body, &g, scale)?,
+        let body = base.0.turned(node, placement.angle())?.build(node, &mut model)?;
+        let body = match placement.general() {
+            Some(g) => place::placed(&mut model, node, body, g, scale)?,
             None => body,
         };
         // A difference's faces are known once it is cut, and may be more than its shapes'
         // counted before: those written are counted again.
         written.add(node, base.0.faces.len())?;
-        faces.extend(named(&names, &base.1, f64::from_bits(bits), general.as_ref())?);
+        faces.extend(named(&names, &base.1, &placement)?);
         bodies.push(body);
     }
     let name = graph_hash(graph, root)?.iter().map(|b| format!("{b:02x}")).collect();
@@ -233,7 +233,7 @@ pub fn brep(shape: &Brepable<'_>) -> Result<Brep, BrepError> {
 }
 
 /// The names of a solid's faces, `labels` each face's shape node and number, the solid
-/// placed by `angle` about z, then by `general`: each named as the SDF names its face, a
+/// placed by `placement`: each named as the SDF names its face, a
 /// difference's operands lying where it does.
 ///
 /// # Errors
@@ -243,14 +243,13 @@ pub fn brep(shape: &Brepable<'_>) -> Result<Brep, BrepError> {
 fn named(
     names: &FaceNames<'_>,
     labels: &[(NodeId, usize)],
-    angle: f64,
-    general: Option<&Affine>,
+    placement: &Placement,
 ) -> Result<Vec<String>, BrepError> {
     let mut shapes: BTreeMap<NodeId, Vec<String>> = BTreeMap::new();
     let mut out = Vec::with_capacity(labels.len());
     for (shape, k) in labels {
         if !shapes.contains_key(shape) {
-            let found = names.names(*shape, angle, general)?;
+            let found = names.names(*shape, placement)?;
             let found = found.ok_or_else(|| kernel::refused(*shape, "an instance unnamed"))?;
             shapes.insert(*shape, found);
         }
@@ -271,7 +270,7 @@ fn counted(graph: &Graph, instances: &BTreeSet<Instance>) -> Result<(), BrepErro
     let (mut fitted, mut written) = (0_usize, Written::default());
     let (mut cut, mut common): (usize, usize) = (0, 0);
     let mut last = None;
-    for (node, _, _) in instances {
+    for (node, _) in instances {
         let each = match last {
             Some((id, each)) if id == *node => each,
             _ => {

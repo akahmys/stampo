@@ -146,7 +146,7 @@ rows with nothing of stampo's to test to scope, and left eighteen to the code's 
 | 207–210 | TPMS: kinds, max(solid, sheet), SDF-only, Hermite data | tpms.rs, represent.rs | checks | |
 | 208 | A TPMS's period and thickness finite and positive | represent.rs `a_tpms_s_period_and_thickness_are_finite_and_positive` | checks | group 2 |
 | 212–216 | Instances placed at G·Rz(α); copies' angles; a transform's operand; k·step | transform.rs, linear.rs, pattern.rs | checks | |
-| 218–220 | At most 2²⁰ placements; a transformed sheet refused | transform.rs, linear.rs | checks | |
+| 218–220 | At most 2²⁰ placements; a sheet placed as a shape is | transform.rs, linear.rs, tpms.rs | checks | |
 | 221 | Copies taken one at a time against the budget | budget.rs `a_pattern_of_many_copies_is_refused_holding_little` | checks | |
 | 222 | Instances evaluated in id order | — | none | not observable but by the first error; left to the code's reading, group 5 |
 | 223 | A placed shape's box and band | transform.rs `a_scale_below_one_keeps_the_band` | checks | |

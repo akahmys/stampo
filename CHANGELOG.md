@@ -37,6 +37,16 @@ are pentola's (ADR-0060). A normal of Hermite data, a thickness or a TPMS's shee
 in its last bits; where two triangles are as near, a normal, and a thickness taken by it,
 may take the other's. The regions `EvalError::OffsetOverBudget` counts may differ.
 
+A TPMS placed by a transform is evaluated, its period and thickness scaled with it, where it
+was refused: `EvalError::TransformedSheet` is gone (ADR-0017). `stampo::Place` and
+`stampo::Placement` are new: `Placements::moved` and `linear` take and give a `Place`,
+`linear` reading the pattern from its graph; `Placements::placement` gives the whole placement
+in place of `general`; `FaceNames::names` takes a `Placement`; `Affine::scale` is gone,
+`Placement::scale` giving it. A shape turned by a circular pattern has a smaller box, so its
+grid may hold fewer leaves of the background's value alone, and its regions count for less
+against the budget; no other bit of a grid or of Hermite data changes, and a sensitivity
+through a transform may in its last bits.
+
 An offset or a closing whose curved face passes through lattice points, as a cylinder of
 radius 5 offset by 1 at a voxel of 0.2, is given its Hermite data, where it was refused with
 `EvalError::NoNormal` (ADR-0032).

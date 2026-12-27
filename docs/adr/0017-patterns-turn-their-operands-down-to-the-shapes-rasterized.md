@@ -87,7 +87,8 @@ M3 built the placement above with a transform node.
    copies of a transform was refused in 1.23 s holding 646152192 bytes, the test's whole
    run in the dev profile (`scripts/audit/timed.py`, 2026-11-08).
 
-The human accepted this amendment on 2026-11-08.
+The human accepted this amendment on 2026-11-08. Its item 3, and the box of its item 2,
+were replaced on 2026-12-27 (below).
 
 ## Amendment (2026-11-08, the linear pattern)
 
@@ -104,3 +105,30 @@ The human accepted this amendment on 2026-11-08.
    circular pattern's.
 
 The human accepted this amendment on 2026-11-08.
+
+## Amendment (2026-12-27, one placement)
+
+The rework's R4 (`docs/review/rework.md`) took what placed a thing in more than one way.
+
+1. **The angle beside the general part stays**, by Q12's measurement above.
+2. **A box is placed one way**: a shape's own box, its eight corners placed, grown by the
+   band. A turn about z alone had turned the box already grown, a larger one. Of ten
+   shapes at thirteen placements, a voxel of 0.5, both builds evaluated 120 pairs: 115 were
+   the same, and five, a block turned by a pattern of five copies in each, lost 4 leaves
+   holding the background's value alone, all else the same. A cross-section draws such a leaf
+   apart from no value: `impeller_axial.png` lost four blocks of 128 pixels in all, its other
+   pixels and images the same.
+3. **A transform's map is one formula in dual numbers**, its tangents with it, where the
+   tangents had a second. At 140 000 points a sensitivity changed by at most 8.882e-15, no
+   value.
+4. **A TPMS is placed as a shape is**, item 3 of the transform's amendment undone: its field at
+   the point mapped back, its thickness times the scale, meshed at the lattice's voxel in
+   place. Two copies of a sheet scaled by 1.28, mirrored and turned about three axes keep the
+   unplaced sheet's bounds, 0.06 mm of the wall and the value (`tests/tpms.rs`). A beam lattice
+   placed stays refused (ADR-0059).
+
+Nine whole evaluations, M1's impeller, M3's bracket and patterns of 100 000 copies among
+them, took 0.944 to 1.024 times what the build before took, the two in turn, release profile
+(`timed.py`, 2026-12-27, loads 2.12 and 3.82 at the start, 12.61 and 9.37 at the end); the
+plan's bound was 1.1. The human approved the plan, `impeller_axial.png` replaced with it, on
+2026-12-27.

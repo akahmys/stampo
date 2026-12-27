@@ -5,6 +5,7 @@
 //! 1.5: voxels −23 to 22 across, regions −3 to 2, six; −15 to 30 along z, regions −2 to 3,
 //! six; 216 regions. For radius 10⁶: 500 002 regions across, 1 500 012 000 024 in all.
 
+use std::collections::BTreeSet;
 use std::error::Error;
 use std::time::{Duration, Instant};
 
@@ -60,6 +61,32 @@ fn a_tpms_s_box_is_counted_before_it_is_made() -> Result<(), BoxError> {
         refused.err()
     );
     evaluate(&graph, sheet, &settings(2160)?)?;
+    Ok(())
+}
+
+/// A TPMS scaled by 2 is counted as the one of twice its period and thickness in the solid
+/// of twice the size: at each of twelve thicknesses, the box growing with them. The solid,
+/// of 216 regions, fits in the budget of 500 and the sheet does not.
+#[test]
+fn a_scaled_tpms_is_counted_at_its_scale() -> Result<(), BoxError> {
+    let counted = |half: f64, thickness: f64| -> Result<u64, BoxError> {
+        let mut graph = Graph::new(Unit::Millimetre);
+        let body = graph.add(Node::Cylinder(Cylinder::new(half, -half, half)))?;
+        let sheet = Tpms::new(TpmsKind::Gyroid, body, half, thickness);
+        let sheet = graph.add(Node::Tpms(sheet))?;
+        let root = graph.add(Node::Transform(Transform::new(sheet).scaled(10.0 / half)))?;
+        match evaluate(&graph, root, &settings(500)?) {
+            Err(EvalError::OverBudget { node, regions, .. }) if node == sheet => Ok(regions),
+            other => Err(format!("{:?}", other.err()).into()),
+        }
+    };
+    let mut counts = BTreeSet::new();
+    for thickness in (1..=12_u8).map(f64::from) {
+        let (scaled, whole) = (counted(5.0, 0.5 * thickness)?, counted(10.0, thickness)?);
+        assert_eq!(scaled, whole, "at a thickness of {thickness}");
+        counts.insert(whole);
+    }
+    assert!(counts.len() > 1, "the box does not grow: {counts:?}");
     Ok(())
 }
 

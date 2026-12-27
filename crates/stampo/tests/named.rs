@@ -19,7 +19,9 @@ use std::collections::BTreeSet;
 use std::error::Error;
 
 use brodo::frozen::freeze;
-use stampo::{Sdf, Settings, Unit, evaluate, faces_at, named_mesh, surface_nets, write_stl};
+use stampo::{
+    Placement, Sdf, Settings, Unit, evaluate, faces_at, named_mesh, surface_nets, write_stl,
+};
 use stampo_param::primitives::cuboid;
 use stampo_param::{
     Blend, BlendOperation, Cylinder, Difference, Graph, Intersection, Node, NodeId, Shell, Tpms,
@@ -284,10 +286,10 @@ fn a_node_that_is_no_shape_names_no_faces() -> Result<(), BoxError> {
     let root = graph.add(Node::Union(Union::new(vec![blend, body])))?;
     let names = stampo::FaceNames::new(&graph, root)?;
     let side = format!("cylinder{body}:side");
-    let found = names.names(body, 0.0, None)?;
+    let found = names.names(body, &Placement::about_z(0.0))?;
     assert_eq!(found.as_deref().and_then(<[String]>::first), Some(&side), "the cylinder");
     for (node, what) in [(tpms, "TPMS"), (shell, "shell"), (blend, "blend"), (root, "union")] {
-        assert_eq!(names.names(node, 0.0, None)?, None, "the {what}");
+        assert_eq!(names.names(node, &Placement::about_z(0.0))?, None, "the {what}");
     }
     Ok(())
 }
