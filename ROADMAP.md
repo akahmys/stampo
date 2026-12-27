@@ -17,7 +17,7 @@ History is in git.
   (PLANNING.md §7):
   1. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
-     R2 and R8 done); then the code read crate by crate, by a subagent given the code
+     R2 and R8 done; R3 decided by its spike, ADR-0012, and to be built); then the code read crate by crate, by a subagent given the code
      alone as well as by the session, each finding a test failing before its fix; then the
      documents against measurement and the rules enforced by nothing, about twenty units.
      `docs/review/` is removed when it closes.
@@ -404,6 +404,7 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | :--- | :--- | :--- | :--- |
 | Q45 | Which normal does a Hermite crossing take where a ridge between two faces lies on a lattice plane, M1's casing's at z = 4 reading their bisector, and how is a ridge's strip told to the user? | not set; the product unchanged by Q44 (the owner, 2026-12-19) | a spike |
 | Q46 | How is a wall thickness field's time bounded on thick solids, a cube of 150 at h 1 taking 24.59 s and one of 200 past 60 s, each inside voxel set against every medial ball binned in its leaf, which the region budget does not count? | not set: M5's review (ADR-0043, 2026-12-20) | a spike |
+| Q48 | What normal does a Hermite crossing exactly on a profile's edge or corner take, whole-number profiles being refused with `NoNormal`: of 200 random triangles and quadrilaterals at a voxel of 0.5, 18 extruded and 66 turned? | not set (`spikes/r3-profile`, the owner, 2026-12-27); ADR-0043 says no known input reaches it, corrected with the answer | a spike |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampo refine, and how are the band, the budget and Hermite data held across levels? | stampo chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 

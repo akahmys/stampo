@@ -117,6 +117,8 @@ the share it must remove.
 
 - `field.rs`: `Closed` 67–134 against `Profiled` 147–234;
 - `scroll.rs` `Shape` 48–140;
+- `sweep.rs`, a sweep's `Shape` and a loft's `Blended`, each at its distance and its nearest
+  edge;
 - `sdf.rs` 15–149 against `curve.rs` 446–570.
 
 **C3.** The two forms are checked apart, and differently:
@@ -126,17 +128,15 @@ the share it must remove.
   387–406, `EvalError::Crossing`).
 - **Axis:** a curve meeting the axis in two runs is refused when added
   (`meets_axis_in_one_run`). A polygon doing so is accepted by the graph and by the SDF,
-  and refused by the B-rep (`stampo-brep` `revolution.rs` `off_axis` 108–128). **To
-  verify:** a test that adds such a polygon and expects the graph to refuse it.
+  and refused by the B-rep (`stampo-brep` `revolution.rs` `off_axis` 108–128). Both as
+  said here (`spikes/r3-profile`, 2026-12-27).
 
-The shoelace sum is written three times:
+The shoelace sum is written twice since R8, in `sdf.rs`'s `turn` and `stampo-brep`
+`profile.rs`'s `turns_anticlockwise`.
 
-- `sdf.rs` 126–131;
-- `curve.rs` 400–405;
-- `stampo-brep` `profile.rs` 37–41.
-
-Whether one form can serve both, at the polygon's closed form's cost, is open: a spike
-first.
+Whether one form can serve both was Q47, answered by `spikes/r3-profile` (ADR-0012, amended
+2026-12-27): one type in front, a polygon evaluated as now and a curve by its spans. The
+unit also mends a curve's sensitivity past a corner, a loft's and a bent span's among them.
 
 ### R4. One placement
 

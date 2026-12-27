@@ -1,0 +1,1124 @@
+diff --git a/crates/stampo-brep/src/revolution.rs b/crates/stampo-brep/src/revolution.rs
+index 4d5fe4c..4626df7 100644
+--- a/crates/stampo-brep/src/revolution.rs
++++ b/crates/stampo-brep/src/revolution.rs
+@@ -41,7 +41,7 @@ pub(crate) fn solid(
+         }
+     };
+     let (polygon, edges) = profile::polygon(node, points, scale, false)?;
+-    if polygon.iter().any(|p| p[0] == 0.0) {
++    if std::env::var_os("R3_AXIS").is_none() && polygon.iter().any(|p| p[0] == 0.0) {
+         off_axis(&polygon).map_err(|problem| BrepError::Profile { node, problem })?;
+     }
+     let point = |p: &[f64; 2]| Point2::new(p[0], p[1]);
+diff --git a/crates/stampo-param/src/curve.rs b/crates/stampo-param/src/curve.rs
+index fdaf69b..aeb4e69 100644
+--- a/crates/stampo-param/src/curve.rs
++++ b/crates/stampo-param/src/curve.rs
+@@ -119,7 +119,8 @@ impl Curve {
+ 
+     /// The control points' indices of each knot span of positive length, in order: span i of
+     /// the knots, from knot i to knot i + 1, is blended from points i − degree to i.
+-    fn span_points(&self) -> Vec<core::ops::RangeInclusive<usize>> {
++    #[must_use]
++    pub fn span_points(&self) -> Vec<core::ops::RangeInclusive<usize>> {
+         let degree = usize::try_from(self.degree).unwrap_or(usize::MAX);
+         self.knots
+             .windows(2)
+diff --git a/crates/stampo-param/src/node.rs b/crates/stampo-param/src/node.rs
+index 6a17e64..e359f4b 100644
+--- a/crates/stampo-param/src/node.rs
++++ b/crates/stampo-param/src/node.rs
+@@ -1877,7 +1877,7 @@ fn turned_curve(id: NodeId, curve: NodeId, c: &Curve, closed: bool) -> Result<()
+     if c.points().iter().any(|[rho, _]| *rho < 0.0) {
+         return Err(invalid("profile", Requirement::NonNegative));
+     }
+-    if !c.meets_axis_in_one_run() {
++    if std::env::var_os("R3_AXIS").is_none() && !c.meets_axis_in_one_run() {
+         return Err(GraphError::ProfileOnAxis { node: id, operand: curve });
+     }
+     Ok(())
+diff --git a/crates/stampo/src/field.rs b/crates/stampo/src/field.rs
+index 7a1f8ea..8b34d1c 100644
+--- a/crates/stampo/src/field.rs
++++ b/crates/stampo/src/field.rs
+@@ -10,6 +10,7 @@ use crate::error::EvalError;
+ use crate::scalar::{Dual, Probe, Sens};
+ use crate::surface::Ruled;
+ use crate::vector::{dot, sub};
++use crate::section::{self, Edges, Plane, Section};
+ use crate::{Scalar, curve, law, scroll, sdf, sweep, tpms};
+ 
+ /// A shape's field in its own frame, unturned: the one both rasterizing and evaluating at a
+@@ -19,6 +20,12 @@ pub(crate) enum ShapeField<'g> {
+     Closed(Closed<'g>),
+     /// A closed curve extruded or turned, its distance by the curve's nearest point.
+     Profiled(Profiled<'g>),
++    /// Q47's: an extrusion or a revolution of a profile of either form.
++    Sectioned(Box<Sectioned<Section<'g>>>),
++    /// Q47's: a polygon extruded, by type.
++    Flat(Box<Sectioned<Edges<'g, false>>>),
++    /// Q47's: a polygon turned, by type.
++    Round(Box<Sectioned<Edges<'g, true>>>),
+     /// A thickening's field, changing faster than the distance (ADR-0028).
+     Thickened(Box<Thickened<'g>>),
+     /// A scroll's field, changing faster than the distance (ADR-0028).
+@@ -300,6 +307,80 @@ impl Profiled<'_> {
+     }
+ }
+ 
++/// Q47's: a profile of either form extruded, or turned where `z` is none.
++pub(crate) struct Sectioned<S> {
++    section: S,
++    z: Option<[f64; 2]>,
++    d_z: [f64; 2],
++    memo: Option<Memo>,
++}
++
++impl<'g> Sectioned<Section<'g>> {
++    fn new(
++        graph: &'g Graph,
++        profile: &'g Profile,
++        z: Option<[f64; 2]>,
++        d_z: [f64; 2],
++    ) -> Result<Self, EvalError> {
++        let section = match profile {
++            Profile::Polygon(polygon) => Section::polygon(polygon, z.is_none()),
++            Profile::Curve(c) => {
++                let (curve, turn) = closed_curve(graph, *c)?;
++                Section::curve(curve, turn, z.is_none())?
++            }
++        };
++        Ok(Self::of(section, z, d_z))
++    }
++}
++
++impl<S: Plane> Sectioned<S> {
++    fn of(section: S, z: Option<[f64; 2]>, d_z: [f64; 2]) -> Self {
++        let memo = section.searched().then(Memo::default);
++        Self { section, z, d_z, memo }
++    }
++
++    fn plane(&self, [x, y, z]: [f64; 3]) -> [f64; 2] {
++        if self.z.is_some() { [x, y] } else { [x.hypot(y), z] }
++    }
++
++    fn at(&self, p: [f64; 3]) -> Result<f64, EvalError> {
++        let q = self.plane(p);
++        let d = match &self.memo {
++            Some(memo) => memo.get(q, || self.section.distance(q))?,
++            None => self.section.distance(q)?,
++        };
++        Ok(self.z.map_or(d, |[lo, hi]| sdf::extruded(d, p[2], lo, hi)))
++    }
++
++    fn at_in<T: Scalar>(&self, p: [T; 3], v: [f64; 3], polish: bool) -> Result<T, EvalError> {
++        let [x, y, z] = p;
++        let q = if self.z.is_some() { [x, y] } else { [x.hypotenuse(y), z] };
++        let d = self.section.distance_in(q, self.plane(v), polish)?;
++        Ok(self.z.map_or(d, |[lo, hi]| {
++            let [d_lo, d_hi] = self.d_z;
++            sdf::extruded(d, z, T::constant(lo, d_lo), T::constant(hi, d_hi))
++        }))
++    }
++
++    fn face(&self, p: [f64; 3]) -> Result<Option<Face>, EvalError> {
++        let q = self.plane(p);
++        let Some(at) = self.section.at(q)? else { return Ok(None) };
++        if let Some([lo, hi]) = self.z
++            && at.distance < sdf::axial(p[2], lo, hi)
++        {
++            return Ok(Some(end_face(self.section.sides(), [lo, hi], p[2])));
++        }
++        let [a, b] = at.normal;
++        let normal = if self.z.is_some() {
++            [a, b, 0.0]
++        } else {
++            let [cx, cy] = if q[0] > 0.0 { [p[0] / q[0], p[1] / q[0]] } else { [1.0, 0.0] };
++            [a * cx, a * cy, b]
++        };
++        Ok(Some(Face { ordinal: at.k, normal }))
++    }
++}
++
+ /// A face of a shape: its number among the shape's faces, named by
+ /// [`ShapeField::face_name`], and its outward unit normal at a point, in the shape's frame.
+ pub(crate) struct Face {
+@@ -335,6 +416,9 @@ impl ShapeField<'_> {
+         match self {
+             Self::Closed(closed) => Ok(closed.at(p)),
+             Self::Profiled(profiled) => profiled.at(p),
++            Self::Sectioned(s) => s.at(p),
++            Self::Flat(s) => s.at(p),
++            Self::Round(s) => s.at(p),
+             Self::Thickened(thickened) => thickened.at(p),
+             Self::Scrolled(scrolled) => scrolled.field(p, &curve::Search::DEFAULT),
+             Self::Swept(swept) => swept.field(p, &curve::Search::DEFAULT),
+@@ -346,7 +430,7 @@ impl ShapeField<'_> {
+     /// gradient not had in closed form (ADR-0020).
+     pub(crate) const fn numeric(&self) -> bool {
+         match self {
+-            Self::Closed(_) | Self::Profiled(_) | Self::Sheet(_) => false,
++            Self::Closed(_) | Self::Profiled(_) | Self::Sectioned(_) | Self::Flat(_) | Self::Round(_) | Self::Sheet(_) => false,
+             Self::Thickened(_) | Self::Scrolled(_) | Self::Swept(_) => true,
+         }
+     }
+@@ -354,7 +438,7 @@ impl ShapeField<'_> {
+     /// How many times as fast as the distance the field changes at most.
+     pub(crate) const fn lipschitz(&self) -> f64 {
+         match self {
+-            Self::Closed(_) | Self::Profiled(_) | Self::Sheet(_) => 1.0,
++            Self::Closed(_) | Self::Profiled(_) | Self::Sectioned(_) | Self::Flat(_) | Self::Round(_) | Self::Sheet(_) => 1.0,
+             Self::Thickened(thickened) => thickened.lipschitz,
+             Self::Scrolled(scrolled) => scrolled.lipschitz,
+             Self::Swept(swept) => swept.lipschitz,
+@@ -371,6 +455,21 @@ impl ShapeField<'_> {
+                 closed.at([v(x, 0), v(y, 1), v(z, 2)])
+             }
+             Self::Profiled(profiled) => profiled.dual(p, probe)?,
++            Self::Sectioned(s) => {
++                let [x, y, z] = p;
++                let v = |value, axis| Dual::variable(value, axis, probe);
++                s.at_in([v(x, 0), v(y, 1), v(z, 2)], p, false)?
++            }
++            Self::Flat(s) => {
++                let [x, y, z] = p;
++                let v = |value, axis| Dual::variable(value, axis, probe);
++                s.at_in([v(x, 0), v(y, 1), v(z, 2)], p, false)?
++            }
++            Self::Round(s) => {
++                let [x, y, z] = p;
++                let v = |value, axis| Dual::variable(value, axis, probe);
++                s.at_in([v(x, 0), v(y, 1), v(z, 2)], p, false)?
++            }
+             Self::Sheet(sheet) => sheet.dual(p, probe),
+             Self::Thickened(_) | Self::Scrolled(_) | Self::Swept(_) => {
+                 Dual::new(self.at(p)?, [f64::NAN; 3], probe)
+@@ -385,6 +484,9 @@ impl ShapeField<'_> {
+         match self {
+             Self::Closed(closed) => Ok(closed.at(p)),
+             Self::Profiled(profiled) => profiled.sens(p),
++            Self::Sectioned(s) => s.at_in(p, p.map(|e| e.v), true),
++            Self::Flat(s) => s.at_in(p, p.map(|e| e.v), true),
++            Self::Round(s) => s.at_in(p, p.map(|e| e.v), true),
+             Self::Thickened(thickened) => thickened.sens(node, p),
+             Self::Scrolled(scrolled) => scrolled.sens(p, &curve::Search::DEFAULT),
+             Self::Swept(swept) => swept.sens(node, p, &curve::Search::DEFAULT),
+@@ -398,6 +500,9 @@ impl ShapeField<'_> {
+         let face = match self {
+             Self::Closed(closed) => closed.face(p),
+             Self::Profiled(profiled) => Some(profiled.face(p)?),
++            Self::Sectioned(s) => s.face(p)?,
++            Self::Flat(s) => s.face(p)?,
++            Self::Round(s) => s.face(p)?,
+             Self::Thickened(thickened) => Some(thickened.face(p)?),
+             Self::Scrolled(scrolled) => Some(scrolled.face(p, &curve::Search::DEFAULT)?),
+             Self::Swept(swept) => Some(swept.face(p, &curve::Search::DEFAULT)?),
+@@ -411,6 +516,9 @@ impl ShapeField<'_> {
+         match self {
+             Self::Closed(closed) => closed.kind(),
+             Self::Profiled(profiled) => profiled.kind(),
++            Self::Sectioned(s) => if s.z.is_some() { "extrusion" } else { "revolution" },
++            Self::Flat(_) => "extrusion",
++            Self::Round(_) => "revolution",
+             Self::Thickened(_) => "thickening",
+             Self::Scrolled(_) => "scroll",
+             Self::Swept(swept) => swept.kind(),
+@@ -431,6 +539,10 @@ impl ShapeField<'_> {
+                 sided(polygon.len(), k, ["bottom", "top"])
+             }
+             Self::Closed(Closed::Revolution { polygon }) => edge(polygon.len(), k),
++            Self::Sectioned(s) if s.z.is_some() => sided(s.section.sides(), k, ["bottom", "top"]),
++            Self::Sectioned(s) => edge(s.section.sides(), k),
++            Self::Flat(s) => sided(s.section.sides(), k, ["bottom", "top"]),
++            Self::Round(s) => edge(s.section.sides(), k),
+             Self::Profiled(profiled) => match profiled.z {
+                 Some(_) => sided(curve::spans(profiled.curve), k, ["bottom", "top"]),
+                 None => edge(curve::spans(profiled.curve), k),
+@@ -477,6 +589,16 @@ pub(crate) fn shape_field_by<'g>(
+         Shape::Extrusion(e) => {
+             let (z_min, z_max) = (graph.number(e.z_min())?, graph.number(e.z_max())?);
+             let d_z = [tangent(e.z_min())?, tangent(e.z_max())?];
++            if section::mode() != section::HEAD {
++                let z = Some([z_min, z_max]);
++                if section::mode() == section::TYPED
++                    && let Profile::Polygon(polygon) = e.profile()
++                {
++                    return Ok(ShapeField::Flat(Box::new(Sectioned::of(Edges(polygon), z, d_z))));
++                }
++                let s = Sectioned::new(graph, e.profile(), z, d_z)?;
++                return Ok(ShapeField::Sectioned(Box::new(s)));
++            }
+             match e.profile() {
+                 Profile::Polygon(polygon) => {
+                     ShapeField::Closed(Closed::Extrusion { polygon, z: [z_min, z_max], d_z })
+@@ -494,6 +616,15 @@ pub(crate) fn shape_field_by<'g>(
+         Shape::Scroll(s) => ShapeField::Scrolled(Box::new(scroll::Scrolled::new(graph, s, by)?)),
+         Shape::Sweep(s) => ShapeField::Swept(Box::new(sweep::Swept::new(graph, s)?)),
+         Shape::Loft(l) => ShapeField::Swept(Box::new(sweep::Swept::loft_by(graph, l, by)?)),
++        Shape::Revolution(r) if section::mode() != section::HEAD => {
++            if section::mode() == section::TYPED
++                && let Profile::Polygon(polygon) = r.profile()
++            {
++                let s = Sectioned::of(Edges(polygon), None, [0.0; 2]);
++                return Ok(ShapeField::Round(Box::new(s)));
++            }
++            ShapeField::Sectioned(Box::new(Sectioned::new(graph, r.profile(), None, [0.0; 2])?))
++        }
+         Shape::Revolution(r) => match r.profile() {
+             Profile::Polygon(polygon) => ShapeField::Closed(Closed::Revolution { polygon }),
+             Profile::Curve(c) => ShapeField::Profiled(Profiled::new(graph, *c, None, [0.0; 2])?),
+diff --git a/crates/stampo/src/lib.rs b/crates/stampo/src/lib.rs
+index 444e9b1..76d3c62 100644
+--- a/crates/stampo/src/lib.rs
++++ b/crates/stampo/src/lib.rs
+@@ -45,6 +45,7 @@ mod raster;
+ mod reach;
+ mod scroll;
+ pub mod sdf;
++pub mod section;
+ mod sens;
+ pub mod settings;
+ pub mod slope;
+diff --git a/crates/stampo/src/scroll.rs b/crates/stampo/src/scroll.rs
+index 2505dee..7f7d52f 100644
+--- a/crates/stampo/src/scroll.rs
++++ b/crates/stampo/src/scroll.rs
+@@ -25,6 +25,7 @@ use crate::sens;
+ 
+ /// A scroll ready to evaluate: its profile, its laws and its numbers found.
+ pub(crate) struct Scrolled<'g> {
++    section: Option<crate::section::Section<'g>>,
+     profile: Shape<'g>,
+     centre_rho: &'g Law,
+     scale: &'g Law,
+@@ -55,6 +56,18 @@ enum Shape<'g> {
+     Curve(&'g Curve, f64),
+ }
+ 
++/// Q47's section of `profile`, none in today's code.
++fn section<'g>(
++    profile: &Shape<'g>,
++) -> Result<Option<crate::section::Section<'g>>, EvalError> {
++    use crate::section::{HEAD, Section, mode};
++    Ok(match *profile {
++        _ if mode() == HEAD => None,
++        Shape::Polygon(polygon) => Some(Section::polygon(polygon, false)),
++        Shape::Curve(curve, turn) => Some(Section::curve(curve, turn, false)?),
++    })
++}
++
+ impl<'g> Scrolled<'g> {
+     pub(crate) fn new(
+         graph: &'g Graph,
+@@ -72,6 +85,7 @@ impl<'g> Scrolled<'g> {
+         let (from, to) = (from?, to?);
+         let tangent = |v| by.map_or(0.0, |t| t.of(v));
+         Ok(Self {
++            section: section(&profile)?,
+             profile,
+             centre_rho: law::of(graph, s.centre_rho())?,
+             scale: law::of(graph, s.scale())?,
+@@ -120,6 +134,10 @@ impl<'g> Scrolled<'g> {
+         let c = law::at_fraction_at(self.centre_rho, t, t.v)?;
+         let scale = law::at_fraction_at(self.scale, t, t.v)?;
+         let local = [(plane_rho - c) / scale, (z - sens::s(self.centre_z, d_z)) / scale];
++        if let Some(s) = &self.section {
++            let d = s.distance_in(local, local.map(|e| e.v), true)?;
++            return Ok(sdf::extrude(scale * d, excess));
++        }
+         let d = match self.profile {
+             Shape::Polygon(polygon) => sdf::polygon(local, polygon),
+             Shape::Curve(curve, turn) => {
+@@ -135,6 +153,9 @@ impl<'g> Scrolled<'g> {
+     /// The field at `p`.
+     pub(crate) fn field(&self, p: [f64; 3], search: &Search) -> Result<f64, EvalError> {
+         let place = self.place(p)?;
++        if let Some(s) = &self.section {
++            return Ok(sdf::extrude(place.scale * s.distance(place.local)?, place.excess));
++        }
+         let d = match self.profile {
+             Shape::Polygon(polygon) => sdf::polygon(place.local, polygon),
+             Shape::Curve(curve, turn) => curve::signed_distance(curve, place.local, turn, search)?,
+@@ -169,7 +190,9 @@ impl<'g> Scrolled<'g> {
+     /// are (ADR-0020). Its normal is not had here: NaN.
+     pub(crate) fn face(&self, p: [f64; 3], search: &Search) -> Result<Face, EvalError> {
+         let place = self.place(p)?;
+-        let (d, k) = match self.profile {
++        let (d, k) = if let Some(s) = &self.section {
++            s.at(place.local)?.map_or((f64::INFINITY, 0), |a| (a.distance, a.k))
++        } else { match self.profile {
+             Shape::Polygon(polygon) => {
+                 let k = sdf::nearest_edge(place.local, polygon, |_, _| true).map_or(0, |(k, _)| k);
+                 (sdf::polygon(place.local, polygon), k)
+@@ -178,7 +201,7 @@ impl<'g> Scrolled<'g> {
+                 let foot = curve::outward(curve, place.local, turn, search)?;
+                 (foot.distance, foot.span)
+             }
+-        };
++        } };
+         let sides = self.sides();
+         let normal = [f64::NAN; 3];
+         Ok(if place.scale * d >= place.excess {
+diff --git a/crates/stampo/src/sdf.rs b/crates/stampo/src/sdf.rs
+index 937adfa..ebe1fb7 100644
+--- a/crates/stampo/src/sdf.rs
++++ b/crates/stampo/src/sdf.rs
+@@ -41,7 +41,7 @@ pub fn polygon<T: Scalar>(p: [T; 2], profile: &[[f64; 2]]) -> T {
+ /// The signed distance in the plane from `p` to the closed polygon `profile`, taken only to
+ /// the edges `surface` accepts, every edge deciding inside: infinite if `surface` accepts
+ /// none, a region with no surface being empty.
+-fn polygon_to<T: Scalar>(
++pub(crate) fn polygon_to<T: Scalar>(
+     p: [T; 2],
+     profile: &[[f64; 2]],
+     surface: impl Fn(&[f64; 2], &[f64; 2]) -> bool,
+diff --git a/crates/stampo/src/section.rs b/crates/stampo/src/section.rs
+new file mode 100644
+index 0000000..ca673fa
+--- /dev/null
++++ b/crates/stampo/src/section.rs
+@@ -0,0 +1,586 @@
++//! Q47's switch (`spikes/r3-profile`): a plane profile's distance, side and nearest edge or
++//! span, by today's two mechanisms behind one type (C), or by one: each straight span by the
++//! polygon's closed form, each curved one by the search on it alone, the side by the
++//! pseudo-normal at the nearest point (B).
++#![allow(missing_docs, clippy::all, clippy::pedantic, clippy::nursery, clippy::indexing_slicing)]
++
++use std::sync::OnceLock;
++use std::sync::atomic::{AtomicU8, Ordering};
++
++use stampo_param::Curve;
++
++use crate::Scalar;
++use crate::curve::{self, Foot, Search, Side};
++use crate::error::EvalError;
++use crate::sdf;
++
++/// Today's code.
++pub const HEAD: u8 = 0;
++/// B: one mechanism, a curved span farther than the best found left out by its hull's box.
++pub const SPANS: u8 = 1;
++/// C: today's two behind one type.
++pub const FRONT: u8 = 2;
++/// B, every curved span searched.
++pub const SEARCHED: u8 = 3;
++/// B broken on purpose: every distance a billionth farther.
++pub const BROKEN: u8 = 4;
++/// D: a polygon as today, its side by the even-odd rule; a curve by its spans, as B.
++pub const PARITY: u8 = 5;
++/// D with an extrusion's or a revolution's polygon told from a curve once for the shape, by
++/// type, not at each point.
++pub const TYPED: u8 = 6;
++
++/// A profile's plane field, one form of it a type.
++pub trait Plane {
++    fn searched(&self) -> bool;
++    fn sides(&self) -> usize;
++    fn distance(&self, q: [f64; 2]) -> Result<f64, EvalError>;
++    fn distance_in<T: Scalar>(&self, q: [T; 2], v: [f64; 2], polish: bool) -> Result<T, EvalError>;
++    fn at(&self, q: [f64; 2]) -> Result<Option<At<f64>>, EvalError>;
++}
++
++/// A polygon evaluated as today, turned about its first axis's zero or not.
++pub struct Edges<'g, const TURNED: bool>(pub &'g [[f64; 2]]);
++
++impl<const TURNED: bool> Edges<'_, TURNED> {
++    fn by<T: Scalar>(&self, q: [T; 2]) -> T {
++        if TURNED { sdf::polygon_to(q, self.0, sdf::off_axis) } else { sdf::polygon(q, self.0) }
++    }
++}
++
++impl<const TURNED: bool> Plane for Edges<'_, TURNED> {
++    fn searched(&self) -> bool {
++        false
++    }
++    fn sides(&self) -> usize {
++        self.0.len()
++    }
++    fn distance(&self, q: [f64; 2]) -> Result<f64, EvalError> {
++        Ok(self.by(q))
++    }
++    fn distance_in<T: Scalar>(&self, q: [T; 2], _: [f64; 2], _: bool) -> Result<T, EvalError> {
++        Ok(self.by(q))
++    }
++    fn at(&self, q: [f64; 2]) -> Result<Option<At<f64>>, EvalError> {
++        let near = if TURNED {
++            sdf::nearest_edge(q, self.0, sdf::off_axis)
++        } else {
++            sdf::nearest_edge(q, self.0, |_, _| true)
++        };
++        Ok(near.map(|(k, t)| At {
++            distance: self.by(q),
++            k,
++            normal: sdf::outward_normal(self.0, k, t),
++        }))
++    }
++}
++
++impl Plane for Section<'_> {
++    fn searched(&self) -> bool {
++        Section::searched(self)
++    }
++    fn sides(&self) -> usize {
++        Section::sides(self)
++    }
++    fn distance(&self, q: [f64; 2]) -> Result<f64, EvalError> {
++        Section::distance(self, q)
++    }
++    fn distance_in<T: Scalar>(&self, q: [T; 2], v: [f64; 2], polish: bool) -> Result<T, EvalError> {
++        Section::distance_in(self, q, v, polish)
++    }
++    fn at(&self, q: [f64; 2]) -> Result<Option<At<f64>>, EvalError> {
++        Section::at(self, q)
++    }
++}
++
++fn cell() -> &'static AtomicU8 {
++    static MODE: OnceLock<AtomicU8> = OnceLock::new();
++    MODE.get_or_init(|| {
++        AtomicU8::new(std::env::var("R3").ok().and_then(|v| v.parse().ok()).unwrap_or(HEAD))
++    })
++}
++/// The mode the variable R3 asks for, or the last set.
++pub fn mode() -> u8 {
++    cell().load(Ordering::Relaxed)
++}
++/// Sets the mode.
++pub fn set(mode: u8) {
++    cell().store(mode, Ordering::Relaxed);
++}
++
++pub struct Section<'g> {
++    form: Form<'g>,
++    turn: f64,
++    /// Whether it is turned about its first axis's zero, an edge or span on it left out.
++    turned: bool,
++    mode: u8,
++}
++
++enum Form<'g> {
++    Polygon(&'g [[f64; 2]]),
++    Curve(&'g Curve, Vec<bool>),
++    Spans(&'g Curve, Vec<Span>),
++}
++
++/// A knot span of positive length.
++struct Span {
++    a: [f64; 2],
++    b: [f64; 2],
++    u: [f64; 2],
++    straight: bool,
++    /// On the axis of a turn, or of no length: no distance is taken to it.
++    out: bool,
++    /// Of no length, so that its neighbours meet across it.
++    empty: bool,
++    lo: [f64; 2],
++    hi: [f64; 2],
++    /// The unit normal to the right at its start and its end.
++    n: [[f64; 2]; 2],
++}
++
++/// The nearest point found.
++#[derive(Clone, Copy)]
++pub struct At<T> {
++    pub distance: T,
++    pub k: usize,
++    pub normal: [f64; 2],
++}
++
++/// The nearest of a run of straight edges: the offset from it, its square, its number and
++/// the fraction along it.
++#[derive(Clone, Copy)]
++struct Near<T> {
++    d: [T; 2],
++    squared: T,
++    k: usize,
++    t: T,
++}
++
++fn on_axis(a: [f64; 2], b: [f64; 2]) -> bool {
++    !sdf::off_axis(&a, &b)
++}
++
++/// The offset of `p` from the edge from `a` to `b`, its square and the fraction along it:
++/// `sdf::polygon_to`'s.
++fn edge<T: Scalar>([x, y]: [T; 2], [ax, ay]: [T; 2], [bx, by]: [T; 2]) -> ([T; 2], T, T) {
++    let (ex, ey, wx, wy) = (bx - ax, by - ay, x - ax, y - ay);
++    let t = ((wx * ex + wy * ey) / (ex * ex + ey * ey)).larger(T::zero()).smaller(T::from_f64(1.0));
++    let (dx, dy) = (wx - ex * t, wy - ey * t);
++    ([dx, dy], dx * dx + dy * dy, t)
++}
++
++/// The unit normal to the right of the edge from `a` to `b`.
++fn right<T: Scalar>([ax, ay]: [T; 2], [bx, by]: [T; 2]) -> [T; 2] {
++    let (ex, ey) = (bx - ax, by - ay);
++    let length = ex.hypotenuse(ey);
++    [ey / length, -ex / length]
++}
++
++fn cross_side<T: Scalar>([x, y]: [T; 2], [ax, ay]: [T; 2], [bx, by]: [T; 2]) -> T {
++    (by - ay) * (x - ax) - (bx - ax) * (y - ay)
++}
++
++fn root<T: Scalar>(near: &Near<T>) -> T {
++    if near.squared > T::zero() {
++        near.squared.square_root()
++    } else {
++        near.d[0].hypotenuse(near.d[1])
++    }
++}
++
++fn unit([x, y]: [f64; 2]) -> [f64; 2] {
++    let l = x.hypot(y);
++    if l > 0.0 { [x / l, y / l] } else { [0.0; 2] }
++}
++
++/// The nearest edge of the closed polygon of `n` vertices, those `out` says left out, from
++/// edge `first` round.
++fn nearest_of<T: Scalar>(
++    p: [T; 2],
++    n: usize,
++    first: usize,
++    vertex: impl Fn(usize) -> [T; 2],
++    out: impl Fn(usize) -> bool,
++) -> Option<Near<T>> {
++    let zero = T::zero();
++    let mut best: Option<Near<T>> = None;
++    let mut a = vertex(first);
++    for i in 0..n {
++        let k = if first + i >= n { first + i - n } else { first + i };
++        let b = vertex(if k + 1 == n { 0 } else { k + 1 });
++        if !out(k) {
++            let (d, squared, t) = edge(p, a, b);
++            let nearer = |o: Near<T>| {
++                squared < o.squared
++                    || (squared <= zero
++                        && o.squared <= zero
++                        && d[0].hypotenuse(d[1]) < o.d[0].hypotenuse(o.d[1]))
++            };
++            if best.is_none_or(nearer) {
++                best = Some(Near { d, squared, k, t });
++            }
++        }
++        a = b;
++    }
++    best
++}
++
++/// The side of `p` against the pseudo-normal at the nearest point of a polygon's edge,
++/// above zero outside.
++fn polygon_side<T: Scalar>(
++    p: [T; 2],
++    near: &Near<T>,
++    n: usize,
++    turn: f64,
++    vertex: impl Fn(usize) -> [T; 2],
++    out: impl Fn(usize) -> bool,
++) -> T {
++    let k = near.k;
++    let (a, b) = (vertex(k), vertex((k + 1) % n));
++    let (at, other) = if near.t <= T::zero() {
++        (a, (k + n - 1) % n)
++    } else if near.t >= T::from_f64(1.0) {
++        (b, (k + 1) % n)
++    } else {
++        return T::from_f64(turn) * cross_side(p, a, b);
++    };
++    let mut m = right(a, b);
++    if !out(other) {
++        let o = right(vertex(other), vertex((other + 1) % n));
++        m = [m[0] + o[0], m[1] + o[1]];
++    }
++    T::from_f64(turn) * (m[0] * (p[0] - at[0]) + m[1] * (p[1] - at[1]))
++}
++
++/// B's distance to a polygon of vertices of any scalar, moving ones among them.
++pub fn polygon_by_side<T: Scalar>(
++    p: [T; 2],
++    n: usize,
++    turn: f64,
++    vertex: impl Fn(usize) -> [T; 2],
++    out: impl Fn(usize) -> bool,
++) -> T {
++    let Some(near) = nearest_of(p, n, n.saturating_sub(1), &vertex, &out) else {
++        return T::from_f64(f64::INFINITY);
++    };
++    let distance = root(&near);
++    if polygon_side(p, &near, n, turn, &vertex, &out) < T::zero() { -distance } else { distance }
++}
++
++impl<'g> Section<'g> {
++    pub fn polygon(polygon: &'g [[f64; 2]], turned: bool) -> Self {
++        Self::polygon_of_turn(polygon, sdf::turn(polygon), turned)
++    }
++    pub fn polygon_of_turn(polygon: &'g [[f64; 2]], turn: f64, turned: bool) -> Self {
++        Self { form: Form::Polygon(polygon), turn, turned, mode: mode() }
++    }
++    pub fn curve(curve: &'g Curve, turn: f64, turned: bool) -> Result<Self, EvalError> {
++        let mode = mode();
++        let on = if turned { curve.spans_on_axis() } else { Vec::new() };
++        let form =
++            if mode == FRONT { Form::Curve(curve, on) } else { Form::Spans(curve, spans(curve, &on)?) };
++        Ok(Self { form, turn, turned, mode })
++    }
++
++    /// Whether some of it is found by a search.
++    pub fn searched(&self) -> bool {
++        match &self.form {
++            Form::Polygon(_) => false,
++            Form::Curve(..) => true,
++            Form::Spans(_, spans) => spans.iter().any(|s| !s.straight),
++        }
++    }
++    pub fn sides(&self) -> usize {
++        match &self.form {
++            Form::Polygon(p) => p.len(),
++            Form::Curve(c, _) => curve::spans(c),
++            Form::Spans(_, s) => s.len(),
++        }
++    }
++    fn broken(&self) -> f64 {
++        if self.mode == BROKEN { 1e-9 } else { 0.0 }
++    }
++
++    /// The signed distance at `q`.
++    pub fn distance(&self, q: [f64; 2]) -> Result<f64, EvalError> {
++        Ok(match &self.form {
++            Form::Polygon(p) => self.polygon_at(q, p),
++            Form::Curve(..) | Form::Spans(..) => self.foot(q)?.distance,
++        } + self.broken())
++    }
++
++    fn polygon_at<T: Scalar>(&self, q: [T; 2], p: &[[f64; 2]]) -> T {
++        if matches!(self.mode, FRONT | PARITY | TYPED) {
++            return if self.turned {
++                sdf::polygon_to(q, p, sdf::off_axis)
++            } else {
++                sdf::polygon(q, p)
++            };
++        }
++        let vertex = |k: usize| p[k].map(T::from_f64);
++        if self.turned {
++            let out = |k: usize| on_axis(p[k], p[(k + 1) % p.len()]);
++            polygon_by_side(q, p.len(), self.turn, vertex, out)
++        } else {
++            polygon_by_side(q, p.len(), self.turn, vertex, |_| false)
++        }
++    }
++
++    /// The signed distance at `q`, of value `v`, in any scalar; a curved span's by its normal
++    /// at the nearest point, polished if `polish`.
++    pub fn distance_in<T: Scalar>(
++        &self,
++        q: [T; 2],
++        v: [f64; 2],
++        polish: bool,
++    ) -> Result<T, EvalError> {
++        let c = match &self.form {
++            Form::Polygon(p) => return Ok(self.polygon_at(q, p)),
++            Form::Curve(c, _) | Form::Spans(c, _) => c,
++        };
++        if let Form::Spans(_, spans) = &self.form
++            && let Some((k, _)) = self.nearest_span(v, c, spans)?
++            && spans[k].straight
++        {
++            let s = &spans[k];
++            let (d, squared, t) = edge(q, s.a.map(T::from_f64), s.b.map(T::from_f64));
++            let near = Near { d, squared, k, t };
++            let distance = root(&near);
++            return Ok(if self.span_side(q, &near, spans) < T::zero() { -distance } else { distance });
++        }
++        let foot = self.foot(v)?;
++        let n = if polish { curve::polished_normal(c, v, &foot)?.0 } else { foot.normal };
++        let part = |i: usize| T::from_f64(n[i]) * (q[i] - T::from_f64(v[i]));
++        Ok(T::from_f64(foot.distance) + (part(0) + part(1)))
++    }
++
++    /// The face nearest `q`, none for a profile all on the axis.
++    pub fn at(&self, q: [f64; 2]) -> Result<Option<At<f64>>, EvalError> {
++        match &self.form {
++            Form::Polygon(p) if matches!(self.mode, FRONT | PARITY | TYPED) => {
++                let near = if self.turned {
++                    sdf::nearest_edge(q, p, sdf::off_axis)
++                } else {
++                    sdf::nearest_edge(q, p, |_, _| true)
++                };
++                Ok(near.map(|(k, t)| At {
++                    distance: self.polygon_at(q, p),
++                    k,
++                    normal: sdf::outward_normal(p, k, t),
++                }))
++            }
++            Form::Polygon(p) => {
++                let n = p.len();
++                let out = |k: usize| self.turned && on_axis(p[k], p[(k + 1) % n]);
++                let vertex = |k: usize| p[k];
++                Ok(nearest_of(q, n, 0, vertex, out).map(|near| {
++                    let own = right(p[near.k], p[(near.k + 1) % n]);
++                    let other = match near.t {
++                        t if t <= 0.0 => Some((near.k + n - 1) % n),
++                        t if t >= 1.0 => Some((near.k + 1) % n),
++                        _ => None,
++                    };
++                    let m = match other.filter(|o| !out(*o)) {
++                        Some(o) => {
++                            let r = right(p[o], p[(o + 1) % n]);
++                            unit([own[0] + r[0], own[1] + r[1]])
++                        }
++                        None => own,
++                    };
++                    let size = root(&near);
++                    let side = polygon_side(q, &near, n, self.turn, vertex, out);
++                    At {
++                        distance: if side < 0.0 { -size } else { size },
++                        k: near.k,
++                        normal: m.map(|c| self.turn * c),
++                    }
++                }))
++            }
++            Form::Curve(..) | Form::Spans(..) => {
++                let f = self.foot(q)?;
++                Ok(Some(At { distance: f.distance, k: f.span, normal: f.normal }))
++            }
++        }
++    }
++
++    /// A curve's nearest point as `curve::outward` gives it.
++    pub fn foot(&self, q: [f64; 2]) -> Result<Foot, EvalError> {
++        let (c, spans) = match &self.form {
++            Form::Polygon(_) => return Err(EvalError::InvalidCurve),
++            Form::Curve(c, on) => {
++                return curve::outward_off_axis(c, q, self.turn, &Search::DEFAULT, on);
++            }
++            Form::Spans(c, spans) => (*c, spans),
++        };
++        let Some((k, found)) = self.nearest_span(q, c, spans)? else {
++            return Err(EvalError::InvalidCurve);
++        };
++        let s = &spans[k];
++        let turned = |n: [f64; 2]| n.map(|c| self.turn * c);
++        // The end the nearest point lies at, if it does.
++        let (end, at, distance, u) = match found {
++            Found::Straight(near) => {
++                let end = if near.t <= 0.0 { Some(0) } else if near.t >= 1.0 { Some(1) } else { None };
++                let u = s.u[0] + near.t * (s.u[1] - s.u[0]);
++                let at = [q[0] - near.d[0], q[1] - near.d[1]];
++                (end, at, root(&near), u)
++            }
++            Found::Curved { u, squared } => {
++                let distance = squared.sqrt();
++                let mut taken = (None, curve::point::<f64>(c, u)?, u);
++                for (i, (at, end)) in [s.a, s.b].into_iter().zip(s.u).enumerate() {
++                    if (end - u).abs() <= Search::DEFAULT.tolerance
++                        && (at[0] - q[0]).hypot(at[1] - q[1]) <= distance
++                    {
++                        taken = (Some(i), at, end);
++                    }
++                }
++                (taken.0, taken.1, distance, taken.2)
++            }
++        };
++        let own = match (end, s.straight) {
++            (Some(i), _) => s.n[i],
++            (None, true) => s.n[0],
++            (None, false) => {
++                let [tx, ty]: [f64; 2] = curve::tangent(c, u, Side::After)?;
++                unit([ty, -tx])
++            }
++        };
++        let next = |k: usize| self.beside(spans, k, 1);
++        let m = match end.map(|i| (i, self.beside(spans, k, i))) {
++            Some((i, o)) if !spans[o].out => {
++                let r = spans[o].n[1 - i];
++                [own[0] + r[0], own[1] + r[1]]
++            }
++            _ => own,
++        };
++        let side = match (end, s.straight) {
++            (None, true) => cross_side(q, s.a, s.b),
++            _ => m[0] * (q[0] - at[0]) + m[1] * (q[1] - at[1]),
++        };
++        let distance = match distance {
++            d if d <= 0.0 => 0.0,
++            d if self.turn * side > 0.0 => d,
++            d => -d,
++        };
++        let normal = if m[0].hypot(m[1]) > 0.0 { turned(unit(m)) } else { turned(own) };
++        // At a knot the span starting there, as today, unless it is left out.
++        let span = if end == Some(1) && !spans[next(k)].out { next(k) } else { k };
++        Ok(Foot { distance, normal, span, u })
++    }
++
++    /// The span beside `k`, before it for 0 and after it for 1, past those of no length.
++    fn beside(&self, spans: &[Span], k: usize, side: usize) -> usize {
++        let n = spans.len();
++        let step = if side == 0 { n - 1 } else { 1 };
++        let mut o = (k + step) % n;
++        while spans[o].empty && o != k {
++            o = (o + step) % n;
++        }
++        o
++    }
++
++    fn span_side<T: Scalar>(&self, p: [T; 2], near: &Near<T>, spans: &[Span]) -> T {
++        let s = &spans[near.k];
++        let (at, i) = if near.t <= T::zero() {
++            (s.a, 0)
++        } else if near.t >= T::from_f64(1.0) {
++            (s.b, 1)
++        } else {
++            return T::from_f64(self.turn) * cross_side(p, s.a.map(T::from_f64), s.b.map(T::from_f64));
++        };
++        let mut m = s.n[i];
++        let o = &spans[self.beside(spans, near.k, i)];
++        if !o.out {
++            m = [m[0] + o.n[1 - i][0], m[1] + o.n[1 - i][1]];
++        }
++        let part = |i: usize| T::from_f64(m[i]) * (p[i] - T::from_f64(at[i]));
++        T::from_f64(self.turn) * (part(0) + part(1))
++    }
++
++    /// The nearest span, the straight ones first, a curved one searched only where its
++    /// control points' box is no farther than the best found.
++    fn nearest_span(
++        &self,
++        q: [f64; 2],
++        c: &Curve,
++        spans: &[Span],
++    ) -> Result<Option<(usize, Found)>, EvalError> {
++        let mut best: Option<(usize, Found)> = None;
++        let mut least = f64::INFINITY;
++        for (k, s) in spans.iter().enumerate().filter(|(_, s)| s.straight && !s.out) {
++            let (d, squared, t) = edge(q, s.a, s.b);
++            if squared < least {
++                least = squared;
++                best = Some((k, Found::Straight(Near { d, squared, k, t })));
++            }
++        }
++        let gap = |s: &Span| -> f64 {
++            (0..2).map(|i| (s.lo[i] - q[i]).max(q[i] - s.hi[i]).max(0.0).powi(2)).sum()
++        };
++        for (k, s) in spans.iter().enumerate().filter(|(_, s)| !s.straight && !s.out) {
++            if self.mode != SEARCHED && gap(s) > least {
++                continue;
++            }
++            let squared = |u: f64| -> Result<f64, EvalError> {
++                let [x, y]: [f64; 2] = curve::point(c, u)?;
++                Ok((x - q[0]).powi(2) + (y - q[1]).powi(2))
++            };
++            let (u, e) = curve::minimum(&s.u, &Search::DEFAULT, &squared)?;
++            if e < least {
++                least = e;
++                best = Some((k, Found::Curved { u, squared: e }));
++            }
++        }
++        Ok(best)
++    }
++}
++
++#[derive(Clone, Copy)]
++enum Found {
++    Straight(Near<f64>),
++    Curved { u: f64, squared: f64 },
++}
++
++/// The spans of `c`, those `on` the axis left out.
++fn spans(c: &Curve, on: &[bool]) -> Result<Vec<Span>, EvalError> {
++    let positive = c.knots().windows(2).filter(|w| w[0] < w[1]);
++    let mut out = Vec::new();
++    for (k, (w, range)) in positive.zip(c.span_points()).enumerate() {
++        let p = &c.points()[range];
++        let (first, last) = (p[0], p[p.len() - 1]);
++        let (ex, ey) = (last[0] - first[0], last[1] - first[1]);
++        let along = |q: &[f64; 2]| (q[0] - first[0]) * ex + (q[1] - first[1]) * ey;
++        let line = p.iter().all(|q| (q[0] - first[0]) * ey - (q[1] - first[1]) * ex == 0.0);
++        let one = p.iter().all(|q| *q == first);
++        let straight = one || (line && p.windows(2).all(|w| along(&w[0]) <= along(&w[1])) && along(&last) > 0.0);
++        let (a, b) = if c.degree() == 1 {
++            (first, last)
++        } else {
++            (curve::point(c, w[0])?, curve::point(c, w[1])?)
++        };
++        let empty = straight && a == b;
++        let n = if straight {
++            [right(a, b); 2]
++        } else {
++            let at = |u: f64, side: Side| -> Result<[f64; 2], EvalError> {
++                let [tx, ty]: [f64; 2] = curve::tangent(c, u, side)?;
++                Ok(unit([ty, -tx]))
++            };
++            [at(w[0], Side::After)?, at(w[1], Side::Before)?]
++        };
++        let fold = |i: usize, f: fn(f64, f64) -> f64, from: f64| p.iter().map(|q| q[i]).fold(from, f);
++        out.push(Span {
++            a,
++            b,
++            u: [w[0], w[1]],
++            straight,
++            out: empty || on.get(k) == Some(&true),
++            empty,
++            lo: [fold(0, f64::min, f64::INFINITY), fold(1, f64::min, f64::INFINITY)],
++            hi: [fold(0, f64::max, f64::NEG_INFINITY), fold(1, f64::max, f64::NEG_INFINITY)],
++            n,
++        });
++    }
++    Ok(out)
++}
+diff --git a/crates/stampo/src/sweep.rs b/crates/stampo/src/sweep.rs
+index a9c6b1d..85263c2 100644
+--- a/crates/stampo/src/sweep.rs
++++ b/crates/stampo/src/sweep.rs
+@@ -27,6 +27,7 @@ use crate::law;
+ use crate::path::Path;
+ use crate::scalar::Sens;
+ use crate::sdf;
++use crate::section;
+ use crate::sens;
+ use crate::vector::{self, blend, dot, length, sub, unit};
+ 
+@@ -74,6 +75,7 @@ impl Station {
+ /// A sweep ready to evaluate (ADR-0051): its profile, path, frames, laws and numbers found,
+ /// shared by its field and, through [`Swept::station`], its B-rep.
+ pub struct Swept<'g> {
++    section: Option<section::Section<'g>>,
+     profile: Shape<'g>,
+     path: Path<'g>,
+     /// The frame at each station, at the parameter given with it.
+@@ -171,7 +173,7 @@ impl Sections {
+         let (pa, wa) = self.section_data(lo);
+         let (pb, wb) = self.section_data(hi);
+         match &self.curve {
+-            None => Ok(blend_polygon_s(q, alpha, (pa, wa), (pb, wb))),
++            None => Ok(blend_polygon_s(q, alpha, (pa, wa), (pb, wb), self.turn)),
+             Some((degree, knots)) => {
+                 self.blend_curve_s(q, t, alpha, (*degree, knots), (pa, wa), (pb, wb), search)
+             }
+@@ -205,7 +207,11 @@ impl Sections {
+             Blended::Polygon(_) => return Err(EvalError::InvalidCurve),
+         };
+         let at = q.map(|e| e.v);
+-        let foot = curve::outward(&blended, at, self.turn, search)?;
++        let foot = if section::mode() == section::HEAD {
++            curve::outward(&blended, at, self.turn, search)?
++        } else {
++            section::Section::curve(&blended, self.turn, false)?.foot(at)?
++        };
+         let ([nx, ny], u) = curve::polished_normal(&blended, at, &foot)?;
+         let moving = if alpha <= sens::c(0.0) || alpha >= one {
+             [0.0; 2]
+@@ -263,6 +269,14 @@ impl Sections {
+ 
+     /// The signed distance of the section at `t` at its local point `q`.
+     fn distance(&self, q: [f64; 2], t: f64, search: &Search) -> Result<f64, EvalError> {
++        if section::mode() != section::HEAD {
++            return match self.at(t) {
++                Blended::Polygon(p) => {
++                    section::Section::polygon_of_turn(&p, self.turn, false).distance(q)
++                }
++                Blended::Curve(c) => section::Section::curve(&c, self.turn, false)?.distance(q),
++            };
++        }
+         match self.at(t) {
+             Blended::Polygon(polygon) => Ok(sdf::polygon(q, &polygon)),
+             Blended::Curve(curve) => curve::signed_distance(&curve, q, self.turn, search),
+@@ -271,6 +285,15 @@ impl Sections {
+ 
+     /// The signed distance of the section at `t` at `q`, and its edge or span nearest.
+     fn nearest(&self, q: [f64; 2], t: f64, search: &Search) -> Result<(f64, usize), EvalError> {
++        if section::mode() != section::HEAD {
++            let at = match self.at(t) {
++                Blended::Polygon(p) => {
++                    section::Section::polygon_of_turn(&p, self.turn, false).at(q)?
++                }
++                Blended::Curve(c) => section::Section::curve(&c, self.turn, false)?.at(q)?,
++            };
++            return Ok(at.map_or((f64::INFINITY, 0), |a| (a.distance, a.k)));
++        }
+         match self.at(t) {
+             Blended::Polygon(polygon) => {
+                 let k = sdf::nearest_edge(q, &polygon, |_, _| true).map_or(0, |(k, _)| k);
+@@ -329,7 +352,14 @@ impl<'g> Swept<'g> {
+         let closed = path.is_closed();
+         let frames = frames(&path, closed)?;
+         let law = |id: Option<_>| id.map(|id| law::of(graph, id)).transpose();
++        let section = match profile {
++            _ if section::mode() == section::HEAD => None,
++            Shape::Polygon(polygon) => Some(section::Section::polygon(polygon, false)),
++            Shape::Curve(curve, turn) => Some(section::Section::curve(curve, turn, false)?),
++            Shape::Sections(_) => None,
++        };
+         Ok(Self {
++            section,
+             profile,
+             path,
+             frames,
+@@ -363,6 +393,7 @@ impl<'g> Swept<'g> {
+         let closed = path.is_closed();
+         let frames = frames(&path, closed)?;
+         Ok(Self {
++            section: None,
+             profile: Shape::Sections(Sections::new(graph, l, by)?),
+             path,
+             frames,
+@@ -448,6 +479,9 @@ impl<'g> Swept<'g> {
+ 
+     /// The profile's signed distance at its local point `q`, at the fraction `t` of the way.
+     fn profile_distance(&self, q: [f64; 2], t: f64, search: &Search) -> Result<f64, EvalError> {
++        if let Some(s) = &self.section {
++            return s.distance(q);
++        }
+         match &self.profile {
+             Shape::Polygon(polygon) => Ok(sdf::polygon(q, polygon)),
+             Shape::Curve(curve, turn) => curve::signed_distance(curve, q, *turn, search),
+@@ -545,6 +579,9 @@ impl<'g> Swept<'g> {
+         t: Sens,
+         search: &Search,
+     ) -> Result<Sens, EvalError> {
++        if let Some(s) = &self.section {
++            return s.distance_in(q, q.map(|e| e.v), true);
++        }
+         match &self.profile {
+             Shape::Polygon(polygon) => Ok(sdf::polygon(q, polygon)),
+             Shape::Curve(curve, turn) => {
+@@ -657,7 +694,9 @@ impl<'g> Swept<'g> {
+     /// are (ADR-0020). Its normal is not had here: NaN.
+     pub(crate) fn face(&self, p: [f64; 3], search: &Search) -> Result<Face, EvalError> {
+         let place = self.place(p, search)?;
+-        let (d, k) = match &self.profile {
++        let (d, k) = if let Some(s) = &self.section {
++            s.at(place.local)?.map_or((f64::INFINITY, 0), |a| (a.distance, a.k))
++        } else { match &self.profile {
+             Shape::Polygon(polygon) => {
+                 let k = sdf::nearest_edge(place.local, polygon, |_, _| true).map_or(0, |(k, _)| k);
+                 (sdf::polygon(place.local, polygon), k)
+@@ -667,7 +706,7 @@ impl<'g> Swept<'g> {
+                 (foot.distance, foot.span)
+             }
+             Shape::Sections(sections) => sections.nearest(place.local, place.t, search)?,
+-        };
++        } };
+         let sides = self.sides();
+         let normal = [f64::NAN; 3];
+         Ok(if place.scale * d >= place.excess {
+@@ -795,6 +834,7 @@ fn blend_polygon_s(
+     alpha: Sens,
+     (pa, wa): (&[[f64; 2]], &[f64]),
+     (pb, wb): (&[[f64; 2]], &[f64]),
++    turn: f64,
+ ) -> Sens {
+     let one = sens::c(1.0);
+     let (vertices, tangents): (Vec<[f64; 2]>, Vec<[f64; 2]>) = if alpha <= sens::c(0.0) {
+@@ -814,7 +854,11 @@ fn blend_polygon_s(
+             })
+             .unzip()
+     };
+-    sdf::polygon_moving(q, &vertices, &tangents)
++    if matches!(section::mode(), section::HEAD | section::FRONT | section::PARITY | section::TYPED) {
++        return sdf::polygon_moving(q, &vertices, &tangents);
++    }
++    let vertex = |k: usize| [0, 1].map(|c| sens::s(vertices[k][c], tangents[k][c]));
++    section::polygon_by_side(q, vertices.len(), turn, vertex, |_| false)
+ }
+ 
+ /// A [`Frame`] carrying tangents (ADR-0055).

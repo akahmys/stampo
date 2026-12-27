@@ -1,0 +1,1373 @@
+## run.sh cda42d3 2026-12-27
+## bits
+extruded square polygon: 12 leaves, 0 tiles, 478 crossings
+  B broken: 51 values (worst 5.960e-8), 22 crossings (shifted 0.000e0, normal 3.743e-23), 0 names, 0 of the shape
+extruded square polygon reversed: 12 leaves, 0 tiles, 478 crossings
+  B broken: 51 values (worst 5.960e-8), 55 crossings (shifted 0.000e0, normal 3.743e-23), 0 names, 0 of the shape
+extruded square polyline: 12 leaves, 0 tiles, 478 crossings
+  B: 0 values (worst 0.000e0), 77 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 77 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 77 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  B broken: 51 values (worst 5.960e-8), 77 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+extruded acute polygon: 18 leaves, 0 tiles, 378 crossings
+  B broken: 33 values (worst 1.192e-7), 11 crossings (shifted 5.960e-8, normal 0.000e0), 0 names, 0 of the shape
+extruded acute polygon reversed: 18 leaves, 0 tiles, 378 crossings
+  B broken: 33 values (worst 1.192e-7), 11 crossings (shifted 5.960e-8, normal 0.000e0), 0 names, 0 of the shape
+extruded acute polyline: 18 leaves, 0 tiles, 378 crossings
+  B: 11 values (worst 5.960e-8), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D: 11 values (worst 5.960e-8), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D by type: 11 values (worst 5.960e-8), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  B broken: 22 values (worst 1.192e-7), 11 crossings (shifted 5.960e-8, normal 0.000e0), 0 names, 0 of the shape
+extruded star polygon: 36 leaves, 0 tiles, 866 crossings
+  B broken: 87 values (worst 1.192e-7), 77 crossings (shifted 1.192e-7, normal 0.000e0), 0 names, 0 of the shape
+extruded star polygon reversed: 36 leaves, 0 tiles, 866 crossings
+  B broken: 87 values (worst 1.192e-7), 77 crossings (shifted 1.192e-7, normal 0.000e0), 0 names, 0 of the shape
+extruded star polyline: 36 leaves, 0 tiles, 866 crossings
+  B: 1 values (worst 1.192e-7), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D: 1 values (worst 1.192e-7), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D by type: 1 values (worst 1.192e-7), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  B broken: 86 values (worst 1.192e-7), 77 crossings (shifted 1.192e-7, normal 0.000e0), 0 names, 0 of the shape
+extruded gon of 64 polygon: 36 leaves, 0 tiles, 754 crossings
+  B broken: 31 values (worst 1.192e-7), 22 crossings (shifted 7.451e-9, normal 0.000e0), 0 names, 0 of the shape
+extruded gon of 64 polygon reversed: 36 leaves, 0 tiles, 754 crossings
+  B broken: 31 values (worst 1.192e-7), 22 crossings (shifted 7.451e-9, normal 0.000e0), 0 names, 0 of the shape
+extruded gon of 64 polyline: 36 leaves, 0 tiles, 754 crossings
+  B broken: 31 values (worst 1.192e-7), 22 crossings (shifted 7.451e-9, normal 0.000e0), 0 names, 0 of the shape
+extruded square on the lattice polygon: 12 leaves, 0 tiles, 404 crossings
+  B broken: 0 values (worst 0.000e0), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 334 of the shape
+extruded square on the lattice polygon reversed: 12 leaves, 0 tiles, 404 crossings
+  B broken: 0 values (worst 0.000e0), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 334 of the shape
+extruded square on the lattice polyline: 12 leaves, 0 tiles, 478 crossings
+  B: 0 values (worst 0.000e0), 44 crossings (shifted 0.000e0, normal 1.529e0), 0 names, 358 of the shape
+  D: 0 values (worst 0.000e0), 44 crossings (shifted 0.000e0, normal 1.529e0), 0 names, 358 of the shape
+  D by type: 0 values (worst 0.000e0), 44 crossings (shifted 0.000e0, normal 1.529e0), 0 names, 358 of the shape
+  B broken: 0 values (worst 0.000e0), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 672 of the shape
+extruded diamond on the lattice polygon: 12 leaves, 0 tiles, 518 crossings
+  B: 0 values (worst 0.000e0), 11 crossings (shifted 4.441e-16, normal 1.414e0), 11 names, 0 of the shape
+  B broken: 200 values (worst 1.000e-9), 55 crossings (shifted 2.828e-9, normal 0.000e0), 0 names, 414 of the shape
+extruded diamond on the lattice polygon reversed: 12 leaves, 0 tiles, 518 crossings
+  B: 0 values (worst 0.000e0), 44 crossings (shifted 4.441e-16, normal 0.000e0), 11 names, 0 of the shape
+  B broken: 200 values (worst 1.000e-9), 55 crossings (shifted 2.828e-9, normal 0.000e0), 0 names, 414 of the shape
+extruded diamond on the lattice polyline: 12 leaves, 0 tiles, 598 crossings
+  B: 200 values (worst 5.382e-11), 22 crossings (shifted 7.611e-11, normal 0.000e0), 0 names, 322 of the shape
+  D: 200 values (worst 5.382e-11), 22 crossings (shifted 7.611e-11, normal 0.000e0), 0 names, 322 of the shape
+  D by type: 200 values (worst 5.382e-11), 22 crossings (shifted 7.611e-11, normal 0.000e0), 0 names, 322 of the shape
+  B broken: 200 values (worst 1.054e-9), 22 crossings (shifted 2.828e-9, normal 0.000e0), 0 names, 736 of the shape
+extruded slanted on the lattice polygon: 12 leaves, 0 tiles, 386 crossings
+  B: 0 values (worst 0.000e0), 55 crossings (shifted 4.441e-16, normal 0.000e0), 0 names, 0 of the shape
+  B broken: 20 values (worst 1.000e-9), 44 crossings (shifted 4.472e-9, normal 1.310e0), 11 names, 184 of the shape
+REFUSED extruded slanted on the lattice polygon reversed, today: node #1: no normal at the crossing on axis 0 from [-4, -2, -4]
+  B: made, where today's is refused
+  B broken: made, where today's is refused
+REFUSED extruded slanted on the lattice polyline, today: node #2: no normal at the crossing on axis 1 from [4, 2, -4]
+  B: made, where today's is refused
+  D: made, where today's is refused
+  D by type: made, where today's is refused
+  B broken: made, where today's is refused
+extruded circle curve: 35 leaves, 0 tiles, 692 crossings
+  B broken: 160 values (worst 1.192e-7), 11 crossings (shifted 1.863e-9, normal 0.000e0), 0 names, 0 of the shape
+extruded circle curve reversed: 35 leaves, 0 tiles, 692 crossings
+  B broken: 160 values (worst 1.192e-7), 11 crossings (shifted 1.863e-9, normal 0.000e0), 0 names, 0 of the shape
+extruded stadium curve: 24 leaves, 0 tiles, 594 crossings
+  B: 0 values (worst 0.000e0), 22 crossings (shifted 0.000e0, normal 2.438e-17), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 22 crossings (shifted 0.000e0, normal 2.438e-17), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 22 crossings (shifted 0.000e0, normal 2.438e-17), 0 names, 0 of the shape
+  B broken: 74 values (worst 5.960e-8), 44 crossings (shifted 2.980e-8, normal 2.438e-17), 0 names, 0 of the shape
+extruded stadium curve reversed: 24 leaves, 0 tiles, 594 crossings
+  B: 0 values (worst 0.000e0), 22 crossings (shifted 0.000e0, normal 2.438e-17), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 22 crossings (shifted 0.000e0, normal 2.438e-17), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 22 crossings (shifted 0.000e0, normal 2.438e-17), 0 names, 0 of the shape
+  B broken: 74 values (worst 5.960e-8), 44 crossings (shifted 2.980e-8, normal 2.438e-17), 0 names, 0 of the shape
+extruded cubic curve: 28 leaves, 0 tiles, 706 crossings
+  B broken: 93 values (worst 1.192e-7), 22 crossings (shifted 1.192e-7, normal 0.000e0), 0 names, 0 of the shape
+extruded cubic curve reversed: 28 leaves, 0 tiles, 706 crossings
+  B broken: 93 values (worst 1.192e-7), 22 crossings (shifted 1.192e-7, normal 0.000e0), 0 names, 0 of the shape
+extruded weighted cubic curve: 28 leaves, 0 tiles, 730 crossings
+  B broken: 73 values (worst 1.192e-7), 22 crossings (shifted 3.725e-9, normal 1.490e-8), 0 names, 0 of the shape
+extruded weighted cubic curve reversed: 28 leaves, 0 tiles, 730 crossings
+  B broken: 73 values (worst 1.192e-7), 22 crossings (shifted 3.725e-9, normal 1.490e-8), 0 names, 0 of the shape
+TOTAL extruded, curves, B: 7 the same, 8 differing
+TOTAL extruded, polygons, B: 10 the same, 4 differing
+TOTAL extruded, curves, B broken: 0 the same, 15 differing
+TOTAL extruded, polygons, B broken: 0 the same, 14 differing
+TOTAL extruded, curves, C: 15 the same, 0 differing
+TOTAL extruded, polygons, C: 14 the same, 0 differing
+TOTAL extruded, curves, D: 7 the same, 8 differing
+TOTAL extruded, polygons, D: 14 the same, 0 differing
+TOTAL extruded, curves, D by type: 7 the same, 8 differing
+TOTAL extruded, polygons, D by type: 14 the same, 0 differing
+TOTAL extruded, curves, today again: 15 the same, 0 differing
+TOTAL extruded, polygons, today again: 14 the same, 0 differing
+turned square polygon: 64 leaves, 0 tiles, 2856 crossings
+  B broken: 192 values (worst 1.192e-7), 196 crossings (shifted 5.960e-8, normal 4.970e-20), 0 names, 0 of the shape
+turned square polygon reversed: 64 leaves, 0 tiles, 2856 crossings
+  B broken: 192 values (worst 1.192e-7), 196 crossings (shifted 5.960e-8, normal 4.970e-20), 0 names, 0 of the shape
+turned square polyline: 64 leaves, 0 tiles, 2856 crossings
+  B: 0 values (worst 0.000e0), 1860 crossings (shifted 0.000e0, normal 4.965e-20), 0 names, 0 of the shape
+  C: 0 values (worst 0.000e0), 2138 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 1860 crossings (shifted 0.000e0, normal 4.965e-20), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 1860 crossings (shifted 0.000e0, normal 4.965e-20), 0 names, 0 of the shape
+  B broken: 192 values (worst 1.192e-7), 1883 crossings (shifted 5.960e-8, normal 8.803e-22), 0 names, 0 of the shape
+turned acute polygon: 72 leaves, 0 tiles, 2848 crossings
+  B broken: 512 values (worst 1.192e-7), 278 crossings (shifted 1.192e-7, normal 3.725e-9), 0 names, 0 of the shape
+turned acute polygon reversed: 72 leaves, 0 tiles, 2848 crossings
+  B broken: 512 values (worst 1.192e-7), 278 crossings (shifted 1.192e-7, normal 3.725e-9), 0 names, 0 of the shape
+turned acute polyline: 72 leaves, 0 tiles, 2848 crossings
+  B: 0 values (worst 0.000e0), 102 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  C: 0 values (worst 0.000e0), 244 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 102 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 102 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  B broken: 512 values (worst 1.192e-7), 380 crossings (shifted 1.192e-7, normal 3.725e-9), 0 names, 0 of the shape
+turned star polygon: 124 leaves, 0 tiles, 5792 crossings
+  B broken: 1088 values (worst 1.192e-7), 724 crossings (shifted 2.041e-6, normal 3.411e-8), 0 names, 0 of the shape
+turned star polygon reversed: 124 leaves, 0 tiles, 5792 crossings
+  B broken: 1088 values (worst 1.192e-7), 724 crossings (shifted 2.041e-6, normal 3.411e-8), 0 names, 0 of the shape
+turned star polyline: 124 leaves, 0 tiles, 5792 crossings
+  B: 0 values (worst 0.000e0), 36 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  C: 0 values (worst 0.000e0), 64 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 36 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 36 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  B broken: 1088 values (worst 1.192e-7), 757 crossings (shifted 2.041e-6, normal 3.411e-8), 0 names, 0 of the shape
+turned gon of 64 polygon: 112 leaves, 0 tiles, 4480 crossings
+  B broken: 868 values (worst 1.192e-7), 417 crossings (shifted 1.192e-7, normal 5.960e-8), 0 names, 0 of the shape
+turned gon of 64 polygon reversed: 112 leaves, 0 tiles, 4480 crossings
+  B broken: 868 values (worst 1.192e-7), 417 crossings (shifted 1.192e-7, normal 5.960e-8), 0 names, 0 of the shape
+turned gon of 64 polyline: 112 leaves, 0 tiles, 4480 crossings
+  B: 0 values (worst 0.000e0), 23 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  C: 0 values (worst 0.000e0), 46 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 23 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 23 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  B broken: 868 values (worst 1.192e-7), 440 crossings (shifted 1.192e-7, normal 5.960e-8), 0 names, 0 of the shape
+turned square on the lattice polygon: 64 leaves, 0 tiles, 2536 crossings
+  B broken: 280 values (worst 5.960e-8), 130 crossings (shifted 1.897e-4, normal 2.107e-5), 0 names, 1656 of the shape
+turned square on the lattice polygon reversed: 64 leaves, 0 tiles, 2536 crossings
+  B broken: 280 values (worst 5.960e-8), 130 crossings (shifted 1.897e-4, normal 2.107e-5), 0 names, 1656 of the shape
+turned square on the lattice polyline: 64 leaves, 0 tiles, 2760 crossings
+  B: 0 values (worst 0.000e0), 1067 crossings (shifted 1.289e-1, normal 1.414e0), 0 names, 1672 of the shape
+  C: 0 values (worst 0.000e0), 1690 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 1067 crossings (shifted 1.289e-1, normal 1.414e0), 0 names, 1672 of the shape
+  D by type: 0 values (worst 0.000e0), 1067 crossings (shifted 1.289e-1, normal 1.414e0), 0 names, 1672 of the shape
+  B broken: 280 values (worst 5.960e-8), 540 crossings (shifted 7.451e-9, normal 0.000e0), 0 names, 3312 of the shape
+turned diamond on the lattice polygon: 64 leaves, 0 tiles, 3536 crossings
+  B broken: 640 values (worst 5.960e-8), 372 crossings (shifted 2.605e-4, normal 7.654e-1), 0 names, 408 of the shape
+turned diamond on the lattice polygon reversed: 64 leaves, 0 tiles, 3536 crossings
+  B: 0 values (worst 0.000e0), 4 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  B broken: 640 values (worst 5.960e-8), 372 crossings (shifted 2.605e-4, normal 7.654e-1), 0 names, 408 of the shape
+turned diamond on the lattice polyline: 64 leaves, 0 tiles, 3624 crossings
+  B: 0 values (worst 0.000e0), 72 crossings (shifted 4.436e-5, normal 1.414e0), 48 names, 480 of the shape
+  C: 0 values (worst 0.000e0), 52 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 72 crossings (shifted 4.436e-5, normal 1.414e0), 48 names, 480 of the shape
+  D by type: 0 values (worst 0.000e0), 72 crossings (shifted 4.436e-5, normal 1.414e0), 48 names, 480 of the shape
+  B broken: 640 values (worst 5.960e-8), 403 crossings (shifted 2.605e-4, normal 1.414e0), 56 names, 648 of the shape
+REFUSED turned slanted on the lattice polygon, today: node #1: no normal at the crossing on axis 2 from [-8, -15, 2]
+  B broken: made, where today's is refused
+REFUSED turned slanted on the lattice polygon reversed, today: node #1: no normal at the crossing on axis 2 from [-8, -15, 2]
+  B broken: made, where today's is refused
+REFUSED turned slanted on the lattice polyline, today: node #2: no normal at the crossing on axis 0 from [-1, -9, -2]
+  B: refused too: node #2: no normal at the crossing on axis 2 from [-8, -15, 2]
+  D: refused too: node #2: no normal at the crossing on axis 2 from [-8, -15, 2]
+  D by type: refused too: node #2: no normal at the crossing on axis 2 from [-8, -15, 2]
+  B broken: made, where today's is refused
+turned circle curve: 112 leaves, 0 tiles, 4176 crossings
+  B: 0 values (worst 0.000e0), 54 crossings (shifted 0.000e0, normal 1.863e-9), 0 names, 0 of the shape
+  C: 0 values (worst 0.000e0), 46 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 54 crossings (shifted 0.000e0, normal 1.863e-9), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 54 crossings (shifted 0.000e0, normal 1.863e-9), 0 names, 0 of the shape
+  B broken: 808 values (worst 1.192e-7), 458 crossings (shifted 1.192e-7, normal 5.960e-8), 0 names, 0 of the shape
+turned circle curve reversed: 112 leaves, 0 tiles, 4176 crossings
+  B: 0 values (worst 0.000e0), 54 crossings (shifted 0.000e0, normal 1.863e-9), 0 names, 0 of the shape
+  C: 0 values (worst 0.000e0), 46 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 54 crossings (shifted 0.000e0, normal 1.863e-9), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 54 crossings (shifted 0.000e0, normal 1.863e-9), 0 names, 0 of the shape
+  B broken: 808 values (worst 1.192e-7), 458 crossings (shifted 1.192e-7, normal 5.960e-8), 0 names, 0 of the shape
+turned stadium curve: 64 leaves, 0 tiles, 3536 crossings
+  B: 0 values (worst 0.000e0), 730 crossings (shifted 0.000e0, normal 2.438e-17), 0 names, 0 of the shape
+  C: 0 values (worst 0.000e0), 504 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 730 crossings (shifted 0.000e0, normal 2.438e-17), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 730 crossings (shifted 0.000e0, normal 2.438e-17), 0 names, 0 of the shape
+  B broken: 828 values (worst 1.192e-7), 978 crossings (shifted 1.192e-7, normal 5.960e-8), 0 names, 0 of the shape
+turned stadium curve reversed: 64 leaves, 0 tiles, 3536 crossings
+  B: 0 values (worst 0.000e0), 752 crossings (shifted 0.000e0, normal 2.438e-17), 0 names, 0 of the shape
+  C: 0 values (worst 0.000e0), 528 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 752 crossings (shifted 0.000e0, normal 2.438e-17), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 752 crossings (shifted 0.000e0, normal 2.438e-17), 0 names, 0 of the shape
+  B broken: 828 values (worst 1.192e-7), 1000 crossings (shifted 1.192e-7, normal 5.960e-8), 0 names, 0 of the shape
+turned cubic curve: 112 leaves, 0 tiles, 4368 crossings
+  B: 0 values (worst 0.000e0), 38 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  C: 0 values (worst 0.000e0), 38 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 38 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 38 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  B broken: 892 values (worst 1.192e-7), 503 crossings (shifted 1.192e-7, normal 5.960e-8), 0 names, 0 of the shape
+turned cubic curve reversed: 112 leaves, 0 tiles, 4368 crossings
+  B: 0 values (worst 0.000e0), 38 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  C: 0 values (worst 0.000e0), 38 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 38 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 38 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  B broken: 892 values (worst 1.192e-7), 503 crossings (shifted 1.192e-7, normal 5.960e-8), 0 names, 0 of the shape
+turned weighted cubic curve: 112 leaves, 0 tiles, 4560 crossings
+  B: 0 values (worst 0.000e0), 40 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  C: 0 values (worst 0.000e0), 40 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 40 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 40 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  B broken: 876 values (worst 1.192e-7), 521 crossings (shifted 1.192e-7, normal 5.960e-8), 0 names, 0 of the shape
+turned weighted cubic curve reversed: 112 leaves, 0 tiles, 4560 crossings
+  B: 0 values (worst 0.000e0), 40 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  C: 0 values (worst 0.000e0), 40 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 40 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 40 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  B broken: 876 values (worst 1.192e-7), 521 crossings (shifted 1.192e-7, normal 5.960e-8), 0 names, 0 of the shape
+TOTAL turned, curves, B: 0 the same, 15 differing
+TOTAL turned, polygons, B: 13 the same, 1 differing
+TOTAL turned, curves, B broken: 0 the same, 15 differing
+TOTAL turned, polygons, B broken: 0 the same, 14 differing
+TOTAL turned, curves, C: 1 the same, 14 differing
+TOTAL turned, polygons, C: 14 the same, 0 differing
+TOTAL turned, curves, D: 0 the same, 15 differing
+TOTAL turned, polygons, D: 14 the same, 0 differing
+TOTAL turned, curves, D by type: 0 the same, 15 differing
+TOTAL turned, polygons, D by type: 14 the same, 0 differing
+TOTAL turned, curves, today again: 15 the same, 0 differing
+TOTAL turned, polygons, today again: 14 the same, 0 differing
+scroll square polygon: 58 leaves, 0 tiles, 918 crossings
+  B broken: 307 values (worst 1.192e-7), 206 crossings (shifted 4.768e-7, normal 7.451e-9), 0 names, 0 of the shape
+scroll square polygon reversed: 58 leaves, 0 tiles, 918 crossings
+  B broken: 307 values (worst 1.192e-7), 194 crossings (shifted 4.768e-7, normal 7.451e-9), 0 names, 0 of the shape
+scroll square polyline: 58 leaves, 0 tiles, 918 crossings
+  B: 0 values (worst 0.000e0), 442 crossings (shifted 0.000e0, normal 8.843e-9), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 442 crossings (shifted 0.000e0, normal 8.843e-9), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 442 crossings (shifted 0.000e0, normal 8.843e-9), 0 names, 0 of the shape
+  B broken: 307 values (worst 1.192e-7), 491 crossings (shifted 4.768e-7, normal 1.156e-8), 0 names, 0 of the shape
+scroll acute polygon: 60 leaves, 0 tiles, 860 crossings
+  B broken: 261 values (worst 1.192e-7), 115 crossings (shifted 2.384e-7, normal 1.490e-8), 0 names, 0 of the shape
+scroll acute polygon reversed: 60 leaves, 0 tiles, 860 crossings
+  B broken: 261 values (worst 1.192e-7), 122 crossings (shifted 2.384e-7, normal 1.490e-8), 0 names, 0 of the shape
+scroll acute polyline: 60 leaves, 0 tiles, 860 crossings
+  B: 0 values (worst 0.000e0), 93 crossings (shifted 0.000e0, normal 1.117e-9), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 93 crossings (shifted 0.000e0, normal 1.117e-9), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 93 crossings (shifted 0.000e0, normal 1.117e-9), 0 names, 0 of the shape
+  B broken: 261 values (worst 1.192e-7), 183 crossings (shifted 2.384e-7, normal 1.490e-8), 0 names, 0 of the shape
+scroll star polygon: 61 leaves, 0 tiles, 1932 crossings
+  B broken: 448 values (worst 1.192e-7), 276 crossings (shifted 4.768e-7, normal 1.456e-6), 0 names, 0 of the shape
+scroll star polygon reversed: 61 leaves, 0 tiles, 1932 crossings
+  B broken: 448 values (worst 1.192e-7), 276 crossings (shifted 4.768e-7, normal 1.456e-6), 0 names, 0 of the shape
+scroll star polyline: 61 leaves, 0 tiles, 1932 crossings
+  B: 1 values (worst 5.960e-8), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D: 1 values (worst 5.960e-8), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D by type: 1 values (worst 5.960e-8), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  B broken: 447 values (worst 1.192e-7), 276 crossings (shifted 4.768e-7, normal 1.456e-6), 0 names, 0 of the shape
+scroll gon of 64 polygon: 58 leaves, 0 tiles, 1586 crossings
+  B broken: 359 values (worst 1.192e-7), 194 crossings (shifted 2.384e-7, normal 2.540e-6), 0 names, 0 of the shape
+scroll gon of 64 polygon reversed: 58 leaves, 0 tiles, 1586 crossings
+  B broken: 359 values (worst 1.192e-7), 194 crossings (shifted 2.384e-7, normal 2.540e-6), 0 names, 0 of the shape
+scroll gon of 64 polyline: 58 leaves, 0 tiles, 1586 crossings
+  B broken: 359 values (worst 1.192e-7), 194 crossings (shifted 2.384e-7, normal 2.540e-6), 0 names, 0 of the shape
+scroll square on the lattice polygon: 58 leaves, 0 tiles, 888 crossings
+  B broken: 313 values (worst 1.192e-7), 141 crossings (shifted 1.192e-7, normal 2.980e-8), 0 names, 0 of the shape
+scroll square on the lattice polygon reversed: 58 leaves, 0 tiles, 888 crossings
+  B broken: 313 values (worst 1.192e-7), 161 crossings (shifted 1.192e-7, normal 2.980e-8), 0 names, 0 of the shape
+scroll square on the lattice polyline: 58 leaves, 0 tiles, 888 crossings
+  B: 0 values (worst 0.000e0), 433 crossings (shifted 0.000e0, normal 1.639e-8), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 433 crossings (shifted 0.000e0, normal 1.639e-8), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 433 crossings (shifted 0.000e0, normal 1.639e-8), 0 names, 0 of the shape
+  B broken: 313 values (worst 1.192e-7), 458 crossings (shifted 1.192e-7, normal 2.980e-8), 0 names, 0 of the shape
+scroll diamond on the lattice polygon: 58 leaves, 0 tiles, 1214 crossings
+  B broken: 296 values (worst 1.192e-7), 158 crossings (shifted 1.788e-7, normal 6.144e-8), 0 names, 0 of the shape
+scroll diamond on the lattice polygon reversed: 58 leaves, 0 tiles, 1214 crossings
+  B broken: 296 values (worst 1.192e-7), 158 crossings (shifted 1.788e-7, normal 6.144e-8), 0 names, 0 of the shape
+scroll diamond on the lattice polyline: 58 leaves, 0 tiles, 1214 crossings
+  B broken: 296 values (worst 1.192e-7), 158 crossings (shifted 1.788e-7, normal 6.144e-8), 0 names, 0 of the shape
+scroll slanted on the lattice polygon: 57 leaves, 0 tiles, 902 crossings
+  B broken: 216 values (worst 1.192e-7), 124 crossings (shifted 1.192e-7, normal 2.980e-8), 0 names, 0 of the shape
+scroll slanted on the lattice polygon reversed: 57 leaves, 0 tiles, 902 crossings
+  B broken: 216 values (worst 1.192e-7), 124 crossings (shifted 1.192e-7, normal 2.980e-8), 0 names, 0 of the shape
+scroll slanted on the lattice polyline: 57 leaves, 0 tiles, 902 crossings
+  B: 1 values (worst 1.192e-7), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D: 1 values (worst 1.192e-7), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D by type: 1 values (worst 1.192e-7), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  B broken: 215 values (worst 1.192e-7), 124 crossings (shifted 1.192e-7, normal 2.980e-8), 0 names, 0 of the shape
+scroll circle curve: 58 leaves, 0 tiles, 1538 crossings
+  B: 0 values (worst 0.000e0), 1 crossings (shifted 0.000e0, normal 2.328e-10), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 1 crossings (shifted 0.000e0, normal 2.328e-10), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 1 crossings (shifted 0.000e0, normal 2.328e-10), 0 names, 0 of the shape
+  B broken: 342 values (worst 1.192e-7), 229 crossings (shifted 1.192e-7, normal 2.536e-6), 0 names, 0 of the shape
+scroll circle curve reversed: 58 leaves, 0 tiles, 1538 crossings
+  B: 0 values (worst 0.000e0), 1 crossings (shifted 0.000e0, normal 2.328e-10), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 1 crossings (shifted 0.000e0, normal 2.328e-10), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 1 crossings (shifted 0.000e0, normal 2.328e-10), 0 names, 0 of the shape
+  B broken: 342 values (worst 1.192e-7), 229 crossings (shifted 1.192e-7, normal 2.536e-6), 0 names, 0 of the shape
+scroll stadium curve: 58 leaves, 0 tiles, 1186 crossings
+  B: 0 values (worst 0.000e0), 15 crossings (shifted 0.000e0, normal 1.252e-10), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 15 crossings (shifted 0.000e0, normal 1.252e-10), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 15 crossings (shifted 0.000e0, normal 1.252e-10), 0 names, 0 of the shape
+  B broken: 349 values (worst 1.192e-7), 164 crossings (shifted 6.855e-7, normal 8.429e-8), 0 names, 0 of the shape
+scroll stadium curve reversed: 58 leaves, 0 tiles, 1186 crossings
+  B: 0 values (worst 0.000e0), 14 crossings (shifted 0.000e0, normal 1.251e-10), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 14 crossings (shifted 0.000e0, normal 1.251e-10), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 14 crossings (shifted 0.000e0, normal 1.251e-10), 0 names, 0 of the shape
+  B broken: 349 values (worst 1.192e-7), 162 crossings (shifted 6.855e-7, normal 8.429e-8), 0 names, 0 of the shape
+scroll cubic curve: 58 leaves, 0 tiles, 1560 crossings
+  B broken: 357 values (worst 1.192e-7), 204 crossings (shifted 1.192e-7, normal 6.007e-8), 0 names, 0 of the shape
+scroll cubic curve reversed: 58 leaves, 0 tiles, 1560 crossings
+  B broken: 357 values (worst 1.192e-7), 204 crossings (shifted 1.192e-7, normal 6.007e-8), 0 names, 0 of the shape
+scroll weighted cubic curve: 58 leaves, 0 tiles, 1558 crossings
+  B broken: 373 values (worst 1.192e-7), 208 crossings (shifted 1.490e-7, normal 8.429e-8), 0 names, 0 of the shape
+scroll weighted cubic curve reversed: 58 leaves, 0 tiles, 1558 crossings
+  B broken: 373 values (worst 1.192e-7), 208 crossings (shifted 1.490e-7, normal 8.429e-8), 0 names, 0 of the shape
+TOTAL scroll, curves, B: 6 the same, 9 differing
+TOTAL scroll, polygons, B: 14 the same, 0 differing
+TOTAL scroll, curves, B broken: 0 the same, 15 differing
+TOTAL scroll, polygons, B broken: 0 the same, 14 differing
+TOTAL scroll, curves, C: 15 the same, 0 differing
+TOTAL scroll, polygons, C: 14 the same, 0 differing
+TOTAL scroll, curves, D: 6 the same, 9 differing
+TOTAL scroll, polygons, D: 14 the same, 0 differing
+TOTAL scroll, curves, D by type: 6 the same, 9 differing
+TOTAL scroll, polygons, D by type: 14 the same, 0 differing
+TOTAL scroll, curves, today again: 15 the same, 0 differing
+TOTAL scroll, polygons, today again: 14 the same, 0 differing
+swept square polygon: 82 leaves, 0 tiles, 570 crossings
+  B broken: 98 values (worst 1.192e-7), 71 crossings (shifted 1.192e-7, normal 4.540e-6), 0 names, 0 of the shape
+swept square polygon reversed: 82 leaves, 0 tiles, 570 crossings
+  B broken: 98 values (worst 1.192e-7), 71 crossings (shifted 1.192e-7, normal 4.540e-6), 0 names, 0 of the shape
+swept square polyline: 82 leaves, 0 tiles, 570 crossings
+  B broken: 98 values (worst 1.192e-7), 71 crossings (shifted 1.192e-7, normal 4.540e-6), 0 names, 0 of the shape
+swept acute polygon: 83 leaves, 0 tiles, 458 crossings
+  B broken: 88 values (worst 1.192e-7), 55 crossings (shifted 1.192e-7, normal 1.012e-5), 0 names, 0 of the shape
+swept acute polygon reversed: 83 leaves, 0 tiles, 458 crossings
+  B broken: 88 values (worst 1.192e-7), 55 crossings (shifted 1.192e-7, normal 1.012e-5), 0 names, 0 of the shape
+swept acute polyline: 83 leaves, 0 tiles, 458 crossings
+  B: 0 values (worst 0.000e0), 1 crossings (shifted 0.000e0, normal 1.455e-11), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 1 crossings (shifted 0.000e0, normal 1.455e-11), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 1 crossings (shifted 0.000e0, normal 1.455e-11), 0 names, 0 of the shape
+  B broken: 88 values (worst 1.192e-7), 55 crossings (shifted 1.192e-7, normal 1.012e-5), 0 names, 0 of the shape
+swept star polygon: 89 leaves, 0 tiles, 912 crossings
+  B broken: 172 values (worst 1.192e-7), 151 crossings (shifted 1.192e-7, normal 5.341e-6), 0 names, 0 of the shape
+swept star polygon reversed: 89 leaves, 0 tiles, 912 crossings
+  B broken: 172 values (worst 1.192e-7), 151 crossings (shifted 1.192e-7, normal 5.341e-6), 0 names, 0 of the shape
+swept star polyline: 89 leaves, 0 tiles, 912 crossings
+  B broken: 172 values (worst 1.192e-7), 151 crossings (shifted 1.192e-7, normal 5.341e-6), 0 names, 0 of the shape
+swept gon of 64 polygon: 87 leaves, 0 tiles, 824 crossings
+  B broken: 119 values (worst 1.192e-7), 102 crossings (shifted 1.192e-7, normal 2.451e-6), 0 names, 0 of the shape
+swept gon of 64 polygon reversed: 87 leaves, 0 tiles, 824 crossings
+  B broken: 119 values (worst 1.192e-7), 102 crossings (shifted 1.192e-7, normal 2.451e-6), 0 names, 0 of the shape
+swept gon of 64 polyline: 87 leaves, 0 tiles, 824 crossings
+  B broken: 119 values (worst 1.192e-7), 102 crossings (shifted 1.192e-7, normal 2.451e-6), 0 names, 0 of the shape
+swept square on the lattice polygon: 82 leaves, 0 tiles, 534 crossings
+  B broken: 88 values (worst 1.192e-7), 57 crossings (shifted 1.192e-7, normal 4.122e-6), 0 names, 0 of the shape
+swept square on the lattice polygon reversed: 82 leaves, 0 tiles, 534 crossings
+  B broken: 88 values (worst 1.192e-7), 57 crossings (shifted 1.192e-7, normal 4.122e-6), 0 names, 0 of the shape
+swept square on the lattice polyline: 82 leaves, 0 tiles, 534 crossings
+  B broken: 88 values (worst 1.192e-7), 57 crossings (shifted 1.192e-7, normal 4.122e-6), 0 names, 0 of the shape
+swept diamond on the lattice polygon: 82 leaves, 0 tiles, 540 crossings
+  B broken: 105 values (worst 1.192e-7), 72 crossings (shifted 1.192e-7, normal 2.545e-6), 0 names, 0 of the shape
+swept diamond on the lattice polygon reversed: 82 leaves, 0 tiles, 540 crossings
+  B broken: 105 values (worst 1.192e-7), 72 crossings (shifted 1.192e-7, normal 2.545e-6), 0 names, 0 of the shape
+swept diamond on the lattice polyline: 82 leaves, 0 tiles, 540 crossings
+  B broken: 105 values (worst 1.192e-7), 72 crossings (shifted 1.192e-7, normal 2.545e-6), 0 names, 0 of the shape
+swept slanted on the lattice polygon: 80 leaves, 0 tiles, 476 crossings
+  B broken: 81 values (worst 1.192e-7), 58 crossings (shifted 1.192e-7, normal 3.657e-6), 0 names, 0 of the shape
+swept slanted on the lattice polygon reversed: 80 leaves, 0 tiles, 476 crossings
+  B broken: 81 values (worst 1.192e-7), 58 crossings (shifted 1.192e-7, normal 3.657e-6), 0 names, 0 of the shape
+swept slanted on the lattice polyline: 80 leaves, 0 tiles, 476 crossings
+  B broken: 81 values (worst 1.192e-7), 58 crossings (shifted 1.192e-7, normal 3.657e-6), 0 names, 0 of the shape
+swept circle curve: 87 leaves, 0 tiles, 792 crossings
+  B broken: 128 values (worst 1.192e-7), 117 crossings (shifted 1.192e-7, normal 2.573e-6), 0 names, 0 of the shape
+swept circle curve reversed: 87 leaves, 0 tiles, 792 crossings
+  B broken: 128 values (worst 1.192e-7), 117 crossings (shifted 1.192e-7, normal 2.573e-6), 0 names, 0 of the shape
+swept stadium curve: 85 leaves, 0 tiles, 696 crossings
+  B broken: 107 values (worst 1.192e-7), 79 crossings (shifted 1.192e-7, normal 4.457e-6), 0 names, 0 of the shape
+swept stadium curve reversed: 85 leaves, 0 tiles, 696 crossings
+  B broken: 107 values (worst 1.192e-7), 79 crossings (shifted 1.192e-7, normal 4.457e-6), 0 names, 0 of the shape
+swept cubic curve: 87 leaves, 0 tiles, 778 crossings
+  B broken: 126 values (worst 1.192e-7), 101 crossings (shifted 1.192e-7, normal 2.706e-6), 0 names, 0 of the shape
+swept cubic curve reversed: 87 leaves, 0 tiles, 778 crossings
+  B broken: 126 values (worst 1.192e-7), 101 crossings (shifted 1.192e-7, normal 2.706e-6), 0 names, 0 of the shape
+swept weighted cubic curve: 87 leaves, 0 tiles, 776 crossings
+  B broken: 136 values (worst 1.192e-7), 87 crossings (shifted 1.192e-7, normal 2.995e-6), 0 names, 0 of the shape
+swept weighted cubic curve reversed: 87 leaves, 0 tiles, 776 crossings
+  B broken: 136 values (worst 1.192e-7), 87 crossings (shifted 1.192e-7, normal 2.995e-6), 0 names, 0 of the shape
+TOTAL swept, curves, B: 14 the same, 1 differing
+TOTAL swept, polygons, B: 14 the same, 0 differing
+TOTAL swept, curves, B broken: 0 the same, 15 differing
+TOTAL swept, polygons, B broken: 0 the same, 14 differing
+TOTAL swept, curves, C: 15 the same, 0 differing
+TOTAL swept, polygons, C: 14 the same, 0 differing
+TOTAL swept, curves, D: 14 the same, 1 differing
+TOTAL swept, polygons, D: 14 the same, 0 differing
+TOTAL swept, curves, D by type: 14 the same, 1 differing
+TOTAL swept, polygons, D by type: 14 the same, 0 differing
+TOTAL swept, curves, today again: 15 the same, 0 differing
+TOTAL swept, polygons, today again: 14 the same, 0 differing
+loft square polygon: 87 leaves, 0 tiles, 642 crossings
+  B broken: 142 values (worst 1.192e-7), 115 crossings (shifted 1.788e-7, normal 4.957e-6), 0 names, 0 of the shape
+loft square polygon reversed: 87 leaves, 0 tiles, 642 crossings
+  B broken: 142 values (worst 1.192e-7), 115 crossings (shifted 1.788e-7, normal 4.957e-6), 0 names, 0 of the shape
+loft square polyline: 87 leaves, 0 tiles, 642 crossings
+  B: 0 values (worst 0.000e0), 3 crossings (shifted 0.000e0, normal 7.276e-11), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 3 crossings (shifted 0.000e0, normal 7.276e-11), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 3 crossings (shifted 0.000e0, normal 7.276e-11), 0 names, 0 of the shape
+  B broken: 142 values (worst 1.192e-7), 118 crossings (shifted 1.788e-7, normal 4.957e-6), 0 names, 0 of the shape
+loft acute polygon: 106 leaves, 0 tiles, 526 crossings
+  B broken: 140 values (worst 1.192e-7), 76 crossings (shifted 1.192e-7, normal 3.127e-6), 0 names, 0 of the shape
+loft acute polygon reversed: 106 leaves, 0 tiles, 526 crossings
+  B broken: 140 values (worst 1.192e-7), 76 crossings (shifted 1.192e-7, normal 3.127e-6), 0 names, 0 of the shape
+loft acute polyline: 106 leaves, 0 tiles, 526 crossings
+  B: 1 values (worst 2.980e-8), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D: 1 values (worst 2.980e-8), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D by type: 1 values (worst 2.980e-8), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  B broken: 139 values (worst 1.192e-7), 76 crossings (shifted 1.192e-7, normal 3.127e-6), 0 names, 0 of the shape
+loft star polygon: 116 leaves, 0 tiles, 1148 crossings
+  B broken: 260 values (worst 1.192e-7), 184 crossings (shifted 1.192e-7, normal 5.803e-6), 0 names, 0 of the shape
+loft star polygon reversed: 116 leaves, 0 tiles, 1148 crossings
+  B broken: 260 values (worst 1.192e-7), 184 crossings (shifted 1.192e-7, normal 5.803e-6), 0 names, 0 of the shape
+loft star polyline: 116 leaves, 0 tiles, 1148 crossings
+  B broken: 260 values (worst 1.192e-7), 184 crossings (shifted 1.192e-7, normal 5.803e-6), 0 names, 0 of the shape
+loft gon of 64 polygon: 88 leaves, 0 tiles, 980 crossings
+  B broken: 170 values (worst 1.192e-7), 139 crossings (shifted 1.192e-7, normal 8.623e-6), 0 names, 0 of the shape
+loft gon of 64 polygon reversed: 88 leaves, 0 tiles, 980 crossings
+  B broken: 170 values (worst 1.192e-7), 139 crossings (shifted 1.192e-7, normal 8.623e-6), 0 names, 0 of the shape
+loft gon of 64 polyline: 88 leaves, 0 tiles, 980 crossings
+  B broken: 170 values (worst 1.192e-7), 139 crossings (shifted 1.192e-7, normal 8.623e-6), 0 names, 0 of the shape
+loft square on the lattice polygon: 85 leaves, 0 tiles, 600 crossings
+  B broken: 148 values (worst 1.192e-7), 85 crossings (shifted 2.384e-7, normal 2.792e-6), 0 names, 0 of the shape
+loft square on the lattice polygon reversed: 85 leaves, 0 tiles, 600 crossings
+  B broken: 148 values (worst 1.192e-7), 85 crossings (shifted 2.384e-7, normal 2.792e-6), 0 names, 0 of the shape
+loft square on the lattice polyline: 85 leaves, 0 tiles, 600 crossings
+  B: 0 values (worst 0.000e0), 2 crossings (shifted 0.000e0, normal 1.490e-8), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 2 crossings (shifted 0.000e0, normal 1.490e-8), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 2 crossings (shifted 0.000e0, normal 1.490e-8), 0 names, 0 of the shape
+  B broken: 148 values (worst 1.192e-7), 87 crossings (shifted 2.384e-7, normal 2.792e-6), 0 names, 0 of the shape
+loft diamond on the lattice polygon: 85 leaves, 0 tiles, 702 crossings
+  B broken: 126 values (worst 1.192e-7), 92 crossings (shifted 1.192e-7, normal 5.938e-6), 0 names, 0 of the shape
+loft diamond on the lattice polygon reversed: 85 leaves, 0 tiles, 702 crossings
+  B broken: 126 values (worst 1.192e-7), 92 crossings (shifted 1.192e-7, normal 5.938e-6), 0 names, 0 of the shape
+loft diamond on the lattice polyline: 85 leaves, 0 tiles, 702 crossings
+  B broken: 126 values (worst 1.192e-7), 92 crossings (shifted 1.192e-7, normal 5.938e-6), 0 names, 0 of the shape
+loft slanted on the lattice polygon: 83 leaves, 0 tiles, 552 crossings
+  B broken: 116 values (worst 1.192e-7), 79 crossings (shifted 1.192e-7, normal 2.106e-6), 0 names, 0 of the shape
+loft slanted on the lattice polygon reversed: 83 leaves, 0 tiles, 552 crossings
+  B broken: 116 values (worst 1.192e-7), 79 crossings (shifted 1.192e-7, normal 2.106e-6), 0 names, 0 of the shape
+loft slanted on the lattice polyline: 83 leaves, 0 tiles, 552 crossings
+  B broken: 116 values (worst 1.192e-7), 79 crossings (shifted 1.192e-7, normal 2.106e-6), 0 names, 0 of the shape
+loft circle curve: 110 leaves, 0 tiles, 950 crossings
+  B broken: 158 values (worst 1.192e-7), 171 crossings (shifted 1.639e-7, normal 1.067e-5), 0 names, 0 of the shape
+loft circle curve reversed: 110 leaves, 0 tiles, 950 crossings
+  B broken: 158 values (worst 1.192e-7), 171 crossings (shifted 1.639e-7, normal 1.067e-5), 0 names, 0 of the shape
+loft stadium curve: 110 leaves, 0 tiles, 780 crossings
+  B: 0 values (worst 0.000e0), 1 crossings (shifted 0.000e0, normal 7.276e-12), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 1 crossings (shifted 0.000e0, normal 7.276e-12), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 1 crossings (shifted 0.000e0, normal 7.276e-12), 0 names, 0 of the shape
+  B broken: 170 values (worst 1.192e-7), 134 crossings (shifted 1.788e-7, normal 7.999e-6), 0 names, 0 of the shape
+loft stadium curve reversed: 110 leaves, 0 tiles, 780 crossings
+  B: 0 values (worst 0.000e0), 1 crossings (shifted 0.000e0, normal 7.276e-12), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 1 crossings (shifted 0.000e0, normal 7.276e-12), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 1 crossings (shifted 0.000e0, normal 7.276e-12), 0 names, 0 of the shape
+  B broken: 170 values (worst 1.192e-7), 134 crossings (shifted 1.788e-7, normal 7.999e-6), 0 names, 0 of the shape
+loft cubic curve: 110 leaves, 0 tiles, 946 crossings
+  B broken: 190 values (worst 1.192e-7), 126 crossings (shifted 1.192e-7, normal 9.148e-6), 0 names, 0 of the shape
+loft cubic curve reversed: 110 leaves, 0 tiles, 946 crossings
+  B broken: 190 values (worst 1.192e-7), 126 crossings (shifted 1.192e-7, normal 9.148e-6), 0 names, 0 of the shape
+loft weighted cubic curve: 110 leaves, 0 tiles, 946 crossings
+  B broken: 175 values (worst 1.192e-7), 136 crossings (shifted 1.192e-7, normal 6.875e-6), 0 names, 0 of the shape
+loft weighted cubic curve reversed: 110 leaves, 0 tiles, 946 crossings
+  B broken: 175 values (worst 1.192e-7), 136 crossings (shifted 1.192e-7, normal 6.875e-6), 0 names, 0 of the shape
+TOTAL loft, curves, B: 10 the same, 5 differing
+TOTAL loft, polygons, B: 14 the same, 0 differing
+TOTAL loft, curves, B broken: 0 the same, 15 differing
+TOTAL loft, polygons, B broken: 0 the same, 14 differing
+TOTAL loft, curves, C: 15 the same, 0 differing
+TOTAL loft, polygons, C: 14 the same, 0 differing
+TOTAL loft, curves, D: 10 the same, 5 differing
+TOTAL loft, polygons, D: 14 the same, 0 differing
+TOTAL loft, curves, D by type: 10 the same, 5 differing
+TOTAL loft, polygons, D by type: 14 the same, 0 differing
+TOTAL loft, curves, today again: 15 the same, 0 differing
+TOTAL loft, polygons, today again: 14 the same, 0 differing
+cut square polygon: 12 leaves, 0 tiles, 518 crossings
+  B broken: 15 values (worst 5.960e-8), 11 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+cut square polygon reversed: 12 leaves, 0 tiles, 518 crossings
+  B broken: 15 values (worst 5.960e-8), 33 crossings (shifted 0.000e0, normal 3.743e-23), 0 names, 0 of the shape
+cut square polyline: 12 leaves, 0 tiles, 518 crossings
+  B: 0 values (worst 0.000e0), 66 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 66 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 66 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  B broken: 15 values (worst 5.960e-8), 66 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+cut acute polygon: 18 leaves, 0 tiles, 348 crossings
+  B broken: 33 values (worst 1.192e-7), 11 crossings (shifted 5.960e-8, normal 0.000e0), 0 names, 0 of the shape
+cut acute polygon reversed: 18 leaves, 0 tiles, 348 crossings
+  B broken: 33 values (worst 1.192e-7), 11 crossings (shifted 5.960e-8, normal 0.000e0), 0 names, 0 of the shape
+cut acute polyline: 18 leaves, 0 tiles, 348 crossings
+  B: 11 values (worst 5.960e-8), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D: 11 values (worst 5.960e-8), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D by type: 11 values (worst 5.960e-8), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  B broken: 22 values (worst 1.192e-7), 11 crossings (shifted 5.960e-8, normal 0.000e0), 0 names, 0 of the shape
+cut star polygon: 36 leaves, 0 tiles, 950 crossings
+  B broken: 81 values (worst 1.192e-7), 55 crossings (shifted 1.192e-7, normal 0.000e0), 0 names, 0 of the shape
+cut star polygon reversed: 36 leaves, 0 tiles, 950 crossings
+  B broken: 81 values (worst 1.192e-7), 55 crossings (shifted 1.192e-7, normal 0.000e0), 0 names, 0 of the shape
+cut star polyline: 36 leaves, 0 tiles, 950 crossings
+  B: 1 values (worst 1.192e-7), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D: 1 values (worst 1.192e-7), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D by type: 1 values (worst 1.192e-7), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  B broken: 80 values (worst 1.192e-7), 55 crossings (shifted 1.192e-7, normal 0.000e0), 0 names, 0 of the shape
+cut gon of 64 polygon: 36 leaves, 0 tiles, 904 crossings
+  B broken: 31 values (worst 1.192e-7), 22 crossings (shifted 7.451e-9, normal 0.000e0), 0 names, 0 of the shape
+cut gon of 64 polygon reversed: 36 leaves, 0 tiles, 904 crossings
+  B broken: 31 values (worst 1.192e-7), 22 crossings (shifted 7.451e-9, normal 0.000e0), 0 names, 0 of the shape
+cut gon of 64 polyline: 36 leaves, 0 tiles, 904 crossings
+  B broken: 31 values (worst 1.192e-7), 22 crossings (shifted 7.451e-9, normal 0.000e0), 0 names, 0 of the shape
+cut square on the lattice polygon: 12 leaves, 0 tiles, 388 crossings
+  B broken: 0 values (worst 0.000e0), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 334 of the shape
+cut square on the lattice polygon reversed: 12 leaves, 0 tiles, 388 crossings
+  B broken: 0 values (worst 0.000e0), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 334 of the shape
+cut square on the lattice polyline: 12 leaves, 0 tiles, 518 crossings
+  B: 0 values (worst 0.000e0), 44 crossings (shifted 0.000e0, normal 1.529e0), 0 names, 282 of the shape
+  D: 0 values (worst 0.000e0), 44 crossings (shifted 0.000e0, normal 1.529e0), 0 names, 282 of the shape
+  D by type: 0 values (worst 0.000e0), 44 crossings (shifted 0.000e0, normal 1.529e0), 0 names, 282 of the shape
+  B broken: 0 values (worst 0.000e0), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 596 of the shape
+cut diamond on the lattice polygon: 12 leaves, 0 tiles, 524 crossings
+  B: 0 values (worst 0.000e0), 11 crossings (shifted 4.441e-16, normal 1.414e0), 11 names, 0 of the shape
+  B broken: 170 values (worst 1.000e-9), 55 crossings (shifted 2.828e-9, normal 0.000e0), 0 names, 414 of the shape
+cut diamond on the lattice polygon reversed: 12 leaves, 0 tiles, 524 crossings
+  B: 0 values (worst 0.000e0), 44 crossings (shifted 4.441e-16, normal 0.000e0), 11 names, 0 of the shape
+  B broken: 170 values (worst 1.000e-9), 55 crossings (shifted 2.828e-9, normal 0.000e0), 0 names, 414 of the shape
+cut diamond on the lattice polyline: 12 leaves, 0 tiles, 600 crossings
+  B: 170 values (worst 5.382e-11), 22 crossings (shifted 7.611e-11, normal 0.000e0), 0 names, 230 of the shape
+  D: 170 values (worst 5.382e-11), 22 crossings (shifted 7.611e-11, normal 0.000e0), 0 names, 230 of the shape
+  D by type: 170 values (worst 5.382e-11), 22 crossings (shifted 7.611e-11, normal 0.000e0), 0 names, 230 of the shape
+  B broken: 170 values (worst 1.054e-9), 22 crossings (shifted 2.828e-9, normal 0.000e0), 0 names, 644 of the shape
+cut slanted on the lattice polygon: 12 leaves, 0 tiles, 348 crossings
+  B: 0 values (worst 0.000e0), 44 crossings (shifted 4.441e-16, normal 0.000e0), 0 names, 0 of the shape
+  B broken: 20 values (worst 1.000e-9), 44 crossings (shifted 4.472e-9, normal 1.310e0), 11 names, 138 of the shape
+REFUSED cut slanted on the lattice polygon reversed, today: node #1: no normal at the crossing on axis 0 from [-4, -2, -4]
+  B: made, where today's is refused
+  B broken: made, where today's is refused
+cut slanted on the lattice polyline: 12 leaves, 0 tiles, 424 crossings
+  B: 20 values (worst 2.407e-11), 44 crossings (shifted 1.612e-10, normal 3.902e-1), 0 names, 230 of the shape
+  D: 20 values (worst 2.407e-11), 44 crossings (shifted 1.612e-10, normal 3.902e-1), 0 names, 230 of the shape
+  D by type: 20 values (worst 2.407e-11), 44 crossings (shifted 1.612e-10, normal 3.902e-1), 0 names, 230 of the shape
+  B broken: 20 values (worst 9.759e-10), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 368 of the shape
+cut circle curve: 35 leaves, 0 tiles, 842 crossings
+  B broken: 154 values (worst 1.192e-7), 11 crossings (shifted 1.863e-9, normal 0.000e0), 0 names, 0 of the shape
+cut circle curve reversed: 35 leaves, 0 tiles, 842 crossings
+  B broken: 154 values (worst 1.192e-7), 11 crossings (shifted 1.863e-9, normal 0.000e0), 0 names, 0 of the shape
+cut stadium curve: 24 leaves, 0 tiles, 678 crossings
+  B: 0 values (worst 0.000e0), 22 crossings (shifted 0.000e0, normal 2.438e-17), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 22 crossings (shifted 0.000e0, normal 2.438e-17), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 22 crossings (shifted 0.000e0, normal 2.438e-17), 0 names, 0 of the shape
+  B broken: 74 values (worst 5.960e-8), 44 crossings (shifted 2.980e-8, normal 2.438e-17), 0 names, 0 of the shape
+cut stadium curve reversed: 24 leaves, 0 tiles, 678 crossings
+  B: 0 values (worst 0.000e0), 22 crossings (shifted 0.000e0, normal 2.438e-17), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 22 crossings (shifted 0.000e0, normal 2.438e-17), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 22 crossings (shifted 0.000e0, normal 2.438e-17), 0 names, 0 of the shape
+  B broken: 74 values (worst 5.960e-8), 44 crossings (shifted 2.980e-8, normal 2.438e-17), 0 names, 0 of the shape
+cut cubic curve: 28 leaves, 0 tiles, 856 crossings
+  B broken: 93 values (worst 1.192e-7), 22 crossings (shifted 1.192e-7, normal 0.000e0), 0 names, 0 of the shape
+cut cubic curve reversed: 28 leaves, 0 tiles, 856 crossings
+  B broken: 93 values (worst 1.192e-7), 22 crossings (shifted 1.192e-7, normal 0.000e0), 0 names, 0 of the shape
+cut weighted cubic curve: 28 leaves, 0 tiles, 880 crossings
+  B broken: 73 values (worst 1.192e-7), 22 crossings (shifted 3.725e-9, normal 1.490e-8), 0 names, 0 of the shape
+cut weighted cubic curve reversed: 28 leaves, 0 tiles, 880 crossings
+  B broken: 73 values (worst 1.192e-7), 22 crossings (shifted 3.725e-9, normal 1.490e-8), 0 names, 0 of the shape
+TOTAL cut, curves, B: 7 the same, 8 differing
+TOTAL cut, polygons, B: 10 the same, 4 differing
+TOTAL cut, curves, B broken: 0 the same, 15 differing
+TOTAL cut, polygons, B broken: 0 the same, 14 differing
+TOTAL cut, curves, C: 15 the same, 0 differing
+TOTAL cut, polygons, C: 14 the same, 0 differing
+TOTAL cut, curves, D: 7 the same, 8 differing
+TOTAL cut, polygons, D: 14 the same, 0 differing
+TOTAL cut, curves, D by type: 7 the same, 8 differing
+TOTAL cut, polygons, D by type: 14 the same, 0 differing
+TOTAL cut, curves, today again: 15 the same, 0 differing
+TOTAL cut, polygons, today again: 14 the same, 0 differing
+hollowed square polygon: 12 leaves, 0 tiles, 686 crossings
+  B broken: 0 values (worst 0.000e0), 22 crossings (shifted 0.000e0, normal 3.743e-23), 0 names, 0 of the shape
+hollowed square polygon reversed: 12 leaves, 0 tiles, 686 crossings
+  B broken: 0 values (worst 0.000e0), 55 crossings (shifted 0.000e0, normal 3.743e-23), 0 names, 0 of the shape
+hollowed square polyline: 12 leaves, 0 tiles, 686 crossings
+  B: 0 values (worst 0.000e0), 173 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 173 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 173 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  B broken: 0 values (worst 0.000e0), 173 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+hollowed acute polygon: 18 leaves, 0 tiles, 448 crossings
+  B: 0 values (worst 0.000e0), 8 crossings (shifted 0.000e0, normal 4.470e-8), 0 names, 0 of the shape
+  B broken: 38 values (worst 1.192e-7), 19 crossings (shifted 5.960e-8, normal 4.470e-8), 0 names, 0 of the shape
+hollowed acute polygon reversed: 18 leaves, 0 tiles, 448 crossings
+  B: 0 values (worst 0.000e0), 8 crossings (shifted 0.000e0, normal 1.490e-8), 0 names, 0 of the shape
+  B broken: 38 values (worst 1.192e-7), 19 crossings (shifted 5.960e-8, normal 1.490e-8), 0 names, 0 of the shape
+hollowed acute polyline: 18 leaves, 0 tiles, 448 crossings
+  B: 0 values (worst 0.000e0), 16 crossings (shifted 0.000e0, normal 4.470e-8), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 16 crossings (shifted 0.000e0, normal 4.470e-8), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 16 crossings (shifted 0.000e0, normal 4.470e-8), 0 names, 0 of the shape
+  B broken: 38 values (worst 1.192e-7), 27 crossings (shifted 5.960e-8, normal 4.470e-8), 0 names, 0 of the shape
+hollowed star polygon: 31 leaves, 0 tiles, 1286 crossings
+  B: 0 values (worst 0.000e0), 24 crossings (shifted 0.000e0, normal 2.980e-8), 0 names, 0 of the shape
+  B broken: 147 values (worst 1.192e-7), 109 crossings (shifted 1.192e-7, normal 2.980e-8), 0 names, 0 of the shape
+hollowed star polygon reversed: 31 leaves, 0 tiles, 1286 crossings
+  B: 0 values (worst 0.000e0), 32 crossings (shifted 0.000e0, normal 4.470e-8), 0 names, 0 of the shape
+  B broken: 147 values (worst 1.192e-7), 125 crossings (shifted 1.192e-7, normal 4.470e-8), 0 names, 0 of the shape
+hollowed star polyline: 31 leaves, 0 tiles, 1286 crossings
+  B: 0 values (worst 0.000e0), 16 crossings (shifted 0.000e0, normal 2.980e-8), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 16 crossings (shifted 0.000e0, normal 2.980e-8), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 16 crossings (shifted 0.000e0, normal 2.980e-8), 0 names, 0 of the shape
+  B broken: 147 values (worst 1.192e-7), 101 crossings (shifted 1.192e-7, normal 2.980e-8), 0 names, 0 of the shape
+hollowed gon of 64 polygon: 28 leaves, 0 tiles, 1182 crossings
+  B: 0 values (worst 0.000e0), 72 crossings (shifted 0.000e0, normal 1.033e-1), 0 names, 0 of the shape
+  B broken: 1 values (worst 2.980e-8), 94 crossings (shifted 7.451e-9, normal 1.033e-1), 0 names, 0 of the shape
+hollowed gon of 64 polygon reversed: 28 leaves, 0 tiles, 1182 crossings
+  B: 0 values (worst 0.000e0), 72 crossings (shifted 0.000e0, normal 1.033e-1), 0 names, 0 of the shape
+  B broken: 1 values (worst 2.980e-8), 94 crossings (shifted 7.451e-9, normal 1.033e-1), 0 names, 0 of the shape
+hollowed gon of 64 polyline: 28 leaves, 0 tiles, 1182 crossings
+  B broken: 1 values (worst 2.980e-8), 22 crossings (shifted 7.451e-9, normal 0.000e0), 0 names, 0 of the shape
+hollowed square on the lattice polygon: 12 leaves, 0 tiles, 562 crossings
+  B broken: 72 values (worst 1.490e-8), 64 crossings (shifted 2.980e-8, normal 0.000e0), 0 names, 334 of the shape
+hollowed square on the lattice polygon reversed: 12 leaves, 0 tiles, 562 crossings
+  B broken: 72 values (worst 1.490e-8), 64 crossings (shifted 2.980e-8, normal 0.000e0), 0 names, 334 of the shape
+hollowed square on the lattice polyline: 12 leaves, 0 tiles, 636 crossings
+  B: 0 values (worst 0.000e0), 44 crossings (shifted 0.000e0, normal 1.529e0), 0 names, 358 of the shape
+  D: 0 values (worst 0.000e0), 44 crossings (shifted 0.000e0, normal 1.529e0), 0 names, 358 of the shape
+  D by type: 0 values (worst 0.000e0), 44 crossings (shifted 0.000e0, normal 1.529e0), 0 names, 358 of the shape
+  B broken: 72 values (worst 1.490e-8), 64 crossings (shifted 2.980e-8, normal 0.000e0), 0 names, 672 of the shape
+hollowed diamond on the lattice polygon: 12 leaves, 0 tiles, 792 crossings
+  B: 0 values (worst 0.000e0), 11 crossings (shifted 4.441e-16, normal 1.414e0), 11 names, 0 of the shape
+  B broken: 150 values (worst 1.000e-9), 63 crossings (shifted 2.828e-9, normal 1.414e0), 0 names, 414 of the shape
+hollowed diamond on the lattice polygon reversed: 12 leaves, 0 tiles, 792 crossings
+  B: 10 values (worst 5.551e-17), 52 crossings (shifted 4.441e-16, normal 1.414e0), 11 names, 0 of the shape
+  B broken: 150 values (worst 1.000e-9), 79 crossings (shifted 2.828e-9, normal 1.414e0), 0 names, 414 of the shape
+hollowed diamond on the lattice polyline: 12 leaves, 0 tiles, 872 crossings
+  B: 200 values (worst 5.382e-11), 30 crossings (shifted 7.611e-11, normal 1.414e0), 0 names, 322 of the shape
+  D: 200 values (worst 5.382e-11), 30 crossings (shifted 7.611e-11, normal 1.414e0), 0 names, 322 of the shape
+  D by type: 200 values (worst 5.382e-11), 30 crossings (shifted 7.611e-11, normal 1.414e0), 0 names, 322 of the shape
+  B broken: 200 values (worst 1.054e-9), 30 crossings (shifted 2.828e-9, normal 0.000e0), 0 names, 736 of the shape
+hollowed slanted on the lattice polygon: 12 leaves, 0 tiles, 558 crossings
+  B: 0 values (worst 0.000e0), 79 crossings (shifted 4.441e-16, normal 0.000e0), 0 names, 0 of the shape
+  B broken: 69 values (worst 2.980e-8), 100 crossings (shifted 4.472e-9, normal 1.310e0), 11 names, 184 of the shape
+REFUSED hollowed slanted on the lattice polygon reversed, today: node #1: no normal at the crossing on axis 0 from [-4, -2, -4]
+  B: made, where today's is refused
+  B broken: made, where today's is refused
+REFUSED hollowed slanted on the lattice polyline, today: node #2: no normal at the crossing on axis 1 from [4, 2, -4]
+  B: made, where today's is refused
+  D: made, where today's is refused
+  D by type: made, where today's is refused
+  B broken: made, where today's is refused
+hollowed circle curve: 28 leaves, 0 tiles, 1118 crossings
+  B broken: 0 values (worst 0.000e0), 11 crossings (shifted 1.863e-9, normal 0.000e0), 0 names, 0 of the shape
+hollowed circle curve reversed: 28 leaves, 0 tiles, 1118 crossings
+  B broken: 0 values (worst 0.000e0), 11 crossings (shifted 1.863e-9, normal 0.000e0), 0 names, 0 of the shape
+hollowed stadium curve: 20 leaves, 0 tiles, 910 crossings
+  B: 0 values (worst 0.000e0), 62 crossings (shifted 0.000e0, normal 2.438e-17), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 62 crossings (shifted 0.000e0, normal 2.438e-17), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 62 crossings (shifted 0.000e0, normal 2.438e-17), 0 names, 0 of the shape
+  B broken: 20 values (worst 1.192e-7), 84 crossings (shifted 2.980e-8, normal 2.438e-17), 0 names, 0 of the shape
+hollowed stadium curve reversed: 20 leaves, 0 tiles, 910 crossings
+  B: 0 values (worst 0.000e0), 62 crossings (shifted 0.000e0, normal 2.438e-17), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 62 crossings (shifted 0.000e0, normal 2.438e-17), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 62 crossings (shifted 0.000e0, normal 2.438e-17), 0 names, 0 of the shape
+  B broken: 20 values (worst 1.192e-7), 84 crossings (shifted 2.980e-8, normal 2.438e-17), 0 names, 0 of the shape
+hollowed cubic curve: 26 leaves, 0 tiles, 1118 crossings
+  B broken: 53 values (worst 5.960e-8), 38 crossings (shifted 1.192e-7, normal 0.000e0), 0 names, 0 of the shape
+hollowed cubic curve reversed: 26 leaves, 0 tiles, 1118 crossings
+  B broken: 53 values (worst 5.960e-8), 38 crossings (shifted 1.192e-7, normal 0.000e0), 0 names, 0 of the shape
+hollowed weighted cubic curve: 24 leaves, 0 tiles, 1138 crossings
+  B broken: 20 values (worst 7.451e-9), 22 crossings (shifted 3.725e-9, normal 1.490e-8), 0 names, 0 of the shape
+hollowed weighted cubic curve reversed: 24 leaves, 0 tiles, 1138 crossings
+  B broken: 20 values (worst 7.451e-9), 22 crossings (shifted 3.725e-9, normal 1.490e-8), 0 names, 0 of the shape
+TOTAL hollowed, curves, B: 7 the same, 8 differing
+TOTAL hollowed, polygons, B: 4 the same, 10 differing
+TOTAL hollowed, curves, B broken: 0 the same, 15 differing
+TOTAL hollowed, polygons, B broken: 0 the same, 14 differing
+TOTAL hollowed, curves, C: 15 the same, 0 differing
+TOTAL hollowed, polygons, C: 14 the same, 0 differing
+TOTAL hollowed, curves, D: 7 the same, 8 differing
+TOTAL hollowed, polygons, D: 14 the same, 0 differing
+TOTAL hollowed, curves, D by type: 7 the same, 8 differing
+TOTAL hollowed, polygons, D by type: 14 the same, 0 differing
+TOTAL hollowed, curves, today again: 15 the same, 0 differing
+TOTAL hollowed, polygons, today again: 14 the same, 0 differing
+pattern square polygon: 72 leaves, 0 tiles, 882 crossings
+  B broken: 171 values (worst 1.192e-7), 55 crossings (shifted 5.960e-8, normal 0.000e0), 0 names, 0 of the shape
+pattern square polygon reversed: 72 leaves, 0 tiles, 882 crossings
+  B broken: 171 values (worst 1.192e-7), 55 crossings (shifted 5.960e-8, normal 0.000e0), 0 names, 0 of the shape
+pattern square polyline: 72 leaves, 0 tiles, 882 crossings
+  B: 0 values (worst 0.000e0), 11 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 11 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 11 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  B broken: 171 values (worst 1.192e-7), 66 crossings (shifted 5.960e-8, normal 0.000e0), 0 names, 0 of the shape
+pattern acute polygon: 70 leaves, 0 tiles, 678 crossings
+  B broken: 149 values (worst 1.192e-7), 77 crossings (shifted 1.192e-7, normal 0.000e0), 0 names, 0 of the shape
+pattern acute polygon reversed: 70 leaves, 0 tiles, 678 crossings
+  B broken: 149 values (worst 1.192e-7), 77 crossings (shifted 1.192e-7, normal 0.000e0), 0 names, 0 of the shape
+pattern acute polyline: 70 leaves, 0 tiles, 678 crossings
+  B broken: 149 values (worst 1.192e-7), 77 crossings (shifted 1.192e-7, normal 0.000e0), 0 names, 0 of the shape
+pattern star polygon: 76 leaves, 0 tiles, 1382 crossings
+  B broken: 243 values (worst 1.192e-7), 154 crossings (shifted 1.192e-7, normal 0.000e0), 0 names, 0 of the shape
+pattern star polygon reversed: 76 leaves, 0 tiles, 1382 crossings
+  B broken: 243 values (worst 1.192e-7), 154 crossings (shifted 1.192e-7, normal 0.000e0), 0 names, 0 of the shape
+pattern star polyline: 76 leaves, 0 tiles, 1382 crossings
+  B broken: 243 values (worst 1.192e-7), 154 crossings (shifted 1.192e-7, normal 0.000e0), 0 names, 0 of the shape
+pattern gon of 64 polygon: 76 leaves, 0 tiles, 1190 crossings
+  B broken: 166 values (worst 1.192e-7), 77 crossings (shifted 1.192e-7, normal 0.000e0), 0 names, 0 of the shape
+pattern gon of 64 polygon reversed: 76 leaves, 0 tiles, 1190 crossings
+  B broken: 166 values (worst 1.192e-7), 77 crossings (shifted 1.192e-7, normal 0.000e0), 0 names, 0 of the shape
+pattern gon of 64 polyline: 76 leaves, 0 tiles, 1190 crossings
+  B: 0 values (worst 0.000e0), 11 crossings (shifted 0.000e0, normal 5.551e-17), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 11 crossings (shifted 0.000e0, normal 5.551e-17), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 11 crossings (shifted 0.000e0, normal 5.551e-17), 0 names, 0 of the shape
+  B broken: 166 values (worst 1.192e-7), 88 crossings (shifted 1.192e-7, normal 5.551e-17), 0 names, 0 of the shape
+pattern square on the lattice polygon: 68 leaves, 0 tiles, 874 crossings
+  B broken: 198 values (worst 1.192e-7), 99 crossings (shifted 5.960e-8, normal 0.000e0), 0 names, 0 of the shape
+pattern square on the lattice polygon reversed: 68 leaves, 0 tiles, 874 crossings
+  B broken: 198 values (worst 1.192e-7), 99 crossings (shifted 5.960e-8, normal 0.000e0), 0 names, 0 of the shape
+pattern square on the lattice polyline: 68 leaves, 0 tiles, 874 crossings
+  B broken: 198 values (worst 1.192e-7), 99 crossings (shifted 5.960e-8, normal 0.000e0), 0 names, 0 of the shape
+pattern diamond on the lattice polygon: 68 leaves, 0 tiles, 798 crossings
+  B broken: 202 values (worst 1.192e-7), 88 crossings (shifted 1.192e-7, normal 0.000e0), 0 names, 138 of the shape
+pattern diamond on the lattice polygon reversed: 68 leaves, 0 tiles, 798 crossings
+  B broken: 202 values (worst 1.192e-7), 88 crossings (shifted 1.192e-7, normal 0.000e0), 0 names, 138 of the shape
+pattern diamond on the lattice polyline: 68 leaves, 0 tiles, 870 crossings
+  B: 80 values (worst 2.153e-11), 11 crossings (shifted 3.044e-11, normal 0.000e0), 0 names, 138 of the shape
+  D: 80 values (worst 2.153e-11), 11 crossings (shifted 3.044e-11, normal 0.000e0), 0 names, 138 of the shape
+  D by type: 80 values (worst 2.153e-11), 11 crossings (shifted 3.044e-11, normal 0.000e0), 0 names, 138 of the shape
+  B broken: 202 values (worst 1.192e-7), 77 crossings (shifted 1.192e-7, normal 0.000e0), 0 names, 276 of the shape
+pattern slanted on the lattice polygon: 64 leaves, 0 tiles, 688 crossings
+  B broken: 146 values (worst 1.192e-7), 22 crossings (shifted 1.192e-7, normal 0.000e0), 0 names, 46 of the shape
+pattern slanted on the lattice polygon reversed: 64 leaves, 0 tiles, 688 crossings
+  B broken: 146 values (worst 1.192e-7), 22 crossings (shifted 1.192e-7, normal 0.000e0), 0 names, 46 of the shape
+pattern slanted on the lattice polyline: 64 leaves, 0 tiles, 686 crossings
+  B: 0 values (worst 0.000e0), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 46 of the shape
+  D: 0 values (worst 0.000e0), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 46 of the shape
+  D by type: 0 values (worst 0.000e0), 0 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 46 of the shape
+  B broken: 146 values (worst 1.192e-7), 33 crossings (shifted 1.192e-7, normal 0.000e0), 0 names, 0 of the shape
+pattern circle curve: 76 leaves, 0 tiles, 1138 crossings
+  B broken: 224 values (worst 1.192e-7), 44 crossings (shifted 1.192e-7, normal 5.960e-8), 0 names, 0 of the shape
+pattern circle curve reversed: 76 leaves, 0 tiles, 1138 crossings
+  B broken: 224 values (worst 1.192e-7), 44 crossings (shifted 1.192e-7, normal 5.960e-8), 0 names, 0 of the shape
+pattern stadium curve: 72 leaves, 0 tiles, 970 crossings
+  B broken: 200 values (worst 1.192e-7), 88 crossings (shifted 2.980e-8, normal 0.000e0), 0 names, 0 of the shape
+pattern stadium curve reversed: 72 leaves, 0 tiles, 970 crossings
+  B broken: 200 values (worst 1.192e-7), 88 crossings (shifted 2.980e-8, normal 0.000e0), 0 names, 0 of the shape
+pattern cubic curve: 76 leaves, 0 tiles, 1122 crossings
+  B broken: 234 values (worst 1.192e-7), 77 crossings (shifted 1.192e-7, normal 2.980e-8), 0 names, 0 of the shape
+pattern cubic curve reversed: 76 leaves, 0 tiles, 1122 crossings
+  B broken: 234 values (worst 1.192e-7), 77 crossings (shifted 1.192e-7, normal 2.980e-8), 0 names, 0 of the shape
+pattern weighted cubic curve: 76 leaves, 0 tiles, 1124 crossings
+  B broken: 256 values (worst 1.192e-7), 55 crossings (shifted 5.960e-8, normal 2.980e-8), 0 names, 0 of the shape
+pattern weighted cubic curve reversed: 76 leaves, 0 tiles, 1124 crossings
+  B broken: 256 values (worst 1.192e-7), 55 crossings (shifted 5.960e-8, normal 2.980e-8), 0 names, 0 of the shape
+TOTAL pattern, curves, B: 11 the same, 4 differing
+TOTAL pattern, polygons, B: 14 the same, 0 differing
+TOTAL pattern, curves, B broken: 0 the same, 15 differing
+TOTAL pattern, polygons, B broken: 0 the same, 14 differing
+TOTAL pattern, curves, C: 15 the same, 0 differing
+TOTAL pattern, polygons, C: 14 the same, 0 differing
+TOTAL pattern, curves, D: 11 the same, 4 differing
+TOTAL pattern, polygons, D: 14 the same, 0 differing
+TOTAL pattern, curves, D by type: 11 the same, 4 differing
+TOTAL pattern, polygons, D by type: 14 the same, 0 differing
+TOTAL pattern, curves, today again: 15 the same, 0 differing
+TOTAL pattern, polygons, today again: 14 the same, 0 differing
+PART m1_radial_impeller.json at 2.0: 92 leaves, 0 tiles, 4192 crossings
+  B: 412 values (worst 1.421e-14), 182 crossings (shifted 8.882e-16, normal 1.414e0), 0 names, 0 of the shape
+  C: the same
+  D: the same
+  D by type: the same
+  B broken: 1296 values (worst 4.768e-7), 1284 crossings (shifted 8.333e-10, normal 6.516e-7), 0 names, 120 of the shape
+PART m1_radial_impeller.json at 1.0: 345 leaves, 0 tiles, 17224 crossings
+  B: 0 values (worst 0.000e0), 266 crossings (shifted 6.409e-1, normal 1.414e0), 0 names, 5648 of the shape
+  C: the same
+  D: the same
+  D by type: the same
+  B broken: 88 values (worst 2.384e-7), 366 crossings (shifted 7.451e-9, normal 1.270e-6), 0 names, 10562 of the shape
+PART m1_volute.json at 2.0: 228 leaves, 0 tiles, 10164 crossings
+  B: the same
+  C: the same
+  D: the same
+  D by type: the same
+  B broken: 3010 values (worst 4.768e-7), 2029 crossings (shifted 2.384e-7, normal 1.169e-6), 57 names, 0 of the shape
+PART m3_bracket.json at 1.0: 220 leaves, 0 tiles, 10454 crossings
+  B: 0 values (worst 0.000e0), 215 crossings (shifted 4.557e-1, normal 2.000e0), 72 names, 26 of the shape
+  C: 0 values (worst 0.000e0), 52 crossings (shifted 0.000e0, normal 0.000e0), 0 names, 0 of the shape
+  D: 0 values (worst 0.000e0), 119 crossings (shifted 4.516e-4, normal 9.533e-9), 0 names, 0 of the shape
+  D by type: 0 values (worst 0.000e0), 119 crossings (shifted 4.516e-4, normal 9.533e-9), 0 names, 0 of the shape
+  B broken: 376 values (worst 1.192e-7), 270 crossings (shifted 1.192e-7, normal 1.732e0), 2 names, 2636 of the shape
+PART m4_housing.json at 2.0: 36 leaves, 0 tiles, 1052 crossings
+  B: the same
+  C: the same
+  D: the same
+  D by type: the same
+  B broken: 1228 values (worst 5.000e0), 18 crossings (shifted 5.000e-10, normal 0.000e0), 0 names, 278 of the shape
+LATTICE 200 polygons extruded at 0.5, refused: today 18; B 17; B unpruned 17; C 18; D 18; D by type 18;
+LATTICE 200 polylines extruded at 0.5, refused: today 117; B 32; B unpruned 32; C 117; D 32; D by type 32;
+LATTICE 200 polygons turned at 0.5, refused: today 66; B 74; B unpruned 74; C 66; D 66; D by type 66;
+LATTICE 200 polylines turned at 0.5, refused: today 172; B 93; B unpruned 93; C 172; D 93; D by type 93;
+LATTICE 200 polygons extruded at 1, refused: today 18; B 17; B unpruned 17; C 18; D 18; D by type 18;
+LATTICE 200 polylines extruded at 1, refused: today 117; B 31; B unpruned 31; C 117; D 31; D by type 31;
+LATTICE 200 polygons turned at 1, refused: today 68; B 75; B unpruned 75; C 68; D 68; D by type 68;
+LATTICE 200 polylines turned at 1, refused: today 173; B 98; B unpruned 98; C 173; D 98; D by type 98;
+## accuracy
+reference of the cubic curve: 256 and 1024 samples a span agree within 8.993e-15
+reference of the weighted cubic curve: 256 and 1024 samples a span agree within 8.993e-15
+EXACT polyline of 4, 21000 points: today 9.668e-11 and 0 signs; B 0.000e0 and 0 signs; B unpruned 0.000e0 and 0 signs; C 9.668e-11 and 0 signs; D 0.000e0 and 0 signs; D by type 0.000e0 and 0 signs;
+EXACT polyline of a star, 22200 points: today 7.665e-11 and 0 signs; B 0.000e0 and 0 signs; B unpruned 0.000e0 and 0 signs; C 7.665e-11 and 0 signs; D 0.000e0 and 0 signs; D by type 0.000e0 and 0 signs;
+EXACT polyline of 17 degrees, 20800 points: today 2.061e-10 and 0 signs; B 0.000e0 and 0 signs; B unpruned 0.000e0 and 0 signs; C 2.061e-10 and 0 signs; D 0.000e0 and 0 signs; D by type 0.000e0 and 0 signs;
+EXACT circle, 21800 points: today 2.414e-14 and 0 signs; B 2.414e-14 and 0 signs; B unpruned 2.414e-14 and 0 signs; C 2.414e-14 and 0 signs; D 2.414e-14 and 0 signs; D by type 2.414e-14 and 0 signs;
+EXACT stadium, 22600 points: today 2.220e-15 and 0 signs; B 2.220e-15 and 0 signs; B unpruned 2.220e-15 and 0 signs; C 2.220e-15 and 0 signs; D 2.220e-15 and 0 signs; D by type 2.220e-15 and 0 signs;
+EXACT cubic curve, 22400 points: today 9.432e-11 and 0 signs; B 9.432e-11 and 0 signs; B unpruned 9.432e-11 and 0 signs; C 9.432e-11 and 0 signs; D 9.432e-11 and 0 signs; D by type 9.432e-11 and 0 signs;
+EXACT weighted cubic curve, 22400 points: today 8.358e-11 and 0 signs; B 8.358e-11 and 0 signs; B unpruned 8.358e-11 and 0 signs; C 8.358e-11 and 0 signs; D 8.358e-11 and 0 signs; D by type 8.358e-11 and 0 signs;
+POINTS extruded, polygons, B: of 5600, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0
+POINTS extruded, polygons, C: of 5600, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0
+POINTS extruded, polygons, D: of 5600, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0
+POINTS extruded, curves, B: of 6000, 0 names apart, 1965 not today's bits, value within 1.508e-10, sensitivity within 9.494e-1
+POINTS extruded, curves, C: of 6000, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0
+POINTS extruded, curves, D: of 6000, 0 names apart, 1965 not today's bits, value within 1.508e-10, sensitivity within 9.494e-1
+POINTS turned, polygons, B: of 5600, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0
+POINTS turned, polygons, C: of 5600, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0
+POINTS turned, polygons, D: of 5600, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0
+POINTS turned, curves, B: of 6000, 1 names apart, 3308 not today's bits, value within 2.063e-10, sensitivity within 7.982e-1
+POINTS turned, curves, C: of 6000, 0 names apart, 1615 not today's bits, value within 0.000e0, sensitivity within 2.220e-16
+POINTS turned, curves, D: of 6000, 1 names apart, 3308 not today's bits, value within 2.063e-10, sensitivity within 7.982e-1
+POINTS scroll, polygons, B: of 5600, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0
+POINTS scroll, polygons, C: of 5600, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0
+POINTS scroll, polygons, D: of 5600, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0
+POINTS scroll, curves, B: of 6000, 0 names apart, 2149 not today's bits, value within 1.218e-10, sensitivity within 8.512e-1
+POINTS scroll, curves, C: of 6000, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0
+POINTS scroll, curves, D: of 6000, 0 names apart, 2149 not today's bits, value within 1.218e-10, sensitivity within 8.512e-1
+POINTS swept, polygons, B: of 5600, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0
+POINTS swept, polygons, C: of 5600, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0
+POINTS swept, polygons, D: of 5600, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0
+POINTS swept, curves, B: of 6000, 0 names apart, 2655 not today's bits, value within 6.581e-11, sensitivity within 1.960e0
+POINTS swept, curves, C: of 6000, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0
+POINTS swept, curves, D: of 6000, 0 names apart, 2655 not today's bits, value within 6.581e-11, sensitivity within 1.960e0
+POINTS loft, polygons, B: of 5600, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0
+POINTS loft, polygons, C: of 5600, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0
+POINTS loft, polygons, D: of 5600, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0
+POINTS loft, curves, B: of 6000, 0 names apart, 2516 not today's bits, value within 9.239e-11, sensitivity within 5.081e-12
+POINTS loft, curves, C: of 6000, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0
+POINTS loft, curves, D: of 6000, 0 names apart, 2516 not today's bits, value within 9.239e-11, sensitivity within 5.081e-12
+POINTS cut, polygons, B: of 5600, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0
+POINTS cut, polygons, C: of 5600, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0
+POINTS cut, polygons, D: of 5600, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0
+POINTS cut, curves, B: of 6000, 0 names apart, 1900 not today's bits, value within 1.508e-10, sensitivity within 9.494e-1
+POINTS cut, curves, C: of 6000, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0
+POINTS cut, curves, D: of 6000, 0 names apart, 1900 not today's bits, value within 1.508e-10, sensitivity within 9.494e-1
+  hollowed: a form's faces refused today, left out
+POINTS hollowed, polygons, B: of 5200, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0, no sensitivity through a shell
+POINTS hollowed, polygons, C: of 5200, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0, no sensitivity through a shell
+POINTS hollowed, polygons, D: of 5200, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0, no sensitivity through a shell
+  hollowed: a form's faces refused today, left out
+POINTS hollowed, curves, B: of 5600, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0, no sensitivity through a shell
+POINTS hollowed, curves, C: of 5600, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0, no sensitivity through a shell
+POINTS hollowed, curves, D: of 5600, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0, no sensitivity through a shell
+POINTS pattern, polygons, B: of 5600, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0
+POINTS pattern, polygons, C: of 5600, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0
+POINTS pattern, polygons, D: of 5600, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0
+POINTS pattern, curves, B: of 6000, 0 names apart, 2542 not today's bits, value within 8.214e-11, sensitivity within 1.222e0
+POINTS pattern, curves, C: of 6000, 0 names apart, 0 not today's bits, value within 0.000e0, sensitivity within 0.000e0
+POINTS pattern, curves, D: of 6000, 0 names apart, 2542 not today's bits, value within 8.214e-11, sensitivity within 1.222e0
+CORNERS extruded, polygons: today 0 of 5598, worst 7.039e-8; B 0 of 5598, worst 7.039e-8; B unpruned 0 of 5598, worst 7.039e-8; C 0 of 5598, worst 7.039e-8; D 0 of 5598, worst 7.039e-8; D by type 0 of 5598, worst 7.039e-8;
+CORNERS extruded, polylines: today 853 of 2799, worst 9.494e-1; B 0 of 2799, worst 7.039e-8; B unpruned 0 of 2799, worst 7.039e-8; C 853 of 2799, worst 9.494e-1; D 0 of 2799, worst 7.039e-8; D by type 0 of 2799, worst 7.039e-8;
+CORNERS extruded, smooth curves: today 4 of 1600, worst 6.896e-2; B 4 of 1600, worst 6.896e-2; B unpruned 4 of 1600, worst 6.896e-2; C 4 of 1600, worst 6.896e-2; D 4 of 1600, worst 6.896e-2; D by type 4 of 1600, worst 6.896e-2;
+CORNERS turned, polygons: today 0 of 5600, worst 1.905e-8; B 0 of 5600, worst 1.905e-8; B unpruned 0 of 5600, worst 1.905e-8; C 0 of 5600, worst 1.905e-8; D 0 of 5600, worst 1.905e-8; D by type 0 of 5600, worst 1.905e-8;
+CORNERS turned, polylines: today 750 of 2800, worst 7.982e-1; B 0 of 2800, worst 1.905e-8; B unpruned 0 of 2800, worst 1.905e-8; C 750 of 2800, worst 7.982e-1; D 0 of 2800, worst 1.905e-8; D by type 0 of 2800, worst 1.905e-8;
+CORNERS turned, smooth curves: today 64 of 1600, worst 1.149e-1; B 64 of 1600, worst 1.149e-1; B unpruned 64 of 1600, worst 1.149e-1; C 64 of 1600, worst 1.149e-1; D 64 of 1600, worst 1.149e-1; D by type 64 of 1600, worst 1.149e-1;
+CORNERS scroll, polygons: today 0 of 5600, worst 4.431e-8; B 0 of 5600, worst 4.431e-8; B unpruned 0 of 5600, worst 4.431e-8; C 0 of 5600, worst 4.431e-8; D 0 of 5600, worst 4.431e-8; D by type 0 of 5600, worst 4.431e-8;
+CORNERS scroll, polylines: today 1389 of 2800, worst 8.512e-1; B 0 of 2800, worst 4.431e-8; B unpruned 0 of 2800, worst 4.431e-8; C 1389 of 2800, worst 8.512e-1; D 0 of 2800, worst 4.431e-8; D by type 0 of 2800, worst 4.431e-8;
+CORNERS scroll, smooth curves: today 90 of 1600, worst 1.154e-1; B 90 of 1600, worst 1.154e-1; B unpruned 90 of 1600, worst 1.154e-1; C 90 of 1600, worst 1.154e-1; D 90 of 1600, worst 1.154e-1; D by type 90 of 1600, worst 1.154e-1;
+CORNERS swept, polygons: today 0 of 5600, worst 1.731e-4; B 0 of 5600, worst 1.731e-4; B unpruned 0 of 5600, worst 1.731e-4; C 0 of 5600, worst 1.731e-4; D 0 of 5600, worst 1.731e-4; D by type 0 of 5600, worst 1.731e-4;
+CORNERS swept, polylines: today 2010 of 2800, worst 1.960e0; B 0 of 2800, worst 1.731e-4; B unpruned 0 of 2800, worst 1.731e-4; C 2010 of 2800, worst 1.960e0; D 0 of 2800, worst 1.731e-4; D by type 0 of 2800, worst 1.731e-4;
+CORNERS swept, smooth curves: today 34 of 1600, worst 3.453e-1; B 34 of 1600, worst 3.453e-1; B unpruned 34 of 1600, worst 3.453e-1; C 34 of 1600, worst 3.453e-1; D 34 of 1600, worst 3.453e-1; D by type 34 of 1600, worst 3.453e-1;
+CORNERS loft, polygons: today 0 of 5588, worst 3.221e-4; B 0 of 5588, worst 3.221e-4; B unpruned 0 of 5588, worst 3.221e-4; C 0 of 5588, worst 3.221e-4; D 0 of 5588, worst 3.221e-4; D by type 0 of 5588, worst 3.221e-4;
+CORNERS loft, polylines: today 1878 of 2794, worst 1.019e0; B 1878 of 2794, worst 1.019e0; B unpruned 1878 of 2794, worst 1.019e0; C 1878 of 2794, worst 1.019e0; D 1878 of 2794, worst 1.019e0; D by type 1878 of 2794, worst 1.019e0;
+CORNERS loft, smooth curves: today 24 of 1596, worst 1.211e-1; B 24 of 1596, worst 1.211e-1; B unpruned 24 of 1596, worst 1.211e-1; C 24 of 1596, worst 1.211e-1; D 24 of 1596, worst 1.211e-1; D by type 24 of 1596, worst 1.211e-1;
+CORNERS cut, polygons: today 0 of 5598, worst 7.039e-8; B 0 of 5598, worst 7.039e-8; B unpruned 0 of 5598, worst 7.039e-8; C 0 of 5598, worst 7.039e-8; D 0 of 5598, worst 7.039e-8; D by type 0 of 5598, worst 7.039e-8;
+CORNERS cut, polylines: today 847 of 2799, worst 9.494e-1; B 0 of 2799, worst 7.039e-8; B unpruned 0 of 2799, worst 7.039e-8; C 847 of 2799, worst 9.494e-1; D 0 of 2799, worst 7.039e-8; D by type 0 of 2799, worst 7.039e-8;
+CORNERS cut, smooth curves: today 4 of 1600, worst 6.896e-2; B 4 of 1600, worst 6.896e-2; B unpruned 4 of 1600, worst 6.896e-2; C 4 of 1600, worst 6.896e-2; D 4 of 1600, worst 6.896e-2; D by type 4 of 1600, worst 6.896e-2;
+CORNERS past a square's corner, exact -0.411152, polygon and polyline today: -0.411152 -0.707107
+CORNERS past a square's corner, exact -0.411152, polygon and polyline B: -0.411152 -0.411152
+CORNERS past a square's corner, exact -0.411152, polygon and polyline B unpruned: -0.411152 -0.411152
+CORNERS past a square's corner, exact -0.411152, polygon and polyline C: -0.411152 -0.707107
+CORNERS past a square's corner, exact -0.411152, polygon and polyline D: -0.411152 -0.411152
+CORNERS past a square's corner, exact -0.411152, polygon and polyline D by type: -0.411152 -0.411152
+POLE a can, polygon, today: normals on the axis [0.0000, 0.0000, -1.0000] [0.0000, 0.0000, 1.0000]
+POLE a can, polygon, B: normals on the axis [0.0000, 0.0000, -1.0000] [0.0000, 0.0000, 1.0000]
+POLE a can, polygon, B unpruned: normals on the axis [0.0000, 0.0000, -1.0000] [0.0000, 0.0000, 1.0000]
+POLE a can, polygon, C: normals on the axis [0.0000, 0.0000, -1.0000] [0.0000, 0.0000, 1.0000]
+POLE a can, polygon, D: normals on the axis [0.0000, 0.0000, -1.0000] [0.0000, 0.0000, 1.0000]
+POLE a can, polygon, D by type: normals on the axis [0.0000, 0.0000, -1.0000] [0.0000, 0.0000, 1.0000]
+POLE a can, curve, today: normals on the axis [0.0000, 0.0000, -1.0000] [0.0000, 0.0000, 1.0000]
+POLE a can, curve, B: normals on the axis [0.0000, 0.0000, -1.0000] [0.0000, 0.0000, 1.0000]
+POLE a can, curve, B unpruned: normals on the axis [0.0000, 0.0000, -1.0000] [0.0000, 0.0000, 1.0000]
+POLE a can, curve, C: normals on the axis [0.0000, 0.0000, -1.0000] [0.0000, 0.0000, 1.0000]
+POLE a can, curve, D: normals on the axis [0.0000, 0.0000, -1.0000] [0.0000, 0.0000, 1.0000]
+POLE a can, curve, D by type: normals on the axis [0.0000, 0.0000, -1.0000] [0.0000, 0.0000, 1.0000]
+POLE a cone, polygon, today: normals on the axis [0.0000, 0.0000, -1.0000] [-0.5780, -0.5780, 0.5760]
+POLE a cone, polygon, B: normals on the axis [0.0000, 0.0000, -1.0000] [-0.5780, -0.5780, 0.5760]
+POLE a cone, polygon, B unpruned: normals on the axis [0.0000, 0.0000, -1.0000] [-0.5780, -0.5780, 0.5760]
+POLE a cone, polygon, C: normals on the axis [0.0000, 0.0000, -1.0000] [-0.5780, -0.5780, 0.5760]
+POLE a cone, polygon, D: normals on the axis [0.0000, 0.0000, -1.0000] [-0.5780, -0.5780, 0.5760]
+POLE a cone, polygon, D by type: normals on the axis [0.0000, 0.0000, -1.0000] [-0.5780, -0.5780, 0.5760]
+POLE a cone, curve, today: normals on the axis [0.0000, 0.0000, -1.0000] [-0.5780, -0.5780, 0.5760]
+POLE a cone, curve, B: normals on the axis [0.0000, 0.0000, -1.0000] [-0.5780, -0.5780, 0.5760]
+POLE a cone, curve, B unpruned: normals on the axis [0.0000, 0.0000, -1.0000] [-0.5780, -0.5780, 0.5760]
+POLE a cone, curve, C: normals on the axis [0.0000, 0.0000, -1.0000] [-0.5780, -0.5780, 0.5760]
+POLE a cone, curve, D: normals on the axis [0.0000, 0.0000, -1.0000] [-0.5780, -0.5780, 0.5760]
+POLE a cone, curve, D by type: normals on the axis [0.0000, 0.0000, -1.0000] [-0.5780, -0.5780, 0.5760]
+KNOTS a ball, from 0e0: today 2.718e-8, 0 signs wrong; B 2.718e-8, 0 signs wrong; B unpruned 2.718e-8, 0 signs wrong; C 2.718e-8, 0 signs wrong; D 2.718e-8, 0 signs wrong; D by type 2.718e-8, 0 signs wrong;
+KNOTS a ball, from 2.5e5: today 2.718e-8, 0 signs wrong; B 2.718e-8, 0 signs wrong; B unpruned 2.718e-8, 0 signs wrong; C 2.718e-8, 0 signs wrong; D 2.718e-8, 0 signs wrong; D by type 2.718e-8, 0 signs wrong;
+KNOTS a ball, from 3e5: today 2.718e-8, 0 signs wrong; B 2.718e-8, 0 signs wrong; B unpruned 2.718e-8, 0 signs wrong; C 2.718e-8, 0 signs wrong; D 2.718e-8, 0 signs wrong; D by type 2.718e-8, 0 signs wrong;
+KNOTS a ball, from 4.5e5: today 2.718e-8, 0 signs wrong; B 2.718e-8, 0 signs wrong; B unpruned 2.718e-8, 0 signs wrong; C 2.718e-8, 0 signs wrong; D 2.718e-8, 0 signs wrong; D by type 2.718e-8, 0 signs wrong;
+KNOTS a ball, from 6e5: today 2.718e-8, 0 signs wrong; B 2.718e-8, 0 signs wrong; B unpruned 2.718e-8, 0 signs wrong; C 2.718e-8, 0 signs wrong; D 2.718e-8, 0 signs wrong; D by type 2.718e-8, 0 signs wrong;
+KNOTS a ball, from 1e9: today 2.900e-7, 0 signs wrong; B 2.900e-7, 0 signs wrong; B unpruned 2.900e-7, 0 signs wrong; C 2.900e-7, 0 signs wrong; D 2.900e-7, 0 signs wrong; D by type 2.900e-7, 0 signs wrong;
+KNOTS a cylinder, from 0e0: today 2.677e-8, 0 signs wrong; B 2.677e-8, 0 signs wrong; B unpruned 2.677e-8, 0 signs wrong; C 2.677e-8, 0 signs wrong; D 2.677e-8, 0 signs wrong; D by type 2.677e-8, 0 signs wrong;
+KNOTS a cylinder, from 2.5e5: today 2.677e-8, 0 signs wrong; B 2.677e-8, 0 signs wrong; B unpruned 2.677e-8, 0 signs wrong; C 2.677e-8, 0 signs wrong; D 2.677e-8, 0 signs wrong; D by type 2.677e-8, 0 signs wrong;
+KNOTS a cylinder, from 3e5: today 2.677e-8, 0 signs wrong; B 2.677e-8, 0 signs wrong; B unpruned 2.677e-8, 0 signs wrong; C 2.677e-8, 0 signs wrong; D 2.677e-8, 0 signs wrong; D by type 2.677e-8, 0 signs wrong;
+KNOTS a cylinder, from 4.5e5: today 2.677e-8, 0 signs wrong; B 2.677e-8, 0 signs wrong; B unpruned 2.677e-8, 0 signs wrong; C 2.677e-8, 0 signs wrong; D 2.677e-8, 0 signs wrong; D by type 2.677e-8, 0 signs wrong;
+KNOTS a cylinder, from 6e5: today 2.677e-8, 0 signs wrong; B 2.677e-8, 0 signs wrong; B unpruned 2.677e-8, 0 signs wrong; C 2.677e-8, 0 signs wrong; D 2.677e-8, 0 signs wrong; D by type 2.677e-8, 0 signs wrong;
+KNOTS a cylinder, from 1e9: today 5.960e-7, 0 signs wrong; B 2.677e-8, 0 signs wrong; B unpruned 2.677e-8, 0 signs wrong; C 5.960e-7, 0 signs wrong; D 2.677e-8, 0 signs wrong; D by type 2.677e-8, 0 signs wrong;
+## axis
+AXIS two runs, a room, polygon, today: SDF of 68921 voxels within 2.965e-8, 0 signs wrong, 3928 crossings
+AXIS two runs, a room, polygon, B: SDF of 68921 voxels within 2.965e-8, 0 signs wrong, 3928 crossings
+AXIS two runs, a room, polygon, B unpruned: SDF of 68921 voxels within 2.965e-8, 0 signs wrong, 3928 crossings
+AXIS two runs, a room, polygon, C: SDF of 68921 voxels within 2.965e-8, 0 signs wrong, 3928 crossings
+AXIS two runs, a room, polygon, D: SDF of 68921 voxels within 2.965e-8, 0 signs wrong, 3928 crossings
+AXIS two runs, a room, polygon, D by type: SDF of 68921 voxels within 2.965e-8, 0 signs wrong, 3928 crossings
+AXIS two runs, a room, polygon: B-rep refused: node #0: arris refused its solid: f3 is not edge-connected to f0, the first face of its shell
+AXIS two runs, a room, curve, today: SDF of 68921 voxels within 2.965e-8, 0 signs wrong, 4072 crossings
+AXIS two runs, a room, curve, B: SDF of 68921 voxels within 2.965e-8, 0 signs wrong, 4048 crossings
+AXIS two runs, a room, curve, B unpruned: SDF of 68921 voxels within 2.965e-8, 0 signs wrong, 4048 crossings
+AXIS two runs, a room, curve, C: SDF of 68921 voxels within 2.965e-8, 0 signs wrong, 4072 crossings
+AXIS two runs, a room, curve, D: SDF of 68921 voxels within 2.965e-8, 0 signs wrong, 4048 crossings
+AXIS two runs, a room, curve, D by type: SDF of 68921 voxels within 2.965e-8, 0 signs wrong, 4048 crossings
+AXIS two runs, a room, curve: B-rep refused: node #1: arris refused its solid: f3 is not edge-connected to f0, the first face of its shell
+AXIS two runs, a bubble, curve, today: SDF of 68921 voxels within 2.761e-8, 0 signs wrong, 3468 crossings
+AXIS two runs, a bubble, curve, B: SDF of 68921 voxels within 2.761e-8, 0 signs wrong, 3468 crossings
+AXIS two runs, a bubble, curve, B unpruned: SDF of 68921 voxels within 2.761e-8, 0 signs wrong, 3468 crossings
+AXIS two runs, a bubble, curve, C: SDF of 68921 voxels within 2.761e-8, 0 signs wrong, 3468 crossings
+AXIS two runs, a bubble, curve, D: SDF of 68921 voxels within 2.761e-8, 0 signs wrong, 3468 crossings
+AXIS two runs, a bubble, curve, D by type: SDF of 68921 voxels within 2.761e-8, 0 signs wrong, 3468 crossings
+AXIS two runs, a bubble, curve: B-rep refused: node #1: arris refused its solid: f2 is not edge-connected to f0, the first face of its shell
+AXIS a lone point, polygon, today: SDF of 68921 voxels within 2.974e-8, 0 signs wrong, 3942 crossings
+AXIS a lone point, polygon, B: SDF of 68921 voxels within 2.974e-8, 0 signs wrong, 4014 crossings
+AXIS a lone point, polygon, B unpruned: SDF of 68921 voxels within 2.974e-8, 0 signs wrong, 4014 crossings
+AXIS a lone point, polygon, C: SDF of 68921 voxels within 2.974e-8, 0 signs wrong, 3942 crossings
+AXIS a lone point, polygon, D: SDF of 68921 voxels within 2.974e-8, 0 signs wrong, 3942 crossings
+AXIS a lone point, polygon, D by type: SDF of 68921 voxels within 2.974e-8, 0 signs wrong, 3942 crossings
+AXIS a lone point, polygon: B-rep refused: node #0: arris refused its solid: degenerate result: the result's shells would touch along an edge or at a vertex, which a solid does not hold
+AXIS a lone point, curve, today: SDF of 68921 voxels within 2.974e-8, 0 signs wrong, 3862 crossings
+AXIS a lone point, curve, B: SDF of 68921 voxels within 2.974e-8, 0 signs wrong, 3926 crossings
+AXIS a lone point, curve, B unpruned: SDF of 68921 voxels within 2.974e-8, 0 signs wrong, 3926 crossings
+AXIS a lone point, curve, C: SDF of 68921 voxels within 2.974e-8, 0 signs wrong, 3862 crossings
+AXIS a lone point, curve, D: SDF of 68921 voxels within 2.974e-8, 0 signs wrong, 3926 crossings
+AXIS a lone point, curve, D by type: SDF of 68921 voxels within 2.974e-8, 0 signs wrong, 3926 crossings
+AXIS a lone point, curve: B-rep refused: node #1: arris refused its solid: 3/5/3/3/1 g0 = -1 is not a closed surface of whole genus
+AXIS a run and a lone point, polygon: not added: node #0: its profile crosses itself
+AXIS a run and a lone point, curve, today: SDF refused: node #0: the curve crosses itself
+AXIS a run and a lone point, curve, B: SDF refused: node #0: the curve crosses itself
+AXIS a run and a lone point, curve, B unpruned: SDF refused: node #0: the curve crosses itself
+AXIS a run and a lone point, curve, C: SDF refused: node #0: the curve crosses itself
+AXIS a run and a lone point, curve, D: SDF refused: node #0: the curve crosses itself
+AXIS a run and a lone point, curve, D by type: SDF refused: node #0: the curve crosses itself
+AXIS a run and a lone point, curve: B-rep refused: node #0: the curve crosses itself
+## times
+CROSSING a polygon of 1000, its whole check: 0.0003 s
+CROSSING a curve of degree 1, 999 spans: added in 0.0000 s, its turn and crossing 0.0049 s, turn 1
+CROSSING a curve of degree 3, 997 spans: added in 0.0000 s, its turn and crossing 0.0042 s, turn 1
+CROSSING a curve of degree 25, 975 spans: added in 0.0000 s, its turn and crossing 0.0110 s, turn 1
+CROSSING a polygon of 10000, its whole check: 0.0014 s
+CROSSING a curve of degree 1, 9999 spans: added in 0.0000 s, its turn and crossing 0.0302 s, turn 1
+CROSSING a curve of degree 3, 9997 spans: added in 0.0000 s, its turn and crossing 0.0240 s, turn 1
+CROSSING a curve of degree 25, 9975 spans: added in 0.0000 s, its turn and crossing 0.0661 s, turn 1
+CROSSING a polygon of 99990, its whole check: 0.0092 s
+CROSSING a curve of degree 1, 99989 spans: added in 0.0003 s, its turn and crossing 0.2436 s, turn 1
+CROSSING a curve of degree 3, 99987 spans: added in 0.0002 s, its turn and crossing 0.2423 s, turn 1
+CROSSING a curve of degree 25, 99965 spans: added in 0.0002 s, its turn and crossing 0.6850 s, turn 1
+        1.33 real         1.30 user         0.01 sys
+           339263488  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               22102  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                  91  involuntary context switches
+         37860993516  instructions retired
+          5958468415  cycles elapsed
+           338231992  peak memory footprint
+timed: load at the start 1.73 3.98 4.73, at the end 1.73 3.98 4.73, of r3-profile crossing
+COST a point, a polygon of 4: today 0.0074 us (1.000), today again 0.0074 us (0.999), B 0.0090 us (1.218), B unpruned 0.0090 us (1.219), C 0.0086 us (1.160), D 0.0086 us (1.163), D by type 0.0073 us (0.990)
+COST a point, a polygon of 64: today 0.1123 us (1.000), today again 0.1119 us (0.997), B 0.1011 us (0.901), B unpruned 0.1013 us (0.903), C 0.1127 us (1.004), D 0.1130 us (1.006), D by type 0.1125 us (1.002)
+COST a point, a polygon of 1024: today 1.6876 us (1.000), today again 1.6898 us (1.001), B 1.4295 us (0.847), B unpruned 1.4313 us (0.848), C 1.6884 us (1.000), D 1.6944 us (1.004), D by type 1.6908 us (1.002)
+COST a point, a polygon of 99990: today 164.7427 us (1.000), today again 164.7276 us (1.000), B 138.9995 us (0.844), B unpruned 139.2047 us (0.845), C 164.3016 us (0.997), D 164.5042 us (0.999), D by type 163.8911 us (0.995)
+       39.40 real        39.32 user         0.06 sys
+            12419072  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 938  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2589  involuntary context switches
+       1116330340526  instructions retired
+        177697343661  cycles elapsed
+            11354520  peak memory footprint
+timed: load at the start 1.73 3.98 4.73, at the end 1.54 3.65 4.58, of r3-profile cost point
+COST a point, a circle of 4 spans: today 5.4383 us (1.000), today again 5.4708 us (1.006), B 3.2735 us (0.602), B unpruned 5.3525 us (0.984), C 5.4604 us (1.004), D 3.2518 us (0.598)
+COST a point, a stadium of 6 spans: today 8.7478 us (1.000), today again 8.7646 us (1.002), B 1.2657 us (0.145), B unpruned 6.0710 us (0.694), C 8.7605 us (1.001), D 1.2572 us (0.144)
+COST a point, a polyline of 4: today 4.2391 us (1.000), today again 4.2400 us (1.000), B 0.0136 us (0.003), B unpruned 0.0134 us (0.003), C 4.2470 us (1.002), D 0.0137 us (0.003)
+COST a point, a cubic of 4 spans: today 6.7341 us (1.000), today again 6.7373 us (1.000), B 5.4478 us (0.809), B unpruned 6.6116 us (0.982), C 6.7449 us (1.002), D 5.4493 us (0.809)
+COST a point, a polyline of 64: today 88.0930 us (1.000), today again 88.1067 us (1.000), B 0.0907 us (0.001), B unpruned 0.0913 us (0.001), C 87.7110 us (0.996), D 0.0903 us (0.001)
+COST a point, a cubic of 64 spans: today 108.5127 us (1.000), today again 108.8270 us (1.003), B 39.1973 us (0.361), B unpruned 110.6373 us (1.020), C 107.9523 us (0.995), D 39.1723 us (0.361)
+COST a point, a polyline of 1024: today 2037.6820 us (1.000), today again 2039.7083 us (1.001), B 1.2570 us (0.001), B unpruned 1.2569 us (0.001), C 2037.4055 us (1.000), D 1.2625 us (0.001)
+COST a point, a cubic of 1024 spans: today 2098.0931 us (1.000), today again 2093.4444 us (0.998), B 588.6653 us (0.281), B unpruned 2159.0847 us (1.029), C 2096.6361 us (0.999), D 586.8667 us (0.280)
+       79.24 real        79.12 user         0.08 sys
+             6438912  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 571  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                4850  involuntary context switches
+       1573608137520  instructions retired
+        349616845105  cycles elapsed
+             5144984  peak memory footprint
+timed: load at the start 1.54 3.65 4.58, at the end 1.44 3.10 4.28, of r3-profile cost curve
+COST extruded, a polygon of 4: today 728.8750 us (1.000), today again 733.4160 us (1.006), B 787.2080 us (1.080), B unpruned 786.3750 us (1.079), C 802.9170 us (1.102), D 806.6670 us (1.107), D by type 743.5000 us (1.020)
+COST turned, a polygon of 4: today 4274.5000 us (1.000), today again 4274.5000 us (1.000), B 5110.9580 us (1.196), B unpruned 5121.6670 us (1.198), C 5006.7090 us (1.171), D 4992.5000 us (1.168), D by type 4345.8330 us (1.017)
+COST swept, a polygon of 4: today 16325.3330 us (1.000), today again 16287.6250 us (0.998), B 16364.2080 us (1.002), B unpruned 16364.4170 us (1.002), C 16380.0830 us (1.003), D 16480.1250 us (1.009), D by type 16417.3330 us (1.006)
+COST loft, a polygon of 4: today 17985.1250 us (1.000), today again 18202.5000 us (1.012), B 18263.9580 us (1.016), B unpruned 18438.9580 us (1.025), C 18202.0420 us (1.012), D 18421.3330 us (1.024), D by type 17891.6670 us (0.995)
+COST extruded, a polyline of 4: today 25024.1250 us (1.000), today again 25231.5830 us (1.008), B 990.6250 us (0.040), B unpruned 978.0420 us (0.039), C 23990.7080 us (0.959), D 989.3750 us (0.040), D by type 974.0830 us (0.039)
+COST turned, a polyline of 4: today 336435.4580 us (1.000), today again 338328.3330 us (1.006), B 5877.7500 us (0.017), B unpruned 5835.1670 us (0.017), C 336644.3750 us (1.001), D 5852.1250 us (0.017), D by type 5849.9160 us (0.017)
+COST swept, a polyline of 4: today 98580.4580 us (1.000), today again 98803.8750 us (1.002), B 16739.9170 us (0.170), B unpruned 16744.8330 us (0.170), C 100147.7080 us (1.016), D 16438.5830 us (0.167), D by type 16667.2500 us (0.169)
+COST loft, a polyline of 4: today 105969.8750 us (1.000), today again 107320.8340 us (1.013), B 24199.7500 us (0.228), B unpruned 24034.0000 us (0.227), C 106231.5000 us (1.002), D 24103.5410 us (0.227), D by type 24218.9590 us (0.229)
+COST extruded, a cubic of 4 spans: today 26097.2090 us (1.000), today again 26747.0410 us (1.025), B 25098.6250 us (0.962), B unpruned 25734.7920 us (0.986), C 25697.4590 us (0.985), D 25433.8750 us (0.975), D by type 25529.9170 us (0.978)
+COST turned, a cubic of 4 spans: today 361461.0420 us (1.000), today again 361786.9170 us (1.001), B 347276.2920 us (0.961), B unpruned 360127.2920 us (0.996), C 361486.1670 us (1.000), D 348303.1250 us (0.964), D by type 349314.3750 us (0.966)
+COST swept, a cubic of 4 spans: today 149108.2920 us (1.000), today again 148079.2080 us (0.993), B 129535.9580 us (0.869), B unpruned 157654.7500 us (1.057), C 149585.0830 us (1.003), D 130653.3330 us (0.876), D by type 132847.2090 us (0.891)
+COST loft, a cubic of 4 spans: today 178271.5420 us (1.000), today again 178932.8330 us (1.004), B 174659.7500 us (0.980), B unpruned 204063.3330 us (1.145), C 178791.5830 us (1.003), D 173302.2910 us (0.972), D by type 169059.9580 us (0.948)
+      123.11 real       821.99 user       262.01 sys
+            19890176  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2054  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+            11584102  involuntary context switches
+      10722018022637  instructions retired
+       3760164582662  cycles elapsed
+            15892912  peak memory footprint
+timed: load at the start 1.44 3.10 4.28, at the end 10.09 5.71 5.15, of r3-profile cost solid 4
+COST extruded, a polygon of 64: today 5323.6670 us (1.000), today again 5310.4580 us (0.998), B 4942.0420 us (0.928), B unpruned 4936.7500 us (0.927), C 5377.0410 us (1.010), D 5359.0420 us (1.007), D by type 5371.4170 us (1.009)
+COST turned, a polygon of 64: today 28068.5000 us (1.000), today again 28085.5410 us (1.001), B 32446.8750 us (1.156), B unpruned 32483.1250 us (1.157), C 29190.2090 us (1.040), D 29203.6670 us (1.040), D by type 28136.2080 us (1.002)
+COST swept, a polygon of 64: today 19365.9160 us (1.000), today again 19287.5840 us (0.996), B 19180.8340 us (0.990), B unpruned 19243.6660 us (0.994), C 19324.8340 us (0.998), D 19356.8330 us (1.000), D by type 19348.9590 us (0.999)
+COST loft, a polygon of 64: today 22612.0420 us (1.000), today again 22556.6670 us (0.998), B 22968.5410 us (1.016), B unpruned 22578.7920 us (0.999), C 22720.9170 us (1.005), D 22547.7080 us (0.997), D by type 22562.0000 us (0.998)
+COST extruded, a polyline of 64: today 103071.4170 us (1.000), today again 100812.6670 us (0.978), B 5563.3340 us (0.054), B unpruned 5471.7500 us (0.053), C 95275.3750 us (0.924), D 5552.3340 us (0.054), D by type 5587.9160 us (0.054)
+COST turned, a polyline of 64: today 2140245.8340 us (1.000), today again 2111244.7090 us (0.986), B 28770.7920 us (0.013), B unpruned 28665.0000 us (0.013), C 2107918.1670 us (0.985), D 28543.0000 us (0.013), D by type 29089.7500 us (0.014)
+COST swept, a polyline of 64: today 1684717.0000 us (1.000), today again 1684405.7080 us (1.000), B 20748.5000 us (0.012), B unpruned 20848.3750 us (0.012), C 1687659.8750 us (1.002), D 20641.0420 us (0.012), D by type 20377.2090 us (0.012)
+COST loft, a polyline of 64: today 1668126.5830 us (1.000), today again 1703235.4590 us (1.021), B 68723.9580 us (0.041), B unpruned 67494.3750 us (0.040), C 1711726.5840 us (1.026), D 69492.0420 us (0.042), D by type 68113.4580 us (0.041)
+COST extruded, a cubic of 64 spans: today 111406.5000 us (1.000), today again 110797.8340 us (0.995), B 57596.5000 us (0.517), B unpruned 126688.9160 us (1.137), C 117421.7500 us (1.054), D 57904.6250 us (0.520), D by type 56935.3750 us (0.511)
+COST turned, a cubic of 64 spans: today 2470967.2090 us (1.000), today again 2474329.7080 us (1.001), B 893485.1660 us (0.362), B unpruned 2766097.0000 us (1.119), C 2461650.3750 us (0.996), D 885182.5420 us (0.358), D by type 872872.4580 us (0.353)
+COST swept, a cubic of 64 spans: today 2093505.8330 us (1.000), today again 2096423.5410 us (1.001), B 861459.0420 us (0.411), B unpruned 2313808.0000 us (1.105), C 2131407.7500 us (1.018), D 850450.7500 us (0.406), D by type 844452.6670 us (0.403)
+COST loft, a cubic of 64 spans: today 2359135.0420 us (1.000), today again 2399715.6250 us (1.017), B 1152247.9580 us (0.488), B unpruned 2767773.5000 us (1.173), C 2379554.9580 us (1.009), D 1191556.8330 us (0.505), D by type 1168895.2080 us (0.495)
+      393.25 real      3605.89 user        64.38 sys
+            22265856  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2354  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+             6369773  involuntary context switches
+      48860465584116  instructions retired
+      12696248050260  cycles elapsed
+            18497968  peak memory footprint
+timed: load at the start 2.09 3.91 4.49, at the end 10.89 9.23 7.00, of r3-profile cost solid 64
+COST extruded, a polygon of 1024: today 73164.2920 us (1.000), today again 73131.0830 us (1.000), B 64751.8330 us (0.885), B unpruned 64738.0840 us (0.885), C 73239.0000 us (1.001), D 73143.7500 us (1.000), D by type 73254.0420 us (1.001)
+COST turned, a polygon of 1024: today 369266.8330 us (1.000), today again 369729.6670 us (1.001), B 408730.3750 us (1.107), B unpruned 408946.4580 us (1.107), C 371018.5830 us (1.005), D 370888.5830 us (1.004), D by type 369682.5410 us (1.001)
+       27.08 real       260.50 user         0.52 sys
+            12713984  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 961  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               71747  involuntary context switches
+       4808132114201  instructions retired
+        908778674791  cycles elapsed
+            10846640  peak memory footprint
+timed: load at the start 1.83 3.87 5.11, at the end 5.02 4.45 5.28, of r3-profile cost solid 1024
+COST extruded, a polygon of 99990: today 561125.6670 us (1.000), today again 563258.9170 us (1.004), B 507416.2080 us (0.904), B unpruned 504418.9590 us (0.899), C 558796.0840 us (0.996), D 564161.0840 us (1.005), D by type 561755.4170 us (1.001)
+COST turned, a polygon of 99990: today 1453746.9580 us (1.000), today again 1454909.3330 us (1.001), B 1658258.9590 us (1.141), B unpruned 1668112.2090 us (1.147), C 1456217.0410 us (1.002), D 1450253.4580 us (0.998), D by type 1458693.6250 us (1.003)
+       87.03 real       793.67 user         0.79 sys
+           298418176  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               51145  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+              165459  involuntary context switches
+      14207596841010  instructions retired
+       2725006573313  cycles elapsed
+           296829744  peak memory footprint
+timed: load at the start 2.44 3.80 4.95, at the end 9.84 5.92 5.65, of r3-profile cost solid 99990
+## probe.sh cda42d3 2026-12-27
+## the probe, today
+  b1 5: RESULT ok 26 leaves; 0.50 s, 0.01 GB; load at the start 2.02 3.99 4.92, at the end 2.02 3.99 4.92, of python3 boundary.py --one xtask boundary b1 5
+  b2 1000: RESULT refused: node #36: 17 shells nested along a path, more than 16; 0.15 s, 0.01 GB; load at the start 2.02 3.99 4.92, at the end 2.02 3.99 4.92, of python3 boundary.py --one xtask boundary b2 1000
+  b2 1000 h: RESULT refused: node #36: 17 shells nested along a path, more than 16; 0.15 s, 0.01 GB; load at the start 2.02 3.99 4.92, at the end 2.02 3.99 4.92, of python3 boundary.py --one xtask boundary b2 1000 h
+  b3 30: RESULT refused: node #18: 17 shells nested along a path, more than 16; 0.15 s, 0.01 GB; load at the start 2.02 3.99 4.92, at the end 2.02 3.99 4.92, of python3 boundary.py --one xtask boundary b3 30
+  s1 2: RESULT ok 1744 leaves; 0.26 s, 0.05 GB; load at the start 2.02 3.99 4.92, at the end 2.02 3.99 4.92, of python3 boundary.py --one xtask boundary s1 2
+  s1 2 h: RESULT ok 1744 leaves; 0.43 s, 0.06 GB; load at the start 2.02 3.99 4.92, at the end 2.02 3.99 4.92, of python3 boundary.py --one xtask boundary s1 2 h
+  s2 16: RESULT ok 1744 leaves; 12.58 s, 0.38 GB; load at the start 2.02 3.99 4.92, at the end 3.47 4.23 5.00, of python3 boundary.py --one xtask boundary s2 16
+  s2 16 h: RESULT ok 1744 leaves; 13.80 s, 0.38 GB; load at the start 2.47 3.81 4.79, at the end 3.78 4.04 4.85, of python3 boundary.py --one xtask boundary s2 16 h
+  s3 10000: RESULT ok 60004 leaves; 13.18 s, 3.00 GB; load at the start 2.21 3.55 4.61, at the end 3.88 3.85 4.70, of python3 boundary.py --one xtask boundary s3 10000
+  r1 10000: RESULT ok sdf-only true; 0.16 s, 0.01 GB; load at the start 2.46 3.34 4.38, at the end 2.46 3.34 4.38, of python3 boundary.py --one xtask boundary r1 10000
+  t1 256: RESULT ok 256 control points; 0.14 s, 0.01 GB; load at the start 2.46 3.34 4.38, at the end 2.46 3.34 4.38, of python3 boundary.py --one xtask boundary t1 256
+  t2 256: RESULT ok 256 control values; 0.14 s, 0.01 GB; load at the start 2.46 3.34 4.38, at the end 2.46 3.34 4.38, of python3 boundary.py --one xtask boundary t2 256
+  n1 100000: RESULT refused: node #99937: its path from the root past 1024 bytes; 0.14 s, 0.02 GB; load at the start 2.46 3.34 4.38, at the end 2.46 3.34 4.38, of python3 boundary.py --one xtask boundary n1 100000
+  n2 1000: RESULT ok 192000 triangles; 0.49 s, 0.14 GB; load at the start 2.46 3.34 4.38, at the end 3.14 3.46 4.42, of python3 boundary.py --one xtask boundary n2 1000
+  n3 10000: RESULT ok [Some("copy 0 of #1/extrusion#0:side 1")]; 0.13 s, 0.03 GB; load at the start 2.18 3.14 4.24, at the end 2.18 3.14 4.24, of python3 boundary.py --one xtask boundary n3 10000
+  c1 500: RESULT refused: node #0: 9984600 regions, past the settings' 4194304; 0.13 s, 0.01 GB; load at the start 2.18 3.14 4.24, at the end 2.08 3.10 4.22, of python3 boundary.py --one xtask boundary c1 500
+  c2 8: RESULT ok 12 leaves; 0.14 s, 0.01 GB; load at the start 2.08 3.10 4.22, at the end 2.08 3.10 4.22, of python3 boundary.py --one xtask boundary c2 8
+  c2 1000: RESULT refused: node #36: 17 shells nested along a path, more than 16; 0.14 s, 0.01 GB; load at the start 2.08 3.10 4.22, at the end 2.08 3.10 4.22, of python3 boundary.py --one xtask boundary c2 1000
+  w1 256: RESULT ok 411 leaves; 0.86 s, 0.01 GB; load at the start 2.08 3.10 4.22, at the end 2.08 3.10 4.22, of python3 boundary.py --one xtask boundary w1 256
+  w2 100000: RESULT ok 56 leaves; 2.37 s, 0.02 GB; load at the start 2.08 3.10 4.22, at the end 2.08 3.10 4.22, of python3 boundary.py --one xtask boundary w2 100000
+  l1 100000: RESULT ok 56 leaves; 0.36 s, 0.10 GB; load at the start 2.08 3.10 4.22, at the end 2.08 3.10 4.22, of python3 boundary.py --one xtask boundary l1 100000
+  l2 100000: RESULT ok 56 leaves; 3.80 s, 0.11 GB; load at the start 2.08 3.10 4.22, at the end 2.96 3.27 4.27, of python3 boundary.py --one xtask boundary l2 100000
+  d1 99990: RESULT ok 1 points, 6588441 bytes; 0.26 s, 0.10 GB; load at the start 2.46 3.11 4.18, at the end 2.46 3.11 4.18, of python3 boundary.py --one xtask boundary d1 99990
+  d2 3770: RESULT ok 1 points, 16742170 bytes; 1.95 s, 0.24 GB; load at the start 2.46 3.11 4.18, at the end 2.46 3.11 4.18, of python3 boundary.py --one xtask boundary d2 3770
+  d3 10000: RESULT ok 1 points, 384 bytes; 0.13 s, 0.03 GB; load at the start 2.46 3.11 4.18, at the end 2.46 3.11 4.18, of python3 boundary.py --one xtask boundary d3 10000
+  d4 256: RESULT ok 100 points, 28193 bytes; 0.13 s, 0.01 GB; load at the start 2.46 3.11 4.18, at the end 2.46 3.11 4.18, of python3 boundary.py --one xtask boundary d4 256
+  m1 100: RESULT ok 2744 leaves; 0.37 s, 0.07 GB; load at the start 2.46 3.11 4.18, at the end 3.31 3.28 4.23, of python3 boundary.py --one xtask boundary m1 100
+  m2 10000: RESULT ok 0 voids; 0.15 s, 0.01 GB; load at the start 2.48 3.06 4.09, at the end 2.48 3.06 4.09, of python3 boundary.py --one xtask boundary m2 10000
+  m3 1000: RESULT ok 8 medial voxels; 1.00 s, 0.05 GB; load at the start 2.48 3.06 4.09, at the end 3.16 3.19 4.13, of python3 boundary.py --one xtask boundary m3 1000
+  m4 10000: RESULT ok 160000 of 960000 facets seen; 5.84 s, 1.52 GB; load at the start 2.08 2.88 3.95, at the end 1.99 2.85 3.93, of python3 boundary.py --one xtask boundary m4 10000
+  m5 10000: RESULT ok 200012 of 960000 facets seen; 5.80 s, 1.52 GB; load at the start 1.99 2.85 3.93, at the end 1.91 2.82 3.91, of python3 boundary.py --one xtask boundary m5 10000
+  m6 400: RESULT ok volume 64000000, area 960000; 4.77 s, 0.51 GB; load at the start 1.91 2.82 3.91, at the end 1.84 2.79 3.89, of python3 boundary.py --one xtask boundary m6 400
+  m7 50: RESULT ok volume 400; 0.13 s, 0.01 GB; load at the start 1.84 2.79 3.89, at the end 1.84 2.79 3.89, of python3 boundary.py --one xtask boundary m7 50
+  m7 100: RESULT refused: node #1: more than 300 faces to fuse; 0.13 s, 0.01 GB; load at the start 1.84 2.79 3.89, at the end 1.84 2.79 3.89, of python3 boundary.py --one xtask boundary m7 100
+  g1 4000: RESULT ok 8 leaves; 4.96 s, 2.02 GB; load at the start 1.84 2.79 3.89, at the end 2.33 2.87 3.92, of python3 boundary.py --one xtask boundary g1 4000
+  g1 4000 h: RESULT refused: node #2: no point of a field through a lattice; 0.13 s, 0.01 GB; load at the start 2.33 2.87 3.92, at the end 2.33 2.87 3.92, of python3 boundary.py --one xtask boundary g1 4000 h
+  g2 1000: RESULT ok 8 leaves; 1.85 s, 0.01 GB; load at the start 2.33 2.87 3.92, at the end 2.33 2.87 3.92, of python3 boundary.py --one xtask boundary g2 1000
+  g3 90000: RESULT ok 90003 nodes, 15288719 bytes, within the reader's true; 0.24 s, 0.08 GB; load at the start 2.33 2.87 3.92, at the end 2.33 2.87 3.92, of python3 boundary.py --one xtask boundary g3 90000
+  g4 380: RESULT ok 124992 leaves; 2.21 s, 1.29 GB; load at the start 2.33 2.87 3.92, at the end 3.02 3.01 3.96, of python3 boundary.py --one xtask boundary g4 380
+  g5 1000: RESULT ok 8 leaves; 0.36 s, 0.14 GB; load at the start 2.24 2.81 3.85, at the end 2.24 2.81 3.85, of python3 boundary.py --one xtask boundary g5 1000
+  g6 4000: RESULT refused: node #2: no point of a field through a lattice; 0.13 s, 0.01 GB; load at the start 2.24 2.81 3.85, at the end 2.24 2.81 3.85, of python3 boundary.py --one xtask boundary g6 4000
+  PASS (41 cases, none failing to run)
+## the probe, B
+  b1 5: RESULT ok 26 leaves; 0.46 s, 0.01 GB; load at the start 2.24 2.81 3.85, at the end 2.24 2.81 3.85, of python3 boundary.py --one xtask boundary b1 5
+  b2 1000: RESULT refused: node #36: 17 shells nested along a path, more than 16; 0.15 s, 0.01 GB; load at the start 2.24 2.81 3.85, at the end 2.24 2.81 3.85, of python3 boundary.py --one xtask boundary b2 1000
+  b2 1000 h: RESULT refused: node #36: 17 shells nested along a path, more than 16; 0.14 s, 0.01 GB; load at the start 2.24 2.81 3.85, at the end 2.24 2.81 3.85, of python3 boundary.py --one xtask boundary b2 1000 h
+  b3 30: RESULT refused: node #18: 17 shells nested along a path, more than 16; 0.14 s, 0.01 GB; load at the start 2.24 2.81 3.85, at the end 2.24 2.81 3.85, of python3 boundary.py --one xtask boundary b3 30
+  s1 2: RESULT ok 1744 leaves; 0.25 s, 0.06 GB; load at the start 2.24 2.81 3.85, at the end 2.24 2.81 3.85, of python3 boundary.py --one xtask boundary s1 2
+  s1 2 h: RESULT ok 1744 leaves; 0.48 s, 0.07 GB; load at the start 2.24 2.81 3.85, at the end 2.24 2.81 3.85, of python3 boundary.py --one xtask boundary s1 2 h
+  s2 16: RESULT ok 1744 leaves; 12.52 s, 0.34 GB; load at the start 2.24 2.81 3.85, at the end 4.12 3.20 3.97, of python3 boundary.py --one xtask boundary s2 16
+  s2 16 h: RESULT ok 1744 leaves; 13.90 s, 0.34 GB; load at the start 2.32 2.85 3.80, at the end 4.39 3.29 3.93, of python3 boundary.py --one xtask boundary s2 16 h
+  s3 10000: RESULT ok 60004 leaves; 13.27 s, 3.00 GB; load at the start 2.38 2.85 3.67, at the end 3.77 3.13 3.75, of python3 boundary.py --one xtask boundary s3 10000
+  r1 10000: RESULT ok sdf-only true; 0.16 s, 0.01 GB; load at the start 2.42 2.86 3.61, at the end 2.42 2.86 3.61, of python3 boundary.py --one xtask boundary r1 10000
+  t1 256: RESULT ok 256 control points; 0.14 s, 0.01 GB; load at the start 2.42 2.86 3.61, at the end 2.42 2.86 3.61, of python3 boundary.py --one xtask boundary t1 256
+  t2 256: RESULT ok 256 control values; 0.14 s, 0.01 GB; load at the start 2.42 2.86 3.61, at the end 2.31 2.83 3.60, of python3 boundary.py --one xtask boundary t2 256
+  n1 100000: RESULT refused: node #99937: its path from the root past 1024 bytes; 0.14 s, 0.02 GB; load at the start 2.31 2.83 3.60, at the end 2.31 2.83 3.60, of python3 boundary.py --one xtask boundary n1 100000
+  n2 1000: RESULT ok 192000 triangles; 0.50 s, 0.14 GB; load at the start 2.31 2.83 3.60, at the end 2.31 2.83 3.60, of python3 boundary.py --one xtask boundary n2 1000
+  n3 10000: RESULT ok [Some("copy 0 of #1/extrusion#0:side 1")]; 0.14 s, 0.03 GB; load at the start 2.31 2.83 3.60, at the end 2.31 2.83 3.60, of python3 boundary.py --one xtask boundary n3 10000
+  c1 500: RESULT refused: node #0: 9984600 regions, past the settings' 4194304; 0.14 s, 0.01 GB; load at the start 2.31 2.83 3.60, at the end 2.31 2.83 3.60, of python3 boundary.py --one xtask boundary c1 500
+  c2 8: RESULT ok 12 leaves; 0.14 s, 0.01 GB; load at the start 2.31 2.83 3.60, at the end 2.31 2.83 3.60, of python3 boundary.py --one xtask boundary c2 8
+  c2 1000: RESULT refused: node #36: 17 shells nested along a path, more than 16; 0.14 s, 0.01 GB; load at the start 2.31 2.83 3.60, at the end 2.31 2.83 3.60, of python3 boundary.py --one xtask boundary c2 1000
+  w1 256: RESULT ok 411 leaves; 0.85 s, 0.01 GB; load at the start 2.31 2.83 3.60, at the end 2.31 2.83 3.60, of python3 boundary.py --one xtask boundary w1 256
+  w2 100000: RESULT ok 56 leaves; 1.80 s, 0.02 GB; load at the start 2.31 2.83 3.60, at the end 2.31 2.83 3.60, of python3 boundary.py --one xtask boundary w2 100000
+  l1 100000: RESULT ok 56 leaves; 0.37 s, 0.10 GB; load at the start 2.31 2.83 3.60, at the end 2.31 2.83 3.60, of python3 boundary.py --one xtask boundary l1 100000
+  l2 100000: RESULT ok 56 leaves; 3.16 s, 0.11 GB; load at the start 2.31 2.83 3.60, at the end 3.32 3.03 3.66, of python3 boundary.py --one xtask boundary l2 100000
+  d1 99990: RESULT ok 1 points, 6588441 bytes; 0.27 s, 0.10 GB; load at the start 2.39 2.80 3.53, at the end 2.39 2.80 3.53, of python3 boundary.py --one xtask boundary d1 99990
+  d2 3770: RESULT ok 1 points, 16742170 bytes; 2.04 s, 0.24 GB; load at the start 2.39 2.80 3.53, at the end 2.39 2.80 3.53, of python3 boundary.py --one xtask boundary d2 3770
+  d3 10000: RESULT ok 1 points, 384 bytes; 0.14 s, 0.03 GB; load at the start 2.39 2.80 3.53, at the end 2.39 2.80 3.53, of python3 boundary.py --one xtask boundary d3 10000
+  d4 256: RESULT ok 100 points, 28193 bytes; 0.14 s, 0.01 GB; load at the start 2.39 2.80 3.53, at the end 2.39 2.80 3.53, of python3 boundary.py --one xtask boundary d4 256
+  m1 100: RESULT ok 2744 leaves; 0.39 s, 0.07 GB; load at the start 2.39 2.80 3.53, at the end 2.39 2.80 3.53, of python3 boundary.py --one xtask boundary m1 100
+  m2 10000: RESULT ok 0 voids; 0.13 s, 0.01 GB; load at the start 2.39 2.80 3.53, at the end 2.39 2.80 3.53, of python3 boundary.py --one xtask boundary m2 10000
+  m3 1000: RESULT ok 8 medial voxels; 1.05 s, 0.05 GB; load at the start 2.39 2.80 3.53, at the end 3.08 2.94 3.58, of python3 boundary.py --one xtask boundary m3 1000
+  m4 10000: RESULT ok 160000 of 960000 facets seen; 5.98 s, 1.52 GB; load at the start 2.12 2.70 3.44, at the end 2.03 2.67 3.43, of python3 boundary.py --one xtask boundary m4 10000
+  m5 10000: RESULT ok 200012 of 960000 facets seen; 5.92 s, 1.52 GB; load at the start 2.03 2.67 3.43, at the end 3.07 2.88 3.49, of python3 boundary.py --one xtask boundary m5 10000
+  m6 400: RESULT ok volume 64000000, area 960000; 4.86 s, 0.59 GB; load at the start 2.38 2.73 3.42, at the end 2.27 2.70 3.40, of python3 boundary.py --one xtask boundary m6 400
+  m7 50: RESULT ok volume 400; 0.13 s, 0.01 GB; load at the start 2.27 2.70 3.40, at the end 2.27 2.70 3.40, of python3 boundary.py --one xtask boundary m7 50
+  m7 100: RESULT refused: node #1: more than 300 faces to fuse; 0.14 s, 0.01 GB; load at the start 2.27 2.70 3.40, at the end 2.27 2.70 3.40, of python3 boundary.py --one xtask boundary m7 100
+  g1 4000: RESULT ok 8 leaves; 4.96 s, 2.02 GB; load at the start 2.27 2.70 3.40, at the end 2.72 2.79 3.43, of python3 boundary.py --one xtask boundary g1 4000
+  g1 4000 h: RESULT refused: node #2: no point of a field through a lattice; 0.15 s, 0.01 GB; load at the start 2.46 2.71 3.38, at the end 2.46 2.71 3.38, of python3 boundary.py --one xtask boundary g1 4000 h
+  g2 1000: RESULT ok 8 leaves; 1.81 s, 0.01 GB; load at the start 2.46 2.71 3.38, at the end 2.46 2.71 3.38, of python3 boundary.py --one xtask boundary g2 1000
+  g3 90000: RESULT ok 90003 nodes, 15288719 bytes, within the reader's true; 0.25 s, 0.08 GB; load at the start 2.46 2.71 3.38, at the end 2.46 2.71 3.38, of python3 boundary.py --one xtask boundary g3 90000
+  g4 380: RESULT ok 124992 leaves; 2.22 s, 1.29 GB; load at the start 2.46 2.71 3.38, at the end 3.22 2.86 3.43, of python3 boundary.py --one xtask boundary g4 380
+  g5 1000: RESULT ok 8 leaves; 0.37 s, 0.14 GB; load at the start 2.38 2.68 3.32, at the end 2.38 2.68 3.32, of python3 boundary.py --one xtask boundary g5 1000
+  g6 4000: RESULT refused: node #2: no point of a field through a lattice; 0.13 s, 0.01 GB; load at the start 2.38 2.68 3.32, at the end 2.38 2.68 3.32, of python3 boundary.py --one xtask boundary g6 4000
+  PASS (41 cases, none failing to run)
+## the probe, C
+  b1 5: RESULT ok 26 leaves; 0.36 s, 0.01 GB; load at the start 2.38 2.68 3.32, at the end 2.38 2.68 3.32, of python3 boundary.py --one xtask boundary b1 5
+  b2 1000: RESULT refused: node #36: 17 shells nested along a path, more than 16; 0.15 s, 0.01 GB; load at the start 2.38 2.68 3.32, at the end 2.38 2.68 3.32, of python3 boundary.py --one xtask boundary b2 1000
+  b2 1000 h: RESULT refused: node #36: 17 shells nested along a path, more than 16; 0.15 s, 0.01 GB; load at the start 2.38 2.68 3.32, at the end 2.38 2.68 3.32, of python3 boundary.py --one xtask boundary b2 1000 h
+  b3 30: RESULT refused: node #18: 17 shells nested along a path, more than 16; 0.15 s, 0.01 GB; load at the start 2.38 2.68 3.32, at the end 2.38 2.68 3.32, of python3 boundary.py --one xtask boundary b3 30
+  s1 2: RESULT ok 1744 leaves; 0.25 s, 0.05 GB; load at the start 2.38 2.68 3.32, at the end 2.38 2.68 3.32, of python3 boundary.py --one xtask boundary s1 2
+  s1 2 h: RESULT ok 1744 leaves; 0.41 s, 0.06 GB; load at the start 2.38 2.68 3.32, at the end 2.38 2.68 3.32, of python3 boundary.py --one xtask boundary s1 2 h
+  s2 16: RESULT ok 1744 leaves; 12.50 s, 0.38 GB; load at the start 2.38 2.68 3.32, at the end 3.55 2.92 3.40, of python3 boundary.py --one xtask boundary s2 16
+  s2 16 h: RESULT ok 1744 leaves; 13.83 s, 0.38 GB; load at the start 2.19 2.64 3.26, at the end 3.88 2.99 3.37, of python3 boundary.py --one xtask boundary s2 16 h
+  s3 10000: RESULT ok 60004 leaves; 12.91 s, 3.00 GB; load at the start 2.10 2.65 3.20, at the end 3.56 2.94 3.29, of python3 boundary.py --one xtask boundary s3 10000
+  r1 10000: RESULT ok sdf-only true; 0.16 s, 0.01 GB; load at the start 2.49 2.72 3.19, at the end 2.49 2.72 3.19, of python3 boundary.py --one xtask boundary r1 10000
+  t1 256: RESULT ok 256 control points; 0.14 s, 0.01 GB; load at the start 2.49 2.72 3.19, at the end 2.49 2.72 3.19, of python3 boundary.py --one xtask boundary t1 256
+  t2 256: RESULT ok 256 control values; 0.14 s, 0.01 GB; load at the start 2.49 2.72 3.19, at the end 2.53 2.73 3.19, of python3 boundary.py --one xtask boundary t2 256
+  n1 100000: RESULT refused: node #99937: its path from the root past 1024 bytes; 0.15 s, 0.02 GB; load at the start 2.36 2.67 3.15, at the end 2.36 2.67 3.15, of python3 boundary.py --one xtask boundary n1 100000
+  n2 1000: RESULT ok 192000 triangles; 0.50 s, 0.14 GB; load at the start 2.36 2.67 3.15, at the end 2.97 2.79 3.19, of python3 boundary.py --one xtask boundary n2 1000
+  n3 10000: RESULT ok [Some("copy 0 of #1/extrusion#0:side 1")]; 0.16 s, 0.03 GB; load at the start 2.36 2.67 3.13, at the end 2.36 2.67 3.13, of python3 boundary.py --one xtask boundary n3 10000
+  c1 500: RESULT refused: node #0: 9984600 regions, past the settings' 4194304; 0.14 s, 0.01 GB; load at the start 2.36 2.67 3.13, at the end 2.36 2.67 3.13, of python3 boundary.py --one xtask boundary c1 500
+  c2 8: RESULT ok 12 leaves; 0.14 s, 0.01 GB; load at the start 2.36 2.67 3.13, at the end 2.36 2.67 3.13, of python3 boundary.py --one xtask boundary c2 8
+  c2 1000: RESULT refused: node #36: 17 shells nested along a path, more than 16; 0.14 s, 0.01 GB; load at the start 2.36 2.67 3.13, at the end 2.36 2.67 3.13, of python3 boundary.py --one xtask boundary c2 1000
+  w1 256: RESULT ok 411 leaves; 0.80 s, 0.01 GB; load at the start 2.36 2.67 3.13, at the end 2.36 2.67 3.13, of python3 boundary.py --one xtask boundary w1 256
+  w2 100000: RESULT ok 56 leaves; 2.32 s, 0.02 GB; load at the start 2.36 2.67 3.13, at the end 2.36 2.67 3.13, of python3 boundary.py --one xtask boundary w2 100000
+  l1 100000: RESULT ok 56 leaves; 0.37 s, 0.10 GB; load at the start 2.36 2.67 3.13, at the end 2.36 2.67 3.13, of python3 boundary.py --one xtask boundary l1 100000
+  l2 100000: RESULT ok 56 leaves; 3.50 s, 0.11 GB; load at the start 2.36 2.67 3.13, at the end 3.13 2.82 3.18, of python3 boundary.py --one xtask boundary l2 100000
+  d1 99990: RESULT ok 1 points, 6588441 bytes; 0.14 s, 0.10 GB; load at the start 2.01 2.58 3.07, at the end 2.01 2.58 3.07, of python3 boundary.py --one xtask boundary d1 99990
+  d2 3770: RESULT ok 1 points, 16742170 bytes; 1.92 s, 0.24 GB; load at the start 2.01 2.58 3.07, at the end 2.01 2.58 3.07, of python3 boundary.py --one xtask boundary d2 3770
+  d3 10000: RESULT ok 1 points, 384 bytes; 0.13 s, 0.03 GB; load at the start 2.01 2.58 3.07, at the end 2.01 2.58 3.07, of python3 boundary.py --one xtask boundary d3 10000
+  d4 256: RESULT ok 100 points, 28193 bytes; 0.14 s, 0.01 GB; load at the start 2.01 2.58 3.07, at the end 2.01 2.58 3.07, of python3 boundary.py --one xtask boundary d4 256
+  m1 100: RESULT ok 2744 leaves; 0.42 s, 0.07 GB; load at the start 2.01 2.58 3.07, at the end 2.01 2.58 3.07, of python3 boundary.py --one xtask boundary m1 100
+  m2 10000: RESULT ok 0 voids; 0.14 s, 0.01 GB; load at the start 2.01 2.58 3.07, at the end 2.01 2.58 3.07, of python3 boundary.py --one xtask boundary m2 10000
+  m3 1000: RESULT ok 8 medial voxels; 0.97 s, 0.05 GB; load at the start 2.01 2.58 3.07, at the end 1.93 2.56 3.06, of python3 boundary.py --one xtask boundary m3 1000
+  m4 10000: RESULT ok 160000 of 960000 facets seen; 5.76 s, 1.52 GB; load at the start 1.93 2.56 3.06, at the end 1.86 2.53 3.05, of python3 boundary.py --one xtask boundary m4 10000
+  m5 10000: RESULT ok 200012 of 960000 facets seen; 5.86 s, 1.52 GB; load at the start 1.86 2.53 3.05, at the end 2.51 2.66 3.09, of python3 boundary.py --one xtask boundary m5 10000
+  m6 400: RESULT ok volume 64000000, area 960000; 4.68 s, 0.51 GB; load at the start 2.25 2.58 3.04, at the end 2.95 2.72 3.09, of python3 boundary.py --one xtask boundary m6 400
+  m7 50: RESULT ok volume 400; 0.16 s, 0.01 GB; load at the start 2.06 2.51 2.98, at the end 2.06 2.51 2.98, of python3 boundary.py --one xtask boundary m7 50
+  m7 100: RESULT refused: node #1: more than 300 faces to fuse; 0.13 s, 0.01 GB; load at the start 2.06 2.51 2.98, at the end 2.06 2.51 2.98, of python3 boundary.py --one xtask boundary m7 100
+  g1 4000: RESULT ok 8 leaves; 5.00 s, 2.02 GB; load at the start 2.06 2.51 2.98, at the end 2.54 2.60 3.01, of python3 boundary.py --one xtask boundary g1 4000
+  g1 4000 h: RESULT refused: node #2: no point of a field through a lattice; 0.15 s, 0.01 GB; load at the start 2.25 2.51 2.96, at the end 2.25 2.51 2.96, of python3 boundary.py --one xtask boundary g1 4000 h
+  g2 1000: RESULT ok 8 leaves; 1.80 s, 0.01 GB; load at the start 2.25 2.51 2.96, at the end 2.25 2.51 2.96, of python3 boundary.py --one xtask boundary g2 1000
+  g3 90000: RESULT ok 90003 nodes, 15288719 bytes, within the reader's true; 0.24 s, 0.08 GB; load at the start 2.25 2.51 2.96, at the end 2.25 2.51 2.96, of python3 boundary.py --one xtask boundary g3 90000
+  g4 380: RESULT ok 124992 leaves; 2.24 s, 1.29 GB; load at the start 2.25 2.51 2.96, at the end 3.03 2.67 3.02, of python3 boundary.py --one xtask boundary g4 380
+  g5 1000: RESULT ok 8 leaves; 0.38 s, 0.14 GB; load at the start 2.38 2.54 2.95, at the end 3.07 2.68 2.99, of python3 boundary.py --one xtask boundary g5 1000
+  g6 4000: RESULT refused: node #2: no point of a field through a lattice; 0.16 s, 0.01 GB; load at the start 2.32 2.53 2.92, at the end 2.32 2.53 2.92, of python3 boundary.py --one xtask boundary g6 4000
+  PASS (41 cases, none failing to run)
+## the probe, D
+  b1 5: RESULT ok 26 leaves; 0.49 s, 0.01 GB; load at the start 2.32 2.53 2.92, at the end 2.30 2.52 2.91, of python3 boundary.py --one xtask boundary b1 5
+  b2 1000: RESULT refused: node #36: 17 shells nested along a path, more than 16; 0.14 s, 0.01 GB; load at the start 2.30 2.52 2.91, at the end 2.30 2.52 2.91, of python3 boundary.py --one xtask boundary b2 1000
+  b2 1000 h: RESULT refused: node #36: 17 shells nested along a path, more than 16; 0.15 s, 0.01 GB; load at the start 2.30 2.52 2.91, at the end 2.30 2.52 2.91, of python3 boundary.py --one xtask boundary b2 1000 h
+  b3 30: RESULT refused: node #18: 17 shells nested along a path, more than 16; 0.15 s, 0.01 GB; load at the start 2.30 2.52 2.91, at the end 2.30 2.52 2.91, of python3 boundary.py --one xtask boundary b3 30
+  s1 2: RESULT ok 1744 leaves; 0.26 s, 0.05 GB; load at the start 2.30 2.52 2.91, at the end 2.30 2.52 2.91, of python3 boundary.py --one xtask boundary s1 2
+  s1 2 h: RESULT ok 1744 leaves; 0.41 s, 0.06 GB; load at the start 2.30 2.52 2.91, at the end 2.30 2.52 2.91, of python3 boundary.py --one xtask boundary s1 2 h
+  s2 16: RESULT ok 1744 leaves; 12.47 s, 0.38 GB; load at the start 2.30 2.52 2.91, at the end 3.31 2.73 2.98, of python3 boundary.py --one xtask boundary s2 16
+  s2 16 h: RESULT ok 1744 leaves; 13.95 s, 0.38 GB; load at the start 2.10 2.49 2.87, at the end 4.34 2.97 3.04, of python3 boundary.py --one xtask boundary s2 16 h
+  s3 10000: RESULT ok 60004 leaves; 12.95 s, 3.00 GB; load at the start 2.33 2.65 2.91, at the end 2.86 2.76 2.95, of python3 boundary.py --one xtask boundary s3 10000
+  r1 10000: RESULT ok sdf-only true; 0.15 s, 0.01 GB; load at the start 2.47 2.67 2.91, at the end 2.47 2.67 2.91, of python3 boundary.py --one xtask boundary r1 10000
+  t1 256: RESULT ok 256 control points; 0.14 s, 0.01 GB; load at the start 2.47 2.67 2.91, at the end 2.47 2.67 2.91, of python3 boundary.py --one xtask boundary t1 256
+  t2 256: RESULT ok 256 control values; 0.14 s, 0.01 GB; load at the start 2.47 2.67 2.91, at the end 2.47 2.67 2.91, of python3 boundary.py --one xtask boundary t2 256
+  n1 100000: RESULT refused: node #99937: its path from the root past 1024 bytes; 0.14 s, 0.02 GB; load at the start 2.47 2.67 2.91, at the end 2.47 2.67 2.91, of python3 boundary.py --one xtask boundary n1 100000
+  n2 1000: RESULT ok 192000 triangles; 0.49 s, 0.14 GB; load at the start 2.47 2.67 2.91, at the end 2.47 2.67 2.91, of python3 boundary.py --one xtask boundary n2 1000
+  n3 10000: RESULT ok [Some("copy 0 of #1/extrusion#0:side 1")]; 0.14 s, 0.03 GB; load at the start 2.47 2.67 2.91, at the end 2.47 2.67 2.91, of python3 boundary.py --one xtask boundary n3 10000
+  c1 500: RESULT refused: node #0: 9984600 regions, past the settings' 4194304; 0.14 s, 0.01 GB; load at the start 2.47 2.67 2.91, at the end 2.35 2.64 2.90, of python3 boundary.py --one xtask boundary c1 500
+  c2 8: RESULT ok 12 leaves; 0.14 s, 0.01 GB; load at the start 2.35 2.64 2.90, at the end 2.35 2.64 2.90, of python3 boundary.py --one xtask boundary c2 8
+  c2 1000: RESULT refused: node #36: 17 shells nested along a path, more than 16; 0.14 s, 0.01 GB; load at the start 2.35 2.64 2.90, at the end 2.35 2.64 2.90, of python3 boundary.py --one xtask boundary c2 1000
+  w1 256: RESULT ok 411 leaves; 0.87 s, 0.01 GB; load at the start 2.35 2.64 2.90, at the end 2.35 2.64 2.90, of python3 boundary.py --one xtask boundary w1 256
+  w2 100000: RESULT ok 56 leaves; 2.34 s, 0.02 GB; load at the start 2.35 2.64 2.90, at the end 2.35 2.64 2.90, of python3 boundary.py --one xtask boundary w2 100000
+  l1 100000: RESULT ok 56 leaves; 0.38 s, 0.10 GB; load at the start 2.35 2.64 2.90, at the end 2.35 2.64 2.90, of python3 boundary.py --one xtask boundary l1 100000
+  l2 100000: RESULT ok 56 leaves; 3.62 s, 0.11 GB; load at the start 2.35 2.64 2.90, at the end 2.96 2.76 2.94, of python3 boundary.py --one xtask boundary l2 100000
+  d1 99990: RESULT ok 1 points, 6588441 bytes; 0.27 s, 0.10 GB; load at the start 2.32 2.63 2.88, at the end 2.32 2.63 2.88, of python3 boundary.py --one xtask boundary d1 99990
+  d2 3770: RESULT ok 1 points, 16742170 bytes; 2.02 s, 0.24 GB; load at the start 2.32 2.63 2.88, at the end 2.32 2.63 2.88, of python3 boundary.py --one xtask boundary d2 3770
+  d3 10000: RESULT ok 1 points, 384 bytes; 0.14 s, 0.03 GB; load at the start 2.32 2.63 2.88, at the end 2.32 2.63 2.88, of python3 boundary.py --one xtask boundary d3 10000
+  d4 256: RESULT ok 100 points, 28193 bytes; 0.14 s, 0.01 GB; load at the start 2.32 2.63 2.88, at the end 2.32 2.63 2.88, of python3 boundary.py --one xtask boundary d4 256
+  m1 100: RESULT ok 2744 leaves; 0.43 s, 0.07 GB; load at the start 2.32 2.63 2.88, at the end 3.10 2.78 2.93, of python3 boundary.py --one xtask boundary m1 100
+  m2 10000: RESULT ok 0 voids; 0.16 s, 0.01 GB; load at the start 2.25 2.60 2.86, at the end 2.25 2.60 2.86, of python3 boundary.py --one xtask boundary m2 10000
+  m3 1000: RESULT ok 8 medial voxels; 1.07 s, 0.05 GB; load at the start 2.25 2.60 2.86, at the end 2.15 2.57 2.84, of python3 boundary.py --one xtask boundary m3 1000
+  m4 10000: RESULT ok 160000 of 960000 facets seen; 5.73 s, 1.52 GB; load at the start 2.15 2.57 2.84, at the end 2.06 2.55 2.83, of python3 boundary.py --one xtask boundary m4 10000
+  m5 10000: RESULT ok 200012 of 960000 facets seen; 5.81 s, 1.51 GB; load at the start 2.06 2.55 2.83, at the end 2.77 2.69 2.88, of python3 boundary.py --one xtask boundary m5 10000
+  m6 400: RESULT ok volume 64000000, area 960000; 4.65 s, 0.51 GB; load at the start 2.26 2.57 2.83, at the end 2.96 2.71 2.88, of python3 boundary.py --one xtask boundary m6 400
+  m7 50: RESULT ok volume 400; 0.15 s, 0.01 GB; load at the start 2.08 2.53 2.80, at the end 2.08 2.53 2.80, of python3 boundary.py --one xtask boundary m7 50
+  m7 100: RESULT refused: node #1: more than 300 faces to fuse; 0.13 s, 0.01 GB; load at the start 2.08 2.53 2.80, at the end 2.08 2.53 2.80, of python3 boundary.py --one xtask boundary m7 100
+  g1 4000: RESULT ok 8 leaves; 4.99 s, 2.02 GB; load at the start 2.08 2.53 2.80, at the end 2.56 2.62 2.83, of python3 boundary.py --one xtask boundary g1 4000
+  g1 4000 h: RESULT refused: node #2: no point of a field through a lattice; 0.16 s, 0.01 GB; load at the start 2.20 2.53 2.79, at the end 2.20 2.53 2.79, of python3 boundary.py --one xtask boundary g1 4000 h
+  g2 1000: RESULT ok 8 leaves; 1.82 s, 0.01 GB; load at the start 2.20 2.53 2.79, at the end 2.20 2.53 2.79, of python3 boundary.py --one xtask boundary g2 1000
+  g3 90000: RESULT ok 90003 nodes, 15288719 bytes, within the reader's true; 0.25 s, 0.08 GB; load at the start 2.20 2.53 2.79, at the end 2.20 2.53 2.79, of python3 boundary.py --one xtask boundary g3 90000
+  g4 380: RESULT ok 124992 leaves; 2.25 s, 1.29 GB; load at the start 2.20 2.53 2.79, at the end 2.98 2.68 2.84, of python3 boundary.py --one xtask boundary g4 380
+  g5 1000: RESULT ok 8 leaves; 0.38 s, 0.14 GB; load at the start 2.47 2.58 2.80, at the end 2.47 2.58 2.80, of python3 boundary.py --one xtask boundary g5 1000
+  g6 4000: RESULT refused: node #2: no point of a field through a lattice; 0.13 s, 0.01 GB; load at the start 2.47 2.58 2.80, at the end 2.47 2.58 2.80, of python3 boundary.py --one xtask boundary g6 4000
+  PASS (41 cases, none failing to run)
+## the probe, D by type
+  b1 5: RESULT ok 26 leaves; 0.36 s, 0.01 GB; load at the start 2.47 2.58 2.80, at the end 2.47 2.58 2.80, of python3 boundary.py --one xtask boundary b1 5
+  b2 1000: RESULT refused: node #36: 17 shells nested along a path, more than 16; 0.15 s, 0.01 GB; load at the start 2.47 2.58 2.80, at the end 2.47 2.58 2.80, of python3 boundary.py --one xtask boundary b2 1000
+  b2 1000 h: RESULT refused: node #36: 17 shells nested along a path, more than 16; 0.15 s, 0.01 GB; load at the start 2.47 2.58 2.80, at the end 2.47 2.58 2.80, of python3 boundary.py --one xtask boundary b2 1000 h
+  b3 30: RESULT refused: node #18: 17 shells nested along a path, more than 16; 0.14 s, 0.01 GB; load at the start 2.47 2.58 2.80, at the end 2.47 2.58 2.80, of python3 boundary.py --one xtask boundary b3 30
+  s1 2: RESULT ok 1744 leaves; 0.28 s, 0.05 GB; load at the start 2.47 2.58 2.80, at the end 2.47 2.58 2.80, of python3 boundary.py --one xtask boundary s1 2
+  s1 2 h: RESULT ok 1744 leaves; 0.40 s, 0.06 GB; load at the start 2.47 2.58 2.80, at the end 2.47 2.58 2.80, of python3 boundary.py --one xtask boundary s1 2 h
+  s2 16: RESULT ok 1744 leaves; 12.44 s, 0.38 GB; load at the start 2.47 2.58 2.80, at the end 3.71 2.84 2.89, of python3 boundary.py --one xtask boundary s2 16
+  s2 16 h: RESULT ok 1744 leaves; 14.06 s, 0.38 GB; load at the start 2.39 2.63 2.80, at the end 4.66 3.12 2.97, of python3 boundary.py --one xtask boundary s2 16 h
+  s3 10000: RESULT ok 60004 leaves; 12.73 s, 2.95 GB; load at the start 2.23 2.75 2.85, at the end 2.95 2.89 2.90, of python3 boundary.py --one xtask boundary s3 10000
+  r1 10000: RESULT ok sdf-only true; 0.15 s, 0.01 GB; load at the start 2.50 2.76 2.84, at the end 2.50 2.76 2.84, of python3 boundary.py --one xtask boundary r1 10000
+  t1 256: RESULT ok 256 control points; 0.14 s, 0.01 GB; load at the start 2.50 2.76 2.84, at the end 2.50 2.76 2.84, of python3 boundary.py --one xtask boundary t1 256
+  t2 256: RESULT ok 256 control values; 0.14 s, 0.01 GB; load at the start 2.50 2.76 2.84, at the end 2.50 2.76 2.84, of python3 boundary.py --one xtask boundary t2 256
+  n1 100000: RESULT refused: node #99937: its path from the root past 1024 bytes; 0.14 s, 0.02 GB; load at the start 2.50 2.76 2.84, at the end 2.50 2.76 2.84, of python3 boundary.py --one xtask boundary n1 100000
+  n2 1000: RESULT ok 192000 triangles; 0.49 s, 0.14 GB; load at the start 2.50 2.76 2.84, at the end 2.50 2.76 2.84, of python3 boundary.py --one xtask boundary n2 1000
+  n3 10000: RESULT ok [Some("copy 0 of #1/extrusion#0:side 1")]; 0.14 s, 0.03 GB; load at the start 2.50 2.76 2.84, at the end 2.38 2.73 2.83, of python3 boundary.py --one xtask boundary n3 10000
+  c1 500: RESULT refused: node #0: 9984600 regions, past the settings' 4194304; 0.14 s, 0.01 GB; load at the start 2.38 2.73 2.83, at the end 2.38 2.73 2.83, of python3 boundary.py --one xtask boundary c1 500
+  c2 8: RESULT ok 12 leaves; 0.14 s, 0.01 GB; load at the start 2.38 2.73 2.83, at the end 2.38 2.73 2.83, of python3 boundary.py --one xtask boundary c2 8
+  c2 1000: RESULT refused: node #36: 17 shells nested along a path, more than 16; 0.14 s, 0.01 GB; load at the start 2.38 2.73 2.83, at the end 2.38 2.73 2.83, of python3 boundary.py --one xtask boundary c2 1000
+  w1 256: RESULT ok 411 leaves; 0.79 s, 0.01 GB; load at the start 2.38 2.73 2.83, at the end 2.38 2.73 2.83, of python3 boundary.py --one xtask boundary w1 256
+  w2 100000: RESULT ok 56 leaves; 2.36 s, 0.02 GB; load at the start 2.38 2.73 2.83, at the end 2.38 2.73 2.83, of python3 boundary.py --one xtask boundary w2 100000
+  l1 100000: RESULT ok 56 leaves; 0.38 s, 0.10 GB; load at the start 2.38 2.73 2.83, at the end 2.38 2.73 2.83, of python3 boundary.py --one xtask boundary l1 100000
+  l2 100000: RESULT ok 56 leaves; 3.49 s, 0.11 GB; load at the start 2.38 2.73 2.83, at the end 3.07 2.87 2.88, of python3 boundary.py --one xtask boundary l2 100000
+  d1 99990: RESULT ok 1 points, 6588441 bytes; 0.27 s, 0.10 GB; load at the start 2.33 2.71 2.82, at the end 2.33 2.71 2.82, of python3 boundary.py --one xtask boundary d1 99990
+  d2 3770: RESULT ok 1 points, 16742170 bytes; 2.03 s, 0.24 GB; load at the start 2.33 2.71 2.82, at the end 2.33 2.71 2.82, of python3 boundary.py --one xtask boundary d2 3770
+  d3 10000: RESULT ok 1 points, 384 bytes; 0.14 s, 0.03 GB; load at the start 2.33 2.71 2.82, at the end 2.33 2.71 2.82, of python3 boundary.py --one xtask boundary d3 10000
+  d4 256: RESULT ok 100 points, 28193 bytes; 0.14 s, 0.01 GB; load at the start 2.33 2.71 2.82, at the end 2.33 2.71 2.82, of python3 boundary.py --one xtask boundary d4 256
+  m1 100: RESULT ok 2744 leaves; 0.39 s, 0.07 GB; load at the start 2.33 2.71 2.82, at the end 2.94 2.83 2.86, of python3 boundary.py --one xtask boundary m1 100
+  m2 10000: RESULT ok 0 voids; 0.16 s, 0.01 GB; load at the start 2.24 2.65 2.79, at the end 2.24 2.65 2.79, of python3 boundary.py --one xtask boundary m2 10000
+  m3 1000: RESULT ok 8 medial voxels; 0.95 s, 0.05 GB; load at the start 2.24 2.65 2.79, at the end 2.94 2.79 2.84, of python3 boundary.py --one xtask boundary m3 1000
+  m4 10000: RESULT ok 160000 of 960000 facets seen; 5.80 s, 1.52 GB; load at the start 2.19 2.62 2.77, at the end 2.10 2.60 2.76, of python3 boundary.py --one xtask boundary m4 10000
+  m5 10000: RESULT ok 200012 of 960000 facets seen; 5.86 s, 1.52 GB; load at the start 2.10 2.60 2.76, at the end 2.01 2.57 2.75, of python3 boundary.py --one xtask boundary m5 10000
+  m6 400: RESULT ok volume 64000000, area 960000; 4.44 s, 0.51 GB; load at the start 2.01 2.57 2.75, at the end 2.73 2.71 2.80, of python3 boundary.py --one xtask boundary m6 400
+  m7 50: RESULT ok volume 400; 0.15 s, 0.01 GB; load at the start 2.32 2.61 2.76, at the end 2.32 2.61 2.76, of python3 boundary.py --one xtask boundary m7 50
+  m7 100: RESULT refused: node #1: more than 300 faces to fuse; 0.14 s, 0.01 GB; load at the start 2.32 2.61 2.76, at the end 2.32 2.61 2.76, of python3 boundary.py --one xtask boundary m7 100
+  g1 4000: RESULT ok 8 leaves; 4.98 s, 2.02 GB; load at the start 2.32 2.61 2.76, at the end 2.86 2.71 2.80, of python3 boundary.py --one xtask boundary g1 4000
+  g1 4000 h: RESULT refused: node #2: no point of a field through a lattice; 0.16 s, 0.01 GB; load at the start 2.20 2.56 2.74, at the end 2.20 2.56 2.74, of python3 boundary.py --one xtask boundary g1 4000 h
+  g2 1000: RESULT ok 8 leaves; 1.81 s, 0.01 GB; load at the start 2.20 2.56 2.74, at the end 2.20 2.56 2.74, of python3 boundary.py --one xtask boundary g2 1000
+  g3 90000: RESULT ok 90003 nodes, 15288719 bytes, within the reader's true; 0.25 s, 0.08 GB; load at the start 2.20 2.56 2.74, at the end 2.20 2.56 2.74, of python3 boundary.py --one xtask boundary g3 90000
+  g4 380: RESULT ok 124992 leaves; 2.20 s, 1.29 GB; load at the start 2.20 2.56 2.74, at the end 3.06 2.74 2.80, of python3 boundary.py --one xtask boundary g4 380
+  g5 1000: RESULT ok 8 leaves; 0.36 s, 0.14 GB; load at the start 2.23 2.56 2.73, at the end 2.69 2.65 2.76, of python3 boundary.py --one xtask boundary g5 1000
+  g6 4000: RESULT refused: node #2: no point of a field through a lattice; 0.15 s, 0.01 GB; load at the start 2.15 2.51 2.70, at the end 2.15 2.51 2.70, of python3 boundary.py --one xtask boundary g6 4000
+  PASS (41 cases, none failing to run)

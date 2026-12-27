@@ -1,7 +1,7 @@
 # ADR-0012: Shapes are graphs of generic nodes, and devices are templates
 
 - **Status**: Amended
-- **Date**: 2026-10-20
+- **Date**: 2026-10-20, amended through 2026-12-27
 
 ## Context
 
@@ -214,7 +214,8 @@ human decided (2026-11-02):
 2. A closed curve crossing itself is refused where its turn is taken
    (`stampino::curve::orientation`, which now takes the node), the sweep run across the
    polygon through the samples that give the turn, `EvalError::Crossing` naming the curve;
-   a crossing between two samples may be missed, as in the B-rep.
+   a crossing between two samples may be missed, as in the B-rep (refused when added, by
+   Q47's amendment of 2026-12-27).
 3. The sweep moves to `stampino-param` as `crosses`, public, for the evaluator to use;
    `stampino-brep`'s `ProfileProblem::Crossing`, reached by no graph now, and its own
    checks leave it (ADR-0030).
@@ -251,7 +252,8 @@ The human decided:
 
 1. **A turned curve may meet the axis** along one run of its spans, its control points'
    ρ at least zero, as a polygon may (`Node::check_operands`, `revolution.rs`'s
-   `off_axis`); one touching it at a lone point, or along more than one run, stays refused.
+   `off_axis`); one touching it at a lone point, or along more than one run, stays refused
+   (along more than one, until Q47's amendment of 2026-12-27).
 2. **Its field leaves the spans on the axis out of the nearest point's search**, the whole
    curve kept for the sign.
 3. **Its B-rep builds each span off the axis**, its sides on a pole degenerate edges, and
@@ -399,3 +401,44 @@ The owner decided (2026-11-25):
 What it changes in an output: those two refusals alone; the fourth changes none. Every other output keeps its bits
 (verified: the eighteen fixtures' digests of `spikes/q28-point-boxes` and the whole suite,
 on 2026-11-25).
+
+## Amendment (2026-12-27, Q47: one profile, one axis rule, one crossing rule)
+
+The rework's register (R3) found a polygon and a curve evaluated apart at each of their
+callers, and checked differently: a curve crossing itself was refused only when evaluated,
+and a profile meeting the axis along two runs, or at a lone point, was refused as a curve
+and taken as a polygon, which the B-rep then refused. A spike,
+[spikes/r3-profile](../../spikes/r3-profile/REPORT.md), measured one mechanism by spans for
+both (B), one type in front of the two there were (C), and that type with a curve's straight
+spans in closed form (D).
+
+By the rule set before measuring, neither B nor C was taken: B changed bits of polygons, M1's
+impeller's among them, and both took over a tenth more on a polygon of 4 vertices, up to
+1.218 and 1.171 times `HEAD`'s. C's and D's cost lay in telling a polygon from a curve at each
+point. D telling them apart once for the shape, by type, kept every polygon's bits in 8 uses
+and took at most 1.020 times as long, a curve at most 0.978, polylines of 64 extruded and
+turned 0.054 and 0.014; it was made after those results, so the rule did not choose it.
+
+The owner decided (2026-12-27), to be built as R3's unit:
+
+1. **One type stands in front of a profile**, told once for a shape: a polygon evaluated as it
+   was, its side by the even-odd rule, and a curve by its spans, a straight one in closed form
+   and a bent one searched unless its control points' box is farther than the best found. Two
+   evaluations remain behind it.
+2. **A profile meeting the axis along more than one run is taken in both forms, by its SDF
+   alone.** For two runs the SDF was within 2.965e-8 of the closed form; arris refused the
+   solid. More than two were not measured.
+3. **One touching the axis at a lone point is refused in both forms when added.** Its SDF was
+   right too, but the solid touches itself at a point: arris refused it, and its mesh was not
+   measured.
+4. **A curve crossing itself is refused when added**, as a polygon is, the check on its samples
+   moving to `stampo-param`: 0.6850 s at most for some 99 990 spans, under the 1 s allowed.
+5. **A curve's sensitivity past a corner is mended with it.** `HEAD` took the corner's
+   pseudo-normal for the gradient, -0.707107 where -0.411152 was exact, at 853 of 2799 points
+   about extruded polylines. D mends polylines but not a loft's, nor a bent span's corner, whose
+   cure is unmeasured.
+
+What it changes in an output: a curve profile's bits, by up to 2.063e-10 in the value at a
+point, 119 of M3's bracket's crossings moving by up to 4.516e-4. Graphs with a polygon
+touching the axis at a lone point, or a curve crossing itself, will no longer be read, breaks
+for CHANGELOG.md when built. A polygon's bits are kept.
