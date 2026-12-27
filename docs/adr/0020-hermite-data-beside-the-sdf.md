@@ -1,7 +1,7 @@
 # ADR-0020: Hermite data beside the SDF
 
 - **Status**: Amended
-- **Date**: 2026-10-22, amended through 2026-11-25
+- **Date**: 2026-10-22, amended through 2026-12-28
 
 ## Context
 
@@ -188,7 +188,7 @@ one normal of the plate pointed against its edge's change of sign. No tile's or 
 stored sign differed from φ at a corner, on these and on a blade thickened unevenly. The owner
 chose, for these two fields alone, the gradient by the deciding shape's central differences
 of 10⁻³ of a voxel, then 10⁻² where that points the wrong way, then `EvalError::NoNormal`: the
-exception to g2 that g3 was. Not taken: the gradient in closed form, d's by its nearest point
+exception to g2 that g3 was (until Q49's amendment of 2026-12-28). Not taken: the gradient in closed form, d's by its nearest point
 and τ′(t*)/2 ∇t* by that point's implicit derivative, which needs the paths' second
 derivatives, left for a user who needs it. A thickening's faces are its surface's two sides,
 by S_s × S_t, and its four edges; a scroll's its profile's, as an extrusion's sides, and its
@@ -365,3 +365,44 @@ not kept): the eighteen fixtures' Hermite data and named meshes the same bits; a
 graph of 100 000 nodes, a chain of unions, is evaluated and named in 14.340 s against
 14.452 s, holding 0.14 GB against 0.12 GB.
 
+## Amendment (2026-12-28, Q49 and Q48: one way to find a crossing's normal)
+
+The rework's register (R6) found a crossing's normal tried four ways in turn: the gradient, the
+face's normal, differences of a thousandth of a voxel, then of a hundredth; a shell's inner
+normal and a TPMS's fell back to a mesh's direction. A spike,
+[spikes/r6-normals](../../spikes/r6-normals/REPORT.md), measured that (A) against the exact
+gradient of the deciding term everywhere (B), and against B with one difference kept and no
+feet searched (C). Today's were found wrong on ordinary shapes: of M4's housing's 540 fillet
+crossings at a voxel of 1, 476 were turned by B, by up to 9.6e-1 rad, and B's lay within 4.1e-8
+rad of a reference worked out apart. Whole-number profiles were refused with
+`EvalError::NoNormal`: of 200 polygons at a voxel of 0.5, 18 extruded and 66 turned. B refused
+none, nor of 200 others.
+
+By the rule set before measuring, B was not chosen, nor C. B failed four of its six
+conditions: 6 of 16504 smooth crossings on offsets and shells lay past 1e-6 rad, and 28 at an
+edge, where A had 4839 and 125; the SDF's bits changed where a shape is made from its operand's
+mesh, which any right normal does; and an offset of a sweep took 2.398 times as long, against
+1.1. The rule fell back to B with its feet as they were, at most 1.032 times as long, which left
+2573 smooth crossings past 1e-6 rad on 17 shapes where B left 2 and A 3101.
+
+The owner chose B with these figures shown (2026-12-28), accepting its time and the change of
+the SDF, to be built as R6's unit, its plan approved first:
+
+1. **A crossing's normal is the exact gradient of the term that decides it**, a thickening's, a
+   sweep's, a loft's and a scroll's among them, in place of the differences.
+2. **An offset's, a shell's and a sheet's is taken at the crossing's foot** on its operand,
+   found by a projected, accelerated search.
+3. **Where it points against the edge's change of sign**, the term at either end of the
+   crossing's own bracket is taken, the end outside first; failing that, the component along the
+   edge is set to zero. This answers Q48.
+4. **A foot on an edge of the operand keeps the mesh's direction**, as it was: a search for such
+   feet gained little.
+
+Not settled by it: the search's limits on its turns to and fro and on the angle that counts as
+one are fitted to the spike's shapes and unconfirmed where smaller; the offsets' few misses, up
+to 8.6e-2 rad, were not all traced; and openings and closings were not judged at a voxel of 0.5.
+
+What it changes in an output once built: normals of most shapes with a sweep, a loft, a blade, a
+sheet, an offset or a shell, and the SDF's bits of shells, offsets and blends of curved operands
+and of M4's housing. One test, `a_scroll_has_its_sides_and_ends`, expects the mean of two faces'
+normals at a point on both, where B gives one face's.

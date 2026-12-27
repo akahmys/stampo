@@ -206,12 +206,18 @@ second way, with its own `Instance`, kept in step by a comment (87–88).
   swapped (`surface.rs` `along`) and a shell's `away` reversed (`shell.rs`) fail no test;
   they keep their hand-written arithmetic until a test holds them.
 
-Whether one normal can serve every output is open: a spike first.
+Whether one normal can serve every output was Q49, answered with Q48 by `spikes/r6-normals`
+(ADR-0020, amended 2026-12-28): the exact gradient of the deciding term, an offset's or a
+shell's at its foot, the mesh's direction kept for a foot on an edge alone.
 
 - **Found with R4 (2026-12-27), a defect.** A TPMS's crossings' normals are now and then the
-  mesh's, not the surface's, no foot found: of unplaced sheets at five periods off the
+  mesh's, not the surface's: of unplaced sheets at five periods off the
   lattice, voxel 0.5, at most 6 of 3567 on the gyroid of period 10.37, by up to 0.193 rad on
-  the diamond of 7.3 (`tests/tpms.rs`'s check). Why the search does not settle is unmeasured.
+  the diamond of 7.3 (`tests/tpms.rs`'s check). Two causes, by trials before
+  R6's spike whose output was not kept: at those crossings the foot is found, but the edge
+  grazes the surface and the right normal points slightly against it, so it is dropped for the
+  mesh's; and a sheet nearly as thick as its radius of curvature allows settles too slowly for
+  the 200 moves.
   A cylinder less a gyroid sheet of period 4 and thickness 1.23, at a voxel of 0.25, is
   refused Hermite data by `NoNormal` at one crossing, before R4 as after.
 

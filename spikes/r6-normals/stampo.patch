@@ -1,0 +1,786 @@
+diff --git a/crates/stampo-brep/src/blade.rs b/crates/stampo-brep/src/blade.rs
+index 40bc712..817bbd2 100644
+--- a/crates/stampo-brep/src/blade.rs
++++ b/crates/stampo-brep/src/blade.rs
+@@ -280,6 +280,10 @@ fn grid(blade: &Blade<'_>, patch: &Surface<'_>) -> Result<Vec<Vec<[f64; 3]>>, Br
+     let su = sub(at(0.5 + h, 0.5)?, at(0.5 - h, 0.5)?);
+     let sv = sub(at(0.5, 0.5 + h)?, at(0.5, 0.5 - h)?);
+     let flip = dot(cross(su, sv), blade.outward(at(0.5, 0.5)?)?) < 0.0;
++    if std::env::var_os("R6_SAY").is_some() {
++        let n = blade.outward(at(0.5, 0.5)?)?;
++        println!("FLIP cosine {:.6} length {:.9}", dot(unit(cross(su, sv)), unit(n)), dot(n, n).sqrt());
++    }
+     (0..patch.nu)
+         .map(|i| {
+             let u = fit::parameter(i, patch.nu);
+diff --git a/crates/stampo-param/src/graph.rs b/crates/stampo-param/src/graph.rs
+index 33e7d72..70dfe68 100644
+--- a/crates/stampo-param/src/graph.rs
++++ b/crates/stampo-param/src/graph.rs
+@@ -14,7 +14,7 @@ pub struct NodeId(u32);
+ 
+ impl NodeId {
+     /// The id of the node added `index`-th, counting from zero.
+-    pub(crate) const fn from_index(index: u32) -> Self {
++    pub const fn from_index(index: u32) -> Self {
+         Self(index)
+     }
+ 
+diff --git a/crates/stampo/src/curve.rs b/crates/stampo/src/curve.rs
+index 3c03bde..0974fd3 100644
+--- a/crates/stampo/src/curve.rs
++++ b/crates/stampo/src/curve.rs
+@@ -230,7 +230,7 @@ pub(crate) fn tangent_3d_at<T: Scalar>(
+ 
+ /// A plane curve's derivative by its parameter at `u` carrying its tangent, one-sided, as
+ /// [`tangent_3d_at`] (ADR-0055).
+-fn tangent_at<T: Scalar>(curve: &Curve, u: T, uv: f64, side: Side) -> Result<[T; 2], EvalError> {
++pub(crate) fn tangent_at<T: Scalar>(curve: &Curve, u: T, uv: f64, side: Side) -> Result<[T; 2], EvalError> {
+     let spline = curve.rows();
+     let d = &mut rows_of::<T, 3>();
+     let (k, u) = blended_at(&spline, u, uv, side, spline.degree.saturating_sub(1), d)
+diff --git a/crates/stampo/src/field.rs b/crates/stampo/src/field.rs
+index 4444a87..12fac15 100644
+--- a/crates/stampo/src/field.rs
++++ b/crates/stampo/src/field.rs
+@@ -330,8 +330,26 @@ impl ShapeField<'_> {
+             Self::Curved(profiled) => profiled.dual(p, probe)?,
+             Self::Sheet(sheet) => sheet.dual(p, probe),
+             Self::Thickened(_) | Self::Scrolled(_) | Self::Swept(_) => {
+-                Dual::new(self.at(p)?, [f64::NAN; 3], probe)
++                let slopes = Dual::new(self.at(p)?, [f64::NAN; 3], probe);
++                if !crate::r6::on(crate::r6::EXACT) {
++                    slopes
++                } else if crate::r6::on(crate::r6::SLOPES) {
++                    Dual::new(slopes.value, self.exact(p), probe)
++                } else {
++                    Dual { gradient: self.exact(p), ..slopes }
++                }
++            }
++        })
++    }
++
++    /// The field's gradient at `p` by its tangents along the axes, NaN where refused.
++    fn exact(&self, p: [f64; 3]) -> [f64; 3] {
++        [0, 1, 2].map(|k| {
++            let mut q = crate::sens::lift3(p);
++            if let Some(e) = q.get_mut(k) {
++                e.d = 1.0;
+             }
++            self.sens(NodeId::from_index(0), q).map_or(f64::NAN, |s| s.d)
+         })
+     }
+ 
+diff --git a/crates/stampo/src/foot.rs b/crates/stampo/src/foot.rs
+index 5e3792a..a0b0c3a 100644
+--- a/crates/stampo/src/foot.rs
++++ b/crates/stampo/src/foot.rs
+@@ -13,6 +13,268 @@ const MOVES: usize = 200;
+ /// The move, as a part of the length the caller gives, below which the search has settled.
+ const SETTLED: f64 = 1e-12;
+ 
++/// The most moves of the two searches weighed.
++const FEWER: usize = 60;
++
++/// `x` projected onto the surface, with the gradient there; `last` the gradient of the last
++/// point, taken where one on the surface itself has none.
++fn projected<E>(
++    surface: &mut impl FnMut([f64; 3]) -> Result<Option<(f64, [f64; 3])>, E>,
++    mut x: [f64; 3],
++    mut last: Option<[f64; 3]>,
++) -> Result<Option<([f64; 3], [f64; 3])>, E> {
++    for turn in 0..=PROJECTIONS {
++        let Some((f, g)) = surface(x)? else { return Ok(None) };
++        // On a face to rounding, a distance's gradient is none or rounding's: the last.
++        let size = dot(g, g).sqrt();
++        let g = match last {
++            Some(l) if f.abs() <= crate::r6::TUNED[0] * 1e-13 * (1.0 + dot(x, x).sqrt()) => {
++                let same = dot(g, l) / (size * dot(l, l).sqrt());
++                if same > 1.0 - 1e-6 { g } else { l }
++            }
++            _ => g,
++        };
++        last = Some(g);
++        let gg = dot(g, g);
++        if !(gg > 0.0 && gg.is_finite()) {
++            return Ok(None);
++        }
++        // A step under 1e-9 leaves the point within its square of the surface.
++        let near = f.abs() <= 1e-9 * gg.sqrt();
++        if turn == PROJECTIONS || f == 0.0 {
++            return Ok(Some((x, g)));
++        }
++        x = [0, 1, 2].map(|k| x[k] - f * g[k] / gg);
++        if near {
++            return Ok(Some((x, g)));
++        }
++    }
++    Ok(None)
++}
++
++/// The part of `p` − x normal to `g`, and that along it by its length.
++fn split(p: [f64; 3], x: [f64; 3], g: [f64; 3]) -> ([f64; 3], f64) {
++    let norm = dot(g, g).sqrt();
++    let n = g.map(|c| c / norm);
++    let away = sub(p, x);
++    let along = dot(away, n);
++    ([0, 1, 2].map(|k| away[k] - along * n[k]), along / norm)
++}
++
++/// [`foot`] by Newton's method in the tangent plane, its curvature by differences of the
++/// gradient, each move halved until the distance does not grow.
++fn newton<E>(
++    surface: &mut impl FnMut([f64; 3]) -> Result<Option<(f64, [f64; 3])>, E>,
++    p: [f64; 3],
++    start: [f64; 3],
++    length: f64,
++) -> Result<Option<[f64; 3]>, E> {
++    let Some((mut x, mut g)) = projected(surface, start, None)? else { return Ok(None) };
++    for _ in 0..FEWER {
++        let (t, lambda) = split(p, x, g);
++        if t.iter().all(|c| c.abs() < SETTLED * length) {
++            return Ok(Some(x));
++        }
++        let e1 = crate::vector::unit(t);
++        let e2 = crate::vector::unit(crate::vector::cross(g, e1));
++        let e = 1e-6 * length;
++        let mut bend = |d: [f64; 3]| -> Result<Option<[f64; 3]>, E> {
++            let (Some((_, a)), Some((_, b))) = (
++                surface([0, 1, 2].map(|k| x[k] + e * d[k]))?,
++                surface([0, 1, 2].map(|k| x[k] - e * d[k]))?,
++            ) else {
++                return Ok(None);
++            };
++            Ok(Some([0, 1, 2].map(|k| (a[k] - b[k]) / (2.0 * e))))
++        };
++        let (Some(h1), Some(h2)) = (bend(e1)?, bend(e2)?) else { return Ok(None) };
++        let a = 1.0 + lambda * dot(e1, h1);
++        let b = 0.5 * lambda * (dot(e1, h2) + dot(e2, h1));
++        let c = 1.0 + lambda * dot(e2, h2);
++        let (det, size) = (a * c - b * b, dot(t, t).sqrt());
++        let step = if det > 0.0 && a > 0.0 {
++            let (u, v) = (c * size / det, -b * size / det);
++            [0, 1, 2].map(|k| u * e1[k] + v * e2[k])
++        } else {
++            t.map(|c| 0.5 * c)
++        };
++        let far = dot(sub(p, x), sub(p, x)).sqrt();
++        let long = dot(step, step).sqrt();
++        let mut by = if long > 0.5 * far { 0.5 * far / long } else { 1.0 };
++        let mut moved = None;
++        for _ in 0..30 {
++            let Some((y, gy)) = projected(surface, [0, 1, 2].map(|k| x[k] + by * step[k]), Some(g))? else {
++                return Ok(None);
++            };
++            let d = sub(p, y);
++            if dot(d, d).sqrt() <= far * (1.0 + 1e-12) {
++                moved = Some((y, gy));
++                break;
++            }
++            by *= 0.5;
++        }
++        let Some((y, gy)) = moved else { return Ok(None) };
++        (x, g) = (y, gy);
++    }
++    Ok(None)
++}
++
++/// [`foot`] by its half moves, each taken on by Anderson's acceleration over the last two,
++/// the plain move where the residual has grown; it gives up where the normal goes to and fro.
++fn anderson<E>(
++    surface: &mut impl FnMut([f64; 3]) -> Result<Option<(f64, [f64; 3])>, E>,
++    p: [f64; 3],
++    start: [f64; 3],
++    length: f64,
++) -> Result<Option<([f64; 3], [f64; 3])>, E> {
++    let Some((mut x, mut g)) = projected(surface, start, None)? else { return Ok(None) };
++    let mut past: Vec<([f64; 3], [f64; 3])> = Vec::new();
++    let mut turns = 0_u32;
++    let [_, sine, most, angle, moves] = *crate::r6::TUNED;
++    for _ in 0..(moves * FEWER as f64) as usize {
++        let r = split(p, x, g).0.map(|c| 0.5 * c);
++        // Of a sine 1e-9 to the normal.
++        let away = sub(p, x);
++        if dot(r, r) < (sine * 1e-9).powi(2) * dot(away, away) || r.iter().all(|c| c.abs() < SETTLED * length) {
++            return Ok(Some((x, g)));
++        }
++        if past.last().is_some_and(|(_, q)| dot(*q, *q) < dot(r, r)) {
++            past.clear();
++        }
++        past.push((x, r));
++        if past.len() > 3 {
++            past.remove(0);
++        }
++        let plain = [0, 1, 2].map(|k| x[k] + r[k]);
++        let ds: Vec<_> = past.windows(2).map(|w| (sub(w[1].0, w[0].0), sub(w[1].1, w[0].1))).collect();
++        let mut next = plain;
++        match ds.as_slice() {
++            [(dx, dr)] if dot(*dr, *dr) > 0.0 => {
++                let y = dot(*dr, r) / dot(*dr, *dr);
++                next = [0, 1, 2].map(|k| plain[k] - y * (dx[k] + dr[k]));
++            }
++            [(ax, ar), (bx, br)] => {
++                let (a, b, c) = (dot(*ar, *ar), dot(*ar, *br), dot(*br, *br));
++                let det = a * c - b * b;
++                if det > 1e-14 * a * c {
++                    let (u, v) = (dot(*ar, r), dot(*br, r));
++                    let (y, z) = ((c * u - b * v) / det, (a * v - b * u) / det);
++                    next = [0, 1, 2]
++                        .map(|k| plain[k] - y * (ax[k] + ar[k]) - z * (bx[k] + br[k]));
++                }
++            }
++            _ => {}
++        }
++        let far = dot(sub(p, x), sub(p, x));
++        let d = sub(next, x);
++        if !(dot(d, d) <= 0.25 * far) {
++            next = plain;
++            past.clear();
++        }
++        let Some((y, gy)) = projected(surface, next, Some(g))? else { return Ok(None) };
++        // Its normal going to and fro between two faces: no face's foot.
++        turns += u32::from(dot(g, gy) < (1.0 - angle * 1e-3) * (dot(g, g) * dot(gy, gy)).sqrt());
++        if f64::from(turns) > most * 6.0 {
++            return Ok(None);
++        }
++        (x, g) = (y, gy);
++    }
++    Ok(None)
++}
++
++/// The point nearest `p` of an edge between two faces near `start`: of the line two planes
++/// share, each a face's, its gradient and value taken a little to its own side of the last
++/// such point, until it settles.
++fn edge<E>(
++    surface: &mut impl FnMut([f64; 3]) -> Result<Option<(f64, [f64; 3])>, E>,
++    p: [f64; 3],
++    start: [f64; 3],
++    length: f64,
++) -> Result<Option<[f64; 3]>, E> {
++    use crate::vector::{cross, unit};
++    let at = |y: [f64; 3], n: [f64; 3], by: f64| [0, 1, 2].map(|k| y[k] + by * n[k]);
++    let finite = |g: [f64; 3]| dot(g, g) > 0.0 && dot(g, g).is_finite();
++    let Some((x, g)) = projected(surface, start, None)? else { return Ok(None) };
++    let mut y = x;
++    // Two faces: the gradients about the start that differ the most.
++    let near = 0.05 * length;
++    let mut pair = None;
++    let mut most = 0.98;
++    let axis = if g[0].abs() < 0.6 * dot(g, g).sqrt() { [1.0, 0.0, 0.0] } else { [0.0, 1.0, 0.0] };
++    let (e1, first) = (unit(cross(g, axis)), unit(g));
++    let e2 = unit(cross(g, e1));
++    for turn in 0..8 {
++        let (sin, cos) = (std::f64::consts::FRAC_PI_4 * f64::from(turn)).sin_cos();
++        let d = [0, 1, 2].map(|k| cos * e1[k] + sin * e2[k]);
++        for by in [0.1 * near, 0.4 * near, near] {
++            let Some((_, h)) = surface(at(x, d, by))? else { continue };
++            if finite(h) && dot(unit(h), first) < most {
++                most = dot(unit(h), first);
++                pair = Some((first, unit(h)));
++            }
++        }
++    }
++    let Some((mut a, mut b)) = pair else { return Ok(None) };
++    let mut off = 0.02 * near;
++    for _ in 0..FEWER {
++        // A convex edge's faces each lie inside the other's plane, a reflex one's outside.
++        let mut planes = None;
++        for side in [-1.0, 1.0] {
++            let (u, v) = (at(y, b, side * off), at(y, a, side * off));
++            let (Some((fu, gu)), Some((fv, gv))) = (surface(u)?, surface(v)?) else {
++                return Ok(None);
++            };
++            if finite(gu) && finite(gv) && dot(unit(gu), unit(gv)) < 0.999
++                && dot(unit(gu), a) > dot(unit(gu), b) && dot(unit(gv), b) > dot(unit(gv), a)
++            {
++                let (lu, lv) = (dot(gu, gu).sqrt(), dot(gv, gv).sqrt());
++                planes = Some(((u, fu / lu, unit(gu)), (v, fv / lv, unit(gv))));
++                break;
++            }
++        }
++        let Some(((u, fu, gu), (v, fv, gv))) = planes else { return Ok(None) };
++        (a, b) = (gu, gv);
++        // The point of both planes nearest p: p less a sum of the normals.
++        let (r, s) = (fu + dot(gu, sub(p, u)), fv + dot(gv, sub(p, v)));
++        let c = dot(gu, gv);
++        let det = 1.0 - c * c;
++        let (k, l) = ((r - c * s) / det, (s - c * r) / det);
++        let next = [0, 1, 2].map(|i| p[i] - k * gu[i] - l * gv[i]);
++        let moved = sub(next, y);
++        y = next;
++        let size = dot(moved, moved).sqrt();
++        if !(size < length) {
++            return Ok(None);
++        }
++        if size < 1e-10 * length {
++            return Ok(Some(y));
++        }
++        off = off.min(size.max(1e-7 * length));
++    }
++    Ok(None)
++}
++
++/// [`foot`] with the surface's gradient there.
++pub(crate) fn foot_and_gradient<E>(
++    mut surface: impl FnMut([f64; 3]) -> Result<Option<(f64, [f64; 3])>, E>,
++    p: [f64; 3],
++    start: [f64; 3],
++    length: f64,
++) -> Result<Option<([f64; 3], [f64; 3])>, E> {
++    if crate::r6::on(crate::r6::ANDERSON) {
++        let found = anderson(&mut surface, p, start, length)?;
++        if found.is_some() || !crate::r6::on(crate::r6::EDGE) {
++            return Ok(found);
++        }
++        // An edge's foot: the direction to it, outward where the point is.
++        let side = surface(p)?.map_or(1.0, |(f, _)| if f < 0.0 { -1.0 } else { 1.0 });
++        let found = edge(&mut surface, p, start, length)?;
++        return Ok(found.map(|x| (x, sub(p, x).map(|c| side * c))));
++    }
++    let Some(x) = foot(&mut surface, p, start, length)? else { return Ok(None) };
++    Ok(surface(x)?.map(|(_, g)| (x, g)))
++}
++
+ /// The point of a surface nearest `p`, found from `start` near it: projected onto the
+ /// surface by [`PROJECTIONS`] Newton steps along its gradient, then moved half the way
+ /// along it towards the point whose normal passes through `p`, until a move is below
+@@ -35,8 +297,20 @@ pub(crate) fn foot<E>(
+     start: [f64; 3],
+     length: f64,
+ ) -> Result<Option<[f64; 3]>, E> {
++    use crate::r6;
++    if r6::on(r6::NEWTON) {
++        return newton(&mut surface, p, start, length);
++    }
++    if r6::on(r6::ANDERSON) {
++        let found = anderson(&mut surface, p, start, length)?.map(|f| f.0);
++        if found.is_some() || !r6::on(r6::EDGE) {
++            return Ok(found);
++        }
++        return edge(&mut surface, p, start, length);
++    }
+     let mut x = start;
+-    for _ in 0..MOVES {
++    let moves = if r6::on(r6::LONG) { 200_000 } else { MOVES };
++    for _ in 0..moves {
+         for _ in 0..PROJECTIONS {
+             let Some((f, g)) = surface(x)? else { return Ok(None) };
+             let gg = dot(g, g);
+diff --git a/crates/stampo/src/grid/shell.rs b/crates/stampo/src/grid/shell.rs
+index c77bdd0..03f2a0c 100644
+--- a/crates/stampo/src/grid/shell.rs
++++ b/crates/stampo/src/grid/shell.rs
+@@ -112,6 +112,8 @@ impl Hollow {
+             return Ok((Dual::from_f64(value), true));
+         };
+         let away = [0, 1, 2].map(|k| (p[k] - q[k]) / distance);
++        let broken = crate::r6::on(crate::r6::BREAK_AWAY);
++        let away = if broken { [away[1], away[0], away[2]] } else { away };
+         Ok((Dual::new(value, away, probe), true))
+     }
+ }
+diff --git a/crates/stampo/src/hermite.rs b/crates/stampo/src/hermite.rs
+index 4b32051..34d20a1 100644
+--- a/crates/stampo/src/hermite.rs
++++ b/crates/stampo/src/hermite.rs
+@@ -27,6 +27,7 @@ use crate::foot;
+ use crate::grid::offset::Shifted;
+ use crate::grid::shell::Hollow;
+ use crate::point::{Decided, Decider, FilletGradient, Pointwise, join_face};
++use crate::r6;
+ use crate::reach::Walk;
+ use crate::scalar::{Dual, Scalar};
+ use crate::settings::Settings;
+@@ -221,6 +222,14 @@ impl<'g> Asked<'g> {
+         let no_normal = EvalError::NoNormal { node: decider.node, at: v, axis };
+         let fraction = <f32 as Scalar>::from_f64(mid);
+         let q = at(taken);
++        if r6::on(r6::NEW) {
++            let found = self.one(walk, (&decider, value.gradient), q, &at, (axis, inside), h)?;
++            let (group, name) = group(&decider, q)?.ok_or(no_normal.clone())?;
++            let (normal, by, cut) = found;
++            r6::keep(v, axis, q, by, cut);
++            let normal = normal.ok_or(no_normal)?;
++            return Ok(Found { fraction, normal, group, name });
++        }
+         let Decided::Shape(field, placement) = decider.by else {
+             let (own, name) = self.own_face(walk, &decider, value.gradient, q, (axis, inside))?;
+             // A fillet of an operand redistanced by QEF (ADR-0035) takes central differences
+@@ -234,6 +243,7 @@ impl<'g> Asked<'g> {
+             };
+             let first = if redistanced { None } else { own };
+             let normal = self.differenced(walk, first, mode, q, h, (axis, inside))?;
++            r6::keep(v, axis, q, if first.is_some() { "own" } else { "difference" }, 0.0);
+             let normal = normal.or(if redistanced { own } else { None }).ok_or(no_normal)?;
+             return Ok(Found { fraction, normal, group: (decider.place, 0), name });
+         };
+@@ -242,12 +252,108 @@ impl<'g> Asked<'g> {
+         let normal = unit_along(value.gradient, axis, inside)
+             .or_else(|| unit_along(placement.direction(face.normal), axis, inside));
+         let mode = if field.numeric() { Difference::Field } else { Difference::Off };
++        let by = match (normal, unit_along(value.gradient, axis, inside)) {
++            (_, Some(_)) => "gradient",
++            (Some(_), None) => "face",
++            (None, None) => "difference",
++        };
++        r6::keep(v, axis, q, by, 0.0);
+         let normal = self.differenced(walk, normal, mode, q, h, (axis, inside))?;
+         let name = field.face_name(face.ordinal).map(|f| group_name(&decider, kind, &f));
+         let (normal, name) = normal.zip(name).ok_or(no_normal)?;
+         Ok(Found { fraction, normal, group: (decider.place, face.ordinal), name })
+     }
+ 
++    /// One rule for every normal (`spikes/r6-normals`): the gradient of the term deciding,
++    /// a mesh's distance's by its operand's own nearest point; where it points against the
++    /// edge, or is none, that of the term deciding at the bracket's ends; then its component
++    /// against the edge taken out. With its source, and that component.
++    fn one(
++        &self,
++        walk: &mut Walk,
++        (decider, given): (&Decider<'_, 'g>, [f64; 3]),
++        q: [f64; 3],
++        at: &dyn Fn(f64) -> [f64; 3],
++        (axis, inside): (usize, bool),
++        h: f64,
++    ) -> Result<(Option<[f32; 3]>, &'static str, f64), EvalError> {
++        let (g, by) = self.term(walk, decider, given, q)?;
++        if let Some(n) = pointing(g, axis, inside) {
++            return Ok((Some(n), by, 0.0));
++        }
++        let against = |g: [f64; 3]| g.get(axis).map_or(0.0, |c| c.abs() / length(g));
++        let finite = length(g).is_finite() && length(g) > 0.0;
++        if r6::on(r6::RULE) && finite && against(g) <= AXIS_SNAP {
++            let mut n = g;
++            snap_axis(&mut n, axis, length(g));
++            return Ok((pointing(n, axis, inside), by, against(g)));
++        }
++        if r6::on(r6::DIFFERENCES) && !(r6::on(r6::RULE) && finite) {
++            let mode = Difference::BlendQef;
++            let n = self.differenced(walk, None, mode, q, h, (axis, inside))?;
++            if n.is_some() {
++                return Ok((n, "difference", 0.0));
++            }
++        }
++        if r6::on(r6::ENDS) {
++            // The field rises through the bracket, below zero at its inside end and not at its
++            // outside. A max's term deciding at the outside end is no larger at the inside
++            // one, a min's deciding at the inside end no smaller at the outside one, so that
++            // term rises too: one of the ends' is along the edge.
++            let (lo, hi) = self.bracket(walk, at, inside)?;
++            for f in if inside { [hi, lo] } else { [lo, hi] } {
++                let p = at(f);
++                let (value, other) = self.field.decided(walk, p)?;
++                let (g, _) = self.term(walk, &other, value.gradient, p)?;
++                if let Some(n) = pointing(g, axis, inside) {
++                    let by = if other.place == decider.place { "end" } else { "end-other" };
++                    return Ok((Some(n), by, 0.0));
++                }
++            }
++        }
++        if r6::on(r6::RULE) && finite {
++            let mut n = g;
++            if let Some(c) = n.get_mut(axis) {
++                *c = 0.0;
++            }
++            return Ok((pointing(n, axis, inside), "cut", against(g)));
++        }
++        Ok((None, "none", 0.0))
++    }
++
++    /// The gradient at `q` of the term `decider` decides by, `given` as the joins have it,
++    /// and its source.
++    fn term(
++        &self,
++        walk: &mut Walk,
++        decider: &Decider<'_, 'g>,
++        given: [f64; 3],
++        q: [f64; 3],
++    ) -> Result<([f64; 3], &'static str), EvalError> {
++        if let Decided::Shape(field, placement) = decider.by {
++            let long = length(given);
++            // A gradient of an exact distance not a unit is a corner's: the face's normal,
++            // turned as the joins turn the shape.
++            if field.numeric() || (long - 1.0).abs() <= NORMAL_TOLERANCE {
++                return Ok((given, "gradient"));
++            }
++            let Some((_, face)) = field.face(placement.invert(q))? else {
++                return Ok((given, "gradient"));
++            };
++            let n = placement.direction(face.normal);
++            let turned = given[0] * n[0] + given[1] * n[1] + given[2] * n[2] < 0.0;
++            return Ok((if turned { n.map(|c| -c) } else { n }, "face"));
++        }
++        let analytic = matches!(decider.by, Decided::Fillet(FilletGradient::Analytic, _));
++        if analytic || !r6::on(r6::FEET) {
++            return Ok((given, if analytic { "gradient" } else { "mesh" }));
++        }
++        let (own, found) = self.field.by_feet(walk, decider.place, q)?;
++        let g = own.gradient;
++        let turned = given[0] * g[0] + given[1] * g[1] + given[2] * g[2] < 0.0;
++        Ok((if turned { g.map(|c| -c) } else { g }, if found { "foot" } else { "mesh" }))
++    }
++
+     /// The crossing along `at`, an edge along `axis` from an end `inside` or not: its
+     /// fraction, the bracket's middle; the fraction its face and normal are taken at; and the
+     /// term deciding there, with its value and gradient (ADR-0044 item 4). That is the
+diff --git a/crates/stampo/src/lib.rs b/crates/stampo/src/lib.rs
+index 4336b18..a65f575 100644
+--- a/crates/stampo/src/lib.rs
++++ b/crates/stampo/src/lib.rs
+@@ -41,6 +41,7 @@ pub mod named;
+ pub mod path;
+ mod point;
+ mod qef;
++pub mod r6;
+ mod raster;
+ mod reach;
+ mod region;
+diff --git a/crates/stampo/src/path.rs b/crates/stampo/src/path.rs
+index e02ac27..9431215 100644
+--- a/crates/stampo/src/path.rs
++++ b/crates/stampo/src/path.rs
+@@ -247,6 +247,9 @@ impl<'a> Path<'a> {
+         t: crate::scalar::Sens,
+     ) -> Result<[crate::scalar::Sens; 3], EvalError> {
+         match &self.kind {
++            PathKind::OnMap { map, curve } if crate::r6::on(crate::r6::MAP) => {
++                Ok(on_map_at(map, curve, t, Side::After)?.0)
++            }
+             PathKind::OnMap { .. } => {
+                 Err(EvalError::NotDifferentiable { node, kind: "path on a map" })
+             }
+@@ -266,6 +269,9 @@ impl<'a> Path<'a> {
+         side: Side,
+     ) -> Result<[crate::scalar::Sens; 3], EvalError> {
+         match &self.kind {
++            PathKind::OnMap { map, curve } if crate::r6::on(crate::r6::MAP) => {
++                Ok(on_map_at(map, curve, t, side)?.1)
++            }
+             PathKind::OnMap { .. } => {
+                 Err(EvalError::NotDifferentiable { node, kind: "path on a map" })
+             }
+@@ -286,6 +292,39 @@ impl<'a> Path<'a> {
+     }
+ }
+ 
++/// An `OnMap` path's point and its derivative by `t`, each carrying `t`'s tangent.
++fn on_map_at(
++    map: &Meridional<'_>,
++    curve: &Curve,
++    t: crate::scalar::Sens,
++    side: Side,
++) -> Result<([crate::scalar::Sens; 3], [crate::scalar::Sens; 3]), EvalError> {
++    use crate::sens::{c, s, sin_cos};
++    use crate::scalar::Scalar;
++    let [a, b, w] = curve::de_boor_at(&curve.rows(), t, t.v)?;
++    let (m, theta) = (a / w, b / w);
++    let [dm, dtheta] = curve::tangent_at(curve, t, t.v, side)?;
++    let along = match (side, dm.v < 0.0) {
++        (Side::Before, true) | (Side::After, false) => Side::After,
++        (Side::After, true) | (Side::Before, false) => Side::Before,
++    };
++    let u = map.parameter(m.v)?;
++    let moving = (0.0..=map.length()).contains(&m.v);
++    let [rho, _]: [f64; 2] = curve::point(map.meridian(), u)?;
++    let [rho_u, z_u]: [f64; 2] = curve::tangent(map.meridian(), u, along)?;
++    let u = s(u, if moving { m.d * rho / rho_u.hypot(z_u) } else { 0.0 });
++    let [a, b, w] = curve::de_boor_at(&map.meridian().rows(), u, u.v)?;
++    let (rho, z) = (a / w, b / w);
++    let [rho_u, z_u] = curve::tangent_at(map.meridian(), u, u.v, along)?;
++    let du = if moving { dm * rho / rho_u.hypotenuse(z_u) } else { c(0.0) };
++    let (drho, dz) = (rho_u * du, z_u * du);
++    let (sin, cos) = sin_cos(theta);
++    let point = [rho * cos, rho * sin, z];
++    let rate =
++        [drho * cos - rho * sin * dtheta, drho * sin + rho * cos * dtheta, dz];
++    Ok((point, rate))
++}
++
+ /// Derivative of an `OnMap` path by `t`, one-sided.
+ fn on_map_tangent(
+     map: &Meridional<'_>,
+diff --git a/crates/stampo/src/point.rs b/crates/stampo/src/point.rs
+index e9f2f9a..164e776 100644
+--- a/crates/stampo/src/point.rs
++++ b/crates/stampo/src/point.rs
+@@ -327,6 +327,64 @@ impl<'g> Pointwise<'g> {
+         Ok(self.reached(walk, p, place, &Duals(p, probe()))?.0)
+     }
+ 
++    /// The value and gradient at `p` of the step at `k`, a mesh's distance's gradient the
++    /// direction from its operand's own nearest point, found from the mesh's; and whether
++    /// each such point was found.
++    pub(crate) fn by_feet(
++        &self,
++        walk: &mut Walk,
++        k: usize,
++        p: [f64; 3],
++    ) -> Result<(Dual, bool), EvalError> {
++        let plain = self.step_dual(walk, k, p)?;
++        let far = |solid: f64, nearest: &crate::grid::nearest::Nearest, reach, less: f64| {
++            let (distance, q) = nearest.nearest(p, reach);
++            (crate::grid::nearest::sided(solid, distance) - less, q)
++        };
++        let ((value, q), solid, reach, inward) = match self.steps.get(k).map(|s| &s.1) {
++            Some(Step::Offset(solid, s, ..)) if s.distance != 0.0 || s.for_blend => {
++                let side = self.step_dual(walk, *solid, p)?.value;
++                (far(side, &s.nearest, s.reach, s.distance), *solid, s.reach, side < 0.0)
++            }
++            Some(Step::Shell(solid, hollow, _)) if hollow.wall(self.step_dual(walk, *solid, p)?.value, p).1 => {
++                let (distance, q) = hollow.nearest.nearest(p, hollow.reach);
++                ((distance - hollow.thickness, q), *solid, hollow.reach, false)
++            }
++            Some(Step::Blend(operation, join, [a, b], _)) => {
++                let ((a, x), (b, y)) = (self.by_feet(walk, *a, p)?, self.by_feet(walk, *b, p)?);
++                return Ok((csg::blended(*operation, a, b, *join), x && y));
++            }
++            _ => return Ok((plain, true)),
++        };
++        // No mesh within reach, as of a wall lost between two layers of voxels.
++        let Some(q) = q else { return Ok((plain, false)) };
++        let surface = |s: [f64; 3]| -> Result<Option<(f64, [f64; 3])>, EvalError> {
++            let g = self.step_dual(walk, solid, s)?;
++            Ok(g.gradient.iter().all(|c| c.is_finite()).then_some((g.value, g.gradient)))
++        };
++        let found = crate::foot::foot_and_gradient(surface, p, q, reach)?;
++        let away = crate::vector::sub(p, found.map_or(q, |f| f.0));
++        // The operand's own gradient at the foot, along the direction to it there and not lost
++        // where the point is the foot; the inner surface's against it.
++        let shell = matches!(self.steps.get(k), Some((_, Step::Shell(..))));
++        let mut g = match found {
++            Some((_, g)) if shell => crate::vector::unit(g).map(|c| -c),
++            Some((_, g)) => crate::vector::unit(g),
++            None => crate::vector::unit(away).map(|c| if inward { -c } else { c }),
++        };
++        if crate::r6::on(crate::r6::BREAK_FOOT) {
++            g = crate::vector::unit([g[0] + 1e-5, g[1], g[2] - 1e-5]);
++        }
++        // The distance by the foot too, or a blend weighs the two gradients by the mesh's.
++        let value = match (found, self.steps.get(k).map(|s| &s.1)) {
++            (Some(_), Some(Step::Offset(_, s, ..))) => {
++                crate::grid::nearest::sided(if inward { -1.0 } else { 1.0 }, crate::vector::length(away)) - s.distance
++            }
++            _ => value,
++        };
++        Ok((Dual::new(value, g, &probe()), found.is_some()))
++    }
++
+     /// The field at `p` with its gradient, of the term the joins chose, and the shape whose
+     /// term it is. A field found numerically has no gradient here: NaN, so that it is never
+     /// taken for one.
+diff --git a/crates/stampo/src/r6.rs b/crates/stampo/src/r6.rs
+new file mode 100644
+index 0000000..acf7558
+--- /dev/null
++++ b/crates/stampo/src/r6.rs
+@@ -0,0 +1,98 @@
++//! The spike's switches and its record of where each crossing's normal came from
++//! (`spikes/r6-normals`).
++
++use std::sync::Mutex;
++use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
++
++/// Exact gradients of thickenings, scrolls, sweeps and lofts.
++pub const EXACT: u32 = 1;
++/// Exact tangents of a path on a meridional map.
++pub const MAP: u32 = 2;
++/// The foot by Newton's method, its curvature by differences of the gradient.
++pub const NEWTON: u32 = 4;
++/// The foot by the present moves, accelerated.
++pub const ANDERSON: u32 = 8;
++/// An offset's, a shell's inner surface's and a redistanced fillet's gradients by feet.
++pub const FEET: u32 = 16;
++/// The rule where a gradient points against the edge.
++pub const RULE: u32 = 32;
++/// Ties broken by the exact gradients' slopes too.
++pub const SLOPES: u32 = 64;
++/// Differences kept where no exact gradient is had.
++pub const DIFFERENCES: u32 = 128;
++/// The feet's moves unbounded, to show what the bound does.
++pub const LONG: u32 = 256;
++/// Where a gradient points against the edge, the term deciding at the bracket's ends.
++pub const ENDS: u32 = 512;
++/// A foot on an edge between two faces, where none on a face settles.
++pub const EDGE: u32 = 2048;
++/// Breaks, to show what sees them: a ruled surface's S_t with its weights exchanged.
++pub const BREAK_ALONG: u32 = 4096;
++/// A shell's inner direction broken.
++pub const BREAK_AWAY: u32 = 8192;
++/// A foot broken.
++pub const BREAK_FOOT: u32 = 16384;
++/// Every normal by the new path; set with any of the others.
++pub const NEW: u32 = 1024;
++
++static MODE: AtomicU32 = AtomicU32::new(0);
++static KEEP: AtomicBool = AtomicBool::new(false);
++static KEPT: Mutex<Vec<Record>> = Mutex::new(Vec::new());
++
++/// Where a crossing's normal came from: its edge's lower corner's voxel and axis, the point,
++/// the source, the component zeroed.
++#[derive(Clone, Debug)]
++pub struct Record {
++    /// The voxel.
++    pub voxel: [i32; 3],
++    /// The axis.
++    pub axis: usize,
++    /// The point the normal is taken at.
++    pub at: [f64; 3],
++    /// The source.
++    pub by: &'static str,
++    /// The component against the edge, zeroed.
++    pub cut: f64,
++}
++
++/// Sets the mode, and whether records are kept.
++pub fn set(mode: u32, keep: bool) {
++    MODE.store(mode, Ordering::Relaxed);
++    KEEP.store(keep, Ordering::Relaxed);
++}
++
++/// The mode the environment's `R6` names, for the tests and the probe, which set none.
++static ASKED: std::sync::LazyLock<u32> = std::sync::LazyLock::new(|| {
++    std::env::var("R6").ok().and_then(|v| v.parse().ok()).unwrap_or(0)
++});
++
++/// The set constants' factors, 1 but where the environment's `R6_TUNE` gives them, in order:
++/// rounding on a face, the foot's sine, the turns allowed, a turn's angle, the moves.
++pub(crate) static TUNED: std::sync::LazyLock<[f64; 5]> = std::sync::LazyLock::new(|| {
++    let mut out = [1.0; 5];
++    let asked = std::env::var("R6_TUNE").unwrap_or_default();
++    for (o, v) in out.iter_mut().zip(asked.split(',')) {
++        *o = v.parse().unwrap_or(1.0);
++    }
++    out
++});
++
++pub(crate) fn on(flag: u32) -> bool {
++    if *ASKED != 0 {
++        return *ASKED & flag != 0;
++    }
++    MODE.load(Ordering::Relaxed) & flag != 0
++}
++
++pub(crate) fn keep(voxel: [i32; 3], axis: usize, at: [f64; 3], by: &'static str, cut: f64) {
++    if KEEP.load(Ordering::Relaxed)
++        && let Ok(mut kept) = KEPT.lock()
++    {
++        kept.push(Record { voxel, axis, at, by, cut });
++    }
++}
++
++/// The records kept since the last taken.
++pub fn take() -> Vec<Record> {
++    KEPT.lock().map(|mut k| std::mem::take(&mut *k)).unwrap_or_default()
++}
+diff --git a/crates/stampo/src/surface.rs b/crates/stampo/src/surface.rs
+index 34ff176..8c59a85 100644
+--- a/crates/stampo/src/surface.rs
++++ b/crates/stampo/src/surface.rs
+@@ -93,6 +93,7 @@ impl<'a> Ruled<'a> {
+             Ok(path.tangent(lo + t * (hi - lo), side)?.map(|d| d * (hi - lo)))
+         };
+         let (da, db) = (rate(&self.from)?, rate(&self.to)?);
++        let s = if crate::r6::on(crate::r6::BREAK_ALONG) { 1.0 - s } else { s };
+         Ok([0, 1, 2].map(|i| (1.0 - s) * da[i] + s * db[i]))
+     }
+ 

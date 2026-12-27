@@ -1,0 +1,29 @@
+[package]
+name = "r6-normals"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
+# Q49 and Q48 (REPORT.md). Built only in a copy of the workspace patched by `stampo.patch`
+# (`run.sh`), whose switch it sets through `stampo::r6`.
+[workspace]
+
+[dependencies]
+stampo = { path = "../../crates/stampo" }
+stampo-param = { path = "../../crates/stampo-param" }
+stampo-brep = { path = "../../crates/stampo-brep" }
+rayon = "1.12.0"
+
+# The workspace's own profiles (docs/templates/spike.md item 4).
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev.package.stampo]
+opt-level = 1
+
+[profile.dev.package.stampo-param]
+opt-level = 1
+
+[profile.dev.package.stampo-brep]
+opt-level = 1
