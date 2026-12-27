@@ -54,7 +54,8 @@ recorded in ROADMAP.md §1, with its crates and tools:
 
 ```
 ./
-├── AGENTS.md, ARCHITECTURE.md, ROADMAP.md, CHANGELOG.md, README.md, PROVENANCE.md
+├── AGENTS.md, ARCHITECTURE.md, ROADMAP.md, CHANGELOG.md, README.md, PROVENANCE.md,
+│   SECURITY.md
 ├── PLANNING.md, CODING.md, TESTING.md, AUDITING.md
 ├── LICENSE-MIT, LICENSE-APACHE
 ├── Cargo.toml, Cargo.lock, rust-toolchain.toml, clippy.toml, rustfmt.toml,

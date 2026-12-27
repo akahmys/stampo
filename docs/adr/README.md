@@ -91,3 +91,4 @@ A record is `Proposed` until the human accepts it.
 | [0058](0058-m1-s-parts-are-measured-against-arris-s-b-rep-each-at-its-own-voxel.md) | M1's parts are measured against arris's B-rep, each at its own voxel |
 | [0059](0059-a-beam-lattice-s-struts-are-listed-once-a-region-within-its-whole-cube-s-reach.md) | A beam lattice's struts are listed once a region, within its whole cube's reach |
 | [0060](0060-booleans-voids-mass-offsets-shells-and-dual-contouring-go-to-pentola.md) | Booleans, voids, mass, offsets, shells and Dual Contouring's mesh go to pentola |
+| [0061](0061-the-repository-is-public-takes-no-code-from-outside-and-takes-an-issue-as-a-report.md) | The repository is public, takes no code from outside, and takes an issue as a report |
