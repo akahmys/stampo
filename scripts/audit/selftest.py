@@ -1505,10 +1505,9 @@ def fuzz_list() -> list:
 
 
 def boundary_list() -> list:
-    """`boundary.py`'s judgement (TESTING.md T10) on runs given: a result or a stop passes,
-    a run refused, failed or naming no result fails; a case past twice its accepted figure,
-    stopped where its figure is a time, or without a figure, fails; and its limits, at and
-    past each."""
+    """`boundary.py`'s judgement (TESTING.md T10) on runs given: a result passes, a
+    run refused, failed or naming no result fails; a case past twice its accepted figure,
+    stopped, or without a figure, fails; and its limits, at and past each."""
     sys.path.insert(0, str(ROOT / "scripts" / "audit"))
     import boundary  # noqa: E402
 
@@ -1522,8 +1521,6 @@ def boundary_list() -> list:
         label, 0, output, timed_at(seconds, gigabytes))[0]
     halt = lambda seconds, resident: lambda root: [why] if (why := boundary.stopped(seconds, resident)) else []
     most, held = boundary.MOST_SECONDS, boundary.MOST_BYTES
-    # A stop accepted, which no case of `FIGURES` is since shells went to pentola (ADR-0043).
-    boundary.FIGURES["stop 1"] = (None, 0.16)
     return [
         ("a result", {}, judge(0, "RESULT ok 26 leaves\n"), None),
         ("a refusal", {}, judge(0, "RESULT refused: 300 points\n"), None),
@@ -1536,7 +1533,6 @@ def boundary_list() -> list:
         ("past twice by less than the slack", {}, figured("b1 5", "RESULT ok\n", 1.4, 0.02), None),
         ("past twice its memory", {}, figured("m4 10000", "RESULT ok\n", 1.0, 3.5), "past twice its accepted 1.74 GB"),
         ("stopped against a time", {}, figured("m4 10000", "STOPPED past 60 s\n", 60.1, 1.0), "stopped, its accepted time"),
-        ("stopped as accepted", {}, figured("stop 1", "STOPPED past 60 s\n", 60.1, 0.16), None),
         ("no figure", {}, figured("zz 1", "RESULT ok\n", 0.1, 0.01), "no accepted figure"),
         ("at the time", {}, halt(most, held), None),
         ("past the time", {}, halt(most + 0.1, 0), "past 60 s"),

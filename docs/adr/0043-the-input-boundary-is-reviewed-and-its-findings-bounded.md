@@ -31,8 +31,11 @@ recorded its fourth finding, nested shells' time, as to be fixed in a unit of it
 Q36 then found no way that kept the bits, the time accepted instead. Each probe case is
 held to the last figure a review accepted (`boundary.py`'s `FIGURES`, the owner, 2026-12-03,
 at the retrospective): it fails past twice that time or memory, by more than 1 s or
-0.1 GB, stopped where its figure is a time, or without a figure; a review then fixes it or
-raises its figure in a commit naming this record. Two cases had grown unseen, no review
+0.1 GB, stopped, or without a figure; a review then fixes it or raises its figure in a
+commit naming this record. No figure is of a run stopped (the retrospective of 2026-12-27,
+the owner deciding): `s2 16`'s had been, 0.16 GB held by 60 s, and the rule for measuring
+pentola's shells, twice that at most, was failed by their run to its end at 0.39 GB, where
+stampo's own, run to its end, held 0.28 GB. Two cases had grown unseen, no review
 setting a time against the last: nested shells, 16 levels from 1.23 s to past 60 s, and a
 row of 10 000 cubes hollowed (`s3 10000`), from 9.66 s and 1.81 GB (2026-11-18) to 29.21 s
 and 3.50 GB at M9's review, 28.38 s and 3.46 GB at the retrospective, which the check

@@ -11,8 +11,8 @@ and end (TESTING.md T13); it is stopped past `MOST_SECONDS` or `MOST_BYTES`, as 
 reviews stopped theirs. Its line is printed. A case fails it when it does not run: the
 machine never quiet, `xtask` failing, or its output naming no result; and when it passes
 its accepted figure in `FIGURES` twice over, by more than `SLACK_SECONDS` or `SLACK_BYTES`,
-is stopped where its figure is not a stop, or has no figure (ADR-0043). A figure is the
-last a review accepted: a case past it is a review's to judge, then fixed or its figure
+is stopped, or has no figure (ADR-0043): no figure is of a run stopped, whose memory is only
+what it held by then. A figure is the last a review accepted: a case past it is a review's to judge, then fixed or its figure
 raised in a commit naming ADR-0043. Nested shells' time grew from 1.23 s to past 60 s,
 and a row of 10 000 cubes hollowed from 9.66 s and 1.81 GB to 29.21 s and 3.50 GB, unseen
 between reviews that set no time against the last (the retrospective of 2026-12-03).
@@ -50,8 +50,7 @@ SUITE = [
     ("g1", "4000"), ("g1", "4000", "h"), ("g2", "1000"), ("g3", "90000"), ("g4", "380"),
     ("g5", "1000"), ("g6", "4000"),
 ]
-# Each case's accepted time in seconds, or None for a stop the review accepted, and its
-# memory in GB: M9's review's run (2026-12-02, ADR-0043), but `s2`'s and `s3`'s, set as shells
+# Each case's accepted time in seconds and its memory in GB, of a run to its end: M9's review's run (2026-12-02, ADR-0043), but `s2`'s and `s3`'s, set as shells
 # went to pentola, the first run to its end in place of a stop (2026-12-26, ADR-0060), and
 # `w1`'s, at 256 since its search was narrowed (2026-12-04); the `d` cases M8's review's run
 # (2026-12-08); the `m` cases M5's review's (2026-12-20), `m1` at 100 since a thickness field's
@@ -133,9 +132,7 @@ def past(label: str, result: str, seconds: float, gigabytes: float) -> list:
         return [f"{label}: no accepted figure in FIGURES"]
     time_was, memory_was = FIGURES[label]
     problems = []
-    if time_was is None:
-        pass
-    elif result.startswith(STOPPED):
+    if result.startswith(STOPPED):
         problems.append(f"{label}: stopped, its accepted time {time_was} s")
     elif seconds > 2 * time_was and seconds > time_was + SLACK_SECONDS:
         problems.append(f"{label}: {seconds} s, past twice its accepted {time_was} s")

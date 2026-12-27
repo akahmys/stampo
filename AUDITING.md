@@ -65,7 +65,7 @@ grep -E '^ *echo "\[' scripts/audit/verify_compliance.sh
 | `scripts/audit/redone.py`, at the gate's end when it failed, and by `break_once.py` when a break is not as expected: the failure kept in `out/redone`, a copy's under `out/` in the repository's own; `commit_msg_check.py` refuses a unit's end saying `Redone: none` past one since the last unit's end | PLANNING.md §1, ADR-0040 |
 | `scripts/audit/workspace.py --tags`, at the version stage alone: each release before the one being set has its tag on a commit stating it; not at the push stage, since a copy made by `git archive` has no tags | V4 |
 | `scripts/audit/fuzz.py`, at the version stage alone: every fuzz target 900 s, none exiting other than 0 or writing an artifact, each corpus with an input accepted | T6 |
-| `scripts/audit/boundary.py`, at the version stage alone: each case of `xtask boundary` run through `timed.py`, stopped past 60 s or 4 GB, its time and memory printed, a case failing when it does not run, when it passes its accepted figure (`FIGURES`) twice over by more than 1 s or 0.1 GB, when it is stopped where its figure is a time, or when it has no figure (ADR-0043) | T10 |
+| `scripts/audit/boundary.py`, at the version stage alone: each case of `xtask boundary` run through `timed.py`, stopped past 60 s or 4 GB, its time and memory printed, a case failing when it does not run, when it passes its accepted figure (`FIGURES`) twice over by more than 1 s or 0.1 GB, when it is stopped, or when it has no figure (ADR-0043) | T10 |
 
 **A check is itself checked.** A check that runs a tool is a function in
 `scripts/audit/checks.sh`, returning 0 when it finds nothing, 1 when it finds something and

@@ -35,7 +35,9 @@ A spike (PLANNING.md §3) is planned with [plan.md](plan.md) and run by this lis
    it replaces holds (`grep -rn 'const MAX_\|const DEFAULT' crates/*/src`), along the whole
    path the product takes it, built, checked and written, its time and memory stated; at
    each reason the mechanism's ADR records for its shape, each made a fixture; and with the
-   nodes it meets above and around it, an operand of each kind and a shape within it. Where
+   nodes it meets above and around it, an operand of each kind and a shape within it; and on
+   each row of the input boundary's probe that reaches it (`scripts/audit/boundary.py`), both
+   run to their end. Where
    the replacement is a library's, the plan lists every way its public API gives the
    result, a function or an argument choosing another method, and each is measured or left
    out with why.
