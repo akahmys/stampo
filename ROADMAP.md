@@ -9,15 +9,15 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: The grids of offsets, openings, closings, shells and redistancing, and the search
-  for a mesh's nearest point, are `pentola`'s (ADR-0060 item 3, 2026-12-27), the probe's
-  accepted memory of `s2 16` raised; with it all ADR-0060 hands over is done.
+- **Done**: the retrospective after ADR-0060's handing over (2026-12-27, PLANNING.md §7),
+  with its refactoring: the search over a solid's surface made in one place
+  (`Nearest::of_surface`), the corners of a grid's regions found in one
+  (`thickness.rs`'s `corners`).
 - **Next**, in the owner's order (2026-11-30), each unit's plan approved first
   (PLANNING.md §7):
-  1. A retrospective and refactoring, five units after the last (PLANNING.md §7).
-  2. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
+  1. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
-     R2 and R8a done); then the code read crate by crate, by a subagent given the code
+     R2 and R8 done); then the code read crate by crate, by a subagent given the code
      alone as well as by the session, each finding a test failing before its fix; then the
      documents against measurement and the rules enforced by nothing, about twenty units.
      `docs/review/` is removed when it closes.
@@ -29,8 +29,9 @@ History is in git.
   and one that breaks a user in CHANGELOG.md, not as PLANNING.md §7 item 2's refactoring,
   weighing first that no handling is ad hoc and second what could run in parallel
   (2026-11-25). The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-12-26, its tags, remote `HEAD` and crates.io): Cargo.lock holds
-  3.1.1 (tag v3.1.1, `f13df88`, its remote `HEAD` and the latest, none yanked), `brodo` and
+- **brodo** (checked 2026-12-27, its tags, remote `HEAD` and crates.io): Cargo.lock holds
+  3.1.1 (tag v3.1.1, `f13df88`, the latest, neither it nor 3.1.0 yanked; its remote `HEAD`,
+  `3a6a758`, changes no code past it), `brodo` and
   `pentola` at `"3.1.1"`, raised from 1.4.0 at the owner's word (2026-12-25) and from 3.1.0
   (2026-12-26), each crate's src its tag's; `stampo`
   has 44 normal dependencies, 40 before. `cache::to_bytes` and `write` take a
@@ -117,11 +118,7 @@ History is in git.
     the two is read past the limit, seen when two runs of `tests/read.rs` wrote one file at
     once (2026-12-23).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - Offsets and shells, taken by ADR-0060 at a fifth more memory, found past the input
-    boundary's 4 GB, whose largest case Q39 had not run (2026-12-26).
-  - The rule for measuring them on 3.1.1 held nested shells to a figure of a run stopped at
-    60 s, seen only once measured, and the whole was run again to their end (2026-12-26).
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
@@ -405,10 +402,8 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 
 | # | Question | Current proposal | Answered by |
 | :--- | :--- | :--- | :--- |
-| Q44 | Against arris's B-rep, do M1's parts' slope and visibility hold ADR-0056's and ADR-0057's figures at h 1, within a test's CPU? | the casing, by the rule as amended by the owner (2026-12-19): levy1° on the lattice within 2.4e-2, off it within 7.026e-3; none hidden read seen; the impeller reported, not judged | `spikes/q44-m1-slope-visibility` (run 2026-12-19), ADR-0056 and ADR-0057 rewritten |
 | Q45 | Which normal does a Hermite crossing take where a ridge between two faces lies on a lattice plane, M1's casing's at z = 4 reading their bisector, and how is a ridge's strip told to the user? | not set; the product unchanged by Q44 (the owner, 2026-12-19) | a spike |
 | Q46 | How is a wall thickness field's time bounded on thick solids, a cube of 150 at h 1 taking 24.59 s and one of 200 past 60 s, each inside voxel set against every medial ball binned in its leaf, which the region budget does not count? | not set: M5's review (ADR-0043, 2026-12-20) | a spike |
-| Q39 | Does stampo's `grid/` hand its level-set operations to brodo 2.0's `pentola`, which took them from it and changed them: Booleans splitting an upper node's tiles, Hermite data optional, a BVH's nearest search, a lattice's origin, a blend past the band refused rather than widened? What stays: the dual numbers (`Dual`, `Sens`), the sources grid, the joins the grid shares with the pointwise field (`grid/csg.rs`'s `round`, `bevel`, `blended`, bit for bit)? Which bits change? | the sources grid dropped (`evaluate_with_sources`, `Sourced`, ADR-0026), the faces named by the pointwise field alone (the owner, 2026-12-11); the duals kept in stampo. Measured against 3.0.0: Booleans, blends, chamfers and voids keep every bit; offsets and shells keep stampo's errors only from a mesh not repaired, which 3.0.0 does not offer, in about half the time and a fifth more memory; Dual Contouring needs the crossings' groups; mass without Hermite data is stampo's own sum, the same but for the inertia's rounding, and by the mesh loses walls under two voxels. Against 3.1.0: Dual Contouring and the area as stampo's; offsets and shells as accurate and faster, but past the input boundary's memory; against 3.1.1, within it and faster still, nested shells' memory more | `spikes/q39-pentola` (run 2026-12-23), `spikes/q39b-pentola31` and `spikes/q39c-pentola311` (run 2026-12-26), ADR-0060 |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampo refine, and how are the band, the budget and Hermite data held across levels? | stampo chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 
