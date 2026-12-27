@@ -11,29 +11,29 @@
 //! (ADR-0054).
 
 use brodo::grid::Grid;
-use stampo_param::{Graph, NodeId, Role};
+use stampo_param::{Graph, Role};
 
 use crate::error::EvalError;
 use crate::grid::layers::{Fate, fate, of_regions, to_f32};
-use crate::instance::{Place, Placements, uses};
+use crate::instance::Placements;
 use crate::settings::Settings;
+use crate::walked::Parts;
 
-/// `settings` with the band `root`'s blends and chamfers need: its own, or ⌈r·s/h⌉ for the
-/// widest `root` reaches, a radius or a chamfer's reach r placed at scale s, if wider.
+/// `settings` with the band the blends and chamfers among the instances walked, `parts` with
+/// their `placements`, need: its own, or ⌈r·s/h⌉ for the widest of them, a radius or a
+/// chamfer's reach r placed at scale s, if wider.
 ///
 /// # Errors
 ///
-/// [`EvalError::BandNotFinite`] if the band passes `u32` or its width an `f32`; those of
-/// finding the instances, as [`crate::evaluate`]'s.
+/// [`EvalError::BandNotFinite`] if the band passes `u32` or its width an `f32`; the
+/// graph's.
 pub(crate) fn widened(
     graph: &Graph,
-    root: NodeId,
+    (parts, placements): (&Parts, &Placements),
     settings: &Settings,
 ) -> Result<Settings, EvalError> {
-    let mut placements = Placements::new();
-    let instances = uses(graph, (root, Place::ROOT), settings, &mut placements)?;
     let mut band = settings.band();
-    for &(id, place) in instances.keys() {
+    for &(id, place) in parts.keys() {
         let node = graph.get(id)?;
         if let Role::Joined(joined) = node.role() {
             let scale = placements.placement(id, place)?.scale();
@@ -105,6 +105,7 @@ mod tests {
 
     use super::{narrowed, voxels};
     use crate::grid::csg::Join;
+    use crate::walked::Walked;
     use crate::{Settings, Unit, sdf_grid};
 
     type BoxError = Box<dyn Error + Send + Sync>;
@@ -148,8 +149,8 @@ mod tests {
         let root = graph.add(Node::Union(Union::new(vec![common, moved])))?;
         let narrow = Settings::new(0.5, 3)?;
         let wide = Settings::new(0.5, 9)?;
-        let direct = sdf_grid(&graph, root, &narrow, None)?;
-        let made = narrowed(&sdf_grid(&graph, root, &wide, None)?, &narrow)?;
+        let direct = sdf_grid(&Walked::new(&graph, root, &narrow, None)?, None)?;
+        let made = narrowed(&sdf_grid(&Walked::new(&graph, root, &wide, None)?, None)?, &narrow)?;
         let band = direct.field().background();
         assert_eq!(made.field().background().to_bits(), band.to_bits(), "the background");
         let (mut inside, mut outside, mut within) = (0, 0, 0);

@@ -273,7 +273,11 @@ the larger of the solid's and the struts' least (§5.1, ADR-0059). It is SDF-onl
 no Hermite data, face names or sensitivities, nor a solid made from its Hermite data, a
 shell among them, each refused before a grid is made (`EvalError::LatticePoint`).
 
-Evaluation walks with a stack the instances the root reaches, each a node placed at
+Evaluation walks with a stack the instances the root reaches, once: the instances and
+their parts, `Walked`, are what the budget, the band, the grid, the meshes kept, the field
+at a point and the faces' names all read, so that a part's place is the same part to each.
+What a node's parts are and where, `Placements::parts` alone says, to this walk and to a
+B-rep's (§6). An instance is a node placed at
 G · Rz(α): an angle α about z, and a general part G, a similarity, none where no transform
 is reached, so that such an instance is placed as by α alone, bit for bit (ADR-0017). A
 turn's sine and cosine are `stampo::sin_cos`'s: 0 and ±1 exactly where its angle is the
@@ -568,7 +572,7 @@ its ends' half-cylinders its sides + and −, its tubes and its corners its edge
 the SDF's nearest point never at t = 0 or 1. Its solids are the shape instances the root reaches, as evaluation takes them
 (§4.1), a difference or an intersection one: a union's operands and a composite's root at its place, a pattern's copies of its
 operand at theirs, a transform's operand moved, a linear pattern's copies each moved, the
-rows of their general parts taken in the copies' order, each
+rows of their general parts taken in the operands' and the copies' order, each
 distinct instance once, ordered by node, then by angle, then by general part, at most 1024 of them, counted
 before any is built (`BrepError::TooMany`, naming the pattern whose copies pass it), a
 pattern's copies walked one at a time, so that the walk holds what the graph does, not the

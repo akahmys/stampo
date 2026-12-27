@@ -264,7 +264,7 @@ rows with nothing of stampo's to test to scope, and left eighteen to the code's 
 | 434–437 | Names and FILE_NAME inserted, ISO 10303-21 encoding; parts apart unless fused | step.rs unit tests, write.rs | checks | |
 | 440–447 | Millimetres; faces named by the SDF's face, as Hermite data and the named mesh, numbered as the SDF numbers; paths by node and placement; a thickening's four names | write.rs, names.rs, acceptance_m4b.rs, occt.rs | checks | DRAWEXE for the read-back |
 | 449 | The SDF's nearest point never at t = 0 or 1 | names.rs | touches | left to the code's reading, group 4 |
-| 449–453 | Solids are the instances reached, placed; each once; ordered | write.rs | checks | ordering by general part untested |
+| 449–453 | Solids are the instances reached, placed; each once; ordered | write.rs | checks | |
 | 453–459 | At most 1024 instances, 2²⁰ points, 2¹⁶ faces, counted first | write.rs, lib.rs unit test | checks | |
 | 461–469 | Replayed elimination; copies turned bit for bit; scaled; mirrored; names carried | interpolate.rs, write.rs, occt.rs, names.rs | checks | |
 | 470 | A transform within a difference's operands is `Unsupported` | write.rs `a_transform_cut_from_or_kept_in_is_refused` | checks | group 2 |

@@ -1,21 +1,20 @@
 //! The instances a graph's root reaches, each a node placed by an angle about z and a general
-//! part (ADR-0017), and how often each is used: the walk evaluation and the field at a
-//! point share (ARCHITECTURE.md §5).
+//! part (ADR-0017): a node's parts, which every walk takes, and what an evaluation of the
+//! instances walked is counted to cost (ARCHITECTURE.md §5, §7).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use pentola::sdf::Sdf as LevelSet;
 use stampo_param::{
-    CircularPattern, Graph, GraphError, Joined, LinearPattern, Meshed, Node, NodeId, Placed, Role,
-    Tangents, Value,
+    Graph, GraphError, Joined, LinearPattern, Meshed, Node, NodeId, Placed, Role, Tangents, Value,
 };
 
-use crate::bounds::{reached_bounds, shape_box};
+use crate::bounds::shape_bounds;
 use crate::error::EvalError;
 use crate::scalar::{Scalar, Sens};
-use crate::settings::Settings;
 use crate::transform::{Affine, Placement};
+use crate::walked::Walked;
 use crate::{beams, lattice, raster, sheet, tpms, transform};
 
 /// The most general parts a graph's transforms place their operands by, each kept once: a
@@ -47,8 +46,7 @@ impl Place {
 
     /// The place of copy `k` of `count` of a circular pattern's here: turned on about z, by
     /// [`crate::copy_angle`].
-    #[must_use]
-    pub fn turned(self, k: u32, count: u32) -> Self {
+    fn turned(self, k: u32, count: u32) -> Self {
         Self { angle: transform::copy_angle(self.angle(), k, count).to_bits(), row: self.row }
     }
 }
@@ -58,8 +56,8 @@ pub(crate) type Instance = (NodeId, Place);
 
 /// The general parts the instances a walk reaches are placed by, each kept once by its bits,
 /// row 0 the identity: an instance holds its row's number, not the part (ADR-0017). A
-/// B-rep's walk keeps its own, so that its instances are placed as evaluation's, bit for
-/// bit.
+/// B-rep's walk keeps its own, taking each node's parts from it, [`Placements::parts`], so
+/// that its instances are placed as evaluation's, bit for bit.
 #[derive(Clone, Debug)]
 pub struct Placements {
     rows: Vec<Affine>,
@@ -99,11 +97,6 @@ impl Placements {
         Self { by, ..Self::new() }
     }
 
-    /// The tangents by the parameter, none for none.
-    pub(crate) fn tangents(&self) -> Option<Arc<Tangents>> {
-        self.by.clone()
-    }
-
     /// `value` read from `graph`, and its tangent by the parameter, zero for none.
     fn number(&self, graph: &Graph, value: Value) -> Result<Sens, EvalError> {
         let d = self.by.as_deref().map_or(0.0, |t| t.of(value));
@@ -135,7 +128,7 @@ impl Placements {
     ///
     /// [`EvalError::TooManyPlacements`] for a row past [`MAX_PLACEMENTS`], naming `node`;
     /// those of [`Placements::placement`].
-    pub fn moved(&mut self, node: NodeId, place: Place, t: &Affine) -> Result<Place, EvalError> {
+    fn moved(&mut self, node: NodeId, place: Place, t: &Affine) -> Result<Place, EvalError> {
         let g = self.general(node, place.row)?.unwrap_or(Affine::IDENTITY);
         let general = g.then(place.angle(), t);
         let key = key(&general);
@@ -157,7 +150,7 @@ impl Placements {
     /// # Errors
     ///
     /// The graph's, reading the count and the step; those of [`Placements::moved`].
-    pub fn linear(
+    fn linear(
         &mut self,
         graph: &Graph,
         (node, pattern): (NodeId, &LinearPattern),
@@ -173,122 +166,80 @@ impl Placements {
             })
             .collect()
     }
-}
 
-/// The instances a node placed at `place` is the union of: its operands at the same place,
-/// each once however often a union repeats it, a pattern's copies of its operand, or a
-/// transform's operand moved.
-pub(crate) fn parts(
-    graph: &Graph,
-    id: NodeId,
-    node: &Node,
-    place: Place,
-    placements: &mut Placements,
-) -> Result<Vec<Instance>, EvalError> {
-    Ok(match node.role() {
-        Role::Shape(_) | Role::Other(_) => Vec::new(),
-        Role::Placed(Placed::Union(union)) => {
-            let mut seen = BTreeSet::new();
-            let operands = union.operands().iter().map(|id| (*id, place));
-            operands.filter(|part| seen.insert(*part)).collect()
+    /// The parts of the node `id` of `graph` at `place`, each with its place, in their order:
+    /// its operands at the same place, each once however often a union repeats it, a
+    /// pattern's copies of its operand, or a transform's operand moved; none for a shape. A
+    /// circular pattern's copies are made one at a time, as they are taken, so that a walk
+    /// stopping at a limit holds none past it (TESTING.md T10).
+    ///
+    /// # Errors
+    ///
+    /// The graph's; [`EvalError::TooManyPlacements`] for a part moved past
+    /// [`MAX_PLACEMENTS`]; [`EvalError::PlacedLattice`] for a lattice anywhere but at
+    /// [`Place::ROOT`].
+    pub fn parts(
+        &mut self,
+        graph: &Graph,
+        id: NodeId,
+        place: Place,
+    ) -> Result<Box<dyn Iterator<Item = (NodeId, Place)>>, EvalError> {
+        if let Node::CircularPattern(pattern) = graph.get(id)? {
+            let (operand, count) = (pattern.operand(), graph.copies(id, pattern.count())?);
+            return Ok(Box::new((0..count).map(move |k| (operand, place.turned(k, count)))));
         }
-        Role::Joined(Joined::Difference(d)) => vec![(d.from(), place), (d.minus(), place)],
-        Role::Joined(Joined::Intersection(i)) => {
-            i.operands().map(|operand| (operand, place)).to_vec()
-        }
-        Role::Joined(Joined::Blend(b)) => b.operands().map(|operand| (operand, place)).to_vec(),
-        Role::Joined(Joined::Chamfer(c)) => c.operands().map(|operand| (operand, place)).to_vec(),
-        Role::Meshed(Meshed::Shell(s)) => vec![(s.operand(), place)],
-        Role::Meshed(Meshed::Offset(o)) => vec![(o.operand(), place)],
-        Role::Meshed(Meshed::Opening(o)) => vec![(o.operand(), place)],
-        Role::Meshed(Meshed::Closing(c)) => vec![(c.operand(), place)],
-        Role::Meshed(Meshed::Tpms(t)) => vec![(t.body(), place)],
-        Role::Meshed(Meshed::Lattice(l)) => {
-            if place != Place::ROOT {
-                return Err(EvalError::PlacedLattice { node: id });
-            }
-            vec![(l.body(), place)]
-        }
-        Role::Placed(Placed::Composite(composite)) => {
-            vec![(composite.root().ok_or(GraphError::UnknownNode(id))?, place)]
-        }
-        Role::Placed(Placed::CircularPattern(pattern)) => {
-            copies(graph, id, pattern, place)?.collect()
-        }
-        Role::Placed(Placed::LinearPattern(pattern)) => {
-            let copies = placements.linear(graph, (id, pattern), place)?;
-            copies.into_iter().map(|copy| (pattern.operand(), copy)).collect()
-        }
-        Role::Placed(Placed::Transform(t)) => {
-            let moved = Affine::of_by(graph, t, placements.by.as_deref())?;
-            vec![(t.operand(), placements.moved(id, place, &moved)?)]
-        }
-    })
-}
-
-/// The copies of the pattern `id` at `place`, one at a time: each turned on about z.
-fn copies(
-    graph: &Graph,
-    id: NodeId,
-    pattern: &CircularPattern,
-    place: Place,
-) -> Result<impl Iterator<Item = Instance>, EvalError> {
-    let (operand, count) = (pattern.operand(), graph.copies(id, pattern.count())?);
-    Ok((0..count).map(move |k| (operand, place.turned(k, count))))
-}
-
-/// How many times each instance `root` reaches is used: once by `root`'s caller, and once
-/// per place it appears among the parts of an instance reached. Walked with a stack, each
-/// transform's general part kept in `placements`.
-///
-/// Patterns nest, so instances multiply; each costs at least one region, so the walk stops
-/// as soon as there are more than the settings' budget, before it is finished, and takes a
-/// pattern's copies one at a time, so that one of many copies is refused holding little
-/// (TESTING.md T10); the general parts stop past [`MAX_PLACEMENTS`].
-pub(crate) fn uses(
-    graph: &Graph,
-    root: Instance,
-    settings: &Settings,
-    placements: &mut Placements,
-) -> Result<BTreeMap<Instance, usize>, EvalError> {
-    let mut uses = BTreeMap::from([(root, 1)]);
-    let mut seen = BTreeSet::from([root]);
-    let mut stack = vec![root];
-    while let Some((id, place)) = stack.pop() {
-        let node = graph.get(id)?;
-        let below: Box<dyn Iterator<Item = Instance>> = if let Node::CircularPattern(pattern) = node
-        {
-            Box::new(copies(graph, id, pattern, place)?)
-        } else {
-            Box::new(parts(graph, id, node, place, placements)?.into_iter())
-        };
-        for part in below {
-            *uses.entry(part).or_insert(0) += 1;
-            if seen.insert(part) {
-                stack.push(part);
-            }
-            let instances = u64::try_from(seen.len()).unwrap_or(u64::MAX);
-            if instances > settings.max_regions() {
-                let most = settings.max_regions();
-                return Err(EvalError::OverBudget { node: id, regions: instances, most });
-            }
-        }
+        Ok(Box::new(self.listed(graph, id, place)?.into_iter()))
     }
-    Ok(uses)
-}
 
-/// The instances `root` reaches and their uses, as [`uses`] finds them, checked against the
-/// settings' budget by [`within_budget`], with the general parts their transforms placed
-/// them by.
-pub(crate) fn walked(
-    graph: &Graph,
-    root: Instance,
-    settings: &Settings,
-) -> Result<(BTreeMap<Instance, usize>, Placements), EvalError> {
-    let mut placements = Placements::new();
-    let uses = uses(graph, root, settings, &mut placements)?;
-    within_budget(graph, root, &uses, settings, &mut placements)?;
-    Ok((uses, placements))
+    /// The parts of a node that is no circular pattern, as [`Placements::parts`] gives them.
+    fn listed(
+        &mut self,
+        graph: &Graph,
+        id: NodeId,
+        place: Place,
+    ) -> Result<Vec<Instance>, EvalError> {
+        Ok(match graph.get(id)?.role() {
+            // A circular pattern's copies are not listed.
+            Role::Shape(_) | Role::Other(_) | Role::Placed(Placed::CircularPattern(_)) => {
+                Vec::new()
+            }
+            Role::Placed(Placed::Union(union)) => {
+                let mut seen = BTreeSet::new();
+                let operands = union.operands().iter().map(|id| (*id, place));
+                operands.filter(|part| seen.insert(*part)).collect()
+            }
+            Role::Joined(Joined::Difference(d)) => vec![(d.from(), place), (d.minus(), place)],
+            Role::Joined(Joined::Intersection(i)) => {
+                i.operands().map(|operand| (operand, place)).to_vec()
+            }
+            Role::Joined(Joined::Blend(b)) => b.operands().map(|operand| (operand, place)).to_vec(),
+            Role::Joined(Joined::Chamfer(c)) => {
+                c.operands().map(|operand| (operand, place)).to_vec()
+            }
+            Role::Meshed(Meshed::Shell(s)) => vec![(s.operand(), place)],
+            Role::Meshed(Meshed::Offset(o)) => vec![(o.operand(), place)],
+            Role::Meshed(Meshed::Opening(o)) => vec![(o.operand(), place)],
+            Role::Meshed(Meshed::Closing(c)) => vec![(c.operand(), place)],
+            Role::Meshed(Meshed::Tpms(t)) => vec![(t.body(), place)],
+            Role::Meshed(Meshed::Lattice(l)) => {
+                if place != Place::ROOT {
+                    return Err(EvalError::PlacedLattice { node: id });
+                }
+                vec![(l.body(), place)]
+            }
+            Role::Placed(Placed::Composite(composite)) => {
+                vec![(composite.root().ok_or(GraphError::UnknownNode(id))?, place)]
+            }
+            Role::Placed(Placed::LinearPattern(pattern)) => {
+                let copies = self.linear(graph, (id, pattern), place)?;
+                copies.into_iter().map(|copy| (pattern.operand(), copy)).collect()
+            }
+            Role::Placed(Placed::Transform(t)) => {
+                let moved = Affine::of_by(graph, t, self.by.as_deref())?;
+                vec![(t.operand(), self.moved(id, place, &moved)?)]
+            }
+        })
+    }
 }
 
 /// The grid of `instance` for one of its uses: moved out at its last use, copied before.
@@ -304,10 +255,9 @@ pub(crate) fn take(
     Ok(grid.ok_or(missing)?)
 }
 
-/// What the budget's walk finds of an instance for its joins: its parts, the paths from the
-/// root to it, and its own shape's regions and box, if it has one.
-struct Reached {
-    parts: Vec<Instance>,
+/// What the budget finds of an instance for its joins: the paths from the root to it, and
+/// its own shape's regions and box, if it has one.
+struct Counted {
     path_count: u64,
     regions: u64,
     bounds: Option<raster::Bounds>,
@@ -319,60 +269,79 @@ struct Reached {
 /// copied and combined along each (TESTING.md T10); then one whose joins would go over
 /// more, by [`joins_within_budget`]. An instance's users have higher ids, so walking the
 /// instances down from the highest finds each one's paths before its own.
-pub(crate) fn within_budget(
-    graph: &Graph,
-    root: Instance,
-    uses: &BTreeMap<Instance, usize>,
-    settings: &Settings,
-    placements: &mut Placements,
-) -> Result<(), EvalError> {
-    let (mut regions, mut paths) = (0_u64, BTreeMap::from([(root, 1_u64)]));
-    let mut reached = BTreeMap::new();
-    for &(id, place) in uses.keys().rev() {
+pub(crate) fn within_budget(walked: &Walked<'_>) -> Result<(), EvalError> {
+    let settings = &walked.wide;
+    let boxes = boxes(walked)?;
+    let (mut regions, mut paths) = (0_u64, BTreeMap::from([(walked.root(), 1_u64)]));
+    let mut counted = BTreeMap::new();
+    for (&(id, place), parts) in walked.parts().iter().rev() {
         let through = paths.get(&(id, place)).copied().unwrap_or(0);
-        let node = graph.get(id)?;
-        let mine = parts(graph, id, node, place, placements)?;
-        for part in &mine {
+        for part in parts {
             let count = paths.entry(*part).or_insert(0);
             *count = count.saturating_add(through);
         }
-        let own = own_regions(graph, (id, place), settings, placements)?;
+        let own = own_regions(walked, (id, place), &boxes)?;
         let (shape, bounds) = own.map_or((0, None), |(shape, bounds)| (shape, Some(bounds)));
-        let found = Reached { parts: mine, path_count: through, regions: shape, bounds };
-        reached.insert((id, place), found);
+        let found = Counted { path_count: through, regions: shape, bounds };
+        counted.insert((id, place), found);
         regions = regions.saturating_add(shape.saturating_mul(through));
         if regions > settings.max_regions() {
             return Err(EvalError::OverBudget { node: id, regions, most: settings.max_regions() });
         }
     }
-    joins_within_budget(uses, &reached, settings)
+    joins_within_budget(walked, &counted)
 }
 
-/// The regions a node made from its operand's grid considers, and the box they lie in: none
-/// where the operand reaches no shape.
+/// The box each instance's solid lies in, none where it reaches no shape: a shape's placed
+/// and grown by the band, else the box holding its parts', an offset's and a closing's grown
+/// by how far they grow the solid. An instance's parts have lower ids, so each box is made
+/// once, from its parts' boxes, however many paths reach it.
+type Boxes = BTreeMap<Instance, Option<raster::Bounds>>;
+
+/// The [`Boxes`] of the instances `walked`.
+fn boxes(walked: &Walked<'_>) -> Result<Boxes, EvalError> {
+    let mut boxes = Boxes::new();
+    for (&(id, place), parts) in walked.parts() {
+        let node = walked.graph.get(id)?;
+        let placement = walked.placement((id, place))?;
+        let own = shape_bounds(node, walked.graph)?;
+        let own = own.map(|b| placement.bounds(&b, walked.wide.band_width()));
+        let below = parts.iter().filter_map(|part| boxes.get(part).copied().flatten());
+        let held = own.into_iter().chain(below).reduce(raster::Bounds::hull);
+        let grown = match node.role() {
+            Role::Meshed(Meshed::Offset(o)) => {
+                (placement.scale() * walked.graph.number(o.distance())?).max(0.0)
+            }
+            Role::Meshed(Meshed::Closing(c)) => {
+                placement.scale() * walked.graph.number(c.radius())?
+            }
+            Role::Meshed(
+                Meshed::Tpms(_) | Meshed::Lattice(_) | Meshed::Shell(_) | Meshed::Opening(_),
+            )
+            | Role::Shape(_)
+            | Role::Placed(_)
+            | Role::Joined(_)
+            | Role::Other(_) => 0.0,
+        };
+        boxes.insert((id, place), held.map(|b| b.grown(grown)));
+    }
+    Ok(boxes)
+}
+
+/// The regions a node made from its operand's grid considers, and the box they lie in, its
+/// own of [`boxes`] being `solid`.
 fn meshed_regions(
-    graph: &Graph,
+    walked: &Walked<'_>,
     (id, place): Instance,
     meshed: Meshed<'_>,
-    settings: &Settings,
-    placements: &mut Placements,
-) -> Result<Option<(u64, raster::Bounds)>, EvalError> {
-    let operand = match meshed {
-        Meshed::Tpms(t) => t.body(),
-        Meshed::Lattice(l) => l.body(),
-        Meshed::Shell(s) => s.operand(),
-        Meshed::Offset(o) => o.operand(),
-        Meshed::Opening(o) => o.operand(),
-        Meshed::Closing(c) => c.operand(),
-    };
-    let Some(solid) = reached_bounds(graph, (operand, place), settings, placements)? else {
-        return Ok(None);
-    };
+    solid: raster::Bounds,
+) -> Result<(u64, raster::Bounds), EvalError> {
+    let (graph, settings) = (walked.graph, &walked.wide);
     let count = |bounds: &raster::Bounds| raster::region_count(id, bounds, settings);
-    Ok(Some(match meshed {
-        // The inner surface's leaves, split from the solid's tiles, at most the regions of
-        // the box of the solid's shapes.
-        Meshed::Shell(_) => (count(&solid)?, solid),
+    Ok(match meshed {
+        // A shell's inner surface's leaves, split from the solid's tiles, at most the regions
+        // of the box of the solid's shapes; an offset's in the solid's box grown.
+        Meshed::Shell(_) | Meshed::Offset(_) => (count(&solid)?, solid),
         // Its leaves at its body's regions, and its lists, a region for each
         // `STRUTS_A_REGION` struts they may hold (ADR-0059).
         Meshed::Lattice(l) => {
@@ -380,48 +349,34 @@ fn meshed_regions(
             let listed = regions.saturating_mul(beams(graph, id, l)?.most_listed(settings));
             (regions.saturating_add(listed.div_ceil(lattice::STRUTS_A_REGION)), solid)
         }
-        Meshed::Offset(o) => {
-            let d =
-                (placements.placement(id, place)?.scale() * graph.number(o.distance())?).max(0.0);
-            let grown = solid.grown(d);
-            (count(&grown)?, grown)
-        }
-        Meshed::Opening(_) => (count(&solid)?.saturating_mul(2), solid),
-        Meshed::Closing(c) => {
-            let r = placements.placement(id, place)?.scale() * graph.number(c.radius())?;
-            let grown = solid.grown(r);
-            (count(&grown)?.saturating_mul(2), grown)
-        }
+        Meshed::Opening(_) | Meshed::Closing(_) => (count(&solid)?.saturating_mul(2), solid),
         Meshed::Tpms(t) => {
             // g's leaves in the box of the body's shapes grown, and the sheet's leaves at the
             // body's regions, at most as many as the box holds.
-            let sheet = sheet(graph, t)?.placed(placements.placement(id, place)?);
+            let sheet = sheet(graph, t)?.placed(walked.placement((id, place))?);
             let mesh = tpms::mesh_bounds(&solid, &sheet, settings);
             (count(&mesh)?.saturating_add(count(&solid)?), mesh)
         }
-    }))
+    })
 }
 
 /// The leaf-sized regions an instance's own shape considers, and its placed box: none for
 /// an instance with no shape of its own, or whose box holds nothing.
 fn own_regions(
-    graph: &Graph,
-    (id, place): Instance,
-    settings: &Settings,
-    placements: &mut Placements,
+    walked: &Walked<'_>,
+    instance: Instance,
+    boxes: &Boxes,
 ) -> Result<Option<(u64, raster::Bounds)>, EvalError> {
-    let node = graph.get(id)?;
-    Ok(Some(match node.role() {
-        Role::Meshed(meshed) => {
-            return meshed_regions(graph, (id, place), meshed, settings, placements);
+    let Some(solid) = boxes.get(&instance).copied().flatten() else {
+        return Ok(None);
+    };
+    match walked.graph.get(instance.0)?.role() {
+        Role::Meshed(meshed) => meshed_regions(walked, instance, meshed, solid).map(Some),
+        Role::Shape(_) => {
+            Ok(Some((raster::region_count(instance.0, &solid, &walked.wide)?, solid)))
         }
-        Role::Shape(shape) => {
-            let bounds = shape_box(shape, graph)?;
-            let placed = placements.placement(id, place)?.bounds(&bounds, settings.band_width());
-            (raster::region_count(id, &placed, settings)?, placed)
-        }
-        Role::Placed(_) | Role::Joined(_) | Role::Other(_) => return Ok(None),
-    }))
+        Role::Placed(_) | Role::Joined(_) | Role::Other(_) => Ok(None),
+    }
 }
 
 /// ⌈log₂ k⌉, the rounds of joins in pairs, then pairs of pairs, that join `k` ≥ 2 parts;
@@ -441,16 +396,16 @@ fn rounds(k: usize) -> Option<u64> {
 /// and one joining shapes side by side grows with them, as its grid does. Walked up from the
 /// lowest id, each instance after its parts.
 fn joins_within_budget(
-    uses: &BTreeMap<Instance, usize>,
-    reached: &BTreeMap<Instance, Reached>,
-    settings: &Settings,
+    walked: &Walked<'_>,
+    counted: &BTreeMap<Instance, Counted>,
 ) -> Result<(), EvalError> {
+    let settings = &walked.wide;
     let (mut joins, mut below) = (0_u64, BTreeMap::new());
-    for instance in uses.keys() {
-        // Every instance used was reached, and its parts, of lower ids, before it.
-        let found = reached.get(instance).ok_or(GraphError::UnknownNode(instance.0))?;
+    for (instance, parts) in walked.parts() {
+        // Every instance walked was counted, and its parts, of lower ids, before it.
+        let found = counted.get(instance).ok_or(GraphError::UnknownNode(instance.0))?;
         let (mut summed, mut bounds) = (0_u64, found.bounds);
-        for part in &found.parts {
+        for part in parts {
             let &(size, part_bounds) = below.get(part).ok_or(GraphError::UnknownNode(part.0))?;
             summed = summed.saturating_add(size);
             bounds = match (bounds, part_bounds) {
@@ -462,7 +417,7 @@ fn joins_within_budget(
             Some(b) => raster::region_count(instance.0, b, settings)?,
             None => 0,
         };
-        if let Some(rounds) = rounds(found.parts.len()) {
+        if let Some(rounds) = rounds(parts.len()) {
             let work = summed.min(boxed).saturating_mul(rounds).saturating_mul(found.path_count);
             joins = joins.saturating_add(work);
             if joins > settings.max_regions() {

@@ -112,7 +112,9 @@ fn each_copy_is_moved_k_steps_at_once() -> Result<(), BoxError> {
     let c = graph.add(Node::Cylinder(Cylinder::new(2.0, 0.0, 4.0)))?;
     let mut placements = Placements::new();
     let row = LinearPattern::new(c, [10.3, 0.0, 0.0], 8.0);
-    let places = placements.linear(&graph, (c, &row), Place::ROOT)?;
+    let row = graph.add(Node::LinearPattern(row))?;
+    let parts = placements.parts(&graph, row, Place::ROOT)?;
+    let places: Vec<Place> = parts.map(|(_, place)| place).collect();
     assert_eq!(places.len(), 8, "the copies");
     let (mut sum, mut apart) = (0.0_f64, 0);
     for (k, place) in (0..8_u32).zip(places) {

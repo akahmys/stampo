@@ -233,6 +233,12 @@ cubes side by side is evaluated up to 3330 links, 4.94 s and 0.59 GB, and refuse
 two caps by the box, exactly, and refuse a chain of 4000; each fails with its part undone,
 and with the count removed the chain took 7.2 s.
 
+The box a shell's or an offset's regions are counted in was found by following every path
+below it, so that refusing a union of a solid and two offsets of it, nested, took about three
+times as long a level: 0.0166 s at 10 levels, 0.6152 s at 13, 0.0001 s now (`timed.py`,
+2026-12-27, loads 2.10 and 3.68 at the start). Each
+instance's box is now made once, from its parts' (ADR-0017's one walk).
+
 The review found too, and left to units of their own: a shell costs about 1 s a level at
 h = 1 on a box of 100, nested shells growing with their levels within the budget, the
 nearest triangle's search testing 1044 to 7408 triangles a search; a shell's Hermite data

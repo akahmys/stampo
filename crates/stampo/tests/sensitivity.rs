@@ -1510,6 +1510,42 @@ fn check_searched_fixture(f: &SearchedFixture) -> Result<(), BoxError> {
     Ok(())
 }
 
+/// A cylinder put at one place twice, by p and by a number, is two parts, their tangents
+/// apart, which moves the places of the parts walked after them (ADR-0055). An offset's and a
+/// sheet's meshes are still found: at a point nearer each of two of them the field is the one
+/// with the cylinder put there once, to the bit. The meshes kept by another walk than the
+/// field's, the offsets were refused by `UnknownNode` and the sheets were their bodies.
+#[test]
+fn a_mesh_is_found_beside_parts_alike_but_for_their_tangents() -> Result<(), BoxError> {
+    let settings = Settings::new(0.25, 3)?;
+    for sheet in [false, true] {
+        let mut g = Graph::new(Unit::Millimetre);
+        let body = cylinder(&mut g)?;
+        let made = if sheet {
+            g.add(Node::Tpms(Tpms::new(TpmsKind::Gyroid, body, 2.0, 0.5)))?
+        } else {
+            g.add(Node::Offset(Offset::new(body, 0.3)))?
+        };
+        let right = g.add(Node::Transform(Transform::new(made).moved([6.0, 0.0, 0.0])))?;
+        let left = g.add(Node::Transform(Transform::new(made).moved([-6.5, 0.0, 0.0])))?;
+        let rod = g.add(Node::Cylinder(Cylinder::new(0.5, 0.0, 1.0)))?;
+        let p = param(&mut g, 1.0)?;
+        let y = [Value::from(0.0), Value::from(p), Value::from(0.0)];
+        let by_p = g.add(Node::Transform(Transform::new(rod).moved(y)))?;
+        let still = g.add(Node::Transform(Transform::new(rod).moved([0.0, 1.0, 0.0])))?;
+        let points = [[5.6, 0.7, 2.1], [6.9, -0.4, 1.2], [-6.1, 0.3, 2.6], [-7.2, 0.9, 1.7]];
+        let once = g.add(Node::Union(Union::new(vec![right, left, by_p])))?;
+        let twice = g.add(Node::Union(Union::new(vec![right, left, by_p, still])))?;
+        let once = sensitivity(&g, once, &settings, p, &points)?;
+        let twice = sensitivity(&g, twice, &settings, p, &points)?;
+        for (a, b) in once.iter().zip(&twice) {
+            assert_eq!(a.value.to_bits(), b.value.to_bits(), "sheet {sheet}: {a:?}, {b:?}");
+            assert_eq!(b.derivative.to_bits(), 0.0_f64.to_bits(), "sheet {sheet}: {b:?}");
+        }
+    }
+    Ok(())
+}
+
 #[test]
 fn a_searched_sensitivity_lies_within_its_bound_of_the_extrapolated_differences()
 -> Result<(), BoxError> {

@@ -92,7 +92,9 @@ was refused by name. At 10^6 points of the moved sweep in the dev profile, the f
   its mesh, the budgets checked first as evaluation checks them: one point of 10 000
   cylinders took 3.85 s and 2.23 GB with the whole grid, 0.24 s and 0.03 GB without, and
   a crossing profile, a shape past brodo's coordinates and one past the budget were
-  refused alike either way (M8's review's third finding, 2026-12-10).
+  refused alike either way (M8's review's third finding, 2026-12-10). The meshes kept and the
+  field are read from one walk, its places holding the tangents, since a part's mesh is found
+  by its place (ADR-0017, 2026-12-27).
 - **M8's test sets the dual against Richardson's extrapolation** of central differences
   from three steps, δ, δ/2 and δ/4, one-sided at a tie, a field found numerically valued
   for it with its path's foot refined to convergence; its bound is measured by the

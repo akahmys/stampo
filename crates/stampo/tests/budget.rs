@@ -145,6 +145,66 @@ fn a_shell_and_the_offsets_count_their_regions_before_they_are_made() -> Result<
     Ok(())
 }
 
+/// A union of a solid and two offsets of it, nested, is refused at once: each instance's box
+/// is made once, from its parts' (ADR-0024). Followed down every path, each level took about
+/// three times as long as the one below (2026-12-27).
+#[test]
+fn branching_offsets_are_refused_at_once() -> Result<(), BoxError> {
+    let (mut graph, mut solid) = cylinder(10.0)?;
+    for level in 0..14 {
+        let d = 0.25 * 0.33_f64.powi(level);
+        let far = graph.add(Node::Offset(Offset::new(solid, d)))?;
+        let near = graph.add(Node::Offset(Offset::new(solid, 0.7 * d)))?;
+        solid = graph.add(Node::Union(Union::new(vec![solid, far, near])))?;
+    }
+    let start = Instant::now();
+    let refused = evaluate(&graph, solid, &settings(1000)?);
+    assert!(start.elapsed() < REFUSAL_TIME, "took {:?}", start.elapsed());
+    assert!(matches!(refused, Err(EvalError::OverBudget { .. })), "{:?}", refused.err());
+    Ok(())
+}
+
+/// A closing grows its solid's box as an offset does, so that what is made of it is counted
+/// there: a shell of either by 2 of the cylinder of 216 regions takes 512, as the offset
+/// does, the closing taking them twice.
+#[test]
+fn a_solid_grown_below_is_counted_grown() -> Result<(), BoxError> {
+    let (mut graph, body) = cylinder(10.0)?;
+    let far = graph.add(Node::Offset(Offset::new(body, 2.0)))?;
+    let closed = graph.add(Node::Closing(Closing::new(body, 2.0)))?;
+    for (grown, regions) in [(far, 216 + 512 + 512), (closed, 216 + 2 * 512 + 512)] {
+        let root = graph.add(Node::Shell(Shell::new(grown, 1.0)))?;
+        assert_eq!(counted(&graph, root, regions)?, regions);
+    }
+    Ok(())
+}
+
+/// An offset by 4 and a closing by 4 of the cylinder of half the size, placed twice as
+/// large, are counted as those by 8 of the cylinder: a distance grows with its placement.
+/// Worked out by hand: 19.5 across, voxels −39 to 38, and −15.5 to 23.5 along z, voxels −31
+/// to 46, ten regions each way, 1000.
+#[test]
+fn a_growth_is_counted_at_its_scale() -> Result<(), BoxError> {
+    let (mut graph, _) = cylinder(10.0)?;
+    let half = graph.add(Node::Cylinder(Cylinder::new(5.0, -3.0, 7.0)))?;
+    let far = graph.add(Node::Offset(Offset::new(half, 4.0)))?;
+    let closed = graph.add(Node::Closing(Closing::new(half, 4.0)))?;
+    for (grown, regions) in [(far, 216 + 1000), (closed, 216 + 2 * 1000)] {
+        let root = graph.add(Node::Transform(Transform::new(grown).scaled(2.0)))?;
+        assert_eq!(counted(&graph, root, regions)?, regions);
+    }
+    Ok(())
+}
+
+/// The regions `root` is refused for at one fewer than `regions`: all it is counted to take,
+/// where they are no more; 0 where it is not refused.
+fn counted(graph: &Graph, root: NodeId, regions: u64) -> Result<u64, BoxError> {
+    match evaluate(graph, root, &settings(regions - 1)?) {
+        Err(EvalError::OverBudget { regions, .. }) => Ok(regions),
+        _ => Ok(0),
+    }
+}
+
 #[test]
 fn a_shape_used_twice_is_counted_once() -> Result<(), BoxError> {
     let (mut graph, a) = cylinder(10.0)?;

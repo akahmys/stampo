@@ -19,7 +19,7 @@ use brodo::hermite::{Crossing as BrodoCrossing, Crossings, Hermite, NORMAL_TOLER
 use brodo::parallel::{par_reduce, par_update};
 use brodo::topology::{LeafNumber, Topology};
 use brodo::tree::Coord;
-use stampo_param::{Graph, NodeId};
+use stampo_param::NodeId;
 
 use crate::Sheets;
 use crate::error::EvalError;
@@ -31,6 +31,7 @@ use crate::reach::Walk;
 use crate::scalar::{Dual, Scalar};
 use crate::settings::Settings;
 use crate::vector::{length, sub};
+use crate::walked::Walked;
 
 /// Hermite data asked for: the root's field at any point, and the bisection's steps.
 pub(crate) struct Asked<'g> {
@@ -44,22 +45,16 @@ pub(crate) fn for_field<'g>(field: Pointwise<'g>, root: NodeId, steps: u32) -> A
     Asked { field, steps, root }
 }
 
-/// The Hermite data the settings ask for, ready to make once the SDF is: none if they ask
-/// for none.
+/// The field of the root `walked` from, kept for its Hermite data and for naming a mesh's
+/// faces (ADR-0038), its bisection's steps the settings' or the default.
 ///
 /// # Errors
 ///
 /// Those of [`Pointwise::new`].
-pub(crate) fn asked<'g>(
-    graph: &'g Graph,
-    root: NodeId,
-    settings: &Settings,
-    sheets: Sheets,
-) -> Result<Option<Asked<'g>>, EvalError> {
-    let Some(steps) = settings.hermite_steps() else {
-        return Ok(None);
-    };
-    Ok(Some(Asked { field: Pointwise::new(graph, root, settings, sheets)?, steps, root }))
+pub(crate) fn asked<'g>(walked: &Walked<'g>, sheets: &Sheets) -> Result<Asked<'g>, EvalError> {
+    let steps = walked.settings.hermite_steps().unwrap_or(Settings::DEFAULT_HERMITE_STEPS);
+    let (id, place) = walked.root();
+    Ok(for_field(Pointwise::new(walked, (id, place), sheets, None)?, id, steps))
 }
 
 /// How [`Asked::differenced`] computes fallback normals by central differences.
@@ -364,22 +359,6 @@ fn along(p: [f64; 3], axis: usize, h: f64) -> impl Fn(f64) -> [f64; 3] {
         }
         m
     }
-}
-
-/// The root's field kept for naming a mesh's faces (ADR-0038), its bisection's steps the
-/// settings' or the default.
-///
-/// # Errors
-///
-/// Those of [`Pointwise::new`].
-pub(crate) fn kept<'g>(
-    graph: &'g Graph,
-    root: NodeId,
-    settings: &Settings,
-    sheets: Sheets,
-) -> Result<Asked<'g>, EvalError> {
-    let steps = settings.hermite_steps().unwrap_or(Settings::DEFAULT_HERMITE_STEPS);
-    Ok(Asked { field: Pointwise::new(graph, root, settings, sheets)?, steps, root })
 }
 
 impl Asked<'_> {

@@ -20,6 +20,7 @@ use crate::instance::{Place, Placements};
 use crate::reach::Walk;
 use crate::settings::Settings;
 use crate::transform::Placement;
+use crate::walked::{self, Walked};
 use crate::{Sdf, Sheets, finite_points, hermite, kept_meshes, meta, point, sdf_grid};
 
 /// The name of face `face` of the shape `node` of `kind`, the instance at `path` from the
@@ -47,8 +48,8 @@ pub fn faces_at(
     points: &[[f64; 3]],
 ) -> Result<Vec<Option<String>>, EvalError> {
     finite_points(points)?;
-    let sheets = kept_meshes(graph, root, settings)?;
-    let field = point::Pointwise::new(graph, root, settings, sheets)?;
+    let walked = Walked::new(graph, root, settings, None)?;
+    let field = point::Pointwise::new(&walked, walked.root(), &kept_meshes(&walked)?, None)?;
     let mut walk = Walk::default();
     let name = |p: &[f64; 3]| -> Result<Option<String>, EvalError> {
         let (_, decider) = field.decided(&mut walk, *p)?;
@@ -75,7 +76,9 @@ impl<'g> FaceNames<'g> {
     /// [`crate::MAX_PLACEMENTS`] among them.
     pub fn new(graph: &'g Graph, root: NodeId) -> Result<Self, EvalError> {
         let mut placements = Placements::new();
-        let found = point::paths(graph, (root, Place::ROOT), &mut placements)?;
+        let root = (root, Place::ROOT);
+        let parts = walked::instances(graph, root, &mut placements, u64::MAX)?;
+        let found = point::paths(graph, &parts, root)?;
         let mut paths = BTreeMap::new();
         for ((id, place), path) in found {
             paths.insert((id, placements.placement(id, place)?.bits()), path);
@@ -178,8 +181,9 @@ pub fn named_mesh(
 ) -> Result<(Sdf, NamedMesh), EvalError> {
     let meta = meta(graph, root, settings)?;
     let mut sheets = Sheets::new();
-    let grid = sdf_grid(graph, root, settings, Some(&mut sheets))?;
-    let field = hermite::kept(graph, root, settings, sheets)?;
+    let walked = Walked::new(graph, root, settings, None)?;
+    let grid = sdf_grid(&walked, Some(&mut sheets))?;
+    let field = hermite::asked(&walked, &sheets)?;
     let hermite = match settings.hermite_steps() {
         Some(_) => Some(field.make(&grid, settings)?),
         None => None,

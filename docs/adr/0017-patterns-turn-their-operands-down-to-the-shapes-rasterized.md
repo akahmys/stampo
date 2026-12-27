@@ -132,3 +132,30 @@ them, took 0.944 to 1.024 times what the build before took, the two in turn, rel
 (`timed.py`, 2026-12-27, loads 2.12 and 3.82 at the start, 12.61 and 9.37 at the end); the
 plan's bound was 1.1. The human approved the plan, `impeller_axial.png` replaced with it, on
 2026-12-27.
+
+## Amendment (2026-12-27, one walk)
+
+The rework's R5 (`docs/review/rework.md`) took a graph's instances, which one evaluation had
+walked five times and a B-rep by a second function, kept in step by a comment.
+
+1. **`Placements::parts` alone says what a node's parts are and where**, a circular pattern's
+   copies one at a time, to both crates.
+2. **An evaluation walks once** (`Walked`), and the budget, the band, the grid, the meshes
+   kept, the field at a point and the names read that walk's parts. A row of the table is a
+   place in the walk that made it: `sensitivity` kept its meshes by a walk without tangents
+   and looked them up by one with, so that two transforms alike but for their tangents, one
+   row to the first and two to the second, moved every row after them: an offset beside them
+   was refused by `UnknownNode`, and a gyroid, taken for one with no sheet, gave its body's
+   value, −1.324 for 0.160 (`tests/sensitivity.rs`, run on the code before).
+3. **A B-rep's walk stays its own**, stopping at a difference or an intersection and naming
+   the nearest pattern, but takes the parts in their order, the first operand first, where it
+   took the last first. The solids of one shape at one angle are ordered by their rows, so
+   that their order in a STEP file is the operands': of 74 shapes, 6 changed, M3's bracket
+   among them, their faces' names the same set and their files as long.
+
+Every bit of ten shapes at thirteen placements and of M1's impeller and volute, M3's bracket
+and M4's housing was as before. Six evaluations took 0.968 to
+1.016 times what they had, the two in turn, release profile (`timed.py`, 2026-12-27, loads
+2.10 and 3.68 at the start, 5.50 and 4.30 at the end). The walk holds every instance's parts:
+a million copies refused past the default budget held 1.67 GB, 1.45 before. The human approved the plan, the
+solids' order and the API's breaks with it, on 2026-12-27.

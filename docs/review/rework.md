@@ -180,6 +180,12 @@ second way, with its own `Instance`, kept in step by a comment (87–88).
 `source_at` and `placement_at` look the voxel up alike; `evaluate_with_sources` repeats
 `evaluate`.
 
+- **Done (2026-12-27, ADR-0017):** `Placements::parts` says what a node's parts are, to the SDF
+  and the B-rep; `Walked` holds one walk, read by the budget, the band, the grid, the kept
+  meshes, the pointwise field and the names. A box followed down every path took about three
+  times as long at each level of nested offsets, and is made once an instance; `sensitivity` found its meshes
+  by another walk's places, giving a TPMS's body's value for its sheet's, and is mended.
+
 ### R6. Normals found numerically, and their fallbacks
 
 - **C5, C2.** A crossing's normal (`hermite.rs` `cross` 198–231) is tried in turn:

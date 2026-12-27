@@ -31,7 +31,8 @@ use crate::scalar::{Dual, Probe, Scalar, Sens, probe, signed};
 use crate::settings::Settings;
 use crate::tpms::SheetField;
 use crate::transform::Placement;
-use crate::{Instance, Kept, Place, Placements, ShapeField, Sheets, parts, shape_field_by, uses};
+use crate::walked::{Parts, Walked};
+use crate::{Instance, Kept, ShapeField, Sheets, shape_field_by};
 
 /// One instance's part in the field, its parts by their places among the steps.
 enum Step<'g> {
@@ -57,12 +58,9 @@ enum Step<'g> {
 }
 
 /// The places among the steps of the instances `parts`, each made a step before.
-fn placed(
-    places: &BTreeMap<Instance, usize>,
-    parts: Vec<Instance>,
-) -> Result<Vec<usize>, EvalError> {
-    let place = |p: Instance| places.get(&p).copied().ok_or(GraphError::UnknownNode(p.0));
-    Ok(parts.into_iter().map(place).collect::<Result<_, _>>()?)
+fn placed(places: &BTreeMap<Instance, usize>, parts: &[Instance]) -> Result<Vec<usize>, EvalError> {
+    let place = |p: &Instance| places.get(p).copied().ok_or(GraphError::UnknownNode(p.0));
+    Ok(parts.iter().map(place).collect::<Result<_, _>>()?)
 }
 
 /// The two parts of a difference, an intersection or a blend, the node `id`.
@@ -152,65 +150,36 @@ pub(crate) enum Decided<'p, 'g> {
 }
 
 impl<'g> Pointwise<'g> {
-    /// The field of `root` in `graph`, under `settings`.
+    /// The field of `root`, one of the instances `walked`, at its wider band.
     ///
     /// Each TPMS instance's sheet and each shell's surface, meshed, are taken from `sheets`,
-    /// kept from evaluation; a TPMS with no sheet, its body having no regions, is its body.
+    /// kept from evaluating the same walk, whose places they are by; a TPMS with no sheet,
+    /// its body having no regions, is its body. With `by`, the tangents the walk's
+    /// placements were made with, each number's tangent is kept beside it (ADR-0055).
     ///
     /// # Errors
     ///
-    /// Those of [`crate::evaluate`] in finding the instances and the shapes' fields.
+    /// Those of [`crate::evaluate`] in finding the shapes' fields; [`EvalError::PathTooLong`]
+    /// for a path past [`MAX_PATH`] bytes.
     pub(crate) fn new(
-        graph: &'g Graph,
-        root: NodeId,
-        settings: &Settings,
-        sheets: Sheets,
-    ) -> Result<Self, EvalError> {
-        let widened = crate::band::widened(graph, root, settings)?;
-        Self::for_instance(graph, (root, Place::ROOT), &Placements::new(), &widened, &sheets)
-    }
-
-    /// [`Pointwise::new`], each number's tangent by a parameter, `tangents`, kept beside it
-    /// (ADR-0055).
-    ///
-    /// # Errors
-    ///
-    /// Those of [`Pointwise::new`].
-    pub(crate) fn by(
-        graph: &'g Graph,
-        root: NodeId,
-        settings: &Settings,
-        sheets: Sheets,
-        tangents: Arc<Tangents>,
-    ) -> Result<Self, EvalError> {
-        let widened = crate::band::widened(graph, root, settings)?;
-        let placements = Placements::by(Some(tangents));
-        Self::for_instance(graph, (root, Place::ROOT), &placements, &widened, &sheets)
-    }
-
-    /// The field of `root` (at its instance) in `graph`, under `widened` settings, borrowing
-    /// `placements` and `sheets` from an evaluation in progress.
-    pub(crate) fn for_instance(
-        graph: &'g Graph,
+        walked: &Walked<'g>,
         root: Instance,
-        placements: &Placements,
-        widened: &Settings,
         sheets: &Sheets,
+        by: Option<&Tangents>,
     ) -> Result<Self, EvalError> {
-        let mut placements = placements.clone();
-        let by = placements.tangents();
-        let order = uses(graph, root, widened, &mut placements)?;
-        let mut paths = paths(graph, root, &mut placements)?;
+        let (graph, widened) = (walked.graph, &walked.wide);
+        let order = walked.below(root);
+        let mut paths = paths(graph, walked.parts(), root)?;
         let mut places: BTreeMap<Instance, usize> = BTreeMap::new();
         let mut join_tangents = BTreeMap::new();
         let mut steps = Vec::with_capacity(order.len());
-        for (id, place) in order.into_keys() {
+        for (id, place) in order {
             let node = graph.get(id)?;
-            let joined = placed(&places, parts(graph, id, node, place, &mut placements)?)?;
+            let joined = placed(&places, walked.parts_of((id, place))?)?;
             let path = paths.remove(&(id, place)).unwrap_or_default();
-            let placement = placements.placement(id, place)?;
+            let placement = walked.placement((id, place))?;
             let kept = sheets.get(&(id, place));
-            let carried = (by.as_deref(), placement);
+            let carried = (by, placement);
             check_differentiable(graph, (id, node.role()), &joined, (&steps, kept), carried)?;
             let step = match node.role() {
                 Role::Placed(_) => Step::Union(joined),
@@ -221,14 +190,14 @@ impl<'g> Pointwise<'g> {
                 Role::Joined(Joined::Intersection(_)) => Step::Larger(two(id, &joined)?),
                 Role::Joined(smooth @ (Joined::Blend(_) | Joined::Chamfer(_))) => {
                     let pair = redistanced(id, two(id, &joined)?, kept, &mut steps);
-                    if let Some(by) = by.as_deref() {
+                    if let Some(by) = by {
                         let tangent = crate::smooth_tangent(graph, smooth, &placement, by)?;
                         join_tangents.insert(steps.len(), tangent);
                     }
                     blended(graph, (id, smooth), &pair, placement.scale(), path)?
                 }
                 Role::Shape(shape) => {
-                    let field = shape_field_by(graph, shape, by.as_deref())?;
+                    let field = shape_field_by(graph, shape, by)?;
                     Step::Shape(field, Box::new(placement), path)
                 }
                 Role::Other(_) => return Err(EvalError::NotASolid { node: id }),
@@ -986,7 +955,8 @@ type Paths = BTreeMap<Instance, String>;
 /// hold at most 64 MiB of paths.
 pub const MAX_PATH: usize = 1024;
 
-/// Each shape instance's path from `root`, the first a depth-first walk finds, operands in
+/// Each shape instance's path from `root`, one of `parts`' instances, the first a
+/// depth-first walk finds, operands in
 /// their order (ADR-0020): a composite adds its template and node, a pattern's copy its
 /// number and node, a transform its node.
 ///
@@ -997,13 +967,8 @@ pub const MAX_PATH: usize = 1024;
 ///
 /// # Errors
 ///
-/// Those of [`crate::evaluate`] in finding the instances; [`EvalError::PathTooLong`] for a
-/// path past [`MAX_PATH`] bytes.
-pub(crate) fn paths(
-    graph: &Graph,
-    root: Instance,
-    placements: &mut Placements,
-) -> Result<Paths, EvalError> {
+/// [`EvalError::PathTooLong`] for a path past [`MAX_PATH`] bytes; the graph's.
+pub(crate) fn paths(graph: &Graph, parts: &Parts, root: Instance) -> Result<Paths, EvalError> {
     let (mut paths, mut seen, mut path) = (BTreeMap::new(), BTreeSet::new(), String::new());
     let mut stack = vec![(root, 0, String::new())];
     while let Some(((id, place), parent, step)) = stack.pop() {
@@ -1016,7 +981,7 @@ pub(crate) fn paths(
             continue;
         }
         let node = graph.get(id)?;
-        let below = parts(graph, id, node, place, placements)?;
+        let below = parts.get(&(id, place)).ok_or(GraphError::UnknownNode(id))?;
         // A TPMS's sheet is a shape below its own node; a shell's inner surface and a
         // blend's rolling ball are named by their own.
         if below.is_empty()
@@ -1027,7 +992,7 @@ pub(crate) fn paths(
         {
             paths.insert((id, place), path.clone());
         }
-        for (k, part) in below.into_iter().enumerate().rev() {
+        for (k, part) in below.iter().enumerate().rev() {
             let step = match node.role() {
                 Role::Placed(Placed::Composite(c)) => format!("{}{id}/", c.template()),
                 Role::Placed(Placed::CircularPattern(_) | Placed::LinearPattern(_)) => {
@@ -1040,7 +1005,7 @@ pub(crate) fn paths(
                 | Role::Shape(_)
                 | Role::Other(_) => String::new(),
             };
-            stack.push((part, path.len(), step));
+            stack.push((*part, path.len(), step));
         }
     }
     Ok(paths)
@@ -1060,16 +1025,28 @@ mod tests {
     use super::{Duals, Plain, Pointwise};
     use crate::reach::Walk;
     use crate::scalar::{EPSILON, probe};
+    use crate::walked::Walked;
     use crate::{Settings, Sheets, Unit, sdf_grid};
 
     type BoxError = Box<dyn Error + Send + Sync>;
+
+    /// The field of `root`, its meshes `sheets`.
+    fn pointwise<'g>(
+        graph: &'g Graph,
+        root: NodeId,
+        settings: &Settings,
+        sheets: &Sheets,
+    ) -> Result<Pointwise<'g>, crate::EvalError> {
+        let walked = Walked::new(graph, root, settings, None)?;
+        Pointwise::new(&walked, walked.root(), sheets, None)
+    }
 
     /// The field at every leaf voxel's centre is the SDF's value there, bit for bit.
     fn matches_the_grid(graph: &Graph, root: NodeId, h: f64) -> Result<usize, BoxError> {
         let settings = Settings::new(h, Settings::DEFAULT_BAND)?;
         let mut sheets = Sheets::new();
-        let grid = sdf_grid(graph, root, &settings, Some(&mut sheets))?;
-        let field = Pointwise::new(graph, root, &settings, sheets)?;
+        let grid = sdf_grid(&Walked::new(graph, root, &settings, None)?, Some(&mut sheets))?;
+        let field = pointwise(graph, root, &settings, &sheets)?;
         let (t, f) = (grid.topology(), grid.field());
         let (mut voxels, mut walk) = (0, Walk::default());
         for n in t.leaf_numbers() {
@@ -1094,8 +1071,8 @@ mod tests {
     ) -> Result<[usize; 3], BoxError> {
         let settings = Settings::new(0.5, Settings::DEFAULT_BAND)?;
         let mut sheets = Sheets::new();
-        sdf_grid(graph, root, &settings, Some(&mut sheets))?;
-        let field = Pointwise::new(graph, root, &settings, sheets)?;
+        sdf_grid(&Walked::new(graph, root, &settings, None)?, Some(&mut sheets))?;
+        let field = pointwise(graph, root, &settings, &sheets)?;
         let (wide, mut walk, mut counts) = (field.wide, Walk::default(), [0; 3]);
         let side = |v: f64| {
             if v >= wide {
@@ -1269,7 +1246,7 @@ mod tests {
             last = graph.add(Node::Union(Union::new(vec![last, next, every])))?;
         }
         let settings = Settings::new(0.5, Settings::DEFAULT_BAND)?;
-        let field = Pointwise::new(&graph, last, &settings, Sheets::new())?;
+        let field = pointwise(&graph, last, &settings, &Sheets::new())?;
         let top = field.steps.len() - 1;
         let tree = field.reaches.tree(top).ok_or("the root has no tree")?;
         let mut parts = tree.parts().to_vec();
@@ -1445,10 +1422,10 @@ mod tests {
         }
         let settings = Settings::new(0.5, Settings::DEFAULT_BAND)?;
         let mut sheets = Sheets::new();
-        let grid = sdf_grid(&graph, gyroid, &settings, Some(&mut sheets))?;
+        let grid = sdf_grid(&Walked::new(&graph, gyroid, &settings, None)?, Some(&mut sheets))?;
         let (sheet, body) = (
-            Pointwise::new(&graph, gyroid, &settings, sheets)?,
-            Pointwise::new(&graph, cube, &settings, Sheets::new())?,
+            pointwise(&graph, gyroid, &settings, &sheets)?,
+            pointwise(&graph, cube, &settings, &Sheets::new())?,
         );
         let (t, mut decided, mut walk) = (grid.topology(), 0, Walk::default());
         for n in t.leaf_numbers() {
@@ -1571,12 +1548,8 @@ mod tests {
         let t = Transform::new(block).turned([1.0, 2.0, 3.0], 0.7).moved([1.0, -2.0, 0.5]);
         let moved = graph.add(Node::Transform(t.scaled(1.5)))?;
         for root in [cylinder, block, revolution, union, difference, common, pattern, moved] {
-            let compared = gradients_match_differences(&Pointwise::new(
-                &graph,
-                root,
-                &settings,
-                Sheets::new(),
-            )?)?;
+            let compared =
+                gradients_match_differences(&pointwise(&graph, root, &settings, &Sheets::new())?)?;
             assert!(compared > 20_000, "{compared} points compared");
         }
         Ok(())
@@ -1647,7 +1620,7 @@ mod tests {
             (pattern, &on_block[..], true),
             (disc, &[[1.0, 0.5, 2.0], [1.0, -0.5, 0.0]][..], false),
         ] {
-            let field = Pointwise::new(&graph, root, &settings, Sheets::new())?;
+            let field = pointwise(&graph, root, &settings, &Sheets::new())?;
             compared += on_the_tie(&field, points, turned)?;
         }
         assert_eq!(compared, 20);
@@ -1718,8 +1691,8 @@ mod tests {
     fn signed_on_the_grid(graph: &Graph, root: NodeId) -> Result<usize, BoxError> {
         let settings = Settings::new(1.0, Settings::DEFAULT_BAND)?;
         let mut sheets = Sheets::new();
-        let grid = sdf_grid(graph, root, &settings, Some(&mut sheets))?;
-        let field = Pointwise::new(graph, root, &settings, sheets)?;
+        let grid = sdf_grid(&Walked::new(graph, root, &settings, None)?, Some(&mut sheets))?;
+        let field = pointwise(graph, root, &settings, &sheets)?;
         let (t, f, d) = (grid.topology(), grid.field(), probe()[0]);
         let (mut signed, mut walk) = (0, Walk::default());
         for n in t.leaf_numbers() {
@@ -1752,14 +1725,14 @@ mod tests {
         let pattern = graph.add(Node::CircularPattern(CircularPattern::new(pin, 3)))?;
         let (s, c) = 0.7_f64.sin_cos();
         let mut walk = Walk::default();
-        let side = Pointwise::new(&graph, cylinder, &settings, Sheets::new())?
+        let side = pointwise(&graph, cylinder, &settings, &Sheets::new())?
             .decided(&mut walk, [3.5 * c, 3.5 * s, 2.0])?
             .0;
         let near = |a: [f64; 3], b: [f64; 3]| a.iter().zip(b).all(|(x, y)| (x - y).abs() < 1e-12);
         assert!(near(side.gradient, [c, s, 0.0]), "{:?}", side.gradient);
         let (s, c) = (std::f64::consts::TAU / 3.0).sin_cos();
         let turn = |[x, y, z]: [f64; 3]| [c * x - s * y, s * x + c * y, z];
-        let face = Pointwise::new(&graph, pattern, &settings, Sheets::new())?
+        let face = pointwise(&graph, pattern, &settings, &Sheets::new())?
             .decided(&mut walk, turn([5.5, 0.5, 1.5]))?
             .0;
         assert!(near(face.gradient, turn([1.0, 0.0, 0.0])), "{:?}", face.gradient);

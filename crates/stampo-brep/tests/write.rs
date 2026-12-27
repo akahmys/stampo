@@ -1478,22 +1478,26 @@ fn primitives_are_solids_of_their_volumes() {
     }
 }
 
-/// One cylinder placed by two transforms is two solids, each named by its transform.
+/// One cylinder placed by two transforms is two solids, each named by its transform, in the
+/// order of the union's operands, as evaluation walks them, whichever was added first.
 #[test]
 fn two_transforms_of_one_shape_are_two_copies() {
     let mut graph = Graph::new(Unit::Millimetre);
     let c = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 2.0))).unwrap();
     let up = graph.add(Node::Transform(Transform::new(c).moved([0.0, 0.0, 5.0]))).unwrap();
     let down = graph.add(Node::Transform(Transform::new(c).moved([0.0, 0.0, -5.0]))).unwrap();
-    let root = graph.add(Node::Union(Union::new(vec![up, down]))).unwrap();
-    let made = brep(&graph, root).unwrap();
-    assert_eq!(made.bodies().len(), 2);
-    let names: BTreeSet<String> = made.face_names().iter().cloned().collect();
-    let expected: BTreeSet<String> = [up, down]
-        .iter()
-        .flat_map(|t| ["bottom", "side", "top"].map(|f| format!("moved by {t}/cylinder{c}:{f}")))
-        .collect();
-    assert_eq!(names, expected);
+    for order in [[up, down], [down, up]] {
+        let root = graph.add(Node::Union(Union::new(order.to_vec()))).unwrap();
+        let made = brep(&graph, root).unwrap();
+        assert_eq!(made.bodies().len(), 2);
+        let expected: Vec<String> = order
+            .iter()
+            .flat_map(|t| {
+                ["bottom", "side", "top"].map(|f| format!("moved by {t}/cylinder{c}:{f}"))
+            })
+            .collect();
+        assert_eq!(made.face_names(), expected);
+    }
 }
 
 #[test]

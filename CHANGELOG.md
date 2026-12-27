@@ -47,6 +47,16 @@ grid may hold fewer leaves of the background's value alone, and its regions coun
 against the budget; no other bit of a grid or of Hermite data changes, and a sensitivity
 through a transform may in its last bits.
 
+A graph's instances are walked once (ADR-0017). `stampo::Placements::parts` is new, a node's
+parts and their places; `Placements::moved` and `linear` and `Place::turned` are gone, `parts`
+giving what they gave. A B-rep's solids of one shape at one angle, placed by transforms or
+linear patterns under a union, are in the order of the union's operands, where they were in
+the reverse, so that a STEP file of such a part lists them, and `Brep::face_names` names
+them, in another order; their faces and names are the same. Where a graph puts a
+part at one place twice, by the parameter and by a number, `sensitivity` answers with a shell
+or an offset beside it, which it refused with `GraphError::UnknownNode`, and
+with a TPMS beside it, whose value was its body's.
+
 An offset or a closing whose curved face passes through lattice points, as a cylinder of
 radius 5 offset by 1 at a voxel of 0.2, is given its Hermite data, where it was refused with
 `EvalError::NoNormal` (ADR-0032).

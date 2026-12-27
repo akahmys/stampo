@@ -191,7 +191,10 @@ mod tests {
         let settings = Settings::new(0.25, 6)?;
         let meta = settings.meta(Unit::Millimetre, BTreeMap::new())?;
         let sdf = |root| -> Result<Sdf, BoxError> {
-            Ok(Sdf::from_parts(sdf_grid(&graph, root, &settings, None)?, meta.clone())?)
+            Ok(Sdf::from_parts(
+                sdf_grid(&crate::walked::Walked::new(&graph, root, &settings, None)?, None)?,
+                meta.clone(),
+            )?)
         };
         let (a, b) = (sdf(a)?, sdf(b)?);
         let (round, bevel) = (Join::Round(0.83), Join::Bevel(0.71, 0.43));

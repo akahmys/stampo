@@ -57,6 +57,7 @@ mod tpms;
 mod transform;
 pub mod visibility;
 pub mod voids;
+mod walked;
 
 pub use grid::{scalar, vector};
 
@@ -91,10 +92,11 @@ use stampo_param::{
 use crate::bounds::shape_box;
 use crate::grid::csg::{self, Hard, Join};
 use crate::grid::{OpError, offset, shell};
-use crate::instance::{take, walked};
+use crate::instance::{take, within_budget};
+use crate::walked::Walked;
 
 pub(crate) use field::{Face, ShapeField, shape_field, shape_field_by};
-pub(crate) use instance::{Instance, parts, uses};
+pub(crate) use instance::Instance;
 
 /// What evaluation keeps of each TPMS's and shell's mesh, by instance, for Hermite data
 /// (ADR-0020, ADR-0036).
@@ -179,9 +181,10 @@ pub fn evaluate(graph: &Graph, root: NodeId, settings: &Settings) -> Result<Sdf,
     let meta = meta(graph, root, settings)?;
     let mut sheets = Sheets::new();
     let keep = settings.hermite_steps().is_some();
-    let grid = sdf_grid(graph, root, settings, keep.then_some(&mut sheets))?;
-    let asked = hermite::asked(graph, root, settings, sheets)?;
-    let hermite = asked.map(|asked| asked.make(&grid, settings)).transpose()?;
+    let walked = Walked::new(graph, root, settings, None)?;
+    let grid = sdf_grid(&walked, keep.then_some(&mut sheets))?;
+    let hermite =
+        if keep { Some(hermite::asked(&walked, &sheets)?.make(&grid, settings)?) } else { None };
     Ok(Sdf { grid, meta, hermite })
 }
 
@@ -220,8 +223,11 @@ pub fn sensitivity(
 ) -> Result<Vec<Sensitivity>, EvalError> {
     finite_points(points)?;
     let tangents = Arc::new(graph.tangents(parameter)?);
-    let sheets = kept_meshes(graph, root, settings)?;
-    let field = point::Pointwise::by(graph, root, settings, sheets, tangents)?;
+    // One walk for the meshes kept and the field: a part is found by its place in it, and
+    // two parts alike but for their tangents have places apart.
+    let walked = Walked::new(graph, root, settings, Some(Arc::clone(&tangents)))?;
+    let sheets = kept_meshes(&walked)?;
+    let field = point::Pointwise::new(&walked, walked.root(), &sheets, Some(&tangents))?;
     points
         .iter()
         .map(|p| Ok(Sensitivity { value: field.plain(*p)?, derivative: field.sensitivity(*p)? }))
@@ -247,7 +253,7 @@ fn meta(graph: &Graph, root: NodeId, settings: &Settings) -> Result<GridMeta, Ev
     settings.meta(graph.unit(), extra)
 }
 
-/// The narrow-band SDF of the node `root` of `graph`.
+/// The narrow-band SDF of the root `walked` from.
 ///
 /// What is evaluated is a node turned by an angle: a pattern turns its operand once per
 /// copy, a union passes its angle to its operands (ADR-0017). The instances `root` reaches
@@ -262,30 +268,22 @@ fn meta(graph: &Graph, root: NodeId, settings: &Settings) -> Result<GridMeta, Ev
 ///
 /// It fails as [`evaluate`] does, but for the metadata.
 pub(crate) fn sdf_grid(
-    graph: &Graph,
-    root: NodeId,
-    settings: &Settings,
+    walked: &Walked<'_>,
     sheets: Option<&mut Sheets>,
 ) -> Result<Grid<f32>, EvalError> {
-    let wide = band::widened(graph, root, settings)?;
-    let grid = joined_grid(graph, root, &wide, sheets)?;
-    if wide.band() == settings.band() {
+    let grid = joined_grid(walked, sheets)?;
+    if walked.wide.band() == walked.settings.band() {
         return Ok(grid);
     }
-    band::narrowed(&grid, settings)
+    band::narrowed(&grid, &walked.settings)
 }
 
-/// The grid of `root` at the band of `settings`, as [`sdf_grid`] describes.
-fn joined_grid(
-    graph: &Graph,
-    root: NodeId,
-    settings: &Settings,
-    sheets: Option<&mut Sheets>,
-) -> Result<Grid<f32>, EvalError> {
-    let (uses, mut placements) = walked(graph, (root, Place::ROOT), settings)?;
-    let order: Vec<Instance> = uses.keys().copied().collect();
-    lattice_points(graph, &order, sheets.is_some())?;
-    let needs_sheets = needs_kept_sheets(graph, &order);
+/// The grid of the root `walked` from at the walk's wider band, as [`sdf_grid`] describes.
+fn joined_grid(walked: &Walked<'_>, sheets: Option<&mut Sheets>) -> Result<Grid<f32>, EvalError> {
+    within_budget(walked)?;
+    let (graph, settings) = (walked.graph, &walked.wide);
+    lattice_points(walked, sheets.is_some())?;
+    let needs_sheets = needs_kept_sheets(walked);
     let mut local_sheets = Sheets::new();
     let mut sheets = match sheets {
         Some(ext) => Some(ext),
@@ -293,66 +291,52 @@ fn joined_grid(
         None => None,
     };
     let meta = settings.meta(graph.unit(), BTreeMap::new())?;
-    let mut made = Made { grids: BTreeMap::new(), uses };
-    for (id, place) in order {
+    let mut made = Made { grids: BTreeMap::new(), uses: walked.uses() };
+    for (&(id, place), parts) in walked.parts() {
         let node = graph.get(id)?;
-        let placement = placements.placement(id, place)?;
+        let placement = walked.placement((id, place))?;
         let grid = match node.role() {
             Role::Other(_) => return Err(EvalError::NotASolid { node: id }),
             Role::Shape(shape) => {
                 let shape = rasterize_shape(graph, (id, shape), placement, settings)?;
                 LevelSet::from_parts(shape, meta.clone()).map_err(OpError::from)?
             }
-            Role::Placed(_) => {
-                let parts = parts(graph, id, node, place, &mut placements)?;
-                made.joined(id, (Hard::Union, None), parts)?
-            }
+            Role::Placed(_) => made.joined(id, (Hard::Union, None), parts)?,
             Role::Joined(joined @ (Joined::Blend(_) | Joined::Chamfer(_))) => {
                 let at = (id, place, placement.scale());
                 let sheets = sheets.as_deref_mut();
-                blend_grid(graph, joined, at, &placements, &mut made, settings, sheets)?
+                blend_grid(walked, joined, at, &mut made, sheets)?
             }
             Role::Joined(joined) => {
-                let parts = parts(graph, id, node, place, &mut placements)?;
                 made.joined(id, boolean(graph, joined, placement.scale())?, parts)?
             }
             Role::Meshed(meshed) => {
                 let at = (id, place, placement.scale());
-                meshed_grid(
-                    graph,
-                    meshed,
-                    at,
-                    &placements,
-                    &mut made,
-                    settings,
-                    sheets.as_deref_mut(),
-                )?
+                meshed_grid(walked, meshed, at, &mut made, sheets.as_deref_mut())?
             }
         };
         made.grids.insert((id, place), grid);
     }
-    Ok(made.handed((root, Place::ROOT))?.into_parts().0)
+    Ok(made.handed(walked.root())?.into_parts().0)
 }
 
-/// The meshes the pointwise field of `root` is valued from: a TPMS's sheet, a shell's, an
+/// The meshes the pointwise field of the root `walked` from is valued from: a TPMS's sheet, a shell's, an
 /// offset's, an opening's or a closing's surface, a blend's or a chamfer's redistanced
 /// operand. The budgets are checked first, as evaluation checks them; the grid, which the
 /// pointwise field never reads, is evaluated only where an instance needs a mesh kept
 /// (ADR-0055): a pattern of 10 000 cylinders took 3.85 s and 2.23 GB for one point with it,
 /// 0.24 s and 0.03 GB without (`boundary.py d3 10000`, 2026-12-10).
-pub(crate) fn kept_meshes(
-    graph: &Graph,
-    root: NodeId,
-    settings: &Settings,
-) -> Result<Sheets, EvalError> {
-    let wide = band::widened(graph, root, settings)?;
-    let (uses, _) = walked(graph, (root, Place::ROOT), &wide)?;
-    let order: Vec<Instance> = uses.keys().copied().collect();
-    let meshed =
-        order.iter().any(|(id, _)| matches!(graph.get(*id).map(Node::role), Ok(Role::Meshed(_))));
+pub(crate) fn kept_meshes(walked: &Walked<'_>) -> Result<Sheets, EvalError> {
+    let graph = walked.graph;
+    let meshed = walked
+        .parts()
+        .keys()
+        .any(|(id, _)| matches!(graph.get(*id).map(Node::role), Ok(Role::Meshed(_))));
     let mut sheets = Sheets::new();
-    if meshed || needs_kept_sheets(graph, &order) {
-        sdf_grid(graph, root, settings, Some(&mut sheets))?;
+    if meshed || needs_kept_sheets(walked) {
+        joined_grid(walked, Some(&mut sheets))?;
+    } else {
+        within_budget(walked)?;
     }
     Ok(sheets)
 }
@@ -361,10 +345,11 @@ pub(crate) fn kept_meshes(
 /// a lattice (ADR-0059): of the root's where `asked`, its sheets kept for its points, and of
 /// each operand whose Hermite data a shell, an offset, an opening, a closing, a blend or a
 /// chamfer takes. The lattice's grid had been made first, near the budget's most (ADR-0043).
-fn lattice_points(graph: &Graph, order: &[Instance], asked: bool) -> Result<(), EvalError> {
+fn lattice_points(walked: &Walked<'_>, asked: bool) -> Result<(), EvalError> {
+    let graph = walked.graph;
     // Each node's lattice at or below it, its operands having lower ids.
     let mut through: BTreeMap<NodeId, NodeId> = BTreeMap::new();
-    for (id, _) in order {
+    for (id, _) in walked.parts().keys() {
         let node = graph.get(*id)?;
         let taken = match node.role() {
             Role::Meshed(
@@ -396,9 +381,10 @@ fn lattice_points(graph: &Graph, order: &[Instance], asked: bool) -> Result<(), 
     Ok(())
 }
 
-/// Whether any instance in `order` needs `Sheets` populated during evaluation.
-fn needs_kept_sheets(graph: &Graph, order: &[Instance]) -> bool {
-    order.iter().any(|(id, _)| match graph.get(*id) {
+/// Whether any instance `walked` needs `Sheets` populated during evaluation.
+fn needs_kept_sheets(walked: &Walked<'_>) -> bool {
+    let graph = walked.graph;
+    walked.parts().keys().any(|(id, _)| match graph.get(*id) {
         Ok(Node::Shell(_) | Node::Offset(_) | Node::Opening(_) | Node::Closing(_)) => true,
         Ok(node) => match node.role() {
             Role::Joined(joined) => joined.smooth().is_some_and(|(_, operands)| {
@@ -413,14 +399,13 @@ fn needs_kept_sheets(graph: &Graph, order: &[Instance]) -> bool {
 /// Evaluates a `Blend` or a `Chamfer` node at `(id, place, scale)`, redistancing any
 /// non-exact-distance operand via its Hermite-QEF surface (ADR-0035, Q31, ADR-0054).
 fn blend_grid(
-    graph: &Graph,
+    walked: &Walked<'_>,
     joined: Joined<'_>,
     (id, place, scale): (NodeId, Place, f64),
-    placements: &Placements,
     made: &mut Made,
-    settings: &Settings,
     sheets: Option<&mut Sheets>,
 ) -> Result<LevelSet, EvalError> {
+    let (graph, settings) = (walked.graph, &walked.wide);
     let mut kept_ops: [Option<Arc<offset::Shifted>>; 2] = [None, None];
     let mut pair = Vec::with_capacity(2);
     let Some((_, operands)) = joined.smooth() else {
@@ -432,8 +417,7 @@ fn blend_grid(
         if graph.is_exact_distance(op_id) {
             pair.push(solid);
         } else {
-            let hermite =
-                operand_hermite(graph, op, solid.grid(), placements, settings, sheets.as_deref())?;
+            let hermite = operand_hermite(walked, op, solid.grid(), sheets.as_deref())?;
             let (dist, shifted) = offset::shift_blend(solid, &hermite, &settings.lattice())?;
             kept_ops[slot] = Some(Arc::new(shifted));
             pair.push(dist);
@@ -532,24 +516,19 @@ pub(crate) const fn hard(operation: BlendOperation) -> Hard {
 /// closing's, at the instance `(id, place)` and its scale, from its operand's in `made`; the
 /// meshes it is valued from, a lattice having none, kept in `sheets` where they are asked for.
 fn meshed_grid(
-    graph: &Graph,
+    walked: &Walked<'_>,
     meshed: Meshed<'_>,
     (id, place, scale): (NodeId, Place, f64),
-    placements: &Placements,
     made: &mut Made,
-    settings: &Settings,
     sheets: Option<&mut Sheets>,
 ) -> Result<LevelSet, EvalError> {
+    let (graph, settings) = (walked.graph, &walked.wide);
     let sref = sheets.as_deref();
     let (grid, kept) = match meshed {
         Meshed::Tpms(t) => {
             let body = made.handed((t.body(), place))?;
-            let (cut, field) = tpms::cut(
-                id,
-                body,
-                (sheet(graph, t)?, placements.placement(id, place)?),
-                settings,
-            )?;
+            let (cut, field) =
+                tpms::cut(id, body, (sheet(graph, t)?, walked.placement((id, place))?), settings)?;
             (cut, field.map(|f| Kept::Sheet(Arc::new(f))))
         }
         Meshed::Lattice(l) => {
@@ -560,7 +539,7 @@ fn meshed_grid(
             let thickness = scale * graph.number(s.thickness())?;
             let op = (s.operand(), place);
             let solid = made.handed(op)?;
-            let hermite = operand_hermite(graph, op, solid.grid(), placements, settings, sref)?;
+            let hermite = operand_hermite(walked, op, solid.grid(), sref)?;
             let (wall, hollow) = shell::hollow(solid, &hermite, thickness, &settings.lattice())?;
             (wall, Some(Kept::Hollow(Arc::new(hollow))))
         }
@@ -568,19 +547,19 @@ fn meshed_grid(
             let distance = scale * graph.number(o.distance())?;
             let op = (o.operand(), place);
             let solid = made.handed(op)?;
-            let hermite = operand_hermite(graph, op, solid.grid(), placements, settings, sref)?;
+            let hermite = operand_hermite(walked, op, solid.grid(), sref)?;
             let (out, shifted) = offset::shift(solid, &hermite, distance, &settings.lattice())?;
             (out, Some(Kept::Offset(Arc::new(shifted))))
         }
         Meshed::Opening(o) => {
             let r = scale * graph.number(o.radius())?;
             let args = ((id, (o.operand(), place)), (-r, r, "opening"));
-            two_step_offset(graph, args, placements, made, settings, sref)?
+            two_step_offset(walked, args, made, sref)?
         }
         Meshed::Closing(c) => {
             let r = scale * graph.number(c.radius())?;
             let args = ((id, (c.operand(), place)), (r, -r, "closing"));
-            two_step_offset(graph, args, placements, made, settings, sref)?
+            two_step_offset(walked, args, made, sref)?
         }
     };
     if let (Some(sheets), Some(kept)) = (sheets, kept) {
@@ -589,39 +568,40 @@ fn meshed_grid(
     Ok(grid)
 }
 
-/// Builds the Hermite data of `operand` on `grid` using `placements` and `sheets`.
+/// Builds the Hermite data of `operand`, an instance `walked`, on `grid` using `sheets`.
 fn operand_hermite(
-    graph: &Graph,
+    walked: &Walked<'_>,
     operand: Instance,
     grid: &Grid<f32>,
-    placements: &Placements,
-    settings: &Settings,
     sheets: Option<&Sheets>,
 ) -> Result<brodo::hermite::Hermite, EvalError> {
     let empty = Sheets::new();
     let kept_ref = sheets.unwrap_or(&empty);
-    let field = point::Pointwise::for_instance(graph, operand, placements, settings, kept_ref)?;
-    hermite::for_field(field, operand.0, Settings::DEFAULT_HERMITE_STEPS).make(grid, settings)
+    let field = point::Pointwise::new(walked, operand, kept_ref, None)?;
+    hermite::for_field(field, operand.0, Settings::DEFAULT_HERMITE_STEPS).make(grid, &walked.wide)
 }
 
 /// Evaluates a two-step morphological operation (`Opening` or `Closing`): first offset by `d1`,
 /// rebuild Hermite-QEF on the intermediate result, then offset by `d2`.
 fn two_step_offset(
-    graph: &Graph,
+    walked: &Walked<'_>,
     ((id, operand), (d1, d2, kind)): ((NodeId, Instance), (f64, f64, &'static str)),
-    placements: &Placements,
     made: &mut Made,
-    settings: &Settings,
     sheets: Option<&Sheets>,
 ) -> Result<(LevelSet, Option<Kept>), EvalError> {
+    let settings = &walked.wide;
     let solid = made.handed(operand)?;
-    let h1 = operand_hermite(graph, operand, solid.grid(), placements, settings, sheets)?;
+    let h1 = operand_hermite(walked, operand, solid.grid(), sheets)?;
     let (mid, shifted1) = offset::shift(solid, &h1, d1, &settings.lattice())?;
     let shifted1 = Arc::new(shifted1);
     let empty = Sheets::new();
     let kept_ref = sheets.unwrap_or(&empty);
-    let field2 = point::Pointwise::for_instance(graph, operand, placements, settings, kept_ref)?
-        .with_offset(id, Arc::clone(&shifted1), kind, String::new());
+    let field2 = point::Pointwise::new(walked, operand, kept_ref, None)?.with_offset(
+        id,
+        Arc::clone(&shifted1),
+        kind,
+        String::new(),
+    );
     let h2 = hermite::for_field(field2, id, Settings::DEFAULT_HERMITE_STEPS)
         .make(mid.grid(), settings)?;
     let (out, shifted2) = offset::shift(mid, &h2, d2, &settings.lattice())?;
@@ -647,11 +627,11 @@ impl Made {
         &mut self,
         id: NodeId,
         boolean: (Hard, Option<Join>),
-        parts: Vec<Instance>,
+        parts: &[Instance],
     ) -> Result<LevelSet, EvalError> {
         let mut held: Vec<(LevelSet, u32)> = Vec::new();
         for part in parts {
-            let mut item = (self.handed(part)?, 0);
+            let mut item = (self.handed(*part)?, 0);
             while let Some((left, level)) = held.pop_if(|(_, level)| *level == item.1) {
                 item = (csg::join(boolean, left, &item.0)?, level + 1);
             }

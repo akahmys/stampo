@@ -9,14 +9,14 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the rework's R4 (2026-12-27, ADR-0017): the SDF and the B-rep place a thing by
-  one `Place` and `Placement`, a box one way, a transform's map and tangents one formula; a
-  TPMS is evaluated wherever a transform or a pattern puts it.
+- **Done**: the rework's R5 (2026-12-27, ADR-0017): a graph's instances are walked once for all
+  that reads them, a node's parts told by one function to the SDF and the B-rep; a refusal of
+  nested offsets costs no more by their paths; a sensitivity's meshes are its field's.
 - **Next**, in the owner's order (2026-11-30), each unit's plan approved first
   (PLANNING.md §7):
   1. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
-     R2, R3, R4 and R8 done, R5 next); then the code read crate by crate, by a subagent given the code
+     R2, R3, R4, R5 and R8 done, R6 next); then the code read crate by crate, by a subagent given the code
      alone as well as by the session, each finding a test failing before its fix; then the
      documents against measurement and the rules enforced by nothing, about twenty units.
      `docs/review/` is removed when it closes.
@@ -129,7 +129,7 @@ History is in git.
     bracket's, nor a curve profile's sensitivity past one (2026-12-27).
   - No test held a sheet's normal off the lattice: `tests/tpms.rs`'s periods, 10 and 20,
     show none of the mesh's normals that five others do (2026-12-27).
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 
