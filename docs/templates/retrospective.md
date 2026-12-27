@@ -5,8 +5,8 @@ and done by this list.
 
 ## The retrospective
 
-1. [ ] **Its units**: the commits since the last retrospective, ROADMAP.md §1's list since
-   then, and the sessions that did them.
+1. [ ] **Its units**: the commits since the last retrospective, their `Redone:` lines,
+   ROADMAP.md §1's list since then, and the sessions that did them.
 2. [ ] **What happened against the rules**: every claim a measurement later corrected, every
    check found passing without checking, every procedure redone, each with its evidence.
 3. [ ] **A proposal for each**, a rule, a check or a procedure, put to the human with what it

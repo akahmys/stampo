@@ -237,5 +237,9 @@ if [ $ERROR -eq 0 ]; then
     python3 scripts/audit/passed.py end || ERROR=1
 fi
 
-if [ $ERROR -ne 0 ]; then echo "=== AUDIT FAILED ==="; exit 1; fi
+if [ $ERROR -ne 0 ]; then
+    # Kept for the unit's end to say (PLANNING.md §1, ADR-0040).
+    python3 scripts/audit/redone.py "the gate failed" || echo "  the failure was not kept"
+    echo "=== AUDIT FAILED ==="; exit 1
+fi
 echo "=== AUDIT PASSED ==="

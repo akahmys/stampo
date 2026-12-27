@@ -1,8 +1,8 @@
 # ADR-0040: Retrospectives are due by count, and times are taken on a quiet machine
 
 - **Status**: Accepted
-- **Date**: 2026-11-20, rewritten 2026-12-09, 2026-12-18, 2026-12-22 and
-  2026-12-26
+- **Date**: 2026-11-20, rewritten 2026-12-09, 2026-12-18, 2026-12-22, 2026-12-26 and
+  2026-12-27
 
 ## Context
 
@@ -36,10 +36,15 @@ history (ADR-0039 D7). A later decision on these topics rewrites this record.
   One that changes `crates/` and ticks a box of §2 ends a unit whatever its `Unit:` line
   says: the lattice node's commit (5e270ea) had said it continued, leaving its count and
   its Done entry out, alone among the commits so marked by 2026-12-22 to do both.
-- A unit's end that leaves the list since the last retrospective as it was says
-  `Redone: none` (`commit_msg_check.py`): f91ad4d and 94c97af left out a gate failed by a
-  fuzz lock file and six breaks run again. Of the 268 commits that had raised the count by
-  2026-12-26, 176 left the list as it was, rightly or not (the owner deciding).
+- A unit's end says what it redid, `Redone: <what>` or `Redone: none`
+  (`commit_msg_check.py`), and `none` is refused past a gate or breaks failed since the
+  last unit's end, which `redone.py` keeps, a prototype's under `out/` among them (the
+  retrospective of 2026-12-27, the owner deciding). f91ad4d and 94c97af had left out a gate
+  failed by a fuzz lock file and six breaks run again, so from 2026-12-26 a unit's end
+  adding nothing to the list said `Redone: none`, its truth held by nothing: all three that
+  said it, 1db0956, 493dc01 and 3130bd8, had run breaks or the gate again, the last by a
+  fuzz lock file once more. What was redone goes in the message, not in the list, whose 5
+  lines are for claims corrected and checks that checked nothing.
 - An open milestone's checklist lists its retrospective, its input boundary's review and
   its fuzz round (`retrospective.py`): M5's and M6's had lacked all three until their ends
   (the retrospectives of 2026-12-20 and 2026-12-22).

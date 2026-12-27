@@ -59,7 +59,8 @@ run so before the first break, and where any expected test is never named there,
 misspelt or without its module, each such is printed and no break runs (ADR-0041).
 
 The exit code is 0 only if every break applied, every expected test failed where its text
-says, and every file was restored.
+says, and every file was restored; at 1, `redone.py` keeps that the breaks were not as
+expected (ADR-0040).
 """
 
 import hashlib
@@ -71,6 +72,8 @@ import time
 from pathlib import Path
 
 from common import ROOT
+import redone
+
 DEFAULT = ["cargo", "test", "--workspace", "--no-fail-fast"]
 FAILED = re.compile(r"^test (.+?) \.\.\. FAILED$", re.MULTILINE)
 NAMED = re.compile(r"^test (.+?) \.\.\. (?:ok|FAILED|ignored)", re.MULTILINE)
@@ -277,4 +280,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    status = main()
+    if status == 1:
+        redone.add(ROOT, f"breaks not as expected ({Path(sys.argv[1]).name})")
+    sys.exit(status)

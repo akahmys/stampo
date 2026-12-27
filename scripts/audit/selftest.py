@@ -203,7 +203,7 @@ LIST_CASES = 5
 CLAUDE_GUARD = HOOKS / "claude_guard.py"
 
 
-COMMIT_MSG_CASES = 41
+COMMIT_MSG_CASES = 45
 
 
 def commit_msg_cases() -> list:
@@ -213,7 +213,8 @@ def commit_msg_cases() -> list:
     ROADMAP.md whose Done entry is rewritten without its count of units (PLANNING.md §7),
     and a change to `crates/`, ROADMAP.md or Cargo.lock, not a rule's, that neither
     rewrites the Done entry nor says `Unit: continues` (PLANNING.md §1); a unit's end that
-    neither adds to the list since the last retrospective nor says `Redone: none`; a test added
+    does not say what it redid, or says `Redone: none` past a failed run kept since the last
+    unit's end, in a copy under `out/` too; a test added
     without its break's line (TESTING.md T3), a test removed without an ADR (T2), and a
     rule staged with the code it goes apart from, a golden image with its code let through
     (PLANNING.md §1); `=== AUDIT PASSED ===` quoted with no record of the gate's pass, or
@@ -280,7 +281,7 @@ def commit_msg_cases() -> list:
             (["ROADMAP.md", ("b", 1)], "End a unit\n\nPlan: as approved", 1),
             (["ROADMAP.md", ("b", 2)], "End a unit\n\nPlan: as approved\nRedone: none", PASSED),
             (["ROADMAP.md", ("b", 2)], "End a unit\n\nPlan: as approved", 1),
-            (["ROADMAP.md", ("b", 2, "y")], "End a unit\n\nPlan: as approved", PASSED),
+            (["ROADMAP.md", ("b", 2)], "End a unit\n\nPlan: as approved\nRedone: the gate, a lock", PASSED),
             (["ROADMAP.md", ("a", 0)], "Close a retrospective\n\nPlan: as approved", 1),
             (["ROADMAP.md", ("r", 0)], "Close a retrospective\n\nPlan: as approved", PASSED),
             (["crates/x.rs", "ROADMAP.md", ("a", "1\n- [x] c")], "Tick a box" + unit, 1),
@@ -332,6 +333,34 @@ def commit_msg_cases() -> list:
             if got != expected:
                 failures.append(f"commit_msg_check: a pass quoted, its record {record}, gave {got}, "
                                 f"not {expected}")
+        failures += redone_cases(repo, message, roadmap)
+    return failures
+
+
+def redone_cases(repo: Path, message: Path, roadmap: str) -> list:
+    """A unit's end in `repo` against `redone.py`'s record (ADR-0040): `Redone: none` let
+    through where a run failed before the last unit's end alone, refused where one failed
+    since, in a copy under `out/`, the record the repository's, and what was redone let through."""
+    sys.path.insert(0, str(ROOT / "scripts" / "audit"))
+    import redone  # noqa: E402
+
+    (repo / "AGENTS.md").write_text("rules\n")
+    (repo / "ROADMAP.md").write_text(roadmap.format("b", 2, "x"))
+    subprocess.run(["git", "reset", "-q"], cwd=repo)
+    subprocess.run(["git", "add", "ROADMAP.md"], cwd=repo)
+    failures = []
+    for kept, says, expected in [("1\told: the gate failed\n", "none", PASSED), (None, "none", 1),
+                                 (None, "the gate, a lock", PASSED), (None, "", 1)]:
+        if kept:
+            (repo / redone.RECORD).write_text(kept)
+        elif len((repo / redone.RECORD).read_text().splitlines()) < 2:
+            redone.add(repo / "out" / "copy", "the gate failed")
+        message.write_text(f"End a unit\n\nPlan: as approved\nRedone: {says}\n")
+        got = subprocess.run([sys.executable, str(HOOKS / "commit_msg_check.py"), str(message)],
+                             cwd=repo, capture_output=True, text=True).returncode
+        if got != expected:
+            failures.append(f"commit_msg_check: 'Redone: {says}' with {kept or 'a copy failed'!r} "
+                            f"kept gave {got}, not {expected}")
     return failures
 
 

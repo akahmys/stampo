@@ -21,9 +21,11 @@
    and any that changes `crates/` and ticks a box of §2, rewrites the Done entry, which
    `scripts/hooks/commit_msg_check.py` holds. The two
    retrospective entries are kept, not overwritten: add a line for each claim a
-   measurement corrected, each check found passing without checking, and each procedure
-   redone, and raise the count of units (§7). A commit raising the count and adding no
-   line says `Redone: none`, which `commit_msg_check.py` holds.
+   measurement corrected and each check found passing without checking, and raise the count
+   of units (§7). A commit raising the count says `Redone: <what>`, each gate, break and
+   procedure run again and why, the prototype's among them, or `Redone: none`, which
+   `commit_msg_check.py` refuses past a gate or breaks failed since the last unit's end
+   (`scripts/audit/redone.py`).
 4. **Commit and push** once the gate passes, for a unit whose plan the human approved
    (ADR-0021, ADR-0023):
    - Approving the plan approves its commit, and only what the plan holds: a change outside
@@ -159,7 +161,7 @@ A unit of work that looks back, then tidies up (ADR-0004), done by
 
 Enforced by `scripts/audit/retrospective.py` past the counts above, and the gate past
 TESTING.md §4's time and memory; that a unit's commit rewriting the Done entry changes the
-count of units, and adds to the list or says `Redone: none`, by `commit_msg_check.py`;
+count of units and says what it redid, by `commit_msg_check.py`;
 that it raises the count by one, that what it says is true, and refactoring's reading and the public API, by **nothing** but review (ADR-0004). Each
 milestone's checklist in ROADMAP.md lists it, the input boundary's review and the fuzz
 round, which `scripts/audit/retrospective.py` holds while a box of it is unticked.

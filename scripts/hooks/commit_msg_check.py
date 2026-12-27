@@ -46,9 +46,10 @@
    carried the line from a gate run on a prototype's tree (`7bb6dee`, the retrospective of
    2026-12-18). Whether a message without the line should hold it, nothing checks.
 11. A unit's end says what it redid (PLANNING.md §1): when the staged ROADMAP.md raises the
-   count of units and leaves §1's list since the last retrospective as it was, the message
-   holds a line `Redone: none`. Two of three units in a row had left out what they redid
-   (ADR-0040, the retrospective of 2026-12-26). Whether the line is true, nothing checks.
+   count of units, the message holds a line `Redone: <what>` or `Redone: none`, and `none`
+   is refused while `scripts/audit/redone.py`'s record holds a gate or breaks failed since
+   the last unit's end. Three units in a row had said `none` wrongly (ADR-0040, the
+   retrospective of 2026-12-27). What the line says of a step neither ran, nothing checks.
 """
 
 import re
@@ -58,7 +59,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "audit"))
 from common import JAPANESE  # noqa: E402
-from retrospective import LIST, UNITS  # noqa: E402
+import redone  # noqa: E402
+from retrospective import UNITS  # noqa: E402
+
 ADR_NAME = re.compile(r"\bADR-\d{4}\b")
 RULE_FILES = re.compile(
     r"^(AGENTS|PLANNING|CODING|TESTING|AUDITING)\.md$"
@@ -84,8 +87,8 @@ LINT_LEVEL = re.compile(r'^[+-]\s*[\w:]+\s*=\s*"(allow|warn|deny|forbid)"', re.M
 TEST_ADDED = re.compile(r"^\+\s*#\[test\]", re.MULTILINE)
 # A test list's line, `<kind> <target> <test>`, its test's name the rest after the target.
 LISTED = re.compile(r"^([+-])(?![+-])\S+ \S+ (.+)$", re.MULTILINE)
-# A unit's end that adds nothing to the list since the last retrospective.
-REDONE_LINE = re.compile(r"^Redone: none$", re.MULTILINE)
+# What a unit's end says it redid.
+REDONE_LINE = re.compile(r"^Redone: (\S.*)$", re.MULTILINE)
 BREAK_LINE = re.compile(r"^(\d+) of \1 breaks as expected$", re.MULTILINE)
 # What a rule's commit keeps apart from (PLANNING.md §1).
 SOURCE = re.compile(r"^crates/[^/]+/src/")
@@ -130,12 +133,19 @@ def main() -> int:
                 file=sys.stderr,
             )
             return 1
-        if silent_end() and not REDONE_LINE.search(message):
+        said = REDONE_LINE.search(message)
+        if raised() and not said:
             print(
-                "commit-msg: this raises the count of units and adds nothing to ROADMAP.md §1's "
-                "list since the last retrospective: add a line for each claim corrected, check "
-                "found passing without checking and procedure redone, or hold a line "
-                "'Redone: none' (PLANNING.md §1).",
+                "commit-msg: this raises the count of units, so the message must hold a line "
+                "'Redone: <what was run again, and why>' or 'Redone: none' (PLANNING.md §1).",
+                file=sys.stderr,
+            )
+            return 1
+        kept = redone.since(Path(git("rev-parse", "--show-toplevel").strip()))
+        if raised() and said[1] == "none" and kept:
+            print(
+                "commit-msg: the message says 'Redone: none', but since the last unit's end "
+                f"{redone.RECORD} holds: " + "; ".join(kept) + " (PLANNING.md §1).",
                 file=sys.stderr,
             )
             return 1
@@ -194,13 +204,10 @@ def main() -> int:
     return 0
 
 
-def silent_end() -> bool:
-    """Whether the staged ROADMAP.md raises the count of units, its list left as it was."""
-    old, new = git("show", "HEAD:ROADMAP.md"), git("show", ":ROADMAP.md")
-    counts, lists = [UNITS.search(t) for t in (old, new)], [LIST.search(t) for t in (old, new)]
-    if not all(counts) or not all(lists):
-        return False
-    return int(counts[1][1]) > int(counts[0][1]) and lists[0][1] == lists[1][1]
+def raised() -> bool:
+    """Whether the staged ROADMAP.md raises the count of units."""
+    counts = [UNITS.search(git("show", t)) for t in ("HEAD:ROADMAP.md", ":ROADMAP.md")]
+    return all(counts) and int(counts[1][1]) > int(counts[0][1])
 
 
 def passed_here() -> bool:
