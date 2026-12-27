@@ -419,7 +419,7 @@ point. D telling them apart once for the shape, by type, kept every polygon's bi
 and took at most 1.020 times as long, a curve at most 0.978, polylines of 64 extruded and
 turned 0.054 and 0.014; it was made after those results, so the rule did not choose it.
 
-The owner decided (2026-12-27), to be built as R3's unit:
+The owner decided (2026-12-27):
 
 1. **One type stands in front of a profile**, told once for a shape: a polygon evaluated as it
    was, its side by the even-odd rule, and a curve by its spans, a straight one in closed form
@@ -440,5 +440,11 @@ The owner decided (2026-12-27), to be built as R3's unit:
 
 What it changes in an output: a curve profile's bits, by up to 2.063e-10 in the value at a
 point, 119 of M3's bracket's crossings moving by up to 4.516e-4. Graphs with a polygon
-touching the axis at a lone point, or a curve crossing itself, will no longer be read, breaks
-for CHANGELOG.md when built. A polygon's bits are kept.
+touching the axis at a lone point, or a curve crossing itself, are no longer read. A
+polygon's bits are kept.
+
+Built as R3's unit (2026-12-27), items 2 to 4 first: `stampo-param`'s `Curve::crosses_itself`
+and `meets_axis_along_spans`, each curve checked for crossing once in a graph, and
+`Node::has_brep` false for a turned profile of more than one run. Reading 16 MiB of curves of
+256 control points, the most `read` takes, went from 0.04 s to 0.37 s of degree 1 and 1.16 s
+of degree 25 (release).

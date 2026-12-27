@@ -1,5 +1,7 @@
 //! A shape graph and the ids of its nodes (ARCHITECTURE.md §4.1).
 
+use std::collections::BTreeSet;
+
 use crate::error::GraphError;
 use crate::node::{self, Node, Shell};
 use crate::role::{Meshed, Role};
@@ -68,13 +70,22 @@ pub struct Graph {
     values: Vec<Option<f64>>,
     /// Each node's shells along its deepest path, itself counted.
     shells: Vec<u32>,
+    /// The curves a profile refers to, each found not to cross itself: looked for once,
+    /// however many profiles refer to it.
+    profiles: BTreeSet<NodeId>,
 }
 
 impl Graph {
     /// An empty graph whose numbers are in `unit`.
     #[must_use]
     pub const fn new(unit: Unit) -> Self {
-        Self { unit, nodes: Vec::new(), values: Vec::new(), shells: Vec::new() }
+        Self {
+            unit,
+            nodes: Vec::new(),
+            values: Vec::new(),
+            shells: Vec::new(),
+            profiles: BTreeSet::new(),
+        }
     }
 
     /// Each node's tangent by the parameter `by`, and whether `by` reaches it (ADR-0055):
@@ -177,6 +188,7 @@ impl Graph {
         }
         node.check(id, &number)?;
         node.check_operands(id, |operand| self.get(operand).ok())?;
+        let profiles = self.profiles(id, &node)?;
         let shells = self.shells(&node);
         if shells > Shell::MOST_NESTED {
             return Err(GraphError::NestedShells {
@@ -202,7 +214,25 @@ impl Graph {
         self.nodes.push(node);
         self.values.push(value);
         self.shells.push(shells);
+        self.profiles.extend(profiles);
         Ok(id)
+    }
+
+    /// The curves `node`'s profiles refer to that no profile before does, each checked not to
+    /// cross itself (ADR-0012, amended 2026-12-27).
+    fn profiles(&self, id: NodeId, node: &Node) -> Result<Vec<NodeId>, GraphError> {
+        let mut found = Vec::new();
+        for operand in node.profiles().into_iter().filter(|c| !self.profiles.contains(c)) {
+            if let Node::Curve(curve) = self.get(operand)?
+                && !found.contains(&operand)
+            {
+                if curve.crosses_itself() {
+                    return Err(GraphError::CurveCrossing { node: id, operand });
+                }
+                found.push(operand);
+            }
+        }
+        Ok(found)
     }
 
     /// The shells along `node`'s deepest path: itself, if a shell, and the most any operand

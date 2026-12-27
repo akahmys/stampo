@@ -2,6 +2,7 @@
 //! points and their weights. Weights make conics exact: a quarter circle is a quadratic
 //! whose middle weight is √2/2.
 
+use crate::bspline::{self, Side, Spline as Rows};
 use crate::error::{GraphError, InterpolationError, Requirement};
 use crate::graph::NodeId;
 use crate::interpolate::{Spline, spline};
@@ -10,6 +11,9 @@ use crate::node::finite_all;
 /// The highest degree a curve or a law may have: evaluating a point blends the degree
 /// squared, so an untrusted degree is bounded before any point is found (TESTING.md T10).
 pub const MAX_DEGREE: u32 = 25;
+
+/// How many parts a knot span is cut into, evenly, by the points of [`Curve::outline`].
+const OUTLINE_PARTS: u32 = 16;
 
 /// A plane NURBS curve. Its parameter runs from its first knot to its last.
 #[derive(Debug, Clone, PartialEq)]
@@ -117,15 +121,73 @@ impl Curve {
         closed(self.degree, &self.knots, &self.points)
     }
 
-    /// The control points' indices of each knot span of positive length, in order: span i of
-    /// the knots, from knot i to knot i + 1, is blended from points i − degree to i.
-    fn span_points(&self) -> Vec<core::ops::RangeInclusive<usize>> {
+    /// The curve's homogeneous control rows (w·x, w·y, w), as de Boor's algorithm takes them.
+    #[must_use]
+    pub fn rows(&self) -> Rows<'_, impl Fn(usize) -> Option<[f64; 3]> + '_> {
+        let row = |at: usize| {
+            let [x, y] = *self.points.get(at)?;
+            let w = *self.weights.get(at)?;
+            Some([w * x, w * y, w])
+        };
+        Rows { degree: self.degree, knots: &self.knots, count: self.points.len(), row }
+    }
+
+    /// The curve's points at the ends of each knot span of positive length and evenly between
+    /// them, sixteen parts a span, in the parameter's order, a knot's once: the polygon that
+    /// gives a closed curve's turn and shows whether it crosses itself (ADR-0012). None for a
+    /// curve whose parts do not fit together, as one a graph has checked always do.
+    #[must_use]
+    pub fn outline(&self) -> Option<Vec<[f64; 2]>> {
+        let rows = self.rows();
+        let place = usize::try_from(self.degree).ok()?;
+        let mut out = Vec::new();
+        let mut last = None;
+        for pair in self.knots.windows(2) {
+            let &[a, b] = pair else { return None };
+            if b <= a {
+                continue;
+            }
+            let step = (b - a) / f64::from(OUTLINE_PARTS);
+            for k in 0..=OUTLINE_PARTS {
+                let u = a + step * f64::from(k);
+                if last == Some(u.to_bits()) {
+                    continue;
+                }
+                last = Some(u.to_bits());
+                let mut d = [[0.0; 3]; bspline::MOST_ROWS];
+                bspline::blended(&rows, u, Side::After, self.degree, &mut d, |v| v)?;
+                let [x, y, w] = *d.get(place)?;
+                out.push([x / w, y / w]);
+            }
+        }
+        Some(out)
+    }
+
+    /// Whether the closed curve crosses itself, by the polygon through its [`Curve::outline`],
+    /// a repeated point taken once: a crossing between two of its points may be missed.
+    pub(crate) fn crosses_itself(&self) -> bool {
+        let mut polygon = self.outline().unwrap_or_default();
+        polygon.dedup();
+        if polygon.len() > 1 && polygon.first() == polygon.last() {
+            polygon.pop();
+        }
+        crate::crosses(&polygon)
+    }
+
+    /// Each knot span of positive length, in order: its two knots, and the indices of the
+    /// control points it is blended from, i − degree to i for the span from knot i to knot
+    /// i + 1.
+    #[must_use]
+    pub fn spans(&self) -> Vec<([f64; 2], core::ops::RangeInclusive<usize>)> {
         let degree = usize::try_from(self.degree).unwrap_or(usize::MAX);
         self.knots
             .windows(2)
             .enumerate()
             .filter(|(i, k)| *i >= degree && *i < self.points.len() && k.first() < k.last())
-            .map(|(i, _)| i.saturating_sub(degree)..=i)
+            .filter_map(|(i, k)| match k {
+                &[a, b] => Some(([a, b], i.saturating_sub(degree)..=i)),
+                _ => None,
+            })
             .collect()
     }
 
@@ -134,31 +196,30 @@ impl Curve {
     #[must_use]
     pub fn spans_on_axis(&self) -> Vec<bool> {
         let zero = |j: &usize| self.points.get(*j).is_some_and(|p| p.first() == Some(&0.0));
-        self.span_points().into_iter().map(|mut r| r.all(|j| zero(&j))).collect()
+        self.spans().into_iter().map(|(_, mut r)| r.all(|j| zero(&j))).collect()
     }
 
-    /// Whether the closed curve, turned about the axis ρ = 0, meets the axis only along one
-    /// run of its spans lying on it, or not at all (ADR-0012, amended 2026-11-09): its spans
-    /// on the axis one run, cyclically, some span off it; every control point on the axis
-    /// one of a span on it, the first point and the last being one; and a span off the axis
-    /// meeting it, if at all, only at its first or last point, where the run leaves it. A
-    /// curve touching the axis at a lone point, or along two runs, does not.
+    /// How many runs of its spans on the axis ρ = 0, cyclically, the closed curve has.
     #[must_use]
-    pub fn meets_axis_in_one_run(&self) -> bool {
+    pub fn runs_on_axis(&self) -> usize {
+        runs(&self.spans_on_axis())
+    }
+
+    /// Whether the closed curve, turned about the axis ρ = 0, meets the axis only along runs
+    /// of its spans lying on it, or not at all (ADR-0012, amended 2026-12-27): some span off
+    /// the axis; every control point on the axis one of a span on it, the first point and the
+    /// last being one; and a span off the axis meeting it, if at all, only at its first or
+    /// last point, where a run leaves it. A curve touching the axis at a lone point does not.
+    #[must_use]
+    pub fn meets_axis_along_spans(&self) -> bool {
         let zero = |j: usize| self.points.get(j).is_some_and(|p| p.first() == Some(&0.0));
         let count = self.points.len();
         if !(0..count).any(zero) {
             return true;
         }
-        let spans = self.span_points();
+        let spans: Vec<_> = self.spans().into_iter().map(|(_, r)| r).collect();
         let on = self.spans_on_axis();
-        let runs = (0..on.len())
-            .filter(|&s| {
-                let before = (s + on.len() - 1) % on.len();
-                on.get(s) == Some(&true) && on.get(before) == Some(&false)
-            })
-            .count();
-        if runs != 1 {
+        if runs(&on) == 0 {
             return false;
         }
         // Each control point a span on the axis blends, marked once: the work is the spans'
@@ -277,6 +338,12 @@ impl Curve3d {
         check_spline(node, self.degree, &self.knots, self.points.len(), &self.weights)?;
         finite_all(node, "points", self.points.iter().flatten())
     }
+}
+
+/// How many runs of `true` a cycle has: none where all of it is one.
+pub(crate) fn runs(cycle: &[bool]) -> usize {
+    let before = cycle.iter().cycle().skip(cycle.len().saturating_sub(1));
+    cycle.iter().zip(before).filter(|(here, before)| **here && !**before).count()
 }
 
 /// A polyline's knots through `n` points: clamped and uniform, 0, 0, 1, …, n − 1, n − 1.

@@ -12,10 +12,8 @@ pub mod common;
 use std::error::Error;
 
 use brodo::grid::Grid;
-use stampo::{EvalError, Settings, Unit, evaluate};
-use stampo_param::{
-    Curve, Extrusion, Graph, Law, Node, NodeId, Profile, Revolution, Scroll, Value,
-};
+use stampo::{Settings, Unit, evaluate};
+use stampo_param::{Curve, Extrusion, Graph, Node, NodeId, Profile, Revolution};
 
 type BoxError = Box<dyn Error + Send + Sync>;
 
@@ -153,34 +151,40 @@ fn an_acute_corner_takes_the_pseudo_normal() -> Result<(), BoxError> {
     })
 }
 
-/// A closed curve crossing itself, a cubic figure of eight, is refused where its turn is
-/// taken, naming the curve, as an extrusion's profile and as a scroll's: measured first
-/// (2026-11-02), its extrusion took the wrong sign at 5 600 of 16 384 voxels about it, by up
-/// to the band's width. A circle, its control points apart, is evaluated.
+/// A spool: a profile along the axis from z = 0 to 1 and from 3 to 4, a cavity of radius 1
+/// between them, open to nothing. As a polygon and as a closed polyline, its distance is the
+/// nearest of its edges off the axis, negative within (ADR-0012, amended 2026-12-27).
 #[test]
-fn a_curve_crossing_itself_is_refused() -> Result<(), BoxError> {
-    let points = [[0.0, 0.0], [2.0, 2.0], [2.0, -2.0], [-2.0, 2.0], [-2.0, -2.0], [0.0, 0.0]];
-    let knots = vec![0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 3.0, 3.0, 3.0];
-    let eight = Curve::new(3, knots, points.to_vec(), vec![1.0; 6]);
-    let settings = Settings::new(H, Settings::DEFAULT_BAND)?;
-    for (curve, crosses) in [(eight, true), (Curve::circle([0.0, 0.0], 2.0), false)] {
-        let mut graph = Graph::new(Unit::Millimetre);
-        let c = graph.add(Node::Curve(curve))?;
-        let laws =
-            [graph.add(Node::Law(Law::constant(10.0)))?, graph.add(Node::Law(Law::constant(1.0)))?];
-        let angles = [Value::Number(0.0), Value::Number(1.0)];
-        let shapes = [
-            graph.add(Node::Extrusion(Extrusion::of(Profile::Curve(c), 0.0, 1.0)))?,
-            graph.add(Node::Scroll(Scroll::new(Profile::Curve(c), laws, 0.0, angles, 1.5)))?,
-        ];
-        for root in shapes {
-            let error = evaluate(&graph, root, &settings).err();
-            if crosses {
-                assert_eq!(error, Some(EvalError::Crossing { node: c }), "node {root}");
-            } else {
-                assert_eq!(error, None, "node {root}");
-            }
-        }
+fn a_profile_of_two_runs_along_the_axis_is_evaluated() -> Result<(), BoxError> {
+    let spool = vec![
+        [0.0, 0.0],
+        [3.0, 0.0],
+        [3.0, 4.0],
+        [0.0, 4.0],
+        [0.0, 3.0],
+        [1.0, 3.0],
+        [1.0, 1.0],
+        [0.0, 1.0],
+    ];
+    let mut closed = spool.clone();
+    closed.push([0.0, 0.0]);
+    let reference = |[x, y, z]: [f64; 3]| {
+        let rho = x.hypot(y);
+        // The solid cylinder less the cavity: the nearer face decides inside the wall, and
+        // the corner's edge past two of them.
+        let rect = |r: f64, a: f64, b: f64| {
+            let (d, e) = (rho - r, (a - z).max(z - b));
+            d.max(e).min(0.0) + d.max(0.0).hypot(e.max(0.0))
+        };
+        rect(3.0, 0.0, 4.0).max(-rect(1.0, 1.0, 3.0))
+    };
+    let polygon = grid(|g| Ok(g.add(Node::Revolution(Revolution::new(spool)))?))?;
+    let polyline = grid(|g| {
+        let c = g.add(Node::Curve(Curve::polyline(closed)))?;
+        Ok(g.add(Node::Revolution(Revolution::of(Profile::Curve(c))))?)
+    })?;
+    for made in [polygon, polyline] {
+        check(&made, [-9..9, -9..9, -3..11], reference)?;
     }
     Ok(())
 }

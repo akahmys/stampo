@@ -5,8 +5,8 @@ use stampo_param::Unit;
 use std::error::Error;
 
 use stampo_param::{
-    Curve, Graph, GraphError, Kind, Law, MAX_DEGREE, Node, NodeId, Requirement, Union, canonical,
-    read,
+    Curve, Graph, GraphError, Kind, Law, MAX_DEGREE, Node, NodeId, Profile, Representation,
+    Requirement, Revolution, Union, canonical, read,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -127,9 +127,8 @@ fn a_curve_is_written_and_read_back() -> Result<(), BoxError> {
 }
 
 #[test]
-fn a_profile_s_curve_is_closed_and_turned_meets_the_axis_in_one_run_at_most() -> Result<(), BoxError>
-{
-    use stampo_param::{Extrusion, Profile, Revolution};
+fn a_profile_s_curve_is_closed_and_turned_keeps_to_one_side_of_the_axis() -> Result<(), BoxError> {
+    use stampo_param::Extrusion;
     let mut graph = Graph::new(Unit::Millimetre);
     let open = graph.add(Node::Curve(Curve::polyline(vec![[1.0, 0.0], [2.0, 0.0], [2.0, 1.0]])))?;
     let refused = graph.add(Node::Extrusion(Extrusion::of(Profile::Curve(open), 0.0, 1.0)));
@@ -173,7 +172,6 @@ fn a_profile_s_curve_is_closed_and_turned_meets_the_axis_in_one_run_at_most() ->
 
 #[test]
 fn a_profile_s_curve_is_written_and_read_back() -> Result<(), BoxError> {
-    use stampo_param::{Profile, Revolution};
     let mut graph = Graph::new(Unit::Millimetre);
     let circle = graph.add(Node::Curve(Curve::circle([8.0, 5.0], 3.0)))?;
     let torus = graph.add(Node::Revolution(Revolution::of(Profile::Curve(circle))))?;
@@ -183,42 +181,145 @@ fn a_profile_s_curve_is_written_and_read_back() -> Result<(), BoxError> {
     Ok(())
 }
 
-/// A turned profile may meet the axis along one run of its spans, as a sphere's half circle
-/// closed down the axis does, but not at a lone corner, along two runs, or all along it
-/// (ADR-0012, amended 2026-11-09).
+/// The closed polygon through `points` turned, as a polygon.
+fn polygon_turned(points: &[[f64; 2]]) -> Node {
+    Node::Revolution(Revolution::new(points.to_vec()))
+}
+
+/// The same as a polyline, and the polyline.
+fn polyline_turned(graph: &mut Graph, points: &[[f64; 2]]) -> Result<(NodeId, Node), GraphError> {
+    let closed = points.iter().chain(points.first()).copied().collect();
+    let c = graph.add(Node::Curve(Curve::polyline(closed)))?;
+    Ok((c, Node::Revolution(Revolution::of(Profile::Curve(c)))))
+}
+
+/// A turned profile may meet the axis along runs of its spans or edges, as a sphere's half
+/// circle closed down the axis does along one, but not at a lone corner, nor all along it, a
+/// polygon as a curve (ADR-0012, amended 2026-12-27).
 #[test]
-fn a_turned_profile_meets_the_axis_along_one_run_at_most() -> Result<(), BoxError> {
-    use stampo_param::primitives::sphere;
-    use stampo_param::{Profile, Revolution};
+fn a_turned_profile_meets_the_axis_along_runs_alone() -> Result<(), BoxError> {
     let mut graph = Graph::new(Unit::Millimetre);
-    sphere(&mut graph, 5.0)?;
-    let refusals = [
-        // A run down the axis from (0, 4) to (0, 0), and a corner on it at (0, 2) besides.
-        (
-            "a lone corner",
-            vec![[0.0, 0.0], [2.0, 1.0], [0.0, 2.0], [2.0, 3.0], [0.0, 4.0], [0.0, 0.0]],
-        ),
-        (
-            "two runs",
-            vec![
-                [0.0, 0.0],
-                [2.0, 1.0],
-                [0.0, 2.0],
-                [0.0, 3.0],
-                [2.0, 4.0],
-                [0.0, 5.0],
-                [0.0, 0.0],
-            ],
-        ),
-        ("all along it", vec![[0.0, 0.0], [0.0, 1.0], [0.0, 2.0], [0.0, 0.0]]),
+    stampo_param::primitives::sphere(&mut graph, 5.0)?;
+    // A run on the axis from (0, 4) to (0, 3), and a corner on it at (0, 0) besides; a lone
+    // corner alone, the first vertex and another; −0 is on the axis as +0 is.
+    let lone: [(&[[f64; 2]], usize); 4] = [
+        (&[[2.0, 0.0], [2.0, 4.0], [0.0, 4.0], [0.0, 3.0], [1.0, 2.0], [0.0, 0.0]], 5),
+        (&[[0.0, 0.0], [1.0, -1.0], [1.0, 1.0]], 0),
+        (&[[1.0, -1.0], [1.0, 1.0], [0.0, 0.0]], 2),
+        (&[[1.0, -1.0], [1.0, 1.0], [-0.0, 0.0]], 2),
     ];
-    for (what, points) in refusals {
-        let curve = graph.add(Node::Curve(Curve::polyline(points)))?;
-        let refused = graph.add(Node::Revolution(Revolution::of(Profile::Curve(curve))));
+    for (points, at) in lone {
+        let refused = graph.add(polygon_turned(points));
         assert!(
-            matches!(refused, Err(GraphError::ProfileOnAxis { operand, .. }) if operand == curve),
-            "{what}: {refused:?}"
+            matches!(refused, Err(GraphError::VertexOnAxis { vertex, .. }) if vertex == at),
+            "{points:?}: {refused:?}"
+        );
+        let (c, turned) = polyline_turned(&mut graph, points)?;
+        let refused = graph.add(turned);
+        assert!(
+            matches!(refused, Err(GraphError::ProfileOnAxis { operand, .. }) if operand == c),
+            "{points:?}: {refused:?}"
         );
     }
+    let (_, along) = polyline_turned(&mut graph, &[[0.0, 0.0], [0.0, 1.0], [0.0, 2.0]])?;
+    let refused = graph.add(along);
+    assert!(matches!(refused, Err(GraphError::ProfileOnAxis { .. })), "all along: {refused:?}");
+    Ok(())
+}
+
+/// A turned profile meeting the axis along one run has a B-rep, along two its SDF alone, a
+/// polygon as a curve, whichever its first vertex is: a run's first, one within it, or one off
+/// the axis (ADR-0012, amended 2026-12-27).
+#[test]
+fn a_turned_profile_of_two_runs_along_the_axis_is_sdf_only() -> Result<(), BoxError> {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let two = [
+        [0.0, 0.0],
+        [2.0, 0.0],
+        [2.0, 3.0],
+        [0.0, 3.0],
+        [0.0, 2.0],
+        [1.0, 2.0],
+        [1.0, 1.0],
+        [0.0, 1.0],
+        [0.0, 0.5],
+    ];
+    let one = [[0.0, 0.0], [2.0, 1.0], [2.0, 3.0], [0.0, 4.0], [0.0, 2.0]];
+    for (points, whole) in [(&two[..], false), (&one[..], true)] {
+        for start in 0..points.len() {
+            let mut turned = points.to_vec();
+            turned.rotate_left(start);
+            for node in [polygon_turned(&turned), polyline_turned(&mut graph, &turned)?.1] {
+                let root = graph.add(node)?;
+                let brep = matches!(graph.representation(root)?, Representation::Brep(_));
+                assert_eq!(brep, whole, "{turned:?}");
+            }
+        }
+    }
+    Ok(())
+}
+
+/// A closed curve crossing itself, a cubic figure of eight, is refused by each shape it is a
+/// profile of, naming the shape and the curve; a circle, its control points apart, is taken
+/// (ADR-0012, amended 2026-12-27). Its extrusion, taken before, had the wrong sign at 5 600
+/// of 16 384 voxels about it (2026-11-02).
+#[test]
+fn a_profile_s_curve_crossing_itself_is_refused() -> Result<(), BoxError> {
+    use stampo_param::{Curve3d, Extrusion, Loft, Scroll, Section, Sweep, Value};
+    let points = [[3.0, 0.0], [5.0, 2.0], [5.0, -2.0], [1.0, 2.0], [1.0, -2.0], [3.0, 0.0]];
+    let knots = vec![0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 3.0, 3.0, 3.0];
+    let eight = Curve::new(3, knots, points.to_vec(), vec![1.0; 6]);
+    for (curve, crosses) in [(eight, true), (Curve::circle([3.0, 0.0], 2.0), false)] {
+        let mut graph = Graph::new(Unit::Millimetre);
+        let c = graph.add(Node::Curve(curve))?;
+        let laws =
+            [graph.add(Node::Law(Law::constant(10.0)))?, graph.add(Node::Law(Law::constant(1.0)))?];
+        let path = graph.add(Node::Curve3d(Curve3d::polyline(vec![[0.0; 3], [0.0, 0.0, 9.0]])))?;
+        let angles = [Value::Number(0.0), Value::Number(1.0)];
+        let sections =
+            vec![Section::new(0.0, Profile::Curve(c)), Section::new(1.0, Profile::Curve(c))];
+        for shape in [
+            Node::Extrusion(Extrusion::of(Profile::Curve(c), 0.0, 1.0)),
+            Node::Revolution(Revolution::of(Profile::Curve(c))),
+            Node::Scroll(Scroll::new(Profile::Curve(c), laws, 0.0, angles, 1.5)),
+            Node::Sweep(Sweep::new(Profile::Curve(c), path, 1.5)),
+            Node::Loft(Loft::new(path, sections, 1.5)),
+        ] {
+            let what = format!("{shape:?}");
+            let refused = graph.add(shape);
+            let named =
+                matches!(refused, Err(GraphError::CurveCrossing { operand, .. }) if operand == c);
+            assert_eq!(named, crosses, "{what}: {refused:?}");
+            assert_eq!(refused.is_ok(), !crosses, "{what}: {refused:?}");
+        }
+    }
+    Ok(())
+}
+
+/// The longest curve a graph read takes, 99 990 control points, is checked as a profile once:
+/// the first shape of it within ten seconds, and twenty more within a quarter of its time,
+/// which checked again would take twenty times it.
+#[test]
+fn a_long_curve_is_checked_once() -> Result<(), BoxError> {
+    use stampo_param::Extrusion;
+    let count = 99_989_u32;
+    let mut points: Vec<[f64; 2]> = (0..count)
+        .map(|k| {
+            let t = std::f64::consts::TAU * f64::from(k) / f64::from(count);
+            [t.cos(), t.sin()]
+        })
+        .collect();
+    points.extend(points.first().copied());
+    let mut graph = Graph::new(Unit::Millimetre);
+    let c = graph.add(Node::Curve(Curve::polyline(points)))?;
+    let started = std::time::Instant::now();
+    graph.add(Node::Extrusion(Extrusion::of(Profile::Curve(c), 0.0, 1.0)))?;
+    let first = started.elapsed().as_secs_f64();
+    let started = std::time::Instant::now();
+    for _ in 0..20 {
+        graph.add(Node::Extrusion(Extrusion::of(Profile::Curve(c), 0.0, 1.0)))?;
+    }
+    let again = started.elapsed().as_secs_f64();
+    assert!(first < 10.0 && again < 0.25 * first, "{first} s, then {again} s");
     Ok(())
 }

@@ -445,6 +445,10 @@ decided). `ProfileProblem::Crossing` and `stampino-brep`'s own sweep and samples
 curve crossing itself reaches the B-rep as `BrepError::Eval(EvalError::Crossing)`, naming
 the curve, its scroll's and its extrusion's alike.
 
+Since R3's unit a curve crossing itself is refused when added too, so that none reaches the
+B-rep, and a turned profile touching the axis at a lone point likewise; one meeting it along
+more than one run is an `SdfOnly`, which `brep` does not take (ADR-0012, amended 2026-12-27).
+
 ## Amendment (2026-11-04, the axis over the whole turn)
 
 Decision 3 of the scrolls amendment checked the axis and the scale only at the points a

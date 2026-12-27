@@ -1,7 +1,7 @@
 //! How a graph's root is represented (ARCHITECTURE.md §4.3, ADR-0013): with a B-rep, or
 //! by its SDF only, a type of its own that `stampo-brep` does not accept.
 //!
-//! Every node says whether it has a B-rep ([`Node::has_brep`]); the root has one when no
+//! Every node says whether it has a B-rep (`Node::has_brep`); the root has one when no
 //! node it reaches lacks one. [`Graph::representation`] finds which, and only it makes a
 //! [`Brepable`] or an [`SdfOnly`], so that holding one shows the root was checked.
 
@@ -89,7 +89,7 @@ impl Graph {
                 continue;
             }
             let node: &Node = self.get(id)?;
-            if !node.has_brep() {
+            if !node.has_brep(|id| self.get(id).ok()) {
                 return Ok(Representation::SdfOnly(SdfOnly { graph: self, root, node: id }));
             }
             stack.extend(node.operands().into_iter().rev());

@@ -124,9 +124,8 @@ pub enum BrepError {
 /// What makes a profile's polygon one no B-rep is built from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum ProfileProblem {
-    /// A revolution's polygon meets the z axis at a lone vertex, or along more than one
-    /// run of edges; a scroll's profile reaches it, or crosses it, at a point its faces are
-    /// fitted through.
+    /// A scroll's profile reaches the z axis, or crosses it, at a point its faces are fitted
+    /// through.
     #[error("meets the z axis where no B-rep of it is built")]
     Touch,
     /// A scroll's profile is scaled by a law not above zero at a point along the turn its

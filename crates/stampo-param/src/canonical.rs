@@ -1112,12 +1112,12 @@ mod tests {
         let a = graph.add(cylinder(1.0, 0.0, 2.0))?;
         let b = graph.add(cylinder(f64::from_bits(1.0_f64.to_bits() + 1), 0.0, 2.0))?;
         assert_ne!(graph_hash(&graph, a)?, graph_hash(&graph, b)?);
-        let square = vec![[0.0, 0.0], [1.0, 0.0], [1.0, 1.0]];
+        let square = vec![[1.0, 0.0], [2.0, 0.0], [2.0, 1.0]];
         let e = graph.add(Node::Extrusion(Extrusion::new(square, 0.0, 2.0)))?;
         let t = graph.add(Node::Revolution(crate::node::Revolution::new(vec![
-            [0.0, 0.0],
             [1.0, 0.0],
-            [1.0, 1.0],
+            [2.0, 0.0],
+            [2.0, 1.0],
         ])))?;
         assert_ne!(graph_hash(&graph, e)?, graph_hash(&graph, t)?);
         Ok(())
@@ -1140,7 +1140,7 @@ mod tests {
         let mut graph = Graph::new(Unit::Millimetre);
         graph.add(cylinder(9.0, 0.0, 1.0))?;
         let hub = graph.add(Node::Revolution(Revolution::new(vec![
-            [0.0, 0.0],
+            [1.0, 0.0],
             [4.0, 0.0],
             [4.0, 2.0],
         ])))?;

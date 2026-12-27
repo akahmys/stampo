@@ -174,26 +174,29 @@ when frames exist.
 
 An extrusion's and a revolution's profile (`Profile`) is a closed polygon held by the node,
 or a closed curve node it refers to: its knots clamped at both ends, its first and last
-control points equal (`GraphError::OpenProfile` otherwise); a revolution's curve keeps every
-control point's ρ at least zero, and meets the axis only along one run of its spans lying
-on it, a span's control points all on the axis, a span off it meeting the axis at most at
-a pole, its end where the run leaves (`GraphError::ProfileOnAxis` otherwise: a lone point,
-two runs, all of it; ADR-0012). A curve profile's signed distance is its nearest point's
-distance, a revolution's taken over its spans off the axis, the run along it sweeping
-nothing, its knots left out with it but for its poles, a point on the axis on the curve
-inside, and the normal at a pole that span's own; its sign the side of the point
-against the pseudo-normal, the sum of the unit normals of the one-sided tangents there,
-taken at a knot within the search's tolerance and no farther from the point, the
-curve's turn found by the sign of the area its samples enclose; it is found once per column
-of voxels for an extrusion, once per (ρ, z) for a revolution, and shared. For a polygon,
-inside is decided by the even-odd rule and the distance is to the
-nearest edge (ADR-0016). A profile crossing itself, two of its edges meeting other than at
-the vertex two neighbours share, is refused, found by sweeping a line across its edges
-(Shamos and Hoey; ADR-0012): a polygon's when its node is added, `GraphError::Crossing`,
-and a curve's when its turn is taken, across the polygon through those samples,
-`EvalError::Crossing` naming the curve, which may miss a crossing between two samples. A
-curve crossing itself takes the wrong sign, and a polygon's edges along each other bound
-no part of the even-odd rule's inside. A revolution
+control points equal (`GraphError::OpenProfile` otherwise). A curve profile's signed
+distance is its nearest point's distance, a revolution's taken over its spans off the axis;
+its sign the side of the point against the pseudo-normal, the sum of the unit normals of the
+one-sided tangents there, taken at a knot within the search's tolerance and no farther from
+the point, the curve's turn found by the sign of the area its samples enclose; it is found
+once per column of voxels for an extrusion, once per (ρ, z) for a revolution, and shared. For
+a polygon, inside is decided by the even-odd rule and the distance is to the nearest edge
+(ADR-0016).
+
+A profile crossing itself, two of its edges meeting other than at the vertex two neighbours
+share, is refused when its node is added, found by sweeping a line across its edges (Shamos
+and Hoey; ADR-0012): a polygon's by `GraphError::Crossing`, a curve's across the polygon
+through its samples, sixteen parts a span, by `GraphError::CurveCrossing`, which may miss a
+crossing between two samples; a curve is checked once in a graph. A curve crossing itself
+takes the wrong sign, and a polygon's edges along each other bound no part of the even-odd
+rule's inside.
+
+A turned profile meets the axis only along runs of its edges, or of its spans, a span's
+control points all on the axis, a span off it meeting the axis at most at its end where a
+run leaves: one touching it at a lone point, whose solid touches itself there, is refused
+(`GraphError::VertexOnAxis`, `GraphError::ProfileOnAxis`, the latter for a curve all on it
+too). No distance is taken to a run, which sweeps nothing, and the normal where one leaves
+is the other side's own. A profile of more than one run has an SDF alone (§4.3). A revolution
 holds its profile in the (ρ, z) half-plane, every vertex's ρ at least zero, and turns it a
 full turn about z; its distance is the profile's in the half-plane through the point, which
 holds the solid's nearest point, taken to every edge but those on the axis, which lie
@@ -305,7 +308,7 @@ new generic node is added only when a template cannot express the shape.
 ### 4.3 Representability
 
 Every node implements both SDF evaluation and B-rep evaluation, or carries a flag saying it
-cannot (TPMS and the other SDF-only nodes): `Node::has_brep`, false for a TPMS, a beam lattice (ADR-0059), a blend (ADR-0035), a chamfer (ADR-0054), a shell (ADR-0036), and an offset, opening or closing (ADR-0032, ADR-0045). The flag
+cannot (TPMS and the other SDF-only nodes): `Node::has_brep`, false for a TPMS, a beam lattice (ADR-0059), a blend (ADR-0035), a chamfer (ADR-0054), a shell (ADR-0036), and an offset, opening or closing (ADR-0032, ADR-0045), and for a revolution whose profile meets the axis along more than one run (ADR-0012). The flag
 propagates through the graph, and a graph containing an SDF-only node is a different type,
 "SDF only: no B-rep, no STEP", which `stampo-brep` does not accept (ADR-0013):
 `Graph::representation(root)` refuses a root that makes no solid (`GraphError::NotASolid`),
@@ -615,9 +618,9 @@ closed too, turned inside out. A profile crossing itself is refused before (§4.
 revolution leaving the axis by an edge not perpendicular to it is a cone with its apex on
 the axis, which arris writes as a vertex with a degenerate edge, an edge of no curve, in
 its face's loop, a solid's edges carrying it so through its copies (ADR-0030). A revolution
-meeting the axis at a lone vertex or along more than one run of edges is refused by
+meeting the axis along more than one run has no B-rep by its graph's type (§4.3). Refused by
 `BrepError::Profile`, naming the node
-and what its profile does; so are a scroll coming within 10⁻⁷ mm of the axis, or scaled
+and what its profile does, are a scroll coming within 10⁻⁷ mm of the axis, or scaled
 by a value not above it, anywhere in its turn, and a full turn whose ends do not meet. On
 each piece of the turn ρ at the profile's least u, a quotient of polynomials, is put in
 Bernstein form and halved until its coefficients show it clear or an end of a half does

@@ -6,8 +6,9 @@
 //! nothing, an edge leaving the run slanted a cone with its apex on the axis. A curve's is a
 //! NURBS face for each span off the axis turned, its profile anticlockwise in (ρ, z) so
 //! that its faces point out, a side on the axis a degenerate edge at the pole, and a run of
-//! spans on the axis turned to nothing (ADR-0012, amended 2026-11-09). A polygon meeting the axis other
-//! than along one run of edges is refused.
+//! spans on the axis turned to nothing (ADR-0012, amended 2026-11-09). A profile meeting the axis
+//! along more than one run has no B-rep, by its graph's representation, and one touching it at
+//! a lone point is refused when added (ADR-0012, amended 2026-12-27).
 
 use std::f64::consts::TAU;
 
@@ -18,7 +19,7 @@ use arris::topo::provenance::{Role, SweepPart};
 use stampo_param::{Graph, NodeId, Profile, Revolution};
 
 use crate::Numbered;
-use crate::error::{BrepError, ProfileProblem};
+use crate::error::BrepError;
 use crate::kernel::{self, Spec};
 use crate::nurbs::{Net, Patch};
 use crate::{curve, profile};
@@ -41,9 +42,6 @@ pub(crate) fn solid(
         }
     };
     let (polygon, edges) = profile::polygon(node, points, scale, false)?;
-    if polygon.iter().any(|p| p[0] == 0.0) {
-        off_axis(&polygon).map_err(|problem| BrepError::Profile { node, problem })?;
-    }
     let point = |p: &[f64; 2]| Point2::new(p[0], p[1]);
     let first = polygon.first().map(point).ok_or_else(|| kernel::refused(node, "no edge"))?;
     let segments =
@@ -101,28 +99,4 @@ fn of_curve(
         net.patch(node, &Patch::of(&surface), true)?;
     }
     Ok((net.finish(), numbers))
-}
-
-/// The polygon, which meets the axis, checked to lie along it for one run of edges; an edge
-/// from it may leave the axis slanted, a cone's apex, which arris writes (ADR-0030).
-fn off_axis(polygon: &[[f64; 2]]) -> Result<(), ProfileProblem> {
-    let count = polygon.len();
-    let on_axis: Vec<bool> = polygon.iter().map(|p| p[0] == 0.0).collect();
-    // The run's first vertex: the one on the axis whose predecessor is not.
-    let before = on_axis.iter().cycle().skip(count.saturating_sub(1));
-    let starts: Vec<usize> = on_axis
-        .iter()
-        .zip(before)
-        .enumerate()
-        .filter(|&(_, (&here, &before))| here && !before)
-        .map(|(k, _)| k)
-        .collect();
-    let &[start] = starts.as_slice() else { return Err(ProfileProblem::Touch) };
-    // The polygon from the run's first vertex on.
-    let turned: Vec<[f64; 2]> = polygon.iter().cycle().skip(start).take(count).copied().collect();
-    let run = turned.iter().take_while(|p| p[0] == 0.0).count();
-    if run < 2 {
-        return Err(ProfileProblem::Touch);
-    }
-    Ok(())
 }

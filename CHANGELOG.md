@@ -41,6 +41,24 @@ An offset or a closing whose curved face passes through lattice points, as a cyl
 radius 5 offset by 1 at a voxel of 0.2, is given its Hermite data, where it was refused with
 `EvalError::NoNormal` (ADR-0032).
 
+A profile is checked as one thing, a polygon or a curve (ADR-0012). A graph holding one of
+these two is no longer read, nor its node added:
+
+- a revolution whose polygon touches the axis at a lone vertex, `GraphError::VertexOnAxis`,
+  which only `stampo-brep` refused;
+- a profile whose curve crosses itself, `GraphError::CurveCrossing`, which was refused when
+  evaluated by `EvalError::Crossing`, now gone.
+
+A revolution's curve may meet the axis along more than one run of its spans, as a polygon
+may: `GraphError::ProfileOnAxis` is now for a lone point or a curve all on the axis, and an
+earlier stampo reads no such graph. Such a revolution, of either form, has an SDF alone:
+`Graph::representation` gives `SdfOnly`, where a polygon's gave a `Brepable` that
+`stampo_brep::brep` refused.
+
+`stampo::curve::orientation` takes the curve alone.
+`stampo_param::Curve::meets_axis_in_one_run` is `meets_axis_along_spans`, and
+`Node::has_brep` is no longer public, `Graph::representation` telling it.
+
 ## 0.11.0 (2026-12-23)
 
 A beam lattice is new (ADR-0059), and an exhaustive match must take its variants:

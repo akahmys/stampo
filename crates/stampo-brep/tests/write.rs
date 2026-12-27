@@ -702,23 +702,11 @@ fn a_revolution_leaving_the_axis_at_an_apex_is_a_cone() {
     }
 }
 
-/// A profile no B-rep is built from is refused, named, with what it does: a revolution's
-/// meeting the axis at a lone vertex, or along two runs of edges, and a curve crossing itself, a cubic figure of eight,
-/// refused where its turn is taken and naming the curve; a polygon crossing itself is
-/// refused when its node is added (`stampo-param`'s tests).
-/// The refusal is compared whole, so that one built instead fails at the comparison too.
+/// A revolution whose profile lies along the axis from z = 0 to 1 and from 2 to 3, a notch
+/// between them, is by its SDF alone, and named: its surface is in two pieces, which arris
+/// refuses (ADR-0012, amended 2026-12-27). As a polygon and as a closed polyline.
 #[test]
-fn a_profile_with_no_b_rep_is_refused_by_name() {
-    let mut graph = Graph::new(Unit::Millimetre);
-    let mut refused = |node: Node| {
-        let root = graph.add(node).unwrap();
-        (root, brep(&graph, root).err())
-    };
-    let profile = |node, problem| Some(BrepError::Profile { node, problem });
-    let pinched = vec![[0.0, 0.0], [1.0, -1.0], [1.0, 1.0]];
-    let (node, error) = refused(Node::Revolution(Revolution::new(pinched)));
-    assert_eq!(error, profile(node, ProfileProblem::Touch));
-    // Along the axis from z = 0 to 1 and from 2 to 3, a notch between them.
+fn a_profile_of_two_runs_along_the_axis_has_no_b_rep() {
     let notched = vec![
         [0.0, 0.0],
         [2.0, 0.0],
@@ -729,18 +717,14 @@ fn a_profile_with_no_b_rep_is_refused_by_name() {
         [1.0, 1.0],
         [0.0, 1.0],
     ];
-    let (node, error) = refused(Node::Revolution(Revolution::new(notched)));
-    assert_eq!(error, profile(node, ProfileProblem::Touch), "two runs along the axis");
-    let (curve, _) = refused(Node::Curve(figure_of_eight()));
-    let (_, error) = refused(Node::Extrusion(Extrusion::of(Profile::Curve(curve), 0.0, 1.0)));
-    assert_eq!(error, Some(BrepError::Eval(EvalError::Crossing { node: curve })));
-}
-
-/// A cubic figure of eight through the origin, its two loops either side of x = 0.
-fn figure_of_eight() -> Curve {
-    let points = [[0.0, 0.0], [2.0, 2.0], [2.0, -2.0], [-2.0, 2.0], [-2.0, -2.0], [0.0, 0.0]];
-    let knots = vec![0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 3.0, 3.0, 3.0];
-    Curve::new(3, knots, points.to_vec(), vec![1.0; 6])
+    let mut closed = notched.clone();
+    closed.push([0.0, 0.0]);
+    let mut graph = Graph::new(Unit::Millimetre);
+    let curve = graph.add(Node::Curve(Curve::polyline(closed))).unwrap();
+    for turned in [Revolution::new(notched), Revolution::of(Profile::Curve(curve))] {
+        let node = graph.add(Node::Revolution(turned)).unwrap();
+        assert_eq!(brep(&graph, node).err(), Some(BrepError::Unsupported { node }));
+    }
 }
 
 /// The circle of `radius` about `centre` as a curve node, anticlockwise or, its points and
@@ -1936,7 +1920,7 @@ fn a_curve_s_scroll_is_checked_at_the_curve() {
 /// A scroll no B-rep is built from is refused, named, with what it does: one reaching past
 /// the z axis, a circle of radius 2 about ρ 1; one whose scale falls from 1 to 5 × 10⁻⁸,
 /// above zero, as the graph asks (ADR-0012, amended 2026-11-10), but not above the margin of
-/// 10⁻⁷ mm; and one whose curve crosses itself, a figure of eight, naming the curve.
+/// 10⁻⁷ mm.
 #[test]
 fn a_scroll_with_no_b_rep_is_refused_by_name() {
     let mut graph = Graph::new(Unit::Millimetre);
@@ -1949,11 +1933,6 @@ fn a_scroll_with_no_b_rep_is_refused_by_name() {
     assert_eq!(error, profile(node, ProfileProblem::Touch));
     let (node, error) = refused(gon(24, false), [Law::constant(10.0), Law::linear(1.0, 5e-8)]);
     assert_eq!(error, profile(node, ProfileProblem::Scale));
-    let curve = graph.add(Node::Curve(figure_of_eight())).unwrap();
-    let laws = [Law::constant(10.0), Law::constant(1.0)];
-    let root = add_scroll(&mut graph, Profile::Curve(curve), laws, PI);
-    let error = brep(&graph, root).err();
-    assert_eq!(error, Some(BrepError::Eval(EvalError::Crossing { node: curve })));
 }
 
 /// Faces past 2¹⁶ are refused before anything is built, naming the shape whose faces pass

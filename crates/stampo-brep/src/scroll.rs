@@ -224,7 +224,7 @@ pub(crate) fn outline(
             let Node::Curve(c) = graph.get(*id)? else {
                 return Err(BrepError::Unsupported { node });
             };
-            (curve_outline(c)?, orientation(*id, c)? > 0.0)
+            (curve_outline(c)?, orientation(c)? > 0.0)
         }
     };
     Ok(outline.wound(anticlockwise, clockwise))

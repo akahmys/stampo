@@ -42,7 +42,8 @@ in that unit.
 Planned and approved by the human (2026-11-07), with the TPMS, the first SDF-only node
 (ADR-0033):
 
-- **The flag** is `Node::has_brep`, an exhaustive `match`, false for a TPMS alone.
+- **The flag** is `Node::has_brep`, an exhaustive `match`, false for a TPMS alone. Since R3's
+  unit it reads the node's operands too, a revolution's profile deciding it (ADR-0012).
 - **The type.** `Graph::representation(root)` walks the nodes the root reaches and gives a
   `Representation`: a `Brepable`, or an `SdfOnly` naming the first SDF-only node found. The
   human chose these names over `WithBrep`. Only that walk makes either.

@@ -31,7 +31,7 @@ pub(crate) fn spans_of(
     let Node::Curve(curve) = graph.get(id)? else {
         return Err(BrepError::Unsupported { node });
     };
-    let turn = orientation(id, curve)?;
+    let turn = orientation(curve)?;
     let points = profile::scaled(node, curve.points(), scale)?;
     let knots = curve.knots();
     let degree = usize::try_from(curve.degree()).map_err(|_| BrepError::Spline { node })?;

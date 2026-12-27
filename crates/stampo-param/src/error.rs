@@ -159,6 +159,24 @@ pub enum GraphError {
         /// The node.
         node: NodeId,
     },
+    /// A profile's curve crosses itself: the polygon through its points, sixteen parts a span,
+    /// does (ADR-0012).
+    #[error("node {node}: its profile, curve {operand}, crosses itself")]
+    CurveCrossing {
+        /// The node.
+        node: NodeId,
+        /// The curve.
+        operand: NodeId,
+    },
+    /// A turned polygon touches the axis at a vertex neither of whose edges lies on it, so that
+    /// its solid touches itself at a point (ADR-0012).
+    #[error("node {node}: its profile touches the axis at vertex {vertex} alone")]
+    VertexOnAxis {
+        /// The node.
+        node: NodeId,
+        /// The vertex, by its place.
+        vertex: usize,
+    },
     /// A node's count of something is not the one its other parts call for.
     #[error("node {node}: {found} {what}, not {expected}")]
     Mismatch {
@@ -209,10 +227,10 @@ pub enum GraphError {
         /// What it makes.
         found: Kind,
     },
-    /// A turned profile's curve meets the axis other than along one run of its spans: at a
-    /// lone point, along two runs, or along all of it (ADR-0012).
+    /// A turned profile's curve meets the axis other than along runs of its spans: at a lone
+    /// point, or along all of it (ADR-0012).
     #[error(
-        "node {node}: its profile, curve {operand}, meets the axis other than along one run of its spans"
+        "node {node}: its profile, curve {operand}, meets the axis other than along runs of its spans"
     )]
     ProfileOnAxis {
         /// The node.

@@ -150,14 +150,6 @@ pub enum EvalError {
     /// one a graph has not checked.
     #[error("a curve or a law whose parts do not fit together")]
     InvalidCurve,
-    /// A closed curve crosses itself, as the polygon through the samples its turn is taken
-    /// from does: the sign its distance takes is wrong somewhere. A crossing between two
-    /// samples may be missed.
-    #[error("node {node}: the curve crosses itself")]
-    Crossing {
-        /// The curve's node.
-        node: NodeId,
-    },
     /// A loft's section turns the other way from its first, so that the two cannot blend
     /// control point by control point (ADR-0052).
     #[error("a loft's section {section} turns the other way from its first")]

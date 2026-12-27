@@ -1,18 +1,21 @@
 //! Points of a plane NURBS curve and its derivative (ARCHITECTURE.md §4.1), generic over
 //! the scalar (§4.5), and the point of a curve nearest a given one (§5.1).
 //!
-//! De Boor's algorithm on homogeneous points, (w·x, w·y, w): on the span holding the
-//! parameter, the degree's affine blends of the control points it reaches, then the
-//! division by the weight. Iterative, with no recursion (CODING.md Rule 15).
+//! De Boor's algorithm on homogeneous points, (w·x, w·y, w), as `stampo_param::bspline`
+//! blends them, then the division by the weight.
 //!
 //! The nearest point: each span sampled evenly, the best sample bracketed by its
 //! neighbours, the bracket narrowed by golden-section search on the squared distance, in
 //! at most the search's steps (CODING.md Rule 16). No derivative is needed.
 
-use stampo_param::{Curve, Curve3d, Graph, Kind, MAX_DEGREE, Node, NodeId, crosses};
+pub use stampo_param::bspline::Side;
+use stampo_param::bspline::{MOST_ROWS, Rows, blended};
+use stampo_param::{Curve, Curve3d, Graph, Kind, Node, NodeId};
 
 use crate::error::EvalError;
 use crate::scalar::Scalar;
+
+pub(crate) use stampo_param::bspline::Spline;
 
 /// The point of `curve` at parameter `u`, clamped to its first and last knot.
 ///
@@ -21,7 +24,7 @@ use crate::scalar::Scalar;
 /// [`EvalError::InvalidCurve`] if the curve's degree, knots, points and weights do not fit
 /// together, as one a graph has checked always does.
 pub fn point<T: Scalar>(curve: &Curve, u: f64) -> Result<[T; 2], EvalError> {
-    let [x, y, w]: [T; 3] = de_boor(&rows(curve), u)?;
+    let [x, y, w]: [T; 3] = de_boor(&curve.rows(), u)?;
     Ok([x / w, y / w])
 }
 
@@ -35,13 +38,6 @@ pub fn point_3d<T: Scalar>(curve: &Curve3d, u: f64) -> Result<[T; 3], EvalError>
     let [x, y, z, w]: [T; 4] = de_boor(&rows_3d(curve), u)?;
     Ok([x / w, y / w, z / w])
 }
-
-/// The most rows de Boor's algorithm blends, a checked curve's or law's order at most: its
-/// rows are held on the stack, so that a point allocates nothing.
-const MOST_ROWS: usize = MAX_DEGREE as usize + 1;
-
-/// De Boor's rows, each homogeneous: room for [`MOST_ROWS`], the degree's order used.
-type Rows<T, const N: usize> = [[T; N]; MOST_ROWS];
 
 /// Rows of zero, to be blended into.
 fn rows_of<T: Scalar, const N: usize>() -> Rows<T, N> {
@@ -61,7 +57,7 @@ fn rows_of<T: Scalar, const N: usize>() -> Rows<T, N> {
 ///
 /// [`EvalError::InvalidCurve`] as [`point`].
 pub fn tangent<T: Scalar>(curve: &Curve, u: f64, side: Side) -> Result<[T; 2], EvalError> {
-    let [dx, dy, dw, x, y, w]: [T; 6] = tangent_raw(&rows(curve), u, side)?;
+    let [dx, dy, dw, x, y, w]: [T; 6] = tangent_raw(&curve.rows(), u, side)?;
     Ok([(dx - dw * (x / w)) / w, (dy - dw * (y / w)) / w])
 }
 
@@ -107,35 +103,6 @@ fn tangent_raw<T: Scalar>(
     Ok([dx, dy, dw, x, y, w])
 }
 
-/// Which side of a parameter a one-sided derivative is taken from.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Side {
-    /// From the span that ends at or after the parameter, coming to it.
-    Before,
-    /// From the span that starts at or before the parameter, leaving it.
-    After,
-}
-
-/// A spline as de Boor's algorithm takes it: its degree, its knots, and its `count`
-/// homogeneous control rows, as `row` gives them. A curve's rows are (w·x, w·y, w); a
-/// law's, (w·v, 0, w).
-pub(crate) struct Spline<'a, R> {
-    pub(crate) degree: u32,
-    pub(crate) knots: &'a [f64],
-    pub(crate) count: usize,
-    pub(crate) row: R,
-}
-
-/// A curve's homogeneous rows.
-fn rows(curve: &Curve) -> Spline<'_, impl Fn(usize) -> Option<[f64; 3]> + '_> {
-    let row = |at: usize| {
-        let [x, y] = *curve.points().get(at)?;
-        let w = *curve.weights().get(at)?;
-        Some([w * x, w * y, w])
-    };
-    Spline { degree: curve.degree(), knots: curve.knots(), count: curve.points().len(), row }
-}
-
 /// A 3D curve's homogeneous rows.
 fn rows_3d(curve: &Curve3d) -> Spline<'_, impl Fn(usize) -> Option<[f64; 4]> + '_> {
     let row = |at: usize| {
@@ -171,59 +138,10 @@ fn blend<T: Scalar, const N: usize>(
 ) -> Result<(usize, f64), EvalError> {
     // An error is made only where there is one: `ok_or` would make it, and drop it, at
     // every point.
-    match blended(spline, u, side, levels, d) {
+    match blended(spline, u, side, levels, d, T::from_f64) {
         Some(found) => Ok(found),
         None => Err(EvalError::InvalidCurve),
     }
-}
-
-/// [`blend`], none where the spline's parts do not fit together: an index out of range is
-/// found by `?` on an `Option`, so that no error is made, and dropped, at each read.
-fn blended<T: Scalar, const N: usize>(
-    spline: &Spline<'_, impl Fn(usize) -> Option<[f64; N]>>,
-    u: f64,
-    side: Side,
-    levels: u32,
-    d: &mut Rows<T, N>,
-) -> Option<(usize, f64)> {
-    let knot = |i: usize| spline.knots.get(i).copied();
-    let p = usize::try_from(spline.degree).ok()?;
-    let levels = usize::try_from(levels).ok()?.min(p);
-    let n = spline.count.checked_sub(1)?;
-    if n < p {
-        return None;
-    }
-    let u = u.clamp(knot(p)?, knot(n + 1)?.max(knot(p)?));
-    // After: the last span k in p..=n, knots[k] < knots[k + 1], with knots[k] ≤ u. Before:
-    // the first with u ≤ knots[k + 1]. Found by halving the knots, which never decrease,
-    // never by walking them, a law having up to 100 000 (ADR-0043): the last knot no greater
-    // than u begins it, or at the domain's end the last below the end; the first no less
-    // ends it, or at the domain's start the first above the start.
-    let ends = spline.knots.get(p..=n + 1)?;
-    let (start, end) = (knot(p)?, knot(n + 1)?);
-    let at = match side {
-        Side::After if u < end => ends.partition_point(|k| *k <= u).checked_sub(1),
-        Side::After => ends.partition_point(|k| *k < end).checked_sub(1),
-        Side::Before if u > start => ends.partition_point(|k| *k < u).checked_sub(1),
-        Side::Before => ends.partition_point(|k| *k <= start).checked_sub(1),
-    };
-    // A domain of no length has no such span, and takes its first.
-    let k = p + at.filter(|j| *j <= n - p).unwrap_or(0);
-    for j in 0..=p {
-        let r = (spline.row)(j + k - p)?;
-        *d.get_mut(j)? = r.map(T::from_f64);
-    }
-    for r in 1..=levels {
-        for j in (r..=p).rev() {
-            let (lo, hi) = (knot(j + k - p)?, knot(j + 1 + k - r)?);
-            let alpha = T::from_f64((u - lo) / (hi - lo));
-            let one_less = T::from_f64(1.0) - alpha;
-            let a = *d.get(j - 1)?;
-            let b = *d.get(j)?;
-            *d.get_mut(j)? = core::array::from_fn(|c| one_less * a[c] + alpha * b[c]);
-        }
-    }
-    Some((k, u))
 }
 
 /// [`blended`] at a parameter `u` carrying its tangent, `uv` its value (ADR-0055): the
@@ -245,7 +163,7 @@ fn blended_at<T: Scalar, const N: usize>(
     let clamped = uv.clamp(lo, hi);
     let u = if (lo..=hi).contains(&uv) { u } else { T::from_f64(clamped) };
     let mut scratch = rows_of::<f64, N>();
-    let (k, _) = blended(spline, clamped, side, 0, &mut scratch)?;
+    let (k, _) = blended(spline, clamped, side, 0, &mut scratch, |v| v)?;
     let levels = usize::try_from(levels).ok()?.min(p);
     for j in 0..=p {
         let r = (spline.row)(j + k - p)?;
@@ -312,7 +230,7 @@ pub(crate) fn tangent_3d_at<T: Scalar>(
 /// A plane curve's derivative by its parameter at `u` carrying its tangent, one-sided, as
 /// [`tangent_3d_at`] (ADR-0055).
 fn tangent_at<T: Scalar>(curve: &Curve, u: T, uv: f64, side: Side) -> Result<[T; 2], EvalError> {
-    let spline = rows(curve);
+    let spline = curve.rows();
     let d = &mut rows_of::<T, 3>();
     let (k, u) = blended_at(&spline, u, uv, side, spline.degree.saturating_sub(1), d)
         .ok_or(EvalError::InvalidCurve)?;
@@ -339,7 +257,7 @@ pub(crate) fn polished_normal(
 ) -> Result<([f64; 2], f64), EvalError> {
     let own = (foot.normal, foot.u);
     let u = crate::scalar::Sens { v: foot.u, d: 1.0 };
-    let [x, y, w]: [crate::scalar::Sens; 3] = de_boor_at(&rows(curve), u, foot.u)?;
+    let [x, y, w]: [crate::scalar::Sens; 3] = de_boor_at(&curve.rows(), u, foot.u)?;
     let [tx, ty] = tangent_at(curve, u, foot.u, Side::After)?;
     let (cx, cy) = (x / w, y / w);
     let g = (cx - crate::scalar::Sens { v: q[0], d: 0.0 }) * tx
@@ -364,7 +282,7 @@ pub(crate) fn polished_normal(
 
 /// A plane curve's homogeneous point `(w·x, w·y, w)` at `u` (ADR-0055).
 pub(crate) fn homogeneous(curve: &Curve, u: f64) -> Result<[f64; 3], EvalError> {
-    de_boor(&rows(curve), u)
+    de_boor(&curve.rows(), u)
 }
 
 /// How the nearest point is searched for.
@@ -608,27 +526,15 @@ fn samples(
     Ok((out, spans))
 }
 
-/// The turn of the closed curve `curve`, of the node `node`: +1 if anticlockwise, −1 if
-/// clockwise, by the sign of the area its samples enclose.
+/// The turn of the closed curve `curve`: +1 if anticlockwise, −1 if clockwise, by the sign of
+/// the area its [`Curve::outline`] encloses. One crossing itself, which a graph refuses as a
+/// profile, has none that means anything.
 ///
 /// # Errors
 ///
-/// [`EvalError::InvalidCurve`] as [`point`], and [`EvalError::Crossing`] if the polygon
-/// through its samples, a repeated point taken once, crosses itself.
-pub fn orientation(node: NodeId, curve: &Curve) -> Result<f64, EvalError> {
-    let mut points = Vec::new();
-    for (u, _) in samples(curve.knots(), &Search::DEFAULT, &|_| Ok(0.0))?.0 {
-        points.push(point::<f64>(curve, u)?);
-    }
-    let mut polygon = points.clone();
-    polygon.dedup();
-    if polygon.len() > 1 && polygon.first() == polygon.last() {
-        polygon.pop();
-    }
-    if crosses(&polygon) {
-        return Err(EvalError::Crossing { node });
-    }
-    Ok(crate::sdf::turn(&points))
+/// [`EvalError::InvalidCurve`] as [`point`].
+pub fn orientation(curve: &Curve) -> Result<f64, EvalError> {
+    Ok(crate::sdf::turn(&curve.outline().ok_or(EvalError::InvalidCurve)?))
 }
 
 /// The curve node `id` of `graph`, a profile's operand, and its turn ([`orientation`]).
@@ -640,7 +546,7 @@ pub(crate) fn profile_curve(graph: &Graph, id: NodeId) -> Result<(&Curve, f64), 
     let Node::Curve(curve) = graph.get(id)? else {
         return Err(EvalError::WrongKind { node: id, expected: Kind::Curve });
     };
-    Ok((curve, orientation(id, curve)?))
+    Ok((curve, orientation(curve)?))
 }
 
 /// The signed distance from `p` to the region a closed curve bounds, negative inside, for a
@@ -876,7 +782,7 @@ fn golden(
 mod tests {
     use stampo_param::Curve;
 
-    use super::{Side, blend, point, rows, rows_of};
+    use super::{Side, blend, point, rows_of};
 
     /// A point's distance from where it should be: the rounding of a few operations.
     const TOLERANCE: f64 = 1e-12;
@@ -929,7 +835,7 @@ mod tests {
             for u in us {
                 for side in [Side::After, Side::Before] {
                     let clamped = u.clamp(knots[p], knots[n + 1]);
-                    let (k, _) = blend::<f64, 3>(&rows(curve), u, side, 0, &mut rows_of())?;
+                    let (k, _) = blend::<f64, 3>(&curve.rows(), u, side, 0, &mut rows_of())?;
                     assert_eq!(k, walked(knots, p, n, clamped, side), "u {u}, {side:?}");
                     checked += 1;
                 }

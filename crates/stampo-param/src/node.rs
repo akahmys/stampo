@@ -4,7 +4,7 @@ use crate::curve::{Curve, Curve3d};
 use crate::error::{GraphError, Requirement};
 use crate::graph::NodeId;
 use crate::law::Law;
-use crate::role::{Joined, Role};
+use crate::role::{Joined, Role, Shape};
 use crate::scalar::{Formula, Parameter, Value};
 use crate::template::Composite;
 
@@ -172,13 +172,21 @@ impl Node {
     }
 
     /// Whether the node has a B-rep, in principle if not yet built: false for an SDF-only
-    /// node, whose graphs are [`SdfOnly`](crate::SdfOnly) (ADR-0013).
-    #[must_use]
-    pub const fn has_brep(&self) -> bool {
-        !matches!(
-            self.role(),
-            Role::Joined(Joined::Blend(_) | Joined::Chamfer(_)) | Role::Meshed(_)
-        )
+    /// node, whose graphs are [`SdfOnly`](crate::SdfOnly) (ADR-0013), a revolution whose
+    /// profile meets the axis along more than one run among them; its operands as `get` finds
+    /// them.
+    pub(crate) fn has_brep<'g>(&self, get: impl Fn(NodeId) -> Option<&'g Self>) -> bool {
+        match self.role() {
+            Role::Joined(Joined::Blend(_) | Joined::Chamfer(_)) | Role::Meshed(_) => false,
+            Role::Shape(Shape::Revolution(r)) => {
+                let curve = match r.profile {
+                    Profile::Curve(c) => get(c),
+                    Profile::Polygon(_) => None,
+                };
+                r.is_one_piece(if let Some(Self::Curve(c)) = curve { Some(c) } else { None })
+            }
+            Role::Shape(_) | Role::Placed(_) | Role::Joined(_) | Role::Other(_) => true,
+        }
     }
 
     /// What the node makes.
@@ -231,8 +239,8 @@ impl Node {
     }
 
     /// Checks what the node asks of its operands beyond their kind: a profile's curve is
-    /// closed, and, turned about z, keeps to ρ ≥ 0 and meets the axis only along one run of
-    /// its spans (ADR-0012, amended 2026-11-09); a meridian keeps off the axis, every control
+    /// closed, and, turned about z, keeps to ρ ≥ 0 and meets the axis only along runs of its
+    /// spans (ADR-0012, amended 2026-12-27); a meridian keeps off the axis, every control
     /// point's ρ above zero; a thickening's law, a scroll's scale and a lattice's radius keep
     /// above zero, every control value above zero (ADR-0012, amended 2026-11-10); a
     /// lattice's radius has a bound on its slope (ADR-0059).
@@ -285,6 +293,28 @@ impl Node {
             return Err(GraphError::OpenProfile { node: id, operand: curve });
         }
         if turned { turned_curve(id, curve, c, closed) } else { Ok(()) }
+    }
+
+    /// The curves its profiles refer to, in its order.
+    pub(crate) fn profiles(&self) -> Vec<NodeId> {
+        let of = |profile: &Profile| match profile {
+            Profile::Curve(c) => Some(*c),
+            Profile::Polygon(_) => None,
+        };
+        match self.role() {
+            Role::Shape(Shape::Extrusion(e)) => of(&e.profile).into_iter().collect(),
+            Role::Shape(Shape::Revolution(r)) => of(&r.profile).into_iter().collect(),
+            Role::Shape(Shape::Scroll(s)) => of(&s.profile).into_iter().collect(),
+            Role::Shape(Shape::Sweep(s)) => of(&s.profile).into_iter().collect(),
+            Role::Shape(Shape::Loft(l)) => {
+                l.sections().iter().filter_map(|s| of(s.profile())).collect()
+            }
+            Role::Shape(Shape::Cylinder(_) | Shape::Thickening(_))
+            | Role::Placed(_)
+            | Role::Joined(_)
+            | Role::Meshed(_)
+            | Role::Other(_) => Vec::new(),
+        }
     }
 
     /// The nodes this node refers to, in its order: its structural operands, then the
@@ -1461,8 +1491,8 @@ fn check_operands(node: NodeId, operands: &[NodeId]) -> Result<(), GraphError> {
 /// from `z_min` to `z_max`.
 ///
 /// Inside is decided by the even-odd rule, and the distance is to the nearest edge: the
-/// signed distance is exact for a polygon that does not cross itself, which is not
-/// checked (ARCHITECTURE.md §4.1).
+/// signed distance is exact for a polygon that does not cross itself, as one added does not
+/// (ARCHITECTURE.md §4.1).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Extrusion {
     profile: Profile,
@@ -1865,7 +1895,7 @@ pub(crate) fn copies(node: NodeId, count: f64) -> Result<u32, GraphError> {
 
 /// Checks a curve `c`, the operand `curve` of node `id`, turned about z: a meridian, not
 /// `closed`, keeps off the axis, every control point's ρ above zero; a profile keeps to
-/// ρ ≥ 0 and meets the axis only along one run of its spans (ADR-0012, amended 2026-11-09).
+/// ρ ≥ 0 and meets the axis only along runs of its spans (ADR-0012, amended 2026-12-27).
 fn turned_curve(id: NodeId, curve: NodeId, c: &Curve, closed: bool) -> Result<(), GraphError> {
     let invalid = |parameter, requirement| GraphError::invalid(id, parameter, requirement);
     if !closed {
@@ -1877,15 +1907,15 @@ fn turned_curve(id: NodeId, curve: NodeId, c: &Curve, closed: bool) -> Result<()
     if c.points().iter().any(|[rho, _]| *rho < 0.0) {
         return Err(invalid("profile", Requirement::NonNegative));
     }
-    if !c.meets_axis_in_one_run() {
+    if !c.meets_axis_along_spans() {
         return Err(GraphError::ProfileOnAxis { node: id, operand: curve });
     }
     Ok(())
 }
 
 /// A closed polygon in the (ρ, z) half-plane, ρ the distance from the z axis, turned a full
-/// turn about the z axis. Its profile is checked as an extrusion's, and every vertex's ρ is
-/// at least zero.
+/// turn about the z axis. Its profile is checked as an extrusion's, every vertex's ρ is at
+/// least zero, and a vertex on the axis ends an edge on it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Revolution {
     profile: Profile,
@@ -1918,6 +1948,31 @@ impl Revolution {
         if polygon.iter().any(|[rho, _]| *rho < 0.0) {
             return Err(GraphError::invalid(node, "profile", Requirement::NonNegative));
         }
-        Ok(())
+        let on = |[rho, _]: &[f64; 2]| *rho <= 0.0;
+        let before = polygon.iter().cycle().skip(polygon.len().saturating_sub(1));
+        let after = polygon.iter().cycle().skip(1);
+        let lone = polygon
+            .iter()
+            .zip(before.zip(after))
+            .position(|(here, (before, after))| on(here) && !on(before) && !on(after));
+        match lone {
+            Some(vertex) => Err(GraphError::VertexOnAxis { node, vertex }),
+            None => Ok(()),
+        }
+    }
+
+    /// Whether its profile, the curve `curve` where it refers to one, meets the axis along no
+    /// more than one run: with more its solid's surface is not in one piece, which no B-rep is
+    /// built of (ADR-0012, amended 2026-12-27).
+    fn is_one_piece(&self, curve: Option<&crate::Curve>) -> bool {
+        let runs = match &self.profile {
+            Profile::Polygon(polygon) => {
+                let edges = polygon.iter().zip(polygon.iter().cycle().skip(1));
+                let on: Vec<bool> = edges.map(|([a, _], [b, _])| *a <= 0.0 && *b <= 0.0).collect();
+                crate::curve::runs(&on)
+            }
+            Profile::Curve(_) => curve.map_or(0, crate::Curve::runs_on_axis),
+        };
+        runs <= 1
     }
 }

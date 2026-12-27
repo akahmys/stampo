@@ -130,6 +130,8 @@ the share it must remove.
   (`meets_axis_in_one_run`). A polygon doing so is accepted by the graph and by the SDF,
   and refused by the B-rep (`stampo-brep` `revolution.rs` `off_axis` 108–128). Both as
   said here (`spikes/r3-profile`, 2026-12-27).
+- **Done (2026-12-27):** both forms are checked for crossing and at the axis when added, and a
+  profile of two runs is taken by its SDF alone.
 
 The shoelace sum is written twice since R8, in `sdf.rs`'s `turn` and `stampo-brep`
 `profile.rs`'s `turns_anticlockwise`.

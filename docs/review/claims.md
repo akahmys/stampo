@@ -130,7 +130,7 @@ rows with nothing of stampo's to test to scope, and left eighteen to the code's 
 | 145 | `Node::operands` lists scalars after the rest | scalars.rs `a_node_s_scalars_come_after_its_other_operands` | checks | group 5 |
 | 152 | Lists of numbers stay plain numbers | — | scope | the type's |
 | 153 | A cylinder on the z axis | cylinder.rs | checks | |
-| 157–166 | Profiles: polygon or closed curve; clamped, closed, ρ ≥ 0, one run on the axis; distance and sign | curves.rs, curve_profile.rs, sphere.rs, nearest.rs | checks | an unclamped curve untested |
+| 157–166 | Profiles: polygon or closed curve; clamped, closed, ρ ≥ 0, runs on the axis; distance and sign | curves.rs, curve_profile.rs, sphere.rs, nearest.rs | checks | an unclamped curve untested |
 | 169 | A curve's turn by its samples' area | curve_profile.rs `a_clockwise_circle_gives_the_same_cylinder` | checks | |
 | 169 | A curve's distance found once per column | — | scope | performance |
 | 170 | A polygon by even-odd, nearest edge | extrusion.rs, revolution.rs | checks | |
@@ -277,8 +277,8 @@ rows with nothing of stampo's to test to scope, and left eighteen to the code's 
 | 485–495 | Scrolls: fitted sides, pieces at knots, ends, a full turn's seam, winding, crossing refused, cones at an apex | write.rs | checks | |
 | 489 | At least a point every π/64 and five a piece | write.rs | touches | left to the code's reading, group 4 |
 | 491 | A scroll's face order | write.rs `a_scroll_s_faces_are_sides_start_end_in_order` | checks | names and corners in order, group 4 |
-| 498 | A lone vertex on the axis refused | write.rs | checks | |
-| 499 | Two runs along the axis refused | write.rs `a_profile_with_no_b_rep_is_refused_by_name` | checks | group 2 |
+| 498 | A lone vertex on the axis refused when added | curves.rs `a_turned_profile_meets_the_axis_along_runs_alone` | checks | |
+| 499 | Two runs along the axis have no B-rep | write.rs `a_profile_of_two_runs_along_the_axis_has_no_b_rep` | checks | group 2 |
 | 501–505 | A scroll near the axis, scaled to nothing, or not closing refused; the Bernstein bound | write.rs, clear.rs | checks | the 52 halvings untested |
 | 506–511 | Differences and intersections: one solid, names kept, operands refused by name | write.rs | checks | |
 | 514 | Nothing in common refused as `Kernel` | write.rs `solids_apart_have_no_b_rep_in_common` | checks | touching faces untested |
