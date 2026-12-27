@@ -11,7 +11,6 @@ use pentola::offset::{Options, offset_from};
 use pentola::sdf::Sdf;
 
 use super::nearest::{Nearest, sided};
-use super::qef;
 use super::scalar::{Dual, Probe, Scalar};
 use super::{Lattice, OpError};
 
@@ -61,14 +60,14 @@ impl Shifted {
 /// # Errors
 ///
 /// [`OpError::OffsetOverBudget`] if more regions would be made leaves than the lattice
-/// allows; those of [`qef::dc_mesh`]; brodo's from editing and reading the grids.
+/// allows; those of [`Nearest::of_surface`]; brodo's from editing and reading the grids.
 pub(crate) fn shift(
     solid: Sdf,
     hermite: &Hermite,
     distance: f64,
     lattice: &Lattice,
 ) -> Result<(Sdf, Shifted), OpError> {
-    let nearest = Nearest::new(qef::dc_mesh(hermite, lattice.voxel_size())?)?;
+    let nearest = Nearest::of_surface(hermite, lattice.voxel_size())?;
     let out = offset_from(solid, nearest.search(), distance, &most(lattice))?;
     let reach = distance.abs() + lattice.band_width();
     Ok((out, Shifted { nearest, reach, distance, for_blend: false }))

@@ -16,7 +16,6 @@ use pentola::sdf::Sdf;
 
 use super::nearest::{Nearest, sided};
 use super::offset::most;
-use super::qef;
 use super::scalar::{Dual, Probe, Scalar};
 use super::{Lattice, OpError};
 
@@ -26,7 +25,7 @@ use super::{Lattice, OpError};
 /// # Errors
 ///
 /// [`OpError::OffsetOverBudget`] if the inner surface would make more regions leaves
-/// than the lattice allows; those of [`qef::dc_mesh`]; brodo's errors from editing
+/// than the lattice allows; those of [`Nearest::of_surface`]; brodo's errors from editing
 /// and reading the grids.
 pub(crate) fn hollow(
     solid: Sdf,
@@ -34,7 +33,7 @@ pub(crate) fn hollow(
     thickness: f64,
     lattice: &Lattice,
 ) -> Result<(Sdf, Hollow), OpError> {
-    let nearest = Nearest::new(qef::dc_mesh(hermite, lattice.voxel_size())?)?;
+    let nearest = Nearest::of_surface(hermite, lattice.voxel_size())?;
     let out = shell_from(solid, nearest.search(), thickness, &most(lattice))?;
     let reach = thickness + lattice.band_width();
     Ok((out, Hollow { nearest, reach, thickness }))

@@ -66,8 +66,8 @@ impl Hard {
 }
 
 /// `a` and `b` joined by `operation` and `join`: the union's join, the difference's and the
-/// intersection's of negated values. The grids take it in `f64`, the pointwise field in its
-/// scalar, a dual number's gradient through it (ADR-0035, ADR-0054).
+/// intersection's of negated values, as the pointwise field takes it in its scalar, a dual
+/// number's gradient through it (ADR-0035, ADR-0054); in `f64`, pentola's grids' to the bit.
 pub(crate) fn blended<T: Scalar>(operation: Hard, a: T, b: T, join: Join) -> T {
     blended_with(operation, a, b, join, [0.0; 2])
 }

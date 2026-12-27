@@ -1,8 +1,10 @@
 //! A mesh's nearest point to a point, by pentola's search (ADR-0060): what an offset, a
 //! shell, a thickness field and a TPMS's sheet take their distance from (ADR-0032).
 
-use super::OpError;
+use brodo::hermite::Hermite;
+
 use super::mesh::Mesh;
+use super::{OpError, qef};
 
 /// The least distance an inside voxel or point is given, as pentola's offsets give it, so
 /// that one the mesh passes through stays inside.
@@ -21,6 +23,16 @@ impl Nearest {
     pub(crate) fn new(mesh: Mesh) -> Result<Self, OpError> {
         let mesh = colino::mesh::Mesh::new(mesh.vertices, mesh.triangles);
         Ok(Self(pentola::nearest::Nearest::new(&mesh)?))
+    }
+
+    /// The search over the Hermite-QEF surface of `hermite` at voxel spacing `h`
+    /// ([`qef::dc_mesh`]), which a solid's distances are taken from (ADR-0045).
+    ///
+    /// # Errors
+    ///
+    /// Those of [`qef::dc_mesh`] and [`Nearest::new`].
+    pub(crate) fn of_surface(hermite: &Hermite, h: f64) -> Result<Self, OpError> {
+        Self::new(qef::dc_mesh(hermite, h)?)
     }
 
     /// pentola's search itself, for its offsets and shells.

@@ -196,13 +196,13 @@ Whether one normal can serve every output is open: a spike first.
 
 ### R7. Searches and their tolerances
 
-**C1, C2.** Six searches, each with its own stopping rule:
+**C1, C2.** Five searches, each with its own stopping rule, the sixth, `offset.rs`
+`Nearest`'s rings, `pentola`'s since 2026-12-27 (ADR-0060):
 
 - `curve.rs` golden section and `refined`;
 - `map.rs` `solve`;
 - `foot.rs`;
 - `hermite.rs` `bisect`;
-- `offset.rs` `Nearest`'s rings;
 - `stampo-param` `interpolate.rs` `eliminate`.
 
 Constants with no derivation stated:
@@ -279,7 +279,8 @@ The unit decides what a user needs and records each removal in CHANGELOG.md.
   through a `BTreeMap` of cells. On the row of 10 000 it takes 1.442 s of 4.641 s.
 - **P, not measured:** each needs its share measured first.
   - `raster.rs` `rasterize` 54–61 evaluates each region's centre in turn;
-  - `offset.rs` `grown` 156–174 visits each leaf's neighbours in turn;
+  - `thickness.rs` `splits` visits each leaf's neighbours in turn, as `offset.rs`'s
+    `grown` did;
   - `thickness.rs` `thin_walls` 40–54 reads every voxel and its 26 neighbours;
   - `stampo-brep` `brep` 179–199 builds each instance's solid in turn.
 

@@ -16,14 +16,16 @@ use brodo::grid::Grid;
 use brodo::hermite::Hermite;
 use brodo::parallel::par_reduce;
 use brodo::topology::{LeafNumber, Location, Topology};
+use brodo::tree::Coord;
 
 use super::layers::{
-    Edit, LEAF_EDGE, LEAF_VOXELS, apply, origins, region_origin, set_tiles, steps_within, to_f32,
+    Edit, LEAF_EDGE, LEAF_VOXELS, apply, of_regions, origins, region_origin, set_tiles,
+    steps_within, to_f32,
 };
 use super::mesh::{step, world};
 use super::nearest::Nearest;
 use super::vector::{along, dot, sub};
-use super::{Lattice, OpError, qef};
+use super::{Lattice, OpError};
 
 /// The centres, in world coordinates, of the voxels on the medial axis of walls of
 /// `original` thinner than twice `half`, in the order of the grid's leaves, its depth from
@@ -132,7 +134,7 @@ fn full_depth_grid(
     let h = lattice.voxel_size();
     let mut depths = full_leaves(original, lattice)?;
     let reach = leaf_diagonal(depths.topology(), h)?;
-    let nearest = Nearest::new(qef::dc_mesh(hermite, h)?)?;
+    let nearest = Nearest::of_surface(hermite, h)?;
     let normals = Normals::new(depths.topology())?;
     let transform = &lattice.voxel_to_world();
     let orig_t = original.topology();
@@ -205,18 +207,19 @@ fn push_tile_leaves(
     Ok(())
 }
 
+/// The least and the largest of `origins` along each axis, or none of none.
+fn corners(origins: &[Coord]) -> Option<[Coord; 2]> {
+    let first = *origins.first()?;
+    Some(origins.iter().fold([first; 2], |[lo, hi], o| {
+        [[0, 1, 2].map(|a| lo[a].min(o[a])), [0, 1, 2].map(|a| hi[a].max(o[a]))]
+    }))
+}
+
+/// The diagonal of the box of `t`'s leaves, `t` holding no tile, and two voxels.
 fn leaf_diagonal(t: &Topology, h: f64) -> Result<f64, OpError> {
-    let (mut lo, mut hi) = ([i32::MAX; 3], [i32::MIN; 3]);
-    for n in t.leaf_numbers() {
-        let o = t.leaf_origin(n)?;
-        for a in 0..3 {
-            lo[a] = lo[a].min(o[a]);
-            hi[a] = hi[a].max(o[a]);
-        }
-    }
-    if lo[0] > hi[0] {
+    let Some([lo, hi]) = corners(&origins(t)?) else {
         return Ok(h);
-    }
+    };
     let edge = LEAF_EDGE as f64;
     let d = [0, 1, 2].map(|a| (f64::from(hi[a]) - f64::from(lo[a]) + edge) * h);
     Ok((d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt() + 2.0 * h)
@@ -293,23 +296,17 @@ impl Medial<'_> {
 }
 
 /// Bins `balls` (already sorted by descending `r`) into every active leaf their bounding box
-/// overlaps.
+/// overlaps, `t` holding no tile.
 fn bin_balls(t: &Topology, balls: &[Ball], h: f64) -> Result<Vec<Vec<usize>>, OpError> {
     let step_i32 = i32::try_from(LEAF_EDGE).map_err(|_| OpError::MeshTooLarge)?;
     let mut origin_to_idx = BTreeMap::new();
-    let (mut min_o, mut max_o) = ([i32::MAX; 3], [i32::MIN; 3]);
     for n in t.leaf_numbers() {
-        let o = t.leaf_origin(n)?;
-        origin_to_idx.insert(o, n.get() as usize);
-        for a in 0..3 {
-            min_o[a] = min_o[a].min(o[a]);
-            max_o[a] = max_o[a].max(o[a]);
-        }
+        origin_to_idx.insert(t.leaf_origin(n)?, n.get() as usize);
     }
     let mut bins = vec![Vec::new(); t.leaf_count()];
-    if origin_to_idx.is_empty() {
+    let Some([min_o, max_o]) = corners(&origins(t)?) else {
         return Ok(bins);
-    }
+    };
     for (bi, ball) in balls.iter().enumerate() {
         let r_vox = ceil_voxels(ball.reach / h);
         let lo = [0, 1, 2].map(|a| {
@@ -406,16 +403,11 @@ fn depth_grid(
     let h = lattice.voxel_size();
     let band = lattice.band_width();
     let reach = half + 2.0 * h;
-    let nearest = Nearest::new(qef::dc_mesh(hermite, h)?)?;
-    let mut depths = Grid::new(0.0_f32);
-    let mut edits = Vec::new();
-    for n in original.topology().leaf_numbers() {
-        edits.push(Edit::Activate(original.topology().leaf_origin(n)?));
-    }
-    for n in original.topology().tile_numbers() {
-        edits.push(Edit::AddTile(original.topology().tile(n)?.1));
-    }
-    depths.edit(|e| apply(e, &edits))?;
+    let nearest = Nearest::of_surface(hermite, h)?;
+    let regions = origins(original.topology())?;
+    let (leaves, tiles) = regions.split_at(original.topology().leaf_count());
+    // Zero outside; the tiles, and then the leaves, are valued below.
+    let mut depths = of_regions(leaves, tiles, 0.0)?;
     if reach > band {
         let splits = splits(depths.topology(), reach, h, lattice.max_regions())?;
         depths.edit(|e| apply(e, &splits))?;
@@ -472,15 +464,9 @@ fn splits(t: &Topology, reach: f64, h: f64, max_regions: u64) -> Result<Vec<Edit
 
 /// The largest extent of the leaves' and tiles' origins along an axis, in leaf edges.
 fn extent(t: &Topology) -> Result<i64, OpError> {
-    let mut lo = [i64::MAX; 3];
-    let mut hi = [i64::MIN; 3];
-    for o in origins(t)? {
-        for a in 0..3 {
-            lo[a] = lo[a].min(i64::from(o[a]));
-            hi[a] = hi[a].max(i64::from(o[a]));
-        }
-    }
-    Ok((0..3).map(|a| (hi[a] - lo[a]).max(0) / LEAF_EDGE).max().unwrap_or(0))
+    let [lo, hi] = corners(&origins(t)?).unwrap_or_default();
+    let along = |a: usize| (i64::from(hi[a]) - i64::from(lo[a])) / LEAF_EDGE;
+    Ok(along(0).max(along(1)).max(along(2)))
 }
 
 /// Collects leaf voxels on the discrete medial axis whose depth lies in `(0, half)`.
