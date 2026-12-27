@@ -216,11 +216,18 @@ python3 scripts/audit/retrospective.py || ERROR=1
 echo "[PLANNING §6, T13] A spike's report quotes only figures its output prints, its times timed..."
 python3 scripts/audit/reports.py || ERROR=1
 
-echo "[Gate] The tests, each binary at most 80 s of CPU and 2 GB held, those needing DRAWEXE too..."
-if [ "$STAGE" = version ]; then
-    python3 scripts/audit/tests.py --version || ERROR=1
+# The slow steps run only once every step above passes: the gate fails either way, and is run
+# whole again on the tree mended (ADR-0021 G7).
+if [ $ERROR -ne 0 ]; then
+    echo "[Gate] The tests, and what follows them, not run: a step above failed"
+    STAGE=stopped
 else
-    python3 scripts/audit/tests.py || ERROR=1
+    echo "[Gate] The tests, each binary at most 80 s of CPU and 2 GB held, those needing DRAWEXE too..."
+    if [ "$STAGE" = version ]; then
+        python3 scripts/audit/tests.py --version || ERROR=1
+    else
+        python3 scripts/audit/tests.py || ERROR=1
+    fi
 fi
 
 if [ "$STAGE" = version ]; then

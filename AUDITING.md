@@ -4,7 +4,7 @@
 > [CODING.md](CODING.md) and [TESTING.md](TESTING.md); how each tool works is in its own
 > docstring or comments.
 
-One script runs everything, the tests last: [`scripts/audit/verify_compliance.sh`](scripts/audit/verify_compliance.sh).
+One script runs everything, the tests last, and only when every step before them passes: [`scripts/audit/verify_compliance.sh`](scripts/audit/verify_compliance.sh).
 It must end `=== AUDIT PASSED ===`. It needs `cargo`, `cargo-deny`, `betterleaks`,
 `python3` and `git`, and stops if one is missing; cargo-deny's, betterleaks' and
 cargo-fuzz's versions are `project.py`'s. It runs with `RUSTFLAGS` empty (CODING.md

@@ -1,7 +1,7 @@
 # ADR-0021: A unit ends in a commit, pushed through the gate
 
 - **Status**: Amended
-- **Date**: 2026-10-24, rewritten 2026-12-18
+- **Date**: 2026-10-24, rewritten 2026-12-18 and 2026-12-27
 
 ## Context
 
@@ -36,6 +36,12 @@ The human decided:
   owner deciding). A commit staging part of the tree the gate passed on is refused the
   line, the gate having judged another tree; a copy's commit by `copy_gate.py`, made
   before its gate runs, quotes none.
+- **G7.** The gate runs its tests, and at a version the fuzz round and the probe, only once
+  every step before them has passed. A gate failed by an earlier step fails whatever they
+  say, and is run whole again on the tree mended: a fuzz lock file, a recursion misread and
+  a self-test's case had each been waited for through the tests (the retrospective of
+  2026-12-27, the owner deciding). What a failed gate no longer shows is a test failing
+  beside the step, found by the run after.
 - Rejected: pushing in batches, or only when asked; a push without the hook, which left
   the gate's passing to nothing.
 
