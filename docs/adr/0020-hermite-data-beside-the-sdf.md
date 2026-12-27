@@ -406,3 +406,24 @@ What it changes in an output once built: normals of most shapes with a sweep, a 
 sheet, an offset or a shell, and the SDF's bits of shells, offsets and blends of curved operands
 and of M4's housing. One test, `a_scroll_has_its_sides_and_ends`, expects the mean of two faces'
 normals at a point on both, where B gives one face's.
+
+### As built (R6)
+
+Built as decided, with three things its prototype showed that the spike had not:
+
+- **Feet through two meshes.** The spike judged no shell of an offset, nor an opening or a
+  closing, each a mesh made of a mesh: B found their feet on the first mesh's own values, not
+  its solid's surface, and every normal was off, by up to 0.21 rad on a torus. The foot is
+  found on the solid through two meshes, and past two is the mesh's direction: each level more
+  took about 8 times as long, an offset four deep on a torus 15 s.
+- **A blend's redistanced operand** never had its foot sought by B, the step deciding there
+  being its solid's: a fillet on a lofted cone lay up to 0.038 rad off its closed form, now
+  within 1e-6.
+- **A distance's gradient within rounding of its face** may point the wrong way: 2 of the
+  crossings of 120 whole-number shapes had their normal reversed by B, on an edge tangent to a
+  turned face. The face's own normal is taken where the two disagree. None of 8000 more was
+  then refused or wrong where one face passes.
+
+Where a crossing lies off a sheet by its mesh's error and the edge grazes the surface, the
+surface's normal points against the edge, which brodo refuses; item 3 takes out its component
+along the edge, 3 crossings of a gyroid of period 10.37 being 0.0123 rad off by it.

@@ -46,7 +46,7 @@ a tilted cut of a cylinder, Hermite data matched the reference to f32's rounding
   measured in steps of a hundredth); `band::widened` takes it as it takes a blend's radius.
 - Everything else is a blend's: operands redistanced by ADR-0035's structural choice, the
   grid join and the pointwise field (`f64` and duals) by the same paths with the bevel in
-  the round join's place, Hermite normals by central differences, and crossings on the
+  the round join's place, Hermite normals by its operands' feet (ADR-0020), and crossings on the
   bevel in a group of their own, `chamfer<node>:bevel`.
 
 ## Consequences

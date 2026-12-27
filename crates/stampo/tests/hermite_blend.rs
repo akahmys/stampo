@@ -3,7 +3,7 @@
 //! three pairs (`spikes/q13-smooth/REPORT.md`), moved off the lattice, joined three ways by
 //! a radius of 0.75, at a voxel of 0.25 and a band of 3, and each pair's hard union, the
 //! comparison's own case. A beam and a plate thickened, found numerically, are joined the
-//! three ways too, its normals within `NUMERIC`, by central differences (ADR-0020).
+//! three ways too, its normals by its operands' feet (ADR-0020).
 //!
 //! - **The fraction.** Each crossing's is where the closed form changes sign along its
 //!   edge, found by bisection in `f64`, within 10⁻⁶: an `f32`'s rounding, about 6 × 10⁻⁸,
@@ -40,11 +40,6 @@ const R: f64 = 0.75;
 const FRACTION: f64 = 1e-6;
 /// A normal's error against the reference by central differences.
 const NORMAL: f64 = 1e-6;
-/// The same where an operand is found numerically, its normals by central differences of
-/// 10⁻³ of a voxel: 2.3 × 10⁻⁶ at most (2026-11-13, the test's pairs).
-/// Normal bound for a `Thickening` operand redistanced via QEF (ADR-0035 Q31) on `beam-plate`'s
-/// rounded plate rim (curvature radius `0.5 = h`).
-const NUMERIC: f64 = 0.5;
 /// Fraction bound for a `Thickening` operand redistanced via QEF (ADR-0035 Q31) on `beam-plate`'s
 /// rounded plate rim.
 const NUMERIC_FRACTION: f64 = 0.3;
@@ -315,8 +310,8 @@ fn a_blend_s_crossings_are_the_rolling_ball_s() -> Result<(), BoxError> {
 }
 
 /// A beam blended with a thickening, found numerically, three ways: the fillet's normals,
-/// and those of the thickening's faces where the blend subtracts it, by central
-/// differences of the field, as its own are (the review's defect #9, ADR-0035).
+/// and those of the thickening's faces where the blend subtracts it, by the operands' feet
+/// (the review's defect #9, ADR-0020, ADR-0035).
 /// Since Q31 (ADR-0035 option d), `Thickening` is redistanced via Hermite-QEF before the
 /// blend, so fillet crossings may shift by QEF's O(h²) discretisation (measured 5.54e-4).
 #[test]
@@ -326,7 +321,7 @@ fn a_blend_of_a_shape_found_numerically_has_its_normals() -> Result<(), BoxError
     for operation in
         [BlendOperation::Union, BlendOperation::Difference, BlendOperation::Intersection]
     {
-        let found = check("beam-plate", beam, plate, Some(operation), NUMERIC_FRACTION, NUMERIC)?;
+        let found = check("beam-plate", beam, plate, Some(operation), NUMERIC_FRACTION, NORMAL)?;
         assert!(
             found.fillet > 0 && found.normals > 100 && found.thickening > 0,
             "{operation:?}: {} fillet crossings, {} normals checked, {} the plate's",

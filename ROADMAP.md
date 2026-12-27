@@ -9,14 +9,14 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the rework's R5 (2026-12-27, ADR-0017): a graph's instances are walked once for all
-  that reads them, a node's parts told by one function to the SDF and the B-rep; a refusal of
-  nested offsets costs no more by their paths; a sensitivity's meshes are its field's.
+- **Done**: the rework's R6 (2026-12-28, ADR-0020): a crossing's normal is the exact gradient
+  of the term deciding it, an offset's, a shell's, a sheet's or a redistanced operand's at its
+  foot; whole-number profiles are refused no more.
 - **Next**, in the owner's order (2026-11-30), each unit's plan approved first
   (PLANNING.md §7):
   1. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
-     R2, R3, R4, R5 and R8 done; R6 decided by its spike, ADR-0020, and to be built); then the code read crate by crate, by a subagent given the code
+     R2, R3, R4, R5, R6 and R8 done); then the code read crate by crate, by a subagent given the code
      alone as well as by the session, each finding a test failing before its fix; then the
      documents against measurement and the rules enforced by nothing, about twenty units.
      `docs/review/` is removed when it closes.
@@ -118,11 +118,12 @@ History is in git.
   - M4's housing at a voxel of 2 has 60 Hermite crossings one side alone has, against the
     housing moved 1e-7 along ADR-0044's probe, before R3's unit as after it (2026-12-27).
     Why is unmeasured; its one profile is a polygon.
-  - A TPMS's crossing has now and then its mesh's normal, not its surface's, up to 0.193 rad
-    off, 6 of 5901 on a diamond of period 7.3 at a voxel of 0.5, before R4 as after
-    (2026-12-27, [docs/review/rework.md](docs/review/rework.md) R6); a cylinder less a sheet
-    was refused by `NoNormal` at one crossing. Both, and the refusal of whole-number profiles,
-    end with R6's unit (ADR-0020, amended 2026-12-28).
+  - An opening of a loft takes 18 times as long as by its mesh's normals, 1.06 s for 0.058:
+    at its rounded rims the foot lies on an edge, and the search runs all its moves before it
+    gives up (2026-12-28, ADR-0020).
+  - A redistanced blend operand's value is its mesh's in the field and its own where a
+    crossing's face is decided (`grid/offset.rs` `Shifted::dual`), so that a crossing where
+    the fillet meets a face may be named the other's (2026-12-28).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
   - ADR-0012's spike bounded a curve's change by 2.063e-10 and M3's bracket's by 119
     crossings moved; measured wider on the code built, 5.601e-10, and 132 made or gone.
@@ -130,7 +131,7 @@ History is in git.
     bracket's, nor a curve profile's sensitivity past one (2026-12-27).
   - No test held a sheet's normal off the lattice: `tests/tpms.rs`'s periods, 10 and 20,
     show none of the mesh's normals that five others do (2026-12-27).
-- **Units since the last retrospective**: 3 (at most 5)
+- **Units since the last retrospective**: 4 (at most 5)
 
 ## 2. Milestones
 

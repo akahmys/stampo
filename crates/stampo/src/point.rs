@@ -23,7 +23,9 @@ use stampo_param::{
 
 use crate::bounds::shape_bounds;
 use crate::error::EvalError;
+use crate::foot;
 use crate::grid::csg::{self, Hard, Join};
+use crate::grid::nearest::{Nearest, sided};
 use crate::grid::offset::Shifted;
 use crate::grid::shell::Hollow;
 use crate::reach::{Held, Kind, Reaches, Walk};
@@ -31,6 +33,7 @@ use crate::scalar::{Dual, Probe, Scalar, Sens, probe, signed};
 use crate::settings::Settings;
 use crate::tpms::SheetField;
 use crate::transform::Placement;
+use crate::vector::{dot, length, sub, unit};
 use crate::walked::{Parts, Walked};
 use crate::{Instance, Kept, ShapeField, Sheets, shape_field_by};
 
@@ -95,6 +98,12 @@ pub(crate) const fn join_face(join: Join) -> (&'static str, &'static str) {
     }
 }
 
+/// The meshes made of meshes through which a gradient is taken by feet: an opening's or a
+/// closing's two offsets, or a shell's of an offset. Each more takes about 8 times as long, an
+/// offset four deep on a torus 15 s where two take 0.3 s (2026-12-28), and a graph nests
+/// offsets without a limit; past it, the direction from the mesh's nearest point is taken.
+const LEVELS: usize = 2;
+
 /// The field of a graph's root, ready to evaluate at any point.
 pub(crate) struct Pointwise<'g> {
     /// The steps, each after those it joins, the root's last, each with its node.
@@ -125,28 +134,18 @@ pub(crate) struct Decider<'p, 'g> {
     pub(crate) path: &'p str,
 }
 
-/// How a blend's fillet's or a chamfer's bevel's normal is obtained (ADR-0035, Q31).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum FilletGradient {
-    /// Both operands are exact-distance primitives: use the rolling ball's analytic gradient.
-    Analytic,
-    /// At least one operand was redistanced via Hermite-QEF: use central differences.
-    Redistanced,
-}
-
 /// What decides the field at a point.
 pub(crate) enum Decided<'p, 'g> {
     /// A shape's face: its field, and where it is placed.
     Shape(&'p ShapeField<'g>, &'p Placement),
     /// A blend's rolling ball, both its operands within the radius, or a chamfer's bevel,
     /// below both (ADR-0035, ADR-0054); its join.
-    Fillet(FilletGradient, Join),
-    /// A shell's inner surface: its solid's surface as meshed, and its solid's place
-    /// (ADR-0036).
-    Inner(&'p Hollow, usize),
-    /// An offset, opening or closing surface: its operand's QEF surface, its operand's place,
-    /// and its kind (`"offset"`, `"opening"`, or `"closing"`).
-    Offset(&'p Shifted, usize, &'static str),
+    Fillet(Join),
+    /// A shell's inner surface (ADR-0036).
+    Inner,
+    /// An offset, opening or closing surface, by its kind (`"offset"`, `"opening"`, or
+    /// `"closing"`).
+    Offset(&'static str),
 }
 
 impl<'g> Pointwise<'g> {
@@ -272,52 +271,8 @@ impl<'g> Pointwise<'g> {
         Ok(self.join(walk, p, &Plain(p))?.0)
     }
 
-    /// Each shell's region at `p`, by its step's place: true where its inner surface decides
-    /// the wall, d below −t/2, as [`Hollow::wall`] has it.
-    pub(crate) fn regions(
-        &self,
-        walk: &mut Walk,
-        p: [f64; 3],
-    ) -> Result<BTreeMap<usize, bool>, EvalError> {
-        let regions = std::cell::RefCell::new(BTreeMap::new());
-        let shape = |field: &ShapeField<'g>, placement: Placement| value_at(field, placement, p);
-        let wall = |k, hollow: &Hollow, solid| {
-            let (wall, inner) = hollow.wall(solid, p);
-            regions.borrow_mut().insert(k, inner);
-            Ok((wall, inner))
-        };
-        let shifted = |s: &Shifted, solid| (s.value(solid, p), s.distance != 0.0);
-        self.join(walk, p, &Closures { shape, blend: csg::blended, wall, shifted })?;
-        Ok(regions.into_inner())
-    }
-
-    /// The field at `q`, unclamped within the band, each shell taken in its region of
-    /// `regions`: its wall where its inner surface decides there, its solid's φ elsewhere, so
-    /// that a crossing's differences take the term deciding it, not the mesh's distance just
-    /// inside a solid's surface (ADR-0036, Q25).
-    pub(crate) fn phi_held(
-        &self,
-        walk: &mut Walk,
-        regions: &BTreeMap<usize, bool>,
-        use_blend_qef: bool,
-        q: [f64; 3],
-    ) -> Result<f64, EvalError> {
-        let shape = |field: &ShapeField<'g>, placement: Placement| value_at(field, placement, q);
-        let wall = |k, hollow: &Hollow, solid| {
-            Ok(if regions.get(&k) == Some(&true) { hollow.wall(solid, q) } else { (solid, false) })
-        };
-        let shifted = |s: &Shifted, solid| {
-            if s.for_blend && !use_blend_qef {
-                (solid, false)
-            } else {
-                (s.value(solid, q), s.distance != 0.0)
-            }
-        };
-        Ok(self.join(walk, q, &Closures { shape, blend: csg::blended, wall, shifted })?.0)
-    }
-
-    /// The value and gradient of the step at `place` alone at `p`: a shell's solid's, where
-    /// its inner surface's normal is found (ADR-0036).
+    /// The value and gradient of the step at `place` alone at `p`, a mesh's distance's
+    /// gradient the direction from the mesh's nearest point.
     pub(crate) fn step_dual(
         &self,
         walk: &mut Walk,
@@ -327,9 +282,93 @@ impl<'g> Pointwise<'g> {
         Ok(self.reached(walk, p, place, &Duals(p, probe()))?.0)
     }
 
+    /// The value and gradient at `p` of the step at `place`, as [`Pointwise::step_dual`] but
+    /// where an offset, a shell's inner surface or a blend of such decides it: the distance to
+    /// the operand's own nearest point, its foot, in place of its mesh's (ADR-0020), that
+    /// foot found on the operand's own such values where it is made so too, through
+    /// [`LEVELS`] of them.
+    pub(crate) fn exact(
+        &self,
+        walk: &mut Walk,
+        place: usize,
+        p: [f64; 3],
+    ) -> Result<Dual, EvalError> {
+        self.by_feet(walk, place, LEVELS, p)
+    }
+
+    /// [`Pointwise::exact`] through `levels` meshes.
+    // Bounded recursion: `LEVELS` meshes, and a blend's operands at each, which are no
+    // blends, one being redistanced.
+    fn by_feet(
+        &self,
+        walk: &mut Walk,
+        place: usize,
+        levels: usize,
+        p: [f64; 3],
+    ) -> Result<Dual, EvalError> {
+        let missing = GraphError::UnknownNode(self.root);
+        let (joined, by) = self.reached(walk, p, place, &Duals(p, probe()))?;
+        // A blend's operand redistanced decides nothing itself, its solid's face named.
+        let redistanced =
+            matches!(self.steps.get(place), Some((_, Step::Offset(_, s, ..))) if s.for_blend);
+        let by = if redistanced { place } else { by };
+        let own = match self.steps.get(by).ok_or(missing)?.1 {
+            Step::Blend(operation, join, [a, b], _) => {
+                let mut at = |k| self.by_feet(walk, k, levels, p);
+                let (a, b) = (at(a)?, at(b)?);
+                csg::blended(operation, a, b, join)
+            }
+            _ if levels == 0 => return Ok(joined),
+            Step::Offset(solid, ref s, ..) if s.distance != 0.0 || s.for_blend => {
+                let d = self.footed(walk, (solid, levels), (&s.nearest, s.reach), p)?;
+                d - Dual::from_f64(s.distance)
+            }
+            Step::Shell(solid, ref hollow, _) => {
+                let d = self.footed(walk, (solid, levels), (&hollow.nearest, hollow.reach), p)?;
+                -d - Dual::from_f64(hollow.thickness)
+            }
+            Step::Offset(..)
+            | Step::Shape(..)
+            | Step::Union(_)
+            | Step::Difference(_)
+            | Step::Larger(_) => return Ok(joined),
+        };
+        let turned = by != place && {
+            let g = self.step_dual(walk, by, p)?.gradient;
+            dot(joined.gradient, g) < 0.0
+        };
+        Ok(if turned { -own } else { own })
+    }
+
+    /// The signed distance at `p` to the surface of the step at `solid` and its gradient, the
+    /// surface's own at its point nearest `p`, found from `nearest`, its mesh's nearest point
+    /// within `reach`; to the mesh, and from it, where none is found, as at a concave edge;
+    /// with no gradient past the reach.
+    fn footed(
+        &self,
+        walk: &mut Walk,
+        (solid, levels): (usize, usize),
+        (nearest, reach): (&Nearest, f64),
+        p: [f64; 3],
+    ) -> Result<Dual, EvalError> {
+        let side = self.step_dual(walk, solid, p)?.value;
+        let (distance, start) = nearest.nearest(p, reach);
+        let Some(q) = start else {
+            return Ok(Dual::new(sided(side, distance), [f64::NAN; 3], &probe()));
+        };
+        let surface = |s: [f64; 3]| -> Result<Option<(f64, [f64; 3])>, EvalError> {
+            let d = self.by_feet(walk, solid, levels.saturating_sub(1), s)?;
+            Ok(d.gradient.iter().all(|c| c.is_finite()).then_some((d.value, d.gradient)))
+        };
+        let (distance, outward) = match foot::foot(surface, p, q, reach)? {
+            Some((x, g)) => (length(sub(p, x)), unit(g)),
+            None => (distance, unit(sub(p, q)).map(|c| if side < 0.0 { -c } else { c })),
+        };
+        Ok(Dual::new(sided(side, distance), outward, &probe()))
+    }
+
     /// The field at `p` with its gradient, of the term the joins chose, and the shape whose
-    /// term it is. A field found numerically has no gradient here: NaN, so that it is never
-    /// taken for one.
+    /// term it is.
     pub(crate) fn decided(
         &self,
         walk: &mut Walk,
@@ -341,28 +380,14 @@ impl<'g> Pointwise<'g> {
                 let by = Decided::Shape(field, placement);
                 Decider { place, node: *node, by, path }
             }
-            Some((node, Step::Blend(_, join, [a, b], path))) => {
-                let redistanced = matches!(
-                    self.steps.get(*a),
-                    Some((_, Step::Offset(_, s, ..))) if s.for_blend
-                ) || matches!(
-                    self.steps.get(*b),
-                    Some((_, Step::Offset(_, s, ..))) if s.for_blend
-                );
-                let gradient = if redistanced {
-                    FilletGradient::Redistanced
-                } else {
-                    FilletGradient::Analytic
-                };
-                Decider { place, node: *node, by: Decided::Fillet(gradient, *join), path }
+            Some((node, Step::Blend(_, join, _, path))) => {
+                Decider { place, node: *node, by: Decided::Fillet(*join), path }
             }
-            Some((node, Step::Shell(solid, hollow, path))) => {
-                let by = Decided::Inner(hollow, *solid);
-                Decider { place, node: *node, by, path }
+            Some((node, Step::Shell(.., path))) => {
+                Decider { place, node: *node, by: Decided::Inner, path }
             }
-            Some((node, Step::Offset(solid, shifted, kind, path))) => {
-                let by = Decided::Offset(shifted, *solid, kind);
-                Decider { place, node: *node, by, path }
+            Some((node, Step::Offset(_, _, kind, path))) => {
+                Decider { place, node: *node, by: Decided::Offset(kind), path }
             }
             _ => return Err(GraphError::UnknownNode(self.root).into()),
         };
@@ -618,11 +643,16 @@ struct Duals([f64; 3], Probe);
 impl<'g> Terms<'g, Dual> for Duals {
     fn shape(
         &self,
-        _: NodeId,
+        node: NodeId,
         field: &ShapeField<'g>,
         placement: Placement,
     ) -> Result<Dual, EvalError> {
-        dual_at(field, placement, self.0, &self.1)
+        let d = dual_at(field, placement, self.0, &self.1)?;
+        if !field.numeric() {
+            return Ok(d);
+        }
+        let gradient = field.gradient(node, placement.invert(self.0))?;
+        Ok(Dual { gradient: placement.direction(gradient), ..d })
     }
     fn blend(&self, operation: Hard, a: Dual, b: Dual, join: Join) -> Dual {
         csg::blended(operation, a, b, join)
@@ -703,6 +733,7 @@ impl Pointwise<'_> {
     }
 }
 
+#[cfg(test)]
 /// Terms by closures, a shape's, a blend's, a shell's wall and an offset's surface.
 struct Closures<S, B, W, O> {
     /// A shape's value.
@@ -715,6 +746,7 @@ struct Closures<S, B, W, O> {
     shifted: O,
 }
 
+#[cfg(test)]
 impl<'g, T, S, B, W, O> Terms<'g, T> for Closures<S, B, W, O>
 where
     S: Fn(&ShapeField<'g>, Placement) -> Result<T, EvalError>,

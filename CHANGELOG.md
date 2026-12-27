@@ -37,6 +37,15 @@ are pentola's (ADR-0060). A normal of Hermite data, a thickness or a TPMS's shee
 in its last bits; where two triangles are as near, a normal, and a thickness taken by it,
 may take the other's. The regions `EvalError::OffsetOverBudget` counts may differ.
 
+A crossing's normal is the exact gradient of the surface it lies on, where it was found by
+central differences or from a mesh (ADR-0020), which changes an output: the Hermite normals
+of thickenings, scrolls, sweeps, lofts, sheets, offsets, openings, closings, shells and
+blends of these, a normal of a fillet having lain up to 0.96 rad off. The SDF, and so its
+crossings and meshes, changes where a shape is made of such an operand's mesh: a shell,
+an offset, an opening, a closing or a blend of a curved solid. Shapes refused with
+`EvalError::NoNormal`, whole-number profiles among them, now have Hermite data. An offset
+or an opening of a sweep or a loft takes longer.
+
 A TPMS placed by a transform is evaluated, its period and thickness scaled with it, where it
 was refused: `EvalError::TransformedSheet` is gone (ADR-0017). `stampo::Place` and
 `stampo::Placement` are new: `Placements::moved` and `linear` take and give a `Place`,

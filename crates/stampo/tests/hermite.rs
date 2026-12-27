@@ -602,9 +602,8 @@ fn crossing_at(x: &Crossing, h: f64) -> [f64; 3] {
     p
 }
 
-/// How far a numerical field's normal, by central differences, may be from its reference:
-/// measured at most 10⁻⁵ rad on these shapes where they are smooth (ADR-0020).
-const DIFFERENCED: f64 = 1e-4;
+/// How far a normal may be from its reference by central differences, whose own error it is.
+const DIFFERENCED: f64 = 1e-6;
 
 /// A plate thickened evenly by 1: the rectangle x from 1.5 to 6, y = 0, z from 0 to 3, grown
 /// by a ball of 0.5. Each normal is the grown rectangle's where that is smooth; each group
@@ -719,11 +718,12 @@ fn a_scroll_has_its_sides_and_ends() -> Result<(), BoxError> {
     let (mut normals, mut faces) = (0, std::collections::BTreeSet::new());
     for x in crossings(&hermite_at(&graph, root, h)?)? {
         let p = crossing_at(&x, h);
-        if let Some(want) = smooth_gradient(&field, p) {
+        let face = scroll_field(p, range).1;
+        // Where two faces tie, the normal is one's, the differences' their mean.
+        if let Some(want) = smooth_gradient(&field, p).filter(|_| !face.is_empty()) {
             assert!(angle(x.normal, want) <= DIFFERENCED, "{p:?}: {:?} against {want:?}", x.normal);
             normals += 1;
         }
-        let face = scroll_field(p, range).1;
         if !face.is_empty() {
             assert_eq!(x.group, format!("scroll{root}:{face}"), "{p:?}");
             faces.insert(face);

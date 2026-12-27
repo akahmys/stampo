@@ -61,7 +61,7 @@ impl Thickened<'_> {
         }
         let mut near = self.surface.nearest(at, &Self::SEARCH)?;
         for end in [0.0, 1.0] {
-            let [a, b] = self.surface.ends_s(node, crate::sens::c(end))?;
+            let [a, b] = self.surface.ends_s(crate::sens::c(end))?;
             let (_, point) = crate::surface::foot_s(crate::sens::lift3(at), a, b);
             let d = crate::sens::length3(crate::sens::sub3(crate::sens::lift3(at), point)).v;
             if d <= near.distance {
@@ -70,9 +70,9 @@ impl Thickened<'_> {
             }
         }
         let g = |t: Sens, x: [Sens; 3]| -> Result<Sens, EvalError> {
-            let [a, b] = self.surface.ends_s(node, t)?;
+            let [a, b] = self.surface.ends_s(t)?;
             let (s, point) = crate::surface::foot_s(x, a, b);
-            Ok(crate::sens::dot3(crate::sens::sub3(point, x), self.surface.along_s(node, s, t)?))
+            Ok(crate::sens::dot3(crate::sens::sub3(point, x), self.surface.along_s(s, t)?))
         };
         let (value, rate) = if near.t <= 0.0 || near.t >= 1.0 {
             (near.t, 0.0)
@@ -86,7 +86,7 @@ impl Thickened<'_> {
             (if inside { polished } else { near.t }, rate)
         };
         let t = crate::sens::s(value, rate);
-        let [a, b] = self.surface.ends_s(node, t)?;
+        let [a, b] = self.surface.ends_s(t)?;
         let (_, point) = crate::surface::foot_s(p, a, b);
         let distance = crate::sens::length3(crate::sens::sub3(p, point));
         Ok(distance - Sens::from_f64(0.5) * law::value_at(self.law, t, t.v)?)
@@ -320,8 +320,28 @@ impl ShapeField<'_> {
         }
     }
 
+    /// The gradient at `p` of a field found numerically, the shape `node`'s, by its tangents
+    /// along the axes, each a nearest point's by the implicit function (ADR-0055); NaN where
+    /// that point's condition is flat, the field having no one gradient.
+    pub(crate) fn gradient(&self, node: NodeId, p: [f64; 3]) -> Result<[f64; 3], EvalError> {
+        let mut out = [f64::NAN; 3];
+        for (axis, c) in out.iter_mut().enumerate() {
+            let mut q = crate::sens::lift3(p);
+            if let Some(e) = q.get_mut(axis) {
+                e.d = 1.0;
+            }
+            match self.sens(node, q) {
+                Ok(s) => *c = s.d,
+                Err(EvalError::NotDifferentiable { .. }) => return Ok([f64::NAN; 3]),
+                Err(other) => return Err(other),
+            }
+        }
+        Ok(out)
+    }
+
     /// The field at `p`, its gradient and its slopes along `probe`, in the shape's frame;
-    /// NaN for a field found numerically, so that it is never taken for one.
+    /// NaN for a field found numerically, which breaks no tie by a slope and whose gradient
+    /// is [`ShapeField::gradient`]'s.
     pub(crate) fn dual(&self, p: [f64; 3], probe: &Probe) -> Result<Dual, EvalError> {
         Ok(match self {
             Self::Cylinder(cylinder) => cylinder.at(variables(p, probe)),

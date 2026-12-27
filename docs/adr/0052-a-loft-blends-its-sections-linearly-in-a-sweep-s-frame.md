@@ -37,7 +37,7 @@ diamond.
   face the end section in its plane (Q34: its zero set within `2.617e-8` mm of the surface
   on every fixture, no sign error among the points judged; |∇φ| up to `2.0310` on F4, so a
   loft declares L as a sweep does). Its box is its path's grown by the farthest control
-  point of any section. Hermite normals use central differences and faces are named
+  point of any section. Hermite normals are the field's exact gradient (ADR-0020), faces named
   `side k`, `start` and `end`, as a sweep's.
 - The B-rep in `stampino-brep` fits one bicubic NURBS patch per section knot span and per
   piece between the breaks, the sections' fractions and the path's interior knots, with

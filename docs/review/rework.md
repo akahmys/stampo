@@ -220,6 +220,9 @@ shell's at its foot, the mesh's direction kept for a foot on an edge alone.
   the 200 moves.
   A cylinder less a gyroid sheet of period 4 and thickness 1.23, at a voxel of 0.25, is
   refused Hermite data by `NoNormal` at one crossing, before R4 as after.
+- **Done (2026-12-28, ADR-0020):** the four ways are one, the exact gradient at the foot; the
+  group is worked out once; the two swaps above now fail a test. `blade.rs`'s own field is left:
+  only the sign of its gradient is used, to orient a patch.
 
 ### R7. Searches and their tolerances
 

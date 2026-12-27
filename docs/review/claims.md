@@ -235,10 +235,8 @@ rows with nothing of stampo's to test to scope, and left eighteen to the code's 
 | 370–372 | The face's normal as fallback; at a vertex the edges' sum | hermite.rs | touches | left to the code's reading, group 4 |
 | 373 | No candidate: `NoNormal` | — | none | documented, group 2; reached by M3's bracket at 0.5 and six voxels more, held by no test (Q29, 2026-11-27) |
 | 373 | A closed curve's normal at its nearest point | hermite.rs, sphere.rs | checks | |
-| 377–379 | Thickenings, scrolls and their blends by central differences | hermite.rs, hermite_blend.rs | checks | |
-| 378 | Steps of 10⁻³ voxel, else 10⁻² | — | none | left to the code's reading, group 5 |
+| 377–379 | Thickenings, scrolls and their blends by their exact gradient (R6) | hermite.rs, hermite_blend.rs | checks | |
 | 381 | A TPMS sheet's normal | tpms.rs | checks | |
-| 384 | A TPMS falls back to its face's normal | — | none | left to the code's reading, group 5 |
 | 385–390 | A shell's outer and inner normals | hermite_shell.rs | checks | |
 | 392–397 | Groups by path: composite, copy, transform; `MAX_PATH` and `PathTooLong`; kind, node, face | hermite.rs, named.rs | checks | |
 | 395 | `MAX_PATH` is 1024 | interface.rs `the_documented_defaults_hold_their_values` | checks | group 3 |

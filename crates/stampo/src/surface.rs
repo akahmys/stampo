@@ -127,22 +127,22 @@ impl<'a> Ruled<'a> {
         Ok(NearestOnSurface { s, t, point, distance: best.sqrt() })
     }
 
-    /// The paths' points at `t` carrying its tangent, naming `node` on refusal (ADR-0055).
-    pub(crate) fn ends_s(&self, node: NodeId, t: Sens) -> Result<[[Sens; 3]; 2], EvalError> {
+    /// The paths' points at `t` carrying its tangent (ADR-0055).
+    pub(crate) fn ends_s(&self, t: Sens) -> Result<[[Sens; 3]; 2], EvalError> {
         let at = |path: &Path<'_>| {
             let [a, b] = path.domain();
-            path.point_at(node, sens::c(a) + t * sens::c(b - a))
+            path.point_at(sens::c(a) + t * sens::c(b - a))
         };
         Ok([at(&self.from)?, at(&self.to)?])
     }
 
     /// `S_t` at `(s, t)` carrying their tangents, as [`Ruled::along`] (ADR-0055).
-    pub(crate) fn along_s(&self, node: NodeId, s: Sens, t: Sens) -> Result<[Sens; 3], EvalError> {
+    pub(crate) fn along_s(&self, s: Sens, t: Sens) -> Result<[Sens; 3], EvalError> {
         let side = if t.v >= 1.0 { Side::Before } else { Side::After };
         let rate = |path: &Path<'_>| -> Result<[Sens; 3], EvalError> {
             let [lo, hi] = path.domain();
             let u = sens::c(lo) + t * sens::c(hi - lo);
-            Ok(path.tangent_at(node, u, side)?.map(|d| d * sens::c(hi - lo)))
+            Ok(path.tangent_at(u, side)?.map(|d| d * sens::c(hi - lo)))
         };
         let (da, db) = (rate(&self.from)?, rate(&self.to)?);
         Ok(sens::blend3(sens::c(1.0) - s, da, s, db))

@@ -512,9 +512,9 @@ impl<'g> Swept<'g> {
     }
 
     /// [`Swept::twisted`] at `u` carrying its tangent (ADR-0055).
-    fn twisted_s(&self, node: NodeId, u: Sens) -> Result<(FrameS, Sens), EvalError> {
+    fn twisted_s(&self, u: Sens) -> Result<(FrameS, Sens), EvalError> {
         let t = self.fraction_s(u);
-        let f = frame_at_s(node, &self.path, &self.frames, u)?;
+        let f = frame_at_s(&self.path, &self.frames, u)?;
         let law = |law: Option<&Law>, none: f64| {
             law.map_or(Ok(sens::c(none)), |law| law::at_fraction_at(law, t, t.v))
         };
@@ -544,14 +544,8 @@ impl<'g> Swept<'g> {
     }
 
     /// [`Swept::to_end`] carrying tangents, the end's parameter fixed (ADR-0055).
-    fn to_end_s(
-        &self,
-        node: NodeId,
-        p: [Sens; 3],
-        u: f64,
-        search: &Search,
-    ) -> Result<Sens, EvalError> {
-        let (f, scale) = self.twisted_s(node, sens::c(u))?;
+    fn to_end_s(&self, p: [Sens; 3], u: f64, search: &Search) -> Result<Sens, EvalError> {
+        let (f, scale) = self.twisted_s(sens::c(u))?;
         let (along, q) = Self::local_s(p, &f, scale);
         let across = scale * self.profile_distance_s(q, self.fraction_s(sens::c(u)), search)?;
         Ok(along.hypotenuse(across.larger(sens::c(0.0))))
@@ -582,8 +576,8 @@ impl<'g> Swept<'g> {
         }
         let side = if near.t >= last { Side::Before } else { Side::After };
         let g = |u: Sens, x: [Sens; 3]| -> Result<Sens, EvalError> {
-            let point = self.path.point_at(node, u)?;
-            let along = self.path.tangent_at(node, u, side)?;
+            let point = self.path.point_at(u)?;
+            let along = self.path.tangent_at(u, side)?;
             Ok(sens::dot3(sens::sub3(point, x), along))
         };
         let seeded = g(sens::s(near.t, 1.0), sens::lift3(at))?;
@@ -614,7 +608,7 @@ impl<'g> Swept<'g> {
         }
         let [first, last] = self.path.domain();
         let (raw, u) = self.foot_s(node, p, search)?;
-        let (f, scale) = self.twisted_s(node, u)?;
+        let (f, scale) = self.twisted_s(u)?;
         let (along, local) = Self::local_s(p, &f, scale);
         let zero = sens::c(0.0);
         let excess = if self.closed {
@@ -625,7 +619,7 @@ impl<'g> Swept<'g> {
             along
         } else {
             let (to_start, to_end) =
-                (self.to_end_s(node, p, first, search)?, self.to_end_s(node, p, last, search)?);
+                (self.to_end_s(p, first, search)?, self.to_end_s(p, last, search)?);
             -to_start.smaller(to_end)
         };
         let d = scale * self.profile_distance_s(local, self.fraction_s(u), search)?;
@@ -799,10 +793,10 @@ struct FrameS {
 }
 
 /// [`tangent`] at `u` carrying its tangent (ADR-0055).
-fn tangent_s(node: NodeId, path: &Path<'_>, u: Sens) -> Result<[Sens; 3], EvalError> {
+fn tangent_s(path: &Path<'_>, u: Sens) -> Result<[Sens; 3], EvalError> {
     let [_, last] = path.domain();
     let side = if u.v >= last { Side::Before } else { Side::After };
-    Ok(sens::unit3(path.tangent_at(node, u, side)?))
+    Ok(sens::unit3(path.tangent_at(u, side)?))
 }
 
 /// [`reflect`] carrying tangents (ADR-0055).
@@ -839,14 +833,9 @@ fn carry_s(from: &Frame, to: [Sens; 3], t: [Sens; 3], near: bool) -> [Sens; 3] {
 }
 
 /// [`frame_at`] at `u` carrying its tangent, the stations fixed (ADR-0055).
-fn frame_at_s(
-    node: NodeId,
-    path: &Path<'_>,
-    frames: &[(f64, Frame)],
-    u: Sens,
-) -> Result<FrameS, EvalError> {
-    let point = path.point_at(node, u)?;
-    let t = tangent_s(node, path, u)?;
+fn frame_at_s(path: &Path<'_>, frames: &[(f64, Frame)], u: Sens) -> Result<FrameS, EvalError> {
+    let point = path.point_at(u)?;
+    let t = tangent_s(path, u)?;
     let i = frames.partition_point(|(at, _)| *at <= u.v).clamp(1, frames.len().saturating_sub(1));
     let (Some((ua, a)), Some((ub, b))) = (frames.get(i - 1), frames.get(i)) else {
         return Err(EvalError::NotFinite);

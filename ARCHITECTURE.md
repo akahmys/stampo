@@ -477,36 +477,35 @@ from the shapes exactly, for every shape and join.
   item 4).
 - The normal is the gradient of the term the joins chose, by a dual number implementing
   `Scalar`; on a tie of values, the term whose slope along the probe decides, so the
-  one-sided gradient there (ADR-0044 item 2). Where that is not of unit length within brodo's 10⁻⁶, or points against the
-  edge's change of sign, as within rounding of a polygon's surface, it is the deciding
-  face's own outward normal, at a polygon's vertex the sum of its two edges' made a unit;
-  where neither points the right way, `EvalError::NoNormal`. A closed curve's distance
+  one-sided gradient there (ADR-0044 item 2). Where a distance's is not of unit length within
+  brodo's 10⁻⁶, or points into its face, as within rounding of a polygon's surface, it is the
+  deciding face's own outward normal, at a polygon's vertex the sum of its two edges' made a
+  unit. Where the normal points against the edge's change of sign by no more than an `f32`'s
+  rounding, its component along the edge is taken out; by more, the term deciding at either
+  end of the crossing's bracket gives it, the outside end's first; failing both, the
+  component is taken out, `EvalError::NoNormal` only where nothing is then left (ADR-0020).
+  A closed curve's distance
   takes as its gradient in the plane a straight span's own derivative, and on a bent one the
   curve's outward normal at its nearest point, the pseudo-normal made a unit at a corner:
   the derivative through the moving nearest point, which the search finds only within its
   tolerance, points nowhere at a crossing. A
-  thickening's and a scroll's fields, changing faster than the distance, have their
-  gradient by the whole field's central differences, of a thousandth of a voxel, or a
-  hundredth where that points the wrong way, as has a blend's fillet or a chamfer's bevel
-  where an operand is redistanced, its own gradient where neither points along the edge (a
-  crossing in a face lying in the lattice's plane, ADR-0035), each shell in the field held in its region at the crossing, its wall where
-  its inner surface decides there and its solid's φ elsewhere (ADR-0036); their length is
-  not 1, so only their
-  direction is checked. A TPMS sheet's gradient is the sheet's as defined, the distance
+  thickening's, a sweep's, a loft's and a scroll's fields, changing faster than the distance,
+  have their exact gradient by three passes of `Sens`, one an axis; their length is not 1,
+  so only their direction is checked. A TPMS sheet's gradient is the sheet's as defined, the distance
   to the surface f = 0 less T/2: the unit direction to the crossing from the surface's
   nearest point, found from the mesh's nearest point by projecting onto f = 0 and moving
-  along it; its face's normal, the direction from the mesh's nearest point, is the
-  fallback. A shell's outer surface, where d ≥ −t/2, is its solid's, value, gradient and
-  group: a solid found numerically has its outer normals its own, since its differences
-  are held in the solid's φ; and within a thousandth of t inside the solid's surface the
+  along it. A shell's outer surface, where d ≥ −t/2, is its solid's, value, gradient and
+  group; and within a thousandth of t inside the solid's surface the
   shell is the solid, so that a wall about a voxel thick, whose mesh lies past t/2 from the
   surface, does not jump there (ADR-0036). Its inner
   surface's normal points into the cavity, taking −∇φ(s) at the point's foot s on the
   solid's surface, found from the mesh's nearest point by the one foot search a TPMS
-  sheet's gradient takes too, Newton's steps on the solid's own φ and gradient and half
-  moves along it until a move is below 10⁻¹² of the search's reach, within 200 moves; the
-  direction from the mesh's nearest point where it does not settle, as at a concave edge,
-  or where the solid's gradient is none (ADR-0036).
+  sheet's gradient takes too: Newton's steps on the solid's own φ and gradient, and half
+  moves along it sped by Anderson's acceleration, until the way to the point lies along the
+  normal, within 60 moves; the direction from the mesh's nearest point where it does not
+  settle, as at an edge, or where the solid's gradient is none. An offset's, an opening's
+  and a closing's take ∇φ(s) likewise, and a blend's or a chamfer's redistanced operand,
+  through two meshes, one made of the other; past two, the mesh's direction (ADR-0020).
 - The group is the deciding face, named by the path to its shape and the face: a
   composite as its template and node, a pattern's copy, circular or linear, as `copy k of`
   its node, a

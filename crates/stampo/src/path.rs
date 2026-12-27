@@ -12,6 +12,8 @@ use stampo_param::{Curve, Curve3d, Graph, Kind, Node, NodeId};
 use crate::curve::{self, Side};
 use crate::error::EvalError;
 use crate::map::Meridional;
+use crate::scalar::{Scalar, Sens};
+use crate::sens;
 
 /// The meridian and the curve of the `OnMap` node `id`, without building its map.
 fn on_map_parts(graph: &Graph, id: NodeId) -> Result<(&Curve, &Curve), EvalError> {
@@ -235,21 +237,14 @@ impl<'a> Path<'a> {
         Ok(Nearest { t, point: self.point(t)?, distance: best.sqrt() })
     }
 
-    /// The point at `t` carrying its tangent; a path on a meridional map is refused, naming
-    /// `node` (ADR-0055).
+    /// The point at `t` carrying its tangent (ADR-0055).
     ///
     /// # Errors
     ///
-    /// [`EvalError::NotDifferentiable`] for a path on a map; those of [`Path::point`].
-    pub(crate) fn point_at(
-        &self,
-        node: NodeId,
-        t: crate::scalar::Sens,
-    ) -> Result<[crate::scalar::Sens; 3], EvalError> {
+    /// Those of [`Path::point`].
+    pub(crate) fn point_at(&self, t: Sens) -> Result<[Sens; 3], EvalError> {
         match &self.kind {
-            PathKind::OnMap { .. } => {
-                Err(EvalError::NotDifferentiable { node, kind: "path on a map" })
-            }
+            PathKind::OnMap { map, curve } => Ok(on_map_at(map, curve, t, Side::After)?.0),
             PathKind::Curve3d(curve) => curve::point_3d_at(curve, t, t.v),
         }
     }
@@ -259,16 +254,9 @@ impl<'a> Path<'a> {
     /// # Errors
     ///
     /// As [`Path::point_at`].
-    pub(crate) fn tangent_at(
-        &self,
-        node: NodeId,
-        t: crate::scalar::Sens,
-        side: Side,
-    ) -> Result<[crate::scalar::Sens; 3], EvalError> {
+    pub(crate) fn tangent_at(&self, t: Sens, side: Side) -> Result<[Sens; 3], EvalError> {
         match &self.kind {
-            PathKind::OnMap { .. } => {
-                Err(EvalError::NotDifferentiable { node, kind: "path on a map" })
-            }
+            PathKind::OnMap { map, curve } => Ok(on_map_at(map, curve, t, side)?.1),
             PathKind::Curve3d(curve) => curve::tangent_3d_at(curve, t, t.v, side),
         }
     }
@@ -280,35 +268,49 @@ impl<'a> Path<'a> {
     /// Those of [`Meridional::parameter`] or [`curve::tangent_3d`].
     pub fn tangent(&self, t: f64, side: Side) -> Result<[f64; 3], EvalError> {
         match &self.kind {
-            PathKind::OnMap { map, curve } => on_map_tangent(map, curve, t, side),
+            PathKind::OnMap { map, curve } => {
+                Ok(on_map_at(map, curve, sens::c(t), side)?.1.map(|c| c.v))
+            }
             PathKind::Curve3d(curve) => curve::tangent_3d(curve, t, side),
         }
     }
 }
 
-/// Derivative of an `OnMap` path by `t`, one-sided.
-fn on_map_tangent(
+/// An `OnMap` path's point at `t` and its derivative by `t`, one-sided, each carrying `t`'s
+/// tangent.
+fn on_map_at(
     map: &Meridional<'_>,
     curve: &Curve,
-    t: f64,
+    t: Sens,
     side: Side,
-) -> Result<[f64; 3], EvalError> {
-    let [m, theta]: [f64; 2] = curve::point(curve, t)?;
-    let [dm, dtheta]: [f64; 2] = curve::tangent(curve, t, side)?;
-    let u = map.parameter(m)?;
+) -> Result<([Sens; 3], [Sens; 3]), EvalError> {
+    let [a, b, w] = curve::de_boor_at(&curve.rows(), t, t.v)?;
+    let (m, theta) = (a / w, b / w);
+    let [dm, dtheta] = curve::tangent_at(curve, t, t.v, side)?;
+    let along = facing(side, dm.v);
+    let u = map.parameter(m.v)?;
+    let moving = (0.0..=map.length()).contains(&m.v);
     let [rho, _]: [f64; 2] = curve::point(map.meridian(), u)?;
-    // The meridian's span on `side` of t: where m′ falls with t, the other one.
-    let along = match (side, dm < 0.0) {
-        (Side::Before, true) | (Side::After, false) => Side::After,
-        (Side::After, true) | (Side::Before, false) => Side::Before,
-    };
     let [rho_u, z_u]: [f64; 2] = curve::tangent(map.meridian(), u, along)?;
     // Where m′ is clamped, the point does not move with it. du/dm′ = ρ/|C′| of that span.
-    let moving = (0.0..=map.length()).contains(&m);
-    let du = if moving { dm * rho / rho_u.hypot(z_u) } else { 0.0 };
+    let u = sens::s(u, if moving { m.d * rho / rho_u.hypot(z_u) } else { 0.0 });
+    let [a, b, w] = curve::de_boor_at(&map.meridian().rows(), u, u.v)?;
+    let (rho, z) = (a / w, b / w);
+    let [rho_u, z_u] = curve::tangent_at(map.meridian(), u, u.v, along)?;
+    let du = if moving { dm * rho / rho_u.hypotenuse(z_u) } else { sens::c(0.0) };
     let (drho, dz) = (rho_u * du, z_u * du);
-    let (sin, cos) = theta.sin_cos();
-    Ok([drho * cos - rho * sin * dtheta, drho * sin + rho * cos * dtheta, dz])
+    let (sin, cos) = sens::sin_cos(theta);
+    let rate = [drho * cos - rho * sin * dtheta, drho * sin + rho * cos * dtheta, dz];
+    Ok(([rho * cos, rho * sin, z], rate))
+}
+
+/// The meridian's span on `side` of a path's parameter, m′ changing with it by `dm`: where
+/// m′ falls, the other one.
+const fn facing(side: Side, dm: f64) -> Side {
+    match (side, dm < 0.0) {
+        (Side::Before, true) | (Side::After, false) => Side::After,
+        (Side::After, true) | (Side::Before, false) => Side::Before,
+    }
 }
 
 /// The least squared distance from `p` to the box of the control points that shape the

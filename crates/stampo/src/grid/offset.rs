@@ -34,10 +34,9 @@ impl Shifted {
     }
 
     /// The offset's value and gradient at `p` for Hermite crossings and `decided`.
-    /// When `distance == 0.0` for a standalone `Offset`, the surface is the operand's own
-    /// (returns `(solid, false)`). For a `Blend` operand (`for_blend`), returns `d_QEF` and
-    /// its gradient away from the operand's zero set so the fillet matches the redistanced
-    /// grid while keeping `decides = false`.
+    /// When `distance == 0.0`, a standalone `Offset`'s surface is the operand's own, and a
+    /// `Blend` operand's (`for_blend`) is taken for it: both return `(solid, false)`, though
+    /// [`Shifted::value`] has the mesh's distance.
     pub(crate) fn dual(&self, solid: Dual, p: [f64; 3], probe: &Probe) -> (Dual, bool) {
         if self.distance == 0.0 {
             return (solid, false);

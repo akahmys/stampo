@@ -46,7 +46,7 @@ constants, Hermite normals, and bicubic NURBS B-rep assembly in `arris`.
   capped at 0, left the field at 0 inside a helix where its end plane lay behind the point:
   at 178 of 199 points of Q33's helix's own path, against 0 with the end faces' distance
   (the Unit 3 prototype, 2026-12-01); Q33's helix figures were taken on that field. Hermite
-  normals use central differences and faces are named `side k`, `start`, and `end` as
+  normals are the field's exact gradient (ADR-0020) and faces are named `side k`, `start`, and `end` as
   `Scroll` does (Q33: 0 `no_normal`, the closed trefoil included).
 - B-rep construction in `stampino-brep` fits bicubic NURBS side patches via `Interpolation`,
   one patch per profile edge or curve knot span and each piece between path and law knots,

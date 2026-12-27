@@ -89,7 +89,8 @@ impl Sheet {
     fn foot(&self, p: [f64; 3], start: [f64; 3]) -> Option<[f64; 3]> {
         let surface =
             |x| Ok::<_, std::convert::Infallible>(Some((self.field(x), self.gradient(x))));
-        foot::foot(surface, p, start, self.period).unwrap_or_else(|never| match never {})
+        let found = foot::foot(surface, p, start, self.period);
+        found.unwrap_or_else(|never| match never {}).map(|(x, _)| x)
     }
 }
 

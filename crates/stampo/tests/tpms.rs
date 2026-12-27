@@ -42,7 +42,10 @@ use std::f64::consts::TAU;
 use brodo::cache::{WriteOptions, to_bytes};
 use brodo::tree::Axis;
 use stampo::{Sdf, Settings, Unit, evaluate};
-use stampo_param::{CircularPattern, Extrusion, Graph, Node, NodeId, Tpms, TpmsKind, Transform};
+use stampo_param::{
+    CircularPattern, Cylinder, Difference, Extrusion, Graph, Node, NodeId, Tpms, TpmsKind,
+    Transform,
+};
 
 type BoxError = Box<dyn Error + Send + Sync>;
 
@@ -310,9 +313,20 @@ fn crossings(set: &brodo::hermite::Hermite) -> Result<Vec<Crossing<'_>>, BoxErro
 /// Checks a crossing the sheet `c` decides: its side, its distance and its normal.
 fn check_sheet_crossing(c: Case, x: &Crossing<'_>, side: &str) {
     check_side_and_wall(c, x, side);
-    let off = normal_off(c, x);
     let p = x.point;
+    let off = grazing(c, x).map_or_else(|| normal_off(c, x), |want| angle(x.normal, want));
     assert!(off <= NORMAL_ANGLE, "{c:?}: the normal at {p:?} is {off} rad off the surface's");
+}
+
+/// The normal of a crossing whose edge grazes the sheet: where the surface's points against
+/// the edge's change of sign, the crossing lying off it by the mesh's error, the surface's
+/// with its component along the edge taken out (ADR-0020).
+fn grazing(c: Case, x: &Crossing<'_>) -> Option<[f64; 3]> {
+    let (p, foot) = (x.point, surface_foot(c, x.point));
+    let mut out = [0, 1, 2].map(|i| (p[i] - foot[i]) / distance(p, foot));
+    let along = if x.inside { out[x.axis] } else { -out[x.axis] };
+    out[x.axis] = 0.0;
+    (along < -1e-9).then_some(out)
 }
 
 /// Checks the side and the distance of a crossing the sheet `c` decides.
@@ -345,6 +359,30 @@ fn normal_off(c: Case, x: &Crossing<'_>) -> f64 {
     angle(n, g.map(|a| a / length * outward.signum()))
 }
 
+/// A cylinder less a sheet nearly as thick as its half period, whose sides meet in edges,
+/// has its Hermite data, each normal pointing the way its edge's signs change, where
+/// `EvalError::NoNormal` refused it.
+#[test]
+fn a_sheet_s_edges_have_normals() -> Result<(), BoxError> {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let square = vec![[-3.1, -3.1], [3.1, -3.1], [3.1, 3.1], [-3.1, 3.1]];
+    let body = graph.add(Node::Extrusion(Extrusion::new(square, -3.1, 3.1)))?;
+    let sheet = graph.add(Node::Tpms(Tpms::new(TpmsKind::Gyroid, body, 4.0, 1.23)))?;
+    let rod = graph.add(Node::Cylinder(Cylinder::new(3.0, -3.0, 3.0)))?;
+    let root = graph.add(Node::Difference(Difference::new(rod, sheet)))?;
+    let settings = Settings::new(0.25, Settings::DEFAULT_BAND)?
+        .with_hermite(Settings::DEFAULT_HERMITE_STEPS)?;
+    let set = evaluate(&graph, root, &settings)?.hermite.ok_or("no Hermite data")?;
+    let mut checked = 0;
+    for x in crossings(&set)? {
+        let along = if x.inside { x.normal[x.axis] } else { -x.normal[x.axis] };
+        assert!(along >= 0.0, "the normal at {:?} {} points inwards", x.v, x.axis);
+        checked += usize::from(x.group.starts_with("tpms"));
+    }
+    assert!(checked > 100, "{checked} crossings on the sheet");
+    Ok(())
+}
+
 #[test]
 fn a_sheet_s_hermite_data_is_its_surface_s() -> Result<(), BoxError> {
     for c in [
@@ -352,6 +390,8 @@ fn a_sheet_s_hermite_data_is_its_surface_s() -> Result<(), BoxError> {
         case(TpmsKind::SchwarzP, 10.0, 1.0),
         case(TpmsKind::Diamond, 10.0, 1.0),
         case(TpmsKind::SchwarzP, 20.0, 4.0),
+        // A period the voxel does not divide, whose nodes lie off the lattice.
+        case(TpmsKind::Gyroid, 10.37, 0.6),
     ] {
         let (graph, root) = sheet(c)?;
         let sdf = evaluate(&graph, root, &hermite_settings()?)?;

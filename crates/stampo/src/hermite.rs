@@ -23,14 +23,11 @@ use stampo_param::NodeId;
 
 use crate::Sheets;
 use crate::error::EvalError;
-use crate::foot;
-use crate::grid::offset::Shifted;
-use crate::grid::shell::Hollow;
-use crate::point::{Decided, Decider, FilletGradient, Pointwise, join_face};
+use crate::point::{Decided, Decider, Pointwise, join_face};
 use crate::reach::Walk;
 use crate::scalar::{Dual, Scalar};
 use crate::settings::Settings;
-use crate::vector::{length, sub};
+use crate::vector::{dot, length};
 use crate::walked::Walked;
 
 /// Hermite data asked for: the root's field at any point, and the bisection's steps.
@@ -57,15 +54,14 @@ pub(crate) fn asked<'g>(walked: &Walked<'g>, sheets: &Sheets) -> Result<Asked<'g
     Ok(for_field(Pointwise::new(walked, (id, place), sheets, None)?, id, steps))
 }
 
-/// How [`Asked::differenced`] computes fallback normals by central differences.
-#[derive(Clone, Copy)]
-enum Difference {
-    /// No central-difference fallback.
-    Off,
-    /// Central differences on the operand's own field (outside blend fillets).
-    Field,
-    /// Central differences including QEF-redistanced blend operands (on blend fillets/offsets).
-    BlendQef,
+/// Where an edge crosses the surface: the bracket holding the crossing, its fractions; the
+/// fraction its face and normal are taken at; and the term deciding there, with its value
+/// and gradient.
+struct Bracketed<'p, 'g> {
+    bracket: (f64, f64),
+    taken: f64,
+    value: Dual,
+    decider: Decider<'p, 'g>,
 }
 
 /// A crossing found on an edge: its fraction, its normal, and its group's key, the deciding
@@ -217,59 +213,103 @@ impl<'g> Asked<'g> {
     ) -> Result<Found, EvalError> {
         let (h, p) = (settings.voxel_size(), settings.corner(v));
         let at = along(p, axis, h);
-        let (mid, taken, value, decider) = self.crossing(walk, &at, (axis, inside))?;
-        let no_normal = EvalError::NoNormal { node: decider.node, at: v, axis };
-        let fraction = <f32 as Scalar>::from_f64(mid);
-        let q = at(taken);
-        let Decided::Shape(field, placement) = decider.by else {
-            let (own, name) = self.own_face(walk, &decider, value.gradient, q, (axis, inside))?;
-            // A fillet of an operand redistanced by QEF (ADR-0035) takes central differences
-            // of the whole field first, its gradient through the operand's mesh less sure;
-            // its own gradient where they find none, at a crossing whose differences straddle
-            // a face lying in the lattice's plane.
-            let redistanced = matches!(decider.by, Decided::Fillet(FilletGradient::Redistanced, _));
-            let mode = match decider.by {
-                Decided::Fillet(..) | Decided::Offset(..) => Difference::BlendQef,
-                Decided::Inner(..) | Decided::Shape(..) => Difference::Off,
-            };
-            let first = if redistanced { None } else { own };
-            let normal = self.differenced(walk, first, mode, q, h, (axis, inside))?;
-            let normal = normal.or(if redistanced { own } else { None }).ok_or(no_normal)?;
-            return Ok(Found { fraction, normal, group: (decider.place, 0), name });
-        };
-        let local = placement.invert(q);
-        let (kind, face) = field.face(local)?.ok_or(no_normal.clone())?;
-        let normal = unit_along(value.gradient, axis, inside)
-            .or_else(|| unit_along(placement.direction(face.normal), axis, inside));
-        let mode = if field.numeric() { Difference::Field } else { Difference::Off };
-        let normal = self.differenced(walk, normal, mode, q, h, (axis, inside))?;
-        let name = field.face_name(face.ordinal).map(|f| group_name(&decider, kind, &f));
-        let (normal, name) = normal.zip(name).ok_or(no_normal)?;
-        Ok(Found { fraction, normal, group: (decider.place, face.ordinal), name })
+        let found = self.crossing(walk, &at, (axis, inside))?;
+        let ((lo, hi), node) = (found.bracket, found.decider.node);
+        let no_normal = EvalError::NoNormal { node, at: v, axis };
+        let normal = self.oriented(walk, &found, &at, (axis, inside))?.ok_or(no_normal.clone())?;
+        let (group, name) = group(&found.decider, at(found.taken))?.ok_or(no_normal)?;
+        let fraction = <f32 as Scalar>::from_f64(0.5 * (lo + hi));
+        Ok(Found { fraction, normal, group, name })
     }
 
-    /// The crossing along `at`, an edge along `axis` from an end `inside` or not: its
-    /// fraction, the bracket's middle; the fraction its face and normal are taken at; and the
-    /// term deciding there, with its value and gradient (ADR-0044 item 4). That is the
+    /// The normal of the crossing `found` along `at`, an edge along `axis` from an end
+    /// `inside` or not (ADR-0020): the gradient of the term deciding it, less its component
+    /// along the edge where that is rounding's. Where it points against the edge's change of
+    /// sign, that of the term deciding at either end of the bracket, the outside one first:
+    /// the field rises through the bracket, so a larger's term deciding at the outside end,
+    /// no larger at the inside one, rises, as does a smaller's deciding at the inside end.
+    /// Where neither points along it, the gradient with its component against the edge taken
+    /// out; none where it then has no length, or had none.
+    fn oriented(
+        &self,
+        walk: &mut Walk,
+        found: &Bracketed<'_, 'g>,
+        at: &dyn Fn(f64) -> [f64; 3],
+        (axis, inside): (usize, bool),
+    ) -> Result<Option<[f32; 3]>, EvalError> {
+        let g = self.term(walk, &found.decider, found.value.gradient, at(found.taken))?;
+        let mut flat = g;
+        if let Some(c) = flat.get_mut(axis) {
+            *c = 0.0;
+        }
+        if let Some(n) = pointing(g, axis, inside) {
+            return Ok(Some(n));
+        }
+        let size = length(g);
+        if size > 0.0 && g.get(axis).is_some_and(|c| c.abs() <= AXIS_SNAP * size) {
+            return Ok(pointing(flat, axis, inside));
+        }
+        let (lo, hi) = found.bracket;
+        for f in if inside { [hi, lo] } else { [lo, hi] } {
+            let (value, decider) = self.field.decided(walk, at(f))?;
+            let g = self.term(walk, &decider, value.gradient, at(f))?;
+            if let Some(n) = pointing(g, axis, inside) {
+                return Ok(Some(n));
+            }
+        }
+        Ok(pointing(flat, axis, inside))
+    }
+
+    /// The gradient at `q` of the term `decider` decides by, `joined` as the joins have it: a
+    /// shape's own; its face's normal where a distance's is no unit, at a corner, or none, or
+    /// points into the face, within rounding of which its sign is rounding's; a blend's, an offset's or a shell's inner surface's by its operands' feet
+    /// ([`Pointwise::exact`]). Turned where the joins turn the term, a difference's second.
+    fn term(
+        &self,
+        walk: &mut Walk,
+        decider: &Decider<'_, 'g>,
+        joined: [f64; 3],
+        q: [f64; 3],
+    ) -> Result<[f64; 3], EvalError> {
+        let unturned = self.field.step_dual(walk, decider.place, q)?.gradient;
+        let own = match decider.by {
+            Decided::Shape(field, _) if field.numeric() => return Ok(joined),
+            Decided::Shape(field, placement) => {
+                let Some((_, face)) = field.face(placement.invert(q))? else {
+                    return Ok(joined);
+                };
+                let normal = placement.direction(face.normal);
+                let unit = (length(joined) - 1.0).abs() <= NORMAL_TOLERANCE;
+                if unit && dot(normal, unturned) >= 0.0 {
+                    return Ok(joined);
+                }
+                normal
+            }
+            Decided::Fillet(_) | Decided::Inner | Decided::Offset(_) => {
+                self.field.exact(walk, decider.place, q)?.gradient
+            }
+        };
+        Ok(if dot(joined, unturned) < 0.0 { own.map(|c| -c) } else { own })
+    }
+
+    /// The crossing along `at`, an edge along `axis` from an end `inside` or not, its face
+    /// and normal taken where [`Bracketed::taken`] says (ADR-0044 item 4): at the bracket's
     /// middle, but where the term deciding there is flat along the edge, φ zero there on a
-    /// face of its own inside the solid, the bracket's outside end, past which it rises.
+    /// face of its own inside the solid, at the bracket's outside end, past which it rises.
     fn crossing(
         &self,
         walk: &mut Walk,
         at: &dyn Fn(f64) -> [f64; 3],
         (axis, inside): (usize, bool),
-    ) -> Result<(f64, f64, Dual, Decider<'_, 'g>), EvalError> {
+    ) -> Result<Bracketed<'_, 'g>, EvalError> {
         let (lo, hi) = self.bracket(walk, at, inside)?;
-        let mid = 0.5 * (lo + hi);
-        let (value, decider) = self.field.decided(walk, at(mid))?;
-        // A gradient found numerically, NaN here, is not flat: the middle's, its differences
-        // taken there.
+        let mut taken = 0.5 * (lo + hi);
+        let (mut value, mut decider) = self.field.decided(walk, at(taken))?;
         if value.gradient.get(axis).is_some_and(|g| g.abs() < f64::MIN_POSITIVE) {
-            let out = if inside { hi } else { lo };
-            let (value, decider) = self.field.decided(walk, at(out))?;
-            return Ok((mid, out, value, decider));
+            taken = if inside { hi } else { lo };
+            (value, decider) = self.field.decided(walk, at(taken))?;
         }
-        Ok((mid, mid, value, decider))
+        Ok(Bracketed { bracket: (lo, hi), taken, value, decider })
     }
 
     /// The bracket along `at`, from 0 to 1, holding the field's crossing of zero, the end at
@@ -314,7 +354,7 @@ impl<'g> Asked<'g> {
         v: Coord,
     ) -> Result<Group, EvalError> {
         let at = along(p, axis, h);
-        let (_, taken, _, decider) = self.crossing(walk, &at, (axis, inside))?;
+        let Bracketed { taken, decider, .. } = self.crossing(walk, &at, (axis, inside))?;
         let q = at(taken);
         group(&decider, q)?.ok_or(EvalError::NoNormal { node: decider.node, at: v, axis })
     }
@@ -335,9 +375,9 @@ pub(crate) fn group(decider: &Decider<'_, '_>, q: [f64; 3]) -> Result<Option<Gro
                 Some(((place, face.ordinal), group_name(decider, kind, &name)))
             })
         }
-        Decided::Inner(..) => Some(((place, 0), group_name(decider, "shell", "inner"))),
-        Decided::Offset(_, _, kind) => Some(((place, 0), group_name(decider, kind, "surface"))),
-        Decided::Fillet(_, join) => {
+        Decided::Inner => Some(((place, 0), group_name(decider, "shell", "inner"))),
+        Decided::Offset(kind) => Some(((place, 0), group_name(decider, kind, "surface"))),
+        Decided::Fillet(join) => {
             let (kind, face) = join_face(join);
             Some(((place, 0), group_name(decider, kind, face)))
         }
@@ -361,196 +401,15 @@ fn along(p: [f64; 3], axis: usize, h: f64) -> impl Fn(f64) -> [f64; 3] {
     }
 }
 
-impl Asked<'_> {
-    /// `normal`, or where it is none and the field is found `numeric`ally, the whole
-    /// field's gradient at `p` by central differences, of 10⁻³ of the voxel `h`, then 10⁻²,
-    /// pointing the right way along the edge `axis` whose lower end is `inside` or not: the
-    /// whole field's, which a difference or a blend later in the tree turns (ADR-0020,
-    /// amended 2026-11-13), each shell held in its region at `p`, so that an outer crossing
-    /// differences its solid's φ, not the mesh's distance just inside it (ADR-0036).
-    fn differenced(
-        &self,
-        walk: &mut Walk,
-        mut normal: Option<[f32; 3]>,
-        mode: Difference,
-        p: [f64; 3],
-        h: f64,
-        (axis, inside): (usize, bool),
-    ) -> Result<Option<[f32; 3]>, EvalError> {
-        let enabled = !matches!(mode, Difference::Off);
-        let use_blend_qef = matches!(mode, Difference::BlendQef);
-        let regions = if enabled && normal.is_none() {
-            self.field.regions(walk, p)?
-        } else {
-            BTreeMap::new()
-        };
-        for step in DIFFERENCE_STEPS.iter().filter(|_| enabled) {
-            if normal.is_none() {
-                let g = differences(
-                    |q| self.field.phi_held(walk, &regions, use_blend_qef, q),
-                    p,
-                    step * h,
-                )?;
-                normal = pointing(g, axis, inside);
-            }
-        }
-        Ok(normal)
-    }
-
-    /// The normal and group name of a crossing at `p` a blend's rolling ball or a shell's
-    /// inner surface decides, a face of their own: the blend's gradient, which is no unit
-    /// where the operands' gradients are not at right angles, made one (ADR-0035); the
-    /// shell's direction into its cavity (ADR-0036). The normal is none where it points the
-    /// wrong way along the edge `axis` whose lower end is `inside` or not.
-    fn own_face(
-        &self,
-        walk: &mut Walk,
-        decider: &Decider<'_, '_>,
-        gradient: [f64; 3],
-        p: [f64; 3],
-        (axis, inside): (usize, bool),
-    ) -> Result<(Option<[f32; 3]>, String), EvalError> {
-        Ok(match decider.by {
-            Decided::Inner(hollow, solid) => {
-                let away = self.inner_normal(walk, hollow, solid, p, axis)?;
-                let name = group_name(decider, "shell", "inner");
-                let normal = away.and_then(|g| pointing(g, axis, inside)).or_else(|| {
-                    let (dist, q) = hollow.nearest.nearest(p, hollow.reach);
-                    q.filter(|_| dist > 0.0).and_then(|q| {
-                        let mut g = sub(p, q);
-                        snap_axis(&mut g, axis, dist);
-                        pointing(g, axis, inside)
-                    })
-                });
-                (normal, name)
-            }
-            Decided::Offset(shifted, _solid, kind) => {
-                let outward = self.offset_normal(shifted, p, axis);
-                let name = group_name(decider, kind, "surface");
-                (outward.and_then(|g| pointing(g, axis, inside)), name)
-            }
-            Decided::Fillet(_, join) => {
-                let (kind, face) = join_face(join);
-                (pointing(gradient, axis, inside), group_name(decider, kind, face))
-            }
-            Decided::Shape(..) => {
-                let name = group_name(decider, "blend", "fillet");
-                (pointing(gradient, axis, inside), name)
-            }
-        })
-    }
-
-    /// A shell's inner surface's normal at `p`, pointing into its cavity: the direction to
-    /// `p` from its foot on the solid's surface, the place `solid` among the steps, found
-    /// from the mesh's nearest point by [`foot::foot`], its stop a part of the search's
-    /// reach; the direction from the mesh's nearest point where it finds none, as at a
-    /// concave edge, whose foot the moves do not settle on, or where the solid's gradient is
-    /// none or zero (ADR-0036). None where `p` has no nearest point within the reach.
-    fn inner_normal(
-        &self,
-        walk: &mut Walk,
-        hollow: &Hollow,
-        solid: usize,
-        p: [f64; 3],
-        axis: usize,
-    ) -> Result<Option<[f64; 3]>, EvalError> {
-        let (dist, Some(q)) = hollow.nearest.nearest(p, hollow.reach) else {
-            return Ok(None);
-        };
-        // The solid's field and gradient; none where its gradient is none, a field found
-        // numerically.
-        let surface = |s: [f64; 3]| -> Result<Option<(f64, [f64; 3])>, EvalError> {
-            let g = self.field.step_dual(walk, solid, s)?;
-            Ok(g.gradient.iter().all(|c| c.is_finite()).then_some((g.value, g.gradient)))
-        };
-        let mut away = match foot::foot(surface, p, q, hollow.reach)? {
-            Some(s) => {
-                // At the settled foot, p − s is along −∇φ(s); taking −∇φ(s) avoids the
-                // ~1e-16 tangential residual of p − s on a flat face parallel to an edge.
-                let g = self.field.step_dual(walk, solid, s)?.gradient;
-                if g.iter().all(|c| c.is_finite()) && length(g) > 0.0 {
-                    g.map(|c| -c)
-                } else {
-                    sub(p, s)
-                }
-            }
-            None => sub(p, q),
-        };
-        let scale = dist.max(length(away));
-        snap_axis(&mut away, axis, scale);
-        Ok(Some(away))
-    }
-
-    /// An offset surface's outward normal at `p`: the exact gradient of `d_QEF(S) − r`,
-    /// `p − q` for outward offsets (`r > 0`) and `q − p` for inward offsets (`r < 0`), where
-    /// `q` is the nearest point on the operand's QEF mesh. This gives exact radial normals on
-    /// rounded convex/concave rims and exact face normals on flat/curved faces. A tangential
-    /// rounding residual along `axis` below `AXIS_SNAP` of the length is zeroed so flat faces
-    /// on lattice planes do not fail sign consistency.
-    fn offset_normal(&self, shifted: &Shifted, p: [f64; 3], axis: usize) -> Option<[f64; 3]> {
-        let (dist, Some(q)) = shifted.nearest.nearest(p, shifted.reach) else {
-            return None;
-        };
-        if dist <= 0.0 || !dist.is_finite() {
-            return None;
-        }
-        let mut g = if shifted.distance > 0.0 { sub(p, q) } else { sub(q, p) };
-        snap_axis(&mut g, axis, dist);
-        Some(g)
-    }
-}
-
-/// Relative threshold below which a mesh-derived normal's component along an edge axis is
-/// treated as zero (tangential rounding residual on faces an edge runs along): an `f32`'s
-/// rounding at 1, as the places of the operand's crossings the mesh is made from are, and as
-/// the normal is stored, which a snap within it turns by about its rounding (ADR-0032).
+/// The component of a normal along its edge, as a part of its length, taken for rounding on a
+/// face the edge runs along: an `f32`'s rounding at 1, as the places of the crossings a mesh
+/// is made from are, and as the normal is stored, which one within it turns by about its
+/// rounding (ADR-0032).
 const AXIS_SNAP: f64 = f32::EPSILON as f64;
 
-/// Zeroes `g[axis]` when its magnitude is within `AXIS_SNAP * scale`.
-fn snap_axis(g: &mut [f64; 3], axis: usize, scale: f64) {
-    if let Some(c) = g.get_mut(axis)
-        && c.abs() <= AXIS_SNAP * scale
-    {
-        *c = 0.0;
-    }
-}
-
-/// The steps of the central differences giving a numerical field's gradient, in voxels, the
-/// second where the first's points the wrong way: measured on a plate and a scroll, the first
-/// errs by at most 10⁻⁵ rad where the field is smooth (ADR-0020).
-const DIFFERENCE_STEPS: [f64; 2] = [1e-3, 1e-2];
-
-/// The gradient of `field` at `p` by central differences of step `step`.
-fn differences(
-    mut field: impl FnMut([f64; 3]) -> Result<f64, EvalError>,
-    p: [f64; 3],
-    step: f64,
-) -> Result<[f64; 3], EvalError> {
-    let mut g = [0.0; 3];
-    for (axis, c) in g.iter_mut().enumerate() {
-        let (mut ahead, mut behind) = (p, p);
-        if let (Some(a), Some(b)) = (ahead.get_mut(axis), behind.get_mut(axis)) {
-            *a += step;
-            *b -= step;
-        }
-        *c = (field(ahead)? - field(behind)?) / (2.0 * step);
-    }
-    Ok(g)
-}
-
-/// `g` made a unit `f32` normal, if its length is within brodo's tolerance of 1 and it
-/// points from the inside end of an edge along `axis` to the outside end: along the axis
+/// `g` made a unit `f32` normal, if it has a length, a numerical field's not 1 (ADR-0028),
+/// and points from the inside end of an edge along `axis` to the outside end: along the axis
 /// where the lower end is inside, against it where outside.
-fn unit_along(g: [f64; 3], axis: usize, inside: bool) -> Option<[f32; 3]> {
-    let length = length(g);
-    // A NaN length fails the comparison, so is refused too.
-    ((length - 1.0).abs() <= NORMAL_TOLERANCE).then_some(())?;
-    pointing(g, axis, inside)
-}
-
-/// `g` made a unit `f32` normal, if it has a length and points as [`unit_along`] asks: a
-/// numerical field's gradient, which changes faster than the distance, so is longer than 1
-/// (ADR-0028).
 fn pointing(g: [f64; 3], axis: usize, inside: bool) -> Option<[f32; 3]> {
     let length = length(g);
     (length.is_finite() && length > 0.0).then_some(())?;

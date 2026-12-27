@@ -230,7 +230,12 @@ pub(crate) fn tangent_3d_at<T: Scalar>(
 
 /// A plane curve's derivative by its parameter at `u` carrying its tangent, one-sided, as
 /// [`tangent_3d_at`] (ADR-0055).
-fn tangent_at<T: Scalar>(curve: &Curve, u: T, uv: f64, side: Side) -> Result<[T; 2], EvalError> {
+pub(crate) fn tangent_at<T: Scalar>(
+    curve: &Curve,
+    u: T,
+    uv: f64,
+    side: Side,
+) -> Result<[T; 2], EvalError> {
     let spline = curve.rows();
     let d = &mut rows_of::<T, 3>();
     let (k, u) = blended_at(&spline, u, uv, side, spline.degree.saturating_sub(1), d)
