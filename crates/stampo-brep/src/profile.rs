@@ -22,7 +22,7 @@ pub(crate) fn polygon(
 ) -> Result<(Vec<[f64; 2]>, Vec<usize>), BrepError> {
     let mut points = scaled(node, points, scale)?;
     let n = points.len();
-    let reversed = turns_anticlockwise(&points) != anticlockwise;
+    let reversed = (stampo::sdf::turn(&points) > 0.0) != anticlockwise;
     if reversed {
         points.reverse();
     }
@@ -30,14 +30,6 @@ pub(crate) fn polygon(
     // n − 2 − j, modulo n.
     let edges = (0..n).map(|j| if reversed { (2 * n - 2 - j) % n } else { j }).collect();
     Ok((points, edges))
-}
-
-/// Whether the polygon `points`, one that does not cross itself, runs anticlockwise in the
-/// plane of its first coordinate across and its second up.
-pub(crate) fn turns_anticlockwise(points: &[[f64; 2]]) -> bool {
-    // A polygon that does not cross itself encloses an area, so the shoelace sum is not zero.
-    let twice_area: f64 = edges(points).map(|(a, b)| a[0] * b[1] - b[0] * a[1]).sum();
-    twice_area > 0.0
 }
 
 /// The points `points` of `node`, their coordinates multiplied by `scale`.
@@ -55,9 +47,4 @@ pub(crate) fn scaled(
         return Err(BrepError::NotFinite { node });
     }
     Ok(points)
-}
-
-/// The polygon's edges, the last from its last vertex to its first.
-fn edges(points: &[[f64; 2]]) -> impl Iterator<Item = ([f64; 2], [f64; 2])> + '_ {
-    points.iter().copied().zip(points.iter().copied().cycle().skip(1))
 }

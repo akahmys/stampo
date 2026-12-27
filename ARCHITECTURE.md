@@ -174,14 +174,19 @@ when frames exist.
 
 An extrusion's and a revolution's profile (`Profile`) is a closed polygon held by the node,
 or a closed curve node it refers to: its knots clamped at both ends, its first and last
-control points equal (`GraphError::OpenProfile` otherwise). A curve profile's signed
-distance is its nearest point's distance, a revolution's taken over its spans off the axis;
-its sign the side of the point against the pseudo-normal, the sum of the unit normals of the
-one-sided tangents there, taken at a knot within the search's tolerance and no farther from
-the point, the curve's turn found by the sign of the area its samples enclose; it is found
-once per column of voxels for an extrusion, once per (ρ, z) for a revolution, and shared. For
-a polygon, inside is decided by the even-odd rule and the distance is to the nearest edge
-(ADR-0016).
+control points equal (`GraphError::OpenProfile` otherwise). Its region in the plane is one
+type in front of two evaluations (`region.rs`, ADR-0012), told apart once for a shape:
+
+- A polygon's is by its edges: inside by the even-odd rule, the distance to the nearest edge
+  (ADR-0016).
+- A curve's is by its knot spans of positive length: a straight one's distance in closed
+  form, as an edge's; a bent one's by the search on it, unless its control points' box is
+  farther than the nearest found. Its sign is the side of the point against the
+  pseudo-normal, the sum of the unit normals of the one-sided tangents at the nearest point,
+  taken at a knot within the search's tolerance and no farther from the point; a point on a
+  corner itself is told by both its sides (ADR-0044). The curve's turn is the sign of the
+  area its samples enclose. A distance searched for is found once per column of voxels for an
+  extrusion, once per (ρ, z) for a revolution, and shared.
 
 A profile crossing itself, two of its edges meeting other than at the vertex two neighbours
 share, is refused when its node is added, found by sweeping a line across its edges (Shamos
@@ -361,7 +366,8 @@ expression differentiated, and whether p reaches each node; the evaluator carrie
 tangent beside its value in the dual number `Sens`, through shapes' constants, transforms,
 a linear pattern's step, a join's lengths, a scroll's angles and centre's z, a loft's
 sections' fractions, and a moved field found numerically, a search's foot polished by one
-Newton step and carrying its implicit tangent, a tie taken one-sided towards a larger p. A
+Newton step and carrying its implicit tangent, a profile's distance past a corner changing
+along the way from it, a tie taken one-sided towards a larger p. A
 part p reaches or moves that it is not carried through is refused by
 `EvalError::NotDifferentiable`, naming the node: a part valued from a mesh, a blend's or a
 chamfer's redistanced operand, a path on a meridional map, or a foot whose condition's
@@ -469,9 +475,10 @@ from the shapes exactly, for every shape and join.
   edge's change of sign, as within rounding of a polygon's surface, it is the deciding
   face's own outward normal, at a polygon's vertex the sum of its two edges' made a unit;
   where neither points the right way, `EvalError::NoNormal`. A closed curve's distance
-  takes as its gradient in the plane the curve's outward normal at its nearest point, the
-  pseudo-normal made a unit at a corner: the derivative through the moving nearest point,
-  which the search finds only within its tolerance, points nowhere at a crossing. A
+  takes as its gradient in the plane a straight span's own derivative, and on a bent one the
+  curve's outward normal at its nearest point, the pseudo-normal made a unit at a corner:
+  the derivative through the moving nearest point, which the search finds only within its
+  tolerance, points nowhere at a crossing. A
   thickening's and a scroll's fields, changing faster than the distance, have their
   gradient by the whole field's central differences, of a thousandth of a voxel, or a
   hundredth where that points the wrong way, as has a blend's fillet or a chamfer's bevel

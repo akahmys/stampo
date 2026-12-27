@@ -5,8 +5,9 @@ use std::collections::BTreeSet;
 
 use stampo_param::{Graph, Meshed, Node, Profile, Role, Shape, Thickening};
 
+use crate::curve;
 use crate::error::EvalError;
-use crate::field::{closed_curve, thickening};
+use crate::field::thickening;
 use crate::instance::{Instance, Placements, parts};
 use crate::path;
 use crate::settings::Settings;
@@ -84,7 +85,7 @@ pub(crate) fn shape_box(
     let points = |profile: &Profile| -> Result<Vec<[f64; 2]>, EvalError> {
         match profile {
             Profile::Polygon(polygon) => Ok(polygon.clone()),
-            Profile::Curve(c) => Ok(closed_curve(graph, *c)?.0.points().to_vec()),
+            Profile::Curve(c) => Ok(curve::of(graph, *c)?.points().to_vec()),
         }
     };
     let (lo, hi, z_min, z_max) = match shape {

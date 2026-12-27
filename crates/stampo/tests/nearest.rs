@@ -82,6 +82,19 @@ fn past_an_open_curve_s_end_its_end_is_nearest() -> Result<(), BoxError> {
     Ok(())
 }
 
+/// A span of control points on one line that turns back along it, from 0 out past 2 and back
+/// to it, reaches 8/3 at two thirds, and is not taken for the edge between its ends: worked
+/// out by hand, x(u) = 8u − 6u².
+#[test]
+fn a_span_turning_back_on_its_line_is_no_edge() -> Result<(), BoxError> {
+    let knots = vec![0.0, 0.0, 0.0, 1.0, 1.0, 2.0, 2.0, 2.0];
+    let points = vec![[0.0, 0.0], [4.0, 0.0], [2.0, 0.0], [1.0, 3.0], [0.0, 0.0]];
+    let curve = Curve::new(2, knots, points, vec![1.0; 5]);
+    let d = signed_distance(&curve, [2.6, -1.0], 1.0, &Search::DEFAULT)?;
+    assert!((d.abs() - 1.0).abs() < 1e-9, "{d}");
+    Ok(())
+}
+
 /// About a corner of 4°, the search finds the corner only within its tolerance, as often
 /// on one side of its knot as on the other. Worked out first (2026-10-24): taking both
 /// tangents at the parameter found gave 4 528 wrong signs in 40 560 points whose nearest

@@ -25,6 +25,7 @@ use crate::error::EvalError;
 use crate::field::Face;
 use crate::law;
 use crate::path::Path;
+use crate::region::{Bounded, Edges, Normal, Region, Spans};
 use crate::scalar::Sens;
 use crate::sdf;
 use crate::sens;
@@ -88,8 +89,7 @@ pub struct Swept<'g> {
 /// A profile and how its local distance is found: a sweep's one profile, or a loft's
 /// sections, the profile at t blended from them.
 enum Shape<'g> {
-    Polygon(&'g [[f64; 2]]),
-    Curve(&'g Curve, f64),
+    One(Bounded<'g>),
     Sections(Sections),
 }
 
@@ -129,7 +129,8 @@ impl Sections {
             at_d.push(by.map_or(0.0, |t| t.of(section.at())));
             let (p, w, turn) = match section.profile() {
                 Profile::Curve(c) => {
-                    let (read, turn) = curve::profile_curve(graph, *c)?;
+                    let read = curve::of(graph, *c)?;
+                    let turn = curve::orientation(read)?;
                     curve.get_or_insert_with(|| (read.degree(), read.knots().to_vec()));
                     (read.points().to_vec(), read.weights().to_vec(), turn)
                 }
@@ -186,8 +187,8 @@ impl Sections {
         )
     }
 
-    /// Blended curve section distance in `Sens`: the curve's outward normal at its polished
-    /// foot along `q`'s motion less the curve's own motion there (the envelope's derivative).
+    /// Blended curve section distance in `Sens`: the distance's gradient along `q`'s motion
+    /// less the section's own at the nearest point (the envelope's derivative).
     #[expect(clippy::too_many_arguments, reason = "section geometry and blend state")]
     fn blend_curve_s(
         &self,
@@ -204,22 +205,19 @@ impl Sections {
             Blended::Curve(curve) => curve,
             Blended::Polygon(_) => return Err(EvalError::InvalidCurve),
         };
-        let at = q.map(|e| e.v);
-        let foot = curve::outward(&blended, at, self.turn, search)?;
-        let ([nx, ny], u) = curve::polished_normal(&blended, at, &foot)?;
-        let moving = if alpha <= sens::c(0.0) || alpha >= one {
-            [0.0; 2]
-        } else {
-            let section = |p: &[[f64; 2]], w: &[f64]| {
-                curve::homogeneous(&Curve::new(degree, knots.to_vec(), p.to_vec(), w.to_vec()), u)
-            };
-            let (ha, hb) = (section(pa, wa)?, section(pb, wb)?);
+        let section =
+            |p: &[[f64; 2]], w: &[f64]| Curve::new(degree, knots.to_vec(), p.to_vec(), w.to_vec());
+        let (from, to) = (section(pa, wa), section(pb, wb));
+        let moving = |u: f64| -> Result<[f64; 2], EvalError> {
+            if alpha <= sens::c(0.0) || alpha >= one {
+                return Ok([0.0; 2]);
+            }
+            let (ha, hb) = (curve::homogeneous(&from, u)?, curve::homogeneous(&to, u)?);
             let row: [Sens; 3] =
                 core::array::from_fn(|c| (one - alpha) * sens::c(ha[c]) + alpha * sens::c(hb[c]));
-            [(row[0] / row[2]).d, (row[1] / row[2]).d]
+            Ok([(row[0] / row[2]).d, (row[1] / row[2]).d])
         };
-        let d = nx * (q[0].d - moving[0]) + ny * (q[1].d - moving[1]);
-        Ok(sens::s(foot.distance, d))
+        Spans::new(&blended, self.turn, *search, false)?.distance_moving(q, moving)
     }
 
     /// The section at the fraction `t` of the way: its two neighbours' homogeneous control
@@ -264,23 +262,18 @@ impl Sections {
     /// The signed distance of the section at `t` at its local point `q`.
     fn distance(&self, q: [f64; 2], t: f64, search: &Search) -> Result<f64, EvalError> {
         match self.at(t) {
-            Blended::Polygon(polygon) => Ok(sdf::polygon(q, &polygon)),
-            Blended::Curve(curve) => curve::signed_distance(&curve, q, self.turn, search),
+            Blended::Polygon(polygon) => Edges::<false>(&polygon).distance(q),
+            Blended::Curve(curve) => Spans::new(&curve, self.turn, *search, false)?.distance(q),
         }
     }
 
     /// The signed distance of the section at `t` at `q`, and its edge or span nearest.
     fn nearest(&self, q: [f64; 2], t: f64, search: &Search) -> Result<(f64, usize), EvalError> {
-        match self.at(t) {
-            Blended::Polygon(polygon) => {
-                let k = sdf::nearest_edge(q, &polygon, |_, _| true).map_or(0, |(k, _)| k);
-                Ok((sdf::polygon(q, &polygon), k))
-            }
-            Blended::Curve(curve) => {
-                let foot = curve::outward(&curve, q, self.turn, search)?;
-                Ok((foot.distance, foot.span))
-            }
-        }
+        let near = match self.at(t) {
+            Blended::Polygon(polygon) => Edges::<false>(&polygon).nearest(q)?,
+            Blended::Curve(curve) => Spans::new(&curve, self.turn, *search, false)?.nearest(q)?,
+        };
+        Ok(near.map_or((f64::INFINITY, 0), |n| (n.distance, n.side)))
     }
 
     /// Their sides: a polygon's edges, or the curve's spans of positive length.
@@ -318,13 +311,7 @@ impl<'g> Swept<'g> {
     /// profile's curve, its path and its laws; [`EvalError::NotFinite`] where the path's
     /// tangent or the frame is not.
     pub fn new(graph: &'g Graph, s: &'g Sweep) -> Result<Self, EvalError> {
-        let profile = match s.profile() {
-            Profile::Polygon(polygon) => Shape::Polygon(polygon),
-            Profile::Curve(c) => {
-                let (curve, turn) = curve::profile_curve(graph, *c)?;
-                Shape::Curve(curve, turn)
-            }
-        };
+        let profile = Shape::One(Bounded::new(graph, s.profile(), Search::DEFAULT)?);
         let path = Path::of(graph, s.path())?;
         let closed = path.is_closed();
         let frames = frames(&path, closed)?;
@@ -442,15 +429,14 @@ impl<'g> Swept<'g> {
     pub fn section(&self, t: f64) -> Option<(Blended, bool)> {
         match &self.profile {
             Shape::Sections(sections) => Some((sections.at(t), sections.turn > 0.0)),
-            Shape::Polygon(_) | Shape::Curve(..) => None,
+            Shape::One(_) => None,
         }
     }
 
     /// The profile's signed distance at its local point `q`, at the fraction `t` of the way.
     fn profile_distance(&self, q: [f64; 2], t: f64, search: &Search) -> Result<f64, EvalError> {
         match &self.profile {
-            Shape::Polygon(polygon) => Ok(sdf::polygon(q, polygon)),
-            Shape::Curve(curve, turn) => curve::signed_distance(curve, q, *turn, search),
+            Shape::One(profile) => profile.distance(q),
             Shape::Sections(sections) => sections.distance(q, t, search),
         }
     }
@@ -511,7 +497,7 @@ impl<'g> Swept<'g> {
     fn has_section_tangents(&self) -> bool {
         match &self.profile {
             Shape::Sections(sections) => sections.at_d.iter().any(|d| *d != 0.0),
-            Shape::Polygon(_) | Shape::Curve(..) => false,
+            Shape::One(_) => false,
         }
     }
 
@@ -546,13 +532,7 @@ impl<'g> Swept<'g> {
         search: &Search,
     ) -> Result<Sens, EvalError> {
         match &self.profile {
-            Shape::Polygon(polygon) => Ok(sdf::polygon(q, polygon)),
-            Shape::Curve(curve, turn) => {
-                let at = q.map(|e| e.v);
-                let foot = curve::outward(curve, at, *turn, search)?;
-                let ([nx, ny], _) = curve::polished_normal(curve, at, &foot)?;
-                Ok(sens::s(foot.distance, nx * q[0].d + ny * q[1].d))
-            }
+            Shape::One(profile) => profile.distance_in(q, q.map(|e| e.v), Normal::Exact),
             Shape::Sections(sections) => sections.distance_s(q, t, search),
         }
     }
@@ -658,13 +638,9 @@ impl<'g> Swept<'g> {
     pub(crate) fn face(&self, p: [f64; 3], search: &Search) -> Result<Face, EvalError> {
         let place = self.place(p, search)?;
         let (d, k) = match &self.profile {
-            Shape::Polygon(polygon) => {
-                let k = sdf::nearest_edge(place.local, polygon, |_, _| true).map_or(0, |(k, _)| k);
-                (sdf::polygon(place.local, polygon), k)
-            }
-            Shape::Curve(curve, turn) => {
-                let foot = curve::outward(curve, place.local, *turn, search)?;
-                (foot.distance, foot.span)
+            Shape::One(profile) => {
+                let near = profile.nearest(place.local)?;
+                near.map_or((f64::INFINITY, 0), |n| (n.distance, n.side))
             }
             Shape::Sections(sections) => sections.nearest(place.local, place.t, search)?,
         };
@@ -683,15 +659,14 @@ impl<'g> Swept<'g> {
     pub(crate) const fn kind(&self) -> &'static str {
         match self.profile {
             Shape::Sections(_) => "loft",
-            Shape::Polygon(_) | Shape::Curve(..) => "sweep",
+            Shape::One(_) => "sweep",
         }
     }
 
     /// Its sides: its profile's edges or spans.
     pub(crate) fn sides(&self) -> usize {
         match &self.profile {
-            Shape::Polygon(polygon) => polygon.len(),
-            Shape::Curve(curve, _) => curve::spans(curve),
+            Shape::One(profile) => profile.sides(),
             Shape::Sections(sections) => sections.sides(),
         }
     }
@@ -699,13 +674,10 @@ impl<'g> Swept<'g> {
     /// The farthest the solid reaches from its path: the largest scale times the profile's
     /// farthest point, its control points' for a curve, a law within its control values.
     pub(crate) fn reach(&self) -> f64 {
-        let points: &[[f64; 2]] = match &self.profile {
-            Shape::Polygon(polygon) => polygon,
-            Shape::Curve(curve, _) => curve.points(),
-            Shape::Sections(sections) => return sections.reach(),
-        };
-        let far = points.iter().map(|[a, b]| a.hypot(*b)).fold(0.0, f64::max);
-        self.scale.map_or(1.0, Law::largest) * far
+        match &self.profile {
+            Shape::One(profile) => self.scale.map_or(1.0, Law::largest) * profile.reach(),
+            Shape::Sections(sections) => sections.reach(),
+        }
     }
 }
 

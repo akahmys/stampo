@@ -130,7 +130,7 @@ rows with nothing of stampo's to test to scope, and left eighteen to the code's 
 | 145 | `Node::operands` lists scalars after the rest | scalars.rs `a_node_s_scalars_come_after_its_other_operands` | checks | group 5 |
 | 152 | Lists of numbers stay plain numbers | — | scope | the type's |
 | 153 | A cylinder on the z axis | cylinder.rs | checks | |
-| 157–166 | Profiles: polygon or closed curve; clamped, closed, ρ ≥ 0, runs on the axis; distance and sign | curves.rs, curve_profile.rs, sphere.rs, nearest.rs | checks | an unclamped curve untested |
+| 157–166 | Profiles: polygon or closed curve; clamped, closed, ρ ≥ 0, runs on the axis; distance and sign | curves.rs, curve_profile.rs, sphere.rs, nearest.rs, corners.rs | checks | an unclamped curve untested |
 | 169 | A curve's turn by its samples' area | curve_profile.rs `a_clockwise_circle_gives_the_same_cylinder` | checks | |
 | 169 | A curve's distance found once per column | — | scope | performance |
 | 170 | A polygon by even-odd, nearest edge | extrusion.rs, revolution.rs | checks | |

@@ -435,16 +435,28 @@ The owner decided (2026-12-27):
    moving to `stampo-param`: 0.6850 s at most for some 99 990 spans, under the 1 s allowed.
 5. **A curve's sensitivity past a corner is mended with it.** `HEAD` took the corner's
    pseudo-normal for the gradient, -0.707107 where -0.411152 was exact, at 853 of 2799 points
-   about extruded polylines. D mends polylines but not a loft's, nor a bent span's corner, whose
-   cure is unmeasured.
+   about extruded polylines. Past a corner the gradient is along the way from it to the point.
 
-What it changes in an output: a curve profile's bits, by up to 2.063e-10 in the value at a
-point, 119 of M3's bracket's crossings moving by up to 4.516e-4. Graphs with a polygon
+The owner took a sixth with the unit's plan: **a point exactly on a curve's corner or knot is
+signed as ADR-0044 item 1 has it.** The sum of a corner's two normals tells the side of a
+point the corner is nearest to, not where a point on the corner itself moves to, and a bent
+span's distance there was the search's, some 1e-10 off zero. On a square of whole numbers the
+crossings of `HEAD`'s polyline were 478 against its polygon's 404. A point on a corner is told
+by both its sides, and a corner's or knot's distance is taken to it.
+
+What it changes in an output: a curve profile's bits, by up to 5.601e-10 in the value at a
+point (69 536 points about 15 curves), and Hermite data where a sample lies on one. M3's
+bracket, its values the same, has 90 crossings moved, by up to 4.516e-4, and 132 made or gone:
+against the bracket moved 1e-6 along the probe, `HEAD` had 132 crossings one of the two alone
+has, the built one none, at voxels of 1 and 0.5. Graphs with a polygon
 touching the axis at a lone point, or a curve crossing itself, are no longer read. A
 polygon's bits are kept.
 
-Built as R3's unit (2026-12-27), items 2 to 4 first: `stampo-param`'s `Curve::crosses_itself`
-and `meets_axis_along_spans`, each curve checked for crossing once in a graph, and
-`Node::has_brep` false for a turned profile of more than one run. Reading 16 MiB of curves of
-256 control points, the most `read` takes, went from 0.04 s to 0.37 s of degree 1 and 1.16 s
-of degree 25 (release).
+Built as R3's unit (2026-12-27): `stampo-param`'s `Curve::crosses_itself` and
+`meets_axis_along_spans`, each curve checked for crossing once in a graph; `Node::has_brep`
+false for a turned profile of more than one run; `region.rs`'s `Edges` and `Spans`, scrolls,
+sweeps and lofts on them. About six uses of three curves with corners, 5 398 points, `HEAD`'s
+sensitivity was off by more than 1e-3 at 2 283, by up to 1.996, and the built one's by at
+most 2.607e-4, a sweep's or a loft's, against a central difference of 1e-4
+(`crates/stampo/tests/corners.rs`). Reading 16 MiB of curves of 256 control points, the most
+`read` takes, went from 0.04 s to 0.37 s of degree 1 and 1.16 s of degree 25 (release).

@@ -19,7 +19,7 @@ use crate::error::{BrepError, ProfileProblem};
 use crate::fit::{self, Fits};
 use crate::kernel;
 use crate::nurbs::{Net, Patch};
-use crate::{clear, curve, profile};
+use crate::{clear, curve};
 
 /// The faces of the scroll `node`: a side for each edge of its profile and each piece of
 /// its turn, and two ends unless its ends meet, counted as two.
@@ -219,7 +219,7 @@ pub(crate) fn outline(
     clockwise: bool,
 ) -> Result<Outline, BrepError> {
     let (outline, anticlockwise) = match profile {
-        Profile::Polygon(points) => (polygon_outline(points), profile::turns_anticlockwise(points)),
+        Profile::Polygon(points) => (polygon_outline(points), stampo::sdf::turn(points) > 0.0),
         Profile::Curve(id) => {
             let Node::Curve(c) = graph.get(*id)? else {
                 return Err(BrepError::Unsupported { node });

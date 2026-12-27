@@ -95,5 +95,7 @@ accepting this record:
   curve's distance needs Q29d's reference in fixed point, are not among them. The
   fixtures' rule of plane faces off the lattice (ADR-0042) is a rule, changed only as
   AGENTS.md sets.
+- **A curve's corners and knots are told exactly** since R3's unit (ADR-0012, amended
+  2026-12-27): the search's tolerance leaves unjudged a sample on a bent span between them.
 - **Where 3lx's added time goes** (`Meridional::point`, `EvalError`'s drop) is not known.
 - **Problem II, where φ is no distance, is untouched**: Q30.

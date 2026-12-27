@@ -13,7 +13,8 @@ use stampo_param::bspline::{MOST_ROWS, Rows, blended};
 use stampo_param::{Curve, Curve3d, Graph, Kind, Node, NodeId};
 
 use crate::error::EvalError;
-use crate::scalar::Scalar;
+use crate::region::{Region, Spans};
+use crate::scalar::{Scalar, Sens};
 
 pub(crate) use stampo_param::bspline::Spline;
 
@@ -246,38 +247,35 @@ fn tangent_at<T: Scalar>(curve: &Curve, u: T, uv: f64, side: Side) -> Result<[T;
     Ok([(dx - dw * (x / w)) / w, (dy - dw * (y / w)) / w])
 }
 
-/// The outward normal at `foot`, a closed curve's point nearest `q`, polished by one Newton
-/// step on `g(u) = (C(u) − q)·C′(u) = 0`, `g′` taken in `Sens` (ADR-0055); the foot's own
-/// normal and parameter where the step leaves the domain or turns the normal more than a
-/// little (a corner).
-pub(crate) fn polished_normal(
+/// The outward normal at the point of `curve` nearest `q` and its parameter: `normal` at `u`,
+/// as a search found them on the span between `knots`, taken on by one Newton step on
+/// `g(u) = (C(u) − q)·C′(u) = 0`, `g′` taken in `Sens` (ADR-0055); as they were where the step
+/// leaves the span or turns the normal more than a little.
+pub(crate) fn polished(
     curve: &Curve,
     q: [f64; 2],
-    foot: &Foot,
+    (u, knots): (f64, [f64; 2]),
+    normal: [f64; 2],
 ) -> Result<([f64; 2], f64), EvalError> {
-    let own = (foot.normal, foot.u);
-    let u = crate::scalar::Sens { v: foot.u, d: 1.0 };
-    let [x, y, w]: [crate::scalar::Sens; 3] = de_boor_at(&curve.rows(), u, foot.u)?;
-    let [tx, ty] = tangent_at(curve, u, foot.u, Side::After)?;
-    let (cx, cy) = (x / w, y / w);
-    let g = (cx - crate::scalar::Sens { v: q[0], d: 0.0 }) * tx
-        + (cy - crate::scalar::Sens { v: q[1], d: 0.0 }) * ty;
-    let knots = curve.knots();
-    let (first, last) =
-        (knots.first().copied().unwrap_or(0.0), knots.last().copied().unwrap_or(0.0));
-    let u1 = foot.u - g.v / g.d;
-    if !(u1.is_finite() && first <= u1 && u1 <= last) {
-        return Ok(own);
+    let [first, last] = knots;
+    let side = |u: f64| if u >= last { Side::Before } else { Side::After };
+    let seed = Sens { v: u, d: 1.0 };
+    let [x, y, w]: [Sens; 3] = de_boor_at(&curve.rows(), seed, u)?;
+    let [tx, ty] = tangent_at(curve, seed, u, side(u))?;
+    let g = (x / w - Sens { v: q[0], d: 0.0 }) * tx + (y / w - Sens { v: q[1], d: 0.0 }) * ty;
+    let on = u - g.v / g.d;
+    if !(on.is_finite() && first <= on && on <= last) {
+        return Ok((normal, u));
     }
-    let [ax, ay]: [f64; 2] = tangent(curve, u1, Side::After)?;
+    let [ax, ay]: [f64; 2] = tangent(curve, on, side(on))?;
     let length = ax.hypot(ay);
     if length <= 0.0 {
-        return Ok(own);
+        return Ok((normal, u));
     }
     let n = [ay / length, -ax / length];
-    let along = n[0] * foot.normal[0] + n[1] * foot.normal[1];
+    let along = n[0] * normal[0] + n[1] * normal[1];
     let n = if along < 0.0 { [-n[0], -n[1]] } else { n };
-    Ok(if along.abs() >= 0.99 { (n, u1) } else { own })
+    Ok(if along.abs() >= 0.99 { (n, on) } else { (normal, u) })
 }
 
 /// A plane curve's homogeneous point `(w·x, w·y, w)` at `u` (ADR-0055).
@@ -537,16 +535,16 @@ pub fn orientation(curve: &Curve) -> Result<f64, EvalError> {
     Ok(crate::sdf::turn(&curve.outline().ok_or(EvalError::InvalidCurve)?))
 }
 
-/// The curve node `id` of `graph`, a profile's operand, and its turn ([`orientation`]).
+/// The curve node `id` of `graph`.
 ///
 /// # Errors
 ///
-/// [`EvalError::WrongKind`] if `id` is no curve; those of [`orientation`].
-pub(crate) fn profile_curve(graph: &Graph, id: NodeId) -> Result<(&Curve, f64), EvalError> {
+/// [`EvalError::WrongKind`] if `id` is not a curve.
+pub(crate) fn of(graph: &Graph, id: NodeId) -> Result<&Curve, EvalError> {
     let Node::Curve(curve) = graph.get(id)? else {
         return Err(EvalError::WrongKind { node: id, expected: Kind::Curve });
     };
-    Ok((curve, orientation(curve)?))
+    Ok(curve)
 }
 
 /// The signed distance from `p` to the region a closed curve bounds, negative inside, for a
@@ -566,177 +564,13 @@ pub fn signed_distance(
     turn: f64,
     search: &Search,
 ) -> Result<f64, EvalError> {
-    Ok(outward(curve, p, turn, search)?.distance)
-}
-
-/// A closed curve's point nearest a given one, as [`signed_distance`] finds it.
-#[derive(Debug, Clone, Copy)]
-pub(crate) struct Foot {
-    /// The signed distance, negative inside.
-    pub(crate) distance: f64,
-    /// The outward unit normal there: the pseudo-normal made a unit, so at a corner the sum
-    /// of its two sides' normals (ADR-0020).
-    pub(crate) normal: [f64; 2],
-    /// The knot span of positive length holding it, from 0 in the knots' order ([`span`]).
-    pub(crate) span: usize,
-    /// Its parameter on the curve.
-    pub(crate) u: f64,
-}
-
-/// The point of a closed curve of `turn` nearest `p`: its signed distance, as
-/// [`signed_distance`] gives it, its outward normal and its span.
-///
-/// # Errors
-///
-/// Those of [`nearest`].
-pub(crate) fn outward(
-    curve: &Curve,
-    p: [f64; 2],
-    turn: f64,
-    search: &Search,
-) -> Result<Foot, EvalError> {
-    let near = nearest(curve, p, search)?;
-    let knots = curve.knots();
-    let (first, last) =
-        (knots.first().copied().unwrap_or(0.0), knots.last().copied().unwrap_or(0.0));
-    // At a corner the nearest point is the knot, which the search finds only within its
-    // tolerance, on either side: a knot that close, and no farther from `p`, is taken, so
-    // that the two tangents are the corner's two.
-    let mut u = near.u;
-    for k in knots.iter().copied().filter(|k| (k - near.u).abs() <= search.tolerance) {
-        let [x, y]: [f64; 2] = point(curve, k)?;
-        if (x - p[0]).hypot(y - p[1]) <= near.distance {
-            u = k;
-        }
-    }
-    // A closed curve's parameter wraps at its seam: coming to its first point is coming to
-    // its last, leaving its last is leaving its first.
-    let before = if u <= first { last } else { u };
-    let after = if u >= last { first } else { u };
-    let [cx, cy]: [f64; 2] = point(curve, u)?;
-    let normal = |[tx, ty]: [f64; 2]| {
-        let length = tx.hypot(ty);
-        if length > 0.0 { [ty / length, -tx / length] } else { [0.0, 0.0] }
-    };
-    let n_in = normal(tangent(curve, before, Side::Before)?);
-    let n_out = normal(tangent(curve, after, Side::After)?);
-    let (sx, sy) = (n_in[0] + n_out[0], n_in[1] + n_out[1]);
-    let side = sx * (p[0] - cx) + sy * (p[1] - cy);
-    let distance = match near.distance {
-        d if d <= 0.0 => 0.0,
-        d if turn * side > 0.0 => d,
-        d => -d,
-    };
-    let length = sx.hypot(sy);
-    let normal = if length > 0.0 {
-        [turn * sx / length, turn * sy / length]
-    } else {
-        [turn * n_out[0], turn * n_out[1]]
-    };
-    Ok(Foot { distance, normal, span: span(knots, u), u })
-}
-
-/// The point of a closed curve of `turn` nearest `p` among its spans off the axis of a turn,
-/// `on_axis` saying of each span of positive length whether it lies on the axis, sweeping
-/// nothing (ADR-0012, amended 2026-11-09): [`outward`]'s for a curve with no span on the
-/// axis; else the nearest point of the spans off it, its sign the whole curve's, its normal
-/// its own span's, from the side off the axis at a pole, where [`outward`]'s pseudo-normal
-/// would take the run along the axis for a side. A point on the axis that the whole curve
-/// passes through lies on the run, inside, where [`outward`] gives a distance of zero no
-/// sign (ADR-0012, amended 2026-11-12).
-///
-/// # Errors
-///
-/// Those of [`outward`].
-pub(crate) fn outward_off_axis(
-    curve: &Curve,
-    p: [f64; 2],
-    turn: f64,
-    search: &Search,
-    on_axis: &[bool],
-) -> Result<Foot, EvalError> {
-    let whole = outward(curve, p, turn, search)?;
-    if !on_axis.contains(&true) {
-        return Ok(whole);
-    }
-    let knots = curve.knots();
-    let positive: Vec<(f64, f64)> = knots
-        .windows(2)
-        .filter_map(|w| Some((*w.first()?, *w.last()?)))
-        .filter(|(a, b)| a < b)
-        .collect();
-    // Within a span on the axis, or at a knot between two, the seam at its first knot: a pole,
-    // where a span on the axis meets one off it, is a point of the spans off it. The search
-    // landed on a knot where an ulp of the parameter neared its tolerance (ADR-0012, amended
-    // 2026-11-12); since the tolerance takes two ulps where wider, no shift of the knots
-    // measured lands it on one (amended 2026-11-22). It never lands on the last from within a
-    // span on the axis, whose inside is infinite and narrows toward its start.
-    // Found by halving, not by walking the spans: the search calls it at every sample.
-    let count = positive.len();
-    let axis = |k: usize| on_axis.get(k) == Some(&true);
-    let on = |u: f64| {
-        let k = positive.partition_point(|(_, b)| *b <= u);
-        positive.get(k).is_some_and(|(a, _)| {
-            if *a < u { axis(k) } else { axis(k) && axis((k + count - 1) % count.max(1)) }
-        })
-    };
-    let squared = |u: f64| -> Result<f64, EvalError> {
-        if on(u) {
-            return Ok(f64::INFINITY);
-        }
-        let [x, y]: [f64; 2] = point(curve, u)?;
-        Ok((x - p[0]).powi(2) + (y - p[1]).powi(2))
-    };
-    let (u, best) = minimum(knots, search, &squared)?;
-    let before = |k: usize| (k + count - 1) % count.max(1);
-    let (last, mut k) = (knots.last().copied().unwrap_or(u), span(knots, u));
-    // A pole is where a span on the axis meets one off it: the tangent there is the span
-    // off it's, coming to the pole or leaving it; coming to the first knot is coming to the
-    // last, a closed curve's seam.
-    let (at, side) = if on_axis.get(k) == Some(&true) {
-        let came = if k == 0 { last } else { u };
-        k = before(k);
-        (came, Side::Before)
-    } else {
-        (u, Side::After)
-    };
-    let [tx, ty]: [f64; 2] = tangent(curve, at, side)?;
-    let length = tx.hypot(ty);
-    let normal =
-        if length > 0.0 { [turn * ty / length, -turn * tx / length] } else { whole.normal };
-    let size = best.sqrt();
-    // ρ is never below zero: at most zero is on the axis.
-    let on_the_run = whole.distance <= 0.0 && p[0] <= 0.0;
-    let distance = if whole.distance < 0.0 || on_the_run { -size } else { size };
-    Ok(Foot { distance, normal, span: k, u })
-}
-
-/// The number of the knot span of positive length holding `u`, from 0 in the knots' order:
-/// at a knot, the span starting there; at the last knot, a closed curve's seam, the first.
-pub(crate) fn span(knots: &[f64], u: f64) -> usize {
-    let mut k = 0;
-    for pair in knots.windows(2) {
-        let [a, b] = [pair.first().copied().unwrap_or(0.0), pair.last().copied().unwrap_or(0.0)];
-        if b <= a {
-            continue;
-        }
-        if u < b {
-            return k;
-        }
-        k += 1;
-    }
-    0
-}
-
-/// How many knot spans of positive length `curve` has.
-pub(crate) fn spans(curve: &Curve) -> usize {
-    curve.knots().windows(2).filter(|pair| pair.first() < pair.last()).count()
+    Spans::new(curve, turn, *search, false)?.distance(p)
 }
 
 /// The search's tolerance at the parameter `u`: its own, or two ulps of `u` where those are
 /// wider, so that a bracket an ulp wide stops the search however far from zero the knots lie
 /// (ADR-0012, amended 2026-11-22).
-fn tolerance_at(search: &Search, u: f64) -> f64 {
+pub(crate) fn tolerance_at(search: &Search, u: f64) -> f64 {
     search.tolerance.max(2.0 * ulp(u))
 }
 

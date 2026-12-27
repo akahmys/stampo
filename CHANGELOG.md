@@ -55,7 +55,14 @@ earlier stampo reads no such graph. Such a revolution, of either form, has an SD
 `Graph::representation` gives `SdfOnly`, where a polygon's gave a `Brepable` that
 `stampo_brep::brep` refused.
 
-`stampo::curve::orientation` takes the curve alone.
+A curve profile's distance is taken by its spans, straight ones in closed form. Its values
+change by up to 5.7e-10 as measured, and where a sample lies on a corner or a knot of it,
+Hermite crossings may be made or gone, the sample now signed as a polygon's is (ADR-0044); a
+polygon's bits are kept. A sensitivity past a corner of a curve profile, which was wrong
+there, is the distance's.
+
+`stampo::curve::orientation` takes the curve alone. `stampo::sdf::extrusion` and
+`sdf::revolution` are gone, `sdf::extruded` of `sdf::polygon` giving the first;
 `stampo_param::Curve::meets_axis_in_one_run` is `meets_axis_along_spans`, and
 `Node::has_brep` is no longer public, `Graph::representation` telling it.
 

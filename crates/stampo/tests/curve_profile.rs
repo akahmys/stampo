@@ -12,7 +12,8 @@ pub mod common;
 use std::error::Error;
 
 use brodo::grid::Grid;
-use stampo::{Settings, Unit, evaluate};
+use brodo::tree::Axis;
+use stampo::{Settings, Unit, evaluate, faces_at};
 use stampo_param::{Curve, Extrusion, Graph, Node, NodeId, Profile, Revolution};
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -149,6 +150,171 @@ fn an_acute_corner_takes_the_pseudo_normal() -> Result<(), BoxError> {
         let v = v.map(|c| c as i32);
         polygon.value_at(v).map_or(f64::NAN, f64::from)
     })
+}
+
+/// `curve` moved so that a point on a multiple of the voxel size is a voxel's centre.
+fn centred(curve: Curve) -> Curve {
+    let points = curve.points().iter().map(|p| p.map(|c| c + 0.5 * H)).collect();
+    Curve::new(curve.degree(), curve.knots().to_vec(), points, curve.weights().to_vec())
+}
+
+/// The closed curves through `corners`, moved as [`centred`] does: a polyline, and one of
+/// quadratic spans bent out by 10⁻⁹ mm, no edge of it straight.
+fn straight_and_bent(corners: &[[f64; 2]]) -> [Curve; 2] {
+    let [mut straight, mut bent] = [Vec::new(), Vec::new()];
+    let mut knots = vec![0.0; 3];
+    for (a, b) in corners.iter().zip(corners.iter().cycle().skip(1)) {
+        let (ex, ey) = (b[0] - a[0], b[1] - a[1]);
+        let out = 1e-9 / ex.hypot(ey);
+        let middle = [f64::midpoint(a[0], b[0]) + out * ey, f64::midpoint(a[1], b[1]) - out * ex];
+        straight.push(*a);
+        bent.extend([*a, middle]);
+        knots.extend([knots.last().copied().unwrap_or(0.0) + 1.0; 2]);
+    }
+    straight.extend(corners.first().copied());
+    bent.extend(corners.first().copied());
+    knots.extend(knots.last().copied());
+    let count = bent.len();
+    [Curve::polyline(straight), Curve::new(2, knots, bent, vec![1.0; count])].map(centred)
+}
+
+/// The value at the voxel whose centre [`centred`] moves `at` to, in the plane's middle.
+fn value_on(grid: &Grid<f32>, at: [f64; 2]) -> Result<f32, BoxError> {
+    #[expect(clippy::cast_possible_truncation, reason = "a multiple of the voxel size")]
+    let [x, y] = at.map(|c| (c / H).round() as i32);
+    let value = grid.value_at([x, y, 0])?;
+    assert!(value.abs() < 1e-30, "{at:?}: {value} on the surface");
+    Ok(value)
+}
+
+/// A voxel's centre on an L's corner, five turning outwards and one inwards, is signed as the
+/// L is where it moves to along the first direction of ADR-0044, (1, √2) in the plane: each
+/// quarter turn of the L, each way round, its edges straight and bent.
+#[test]
+fn a_corner_on_the_lattice_is_signed_by_both_its_sides() -> Result<(), BoxError> {
+    let l = [[0.0, 0.0], [8.0, 0.0], [8.0, 3.0], [3.0, 3.0], [3.0, 8.0], [0.0, 8.0]];
+    let turned = |q: [f64; 2], n: i32| (0..n).fold(q, |[x, y], _| [-y, x]);
+    let [mut inside, mut outside] = [0; 2];
+    for (quarters, reversed) in (0..4).flat_map(|k| [(k, false), (k, true)]) {
+        let mut corners = l.map(|q| turned(q, quarters));
+        if reversed {
+            corners.reverse();
+        }
+        for curve in straight_and_bent(&corners) {
+            let degree = curve.degree();
+            let grid = grid(|graph| extruded(graph, curve, (-1.1, 1.1)))?;
+            for [x, y] in corners {
+                let moved = turned([x + 1e-6, y + 1e-6 * 2.0_f64.sqrt()], 4 - quarters);
+                let within = l_distance(moved) < 0.0;
+                let found = value_on(&grid, [x, y])? < 0.0;
+                assert_eq!(found, within, "({x}, {y}) of degree {degree}, {quarters} quarters");
+                inside += u32::from(within);
+                outside += u32::from(!within);
+            }
+        }
+    }
+    assert!(inside > 0 && outside > 0, "{inside} corners inside, {outside} outside");
+    Ok(())
+}
+
+/// A voxel's centre on a circle's knot, where its quarters meet smoothly, is on it exactly,
+/// and signed by its normal along the same direction: two inside, two outside.
+#[test]
+fn a_smooth_knot_on_the_lattice_is_signed_by_its_normal() -> Result<(), BoxError> {
+    let circle = centred(Curve::circle([0.0, 0.0], 4.0));
+    let grid = grid(|graph| extruded(graph, circle, (-1.1, 1.1)))?;
+    for (at, inside) in
+        [([4.0, 0.0], false), ([0.0, 4.0], false), ([-4.0, 0.0], true), ([0.0, -4.0], true)]
+    {
+        assert_eq!(value_on(&grid, at)? < 0.0, inside, "{at:?}");
+    }
+    Ok(())
+}
+
+/// The face at a point past a corner is the side starting there, and a turned profile's edge
+/// on the axis is none, however near: a rectangle as a polyline and, turned, as a polygon too.
+#[test]
+fn a_face_is_a_side_off_the_axis_the_one_starting_at_a_corner() -> Result<(), BoxError> {
+    let corners = [[0.0, 0.0], [4.0, 0.0], [4.0, 3.0], [0.0, 3.0]];
+    let settings = Settings::new(H, Settings::DEFAULT_BAND)?;
+    let mut graph = Graph::new(Unit::Millimetre);
+    let closed = corners.iter().chain(corners.first()).copied().collect();
+    let curve = graph.add(Node::Curve(Curve::polyline(closed)))?;
+    let box_ = graph.add(Node::Extrusion(Extrusion::of(Profile::Curve(curve), -2.0, 2.0)))?;
+    let past = [[4.3, -0.3, 0.1], [4.3, 3.3, 0.1], [-0.3, 3.3, 0.1]];
+    for (k, name) in (1..4).zip(faces_at(&graph, box_, &settings, &past)?) {
+        let side = name.as_ref().is_some_and(|name| name.ends_with(&format!(":side {k}")));
+        assert!(side, "past corner {k}: {name:?}");
+    }
+    for profile in [Profile::Polygon(corners.to_vec()), Profile::Curve(curve)] {
+        let turned = graph.add(Node::Revolution(Revolution::of(profile)))?;
+        let names = faces_at(&graph, turned, &settings, &[[0.1, 0.0, 1.3]])?;
+        let bottom = names.iter().flatten().filter(|name| name.ends_with(":edge 0")).count();
+        assert_eq!(bottom, 1, "by the axis: {names:?}");
+    }
+    Ok(())
+}
+
+/// A grid's values and its Hermite data's fractions and normals, their bits in order.
+type Bits = (Vec<u32>, Vec<Option<[u32; 4]>>);
+
+/// The bits of the solid `root` of `graph`.
+fn bits(graph: &Graph, root: NodeId) -> Result<Bits, BoxError> {
+    let settings = Settings::new(H, Settings::DEFAULT_BAND)?;
+    let sdf = evaluate(graph, root, &settings.with_hermite(Settings::DEFAULT_HERMITE_STEPS)?)?;
+    let (topology, field) = (sdf.grid.topology(), sdf.grid.field());
+    let mut values = Vec::new();
+    for n in topology.leaf_numbers() {
+        values.extend(topology.leaf_origin(n)?.map(i32::cast_unsigned));
+        values.extend(field.leaf(topology, n)?.iter().map(|v| v.to_bits()));
+    }
+    let set = sdf.hermite.as_ref().ok_or("no Hermite data")?;
+    let mut crossings = Vec::new();
+    for n in set.topology().leaf_numbers() {
+        for axis in [Axis::X, Axis::Y, Axis::Z] {
+            crossings.extend((0..512).map(|place| {
+                let c = set.crossings().get(n, axis, place)?;
+                let [x, y, z] = c.normal.map(f32::to_bits);
+                Some([c.fraction.to_bits(), x, y, z])
+            }));
+        }
+    }
+    Ok((values, crossings))
+}
+
+/// A closed polyline makes the solid its polygon makes, bit for bit, its crossings too: a
+/// star, extruded and turned, each way round, its vertices off the lattice (ADR-0012,
+/// amended 2026-12-27).
+#[test]
+fn a_polyline_is_evaluated_as_its_polygon() -> Result<(), BoxError> {
+    let star: Vec<[f64; 2]> = (0..10)
+        .map(|k| {
+            let r = if k % 2 == 0 { 4.0 } else { 2.0 };
+            let t = std::f64::consts::TAU * (f64::from(k) + 0.3) / 10.0;
+            [6.53 + r * t.cos(), 0.07 + r * t.sin()]
+        })
+        .collect();
+    for reversed in [false, true] {
+        let mut points = star.clone();
+        if reversed {
+            points.reverse();
+        }
+        let closed = points.iter().chain(points.first()).copied().collect();
+        let mut graph = Graph::new(Unit::Millimetre);
+        let curve = graph.add(Node::Curve(Curve::polyline(closed)))?;
+        let forms = [Profile::Polygon(points), Profile::Curve(curve)];
+        let extruded = forms.clone().map(|p| Node::Extrusion(Extrusion::of(p, -2.03, 3.11)));
+        let turned = forms.map(|p| Node::Revolution(Revolution::of(p)));
+        for [polygon, polyline] in [extruded, turned] {
+            let polygon = graph.add(polygon)?;
+            let polyline = graph.add(polyline)?;
+            let (a, b) = (bits(&graph, polygon)?, bits(&graph, polyline)?);
+            let crossings = a.1.iter().flatten().count();
+            assert!(crossings > 500, "{crossings} crossings");
+            assert!(a == b, "a polyline's bits are not its polygon's, reversed: {reversed}");
+        }
+    }
+    Ok(())
 }
 
 /// A spool: a profile along the axis from z = 0 to 1 and from 3 to 4, a cavity of radius 1

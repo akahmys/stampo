@@ -114,7 +114,9 @@ Q38b did not carry. The polish cost nothing measurable in Q38b's fixture, and th
 about a fifth of the field's time. Not measured by Q38b: a loft's section's `at` at a tie,
 the foot's fraction found only within the search's tolerance; a closed path; a foot at a
 curve profile's corner, where the polish keeps the foot's own pseudo-normal; a foot whose
-g_u is zero; the release profile.
+g_u is zero; the release profile. The corner was wrong: the distance past it changes along the
+way from it to the point, which the unit of ADR-0012's amendment of 2026-12-27 took instead of
+the pseudo-normal.
 
 A foot near a sweep's station was measured by M8's input boundary review (ADR-0043): the
 reflections' tangent lay 5.373e-5 off the reference 2e-15 from a knot that is a station,

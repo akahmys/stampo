@@ -130,15 +130,16 @@ the share it must remove.
   (`meets_axis_in_one_run`). A polygon doing so is accepted by the graph and by the SDF,
   and refused by the B-rep (`stampo-brep` `revolution.rs` `off_axis` 108–128). Both as
   said here (`spikes/r3-profile`, 2026-12-27).
-- **Done (2026-12-27):** both forms are checked for crossing and at the axis when added, and a
-  profile of two runs is taken by its SDF alone.
 
-The shoelace sum is written twice since R8, in `sdf.rs`'s `turn` and `stampo-brep`
+The shoelace sum was written twice since R8, in `sdf.rs`'s `turn` and `stampo-brep`
 `profile.rs`'s `turns_anticlockwise`.
 
 Whether one form can serve both was Q47, answered by `spikes/r3-profile` (ADR-0012, amended
-2026-12-27): one type in front, a polygon evaluated as now and a curve by its spans. The
-unit also mends a curve's sensitivity past a corner, a loft's and a bent span's among them.
+2026-12-27): one type in front, a polygon evaluated as before and a curve by its spans.
+
+- **Done (2026-12-27):** `region.rs` stands in front of every profile; both forms are checked for
+  crossing and at the axis when added; the shoelace sum is `sdf::turn` alone; a curve's
+  sensitivity past a corner is mended, a loft's and a bent span's among them.
 
 ### R4. One placement
 

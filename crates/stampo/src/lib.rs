@@ -43,6 +43,7 @@ mod point;
 mod qef;
 mod raster;
 mod reach;
+mod region;
 mod scroll;
 pub mod sdf;
 mod sens;

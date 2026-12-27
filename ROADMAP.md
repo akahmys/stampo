@@ -9,15 +9,15 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the retrospective after ADR-0060's handing over (2026-12-27, PLANNING.md §7),
-  with its refactoring: the search over a solid's surface made in one place
-  (`Nearest::of_surface`), the corners of a grid's regions found in one
-  (`thickness.rs`'s `corners`).
+- **Done**: the rework's R3 (2026-12-27, Q47, ADR-0012): a profile, a polygon or a curve, is
+  checked as one thing when its node is added and evaluated behind one type (`region.rs`),
+  a curve by its spans; a curve profile's sensitivity past a corner, and the sign of a sample
+  on its corner or knot, are mended.
 - **Next**, in the owner's order (2026-11-30), each unit's plan approved first
   (PLANNING.md §7):
   1. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
-     R2 and R8 done; R3 decided by its spike, ADR-0012, and to be built); then the code read crate by crate, by a subagent given the code
+     R2, R3 and R8 done, R4 next); then the code read crate by crate, by a subagent given the code
      alone as well as by the session, each finding a test failing before its fix; then the
      documents against measurement and the rules enforced by nothing, about twenty units.
      `docs/review/` is removed when it closes.
@@ -89,8 +89,7 @@ History is in git.
     bits kept, is not known, a lower level's sign from its Hermite data on a lattice edge
     unmeasured.
   - The other searches over every span at each point, unmeasured since a path's was
-    narrowed (ADR-0050): a profile curve's nearest point (`curve::nearest`), a thickening's
-    or a scroll's surface (`surface.rs`), and a revolution's meridian off its axis.
+    narrowed (ADR-0050): a thickening's or a scroll's surface (`surface.rs`).
   - arris's volume (`mass_properties`) of M1's impeller, its blades' faces fitted through 29
     points across, took 197 s of M2's parts' 252.2 s of CPU, the volute's 10.5 s, its
     check 0.02 s (2026-12-04, ADR-0040); the parts' binary took 270.2 s at the
@@ -110,15 +109,22 @@ History is in git.
     changed (Q30, M9), Q29b needing a patched copy. `tests/ties.rs` holds neither `m3` nor
     `row`, whose step 0.3 is no dyadic rational, their references needing exact arithmetic.
   - A sphere's nearest points on its revolved NURBS half circle dominate its time
-    (`curve::blended`, `outward_off_axis`, `curve::minimum`, by `sample`, dev profile): the
+    (`curve::blended`, `curve::minimum`, by `sample`, dev profile, before R3's unit): the
     hollowed sphere's Hermite data 32.6 s of its 42.0 s, its thickness field 25.8 s
     (2026-12-05).
   - `stampo-brep`'s reader sets a STEP file's length against `ReadLimits::bytes`, then
     copies the file whole (`read.rs`'s `metadata`, then `fs::copy`): one that grows between
     the two is read past the limit, seen when two runs of `tests/read.rs` wrote one file at
     once (2026-12-23).
+  - M4's housing at a voxel of 2 has 60 Hermite crossings one side alone has, against the
+    housing moved 1e-7 along ADR-0044's probe, before R3's unit as after it (2026-12-27).
+    Why is unmeasured; its one profile is a polygon.
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+  - ADR-0012's spike bounded a curve's change by 2.063e-10 and M3's bracket's by 119
+    crossings moved; measured wider on the code built, 5.601e-10, and 132 made or gone.
+  - No test held the sign of a sample on a curve's corner, wrong by ADR-0044 at 22 of M3's
+    bracket's, nor a curve profile's sensitivity past one (2026-12-27).
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 

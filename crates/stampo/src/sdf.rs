@@ -10,22 +10,6 @@ pub fn cylinder<T: Scalar>(p: [T; 3], radius: T, z_min: T, z_max: T) -> T {
     extrude(x.hypotenuse(y) - radius, axial(z, z_min, z_max))
 }
 
-/// The signed distance from `p` to the extrusion along z, from `z_min` to `z_max`, of the
-/// closed polygon `profile` (ARCHITECTURE.md §4.1).
-pub fn extrusion<T: Scalar>(p: [T; 3], profile: &[[f64; 2]], z_min: T, z_max: T) -> T {
-    let [x, y, z] = p;
-    extrude(polygon([x, y], profile), axial(z, z_min, z_max))
-}
-
-/// The signed distance from `p` to the full turn about z of the closed polygon `profile`
-/// in the (ρ, z) half-plane: the distance in the half-plane through `p`, which holds the
-/// solid's nearest point (ARCHITECTURE.md §4.1). An edge on the axis lies inside the solid,
-/// not on its surface: it bounds the half-plane's region, but no distance is taken to it.
-pub fn revolution<T: Scalar>(p: [T; 3], profile: &[[f64; 2]]) -> T {
-    let [x, y, z] = p;
-    polygon_to([x.hypotenuse(y), z], profile, off_axis)
-}
-
 /// Whether a revolution's profile edge from `a` to `b` lies off the axis, so on its surface.
 pub(crate) fn off_axis(a: &[f64; 2], b: &[f64; 2]) -> bool {
     a[0] > 0.0 || b[0] > 0.0
@@ -41,7 +25,8 @@ pub fn polygon<T: Scalar>(p: [T; 2], profile: &[[f64; 2]]) -> T {
 /// The signed distance in the plane from `p` to the closed polygon `profile`, taken only to
 /// the edges `surface` accepts, every edge deciding inside: infinite if `surface` accepts
 /// none, a region with no surface being empty.
-fn polygon_to<T: Scalar>(
+#[inline]
+pub(crate) fn polygon_to<T: Scalar>(
     p: [T; 2],
     profile: &[[f64; 2]],
     surface: impl Fn(&[f64; 2], &[f64; 2]) -> bool,
@@ -179,7 +164,8 @@ pub(crate) fn nearest_edge(
 }
 
 /// The way a polygon turns: +1 anticlockwise, −1 clockwise, by the sign of its area.
-pub(crate) fn turn(polygon: &[[f64; 2]]) -> f64 {
+#[must_use]
+pub fn turn(polygon: &[[f64; 2]]) -> f64 {
     let area: f64 = polygon
         .iter()
         .zip(polygon.iter().cycle().skip(1))
@@ -215,7 +201,7 @@ pub(crate) fn outward_normal(profile: &[[f64; 2]], k: usize, t: f64) -> [f64; 2]
 
 #[cfg(test)]
 mod tests {
-    use super::{cylinder, polygon, revolution};
+    use super::{cylinder, off_axis, polygon, polygon_to};
 
     /// The hand-worked distances are exact in f64 but for the rounding of a few operations.
     const TOLERANCE: f64 = 1e-12;
@@ -260,6 +246,6 @@ mod tests {
     #[test]
     fn a_profile_on_the_axis_alone_is_empty() {
         let on_the_axis = [[0.0, 0.0], [0.0, 1.0], [0.0, 3.0]];
-        assert!(revolution([0.5, 0.0, 1.0], &on_the_axis) == f64::INFINITY);
+        assert!(polygon_to([0.5, 1.0], &on_the_axis, off_axis) == f64::INFINITY);
     }
 }
