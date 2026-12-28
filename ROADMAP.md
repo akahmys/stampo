@@ -9,9 +9,10 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the rework's R7 (2026-12-28, ADR-0012): a curve's nearest point is found by the
-  Bernstein coefficients of its distance's slope, none missed; a face's rounding is set against
-  the shape's own length, so that normals do not turn with the unit.
+- **Done**: the retrospective after the rework's R3 to R7 (2026-12-28): a unit's end leaving its
+  Done entry fails before the tests, a method is told from the function of its name, a test
+  holds the ends of what the checks let through, a spike's recommendation is tested whole; a
+  curve's derivative, a span's box and a sweep's ends are worked out in one place each.
 - **Next**, in the owner's order (2026-11-30), each unit's plan approved first
   (PLANNING.md §7):
   1. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
@@ -28,9 +29,9 @@ History is in git.
   and one that breaks a user in CHANGELOG.md, not as PLANNING.md §7 item 2's refactoring,
   weighing first that no handling is ad hoc and second what could run in parallel
   (2026-11-25). The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-12-27, its tags, remote `HEAD` and crates.io): Cargo.lock holds
+- **brodo** (checked 2026-12-28, its tags, remote `HEAD` and crates.io): Cargo.lock holds
   3.1.1 (tag v3.1.1, `f13df88`, the latest, neither it nor 3.1.0 yanked; its remote `HEAD`,
-  `3a6a758`, changes no code past it), `brodo` and
+  `3b8c6ea`, changes no code past it), `brodo` and
   `pentola` at `"3.1.1"`, raised from 1.4.0 at the owner's word (2026-12-25) and from 3.1.0
   (2026-12-26), each crate's src its tag's; `stampo`
   has 44 normal dependencies, 40 before. `cache::to_bytes` and `write` take a
@@ -126,15 +127,7 @@ History is in git.
     crossing's face is decided (`grid/offset.rs` `Shifted::dual`), so that a crossing where
     the fillet meets a face may be named the other's (2026-12-28).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-  - ADR-0012's spike bounded a curve's change by 2.063e-10 and M3's bracket's by 119
-    crossings moved; measured wider on the code built, 5.601e-10, and 132 made or gone.
-  - No test held the sign of a sample on a curve's corner, wrong by ADR-0044 at 22 of M3's
-    bracket's, nor a curve profile's sensitivity past one (2026-12-27).
-  - No test held a sheet's normal off the lattice: `tests/tpms.rs`'s periods, 10 and 20,
-    show none of the mesh's normals that five others do (2026-12-27).
-  - No test asked a curve past degree 3 with uneven weights for its nearest point: 958 of
-    20 916 were missed with no error (`spikes/r7-nearest`, 2026-12-28).
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
