@@ -14,7 +14,7 @@ use stampo::{Settings, Unit, evaluate};
 use stampo_param::{
     Blend, BlendOperation, Closing, Curve, Curve3d, Difference, Extrusion, Graph, Law, Loft,
     MeridionalMap, Node, NodeId, Offset, OnMap, Opening, Profile, Revolution, Ruled, Section,
-    Shell, Thickening,
+    Shell, Thickening, Tpms, TpmsKind,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -42,6 +42,70 @@ fn crossings(graph: &Graph, root: NodeId, h: f64) -> Result<Vec<Crossing>, BoxEr
         }
     }
     Ok(out)
+}
+
+/// The shapes scaled: a gyroid's sheet in a block, whose field is no distance; a torus opened
+/// by a ball; and a bent square loft offset, whose distance's own gradient on its face is
+/// rounding's.
+#[derive(Debug, Clone, Copy)]
+enum Scaled {
+    Sheet,
+    Opened,
+    Offset,
+}
+
+/// The loft of a square through three sections, its lengths by `s`.
+fn bent(graph: &mut Graph, s: f64) -> Result<NodeId, BoxError> {
+    let nodes = [[-6.03, -5.07], [-2.03, -4.37], [1.97, -1.03], [4.97, 2.03]];
+    let nodes = nodes.map(|[x, y]| [s * x, s * y, s * 0.31]).to_vec();
+    let knots = vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0];
+    let path = graph.add(Node::Curve3d(Curve3d::new(3, knots, nodes, vec![1.0; 4])))?;
+    let square = [[-0.83, -0.71], [0.79, -0.71], [0.79, 0.87], [-0.83, 0.87]];
+    let section = |at: f64, k: f64| {
+        Section::new(at, Profile::Polygon(square.map(|q| q.map(|c| k * s * c)).to_vec()))
+    };
+    let sections = vec![section(0.0, 0.7), section(0.37, 1.4), section(1.0, 0.5)];
+    Ok(graph.add(Node::Loft(Loft::new(path, sections, 2.03)))?)
+}
+
+/// `shape`, its lengths by `s`.
+fn by_scale(graph: &mut Graph, shape: Scaled, s: f64) -> Result<NodeId, BoxError> {
+    let node = match shape {
+        Scaled::Sheet => {
+            let base = [[0.13, 0.17], [7.31, 0.17], [7.31, 7.29], [0.13, 7.29]];
+            let base = base.map(|q| q.map(|c| s * c)).to_vec();
+            let block = graph.add(Node::Extrusion(Extrusion::new(base, 0.11 * s, 7.37 * s)))?;
+            Node::Tpms(Tpms::new(TpmsKind::Gyroid, block, 7.3 * s, 0.9 * s))
+        }
+        Scaled::Opened => {
+            let circle = Curve::circle(RING.map(|c| s * c), TUBE * s);
+            let circle = graph.add(Node::Curve(circle))?;
+            let ring = graph.add(Node::Revolution(Revolution::of(Profile::Curve(circle))))?;
+            Node::Opening(Opening::new(ring, 0.31 * s))
+        }
+        Scaled::Offset => Node::Offset(Offset::new(bent(graph, s)?, 0.41 * s)),
+    };
+    Ok(graph.add(node)?)
+}
+
+/// Lengths scaled by a power of two scale every rounding with them, so that a normal turned by
+/// it is turned by a tolerance held in the graph's unit.
+#[test]
+fn normals_do_not_turn_with_the_unit() -> Result<(), BoxError> {
+    for (shape, power) in [(Scaled::Sheet, 40), (Scaled::Opened, -20), (Scaled::Offset, 10)] {
+        let scale = 2.0_f64.powi(power);
+        let made = |s: f64| -> Result<Vec<Crossing>, BoxError> {
+            let mut graph = Graph::new(Unit::Millimetre);
+            let root = by_scale(&mut graph, shape, s)?;
+            crossings(&graph, root, 0.5 * s)
+        };
+        let (own, scaled) = (made(1.0)?, made(scale)?);
+        assert!(own.len() > 500 && own.len() == scaled.len(), "{}", own.len());
+        let turns = own.iter().zip(&scaled).map(|(a, b)| angle(a.1, b.1));
+        let most = turns.fold(0.0, f64::max);
+        assert!(most <= NORMAL, "{shape:?}: a normal turned by {most:.1e}");
+    }
+    Ok(())
 }
 
 /// The angle between `a` and `b`, by the arctangent of their cross and dot products, exact

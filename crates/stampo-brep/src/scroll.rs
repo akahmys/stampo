@@ -18,7 +18,7 @@ use crate::Numbered;
 use crate::error::{BrepError, ProfileProblem};
 use crate::fit::{self, Fits};
 use crate::kernel;
-use crate::nurbs::{Net, Patch};
+use crate::nurbs::{Net, Patch, SAME_POINT};
 use crate::{clear, curve};
 
 /// The faces of the scroll `node`: a side for each edge of its profile and each piece of
@@ -42,10 +42,6 @@ const ALONG: usize = 5;
 
 /// Points across a knot span of a curve, as across a blade's side.
 pub(crate) const ACROSS: usize = 17;
-
-/// Two points of a full turn's ends closer than this, in the sum of the coordinates'
-/// differences in millimetres, are one.
-const SAME_POINT: f64 = 1e-9;
 
 /// The scroll's laws, its centre's z in millimetres, the angle it turns from and how far,
 /// and the factor taking the graph's unit to the millimetre.

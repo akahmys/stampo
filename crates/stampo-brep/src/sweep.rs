@@ -20,7 +20,7 @@ use crate::Numbered;
 use crate::error::{BrepError, ProfileProblem};
 use crate::fit::{self, Fits};
 use crate::kernel;
-use crate::nurbs::Net;
+use crate::nurbs::{Net, SAME_POINT};
 use crate::scroll::{self, Ends, Outline, Side};
 
 /// The most the frame may turn between two points along a piece, its tangent's turn and
@@ -39,10 +39,6 @@ const MOST: usize = 129;
 
 /// The points a piece's turn is summed over, evenly along it, its ends included.
 const SAMPLES: u32 = 32;
-
-/// Two points of a closed path's ends closer than this, in the sum of the coordinates'
-/// differences in millimetres, are one.
-const SAME_POINT: f64 = 1e-9;
 
 /// The pieces of the sweep, between each two of its breaks (`Swept::breaks`), each with its
 /// number of points: a turn of at most [`STEP`] between two, at least `fewest` and at most

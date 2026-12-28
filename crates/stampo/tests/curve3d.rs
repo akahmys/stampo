@@ -2,7 +2,7 @@
 
 use std::f64::consts::{FRAC_1_SQRT_2, FRAC_PI_2, TAU};
 
-use stampo::curve::{Search, Side, nearest_3d, point_3d, tangent_3d};
+use stampo::curve::{Side, nearest_3d, point_3d, tangent_3d};
 use stampo::path::Path;
 use stampo::surface::Ruled;
 use stampo::{EvalError, Settings, evaluate};
@@ -69,7 +69,7 @@ fn rational_3d_arc_point_tangent_and_nearest_match_closed_form() -> Result<(), B
         on_arc[1] + 2.0 * radial[1] + 1.5 * normal[1],
         on_arc[2] + 2.0 * radial[2] + 1.5 * normal[2],
     ];
-    let hit = nearest_3d(&arc, query, &Search::DEFAULT)?;
+    let hit = nearest_3d(&arc, query)?;
     assert!(
         (hit.distance - 2.5).abs() < 1e-10,
         "nearest distance = {}, expected 2.5",
@@ -195,7 +195,7 @@ fn curve3d_canonical_roundtrip_and_limits() -> Result<(), BoxError> {
         })
         .collect();
     let big = Curve3d::through(&pts)?;
-    let hit = nearest_3d(&big, [11.0, 0.0, 0.0], &Search::DEFAULT)?;
+    let hit = nearest_3d(&big, [11.0, 0.0, 0.0])?;
     assert!((hit.distance - 1.0).abs() < 1e-4, "max-points nearest distance = {}", hit.distance);
     Ok(())
 }

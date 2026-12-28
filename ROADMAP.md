@@ -9,14 +9,14 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the rework's R6 (2026-12-28, ADR-0020): a crossing's normal is the exact gradient
-  of the term deciding it, an offset's, a shell's, a sheet's or a redistanced operand's at its
-  foot; whole-number profiles are refused no more.
+- **Done**: the rework's R7 (2026-12-28, ADR-0012): a curve's nearest point is found by the
+  Bernstein coefficients of its distance's slope, none missed; a face's rounding is set against
+  the shape's own length, so that normals do not turn with the unit.
 - **Next**, in the owner's order (2026-11-30), each unit's plan approved first
   (PLANNING.md §7):
   1. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
-     R2, R3, R4, R5, R6 and R8 done; R7 measured by its spike, its way the owner's to choose, Q50); then the code read crate by crate, by a subagent given the code
+     R2, R3, R4, R5, R6, R7 and R8 done); then the code read crate by crate, by a subagent given the code
      alone as well as by the session, each finding a test failing before its fix; then the
      documents against measurement and the rules enforced by nothing, about twenty units.
      `docs/review/` is removed when it closes.
@@ -103,7 +103,7 @@ History is in git.
     (`spikes/q39c-pentola311`, 2026-12-26); no row of the probe closes or offsets many
     shapes. The 4 GB itself no record derives (ADR-0060 item 3).
   - A sample within rounding of a face and not on it, or within 3.863e-10 of a torus whose
-    curve's nearest point is searched, has its sign taken by f64, which a test leaves
+    curve's nearest point is found numerically, has its sign taken by f64, which a test leaves
     unjudged (ADR-0044 item 6): M3's bracket has 25 such SDF samples and 17072 of Hermite
     data's in Q29b's bed at `f5e38cd` (2026-11-28), unmeasured since Hermite data's paths
     changed (Q30, M9), Q29b needing a patched copy. `tests/ties.rs` holds neither `m3` nor
@@ -132,7 +132,9 @@ History is in git.
     bracket's, nor a curve profile's sensitivity past one (2026-12-27).
   - No test held a sheet's normal off the lattice: `tests/tpms.rs`'s periods, 10 and 20,
     show none of the mesh's normals that five others do (2026-12-27).
-- **Units since the last retrospective**: 4 (at most 5)
+  - No test asked a curve past degree 3 with uneven weights for its nearest point: 958 of
+    20 916 were missed with no error (`spikes/r7-nearest`, 2026-12-28).
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 
@@ -418,7 +420,6 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | :--- | :--- | :--- | :--- |
 | Q45 | Which normal does a Hermite crossing take where a ridge between two faces lies on a lattice plane, M1's casing's at z = 4 reading their bisector, and how is a ridge's strip told to the user? | not set; the product unchanged by Q44 (the owner, 2026-12-19) | a spike |
 | Q46 | How is a wall thickness field's time bounded on thick solids, a cube of 150 at h 1 taking 24.59 s and one of 200 past 60 s, each inside voxel set against every medial ball binned in its leaf, which the region budget does not count? | not set: M5's review (ADR-0043, 2026-12-20) | a spike |
-| Q50 | How is a curve's nearest point searched so that none is missed, 16 samples a span missing some at high degrees and uneven weights with no error? | the sign of the distance's slope by its Bernstein coefficients, measured by `spikes/r7-nearest` (ADR-0012, amended 2026-12-28) | the owner's choice, then R7's unit |
 | Q51 | How are the searches along a path on a map or a ruled surface kept from missing, wrong signs and lost crossings among their misses at degree 25? | not set: only the misses counted (`spikes/r7-nearest`, 2026-12-28) | a spike |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampo refine, and how are the band, the budget and Hermite data held across levels? | stampo chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |

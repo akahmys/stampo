@@ -2504,7 +2504,7 @@ fn a_circle_lofted_to_a_diamond_and_back_lies_on_its_zero_set() {
             let (t, q) = place(p);
             let alpha = if t < 0.4 { t / 0.4 } else { (1.0 - t) / 0.6 };
             let curve = circle_to_diamond(2.0, alpha);
-            stampo::curve::signed_distance(&curve, q, 1.0, &Search::DEFAULT).unwrap()
+            stampo::curve::signed_distance(&curve, q, 1.0).unwrap()
         };
         let worst = worst_on_sweep_sides(&brep(&graph, root).unwrap(), &field);
         assert!(worst < bound, "a side lies {worst} from the zero set, past {bound}");

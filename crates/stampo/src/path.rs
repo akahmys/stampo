@@ -7,11 +7,14 @@
 //! so dρ/dt = ρ_u·(du/dm′)·m′_t and dz/dt alike, and
 //! dP/dt = (ρ′ cos θ − ρ sin θ·θ′, ρ′ sin θ + ρ cos θ·θ′, z′).
 
+use std::sync::OnceLock;
+
 use stampo_param::{Curve, Curve3d, Graph, Kind, Node, NodeId};
 
 use crate::curve::{self, Side};
 use crate::error::EvalError;
 use crate::map::Meridional;
+use crate::piece::Pieces;
 use crate::scalar::{Scalar, Sens};
 use crate::sens;
 
@@ -106,8 +109,13 @@ pub struct Nearest {
 /// The representation behind a [`Path`].
 #[derive(Debug, Clone)]
 enum PathKind<'a> {
-    OnMap { map: Meridional<'a>, curve: &'a Curve },
-    Curve3d(&'a Curve3d),
+    OnMap {
+        map: Meridional<'a>,
+        curve: &'a Curve,
+    },
+    /// The curve, and its spans, made when it is first searched: none where its parts do not
+    /// fit together.
+    Curve3d(&'a Curve3d, OnceLock<Option<Pieces<3>>>),
 }
 
 /// A curve in space: either a plane curve on a meridional map or a 3D NURBS curve.
@@ -129,7 +137,7 @@ impl<'a> Path<'a> {
     /// A 3D NURBS curve directly in space.
     #[must_use]
     pub const fn from_curve3d(curve: &'a Curve3d) -> Self {
-        Self { kind: PathKind::Curve3d(curve) }
+        Self { kind: PathKind::Curve3d(curve, OnceLock::new()) }
     }
 
     /// The path node `id` of `graph` makes (`OnMap` or `Curve3d`).
@@ -181,7 +189,7 @@ impl<'a> Path<'a> {
     pub fn knots(&self) -> &[f64] {
         match &self.kind {
             PathKind::OnMap { curve, .. } => curve.knots(),
-            PathKind::Curve3d(curve) => curve.knots(),
+            PathKind::Curve3d(curve, _) => curve.knots(),
         }
     }
 
@@ -203,7 +211,7 @@ impl<'a> Path<'a> {
                 let [m, theta]: [f64; 2] = curve::point(curve, t)?;
                 map.point(m, theta)
             }
-            PathKind::Curve3d(curve) => curve::point_3d(curve, t),
+            PathKind::Curve3d(curve, _) => curve::point_3d(curve, t),
         }
     }
 
@@ -213,25 +221,29 @@ impl<'a> Path<'a> {
     pub fn is_closed(&self) -> bool {
         match &self.kind {
             PathKind::OnMap { .. } => false,
-            PathKind::Curve3d(curve) => curve.is_closed(),
+            PathKind::Curve3d(curve, _) => curve.is_closed(),
         }
     }
 
-    /// The point of the path nearest `p`: its parameter, the point and its distance, by the
-    /// search [`curve::nearest`] makes, of the squared distance over the path's knot spans;
-    /// for a `Curve3d`, over the spans whose control points' box lies no farther than the
-    /// nearest of its knots' points alone (ADR-0050).
+    /// The point of the path nearest `p`: its parameter, the point and its distance. A
+    /// `Curve3d`'s is found as [`curve::nearest_3d`] finds it, none missed; an `OnMap`'s by
+    /// `search`, of the squared distance over the path's knot spans, one lying between its
+    /// samples missed.
     ///
     /// # Errors
     ///
-    /// Those of [`Path::point`]; [`EvalError::NotConverged`] as [`curve::nearest`].
+    /// Those of [`Path::point`]; [`EvalError::NotConverged`] for an `OnMap` whose bracket is
+    /// still wider than the search's tolerance, or two ulps of the parameter, after its steps.
     pub fn nearest(&self, p: [f64; 3], search: &curve::Search) -> Result<Nearest, EvalError> {
         let squared = |t: f64| -> Result<f64, EvalError> {
             let [x, y, z] = self.point(t)?;
             Ok((x - p[0]).powi(2) + (y - p[1]).powi(2) + (z - p[2]).powi(2))
         };
         let (t, best) = match &self.kind {
-            PathKind::Curve3d(curve) => near_spans(curve, p, search, &squared)?,
+            PathKind::Curve3d(curve, spans) => {
+                let spans = spans.get_or_init(|| Pieces::of_3d(curve)).as_ref();
+                spans.ok_or(EvalError::InvalidCurve)?.nearest(p, squared)?
+            }
             PathKind::OnMap { .. } => curve::minimum(self.knots(), search, &squared)?,
         };
         Ok(Nearest { t, point: self.point(t)?, distance: best.sqrt() })
@@ -245,7 +257,7 @@ impl<'a> Path<'a> {
     pub(crate) fn point_at(&self, t: Sens) -> Result<[Sens; 3], EvalError> {
         match &self.kind {
             PathKind::OnMap { map, curve } => Ok(on_map_at(map, curve, t, Side::After)?.0),
-            PathKind::Curve3d(curve) => curve::point_3d_at(curve, t, t.v),
+            PathKind::Curve3d(curve, _) => curve::point_3d_at(curve, t, t.v),
         }
     }
 
@@ -257,7 +269,7 @@ impl<'a> Path<'a> {
     pub(crate) fn tangent_at(&self, t: Sens, side: Side) -> Result<[Sens; 3], EvalError> {
         match &self.kind {
             PathKind::OnMap { map, curve } => Ok(on_map_at(map, curve, t, side)?.1),
-            PathKind::Curve3d(curve) => curve::tangent_3d_at(curve, t, t.v, side),
+            PathKind::Curve3d(curve, _) => curve::tangent_3d_at(curve, t, t.v, side),
         }
     }
 
@@ -271,7 +283,7 @@ impl<'a> Path<'a> {
             PathKind::OnMap { map, curve } => {
                 Ok(on_map_at(map, curve, sens::c(t), side)?.1.map(|c| c.v))
             }
-            PathKind::Curve3d(curve) => curve::tangent_3d(curve, t, side),
+            PathKind::Curve3d(curve, _) => curve::tangent_3d(curve, t, side),
         }
     }
 }
@@ -311,77 +323,4 @@ const fn facing(side: Side, dm: f64) -> Side {
         (Side::Before, true) | (Side::After, false) => Side::After,
         (Side::After, true) | (Side::Before, false) => Side::Before,
     }
-}
-
-/// The least squared distance from `p` to the box of the control points that shape the
-/// span between `knots[window]` and the next knot: no point of the span is nearer, a NURBS
-/// span lying in its control points' convex hull where its weights are positive, as a
-/// checked curve's are. A window before the curve's first span or past its last, sampled
-/// at the end it is clamped to, takes that span's box.
-fn below(curve: &Curve3d, window: usize, p: [f64; 3]) -> f64 {
-    let degree = usize::try_from(curve.degree()).unwrap_or(usize::MAX);
-    let last = curve.points().len().saturating_sub(1);
-    let span = window.clamp(degree, last.max(degree));
-    let points = curve.points().get(span.saturating_sub(degree)..=span.min(last)).unwrap_or(&[]);
-    let (lo, hi) = boxed(points);
-    let mut sum = 0.0;
-    for ((l, h), v) in lo.iter().zip(&hi).zip(p) {
-        let d = (l - v).max(v - h).max(0.0);
-        sum += d * d;
-    }
-    sum
-}
-
-/// The parameter and squared distance of the point of `curve` nearest `p`, `squared` giving
-/// the squared distance at a parameter: [`curve::minimum`] over each run of the spans that
-/// may hold it, in the parameter's order, the first of equal least ones taken. A span is
-/// left out where its box ([`below`]) lies farther than the nearest of the knots' points, an
-/// upper bound of the least; a span of no length is never left out, so that a run is broken
-/// only by a span that cannot hold the point. The bound is widened by a billionth, so that
-/// a distance evaluated a rounding below the box's is not left out. A path's every span
-/// was searched at each point, 52.76 s for `xtask boundary w1 256` (ADR-0043).
-fn near_spans(
-    curve: &Curve3d,
-    p: [f64; 3],
-    search: &curve::Search,
-    squared: &impl Fn(f64) -> Result<f64, EvalError>,
-) -> Result<(f64, f64), EvalError> {
-    let knots = curve.knots();
-    let mut upper = f64::INFINITY;
-    let mut last = None;
-    for pair in knots.windows(2) {
-        if let [a, b] = *pair
-            && a < b
-        {
-            for u in [a, b] {
-                if last != Some(u.to_bits()) {
-                    upper = upper.min(squared(u)?);
-                    last = Some(u.to_bits());
-                }
-            }
-        }
-    }
-    let bound = upper * (1.0 + 1e-9);
-    let kept: Vec<bool> = knots
-        .windows(2)
-        .enumerate()
-        .map(|(w, pair)| matches!(*pair, [a, b] if a >= b) || below(curve, w, p) <= bound)
-        .collect();
-    let (mut best, mut at) = (f64::INFINITY, 0.0);
-    let mut w = 0;
-    while w < kept.len() {
-        if kept.get(w) != Some(&true) {
-            w += 1;
-            continue;
-        }
-        let start = w;
-        while kept.get(w) == Some(&true) {
-            w += 1;
-        }
-        let (t, e) = curve::minimum(knots.get(start..=w).unwrap_or(&[]), search, squared)?;
-        if e < best {
-            (best, at) = (e, t);
-        }
-    }
-    Ok((at, best))
 }

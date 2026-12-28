@@ -14,8 +14,9 @@ use stampo_param::NodeId;
 use crate::error::BrepError;
 use crate::kernel::{self, Edge, Face, Spec, Use};
 
-/// Two points closer than this, in the sum of their coordinates' differences, are one.
-const SAME_POINT: f64 = 1e-9;
+/// Two points closer than this, in the sum of their coordinates' differences in millimetres,
+/// are one: a patch's corners, a full turn's ends and a closed path's.
+pub(crate) const SAME_POINT: f64 = 1e-9;
 
 /// Two knots, or two weights, closer than this are one.
 const SAME_KNOT: f64 = 1e-12;

@@ -66,6 +66,15 @@ part at one place twice, by the parameter and by a number, `sensitivity` answers
 or an offset beside it, which it refused with `GraphError::UnknownNode`, and
 with a TPMS beside it, whose value was its body's.
 
+A curve's nearest point is found with none missed (ADR-0012), where one lying between 16
+samples of a span was, with no error, at high degrees and uneven weights: the SDF of a curve
+profile, a sweep, a loft or a curve in space was wrong there. `stampo::curve::nearest`,
+`nearest_3d` and `signed_distance` no longer take a `Search`, and never give
+`EvalError::NotConverged`. The SDF and Hermite data of any shape of a curve may change in
+their last bits, and where a point is as near to two places the other may be taken. The
+normals of a gyroid, an offset, a shell, an opening or a blend no longer turn with the unit
+of length. `stampo_param::bernstein` is new.
+
 An offset or a closing whose curved face passes through lattice points, as a cylinder of
 radius 5 offset by 1 at a voxel of 0.2, is given its Hermite data, where it was refused with
 `EvalError::NoNormal` (ADR-0032).

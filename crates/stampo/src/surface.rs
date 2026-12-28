@@ -3,7 +3,7 @@
 //! S(s, t) = (1 − s)·A(t) + s·B(t), s and t in [0, 1]. For a fixed t the squared distance
 //! from p is a quadratic in s, least at s* = (p − A)·(B − A)/|B − A|², clamped to [0, 1]:
 //! so the nearest point is a search in t alone, of |p − S(s*(t), t)|², by the sampled
-//! brackets and golden-section search curves use (`curve::minimum`), over the spans both
+//! brackets and golden-section search of `curve::minimum`, over the spans both
 //! paths' curves break t into.
 
 use stampo_param::{Graph, Kind, Node, NodeId};
@@ -107,7 +107,7 @@ impl<'a> Ruled<'a> {
     ///
     /// # Errors
     ///
-    /// Those of [`Path::point`]; [`EvalError::NotConverged`] as [`crate::curve::nearest`].
+    /// Those of [`Path::point`]; [`EvalError::NotConverged`] as [`Path::nearest`].
     pub fn nearest(&self, p: [f64; 3], search: &Search) -> Result<NearestOnSurface, EvalError> {
         let squared = |t: f64| -> Result<f64, EvalError> {
             let [a, b] = self.ends(t)?;

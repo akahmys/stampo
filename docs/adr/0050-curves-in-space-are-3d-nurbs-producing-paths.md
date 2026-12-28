@@ -40,6 +40,8 @@ them, lofts, and chamfers.
   loft along a cubic helix; that it keeps every bit for every path is not shown, a run cut
   at a span left out changing where brackets start. An `OnMap` path, its points not a
   NURBS of its control points, is searched as before.
+- **A `Curve3d` path's nearest point is found as a plane curve's is, none missed** (ADR-0012,
+  amended 2026-12-28), in place of the search above; a span is still left out by its box.
 
 ## Consequences
 

@@ -5,18 +5,22 @@
 //! minimum, so the best of 16 samples a quarter lies within a sample of it, and the
 //! bracket holds it; only points near the centre, from which every point is as near, are
 //! left out.
+//!
+//! None missed: on curves of degrees up to 25 and weights up to a hundred times 1 either way,
+//! against the least of 1000 points a span, some lying where 16 a span show no bracket.
 
 use std::error::Error;
 
 use stampo::EvalError;
-use stampo::curve::{Search, nearest, orientation, signed_distance};
-use stampo_param::Curve;
+use stampo::curve::{Search, nearest, nearest_3d, orientation, point, point_3d, signed_distance};
+use stampo::path::Path;
+use stampo_param::{Curve, Curve3d};
 
 type BoxError = Box<dyn Error + Send + Sync>;
 
-/// A distance's error: the golden-section bracket's width, squared, far below this.
+/// A distance's error: the parameter's, squared, far below this.
 const DISTANCE_TOLERANCE: f64 = 1e-9;
-/// A nearest point's error: the bracket's width times the curve's speed, below this.
+/// A nearest point's error: the parameter's times the curve's speed, below this.
 const POINT_TOLERANCE: f64 = 1e-6;
 
 #[test]
@@ -32,7 +36,7 @@ fn a_circle_s_nearest_point_is_along_the_ray_from_its_centre() -> Result<(), Box
             if rho < 0.5 {
                 continue;
             }
-            let found = nearest(&circle, p, &Search::DEFAULT)?;
+            let found = nearest(&circle, p)?;
             assert!((found.distance - (rho - r).abs()).abs() <= DISTANCE_TOLERANCE, "{p:?}");
             let want = [c[0] + r * dx / rho, c[1] + r * dy / rho];
             let off = (found.point[0] - want[0]).hypot(found.point[1] - want[1]);
@@ -62,7 +66,7 @@ fn a_polyline_s_nearest_point_is_its_nearest_segment_s() -> Result<(), BoxError>
                 .windows(2)
                 .map(|w| segment_distance(p, w[0], w[1]))
                 .fold(f64::INFINITY, f64::min);
-            let found = nearest(&line, p, &Search::DEFAULT)?;
+            let found = nearest(&line, p)?;
             assert!(
                 (found.distance - want).abs() <= DISTANCE_TOLERANCE,
                 "{p:?}: {} not {want}",
@@ -76,8 +80,8 @@ fn a_polyline_s_nearest_point_is_its_nearest_segment_s() -> Result<(), BoxError>
 #[test]
 fn past_an_open_curve_s_end_its_end_is_nearest() -> Result<(), BoxError> {
     let line = Curve::polyline(vec![[0.0, 0.0], [4.0, 0.0]]);
-    let found = nearest(&line, [-3.0, -1.0], &Search::DEFAULT)?;
-    assert!(found.u.abs() <= Search::DEFAULT.tolerance, "u = {}", found.u);
+    let found = nearest(&line, [-3.0, -1.0])?;
+    assert!(found.u.abs() <= 0.0, "u = {}", found.u);
     assert!(found.point[0].hypot(found.point[1]) <= POINT_TOLERANCE);
     Ok(())
 }
@@ -90,7 +94,7 @@ fn a_span_turning_back_on_its_line_is_no_edge() -> Result<(), BoxError> {
     let knots = vec![0.0, 0.0, 0.0, 1.0, 1.0, 2.0, 2.0, 2.0];
     let points = vec![[0.0, 0.0], [4.0, 0.0], [2.0, 0.0], [1.0, 3.0], [0.0, 0.0]];
     let curve = Curve::new(2, knots, points, vec![1.0; 5]);
-    let d = signed_distance(&curve, [2.6, -1.0], 1.0, &Search::DEFAULT)?;
+    let d = signed_distance(&curve, [2.6, -1.0], 1.0)?;
     assert!((d.abs() - 1.0).abs() < 1e-9, "{d}");
     Ok(())
 }
@@ -117,7 +121,7 @@ fn at_a_sharp_corner_the_sign_takes_the_corner_s_two_tangents() -> Result<(), Bo
             let inside = left([0.0, 0.0], [10.0, 0.0], p)
                 && left([10.0, 0.0], apex, p)
                 && left(apex, [0.0, 0.0], p);
-            let d = signed_distance(&triangle, p, turn, &Search::DEFAULT)?;
+            let d = signed_distance(&triangle, p, turn)?;
             checked += 1;
             if (d < 0.0) != inside {
                 wrong += 1;
@@ -129,8 +133,120 @@ fn at_a_sharp_corner_the_sign_takes_the_corner_s_two_tangents() -> Result<(), Bo
 }
 
 #[test]
-fn a_search_given_too_few_steps_says_so() {
-    let circle = Curve::circle([0.0, 0.0], 1.0);
+fn a_search_given_too_few_steps_says_so() -> Result<(), BoxError> {
+    let meridian = Curve::polyline(vec![[1.0, 0.0], [3.0, 1.0]]);
+    let on = Curve::polyline(vec![[0.0, 0.0], [0.8, 1.0]]);
     let few = Search { max_steps: 2, ..Search::DEFAULT };
-    assert_eq!(nearest(&circle, [2.0, 0.5], &few), Err(EvalError::NotConverged { steps: 2 }));
+    let found = Path::new(&meridian, &on)?.nearest([2.0, 0.5, 0.3], &few);
+    assert_eq!(found, Err(EvalError::NotConverged { steps: 2 }));
+    Ok(())
+}
+
+/// Numbers from 0 to 1, the same on every run.
+struct Random(u64);
+
+impl Random {
+    fn next(&mut self) -> f64 {
+        self.0 = self.0.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
+        f64::from(u32::try_from(self.0 >> 32).unwrap_or(0)) / f64::from(u32::MAX)
+    }
+
+    fn from(&mut self, a: f64, b: f64) -> f64 {
+        a + (b - a) * self.next()
+    }
+}
+
+/// A curve's degree, knots, control points in space and weights.
+type Net = (u32, Vec<f64>, Vec<[f64; 3]>, Vec<f64>);
+
+/// An open curve's net about the origin, its points anywhere, its weights within `spread` times 1 either way.
+fn net(degree: u32, spans: u32, spread: f64, r: &mut Random) -> Net {
+    let order = usize::try_from(degree).unwrap_or(0) + 1;
+    let mut knots = vec![0.0; order];
+    knots.extend((1..spans).map(|k| f64::from(k) / f64::from(spans)));
+    knots.extend(vec![1.0; order]);
+    let count = degree + spans;
+    let points: Vec<_> = (0..count).map(|_| [(); 3].map(|()| r.from(-5.0, 5.0))).collect();
+    let weights = points.iter().map(|_| spread.powf(r.from(-1.0, 1.0))).collect();
+    (degree, knots, points, weights)
+}
+
+/// The least of the distances `at` gives at 1000 points a span, and whether 16 a span show no
+/// bracket about it: no sample no farther than its neighbours beside it.
+fn sampled(
+    spans: u32,
+    at: impl Fn(f64) -> Result<f64, EvalError>,
+) -> Result<(f64, bool), EvalError> {
+    let of = |each: u32| -> Result<Vec<f64>, EvalError> {
+        (0..=each * spans).map(|k| at(f64::from(k) / f64::from(each * spans))).collect()
+    };
+    let (fine, coarse) = (of(1000)?, of(16)?);
+    let (mut least, mut place) = (f64::INFINITY, 0);
+    for (k, d) in fine.iter().enumerate() {
+        if *d < least {
+            (least, place) = (*d, k);
+        }
+    }
+    // The coarse samples either side of it.
+    let before = place * 16 / 1000;
+    let low = |k: usize| {
+        let own = coarse.get(k).copied().unwrap_or(f64::INFINITY);
+        let beside = [k.checked_sub(1), Some(k + 1)];
+        beside.iter().flatten().filter_map(|j| coarse.get(*j)).all(|d| own <= *d)
+    };
+    Ok((least, !(low(before) || low(before + 1))))
+}
+
+#[test]
+fn no_nearest_point_is_missed() -> Result<(), BoxError> {
+    let mut r = Random(7);
+    let (mut hidden, mut hidden_3d, mut asked) = (0, 0, 0);
+    for (degree, spans, spread) in
+        [(3, 5, 1.0), (3, 5, 100.0), (12, 1, 10.0), (25, 1, 10.0), (25, 1, 100.0)]
+    {
+        for _ in 0..12 {
+            let (degree, knots, points, weights) = net(degree, spans, spread, &mut r);
+            let plane = points.iter().map(|[x, y, _]| [*x, *y]).collect();
+            let curve = Curve::new(degree, knots.clone(), plane, weights.clone());
+            let space = Curve3d::new(degree, knots, points, weights);
+            let path = Path::from_curve3d(&space);
+            for k in 0..40 {
+                // Anywhere about it, or by an end of it, where it runs fastest.
+                let p = if k % 2 == 0 {
+                    [r.from(-7.0, 7.0), r.from(-7.0, 7.0), r.from(-3.0, 3.0)]
+                } else {
+                    let by: [f64; 3] = point_3d(&space, f64::from(k / 2 % 2))?;
+                    by.map(|c| c + r.from(-0.1, 0.1))
+                };
+                let q = [p[0], p[1]];
+                let from =
+                    |u: f64| point(&curve, u).map(|[x, y]: [f64; 2]| (x - q[0]).hypot(y - q[1]));
+                let from_3d = |u: f64| {
+                    let [x, y, z]: [f64; 3] = point_3d(&space, u)?;
+                    Ok((x - p[0]).hypot(y - p[1]).hypot(z - p[2]))
+                };
+                let ((least, missed), (least_3d, missed_3d)) =
+                    (sampled(spans, from)?, sampled(spans, from_3d)?);
+                let (found, signed) = (nearest(&curve, q)?, signed_distance(&curve, q, 1.0)?);
+                let (in_space, on_path) =
+                    (nearest_3d(&space, p)?, path.nearest(p, &Search::DEFAULT)?);
+                for (what, d, least) in [
+                    ("nearest", found.distance, least),
+                    ("signed_distance", signed.abs(), least),
+                    ("nearest_3d", in_space.distance, least_3d),
+                    ("a path", on_path.distance, least_3d),
+                ] {
+                    assert!(d <= least + DISTANCE_TOLERANCE, "{what}: {d}, not {least}, at {p:?}");
+                }
+                // Each a distance the curve has.
+                assert!((from(found.u)? - found.distance).abs() <= DISTANCE_TOLERANCE);
+                assert!((from_3d(in_space.u)? - in_space.distance).abs() <= DISTANCE_TOLERANCE);
+                hidden += u32::from(missed);
+                hidden_3d += u32::from(missed_3d);
+                asked += 1;
+            }
+        }
+    }
+    assert!(hidden > 1 && hidden_3d > 1, "{hidden} and {hidden_3d} of {asked} hidden");
+    Ok(())
 }

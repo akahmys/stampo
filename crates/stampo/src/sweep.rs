@@ -156,7 +156,7 @@ impl Sections {
 
     /// The signed distance of the section at `t` at `q`, both carrying their tangents, and
     /// its tangent (ADR-0055).
-    fn distance_s(&self, q: [Sens; 2], t: Sens, search: &Search) -> Result<Sens, EvalError> {
+    fn distance_s(&self, q: [Sens; 2], t: Sens) -> Result<Sens, EvalError> {
         let ats: Vec<Sens> = self.at.iter().zip(&self.at_d).map(|(v, d)| sens::s(*v, *d)).collect();
         let i = ats.iter().filter(|a| **a <= t).count().clamp(1, ats.len().saturating_sub(1));
         let (lo, hi) = (i - 1, i);
@@ -174,7 +174,7 @@ impl Sections {
         match &self.curve {
             None => Ok(blend_polygon_s(q, alpha, (pa, wa), (pb, wb))),
             Some((degree, knots)) => {
-                self.blend_curve_s(q, t, alpha, (*degree, knots), (pa, wa), (pb, wb), search)
+                self.blend_curve_s(q, t, alpha, (*degree, knots), (pa, wa), (pb, wb))
             }
         }
     }
@@ -189,7 +189,6 @@ impl Sections {
 
     /// Blended curve section distance in `Sens`: the distance's gradient along `q`'s motion
     /// less the section's own at the nearest point (the envelope's derivative).
-    #[expect(clippy::too_many_arguments, reason = "section geometry and blend state")]
     fn blend_curve_s(
         &self,
         q: [Sens; 2],
@@ -198,7 +197,6 @@ impl Sections {
         (degree, knots): (u32, &[f64]),
         (pa, wa): (&[[f64; 2]], &[f64]),
         (pb, wb): (&[[f64; 2]], &[f64]),
-        search: &Search,
     ) -> Result<Sens, EvalError> {
         let one = sens::c(1.0);
         let blended = match self.at(t.v) {
@@ -217,7 +215,7 @@ impl Sections {
                 core::array::from_fn(|c| (one - alpha) * sens::c(ha[c]) + alpha * sens::c(hb[c]));
             Ok([(row[0] / row[2]).d, (row[1] / row[2]).d])
         };
-        Spans::new(&blended, self.turn, *search, false)?.distance_moving(q, moving)
+        Spans::new(&blended, self.turn, false)?.distance_moving(q, moving)
     }
 
     /// The section at the fraction `t` of the way: its two neighbours' homogeneous control
@@ -260,18 +258,18 @@ impl Sections {
     }
 
     /// The signed distance of the section at `t` at its local point `q`.
-    fn distance(&self, q: [f64; 2], t: f64, search: &Search) -> Result<f64, EvalError> {
+    fn distance(&self, q: [f64; 2], t: f64) -> Result<f64, EvalError> {
         match self.at(t) {
             Blended::Polygon(polygon) => Edges::<false>(&polygon).distance(q),
-            Blended::Curve(curve) => Spans::new(&curve, self.turn, *search, false)?.distance(q),
+            Blended::Curve(curve) => Spans::new(&curve, self.turn, false)?.distance(q),
         }
     }
 
     /// The signed distance of the section at `t` at `q`, and its edge or span nearest.
-    fn nearest(&self, q: [f64; 2], t: f64, search: &Search) -> Result<(f64, usize), EvalError> {
+    fn nearest(&self, q: [f64; 2], t: f64) -> Result<(f64, usize), EvalError> {
         let near = match self.at(t) {
             Blended::Polygon(polygon) => Edges::<false>(&polygon).nearest(q)?,
-            Blended::Curve(curve) => Spans::new(&curve, self.turn, *search, false)?.nearest(q)?,
+            Blended::Curve(curve) => Spans::new(&curve, self.turn, false)?.nearest(q)?,
         };
         Ok(near.map_or((f64::INFINITY, 0), |n| (n.distance, n.side)))
     }
@@ -311,7 +309,7 @@ impl<'g> Swept<'g> {
     /// profile's curve, its path and its laws; [`EvalError::NotFinite`] where the path's
     /// tangent or the frame is not.
     pub fn new(graph: &'g Graph, s: &'g Sweep) -> Result<Self, EvalError> {
-        let profile = Shape::One(Bounded::new(graph, s.profile(), Search::DEFAULT)?);
+        let profile = Shape::One(Bounded::new(graph, s.profile())?);
         let path = Path::of(graph, s.path())?;
         let closed = path.is_closed();
         let frames = frames(&path, closed)?;
@@ -434,10 +432,10 @@ impl<'g> Swept<'g> {
     }
 
     /// The profile's signed distance at its local point `q`, at the fraction `t` of the way.
-    fn profile_distance(&self, q: [f64; 2], t: f64, search: &Search) -> Result<f64, EvalError> {
+    fn profile_distance(&self, q: [f64; 2], t: f64) -> Result<f64, EvalError> {
         match &self.profile {
             Shape::One(profile) => profile.distance(q),
-            Shape::Sections(sections) => sections.distance(q, t, search),
+            Shape::Sections(sections) => sections.distance(q, t),
         }
     }
 
@@ -450,10 +448,10 @@ impl<'g> Swept<'g> {
 
     /// The distance from `p` to the end face at the path's parameter `u`: the profile there
     /// in its plane.
-    fn to_end(&self, p: [f64; 3], u: f64, search: &Search) -> Result<f64, EvalError> {
+    fn to_end(&self, p: [f64; 3], u: f64) -> Result<f64, EvalError> {
         let (f, scale) = self.twisted(u)?;
         let (along, q) = Self::local(p, &f, scale);
-        let across = scale * self.profile_distance(q, self.fraction(u), search)?;
+        let across = scale * self.profile_distance(q, self.fraction(u))?;
         Ok(along.hypot(across.max(0.0)))
     }
 
@@ -479,8 +477,7 @@ impl<'g> Swept<'g> {
         } else if near.t >= last && along > 0.0 {
             (along, false)
         } else {
-            let (to_start, to_end) =
-                (self.to_end(p, first, search)?, self.to_end(p, last, search)?);
+            let (to_start, to_end) = (self.to_end(p, first)?, self.to_end(p, last)?);
             (-to_start.min(to_end), to_start <= to_end)
         };
         Ok(Place { t: self.fraction(near.t), scale, local, excess, start })
@@ -489,7 +486,7 @@ impl<'g> Swept<'g> {
     /// The field at `p`.
     pub(crate) fn field(&self, p: [f64; 3], search: &Search) -> Result<f64, EvalError> {
         let place = self.place(p, search)?;
-        let d = place.scale * self.profile_distance(place.local, place.t, search)?;
+        let d = place.scale * self.profile_distance(place.local, place.t)?;
         Ok(sdf::extrude(d, place.excess))
     }
 
@@ -525,15 +522,10 @@ impl<'g> Swept<'g> {
     }
 
     /// [`Swept::profile_distance`] at `q` and `t` carrying their tangents (ADR-0055).
-    fn profile_distance_s(
-        &self,
-        q: [Sens; 2],
-        t: Sens,
-        search: &Search,
-    ) -> Result<Sens, EvalError> {
+    fn profile_distance_s(&self, q: [Sens; 2], t: Sens) -> Result<Sens, EvalError> {
         match &self.profile {
             Shape::One(profile) => profile.distance_in(q, q.map(|e| e.v), Normal::Exact),
-            Shape::Sections(sections) => sections.distance_s(q, t, search),
+            Shape::Sections(sections) => sections.distance_s(q, t),
         }
     }
 
@@ -544,10 +536,10 @@ impl<'g> Swept<'g> {
     }
 
     /// [`Swept::to_end`] carrying tangents, the end's parameter fixed (ADR-0055).
-    fn to_end_s(&self, p: [Sens; 3], u: f64, search: &Search) -> Result<Sens, EvalError> {
+    fn to_end_s(&self, p: [Sens; 3], u: f64) -> Result<Sens, EvalError> {
         let (f, scale) = self.twisted_s(sens::c(u))?;
         let (along, q) = Self::local_s(p, &f, scale);
-        let across = scale * self.profile_distance_s(q, self.fraction_s(sens::c(u)), search)?;
+        let across = scale * self.profile_distance_s(q, self.fraction_s(sens::c(u)))?;
         Ok(along.hypotenuse(across.larger(sens::c(0.0))))
     }
 
@@ -618,11 +610,10 @@ impl<'g> Swept<'g> {
         } else if raw >= last && along > zero {
             along
         } else {
-            let (to_start, to_end) =
-                (self.to_end_s(p, first, search)?, self.to_end_s(p, last, search)?);
+            let (to_start, to_end) = (self.to_end_s(p, first)?, self.to_end_s(p, last)?);
             -to_start.smaller(to_end)
         };
-        let d = scale * self.profile_distance_s(local, self.fraction_s(u), search)?;
+        let d = scale * self.profile_distance_s(local, self.fraction_s(u))?;
         Ok(sdf::extrude(d, excess))
     }
 
@@ -636,7 +627,7 @@ impl<'g> Swept<'g> {
                 let near = profile.nearest(place.local)?;
                 near.map_or((f64::INFINITY, 0), |n| (n.distance, n.side))
             }
-            Shape::Sections(sections) => sections.nearest(place.local, place.t, search)?,
+            Shape::Sections(sections) => sections.nearest(place.local, place.t)?,
         };
         let sides = self.sides();
         let normal = [f64::NAN; 3];

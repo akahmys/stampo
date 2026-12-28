@@ -461,7 +461,7 @@ most 2.607e-4, a sweep's or a loft's, against a central difference of 1e-4
 (`crates/stampo/tests/corners.rs`). Reading 16 MiB of curves of 256 control points, the most
 `read` takes, went from 0.04 s to 0.37 s of degree 1 and 1.16 s of degree 25 (release).
 
-## Amendment (2026-12-28, Q50: a curve's nearest point, measured and not yet decided)
+## Amendment (2026-12-28, Q50: a curve's nearest point, none missed)
 
 The rework's R7 asked which of the searches' tolerances depend on the unit of length. A trial
 found that nearly settled and a larger fault: a curve's nearest point was searched from 16
@@ -486,7 +486,13 @@ and 1.1. The time was met once the prototype was mended: in the first run two lo
 A's, the prototype working out the coefficients of spans it never searched.
 C has no guarantee and took up to 10.963 times as long.
 
-**The way is the owner's to choose, and nothing is built.** Two things found beside it:
+**The owner chose B (2026-12-28)**, for a plane curve, a curve profile and a curve in space
+alike. `curve::nearest`, `nearest_3d` and `signed_distance` no longer take a `Search`, having
+nothing to set: their samples, steps and tolerance were A's. The Bernstein parts B needs, a
+span's coefficients and the product of two polynomials, are `stampo_param::bernstein`'s, moved
+from `stampo-brep`'s scroll check, which uses them there. Built as R7's unit: the prototype's
+flat stop, which earned nothing, left out; the same 20 916 points asked, none past 1e-9.
+Two things found beside it:
 
 - The searches along a path, on a map or a ruled surface, miss too, and there give wrong signs:
   78 of one blade's values at degree 25 with weights to 10 either way, and 172 crossings in one
@@ -494,4 +500,8 @@ C has no guarantee and took up to 10.963 times as long.
 - Of the tolerances, `foot.rs`'s `ON_FACE` alone changed an output with the unit, turning
   normals of gyroids, offsets, shells, openings and blends by up to 5.4e-1 when lengths were
   scaled by 2^20 or more, or 2^-20 or less; set against the point's own size and the gradient's
-  length, 6.0e-8. The B-reps kept their faces from 2^-16 to 2^16 and were refused past that.
+  length, 6.0e-8. R7's unit adds a length of the shape's own to the point's size, in place of 1:
+  a face through the origin has a foot at 1.4e-45 of it, and the point's size alone gave a
+  block's opening no normal. The gradient's length is the last point's, that at a point on a
+  face being rounding's: taken there, 29 of 678 normals of a loft's offset turned past 1e-6
+  with the unit, by up to 1.0e-1. The B-reps kept their faces from 2^-16 to 2^16 and were refused past that.

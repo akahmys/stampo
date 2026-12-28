@@ -510,7 +510,7 @@ impl Memo {
 /// The region of the closed curve node `id`, turned about z if `turned`.
 fn spans(graph: &Graph, id: NodeId, turned: bool) -> Result<Spans<'_>, EvalError> {
     let curve = curve::of(graph, id)?;
-    Spans::new(curve, curve::orientation(curve)?, curve::Search::DEFAULT, turned)
+    Spans::new(curve, curve::orientation(curve)?, turned)
 }
 
 /// The thickening node `t`'s surface and law.

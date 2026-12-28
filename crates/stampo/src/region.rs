@@ -4,14 +4,17 @@
 //!
 //! A polygon is evaluated by its edges, inside by the even-odd rule ([`Edges`]). A curve is
 //! evaluated by its knot spans ([`Spans`]): a straight one in closed form, as an edge is, a
-//! bent one by the search on it alone, left out where its control points' box is farther than
-//! the nearest found; inside by the side of the pseudo-normal at the nearest point.
+//! bent one by the sign of its distance's slope ([`Piece`]), left out where its control points'
+//! box is farther than the nearest found; inside by the side of the pseudo-normal at the nearest point.
+
+use std::sync::OnceLock;
 
 use stampo_param::{Curve, Graph, Profile};
 
 use crate::Scalar;
 use crate::curve::{self, Search, Side};
 use crate::error::EvalError;
+use crate::piece::Piece;
 use crate::scalar::Sens;
 use crate::sdf;
 
@@ -112,7 +115,6 @@ pub(crate) struct Spans<'g> {
     curve: &'g Curve,
     turn: f64,
     spans: Vec<Span>,
-    search: Search,
 }
 
 /// A knot span of positive length.
@@ -131,6 +133,11 @@ struct Span {
     hull: [[f64; 2]; 2],
     /// The outward unit normals at its ends.
     normals: [[f64; 2]; 2],
+    /// Its last control point's number, which is its first knot's.
+    last: usize,
+    /// What searches it, made when it is first searched: a loft's section, made anew at each
+    /// point, searches few of its spans. None where the curve's parts do not fit together.
+    piece: OnceLock<Option<Piece<2>>>,
 }
 
 /// The nearest point of the spans.
@@ -184,28 +191,22 @@ fn right_of<T: Scalar>([x, y]: [T; 2], a: [f64; 2], b: [f64; 2]) -> T {
 }
 
 impl<'g> Spans<'g> {
-    /// The region of the closed `curve` of `turn` ([`curve::orientation`]), its bent spans
-    /// searched by `search`, turned about its first axis's zero if `turned`, a span on the
-    /// axis then sweeping nothing and left out.
+    /// The region of the closed `curve` of `turn` ([`curve::orientation`]), turned
+    /// about its first axis's zero if `turned`, a span on the axis then sweeping nothing and
+    /// left out.
     ///
     /// # Errors
     ///
     /// [`EvalError::InvalidCurve`] as [`curve::point`].
-    pub(crate) fn new(
-        curve: &'g Curve,
-        turn: f64,
-        search: Search,
-        turned: bool,
-    ) -> Result<Self, EvalError> {
+    pub(crate) fn new(curve: &'g Curve, turn: f64, turned: bool) -> Result<Self, EvalError> {
         let on_axis = if turned { curve.spans_on_axis() } else { Vec::new() };
         let mut spans = Vec::new();
         for (k, (knots, range)) in curve.spans().into_iter().enumerate() {
-            let points = curve.points().get(range).ok_or(EvalError::InvalidCurve)?;
-            let mut span = Span::of(curve, knots, points, turn)?;
+            let mut span = Span::of(curve, knots, range, turn)?;
             span.out |= on_axis.get(k) == Some(&true);
             spans.push(span);
         }
-        Ok(Self { curve, turn, spans, search })
+        Ok(Self { curve, turn, spans })
     }
 
     /// The span at the end `end` of span `k`, past those that are points: before it for 0,
@@ -249,12 +250,21 @@ impl<'g> Spans<'g> {
             if s.squared_to_hull(q) > least {
                 continue;
             }
-            let (u, found) = curve::minimum(&s.knots, &self.search, &|u| self.squared(u, q))?;
+            let (u, found) = self.searched_for(s, q)?;
             if found < least {
                 (best, least) = (Some((k, Found::Bent(u))), found);
             }
         }
         Ok(best)
+    }
+
+    /// The parameter of the point of `span` nearest `q`, and its squared distance.
+    fn searched_for(&self, span: &Span, q: [f64; 2]) -> Result<(f64, f64), EvalError> {
+        let curve = self.curve;
+        let shape = (curve.degree(), curve.knots());
+        let made = || Piece::new(shape, (curve.points(), curve.weights()), span.last);
+        let piece = span.piece.get_or_init(made).as_ref().ok_or(EvalError::InvalidCurve)?;
+        piece.nearest(q, |u| self.squared(u, q))
     }
 
     /// The square of the distance from `q` to the curve's point at `u`.
@@ -325,7 +335,7 @@ impl<'g> Spans<'g> {
         let size = from(point);
         let mut out = (point, size, None, u);
         for (end, (at, knot)) in span.ends.into_iter().zip(span.knots).enumerate() {
-            if (knot - u).abs() <= curve::tolerance_at(&self.search, knot) && from(at) <= size {
+            if (knot - u).abs() <= curve::tolerance_at(&Search::DEFAULT, knot) && from(at) <= size {
                 out = (at, from(at), Some(end), knot);
             }
         }
@@ -416,7 +426,7 @@ impl<'g> Spans<'g> {
             // A straight span's parameter does not run evenly along it: searched for.
             let u = match foot.u {
                 Some(u) => u,
-                None => curve::minimum(&knots, &self.search, &|u| self.squared(u, v))?.0,
+                None => self.searched_for(foot.span, v)?.0,
             };
             curve::polished(self.curve, v, (u, knots), foot.normal)?.1
         };
@@ -427,13 +437,15 @@ impl<'g> Spans<'g> {
 }
 
 impl Span {
-    /// The span of `curve`, of `turn`, between `knots`, blended from `points`.
+    /// The span of `curve`, of `turn`, between `knots`, blended from its control points `held`.
     fn of(
         curve: &Curve,
         knots: [f64; 2],
-        points: &[[f64; 2]],
+        held: core::ops::RangeInclusive<usize>,
         turn: f64,
     ) -> Result<Self, EvalError> {
+        let number = *held.end();
+        let points = curve.points().get(held).ok_or(EvalError::InvalidCurve)?;
         let (Some(first), Some(last)) = (points.first(), points.last()) else {
             return Err(EvalError::InvalidCurve);
         };
@@ -466,7 +478,8 @@ impl Span {
         let hull = points.iter().fold([*first; 2], |[lo, hi], p| {
             [[lo[0].min(p[0]), lo[1].min(p[1])], [hi[0].max(p[0]), hi[1].max(p[1])]]
         });
-        Ok(Self { ends, knots, straight, out: point, point, hull, normals })
+        let piece = OnceLock::new();
+        Ok(Self { ends, knots, straight, out: point, point, hull, normals, last: number, piece })
     }
 
     /// The square of the distance from `q` to its control points' box.
@@ -541,16 +554,12 @@ impl<'g> Bounded<'g> {
     /// # Errors
     ///
     /// Those of [`curve::of`], [`curve::orientation`] and [`Spans::new`].
-    pub(crate) fn new(
-        graph: &'g Graph,
-        profile: &'g Profile,
-        search: Search,
-    ) -> Result<Self, EvalError> {
+    pub(crate) fn new(graph: &'g Graph, profile: &'g Profile) -> Result<Self, EvalError> {
         Ok(match profile {
             Profile::Polygon(polygon) => Self::Edges(Edges(polygon)),
             Profile::Curve(c) => {
                 let curve = curve::of(graph, *c)?;
-                Self::Spans(Spans::new(curve, curve::orientation(curve)?, search, false)?)
+                Self::Spans(Spans::new(curve, curve::orientation(curve)?, false)?)
             }
         })
     }

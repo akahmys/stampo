@@ -132,13 +132,16 @@ interval halved until its halves agree with it within 10⁻¹⁴, and keeps m′
 start. It inverts m′ by Newton's method kept in a bracket at each piece's 16 Chebyshev
 nodes, once, and between them by the Chebyshev interpolant through them. A path
 (`OnMap` or `Curve3d`) is a curve in space: `OnMap` takes a map, then a plane curve it reads as (m′, θ), and carries the curve into
-space; `Curve3d` is a 3D NURBS directly in space (ADR-0050). `stampo::path::Path` gives either's points, its point nearest a given one (the search `curve::nearest` makes, over its knot spans; for a `Curve3d`, over those whose control points' box lies no farther than the nearest knot's point, ADR-0050), whether it closes (a `Curve3d` whose ends meet; an `OnMap` never) and one-sided derivative: for `OnMap`, by the chain rule through
+space; `Curve3d` is a 3D NURBS directly in space (ADR-0050). `stampo::path::Path` gives either's points, its point nearest a given one (a `Curve3d`'s as `curve::nearest` finds a plane curve's; an `OnMap`'s, no polynomial's quotient, by the samples and golden-section search of `curve::minimum`, which may miss it, Q51), whether it closes (a `Curve3d` whose ends meet; an `OnMap` never) and one-sided derivative: for `OnMap`, by the chain rule through
 du/dm′ = ρ/|C′|, from the meridian's span on that side of t, the
-other where m′ falls with t; for `Curve3d`, by `stampo::curve::point_3d` and `tangent_3d` (de Boor's algorithm on 4D homogeneous points, with `nearest_3d` searching its spans as `nearest` does). A ruled surface (`Ruled`) spans two paths,
+other where m′ falls with t; for `Curve3d`, by `stampo::curve::point_3d` and `tangent_3d` (de Boor's algorithm on 4D homogeneous points, with `nearest_3d` finding its nearest point as `nearest` does). A ruled surface (`Ruled`) spans two paths,
 (1 − s)·A(t) + s·B(t) with s and t in [0, 1]; `stampo::surface::Ruled` finds its point
 nearest p by the nearest s in closed form for each t, the foot on the segment from A(t) to
-B(t), and t by the curves' sampled brackets and golden-section search over the spans both
-paths' knots make, then narrowed where the squared distance's slope by t, 2 (S − p)·S_t,
+B(t), and t by `curve::minimum` over the spans both paths' knots make: each span sampled
+evenly, every sample no farther than its neighbours bracketed between them, across a span's
+end or a closed one's seam alike, each bracket narrowed by golden-section search within the
+search's steps (`EvalError::NotConverged` past them) to its tolerance in the parameter, or
+two ulps of the parameter where those are wider, the nearest kept; it is then narrowed where the squared distance's slope by t, 2 (S − p)·S_t,
 changes sign within 10⁻⁴ of the bracket, by the secant kept in its bracket, and kept unless
 its squared distance is larger by more than a thousand times a float's precision: values
 alone place t only within about the square root of that precision, which a law read at t*
@@ -149,12 +152,13 @@ a ball; every control value of the law is above zero, so τ is (ADR-0012); its b
 the law's largest control value. A curve, a law, a map, a path or a surface is evaluated as part of a solid, never as one
 (`EvalError::NotASolid`); `stampo::curve::point` evaluates a curve by de Boor's algorithm
 on homogeneous points, and
-`stampo::curve::nearest` finds its point nearest a given one: each span sampled evenly,
-every sample no farther than its neighbours bracketed between them, across a span's end or a
-closed curve's seam alike, each bracket narrowed by golden-section search within the
-search's steps (`EvalError::NotConverged` past them) to its tolerance in the parameter, or
-two ulps of the parameter where those are wider, so that knots far from zero are searched
-(ADR-0012), the nearest kept.
+`stampo::curve::nearest` finds its point nearest a given one, none missed (ADR-0012): on a
+knot span the curve is A/w, and the squared distance's slope has the sign of
+G = A·H − p·(wH), H = A′w − Aw′, a polynomial of three times the degree. The changes of sign
+of its Bernstein coefficients, each past its rounding, are no fewer than its zeros: with none
+the span's nearest point is an end, with one it is that zero, by Newton's method kept in a
+bracket, and with more the span is halved, to a rounding of its width at most. A span whose
+control points' box lies farther than a point already found is left out.
 `stampo::curve::tangent` gives its derivative by its parameter, one-sided (`Side::Before`
 or `Side::After`, which differ at a corner), from the last level but one of de Boor's
 blends of the homogeneous curve and the quotient rule.

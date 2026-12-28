@@ -1062,12 +1062,12 @@ fn refined_profile_dist(
         Some(Profile::Polygon(poly)) => Ok(sdf::polygon(q, poly)),
         Some(Profile::Curve(cid)) => {
             let Node::Curve(c) = g.get(*cid)? else { return Err("expected curve".into()) };
-            Ok(curve::signed_distance(c, q, curve::orientation(c)?, &TIGHT)?)
+            Ok(curve::signed_distance(c, q, curve::orientation(c)?)?)
         }
         None => match swept.section(f) {
             Some((Blended::Polygon(poly), _)) => Ok(sdf::polygon(q, &poly)),
             Some((Blended::Curve(c), ccw)) => {
-                Ok(curve::signed_distance(&c, q, if ccw { 1.0 } else { -1.0 }, &TIGHT)?)
+                Ok(curve::signed_distance(&c, q, if ccw { 1.0 } else { -1.0 })?)
             }
             None => Err("expected loft section".into()),
         },

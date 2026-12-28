@@ -1,6 +1,7 @@
 //! Shape graphs: the declarative description of a shape that `stampo` evaluates
 //! (ARCHITECTURE.md §4).
 
+pub mod bernstein;
 pub mod bspline;
 pub mod canonical;
 pub mod crossing;

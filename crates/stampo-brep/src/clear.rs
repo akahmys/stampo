@@ -6,7 +6,8 @@
 //! the least numerator over the largest denominator passes the margin, refused where an end
 //! of it does not, and halved otherwise.
 
-use stampo_param::{Curve, Law, NodeId};
+use stampo_param::bernstein::{bezier, product};
+use stampo_param::{Curve, Law, NodeId, bspline};
 
 use crate::error::{BrepError, ProfileProblem};
 
@@ -56,9 +57,8 @@ impl<'a> Spline<'a> {
     }
 
     /// The polynomial over [x0, x1], both clamped to the domain, which lies within one knot
-    /// span: each of its p + 1 coefficients the blossom of the span's controls at x0 taken
-    /// p − r times and x1 r times (Ramshaw's blossoming).
-    fn bezier(&self, x0: f64, x1: f64) -> Option<Bezier> {
+    /// span.
+    fn piece(&self, x0: f64, x1: f64) -> Option<Bezier> {
         let (lo, hi) = self.domain()?;
         let (x0, x1) = (x0.clamp(lo, hi), x1.clamp(lo, hi));
         let p = self.degree;
@@ -69,63 +69,9 @@ impl<'a> Spline<'a> {
         while k > p && self.knot(k)? >= self.knot(k + 1)? {
             k -= 1;
         }
-        (0..=p).map(|r| self.blossom(k, |level| if level <= r { x1 } else { x0 })).collect()
-    }
-
-    /// De Boor's algorithm on the span `k`, level l taking the argument `at(l)`.
-    fn blossom(&self, k: usize, at: impl Fn(usize) -> f64) -> Option<[f64; 2]> {
-        let p = self.degree;
-        let mut d: Vec<[f64; 2]> = self.rows.get(k.checked_sub(p)?..=k)?.to_vec();
-        for level in 1..=p {
-            let u = at(level);
-            for j in (level..=p).rev() {
-                let (left, right) = (self.knot(j + k - p)?, self.knot(j + 1 + k - level)?);
-                let alpha = (u - left) / (right - left);
-                let ([a0, a1], [b0, b1]) = (*d.get(j - 1)?, *d.get(j)?);
-                *d.get_mut(j)? = [(1.0 - alpha) * a0 + alpha * b0, (1.0 - alpha) * a1 + alpha * b1];
-            }
-        }
-        d.get(p).copied()
-    }
-}
-
-/// The binomial coefficients C(n, k), n up to twice the most degree a law has.
-struct Pascal(Vec<Vec<f64>>);
-
-impl Pascal {
-    fn new() -> Self {
-        let most = 2 * usize::try_from(stampo_param::MAX_DEGREE).unwrap_or(usize::MAX);
-        let mut rows: Vec<Vec<f64>> = vec![vec![1.0]];
-        for _ in 0..most {
-            let last = rows.last().cloned().unwrap_or_default();
-            let next = (0..=last.len())
-                .map(|k| {
-                    let left = k.checked_sub(1).and_then(|i| last.get(i)).unwrap_or(&0.0);
-                    left + last.get(k).unwrap_or(&0.0)
-                })
-                .collect();
-            rows.push(next);
-        }
-        Self(rows)
-    }
-
-    fn at(&self, n: usize, k: usize) -> f64 {
-        self.0.get(n).and_then(|row| row.get(k)).copied().unwrap_or(0.0)
-    }
-
-    /// The product of two polynomials in Bernstein form, of degrees p and q, in Bernstein
-    /// form of degree p + q.
-    fn product(&self, a: &[f64], b: &[f64]) -> Vec<f64> {
-        let (p, q) = (a.len().saturating_sub(1), b.len().saturating_sub(1));
-        let mut out = vec![0.0; p + q + 1];
-        for (i, x) in a.iter().enumerate() {
-            for (j, y) in b.iter().enumerate() {
-                if let Some(c) = out.get_mut(i + j) {
-                    *c += self.at(p, i) * self.at(q, j) / self.at(p + q, i + j) * x * y;
-                }
-            }
-        }
-        out
+        let (count, row) = (self.rows.len(), |i: usize| self.rows.get(i).copied());
+        let degree = u32::try_from(p).ok()?;
+        bezier(&bspline::Spline { degree, knots: self.knots, count, row }, k, [x0, x1])
     }
 }
 
@@ -148,7 +94,6 @@ struct Check<'a> {
     scale_domain: (f64, f64),
     least: f64,
     factor: f64,
-    pascal: Pascal,
 }
 
 impl Check<'_> {
@@ -157,7 +102,7 @@ impl Check<'_> {
     // `DEPTH`, 52.
     fn piece(&self, a: f64, b: f64, depth: u32) -> Option<Option<ProfileProblem>> {
         let at = |spline: &Spline, (lo, hi): (f64, f64)| {
-            spline.bezier(lo + a * (hi - lo), lo + b * (hi - lo))
+            spline.piece(lo + a * (hi - lo), lo + b * (hi - lo))
         };
         let (centre, scale) =
             (at(&self.centre, self.centre_domain)?, at(&self.scale, self.scale_domain)?);
@@ -167,12 +112,12 @@ impl Check<'_> {
         let (scale_value, scale_weight) = parts(&scale);
         // ρc + s·u = (Cv·Sw + u·Sv·Cw) / (Cw·Sw), C and S each law's values times its
         // weights over its weights.
-        let mut rho = self.pascal.product(&centre_value, &scale_weight);
-        let across = self.pascal.product(&scale_value, &centre_weight);
+        let mut rho = product(&centre_value, &scale_weight);
+        let across = product(&scale_value, &centre_weight);
         for (r, x) in rho.iter_mut().zip(across) {
             *r += self.least * x;
         }
-        let weight = self.pascal.product(&centre_weight, &scale_weight);
+        let weight = product(&centre_weight, &scale_weight);
         let [s_start, s_end, s_least] =
             bounds(&scale_value, &scale_weight)?.map(|v| v * self.factor);
         let [rho_start, rho_end, rho_least] = bounds(&rho, &weight)?.map(|v| v * self.factor);
@@ -223,7 +168,6 @@ pub(crate) fn turn(
         scale_domain,
         least,
         factor,
-        pascal: Pascal::new(),
     };
     for (a, b) in pieces {
         if let Some(problem) = check.piece(a, b, 0).ok_or_else(invalid)? {
@@ -253,7 +197,7 @@ pub(crate) fn least_u(curve: &Curve) -> Result<f64, BrepError> {
         .collect();
     let (mut found, mut bound) = (f64::INFINITY, f64::INFINITY);
     while let Some((a, b, depth)) = stack.pop() {
-        let bezier = spline.bezier(a, b).ok_or_else(invalid)?;
+        let bezier = spline.piece(a, b).ok_or_else(invalid)?;
         let value = |row: &[f64; 2]| row[0] / row[1];
         // The polynomial's ends are the curve's points there.
         found = found.min(bezier.first().map_or(f64::INFINITY, value));

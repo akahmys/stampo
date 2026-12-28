@@ -39,6 +39,7 @@ pub mod mass;
 pub mod mesh;
 pub mod named;
 pub mod path;
+mod piece;
 mod point;
 mod qef;
 mod raster;

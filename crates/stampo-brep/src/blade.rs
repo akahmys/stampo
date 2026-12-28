@@ -20,7 +20,7 @@ use stampo_param::{Graph, Law, Node, NodeId, Thickening};
 use crate::Numbered;
 use crate::error::BrepError;
 use crate::fit;
-use crate::nurbs::{self, Patch};
+use crate::nurbs::{self, Patch, SAME_POINT};
 use stampo::vector::{along, blend, cross, dot, finite, sub, unit};
 
 /// Points across a side's sheet or tube; less one, a multiple of 4, so that the quarters
@@ -41,10 +41,6 @@ pub(crate) const POINTS: usize =
 /// The patches: two sheets, eight quarters of tube, and at each end four quarters of
 /// half-cylinder and twelve quadrilaterals of sphere.
 pub(crate) const FACES: usize = 2 + 8 + 2 * (4 + 12);
-
-/// Two points of a patch's boundary closer than this, in the sum of the coordinates'
-/// differences, are one point.
-const SAME_POINT: f64 = 1e-9;
 
 /// The step of the central differences for a frame's tangent along t.
 const STEP_T: f64 = 1e-6;

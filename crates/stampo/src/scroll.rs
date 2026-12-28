@@ -16,7 +16,6 @@ use stampo_param::{Graph, Law, Scroll, Tangents};
 
 use crate::Face;
 use crate::Scalar;
-use crate::curve::Search;
 use crate::error::EvalError;
 use crate::law;
 use crate::region::{Bounded, Normal, Region};
@@ -56,7 +55,7 @@ impl<'g> Scrolled<'g> {
         s: &'g Scroll,
         by: Option<&Tangents>,
     ) -> Result<Self, EvalError> {
-        let profile = Bounded::new(graph, s.profile(), Search::DEFAULT)?;
+        let profile = Bounded::new(graph, s.profile())?;
         let [from, to] = s.angles().map(|v| graph.number(v));
         let (from, to) = (from?, to?);
         let tangent = |v| by.map_or(0.0, |t| t.of(v));

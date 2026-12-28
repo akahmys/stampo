@@ -4,15 +4,17 @@
 //! De Boor's algorithm on homogeneous points, (w·x, w·y, w), as `stampo_param::bspline`
 //! blends them, then the division by the weight.
 //!
-//! The nearest point: each span sampled evenly, the best sample bracketed by its
-//! neighbours, the bracket narrowed by golden-section search on the squared distance, in
-//! at most the search's steps (CODING.md Rule 16). No derivative is needed.
+//! The nearest point is `piece.rs`'s. `minimum` is for what is no polynomial's quotient, a
+//! path on a map or a ruled surface: each span sampled evenly, the best sample bracketed by its
+//! neighbours, the bracket narrowed by golden-section search, in at most the search's steps
+//! (CODING.md Rule 16).
 
 pub use stampo_param::bspline::Side;
 use stampo_param::bspline::{MOST_ROWS, Rows, blended};
 use stampo_param::{Curve, Curve3d, Graph, Kind, Node, NodeId};
 
 use crate::error::EvalError;
+use crate::piece::Pieces;
 use crate::region::{Region, Spans};
 use crate::scalar::{Scalar, Sens};
 
@@ -288,7 +290,8 @@ pub(crate) fn homogeneous(curve: &Curve, u: f64) -> Result<[f64; 3], EvalError> 
     de_boor(&curve.rows(), u)
 }
 
-/// How the nearest point is searched for.
+/// How the nearest point is searched for along a path on a map and a ruled surface, whose
+/// distance's slope is no polynomial: one lying between the samples is missed.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Search {
     /// Samples a knot span, evenly, its ends included.
@@ -317,18 +320,18 @@ pub struct Nearest {
     pub distance: f64,
 }
 
-/// The point of `curve` nearest `p`, by `search`.
+/// The point of `curve` nearest `p`, none missed: on each knot span the sign of the distance's
+/// slope is a polynomial's, whose coefficients bound the number of its zeros (ADR-0012).
 ///
 /// # Errors
 ///
-/// [`EvalError::InvalidCurve`] as [`point`]; [`EvalError::NotConverged`] if the bracket
-/// is still wider than the search's tolerance, or two ulps of the parameter, after its steps.
-pub fn nearest(curve: &Curve, p: [f64; 2], search: &Search) -> Result<Nearest, EvalError> {
+/// [`EvalError::InvalidCurve`] as [`point`].
+pub fn nearest(curve: &Curve, p: [f64; 2]) -> Result<Nearest, EvalError> {
     let squared = |u: f64| -> Result<f64, EvalError> {
         let [x, y]: [f64; 2] = point(curve, u)?;
         Ok((x - p[0]).powi(2) + (y - p[1]).powi(2))
     };
-    let (at, best) = minimum(curve.knots(), search, &squared)?;
+    let (at, best) = Pieces::of(curve).ok_or(EvalError::InvalidCurve)?.nearest(p, squared)?;
     Ok(Nearest { u: at, point: point(curve, at)?, distance: best.sqrt() })
 }
 
@@ -343,18 +346,17 @@ pub struct Nearest3d {
     pub distance: f64,
 }
 
-/// The point of a 3D `curve` nearest `p`, by `search`.
+/// The point of a 3D `curve` nearest `p`, as [`nearest`] finds it.
 ///
 /// # Errors
 ///
-/// [`EvalError::InvalidCurve`] as [`point_3d`]; [`EvalError::NotConverged`] if the bracket
-/// is still wider than the search's tolerance, or two ulps of the parameter, after its steps.
-pub fn nearest_3d(curve: &Curve3d, p: [f64; 3], search: &Search) -> Result<Nearest3d, EvalError> {
+/// [`EvalError::InvalidCurve`] as [`point_3d`].
+pub fn nearest_3d(curve: &Curve3d, p: [f64; 3]) -> Result<Nearest3d, EvalError> {
     let squared = |u: f64| -> Result<f64, EvalError> {
         let [x, y, z]: [f64; 3] = point_3d(curve, u)?;
         Ok((x - p[0]).powi(2) + (y - p[1]).powi(2) + (z - p[2]).powi(2))
     };
-    let (at, best) = minimum(curve.knots(), search, &squared)?;
+    let (at, best) = Pieces::of_3d(curve).ok_or(EvalError::InvalidCurve)?.nearest(p, squared)?;
     Ok(Nearest3d { u: at, point: point_3d(curve, at)?, distance: best.sqrt() })
 }
 
@@ -364,7 +366,8 @@ pub fn nearest_3d(curve: &Curve3d, p: [f64; 3], search: &Search) -> Result<Neare
 ///
 /// # Errors
 ///
-/// Those of `f`; [`EvalError::NotConverged`] as [`nearest`].
+/// Those of `f`; [`EvalError::NotConverged`] if a bracket is still wider than the search's
+/// tolerance, or two ulps of the parameter, after its steps.
 pub(crate) fn minimum(
     breaks: &[f64],
     search: &Search,
@@ -380,7 +383,7 @@ pub(crate) fn minimum(
 ///
 /// # Errors
 ///
-/// Those of `f` and `slope`; [`EvalError::NotConverged`] as [`nearest`].
+/// Those of [`minimum`] and `slope`.
 pub(crate) fn minimum_by_slope(
     breaks: &[f64],
     search: &Search,
@@ -563,13 +566,8 @@ pub(crate) fn of(graph: &Graph, id: NodeId) -> Result<&Curve, EvalError> {
 /// # Errors
 ///
 /// Those of [`nearest`].
-pub fn signed_distance(
-    curve: &Curve,
-    p: [f64; 2],
-    turn: f64,
-    search: &Search,
-) -> Result<f64, EvalError> {
-    Spans::new(curve, turn, *search, false)?.distance(p)
+pub fn signed_distance(curve: &Curve, p: [f64; 2], turn: f64) -> Result<f64, EvalError> {
+    Spans::new(curve, turn, false)?.distance(p)
 }
 
 /// The search's tolerance at the parameter `u`: its own, or two ulps of `u` where those are

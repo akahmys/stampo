@@ -11,8 +11,10 @@ const PROJECTIONS: usize = 4;
 /// from the surface, within its square.
 const NEAR: f64 = 1e-9;
 
-/// The field's value, as a part of the coordinates' size, at which a point lies on a face to
-/// rounding, where a distance's own gradient is none or rounding's.
+/// The field's value, as a part of the gradient's length times the shape's own length and the
+/// coordinates' size, at which a point lies on a face to rounding, where a distance's own
+/// gradient is none or rounding's, and so its length: the last point's is taken. The
+/// coordinates alone are too small beside the origin.
 const ON_FACE: f64 = 1e-13;
 
 /// How far from 1 the cosine of two gradients of one face may lie.
@@ -46,16 +48,18 @@ type OnSurface = Option<([f64; 3], [f64; 3])>;
 
 /// `x` projected onto the surface by Newton's steps along its gradient, with the gradient
 /// there; `last` the gradient of the last point, taken where one on a face to rounding has
-/// another. None where the gradient is none, zero or not finite.
+/// another; `own` a length of the shape's. None where the gradient is none, zero or not
+/// finite.
 fn projected<E>(
     surface: &mut impl FnMut([f64; 3]) -> Result<Valued, E>,
     mut x: [f64; 3],
     mut last: Option<[f64; 3]>,
+    own: f64,
 ) -> Result<OnSurface, E> {
     for turn in 0..=PROJECTIONS {
         let Some((f, found)) = surface(x)? else { return Ok(None) };
         let g = match last {
-            Some(l) if f.abs() <= ON_FACE * (1.0 + length(x)) => {
+            Some(l) if f.abs() <= ON_FACE * (own + length(x)) * length(l) => {
                 let same = dot(found, l) / (length(found) * length(l));
                 if same > 1.0 - ONE_FACE { found } else { l }
             }
@@ -122,8 +126,8 @@ fn accelerated(past: &[([f64; 3], [f64; 3])]) -> Option<[f64; 3]> {
 /// last two and projected again, until the way to `p` is along the normal. `surface` gives
 /// the surface's field and gradient at a point, or none where it has none. None where the
 /// gradient is none, zero or not finite, where the normal turns to and fro as at an edge,
-/// which is no face's foot, or where it has not settled within [`MOVES`]. `length` bounds
-/// the settled move where `p` lies on the surface.
+/// which is no face's foot, or where it has not settled within [`MOVES`]. `length`, one of the
+/// shape's own, bounds the settled move where `p` lies on the surface, and rounding.
 ///
 /// The plain moves alone settle to the same normals, up to 16.264 times today's time
 /// (`spikes/r6-normals`, ADR-0020).
@@ -137,7 +141,9 @@ pub(crate) fn foot<E>(
     start: [f64; 3],
     length: f64,
 ) -> Result<OnSurface, E> {
-    let Some((mut x, mut g)) = projected(&mut surface, start, None)? else { return Ok(None) };
+    let Some((mut x, mut g)) = projected(&mut surface, start, None, length)? else {
+        return Ok(None);
+    };
     let mut past: Vec<([f64; 3], [f64; 3])> = Vec::new();
     let mut turns = 0;
     for _ in 0..MOVES {
@@ -163,7 +169,7 @@ pub(crate) fn foot<E>(
             next = [0, 1, 2].map(|k| x[k] + r[k]);
             past.clear();
         }
-        let Some((y, h)) = projected(&mut surface, next, Some(g))? else { return Ok(None) };
+        let Some((y, h)) = projected(&mut surface, next, Some(g), length)? else { return Ok(None) };
         turns += usize::from(dot(g, h) < (1.0 - TURN) * (dot(g, g) * dot(h, h)).sqrt());
         if turns > TURNS {
             return Ok(None);
