@@ -8,6 +8,7 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+rayon.workspace = true
 stampo-param.workspace = true
 brodo.workspace = true
 pentola.workspace = true
@@ -16,7 +17,6 @@ thiserror.workspace = true
 
 [dev-dependencies]
 brodo = { workspace = true, features = ["slice-png"] }
-rayon.workspace = true
 png.workspace = true
 
 [lints]

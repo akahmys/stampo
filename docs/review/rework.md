@@ -41,7 +41,7 @@ Whole runs profiled with macOS `sample` in the dev profile, by `out/named-par` a
   56 796 samples, 5716 waiting, 9422 dropping an `EvalError` and 21 265 in allocation
   (`malloc`, `free`, a `Vec`'s growth, and `mach_absolute_time` under `free`).
 - **A row of 10 000 cubes' named mesh**: 4.641 s, of which `surface_nets` took 1.442 s
-  on one thread.
+  on one thread, until R10.
 - Already parallel or not costly, so no unit: M1's impeller's SDF at 0.5, 3.197 s with
   25.72 s of CPU; its B-rep, 0.116 s.
 
@@ -331,6 +331,11 @@ The unit decides what a user needs and records each removal in CHANGELOG.md.
     `grown` did;
   - `thickness.rs` `thin_walls` 40–54 reads every voxel and its 26 neighbours;
   - `stampo-brep` `brep` 179–199 builds each instance's solid in turn.
+- **Done (2026-12-28, ADR-0014, ADR-0025):** profiled in the release profile, `nets` took 2 to
+  90 % of making a mesh, `rasterize`'s centres 28 % for M1's impeller, `thin_walls`' medial
+  axis up to 47 %, each now in parallel; `splits` took 10 s of 15 for a cube of 200 voxels
+  and a thickness past it, its search about each leaf replaced by a walk from the leaves.
+  `brep`'s instances took 0.05 s and stay in turn.
 
 ## Order proposed
 

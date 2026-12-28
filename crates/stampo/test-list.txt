@@ -18,6 +18,7 @@ lib stampo grid::scalar::tests::a_value_rounding_to_zero_keeps_its_sign
 lib stampo grid::scalar::tests::slopes_are_the_gradient_along_the_probe
 lib stampo grid::scalar::tests::ties_and_kinks_take_the_slope_along_the_probe
 lib stampo grid::stl::tests::a_normal_follows_the_right_hand_rule
+lib stampo grid::thickness::tests::the_tiles_split_are_those_a_leaf_lies_within_reach_of
 lib stampo grid::thickness::tests::the_tiles_within_reach_are_split_up_to_the_most
 lib stampo grid::vector::tests::each_helper_gives_the_values_worked_out_by_hand
 lib stampo grid::vector::tests::sqrt_3_is_the_correctly_rounded_root
@@ -35,6 +36,7 @@ lib stampo point::tests::shapes_in_closed_form_match_the_grid
 lib stampo point::tests::sheets_match_the_grid
 lib stampo point::tests::shells_match_the_grid
 lib stampo point::tests::ties_take_the_derivative_along_the_probe
+lib stampo raster::tests::the_first_region_s_error_is_returned_at_any_thread_count
 lib stampo sdf::tests::a_profile_on_the_axis_alone_is_empty
 lib stampo sdf::tests::distances_worked_out_by_hand
 lib stampo sdf::tests::square_distances_worked_out_by_hand
@@ -236,6 +238,7 @@ test meridional a_disc_s_radius_grows_as_the_exponential
 test meridional a_meridian_on_the_axis_is_refused
 test meridional the_interpolated_parameter_gives_back_its_coordinate
 test meridional the_map_keeps_angles
+test mesh a_cell_has_one_vertex_numbered_as_first_met
 test mesh a_cylinder_is_closed_outward_and_near_its_surface
 test mesh a_plane_face_is_met_exactly
 test mesh a_ring_is_closed_with_genus_one
@@ -372,6 +375,7 @@ test thickness a_thickness_not_finite_or_not_positive_is_refused
 test thickness a_thickness_past_twice_the_band_is_checked
 test thickness a_thin_fin_on_a_thick_block_is_reported_on_the_fin_alone
 test thickness a_thin_plate_is_reported_where_it_is
+test thickness a_thin_plate_s_voxels_keep_their_order_at_any_thread_count
 test thickness a_union_seam_in_a_thick_solid_is_not_reported
 test thickness thickness_field_ignores_union_seam
 test thickness thickness_field_of_m1_impeller

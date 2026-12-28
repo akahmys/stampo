@@ -9,16 +9,16 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the rework's R9 (2026-12-28, ADR-0062): a crate's public API is what a user needs,
-  and what the crates above it alone take is in its hidden module `internal`; curves, laws,
-  paths and surfaces are evaluated in `f64`, their searches' settings no longer asked for.
+- **Done**: the rework's R10 (2026-12-29, ADR-0014, ADR-0025), its last: a mesh's faces, the
+  regions' centres and the medial axis's thin voxels are computed in parallel, bit for bit as
+  in turn, and thin walls' tiles are found by a walk from the leaves.
 - **Next**, in the owner's order (2026-11-30), each unit's plan approved first
   (PLANNING.md §7):
   1. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
-     rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
-     R2, R3, R4, R5, R6, R7, R8 and R9 done); then the code read crate by crate, by a subagent given the code
-     alone as well as by the session, each finding a test failing before its fix; then the
-     documents against measurement and the rules enforced by nothing, about twenty units.
+     rework's units ([docs/review/rework.md](docs/review/rework.md), R1 to R10) are done;
+     next the code read crate by crate, by a subagent given the code alone as well as by
+     the session, each finding a test failing before its fix; then the documents against
+     measurement and the rules enforced by nothing, about twenty units.
      `docs/review/` is removed when it closes.
 
   Standing, set by the owner: stampo's end is a general shape kernel, a pump's needs
@@ -53,8 +53,6 @@ History is in git.
     amended 2026-11-25), a shell's nearest triangle searched at each (ADR-0024, amended
     2026-11-17 and 2026-11-18). A named mesh's work at a quad is the same, its leaves in
     parallel.
-  - The rework's findings, ad hoc handling and work left on one thread, each a unit to
-    come ([docs/review/rework.md](docs/review/rework.md)).
   - A field changing more than the band over √3/2 times as fast as the distance, 3.46 at a
     band of 3, may give a tile's neighbouring corner the other sign, by the bound worked
     out, which brodo's Hermite rule 9 refuses: none built; H4's three changed no sign.
@@ -126,7 +124,7 @@ History is in git.
     crossing's face is decided (`grid/offset.rs` `Shifted::dual`), so that a crossing where
     the fillet meets a face may be named the other's (2026-12-28).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 1 (at most 5)
+- **Units since the last retrospective**: 2 (at most 5)
 
 ## 2. Milestones
 

@@ -3,6 +3,7 @@
 
 use brodo::grid::Grid;
 use brodo::tree::Coord;
+use rayon::iter::{IntoParallelIterator, ParallelIterator};
 use stampo_param::NodeId;
 
 use crate::error::EvalError;
@@ -77,10 +78,13 @@ where
     F: Fn([f64; 3]) -> Result<f64, EvalError> + Sync,
 {
     let band = settings.band_width();
-    let centres = regions(node, bounds, settings)?
-        .into_iter()
-        .map(|origin| Ok((origin, phi(region_centre(settings, origin))?)));
-    let mut grid = classed(centres, lipschitz, settings)?;
+    // Each region's centre is evaluated in parallel and classed in the regions' order, so that
+    // the grid and the first error are those of a walk of them in turn.
+    let centres: Vec<_> = regions(node, bounds, settings)?
+        .into_par_iter()
+        .map(|origin| Ok((origin, phi(region_centre(settings, origin))?)))
+        .collect();
+    let mut grid = classed(centres.into_iter(), lipschitz, settings)?;
     grid.par_update_leaves(|t, n, out| -> Result<(), EvalError> {
         for (v, value) in t.leaf_voxels(n)?.zip(out.iter_mut()) {
             *value = sampled(phi(settings.centre(v))?, band)?;
@@ -181,4 +185,45 @@ fn index(node: NodeId, value: f64) -> Result<i64, EvalError> {
 /// A region's origin, if all of its voxels lie in brodo's coordinates.
 fn origin(node: NodeId, o: [i64; 3]) -> Result<Coord, EvalError> {
     region_origin(o).ok_or(EvalError::OutOfRange { node })
+}
+
+#[cfg(test)]
+mod tests {
+    use stampo_param::{Cylinder, Graph, Node, Unit};
+
+    use super::{Bounds, rasterize};
+    use crate::{EvalError, Settings};
+
+    /// A field failing at every region's centre past x = 0 gives the first such region's
+    /// error, in the regions' order, x fastest and z slowest, at any thread count (CODING.md
+    /// Rule 22), though that region's is made to come last.
+    #[test]
+    fn the_first_region_s_error_is_returned_at_any_thread_count()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let mut graph = Graph::new(Unit::Millimetre);
+        let node = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 1.0)))?;
+        let bounds = Bounds { lo: [-31.5; 3], hi: [31.5; 3] };
+        let settings = Settings::new(1.0, 3)?;
+        // The lowest region past x = 0 has its centre at (4, −28, −28).
+        let field = |p: [f64; 3]| {
+            if p[0] < 0.0 {
+                return Ok(0.0);
+            }
+            #[expect(clippy::cast_possible_truncation, reason = "a centre is a whole number")]
+            let at = p.map(|c| c as i32);
+            if at == [4, -28, -28] {
+                std::thread::sleep(std::time::Duration::from_millis(20));
+            }
+            Err(EvalError::NoNormal { node, at, axis: 0 })
+        };
+        for threads in [1, 2, 8] {
+            let pool = rayon::ThreadPoolBuilder::new().num_threads(threads).build()?;
+            let made = pool.install(|| rasterize(node, &bounds, &settings, (field, 1.0)));
+            let Err(EvalError::NoNormal { at, .. }) = made else {
+                return Err("no such error".into());
+            };
+            assert_eq!(at, [4, -28, -28], "{threads} threads");
+        }
+        Ok(())
+    }
 }

@@ -1,7 +1,7 @@
 # ADR-0014: Output is bit-identical, and graphs hash canonically
 
 - **Status**: Amended
-- **Date**: 2026-10-20
+- **Date**: 2026-10-20, amended 2026-10-22 and 2026-10-27, rewritten 2026-12-28
 
 ## Context
 
@@ -20,6 +20,15 @@ threads finish, and floating-point addition is not associative.
 
 Golden images can be compared exactly (ADR-0010). Rule 22 is held by the determinism tests,
 not by a lint.
+
+The rework's R10 (2026-12-28) made in parallel what a profile of whole runs showed worth it:
+a rasterized shape's value at each region's centre, surface nets' quads and vertices, and the
+search of the medial axis for thin walls. Each is joined in the order of the regions or the
+leaves, so that the result and the first error are those of the walk in turn: the meshes,
+their names and the thin voxels of 138 runs were the same as before. The regions' centres are
+no grid's leaves, which brodo's `par_reduce` walks, so `stampo` names `rayon` itself, already
+in its build through brodo. Left in turn: a B-rep's instances, 0.05 s for M1's impeller and
+0.04 s for 1000 cubes, and a beam lattice's regions, 4 % of a run.
 
 ## Amendment (2026-10-22)
 

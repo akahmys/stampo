@@ -14,9 +14,12 @@ use std::collections::BTreeMap;
 
 use brodo::accessor::ValueAccessor;
 use brodo::grid::Grid;
+use brodo::parallel::par_reduce;
+use brodo::topology::LeafNumber;
 use brodo::tree::Coord;
 
 use super::OpError;
+use super::layers::{LEAF_EDGE, LEAF_VOXELS};
 
 /// A triangle mesh: vertices in world coordinates, and triangles as three indices into
 /// them, counter-clockwise seen from outside.
@@ -67,38 +70,103 @@ pub(crate) type Transform = [[f64; 4]; 3];
 
 /// The mesh of `grid` as [`grid_mesh`] makes it, and if `keep` is asked, the edge each
 /// quad is made from, in the order of the quads, a list for each leaf in leaf order.
+///
+/// Each leaf's quads and their cells' vertices are made in parallel, then joined in leaf
+/// order, so that the vertices are numbered as a walk of the leaves in turn first meets them,
+/// and the first error is the lowest leaf's.
 pub(crate) fn nets(
     grid: &Grid<f32>,
     transform: &Transform,
     keep: bool,
 ) -> Result<(Mesh, Vec<Vec<QuadEdge>>), OpError> {
     let t = grid.topology();
-    let values = ValueAccessor::new(t, grid.field())?;
-    let (cells, mesh, edges) = (BTreeMap::new(), Mesh::default(), Vec::new());
-    let mut nets = Nets { transform, values, cells, mesh, edges, keep };
+    let each = |n: LeafNumber, _: &[f32; LEAF_VOXELS]| {
+        Part::of_leaf(grid, transform, n, keep).map(|part| vec![part])
+    };
+    let joined = |a: Result<Vec<Part>, OpError>, b: Result<Vec<Part>, OpError>| {
+        let mut a = a?;
+        a.extend(b?);
+        Ok(a)
+    };
+    let parts = par_reduce(t, grid.field(), Ok(Vec::new()), each, joined)??;
+    let (mut mesh, mut shared) = (Mesh::default(), BTreeMap::new());
+    mesh.vertices.reserve(parts.iter().map(|p| p.vertices.len()).sum());
+    mesh.triangles.reserve(parts.iter().map(|p| 2 * p.quads.len()).sum());
     let mut leaves = Vec::new();
-    for n in t.leaf_numbers() {
+    for part in parts {
+        part.join(&mut mesh, &mut shared)?;
+        if keep {
+            leaves.push(part.edges);
+        }
+    }
+    Ok((mesh, leaves))
+}
+
+/// The cells a leaf's edges have around them, along an axis: from one below its lowest voxel
+/// to its highest, a leaf's edge and one.
+const CELLS: usize = 9;
+
+/// A leaf's quads, by the numbers of their cells' vertices in the leaf's own list, each cell
+/// listed when first met, and if they are kept, the edge each quad
+/// is made from.
+struct Part {
+    vertices: Vec<(Coord, [f64; 3])>,
+    quads: Vec<[u16; 4]>,
+    edges: Vec<QuadEdge>,
+}
+
+impl Part {
+    /// The part of leaf `n` of `grid`.
+    fn of_leaf(
+        grid: &Grid<f32>,
+        transform: &Transform,
+        n: LeafNumber,
+        keep: bool,
+    ) -> Result<Self, OpError> {
+        let t = grid.topology();
+        let values = ValueAccessor::new(t, grid.field())?;
+        let part = Self { vertices: Vec::new(), quads: Vec::new(), edges: Vec::new() };
+        let met = [None; CELLS * CELLS * CELLS];
+        let mut nets = Nets { transform, values, origin: t.leaf_origin(n)?, met, keep, part };
         for v in t.leaf_voxels(n)? {
             for axis in 0..3 {
                 nets.edge(v, axis)?;
             }
         }
-        if keep {
-            leaves.push(std::mem::take(&mut nets.edges));
-        }
+        Ok(nets.part)
     }
-    Ok((nets.mesh, leaves))
+
+    /// Adds the part to `mesh`, `shared` holding the vertices of the cells met by more than
+    /// one leaf: those with a corner past the leaf their lowest corner lies in.
+    fn join(&self, mesh: &mut Mesh, shared: &mut BTreeMap<Coord, u32>) -> Result<(), OpError> {
+        let mut numbers = Vec::with_capacity(self.vertices.len());
+        for (cell, vertex) in &self.vertices {
+            let next = u32::try_from(mesh.vertices.len()).map_err(|_| OpError::MeshTooLarge)?;
+            let alone = cell.iter().all(|c| i64::from(*c).rem_euclid(LEAF_EDGE) != LEAF_EDGE - 1);
+            let number = if alone { next } else { *shared.entry(*cell).or_insert(next) };
+            if number == next {
+                mesh.vertices.push(*vertex);
+            }
+            numbers.push(number);
+        }
+        for quad in &self.quads {
+            let [q0, q1, q2, q3] = quad.map(|k| numbers[usize::from(k)]);
+            mesh.triangles.push([q0, q1, q2]);
+            mesh.triangles.push([q0, q2, q3]);
+        }
+        Ok(())
+    }
 }
 
-/// The mesh as it is built, the vertex of each cell already met, and the quads' edges if
-/// they are kept.
+/// A leaf's part as it is made, and the place in its list of each cell already met, by the
+/// cell's steps from one below the leaf's lowest voxel.
 struct Nets<'a> {
     transform: &'a Transform,
     values: ValueAccessor<'a, f32>,
-    cells: BTreeMap<Coord, u32>,
-    mesh: Mesh,
-    edges: Vec<QuadEdge>,
+    origin: Coord,
+    met: [Option<u16>; CELLS * CELLS * CELLS],
     keep: bool,
+    part: Part,
 }
 
 impl Nets<'_> {
@@ -125,19 +193,22 @@ impl Nets<'_> {
             // Inside at the far end: the outside lies towards −axis.
             quad.reverse();
         }
-        let [q0, q1, q2, q3] = quad;
-        self.mesh.triangles.push([q0, q1, q2]);
-        self.mesh.triangles.push([q0, q2, q3]);
+        self.part.quads.push(quad);
         if self.keep {
-            self.edges.push((v, axis, a < 0.0));
+            self.part.edges.push((v, axis, a < 0.0));
         }
         Ok(())
     }
 
-    /// The vertex of the cell whose lowest corner is voxel `cell`, made when first met.
-    fn vertex(&mut self, cell: Coord) -> Result<u32, OpError> {
-        if let Some(index) = self.cells.get(&cell) {
-            return Ok(*index);
+    /// The place in the part's list of the vertex of the cell whose lowest corner is voxel
+    /// `cell`, made when first met.
+    fn vertex(&mut self, cell: Coord) -> Result<u16, OpError> {
+        let place = cell.iter().zip(self.origin).try_fold(0, |place, (c, o)| {
+            let along = i64::from(*c) - i64::from(o) + 1;
+            usize::try_from(along).map(|a| place * CELLS + a).map_err(|_| OpError::MeshTooLarge)
+        })?;
+        if let Some(k) = self.met[place] {
+            return Ok(k);
         }
         let mut values = [0.0; 8];
         for (k, value) in values.iter_mut().enumerate() {
@@ -158,9 +229,9 @@ impl Nets<'_> {
         }
         let n = f64::from(crossings.max(1));
         let index: [f64; 3] = [0, 1, 2].map(|k| f64::from(cell[k]) + sum[k] / n);
-        let next = u32::try_from(self.mesh.vertices.len()).map_err(|_| OpError::MeshTooLarge)?;
-        self.mesh.vertices.push(world(self.transform, index));
-        self.cells.insert(cell, next);
+        let next = u16::try_from(self.part.vertices.len()).map_err(|_| OpError::MeshTooLarge)?;
+        self.part.vertices.push((cell, world(self.transform, index)));
+        self.met[place] = Some(next);
         Ok(next)
     }
 }

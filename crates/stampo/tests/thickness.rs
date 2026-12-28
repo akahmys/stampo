@@ -51,6 +51,22 @@ fn a_thin_plate_is_reported_where_it_is() -> Result<(), BoxError> {
     Ok(())
 }
 
+/// The thin voxels are the same, in the same order, whatever the thread count (CODING.md
+/// Rule 22), and in the order of the grid's leaves: a plate of many leaves off the lattice.
+#[test]
+fn a_thin_plate_s_voxels_keep_their_order_at_any_thread_count() -> Result<(), BoxError> {
+    let thin = |threads: usize| -> Result<Vec<[f64; 3]>, BoxError> {
+        let pool = rayon::ThreadPoolBuilder::new().num_threads(threads).build()?;
+        pool.install(|| thin_of_box([0.13, 0.21, 0.17], [30.13, 30.21, 1.17]))
+    };
+    let serial = thin(1)?;
+    assert!(serial.len() > 3000, "{} thin voxels", serial.len());
+    for threads in [2, 8] {
+        assert!(thin(threads)? == serial, "{threads} threads");
+    }
+    Ok(())
+}
+
 #[test]
 fn a_thick_plate_and_its_edges_are_not() -> Result<(), BoxError> {
     assert_eq!(thin_of_box([0.0, 0.0, 0.0], [8.0, 8.0, 4.0])?, Vec::<[f64; 3]>::new());

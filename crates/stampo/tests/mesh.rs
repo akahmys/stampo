@@ -165,6 +165,47 @@ fn stl_holds_the_mesh_record_by_record() -> Result<(), BoxError> {
     Ok(())
 }
 
+/// Each cell has one vertex, those that several leaves meet among them; the vertices are
+/// numbered as the quads first take them, and the quads follow the grid's leaves in order,
+/// whichever leaf's thread ends first (CODING.md Rule 22): on a cylinder off the lattice
+/// whose surface crosses leaves on every side.
+#[test]
+fn a_cell_has_one_vertex_numbered_as_first_met() -> Result<(), BoxError> {
+    let sdf = sdf(Node::Cylinder(Cylinder::new(9.13, -7.21, 8.37)))?;
+    let t = sdf.grid.topology();
+    let mut leaves = BTreeMap::new();
+    for n in t.leaf_numbers() {
+        leaves.insert(t.leaf_origin(n)?, n);
+    }
+    assert!(leaves.len() >= 64, "{} leaves", leaves.len());
+    let mesh = surface_nets(&sdf)?;
+    let (mut cells, mut order) = (BTreeMap::new(), Vec::new());
+    for (k, v) in mesh.vertices.iter().enumerate() {
+        // A vertex off the lattice lies inside its cell, whose corners are voxel centres.
+        #[expect(clippy::cast_possible_truncation, reason = "a cell of a small cylinder")]
+        let cell = v.map(|c| (c / H - 0.5).floor() as i32);
+        assert_eq!(cells.insert(cell, k), None, "vertex {k}: a second in cell {cell:?}");
+        order.push(cell);
+    }
+    let (mut met, mut last) = (0, None);
+    for (k, [one, other]) in mesh.triangles.as_chunks::<2>().0.iter().enumerate() {
+        let most = one.iter().chain(other).copied().max().unwrap_or(0);
+        assert!(most <= met + 4, "quad {k} takes vertex {most}, {met} met before it");
+        met = met.max(most + 1);
+        // The quad's edge starts at the voxel highest among its cells' lowest corners.
+        let mut voxel = [i32::MIN; 3];
+        for i in one.iter().chain(other) {
+            let cell = order[usize::try_from(*i)?];
+            voxel = [0, 1, 2].map(|a| voxel[a].max(cell[a]));
+        }
+        let leaf = leaves.get(&voxel.map(|c| c.div_euclid(8) * 8)).copied();
+        assert!(leaf.is_some() && leaf >= last, "quad {k}: leaf {leaf:?} after {last:?}");
+        last = leaf;
+    }
+    assert_eq!(usize::try_from(met)?, mesh.vertices.len(), "every vertex taken");
+    Ok(())
+}
+
 #[test]
 fn the_same_sdf_gives_the_same_stl_at_any_thread_count() -> Result<(), BoxError> {
     let stl = |threads: usize| -> Result<Vec<u8>, BoxError> {

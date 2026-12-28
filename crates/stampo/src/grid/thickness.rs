@@ -430,69 +430,71 @@ fn depth_grid(
 }
 
 /// The edits that split every tile within `reach` of a leaf, at most `max_regions` of them.
+///
+/// The regions are walked outwards from the leaves, a step to each of a region's 26
+/// neighbours: leaves lie between the tiles inside and the background, so that a tile `k`
+/// steps from its nearest leaf has none but tiles nearer it, and is met at step `k`.
 fn splits(t: &Topology, reach: f64, h: f64, max_regions: u64) -> Result<Vec<Edit>, OpError> {
-    let over = |regions| OpError::OffsetOverBudget { regions, most: max_regions };
     // A voxel needing a depth lies within `reach` of the zero set, which lies within a voxel
     // of a leaf's voxels: the cells within that many leaf edges, and one more.
     let cells = (reach / h + 1.0) / LEAF_EDGE as f64;
-    // `reach` is finite: half a finite thickness and two voxels.
-    if cells >= f64::from(i32::MAX) / LEAF_EDGE as f64 {
-        return Err(over(u64::MAX));
-    }
-    #[expect(clippy::cast_possible_truncation, reason = "a positive value checked to fit an i32")]
-    let cells = cells.ceil() as i64;
-    // No tile lies past the regions' extent.
-    let k = cells.min(extent(t)?);
-    let mut made = BTreeSet::new();
-    for n in t.leaf_numbers() {
-        let o = t.leaf_origin(n)?.map(i64::from);
-        for z in -k..=k {
-            for y in -k..=k {
-                for x in -k..=k {
-                    let c = [o[0] + x * LEAF_EDGE, o[1] + y * LEAF_EDGE, o[2] + z * LEAF_EDGE];
-                    let Some(c) = region_origin(c) else { continue };
-                    let tile = matches!(t.locate(c), Location::Tile(..));
-                    if tile && made.insert(c) && made.len() as u64 > max_regions {
-                        return Err(over(made.len() as u64));
-                    }
+    let (mut made, mut step) = (BTreeSet::new(), 0.0);
+    let mut edge: Vec<Coord> =
+        t.leaf_numbers().map(|n| t.leaf_origin(n)).collect::<Result<_, _>>()?;
+    // Bounded: each step but the last adds a tile, at most `max_regions`.
+    while step < cells && !edge.is_empty() {
+        let mut next = Vec::new();
+        for o in edge {
+            for by in NEIGHBOURS {
+                let c = [0, 1, 2].map(|a| i64::from(o[a]) + i64::from(by[a]) * LEAF_EDGE);
+                let Some(c) = region_origin(c) else { continue };
+                if matches!(t.locate(c), Location::Tile(..)) && made.insert(c) {
+                    next.push(c);
                 }
             }
+            let regions = made.len() as u64;
+            if regions > max_regions {
+                return Err(OpError::OffsetOverBudget { regions, most: max_regions });
+            }
         }
+        edge = next;
+        step += 1.0;
     }
     Ok(made.into_iter().map(Edit::Split).collect())
 }
 
-/// The largest extent of the leaves' and tiles' origins along an axis, in leaf edges.
-fn extent(t: &Topology) -> Result<i64, OpError> {
-    let [lo, hi] = corners(&origins(t)?).unwrap_or_default();
-    let along = |a: usize| (i64::from(hi[a]) - i64::from(lo[a])) / LEAF_EDGE;
-    Ok(along(0).max(along(1)).max(along(2)))
-}
-
-/// Collects leaf voxels on the discrete medial axis whose depth lies in `(0, half)`.
+/// The leaf voxels on the discrete medial axis whose depth lies in `(0, half)`, each leaf's
+/// found in parallel, then joined in the grid's order, the error of the lowest-numbered leaf
+/// that failed returned.
 fn medial_thin(
     depths: &Grid<f32>,
     transform: &[[f64; 4]; 3],
     half: f64,
 ) -> Result<Vec<[f64; 3]>, OpError> {
     let t = depths.topology();
-    let mut thin = Vec::new();
-    for n in t.leaf_numbers() {
-        for v in t.leaf_voxels(n)? {
-            let d = f64::from(depths.value_at(v)?);
-            if d <= 0.0 || d >= half {
+    let each = |n: LeafNumber, own: &[f32; LEAF_VOXELS]| -> Result<Vec<[f64; 3]>, OpError> {
+        let mut at = ValueAccessor::new(t, depths.field())?;
+        let mut thin = Vec::new();
+        for (v, d) in t.leaf_voxels(n)?.zip(own) {
+            if *d <= 0.0 || f64::from(*d) >= half {
                 continue;
             }
             let mut deepest = true;
             for offset in NEIGHBOURS {
-                deepest &= f64::from(depths.value_at(step(v, offset)?)?) <= d;
+                deepest &= at.get(step(v, offset)?) <= *d;
             }
             if deepest {
                 thin.push(world(transform, v.map(f64::from)));
             }
         }
-    }
-    Ok(thin)
+        Ok(thin)
+    };
+    let joined = |a: Result<Vec<_>, OpError>, b: Result<Vec<_>, OpError>| {
+        let mut a = a?;
+        a.extend(b?);
+        Ok(a)
+    };
+    par_reduce(t, depths.field(), Ok(Vec::new()), each, joined)?
 }
 
 /// The offsets of a voxel's 26 neighbours.
@@ -515,9 +517,11 @@ const NEIGHBOURS: [[i32; 3]; 26] = {
 mod tests {
     use brodo::grid::Grid;
 
-    use super::splits;
+    use super::{BTreeSet, Topology, splits};
     use crate::grid::OpError;
-    use crate::grid::layers::{Edit, apply};
+    use crate::grid::layers::{Edit, apply, steps_within};
+    use crate::{Settings, evaluate};
+    use stampo_param::{Cylinder, Difference, Extrusion, Graph, Node, Transform, Unit};
 
     /// The tiles within the reach of a leaf are split, no more of them than allowed: worked
     /// out by hand on a leaf and four tiles in a row, a reach of 8 voxels and one more
@@ -528,14 +532,7 @@ mod tests {
         let mut edits = vec![Edit::Activate([0, 0, 0])];
         edits.extend([8, 16, 24, 32].map(|x| Edit::AddTile([x, 0, 0])));
         grid.edit(|e| apply(e, &edits))?;
-        let split = |most| {
-            splits(grid.topology(), 4.0, 0.5, most).map(|edits| {
-                edits
-                    .iter()
-                    .map(|e| if let Edit::Split(o) = e { *o } else { [i32::MIN; 3] })
-                    .collect::<Vec<_>>()
-            })
-        };
+        let split = |most| splits(grid.topology(), 4.0, 0.5, most).map(|edits| origins_of(&edits));
         assert_eq!(split(2)?, [[8, 0, 0], [16, 0, 0]], "the two within reach");
         let refused = split(1);
         assert!(
@@ -543,5 +540,53 @@ mod tests {
             "{refused:?}"
         );
         Ok(())
+    }
+
+    /// The tiles split are those within the reach of a leaf along every axis, each tile set
+    /// against every leaf: a block with a hole through it off its middle, at reaches from
+    /// under a leaf edge to past every tile, whole edges and parts of one.
+    #[test]
+    fn the_tiles_split_are_those_a_leaf_lies_within_reach_of()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let mut graph = Graph::new(Unit::Millimetre);
+        let square = vec![[-61.3, -52.7], [66.1, -52.7], [66.1, 58.9], [-61.3, 58.9]];
+        let block = graph.add(Node::Extrusion(Extrusion::new(square, -47.9, 53.3)))?;
+        let hole = graph.add(Node::Cylinder(Cylinder::new(7.1, -60.0, 60.0)))?;
+        let hole = graph.add(Node::Transform(Transform::new(hole).moved([31.7, -9.3, 0.0])))?;
+        let root = graph.add(Node::Difference(Difference::new(block, hole)))?;
+        let grid = evaluate(&graph, root, &Settings::new(1.0, 3)?)?.grid;
+        let t = grid.topology();
+        let leaves: Vec<_> =
+            t.leaf_numbers().map(|n| t.leaf_origin(n)).collect::<Result<_, _>>()?;
+        let tiles = region_tiles(t)?;
+        let mut counts = Vec::new();
+        for (reach, edges) in [(6.0, 1), (7.0, 1), (7.5, 2), (20.0, 3), (31.0, 4), (900.0, 113)] {
+            let near = |o: &[i32; 3]| {
+                leaves.iter().any(|l| (0..3).all(|a| (l[a] - o[a]).abs() <= 8 * edges))
+            };
+            let want: Vec<_> = tiles.iter().copied().filter(near).collect();
+            let got = origins_of(&splits(t, reach, 1.0, 1 << 20)?);
+            assert!(got == want, "reach {reach}: {} tiles, not {}", got.len(), want.len());
+            counts.push(want.len());
+        }
+        counts.dedup();
+        assert!(counts.len() >= 4 && counts[0] > 0, "the reaches tell apart: {counts:?}");
+        assert_eq!(counts.last(), Some(&tiles.len()), "every tile at the last");
+        Ok(())
+    }
+
+    /// The origins `edits` split at.
+    fn origins_of(edits: &[Edit]) -> Vec<[i32; 3]> {
+        edits.iter().map(|e| if let Edit::Split(o) = e { *o } else { [i32::MIN; 3] }).collect()
+    }
+
+    /// The origins of the leaf-sized regions of `t`'s tiles, ascending.
+    fn region_tiles(t: &Topology) -> Result<Vec<[i32; 3]>, OpError> {
+        let mut out = BTreeSet::new();
+        for n in t.tile_numbers() {
+            let (level, o) = t.tile(n)?;
+            out.extend(steps_within(o, o.map(|c| c + level.edge() - 1), 8));
+        }
+        Ok(out.into_iter().collect())
     }
 }
