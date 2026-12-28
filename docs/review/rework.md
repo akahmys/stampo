@@ -239,14 +239,25 @@ Constants with no derivation stated:
 
 - `curve.rs`: `Search::DEFAULT` (16 samples, 200 steps, 1e-10); `refined`'s 1e-4, 60
   steps and 1e3·ε.
-- `stampo-brep`: `SAME_POINT` 1e-9, three times (`nurbs.rs` 18, `blade.rs` 47,
-  `scroll.rs` 48); `CELL` 1e-6; `SAME_KNOT` 1e-12; `clear.rs`'s `MARGIN` 1e-7 and
+- `stampo-brep`: `SAME_POINT` 1e-9, four times (`nurbs.rs` 18, `blade.rs` 47,
+  `scroll.rs` 48, `sweep.rs` 45); `CELL` 1e-6; `SAME_KNOT` 1e-12; `clear.rs`'s `MARGIN` 1e-7 and
   `BELOW` 1e-12.
 
 **C2.** These are absolute, in the graph's unit or in millimetres, where ADR-0019's unit
 makes a length relative. Spline evaluation is written four times: `interpolate.rs`
 `basis`, `curve.rs` de Boor, `clear.rs`'s blossoms, and arris. Which constants follow
-from the unit is open: a spike first.
+from the unit was measured by `spikes/r7-nearest` (ADR-0012, amended 2026-12-28), lengths
+scaled by powers of two: `foot.rs`'s `ON_FACE` alone changes an output, set against 1 + |x|;
+the B-reps are the same from 2^-16 to 2^16 and refused past that. `foot.rs`'s `NEAR` 1e-9 is an
+absolute length too, and changed none.
+
+- **Found with it, a defect.** `curve.rs`'s 16 samples a span miss nearest points at high
+  degrees and uneven weights, with no error, and so do the searches along a path on a map or a
+  ruled surface. For a curve the spike measured a search that misses none, the way the
+  owner's to choose (Q50); for the others only the misses were counted (Q51).
+
+With R7's unit: `ON_FACE` made relative and `SAME_POINT` written once, the B-rep's tolerances
+keeping their values.
 
 ### R8. Small shared pieces
 

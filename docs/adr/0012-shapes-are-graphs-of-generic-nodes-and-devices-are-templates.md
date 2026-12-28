@@ -1,7 +1,7 @@
 # ADR-0012: Shapes are graphs of generic nodes, and devices are templates
 
 - **Status**: Amended
-- **Date**: 2026-10-20, amended through 2026-12-27
+- **Date**: 2026-10-20, amended through 2026-12-28
 
 ## Context
 
@@ -460,3 +460,38 @@ sensitivity was off by more than 1e-3 at 2 283, by up to 1.996, and the built on
 most 2.607e-4, a sweep's or a loft's, against a central difference of 1e-4
 (`crates/stampo/tests/corners.rs`). Reading 16 MiB of curves of 256 control points, the most
 `read` takes, went from 0.04 s to 0.37 s of degree 1 and 1.16 s of degree 25 (release).
+
+## Amendment (2026-12-28, Q50: a curve's nearest point, measured and not yet decided)
+
+The rework's R7 asked which of the searches' tolerances depend on the unit of length. A trial
+found that nearly settled and a larger fault: a curve's nearest point was searched from 16
+samples a span, and one lying between them was missed with no error, the SDF's value wrong.
+A spike, [spikes/r7-nearest](../../spikes/r7-nearest/REPORT.md), measured four ways against the
+exact distance, worked out in integers: today's (A); the sign of the distance's slope by its
+Bernstein coefficients, a span halved until one zero is left (B), which cannot miss but by
+rounding; more samples by the degree and the weights (C); and 1024 samples (D).
+
+Of 20 916 points about curves of degrees 1 to 25, weights to 1000 either way, A was past 1e-9
+of the curve's size at 958, by up to 7.3e-1, C at 788 and D at 761, each of the two leaving 997
+not run; B at none, 2.8e-12 at most. Of 145 920 voxels about closed profiles A had 26 wrong, by
+up to 3.1e-2 of the profile's size, B none. On whole solids of degree 12 and 25 A was wrong by
+up to 2.8e-1; no sign, crossing or name changed there. On plain cubics, circles, blades and
+M1's, M3's and M4's parts B kept the SDF's bits but on sweeps and lofts, there within 6.0e-8.
+
+The rule set before measuring did not choose B by itself. It asked for today's values on plain
+cubics within 1e-9, taking them for right, and at 599 of 37 564 points A itself was past that
+of the exact distance and B was not. The rest was met: B's error; a limit on its halvings that
+is proved; its time, 0.997 of A's at most on single shapes and 0.998 on the parts, against 1.5
+and 1.1. The time was met once the prototype was mended: in the first run two lofts took 1.825 and 2.482 times
+A's, the prototype working out the coefficients of spans it never searched.
+C has no guarantee and took up to 10.963 times as long.
+
+**The way is the owner's to choose, and nothing is built.** Two things found beside it:
+
+- The searches along a path, on a map or a ruled surface, miss too, and there give wrong signs:
+  78 of one blade's values at degree 25 with weights to 10 either way, and 172 crossings in one
+  alone; one crossing of M1's impeller took another face's name. B does not mend them (Q51).
+- Of the tolerances, `foot.rs`'s `ON_FACE` alone changed an output with the unit, turning
+  normals of gyroids, offsets, shells, openings and blends by up to 5.4e-1 when lengths were
+  scaled by 2^20 or more, or 2^-20 or less; set against the point's own size and the gradient's
+  length, 6.0e-8. The B-reps kept their faces from 2^-16 to 2^16 and were refused past that.

@@ -1,0 +1,33 @@
+[package]
+name = "r7-nearest"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# A spike (PLANNING.md §3): never built with the workspace, never imported by crates/.
+# Q50 (REPORT.md). Built only in a copy of the workspace patched by `stampo.patch`
+# (`run.sh`), whose switch it sets through `stampo::r7`.
+[workspace]
+
+[dependencies]
+stampo = { path = "../../crates/stampo" }
+stampo-param = { path = "../../crates/stampo-param" }
+stampo-brep = { path = "../../crates/stampo-brep" }
+# The exact reference's integers and fractions.
+num-bigint = "0.4"
+num-integer = "0.1"
+num-rational = "0.4"
+num-traits = "0.2"
+
+# The workspace's own profiles (docs/templates/spike.md item 4).
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev.package.stampo]
+opt-level = 1
+
+[profile.dev.package.stampo-param]
+opt-level = 1
+
+[profile.dev.package.stampo-brep]
+opt-level = 1

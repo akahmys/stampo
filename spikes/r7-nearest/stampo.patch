@@ -1,0 +1,768 @@
+diff --git a/crates/stampo/src/curve.rs b/crates/stampo/src/curve.rs
+index a517019..91648fc 100644
+--- a/crates/stampo/src/curve.rs
++++ b/crates/stampo/src/curve.rs
+@@ -13,6 +13,7 @@ use stampo_param::bspline::{MOST_ROWS, Rows, blended};
+ use stampo_param::{Curve, Curve3d, Graph, Kind, Node, NodeId};
+ 
+ use crate::error::EvalError;
++use crate::r7;
+ use crate::region::{Region, Spans};
+ use crate::scalar::{Scalar, Sens};
+ 
+@@ -328,10 +329,31 @@ pub fn nearest(curve: &Curve, p: [f64; 2], search: &Search) -> Result<Nearest, E
+         let [x, y]: [f64; 2] = point(curve, u)?;
+         Ok((x - p[0]).powi(2) + (y - p[1]).powi(2))
+     };
+-    let (at, best) = minimum(curve.knots(), search, &squared)?;
++    let m = r7::mode();
++    let (at, best) = match m {
++        r7::A => minimum(curve.knots(), search, &squared)?,
++        r7::C | r7::DENSE => {
++            let search = search_of(curve.degree(), curve.weights(), search);
++            minimum(curve.knots(), &search, &squared)?
++        }
++        _ => {
++            let pieces = r7::of(curve).ok_or(EvalError::InvalidCurve)?;
++            r7::over(&pieces, p, m, &squared)?
++        }
++    };
+     Ok(Nearest { u: at, point: point(curve, at)?, distance: best.sqrt() })
+ }
+ 
++/// Today's search along a path or a surface, with more samples (Q50).
++pub(crate) fn denser(search: &Search) -> Search {
++    Search { samples_per_span: search.samples_per_span * r7::along(), ..*search }
++}
++
++/// Q50's C.
++pub(crate) fn search_of(degree: u32, weights: &[f64], search: &Search) -> Search {
++    Search { samples_per_span: r7::sampled(degree, weights), ..*search }
++}
++
+ /// The point of a 3D curve nearest a given point.
+ #[derive(Debug, Clone, Copy, PartialEq)]
+ pub struct Nearest3d {
+@@ -354,7 +376,18 @@ pub fn nearest_3d(curve: &Curve3d, p: [f64; 3], search: &Search) -> Result<Neare
+         let [x, y, z]: [f64; 3] = point_3d(curve, u)?;
+         Ok((x - p[0]).powi(2) + (y - p[1]).powi(2) + (z - p[2]).powi(2))
+     };
+-    let (at, best) = minimum(curve.knots(), search, &squared)?;
++    let m = r7::mode();
++    let (at, best) = match m {
++        r7::A => minimum(curve.knots(), search, &squared)?,
++        r7::C | r7::DENSE => {
++            let search = search_of(curve.degree(), curve.weights(), search);
++            minimum(curve.knots(), &search, &squared)?
++        }
++        _ => {
++            let pieces = r7::of_3d(curve).ok_or(EvalError::InvalidCurve)?;
++            r7::over(&pieces, p, m, &squared)?
++        }
++    };
+     Ok(Nearest3d { u: at, point: point_3d(curve, at)?, distance: best.sqrt() })
+ }
+ 
+@@ -572,6 +605,16 @@ pub fn signed_distance(
+     Spans::new(curve, turn, *search, false)?.distance(p)
+ }
+ 
++/// [`signed_distance`] at many points, the region made once, summed (Q50's times).
++///
++/// # Errors
++///
++/// Those of [`nearest`].
++pub fn signed_distances(curve: &Curve, ps: &[[f64; 3]]) -> Result<f64, EvalError> {
++    let spans = Spans::new(curve, 1.0, Search::DEFAULT, false)?;
++    ps.iter().map(|p| spans.distance([p[0], p[1]])).sum()
++}
++
+ /// The search's tolerance at the parameter `u`: its own, or two ulps of `u` where those are
+ /// wider, so that a bracket an ulp wide stops the search however far from zero the knots lie
+ /// (ADR-0012, amended 2026-11-22).
+diff --git a/crates/stampo/src/foot.rs b/crates/stampo/src/foot.rs
+index 69301af..cf12bf7 100644
+--- a/crates/stampo/src/foot.rs
++++ b/crates/stampo/src/foot.rs
+@@ -55,7 +55,7 @@ fn projected<E>(
+     for turn in 0..=PROJECTIONS {
+         let Some((f, found)) = surface(x)? else { return Ok(None) };
+         let g = match last {
+-            Some(l) if f.abs() <= ON_FACE * (1.0 + length(x)) => {
++            Some(l) if f.abs() <= crate::r7::on_face(ON_FACE, length(x), length(found)) => {
+                 let same = dot(found, l) / (length(found) * length(l));
+                 if same > 1.0 - ONE_FACE { found } else { l }
+             }
+diff --git a/crates/stampo/src/lib.rs b/crates/stampo/src/lib.rs
+index 4336b18..2b8d87c 100644
+--- a/crates/stampo/src/lib.rs
++++ b/crates/stampo/src/lib.rs
+@@ -41,6 +41,8 @@ pub mod named;
+ pub mod path;
+ mod point;
+ mod qef;
++#[allow(missing_docs, clippy::all, clippy::pedantic, clippy::restriction, clippy::nursery)]
++pub mod r7;
+ mod raster;
+ mod reach;
+ mod region;
+diff --git a/crates/stampo/src/path.rs b/crates/stampo/src/path.rs
+index dd476c6..b554134 100644
+--- a/crates/stampo/src/path.rs
++++ b/crates/stampo/src/path.rs
+@@ -114,6 +114,8 @@ enum PathKind<'a> {
+ #[derive(Debug, Clone)]
+ pub struct Path<'a> {
+     kind: PathKind<'a>,
++    /// Q50's B.
++    pieces: std::sync::OnceLock<Vec<crate::r7::Piece<3>>>,
+ }
+ 
+ impl<'a> Path<'a> {
+@@ -123,13 +125,16 @@ impl<'a> Path<'a> {
+     ///
+     /// Those of [`Meridional::new`].
+     pub fn new(meridian: &'a Curve, curve: &'a Curve) -> Result<Self, EvalError> {
+-        Ok(Self { kind: PathKind::OnMap { map: Meridional::new(meridian)?, curve } })
++        Ok(Self {
++            kind: PathKind::OnMap { map: Meridional::new(meridian)?, curve },
++            pieces: std::sync::OnceLock::new(),
++        })
+     }
+ 
+     /// A 3D NURBS curve directly in space.
+     #[must_use]
+-    pub const fn from_curve3d(curve: &'a Curve3d) -> Self {
+-        Self { kind: PathKind::Curve3d(curve) }
++    pub fn from_curve3d(curve: &'a Curve3d) -> Self {
++        Self { kind: PathKind::Curve3d(curve), pieces: std::sync::OnceLock::new() }
+     }
+ 
+     /// The path node `id` of `graph` makes (`OnMap` or `Curve3d`).
+@@ -231,8 +236,21 @@ impl<'a> Path<'a> {
+             Ok((x - p[0]).powi(2) + (y - p[1]).powi(2) + (z - p[2]).powi(2))
+         };
+         let (t, best) = match &self.kind {
+-            PathKind::Curve3d(curve) => near_spans(curve, p, search, &squared)?,
+-            PathKind::OnMap { .. } => curve::minimum(self.knots(), search, &squared)?,
++            PathKind::Curve3d(curve) => match crate::r7::mode() {
++                crate::r7::A => near_spans(curve, p, search, &squared)?,
++                crate::r7::C | crate::r7::DENSE => {
++                    let search = curve::search_of(curve.degree(), curve.weights(), search);
++                    near_spans(curve, p, &search, &squared)?
++                }
++                m => {
++                    let pieces =
++                        self.pieces.get_or_init(|| crate::r7::of_3d(curve).unwrap_or_default());
++                    crate::r7::over(pieces, p, m, &squared)?
++                }
++            },
++            PathKind::OnMap { .. } => {
++                curve::minimum(self.knots(), &curve::denser(search), &squared)?
++            }
+         };
+         Ok(Nearest { t, point: self.point(t)?, distance: best.sqrt() })
+     }
+diff --git a/crates/stampo/src/r7.rs b/crates/stampo/src/r7.rs
+new file mode 100644
+index 0000000..614283e
+--- /dev/null
++++ b/crates/stampo/src/r7.rs
+@@ -0,0 +1,504 @@
++//! Q50's spike: the nearest point of a NURBS span found by the sign of its slope, whose
++//! Bernstein coefficients bound the number of its zeros, and the switches of the modes.
++//!
++//! On a span, C = A/w, A and w Bézier. The squared distance's derivative is
++//! 2(C − p)·(A′w − Aw′)/w², and has the sign of G = A·H − p·(wH), H = A′w − Aw′. The
++//! coefficients of A·H and wH do not depend on p, so G's are had by one dot product each.
++//! By Descartes' rule G has no more zeros inside than its coefficients have changes of sign.
++
++use core::sync::atomic::{AtomicU32, AtomicU64, Ordering::Relaxed};
++
++use stampo_param::bspline::Spline;
++use stampo_param::{Curve, Curve3d};
++
++/// Today's search.
++pub const A: u32 = 0;
++/// The slope's changes of sign.
++pub const B: u32 = 1;
++/// Today's search with samples by the degree and the weights.
++pub const C: u32 = 2;
++/// B without the stop at a flat piece.
++pub const B_NO_FLAT: u32 = 3;
++/// B, every span searched, none left out by its box.
++pub const B_NO_BOX: u32 = 4;
++/// B, its zeros found by halving alone.
++pub const B_NO_NEWTON: u32 = 5;
++
++/// Today's search with 1024 samples a span.
++pub const DENSE: u32 = 6;
++
++/// B, a coefficient's sign taken however small.
++pub const B_NO_ROUNDING: u32 = 7;
++/// B without either.
++pub const B_NEITHER: u32 = 8;
++
++static MODE: AtomicU32 = AtomicU32::new(u32::MAX);
++static ALONG: AtomicU32 = AtomicU32::new(1);
++/// The most pieces one span took, the most halvings, and the pieces ended by their width.
++pub static PIECES: AtomicU32 = AtomicU32::new(0);
++pub static DEEPEST: AtomicU32 = AtomicU32::new(0);
++pub static NARROW: AtomicU64 = AtomicU64::new(0);
++
++/// The mode: set, or the environment's `R7`, or today's.
++pub fn mode() -> u32 {
++    let m = MODE.load(Relaxed);
++    if m != u32::MAX {
++        return m;
++    }
++    let m = std::env::var("R7").ok().and_then(|v| v.parse().ok()).unwrap_or(A);
++    MODE.store(m, Relaxed);
++    m
++}
++
++pub fn set_mode(m: u32) {
++    MODE.store(m, Relaxed);
++}
++
++/// What `foot.rs` judges a field zero by at a point `far` from the origin, its gradient
++/// `steep`: 1 of the graph's unit added to `far` as today, or the field's own rounding there
++/// with `R7_UNIT=0`.
++pub fn on_face(part: f64, far: f64, steep: f64) -> f64 {
++    if unit() > 0.0 { part * (1.0 + far) } else { part * far * steep }
++}
++
++fn unit() -> f64 {
++    static ONE: std::sync::OnceLock<f64> = std::sync::OnceLock::new();
++    *ONE.get_or_init(|| std::env::var("R7_UNIT").ok().and_then(|v| v.parse().ok()).unwrap_or(1.0))
++}
++
++/// Whether a mode samples as today, more densely.
++pub fn samples(m: u32) -> bool {
++    m == C || m == DENSE
++}
++
++/// How many times today's samples a search along an on-map path or a ruled surface takes.
++pub fn along() -> u32 {
++    ALONG.load(Relaxed)
++}
++
++pub fn set_along(n: u32) {
++    ALONG.store(n, Relaxed);
++}
++
++pub fn exact(m: u32) -> bool {
++    m == B || (m >= B_NO_FLAT && m != DENSE)
++}
++
++/// C's samples a span: today's 16 at degree 3 and even weights, as many times more as the
++/// degree is over 3 and by the square root of the weights' ratio, 4096 at most.
++pub fn sampled(degree: u32, weights: &[f64]) -> u32 {
++    if mode() == DENSE {
++        return 1024;
++    }
++    let (lo, hi) = weights.iter().fold((f64::INFINITY, 0.0_f64), |(l, h), w| (l.min(*w), h.max(*w)));
++    let times = f64::from(degree.div_ceil(3)) * (hi / lo).sqrt().ceil();
++    (16.0 * times).min(4096.0) as u32
++}
++
++/// The binomials of `n`, made once.
++fn binomials(n: usize) -> &'static [f64] {
++    static ROWS: [std::sync::OnceLock<Vec<f64>>; 80] = [const { std::sync::OnceLock::new() }; 80];
++    ROWS[n].get_or_init(|| row_of_binomials(n))
++}
++
++fn row_of_binomials(n: usize) -> Vec<f64> {
++    let mut out = vec![1.0; n + 1];
++    for k in 1..=n {
++        out[k] = out[k - 1] * (n + 1 - k) as f64 / k as f64;
++    }
++    // Symmetric, so that a curve run the other way has the same.
++    for k in 0..=n / 2 {
++        out[n - k] = out[k];
++    }
++    out
++}
++
++/// The Bernstein coefficients of a product.
++fn product(a: &[f64], b: &[f64]) -> Vec<f64> {
++    let (p, q) = (a.len() - 1, b.len() - 1);
++    let (cp, cq, cn) = (binomials(p), binomials(q), binomials(p + q));
++    let mut out = vec![0.0; p + q + 1];
++    for (i, x) in a.iter().enumerate() {
++        for (j, y) in b.iter().enumerate() {
++            out[i + j] += cp[i] * cq[j] / cn[i + j] * x * y;
++        }
++    }
++    out
++}
++
++fn sizes(a: &[f64]) -> Vec<f64> {
++    a.iter().map(|x| x.abs()).collect()
++}
++
++/// The derivative's coefficients, each term's size added.
++fn slope_size(a: &[f64]) -> Vec<f64> {
++    let p = (a.len() - 1) as f64;
++    a.windows(2).map(|w| p * (w[1].abs() + w[0].abs())).collect()
++}
++
++/// The derivative's coefficients by the span's own parameter in [0, 1].
++fn slope_of(a: &[f64]) -> Vec<f64> {
++    let p = (a.len() - 1) as f64;
++    a.windows(2).map(|w| p * (w[1] - w[0])).collect()
++}
++
++/// A span ready to be asked.
++#[derive(Debug, Clone)]
++pub struct Piece<const D: usize> {
++    pub knots: [f64; 2],
++    origin: [f64; D],
++    /// Its points at its ends, and its control points' box.
++    pub ends: [[f64; D]; 2],
++    hull: [[f64; D]; 2],
++    /// G's coefficients for p at the origin, and those taken off by each coordinate of p.
++    still: Vec<f64>,
++    moving: [Vec<f64>; D],
++    /// The sizes of the terms summed into each, which their rounding is a part of.
++    still_size: Vec<f64>,
++    moving_size: [Vec<f64>; D],
++    binomials: [&'static [f64]; 2],
++    /// The least weight's cube, over 2: a slope of G bounds the squared distance's by it.
++    least_weight: f64,
++}
++
++/// The Bézier rows of the span of `spline` from knot k to k + 1.
++fn bezier<const N: usize>(
++    spline: &Spline<'_, impl Fn(usize) -> Option<[f64; N]>>,
++    k: usize,
++) -> Option<Vec<[f64; N]>> {
++    let p = usize::try_from(spline.degree).ok()?;
++    let knot = |i: usize| spline.knots.get(i).copied();
++    let (a, b) = (knot(k)?, knot(k + 1)?);
++    let rows: Vec<[f64; N]> = (0..=p).map(|j| (spline.row)(j + k - p)).collect::<Option<_>>()?;
++    let mut out = Vec::with_capacity(p + 1);
++    for last in 0..=p {
++        let mut d = rows.clone();
++        for r in 1..=p {
++            let at = if r <= last { b } else { a };
++            for j in (r..=p).rev() {
++                let (lo, hi) = (knot(j + k - p)?, knot(j + 1 + k - r)?);
++                let t = (at - lo) / (hi - lo);
++                d[j] = core::array::from_fn(|c| (1.0 - t) * d[j - 1][c] + t * d[j][c]);
++            }
++        }
++        out.push(d[p]);
++    }
++    Some(out)
++}
++
++fn pieces<const D: usize, const N: usize>(
++    degree: u32,
++    knots: &[f64],
++    points: &[[f64; D]],
++    weights: &[f64],
++) -> Option<Vec<Piece<D>>> {
++    let p = usize::try_from(degree).ok()?;
++    let spans = (p..points.len()).filter(|k| knots.get(*k) < knots.get(*k + 1));
++    spans.map(|k| piece::<D, N>(degree, knots, points, weights, k)).collect()
++}
++
++/// The span from knot k to k + 1.
++fn piece<const D: usize, const N: usize>(
++    degree: u32,
++    knots: &[f64],
++    points: &[[f64; D]],
++    weights: &[f64],
++    k: usize,
++) -> Option<Piece<D>> {
++    let p = usize::try_from(degree).ok()?;
++    let (a, b) = (*knots.get(k)?, *knots.get(k + 1)?);
++    {
++        let (points, weights) = (points.get(k - p..=k)?, weights.get(k - p..=k)?);
++        let origin = points[0];
++        // The weights' scale does not matter: their greatest is made about 1.
++        let scale = weights.iter().fold(0.0_f64, |m, w| m.max(*w));
++        let row = |i: usize| -> Option<[f64; N]> {
++            let (q, w) = (points.get(i + p - k)?, weights.get(i + p - k)? / scale);
++            Some(core::array::from_fn(|c| if c < D { w * (q[c] - origin[c]) } else { w }))
++        };
++        let rows = bezier(&Spline { degree, knots, count: k + 1, row }, k)?;
++        let even = weights.iter().all(|w| *w == weights[0]);
++        let w: Vec<f64> = rows.iter().map(|r| r[D]).collect();
++        let part: [Vec<f64>; D] = core::array::from_fn(|c| rows.iter().map(|r| r[c]).collect());
++        // H, a coordinate at a time.
++        let turned: [Vec<f64>; D] = core::array::from_fn(|c| {
++            let rate = slope_of(&part[c]);
++            if even {
++                return rate;
++            }
++            let (x, y) = (product(&rate, &w), product(&part[c], &slope_of(&w)));
++            x.iter().zip(&y).map(|(x, y)| x - y).collect()
++        });
++        // The same, each term by its size.
++        let turned_size: [Vec<f64>; D] = core::array::from_fn(|c| {
++            let rate = slope_size(&part[c]);
++            if even {
++                return rate;
++            }
++            let (x, y) = (product(&rate, &w), product(&sizes(&part[c]), &slope_size(&w)));
++            x.iter().zip(&y).map(|(x, y)| x + y).collect()
++        });
++        let one = if even { vec![1.0; p + 1] } else { w.clone() };
++        let moving_size: [Vec<f64>; D] =
++            core::array::from_fn(|c| product(&one, &turned_size[c]));
++        let mut still_size = vec![0.0; moving_size[0].len()];
++        for c in 0..D {
++            for (s, x) in still_size.iter_mut().zip(product(&sizes(&part[c]), &turned_size[c])) {
++                *s += x;
++            }
++        }
++        let moving: [Vec<f64>; D] =
++            core::array::from_fn(|c| product(&if even { vec![1.0; p + 1] } else { w.clone() }, &turned[c]));
++        let mut still = vec![0.0; moving[0].len()];
++        for c in 0..D {
++            for (s, x) in still.iter_mut().zip(product(&part[c], &turned[c])) {
++                *s += x;
++            }
++        }
++        let n = still.len() - 1;
++        let least = w.iter().fold(f64::INFINITY, |m, w| m.min(*w));
++        let end = |r: &[f64; N]| core::array::from_fn(|c| origin[c] + r[c] / r[D]);
++        let hull = points.iter().fold([origin; 2], |[lo, hi], q| {
++            [core::array::from_fn(|c| lo[c].min(q[c])), core::array::from_fn(|c| hi[c].max(q[c]))]
++        });
++        Some(Piece {
++            knots: [a, b],
++            origin,
++            ends: [end(&rows[0]), end(&rows[p])],
++            hull,
++            still,
++            moving,
++            still_size,
++            moving_size,
++            binomials: [binomials(n), binomials(n - 1)],
++            least_weight: if even { 0.5 } else { least.powi(3) / 2.0 },
++        })
++    }
++}
++
++/// The one span whose last control point is `k`.
++pub fn one(curve: &Curve, k: usize) -> Option<Piece<2>> {
++    piece::<2, 3>(curve.degree(), curve.knots(), curve.points(), curve.weights(), k)
++}
++
++pub fn of(curve: &Curve) -> Option<Vec<Piece<2>>> {
++    pieces::<2, 3>(curve.degree(), curve.knots(), curve.points(), curve.weights())
++}
++
++pub fn of_3d(curve: &Curve3d) -> Option<Vec<Piece<3>>> {
++    pieces::<3, 4>(curve.degree(), curve.knots(), curve.points(), curve.weights())
++}
++
++/// The value and the derivative of the polynomial `c` at `t`, both over one positive factor.
++fn at(c: &[f64], [full, less]: &[&[f64]; 2], t: f64) -> (f64, f64) {
++    let n = c.len() - 1;
++    let (mut value, mut rate, s) = (0.0, 0.0, 1.0 - t);
++    // Σ C(n,k) c_k tᵏ sⁿ⁻ᵏ over sⁿ, or tⁿ, by powers of a ratio not over 1.
++    if t <= 0.5 {
++        let r = t / s;
++        for k in (0..n).rev() {
++            rate = rate * r + less[k] * (c[k + 1] - c[k]);
++        }
++        for k in (0..=n).rev() {
++            value = value * r + full[k] * c[k];
++        }
++        (value, rate * n as f64 / s)
++    } else {
++        let r = s / t;
++        for k in 0..n {
++            rate = rate * r + less[k] * (c[k + 1] - c[k]);
++        }
++        for k in 0..=n {
++            value = value * r + full[k] * c[k];
++        }
++        (value, rate * n as f64 / t)
++    }
++}
++
++/// The zero of `c`, which changes sign once, from negative to positive: Newton's steps kept
++/// within a bracket, halved where one does not halve it.
++fn zero(c: &[f64], choose: &[&[f64]; 2], newton: bool) -> f64 {
++    let (mut lo, mut hi) = (0.0, 1.0);
++    let mut t = c[0] / (c[0] - c[c.len() - 1]);
++    if !(t > 0.0 && t < 1.0) {
++        t = 0.5;
++    }
++    let mut before = 1.0_f64;
++    for _ in 0..110 {
++        let (v, d) = at(c, choose, t);
++        if v == 0.0 {
++            return t;
++        }
++        if v < 0.0 {
++            lo = t;
++        } else {
++            hi = t;
++        }
++        let step = -v / d;
++        let next = t + step;
++        let good = newton && next > lo && next < hi && step.abs() <= 0.5 * before;
++        let next = if good { next } else { 0.5 * (lo + hi) };
++        before = (next - t).abs();
++        if before <= f64::EPSILON * next || next <= lo || next >= hi {
++            return next;
++        }
++        t = next;
++    }
++    t
++}
++
++impl<const D: usize> Piece<D> {
++    /// The square of the distance from `p` to its control points' box.
++    pub fn below(&self, p: [f64; D]) -> f64 {
++        let off = |c: usize| (self.hull[0][c] - p[c]).max(p[c] - self.hull[1][c]).max(0.0).powi(2);
++        (0..D).map(off).sum()
++    }
++
++    /// Calls `take` with the parameter of every place strictly inside the span where the
++    /// distance from `p` may be least, `best` giving the least squared distance found yet.
++    pub fn inside<E>(
++        &self,
++        p: [f64; D],
++        mode: u32,
++        mut best: f64,
++        mut take: impl FnMut(f64) -> Result<f64, E>,
++    ) -> Result<(), E> {
++        let q: [f64; D] = core::array::from_fn(|c| p[c] - self.origin[c]);
++        let [a, b] = self.knots;
++        let n = self.still.len();
++        let mut buffer = [0.0_f64; 80];
++        let mut rounding = [0.0_f64; 80];
++        // Each coefficient's rounding, of its terms' sizes: the control points' blends, the
++        // products and the halvings, each a few operations a level of the degree.
++        let part = if mode == B_NO_ROUNDING || mode == B_NEITHER { 0.0 } else { n as f64 * f64::EPSILON };
++        for k in 0..n {
++            let (mut g, mut size) = (self.still[k], self.still_size[k]);
++            for c in 0..D {
++                g -= q[c] * self.moving[c][k];
++                size += q[c].abs() * self.moving_size[c][k];
++            }
++            buffer[k] = g;
++            rounding[k] = part * size;
++        }
++        let (mut stack, mut at, mut width) =
++            (Vec::<([Vec<f64>; 2], f64, f64)>::new(), 0.0, 1.0_f64);
++        let (mut count, mut deepest) = (0_u32, 0_u32);
++        loop {
++            let first = &mut buffer[..n];
++            count += 1;
++            // The changes of sign, and the last sign.
++            let (mut changes, mut sign, mut rising, mut most) = (0, 0.0_f64, false, 0.0_f64);
++            let mut lost = true;
++            for (g, e) in first.iter().zip(&rounding) {
++                most = most.max(g.abs());
++                if g.abs() > *e {
++                    lost = false;
++                    if sign * *g < 0.0 {
++                        changes += 1;
++                        rising = *g > 0.0;
++                    }
++                    sign = g.signum();
++                }
++            }
++            let mut split = false;
++            if lost {
++                // No slope but rounding's: every point of the piece is as near.
++                best = best.min(take(a + (at + 0.5 * width) * (b - a))?);
++            } else if changes == 1 {
++                if rising {
++                    let t = zero(first, &self.binomials, mode != B_NO_NEWTON);
++                    best = best.min(take(a + (at + width * t) * (b - a))?);
++                }
++            } else if changes > 1 {
++                // The squared distance changes over the piece by its slope's bound at most.
++                // G is by the span's parameter, so the piece's width takes it to its own.
++                let change = most * width / self.least_weight;
++                let flat = mode != B_NO_FLAT && mode != B_NEITHER && change <= 1e-12 * best;
++                let narrow = width < f64::EPSILON;
++                if narrow && !flat {
++                    NARROW.fetch_add(1, Relaxed);
++                }
++                if flat || narrow {
++                    best = best.min(take(a + (at + 0.5 * width) * (b - a))?);
++                } else {
++                    split = count < (1 << 20);
++                }
++            }
++            if split {
++                // de Casteljau at the middle: the first half in place, the second beside it.
++                let halves = |row: &mut [f64]| {
++                    let mut second = vec![0.0; n];
++                    for r in 0..n {
++                        second[n - 1 - r] = row[n - 1];
++                        for j in (r + 1..n).rev() {
++                            row[j] = 0.5 * (row[j - 1] + row[j]);
++                        }
++                    }
++                    second
++                };
++                let second = [halves(&mut buffer[..n]), halves(&mut rounding[..n])];
++                width *= 0.5;
++                best = best.min(take(a + (at + width) * (b - a))?);
++                stack.push((second, at + width, width));
++                deepest = deepest.max((-width.log2()) as u32);
++                continue;
++            }
++            let Some((next, from, wide)) = stack.pop() else { break };
++            buffer[..n].copy_from_slice(&next[0]);
++            rounding[..n].copy_from_slice(&next[1]);
++            (at, width) = (from, wide);
++        }
++        if count > 1 {
++            PIECES.fetch_max(count, Relaxed);
++            DEEPEST.fetch_max(deepest, Relaxed);
++        }
++        Ok(())
++    }
++
++    /// The parameter and the squared distance of its point nearest `p`, `squared` giving the
++    /// squared distance at a parameter, its first end taken before what lies as near.
++    pub fn least<E>(
++        &self,
++        p: [f64; D],
++        mode: u32,
++        squared: &impl Fn(f64) -> Result<f64, E>,
++    ) -> Result<(f64, f64), E> {
++        let [a, b] = self.knots;
++        let (mut at, mut best) = (a, squared(a)?);
++        let last = squared(b)?;
++        if last < best {
++            (at, best) = (b, last);
++        }
++        self.inside(p, mode, best, |u| {
++            let e = squared(u)?;
++            if e < best {
++                (at, best) = (u, e);
++            }
++            Ok(best)
++        })?;
++        Ok((at, best))
++    }
++}
++
++/// The least over every piece, those whose box lies farther than the least of the ends' left
++/// out.
++pub fn over<const D: usize, E>(
++    pieces: &[Piece<D>],
++    p: [f64; D],
++    mode: u32,
++    squared: &impl Fn(f64) -> Result<f64, E>,
++) -> Result<(f64, f64), E> {
++    let from = |q: [f64; D]| (0..D).map(|c| (q[c] - p[c]).powi(2)).sum::<f64>();
++    let bound = pieces.iter().flat_map(|s| s.ends).map(from).fold(f64::INFINITY, f64::min);
++    let (mut at, mut best) = (0.0, f64::INFINITY);
++    for piece in pieces {
++        if mode != B_NO_BOX && piece.below(p) > bound.min(best) * (1.0 + 1e-9) {
++            continue;
++        }
++        let (u, e) = piece.least(p, mode, squared)?;
++        if e < best {
++            (at, best) = (u, e);
++        }
++    }
++    Ok((at, best))
++}
+diff --git a/crates/stampo/src/region.rs b/crates/stampo/src/region.rs
+index cedb8cf..348d6d3 100644
+--- a/crates/stampo/src/region.rs
++++ b/crates/stampo/src/region.rs
+@@ -12,6 +12,7 @@ use stampo_param::{Curve, Graph, Profile};
+ use crate::Scalar;
+ use crate::curve::{self, Search, Side};
+ use crate::error::EvalError;
++use crate::r7;
+ use crate::scalar::Sens;
+ use crate::sdf;
+ 
+@@ -131,6 +132,10 @@ struct Span {
+     hull: [[f64; 2]; 2],
+     /// The outward unit normals at its ends.
+     normals: [[f64; 2]; 2],
++    /// Its last control point's number.
++    last: usize,
++    /// Q50's B, made when the span is first searched.
++    piece: std::sync::OnceLock<Option<r7::Piece<2>>>,
+ }
+ 
+ /// The nearest point of the spans.
+@@ -197,12 +202,20 @@ impl<'g> Spans<'g> {
+         search: Search,
+         turned: bool,
+     ) -> Result<Self, EvalError> {
++        let m = r7::mode();
++        let search = if r7::samples(m) {
++            curve::search_of(curve.degree(), curve.weights(), &search)
++        } else {
++            search
++        };
+         let on_axis = if turned { curve.spans_on_axis() } else { Vec::new() };
+         let mut spans = Vec::new();
+         for (k, (knots, range)) in curve.spans().into_iter().enumerate() {
++            let last = range.clone().last().ok_or(EvalError::InvalidCurve)?;
+             let points = curve.points().get(range).ok_or(EvalError::InvalidCurve)?;
+             let mut span = Span::of(curve, knots, points, turn)?;
+             span.out |= on_axis.get(k) == Some(&true);
++            span.last = last;
+             spans.push(span);
+         }
+         Ok(Self { curve, turn, spans, search })
+@@ -234,6 +247,7 @@ impl<'g> Spans<'g> {
+     /// The span nearest `q` and where on it: the straight ones first, then each bent one whose
+     /// control points' box is no farther than the nearest found; none where every one is out.
+     fn closest(&self, q: [f64; 2]) -> Result<Option<(usize, Found)>, EvalError> {
++        let m = r7::mode();
+         let (mut best, mut least) = (None, f64::INFINITY);
+         let taken = |straight: bool| {
+             let of = move |(_, s): &(usize, &Span)| !s.out && s.straight == straight;
+@@ -246,10 +260,16 @@ impl<'g> Spans<'g> {
+             }
+         }
+         for (k, s) in taken(false) {
+-            if s.squared_to_hull(q) > least {
++            if m != r7::B_NO_BOX && s.squared_to_hull(q) > least {
+                 continue;
+             }
+-            let (u, found) = curve::minimum(&s.knots, &self.search, &|u| self.squared(u, q))?;
++            let squared = |u: f64| self.squared(u, q);
++            let (u, found) = if r7::exact(m) {
++                let piece = s.piece.get_or_init(|| r7::one(self.curve, s.last));
++                piece.as_ref().ok_or(EvalError::InvalidCurve)?.least(q, m, &squared)?
++            } else {
++                curve::minimum(&s.knots, &self.search, &squared)?
++            };
+             if found < least {
+                 (best, least) = (Some((k, Found::Bent(u))), found);
+             }
+@@ -466,7 +486,7 @@ impl Span {
+         let hull = points.iter().fold([*first; 2], |[lo, hi], p| {
+             [[lo[0].min(p[0]), lo[1].min(p[1])], [hi[0].max(p[0]), hi[1].max(p[1])]]
+         });
+-        Ok(Self { ends, knots, straight, out: point, point, hull, normals })
++        Ok(Self { ends, knots, straight, out: point, point, hull, normals, last: 0, piece: std::sync::OnceLock::new() })
+     }
+ 
+     /// The square of the distance from `q` to its control points' box.
+diff --git a/crates/stampo/src/surface.rs b/crates/stampo/src/surface.rs
+index 96e5be2..5d8cb4f 100644
+--- a/crates/stampo/src/surface.rs
++++ b/crates/stampo/src/surface.rs
+@@ -121,7 +121,7 @@ impl<'a> Ruled<'a> {
+             let along = self.along(s, t)?;
+             Ok(2.0 * (0..3).map(|i| (point[i] - p[i]) * along[i]).sum::<f64>())
+         };
+-        let (t, best) = minimum_by_slope(&self.breaks, search, &squared, Some(&slope))?;
++        let (t, best) = minimum_by_slope(&self.breaks, &crate::curve::denser(search), &squared, Some(&slope))?;
+         let [a, b] = self.ends(t)?;
+         let (s, point, _) = foot(p, a, b);
+         Ok(NearestOnSurface { s, t, point, distance: best.sqrt() })
