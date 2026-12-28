@@ -1,7 +1,7 @@
 # ADR-0002: Code rules are held by the compiler and clippy, and Power of 10 is adopted in part
 
 - **Status**: Accepted
-- **Date**: 2026-10-16
+- **Date**: 2026-10-16, rewritten 2026-12-28
 
 ## Context
 
@@ -26,6 +26,13 @@ its intent.
   if clippy does not finish: denied, a finding in one crate stopped the build of the
   crates above it, which were then never linted, and the step passed having checked
   nothing.
+
+- The recursion check's call graph holds a function taking `self` apart from one of its name
+  that does not (`source.py`): a bare call reaches the second alone, `self.name(` the first
+  alone. Held as one, a method calling the function it was named after was reported three
+  times as recursion that is not there, each renamed and its gate run again: `signed`
+  (3130bd8), `normal` (61a900e) and `bezier` (aaad883) (the retrospective of 2026-12-28, the
+  owner deciding).
 
 ## Consequences
 

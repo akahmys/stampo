@@ -36,8 +36,11 @@ missed five of six cases with a known answer and found four of five that hold no
 
 The call graph is built from names, so it is approximate. A call counts when it is a bare
 `name(`, `self.name(` or `Self::name(`; `Vec::new()` inside `fn new` is not a call to
-it. Two functions sharing a name in one crate are one node, which can report a cycle that
-is not there; rename one. Recursion through a closure or a trait object is not seen.
+it. A function taking `self` and one that does not are two nodes, whatever their names: a
+bare call reaches the second alone, `self.name(` the first alone, and `Self::name(` is
+counted to both. Two functions of one name and one of those kinds in one crate are one node,
+which can report a cycle that is not there; rename one. Recursion through a closure or a
+trait object is not seen.
 """
 
 import re
@@ -49,6 +52,7 @@ from project import APPLICATIONS, SEALED, TOOLS
 
 ASSERT = re.compile(r"(?<![\w:])(?:std::|core::)?assert(?:_eq|_ne)?!")
 FN = re.compile(r"^\s*(?:pub(?:\([^)]*\))?\s+)?(?:const\s+)?(?:async\s+)?fn\s+(\w+)")
+RECEIVER = re.compile(r"\(\s*(?:&\s*(?:'\w+\s+)?)?(?:mut\s+)?self\s*[,):]")
 MARKER = re.compile(r"^\s*// Bounded recursion: \S")
 LINT_ATTRIBUTE = re.compile(r"#!?\[\s*(?:allow|expect)\s*\((.*?)\)\s*\]", re.DOTALL)
 LINT_NAME = re.compile(r"^\s*([\w:]+)\s*$")
@@ -248,15 +252,31 @@ def exceptions(crate: Path, files: list[Path]) -> list[str]:
     return out
 
 
+def called(code: str) -> set:
+    """The functions a line calls, each by its name and whether it takes `self`."""
+    out = set()
+    for match in CALL.finditer(code):
+        before = code[: match.start()]
+        if not before.endswith("self."):
+            out.add((match.group(1), False))
+        if before.endswith(("self.", "Self::")):
+            out.add((match.group(1), True))
+    return out
+
+
 def call_graph(files: list[Path]) -> tuple[dict, set, dict]:
+    """Each function, by its name and whether it takes `self`, with those it calls; those
+    whose recursion is marked bounded; and where each is."""
     calls, bounded, where = {}, set(), {}
     for path in files:
         current, marked = None, False
-        for number, line in enumerate(production(path), 1):
+        lines = production(path)
+        for number, line in enumerate(lines, 1):
             match = FN.match(line)
             stripped = line.strip()
             if match:
-                current = match.group(1)
+                signature = re.split(r"[{;]", "\n".join(lines[number - 1:]), maxsplit=1)[0]
+                current = (match.group(1), bool(RECEIVER.search(signature)))
                 calls.setdefault(current, set())
                 where.setdefault(current, f"{path.relative_to(ROOT)}:{number}")
                 if marked:
@@ -265,14 +285,14 @@ def call_graph(files: list[Path]) -> tuple[dict, set, dict]:
                 # A body begun on the signature's line: its calls count, the name's own not.
                 _, brace, body = line.partition("{")
                 if brace:
-                    calls[current] |= set(CALL.findall(body.split("//")[0]))
+                    calls[current] |= called(body.split("//")[0])
                 continue
             if stripped.startswith(("//", "#[")):
                 marked = marked or bool(MARKER.match(line))
             elif stripped:
                 marked = False
             if current:
-                calls[current] |= set(CALL.findall(line.split("//")[0]))
+                calls[current] |= called(line.split("//")[0])
     for name in calls:
         calls[name] &= calls.keys()
     return calls, bounded, where
@@ -322,7 +342,7 @@ def recursion(crate: Path) -> list[str]:
     out = []
     for component in cycles(calls):
         if not bounded & set(component):
-            names = ", ".join(f"{n} ({where[n]})" for n in component)
+            names = ", ".join(f"{n[0]} ({where[n]})" for n in component)
             out.append(f"  recursion without a stated bound (Rule 15): {names}")
     return out
 
