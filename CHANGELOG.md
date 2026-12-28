@@ -6,6 +6,23 @@ they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
 ## Unreleased
 
+What only `stampo-brep` and stampo's tests took is no longer the crates' public API
+(ADR-0062). It is in `stampo::internal` and `stampo_param::internal`, which are hidden from
+the documentation and may change in any version with no line here. No output changes.
+
+- Of `stampo`: `Affine`, `Placements`, `FaceNames`, `copy_angle`, `sin_cos`, the modules
+  `sdf`, `sweep` and `vector`, and `curve`'s `Search`, `orientation` and `signed_distance`.
+  `MAX_PLACEMENTS`, `sdf::cylinder` and `sdf::extruded` are gone,
+  `EvalError::TooManyPlacements` giving the limit.
+- Of `stampo_param`: `crosses` is gone, `Graph::add` refusing a profile that crosses itself;
+  `Role`, `Shape`, `Placed`, `Joined`, `Meshed` and `Node::role`, `Interpolation` and
+  `interpolate::degree`. `MAX_POINTS` stays at the root alone.
+- `stampo::curve`'s `point`, `point_3d`, `tangent` and `tangent_3d` and `law::value` give
+  `f64`, where they gave any `Scalar`, a trait no longer public with `scalar::Sens`: a
+  call's `::<f64>` is dropped, and an `f32` is rounded from the `f64`.
+- `path::Path::nearest` and `surface::Ruled::nearest` take the point alone, searching as they
+  did with `Search::DEFAULT`.
+
 stampo is built on brodo 3.1.1, raised from 1.4.0: a user naming brodo's types with
 stampo's (`Sdf`'s `Grid` and `GridMeta`, a `Hermite` set, an error's source) depends on
 `brodo = "3.1"` too, whose own breaks its CHANGELOG lists. `EvalError::Analysis` holds
@@ -47,18 +64,12 @@ an offset, an opening, a closing or a blend of a curved solid. Shapes refused wi
 or an opening of a sweep or a loft takes longer.
 
 A TPMS placed by a transform is evaluated, its period and thickness scaled with it, where it
-was refused: `EvalError::TransformedSheet` is gone (ADR-0017). `stampo::Place` and
-`stampo::Placement` are new: `Placements::moved` and `linear` take and give a `Place`,
-`linear` reading the pattern from its graph; `Placements::placement` gives the whole placement
-in place of `general`; `FaceNames::names` takes a `Placement`; `Affine::scale` is gone,
-`Placement::scale` giving it. A shape turned by a circular pattern has a smaller box, so its
+was refused: `EvalError::TransformedSheet` is gone (ADR-0017). A shape turned by a circular pattern has a smaller box, so its
 grid may hold fewer leaves of the background's value alone, and its regions count for less
 against the budget; no other bit of a grid or of Hermite data changes, and a sensitivity
 through a transform may in its last bits.
 
-A graph's instances are walked once (ADR-0017). `stampo::Placements::parts` is new, a node's
-parts and their places; `Placements::moved` and `linear` and `Place::turned` are gone, `parts`
-giving what they gave. A B-rep's solids of one shape at one angle, placed by transforms or
+A graph's instances are walked once (ADR-0017). A B-rep's solids of one shape at one angle, placed by transforms or
 linear patterns under a union, are in the order of the union's operands, where they were in
 the reverse, so that a STEP file of such a part lists them, and `Brep::face_names` names
 them, in another order; their faces and names are the same. Where a graph puts a
@@ -68,12 +79,12 @@ with a TPMS beside it, whose value was its body's.
 
 A curve's nearest point is found with none missed (ADR-0012), where one lying between 16
 samples of a span was, with no error, at high degrees and uneven weights: the SDF of a curve
-profile, a sweep, a loft or a curve in space was wrong there. `stampo::curve::nearest`,
-`nearest_3d` and `signed_distance` no longer take a `Search`, and never give
+profile, a sweep, a loft or a curve in space was wrong there. `stampo::curve::nearest`
+and `nearest_3d` no longer take a `Search`, and never give
 `EvalError::NotConverged`. The SDF and Hermite data of any shape of a curve may change in
 their last bits, and where a point is as near to two places the other may be taken. The
 normals of a gyroid, an offset, a shell, an opening or a blend no longer turn with the unit
-of length. `stampo_param::bernstein` is new.
+of length.
 
 An offset or a closing whose curved face passes through lattice points, as a cylinder of
 radius 5 offset by 1 at a voxel of 0.2, is given its Hermite data, where it was refused with
@@ -99,9 +110,7 @@ Hermite crossings may be made or gone, the sample now signed as a polygon's is (
 polygon's bits are kept. A sensitivity past a corner of a curve profile, which was wrong
 there, is the distance's.
 
-`stampo::curve::orientation` takes the curve alone. `stampo::sdf::extrusion` and
-`sdf::revolution` are gone, `sdf::extruded` of `sdf::polygon` giving the first;
-`stampo_param::Curve::meets_axis_in_one_run` is `meets_axis_along_spans`, and
+`stampo::sdf::extrusion` and `sdf::revolution` are gone. `stampo_param::Curve::meets_axis_in_one_run` is `meets_axis_along_spans`, and
 `Node::has_brep` is no longer public, `Graph::representation` telling it.
 
 ## 0.11.0 (2026-12-23)

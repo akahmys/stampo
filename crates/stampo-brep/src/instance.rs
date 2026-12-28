@@ -5,8 +5,9 @@
 
 use std::collections::BTreeSet;
 
-use stampo::{Place, Placements};
-use stampo_param::{Graph, Joined, NodeId, Placed, Role};
+use stampo::internal::{Place, Placements};
+use stampo_param::internal::{Joined, Placed, Role};
+use stampo_param::{Graph, NodeId};
 
 use crate::error::BrepError;
 

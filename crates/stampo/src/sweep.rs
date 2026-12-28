@@ -459,7 +459,7 @@ impl<'g> Swept<'g> {
     /// an end where the end itself is the nearest: an end as near as the point found is taken
     /// for it.
     fn nearest_or_end(&self, p: [f64; 3], search: &Search) -> Result<f64, EvalError> {
-        let near = self.path.nearest(p, search)?;
+        let near = self.path.nearest_by(p, search)?;
         let (mut at, mut least) = (near.t, near.distance);
         for end in self.path.domain() {
             let d = length(sub(p, self.path.point(end)?));

@@ -17,9 +17,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use stampo_param::{
-    Graph, GraphError, Joined, Meshed, Node, NodeId, Placed, Role, Section, Shape, Tangents, Value,
-};
+use stampo_param::internal::{Joined, Meshed, Placed, Role, Shape};
+use stampo_param::{Graph, GraphError, Node, NodeId, Section, Tangents, Value};
 
 use crate::bounds::shape_bounds;
 use crate::error::EvalError;

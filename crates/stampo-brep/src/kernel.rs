@@ -257,7 +257,7 @@ impl Spec {
         if angle == 0.0 {
             return Ok(self.clone());
         }
-        let (sin, cos) = stampo::sin_cos(angle);
+        let (sin, cos) = stampo::internal::sin_cos(angle);
         let turn = Turn { sin, cos };
         let edges = self
             .edges

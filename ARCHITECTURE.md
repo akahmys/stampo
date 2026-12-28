@@ -37,6 +37,12 @@ data for making the part: a mesh, and a B-rep.
 | `stampo` | Evaluating shape graphs: SDFs, Booleans, meshing, geometric measurements for making (§5) | `stampo-param`, `brodo`, `pentola` and `thiserror` |
 | `stampo-brep` | Shape graph → B-rep → STEP, and STEP → its triangulation grouped by face (§6) | `stampo-param`, `stampo`, whose evaluators give the shapes' points, arris (ADR-0030) and `thiserror`; OpenCASCADE run as a program, not linked |
 
+A crate's public API is what its documentation lists. What a crate above it takes and a user
+does not is in its module `internal`, or is a method hidden from the documentation
+(`Node::role`, `Curve::rows`, `nearest_by`), and may change in any version (ADR-0062).
+`brodo` and `arris` are given again by `stampo` and `stampo-brep`, since their types are in
+what those return.
+
 The dependency order between crates is CODING.md Rule 11, listed in
 `scripts/audit/project.py`.
 
@@ -242,7 +248,7 @@ joined, as an extrusion's, with the excess over the ends: past an end, where tha
 near as the point found, the distance beyond its plane, and within, less the distance to
 the nearer end face, the profile at its end in its plane. Its box is its path's grown by the
 largest scale times the profile's farthest point. It declares a Lipschitz constant (ADR-0028);
-that it keeps clear of itself is not checked. `stampo::sweep::Swept` gives its plane at
+that it keeps clear of itself is not checked. `stampo::internal::sweep::Swept` gives its plane at
 each fraction of the way and its breaks, which its B-rep is built from (§6). A loft
 (`Loft`) takes an open path, a `Curve3d` whose ends do not meet or an `OnMap`, two
 sections or more, each a closed profile at a fraction of the path's parameter, the first
@@ -258,7 +264,7 @@ polygon's. Its frame and field are the sweep's, unscaled and untwisted, the prof
 point's fraction taking the profile's place and each end face its end section; its box is
 its path's grown by the farthest control point of any section, a blend of two lying within
 their control points' blends. It declares a Lipschitz constant (ADR-0028); that it keeps
-clear of itself is not checked. `stampo::sweep::Swept::section` gives its section at
+clear of itself is not checked. `stampo::internal::sweep::Swept::section` gives its section at
 each fraction of the way, which its B-rep is built from (§6). A circular pattern takes one operand
 and a count of copies, one or more, copy k turned about z by 2πk/count, anticlockwise seen
 from +z. A linear pattern (`LinearPattern`) takes one operand, a step, a vector of a length
@@ -285,12 +291,12 @@ What a node's parts are and where, `Placements::parts` alone says, to this walk 
 B-rep's (§6). An instance is a node placed at
 G · Rz(α): an angle α about z, and a general part G, a similarity, none where no transform
 is reached, so that such an instance is placed as by α alone, bit for bit (ADR-0017). A
-turn's sine and cosine are `stampo::sin_cos`'s: 0 and ±1 exactly where its angle is the
+turn's sine and cosine are `stampo::internal::sin_cos`'s: 0 and ±1 exactly where its angle is the
 `f64` nearest a multiple of a quarter turn (ADR-0044 item 5). A
 pattern's copies are its operand at their angles added to α; a union's operands take its
 place; a transform's operand is placed at G · Rz(α) · T, its angle zero, and a linear
 pattern's copy k as by a transform moving it k times the step, the product, not a sum of
-steps, which rounds. Each G is kept once in a table, `stampo::Placements`, an instance
+steps, which rounds. Each G is kept once in a table, `stampo::internal::Placements`, an instance
 keyed by its node, α's bits and G's row, at most 2²⁰ rows (`EvalError::TooManyPlacements`,
 naming the transform or the linear pattern). A beam lattice placed anywhere but at the root's
 place, by a transform or a pattern's copy, is refused (`EvalError::PlacedLattice`). The walk
@@ -588,10 +594,10 @@ too (`BrepError::TooManyPoints`, naming the node whose points pass it), and it h
 matrix depends on its parameters alone, so its elimination is recorded once for each
 number of points and replayed on each set of them, the same bits as eliminating with them. A
 node's solid is built once and each copy turned from it, its points, its curves' and
-surfaces' points and frames mapped by the angle's sine and cosine, `stampo::sin_cos`'s; the angles are `stampo::copy_angle`'s, public so that they are the SDF's bit for
-bit. A copy placed by a transform is built at its general part's scale, the scale taken
+surfaces' points and frames mapped by the angle's sine and cosine, `stampo::internal::sin_cos`'s;
+the angles are `stampo::internal::copy_angle`'s, so that they are the SDF's bit for bit. A copy placed by a transform is built at its general part's scale, the scale taken
 into the lengths it is built with as the unit is, turned by its angle, and moved by the
-rest of G, `stampo::Affine`, composed as evaluation composes it: where G's orthogonal
+rest of G, `stampo::internal::Affine`, composed as evaluation composes it: where G's orthogonal
 part reverses, arris's `mirror` in the plane z = 0, then its `transform` by the turn left
 and the translation, each moving the body whole, its k-th face made from the body's k-th,
 so that names carry over (ADR-0030). A transform within a difference's or an
@@ -618,7 +624,7 @@ edges there. Its faces are the sides, numbered as the SDF's, each's pieces in tu
 the start and the end. A full turn has no ends if they meet
 within 10⁻⁹ mm, its last sides sharing its first's edges. A sweep, its profile
 anticlockwise in (u, v), is carried along its path in the frame its field takes
-(`stampo::sweep::Swept::station`, §4.1), so that the B-rep and the SDF share one frame:
+(`stampo::internal::sweep::Swept::station`, §4.1), so that the B-rep and the SDF share one frame:
 its sides are fitted as a scroll's are, a face for each edge or knot span and each piece of
 the path between its own and its laws' knots (`Swept::breaks`), a point at least every π/64
 of the tangent's turn and the twist's together, summed at 33 points of the piece, at least

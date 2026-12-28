@@ -180,7 +180,7 @@ fn the_part_s_graph_reads_back_through_its_points() -> Result<(), BoxError> {
     let uneven = u.iter().enumerate().map(|(i, t)| (t - float(i) / float(n - 1)).abs());
     assert!(uneven.fold(0.0, f64::max) > 0.1, "chord length is about i/(n − 1)");
     for (i, (p, &t)) in points.iter().zip(&u).enumerate() {
-        let q = stampo::curve::point::<f64>(&through, t)?;
+        let q = stampo::curve::point(&through, t)?;
         let off = (q[0] - p[0]).hypot(q[1] - p[1]);
         assert!(off <= 1e-9 * 1.2, "point {i}: {off:e}");
     }
@@ -190,7 +190,7 @@ fn the_part_s_graph_reads_back_through_its_points() -> Result<(), BoxError> {
     assert!(spread.fold(0.0, f64::max) > 0.1, "the abscissae are about i/(n − 1)");
     for s in 0..=10_000_u32 {
         let t = f64::from(s) / 1e4;
-        let off = (value::<f64>(&law, t)? - tau(t)).abs();
+        let off = (value(&law, t)? - tau(t)).abs();
         assert!(off <= 1e-9 * 2.4, "t = {t}: {off:e}");
     }
     Ok(())

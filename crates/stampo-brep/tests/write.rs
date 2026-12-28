@@ -5,7 +5,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::{PI, TAU};
 
-use stampo::curve::Search;
 use stampo::surface::Ruled as RuledSurface;
 use stampo::{EvalError, Unit};
 use stampo_brep::arris::check::{Level, check};
@@ -252,8 +251,8 @@ fn farthest(shell: Solid<'_>, ruled: &RuledSurface<'_>, law: &Law) -> f64 {
     for (surface, _) in shell.faces() {
         for (u, v) in samples.iter().flat_map(|u| samples.iter().map(move |v| (*u, *v))) {
             let p = surface.eval(u, v).point;
-            let near = ruled.nearest([p.x, p.y, p.z], &Search::DEFAULT).unwrap();
-            let phi = near.distance - 0.5 * stampo::law::value::<f64>(law, near.t).unwrap();
+            let near = ruled.nearest([p.x, p.y, p.z]).unwrap();
+            let phi = near.distance - 0.5 * stampo::law::value(law, near.t).unwrap();
             worst = worst.max(phi.abs());
         }
     }
@@ -972,7 +971,7 @@ fn a_pattern_turns_its_copies() {
         let angle = TAU * f64::from(u32::try_from(j).unwrap()) / 3.0;
         let off = turn_error(&base, &points(each), angle);
         assert!(off < 1e-12, "copy {j} is {off} from the blade turned by {angle}");
-        let exact = stampo::copy_angle(0.0, u32::try_from(j).unwrap(), 3);
+        let exact = stampo::internal::copy_angle(0.0, u32::try_from(j).unwrap(), 3);
         let bits = turn_error(&base, &points(each), exact);
         assert!(bits == 0.0, "copy {j} is {bits} from the blade turned by evaluation's angle");
         assert_eq!(holes(&mesh(each)), (0, 0), "copy {j} is open or turned over");
@@ -992,7 +991,11 @@ fn nested_patterns_add_their_angles() {
     let base = points(solid(&alone, 0));
     let copies = brep(&graph, outer).unwrap();
     let mut angles: Vec<f64> = (0..2)
-        .flat_map(|m| (0..3).map(move |k| stampo::copy_angle(stampo::copy_angle(0.0, m, 2), k, 3)))
+        .flat_map(|m| {
+            (0..3).map(move |k| {
+                stampo::internal::copy_angle(stampo::internal::copy_angle(0.0, m, 2), k, 3)
+            })
+        })
         .collect();
     angles.sort_by(f64::total_cmp);
     assert_eq!(copies.bodies().len(), angles.len());
@@ -1640,7 +1643,11 @@ fn a_composite_turns_with_its_pattern() {
     let base = points(solid(&alone, 0));
     let copies = brep(&graph, pair).unwrap();
     let mut angles: Vec<f64> = (0..2)
-        .flat_map(|m| (0..3).map(move |k| stampo::copy_angle(stampo::copy_angle(0.0, m, 2), k, 3)))
+        .flat_map(|m| {
+            (0..3).map(move |k| {
+                stampo::internal::copy_angle(stampo::internal::copy_angle(0.0, m, 2), k, 3)
+            })
+        })
         .collect();
     angles.sort_by(f64::total_cmp);
     assert_eq!(copies.bodies().len(), angles.len());
@@ -1718,10 +1725,10 @@ fn scroll_field(p: [f64; 3], profile: &[[f64; 2]], [centre, scale]: [&Law; 2], r
     let t = (alpha / range).clamp(0.0, 1.0);
     let at = |law: &Law| {
         let (a, b) = (law.knots()[0], law.knots()[law.knots().len() - 1]);
-        stampo::law::value::<f64>(law, a + t * (b - a)).unwrap()
+        stampo::law::value(law, a + t * (b - a)).unwrap()
     };
     let (rho, s) = (at(centre), at(scale));
-    s * stampo::sdf::polygon([(p[0].hypot(p[1]) - rho) / s, (p[2] - 4.0) / s], profile)
+    s * stampo::internal::sdf::polygon([(p[0].hypot(p[1]) - rho) / s, (p[2] - 4.0) / s], profile)
 }
 
 /// The largest |field| of a scroll of a polygon on the side faces of `brep`, each sampled
@@ -2186,7 +2193,7 @@ fn a_twisted_straight_sweep_s_sides_lie_on_its_zero_set() {
         let s = if t < 0.5 { 1.0 + t } else { 1.5 - 0.6 * (t - 0.5) };
         let (sin, cos) = (TAU * t).sin_cos();
         let (a, b) = (cos * x + sin * y, -sin * x + cos * y);
-        s * stampo::sdf::polygon([a / s, b / s], &square)
+        s * stampo::internal::sdf::polygon([a / s, b / s], &square)
     };
     let worst = worst_on_sweep_sides(&brep(&graph, root).unwrap(), &field);
     assert!(worst < FIT_TOLERANCE, "a side lies {worst} from the zero set");
@@ -2262,7 +2269,7 @@ fn a_scaled_twisted_sweep_s_sides_lie_on_its_zero_set() {
         let (s, (sin, cos)) = (1.0 + 0.5 * t, (PI / 2.0 * t).sin_cos());
         let (r, down) = (x.hypot(y) - 10.0, -z);
         let (a, b) = (cos * r + sin * down, -sin * r + cos * down);
-        s * stampo::sdf::polygon([a / s, b / s], &square)
+        s * stampo::internal::sdf::polygon([a / s, b / s], &square)
     };
     let built = brep(&graph, root).unwrap();
     let worst = worst_on_sweep_sides(&built, &field);
@@ -2423,7 +2430,7 @@ fn a_loft_through_three_squares_bends_at_its_middle_section() {
     let field = |[x, y, z]: [f64; 3]| {
         let t = ((z - 0.3) / 4.0).clamp(0.0, 1.0);
         let s = if t < 0.1 { 1.0 + 10.0 * t } else { 2.0 - (t - 0.1) / 0.9 };
-        s * stampo::sdf::polygon([x / s, y / s], &unit)
+        s * stampo::internal::sdf::polygon([x / s, y / s], &unit)
     };
     let worst = worst_on_sweep_sides(&brep(&graph, root).unwrap(), &field);
     assert!(worst < FIT_TOLERANCE, "a side lies {worst} from the zero set");
@@ -2504,7 +2511,7 @@ fn a_circle_lofted_to_a_diamond_and_back_lies_on_its_zero_set() {
             let (t, q) = place(p);
             let alpha = if t < 0.4 { t / 0.4 } else { (1.0 - t) / 0.6 };
             let curve = circle_to_diamond(2.0, alpha);
-            stampo::curve::signed_distance(&curve, q, 1.0).unwrap()
+            stampo::internal::signed_distance(&curve, q, 1.0).unwrap()
         };
         let worst = worst_on_sweep_sides(&brep(&graph, root).unwrap(), &field);
         assert!(worst < bound, "a side lies {worst} from the zero set, past {bound}");

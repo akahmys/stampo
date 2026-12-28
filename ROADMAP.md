@@ -9,15 +9,14 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: the retrospective after the rework's R3 to R7 (2026-12-28): a unit's end leaving its
-  Done entry fails before the tests, a method is told from the function of its name, a test
-  holds the ends of what the checks let through, a spike's recommendation is tested whole; a
-  curve's derivative, a span's box and a sweep's ends are worked out in one place each.
+- **Done**: the rework's R9 (2026-12-28, ADR-0062): a crate's public API is what a user needs,
+  and what the crates above it alone take is in its hidden module `internal`; curves, laws,
+  paths and surfaces are evaluated in `f64`, their searches' settings no longer asked for.
 - **Next**, in the owner's order (2026-11-30), each unit's plan approved first
   (PLANNING.md §7):
   1. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units left, in [docs/review/rework.md](docs/review/rework.md)'s order (R1,
-     R2, R3, R4, R5, R6, R7 and R8 done); then the code read crate by crate, by a subagent given the code
+     R2, R3, R4, R5, R6, R7, R8 and R9 done); then the code read crate by crate, by a subagent given the code
      alone as well as by the session, each finding a test failing before its fix; then the
      documents against measurement and the rules enforced by nothing, about twenty units.
      `docs/review/` is removed when it closes.
@@ -127,7 +126,7 @@ History is in git.
     crossing's face is decided (`grid/offset.rs` `Shifted::dual`), so that a crossing where
     the fillet meets a face may be named the other's (2026-12-28).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 

@@ -543,7 +543,7 @@ impl<'a> Thickness<'a> {
             best = far(self.surface.point(foot(t)?, t)?);
         }
         let _ = s;
-        Ok(best.sqrt() - stampo::law::value::<f64>(self.law, t)? / 2.0)
+        Ok(best.sqrt() - stampo::law::value(self.law, t)? / 2.0)
     }
 
     fn gradient(&self, p: [f64; 3], step: f64) -> Result<[f64; 3], BoxError> {
@@ -655,7 +655,7 @@ fn a_blade_thickened_unevenly_keeps_its_thickness_s_change() -> Result<(), BoxEr
     let mut most: f64 = 0.0;
     for x in crossings(&hermite_at(&graph, root, h)?)? {
         let p = crossing_at(&x, h);
-        let near = ruled.nearest(p, &stampo::curve::Search::DEFAULT)?;
+        let near = ruled.nearest(p)?;
         if near.s > 0.0 && near.s < 1.0 && near.t > 0.0 && near.t < 1.0 {
             most = most.max(angle(x.normal, [0, 1, 2].map(|i| p[i] - near.point[i])));
         }

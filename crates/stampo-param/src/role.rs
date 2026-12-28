@@ -104,6 +104,7 @@ pub enum Meshed<'n> {
 
 impl Node {
     /// What the node does in making a solid.
+    #[doc(hidden)]
     #[must_use]
     pub const fn role(&self) -> Role<'_> {
         match self {

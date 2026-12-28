@@ -4,11 +4,11 @@
 
 use std::collections::BTreeMap;
 
-use stampo_param::Interpolation;
+use stampo_param::internal::Interpolation;
 
 /// The degree for `n` points.
 pub(crate) fn degree(n: usize) -> usize {
-    stampo_param::interpolate::degree(n)
+    stampo_param::internal::degree(n)
 }
 
 /// A count as a float: counts of points are far below 2³², which f64 holds exactly.

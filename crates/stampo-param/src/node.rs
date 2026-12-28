@@ -1567,7 +1567,7 @@ fn check_profile(node: NodeId, profile: &[[f64; 2]]) -> Result<(), GraphError> {
             return Err(GraphError::ZeroLengthEdge { node, edge });
         }
     }
-    if crate::crosses(profile) {
+    if crate::crossing::crosses(profile) {
         return Err(GraphError::Crossing { node });
     }
     Ok(())

@@ -6,9 +6,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use pentola::sdf::Sdf as LevelSet;
-use stampo_param::{
-    Graph, GraphError, Joined, LinearPattern, Meshed, Node, NodeId, Placed, Role, Tangents, Value,
-};
+use stampo_param::internal::{Joined, Meshed, Placed, Role};
+use stampo_param::{Graph, GraphError, LinearPattern, Node, NodeId, Tangents, Value};
 
 use crate::bounds::shape_bounds;
 use crate::error::EvalError;
@@ -23,7 +22,7 @@ use crate::{beams, lattice, raster, sheet, tpms, transform};
 /// 2.31 and 2.70 at the start, 2026-11-08), where Q12's spike walked 2^22 such holding
 /// 1884307456 (ADR-0017, `spikes/q12-placement`). A B-rep's walk keeps its table to the
 /// same.
-pub const MAX_PLACEMENTS: u32 = 1 << 20;
+pub(crate) const MAX_PLACEMENTS: u32 = 1 << 20;
 
 /// Where an instance is placed: the bits of its angle about z, and the row of its general
 /// part, 0 for none, so that instances compare and order by node, then angle, as before.

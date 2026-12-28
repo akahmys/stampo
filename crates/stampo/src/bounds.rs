@@ -1,7 +1,8 @@
 //! The boxes shapes lie in, unplaced, and the box holding the band of every shape an instance
 //! reaches (ARCHITECTURE.md §5).
 
-use stampo_param::{Graph, Node, Profile, Role, Shape, Thickening};
+use stampo_param::internal::{Role, Shape};
+use stampo_param::{Graph, Node, Profile, Thickening};
 
 use crate::curve;
 use crate::error::EvalError;

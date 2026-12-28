@@ -99,7 +99,7 @@ fn a_curve_through_points_passes_through_them_at_chord_length() -> Result<(), Bo
         let hi = points.iter().fold([f64::MIN; 2], |m, p| [m[0].max(p[0]), m[1].max(p[1])]);
         let extent = (hi[0] - lo[0]).hypot(hi[1] - lo[1]);
         for (i, (p, &t)) in points.iter().zip(&u).enumerate() {
-            let q = point::<f64>(&curve, t)?;
+            let q = point(&curve, t)?;
             let off = (q[0] - p[0]).hypot(q[1] - p[1]);
             assert!(off <= 1e-9 * extent, "{n} points, point {i}: {off:e}");
         }
@@ -116,9 +116,9 @@ fn against_the_circle(curve: &Curve) -> Result<(f64, usize), BoxError> {
     let (mut last, mut last_sign, mut changes): (Option<[f64; 2]>, i8, usize) = (None, 0, 0);
     for s in 0..=SAMPLES {
         let t = float(s) / float(SAMPLES);
-        let p = point::<f64>(curve, t)?;
+        let p = point(curve, t)?;
         deviation = deviation.max((p[0].hypot(p[1]) - 1.0).abs());
-        let d = tangent::<f64>(curve, t, Side::After)?;
+        let d = tangent(curve, t, Side::After)?;
         if let Some(e) = last {
             let cross = e[0] * d[1] - e[1] * d[0];
             if cross.abs() > 1e-12 * e[0].hypot(e[1]) * d[0].hypot(d[1]) {
@@ -225,8 +225,8 @@ fn a_curve_and_a_law_of_the_highest_degree_are_evaluated() -> Result<(), BoxErro
     // Measured 7.4e-15 at most, the derivative's (2026-11-26).
     assert!(worst < 1e-13, "worst {worst:e}");
     let (curve, law) = bezier(MAX_DEGREE + 1);
-    assert_eq!(point::<f64>(&curve, 0.5), Err(EvalError::InvalidCurve));
-    assert_eq!(tangent::<f64>(&curve, 0.5, Side::After), Err(EvalError::InvalidCurve));
-    assert_eq!(value::<f64>(&law, 0.5), Err(EvalError::InvalidCurve));
+    assert_eq!(point(&curve, 0.5), Err(EvalError::InvalidCurve));
+    assert_eq!(tangent(&curve, 0.5, Side::After), Err(EvalError::InvalidCurve));
+    assert_eq!(value(&law, 0.5), Err(EvalError::InvalidCurve));
     Ok(())
 }

@@ -10,7 +10,6 @@
 
 use std::error::Error;
 
-use stampo::curve::Search;
 use stampo::path::Path;
 use stampo::surface::Ruled;
 use stampo_param::{Curve, Graph, GraphError, Kind, Node, Ruled as RuledNode, Unit};
@@ -52,7 +51,7 @@ fn a_rectangle_s_nearest_point_is_the_point_clamped_to_it() -> Result<(), BoxErr
     for p in grid([-1.0, -2.0, -2.0], [9.0, 2.0, 5.0], 5) {
         let q = [p[0].clamp(RHO0, 6.0), 0.0, p[2].clamp(0.0, HEIGHT)];
         let want = (0..3).map(|i| (p[i] - q[i]).powi(2)).sum::<f64>().sqrt();
-        let near = surface.nearest(p, &Search::DEFAULT)?;
+        let near = surface.nearest(p)?;
         assert!((near.distance - want).abs() < DISTANCE, "{p:?}: {} against {want}", near.distance);
         let off = (0..3).map(|i| (near.point[i] - q[i]).powi(2)).sum::<f64>().sqrt();
         assert!(off < 1e-6, "{p:?}: {:?} against {q:?}", near.point);
@@ -92,7 +91,7 @@ fn a_spiral_sheet_s_nearest_point_is_its_spiral_s_and_its_height() -> Result<(),
     for p in grid([-7.0, -7.0, -1.0], [7.0, 7.0, 4.0], 6) {
         let dz = p[2] - p[2].clamp(0.0, HEIGHT);
         let want = spiral_distance(p[0], p[1], k).hypot(dz);
-        let near = surface.nearest(p, &Search::DEFAULT)?;
+        let near = surface.nearest(p)?;
         assert!((near.distance - want).abs() < DISTANCE, "{p:?}: {} against {want}", near.distance);
     }
     Ok(())

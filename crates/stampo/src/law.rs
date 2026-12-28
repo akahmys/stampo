@@ -66,12 +66,12 @@ pub(crate) fn value_at<T: Scalar>(law: &Law, t: T, tv: f64) -> Result<T, EvalErr
 ///
 /// [`EvalError::InvalidCurve`] if the law's degree, knots, values and weights do not fit
 /// together, as one a graph has checked always does.
-pub fn value<T: Scalar>(law: &Law, t: f64) -> Result<T, EvalError> {
+pub fn value(law: &Law, t: f64) -> Result<f64, EvalError> {
     let row = |at: usize| {
         Some([law.weights().get(at)? * law.values().get(at)?, 0.0, *law.weights().get(at)?])
     };
     let spline =
         Spline { degree: law.degree(), knots: law.knots(), count: law.values().len(), row };
-    let [v, _, w]: [T; 3] = de_boor(&spline, t)?;
+    let [v, _, w]: [f64; 3] = de_boor(&spline, t)?;
     Ok(v / w)
 }

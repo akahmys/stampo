@@ -9,8 +9,8 @@ use arris::math::nalgebra::{Matrix3, Rotation3, UnitQuaternion};
 use arris::math::{Isometry, Point3, Reflection, Vec3};
 use arris::ops::{mirror, transform};
 use arris::topo::{Body, Model};
-use stampo::Affine;
-use stampo::vector::{cross, dot};
+use stampo::internal::Affine;
+use stampo::internal::vector::{cross, dot};
 use stampo_param::NodeId;
 
 use crate::error::BrepError;

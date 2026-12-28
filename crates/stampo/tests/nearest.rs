@@ -12,7 +12,8 @@
 use std::error::Error;
 
 use stampo::EvalError;
-use stampo::curve::{Search, nearest, nearest_3d, orientation, point, point_3d, signed_distance};
+use stampo::curve::{nearest, nearest_3d, point, point_3d};
+use stampo::internal::{Search, orientation, signed_distance};
 use stampo::path::Path;
 use stampo_param::{Curve, Curve3d};
 
@@ -137,7 +138,7 @@ fn a_search_given_too_few_steps_says_so() -> Result<(), BoxError> {
     let meridian = Curve::polyline(vec![[1.0, 0.0], [3.0, 1.0]]);
     let on = Curve::polyline(vec![[0.0, 0.0], [0.8, 1.0]]);
     let few = Search { max_steps: 2, ..Search::DEFAULT };
-    let found = Path::new(&meridian, &on)?.nearest([2.0, 0.5, 0.3], &few);
+    let found = Path::new(&meridian, &on)?.nearest_by([2.0, 0.5, 0.3], &few);
     assert_eq!(found, Err(EvalError::NotConverged { steps: 2 }));
     Ok(())
 }
@@ -228,8 +229,7 @@ fn no_nearest_point_is_missed() -> Result<(), BoxError> {
                 let ((least, missed), (least_3d, missed_3d)) =
                     (sampled(spans, from)?, sampled(spans, from_3d)?);
                 let (found, signed) = (nearest(&curve, q)?, signed_distance(&curve, q, 1.0)?);
-                let (in_space, on_path) =
-                    (nearest_3d(&space, p)?, path.nearest(p, &Search::DEFAULT)?);
+                let (in_space, on_path) = (nearest_3d(&space, p)?, path.nearest(p)?);
                 for (what, d, least) in [
                     ("nearest", found.distance, least),
                     ("signed_distance", signed.abs(), least),

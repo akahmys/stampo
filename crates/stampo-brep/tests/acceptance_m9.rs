@@ -107,7 +107,7 @@ fn a_sweep_s_b_rep_along_a_curve_through_points_is_its_tube() {
     let root = graph.add(Node::Sweep(Sweep::new(Profile::Curve(circle), path, 1.0))).unwrap();
     let built = brep(&graph, root).unwrap();
     checked(&built, Level::Fast);
-    let at = |u: f64| point_3d::<f64>(&curve, u).unwrap();
+    let at = |u: f64| point_3d(&curve, u).unwrap();
     let points = side_points(&built);
     let worst =
         points.iter().map(|&p| (least(&|u| distance(p, at(u))) - TUBE).abs()).fold(0.0, f64::max);

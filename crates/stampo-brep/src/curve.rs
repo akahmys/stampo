@@ -2,7 +2,7 @@
 //! set in space, cut at its knots into a piece for each knot span of positive length, as the
 //! SDF numbers its faces, a curve of one span one closed edge.
 
-use stampo::curve::orientation;
+use stampo::internal::orientation;
 use stampo_param::{Graph, Node, NodeId};
 
 use crate::error::BrepError;

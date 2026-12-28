@@ -9,7 +9,8 @@ use std::collections::BTreeMap;
 use arris::Control;
 use arris::ops::cut;
 use arris::topo::{Body, Model, Provenance};
-use stampo_param::{Difference, Graph, Joined, NodeId, Role};
+use stampo_param::internal::{Joined, Role};
+use stampo_param::{Difference, Graph, NodeId};
 
 use crate::Labelled;
 use crate::error::BrepError;

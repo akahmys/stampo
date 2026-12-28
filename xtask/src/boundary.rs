@@ -5,10 +5,11 @@
 
 use std::f64::consts::PI;
 
+use stampo::internal::FaceNames;
 use stampo::mass::estimated;
 use stampo::{
-    FaceNames, Settings, Unit, Visibility, closed_voids, evaluate, faces_at, mass_properties,
-    named_mesh, sensitivity, surface_area, thickness_field, thin_walls,
+    Settings, Unit, Visibility, closed_voids, evaluate, faces_at, mass_properties, named_mesh,
+    sensitivity, surface_area, thickness_field, thin_walls,
 };
 use stampo_param::primitives::cuboid;
 use stampo_param::{

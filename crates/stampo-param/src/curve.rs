@@ -122,6 +122,7 @@ impl Curve {
     }
 
     /// The curve's homogeneous control rows (w·x, w·y, w), as de Boor's algorithm takes them.
+    #[doc(hidden)]
     #[must_use]
     pub fn rows(&self) -> Rows<'_, impl Fn(usize) -> Option<[f64; 3]> + '_> {
         let row = |at: usize| {
@@ -171,7 +172,7 @@ impl Curve {
         if polygon.len() > 1 && polygon.first() == polygon.last() {
             polygon.pop();
         }
-        crate::crosses(&polygon)
+        crate::crossing::crosses(&polygon)
     }
 
     /// Each knot span of positive length, in order: its two knots, and the indices of the

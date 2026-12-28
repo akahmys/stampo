@@ -103,12 +103,23 @@ impl<'a> Ruled<'a> {
         Ok(cross(sub(b, a), self.along(s, t)?))
     }
 
-    /// The point of the surface nearest `p`, by `search`.
+    /// The point of the surface nearest `p`, one lying between the search's samples missed
+    /// (ADR-0012).
     ///
     /// # Errors
     ///
     /// Those of [`Path::point`]; [`EvalError::NotConverged`] as [`Path::nearest`].
-    pub fn nearest(&self, p: [f64; 3], search: &Search) -> Result<NearestOnSurface, EvalError> {
+    pub fn nearest(&self, p: [f64; 3]) -> Result<NearestOnSurface, EvalError> {
+        self.nearest_by(p, &Search::DEFAULT)
+    }
+
+    /// [`Ruled::nearest`] by `search`.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`Ruled::nearest`].
+    #[doc(hidden)]
+    pub fn nearest_by(&self, p: [f64; 3], search: &Search) -> Result<NearestOnSurface, EvalError> {
         let squared = |t: f64| -> Result<f64, EvalError> {
             let [a, b] = self.ends(t)?;
             Ok(foot(p, a, b).2)

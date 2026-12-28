@@ -11,7 +11,8 @@
 //! (ADR-0054).
 
 use brodo::grid::Grid;
-use stampo_param::{Graph, Role};
+use stampo_param::Graph;
+use stampo_param::internal::Role;
 
 use crate::error::EvalError;
 use crate::grid::layers::{Fate, fate, of_regions, to_f32};

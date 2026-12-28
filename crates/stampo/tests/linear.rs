@@ -9,7 +9,8 @@ use common::clamped;
 
 use std::error::Error;
 
-use stampo::{EvalError, Place, Placements, Settings, Unit, evaluate};
+use stampo::internal::{Place, Placements};
+use stampo::{EvalError, Settings, Unit, evaluate};
 use stampo_param::{CircularPattern, Cylinder, Graph, LinearPattern, Node, NodeId};
 
 type BoxError = Box<dyn Error + Send + Sync>;

@@ -11,7 +11,8 @@
 use std::f64::consts::{PI, TAU};
 
 use arris::math::{Frame, Point3, Vec3};
-use stampo::curve::{orientation, point};
+use stampo::curve::point;
+use stampo::internal::orientation;
 use stampo_param::{Curve, Graph, Law, Node, NodeId, Profile, Scroll};
 
 use crate::Numbered;
@@ -170,7 +171,7 @@ impl<'g> Turn<'g> {
     fn station(&self, node: NodeId, t: f64) -> Result<Station, BrepError> {
         let at = |law: &Law| -> Result<f64, BrepError> {
             let (a, b) = domain(law);
-            Ok(stampo::law::value::<f64>(law, a + t * (b - a))? * self.factor)
+            Ok(stampo::law::value(law, a + t * (b - a))? * self.factor)
         };
         let (sin, cos) = (self.from + t * self.range).sin_cos();
         let station = Station { cos, sin, rho: at(self.centre_rho)?, scale: at(self.scale)? };
@@ -215,7 +216,9 @@ pub(crate) fn outline(
     clockwise: bool,
 ) -> Result<Outline, BrepError> {
     let (outline, anticlockwise) = match profile {
-        Profile::Polygon(points) => (polygon_outline(points), stampo::sdf::turn(points) > 0.0),
+        Profile::Polygon(points) => {
+            (polygon_outline(points), stampo::internal::sdf::turn(points) > 0.0)
+        }
         Profile::Curve(id) => {
             let Node::Curve(c) = graph.get(*id)? else {
                 return Err(BrepError::Unsupported { node });
@@ -260,7 +263,7 @@ pub(crate) fn curve_outline(c: &Curve) -> Result<Outline, BrepError> {
     let knots = c.knots();
     let starts: Vec<f64> = curve::spans(knots).map(|(a, _)| a).collect();
     let last = knots.last().copied().unwrap_or(0.0);
-    let vertices = starts.iter().map(|u| point::<f64>(c, *u)).collect::<Result<Vec<_>, _>>()?;
+    let vertices = starts.iter().map(|u| point(c, *u)).collect::<Result<Vec<_>, _>>()?;
     let count = starts.len();
     let mut sides = Vec::with_capacity(count);
     let nexts = vertices.iter().cycle().skip(1);
@@ -268,7 +271,7 @@ pub(crate) fn curve_outline(c: &Curve) -> Result<Outline, BrepError> {
         let b = starts.get(k + 1).copied().unwrap_or(last);
         let mut points = vec![here];
         for j in 1..ACROSS - 1 {
-            points.push(point::<f64>(c, a + (b - a) * fit::parameter(j, ACROSS))?);
+            points.push(point(c, a + (b - a) * fit::parameter(j, ACROSS))?);
         }
         // The span's end is the next one's start, the last's the first's: the same bits.
         points.push(next);

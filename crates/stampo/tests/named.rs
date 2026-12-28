@@ -12,16 +12,15 @@
 //! - **A point not finite** is refused by the faces at points, by its place.
 //! - **A TPMS's sheet** names the faces at points across it.
 //! - **A tie** between a Boolean's operands is the earlier's.
-//! - **A node that is no shape** has no faces' names of its own in [`stampo::FaceNames`]:
+//! - **A node that is no shape** has no faces' names of its own in [`stampo::internal::FaceNames`]:
 //!   a TPMS, a shell, a blend and a union reached from the root, where a shape has them.
 
 use std::collections::BTreeSet;
 use std::error::Error;
 
 use brodo::frozen::freeze;
-use stampo::{
-    Placement, Sdf, Settings, Unit, evaluate, faces_at, named_mesh, surface_nets, write_stl,
-};
+use stampo::internal::Placement;
+use stampo::{Sdf, Settings, Unit, evaluate, faces_at, named_mesh, surface_nets, write_stl};
 use stampo_param::primitives::cuboid;
 use stampo_param::{
     Blend, BlendOperation, Cylinder, Difference, Graph, Intersection, Node, NodeId, Shell, Tpms,
@@ -219,11 +218,11 @@ fn a_path_past_the_most_bytes_is_refused() -> Result<(), BoxError> {
     }
     let (graph, root, bytes) = chained(n)?;
     assert!(bytes <= stampo::MAX_PATH && bytes > stampo::MAX_PATH - 20, "{bytes} bytes");
-    assert!(stampo::FaceNames::new(&graph, root).is_ok(), "{bytes} bytes refused");
+    assert!(stampo::internal::FaceNames::new(&graph, root).is_ok(), "{bytes} bytes refused");
     let (graph, root, bytes) = chained(n + 1)?;
     assert!(bytes > stampo::MAX_PATH, "{bytes} bytes");
     let refused = |e: &stampo::EvalError| matches!(e, stampo::EvalError::PathTooLong { .. });
-    let names = stampo::FaceNames::new(&graph, root).err();
+    let names = stampo::internal::FaceNames::new(&graph, root).err();
     assert!(names.as_ref().is_some_and(refused), "faces' names: {names:?}");
     let hermite = evaluate(&graph, root, &settings(true)?).err();
     assert!(hermite.as_ref().is_some_and(refused), "Hermite data: {hermite:?}");
@@ -284,7 +283,7 @@ fn a_node_that_is_no_shape_names_no_faces() -> Result<(), BoxError> {
     let shell = graph.add(Node::Shell(Shell::new(body, 1.0)))?;
     let blend = graph.add(Node::Blend(Blend::new(BlendOperation::Union, tpms, shell, 1.0)))?;
     let root = graph.add(Node::Union(Union::new(vec![blend, body])))?;
-    let names = stampo::FaceNames::new(&graph, root)?;
+    let names = stampo::internal::FaceNames::new(&graph, root)?;
     let side = format!("cylinder{body}:side");
     let found = names.names(body, &Placement::about_z(0.0))?;
     assert_eq!(found.as_deref().and_then(<[String]>::first), Some(&side), "the cylinder");

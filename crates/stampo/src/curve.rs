@@ -1,7 +1,7 @@
 //! Points of a plane NURBS curve and its derivative (ARCHITECTURE.md §4.1), generic over
 //! the scalar (§4.5), and the point of a curve nearest a given one (§5.1).
 //!
-//! De Boor's algorithm on homogeneous points, (w·x, w·y, w), as `stampo_param::bspline`
+//! De Boor's algorithm on homogeneous points, (w·x, w·y, w), as `stampo-param`'s `bspline`
 //! blends them, then the division by the weight.
 //!
 //! The nearest point is `piece.rs`'s. `minimum` is for what is no polynomial's quotient, a
@@ -9,8 +9,8 @@
 //! neighbours, the bracket narrowed by golden-section search, in at most the search's steps
 //! (CODING.md Rule 16).
 
-pub use stampo_param::bspline::Side;
-use stampo_param::bspline::{MOST_ROWS, Rows, blended};
+pub use stampo_param::internal::Side;
+use stampo_param::internal::{MOST_ROWS, Rows, blended};
 use stampo_param::{Curve, Curve3d, Graph, Kind, Node, NodeId};
 
 use crate::error::EvalError;
@@ -18,7 +18,7 @@ use crate::piece::Pieces;
 use crate::region::{Region, Spans};
 use crate::scalar::{Scalar, Sens};
 
-pub(crate) use stampo_param::bspline::Spline;
+pub(crate) use stampo_param::internal::Spline;
 
 /// The point of `curve` at parameter `u`, clamped to its first and last knot.
 ///
@@ -26,8 +26,8 @@ pub(crate) use stampo_param::bspline::Spline;
 ///
 /// [`EvalError::InvalidCurve`] if the curve's degree, knots, points and weights do not fit
 /// together, as one a graph has checked always does.
-pub fn point<T: Scalar>(curve: &Curve, u: f64) -> Result<[T; 2], EvalError> {
-    let [x, y, w]: [T; 3] = de_boor(&curve.rows(), u)?;
+pub fn point(curve: &Curve, u: f64) -> Result<[f64; 2], EvalError> {
+    let [x, y, w]: [f64; 3] = de_boor(&curve.rows(), u)?;
     Ok([x / w, y / w])
 }
 
@@ -37,8 +37,8 @@ pub fn point<T: Scalar>(curve: &Curve, u: f64) -> Result<[T; 2], EvalError> {
 ///
 /// [`EvalError::InvalidCurve`] if the curve's degree, knots, points and weights do not fit
 /// together, as one a graph has checked always does.
-pub fn point_3d<T: Scalar>(curve: &Curve3d, u: f64) -> Result<[T; 3], EvalError> {
-    let [x, y, z, w]: [T; 4] = de_boor(&rows_3d(curve), u)?;
+pub fn point_3d(curve: &Curve3d, u: f64) -> Result<[f64; 3], EvalError> {
+    let [x, y, z, w]: [f64; 4] = de_boor(&rows_3d(curve), u)?;
     Ok([x / w, y / w, z / w])
 }
 
@@ -59,7 +59,7 @@ fn rows_of<T: Scalar, const N: usize>() -> Rows<T, N> {
 /// # Errors
 ///
 /// [`EvalError::InvalidCurve`] as [`point`].
-pub fn tangent<T: Scalar>(curve: &Curve, u: f64, side: Side) -> Result<[T; 2], EvalError> {
+pub fn tangent(curve: &Curve, u: f64, side: Side) -> Result<[f64; 2], EvalError> {
     derivative(&curve.rows(), u, side)
 }
 
@@ -69,7 +69,7 @@ pub fn tangent<T: Scalar>(curve: &Curve, u: f64, side: Side) -> Result<[T; 2], E
 /// # Errors
 ///
 /// [`EvalError::InvalidCurve`] as [`point_3d`].
-pub fn tangent_3d<T: Scalar>(curve: &Curve3d, u: f64, side: Side) -> Result<[T; 3], EvalError> {
+pub fn tangent_3d(curve: &Curve3d, u: f64, side: Side) -> Result<[f64; 3], EvalError> {
     derivative(&rows_3d(curve), u, side)
 }
 
@@ -279,6 +279,7 @@ pub(crate) fn homogeneous(curve: &Curve, u: f64) -> Result<[f64; 3], EvalError> 
 
 /// How the nearest point is searched for along a path on a map and a ruled surface, whose
 /// distance's slope is no polynomial: one lying between the samples is missed.
+#[doc(hidden)]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Search {
     /// Samples a knot span, evenly, its ends included.
@@ -526,6 +527,7 @@ fn samples(
 /// # Errors
 ///
 /// [`EvalError::InvalidCurve`] as [`point`].
+#[doc(hidden)]
 pub fn orientation(curve: &Curve) -> Result<f64, EvalError> {
     Ok(crate::sdf::turn(&curve.outline().ok_or(EvalError::InvalidCurve)?))
 }
@@ -553,6 +555,7 @@ pub(crate) fn of(graph: &Graph, id: NodeId) -> Result<&Curve, EvalError> {
 /// # Errors
 ///
 /// Those of [`nearest`].
+#[doc(hidden)]
 pub fn signed_distance(curve: &Curve, p: [f64; 2], turn: f64) -> Result<f64, EvalError> {
     Spans::new(curve, turn, false)?.distance(p)
 }
@@ -704,6 +707,6 @@ mod tests {
     #[test]
     fn a_curve_whose_parts_do_not_fit_is_refused() {
         let unfit = Curve::new(2, vec![0.0, 1.0], vec![[0.0, 0.0]], vec![1.0]);
-        assert_eq!(point::<f64>(&unfit, 0.5), Err(crate::EvalError::InvalidCurve));
+        assert_eq!(point(&unfit, 0.5), Err(crate::EvalError::InvalidCurve));
     }
 }

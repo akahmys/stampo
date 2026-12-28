@@ -32,6 +32,8 @@ mod foot;
 mod grid;
 mod hermite;
 mod instance;
+#[doc(hidden)]
+pub mod internal;
 mod lattice;
 pub mod law;
 pub mod map;
@@ -46,13 +48,13 @@ mod raster;
 mod reach;
 mod region;
 mod scroll;
-pub mod sdf;
+mod sdf;
 mod sens;
 pub mod settings;
 pub mod slope;
 pub mod stl;
 pub mod surface;
-pub mod sweep;
+mod sweep;
 pub mod thickness;
 mod tpms;
 mod transform;
@@ -60,22 +62,19 @@ pub mod visibility;
 pub mod voids;
 mod walked;
 
-pub use grid::{scalar, vector};
+pub(crate) use grid::{scalar, vector};
 
 pub use error::EvalError;
-pub use instance::{MAX_PLACEMENTS, Place, Placements};
 pub use mass::{MassProperties, mass_properties, surface_area};
 pub use mesh::{Mesh, surface_nets};
-pub use named::{FaceNames, NamedMesh, faces_at, named_mesh};
+pub use named::{NamedMesh, faces_at, named_mesh};
 pub use point::MAX_PATH;
 pub use qef::{dual_contouring, redistance};
-pub use scalar::Scalar;
 pub use settings::Settings;
 pub use slope::{Facet, area_between, facets};
 pub use stampo_param::Unit;
 pub use stl::write_stl;
 pub use thickness::{ThicknessField, thickness_field, thin_walls};
-pub use transform::{Affine, Placement, copy_angle, sin_cos};
 pub use visibility::Visibility;
 pub use voids::{Void, closed_voids};
 
@@ -85,19 +84,22 @@ use std::sync::Arc;
 use brodo::grid::Grid;
 use brodo::meta::GridMeta;
 use pentola::sdf::Sdf as LevelSet;
+use stampo_param::internal::{Joined, Meshed, Role, Shape};
 use stampo_param::{
-    BlendOperation, FORMAT, Graph, GraphError, Joined, Lattice, Meshed, Node, NodeId, Requirement,
-    Role, Shape, Tangents, Tpms, graph_hash,
+    BlendOperation, FORMAT, Graph, GraphError, Lattice, Node, NodeId, Requirement, Tangents, Tpms,
+    graph_hash,
 };
 
 use crate::bounds::shape_box;
 use crate::grid::csg::{self, Hard, Join};
 use crate::grid::{OpError, offset, shell};
-use crate::instance::{take, within_budget};
+use crate::instance::{Place, take, within_budget};
+use crate::transform::Placement;
 use crate::walked::Walked;
 
 pub(crate) use field::{Face, ShapeField, shape_field, shape_field_by};
 pub(crate) use instance::Instance;
+pub(crate) use scalar::Scalar;
 
 /// What evaluation keeps of each TPMS's and shell's mesh, by instance, for Hermite data
 /// (ADR-0020, ADR-0036).

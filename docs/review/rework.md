@@ -316,6 +316,11 @@ absolute length too, and changed none.
 
 The unit decides what a user needs and records each removal in CHANGELOG.md.
 
+- **Done (2026-12-28, ADR-0062):** what `stampo-brep` and the tests alone take is in
+  `stampo::internal` and `stampo_param::internal`, hidden from the documentation, whose items
+  are 47 where they were 77, and 74 where they were 91. The evaluators of curves, laws, maps,
+  paths and ruled surfaces stay, in `f64`, and `brodo`, whose types `Sdf` holds.
+
 ### R10. Work in parallel
 
 - **P.** `mesh.rs` `nets` 66–83 makes the whole mesh on one thread, its vertices found

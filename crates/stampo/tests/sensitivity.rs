@@ -6,13 +6,14 @@
 use std::cmp::Ordering;
 use std::error::Error;
 
-use stampo::curve::{self, Search, Side};
+use stampo::curve::{self, Side};
+use stampo::internal::sdf;
+use stampo::internal::sweep::{Blended, Swept};
+use stampo::internal::vector::{dot, length, sub};
+use stampo::internal::{Search, orientation, signed_distance};
 use stampo::law;
 use stampo::path::Path;
-use stampo::sdf;
 use stampo::surface::Ruled as RuledSurface;
-use stampo::sweep::{Blended, Swept};
-use stampo::vector::{dot, length, sub};
 use stampo::{EvalError, Sensitivity, Settings, sensitivity};
 use stampo_param::{
     Blend, BlendOperation, Chamfer, Closing, Curve, Curve3d, Cylinder, Difference, Extrusion,
@@ -1062,12 +1063,12 @@ fn refined_profile_dist(
         Some(Profile::Polygon(poly)) => Ok(sdf::polygon(q, poly)),
         Some(Profile::Curve(cid)) => {
             let Node::Curve(c) = g.get(*cid)? else { return Err("expected curve".into()) };
-            Ok(curve::signed_distance(c, q, curve::orientation(c)?)?)
+            Ok(signed_distance(c, q, orientation(c)?)?)
         }
         None => match swept.section(f) {
             Some((Blended::Polygon(poly), _)) => Ok(sdf::polygon(q, &poly)),
             Some((Blended::Curve(c), ccw)) => {
-                Ok(curve::signed_distance(&c, q, if ccw { 1.0 } else { -1.0 })?)
+                Ok(signed_distance(&c, q, if ccw { 1.0 } else { -1.0 })?)
             }
             None => Err("expected loft section".into()),
         },
@@ -1085,7 +1086,7 @@ fn refined_swept_value(g: &Graph, node: NodeId, local: V) -> Result<f64, BoxErro
         return Err("expected sweep or loft".into());
     };
     let path = Path::of(g, path_id)?;
-    let mut near = path.nearest(local, &TIGHT)?;
+    let mut near = path.nearest_by(local, &TIGHT)?;
     let [first, last] = path.domain();
     for end in [first, last] {
         let d = length(sub(local, path.point(end)?));
@@ -1130,7 +1131,7 @@ fn refined_swept_value(g: &Graph, node: NodeId, local: V) -> Result<f64, BoxErro
 fn refined_thickening_value(g: &Graph, node: NodeId, local: V) -> Result<f64, BoxError> {
     let Node::Thickening(t) = g.get(node)? else { return Err("expected thickening".into()) };
     let surf = RuledSurface::of(g, t.surface())?;
-    let mut near = surf.nearest(local, &TIGHT)?;
+    let mut near = surf.nearest_by(local, &TIGHT)?;
     for end in [0.0, 1.0] {
         let a = surf.point(0.0, end)?;
         let b = surf.point(1.0, end)?;
@@ -1145,7 +1146,7 @@ fn refined_thickening_value(g: &Graph, node: NodeId, local: V) -> Result<f64, Bo
         }
     }
     let Node::Law(l) = g.get(t.law())? else { return Err("expected law".into()) };
-    Ok(near.distance - 0.5 * law::value::<f64>(l, near.t)?)
+    Ok(near.distance - 0.5 * law::value(l, near.t)?)
 }
 
 /// How a searched fixture's reference values are obtained at `p`.

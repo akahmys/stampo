@@ -84,17 +84,3 @@ fn a_polyline_s_derivatives_are_its_edges_from_either_side() -> Result<(), BoxEr
     assert_eq!(bits(tangent(&line, 3.0, Side::After)?), bits(edges[2]), "after the last knot");
     Ok(())
 }
-
-#[test]
-fn a_tangent_in_f32_rounds_the_f64_one() -> Result<(), BoxError> {
-    let circle = Curve::circle([0.5, 0.25], 2.0);
-    for k in 0..40_u32 {
-        let u = f64::from(k) / 40.0;
-        let wide: [f64; 2] = tangent(&circle, u, Side::After)?;
-        let narrow: [f32; 2] = tangent(&circle, u, Side::After)?;
-        for (a, b) in wide.iter().zip(narrow) {
-            assert!((a - f64::from(b)).abs() < 1e-5 * a.abs().max(1.0), "{u}: {a} against {b}");
-        }
-    }
-    Ok(())
-}

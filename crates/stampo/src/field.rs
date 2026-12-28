@@ -4,7 +4,8 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use stampo_param::{Graph, Law, NodeId, Profile, Shape, Tangents, Thickening, Value};
+use stampo_param::internal::Shape;
+use stampo_param::{Graph, Law, NodeId, Profile, Tangents, Thickening, Value};
 
 use crate::error::EvalError;
 use crate::region::{Edges, Normal, Region, Spans};
@@ -43,12 +44,10 @@ pub(crate) struct Thickened<'g> {
 }
 
 impl Thickened<'_> {
-    const SEARCH: curve::Search = curve::Search::DEFAULT;
-
     /// The field at `p`.
     fn at(&self, p: [f64; 3]) -> Result<f64, EvalError> {
-        let near = self.surface.nearest(p, &Self::SEARCH)?;
-        Ok(near.distance - 0.5 * law::value::<f64>(self.law, near.t)?)
+        let near = self.surface.nearest(p)?;
+        Ok(near.distance - 0.5 * law::value(self.law, near.t)?)
     }
 
     /// The field at `p`, a point carrying its tangent by a parameter, and its tangent
@@ -59,7 +58,7 @@ impl Thickened<'_> {
         if p.iter().all(|e| e.d == 0.0) {
             return Ok(crate::sens::c(self.at(at)?));
         }
-        let mut near = self.surface.nearest(at, &Self::SEARCH)?;
+        let mut near = self.surface.nearest(at)?;
         for end in [0.0, 1.0] {
             let [a, b] = self.surface.ends_s(crate::sens::c(end))?;
             let (_, point) = crate::surface::foot_s(crate::sens::lift3(at), a, b);
@@ -97,7 +96,7 @@ impl Thickened<'_> {
     /// that point is on its edge, the edge, `edge s0`, `edge s1`, `edge t0` or `edge t1`.
     /// Its normal is not had here: NaN.
     fn face(&self, p: [f64; 3]) -> Result<Face, EvalError> {
-        let near = self.surface.nearest(p, &Self::SEARCH)?;
+        let near = self.surface.nearest(p)?;
         let ordinal = match (near.s, near.t) {
             (s, _) if s <= 0.0 => 2,
             (s, _) if s >= 1.0 => 3,

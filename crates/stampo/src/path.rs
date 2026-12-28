@@ -11,7 +11,7 @@ use std::sync::OnceLock;
 
 use stampo_param::{Curve, Curve3d, Graph, Kind, Node, NodeId};
 
-use crate::curve::{self, Side};
+use crate::curve::{self, Search, Side};
 use crate::error::EvalError;
 use crate::map::Meridional;
 use crate::piece::{Hull, Pieces};
@@ -217,15 +217,25 @@ impl<'a> Path<'a> {
     }
 
     /// The point of the path nearest `p`: its parameter, the point and its distance. A
-    /// `Curve3d`'s is found as [`curve::nearest_3d`] finds it, none missed; an `OnMap`'s by
-    /// `search`, of the squared distance over the path's knot spans, one lying between its
+    /// `Curve3d`'s is found as [`curve::nearest_3d`] finds it, none missed; an `OnMap`'s by a
+    /// search of the squared distance over the path's knot spans, one lying between its
     /// samples missed.
     ///
     /// # Errors
     ///
     /// Those of [`Path::point`]; [`EvalError::NotConverged`] for an `OnMap` whose bracket is
     /// still wider than the search's tolerance, or two ulps of the parameter, after its steps.
-    pub fn nearest(&self, p: [f64; 3], search: &curve::Search) -> Result<Nearest, EvalError> {
+    pub fn nearest(&self, p: [f64; 3]) -> Result<Nearest, EvalError> {
+        self.nearest_by(p, &Search::DEFAULT)
+    }
+
+    /// [`Path::nearest`] by `search`.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`Path::nearest`].
+    #[doc(hidden)]
+    pub fn nearest_by(&self, p: [f64; 3], search: &Search) -> Result<Nearest, EvalError> {
         let squared = |t: f64| -> Result<f64, EvalError> {
             let [x, y, z] = self.point(t)?;
             Ok((x - p[0]).powi(2) + (y - p[1]).powi(2) + (z - p[2]).powi(2))

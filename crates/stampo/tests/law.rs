@@ -47,10 +47,10 @@ fn a_linear_law_runs_straight_and_is_clamped() -> Result<(), BoxError> {
         let v: f64 = value(&law, t)?;
         assert!((v - (2.0 + 2.0 * t)).abs() < CLOSE, "{t}: {v}");
     }
-    assert_eq!(value::<f64>(&law, -1.0)?.to_bits(), 2.0_f64.to_bits());
-    assert_eq!(value::<f64>(&law, 2.0)?.to_bits(), 4.0_f64.to_bits());
-    let constant: f32 = value(&Law::constant(-1.5), 0.7)?;
-    assert_eq!(constant.to_bits(), (-1.5_f32).to_bits());
+    assert_eq!(value(&law, -1.0)?.to_bits(), 2.0_f64.to_bits());
+    assert_eq!(value(&law, 2.0)?.to_bits(), 4.0_f64.to_bits());
+    let constant: f64 = value(&Law::constant(-1.5), 0.7)?;
+    assert_eq!(constant.to_bits(), (-1.5_f64).to_bits());
     Ok(())
 }
 
@@ -161,7 +161,7 @@ fn a_law_through_a_cubic_s_values_is_the_cubic() -> Result<(), BoxError> {
             let points: Vec<[f64; 2]> = xs.iter().map(|&x| [x, cubic(x)]).collect();
             let law = Law::through(&points)?;
             for &x in &samples {
-                let off = (value::<f64>(&law, x)? - cubic(x)).abs();
+                let off = (value(&law, x)? - cubic(x)).abs();
                 assert!(off <= 1e-9 * top, "{spacing}, {n} points, at {x}: {off:e}");
             }
         }
@@ -181,7 +181,7 @@ fn a_law_through_values_takes_them_at_their_abscissae() -> Result<(), BoxError> 
                 abscissae(spacing, n, 0.0, 6.0).iter().map(|&x| [x, x.sin() + 2.0]).collect();
             let law = Law::through(&points)?;
             for &[x, y] in &points {
-                let off = (value::<f64>(&law, x)? - y).abs();
+                let off = (value(&law, x)? - y).abs();
                 assert!(off <= 1e-9 * 3.0, "{spacing}, {n} points, at {x}: {off:e}");
             }
         }

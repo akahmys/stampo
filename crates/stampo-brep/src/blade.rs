@@ -13,7 +13,6 @@
 use std::f64::consts::PI;
 
 use arris::math::Point3;
-use stampo::curve::Search;
 use stampo::surface::Ruled;
 use stampo_param::{Graph, Law, Node, NodeId, Thickening};
 
@@ -21,7 +20,7 @@ use crate::Numbered;
 use crate::error::BrepError;
 use crate::fit;
 use crate::nurbs::{self, Patch, SAME_POINT};
-use stampo::vector::{along, blend, cross, dot, finite, sub, unit};
+use stampo::internal::vector::{along, blend, cross, dot, finite, sub, unit};
 
 /// Points across a side's sheet or tube; less one, a multiple of 4, so that the quarters
 /// share their ends.
@@ -92,12 +91,12 @@ impl Blade<'_> {
 
     /// Half the thickness at t.
     fn radius(&self, t: f64) -> Result<f64, BrepError> {
-        Ok(0.5 * stampo::law::value::<f64>(self.law, t)?)
+        Ok(0.5 * stampo::law::value(self.law, t)?)
     }
 
     /// The field at `p`, d − τ(t*)/2, as stampo's thickening has it.
     fn phi(&self, p: [f64; 3]) -> Result<f64, BrepError> {
-        let near = self.surface.nearest(p, &Search::DEFAULT)?;
+        let near = self.surface.nearest(p)?;
         Ok(near.distance - self.radius(near.t)?)
     }
 

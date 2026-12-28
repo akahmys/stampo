@@ -11,12 +11,14 @@
 //!
 //! A path in space, a polyline through three turns of a helix, has its nearest point to
 //! each of 648 points about it as far as the nearest of its segments by their closed form,
-//! though its search leaves out the spans that cannot hold it (ADR-0050).
+//! though its search leaves out the spans that cannot hold it (ADR-0050). A helix on a
+//! cylinder's map is nearest a point straight out from one of its points at that point: no
+//! point of the cylinder is nearer.
 
 use std::error::Error;
 
 use stampo::EvalError;
-use stampo::curve::{Search, Side};
+use stampo::curve::Side;
 use stampo::path::Path;
 use stampo_param::{Curve, Curve3d, Graph, GraphError, Kind, MeridionalMap, Node, OnMap, Unit};
 
@@ -121,6 +123,23 @@ fn a_path_takes_a_map_then_a_curve() -> Result<(), BoxError> {
     Ok(())
 }
 
+#[test]
+fn a_point_straight_out_from_a_helix_is_nearest_where_it_left() -> Result<(), BoxError> {
+    let (r, k, out) = (2.5, -1.3, 0.75);
+    let cylinder = Curve::polyline(vec![[r, -1.0], [r, 4.0]]);
+    let line = Curve::polyline(vec![[0.0, 0.0], [2.0, 2.0 * k]]);
+    let path = Path::new(&cylinder, &line)?;
+    // The ends, and 98 parameters between, few of them the search's samples.
+    for step in 0..=99_u32 {
+        let t = f64::from(step) / 99.0;
+        let [x, y, z] = path.point(t)?;
+        let near = path.nearest([x * (1.0 + out / r), y * (1.0 + out / r), z])?;
+        let off = (near.distance - out).abs();
+        assert!(off < 1e-9 && (near.t - t).abs() < 1e-6, "left at {t}, nearest {near:?}");
+    }
+    Ok(())
+}
+
 /// The distance from `p` to the segment from `a` to `b`, in closed form.
 fn to_segment(p: [f64; 3], a: [f64; 3], b: [f64; 3]) -> f64 {
     let d = [0, 1, 2].map(|i| b[i] - a[i]);
@@ -154,7 +173,7 @@ fn a_polyline_s_nearest_point_is_its_nearest_segment_s() -> Result<(), BoxError>
                     .windows(2)
                     .map(|s| to_segment(p, s[0], s[1]))
                     .fold(f64::INFINITY, f64::min);
-                let near = path.nearest(p, &Search::DEFAULT)?;
+                let near = path.nearest(p)?;
                 assert!(
                     (near.distance - want).abs() <= 1e-9 * want.max(1.0),
                     "at {p:?} the nearest point lies {} away, the nearest segment {want}",

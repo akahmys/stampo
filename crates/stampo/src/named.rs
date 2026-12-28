@@ -11,7 +11,8 @@ use std::collections::BTreeMap;
 use brodo::field::LEAF_VOXELS;
 use brodo::parallel::par_reduce;
 use brodo::topology::LeafNumber;
-use stampo_param::{Graph, NodeId, Role};
+use stampo_param::internal::Role;
+use stampo_param::{Graph, NodeId};
 
 use crate::error::EvalError;
 use crate::field::shape_field;
@@ -61,6 +62,7 @@ pub fn faces_at(
 /// The names a graph's root gives its shapes' faces, as its Hermite data and its named
 /// mesh give them: each shape instance's path, the first a walk from the root finds, by
 /// the instance's node and its placement's value.
+#[doc(hidden)]
 #[derive(Debug, Clone)]
 pub struct FaceNames<'g> {
     graph: &'g Graph,
@@ -72,8 +74,8 @@ impl<'g> FaceNames<'g> {
     ///
     /// # Errors
     ///
-    /// Those of [`crate::evaluate`] in walking the instances, past
-    /// [`crate::MAX_PLACEMENTS`] among them.
+    /// Those of [`crate::evaluate`] in walking the instances,
+    /// [`EvalError::TooManyPlacements`] among them.
     pub fn new(graph: &'g Graph, root: NodeId) -> Result<Self, EvalError> {
         let mut placements = Placements::new();
         let root = (root, Place::ROOT);

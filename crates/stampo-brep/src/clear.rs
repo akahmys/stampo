@@ -6,8 +6,8 @@
 //! the least numerator over the largest denominator passes the margin, refused where an end
 //! of it does not, and halved otherwise.
 
-use stampo_param::bernstein::{bezier, product};
-use stampo_param::{Curve, Law, NodeId, bspline};
+use stampo_param::internal::{self, bezier, product};
+use stampo_param::{Curve, Law, NodeId};
 
 use crate::error::{BrepError, ProfileProblem};
 
@@ -71,7 +71,7 @@ impl<'a> Spline<'a> {
         }
         let (count, row) = (self.rows.len(), |i: usize| self.rows.get(i).copied());
         let degree = u32::try_from(p).ok()?;
-        bezier(&bspline::Spline { degree, knots: self.knots, count, row }, k, [x0, x1])
+        bezier(&internal::Spline { degree, knots: self.knots, count, row }, k, [x0, x1])
     }
 }
 

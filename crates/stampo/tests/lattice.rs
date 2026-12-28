@@ -167,7 +167,7 @@ fn values_are_the_larger_of_the_body_and_every_strut() -> Result<(), BoxError> {
             for v in voxels(*origin) {
                 let p = common::centre(v, H);
                 let nearest = all.iter().map(|s| segment(p, *s)).fold(f64::INFINITY, f64::min);
-                let beam = common::clamped(band, nearest - stampo::law::value::<f64>(law, p[2])?);
+                let beam = common::clamped(band, nearest - stampo::law::value(law, p[2])?);
                 let own = alone.grid.value_at(v)?;
                 let got = cut.grid.value_at(v)?;
                 assert_eq!(got.to_bits(), own.max(beam).to_bits(), "{}: voxel {v:?}", c.name);
@@ -240,7 +240,7 @@ fn a_law_s_slope_bound_holds_its_slope() -> Result<(), BoxError> {
         for i in 0..steps {
             let z = a + (b - a) * f64::from(i) / f64::from(steps);
             let dz = (b - a) / f64::from(steps);
-            let at = |z: f64| stampo::law::value::<f64>(&law, z);
+            let at = |z: f64| stampo::law::value(&law, z);
             most = most.max(((at(z + dz)? - at(z)?) / dz).abs());
         }
         assert!(most <= bound * (1.0 + 1e-9), "{}: slope {most} past the bound {bound}", c.name);

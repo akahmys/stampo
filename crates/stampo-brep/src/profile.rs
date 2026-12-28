@@ -1,6 +1,6 @@
 //! A profile's polygon as a B-rep takes it (ARCHITECTURE.md §6): turned the way that makes
 //! its solid's faces point out. One crossing itself is refused when its node is added
-//! (`stampo_param::crosses`).
+//! (`stampo-param`'s `crossing`).
 
 use stampo_param::NodeId;
 
@@ -22,7 +22,7 @@ pub(crate) fn polygon(
 ) -> Result<(Vec<[f64; 2]>, Vec<usize>), BrepError> {
     let mut points = scaled(node, points, scale)?;
     let n = points.len();
-    let reversed = (stampo::sdf::turn(&points) > 0.0) != anticlockwise;
+    let reversed = (stampo::internal::sdf::turn(&points) > 0.0) != anticlockwise;
     if reversed {
         points.reverse();
     }

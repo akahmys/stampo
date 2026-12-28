@@ -9,8 +9,7 @@
 //! halves' changes add to no more than the whole's, so at most half of the coefficients' count
 //! of pieces is halved at each level, and a piece is halved until it is a rounding wide.
 
-use stampo_param::bernstein::{MOST_DEGREE, bezier, binomials, product};
-use stampo_param::bspline::Spline;
+use stampo_param::internal::{MOST_DEGREE, Spline, bezier, binomials, product};
 use stampo_param::{Curve, Curve3d};
 
 /// A polynomial's coefficients, and room for the most there are.

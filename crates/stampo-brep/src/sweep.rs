@@ -1,19 +1,19 @@
 //! A sweep or a loft as a solid (ARCHITECTURE.md §6, ADR-0051, ADR-0052): its profile, a
 //! polygon or a closed curve, or a loft's section at each fraction of the way
-//! (`stampo::sweep::Swept::section`), run anticlockwise in its local (u, v) plane and
-//! carried along its path in the frame its field takes (`stampo::sweep::Swept::station`),
+//! (`stampo::internal::sweep::Swept::section`), run anticlockwise in its local (u, v) plane and
+//! carried along its path in the frame its field takes (`stampo::internal::sweep::Swept::station`),
 //! so that its faces point out. Its sides are bicubic patches fitted through their points,
 //! one for each of the profile's edges or knot spans and each piece of the path between its
 //! breaks, its own and its laws' knots and a loft's sections' fractions, where it may bend;
 //! its ends are exact planes on the sides' edges there. A closed path has no ends, its last
 //! sides sharing its first's edges. The sides are numbered as the field's
-//! (`stampo::sweep`), a curve of one span one closed edge.
+//! (`stampo::internal::sweep`), a curve of one span one closed edge.
 
 use std::f64::consts::PI;
 
 use arris::math::{Frame, Point3, Vec3};
-use stampo::sweep::{Blended, Station, Swept};
-use stampo::vector;
+use stampo::internal::sweep::{Blended, Station, Swept};
+use stampo::internal::vector;
 use stampo_param::{Graph, Loft, NodeId, Profile, SEAM_ANGLE, Sweep};
 
 use crate::Numbered;

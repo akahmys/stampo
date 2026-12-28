@@ -44,10 +44,9 @@ pub use read::{Names, Part, ReadLimits, Reader, Triangulation, read, take};
 use std::collections::{BTreeMap, BTreeSet};
 
 use arris::topo::{Body, Model};
-use stampo::{FaceNames, Placement};
-use stampo_param::{
-    Brepable, Graph, Joined, Node, NodeId, Profile, Role, Shape, Value, graph_hash,
-};
+use stampo::internal::{FaceNames, Placement};
+use stampo_param::internal::{Joined, Role, Shape};
+use stampo_param::{Brepable, Graph, Node, NodeId, Profile, Value, graph_hash};
 
 use crate::instance::Instance;
 use crate::kernel::Spec;
@@ -91,8 +90,7 @@ impl Brep {
     }
 
     /// The names of its faces, each solid's in its shell's order: the name of the SDF's face
-    /// each was built from, as Hermite data and a named mesh give it ([`stampo::FaceNames`],
-    /// ADR-0038), so that pieces of one face share its name.
+    /// each was built from, as Hermite data and a named mesh give it (ADR-0038), so that pieces of one face share its name.
     #[must_use]
     pub fn face_names(&self) -> &[String] {
         &self.faces
