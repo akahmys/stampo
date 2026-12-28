@@ -44,7 +44,9 @@ A spike (PLANNING.md §3) is planned with [plan.md](plan.md) and run by this lis
 3. [ ] **A spike whose answer the product will rely on** runs through the product's own
    code where it exists, not a library alone. Its fixtures keep plane faces and radii off
    the lattice unless set against M_d, as a test's do ([plan.md](plan.md) item 4), and each
-   is run at `HEAD` alone before any mode is set against it.
+   is run at `HEAD` alone before any mode is set against it. What the report recommends runs
+   the workspace's tests on the copy as one, every part of it together, or the report says
+   which part they did not run (ADR-0042).
 4. [ ] **A copy of the workspace** takes every committed file,
    `git archive HEAD | tar -x -C <dir>`, never directories chosen by hand, and a copied
    file it damages is copied again, not rebuilt. A spike built as a workspace of its own

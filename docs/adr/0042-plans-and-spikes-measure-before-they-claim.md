@@ -3,7 +3,7 @@
 - **Status**: Accepted
 - **Date**: 2026-11-20, rewritten 2026-11-22, 2026-11-23, 2026-11-25, 2026-11-26,
   2026-11-27, 2026-11-28, 2026-12-01, 2026-12-02, 2026-12-03, 2026-12-05, 2026-12-18,
-  2026-12-20, 2026-12-22, 2026-12-26 and 2026-12-27
+  2026-12-20, 2026-12-22, 2026-12-26, 2026-12-27 and 2026-12-28
 
 ## Context
 
@@ -51,6 +51,11 @@ on these topics rewrites this record.
 - What makes each test's property hold is measured by running its fixture, and the test
   asserts each property a break relies on: a cylinder's tiles never reached the depth a
   break needed (2026-11-07), and steps said to swap rows swapped none (2026-11-19).
+- A test of a mechanism holds a fixture at each end of what the checks before it let through
+  (P4): no test had asked a curve past degree 3 with uneven weights for its nearest point, 958
+  of 20 916 missed (`spikes/r7-nearest`), a sample on a curve's corner for its sign, nor a
+  sheet off the lattice for its normal, each a defect found by a spike or a unit and by no
+  test (the retrospective of 2026-12-28, the owner deciding).
 - Each break is named by file and `break_once.py` label, one for each transform, operation
   or part the test claims to check, with the other routes that could give the same result:
   four planned breaks could not fail by another route (2026-10-27), and M3's plan listed
