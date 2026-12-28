@@ -60,6 +60,25 @@ impl Poly {
     }
 }
 
+/// The axis-aligned box of control points, its low corner and its high one: a curve lies in
+/// its own, its weights being positive. Empty, +∞ to −∞, for none.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Hull<const D: usize>(pub(crate) [[f64; D]; 2]);
+
+impl<const D: usize> Hull<D> {
+    pub(crate) fn of(points: &[[f64; D]]) -> Self {
+        Self(points.iter().fold([[f64::INFINITY; D], [f64::NEG_INFINITY; D]], |[lo, hi], q| {
+            [core::array::from_fn(|c| lo[c].min(q[c])), core::array::from_fn(|c| hi[c].max(q[c]))]
+        }))
+    }
+
+    /// The square of the distance from `p` to the box, 0 inside.
+    pub(crate) fn squared_from(&self, p: [f64; D]) -> f64 {
+        let Self([lo, hi]) = self;
+        (0..D).map(|c| (lo[c] - p[c]).max(p[c] - hi[c]).max(0.0).powi(2)).sum()
+    }
+}
+
 /// A knot span of positive length, ready to be asked for its point nearest any.
 #[derive(Debug, Clone)]
 pub(crate) struct Piece<const D: usize> {
@@ -68,8 +87,8 @@ pub(crate) struct Piece<const D: usize> {
     origin: [f64; D],
     /// Its points at its ends.
     ends: [[f64; D]; 2],
-    /// Its control points' box, which holds it, its weights being positive.
-    hull: [[f64; D]; 2],
+    /// Its control points' box.
+    hull: Hull<D>,
     /// G for p at the origin, and what each coordinate of p takes off it.
     still: Poly,
     moving: [Poly; D],
@@ -137,23 +156,14 @@ impl<const D: usize> Piece<D> {
         let still = (1..D)
             .fold(part(0).times(&turned(0)), |sum, c| sum.plus(1.0, &part(c).times(&turned(c))));
         let at = |r: &[f64; 4]| core::array::from_fn(|c| origin[c] + r[c] / r[3]);
-        let hull = own.iter().fold([origin; 2], |[lo, hi], q| {
-            [core::array::from_fn(|c| lo[c].min(q[c])), core::array::from_fn(|c| hi[c].max(q[c]))]
-        });
         Some(Self {
             knots: ends,
             origin,
             ends: [at(rows.first()?), at(rows.last()?)],
-            hull,
+            hull: Hull::of(own),
             still,
             moving,
         })
-    }
-
-    /// The square of the distance from `p` to its control points' box.
-    fn below(&self, p: [f64; D]) -> f64 {
-        let [lo, hi] = self.hull;
-        (0..D).map(|c| (lo[c] - p[c]).max(p[c] - hi[c]).max(0.0).powi(2)).sum()
     }
 
     /// G's coefficients for `p`, and each one's rounding: a few operations of its terms' sizes
@@ -321,7 +331,7 @@ impl<const D: usize> Pieces<D> {
         let bound = self.0.iter().flat_map(|s| &s.ends).map(from).fold(f64::INFINITY, f64::min);
         let (mut at, mut best) = (0.0, f64::INFINITY);
         for piece in &self.0 {
-            if piece.below(p) <= bound.min(best) * (1.0 + 1e-9) {
+            if piece.hull.squared_from(p) <= bound.min(best) * (1.0 + 1e-9) {
                 let (u, e) = piece.nearest(p, &squared)?;
                 if e < best {
                     (at, best) = (u, e);

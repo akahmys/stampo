@@ -60,8 +60,7 @@ fn rows_of<T: Scalar, const N: usize>() -> Rows<T, N> {
 ///
 /// [`EvalError::InvalidCurve`] as [`point`].
 pub fn tangent<T: Scalar>(curve: &Curve, u: f64, side: Side) -> Result<[T; 2], EvalError> {
-    let [dx, dy, dw, x, y, w]: [T; 6] = tangent_raw(&curve.rows(), u, side)?;
-    Ok([(dx - dw * (x / w)) / w, (dy - dw * (y / w)) / w])
+    derivative(&curve.rows(), u, side)
 }
 
 /// The derivative of a 3D `curve` by its parameter at `u`, clamped to its first and last
@@ -71,39 +70,53 @@ pub fn tangent<T: Scalar>(curve: &Curve, u: f64, side: Side) -> Result<[T; 2], E
 ///
 /// [`EvalError::InvalidCurve`] as [`point_3d`].
 pub fn tangent_3d<T: Scalar>(curve: &Curve3d, u: f64, side: Side) -> Result<[T; 3], EvalError> {
-    let spline = rows_3d(curve);
-    let d = &mut rows_of::<T, 4>();
-    let (k, u) = blend(&spline, u, side, spline.degree.saturating_sub(1), d)?;
-    let knot = |i: usize| curve.knots().get(i).copied().ok_or(EvalError::InvalidCurve);
-    let p = usize::try_from(curve.degree()).map_err(|_| EvalError::InvalidCurve)?;
-    let (lo, hi) = (knot(k)?, knot(k + 1)?);
-    let (a, b) =
-        (*d.get(p - 1).ok_or(EvalError::InvalidCurve)?, *d.get(p).ok_or(EvalError::InvalidCurve)?);
-    let alpha = T::from_f64((u - lo) / (hi - lo));
-    let [x, y, z, w] = [0, 1, 2, 3].map(|c| (T::from_f64(1.0) - alpha) * a[c] + alpha * b[c]);
-    let scale = T::from_f64(f64::from(curve.degree()) / (hi - lo));
-    let [dx, dy, dz, dw] = [0, 1, 2, 3].map(|c| scale * (b[c] - a[c]));
-    Ok([(dx - dw * (x / w)) / w, (dy - dw * (y / w)) / w, (dz - dw * (z / w)) / w])
+    derivative(&rows_3d(curve), u, side)
 }
 
-/// Blends a 2D homogeneous spline to level p − 1 and returns `[dx, dy, dw, x, y, w]`.
-fn tangent_raw<T: Scalar>(
-    spline: &Spline<'_, impl Fn(usize) -> Option<[f64; 3]>>,
+/// The derivative by its parameter of the curve whose homogeneous rows are `spline`'s, as
+/// [`tangent`] gives a plane one's.
+fn derivative<T: Scalar, const N: usize, const D: usize>(
+    spline: &Spline<'_, impl Fn(usize) -> Option<[f64; N]>>,
     u: f64,
     side: Side,
-) -> Result<[T; 6], EvalError> {
-    let d = &mut rows_of::<T, 3>();
+) -> Result<[T; D], EvalError> {
+    let d = &mut rows_of::<T, N>();
     let (k, u) = blend(spline, u, side, spline.degree.saturating_sub(1), d)?;
+    last_level(spline, (k, d), |lo, hi| T::from_f64((u - lo) / (hi - lo)))
+}
+
+/// [`derivative`] at a parameter carrying its tangent, `uv` its value (ADR-0055).
+fn derivative_at<T: Scalar, const N: usize, const D: usize>(
+    spline: &Spline<'_, impl Fn(usize) -> Option<[f64; N]>>,
+    u: T,
+    uv: f64,
+    side: Side,
+) -> Result<[T; D], EvalError> {
+    let d = &mut rows_of::<T, N>();
+    let (k, u) = blended_at(spline, u, uv, side, spline.degree.saturating_sub(1), d)
+        .ok_or(EvalError::InvalidCurve)?;
+    last_level(spline, (k, d), |lo, hi| (u - T::from_f64(lo)) / T::from_f64(hi - lo))
+}
+
+/// The curve's derivative from its rows `d` on the span from knot `k`, blended to the level
+/// before the degree's: A′ by those rows' difference, A by their last blend, at `fraction` of
+/// the span between its knots, then (A′ − w′·C)/w, the weight each row's last number.
+fn last_level<T: Scalar, const N: usize, const D: usize>(
+    spline: &Spline<'_, impl Fn(usize) -> Option<[f64; N]>>,
+    (k, d): (usize, &Rows<T, N>),
+    fraction: impl Fn(f64, f64) -> T,
+) -> Result<[T; D], EvalError> {
     let knot = |i: usize| spline.knots.get(i).copied().ok_or(EvalError::InvalidCurve);
     let p = usize::try_from(spline.degree).map_err(|_| EvalError::InvalidCurve)?;
     let (lo, hi) = (knot(k)?, knot(k + 1)?);
     let (a, b) =
         (*d.get(p - 1).ok_or(EvalError::InvalidCurve)?, *d.get(p).ok_or(EvalError::InvalidCurve)?);
-    let alpha = T::from_f64((u - lo) / (hi - lo));
-    let [x, y, w] = [0, 1, 2].map(|c| (T::from_f64(1.0) - alpha) * a[c] + alpha * b[c]);
+    let alpha = fraction(lo, hi);
     let scale = T::from_f64(f64::from(spline.degree) / (hi - lo));
-    let [dx, dy, dw] = [0, 1, 2].map(|c| scale * (b[c] - a[c]));
-    Ok([dx, dy, dw, x, y, w])
+    let row = |c: usize| (T::from_f64(1.0) - alpha) * a[c] + alpha * b[c];
+    let rate = |c: usize| scale * (b[c] - a[c]);
+    let (w, dw) = (row(N - 1), rate(N - 1));
+    Ok(core::array::from_fn(|c| (rate(c) - dw * (row(c) / w)) / w))
 }
 
 /// A 3D curve's homogeneous rows.
@@ -214,20 +227,7 @@ pub(crate) fn tangent_3d_at<T: Scalar>(
     uv: f64,
     side: Side,
 ) -> Result<[T; 3], EvalError> {
-    let spline = rows_3d(curve);
-    let d = &mut rows_of::<T, 4>();
-    let (k, u) = blended_at(&spline, u, uv, side, spline.degree.saturating_sub(1), d)
-        .ok_or(EvalError::InvalidCurve)?;
-    let knot = |i: usize| curve.knots().get(i).copied().ok_or(EvalError::InvalidCurve);
-    let p = usize::try_from(curve.degree()).map_err(|_| EvalError::InvalidCurve)?;
-    let (lo, hi) = (knot(k)?, knot(k + 1)?);
-    let (a, b) =
-        (*d.get(p - 1).ok_or(EvalError::InvalidCurve)?, *d.get(p).ok_or(EvalError::InvalidCurve)?);
-    let alpha = (u - T::from_f64(lo)) / T::from_f64(hi - lo);
-    let [x, y, z, w] = [0, 1, 2, 3].map(|c| (T::from_f64(1.0) - alpha) * a[c] + alpha * b[c]);
-    let scale = T::from_f64(f64::from(curve.degree()) / (hi - lo));
-    let [dx, dy, dz, dw] = [0, 1, 2, 3].map(|c| scale * (b[c] - a[c]));
-    Ok([(dx - dw * (x / w)) / w, (dy - dw * (y / w)) / w, (dz - dw * (z / w)) / w])
+    derivative_at(&rows_3d(curve), u, uv, side)
 }
 
 /// A plane curve's derivative by its parameter at `u` carrying its tangent, one-sided, as
@@ -238,20 +238,7 @@ pub(crate) fn tangent_at<T: Scalar>(
     uv: f64,
     side: Side,
 ) -> Result<[T; 2], EvalError> {
-    let spline = curve.rows();
-    let d = &mut rows_of::<T, 3>();
-    let (k, u) = blended_at(&spline, u, uv, side, spline.degree.saturating_sub(1), d)
-        .ok_or(EvalError::InvalidCurve)?;
-    let knot = |i: usize| curve.knots().get(i).copied().ok_or(EvalError::InvalidCurve);
-    let p = usize::try_from(curve.degree()).map_err(|_| EvalError::InvalidCurve)?;
-    let (lo, hi) = (knot(k)?, knot(k + 1)?);
-    let (a, b) =
-        (*d.get(p - 1).ok_or(EvalError::InvalidCurve)?, *d.get(p).ok_or(EvalError::InvalidCurve)?);
-    let alpha = (u - T::from_f64(lo)) / T::from_f64(hi - lo);
-    let [x, y, w] = [0, 1, 2].map(|c| (T::from_f64(1.0) - alpha) * a[c] + alpha * b[c]);
-    let scale = T::from_f64(f64::from(curve.degree()) / (hi - lo));
-    let [dx, dy, dw] = [0, 1, 2].map(|c| scale * (b[c] - a[c]));
-    Ok([(dx - dw * (x / w)) / w, (dy - dw * (y / w)) / w])
+    derivative_at(&curve.rows(), u, uv, side)
 }
 
 /// The outward normal at the point of `curve` nearest `q` and its parameter: `normal` at `u`,

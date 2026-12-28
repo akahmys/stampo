@@ -14,9 +14,9 @@ use core::f64::consts::{FRAC_PI_2, TAU};
 
 use stampo_param::{Graph, Law, Scroll, Tangents};
 
-use crate::Face;
 use crate::Scalar;
 use crate::error::EvalError;
+use crate::field::{Face, side_or_end};
 use crate::law;
 use crate::region::{Bounded, Normal, Region};
 use crate::scalar::Sens;
@@ -147,15 +147,7 @@ impl<'g> Scrolled<'g> {
         let place = self.place(p)?;
         let (d, k) =
             self.profile.nearest(place.local)?.map_or((f64::INFINITY, 0), |n| (n.distance, n.side));
-        let sides = self.sides();
-        let normal = [f64::NAN; 3];
-        Ok(if place.scale * d >= place.excess {
-            Face { ordinal: k, normal }
-        } else if place.start {
-            Face { ordinal: sides, normal }
-        } else {
-            Face { ordinal: sides + 1, normal }
-        })
+        Ok(side_or_end((place.scale * d, k), (place.excess, place.start), self.sides()))
     }
 
     /// Its sides: its profile's edges or spans.

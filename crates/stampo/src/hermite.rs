@@ -6,9 +6,10 @@
 //! value's, the background's outside. On each edge a leaf point owns whose ends' signs differ,
 //! the crossing is found by bisection until its bracket is below the spacing of an `f32` at
 //! its fraction; the fraction, the normal and the group are taken at the bracket's middle.
-//! The normal is the gradient of the term the joins chose; where it is not of unit length or
-//! points against the edge's change of sign, as within rounding of a polygon's surface, it is
-//! the deciding face's own normal (ADR-0020). The group is that face, named by its path.
+//! The normal is the exact gradient of the term the joins chose, a term's made of a mesh taken
+//! at its foot; a distance's is its deciding face's own where it is of no unit length or points
+//! into the face, and one against the edge's change of sign is mended as `Asked::oriented`
+//! says (ADR-0020). The group is that face, named by its path.
 
 use std::collections::BTreeMap;
 
@@ -62,15 +63,6 @@ struct Bracketed<'p, 'g> {
     taken: f64,
     value: Dual,
     decider: Decider<'p, 'g>,
-}
-
-/// A crossing found on an edge: its fraction, its normal, and its group's key, the deciding
-/// shape's place and its face's number, and name.
-struct Found {
-    fraction: f32,
-    normal: [f32; 3],
-    group: (usize, usize),
-    name: String,
 }
 
 /// A crossing found, its group by the deciding shape's place and its face's number.
@@ -162,10 +154,9 @@ impl<'g> Asked<'g> {
                 if (at.get(w) == 1) == inside {
                     continue;
                 }
-                let Found { fraction, normal, group, name } =
-                    self.cross(&mut walk, settings, v, axis, inside)?;
-                list.push((index, Crossing { fraction, normal, group }));
-                out.names.push((group, name));
+                let (crossing, name) = self.cross(&mut walk, settings, v, axis, inside)?;
+                out.names.push((crossing.group, name));
+                list.push((index, crossing));
             }
         }
         Ok(out)
@@ -201,8 +192,8 @@ impl<'g> Asked<'g> {
         Ok(w)
     }
 
-    /// The crossing on the edge from `v` along `axis`, `v` inside or not: its fraction, its
-    /// normal, its group's key and name, on the lists of `walk`.
+    /// The crossing on the edge from `v` along `axis`, `v` inside or not, and its group's name,
+    /// on the lists of `walk`.
     fn cross(
         &self,
         walk: &mut Walk,
@@ -210,7 +201,7 @@ impl<'g> Asked<'g> {
         v: Coord,
         axis: usize,
         inside: bool,
-    ) -> Result<Found, EvalError> {
+    ) -> Result<(Crossing, String), EvalError> {
         let (h, p) = (settings.voxel_size(), settings.corner(v));
         let at = along(p, axis, h);
         let found = self.crossing(walk, &at, (axis, inside))?;
@@ -219,7 +210,7 @@ impl<'g> Asked<'g> {
         let normal = self.oriented(walk, &found, &at, (axis, inside))?.ok_or(no_normal.clone())?;
         let (group, name) = group(&found.decider, at(found.taken))?.ok_or(no_normal)?;
         let fraction = <f32 as Scalar>::from_f64(0.5 * (lo + hi));
-        Ok(Found { fraction, normal, group, name })
+        Ok((Crossing { fraction, normal, group }, name))
     }
 
     /// The normal of the crossing `found` along `at`, an edge along `axis` from an end
@@ -262,8 +253,9 @@ impl<'g> Asked<'g> {
 
     /// The gradient at `q` of the term `decider` decides by, `joined` as the joins have it: a
     /// shape's own; its face's normal where a distance's is no unit, at a corner, or none, or
-    /// points into the face, within rounding of which its sign is rounding's; a blend's, an offset's or a shell's inner surface's by its operands' feet
-    /// ([`Pointwise::exact`]). Turned where the joins turn the term, a difference's second.
+    /// points into the face, within rounding of which its sign is rounding's; a blend's, an
+    /// offset's or a shell's inner surface's by its operands' feet ([`Pointwise::exact`]).
+    /// Turned where the joins turn the term, a difference's second.
     fn term(
         &self,
         walk: &mut Walk,

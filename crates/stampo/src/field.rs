@@ -258,6 +258,19 @@ pub(crate) struct Face {
     pub(crate) normal: [f64; 3],
 }
 
+/// The face deciding the field of a profile carried along, `d` its distance to the profile and
+/// `side` the profile's side nearest: that side where `d` is no less than `excess`, the excess
+/// over the ends, else the nearer end, the start or not, numbered after the `sides` sides
+/// (ADR-0020). Its normal is not had here: NaN.
+pub(crate) fn side_or_end(
+    (d, side): (f64, usize),
+    (excess, start): (f64, bool),
+    sides: usize,
+) -> Face {
+    let ordinal = if d >= excess { side } else { sides + usize::from(!start) };
+    Face { ordinal, normal: [f64::NAN; 3] }
+}
+
 /// A thickening's faces' names, by number: its surface's two sides, along S_s × S_t and
 /// against it, and its four edges.
 const THICKENING: [&str; 6] = ["side +", "side −", "edge s0", "edge s1", "edge t0", "edge t1"];

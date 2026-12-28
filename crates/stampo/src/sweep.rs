@@ -22,7 +22,7 @@ use stampo_param::{Curve, Graph, Law, Loft, NodeId, Profile, Sweep, Tangents};
 use crate::Scalar;
 use crate::curve::{self, Search, Side};
 use crate::error::EvalError;
-use crate::field::Face;
+use crate::field::{Face, side_or_end};
 use crate::law;
 use crate::path::Path;
 use crate::region::{Bounded, Edges, Normal, Region, Spans};
@@ -455,32 +455,38 @@ impl<'g> Swept<'g> {
         Ok(along.hypot(across.max(0.0)))
     }
 
-    /// Where `p` lies against the sweep.
-    fn place(&self, p: [f64; 3], search: &Search) -> Result<Place, EvalError> {
-        let mut near = self.path.nearest(p, search)?;
-        let [first, last] = self.path.domain();
-        // The search stops within its tolerance of an end where the end itself is the
-        // nearest: an end as near as the point found is taken for it.
-        for end in [first, last] {
-            let at = self.path.point(end)?;
-            if length(sub(p, at)) <= near.distance {
-                near.t = end;
-                near.distance = length(sub(p, at));
+    /// The parameter of the path's point nearest `p`. A search stops within its tolerance of
+    /// an end where the end itself is the nearest: an end as near as the point found is taken
+    /// for it.
+    fn nearest_or_end(&self, p: [f64; 3], search: &Search) -> Result<f64, EvalError> {
+        let near = self.path.nearest(p, search)?;
+        let (mut at, mut least) = (near.t, near.distance);
+        for end in self.path.domain() {
+            let d = length(sub(p, self.path.point(end)?));
+            if d <= least {
+                (at, least) = (end, d);
             }
         }
-        let (f, scale) = self.twisted(near.t)?;
+        Ok(at)
+    }
+
+    /// Where `p` lies against the sweep.
+    fn place(&self, p: [f64; 3], search: &Search) -> Result<Place, EvalError> {
+        let at = self.nearest_or_end(p, search)?;
+        let [first, last] = self.path.domain();
+        let (f, scale) = self.twisted(at)?;
         let (along, local) = Self::local(p, &f, scale);
         let (excess, start) = if self.closed {
             (f64::NEG_INFINITY, true)
-        } else if near.t <= first && along < 0.0 {
+        } else if at <= first && along < 0.0 {
             (-along, true)
-        } else if near.t >= last && along > 0.0 {
+        } else if at >= last && along > 0.0 {
             (along, false)
         } else {
             let (to_start, to_end) = (self.to_end(p, first)?, self.to_end(p, last)?);
             (-to_start.min(to_end), to_start <= to_end)
         };
-        Ok(Place { t: self.fraction(near.t), scale, local, excess, start })
+        Ok(Place { t: self.fraction(at), scale, local, excess, start })
     }
 
     /// The field at `p`.
@@ -552,34 +558,26 @@ impl<'g> Swept<'g> {
         search: &Search,
     ) -> Result<(f64, Sens), EvalError> {
         let at = sens::values3(p);
-        let mut near = self.path.nearest(at, search)?;
+        let near = self.nearest_or_end(at, search)?;
         let [first, last] = self.path.domain();
-        for end in [first, last] {
-            let point = self.path.point(end)?;
-            let d = length(sub(at, point));
-            if d <= near.distance {
-                near.t = end;
-                near.distance = d;
-            }
-        }
-        let at_end = !self.closed && (near.t <= first || near.t >= last);
+        let at_end = !self.closed && (near <= first || near >= last);
         if at_end {
-            return Ok((near.t, sens::c(near.t)));
+            return Ok((near, sens::c(near)));
         }
-        let side = if near.t >= last { Side::Before } else { Side::After };
+        let side = if near >= last { Side::Before } else { Side::After };
         let g = |u: Sens, x: [Sens; 3]| -> Result<Sens, EvalError> {
             let point = self.path.point_at(u)?;
             let along = self.path.tangent_at(u, side)?;
             Ok(sens::dot3(sens::sub3(point, x), along))
         };
-        let seeded = g(sens::s(near.t, 1.0), sens::lift3(at))?;
-        let g_p = g(sens::c(near.t), p)?.d;
+        let seeded = g(sens::s(near, 1.0), sens::lift3(at))?;
+        let g_p = g(sens::c(near), p)?.d;
         let rate = sens::implicit(g_p, seeded.d)
             .ok_or(EvalError::NotDifferentiable { node, kind: "flat foot on a path" })?;
-        let polished = near.t - seeded.v / seeded.d;
+        let polished = near - seeded.v / seeded.d;
         let inside = self.closed || (first < polished && polished < last);
-        let value = if inside { polished } else { near.t };
-        Ok((near.t, sens::s(value, rate)))
+        let value = if inside { polished } else { near };
+        Ok((near, sens::s(value, rate)))
     }
 
     /// The field at `p`, a point carrying its tangent by a parameter, and its tangent
@@ -629,15 +627,7 @@ impl<'g> Swept<'g> {
             }
             Shape::Sections(sections) => sections.nearest(place.local, place.t)?,
         };
-        let sides = self.sides();
-        let normal = [f64::NAN; 3];
-        Ok(if place.scale * d >= place.excess {
-            Face { ordinal: k, normal }
-        } else if place.start {
-            Face { ordinal: sides, normal }
-        } else {
-            Face { ordinal: sides + 1, normal }
-        })
+        Ok(side_or_end((place.scale * d, k), (place.excess, place.start), self.sides()))
     }
 
     /// Its faces' kind (ADR-0020): `loft` for a loft's, `sweep` for a sweep's.

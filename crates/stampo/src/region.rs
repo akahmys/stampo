@@ -5,7 +5,8 @@
 //! A polygon is evaluated by its edges, inside by the even-odd rule ([`Edges`]). A curve is
 //! evaluated by its knot spans ([`Spans`]): a straight one in closed form, as an edge is, a
 //! bent one by the sign of its distance's slope ([`Piece`]), left out where its control points'
-//! box is farther than the nearest found; inside by the side of the pseudo-normal at the nearest point.
+//! box is farther than the nearest found; inside by the side of the pseudo-normal at the
+//! nearest point.
 
 use std::sync::OnceLock;
 
@@ -14,7 +15,7 @@ use stampo_param::{Curve, Graph, Profile};
 use crate::Scalar;
 use crate::curve::{self, Search, Side};
 use crate::error::EvalError;
-use crate::piece::Piece;
+use crate::piece::{Hull, Piece};
 use crate::scalar::Sens;
 use crate::sdf;
 
@@ -129,8 +130,8 @@ struct Span {
     out: bool,
     /// Whether it is a point, its neighbours meeting across it.
     point: bool,
-    /// Its control points' box, which holds it, its weights being positive.
-    hull: [[f64; 2]; 2],
+    /// Its control points' box.
+    hull: Hull<2>,
     /// The outward unit normals at its ends.
     normals: [[f64; 2]; 2],
     /// Its last control point's number, which is its first knot's.
@@ -247,7 +248,7 @@ impl<'g> Spans<'g> {
             }
         }
         for (k, s) in taken(false) {
-            if s.squared_to_hull(q) > least {
+            if s.hull.squared_from(q) > least {
                 continue;
             }
             let (u, found) = self.searched_for(s, q)?;
@@ -322,8 +323,9 @@ impl<'g> Spans<'g> {
     }
 
     /// The bent span's point at `u`, where the search found it nearest `q`, the point's
-    /// distance, the end of the span it is, if one, and its parameter: an end within the search's tolerance
-    /// and no farther from `q` is taken for it, so that a corner's normals are its two sides'.
+    /// distance, the end of the span it is, if one, and its parameter: an end within
+    /// [`curve::tolerance_at`] of it and no farther from `q` is taken for it, so that a corner's
+    /// normals are its two sides'.
     fn settled(
         &self,
         span: &Span,
@@ -475,18 +477,9 @@ impl Span {
                 outward(curve::tangent(curve, knots[1], Side::Before)?, turn),
             ]
         };
-        let hull = points.iter().fold([*first; 2], |[lo, hi], p| {
-            [[lo[0].min(p[0]), lo[1].min(p[1])], [hi[0].max(p[0]), hi[1].max(p[1])]]
-        });
+        let hull = Hull::of(points);
         let piece = OnceLock::new();
         Ok(Self { ends, knots, straight, out: point, point, hull, normals, last: number, piece })
-    }
-
-    /// The square of the distance from `q` to its control points' box.
-    fn squared_to_hull(&self, q: [f64; 2]) -> f64 {
-        let [lo, hi] = self.hull;
-        let off = |c: usize| (lo[c] - q[c]).max(q[c] - hi[c]).max(0.0).powi(2);
-        off(0) + off(1)
     }
 }
 

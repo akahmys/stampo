@@ -14,7 +14,7 @@ use stampo_param::{Curve, Curve3d, Graph, Kind, Node, NodeId};
 use crate::curve::{self, Side};
 use crate::error::EvalError;
 use crate::map::Meridional;
-use crate::piece::Pieces;
+use crate::piece::{Hull, Pieces};
 use crate::scalar::{Scalar, Sens};
 use crate::sens;
 
@@ -51,7 +51,10 @@ pub(crate) fn bounds(graph: &Graph, id: NodeId) -> Result<([f64; 3], [f64; 3]), 
             }
             Ok(([-rho, -rho, z_min], [rho, rho, z_max]))
         }
-        Node::Curve3d(c) => Ok(boxed(c.points())),
+        Node::Curve3d(c) => {
+            let Hull([lo, hi]) = Hull::of(c.points());
+            Ok((lo, hi))
+        }
         Node::Cylinder(_)
         | Node::Union(_)
         | Node::Extrusion(_)
@@ -81,18 +84,6 @@ pub(crate) fn bounds(graph: &Graph, id: NodeId) -> Result<([f64; 3], [f64; 3]), 
         | Node::Opening(_)
         | Node::Closing(_) => Err(EvalError::WrongKind { node: id, expected: Kind::Path }),
     }
-}
-
-/// The axis-aligned box of `points`: empty, each low end +∞ and high end −∞, for none.
-fn boxed(points: &[[f64; 3]]) -> ([f64; 3], [f64; 3]) {
-    let (mut lo, mut hi) = ([f64::INFINITY; 3], [f64::NEG_INFINITY; 3]);
-    for p in points {
-        for ((l, h), &v) in lo.iter_mut().zip(hi.iter_mut()).zip(p) {
-            *l = l.min(v);
-            *h = h.max(v);
-        }
-    }
-    (lo, hi)
 }
 
 /// A path's point nearest a given point.
