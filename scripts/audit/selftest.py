@@ -710,13 +710,14 @@ def break_once_cases() -> list:
     return failures
 
 
-RETROSPECTIVE_CASES = 8
+RETROSPECTIVE_CASES = 11
 
 
 def retrospective_cases() -> list:
     """`retrospective.py` (PLANNING.md §1, §7) on texts given: a Done entry of one unit
     passes; one chaining an earlier unit, one past its lines, and counts past their limits
-    fail."""
+    fail; and against `HEAD`'s text, a count raised with the Done entry unchanged fails, with
+    it rewritten or the count as it was passes."""
     sys.path.insert(0, str(ROOT / "scripts" / "audit"))
     import retrospective  # noqa: E402
 
@@ -742,6 +743,10 @@ def retrospective_cases() -> list:
         got, _ = retrospective.problems(text)
         if (problem is None) != (got == []) or (problem and not any(problem in g for g in got)):
             failures.append(f"retrospective: {problem or 'a passing text'} gave {got}")
+    for done, units, fails in [("a unit", 2, True), ("another", 2, False), ("a unit", 1, False)]:
+        got = retrospective.unended(roadmap("a unit", units=1), roadmap(done, units=units))
+        if bool(got) != fails:
+            failures.append(f"retrospective: Done '{done}' at {units} units gave {got}")
     return failures
 
 

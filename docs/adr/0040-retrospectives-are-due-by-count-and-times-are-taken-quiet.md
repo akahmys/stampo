@@ -1,8 +1,8 @@
 # ADR-0040: Retrospectives are due by count, and times are taken on a quiet machine
 
 - **Status**: Accepted
-- **Date**: 2026-11-20, rewritten 2026-12-09, 2026-12-18, 2026-12-22, 2026-12-26 and
-  2026-12-27
+- **Date**: 2026-11-20, rewritten 2026-12-09, 2026-12-18, 2026-12-22, 2026-12-26,
+  2026-12-27 and 2026-12-28
 
 ## Context
 
@@ -50,6 +50,10 @@ history (ADR-0039 D7). A later decision on these topics rewrites this record.
   (the retrospectives of 2026-12-20 and 2026-12-22).
 - The Done entry is one unit's, chaining none and at most 20 lines (`retrospective.py`): it
   had grown to 394 lines, 52 units (2026-11-08).
+- A tree whose count of units is above `HEAD`'s fails while its Done entry is `HEAD`'s still
+  (`retrospective.py`), before the gate's tests: the hook refused it at the commit alone, and
+  672488a's and aaad883's gates were stopped and run again for it (the retrospective of
+  2026-12-28, the owner deciding).
 - A retrospective runs the version stage's slow checks but the fuzz round,
   `tests.py --version` and `boundary.py`, and quotes them in its commit (the template's
   item 6), the owner deciding at the retrospective of 2026-12-05: M2's acceptance had

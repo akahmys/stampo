@@ -16,9 +16,14 @@ chaining an earlier unit (`Before it,`) or longer than `MAX_DONE` lines fails (A
 
 A milestone of §2 with a box unticked lists every item of `STANDING`, which each milestone
 closes by: M5's and M6's checklists had lacked all three until their ends (ADR-0040).
+
+A tree whose count of units is higher than `HEAD`'s ends a unit, so its Done entry must
+differ from `HEAD`'s: the commit hook refuses one that does not, but only after the whole
+gate has passed on the tree (ADR-0040).
 """
 
 import re
+import subprocess
 import sys
 
 from common import ROOT
@@ -69,8 +74,25 @@ def problems(roadmap: str) -> tuple[list[str], str]:
     return failures, f"{count} lines, {n} units, Done {held} lines"
 
 
+def unended(before: str, after: str) -> list[str]:
+    """What ROADMAP.md's text `after` fails against `before`, `HEAD`'s: the count of units
+    raised, the Done entry left as it was."""
+    counts, done = ([p.search(t) for t in (before, after)] for p in (UNITS, DONE))
+    if not all(counts) or not all(done):
+        return []
+    if int(counts[1][1]) > int(counts[0][1]) and done[0][0] == done[1][0]:
+        return ["the count of units is raised and the Done entry is HEAD's still: a unit's end "
+                "rewrites it (PLANNING.md §1)"]
+    return []
+
+
 def main() -> int:
-    failures, passed = problems((ROOT / "ROADMAP.md").read_text())
+    roadmap = (ROOT / "ROADMAP.md").read_text()
+    failures, passed = problems(roadmap)
+    held = subprocess.run(["git", "show", "HEAD:ROADMAP.md"], cwd=ROOT, capture_output=True, text=True)
+    if held.returncode != 0:
+        failures.append("git did not give HEAD's ROADMAP.md, so the Done entry was not compared")
+    failures += unended(held.stdout, roadmap)
     if failures:
         print("\n".join(f"  FAIL: {f}" for f in failures))
         return 1
