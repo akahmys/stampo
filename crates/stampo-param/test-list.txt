@@ -18,6 +18,7 @@ lib stampo_param crossing::tests::the_sweep_finds_what_every_pair_finds
 lib stampo_param crossing::tests::the_sweep_finds_what_every_pair_finds_on_combs
 lib stampo_param crossing::tests::the_sweep_finds_what_every_pair_finds_on_long_polygons
 lib stampo_param graph::tests::a_long_profile_is_checked_in_time
+lib stampo_param graph::tests::a_long_profile_near_the_largest_float_is_checked_in_time
 lib stampo_param graph::tests::a_pattern_takes_one_copy_or_more_of_a_node_added_before_it
 lib stampo_param graph::tests::a_profile_crossing_itself_is_refused
 lib stampo_param graph::tests::a_profile_takes_three_finite_vertices_and_no_edge_of_length_zero
@@ -29,6 +30,7 @@ lib stampo_param graph::tests::a_valid_cylinder_is_added_and_read_back_bit_for_b
 lib stampo_param graph::tests::an_empty_z_range_names_both_bounds
 lib stampo_param graph::tests::an_error_names_the_id_the_node_would_have_had
 lib stampo_param graph::tests::an_extrusion_names_an_empty_z_range
+lib stampo_param graph::tests::blends_over_a_long_chain_are_added_in_time
 lib stampo_param interpolate::tests::a_replayed_elimination_gives_the_same_bits
 lib stampo_param interpolate::tests::knots_past_the_largest_float_are_an_overflow
 lib stampo_param interpolate::tests::the_basis_sums_to_one
@@ -44,8 +46,10 @@ test curves a_long_curve_is_checked_once
 test curves a_profile_s_curve_crossing_itself_is_refused
 test curves a_profile_s_curve_is_closed_and_turned_keeps_to_one_side_of_the_axis
 test curves a_profile_s_curve_is_written_and_read_back
+test curves a_profile_s_curve_of_points_not_finite_is_refused
 test curves a_turned_profile_meets_the_axis_along_runs_alone
 test curves a_turned_profile_of_two_runs_along_the_axis_is_sdf_only
+test curves a_weighted_point_past_the_largest_float_is_refused
 test curves each_refusal_names_what_is_wrong
 test expr each_refusal_names_its_kind_and_byte
 test expr every_seed_is_read

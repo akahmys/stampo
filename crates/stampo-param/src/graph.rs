@@ -2,7 +2,7 @@
 
 use std::collections::BTreeSet;
 
-use crate::error::GraphError;
+use crate::error::{GraphError, Requirement};
 use crate::node::{self, Node, Shell};
 use crate::role::{Meshed, Role};
 use crate::scalar::Value;
@@ -70,6 +70,8 @@ pub struct Graph {
     values: Vec<Option<f64>>,
     /// Each node's shells along its deepest path, itself counted.
     shells: Vec<u32>,
+    /// Whether each node is an exact distance ([`Graph::is_exact_distance`]).
+    exact: Vec<bool>,
     /// The curves a profile refers to, each found not to cross itself: looked for once,
     /// however many profiles refer to it.
     profiles: BTreeSet<NodeId>,
@@ -84,6 +86,7 @@ impl Graph {
             nodes: Vec::new(),
             values: Vec::new(),
             shells: Vec::new(),
+            exact: Vec::new(),
             profiles: BTreeSet::new(),
         }
     }
@@ -211,6 +214,7 @@ impl Graph {
         } else {
             None
         };
+        self.exact.push(self.exact(&node));
         self.nodes.push(node);
         self.values.push(value);
         self.shells.push(shells);
@@ -226,8 +230,10 @@ impl Graph {
             if let Node::Curve(curve) = self.get(operand)?
                 && !found.contains(&operand)
             {
-                if curve.crosses_itself() {
-                    return Err(GraphError::CurveCrossing { node: id, operand });
+                match curve.crosses_itself() {
+                    Some(false) => {}
+                    Some(true) => return Err(GraphError::CurveCrossing { node: id, operand }),
+                    None => return Err(GraphError::invalid(id, "profile", Requirement::Finite)),
                 }
                 found.push(operand);
             }
@@ -265,51 +271,46 @@ impl Graph {
     /// Whether `id`'s subgraph is structurally a single exact-distance primitive (`Cylinder`,
     /// `Extrusion` or `Revolution`, wrapped only in `Transform` or `Composite`) (ADR-0035, Q31).
     ///
-    /// Matches every [`Node`] variant exhaustively so new node kinds cannot be silently
-    /// misclassified.
+    /// Found once, when the node is added, so that a chain of them is not walked for each
+    /// node that asks.
     #[must_use]
-    pub fn is_exact_distance(&self, mut id: NodeId) -> bool {
-        let mut remaining = self.nodes.len();
-        while remaining > 0 {
-            remaining -= 1;
-            let Ok(node) = self.get(id) else {
-                return false;
-            };
-            match node {
-                Node::Cylinder(_) | Node::Extrusion(_) | Node::Revolution(_) => return true,
-                Node::Transform(t) => id = t.operand(),
-                Node::Composite(c) => match c.root() {
-                    Some(root) => id = root,
-                    None => return false,
-                },
-                Node::Union(_)
-                | Node::Difference(_)
-                | Node::Intersection(_)
-                | Node::CircularPattern(_)
-                | Node::LinearPattern(_)
-                | Node::Thickening(_)
-                | Node::Scroll(_)
-                | Node::Sweep(_)
-                | Node::Loft(_)
-                | Node::Tpms(_)
-                | Node::Lattice(_)
-                | Node::Blend(_)
-                | Node::Chamfer(_)
-                | Node::Shell(_)
-                | Node::Offset(_)
-                | Node::Opening(_)
-                | Node::Closing(_)
-                | Node::Curve(_)
-                | Node::Curve3d(_)
-                | Node::Law(_)
-                | Node::MeridionalMap(_)
-                | Node::OnMap(_)
-                | Node::Ruled(_)
-                | Node::Parameter(_)
-                | Node::Formula(_) => return false,
-            }
+    pub fn is_exact_distance(&self, id: NodeId) -> bool {
+        id.place().and_then(|place| self.exact.get(place).copied()).unwrap_or(false)
+    }
+
+    /// [`Graph::is_exact_distance`] of `node`, its operands added before it. Matches every
+    /// [`Node`] variant exhaustively so new node kinds cannot be silently misclassified.
+    fn exact(&self, node: &Node) -> bool {
+        match node {
+            Node::Cylinder(_) | Node::Extrusion(_) | Node::Revolution(_) => true,
+            Node::Transform(t) => self.is_exact_distance(t.operand()),
+            Node::Composite(c) => c.root().is_some_and(|root| self.is_exact_distance(root)),
+            Node::Union(_)
+            | Node::Difference(_)
+            | Node::Intersection(_)
+            | Node::CircularPattern(_)
+            | Node::LinearPattern(_)
+            | Node::Thickening(_)
+            | Node::Scroll(_)
+            | Node::Sweep(_)
+            | Node::Loft(_)
+            | Node::Tpms(_)
+            | Node::Lattice(_)
+            | Node::Blend(_)
+            | Node::Chamfer(_)
+            | Node::Shell(_)
+            | Node::Offset(_)
+            | Node::Opening(_)
+            | Node::Closing(_)
+            | Node::Curve(_)
+            | Node::Curve3d(_)
+            | Node::Law(_)
+            | Node::MeridionalMap(_)
+            | Node::OnMap(_)
+            | Node::Ruled(_)
+            | Node::Parameter(_)
+            | Node::Formula(_) => false,
         }
-        false
     }
 
     /// The node with `id`.
@@ -341,9 +342,11 @@ mod tests {
     use crate::error::Requirement;
     use crate::law::Law;
     use crate::node::{
-        CircularPattern, Cylinder, Extrusion, Node, Profile, Revolution, Scroll, Union,
+        Blend, BlendOperation, CircularPattern, Cylinder, Extrusion, Node, Profile, Revolution,
+        Scroll, Union,
     };
     use crate::scalar::Value;
+    use crate::template::Composite;
 
     fn cylinder(radius: f64, z_min: f64, z_max: f64) -> Node {
         Node::Cylinder(Cylinder::new(radius, z_min, z_max))
@@ -546,6 +549,46 @@ mod tests {
         let took = started.elapsed();
         assert_eq!(error, Some(GraphError::Crossing { node: NodeId(0) }));
         assert!(took.as_secs_f64() < 1.0, "checked in {took:?}");
+    }
+
+    /// A profile of 100 000 vertices whose edges all end at one point, as far apart as two
+    /// floats are, is refused within a second: were no two found to meet, every pair of them
+    /// would be tried.
+    #[test]
+    fn a_long_profile_near_the_largest_float_is_checked_in_time() {
+        let star: Vec<[f64; 2]> = (0..50_000_u32)
+            .flat_map(|k| [[-1.7e308, 0.0], [1.7e308, 1.0 + f64::from(k)]])
+            .collect();
+        let started = std::time::Instant::now();
+        let error = Graph::new(Unit::Millimetre).add(extrusion(&star)).err();
+        let took = started.elapsed();
+        assert_eq!(error, Some(GraphError::Crossing { node: NodeId(0) }));
+        assert!(took.as_secs_f64() < 1.0, "checked in {took:?}");
+    }
+
+    /// 20 000 blends of a cylinder under 20 000 composites, one in another, are added in no
+    /// more than eight times what as many blends of the cylinder take, each blend not walking
+    /// down to it.
+    #[test]
+    fn blends_over_a_long_chain_are_added_in_time() -> Result<(), GraphError> {
+        let mut graph = Graph::new(Unit::Millimetre);
+        let cylinder = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 1.0)))?;
+        let mut deep = cylinder;
+        for _ in 0..20_000 {
+            deep = graph.add(Node::Composite(Composite::new("t", vec![deep])))?;
+        }
+        assert!(graph.is_exact_distance(deep), "the chain's end is not the cylinder's distance");
+        let mut blends = |operand| -> Result<f64, GraphError> {
+            let started = std::time::Instant::now();
+            for _ in 0..20_000 {
+                let union = BlendOperation::Union;
+                graph.add(Node::Blend(Blend::new(union, operand, operand, 1.0)))?;
+            }
+            Ok(started.elapsed().as_secs_f64())
+        };
+        let (near, far) = (blends(cylinder)?, blends(deep)?);
+        assert!(far < 8.0 * near, "{near} s over the cylinder, {far} s over the chain");
+        Ok(())
     }
 
     #[test]

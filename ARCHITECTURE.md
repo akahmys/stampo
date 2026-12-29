@@ -210,7 +210,10 @@ A profile crossing itself, two of its edges meeting other than at the vertex two
 share, is refused when its node is added, found by sweeping a line across its edges (Shamos
 and Hoey; ADR-0012): a polygon's by `GraphError::Crossing`, a curve's across the polygon
 through its samples, sixteen parts a span, by `GraphError::CurveCrossing`, which may miss a
-crossing between two samples; a curve is checked once in a graph. A curve crossing itself
+crossing between two samples; a curve is checked once in a graph. The sweep takes finite
+points of any size, no step of it passing the largest float; a curve one of whose samples is
+no number, its weights blending to zero, is refused before it by
+`GraphError::InvalidParameter`. A curve crossing itself
 takes the wrong sign, and a polygon's edges along each other bound no part of the even-odd
 rule's inside.
 

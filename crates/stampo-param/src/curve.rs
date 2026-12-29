@@ -165,14 +165,19 @@ impl Curve {
     }
 
     /// Whether the closed curve crosses itself, by the polygon through its [`Curve::outline`],
-    /// a repeated point taken once: a crossing between two of its points may be missed.
-    pub(crate) fn crosses_itself(&self) -> bool {
-        let mut polygon = self.outline().unwrap_or_default();
+    /// a repeated point taken once: a crossing between two of its points may be missed. None
+    /// if a point of the polygon is not finite, as one is whose weights are all so small that
+    /// their blend is zero.
+    pub(crate) fn crosses_itself(&self) -> Option<bool> {
+        let mut polygon = self.outline()?;
+        if !polygon.iter().flatten().all(|c| c.is_finite()) {
+            return None;
+        }
         polygon.dedup();
         if polygon.len() > 1 && polygon.first() == polygon.last() {
             polygon.pop();
         }
-        crate::crossing::crosses(&polygon)
+        Some(crate::crossing::crosses(&polygon))
     }
 
     /// Each knot span of positive length, in order: its two knots, and the indices of the
@@ -247,7 +252,7 @@ impl Curve {
 
     pub(crate) fn check(&self, node: NodeId) -> Result<(), GraphError> {
         check_spline(node, self.degree, &self.knots, self.points.len(), &self.weights)?;
-        finite_all(node, "points", self.points.iter().flatten())
+        finite_rows(node, "points", &self.points, &self.weights)
     }
 }
 
@@ -337,7 +342,7 @@ impl Curve3d {
 
     pub(crate) fn check(&self, node: NodeId) -> Result<(), GraphError> {
         check_spline(node, self.degree, &self.knots, self.points.len(), &self.weights)?;
-        finite_all(node, "points", self.points.iter().flatten())
+        finite_rows(node, "points", &self.points, &self.weights)
     }
 }
 
@@ -381,6 +386,20 @@ fn closed<const D: usize>(degree: u32, knots: &[f64], points: &[[f64; D]]) -> bo
     alike(&mut knots.iter())
         && alike(&mut knots.iter().rev())
         && points.first().map(bits) == points.last().map(bits)
+}
+
+/// Refuses the node's list `parameter` of control points unless each is finite, and its
+/// product by its weight, which a point of the curve is blended from, is too.
+pub(crate) fn finite_rows<const D: usize>(
+    node: NodeId,
+    parameter: &'static str,
+    points: &[[f64; D]],
+    weights: &[f64],
+) -> Result<(), GraphError> {
+    points.iter().zip(weights).try_for_each(|(point, w)| {
+        finite_all(node, parameter, point)?;
+        finite_all(node, parameter, &point.map(|c| w * c))
+    })
 }
 
 /// Checks what a curve and a law share: the degree from 1 to [`MAX_DEGREE`], at least its order of

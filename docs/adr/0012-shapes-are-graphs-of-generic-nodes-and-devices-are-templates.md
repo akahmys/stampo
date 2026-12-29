@@ -1,7 +1,7 @@
 # ADR-0012: Shapes are graphs of generic nodes, and devices are templates
 
 - **Status**: Amended
-- **Date**: 2026-10-20, amended through 2026-12-28
+- **Date**: 2026-10-20, amended through 2026-12-29
 
 ## Context
 
@@ -569,3 +569,29 @@ of these points took, 538 779. Where a path runs about the axis at one radius an
 point of it is as near to a point of the axis, and a turn takes 262 128 pieces, so that one
 winding over itself some 32 times is refused there, `NotConverged`; one rising by 1 a turn, 60
 times about, took 664.
+
+## Amendment (2026-12-29, the graph's checks at the ends of a number's range)
+
+Four defects of the checks a graph read passes through, three of them within SECURITY.md's
+scope, were found by the review's reading and kept from the public until this mended them:
+
+1. **A curve's sample that is no number ended the program.** The sweep ordered it as equal
+   to every point, and the standard library's sort panics on an order that contradicts
+   itself: 21 296 of 40 000 random curves with a weight and a point of 10²⁰⁰ did. A control
+   point whose product by its weight is not finite is refused as `points`, a law's as
+   `values`; a profile whose sample is still no number, its weights so small that they blend
+   to zero, is refused as `profile`, each `GraphError::InvalidParameter`, finite required.
+2. **A polygon near the largest float took time as the square of its vertices**, its edges'
+   turns no numbers and so no two found to meet: 23.9 s for 100 000 vertices; one that
+   crosses itself was then accepted.
+3. **A polygon that does not cross itself was refused** near 10²⁰⁰, where the sweep's heights
+   passed the largest float, and near 10⁻¹⁷⁰, where its turns fell to zero.
+4. **A blend or a chamfer over a long chain of transforms or composites walked down it** to
+   ask whether its operand is an exact distance: 22.2 s for 49 000 of each, a file of 7.7 MB
+   (the release profile). A graph keeps the answer for each node as it is added.
+
+For 2 and 3 the sweep divides the lengths it multiplies by powers of two, which rounds
+nothing, rather than refusing points past some size: no limit a user must know is added, and
+the answers for the sizes parts have are the same, on 59 995 random polygons, for a fifth more
+time. An edge whose one component is past 10³⁰⁰ times its other may still be refused, the
+lesser taken for zero.

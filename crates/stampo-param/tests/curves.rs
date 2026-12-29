@@ -5,8 +5,8 @@ use stampo_param::Unit;
 use std::error::Error;
 
 use stampo_param::{
-    Curve, Graph, GraphError, Kind, Law, MAX_DEGREE, Node, NodeId, Profile, Representation,
-    Requirement, Revolution, Union, canonical, read,
+    Curve, Curve3d, Extrusion, Graph, GraphError, Kind, Law, MAX_DEGREE, Node, NodeId, Profile,
+    Representation, Requirement, Revolution, Union, canonical, read,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -296,12 +296,70 @@ fn a_profile_s_curve_crossing_itself_is_refused() -> Result<(), BoxError> {
     Ok(())
 }
 
+/// A curve, in the plane or in space, and a law are refused where a control point is finite,
+/// and its weight, but not their product, which their points are blended from.
+#[test]
+fn a_weighted_point_past_the_largest_float_is_refused() {
+    let knots = || vec![0.0, 0.0, 1.0, 1.0];
+    let add = |node| Graph::new(Unit::Millimetre).add(node).err().map(|e| e.to_string());
+    for (weight, taken) in [(1e200, false), (1e107, true)] {
+        let weights = || vec![1.0, weight];
+        let expected =
+            |name| (!taken).then(|| format!("node #0: `{name}` must be {}", Requirement::Finite));
+        let plane = Curve::new(1, knots(), vec![[0.0, 0.0], [1.0, -1e200]], weights());
+        assert_eq!(add(Node::Curve(plane)), expected("points"), "a plane curve");
+        let space = Curve3d::new(1, knots(), vec![[0.0; 3], [1.0, 1.0, 1e200]], weights());
+        assert_eq!(add(Node::Curve3d(space)), expected("points"), "a curve in space");
+        let law = Law::new(1, knots(), vec![1.0, 1e200], weights());
+        assert_eq!(add(Node::Law(law)), expected("values"), "a law");
+    }
+}
+
+/// A profile's curve whose weights are so small that their blend is zero, some of its points
+/// then no numbers, is refused by name: ordered along the sweep, such points once ended the
+/// program.
+#[test]
+fn a_profile_s_curve_of_points_not_finite_is_refused() -> Result<(), BoxError> {
+    let count = 200_u32;
+    let mut points: Vec<[f64; 2]> = (0..count)
+        .map(|k| {
+            let t = std::f64::consts::TAU * f64::from(k) / f64::from(count);
+            [f64::from(k * 7919 % 211) / 211.0, t.sin()]
+        })
+        .collect();
+    points.extend(points.first().copied());
+    let least = f64::from_bits(1);
+    let weights = (0..=count).map(|k| if k % 40 < 38 { least } else { 1.0 }).collect();
+    // A half of the least number, or less, rounds to zero: so do a point's weights, blended,
+    // and its coordinates, below one, by them.
+    let inner = (1..count - 1).map(f64::from);
+    let knots = [0.0; 3].into_iter().chain(inner).chain([f64::from(count - 1); 3]).collect();
+    let curve = Curve::new(2, knots, points, weights);
+    let outline = curve.outline().ok_or("no outline")?;
+    let not = outline.iter().filter(|p| p.iter().any(|c| c.is_nan())).count();
+    assert!(not > 300 && not < outline.len() / 2, "{not} of {} not numbers", outline.len());
+    let mut graph = Graph::new(Unit::Millimetre);
+    let c = graph.add(Node::Curve(curve))?;
+    let error = graph.add(Node::Extrusion(Extrusion::of(Profile::Curve(c), 0.0, 1.0))).err();
+    assert!(
+        matches!(
+            error,
+            Some(GraphError::InvalidParameter {
+                parameter: "profile",
+                requirement: Requirement::Finite,
+                ..
+            })
+        ),
+        "{error:?}"
+    );
+    Ok(())
+}
+
 /// The longest curve a graph read takes, 99 990 control points, is checked as a profile once:
 /// the first shape of it within ten seconds, and twenty more within a quarter of its time,
 /// which checked again would take twenty times it.
 #[test]
 fn a_long_curve_is_checked_once() -> Result<(), BoxError> {
-    use stampo_param::Extrusion;
     let count = 99_989_u32;
     let mut points: Vec<[f64; 2]> = (0..count)
         .map(|k| {

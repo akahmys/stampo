@@ -12,7 +12,7 @@ of this file until it is mended, the repository being public.
 | Mark | A defect of this kind |
 | :--- | :--- |
 | **D1** | An accepted input gives a wrong answer |
-| **D2** | An accepted input does not end, or takes time or memory growing faster than it |
+| **D2** | An input ends the program or does not end, or takes time or memory growing faster than it |
 | **D3** | A valid input is refused, or an invalid one accepted |
 | **D4** | An error says something untrue |
 | **D5** | A comment or the API's description disagrees with the code |
@@ -39,7 +39,9 @@ and again (D2), a meridian on the axis taken and groups side by side counted as 
 two distances written in the other order (D6). It measures the subagent's reading of eight
 plain defects, and nothing of the session's, which knew where they were.
 
-Of the 27 defects below the subagent found 25 and the session 20, 18 of them the same.
+Of the first 27 defects below the subagent found 25 and the session 20, 18 of them the same.
+P28 to P31, within SECURITY.md's scope or leading to what is, were kept out until they were
+mended: the subagent found the first three, the session P31, as it planned their mending.
 
 Three of the eight fail no test of `stampo-param` or `stampo`, whose tests were run with
 each: `atan2`'s tangent, the walk of shared nodes, the count of nested groups. Each is a
@@ -61,7 +63,7 @@ By: **S** the session, **A** the subagent. The tests are at the end of this file
 | P8 | D3 | `node.rs:779` `angle` | A closed path smooth at its seam, its first two control points the same, is refused as not smooth there | A | `a_smooth_seam_of_a_repeated_point` |
 | P9 | D3 | `node.rs:629` `Scroll::check` | A full turn from an angle other than 0 is refused where from + 2π less from rounds above 2π: 142 of 1000 starts from 0.01 to 10 | S A | `a_full_turn_from_anywhere` |
 | P10 | D3 | `node.rs:911` `Loft::check_operands` | A path is refused as closed only where it is a curve in space: one on a map, closed, is accepted | A | `a_loft_about_a_closed_path_on_a_map` |
-| P11 | D3 | `crossing.rs:191` `turn` | A parallelogram of sides near 10⁻¹⁷⁰ is refused as crossing itself, its areas rounding to zero | A | `a_small_parallelogram` |
+| P11 | D3 | `crossing.rs:191` `turn` | A parallelogram of sides near 10⁻¹⁷⁰ is refused as crossing itself, its areas rounding to zero; mended 2026-12-29 (ADR-0012) | A | `a_small_parallelogram` |
 | P12 | D3 | `primitives.rs:18`, `:51`, `:64` | `cuboid` takes a negative x or y and `cone` a negative height, which their Errors say are refused; `torus` takes a negative `minor` as its size, which its Errors do not say | S A | `cuboid_negative`, `cone_negative_height`, `torus_negative_minor` |
 | P13 | D6 | `canonical.rs:739`, `scalar.rs:74` | A parameter of −0 is accepted and written as +0: a radius of `atan2(p, -1) + 4` is 0.858 as made and 7.142 as read back, and both graphs have one hash | S A | `minus_zero` |
 | P14 | D1 | `expr.rs:140` `tangent1`, `graph.rs:128` | `sqrt(k)` at 0, or `asin(k)` at 1, has a tangent of NaN by a parameter k does not depend on, which is then said to reach it: a cylinder of radius `r + sqrt(k)` at k = 0 has a sensitivity of NaN to r | S A | `sqrt_of_a_constant_zero`, `reach_of_an_unrelated`, `asin_one` |
@@ -71,13 +73,17 @@ By: **S** the session, **A** the subagent. The tests are at the end of this file
 | P18 | D4 | `curve.rs:360` `chord_parameters` | `Curve::through` says two equal points are not finite; it names point 1 where point 3 is NaN, or where point 0 is infinite | S A | `equal_points`, `nan_point`, `infinite_first` |
 | P19 | D4 | `node.rs:1885` `copies` | A count of 0.5 is refused as not positive | S A | `half_a_copy` |
 | P20 | D4 | `law.rs:152`, `node.rs:224` | A lattice's law whose slope is past the largest float, or whose slope's product is though the slope is not, is refused for its weights or its knots, which are in order | S A | `a_slope_past_the_largest_float`, `a_product_past_the_largest_float` |
-| P21 | D4 | `curve.rs:390` `check_spline` | Points and weights finite apart whose products are not are accepted, the curve's points then NaN; as a profile it is refused as crossing itself | S A | `rows_past_the_largest_float` |
+| P21 | D4 | `curve.rs:390` `check_spline` | Points and weights finite apart whose products are not are accepted, the curve's points then NaN; as a profile it is refused as crossing itself; mended 2026-12-29 (ADR-0012) | S A | `rows_past_the_largest_float` |
 | P22 | D4 | `canonical.rs:110` `read_with` | A format's number past `u32` is called unreadable, not another version | A | `a_version_past_u32` |
 | P23 | D5 | `canonical.rs:67` `ReadLimits` | All limits but the bytes are said to be held before a node is built; a pattern's copies are counted once it and those before it are | S A | `a_limit_before_any_node` |
 | P24 | D5 | `canonical.rs:58` `read` | `UnknownUnit` is not among its Errors | A | `an_unknown_unit_is_an_error_its_doc_names` |
 | P25 | D5 | `graph.rs:96` `Graph::tangents` | `UnknownNode` is not among its Errors | S | `tangents_by_a_node_not_held` |
 | P26 | D5 | `curve.rs:18`, `curve.rs:254`, `law.rs:11` | A parameter is said to run from the first knot to the last; on knots not clamped it runs from knot p to knot n + 1 | S A | `first_knot_to_last` |
 | P27 | D5 | `node.rs:1558` `check_profile` | It linked to `crate::crosses`, which is not there; mended by the retrospective of 2026-12-29 | S | `cargo doc --document-private-items` warned |
+| P28 | D2 | `graph.rs:246` `shells` | Each blend or chamfer walked down its operand's chain of transforms and composites: 22.2 s for a file of 7.7 MB; mended 2026-12-29 (ADR-0012) | A | `blends_over_a_long_chain_are_added_in_time` |
+| P29 | D2 | `crossing.rs:35` `crosses` | Near the largest float no two edges were found to meet: every pair was tried, 23.9 s for 100 000 vertices, and a crossing polygon accepted; mended 2026-12-29 (ADR-0012) | A | `a_long_profile_near_the_largest_float_is_checked_in_time` |
+| P30 | D3 | `crossing.rs:129` `height` | A triangle near 10²⁰⁰ was refused as crossing itself; mended 2026-12-29 (ADR-0012) | A | `the_sweep_finds_what_every_pair_finds` |
+| P31 | D2 | `crossing.rs:32` `crosses` | A profile's curve with a sample that is no number, its points and weights finite, ended the program; mended 2026-12-29 (ADR-0012) | S | `a_profile_s_curve_of_points_not_finite_is_refused` |
 
 ### Denied
 

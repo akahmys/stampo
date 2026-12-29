@@ -16,11 +16,15 @@ fn edges(points: &[[f64; 2]]) -> impl Iterator<Item = ([f64; 2], [f64; 2])> + '_
 /// order up it, change only at their ends, and the leftmost meeting is between two edges
 /// next to each other in that order at an end before it, so that only those are tried,
 /// with every two edges ending at one point. Neighbours meet elsewhere only by folding back
-/// along each other. A polygon of n vertices takes O(n log n) steps: 0.07 s for 100 000
-/// vertices on one line, 1.5 s for 1.6 × 10⁶, a curve's samples at most (the dev profile,
-/// a quiet machine, 2026-11-02).
+/// along each other. A polygon of n vertices takes O(n log n) steps: 0.09 s for 100 000
+/// vertices all on the line at once, 1.9 s for 1.6 × 10⁶, a curve's samples at most (the dev
+/// profile, 2026-12-29). The points are finite, as the graph's checks leave them, of
+/// any size: no step passes the largest float ([`scaled`], [`direction`]). A polygon with an
+/// edge whose one component is past 10³⁰⁰ times its other may be refused though it does not
+/// cross itself, the lesser then taken for zero.
 #[must_use]
 pub fn crosses(points: &[[f64; 2]]) -> bool {
+    let points = &scaled(points);
     // Each edge from its lesser end to its greater, by x and then y.
     let edges: Vec<[[f64; 2]; 2]> = edges(points)
         .map(|(a, b)| if lex(a, b) == Ordering::Greater { [b, a] } else { [a, b] })
@@ -63,6 +67,30 @@ pub fn crosses(points: &[[f64; 2]]) -> bool {
         }
     }
     false
+}
+
+/// The points, a quarter of their size where one is so large that the difference of two may
+/// pass the largest float: the sweep asks only on which side of an edge a point lies.
+fn scaled(points: &[[f64; 2]]) -> Vec<[f64; 2]> {
+    let large = points.iter().flatten().any(|c| c.abs() > f64::MAX / 4.0);
+    let by = if large { 0.25 } else { 1.0 };
+    points.iter().map(|p| p.map(|c| c * by)).collect()
+}
+
+/// The power of two at or below `length`, not negative; the least normal one for a length
+/// below it. A number no larger than the length is divided by it exactly, to below two,
+/// unless what is left is below the least normal number.
+fn unit(length: f64) -> f64 {
+    const EXPONENT: u64 = 0x7ff0_0000_0000_0000;
+    f64::from_bits(length.to_bits() & EXPONENT).max(f64::MIN_POSITIVE)
+}
+
+/// The way from `a` to `b`, divided by its greater component's [`unit()`]: a product of two
+/// such neither passes the largest float nor, of their greater components, falls to zero.
+fn direction(a: [f64; 2], b: [f64; 2]) -> [f64; 2] {
+    let [x, y] = [b[0] - a[0], b[1] - a[1]];
+    let by = unit(x.abs().max(y.abs()));
+    [x / by, y / by]
 }
 
 /// Whether the polygon's edges `i` and `j`, of `edges` as the sweep orders their ends, meet
@@ -126,14 +154,23 @@ impl Key<'_> {
         } else if x1 - x == 0.0 {
             y1
         } else {
-            y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+            // Both lengths by their units, so that their product is a float.
+            let (across, up) = (unit(x1 - x0), unit((y1 - y0).abs()));
+            y0 + ((y1 - y0) / up) * ((x - x0) / across) / ((x1 - x0) / across) * up
         }
     }
 
-    /// The edge's slope, an upright edge's the steepest.
-    fn slope(&self, edge: usize) -> f64 {
-        let Some(&[[x0, y0], [x1, y1]]) = self.edges.get(edge) else { return f64::NAN };
-        if x1 - x0 == 0.0 { f64::INFINITY } else { (y1 - y0) / (x1 - x0) }
+    /// The edge's slope, an upright edge's the steepest, as a pair ordered as slopes are and
+    /// never past the largest float: whether it is steeper than one, down or up, and the
+    /// rise by the run, or, of a steep one, the run by the rise, its sign changed.
+    fn slope(&self, edge: usize) -> (i8, f64) {
+        let Some(&[[x0, y0], [x1, y1]]) = self.edges.get(edge) else { return (0, f64::NAN) };
+        let (run, rise) = (x1 - x0, y1 - y0);
+        if rise.abs() <= run {
+            (0, rise / run)
+        } else {
+            (if rise > 0.0 { 1 } else { -1 }, -(run / rise))
+        }
     }
 }
 
@@ -148,7 +185,8 @@ impl Ord for Key<'_> {
             Ordering::Equal => (self.at, self.before && other.before),
         };
         let (a, b) = (self.edge, other.edge);
-        let slopes = compare(self.slope(a), self.slope(b));
+        let ((steep, of), (other_steep, other_of)) = (self.slope(a), self.slope(b));
+        let slopes = steep.cmp(&other_steep).then(compare(of, other_of));
         let slopes = if before { slopes.reverse() } else { slopes };
         compare(self.height(a, at), self.height(b, at)).then(slopes).then(a.cmp(&b))
     }
@@ -170,8 +208,8 @@ impl Eq for Key<'_> {}
 
 /// Whether the edges from `shared` to `u` and to `v` overlap: on one line, on one side.
 fn folds(shared: [f64; 2], u: [f64; 2], v: [f64; 2]) -> bool {
-    let dot = (u[0] - shared[0]) * (v[0] - shared[0]) + (u[1] - shared[1]) * (v[1] - shared[1]);
-    turn(shared, u, v) == 0.0 && dot > 0.0
+    let ([ux, uy], [vx, vy]) = (direction(shared, u), direction(shared, v));
+    turn(shared, u, v) == 0.0 && ux * vx + uy * vy > 0.0
 }
 
 /// Whether the segments meet, at a point inside both or at an end of either.
@@ -186,10 +224,11 @@ fn meet([a, b]: [[f64; 2]; 2], [c, d]: [[f64; 2]; 2]) -> bool {
         .any(|&(side, segment, p)| side == 0.0 && between(segment, p))
 }
 
-/// Twice the signed area of the triangle `a`, `b`, `p`: positive when `p` lies to the left
-/// of `a` to `b`, zero on its line.
+/// The turn from `a` to `b` to `p`, by their [`direction`]s from `a`: positive when `p` lies
+/// to the left of `a` to `b`, zero on its line.
 fn turn(a: [f64; 2], b: [f64; 2], p: [f64; 2]) -> f64 {
-    (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+    let ([bx, by], [px, py]) = (direction(a, b), direction(a, p));
+    bx * py - by * px
 }
 
 /// Whether `p`, on the segment's line, lies within its box, so on the segment.
@@ -199,7 +238,30 @@ fn between([a, b]: [[f64; 2]; 2], p: [f64; 2]) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{crosses, folds, meet};
+    use super::{crosses, folds, meet, unit};
+
+    /// Asserts that the sweep answers `expected` for `points`, and for them at a size whose
+    /// differences pass the largest float, one whose products do, one whose products are zero
+    /// and one below the least normal number: each a power of two, so that every size of
+    /// these grids' points is exact and the answer one.
+    fn assert_at_every_size(points: &[[f64; 2]], expected: bool) {
+        assert_eq!(crosses(points), expected, "the sweep disagrees on {points:?}");
+        let widest = points.iter().flatten().fold(1.0_f64, |m, c| m.max(c.abs()));
+        let largest = unit(f64::MAX) / unit(widest);
+        // About zero and twice as wide: differences past the largest float, no point past it.
+        let about: Vec<[f64; 2]> = points.iter().map(|p| p.map(|c| 2.0 * c - widest)).collect();
+        for (points, size) in [
+            (&about[..], largest),
+            (points, largest),
+            (points, 2.0_f64.powi(700)),
+            (points, 2.0_f64.powi(-700)),
+            (points, 2.0_f64.powi(-1022) * 2.0_f64.powi(-40)),
+        ] {
+            let sized: Vec<[f64; 2]> = points.iter().map(|p| p.map(|c| c * size)).collect();
+            assert!(sized.iter().flatten().all(|c| c.is_finite()), "past the largest float");
+            assert_eq!(crosses(&sized), expected, "the sweep disagrees on {points:?} × {size:e}");
+        }
+    }
 
     /// Whether an edge is of length zero, its ends the same bits.
     fn repeats(points: &[[f64; 2]]) -> bool {
@@ -248,7 +310,7 @@ mod tests {
             }
             tried += 1;
             let expected = crosses_by_pairs(&points);
-            assert_eq!(crosses(&points), expected, "the sweep disagrees on {points:?}");
+            assert_at_every_size(&points, expected);
             found += usize::from(!expected);
         }
         assert!(found > 1000, "only {found} polygons do not cross: too few to test the sweep");
@@ -288,7 +350,7 @@ mod tests {
                 continue;
             }
             let expected = crosses_by_pairs(&points);
-            assert_eq!(crosses(&points), expected, "the sweep disagrees on {points:?}");
+            assert_at_every_size(&points, expected);
             found += usize::from(!expected);
         }
         assert!(found > 1000, "only {found} polygons do not cross: too few to test the sweep");
@@ -354,7 +416,7 @@ mod tests {
                 continue;
             }
             let expected = crosses_by_pairs(&points);
-            assert_eq!(crosses(&points), expected, "the sweep disagrees on {points:?}");
+            assert_at_every_size(&points, expected);
             found += usize::from(!expected);
             crossing += usize::from(expected);
         }

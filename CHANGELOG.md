@@ -6,6 +6,13 @@ they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
 ## Unreleased
 
+Reading a graph no longer ends the program, nor takes time out of proportion, on some
+numbers near the ends of a float's range or on a blend over a long chain of transforms
+(ADR-0012). A curve or a law whose control point's product by its weight is not finite is
+refused with `GraphError::InvalidParameter`, naming `points` or `values`, where it was taken
+and gave points that are no numbers; so is a profile, naming `profile`, whose curve has such a
+point still. A polygon near 10²⁰⁰ or 10⁻¹⁷⁰ is no longer refused as crossing itself.
+
 What only `stampo-brep` and stampo's tests took is no longer the crates' public API
 (ADR-0062). It is in `stampo::internal` and `stampo_param::internal`, which are hidden from
 the documentation and may change in any version with no line here. No output changes.
