@@ -26,7 +26,9 @@ The owner accepted these on 2026-12-27.
   `out/private-findings/` and named in public by the commit that mends it, first of the
   defects waiting (PLANNING.md §1): SECURITY.md says how others report one, and nothing said
   what is done with one's own, though every commit is pushed (the retrospective of
-  2026-12-29, the owner deciding).
+  2026-12-29, the owner deciding). Nor may a public record tell of one by what it leaves out: the
+  register of the review's reading named the files with no defect, and one read was in neither
+  list (the retrospective of 2026-12-30, the owner deciding).
 - **README.md** says what stampo is not yet, a published crate among it, how it is written, and
   what is taken from a visitor.
 - GitHub is set as brodo's is: `main` held against force pushes and deletion, administrators

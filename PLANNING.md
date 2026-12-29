@@ -57,8 +57,11 @@
    hypothesis. Do not loosen the tolerance or the test.
 6. **A vulnerability found here**, a defect in [SECURITY.md](SECURITY.md)'s scope, is told to
    the owner when found and kept in `out/private-findings/`, git-ignored: no document, commit
-   message, test or issue says so until the commit that mends it, whose message does. It is
-   mended before other defects (ADR-0061). Enforced by **nothing**.
+   message, test or issue says so until the commit that mends it, whose message does. Nor
+   does a public record let one be told by what it leaves out, as a file read and missing
+   from those said to have no defect: before a commit to such a record, the files and functions
+   it names or leaves out are set against those of `out/private-findings/`. It is mended before
+   other defects (ADR-0061). Enforced by **nothing**.
 
 ## 2. What needs an ADR
 
