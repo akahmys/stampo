@@ -94,6 +94,21 @@ fn each_refusal_names_the_node_and_what_is_wrong() -> Result<(), BoxError> {
 /// A formula takes as many operands as its expression has tokens, and refuses one more
 /// before their names are compared pairwise (TESTING.md T10): 99 999 of them took 9.8 s to
 /// read (2026-10-26).
+/// A parameter of −0 is 0, as it is written: a formula that tells the two apart, `atan2(p, -1)`
+/// being −π at the one and π at the other, comes to the same value made and read back.
+#[test]
+fn a_parameter_of_minus_zero_is_zero() -> Result<(), BoxError> {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let p = graph.add(Node::Parameter(Parameter::new("p", -0.0)))?;
+    let f = graph.add(Node::Formula(Formula::new("f", "atan2(p, -1)", vec![p])?))?;
+    let made = graph.number(Value::Scalar(f))?;
+    assert!((made - std::f64::consts::PI).abs() < 1e-15, "{made}");
+    let (back, root) = read(&canonical(&graph, f)?)?;
+    let found = back.number(Value::Scalar(root))?;
+    assert_eq!(found.to_bits(), made.to_bits(), "{found} read back, {made} made");
+    Ok(())
+}
+
 #[test]
 fn a_formula_takes_at_most_its_tokens_in_operands() -> Result<(), BoxError> {
     let mut graph = Graph::new(Unit::Millimetre);

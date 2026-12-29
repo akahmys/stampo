@@ -53,10 +53,11 @@ pub struct Parameter {
 }
 
 impl Parameter {
-    /// The parameter `name` of `value`, not yet checked.
+    /// The parameter `name` of `value`, not yet checked; −0 is taken as 0, as it is written
+    /// (ADR-0014), a formula telling the two apart.
     #[must_use]
     pub fn new(name: &str, value: f64) -> Self {
-        Self { name: name.to_owned(), value }
+        Self { name: name.to_owned(), value: value + 0.0 }
     }
 
     /// Its name.

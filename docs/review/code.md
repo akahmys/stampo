@@ -42,11 +42,11 @@ plain defects, and nothing of the session's, which knew where they were.
 Of the first 27 defects below the subagent found 25 and the session 20, 18 of them the same.
 P28 to P31, within SECURITY.md's scope or leading to what is, were kept out until they were
 mended: the subagent found the first three, the session P31, as it planned their mending, and
-P32 and P33, as it planned P9's and P10's.
+P32 and P33, as it planned P9's and P10's, and P34, as it planned P14's.
 
 Three of the eight fail no test of `stampo-param` or `stampo`, whose tests were run with
-each: `atan2`'s tangent, the walk of shared nodes, the count of nested groups. Each is a
-test to add.
+each: `atan2`'s tangent (tested 2026-12-29, `tests/tangents.rs`), the walk of shared nodes,
+the count of nested groups. Each is a test to add.
 
 ### Confirmed
 
@@ -66,11 +66,11 @@ By: **S** the session, **A** the subagent. The tests are at the end of this file
 | P10 | D3 | `node.rs:911` `Loft::check_operands` | A path is refused as closed only where it is a curve in space: one on a map, closed, is accepted; mended 2026-12-29 (ADR-0051) | A | `a_loft_about_a_closed_path_on_a_map` |
 | P11 | D3 | `crossing.rs:191` `turn` | A parallelogram of sides near 10⁻¹⁷⁰ is refused as crossing itself, its areas rounding to zero; mended 2026-12-29 (ADR-0012) | A | `a_small_parallelogram` |
 | P12 | D3 | `primitives.rs:18`, `:51`, `:64` | `cuboid` takes a negative x or y and `cone` a negative height, which their Errors say are refused; `torus` takes a negative `minor` as its size, which its Errors do not say | S A | `cuboid_negative`, `cone_negative_height`, `torus_negative_minor` |
-| P13 | D6 | `canonical.rs:739`, `scalar.rs:74` | A parameter of −0 is accepted and written as +0: a radius of `atan2(p, -1) + 4` is 0.858 as made and 7.142 as read back, and both graphs have one hash | S A | `minus_zero` |
-| P14 | D1 | `expr.rs:140` `tangent1`, `graph.rs:128` | `sqrt(k)` at 0, or `asin(k)` at 1, has a tangent of NaN by a parameter k does not depend on, which is then said to reach it: a cylinder of radius `r + sqrt(k)` at k = 0 has a sensitivity of NaN to r | S A | `sqrt_of_a_constant_zero`, `reach_of_an_unrelated`, `asin_one` |
-| P15 | D1 | `expr.rs:184` `tangent2` | `pow(0, n)` by n, and `pow(x, 0)` at 0 by x, have tangents of NaN, both being 0 | S A | `pow_zero_base`, `pow_zero_exponent` |
-| P16 | D1 | `expr.rs:170` `tangent2` | A `min` or `max` whose second operand is NaN has the value of the first and the tangent of the second | S A | `min_with_a_nan` |
-| P17 | D1 | `expr.rs:469` `tangent` | A quotient's tangent divides by the divisor squared, which leaves f64's range where the value does not: 0, NaN or infinity for divisors of 10²⁰⁰, 10⁻²⁰⁰ and 10⁻¹⁷⁰ | S A | `small_divisor`, `large_divisor`, `atan2_and_quotient` |
+| P13 | D6 | `canonical.rs:739`, `scalar.rs:74` | A parameter of −0 is accepted and written as +0: a radius of `atan2(p, -1) + 4` is 0.858 as made and 7.142 as read back, and both graphs have one hash; mended 2026-12-29 (ADR-0014) | S A | `minus_zero` |
+| P14 | D1 | `expr.rs:140` `tangent1`, `graph.rs:128` | `sqrt(k)` at 0, or `asin(k)` at 1, has a tangent of NaN by a parameter k does not depend on, which is then said to reach it: a cylinder of radius `r + sqrt(k)` at k = 0 has a sensitivity of NaN to r; mended 2026-12-29 (ADR-0055) | S A | `sqrt_of_a_constant_zero`, `reach_of_an_unrelated`, `asin_one` |
+| P15 | D1 | `expr.rs:184` `tangent2` | `pow(0, n)` by n, and `pow(x, 0)` at 0 by x, have tangents of NaN, both being 0; mended 2026-12-29 (ADR-0055) | S A | `pow_zero_base`, `pow_zero_exponent` |
+| P16 | D1 | `expr.rs:170` `tangent2` | A `min` or `max` whose second operand is NaN has the value of the first and the tangent of the second; mended 2026-12-29 (ADR-0055) | S A | `min_with_a_nan` |
+| P17 | D1 | `expr.rs:469` `tangent` | A quotient's tangent divides by the divisor squared, which leaves f64's range where the value does not: 0, NaN or infinity for divisors of 10²⁰⁰, 10⁻²⁰⁰ and 10⁻¹⁷⁰; mended 2026-12-29 (ADR-0055) | S A | `small_divisor`, `large_divisor`, `atan2_and_quotient` |
 | P18 | D4 | `curve.rs:360` `chord_parameters` | `Curve::through` says two equal points are not finite; it names point 1 where point 3 is NaN, or where point 0 is infinite | S A | `equal_points`, `nan_point`, `infinite_first` |
 | P19 | D4 | `node.rs:1885` `copies` | A count of 0.5 is refused as not positive | S A | `half_a_copy` |
 | P20 | D4 | `law.rs:152`, `node.rs:224` | A lattice's law whose slope is past the largest float, or whose slope's product is though the slope is not, is refused for its weights or its knots, which are in order | S A | `a_slope_past_the_largest_float`, `a_product_past_the_largest_float` |
@@ -78,7 +78,7 @@ By: **S** the session, **A** the subagent. The tests are at the end of this file
 | P22 | D4 | `canonical.rs:110` `read_with` | A format's number past `u32` is called unreadable, not another version | A | `a_version_past_u32` |
 | P23 | D5 | `canonical.rs:67` `ReadLimits` | All limits but the bytes are said to be held before a node is built; a pattern's copies are counted once it and those before it are | S A | `a_limit_before_any_node` |
 | P24 | D5 | `canonical.rs:58` `read` | `UnknownUnit` is not among its Errors | A | `an_unknown_unit_is_an_error_its_doc_names` |
-| P25 | D5 | `graph.rs:96` `Graph::tangents` | `UnknownNode` is not among its Errors | S | `tangents_by_a_node_not_held` |
+| P25 | D5 | `graph.rs:96` `Graph::tangents` | `UnknownNode` is not among its Errors; mended 2026-12-29 (ADR-0055) | S | `tangents_by_a_node_not_held` |
 | P26 | D5 | `curve.rs:18`, `curve.rs:254`, `law.rs:11` | A parameter is said to run from the first knot to the last; on knots not clamped it runs from knot p to knot n + 1; mended 2026-12-29, such knots refused (ADR-0012) | S A | `first_knot_to_last` |
 | P27 | D5 | `node.rs:1558` `check_profile` | It linked to `crate::crosses`, which is not there; mended by the retrospective of 2026-12-29 | S | `cargo doc --document-private-items` warned |
 | P28 | D2 | `graph.rs:246` `shells` | Each blend or chamfer walked down its operand's chain of transforms and composites: 22.2 s for a file of 7.7 MB; mended 2026-12-29 (ADR-0012) | A | `blends_over_a_long_chain_are_added_in_time` |
@@ -87,6 +87,7 @@ By: **S** the session, **A** the subagent. The tests are at the end of this file
 | P31 | D2 | `crossing.rs:32` `crosses` | A profile's curve with a sample that is no number, its points and weights finite, ended the program; mended 2026-12-29 (ADR-0012) | S | `a_profile_s_curve_of_points_not_finite_is_refused` |
 | P32 | D1 | `node.rs:629` `Scroll::check` | A full turn from an angle where from + 2π less from rounds below 2π, 132 of 1000, was taken as short of one: a wall of no thickness inside, and a B-rep refused; mended 2026-12-29 (ADR-0012) | S | `a_full_turn_from_any_angle_is_a_revolution` |
 | P33 | D1 | `node.rs:739` `Sweep::check_seam` | A sweep along a path on a map whose ends meet in space was taken, its field zero at a wall inside where they meet; mended 2026-12-29 (ADR-0051) | S | `a_path_on_a_map_is_open` |
+| P34 | D1 | `stampo`'s `lib.rs:221` `sensitivity` | A parameter by which a shape's number has a derivative that is not finite, a radius of `2 + sqrt(p)` at p = 0, was answered NaN or an infinity, where what cannot be carried through is refused (ADR-0055); mended 2026-12-29 (ADR-0055) | S | `a_formula_infinitely_steep_is_refused_only_by_what_moves` |
 
 ### Denied
 

@@ -98,8 +98,9 @@ impl Graph {
     ///
     /// # Errors
     ///
-    /// [`GraphError::NotAParameter`], naming `by` as both, if `by` is no parameter; a
-    /// formula's expression's.
+    /// [`GraphError::UnknownNode`] if the graph holds no node `by`;
+    /// [`GraphError::NotAParameter`], naming `by` as both, if it is no parameter; a formula's
+    /// expression's.
     pub fn tangents(&self, by: NodeId) -> Result<Tangents, GraphError> {
         if !matches!(self.get(by)?, Node::Parameter(_)) {
             return Err(GraphError::NotAParameter { node: by, operand: by });

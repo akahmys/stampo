@@ -1,7 +1,7 @@
 # ADR-0055: A sensitivity is a dual number in p carried beside the graph's numbers, one-sided at a tie
 
 - **Status**: Accepted
-- **Date**: 2026-12-05, rewritten 2026-12-10
+- **Date**: 2026-12-05, rewritten 2026-12-29
 
 ## Context
 
@@ -63,6 +63,15 @@ was refused by name. At 10^6 points of the moved sweep in the dev profile, the f
   tangent, so that a min, a max, an absolute value and a hypotenuse of tied terms take the
   derivative towards a larger p, as Q38 measured; a formula's `min`, `max` and `abs`
   likewise.
+- **What does not move carries nothing**: an operand of a formula whose tangent is zero adds
+  none, however steep the function is there (2026-12-29). Taken as a product with the
+  derivative, zero times an infinite one, a radius p + √k at k = 0 had no number for its
+  derivative by p, and a formula of k alone was said to be reached by p. A power is flat where
+  it is constant (0ⁿ by n above 0, x⁰ by x), a min or max passes over an operand that is no
+  number as its value does, and a quotient's, an arctangent's and an arcsine's derivatives are
+  taken without a square that leaves the range of f64 or loses the last places. On 155 684
+  random formulas of two names, 17 730 gained a finite tangent and 960 finite ones that the
+  differences of the values contradicted agree with them; none that agreed was lost.
 - **A search's foot carries the implicit function's tangent** of the condition it meets,
   g(u) = 0, −g_p/g_u, g_p and g_u each taken by evaluating g in the dual type with p or u
   seeded: a path's nearest point, (P(u) − x)·P′(u) = 0; a ruled surface's, (S − x)·S_t = 0
@@ -79,7 +88,10 @@ was refused by name. At 10^6 points of the moved sweep in the dev profile, the f
 - **What p cannot be carried through is refused**, never answered as zero:
   `EvalError::NotDifferentiable`, naming the node and its kind, where p reaches a shell's
   wall, an offset's, an opening's or a closing's surface, a TPMS's sheet, a blend's or a
-  chamfer's redistanced operand, a path on a meridional map, or a foot whose g_u is zero,
+  chamfer's redistanced operand, a path on a meridional map, or a foot whose g_u is zero;
+  where a scalar a shape takes a number from has a tangent that is not finite, as √p's at
+  p = 0, which was answered as no number (2026-12-29), even where that number, a Lipschitz
+  constant declared, does not reach φ;
   p reaching it through any of its operands as well as its own numbers. Such a part that p
   reaches by none of them takes its value with a tangent of zero.
 - **The first public form is at points**: the field and its derivative at given points of

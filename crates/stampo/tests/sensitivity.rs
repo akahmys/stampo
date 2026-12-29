@@ -798,6 +798,32 @@ const SEARCH_BOUND: f64 = 1e-9;
 const MOST_SEARCH_REFERENCE_ERROR: f64 = 5e-10;
 
 /// `(ρ, θ, z)` to `(x, y, z)`.
+/// A cylinder whose radius is `text` of p and k.
+fn formula_radius(text: &str, p: f64, k: f64) -> Result<Vec<Sensitivity>, BoxError> {
+    let mut g = Graph::new(Unit::Millimetre);
+    let p = param(&mut g, p)?;
+    let k = g.add(Node::Parameter(Parameter::new("k", k)))?;
+    let r = g.add(Node::Formula(Formula::new("r", text, vec![p, k])?))?;
+    let root = g.add(Node::Cylinder(Cylinder::new(r, 0.0, 4.0)))?;
+    Ok(sensitivity(&g, root, &settings()?, p, &[[3.0, 0.0, 2.0]])?)
+}
+
+/// A radius p moves and k does not has p's derivative alone, however steep the radius is by
+/// k; one infinitely steep by p itself is refused, its scalar named, and not where a minimum
+/// takes another.
+#[test]
+fn a_formula_infinitely_steep_is_refused_only_by_what_moves() -> Result<(), BoxError> {
+    let got = formula_radius("p + sqrt(k)", 2.0, 0.0)?;
+    assert!((got[0].derivative + 1.0).abs() < 1e-12, "{}", got[0].derivative);
+    let got = formula_radius("min(2 + sqrt(p), 1 + k + p)", 0.0, 0.0)?;
+    assert!((got[0].derivative + 1.0).abs() < 1e-12, "{}", got[0].derivative);
+    for text in ["2 + sqrt(p) + k", "2 + sqrt(p) * sqrt(p) + k", "2 - sqrt(p) + k"] {
+        let error = formula_radius(text, 0.0, 0.0).err().ok_or("taken")?.to_string();
+        assert!(error.contains("node #2: no sensitivity through a scalar"), "{text}: {error}");
+    }
+    Ok(())
+}
+
 fn cyl(rho: f64, theta: f64, z: f64) -> V {
     let (s, c) = theta.sin_cos();
     [rho * c, rho * s, z]

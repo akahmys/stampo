@@ -39,7 +39,9 @@ hash. The human decided:
   rejected.
 - A float as the hex of its bits, −0 as +0: a decimal notation would follow the JSON
   writer's version, and a change of it would change every hash. −0 and +0 were shown to
-  give the same SDF.
+  give the same SDF; but a formula tells them apart, `atan2(p, -1)` being −π and π, so that a
+  graph and what it was written as had one hash and two shapes. A parameter of −0 is taken as
+  +0 when it is made (2026-12-29), and a formula's value is worked out afresh from those.
 - Canonical form: the nodes the root reaches, numbered afresh in depth-first finishing
   order, nodes alike written once. A union's operands keep their order: min is
   commutative, but not between −0 and +0, and the order is the user's.

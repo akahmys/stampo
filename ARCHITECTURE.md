@@ -364,7 +364,8 @@ so that its hash is stable (ADR-0014). The serialized graph is input stampo did 
 - Only the nodes the root reaches are written, numbered afresh in the order a depth-first
   walk finishes them, operands in their order, so the root is last. Nodes alike in kind,
   parameters and canonical operands are written once. A union's operands keep their order.
-- A float is written as the hex of its bits, −0 as +0, which gives the same SDF.
+- A float is written as the hex of its bits, −0 as +0, which gives the same SDF, a parameter of −0
+  being taken as +0 when it is made, since a formula tells them apart.
 - The format is JSON carrying its version, `stampo_param::FORMAT`, 4 since a graph
   carries its unit of length (`Graph::new(unit)`, `Unit`: µm, mm, cm, m, in, a closed set,
   ADR-0019), written after the version as its symbol; another version is refused, read
@@ -393,7 +394,8 @@ passed to its field, by which it compares on a tie of values (ADR-0044 items 2, 
 
 The shape sensitivity ∂φ/∂p to a parameter node p is taken at points by `sensitivity`
 (§7, ADR-0055): `Graph::tangents` gives each scalar node's tangent by p, a formula's by its
-expression differentiated, and whether p reaches each node; the evaluator carries each
+expression differentiated, an operand with no tangent adding none however steep a function is
+there, and whether p reaches each node; the evaluator carries each
 tangent beside its value in the dual number `Sens`, through shapes' constants, transforms,
 a linear pattern's step, a join's lengths, a scroll's angles and centre's z, a loft's
 sections' fractions, and a moved field found numerically, a search's foot polished by one
@@ -401,8 +403,9 @@ Newton step and carrying its implicit tangent, a profile's distance past a corne
 along the way from it, a tie taken one-sided towards a larger p. A
 part p reaches or moves that it is not carried through is refused by
 `EvalError::NotDifferentiable`, naming the node: a part valued from a mesh, a blend's or a
-chamfer's redistanced operand, a path on a meridional map, or a foot whose condition's
-derivative by its parameter is zero. One p reaches by none of them takes its value with a
+chamfer's redistanced operand, a path on a meridional map, a foot whose condition's
+derivative by its parameter is zero, or a scalar a shape takes a number from whose tangent is
+not finite. One p reaches by none of them takes its value with a
 tangent of zero. A point with a coordinate not finite is refused by
 `EvalError::PointNotFinite`, naming its place, before anything is evaluated, by
 `sensitivity` and `faces_at` alike. Both evaluate the root's grid only where a part valued

@@ -10,18 +10,18 @@ of units since the last retrospective, which grows until a retrospective sets it
 (PLANNING.md §7).
 History is in git.
 
-- **Done**: a spline's knots clamped, and what meets at a seam (2026-12-29, ADR-0012, ADR-0051):
-  a curve or a law of other knots is refused, as is a path on a map whose ends meet in space;
-  a profile is taken whatever its knots round to, and a scroll of a full turn is whole from
-  any angle: ten of the register's defects, P1 to P7, P9, P10 and P26, and two more found with
-  them, P32 and P33. P8 waits for the reading of `stampo`, where its cause is.
+- **Done**: a formula's tangents and a parameter of −0 (2026-12-29, ADR-0055, ADR-0014): what
+  does not move carries no tangent however steep a function is, a derivative's steps stay in
+  the range of f64, a derivative that is not finite is refused by `sensitivity`, and −0 is
+  taken as 0, as it is written: six of the register's defects, P13 to P17 and P25, and one more
+  found with them, P34. P8 waits for the reading of `stampo`.
 - **Next**, in the owner's order (2026-11-30), each unit's plan approved first
   (PLANNING.md §7):
   1. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units ([docs/review/rework.md](docs/review/rework.md), R1 to R10) are done;
      the code is read crate by crate, by a subagent given the code alone as well as by
      the session, each finding a test failing before its fix: `stampo-param` is
-     ([docs/review/code.md](docs/review/code.md)), its defects mended next, 14 of the 33
+     ([docs/review/code.md](docs/review/code.md)), its defects mended next, 8 of the 34
      left; then `stampo` in three parts (its shapes' distances; the field,
      its regions and placements; grids, meshes and Hermite data), then `stampo-brep` and
      `xtask`; then the documents against
@@ -131,7 +131,7 @@ History is in git.
   - A redistanced blend operand's value is its mesh's in the field and its own where a
     crossing's face is decided (`grid/offset.rs` `Shifted::dual`), so that a crossing where
     the fillet meets a face may be named the other's (2026-12-28).
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 

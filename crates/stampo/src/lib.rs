@@ -79,7 +79,7 @@ pub use thickness::{ThicknessField, thickness_field, thin_walls};
 pub use visibility::Visibility;
 pub use voids::{Void, closed_voids};
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use brodo::grid::Grid;
@@ -88,7 +88,7 @@ use pentola::sdf::Sdf as LevelSet;
 use stampo_param::internal::{Joined, Meshed, Role, Shape};
 use stampo_param::{
     BlendOperation, FORMAT, Graph, GraphError, Lattice, Node, NodeId, Requirement, Tangents, Tpms,
-    graph_hash,
+    Value, graph_hash,
 };
 
 use crate::bounds::shape_box;
@@ -215,7 +215,8 @@ pub struct Sensitivity {
 /// evaluating the grid where a part valued from a mesh is reached;
 /// [`GraphError::NotAParameter`], naming `parameter` as both, for a
 /// node that is no parameter; [`EvalError::NotDifferentiable`] where the parameter reaches
-/// or moves a part it is not carried through, naming the part;
+/// or moves a part it is not carried through, naming the part, or gives a shape's number a
+/// derivative that is not finite, naming the scalar;
 /// [`EvalError::PointNotFinite`] for the first point with a coordinate not finite, before
 /// anything is evaluated.
 pub fn sensitivity(
@@ -227,6 +228,7 @@ pub fn sensitivity(
 ) -> Result<Vec<Sensitivity>, EvalError> {
     finite_points(points)?;
     let tangents = Arc::new(graph.tangents(parameter)?);
+    finite_tangents(graph, root, &tangents)?;
     // One walk for the meshes kept and the field: a part is found by its place in it, and
     // two parts alike but for their tangents have places apart.
     let walked = Walked::new(graph, root, settings, Some(Arc::clone(&tangents)))?;
@@ -236,6 +238,27 @@ pub fn sensitivity(
         .iter()
         .map(|p| Ok(Sensitivity { value: field.plain(*p)?, derivative: field.sensitivity(*p)? }))
         .collect()
+}
+
+/// Refuses a scalar that a node `root` reaches takes a number from, its tangent not finite: a
+/// derivative made of it would be no number, or a tie decided by one (ADR-0055). A formula
+/// whose operands' alone are not finite is judged by its own.
+fn finite_tangents(graph: &Graph, root: NodeId, by: &Tangents) -> Result<(), EvalError> {
+    let mut seen = BTreeSet::from([root]);
+    let mut stack = vec![root];
+    while let Some(id) = stack.pop() {
+        for node in graph.get(id)?.operands() {
+            if graph.get(node)?.scalar_name().is_none() {
+                if seen.insert(node) {
+                    stack.push(node);
+                }
+            } else if !by.of(Value::Scalar(node)).is_finite() {
+                let kind = "scalar whose derivative is not finite";
+                return Err(EvalError::NotDifferentiable { node, kind });
+            }
+        }
+    }
+    Ok(())
 }
 
 /// Refuses the first of `points` with a coordinate that is not finite, whose field no step

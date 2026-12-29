@@ -6,6 +6,14 @@ they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
 ## Unreleased
 
+`sensitivity` refuses, with `EvalError::NotDifferentiable` naming the scalar, a parameter by
+which a number a shape takes has a derivative that is not finite, such as `sqrt(p)` at 0, where
+it answered NaN or an infinity (ADR-0055). A formula's derivative is no longer NaN for an operand
+the parameter does not reach, for `pow` at a base or an exponent of 0, or for a divisor far from
+1 in size, nor that of the wrong operand of a `min` or `max` of which one is no number. A
+parameter of −0 is taken as 0, as it is written: a formula that tells the two apart, by `atan2`
+or a division, may come to another value (ADR-0014).
+
 A graph no longer takes a curve or a law whose knots are not clamped, held one time more than
 the degree at each end and no more than the degree between: `GraphError::InvalidParameter`,
 `Requirement::Clamped`, a new variant an exhaustive match must take (ADR-0012). Such a spline

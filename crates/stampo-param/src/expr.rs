@@ -13,6 +13,7 @@
 //! a chain of 500 additions read within the limits would nest 500 deep and be refused when
 //! read back, as the fuzzer `parse_expression` found (2026-10-24).
 
+use core::cmp::Ordering;
 use core::fmt;
 
 /// The most bytes an expression's text may hold.
@@ -136,9 +137,13 @@ impl Function {
         Self::ALL.into_iter().find(|f| f.name() == name)
     }
 
-    /// A one-operand function's value and tangent (ADR-0055).
+    /// A one-operand function's value and tangent (ADR-0055): none where its operand has none,
+    /// however steep the function is there.
     fn tangent1(self, (a, da): (f64, f64)) -> (f64, f64) {
         let v = self.apply(a, 0.0);
+        if da == 0.0 {
+            return (v, 0.0);
+        }
         let d = match self {
             Self::Sqrt => da / (2.0 * v),
             Self::Abs => {
@@ -153,39 +158,50 @@ impl Function {
             Self::Sin => a.cos() * da,
             Self::Cos => -a.sin() * da,
             Self::Tan => da / (a.cos() * a.cos()),
-            Self::Asin => da / (1.0 - a * a).sqrt(),
-            Self::Acos => -da / (1.0 - a * a).sqrt(),
-            Self::Atan => da / (1.0 + a * a),
+            Self::Asin => da / ((1.0 - a) * (1.0 + a)).sqrt(),
+            Self::Acos => -da / ((1.0 - a) * (1.0 + a)).sqrt(),
+            Self::Atan => {
+                let h = a.hypot(1.0);
+                da / h / h
+            }
             Self::Min | Self::Max | Self::Pow | Self::Atan2 => f64::NAN,
         };
         (v, d)
     }
 
     /// A two-operand function's value and tangent, a tie of a min's or a max's values
-    /// one-sided towards a larger parameter (ADR-0055).
+    /// one-sided towards a larger parameter, and one that is no number passed over as the
+    /// value passes it over (ADR-0055).
     fn tangent2(self, (a, da): (f64, f64), (b, db): (f64, f64)) -> (f64, f64) {
         let v = self.apply(a, b);
+        if da == 0.0 && db == 0.0 {
+            return (v, 0.0);
+        }
         let d = match self {
             // By value, then by tangent: the dual's order.
-            Self::Min => {
-                if (a, da) <= (b, db) {
-                    da
-                } else {
-                    db
-                }
-            }
-            Self::Max => {
-                if (a, da) >= (b, db) {
-                    da
-                } else {
-                    db
+            Self::Min | Self::Max => {
+                let least = matches!(self, Self::Min);
+                let order = if least { a.partial_cmp(&b) } else { b.partial_cmp(&a) };
+                match order {
+                    Some(Ordering::Less) => da,
+                    Some(Ordering::Greater) => db,
+                    Some(Ordering::Equal) if da.is_nan() => da,
+                    Some(Ordering::Equal) if (if least { da <= db } else { da >= db }) => da,
+                    None if b.is_nan() => da,
+                    Some(Ordering::Equal) | None => db,
                 }
             }
             Self::Pow => {
-                let by_base = if db == 0.0 { 0.0 } else { v * a.ln() * db };
-                b * a.powf(b - 1.0) * da + by_base
+                // x⁰ is 1 at every x, and 0ⁿ is 0 at every n above 0.
+                let by_base = if b == 0.0 { 0.0 } else { along(da, b * a.powf(b - 1.0)) };
+                let flat = a == 0.0 && b > 0.0;
+                let by_exponent = if flat { 0.0 } else { along(db, v * a.ln()) };
+                by_base + by_exponent
             }
-            Self::Atan2 => (b * da - a * db) / (a * a + b * b),
+            Self::Atan2 => {
+                let h = a.hypot(b);
+                (along(da, b / h) - along(db, a / h)) / h
+            }
             Self::Sqrt
             | Self::Abs
             | Self::Exp
@@ -218,6 +234,12 @@ impl Function {
             Self::Atan2 => a.atan2(b),
         }
     }
+}
+
+/// A tangent `d` times the derivative `by`: none where `d` is none, whatever `by` is, as
+/// what does not move carries nothing (ADR-0055).
+fn along(d: f64, by: f64) -> f64 {
+    if d == 0.0 { 0.0 } else { d * by }
 }
 
 /// A binary operator.
@@ -435,7 +457,9 @@ impl Expression {
 
     /// Its value and its tangent, each name's given by `value`, by forward
     /// differentiation: a min or max takes the operand that `evaluate` does, the second on a
-    /// tie of values only when its tangent is the larger (max) or smaller (min).
+    /// tie of values only when its tangent is the larger (max) or smaller (min). What has no
+    /// tangent carries none, however steep a function is at its value; one that moves where a
+    /// function is infinitely steep, a square root's at 0, has a tangent not finite.
     ///
     /// # Errors
     ///
@@ -465,8 +489,12 @@ impl Expression {
                     match binary {
                         Binary::Add => (a + b, da + db),
                         Binary::Subtract => (a - b, da - db),
-                        Binary::Multiply => (a * b, da * b + a * db),
-                        Binary::Divide => (a / b, (da * b - a * db) / (b * b)),
+                        Binary::Multiply => (a * b, along(da, b) + along(db, a)),
+                        Binary::Divide => {
+                            // By the divisor itself, its square leaving the range of f64.
+                            let part = |d: f64| if d == 0.0 { 0.0 } else { d / b };
+                            (a / b, part(da) - along(part(db), a / b))
+                        }
                     }
                 }
                 Op::Call(function) => {
