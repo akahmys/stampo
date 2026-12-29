@@ -77,7 +77,7 @@ By: **S** the session, **A** the subagent. The tests are at the end of this file
 | P24 | D5 | `canonical.rs:58` `read` | `UnknownUnit` is not among its Errors | A | `an_unknown_unit_is_an_error_its_doc_names` |
 | P25 | D5 | `graph.rs:96` `Graph::tangents` | `UnknownNode` is not among its Errors | S | `tangents_by_a_node_not_held` |
 | P26 | D5 | `curve.rs:18`, `curve.rs:254`, `law.rs:11` | A parameter is said to run from the first knot to the last; on knots not clamped it runs from knot p to knot n + 1 | S A | `first_knot_to_last` |
-| P27 | D5 | `node.rs:1558` `check_profile` | It links to `crate::crosses`, which is not there | S | `cargo doc --document-private-items` warns |
+| P27 | D5 | `node.rs:1558` `check_profile` | It linked to `crate::crosses`, which is not there; mended by the retrospective of 2026-12-29 | S | `cargo doc --document-private-items` warned |
 
 ### Denied
 

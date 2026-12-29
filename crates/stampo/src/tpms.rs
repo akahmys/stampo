@@ -143,7 +143,7 @@ impl Placed {
 /// # Errors
 ///
 /// [`EvalError::OutOfRange`] if the box of g's leaves passes brodo's coordinates; those of
-/// [`surface_nets`]; brodo's errors from editing and reading the grids.
+/// [`grid_mesh`]; brodo's errors from editing and reading the grids.
 pub(crate) fn cut(
     node: NodeId,
     body: LevelSet,

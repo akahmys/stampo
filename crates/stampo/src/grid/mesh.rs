@@ -19,7 +19,7 @@ use brodo::topology::LeafNumber;
 use brodo::tree::Coord;
 
 use super::OpError;
-use super::layers::{LEAF_EDGE, LEAF_VOXELS};
+use super::layers::{LEAF_EDGE, LEAF_VOXELS, joined};
 
 /// A triangle mesh: vertices in world coordinates, and triangles as three indices into
 /// them, counter-clockwise seen from outside.
@@ -82,11 +82,6 @@ pub(crate) fn nets(
     let t = grid.topology();
     let each = |n: LeafNumber, _: &[f32; LEAF_VOXELS]| {
         Part::of_leaf(grid, transform, n, keep).map(|part| vec![part])
-    };
-    let joined = |a: Result<Vec<Part>, OpError>, b: Result<Vec<Part>, OpError>| {
-        let mut a = a?;
-        a.extend(b?);
-        Ok(a)
     };
     let parts = par_reduce(t, grid.field(), Ok(Vec::new()), each, joined)??;
     let (mut mesh, mut shared) = (Mesh::default(), BTreeMap::new());

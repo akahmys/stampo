@@ -44,7 +44,7 @@ impl Place {
     }
 
     /// The place of copy `k` of `count` of a circular pattern's here: turned on about z, by
-    /// [`crate::copy_angle`].
+    /// [`transform::copy_angle`].
     fn turned(self, k: u32, count: u32) -> Self {
         Self { angle: transform::copy_angle(self.angle(), k, count).to_bits(), row: self.row }
     }
@@ -175,7 +175,7 @@ impl Placements {
     /// # Errors
     ///
     /// The graph's; [`EvalError::TooManyPlacements`] for a part moved past
-    /// [`MAX_PLACEMENTS`]; [`EvalError::PlacedLattice`] for a lattice anywhere but at
+    /// `MAX_PLACEMENTS`; [`EvalError::PlacedLattice`] for a lattice anywhere but at
     /// [`Place::ROOT`].
     pub fn parts(
         &mut self,

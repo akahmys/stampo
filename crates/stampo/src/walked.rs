@@ -24,7 +24,7 @@ pub(crate) type Parts = BTreeMap<Instance, Vec<Instance>>;
 /// Patterns nest, so instances multiply; each costs at least one region, so the walk stops
 /// as soon as there are more than `most`, before it is finished, and takes a pattern's
 /// copies one at a time, so that one of many copies is refused holding little (TESTING.md
-/// T10); the general parts stop past [`crate::MAX_PLACEMENTS`].
+/// T10); the general parts stop past [`crate::instance::MAX_PLACEMENTS`].
 ///
 /// # Errors
 ///

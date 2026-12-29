@@ -54,7 +54,7 @@ pub(crate) fn bounds(graph: &Graph, id: NodeId) -> Result<([f64; 3], [f64; 3]), 
             Ok(([-rho, -rho, z_min], [rho, rho, z_max]))
         }
         Node::Curve3d(c) => {
-            let Hull([lo, hi]) = Hull::of(c.points());
+            let Hull([lo, hi]) = Hull::of(c.points().iter().copied());
             Ok((lo, hi))
         }
         Node::Cylinder(_)

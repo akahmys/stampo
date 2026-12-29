@@ -24,6 +24,7 @@ use stampo_param::NodeId;
 
 use crate::Sheets;
 use crate::error::EvalError;
+use crate::grid::layers::joined;
 use crate::point::{Decided, Decider, Pointwise, join_face};
 use crate::reach::Walk;
 use crate::scalar::{Dual, Scalar};
@@ -94,11 +95,6 @@ impl<'g> Asked<'g> {
         // the first error, the lowest leaf's, are those of a walk of the leaves in turn.
         let each = |leaf, own: &[u8; LEAF_VOXELS]| {
             self.leaf(&t, &signs, settings, leaf, own).map(|found| vec![found])
-        };
-        let joined = |a: Result<Vec<_>, EvalError>, b: Result<Vec<_>, EvalError>| {
-            let mut a = a?;
-            a.extend(b?);
-            Ok(a)
         };
         let leaves = par_reduce(&t, &signs, Ok(Vec::new()), each, joined)??;
         let mut names = BTreeMap::new();

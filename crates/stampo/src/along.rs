@@ -21,6 +21,8 @@ use stampo_param::{Curve, Curve3d};
 use crate::curve::{self, Side};
 use crate::error::EvalError;
 use crate::map::Meridional;
+use crate::piece::Hull;
+use crate::surface::foot;
 use crate::vector::{dot, sub};
 
 /// The most pieces halved for one point.
@@ -94,16 +96,9 @@ fn most(rows: &[[f64; 4]], f: impl Fn(&[f64; 4]) -> f64) -> f64 {
     rows.iter().map(f).fold(0.0, f64::max)
 }
 
-/// The box of `points`, its low corner and its high one.
-fn hull<const D: usize>(points: impl Iterator<Item = [f64; D]>) -> [[f64; D]; 2] {
-    points.fold([[f64::INFINITY; D], [f64::NEG_INFINITY; D]], |[lo, hi], q| {
-        [core::array::from_fn(|c| lo[c].min(q[c])), core::array::from_fn(|c| hi[c].max(q[c]))]
-    })
-}
-
 /// The longest side of the box of `points`.
 fn extent<const D: usize>(points: &[[f64; D]]) -> f64 {
-    let [lo, hi] = hull(points.iter().copied());
+    let Hull([lo, hi]) = Hull::of(points.iter().copied());
     (0..D).map(|c| hi[c] - lo[c]).fold(0.0, f64::max)
 }
 
@@ -132,7 +127,7 @@ impl Arc {
     /// polynomial lies in its Bernstein rows' hull, and its derivatives' rows are their
     /// differences. A is taken about the box's middle, where C is no longer than the box.
     fn bounds(&self) -> Bounds {
-        let [lo, hi] = hull(self.rows.iter().map(place));
+        let Hull([lo, hi]) = Hull::of(self.rows.iter().map(place));
         let o: [f64; 3] = core::array::from_fn(|c| 0.5 * (lo[c] + hi[c]));
         let long = |r: &[f64; 4]| (r[0] * r[0] + r[1] * r[1] + r[2] * r[2]).sqrt();
         let about: Vec<[f64; 4]> = self
@@ -517,7 +512,7 @@ impl Ready {
         squared: &impl By,
         slope: &impl By,
     ) -> Result<(f64, f64), EvalError> {
-        let values: Vec<f64> = self.rulings.iter().map(|ends| from_ruling(p, *ends)).collect();
+        let values: Vec<f64> = self.rulings.iter().map(|[a, b]| foot(p, *a, *b).2).collect();
         let (mut best, beside) = self.first(&values);
         best.narrow(beside, squared, slope)?;
         let far = p.iter().fold(self.far, |m, c| m.max(c.abs()));
@@ -655,15 +650,6 @@ fn zero(
         }
     }
     Ok(0.5 * (a + b))
-}
-
-/// The squared distance from `p` to the segment from `a` to `b`.
-fn from_ruling(p: [f64; 3], [a, b]: [[f64; 3]; 2]) -> f64 {
-    let d = sub(b, a);
-    let length = dot(d, d);
-    let s = if length > 0.0 { (dot(sub(p, a), d) / length).clamp(0.0, 1.0) } else { 0.0 };
-    let off: [f64; 3] = core::array::from_fn(|c| p[c] - (a[c] + s * d[c]));
-    dot(off, off)
 }
 
 #[cfg(test)]

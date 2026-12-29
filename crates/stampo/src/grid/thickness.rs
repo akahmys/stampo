@@ -18,6 +18,7 @@ use brodo::parallel::par_reduce;
 use brodo::topology::{LeafNumber, Location, Topology};
 use brodo::tree::Coord;
 
+use super::layers::joined;
 use super::layers::{
     Edit, LEAF_EDGE, LEAF_VOXELS, apply, of_regions, origins, region_origin, set_tiles,
     steps_within, to_f32,
@@ -238,11 +239,6 @@ fn medial_balls(medial: &Medial<'_>) -> Result<Vec<Ball>, OpError> {
             }
         }
         Ok(balls)
-    };
-    let joined = |a: Result<Vec<Ball>, OpError>, b: Result<Vec<Ball>, OpError>| {
-        let mut a = a?;
-        a.extend(b?);
-        Ok(a)
     };
     let mut balls = par_reduce(t, medial.depths.field(), Ok(Vec::new()), each, joined)??;
     balls.sort_by(|a, b| b.r.total_cmp(&a.r).then_with(|| a.voxel.cmp(&b.voxel)));
@@ -488,11 +484,6 @@ fn medial_thin(
             }
         }
         Ok(thin)
-    };
-    let joined = |a: Result<Vec<_>, OpError>, b: Result<Vec<_>, OpError>| {
-        let mut a = a?;
-        a.extend(b?);
-        Ok(a)
     };
     par_reduce(t, depths.field(), Ok(Vec::new()), each, joined)?
 }

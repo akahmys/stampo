@@ -163,7 +163,7 @@ pub(crate) fn foot_s(p: [Sens; 3], a: [Sens; 3], b: [Sens; 3]) -> (Sens, [Sens; 
 
 /// The point of the segment from `a` to `b` nearest `p`: its parameter, the point, and its
 /// squared distance from `p`.
-fn foot(p: [f64; 3], a: [f64; 3], b: [f64; 3]) -> (f64, [f64; 3], f64) {
+pub(crate) fn foot(p: [f64; 3], a: [f64; 3], b: [f64; 3]) -> (f64, [f64; 3], f64) {
     let d = sub(b, a);
     let length = dot(d, d);
     let along = dot(sub(p, a), d);

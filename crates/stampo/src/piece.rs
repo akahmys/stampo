@@ -65,10 +65,16 @@ impl Poly {
 pub(crate) struct Hull<const D: usize>(pub(crate) [[f64; D]; 2]);
 
 impl<const D: usize> Hull<D> {
-    pub(crate) fn of(points: &[[f64; D]]) -> Self {
-        Self(points.iter().fold([[f64::INFINITY; D], [f64::NEG_INFINITY; D]], |[lo, hi], q| {
-            [core::array::from_fn(|c| lo[c].min(q[c])), core::array::from_fn(|c| hi[c].max(q[c]))]
-        }))
+    pub(crate) fn of(points: impl IntoIterator<Item = [f64; D]>) -> Self {
+        Self(points.into_iter().fold(
+            [[f64::INFINITY; D], [f64::NEG_INFINITY; D]],
+            |[lo, hi], q| {
+                [
+                    core::array::from_fn(|c| lo[c].min(q[c])),
+                    core::array::from_fn(|c| hi[c].max(q[c])),
+                ]
+            },
+        ))
     }
 
     /// The square of the distance from `p` to the box, 0 inside.
@@ -159,7 +165,7 @@ impl<const D: usize> Piece<D> {
             knots: ends,
             origin,
             ends: [at(rows.first()?), at(rows.last()?)],
-            hull: Hull::of(own),
+            hull: Hull::of(own.iter().copied()),
             still,
             moving,
         })

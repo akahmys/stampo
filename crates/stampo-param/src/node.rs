@@ -1555,7 +1555,7 @@ pub const MIN_PROFILE_VERTICES: usize = 3;
 
 /// Refuses a profile of fewer than three vertices, with a coordinate not finite, with an
 /// edge of length zero, the last edge joining the last vertex to the first, or crossing
-/// itself ([`crosses`](crate::crosses)).
+/// itself ([`crosses`](crate::crossing::crosses)).
 fn check_profile(node: NodeId, profile: &[[f64; 2]]) -> Result<(), GraphError> {
     let count = profile.len();
     if count < MIN_PROFILE_VERTICES {

@@ -9,7 +9,7 @@
 //! [`Brep::fused`] fuses them into one. Each solid passes arris's fast check. Other nodes are refused by [`BrepError::Unsupported`] until
 //! they are built.
 //!
-//! STEP is read by running OpenCASCADE's DRAWEXE, which the user installs: [`read`] gives
+//! STEP is read by running OpenCASCADE's DRAWEXE, which the user installs: [`read()`] gives
 //! a file's triangulation, each triangle with the face it came from.
 
 /// arris, at the version stampo-brep is built with, so that its types are the ones
@@ -90,7 +90,8 @@ impl Brep {
     }
 
     /// The names of its faces, each solid's in its shell's order: the name of the SDF's face
-    /// each was built from, as Hermite data and a named mesh give it (ADR-0038), so that pieces of one face share its name.
+    /// each was built from, as Hermite data and a named mesh give it (ADR-0038),
+    /// so that pieces of one face share its name.
     #[must_use]
     pub fn face_names(&self) -> &[String] {
         &self.faces

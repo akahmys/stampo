@@ -477,7 +477,7 @@ impl Span {
                 outward(curve::tangent(curve, knots[1], Side::Before)?, turn),
             ]
         };
-        let hull = Hull::of(points);
+        let hull = Hull::of(points.iter().copied());
         let piece = OnceLock::new();
         Ok(Self { ends, knots, straight, out: point, point, hull, normals, last: number, piece })
     }

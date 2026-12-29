@@ -25,6 +25,14 @@ pub(crate) fn region_origin(o: [i64; 3]) -> Option<Coord> {
     Some(out)
 }
 
+/// What two parts of a grid's leaves gave, walked in parallel, in the leaves' order: the first
+/// error is the lowest leaf's.
+pub(crate) fn joined<T, E>(a: Result<Vec<T>, E>, b: Result<Vec<T>, E>) -> Result<Vec<T>, E> {
+    let mut a = a?;
+    a.extend(b?);
+    Ok(a)
+}
+
 /// Each tile of `grid` set to what `value` gives from its origin and its value.
 pub(crate) fn set_tiles(
     grid: &mut Grid<f32>,

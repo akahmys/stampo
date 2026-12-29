@@ -16,6 +16,7 @@ use stampo_param::{Graph, NodeId};
 
 use crate::error::EvalError;
 use crate::field::shape_field;
+use crate::grid::layers::joined;
 use crate::grid::mesh::{Mesh, nets};
 use crate::instance::{Place, Placements};
 use crate::reach::Walk;
@@ -206,11 +207,6 @@ pub fn named_mesh(
             })
             .collect();
         named.map(|named| vec![named])
-    };
-    let joined = |a: Result<Vec<_>, EvalError>, b: Result<Vec<_>, EvalError>| {
-        let mut a = a?;
-        a.extend(b?);
-        Ok(a)
     };
     let leaves = par_reduce(sdf.grid.topology(), sdf.grid.field(), Ok(Vec::new()), each, joined)??;
     let mut keys = Vec::with_capacity(edges.iter().map(Vec::len).sum());
