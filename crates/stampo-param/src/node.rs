@@ -775,14 +775,20 @@ impl Sweep {
         {
             return Err(GraphError::invalid(id, "scale", Requirement::SameAtBothEnds));
         }
-        if let Some((a, b)) = ends(self.twist) {
-            let ((sin_a, cos_a), (sin_b, cos_b)) = (a.sin_cos(), b.sin_cos());
-            if (sin_b - sin_a).hypot(cos_b - cos_a) > SEAM_ANGLE {
-                return Err(GraphError::invalid(id, "twist", Requirement::WholeTurns));
-            }
+        if let Some((a, b)) = ends(self.twist)
+            && !whole_turns_apart(*a, *b)
+        {
+            return Err(GraphError::invalid(id, "twist", Requirement::WholeTurns));
         }
         Ok(())
     }
+}
+
+/// Whether the angles, finite, point one way within [`SEAM_ANGLE`]: by their directions, so that
+/// two whose difference passes the largest float are told apart.
+fn whole_turns_apart(a: f64, b: f64) -> bool {
+    let ((sin_a, cos_a), (sin_b, cos_b)) = (a.sin_cos(), b.sin_cos());
+    (sin_b - sin_a).hypot(cos_b - cos_a) <= SEAM_ANGLE
 }
 
 /// Refuses a path on a map whose ends meet in space, their m′ the same and their θ a whole
@@ -799,8 +805,7 @@ fn open_on_map<'g>(
     let (Some([m0, from]), Some([m1, to])) = (curve.points().first(), curve.points().last()) else {
         return Ok(());
     };
-    let ((sin0, cos0), (sin1, cos1)) = (from.sin_cos(), to.sin_cos());
-    if m1 - m0 == 0.0 && (sin1 - sin0).hypot(cos1 - cos0) <= SEAM_ANGLE {
+    if m1 - m0 == 0.0 && whole_turns_apart(*from, *to) {
         return Err(GraphError::invalid(id, "path", Requirement::Open));
     }
     Ok(())
@@ -1879,8 +1884,18 @@ fn finite_positive(
     named: (&'static str, Value),
 ) -> Result<f64, GraphError> {
     let [value] = finite(node, number, [named])?;
+    positive_number(node, named.0, value)
+}
+
+/// `value`, the node's `parameter`, refused unless finite, then unless above zero.
+pub(crate) fn positive_number(
+    node: NodeId,
+    parameter: &'static str,
+    value: f64,
+) -> Result<f64, GraphError> {
+    finite_number(node, parameter, value)?;
     if value <= 0.0 {
-        return Err(GraphError::invalid(node, named.0, Requirement::Positive));
+        return Err(GraphError::invalid(node, parameter, Requirement::Positive));
     }
     Ok(value)
 }

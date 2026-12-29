@@ -5,21 +5,15 @@
 //! along one run of its spans (ADR-0012, amended 2026-11-09).
 
 use crate::curve::Curve;
-use crate::error::{GraphError, Requirement};
+use crate::error::GraphError;
 use crate::graph::{Graph, NodeId};
-use crate::node::{Extrusion, Node, Profile, Revolution};
+use crate::node::{Extrusion, Node, Profile, Revolution, positive_number};
 
 /// Refuses the primitive's length `parameter` unless finite and above zero, before a node of it
 /// is added, naming the id its first would have had.
 fn length(graph: &Graph, parameter: &'static str, value: f64) -> Result<(), GraphError> {
     let node = NodeId::from_index(u32::try_from(graph.len()).map_err(|_| GraphError::Full)?);
-    if !value.is_finite() {
-        return Err(GraphError::invalid(node, parameter, Requirement::Finite));
-    }
-    if value <= 0.0 {
-        return Err(GraphError::invalid(node, parameter, Requirement::Positive));
-    }
-    Ok(())
+    positive_number(node, parameter, value).map(|_| ())
 }
 
 /// A box of `size`, its edges along the axes and its centre at the origin: its rectangle in

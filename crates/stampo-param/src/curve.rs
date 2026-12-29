@@ -258,7 +258,7 @@ impl Curve {
 
     pub(crate) fn check(&self, node: NodeId) -> Result<(), GraphError> {
         check_spline(node, self.degree, &self.knots, self.points.len(), &self.weights)?;
-        finite_rows(node, "points", &self.points, &self.weights)
+        finite_rows(node, "points", self.points.iter().copied(), &self.weights)
     }
 }
 
@@ -348,7 +348,7 @@ impl Curve3d {
 
     pub(crate) fn check(&self, node: NodeId) -> Result<(), GraphError> {
         check_spline(node, self.degree, &self.knots, self.points.len(), &self.weights)?;
-        finite_rows(node, "points", &self.points, &self.weights)
+        finite_rows(node, "points", self.points.iter().copied(), &self.weights)
     }
 }
 
@@ -408,11 +408,11 @@ fn closed<const D: usize>(degree: u32, knots: &[f64], points: &[[f64; D]]) -> bo
 pub(crate) fn finite_rows<const D: usize>(
     node: NodeId,
     parameter: &'static str,
-    points: &[[f64; D]],
+    points: impl IntoIterator<Item = [f64; D]>,
     weights: &[f64],
 ) -> Result<(), GraphError> {
-    points.iter().zip(weights).try_for_each(|(point, w)| {
-        finite_all(node, parameter, point)?;
+    points.into_iter().zip(weights).try_for_each(|(point, w)| {
+        finite_all(node, parameter, &point)?;
         finite_all(node, parameter, &point.map(|c| w * c))
     })
 }
@@ -465,11 +465,11 @@ pub(crate) fn check_spline(
     if let Some(at) = knots.windows(2).position(|pair| matches!(pair, [a, b] if b < a)) {
         return Err(GraphError::DecreasingKnots { node, at: at + 1 });
     }
-    match (knots.first(), knots.last()) {
-        (Some(first), Some(last)) if first < last && clamped(order, knots) => Ok(()),
-        (Some(first), Some(last)) if first < last => {
-            Err(GraphError::invalid(node, "knots", Requirement::Clamped))
-        }
-        _ => Err(GraphError::EmptyRange { node, lower: "first knot", upper: "last knot" }),
+    if knots.first() >= knots.last() {
+        return Err(GraphError::EmptyRange { node, lower: "first knot", upper: "last knot" });
     }
+    if !clamped(order, knots) {
+        return Err(GraphError::invalid(node, "knots", Requirement::Clamped));
+    }
+    Ok(())
 }

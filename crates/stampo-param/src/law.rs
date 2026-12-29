@@ -131,8 +131,7 @@ impl Law {
 
     pub(crate) fn check(&self, node: NodeId) -> Result<(), GraphError> {
         check_spline(node, self.degree, &self.knots, self.values.len(), &self.weights)?;
-        let values: Vec<[f64; 1]> = self.values.iter().map(|v| [*v]).collect();
-        finite_rows(node, "values", &values, &self.weights)
+        finite_rows(node, "values", self.values.iter().map(|v| [*v]), &self.weights)
     }
 }
 
