@@ -49,7 +49,7 @@ grep -E '^ *echo "\[' scripts/audit/verify_compliance.sh
 | `cargo tree … -i cc` per member and target | 12 |
 | test files in `src/` and `#[ignore]` reasons | T1 |
 | a test file that instantiates a template and writes STL calls `thin_walls` | T11 |
-| `scripts/audit/documents.py`, and `cargo doc` with warnings denied | AGENTS.md writing rules 1, 2, 6, the ADR index and an amended ADR's Status, no `CLAUDE.md`, and every `<DOCUMENT>.md §N` naming a section it has (ADR-0039); Rule 10 |
+| `scripts/audit/documents.py`, and `cargo doc` with warnings denied, without the private items and with them | AGENTS.md writing rules 1, 2, 6, the ADR index and an amended ADR's Status, no `CLAUDE.md`, and every `<DOCUMENT>.md §N` naming a section it has (ADR-0039); Rule 10 |
 | `cargo deny check` | 13 |
 | `cargo deny check licenses` on `fuzz/`, its own workspace | 13 |
 | `cargo tree --workspace -e normal -i png`: the workspace's normal build reaches no `png`, brodo's optional output left out | TESTING.md T10 |

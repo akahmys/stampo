@@ -72,7 +72,15 @@ plant_crate png MIT ''
 plant_crate dirty GPL-3.0-only 'pub fn f(v: &[u32]) -> u32 { v[0] + Some(1).unwrap() }' cc png
 plant_crate tidy MIT 'pub fn f(v: &[u32]) -> Option<&u32> { v.first() }'
 plant_crate broken MIT 'pub fn f() -> u32 {'
+plant_crate linked MIT 'pub fn f() { g() }
+/// As [`f`].
+fn g() {}'
+plant_crate unlinked MIT 'pub fn f() { g() }
+/// As [`h`].
+fn g() {}'
 dirty=$PLANT/dirty/Cargo.toml tidy=$PLANT/tidy/Cargo.toml
+expect 0 "a private item's link that resolves" documented "$PLANT/linked/Cargo.toml"
+expect 1 "a private item's link to nothing" documented "$PLANT/unlinked/Cargo.toml"
 target=x86_64-unknown-linux-gnu
 expect 1 "a member pulling cc" cc_reached "$dirty" dirty "$target"
 expect 0 "a member pulling no cc" cc_reached "$tidy" tidy "$target"

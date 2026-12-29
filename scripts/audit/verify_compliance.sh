@@ -134,9 +134,7 @@ else echo "  PASS"; fi
 
 echo "[Docs] Language, tense, links, ADR index, rustdoc..."
 python3 scripts/audit/documents.py || ERROR=1
-if ! out=$(RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --quiet 2>&1); then
-    echo "$out" | head -20; fail "cargo doc"
-fi
+documented Cargo.toml || fail "cargo doc"
 
 echo "[Rule 13] cargo deny check (licences, advisories, bans, sources)..."
 denied deny.toml Cargo.toml

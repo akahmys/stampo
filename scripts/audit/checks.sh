@@ -58,6 +58,22 @@ cc_reached() {
     return $status
 }
 
+# The documentation of the workspace of the manifest $1 that rustdoc warns of, a link that does
+# not resolve among it, once as a user sees it and once with the private items (Rule 10):
+# without them a comment on a private item is not read. cargo's status does not tell a
+# warning denied from its own failure: both are 1.
+documented() {
+    local manifest=$1 private out status=0
+    for private in "" --document-private-items; do
+        # $private is one word or none.
+        out=$(RUSTDOCFLAGS="-D warnings" cargo doc --manifest-path "$manifest" --workspace \
+            --no-deps --quiet $private 2>&1) && continue
+        echo "$out" | grep -E "^error|^ *-->" | head -20
+        status=1
+    done
+    return $status
+}
+
 # Whether the normal build of the workspace of the manifest $1 reaches the package $2
 # (T10).
 reaches() {

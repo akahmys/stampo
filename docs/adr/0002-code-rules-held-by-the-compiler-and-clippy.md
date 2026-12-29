@@ -1,7 +1,7 @@
 # ADR-0002: Code rules are held by the compiler and clippy, and Power of 10 is adopted in part
 
 - **Status**: Accepted
-- **Date**: 2026-10-16, rewritten 2026-12-28
+- **Date**: 2026-10-16, rewritten 2026-12-28 and 2026-12-29
 
 ## Context
 
@@ -33,6 +33,10 @@ its intent.
   times as recursion that is not there, each renamed and its gate run again: `signed`
   (3130bd8), `normal` (61a900e) and `bezier` (aaad883) (the retrospective of 2026-12-28, the
   owner deciding).
+- `cargo doc` runs with the private items as well as without them: Rule 10 says every link
+  resolves, and the gate read the public items' alone, which left four links to nothing and
+  two rustdoc warns of in three crates, one of them found by the review's reading (its P27)
+  (the retrospective of 2026-12-29, the owner deciding).
 
 ## Consequences
 
