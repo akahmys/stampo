@@ -90,6 +90,35 @@ fn a_full_turn_unscaled_is_a_revolution() -> Result<(), BoxError> {
     Ok(())
 }
 
+/// A square turned a full turn is the revolution from whatever angle it starts, 2π added to
+/// the angle being rounded: from 100 angles, some of whose ends come out short of the full
+/// turn and some past it, no wall being left inside where they meet.
+#[test]
+fn a_full_turn_from_any_angle_is_a_revolution() -> Result<(), BoxError> {
+    let square = vec![[-2.0, -2.0], [2.0, -2.0], [2.0, 2.0], [-2.0, 2.0]];
+    let turned: Vec<_> = square.iter().map(|[x, y]| [x + 10.0, *y]).collect();
+    let mut graph = Graph::new(Unit::Millimetre);
+    let of = graph.add(Node::Revolution(Revolution::new(turned)))?;
+    let want = grid(&graph, of)?;
+    let laws = [Law::constant(10.0), Law::constant(1.0)].map(|law| graph.add(Node::Law(law)));
+    let [rho, scale] = laws;
+    let laws = [rho?, scale?];
+    let (mut short, mut past) = (0, 0);
+    for k in 1..=100 {
+        let from = f64::from(k) * 0.1;
+        let to = from + TAU;
+        short += usize::from(to - from < TAU);
+        past += usize::from(to - from > TAU);
+        let angles = [Value::Number(from), Value::Number(to)];
+        let profile = Profile::Polygon(square.clone());
+        let root = graph.add(Node::Scroll(Scroll::new(profile, laws, 0.0, angles, 1.0)))?;
+        check(&grid(&graph, root)?, 16, 6, |v| want.value_at(v).unwrap_or(f32::NAN))
+            .map_err(|e| format!("from {from}: {e}"))?;
+    }
+    assert!(short > 5 && past > 5, "{short} ends short of a full turn, {past} past it");
+    Ok(())
+}
+
 #[test]
 fn a_growing_circle_turned_three_quarters_is_its_field() -> Result<(), BoxError> {
     let mut graph = Graph::new(Unit::Millimetre);

@@ -1715,6 +1715,28 @@ fn m1_s_scrolls_are_closed_solids_of_their_volume() {
     }
 }
 
+/// A scroll of a full turn has its sides alone, no start and no end, from whatever angle it
+/// starts, 2π added to the angle coming out short of the full turn from some.
+#[test]
+fn a_scroll_of_a_full_turn_has_no_ends_from_any_angle() {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let laws = [5.0, 1.0].map(|v| graph.add(Node::Law(Law::constant(v))).unwrap());
+    let starts: Vec<f64> = (0..100).map(|k| f64::from(k) * 0.1).collect();
+    let short = |from: &f64| from + TAU - from < TAU;
+    let picked = starts.iter().copied().filter(short).take(3).chain([0.0]);
+    let mut tried = 0;
+    for from in picked {
+        let angles = [Value::Number(from), Value::Number(from + TAU)];
+        let profile = Profile::Polygon(gon(4, false));
+        let root = graph.add(Node::Scroll(Scroll::new(profile, laws, 0.0, angles, 1.0))).unwrap();
+        let brep = brep(&graph, root).unwrap_or_else(|e| panic!("from {from}: {e}"));
+        let ends = brep.face_names().iter().filter(|n| n.ends_with("start") || n.ends_with("end"));
+        assert_eq!(ends.count(), 0, "ends at a full turn from {from}");
+        tried += 1;
+    }
+    assert_eq!(tried, 4, "too few starts whose ends come out short of a full turn");
+}
+
 /// The field of the scroll of the polygon `profile` at z = 4 turned from 0 to `range`, at a
 /// point `p` within its turn: s times the profile's distance in the point's half-plane, at
 /// the angle's fraction t of the way, as stampo's scroll has it within its turn, away from

@@ -15,7 +15,8 @@ pub const MAX_DEGREE: u32 = 25;
 /// How many parts a knot span is cut into, evenly, by the points of [`Curve::outline`].
 const OUTLINE_PARTS: u32 = 16;
 
-/// A plane NURBS curve. Its parameter runs from its first knot to its last.
+/// A plane NURBS curve. Its parameter runs from its first knot to its last, which are
+/// clamped, as a graph checks.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Curve {
     degree: u32,
@@ -150,7 +151,8 @@ impl Curve {
             }
             let step = (b - a) / f64::from(OUTLINE_PARTS);
             for k in 0..=OUTLINE_PARTS {
-                let u = a + step * f64::from(k);
+                // The span's end is its knot, which its parts added up may pass by a rounding.
+                let u = if k == OUTLINE_PARTS { b } else { (a + step * f64::from(k)).min(b) };
                 if last == Some(u.to_bits()) {
                     continue;
                 }
@@ -172,6 +174,10 @@ impl Curve {
         let mut polygon = self.outline()?;
         if !polygon.iter().flatten().all(|c| c.is_finite()) {
             return None;
+        }
+        // The last point is the first, each divided by its own weight, and may round apart.
+        if self.is_closed() {
+            polygon.pop();
         }
         polygon.dedup();
         if polygon.len() > 1 && polygon.first() == polygon.last() {
@@ -257,7 +263,7 @@ impl Curve {
 }
 
 /// A 3D NURBS curve in space (ARCHITECTURE.md §4.1, ADR-0050). Its parameter runs from its
-/// first knot to its last.
+/// first knot to its last, which are clamped, as a graph checks.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Curve3d {
     degree: u32,
@@ -402,10 +408,21 @@ pub(crate) fn finite_rows<const D: usize>(
     })
 }
 
+/// Whether `knots`, never decreasing, hold the first `order` times and the last as often, and
+/// none between as often: the spline then runs from its first control point at its first knot
+/// to its last at its last, and does not jump.
+fn clamped(order: usize, knots: &[f64]) -> bool {
+    let last = knots.len().saturating_sub(order);
+    knots
+        .windows(order)
+        .enumerate()
+        .all(|(at, held)| (held.first() == held.last()) == (at == 0 || at == last))
+}
+
 /// Checks what a curve and a law share: the degree from 1 to [`MAX_DEGREE`], at least its order of
 /// control points, `count`, as many knots as points and order, as many weights as points,
 /// knots and weights finite, weights positive, knots never decreasing over a domain of
-/// some length.
+/// some length, and clamped ([`clamped`]).
 pub(crate) fn check_spline(
     node: NodeId,
     degree: u32,
@@ -440,7 +457,10 @@ pub(crate) fn check_spline(
         return Err(GraphError::DecreasingKnots { node, at: at + 1 });
     }
     match (knots.first(), knots.last()) {
-        (Some(first), Some(last)) if first < last => Ok(()),
+        (Some(first), Some(last)) if first < last && clamped(order, knots) => Ok(()),
+        (Some(first), Some(last)) if first < last => {
+            Err(GraphError::invalid(node, "knots", Requirement::Clamped))
+        }
         _ => Err(GraphError::EmptyRange { node, lower: "first knot", upper: "last knot" }),
     }
 }

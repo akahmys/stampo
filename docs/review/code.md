@@ -41,7 +41,8 @@ plain defects, and nothing of the session's, which knew where they were.
 
 Of the first 27 defects below the subagent found 25 and the session 20, 18 of them the same.
 P28 to P31, within SECURITY.md's scope or leading to what is, were kept out until they were
-mended: the subagent found the first three, the session P31, as it planned their mending.
+mended: the subagent found the first three, the session P31, as it planned their mending, and
+P32 and P33, as it planned P9's and P10's.
 
 Three of the eight fail no test of `stampo-param` or `stampo`, whose tests were run with
 each: `atan2`'s tangent, the walk of shared nodes, the count of nested groups. Each is a
@@ -53,16 +54,16 @@ By: **S** the session, **A** the subagent. The tests are at the end of this file
 
 | No. | Kind | Where | What happens | By | Tests |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| P1 | D3 | `curve.rs:153` `Curve::outline` | A span's last point is taken at a + 16·((b − a)/16), which can pass b by a rounding, and the outline folds back: a rectangle of degree 1 whose knots are 0.03 and 0.29 is refused as crossing itself. Of the 79 401 pairs of hundredths below 4, 1593 round so, and 2995 of the 3186 profiles tried on them are refused | S A | `a_rectangle_by_its_knots` |
-| P2 | D3 | `curve.rs:172` `crosses_itself` | The outline's ends are compared exactly after each is divided by its own weight: a closed rectangle whose last weight is 3 is refused as crossing itself | A | `a_seam_of_unlike_weights` |
-| P3 | D3 | `curve.rs:423` `check_spline` | A knot vector whose domain, from knot p to knot n + 1, is empty is accepted: degree 1, knots 0, 1, 1, 2. The spline is NaN everywhere; a thickening by such a law is evaluated with no error, its value at a point NaN | S A | `empty_domain` |
-| P4 | D3 | `curve.rs:374` `closed` | A knot inside repeated degree + 1 times makes a profile jump, and it is accepted as closed: a rectangle open over 2 of a side's 3 gives a distance of 1.005 where that side would lie 0.1 away | S A | `a_jumping_profile` |
-| P5 | D3 | `curve.rs:374` `closed` | An end knot held more than degree + 1 times leaves the first control point off the curve, which is open and is accepted as closed | A | `a_start_held_once_too_often` |
-| P6 | D3 | `node.rs:759` `Sweep::check_seam` | A law's first and last values are taken for its ends though its knots need not be clamped: a scale of 1.5 at one end and 3 at the other is accepted on a closed path | S A | `seam_of_an_unclamped_scale` |
-| P7 | D3 | `node.rs:770` `Sweep::check_seam` | A twist whose ends differ by more than the largest float is accepted as whole turns, the comparison being with NaN | S A | `seam_of_a_huge_twist` |
-| P8 | D3 | `node.rs:779` `angle` | A closed path smooth at its seam, its first two control points the same, is refused as not smooth there | A | `a_smooth_seam_of_a_repeated_point` |
-| P9 | D3 | `node.rs:629` `Scroll::check` | A full turn from an angle other than 0 is refused where from + 2π less from rounds above 2π: 142 of 1000 starts from 0.01 to 10 | S A | `a_full_turn_from_anywhere` |
-| P10 | D3 | `node.rs:911` `Loft::check_operands` | A path is refused as closed only where it is a curve in space: one on a map, closed, is accepted | A | `a_loft_about_a_closed_path_on_a_map` |
+| P1 | D3 | `curve.rs:153` `Curve::outline` | A span's last point is taken at a + 16·((b − a)/16), which can pass b by a rounding, and the outline folds back: a rectangle of degree 1 whose knots are 0.03 and 0.29 is refused as crossing itself. Of the 79 401 pairs of hundredths below 4, 1593 round so, and 2995 of the 3186 profiles tried on them are refused; mended 2026-12-29 (ADR-0012) | S A | `a_rectangle_by_its_knots` |
+| P2 | D3 | `curve.rs:172` `crosses_itself` | The outline's ends are compared exactly after each is divided by its own weight: a closed rectangle whose last weight is 3 is refused as crossing itself; mended 2026-12-29 (ADR-0012) | A | `a_seam_of_unlike_weights` |
+| P3 | D3 | `curve.rs:423` `check_spline` | A knot vector whose domain, from knot p to knot n + 1, is empty is accepted: degree 1, knots 0, 1, 1, 2. The spline is NaN everywhere; a thickening by such a law is evaluated with no error, its value at a point NaN; mended 2026-12-29 (ADR-0012) | S A | `empty_domain` |
+| P4 | D3 | `curve.rs:374` `closed` | A knot inside repeated degree + 1 times makes a profile jump, and it is accepted as closed: a rectangle open over 2 of a side's 3 gives a distance of 1.005 where that side would lie 0.1 away; mended 2026-12-29 (ADR-0012) | S A | `a_jumping_profile` |
+| P5 | D3 | `curve.rs:374` `closed` | An end knot held more than degree + 1 times leaves the first control point off the curve, which is open and is accepted as closed; mended 2026-12-29 (ADR-0012) | A | `a_start_held_once_too_often` |
+| P6 | D3 | `node.rs:759` `Sweep::check_seam` | A law's first and last values are taken for its ends though its knots need not be clamped: a scale of 1.5 at one end and 3 at the other is accepted on a closed path; mended 2026-12-29 (ADR-0012) | S A | `seam_of_an_unclamped_scale` |
+| P7 | D3 | `node.rs:770` `Sweep::check_seam` | A twist whose ends differ by more than the largest float is accepted as whole turns, the comparison being with NaN; mended 2026-12-29 (ADR-0051) | S A | `seam_of_a_huge_twist` |
+| P8 | D3 | `node.rs:779` `angle` | A closed path smooth at its seam, its first two control points the same, is refused as not smooth there. An open path so made is taken and then refused when evaluated, `NotFinite`, its tangent zero there: left for the reading of `stampo`, which is to take the tangent's limit | A | `a_smooth_seam_of_a_repeated_point` |
+| P9 | D3 | `node.rs:629` `Scroll::check` | A full turn from an angle other than 0 is refused where from + 2π less from rounds above 2π: 142 of 1000 starts from 0.01 to 10; mended 2026-12-29 (ADR-0012) | S A | `a_full_turn_from_anywhere` |
+| P10 | D3 | `node.rs:911` `Loft::check_operands` | A path is refused as closed only where it is a curve in space: one on a map, closed, is accepted; mended 2026-12-29 (ADR-0051) | A | `a_loft_about_a_closed_path_on_a_map` |
 | P11 | D3 | `crossing.rs:191` `turn` | A parallelogram of sides near 10⁻¹⁷⁰ is refused as crossing itself, its areas rounding to zero; mended 2026-12-29 (ADR-0012) | A | `a_small_parallelogram` |
 | P12 | D3 | `primitives.rs:18`, `:51`, `:64` | `cuboid` takes a negative x or y and `cone` a negative height, which their Errors say are refused; `torus` takes a negative `minor` as its size, which its Errors do not say | S A | `cuboid_negative`, `cone_negative_height`, `torus_negative_minor` |
 | P13 | D6 | `canonical.rs:739`, `scalar.rs:74` | A parameter of −0 is accepted and written as +0: a radius of `atan2(p, -1) + 4` is 0.858 as made and 7.142 as read back, and both graphs have one hash | S A | `minus_zero` |
@@ -78,12 +79,14 @@ By: **S** the session, **A** the subagent. The tests are at the end of this file
 | P23 | D5 | `canonical.rs:67` `ReadLimits` | All limits but the bytes are said to be held before a node is built; a pattern's copies are counted once it and those before it are | S A | `a_limit_before_any_node` |
 | P24 | D5 | `canonical.rs:58` `read` | `UnknownUnit` is not among its Errors | A | `an_unknown_unit_is_an_error_its_doc_names` |
 | P25 | D5 | `graph.rs:96` `Graph::tangents` | `UnknownNode` is not among its Errors | S | `tangents_by_a_node_not_held` |
-| P26 | D5 | `curve.rs:18`, `curve.rs:254`, `law.rs:11` | A parameter is said to run from the first knot to the last; on knots not clamped it runs from knot p to knot n + 1 | S A | `first_knot_to_last` |
+| P26 | D5 | `curve.rs:18`, `curve.rs:254`, `law.rs:11` | A parameter is said to run from the first knot to the last; on knots not clamped it runs from knot p to knot n + 1; mended 2026-12-29, such knots refused (ADR-0012) | S A | `first_knot_to_last` |
 | P27 | D5 | `node.rs:1558` `check_profile` | It linked to `crate::crosses`, which is not there; mended by the retrospective of 2026-12-29 | S | `cargo doc --document-private-items` warned |
 | P28 | D2 | `graph.rs:246` `shells` | Each blend or chamfer walked down its operand's chain of transforms and composites: 22.2 s for a file of 7.7 MB; mended 2026-12-29 (ADR-0012) | A | `blends_over_a_long_chain_are_added_in_time` |
 | P29 | D2 | `crossing.rs:35` `crosses` | Near the largest float no two edges were found to meet: every pair was tried, 23.9 s for 100 000 vertices, and a crossing polygon accepted; mended 2026-12-29 (ADR-0012) | A | `a_long_profile_near_the_largest_float_is_checked_in_time` |
 | P30 | D3 | `crossing.rs:129` `height` | A triangle near 10²⁰⁰ was refused as crossing itself; mended 2026-12-29 (ADR-0012) | A | `the_sweep_finds_what_every_pair_finds` |
 | P31 | D2 | `crossing.rs:32` `crosses` | A profile's curve with a sample that is no number, its points and weights finite, ended the program; mended 2026-12-29 (ADR-0012) | S | `a_profile_s_curve_of_points_not_finite_is_refused` |
+| P32 | D1 | `node.rs:629` `Scroll::check` | A full turn from an angle where from + 2π less from rounds below 2π, 132 of 1000, was taken as short of one: a wall of no thickness inside, and a B-rep refused; mended 2026-12-29 (ADR-0012) | S | `a_full_turn_from_any_angle_is_a_revolution` |
+| P33 | D1 | `node.rs:739` `Sweep::check_seam` | A sweep along a path on a map whose ends meet in space was taken, its field zero at a wall inside where they meet; mended 2026-12-29 (ADR-0051) | S | `a_path_on_a_map_is_open` |
 
 ### Denied
 

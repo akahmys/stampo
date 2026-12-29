@@ -595,3 +595,25 @@ nothing, rather than refusing points past some size: no limit a user must know i
 the answers for the sizes parts have are the same, on 59 995 random polygons, for a fifth more
 time. An edge whose one component is past 10³⁰⁰ times its other may still be refused, the
 lesser taken for zero.
+
+## Amendment (2026-12-29, a spline's knots are clamped, and what meets at a seam)
+
+The review's reading of `stampo-param` found splines taken whose curve is not what the rest of
+stampo reads of them (docs/review/code.md, P1 to P7, P9 and P26). A closed profile's ends, a
+sweep's law's at a seam, and a law's domain are all read as those of clamped knots, held one
+time more than the degree at each end; a curve or a law of other knots was taken, and
+evaluated otherwise than read.
+
+1. **A curve's, a curve in space's and a law's knots are clamped**, and none between is held
+   more than the degree times: `GraphError::InvalidParameter`, `Requirement::Clamped`. Refused
+   with it are an empty domain, whose spline is no number, an end held once too often, which
+   leaves its control point off the curve, and a jump. Reading unclamped knots over their
+   domain everywhere was weighed and left: such a spline has the same shape on clamped knots,
+   which knot insertion gives, and none of the 635 tests, their golden files among them, holds one.
+2. **A span's outline ends at its knot**, not at sixteen of its sixteenths added up, which
+   passed it by a rounding and folded the outline back: 2995 of 3186 profiles tried on such
+   knots were refused as crossing themselves. A closed curve's last point is not compared with
+   its first, each being divided by its own weight.
+3. **A scroll whose angles come within `SEAM_ANGLE` of a full turn turns one**, 2π added to an
+   angle being rounded: of 1000 starts, 142 were refused as past a full turn, and 132 taken as
+   short of one, their field zero at a wall inside and their B-rep refused.

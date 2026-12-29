@@ -65,7 +65,7 @@ impl<'g> Scrolled<'g> {
             scale: law::of(graph, s.scale())?,
             centre_z: graph.number(s.centre_z())?,
             from,
-            range: to - from,
+            range: stampo_param::internal::turn_between(from, to),
             lipschitz: graph.number(s.lipschitz())?,
             tangents: [tangent(s.angles()[0]), tangent(s.angles()[1]), tangent(s.centre_z())],
         })

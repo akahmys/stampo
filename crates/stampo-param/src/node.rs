@@ -626,7 +626,7 @@ impl Scroll {
         if from >= to {
             return Err(GraphError::EmptyRange { node, lower: "from", upper: "to" });
         }
-        if to - from > core::f64::consts::TAU {
+        if turn_between(from, to) > core::f64::consts::TAU {
             return Err(GraphError::invalid(node, "to", Requirement::AtMostATurn));
         }
         at_least_one_lipschitz(node, lipschitz)
@@ -637,6 +637,14 @@ impl Scroll {
 /// meet, in radians: turned at a distance r, a point moves r·10⁻⁹, within the 10⁻⁹ of the
 /// model's box's diagonal that holds f64's geometry (ADR-0051).
 pub const SEAM_ANGLE: f64 = 1e-9;
+
+/// How far a scroll turns from the angle `from` to `to`: a full turn where they come within
+/// [`SEAM_ANGLE`] of one, 2π added to an angle being rounded.
+#[must_use]
+pub fn turn_between(from: f64, to: f64) -> f64 {
+    let turn = to - from;
+    if (turn - core::f64::consts::TAU).abs() <= SEAM_ANGLE { core::f64::consts::TAU } else { turn }
+}
 
 /// A closed plane profile swept along a path (ADR-0051): at the path's parameter's fraction
 /// t of the way, the profile, scaled by s(t) and turned by τ(t) within the path's
@@ -732,14 +740,16 @@ impl Sweep {
     }
 
     /// Checks a closed path's seam: its ends' directions within [`SEAM_ANGLE`], the scale's
-    /// first and last control values equal, and the twist's last less its first a whole
-    /// number of turns within [`SEAM_ANGLE`]. A clamped curve's or law's ends are its first
-    /// and last control points or values, its direction there along its first or last leg.
+    /// first and last control values equal, and the twist's directions at its ends within
+    /// [`SEAM_ANGLE`], as its last less its first a whole number of turns makes them. A curve's
+    /// or a law's ends are its first and last control points or values, its knots clamped, its
+    /// direction there along its first or last leg.
     fn check_seam<'g>(
         &self,
         id: NodeId,
         get: &impl Fn(NodeId) -> Option<&'g Node>,
     ) -> Result<(), GraphError> {
+        open_on_map(id, self.path(), get)?;
         let Some(Node::Curve3d(path)) = get(self.path()) else {
             return Ok(());
         };
@@ -753,7 +763,7 @@ impl Sweep {
             (Some(p0), Some(p1), Some(q0), Some(q1)) => (leg(p0, p1), leg(q0, q1)),
             _ => return Err(GraphError::invalid(id, "path", Requirement::MeetsSmoothly)),
         };
-        if angle(first, last).is_none_or(|a| a > SEAM_ANGLE) {
+        if !angle(first, last).is_some_and(|a| a <= SEAM_ANGLE) {
             return Err(GraphError::invalid(id, "path", Requirement::MeetsSmoothly));
         }
         let ends = |law: Option<NodeId>| match law.and_then(get) {
@@ -766,8 +776,8 @@ impl Sweep {
             return Err(GraphError::invalid(id, "scale", Requirement::SameAtBothEnds));
         }
         if let Some((a, b)) = ends(self.twist) {
-            let turns = (b - a) / core::f64::consts::TAU;
-            if ((turns - turns.round()) * core::f64::consts::TAU).abs() > SEAM_ANGLE {
+            let ((sin_a, cos_a), (sin_b, cos_b)) = (a.sin_cos(), b.sin_cos());
+            if (sin_b - sin_a).hypot(cos_b - cos_a) > SEAM_ANGLE {
                 return Err(GraphError::invalid(id, "twist", Requirement::WholeTurns));
             }
         }
@@ -775,12 +785,38 @@ impl Sweep {
     }
 }
 
-/// The angle between `a` and `b`, in radians; none where either is of zero length.
+/// Refuses a path on a map whose ends meet in space, their m′ the same and their θ a whole
+/// number of turns apart within [`SEAM_ANGLE`]: such a path is taken as open (ADR-0051), and
+/// the solid along it would hold a wall of no thickness where its ends meet. Two m′ past the
+/// meridian's end, which the map takes as its end, are not seen to meet.
+fn open_on_map<'g>(
+    id: NodeId,
+    path: NodeId,
+    get: &impl Fn(NodeId) -> Option<&'g Node>,
+) -> Result<(), GraphError> {
+    let Some(Node::OnMap(on)) = get(path) else { return Ok(()) };
+    let Some(Node::Curve(curve)) = get(on.curve()) else { return Ok(()) };
+    let (Some([m0, from]), Some([m1, to])) = (curve.points().first(), curve.points().last()) else {
+        return Ok(());
+    };
+    let ((sin0, cos0), (sin1, cos1)) = (from.sin_cos(), to.sin_cos());
+    if m1 - m0 == 0.0 && (sin1 - sin0).hypot(cos1 - cos0) <= SEAM_ANGLE {
+        return Err(GraphError::invalid(id, "path", Requirement::Open));
+    }
+    Ok(())
+}
+
+/// The angle between `a` and `b`, in radians; none where either is of zero length. Each is
+/// divided by its greatest component, so that no product passes the largest float.
 fn angle(a: [f64; 3], b: [f64; 3]) -> Option<f64> {
+    let [a, b] = [a, b].map(|v| {
+        let most = v.iter().fold(0.0_f64, |m, c| m.max(c.abs()));
+        v.map(|c| c / most)
+    });
     let dot = a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
     let cross = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
     let sine = cross[0].hypot(cross[1]).hypot(cross[2]);
-    (dot != 0.0 || sine != 0.0).then(|| sine.atan2(dot))
+    Some(sine.atan2(dot)).filter(|angle| angle.is_finite())
 }
 
 /// The fewest sections a loft takes.
@@ -908,6 +944,7 @@ impl Loft {
         id: NodeId,
         get: &impl Fn(NodeId) -> Option<&'g Node>,
     ) -> Result<(), GraphError> {
+        open_on_map(id, self.path(), get)?;
         if let Some(Node::Curve3d(path)) = get(self.path())
             && path.is_closed()
         {

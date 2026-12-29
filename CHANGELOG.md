@@ -6,6 +6,15 @@ they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
 ## Unreleased
 
+A graph no longer takes a curve or a law whose knots are not clamped, held one time more than
+the degree at each end and no more than the degree between: `GraphError::InvalidParameter`,
+`Requirement::Clamped`, a new variant an exhaustive match must take (ADR-0012). Such a spline
+has the same shape on clamped knots, which knot insertion gives. Nor does it take a sweep or a
+loft along a path on a map whose ends meet in space, `Requirement::Open` (ADR-0051), whose field
+had a wall inside there. A profile is no longer refused as crossing itself for the rounding of
+its knots or of its ends' weights, nor a scroll of a full turn for the angle it starts from; one
+whose rounded angles came out short of a full turn is now whole.
+
 Reading a graph no longer ends the program, nor takes time out of proportion, on some
 numbers near the ends of a float's range or on a blend over a long chain of transforms
 (ADR-0012). A curve or a law whose control point's product by its weight is not finite is

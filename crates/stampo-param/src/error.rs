@@ -37,6 +37,9 @@ pub enum Requirement {
     /// A law whose slope is bounded by its control values: its weights all one, no knot
     /// repeated past its degree (ADR-0059).
     BoundedSlope,
+    /// Knots held one time more than the degree at each end, and no more than the degree
+    /// between (ADR-0012).
+    Clamped,
 }
 
 impl core::fmt::Display for Requirement {
@@ -60,6 +63,9 @@ impl core::fmt::Display for Requirement {
             Self::BoundedSlope => {
                 f.write_str("of weights all one and no knot repeated past its degree")
             }
+            Self::Clamped => f.write_str(
+                "held one time more than the degree at each end, and no more than the degree between",
+            ),
         }
     }
 }

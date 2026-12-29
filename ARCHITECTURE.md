@@ -118,7 +118,9 @@ Each node makes one kind of thing (`Kind`): a solid, with a signed distance, a p
 curve, a law, a map, a path (a curve in space), or a surface; `Graph::add` refuses an operand of a kind its node does not take
 (`GraphError::WrongKind`). A curve (`Curve`) is a plane NURBS, and a curve in space (`Curve3d`, producing `Kind::Path`, ADR-0050) is a 3D NURBS: a degree, knots, control points and their
 weights, checked when added (degree from 1 to 25, as many knots as points and degree plus
-one, knots finite and never decreasing over a domain of some length, weights finite and
+one, knots finite and never decreasing over a domain of some length, held one time more than
+the degree at each end and no more than the degree between (`Requirement::Clamped`), so that a
+spline runs from its first control point to its last and does not jump, weights finite and
 positive). Weights make conics exact; `Curve::circle`, `Curve::polyline` and `Curve3d::polyline` build the
 usual ones, and `Curve::through` and `Curve3d::through` the cubic through points at their chord lengths,
 summed and divided by their total (ADR-0037, ADR-0050). A law is a scalar NURBS of its parameter, checked as a curve is, its values
@@ -237,7 +239,8 @@ theirs. A transform (`Transform`) takes one solid and places it: scaled about th
 by a positive factor, mirrored in a plane through the origin if it has one, turned about an
 axis through the origin by an angle, and moved, in that order, p ↦ t + R · M · (s · p),
 each value a number or a scalar; its field is s · φ(G⁻¹p). A scroll (`Scroll`) turns a closed profile, a polygon or a closed curve in a
-local plane, about z from one angle to another, at most a full turn, placing it at the
+local plane, about z from one angle to another, at most a full turn, which it turns where
+they come within `SEAM_ANGLE` of one, placing it at the
 angle's fraction t at (ρc(t), zc) scaled by s(t), ρc and s laws, every control value of
 s above zero, so s is (ADR-0012): within the turn its field
 is the profile's distance there joined, as an extrusion's, with the excess over the ends
@@ -251,7 +254,9 @@ path's rotation-minimizing frame by double reflection on 64 stations evenly alon
 parameter, between two stations the mean of the normals carried from each; on a closed
 path, a `Curve3d` whose ends meet, its holonomy Δθ is undone by turning the frame at t by
 −Δθ·t, and the path must meet in one direction, s be the same at both ends and τ change by
-whole turns, each within `SEAM_ANGLE` (10⁻⁹ radians) or exactly for s's control values. Its
+whole turns, each within `SEAM_ANGLE` (10⁻⁹ radians) or exactly for s's control values. A
+path on a map (`OnMap`) is taken as open, and refused, of a sweep and of a loft, where its ends
+meet in space. Its
 field at p is s(t) times the profile's distance at p's offset in the normal plane at the
 path's nearest point (`Path::nearest`), turned back and scaled down; on an open path it is
 joined, as an extrusion's, with the excess over the ends: past an end, where that end is as

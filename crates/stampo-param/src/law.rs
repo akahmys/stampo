@@ -7,7 +7,8 @@ use crate::error::{GraphError, InterpolationError};
 use crate::graph::NodeId;
 use crate::interpolate::{Spline, spline};
 
-/// A scalar NURBS of its parameter, which runs from its first knot to its last.
+/// A scalar NURBS of its parameter, which runs from its first knot to its last, clamped, as a
+/// graph checks.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Law {
     degree: u32,

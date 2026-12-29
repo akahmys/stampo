@@ -24,7 +24,7 @@ diamond.
   curve of degree 1 on uniform knots, has the first's degree, knot vector and count of
   control points, and turns the same way; otherwise it is an error. Nothing raises a
   section's degree or inserts its knots (Q34 measured none). A closed path is an error:
-  Q34 measured none.
+  Q34 measured none; so is one on a map whose ends meet in space (ADR-0051).
 - Between two sections the homogeneous control coordinates (w·x, w·y, w) are interpolated
   linearly in the fraction (I1). Q34: I1 overshot no fixture's sections, and the cubic
   through them (I2) overshot F4's, a section a tenth of the way along, by `0.3337` of their

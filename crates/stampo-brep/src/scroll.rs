@@ -112,7 +112,7 @@ impl<'g> Turn<'g> {
             scale: law(graph, scroll.scale())?,
             centre_z,
             from,
-            range: to - from,
+            range: stampo_param::internal::turn_between(from, to),
             factor,
         })
     }

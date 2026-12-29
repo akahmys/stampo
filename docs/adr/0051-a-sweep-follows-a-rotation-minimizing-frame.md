@@ -1,7 +1,7 @@
 # ADR-0051: A sweep follows a rotation-minimizing frame
 
 - **Status**: Accepted
-- **Date**: 2026-12-01
+- **Date**: 2026-12-01, rewritten 2026-12-29
 
 ## Context
 
@@ -33,7 +33,10 @@ constants, Hermite normals, and bicubic NURBS B-rep assembly in `arris`.
   `SEAM_ANGLE`, 10⁻⁹ rad, which moves a point r away by r·10⁻⁹, within the model's box's
   diagonal times 10⁻⁹ that holds f64's geometry; the scale's first and last control values
   are held equal exactly. A closed path is a `Curve3d` whose ends meet (`is_closed`); an
-  `OnMap` path is always open.
+  `OnMap` path is always open, and one whose ends meet in space, its m′ the same and its θ
+  whole turns apart, is refused (2026-12-29): taken as open, a ring's field was −0.05 where
+  its ends met, 0.4 inside. The twist closes where its directions at the ends meet, not where
+  the difference of its angles, past the largest float for some, rounds to whole turns.
 - SDF evaluation finds the nearest point on the path (`Path::nearest`), projects
   the offset into the twisted and scaled RMF, evaluates the 2D profile signed distance, and
   joins it via `sdf::extrude` with the excess over the ends on an open path, and alone on a
