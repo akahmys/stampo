@@ -10,11 +10,12 @@ of units since the last retrospective, which grows until a retrospective sets it
 (PLANNING.md §7).
 History is in git.
 
-- **Done**: a refusal says what is wrong (2026-12-29, ADR-0012, ADR-0059): a primitive refuses a
-  length not above zero by its name, and a count, a point, a slope and a format's version are
-  refused for the fault they have: seven of the register's defects, P12, P18 to P20 and P22 to
-  P24, the last of `stampo-param`'s but P8, which waits for the reading of `stampo`; with them
-  the last two of the three tests its reading found missing.
+- **Done**: `stampo`'s shapes' distances read whole, by the session and by a subagent given the
+  code alone (2026-12-29, [docs/review/code.md](docs/review/code.md)): 18 defects, each but a
+  wrong comment shown by a test that fails, none mended yet. The subagent found all eight
+  defects put in its copy, of which three fail no test. Compared with distances found by dense
+  points, the ordinary shapes tried were right; the defects lie at cusps, repeated control
+  points, corners, seams and ends, and in numbers far apart.
 - **Next**, in the owner's order (2026-11-30), each unit's plan approved first
   (PLANNING.md §7):
   1. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
@@ -22,9 +23,10 @@ History is in git.
      the code is read crate by crate, by a subagent given the code alone as well as by
      the session, each finding a test failing before its fix: `stampo-param` is
      ([docs/review/code.md](docs/review/code.md)), its defects mended but one of the 34,
-     P8, whose cause is in `stampo`; next `stampo` in three parts (its shapes' distances; the field,
-     its regions and placements; grids, meshes and Hermite data), then `stampo-brep` and
-     `xtask`; then the documents against
+     P8, whose cause is in `stampo`; of `stampo`'s three parts the first is, its shapes'
+     distances, its defects to be mended after the retrospective now due; next its other two
+     (the field, its regions and placements; grids, meshes and Hermite data), then
+     `stampo-brep` and `xtask`; then the documents against
      measurement and the rules enforced by nothing, about twenty units.
      `docs/review/` is removed when it closes.
 
@@ -131,7 +133,7 @@ History is in git.
   - A redistanced blend operand's value is its mesh's in the field and its own where a
     crossing's face is decided (`grid/offset.rs` `Shifted::dual`), so that a crossing where
     the fillet meets a face may be named the other's (2026-12-28).
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 
