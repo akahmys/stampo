@@ -19,7 +19,7 @@ use stampo_param::{
 };
 
 /// The cases, each with what it builds from `size`.
-pub const CASES: [(&str, &str); 35] = [
+pub const CASES: [(&str, &str); 37] = [
     ("b1", "two cubes of 10 blended by radius SIZE"),
     ("b2", "a chain of SIZE blends, each joining a cube moved along x"),
     ("b3", "SIZE blends, each of the one before with itself"),
@@ -27,6 +27,8 @@ pub const CASES: [(&str, &str); 35] = [
     ("s2", "SIZE shells, each of the one before, a wall of 2"),
     ("s3", "a row of SIZE cubes of 2, 3 apart, hollowed to a wall of 0.5, at h = 0.25"),
     ("r1", "a chain of SIZE unions, a blend at its far end: the representation found"),
+    ("r2", "a chain of SIZE transforms and SIZE blends of its end, added to a graph"),
+    ("p1", "a profile of SIZE vertices, every other at one point, near the largest float"),
     ("t1", "a curve through SIZE points on three quarters of a circle, spaced 1 then 10"),
     ("t2", "a law through SIZE points of a cubic, spaced 1 then 10"),
     ("n1", "a pattern of 1000 cubes under a chain of SIZE transforms: its faces' names"),
@@ -75,6 +77,8 @@ pub fn run(args: &[String]) -> Result<String, String> {
         "t1" => return Ok(curve(size)),
         "t2" => return Ok(law(size)),
         "r1" => return representation(size).map_err(|e| e.to_string()),
+        "r2" => return blends_of_a_chain(size).map_err(|e| e.to_string()),
+        "p1" => return Ok(star(size)),
         "n1" => return face_names(size).map_err(|e| e.to_string()),
         "n2" | "n3" => return row_named(case == "n2", size).map_err(|e| e.to_string()),
         "g3" | "g5" => return long_law(case == "g5", size).map_err(|e| e.to_string()),
@@ -286,6 +290,32 @@ fn representation(size: u32) -> Result<String, stampo_param::GraphError> {
     }
     let only = matches!(g.representation(x)?, Representation::SdfOnly(_));
     Ok(format!("RESULT ok sdf-only {only}"))
+}
+
+/// A chain of `size` transforms of a cube, and `size` blends of its end with itself, added.
+fn blends_of_a_chain(size: u32) -> Result<String, stampo_param::GraphError> {
+    let mut g = Graph::new(Unit::Millimetre);
+    let mut x = cuboid(&mut g, [2.0, 2.0, 2.0])?;
+    for _ in 0..size {
+        x = moved(&mut g, x, 0.0, 0.0)?;
+    }
+    for _ in 0..size {
+        blend(&mut g, x, x, 0.5)?;
+    }
+    Ok(format!("RESULT ok {} nodes", g.len()))
+}
+
+/// A profile of `size` vertices, every other at one point and the rest as far from it as two
+/// floats are, added.
+fn star(size: u32) -> String {
+    let points = (0..size)
+        .map(|k| if k % 2 == 0 { [-1.7e308, 0.0] } else { [1.7e308, f64::from(k)] })
+        .collect();
+    let node = Node::Extrusion(stampo_param::Extrusion::new(points, 0.0, 1.0));
+    match Graph::new(Unit::Millimetre).add(node) {
+        Ok(_) => "RESULT ok added".to_owned(),
+        Err(error) => format!("RESULT refused: {error}"),
+    }
 }
 
 /// The faces' names of a pattern of 1000 cubes under a chain of `size` transforms.

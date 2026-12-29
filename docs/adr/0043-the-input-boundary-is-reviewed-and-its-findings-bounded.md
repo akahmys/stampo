@@ -2,7 +2,7 @@
 
 - **Status**: Accepted
 - **Date**: 2026-11-20, rewritten 2026-12-10, 2026-12-20, 2026-12-23,
-  2026-12-26 and 2026-12-28
+  2026-12-26, 2026-12-28 and 2026-12-29
 
 ## Context
 
@@ -173,6 +173,9 @@ to 13.08 s and 0.38 GB and `s2 16 h` to 14.04 s and 0.38 GB, in place of a stop 
   4 534 608 regions, 140 608 of them its body's: the count takes every strut a list may
   consider, more than it keeps, so that such a part asks for a larger budget. `n3 10000`'s
   figure, 2.35 s and 1.19 GB, is lowered to the 0.14 s and 0.03 GB it takes.
+- The code's reading (2026-12-29, ADR-0012) found two inputs whose reading took time as their
+  square, which no case held: blends over a long chain of transforms and a profile near the
+  largest float. `r2 49000` and `p1 100000` hold them, each of a file near what a read takes.
 
 **Errors no input reaches** (the whole review's register, 2026-11-22, the owner approving
 that such an error is kept and named rather than removed): `EvalError::UnsupportedTile`,
