@@ -36,8 +36,10 @@ that does not apply says why not.
      within rounding of a face and not on it (ADR-0044).
    - A test of a mechanism holds a fixture at each end of what the checks before it let
      through, or the plan says why not: for a curve the greatest degree, uneven weights and a
-     corner, for a sample one on a face or a corner, for a length one no multiple of the
-     voxel (ADR-0042).
+     corner, and knots not clamped, held once too often at an end and inside, and leaving no
+     domain; for a sample one on a face or a corner; for a length one no multiple of the
+     voxel; for a number 0, −0, and the sizes whose products and differences leave f64's
+     range, 1e200 and 1e-200 (ADR-0042).
    - Each break the test is expected to fail, named by its file and its label in
      `break_once.py`'s spec, one for each transform, operation or part the test claims to
      check, in each crate that builds it; the other routes that could give the same result
