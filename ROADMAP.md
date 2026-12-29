@@ -10,18 +10,19 @@ of units since the last retrospective, which grows until a retrospective sets it
 (PLANNING.md §7).
 History is in git.
 
-- **Done**: `stampo-param` read whole, by the session and by a subagent given the code alone
-  (2026-12-29, [docs/review/code.md](docs/review/code.md)): 27 defects, each but a broken link
-  shown by a test that fails, none mended yet, and five suspicions denied. The subagent found
-  all eight defects put in its copy.
+- **Done**: the retrospective after R9, R10, the meridional map, the search along a path and
+  the reading of `stampo-param` (2026-12-29, ADR-0002, ADR-0040, ADR-0042, ADR-0061): private
+  items' links read by the gate, the ends a plan's tests hold named further, a vulnerability
+  found here kept from the public until mended, and what a measurement corrected said in a
+  unit's message in place of a list here; the slow checks within their limits.
 - **Next**, in the owner's order (2026-11-30), each unit's plan approved first
   (PLANNING.md §7):
   1. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units ([docs/review/rework.md](docs/review/rework.md), R1 to R10) are done;
      the code is read crate by crate, by a subagent given the code alone as well as by
      the session, each finding a test failing before its fix: `stampo-param` is
-     ([docs/review/code.md](docs/review/code.md)), its defects to be mended after the
-     retrospective now due; next `stampo` in three parts (its shapes' distances; the field,
+     ([docs/review/code.md](docs/review/code.md)), its defects mended next, 26 of the 27
+     left; then `stampo` in three parts (its shapes' distances; the field,
      its regions and placements; grids, meshes and Hermite data), then `stampo-brep` and
      `xtask`; then the documents against
      measurement and the rules enforced by nothing, about twenty units.
@@ -34,7 +35,7 @@ History is in git.
   and one that breaks a user in CHANGELOG.md, not as PLANNING.md §7 item 2's refactoring,
   weighing first that no handling is ad hoc and second what could run in parallel
   (2026-11-25). The unresolved problems below are watched, not worked.
-- **brodo** (checked 2026-12-28, its tags, remote `HEAD` and crates.io): Cargo.lock holds
+- **brodo** (checked 2026-12-29, its tags, remote `HEAD` and crates.io): Cargo.lock holds
   3.1.1 (tag v3.1.1, `f13df88`, the latest, neither it nor 3.1.0 yanked; its remote `HEAD`,
   `3b8c6ea`, changes no code past it), `brodo` and
   `pentola` at `"3.1.1"`, raised from 1.4.0 at the owner's word (2026-12-25) and from 3.1.0
@@ -130,7 +131,7 @@ History is in git.
   - A redistanced blend operand's value is its mesh's in the field and its own where a
     crossing's face is decided (`grid/offset.rs` `Shifted::dual`), so that a crossing where
     the fillet meets a face may be named the other's (2026-12-28).
-- **Units since the last retrospective**: 5 (at most 5)
+- **Units since the last retrospective**: 0 (at most 5)
 
 ## 2. Milestones
 
