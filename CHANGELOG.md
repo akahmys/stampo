@@ -6,6 +6,13 @@ they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
 ## Unreleased
 
+A vulnerability is mended: a graph of a few hundred bytes, a path on the map of a meridian short
+beside its distance from the axis, took seconds to evaluate, and more by each such map
+(ADR-0012). Such a map is now built in milliseconds. A map whose meridian's weights lie some
+10¹⁵⁰ apart is refused with `EvalError::NotConverged` where its m′ could be wrong before;
+the other maps' m′ and the points on them change in their last digits, and many refused before,
+with a narrow span or far from the axis, are taken.
+
 `primitives::cuboid`, `sphere`, `torus` and `cone` refuse a length not finite or not above zero
 with `GraphError::InvalidParameter`, naming it (`size`, `radius`, `major`, `minor`, `height`),
 before they add a node: a negative side of a box, height of a cone or `minor` of a torus was

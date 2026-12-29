@@ -545,6 +545,28 @@ in the release profile, and up to 4.8 s at degree 25 with weights to 1000. By B,
 the mended map, 0 of 36 960 points were past 1e-9, 14 784 of them about shapes the spike did not
 hold, the worst 4.5e-13; B's own unit measures it whole.
 
+**The map is read from its own ends (2026-12-30).** A short meridian far from the axis took
+seconds, 13.9 for four spans at 10⁵ times its size, and past 10⁶ was refused: a file of some
+hundred bytes could take as long as its writer liked. The review's reading found it, and it was
+kept private until mended (ADR-0061). Three faults made it: the inverse stopped at a set width,
+not a part of the map's length; the points' rounding, a part of their distance from the axis,
+kept the integral halving; and each step of the inverse integrated anew. Rounding refused other
+meridians near the axis too, 27 of 60 with a span 10⁻⁸ to 10⁻¹⁴ of the parameter wide, and weights far
+apart, which run a span beside an end in steps narrower than the rule's points lie apart, could
+give a wrong m′ with no error.
+
+Now each half of a span is read in Bernstein form by the distance from its own knot, its points
+from the control point nearest to the axis; the integral's intervals are kept and used again;
+and an interval beside a knot is kept only where the first control point's term makes half of
+the weight, since every other term over it falls towards the knot, so that no step is left
+there. On 450 polylines, among them ones 10¹⁵ times their size from the axis, m′ is within
+2.5 × 10⁻¹⁵ of the length of the closed form. Of 1800 meridians of degree 1 to 25 and weights to
+1000 either way none was refused, and none was past 10⁻⁴ of the length by chords crowding
+towards the ends; of 600 with weights 10⁶ to 10¹⁰⁰ either way 27 were refused, and none was
+past 3 × 10⁻⁴, the chords' own error at degree 25. The slowest of 1708 took 0.10 s, a curve of 256
+control points 2.1 s, and a cubic 1.2 ms for 2.2. What is still refused is a meridian whose
+weights lie some 10¹⁵⁰ apart.
+
 **B is the product's search (`along.rs`, 2026-12-29)**, `curve::minimum` and `Search` gone with
 A. Of the prototype the parameter's own pace, taken off the bend, was left out: it spared a
 sixth of the most pieces halved, 421 673 for 512 310. The slope's narrowing was kept: without it

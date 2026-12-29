@@ -10,10 +10,11 @@ of units since the last retrospective, which grows until a retrospective sets it
 (PLANNING.md §7).
 History is in git.
 
-- **Done**: the retrospective after the mending of `stampo-param`'s defects and the first
-  reading of `stampo` (2026-12-30, ADR-0042): a shape's own ends, cusps, repeated control
-  points, seams and kinks among them, and the slopes there, named among those a plan's tests
-  hold; the slow checks within their limits.
+- **Done**: the vulnerability the reading of `stampo` found, E19 of
+  [the register](docs/review/code.md), mended first (2026-12-30, ADR-0012, ADR-0061): the
+  meridional map reads each half of a span from its own knot and its points from the control
+  point nearest to the axis, so that a meridian far from the axis, of a narrow span or of
+  weights far apart costs no more than another and is not refused.
 - **Next**, in the owner's order (2026-11-30), each unit's plan approved first
   (PLANNING.md §7):
   1. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
@@ -22,7 +23,7 @@ History is in git.
      the session, each finding a test failing before its fix: `stampo-param` is
      ([docs/review/code.md](docs/review/code.md)), its defects mended but one of the 34,
      P8, whose cause is in `stampo`; of `stampo`'s three parts the first is, its shapes'
-     distances, its defects mended next, none of the 18 yet; then its other two
+     distances, its defects mended next, one of the 19 so far; then its other two
      (the field, its regions and placements; grids, meshes and Hermite data), then
      `stampo-brep` and `xtask`; then the documents against
      measurement and the rules enforced by nothing, about twenty units.
@@ -131,7 +132,7 @@ History is in git.
   - A redistanced blend operand's value is its mesh's in the field and its own where a
     crossing's face is decided (`grid/offset.rs` `Shifted::dual`), so that a crossing where
     the fillet meets a face may be named the other's (2026-12-28).
-- **Units since the last retrospective**: 0 (at most 5)
+- **Units since the last retrospective**: 1 (at most 5)
 
 ## 2. Milestones
 

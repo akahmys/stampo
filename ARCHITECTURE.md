@@ -134,14 +134,19 @@ pivoting, recorded once and replayed on each set of points (ADR-0037). A meridio
 (`MeridionalMap`) refers to a curve in the (ρ, z) half-plane, its meridian, every control
 point's ρ above zero (`GraphError::InvalidParameter` otherwise), and maps (m′, θ) to the
 meridian's point at m′ turned by θ about z, where dm′ = dm/ρ from the meridian's start: it
-keeps angles, since ds² = dm² + ρ²dθ² = ρ²(dm′² + dθ²). `stampo::map::Meridional` integrates
-m′ over each span cut into 32 pieces, by Gauss–Legendre quadrature of 8 points, each
-interval halved until its halves agree with it within 10⁻¹⁴ of itself or of its piece's m′,
-or within what the parameter's rounding moves in a narrower span, and keeps m′ at each piece's
-ends. It inverts m′ by Newton's method kept in a bracket at each piece's 16 Chebyshev
-nodes, once, and between them by the Chebyshev interpolant through them, a piece halved
-where that gives m′ back off by more than 10⁻¹⁴ of the whole and the parameter's rounding,
-into 1024 at most, `EvalError::NotConverged` past them. A path
+keeps angles, since ds² = dm² + ρ²dθ² = ρ²(dm′² + dθ²). `stampo::map::Meridional` reads
+each span in Bernstein form, each half of it by the parameter's distance from its own knot,
+its points taken from the control point nearest to the axis, so that neither distance from the
+axis nor weights far apart cost it digits. It integrates m′ over each half cut into 16 pieces,
+by Gauss–Legendre quadrature of 8 points, each interval halved until its halves agree with it
+within 10⁻¹⁴ of its piece's m′ or what the rates' rounding moves it, and, beside a knot, until
+the first control point's term makes half of the weight there, past which no step of the curve
+lies nearer to the knot; 1024 intervals at most a piece, `EvalError::NotConverged` past them.
+It keeps those intervals, over any part of which the rule holds, and m′ at their ends. It
+inverts m′ by Newton's method kept in a bracket at each one's 16 Chebyshev nodes, once, and
+between them by the Chebyshev interpolant through them, an interval halved where that gives m′
+back off by more than 10⁻¹⁴ of the whole, the parameter's rounding and the integral's own, into
+256 at most, `EvalError::NotConverged` past them. A path
 (`OnMap` or `Curve3d`) is a curve in space: `OnMap` takes a map, then a plane curve it reads as (m′, θ), and carries the curve into
 space; `Curve3d` is a 3D NURBS directly in space (ADR-0050). `stampo::path::Path` gives either's points, its point nearest a given one (a `Curve3d`'s as `curve::nearest` finds a plane curve's; an `OnMap`'s, no polynomial's quotient, by `along`'s bounds, below), whether it closes (a `Curve3d` whose ends meet; an `OnMap` never) and one-sided derivative: for `OnMap`, by the chain rule through
 du/dm′ = ρ/|C′|, from the meridian's span on that side of t, the

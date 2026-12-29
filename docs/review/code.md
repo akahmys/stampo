@@ -340,7 +340,8 @@ Read on 2026-12-29 at 04c7198, the first of `stampo`'s three parts: `along.rs`, 
 modules, 4638 lines with their comments: by the session, which wrote its suspicions down
 first; then by one subagent, given the code of `stampo` and `stampo-param` alone, without
 the documents, the tests or the session's suspicions. Neither found a defect of its own in
-`along.rs`, `scroll.rs`, `surface.rs`, `grid/scalar.rs` or `grid/vector.rs`.
+`along.rs`, `scroll.rs`, `surface.rs`, `grid/scalar.rs` or `grid/vector.rs`; `map.rs`'s was
+left unsaid until it was mended.
 
 ### How far the reading can be trusted
 
@@ -359,7 +360,7 @@ comparison below as well, which found three of them. Three of the eight fail no 
 | `Sections::new`: `TurnsApart`'s section one less | D4 | found | not put | found |
 | `nearest_edge`: the last on a tie, in its comment | D5 | found | not put | not put |
 
-Of the eighteen defects below the session found fifteen and the subagent ten, seven of them
+Of the nineteen defects below the session found sixteen and the subagent eleven, eight of them
 the same.
 
 ### Compared with dense points
@@ -406,6 +407,7 @@ By and the tests as above; the tests are at this part's end.
 | E16 | D1 | `sdf.rs:81` `polygon_moving` | Where a loft's section shrinks to a point, a square to itself turned by half a turn, its slope is NaN, `Sens` keeping what `f64`'s `max` drops | A | `a_loft_through_a_point` |
 | E17 | D1 | `law.rs:29`, `:69` | A law whose knots lie farther apart than the largest float is accepted, and is its first value throughout | A | `a_law_over_most_of_the_floats` |
 | E18 | D5 | `sweep.rs:569` `Swept::sens` | Said to refuse a path on a map, which it takes: `point.rs` refuses it, before. By reading | S A | none |
+| E19 | D4 | `map.rs` `solve`, `fits`, `Meridional::new` | A vulnerability, kept private until mended (ADR-0061): a meridian short beside its distance from the axis takes seconds, 13.9 for four spans at 10⁵ times its size, and past 10⁶ is refused; mended 2026-12-30 (ADR-0012) | S A | `crates/stampo/tests/meridional.rs` |
 
 ### Denied
 
