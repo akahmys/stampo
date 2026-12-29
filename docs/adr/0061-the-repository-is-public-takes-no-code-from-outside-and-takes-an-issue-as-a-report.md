@@ -1,7 +1,7 @@
 # ADR-0061: The repository is public, takes no code from outside, and takes an issue as a report
 
 - **Status**: Accepted
-- **Date**: 2026-12-27
+- **Date**: 2026-12-27, rewritten 2026-12-29
 
 ## Context
 
@@ -22,6 +22,11 @@ The owner accepted these on 2026-12-27.
   for pull requests enforces its part and nothing the rest.
 - **SECURITY.md** says how a vulnerability is reported, by GitHub's private reporting, and
   which input is in scope: what the fuzzer reads (TESTING.md T6).
+- **A vulnerability found by the project itself** is told to the owner, kept in
+  `out/private-findings/` and named in public by the commit that mends it, first of the
+  defects waiting (PLANNING.md §1): SECURITY.md says how others report one, and nothing said
+  what is done with one's own, though every commit is pushed (the retrospective of
+  2026-12-29, the owner deciding).
 - **README.md** says what stampo is not yet, a published crate among it, how it is written, and
   what is taken from a visitor.
 - GitHub is set as brodo's is: `main` held against force pushes and deletion, administrators

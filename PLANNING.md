@@ -55,6 +55,10 @@
 5. **Stop when stuck.** After three attempts that fail to explain a failure or a mismatch,
    stop. Record in ROADMAP.md §1 what fails, where, by how much, what was tried, and the
    hypothesis. Do not loosen the tolerance or the test.
+6. **A vulnerability found here**, a defect in [SECURITY.md](SECURITY.md)'s scope, is told to
+   the owner when found and kept in `out/private-findings/`, git-ignored: no document, commit
+   message, test or issue says so until the commit that mends it, whose message does. It is
+   mended before other defects (ADR-0061). Enforced by **nothing**.
 
 ## 2. What needs an ADR
 
