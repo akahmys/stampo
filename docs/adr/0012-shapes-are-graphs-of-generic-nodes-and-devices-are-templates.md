@@ -505,3 +505,22 @@ Two things found beside it:
   block's opening no normal. The gradient's length is the last point's, that at a point on a
   face being rounding's: taken there, 29 of 678 normals of a loft's offset turned past 1e-6
   with the unit, by up to 1.0e-1. The B-reps kept their faces from 2^-16 to 2^16 and were refused past that.
+
+Q51, how the searches along a path on a map or a ruled surface are kept from missing, was
+measured by a spike, [spikes/q51-along](../../spikes/q51-along/REPORT.md): today's 16 samples a
+span (A); a lower bound of the distance over each piece, from the paths' speed and bend by their
+control points, pieces that cannot be nearer left out and the others halved (B); and 512 samples
+(C). Of 22 176 points A was past 1e-9 of the size at 782, by up to 5.8e-1, C at 674, B at 6, by
+up to 2.0e-8. Of 552 448 values of 22 solids A had 621 unlike 1024 samples', 92 of the wrong
+sign, and 252 crossings in one alone; B 77, each at a tie or a path's corner, and no sign or
+crossing. B took 0.403 of A's time on M1's impeller, 1.003 at most on the other parts and 0.872
+on single shapes.
+
+**The rule set before measuring did not take B**: it allowed no point past 1e-9, and none unlike
+A where A is right, and B had 6 and 5. The rest was met. All are about a meridian that all but
+stands still at its start, where the map's inverse (`Meridional::parameter`) is itself off by up
+to 3.1e-6 of the length; with the map cut 16 times as fine, B missed none of 3136 points of that
+kind. The owner has yet to choose. B's limit on its pieces and its cells were raised after
+trials, and are fitted to the spike's shapes, unconfirmed. By B a blade's end faces are named as
+such: today's search stops short of the ends, and crossings there are named the side, or on
+M1's impeller a neighbour, 128 of its 17 224.

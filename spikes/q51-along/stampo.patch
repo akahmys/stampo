@@ -1,0 +1,670 @@
+diff --git a/crates/stampo/src/along.rs b/crates/stampo/src/along.rs
+new file mode 100644
+index 0000000..c7a9e21
+--- /dev/null
++++ b/crates/stampo/src/along.rs
+@@ -0,0 +1,522 @@
++//! Q51's prototype (`spikes/q51-along`): the point nearest a given one along a path or a
++//! ruled surface, by a lower bound of the distance over each piece of the parameter.
++//!
++//! Over a cell of the parameter t each path moves no faster than `speed` and bends no harder
++//! than `bend`, its second derivative's length. The squared distance to the ruling at t is
++//! φ(t) = min over s of |S(s, t) − p|², and for the s nearest at any t, φ there is F(s, t)
++//! while φ ≤ F(s, ·) elsewhere. So, h the piece's width:
++//!
++//! - √φ ≥ (√φ(a) + √φ(b) − speed·h)/2;
++//! - F_tt = 2 (|S_t|² + (S − p)·S_tt) ≤ K = 2 (speed² + r·bend), r the farthest S(s, ·) gets
++//!   from p on the piece, the best distance and speed·h at most where φ is under the best: so
++//!   there φ(t) ≥ the chord of φ(a) and φ(b) less K (t − a)(b − t)/2.
++//!
++//! How fast the parameter runs along the path does not change the least of φ, but it does the
++//! second bound. So that is taken by τ, dτ/dt = exp(α·t), α held over the cell near the paths'
++//! own: S_ττ = (S_tt − α·S_t)·exp(−2αt), and `bend` bounds |S_tt − α·S_t|, the least of the
++//! chord less k·x(1 − x)/2 over x from 0 to 1 being the same by either parameter.
++
++use std::sync::atomic::{AtomicU32, AtomicU64, Ordering::Relaxed};
++
++use stampo_param::internal::{Spline, bezier};
++use stampo_param::{Curve, Curve3d};
++
++use crate::curve;
++use crate::error::EvalError;
++use crate::map::Meridional;
++use crate::vector::{dot, sub};
++
++/// Today's search.
++pub const A: u32 = 0;
++/// The bounds.
++pub const B: u32 = 1;
++/// B without the bound by the speed, without that by the bend, with the meridian's corners
++/// taken for smooth, and without the last narrowing by the slope.
++pub const B_NO_SPEED: u32 = 2;
++pub const B_NO_BEND: u32 = 3;
++pub const B_NO_CORNERS: u32 = 4;
++pub const B_NO_SLOPE: u32 = 5;
++/// B by the path's own parameter, its quickening counted as a bend.
++pub const B_OWN: u32 = 6;
++fn plain() -> bool {
++    mode() != B_OWN
++}
++/// The pieces a map cuts a span into, over today's.
++pub static FINER: AtomicU32 = AtomicU32::new(1);
++
++static MODE: AtomicU32 = AtomicU32::new(u32::MAX);
++static SAMPLES: AtomicU32 = AtomicU32::new(1);
++/// Whether the counts below are kept.
++pub static COUNTED: AtomicU32 = AtomicU32::new(0);
++pub static PIECES: AtomicU64 = AtomicU64::new(0);
++pub static DEEPEST: AtomicU64 = AtomicU64::new(0);
++pub static ASKED: AtomicU64 = AtomicU64::new(0);
++pub static HALVED: AtomicU64 = AtomicU64::new(0);
++
++pub fn set_mode(m: u32) {
++    MODE.store(m, Relaxed);
++}
++/// The mode set, or `Q51`'s, or A.
++pub fn mode() -> u32 {
++    let m = MODE.load(Relaxed);
++    if m != u32::MAX {
++        return m;
++    }
++    let m = std::env::var("Q51").ok().and_then(|v| v.parse().ok()).unwrap_or(A);
++    MODE.store(m, Relaxed);
++    m
++}
++/// A's samples a span, `n` times today's.
++pub fn set_samples(n: u32) {
++    SAMPLES.store(n, Relaxed);
++}
++pub fn samples() -> u32 {
++    SAMPLES.load(Relaxed)
++}
++
++/// The most pieces halved for one point.
++pub static MOST_HALVED: AtomicU64 = AtomicU64::new(1 << 23);
++/// The most cells a path is cut into: these, and as many a span.
++const MOST_CELLS: usize = 256;
++const CELLS_A_SPAN: usize = 16;
++/// A cell is cut while it bends by more than this of its speed over its width.
++const TURN: f64 = 0.5;
++/// How much farther than the nearest a point found may be, over the shape's size.
++const WITHIN: f64 = 1e-10;
++
++/// A piece of a path's parameter, and the most the path moves and bends on it.
++#[derive(Debug, Clone, Copy)]
++pub struct Cell {
++    pub from: f64,
++    pub to: f64,
++    pub speed: f64,
++    pub bend: f64,
++    /// The parameter's own quickening that `bend` leaves out.
++    pub alpha: f64,
++}
++
++/// A rational polynomial on a piece of the parameter: its homogeneous Bernstein rows.
++#[derive(Debug, Clone)]
++struct Arc {
++    from: f64,
++    to: f64,
++    rows: Vec<[f64; 4]>,
++}
++
++/// What an arc's rows bound: its box, its speed, its bend and its first coordinate's speed.
++struct Bounds {
++    lo: [f64; 3],
++    hi: [f64; 3],
++    speed: f64,
++    bend: f64,
++    first: f64,
++    alpha: f64,
++}
++
++impl Arc {
++    fn halved(&self) -> [Self; 2] {
++        let (mut left, mut right, mid) = (Vec::new(), Vec::new(), 0.5 * (self.from + self.to));
++        let mut row = self.rows.clone();
++        while !row.is_empty() {
++            left.push(row[0]);
++            right.push(row[row.len() - 1]);
++            row = row.windows(2).map(|w| core::array::from_fn(|c| 0.5 * (w[0][c] + w[1][c]))).collect();
++        }
++        right.reverse();
++        [Self { from: self.from, to: mid, rows: left }, Self { from: mid, to: self.to, rows: right }]
++    }
++
++    fn bounds(&self) -> Bounds {
++        let at = |r: &[f64; 4]| [r[0] / r[3], r[1] / r[3], r[2] / r[3]];
++        let (mut lo, mut hi) = ([f64::INFINITY; 3], [f64::NEG_INFINITY; 3]);
++        let mut least = f64::INFINITY;
++        for r in &self.rows {
++            let q = at(r);
++            for c in 0..3 {
++                (lo[c], hi[c]) = (lo[c].min(q[c]), hi[c].max(q[c]));
++            }
++            least = least.min(r[3]);
++        }
++        let o: [f64; 3] = core::array::from_fn(|c| 0.5 * (lo[c] + hi[c]));
++        let about: Vec<[f64; 4]> =
++            self.rows.iter().map(|r| [r[0] - o[0] * r[3], r[1] - o[1] * r[3], r[2] - o[2] * r[3], r[3]]).collect();
++        let long = |r: &[f64; 4]| (r[0] * r[0] + r[1] * r[1] + r[2] * r[2]).sqrt();
++        let radius = self.rows.iter().map(|r| { let q = at(r); long(&[q[0] - o[0], q[1] - o[1], q[2] - o[2], 0.0]) }).fold(0.0, f64::max);
++        let p = (self.rows.len() - 1) as f64;
++        let h = self.to - self.from;
++        // The differences' rounding, a few operations of the rows' own sizes.
++        let size = self.rows.iter().map(|r| r[0].abs() + r[1].abs() + r[2].abs() + (o[0].abs() + o[1].abs() + o[2].abs()) * r[3]).fold(0.0, f64::max);
++        let heavy = self.rows.iter().map(|r| r[3]).fold(0.0, f64::max);
++        let (e, ew) = (16.0 * f64::EPSILON * size, 16.0 * f64::EPSILON * heavy);
++        let first = |f: &dyn Fn(&[f64; 4]) -> f64| about.windows(2).map(|w| f(&core::array::from_fn(|c| w[1][c] - w[0][c]))).fold(0.0, f64::max);
++        let weight = |r: &[f64; 4]| r[3].abs();
++        let (a1, w1) = ((first(&long) + e) * p / h, (first(&weight) + if heavy > least { ew } else { 0.0 }) * p / h);
++        // C′ = (A′ − C·w′)/w.
++        let speed = (a1 + radius * w1) / least * (1.0 + 1e-12);
++        // C″ = (A″ − C·w″ − 2C′·w′)/w, and with A″ = γA′ + N, A′ = C′·w + C·w′:
++        // C″ − αC′ = (N + C·(γw′ − w″) + C′·((γ − α)·w − 2w′))/w.
++        let n = self.rows.len() - 1;
++        let once: Vec<[f64; 4]> = about.windows(2).map(|w| core::array::from_fn(|c| p / h * (w[1][c] - w[0][c]))).collect();
++        let twice: Vec<[f64; 4]> = once.windows(2).map(|w| core::array::from_fn(|c| (p - 1.0) / h * (w[1][c] - w[0][c]))).collect();
++        // A″'s rows at A′'s degree.
++        let raised: Vec<[f64; 4]> = (0..n).map(|i| {
++            if twice.is_empty() { return [0.0; 4]; }
++            let f = i as f64 / (p - 1.0);
++            let (a, b) = (if i > 0 { twice[i - 1] } else { [0.0; 4] }, if i < twice.len() { twice[i] } else { [0.0; 4] });
++            core::array::from_fn(|c| f * a[c] + (1.0 - f) * b[c])
++        }).collect();
++        let dots = |x: &[f64; 4], y: &[f64; 4]| x[0] * y[0] + x[1] * y[1] + x[2] * y[2];
++        let (over, under) = once.iter().zip(&raised).fold((0.0, 0.0), |(o, u), (a, b)| (o + dots(a, b), u + dots(a, a)));
++        let gamma = if under > 0.0 && plain() { over / under } else { 0.0 };
++        let (w0, wn) = (self.rows[0][3], self.rows[n][3]);
++        let alpha = if plain() { gamma - 4.0 * (wn - w0) / (wn + w0) / h } else { 0.0 };
++        let (mut left, mut heavier) = (0.0_f64, 0.0_f64);
++        for (a, b) in once.iter().zip(&raised) {
++            let d: [f64; 4] = core::array::from_fn(|c| b[c] - gamma * a[c]);
++            left = left.max(long(&d));
++            heavier = heavier.max(d[3].abs());
++        }
++        // (γ − α)·w − 2w′ at w's degree: w′'s rows raised by one.
++        let mut slant = 0.0_f64;
++        for i in 0..=n {
++            let f = if n > 0 { i as f64 / n as f64 } else { 0.0 };
++            let (a, b) = (if i > 0 { once[i - 1][3] } else { 0.0 }, if i < n { once[i][3] } else { 0.0 });
++            slant = slant.max(((gamma - alpha) * self.rows[i][3] - 2.0 * (f * a + (1.0 - f) * b)).abs());
++        }
++        let pp = p * (p - 1.0).max(0.0) / h / h;
++        let own = if heavy > least { ew } else { 0.0 };
++        left += e * (pp + gamma.abs() * p / h);
++        heavier += own * (pp + gamma.abs() * p / h);
++        slant += own * 2.0 * p / h;
++        let bend = (left + radius * heavier + speed * slant) / least * (1.0 + 1e-12);
++        let half = 0.5 * (hi[0] - lo[0]);
++        let x1 = (first(&|r| r[0].abs()) + e) * p / h;
++        let first = if hi[0] > lo[0] || w1 > 0.0 { (x1 + half * w1) / least * (1.0 + 1e-12) } else { 0.0 };
++        Bounds { lo, hi, speed, bend, first, alpha }
++    }
++}
++
++/// The spans of a curve as arcs, and the stretches before its first and past its last knot,
++/// where it stands still.
++fn arcs<const D: usize>(degree: u32, knots: &[f64], points: &[[f64; D]], weights: &[f64]) -> Option<(Vec<Arc>, Vec<Cell>)> {
++    let first = usize::try_from(degree).ok()?;
++    let row = |i: usize| -> Option<[f64; 4]> {
++        let (q, w) = (points.get(i)?, *weights.get(i)?);
++        let c = |k: usize| if k < D { w * q[k] } else { 0.0 };
++        Some([c(0), c(1), c(2), w])
++    };
++    let mut out = Vec::new();
++    for k in first..points.len() {
++        let ends = [*knots.get(k)?, *knots.get(k + 1)?];
++        if ends[0] < ends[1] {
++            let rows = bezier(&Spline { degree, knots, count: points.len(), row }, k, ends)?;
++            out.push(Arc { from: ends[0], to: ends[1], rows });
++        }
++    }
++    let still = [(*knots.first()?, *knots.get(first)?), (*knots.get(points.len())?, *knots.last()?)];
++    let still = still.into_iter().filter(|(a, b)| a < b).map(|(from, to)| Cell { from, to, speed: 0.0, bend: 0.0, alpha: 0.0 }).collect();
++    Some((out, still))
++}
++
++/// Cuts `arcs` until each cell `bounded` gives turns little or is tiny, the longest first.
++fn cut(arcs: Vec<Arc>, size: f64, bounded: impl Fn(&Arc) -> Cell) -> Vec<Cell> {
++    let mut left: Vec<(Arc, Cell)> = arcs.into_iter().map(|a| { let c = bounded(&a); (a, c) }).collect();
++    let mut out = Vec::new();
++    let most = CELLS_A_SPAN * left.len() + MOST_CELLS;
++    loop {
++        let mut worst: Option<(usize, f64)> = None;
++        let mut k = 0;
++        while k < left.len() {
++            let c = left[k].1;
++            // A cell across a corner, bounded by its speed alone, is cut first and smallest.
++            let sharp = !c.bend.is_finite();
++            let long = c.speed * (c.to - c.from);
++            if (c.bend + c.alpha.abs() * c.speed) * (c.to - c.from) <= TURN * c.speed || long <= if sharp { 1e-9 } else { 1e-6 } * size {
++                out.push(left.swap_remove(k).1);
++                continue;
++            }
++            let first = if sharp { long + 1e6 * size } else { long };
++            if worst.is_none_or(|(_, l)| first > l) {
++                worst = Some((k, first));
++            }
++            k += 1;
++        }
++        let Some((k, _)) = worst else { break };
++        if left.len() + out.len() >= most {
++            out.extend(left.into_iter().map(|(_, c)| c));
++            break;
++        }
++        let (arc, _) = left.swap_remove(k);
++        for half in arc.halved() {
++            let c = bounded(&half);
++            left.push((half, c));
++        }
++    }
++    out
++}
++
++fn in_order(mut cells: Vec<Cell>, still: Vec<Cell>) -> Vec<Cell> {
++    cells.extend(still);
++    cells.sort_by(|a, b| a.from.total_cmp(&b.from));
++    cells
++}
++
++/// A curve in space's cells.
++pub fn of_3d(curve: &Curve3d) -> Option<Vec<Cell>> {
++    let (arcs, still) = arcs(curve.degree(), curve.knots(), curve.points(), curve.weights())?;
++    let size = extent(curve.points());
++    let bounded = |a: &Arc| { let b = a.bounds(); Cell { from: a.from, to: a.to, speed: b.speed, bend: b.bend, alpha: b.alpha } };
++    Some(in_order(cut(arcs, size, bounded), still))
++}
++
++fn extent<const D: usize>(points: &[[f64; D]]) -> f64 {
++    (0..D).map(|c| points.iter().map(|p| p[c]).fold(f64::NEG_INFINITY, f64::max) - points.iter().map(|p| p[c]).fold(f64::INFINITY, f64::min)).fold(0.0, f64::max)
++}
++
++/// A piece of a meridian by m′: its greatest ρ and curvature.
++struct Along { from: f64, to: f64, rho: f64, curvature: f64 }
++
++/// A path on a map's cells. The map scales both directions by ρ, so that the path's speed is
++/// ρ·|c′|; and its second derivative is ρ·c″ turned into space, a vector no longer than ρ·|c′|²,
++/// and the meridian's own curvature κ's κ·ρ²·m′ₜ².
++pub fn on_map(map: &Meridional<'_>, on: &Curve) -> Result<Vec<Cell>, EvalError> {
++    let meridian = map.meridian();
++    let gone = EvalError::InvalidCurve;
++    let (pieces, _) = arcs(meridian.degree(), meridian.knots(), meridian.points(), meridian.weights()).ok_or(gone.clone())?;
++    let size = extent(meridian.points());
++    let mut turns = vec![0.0, map.length()];
++    for pair in pieces.windows(2) {
++        let u = pair[0].to;
++        let [a, b]: [[f64; 2]; 2] = [curve::tangent(meridian, u, curve::Side::Before)?, curve::tangent(meridian, u, curve::Side::After)?];
++        let (la, lb) = (a[0].hypot(a[1]), b[0].hypot(b[1]));
++        if !((a[0] / la - b[0] / lb).hypot(a[1] / la - b[1] / lb) <= 1e-12) {
++            turns.push(map.coordinate(u)?);
++        }
++    }
++    let mut along = Vec::new();
++    let mut left = pieces;
++    let most = left.len() + MOST_CELLS;
++    while let Some(arc) = left.pop() {
++        let (b, h) = (arc.bounds(), arc.to - arc.from);
++        let at = |r: &[f64; 4]| [r[0] / r[3], r[1] / r[3]];
++        let ([x0, y0], [x1, y1]) = (at(&arc.rows[0]), at(&arc.rows[arc.rows.len() - 1]));
++        let slowest = (x1 - x0).hypot(y1 - y0) / h - (b.bend + b.alpha.abs() * b.speed) * h;
++        if slowest < 0.5 * b.speed && b.speed * h > 1e-6 * size && left.len() + along.len() < most {
++            let [l, r] = arc.halved();
++            left.push(r);
++            left.push(l);
++            continue;
++        }
++        let curvature = if b.bend <= 0.0 { 0.0 } else if slowest > 0.0 { b.bend / slowest / slowest } else { f64::INFINITY };
++        along.push(Along { from: map.coordinate(arc.from)?, to: map.coordinate(arc.to)?, rho: b.hi[0], curvature });
++    }
++    let (arcs, still) = arcs(on.degree(), on.knots(), on.points(), on.weights()).ok_or(gone)?;
++    let corners = mode() != B_NO_CORNERS;
++    let little = 1e-13 * map.length();
++    let bounded = |a: &Arc| {
++        let mut b = a.bounds();
++        // Past the map's end the point turns about the axis alone.
++        if b.lo[0] >= map.length() || b.hi[0] <= 0.0 {
++            let m = b.lo[0];
++            let rows = a.rows.iter().map(|r| [m * r[3], r[1], r[2], r[3]]).collect();
++            b = Arc { from: a.from, to: a.to, rows }.bounds();
++        }
++        let (lo, hi) = (b.lo[0].clamp(0.0, map.length()), b.hi[0].clamp(0.0, map.length()));
++        let (mut rho, mut curvature) = (0.0_f64, 0.0_f64);
++        for piece in along.iter().filter(|p| p.from <= hi + little && p.to >= lo - little) {
++            rho = rho.max(piece.rho);
++            if (piece.from < hi - little && piece.to > lo + little) || hi - lo <= 2.0 * little {
++                curvature = curvature.max(piece.curvature);
++            }
++        }
++        if corners && turns.iter().any(|m| b.lo[0] + little < *m && *m < b.hi[0] - little) {
++            curvature = f64::INFINITY;
++        }
++        let own = if b.first > 0.0 { curvature * rho * rho * b.first * b.first } else { 0.0 };
++        Cell { from: a.from, to: a.to, speed: rho * b.speed * (1.0 + 1e-12), bend: (rho * (b.bend + b.speed * b.speed) + own) * (1.0 + 1e-12), alpha: b.alpha }
++    };
++    let size = size.max(extent(meridian.points()));
++    Ok(in_order(cut(arcs, size, bounded), still))
++}
++
++/// The cells of a path or of two, ready to be asked, with the rulings' ends at each cell's.
++#[derive(Debug, Clone)]
++pub struct Ready {
++    pub cells: Vec<Cell>,
++    ends: Vec<[[f64; 3]; 2]>,
++    size: f64,
++    far: f64,
++}
++
++impl Ready {
++    pub fn new(cells: Vec<Cell>, at: impl Fn(f64) -> Result<[[f64; 3]; 2], EvalError>) -> Result<Self, EvalError> {
++        let mut ends = cells.iter().map(|c| at(c.from)).collect::<Result<Vec<_>, _>>()?;
++        ends.push(at(cells.last().ok_or(EvalError::InvalidCurve)?.to)?);
++        let points: Vec<[f64; 3]> = ends.iter().flatten().copied().collect();
++        let far = points.iter().flatten().fold(0.0_f64, |m, c| m.max(c.abs()));
++        Ok(Self { cells, ends, size: extent(&points), far })
++    }
++
++    /// Two paths' cells over the one parameter from 0 to 1.
++    pub fn both(a: &[Cell], b: &[Cell]) -> Vec<Cell> {
++        let scaled = |cells: &[Cell]| -> Vec<Cell> {
++            let (lo, hi) = (cells.first().map_or(0.0, |c| c.from), cells.last().map_or(1.0, |c| c.to));
++            let w = hi - lo;
++            let t = |k: f64| ((k - lo) / w).clamp(0.0, 1.0);
++            cells.iter().map(|c| Cell { from: t(c.from), to: t(c.to), speed: c.speed * w, bend: c.bend * w * w, alpha: c.alpha * w }).collect()
++        };
++        let (a, b) = (scaled(a), scaled(b));
++        let mut breaks: Vec<f64> = a.iter().chain(&b).flat_map(|c| [c.from, c.to]).collect();
++        breaks.sort_by(f64::total_cmp);
++        breaks.dedup();
++        let (mut i, mut j, mut out) = (0, 0, Vec::new());
++        for w in breaks.windows(2) {
++            while i + 1 < a.len() && a[i].to <= w[0] { i += 1; }
++            while j + 1 < b.len() && b[j].to <= w[0] { j += 1; }
++            let (x, y) = (a[i], b[j]);
++            // One α for both, between their own by their speeds.
++            let both = x.speed + y.speed;
++            let alpha = if both > 0.0 { (x.alpha * x.speed + y.alpha * y.speed) / both } else { 0.0 };
++            let bend = |c: Cell| c.bend + (c.alpha - alpha).abs() * c.speed;
++            out.push(Cell { from: w[0], to: w[1], speed: x.speed.max(y.speed), bend: bend(x).max(bend(y)), alpha });
++        }
++        out
++    }
++
++    /// The parameter nearest `p` and the square of its distance: `squared` gives φ and `slope` its
++    /// derivative's sign.
++    pub fn nearest(
++        &self,
++        p: [f64; 3],
++        squared: &impl Fn(f64) -> Result<f64, EvalError>,
++        slope: &impl Fn(f64) -> Result<f64, EvalError>,
++    ) -> Result<(f64, f64), EvalError> {
++        let m = mode();
++        let values: Vec<f64> = self.ends.iter().map(|[a, b]| foot(p, *a, *b)).collect();
++        let (k, _) = values.iter().enumerate().fold((0, f64::INFINITY), |(i, l), (k, v)| if *v < l { (k, *v) } else { (i, l) });
++        let place = |k: usize| self.cells.get(k).map_or_else(|| self.cells[self.cells.len() - 1].to, |c| c.from);
++        let far = p.iter().fold(self.far, |m, c| m.max(c.abs()));
++        let slack = WITHIN * self.size + 32.0 * f64::EPSILON * far;
++        let mut best = Best { at: place(k), least: values[k], slope: m != B_NO_SLOPE };
++        let (before, after) = (place(k.saturating_sub(1)), place((k + 1).min(self.cells.len())));
++        best.narrow(before, after, squared, slope)?;
++        let mut near = best.least.sqrt();
++        let (mut asked, mut halved, mut deepest) = (0_u64, 0_u64, 0_u64);
++        let mut left: Vec<([f64; 4], u64)> = Vec::new();
++        for (k, cell) in self.cells.iter().enumerate() {
++            left.push(([cell.from, values[k], cell.to, values[k + 1]], 0));
++            while let Some(([a, fa, b, fb], depth)) = left.pop() {
++                if beyond([a, fa, b, fb], cell, near, slack, m) {
++                    continue;
++                }
++                let t = 0.5 * (a + b);
++                if t <= a || t >= b {
++                    continue;
++                }
++                halved += 1;
++                if halved > MOST_HALVED.load(Relaxed) {
++                    return Err(EvalError::NotConverged { steps: u32::MAX });
++                }
++                deepest = deepest.max(depth + 1);
++                asked += 1;
++                let ft = squared(t)?;
++                if ft.sqrt() < near - slack {
++                    (best.at, best.least) = (t, ft);
++                    best.narrow(a, b, squared, slope)?;
++                    near = best.least.sqrt();
++                }
++                let (l, r) = (([a, fa, t, ft], depth + 1), ([t, ft, b, fb], depth + 1));
++                if fa < fb { left.push(r); left.push(l); } else { left.push(l); left.push(r); }
++            }
++        }
++        if COUNTED.load(Relaxed) != 0 {
++            PIECES.fetch_max(halved, Relaxed);
++            DEEPEST.fetch_max(deepest, Relaxed);
++            HALVED.fetch_add(asked, Relaxed);
++            ASKED.fetch_add(1, Relaxed);
++        }
++        Ok((best.at, best.least))
++    }
++}
++
++/// Whether no point of the piece is nearer than `near` by more than `slack`.
++fn beyond([a, fa, b, fb]: [f64; 4], cell: &Cell, near: f64, slack: f64, m: u32) -> bool {
++    let target = near - slack;
++    if target <= 0.0 {
++        return true;
++    }
++    let h = b - a;
++    let step = cell.speed * h;
++    if m != B_NO_SPEED && 0.5 * (fa.sqrt() + fb.sqrt() - step) >= target {
++        return true;
++    }
++    if m == B_NO_BEND || !cell.bend.is_finite() {
++        return false;
++    }
++    // Over x = (t − a)/h, the chord less k·x(1 − x)/2.
++    let k = 2.0 * (step * step + (near + step) * cell.bend * h * h) * (2.0 * cell.alpha.abs() * h).exp();
++    let x = if k > 0.0 { (0.5 - (fb - fa) / k).clamp(0.0, 1.0) } else if fb < fa { 1.0 } else { 0.0 };
++    fa + (fb - fa) * x - 0.5 * k * x * (1.0 - x) >= target * target
++}
++
++struct Best { at: f64, least: f64, slope: bool }
++
++impl Best {
++    /// The least about `at`, no farther than `lo` and `hi`: where the slope turns from falling to
++    /// rising, on whichever side it falls away from `at`.
++    fn narrow(&mut self, lo: f64, hi: f64, f: &impl Fn(f64) -> Result<f64, EvalError>, slope: &impl Fn(f64) -> Result<f64, EvalError>) -> Result<(), EvalError> {
++        if !self.slope {
++            return Ok(());
++        }
++        let (at, least) = (self.at, self.least);
++        for end in [lo, hi] {
++            if (end - at).abs() <= 0.0 { continue; }
++            // `x` from 0 at `at` to 1 at `end`; `down` whether φ falls that way.
++            let t = |x: f64| at + x * (end - at);
++            let way = if end > at { 1.0 } else { -1.0 };
++            let rate = |x: f64| -> Result<f64, EvalError> { Ok(way * slope(t(x))?) };
++            let mut a = 1e-9;
++            let mut fa = rate(a)?;
++            if fa >= 0.0 { continue; }
++            let (mut b, mut value) = (1.0 - 1e-9, least);
++            let mut fb = rate(b)?;
++            for _ in 0..60 {
++                if fb > 0.0 { break; }
++                let c = 0.5 * (a + b);
++                let (fc, vc) = (rate(c)?, f(t(c))?);
++                if fc < 0.0 && vc <= value { (a, fa, value) = (c, fc, vc); } else { (b, fb) = (c, fc); }
++            }
++            if fb > 0.0 {
++                let mut side = 0_i8;
++                for _ in 0..80 {
++                    let c = (a * fb - b * fa) / (fb - fa);
++                    let c = if c > a && c < b { c } else { 0.5 * (a + b) };
++                    if (b - a) * (end - at).abs() <= 4.0 * f64::EPSILON * at.abs().max(end.abs()) { break; }
++                    let fc = rate(c)?;
++                    if fc < 0.0 {
++                        (a, fa) = (c, fc);
++                        if side == -1 { fb *= 0.5; }
++                        side = -1;
++                    } else {
++                        (b, fb) = (c, fc);
++                        if fc == 0.0 { a = c; break; }
++                        if side == 1 { fa *= 0.5; }
++                        side = 1;
++                    }
++                }
++            }
++            let t = t(0.5 * (a + b));
++            let v = f(t)?;
++            if v <= self.least + 1e3 * f64::EPSILON * self.least { (self.at, self.least) = (t, v); }
++        }
++        Ok(())
++    }
++}
++
++fn foot(p: [f64; 3], a: [f64; 3], b: [f64; 3]) -> f64 {
++    let d = sub(b, a);
++    let length = dot(d, d);
++    let s = if length > 0.0 { (dot(sub(p, a), d) / length).clamp(0.0, 1.0) } else { 0.0 };
++    let off = [0, 1, 2].map(|i| p[i] - (a[i] + s * d[i]));
++    dot(off, off)
++}
+diff --git a/crates/stampo/src/lib.rs b/crates/stampo/src/lib.rs
+index b66760b..5eeb972 100644
+--- a/crates/stampo/src/lib.rs
++++ b/crates/stampo/src/lib.rs
+@@ -23,6 +23,8 @@
+ /// returns.
+ pub use brodo;
+ 
++#[allow(missing_docs, clippy::all, clippy::pedantic)]
++pub mod along;
+ mod band;
+ mod bounds;
+ pub mod curve;
+diff --git a/crates/stampo/src/map.rs b/crates/stampo/src/map.rs
+index 3527a87..e008592 100644
+--- a/crates/stampo/src/map.rs
++++ b/crates/stampo/src/map.rs
+@@ -65,10 +65,11 @@ impl<'a> Meridional<'a> {
+             if let [a, b] = *pair
+                 && b > a
+             {
+-                let step = (b - a) / f64::from(PIECES);
+-                for k in 0..PIECES {
++                let pieces = PIECES * crate::along::FINER.load(std::sync::atomic::Ordering::Relaxed);
++                let step = (b - a) / f64::from(pieces);
++                for k in 0..pieces {
+                     let lo = a + step * f64::from(k);
+-                    let hi = if k + 1 == PIECES { b } else { lo + step };
++                    let hi = if k + 1 == pieces { b } else { lo + step };
+                     map.spans.push((lo, hi, m));
+                     m += map.integral(lo, hi)?;
+                 }
+diff --git a/crates/stampo/src/path.rs b/crates/stampo/src/path.rs
+index fba3aff..4f2c023 100644
+--- a/crates/stampo/src/path.rs
++++ b/crates/stampo/src/path.rs
+@@ -113,22 +113,35 @@ enum PathKind<'a> {
+ #[derive(Debug, Clone)]
+ pub struct Path<'a> {
+     kind: PathKind<'a>,
++    ready: OnceLock<Result<crate::along::Ready, EvalError>>,
+ }
+ 
+ impl<'a> Path<'a> {
++    /// Its cells (Q51).
++    #[allow(missing_docs, clippy::missing_errors_doc)]
++    pub fn cells(&self) -> Result<Vec<crate::along::Cell>, EvalError> {
++        match &self.kind {
++            PathKind::OnMap { map, curve } => crate::along::on_map(map, curve),
++            PathKind::Curve3d(curve, _) => {
++                crate::along::of_3d(curve).ok_or(EvalError::InvalidCurve)
++            }
++        }
++    }
++
+     /// `curve`, in (m′, θ), on the map about `meridian`.
+     ///
+     /// # Errors
+     ///
+     /// Those of [`Meridional::new`].
+     pub fn new(meridian: &'a Curve, curve: &'a Curve) -> Result<Self, EvalError> {
+-        Ok(Self { kind: PathKind::OnMap { map: Meridional::new(meridian)?, curve } })
++        let kind = PathKind::OnMap { map: Meridional::new(meridian)?, curve };
++        Ok(Self { kind, ready: OnceLock::new() })
+     }
+ 
+     /// A 3D NURBS curve directly in space.
+     #[must_use]
+     pub const fn from_curve3d(curve: &'a Curve3d) -> Self {
+-        Self { kind: PathKind::Curve3d(curve, OnceLock::new()) }
++        Self { kind: PathKind::Curve3d(curve, OnceLock::new()), ready: OnceLock::new() }
+     }
+ 
+     /// The path node `id` of `graph` makes (`OnMap` or `Curve3d`).
+@@ -245,7 +258,22 @@ impl<'a> Path<'a> {
+                 let spans = spans.get_or_init(|| Pieces::of_3d(curve)).as_ref();
+                 spans.ok_or(EvalError::InvalidCurve)?.nearest(p, squared)?
+             }
+-            PathKind::OnMap { .. } => curve::minimum(self.knots(), search, &squared)?,
++            PathKind::OnMap { .. } if crate::along::mode() != crate::along::A => {
++                let make = || {
++                    let at = |t: f64| self.point(t).map(|q| [q, q]);
++                    crate::along::Ready::new(self.cells()?, at)
++                };
++                let slope = |t: f64| -> Result<f64, EvalError> {
++                    let (q, d) = (self.point(t)?, self.tangent(t, Side::After)?);
++                    Ok((0..3).map(|i| (q[i] - p[i]) * d[i]).sum())
++                };
++                let ready = self.ready.get_or_init(make).as_ref().map_err(Clone::clone)?;
++                ready.nearest(p, &squared, &slope)?
++            }
++            PathKind::OnMap { .. } => {
++                let samples_per_span = search.samples_per_span * crate::along::samples();
++                curve::minimum(self.knots(), &Search { samples_per_span, ..*search }, &squared)?
++            }
+         };
+         Ok(Nearest { t, point: self.point(t)?, distance: best.sqrt() })
+     }
+diff --git a/crates/stampo/src/surface.rs b/crates/stampo/src/surface.rs
+index 99f6d37..7a82643 100644
+--- a/crates/stampo/src/surface.rs
++++ b/crates/stampo/src/surface.rs
+@@ -22,6 +22,7 @@ pub struct Ruled<'a> {
+     to: Path<'a>,
+     /// Where either path's curve has a knot, in t, in order.
+     breaks: Vec<f64>,
++    ready: std::sync::OnceLock<Result<crate::along::Ready, EvalError>>,
+ }
+ 
+ /// The point of a surface nearest a given point.
+@@ -50,7 +51,13 @@ impl<'a> Ruled<'a> {
+             .collect();
+         breaks.sort_by(f64::total_cmp);
+         breaks.dedup_by(|a, b| a.to_bits() == b.to_bits());
+-        Self { from, to, breaks }
++        Self { from, to, breaks, ready: std::sync::OnceLock::new() }
++    }
++
++    /// Its cells (Q51).
++    #[allow(missing_docs, clippy::missing_errors_doc)]
++    pub fn cells(&self) -> Result<Vec<crate::along::Cell>, EvalError> {
++        Ok(crate::along::Ready::both(&self.from.cells()?, &self.to.cells()?))
+     }
+ 
+     /// The surface the ruled node `id` of `graph` makes.
+@@ -132,7 +139,15 @@ impl<'a> Ruled<'a> {
+             let along = self.along(s, t)?;
+             Ok(2.0 * (0..3).map(|i| (point[i] - p[i]) * along[i]).sum::<f64>())
+         };
+-        let (t, best) = minimum_by_slope(&self.breaks, search, &squared, Some(&slope))?;
++        let (t, best) = if crate::along::mode() == crate::along::A {
++            let samples_per_span = search.samples_per_span * crate::along::samples();
++            let search = Search { samples_per_span, ..*search };
++            minimum_by_slope(&self.breaks, &search, &squared, Some(&slope))?
++        } else {
++            let make = || crate::along::Ready::new(self.cells()?, |t| self.ends(t));
++            let ready = self.ready.get_or_init(make).as_ref().map_err(Clone::clone)?;
++            ready.nearest(p, &squared, &slope)?
++        };
+         let [a, b] = self.ends(t)?;
+         let (s, point, _) = foot(p, a, b);
+         Ok(NearestOnSurface { s, t, point, distance: best.sqrt() })

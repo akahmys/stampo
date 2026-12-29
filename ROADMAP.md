@@ -88,6 +88,11 @@ History is in git.
   - The other searches over every span at each point, unmeasured since a path's was
     narrowed (ADR-0050): a thickening's or a scroll's surface (`surface.rs`). A thickening's
     also miss nearest points (Q51).
+  - A map's inverse (`Meridional::parameter`) is off by up to 3.1e-6 of its length where a
+    meridian all but stands still at its start, 2.5e-15 at most on other meridians, and
+    nothing says so (`spikes/q51-along`, 2026-12-29).
+  - Crossings on a blade's end faces are named another face where the search stops short of
+    the end, 128 of M1's impeller's 17 224 (`spikes/q51-along`, 2026-12-29).
   - arris's volume (`mass_properties`) of M1's impeller, its blades' faces fitted through 29
     points across, took 197 s of M2's parts' 252.2 s of CPU, the volute's 10.5 s, its
     check 0.02 s (2026-12-04, ADR-0040); the parts' binary took 270.2 s at the
@@ -410,7 +415,7 @@ in its ADR ([docs/adr/README.md](docs/adr/README.md)); Q5, a question of scope, 
 | :--- | :--- | :--- | :--- |
 | Q45 | Which normal does a Hermite crossing take where a ridge between two faces lies on a lattice plane, M1's casing's at z = 4 reading their bisector, and how is a ridge's strip told to the user? | not set; the product unchanged by Q44 (the owner, 2026-12-19) | a spike |
 | Q46 | How is a wall thickness field's time bounded on thick solids, a cube of 150 at h 1 taking 24.59 s and one of 200 past 60 s, each inside voxel set against every medial ball binned in its leaf, which the region budget does not count? | not set: M5's review (ADR-0043, 2026-12-20) | a spike |
-| Q51 | How are the searches along a path on a map or a ruled surface kept from missing, wrong signs and lost crossings among their misses at degree 25? | not set: only the misses counted (`spikes/r7-nearest`, 2026-12-28) | a spike |
+| Q51 | How are the searches along a path on a map or a ruled surface kept from missing? | a lower bound of the distance over each piece (B): 6 of 22 176 points past 1e-9 where today's has 782, all 6 where the map's inverse is itself off; the rule set before measuring allowed none (`spikes/q51-along`, ADR-0012, 2026-12-29) | the owner's choice, then a unit |
 | Q24 | How many points across does a blade's B-rep take for its faces to lie within 10⁻⁴ of its zero set, the distance growing with its skew past `tests/write.rs`'s 0.906? | 29 for every blade (ADR-0030) | a spike before a blade skewed past 0.906 is built |
 | Q9 | Were brodo to hold a grid finer in places, which it does not (the owner, 2026-11-04): where does stampo refine, and how are the band, the budget and Hermite data held across levels? | stampo chooses where, knowing the exact shapes (a wall thinner than k·h, a small radius, a node's own choice), the same input refining the same places | a spike once brodo's form for it is known, not before (AGENTS.md, principle 3) |
 
