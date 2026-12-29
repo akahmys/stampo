@@ -19,10 +19,10 @@
    it, a spike before its decision, says so by a line `Unit: continues — <what is left>`;
    any other commit changing `crates/`, `spikes/`, ROADMAP.md or Cargo.lock, but a rule's,
    and any that changes `crates/` and ticks a box of §2, rewrites the Done entry, which
-   `scripts/hooks/commit_msg_check.py` holds. The two
-   retrospective entries are kept, not overwritten: add a line for each claim a
-   measurement corrected and each check found passing without checking, and raise the count
-   of units (§7). A commit raising the count says `Redone: <what>`, each gate, break and
+   `scripts/hooks/commit_msg_check.py` holds. The count of units
+   since the last retrospective is kept, not overwritten, and raised (§7). A commit raising it
+   says `Corrected: <what>`, each claim a measurement corrected and each check found passing
+   without checking, or `Corrected: none`, whose truth **nothing** checks; and `Redone: <what>`, each gate, break and
    procedure run again and why, the prototype's among them, or `Redone: none`, which
    `commit_msg_check.py` refuses past a gate or breaks failed since the last unit's end
    (`scripts/audit/redone.py`).
@@ -144,8 +144,7 @@ A unit of work that looks back, then tidies up (ADR-0004), done by
 [docs/templates/retrospective.md](docs/templates/retrospective.md). It is due:
 
 - before a milestone closes;
-- when ROADMAP.md §1 holds more than 5 lines since the last retrospective, or more than 5
-  units: `scripts/audit/retrospective.py` fails the audit, so the next unit is the
+- when ROADMAP.md §1 counts more than 5 units since the last retrospective: `scripts/audit/retrospective.py` fails the audit, so the next unit is the
   retrospective;
 - for refactoring alone, when a unit leaves duplication behind, or a test binary's time or
   a test process's memory passes TESTING.md §4's limit, on which the audit fails.
@@ -155,7 +154,7 @@ A unit of work that looks back, then tidies up (ADR-0004), done by
    procedure that had to be redone. Each becomes a proposal for a rule, a check or a
    procedure, and the human decides it (AGENTS.md, "Changing the rules"). What is decided
    rewrites the ADR on its topic (ADR-0039); the rest is not recorded, since history is in
-   git. The retrospective empties ROADMAP.md §1's list and sets its count of units to 0.
+   git. The retrospective sets ROADMAP.md §1's count of units to 0.
 2. **Refactoring changes no behaviour and no public API.** Behaviour is every output and
    every error for every input, bit for bit; the public API is every item a user of a
    crate can name, its paths, signatures, public fields, enum variants and trait items. A
@@ -163,7 +162,7 @@ A unit of work that looks back, then tidies up (ADR-0004), done by
    the gate passes before and after; a grid's and Hermite data's bits are shown kept as
    the template's item 4 shows them. What it reads is the template's.
 
-Enforced by `scripts/audit/retrospective.py` past the counts above, and the gate past
+Enforced by `scripts/audit/retrospective.py` past the count above, and the gate past
 TESTING.md §4's time and memory; that a unit's commit rewriting the Done entry changes the
 count of units and says what it redid, by `commit_msg_check.py`;
 that it raises the count by one, that what it says is true, and refactoring's reading and the public API, by **nothing** but review (ADR-0004). Each

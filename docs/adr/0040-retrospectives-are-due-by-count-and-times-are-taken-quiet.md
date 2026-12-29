@@ -2,7 +2,7 @@
 
 - **Status**: Accepted
 - **Date**: 2026-11-20, rewritten 2026-12-09, 2026-12-18, 2026-12-22, 2026-12-26,
-  2026-12-27 and 2026-12-28
+  2026-12-27, 2026-12-28 and 2026-12-29
 
 ## Context
 
@@ -16,9 +16,9 @@ history (ADR-0039 D7). A later decision on these topics rewrites this record.
 
 **Retrospectives and refactoring** (PLANNING.md §1, §7; `docs/templates/retrospective.md`):
 
-- A retrospective is due before a milestone closes, and past 5 lines or 5 units in
-  ROADMAP.md §1 since the last; `retrospective.py` fails the audit past either. None had
-  been held by 2026-10-24, when eleven lines had gathered.
+- A retrospective is due before a milestone closes, and past 5 units in ROADMAP.md §1 since
+  the last; `retrospective.py` fails the audit past them. None had been held by 2026-10-24,
+  when eleven lines of claims corrected had gathered.
 - It turns each corrected claim, check passing without checking and procedure redone into
   a proposal the human decides; what is decided rewrites the ADR on its topic.
 - Refactoring changes no behaviour and no public API, the tests unchanged and the gate
@@ -43,8 +43,13 @@ history (ADR-0039 D7). A later decision on these topics rewrites this record.
   failed by a fuzz lock file and six breaks run again, so from 2026-12-26 a unit's end
   adding nothing to the list said `Redone: none`, its truth held by nothing: all three that
   said it, 1db0956, 493dc01 and 3130bd8, had run breaks or the gate again, the last by a
-  fuzz lock file once more. What was redone goes in the message, not in the list, whose 5
-  lines are for claims corrected and checks that checked nothing.
+  fuzz lock file once more.
+- A unit's end says what a measurement corrected, and each check found passing without
+  checking, `Corrected: <what>` or `Corrected: none` (`commit_msg_check.py`), its truth held
+  by nothing. ROADMAP.md §1 listed them, at most 5 lines, and nothing asked a unit for its
+  own: from 687bd11 to ff8fd31, five units, none wrote one, while adb1883's and e397fa0's
+  messages told of a map's inverse and a search wrong with no error (the retrospective of
+  2026-12-29, the owner deciding).
 - An open milestone's checklist lists its retrospective, its input boundary's review and
   its fuzz round (`retrospective.py`): M5's and M6's had lacked all three until their ends
   (the retrospectives of 2026-12-20 and 2026-12-22).

@@ -203,7 +203,7 @@ LIST_CASES = 5
 CLAUDE_GUARD = HOOKS / "claude_guard.py"
 
 
-COMMIT_MSG_CASES = 45
+COMMIT_MSG_CASES = 46
 
 
 def commit_msg_cases() -> list:
@@ -213,7 +213,7 @@ def commit_msg_cases() -> list:
     ROADMAP.md whose Done entry is rewritten without its count of units (PLANNING.md §7),
     and a change to `crates/`, ROADMAP.md or Cargo.lock, not a rule's, that neither
     rewrites the Done entry nor says `Unit: continues` (PLANNING.md §1); a unit's end that
-    does not say what it redid, or says `Redone: none` past a failed run kept since the last
+    does not say what it redid or what was corrected, or says `Redone: none` past a failed run kept since the last
     unit's end, in a copy under `out/` too; a test added
     without its break's line (TESTING.md T3), a test removed without an ADR (T2), and a
     rule staged with the code it goes apart from, a golden image with its code let through
@@ -277,17 +277,20 @@ def commit_msg_cases() -> list:
             (["crates/x.rs", "scripts/audit/x.py", "docs/adr/0001-x.md"],
              "Change a rule (ADR-0001)\n\nPlan: as approved", PASSED),
             (["crates/x.rs", "ROADMAP.md", ("c", 3)],
-             "End a unit\n\nPlan: as approved\nRedone: none", PASSED),
+             "End a unit\n\nPlan: as approved\nRedone: none\nCorrected: none", PASSED),
             (["ROADMAP.md", ("b", 1)], "End a unit\n\nPlan: as approved", 1),
-            (["ROADMAP.md", ("b", 2)], "End a unit\n\nPlan: as approved\nRedone: none", PASSED),
+            (["ROADMAP.md", ("b", 2)],
+             "End a unit\n\nPlan: as approved\nRedone: none\nCorrected: none", PASSED),
+            (["ROADMAP.md", ("b", 2)], "End a unit\n\nPlan: as approved\nRedone: none", 1),
             (["ROADMAP.md", ("b", 2)], "End a unit\n\nPlan: as approved", 1),
-            (["ROADMAP.md", ("b", 2)], "End a unit\n\nPlan: as approved\nRedone: the gate, a lock", PASSED),
+            (["ROADMAP.md", ("b", 2)],
+             "End a unit\n\nPlan: as approved\nRedone: the gate, a lock\nCorrected: a bound", PASSED),
             (["ROADMAP.md", ("a", 0)], "Close a retrospective\n\nPlan: as approved", 1),
             (["ROADMAP.md", ("r", 0)], "Close a retrospective\n\nPlan: as approved", PASSED),
             (["crates/x.rs", "ROADMAP.md", ("a", "1\n- [x] c")], "Tick a box" + unit, 1),
             (["ROADMAP.md", ("a", "1\n- [x] c")], "Tick a spike's box" + unit, PASSED),
             (["crates/x.rs", "ROADMAP.md", ("b", "2\n- [x] c")],
-             "End a unit\n\nPlan: as approved\nRedone: none", PASSED),
+             "End a unit\n\nPlan: as approved\nRedone: none\nCorrected: none", PASSED),
             (["crates/a/tests/new.rs"], "Add a test" + unit, 1),
             (["crates/a/tests/new.rs"], "Add a test" + unit + "\n1 of 1 breaks as expected", PASSED),
             (["crates/a/tests/new.rs"], "Add a test" + unit + "\nBreaks: none — moved", 1),
@@ -355,7 +358,7 @@ def redone_cases(repo: Path, message: Path, roadmap: str) -> list:
             (repo / redone.RECORD).write_text(kept)
         elif len((repo / redone.RECORD).read_text().splitlines()) < 2:
             redone.add(repo / "out" / "copy", "the gate failed")
-        message.write_text(f"End a unit\n\nPlan: as approved\nRedone: {says}\n")
+        message.write_text(f"End a unit\n\nPlan: as approved\nRedone: {says}\nCorrected: none\n")
         got = subprocess.run([sys.executable, str(HOOKS / "commit_msg_check.py"), str(message)],
                              cwd=repo, capture_output=True, text=True).returncode
         if got != expected:
@@ -710,21 +713,20 @@ def break_once_cases() -> list:
     return failures
 
 
-RETROSPECTIVE_CASES = 11
+RETROSPECTIVE_CASES = 10
 
 
 def retrospective_cases() -> list:
     """`retrospective.py` (PLANNING.md §1, §7) on texts given: a Done entry of one unit
-    passes; one chaining an earlier unit, one past its lines, and counts past their limits
+    passes; one chaining an earlier unit, one past its lines, and a count past its limit
     fail; and against `HEAD`'s text, a count raised with the Done entry unchanged fails, with
     it rewritten or the count as it was passes."""
     sys.path.insert(0, str(ROOT / "scripts" / "audit"))
     import retrospective  # noqa: E402
 
-    def roadmap(done: str, lines: int = 0, units: int = 0) -> str:
-        listed = "".join(f"  - line {i}\n" for i in range(lines))
-        return (f"## 1. Status\n\n- **Done**: {done}\n- **Since the last retrospective**:\n"
-                f"{listed}- **Units since the last retrospective**: {units}\n\n## 2. Next\n")
+    def roadmap(done: str, units: int = 0) -> str:
+        return (f"## 1. Status\n\n- **Done**: {done}\n"
+                f"- **Units since the last retrospective**: {units}\n\n## 2. Next\n")
 
     def milestone(box: str, held: tuple) -> str:
         return roadmap("a unit") + f"\n### M1. x\n\n- [{box}] a\n" + "".join(
@@ -735,7 +737,6 @@ def retrospective_cases() -> list:
     for text, problem in [(roadmap("a unit\n  more"), None),
                           (roadmap("a unit\n  Before it, another"), "chains"),
                           (roadmap(long.rstrip("\n")), "past 20"),
-                          (roadmap("a unit", lines=6), "6 lines"),
                           (roadmap("a unit", units=6), "6 units"),
                           (milestone(" ", retrospective.STANDING), None),
                           (milestone(" ", retrospective.STANDING[:2]), "lacks"),

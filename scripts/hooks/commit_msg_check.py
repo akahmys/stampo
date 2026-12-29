@@ -50,6 +50,9 @@
    is refused while `scripts/audit/redone.py`'s record holds a gate or breaks failed since
    the last unit's end. Three units in a row had said `none` wrongly (ADR-0040, the
    retrospective of 2026-12-27). What the line says of a step neither ran, nothing checks.
+12. A unit's end says what a measurement corrected (PLANNING.md §1): the same message holds a
+   line `Corrected: <what>` or `Corrected: none`. ROADMAP.md's list of them had stayed empty
+   over five units (ADR-0040, the retrospective of 2026-12-29). Its truth, nothing checks.
 """
 
 import re
@@ -89,6 +92,8 @@ TEST_ADDED = re.compile(r"^\+\s*#\[test\]", re.MULTILINE)
 LISTED = re.compile(r"^([+-])(?![+-])\S+ \S+ (.+)$", re.MULTILINE)
 # What a unit's end says it redid.
 REDONE_LINE = re.compile(r"^Redone: (\S.*)$", re.MULTILINE)
+# What a unit's end says a measurement corrected.
+CORRECTED_LINE = re.compile(r"^Corrected: \S", re.MULTILINE)
 BREAK_LINE = re.compile(r"^(\d+) of \1 breaks as expected$", re.MULTILINE)
 # What a rule's commit keeps apart from (PLANNING.md §1).
 SOURCE = re.compile(r"^crates/[^/]+/src/")
@@ -138,6 +143,14 @@ def main() -> int:
             print(
                 "commit-msg: this raises the count of units, so the message must hold a line "
                 "'Redone: <what was run again, and why>' or 'Redone: none' (PLANNING.md §1).",
+                file=sys.stderr,
+            )
+            return 1
+        if raised() and not CORRECTED_LINE.search(message):
+            print(
+                "commit-msg: this raises the count of units, so the message must hold a line "
+                "'Corrected: <each claim a measurement corrected, each check found passing "
+                "without checking>' or 'Corrected: none' (PLANNING.md §1).",
                 file=sys.stderr,
             )
             return 1

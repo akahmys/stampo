@@ -5,8 +5,9 @@ the design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## 1. Status
 
-Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
-retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
+Overwritten at the end of every unit of work (PLANNING.md §1), but for the count
+of units since the last retrospective, which grows until a retrospective sets it to 0
+(PLANNING.md §7).
 History is in git.
 
 - **Done**: `stampo-param` read whole, by the session and by a subagent given the code alone
@@ -129,7 +130,6 @@ History is in git.
   - A redistanced blend operand's value is its mesh's in the field and its own where a
     crossing's face is decided (`grid/offset.rs` `Shifted::dual`), so that a crossing where
     the fillet meets a face may be named the other's (2026-12-28).
-- **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
 - **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
