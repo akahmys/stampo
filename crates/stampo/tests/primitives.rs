@@ -12,8 +12,8 @@ use common::polygon;
 use std::error::Error;
 
 use stampo::{Settings, Unit, evaluate};
-use stampo_param::primitives::{cone, cuboid, torus};
-use stampo_param::{Graph, NodeId};
+use stampo_param::primitives::{cone, cuboid, sphere, torus};
+use stampo_param::{Graph, GraphError, NodeId, Requirement};
 
 type BoxError = Box<dyn Error + Send + Sync>;
 
@@ -106,4 +106,35 @@ fn primitives_out_of_shape_are_refused() {
     assert!(torus(&mut graph, 2.0, 2.0).is_err(), "a tube meeting the axis");
     assert!(cone(&mut graph, 0.0, 0.0, 6.0).is_err(), "a cone of no radius");
     assert!(cuboid(&mut graph, [8.0, 0.0, 4.0]).is_err(), "a box of no width");
+}
+
+/// A primitive's length not finite, zero or below it is refused by its name, the graph left as
+/// it was.
+#[test]
+fn a_primitive_s_length_is_above_zero() {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let bad = [
+        (-1.0, Requirement::Positive),
+        (0.0, Requirement::Positive),
+        (f64::NAN, Requirement::Finite),
+        (f64::INFINITY, Requirement::Finite),
+    ];
+    for (v, wanted) in bad {
+        let refused = [
+            ("size", cuboid(&mut graph, [v, 2.0, 3.0])),
+            ("size", cuboid(&mut graph, [1.0, v, 3.0])),
+            ("size", cuboid(&mut graph, [1.0, 2.0, v])),
+            ("radius", sphere(&mut graph, v)),
+            ("major", torus(&mut graph, v, 1.0)),
+            ("minor", torus(&mut graph, 5.0, v)),
+            ("height", cone(&mut graph, 2.0, 1.0, v)),
+        ];
+        for (name, found) in refused {
+            let named = matches!(&found, Err(GraphError::InvalidParameter {
+                parameter, requirement, ..
+            }) if *parameter == name && *requirement == wanted);
+            assert!(named, "{name} of {v}: {found:?}");
+        }
+    }
+    assert!(graph.is_empty(), "{} nodes left", graph.len());
 }

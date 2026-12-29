@@ -5,8 +5,8 @@ use stampo_param::Unit;
 use std::error::Error;
 
 use stampo_param::{
-    CircularPattern, Cylinder, ExprErrorKind, Formula, Graph, GraphError, Kind, MAX_OPERANDS, Node,
-    Parameter, Requirement, Tpms, TpmsKind, Value, canonical, read,
+    CircularPattern, Cylinder, ExprErrorKind, Formula, Graph, GraphError, Kind, LinearPattern,
+    MAX_OPERANDS, Node, Parameter, Requirement, Tpms, TpmsKind, Union, Value, canonical, read,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -94,6 +94,53 @@ fn each_refusal_names_the_node_and_what_is_wrong() -> Result<(), BoxError> {
 /// A formula takes as many operands as its expression has tokens, and refuses one more
 /// before their names are compared pairwise (TESTING.md T10): 99 999 of them took 9.8 s to
 /// read (2026-10-26).
+/// A count below one is refused as not positive only where it is not: a half is no whole number.
+#[test]
+fn a_count_is_refused_for_what_it_is_not() -> Result<(), BoxError> {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let c = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 1.0)))?;
+    let counts = [
+        (0.5, Requirement::Whole),
+        (1.5, Requirement::Whole),
+        (4_294_967_296.0, Requirement::Whole),
+        (0.0, Requirement::Positive),
+        (-0.5, Requirement::Positive),
+        (f64::NAN, Requirement::Finite),
+    ];
+    for (count, wanted) in counts {
+        let nodes = [
+            Node::CircularPattern(CircularPattern::of(c, count)),
+            Node::LinearPattern(LinearPattern::new(c, [2.0, 0.0, 0.0], count)),
+        ];
+        for node in nodes {
+            let refused = graph.add(node);
+            let named = matches!(&refused, Err(GraphError::InvalidParameter {
+                parameter: "count", requirement, ..
+            }) if *requirement == wanted);
+            assert!(named, "{count} copies: {refused:?}");
+        }
+    }
+    Ok(())
+}
+
+/// A graph's nodes are each walked once when it is written, however many share them: 64 unions,
+/// each of the one before it twice, have 2⁶⁴ paths, and are written well within 10 seconds, in
+/// a thread of their own, which a walk of every path would leave running.
+#[test]
+fn a_shared_node_is_walked_once() -> Result<(), BoxError> {
+    let mut graph = Graph::new(Unit::Millimetre);
+    let mut root = graph.add(Node::Cylinder(Cylinder::new(1.0, 0.0, 1.0)))?;
+    for _ in 0..64 {
+        root = graph.add(Node::Union(Union::new(vec![root, root])))?;
+    }
+    let (send, receive) = std::sync::mpsc::channel();
+    std::thread::spawn(move || send.send(canonical(&graph, root)));
+    let written = receive.recv_timeout(std::time::Duration::from_secs(10));
+    let (back, _) = read(&written.map_err(|_| "walked again and again")??)?;
+    assert_eq!(back.len(), 65);
+    Ok(())
+}
+
 /// A parameter of −0 is 0, as it is written: a formula that tells the two apart, `atan2(p, -1)`
 /// being −π at the one and π at the other, comes to the same value made and read back.
 #[test]

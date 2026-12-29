@@ -122,8 +122,8 @@ impl Law {
     /// A bound on the law's slope over its domain: the largest of its derivative's control
     /// values in size, p (vᵢ₊₁ − vᵢ) / (tᵢ₊ₚ₊₁ − tᵢ₊₁), within whose range the derivative of
     /// a spline whose weights are all one lies (ADR-0059); none for a law with a weight
-    /// other than one, or a knot repeated so often that a denominator is zero, whose value
-    /// may jump, or a bound past the largest float.
+    /// other than one, a bound past the largest float, or, in no law a graph takes, a knot
+    /// repeated so often that a denominator is zero, whose value may jump.
     #[must_use]
     pub const fn slope_bound(&self) -> Option<f64> {
         self.range.slope
@@ -145,12 +145,13 @@ fn slope(degree: u32, knots: &[f64], values: &[f64], weights: &[f64]) -> Option<
     let mut most = 0.0_f64;
     for (i, pair) in values.windows(2).enumerate() {
         let (lo, hi) = (knots.get(i + 1)?, knots.get((i + 1).checked_add(order)?)?);
-        let span = hi - lo;
-        if span <= 0.0 {
+        if hi <= lo {
             return None;
         }
         let &[v0, v1] = pair else { return None };
-        most = most.max((p * (v1 - v0) / span).abs());
+        // Each halved, so that no difference leaves the range of f64 where the slope does not,
+        // and multiplied by the degree last.
+        most = most.max(((0.5 * v1 - 0.5 * v0) / (0.5 * hi - 0.5 * lo) * p).abs());
     }
     most.is_finite().then_some(most)
 }

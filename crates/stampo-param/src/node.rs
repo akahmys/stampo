@@ -1919,7 +1919,7 @@ fn at_least_one_lipschitz(node: NodeId, lipschitz: f64) -> Result<(), GraphError
 pub(crate) fn copies(node: NodeId, count: f64) -> Result<u32, GraphError> {
     let invalid = |requirement| GraphError::invalid(node, "count", requirement);
     finite_number(node, "count", count)?;
-    if count < 1.0 {
+    if count <= 0.0 {
         return Err(invalid(Requirement::Positive));
     }
     if count.fract() != 0.0 || count > f64::from(u32::MAX) {

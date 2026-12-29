@@ -63,7 +63,7 @@ impl Curve {
             .zip(points.iter().skip(1))
             .map(|([x0, y0], [x1, y1])| (x1 - x0).hypot(y1 - y0))
             .collect();
-        let parameters = chord_parameters(points.len(), &chords);
+        let parameters = chord_parameters(points, &chords)?;
         let Spline { degree, knots, controls, weights } = spline(&parameters, points)?;
         Ok(Self { degree, knots, points: controls, weights })
     }
@@ -310,7 +310,7 @@ impl Curve3d {
             .zip(points.iter().skip(1))
             .map(|([x0, y0, z0], [x1, y1, z1])| (x1 - x0).hypot(y1 - y0).hypot(z1 - z0))
             .collect();
-        let parameters = chord_parameters(points.len(), &chords);
+        let parameters = chord_parameters(points, &chords)?;
         let Spline { degree, knots, controls, weights } = spline(&parameters, points)?;
         Ok(Self { degree, knots, points: controls, weights })
     }
@@ -366,17 +366,26 @@ fn polyline_knots(n: usize) -> Vec<f64> {
     knots
 }
 
-/// The parameters of `count` points `chords` apart: their chord lengths summed and divided
-/// by their total, from 0 to 1; none for no point.
-fn chord_parameters(count: usize, chords: &[f64]) -> Vec<f64> {
+/// The parameters of `points`, `chords` apart: their chord lengths summed and divided by their
+/// total, from 0 to 1; all 0 where every point is one, and none for no point. The first point
+/// not finite is refused by its own place, its chords, and so every parameter, being no
+/// numbers.
+fn chord_parameters<const D: usize>(
+    points: &[[f64; D]],
+    chords: &[f64],
+) -> Result<Vec<f64>, InterpolationError> {
+    if let Some(index) = points.iter().position(|p| !p.iter().all(|c| c.is_finite())) {
+        return Err(InterpolationError::NotFinite { index });
+    }
     let total: f64 = chords.iter().sum();
-    let mut parameters: Vec<f64> = if count > 0 { vec![0.0] } else { Vec::new() };
+    let total = if total > 0.0 { total } else { 1.0 };
+    let mut parameters: Vec<f64> = points.first().map(|_| 0.0).into_iter().collect();
     let mut sum = 0.0;
     for chord in chords {
         sum += chord;
         parameters.push(sum / total);
     }
-    parameters
+    Ok(parameters)
 }
 
 /// Whether a curve of `degree` on `knots` through `points` is closed: its knots clamped at

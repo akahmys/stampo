@@ -85,6 +85,8 @@ fn past_the_limits_is_refused_without_overflowing_the_stack() {
     assert_eq!(refused(&nested), ExprError { at: MAX_DEPTH, kind: ExprErrorKind::TooDeep });
     let fine = format!("{}1{}", "(".repeat(MAX_DEPTH), ")".repeat(MAX_DEPTH));
     assert!(value(&fine).is_ok());
+    let beside = vec!["(1)"; 2 * MAX_DEPTH].join("+");
+    assert!(value(&beside).is_ok(), "groups side by side do not nest");
     let long = "1".repeat(MAX_LENGTH + 1);
     assert_eq!(refused(&long).kind, ExprErrorKind::TooLong);
     let many = vec!["1"; 600].join("+");

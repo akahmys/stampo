@@ -617,3 +617,21 @@ evaluated otherwise than read.
 3. **A scroll whose angles come within `SEAM_ANGLE` of a full turn turns one**, 2π added to an
    angle being rounded: of 1000 starts, 142 were refused as past a full turn, and 132 taken as
    short of one, their field zero at a wall inside and their B-rep refused.
+
+## Amendment (2026-12-29, a refusal says what is wrong)
+
+The review's reading of `stampo-param` found refusals that named another fault than the one
+there, and lengths taken that a primitive's documentation said it refuses (docs/review/code.md,
+P12, P18 to P20 and P22 to P24).
+
+1. **A primitive refuses a length not finite or not above zero by its name**, before it adds a
+   node. A box of a negative x or y was made as the box of its size, and a cone of a negative
+   height below z = 0. Taking a length by its size was left: a sign lost on the way to a
+   primitive is a mistake the user would not see.
+2. **A refusal names the fault itself**: a count of 0.5 is not whole, where it was said not to be
+   positive; a curve through points names the first point not finite, where it named point 1
+   whichever it was, and says two equal points do not go forward, where it said they were not
+   finite; a lattice's law too steep is refused for its slope, and one whose bound's steps alone
+   left the range of f64 is taken.
+3. **A format's version is read as a u64** (`GraphError::UnsupportedFormat`'s `found`), so that
+   one past a u32 is another version and not a file that cannot be read.

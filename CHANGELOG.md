@@ -6,6 +6,14 @@ they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
 ## Unreleased
 
+`primitives::cuboid`, `sphere`, `torus` and `cone` refuse a length not finite or not above zero
+with `GraphError::InvalidParameter`, naming it (`size`, `radius`, `major`, `minor`, `height`),
+before they add a node: a negative side of a box, height of a cone or `minor` of a torus was
+taken (ADR-0012). `GraphError::UnsupportedFormat`'s `found` is a `u64`, where it was a `u32`.
+A count of copies between 0 and 1 is refused as `Requirement::Whole`, not `Positive`, and
+`Curve::through` and `Curve3d::through` name the first point not finite, and refuse equal points
+as `InterpolationError::NotIncreasing`, not `NotFinite`.
+
 `sensitivity` refuses, with `EvalError::NotDifferentiable` naming the scalar, a parameter by
 which a number a shape takes has a derivative that is not finite, such as `sqrt(p)` at 0, where
 it answered NaN or an infinity (ADR-0055). A formula's derivative is no longer NaN for an operand

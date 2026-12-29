@@ -40,6 +40,9 @@ fn format_3_and_a_unit_unknown_are_refused() {
     let old = format!(r#"{{"format":3,{nodes}"#);
     let refused = read(old.as_bytes()).err();
     assert_eq!(refused, Some(GraphError::UnsupportedFormat { found: 3, supported: FORMAT }));
+    let far = read(br#"{"format":5000000000,"nodes":[]}"#).err();
+    let wanted = GraphError::UnsupportedFormat { found: 5_000_000_000, supported: FORMAT };
+    assert_eq!(far, Some(wanted), "a version past u32");
     let feet = format!(r#"{{"format":{FORMAT},"unit":"ft",{nodes}"#);
     let refused = read(feet.as_bytes()).err();
     let wanted = Some(GraphError::UnknownUnit { found: "ft".to_owned() });

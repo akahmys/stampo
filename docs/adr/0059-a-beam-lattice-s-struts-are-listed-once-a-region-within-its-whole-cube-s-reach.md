@@ -61,8 +61,9 @@ the random points it was not chosen from.
    multiples of its size, is cut by the solid it takes, its field the larger of the two.
    Its Lipschitz constant is 1 and the bound on the law's slope, the largest of
    p (vᵢ₊₁ − vᵢ) / (tᵢ₊ₚ₊₁ − tᵢ₊₁) in size, which a law of weights all one keeps under;
-   a law with another weight, or a knot repeated past its degree, is refused
-   (`Requirement::BoundedSlope`). It is SDF only (ADR-0013).
+   a law with another weight, or whose bound is past the largest float, is refused
+   (`Requirement::BoundedSlope`), and no graph takes one with a knot repeated past its degree
+   (ADR-0012, amended 2026-12-29). It is SDF only (ADR-0013).
 2. **Its struts are found once a leaf-sized region**: the struts of the cells meeting the
    box of a reach about the region's centre, kept within the reach. The reach is the band,
    the region's whole cube's farthest point, 4√3 voxels, scaled by the Lipschitz constant,

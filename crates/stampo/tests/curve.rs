@@ -12,7 +12,7 @@ use std::f64::consts::PI;
 use stampo::curve::{Side, point, tangent};
 use stampo::law::value;
 use stampo::{EvalError, Settings, Unit, evaluate};
-use stampo_param::{Curve, Graph, InterpolationError, Law, MAX_DEGREE, MAX_POINTS, Node};
+use stampo_param::{Curve, Curve3d, Graph, InterpolationError, Law, MAX_DEGREE, MAX_POINTS, Node};
 
 type BoxError = Box<dyn Error + Send + Sync>;
 
@@ -188,8 +188,19 @@ fn a_curve_through_points_refuses_what_it_cannot_pass_through() -> Result<(), Bo
             vec![[0.0, 0.0], [1.0, 0.0], [1.0, 0.0], [2.0, 0.0]],
             InterpolationError::NotIncreasing { index: 2 },
         ),
+        (vec![[1.0, 1.0], [1.0, 1.0]], InterpolationError::NotIncreasing { index: 1 }),
+        (
+            vec![[0.0, 0.0], [1.0, 0.0], [2.0, 0.0], [3.0, f64::NAN], [4.0, 0.0]],
+            InterpolationError::NotFinite { index: 3 },
+        ),
+        (
+            vec![[f64::INFINITY, 0.0], [1.0, 0.0], [2.0, 0.0]],
+            InterpolationError::NotFinite { index: 0 },
+        ),
     ];
     for (points, error) in cases {
+        let space: Vec<_> = points.iter().map(|[x, y]| [*x, 0.5, *y]).collect();
+        assert_eq!(Curve3d::through(&space).err(), Some(error), "{space:?} in space");
         assert_eq!(refused(&points), Some(error), "{} points", points.len());
     }
     let most = arc("cluster", MAX_POINTS);

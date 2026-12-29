@@ -59,13 +59,16 @@ pub fn graph_hash(graph: &Graph, root: NodeId) -> Result<[u8; 32], GraphError> {
 ///
 /// [`GraphError::Deserialization`] if the bytes are not the format's JSON, a field is
 /// unknown or a float is not the hex of 64 bits; [`GraphError::UnsupportedFormat`] for
-/// another version; [`GraphError::NoNodes`] for no node; any error of [`Graph::add`].
+/// another version; [`GraphError::UnknownUnit`] for a unit not in [`Unit`]'s set;
+/// [`GraphError::OverLimit`] past one of [`ReadLimits::DEFAULT`]; [`GraphError::NoNodes`] for no
+/// node; any error of [`Graph::add`].
 pub fn read(bytes: &[u8]) -> Result<(Graph, NodeId), GraphError> {
     read_with(bytes, &ReadLimits::DEFAULT)
 }
 
 /// The most [`read_with`] takes from untrusted bytes; past one it refuses, the bytes before
-/// they are parsed and the rest before a node is built.
+/// they are parsed, a pattern's copies once its count, which a scalar before it may give, is
+/// found, and the rest before a node is built.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ReadLimits {
     /// The most bytes.
@@ -104,12 +107,12 @@ impl Default for ReadLimits {
 ///
 /// # Errors
 ///
-/// Those of [`read`], and [`GraphError::OverLimit`] past one of `limits`.
+/// Those of [`read`], its limits being `limits`.
 pub fn read_with(bytes: &[u8], limits: &ReadLimits) -> Result<(Graph, NodeId), GraphError> {
     over(Limit::Bytes, bytes.len(), limits.bytes)?;
     let header: Header = serde_json::from_slice(bytes)
         .map_err(|e| GraphError::Deserialization { message: e.to_string() })?;
-    if header.format != FORMAT {
+    if header.format != u64::from(FORMAT) {
         return Err(GraphError::UnsupportedFormat { found: header.format, supported: FORMAT });
     }
     let document: Document = serde_json::from_slice(bytes)
@@ -488,7 +491,7 @@ struct Document {
 /// such whatever else it holds.
 #[derive(Deserialize)]
 struct Header {
-    format: u32,
+    format: u64,
 }
 
 /// One node as written, its operands by their canonical numbers.

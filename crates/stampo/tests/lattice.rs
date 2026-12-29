@@ -268,3 +268,33 @@ fn a_law_whose_slope_is_unbounded_is_refused() -> Result<(), BoxError> {
     );
     Ok(())
 }
+
+/// A law's slope is bounded wherever the bound is within the largest float, though a step on the
+/// way to it is not; past it the lattice is refused for its slope.
+#[test]
+fn a_lattice_s_slope_is_within_the_largest_float() -> Result<(), BoxError> {
+    let cubic = |end: f64, top: f64| {
+        let knots = vec![0.0, 0.0, 0.0, 0.0, end, end, end, end];
+        Law::new(3, knots, vec![1.0, 1.0, 1.0, top], vec![1.0; 4])
+    };
+    let line = |knots: [f64; 2], values: [f64; 2]| {
+        let [a, b] = knots;
+        Law::new(1, vec![a, a, b, b], values.to_vec(), vec![1.0; 2])
+    };
+    let bounds = [
+        (cubic(4.0, 1.7e308), 1.275e308),
+        (line([-1e308, 1e308], [1e308, 1.5e308]), 0.25),
+        (line([0.0, 4.0], [-1e308, 1e308]), 5e307),
+    ];
+    for (law, want) in bounds {
+        let got = law.slope_bound().ok_or("no bound")?;
+        assert!((got / want - 1.0).abs() < 1e-15, "{got:e}, not {want:e}");
+    }
+    let mut graph = Graph::new(Unit::Millimetre);
+    let body = cube(&mut graph)?;
+    let steep = graph.add(Node::Law(line([0.0, 1e-10], [1.0, 1e300])))?;
+    let lattice = Lattice::new(LatticeCell::SimpleCubic, body, steep, SIZE);
+    let error = graph.add(Node::Lattice(lattice)).err().ok_or("taken")?.to_string();
+    assert!(error.contains("a slope bounded within the largest float"), "{error}");
+    Ok(())
+}

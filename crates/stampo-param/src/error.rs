@@ -34,8 +34,8 @@ pub enum Requirement {
     Corresponding,
     /// An open path, its ends not meeting (ADR-0052).
     Open,
-    /// A law whose slope is bounded by its control values: its weights all one, no knot
-    /// repeated past its degree (ADR-0059).
+    /// A law whose slope is bounded by its control values: its weights all one, and the bound
+    /// within the largest float (ADR-0059).
     BoundedSlope,
     /// Knots held one time more than the degree at each end, and no more than the degree
     /// between (ADR-0012).
@@ -61,7 +61,7 @@ impl core::fmt::Display for Requirement {
             }
             Self::Open => f.write_str("open, its ends not meeting"),
             Self::BoundedSlope => {
-                f.write_str("of weights all one and no knot repeated past its degree")
+                f.write_str("of weights all one and a slope bounded within the largest float")
             }
             Self::Clamped => f.write_str(
                 "held one time more than the degree at each end, and no more than the degree between",
@@ -294,8 +294,8 @@ pub enum GraphError {
     /// The bytes read are another version of the canonical format.
     #[error("format version {found} is not the one read, {supported}")]
     UnsupportedFormat {
-        /// The version found.
-        found: u32,
+        /// The version found, of any size, so that one no version will reach is another still.
+        found: u64,
         /// The version read.
         supported: u32,
     },

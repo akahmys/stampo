@@ -287,7 +287,8 @@ above zero, and a count of copies, one or more, copy k moved by k times the step
 a linear pattern of a linear pattern. A reader holds either pattern's count to
 `ReadLimits::pattern_copies`. A box, a sphere, a torus and a cone (or a frustum) are
 functions of `stampo_param::primitives` adding the nodes that make them, an extrusion or a
-revolution, no kind of node of their own; a sphere's profile is its half circle closed down
+revolution, no kind of node of their own, and refusing a length not above zero before any is
+added; a sphere's profile is its half circle closed down
 the axis, one curve (ADR-0012). A TPMS (`Tpms`) is a sheet of the gyroid, Schwarz P or the diamond (`TpmsKind`), of
 a period and a thickness, finite and positive, its lattice on the origin, cut by a solid it
 takes: its field the larger of the solid's and the sheet's (§5.1). It is SDF-only (§4.3);
@@ -382,7 +383,8 @@ so that its hash is stable (ADR-0014). The serialized graph is input stampo did 
   100 000 entries a list of numbers, a profile's vertices or a curve's or a law's knots,
   points, weights or values, 10 000 copies a pattern, 256 control points a curve, its
   nearest point searched over all its spans; `read_with` takes the caller's): the
-  bytes are refused before they are parsed, and the rest before a node is built, each by
+  bytes are refused before they are parsed, a pattern's copies once its count, which a scalar
+  before it may give, is found, and the rest before a node is built, each by
   `GraphError::OverLimit` naming the limit.
 
 ### 4.5 Differentiability
