@@ -6,6 +6,7 @@
 use std::f64::consts::PI;
 
 use stampo::internal::FaceNames;
+use stampo::map::Meridional;
 use stampo::mass::estimated;
 use stampo::{
     Settings, Unit, Visibility, closed_voids, evaluate, faces_at, mass_properties, named_mesh,
@@ -19,7 +20,7 @@ use stampo_param::{
 };
 
 /// The cases, each with what it builds from `size`.
-pub const CASES: [(&str, &str); 37] = [
+pub const CASES: [(&str, &str); 38] = [
     ("b1", "two cubes of 10 blended by radius SIZE"),
     ("b2", "a chain of SIZE blends, each joining a cube moved along x"),
     ("b3", "SIZE blends, each of the one before with itself"),
@@ -31,6 +32,7 @@ pub const CASES: [(&str, &str); 37] = [
     ("p1", "a profile of SIZE vertices, every other at one point, near the largest float"),
     ("t1", "a curve through SIZE points on three quarters of a circle, spaced 1 then 10"),
     ("t2", "a law through SIZE points of a cubic, spaced 1 then 10"),
+    ("o1", "the map of a meridian of SIZE points of degree 25, their weights 10⁶ apart, 10⁵ off"),
     ("n1", "a pattern of 1000 cubes under a chain of SIZE transforms: its faces' names"),
     ("n2", "a row of SIZE cubes of 2, 3 apart: its named mesh"),
     ("n3", "a row of SIZE cubes of 2, 3 apart: the face deciding at one point"),
@@ -78,6 +80,7 @@ pub fn run(args: &[String]) -> Result<String, String> {
         "t2" => return Ok(law(size)),
         "r1" => return representation(size).map_err(|e| e.to_string()),
         "r2" => return blends_of_a_chain(size).map_err(|e| e.to_string()),
+        "o1" => return Ok(map_afar(size)),
         "p1" => return Ok(star(size)),
         "n1" => return face_names(size).map_err(|e| e.to_string()),
         "n2" | "n3" => return row_named(case == "n2", size).map_err(|e| e.to_string()),
@@ -303,6 +306,19 @@ fn blends_of_a_chain(size: u32) -> Result<String, stampo_param::GraphError> {
         blend(&mut g, x, x, 0.5)?;
     }
     Ok(format!("RESULT ok {} nodes", g.len()))
+}
+
+/// The meridional map of a meridian of `size` points in a box of 1, 10⁵ from the axis, its
+/// spans even and its weights by turns a thousand and a thousandth.
+fn map_afar(size: u32) -> String {
+    let spans = size.saturating_sub(25).max(1);
+    let knots = (0..size + 26).map(|k| f64::from(k.clamp(25, 25 + spans) - 25)).collect();
+    let points = (0..size).map(|k| [1e5 + f64::from(k % 3) * 0.5, f64::from(k % 7) / 7.0]);
+    let weights = (0..size).map(|k| if k % 2 == 0 { 1e3 } else { 1e-3 }).collect();
+    match Meridional::new(&Curve::new(25, knots, points.collect(), weights)) {
+        Ok(map) => format!("RESULT ok a length of {:e}", map.length()),
+        Err(error) => format!("RESULT refused: {error}"),
+    }
 }
 
 /// A profile of `size` vertices, every other at one point and the rest as far from it as two

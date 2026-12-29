@@ -176,6 +176,9 @@ to 13.08 s and 0.38 GB and `s2 16 h` to 14.04 s and 0.38 GB, in place of a stop 
 - The code's reading (2026-12-29, ADR-0012) found two inputs whose reading took time as their
   square, which no case held: blends over a long chain of transforms and a profile near the
   largest float. `r2 49000` and `p1 100000` hold them, each of a file near what a read takes.
+- The reading of `stampo` (2026-12-30, ADR-0012) found a meridian whose map took seconds for its
+  distance from the axis, and no case held a map. `o1 256` holds one: 256 points of degree 25,
+  weights 10⁶ apart, 10⁵ off, 2.28 s and 0.01 GB, refused before.
 
 **Errors no input reaches** (the whole review's register, 2026-11-22, the owner approving
 that such an error is kept and named rather than removed): `EvalError::UnsupportedTile`,
