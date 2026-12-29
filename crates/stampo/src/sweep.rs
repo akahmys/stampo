@@ -20,7 +20,7 @@
 use stampo_param::{Curve, Graph, Law, Loft, NodeId, Profile, Sweep, Tangents};
 
 use crate::Scalar;
-use crate::curve::{self, Search, Side};
+use crate::curve::{self, Side};
 use crate::error::EvalError;
 use crate::field::{Face, side_or_end};
 use crate::law;
@@ -455,24 +455,9 @@ impl<'g> Swept<'g> {
         Ok(along.hypot(across.max(0.0)))
     }
 
-    /// The parameter of the path's point nearest `p`. A search stops within its tolerance of
-    /// an end where the end itself is the nearest: an end as near as the point found is taken
-    /// for it.
-    fn nearest_or_end(&self, p: [f64; 3], search: &Search) -> Result<f64, EvalError> {
-        let near = self.path.nearest_by(p, search)?;
-        let (mut at, mut least) = (near.t, near.distance);
-        for end in self.path.domain() {
-            let d = length(sub(p, self.path.point(end)?));
-            if d <= least {
-                (at, least) = (end, d);
-            }
-        }
-        Ok(at)
-    }
-
     /// Where `p` lies against the sweep.
-    fn place(&self, p: [f64; 3], search: &Search) -> Result<Place, EvalError> {
-        let at = self.nearest_or_end(p, search)?;
+    fn place(&self, p: [f64; 3]) -> Result<Place, EvalError> {
+        let at = self.path.nearest(p)?.t;
         let [first, last] = self.path.domain();
         let (f, scale) = self.twisted(at)?;
         let (along, local) = Self::local(p, &f, scale);
@@ -490,8 +475,8 @@ impl<'g> Swept<'g> {
     }
 
     /// The field at `p`.
-    pub(crate) fn field(&self, p: [f64; 3], search: &Search) -> Result<f64, EvalError> {
-        let place = self.place(p, search)?;
+    pub(crate) fn field(&self, p: [f64; 3]) -> Result<f64, EvalError> {
+        let place = self.place(p)?;
         let d = place.scale * self.profile_distance(place.local, place.t)?;
         Ok(sdf::extrude(d, place.excess))
     }
@@ -551,14 +536,9 @@ impl<'g> Swept<'g> {
 
     /// The path's nearest parameter at `p`, polished by one Newton step on
     /// `g(u) = (P(u) − p)·P′(u) = 0`, carrying its implicit tangent (ADR-0055).
-    fn foot_s(
-        &self,
-        node: NodeId,
-        p: [Sens; 3],
-        search: &Search,
-    ) -> Result<(f64, Sens), EvalError> {
+    fn foot_s(&self, node: NodeId, p: [Sens; 3]) -> Result<(f64, Sens), EvalError> {
         let at = sens::values3(p);
-        let near = self.nearest_or_end(at, search)?;
+        let near = self.path.nearest(at)?.t;
         let [first, last] = self.path.domain();
         let at_end = !self.closed && (near <= first || near >= last);
         if at_end {
@@ -587,17 +567,12 @@ impl<'g> Swept<'g> {
     ///
     /// [`EvalError::NotDifferentiable`] where `g`'s tangent by `u` is zero, or for a path on
     /// a map; those of [`Swept::field`].
-    pub(crate) fn sens(
-        &self,
-        node: NodeId,
-        p: [Sens; 3],
-        search: &Search,
-    ) -> Result<Sens, EvalError> {
+    pub(crate) fn sens(&self, node: NodeId, p: [Sens; 3]) -> Result<Sens, EvalError> {
         if p.iter().all(|e| e.d == 0.0) && !self.has_section_tangents() {
-            return Ok(sens::c(self.field(sens::values3(p), search)?));
+            return Ok(sens::c(self.field(sens::values3(p))?));
         }
         let [first, last] = self.path.domain();
-        let (raw, u) = self.foot_s(node, p, search)?;
+        let (raw, u) = self.foot_s(node, p)?;
         let (f, scale) = self.twisted_s(u)?;
         let (along, local) = Self::local_s(p, &f, scale);
         let zero = sens::c(0.0);
@@ -618,8 +593,8 @@ impl<'g> Swept<'g> {
     /// The face deciding at `p`: the profile's edge or span as an extrusion's side, or the
     /// nearer end, `start` or `end`, where its excess is the larger, as an extrusion's ends
     /// are (ADR-0020). Its normal is not had here: NaN.
-    pub(crate) fn face(&self, p: [f64; 3], search: &Search) -> Result<Face, EvalError> {
-        let place = self.place(p, search)?;
+    pub(crate) fn face(&self, p: [f64; 3]) -> Result<Face, EvalError> {
+        let place = self.place(p)?;
         let (d, k) = match &self.profile {
             Shape::One(profile) => {
                 let near = profile.nearest(place.local)?;

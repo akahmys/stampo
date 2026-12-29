@@ -544,3 +544,28 @@ and Hermite data's bits at voxels of 1 and 0.7. A map takes 4.9 ms to build for 
 in the release profile, and up to 4.8 s at degree 25 with weights to 1000. By B, in a trial on
 the mended map, 0 of 36 960 points were past 1e-9, 14 784 of them about shapes the spike did not
 hold, the worst 4.5e-13; B's own unit measures it whole.
+
+**B is the product's search (`along.rs`, 2026-12-29)**, `curve::minimum` and `Search` gone with
+A. Of the prototype the parameter's own pace, taken off the bend, was left out: it spared a
+sixth of the most pieces halved, 421 673 for 512 310. The slope's narrowing was kept: without it
+nine tests fail, a law being read at the parameter found. A sweep's second look at its path's
+ends is gone, the search giving an end as itself. The measured rule's third
+clause, no point unlike A where A is right, asks what B is to mend: it was read as no point
+farther than A's.
+
+Of 18 480 points, 11 088 about shapes the spike did not hold, A was past 1e-9 of the size at 704,
+by up to 4.2e-1, 512 samples a span at 610, the product at none, 4.5e-13 at most, and none was
+refused. Its bounds held at 6 829 296 points of 426 831 cells. On the spike's 22 solids no sign
+and no crossing is unlike 1024 samples'; the 82 values that are lie at ties or at a path's
+corner, the point found no farther than the samples' by more than 1e-14. M1's impeller took 0.435
+of A's time, the other parts 1.006 at most and single shapes 0.907. M1's SDF changes by 2.4e-7
+at most; M3's and M4's parts and the volute keep every bit. Past a blade's ends the end itself
+was found at 720 of 720 points, where A found it at none, so that 128 of M1's 17 224 crossings
+and 275 of its 35 330 at 0.7 are named by a blade's end, `edge t0` or `edge t1`, no longer by a
+side.
+
+**What it refuses.** The pieces halved for one point are 2^23 at most, 15 times the most any
+of these points took, 538 779. Where a path runs about the axis at one radius and height, every
+point of it is as near to a point of the axis, and a turn takes 262 128 pieces, so that one
+winding over itself some 32 times is refused there, `NotConverged`; one rising by 1 a turn, 60
+times about, took 664.

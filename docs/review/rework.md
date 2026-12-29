@@ -254,12 +254,12 @@ absolute length too, and changed none.
 - **Found with it, a defect.** `curve.rs`'s 16 samples a span miss nearest points at high
   degrees and uneven weights, with no error, and so do the searches along a path on a map or a
   ruled surface. For a curve the spike measured a search that misses none, which the owner
-  chose; for the others only the misses were counted (Q51).
+  chose; the others' was measured by Q51's spike and mended with it (ADR-0012).
 - **Done (2026-12-28):** a curve's nearest point by its slope's Bernstein coefficients, 16
-  samples, 200 steps and 1e-10 left to the searches of Q51; `ON_FACE` set against the shape's
+  samples, 200 steps and 1e-10 left to the other searches until Q51's unit; `ON_FACE` set against the shape's
   own length; `SAME_POINT` written once; `clear.rs`'s blossoms and products in
   `stampo_param::bernstein`, which both use. The B-rep's tolerances keep their values;
-  `refined`'s go with Q51.
+  `refined`'s went with Q51's unit.
 
 ### R8. Small shared pieces
 

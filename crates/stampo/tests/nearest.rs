@@ -7,14 +7,16 @@
 //! left out.
 //!
 //! None missed: on curves of degrees up to 25 and weights up to a hundred times 1 either way,
-//! against the least of 1000 points a span, some lying where 16 a span show no bracket.
+//! against the least of 1000 points a span, some lying where 16 a span show no bracket; and so
+//! on paths on a map and on ruled surfaces, whose distance's slope is no polynomial.
 
 use std::error::Error;
 
 use stampo::EvalError;
 use stampo::curve::{nearest, nearest_3d, point, point_3d};
-use stampo::internal::{Search, orientation, signed_distance};
+use stampo::internal::{orientation, signed_distance};
 use stampo::path::Path;
+use stampo::surface::Ruled;
 use stampo_param::{Curve, Curve3d};
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -133,16 +135,6 @@ fn at_a_sharp_corner_the_sign_takes_the_corner_s_two_tangents() -> Result<(), Bo
     Ok(())
 }
 
-#[test]
-fn a_search_given_too_few_steps_says_so() -> Result<(), BoxError> {
-    let meridian = Curve::polyline(vec![[1.0, 0.0], [3.0, 1.0]]);
-    let on = Curve::polyline(vec![[0.0, 0.0], [0.8, 1.0]]);
-    let few = Search { max_steps: 2, ..Search::DEFAULT };
-    let found = Path::new(&meridian, &on)?.nearest_by([2.0, 0.5, 0.3], &few);
-    assert_eq!(found, Err(EvalError::NotConverged { steps: 2 }));
-    Ok(())
-}
-
 /// Numbers from 0 to 1, the same on every run.
 struct Random(u64);
 
@@ -248,5 +240,161 @@ fn no_nearest_point_is_missed() -> Result<(), BoxError> {
         }
     }
     assert!(hidden > 1 && hidden_3d > 1, "{hidden} and {hidden_3d} of {asked} hidden");
+    Ok(())
+}
+
+/// Two paths, and the one between them where the second is the first.
+struct Fixture {
+    name: &'static str,
+    meridians: Option<[Curve; 2]>,
+    nets: [Net; 2],
+}
+
+/// On a map whose meridian is a cubic, or three lines, or a line along the axis, a path running
+/// past both of its ends; or in space.
+fn fixtures(r: &mut Random) -> Vec<Fixture> {
+    let cubic = |z: f64| {
+        let points = vec![[1.5, z + 2.0], [1.9, z - 0.3], [4.0, z - 0.7], [6.5, z + 0.4], [9.0, z]];
+        let knots = vec![0.0, 0.0, 0.0, 0.0, 0.4, 1.0, 1.0, 1.0, 1.0];
+        Curve::new(3, knots, points, vec![1.0, 0.8, 1.0, 1.3, 1.0])
+    };
+    let lines = |z| Curve::polyline(vec![[1.5, z], [4.0, z + 1.7], [6.1, z - 0.9], [9.0, z]]);
+    let along = |z| Curve::polyline(vec![[2.0, z], [2.0, z + 5.0]]);
+    let mut out = Vec::new();
+    for (degree, spans, spread) in [(3, 5, 1.0), (3, 5, 100.0), (12, 2, 10.0), (25, 1, 100.0)] {
+        for (name, meridians) in [
+            ("in space", None),
+            ("on a cubic", Some([cubic(0.0), cubic(1.3)])),
+            ("on lines", Some([lines(0.0), lines(1.3)])),
+            ("along the axis", Some([along(0.0), along(1.3)])),
+        ] {
+            let nets = [(); 2].map(|()| {
+                let (degree, knots, mut points, weights) = net(degree, spans, spread, r);
+                if meridians.is_some() {
+                    // m′ from −0.5 to 3, a meridian's being 1.9 to 2.5 long; θ to a turn.
+                    points =
+                        points.iter().map(|[x, y, _]| [1.25 + 0.35 * x, 0.6 * y, 0.0]).collect();
+                }
+                (degree, knots, points, weights)
+            });
+            out.push(Fixture { name, meridians, nets });
+        }
+    }
+    out
+}
+
+/// The distance from `p` to the segment from `a` to `b`.
+fn from_segment(p: [f64; 3], [a, b]: [[f64; 3]; 2]) -> f64 {
+    let d = [0, 1, 2].map(|c| b[c] - a[c]);
+    let (over, own) =
+        (0..3).fold((0.0, 0.0), |(o, l), c| (o + (p[c] - a[c]) * d[c], l + d[c] * d[c]));
+    let s = if own > 0.0 { (over / own).clamp(0.0, 1.0) } else { 0.0 };
+    (0..3).map(|c| (p[c] - a[c] - s * d[c]).powi(2)).sum::<f64>().sqrt()
+}
+
+/// The points asked about the rulings `at`: about them, by an end, between two and on the axis.
+fn asked(at: &[[[f64; 3]; 2]], r: &mut Random) -> Vec<[f64; 3]> {
+    let one = |r: &mut Random| {
+        let places = f64::from(u32::try_from(at.len() - 1).unwrap_or(0));
+        let place = r.from(0.0, places).floor();
+        // The place, counted to rather than cast.
+        let k = (0..at.len() - 1).take_while(|k| f64::from(u32::try_from(*k).unwrap_or(0)) < place);
+        at[k.count()][0]
+    };
+    let mut out = Vec::new();
+    for _ in 0..10 {
+        let (x, y) = (one(r), one(r));
+        let between = [0, 1, 2].map(|c| 0.5 * (x[c] + y[c]));
+        out.push(between);
+        out.push(between.map(|c| c + r.from(-1.5, 1.5)));
+        out.push(at[0][0].map(|c| c + r.from(-0.1, 0.1)));
+        out.push([0.0, 0.0, r.from(-3.0, 5.0)]);
+    }
+    out
+}
+
+#[test]
+fn no_nearest_point_on_a_map_or_a_ruled_surface_is_missed() -> Result<(), BoxError> {
+    let mut r = Random(11);
+    let (mut hidden, mut count) = ([0_u32; 2], 0);
+    for Fixture { name, meridians, nets } in fixtures(&mut r) {
+        let spans = u32::try_from(nets[0].1.windows(2).filter(|w| w[0] < w[1]).count())?;
+        let plane = nets.clone().map(|(degree, knots, points, weights)| {
+            Curve::new(degree, knots, points.iter().map(|[x, y, _]| [*x, *y]).collect(), weights)
+        });
+        let space = nets.map(|(d, knots, points, weights)| Curve3d::new(d, knots, points, weights));
+        let path = |k: usize| match &meridians {
+            Some(meridians) => Path::new(&meridians[k], &plane[k]),
+            None => Ok(Path::from_curve3d(&space[k])),
+        };
+        let (alone, surface) = (path(0)?, Ruled::new(path(0)?, path(1)?));
+        // Every ruling of 1000 a span, taken once; those of 16 a span are among 2000's.
+        let places = 2000 * spans;
+        let rulings = (0..=places)
+            .map(|k| {
+                let t = f64::from(k) / f64::from(places);
+                Ok([surface.point(0.0, t)?, surface.point(1.0, t)?])
+            })
+            .collect::<Result<Vec<_>, EvalError>>()?;
+        for p in asked(&rulings, &mut r) {
+            let (on_path, on_surface) = (alone.nearest(p)?, surface.nearest(p)?);
+            for (k, (d, own)) in [
+                (on_path.distance, alone.point(on_path.t)?.map(|c| [c, c])),
+                (on_surface.distance, on_surface.point.map(|c| [c, c])),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let from =
+                    |[a, b]: [[f64; 3]; 2]| from_segment(p, if k == 0 { [a, a] } else { [a, b] });
+                let all: Vec<f64> = rulings.iter().map(|ends| from(*ends)).collect();
+                let least = all.iter().copied().fold(f64::INFINITY, f64::min);
+                assert!(d <= least + DISTANCE_TOLERANCE, "{name}, {k}: {d}, not {least}, at {p:?}");
+                // A distance it has.
+                let own = from_segment(p, [own.map(|c| c[0]); 2]);
+                assert!((own - d).abs() <= DISTANCE_TOLERANCE, "{name}, {k}: {own}, not {d}");
+                // Hidden where no sample of 16 a span no farther than those beside it is beside it.
+                let coarse: Vec<f64> = all.iter().step_by(125).copied().collect();
+                let place = all.iter().position(|d| *d <= least).unwrap_or(0) / 125;
+                let low = |k: usize| {
+                    let beside = [k.checked_sub(1), Some(k + 1)];
+                    let own = coarse.get(k).copied().unwrap_or(f64::INFINITY);
+                    beside.iter().flatten().filter_map(|j| coarse.get(*j)).all(|d| own <= *d)
+                };
+                hidden[k] += u32::from(!(low(place) || low(place + 1)));
+            }
+            count += 1;
+        }
+    }
+    assert!(hidden.iter().all(|n| *n > 1), "{hidden:?} of {count} hidden");
+    Ok(())
+}
+
+#[test]
+fn a_point_past_a_blade_s_end_is_nearest_the_end_itself() -> Result<(), BoxError> {
+    let line = |z: f64| {
+        let points = vec![[0.0, 0.0, z], [2.0, 0.7, z], [4.0, 0.9, z + 0.3], [6.0, 0.1, z]];
+        Curve3d::new(3, vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0], points, vec![1.0; 4])
+    };
+    let (a, b) = (line(0.0), line(2.0));
+    let surface = Ruled::new(Path::from_curve3d(&a), Path::from_curve3d(&b));
+    for (end, inside) in [(0.0, 0.01), (1.0, 0.99)] {
+        for s in [0.1, 0.5, 0.9] {
+            let (at, by) = (surface.point(s, end)?, surface.point(s, inside)?);
+            let near = surface.nearest([0, 1, 2].map(|c| at[c] + 5.0 * (at[c] - by[c])))?;
+            // The end's face is named by its parameter alone.
+            assert_eq!(near.t.to_bits(), f64::to_bits(end), "{near:?} past {end}");
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn a_point_on_the_axis_is_as_near_every_point_of_an_arc_about_it() -> Result<(), BoxError> {
+    // Past the meridian's end the path stays at its radius: ten turns, every point as near.
+    let meridian = Curve::polyline(vec![[1.0, 0.0], [3.0, 1.0]]);
+    let on = Curve::polyline(vec![[9.0, 0.0], [9.0, 20.0 * std::f64::consts::PI]]);
+    let near = Path::new(&meridian, &on)?.nearest([0.0, 0.0, 5.0])?;
+    assert!((near.distance - 5.0).abs() <= DISTANCE_TOLERANCE, "{near:?}");
     Ok(())
 }

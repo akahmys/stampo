@@ -1,4 +1,6 @@
 doc stampo crates/stampo/src/lib.rs - #1
+lib stampo along::tests::a_path_is_no_faster_and_no_more_bent_than_its_cells
+lib stampo along::tests::a_search_past_its_most_pieces_says_so
 lib stampo band::tests::narrowing_gives_the_narrow_band_s_values
 lib stampo band::tests::the_band_held_reaches_every_join
 lib stampo curve::tests::a_circle_s_points_lie_on_it
@@ -259,11 +261,13 @@ test named the_faces_are_hermite_data_s_groups
 test named the_faces_partition_the_mesh_and_write_as_stl
 test named the_named_mesh_is_surface_nets_of_evaluate_s_sdf
 test nearest a_circle_s_nearest_point_is_along_the_ray_from_its_centre
+test nearest a_point_on_the_axis_is_as_near_every_point_of_an_arc_about_it
+test nearest a_point_past_a_blade_s_end_is_nearest_the_end_itself
 test nearest a_polyline_s_nearest_point_is_its_nearest_segment_s
-test nearest a_search_given_too_few_steps_says_so
 test nearest a_span_turning_back_on_its_line_is_no_edge
 test nearest at_a_sharp_corner_the_sign_takes_the_corner_s_two_tangents
 test nearest no_nearest_point_is_missed
+test nearest no_nearest_point_on_a_map_or_a_ruled_surface_is_missed
 test nearest past_an_open_curve_s_end_its_end_is_nearest
 test normals a_fillet_s_normal_is_by_its_operands_feet
 test normals a_moved_surface_s_normal_is_its_solid_s_at_the_foot

@@ -70,7 +70,10 @@ The human decided (2026-11-19):
   thickening's 42 patches by a table. The human chose (2026-11-20) to keep the SDF's
   names for a thickening's ends, its sides + and −, over making the SDF name its edges t0
   and t1, which it numbers but never decides, its nearest point's t found by a search that
-  stops short of 0 and 1: Hermite data's names stay as they were. Every triangle of Q19's
+  stops short of 0 and 1: Hermite data's names stay as they were. Since 2026-12-29 the search
+  gives an end as itself (ADR-0012), and the SDF names what lies past it `edge t0` or `edge
+  t1`: the owner chose anew that the B-rep's half-cylinder at each end be named so too, 8 of a
+  thickening's 42 faces. Every triangle of Q19's
   14 shapes, read back by OpenCASCADE, carried the name of the face deciding the field at
   its centroid (`crates/stampino-brep/tests/names.rs`), and every name, `−` among them, read
   back whole (`tests/occt.rs`).

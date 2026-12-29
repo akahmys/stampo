@@ -4,10 +4,8 @@
 //! De Boor's algorithm on homogeneous points, (w·x, w·y, w), as `stampo-param`'s `bspline`
 //! blends them, then the division by the weight.
 //!
-//! The nearest point is `piece.rs`'s. `minimum` is for what is no polynomial's quotient, a
-//! path on a map or a ruled surface: each span sampled evenly, the best sample bracketed by its
-//! neighbours, the bracket narrowed by golden-section search, in at most the search's steps
-//! (CODING.md Rule 16).
+//! The nearest point is `piece.rs`'s; that of what is no polynomial's quotient, a path on a map
+//! or a ruled surface, `along.rs`'s.
 
 pub use stampo_param::internal::Side;
 use stampo_param::internal::{MOST_ROWS, Rows, blended};
@@ -277,26 +275,6 @@ pub(crate) fn homogeneous(curve: &Curve, u: f64) -> Result<[f64; 3], EvalError> 
     de_boor(&curve.rows(), u)
 }
 
-/// How the nearest point is searched for along a path on a map and a ruled surface, whose
-/// distance's slope is no polynomial: one lying between the samples is missed.
-#[doc(hidden)]
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Search {
-    /// Samples a knot span, evenly, its ends included.
-    pub samples_per_span: u32,
-    /// The most steps of the golden-section search.
-    pub max_steps: u32,
-    /// The bracket's width at which the search stops, in the parameter, or two ulps of the
-    /// parameter where those are wider (ADR-0012, amended 2026-11-22).
-    pub tolerance: f64,
-}
-
-impl Search {
-    /// 16 samples a span, at most 200 steps, a bracket of 10⁻¹⁰ of the parameter: near a
-    /// minimum the distance's error is of the second order in it, far below an f32's.
-    pub const DEFAULT: Self = Self { samples_per_span: 16, max_steps: 200, tolerance: 1e-10 };
-}
-
 /// The point of a curve nearest a given point.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Nearest {
@@ -348,178 +326,6 @@ pub fn nearest_3d(curve: &Curve3d, p: [f64; 3]) -> Result<Nearest3d, EvalError> 
     Ok(Nearest3d { u: at, point: point_3d(curve, at)?, distance: best.sqrt() })
 }
 
-/// The least value of `f` over the parameter that `breaks`, in order, divide into spans, and
-/// where it is: the spans sampled evenly, each minimum the samples show bracketed and
-/// narrowed by golden-section search ([`Search`]).
-///
-/// # Errors
-///
-/// Those of `f`; [`EvalError::NotConverged`] if a bracket is still wider than the search's
-/// tolerance, or two ulps of the parameter, after its steps.
-pub(crate) fn minimum(
-    breaks: &[f64],
-    search: &Search,
-    f: &impl Fn(f64) -> Result<f64, EvalError>,
-) -> Result<(f64, f64), EvalError> {
-    minimum_by_slope(breaks, search, f, None)
-}
-
-/// [`minimum`], each golden-section search's result narrowed further where `slope`, the
-/// derivative of `f`, changes sign about it ([`refined`]): near a minimum `f` is flat, so
-/// comparing its values places the minimum only within about the square root of a float's
-/// precision, where the slope still changes sign (ADR-0020, amended 2026-11-22).
-///
-/// # Errors
-///
-/// Those of [`minimum`] and `slope`.
-pub(crate) fn minimum_by_slope(
-    breaks: &[f64],
-    search: &Search,
-    f: &impl Fn(f64) -> Result<f64, EvalError>,
-    slope: Option<&dyn Fn(f64) -> Result<f64, EvalError>>,
-) -> Result<(f64, f64), EvalError> {
-    let (samples, spans) = samples(breaks, search, f)?;
-    let (mut best, mut at) = (f64::INFINITY, 0.0);
-    for (lo, hi) in brackets(&samples, &spans) {
-        let mut v = golden(f, lo, hi, search)?;
-        let mut e = f(v)?;
-        if let Some(slope) = slope {
-            let narrowed = refined(v, (lo, hi), slope)?;
-            let at_narrowed = f(narrowed)?;
-            // Kept only where it is no farther, but for the rounding of a squared distance
-            // flat at its least: at a corner the slope need not vanish.
-            if at_narrowed <= e + 1e3 * f64::EPSILON * e {
-                (v, e) = (narrowed, at_narrowed);
-            }
-        }
-        if e < best {
-            (best, at) = (e, v);
-        }
-    }
-    Ok((at, best))
-}
-
-/// `v`, the golden-section search's minimum on `[lo, hi]`, narrowed to where `slope`
-/// changes sign within a ten-thousandth of the bracket's width of it, by the secant kept
-/// within its bracket (the Illinois rule) until the bracket is two ulps wide; `v` itself
-/// where the slope does not change sign there.
-///
-/// # Errors
-///
-/// Those of `slope`.
-fn refined(
-    v: f64,
-    (lo, hi): (f64, f64),
-    slope: &dyn Fn(f64) -> Result<f64, EvalError>,
-) -> Result<f64, EvalError> {
-    let reach = 1e-4 * (hi - lo);
-    let (mut a, mut b) = ((v - reach).max(lo), (v + reach).min(hi));
-    let (mut fa, mut fb) = (slope(a)?, slope(b)?);
-    if !(fa < 0.0 && fb > 0.0) {
-        return Ok(v);
-    }
-    let mut side = 0_i8;
-    for _ in 0..60 {
-        if b - a <= 2.0 * ulp(a.abs().max(b.abs())) {
-            break;
-        }
-        let c = (a * fb - b * fa) / (fb - fa);
-        let c = if c > a && c < b { c } else { 0.5 * (a + b) };
-        let fc = slope(c)?;
-        if fc == 0.0 {
-            return Ok(c);
-        }
-        if fc < 0.0 {
-            (a, fa) = (c, fc);
-            if side == -1 {
-                fb /= 2.0;
-            }
-            side = -1;
-        } else {
-            (b, fb) = (c, fc);
-            if side == 1 {
-                fa /= 2.0;
-            }
-            side = 1;
-        }
-    }
-    Ok(0.5 * (a + b))
-}
-
-/// Samples, (parameter, squared distance) in the parameter's order, and each span's first
-/// and last, by their places.
-type Samples = (Vec<(f64, f64)>, Vec<(usize, usize)>);
-
-/// The brackets that hold the minima the samples show: each sample no farther than its
-/// neighbours, between them, across a span's end or a closed curve's seam alike; and each
-/// span's end no farther than its neighbour within the span, between the two, since at a
-/// corner a minimum inside one span can lie past samples that only fall.
-fn brackets(samples: &[(f64, f64)], spans: &[(usize, usize)]) -> Vec<(f64, f64)> {
-    // Each bracket once, in the order of its ends' bits, as a set of them would hold it.
-    let mut out: Vec<(u64, u64)> = Vec::new();
-    let mut add = |lo: f64, hi: f64| out.push((lo.to_bits(), hi.to_bits()));
-    for (k, (u, d)) in samples.iter().enumerate() {
-        let before = k.checked_sub(1).and_then(|i| samples.get(i)).copied();
-        let after = samples.get(k + 1).copied();
-        if [before, after].iter().all(|n| n.is_none_or(|(_, e)| *d <= e)) {
-            add(before.map_or(*u, |(v, _)| v), after.map_or(*u, |(v, _)| v));
-        }
-    }
-    for (first, last) in spans {
-        let at = |i: usize| samples.get(i).copied();
-        if let (Some((u0, d0)), Some((u1, d1))) = (at(*first), at(first + 1))
-            && d0 <= d1
-        {
-            add(u0, u1);
-        }
-        if let (Some((u0, d0)), Some((u1, d1))) = (last.checked_sub(1).and_then(at), at(*last))
-            && d1 <= d0
-        {
-            add(u0, u1);
-        }
-    }
-    out.sort_unstable();
-    out.dedup();
-    out.into_iter().map(|(lo, hi)| (f64::from_bits(lo), f64::from_bits(hi))).collect()
-}
-
-/// The function's value at each span's evenly spaced samples, a span lying between two
-/// breaks, its ends included, in the order of the parameter, a span's start shared with the
-/// last span's end; and each span's first and last sample, by their places.
-fn samples(
-    breaks: &[f64],
-    search: &Search,
-    squared: &impl Fn(f64) -> Result<f64, EvalError>,
-) -> Result<Samples, EvalError> {
-    let per_span = search.samples_per_span.max(1);
-    // Room for every sample and span, so that neither grows while the search samples.
-    let spans_at_most = breaks.len().saturating_sub(1);
-    let samples_at_most = spans_at_most
-        .saturating_mul(usize::try_from(per_span).unwrap_or(usize::MAX))
-        .saturating_add(1);
-    let (mut out, mut spans) =
-        (Vec::with_capacity(samples_at_most), Vec::with_capacity(spans_at_most));
-    for pair in breaks.windows(2) {
-        let [a, b] = [pair.first().copied().unwrap_or(0.0), pair.last().copied().unwrap_or(0.0)];
-        if b <= a {
-            continue;
-        }
-        let step = (b - a) / f64::from(per_span);
-        let mut first = out.len();
-        for k in 0..=per_span {
-            let u = a + step * f64::from(k);
-            // A span's start is the last span's end: sampled once.
-            if out.last().is_some_and(|(last, _): &(f64, f64)| last.to_bits() == u.to_bits()) {
-                first = out.len() - 1;
-                continue;
-            }
-            out.push((u, squared(u)?));
-        }
-        spans.push((first, out.len() - 1));
-    }
-    Ok((out, spans))
-}
-
 /// The turn of the closed curve `curve`: +1 if anticlockwise, −1 if clockwise, by the sign of
 /// the area its [`Curve::outline`] encloses. One crossing itself, which a graph refuses as a
 /// profile, has none that means anything.
@@ -560,49 +366,16 @@ pub fn signed_distance(curve: &Curve, p: [f64; 2], turn: f64) -> Result<f64, Eva
     Spans::new(curve, turn, false)?.distance(p)
 }
 
-/// The search's tolerance at the parameter `u`: its own, or two ulps of `u` where those are
-/// wider, so that a bracket an ulp wide stops the search however far from zero the knots lie
-/// (ADR-0012, amended 2026-11-22).
-pub(crate) fn tolerance_at(search: &Search, u: f64) -> f64 {
-    search.tolerance.max(2.0 * ulp(u))
+/// How near two parameters about `u` are one: 10⁻¹⁰, or two ulps of `u` where those are wider,
+/// however far from zero the knots lie (ADR-0012, amended 2026-11-22).
+pub(crate) fn tolerance_at(u: f64) -> f64 {
+    1e-10_f64.max(2.0 * ulp(u))
 }
 
 /// The spacing of `f64`s above `|u|`.
 fn ulp(u: f64) -> f64 {
     let u = u.abs();
     f64::from_bits(u.to_bits().saturating_add(1)) - u
-}
-
-/// The minimum of `f` on `[lo, hi]` by golden-section search.
-fn golden(
-    f: &impl Fn(f64) -> Result<f64, EvalError>,
-    lo: f64,
-    hi: f64,
-    search: &Search,
-) -> Result<f64, EvalError> {
-    let ratio = (5.0_f64.sqrt() - 1.0) / 2.0;
-    let (mut a, mut b) = (lo, hi);
-    let (mut c, mut d) = (b - ratio * (b - a), a + ratio * (b - a));
-    let (mut fc, mut fd) = (f(c)?, f(d)?);
-    for _ in 0..search.max_steps {
-        if b - a <= tolerance_at(search, a.abs().max(b.abs())) {
-            return Ok(0.5 * (a + b));
-        }
-        if fc <= fd {
-            (b, d, fd) = (d, c, fc);
-            c = b - ratio * (b - a);
-            fc = f(c)?;
-        } else {
-            (a, c, fc) = (c, d, fd);
-            d = a + ratio * (b - a);
-            fd = f(d)?;
-        }
-    }
-    if b - a <= tolerance_at(search, a.abs().max(b.abs())) {
-        Ok(0.5 * (a + b))
-    } else {
-        Err(EvalError::NotConverged { steps: search.max_steps })
-    }
 }
 
 #[cfg(test)]

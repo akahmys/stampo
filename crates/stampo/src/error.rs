@@ -134,7 +134,7 @@ pub enum EvalError {
         /// The point, by its place among those asked about.
         index: usize,
     },
-    /// A search did not narrow to its tolerance within its steps.
+    /// A search did not narrow to its tolerance, or leave nothing unsearched, within its steps.
     #[error("not converged within {steps} steps")]
     NotConverged {
         /// The steps taken.

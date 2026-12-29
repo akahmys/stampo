@@ -141,20 +141,24 @@ nodes, once, and between them by the Chebyshev interpolant through them, a piece
 where that gives m′ back off by more than 10⁻¹⁴ of the whole and the parameter's rounding,
 into 1024 at most, `EvalError::NotConverged` past them. A path
 (`OnMap` or `Curve3d`) is a curve in space: `OnMap` takes a map, then a plane curve it reads as (m′, θ), and carries the curve into
-space; `Curve3d` is a 3D NURBS directly in space (ADR-0050). `stampo::path::Path` gives either's points, its point nearest a given one (a `Curve3d`'s as `curve::nearest` finds a plane curve's; an `OnMap`'s, no polynomial's quotient, by the samples and golden-section search of `curve::minimum`, which may miss it, Q51), whether it closes (a `Curve3d` whose ends meet; an `OnMap` never) and one-sided derivative: for `OnMap`, by the chain rule through
+space; `Curve3d` is a 3D NURBS directly in space (ADR-0050). `stampo::path::Path` gives either's points, its point nearest a given one (a `Curve3d`'s as `curve::nearest` finds a plane curve's; an `OnMap`'s, no polynomial's quotient, by `along`'s bounds, below), whether it closes (a `Curve3d` whose ends meet; an `OnMap` never) and one-sided derivative: for `OnMap`, by the chain rule through
 du/dm′ = ρ/|C′|, from the meridian's span on that side of t, the
 other where m′ falls with t; for `Curve3d`, by `stampo::curve::point_3d` and `tangent_3d` (de Boor's algorithm on 4D homogeneous points, with `nearest_3d` finding its nearest point as `nearest` does). A ruled surface (`Ruled`) spans two paths,
 (1 − s)·A(t) + s·B(t) with s and t in [0, 1]; `stampo::surface::Ruled` finds its point
 nearest p by the nearest s in closed form for each t, the foot on the segment from A(t) to
-B(t), and t by `curve::minimum` over the spans both paths' knots make: each span sampled
-evenly, every sample no farther than its neighbours bracketed between them, across a span's
-end or a closed one's seam alike, each bracket narrowed by golden-section search within the
-search's steps (`EvalError::NotConverged` past them) to its tolerance in the parameter, or
-two ulps of the parameter where those are wider, the nearest kept; it is then narrowed where the squared distance's slope by t, 2 (S − p)·S_t,
-changes sign within 10⁻⁴ of the bracket, by the secant kept in its bracket, and kept unless
-its squared distance is larger by more than a thousand times a float's precision: values
-alone place t only within about the square root of that precision, which a law read at t*
-would turn into noise (ADR-0020). A thickening (`Thickening`) takes a surface, then a law, and a
+B(t), and t by `along`, which leaves none out. Each path's parameter is cut into cells, on
+which the control points of its homogeneous form and of its differences, and on a map the
+radius and the curvature of the meridian it runs over, bound its speed and its second
+derivative, a cell being halved until it turns by no more than half its speed; two paths'
+cells are laid over one another, the greater bounds kept. Between two parameters the squared
+distance is then no less than the speed allows, nor than its chord less what the second
+derivative allows, across a meridian's corner by the speed alone: a piece that holds nothing
+nearer than the nearest found, by more than 10⁻¹⁰ of the size and the rounding, is left out,
+any other halved, `EvalError::NotConverged` past 2²³ pieces for one point. Each nearer point
+found is narrowed to where the squared distance's slope by t, 2 (S − p)·S_t, turns from
+falling to rising, by the secant kept in its bracket: values alone place t only within about
+the square root of a float's precision, which a law read at t* would turn into noise
+(ADR-0020). An end of the parameter that is the nearest is given as itself. A thickening (`Thickening`) takes a surface, then a law, and a
 Lipschitz constant L ≥ 1: its field is φ = d − τ(t*)/2, d the distance to the surface and
 t* its nearest point's t, so the solid is τ thick about the surface, its edges rounded by
 a ball; every control value of the law is above zero, so τ is (ADR-0012); its box is the hull of its two paths' boxes (the solid of revolution of its meridian's control points for `OnMap`, and the control points' box for `Curve3d`), grown by half

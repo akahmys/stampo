@@ -300,7 +300,7 @@ impl ShapeField<'_> {
             Self::Curved(profiled) => profiled.at(p),
             Self::Thickened(thickened) => thickened.at(p),
             Self::Scrolled(scrolled) => scrolled.field(p),
-            Self::Swept(swept) => swept.field(p, &curve::Search::DEFAULT),
+            Self::Swept(swept) => swept.field(p),
             Self::Sheet(sheet) => Ok(sheet.at(p)),
         }
     }
@@ -378,7 +378,7 @@ impl ShapeField<'_> {
             Self::Curved(profiled) => profiled.sens(p),
             Self::Thickened(thickened) => thickened.sens(node, p),
             Self::Scrolled(scrolled) => scrolled.sens(p),
-            Self::Swept(swept) => swept.sens(node, p, &curve::Search::DEFAULT),
+            Self::Swept(swept) => swept.sens(node, p),
             Self::Sheet(_) => Ok(Sens { v: self.at(p.map(|e| e.v))?, d: 0.0 }),
         }
     }
@@ -393,7 +393,7 @@ impl ShapeField<'_> {
             Self::Curved(profiled) => profiled.face(p)?,
             Self::Thickened(thickened) => Some(thickened.face(p)?),
             Self::Scrolled(scrolled) => Some(scrolled.face(p)?),
-            Self::Swept(swept) => Some(swept.face(p, &curve::Search::DEFAULT)?),
+            Self::Swept(swept) => Some(swept.face(p)?),
             Self::Sheet(sheet) => Some(sheet.face(p)),
         };
         Ok(face.map(|face| (self.kind(), face)))

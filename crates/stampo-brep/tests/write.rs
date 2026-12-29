@@ -377,12 +377,12 @@ fn faces_are_named_in_order() {
 
 /// A thickening's 42 faces' names as the SDF names them, each after `path` (ADR-0038): the
 /// sheets its sides + and −; the tubes about s = 1 and s = 0 its edges s1 and s0; and at each
-/// end the half-cylinder's quarters from +n to the surface its side +, the others its
-/// side −, then the corners at s = 1 and at s = 0 its edges s1 and s0.
+/// end the half-cylinder its edge t0 or t1, then the corners at s = 1 and at s = 0 its edges
+/// s1 and s0.
 fn thickening_faces(path: &str, node: NodeId) -> Vec<String> {
-    let names = ["side +", "side \u{2212}", "edge s0", "edge s1"];
-    let end = [0, 0, 1, 1, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2];
-    let numbers = [0, 1, 3, 3, 3, 3, 2, 2, 2, 2].into_iter().chain(end).chain(end);
+    let names = ["side +", "side \u{2212}", "edge s0", "edge s1", "edge t0", "edge t1"];
+    let end = |t| [t, t, t, t, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2];
+    let numbers = [0, 1, 3, 3, 3, 3, 2, 2, 2, 2].into_iter().chain(end(4)).chain(end(5));
     numbers.map(|k| format!("{path}thickening{node}:{}", names[k])).collect()
 }
 

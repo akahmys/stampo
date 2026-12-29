@@ -13,7 +13,7 @@ use std::sync::OnceLock;
 use stampo_param::{Curve, Graph, Profile};
 
 use crate::Scalar;
-use crate::curve::{self, Search, Side};
+use crate::curve::{self, Side};
 use crate::error::EvalError;
 use crate::piece::{Hull, Piece};
 use crate::scalar::Sens;
@@ -337,7 +337,7 @@ impl<'g> Spans<'g> {
         let size = from(point);
         let mut out = (point, size, None, u);
         for (end, (at, knot)) in span.ends.into_iter().zip(span.knots).enumerate() {
-            if (knot - u).abs() <= curve::tolerance_at(&Search::DEFAULT, knot) && from(at) <= size {
+            if (knot - u).abs() <= curve::tolerance_at(knot) && from(at) <= size {
                 out = (at, from(at), Some(end), knot);
             }
         }

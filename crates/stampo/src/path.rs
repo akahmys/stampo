@@ -11,12 +11,14 @@ use std::sync::OnceLock;
 
 use stampo_param::{Curve, Curve3d, Graph, Kind, Node, NodeId};
 
-use crate::curve::{self, Search, Side};
+use crate::along::{self, Cell, Ready};
+use crate::curve::{self, Side};
 use crate::error::EvalError;
 use crate::map::Meridional;
 use crate::piece::{Hull, Pieces};
 use crate::scalar::{Scalar, Sens};
 use crate::sens;
+use crate::vector::{dot, sub};
 
 /// The meridian and the curve of the `OnMap` node `id`, without building its map.
 fn on_map_parts(graph: &Graph, id: NodeId) -> Result<(&Curve, &Curve), EvalError> {
@@ -100,10 +102,8 @@ pub struct Nearest {
 /// The representation behind a [`Path`].
 #[derive(Debug, Clone)]
 enum PathKind<'a> {
-    OnMap {
-        map: Meridional<'a>,
-        curve: &'a Curve,
-    },
+    /// The curve on the map, and its cells, made when it is first searched.
+    OnMap { map: Box<Meridional<'a>>, curve: &'a Curve, ready: OnceLock<Result<Ready, EvalError>> },
     /// The curve, and its spans, made when it is first searched: none where its parts do not
     /// fit together.
     Curve3d(&'a Curve3d, OnceLock<Option<Pieces<3>>>),
@@ -122,7 +122,8 @@ impl<'a> Path<'a> {
     ///
     /// Those of [`Meridional::new`].
     pub fn new(meridian: &'a Curve, curve: &'a Curve) -> Result<Self, EvalError> {
-        Ok(Self { kind: PathKind::OnMap { map: Meridional::new(meridian)?, curve } })
+        let map = Box::new(Meridional::new(meridian)?);
+        Ok(Self { kind: PathKind::OnMap { map, curve, ready: OnceLock::new() } })
     }
 
     /// A 3D NURBS curve directly in space.
@@ -198,7 +199,7 @@ impl<'a> Path<'a> {
     /// Those of [`Meridional::point`] or [`curve::point_3d`].
     pub fn point(&self, t: f64) -> Result<[f64; 3], EvalError> {
         match &self.kind {
-            PathKind::OnMap { map, curve } => {
+            PathKind::OnMap { map, curve, .. } => {
                 let [m, theta]: [f64; 2] = curve::point(curve, t)?;
                 map.point(m, theta)
             }
@@ -216,26 +217,16 @@ impl<'a> Path<'a> {
         }
     }
 
-    /// The point of the path nearest `p`: its parameter, the point and its distance. A
-    /// `Curve3d`'s is found as [`curve::nearest_3d`] finds it, none missed; an `OnMap`'s by a
-    /// search of the squared distance over the path's knot spans, one lying between its
-    /// samples missed.
+    /// The point of the path nearest `p`, none missed: its parameter, the point and its
+    /// distance. A `Curve3d`'s is found as [`curve::nearest_3d`] finds it; an `OnMap`'s by a
+    /// lower bound of the distance over each piece of the parameter, no farther than the
+    /// nearest by more than 10⁻¹⁰ of the path's size (ADR-0012).
     ///
     /// # Errors
     ///
-    /// Those of [`Path::point`]; [`EvalError::NotConverged`] for an `OnMap` whose bracket is
-    /// still wider than the search's tolerance, or two ulps of the parameter, after its steps.
+    /// Those of [`Path::point`]; [`EvalError::NotConverged`] for an `OnMap` whose pieces that
+    /// may hold the nearest point are more than are halved.
     pub fn nearest(&self, p: [f64; 3]) -> Result<Nearest, EvalError> {
-        self.nearest_by(p, &Search::DEFAULT)
-    }
-
-    /// [`Path::nearest`] by `search`.
-    ///
-    /// # Errors
-    ///
-    /// Those of [`Path::nearest`].
-    #[doc(hidden)]
-    pub fn nearest_by(&self, p: [f64; 3], search: &Search) -> Result<Nearest, EvalError> {
         let squared = |t: f64| -> Result<f64, EvalError> {
             let [x, y, z] = self.point(t)?;
             Ok((x - p[0]).powi(2) + (y - p[1]).powi(2) + (z - p[2]).powi(2))
@@ -245,9 +236,29 @@ impl<'a> Path<'a> {
                 let spans = spans.get_or_init(|| Pieces::of_3d(curve)).as_ref();
                 spans.ok_or(EvalError::InvalidCurve)?.nearest(p, squared)?
             }
-            PathKind::OnMap { .. } => curve::minimum(self.knots(), search, &squared)?,
+            PathKind::OnMap { ready, .. } => {
+                let at = |t: f64| self.point(t).map(|q| [q, q]);
+                let ready = ready.get_or_init(|| Ready::new(self.cells()?, at));
+                let slope = |t: f64| -> Result<f64, EvalError> {
+                    let side = if t >= self.domain()[1] { Side::Before } else { Side::After };
+                    Ok(2.0 * dot(sub(self.point(t)?, p), self.tangent(t, side)?))
+                };
+                ready.as_ref().map_err(Clone::clone)?.nearest(p, &squared, &slope)?
+            }
         };
         Ok(Nearest { t, point: self.point(t)?, distance: best.sqrt() })
+    }
+
+    /// The path's cells, over its parameter.
+    ///
+    /// # Errors
+    ///
+    /// [`EvalError::InvalidCurve`] as [`curve::point`]; those of [`Meridional::coordinate`].
+    pub(crate) fn cells(&self) -> Result<Vec<Cell>, EvalError> {
+        match &self.kind {
+            PathKind::OnMap { map, curve, .. } => along::on_map(map, curve),
+            PathKind::Curve3d(curve, _) => along::of_3d(curve).ok_or(EvalError::InvalidCurve),
+        }
     }
 
     /// The point at `t` carrying its tangent (ADR-0055).
@@ -257,7 +268,7 @@ impl<'a> Path<'a> {
     /// Those of [`Path::point`].
     pub(crate) fn point_at(&self, t: Sens) -> Result<[Sens; 3], EvalError> {
         match &self.kind {
-            PathKind::OnMap { map, curve } => Ok(on_map_at(map, curve, t, Side::After)?.0),
+            PathKind::OnMap { map, curve, .. } => Ok(on_map_at(map, curve, t, Side::After)?.0),
             PathKind::Curve3d(curve, _) => curve::point_3d_at(curve, t, t.v),
         }
     }
@@ -269,7 +280,7 @@ impl<'a> Path<'a> {
     /// As [`Path::point_at`].
     pub(crate) fn tangent_at(&self, t: Sens, side: Side) -> Result<[Sens; 3], EvalError> {
         match &self.kind {
-            PathKind::OnMap { map, curve } => Ok(on_map_at(map, curve, t, side)?.1),
+            PathKind::OnMap { map, curve, .. } => Ok(on_map_at(map, curve, t, side)?.1),
             PathKind::Curve3d(curve, _) => curve::tangent_3d_at(curve, t, t.v, side),
         }
     }
@@ -281,7 +292,7 @@ impl<'a> Path<'a> {
     /// Those of [`Meridional::parameter`] or [`curve::tangent_3d`].
     pub fn tangent(&self, t: f64, side: Side) -> Result<[f64; 3], EvalError> {
         match &self.kind {
-            PathKind::OnMap { map, curve } => {
+            PathKind::OnMap { map, curve, .. } => {
                 Ok(on_map_at(map, curve, sens::c(t), side)?.1.map(|c| c.v))
             }
             PathKind::Curve3d(curve, _) => curve::tangent_3d(curve, t, side),

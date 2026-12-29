@@ -2,13 +2,15 @@
 //!
 //! S(s, t) = (1 − s)·A(t) + s·B(t), s and t in [0, 1]. For a fixed t the squared distance
 //! from p is a quadratic in s, least at s* = (p − A)·(B − A)/|B − A|², clamped to [0, 1]:
-//! so the nearest point is a search in t alone, of |p − S(s*(t), t)|², by the sampled
-//! brackets and golden-section search of `curve::minimum`, over the spans both
-//! paths' curves break t into.
+//! so the nearest point is a search in t alone, of |p − S(s*(t), t)|², by `along`'s bounds of
+//! it over the cells both paths' curves break t into.
+
+use std::sync::OnceLock;
 
 use stampo_param::{Graph, Kind, Node, NodeId};
 
-use crate::curve::{Search, Side, minimum_by_slope};
+use crate::along::{self, Ready};
+use crate::curve::Side;
 use crate::error::EvalError;
 use crate::path::Path;
 use crate::scalar::{Scalar, Sens};
@@ -20,8 +22,8 @@ use crate::vector::{self, blend, cross, dot, sub};
 pub struct Ruled<'a> {
     from: Path<'a>,
     to: Path<'a>,
-    /// Where either path's curve has a knot, in t, in order.
-    breaks: Vec<f64>,
+    /// Both paths' cells, made when it is first searched.
+    ready: OnceLock<Result<Ready, EvalError>>,
 }
 
 /// The point of a surface nearest a given point.
@@ -40,17 +42,8 @@ pub struct NearestOnSurface {
 impl<'a> Ruled<'a> {
     /// The surface from `from`, at s = 0, to `to`, at s = 1.
     #[must_use]
-    pub fn new(from: Path<'a>, to: Path<'a>) -> Self {
-        let mut breaks: Vec<f64> = [&from, &to]
-            .iter()
-            .flat_map(|path| {
-                let [a, b] = path.domain();
-                path.knots().iter().map(move |k| ((k - a) / (b - a)).clamp(0.0, 1.0))
-            })
-            .collect();
-        breaks.sort_by(f64::total_cmp);
-        breaks.dedup_by(|a, b| a.to_bits() == b.to_bits());
-        Self { from, to, breaks }
+    pub const fn new(from: Path<'a>, to: Path<'a>) -> Self {
+        Self { from, to, ready: OnceLock::new() }
     }
 
     /// The surface the ruled node `id` of `graph` makes.
@@ -103,23 +96,17 @@ impl<'a> Ruled<'a> {
         Ok(cross(sub(b, a), self.along(s, t)?))
     }
 
-    /// The point of the surface nearest `p`, one lying between the search's samples missed
-    /// (ADR-0012).
+    /// The point of the surface nearest `p`, none missed: no farther than the nearest by more
+    /// than 10⁻¹⁰ of the surface's size (ADR-0012).
     ///
     /// # Errors
     ///
     /// Those of [`Path::point`]; [`EvalError::NotConverged`] as [`Path::nearest`].
     pub fn nearest(&self, p: [f64; 3]) -> Result<NearestOnSurface, EvalError> {
-        self.nearest_by(p, &Search::DEFAULT)
-    }
-
-    /// [`Ruled::nearest`] by `search`.
-    ///
-    /// # Errors
-    ///
-    /// Those of [`Ruled::nearest`].
-    #[doc(hidden)]
-    pub fn nearest_by(&self, p: [f64; 3], search: &Search) -> Result<NearestOnSurface, EvalError> {
+        let ready = self.ready.get_or_init(|| {
+            let cells = along::both(&self.from.cells()?, &self.to.cells()?);
+            Ready::new(cells, |t| self.ends(t))
+        });
         let squared = |t: f64| -> Result<f64, EvalError> {
             let [a, b] = self.ends(t)?;
             Ok(foot(p, a, b).2)
@@ -132,7 +119,7 @@ impl<'a> Ruled<'a> {
             let along = self.along(s, t)?;
             Ok(2.0 * (0..3).map(|i| (point[i] - p[i]) * along[i]).sum::<f64>())
         };
-        let (t, best) = minimum_by_slope(&self.breaks, search, &squared, Some(&slope))?;
+        let (t, best) = ready.as_ref().map_err(Clone::clone)?.nearest(p, &squared, &slope)?;
         let [a, b] = self.ends(t)?;
         let (s, point, _) = foot(p, a, b);
         Ok(NearestOnSurface { s, t, point, distance: best.sqrt() })

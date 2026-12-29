@@ -610,7 +610,8 @@ const DIFFERENCED: f64 = 1e-6;
 /// the surface's side, S_s × S_t along +y, or the edge its nearest point lies on.
 #[test]
 fn a_thickened_plate_has_its_sides_and_edges() -> Result<(), BoxError> {
-    let h = 0.5;
+    // At 0.5 no crossing past the ends is off the surface's plane.
+    let h = 0.3;
     let mut graph = Graph::new(Unit::Millimetre);
     let (root, _) = blade(&mut graph, 0.0, Law::constant(1.0), 1.0)?;
     let field = |[x, y, z]: [f64; 3]| {

@@ -24,7 +24,7 @@ The owner accepted these on 2026-12-28.
   any version, with no line in CHANGELOG.md. An item in doubt is internal, since making it
   public later breaks nobody.
 - The public evaluators work in `f64` and ask for no search settings. No code outside the
-  tests asked for another scalar, and the search along a path is to be replaced (Q51).
+  tests asked for another scalar, and no search along a path takes any (ADR-0012).
   Evaluation inside stays generic (ADR-0015).
 - `brodo` and `arris` are given again by the crates whose results hold their types, so that a
   user names the same version.

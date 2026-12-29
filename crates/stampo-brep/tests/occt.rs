@@ -105,20 +105,20 @@ fn read_brep(brep: &Brep, stem: &str) -> ([u32; 5], f64) {
 }
 
 /// OpenCASCADE reads the plate as one valid solid of 42 faces with no free edge, its
-/// volume the rectangle's swept by a ball, each face's name kept: the SDF's four, its two
-/// sides and its edges s0 and s1.
+/// volume the rectangle's swept by a ball, each face's name kept: the SDF's six, its two
+/// sides and its four edges.
 #[test]
 #[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
 fn opencascade_reads_the_plate() {
     let (graph, root) = plate();
     let (counts, volume) = read(&graph, root, "plate");
-    assert_eq!(counts, [1, 42, 1, 0, 4], "valid, faces, solids, free wires, names");
+    assert_eq!(counts, [1, 42, 1, 0, 6], "valid, faces, solids, free wires, names");
     let exact = 2.0 * 0.5 * 13.5 + PI * 0.25 / 2.0 * 15.0 + 4.0 / 3.0 * PI * 0.125;
     assert!((volume - exact).abs() < VOLUME_TOLERANCE, "volume {volume}, exactly {exact}");
 }
 
 /// OpenCASCADE reads a pattern of three blades as three valid solids apart, 126 faces with
-/// no free edge, each name kept, four for each copy, three times the volume it reads of the
+/// no free edge, each name kept, six for each copy, three times the volume it reads of the
 /// blade alone.
 #[test]
 #[ignore = "needs OpenCASCADE's DRAWEXE on the PATH"]
@@ -127,7 +127,7 @@ fn opencascade_reads_a_pattern() {
     let pattern = graph.add(Node::CircularPattern(CircularPattern::new(root, 3))).unwrap();
     let (_, alone) = read(&graph, root, "blade");
     let (counts, volume) = read(&graph, pattern, "pattern");
-    assert_eq!(counts, [1, 126, 3, 0, 12], "valid, faces, solids, free wires, names");
+    assert_eq!(counts, [1, 126, 3, 0, 18], "valid, faces, solids, free wires, names");
     assert!((volume - 3.0 * alone).abs() < 1e-3, "volume {volume}, three blades {alone}");
 }
 

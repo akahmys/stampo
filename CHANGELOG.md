@@ -11,7 +11,8 @@ What only `stampo-brep` and stampo's tests took is no longer the crates' public 
 the documentation and may change in any version with no line here. No output changes.
 
 - Of `stampo`: `Affine`, `Placements`, `FaceNames`, `copy_angle`, `sin_cos`, the modules
-  `sdf`, `sweep` and `vector`, and `curve`'s `Search`, `orientation` and `signed_distance`.
+  `sdf`, `sweep` and `vector`, and `curve`'s `orientation` and `signed_distance`. `Search` is
+  gone, no search along a curve or a path having a setting.
   `MAX_PLACEMENTS`, `sdf::cylinder` and `sdf::extruded` are gone,
   `EvalError::TooManyPlacements` giving the limit.
 - Of `stampo_param`: `crosses` is gone, `Graph::add` refusing a profile that crosses itself;
@@ -20,8 +21,7 @@ the documentation and may change in any version with no line here. No output cha
 - `stampo::curve`'s `point`, `point_3d`, `tangent` and `tangent_3d` and `law::value` give
   `f64`, where they gave any `Scalar`, a trait no longer public with `scalar::Sens`: a
   call's `::<f64>` is dropped, and an `f32` is rounded from the `f64`.
-- `path::Path::nearest` and `surface::Ruled::nearest` take the point alone, searching as they
-  did with `Search::DEFAULT`.
+- `path::Path::nearest` and `surface::Ruled::nearest` take the point alone.
 
 stampo is built on brodo 3.1.1, raised from 1.4.0: a user naming brodo's types with
 stampo's (`Sdf`'s `Grid` and `GridMeta`, a `Hermite` set, an error's source) depends on
@@ -85,6 +85,17 @@ and `nearest_3d` no longer take a `Search`, and never give
 their last bits, and where a point is as near to two places the other may be taken. The
 normals of a gyroid, an offset, a shell, an opening or a blend no longer turn with the unit
 of length.
+
+So is the point nearest along a path on a map or a ruled surface (ADR-0012), whose SDF was
+wrong, its sign among it, where a nearest point lay between samples: a thickening's, and a
+sweep's or a loft's along a path on a map. `Path::nearest` and `Ruled::nearest` give an end of
+the parameter as itself where it is the nearest, so that crossings and points past a blade's
+end are named by its end, `edge t0` or `edge t1`, where they were named a side, and so are 8 of
+the 42 faces of a blade's B-rep, in `Brep::face_names` and STEP; and `EvalError::NotConverged` where more than 2²³ pieces may hold the nearest point. A meridian
+that all but stands still somewhere is followed, where its points were off by up to 2.7e-3 of
+its length, or it was refused with `EvalError::NotConverged`. Values and normals of such shapes
+may change in their last bits, and where a point is as near to two places the other may be
+taken.
 
 An offset or a closing whose curved face passes through lattice points, as a cylinder of
 radius 5 offset by 1 at a voxel of 0.2, is given its Hermite data, where it was refused with

@@ -23,6 +23,7 @@
 /// returns.
 pub use brodo;
 
+mod along;
 mod band;
 mod bounds;
 pub mod curve;

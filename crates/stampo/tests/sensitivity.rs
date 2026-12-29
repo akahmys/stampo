@@ -10,7 +10,7 @@ use stampo::curve::{self, Side};
 use stampo::internal::sdf;
 use stampo::internal::sweep::{Blended, Swept};
 use stampo::internal::vector::{dot, length, sub};
-use stampo::internal::{Search, orientation, signed_distance};
+use stampo::internal::{orientation, signed_distance};
 use stampo::law;
 use stampo::path::Path;
 use stampo::surface::Ruled as RuledSurface;
@@ -797,9 +797,6 @@ const SEARCH_BOUND: f64 = 1e-9;
 /// (1.751e-10) and below [`SEARCH_BOUND`].
 const MOST_SEARCH_REFERENCE_ERROR: f64 = 5e-10;
 
-/// The tight search used by the independent reference for moved numeric shapes.
-const TIGHT: Search = Search { tolerance: 1e-14, max_steps: 400, ..Search::DEFAULT };
-
 /// `(ρ, θ, z)` to `(x, y, z)`.
 fn cyl(rho: f64, theta: f64, z: f64) -> V {
     let (s, c) = theta.sin_cos();
@@ -1086,7 +1083,7 @@ fn refined_swept_value(g: &Graph, node: NodeId, local: V) -> Result<f64, BoxErro
         return Err("expected sweep or loft".into());
     };
     let path = Path::of(g, path_id)?;
-    let mut near = path.nearest_by(local, &TIGHT)?;
+    let mut near = path.nearest(local)?;
     let [first, last] = path.domain();
     for end in [first, last] {
         let d = length(sub(local, path.point(end)?));
@@ -1127,11 +1124,11 @@ fn refined_swept_value(g: &Graph, node: NodeId, local: V) -> Result<f64, BoxErro
     Ok(d.max(excess).min(0.0) + d.max(0.0).hypot(excess.max(0.0)))
 }
 
-/// Independent reference value of a `Thickening` at `local`, at `TIGHT` search tolerance.
+/// Independent reference value of a `Thickening` at `local`, by the surface's own nearest point.
 fn refined_thickening_value(g: &Graph, node: NodeId, local: V) -> Result<f64, BoxError> {
     let Node::Thickening(t) = g.get(node)? else { return Err("expected thickening".into()) };
     let surf = RuledSurface::of(g, t.surface())?;
-    let mut near = surf.nearest_by(local, &TIGHT)?;
+    let mut near = surf.nearest(local)?;
     for end in [0.0, 1.0] {
         let a = surf.point(0.0, end)?;
         let b = surf.point(1.0, end)?;

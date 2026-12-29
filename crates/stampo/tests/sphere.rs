@@ -118,7 +118,7 @@ fn cylinder_distance(p: [f64; 3]) -> f64 {
     dr.max(0.0).hypot(dz.max(0.0)) + dr.max(dz).min(0.0)
 }
 
-/// The search's tolerance in the parameter (`curve::Search::DEFAULT`).
+/// How near two parameters are one (`curve::tolerance_at`), once the search's tolerance.
 const TOLERANCE: f64 = 1e-10;
 
 /// A shift of the knots whose ulp lies between half the search's tolerance and the whole,
