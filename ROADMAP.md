@@ -9,16 +9,20 @@ Overwritten at the end of every unit of work (PLANNING.md §1), but for the two
 retrospective entries, which grow until a retrospective empties them (PLANNING.md §7).
 History is in git.
 
-- **Done**: a nearest point along a path on a map or a ruled surface, none missed (2026-12-29,
-  Q51, ADR-0012): the distance bounded below over each piece of the parameter by the path's
-  speed and bend, in place of 16 samples a span, so that a blade's SDF is no longer wrong at
-  high degrees and uneven weights, and what lies past a blade's end is named by it.
+- **Done**: `stampo-param` read whole, by the session and by a subagent given the code alone
+  (2026-12-29, [docs/review/code.md](docs/review/code.md)): 27 defects, each but a broken link
+  shown by a test that fails, none mended yet, and five suspicions denied. The subagent found
+  all eight defects put in its copy.
 - **Next**, in the owner's order (2026-11-30), each unit's plan approved first
   (PLANNING.md §7):
   1. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
      rework's units ([docs/review/rework.md](docs/review/rework.md), R1 to R10) are done;
-     next the code read crate by crate, by a subagent given the code alone as well as by
-     the session, each finding a test failing before its fix; then the documents against
+     the code is read crate by crate, by a subagent given the code alone as well as by
+     the session, each finding a test failing before its fix: `stampo-param` is
+     ([docs/review/code.md](docs/review/code.md)), its defects to be mended after the
+     retrospective now due; next `stampo` in three parts (its shapes' distances; the field,
+     its regions and placements; grids, meshes and Hermite data), then `stampo-brep` and
+     `xtask`; then the documents against
      measurement and the rules enforced by nothing, about twenty units.
      `docs/review/` is removed when it closes.
 
@@ -126,7 +130,7 @@ History is in git.
     crossing's face is decided (`grid/offset.rs` `Shifted::dual`), so that a crossing where
     the fillet meets a face may be named the other's (2026-12-28).
 - **Since the last retrospective** (PLANNING.md §7; at most 5 lines):
-- **Units since the last retrospective**: 4 (at most 5)
+- **Units since the last retrospective**: 5 (at most 5)
 
 ## 2. Milestones
 
