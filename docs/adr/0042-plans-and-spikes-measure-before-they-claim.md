@@ -3,7 +3,8 @@
 - **Status**: Accepted
 - **Date**: 2026-11-20, rewritten 2026-11-22, 2026-11-23, 2026-11-25, 2026-11-26,
   2026-11-27, 2026-11-28, 2026-12-01, 2026-12-02, 2026-12-03, 2026-12-05, 2026-12-18,
-  2026-12-20, 2026-12-22, 2026-12-26, 2026-12-27, 2026-12-28 and 2026-12-29
+  2026-12-20, 2026-12-22, 2026-12-26, 2026-12-27, 2026-12-28, 2026-12-29 and
+  2026-12-30
 
 ## Context
 
@@ -59,7 +60,11 @@ on these topics rewrites this record.
   named since the reading of `stampo-param`: no test had caught any of the 27 defects in
   `docs/review/code.md`, of which five are of knots (P3 to P6, P26) and nine of a zero, a NaN or a size
   past f64's range (P7, P11, P13 to P17, P20, P21) (the retrospective of 2026-12-29, the owner
-  deciding).
+  deciding). A shape's own ends, and the slopes there, are named since the first reading of
+  `stampo`: of its 18 defects, which no test had caught, 11 lie at a place the list did not
+  name, a cusp, repeated control points, a path's end or seam, a law's kink, a shape far off
+  (E1, E3 to E6, E10 to E13, E15, E16), and 8 are of a slope alone (E8 to E13, E15, E16) (the
+  retrospective of 2026-12-30, the owner deciding).
 - Each break is named by file and `break_once.py` label, one for each transform, operation
   or part the test claims to check, with the other routes that could give the same result:
   four planned breaks could not fail by another route (2026-10-27), and M3's plan listed

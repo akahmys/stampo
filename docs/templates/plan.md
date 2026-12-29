@@ -35,11 +35,16 @@ that does not apply says why not.
      M_d, the solid at the sample moved along d, decided exactly, which judges no sample
      within rounding of a face and not on it (ADR-0044).
    - A test of a mechanism holds a fixture at each end of what the checks before it let
-     through, or the plan says why not: for a curve the greatest degree, uneven weights and a
-     corner, and knots not clamped, held once too often at an end and inside, and leaving no
-     domain; for a sample one on a face or a corner; for a length one no multiple of the
-     voxel; for a number 0, −0, and the sizes whose products and differences leave f64's
-     range, 1e200 and 1e-200 (ADR-0042).
+     through, or the plan says why not: for a curve the greatest degree, uneven weights, a
+     corner, a cusp, at a knot and within a span, and control points repeated at an end and
+     at a corner, and knots not clamped, held once too often at an end and inside, and leaving
+     no domain; for a path its ends, its corners and a closed one's seam; for a law a kink;
+     for a loft a section shrunk to a point; for a shape one small and far from the origin;
+     for a sample one on a face or a corner, and beside an end; for a length one no multiple of
+     the voxel; for a number 0, −0, and the sizes whose products and differences leave f64's
+     range, 1e200 and 1e-200. A slope or a derivative is set, at each of these the mechanism
+     reaches, against the value's differences on the side it is taken towards, the parameter
+     moving either way (ADR-0042).
    - Each break the test is expected to fail, named by its file and its label in
      `break_once.py`'s spec, one for each transform, operation or part the test claims to
      check, in each crate that builds it; the other routes that could give the same result
