@@ -134,9 +134,12 @@ point's ρ above zero (`GraphError::InvalidParameter` otherwise), and maps (m′
 meridian's point at m′ turned by θ about z, where dm′ = dm/ρ from the meridian's start: it
 keeps angles, since ds² = dm² + ρ²dθ² = ρ²(dm′² + dθ²). `stampo::map::Meridional` integrates
 m′ over each span cut into 32 pieces, by Gauss–Legendre quadrature of 8 points, each
-interval halved until its halves agree with it within 10⁻¹⁴, and keeps m′ at each piece's
-start. It inverts m′ by Newton's method kept in a bracket at each piece's 16 Chebyshev
-nodes, once, and between them by the Chebyshev interpolant through them. A path
+interval halved until its halves agree with it within 10⁻¹⁴ of itself or of its piece's m′,
+or within what the parameter's rounding moves in a narrower span, and keeps m′ at each piece's
+ends. It inverts m′ by Newton's method kept in a bracket at each piece's 16 Chebyshev
+nodes, once, and between them by the Chebyshev interpolant through them, a piece halved
+where that gives m′ back off by more than 10⁻¹⁴ of the whole and the parameter's rounding,
+into 1024 at most, `EvalError::NotConverged` past them. A path
 (`OnMap` or `Curve3d`) is a curve in space: `OnMap` takes a map, then a plane curve it reads as (m′, θ), and carries the curve into
 space; `Curve3d` is a 3D NURBS directly in space (ADR-0050). `stampo::path::Path` gives either's points, its point nearest a given one (a `Curve3d`'s as `curve::nearest` finds a plane curve's; an `OnMap`'s, no polynomial's quotient, by the samples and golden-section search of `curve::minimum`, which may miss it, Q51), whether it closes (a `Curve3d` whose ends meet; an `OnMap` never) and one-sided derivative: for `OnMap`, by the chain rule through
 du/dm′ = ρ/|C′|, from the meridian's span on that side of t, the

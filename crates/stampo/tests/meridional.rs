@@ -157,3 +157,53 @@ fn a_meridian_on_the_axis_is_refused() -> Result<(), BoxError> {
     graph.add(Node::MeridionalMap(MeridionalMap::new(off)))?;
     Ok(())
 }
+
+/// A disc's meridian whose parameter all but stands still at its start, its second point `gap`
+/// from its first: ρ = 1.5 + 2·gap·u·(1 − u) + 4.5·u², so that u rises there as the root of m′.
+/// A polynomial of a set degree does not follow a root: one a piece was off by 3.2e-6.
+#[test]
+fn a_meridian_that_all_but_stands_still_keeps_its_closed_form() -> Result<(), BoxError> {
+    for gap in [0.0, 1e-12, 1e-7, 1e-3, 2e-2] {
+        let points = vec![[1.5, 2.0], [1.5 + gap, 2.0], [6.0, 2.0]];
+        let meridian = Curve::new(2, vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0], points, vec![1.0; 3]);
+        let map = Meridional::new(&meridian)?;
+        close(map.length(), (6.0_f64 / 1.5).ln(), "length");
+        for k in 0..=2000_u32 {
+            // As many asked near the start as past it.
+            let m = map.length() * (f64::from(k) / 2000.0).powi(4);
+            let rho = 1.5 * m.exp();
+            let [x, y, _] = map.point(m, 0.7)?;
+            let off = (x.hypot(y) - rho).abs();
+            assert!(off <= 1e-13 * rho, "gap {gap:e}, m′ {m:e}: ρ off by {off:e}");
+        }
+    }
+    Ok(())
+}
+
+/// Discs' meridians at the ends of what a graph lets through, ρ rising along each: degree 25
+/// with weights a hundredfold apart, and a cubic with a span a millionth as wide as the rest,
+/// where a rounding of u moves ρ by its slope there, up to 1e-10 of it.
+#[test]
+fn a_disc_s_radius_keeps_its_closed_form_at_a_curve_s_limits() -> Result<(), BoxError> {
+    let clamped =
+        |p: usize, inside: &[f64]| [vec![0.0; p + 1], inside.to_vec(), vec![1.0; p + 1]].concat();
+    for (degree, inside, spread, most) in
+        [(25_u32, vec![0.4], 100.0, 1e-12), (3, vec![0.5, 0.500_001], 1.0, 1e-9)]
+    {
+        let count = usize::try_from(degree)? + 1 + inside.len();
+        let points = (0..count).map(|k| [1.5 + 4.5 * k as f64 / (count - 1) as f64, 2.0]).collect();
+        let weights = (0..count).map(|k| if k % 2 == 0 { 1.0 } else { spread }).collect();
+        let knots = clamped(usize::try_from(degree)?, &inside);
+        let meridian = Curve::new(degree, knots, points, weights);
+        let map = Meridional::new(&meridian)?;
+        close(map.length(), 4.0_f64.ln(), "length");
+        for k in 0..=2000_u32 {
+            let m = map.length() * f64::from(k) / 2000.0;
+            let rho = 1.5 * m.exp();
+            let [x, y, _] = map.point(m, 0.7)?;
+            let off = (x.hypot(y) - rho).abs();
+            assert!(off <= most * rho, "degree {degree}, m′ {m:e}: ρ off by {off:e}");
+        }
+    }
+    Ok(())
+}

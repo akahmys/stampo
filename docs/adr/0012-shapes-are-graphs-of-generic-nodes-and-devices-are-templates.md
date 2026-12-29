@@ -524,3 +524,23 @@ kind. The owner has yet to choose. B's limit on its pieces and its cells were ra
 trials, and are fitted to the spike's shapes, unconfirmed. By B a blade's end faces are named as
 such: today's search stops short of the ends, and crossings there are named the side, or on
 M1's impeller a neighbour, 128 of its 17 224.
+
+**The owner chose to mend the map, then to take B (2026-12-29).** The map had two faults,
+measured on 184 meridians of degrees 1 to 25, weights to 1000 either way, spans down to a
+millionth of the rest, and some all but standing still. Its inverse was an interpolant of a set
+degree on pieces of a set width, checked nowhere: about a parameter that all but stands still, u
+rises as a root of m′, and on the 78 it took it was off by up to 2.7e-3 of the length. And an interval of its
+integral was halved until its halves agreed within 1e-14 of the interval's own value, which
+rounding does not allow where that is small or the span narrow: 106 of the 184 were refused as
+not converged, a cubic of even weights among them.
+
+Now a piece is halved until its interpolant gives m′ back, midway between the nodes and at its
+ends, within 1e-14 of the length and what the parameter's rounding moves; and an interval's
+error is set against its piece's m′, or the parameter's rounding in a narrow span. None of the
+184 is refused; 5 are off by more than 1e-10, for 21 of 78 before, the worst 1.6e-8, taken for
+the parameter's rounding, not shown so of each. A disc's meridian that stands still or all but
+does keeps its closed form within 1e-13. M1's impeller, the one part on a map, keeps its SDF's
+and Hermite data's bits at voxels of 1 and 0.7. A map takes 4.9 ms to build for 3.8 on a cubic,
+in the release profile, and up to 4.8 s at degree 25 with weights to 1000. By B, in a trial on
+the mended map, 0 of 36 960 points were past 1e-9, 14 784 of them about shapes the spike did not
+hold, the worst 4.5e-13; B's own unit measures it whole.
