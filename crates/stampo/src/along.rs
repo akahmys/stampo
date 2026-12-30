@@ -656,7 +656,7 @@ fn zero(
 mod tests {
     use stampo_param::{Curve, Curve3d};
 
-    use super::{Cell, Ready};
+    use super::{Cell, Ready, both, of_3d};
     use crate::curve::Side;
     use crate::error::EvalError;
     use crate::path::Path;
@@ -749,6 +749,34 @@ mod tests {
             }
             // The bounds are not merely great: a bend's on a map is the sum of three parts.
             assert!(most[0] > 0.9 && most[1] > 1.0 / 3.0, "{most:?} of them at most");
+        }
+        Ok(())
+    }
+
+    /// Two paths' cells over the one parameter bound each path by it, whatever its own runs over:
+    /// a path's by a parameter from 3 to 13 are those of the same path by one from 0 to 1, its
+    /// speed ten times as great and its bend a hundred.
+    #[test]
+    fn a_path_s_cells_are_its_own_by_any_parameter() -> Result<(), EvalError> {
+        let points =
+            vec![[0.0, 0.0, 1.0], [4.0, 1.0, 0.0], [2.0, -5.0, 3.0], [0.1; 3], [7.0, 2.0, 1.0]];
+        let of = |from: f64, width: f64| {
+            let knots = [0.0, 0.0, 0.0, 0.0, 0.25, 1.0, 1.0, 1.0, 1.0].map(|k| from + width * k);
+            let curve = Curve3d::new(3, knots.to_vec(), points.clone(), vec![1.0; 5]);
+            of_3d(&curve).ok_or(EvalError::InvalidCurve)
+        };
+        let (own, other) = (of(0.0, 1.0)?, of(3.0, 10.0)?);
+        for made in [both(&other, &other), both(&own, &other), both(&other, &own)] {
+            assert_eq!(made.len(), own.len());
+            for (made, want) in made.iter().zip(&own) {
+                let near = |a: f64, b: f64| (a - b).abs() <= 1e-9 * b.abs();
+                let place = near(made.from, want.from) && near(made.to, want.to);
+                assert!(want.bend > 0.0 && place, "{made:?} of {want:?}");
+                assert!(
+                    near(made.speed, want.speed) && near(made.bend, want.bend),
+                    "{made:?} of {want:?}"
+                );
+            }
         }
         Ok(())
     }

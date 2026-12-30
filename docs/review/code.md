@@ -360,6 +360,10 @@ comparison below as well, which found three of them. Three of the eight fail no 
 | `Sections::new`: `TurnsApart`'s section one less | D4 | found | not put | found |
 | `nearest_edge`: the last on a tie, in its comment | D5 | found | not put | not put |
 
+The three that failed no test fail one since 2026-12-30: `a_path_s_cells_are_its_own_by_any_parameter`,
+`the_angle_to_a_scroll_s_end_counts_for_a_right_angle_at_most` and
+`beside_a_scaled_end_the_field_is_the_distance_to_its_face`.
+
 Of the nineteen defects below the session found sixteen and the subagent eleven, eight of them
 the same.
 
@@ -390,22 +394,22 @@ By and the tests as above; the tests are at this part's end.
 | No. | Kind | Where | What happens | By | Tests |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | E1 | D1 | `sdf.rs:168` `turn` | A profile's way round is told by the area about the frame's origin, whose rounding outgrows a small profile far off: of a hundred circles of radius 0.1 about 10⁸, 41 are inside out, the centre 0.1 outside. By `curve::orientation`, a loft's `TurnsApart` rests on it too; mended 2026-12-30 (ADR-0012) | S A | `a_small_profile_far_off` |
-| E2 | D1 | `piece.rs:197`, `curve.rs:295` `nearest` | A segment whose weights are 1 and 10⁻¹⁷ is passed between two neighbouring parameters, and the point nearest is found at an end: 5.10 where it is 1 away. The graph takes it. At 10⁻¹⁴ it is 2 × 10⁻⁶ off | S | `weights_far_apart` |
+| E2 | D1 | `piece.rs:197`, `curve.rs:295` `nearest` | A segment whose weights are 1 and 10⁻¹⁷ is passed between two neighbouring parameters, and the point nearest is found at an end: 5.10 where it is 1 away. The graph takes it. At 10⁻¹⁴ it is 2 × 10⁻⁶ off; mended 2026-12-30 (ADR-0012) | S | `weights_far_apart` |
 | E3 | D3 | `sweep.rs:635` `tangent` | P8's cause: a path whose first two control points are the same has a derivative of zero there, no unit tangent is had, and a sweep along it is refused, `NotFinite`; mended 2026-12-30 (ADR-0012) | S | `a_path_starting_on_a_repeated_point` |
 | E4 | D1 | `region.rs:280` `Spans::foot` | Beyond the tip of a cusp, at a knot or within a span, the normals either side add to none or one is zero, and every point is taken for inside: 1 above a tip the distance is −1, and a voxel there is solid; mended 2026-12-30 (ADR-0012) | S A | `beyond_a_cusp_at_a_knot`, `beyond_a_cusp_within_a_span` |
 | E5 | D1 | `region.rs:443` `Span::of` | Where control points repeat at a corner the derivative, and so the normal, is zero there: with both sides' gone every point the corner is nearest is inside, −2 for 2; with one's, those of a part of its directions, −1 for 1; mended 2026-12-30 (ADR-0012) | S A | `beyond_a_corner_of_repeated_points`, `beyond_a_corner_of_one_repeated_point` |
-| E6 | D1 | `piece.rs:330` `Pieces::nearest` | A span's end is worked out a rounding outside its control points' box, and near it each span is left out as farther than that end: 5 × 10⁻⁸ from the end of the segment from 0.3 to 0.9 the distance is infinite, its point the other end. A path's nearest is found so, and a sweep's place | S A | `beside_a_curve_s_end` |
-| E7 | D5 | `piece.rs:330` `Pieces::nearest` | Said to give the first of equal points; a span's last end is looked at before its inside, and wins | S A | `the_first_of_equal_points` |
+| E6 | D1 | `piece.rs:330` `Pieces::nearest` | A span's end is worked out a rounding outside its control points' box, and near it each span is left out as farther than that end: 5 × 10⁻⁸ from the end of the segment from 0.3 to 0.9 the distance is infinite, its point the other end. A path's nearest is found so, and a sweep's place; mended 2026-12-30 (ADR-0012) | S A | `beside_a_curve_s_end` |
+| E7 | D5 | `piece.rs:330` `Pieces::nearest` | Said to give the first of equal points; a span's last end is looked at before its inside, and wins; mended 2026-12-30 (ADR-0012) | S A | `the_first_of_equal_points` |
 | E8 | D1 | `sweep.rs:539` `Swept::foot_s` | At a corner within a path the nearest point stays, and the implicit function's tangent and Newton's step are taken as if it moved: a slope of 0 for 0.958. The Hermite data's normals are these slopes | S | `a_sweep_s_slope_beside_a_path_s_corner` |
 | E9 | D1 | `field.rs:56` `Thickened::sens` | The same at a corner of the paths a ruled surface joins: −1.330 for −0.573 | S | `a_thickening_s_slope_beside_a_corner` |
 | E10 | D1 | `sweep.rs:493` `Swept::fraction_s`, `:539` | At a closed path's seam a parameter that falls is held at 0, where the path goes on: a twisted ring's slope is 0 for 0.0090 | S | `a_twisted_ring_s_slope_at_its_seam` |
 | E11 | D1 | `field.rs:56` `Thickened::sens` | On the surface itself the distance is a root of zero, whose tangent is 0/0: NaN for −0.05 | S | `a_thickening_s_slope_on_its_surface` |
 | E12 | D1 | `field.rs:56` `Thickened::sens` | Beside the surface's end the nearest point is held there though it moves inwards, and the law's slope is lost: 0 for −0.05 | S | `a_thickening_s_slope_leaving_its_end` |
 | E13 | D1 | `curve.rs:165` `blended_at` | At a law's kink the span after is taken whichever way the parameter moves: −0.2 for 0.2, where a sensitivity is one-sided towards a larger p (ADR-0055) | S | `a_slope_back_from_a_law_s_kink` |
-| E14 | D1 | `curve.rs:295` `nearest`, `sdf.rs`, `region.rs`, `sens.rs:27` `atan2` | Squares leave the floats' range: the distance from a circle of radius 10⁻¹⁷⁰ is 0, from one of 10¹⁵⁵ infinite, and a scroll of 10⁻¹⁶² has no slope by its angle | S A | `a_very_small_shape`, `a_very_large_curve`, `a_turn_of_a_very_small_shape` |
+| E14 | D1 | `curve.rs:295` `nearest`, `sdf.rs`, `region.rs`, `sens.rs:27` `atan2` | Squares leave the floats' range: the distance from a circle of radius 10⁻¹⁷⁰ is 0, from one of 10¹⁵⁵ infinite, and a scroll of 10⁻¹⁶² has no slope by its angle; mended 2026-12-30 (ADR-0012): refused past 10¹⁵⁰, and below 10⁻¹⁵⁰ said to be out of range | S A | `a_very_small_shape`, `a_very_large_curve`, `a_turn_of_a_very_small_shape` |
 | E15 | D1 | `path.rs:305` `on_map_at` | At the very end of a map's meridian a path going past it is taken as still moving along it: its derivative after has 3 along z, where the point turns about z alone | A | `a_path_leaving_its_map_s_end` |
 | E16 | D1 | `sdf.rs:81` `polygon_moving` | Where a loft's section shrinks to a point, a square to itself turned by half a turn, its slope is NaN, `Sens` keeping what `f64`'s `max` drops | A | `a_loft_through_a_point` |
-| E17 | D1 | `law.rs:29`, `:69` | A law whose knots lie farther apart than the largest float is accepted, and is its first value throughout | A | `a_law_over_most_of_the_floats` |
+| E17 | D1 | `law.rs:29`, `:69` | A law whose knots lie farther apart than the largest float is accepted, and is its first value throughout; mended 2026-12-30 (ADR-0012) | A | `a_law_over_most_of_the_floats` |
 | E18 | D5 | `sweep.rs:569` `Swept::sens` | Said to refuse a path on a map, which it takes: `point.rs` refuses it, before. By reading | S A | none |
 | E19 | D4 | `map.rs` `solve`, `fits`, `Meridional::new` | A vulnerability, kept private until mended (ADR-0061): a meridian short beside its distance from the axis takes seconds, 13.9 for four spans at 10⁵ times its size, and past 10⁶ is refused; mended 2026-12-30 (ADR-0012) | S A | `crates/stampo/tests/meridional.rs` |
 

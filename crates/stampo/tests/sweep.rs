@@ -613,3 +613,42 @@ fn a_closed_path_meets_itself_smoothly_its_scale_and_twist_too() -> Result<(), B
     refused(error.ok_or("a scale reaching zero taken")?, "scale", Requirement::Positive);
     Ok(())
 }
+
+/// Beside the end of a steep cone, its circle scaled from 2 to 22 in 2, the end's face is nearer
+/// than its side: the distance to the face, the profile there at its own scale, less than none
+/// inside, at both ends' sides, with its slope along the axis and across it.
+#[test]
+fn beside_a_scaled_end_the_field_is_the_distance_to_its_face() -> Result<(), BoxError> {
+    let field = |rho: f64, z: f64| {
+        let end = z.hypot((rho - 2.0).max(0.0)).min((2.0 - z).hypot((rho - 22.0).max(0.0)));
+        (rho - (2.0 + 10.0 * z)).max(-end)
+    };
+    for (axis, along) in [(0, [1.0, 0.0]), (2, [0.0, 1.0])] {
+        let mut graph = Graph::new(Unit::Millimetre);
+        let circle = graph.add(Node::Curve(Curve::circle([0.0, 0.0], 1.0)))?;
+        let path = Curve3d::polyline(vec![[0.0; 3], [0.0, 0.0, 2.0]]);
+        let path = graph.add(Node::Curve3d(path))?;
+        let law = graph.add(Node::Law(Law::linear(2.0, 22.0)))?;
+        let of = Sweep::new(Profile::Curve(circle), path, 11.0).scaled(law);
+        let sweep = graph.add(Node::Sweep(of))?;
+        let p = graph.add(Node::Parameter(Parameter::new("p", 0.0)))?;
+        let mut by = [0.0; 3].map(Value::Number);
+        if let Some(by) = by.get_mut(axis) {
+            *by = Value::Scalar(p);
+        }
+        let moved = graph.add(Node::Transform(Transform::new(sweep).moved(by)))?;
+        for [rho, z] in [[2.1_f64, 0.1_f64], [2.3, 0.2], [1.5, 0.2], [3.0, 0.4]] {
+            let end = z.hypot((rho - 2.0).max(0.0));
+            assert!((field(rho, z) + end).abs() < 1e-15, "the side is nearer at {rho}, {z}");
+            let e = 1e-6;
+            let ahead = field(rho - e * along[0], z - e * along[1]);
+            let slope = (ahead - field(rho + e * along[0], z + e * along[1])) / (2.0 * e);
+            let found = sensitivity(&graph, moved, &Settings::new(0.25, 3)?, p, &[[rho, 0.0, z]])?;
+            let found = found.first().ok_or("no point")?;
+            let off = (found.value - field(rho, z)).abs();
+            assert!(off < 1e-12, "{found:?} at {rho}, {z}, {off} off");
+            assert!((found.derivative - slope).abs() < 1e-8, "{found:?}, not {slope}, axis {axis}");
+        }
+    }
+    Ok(())
+}

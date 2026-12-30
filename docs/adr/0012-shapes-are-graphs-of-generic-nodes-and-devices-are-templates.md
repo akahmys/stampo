@@ -687,3 +687,39 @@ ends (E3 and P8).
    bit the same. In M3's bracket, a closing and an opening of a ring, crossings alone change,
    where a sample lies on the surface: by 3.3 × 10⁻⁷ at most, and seven of the bracket's, at
    a circle's seam, name the edge starting there, as a knot's are to be, not the one ending.
+
+## Amendment (2026-12-30, a curve its parameter resolves, and lengths whose squares are floats)
+
+The review's reading of `stampo` found the nearest point of a curve wrong beside its end (E6),
+not the first of equal ones (E7), missed where weights lie far apart (E2), and lost where
+squares leave the floats' range (E14); and a law whose knots' range does accepted (E17)
+(docs/review/code.md).
+
+1. **A span is left out by a point found, not by its control points' distance.** The bound was
+   the distance to the spans' last control points, a rounding nearer than the points the curve
+   gives there: 5 × 10⁻⁸ from an end every span was left out and the distance infinite. The
+   nearest of the ends is now looked at first, and equal ones go to the lesser parameter.
+2. **A profile's and a path's curve is refused where neighbouring parameters lie farther apart
+   on it than 2⁻²⁴ of its size**, `Requirement::Resolved`, by the bound
+   p·(w_max/w_min)·d/h of a span's speed, d the size of its own control points and h its width.
+   Finding the nearest point from a span's own ends, as a map now is, was weighed and left: a
+   point is named by its parameter everywhere, in tangents, frames, laws and faces, so that
+   finding it alone mends nothing. The limit is half an ulp of the `f32` a distance is held in;
+   10⁻¹⁰, tried first, refused knots at 10⁷, which are taken since 2026-11-22. Against the same
+   curves with tame weights and knots, of 9000 with weights to 10¹⁸ apart or spans to 10⁻¹⁴ wide
+   the 3198 taken were within 2.1 × 10⁻¹⁵ of the size, and the 5802 refused off by as much as 0.9;
+   the bound is of the worst place of a span, and some 3600 of the refused were within 10⁻¹⁰
+   at the 30 points asked of each. Weights 10⁷ apart in a span are taken.
+3. **A derivative by an angle or a quotient is worked out without squares** where they leave the
+   floats' range. A shape of each of seven kinds made smaller by 2⁻²⁰ to 2⁻³⁰⁰ has the same field
+   and slope bit for bit; its slope was no number from about 10⁻⁹⁰ down.
+4. **What is past the range is refused, not scaled**: a coordinate past 10¹⁵⁰ where a nearest
+   point is asked for, and a sensitivity that is not finite. A graph so large was refused
+   already, by its grid's budget. A shape below about 10⁻¹⁵⁰ is not refused, and its values and
+   slopes may be wrong; no voxel is so small (ADR-0016), so that only a point's sensitivity and
+   faces reach it.
+5. **A law's and a curve's knots whose range is no float are refused**, `Requirement::Finite`:
+   every parameter's fraction of the way was zero.
+6. **It costs nothing measured**: of 24 graphs' values and crossings all are bit for bit the
+   same, and eight extrusions and lofts of curves take the same time within the runs' scatter
+   (release, three runs each).

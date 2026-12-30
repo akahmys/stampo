@@ -6,6 +6,18 @@ they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
 ## Unreleased
 
+Refused by a graph, where a wrong distance was given before (ADR-0012): a profile's curve, a
+curve in space and a curve on a map whose neighbouring parameters lie farther apart on it than
+2⁻²⁴ of its size, as with weights some 10⁷ to 10⁹ apart in a span or a span 10⁻⁹ of the knots wide,
+`GraphError::InvalidParameter` with the new `Requirement::Resolved`; and a curve or a law whose
+knots' range is past the largest float, with `Requirement::Finite`. `Settings::new` refuses a
+voxel below 2⁻¹²⁶ with the new `EvalError::VoxelTooSmall`, `sensitivity` a value or a derivative
+that is not finite with `EvalError::NotFinite`, and `curve::nearest`, `curve::nearest_3d`,
+`Path::nearest` and `surface::Ruled::nearest` a coordinate past 10¹⁵⁰ with it. The point nearest
+one beside a curve's end is that end, where it could be the other at an infinite distance, and
+of equal points the first is given. The sensitivity of a shape down to some 10⁻¹³⁰ in size is
+its own, where it was refused or no number from some 10⁻⁹⁰.
+
 A closed curve's inside is told by the even-odd rule, as a polygon's is (ADR-0012): the points
 past a cusp, past a corner whose control points repeat, and about a profile small beside its
 distance from the origin, which were given the wrong sign, are given the right one. A path whose

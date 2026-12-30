@@ -246,3 +246,95 @@ fn a_scroll_turns_fully_from_any_angle() -> Result<(), BoxError> {
     }
     Ok(())
 }
+
+/// What a curve is used for: a profile, a path in space, a path on a map and a map's meridian.
+fn used(
+    graph: &mut Graph,
+    points: &[[f64; 2]],
+    knots: &[f64],
+    weights: &[f64],
+) -> [Result<NodeId, GraphError>; 4] {
+    let degree = u32::try_from(knots.len() - points.len() - 1).unwrap_or(0);
+    let add = |graph: &mut Graph| {
+        graph.add(Node::Curve(Curve::new(
+            degree,
+            knots.to_vec(),
+            points.to_vec(),
+            weights.to_vec(),
+        )))
+    };
+    let space = points.iter().map(|[x, y]| [*x, *y, 1.0]).collect();
+    let space = Curve3d::new(degree, knots.to_vec(), space, weights.to_vec());
+    let profile = add(graph)
+        .and_then(|c| graph.add(Node::Extrusion(Extrusion::of(Profile::Curve(c), 0.0, 1.0))));
+    let line = graph.add(Node::Curve(Curve::polyline(vec![[1.0, 0.0], [2.0, 0.0]])));
+    let map = line.and_then(|c| graph.add(Node::MeridionalMap(MeridionalMap::new(c))));
+    let on = map.and_then(|m| add(graph).and_then(|c| graph.add(Node::OnMap(OnMap::new(m, c)))));
+    let meridian = add(graph).and_then(|c| graph.add(Node::MeridionalMap(MeridionalMap::new(c))));
+    [profile, graph.add(Node::Curve3d(space)), on, meridian]
+}
+
+/// A profile and a path whose neighbouring parameters lie farther apart on it than 2⁻²⁴ of its
+/// size are refused, for weights too far apart in a span or a span too narrow beside its knots;
+/// a meridian, read from its spans' own ends, is taken, and so is a narrow span of a short part.
+#[test]
+fn a_curve_its_parameter_cannot_tell_the_points_of_is_refused() -> Result<(), BoxError> {
+    let square = [[1.0, 0.0], [2.0, 0.0], [2.0, 1.0], [1.0, 1.0], [1.0, 0.0]];
+    let short = [[1.0, 0.0], [2.0, 0.0], [2.0, 1e-7], [1.0, 1.0], [1.0, 0.0]];
+    let even = [0.0, 0.0, 0.25, 0.5, 0.75, 1.0, 1.0];
+    let narrow = |by: f64| [0.0, 0.0, 0.25, 0.5, 0.5 + by, 1.0, 1.0];
+    let one = [1.0; 5];
+    let weighed = |w: f64| [1.0, 1.0, w, 1.0, 1.0];
+    let cases = [
+        ("even", square, even, one, true),
+        ("weights 10^7 apart", square, even, weighed(1e-7), true),
+        ("weights 10^9 apart", square, even, weighed(1e-9), false),
+        ("weights 10^9 apart the other way", square, even, weighed(1e9), false),
+        ("weights 10^300 apart", square, even, weighed(1e-300), false),
+        ("a span of 10^-8", square, narrow(1e-8), one, true),
+        ("a span of 10^-9", square, narrow(1e-9), one, false),
+        // The third side is the short one's now: its span is the one from knot 0.25.
+        (
+            "a span of 10^-10, short",
+            short,
+            [0.0, 0.0, 0.25, 0.25 + 1e-10, 0.5, 1.0, 1.0],
+            one,
+            true,
+        ),
+    ];
+    for (name, points, knots, weights, taken) in cases {
+        let mut g = graph();
+        let [profile, space, on, meridian] = used(&mut g, &points, &knots, &weights);
+        let right = |added: &Result<NodeId, GraphError>, parameter: &str| {
+            if taken { added.is_ok() } else { refused(added, parameter, Requirement::Resolved) }
+        };
+        assert!(right(&profile, "profile"), "{name}: a profile {profile:?}");
+        assert!(right(&space, "points"), "{name}: in space {space:?}");
+        assert!(right(&on, "curve"), "{name}: on a map {on:?}");
+        assert!(meridian.is_ok(), "{name}: a meridian {meridian:?}");
+    }
+    Ok(())
+}
+
+/// Knots farther apart than the largest float are refused, of a law, a curve and one in space.
+#[test]
+fn knots_over_more_than_the_floats_are_refused() -> Result<(), BoxError> {
+    for (end, taken) in [(8e307, true), (1e308, false)] {
+        let knots = vec![-end, -end, end, end];
+        let mut g = graph();
+        let law = g.add(Node::Law(Law::new(1, knots.clone(), vec![1.0, 2.0], vec![1.0; 2])));
+        let points = vec![[1.0, 0.0], [2.0, 0.0]];
+        let plane = g.add(Node::Curve(Curve::new(1, knots.clone(), points, vec![1.0; 2])));
+        let points = vec![[1.0, 0.0, 0.0], [2.0, 0.0, 0.0]];
+        let space = g.add(Node::Curve3d(Curve3d::new(1, knots, points, vec![1.0; 2])));
+        for added in [law, plane, space] {
+            let right = if taken {
+                added.is_ok()
+            } else {
+                refused(&added, "range of the knots", Requirement::Finite)
+            };
+            assert!(right, "knots to {end:e}: {added:?}");
+        }
+    }
+    Ok(())
+}

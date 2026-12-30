@@ -40,6 +40,9 @@ pub enum Requirement {
     /// Knots held one time more than the degree at each end, and no more than the degree
     /// between (ADR-0012).
     Clamped,
+    /// Of points its parameter tells apart, no two of its neighbouring values farther apart
+    /// than 2⁻²⁴ of the curve's size (ADR-0012).
+    Resolved,
 }
 
 impl core::fmt::Display for Requirement {
@@ -65,6 +68,9 @@ impl core::fmt::Display for Requirement {
             }
             Self::Clamped => f.write_str(
                 "held one time more than the degree at each end, and no more than the degree between",
+            ),
+            Self::Resolved => f.write_str(
+                "of points its parameter tells apart: no weights far apart in a span, nor a span narrow beside its knots' size",
             ),
         }
     }

@@ -218,7 +218,8 @@ pub struct Sensitivity {
 /// or moves a part it is not carried through, naming the part, or gives a shape's number a
 /// derivative that is not finite, naming the scalar;
 /// [`EvalError::PointNotFinite`] for the first point with a coordinate not finite, before
-/// anything is evaluated.
+/// anything is evaluated; [`EvalError::NotFinite`] where a derivative is not, as of a shape below
+/// some 10⁻¹³⁰, whose lengths' squares are no floats, or a point past 10¹⁵⁰ from a curve.
 pub fn sensitivity(
     graph: &Graph,
     root: NodeId,
@@ -236,7 +237,13 @@ pub fn sensitivity(
     let field = point::Pointwise::new(&walked, walked.root(), &sheets, Some(&tangents))?;
     points
         .iter()
-        .map(|p| Ok(Sensitivity { value: field.plain(*p)?, derivative: field.sensitivity(*p)? }))
+        .map(|p| {
+            let (value, derivative) = (field.plain(*p)?, field.sensitivity(*p)?);
+            if value.is_nan() || !derivative.is_finite() {
+                return Err(EvalError::NotFinite);
+            }
+            Ok(Sensitivity { value, derivative })
+        })
         .collect()
 }
 

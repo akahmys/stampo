@@ -398,3 +398,75 @@ fn a_point_on_the_axis_is_as_near_every_point_of_an_arc_about_it() -> Result<(),
     assert!((near.distance - 5.0).abs() <= DISTANCE_TOLERANCE, "{near:?}");
     Ok(())
 }
+
+/// Beside a curve's end, from 10⁻³ off it to a rounding of it, the end is nearest, whichever end
+/// it is, wherever the curve lies and where a span's end is worked out a rounding from its last
+/// control point: the span the end is of is not left out as farther than itself.
+#[test]
+fn beside_a_curve_s_end_the_end_is_nearest() -> Result<(), BoxError> {
+    for shift in [0.0, 0.3, -7.1, 1e3] {
+        let ends = [[shift + 0.3, shift], [shift + 0.9, shift]];
+        let line = Curve::polyline(ends.to_vec());
+        let bent = vec![ends[0], [shift + 0.5, shift + 0.2], [shift + 0.7, shift - 0.2], ends[1]];
+        let knots = vec![0.0, 0.0, 0.0, 0.45, 1.0, 1.0, 1.0];
+        let bent = Curve::new(2, knots, bent, vec![1.0, 1.3, 0.7, 1.9]);
+        for (curve, (end, way)) in [&line, &bent]
+            .into_iter()
+            .flat_map(|c| ends.into_iter().zip([-1.0, 1.0]).map(move |of| (c, of)))
+        {
+            for k in 12..60 {
+                let p = [end[0] + way * 0.75_f64.powi(2 * k), end[1]];
+                let (off, found) = ((p[0] - end[0]).abs(), nearest(curve, p)?);
+                let rounding = 8.0 * f64::EPSILON * (1.0 + shift.abs());
+                assert!((found.distance - off).abs() <= rounding, "{found:?}, {off} off {end:?}");
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Of points as near, the first along the curve is given, within a span, at a knot and at an
+/// end: x = 3t − 2t² reaches 1 at a half and at its end, there and back again.
+#[test]
+fn of_points_as_near_the_first_is_given() -> Result<(), BoxError> {
+    let points = vec![[0.0, 0.0], [1.5, 0.0], [1.0, 0.0]];
+    let within = Curve::new(2, vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0], points, vec![1.0; 3]);
+    let back = Curve::polyline(vec![[0.0, 0.0], [1.0, 0.0], [2.0, 0.0], [0.0, 0.0]]);
+    let knot = back.knots().get(2).copied().ok_or("no knot")?;
+    for (curve, p, first) in
+        [(&within, [1.0, 0.0], 0.5), (&back, [1.0, 0.0], knot), (&back, [0.0, 0.0], 0.0)]
+    {
+        let found = nearest(curve, p)?;
+        assert!(found.distance <= 0.0 && (found.u - first).abs() <= 0.0, "{found:?}, not {first}");
+    }
+    Ok(())
+}
+
+/// A coordinate past 10¹⁵⁰, whose square may be no float, is refused, of the curve or of the
+/// point, on a plane curve, one in space, a path on a map and a surface; at 10¹⁵⁰ it is taken.
+#[test]
+fn a_point_too_far_for_its_square_is_refused() -> Result<(), BoxError> {
+    for (size, taken) in [(1e150, true), (1.1e150, false), (1e200, false)] {
+        let circle = Curve::circle([0.0, 0.0], 0.5 * size);
+        let of = nearest(&circle, [size, 0.0]).map(|n| n.distance);
+        let line = |y: f64| Curve3d::polyline(vec![[0.0, y, 0.0], [0.5 * size, y, 0.0]]);
+        let (a, b) = (line(0.0), line(1.0));
+        let space = nearest_3d(&a, [size, 0.0, 0.0]).map(|n| n.distance);
+        let ruled = Ruled::new(Path::from_curve3d(&a), Path::from_curve3d(&b));
+        let ruled = ruled.nearest([size, 0.0, 0.0]).map(|n| n.distance);
+        let meridian = Curve::polyline(vec![[1.0, 0.0], [2.0, 0.0]]);
+        let on = Curve::polyline(vec![[0.0, 0.0], [0.5, 0.0]]);
+        let path = Path::new(&meridian, &on)?.nearest([size, 0.0, 0.0]).map(|n| n.distance);
+        let whole = path.map(|d| 0.5 * d);
+        for (name, found) in [("plane", of), ("space", space), ("ruled", ruled), ("map", whole)] {
+            let right = match &found {
+                Ok(d) => taken && (d / (0.5 * size) - 1.0).abs() < 1e-12,
+                Err(e) => !taken && *e == EvalError::NotFinite,
+            };
+            assert!(right, "{name} at {size:e}: {found:?}");
+        }
+        let far = nearest(&Curve::circle([0.0, 0.0], size), [1.0, 0.0]);
+        assert_eq!(far.is_ok(), taken, "a curve of {size:e}: {far:?}");
+    }
+    Ok(())
+}

@@ -21,9 +21,10 @@ use std::error::Error;
 use std::f64::consts::{FRAC_PI_2, TAU};
 
 use brodo::grid::Grid;
-use stampo::{Settings, Unit, evaluate};
+use stampo::{Settings, Unit, evaluate, sensitivity};
 use stampo_param::{
-    Curve, Graph, GraphError, Law, Node, NodeId, Profile, Requirement, Revolution, Scroll, Value,
+    Curve, Graph, GraphError, Law, Node, NodeId, Parameter, Profile, Requirement, Revolution,
+    Scroll, Transform, Value,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -217,4 +218,60 @@ fn a_scroll_turns_less_than_a_full_turn_onwards_and_declares_one_or_more() {
             ..
         })
     ));
+}
+
+/// The angle to an end counts for a right angle at most (ARCHITECTURE.md §4.1): past the end of a
+/// scroll turned little, on the axis' far side, and within one turned much whose circle comes near
+/// the axis, where the angle to the nearer end is more; each by the field's closed form and its
+/// slope across the axis, no other value there being the same.
+#[test]
+fn the_angle_to_a_scroll_s_end_counts_for_a_right_angle_at_most() -> Result<(), BoxError> {
+    for (centre, range, past) in [(5.0, 0.5, true), (1.2, 5.6, false)] {
+        let mut graph = Graph::new(Unit::Millimetre);
+        let circle = graph.add(Node::Curve(Curve::circle([0.0, 0.0], 1.0)))?;
+        let laws = [Law::constant(centre), Law::constant(1.0)];
+        let root = scroll(&mut graph, Profile::Curve(circle), laws, range, 1.0)?;
+        let p = graph.add(Node::Parameter(Parameter::new("p", 0.0)))?;
+        let by = [Value::Scalar(p), Value::Number(0.0), Value::Number(0.0)];
+        let root = graph.add(Node::Transform(Transform::new(root).moved(by)))?;
+        let mut told = 0;
+        for k in 0..60 {
+            let alpha = TAU * f64::from(k) / 60.0;
+            let end = if alpha <= range {
+                alpha.min(range - alpha)
+            } else {
+                (alpha - range).min(TAU - alpha)
+            };
+            if (alpha > range) != past || end <= FRAC_PI_2 {
+                continue;
+            }
+            let rho = 0.9 * centre;
+            let z = 0.1;
+            // At a right angle: on the axis past an end, the axis' distance within.
+            let of = |plane: f64| (plane - centre).hypot(z) - 1.0;
+            let field = |rho: f64, end: f64| {
+                if past {
+                    of(rho * end.cos()).hypot(rho * end.sin())
+                } else {
+                    of(rho).max(-rho * end.sin())
+                }
+            };
+            let want = field(rho, FRAC_PI_2);
+            if (field(rho, end) - want).abs() < 0.1 {
+                continue;
+            }
+            let at = [rho * alpha.cos(), rho * alpha.sin(), z];
+            let found = sensitivity(&graph, root, &Settings::new(H, 3)?, p, &[at])?;
+            let found = found.first().ok_or("no point")?;
+            assert!((found.value - want).abs() < 1e-12, "{found:?} instead of {want} at {at:?}");
+            // Moved along x, the shape meets the point at a ρ less by the angle's cosine.
+            let e = 1e-6;
+            let rise = (field(rho + e, FRAC_PI_2) - field(rho - e, FRAC_PI_2)) / (2.0 * e);
+            let slope = -alpha.cos() * rise;
+            assert!((found.derivative - slope).abs() < 1e-8, "{found:?}, not {slope} at {at:?}");
+            told += 1;
+        }
+        assert!(told > 5, "{told} points told a right angle from more");
+    }
+    Ok(())
 }

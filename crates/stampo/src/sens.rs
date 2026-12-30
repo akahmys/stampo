@@ -25,8 +25,9 @@ pub(crate) fn sin_cos(a: Sens) -> (Sens, Sens) {
 
 /// `atan2(y, x)`.
 pub(crate) fn atan2(y: Sens, x: Sens) -> Sens {
-    let r2 = x.v * x.v + y.v * y.v;
-    let d = if r2 > 0.0 { (x.v * y.d - y.v * x.d) / r2 } else { 0.0 };
+    // By the direction, so that no square leaves the range of `f64`.
+    let r = x.v.hypot(y.v);
+    let d = if r > 0.0 { (x.v / r * y.d - y.v / r * x.d) / r } else { 0.0 };
     s(y.v.atan2(x.v), d)
 }
 
@@ -100,5 +101,19 @@ mod tests {
         let ang = atan2(s(3.0, 1.0), s(4.0, -2.0));
         // d/dp atan2(y, x) = (x*y' - y*x') / (x^2 + y^2) = (4*1 - 3*(-2)) / 25 = 10/25 = 0.4
         assert!((ang.d - 0.4).abs() < 1e-15);
+    }
+
+    /// An angle's and a quotient's derivatives are those of the numbers made ordinary, however
+    /// small or great the numbers, whose squares are no floats.
+    #[test]
+    fn derivatives_of_numbers_whose_squares_are_no_floats() {
+        for size in [1e-300, 1e-162, 1e-90, 1e160, 1e300] {
+            let (y, x) = (s(3.0 * size, size), s(4.0 * size, -2.0 * size));
+            let angle = atan2(y, x).d;
+            assert!((angle - 0.4).abs() < 1e-15, "{angle} at {size:e}");
+            // (3/4)′ = (1·4 − 3·(−2))/16.
+            let quotient = (y / x).d;
+            assert!((quotient - 0.625).abs() < 1e-15, "{quotient} at {size:e}");
+        }
     }
 }

@@ -10,11 +10,11 @@ of units since the last retrospective, which grows until a retrospective sets it
 (PLANNING.md §7).
 History is in git.
 
-- **Done**: the inside of a closed curve and the way of one that stands still, E1, E3, E4 and E5
-  of [the register](docs/review/code.md) and P8 with them (2026-12-30, ADR-0012): a curve's
-  inside is the even-odd rule's, as a polygon's is, so that a cusp, a corner of repeated control
-  points or a profile small and far from the origin is no case of its own; and a path from
-  or to repeated points is swept, open or closed.
+- **Done**: the nearest point of a curve and the range of the numbers, E2, E6, E7, E14 and E17
+  of [the register](docs/review/code.md), and tests for the three defects none failed on
+  (2026-12-30, ADR-0012): beside a curve's end the end is found, and of equal points the first;
+  a curve whose parameter cannot tell its points apart, knots and lengths past the floats'
+  range and a voxel below an `f32`'s are refused; and a small shape's slope is its own.
 - **Next**, in the owner's order (2026-11-30), each unit's plan approved first
   (PLANNING.md §7):
   1. The whole review's remaining stages, by its method (the owner, 2026-11-21): the
@@ -22,7 +22,7 @@ History is in git.
      the code is read crate by crate, by a subagent given the code alone as well as by
      the session, each finding a test failing before its fix: `stampo-param` is
      ([docs/review/code.md](docs/review/code.md)), its 34 defects mended; of `stampo`'s
-     three parts the first is, its shapes' distances, its defects mended next, five of the
+     three parts the first is, its shapes' distances, its defects mended next, ten of the
      19 so far; then its other two
      (the field, its regions and placements; grids, meshes and Hermite data), then
      `stampo-brep` and `xtask`; then the documents against
@@ -132,7 +132,7 @@ History is in git.
   - A redistanced blend operand's value is its mesh's in the field and its own where a
     crossing's face is decided (`grid/offset.rs` `Shifted::dual`), so that a crossing where
     the fillet meets a face may be named the other's (2026-12-28).
-- **Units since the last retrospective**: 2 (at most 5)
+- **Units since the last retrospective**: 3 (at most 5)
 
 ## 2. Milestones
 

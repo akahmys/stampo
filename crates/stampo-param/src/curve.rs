@@ -12,6 +12,10 @@ use crate::node::finite_all;
 /// squared, so an untrusted degree is bounded before any point is found (TESTING.md T10).
 pub const MAX_DEGREE: u32 = 25;
 
+/// The farthest a profile's or a path's curve may go between two neighbouring values of its
+/// parameter, over its size: half an ulp of the `f32` a grid holds a distance in, 2⁻²⁴ (ADR-0012).
+const STEP: f64 = 0.5 * f32::EPSILON as f64;
+
 /// How many parts a knot span is cut into, evenly, by the points of [`Curve::outline`].
 const OUTLINE_PARTS: u32 = 16;
 
@@ -186,6 +190,11 @@ impl Curve {
         Some(crate::crossing::crosses(&polygon))
     }
 
+    /// Whether its parameter tells its points apart ([`resolved`]).
+    pub(crate) fn is_resolved(&self) -> bool {
+        resolved((self.degree, &self.knots), (&self.points, &self.weights))
+    }
+
     /// Each knot span of positive length, in order: its two knots, and the indices of the
     /// control points it is blended from, i − degree to i for the span from knot i to knot
     /// i + 1.
@@ -260,6 +269,38 @@ impl Curve {
         check_spline(node, self.degree, &self.knots, self.points.len(), &self.weights)?;
         finite_rows(node, "points", self.points.iter().copied(), &self.weights)
     }
+}
+
+/// The longest side of the box of `points`, halved, so that no difference passes the largest
+/// float.
+fn half_extent<const D: usize>(points: &[[f64; D]]) -> f64 {
+    let side = |c: usize| {
+        let of = points.iter().filter_map(|p| p.get(c)).map(|c| 0.5 * c);
+        of.clone().fold(f64::NEG_INFINITY, f64::max) - of.fold(f64::INFINITY, f64::min)
+    };
+    (0..D).map(side).fold(0.0, f64::max)
+}
+
+/// Whether the curve goes no farther than [`STEP`] of its size between two neighbouring values
+/// of its parameter, so that a point of it can be named by one. A span's speed is within
+/// p·(w_max/w_min)·d/h: d the size of the control points it is blended from, h its width.
+fn resolved<const D: usize>(
+    (degree, knots): (u32, &[f64]),
+    (points, weights): (&[[f64; D]], &[f64]),
+) -> bool {
+    let size = half_extent(points);
+    let order = usize::try_from(degree).unwrap_or(usize::MAX).saturating_add(1);
+    let ends = knots.iter().zip(knots.iter().skip(1)).skip(order.saturating_sub(1));
+    ends.zip(points.windows(order).zip(weights.windows(order))).all(|((a, b), (own, w))| {
+        let across = half_extent(own);
+        if a >= b || across <= 0.0 {
+            return true;
+        }
+        let (least, most) =
+            w.iter().fold((f64::INFINITY, 0.0_f64), |(l, m), w| (l.min(*w), m.max(*w)));
+        let apart = f64::EPSILON * a.abs().max(b.abs());
+        f64::from(degree) * (most / least) * (across / size) * (apart / (b - a)) <= STEP
+    })
 }
 
 /// A 3D NURBS curve in space (ARCHITECTURE.md §4.1, ADR-0050). Its parameter runs from its
@@ -348,7 +389,13 @@ impl Curve3d {
 
     pub(crate) fn check(&self, node: NodeId) -> Result<(), GraphError> {
         check_spline(node, self.degree, &self.knots, self.points.len(), &self.weights)?;
-        finite_rows(node, "points", self.points.iter().copied(), &self.weights)
+        finite_rows(node, "points", self.points.iter().copied(), &self.weights)?;
+        // A path always: a plane curve may be a meridian, whose map is read from its own ends.
+        if resolved((self.degree, &self.knots), (&self.points, &self.weights)) {
+            Ok(())
+        } else {
+            Err(GraphError::invalid(node, "points", Requirement::Resolved))
+        }
     }
 }
 
@@ -467,6 +514,9 @@ pub(crate) fn check_spline(
     }
     if knots.first() >= knots.last() {
         return Err(GraphError::EmptyRange { node, lower: "first knot", upper: "last knot" });
+    }
+    if let (Some(first), Some(last)) = (knots.first(), knots.last()) {
+        finite_all(node, "range of the knots", &[last - first])?;
     }
     if !clamped(order, knots) {
         return Err(GraphError::invalid(node, "knots", Requirement::Clamped));

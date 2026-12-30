@@ -82,10 +82,18 @@ impl Mul for Sens {
     }
 }
 
+/// The derivative of u/v, `quotient`, from each one's value and derivative: by v² where that is
+/// a number of full precision, by the quotient where it leaves the range of `f64`.
+fn quotient_rate([u, a]: [f64; 2], [v, b]: [f64; 2], quotient: f64) -> f64 {
+    let squared = v * v;
+    if squared.is_normal() { (a * v - u * b) / squared } else { (a - quotient * b) / v }
+}
+
 impl Div for Sens {
     type Output = Self;
     fn div(self, o: Self) -> Self {
-        Self { v: self.v / o.v, d: (self.d * o.v - self.v * o.d) / (o.v * o.v) }
+        let v = self.v / o.v;
+        Self { v, d: quotient_rate([self.v, self.d], [o.v, o.d], v) }
     }
 }
 
@@ -276,7 +284,7 @@ impl Dual {
     /// The quotient by `other`, its derivatives (u′v − uv′)/v².
     fn quotient(self, other: Self) -> Self {
         let (u, v) = (self.value, other.value);
-        self.joined(other, u / v, |a, b| (a * v - u * b) / (v * v))
+        self.joined(other, u / v, |a, b| quotient_rate([u, a], [v, b], u / v))
     }
 }
 

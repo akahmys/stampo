@@ -250,6 +250,12 @@ impl Node {
         get: impl Fn(NodeId) -> Option<&'g Node>,
     ) -> Result<(), GraphError> {
         self.check_laws(id, &get)?;
+        if let Self::OnMap(on) = self
+            && let Some(Self::Curve(curve)) = get(on.curve())
+            && !curve.is_resolved()
+        {
+            return Err(GraphError::invalid(id, "curve", Requirement::Resolved));
+        }
         let (curve, turned, closed) = match self {
             Self::Extrusion(Extrusion { profile: Profile::Curve(c), .. })
             | Self::Scroll(Scroll { profile: Profile::Curve(c), .. })

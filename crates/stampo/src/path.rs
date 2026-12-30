@@ -229,8 +229,10 @@ impl<'a> Path<'a> {
     /// # Errors
     ///
     /// Those of [`Path::point`]; [`EvalError::NotConverged`] for an `OnMap` whose pieces that
-    /// may hold the nearest point are more than are halved.
+    /// may hold the nearest point are more than are halved; [`EvalError::NotFinite`] as
+    /// [`curve::nearest`].
     pub fn nearest(&self, p: [f64; 3]) -> Result<Nearest, EvalError> {
+        self.within_reach(p)?;
         let squared = |t: f64| -> Result<f64, EvalError> {
             let [x, y, z] = self.point(t)?;
             Ok((x - p[0]).powi(2) + (y - p[1]).powi(2) + (z - p[2]).powi(2))
@@ -311,6 +313,16 @@ fn narrowest(knots: &[f64]) -> f64 {
 }
 
 impl Path<'_> {
+    /// Refuses `p`, or the path, past what [`curve::nearest`] takes: the meridian's points for one
+    /// on a map.
+    pub(crate) fn within_reach(&self, p: [f64; 3]) -> Result<(), EvalError> {
+        curve::within_reach([&p])?;
+        match &self.kind {
+            PathKind::OnMap { map, .. } => curve::within_reach(map.meridian().points()),
+            PathKind::Curve3d(curve, _) => curve::within_reach(curve.points()),
+        }
+    }
+
     /// Whether `rate`, its derivative, is no more than its points' rounding makes.
     pub(crate) fn stands(&self, rate: [f64; 3]) -> bool {
         let still = self.still.get_or_init(|| match &self.kind {

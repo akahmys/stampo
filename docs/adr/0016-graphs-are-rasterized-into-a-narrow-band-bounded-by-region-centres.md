@@ -69,6 +69,10 @@ wall, and an offset. A Boolean or a blend joins two values already in the grid, 
 within the band, by min, max and the length of a vector of two, with a radius finite and
 positive, which gives a finite value; it is not checked.
 
+**A voxel below 2⁻¹²⁶ is refused (2026-12-30)**, `EvalError::VoxelTooSmall`: the grid's distances
+are `f32`, and below its least normal number they lose their digits and then their size. At a
+voxel of 2⁻²⁰⁰ the grid held −2.25 × 10¹⁵ voxels, and no error was given.
+
 ## Consequences
 
 Any node whose φ is a true SDF is rasterized by the same code. A node whose φ is not (an

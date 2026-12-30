@@ -46,7 +46,8 @@ impl Settings {
     /// # Errors
     ///
     /// [`EvalError::InvalidSetting`] if `voxel_size` is not finite and positive or `band`
-    /// is zero; [`EvalError::BandNotFinite`] if `band` voxels overflow an `f32`.
+    /// is zero; [`EvalError::BandNotFinite`] if `band` voxels overflow an `f32`;
+    /// [`EvalError::VoxelTooSmall`] if a voxel is below an `f32`'s least normal number.
     pub fn new(voxel_size: f64, band: u32) -> Result<Self, EvalError> {
         let invalid = |setting, requirement| EvalError::InvalidSetting { setting, requirement };
         if !voxel_size.is_finite() {
@@ -54,6 +55,9 @@ impl Settings {
         }
         if voxel_size <= 0.0 {
             return Err(invalid("voxel_size", Requirement::Positive));
+        }
+        if voxel_size < f64::from(f32::MIN_POSITIVE) {
+            return Err(EvalError::VoxelTooSmall);
         }
         if band == 0 {
             return Err(invalid("band", Requirement::Positive));
@@ -221,6 +225,11 @@ mod tests {
         assert_eq!(Settings::new(f64::INFINITY, 3), invalid("voxel_size", Requirement::Finite));
         assert_eq!(Settings::new(1.0, 0), invalid("band", Requirement::Positive));
         assert_eq!(Settings::new(1e300, 3), Err(EvalError::BandNotFinite));
+        let least = f64::from(f32::MIN_POSITIVE);
+        assert!(Settings::new(least, 1).is_ok());
+        for small in [least * (1.0 - f64::EPSILON), 1e-45, 1e-300] {
+            assert_eq!(Settings::new(small, 3), Err(EvalError::VoxelTooSmall));
+        }
     }
 
     #[test]

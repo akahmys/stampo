@@ -15,6 +15,10 @@ use stampo_param::{Curve, Curve3d};
 /// A polynomial's coefficients, and room for the most there are.
 type Row = [f64; MOST_DEGREE + 1];
 
+/// The greatest coordinate of a point or a curve whose distance is searched for: the squares of
+/// lengths below it are floats.
+pub(crate) const FARTHEST: f64 = 1e150;
+
 /// The most of Newton's steps to a zero; the bracket is halved after them.
 const NEWTON: usize = 60;
 
@@ -121,7 +125,7 @@ struct Best<F> {
 impl<E, F: Fn(f64) -> Result<f64, E>> Best<F> {
     fn look(&mut self, u: f64) -> Result<(), E> {
         let found = (self.squared)(u)?;
-        if found < self.least {
+        if found < self.least || (found <= self.least && u < self.at) {
             (self.at, self.least) = (u, found);
         }
         Ok(())
@@ -342,8 +346,7 @@ impl<const D: usize> Pieces<D> {
 
     /// The parameter of the curve's point nearest `p`, the first of equal ones, and the square of
     /// its distance, as `squared` gives it by the parameter: a span is left out where its control
-    /// points' box lies farther than the nearest found, or than a span's end, by more than a
-    /// rounding.
+    /// points' box lies farther than the nearest found, the nearest of the spans' ends the first.
     ///
     /// # Errors
     ///
@@ -354,12 +357,16 @@ impl<const D: usize> Pieces<D> {
         squared: impl Fn(f64) -> Result<f64, E>,
     ) -> Result<(f64, f64), E> {
         let from = |q: &[f64; D]| q.iter().zip(p).map(|(q, p)| (q - p).powi(2)).sum::<f64>();
-        let bound = self.0.iter().flat_map(|s| &s.ends).map(from).fold(f64::INFINITY, f64::min);
-        let (mut at, mut best) = (0.0, f64::INFINITY);
+        let ends = self.0.iter().flat_map(|s| s.knots.into_iter().zip(&s.ends));
+        let nearer = |a: (f64, f64), b: (f64, f64)| if b.1 < a.1 { b } else { a };
+        let (mut at, _) = ends.map(|(u, q)| (u, from(q))).fold((0.0, f64::INFINITY), nearer);
+        // Its distance as the others' is, so that one left out by it is no nearer, however the
+        // two are rounded.
+        let mut best = squared(at)?;
         for piece in &self.0 {
-            if piece.hull.squared_from(p) <= bound.min(best) * (1.0 + 1e-9) {
+            if piece.hull.squared_from(p) <= best {
                 let (u, e) = piece.nearest(p, &squared)?;
-                if e < best {
+                if e < best || (e <= best && u < at) {
                     (at, best) = (u, e);
                 }
             }

@@ -101,8 +101,10 @@ impl<'a> Ruled<'a> {
     ///
     /// # Errors
     ///
-    /// Those of [`Path::point`]; [`EvalError::NotConverged`] as [`Path::nearest`].
+    /// Those of [`Path::nearest`].
     pub fn nearest(&self, p: [f64; 3]) -> Result<NearestOnSurface, EvalError> {
+        self.from.within_reach(p)?;
+        self.to.within_reach(p)?;
         let ready = self.ready.get_or_init(|| {
             let cells = along::both(&self.from.cells()?, &self.to.cells()?);
             Ready::new(cells, |t| self.ends(t))

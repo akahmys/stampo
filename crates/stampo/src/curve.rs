@@ -12,7 +12,7 @@ use stampo_param::internal::{MOST_ROWS, Rows, bezier, blended};
 use stampo_param::{Curve, Curve3d, Graph, Kind, Node, NodeId};
 
 use crate::error::EvalError;
-use crate::piece::Pieces;
+use crate::piece::{FARTHEST, Pieces};
 use crate::region::{Region, Spans};
 use crate::scalar::{Scalar, Sens};
 
@@ -338,13 +338,28 @@ pub struct Nearest {
     pub distance: f64,
 }
 
-/// The point of `curve` nearest `p`, none missed: on each knot span the sign of the distance's
-/// slope is a polynomial's, whose coefficients bound the number of its zeros (ADR-0012).
+/// Refuses `points` with a coordinate past [`FARTHEST`], or none, whose distances' squares may
+/// pass the largest float.
+pub(crate) fn within_reach<'a, const D: usize>(
+    points: impl IntoIterator<Item = &'a [f64; D]>,
+) -> Result<(), EvalError> {
+    if points.into_iter().flatten().all(|c| c.abs() <= FARTHEST) {
+        Ok(())
+    } else {
+        Err(EvalError::NotFinite)
+    }
+}
+
+/// The point of `curve` nearest `p`, the first of equal ones, none missed: on each knot span the
+/// sign of the distance's slope is a polynomial's, whose coefficients bound the number of its
+/// zeros (ADR-0012). A length below 10⁻¹⁵⁰ may be taken for zero.
 ///
 /// # Errors
 ///
-/// [`EvalError::InvalidCurve`] as [`point`].
+/// [`EvalError::InvalidCurve`] as [`point`]; [`EvalError::NotFinite`] for a coordinate past
+/// 10¹⁵⁰, whose square may be.
 pub fn nearest(curve: &Curve, p: [f64; 2]) -> Result<Nearest, EvalError> {
+    within_reach(curve.points().iter().chain([&p]))?;
     let squared = |u: f64| -> Result<f64, EvalError> {
         let [x, y]: [f64; 2] = point(curve, u)?;
         Ok((x - p[0]).powi(2) + (y - p[1]).powi(2))
@@ -368,8 +383,9 @@ pub struct Nearest3d {
 ///
 /// # Errors
 ///
-/// [`EvalError::InvalidCurve`] as [`point_3d`].
+/// Those of [`nearest`].
 pub fn nearest_3d(curve: &Curve3d, p: [f64; 3]) -> Result<Nearest3d, EvalError> {
+    within_reach(curve.points().iter().chain([&p]))?;
     let squared = |u: f64| -> Result<f64, EvalError> {
         let [x, y, z]: [f64; 3] = point_3d(curve, u)?;
         Ok((x - p[0]).powi(2) + (y - p[1]).powi(2) + (z - p[2]).powi(2))

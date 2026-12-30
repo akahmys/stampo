@@ -33,6 +33,10 @@ pub enum EvalError {
     /// The band's half-width, `band` voxels of the voxel size, is not a finite `f32`.
     #[error("the band's half-width is not a finite f32")]
     BandNotFinite,
+    /// A voxel below 2⁻¹²⁶, an `f32`'s least normal number: the grid, whose values are `f32`s,
+    /// would hold its distances rounded, or none (ADR-0016).
+    #[error("a voxel below 2^-126, too small for an f32 to hold its distances")]
+    VoxelTooSmall,
     /// The graph refused a lookup.
     #[error(transparent)]
     Graph(#[from] GraphError),
@@ -124,9 +128,10 @@ pub enum EvalError {
     /// A measurement requiring Hermite data was given an SDF evaluated without it (ADR-0047).
     #[error("the SDF holds no Hermite data; evaluate with Settings::with_hermite")]
     NoHermite,
-    /// A field's value at a voxel is not finite: the grid would hold no distance there
-    /// (ADR-0016, amended 2026-11-10).
-    #[error("a field's value at a voxel is not finite")]
+    /// A value is not finite: a field's at a voxel, where the grid would hold no distance
+    /// (ADR-0016, amended 2026-11-10), a sensitivity, or a square of lengths past 10¹⁵⁰
+    /// (ADR-0012).
+    #[error("a value found is not finite")]
     NotFinite,
     /// A point asked about has a coordinate that is not finite, found before anything is
     /// evaluated (ADR-0055).

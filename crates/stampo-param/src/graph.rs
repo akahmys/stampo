@@ -231,10 +231,13 @@ impl Graph {
             if let Node::Curve(curve) = self.get(operand)?
                 && !found.contains(&operand)
             {
+                let refused = |requirement| Err(GraphError::invalid(id, "profile", requirement));
                 match curve.crosses_itself() {
-                    Some(false) => {}
+                    None => return refused(Requirement::Finite),
+                    // Its points no better than their parameters, nor is a crossing of them.
+                    Some(_) if !curve.is_resolved() => return refused(Requirement::Resolved),
                     Some(true) => return Err(GraphError::CurveCrossing { node: id, operand }),
-                    None => return Err(GraphError::invalid(id, "profile", Requirement::Finite)),
+                    Some(false) => {}
                 }
                 found.push(operand);
             }

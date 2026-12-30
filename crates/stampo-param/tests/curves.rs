@@ -303,7 +303,7 @@ fn a_weighted_point_past_the_largest_float_is_refused() {
     let knots = || vec![0.0, 0.0, 1.0, 1.0];
     let add = |node| Graph::new(Unit::Millimetre).add(node).err().map(|e| e.to_string());
     for (weight, taken) in [(1e200, false), (1e107, true)] {
-        let weights = || vec![1.0, weight];
+        let weights = || vec![weight; 2];
         let expected =
             |name| (!taken).then(|| format!("node #0: `{name}` must be {}", Requirement::Finite));
         let plane = Curve::new(1, knots(), vec![[0.0, 0.0], [1.0, -1e200]], weights());
