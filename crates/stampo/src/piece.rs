@@ -128,7 +128,17 @@ impl<E, F: Fn(f64) -> Result<f64, E>> Best<F> {
     }
 }
 
-impl<const D: usize> Piece<D> {
+/// A knot span in Bernstein form: its knots, its first control point, and its rows (w·x, w·y,
+/// w·z, w) about it, a plane curve's third zero, the greatest of its control points' weights
+/// made 1.
+#[derive(Debug, Clone)]
+pub(crate) struct Form<const D: usize> {
+    knots: [f64; 2],
+    pub(crate) origin: [f64; D],
+    pub(crate) rows: Vec<[f64; 4]>,
+}
+
+impl<const D: usize> Form<D> {
     /// The span, from its knot `k` to the next, of a curve of `degree`; none where the parts do
     /// not fit together.
     pub(crate) fn new(
@@ -153,6 +163,15 @@ impl<const D: usize> Piece<D> {
             Some([part(0), part(1), part(2), w])
         };
         let rows = bezier(&Spline { degree, knots, count: points.len(), row }, k, ends)?;
+        Some(Self { knots: ends, origin, rows })
+    }
+}
+
+impl<const D: usize> Piece<D> {
+    /// The span of `form`, its control points within `hull`; none for a form with no rows.
+    pub(crate) fn new(form: &Form<D>, hull: Hull<D>) -> Option<Self> {
+        let Form { knots, origin, rows } = form;
+        let origin = *origin;
         let part = |c: usize| Poly::of(rows.iter().map(|r| r[c]).collect());
         let w = part(3);
         let still_w = w.rate();
@@ -162,10 +181,10 @@ impl<const D: usize> Piece<D> {
             .fold(part(0).times(&turned(0)), |sum, c| sum.plus(1.0, &part(c).times(&turned(c))));
         let at = |r: &[f64; 4]| core::array::from_fn(|c| origin[c] + r[c] / r[3]);
         Some(Self {
-            knots: ends,
+            knots: *knots,
             origin,
             ends: [at(rows.first()?), at(rows.last()?)],
-            hull: Hull::of(own.iter().copied()),
+            hull,
             still,
             moving,
         })
@@ -238,8 +257,8 @@ fn told(value: &[f64], rounding: &[f64]) -> Told {
 }
 
 /// De Casteljau's blends of `row` at its middle: the first half left in it, the second given.
-fn halved(row: &mut [f64]) -> Row {
-    let (n, mut second) = (row.len(), [0.0; MOST_DEGREE + 1]);
+pub(crate) fn halved<const N: usize>(row: &mut [f64]) -> [f64; N] {
+    let (n, mut second) = (row.len(), [0.0; N]);
     for r in 0..n {
         second[n - 1 - r] = row[n - 1];
         for j in (r + 1..n).rev() {
@@ -315,7 +334,9 @@ impl<const D: usize> Pieces<D> {
     fn new(shape: (u32, &[f64]), net: (&[[f64; D]], &[f64])) -> Option<Self> {
         let first = usize::try_from(shape.0).ok()?;
         let long = |k: &usize| shape.1.get(*k) < shape.1.get(*k + 1);
-        let pieces = (first..net.0.len()).filter(long).map(|k| Piece::new(shape, net, k));
+        let hull = |k: usize| net.0.get(k - first..=k).map(|own| Hull::of(own.iter().copied()));
+        let made = |k: usize| Piece::new(&Form::new(shape, net, k)?, hull(k)?);
+        let pieces = (first..net.0.len()).filter(long).map(made);
         pieces.collect::<Option<Vec<_>>>().filter(|p| !p.is_empty()).map(Self)
     }
 

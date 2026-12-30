@@ -206,10 +206,13 @@ type in front of two evaluations (`region.rs`, ADR-0012), told apart once for a 
   (ADR-0016).
 - A curve's is by its knot spans of positive length: a straight one's distance in closed
   form, as an edge's; a bent one's by the search on it, unless its control points' box is
-  farther than the nearest found. Its sign is the side of the point against the
-  pseudo-normal, the sum of the unit normals of the one-sided tangents at the nearest point,
-  taken at a knot within the search's tolerance and no farther from the point; a point on a
-  corner itself is told by both its sides (ADR-0044). The curve's turn is the sign of the
+  farther than the nearest found. Its sign is the even-odd rule's, as an edge's
+  is: a ray from the point along the first axis is crossed by a bent span as its ends tell
+  where a part of it lies on one side of the point, the rest halved in Bernstein form until it
+  does, so that a corner, a cusp and control points repeated are no cases of their own. A point
+  on a corner itself is told by both its sides (ADR-0044), each side's normal by the way to the
+  first control point apart from the corner where the derivative is zero there; past a cusp
+  the gradient is along the way from it. The curve's turn is the sign of the
   area its samples enclose. A distance searched for is found once per column of voxels for an
   extrusion, once per (ρ, z) for a revolution, and shared.
 
@@ -220,9 +223,9 @@ through its samples, sixteen parts a span, by `GraphError::CurveCrossing`, which
 crossing between two samples; a curve is checked once in a graph. The sweep takes finite
 points of any size, no step of it passing the largest float; a curve one of whose samples is
 no number, its weights blending to zero, is refused before it by
-`GraphError::InvalidParameter`. A curve crossing itself
-takes the wrong sign, and a polygon's edges along each other bound no part of the even-odd
-rule's inside.
+`GraphError::InvalidParameter`. Where a curve crosses
+itself what it runs round twice is outside, and a polygon's edges along each other bound no
+part, both by the even-odd rule.
 
 A turned profile meets the axis only along runs of its edges, or of its spans, a span's
 control points all on the axis, a span off it meeting the axis at most at its end where a

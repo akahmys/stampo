@@ -163,13 +163,15 @@ pub(crate) fn nearest_edge(
     best.map(|(_, k, t)| (k, t))
 }
 
-/// The way a polygon turns: +1 anticlockwise, −1 clockwise, by the sign of its area.
+/// The way a polygon turns: +1 anticlockwise, −1 clockwise, by the sign of its area, taken about
+/// its first vertex, so that its distance from the origin costs no digits.
 #[must_use]
 pub fn turn(polygon: &[[f64; 2]]) -> f64 {
+    let [ox, oy] = polygon.first().copied().unwrap_or_default();
     let area: f64 = polygon
         .iter()
-        .zip(polygon.iter().cycle().skip(1))
-        .map(|([x0, y0], [x1, y1])| x0 * y1 - x1 * y0)
+        .zip(polygon.iter().skip(1))
+        .map(|([x0, y0], [x1, y1])| (x0 - ox) * (y1 - oy) - (x1 - ox) * (y0 - oy))
         .sum();
     if area < 0.0 { -1.0 } else { 1.0 }
 }

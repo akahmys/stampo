@@ -6,6 +6,13 @@ they closed are listed in [ROADMAP.md](ROADMAP.md) §5.
 
 ## Unreleased
 
+A closed curve's inside is told by the even-odd rule, as a polygon's is (ADR-0012): the points
+past a cusp, past a corner whose control points repeat, and about a profile small beside its
+distance from the origin, which were given the wrong sign, are given the right one. A path whose
+first or last control points repeat is swept, where it was refused with `EvalError::NotFinite`,
+and such a closed path is taken where its legs apart meet smoothly, where it was refused with
+`GraphError::InvalidParameter`.
+
 A vulnerability is mended: a graph of a few hundred bytes, a path on the map of a meridian short
 beside its distance from the axis, took seconds to evaluate, and more by each such map
 (ADR-0012). Such a map is now built in milliseconds. A map whose meridian's weights lie some

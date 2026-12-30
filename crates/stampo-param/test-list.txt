@@ -56,6 +56,7 @@ test ends a_path_on_a_map_is_open
 test ends a_profile_is_taken_whatever_its_knots
 test ends a_profile_s_seam_may_have_unlike_weights
 test ends a_scroll_turns_fully_from_any_angle
+test ends a_seam_of_repeated_points_meets_along_the_legs_between_points_apart
 test ends a_spline_s_knots_are_clamped
 test expr each_refusal_names_its_kind_and_byte
 test expr every_seed_is_read

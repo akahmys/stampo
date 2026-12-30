@@ -18,7 +18,7 @@ use crate::map::Meridional;
 use crate::piece::{Hull, Pieces};
 use crate::scalar::{Scalar, Sens};
 use crate::sens;
-use crate::vector::{dot, sub};
+use crate::vector::{dot, length, sub};
 
 /// The meridian and the curve of the `OnMap` node `id`, without building its map.
 fn on_map_parts(graph: &Graph, id: NodeId) -> Result<(&Curve, &Curve), EvalError> {
@@ -113,6 +113,9 @@ enum PathKind<'a> {
 #[derive(Debug, Clone)]
 pub struct Path<'a> {
     kind: PathKind<'a>,
+    /// The speed under which it may stand still at a knot ([`curve::standing`]), by its narrowest
+    /// span, found when first asked for.
+    still: OnceLock<f64>,
 }
 
 impl<'a> Path<'a> {
@@ -123,13 +126,14 @@ impl<'a> Path<'a> {
     /// Those of [`Meridional::new`].
     pub fn new(meridian: &'a Curve, curve: &'a Curve) -> Result<Self, EvalError> {
         let map = Box::new(Meridional::new(meridian)?);
-        Ok(Self { kind: PathKind::OnMap { map, curve, ready: OnceLock::new() } })
+        let kind = PathKind::OnMap { map, curve, ready: OnceLock::new() };
+        Ok(Self { kind, still: OnceLock::new() })
     }
 
     /// A 3D NURBS curve directly in space.
     #[must_use]
     pub const fn from_curve3d(curve: &'a Curve3d) -> Self {
-        Self { kind: PathKind::Curve3d(curve, OnceLock::new()) }
+        Self { kind: PathKind::Curve3d(curve, OnceLock::new()), still: OnceLock::new() }
     }
 
     /// The path node `id` of `graph` makes (`OnMap` or `Curve3d`).
@@ -300,6 +304,44 @@ impl<'a> Path<'a> {
     }
 }
 
+/// The least width of the spans of positive length of `knots`.
+fn narrowest(knots: &[f64]) -> f64 {
+    let widths = knots.iter().zip(knots.iter().skip(1)).map(|(a, b)| b - a);
+    widths.filter(|w| *w > 0.0).fold(f64::INFINITY, f64::min)
+}
+
+impl Path<'_> {
+    /// Whether `rate`, its derivative, is no more than its points' rounding makes.
+    pub(crate) fn stands(&self, rate: [f64; 3]) -> bool {
+        let still = self.still.get_or_init(|| match &self.kind {
+            PathKind::OnMap { map, curve, .. } => {
+                let held = [map.meridian().points(), curve.points()].concat();
+                curve::standing(held.as_flattened(), narrowest(curve.knots()))
+            }
+            PathKind::Curve3d(curve, _) => {
+                curve::standing(curve.points().as_flattened(), narrowest(curve.knots()))
+            }
+        });
+        length(rate) <= *still
+    }
+
+    /// The path's way at its knot `t`, one-sided, of no set length: its derivative, or its limit's
+    /// way where control points repeated there make that zero ([`curve::way`]).
+    ///
+    /// # Errors
+    ///
+    /// Those of [`Path::tangent`].
+    pub(crate) fn way(&self, t: f64, side: Side) -> Result<[f64; 3], EvalError> {
+        match &self.kind {
+            PathKind::OnMap { map, curve, .. } => {
+                let rate = curve::way(curve, t, side)?.map(sens::c);
+                Ok(moved_on_map(map, curve, (sens::c(t), rate), side)?.1.map(|c| c.v))
+            }
+            PathKind::Curve3d(curve, _) => curve::way_3d(curve, t, side),
+        }
+    }
+}
+
 /// An `OnMap` path's point at `t` and its derivative by `t`, one-sided, each carrying `t`'s
 /// tangent.
 fn on_map_at(
@@ -308,9 +350,18 @@ fn on_map_at(
     t: Sens,
     side: Side,
 ) -> Result<([Sens; 3], [Sens; 3]), EvalError> {
+    moved_on_map(map, curve, (t, curve::tangent_at(curve, t, t.v, side)?), side)
+}
+
+/// [`on_map_at`], the curve in (m′, θ) moving at `t` by `[dm, dtheta]`.
+fn moved_on_map(
+    map: &Meridional<'_>,
+    curve: &Curve,
+    (t, [dm, dtheta]): (Sens, [Sens; 2]),
+    side: Side,
+) -> Result<([Sens; 3], [Sens; 3]), EvalError> {
     let [a, b, w] = curve::de_boor_at(&curve.rows(), t, t.v)?;
     let (m, theta) = (a / w, b / w);
-    let [dm, dtheta] = curve::tangent_at(curve, t, t.v, side)?;
     let along = facing(side, dm.v);
     let u = map.parameter(m.v)?;
     let moving = (0.0..=map.length()).contains(&m.v);

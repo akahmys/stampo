@@ -168,6 +168,32 @@ fn a_closed_path_s_seam_meets() -> Result<(), BoxError> {
     Ok(())
 }
 
+/// A closed path whose control points repeat at its seam meets itself along its first and last
+/// legs between two points apart, and is refused where those meet at an angle, or there is none.
+#[test]
+fn a_seam_of_repeated_points_meets_along_the_legs_between_points_apart() -> Result<(), BoxError> {
+    let knots = vec![0.0, 0.0, 0.0, 0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.0, 1.0, 1.0];
+    let [seam, one, another] = [[1.0, 0.0, 0.0], [1.0, 1.0, 0.0], [1.0, -1.0, 0.0]];
+    let far = [[-1.0, 1.0, 0.0], [-1.0, -1.0, 0.0]];
+    let kinked = [0.9, -1.0, 0.0];
+    let cases = [
+        ("repeated at both ends", [seam, seam, one, far[0], far[1], another, seam, seam], true),
+        ("at the start", [seam, seam, one, far[0], far[1], far[1], another, seam], true),
+        ("at the end", [seam, one, far[0], far[0], far[1], another, seam, seam], true),
+        ("at an angle", [seam, seam, one, far[0], far[1], kinked, seam, seam], false),
+        ("one point", [seam; 8], false),
+    ];
+    for (name, points, taken) in cases {
+        let mut g = graph();
+        let path = Curve3d::new(3, knots.clone(), points.to_vec(), vec![1.0; 8]);
+        let path = g.add(Node::Curve3d(path))?;
+        let added = g.add(Node::Sweep(Sweep::new(square(), path, 2.0)));
+        let as_said = added.is_ok() || refused(&added, "path", Requirement::MeetsSmoothly);
+        assert!(added.is_ok() == taken && as_said, "{name}: {added:?}");
+    }
+    Ok(())
+}
+
 /// A sweep and a loft along a path on a map whose ends meet in space, by the path closing on
 /// the map or by its running a full turn about the axis, are refused; along one that stops
 /// short of it, or comes back at another height, they are taken.

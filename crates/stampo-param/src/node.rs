@@ -743,7 +743,7 @@ impl Sweep {
     /// first and last control values equal, and the twist's directions at its ends within
     /// [`SEAM_ANGLE`], as its last less its first a whole number of turns makes them. A curve's
     /// or a law's ends are its first and last control points or values, its knots clamped, its
-    /// direction there along its first or last leg.
+    /// direction there along its first or last leg between two points apart.
     fn check_seam<'g>(
         &self,
         id: NodeId,
@@ -758,10 +758,11 @@ impl Sweep {
         }
         let points = path.points();
         let leg = |a: &[f64; 3], b: &[f64; 3]| [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-        let before = points.len().checked_sub(2).and_then(|k| points.get(k));
-        let (first, last) = match (points.first(), points.get(1), before, points.last()) {
-            (Some(p0), Some(p1), Some(q0), Some(q1)) => (leg(p0, p1), leg(q0, q1)),
-            _ => return Err(GraphError::invalid(id, "path", Requirement::MeetsSmoothly)),
+        let apart = |leg: &[f64; 3]| leg.iter().any(|c| c.abs() > 0.0);
+        let first = points.first().and_then(|p| points.iter().map(|q| leg(p, q)).find(apart));
+        let last = points.last().and_then(|p| points.iter().rev().map(|q| leg(q, p)).find(apart));
+        let (Some(first), Some(last)) = (first, last) else {
+            return Err(GraphError::invalid(id, "path", Requirement::MeetsSmoothly));
         };
         if !angle(first, last).is_some_and(|a| a <= SEAM_ANGLE) {
             return Err(GraphError::invalid(id, "path", Requirement::MeetsSmoothly));

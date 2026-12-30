@@ -5,17 +5,18 @@
 //! A polygon is evaluated by its edges, inside by the even-odd rule ([`Edges`]). A curve is
 //! evaluated by its knot spans ([`Spans`]): a straight one in closed form, as an edge is, a
 //! bent one by the sign of its distance's slope ([`Piece`]), left out where its control points'
-//! box is farther than the nearest found; inside by the side of the pseudo-normal at the
-//! nearest point.
+//! box is farther than the nearest found; inside by the even-odd rule too, no corner, cusp or
+//! repeated control point then being a case of its own.
 
 use std::sync::OnceLock;
 
+use stampo_param::internal::MOST_ROWS;
 use stampo_param::{Curve, Graph, Profile};
 
 use crate::Scalar;
 use crate::curve::{self, Side};
 use crate::error::EvalError;
-use crate::piece::{Hull, Piece};
+use crate::piece::{Form, Hull, Piece, halved};
 use crate::scalar::Sens;
 use crate::sdf;
 
@@ -116,6 +117,8 @@ pub(crate) struct Spans<'g> {
     curve: &'g Curve,
     turn: f64,
     spans: Vec<Span>,
+    /// Each span's first point, and whether it is bent: what a ray meets of most of them.
+    starts: Vec<([f64; 2], bool)>,
 }
 
 /// A knot span of positive length.
@@ -139,6 +142,8 @@ struct Span {
     /// What searches it, made when it is first searched: a loft's section, made anew at each
     /// point, searches few of its spans. None where the curve's parts do not fit together.
     piece: OnceLock<Option<Piece<2>>>,
+    /// It in Bernstein form, made when a search or a ray first needs it.
+    form: OnceLock<Option<Form<2>>>,
 }
 
 /// The nearest point of the spans.
@@ -207,7 +212,8 @@ impl<'g> Spans<'g> {
             span.out |= on_axis.get(k) == Some(&true);
             spans.push(span);
         }
-        Ok(Self { curve, turn, spans })
+        let starts = spans.iter().map(|s| (s.ends[0], !s.straight)).collect();
+        Ok(Self { curve, turn, spans, starts })
     }
 
     /// The span at the end `end` of span `k`, past those that are points: before it for 0,
@@ -262,8 +268,7 @@ impl<'g> Spans<'g> {
     /// The parameter of the point of `span` nearest `q`, and its squared distance.
     fn searched_for(&self, span: &Span, q: [f64; 2]) -> Result<(f64, f64), EvalError> {
         let curve = self.curve;
-        let shape = (curve.degree(), curve.knots());
-        let made = || Piece::new(shape, (curve.points(), curve.weights()), span.last);
+        let made = || Piece::new(span.form(curve).ok()?, span.hull);
         let piece = span.piece.get_or_init(made).as_ref().ok_or(EvalError::InvalidCurve)?;
         piece.nearest(q, |u| self.squared(u, q))
     }
@@ -274,9 +279,8 @@ impl<'g> Spans<'g> {
         Ok((x - q[0]).powi(2) + (y - q[1]).powi(2))
     }
 
-    /// The nearest point of the spans to `q`: its sign the side of `q` against the sum of the
-    /// outward normals either side of it, a pseudo-normal that is right at a corner as on a
-    /// smooth arc.
+    /// The nearest point of the spans to `q`, and its outward normal, at a corner the sum of those
+    /// either side of it: the distance's sign is [`Spans::holds`]'s.
     fn foot(&self, q: [f64; 2]) -> Result<Option<Foot<'_>>, EvalError> {
         let Some((k, found)) = self.closest(q)? else { return Ok(None) };
         let Some(span) = self.spans.get(k) else { return Ok(None) };
@@ -303,16 +307,12 @@ impl<'g> Spans<'g> {
         };
         let end = end.map(|end| (end, self.across(k, end)));
         let sum = end.and_then(|(_, n)| n).map_or(own, |n| [own[0] + n[0], own[1] + n[1]]);
-        let side = match (end, u) {
-            (None, None) => self.turn * right_of(q, span.ends[0], span.ends[1]),
-            _ => dot(sum, [q[0] - point[0], q[1] - point[1]]),
-        };
         let distance = if size <= 0.0 {
             0.0
-        } else if side > 0.0 {
-            size
-        } else {
+        } else if self.holds(q)? {
             -size
+        } else {
+            size
         };
         let made = unit(sum);
         let normal = if dot(made, made) > 0.0 { made } else { own };
@@ -320,6 +320,28 @@ impl<'g> Spans<'g> {
         let after = if let Some((1, Some(_))) = end { self.beside(k, 1) } else { None };
         let side = after.map_or(k, |(k, _)| k);
         Ok(Some(Foot { span, side, point, u, end, distance, normal }))
+    }
+
+    /// Whether `q` is inside, by the even-odd rule: whether the ray from it towards +x crosses
+    /// the curve an odd number of times, as a polygon's edges are counted.
+    fn holds(&self, q: [f64; 2]) -> Result<bool, EvalError> {
+        let mut inside = false;
+        // Each knot's point is one span's, so that its two spans agree which side of the ray it
+        // lies on.
+        let Some(mut end) = self.starts.first().map(|(start, _)| *start) else { return Ok(false) };
+        let mut end_above = end[1] > q[1];
+        for (k, (start, bent)) in self.starts.iter().enumerate().rev() {
+            let above = [start[1] > q[1], end_above];
+            if *bent {
+                let span = self.spans.get(k).ok_or(EvalError::InvalidCurve)?;
+                inside ^= span.crossed(self.curve, q, above)?;
+            } else if above[0] != above[1] {
+                let along = (q[1] - start[1]) * (end[0] - start[0]) / (end[1] - start[1]);
+                inside ^= q[0] < start[0] + along;
+            }
+            (end, end_above) = (*start, above[0]);
+        }
+        Ok(inside)
     }
 
     /// The bent span's point at `u`, where the search found it nearest `q`, the point's
@@ -356,10 +378,13 @@ impl<'g> Spans<'g> {
             let away = [q[0] - foot.point[0], q[1] - foot.point[1]];
             return Ok(away.map(|c| c / foot.distance));
         }
-        match foot.u {
-            Some(u) => Ok(curve::polished(self.curve, q, (u, foot.span.knots), foot.normal)?.0),
-            None => Ok(foot.normal),
-        }
+        let Some(u) = foot.u else { return Ok(foot.normal) };
+        let normal = curve::polished(self.curve, q, (u, foot.span.knots), foot.normal)?.0;
+        // At a cusp within a span the curve has no way, and the distance is to its point.
+        let away = [q[0] - foot.point[0], q[1] - foot.point[1]];
+        let far = foot.distance.abs() > curve::tolerance_at(foot.point[0].hypot(foot.point[1]));
+        let to = away.map(|c| c / foot.distance);
+        Ok(if far && dot(normal, to) < 0.99 { to } else { normal })
     }
 
     /// The signed distance at `q`, whose value is the corner `foot` is on; none elsewhere. The
@@ -407,7 +432,8 @@ impl<'g> Spans<'g> {
                 part(0) + part(1)
             }
         };
-        if side < T::zero() { -distance } else { distance }
+        let inside = if foot.distance.abs() > 0.0 { foot.distance < 0.0 } else { side < T::zero() };
+        if inside { -distance } else { distance }
     }
 
     /// The signed distance at `q`, a point carrying its tangent by a parameter, of the region
@@ -439,6 +465,52 @@ impl<'g> Spans<'g> {
 }
 
 impl Span {
+    /// Whether the ray from `q` towards +x crosses it, bent, an odd number of times, its ends
+    /// above the ray as `above` says: where a part of it lies on one side of `q` along the ray,
+    /// its ends tell; the rest is halved, by de Casteljau, until it does or is a rounding wide.
+    fn crossed(&self, curve: &Curve, q: [f64; 2], above: [bool; 2]) -> Result<bool, EvalError> {
+        let Hull([lo, hi]) = self.hull;
+        if hi[0] <= q[0] || (above[0] == above[1] && (q[1] < lo[1] || q[1] > hi[1])) {
+            return Ok(false);
+        }
+        if lo[0] > q[0] {
+            return Ok(above[0] != above[1]);
+        }
+        let Form { origin, rows, .. } = self.form(curve)?;
+        let from = [q[0] - origin[0], q[1] - origin[1]];
+        let (mut odd, n) = (false, rows.len());
+        let (mut x, mut y) = ([0.0; MOST_ROWS], [0.0; MOST_ROWS]);
+        for ((r, x), y) in rows.iter().zip(&mut x).zip(&mut y) {
+            (*x, *y) = (r[0] - from[0] * r[3], r[1] - from[1] * r[3]);
+        }
+        let mut left = vec![(x, y, above, 1.0)];
+        while let Some((mut x, mut y, above, width)) = left.pop() {
+            let (xs, ys) = (&mut x[..n], &mut y[..n]);
+            if xs.iter().all(|x| *x > 0.0) {
+                odd ^= above[0] != above[1];
+            } else if xs.iter().any(|x| *x > 0.0)
+                && !ys.iter().all(|y| (*y > 0.0) == above[0] && above[0] == above[1])
+            {
+                if width <= f64::EPSILON {
+                    odd ^= above[0] != above[1] && xs[0] > 0.0;
+                    continue;
+                }
+                let (after_x, after_y) = (halved(xs), halved(ys));
+                let middle = after_y[0] > 0.0;
+                left.push((x, y, [above[0], middle], 0.5 * width));
+                left.push((after_x, after_y, [middle, above[1]], 0.5 * width));
+            }
+        }
+        Ok(odd)
+    }
+
+    /// It in Bernstein form.
+    fn form(&self, curve: &Curve) -> Result<&Form<2>, EvalError> {
+        let (shape, net) = ((curve.degree(), curve.knots()), (curve.points(), curve.weights()));
+        let made = || Form::new(shape, net, self.last);
+        self.form.get_or_init(made).as_ref().ok_or(EvalError::InvalidCurve)
+    }
+
     /// The span of `curve`, of `turn`, between `knots`, blended from its control points `held`.
     fn of(
         curve: &Curve,
@@ -469,17 +541,27 @@ impl Span {
         } else {
             [curve::point(curve, knots[0])?, curve::point(curve, knots[1])?]
         };
+        let hull = Hull::of(points.iter().copied());
+        let still = curve::standing(hull.0.as_flattened(), knots[1] - knots[0]);
+        let way = |u: f64, side: Side| -> Result<[f64; 2], EvalError> {
+            let rate = curve::tangent(curve, u, side)?;
+            if rate[0].abs().max(rate[1].abs()) > still {
+                Ok(rate)
+            } else {
+                curve::way(curve, u, side)
+            }
+        };
         let normals = if straight {
             [outward([ends[1][0] - ends[0][0], ends[1][1] - ends[0][1]], turn); 2]
         } else {
             [
-                outward(curve::tangent(curve, knots[0], Side::After)?, turn),
-                outward(curve::tangent(curve, knots[1], Side::Before)?, turn),
+                outward(way(knots[0], Side::After)?, turn),
+                outward(way(knots[1], Side::Before)?, turn),
             ]
         };
-        let hull = Hull::of(points.iter().copied());
-        let piece = OnceLock::new();
-        Ok(Self { ends, knots, straight, out: point, point, hull, normals, last: number, piece })
+        let (piece, form) = (OnceLock::new(), OnceLock::new());
+        let last = number;
+        Ok(Self { ends, knots, straight, out: point, point, hull, normals, last, piece, form })
     }
 }
 

@@ -8,7 +8,7 @@
 //! or a ruled surface, `along.rs`'s.
 
 pub use stampo_param::internal::Side;
-use stampo_param::internal::{MOST_ROWS, Rows, blended};
+use stampo_param::internal::{MOST_ROWS, Rows, bezier, blended};
 use stampo_param::{Curve, Curve3d, Graph, Kind, Node, NodeId};
 
 use crate::error::EvalError;
@@ -17,6 +17,9 @@ use crate::region::{Region, Spans};
 use crate::scalar::{Scalar, Sens};
 
 pub(crate) use stampo_param::internal::Spline;
+
+/// The roundings of a curve's points within which two of a span's Bézier points are one.
+const ROUNDINGS: f64 = 64.0;
 
 /// The point of `curve` at parameter `u`, clamped to its first and last knot.
 ///
@@ -81,6 +84,55 @@ fn derivative<T: Scalar, const N: usize, const D: usize>(
     let d = &mut rows_of::<T, N>();
     let (k, u) = blend(spline, u, side, spline.degree.saturating_sub(1), d)?;
     last_level(spline, (k, d), |lo, hi| T::from_f64((u - lo) / (hi - lo)))
+}
+
+/// The speed under which a curve whose coordinates are at most `far` stands still over a span
+/// `width` long, its points over it one but for their rounding.
+pub(crate) fn standing(far: &[f64], width: f64) -> f64 {
+    ROUNDINGS * f64::EPSILON * far.iter().fold(0.0_f64, |m, c| m.max(c.abs())) / width
+}
+
+/// The way of `curve` at its knot `u`, one-sided, of no set length: its derivative, or where that
+/// is zero, its control points repeated there, the way to the first of the span's Bézier points
+/// apart from the one at `u`, which is its derivative's limit. Zero for a span that is a point.
+pub(crate) fn way(curve: &Curve, u: f64, side: Side) -> Result<[f64; 2], EvalError> {
+    way_of(&curve.rows(), u, side, tangent(curve, u, side)?)
+}
+
+/// [`way`] of a curve in space.
+pub(crate) fn way_3d(curve: &Curve3d, u: f64, side: Side) -> Result<[f64; 3], EvalError> {
+    way_of(&rows_3d(curve), u, side, tangent_3d(curve, u, side)?)
+}
+
+fn way_of<const N: usize, const D: usize>(
+    spline: &Spline<'_, impl Fn(usize) -> Option<[f64; N]>>,
+    u: f64,
+    side: Side,
+    rate: [f64; D],
+) -> Result<[f64; D], EvalError> {
+    let d = &mut rows_of::<f64, N>();
+    let (k, u) = blend(spline, u, side, 0, d)?;
+    let knot = |i: usize| spline.knots.get(i).copied().ok_or(EvalError::InvalidCurve);
+    let ends = [knot(k)?, knot(k + 1)?];
+    let long = |v: &[f64; D]| v.iter().fold(0.0_f64, |m, c| m.max(c.abs()));
+    let point = |r: &[f64; N]| core::array::from_fn::<f64, D, _>(|c| r[c] / r[N - 1]);
+    let held = usize::try_from(spline.degree).map_err(|_| EvalError::InvalidCurve)? + 1;
+    let far: Vec<f64> = d.iter().take(held).map(|r| long(&point(r))).collect();
+    // Nearer than the points' own rounding, two are one.
+    let one = standing(&far, 1.0);
+    if (ends[0] < u && u < ends[1]) || long(&rate) > standing(&far, ends[1] - ends[0]) {
+        return Ok(rate);
+    }
+    let rows = bezier(spline, k, ends).ok_or(EvalError::InvalidCurve)?;
+    let mut points: Vec<[f64; D]> = rows.iter().map(point).collect();
+    let back = side == Side::Before && u >= ends[1];
+    if back {
+        points.reverse();
+    }
+    let from = *points.first().ok_or(EvalError::InvalidCurve)?;
+    let steps = points.iter().map(|q| core::array::from_fn(|c| q[c] - from[c]));
+    let step = steps.into_iter().find(|v| long(v) > one).unwrap_or([0.0; D]);
+    Ok(if back { step.map(|c| -c) } else { step })
 }
 
 /// [`derivative`] at a parameter carrying its tangent, `uv` its value (ADR-0055).
@@ -353,10 +405,8 @@ pub(crate) fn of(graph: &Graph, id: NodeId) -> Result<&Curve, EvalError> {
 /// The signed distance from `p` to the region a closed curve bounds, negative inside, for a
 /// curve of `turn` ([`orientation`]).
 ///
-/// Its size is the distance to the nearest point. Its sign is the side of `p` against the
-/// sum of the unit normals of the curve's one-sided tangents at that point, a pseudo-normal
-/// that is right at a corner as on a smooth arc; the normal of a tangent is its right-hand
-/// side, the outside of an anticlockwise curve.
+/// Its size is the distance to the nearest point, its sign by the even-odd rule: inside where a
+/// ray from `p` crosses the curve an odd number of times.
 ///
 /// # Errors
 ///

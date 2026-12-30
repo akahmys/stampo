@@ -29,10 +29,10 @@ use std::error::Error;
 use std::f64::consts::{FRAC_1_SQRT_2, FRAC_PI_2, TAU};
 
 use brodo::grid::Grid;
-use stampo::{Settings, Unit, evaluate, faces_at};
+use stampo::{Settings, Unit, evaluate, faces_at, sensitivity};
 use stampo_param::{
     Curve, Curve3d, Cylinder, Extrusion, Graph, GraphError, Law, MeridionalMap, Node, NodeId,
-    OnMap, Profile, Requirement, Sweep,
+    OnMap, Parameter, Profile, Requirement, Sweep, Transform, Value,
 };
 
 type BoxError = Box<dyn Error + Send + Sync>;
@@ -151,6 +151,90 @@ fn a_quarter_arc_sweep_is_a_quarter_torus_along_either_kind_of_path() -> Result<
         let want = |v| quarter_torus(centre(v)).map(|d| clamped(BAND, d));
         let near = check(&grid(&graph, root)?, [-6, -6, -6], [16, 16, 6], want)?;
         assert!(near > 1000, "path {path}: {near} voxels within the band");
+    }
+    Ok(())
+}
+
+/// Paths whose first control points are one, or whose last are, their weights uneven, have no
+/// derivative there and are swept as the line and the arc they run along: the cylinder and the
+/// quarter torus.
+#[test]
+fn a_path_from_or_to_repeated_points_is_swept_as_its_way() -> Result<(), BoxError> {
+    let [low, high] = [[0.0, 0.0, 0.3], [0.0, 0.0, 9.7]];
+    let mid = [0.0, 0.0, 6.1];
+    for points in [[low, low, mid, high], [low, mid, high, high], [low, low, high, high]] {
+        let mut graph = Graph::new(Unit::Millimetre);
+        let circle = graph.add(Node::Curve(Curve::circle([0.0, 0.0], 2.2)))?;
+        let knots = vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0];
+        let path = Curve3d::new(3, knots, points.to_vec(), vec![1.1, 0.7, 1.7, 0.3]);
+        let path = graph.add(Node::Curve3d(path))?;
+        let root = graph.add(Node::Sweep(Sweep::new(Profile::Curve(circle), path, 1.0)))?;
+        let want = |v| Some(clamped(BAND, common::cylinder_distance(centre(v), 2.2, 0.3, 9.7)));
+        let near = check(&grid(&graph, root)?, [-6, -6, -4], [6, 6, 14], want)?;
+        assert!(near > 800, "{points:?}: {near} voxels within the band");
+    }
+    for thetas in [[0.0, 0.0, FRAC_PI_2], [0.0, FRAC_PI_2, FRAC_PI_2]] {
+        let mut graph = Graph::new(Unit::Millimetre);
+        let circle = graph.add(Node::Curve(Curve::circle([0.0, 0.0], 2.0)))?;
+        let meridian = graph.add(Node::Curve(Curve::polyline(vec![[10.0, -5.0], [10.0, 5.0]])))?;
+        let map = graph.add(Node::MeridionalMap(MeridionalMap::new(meridian)))?;
+        let (knots, on) = (vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0], thetas.map(|t| [0.5, t]).to_vec());
+        let on = graph.add(Node::Curve(Curve::new(2, knots, on, vec![1.3, 0.7, 0.9])))?;
+        let path = graph.add(Node::OnMap(OnMap::new(map, on)))?;
+        let root = graph.add(Node::Sweep(Sweep::new(Profile::Curve(circle), path, 1.0)))?;
+        let want = |v| quarter_torus(centre(v)).map(|d| clamped(BAND, d));
+        let near = check(&grid(&graph, root)?, [-6, -6, -6], [16, 16, 6], want)?;
+        assert!(near > 1000, "{thetas:?}: {near} voxels within the band");
+    }
+    Ok(())
+}
+
+/// A closed path whose seam's control points repeat, on both its sides, is swept: its own points
+/// lie inside by the profile's half width all along, the seam's among them.
+#[test]
+fn a_closed_path_of_a_repeated_seam_is_swept_through_it() -> Result<(), BoxError> {
+    let knots = vec![0.0, 0.0, 0.0, 0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.0, 1.0, 1.0];
+    let at = [[10.0, 0.0], [10.0, 0.0], [10.0, 10.0], [-10.0, 10.0], [-10.0, -10.0], [10.0, -10.0]];
+    let points = at.iter().chain(&[[10.0, 0.0]; 2]).map(|[x, y]| [*x, *y, 0.0]).collect();
+    let path = Curve3d::new(3, knots, points, vec![1.0; 8]);
+    let mut graph = Graph::new(Unit::Millimetre);
+    let on = graph.add(Node::Curve3d(path.clone()))?;
+    let square = Profile::Polygon(vec![[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]);
+    let root = graph.add(Node::Sweep(Sweep::new(square, on, 2.0)))?;
+    let p = graph.add(Node::Parameter(Parameter::new("p", 0.0)))?;
+    for k in 0..=200 {
+        let at = stampo::curve::point_3d(&path, f64::from(k) / 200.0)?;
+        let found = sensitivity(&graph, root, &Settings::new(H, 3)?, p, &[at])?;
+        let value = found.first().ok_or("no point")?.value;
+        assert!((value + 0.5).abs() < 1e-9, "{value} at {k} of 200, {at:?}");
+    }
+    Ok(())
+}
+
+/// Beyond the end where its path's control points repeat, a sweep's slope is its field's: along
+/// the path 1, and across it nothing.
+#[test]
+fn a_slope_beyond_a_path_s_repeated_points_is_the_field_s() -> Result<(), BoxError> {
+    let [low, high] = [[0.0, 0.0, 0.3], [0.0, 0.0, 9.7]];
+    let knots = vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0];
+    let path = Curve3d::new(3, knots, vec![low, low, high, high], vec![1.1, 0.7, 1.7, 0.3]);
+    for (axis, slopes) in [(0, [0.0, 0.0]), (2, [1.0, -1.0])] {
+        let mut graph = Graph::new(Unit::Millimetre);
+        let circle = graph.add(Node::Curve(Curve::circle([0.0, 0.0], 2.2)))?;
+        let path = graph.add(Node::Curve3d(path.clone()))?;
+        let sweep = graph.add(Node::Sweep(Sweep::new(Profile::Curve(circle), path, 1.0)))?;
+        let p = graph.add(Node::Parameter(Parameter::new("p", 0.0)))?;
+        let mut by = [0.0; 3].map(Value::Number);
+        if let Some(by) = by.get_mut(axis) {
+            *by = Value::Scalar(p);
+        }
+        let moved = graph.add(Node::Transform(Transform::new(sweep).moved(by)))?;
+        let at = [[0.4, 0.3, -1.0], [0.4, 0.3, 11.0]];
+        let found = sensitivity(&graph, moved, &Settings::new(H, 3)?, p, &at)?;
+        for ((s, value), slope) in found.iter().zip([1.3, 1.3]).zip(slopes) {
+            let off = (s.value - value).abs().max((s.derivative - slope).abs());
+            assert!(off < 1e-9, "axis {axis}: {s:?} instead of {value} and {slope}");
+        }
     }
     Ok(())
 }

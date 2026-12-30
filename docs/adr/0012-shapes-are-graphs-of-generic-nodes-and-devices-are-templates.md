@@ -71,7 +71,7 @@ The human decided, and measurement settled the rest:
   one-sided tangents at its nearest point, the curve's turn taken from the area of its
   samples. Worked out first: 0 wrong signs in 20 000 points about a square either way round
   and an L; about an acute corner of some 17°, a one-sided tangent gave 1 587 wrong in
-  40 000 and the pseudo-normal none.
+  40 000 and the pseudo-normal none. The even-odd rule's since 2026-12-30, below.
 - A revolution's curve keeps every control point's ρ above zero, not at zero as a polygon
   may: leaving out the part of a curve on the axis, as a polygon's edges on it are left
   out, has no simple form. A profile that meets the axis is a polygon for now.
@@ -657,3 +657,33 @@ P12, P18 to P20 and P22 to P24).
    left the range of f64 is taken.
 3. **A format's version is read as a u64** (`GraphError::UnsupportedFormat`'s `found`), so that
    one past a u32 is another version and not a file that cannot be read.
+
+## Amendment (2026-12-30, a curve's inside by the even-odd rule, and its way where it stands still)
+
+The review's reading of `stampo` found curves whose inside was taken for their outside
+(docs/review/code.md, E1, E4 and E5), and paths refused for control points repeated at their
+ends (E3 and P8).
+
+1. **A closed curve's inside is the even-odd rule's**, as a polygon's is, in place of the
+   pseudo-normal's side. The two normals at a cusp add to none, and where control points
+   repeat at a corner the derivative has no normal: a point 1 above a tip was 1 inside. Against
+   the even-odd rule on 20 000 chords, on 150 random curves of degree 2 to 25 of each of five
+   kinds, the pseudo-normal was wrong at 16 712 of 143 124 points, 15 639 of them about curves
+   of size 0.1 at 10⁸, whose turn it takes, and the ray at none. Taking the ray at such corners
+   alone, by a bound on the normals, was left: it would keep two ways of telling one thing, and
+   a bound to choose.
+2. **It costs** 1 to 2 % of an extruded bent curve's time, 28 % of one of 64 straight spans,
+   0.121 s for 0.094, and 14 % of a loft's of two such, 0.222 s for 0.195 (release, the least of
+   three runs). A point within 10⁻⁶ of a curve, of degree 25 at most,
+   takes 140 µs at most, for 122.
+3. **A polygon's turn is by its area about its first vertex**: about the origin the rounding of
+   a profile of size 0.1 at 10⁸ outgrew its area, and 41 circles of a hundred ran the wrong way.
+4. **Where a curve's derivative is zero at a knot its way is that to the first Bézier point
+   apart from its own there**, the derivative's limit: a corner's normals, a sweep's tangent and
+   a closed path's seam take it. A path so made was refused, `EvalError::NotFinite`, or with
+   uneven weights took a rounding for its tangent, its B-rep's volume 0.02 % off; its B-rep is
+   now that of the same line on control points apart, within 10⁻¹².
+5. **What it changes in an output**: the values and crossings of 21 of 24 graphs are bit for
+   bit the same. In M3's bracket, a closing and an opening of a ring, crossings alone change,
+   where a sample lies on the surface: by 3.3 × 10⁻⁷ at most, and seven of the bracket's, at
+   a circle's seam, name the edge starting there, as a knot's are to be, not the one ending.

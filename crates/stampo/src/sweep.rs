@@ -635,7 +635,8 @@ impl<'g> Swept<'g> {
 fn tangent(path: &Path<'_>, u: f64) -> Result<[f64; 3], EvalError> {
     let [_, last] = path.domain();
     let side = if u >= last { Side::Before } else { Side::After };
-    let t = unit(path.tangent(u, side)?);
+    let rate = path.tangent(u, side)?;
+    let t = unit(if path.stands(rate) { path.way(u, side)? } else { rate });
     if vector::finite(t) { Ok(t) } else { Err(EvalError::NotFinite) }
 }
 
@@ -752,7 +753,13 @@ struct FrameS {
 fn tangent_s(path: &Path<'_>, u: Sens) -> Result<[Sens; 3], EvalError> {
     let [_, last] = path.domain();
     let side = if u.v >= last { Side::Before } else { Side::After };
-    Ok(sens::unit3(path.tangent_at(u, side)?))
+    let t = path.tangent_at(u, side)?;
+    // Zero where control points repeat, and the parameter then held there, at the path's end.
+    if path.stands(sens::values3(t)) {
+        Ok(sens::lift3(tangent(path, u.v)?))
+    } else {
+        Ok(sens::unit3(t))
+    }
 }
 
 /// [`reflect`] carrying tangents (ADR-0055).
